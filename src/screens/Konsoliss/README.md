@@ -685,3 +685,9 @@ Founder explicitly instructed us to move from accepted progress bars to Book Spa
 ## Book Space senior engineering audit — 2026-11-26
 
 Read [Book Space audit and completion contract](../../../docs/konsoliss/book-space-audit.md) before implementation. Full source-level consumer/Admin/CMS and deployed database review; 22 findings B01–B22, prioritized stages B0–B7 with release tests. First fix: security/privacy and quote/financial integrity (B0), then canonical routes/tariff/package validation (B1). Prior homepage tests stub Book Space; do not claim booking coverage. Existing checkout lock must remain until verified acquisition and release gates. No functional change or live records created in audit. Preserve approved UI and all AGREED/OPEN boundaries.
+
+## Admin progress-track preview synchronization — 2026-11-29
+
+Regenerated the paired admin homepage and source manifest with `node scripts/sync-konsoliss-preview.cjs`. Both unavailable progress tracks now use the consumer's existing solid tinted background without a dashed border; unavailable accessibility labels and absent measurement segments are retained. Consumer runtime code, quantities and container rendering are unchanged.
+
+Verification: preview synchronization check passed; admin `npm run test:konsoliss` passed 12/12 and `npm run typecheck` passed. Targeted lint of the generated homepage reported 0 errors and 19 warnings. Existing source-hash and generated-output checks cover future preview drift.
