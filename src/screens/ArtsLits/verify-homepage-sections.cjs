@@ -239,10 +239,11 @@ const {expandableDiscoveryIds,discoveryExpanded}=load('./homeRegistry');assert.e
 for(const id of expandableDiscoveryIds){assert.ok(sectionOrder.includes(id));assert.equal(outsideOptionalBudget(id),false);assert.equal(discoveryExpanded(id,defaultLayout,'personalized',{}),id==='made-in-haiti');assert.equal(discoveryExpanded(id,defaultLayout,'showcase',{}),true);const d=discovery.find(x=>x.id===id);assert.ok(d.items.every(i=>i.isSample));assert.notEqual(resolveDiscovery(d,{id,enabled:true},'ht').title,d.title);}
 state=[];refs=[];nodes=flatten(tree());preview(nodes).setDisplayMode('showcase');nodes=flatten(tree());for(const id of expandableDiscoveryIds){let row=rowsOf(find(nodes,'arts-lits-home-scroll')).find(r=>r.id===id);assert.equal(row.content.props.expanded,true);row.content.props.onToggle();nodes=flatten(tree());row=rowsOf(find(nodes,'arts-lits-home-scroll')).find(r=>r.id===id);assert.equal(row.content.props.expanded,false);const collapsed=flatten(row.content.type(row.content.props));assert.ok(!collapsed.some(n=>n.type==='Photo'||n.type==='Image'));assert.equal(find(collapsed,'arts-lits-expand-'+id).props.accessibilityState.expanded,false);assert.ok(find(nodes,'arts-lits-marketplace'));row.content.props.onToggle();nodes=flatten(tree());}assert.equal(catalog.length,12);console.log('B21: six cultural sections, lazy collapse and finite marketplace contract checked.');
 
- // B27: compact mode preserves core, sponsorship, finite marketplace and restores the same preference.
- state=[];refs=[];nodes=flatten(tree());const before=rowsOf(find(nodes,'arts-lits-home-scroll')).map(r=>r.id);
- find(nodes,'arts-lits-editorial-density').props.onPress();nodes=flatten(tree());const compactIds=rowsOf(find(nodes,'arts-lits-home-scroll')).map(r=>r.id);assert.deepEqual(compactIds,before.filter(outsideOptionalBudget));assert.ok(preview(nodes).preferences.home.compact);assert.ok(find(nodes,'arts-lits-marketplace'));assert.ok(find(nodes,'arts-lits-tab-bazaar'));
- find(nodes,'arts-lits-editorial-density').props.onPress();nodes=flatten(tree());assert.deepEqual(rowsOf(find(nodes,'arts-lits-home-scroll')).map(r=>r.id),before);assert.equal(preview(nodes).preferences.home.compact,false);
+ {
+// B27: compact mode preserves core, sponsorship, finite marketplace and restores the same preference.
+ state=[];refs=[];nodes=flatten(tree());const compactBefore=rowsOf(find(nodes,'arts-lits-home-scroll')).map(r=>r.id);
+ find(nodes,'arts-lits-editorial-density').props.onPress();nodes=flatten(tree());const compactIds=rowsOf(find(nodes,'arts-lits-home-scroll')).map(r=>r.id);assert.deepEqual(compactIds,compactBefore.filter(outsideOptionalBudget));assert.ok(preview(nodes).preferences.home.compact);assert.ok(find(nodes,'arts-lits-marketplace'));assert.ok(find(nodes,'arts-lits-tab-bazaar'));
+ find(nodes,'arts-lits-editorial-density').props.onPress();nodes=flatten(tree());assert.deepEqual(rowsOf(find(nodes,'arts-lits-home-scroll')).map(r=>r.id),compactBefore);assert.equal(preview(nodes).preferences.home.compact,false);
  find(nodes,'arts-lits-save-p01').props.onPress();nodes=flatten(tree());assert.ok(preview(nodes).preferences.saved.includes('p01'));assert.equal(find(nodes,'arts-lits-save-p01').props.accessibilityState.selected,true);
  find(nodes,'arts-lits-save-p01').props.onPress();nodes=flatten(tree());assert.ok(!preview(nodes).preferences.saved.includes('p01'));
  preview(nodes).setConnection('loading');nodes=flatten(tree());assert.ok(find(nodes,'arts-lits-marketplace-skeleton'));assert.ok(!nodes.some(n=>n.props.testID?.startsWith('arts-lits-product-')));
@@ -252,3 +253,5 @@ state=[];refs=[];nodes=flatten(tree());preview(nodes).setDisplayMode('showcase')
  assert.deepEqual(rememberDiscovery(defaultHomePreferences,'voices-of-haiti').recentSections,['voices-of-haiti']);
  for(const id of ['made-in-haiti','behind-the-craft','voices-of-haiti','roots-heritage'])for(const i of discovery.find(d=>d.id===id).items){assert.ok(i.editorialSource.url.startsWith('https://'));assert.ok(i.isSample);assert.ok(i.caption.includes('illustration'));}
  console.log('B27: compact mode, saved cards, source references, skeleton, offline retry and preference normalization.');
+
+}

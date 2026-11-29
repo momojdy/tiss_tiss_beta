@@ -24,7 +24,7 @@ import type {QuickMenuAction,QuickMenuHostAction,QuickMenuInbox} from '../../sha
 import {HomeMotionProvider} from './living-art/HomeMotion';
 import { LivingArtIcon, artSize, type LivingArtTab } from './living-art/LivingArtIcon';
 import { DiscoveryRow } from './DiscoveryRows';
-import { preferNeighborImages, isExpandableDiscovery, discoveryExpanded, outsideOptionalBudget, sponsorEligible, type SponsorScenario, selectHomepageRows, defaultLayout, discovery, sampleMoney, selectDiscovery, entryEligible, validateLayout, type HomeLayout, type PreviewCurrency, type DisplayMode, type PreviewLocale, type PreviewRegion } from './homeRegistry';
+import { preferNeighborImages, isExpandableDiscovery, discoveryExpanded, sponsorEligible, type SponsorScenario, selectHomepageRows, defaultLayout, discovery, sampleMoney, selectDiscovery, entryEligible, validateLayout, type HomeLayout, type PreviewCurrency, type DisplayMode, type PreviewLocale, type PreviewRegion } from './homeRegistry';
 
 const PREFS_KEY = 'arts-lits:V8:design-preview';
 const initialPreferences:PreviewPreferences={theme:'light',saved:[],reminders:[],following:[...defaultFollowing],home:defaultHomePreferences};
@@ -55,7 +55,9 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox}:{onB
   const homePrefs=prefs.home??defaultHomePreferences,personalized=displayMode==='personalized',compact=personalized&&homePrefs.compact;
   const expandedDiscovery=personalized?homePrefs.expanded:previewExpanded;
   const category=personalized?homePrefs.category:previewCategory;
-  const interests=useMemo(()=>personalized?{...homePrefs,saved:prefs.saved,following:prefs.following.filter(id=>!defaultFollowing.includes(id as typeof defaultFollowing[number]))}:undefined,[personalized,homePrefs,prefs.saved,prefs.following]);
+  const [sessionInterest,setSessionInterest]=useState(()=>({recentSections:defaultHomePreferences.recentSections,expanded:defaultHomePreferences.expanded,saved:[] as string[],following:[] as string[]}));
+  // Learn for the next visit, not while a customer is scrolling a section.
+  const interests=useMemo(()=>personalized?{...sessionInterest,compact}:undefined,[personalized,sessionInterest,compact]);
   function setCategory(value:Category){if(personalized)setPrefs(v=>({...v,home:{...(v.home??defaultHomePreferences),category:value}}));else setPreviewCategory(value);}
   const [spillTarget,setSpillTarget]=useState<PreviewPreferences['theme']|null>(null);
   const spillProgress=useSpillClock();
@@ -69,7 +71,7 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox}:{onB
   dispatchOpen.current=(name:string)=>{if(personalized){const section=name.startsWith('Section: ')?name.slice(9):name.startsWith('Discovery: ')?discovery.find(d=>d.items.some(i=>i.id===name.slice(11)))?.id:undefined;if(section)setPrefs(v=>{const home=rememberDiscovery(v.home??defaultHomePreferences,section);return home===v.home?v:{...v,home};});}if(name==='Marketplace'){jumpToSection('market');return;}if(name==='Editor’s picks'){jumpToSection('editor');return;}if(name.startsWith('Section: ')){const id=name.slice(9);if(rows.some(r=>r.id===id))jumpToSection(id);else if(discovery.some(d=>d.id===id)&&!(id==='recently-viewed'&&profile==='new'))setStack(v=>[...v,'Explore section: '+id]);else setStack(['Section not shown']);return;}setStack(s=>[...s,name]);}; const close=()=>setStack([]);const back=()=>setStack(s=>s.slice(0,-1));
   function changeConnection(c:Connection){if(timer.current)clearTimeout(timer.current);setConnection(c);setLimit(6);if(c==='loading')timer.current=setTimeout(()=>setConnection('live'),1200);}
   function togglePref(key:'saved'|'reminders'|'following',value:string){setPrefs(prev=>({...prev,[key]:prev[key].includes(value)?prev[key].filter(v=>v!==value):[...prev[key],value]}));}
-  useEffect(()=>{let alive=true;AsyncStorage.getItem(PREFS_KEY).then(raw=>{if(alive)setPrefs(readPreferences(raw));}).catch(()=>{}).finally(()=>{if(alive)setLoaded(true);});return()=>{alive=false;if(timer.current)clearTimeout(timer.current);};},[]);
+  useEffect(()=>{let alive=true;AsyncStorage.getItem(PREFS_KEY).then(raw=>{if(alive){const restored=readPreferences(raw);setPrefs(restored);const home=restored.home??defaultHomePreferences;setSessionInterest({recentSections:home.recentSections,expanded:home.expanded,saved:restored.saved,following:restored.following.filter(id=>!defaultFollowing.some(v=>v===id))});}}).catch(()=>{}).finally(()=>{if(alive)setLoaded(true);});return()=>{alive=false;if(timer.current)clearTimeout(timer.current);};},[]);
   useEffect(()=>{if(loaded)void AsyncStorage.setItem(PREFS_KEY,JSON.stringify(prefs)).catch(()=>{});},[prefs,loaded]);
   useEffect(()=>NetInfo.addEventListener(s=>setConnected(s.isConnected===false||s.isInternetReachable===false?false:s.isConnected)),[]);
   useEffect(()=>{let alive=true;AccessibilityInfo.isReduceMotionEnabled().then(v=>{if(alive)setReducedMotion(v)}).catch(()=>{});const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReducedMotion);return()=>{alive=false;sub.remove()};},[]);
@@ -154,7 +156,7 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox}:{onB
   function cancelJump(){pendingJump.current=null;}
   function toggleCompact(){
     pendingJump.current=null;
-    for(const id of sectionOffsets.current.keys())if(!['header','connection','edition'].includes(id))sectionOffsets.current.delete(id);
+    // Existing measured offsets are refreshed by native onLayout as the rows reflow.
     setPrefs(v=>({...v,home:{...(v.home??defaultHomePreferences),compact:!(v.home??defaultHomePreferences).compact}}));
   }
   function toggleDiscovery(id:string,force?:boolean){
@@ -225,6 +227,6 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox}:{onB
     {spillClock}
     </View>
     {menuVisible&&!active&&<ArtsLitsQuickMenu {...quickMenuProps} inline/>}
-    <PreviewSheet previewWave={menuVisible?surfaceWave:null} wave={active?wave:null} onOpenQuickMenu={()=>{if(!spillTarget){spillProgress.set(0);setMenuVisible(true);}}} onCloseQuickMenu={()=>setMenuVisible(false)} themeTransitioning={!!spillTarget} quickMenuOverlay={active&&menuVisible?<ArtsLitsQuickMenu {...quickMenuProps} inline/>:null} p={p} width={screenWidth} stack={stack} open={open} close={close} back={back} preferences={prefs} togglePref={togglePref} resetHomePreferences={()=>{sectionOffsets.current.clear();setLimit(6);setPrefs(v=>({...v,home:defaultHomePreferences}));}} profile={profile} setProfile={setProfile} connection={connection} setConnection={changeConnection} sponsor={sponsor} setSponsor={setSponsor} sponsorScenario={sponsorScenario} setSponsorScenario={setSponsorScenario} sponsorAccess={sponsorAccess} language={language} setLanguage={setLanguage} reducedMotion={reducedMotion} layout={layout} visibleSectionIdsForLayout={visibleSectionIdsForLayout} draftLayout={draftLayout} previewLayout={v=>{setDraftLayout(validateLayout(v));setDisplayMode('cms');}} publishLayout={v=>{setPreviousLayout(layout);setLayout(validateLayout(v));setDraftLayout(null);setDisplayMode('cms');}} rollbackLayout={()=>{if(previousLayout){setLayout(previousLayout);setPreviousLayout(null);setDraftLayout(null);}}} canRollback={!!previousLayout} locale={locale} setLocale={setLocale} region={region} setRegion={setRegion} displayMode={displayMode} setDisplayMode={setDisplayMode} currency={currency} setCurrency={setCurrency}/>
+    <PreviewSheet previewWave={menuVisible?surfaceWave:null} wave={active?wave:null} onOpenQuickMenu={()=>{if(!spillTarget){spillProgress.set(0);setMenuVisible(true);}}} onCloseQuickMenu={()=>setMenuVisible(false)} themeTransitioning={!!spillTarget} quickMenuOverlay={active&&menuVisible?<ArtsLitsQuickMenu {...quickMenuProps} inline/>:null} p={p} width={screenWidth} stack={stack} open={open} close={close} back={back} preferences={prefs} togglePref={togglePref} resetHomePreferences={()=>{setLimit(6);setSessionInterest({recentSections:[],expanded:{},saved:[],following:[]});setPrefs(v=>({...v,home:defaultHomePreferences}));}} profile={profile} setProfile={setProfile} connection={connection} setConnection={changeConnection} sponsor={sponsor} setSponsor={setSponsor} sponsorScenario={sponsorScenario} setSponsorScenario={setSponsorScenario} sponsorAccess={sponsorAccess} language={language} setLanguage={setLanguage} reducedMotion={reducedMotion} layout={layout} visibleSectionIdsForLayout={visibleSectionIdsForLayout} draftLayout={draftLayout} previewLayout={v=>{setDraftLayout(validateLayout(v));setDisplayMode('cms');}} publishLayout={v=>{setPreviousLayout(layout);setLayout(validateLayout(v));setDraftLayout(null);setDisplayMode('cms');}} rollbackLayout={()=>{if(previousLayout){setLayout(previousLayout);setPreviousLayout(null);setDraftLayout(null);}}} canRollback={!!previousLayout} locale={locale} setLocale={setLocale} region={region} setRegion={setRegion} displayMode={displayMode} setDisplayMode={setDisplayMode} currency={currency} setCurrency={setCurrency}/>
   </View></HomeMotionProvider>;
 }
