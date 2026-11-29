@@ -1,0 +1,42 @@
+{
+  "scope": "goodies.content and existing customer/vendor/notification fallback architecture",
+  "authorizedLocales": [
+    "en",
+    "fr",
+    "ht",
+    "es",
+    "zh-Hans"
+  ],
+  "reviewMethod": "assistant_manual_per_string_review",
+  "nativeSpeakerReview": false,
+  "humanReviewed": false,
+  "distinctSourceStrings": 1804,
+  "existingTranslationRowsCorrected": 230,
+  "cmsFields": 2104,
+  "vendorFallbackFields": 411,
+  "bundledCustomerStrings": 136,
+  "notificationTemplateFields": 71,
+  "baseline": {
+    "id": "7d4e4a78-b9d4-4db0-be67-92bce88595df",
+    "version": 6,
+    "payloadSha256": "09fbe50072f881c032cd72c2ce74570692355bca3f717eb03928b39cdaf8bd41"
+  },
+  "candidateSha256": "0859a35aad45777dfb2cd3a22bf38b0ee42eecb85d0439fb0d4460760969dac7",
+  "publishedVersion": 10,
+  "verification": {
+    "focusedTests": 55,
+    "failures": 0,
+    "customerTypecheck": "PASS",
+    "adminTypecheck": "PASS",
+    "customerLint": "PASS",
+    "cmsSourceCoverage": "PASS"
+  },
+  "deferred": [
+    "FAQ placeholder answers",
+    "legal policies",
+    "native-speaker sign-off",
+    "installed-device acceptance"
+  ],
+  "appDeployment": false,
+  "notificationBodiesRepaired": 24
+}

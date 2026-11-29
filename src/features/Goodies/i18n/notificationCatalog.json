@@ -5,7 +5,7 @@
   },
   {
     "id": "lbl.notification.orderAccepted.body",
-    "text": "{details}"
+    "text": "The store accepted your order. Open the order for details."
   },
   {
     "id": "lbl.notification.orderPreparing.title",
@@ -13,7 +13,7 @@
   },
   {
     "id": "lbl.notification.orderPreparing.body",
-    "text": "{details}"
+    "text": "The store is preparing your order. Open the order to follow its progress."
   },
   {
     "id": "lbl.notification.orderReady.title",
@@ -21,7 +21,7 @@
   },
   {
     "id": "lbl.notification.orderReady.body",
-    "text": "{details}"
+    "text": "Your order is ready. Open the order for pickup or delivery details."
   },
   {
     "id": "lbl.notification.orderCompleted.title",
@@ -29,7 +29,7 @@
   },
   {
     "id": "lbl.notification.orderCompleted.body",
-    "text": "{details}"
+    "text": "Your order is complete. Open the order to view its details or leave a review."
   },
   {
     "id": "lbl.notification.orderCancelled.title",
@@ -37,7 +37,7 @@
   },
   {
     "id": "lbl.notification.orderCancelled.body",
-    "text": "{details}"
+    "text": "Your order was cancelled. Open the order to check payment and refund details."
   },
   {
     "id": "lbl.notification.ownDriverOnWay.title",
@@ -45,7 +45,7 @@
   },
   {
     "id": "lbl.notification.ownDriverOnWay.body",
-    "text": "{details}"
+    "text": "The store's driver is delivering your order. Open the order for details."
   },
   {
     "id": "lbl.notification.receiptConfirmation.title",
@@ -53,7 +53,7 @@
   },
   {
     "id": "lbl.notification.receiptConfirmation.body",
-    "text": "{details}"
+    "text": "Please open your order to confirm receipt or report a problem."
   },
   {
     "id": "lbl.notification.disputeResolution.title",
@@ -61,7 +61,7 @@
   },
   {
     "id": "lbl.notification.disputeResolution.body",
-    "text": "{details}"
+    "text": "Your delivery report has an update. Open the order to review the decision."
   },
   {
     "id": "lbl.notification.courierAccepted.title",
@@ -69,7 +69,7 @@
   },
   {
     "id": "lbl.notification.courierAccepted.body",
-    "text": "{details}"
+    "text": "A courier accepted your delivery. Open the order for delivery details."
   },
   {
     "id": "lbl.notification.courierDeclined.title",
@@ -77,7 +77,7 @@
   },
   {
     "id": "lbl.notification.courierDeclined.body",
-    "text": "{details}"
+    "text": "The courier declined the delivery offer. Open the order to review delivery options."
   },
   {
     "id": "lbl.notification.courierExpired.title",
@@ -85,7 +85,7 @@
   },
   {
     "id": "lbl.notification.courierExpired.body",
-    "text": "{details}"
+    "text": "The courier's delivery offer expired. Open the order to review delivery options."
   },
   {
     "id": "lbl.notification.orderPlaced.title",
@@ -93,7 +93,7 @@
   },
   {
     "id": "lbl.notification.orderPlaced.body",
-    "text": "{details}"
+    "text": "Your order was sent to the store. Open the order to follow its status."
   },
   {
     "id": "lbl.notification.orderScheduled.title",
@@ -101,7 +101,7 @@
   },
   {
     "id": "lbl.notification.orderScheduled.body",
-    "text": "{details}"
+    "text": "Your order is scheduled. Open the order to check its scheduled time."
   },
   {
     "id": "lbl.notification.orderExpired.title",
@@ -109,7 +109,7 @@
   },
   {
     "id": "lbl.notification.orderExpired.body",
-    "text": "{details}"
+    "text": "The store did not respond in time. Open the order to check cancellation and payment details."
   },
   {
     "id": "lbl.notification.orderDeclined.title",
@@ -117,7 +117,7 @@
   },
   {
     "id": "lbl.notification.orderDeclined.body",
-    "text": "{details}"
+    "text": "The store declined your order. Open the order for the reason and payment details."
   },
   {
     "id": "lbl.notification.restaurantCancelled.title",
@@ -125,7 +125,7 @@
   },
   {
     "id": "lbl.notification.restaurantCancelled.body",
-    "text": "{details}"
+    "text": "The restaurant cancelled your order. Open the order for the reason and refund details."
   },
   {
     "id": "lbl.notification.cardVerificationExpired.title",
@@ -133,7 +133,7 @@
   },
   {
     "id": "lbl.notification.cardVerificationExpired.body",
-    "text": "{details}"
+    "text": "Card verification expired. Open the order to check its payment status before trying again."
   },
   {
     "id": "lbl.notification.paymentFailed.title",
@@ -141,7 +141,7 @@
   },
   {
     "id": "lbl.notification.paymentFailed.body",
-    "text": "{details}"
+    "text": "The order payment failed. Check the payment status before trying again."
   },
   {
     "id": "lbl.notification.newVendorOrder.title",
@@ -149,7 +149,7 @@
   },
   {
     "id": "lbl.notification.newVendorOrder.body",
-    "text": "{details}"
+    "text": "You have a new Goodies order. Open the order to accept or decline it within the response window."
   },
   {
     "id": "lbl.notification.scheduledOrderDue.title",
@@ -157,7 +157,7 @@
   },
   {
     "id": "lbl.notification.scheduledOrderDue.body",
-    "text": "{details}"
+    "text": "A scheduled Goodies order is due. Open the order to review the next action."
   },
   {
     "id": "lbl.notification.deliveryReported.title",
@@ -165,7 +165,7 @@
   },
   {
     "id": "lbl.notification.deliveryReported.body",
-    "text": "{details}"
+    "text": "A delivery problem was reported. Open the order to review its details and status."
   },
   {
     "id": "lbl.notification.courierOffered.title",
@@ -173,7 +173,7 @@
   },
   {
     "id": "lbl.notification.courierOffered.body",
-    "text": "{details}"
+    "text": "A delivery offer was sent for your order. Open the order to check courier acceptance."
   },
   {
     "id": "lbl.notification.goodies_vendor_product_review.title",
@@ -181,7 +181,7 @@
   },
   {
     "id": "lbl.notification.goodies_vendor_product_review.body",
-    "text": "{details}"
+    "text": "Your product moderation status changed. Open your products to review the decision and any reason provided."
   },
   {
     "id": "lbl.notification.goodies_admin_product_submission.title",
@@ -189,7 +189,7 @@
   },
   {
     "id": "lbl.notification.goodies_admin_product_submission.body",
-    "text": "{details}"
+    "text": "A Goodies product is awaiting moderation. Open product review to inspect the submission."
   },
   {
     "id": "lbl.notification.goodies_vendor_settlement_payout_requested.title",

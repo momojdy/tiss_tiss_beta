@@ -40,7 +40,7 @@ test('review boundaries, structured content, formatting and content refresh rema
  state.S.lang='ht';let updates=0;const stop=content.onContent(()=>updates++);
  content.applyContent({v:5,labels:[{id:'lbl.interface.back',t:{en:{v:'Go back',s:'reviewed'},ht:{v:'Unreviewed',s:'draft'}}}],faq:[{q:{en:{v:'Edited question'}},a:{en:{v:'Edited answer'}}}],topics:[{t:{en:{v:'Edited topic'}}}],legal:[{id:'legal.terms',st:'Live',t:{en:{v:'Edited policy'}}}]});
  assert.equal(i18n.t('back'),'Go back');assert.deepEqual(content.faq([]),[['Edited question','Edited answer']]);assert.deepEqual(content.supportTopics([]),['Edited topic']);assert.equal(content.legalDoc('legal.terms'),'Edited policy');assert.equal(updates,1);
- await content.clearContent();assert.equal(i18n.t('back'),'Back');stop();
+ await content.clearContent();assert.equal(i18n.t('back'),'Retounen');stop();
 });
 test('source references and page fields resolve to registered CMS labels',()=>{
  const registered=new Set(source.entries.map(field=>field.id));

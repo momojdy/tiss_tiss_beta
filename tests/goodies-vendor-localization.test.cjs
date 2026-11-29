@@ -28,15 +28,15 @@ function expression(file,owner,name){
 }
 function compileExpression(code,context){const module={exports:{}};vm.runInNewContext(ts.transpileModule('module.exports='+code,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React}}).outputText,{module,exports:module.exports,React,...context});return module.exports;}
 const placeholders=value=>[...value.matchAll(/\{\w+\}/g)].map(match=>match[0]).sort();
-test('every dedicated vendor copy field has the four approved locales and unchanged dynamic placeholders',()=>{
- const ids=new Set();for(const row of copy){assert.ok(!ids.has(row.id));ids.add(row.id);assert.match(row.id,/^lbl\.vendor\./);assert.equal(row.t.ht,undefined);
-  for(const locale of ['en','fr','es','zh-Hans']){assert.ok(row.t[locale]?.v?.trim(),row.id+': '+locale);assert.equal(row.t[locale].s,'reviewed');assert.equal(row.t[locale].human_reviewed,false);assert.deepEqual(placeholders(row.t[locale].v),placeholders(row.t.en.v),row.id+': '+locale);}
+test('every dedicated vendor copy field has all five owner-approved locales and unchanged dynamic placeholders',()=>{
+ const ids=new Set();for(const row of copy){assert.ok(!ids.has(row.id));ids.add(row.id);assert.match(row.id,/^lbl\.vendor\./);
+  for(const locale of ['en','fr','ht','es','zh-Hans']){assert.ok(row.t[locale]?.v?.trim(),row.id+': '+locale);assert.equal(row.t[locale].s,'reviewed');assert.equal(row.t[locale].human_reviewed,false);assert.deepEqual(placeholders(row.t[locale].v),placeholders(row.t.en.v),row.id+': '+locale);}
  }
 });
-test('the actual vendor hook follows all five configured language switches and English fallback for unfinished Creole',()=>{
+test('the actual vendor hook follows all five configured language switches and reviewed Creole',()=>{
  const h=labelsHarness(),row=copy.find(row=>row.page==='products'&&row.t.en.v==='Products');assert.ok(row);
  for(const [value,locale]of [['English','en'],['Français','fr'],['Español','es'],['简体中文','zh-Hans'],['Kreyòl Ayisyen','ht']]){
-  h.app.lang=value;const labels=h.render();assert.equal(labels.locale,locale);assert.equal(labels.label(row.id,'fallback'),row.t[locale==='ht'?'en':locale].v);
+  h.app.lang=value;const labels=h.render();assert.equal(labels.locale,locale);assert.equal(labels.label(row.id,'fallback'),row.t[locale].v);
  }
  assert.equal(h.loads,1);h.unmount();
 });
@@ -78,7 +78,7 @@ test('actual order status and cash-setting handlers cannot dispatch mutations fo
  const act=compileExpression(expression(ordersPath,'GoodiesOrdersPage','act'),ctx);await act({id:'order'},'accept');await act({id:'order'},'cancel');
  const cash=compileExpression(expression(ordersPath,'GoodiesOrdersPage','toggleCash'),{...ctx,storeId:'store',cashBusy:false,setCashBusy(){},setGoodiesCashAcceptance:async()=>calls.push('cash')});await cash();assert.deepEqual(calls,[]);
 });
-test('actual store validation messages resolve through the same four-locale dictionary',()=>{
+test('actual store validation messages resolve through the same five-locale dictionary',()=>{
  const h=labelsHarness();h.app.lang='Español';const labels=h.render('store');assert.notEqual(labels.text('Enter a store name'),'Enter a store name');assert.notEqual(labels.text('Enter a product name (up to 120 characters)'),'Enter a product name (up to 120 characters)');
  const row=copy.find(row=>row.t.en.v==='Enter at least 10 characters ({count}/10).');assert.ok(row);assert.ok(labels.label(row.id,row.t.en.v,{count:4}).includes('4/10'));assert.equal(labels.text('Vendor-owned product name'),'Vendor-owned product name');
 });
