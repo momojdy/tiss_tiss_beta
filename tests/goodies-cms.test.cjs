@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript');
 const {test}=require('node:test'),{analyze}=require('../scripts/goodies-cms-source.cjs');
 const root=path.resolve(__dirname,'../src/features/Goodies'),state={S:{lang:'en'},contentHooks:{}},cache=new Map();
+let remoteContent={content:[],assets:[]};
 function load(filename){
  if(cache.has(filename))return cache.get(filename).exports;
  const module={exports:{}};cache.set(filename,module);
@@ -8,7 +9,7 @@ function load(filename){
  function local(id){
   if(id==='@react-native-async-storage/async-storage')return {getItem:async()=>null,setItem:async()=>{},removeItem:async()=>{}};
   if(id.endsWith('/store'))return state;
-  if(id.endsWith('/wantissCms'))return {fetchPublishedWantissContent:async()=>({content:[],assets:[]})};
+  if(id.endsWith('/wantissCms'))return {fetchPublishedWantissContent:async()=>remoteContent};
   if(!id.startsWith('.'))return require(id);
   const target=path.resolve(path.dirname(filename),id),resolved=[target,target+'.ts',target+'.tsx',path.join(target,'index.ts')].find(p=>fs.existsSync(p)&&fs.statSync(p).isFile());
   if(!resolved)throw Error('Missing '+target);return load(resolved);
@@ -17,6 +18,18 @@ function load(filename){
 }
 const content=load(path.join(root,'content.ts')),i18n=load(path.join(root,'i18n/index.ts'));
 const source=analyze();
+test('published FAQ placeholders never become customer answers',()=>{
+ content.applyContent({v:5,faq:[{q:{en:{v:'Placeholder'}},a:{en:{v:'Answer coming soon.'}}},{q:{en:{v:'Real question'}},a:{en:{v:'Real answer'}}}]});
+ assert.deepEqual(content.faq([]),[['Real question','Real answer']]);
+});
+test('a failed CMS refresh preserves cached content, exposes retry state, and recovers from published data',async()=>{
+ content.applyContent({v:5,labels:[{id:'lbl.synthetic',t:{en:{v:'Cached copy',s:'reviewed'}}}]});
+ const pending=content.loadContent();assert.equal(content.contentStatus,'loading');await pending;
+ assert.equal(content.contentStatus,'error');assert.equal(content.label('lbl.synthetic','fallback'),'Cached copy');
+ remoteContent={content:[{content_key:'goodies.content',payload:{v:5,labels:[{id:'lbl.synthetic',t:{en:{v:'Reloaded copy',s:'reviewed'}}}]}}],assets:[]};
+ await content.loadContent();assert.equal(content.contentStatus,'ready');assert.equal(content.label('lbl.synthetic','fallback'),'Reloaded copy');
+ remoteContent={content:[],assets:[]};
+});
 test('every source CMS field resolves manually edited published text in each configured locale',()=>{
  const labels=source.entries.map(field=>({id:field.id,t:Object.fromEntries(['en','fr','ht','es','zh-Hans'].map(locale=>[locale,{v:locale+' edited '+field.text,s:'reviewed'}]))}));
  content.applyContent({v:5,labels});
@@ -27,7 +40,7 @@ test('review boundaries, structured content, formatting and content refresh rema
  state.S.lang='ht';let updates=0;const stop=content.onContent(()=>updates++);
  content.applyContent({v:5,labels:[{id:'lbl.interface.back',t:{en:{v:'Go back',s:'reviewed'},ht:{v:'Unreviewed',s:'draft'}}}],faq:[{q:{en:{v:'Edited question'}},a:{en:{v:'Edited answer'}}}],topics:[{t:{en:{v:'Edited topic'}}}],legal:[{id:'legal.terms',st:'Live',t:{en:{v:'Edited policy'}}}]});
  assert.equal(i18n.t('back'),'Go back');assert.deepEqual(content.faq([]),[['Edited question','Edited answer']]);assert.deepEqual(content.supportTopics([]),['Edited topic']);assert.equal(content.legalDoc('legal.terms'),'Edited policy');assert.equal(updates,1);
- await content.clearContent();assert.equal(i18n.t('back'),'Back');stop();
+ await content.clearContent();assert.equal(i18n.t('back'),'Retounen');stop();
 });
 test('source references and page fields resolve to registered CMS labels',()=>{
  const registered=new Set(source.entries.map(field=>field.id));
@@ -76,4 +89,9 @@ test('card verification errors show app-owned editable copy instead of provider 
  const module={exports:{}};let shown;vm.runInThisContext('(function(module,label,setProblem,setBusy,onComplete){'+code+'})')(module,(id,fallback)=>'CMS '+fallback,value=>shown=value,()=>{},()=>{});
  module.exports({nativeEvent:{data:JSON.stringify({error:'SQL failure secret_token=do-not-show'})}});
  assert.match(shown,/^CMS /);assert.doesNotMatch(shown,/SQL|secret_token/);
+});
+test('every literal Goodies navigation target names an existing customer route',()=>{
+ const known=new Set(source.routes.map(row=>row.route)),missing=[];let checked=0;
+ function walk(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);if(entry.isDirectory())walk(file);else if(/\.tsx?$/.test(file)){const ast=ts.createSourceFile(file,fs.readFileSync(file,'utf8'),99,true);function visit(node){if(ts.isCallExpression(node)&&['go','push','reset','tab'].includes(node.expression.getText(ast))&&node.arguments[0]&&ts.isStringLiteral(node.arguments[0])){checked++;if(!known.has(node.arguments[0].text))missing.push({source:path.relative(root,file),route:node.arguments[0].text});}ts.forEachChild(node,visit);}visit(ast);}}}
+ walk(root);assert.ok(checked>100);assert.deepEqual(missing,[]);
 });

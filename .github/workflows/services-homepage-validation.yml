@@ -1,0 +1,56 @@
+name: Services homepage validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/screens/Services/**'
+      - 'src/shared/quickMenu/**'
+      - 'src/screens/Main/mainHomeScreen.tsx'
+      - 'App.tsx'
+      - 'tests/services-preview.test.mjs'
+      - 'scripts/check-services-browser.cjs'
+      - 'package*.json'
+      - '.github/workflows/services-homepage-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - name: Services pure model tests
+        run: npm run test:services
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: Isolated native-component web export (no production entry change)
+        run: |
+          cp index.ts /tmp/services-original-index.ts
+          cat > index.ts <<'EOF'
+          import React from 'react';
+          import {registerRootComponent} from 'expo';
+          import {SafeAreaProvider} from 'react-native-safe-area-context';
+          import ServicesHomeScreen from './src/screens/Services/ServicesHomeScreen';
+          const inbox={notifications:0,messages:0,notificationColor:'#7046C7',messageColor:'#7046C7',status:'ready' as const,retry:()=>{}};
+          registerRootComponent(()=>React.createElement(SafeAreaProvider,null,React.createElement(ServicesHomeScreen,{onBack:()=>{},onUniversalAction:()=>{},inbox})));
+          EOF
+          npx expo export --platform web --output-dir /tmp/services-web-export
+          mv /tmp/services-original-index.ts index.ts
+      - name: Install browser test driver
+        run: npm install --prefix /tmp/services-browser --no-save --no-package-lock playwright@1.51.1
+      - name: React Native Web viewport and interaction smoke test
+        env:
+          NODE_PATH: /tmp/services-browser/node_modules
+        run: node scripts/check-services-browser.cjs /tmp/services-web-export /tmp/services-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: services-web-preview-${{ github.sha }}
+          path: /tmp/services-evidence
+          if-no-files-found: warn

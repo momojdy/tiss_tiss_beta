@@ -1,0 +1,11 @@
+{
+  "schema": "PASS",
+  "consumerLocaleLookups": 10520,
+  "nonTextPreservation": {
+    "lookups": 10520
+  },
+  "sourcePayloadSha256": "448c6332112f817d04d7b540688caaa87d71a0c30ebbdb938a327c247c8580dd",
+  "payloadSha256": "0859a35aad45777dfb2cd3a22bf38b0ee42eecb85d0439fb0d4460760969dac7",
+  "corpusSha256": "16a886fa43fd4acb1135727b51c25375b8cf935feba85717101a3636105abd22",
+  "humanReviewClaim": false
+}

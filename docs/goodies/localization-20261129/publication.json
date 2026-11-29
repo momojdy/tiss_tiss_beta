@@ -1,0 +1,30 @@
+{
+  "contentId": "2d163f9f-fc9c-4d4f-987f-a72bb9c7efbc",
+  "publishedVersion": 10,
+  "publishedAt": "2026-11-29T02:34:45.562767Z",
+  "intermediateVersion": 9,
+  "transports": [
+    {
+      "endpoint": "wantiss-cms-public GET",
+      "httpStatus": 200,
+      "version": 10,
+      "verifiedLocaleValues": 10520,
+      "projectionDifferences": [
+        "coupons"
+      ]
+    },
+    {
+      "endpoint": "wantiss-public-content POST",
+      "httpStatus": 200,
+      "version": 10,
+      "verifiedLocaleValues": 10520,
+      "projectionDifferences": [
+        "coupons"
+      ]
+    }
+  ],
+  "assistantReviewed": true,
+  "humanReviewed": false,
+  "notificationBodiesRepaired": 24,
+  "installedDeviceAcceptance": "NOT VERIFIED"
+}

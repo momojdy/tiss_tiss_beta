@@ -39,12 +39,25 @@ verify_jwt = true
 [functions.process-goodies-card-refunds]
 verify_jwt = false
 
+[functions.refresh-goodies-exchange-rate]
+# The handler validates the existing private worker token before any fetch/write.
+verify_jwt = false
+
 [functions.goodies-delivery-quote]
 verify_jwt = true
 
+# Stripe authenticates its webhook with Stripe-Signature; a Supabase JWT is not sent.
+[functions.rapid-api]
+verify_jwt = false
 
+# The scheduled worker validates its private worker token before processing any order.
+[functions.expire-goodies-card-auth]
+verify_jwt = false
 
+# The private scheduled-worker token is validated before claiming any delivery.
+[functions.process-goodies-push-notifications]
+verify_jwt = false
 
-
+# Gateway JWT plus internal Vault-token authorization for the scheduled worker.
 [functions.stayz-maintenance]
 verify_jwt = true

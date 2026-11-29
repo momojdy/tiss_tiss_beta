@@ -1,0 +1,286 @@
+[
+  {
+    "id": "lbl.notification.orderAccepted.title",
+    "text": "Goodies order accepted"
+  },
+  {
+    "id": "lbl.notification.orderAccepted.body",
+    "text": "The store accepted your order. Open the order for details."
+  },
+  {
+    "id": "lbl.notification.orderPreparing.title",
+    "text": "Store is preparing your Goodies order"
+  },
+  {
+    "id": "lbl.notification.orderPreparing.body",
+    "text": "The store is preparing your order. Open the order to follow its progress."
+  },
+  {
+    "id": "lbl.notification.orderReady.title",
+    "text": "Goodies order is ready"
+  },
+  {
+    "id": "lbl.notification.orderReady.body",
+    "text": "Your order is ready. Open the order for pickup or delivery details."
+  },
+  {
+    "id": "lbl.notification.orderCompleted.title",
+    "text": "Goodies order completed"
+  },
+  {
+    "id": "lbl.notification.orderCompleted.body",
+    "text": "Your order is complete. Open the order to view its details or leave a review."
+  },
+  {
+    "id": "lbl.notification.orderCancelled.title",
+    "text": "Goodies order cancelled"
+  },
+  {
+    "id": "lbl.notification.orderCancelled.body",
+    "text": "Your order was cancelled. Open the order to check payment and refund details."
+  },
+  {
+    "id": "lbl.notification.ownDriverOnWay.title",
+    "text": "Your order is on its way"
+  },
+  {
+    "id": "lbl.notification.ownDriverOnWay.body",
+    "text": "The store's driver is delivering your order. Open the order for details."
+  },
+  {
+    "id": "lbl.notification.receiptConfirmation.title",
+    "text": "Did you receive your order?"
+  },
+  {
+    "id": "lbl.notification.receiptConfirmation.body",
+    "text": "Please open your order to confirm receipt or report a problem."
+  },
+  {
+    "id": "lbl.notification.disputeResolution.title",
+    "text": "Your report was reviewed"
+  },
+  {
+    "id": "lbl.notification.disputeResolution.body",
+    "text": "Your delivery report has an update. Open the order to review the decision."
+  },
+  {
+    "id": "lbl.notification.courierAccepted.title",
+    "text": "Courier accepted your order"
+  },
+  {
+    "id": "lbl.notification.courierAccepted.body",
+    "text": "A courier accepted your delivery. Open the order for delivery details."
+  },
+  {
+    "id": "lbl.notification.courierDeclined.title",
+    "text": "Courier declined the offer"
+  },
+  {
+    "id": "lbl.notification.courierDeclined.body",
+    "text": "The courier declined the delivery offer. Open the order to review delivery options."
+  },
+  {
+    "id": "lbl.notification.courierExpired.title",
+    "text": "Courier offer expired"
+  },
+  {
+    "id": "lbl.notification.courierExpired.body",
+    "text": "The courier's delivery offer expired. Open the order to review delivery options."
+  },
+  {
+    "id": "lbl.notification.orderPlaced.title",
+    "text": "Goodies order placed"
+  },
+  {
+    "id": "lbl.notification.orderPlaced.body",
+    "text": "Your order was sent to the store. Open the order to follow its status."
+  },
+  {
+    "id": "lbl.notification.orderScheduled.title",
+    "text": "Goodies order scheduled"
+  },
+  {
+    "id": "lbl.notification.orderScheduled.body",
+    "text": "Your order is scheduled. Open the order to check its scheduled time."
+  },
+  {
+    "id": "lbl.notification.orderExpired.title",
+    "text": "Goodies order expired"
+  },
+  {
+    "id": "lbl.notification.orderExpired.body",
+    "text": "The store did not respond in time. Open the order to check cancellation and payment details."
+  },
+  {
+    "id": "lbl.notification.orderDeclined.title",
+    "text": "Store declined your Goodies order"
+  },
+  {
+    "id": "lbl.notification.orderDeclined.body",
+    "text": "The store declined your order. Open the order for the reason and payment details."
+  },
+  {
+    "id": "lbl.notification.restaurantCancelled.title",
+    "text": "Restaurant cancelled your Goodies order"
+  },
+  {
+    "id": "lbl.notification.restaurantCancelled.body",
+    "text": "The restaurant cancelled your order. Open the order for the reason and refund details."
+  },
+  {
+    "id": "lbl.notification.cardVerificationExpired.title",
+    "text": "Goodies card verification expired"
+  },
+  {
+    "id": "lbl.notification.cardVerificationExpired.body",
+    "text": "Card verification expired. Open the order to check its payment status before trying again."
+  },
+  {
+    "id": "lbl.notification.paymentFailed.title",
+    "text": "Goodies payment failed"
+  },
+  {
+    "id": "lbl.notification.paymentFailed.body",
+    "text": "The order payment failed. Check the payment status before trying again."
+  },
+  {
+    "id": "lbl.notification.newVendorOrder.title",
+    "text": "New Goodies order"
+  },
+  {
+    "id": "lbl.notification.newVendorOrder.body",
+    "text": "You have a new Goodies order. Open the order to accept or decline it within the response window."
+  },
+  {
+    "id": "lbl.notification.scheduledOrderDue.title",
+    "text": "Scheduled Goodies order is due"
+  },
+  {
+    "id": "lbl.notification.scheduledOrderDue.body",
+    "text": "A scheduled Goodies order is due. Open the order to review the next action."
+  },
+  {
+    "id": "lbl.notification.deliveryReported.title",
+    "text": "Delivery reported"
+  },
+  {
+    "id": "lbl.notification.deliveryReported.body",
+    "text": "A delivery problem was reported. Open the order to review its details and status."
+  },
+  {
+    "id": "lbl.notification.courierOffered.title",
+    "text": "Courier offer sent"
+  },
+  {
+    "id": "lbl.notification.courierOffered.body",
+    "text": "A delivery offer was sent for your order. Open the order to check courier acceptance."
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_product_review.title",
+    "text": "Goodies product review"
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_product_review.body",
+    "text": "Your product moderation status changed. Open your products to review the decision and any reason provided."
+  },
+  {
+    "id": "lbl.notification.goodies_admin_product_submission.title",
+    "text": "Goodies product awaiting review"
+  },
+  {
+    "id": "lbl.notification.goodies_admin_product_submission.body",
+    "text": "A Goodies product is awaiting moderation. Open product review to inspect the submission."
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_payout_requested.title",
+    "text": "Goodies settlement update"
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_payout_requested.body",
+    "text": "Your Goodies payout request was recorded. Open payouts to check its status."
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_payout_processing.title",
+    "text": "Goodies settlement update"
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_payout_processing.body",
+    "text": "Your Goodies settlement details were updated. Open payouts to review them."
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_payout_completed.title",
+    "text": "Goodies settlement update"
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_payout_completed.body",
+    "text": "Your Goodies payout is completed."
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_payout_failed.title",
+    "text": "Goodies settlement update"
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_payout_failed.body",
+    "text": "Your Goodies payout could not be completed. Open payouts to review it."
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_commission_paid.title",
+    "text": "Goodies settlement update"
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_commission_paid.body",
+    "text": "Your Goodies cash-order commission payment is completed."
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_destination_verified.title",
+    "text": "Goodies settlement update"
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_destination_verified.body",
+    "text": "Your Goodies settlement details were updated. Open payouts to review them."
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_destination_rejected.title",
+    "text": "Goodies settlement update"
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_destination_rejected.body",
+    "text": "Your Goodies settlement details were updated. Open payouts to review them."
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_cash_remittance_received.title",
+    "text": "Goodies settlement update"
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_cash_remittance_received.body",
+    "text": "Courier cash remittance was confirmed. Open payouts to review your balance."
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_commission_due.title",
+    "text": "Goodies settlement update"
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_commission_due.body",
+    "text": "Your weekly Goodies commission settlement is due. Open payouts to review the amount."
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_commission_due_soon.title",
+    "text": "Goodies settlement update"
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_commission_due_soon.body",
+    "text": "Your weekly Goodies commission settlement is due within 24 hours."
+  },
+  {
+    "id": "lbl.notification.push.title",
+    "text": "Goodies update"
+  },
+  {
+    "id": "lbl.notification.push.body",
+    "text": "Open Wantiss to see your update."
+  },
+  {
+    "id": "lbl.notification.openFailed",
+    "text": "This update could not be opened. Please try again from your notifications."
+  }
+]

@@ -1,0 +1,7106 @@
+[
+  {
+    "id": "K0000",
+    "text": "\n\nOr enter invite code: "
+  },
+  {
+    "id": "K0001",
+    "text": " Any applicable refund will be shown in your Wantiss wallet activity."
+  },
+  {
+    "id": "K0002",
+    "text": " You were not charged for this order."
+  },
+  {
+    "id": "K0003",
+    "text": " Your card refund has been submitted. It may take a few business days to appear."
+  },
+  {
+    "id": "K0004",
+    "text": " Your card refund is being processed. It may take a few business days to appear."
+  },
+  {
+    "id": "K0005",
+    "text": " for \""
+  },
+  {
+    "id": "K0006",
+    "text": " from favorites"
+  },
+  {
+    "id": "K0007",
+    "text": " from your Wantiss Wallet for this Goodies order? This payment is reserved until the order is fully funded or refunded."
+  },
+  {
+    "id": "K0008",
+    "text": " from your address"
+  },
+  {
+    "id": "K0009",
+    "text": " from your location"
+  },
+  {
+    "id": "K0010",
+    "text": " km"
+  },
+  {
+    "id": "K0011",
+    "text": " km from your address"
+  },
+  {
+    "id": "K0012",
+    "text": " left"
+  },
+  {
+    "id": "K0013",
+    "text": " m"
+  },
+  {
+    "id": "K0014",
+    "text": " m from your address"
+  },
+  {
+    "id": "K0015",
+    "text": " min"
+  },
+  {
+    "id": "K0016",
+    "text": " or choose another payment method."
+  },
+  {
+    "id": "K0017",
+    "text": " remaining"
+  },
+  {
+    "id": "K0018",
+    "text": " replaces them."
+  },
+  {
+    "id": "K0019",
+    "text": " reviews"
+  },
+  {
+    "id": "K0020",
+    "text": " stores"
+  },
+  {
+    "id": "K0021",
+    "text": " stores at once."
+  },
+  {
+    "id": "K0022",
+    "text": " stores · one delivery"
+  },
+  {
+    "id": "K0023",
+    "text": " stores, so adding from "
+  },
+  {
+    "id": "K0024",
+    "text": " to continue."
+  },
+  {
+    "id": "K0025",
+    "text": " to favorites"
+  },
+  {
+    "id": "K0026",
+    "text": " to the same order, or start a new cart."
+  },
+  {
+    "id": "K0027",
+    "text": " was refunded to your Wantiss wallet. The delivery fee is not refunded."
+  },
+  {
+    "id": "K0028",
+    "text": " · Add at least "
+  },
+  {
+    "id": "K0029",
+    "text": " · Default"
+  },
+  {
+    "id": "K0030",
+    "text": " · Distance unavailable"
+  },
+  {
+    "id": "K0031",
+    "text": " · New store"
+  },
+  {
+    "id": "K0032",
+    "text": " · Order "
+  },
+  {
+    "id": "K0033",
+    "text": " · Tap to retry"
+  },
+  {
+    "id": "K0034",
+    "text": "% funded"
+  },
+  {
+    "id": "K0035",
+    "text": "(was "
+  },
+  {
+    "id": "K0036",
+    "text": "). Saving applies the new price."
+  },
+  {
+    "id": "K0037",
+    "text": "+ Add a card"
+  },
+  {
+    "id": "K0038",
+    "text": "+ Add another number"
+  },
+  {
+    "id": "K0039",
+    "text": "+ Add language"
+  },
+  {
+    "id": "K0040",
+    "text": "+ Add new address"
+  },
+  {
+    "id": "K0041",
+    "text": "+ Add product"
+  },
+  {
+    "id": "K0042",
+    "text": "+ Ingredient"
+  },
+  {
+    "id": "K0043",
+    "text": ", now "
+  },
+  {
+    "id": "K0044",
+    "text": ", selected "
+  },
+  {
+    "id": "K0045",
+    "text": ". Add "
+  },
+  {
+    "id": "K0046",
+    "text": ". Adding from "
+  },
+  {
+    "id": "K0047",
+    "text": ". One order can include up to "
+  },
+  {
+    "id": "K0048",
+    "text": ". Ordering is paused until then."
+  },
+  {
+    "id": "K0049",
+    "text": ". Paid with Wantiss Wallet."
+  },
+  {
+    "id": "K0050",
+    "text": ". Review the updated total and place your order again."
+  },
+  {
+    "id": "K0051",
+    "text": ". Scheduled orders are available for future opening-time slots."
+  },
+  {
+    "id": "K0052",
+    "text": ". Scheduled orders are available. The earliest time is set by this shop."
+  },
+  {
+    "id": "K0053",
+    "text": ". They can tap it in Messages to pay."
+  },
+  {
+    "id": "K0054",
+    "text": ". This store does not currently accept scheduled orders."
+  },
+  {
+    "id": "K0055",
+    "text": ". Valid government photo ID is required at delivery or pickup."
+  },
+  {
+    "id": "K0056",
+    "text": "15-minute response required"
+  },
+  {
+    "id": "K0057",
+    "text": "2 days"
+  },
+  {
+    "id": "K0058",
+    "text": "20% off fresh produce"
+  },
+  {
+    "id": "K0059",
+    "text": "7–14 business days"
+  },
+  {
+    "id": "K0060",
+    "text": ": cash on delivery is not currently available. Choose Wantiss Wallet or try again later."
+  },
+  {
+    "id": "K0061",
+    "text": "A courier has been assigned"
+  },
+  {
+    "id": "K0062",
+    "text": "A group"
+  },
+  {
+    "id": "K0063",
+    "text": "A new group invitation is ready."
+  },
+  {
+    "id": "K0064",
+    "text": "A product can have up to 5 photos"
+  },
+  {
+    "id": "K0065",
+    "text": "A secure Wantiss request. Your payment goes directly toward the original customer's order."
+  },
+  {
+    "id": "K0066",
+    "text": "A store"
+  },
+  {
+    "id": "K0067",
+    "text": "AM"
+  },
+  {
+    "id": "K0068",
+    "text": "ASAP"
+  },
+  {
+    "id": "K0069",
+    "text": "Accept delivery"
+  },
+  {
+    "id": "K0070",
+    "text": "Accept order"
+  },
+  {
+    "id": "K0071",
+    "text": "Accept orders for later"
+  },
+  {
+    "id": "K0072",
+    "text": "Accepted"
+  },
+  {
+    "id": "K0073",
+    "text": "Accepting orders"
+  },
+  {
+    "id": "K0074",
+    "text": "Accepts cash"
+  },
+  {
+    "id": "K0075",
+    "text": "Access suspension ends "
+  },
+  {
+    "id": "K0076",
+    "text": "Account"
+  },
+  {
+    "id": "K0077",
+    "text": "Account holder"
+  },
+  {
+    "id": "K0078",
+    "text": "Account number"
+  },
+  {
+    "id": "K0079",
+    "text": "Action required"
+  },
+  {
+    "id": "K0080",
+    "text": "Active"
+  },
+  {
+    "id": "K0081",
+    "text": "Add"
+  },
+  {
+    "id": "K0082",
+    "text": "Add "
+  },
+  {
+    "id": "K0083",
+    "text": "Add New Card"
+  },
+  {
+    "id": "K0084",
+    "text": "Add a card"
+  },
+  {
+    "id": "K0085",
+    "text": "Add a card in Wallet settings"
+  },
+  {
+    "id": "K0086",
+    "text": "Add a card in Wallet settings to pay for Goodies orders."
+  },
+  {
+    "id": "K0087",
+    "text": "Add a comment (optional)"
+  },
+  {
+    "id": "K0088",
+    "text": "Add a cover photo first"
+  },
+  {
+    "id": "K0089",
+    "text": "Add a debit or credit card to your Wantiss Wallet to pay here."
+  },
+  {
+    "id": "K0090",
+    "text": "Add a delivery address"
+  },
+  {
+    "id": "K0091",
+    "text": "Add a drink"
+  },
+  {
+    "id": "K0092",
+    "text": "Add a language"
+  },
+  {
+    "id": "K0093",
+    "text": "Add a saved card before checking out."
+  },
+  {
+    "id": "K0094",
+    "text": "Add a valid contact phone number in your profile before checkout."
+  },
+  {
+    "id": "K0095",
+    "text": "Add address"
+  },
+  {
+    "id": "K0096",
+    "text": "Add address to see distance"
+  },
+  {
+    "id": "K0097",
+    "text": "Add at least one group"
+  },
+  {
+    "id": "K0098",
+    "text": "Add at least one size"
+  },
+  {
+    "id": "K0099",
+    "text": "Add contact number"
+  },
+  {
+    "id": "K0100",
+    "text": "Add context for your team…"
+  },
+  {
+    "id": "K0101",
+    "text": "Add cover photo"
+  },
+  {
+    "id": "K0102",
+    "text": "Add custom product"
+  },
+  {
+    "id": "K0103",
+    "text": "Add funds to your Wantiss Wallet before paying commission."
+  },
+  {
+    "id": "K0104",
+    "text": "Add items to the cart from the selected store. The host controls checkout."
+  },
+  {
+    "id": "K0105",
+    "text": "Add money to your Wantiss Wallet before contributing."
+  },
+  {
+    "id": "K0106",
+    "text": "Add or select a complete delivery address first."
+  },
+  {
+    "id": "K0107",
+    "text": "Add photo"
+  },
+  {
+    "id": "K0108",
+    "text": "Add private context for your team…"
+  },
+  {
+    "id": "K0109",
+    "text": "Add product"
+  },
+  {
+    "id": "K0110",
+    "text": "Add section"
+  },
+  {
+    "id": "K0111",
+    "text": "Add to Order"
+  },
+  {
+    "id": "K0112",
+    "text": "Add to cart"
+  },
+  {
+    "id": "K0113",
+    "text": "Add to this order"
+  },
+  {
+    "id": "K0114",
+    "text": "Add {name} to cart"
+  },
+  {
+    "id": "K0115",
+    "text": "Add {name} to favorites"
+  },
+  {
+    "id": "K0116",
+    "text": "Add-on price ($)"
+  },
+  {
+    "id": "K0117",
+    "text": "Added available items. Unavailable: {items}"
+  },
+  {
+    "id": "K0118",
+    "text": "Added to your order"
+  },
+  {
+    "id": "K0119",
+    "text": "Added to your order!"
+  },
+  {
+    "id": "K0120",
+    "text": "Added {item} to your cart"
+  },
+  {
+    "id": "K0121",
+    "text": "Adding cards is not available yet."
+  },
+  {
+    "id": "K0122",
+    "text": "Address"
+  },
+  {
+    "id": "K0123",
+    "text": "Address deleted"
+  },
+  {
+    "id": "K0124",
+    "text": "Address deleted."
+  },
+  {
+    "id": "K0125",
+    "text": "Address filled from your current location. Check the details before saving."
+  },
+  {
+    "id": "K0126",
+    "text": "Address not provided"
+  },
+  {
+    "id": "K0127",
+    "text": "Address saved to your Wantiss account"
+  },
+  {
+    "id": "K0128",
+    "text": "Address saved to your Wantiss account."
+  },
+  {
+    "id": "K0129",
+    "text": "Address updated"
+  },
+  {
+    "id": "K0130",
+    "text": "Address updated."
+  },
+  {
+    "id": "K0131",
+    "text": "Admin content loaded"
+  },
+  {
+    "id": "K0132",
+    "text": "Alcohol"
+  },
+  {
+    "id": "K0133",
+    "text": "Alcohol ads and promotions are prohibited on Wantiss"
+  },
+  {
+    "id": "K0134",
+    "text": "Alcohol cannot be ordered online yet. Mark it so it stays blocked."
+  },
+  {
+    "id": "K0135",
+    "text": "Alcohol is sold only to customers aged {age} or older. Minors may not buy alcohol. Valid government photo ID is required at delivery or pickup. If the ID check fails, you are refunded to your Wantiss wallet minus the delivery fee."
+  },
+  {
+    "id": "K0136",
+    "text": "Alcohol order. Please confirm."
+  },
+  {
+    "id": "K0137",
+    "text": "Alcohol orders are not available yet."
+  },
+  {
+    "id": "K0138",
+    "text": "Alcohol rules"
+  },
+  {
+    "id": "K0139",
+    "text": "Alcohol. Minors may not purchase."
+  },
+  {
+    "id": "K0140",
+    "text": "All"
+  },
+  {
+    "id": "K0141",
+    "text": "All available"
+  },
+  {
+    "id": "K0142",
+    "text": "All available stores"
+  },
+  {
+    "id": "K0143",
+    "text": "All categories"
+  },
+  {
+    "id": "K0144",
+    "text": "All contributions have been returned to the Wallets that paid."
+  },
+  {
+    "id": "K0145",
+    "text": "All items will be removed."
+  },
+  {
+    "id": "K0146",
+    "text": "All reserved Wallet contributions, including your upfront share, will be refunded."
+  },
+  {
+    "id": "K0147",
+    "text": "All stores"
+  },
+  {
+    "id": "K0148",
+    "text": "Allergens"
+  },
+  {
+    "id": "K0149",
+    "text": "Allow camera or photo access to add the delivery photo."
+  },
+  {
+    "id": "K0150",
+    "text": "Allow custom products"
+  },
+  {
+    "id": "K0151",
+    "text": "Allow location access to fill your address from where you are."
+  },
+  {
+    "id": "K0152",
+    "text": "Allow location access to pin your store. You can enable it in your device settings."
+  },
+  {
+    "id": "K0153",
+    "text": "Allow location access to track your active delivery."
+  },
+  {
+    "id": "K0154",
+    "text": "Allow photo access to add a picture"
+  },
+  {
+    "id": "K0155",
+    "text": "Allow photo access to choose a store cover"
+  },
+  {
+    "id": "K0156",
+    "text": "Allow photo access to choose a store thumbnail"
+  },
+  {
+    "id": "K0157",
+    "text": "Allow photo access to choose product photos"
+  },
+  {
+    "id": "K0158",
+    "text": "Allow special instructions"
+  },
+  {
+    "id": "K0159",
+    "text": "Already funded"
+  },
+  {
+    "id": "K0160",
+    "text": "Amount (USD)"
+  },
+  {
+    "id": "K0161",
+    "text": "An approved, published version of this policy is not currently available. Please check back later or contact support if you need help."
+  },
+  {
+    "id": "K0162",
+    "text": "An item you chose in {group} was removed by the store"
+  },
+  {
+    "id": "K0163",
+    "text": "Answer coming soon."
+  },
+  {
+    "id": "K0164",
+    "text": "Anything else we should know?"
+  },
+  {
+    "id": "K0165",
+    "text": "Apartment, building, floor or landmark"
+  },
+  {
+    "id": "K0166",
+    "text": "Applied"
+  },
+  {
+    "id": "K0167",
+    "text": "Apply"
+  },
+  {
+    "id": "K0168",
+    "text": "Approved"
+  },
+  {
+    "id": "K0169",
+    "text": "Ask the platform to add a new ingredient"
+  },
+  {
+    "id": "K0170",
+    "text": "Assign courier"
+  },
+  {
+    "id": "K0171",
+    "text": "Assign courier ·"
+  },
+  {
+    "id": "K0172",
+    "text": "Assign my driver"
+  },
+  {
+    "id": "K0173",
+    "text": "At most {limit} of {item} in {group}"
+  },
+  {
+    "id": "K0174",
+    "text": "At most {max} of {item}"
+  },
+  {
+    "id": "K0175",
+    "text": "Authorized"
+  },
+  {
+    "id": "K0176",
+    "text": "Authorized signature"
+  },
+  {
+    "id": "K0177",
+    "text": "Availability"
+  },
+  {
+    "id": "K0178",
+    "text": "Availability not updated"
+  },
+  {
+    "id": "K0179",
+    "text": "Available"
+  },
+  {
+    "id": "K0180",
+    "text": "Available services"
+  },
+  {
+    "id": "K0181",
+    "text": "Available times"
+  },
+  {
+    "id": "K0182",
+    "text": "Available to customers"
+  },
+  {
+    "id": "K0183",
+    "text": "Available while closed"
+  },
+  {
+    "id": "K0184",
+    "text": "Awaiting review"
+  },
+  {
+    "id": "K0185",
+    "text": "BILL SUMMARY"
+  },
+  {
+    "id": "K0186",
+    "text": "BROWSING NEAR"
+  },
+  {
+    "id": "K0187",
+    "text": "Back"
+  },
+  {
+    "id": "K0188",
+    "text": "Back to Goodies"
+  },
+  {
+    "id": "K0189",
+    "text": "Back to Products"
+  },
+  {
+    "id": "K0190",
+    "text": "Back to store"
+  },
+  {
+    "id": "K0191",
+    "text": "Back to stores"
+  },
+  {
+    "id": "K0192",
+    "text": "Background GPS active · location sharing continues when you switch apps or lock your phone"
+  },
+  {
+    "id": "K0193",
+    "text": "Background GPS is unavailable in this app build. Live GPS will continue while Wantiss is open."
+  },
+  {
+    "id": "K0194",
+    "text": "Background permission was not granted. Live GPS works only while Wantiss is open."
+  },
+  {
+    "id": "K0195",
+    "text": "Bakery & desserts"
+  },
+  {
+    "id": "K0196",
+    "text": "Balance requiring review"
+  },
+  {
+    "id": "K0197",
+    "text": "Balance {amount}"
+  },
+  {
+    "id": "K0198",
+    "text": "Balance: "
+  },
+  {
+    "id": "K0199",
+    "text": "Bank name"
+  },
+  {
+    "id": "K0200",
+    "text": "Bank transfer"
+  },
+  {
+    "id": "K0201",
+    "text": "Base delivery fee ($)"
+  },
+  {
+    "id": "K0202",
+    "text": "Base price"
+  },
+  {
+    "id": "K0203",
+    "text": "Base price ($)"
+  },
+  {
+    "id": "K0204",
+    "text": "Base price must be 0 or more"
+  },
+  {
+    "id": "K0205",
+    "text": "Be the first customer to review this store."
+  },
+  {
+    "id": "K0206",
+    "text": "Beverages"
+  },
+  {
+    "id": "K0207",
+    "text": "Browse offers"
+  },
+  {
+    "id": "K0208",
+    "text": "Browse stores"
+  },
+  {
+    "id": "K0209",
+    "text": "Browse the current offers for up-to-date details."
+  },
+  {
+    "id": "K0210",
+    "text": "Build"
+  },
+  {
+    "id": "K0211",
+    "text": "Build your own"
+  },
+  {
+    "id": "K0212",
+    "text": "Builder"
+  },
+  {
+    "id": "K0213",
+    "text": "Burger"
+  },
+  {
+    "id": "K0214",
+    "text": "Business Space"
+  },
+  {
+    "id": "K0215",
+    "text": "By distance"
+  },
+  {
+    "id": "K0216",
+    "text": "CVV"
+  },
+  {
+    "id": "K0217",
+    "text": "Calculate delivery fee"
+  },
+  {
+    "id": "K0218",
+    "text": "Calculate the delivery fee and review it before placing the order."
+  },
+  {
+    "id": "K0219",
+    "text": "Calculating delivery…"
+  },
+  {
+    "id": "K0220",
+    "text": "Calculating…"
+  },
+  {
+    "id": "K0221",
+    "text": "Camera permission is needed to scan a group QR code."
+  },
+  {
+    "id": "K0222",
+    "text": "Cancel"
+  },
+  {
+    "id": "K0223",
+    "text": "Cancel Help Pay?"
+  },
+  {
+    "id": "K0224",
+    "text": "Cancel and refund"
+  },
+  {
+    "id": "K0225",
+    "text": "Cancel order"
+  },
+  {
+    "id": "K0226",
+    "text": "Cancel order ·"
+  },
+  {
+    "id": "K0227",
+    "text": "Cancel request and refund everyone"
+  },
+  {
+    "id": "K0228",
+    "text": "Cancel this order?"
+  },
+  {
+    "id": "K0229",
+    "text": "Cancel verification"
+  },
+  {
+    "id": "K0230",
+    "text": "Cancelled"
+  },
+  {
+    "id": "K0231",
+    "text": "Capture your store location first."
+  },
+  {
+    "id": "K0232",
+    "text": "Card"
+  },
+  {
+    "id": "K0233",
+    "text": "Card Number"
+  },
+  {
+    "id": "K0234",
+    "text": "Card Saved"
+  },
+  {
+    "id": "K0235",
+    "text": "Card declined (demo). Your cart is safe. Try another method."
+  },
+  {
+    "id": "K0236",
+    "text": "Card holder"
+  },
+  {
+    "id": "K0237",
+    "text": "Card payment could not be completed."
+  },
+  {
+    "id": "K0238",
+    "text": "Card payment could not be completed. Your order has not been confirmed."
+  },
+  {
+    "id": "K0239",
+    "text": "Card payment:"
+  },
+  {
+    "id": "K0240",
+    "text": "Card refund is pending and may need support follow-up."
+  },
+  {
+    "id": "K0241",
+    "text": "Card removed"
+  },
+  {
+    "id": "K0242",
+    "text": "Card verification could not load. Check your connection and try again."
+  },
+  {
+    "id": "K0243",
+    "text": "Card •••• "
+  },
+  {
+    "id": "K0244",
+    "text": "Cart"
+  },
+  {
+    "id": "K0245",
+    "text": "Cart cleared"
+  },
+  {
+    "id": "K0246",
+    "text": "Cash"
+  },
+  {
+    "id": "K0247",
+    "text": "Cash on"
+  },
+  {
+    "id": "K0248",
+    "text": "Cash on delivery"
+  },
+  {
+    "id": "K0249",
+    "text": "Cash on delivery disabled."
+  },
+  {
+    "id": "K0250",
+    "text": "Cash on delivery enabled for your store."
+  },
+  {
+    "id": "K0251",
+    "text": "Cash ordering is temporarily unavailable. Please try again later."
+  },
+  {
+    "id": "K0252",
+    "text": "Cash sales awaiting settlement"
+  },
+  {
+    "id": "K0253",
+    "text": "Cash-order commission"
+  },
+  {
+    "id": "K0254",
+    "text": "Categories"
+  },
+  {
+    "id": "K0255",
+    "text": "Category"
+  },
+  {
+    "id": "K0256",
+    "text": "Category, minimum order, delivery fee, time and publishing"
+  },
+  {
+    "id": "K0257",
+    "text": "Change"
+  },
+  {
+    "id": "K0258",
+    "text": "Change address"
+  },
+  {
+    "id": "K0259",
+    "text": "Change cover photo"
+  },
+  {
+    "id": "K0260",
+    "text": "Change photo"
+  },
+  {
+    "id": "K0261",
+    "text": "Change time"
+  },
+  {
+    "id": "K0262",
+    "text": "Change your main Wantiss default address in Me → Settings → Saved addresses."
+  },
+  {
+    "id": "K0263",
+    "text": "Chat with the store"
+  },
+  {
+    "id": "K0264",
+    "text": "Check back soon for limited-time offers."
+  },
+  {
+    "id": "K0265",
+    "text": "Check payout history before changing an unresolved request."
+  },
+  {
+    "id": "K0266",
+    "text": "Check your connection and try again."
+  },
+  {
+    "id": "K0267",
+    "text": "Checking delivery options…"
+  },
+  {
+    "id": "K0268",
+    "text": "Checking first-delivery offer…"
+  },
+  {
+    "id": "K0269",
+    "text": "Checking shared cart…"
+  },
+  {
+    "id": "K0270",
+    "text": "Checkout"
+  },
+  {
+    "id": "K0271",
+    "text": "Checkout contact"
+  },
+  {
+    "id": "K0272",
+    "text": "Choose"
+  },
+  {
+    "id": "K0273",
+    "text": "Choose 1"
+  },
+  {
+    "id": "K0274",
+    "text": "Choose Wantiss Wallet or cash to order from several stores."
+  },
+  {
+    "id": "K0275",
+    "text": "Choose Wantiss Wallet, a saved card, or cash."
+  },
+  {
+    "id": "K0276",
+    "text": "Choose a date & time"
+  },
+  {
+    "id": "K0277",
+    "text": "Choose a day"
+  },
+  {
+    "id": "K0278",
+    "text": "Choose a delivery address"
+  },
+  {
+    "id": "K0279",
+    "text": "Choose a future slot. This shop's minimum advance time is already applied; the store receives the order for that selected time."
+  },
+  {
+    "id": "K0280",
+    "text": "Choose a percentage of the remaining bill"
+  },
+  {
+    "id": "K0281",
+    "text": "Choose a reason. The customer will receive a clear, respectful explanation; your private note is not shared verbatim."
+  },
+  {
+    "id": "K0282",
+    "text": "Choose a saved card"
+  },
+  {
+    "id": "K0283",
+    "text": "Choose a size"
+  },
+  {
+    "id": "K0284",
+    "text": "Choose a size first"
+  },
+  {
+    "id": "K0285",
+    "text": "Choose a store before scheduling."
+  },
+  {
+    "id": "K0286",
+    "text": "Choose a store category"
+  },
+  {
+    "id": "K0287",
+    "text": "Choose a time within the store opening hours."
+  },
+  {
+    "id": "K0288",
+    "text": "Choose a valid contact number"
+  },
+  {
+    "id": "K0289",
+    "text": "Choose a valid earliest order time"
+  },
+  {
+    "id": "K0290",
+    "text": "Choose a valid future time or select an available time."
+  },
+  {
+    "id": "K0291",
+    "text": "Choose an amount between $0.01 and"
+  },
+  {
+    "id": "K0292",
+    "text": "Choose an exact time, or keep ASAP."
+  },
+  {
+    "id": "K0293",
+    "text": "Choose at least {min} in {group}"
+  },
+  {
+    "id": "K0294",
+    "text": "Choose browsing address"
+  },
+  {
+    "id": "K0295",
+    "text": "Choose delivery address"
+  },
+  {
+    "id": "K0296",
+    "text": "Choose delivery or pick-up, a date, and an available time."
+  },
+  {
+    "id": "K0297",
+    "text": "Choose one"
+  },
+  {
+    "id": "K0298",
+    "text": "Choose photo"
+  },
+  {
+    "id": "K0299",
+    "text": "Choose several"
+  },
+  {
+    "id": "K0300",
+    "text": "Choose the cancellation reason for your store’s records. The customer receives a separate, respectful explanation rather than your selected reason or private note."
+  },
+  {
+    "id": "K0301",
+    "text": "Choose the minimum available time or a later available time."
+  },
+  {
+    "id": "K0302",
+    "text": "Choose time"
+  },
+  {
+    "id": "K0303",
+    "text": "Choose your location"
+  },
+  {
+    "id": "K0304",
+    "text": "Choose {group}"
+  },
+  {
+    "id": "K0305",
+    "text": "Choosing an address here only changes Goodies. Your Wantiss default stays the same."
+  },
+  {
+    "id": "K0306",
+    "text": "City"
+  },
+  {
+    "id": "K0307",
+    "text": "Clear"
+  },
+  {
+    "id": "K0308",
+    "text": "Clear all"
+  },
+  {
+    "id": "K0309",
+    "text": "Clear cart"
+  },
+  {
+    "id": "K0310",
+    "text": "Clear filters"
+  },
+  {
+    "id": "K0311",
+    "text": "Clear scheduled time"
+  },
+  {
+    "id": "K0312",
+    "text": "Clear search"
+  },
+  {
+    "id": "K0313",
+    "text": "Clear the filter to see every store."
+  },
+  {
+    "id": "K0314",
+    "text": "Clear your cart?"
+  },
+  {
+    "id": "K0315",
+    "text": "Clears orders, cart and checkout numbers"
+  },
+  {
+    "id": "K0316",
+    "text": "Close"
+  },
+  {
+    "id": "K0317",
+    "text": "Close confirmation"
+  },
+  {
+    "id": "K0318",
+    "text": "Close group order"
+  },
+  {
+    "id": "K0319",
+    "text": "Close menu"
+  },
+  {
+    "id": "K0320",
+    "text": "Close popup"
+  },
+  {
+    "id": "K0321",
+    "text": "Close scanner"
+  },
+  {
+    "id": "K0322",
+    "text": "Close share panel"
+  },
+  {
+    "id": "K0323",
+    "text": "Close sheet"
+  },
+  {
+    "id": "K0324",
+    "text": "Closed"
+  },
+  {
+    "id": "K0325",
+    "text": "Closed now"
+  },
+  {
+    "id": "K0326",
+    "text": "Closed right now"
+  },
+  {
+    "id": "K0327",
+    "text": "Closed today"
+  },
+  {
+    "id": "K0328",
+    "text": "Closest"
+  },
+  {
+    "id": "K0329",
+    "text": "Closest to you"
+  },
+  {
+    "id": "K0330",
+    "text": "Codes you can use at checkout"
+  },
+  {
+    "id": "K0331",
+    "text": "Colour (hex, optional)"
+  },
+  {
+    "id": "K0332",
+    "text": "Combined cart"
+  },
+  {
+    "id": "K0333",
+    "text": "Combined cart subtotal"
+  },
+  {
+    "id": "K0334",
+    "text": "Commission and platform fees owed"
+  },
+  {
+    "id": "K0335",
+    "text": "Commission owed"
+  },
+  {
+    "id": "K0336",
+    "text": "Commission paid"
+  },
+  {
+    "id": "K0337",
+    "text": "Commissionable product amount"
+  },
+  {
+    "id": "K0338",
+    "text": "Complete order"
+  },
+  {
+    "id": "K0339",
+    "text": "Complete the active delivery before signing out so customer tracking is not interrupted."
+  },
+  {
+    "id": "K0340",
+    "text": "Complete the secure verification from your bank. Your card is only captured after verification succeeds."
+  },
+  {
+    "id": "K0341",
+    "text": "Completed"
+  },
+  {
+    "id": "K0342",
+    "text": "Confirm Help Pay contribution"
+  },
+  {
+    "id": "K0343",
+    "text": "Confirm cancellation"
+  },
+  {
+    "id": "K0344",
+    "text": "Confirm decline"
+  },
+  {
+    "id": "K0345",
+    "text": "Confirm payout"
+  },
+  {
+    "id": "K0346",
+    "text": "Confirming…"
+  },
+  {
+    "id": "K0347",
+    "text": "Contact"
+  },
+  {
+    "id": "K0348",
+    "text": "Contact number"
+  },
+  {
+    "id": "K0349",
+    "text": "Contact store"
+  },
+  {
+    "id": "K0350",
+    "text": "Contact support"
+  },
+  {
+    "id": "K0351",
+    "text": "Contact the store"
+  },
+  {
+    "id": "K0352",
+    "text": "Continue"
+  },
+  {
+    "id": "K0353",
+    "text": "Continue Shopping"
+  },
+  {
+    "id": "K0354",
+    "text": "Continue shopping"
+  },
+  {
+    "id": "K0355",
+    "text": "Copy store link"
+  },
+  {
+    "id": "K0356",
+    "text": "Could not assign this courier. Please refresh and try again."
+  },
+  {
+    "id": "K0357",
+    "text": "Could not assign your driver. Check the order status and driver details, then try again."
+  },
+  {
+    "id": "K0358",
+    "text": "Could not calculate delivery for this address."
+  },
+  {
+    "id": "K0359",
+    "text": "Could not calculate delivery."
+  },
+  {
+    "id": "K0360",
+    "text": "Could not calculate the delivery fee. Please check your address."
+  },
+  {
+    "id": "K0361",
+    "text": "Could not calculate the delivery fee. Please try again."
+  },
+  {
+    "id": "K0362",
+    "text": "Could not calculate the final estimate."
+  },
+  {
+    "id": "K0363",
+    "text": "Could not calculate the payment estimate."
+  },
+  {
+    "id": "K0364",
+    "text": "Could not calculate the road distance. Please check the delivery address."
+  },
+  {
+    "id": "K0365",
+    "text": "Could not change your default card."
+  },
+  {
+    "id": "K0366",
+    "text": "Could not check cash-on-delivery availability. Please retry or choose another payment method."
+  },
+  {
+    "id": "K0367",
+    "text": "Could not check delivery options."
+  },
+  {
+    "id": "K0368",
+    "text": "Could not complete group order checkout."
+  },
+  {
+    "id": "K0369",
+    "text": "Could not complete this request. Check your history and try again."
+  },
+  {
+    "id": "K0370",
+    "text": "Could not complete this request. Please try again."
+  },
+  {
+    "id": "K0371",
+    "text": "Could not confirm cancellation. Check the request status and retry."
+  },
+  {
+    "id": "K0372",
+    "text": "Could not confirm the order. Check your order history before trying again."
+  },
+  {
+    "id": "K0373",
+    "text": "Could not confirm this request. Reopen Shared Bill to recover its status before trying again."
+  },
+  {
+    "id": "K0374",
+    "text": "Could not create the group invitation."
+  },
+  {
+    "id": "K0375",
+    "text": "Could not create the group invitation. Please try again."
+  },
+  {
+    "id": "K0376",
+    "text": "Could not create your Wantiss wallet. Please try again."
+  },
+  {
+    "id": "K0377",
+    "text": "Could not decline this invitation. Please try again."
+  },
+  {
+    "id": "K0378",
+    "text": "Could not delete this address."
+  },
+  {
+    "id": "K0379",
+    "text": "Could not end this group order."
+  },
+  {
+    "id": "K0380",
+    "text": "Could not get your current location."
+  },
+  {
+    "id": "K0381",
+    "text": "Could not go offline"
+  },
+  {
+    "id": "K0382",
+    "text": "Could not join this group order."
+  },
+  {
+    "id": "K0383",
+    "text": "Could not join this group order. Check the invite code and try again."
+  },
+  {
+    "id": "K0384",
+    "text": "Could not join this group order. It may have closed."
+  },
+  {
+    "id": "K0385",
+    "text": "Could not load available couriers. Please try again."
+  },
+  {
+    "id": "K0386",
+    "text": "Could not load cash settings."
+  },
+  {
+    "id": "K0387",
+    "text": "Could not load custom product types. Please try again."
+  },
+  {
+    "id": "K0388",
+    "text": "Could not load custom products. Please try again."
+  },
+  {
+    "id": "K0389",
+    "text": "Could not load deliveries"
+  },
+  {
+    "id": "K0390",
+    "text": "Could not load friends."
+  },
+  {
+    "id": "K0391",
+    "text": "Could not load group members. Try again."
+  },
+  {
+    "id": "K0392",
+    "text": "Could not load ingredient requests."
+  },
+  {
+    "id": "K0393",
+    "text": "Could not load invitations. Please try again."
+  },
+  {
+    "id": "K0394",
+    "text": "Could not load reviews"
+  },
+  {
+    "id": "K0395",
+    "text": "Could not load saved addresses."
+  },
+  {
+    "id": "K0396",
+    "text": "Could not load saved delivery addresses."
+  },
+  {
+    "id": "K0397",
+    "text": "Could not load settlement history."
+  },
+  {
+    "id": "K0398",
+    "text": "Could not load stores"
+  },
+  {
+    "id": "K0399",
+    "text": "Could not load the delivery photo."
+  },
+  {
+    "id": "K0400",
+    "text": "Could not load this order."
+  },
+  {
+    "id": "K0401",
+    "text": "Could not load this payment request. Please retry."
+  },
+  {
+    "id": "K0402",
+    "text": "Could not load wallet. Tap to retry."
+  },
+  {
+    "id": "K0403",
+    "text": "Could not load your friends. Please retry."
+  },
+  {
+    "id": "K0404",
+    "text": "Could not load your friends. Please try again."
+  },
+  {
+    "id": "K0405",
+    "text": "Could not load your saved addresses and Goodies contact numbers. Please retry."
+  },
+  {
+    "id": "K0406",
+    "text": "Could not load your wallet and cards."
+  },
+  {
+    "id": "K0407",
+    "text": "Could not open the map"
+  },
+  {
+    "id": "K0408",
+    "text": "Could not open this store conversation."
+  },
+  {
+    "id": "K0409",
+    "text": "Could not place the order. Please try again."
+  },
+  {
+    "id": "K0410",
+    "text": "Could not read the card verification result."
+  },
+  {
+    "id": "K0411",
+    "text": "Could not refresh delivery response"
+  },
+  {
+    "id": "K0412",
+    "text": "Could not refresh delivery status"
+  },
+  {
+    "id": "K0413",
+    "text": "Could not refresh messages."
+  },
+  {
+    "id": "K0414",
+    "text": "Could not refresh orders. Pull down to try again."
+  },
+  {
+    "id": "K0415",
+    "text": "Could not refresh the shared cart."
+  },
+  {
+    "id": "K0416",
+    "text": "Could not refresh this group order. Please try again."
+  },
+  {
+    "id": "K0417",
+    "text": "Could not refresh this order. Please try again."
+  },
+  {
+    "id": "K0418",
+    "text": "Could not remove this card."
+  },
+  {
+    "id": "K0419",
+    "text": "Could not remove this number. Please retry."
+  },
+  {
+    "id": "K0420",
+    "text": "Could not remove this shared item."
+  },
+  {
+    "id": "K0421",
+    "text": "Could not save notification preferences. Please try again."
+  },
+  {
+    "id": "K0422",
+    "text": "Could not save payout details. Check the fields and try again."
+  },
+  {
+    "id": "K0423",
+    "text": "Could not save the delivery photo. Please try again."
+  },
+  {
+    "id": "K0424",
+    "text": "Could not save this address."
+  },
+  {
+    "id": "K0425",
+    "text": "Could not save this number. Please retry."
+  },
+  {
+    "id": "K0426",
+    "text": "Could not securely save this checkout attempt. Please try again."
+  },
+  {
+    "id": "K0427",
+    "text": "Could not send the invitations. Please try again."
+  },
+  {
+    "id": "K0428",
+    "text": "Could not send this. Please try again."
+  },
+  {
+    "id": "K0429",
+    "text": "Could not send your message. Please try again."
+  },
+  {
+    "id": "K0430",
+    "text": "Could not share"
+  },
+  {
+    "id": "K0431",
+    "text": "Could not share store"
+  },
+  {
+    "id": "K0432",
+    "text": "Could not share this request. Please retry."
+  },
+  {
+    "id": "K0433",
+    "text": "Could not submit your review. Please try again."
+  },
+  {
+    "id": "K0434",
+    "text": "Could not update cash-on-delivery settings. Please try again."
+  },
+  {
+    "id": "K0435",
+    "text": "Could not update the Goodies delivery address."
+  },
+  {
+    "id": "K0436",
+    "text": "Could not update this order. Refresh and try again."
+  },
+  {
+    "id": "K0437",
+    "text": "Could not validate the shared cart."
+  },
+  {
+    "id": "K0438",
+    "text": "Could not verify first-delivery eligibility."
+  },
+  {
+    "id": "K0439",
+    "text": "Could not verify your live Wantiss Wallet balance. Please retry before placing the order."
+  },
+  {
+    "id": "K0440",
+    "text": "Could not verify your live Wantiss Wallet balance. Please retry."
+  },
+  {
+    "id": "K0441",
+    "text": "Couldn't load this"
+  },
+  {
+    "id": "K0442",
+    "text": "Country"
+  },
+  {
+    "id": "K0443",
+    "text": "Country name (e.g. Philippines)"
+  },
+  {
+    "id": "K0444",
+    "text": "Coupons and offers"
+  },
+  {
+    "id": "K0445",
+    "text": "Courier"
+  },
+  {
+    "id": "K0446",
+    "text": "Courier GPS location is updating live."
+  },
+  {
+    "id": "K0447",
+    "text": "Courier accepted the offer. Live GPS tracking starts now."
+  },
+  {
+    "id": "K0448",
+    "text": "Courier accepted your order"
+  },
+  {
+    "id": "K0449",
+    "text": "Courier accepted. Waiting for the first GPS location."
+  },
+  {
+    "id": "K0450",
+    "text": "Courier assigned"
+  },
+  {
+    "id": "K0451",
+    "text": "Courier assignments could not refresh. Pull down to try again."
+  },
+  {
+    "id": "K0452",
+    "text": "Courier cash remittance was confirmed. Open payouts to review your balance."
+  },
+  {
+    "id": "K0453",
+    "text": "Courier declined the offer"
+  },
+  {
+    "id": "K0454",
+    "text": "Courier offer expired"
+  },
+  {
+    "id": "K0455",
+    "text": "Courier offer sent"
+  },
+  {
+    "id": "K0456",
+    "text": "Courier offer sent. The courier must accept before pickup."
+  },
+  {
+    "id": "K0457",
+    "text": "Courier picked up this order."
+  },
+  {
+    "id": "K0458",
+    "text": "Courier tip"
+  },
+  {
+    "id": "K0459",
+    "text": "Courier tracking is temporarily unavailable. Retrying automatically."
+  },
+  {
+    "id": "K0460",
+    "text": "Craving something? Search here"
+  },
+  {
+    "id": "K0461",
+    "text": "Create Wantiss Wallet"
+  },
+  {
+    "id": "K0462",
+    "text": "Create a Wantiss Wallet before paying this request."
+  },
+  {
+    "id": "K0463",
+    "text": "Create a Wantiss wallet or choose another payment method."
+  },
+  {
+    "id": "K0464",
+    "text": "Create a Wantiss wallet so any refund has somewhere to go. You can withdraw from it later."
+  },
+  {
+    "id": "K0465",
+    "text": "Create a group invitation first."
+  },
+  {
+    "id": "K0466",
+    "text": "Create a secure Wallet request for your Goodies checkout. Friends can pay by scanning your QR code or opening your Wantiss message."
+  },
+  {
+    "id": "K0467",
+    "text": "Create a verified payment request and share it with friends"
+  },
+  {
+    "id": "K0468",
+    "text": "Create a wallet or choose another payment method."
+  },
+  {
+    "id": "K0469",
+    "text": "Create a wallet to pay for Goodies orders with your balance."
+  },
+  {
+    "id": "K0470",
+    "text": "Create full-payment request"
+  },
+  {
+    "id": "K0471",
+    "text": "Create group invite"
+  },
+  {
+    "id": "K0472",
+    "text": "Create or join a group order first."
+  },
+  {
+    "id": "K0473",
+    "text": "Create wallet"
+  },
+  {
+    "id": "K0474",
+    "text": "Create your Wantiss wallet first. Refunds for alcohol orders go there."
+  },
+  {
+    "id": "K0475",
+    "text": "Creating…"
+  },
+  {
+    "id": "K0476",
+    "text": "Credit / debit card"
+  },
+  {
+    "id": "K0477",
+    "text": "Current status"
+  },
+  {
+    "id": "K0478",
+    "text": "Currently closed"
+  },
+  {
+    "id": "K0479",
+    "text": "Currently unavailable"
+  },
+  {
+    "id": "K0480",
+    "text": "Currently unavailable."
+  },
+  {
+    "id": "K0481",
+    "text": "Custom"
+  },
+  {
+    "id": "K0482",
+    "text": "Custom contribution amount"
+  },
+  {
+    "id": "K0483",
+    "text": "Custom percentage"
+  },
+  {
+    "id": "K0484",
+    "text": "Custom percentage (%)"
+  },
+  {
+    "id": "K0485",
+    "text": "Custom product"
+  },
+  {
+    "id": "K0486",
+    "text": "Custom product added"
+  },
+  {
+    "id": "K0487",
+    "text": "Custom product saved"
+  },
+  {
+    "id": "K0488",
+    "text": "Custom product unavailable"
+  },
+  {
+    "id": "K0489",
+    "text": "Custom products"
+  },
+  {
+    "id": "K0490",
+    "text": "Customer"
+  },
+  {
+    "id": "K0491",
+    "text": "Customer favorites"
+  },
+  {
+    "id": "K0492",
+    "text": "Customer note:"
+  },
+  {
+    "id": "K0493",
+    "text": "Customer order total (includes excluded fees)"
+  },
+  {
+    "id": "K0494",
+    "text": "Customer phone:"
+  },
+  {
+    "id": "K0495",
+    "text": "Customer reviews"
+  },
+  {
+    "id": "K0496",
+    "text": "Customer: "
+  },
+  {
+    "id": "K0497",
+    "text": "Customers will no longer see it. Past orders are not affected."
+  },
+  {
+    "id": "K0498",
+    "text": "Customize Another"
+  },
+  {
+    "id": "K0499",
+    "text": "Customize it your way"
+  },
+  {
+    "id": "K0500",
+    "text": "DEFAULT"
+  },
+  {
+    "id": "K0501",
+    "text": "Dark Mode"
+  },
+  {
+    "id": "K0502",
+    "text": "Dark mode"
+  },
+  {
+    "id": "K0503",
+    "text": "Deals"
+  },
+  {
+    "id": "K0504",
+    "text": "Decline"
+  },
+  {
+    "id": "K0505",
+    "text": "Declined"
+  },
+  {
+    "id": "K0506",
+    "text": "Default"
+  },
+  {
+    "id": "K0507",
+    "text": "Default Wantiss number"
+  },
+  {
+    "id": "K0508",
+    "text": "Default card updated"
+  },
+  {
+    "id": "K0509",
+    "text": "Delete"
+  },
+  {
+    "id": "K0510",
+    "text": "Delete address"
+  },
+  {
+    "id": "K0511",
+    "text": "Delete product"
+  },
+  {
+    "id": "K0512",
+    "text": "Delete this address?"
+  },
+  {
+    "id": "K0513",
+    "text": "Delete this product?"
+  },
+  {
+    "id": "K0514",
+    "text": "Deliver to"
+  },
+  {
+    "id": "K0515",
+    "text": "Delivered"
+  },
+  {
+    "id": "K0516",
+    "text": "Delivered by the store · "
+  },
+  {
+    "id": "K0517",
+    "text": "Delivering here"
+  },
+  {
+    "id": "K0518",
+    "text": "Delivering to {address} (Wantiss default unchanged)"
+  },
+  {
+    "id": "K0519",
+    "text": "Delivery"
+  },
+  {
+    "id": "K0520",
+    "text": "Delivery + pickup"
+  },
+  {
+    "id": "K0521",
+    "text": "Delivery accepted"
+  },
+  {
+    "id": "K0522",
+    "text": "Delivery address"
+  },
+  {
+    "id": "K0523",
+    "text": "Delivery address unavailable"
+  },
+  {
+    "id": "K0524",
+    "text": "Delivery address:"
+  },
+  {
+    "id": "K0525",
+    "text": "Delivery and pickup"
+  },
+  {
+    "id": "K0526",
+    "text": "Delivery and service fees are calculated at checkout."
+  },
+  {
+    "id": "K0527",
+    "text": "Delivery assignments and live GPS"
+  },
+  {
+    "id": "K0528",
+    "text": "Delivery experience"
+  },
+  {
+    "id": "K0529",
+    "text": "Delivery fee"
+  },
+  {
+    "id": "K0530",
+    "text": "Delivery fee ($, 0 = free)"
+  },
+  {
+    "id": "K0531",
+    "text": "Delivery fee must be 0 or more (use 0 for free delivery)"
+  },
+  {
+    "id": "K0532",
+    "text": "Delivery in progress"
+  },
+  {
+    "id": "K0533",
+    "text": "Delivery in progress · GPS tracking active"
+  },
+  {
+    "id": "K0534",
+    "text": "Delivery information"
+  },
+  {
+    "id": "K0535",
+    "text": "Delivery instructions"
+  },
+  {
+    "id": "K0536",
+    "text": "Delivery is unavailable for this address. Choose pickup or another address."
+  },
+  {
+    "id": "K0537",
+    "text": "Delivery offer"
+  },
+  {
+    "id": "K0538",
+    "text": "Delivery offer sent. Waiting for courier acceptance."
+  },
+  {
+    "id": "K0539",
+    "text": "Delivery photo saved. Waiting for the customer to confirm. It completes automatically after"
+  },
+  {
+    "id": "K0540",
+    "text": "Delivery photo unavailable. Please try again later."
+  },
+  {
+    "id": "K0541",
+    "text": "Delivery pricing"
+  },
+  {
+    "id": "K0542",
+    "text": "Delivery reported"
+  },
+  {
+    "id": "K0543",
+    "text": "Delivery to"
+  },
+  {
+    "id": "K0544",
+    "text": "Demo"
+  },
+  {
+    "id": "K0545",
+    "text": "Demo data reset"
+  },
+  {
+    "id": "K0546",
+    "text": "Demo only. No real payment is taken."
+  },
+  {
+    "id": "K0547",
+    "text": "Demo order placed!"
+  },
+  {
+    "id": "K0548",
+    "text": "Demo: ID failed"
+  },
+  {
+    "id": "K0549",
+    "text": "Demo: ID valid"
+  },
+  {
+    "id": "K0550",
+    "text": "Demo: no real money moves."
+  },
+  {
+    "id": "K0551",
+    "text": "Department / State"
+  },
+  {
+    "id": "K0552",
+    "text": "Description"
+  },
+  {
+    "id": "K0553",
+    "text": "Description (optional)"
+  },
+  {
+    "id": "K0554",
+    "text": "Description is up to 500 characters"
+  },
+  {
+    "id": "K0555",
+    "text": "Details"
+  },
+  {
+    "id": "K0556",
+    "text": "Did you receive your order?"
+  },
+  {
+    "id": "K0557",
+    "text": "Disable cash on delivery"
+  },
+  {
+    "id": "K0558",
+    "text": "Discard"
+  },
+  {
+    "id": "K0559",
+    "text": "Discard captured location"
+  },
+  {
+    "id": "K0560",
+    "text": "Discard your changes?"
+  },
+  {
+    "id": "K0561",
+    "text": "Discount"
+  },
+  {
+    "id": "K0562",
+    "text": "Discover your options"
+  },
+  {
+    "id": "K0563",
+    "text": "Dismiss cart banner"
+  },
+  {
+    "id": "K0564",
+    "text": "Dispute lost"
+  },
+  {
+    "id": "K0565",
+    "text": "Dispute won"
+  },
+  {
+    "id": "K0566",
+    "text": "Disputed"
+  },
+  {
+    "id": "K0567",
+    "text": "Distance"
+  },
+  {
+    "id": "K0568",
+    "text": "Distance is unavailable for this address."
+  },
+  {
+    "id": "K0569",
+    "text": "Distance unavailable"
+  },
+  {
+    "id": "K0570",
+    "text": "Dominican Republic"
+  },
+  {
+    "id": "K0571",
+    "text": "Done"
+  },
+  {
+    "id": "K0572",
+    "text": "Driver location has not been provided by the order service."
+  },
+  {
+    "id": "K0573",
+    "text": "Driver name"
+  },
+  {
+    "id": "K0574",
+    "text": "Driver phone"
+  },
+  {
+    "id": "K0575",
+    "text": "Drugstore"
+  },
+  {
+    "id": "K0576",
+    "text": "E.g. light sauce, cut into 8 slices…"
+  },
+  {
+    "id": "K0577",
+    "text": "EXP "
+  },
+  {
+    "id": "K0578",
+    "text": "Earliest available fulfillment time"
+  },
+  {
+    "id": "K0579",
+    "text": "Earliest order time"
+  },
+  {
+    "id": "K0580",
+    "text": "Earliest scheduled order"
+  },
+  {
+    "id": "K0581",
+    "text": "Earn double points this weekend"
+  },
+  {
+    "id": "K0582",
+    "text": "Earnings become available 24 hours after confirmed delivery. Disputed amounts remain held."
+  },
+  {
+    "id": "K0583",
+    "text": "Edit"
+  },
+  {
+    "id": "K0584",
+    "text": "Edit address"
+  },
+  {
+    "id": "K0585",
+    "text": "Edit contact number"
+  },
+  {
+    "id": "K0586",
+    "text": "Edit number"
+  },
+  {
+    "id": "K0587",
+    "text": "Edit product"
+  },
+  {
+    "id": "K0588",
+    "text": "Editing item"
+  },
+  {
+    "id": "K0589",
+    "text": "Email"
+  },
+  {
+    "id": "K0590",
+    "text": "Enable cash on delivery"
+  },
+  {
+    "id": "K0591",
+    "text": "End group order"
+  },
+  {
+    "id": "K0592",
+    "text": "Ends in {time}"
+  },
+  {
+    "id": "K0593",
+    "text": "Enter a group invite code."
+  },
+  {
+    "id": "K0594",
+    "text": "Enter a member name"
+  },
+  {
+    "id": "K0595",
+    "text": "Enter a price between 0 and 100,000"
+  },
+  {
+    "id": "K0596",
+    "text": "Enter a product name (up to 120 characters)"
+  },
+  {
+    "id": "K0597",
+    "text": "Enter a store name"
+  },
+  {
+    "id": "K0598",
+    "text": "Enter a valid delivery time range"
+  },
+  {
+    "id": "K0599",
+    "text": "Enter a valid phone number (8 to 15 digits)"
+  },
+  {
+    "id": "K0600",
+    "text": "Enter at least 10 characters ("
+  },
+  {
+    "id": "K0601",
+    "text": "Enter at least 10 characters ({count}/10)."
+  },
+  {
+    "id": "K0602",
+    "text": "Enter group invite code"
+  },
+  {
+    "id": "K0603",
+    "text": "Enter member name"
+  },
+  {
+    "id": "K0604",
+    "text": "Enter phone number"
+  },
+  {
+    "id": "K0605",
+    "text": "Enter the full store address, city and country"
+  },
+  {
+    "id": "K0606",
+    "text": "Enter the ingredient name"
+  },
+  {
+    "id": "K0607",
+    "text": "Enter the invite code, or scan the QR code your friend shared."
+  },
+  {
+    "id": "K0608",
+    "text": "Enter the street address, city and country."
+  },
+  {
+    "id": "K0609",
+    "text": "Enter the street and area"
+  },
+  {
+    "id": "K0610",
+    "text": "Enter valid distance delivery pricing values"
+  },
+  {
+    "id": "K0611",
+    "text": "Estimated delivery"
+  },
+  {
+    "id": "K0612",
+    "text": "Estimated price. Final amount may vary with the exact weight."
+  },
+  {
+    "id": "K0613",
+    "text": "Estimated total"
+  },
+  {
+    "id": "K0614",
+    "text": "Every group needs a name"
+  },
+  {
+    "id": "K0615",
+    "text": "Every size needs a name"
+  },
+  {
+    "id": "K0616",
+    "text": "Everything near you"
+  },
+  {
+    "id": "K0617",
+    "text": "Expired"
+  },
+  {
+    "id": "K0618",
+    "text": "Expires"
+  },
+  {
+    "id": "K0619",
+    "text": "Expires in"
+  },
+  {
+    "id": "K0620",
+    "text": "Expires {expiry}"
+  },
+  {
+    "id": "K0621",
+    "text": "Expiry Date"
+  },
+  {
+    "id": "K0622",
+    "text": "Explain why you cannot accept this order…"
+  },
+  {
+    "id": "K0623",
+    "text": "Explain why your restaurant must cancel…"
+  },
+  {
+    "id": "K0624",
+    "text": "Explore nearby"
+  },
+  {
+    "id": "K0625",
+    "text": "Explore nearby stores, check what's open, and discover products around your chosen address."
+  },
+  {
+    "id": "K0626",
+    "text": "External payout details require verification before use."
+  },
+  {
+    "id": "K0627",
+    "text": "Extra price ($)"
+  },
+  {
+    "id": "K0628",
+    "text": "FAQs and support"
+  },
+  {
+    "id": "K0629",
+    "text": "FULL NAME"
+  },
+  {
+    "id": "K0630",
+    "text": "Failed"
+  },
+  {
+    "id": "K0631",
+    "text": "Fastest (min)"
+  },
+  {
+    "id": "K0632",
+    "text": "Fastest delivery"
+  },
+  {
+    "id": "K0633",
+    "text": "Favorites"
+  },
+  {
+    "id": "K0634",
+    "text": "Featured vendors"
+  },
+  {
+    "id": "K0635",
+    "text": "Feedback"
+  },
+  {
+    "id": "K0636",
+    "text": "Fees"
+  },
+  {
+    "id": "K0637",
+    "text": "Fix the items marked above to continue."
+  },
+  {
+    "id": "K0638",
+    "text": "Fix these first"
+  },
+  {
+    "id": "K0639",
+    "text": "Fixed fee"
+  },
+  {
+    "id": "K0640",
+    "text": "Flash deals"
+  },
+  {
+    "id": "K0641",
+    "text": "Food delivery"
+  },
+  {
+    "id": "K0642",
+    "text": "Food, groceries, drinks and everyday essentials"
+  },
+  {
+    "id": "K0643",
+    "text": "For which custom product"
+  },
+  {
+    "id": "K0644",
+    "text": "Foreground GPS only in Expo Go. A Wantiss development build is required for background tracking."
+  },
+  {
+    "id": "K0645",
+    "text": "Free"
+  },
+  {
+    "id": "K0646",
+    "text": "Free (first delivery)"
+  },
+  {
+    "id": "K0647",
+    "text": "Free (first order)"
+  },
+  {
+    "id": "K0648",
+    "text": "Free / included"
+  },
+  {
+    "id": "K0649",
+    "text": "Free delivery"
+  },
+  {
+    "id": "K0650",
+    "text": "Free delivery on your first order"
+  },
+  {
+    "id": "K0651",
+    "text": "Frequently asked questions"
+  },
+  {
+    "id": "K0652",
+    "text": "Fresh produce"
+  },
+  {
+    "id": "K0653",
+    "text": "Friends can cover"
+  },
+  {
+    "id": "K0654",
+    "text": "Friends contributed"
+  },
+  {
+    "id": "K0655",
+    "text": "Friends unavailable"
+  },
+  {
+    "id": "K0656",
+    "text": "Full bill"
+  },
+  {
+    "id": "K0657",
+    "text": "Full name"
+  },
+  {
+    "id": "K0658",
+    "text": "GOODIES"
+  },
+  {
+    "id": "K0659",
+    "text": "GOODIES AVAILABLE"
+  },
+  {
+    "id": "K0660",
+    "text": "GPS update failed."
+  },
+  {
+    "id": "K0661",
+    "text": "GROUP INVITE CODE"
+  },
+  {
+    "id": "K0662",
+    "text": "Get help with this order"
+  },
+  {
+    "id": "K0663",
+    "text": "Getting everything ready…"
+  },
+  {
+    "id": "K0664",
+    "text": "Give this custom product a name"
+  },
+  {
+    "id": "K0665",
+    "text": "Go back"
+  },
+  {
+    "id": "K0666",
+    "text": "Go back to sample content"
+  },
+  {
+    "id": "K0667",
+    "text": "Go home"
+  },
+  {
+    "id": "K0668",
+    "text": "Go live"
+  },
+  {
+    "id": "K0669",
+    "text": "Go online"
+  },
+  {
+    "id": "K0670",
+    "text": "Go online to receive Goodies delivery offers. GPS sharing starts after you accept and continues in the background while the delivery is active."
+  },
+  {
+    "id": "K0671",
+    "text": "Go to Orders"
+  },
+  {
+    "id": "K0672",
+    "text": "Goodies"
+  },
+  {
+    "id": "K0673",
+    "text": "Goodies Courier"
+  },
+  {
+    "id": "K0674",
+    "text": "Goodies access permanently restricted"
+  },
+  {
+    "id": "K0675",
+    "text": "Goodies access temporarily suspended"
+  },
+  {
+    "id": "K0676",
+    "text": "Goodies bill"
+  },
+  {
+    "id": "K0677",
+    "text": "Goodies card verification expired"
+  },
+  {
+    "id": "K0678",
+    "text": "Goodies checkout number"
+  },
+  {
+    "id": "K0679",
+    "text": "Goodies checkout number · "
+  },
+  {
+    "id": "K0680",
+    "text": "Goodies contact numbers"
+  },
+  {
+    "id": "K0681",
+    "text": "Goodies content is temporarily unavailable"
+  },
+  {
+    "id": "K0682",
+    "text": "Goodies could not load"
+  },
+  {
+    "id": "K0683",
+    "text": "Goodies number"
+  },
+  {
+    "id": "K0684",
+    "text": "Goodies only. Other Wantiss features keep their theme."
+  },
+  {
+    "id": "K0685",
+    "text": "Goodies order accepted"
+  },
+  {
+    "id": "K0686",
+    "text": "Goodies order cancelled"
+  },
+  {
+    "id": "K0687",
+    "text": "Goodies order completed"
+  },
+  {
+    "id": "K0688",
+    "text": "Goodies order expired"
+  },
+  {
+    "id": "K0689",
+    "text": "Goodies order is ready"
+  },
+  {
+    "id": "K0690",
+    "text": "Goodies order placed"
+  },
+  {
+    "id": "K0691",
+    "text": "Goodies order scheduled"
+  },
+  {
+    "id": "K0692",
+    "text": "Goodies orders"
+  },
+  {
+    "id": "K0693",
+    "text": "Goodies payment failed"
+  },
+  {
+    "id": "K0694",
+    "text": "Goodies product awaiting review"
+  },
+  {
+    "id": "K0695",
+    "text": "Goodies product review"
+  },
+  {
+    "id": "K0696",
+    "text": "Goodies reviews"
+  },
+  {
+    "id": "K0697",
+    "text": "Goodies settlement details are unavailable."
+  },
+  {
+    "id": "K0698",
+    "text": "Goodies settlement update"
+  },
+  {
+    "id": "K0699",
+    "text": "Goodies store"
+  },
+  {
+    "id": "K0700",
+    "text": "Goodies tools"
+  },
+  {
+    "id": "K0701",
+    "text": "Goodies total"
+  },
+  {
+    "id": "K0702",
+    "text": "Goodies update"
+  },
+  {
+    "id": "K0703",
+    "text": "Goodies will deliver to {address}"
+  },
+  {
+    "id": "K0704",
+    "text": "Goodies · "
+  },
+  {
+    "id": "K0705",
+    "text": "Groceries"
+  },
+  {
+    "id": "K0706",
+    "text": "Group created, but one or more cart items could not be shared."
+  },
+  {
+    "id": "K0707",
+    "text": "Group members"
+  },
+  {
+    "id": "K0708",
+    "text": "Group order"
+  },
+  {
+    "id": "K0709",
+    "text": "Group order checkout failed."
+  },
+  {
+    "id": "K0710",
+    "text": "Group order ended"
+  },
+  {
+    "id": "K0711",
+    "text": "Group order ended."
+  },
+  {
+    "id": "K0712",
+    "text": "Group order placed. Order "
+  },
+  {
+    "id": "K0713",
+    "text": "Haiti"
+  },
+  {
+    "id": "K0714",
+    "text": "Haitian products"
+  },
+  {
+    "id": "K0715",
+    "text": "Haitian specialties"
+  },
+  {
+    "id": "K0716",
+    "text": "Have your valid government photo ID ready. The order is completed only after it is checked."
+  },
+  {
+    "id": "K0717",
+    "text": "Help Center"
+  },
+  {
+    "id": "K0718",
+    "text": "Help Pay / Share Bill"
+  },
+  {
+    "id": "K0719",
+    "text": "Help Pay is ready"
+  },
+  {
+    "id": "K0720",
+    "text": "Help Pay requests must contain items from one store."
+  },
+  {
+    "id": "K0721",
+    "text": "Help Pay · Goodies"
+  },
+  {
+    "id": "K0722",
+    "text": "Help and support"
+  },
+  {
+    "id": "K0723",
+    "text": "Help articles will appear here."
+  },
+  {
+    "id": "K0724",
+    "text": "Help center"
+  },
+  {
+    "id": "K0725",
+    "text": "Help me fully pay"
+  },
+  {
+    "id": "K0726",
+    "text": "Help me pay for my Goodies order on Wantiss. {amount} remaining. {link}"
+  },
+  {
+    "id": "K0727",
+    "text": "Help pay a Goodies bill"
+  },
+  {
+    "id": "K0728",
+    "text": "Hide friends"
+  },
+  {
+    "id": "K0729",
+    "text": "Highest rating"
+  },
+  {
+    "id": "K0730",
+    "text": "History"
+  },
+  {
+    "id": "K0731",
+    "text": "Home"
+  },
+  {
+    "id": "K0732",
+    "text": "Host"
+  },
+  {
+    "id": "K0733",
+    "text": "Host Wallet balance"
+  },
+  {
+    "id": "K0734",
+    "text": "Hot and fresh to you"
+  },
+  {
+    "id": "K0735",
+    "text": "Hour (00–23)"
+  },
+  {
+    "id": "K0736",
+    "text": "How do I track my order?"
+  },
+  {
+    "id": "K0737",
+    "text": "I accept cash on delivery"
+  },
+  {
+    "id": "K0738",
+    "text": "I am at the gate"
+  },
+  {
+    "id": "K0739",
+    "text": "I am {age} or older and will show valid government photo ID on delivery or pickup."
+  },
+  {
+    "id": "K0740",
+    "text": "I have a problem with this order"
+  },
+  {
+    "id": "K0741",
+    "text": "I have read the photo rules"
+  },
+  {
+    "id": "K0742",
+    "text": "I received my order"
+  },
+  {
+    "id": "K0743",
+    "text": "I understand"
+  },
+  {
+    "id": "K0744",
+    "text": "ID check failed. "
+  },
+  {
+    "id": "K0745",
+    "text": "ID check failed. Order cancelled"
+  },
+  {
+    "id": "K0746",
+    "text": "ID check failed. You were not charged."
+  },
+  {
+    "id": "K0747",
+    "text": "ID check failed. {amount} was refunded to your Wantiss wallet. The delivery fee is not refunded."
+  },
+  {
+    "id": "K0748",
+    "text": "ID check · "
+  },
+  {
+    "id": "K0749",
+    "text": "ID checked."
+  },
+  {
+    "id": "K0750",
+    "text": "ID checked. Order can be completed"
+  },
+  {
+    "id": "K0751",
+    "text": "If the ID check fails, the alcohol returns to the store and you are refunded to your Wantiss wallet minus the delivery fee."
+  },
+  {
+    "id": "K0752",
+    "text": "Import"
+  },
+  {
+    "id": "K0753",
+    "text": "Import Admin content"
+  },
+  {
+    "id": "K0754",
+    "text": "In stock"
+  },
+  {
+    "id": "K0755",
+    "text": "Included"
+  },
+  {
+    "id": "K0756",
+    "text": "Included free"
+  },
+  {
+    "id": "K0757",
+    "text": "Ingredient name"
+  },
+  {
+    "id": "K0758",
+    "text": "Ingredient requests"
+  },
+  {
+    "id": "K0759",
+    "text": "Instant once earnings are available"
+  },
+  {
+    "id": "K0760",
+    "text": "Instructions"
+  },
+  {
+    "id": "K0761",
+    "text": "Insufficient Wallet balance"
+  },
+  {
+    "id": "K0762",
+    "text": "Insufficient Wantiss Wallet balance."
+  },
+  {
+    "id": "K0763",
+    "text": "Insufficient Wantiss Wallet balance. Add "
+  },
+  {
+    "id": "K0764",
+    "text": "Insufficient Wantiss wallet balance. Add funds or choose a saved card or cash."
+  },
+  {
+    "id": "K0765",
+    "text": "Insufficient wallet balance"
+  },
+  {
+    "id": "K0766",
+    "text": "Internal note (optional)"
+  },
+  {
+    "id": "K0767",
+    "text": "Invalid Wantiss payment link"
+  },
+  {
+    "id": "K0768",
+    "text": "Invitation sent."
+  },
+  {
+    "id": "K0769",
+    "text": "Invitations from friends"
+  },
+  {
+    "id": "K0770",
+    "text": "Invite code: "
+  },
+  {
+    "id": "K0771",
+    "text": "Invite code: {code}"
+  },
+  {
+    "id": "K0772",
+    "text": "Invite friends"
+  },
+  {
+    "id": "K0773",
+    "text": "Invite friends and coordinate a shared cart"
+  },
+  {
+    "id": "K0774",
+    "text": "Invite people"
+  },
+  {
+    "id": "K0775",
+    "text": "Invited"
+  },
+  {
+    "id": "K0776",
+    "text": "Item"
+  },
+  {
+    "id": "K0777",
+    "text": "Item price"
+  },
+  {
+    "id": "K0778",
+    "text": "Item updated"
+  },
+  {
+    "id": "K0779",
+    "text": "Items"
+  },
+  {
+    "id": "K0780",
+    "text": "Items ({n})"
+  },
+  {
+    "id": "K0781",
+    "text": "Items added to your cart"
+  },
+  {
+    "id": "K0782",
+    "text": "Items subtotal"
+  },
+  {
+    "id": "K0783",
+    "text": "Items, prices and stock customers can buy"
+  },
+  {
+    "id": "K0784",
+    "text": "Join"
+  },
+  {
+    "id": "K0785",
+    "text": "Join a group order"
+  },
+  {
+    "id": "K0786",
+    "text": "Join group order"
+  },
+  {
+    "id": "K0787",
+    "text": "Join my Wantiss Goodies group order.\n\nOpen this invite in Wantiss: "
+  },
+  {
+    "id": "K0788",
+    "text": "Joined"
+  },
+  {
+    "id": "K0789",
+    "text": "Joined group order"
+  },
+  {
+    "id": "K0790",
+    "text": "Joining…"
+  },
+  {
+    "id": "K0791",
+    "text": "Just now"
+  },
+  {
+    "id": "K0792",
+    "text": "Keep address"
+  },
+  {
+    "id": "K0793",
+    "text": "Keep current cart"
+  },
+  {
+    "id": "K0794",
+    "text": "Keep delivery or pickup on"
+  },
+  {
+    "id": "K0795",
+    "text": "Keep editing"
+  },
+  {
+    "id": "K0796",
+    "text": "Keep item"
+  },
+  {
+    "id": "K0797",
+    "text": "Keep number"
+  },
+  {
+    "id": "K0798",
+    "text": "Keep order"
+  },
+  {
+    "id": "K0799",
+    "text": "Keep request"
+  },
+  {
+    "id": "K0800",
+    "text": "Keep your review under 1,000 characters."
+  },
+  {
+    "id": "K0801",
+    "text": "Label (optional)"
+  },
+  {
+    "id": "K0802",
+    "text": "Language"
+  },
+  {
+    "id": "K0803",
+    "text": "Language changed on this device, but your account preference could not be saved. Please retry in Wantiss Settings."
+  },
+  {
+    "id": "K0804",
+    "text": "Large"
+  },
+  {
+    "id": "K0805",
+    "text": "Leave it at the door"
+  },
+  {
+    "id": "K0806",
+    "text": "Leave this builder?"
+  },
+  {
+    "id": "K0807",
+    "text": "Ledger"
+  },
+  {
+    "id": "K0808",
+    "text": "Less"
+  },
+  {
+    "id": "K0809",
+    "text": "Limited-time offers"
+  },
+  {
+    "id": "K0810",
+    "text": "Live"
+  },
+  {
+    "id": "K0811",
+    "text": "Live delivery route"
+  },
+  {
+    "id": "K0812",
+    "text": "Live location sharing is active while Wantiss is open."
+  },
+  {
+    "id": "K0813",
+    "text": "Live location unavailable"
+  },
+  {
+    "id": "K0814",
+    "text": "Live tracking is not available for your own driver. Add a delivery photo when the order arrives."
+  },
+  {
+    "id": "K0815",
+    "text": "Live tracking unavailable"
+  },
+  {
+    "id": "K0816",
+    "text": "Load more"
+  },
+  {
+    "id": "K0817",
+    "text": "Loading Goodies"
+  },
+  {
+    "id": "K0818",
+    "text": "Loading addresses…"
+  },
+  {
+    "id": "K0819",
+    "text": "Loading available couriers…"
+  },
+  {
+    "id": "K0820",
+    "text": "Loading cash settings…"
+  },
+  {
+    "id": "K0821",
+    "text": "Loading custom products…"
+  },
+  {
+    "id": "K0822",
+    "text": "Loading friends…"
+  },
+  {
+    "id": "K0823",
+    "text": "Loading invitations…"
+  },
+  {
+    "id": "K0824",
+    "text": "Loading notifications…"
+  },
+  {
+    "id": "K0825",
+    "text": "Loading orders…"
+  },
+  {
+    "id": "K0826",
+    "text": "Loading payment methods…"
+  },
+  {
+    "id": "K0827",
+    "text": "Loading request…"
+  },
+  {
+    "id": "K0828",
+    "text": "Loading reviews…"
+  },
+  {
+    "id": "K0829",
+    "text": "Loading stores…"
+  },
+  {
+    "id": "K0830",
+    "text": "Loading…"
+  },
+  {
+    "id": "K0831",
+    "text": "Locating…"
+  },
+  {
+    "id": "K0832",
+    "text": "Location captured — review before saving"
+  },
+  {
+    "id": "K0833",
+    "text": "Location captured. Review it below, then save the pin."
+  },
+  {
+    "id": "K0834",
+    "text": "Location sharing is off"
+  },
+  {
+    "id": "K0835",
+    "text": "Location sharing stops when no delivery is active"
+  },
+  {
+    "id": "K0836",
+    "text": "MM/YY"
+  },
+  {
+    "id": "K0837",
+    "text": "Main default"
+  },
+  {
+    "id": "K0838",
+    "text": "Make sure you are physically at the shop. Save your address changes first if you edited the address above."
+  },
+  {
+    "id": "K0839",
+    "text": "Make this my default Wantiss address"
+  },
+  {
+    "id": "K0840",
+    "text": "Manage addresses"
+  },
+  {
+    "id": "K0841",
+    "text": "Manage delivery addresses"
+  },
+  {
+    "id": "K0842",
+    "text": "Manage payout methods"
+  },
+  {
+    "id": "K0843",
+    "text": "Mark all as read"
+  },
+  {
+    "id": "K0844",
+    "text": "Mark delivered"
+  },
+  {
+    "id": "K0845",
+    "text": "Mark delivered with photo"
+  },
+  {
+    "id": "K0846",
+    "text": "Mark ready"
+  },
+  {
+    "id": "K0847",
+    "text": "Marked as delivered. The customer has 24 hours to confirm or report a problem."
+  },
+  {
+    "id": "K0848",
+    "text": "Max per product"
+  },
+  {
+    "id": "K0849",
+    "text": "Max same ingredient"
+  },
+  {
+    "id": "K0850",
+    "text": "Maximum delivery distance in km (optional)"
+  },
+  {
+    "id": "K0851",
+    "text": "Maximum picks"
+  },
+  {
+    "id": "K0852",
+    "text": "Meat & seafood"
+  },
+  {
+    "id": "K0853",
+    "text": "Message"
+  },
+  {
+    "id": "K0854",
+    "text": "Message could not be sent."
+  },
+  {
+    "id": "K0855",
+    "text": "Message courier"
+  },
+  {
+    "id": "K0856",
+    "text": "Message sent"
+  },
+  {
+    "id": "K0857",
+    "text": "Message store"
+  },
+  {
+    "id": "K0858",
+    "text": "Messages"
+  },
+  {
+    "id": "K0859",
+    "text": "Messages sent"
+  },
+  {
+    "id": "K0860",
+    "text": "Min. "
+  },
+  {
+    "id": "K0861",
+    "text": "Min. order"
+  },
+  {
+    "id": "K0862",
+    "text": "Minimum advance time"
+  },
+  {
+    "id": "K0863",
+    "text": "Minimum advance time: {lead} minutes."
+  },
+  {
+    "id": "K0864",
+    "text": "Minimum age "
+  },
+  {
+    "id": "K0865",
+    "text": "Minimum delivery fee ($)"
+  },
+  {
+    "id": "K0866",
+    "text": "Minimum order"
+  },
+  {
+    "id": "K0867",
+    "text": "Minimum order ($)"
+  },
+  {
+    "id": "K0868",
+    "text": "Minimum order is {amount}"
+  },
+  {
+    "id": "K0869",
+    "text": "Minimum order must be 0 or more"
+  },
+  {
+    "id": "K0870",
+    "text": "Minimum picks"
+  },
+  {
+    "id": "K0871",
+    "text": "Minors may not purchase alcohol."
+  },
+  {
+    "id": "K0872",
+    "text": "Minute (00–59)"
+  },
+  {
+    "id": "K0873",
+    "text": "MonCash"
+  },
+  {
+    "id": "K0874",
+    "text": "More"
+  },
+  {
+    "id": "K0875",
+    "text": "More stores and products will appear here as the catalog grows."
+  },
+  {
+    "id": "K0876",
+    "text": "Move down"
+  },
+  {
+    "id": "K0877",
+    "text": "Move section down"
+  },
+  {
+    "id": "K0878",
+    "text": "Move section up"
+  },
+  {
+    "id": "K0879",
+    "text": "Move up"
+  },
+  {
+    "id": "K0880",
+    "text": "My Orders"
+  },
+  {
+    "id": "K0881",
+    "text": "My deliveries"
+  },
+  {
+    "id": "K0882",
+    "text": "Name"
+  },
+  {
+    "id": "K0883",
+    "text": "Name customers will see"
+  },
+  {
+    "id": "K0884",
+    "text": "Name on Card"
+  },
+  {
+    "id": "K0885",
+    "text": "Nearest"
+  },
+  {
+    "id": "K0886",
+    "text": "Needs info"
+  },
+  {
+    "id": "K0887",
+    "text": "New Goodies order"
+  },
+  {
+    "id": "K0888",
+    "text": "New address"
+  },
+  {
+    "id": "K0889",
+    "text": "New cash orders are paused until settlement. Accepted orders continue."
+  },
+  {
+    "id": "K0890",
+    "text": "New customer orders will appear here with a 15-minute response window."
+  },
+  {
+    "id": "K0891",
+    "text": "New offers will appear here when a store assigns you."
+  },
+  {
+    "id": "K0892",
+    "text": "New order"
+  },
+  {
+    "id": "K0893",
+    "text": "New store"
+  },
+  {
+    "id": "K0894",
+    "text": "New · No reviews yet"
+  },
+  {
+    "id": "K0895",
+    "text": "Next page"
+  },
+  {
+    "id": "K0896",
+    "text": "No Goodies orders yet"
+  },
+  {
+    "id": "K0897",
+    "text": "No Wantiss wallet found"
+  },
+  {
+    "id": "K0898",
+    "text": "No accepted friends to show yet."
+  },
+  {
+    "id": "K0899",
+    "text": "No accepted friends yet. Add friends in Wantiss Messages, or share the payment link above."
+  },
+  {
+    "id": "K0900",
+    "text": "No active delivery offers"
+  },
+  {
+    "id": "K0901",
+    "text": "No active orders"
+  },
+  {
+    "id": "K0902",
+    "text": "No comment"
+  },
+  {
+    "id": "K0903",
+    "text": "No coupons or offers"
+  },
+  {
+    "id": "K0904",
+    "text": "No courier yet? You can use your own driver in"
+  },
+  {
+    "id": "K0905",
+    "text": "No eligible couriers online"
+  },
+  {
+    "id": "K0906",
+    "text": "No flash deals available"
+  },
+  {
+    "id": "K0907",
+    "text": "No friends to invite yet."
+  },
+  {
+    "id": "K0908",
+    "text": "No in-stock products match these filters."
+  },
+  {
+    "id": "K0909",
+    "text": "No items found"
+  },
+  {
+    "id": "K0910",
+    "text": "No longer taking orders"
+  },
+  {
+    "id": "K0911",
+    "text": "No members yet. Invite friends or add their names to plan the group."
+  },
+  {
+    "id": "K0912",
+    "text": "No new payments can be accepted. Any expired or cancelled contributions are returned to their original Wallets."
+  },
+  {
+    "id": "K0913",
+    "text": "No past orders yet"
+  },
+  {
+    "id": "K0914",
+    "text": "No phone"
+  },
+  {
+    "id": "K0915",
+    "text": "No preset times are available on this date. You can still enter an exact time below if the store’s hours allow it."
+  },
+  {
+    "id": "K0916",
+    "text": "No products on this page"
+  },
+  {
+    "id": "K0917",
+    "text": "No products yet"
+  },
+  {
+    "id": "K0918",
+    "text": "No requests on this page."
+  },
+  {
+    "id": "K0919",
+    "text": "No requests yet."
+  },
+  {
+    "id": "K0920",
+    "text": "No restriction"
+  },
+  {
+    "id": "K0921",
+    "text": "No results found"
+  },
+  {
+    "id": "K0922",
+    "text": "No reviews yet"
+  },
+  {
+    "id": "K0923",
+    "text": "No saved addresses found. Add a delivery address to your profile first."
+  },
+  {
+    "id": "K0924",
+    "text": "No saved cards"
+  },
+  {
+    "id": "K0925",
+    "text": "No saved cards yet"
+  },
+  {
+    "id": "K0926",
+    "text": "No settlement transactions yet"
+  },
+  {
+    "id": "K0927",
+    "text": "No store pin saved yet. Delivery distance may not work until you set one."
+  },
+  {
+    "id": "K0928",
+    "text": "No stores match right now"
+  },
+  {
+    "id": "K0929",
+    "text": "No tip"
+  },
+  {
+    "id": "K0930",
+    "text": "No wallet found for this account."
+  },
+  {
+    "id": "K0931",
+    "text": "None"
+  },
+  {
+    "id": "K0932",
+    "text": "Not accepting payments"
+  },
+  {
+    "id": "K0933",
+    "text": "Not approved"
+  },
+  {
+    "id": "K0934",
+    "text": "Not available for live Goodies orders"
+  },
+  {
+    "id": "K0935",
+    "text": "Not live"
+  },
+  {
+    "id": "K0936",
+    "text": "Not now"
+  },
+  {
+    "id": "K0937",
+    "text": "Not offered"
+  },
+  {
+    "id": "K0938",
+    "text": "Not provided"
+  },
+  {
+    "id": "K0939",
+    "text": "Not valid"
+  },
+  {
+    "id": "K0940",
+    "text": "Note"
+  },
+  {
+    "id": "K0941",
+    "text": "Note for the store"
+  },
+  {
+    "id": "K0942",
+    "text": "Note:"
+  },
+  {
+    "id": "K0943",
+    "text": "Note: "
+  },
+  {
+    "id": "K0944",
+    "text": "Note: {note}"
+  },
+  {
+    "id": "K0945",
+    "text": "Notes for the team"
+  },
+  {
+    "id": "K0946",
+    "text": "Nothing has been ordered yet. Add more, or review your cart when you are ready."
+  },
+  {
+    "id": "K0947",
+    "text": "Nothing matches"
+  },
+  {
+    "id": "K0948",
+    "text": "Nothing saved yet"
+  },
+  {
+    "id": "K0949",
+    "text": "Nothing to reorder"
+  },
+  {
+    "id": "K0950",
+    "text": "Nothing to send."
+  },
+  {
+    "id": "K0951",
+    "text": "Notification"
+  },
+  {
+    "id": "K0952",
+    "text": "Notification not found"
+  },
+  {
+    "id": "K0953",
+    "text": "Notification preferences"
+  },
+  {
+    "id": "K0954",
+    "text": "Notifications"
+  },
+  {
+    "id": "K0955",
+    "text": "Number removed"
+  },
+  {
+    "id": "K0956",
+    "text": "Number saved for Goodies checkout"
+  },
+  {
+    "id": "K0957",
+    "text": "OFF"
+  },
+  {
+    "id": "K0958",
+    "text": "ON"
+  },
+  {
+    "id": "K0959",
+    "text": "Offer details are unavailable"
+  },
+  {
+    "id": "K0960",
+    "text": "Offers"
+  },
+  {
+    "id": "K0961",
+    "text": "Offers and deals"
+  },
+  {
+    "id": "K0962",
+    "text": "On hold"
+  },
+  {
+    "id": "K0963",
+    "text": "On sale"
+  },
+  {
+    "id": "K0964",
+    "text": "On the way"
+  },
+  {
+    "id": "K0965",
+    "text": "One friend pays the full remaining bill through Wantiss Wallet."
+  },
+  {
+    "id": "K0966",
+    "text": "One of the stores in your saved cart is no longer available. Your cart has not been cleared."
+  },
+  {
+    "id": "K0967",
+    "text": "One of the stores is no longer taking orders."
+  },
+  {
+    "id": "K0968",
+    "text": "Only"
+  },
+  {
+    "id": "K0969",
+    "text": "Only "
+  },
+  {
+    "id": "K0970",
+    "text": "Only a business owner can request payouts or manage payout details."
+  },
+  {
+    "id": "K0971",
+    "text": "Only business owners and admins can edit Goodies."
+  },
+  {
+    "id": "K0972",
+    "text": "Only couriers currently online are listed. Cash orders are offered only to couriers who explicitly accept cash on delivery."
+  },
+  {
+    "id": "K0973",
+    "text": "Only for this order. Your Wantiss default is unchanged."
+  },
+  {
+    "id": "K0974",
+    "text": "Only the brand, last 4 digits and expiry are shown."
+  },
+  {
+    "id": "K0975",
+    "text": "Only the group host can check out."
+  },
+  {
+    "id": "K0976",
+    "text": "Only valid at {store}"
+  },
+  {
+    "id": "K0977",
+    "text": "Only when this store and an available courier accept cash on delivery"
+  },
+  {
+    "id": "K0978",
+    "text": "Only while open"
+  },
+  {
+    "id": "K0979",
+    "text": "Only {count} available"
+  },
+  {
+    "id": "K0980",
+    "text": "Open Goodies quick menu"
+  },
+  {
+    "id": "K0981",
+    "text": "Open Wallet"
+  },
+  {
+    "id": "K0982",
+    "text": "Open Wantiss Wallet"
+  },
+  {
+    "id": "K0983",
+    "text": "Open Wantiss Wallet from the main menu to add funds."
+  },
+  {
+    "id": "K0984",
+    "text": "Open a store first to create its group invitation."
+  },
+  {
+    "id": "K0985",
+    "text": "Open cart"
+  },
+  {
+    "id": "K0986",
+    "text": "Open delivery map"
+  },
+  {
+    "id": "K0987",
+    "text": "Open near you"
+  },
+  {
+    "id": "K0988",
+    "text": "Open now"
+  },
+  {
+    "id": "K0989",
+    "text": "Open pickup map"
+  },
+  {
+    "id": "K0990",
+    "text": "Open store conversation"
+  },
+  {
+    "id": "K0991",
+    "text": "Open until {time}"
+  },
+  {
+    "id": "K0992",
+    "text": "Open {store}"
+  },
+  {
+    "id": "K0993",
+    "text": "Opening conversation…"
+  },
+  {
+    "id": "K0994",
+    "text": "Opening hours"
+  },
+  {
+    "id": "K0995",
+    "text": "Opening hours not set"
+  },
+  {
+    "id": "K0996",
+    "text": "Opening hours unavailable"
+  },
+  {
+    "id": "K0997",
+    "text": "Opening store"
+  },
+  {
+    "id": "K0998",
+    "text": "Opening store…"
+  },
+  {
+    "id": "K0999",
+    "text": "Opening {opening} · {lead} minutes advance time. Only times after the minimum are selectable."
+  },
+  {
+    "id": "K1000",
+    "text": "Opens {time} today"
+  },
+  {
+    "id": "K1001",
+    "text": "Opens {time} tomorrow"
+  },
+  {
+    "id": "K1002",
+    "text": "Opens {time} {day}"
+  },
+  {
+    "id": "K1003",
+    "text": "Optional"
+  },
+  {
+    "id": "K1004",
+    "text": "Or enter an exact time"
+  },
+  {
+    "id": "K1005",
+    "text": "Or exact amount (USD)"
+  },
+  {
+    "id": "K1006",
+    "text": "Order"
+  },
+  {
+    "id": "K1007",
+    "text": "Order "
+  },
+  {
+    "id": "K1008",
+    "text": "Order (optional)"
+  },
+  {
+    "id": "K1009",
+    "text": "Order accepted"
+  },
+  {
+    "id": "K1010",
+    "text": "Order accepted by store"
+  },
+  {
+    "id": "K1011",
+    "text": "Order again"
+  },
+  {
+    "id": "K1012",
+    "text": "Order and delivery feedback"
+  },
+  {
+    "id": "K1013",
+    "text": "Order cancelled"
+  },
+  {
+    "id": "K1014",
+    "text": "Order cancelled. Customer notified."
+  },
+  {
+    "id": "K1015",
+    "text": "Order cancelled. Your card refund is pending and may need support follow-up."
+  },
+  {
+    "id": "K1016",
+    "text": "Order completed"
+  },
+  {
+    "id": "K1017",
+    "text": "Order declined. Customer notified."
+  },
+  {
+    "id": "K1018",
+    "text": "Order delivered"
+  },
+  {
+    "id": "K1019",
+    "text": "Order fully funded"
+  },
+  {
+    "id": "K1020",
+    "text": "Order funded"
+  },
+  {
+    "id": "K1021",
+    "text": "Order history"
+  },
+  {
+    "id": "K1022",
+    "text": "Order marked as preparing"
+  },
+  {
+    "id": "K1023",
+    "text": "Order marked ready"
+  },
+  {
+    "id": "K1024",
+    "text": "Order methods"
+  },
+  {
+    "id": "K1025",
+    "text": "Order not found"
+  },
+  {
+    "id": "K1026",
+    "text": "Order now"
+  },
+  {
+    "id": "K1027",
+    "text": "Order picked up"
+  },
+  {
+    "id": "K1028",
+    "text": "Order placed"
+  },
+  {
+    "id": "K1029",
+    "text": "Order problem"
+  },
+  {
+    "id": "K1030",
+    "text": "Order sent to the store"
+  },
+  {
+    "id": "K1031",
+    "text": "Order status is provided by the live order service."
+  },
+  {
+    "id": "K1032",
+    "text": "Order time"
+  },
+  {
+    "id": "K1033",
+    "text": "Order unavailable"
+  },
+  {
+    "id": "K1034",
+    "text": "Order update"
+  },
+  {
+    "id": "K1035",
+    "text": "Order updates"
+  },
+  {
+    "id": "K1036",
+    "text": "Order updates and offers will appear here."
+  },
+  {
+    "id": "K1037",
+    "text": "Order {id} delivered 🎉"
+  },
+  {
+    "id": "K1038",
+    "text": "Order {id} picked up 🎉"
+  },
+  {
+    "id": "K1039",
+    "text": "Ordering from several stores is available for delivery only."
+  },
+  {
+    "id": "K1040",
+    "text": "Orders"
+  },
+  {
+    "id": "K1041",
+    "text": "Other"
+  },
+  {
+    "id": "K1042",
+    "text": "Out of stock"
+  },
+  {
+    "id": "K1043",
+    "text": "Over the counter"
+  },
+  {
+    "id": "K1044",
+    "text": "Over-the-counter product. Read the label and use as directed."
+  },
+  {
+    "id": "K1045",
+    "text": "Owns the group cart"
+  },
+  {
+    "id": "K1046",
+    "text": "PM"
+  },
+  {
+    "id": "K1047",
+    "text": "Page not found"
+  },
+  {
+    "id": "K1048",
+    "text": "Paid"
+  },
+  {
+    "id": "K1049",
+    "text": "Partially refunded"
+  },
+  {
+    "id": "K1050",
+    "text": "Past"
+  },
+  {
+    "id": "K1051",
+    "text": "Paste JSON here"
+  },
+  {
+    "id": "K1052",
+    "text": "Paste the export from Wantiss Admin"
+  },
+  {
+    "id": "K1053",
+    "text": "Pay "
+  },
+  {
+    "id": "K1054",
+    "text": "Pay commission with Wantiss Wallet"
+  },
+  {
+    "id": "K1055",
+    "text": "Pay in cash when you receive your order."
+  },
+  {
+    "id": "K1056",
+    "text": "Pay together."
+  },
+  {
+    "id": "K1057",
+    "text": "Pay with Wallet on any order."
+  },
+  {
+    "id": "K1058",
+    "text": "Pay {amount} and create request"
+  },
+  {
+    "id": "K1059",
+    "text": "Payment"
+  },
+  {
+    "id": "K1060",
+    "text": "Payment confirmed · Order placed"
+  },
+  {
+    "id": "K1061",
+    "text": "Payment details unavailable. Please try again."
+  },
+  {
+    "id": "K1062",
+    "text": "Payment estimate"
+  },
+  {
+    "id": "K1063",
+    "text": "Payment information"
+  },
+  {
+    "id": "K1064",
+    "text": "Payment method"
+  },
+  {
+    "id": "K1065",
+    "text": "Payment not confirmed"
+  },
+  {
+    "id": "K1066",
+    "text": "Payment not confirmed. Check Wallet activity before trying again."
+  },
+  {
+    "id": "K1067",
+    "text": "Payments are debited exactly once and automatically refunded if the order cannot be fulfilled."
+  },
+  {
+    "id": "K1068",
+    "text": "Payout"
+  },
+  {
+    "id": "K1069",
+    "text": "Payout details submitted for verification."
+  },
+  {
+    "id": "K1070",
+    "text": "Payout history"
+  },
+  {
+    "id": "K1071",
+    "text": "Payout methods are unavailable."
+  },
+  {
+    "id": "K1072",
+    "text": "Payout requested. Check history for its status."
+  },
+  {
+    "id": "K1073",
+    "text": "Payouts"
+  },
+  {
+    "id": "K1074",
+    "text": "Pending"
+  },
+  {
+    "id": "K1075",
+    "text": "Personal care"
+  },
+  {
+    "id": "K1076",
+    "text": "Pharmacy licence required during registration. Only over-the-counter products are allowed."
+  },
+  {
+    "id": "K1077",
+    "text": "Philippines"
+  },
+  {
+    "id": "K1078",
+    "text": "Phone"
+  },
+  {
+    "id": "K1079",
+    "text": "Phone number"
+  },
+  {
+    "id": "K1080",
+    "text": "Photo"
+  },
+  {
+    "id": "K1081",
+    "text": "Photo rules"
+  },
+  {
+    "id": "K1082",
+    "text": "Photo sent"
+  },
+  {
+    "id": "K1083",
+    "text": "Pick a star rating"
+  },
+  {
+    "id": "K1084",
+    "text": "Pick one"
+  },
+  {
+    "id": "K1085",
+    "text": "Pick several"
+  },
+  {
+    "id": "K1086",
+    "text": "Pick your options below"
+  },
+  {
+    "id": "K1087",
+    "text": "Pick-up"
+  },
+  {
+    "id": "K1088",
+    "text": "Picked up"
+  },
+  {
+    "id": "K1089",
+    "text": "Picked up order"
+  },
+  {
+    "id": "K1090",
+    "text": "Pickup"
+  },
+  {
+    "id": "K1091",
+    "text": "Pickup coordinates have not been provided by the store."
+  },
+  {
+    "id": "K1092",
+    "text": "Pickup from"
+  },
+  {
+    "id": "K1093",
+    "text": "Pickup location"
+  },
+  {
+    "id": "K1094",
+    "text": "Pickup only"
+  },
+  {
+    "id": "K1095",
+    "text": "Pickup only at this address"
+  },
+  {
+    "id": "K1096",
+    "text": "Pickup store"
+  },
+  {
+    "id": "K1097",
+    "text": "Pizza"
+  },
+  {
+    "id": "K1098",
+    "text": "Place group order · Wallet"
+  },
+  {
+    "id": "K1099",
+    "text": "Place order"
+  },
+  {
+    "id": "K1100",
+    "text": "Placing group order…"
+  },
+  {
+    "id": "K1101",
+    "text": "Placing order…"
+  },
+  {
+    "id": "K1102",
+    "text": "Please accept or decline each new order within 15 minutes. Orders not answered in time are automatically cancelled and the items are returned to your available stock."
+  },
+  {
+    "id": "K1103",
+    "text": "Please call me"
+  },
+  {
+    "id": "K1104",
+    "text": "Please complete all fields."
+  },
+  {
+    "id": "K1105",
+    "text": "Please confirm the alcohol rules to continue"
+  },
+  {
+    "id": "K1106",
+    "text": "Please remove or replace them to continue. We did not change anything for you."
+  },
+  {
+    "id": "K1107",
+    "text": "Please select the product again and retry."
+  },
+  {
+    "id": "K1108",
+    "text": "Please sign in again."
+  },
+  {
+    "id": "K1109",
+    "text": "Please try again."
+  },
+  {
+    "id": "K1110",
+    "text": "Please try another store."
+  },
+  {
+    "id": "K1111",
+    "text": "Please wait…"
+  },
+  {
+    "id": "K1112",
+    "text": "Please write at least 10 characters"
+  },
+  {
+    "id": "K1113",
+    "text": "Policy"
+  },
+  {
+    "id": "K1114",
+    "text": "Popular"
+  },
+  {
+    "id": "K1115",
+    "text": "Popular products"
+  },
+  {
+    "id": "K1116",
+    "text": "Popular vendors"
+  },
+  {
+    "id": "K1117",
+    "text": "Popularity"
+  },
+  {
+    "id": "K1118",
+    "text": "Prepaid"
+  },
+  {
+    "id": "K1119",
+    "text": "Preparing"
+  },
+  {
+    "id": "K1120",
+    "text": "Preparing delivery map"
+  },
+  {
+    "id": "K1121",
+    "text": "Preparing order"
+  },
+  {
+    "id": "K1122",
+    "text": "Preparing secure card form…"
+  },
+  {
+    "id": "K1123",
+    "text": "Preparing secure request…"
+  },
+  {
+    "id": "K1124",
+    "text": "Preparing the secure card form…"
+  },
+  {
+    "id": "K1125",
+    "text": "Preview drawing. Photo layers appear once uploaded in Admin."
+  },
+  {
+    "id": "K1126",
+    "text": "Previous page"
+  },
+  {
+    "id": "K1127",
+    "text": "Price ($)"
+  },
+  {
+    "id": "K1128",
+    "text": "Price per kilometre ($)"
+  },
+  {
+    "id": "K1129",
+    "text": "Price: high to low"
+  },
+  {
+    "id": "K1130",
+    "text": "Price: low to high"
+  },
+  {
+    "id": "K1131",
+    "text": "Prices changed since you added this item"
+  },
+  {
+    "id": "K1132",
+    "text": "Privacy policy"
+  },
+  {
+    "id": "K1133",
+    "text": "Processing"
+  },
+  {
+    "id": "K1134",
+    "text": "Product"
+  },
+  {
+    "id": "K1135",
+    "text": "Product added to your store."
+  },
+  {
+    "id": "K1136",
+    "text": "Product deleted"
+  },
+  {
+    "id": "K1137",
+    "text": "Product details"
+  },
+  {
+    "id": "K1138",
+    "text": "Product not found"
+  },
+  {
+    "id": "K1139",
+    "text": "Product photos ·"
+  },
+  {
+    "id": "K1140",
+    "text": "Product saved and updated in your store."
+  },
+  {
+    "id": "K1141",
+    "text": "Product subtotal"
+  },
+  {
+    "id": "K1142",
+    "text": "Product type"
+  },
+  {
+    "id": "K1143",
+    "text": "Products"
+  },
+  {
+    "id": "K1144",
+    "text": "Products to explore"
+  },
+  {
+    "id": "K1145",
+    "text": "Profile"
+  },
+  {
+    "id": "K1146",
+    "text": "Promo code"
+  },
+  {
+    "id": "K1147",
+    "text": "Promotion line on your card (optional)"
+  },
+  {
+    "id": "K1148",
+    "text": "QR code scanned. Tap Join group order to continue."
+  },
+  {
+    "id": "K1149",
+    "text": "Rate driver {n} stars"
+  },
+  {
+    "id": "K1150",
+    "text": "Rate order {n} stars"
+  },
+  {
+    "id": "K1151",
+    "text": "Rate your driver"
+  },
+  {
+    "id": "K1152",
+    "text": "Rate your order"
+  },
+  {
+    "id": "K1153",
+    "text": "Rating 4.5+"
+  },
+  {
+    "id": "K1154",
+    "text": "Ratings are available, but written review details are not available here yet."
+  },
+  {
+    "id": "K1155",
+    "text": "Ratings unavailable"
+  },
+  {
+    "id": "K1156",
+    "text": "Read customer feedback on fulfilled orders"
+  },
+  {
+    "id": "K1157",
+    "text": "Read store reviews"
+  },
+  {
+    "id": "K1158",
+    "text": "Read the photo rules first"
+  },
+  {
+    "id": "K1159",
+    "text": "Ready"
+  },
+  {
+    "id": "K1160",
+    "text": "Ready for courier pickup"
+  },
+  {
+    "id": "K1161",
+    "text": "Ready for pickup"
+  },
+  {
+    "id": "K1162",
+    "text": "Reason (required, at least 10 characters)"
+  },
+  {
+    "id": "K1163",
+    "text": "Reassign courier"
+  },
+  {
+    "id": "K1164",
+    "text": "Recent Activity"
+  },
+  {
+    "id": "K1165",
+    "text": "Recent searches"
+  },
+  {
+    "id": "K1166",
+    "text": "Recently viewed"
+  },
+  {
+    "id": "K1167",
+    "text": "Recorded"
+  },
+  {
+    "id": "K1168",
+    "text": "Refresh payout methods to get a current exchange quote."
+  },
+  {
+    "id": "K1169",
+    "text": "Refund"
+  },
+  {
+    "id": "K1170",
+    "text": "Refund and cancellation policy"
+  },
+  {
+    "id": "K1171",
+    "text": "Refund pending"
+  },
+  {
+    "id": "K1172",
+    "text": "Refund under review"
+  },
+  {
+    "id": "K1173",
+    "text": "Refunded"
+  },
+  {
+    "id": "K1174",
+    "text": "Refunds"
+  },
+  {
+    "id": "K1175",
+    "text": "Refunds and cancellation"
+  },
+  {
+    "id": "K1176",
+    "text": "Regular"
+  },
+  {
+    "id": "K1177",
+    "text": "Regular product"
+  },
+  {
+    "id": "K1178",
+    "text": "Rejected"
+  },
+  {
+    "id": "K1179",
+    "text": "Relevance"
+  },
+  {
+    "id": "K1180",
+    "text": "Remove"
+  },
+  {
+    "id": "K1181",
+    "text": "Remove card"
+  },
+  {
+    "id": "K1182",
+    "text": "Remove from favorites"
+  },
+  {
+    "id": "K1183",
+    "text": "Remove item"
+  },
+  {
+    "id": "K1184",
+    "text": "Remove my shared cart item"
+  },
+  {
+    "id": "K1185",
+    "text": "Remove number"
+  },
+  {
+    "id": "K1186",
+    "text": "Remove one {item}"
+  },
+  {
+    "id": "K1187",
+    "text": "Remove section"
+  },
+  {
+    "id": "K1188",
+    "text": "Remove size"
+  },
+  {
+    "id": "K1189",
+    "text": "Remove this contact number?"
+  },
+  {
+    "id": "K1190",
+    "text": "Remove this item?"
+  },
+  {
+    "id": "K1191",
+    "text": "Remove {address} from your saved addresses?"
+  },
+  {
+    "id": "K1192",
+    "text": "Remove {item} from your cart?"
+  },
+  {
+    "id": "K1193",
+    "text": "Remove {name} from favorites"
+  },
+  {
+    "id": "K1194",
+    "text": "Remove {number} from your Goodies checkout contacts?"
+  },
+  {
+    "id": "K1195",
+    "text": "Remove {store}"
+  },
+  {
+    "id": "K1196",
+    "text": "Removed from favorites"
+  },
+  {
+    "id": "K1197",
+    "text": "Removed from your cart"
+  },
+  {
+    "id": "K1198",
+    "text": "Reorder"
+  },
+  {
+    "id": "K1199",
+    "text": "Replace and add"
+  },
+  {
+    "id": "K1200",
+    "text": "Replace and reorder"
+  },
+  {
+    "id": "K1201",
+    "text": "Replace your cart?"
+  },
+  {
+    "id": "K1202",
+    "text": "Report an order problem"
+  },
+  {
+    "id": "K1203",
+    "text": "Request an ingredient"
+  },
+  {
+    "id": "K1204",
+    "text": "Request cancelled"
+  },
+  {
+    "id": "K1205",
+    "text": "Request expired"
+  },
+  {
+    "id": "K1206",
+    "text": "Request payout"
+  },
+  {
+    "id": "K1207",
+    "text": "Request sent to Wantiss"
+  },
+  {
+    "id": "K1208",
+    "text": "Request unavailable"
+  },
+  {
+    "id": "K1209",
+    "text": "Requested"
+  },
+  {
+    "id": "K1210",
+    "text": "Required"
+  },
+  {
+    "id": "K1211",
+    "text": "Reset Goodies demo data"
+  },
+  {
+    "id": "K1212",
+    "text": "Response deadline passed"
+  },
+  {
+    "id": "K1213",
+    "text": "Response window expired"
+  },
+  {
+    "id": "K1214",
+    "text": "Restaurant"
+  },
+  {
+    "id": "K1215",
+    "text": "Restaurant cancelled your Goodies order"
+  },
+  {
+    "id": "K1216",
+    "text": "Restaurants near you"
+  },
+  {
+    "id": "K1217",
+    "text": "Restriction"
+  },
+  {
+    "id": "K1218",
+    "text": "Resume"
+  },
+  {
+    "id": "K1219",
+    "text": "Resuming the draft you left earlier."
+  },
+  {
+    "id": "K1220",
+    "text": "Retry"
+  },
+  {
+    "id": "K1221",
+    "text": "Return to checkout"
+  },
+  {
+    "id": "K1222",
+    "text": "Reversed"
+  },
+  {
+    "id": "K1223",
+    "text": "Review"
+  },
+  {
+    "id": "K1224",
+    "text": "Review and validate the combined cart first."
+  },
+  {
+    "id": "K1225",
+    "text": "Review combined cart"
+  },
+  {
+    "id": "K1226",
+    "text": "Review new orders and accept or decline within 15 minutes"
+  },
+  {
+    "id": "K1227",
+    "text": "Review the current group-order total before placing the order."
+  },
+  {
+    "id": "K1228",
+    "text": "Reviews"
+  },
+  {
+    "id": "K1229",
+    "text": "Road route unavailable. The map shows known locations only."
+  },
+  {
+    "id": "K1230",
+    "text": "Routing / SWIFT code"
+  },
+  {
+    "id": "K1231",
+    "text": "Running 5 min late"
+  },
+  {
+    "id": "K1232",
+    "text": "SAVED CARD"
+  },
+  {
+    "id": "K1233",
+    "text": "SUBCATEGORIES"
+  },
+  {
+    "id": "K1234",
+    "text": "Sale"
+  },
+  {
+    "id": "K1235",
+    "text": "Sales"
+  },
+  {
+    "id": "K1236",
+    "text": "Save Card"
+  },
+  {
+    "id": "K1237",
+    "text": "Save address"
+  },
+  {
+    "id": "K1238",
+    "text": "Save changes"
+  },
+  {
+    "id": "K1239",
+    "text": "Save draft and leave"
+  },
+  {
+    "id": "K1240",
+    "text": "Save item"
+  },
+  {
+    "id": "K1241",
+    "text": "Save number"
+  },
+  {
+    "id": "K1242",
+    "text": "Save product"
+  },
+  {
+    "id": "K1243",
+    "text": "Save store"
+  },
+  {
+    "id": "K1244",
+    "text": "Save store location"
+  },
+  {
+    "id": "K1245",
+    "text": "Save stores and products to find them here."
+  },
+  {
+    "id": "K1246",
+    "text": "Save to favorites"
+  },
+  {
+    "id": "K1247",
+    "text": "Save your store address first, then save its location."
+  },
+  {
+    "id": "K1248",
+    "text": "Save {name} to favorites"
+  },
+  {
+    "id": "K1249",
+    "text": "Save {store}"
+  },
+  {
+    "id": "K1250",
+    "text": "Saved"
+  },
+  {
+    "id": "K1251",
+    "text": "Saved addresses"
+  },
+  {
+    "id": "K1252",
+    "text": "Saved card"
+  },
+  {
+    "id": "K1253",
+    "text": "Saved cards"
+  },
+  {
+    "id": "K1254",
+    "text": "Saved cards will appear here and can be used at checkout."
+  },
+  {
+    "id": "K1255",
+    "text": "Saved for Goodies checkout only. Your Wantiss account number is not changed here. Country-code management will be handled in Wantiss settings."
+  },
+  {
+    "id": "K1256",
+    "text": "Saved pin:"
+  },
+  {
+    "id": "K1257",
+    "text": "Saved securely with Stripe"
+  },
+  {
+    "id": "K1258",
+    "text": "Saved to favorites"
+  },
+  {
+    "id": "K1259",
+    "text": "Saved to your cart. It could not be shared with the group just now."
+  },
+  {
+    "id": "K1260",
+    "text": "Saving Card…"
+  },
+  {
+    "id": "K1261",
+    "text": "Saving…"
+  },
+  {
+    "id": "K1262",
+    "text": "Scan a Wantiss group invite QR code"
+  },
+  {
+    "id": "K1263",
+    "text": "Scan group invite QR code"
+  },
+  {
+    "id": "K1264",
+    "text": "Scan to help pay"
+  },
+  {
+    "id": "K1265",
+    "text": "Scan to join this group"
+  },
+  {
+    "id": "K1266",
+    "text": "Scan using the Wantiss Wallet scanner"
+  },
+  {
+    "id": "K1267",
+    "text": "Schedule"
+  },
+  {
+    "id": "K1268",
+    "text": "Schedule order"
+  },
+  {
+    "id": "K1269",
+    "text": "Schedule your order"
+  },
+  {
+    "id": "K1270",
+    "text": "Scheduled"
+  },
+  {
+    "id": "K1271",
+    "text": "Scheduled Goodies order is due"
+  },
+  {
+    "id": "K1272",
+    "text": "Scheduled for {day}, {time}"
+  },
+  {
+    "id": "K1273",
+    "text": "Scheduled for {time}"
+  },
+  {
+    "id": "K1274",
+    "text": "Scheduled order"
+  },
+  {
+    "id": "K1275",
+    "text": "Scheduled orders"
+  },
+  {
+    "id": "K1276",
+    "text": "Scheduled-order minimum"
+  },
+  {
+    "id": "K1277",
+    "text": "Search"
+  },
+  {
+    "id": "K1278",
+    "text": "Search food, groceries, drinks"
+  },
+  {
+    "id": "K1279",
+    "text": "Search friends"
+  },
+  {
+    "id": "K1280",
+    "text": "Search languages"
+  },
+  {
+    "id": "K1281",
+    "text": "Search products in this store"
+  },
+  {
+    "id": "K1282",
+    "text": "Section name"
+  },
+  {
+    "id": "K1283",
+    "text": "Sections and ingredients"
+  },
+  {
+    "id": "K1284",
+    "text": "Securely verifying your card…"
+  },
+  {
+    "id": "K1285",
+    "text": "See all"
+  },
+  {
+    "id": "K1286",
+    "text": "See available coupons"
+  },
+  {
+    "id": "K1287",
+    "text": "See details"
+  },
+  {
+    "id": "K1288",
+    "text": "Select"
+  },
+  {
+    "id": "K1289",
+    "text": "Select a saved address to continue."
+  },
+  {
+    "id": "K1290",
+    "text": "Selected: "
+  },
+  {
+    "id": "K1291",
+    "text": "Selling price"
+  },
+  {
+    "id": "K1292",
+    "text": "Send"
+  },
+  {
+    "id": "K1293",
+    "text": "Send a request with a photo and our team will review it. If approved, the ingredient appears in the library for your selected product type. You can then choose whether to offer it, set its price and define customer limits."
+  },
+  {
+    "id": "K1294",
+    "text": "Send delivery offer"
+  },
+  {
+    "id": "K1295",
+    "text": "Send invitation"
+  },
+  {
+    "id": "K1296",
+    "text": "Send message"
+  },
+  {
+    "id": "K1297",
+    "text": "Send report"
+  },
+  {
+    "id": "K1298",
+    "text": "Send request"
+  },
+  {
+    "id": "K1299",
+    "text": "Send to a Wantiss friend"
+  },
+  {
+    "id": "K1300",
+    "text": "Send your message below. Your messages are delivered to the store; the chat conversation will activate here when the store replies."
+  },
+  {
+    "id": "K1301",
+    "text": "Sending…"
+  },
+  {
+    "id": "K1302",
+    "text": "Sent in Wantiss"
+  },
+  {
+    "id": "K1303",
+    "text": "Sent to your Wantiss Wallet"
+  },
+  {
+    "id": "K1304",
+    "text": "Sent: {message}"
+  },
+  {
+    "id": "K1305",
+    "text": "Service fee"
+  },
+  {
+    "id": "K1306",
+    "text": "Service fee (10%)"
+  },
+  {
+    "id": "K1307",
+    "text": "Set as Wantiss default"
+  },
+  {
+    "id": "K1308",
+    "text": "Set as default"
+  },
+  {
+    "id": "K1309",
+    "text": "Settings"
+  },
+  {
+    "id": "K1310",
+    "text": "Settle Goodies cash-order commission to accept more cash orders."
+  },
+  {
+    "id": "K1311",
+    "text": "Settle by"
+  },
+  {
+    "id": "K1312",
+    "text": "Settlement"
+  },
+  {
+    "id": "K1313",
+    "text": "Share bill · 60/40"
+  },
+  {
+    "id": "K1314",
+    "text": "Share in Wantiss Messages"
+  },
+  {
+    "id": "K1315",
+    "text": "Share invite code"
+  },
+  {
+    "id": "K1316",
+    "text": "Share payment link"
+  },
+  {
+    "id": "K1317",
+    "text": "Share store"
+  },
+  {
+    "id": "K1318",
+    "text": "Shared Wantiss account"
+  },
+  {
+    "id": "K1319",
+    "text": "Shared cart"
+  },
+  {
+    "id": "K1320",
+    "text": "Shared items"
+  },
+  {
+    "id": "K1321",
+    "text": "Shared payments are not available yet."
+  },
+  {
+    "id": "K1322",
+    "text": "Shared with Wantiss"
+  },
+  {
+    "id": "K1323",
+    "text": "Sharing uses your phone’s share menu. This demo coordinates members locally; it does not create a server-hosted join link."
+  },
+  {
+    "id": "K1324",
+    "text": "Shop now"
+  },
+  {
+    "id": "K1325",
+    "text": "Show all available"
+  },
+  {
+    "id": "K1326",
+    "text": "Shown on the customer home page and store listings."
+  },
+  {
+    "id": "K1327",
+    "text": "Sign in to contact support. Your ticket has not been created."
+  },
+  {
+    "id": "K1328",
+    "text": "Sign in to contact this store. Your message has not been sent."
+  },
+  {
+    "id": "K1329",
+    "text": "Sign in to create a Wantiss wallet."
+  },
+  {
+    "id": "K1330",
+    "text": "Sign in to message this store. Your conversation will appear here after you sign in."
+  },
+  {
+    "id": "K1331",
+    "text": "Sign in to see your wallet"
+  },
+  {
+    "id": "K1332",
+    "text": "Sign in to verify your first-delivery offer."
+  },
+  {
+    "id": "K1333",
+    "text": "Sign in to view your saved addresses."
+  },
+  {
+    "id": "K1334",
+    "text": "Sign in to view your wallet."
+  },
+  {
+    "id": "K1335",
+    "text": "Sign out"
+  },
+  {
+    "id": "K1336",
+    "text": "Size"
+  },
+  {
+    "id": "K1337",
+    "text": "Size \"{value0}\" needs a price of 0 or more"
+  },
+  {
+    "id": "K1338",
+    "text": "Size name"
+  },
+  {
+    "id": "K1339",
+    "text": "Sizes"
+  },
+  {
+    "id": "K1340",
+    "text": "Slowest (min)"
+  },
+  {
+    "id": "K1341",
+    "text": "Sold out"
+  },
+  {
+    "id": "K1342",
+    "text": "Some choices changed"
+  },
+  {
+    "id": "K1343",
+    "text": "Something went wrong. Please try again."
+  },
+  {
+    "id": "K1344",
+    "text": "Sorry, {item} is out of stock"
+  },
+  {
+    "id": "K1345",
+    "text": "Special instructions"
+  },
+  {
+    "id": "K1346",
+    "text": "Spend {amount} more to use {code}"
+  },
+  {
+    "id": "K1347",
+    "text": "Stand at your shop entrance and capture its position. This gives delivery-distance quotes a precise starting point even when map services cannot find your street address."
+  },
+  {
+    "id": "K1348",
+    "text": "Start a group order"
+  },
+  {
+    "id": "K1349",
+    "text": "Start a new cart"
+  },
+  {
+    "id": "K1350",
+    "text": "Start a new cart?"
+  },
+  {
+    "id": "K1351",
+    "text": "Start a shared cart, invite friends, and coordinate everyone’s items before checkout."
+  },
+  {
+    "id": "K1352",
+    "text": "Start browsing"
+  },
+  {
+    "id": "K1353",
+    "text": "Start earning"
+  },
+  {
+    "id": "K1354",
+    "text": "Start over"
+  },
+  {
+    "id": "K1355",
+    "text": "Start over?"
+  },
+  {
+    "id": "K1356",
+    "text": "Start preparing"
+  },
+  {
+    "id": "K1357",
+    "text": "Still needed"
+  },
+  {
+    "id": "K1358",
+    "text": "Stock must be a whole number from 0 to 100,000"
+  },
+  {
+    "id": "K1359",
+    "text": "Store"
+  },
+  {
+    "id": "K1360",
+    "text": "Store address"
+  },
+  {
+    "id": "K1361",
+    "text": "Store category"
+  },
+  {
+    "id": "K1362",
+    "text": "Store cover photo"
+  },
+  {
+    "id": "K1363",
+    "text": "Store cover updated"
+  },
+  {
+    "id": "K1364",
+    "text": "Store declined the order"
+  },
+  {
+    "id": "K1365",
+    "text": "Store declined your Goodies order"
+  },
+  {
+    "id": "K1366",
+    "text": "Store info"
+  },
+  {
+    "id": "K1367",
+    "text": "Store is closed"
+  },
+  {
+    "id": "K1368",
+    "text": "Store is preparing your Goodies order"
+  },
+  {
+    "id": "K1369",
+    "text": "Store is preparing your order"
+  },
+  {
+    "id": "K1370",
+    "text": "Store link copied"
+  },
+  {
+    "id": "K1371",
+    "text": "Store location"
+  },
+  {
+    "id": "K1372",
+    "text": "Store location saved. Delivery quotes can now use this pin."
+  },
+  {
+    "id": "K1373",
+    "text": "Store name"
+  },
+  {
+    "id": "K1374",
+    "text": "Store name translations"
+  },
+  {
+    "id": "K1375",
+    "text": "Store not found"
+  },
+  {
+    "id": "K1376",
+    "text": "Store reviews"
+  },
+  {
+    "id": "K1377",
+    "text": "Store saved"
+  },
+  {
+    "id": "K1378",
+    "text": "Store setup"
+  },
+  {
+    "id": "K1379",
+    "text": "Store shared in Wantiss Messages"
+  },
+  {
+    "id": "K1380",
+    "text": "Store status"
+  },
+  {
+    "id": "K1381",
+    "text": "Store temporarily unavailable"
+  },
+  {
+    "id": "K1382",
+    "text": "Store thumbnail"
+  },
+  {
+    "id": "K1383",
+    "text": "Store thumbnail selected. Save store setup to publish it."
+  },
+  {
+    "id": "K1384",
+    "text": "Store type"
+  },
+  {
+    "id": "K1385",
+    "text": "Store unavailable"
+  },
+  {
+    "id": "K1386",
+    "text": "Stores"
+  },
+  {
+    "id": "K1387",
+    "text": "Stores ({n})"
+  },
+  {
+    "id": "K1388",
+    "text": "Straight from local farms and markets."
+  },
+  {
+    "id": "K1389",
+    "text": "Street address"
+  },
+  {
+    "id": "K1390",
+    "text": "Street and area"
+  },
+  {
+    "id": "K1391",
+    "text": "Street, building and number"
+  },
+  {
+    "id": "K1392",
+    "text": "Submit for verification"
+  },
+  {
+    "id": "K1393",
+    "text": "Submit review"
+  },
+  {
+    "id": "K1394",
+    "text": "Submitting…"
+  },
+  {
+    "id": "K1395",
+    "text": "Subtotal"
+  },
+  {
+    "id": "K1396",
+    "text": "Suggestions"
+  },
+  {
+    "id": "K1397",
+    "text": "Support did not confirm the ticket. Please retry before leaving this screen."
+  },
+  {
+    "id": "K1398",
+    "text": "Support messages are tracked with a ticket number."
+  },
+  {
+    "id": "K1399",
+    "text": "Support ticket "
+  },
+  {
+    "id": "K1400",
+    "text": "Swipe for more photos"
+  },
+  {
+    "id": "K1401",
+    "text": "Switch to ASAP"
+  },
+  {
+    "id": "K1402",
+    "text": "Tap again to remove"
+  },
+  {
+    "id": "K1403",
+    "text": "Tell us what happened (at least 10 characters)"
+  },
+  {
+    "id": "K1404",
+    "text": "Terms and policies"
+  },
+  {
+    "id": "K1405",
+    "text": "Terms of use"
+  },
+  {
+    "id": "K1406",
+    "text": "Thank you for your feedback!"
+  },
+  {
+    "id": "K1407",
+    "text": "Thanks for confirming."
+  },
+  {
+    "id": "K1408",
+    "text": "Thanks for rating your driver!"
+  },
+  {
+    "id": "K1409",
+    "text": "Thanks for your review!"
+  },
+  {
+    "id": "K1410",
+    "text": "That code is not valid"
+  },
+  {
+    "id": "K1411",
+    "text": "That is already your Wantiss number"
+  },
+  {
+    "id": "K1412",
+    "text": "That is not valid JSON"
+  },
+  {
+    "id": "K1413",
+    "text": "That item is no longer in your cart"
+  },
+  {
+    "id": "K1414",
+    "text": "That member is already in the group"
+  },
+  {
+    "id": "K1415",
+    "text": "That scheduled time is too close or has passed. Please choose a later time."
+  },
+  {
+    "id": "K1416",
+    "text": "That time has passed. Pick another"
+  },
+  {
+    "id": "K1417",
+    "text": "The Help Pay card was sent to "
+  },
+  {
+    "id": "K1418",
+    "text": "The card payment could not be cancelled yet."
+  },
+  {
+    "id": "K1419",
+    "text": "The card payment could not be cancelled yet. Please retry."
+  },
+  {
+    "id": "K1420",
+    "text": "The courier GPS signal is temporarily stale. Waiting for a fresh location update."
+  },
+  {
+    "id": "K1421",
+    "text": "The customer reported a problem. Our team is reviewing it."
+  },
+  {
+    "id": "K1422",
+    "text": "The group cart or total changed. Review it again before paying."
+  },
+  {
+    "id": "K1423",
+    "text": "The group host ended this group order."
+  },
+  {
+    "id": "K1424",
+    "text": "The host cart is empty. Add items from a store to start the group order."
+  },
+  {
+    "id": "K1425",
+    "text": "The item in your cart stays as it was."
+  },
+  {
+    "id": "K1426",
+    "text": "The map appears when the delivery address has been geocoded."
+  },
+  {
+    "id": "K1427",
+    "text": "The request expires after 30 minutes. If it is not funded, every Wallet contribution is automatically refunded. The order is only created once the entire bill is paid."
+  },
+  {
+    "id": "K1428",
+    "text": "The response may have been saved. Refresh before retrying."
+  },
+  {
+    "id": "K1429",
+    "text": "The secure card form could not load. Check your connection and try again."
+  },
+  {
+    "id": "K1430",
+    "text": "The server did not confirm your support ticket. Please retry."
+  },
+  {
+    "id": "K1431",
+    "text": "The store could not accept your order. {reason}"
+  },
+  {
+    "id": "K1432",
+    "text": "The store did not respond within 15 minutes. Your order was cancelled."
+  },
+  {
+    "id": "K1433",
+    "text": "The store has received your funded Goodies order."
+  },
+  {
+    "id": "K1434",
+    "text": "The store may have turned it off."
+  },
+  {
+    "id": "K1435",
+    "text": "The store paused this item."
+  },
+  {
+    "id": "K1436",
+    "text": "The store says this order was delivered. Please confirm, or report a problem before "
+  },
+  {
+    "id": "K1437",
+    "text": "The store’s minimum advance time is applied automatically."
+  },
+  {
+    "id": "K1438",
+    "text": "The update may have been saved. Refresh before retrying."
+  },
+  {
+    "id": "K1439",
+    "text": "These belong to your Wantiss account. Picking one for Goodies does not change your Wantiss default."
+  },
+  {
+    "id": "K1440",
+    "text": "This builder is currently unavailable"
+  },
+  {
+    "id": "K1441",
+    "text": "This builder is not available"
+  },
+  {
+    "id": "K1442",
+    "text": "This builder is not available right now"
+  },
+  {
+    "id": "K1443",
+    "text": "This cart item is not linked to a live catalogue product."
+  },
+  {
+    "id": "K1444",
+    "text": "This clears your current choices. Items already in your cart are not affected."
+  },
+  {
+    "id": "K1445",
+    "text": "This custom product could not be found for this store. Return to Products and add a custom product there."
+  },
+  {
+    "id": "K1446",
+    "text": "This group invitation is unavailable. Create or join a group order again."
+  },
+  {
+    "id": "K1447",
+    "text": "This group order has closed or expired."
+  },
+  {
+    "id": "K1448",
+    "text": "This group order is no longer active. Check Orders for its payment status."
+  },
+  {
+    "id": "K1449",
+    "text": "This is a stand-in for the Wantiss home. Other services will appear here."
+  },
+  {
+    "id": "K1450",
+    "text": "This is your Wantiss default address"
+  },
+  {
+    "id": "K1451",
+    "text": "This is your own request. Share your QR or message card with friends; you cannot pay yourself."
+  },
+  {
+    "id": "K1452",
+    "text": "This item can no longer be customized. You can remove it from your cart."
+  },
+  {
+    "id": "K1453",
+    "text": "This looks like alcohol. Set the restriction to Alcohol."
+  },
+  {
+    "id": "K1454",
+    "text": "This number is used by an active order"
+  },
+  {
+    "id": "K1455",
+    "text": "This only takes a moment."
+  },
+  {
+    "id": "K1456",
+    "text": "This order can no longer be cancelled"
+  },
+  {
+    "id": "K1457",
+    "text": "This order could not be found."
+  },
+  {
+    "id": "K1458",
+    "text": "This order is not available from the live Wantiss order service."
+  },
+  {
+    "id": "K1459",
+    "text": "This order was cancelled"
+  },
+  {
+    "id": "K1460",
+    "text": "This payment method is no longer available. Choose another method."
+  },
+  {
+    "id": "K1461",
+    "text": "This policy is not available yet"
+  },
+  {
+    "id": "K1462",
+    "text": "This product is unavailable."
+  },
+  {
+    "id": "K1463",
+    "text": "This request could not be finalized. Your Wallet has been refunded."
+  },
+  {
+    "id": "K1464",
+    "text": "This request requires one person to cover the entire unpaid bill."
+  },
+  {
+    "id": "K1465",
+    "text": "This store does not accept scheduled orders while closed."
+  },
+  {
+    "id": "K1466",
+    "text": "This store has no remaining scheduled times on that day. Choose another day."
+  },
+  {
+    "id": "K1467",
+    "text": "This store is closed. Choose a future opening-time slot to continue."
+  },
+  {
+    "id": "K1468",
+    "text": "This store is no longer available. Your cart is saved."
+  },
+  {
+    "id": "K1469",
+    "text": "This store is not accepting scheduled orders while closed."
+  },
+  {
+    "id": "K1470",
+    "text": "This store is not available in the Goodies catalog right now."
+  },
+  {
+    "id": "K1471",
+    "text": "This store’s earliest available time is {time}."
+  },
+  {
+    "id": "K1472",
+    "text": "Those items are unavailable right now"
+  },
+  {
+    "id": "K1473",
+    "text": "Ticket {ticket} (demo). Your support request is not connected to a live support inbox yet."
+  },
+  {
+    "id": "K1474",
+    "text": "Ticket {ticket} was sent to {store}. You can return to this conversation to see the store reply."
+  },
+  {
+    "id": "K1475",
+    "text": "Time"
+  },
+  {
+    "id": "K1476",
+    "text": "Tip"
+  },
+  {
+    "id": "K1477",
+    "text": "Tip your courier"
+  },
+  {
+    "id": "K1478",
+    "text": "To {address}"
+  },
+  {
+    "id": "K1479",
+    "text": "Today"
+  },
+  {
+    "id": "K1480",
+    "text": "Tomorrow"
+  },
+  {
+    "id": "K1481",
+    "text": "Too many in {group} (max {max})"
+  },
+  {
+    "id": "K1482",
+    "text": "Top up"
+  },
+  {
+    "id": "K1483",
+    "text": "Top up (coming soon)"
+  },
+  {
+    "id": "K1484",
+    "text": "Top up wallet"
+  },
+  {
+    "id": "K1485",
+    "text": "Topic"
+  },
+  {
+    "id": "K1486",
+    "text": "Total"
+  },
+  {
+    "id": "K1487",
+    "text": "Total · "
+  },
+  {
+    "id": "K1488",
+    "text": "Track"
+  },
+  {
+    "id": "K1489",
+    "text": "Track order"
+  },
+  {
+    "id": "K1490",
+    "text": "Trending right now"
+  },
+  {
+    "id": "K1491",
+    "text": "Try GOODIES10"
+  },
+  {
+    "id": "K1492",
+    "text": "Try again"
+  },
+  {
+    "id": "K1493",
+    "text": "Try again when a courier is available and has enabled the required payment preference."
+  },
+  {
+    "id": "K1494",
+    "text": "Try another category or show all available options."
+  },
+  {
+    "id": "K1495",
+    "text": "Try another search or category."
+  },
+  {
+    "id": "K1496",
+    "text": "Try another word."
+  },
+  {
+    "id": "K1497",
+    "text": "Type any country name"
+  },
+  {
+    "id": "K1498",
+    "text": "Unable to cancel"
+  },
+  {
+    "id": "K1499",
+    "text": "Unable to start background GPS"
+  },
+  {
+    "id": "K1500",
+    "text": "Unable to verify first-delivery eligibility. Please retry checkout."
+  },
+  {
+    "id": "K1501",
+    "text": "Unavailable"
+  },
+  {
+    "id": "K1502",
+    "text": "Unavailable product"
+  },
+  {
+    "id": "K1503",
+    "text": "Unavailable until store location is provided"
+  },
+  {
+    "id": "K1504",
+    "text": "Unavailable — retry"
+  },
+  {
+    "id": "K1505",
+    "text": "Under $10"
+  },
+  {
+    "id": "K1506",
+    "text": "Under $5"
+  },
+  {
+    "id": "K1507",
+    "text": "Under 30 min"
+  },
+  {
+    "id": "K1508",
+    "text": "Under review"
+  },
+  {
+    "id": "K1509",
+    "text": "Undo last change"
+  },
+  {
+    "id": "K1510",
+    "text": "United States"
+  },
+  {
+    "id": "K1511",
+    "text": "Unnamed ingredient"
+  },
+  {
+    "id": "K1512",
+    "text": "Unpublish"
+  },
+  {
+    "id": "K1513",
+    "text": "Untitled section"
+  },
+  {
+    "id": "K1514",
+    "text": "Up to"
+  },
+  {
+    "id": "K1515",
+    "text": "Update store location"
+  },
+  {
+    "id": "K1516",
+    "text": "Updated {time}"
+  },
+  {
+    "id": "K1517",
+    "text": "Updating…"
+  },
+  {
+    "id": "K1518",
+    "text": "Upload thumbnail"
+  },
+  {
+    "id": "K1519",
+    "text": "Use a clear, square, top-down photo of only the ingredient on a plain background."
+  },
+  {
+    "id": "K1520",
+    "text": "Use at most two decimals in the price"
+  },
+  {
+    "id": "K1521",
+    "text": "Use cover photo as thumbnail"
+  },
+  {
+    "id": "K1522",
+    "text": "Use for Goodies"
+  },
+  {
+    "id": "K1523",
+    "text": "Use my current location"
+  },
+  {
+    "id": "K1524",
+    "text": "Use my own driver"
+  },
+  {
+    "id": "K1525",
+    "text": "Use offer"
+  },
+  {
+    "id": "K1526",
+    "text": "Use these numbers at Goodies checkout."
+  },
+  {
+    "id": "K1527",
+    "text": "Using sample content"
+  },
+  {
+    "id": "K1528",
+    "text": "Vendor confirmed"
+  },
+  {
+    "id": "K1529",
+    "text": "Verified"
+  },
+  {
+    "id": "K1530",
+    "text": "Verify card"
+  },
+  {
+    "id": "K1531",
+    "text": "View Cart"
+  },
+  {
+    "id": "K1532",
+    "text": "View Goodies orders"
+  },
+  {
+    "id": "K1533",
+    "text": "View cart"
+  },
+  {
+    "id": "K1534",
+    "text": "View cart · "
+  },
+  {
+    "id": "K1535",
+    "text": "View order"
+  },
+  {
+    "id": "K1536",
+    "text": "WANTISS"
+  },
+  {
+    "id": "K1537",
+    "text": "WANTISS · "
+  },
+  {
+    "id": "K1538",
+    "text": "Waiting"
+  },
+  {
+    "id": "K1539",
+    "text": "Waiting for a fresh GPS location."
+  },
+  {
+    "id": "K1540",
+    "text": "Waiting for courier assignment. The map will update when a courier starts sharing GPS."
+  },
+  {
+    "id": "K1541",
+    "text": "Waiting for secure card verification…"
+  },
+  {
+    "id": "K1542",
+    "text": "Waiting for store to accept"
+  },
+  {
+    "id": "K1543",
+    "text": "Waiting for the courier to accept the delivery."
+  },
+  {
+    "id": "K1544",
+    "text": "Waiting for the store to reply. The chat opens here as soon as they respond."
+  },
+  {
+    "id": "K1545",
+    "text": "Waiting to add items"
+  },
+  {
+    "id": "K1546",
+    "text": "Wallet"
+  },
+  {
+    "id": "K1547",
+    "text": "Wallet and payment methods"
+  },
+  {
+    "id": "K1548",
+    "text": "Wallet and payments"
+  },
+  {
+    "id": "K1549",
+    "text": "Wallet balance"
+  },
+  {
+    "id": "K1550",
+    "text": "Wallet balance is too low. Top up or pick another method."
+  },
+  {
+    "id": "K1551",
+    "text": "Wallet creation was not confirmed by the server. Please retry."
+  },
+  {
+    "id": "K1552",
+    "text": "Wallet not available"
+  },
+  {
+    "id": "K1553",
+    "text": "Wallet not created"
+  },
+  {
+    "id": "K1554",
+    "text": "Wallet phone number"
+  },
+  {
+    "id": "K1555",
+    "text": "Wallet required"
+  },
+  {
+    "id": "K1556",
+    "text": "Wallet top-up is not available yet."
+  },
+  {
+    "id": "K1557",
+    "text": "Wallet topped up to {amount}"
+  },
+  {
+    "id": "K1558",
+    "text": "Wallet/card only"
+  },
+  {
+    "id": "K1559",
+    "text": "Wantiss"
+  },
+  {
+    "id": "K1560",
+    "text": "Wantiss Crédité"
+  },
+  {
+    "id": "K1561",
+    "text": "Wantiss Wallet"
+  },
+  {
+    "id": "K1562",
+    "text": "Wantiss Wallet could not complete this payment. Your cart is still saved. Please retry or choose another payment method."
+  },
+  {
+    "id": "K1563",
+    "text": "Wantiss Wallet is available without an external payout account."
+  },
+  {
+    "id": "K1564",
+    "text": "Wantiss Wallet is not available."
+  },
+  {
+    "id": "K1565",
+    "text": "Wantiss Wallet is the default payment method. Cash on delivery is available when your store and an eligible courier both enable it."
+  },
+  {
+    "id": "K1566",
+    "text": "Wantiss Wallet payments debit your available balance."
+  },
+  {
+    "id": "K1567",
+    "text": "Wantiss account · view profile"
+  },
+  {
+    "id": "K1568",
+    "text": "Wantiss commission ("
+  },
+  {
+    "id": "K1569",
+    "text": "Wantiss default"
+  },
+  {
+    "id": "K1570",
+    "text": "Wantiss default address updated"
+  },
+  {
+    "id": "K1571",
+    "text": "Wantiss delivery tracking is active"
+  },
+  {
+    "id": "K1572",
+    "text": "Wantiss number"
+  },
+  {
+    "id": "K1573",
+    "text": "Wantiss wallet is ready"
+  },
+  {
+    "id": "K1574",
+    "text": "Wantiss wallet not found"
+  },
+  {
+    "id": "K1575",
+    "text": "We accept"
+  },
+  {
+    "id": "K1576",
+    "text": "We could not find the vendor account linked to this store. Please try again later."
+  },
+  {
+    "id": "K1577",
+    "text": "We could not find the vendor account linked to this store. Your message has not been sent."
+  },
+  {
+    "id": "K1578",
+    "text": "We could not turn your location into an address. Please type it in."
+  },
+  {
+    "id": "K1579",
+    "text": "We couldn’t load your payment details"
+  },
+  {
+    "id": "K1580",
+    "text": "We couldn’t load your wallet"
+  },
+  {
+    "id": "K1581",
+    "text": "We use this number for this order only. Your Wantiss account number is never changed here."
+  },
+  {
+    "id": "K1582",
+    "text": "Website"
+  },
+  {
+    "id": "K1583",
+    "text": "Welcome to Goodies. New here? It is on us."
+  },
+  {
+    "id": "K1584",
+    "text": "We’ll keep this ticket context with your store conversation. You can continue chatting when the store replies."
+  },
+  {
+    "id": "K1585",
+    "text": "What if an item is missing?"
+  },
+  {
+    "id": "K1586",
+    "text": "What is it (topping, sauce, bun, patty…)"
+  },
+  {
+    "id": "K1587",
+    "text": "What went wrong?"
+  },
+  {
+    "id": "K1588",
+    "text": "When"
+  },
+  {
+    "id": "K1589",
+    "text": "When do you want it?"
+  },
+  {
+    "id": "K1590",
+    "text": "Who helped pay"
+  },
+  {
+    "id": "K1591",
+    "text": "Work"
+  },
+  {
+    "id": "K1592",
+    "text": "Write a message…"
+  },
+  {
+    "id": "K1593",
+    "text": "YOUR CONTRIBUTION"
+  },
+  {
+    "id": "K1594",
+    "text": "Yes, cancel order"
+  },
+  {
+    "id": "K1595",
+    "text": "You"
+  },
+  {
+    "id": "K1596",
+    "text": "You already saved that number"
+  },
+  {
+    "id": "K1597",
+    "text": "You are online · Tap to go offline"
+  },
+  {
+    "id": "K1598",
+    "text": "You can cancel until the store finishes preparing it."
+  },
+  {
+    "id": "K1599",
+    "text": "You can choose up to {max} in {group}"
+  },
+  {
+    "id": "K1600",
+    "text": "You can look, but it cannot be added right now."
+  },
+  {
+    "id": "K1601",
+    "text": "You can order from up to "
+  },
+  {
+    "id": "K1602",
+    "text": "You have reached the end of the currently available options."
+  },
+  {
+    "id": "K1603",
+    "text": "You haven’t created a wallet, or it was deleted. Create one to pay with it and to receive refunds. Your balance starts at "
+  },
+  {
+    "id": "K1604",
+    "text": "You joined the group order."
+  },
+  {
+    "id": "K1605",
+    "text": "You may also like"
+  },
+  {
+    "id": "K1606",
+    "text": "You pay for the whole order. Friends add their items from their own phones."
+  },
+  {
+    "id": "K1607",
+    "text": "You pay now"
+  },
+  {
+    "id": "K1608",
+    "text": "You receive"
+  },
+  {
+    "id": "K1609",
+    "text": "You will pay"
+  },
+  {
+    "id": "K1610",
+    "text": "Your 60% is reserved from your Wantiss Wallet before sharing. Friends choose any amount or percentage of the remaining 40%."
+  },
+  {
+    "id": "K1611",
+    "text": "Your Goodies bill"
+  },
+  {
+    "id": "K1612",
+    "text": "Your Goodies cash-order commission payment is completed."
+  },
+  {
+    "id": "K1613",
+    "text": "Your Goodies payout could not be completed. Open payouts to review it."
+  },
+  {
+    "id": "K1614",
+    "text": "Your Goodies payout is completed."
+  },
+  {
+    "id": "K1615",
+    "text": "Your Goodies payout request was recorded. Open payouts to check its status."
+  },
+  {
+    "id": "K1616",
+    "text": "Your Goodies settlement details were updated. Open payouts to review them."
+  },
+  {
+    "id": "K1617",
+    "text": "Your Wallet contributions:"
+  },
+  {
+    "id": "K1618",
+    "text": "Your Wallet refund is being processed. Check Wallet activity for confirmation."
+  },
+  {
+    "id": "K1619",
+    "text": "Your Wantiss Wallet is not available. Create a wallet before placing this group order."
+  },
+  {
+    "id": "K1620",
+    "text": "Your Wantiss Wallet is not set up yet. Create your wallet to add and use saved cards."
+  },
+  {
+    "id": "K1621",
+    "text": "Your Wantiss account, wallet and existing Goodies order history remain available. Contact Wantiss Support if you believe this decision is incorrect."
+  },
+  {
+    "id": "K1622",
+    "text": "Your Wantiss wallet and saved cards are tied to your account."
+  },
+  {
+    "id": "K1623",
+    "text": "Your Wantiss wallet is not available. Create a wallet or choose another payment method."
+  },
+  {
+    "id": "K1624",
+    "text": "Your access to Goodies has been permanently restricted."
+  },
+  {
+    "id": "K1625",
+    "text": "Your access to Goodies is currently paused."
+  },
+  {
+    "id": "K1626",
+    "text": "Your access to Goodies is temporarily suspended."
+  },
+  {
+    "id": "K1627",
+    "text": "Your account can no longer use Goodies."
+  },
+  {
+    "id": "K1628",
+    "text": "Your balance is "
+  },
+  {
+    "id": "K1629",
+    "text": "Your balance is {balance}. You need {needed} more to pay with your Wantiss wallet."
+  },
+  {
+    "id": "K1630",
+    "text": "Your bank may ask you to approve this payment"
+  },
+  {
+    "id": "K1631",
+    "text": "Your card could not be saved. Please check the details and try again."
+  },
+  {
+    "id": "K1632",
+    "text": "Your card could not be verified. Please try again or use another card."
+  },
+  {
+    "id": "K1633",
+    "text": "Your card has been saved for future payments."
+  },
+  {
+    "id": "K1634",
+    "text": "Your card verification did not complete. Please try again or use another card."
+  },
+  {
+    "id": "K1635",
+    "text": "Your cart"
+  },
+  {
+    "id": "K1636",
+    "text": "Your cart has items from "
+  },
+  {
+    "id": "K1637",
+    "text": "Your cart is empty"
+  },
+  {
+    "id": "K1638",
+    "text": "Your cart is unavailable"
+  },
+  {
+    "id": "K1639",
+    "text": "Your checkout changed. Review the current items and total before trying again."
+  },
+  {
+    "id": "K1640",
+    "text": "Your choices can be saved as a draft so you can pick up where you left off."
+  },
+  {
+    "id": "K1641",
+    "text": "Your contribution completed the order."
+  },
+  {
+    "id": "K1642",
+    "text": "Your contribution was reserved. The order will be placed when fully funded."
+  },
+  {
+    "id": "K1643",
+    "text": "Your courier has picked up the order"
+  },
+  {
+    "id": "K1644",
+    "text": "Your current cart belongs to another store. Clear it before creating this group."
+  },
+  {
+    "id": "K1645",
+    "text": "Your delivery fee is now "
+  },
+  {
+    "id": "K1646",
+    "text": "Your driver comment: “"
+  },
+  {
+    "id": "K1647",
+    "text": "Your driver is assigned. Mark the order delivered with a photo once it arrives."
+  },
+  {
+    "id": "K1648",
+    "text": "Your driver:"
+  },
+  {
+    "id": "K1649",
+    "text": "Your earnings per unit"
+  },
+  {
+    "id": "K1650",
+    "text": "Your everyday super-app (demo entry screen)"
+  },
+  {
+    "id": "K1651",
+    "text": "Your favorites"
+  },
+  {
+    "id": "K1652",
+    "text": "Your live location is shared with the customer for this delivery."
+  },
+  {
+    "id": "K1653",
+    "text": "Your message was sent, but the store conversation could not be refreshed. Please try again later."
+  },
+  {
+    "id": "K1654",
+    "text": "Your message was sent, but the store inbox could not be refreshed. Please contact support if the store does not respond."
+  },
+  {
+    "id": "K1655",
+    "text": "Your message will be sent to this store."
+  },
+  {
+    "id": "K1656",
+    "text": "Your net product earnings"
+  },
+  {
+    "id": "K1657",
+    "text": "Your order"
+  },
+  {
+    "id": "K1658",
+    "text": "Your order from this store"
+  },
+  {
+    "id": "K1659",
+    "text": "Your order includes alcohol"
+  },
+  {
+    "id": "K1660",
+    "text": "Your order is funded. Open Orders to reload its details."
+  },
+  {
+    "id": "K1661",
+    "text": "Your order is on its way"
+  },
+  {
+    "id": "K1662",
+    "text": "Your order is on its way."
+  },
+  {
+    "id": "K1663",
+    "text": "Your order was sent to "
+  },
+  {
+    "id": "K1664",
+    "text": "Your orders"
+  },
+  {
+    "id": "K1665",
+    "text": "Your orders will show up here."
+  },
+  {
+    "id": "K1666",
+    "text": "Your own driver ·"
+  },
+  {
+    "id": "K1667",
+    "text": "Your payment is processed securely."
+  },
+  {
+    "id": "K1668",
+    "text": "Your promo code no longer applies. Totals updated"
+  },
+  {
+    "id": "K1669",
+    "text": "Your rating: {n} ★"
+  },
+  {
+    "id": "K1670",
+    "text": "Your report was reviewed"
+  },
+  {
+    "id": "K1671",
+    "text": "Your report was sent."
+  },
+  {
+    "id": "K1672",
+    "text": "Your report was sent. Our team is reviewing it."
+  },
+  {
+    "id": "K1673",
+    "text": "Your requests"
+  },
+  {
+    "id": "K1674",
+    "text": "Your review"
+  },
+  {
+    "id": "K1675",
+    "text": "Your review is awaiting approval."
+  },
+  {
+    "id": "K1676",
+    "text": "Your road-based delivery fee is now "
+  },
+  {
+    "id": "K1677",
+    "text": "Your road-based delivery fee is now {amount}. Review the updated total and place your order again."
+  },
+  {
+    "id": "K1678",
+    "text": "Your saved card is authorized and charged securely by Stripe. If authorization fails, your order will not be placed."
+  },
+  {
+    "id": "K1679",
+    "text": "Your saved cart includes an unavailable store. Please review it."
+  },
+  {
+    "id": "K1680",
+    "text": "Your shop/order comment: “"
+  },
+  {
+    "id": "K1681",
+    "text": "Your store is live"
+  },
+  {
+    "id": "K1682",
+    "text": "Your store is unpublished"
+  },
+  {
+    "id": "K1683",
+    "text": "Your support request {ticket} has been sent. Keep this reference if you contact us again."
+  },
+  {
+    "id": "K1684",
+    "text": "Your upfront share"
+  },
+  {
+    "id": "K1685",
+    "text": "Your weekly Goodies commission settlement is due within 24 hours."
+  },
+  {
+    "id": "K1686",
+    "text": "Your weekly Goodies commission settlement is due. Open payouts to review the amount."
+  },
+  {
+    "id": "K1687",
+    "text": "You’re all caught up"
+  },
+  {
+    "id": "K1688",
+    "text": "awaiting response on this page"
+  },
+  {
+    "id": "K1689",
+    "text": "checked by the courier"
+  },
+  {
+    "id": "K1690",
+    "text": "checked by the shop"
+  },
+  {
+    "id": "K1691",
+    "text": "delivery"
+  },
+  {
+    "id": "K1692",
+    "text": "demo"
+  },
+  {
+    "id": "K1693",
+    "text": "e.g. Partner, Office"
+  },
+  {
+    "id": "K1694",
+    "text": "ending in "
+  },
+  {
+    "id": "K1695",
+    "text": "has a new price. Open Edit to review it"
+  },
+  {
+    "id": "K1696",
+    "text": "if there is no report."
+  },
+  {
+    "id": "K1697",
+    "text": "ingredients ·"
+  },
+  {
+    "id": "K1698",
+    "text": "invited you to a group order"
+  },
+  {
+    "id": "K1699",
+    "text": "is "
+  },
+  {
+    "id": "K1700",
+    "text": "is closed"
+  },
+  {
+    "id": "K1701",
+    "text": "is no longer available in that quantity"
+  },
+  {
+    "id": "K1702",
+    "text": "is no longer offered"
+  },
+  {
+    "id": "K1703",
+    "text": "items from everyone"
+  },
+  {
+    "id": "K1704",
+    "text": "km away"
+  },
+  {
+    "id": "K1705",
+    "text": "km from this address, beyond delivery range. Pick another address to get delivery."
+  },
+  {
+    "id": "K1706",
+    "text": "left"
+  },
+  {
+    "id": "K1707",
+    "text": "left to respond"
+  },
+  {
+    "id": "K1708",
+    "text": "min"
+  },
+  {
+    "id": "K1709",
+    "text": "min · "
+  },
+  {
+    "id": "K1710",
+    "text": "min."
+  },
+  {
+    "id": "K1711",
+    "text": "minimum."
+  },
+  {
+    "id": "K1712",
+    "text": "more to reach the"
+  },
+  {
+    "id": "K1713",
+    "text": "more to reach the minimum"
+  },
+  {
+    "id": "K1714",
+    "text": "n/a"
+  },
+  {
+    "id": "K1715",
+    "text": "needs changes: "
+  },
+  {
+    "id": "K1716",
+    "text": "open {hours}"
+  },
+  {
+    "id": "K1717",
+    "text": "or start your own"
+  },
+  {
+    "id": "K1718",
+    "text": "sample review"
+  },
+  {
+    "id": "K1719",
+    "text": "stores"
+  },
+  {
+    "id": "K1720",
+    "text": "the deadline"
+  },
+  {
+    "id": "K1721",
+    "text": "the same item"
+  },
+  {
+    "id": "K1722",
+    "text": "this address"
+  },
+  {
+    "id": "K1723",
+    "text": "this item"
+  },
+  {
+    "id": "K1724",
+    "text": "this number"
+  },
+  {
+    "id": "K1725",
+    "text": "to"
+  },
+  {
+    "id": "K1726",
+    "text": "unknown"
+  },
+  {
+    "id": "K1727",
+    "text": "with "
+  },
+  {
+    "id": "K1728",
+    "text": "your selected address"
+  },
+  {
+    "id": "K1729",
+    "text": "{address} · Wantiss default"
+  },
+  {
+    "id": "K1730",
+    "text": "{code} applied"
+  },
+  {
+    "id": "K1731",
+    "text": "{code} saved. It applies when you check out"
+  },
+  {
+    "id": "K1732",
+    "text": "{count} in stock"
+  },
+  {
+    "id": "K1733",
+    "text": "{count} order"
+  },
+  {
+    "id": "K1734",
+    "text": "{count} orders"
+  },
+  {
+    "id": "K1735",
+    "text": "{count} saved"
+  },
+  {
+    "id": "K1736",
+    "text": "{count} saved card"
+  },
+  {
+    "id": "K1737",
+    "text": "{count} saved cards"
+  },
+  {
+    "id": "K1738",
+    "text": "{desc} · from {price}"
+  },
+  {
+    "id": "K1739",
+    "text": "{details}"
+  },
+  {
+    "id": "K1740",
+    "text": "{item} is unavailable"
+  },
+  {
+    "id": "K1741",
+    "text": "{item} {reason}"
+  },
+  {
+    "id": "K1742",
+    "text": "{km} km away"
+  },
+  {
+    "id": "K1743",
+    "text": "{km} km from you"
+  },
+  {
+    "id": "K1744",
+    "text": "{km} km from your address"
+  },
+  {
+    "id": "K1745",
+    "text": "{n} products"
+  },
+  {
+    "id": "K1746",
+    "text": "{n} store"
+  },
+  {
+    "id": "K1747",
+    "text": "{n} stores"
+  },
+  {
+    "id": "K1748",
+    "text": "{size} is no longer available. Choose another size"
+  },
+  {
+    "id": "K1749",
+    "text": "{store} is closed right now"
+  },
+  {
+    "id": "K1750",
+    "text": "{store} is closed."
+  },
+  {
+    "id": "K1751",
+    "text": "{store} is closed. Choose a future pickup or delivery time if scheduling is available."
+  },
+  {
+    "id": "K1752",
+    "text": "{store} is closed. {next}"
+  },
+  {
+    "id": "K1753",
+    "text": "{value0} / 5 · {value1}"
+  },
+  {
+    "id": "K1754",
+    "text": "{value0} is required but has no available ingredient"
+  },
+  {
+    "id": "K1755",
+    "text": "{value0} needs at least one ingredient"
+  },
+  {
+    "id": "K1756",
+    "text": "{value0} · {value1} base price"
+  },
+  {
+    "id": "K1757",
+    "text": "{value0} · {value1}{value2}"
+  },
+  {
+    "id": "K1758",
+    "text": "{value0}: \"same ingredient\" limit must be at least 1"
+  },
+  {
+    "id": "K1759",
+    "text": "{value0}: \"{value1}\" limit must be between 1 and the group maximum"
+  },
+  {
+    "id": "K1760",
+    "text": "{value0}: \"{value1}\" needs a price of 0 or more"
+  },
+  {
+    "id": "K1761",
+    "text": "{value0}: every ingredient needs a name"
+  },
+  {
+    "id": "K1762",
+    "text": "{value0}: included picks cannot be above the maximum"
+  },
+  {
+    "id": "K1763",
+    "text": "{value0}: maximum is more than the number of ingredients"
+  },
+  {
+    "id": "K1764",
+    "text": "{value0}: minimum cannot be above maximum"
+  },
+  {
+    "id": "K1765",
+    "text": "{value0}{value1}{value2}{value3}"
+  },
+  {
+    "id": "K1766",
+    "text": "· Max"
+  },
+  {
+    "id": "K1767",
+    "text": "· Required"
+  },
+  {
+    "id": "K1768",
+    "text": "· Scheduled fulfilment:"
+  },
+  {
+    "id": "K1769",
+    "text": "· accuracy about {value0} m"
+  },
+  {
+    "id": "K1770",
+    "text": "· refunded"
+  },
+  {
+    "id": "K1771",
+    "text": "• If it fails, you get a refund to your Wantiss wallet minus the delivery fee."
+  },
+  {
+    "id": "K1772",
+    "text": "• Minimum age here: "
+  },
+  {
+    "id": "K1773",
+    "text": "• The courier checks your ID at the door. At a pickup, the shop checks it."
+  },
+  {
+    "id": "K1774",
+    "text": "★ {rating} ({n} reviews)"
+  },
+  {
+    "id": "K1775",
+    "text": "✓ I have read the photo rules"
+  }
+]

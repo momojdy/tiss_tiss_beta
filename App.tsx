@@ -1,3 +1,4 @@
+import {useUnreadSummary} from './src/shared/inbox/useUnreadSummary';
 import React, { useEffect, useState } from 'react';
 import { useFonts } from 'expo-font';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -38,9 +39,11 @@ import ProfilePrivacyScreen from './src/screens/Main/mainProfilePrivacyScreen';
 import WalletQRRecipientScreen from './src/screens/Wallet/WalletQRRecipientScreen';
 import WalletHelpPayScreen from './src/screens/Wallet/WalletHelpPayScreen';
 import {helpPayIdFromLink} from './src/features/Goodies/helpPayApi';
+import {groupInviteCodeFromLink} from './src/features/Goodies/groupInviteLinks';
 import VendorShopScreen from './src/screens/Main/mainVendorShopScreen';
 import FrenziesHomeScreen from './src/screens/Frenzies/FrenziesHomeScreen';
 import KonsolissHomeScreen from './src/screens/Konsoliss/konsolissHomeScreen';
+import ArtsLitsHomeScreen from './src/screens/ArtsLits/ArtsLitsHomeScreen';
 import GoodiesHomeScreen from './src/screens/Goodies/goodiesHomeScreen';
 import WoulibFlow from './src/features/woulib/WoulibFlow';
 import FlyzHomeScreen from './src/screens/Flyz/FlyzHomeScreen';
@@ -62,6 +65,8 @@ import FrenziesStreakShieldScreen from './src/screens/Frenzies/FrenziesStreakShi
 import FrenziesGetStreakShieldScreen from './src/screens/Frenzies/FrenziesGetStreakShieldScreen';
 import FrenziesStreakShieldCheckoutScreen from './src/screens/Frenzies/FrenziesStreakShieldCheckoutScreen';
 import { supabase } from './src/lib/supabase';
+import {useGoodiesPush} from './src/services/useGoodiesPush';
+import {unregisterGoodiesPushDevice} from './src/services/goodiesPush';
 import BusinessSpaceScreen from './src/features/BusinessSpace/BusinessSpaceStandaloneEntry';
 import GoodiesCourierScreen from './src/features/Goodies/GoodiesCourierScreen';
 import { GlowzEntry } from './src/features/Glowz/GlowzStandaloneEntry';
@@ -80,7 +85,7 @@ function resolveAppMode(role: unknown): AppMode {
 
 type RequestedMode = 'buyer' | 'business';
 
-type BuyerScreen = 'businessRegistration' | 'universalActivity' | 'home' | 'walletRecentActivity' | 'messageHub' | 'notifications' | 'saved' | 'messages' | 'me' | 'settings' | 'accountSecurity' | 'settingsDetail' | 'addresses' | 'personalInformation' | 'frenzies' | 'frenziesRpsLobby' | 'frenziesDemo' | 'frenziesRpsGame' | 'frenziesOnlinePlayers' | 'frenziesChallenges' | 'frenziesChallengeStatus' | 'frenziesChallengeReady' | 'frenziesRankings' | 'frenziesStreakShield' | 'frenziesGetStreakShield' | 'frenziesShieldCheckout' | 'wallet' | 'walletNotifications' | 'walletNotificationSettings' | 'walletSettings' | 'walletPersonalInfo' | 'walletPaymentMethods' | 'walletBankCards' | 'walletAddNewCard' | 'walletHistory' | 'qrIdentity' | 'vendorShop' | 'publicBuyerProfile' | 'profilePrivacy' | 'flyzMoments' | 'walletQrRecipient' | 'walletHelpPay' | 'flyz' | 'flyzMyTrips' | 'flyzDeals' | 'flyzDestination' | 'flyzResults' | 'flyzDetails' | 'flyzPassengerDetails' | 'flyzPayment' | 'konsoliss' | 'goodies' | 'glowz' | 'prezo' | 'gatherz' | 'woulib' | 'stayz';
+type BuyerScreen = 'businessRegistration' | 'universalActivity' | 'home' | 'walletRecentActivity' | 'messageHub' | 'notifications' | 'saved' | 'messages' | 'me' | 'settings' | 'accountSecurity' | 'settingsDetail' | 'addresses' | 'personalInformation' | 'frenzies' | 'frenziesRpsLobby' | 'frenziesDemo' | 'frenziesRpsGame' | 'frenziesOnlinePlayers' | 'frenziesChallenges' | 'frenziesChallengeStatus' | 'frenziesChallengeReady' | 'frenziesRankings' | 'frenziesStreakShield' | 'frenziesGetStreakShield' | 'frenziesShieldCheckout' | 'wallet' | 'walletNotifications' | 'walletNotificationSettings' | 'walletSettings' | 'walletPersonalInfo' | 'walletPaymentMethods' | 'walletBankCards' | 'walletAddNewCard' | 'walletHistory' | 'qrIdentity' | 'vendorShop' | 'publicBuyerProfile' | 'profilePrivacy' | 'flyzMoments' | 'walletQrRecipient' | 'walletHelpPay' | 'flyz' | 'flyzMyTrips' | 'flyzDeals' | 'flyzDestination' | 'flyzResults' | 'flyzDetails' | 'flyzPassengerDetails' | 'flyzPayment' | 'konsoliss' | 'goodies' | 'glowz' | 'prezo' | 'gatherz' | 'woulib' | 'stayz' | 'habita' | 'services' | 'servicesHelp' | 'servicesFeedback' | 'bidz' | 'bidzHelp' | 'bidzFeedback' | 'artsLits' | 'artsLitsHelp' | 'artsLitsFeedback';
 
 const AUTH_REQUEST_TIMEOUT_MS = 15000;
 
@@ -132,6 +137,13 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   const stayzResumeRef=React.useRef<StayzResumeState>({});
   const stayzResumeUserRef=React.useRef<string|null>(null);
   const [appMode, setAppMode] = useState<AppMode>('buyer');
+  const [goodiesPushNotice,setGoodiesPushNotice]=useState<Record<string,any>|null>(null);
+  const [goodiesVendorActive,setGoodiesVendorActive]=useState(false);
+  const signOutAccount=async()=>{
+    // A successful server sign-out also revokes the bound Auth session.
+    await unregisterGoodiesPushDevice().catch(()=>undefined);
+    return supabase.auth.signOut();
+  };
   const [authInitialMode, setAuthInitialMode] = useState<RequestedMode>('buyer');
   const routeAuthenticatedUser = async (requestedMode: RequestedMode = 'buyer') => {
     const { data: userResult, error: userError } = await withAuthRequestTimeout(supabase.auth.getUser(), 'Checking your session');
@@ -162,7 +174,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     if (modesError) throw modesError;
     const hasRequestedMode = requestedMode === 'buyer' ? modes?.buyer === true : modes?.business === true;
     if (!hasRequestedMode) {
-      await supabase.auth.signOut();
+      await signOutAccount();
       throw new Error(requestedMode === 'buyer'
         ? 'This Wantiss account is not registered in Buyer mode yet. Choose Register with Buyer selected.'
         : 'This Wantiss account is not registered in B&P 2P mode yet. Choose Register with B&P 2P selected.');
@@ -181,7 +193,8 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     setScreen('auth');
   };
 
-  const handleOpenBusinessSpace = async () => {
+  const [businessRegistrationReturnScreen,setBusinessRegistrationReturnScreen]=useState<BuyerScreen>('gatherz');
+  const handleOpenBusinessSpace = async (origin:BuyerScreen='gatherz') => {
     try {
       const { data: modes, error } = await supabase.rpc('get_my_account_modes');
       if (error) throw error;
@@ -197,7 +210,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
           { text: 'Cancel', style: 'cancel' },
           {
             text: 'Continue to registration',
-            onPress: () => { setRegistrationReturnScreen(buyerScreen); setBuyerScreen('businessRegistration'); },
+            onPress: () => { setBusinessRegistrationReturnScreen(origin); setBuyerScreen('businessRegistration'); },
           },
         ],
       );
@@ -247,32 +260,17 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   useEffect(() => { registerAuthenticated(authenticated); }, [authenticated, registerAuthenticated]);
   useEffect(() => { registerVendorMode(appMode !== 'buyer'); }, [appMode, registerVendorMode]);
   const [buyerScreen, setBuyerScreen] = useState<BuyerScreen>('home');
-  const [registrationReturnScreen, setRegistrationReturnScreen] = useState<BuyerScreen>('gatherz');
+  // Each feature entry starts a fresh lifecycle notice for the currently assigned stage.
+  const [konsolissVisitId, setKonsolissVisitId] = useState(0);
   const [notificationConversationId, setNotificationConversationId] = useState<string | undefined>(undefined);
   const [notificationFriendId, setNotificationFriendId] = useState<string | undefined>(undefined);
+  const [savedReturnScreen,setSavedReturnScreen]=useState<BuyerScreen>('goodies');
   const [goodiesInitialRoute, setGoodiesInitialRoute] = useState<string | undefined>(undefined);
   const [inboxReturnScreen, setInboxReturnScreen] = useState<BuyerScreen>('messageHub');
   const [quickMenuReturnScreen, setQuickMenuReturnScreen] = useState<BuyerScreen>('me');
-  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
-  const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    let channel: ReturnType<typeof supabase.channel> | undefined;
-    const load = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { if (alive) { setUnreadNotificationsCount(0); setUnreadMessagesCount(0); } return; }
-      const { count: notificationCount, error: notificationError } = await supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('read', false).or('vendor_id.is.null,notification_type.in.(friend_request,friend_accepted)').or('notification_type.is.null,notification_type.not.in.(store_message,goodies_ingredient_request)');
-      if (!notificationError && alive) setUnreadNotificationsCount(notificationCount ?? 0);
-      const { data: conversations } = await supabase.from('conversations').select('id,business_id,customer_id').contains('participant_ids', [user.id]);
-      if (conversations?.length) {
-        const { count: messageCount } = await supabase.from('messages').select('id', { count: 'exact', head: true }).in('conversation_id', conversations.filter((conversation: { id: string; business_id: string | null; customer_id: string | null }) => !conversation.business_id || conversation.customer_id === user.id).map(conversation => conversation.id)).is('read_at', null).neq('sender_id', user.id);
-        if (alive) setUnreadMessagesCount(messageCount ?? 0);
-      } else if (alive) setUnreadMessagesCount(0);
-    };
-    void load();
-    channel = supabase.channel('app-unread-counts').on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, () => { void load(); }).on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => { void load(); }).on('postgres_changes', { event: '*', schema: 'public', table: 'conversations' }, () => { void load(); }).subscribe();
-    return () => { alive = false; if (channel) void supabase.removeChannel(channel); };
-  }, [authenticated, buyerScreen]);
+  const inbox = useUnreadSummary();
+  const unreadNotificationsCount = inbox.notifications;
+  const unreadMessagesCount = inbox.messages;
   const [flyzDestination, setFlyzDestination] = useState({ city: 'Miami', code: 'MIA', price: '$245' });
   const [flyzSearch, setFlyzSearch] = useState<any>(null);
   const [flyzSelectedFlight, setFlyzSelectedFlight] = useState<any>(null);
@@ -289,46 +287,36 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   const [walletQrRecipient, setWalletQrRecipient] = useState<{token:string; recipient:any} | null>(null);
   const [walletHelpPayId,setWalletHelpPayId] = useState<string|null>(null);
   const [pendingHelpPayId,setPendingHelpPayId] = useState<string|null>(null);
+  const [pendingGroupInviteCode,setPendingGroupInviteCode] = useState<string|null>(null);
   const [qrAutoScan,setQrAutoScan] = useState(false);
   useEffect(() => { registerBuyerScreen(buyerScreen); }, [buyerScreen, registerBuyerScreen]);
-  useEffect(() => {
-    if (!authenticated) { setUnreadNotificationsCount(0); setUnreadMessagesCount(0); return; }
-    let active = true;
-    let channel: ReturnType<typeof supabase.channel> | undefined;
-    const load = async () => {
-      const { data: authData } = await supabase.auth.getUser();
-      if (!authData.user) { if (active) setUnreadNotificationsCount(0); return; }
-      const { count, error } = await supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', authData.user.id).eq('read', false).or('vendor_id.is.null,notification_type.in.(friend_request,friend_accepted)').or('notification_type.is.null,notification_type.not.in.(store_message,goodies_ingredient_request)');
-      if (!error && active) setUnreadNotificationsCount(count || 0);
-      const { data: conversations } = await supabase.from('conversations').select('id,business_id,customer_id').contains('participant_ids', [authData.user.id]);
-      if (conversations?.length) {
-        const { count: messageCount } = await supabase.from('messages').select('id', { count: 'exact', head: true }).in('conversation_id', conversations.filter((conversation: { id: string; business_id: string | null; customer_id: string | null }) => !conversation.business_id || conversation.customer_id === authData.user.id).map(conversation => conversation.id)).is('read_at', null).neq('sender_id', authData.user.id);
-        if (active) setUnreadMessagesCount(messageCount || 0);
-      } else if (active) setUnreadMessagesCount(0);
-    };
-    void load();
-    channel = supabase.channel('app-notification-count').on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, () => { void load(); }).subscribe();
-    return () => { active = false; if (channel) void supabase.removeChannel(channel); };
-  }, [authenticated]);
   useEffect(() => { registerChallengePress(() => setBuyerScreen('frenziesChallenges')); registerChallengeDismiss(() => setShowChallenge(false)); }, [registerChallengePress, registerChallengeDismiss]);
   const [showChallenge, setShowChallenge] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isVendorMode, setIsVendorMode] = useState(false);
-  useEffect(() => { let mounted = true; const handleUrl = async (url: string | null) => { if (!url || !mounted) return; const parsed = Linking.parse(url); const scheme = (parsed.scheme ?? '').toLowerCase(); const host = (parsed.hostname ?? '').toLowerCase(); const path = (parsed.path ?? '').split('/').filter(Boolean).join('/').toLowerCase(); const code = typeof parsed.queryParams?.code === 'string' ? parsed.queryParams.code : null; const token = typeof parsed.queryParams?.token === 'string' ? parsed.queryParams.token : null; if (scheme !== 'wantiss') return; const incomingHelpPayId=helpPayIdFromLink(url); if(incomingHelpPayId){setPendingHelpPayId(incomingHelpPayId);setAuthInitialMode('buyer');setAppMode('buyer');return;} const isQrRoute = host === 'qr' || path === 'qr'; if (isQrRoute) { if (!token || !/^[A-Za-z0-9_-]{32,256}$/.test(token)) { Alert.alert('Wantiss link not recognized', 'This Wantiss QR link is incomplete or invalid.'); return; } setPendingQrToken(token); setAuthInitialMode('buyer'); setScreen('auth'); setAppMode('buyer'); return; } const isResetRoute = host === 'reset-password' || path === 'reset-password'; if (!isResetRoute) return; try { if (code) { const { error } = await supabase.auth.exchangeCodeForSession(code); if (error) throw error; } if (mounted) setScreen('reset'); } catch (error) { if (mounted) { setScreen('auth'); console.error('Password reset link error:', error); } } }; Linking.getInitialURL().then(handleUrl); const subscription = Linking.addEventListener('url', ({ url }) => handleUrl(url)); return () => { mounted = false; subscription.remove(); }; }, []);
+  useEffect(() => { let mounted = true; const handleUrl = async (url: string | null) => { if (!url || !mounted) return; const parsed = Linking.parse(url); const scheme = (parsed.scheme ?? '').toLowerCase(); const host = (parsed.hostname ?? '').toLowerCase(); const path = (parsed.path ?? '').split('/').filter(Boolean).join('/').toLowerCase(); const code = typeof parsed.queryParams?.code === 'string' ? parsed.queryParams.code : null; const token = typeof parsed.queryParams?.token === 'string' ? parsed.queryParams.token : null; if (scheme !== 'wantiss') return; const incomingHelpPayId=helpPayIdFromLink(url); if(incomingHelpPayId){setPendingHelpPayId(incomingHelpPayId);setAuthInitialMode('buyer');setAppMode('buyer');return;} const incomingGroupCode=groupInviteCodeFromLink(url); if(incomingGroupCode){setPendingGroupInviteCode(incomingGroupCode);setAuthInitialMode('buyer');setAppMode('buyer');return;} const isQrRoute = host === 'qr' || path === 'qr'; if (isQrRoute) { if (!token || !/^[A-Za-z0-9_-]{32,256}$/.test(token)) { Alert.alert('Wantiss link not recognized', 'This Wantiss QR link is incomplete or invalid.'); return; } setPendingQrToken(token); setAuthInitialMode('buyer'); setScreen('auth'); setAppMode('buyer'); return; } const isResetRoute = host === 'reset-password' || path === 'reset-password'; if (!isResetRoute) return; try { if (code) { const { error } = await supabase.auth.exchangeCodeForSession(code); if (error) throw error; } if (mounted) setScreen('reset'); } catch (error) { if (mounted) { setScreen('auth'); console.error('Password reset link error:', error); } } }; Linking.getInitialURL().then(handleUrl); const subscription = Linking.addEventListener('url', ({ url }) => handleUrl(url)); return () => { mounted = false; subscription.remove(); }; }, []);
   useEffect(()=>{if(!authenticated||!pendingHelpPayId)return;setWalletHelpPayId(pendingHelpPayId);setPendingHelpPayId(null);setAppMode('buyer');setBuyerScreen('walletHelpPay');},[authenticated,pendingHelpPayId]);
+  useEffect(()=>{if(!authenticated||!pendingGroupInviteCode)return;setGoodiesInitialRoute('groupinvite:'+pendingGroupInviteCode);setPendingGroupInviteCode(null);setAppMode('buyer');setBuyerScreen('goodies');},[authenticated,pendingGroupInviteCode]);
   useEffect(() => { if (!authenticated || !pendingQrToken) return; let active = true; const token = pendingQrToken; void (async () => { try { const { data, error } = await supabase.rpc('resolve_qr_identity', { p_token: token }); if (error) throw error; if (!data?.valid) throw new Error('This Wantiss QR is invalid, expired, or revoked.'); if (!active) return; setPendingQrToken(null); if (data.is_self === true) { setQrLaunchToken(token); setQrKind(data.qr_type === 'wallet_receive' ? 'wallet_receive' : 'buyer_identity'); setBuyerScreen('qrIdentity'); setAppMode('buyer'); return; } if (data.destination === 'vendor-shop') { setPublicShop({ vendorId: data.vendor_id, shopName: data.shop_name }); setBuyerScreen('vendorShop'); } else if (data.destination === 'buyer-profile') { setPublicBuyerProfile(data); setBuyerScreen('publicBuyerProfile'); } else if (data.destination === 'wallet-receive' || data.qr_type === 'wallet_receive') { setWalletQrRecipient({ token, recipient: { ...data, destination: 'wallet-receive' } }); setQrLaunchToken(null); setWalletQrDisplayToken(null); setBuyerScreen('walletQrRecipient'); setAppMode('buyer'); } } catch (error) { Alert.alert('QR not recognized', error instanceof Error ? error.message : 'This QR could not be opened.'); } })(); return () => { active = false; }; }, [authenticated, pendingQrToken]);
+  useGoodiesPush(authenticated,appMode==='courier'||(appMode==='vendor'&&goodiesVendorActive)||(appMode==='buyer'&&buyerScreen==='goodies'),destination=>{
+    if(destination.mode==='courier'){setAppMode('courier');return;}
+    if(destination.mode==='vendor'){setGoodiesPushNotice(destination.notice);setAppMode('vendor');return;}
+    setAppMode('buyer');
+    if(destination.route==='messages'){setNotificationConversationId(destination.conversationId);setBuyerScreen('messages');return;}
+    setGoodiesInitialRoute(destination.route==='orders'?'orders':'notifs');setBuyerScreen('goodies');
+  });
   if (!fontsLoaded || !authReady) return null;
   if (authenticated && appMode === 'courier') {
-    return <GoodiesCourierScreen onSignOut={async () => { await supabase.auth.signOut(); setAuthenticated(false); setAppMode('buyer'); setScreen('auth'); setBuyerScreen('home'); }} />;
+    return <GoodiesCourierScreen onSignOut={async () => { const {error}=await signOutAccount(); if(error)throw error; setAuthenticated(false); setAppMode('buyer'); setScreen('auth'); setBuyerScreen('home'); }} />;
   }
   if (authenticated && appMode === 'vendor') {
-    return <BusinessSpaceScreen onSwitchToBuyer={() => { setAppMode('buyer'); setBuyerScreen('home'); }} onSignOut={async () => { await supabase.auth.signOut(); setAuthenticated(false); setAppMode('buyer'); setScreen('auth'); setBuyerScreen('home'); }} />;
+    return <BusinessSpaceScreen onGoodiesWorkspaceActive={setGoodiesVendorActive} initialGoodiesNotification={goodiesPushNotice} onGoodiesNotificationHandled={()=>setGoodiesPushNotice(null)} onSwitchToBuyer={() => { setAppMode('buyer'); setBuyerScreen('home'); }} onOpenWallet={() => { setAppMode('buyer'); setBuyerScreen('wallet'); }} onSignOut={async () => { const {error}=await signOutAccount(); if(error)throw error; setAuthenticated(false); setAppMode('buyer'); setScreen('auth'); setBuyerScreen('home'); }} />;
   }
   if (authenticated) {
     try {
-      if (buyerScreen === 'businessRegistration') return <BusinessRegistrationScreen onBack={() => setBuyerScreen(registrationReturnScreen)} onComplete={() => { setAppMode('vendor'); setBuyerScreen('home'); }} />;
+      if (buyerScreen === 'businessRegistration') return <BusinessRegistrationScreen onBack={() => setBuyerScreen(businessRegistrationReturnScreen)} onComplete={() => { setAppMode('vendor'); setBuyerScreen('home'); }} />;
       if (buyerScreen === 'messageHub') return <MessageHubScreen onOpenHelpPay={(id)=>{setWalletHelpPayId(id);setBuyerScreen('walletHelpPay');}} onOpenShop={(storeId) => { setGoodiesInitialRoute('store:' + storeId); setBuyerScreen('goodies'); }} onBack={() => setBuyerScreen('home')} onMessagesPress={() => { setInboxReturnScreen('messageHub'); setBuyerScreen('messages'); }} onNotificationsPress={() => { setInboxReturnScreen('messageHub'); setBuyerScreen('notifications'); }} unreadMessages={unreadMessagesCount} unreadNotifications={unreadNotificationsCount} />;
-      if (buyerScreen === 'saved') return <SavedScreen onBack={() => { setGoodiesInitialRoute('home'); setBuyerScreen('goodies'); }} onOpenGoodies={(route) => { setGoodiesInitialRoute(route); setBuyerScreen('goodies'); }} onOpenFeature={(feature) => { if (['flyz','gatherz','frenzies','stayz'].includes(feature)) setBuyerScreen(feature as BuyerScreen); }} />;
+      if (buyerScreen === 'saved') return <SavedScreen preferredFeature={savedReturnScreen} onBack={() => { setBuyerScreen(savedReturnScreen); }} onOpenGoodies={(route) => { setGoodiesInitialRoute(route); setBuyerScreen('goodies'); }} onOpenFeature={(feature) => { if (['flyz','gatherz','frenzies','stayz'].includes(feature)) setBuyerScreen(feature as BuyerScreen); }} />;
       if (buyerScreen === 'notifications') return <NotificationsScreen onBack={() => setBuyerScreen(inboxReturnScreen)} onNavigate={(target, conversationId) => { if (target === 'goodies/orders') { setGoodiesInitialRoute('orders'); setBuyerScreen('goodies'); return; } if (target === 'messages/profile' && conversationId) { setNotificationFriendId(conversationId); setNotificationConversationId(undefined); setBuyerScreen('messages'); return; } setNotificationFriendId(undefined); setNotificationConversationId(conversationId); setBuyerScreen(target as BuyerScreen); }} />;
       if (buyerScreen === 'messages') return <MessagesScreen initialConversationId={notificationConversationId} initialFriendId={notificationFriendId} onOpenHelpPay={(id)=>{setWalletHelpPayId(id);setBuyerScreen('walletHelpPay');}} onOpenShop={(storeId) => { setGoodiesInitialRoute('store:' + storeId); setBuyerScreen('goodies'); }} onBack={() => { setNotificationConversationId(undefined); setBuyerScreen(inboxReturnScreen); }} />;
       if (buyerScreen === 'flyzResults') return <FlyzResultsScreen {...flyzSearch} onBack={() => setBuyerScreen('flyz')} onSelect={(flight: any) => { setFlyzSelectedFlight(flight); setBuyerScreen('flyzDetails'); }} />;
@@ -339,21 +327,75 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'flyzMyTrips') return <FlyzMyTripsScreen onBack={() => setBuyerScreen('flyz')} onHomePress={() => setBuyerScreen('flyz')} onWalletPress={() => setBuyerScreen('wallet')} onDealsPress={() => setBuyerScreen('flyzDeals')} onMorePress={() => {}} />;
       if (buyerScreen === 'flyzDeals') return <FlyzDealsScreen onBack={() => setBuyerScreen('flyz')} onHomePress={() => setBuyerScreen('flyz')} onTripsPress={() => setBuyerScreen('flyzMyTrips')} onMorePress={() => setBuyerScreen('me')} />;
       if (buyerScreen === 'woulib') return <WoulibFlow onExit={() => setBuyerScreen('home')} />;
-      if (buyerScreen === 'konsoliss') return <KonsolissHomeScreen onBack={() => setBuyerScreen('home')} />;
-      if (buyerScreen === 'goodies') return <GoodiesHomeScreen initialRoute={goodiesInitialRoute} onBack={() => { setGoodiesInitialRoute(undefined); setBuyerScreen('home'); }} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onUniversalAction={(action) => {
+      if (buyerScreen === 'services') {
+        if (!__DEV__) return <AppError title="Services is not released" error={new Error('Homepage development preview only')} />;
+        const ServicesHomeScreen = require('./src/screens/Services/ServicesHomeScreen').default;
+        return <ServicesHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuHostAction)=>{
+          if(action==='home')setBuyerScreen('home');
+          else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('services');setBuyerScreen(action);}
+          else if(action==='wallet'){setQuickMenuReturnScreen('services');setBuyerScreen('wallet');}
+          else if(action==='activity'){setQuickMenuReturnScreen('services');setBuyerScreen('universalActivity');}
+          else if(action==='business')void handleOpenBusinessSpace('services');
+          else if(action==='help'||action==='feedback')setBuyerScreen(action==='help'?'servicesHelp':'servicesFeedback');
+        }}/>;
+      }
+      if (buyerScreen === 'servicesHelp'||buyerScreen==='servicesFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='servicesFeedback'?'Services feedback':'Services — '} onBack={()=>setBuyerScreen('services')}/>;
+      if (buyerScreen === 'bidz') {
+        if (!__DEV__) return <AppError title="Bidz is not released" error={new Error('Homepage development preview only')} />;
+        const BidzHomeScreen = require('./src/screens/Bidz/BidzHomeScreen').default;
+        return <BidzHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuHostAction)=>{
+          if(action==='home')setBuyerScreen('home');
+          else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('bidz');setBuyerScreen(action);}
+          else if(action==='wallet'){setQuickMenuReturnScreen('bidz');setBuyerScreen('wallet');}
+          else if(action==='activity'){setQuickMenuReturnScreen('bidz');setBuyerScreen('universalActivity');}
+          else if(action==='business')void handleOpenBusinessSpace('bidz');
+          else if(action==='help'||action==='feedback')setBuyerScreen(action==='help'?'bidzHelp':'bidzFeedback');
+        }}/>;
+      }
+      if (buyerScreen === 'bidzHelp'||buyerScreen==='bidzFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='bidzFeedback'?'Bidz feedback':'Bidz — '} onBack={()=>setBuyerScreen('bidz')}/>;
+      if (buyerScreen === 'habita') {
+        if (!__DEV__) return <AppError title="Habita is not released" error={new Error('Homepage development preview only')} />;
+        const HabitaHomeScreen = require('./src/screens/Habita/HabitaHomeScreen').default;
+        return <HabitaHomeScreen onBack={()=>setBuyerScreen('home')} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuAction)=>{
+          if(action==='home')setBuyerScreen('home');
+          else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('habita');setBuyerScreen(action);}
+          else if(action==='wallet'){setQuickMenuReturnScreen('habita');setBuyerScreen('wallet');}
+          else if(action==='activity'){setQuickMenuReturnScreen('habita');setBuyerScreen('universalActivity');}
+          else if(action==='business')void handleOpenBusinessSpace('habita');
+        }}/>;
+      }
+      if (buyerScreen === 'artsLits') return <ArtsLitsHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={action=>{
+        if(action==='home')setBuyerScreen('home');
+        else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('artsLits');setBuyerScreen(action);}
+        else if(action==='wallet'){setQuickMenuReturnScreen('artsLits');setBuyerScreen('wallet');}
+        else if(action==='activity'){setQuickMenuReturnScreen('artsLits');setBuyerScreen('universalActivity');}
+        else if(action==='business')void handleOpenBusinessSpace('artsLits');
+        else if(action==='help'||action==='feedback')setBuyerScreen(action==='help'?'artsLitsHelp':'artsLitsFeedback');
+      }}/>;
+      if (buyerScreen === 'artsLitsHelp'||buyerScreen==='artsLitsFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='artsLitsFeedback'?'Arts & Lits feedback':'Arts & Lits — '} onBack={()=>setBuyerScreen('artsLits')}/>;
+      if (buyerScreen === 'konsoliss') return <KonsolissHomeScreen key={konsolissVisitId} onBack={() => setBuyerScreen('home')} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onUniversalAction={action=>{
+        if(action==='home')setBuyerScreen('home');
+        else if(action==='messages'||action==='notifications'){setInboxReturnScreen('konsoliss');setBuyerScreen(action);}
+        else if(action==='wallet'){setQuickMenuReturnScreen('konsoliss');setBuyerScreen('wallet');}
+        else if(action==='saved'){setSavedReturnScreen('konsoliss');setBuyerScreen('saved');}
+        else if(action==='activity'||action==='orders'){setQuickMenuReturnScreen('konsoliss');setBuyerScreen('universalActivity');}
+        else if(action==='business')void handleOpenBusinessSpace();
+        else if(action==='help'||action==='feedback'){setGoodiesInitialRoute(action==='help'?'help':'contact');setBuyerScreen('goodies');}
+      }} />;
+      if (buyerScreen === 'goodies') return <GoodiesHomeScreen initialRoute={goodiesInitialRoute} onInitialRouteConsumed={() => setGoodiesInitialRoute(undefined)} onBack={() => { setGoodiesInitialRoute(undefined); setBuyerScreen('home'); }} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onUniversalAction={(action) => {
         if (action === 'home') setBuyerScreen('home');
         else if (action === 'messages' || action === 'notifications') { setInboxReturnScreen('goodies'); setBuyerScreen(action); }
         else if (action === 'wallet') { setQuickMenuReturnScreen('goodies'); setBuyerScreen('wallet'); }
         else if (action === 'activity') { setQuickMenuReturnScreen('goodies'); setBuyerScreen('universalActivity'); }
         else if (action === 'business') { void handleOpenBusinessSpace(); }
-        else if (action === 'saved') { setBuyerScreen('saved'); }
+        else if (action === 'saved') { setSavedReturnScreen('goodies'); setBuyerScreen('saved'); }
         else if (action === 'orders') { const A = require('./src/features/Goodies/actions'); A.tab('orders'); }
         else if (action === 'help' || action === 'feedback') { const A = require('./src/features/Goodies/actions'); A.go(action === 'help' ? 'help' : 'contact'); }
       }} />;
       if (buyerScreen === 'glowz') return <GlowzEntry storage={AsyncStorage} onExit={() => setBuyerScreen('home')} />;
        if (buyerScreen === 'prezo') return <PrezoStandaloneEntry onExitRequested={() => setBuyerScreen('home')} />;
       if (buyerScreen === 'gatherz') return <GatherzStandaloneEntry onExit={() => setBuyerScreen('home')} onWalletPress={() => setBuyerScreen('wallet')} onRecentActivityPress={() => setBuyerScreen('universalActivity')} onMainHomePress={() => setBuyerScreen('home')} onMessagesPress={() => { setInboxReturnScreen('gatherz'); setBuyerScreen('messages'); }} onNotificationsPress={() => { setInboxReturnScreen('gatherz'); setBuyerScreen('notifications'); }} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onBusinessSpacePress={() => { void handleOpenBusinessSpace(); }} />;
-      if (buyerScreen === 'stayz') return <StayzGuestScreen resumeState={stayzResumeRef.current} onBack={() => setBuyerScreen('home')} onOpenWallet={() => { setQuickMenuReturnScreen('stayz'); setBuyerScreen('wallet'); }} onListProperty={() => { void handleOpenBusinessSpace(); }} />;
+      if (buyerScreen === 'stayz') return <StayzGuestScreen resumeState={stayzResumeRef.current} onBack={() => setBuyerScreen('home')} onOpenWallet={() => { setQuickMenuReturnScreen('stayz'); setBuyerScreen('wallet'); }} onListProperty={() => { void handleOpenBusinessSpace('stayz'); }} />;
       if (buyerScreen === 'walletHelpPay') return walletHelpPayId?<WalletHelpPayScreen requestId={walletHelpPayId} onBack={()=>{setWalletHelpPayId(null);setBuyerScreen('wallet');}}/>:<WalletHomeScreen onBack={()=>setBuyerScreen('home')}/>;
       if (buyerScreen === 'walletQrRecipient') return walletQrRecipient ? <WalletQRRecipientScreen token={walletQrRecipient.token} recipient={walletQrRecipient.recipient} onBack={() => { setWalletQrRecipient(null); setBuyerScreen('wallet'); }} /> : <AppError title="Wallet recipient unavailable" error="Scan the wallet QR again." />;
       if (buyerScreen === 'profilePrivacy') return <ProfilePrivacyScreen onBack={() => setBuyerScreen(privacyReturnScreen)} />;
@@ -378,7 +420,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'walletBankCards') return <WalletBankCardsScreen onBack={() => setBuyerScreen('walletPaymentMethods')} onAddCardPress={() => setBuyerScreen('walletAddNewCard')} />;
       if (buyerScreen === 'walletPersonalInfo') return <WalletPersonalInfoScreen onBack={() => setBuyerScreen('walletSettings')} />;
       if (buyerScreen === 'walletPaymentMethods') return <WalletPaymentMethodsScreen onBack={() => setBuyerScreen('walletSettings')} onBankCardPress={() => setBuyerScreen('walletBankCards')} />;
-      if (buyerScreen === 'universalActivity') return <UniversalActivityScreen onBack={() => { setBuyerScreen(quickMenuReturnScreen === 'goodies' ? 'goodies' : 'gatherz'); setQuickMenuReturnScreen('me'); }} onNavigate={(destination) => { if (destination === 'wallet') setBuyerScreen('wallet'); else if (destination === 'gatherz') setBuyerScreen('gatherz'); else if (destination === 'business') void handleOpenBusinessSpace(); else if (destination === 'goodies') setBuyerScreen('goodies'); else if (destination === 'flyz') setBuyerScreen('flyz'); }} />;
+      if (buyerScreen === 'universalActivity') return <UniversalActivityScreen onBack={() => { setBuyerScreen(quickMenuReturnScreen === 'goodies' ? 'goodies' : quickMenuReturnScreen === 'konsoliss' ? 'konsoliss' : quickMenuReturnScreen === 'artsLits' ? 'artsLits' : quickMenuReturnScreen === 'habita' ? 'habita' : quickMenuReturnScreen === 'bidz' ? 'bidz' : quickMenuReturnScreen === 'services' ? 'services' : 'gatherz'); setQuickMenuReturnScreen('me'); }} onNavigate={(destination) => { if (destination === 'wallet') setBuyerScreen('wallet'); else if (destination === 'gatherz') setBuyerScreen('gatherz'); else if (destination === 'business') void handleOpenBusinessSpace(); else if (destination === 'goodies') setBuyerScreen('goodies'); else if (destination === 'flyz') setBuyerScreen('flyz'); }} />;
       if (buyerScreen === 'walletRecentActivity') return <WalletRecentActivityScreen onBack={() => setBuyerScreen('wallet')} />;
       if (buyerScreen === 'walletHistory') return <WalletHistoryScreen onBack={() => setBuyerScreen('walletSettings')} />;
       if (buyerScreen === 'walletSettings') return <WalletSettingsScreen onBack={() => setBuyerScreen('wallet')} onHomePress={() => setBuyerScreen('home')} onNotificationsPress={() => setBuyerScreen('walletNotifications')} onNotificationsSettingsPress={() => setBuyerScreen('walletNotificationSettings')} onPersonalInfoPress={() => setBuyerScreen('walletPersonalInfo')} onPaymentMethodsPress={() => setBuyerScreen('walletPaymentMethods')} onHistoryPress={() => setBuyerScreen('walletHistory')} onQRPress={(token) => { setWalletQrDisplayToken(token ?? null); setQrLaunchToken(null); setQrKind('wallet_receive'); setBuyerScreen('qrIdentity'); }} />
@@ -410,7 +452,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
             }
             return;
           }
-          const { error } = await supabase.auth.signOut();
+          const { error } = await signOutAccount();
           if (error) { Alert.alert('Could not switch account', error.message); return; }
           setAuthenticated(false);
           setAppMode('buyer');
@@ -418,19 +460,19 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
           setScreen('auth');
           setBuyerScreen('home');
         }}
-        onLogOut={async () => { const { error } = await supabase.auth.signOut(); if (error) { Alert.alert('Could not log out', error.message); return; } setAuthenticated(false); setAppMode('buyer'); setScreen('auth'); setBuyerScreen('home'); }}
+        onLogOut={async () => { const { error } = await signOutAccount(); if (error) { Alert.alert('Could not log out', error.message); return; } setAuthenticated(false); setAppMode('buyer'); setScreen('auth'); setBuyerScreen('home'); }}
       />;
       if (buyerScreen === 'accountSecurity') return <AccountSecurityScreen onBack={() => setBuyerScreen('settings')} />;
       if (buyerScreen === 'addresses') return <AddressesScreen onBack={() => setBuyerScreen('settings')} />;
       if (buyerScreen === 'personalInformation') return <PersonalInformationScreen onBack={() => setBuyerScreen('settings')} />;
       if (buyerScreen === 'settingsDetail') return <SettingsDetailScreen screen={settingsDetail} onBack={() => setBuyerScreen('settings')} />;
-      if (buyerScreen === 'me') { const MeScreen = require('./src/screens/Main/mainMeScreen').default; return <MeScreen onHomePress={() => setBuyerScreen('home')} onQRPress={() => { setQrLaunchToken(null); setQrKind('buyer_identity'); setBuyerScreen('qrIdentity'); }} onWalletPress={() => setBuyerScreen('wallet')} onSettingsPress={() => setBuyerScreen('settings')} onBusinessSpacePress={handleOpenBusinessSpace} />; }
+      if (buyerScreen === 'me') { const MeScreen = require('./src/screens/Main/mainMeScreen').default; return <MeScreen onHomePress={() => setBuyerScreen('home')} onQRPress={() => { setQrLaunchToken(null); setQrKind('buyer_identity'); setBuyerScreen('qrIdentity'); }} onWalletPress={() => setBuyerScreen('wallet')} onSettingsPress={() => setBuyerScreen('settings')} onBusinessSpacePress={()=>handleOpenBusinessSpace()} />; }
       const HomeScreen = require('./src/screens/Main/mainHomeScreen').default;
-      return <HomeScreen onMessagesPress={() => setBuyerScreen('messageHub')} onMePress={() => setBuyerScreen('me')} onFrenziesPress={() => setBuyerScreen('frenzies')} onFlyzPress={() => setBuyerScreen('flyz')} onKonsolissPress={() => setBuyerScreen('konsoliss')} onGoodiesPress={() => setBuyerScreen('goodies')} onWoulibPress={() => setBuyerScreen('woulib')} onStayzPress={() => setBuyerScreen('stayz')} onGlowzPress={() => setBuyerScreen('glowz')} onPrezoPress={() => setBuyerScreen('prezo')} onGatherzPress={() => setBuyerScreen('gatherz')} />;
+      return <HomeScreen onMessagesPress={() => setBuyerScreen('messageHub')} onMePress={() => setBuyerScreen('me')} onFrenziesPress={() => setBuyerScreen('frenzies')} onFlyzPress={() => setBuyerScreen('flyz')} onKonsolissPress={() => { setKonsolissVisitId(id => id + 1); setBuyerScreen('konsoliss'); }} onGoodiesPress={() => { setGoodiesInitialRoute(undefined); setBuyerScreen('goodies'); }} onWoulibPress={() => setBuyerScreen('woulib')} onStayzPress={() => setBuyerScreen('stayz')} onGlowzPress={() => setBuyerScreen('glowz')} onPrezoPress={() => setBuyerScreen('prezo')} onGatherzPress={() => setBuyerScreen('gatherz')} onArtsLitsPress={() => setBuyerScreen('artsLits')} onHabitaPress={__DEV__ ? () => setBuyerScreen('habita') : undefined} onBidzPress={__DEV__ ? () => setBuyerScreen('bidz') : undefined} onServicesPress={__DEV__ ? () => setBuyerScreen('services') : undefined} />;
     } catch (error) { return <AppError title="Home could not load" error={error} />; }
   }
   if (screen === 'forgot') return <ForgotPasswordScreen onBack={() => setScreen('auth')} onSignIn={() => setScreen('auth')} onSendResetLink={async email => { const redirectTo = Linking.createURL('reset-password'); const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error; }} />;
-  if (screen === 'reset') return <ResetPasswordScreen onBack={() => setScreen('auth')} onSignIn={() => setScreen('auth')} onUpdatePassword={async password => { const { error } = await supabase.auth.updateUser({ password }); if (error) throw error; await supabase.auth.signOut(); setScreen('auth'); }} />;
+  if (screen === 'reset') return <ResetPasswordScreen onBack={() => setScreen('auth')} onSignIn={() => setScreen('auth')} onUpdatePassword={async password => { const { error } = await supabase.auth.updateUser({ password }); if (error) throw error; await signOutAccount(); setScreen('auth'); }} />;
   return <AuthScreen initialMode={authInitialMode} onSignInPressed={async (email, password, requestedMode) => { const { error } = await withAuthRequestTimeout(supabase.auth.signInWithPassword({ email, password }), 'Signing in'); if (error) throw error; await routeAuthenticatedUser(requestedMode); }} onForgotPasswordPressed={async email => { const redirectTo = Linking.createURL('reset-password'); const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error; }} onForgotPasswordScreenPressed={() => setScreen('forgot')} onSignUpPressed={async (email, password, role, fullName, businessName) => {
     const wantsBusiness = ['vendor', 'business', 'seller', 'merchant'].includes(String(role).trim().toLowerCase());
     const { data, error } = await supabase.auth.signUp({

@@ -1,3 +1,4 @@
+import {mergeGoodiesPromotions} from "../_shared/goodiesPromotions.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 
@@ -53,16 +54,22 @@ Deno.serve(async (req: Request) => {
   }
 
   const locale = params.get("locale") || "en";
-  if (!/^[a-z]{2,3}(-[A-Z]{2})?$/.test(locale)) return reply(400, { error: "Invalid locale" });
+  if (!/^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|\d{3}))?$/.test(locale)) return reply(400, { error: "Invalid locale" });
   const [{ data: content, error: contentError }, { data: assets, error: assetError }] = await Promise.all([
     admin.rpc("wantiss_cms_published_content", { p_locale: locale }),
     admin.from("wantiss_cms_assets").select("asset_key,content_type,alt_text")
       .eq("status", "published").order("created_at", { ascending: false }).limit(100),
   ]);
   if (contentError || assetError) return reply(500, { error: "Published content could not be loaded" });
+  let publicContent = content || [];
+  if (publicContent.some((record: any) => ['goodies.content', 'goodies'].includes(record.content_key))) {
+    const {data: promotions, error: promotionError} = await admin.rpc('goodies_public_promotions');
+    if (promotionError || !Array.isArray(promotions)) return reply(503, {error: 'Published offers are temporarily unavailable'});
+    publicContent = mergeGoodiesPromotions(publicContent, promotions);
+  }
   const publishedAssets = (assets || []).map(asset => ({
     ...asset,
     url: assetUrl(url, asset.asset_key),
   }));
-  return reply(200, { locale, content: content || [], assets: publishedAssets, generated_at: new Date().toISOString() });
+  return reply(200, { locale, content: publicContent, assets: publishedAssets, generated_at: new Date().toISOString() });
 });

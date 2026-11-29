@@ -1,0 +1,202 @@
+{
+  "displayDate": "22 November 2026 (Asia/Manila)",
+  "sourceCommits": {
+    "customer": "88cb258140a4fa8ef2d5424e09db052a52eae908",
+    "admin": "0aff0c79949765ff6c2d1b4adc8e2fc5c04c4d68"
+  },
+  "productionReady": false,
+  "allPhasesCompleteExcludingDeferredContent": false,
+  "classificationRules": {
+    "PASS": "Only the explicitly named executed check succeeded.",
+    "FAIL": "An executed check confirms a defect or release prerequisite is unsatisfied.",
+    "NOT VERIFIED": "The required complete acceptance has not run in the applicable environment."
+  },
+  "userDeferred": [
+    "FAQ",
+    "Translations including Haitian Creole human review",
+    "Final policy/support content approval",
+    "Leaked-password protection until the owner upgrades to Pro",
+    "External payout integrations: Bank, GCash, MonCash and NatCash",
+    "Production backup export/restoration"
+  ],
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Backend reconciliation",
+      "classification": "NOT VERIFIED",
+      "verifiedSubchecks": [
+        "Reviewed 35-migration target applies locally. Prior scoped backend package is recorded live.",
+        "Both corrected shared CMS handlers are deployed and byte-match source.",
+        "Local Auth/PostgREST calls exercise exact product, order, courier, review and CMS signatures.",
+        "Three payment migrations and two existing Edge Functions deployed; exact definitions, grants, binding ownership policy and source readback pass. See payment-backend-deployment.json.",
+        "The 36-migration target, including the deployed private-proof pause hardening, passes exact canonical-filename CI checks; live policies/grants/source readback matches the reviewed change.",
+        "The 37-migration target passes CI. USD/HTG migration 20261122070253 and the protected refresh worker are deployed; exact SQL, Edge source, grants, preserved adjustment and cash eligibility pass readback."
+      ],
+      "remainingAcceptance": [
+        "All role/contract paths have not been accepted on installed applications. Existing shared-platform exceptions remain separately documented. Full production recovery is deferred by the owner."
+      ]
+    },
+    {
+      "phase": 2,
+      "name": "Customer screens and controls",
+      "classification": "NOT VERIFIED",
+      "verifiedSubchecks": [
+        "Source registry: 34 customer routes, 1347 extracted bindings, zero unresolved recognized literal registry targets.",
+        "Real local purchasing, history visibility, review, cancellation and consumer CMS load paths pass.",
+        "Home copy regression is reproduced against the previous revision and fixed: original service/promotion/category text, existing destinations and the first-order eligibility restriction pass six new tests. The added Home no-store banner is removed. Actual public content loading confirms the corrected accessors."
+      ],
+      "remainingAcceptance": [
+        "Every installed screen/control and 17 computed navigation targets require runtime acceptance."
+      ]
+    },
+    {
+      "phase": 3,
+      "name": "Vendor store/product/builder operations",
+      "classification": "NOT VERIFIED",
+      "verifiedSubchecks": [
+        "Local ownership denial, pending listing, approval, required rejection reason, rejection persistence and fulfillment pass.",
+        "Existing builder/restricted-store and product tests pass within their named scopes."
+      ],
+      "remainingAcceptance": [
+        "Complete signed-in merchant onboarding, inventory, staff and all operational button scenarios are not manually accepted."
+      ]
+    },
+    {
+      "phase": 4,
+      "name": "Checkout/payment/refund/settlement",
+      "classification": "NOT VERIFIED",
+      "verifiedSubchecks": [
+        "Actual local Wallet pricing, financial tampering denial, retries, refunds and stock preservation pass.",
+        "48 native PostgreSQL checks cover sales-cap, withdrawal, settlement, group, Shared Bill, courier and push races.",
+        "Original-card refund policy preserved.",
+        "12 real Stripe sandbox scenarios pass within 44 local API/recovery scenarios: setup/webhook, authorization, capture, retries, original-card and partial refunds, issuer failure, interruption/reordering, and dispute recovery.",
+        "Existing test-mode webhook event subscriptions now include all 12 handled events, preserving its URL, API version, prior event and signing secret. Delivery/key alignment remains unverified.",
+        "Owner-approved live Shared Bill Wallet and vendor-settlement switches activated with an audited forward cutoff; external payout methods remain disabled. Existing historical order unchanged and recorded for reconciliation.",
+        "Live daily reference refresh restores fresh USD/HTG eligibility while preserving the existing Wantiss adjustment, old quotes, orders, Wallet balances and settlements. See ../fx-refresh-20261122/deployment-verification.json."
+      ],
+      "remainingAcceptance": [
+        "Installed card entry/3DS challenge and deployed webhook/key/account configuration remain unverified. Sandbox server tests are not full live-provider acceptance.",
+        "Installed cash checkout and delivery acceptance remain unverified; the expired-rate configuration defect is resolved."
+      ]
+    },
+    {
+      "phase": 5,
+      "name": "Courier and delivery",
+      "classification": "NOT VERIFIED",
+      "verifiedSubchecks": [
+        "Assigned-courier API access, wrong-courier denial, GPS authorization, pickup/completion and 24-hour hold pass locally.",
+        "Real local private Storage upload, MIME restrictions, consumer signed resolver, authorized exact-byte reads, wrong-account denials, post-delivery immutability and customer receipt confirmation pass.",
+        "Native Android development compilation and signature verification pass.",
+        "Owner-approved private delivery-proof upload switch activated. Private bucket/read policies exist; physical camera/upload acceptance remains NOT VERIFIED.",
+        "Private-proof pause hardening is deployed: new public uploads/renames and legacy public delivery submissions stay blocked while private uploads are paused; other assets and authorized historical reads are preserved."
+      ],
+      "remainingAcceptance": [
+        "Physical GPS/background/offline/maps, hosted private Storage/camera and push behavior are not verified."
+      ]
+    },
+    {
+      "phase": 6,
+      "name": "Group orders and Shared Bill",
+      "classification": "NOT VERIFIED",
+      "verifiedSubchecks": [
+        "Local 60/40 and full-payment contributions, original-customer ownership, idempotency and per-payer refunds pass through Auth/PostgREST.",
+        "Native PostgreSQL group/Shared Bill race tests pass.",
+        "Owner-approved live Shared Bill Wallet and vendor-settlement switches activated with an audited forward cutoff; external payout methods remain disabled. Existing historical order unchanged and recorded for reconciliation."
+      ],
+      "remainingAcceptance": [
+        "Complete installed invitation/QR/offline/restart interactions remain open. The live backend Wallet funding gate is enabled; existing installed binaries are unchanged."
+      ]
+    },
+    {
+      "phase": 7,
+      "name": "Admin operations",
+      "classification": "NOT VERIFIED",
+      "verifiedSubchecks": [
+        "71 admin tests and the paired admin CI pass.",
+        "Real local moderation, restricted-staff denial, orders oversight, reviews and CMS permission checks pass."
+      ],
+      "remainingAcceptance": [
+        "All signed-in admin modules, restricted roles and every operational control are not manually accepted."
+      ]
+    },
+    {
+      "phase": 8,
+      "name": "CMS coverage/preview/publication",
+      "classification": "NOT VERIFIED",
+      "verifiedSubchecks": [
+        "1926 registered fields in 73 groups across 34 registered customer routes.",
+        "Real local draft permissions, draft isolation, protected fees and publication to actual consumer module pass; 2102 candidate labels roundtrip.",
+        "Public CMS locale validation repaired and deployed; malformed admin responses rejected.",
+        "Published English home source remains visible with legacy draft field metadata; reviewed translations retain precedence. Stored content and translation-review flags are unchanged. Matching editor preview is synchronized.",
+        "The isolated Edit preview makes the first-order campaign selectable without changing customer or View-mode eligibility."
+      ],
+      "remainingAcceptance": [
+        "Every editable field has not been manually previewed/published/reloaded on an installed app. Native cache/realtime acceptance remains open."
+      ]
+    },
+    {
+      "phase": 9,
+      "name": "Notifications/messaging/security",
+      "classification": "NOT VERIFIED",
+      "verifiedSubchecks": [
+        "Actual local cross-account/vendor/courier/staff denials and metadata-escalation denial pass.",
+        "Existing push worker/device/outbox/session/retry tests pass; production activation unchanged.",
+        "Leaked-password protection is explicitly excluded by the owner until a future Pro upgrade; it is not an active acceptance requirement.",
+        "Real private Storage HTTP denies unrelated users, anonymous access and restricted staff; public evidence URLs stay unavailable.",
+        "Direct Stripe customer binding and saved-card writes are denied to clients. Actual signed sandbox webhook duplicates, invalid signatures, authorization failures and financial retries pass.",
+        "Preflight now refuses real Stripe test accounts with any enabled Dashboard webhook before financial object creation; four regression tests and the actual read-only refusal pass. Prior automatic hosted event receipts are disclosed, retained and checked for synthetic financial records (none found)."
+      ],
+      "remainingAcceptance": [
+        "Physical push/provider behavior and every notification/message destination are not verified.",
+        "Leaked-password protection remains disabled but is deferred by the owner until a future Pro upgrade."
+      ]
+    },
+    {
+      "phase": 10,
+      "name": "Languages and production cleanup",
+      "classification": "NOT VERIFIED",
+      "verifiedSubchecks": [
+        "No UI redesign or production demo flow added; safe CMS errors and existing cleanup retained.",
+        "Configured zh-Hans request validation repaired without publishing content."
+      ],
+      "remainingAcceptance": [
+        "FAQ, translations and final policy/support approval are excluded from current acceptance at the user request.",
+        "Source cleanup is verified within its recorded checks; full installed-screen acceptance remains open."
+      ]
+    },
+    {
+      "phase": 11,
+      "name": "Automated tests and builds",
+      "classification": "NOT VERIFIED",
+      "verifiedSubchecks": [
+        "Latest scoped verification: 523 core tests (291 customer, 72 admin, 47 cross-role, 113 Deno), zero skipped; 48 native PostgreSQL checks; 35 actual local API/Storage/CMS/recovery scenarios; 37-migration target; exact-revision Expo validation and TypeScript/export CI pass. Existing native compile evidence is separate from phone acceptance.",
+        "Earlier recorded evidence: 501 core tests (282 customer) with zero skipped; 40 native PostgreSQL checks; 35 actual local API/Storage/recovery scenarios; 44 local API/recovery scenarios including 12 real Stripe sandbox cases; current CI, TypeScript, lint and exports pass. Counts overlap only where explicitly stated. Android development compilation/signature and anonymous browser startup pass.",
+        "Initial private iOS build exposed Stripe SPM static-linkage failure. The documented dynamic-framework fix passes actual generated configuration, 282 customer regressions, TypeScript and lint; the private iOS simulator build now compiles successfully; downloaded universal arm64/x86_64 artifact identity is verified.",
+        "Latest Android ARM64 development compilation and apksigner checks pass at the same source commit. No app release or production signing."
+      ],
+      "remainingAcceptance": [
+        "Production Android/iOS signing, installed-screen acceptance, native card/3DS and physical-device requirements remain open."
+      ]
+    },
+    {
+      "phase": 12,
+      "name": "Production release decision",
+      "classification": "NOT VERIFIED",
+      "verifiedSubchecks": [
+        "No Wantiss app release, live-mode charge, production financial mutation, hosted test branch or CMS publication. Prior automatic test-event forwarding is disclosed and guarded against."
+      ],
+      "remainingAcceptance": [
+        "Owner-deferred content/Auth/external payouts/backup remain excluded. Installed application/device and deployed payment-provider acceptance still require evidence."
+      ]
+    }
+  ],
+  "classification": "NOT VERIFIED",
+  "leakedPasswordProtectionDeferredByUser": true,
+  "activationEvidence": "../activation-20261122/live-activation-verification.json",
+  "latestVerifiedSourceCommits": {
+    "customer": "dcc55c2228bf607c0880924bf3f1b84a1955eecc",
+    "admin": "b4fedee2c6f23839e7723585ff21587946a27f7b"
+  },
+  "latestEvidence": "../fx-refresh-20261122/ci-verification.json",
+  "homeCopyFollowupEvidence": "../home-copy-restoration-20261122/README.md"
+}

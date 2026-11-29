@@ -1244,4 +1244,3 @@ and not exists(select 1 from public.wallet_transactions t where t.reference_id=r
 update public.stayz_listings set published=false,moderation_status='paused',details=details||'{"retiredPlaceholder":true}'::jsonb,updated_at=now()
 where business_id is null and id in('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000006');
 notify pgrst,'reload schema';
-

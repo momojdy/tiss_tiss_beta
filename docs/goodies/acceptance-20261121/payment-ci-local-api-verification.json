@@ -1,0 +1,767 @@
+{
+  "observedAt": "2026-11-21T17:11:16.860Z",
+  "scope": "Actual local Auth/PostgREST/Storage/SQL with synthetic users and balances. Not hosted or physical-device acceptance.",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "images": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb",
+    "storage": "supabase/storage-api:v1.89.12@sha256:4a71028f91060c8d2e86d7426faa6841947d63f4ee97f9683d058d3ec367fb6c"
+  },
+  "scenarios": [
+    {
+      "name": "Ten distinct role accounts sign in through real local Auth and retrieve their own account",
+      "classification": "PASS"
+    },
+    {
+      "name": "Authenticated clients cannot forge Stripe customer bindings or payment methods, including for themselves",
+      "classification": "PASS"
+    },
+    {
+      "name": "A customer-signed JWT resolves the same database identity through PostgREST",
+      "classification": "PASS"
+    },
+    {
+      "name": "Customer and unrelated vendor cannot save products in another merchant account",
+      "classification": "PASS"
+    },
+    {
+      "name": "The owning vendor saves a real pending product that remains hidden from anonymous shoppers",
+      "classification": "PASS"
+    },
+    {
+      "name": "Product rejection requires a reason and restricted staff cannot moderate",
+      "classification": "PASS"
+    },
+    {
+      "name": "Super-admin approval makes the same vendor product available in the public catalogue",
+      "classification": "PASS"
+    },
+    {
+      "name": "Server pricing rejects a tampered product price without changing balance or stock",
+      "classification": "PASS"
+    },
+    {
+      "name": "Concurrent SDK checkout retries create one paid order, one debit and one stock reservation",
+      "classification": "PASS"
+    },
+    {
+      "name": "Cross-customer and cross-vendor reads and order acceptance are denied",
+      "classification": "PASS"
+    },
+    {
+      "name": "The vendor fulfills pickup through valid transitions and the customer and admin see the same completion",
+      "classification": "PASS"
+    },
+    {
+      "name": "Customer cancellation refunds Wallet and restores stock exactly once across retries",
+      "classification": "PASS"
+    },
+    {
+      "name": "Card checkout reserves stock once across concurrent retries and blocks acceptance before payment",
+      "classification": "PASS"
+    },
+    {
+      "name": "Refund webhook retries preserve active leases, failure backoff and stale-worker fencing",
+      "classification": "PASS"
+    },
+    {
+      "name": "A customer cannot directly rewrite the order total or payment status",
+      "classification": "PASS"
+    },
+    {
+      "name": "A delivery quote belongs to its customer and cannot be reused by another account",
+      "classification": "PASS"
+    },
+    {
+      "name": "Vendor readiness creates an authorized courier offer; another courier cannot accept it",
+      "classification": "PASS"
+    },
+    {
+      "name": "Only the assigned courier can report GPS and only the owning customer can read it",
+      "classification": "PASS"
+    },
+    {
+      "name": "Courier pickup and completion synchronize customer, vendor and admin state",
+      "classification": "PASS"
+    },
+    {
+      "name": "The vendor assigns its own driver without claiming platform-courier GPS",
+      "classification": "PASS"
+    },
+    {
+      "name": "Private proof submission requires an owned existing object and a customer confirms only their own delivery",
+      "classification": "PASS"
+    },
+    {
+      "name": "Real private Storage returns the original proof bytes through the consumer resolver and authorized admin access",
+      "classification": "PASS"
+    },
+    {
+      "name": "Private proof download and signing deny anonymous, unrelated customer/vendor and restricted staff; public URLs stay unavailable",
+      "classification": "PASS"
+    },
+    {
+      "name": "Delivered private proof cannot be overwritten or supplemented after the merchant handoff",
+      "classification": "PASS"
+    },
+    {
+      "name": "Only an eligible order owner can submit a real review and admin publication reaches customer review reads",
+      "classification": "PASS"
+    },
+    {
+      "name": "Editing user metadata cannot elevate a customer into Goodies administration",
+      "classification": "PASS"
+    },
+    {
+      "name": "Shared Bill stays disabled by default and local 60/40 funding produces one original-customer order",
+      "classification": "PASS"
+    },
+    {
+      "name": "Full-payment Shared Bill charges only the payer and cancellation refunds that payer once",
+      "classification": "PASS"
+    },
+    {
+      "name": "Cancelling a partially funded request restores every contribution across repeated cancellation",
+      "classification": "PASS"
+    },
+    {
+      "name": "Rejection survives availability changes and prevents new purchases",
+      "classification": "PASS"
+    },
+    {
+      "name": "The real public Edge handler loads published Goodies into the actual consumer content module",
+      "classification": "PASS"
+    },
+    {
+      "name": "CMS editing is permission-controlled and cannot change protected fee policy",
+      "classification": "PASS"
+    },
+    {
+      "name": "Authorized CMS publication reaches a consumer reload through real Edge and PostgREST calls",
+      "classification": "PASS"
+    },
+    {
+      "name": "A complete local synthetic database copy restores every table fingerprint, role and policy",
+      "classification": "PASS"
+    },
+    {
+      "name": "Restored Auth sessions recover the same paid order without a second checkout debit",
+      "classification": "PASS"
+    }
+  ],
+  "storageMigrations": {
+    "ledgerRows": 80,
+    "appliedVersions": 79,
+    "latestVersion": 79
+  },
+  "migrationCount": 35,
+  "sharedCmsMigrationFiles": [
+    "20261031191833_protect_goodies_financial_settings_from_cms_publish.sql",
+    "20261024110844_fix_cms_archive_visibility.sql"
+  ],
+  "transport": "Real local HTTP through a loopback proxy and Docker exec TCP streams; no fabricated API response.",
+  "actorRoles": [
+    "customer",
+    "otherCustomer",
+    "vendor",
+    "otherVendor",
+    "vendorStaff",
+    "otherVendorStaff",
+    "courier",
+    "otherCourier",
+    "superAdmin",
+    "restrictedStaff"
+  ],
+  "storage": {
+    "classification": "PASS",
+    "scope": "Actual local HTTP Storage operations only; no hosted object or physical camera.",
+    "checks": [
+      {
+        "name": "anonymous upload denied",
+        "classification": "PASS"
+      },
+      {
+        "name": "customer upload denied",
+        "classification": "PASS"
+      },
+      {
+        "name": "otherVendor upload denied",
+        "classification": "PASS"
+      },
+      {
+        "name": "vendorStaff upload denied",
+        "classification": "PASS"
+      },
+      {
+        "name": "courier upload denied",
+        "classification": "PASS"
+      },
+      {
+        "name": "Unsupported MIME type denied",
+        "classification": "PASS"
+      },
+      {
+        "name": "Authorized vendor uploads real PNG bytes",
+        "classification": "PASS"
+      },
+      {
+        "name": "Owner/customer/admin authorized reads and bounded capability",
+        "classification": "PASS"
+      },
+      {
+        "name": "anonymous private read and signing denied",
+        "classification": "PASS"
+      },
+      {
+        "name": "otherCustomer private read and signing denied",
+        "classification": "PASS"
+      },
+      {
+        "name": "otherVendor private read and signing denied",
+        "classification": "PASS"
+      },
+      {
+        "name": "restrictedStaff private read and signing denied",
+        "classification": "PASS"
+      },
+      {
+        "name": "Public access and invalid path denied",
+        "classification": "PASS"
+      },
+      {
+        "name": "Post-delivery evidence remains immutable",
+        "classification": "PASS"
+      }
+    ],
+    "originalByteSha256": "ad5f30a57d1f649c598136f9b8703bf6265fa51901ec5a19e2bdadbfc0d0c6e0",
+    "signedCapabilitySeconds": 300
+  },
+  "confirmedOrderIds": {
+    "pickup": "632b71fc-9c19-4923-acd5-6ad74e09e16d",
+    "courier": "75636aeb-1f3a-46a7-8091-2c80fd8d30a8",
+    "ownDriver": "6de5273f-7978-46d2-8f5d-6bcaf9f1aa9a"
+  },
+  "proofScope": "Real local Storage HTTP upload, private read/signing, object bytes and submission authorization; physical image capture and hosted access remain unverified.",
+  "localGateActivation": "Settlement, private-proof and Shared Bill gates were enabled only in this disposable local database. Production activation is not part of this script.",
+  "cms": {
+    "classification": "PASS",
+    "scope": "Real local Edge + PostgREST + consumer loadContent, with an in-memory AsyncStorage port. Not a physical installed-app reload or production publication.",
+    "labels": 2102,
+    "productionPublished": false,
+    "installedApp": "NOT VERIFIED"
+  },
+  "localRecovery": {
+    "classification": "PASS",
+    "scope": "All tables in this synthetic local cluster; not a production backup or production restore.",
+    "productionBackupCreated": false,
+    "restoredTableCount": 100,
+    "tableFingerprints": [
+      {
+        "rows": 23,
+        "table": "auth.audit_log_entries",
+        "fingerprint": "1f5e55f45db3c10ba6129bd547f9b69b"
+      },
+      {
+        "rows": 0,
+        "table": "auth.custom_oauth_providers",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "auth.flow_state",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 10,
+        "table": "auth.identities",
+        "fingerprint": "255f1decdd76fcd51d3b932bb1a466e3"
+      },
+      {
+        "rows": 0,
+        "table": "auth.instances",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 10,
+        "table": "auth.mfa_amr_claims",
+        "fingerprint": "342a9b7dd7af1dfafc6c80f7367e1e27"
+      },
+      {
+        "rows": 0,
+        "table": "auth.mfa_challenges",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "auth.mfa_factors",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "auth.mfa_recovery_code_sets",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "auth.mfa_recovery_codes",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "auth.oauth_authorizations",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "auth.oauth_client_states",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "auth.oauth_clients",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "auth.oauth_consents",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "auth.one_time_tokens",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 11,
+        "table": "auth.refresh_tokens",
+        "fingerprint": "2b3dc11839ac95614b1ef2a57820c49c"
+      },
+      {
+        "rows": 0,
+        "table": "auth.saml_providers",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "auth.saml_relay_states",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 75,
+        "table": "auth.schema_migrations",
+        "fingerprint": "d2036873352237c4c78cfccbe1233203"
+      },
+      {
+        "rows": 0,
+        "table": "auth.scim_tokens",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "auth.scim_users",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 10,
+        "table": "auth.sessions",
+        "fingerprint": "ae89205b305c9bddd1df5919f674d91a"
+      },
+      {
+        "rows": 0,
+        "table": "auth.sso_domains",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "auth.sso_providers",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 10,
+        "table": "auth.users",
+        "fingerprint": "2c0b4592d942c154bae6a78de0424f6e"
+      },
+      {
+        "rows": 0,
+        "table": "auth.webauthn_challenges",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "auth.webauthn_credentials",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "private.goodies_bank_calendars",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "private.goodies_bank_holidays",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "private.goodies_commission_payments",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 8,
+        "table": "private.goodies_order_settlements",
+        "fingerprint": "c129f4161593fbec6d7ce3be6e92ddc8"
+      },
+      {
+        "rows": 5,
+        "table": "private.goodies_payout_channels",
+        "fingerprint": "69e8ecec36ab86b2a73ebaa97a0b7de5"
+      },
+      {
+        "rows": 0,
+        "table": "private.goodies_payout_destinations",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 1,
+        "table": "private.goodies_push_config",
+        "fingerprint": "0261734ce36cfd599da18cdbf36e6f9e"
+      },
+      {
+        "rows": 0,
+        "table": "private.goodies_push_deliveries",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 1,
+        "table": "private.goodies_settlement_config",
+        "fingerprint": "89ac687a7a895a67e857f58304581816"
+      },
+      {
+        "rows": 0,
+        "table": "private.goodies_settlement_events",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "private.goodies_settlement_reminders",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 1,
+        "table": "private.goodies_shared_bill_config",
+        "fingerprint": "5aa728b96e5fb71882eb7423f37c5f9e"
+      },
+      {
+        "rows": 1,
+        "table": "private.goodies_vendor_accounts",
+        "fingerprint": "831604d283eb58d971e4db6e3104b711"
+      },
+      {
+        "rows": 0,
+        "table": "private.goodies_vendor_payouts",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "private.wantiss_push_devices",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 4,
+        "table": "public.business_members",
+        "fingerprint": "3a0a666da88cbabbf9c4efaf370d7979"
+      },
+      {
+        "rows": 2,
+        "table": "public.businesses",
+        "fingerprint": "da27fa6a21474598b97ce1dcefe6a8c5"
+      },
+      {
+        "rows": 0,
+        "table": "public.conversations",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 1,
+        "table": "public.exchange_rates",
+        "fingerprint": "db27cb53d72517e717dd7d44c5932d20"
+      },
+      {
+        "rows": 0,
+        "table": "public.goodies_builder_configs",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 2,
+        "table": "public.goodies_card_checkout_attempts",
+        "fingerprint": "64a66cac883869da9c7903f5db32c1d4"
+      },
+      {
+        "rows": 1,
+        "table": "public.goodies_card_refund_queue",
+        "fingerprint": "e44f7d48de93d7bc68c28a1922c56f8d"
+      },
+      {
+        "rows": 4,
+        "table": "public.goodies_checkout_attempts",
+        "fingerprint": "d42892b78ee5e5529ede37db7fca641e"
+      },
+      {
+        "rows": 1,
+        "table": "public.goodies_courier_presence",
+        "fingerprint": "95f99ed84bc3600bf161f8e5b9250a23"
+      },
+      {
+        "rows": 2,
+        "table": "public.goodies_courier_roster",
+        "fingerprint": "2acb205215edd2f4d3f839604944718e"
+      },
+      {
+        "rows": 1,
+        "table": "public.goodies_delivery_assignments",
+        "fingerprint": "96b43f6e74ea81c0372c2befa2410be3"
+      },
+      {
+        "rows": 2,
+        "table": "public.goodies_delivery_quotes",
+        "fingerprint": "68cc3a89595dc590b3af838139e62099"
+      },
+      {
+        "rows": 0,
+        "table": "public.goodies_geocode_cache",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "public.goodies_group_order_invites",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "public.goodies_group_order_items",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "public.goodies_group_order_members",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "public.goodies_group_orders",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "public.goodies_ingredient_requests",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "public.goodies_ingredient_rules",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "public.goodies_library_ingredients",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "public.goodies_order_cancellation_private",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "public.goodies_order_groups",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 1,
+        "table": "public.goodies_order_reviews",
+        "fingerprint": "6e9e1711eaf8e0ea46205386e9861f85"
+      },
+      {
+        "rows": 8,
+        "table": "public.goodies_orders",
+        "fingerprint": "38eb6c4866b1c955bca12ff03b8cc09e"
+      },
+      {
+        "rows": 1,
+        "table": "public.goodies_products",
+        "fingerprint": "385c1a3b73ba4f1901d0c3fa6ee1b8c8"
+      },
+      {
+        "rows": 0,
+        "table": "public.goodies_promotions",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "public.goodies_route_cache",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 1,
+        "table": "public.goodies_store_schedules",
+        "fingerprint": "d3307353c1d1d4308b7fab827097a09c"
+      },
+      {
+        "rows": 0,
+        "table": "public.goodies_stripe_webhook_events",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 5,
+        "table": "public.help_pay_contributions",
+        "fingerprint": "0f0bff7c3f268577ff124ce1ed267c4a"
+      },
+      {
+        "rows": 3,
+        "table": "public.help_pay_requests",
+        "fingerprint": "3fdfae611cfa3e7d7b6fb452b4f29e70"
+      },
+      {
+        "rows": 0,
+        "table": "public.messages",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 58,
+        "table": "public.notifications",
+        "fingerprint": "fb2ae2b8fa3c3d77f4ec3579e24d6436"
+      },
+      {
+        "rows": 10,
+        "table": "public.profiles",
+        "fingerprint": "520533f3dd5d3a77b400d5fbae6ff352"
+      },
+      {
+        "rows": 0,
+        "table": "public.stripe_customers",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "public.user_friendships",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "public.user_payment_methods",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "public.user_settings",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 15,
+        "table": "public.wallet_transactions",
+        "fingerprint": "8ae76c494153dad34bc3a9046920b880"
+      },
+      {
+        "rows": 10,
+        "table": "public.wallets",
+        "fingerprint": "f6126567886842c97dc8c67b22884be8"
+      },
+      {
+        "rows": 0,
+        "table": "public.wantiss_admin_account_restrictions",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 6,
+        "table": "public.wantiss_admin_audit_log",
+        "fingerprint": "0683820f292780919c1a053c12a61adc"
+      },
+      {
+        "rows": 1,
+        "table": "public.wantiss_admin_permission_grants",
+        "fingerprint": "d7a6efaa6cf3a71378e6bf4f0813e710"
+      },
+      {
+        "rows": 2,
+        "table": "public.wantiss_admin_staff",
+        "fingerprint": "45abbf607ff8808b92ca8b79dcb172de"
+      },
+      {
+        "rows": 0,
+        "table": "public.wantiss_cms_assets",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 2,
+        "table": "public.wantiss_cms_content",
+        "fingerprint": "af236364b47c1afb7689c3ab633b0a51"
+      },
+      {
+        "rows": 0,
+        "table": "storage.bucket_lifecycle_states",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 1,
+        "table": "storage.buckets",
+        "fingerprint": "79192447c13fc10af9a734ed1a31037e"
+      },
+      {
+        "rows": 0,
+        "table": "storage.buckets_analytics",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "storage.buckets_vectors",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "storage.iceberg_namespaces",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "storage.iceberg_tables",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "storage.lifecycle_abandoned_artifacts",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 80,
+        "table": "storage.migrations",
+        "fingerprint": "899909ced07c70ab8c58c68e4b4376d8"
+      },
+      {
+        "rows": 1,
+        "table": "storage.objects",
+        "fingerprint": "c2d63cde774e4e6100a0750835825e22"
+      },
+      {
+        "rows": 0,
+        "table": "storage.s3_multipart_uploads",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "storage.s3_multipart_uploads_parts",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "rows": 0,
+        "table": "storage.vector_indexes",
+        "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+      }
+    ],
+    "functionFingerprint": "89e6a544f3fde92e816475722928e44c",
+    "roleFingerprint": "de2d7c245f86b4cc487c415063238203",
+    "policyFingerprint": "b3caf13d151d9f7c070f073a4e5d68da"
+  },
+  "classification": "PASS"
+}

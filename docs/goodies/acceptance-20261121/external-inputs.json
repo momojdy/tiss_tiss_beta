@@ -1,0 +1,55 @@
+{
+  "observedAt": "2026-11-21T16:40:46.171Z",
+  "scope": "Presence of environment binding names only; no secret values are read into reports.",
+  "configuredEnvironmentBindings": {
+    "SUPABASE_ACCESS_TOKEN": false,
+    "SUPABASE_DB_PASSWORD": false,
+    "DATABASE_URL": false,
+    "SUPABASE_SERVICE_ROLE_KEY": false,
+    "STRIPE_TEST_SECRET_KEY": false,
+    "STRIPE_SECRET_KEY": false,
+    "STRIPE_WEBHOOK_SECRET": false,
+    "EXPO_TOKEN": false,
+    "EAS_ACCESS_TOKEN": false
+  },
+  "limitations": [
+    "Environment-variable presence and connector/CLI OAuth authorization are distinct. Previously recorded absent environment bindings do not imply that the now-authorized Expo and Stripe CLI sessions are unavailable.",
+    "Expo and Stripe test-mode authorization succeeded. Actual Stripe sandbox server tests passed; no production Stripe secret was modified.",
+    "No configured Android Maps/push signing setup, Apple provisioning session or connected physical device has been verified.",
+    "The available Supabase connector has no backup download/management or privileged database connection endpoint. Production backup and restoration remain unverified."
+  ],
+  "requiredOwnerInputs": [
+    "Identify or connect the existing Wantiss Google Cloud/Firebase project for Android maps/push.",
+    "Complete Apple device signing setup for the iPhone test build.",
+    "Run guided private installed-build checks on the Android phone and iPhone."
+  ],
+  "ownerConfirmedAvailable": {
+    "expoAccount": true,
+    "stripeAccount": true,
+    "androidPhone": true,
+    "iPhone": true,
+    "desktopComputer": false
+  },
+  "expoCliSession": {
+    "authenticated": true,
+    "username": "momo_jdy",
+    "project": "@wantiss/wantiss",
+    "evidence": "expo-account-setup.json"
+  },
+  "stripeCliSession": {
+    "authenticated": true,
+    "mode": "test",
+    "accountId": "acct_1FntNWCvFEhF140B",
+    "evidence": "stripe-sandbox-verification.json",
+    "credentialsRecorded": false
+  },
+  "supabaseCliBackupAccess": {
+    "authenticated": true,
+    "projectRef": "ycbirmgppwavorwudlrv",
+    "sessionSavedByOfficialCli": true,
+    "credentialValueRecorded": false,
+    "standardDatabaseTransportAvailable": false,
+    "evidence": "production-backup-access.json"
+  },
+  "backupExportDeferredByOwner": true
+}

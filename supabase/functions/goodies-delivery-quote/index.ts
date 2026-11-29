@@ -15,11 +15,31 @@ type AddressInput = {
 };
 type Point = { lat: number; lon: number };
 type Route = { meters: number; geometry: unknown; origin: Point; destination: Point };
-const validPoint = (lat: unknown, lon: unknown): boolean =>
-  lat !== null && lat !== undefined && String(lat).trim() !== "" &&
-  lon !== null && lon !== undefined && String(lon).trim() !== "" &&
-  Number.isFinite(Number(lat)) && Number(lat) >= -90 && Number(lat) <= 90 &&
-  Number.isFinite(Number(lon)) && Number(lon) >= -180 && Number(lon) <= 180;
+const numericValue = (value: unknown): number | null => {
+  if (typeof value !== "number" &&
+      !(typeof value === "string" && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim()))) return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+};
+const validPoint = (lat: unknown, lon: unknown): boolean => {
+  const latitude = numericValue(lat), longitude = numericValue(lon);
+  return latitude !== null && longitude !== null && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
+};
+const roadGeometryValid = (geometry: any): boolean => {
+  const lines = geometry?.type === "LineString" ? [geometry.coordinates]
+    : geometry?.type === "MultiLineString" ? geometry.coordinates : null;
+  return Array.isArray(lines) && lines.length > 0 && lines.every((line: unknown) =>
+    Array.isArray(line) && line.length > 1 && line.every((point: unknown) =>
+      Array.isArray(point) && point.length >= 2 && typeof point[0] === "number" &&
+      typeof point[1] === "number" && validPoint(point[1], point[0])));
+};
+function distanceBetweenMeters(first: Point, second: Point): number {
+  const radians = (degrees: number) => degrees * Math.PI / 180;
+  const dLat = radians(second.lat - first.lat), dLon = radians(second.lon - first.lon);
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(radians(first.lat)) * Math.cos(radians(second.lat)) * Math.sin(dLon / 2) ** 2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
 function addressParts(address: AddressInput) {
   const raw = [address.t, address.city, address.department, address.country]
@@ -131,7 +151,7 @@ async function routeKm(
     .gt("expires_at", new Date().toISOString()).maybeSingle();
   if (cached && Math.abs(Number(cached.origin_latitude) - origin.lat) < 0.000001 &&
       Math.abs(Number(cached.origin_longitude) - origin.lon) < 0.000001 &&
-      Number(cached.distance_m) > 0) {
+      Number(cached.distance_m) > 0 && roadGeometryValid(cached.route_geometry)) {
     return { meters: Number(cached.distance_m), geometry: cached.route_geometry, origin, destination };
   }
 
@@ -146,6 +166,9 @@ async function routeKm(
   const meters = Number(feature?.properties?.distance);
   if (!Number.isFinite(meters) || meters <= 0) throw new Error("No driving route was found for this store and delivery address.");
   const geometry = feature?.geometry || null;
+  if (!roadGeometryValid(geometry)) {
+    throw new Error("The routing service did not provide a usable road route.");
+  }
   await service.from("goodies_route_cache").upsert({
     store_id: store.store_id, address_hash: addressHash,
     origin_latitude: origin.lat, origin_longitude: origin.lon,
@@ -163,7 +186,7 @@ Deno.serve(async (req: Request) => {
     const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const geoKey = Deno.env.get("GEOAPIFY_API_KEY");
-    if (!geoKey) return reply({ error: "Delivery routing is not configured yet." }, 503);
+    if (!geoKey) return reply({ error: "Delivery estimates are temporarily unavailable. Please try again later." }, 503);
     const authorization = req.headers.get("Authorization") || "";
     if (!authorization.startsWith("Bearer ")) return reply({ error: "Sign in to calculate delivery." }, 401);
     const authClient = createClient(url, anon, { global: { headers: { Authorization: authorization } } });
@@ -184,19 +207,32 @@ Deno.serve(async (req: Request) => {
     }
 
     const service: any = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const {data: eligibleStores, error: admissionError} = await service.rpc("goodies_delivery_eligible_stores", {p_store_ids: storeIds});
+    if (admissionError) throw admissionError;
+    if (!Array.isArray(eligibleStores) || eligibleStores.length !== storeIds.length) {
+      return reply({ error: "One or more stores are no longer accepting orders." }, 404);
+    }
     const { data: stores, error: storeError } = await service.from("goodies_store_schedules")
       .select("store_id,address,city,country,store_latitude,store_longitude,delivery_fee,delivery_pricing_mode,delivery_base_fee,delivery_per_km_fee,delivery_min_fee,delivery_max_fee,delivery_max_distance_km")
       .in("store_id", storeIds).eq("is_live", true);
     if (storeError) throw storeError;
     if (!stores || stores.length !== storeIds.length) return reply({ error: "One or more stores are no longer accepting orders." }, 404);
 
-    const customerParts = addressParts(address);
-    const addressHash = await sha256((validPoint(address.latitude, address.longitude)
-      ? `${Number(address.latitude).toFixed(6)},${Number(address.longitude).toFixed(6)}`
-      : customerParts.join(", ")).toLocaleLowerCase());
-    const destination = validPoint(address.latitude, address.longitude)
-      ? {lat: Number(address.latitude), lon: Number(address.longitude)}
-      : await geocode(address, geoKey, service);
+    // Verify the customer-supplied GPS pin against a server-geocoded address.
+    // Numeric latitude/longitude alone must never authorize a different fee or destination.
+    const verifiedAddress = await geocode(address, geoKey, service);
+    const suppliedPoint = validPoint(address.latitude, address.longitude)
+      ? {lat: Number(address.latitude), lon: Number(address.longitude)} : null;
+    if (suppliedPoint && distanceBetweenMeters(verifiedAddress, suppliedPoint) > 2000) {
+      return reply({
+        error: "The delivery pin does not match this address. Update the street and city or choose a corrected pin.",
+      }, 422);
+    }
+    const destination = suppliedPoint || verifiedAddress;
+    const addressHash = await sha256(
+      (addressParts(address).join(", ") +
+      `|${destination.lat.toFixed(6)},${destination.lon.toFixed(6)}`).toLocaleLowerCase(),
+    );
     const routeResults = await Promise.all(stores.map(async (store: any) => {
       try {
         const route = await routeKm(store, destination, addressHash, geoKey, service);
@@ -216,7 +252,7 @@ Deno.serve(async (req: Request) => {
         return {
           store_id: store.store_id, distance_m: null, distance_km: null, base_fee: null,
           outside_delivery_area: false, origin: null, destination: null, geometry: null,
-          error: error instanceof Error ? error.message : "Road distance is unavailable for this store.",
+          error: "Road distance is unavailable for this store.",
         };
       }
     }));
@@ -279,6 +315,6 @@ Deno.serve(async (req: Request) => {
     });
   } catch (error) {
     console.error("goodies-delivery-quote:", error);
-    return reply({ error: error instanceof Error ? error.message : "Could not calculate delivery." }, 400);
+    return reply({ error: "Could not calculate delivery. Check the address and try again." }, 400);
   }
 });

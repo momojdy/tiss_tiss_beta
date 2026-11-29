@@ -1,3 +1,5 @@
+import {isGoodiesWorkspace} from '../../services/goodiesSettlement';
+import {businessActivity,requestBusinessData} from '../../services/goodiesWorkspace';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, AppState, BackHandler, Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,18 +10,23 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { decode } from 'base64-arraybuffer';
 import * as DocumentPicker from 'expo-document-picker';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import * as Notifications from 'expo-notifications';
 import * as WebBrowser from 'expo-web-browser';
 import { supabase } from '../../lib/supabase';
-import { RAW_STORES } from '../../features/Goodies/data/seed';
 
-import { useTheme, useS, money, ago, initials, uuid, Status, DAYS, defaultHours, COUNTRIES, flagOf, countryOf, rpc, useQ, publicUrl, useApp, useAct, Icon, Btn, Pill, StatusPill, Toggle, Section, Field, Empty, Skel, ErrBox, Loading, Avatar, FIcon, Row, Divided, Pg, DateField, Wrap, Checklist, q } from "./BusinessSpaceShared";
+import { useTheme, useS, money, ago, initials, uuid, Status, DAYS, normalizeBusinessHours, COUNTRIES, flagOf, countryOf, rpc, useQ, publicUrl, useApp, useAct, Icon, Btn, Pill, StatusPill, Toggle, Section, Field, Empty, Skel, ErrBox, Loading, Avatar, FIcon, Row, Divided, Pg, DateField, Wrap, Checklist, q } from "./BusinessSpaceShared";
 
-export function PromotionsPage() {
+export function PromotionsPage(){const app=useApp();return isGoodiesWorkspace(app)?<GoodiesPromotionsPage/>:<LegacyPromotionsPage/>;}
+function GoodiesPromotionsPage(){
+ const app=useApp(),s=useS(),[page,setPage]=useState(0);
+ const p=useQ(()=>rpc<any[]>('goodies_vendor_promotions',{p_business:app.biz.id,p_offset:page*40,p_limit:40}),[app.biz.id,app.tick,page]);
+ return <Pg title="Promotions" onBack={app.back} refreshing={p.l&&!!p.d} onRefresh={()=>{setPage(0);app.bump();}}>{p.e?<ErrBox e={p.e} retry={p.reload}/>:p.l&&!p.d?<Loading/>:p.d?.length?<View style={s.cardFlat}><Divided>{p.d.map(row=><Row key={row.id} title={row.code} sub={row.discount_type==='free_delivery'?'Free delivery':`${row.discount_value}% off`} right={<Pill tone={row.is_active?'good':'mute'}>{row.is_active?'Active':'Inactive'}</Pill>}/>)}</Divided></View>:<View style={s.card}><Empty icon="tag-outline" title="No promotions yet"/></View>}<View style={s.row}>{page>0?<Btn label="Previous" kind="soft" disabled={p.l} onPress={()=>setPage(v=>v-1)}/>:null}{p.d?.length===40?<Btn label="Next" kind="soft" disabled={p.l} onPress={()=>setPage(v=>v+1)}/>:null}</View><Btn kind="soft" label="Contact support about promotions" onPress={()=>app.go('help')}/></Pg>;
+}
+function LegacyPromotionsPage() {
   const app = useApp(), s = useS(), a = useAct();
   const p = useQ(() => q<any[]>(supabase.from('promotions').select('*').eq('business_id', app.biz.id).order('id', { ascending: false })), [app.biz.id, app.tick]);
   const tone = (st: string) => (st === 'active' ? 'good' : st === 'ended' ? 'mute' : 'warn');
@@ -36,7 +43,7 @@ export function PromotionsPage() {
 /* ---------- registration (optional business verification) ---------- */
 export function RegistrationPage() {
   const app = useApp(), s = useS(), t = useTheme(), a = useAct(), b = app.biz;
-  const r = useQ(() => rpc<any[]>('feature_requirements_status', { p_business: b.id, p_feature: '_business' }), [b.id, app.tick]);
+  const r = useQ(() => isGoodiesWorkspace(app)?Promise.resolve([]):rpc<any[]>('feature_requirements_status', { p_business: b.id, p_feature: '_business' }), [b.id, app.tick]);
   const applicationDocs = useQ(async () => {
     const { data: auth, error: authError } = await supabase.auth.getUser();
     if (authError) throw authError;
@@ -140,14 +147,14 @@ export function RegistrationPage() {
       </View>
       <View style={s.row}><StatusPill s={b.verification} /></View>
       <View style={{ backgroundColor: b.verification === 'restricted' || b.verification === 'action' ? t.badBg : t.soft, borderRadius: 12, padding: 12 }}><Text style={{ color: b.verification === 'restricted' || b.verification === 'action' ? t.badFg : t.blue, fontWeight: '600', lineHeight: 20 }}>{msg[b.verification]}</Text></View>
-      <View style={s.cardFlat}>
+      {!isGoodiesWorkspace(app)?<View style={s.cardFlat}>
         <Text style={[s.title, { paddingTop: 14 }]}>Documents</Text>
         {r.e ? <View style={{ paddingVertical: 12 }}><ErrBox e={r.e} retry={r.reload} /></View> : r.l && !r.d ? <View style={{ paddingVertical: 12 }}><Skel h={120} /></View> : rows.length ? (
           <Divided>{rows.map(x => <Row key={x.id} title={x.label} sub={x.file ? String(x.file).split('/').pop() : 'PDF or photo, up to 15 MB'} sub2={x.reason} right={<View style={{ alignItems: 'flex-end', gap: 6 }}>{pill(x.status)}{can && (x.status === 'missing' || x.status === 'rejected' || x.status === 'submitted') ? <Btn small kind="soft" label={x.status === 'missing' ? 'Upload' : 'Replace'} busy={a.busy} onPress={() => upload(x)} /> : null}</View>} />)}</Divided>
         ) : <Empty icon="file-document-outline" title="No documents required" />}
         {can && rows.length ? <View style={{ paddingVertical: 14 }}><Btn label={b.verification === 'action' ? 'Resubmit for review' : 'Submit for review'} disabled={!uploaded || stuck} busy={a.busy} onPress={() => a.run(() => rpc('submit_verification', { p_business: b.id, p_documents: {} }), 'Submitted for review')} /></View> : null}
         {b.verification === 'restricted' ? <View style={{ paddingVertical: 14 }}><Btn label="Contact support" onPress={() => app.go('help')} /></View> : null}
-      </View>
+      </View>:null}
       {b.verification === 'verified' || b.verification === 'pending' ? null : <Checklist />}
     </Pg>
   );
@@ -156,10 +163,12 @@ export function RegistrationPage() {
 /* ---------- audit log, help, security ---------- */
 export function AuditPage() {
   const app = useApp(), s = useS();
-  const l = useQ(() => q<any[]>(supabase.from('audit_log').select('id,action,meta,at').eq('business_id', app.biz.id).order('at', { ascending: false }).limit(80)), [app.biz.id, app.tick]);
+  const [cursors,setCursors]=useState<(string|null)[]>([null]);
+  const l = useQ(() => isGoodiesWorkspace(app)?businessActivity(app,80,cursors[cursors.length-1]):q<any[]>(supabase.from('audit_log').select('id,action,meta,at').eq('business_id', app.biz.id).order('at', { ascending: false }).limit(80)), [app.biz.id, app.tick,cursors]);
   return (
-    <Pg title="Activity log" onBack={app.back} refreshing={l.l && !!l.d} onRefresh={app.bump}>
-      {l.e ? <ErrBox e={l.e} retry={l.reload} /> : l.l && !l.d ? <Loading /> : (l.d ?? []).length ? <View style={s.cardFlat}><Divided>{(l.d ?? []).map(x => <Row key={x.id} title={x.meta?.title ?? String(x.action).replace(/_/g, ' ')} sub={ago(x.at)} />)}</Divided></View> : <View style={s.card}><Empty icon="history" title="Nothing logged yet" /></View>}
+    <Pg title="Activity log" onBack={app.back} refreshing={l.l && !!l.d} onRefresh={()=>{setCursors([null]);app.bump();}}>
+      {l.e ? <ErrBox e={l.e} retry={l.reload} /> : l.l && !l.d ? <Loading /> : (l.d ?? []).length ? <View style={s.cardFlat}><Divided>{(l.d ?? []).map(x => <Row key={x.id} title={x.title ?? x.meta?.title ?? String(x.action).replace(/_/g, ' ')} sub={ago(x.at)} />)}</Divided></View> : <View style={s.card}><Empty icon="history" title="Nothing logged yet" /></View>}
+      {isGoodiesWorkspace(app)?<View style={s.row}>{cursors.length>1?<Btn label="Previous" kind="soft" disabled={l.l} onPress={()=>setCursors(c=>c.slice(0,-1))}/>:null}{l.d?.length===80?<Btn label="Next" kind="soft" disabled={l.l} onPress={()=>setCursors(c=>[...c,l.d![l.d!.length-1].cursor])}/>:null}</View>:null}
     </Pg>
   );
 }
@@ -176,15 +185,16 @@ export function SecurityPage() {
   const factor = (f.d ?? [])[0];
   return (
     <Pg title="Security and privacy" onBack={app.back}>
+      {f.e?<ErrBox e={f.e} retry={f.reload}/>:null}
       <View style={s.cardFlat}><Divided>
         <Row title="Change password" onPress={() => app.sheet('password')} right={<Icon name="chevron-right" size={18} color={t.mute} />} />
-        <Row title="Two-step verification" sub={f.l && !f.d ? 'Checking…' : factor ? 'On · authenticator app' : 'Add a second check when you sign in'} right={<Toggle value={!!factor} onValueChange={(v: boolean) => { if (v) app.sheet('mfa'); else if (factor) Alert.alert('Turn off two-step verification?', undefined, [{ text: 'Keep on', style: 'cancel' }, { text: 'Turn off', style: 'destructive', onPress: () => a.run(async () => { const { error } = await supabase.auth.mfa.unenroll({ factorId: factor.id }); if (error) throw error; f.reload(); }, 'Two-step verification off') }]); }} />} />
+        <Row title="Two-step verification" sub={f.l && !f.d ? 'Checking…' : factor ? 'On · authenticator app' : 'Add a second check when you sign in'} right={<Toggle disabled={!!f.e||f.l} value={!!factor} onValueChange={(v: boolean) => { if (v) app.sheet('mfa'); else if (factor) Alert.alert('Turn off two-step verification?', undefined, [{ text: 'Keep on', style: 'cancel' }, { text: 'Turn off', style: 'destructive', onPress: () => a.run(async () => { const { error } = await supabase.auth.mfa.unenroll({ factorId: factor.id }); if (error) throw error; f.reload(); }, 'Two-step verification off') }]); }} />} />
         <Row title="Sign out of other devices" onPress={() => Alert.alert('Sign out everywhere else?', 'Other devices will need to sign in again.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', onPress: () => a.run(async () => { const { error } = await supabase.auth.signOut({ scope: 'others' }); if (error) throw error; }, 'Other devices signed out') }])} right={<Icon name="chevron-right" size={18} color={t.mute} />} />
       </Divided></View>
       <Section title="Your data" />
       <View style={s.cardFlat}><Divided>
-        <Row title="Download my data" sub="A copy of your account and business data" onPress={() => a.run(() => rpc('request_data_action', { p_kind: 'export' }), 'We will email you a download link')} right={<Icon name="chevron-right" size={18} color={t.mute} />} />
-        <Row title={<Text style={{ color: t.badFg, fontWeight: '700' }}>Delete account</Text>} sub="Available once your orders and balances are settled" onPress={() => Alert.alert('Delete your account?', 'This cannot be undone.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Request deletion', style: 'destructive', onPress: () => a.run(() => rpc('request_data_action', { p_kind: 'delete' }), 'Deletion request received') }])} right={<Icon name="chevron-right" size={18} color={t.mute} />} />
+        <Row title="Download my data" sub="A copy of your account and business data" onPress={() => a.run(() => requestBusinessData(app,'export'), 'Data export request received. Support will review your request.')} right={<Icon name="chevron-right" size={18} color={t.mute} />} />
+        <Row title={<Text style={{ color: t.badFg, fontWeight: '700' }}>Delete account</Text>} sub="Available once your orders and balances are settled" onPress={() => Alert.alert('Delete your account?', 'This cannot be undone.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Request deletion', style: 'destructive', onPress: () => a.run(() => requestBusinessData(app,'delete'), 'Deletion request received. Support will review your settled orders and balances.') }])} right={<Icon name="chevron-right" size={18} color={t.mute} />} />
       </Divided></View>
     </Pg>
   );
@@ -193,8 +203,9 @@ export function SecurityPage() {
 /* ---------- business information ---------- */
 export function BusinessInfoPage() {
   const app = useApp(), s = useS(), t = useTheme(), a = useAct(), b = app.biz;
-  const [f, setF] = useState(() => ({ name: b.name, description: b.description ?? '', phone_country: b.phone_country ?? 'NG', phone: b.phone ?? '', email: b.email ?? '', website: b.website ?? '', address: b.address ?? '', city: b.city ?? '', country: b.country ?? 'NG', delivery_modes: b.delivery_modes ?? [], hours: (b.hours && Object.keys(b.hours).length ? b.hours : defaultHours()) as Record<string, any>, logo_url: b.logo_url, accept_scheduled_orders: !!b.accept_scheduled_orders, scheduled_order_start_minutes: Number(b.scheduled_order_start_minutes ?? 60), goodies_store_id: b.goodies_store_id ?? '' }));
+  const [f, setF] = useState(() => ({ name: b.name, goodies_store_id: b.goodies_store_id ?? '', description: b.description ?? '', phone_country: b.phone_country ?? 'NG', phone: b.phone ?? '', email: b.email ?? '', website: b.website ?? '', address: b.address ?? '', city: b.city ?? '', country: b.country ?? 'NG', delivery_modes: b.delivery_modes ?? [], hours: normalizeBusinessHours(b.hours), logo_url: b.logo_url, accept_scheduled_orders: !!b.accept_scheduled_orders, scheduled_order_start_minutes: Number(b.scheduled_order_start_minutes ?? 60) }));
   const [picker, setPicker] = useState<null | 'phone' | 'country'>(null), [cq, setCq] = useState('');
+  const stores = useQ(() => q<any[]>(supabase.from('goodies_store_schedules').select('store_id,store_name,business_name').eq('business_id', b.id).order('store_id')), [b.id]);
   const [vendorQr, setVendorQr] = useState<any>(null);
   useEffect(() => {
     let active = true;
@@ -223,7 +234,7 @@ export function BusinessInfoPage() {
     if (f.name.trim().length < 2) { app.toast('Enter your business name'); return; }
     if (f.phone && (f.phone.length < 6 || f.phone.length > 14)) { app.toast('Enter a valid phone number'); return; }
     if (f.email && !/^\S+@\S+\.\S+$/.test(f.email)) { app.toast('Enter a valid email'); return; }
-    a.run(async () => { await q(supabase.rpc('update_my_business_info', { p_business: b.id, p_fields: { name: f.name.trim(), description: f.description || null, phone: f.phone || null, phone_country: f.phone_country, email: f.email || null, website: f.website || null, address: f.address || null, city: f.city || null, country: f.country, delivery_modes: f.delivery_modes, hours: f.hours, logo_url: f.logo_url, accept_scheduled_orders: !!f.accept_scheduled_orders, scheduled_order_start_minutes: Math.max(0, Math.min(1440, Number(f.scheduled_order_start_minutes) || 0)) } }) as any); app.reloadBiz(); app.back(); }, 'Business information saved');
+    a.run(async () => { await q(supabase.rpc('update_my_business_info', { p_business: b.id, p_fields: { ...(f.goodies_store_id !== (b.goodies_store_id ?? '') ? {goodies_store_id: f.goodies_store_id || null} : {}), name: f.name.trim(), description: f.description || null, phone: f.phone || null, phone_country: f.phone_country, email: f.email || null, website: f.website || null, address: f.address || null, city: f.city || null, country: f.country, delivery_modes: f.delivery_modes, hours: f.hours, logo_url: f.logo_url, accept_scheduled_orders: !!f.accept_scheduled_orders, scheduled_order_start_minutes: Math.max(0, Math.min(1440, Number(f.scheduled_order_start_minutes) || 0)) } }) as any); app.reloadBiz(); app.back(); }, 'Business information saved');
   };
   const pc = countryOf(f.phone_country), list = COUNTRIES.filter(c => !cq || `${c.name}${c.dial}${c.code}`.toLowerCase().includes(cq.toLowerCase()));
   const tfield = (k: string, label: string, extra: any = {}) => <Field label={label} value={(f as any)[k]} onChangeText={(v: string) => set(k, v)} {...extra} />;
@@ -265,7 +276,7 @@ export function BusinessInfoPage() {
           <Text style={s.label}>Country</Text>
           <Pressable onPress={() => setPicker('country')} style={[s.fld, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}><Text style={{ fontSize: 20 }}>{flagOf(countryOf(f.country).code)}</Text><Text style={{ color: t.ink, flex: 1 }}>{countryOf(f.country).name}</Text><Icon name="chevron-down" size={14} color={t.mute} /></Pressable>
         </View>
-        <View style={s.card}><Text style={s.title}>Wantiss Goodies store link</Text><Text style={[s.mut, { marginTop: 4, marginBottom: 10 }]}>Choose which Goodies storefront uses this business's opening hours and scheduled-order settings.</Text><View style={{ gap: 8 }}>{[{id:'',n:'Not linked to Goodies'},...RAW_STORES.map((x: any)=>({id:x.id,n:x.n}))].map((x: any)=><Pressable key={x.id || 'none'} onPress={()=>set('goodies_store_id',x.id)} style={[s.row,{padding:10,borderRadius:10,borderWidth:1,borderColor:f.goodies_store_id===x.id?t.blue:t.line,backgroundColor:f.goodies_store_id===x.id?t.soft:'transparent'}]}><Text style={{color:t.ink,flex:1,fontWeight:f.goodies_store_id===x.id?'700':'500'}}>{x.n}</Text>{f.goodies_store_id===x.id?<Icon name="check-circle" size={18} color={t.blue}/>:null}</Pressable>)}</View></View>
+        <View style={s.card}><Text style={s.title}>Wantiss Goodies store link</Text><Text style={[s.mut, { marginTop: 4, marginBottom: 10 }]}>Choose which Goodies storefront uses this business's opening hours and scheduled-order settings.</Text>{stores.l ? <Loading /> : stores.e ? <ErrBox e={stores.e} retry={stores.reload} /> : null}<View style={{ gap: 8 }}>{[{id:'',n:'Not linked to Goodies'},...(stores.d || []).map((x: any)=>({id:x.store_id,n:x.store_name || x.business_name || b.name}))].map((x: any)=><Pressable key={x.id || 'none'} onPress={()=>set('goodies_store_id',x.id)} style={[s.row,{padding:10,borderRadius:10,borderWidth:1,borderColor:f.goodies_store_id===x.id?t.blue:t.line,backgroundColor:f.goodies_store_id===x.id?t.soft:'transparent'}]}><Text style={{color:t.ink,flex:1,fontWeight:f.goodies_store_id===x.id?'700':'500'}}>{x.n}</Text>{f.goodies_store_id===x.id?<Icon name="check-circle" size={18} color={t.blue}/>:null}</Pressable>)}</View></View>
       <View style={s.card}><Text style={s.title}>Fulfilment</Text><View style={{ marginTop: 10 }}><Wrap multi items={['Delivery', 'Pickup']} value={f.delivery_modes} onChange={(v: string[]) => set('delivery_modes', v)} /></View><View style={[s.row, { marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.line }]}><View style={{ flex: 1, paddingRight: 12 }}><Text style={s.rt}>Accept scheduled orders while closed</Text><Text style={[s.mut, { marginTop: 4 }]}>Customers can place an order for a future opening-time slot. Orders must not be prepared until the scheduled time.</Text></View><Toggle value={!!f.accept_scheduled_orders} onValueChange={(v: boolean) => set('accept_scheduled_orders', v)} /></View>{f.accept_scheduled_orders ? <View style={{ marginTop: 12 }}><Text style={s.label}>Earliest order after opening (minutes)</Text><Text style={[s.mut, { marginBottom: 8 }]}>Example: open at 9:00 AM + 60 minutes means the first selectable order is 10:00 AM.</Text><TextInput style={s.fld} keyboardType="number-pad" value={String(f.scheduled_order_start_minutes)} onChangeText={(v: string) => set('scheduled_order_start_minutes', v.replace(/[^0-9]/g, ''))} placeholder="60 minutes" placeholderTextColor={t.mute} /></View> : null}</View>
         <View style={s.cardFlat}>
           <View style={[s.row, { paddingTop: 14 }]}><Text style={[s.title, { flex: 1 }]}>Opening hours</Text><Pressable onPress={() => { const m = f.hours.Monday; set('hours', Object.fromEntries(DAYS.map(d => [d, { ...m }]))); }}><Text style={s.link}>Copy Monday to all</Text></Pressable></View>
@@ -276,7 +287,7 @@ export function BusinessInfoPage() {
               <Toggle value={!h.closed} onValueChange={() => up({ closed: !h.closed })} />
             </View>); })}</Divided>
         </View>
-        <Btn label="Save changes" busy={a.busy} onPress={save} />
+        <Btn label="Save changes" disabled={stores.l || !!stores.e} busy={a.busy} onPress={save} />
         <Btn kind="danger" label="Delete business" onPress={() => app.sheet('delete')} />
       </Pg>
       {picker ? (

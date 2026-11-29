@@ -1,3 +1,7 @@
+import {requestBusinessData} from '../../services/goodiesWorkspace';
+import {WANTISS_LANGUAGES} from '../../lib/locales';
+import {isGoodiesBusiness} from '../../services/goodiesSettlement';
+import {GoodiesPayoutSetupSheet,GoodiesPayoutRequestSheet} from './BusinessSpaceGoodiesSettlement';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, AppState, BackHandler, Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,7 +22,7 @@ import { supabase } from '../../lib/supabase';
 import { Feature, FX, FM, LIGHT, useTheme, useS, money, iso, parseISO, addDays, initials, errText, uuid, PayRule, STATUS_UI, MAX_BUSINESSES, LANGUAGES, customRange, rpc, useQ, useApp, ArgCtx, useArg, useAct, Icon, Btn, Chips, Toggle, Field, Skel, ErrBox, Avatar, Row, Divided, SheetShell, DateField, Wrap, q } from "./BusinessSpaceShared";
 
 export function ProfileSheet() {
-  const app = useApp(), s = useS(), t = useTheme(), b = app.biz;
+  const app = useApp(), s = useS(), t = useTheme(), b = app.biz, action = useAct();
   const open = (page: string) => app.go(page);
   const R = (title: string, sub: string | undefined, on: () => void) => <Row title={title} sub={sub} onPress={on} right={<Icon name="chevron-right" size={18} color={t.mute} />} />;
   return (
@@ -30,15 +34,15 @@ export function ProfileSheet() {
         {R('Business registration', 'Optional · earns the Verified badge', () => open('registration'))}
         {R('Manage features', 'Activate, deactivate, add listings', () => app.panel('features', true))}
         {R('Promotions', 'Vouchers and offers', () => open('promotions'))}
-        {R('Activity log', 'Every change, recorded', () => open('audit'))}
+        {R('Activity log', 'Recent business updates', () => open('audit'))}
         {R('Security and privacy', 'Password, 2-step, devices, your data', () => open('security'))}
         {R('Language', app.lang, () => app.sheet('language'))}
         {R('Help and support', undefined, () => open('help'))}
-        <Row title="Push notifications" right={<Toggle value={app.pref.push} onValueChange={(v: boolean) => app.setPref({ ...app.pref, push: v })} />} />
-        <Row title="Email notifications" sub="Separate from push" right={<Toggle value={app.pref.email} onValueChange={(v: boolean) => app.setPref({ ...app.pref, email: v })} />} />
+        <Row title={isGoodiesBusiness(app)?"In-app alerts":"Push notifications"} sub={isGoodiesBusiness(app)?"Alerts while Business Space is open":undefined} right={<Toggle value={app.pref.push} onValueChange={(v: boolean) => app.setPref({ ...app.pref, push: v })} />} />
+        <Row title="Email notifications" sub={isGoodiesBusiness(app)?"Email delivery is not available yet":"Separate from push"} right={<Toggle disabled={isGoodiesBusiness(app)} value={app.pref.email} onValueChange={(v: boolean) => app.setPref({ ...app.pref, email: v })} />} />
         <Row title="Dark mode" right={<Toggle value={app.dark} onValueChange={app.setDark} />} />
       </Divided>
-      <View style={[s.row, { marginTop: 14 }]}><Btn style={{ flex: 1 }} label="Switch to Buyer" onPress={app.onBuyer} /><Btn style={{ flex: 1 }} kind="soft" label="Sign out" onPress={app.onSignOut} /></View>
+      <View style={[s.row, { marginTop: 14 }]}><Btn style={{ flex: 1 }} label="Switch to Buyer" onPress={app.onBuyer} /><Btn style={{ flex: 1 }} kind="soft" label="Sign out" busy={action.busy} onPress={()=>void action.run(async()=>{await app.onSignOut();})} /></View>
     </SheetShell>
   );
 }
@@ -62,7 +66,9 @@ export function AddBusinessSheet() {
   };
   return <SheetShell title="Add business" onClose={app.closeSheet}><Field label="Business name" value={name} onChangeText={setName} placeholder="e.g. Marie's Kitchen" autoFocus /><Btn style={{ marginTop: 16 }} label="Create business" disabled={name.trim().length < 2} busy={a.busy} onPress={create} /></SheetShell>;
 }
-export function DeleteBusinessSheet() {
+export function DeleteBusinessSheet(){const app=useApp();return isGoodiesBusiness(app)?<GoodiesClosureSheet/>:<LegacyDeleteBusinessSheet/>;}
+function GoodiesClosureSheet(){const app=useApp(),a=useAct(),s=useS();return <SheetShell title="Close business" onClose={app.closeSheet}><Text style={s.mut}>Request a review to close this business after outstanding orders, disputes and balances are settled.</Text><Btn label="Request business closure" busy={a.busy} onPress={async()=>{if(await a.run(()=>requestBusinessData(app,'close_business'),'Business closure request received. Support will review outstanding orders and balances.'))app.closeSheet();}}/></SheetShell>;}
+function LegacyDeleteBusinessSheet() {
   const app = useApp(), s = useS(), t = useTheme(), a = useAct(), b = app.biz, last = app.bizList.length === 1;
   const chk = useQ(() => rpc<{ blockers: string[] }>('delete_business_check', { p_business: b.id }), [b.id]);
   const [txt, setTxt] = useState('');
@@ -87,7 +93,7 @@ export function DeleteBusinessSheet() {
 }
 export function LanguageSheet() {
   const app = useApp(), t = useTheme();
-  return <SheetShell title="Language" onClose={() => app.sheet('profile')}><Divided>{LANGUAGES.map(l => <Row key={l} onPress={() => { app.setLang(l); app.sheet('profile'); app.toast(`Language set to ${l}`); }} title={l} right={app.lang === l ? <Icon name="check" size={20} color={t.blue} /> : null} />)}</Divided></SheetShell>;
+  return <SheetShell title="Language" onClose={() => app.sheet('profile')}><Divided>{(isGoodiesBusiness(app)?WANTISS_LANGUAGES.map(row=>row.label):LANGUAGES).map(l => <Row key={l} onPress={() => { app.setLang(l); app.sheet('profile'); app.toast(`Language set to ${l}`); }} title={l} right={app.lang === l ? <Icon name="check" size={20} color={t.blue} /> : null} />)}</Divided></SheetShell>;
 }
 export function CustomRangeSheet() {
   const app = useApp(), s = useS();
@@ -145,7 +151,8 @@ export function PromoSheet() {
     </SheetShell>
   );
 }
-export function PayoutSetupSheet() {
+export function PayoutSetupSheet() {const app=useApp();return isGoodiesBusiness(app)?<GoodiesPayoutSetupSheet key={app.biz.id+app.userId}/>:<LegacyPayoutSetupSheet/>;}
+function LegacyPayoutSetupSheet() {
   const app = useApp(), s = useS(), t = useTheme(), a = useAct(), p = app.meta.payout;
   const start = () => a.run(async () => {
     const { data, error } = await supabase.functions.invoke('payout-onboarding', { body: { business_id: app.biz.id, return_url: Linking.createURL('/business/payouts') } });
@@ -163,7 +170,8 @@ export function PayoutSetupSheet() {
     </SheetShell>
   );
 }
-export function PayoutRequestSheet() {
+export function PayoutRequestSheet() {const app=useApp();return isGoodiesBusiness(app)?<GoodiesPayoutRequestSheet key={app.biz.id+app.userId}/>:<LegacyPayoutRequestSheet/>;}
+function LegacyPayoutRequestSheet() {
   const app = useApp(), s = useS(), t = useTheme(), b = app.biz, rules = app.meta.rules, payOK = app.meta.payout?.status === 'verified', min = app.meta.minWithdrawal;
   const sum = useQ(() => rpc<any>('dashboard_range', { p_business: b.id, p_from: app.range.from, p_to: app.range.to, p_feature: null }), [b.id]);
   const usage = useQ(() => rpc<Record<string, number>>('payout_usage', { p_business: b.id }), [b.id]);
@@ -205,7 +213,7 @@ export function PasswordSheet() {
 export function MfaSheet() {
   const app = useApp(), s = useS(), t = useTheme(), a = useAct();
   const [f, setF] = useState<any>(null), [code, setCode] = useState(''), [err, setErr] = useState('');
-  useEffect(() => { (async () => { const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp' }); if (error) setErr(error.message); else setF(data); })(); }, []);
+  useEffect(() => { (async () => { const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp' }); if (error) setErr('Could not set up two-step verification. Please try again.'); else setF(data); })(); }, []);
   const xml = f?.totp?.qr_code ? (String(f.totp.qr_code).startsWith('data:') ? decodeURIComponent(String(f.totp.qr_code).split(',')[1]) : f.totp.qr_code) : null;
   const verify = () => a.run(async () => {
     const ch = await supabase.auth.mfa.challenge({ factorId: f.id }); if (ch.error) throw ch.error;

@@ -1,0 +1,222 @@
+{
+  "fields": 2104,
+  "localeLookups": 10520,
+  "excluded": [
+    {
+      "id": "lbl.sheetDemoMoney",
+      "path": [
+        "labels",
+        218,
+        "t"
+      ],
+      "reason": "inactive_preview_copy"
+    },
+    {
+      "id": "lbl.sheetGroupShareNotice",
+      "path": [
+        "labels",
+        314,
+        "t"
+      ],
+      "reason": "inactive_preview_copy"
+    },
+    {
+      "id": "lbl.sheetSampleContent",
+      "path": [
+        "labels",
+        343,
+        "t"
+      ],
+      "reason": "inactive_preview_copy"
+    },
+    {
+      "id": "lbl.accountDemoResetDone",
+      "path": [
+        "labels",
+        346,
+        "t"
+      ],
+      "reason": "inactive_preview_copy"
+    },
+    {
+      "id": "lbl.accountDemoTag",
+      "path": [
+        "labels",
+        348,
+        "t"
+      ],
+      "reason": "inactive_preview_copy"
+    },
+    {
+      "id": "lbl.accountDemoTicketSent",
+      "path": [
+        "labels",
+        365,
+        "t"
+      ],
+      "reason": "inactive_preview_copy"
+    },
+    {
+      "id": "lbl.accountDemoHeading",
+      "path": [
+        "labels",
+        377,
+        "t"
+      ],
+      "reason": "inactive_preview_copy"
+    },
+    {
+      "id": "lbl.accountResetDemo",
+      "path": [
+        "labels",
+        378,
+        "t"
+      ],
+      "reason": "inactive_preview_copy"
+    },
+    {
+      "id": "lbl.actionCardDeclinedDemo",
+      "path": [
+        "labels",
+        395,
+        "t"
+      ],
+      "reason": "inactive_preview_copy"
+    },
+    {
+      "id": "lbl.actionDemoOrderPlaced",
+      "path": [
+        "labels",
+        398,
+        "t"
+      ],
+      "reason": "inactive_preview_copy"
+    },
+    {
+      "id": "lbl.storeSampleReview",
+      "path": [
+        "labels",
+        418,
+        "t"
+      ],
+      "reason": "inactive_preview_copy"
+    },
+    {
+      "id": "lbl.sheetAuto1U4P0PS",
+      "path": [
+        "labels",
+        772,
+        "t"
+      ],
+      "reason": "inactive_preview_copy"
+    },
+    {
+      "id": "lbl.browseAutoXNYVOQ",
+      "path": [
+        "labels",
+        774,
+        "t"
+      ],
+      "reason": "inactive_preview_copy"
+    },
+    {
+      "id": "lbl.browseAuto2NONO1",
+      "path": [
+        "labels",
+        777,
+        "t"
+      ],
+      "reason": "inactive_preview_copy"
+    },
+    {
+      "id": "lbl.shopAuto12HC9JV",
+      "path": [
+        "labels",
+        778,
+        "t"
+      ],
+      "reason": "inactive_preview_copy"
+    },
+    {
+      "id": "lbl.shopAuto1RR9Q6U",
+      "path": [
+        "labels",
+        780,
+        "t"
+      ],
+      "reason": "inactive_preview_copy"
+    },
+    {
+      "id": "lbl.shopAuto2L0NX5",
+      "path": [
+        "labels",
+        781,
+        "t"
+      ],
+      "reason": "inactive_preview_copy"
+    },
+    {
+      "id": "mode.groceries",
+      "path": [
+        "modes",
+        1,
+        "sub"
+      ],
+      "reason": "optional_blank"
+    },
+    {
+      "id": "mode.drugstore",
+      "path": [
+        "modes",
+        2,
+        "sub"
+      ],
+      "reason": "optional_blank"
+    },
+    {
+      "id": "faq.0.a",
+      "path": [
+        "faq",
+        0,
+        "a"
+      ],
+      "reason": "deferred_faq_answer"
+    },
+    {
+      "id": "faq.1.a",
+      "path": [
+        "faq",
+        1,
+        "a"
+      ],
+      "reason": "deferred_faq_answer"
+    },
+    {
+      "id": "faq.2.a",
+      "path": [
+        "faq",
+        2,
+        "a"
+      ],
+      "reason": "deferred_faq_answer"
+    },
+    {
+      "id": "faq.3.a",
+      "path": [
+        "faq",
+        3,
+        "a"
+      ],
+      "reason": "deferred_faq_answer"
+    },
+    {
+      "id": "faq.4.a",
+      "path": [
+        "faq",
+        4,
+        "a"
+      ],
+      "reason": "deferred_faq_answer"
+    }
+  ]
+}

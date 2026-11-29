@@ -1,0 +1,22 @@
+name: Bidz homepage validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/screens/Bidz/**'
+      - 'src/screens/Main/mainHomeScreen.tsx'
+      - 'App.tsx'
+      - 'tests/bidz-homepage.test.cjs'
+      - '.github/workflows/bidz-homepage-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/bidz-homepage.test.cjs

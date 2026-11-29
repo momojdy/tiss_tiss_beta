@@ -1,0 +1,95 @@
+{
+  "observedAt": "2026-11-20T13:01:12.790262+00:00",
+  "classification": "NOT VERIFIED",
+  "productionReady": false,
+  "sourceReconciledThrough": {
+    "customer": "e497d6983aeb14f9ccc6a968777b84c500bfb345",
+    "admin": "c00bb25296b5e295d89c575e23d713f40a443d84"
+  },
+  "backend": {
+    "classification": "PASS",
+    "scope": "Read-only contract presence only, not hosted transaction acceptance",
+    "observedAt": "2026-11-20T12:33:14.456786Z",
+    "migrationCount": 412,
+    "migrationHead": "20261120222000",
+    "courierOrders": true,
+    "courierDetails": true,
+    "settlementSummary": true,
+    "accountSharedBill": true,
+    "storeRestrictionAdmission": true,
+    "deliveryProofBucketPublic": false,
+    "rolloutReceipt": "../phase1-backend-reconciliation-20261120.json",
+    "rolloutPerformedInThisCloseout": false,
+    "backupRecovery": "NOT VERIFIED",
+    "metadata": "current-production-contracts.json"
+  },
+  "sourceCloseout": {
+    "classification": "PASS",
+    "scope": "Current exact paired source CI and stated isolated checks; no hosted/device/provider sign-off",
+    "automatedTests": 447,
+    "customerNode": 245,
+    "adminNode": 68,
+    "crossRole": 47,
+    "backendDeno": 87,
+    "backendSubsteps": 71,
+    "backendSubstepsCountedAgain": false,
+    "completeMigrationCandidate": 28,
+    "nativeConcurrencyCases": 22,
+    "typechecks": "PASS for both applications",
+    "configuredCustomerLint": "PASS",
+    "cmsSourceCoverage": "PASS;1923fields,34routes,73page/sharedgroups",
+    "ci": "current-ci-verification.json",
+    "inventory": "latest-source-inventory.json",
+    "inventoryCounts": {
+      "files": 107,
+      "astFiles": 95,
+      "functions": 1542,
+      "interactiveBindings": 1343,
+      "jsxBindings": 1200,
+      "objectEventBindings": 143,
+      "backendCallSites": 432,
+      "serviceCallSites": 221,
+      "navigationCallSites": 536,
+      "commentTokens": 262,
+      "demoReferenceLines": 265,
+      "embeddedEventReferences": 9,
+      "unresolvedLiteralRegistryTargets": 0,
+      "dynamicRegistryTargets": 16
+    },
+    "logs": "final-logs/latest-*"
+  },
+  "pendingMigration": null,
+  "remaining": [
+    "Verified production backup/restore evidence and recovery access",
+    "Enable the provider Auth leaked-password protection setting through authorized dashboard/configuration access",
+    "Complete authenticated hosted customer/vendor/courier/admin/staff and cross-account acceptance",
+    "Positive provider sandbox charge/capture/authenticated webhook/refund/reconciliation flows",
+    "Signed native builds and physical Android/iOS GPS/background/offline/push/reopen behavior",
+    "Installed-customer CMS edit/draft/preview/publish/reload acceptance"
+  ],
+  "deferredByUser": [
+    "FAQ/legal final approval/publication",
+    "Super-admin Haitian Creole review; unfinished content uses English fallback"
+  ],
+  "appDeployed": false,
+  "cmsPublished": false,
+  "financialWritesPerformed": false,
+  "historicalEvidence": "Other files in this directory retain the source and timestamps of their original verification. Current totals and CI will be recorded here separately.",
+  "verifiedSourceCommits": {
+    "customer": "386e5752a2eb7a9c1408c47cb496394900ada92b",
+    "admin": "c00bb25296b5e295d89c575e23d713f40a443d84"
+  },
+  "retiredIntermediateCandidate": {
+    "version": "20261120223000",
+    "applied": false,
+    "reason": "The upstream fix reuses existing reviewed content; an extra coverage migration became unnecessary and was removed before deployment."
+  },
+  "backupAccess": {
+    "classification": "NOT VERIFIED",
+    "secureEnvironmentBindings": 0,
+    "fullBackupCreatedInThisCloseout": false
+  },
+  "securityAdvisors": "current-security-advisors.json",
+  "readableReport": "CURRENT_STATUS.md",
+  "sourceManifest": "current-commits-and-files.json"
+}

@@ -8,6 +8,8 @@ Stayz consumer, vendor Business Space and admin only. Payouts, settlement releas
 
 Repositories: `momojdy/tiss_tiss_beta` (baseline `5f78d9c8473b64d0a9558fc0f5aa3a5b4247fefe`) and `momojdy/tiss-admin` (baseline `3cd2df9f75ee9af670982d08b5765280b56bdb61`).
 
+The changes were integrated with consumer main `de0998f4` and admin main `f6ca0f6`, preserving their newer shared navigation, permission, Firebase and build configuration.
+
 ## Count and cleanup
 
 - **24 customer screens**: five tabs and 19 stack destinations; navigation containers and sheets are excluded.

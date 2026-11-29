@@ -1,5 +1,5 @@
-import Stripe from "npm:stripe@18.5.0";
-import { createClient } from "npm:@supabase/supabase-js@2";
+import Stripe from "npm:stripe@22.6.2";
+import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -136,6 +136,6 @@ Deno.serve(async (req: Request) => {
     return json(summary, failed > 0 ? 500 : 200);
   } catch (error) {
     console.error("expire-goodies-card-auth:", error);
-    return json({ error: error instanceof Error ? error.message : "Card authentication expiry failed" }, 500);
+    return json({ error: "Could not process card authentication updates." }, 500);
   }
 });

@@ -1,0 +1,57 @@
+{
+  "classification": "PASS",
+  "scope": "Native Android ARM64 development/debug APK compilation and signature verification only.",
+  "workflowRun": {
+    "id": 44897499044,
+    "url": "https://github.com/momojdy/tiss_tiss_beta/actions/runs/44897499044",
+    "headSha": "f5f2eb7a9ea7fb926337b7fd75931a94b6608724",
+    "conclusion": "success",
+    "jobId": 136826177812
+  },
+  "artifact": {
+    "id": 14704986150,
+    "name": "goodies-android-development-f5f2eb7a9ea7fb926337b7fd75931a94b6608724",
+    "sizeBytes": 58861186,
+    "digest": "sha256:dd4211bace0dd5ad6c5662dc428e12fd254a9a1cbaedc9c1535e13e403a5e6a6",
+    "expiresAt": "2026-11-24T11:15:19Z"
+  },
+  "nativeTasksExecuted": 592,
+  "signature": {
+    "verified": true,
+    "scheme": "APK Signature Scheme v2",
+    "certificate": "Android Debug",
+    "certificateSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c"
+  },
+  "appReleased": false,
+  "installedOnDevice": false,
+  "productionSigning": "NOT VERIFIED",
+  "iosDeviceBuild": "NOT VERIFIED",
+  "previousPassingRun": {
+    "id": 44865869015,
+    "sourceCommit": "7ba8a8d0957be4f9621002f2a5cf682132f87daa"
+  },
+  "limitations": [
+    "Development/debug certificate is not a production signing identity.",
+    "No physical-device installation, real maps/GPS/background/proof/push behavior or production signing is claimed.",
+    "The later browser wording/contrast correction also passes native compilation and APK v2 verification in newerPassingRun. No physical-device acceptance is inferred.",
+    "No Wantiss app submission, release or OTA update was performed."
+  ],
+  "newerPassingRun": {
+    "id": 44899275861,
+    "sourceCommit": "f4e77de659572f9c1621b49df88fc79c351d355e",
+    "jobId": 136831558586,
+    "url": "https://github.com/momojdy/tiss_tiss_beta/actions/runs/44899275861",
+    "conclusion": "success",
+    "nativeTasksExecuted": 592,
+    "apkV2SignatureVerified": true,
+    "artifact": {
+      "id": 14705482680,
+      "name": "goodies-android-development-f4e77de659572f9c1621b49df88fc79c351d355e",
+      "sizeBytes": 58861150,
+      "digest": "sha256:78cb72dfe090c65c71093b35460c092c0883a1418a123ad1f03803f9793f996c",
+      "expiresAt": "2026-11-24T11:37:46Z"
+    },
+    "productionSigning": "NOT VERIFIED",
+    "installedOnDevice": false
+  }
+}

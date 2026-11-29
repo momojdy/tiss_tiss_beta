@@ -1,0 +1,95 @@
+{
+  "classification": "PASS",
+  "customerSourceCommit": "88cb258140a4fa8ef2d5424e09db052a52eae908",
+  "adminSourceCommit": "0aff0c79949765ff6c2d1b4adc8e2fc5c04c4d68",
+  "workflows": [
+    {
+      "id": 44928603193,
+      "name": "TypeScript and Expo build checks",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "88cb258140a4fa8ef2d5424e09db052a52eae908",
+      "url": "https://github.com/momojdy/tiss_tiss_beta/actions/runs/44928603193",
+      "updatedAt": "2026-11-21T17:12:20Z"
+    },
+    {
+      "id": 44928603198,
+      "name": "Expo validation",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "88cb258140a4fa8ef2d5424e09db052a52eae908",
+      "url": "https://github.com/momojdy/tiss_tiss_beta/actions/runs/44928603198",
+      "updatedAt": "2026-11-21T17:12:51Z"
+    },
+    {
+      "id": 44928603197,
+      "name": "Goodies Android development build",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "88cb258140a4fa8ef2d5424e09db052a52eae908",
+      "url": "https://github.com/momojdy/tiss_tiss_beta/actions/runs/44928603197",
+      "updatedAt": "2026-11-21T17:20:45Z"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 136920072607,
+      "name": "goodies-local-api",
+      "conclusion": "success"
+    },
+    {
+      "id": 136920072873,
+      "name": "validate",
+      "conclusion": "success"
+    },
+    {
+      "id": 136920072946,
+      "name": "edge-functions",
+      "conclusion": "success"
+    },
+    {
+      "id": 136920072961,
+      "name": "settlement-concurrency",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 14716653745,
+      "name": "goodies-local-api-88cb258140a4fa8ef2d5424e09db052a52eae908",
+      "size": 6803,
+      "sha256": "sha256:f0e419f487761cf3c69a26dbb15f7595ec5bcc2d83d1a52c27517b4c04f15116"
+    },
+    {
+      "id": 14716597706,
+      "name": "goodies-browser-boot-88cb258140a4fa8ef2d5424e09db052a52eae908",
+      "size": 342,
+      "sha256": "sha256:dac9cd3c3b6cfc4183b8a30799f4eca3fef1a3f44dc68c0844fed71ce45196cd"
+    },
+    {
+      "id": 14716073470,
+      "name": "goodies-settlement-races-88cb258140a4fa8ef2d5424e09db052a52eae908",
+      "size": 1360,
+      "sha256": "sha256:8f5d888b4589d7610c30d81b87313edb0518a73fad6bf654f8c677b1b71236c4"
+    }
+  ],
+  "adminRun": 44899334075,
+  "coreTests": {
+    "total": 501,
+    "customer": 282,
+    "admin": 71,
+    "crossRole": 47,
+    "deno": 101,
+    "denoStepsNotAddedAgain": 71,
+    "skipped": 0
+  },
+  "localApiReport": "payment-ci-local-api-verification.json",
+  "nativePostgresLog": "payment-ci-postgres.log",
+  "actualStripeSandboxSeparateFromCI": true,
+  "observedAt": "2026-11-21T17:27:39.964155+00:00",
+  "localApiScenarios": 35,
+  "localPrivateStorageChecks": 14,
+  "nativePostgresChecks": 31,
+  "targetGoodiesMigrations": 35,
+  "previousValidatedCustomerSourceCommit": "ef510e0d0f15e279867ccc3f94089c48e859b3ce"
+}

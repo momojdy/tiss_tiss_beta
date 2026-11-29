@@ -1,3 +1,8 @@
+import {loadBusinessPreferences,saveBusinessPreferences} from '../../services/goodiesWorkspace';
+import {isGoodiesBusiness,saveGoodiesVendorLanguage} from '../../services/goodiesSettlement';
+import {WANTISS_LANGUAGES,wantissLocale} from '../../lib/locales';
+import {goodiesBusinessNotificationTarget,goodiesNotificationWorkspace} from '../../features/Goodies/notifications';
+import {resolveGoodiesVendorLabel} from './BusinessSpaceGoodiesLabels';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, AppState, BackHandler, Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,9 +14,10 @@ import * as Linking from 'expo-linking';
 import * as Notifications from 'expo-notifications';
 import * as WebBrowser from 'expo-web-browser';
 import { supabase } from '../../lib/supabase';
+import {GOODIES_PUSH_RELEASED} from '../../services/goodiesPush';
 
 import { FX, FM, LIGHT, DARK, ThemeCtx, useTheme, useS, errText, Biz, Meta, Range, DEFAULT_RULES, presetRange, rpc, q, useQ, App, AppCtx, ArgCtx, useAct, Btn, Field, Skel, ErrBox, PanelSheet, ListingWizard } from "./BusinessSpaceShared";
-import { GoodiesToolsPage, GoodiesStorePage, GoodiesProductsPage, GoodiesBuilderEditPage, GoodiesRequestsPage } from "./BusinessSpaceGoodies";
+import { GoodiesToolsPage, GoodiesStorePage, GoodiesProductsPage, GoodiesBuilderEditPage, GoodiesRequestsPage, GoodiesReviewsPage } from "./BusinessSpaceGoodies";
 import { GoodiesOrdersPage } from "./BusinessSpaceGoodiesOrders";
 import { StayzMerchantPage } from './BusinessSpaceStayz';
 import { StayzMerchantChatPage } from './BusinessSpaceStayzChat';
@@ -23,7 +29,7 @@ import { PromotionsPage, RegistrationPage, AuditPage, HelpPage, SecurityPage, Bu
 import { SheetHost } from "./BusinessSpaceSheets";
 
 /* ---------- notifications handler (foreground) ---------- */
-Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowAlert: true, shouldPlaySound: false, shouldSetBadge: false } as any) });
+Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }) });
 
 const BUSINESS_REQUEST_TIMEOUT_MS = 15000;
 
@@ -43,26 +49,27 @@ const PAGES: Record<string, () => React.ReactElement> = {
   stayzChat: StayzMerchantChatPage,
   feature: FeaturePage, explore: ExplorePage, charts: ChartsPage, actions: ActionsPage, activity: ActivityPage, messages: MessagesPage, conversation: ConversationPage,
   notifications: NotificationsPage, search: SearchPage, promotions: PromotionsPage, registration: RegistrationPage, audit: AuditPage, help: HelpPage, security: SecurityPage, businessInfo: BusinessInfoPage,
-  goodiesTools: GoodiesToolsPage, goodiesStore: GoodiesStorePage, goodiesProducts: GoodiesProductsPage, goodiesBuilder: GoodiesBuilderEditPage, goodiesRequests: GoodiesRequestsPage, goodiesOrders: GoodiesOrdersPage,
+  goodiesTools: GoodiesToolsPage, goodiesStore: GoodiesStorePage, goodiesProducts: GoodiesProductsPage, goodiesBuilder: GoodiesBuilderEditPage, goodiesRequests: GoodiesRequestsPage, goodiesOrders: GoodiesOrdersPage, goodiesReviews: GoodiesReviewsPage,
 };
 const TABS: [string, string, string | null][] = [['Overview', 'view-dashboard-outline', null], ['Features', 'apps', 'features'], ['Orders', 'clipboard-list-outline', 'orders'], ['Listings', 'format-list-bulleted', 'listings'], ['Payouts', 'bank-transfer-out', 'payouts']];
 
-export default function BusinessSpaceScreen({ onSignOut, onSwitchToBuyer }: { onSignOut: () => void; onSwitchToBuyer: () => void }) {
+export default function BusinessSpaceScreen({ onSignOut, onSwitchToBuyer, onOpenWallet,initialGoodiesNotification,onGoodiesNotificationHandled,onGoodiesWorkspaceActive }: { onSignOut: () => void; onSwitchToBuyer: () => void; onOpenWallet?: () => void;initialGoodiesNotification?:Record<string,any>|null;onGoodiesNotificationHandled?:()=>void;onGoodiesWorkspaceActive?:(active:boolean)=>void }) {
   const scheme = useColorScheme();
   const [dark, setDarkS] = useState(scheme === 'dark');
   useEffect(() => { AsyncStorage.getItem('bs.dark').then(v => { if (v != null) setDarkS(v === '1'); }).catch(() => undefined); }, []);
   const setDark = (d: boolean) => { setDarkS(d); AsyncStorage.setItem('bs.dark', d ? '1' : '0').catch(() => undefined); };
+  const signOut = async () => { try { await onSignOut(); } catch { Alert.alert('Could not sign out', 'Please try again.'); } };
   return (
     <SafeAreaProvider>
       <ThemeCtx.Provider value={dark ? DARK : LIGHT}>
-        <Gate dark={dark} setDark={setDark} onSignOut={onSignOut} onBuyer={onSwitchToBuyer} />
+        <Gate dark={dark} setDark={setDark} onSignOut={signOut} onBuyer={onSwitchToBuyer} onWallet={onOpenWallet} initialGoodiesNotification={initialGoodiesNotification} onGoodiesNotificationHandled={onGoodiesNotificationHandled} onGoodiesWorkspaceActive={onGoodiesWorkspaceActive} />
       </ThemeCtx.Provider>
     </SafeAreaProvider>
   );
 }
 
 /** Loads the signed-in user and their businesses, then hands over to the workspace. */
-function Gate({ dark, setDark, onSignOut, onBuyer }: any) {
+function Gate({ dark, setDark, onSignOut, onBuyer, onWallet,initialGoodiesNotification,onGoodiesNotificationHandled,onGoodiesWorkspaceActive }: any) {
   const t = useTheme(), s = useS(), ins = useSafeAreaInsets();
   const [user, setUser] = useState<{ id: string; email: string; name: string } | null>(null), [uerr, setUerr] = useState<string | null>(null), [tick, setTick] = useState(0);
   useEffect(() => {
@@ -78,7 +85,7 @@ function Gate({ dark, setDark, onSignOut, onBuyer }: any) {
   const mem = useQ(async () => {
     if (!user) return [] as Biz[];
     const rows = await withBusinessRequestTimeout(q<any[]>(supabase.from('business_members').select(`role,businesses(${BIZ_COLS})`).eq('user_id', user.id)), 'Loading your businesses');
-    return rows.filter(r => r.businesses).map(r => ({ ...r.businesses, logo_url: null, description: null, phone: null, phone_country: null, email: null, address: null, city: null, country: null, website: null, hours: null, delivery_modes: null, role: r.role })) as Biz[];
+    return rows.filter(r => r.businesses).map(r => ({ ...r.businesses, role: r.role })) as Biz[];
   }, [user?.id, tick]);
   const reloadBiz = useCallback(() => setTick(x => x + 1), []);
   if (uerr) return <View style={{ flex: 1, backgroundColor: t.bg, padding: 24, paddingTop: ins.top + 40 }}><ErrBox e={uerr} retry={onSignOut} /></View>;
@@ -86,7 +93,7 @@ function Gate({ dark, setDark, onSignOut, onBuyer }: any) {
   if (mem.e) return <View style={{ flex: 1, backgroundColor: t.bg, padding: 24, paddingTop: ins.top + 40 }}><ErrBox e={mem.e} retry={mem.reload} /></View>;
   const list = mem.d ?? [];
   if (!list.length) return <FirstBusiness user={user} onCreated={reloadBiz} onBuyer={onBuyer} />;
-  return <Workspace user={user} bizList={list} reloadBiz={reloadBiz} dark={dark} setDark={setDark} onSignOut={onSignOut} onBuyer={onBuyer} />;
+  return <Workspace user={user} bizList={list} reloadBiz={reloadBiz} dark={dark} setDark={setDark} onSignOut={onSignOut} onBuyer={onBuyer} onWallet={onWallet} initialGoodiesNotification={initialGoodiesNotification} onGoodiesNotificationHandled={onGoodiesNotificationHandled} onGoodiesWorkspaceActive={onGoodiesWorkspaceActive} />;
 }
 function FirstBusiness({ user, onCreated }: any) {
   const t = useTheme(), ins = useSafeAreaInsets();
@@ -116,13 +123,13 @@ function FirstBusiness({ user, onCreated }: any) {
 }
 
 /** Everything that needs an active business. */
-function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer }: any) {
+function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer, onWallet,initialGoodiesNotification,onGoodiesNotificationHandled,onGoodiesWorkspaceActive }: any) {
   const t = useTheme(), ins = useSafeAreaInsets(), s = useS();
   const [bizId, setBizId] = useState<string>(''), [tick, setTick] = useState(0), [range, setRange] = useState<Range>(presetRange('30D'));
   const [stack, setStack] = useState<{ page: string; arg?: any; fromProfile?: boolean }[]>([]);
   const [panel, setPanel] = useState<{ name: string; fromProfile?: boolean } | null>(null), [sheet, setSheet] = useState<{ name: string; arg?: any } | null>(null), [wiz, setWiz] = useState<{ feature: string; id?: string | null } | null>(null);
   const [toastT, setToastT] = useState<string | null>(null), [regDismissed, setRegDismissed] = useState(false), [pref, setPrefS] = useState({ push: true, email: false }), [lang, setLangS] = useState('English');
-  const toastTimer = useRef<any>(null), bgAt = useRef(0);
+  const toastTimer = useRef<any>(null), bgAt = useRef(0),prefSaving=useRef(false);
   useEffect(() => { AsyncStorage.getItem('bs.biz').then(v => { if (v) setBizId(v); }).catch(() => undefined); AsyncStorage.getItem('bs.lang').then(v => { if (v) setLangS(v); }).catch(() => undefined); }, []);
   const biz: Biz = bizList.find((b: Biz) => b.id === bizId) ?? bizList[0];
   const bump = useCallback(() => setTick(x => x + 1), []);
@@ -135,14 +142,16 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
   }, []);
 
   const meta = useQ<Meta>(async () => {
-    const [feats, lc, un, cv, pm, rules] = await Promise.all([
-      q<any[]>(supabase.from('business_features').select('feature,status').eq('business_id', biz.id)),
-      supabase.from('listings').select('id', { count: 'exact', head: true }).eq('business_id', biz.id).neq('status', 'archived'),
-      supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('business_id', biz.id).is('read_at', null),
-      q<any[]>(supabase.from('conversations').select('unread_business').eq('business_id', biz.id)),
-      supabase.from('payout_methods').select('status,last4').eq('business_id', biz.id).order('created_at', { ascending: false }).limit(1).maybeSingle(),
-      supabase.from('payout_rules').select('*').order('sort'),
+    const feats=await q<any[]>(supabase.from('business_features').select('feature,status').eq('business_id',biz.id));
+    const goodiesScope=!!biz.goodies_store_id||feats.some(row=>row.feature==='goodies');
+    const [lc,un,cv,pm,rules]=await Promise.all([
+      goodiesScope?supabase.from('goodies_products').select('id',{count:'exact',head:true}).eq('business_id',biz.id):supabase.from('listings').select('id',{count:'exact',head:true}).eq('business_id',biz.id).neq('status','archived'),
+      supabase.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',user.id).contains('metadata',{business_id:biz.id}).eq('read',false),
+      q<any[]>(supabase.from('conversations').select('unread_business').eq('business_id',biz.id)),
+      goodiesScope?Promise.resolve({data:null,error:null}):supabase.from('payout_methods').select('status,last4').eq('business_id',biz.id).order('created_at',{ascending:false}).limit(1).maybeSingle(),
+      goodiesScope?Promise.resolve({data:[],error:null}):supabase.from('payout_rules').select('*').order('sort'),
     ]);
+    for(const response of [lc,un,pm,rules])if(response.error)throw response.error;
     const rr: any[] = rules.data ?? [];
     return {
       feats: feats.filter(f => FX.FM[f.feature]), listings: lc.count ?? 0, unreadN: un.count ?? 0, unreadM: cv.reduce((a, c) => a + (c.unread_business ?? 0), 0),
@@ -153,44 +162,60 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
   }, [biz.id, tick]);
   const m: Meta = meta.d ?? { feats: [], listings: 0, unreadN: 0, unreadM: 0, payout: null, rules: DEFAULT_RULES, minWithdrawal: 5 };
 
+  const goodiesWorkspace=isGoodiesBusiness({biz,meta:m});
+  useEffect(()=>{onGoodiesWorkspaceActive?.(goodiesWorkspace);return()=>onGoodiesWorkspaceActive?.(false);},[goodiesWorkspace,onGoodiesWorkspaceActive]);
+  useEffect(()=>{let active=true;if(goodiesWorkspace)void supabase.from('user_settings').select('language').eq('user_id',user.id).maybeSingle().then(({data,error})=>{if(active&&!error&&data?.language)setLangS(WANTISS_LANGUAGES.find(row=>row.code===wantissLocale(data.language))!.label);},()=>undefined);return()=>{active=false;};},[user.id,goodiesWorkspace]);
   /* realtime: any change to this business refreshes the screen */
   useEffect(() => {
     let h: any;
     const ch = supabase.channel(`bs-${biz.id}`), kick = () => { clearTimeout(h); h = setTimeout(bump, 400); };
-    ['wallet_ledger', 'feature_orders', 'notifications', 'business_activity', 'listings', 'conversations', 'payout_methods', 'goodies_products', 'goodies_builder_configs'].forEach(tb => ch.on('postgres_changes' as any, { event: '*', schema: 'public', table: tb, filter: `business_id=eq.${biz.id}` }, kick));
+    (goodiesWorkspace?['goodies_orders','goodies_store_schedules','conversations','goodies_products','goodies_builder_configs']:['wallet_ledger','feature_orders','business_activity','listings','conversations','payout_methods','goodies_products','goodies_builder_configs']).forEach(tb => ch.on('postgres_changes' as any, { event: '*', schema: 'public', table: tb, filter: `business_id=eq.${biz.id}` }, kick));
     ch.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + user.id }, payload => {
-      const notice: any = payload.new;
-      if (String(notice?.notification_type || '').startsWith('goodies_ingredient_')) {
-        void Notifications.scheduleNotificationAsync({ content: { title: String(notice.title || 'Goodies ingredient update'), body: String(notice.body || 'Your ingredient request was updated.'), data: notice.metadata || {} }, trigger: null });
+      const notice: any = payload.new;kick();
+      if (pref.push && !(goodiesWorkspace&&GOODIES_PUSH_RELEASED) && (String(notice?.notification_type || '').startsWith('goodies_ingredient_') || String(notice?.notification_type || '').startsWith('goodies_vendor_'))) {
+        void Notifications.scheduleNotificationAsync({ content: { title: String(notice.title || 'Goodies ingredient update'), body: String(notice.body || 'Your ingredient request was updated.'), data: {...(notice.metadata || {}), notification_type: notice.notification_type, destination: notice.destination} }, trigger: null }).catch(()=>toast('An alert could not be shown. Check your device notification settings.'));
       }
     });
     ch.on('postgres_changes' as any, { event: 'INSERT', schema: 'public', table: 'messages' }, kick);
     ch.subscribe();
     return () => { clearTimeout(h); supabase.removeChannel(ch); };
-  }, [biz.id, bump]);
+  }, [biz.id,bump,pref.push,goodiesWorkspace,toast]);
 
   /* preferences, push token, deep links */
-  useEffect(() => { supabase.from('notification_prefs').select('push,email').eq('user_id', user.id).maybeSingle().then(r => { if (r.data) setPrefS(r.data as any); }); }, [user.id]);
-  const nav = { go: (page: string, arg?: any) => { setStack(st => [...st, { page, arg, fromProfile: sheet?.name === 'profile' }]); setPanel(null); setSheet(null); } };
+  useEffect(()=>{let active=true;void loadBusinessPreferences(user.id).then(p=>{if(active)setPrefS(p);},()=>{if(active){setPrefS({push:false,email:false});toast('Notification preferences could not load. Please try again.');}});return()=>{active=false;};},[user.id,toast]);
+  const nav = { go: (page: string, arg?: any) => {
+    if(typeof page!=='string'||!Object.hasOwn(PAGES,page)){
+      toast(resolveGoodiesVendorLabel('lbl.vendor.shared.ca18449697','Unavailable',wantissLocale(lang)));
+      return;
+    }
+    setStack(st => [...st, { page, arg, fromProfile: sheet?.name === 'profile' }]); setPanel(null); setSheet(null);
+  } };
   useEffect(() => {
-    if (!pref.push || Platform.OS === 'web') return;
+    if (!pref.push || Platform.OS === 'web' || (goodiesWorkspace&&GOODIES_PUSH_RELEASED)) return;
     (async () => {
       try {
         let { status } = await Notifications.getPermissionsAsync();
         if (status !== 'granted') status = (await Notifications.requestPermissionsAsync()).status;
         if (status !== 'granted') return;
+        if(goodiesWorkspace)return;
         const token = (await Notifications.getExpoPushTokenAsync()).data;
         await rpc('register_push_token', { p_token: token, p_platform: Platform.OS });
       } catch { /* push is optional */ }
     })();
-  }, [pref.push]);
+  }, [pref.push,goodiesWorkspace]);
   useEffect(() => {
     const sub = Notifications.addNotificationResponseReceivedListener(r => {
       const d: any = r.notification.request.content.data ?? {};
+      if(d.feature==='Goodies'&&d.notification_id)return;
+      const targetBusiness=goodiesNotificationWorkspace(d,biz.id,bizList.map((row:Biz)=>row.id));
+      if(!targetBusiness)return;
+      if(targetBusiness!==biz.id)app.selectBiz(targetBusiness);
+      const target = goodiesBusinessNotificationTarget(d,targetBusiness);
+      if (target) {if(target.page==='payouts')setPanel({name:'payouts'});else nav.go(target.page,target.arg);return;}
       if (d.feature) nav.go('feature', { k: d.feature, focus: d.order }); else if (d.page) nav.go(d.page);
     });
     return () => sub.remove();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [biz.id,bizList]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const handle = (url: string | null) => { if (url && url.includes('/business/payouts')) { WebBrowser.dismissBrowser(); bump(); setPanel({ name: 'payouts' }); } };
     Linking.getInitialURL().then(handle).catch(() => undefined);
@@ -214,25 +239,37 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
   }, [wiz, sheet, panel, stack.length, back, closePanel]);
 
   const app: App = {
+    workspaceFeature: goodiesWorkspace ? 'goodies' : undefined,
     biz, bizList, meta: m, userId: user.id, email: user.email, name: user.name, tick, bump, toast,
-    go: nav.go, back, tab: p => { setStack([]); setSheet(null); setPanel(p ? { name: p } : null); },
+    go: nav.go, back, tab: p => { if(p==='listings'&&goodiesWorkspace){nav.go('goodiesProducts');return;} setStack([]); setSheet(null); setPanel(p ? { name: p } : null); },
     sheet: (name, arg) => setSheet({ name, arg }), closeSheet: () => setSheet(null),
     panel: (p, fromProfile) => { setSheet(null); setPanel(p ? { name: p, fromProfile } : null); },
-    wizard: (feature, id) => { setWiz({ feature, id }); },
+    wizard: (feature, id) => {if(feature==='goodies'){nav.go('goodiesProducts',{add:!id,focus:id||undefined});return;} setWiz({ feature, id });},
     range, setRange: r => setRange(r),
     selectBiz: id => { setBizId(id); AsyncStorage.setItem('bs.biz', id).catch(() => undefined); setStack([]); setPanel(null); setSheet(null); bump(); },
-    reloadBiz, onBuyer, onSignOut, dark, setDark, lang, setLang: l => { setLangS(l); AsyncStorage.setItem('bs.lang', l).catch(() => undefined); supabase.from('profiles').upsert({ id: user.id, language: l }).then(() => undefined); },
-    pref, setPref: p => { setPrefS(p); supabase.from('notification_prefs').upsert({ user_id: user.id, ...p }).then(r => { if (r.error) toast(r.error.message); }); },
+    reloadBiz, onBuyer, onWallet, onSignOut, dark, setDark, lang, setLang: l => { setLangS(l); AsyncStorage.setItem('bs.lang', l).catch(() => undefined); if(goodiesWorkspace)void saveGoodiesVendorLanguage(user.id,l).catch(()=>toast('Language changed on this device, but your account preference could not be saved. Please try again.'));else supabase.from('profiles').upsert({ id: user.id, language: l }).then(() => undefined); },
+    pref, setPref: p => {if(prefSaving.current)return;prefSaving.current=true;const previous=pref;setPrefS(p);void saveBusinessPreferences(user.id,p).catch(()=>{setPrefS(previous);toast('Could not save notification preferences. Please try again.');}).finally(()=>{prefSaving.current=false;});},
     regDismissed, dismissReg: () => setRegDismissed(true),
   };
 
+  useEffect(()=>{
+    if(!initialGoodiesNotification)return;
+    const notice=initialGoodiesNotification;
+    if(notice.user_id!==user.id){onGoodiesNotificationHandled?.();return;}
+    const business=goodiesNotificationWorkspace(notice,biz.id,bizList.map((row:Biz)=>row.id));
+    const target=business?goodiesBusinessNotificationTarget(notice,business):null;
+    if(!business||!target){toast(resolveGoodiesVendorLabel('lbl.vendor.shared.ca18449697','Unavailable',wantissLocale(lang)));onGoodiesNotificationHandled?.();return;}
+    if(business!==biz.id){app.selectBiz(business);return;}
+    if(target.page==='payouts')setPanel({name:'payouts'});else nav.go(target.page,target.arg);
+    onGoodiesNotificationHandled?.();
+  },[initialGoodiesNotification,biz.id,user.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const top = stack[stack.length - 1], Page = top ? PAGES[top.page] : null;
   const overlay = !!(top || panel || sheet || wiz);
   const panelTitle = panel ? panel.name[0].toUpperCase() + panel.name.slice(1) : '';
   return (
     <AppCtx.Provider value={app}>
       <View style={{ flex: 1, backgroundColor: t.bg }}>
-        <Home />
+        {meta.e?<View style={{padding:16,paddingTop:ins.top+20}}><ErrBox e={meta.e} retry={meta.reload}/></View>:meta.l&&!meta.d?<View style={{padding:16,paddingTop:ins.top+20,gap:12}}><Skel h={90}/><Skel h={260}/></View>:<Home key={user.id+biz.id}/>}
         <View style={{ position: 'absolute', bottom: ins.bottom + 12, left: 12, right: 12, minHeight: 66, borderRadius: 20, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 4, elevation: 6, shadowColor: '#101828', shadowOpacity: 0.1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, zIndex: 10 }}>
           {TABS.map(([label, icon, key]) => { const on = (panel?.name ?? null) === key && !top; return (
             <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={() => app.tab(key)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 8 }}>
@@ -240,13 +277,13 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
             </Pressable>); })}
         </View>
         {!overlay ? <SearchHandle onOpen={() => app.go('search')} /> : null}
-        {Page ? <ArgCtx.Provider key={`${top!.page}:${stack.length}`} value={top!.arg}><Page /></ArgCtx.Provider> : null}
+        {Page ? <ArgCtx.Provider key={`${user.id}:${biz.id}:${top!.page}:${stack.length}`} value={top!.arg}><Page /></ArgCtx.Provider> : null}
         {panel ? (
           <PanelSheet title={panelTitle} onClose={closePanel}>
             {panel.name === 'features' ? <FeaturesPanel /> : panel.name === 'orders' ? <OrdersPanel /> : panel.name === 'listings' ? <ListingsPanel /> : <PayoutsPanel />}
           </PanelSheet>
         ) : null}
-        <SheetHost sheet={sheet} />
+        <SheetHost key={user.id+biz.id} sheet={sheet} />
         {wiz ? <ListingWizard biz={biz} feature={wiz.feature} listingId={wiz.id} onToast={toast} onClose={() => { setWiz(null); bump(); }} onDone={(msg: string) => { setWiz(null); toast(msg); bump(); }} /> : null}
         {toastT ? <View pointerEvents="none" style={{ position: 'absolute', left: 20, right: 20, bottom: ins.bottom + 96, backgroundColor: t.ink, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, zIndex: 60 }}><Text style={{ color: t.bg, fontWeight: '600' }}>{toastT}</Text></View> : null}
       </View>

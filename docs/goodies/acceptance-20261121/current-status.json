@@ -1,0 +1,324 @@
+{
+  "displayDate": "22 November 2026 (Asia/Manila)",
+  "productionReady": false,
+  "allTwelvePhasesCompleteExcludingDeferredContent": false,
+  "classification": "NOT VERIFIED",
+  "appReleased": false,
+  "hostedTestCreatedOrRestored": false,
+  "hostedIsolationProhibitedByUser": true,
+  "productionFinancialDataModified": false,
+  "liveChargesExecuted": false,
+  "cmsPublished": false,
+  "faqAndTranslationsDeferred": true,
+  "sourceCommits": {
+    "customer": "dcc55c2228bf607c0880924bf3f1b84a1955eecc",
+    "admin": "b4fedee2c6f23839e7723585ff21587946a27f7b"
+  },
+  "verifiedScopes": {
+    "localApi": {
+      "classification": "PASS",
+      "scenarios": 35,
+      "roles": 10,
+      "targetGoodiesMigrations": 37,
+      "report": "../fx-refresh-20261122/ci-verification.json"
+    },
+    "localSyntheticRecovery": {
+      "classification": "PASS",
+      "productionBackup": false,
+      "report": "../fx-refresh-20261122/ci-verification.json",
+      "scope": "Every table fingerprint, function, role and policy in the current complete synthetic local cluster."
+    },
+    "localCmsPipeline": {
+      "classification": "PASS",
+      "labelsRoundtripped": 2102,
+      "installedApp": "NOT VERIFIED"
+    },
+    "androidDevelopmentApk": {
+      "classification": "PASS",
+      "run": 45005345823,
+      "sourceCommit": "dcc55c2228bf607c0880924bf3f1b84a1955eecc",
+      "report": "../home-copy-restoration-20261122/ci-verification.json",
+      "scope": "ARM64 compilation and debug-signature check only; no configured physical installer",
+      "productionSigning": "NOT VERIFIED",
+      "physicalDevice": "NOT VERIFIED"
+    },
+    "adminValidation": {
+      "classification": "PASS",
+      "tests": 71,
+      "ciRun": 44899334075
+    },
+    "sharedCmsLocaleHandlerDeployment": {
+      "classification": "PASS",
+      "functions": {
+        "wantiss-public-content": 7,
+        "wantiss-cms-public": 6
+      },
+      "sourceMatches": true
+    },
+    "currentCI": {
+      "classification": "PASS",
+      "receipt": "../home-copy-restoration-20261122/ci-verification.json",
+      "runs": [
+        45005345668,
+        45005345658,
+        45005345823,
+        45006666878
+      ],
+      "sourceCommits": {
+        "customer": "dcc55c2228bf607c0880924bf3f1b84a1955eecc",
+        "admin": "b4fedee2c6f23839e7723585ff21587946a27f7b"
+      }
+    },
+    "browserBoot": {
+      "classification": "PASS",
+      "scope": "Actual anonymous web entry with external page traffic blocked.",
+      "evidence": "browser-runtime-verification.json"
+    },
+    "localPrivateProofStorage": {
+      "classification": "PASS",
+      "checks": 14,
+      "scope": "Actual local private PNG uploads, MIME enforcement, original-byte downloads, five-minute signing and authorization/immutability. No hosted Storage or physical camera.",
+      "report": "local-api-storage-verification.json"
+    },
+    "expoProjectLink": {
+      "classification": "PASS",
+      "project": "@wantiss/wantiss",
+      "evidence": "expo-account-setup.json",
+      "appReleased": false,
+      "signing": "NOT VERIFIED"
+    },
+    "stripeSandbox": {
+      "classification": "PASS",
+      "providerScenarios": 12,
+      "combinedScenarios": 44,
+      "realProviderHttpRequests": 116,
+      "actualProviderSignedDeliveries": 26,
+      "report": "stripe-sandbox-verification.json",
+      "productionEndpointConfiguration": "NOT VERIFIED",
+      "installedPaymentAnd3dsUi": "NOT VERIFIED",
+      "historicalIsolation": "FAIL; preflight guard now implemented and verified separately",
+      "financialAssertionResults": "PASS"
+    },
+    "paymentBackendDeployment": {
+      "classification": "PASS",
+      "migrations": [
+        "20261121162019",
+        "20261121162035",
+        "20261121162650"
+      ],
+      "functions": {
+        "create-card-setup-intent": 4,
+        "place-goodies-card-order": 16
+      },
+      "sourceAndPrivilegesVerified": true,
+      "report": "payment-backend-deployment.json"
+    },
+    "stripeWebhookSubscription": {
+      "classification": "PASS",
+      "mode": "test",
+      "endpointId": "we_1UI24iCvFEhF140BzoOs0oXc",
+      "events": 12,
+      "evidence": "stripe-webhook-configuration.json",
+      "deliveryAcceptance": "17 success-only no-op deliveries observed; financial state and new event types NOT VERIFIED"
+    },
+    "stripeIsolationGuard": {
+      "classification": "PASS",
+      "evidence": "stripe-isolation-guard-verification.json",
+      "scope": "Real read-only refusal plus four regression tests; no financial test started."
+    },
+    "iosSimulatorBuild": {
+      "classification": "PASS",
+      "scope": "Compilation and downloaded native artifact identity only. No native runtime or signing acceptance.",
+      "report": "ios-development-simulator-build.json",
+      "sourceCommit": "88cb258140a4fa8ef2d5424e09db052a52eae908",
+      "physicalDevice": "NOT VERIFIED",
+      "productionSigning": "NOT VERIFIED"
+    },
+    "supabaseCliSignIn": {
+      "classification": "PASS",
+      "projectRef": "ycbirmgppwavorwudlrv",
+      "evidence": "production-backup-access.json",
+      "credentialsRecorded": false
+    },
+    "walletAndPrivateProofActivation": {
+      "classification": "PASS",
+      "scope": "Three live backend switches only, not installed workflows.",
+      "report": "../activation-20261122/live-activation-verification.json",
+      "settlementStartsAt": "2026-11-22T02:07:21.149398+00:00",
+      "historicalOrdersUnchanged": true,
+      "preCutoffOrderReviewRequired": true
+    },
+    "pushProjectPreparation": {
+      "classification": "PASS",
+      "enabled": false,
+      "projectId": "277b862a-4581-4c6b-91b8-a7da40ced36e",
+      "report": "../activation-20261122/push-binding-verification.json"
+    },
+    "usdHtgRateRefresh": {
+      "classification": "PASS",
+      "migration": "20261122070253",
+      "functionVersion": 1,
+      "adjustmentPreserved": true,
+      "quoteDate": "2026-11-20",
+      "expiresAt": "2026-11-24T00:00:00Z",
+      "cashEligibleStores": 1,
+      "evidence": "../fx-refresh-20261122/deployment-verification.json"
+    },
+    "nativeBuildPreflight": {
+      "classification": "PASS",
+      "scope": "Platform-specific build fields and missing-config refusals; no provider/device certification",
+      "evidence": "../fx-refresh-20261122/native-preflight-verification.log"
+    },
+    "homeCopyRestoration": {
+      "classification": "PASS",
+      "scope": "Published home copy and component/handler regression tests; not installed-device acceptance",
+      "evidence": "../home-copy-restoration-20261122/verification.json",
+      "publicReadback": "../home-copy-restoration-20261122/public-content-readback.json",
+      "adminEditModeCampaignSelection": "PASS"
+    }
+  },
+  "notVerified": [
+    "Every installed customer/vendor/courier/admin control and all authorization paths.",
+    "Installed card entry/3DS and hosted financial state transitions/new webhook types. Actual sandbox server cases and 17 hosted success-only no-op deliveries are recorded separately.",
+    "Production Android/iOS signing and physical maps/GPS/background/push/camera/private-proof behavior.",
+    "Installed-app persistent cache/realtime CMS reload.",
+    "Full Wantiss production backup and restoration."
+  ],
+  "existingSharedPlatformExceptions": "../re-audit-20261120/shared-platform-contract-gaps.json",
+  "sourceInventory": "../re-audit-20261120/source-inventory.json",
+  "phaseEvidence": "phase-verification.json",
+  "ciEvidence": "../home-copy-restoration-20261122/ci-verification.json",
+  "refundPolicy": "Card refunds return to the original card through Stripe; Wallet/Shared Bill refunds return to their original payers.",
+  "localTestLimitations": [
+    "Shared Auth helpers follow inspected hosted semantics, but this is not a full hosted Supabase reconstruction.",
+    "Real local Storage API and private file bytes are tested; scheduled Cron execution is stubbed. Storage file backup/restoration is not tested.",
+    "Actual consumer CMS loading runs with an in-memory AsyncStorage test port.",
+    "Coordinates and route geometry are explicit local test inputs; physical GPS and external route providers are not contacted.",
+    "Real sandbox payments use synthetic local database records and an OAuth transport adapter. Installed card/3DS UI and production endpoint configuration are not certified by those tests."
+  ],
+  "automated": {
+    "customer": 291,
+    "admin": 72,
+    "crossRole": 47,
+    "deno": 113,
+    "denoStepsNotAddedAgain": 71,
+    "skipped": 0,
+    "coreTests": 523,
+    "localApiScenarios": 35,
+    "localPrivateStorageChecks": 14,
+    "nativePostgresChecks": 48,
+    "stripeSandboxProviderScenarios": 12,
+    "stripeCombinedLocalApiScenarios": 44,
+    "targetGoodiesMigrations": 37,
+    "latestCiCoreTests": 523,
+    "currentCustomerTestsEvidence": "../home-copy-restoration-20261122/verification.json",
+    "currentCIStillPending": false
+  },
+  "leakedPasswordProtectionDeferredByUser": true,
+  "knownFailuresDeferredByUser": [
+    {
+      "classification": "FAIL",
+      "finding": "Supabase leaked-password protection remains disabled.",
+      "reason": "Organization is on Free; native leaked-password protection requires Pro or above. No billing upgrade is authorized and no Auth configuration endpoint is connected.",
+      "evidence": "auth-security-status.json"
+    }
+  ],
+  "knownFailures": [],
+  "userDeferred": [
+    "FAQ",
+    "Translations and final policy/support content approval",
+    "Leaked-password protection until the owner upgrades to Pro",
+    "Bank, GCash, MonCash and NatCash payout integrations",
+    "Production backup export/restoration"
+  ],
+  "ownerConfirmedAvailable": {
+    "expoAccount": true,
+    "stripeAccount": true,
+    "androidPhone": true,
+    "iPhone": true,
+    "appleDeveloperMembership": false,
+    "googleCloudProject": "Wantiss (owner confirmed visible; provider credentials not verified)"
+  },
+  "laterScopedSourceCommits": {
+    "customer": "dcc55c2228bf607c0880924bf3f1b84a1955eecc",
+    "admin": "b4fedee2c6f23839e7723585ff21587946a27f7b"
+  },
+  "observedAt": "2026-11-22T09:19:03.130Z",
+  "backendDeployedInThisFollowup": true,
+  "backendDeploymentEvidence": "payment-backend-deployment.json",
+  "stripeAuthorization": {
+    "classification": "PASS",
+    "mode": "test",
+    "accountId": "acct_1FntNWCvFEhF140B",
+    "credentialsRecorded": false
+  },
+  "stripeAutomaticHostedForwardingDetected": true,
+  "hostedOperationalReceiptsFromPriorProviderRuns": 17,
+  "hostedSyntheticFinancialRecordsFound": 0,
+  "historicalTestSafetyFinding": "stripe-webhook-configuration.json",
+  "securityAdvisors": "post-payment-security-advisors.json",
+  "productionBackupEvidence": "production-backup-access.json",
+  "privateExportApprovalPlan": "private-export-approval-plan.json",
+  "backupExportDeferredByUser": true,
+  "liveReleaseConfigurationEvidence": "live-release-configuration.json",
+  "releaseConfiguration": {
+    "payout_channels": [
+      {
+        "method": "bank",
+        "enabled": false
+      },
+      {
+        "method": "gcash",
+        "enabled": false
+      },
+      {
+        "method": "moncash",
+        "enabled": false
+      },
+      {
+        "method": "natcash",
+        "enabled": false
+      },
+      {
+        "method": "wal",
+        "enabled": true
+      }
+    ],
+    "settlement_enabled": true,
+    "shared_bill_wallet_enabled": true,
+    "settlement_opening_configured": true,
+    "settlement_starts_at": "2026-11-22T02:07:21.149398+00:00",
+    "private_delivery_proofs_enabled": true
+  },
+  "activationSourceCommit": "e3be677cc7b218fc6b872c60ebe88c669114ffce",
+  "cmsConfigurationUpdated": true,
+  "nonFeeCmsContentChanged": false,
+  "localCurrentVerificationEvidence": "../fx-refresh-20261122/ci-verification.json",
+  "previousCI": {
+    "classification": "PASS",
+    "receipt": "payment-ci-verification.json",
+    "runs": [
+      44928603198,
+      44928603193,
+      44928603197,
+      44899334075
+    ]
+  },
+  "privateProofPauseHardeningEvidence": "../activation-20261122/private-proof-hardening-deployment.json",
+  "installedAcceptanceEvidence": "../activation-20261122/installed-acceptance.json",
+  "resolvedFailures": [
+    {
+      "classification": "PASS",
+      "previousClassification": "FAIL",
+      "finding": "Cash orders lacked a fresh USD-to-HTG reference quote.",
+      "evidence": "../fx-refresh-20261122/deployment-verification.json",
+      "limit": "Cash-store eligibility is verified; installed cash checkout/delivery remains unverified."
+    }
+  ],
+  "latestFxDeploymentEvidence": "../fx-refresh-20261122/deployment-verification.json",
+  "productionExchangeRateConfigurationUpdated": true,
+  "existingProductionFinancialRecordsModified": false,
+  "nativePrerequisitesEvidence": "../fx-refresh-20261122/native-prerequisites.json",
+  "targetedLiveContractEvidence": "../fx-refresh-20261122/live-contract-readback.json",
+  "homeCopyFollowupCI": "../home-copy-restoration-20261122/ci-verification.json"
+}

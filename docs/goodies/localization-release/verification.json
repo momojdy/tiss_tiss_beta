@@ -1,0 +1,19 @@
+{
+  "prepared": true,
+  "published": false,
+  "fields": 2139,
+  "localeLookupsVerified": 8548,
+  "existingHaitianFieldsPreserved": 775,
+  "feesAndNonTextConfigurationUnchanged": true,
+  "policyDocumentsUnchanged": true,
+  "schemaErrors": [],
+  "publicationGuardErrors": [
+    "Replace placeholder FAQ answers before publishing.",
+    "Replace placeholder FAQ answers before publishing.",
+    "Replace placeholder FAQ answers before publishing.",
+    "Replace placeholder FAQ answers before publishing.",
+    "Replace placeholder FAQ answers before publishing."
+  ],
+  "payloadSha256": "849efc0f80e3d3fa4e86f16d26124d4607187ecc9d0cd0c927a71cbdccdc9573",
+  "scope": "Local payload/schema/consumer-resolver verification, not live publication or human review"
+}

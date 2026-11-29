@@ -19,3 +19,9 @@ function inspect(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true}
  ts.forEachChild(node,visit);}visit(ast);}}}
 inspect(root);assert.deepEqual(violations,[],'CMS labels must cover literal references without changing internal states');
 assert.equal(new Set(current.routes.map(route=>route.route)).size,34,'Update the explicit route acceptance register when navigation changes.');
+
+const critical=require('./goodies-cms-source.cjs').criticalKeys(current);
+// Publication and editorial review are independent. Verify the generated review catalogue,
+// rather than requiring every new key in an obsolete historical SQL allow-list.
+const reviewCatalogue=JSON.parse(fs.readFileSync(path.resolve(root,'../../../../tiss-admin/src/features/admin/goodiesConsumer/criticalContentKeys.json'),'utf8'));
+assert.deepEqual([...critical].sort(),[...reviewCatalogue].sort(),'Regenerate the editor review-key catalogue');

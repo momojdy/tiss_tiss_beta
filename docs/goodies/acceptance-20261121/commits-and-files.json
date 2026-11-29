@@ -1,0 +1,719 @@
+{
+  "scope": "Current Goodies follow-up, including verified payment fixes, backend deployment and Expo linking. Evidence-only commits follow this source checkpoint.",
+  "repositories": [
+    {
+      "repository": "momojdy/tiss_tiss_beta",
+      "branch": "main",
+      "baseline": "bf4119e12079fc9a5317b89690564eed2bc67087",
+      "sourceCommit": "88cb258140a4fa8ef2d5424e09db052a52eae908",
+      "commits": [
+        {
+          "sha": "7fbfc092ce95c4029c52dcccf9f84fa5385c71d7",
+          "subject": "ci(goodies): compile and verify an internal Android development APK"
+        },
+        {
+          "sha": "c7c18cda1bc6edd1d83d63ba8ca6d1a6c31239fe",
+          "subject": "ci(goodies): omit the retired Android SDK tools package"
+        },
+        {
+          "sha": "7ba8a8d0957be4f9621002f2a5cf682132f87daa",
+          "subject": "ci(goodies): verify Android artifacts without assuming ripgrep is installed"
+        },
+        {
+          "sha": "542fb7967b054753db2fb7b1a0798c99e70e9380",
+          "subject": "fix(goodies-cms): accept configured script locales in published content delivery"
+        },
+        {
+          "sha": "4d5e3a3d71bb42732921a24ea9656617eaf0305e",
+          "subject": "test(goodies): exercise authenticated local workflows and full local recovery"
+        },
+        {
+          "sha": "63f39e11ea7e5d9617c95c752f6c0f8b10c32729",
+          "subject": "ci(goodies): resolve local API tool paths in the runner step"
+        },
+        {
+          "sha": "9b98b53107a9529efa80ddf3f5b6767f319dcba2",
+          "subject": "ci(goodies): hydrate pinned PostgreSQL library symlinks before acceptance"
+        },
+        {
+          "sha": "cbe4efe6ab77b50bacfdd68d173e9c10a2f9bc9c",
+          "subject": "test(goodies): retain local recovery startup diagnostics and directory permissions"
+        },
+        {
+          "sha": "f740d0c15fa9d90c10bb9abbde0590386e360f6a",
+          "subject": "docs(goodies): record verified local acceptance and remaining release gates"
+        },
+        {
+          "sha": "f5f2eb7a9ea7fb926337b7fd75931a94b6608724",
+          "subject": "fix(goodies): prevent native map imports from crashing the web app"
+        },
+        {
+          "sha": "f67553ac53984e1283a6dc8e778ed025f7c5d1aa",
+          "subject": "ci(goodies): pair the browser fix with its current admin preview"
+        },
+        {
+          "sha": "2597afc89d2da8f8d0595da6d1878b8cedefe430",
+          "subject": "ci(goodies): configure offline browser exports and close Chrome cleanly"
+        },
+        {
+          "sha": "fb1f42aefbf586a2ad664426bf48e17795ed6e85",
+          "subject": "ci(goodies): stop the isolated Chrome process group before profile cleanup"
+        },
+        {
+          "sha": "f4e77de659572f9c1621b49df88fc79c351d355e",
+          "subject": "fix(goodies): distinguish map availability from courier GPS availability"
+        },
+        {
+          "sha": "0e890df963d4c295c51700753d5bc2a087d55bcc",
+          "subject": "docs(goodies): record runtime acceptance and defer the owner-excluded Auth setting"
+        },
+        {
+          "sha": "b7bc855563a7c6c110393579d1fda424b422a96c",
+          "subject": "test(goodies): exercise private delivery proof uploads through real local Storage"
+        },
+        {
+          "sha": "ce9fbeeba4a614bc41530638977e5530d1ce2835",
+          "subject": "test(goodies): verify Storage migration versions independently of its bootstrap row"
+        },
+        {
+          "sha": "1a8d143485f50ebfe419069931b5b33382f0d26c",
+          "subject": "docs(goodies): retain passing private Storage and current native build evidence"
+        },
+        {
+          "sha": "9d1a1af4ad47b9ff0341215a097a44c4bc499aa3",
+          "subject": "fix(goodies): link development builds to the existing Wantiss Expo project"
+        },
+        {
+          "sha": "a18e77e772686e185e85dbe9d061f4e27c5bd0b7",
+          "subject": "fix(goodies): qualify the card checkout attempt identifier"
+        },
+        {
+          "sha": "eb6711a04a1e88bd2c5c459bbf2f3ad6ccf73390",
+          "subject": "fix(goodies): restrict checkout authorization to supported card methods"
+        },
+        {
+          "sha": "eb500d93ee6319d76e843eff7881f2b1b9ea15da",
+          "subject": "fix(goodies): protect card bindings and preserve refund worker leases"
+        },
+        {
+          "sha": "b989c86a59a4ddc776445c1fa6a7b00f2d4acd16",
+          "subject": "chore(goodies): align payment migrations with deployed versions"
+        },
+        {
+          "sha": "ef510e0d0f15e279867ccc3f94089c48e859b3ce",
+          "subject": "test(goodies): prevent sandbox events reaching hosted backends"
+        },
+        {
+          "sha": "7f834dadda23834730efbb891581b177328792a9",
+          "subject": "docs(goodies): retain real Stripe payment evidence and remaining acceptance gates"
+        },
+        {
+          "sha": "88cb258140a4fa8ef2d5424e09db052a52eae908",
+          "subject": "fix(goodies): enable supported Stripe iOS framework linkage"
+        }
+      ],
+      "changedFiles": [
+        {
+          "status": "M",
+          "paths": [
+            ".github/workflows/expo-validation.yml"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            ".github/workflows/goodies-android-development.yml"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "app.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/CURRENT_STATUS.md"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/LOCAL_TESTS.md"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/android-development-build-expo-linked.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/android-development-build.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/auth-security-status.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/backend-baselines/create-card-setup-intent-before-20261121.ts.txt"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/backend-baselines/enqueue-card-refund-before-20261121.sql"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/backend-baselines/manifest.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/backend-baselines/place-goodies-card-order-before-20261121.ts.txt"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/backend-baselines/place-goodies-card-order-once-before-20261121.sql"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/backend-baselines/wantiss-cms-public.ts.txt"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/backend-baselines/wantiss-public-content.ts.txt"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/browser-fix-ci-verification.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/browser-runtime-verification.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/ci-local-api-scenarios.log"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/ci-local-storage-scenarios.log"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/ci-verification.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/commits-and-files.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/current-status.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/expo-account-setup.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/external-inputs.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/local-api-storage-verification.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/local-api-verification.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/log-manifest.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/logs/goodies-local-api-final.log.gz"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/logs/goodies-native-20261121.log.gz"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/logs/goodies-payment-cross-role.log.gz"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/logs/goodies-payment-customer-tests.log.gz"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/logs/goodies-payment-deno.log.gz"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/logs/goodies-payment-postgres.log.gz"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/logs/goodies-payment-with-isolation-customer-tests.log.gz"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/logs/goodies-stripe-sandbox.log.gz"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/native-test-availability.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/payment-backend-deployment.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/payment-ci-local-api-verification.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/payment-ci-local-api.log"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/payment-ci-postgres.log"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/payment-ci-verification.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/phase-verification.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/post-payment-security-advisors.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/private-storage-ci-verification.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/production-backup-access.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/shared-cms-deployment.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/shared-cms-source-verification.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/stripe-isolation-guard-verification.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/stripe-sandbox-verification.json"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "docs/goodies/acceptance-20261121/stripe-webhook-configuration.json"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "docs/goodies/re-audit-20261120/CURRENT_STATUS.md"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "docs/goodies/re-audit-20261120/current-status.json"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "docs/goodies/re-audit-20261120/hosted-acceptance-plan.json"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "metro.config.js"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "package-lock.json"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "package.json"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "scripts/audit-goodies-reproductions.cjs"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "scripts/check-goodies-browser-boot.cjs"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "scripts/goodies-isolated-schema.cjs"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "scripts/goodies-local-api-scenarios.cjs"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "scripts/goodies-local-cms-scenarios.cjs"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "scripts/goodies-local-cms.cjs"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "scripts/goodies-local-recovery.cjs"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "scripts/goodies-local-storage.cjs"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "scripts/goodies-stripe-isolation.cjs"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "scripts/goodies-stripe-sandbox.cjs"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "scripts/sync-goodies-preview.cjs"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "scripts/test-goodies-local-api.cjs"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "scripts/test-goodies-settlement-postgres.cjs"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "src/components/NativeMap.web.tsx"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "src/features/Goodies/screens/Shop.tsx"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "supabase/functions/create-card-setup-intent/index.ts"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "supabase/functions/deno.lock"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "supabase/functions/goodies-tests/fixtures/goodies-shared-payment-access-20261121.sql"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "supabase/functions/goodies-tests/publicCmsTransport_test.ts"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "supabase/functions/place-goodies-card-order/index.ts"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "supabase/functions/wantiss-cms-public/index.ts"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "supabase/functions/wantiss-public-content/index.ts"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "supabase/migrations/20261121162019_goodies_card_checkout_attempt_identifier.sql"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "supabase/migrations/20261121162035_goodies_preserve_card_refund_queue_leases.sql"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "supabase/migrations/20261121162650_goodies_server_owned_stripe_customer_bindings.sql"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "tests/goodies-card-provider.test.cjs"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "tests/goodies-card-setup.test.cjs"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "tests/goodies-courier-map.test.cjs"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "tests/goodies-edge-errors.test.cjs"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "tests/goodies-native-config.test.cjs"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "tests/goodies-stripe-isolation.test.cjs"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "tests/goodies-web-map.test.cjs"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "momojdy/tiss-admin",
+      "branch": "main",
+      "baseline": "f13f959afad44f5e0fd23f2f1da0266031641be1",
+      "sourceCommit": "0aff0c79949765ff6c2d1b4adc8e2fc5c04c4d68",
+      "commits": [
+        {
+          "sha": "393606950ffdfe6f61dcea508ae310d97ef343e6",
+          "subject": "fix(goodies-cms): reject malformed editor publication responses"
+        },
+        {
+          "sha": "d0aa95042a63e2f662aa92cd6fa199a20df82268",
+          "subject": "fix(goodies-cms): retain native phone map preview and current consumer checks"
+        },
+        {
+          "sha": "0aff0c79949765ff6c2d1b4adc8e2fc5c04c4d68",
+          "subject": "fix(goodies-cms): retain accurate map state labels in the phone preview"
+        }
+      ],
+      "changedFiles": [
+        {
+          "status": "M",
+          "paths": [
+            ".github/workflows/admin-validation.yml"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "package.json"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "src/features/admin/goodiesConsumer/previewSourceManifest.json"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "src/features/admin/goodiesConsumer/screens/Shop.tsx"
+          ]
+        },
+        {
+          "status": "M",
+          "paths": [
+            "src/features/admin/lib/wantissCms.ts"
+          ]
+        },
+        {
+          "status": "A",
+          "paths": [
+            "tests/cms-public-transport.test.cjs"
+          ]
+        }
+      ]
+    }
+  ],
+  "evidenceFilesFollowingSourceCheckpoint": [
+    "docs/goodies/acceptance-20261121/android-development-build-current.json",
+    "docs/goodies/acceptance-20261121/commits-and-files.json",
+    "docs/goodies/acceptance-20261121/current-status.json",
+    "docs/goodies/acceptance-20261121/ios-development-simulator-build.json",
+    "docs/goodies/acceptance-20261121/log-manifest.json",
+    "docs/goodies/acceptance-20261121/logs/goodies-ios-framework-customer-tests.log.gz",
+    "docs/goodies/acceptance-20261121/native-test-availability.json",
+    "docs/goodies/acceptance-20261121/payment-ci-local-api-verification.json",
+    "docs/goodies/acceptance-20261121/payment-ci-verification.json",
+    "docs/goodies/acceptance-20261121/phase-verification.json",
+    "docs/goodies/acceptance-20261121/production-backup-access.json",
+    "docs/goodies/acceptance-20261121/stripe-webhook-configuration.json"
+  ]
+}

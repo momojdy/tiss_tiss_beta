@@ -1,0 +1,112 @@
+{
+  "config": {
+    "id": true,
+    "enabled": false,
+    "eas_project_id": null
+  },
+  "rpc_acl": [
+    {
+      "name": "goodies_claim_push_deliveries",
+      "config": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "service_execute": true,
+      "authenticated_execute": false
+    },
+    {
+      "name": "goodies_finish_push_delivery",
+      "config": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "service_execute": true,
+      "authenticated_execute": false
+    },
+    {
+      "name": "goodies_push_registration_status",
+      "config": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "service_execute": true,
+      "authenticated_execute": true
+    },
+    {
+      "name": "goodies_register_push_device",
+      "config": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "service_execute": true,
+      "authenticated_execute": true
+    },
+    {
+      "name": "goodies_unregister_push_device",
+      "config": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "service_execute": true,
+      "authenticated_execute": true
+    }
+  ],
+  "queue_rows": 0,
+  "device_rows": 0,
+  "observed_at": "2026-11-20T18:10:45.466079+00:00",
+  "worker_probe": {
+    "body": {
+      "scanned": 0
+    },
+    "status": 200,
+    "timed_out": false,
+    "request_id": 65786
+  },
+  "new_migrations": [
+    {
+      "name": "goodies_notification_reviewed_english_fallback",
+      "version": "20261120173011"
+    },
+    {
+      "name": "goodies_push_delivery",
+      "version": "20261120173033"
+    },
+    {
+      "name": "goodies_push_content_review",
+      "version": "20261120173052"
+    },
+    {
+      "name": "goodies_push_message_preferences",
+      "version": "20261120174734"
+    }
+  ],
+  "private_tables": [
+    {
+      "rls": true,
+      "name": "goodies_push_config",
+      "anon_select": false,
+      "authenticated_insert": false,
+      "authenticated_select": false
+    },
+    {
+      "rls": true,
+      "name": "goodies_push_deliveries",
+      "anon_select": false,
+      "authenticated_insert": false,
+      "authenticated_select": false
+    },
+    {
+      "rls": true,
+      "name": "wantiss_push_devices",
+      "anon_select": false,
+      "authenticated_insert": false,
+      "authenticated_select": false
+    }
+  ],
+  "migration_count": 416,
+  "private_delivery_proof": {
+    "id": "goodies-delivery-proofs",
+    "public": false
+  },
+  "order_preference_is_scoped": true
+}

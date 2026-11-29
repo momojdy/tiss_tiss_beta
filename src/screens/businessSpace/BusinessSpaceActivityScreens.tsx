@@ -1,3 +1,5 @@
+import {businessActions,businessActivity} from '../../services/goodiesWorkspace';
+import {getBusinessFinancialSummary,isGoodiesWorkspace} from '../../services/goodiesSettlement';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, AppState, BackHandler, Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,7 +21,7 @@ import { FX, FM, FUI, LIGHT, useTheme, useS, money, short, parseISO, fmtDay, day
 
 export function ActionsPage() {
   const app = useApp(), s = useS();
-  const a = useQ(() => rpc<any[]>('action_required', { p_business: app.biz.id }), [app.biz.id, app.tick]);
+  const a = useQ(() => businessActions(app), [app.biz.id, app.tick,isGoodiesWorkspace(app)]);
   return (
     <Pg title="Action required" onBack={app.back} refreshing={a.l && !!a.d} onRefresh={app.bump}>
       {a.e ? <ErrBox e={a.e} retry={a.reload} /> : a.l && !a.d ? <Loading /> : (a.d ?? []).length ? <View style={[s.cardFlat, { borderWidth: 2, borderStyle: 'dotted', borderColor: LIGHT.blue }]}><Divided>{(a.d ?? []).map((x: any, i: number) => <ActionRow key={i} a={x} />)}</Divided></View> : <View style={s.card}><Empty icon="check-circle-outline" title="You're all caught up" hint="Nothing needs your attention right now." /></View>}
@@ -29,15 +31,16 @@ export function ActionsPage() {
 export function ActivityPage() {
   const app = useApp(), s = useS();
   const [kind, setKind] = useState('All'), [rows, setRows] = useState<any[]>([]), [more, setMore] = useState(false), [load, setLoad] = useState(true), [err, setErr] = useState<string | null>(null);
+  const requestSequence=useRef(0);
   const kinds: Record<string, string | null> = { All: null, Earnings: 'earn', Refunds: 'refund', Orders: 'order', Payouts: 'payout' };
   const fetchPage = useCallback(async (reset: boolean, cur: any[]) => {
-    setLoad(true); setErr(null);
+    const sequence=++requestSequence.current;setLoad(true); setErr(null);if(reset)setRows([]);
     try {
-      const r = await rpc<any[]>('activity_feed', { p_business: app.biz.id, p_days: 120, p_before: reset || !cur.length ? null : cur[cur.length - 1].at, p_limit: 30, p_kind: kinds[kind] });
-      setRows(reset ? r : [...cur, ...r]); setMore(r.length === 30);
-    } catch (e) { setErr(errText(e)); } finally { setLoad(false); }
+      const r = await businessActivity(app,30,reset||!cur.length?null:cur[cur.length-1].cursor||cur[cur.length-1].at,kinds[kind]);
+      if(sequence!==requestSequence.current)return;setRows(reset ? r : [...cur, ...r]); setMore(r.length === 30);
+    } catch (e) { if(sequence===requestSequence.current)setErr(errText(e)); } finally { if(sequence===requestSequence.current)setLoad(false); }
   }, [app.biz.id, kind, app.tick]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { void fetchPage(true, []); }, [fetchPage]);
+  useEffect(() => { void fetchPage(true, []);return()=>{requestSequence.current++;}; }, [fetchPage]);
   let lastDay = '';
   return (
     <Pg title="Recent activity" onBack={app.back} refreshing={load && rows.length > 0} onRefresh={app.bump}>
@@ -69,10 +72,10 @@ export function ExplorePage() {
 /* ---------- charts ---------- */
 export function ChartsPage() {
   const app = useApp(), s = useS(), t = useTheme(), { range } = app;
-  const sum = useQ(() => rpc<any>('dashboard_range', { p_business: app.biz.id, p_from: range.from, p_to: range.to, p_feature: null }), [app.biz.id, range.from, range.to, app.tick]);
+  const sum = useQ(() => getBusinessFinancialSummary(app), [app.biz.id, range.from, range.to, app.tick,isGoodiesWorkspace(app)]);
   const [ci, setCi] = useState<number | null>(null);
   const { width } = useWindowDimensions();
-  const d = sum.d, cur: { d: string; v: number }[] = d?.series ?? [], pv: { d: string; v: number }[] = d?.prev_series ?? [];
+  const d = isGoodiesWorkspace(app)&&sum.d?.business_id!==app.biz.id?null:sum.d, cur: { d: string; v: number }[] = d?.series ?? [], pv: { d: string; v: number }[] = d?.prev_series ?? [];
   const feats: any[] = [...(d?.features ?? [])].sort((a, b) => Number(b.amount) - Number(a.amount));
   const total = feats.reduce((a, x) => a + Number(x.amount), 0) || 1;
   const rev = Number(d?.revenue ?? 0), prev = Number(d?.prev_revenue ?? 0), growth = prev ? ((rev - prev) / Math.abs(prev)) * 100 : null;
@@ -85,7 +88,7 @@ export function ChartsPage() {
   return (
     <Pg title="Sales by feature" onBack={app.back} refreshing={sum.l && !!d} onRefresh={app.bump}>
       <RangeBar />
-      {sum.e && !d ? <ErrBox e={sum.e} retry={sum.reload} /> : sum.l && !d ? <Loading n={3} h={160} /> : (
+      {sum.e ? <ErrBox e={sum.e} retry={sum.reload} /> : sum.l && !d ? <Loading n={3} h={160} /> : (
         <>
           <View style={s.card}>
             <View style={s.row}><View style={s.g}><Text style={s.mut}>Net revenue · {range.label}</Text><Text style={[s.big, { fontSize: 26 }]}>{money(rev)}</Text></View><View style={{ alignItems: 'flex-end' }}><Text style={{ fontWeight: '800', fontSize: 13, color: growth !== null && growth < 0 ? t.bad : t.good }}>{growth === null ? '—' : `${growth >= 0 ? '↑' : '↓'} ${Math.abs(growth).toFixed(1)}%`}</Text><Text style={s.mut}>vs previous period</Text></View></View>

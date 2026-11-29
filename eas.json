@@ -11,23 +11,61 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_WANTISS_ENVIRONMENT": "production"
+        "EXPO_PUBLIC_WANTISS_ENVIRONMENT": "production",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://ycbirmgppwavorwudlrv.supabase.co"
       }
     },
     "simulator": {
       "extends": "preview",
       "ios": {
         "simulator": true
+      },
+      "env": {
+        "EXPO_PUBLIC_WANTISS_ENVIRONMENT": "production",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://ycbirmgppwavorwudlrv.supabase.co"
       }
     },
     "production": {
+      "developmentClient": false,
+      "distribution": "store",
       "environment": "production",
-      "autoIncrement": true,
+      "env": {
+        "APP_VARIANT": "production",
+        "EXPO_PUBLIC_GOODIES_SHARED_PAYMENTS_RELEASED": "true",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://ycbirmgppwavorwudlrv.supabase.co",
+        "EXPO_PUBLIC_KONSOLISS_DEMO": "0",
+        "EXPO_PUBLIC_WANTISS_ENVIRONMENT": "production"
+      },
       "android": {
         "buildType": "app-bundle"
       },
+      "ios": {
+        "simulator": false
+      }
+    },
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "environment": "development",
       "env": {
+        "APP_VARIANT": "development",
+        "EXPO_PUBLIC_GOODIES_SHARED_PAYMENTS_RELEASED": "true",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://ycbirmgppwavorwudlrv.supabase.co",
+        "EXPO_PUBLIC_KONSOLISS_DEMO": "1",
         "EXPO_PUBLIC_WANTISS_ENVIRONMENT": "production"
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "development-simulator": {
+      "extends": "development",
+      "ios": {
+        "simulator": true
+      },
+      "env": {
+        "EXPO_PUBLIC_WANTISS_ENVIRONMENT": "production",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://ycbirmgppwavorwudlrv.supabase.co"
       }
     }
   }
