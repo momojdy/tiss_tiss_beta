@@ -16,11 +16,11 @@ export const StayzInsufficientBalanceScreen = ({ route }: RootProps<'Insufficien
   const host = useStayzHost();
   const { money } = useStayzSettings();
   return (
-    <StayzScreen title="Payment">
-      <StayzStateView icon="wallet-outline" title="Not enough balance" body={`Your Wallet needs ${money(route.params.needed)} more to pay for this stay. Top up your Wallet or pay with another method.`} />
+    <StayzScreen title="Payment" titleKey="stayz.InsufficientBalance.title.7048f38b33f1">
+      <StayzStateView icon="wallet-outline" title="Not enough balance" body={`Your Wallet needs ${money(route.params.needed)} more to pay for this stay. Top up your Wallet to continue.`} titleKey="stayz.InsufficientBalance.title.79f2aac512bf" />
       <View style={{ gap: 10 }}>
-        <StayzButton title="Top up Wallet" onPress={host.onOpenWallet} />
-        <StayzButton title="Choose another method" kind="secondary" onPress={() => nav.replace('PaymentMethods')} />
+        <StayzButton title="Top up Wallet" onPress={host.onOpenWallet} cmsKey="stayz.InsufficientBalance.title.0baea7ea2a2d" />
+        <StayzButton title="Back to checkout" kind="secondary" onPress={() => nav.goBack()} cmsKey="stayz.InsufficientBalance.title.a3a8adc7db9f" />
       </View>
     </StayzScreen>
   );

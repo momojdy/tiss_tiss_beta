@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -19,6 +19,7 @@ import { useStayzTheme } from './stayzThemeContext';
 import { addDays, fmtDate } from './stayzDates';
 import { StayzPhotoSlot } from './stayzPhotoSlot';
 import { StayzWhereSheet } from './stayzWhereSheet';
+import { StayzQuickMenu } from './stayzQuickMenu';
 import { StayzSheet } from './stayzSheet';
 import { useStayzHost } from './stayzHostContext';
 
@@ -41,29 +42,20 @@ const popularDestinations = [
 ];
 
 const stayCategories = [
-  { key: 'hotels', filterType: 'Hotel', title: 'Hotels', subtitle: 'Comfort for every trip', tone: '#FCEDEC', source: require('../../assets/Stayz/stayzHotels.png'), image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=480&q=65', icon: 'bed-outline' as const },
-  { key: 'resorts', filterType: 'Resort', title: 'Resorts', subtitle: 'Pools, beaches & escapes', tone: '#E6F2FF', source: require('../../assets/Stayz/stayzResorts.png'), image: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=480&q=65', icon: 'sunny-outline' as const },
-  { key: 'apartments', filterType: 'Apartment', title: 'Apartments', subtitle: 'Space to feel at home', tone: '#E8F4F0', source: require('../../assets/Stayz/apartmentsStayz.png'), image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=480&q=65', icon: 'business-outline' as const },
-  { key: 'guesthouses', filterType: 'Guesthouse', title: 'Guest houses', subtitle: 'Warm local hospitality', tone: '#FBEAEA', source: require('../../assets/Stayz/stayzGuestHouse.png'), image: 'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=480&q=65', icon: 'cafe-outline' as const },
-  { key: 'villas', filterType: 'Villa', title: 'Villas', subtitle: 'Privacy and room to unwind', tone: '#F4EDFA', source: require('../../assets/Stayz/stayzVilla.png'), image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=480&q=65', icon: 'home-outline' as const },
+  { key: 'hotels', filterType: 'Hotel', title: 'Hotels', tone: '#FCEDEC', source: require('../../assets/Stayz/stayzHotels.png'), icon: 'bed-outline' as const },
+  { key: 'resorts', filterType: 'Resort', title: 'Resorts', tone: '#E6F2FF', source: require('../../assets/Stayz/stayzResorts.png'), icon: 'sunny-outline' as const },
+  { key: 'apartments', filterType: 'Apartment', title: 'Apartments', tone: '#E8F4F0', source: require('../../assets/Stayz/apartmentsStayz.png'), icon: 'business-outline' as const },
+  { key: 'guesthouses', filterType: 'Guesthouse', title: 'Guest houses', tone: '#FBEAEA', source: require('../../assets/Stayz/stayzGuestHouse.png'), icon: 'cafe-outline' as const },
+  { key: 'villas', filterType: 'Villa', title: 'Villas', tone: '#F4EDFA', source: require('../../assets/Stayz/stayzVilla.png'), icon: 'home-outline' as const },
 ];
 
-const quickStrip = [
-  { title: 'Activities', icon: 'compass-outline' as const, tone: '#FCEBEC', accent: '#D92D36', action: 'activities' },
-  { title: 'Airport pickup', icon: 'airplane-outline' as const, tone: '#E6F2FF', accent: '#2F80ED', action: 'airport' },
-  { title: 'Car rentals', icon: 'car-sport-outline' as const, tone: '#F1ECFA', accent: '#7656A8', action: 'cars' },
-  { title: 'Day passes', icon: 'ticket-outline' as const, tone: '#FFF1E6', accent: '#B86A24', action: 'daypasses' },
-];
 
-const activityCards = [
-  { title: 'Citadelle Laferrière', subtitle: 'Guided hike & fortress visit', image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=480&q=65', tag: 'TOURS' },
-  { title: 'Jacmel beach day', subtitle: 'Coastline, local food & music', image: 'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=480&q=65', tag: 'EXPERIENCES' },
-  { title: 'Local art & markets', subtitle: 'Discover Haitian craft and culture', image: 'https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=480&q=65', tag: 'CULTURE' },
-];
+
+
 
 const specialOffers = [
-  { title: 'Explore day-use stays', detail: 'Find a place to unwind during the day.', tag: 'DAY USE', tone: '#FCEBEC', accent: '#C92532', mode: 'dayuse' as const },
-  { title: 'Stay a little longer', detail: 'Explore weekly and extended-stay options.', tag: 'LONG STAYS', tone: '#E6F2FF', accent: '#2F80ED', mode: 'extended' as const },
+  { title: 'Explore day-use stays', tag: 'DAY USE', tone: '#FCEBEC', accent: '#C92532', mode: 'dayuse' as const },
+  { title: 'Stay a little longer', tag: 'LONG STAYS', tone: '#E6F2FF', accent: '#2F80ED', mode: 'extended' as const },
 ];
 
 export const StayzHomeScreen = () => {
@@ -77,13 +69,7 @@ export const StayzHomeScreen = () => {
   const [unread, setUnread] = useState(false);
   const [recentPlaces, setRecentPlaces] = useState<(typeof DESTINATIONS)[number][]>([]);
 
-  useEffect(() => {
-    // Start downloading the small category thumbnails as soon as the homepage mounts,
-    // so returning to the page can reuse the native image cache.
-    stayCategories.forEach(category => {
-      void Image.prefetch(category.image).catch(() => undefined);
-    });
-  }, []);
+
 
   const nearby = useStayzAsync(
     () =>
@@ -97,11 +83,13 @@ export const StayzHomeScreen = () => {
 
   useFocusEffect(
     useCallback(() => {
-      api.listNotices().then(n => setUnread(n.some(x => !x.read))).catch(() => setUnread(false));
+      let active=true;
+      const load=()=>{void api.listNotices().then(n => {if(active)setUnread(n.some(x => !x.read));}).catch(()=>undefined);};
+      load();const timer=setInterval(load,15000);return()=>{active=false;clearInterval(timer);};
     }, [api]),
   );
 
-  const sorted = (nearby.data ?? []).slice().sort((a, b) => (distanceFrom(a, search.place) ?? 0) - (distanceFrom(b, search.place) ?? 0));
+  const sorted = (nearby.data ?? []).filter(listing => !search.place || (distanceFrom(listing, search.place) ?? Infinity) <= 50).sort((a, b) => (distanceFrom(a, search.place) ?? Infinity) - (distanceFrom(b, search.place) ?? Infinity));
   const hourlySorted = (hourly.data ?? []).slice().sort((a, b) => (distanceFrom(a, search.place) ?? 0) - (distanceFrom(b, search.place) ?? 0));
   const recent = recentPlaces.slice(0, 4);
 
@@ -115,14 +103,7 @@ export const StayzHomeScreen = () => {
     nav.navigate('Results');
   };
 
-  const openDiscovery = (action: string) => {
-    if (action === 'daypasses') {
-      setMode('dayuse');
-      nav.navigate('Results');
-      return;
-    }
-    Alert.alert('Coming soon', 'This service is not connected in the current app yet.');
-  };
+
 
   return (
     <StayzScreen back={false} accentStripe={false} contentStyle={styles.content}>
@@ -137,9 +118,9 @@ export const StayzHomeScreen = () => {
         <View style={styles.brand}>
           <View style={styles.brandMark}><Ionicons name="bed" size={20} color={colors.brand} /></View>
           <View style={styles.brandCopy}>
-            <StayzTxt v="h2" style={[styles.brandName, { color: colors.text }]}>stayz</StayzTxt>
-            <Pressable accessibilityRole="button" accessibilityLabel="Refresh current location" onPress={() => { void locate(); }} style={styles.locationLine}>
-              <Ionicons name="location" size={14} color={colors.teal} />
+            <StayzTxt v="h2" style={[styles.brandName, { color: colors.text }]} cmsKey="stayz.Home.text.15abcb58d291">stayz</StayzTxt>
+            <Pressable accessibilityRole="button" accessibilityLabel="Refresh current location" accessibilityState={{ disabled: locationStatus === 'locating', busy: locationStatus === 'locating' }} disabled={locationStatus === 'locating'} onPress={() => { void locate(); }} style={styles.locationLine}>
+              {locationStatus === 'locating' ? <ActivityIndicator size="small" color={colors.teal} /> : <Ionicons name="location" size={14} color={colors.teal} />}
               <StayzTxt v="caption" color={colors.teal} numberOfLines={1}>
                 {search.place?.current ? (search.place.sub || 'Current location') : search.place?.label ?? 'Current location'}
               </StayzTxt>
@@ -147,6 +128,7 @@ export const StayzHomeScreen = () => {
             </Pressable>
           </View>
         </View>
+        <StayzQuickMenu/>
         <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={() => nav.navigate('Notifications')} style={[styles.bell, { backgroundColor: colors.card, borderColor: colors.line }]}>
           <Ionicons name="notifications-outline" size={22} color={colors.text} />
           {unread ? <View style={styles.dot} /> : null}
@@ -167,7 +149,7 @@ export const StayzHomeScreen = () => {
             {search.place?.current ? (search.place.sub || 'Current location') : search.place?.label || 'Choose a location'}
           </StayzTxt>
           <StayzTxt v="caption" sub numberOfLines={1}>
-            {fmtDate(search.date)} · {search.adults + search.children} guest{search.adults + search.children === 1 ? '' : 's'} · {search.mode === 'hourly' ? `${search.hours} hours` : search.mode === 'dayuse' ? 'Day use' : search.mode === 'extended' ? 'Extended stay' : 'Overnight'} 
+            {fmtDate(search.date)} · {search.adults + search.children} guest{search.adults + search.children === 1 ? '' : 's'} · {search.mode === 'hourly' ? `${search.hours} hours` : search.mode === 'dayuse' ? 'Day use' : search.mode === 'extended' ? 'Extended stay' : 'Overnight'}
           </StayzTxt>
         </View>
         <Ionicons name="chevron-down" size={18} color={colors.sub} />
@@ -181,23 +163,23 @@ export const StayzHomeScreen = () => {
       </StayzSheet>
 
       <View style={styles.sections}>
-        <StayzSection title="Find your kind of stay">
+        <StayzSection title="Find your kind of stay" titleKey="stayz.Home.title.b78c208c3dab">
           <View style={styles.categoryGrid}>
             <View style={styles.categoryTopRow}>
               {stayCategories.slice(0, 2).map(category => (
                 <Pressable key={category.key} accessibilityRole="button" onPress={() => { setFilters({ ...filters, types: [category.filterType as any] }); nav.navigate('Results'); }} style={[styles.categoryBig, category.key === 'hotels' && styles.categoryHotelsCard, { backgroundColor: isDark ? colors.card : category.tone }]}>
                   <View style={[styles.categoryBigCopy, category.key === 'hotels' && styles.categoryHotelsCopy]}>
                     <StayzTxt v="h2" style={[styles.categoryBigTitle, { color: category.key === 'resorts' ? '#FFFFFF' : category.key === 'hotels' ? '#000000' : colors.text }]}>{category.title}</StayzTxt>
-                    <StayzTxt v="caption" color={category.key === 'resorts' ? '#FFFFFF' : category.key === 'hotels' ? '#252525' : '#626D78'} style={category.key === 'hotels' ? styles.categoryHotelsSubtitle : undefined}>{category.subtitle}</StayzTxt>
+
                   </View>
-                  <StayzPhotoSlot uri={category.image} source={category.source} style={[styles.categoryBigPhoto, category.key === 'hotels' && styles.categoryHotelsPhoto, category.key === 'resorts' && styles.categoryResortsPhoto]} icon={category.icon} />
+                  <StayzPhotoSlot source={category.source} style={[styles.categoryBigPhoto, category.key === 'hotels' && styles.categoryHotelsPhoto, category.key === 'resorts' && styles.categoryResortsPhoto]} icon={category.icon} />
                 </Pressable>
               ))}
             </View>
             <View style={styles.categoryBottomRow}>
               {stayCategories.slice(2).map(category => (
                 <Pressable key={category.key} accessibilityRole="button" onPress={() => { setFilters({ ...filters, types: [category.filterType as any] }); nav.navigate('Results'); }} style={[styles.categorySmall, { backgroundColor: isDark ? colors.card : category.tone }]}>
-                  <StayzPhotoSlot uri={category.image} source={category.source} style={[styles.categorySmallPhoto, category.key === 'apartments' && styles.categoryApartmentPhoto, category.key === 'villas' && styles.categoryVillaPhoto]} icon={category.icon} />
+                  <StayzPhotoSlot source={category.source} style={[styles.categorySmallPhoto, category.key === 'apartments' && styles.categoryApartmentPhoto, category.key === 'villas' && styles.categoryVillaPhoto]} icon={category.icon} />
                   <StayzTxt v="small" bold numberOfLines={2} style={[styles.categorySmallTitle, { color: colors.text }]}>{category.title}</StayzTxt>
                 </Pressable>
               ))}
@@ -205,16 +187,9 @@ export const StayzHomeScreen = () => {
           </View>
         </StayzSection>
 
-        <View style={styles.quickStrip}>
-          {quickStrip.map(item => (
-            <Pressable key={item.action} accessibilityRole="button" onPress={() => openDiscovery(item.action)} style={styles.quickItem}>
-              <View style={[styles.quickIcon, { backgroundColor: isDark ? colors.tealSoft : item.tone }]}><Ionicons name={item.icon} size={21} color={item.accent} /></View>
-              <StayzTxt v="caption" bold numberOfLines={2} style={[styles.quickLabel, { color: colors.text }]}>{item.title}</StayzTxt>
-            </Pressable>
-          ))}
-        </View>
 
-        <StayzSection title="Explore Haiti differently">
+
+        <StayzSection title="Explore Haiti differently" titleKey="stayz.Home.title.b0dc67a2ca77">
           <View style={styles.themeList}>
             {THEMES.map((theme, index) => {
               const accents = ['#2F80ED', '#D92D36', '#7656A8', '#B86A24'];
@@ -224,7 +199,7 @@ export const StayzHomeScreen = () => {
                   <View style={[styles.themeIcon, { backgroundColor: tones[index % tones.length] }]}><Ionicons name={theme.icon} size={21} color={accents[index % accents.length]} /></View>
                   <View style={styles.themeCopy}>
                     <StayzTxt v="h3">{theme.title}</StayzTxt>
-                    <StayzTxt v="small" sub>{theme.sub}</StayzTxt>
+
                   </View>
                   <Ionicons name="chevron-forward" size={18} color={colors.sub} />
                 </Pressable>
@@ -233,24 +208,24 @@ export const StayzHomeScreen = () => {
           </View>
         </StayzSection>
 
-        <StayzSection title="Popular destinations" action={<Pressable accessibilityRole="button" onPress={() => setWhere(true)}><StayzTxt v="small" bold color={colors.brand}>See all</StayzTxt></Pressable>}>
+        <StayzSection title="Popular destinations" action={<Pressable accessibilityRole="button" onPress={() => setWhere(true)}><StayzTxt v="small" bold color={colors.brand} cmsKey="stayz.Home.text.d7a8c446069a">See all</StayzTxt></Pressable>} titleKey="stayz.Home.title.179808eb26a1">
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.destinationRow}>
             {popularDestinations.map(place => (
               <Pressable key={place.label} accessibilityRole="button" onPress={() => openPlace(place.place)} style={styles.destinationCard}>
                 <StayzPhotoSlot uri={destinationPhotos[place.label]} style={styles.destinationImage} icon="location-outline" />
                 <View style={styles.destinationShade}>
                   <StayzTxt v="h3" color="#FFFFFF" numberOfLines={1}>{place.label}</StayzTxt>
-                  <StayzTxt v="caption" color="rgba(255,255,255,0.9)" numberOfLines={1}>{place.sub}</StayzTxt>
+
                 </View>
               </Pressable>
             ))}
           </ScrollView>
         </StayzSection>
 
-        <StayzSection title="Available by the hour" action={<Pressable accessibilityRole="button" onPress={() => { setMode('hourly'); nav.navigate('Results'); }}><StayzTxt v="small" bold color={colors.brand}>See all</StayzTxt></Pressable>}>
-          <StayzTxt v="caption" sub>{search.mode === 'hourly' ? 'Flexible stays for a few hours, with times and prices shown before booking.' : 'Browse hourly options, then choose your preferred time and duration.'}</StayzTxt>
+        <StayzSection title="Available by the hour" action={<Pressable accessibilityRole="button" onPress={() => { setMode('hourly'); nav.navigate('Results'); }}><StayzTxt v="small" bold color={colors.brand} cmsKey="stayz.Home.text.d7a8c446069a">See all</StayzTxt></Pressable>} titleKey="stayz.Home.title.1ef9139eef3c">
+
           {hourly.loading ? <View style={styles.propertyRow}><View style={styles.skeletonCard}><StayzCardSkeleton /></View><View style={styles.skeletonCard}><StayzCardSkeleton /></View></View> : hourly.error ? <StayzErrorView message={hourly.error} onRetry={hourly.reload} /> : hourlySorted.length === 0 ? (
-            <StayzStateView icon="time-outline" title="Flexible hourly stays" body="Find a room for a few hours, with availability and times shown before you book." action="Explore hourly stays" onAction={() => { setMode('hourly'); nav.navigate('Results'); }} />
+            <StayzStateView icon="time-outline" title="Flexible hourly stays" body="Find a room for a few hours, with availability and times shown before you book." action="Explore hourly stays" onAction={() => { setMode('hourly'); nav.navigate('Results'); }} actionKey="stayz.Home.action.122206fa1ffe" bodyKey="stayz.Home.body.9170fd128d3c" titleKey="stayz.Home.title.a79ca8e8edab" />
           ) : (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.propertyRow}>
               {hourlySorted.slice(0, 8).map(l => <StayzPropertyCard key={l.id} listing={l} search={{ ...search, mode: 'hourly' }} compact onPress={() => nav.navigate('Property', { id: l.id })} />)}
@@ -258,29 +233,16 @@ export const StayzHomeScreen = () => {
           )}
         </StayzSection>
 
-        <StayzSection title="Things to do in Haïti" action={<Pressable accessibilityRole="button" onPress={() => openDiscovery('activities')}><StayzTxt v="small" bold color={colors.brand}>See all</StayzTxt></Pressable>}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.discoveryRow}>
-            {activityCards.map(item => (
-              <Pressable key={item.title} accessibilityRole="button" onPress={() => openDiscovery('activities')} style={[styles.experienceCard, { backgroundColor: colors.card, borderColor: colors.line }]}>
-                <StayzPhotoSlot uri={item.image} style={styles.experiencePhoto} icon="compass-outline" />
-                <View style={styles.experienceBody}>
-                  <StayzTxt v="caption" color="#D92D36" style={styles.offerTag}>{item.tag}</StayzTxt>
-                  <StayzTxt v="h3">{item.title}</StayzTxt>
-                  <StayzTxt v="small" sub>{item.subtitle}</StayzTxt>
-                </View>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </StayzSection>
 
-        <StayzSection title="Special offers" action={<Pressable accessibilityRole="button" onPress={() => { setMode('dayuse'); nav.navigate('Results'); }}><StayzTxt v="small" bold color={colors.brand}>View stays</StayzTxt></Pressable>}>
+
+        <StayzSection title="More stays" action={<Pressable accessibilityRole="button" onPress={() => { setMode('dayuse'); nav.navigate('Results'); }}><StayzTxt v="small" bold color={colors.brand} cmsKey="stayz.Home.text.535fca7cfa35">View stays</StayzTxt></Pressable>} titleKey="stayz.Home.title.e08bdf769bc0">
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.offerRow}>
             {specialOffers.map(offer => (
               <Pressable key={offer.tag} accessibilityRole="button" onPress={() => { setMode(offer.mode); nav.navigate('Results'); }} style={[styles.offerCard, { backgroundColor: isDark ? colors.card : offer.tone, borderColor: colors.line, borderWidth: isDark ? 1 : 0 }]}>
                 <View style={styles.offerCopy}>
                   <StayzTxt v="caption" color={offer.accent} style={styles.offerTag}>{offer.tag}</StayzTxt>
                   <StayzTxt v="h3" style={{ color: isDark ? colors.text : '#1B2430' }}>{offer.title}</StayzTxt>
-                  <StayzTxt v="small" color={isDark ? colors.sub : '#5F6874'}>{offer.detail}</StayzTxt>
+
                 </View>
                 <View style={[styles.offerArrow, { backgroundColor: offer.accent }]}><Ionicons name="arrow-forward" size={17} color="#FFFFFF" /></View>
               </Pressable>
@@ -288,7 +250,7 @@ export const StayzHomeScreen = () => {
           </ScrollView>
         </StayzSection>
 
-        <StayzSection title="Recent searches" action={recent.length ? <Pressable accessibilityRole="button" onPress={() => setRecentPlaces([])}><StayzTxt v="small" bold color={colors.brand}>Clear</StayzTxt></Pressable> : undefined}>
+        <StayzSection title="Recent searches" action={recent.length ? <Pressable accessibilityRole="button" onPress={() => setRecentPlaces([])}><StayzTxt v="small" bold color={colors.brand} cmsKey="stayz.Home.text.83b12c2216ef">Clear</StayzTxt></Pressable> : undefined} titleKey="stayz.Home.title.228c84b5a56e">
           {recent.length ? (
             <View style={styles.recentStack}>
               {recent.map(place => (
@@ -306,16 +268,16 @@ export const StayzHomeScreen = () => {
             <View style={[styles.emptyRecent, { backgroundColor: colors.card, borderColor: colors.line }]}>
               <Ionicons name="time-outline" size={22} color={colors.sub} />
               <View style={styles.recentCopy}>
-                <StayzTxt v="h3">Your searches will appear here</StayzTxt>
-                <StayzTxt v="small" sub>Choose a destination above to keep it handy for your next visit.</StayzTxt>
+                <StayzTxt v="h3" cmsKey="stayz.Home.text.3f52e183f934">Your searches will appear here</StayzTxt>
+                <StayzTxt v="small" sub cmsKey="stayz.Home.text.70b88decfed7">Choose a destination above to keep it handy for your next visit.</StayzTxt>
               </View>
             </View>
           )}
         </StayzSection>
 
-        <StayzSection title="Stays near you" action={<Pressable onPress={() => nav.navigate('Results')} accessibilityRole="button"><StayzTxt v="small" bold color={colors.brand}>See all</StayzTxt></Pressable>}>
+        <StayzSection title="Available stays" action={<Pressable onPress={() => nav.navigate('Results')} accessibilityRole="button"><StayzTxt v="small" bold color={colors.brand} cmsKey="stayz.Home.text.d7a8c446069a">See all</StayzTxt></Pressable>} titleKey="stayz.Home.title.c42f79fb9523">
           {nearby.loading ? <View style={styles.propertyRow}><View style={styles.skeletonCard}><StayzCardSkeleton /></View><View style={styles.skeletonCard}><StayzCardSkeleton /></View></View> : nearby.error ? <StayzErrorView message={nearby.error} onRetry={nearby.reload} /> : sorted.length === 0 ? (
-            <StayzStateView icon="bed-outline" title="No stays available" body="Try another date or stay type." />
+            <StayzStateView icon="bed-outline" title="No stays available" body="Try another date or stay type." bodyKey="stayz.Home.body.3d3db9a32a0e" titleKey="stayz.Home.title.7b9fe65cdc0f" />
           ) : (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.propertyRow}>
               {sorted.slice(0, 8).map(l => <StayzPropertyCard key={l.id} listing={l} search={search} compact onPress={() => nav.navigate('Property', { id: l.id })} />)}
@@ -323,19 +285,7 @@ export const StayzHomeScreen = () => {
           )}
         </StayzSection>
 
-        <View style={[styles.confidenceCard, { backgroundColor: colors.card, borderColor: colors.line }]}>
-          <View style={styles.confidenceHeading}>
-            <View style={styles.confidenceMark}><Ionicons name="shield-checkmark-outline" size={23} color="#D92D36" /></View>
-            <View style={styles.confidenceCopy}>
-              <StayzTxt v="h2">Book with confidence</StayzTxt>
-              <StayzTxt v="small" sub>Clear details before you confirm.</StayzTxt>
-            </View>
-          </View>
-          <View style={styles.confidenceDivider} />
-          <View style={styles.confidencePoint}><Ionicons name="checkmark-circle" size={18} color="#128F82" /><StayzTxt v="small">Availability checked before booking</StayzTxt></View>
-          <View style={styles.confidencePoint}><Ionicons name="checkmark-circle" size={18} color="#128F82" /><StayzTxt v="small">Upfront prices and booking details</StayzTxt></View>
-          <View style={styles.confidencePoint}><Ionicons name="checkmark-circle" size={18} color="#128F82" /><StayzTxt v="small">Your reservation details in one place</StayzTxt></View>
-        </View>
+
       </View>
       <StayzWhereSheet visible={where} onClose={() => setWhere(false)} />
     </StayzScreen>

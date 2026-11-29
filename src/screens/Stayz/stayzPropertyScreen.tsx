@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import MapView, { Marker } from 'react-native-maps';
-import { useNavigation } from '@react-navigation/native';
+import MapView, { Marker } from './stayzMap';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { StayzBadge } from './stayzBadge';
 import { StayzButton } from './stayzButton';
@@ -13,6 +13,7 @@ import { StayzRow } from './stayzRow';
 import { StayzScreen } from './stayzScreen';
 import { StayzSection } from './stayzSection';
 import { StayzErrorView, StayzSkeleton } from './stayzStates';
+import { StayzStepper } from './stayzStepper';
 import { StayzStars } from './stayzStars';
 import { StayzTxt } from './stayzTxt';
 import { StayzDatesSheet } from './stayzDatesSheet';
@@ -21,7 +22,7 @@ import { useStayzAsync } from './stayzUseAsync';
 import { policyText } from './stayzCancellation';
 import { fmtDate, fmtTime } from './stayzDates';
 import { isInspected } from './stayzListings';
-import { nightsFor, validHourlyStarts } from './stayzStay';
+import { buildInput, nightsFor, validHourlyStarts } from './stayzStay';
 import { dayUseWindow, hasCleaning, quote, startingPrice } from './stayzPricing';
 import { RootProps, RootStackParamList } from './stayzNavigationTypes';
 import { useStayzApi } from './stayzApiContext';
@@ -30,6 +31,7 @@ import { useStayzSaved } from './stayzSavedContext';
 import { useStayzSearch } from './stayzSearchContext';
 import { useStayzSettings } from './stayzSettingsContext';
 import { useStayzTheme } from './stayzThemeContext';
+import { hasCoordinates } from './stayzCoordinates';
 import { StayMode } from './stayzTypes';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -47,24 +49,22 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
   const saved = useStayzSaved();
   const [dates, setDates] = useState(false);
   const [guests, setGuests] = useState(false);
-  const [roomId, setRoomId] = useState<string | undefined>(undefined);
+  const [roomId,setRoomId]=useState<string|undefined>();
+  const [roomCount,setRoomCount]=useState(1);
   const [breakfast, setBreakfast] = useState(false);
 
   const listing = useStayzAsync(() => api.getListing(id), [api, id]);
-  const blocked = useStayzAsync(() => api.getUnavailableDates(id), [api, id]);
+  const blocked = useStayzAsync(() => api.getUnavailableDates(id, search.mode), [api, id, search.mode]);
   const busy = useStayzAsync(() => api.getBusyHours(id, search.date), [api, id, search.date]);
   const reviews = useStayzAsync(() => api.getReviews(id), [api, id]);
+  useFocusEffect(React.useCallback(() => { listing.reload(); blocked.reload(); busy.reload(); reviews.reload(); }, [listing.reload, blocked.reload, busy.reload, reviews.reload]));
   const l = listing.data;
+  const roomQuote=useStayzAsync(()=>l&&roomId?api.prepareQuote(buildInput(l,search,{roomId,roomCount,breakfast:false,special:'',methodId:'wallet'})):Promise.resolve(null),[api,l,roomId,roomCount,search.mode,search.date,search.endDate,search.time,search.hours,search.adults,search.children]);
 
   useEffect(() => {
     if (l && !l.modes.includes(search.mode)) setMode(l.modes[0]);
   }, [l, search.mode, setMode]);
 
-  useEffect(() => {
-    if (l && !roomId && l.rooms.length) setRoomId(l.rooms[0].id);
-  }, [l, roomId]);
-
-  const room = l?.rooms.find(r => r.id === roomId) ?? null;
   const range = search.mode === 'overnight' || search.mode === 'extended';
   const nights = nightsFor(search);
 
@@ -89,21 +89,25 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
         <StayzSkeleton height={120} radius={18} />
       </StayzScreen>
     );
-  if (listing.error || !l) return <StayzScreen title="Stay"><StayzErrorView message={listing.error ?? undefined} onRetry={listing.reload} /></StayzScreen>;
+  if (listing.error || !l) return <StayzScreen title="Stay" titleKey="stayz.Property.title.08fd1de4b04d"><StayzErrorView message={listing.error ?? undefined} onRetry={listing.reload} /></StayzScreen>;
 
+  const selectedRoom=l.rooms.find(room=>room.id===roomId);
+  const needsRoom=l.rooms.length>0||["Hotel","Hotel room","Resort","Hostel"].includes(l.type);
   const saveOn = saved.ids.includes(l.id);
-  const q = quote({ listing: l, mode: search.mode, startDate: search.date, endDate: search.endDate, hours: search.hours, windowIndex: search.windowIndex, room, adults: search.adults, breakfast });
+  const q = quote({ listing: l, mode: search.mode, startDate: search.date, endDate: search.endDate, hours: search.hours, windowIndex: search.windowIndex, room: selectedRoom??null, adults: search.adults, breakfast, rooms:roomCount });
   const sp = startingPrice(l, search.mode, search.hours, search.windowIndex);
   const hourlyOk = search.mode !== 'hourly' || slots.some(s => s.ok && s.time === search.time);
   const nightsOk = !range || (nights >= l.minNights && (!l.maxNights || nights <= l.maxNights));
-  const capacityOk = search.adults + search.children <= (room?.sleeps ?? l.guests) * (range ? search.rooms : 1);
-  const priceKnown = q.base > 0;
-  const canBook = hourlyOk && nightsOk && capacityOk && priceKnown;
-  const reason = !hourlyOk ? 'Pick an available start time' : !nightsOk ? `This property requires ${l.minNights}${l.maxNights ? `–${l.maxNights}` : '+'} nights` : !capacityOk ? 'Too many guests for this room' : !priceKnown ? 'This stay type has no price set' : '';
+  const capacityOk = search.adults + search.children <= (selectedRoom?selectedRoom.sleeps*roomCount:l.guests);
+  const priceKnown = q.base > 0 && (!needsRoom||!!selectedRoom&&roomCount<=selectedRoom.qty);
+  const availabilityReady = (!needsRoom||!!selectedRoom&&!roomQuote.loading&&!roomQuote.error&&!!roomQuote.data) && !blocked.loading && !blocked.error && (search.mode !== 'hourly' || (!busy.loading && !busy.error));
+  const datesAvailable = !range || !(blocked.data ?? []).some(date => date >= search.date && date < search.endDate);
+  const canBook = availabilityReady && datesAvailable && hourlyOk && nightsOk && capacityOk && priceKnown;
+  const reason = needsRoom&&!selectedRoom?'Select a room type':!availabilityReady ? roomQuote.error?'These rooms are unavailable for this stay. Choose another room type or dates.':'Checking availability' : !datesAvailable ? 'Choose available dates' : !hourlyOk ? 'Pick an available start time' : !nightsOk ? `This property requires ${l.minNights}${l.maxNights ? `–${l.maxNights}` : '+'} nights` : !capacityOk ? 'Too many guests for this property' : !priceKnown ? needsRoom&&!selectedRoom?'Select a room type':'This stay type has no price set' : '';
 
   const book = () => {
-    draftCtx.reset(l.id, room?.id);
-    draftCtx.setDraft({ breakfast });
+    draftCtx.reset(l.id,selectedRoom?.id);
+    draftCtx.setDraft({ breakfast,roomCount:selectedRoom?roomCount:1 });
     nav.navigate('Checkout', { id: l.id });
   };
 
@@ -112,11 +116,11 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
       const tid = await api.startThread(l.id, l.title);
       nav.navigate('Chat', { id: tid, title: l.title });
     } catch {
-      nav.navigate('Tabs', { screen: 'Messages' });
+      Alert.alert('Messages unavailable','Could not open the conversation. Please try again.');
     }
   };
 
-  const openMaps = () => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lng}`);
+  const openMaps = () => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lng}`).catch(()=>Alert.alert('Maps unavailable','Try again or use the property address.'));
 
   return (
     <StayzScreen
@@ -125,6 +129,7 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
       contentStyle={{ padding: 0, gap: 0, paddingBottom: 120 }}
       footer={
         <View style={{ gap: 8 }}>
+          {roomQuote.error || blocked.error || (search.mode === 'hourly' && busy.error) ? <StayzButton title="Retry availability" kind="secondary" onPress={() => { blocked.reload(); busy.reload(); roomQuote.reload(); }} cmsKey="stayz.Property.title.5c578f64bcd8" /> : null}
           {reason ? (
             <StayzTxt v="small" color={colors.danger}>
               {reason}
@@ -132,9 +137,9 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
           ) : null}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
             <View style={{ flex: 1 }}>
-              <StayzTxt v="h2">{money(q.total)}</StayzTxt>
-              <StayzTxt v="small" sub>
-                Total · tax included
+              <StayzTxt v="h2">{money(roomQuote.data?.total??q.total)}</StayzTxt>
+              <StayzTxt v="small" sub cmsKey="stayz.Property.text.cf50858e501b">
+                Estimated total
               </StayzTxt>
             </View>
             <StayzButton title={l.instant ? 'Book now' : 'Request to book'} onPress={book} disabled={!canBook} style={{ flex: 1.2 }} />
@@ -178,7 +183,7 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
                 </StayzTxt>
               </Pressable>
             ) : (
-              <StayzTxt v="small" sub>
+              <StayzTxt v="small" sub cmsKey="stayz.Property.text.8b670b7eead7">
                 No reviews yet
               </StayzTxt>
             )}
@@ -201,7 +206,7 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
           <StayzRow icon="calendar-outline" label={range ? `${fmtDate(search.date)} → ${fmtDate(search.endDate)}` : fmtDate(search.date)} sub={range ? `${nights} night${nights > 1 ? 's' : ''} · check-in ${fmtTime(l.checkin)}, check-out ${fmtTime(l.checkout)}` : undefined} onPress={() => setDates(true)} />
           {search.mode === 'hourly' ? (
             <View style={{ gap: 8 }}>
-              <StayzTxt v="small" bold>
+              <StayzTxt v="small" bold cmsKey="stayz.Property.text.4fc52a3c4c55">
                 Duration
               </StayzTxt>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -209,7 +214,7 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
                   <StayzChip key={h.hours} label={`${h.hours}h · ${money(h.price)}`} on={search.hours === h.hours} onPress={() => setSearch({ hours: h.hours })} />
                 ))}
               </View>
-              <StayzTxt v="small" bold>
+              <StayzTxt v="small" bold cmsKey="stayz.Property.text.babe9dda8503">
                 Start time
               </StayzTxt>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -217,14 +222,14 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
                   <StayzChip key={s.time} label={fmtTime(s.time)} on={search.time === s.time} disabled={!s.ok} onPress={() => setSearch({ time: s.time })} />
                 ))}
               </View>
-              <StayzTxt v="small" sub>
+              <StayzTxt v="small" sub cmsKey="stayz.Property.text.12113202fd43">
                 Hourly check-in and check-out are strict. There is no early check-in or late check-out.
               </StayzTxt>
             </View>
           ) : null}
           {search.mode === 'dayuse' ? (
             <View style={{ gap: 8 }}>
-              <StayzTxt v="small" bold>
+              <StayzTxt v="small" bold cmsKey="stayz.Property.text.5b389e0029c2">
                 Time window
               </StayzTxt>
               {l.dayUse.map((w, i) => (
@@ -238,33 +243,11 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
               </StayzTxt>
             </View>
           ) : null}
-          <StayzRow icon="people-outline" label={`${search.adults + search.children} guest${search.adults + search.children > 1 ? 's' : ''}${range ? ` · ${search.rooms} room${search.rooms > 1 ? 's' : ''}` : ''}`} onPress={() => setGuests(true)} />
-          {range && l.rooms.length ? (
-            <View style={{ gap: 8 }}>
-              <StayzTxt v="small" bold>
-                Room type
-              </StayzTxt>
-              {l.rooms.map(r => (
-                <Pressable key={r.id} accessibilityRole="radio" accessibilityState={{ selected: roomId === r.id }} onPress={() => setRoomId(r.id)} style={[styles.room, { borderColor: roomId === r.id ? colors.brand : colors.line, backgroundColor: roomId === r.id ? colors.brandSoft : colors.card }]}>
-                  <View style={{ flex: 1 }}>
-                    <StayzTxt v="h3">{r.name}</StayzTxt>
-                    <StayzTxt v="small" sub>
-                      Sleeps {r.sleeps}
-                    </StayzTxt>
-                  </View>
-                  <StayzTxt bold>{money(r.price)}</StayzTxt>
-                  <StayzTxt v="small" sub>
-                    {' '}
-                    / night
-                  </StayzTxt>
-                </Pressable>
-              ))}
-            </View>
-          ) : null}
+          <StayzRow icon="people-outline" label={`${search.adults + search.children} guest${search.adults + search.children > 1 ? 's' : ''}`} onPress={() => setGuests(true)} />
           {range && l.breakfast ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <View style={{ flex: 1, paddingRight: 12 }}>
-                <StayzTxt v="h3">Add breakfast</StayzTxt>
+                <StayzTxt v="h3" cmsKey="stayz.Property.text.7829e4fe7f7e">Add breakfast</StayzTxt>
                 <StayzTxt v="small" sub>
                   +{money(l.breakfast)} per guest, per night
                 </StayzTxt>
@@ -274,19 +257,23 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
           ) : null}
           <View style={{ height: 1, backgroundColor: colors.line }} />
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <StayzTxt sub>From</StayzTxt>
+            <StayzTxt sub cmsKey="stayz.Property.text.218197693424">From</StayzTxt>
             <StayzTxt bold>
               {money(sp.amount)} <StayzTxt v="small" sub>/ {sp.unit}</StayzTxt>
             </StayzTxt>
           </View>
           {hasCleaning(l) ? (
-            <StayzTxt v="small" sub>
+            <StayzTxt v="small" sub cmsKey="stayz.Property.text.ae3a4283c176">
               A cleaning fee applies to this property type.
             </StayzTxt>
           ) : null}
         </StayzCard>
 
-        <StayzSection title="About this place">
+        {needsRoom?<StayzSection title="Room type" titleKey="stayz.Property.title.7a80e462673b">
+          {l.rooms.length?l.rooms.map(room=><StayzChip key={room.id} label={`${room.name} · ${room.sleeps} guests per room · ${money(room.price)}/night`} on={roomId===room.id} onPress={()=>{setRoomId(room.id);setRoomCount(1);}}/>):<StayzTxt cmsKey="stayz.Property.text.c2c40501030c">No room types available.</StayzTxt>}
+          {selectedRoom?<><StayzTxt cmsKey="stayz.Property.text.bd32f6cedb5f">Rooms</StayzTxt><StayzStepper value={roomCount} min={1} max={Math.min(selectedRoom.qty,20)} onChange={setRoomCount}/></>:null}
+        </StayzSection>:null}
+        <StayzSection title="About this place" titleKey="stayz.Property.title.ba20c4d22744">
           <StayzTxt>{l.description}</StayzTxt>
           <StayzTxt sub>
             {l.guests} guests · {l.bedrooms} bedroom{l.bedrooms !== 1 ? 's' : ''} · {l.baths} bathroom{l.baths !== 1 ? 's' : ''}
@@ -294,7 +281,7 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
         </StayzSection>
 
         {l.amenities.length ? (
-          <StayzSection title="Amenities">
+          <StayzSection title="Amenities" titleKey="stayz.Property.title.3e671d3a0d15">
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {l.amenities.map(a => (
                 <StayzChip key={a} label={a} />
@@ -303,22 +290,22 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
           </StayzSection>
         ) : null}
 
-        <StayzSection title="Location">
-          <View style={styles.map}>
+        <StayzSection title="Location" titleKey="stayz.Property.title.15b61974b270">
+          {hasCoordinates(l) ? <View style={styles.map}>
             <MapView style={StyleSheet.absoluteFill} scrollEnabled={false} zoomEnabled={false} pitchEnabled={false} rotateEnabled={false} initialRegion={{ latitude: l.lat, longitude: l.lng, latitudeDelta: 0.02, longitudeDelta: 0.02 }} onPress={openMaps}>
               <Marker coordinate={{ latitude: l.lat, longitude: l.lng }} title={l.title} />
             </MapView>
-          </View>
-          <StayzRow icon="navigate-outline" label="Open in Maps" sub={`${l.address}, ${l.city}`} onPress={openMaps} />
+          </View> : <StayzTxt sub cmsKey="stayz.Property.text.4026aeeea019">Property location has not been provided.</StayzTxt>}
+          {hasCoordinates(l) ? <StayzRow icon="navigate-outline" label="Open in Maps" sub={`${l.address}, ${l.city}`} onPress={openMaps} labelKey="stayz.Property.label.c9db9e34ea66" /> : null}
         </StayzSection>
 
-        <StayzSection title="Good to know">
+        <StayzSection title="Good to know" titleKey="stayz.Property.title.aab7685123cf">
           <StayzCard style={{ gap: 4 }}>
-            <StayzRow icon="close-circle-outline" label="Cancellation" sub={policyText(l)} chevron={false} />
-            <StayzRow icon="log-in-outline" label="Check-in and check-out" sub={range ? `Check-in from ${fmtTime(l.checkin)} · Check-out by ${fmtTime(l.checkout)}` : search.mode === 'hourly' ? `Open ${fmtTime(l.hrFrom)} – ${fmtTime(l.hrUntil)}. Strict start and end times.` : 'Fixed day-use window'} chevron={false} />
-            {l.deposit ? <StayzRow icon="cash-outline" label="Deposit" sub={`${money(l.deposit)} collected by the property at check-in`} chevron={false} /> : null}
-            {l.extOn ? <StayzRow icon="add-circle-outline" label="Stay extension" sub="Request more time during your stay. The property confirms if available." chevron={false} /> : null}
-            {l.rules ? <StayzRow icon="document-text-outline" label="House rules" sub={l.rules} chevron={false} /> : null}
+            <StayzRow icon="close-circle-outline" label="Cancellation" sub={policyText(l)} chevron={false} labelKey="stayz.Property.label.53c8fc0bacc0" />
+            <StayzRow icon="log-in-outline" label="Check-in and check-out" sub={range ? `Check-in from ${fmtTime(l.checkin)} · Check-out by ${fmtTime(l.checkout)}` : search.mode === 'hourly' ? `Open ${fmtTime(l.hrFrom)} – ${fmtTime(l.hrUntil)}. Strict start and end times.` : 'Fixed day-use window'} chevron={false} labelKey="stayz.Property.label.38ae7c60697f" />
+            {l.deposit ? <StayzRow icon="cash-outline" label="Deposit" sub={`${money(l.deposit)} collected by the property at check-in`} chevron={false} labelKey="stayz.Property.label.0da00b600a2d" /> : null}
+            {l.extOn ? <StayzRow icon="add-circle-outline" label="Stay extension" sub="Request more time during your stay. The property confirms if available." chevron={false} subKey="stayz.Property.sub.bf6ac43496fa" labelKey="stayz.Property.label.8936f81f270f" /> : null}
+            {l.rules ? <StayzRow icon="document-text-outline" label="House rules" sub={l.rules} chevron={false} labelKey="stayz.Property.label.152b8e467b19" /> : null}
           </StayzCard>
         </StayzSection>
 
@@ -327,16 +314,16 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
           action={
             l.reviewCount > 0 ? (
               <Pressable onPress={() => nav.navigate('Reviews', { id: l.id })}>
-                <StayzTxt v="small" bold color={colors.brand}>
+                <StayzTxt v="small" bold color={colors.brand} cmsKey="stayz.Property.text.d7a8c446069a">
                   See all
                 </StayzTxt>
               </Pressable>
             ) : undefined
-          }>
+          } titleKey="stayz.Property.title.84cb7871b741">
           {reviews.loading ? (
             <StayzSkeleton height={60} radius={14} />
           ) : (reviews.data ?? []).length === 0 ? (
-            <StayzTxt sub>Reviews appear after guests complete a stay.</StayzTxt>
+            <StayzTxt sub cmsKey="stayz.Property.text.4a7a2dcd52e6">Reviews appear after guests complete a stay.</StayzTxt>
           ) : (
             (reviews.data ?? []).slice(0, 2).map(r => (
               <StayzCard key={r.id} style={{ gap: 6 }}>
@@ -350,7 +337,7 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
           )}
         </StayzSection>
 
-        <StayzButton title="Message the property" kind="secondary" icon="chatbubble-ellipses-outline" onPress={contact} />
+        <StayzButton title="Message the property" kind="secondary" icon="chatbubble-ellipses-outline" onPress={contact} cmsKey="stayz.Property.title.16bd00bda12a" />
       </View>
 
       <StayzDatesSheet visible={dates} onClose={() => setDates(false)} blocked={blocked.data ?? []} />
@@ -364,6 +351,5 @@ const styles = StyleSheet.create({
   round: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   count: { position: 'absolute', right: 16, bottom: 16, flexDirection: 'row', gap: 6, alignItems: 'center', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14 },
   body: { padding: 16, gap: 22 },
-  room: { flexDirection: 'row', alignItems: 'center', padding: 12, borderRadius: 14, borderWidth: 1.5 },
   map: { height: 160, borderRadius: 18, overflow: 'hidden' },
 });

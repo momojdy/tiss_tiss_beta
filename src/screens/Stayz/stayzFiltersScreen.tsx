@@ -25,11 +25,12 @@ export const StayzFiltersScreen = () => {
   const factor = convert(1, currency, rates);
   const shown = (usd: number) => String(Math.round(usd * factor));
   const [min, setMin] = useState(f.minPrice > 0 ? shown(f.minPrice) : '');
-  const [max, setMax] = useState(f.maxPrice < 1000 ? shown(f.maxPrice) : '');
+  const [max, setMax] = useState(Number.isFinite(f.maxPrice) ? shown(f.maxPrice) : '');
 
   const apply = () => {
     const lo = min ? Math.max(0, Number(min) / factor) : 0;
-    const hi = max ? Number(max) / factor : 1000;
+    const hi = max ? Number(max) / factor : Number.POSITIVE_INFINITY;
+    if (!Number.isFinite(lo) || Number.isNaN(hi)) return;
     setFilters({ ...f, minPrice: Math.floor(lo), maxPrice: Math.ceil(Math.max(hi, lo)) });
     nav.goBack();
   };
@@ -47,12 +48,12 @@ export const StayzFiltersScreen = () => {
               setF(defaultFilters());
               setMin('');
               setMax('');
-            }}
+            }} cmsKey="stayz.Filters.title.daee7606b339"
           />
-          <StayzButton title="Show stays" onPress={apply} style={{ flex: 2 }} />
+          <StayzButton title="Show stays" onPress={apply} style={{ flex: 2 }} cmsKey="stayz.Filters.title.7a19104a2ad1" />
         </View>
-      }>
-      <StayzSection title="Property type">
+      } titleKey="stayz.Filters.title.546ebb8eb993">
+      <StayzSection title="Property type" titleKey="stayz.Filters.title.47d0c991aecd">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {PROPERTY_TYPES.map(t => (
             <StayzChip key={t} label={t} on={f.types.includes(t as PropertyType)} onPress={() => setF({ ...f, types: toggle(f.types, t as PropertyType) })} />
@@ -62,14 +63,14 @@ export const StayzFiltersScreen = () => {
       <StayzSection title={`Price (${currency})`}>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <StayzTextField label="Minimum" value={min} onChangeText={setMin} keyboardType="number-pad" placeholder="0" />
+            <StayzTextField label="Minimum" value={min} onChangeText={setMin} keyboardType="number-pad" placeholder="0" placeholderKey="stayz.Filters.placeholder.5feceb66ffc8" labelKey="stayz.Filters.label.735beee2e390" />
           </View>
           <View style={{ flex: 1 }}>
-            <StayzTextField label="Maximum" value={max} onChangeText={setMax} keyboardType="number-pad" placeholder="No limit" />
+            <StayzTextField label="Maximum" value={max} onChangeText={setMax} keyboardType="number-pad" placeholder="No limit" placeholderKey="stayz.Filters.placeholder.f7fcff0d8fea" labelKey="stayz.Filters.label.66c9ab177708" />
           </View>
         </View>
       </StayzSection>
-      <StayzSection title="Amenities">
+      <StayzSection title="Amenities" titleKey="stayz.Filters.title.3e671d3a0d15">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {AMENITIES.map(a => (
             <StayzChip key={a} label={a} on={f.amenities.includes(a)} onPress={() => setF({ ...f, amenities: toggle(f.amenities, a) })} />
@@ -78,8 +79,8 @@ export const StayzFiltersScreen = () => {
       </StayzSection>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flex: 1, paddingRight: 12 }}>
-          <StayzTxt v="h3">Free cancellation</StayzTxt>
-          <StayzTxt v="small" sub>
+          <StayzTxt v="h3" cmsKey="stayz.Filters.text.db9a5acfcce6">Free cancellation</StayzTxt>
+          <StayzTxt v="small" sub cmsKey="stayz.Filters.text.3396ad04ee6b">
             Only properties that allow free cancellation
           </StayzTxt>
         </View>

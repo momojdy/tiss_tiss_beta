@@ -15,13 +15,14 @@ export const StayzCurrencyScreen = () => {
   const { colors } = useStayzTheme();
   const { currency, setCurrency, rates } = useStayzSettings();
   return (
-    <StayzScreen title="Currency">
+    <StayzScreen title="Currency" titleKey="stayz.Currency.title.3ac1a9ec4fa7">
       {(Object.keys(CURRENCIES) as CurrencyCode[]).map(c => {
         const on = currency === c;
         return (
           <Pressable
             key={c}
             accessibilityRole="radio"
+            aria-checked={on}
             accessibilityState={{ selected: on }}
             onPress={() => {
               setCurrency(c);
@@ -41,8 +42,8 @@ export const StayzCurrencyScreen = () => {
           </Pressable>
         );
       })}
-      <StayzTxt v="small" sub>
-        Gourde and peso prices use the live exchange rate plus a 0.77% margin.
+      <StayzTxt v="small" sub cmsKey="stayz.Currency.text.dfabcf039aac">
+        Gourde and peso prices are estimates, including a 0.77% margin. You pay in USD.
       </StayzTxt>
     </StayzScreen>
   );

@@ -35,6 +35,9 @@ export const StayzListSkeleton = ({ count = 3 }: { count?: number }) => (
 );
 
 interface StateProps {
+  titleKey?: string;
+  bodyKey?: string;
+  actionKey?: string;
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
   body?: string;
@@ -43,7 +46,7 @@ interface StateProps {
   tone?: 'brand' | 'danger';
 }
 
-export const StayzStateView = ({ icon, title, body, action, onAction, tone = 'brand' }: StateProps) => {
+export const StayzStateView = ({ icon, title, titleKey, body, bodyKey, action, actionKey, onAction, tone = 'brand' }: StateProps) => {
   const { colors } = useStayzTheme();
   const bg = tone === 'danger' ? colors.dangerSoft : colors.brandSoft;
   const fg = tone === 'danger' ? colors.danger : colors.brand;
@@ -52,25 +55,25 @@ export const StayzStateView = ({ icon, title, body, action, onAction, tone = 'br
       <View style={[styles.disc, { backgroundColor: bg }]}>
         <Ionicons name={icon} size={36} color={fg} />
       </View>
-      <StayzTxt v="h2" center>
+      <StayzTxt cmsKey={titleKey} v="h2" center>
         {title}
       </StayzTxt>
       {body ? (
-        <StayzTxt sub center>
+        <StayzTxt cmsKey={bodyKey} sub center>
           {body}
         </StayzTxt>
       ) : null}
-      {action && onAction ? <StayzButton title={action} onPress={onAction} style={{ alignSelf: 'stretch', marginTop: 8 }} /> : null}
+      {action && onAction ? <StayzButton cmsKey={actionKey} title={action} onPress={onAction} style={{ alignSelf: 'stretch', marginTop: 8 }} /> : null}
     </View>
   );
 };
 
 export const StayzErrorView = ({ message, onRetry }: { message?: string; onRetry?: () => void }) => (
-  <StayzStateView icon="alert-circle-outline" tone="danger" title="Something went wrong" body={message || 'Please try again.'} action={onRetry ? 'Try again' : undefined} onAction={onRetry} />
+  <StayzStateView icon="alert-circle-outline" tone="danger" title="Something went wrong" body={message === 'auth' ? 'Sign in to continue.' : 'Please try again.'} action={onRetry ? 'Try again' : undefined} onAction={onRetry} titleKey="stayz.States.title.ab827e3fe17d" />
 );
 
 export const StayzOfflineView = ({ onRetry }: { onRetry?: () => void }) => (
-  <StayzStateView icon="cloud-offline-outline" title="You are offline" body="Check your connection and try again." action={onRetry ? 'Retry' : undefined} onAction={onRetry} />
+  <StayzStateView icon="cloud-offline-outline" title="You are offline" body="Check your connection and try again." action={onRetry ? 'Retry' : undefined} onAction={onRetry} bodyKey="stayz.States.body.481859b689b0" titleKey="stayz.States.title.4d5c943931a4" />
 );
 
 const styles = StyleSheet.create({

@@ -1,12 +1,16 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useStayzTheme } from './stayzThemeContext';
 import { useStayzOnline } from './stayzUseOnline';
+import { StayzQuickMenu } from './stayzQuickMenu';
 import { StayzTxt } from './stayzTxt';
 
 interface Props {
+  menu?: boolean;
+  titleKey?: string;
   title?: string;
   back?: boolean;
   right?: React.ReactNode;
@@ -18,9 +22,10 @@ interface Props {
   accentStripe?: boolean;
 }
 
-export const StayzScreen = ({ title, back = true, right, scroll = true, footer, children, contentStyle, accentStripe = true }: Props) => {
+export const StayzScreen = ({ title, titleKey, menu = true, back = true, right, scroll = true, footer, children, contentStyle, accentStripe = true }: Props) => {
   const { colors } = useStayzTheme();
   const nav = useNavigation<any>();
+  const insets = useSafeAreaInsets();
   const online = useStayzOnline();
   const showHeader = !!title || back || !!right;
   return (
@@ -28,24 +33,24 @@ export const StayzScreen = ({ title, back = true, right, scroll = true, footer, 
       {showHeader ? (
         <View style={[styles.header, { borderBottomColor: colors.line }]}>
           {back ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => { if (nav.canGoBack()) nav.goBack(); else nav.getParent()?.navigate('Tabs' as never, { screen: 'Home' } as never); }} style={[styles.back, { backgroundColor: '#FFFFFF', borderColor: colors.line }]}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => { if (nav.canGoBack()) nav.goBack(); else nav.getParent()?.navigate('Tabs' as never, { screen: 'Home' } as never); }} style={[styles.back, { backgroundColor: colors.card, borderColor: colors.line }]}>
               <Ionicons name="arrow-back" size={23} color={colors.text} />
             </Pressable>
           ) : (
             <View style={styles.back} />
           )}
-          <StayzTxt v="h2" style={styles.title} numberOfLines={1}>
+          <StayzTxt cmsKey={titleKey} v="h2" style={styles.title} numberOfLines={1}>
             {title}
           </StayzTxt>
-          <View style={styles.rightSlot}>{right}</View>
+          <View style={[styles.rightSlot,{flexDirection:"row",alignItems:"center",gap:4}]}>{right}{menu?<StayzQuickMenu/>:null}</View>
         </View>
       ) : null}
       {accentStripe ? <View style={styles.accentStripe} /> : null}
       {!online ? (
         <View style={[styles.offline, { backgroundColor: colors.warnSoft }]}>
           <Ionicons name="cloud-offline-outline" size={16} color={colors.warn} />
-          <StayzTxt v="small" color={colors.warn} bold>
-            You are offline. Showing the last saved information.
+          <StayzTxt v="small" color={colors.warn} bold cmsKey="stayz..text.d3a9f4a0baf2">
+            You are offline. Reconnect to update your stay.
           </StayzTxt>
         </View>
       ) : null}
@@ -56,7 +61,7 @@ export const StayzScreen = ({ title, back = true, right, scroll = true, footer, 
       ) : (
         <View style={[styles.fill, contentStyle]}>{children}</View>
       )}
-      {footer ? <View style={[styles.footer, { backgroundColor: colors.card, borderTopColor: colors.line, paddingBottom: 12 }]}>{footer}</View> : null}
+      {footer ? <View style={[styles.footer, { backgroundColor: colors.card, borderTopColor: colors.line, paddingBottom: Math.max(12,insets.bottom+8) }]}>{footer}</View> : null}
     </View>
   );
 };

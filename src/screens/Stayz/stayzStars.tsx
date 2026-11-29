@@ -13,7 +13,7 @@ export const StayzStars = ({ value, size = 16, onChange }: Props) => (
     {[1, 2, 3, 4, 5].map(i => {
       const icon = <Ionicons name={value >= i - 0.25 ? 'star' : value >= i - 0.75 ? 'star-half' : 'star-outline'} size={size} color="#F5A623" />;
       return onChange ? (
-        <Pressable key={i} accessibilityLabel={`${i} stars`} onPress={() => onChange(i)} hitSlop={6}>
+        <Pressable key={i} accessibilityRole="button" aria-pressed={value===i} accessibilityLabel={`${i} stars`} onPress={() => onChange(i)} hitSlop={6}>
           {icon}
         </Pressable>
       ) : (

@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { StayzPhotoSlot } from './stayzPhotoSlot';
 import { StayzScreen } from './stayzScreen';
-import { StayzErrorView, StayzStateView } from './stayzStates';
+import { StayzErrorView, StayzStateView, StayzSkeleton } from './stayzStates';
 import { StayzTxt } from './stayzTxt';
 import { useStayzAsync } from './stayzUseAsync';
 import { RootProps } from './stayzNavigationTypes';
@@ -10,13 +10,13 @@ import { useStayzApi } from './stayzApiContext';
 
 export const StayzPhotosScreen = ({ route }: RootProps<'Photos'>) => {
   const api = useStayzApi();
-  const { data, error, reload } = useStayzAsync(() => api.getListing(route.params.id), [api, route.params.id]);
+  const { data, loading, error, reload } = useStayzAsync(() => api.getListing(route.params.id), [api, route.params.id]);
   return (
     <StayzScreen title={data ? `${data.photos.length} photos` : 'Photos'}>
-      {error ? (
+      {loading ? <StayzSkeleton height={220} radius={16} /> : error ? (
         <StayzErrorView message={error} onRetry={reload} />
       ) : data && data.photos.length === 0 ? (
-        <StayzStateView icon="images-outline" title="No photos yet" body="The property has not added photos." />
+        <StayzStateView icon="images-outline" title="No photos yet" body="The property has not added photos." bodyKey="stayz.Photos.body.bcd92a4be8c5" titleKey="stayz.Photos.title.af127f7c419b" />
       ) : (
         <View style={styles.grid}>
           {(data?.photos ?? []).map((u, i) => (

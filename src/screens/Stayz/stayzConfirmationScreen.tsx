@@ -33,8 +33,8 @@ export const StayzConfirmationScreen = ({ route }: RootProps<'Confirmation'>) =>
      
       footer={
         <View style={{ gap: 10 }}>
-          <StayzButton title="View booking" onPress={toDetail} />
-          <StayzButton title="Go to my stays" kind="secondary" onPress={toStays} />
+          <StayzButton title="View booking" onPress={toDetail} cmsKey="stayz.Confirmation.title.bec81e96b737" />
+          <StayzButton title="Go to my stays" kind="secondary" onPress={toStays} cmsKey="stayz.Confirmation.title.cfb0f079967a" />
         </View>
       }>
       <View style={{ alignItems: 'center', gap: 10, paddingVertical: 16 }}>
@@ -52,11 +52,11 @@ export const StayzConfirmationScreen = ({ route }: RootProps<'Confirmation'>) =>
         <StayzTxt v="h2">{b.title}</StayzTxt>
         <StayzTxt sub>{b.city}</StayzTxt>
         <StayzTxt>
-          {fmtDateTime(b.start)} → {fmtDateTime(b.end)}
+          {fmtDateTime(b.start, b.timeZone)} → {fmtDateTime(b.end, b.timeZone)}
         </StayzTxt>
         <StayzTxt sub>Paid {money(b.total)} with {b.paymentLabel}</StayzTxt>
         {b.deposit > 0 ? <StayzTxt v="small" sub>Deposit of {money(b.deposit)} is collected by the property at check-in.</StayzTxt> : null}
-        <StayzTxt v="small" sub>Your door code appears 2 hours before check-in.</StayzTxt>
+        {b.doorCodeConfigured ? <StayzTxt v="small" sub cmsKey="stayz.Confirmation.text.5e11796554f7">Your door code appears 2 hours before check-in.</StayzTxt> : null}
       </StayzCard>
     </StayzScreen>
   );

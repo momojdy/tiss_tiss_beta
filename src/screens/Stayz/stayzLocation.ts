@@ -1,7 +1,19 @@
 import * as Location from 'expo-location';
 import { Place } from './stayzTypes';
+import { hasCoordinates } from './stayzCoordinates';
 
 export type LocationResult = { status: 'granted'; place: Place } | { status: 'denied' } | { status: 'unavailable' };
+
+const within = async <T,>(operation: Promise<T>, milliseconds: number): Promise<T> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([operation, new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Location lookup timed out')), milliseconds);
+    })]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+};
 
 export const getCurrentPlace = async (): Promise<LocationResult> => {
   try {
@@ -11,11 +23,11 @@ export const getCurrentPlace = async (): Promise<LocationResult> => {
     // Prefer a fresh GPS fix, but fall back to the device's last known fix if GPS is slow/unavailable.
     let position: Location.LocationObject | null = null;
     try {
-      position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      position = await within(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), 10000);
     } catch {
-      position = await Location.getLastKnownPositionAsync();
+      position = await within(Location.getLastKnownPositionAsync({ maxAge: 300000, requiredAccuracy: 2000 }), 3000);
     }
-    if (!position?.coords || !Number.isFinite(position.coords.latitude) || !Number.isFinite(position.coords.longitude)) {
+    if (!position?.coords || !hasCoordinates({ lat: position.coords.latitude, lng: position.coords.longitude })) {
       return { status: 'unavailable' };
     }
 
@@ -23,7 +35,7 @@ export const getCurrentPlace = async (): Promise<LocationResult> => {
     let label = 'Current location';
     let sub: string | undefined;
     try {
-      const [geocoded] = await Location.reverseGeocodeAsync({ latitude, longitude });
+      const [geocoded] = await within(Location.reverseGeocodeAsync({ latitude, longitude }), 3000);
       if (geocoded) {
         const area = geocoded.city || geocoded.subregion || geocoded.district || geocoded.region || geocoded.name;
         const country = geocoded.country;
@@ -44,22 +56,24 @@ export const geocodePlace = async (query: string): Promise<Place[]> => {
   if (cleanQuery.length < 3) return [];
 
   // Photon provides live place suggestions while the user types, without requiring an API key.
+  const controller = new AbortController();
+  const deadline = setTimeout(() => controller.abort(), 8000);
   try {
     const response = await fetch(
       `https://photon.komoot.io/api/?q=${encodeURIComponent(cleanQuery)}&limit=5`,
-      { headers: { Accept: 'application/json' } },
+      { headers: { Accept: 'application/json' }, signal: controller.signal },
     );
     if (response.ok) {
       const data = (await response.json()) as {
-        features?: Array<{
+        features?: {
           geometry?: { coordinates?: [number, number] };
           properties?: { name?: string; city?: string; district?: string; state?: string; country?: string; postcode?: string };
-        }>;
+        }[];
       };
       const suggestions = (data.features ?? []).flatMap(feature => {
         const coordinates = feature.geometry?.coordinates;
         const properties = feature.properties;
-        if (!coordinates || !properties || !Number.isFinite(coordinates[0]) || !Number.isFinite(coordinates[1])) return [];
+        if (!coordinates || !properties || !hasCoordinates({ lat: coordinates[1], lng: coordinates[0] })) return [];
         const label = properties.name || properties.city || properties.district || cleanQuery;
         const sub = [properties.city && properties.city !== label ? properties.city : undefined, properties.state, properties.country]
           .filter(Boolean)
@@ -71,15 +85,18 @@ export const geocodePlace = async (query: string): Promise<Place[]> => {
     }
   } catch {
     // Fall through to the device geocoder if the online suggestion service is unavailable.
+  } finally {
+    clearTimeout(deadline);
   }
 
   try {
-    const results = await Location.geocodeAsync(cleanQuery);
+    const results = await within(Location.geocodeAsync(cleanQuery), 8000);
     const out: Place[] = [];
     for (const result of results.slice(0, 5)) {
+      if (!hasCoordinates({ lat: result.latitude, lng: result.longitude })) continue;
       let sub: string | undefined;
       try {
-        const [g] = await Location.reverseGeocodeAsync({ latitude: result.latitude, longitude: result.longitude });
+        const [g] = await within(Location.reverseGeocodeAsync({ latitude: result.latitude, longitude: result.longitude }), 2000);
         sub = g ? [g.city || g.subregion || g.region, g.country].filter(Boolean).join(', ') : undefined;
       } catch {
         sub = undefined;

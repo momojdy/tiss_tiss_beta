@@ -37,7 +37,7 @@ export const StayzBookingCard = ({ b, onPress }: { b: Booking; onPress: () => vo
             {b.city} · {fmtDateTime(b.start)}
           </StayzTxt>
           <StayzTxt v="small">{money(b.total)}</StayzTxt>
-          <StayzBadge label={b.status} tone={statusTone(b.status)} />
+          <StayzBadge label={b.status==='Upcoming'&&new Date(b.end)<=new Date()?'Not completed':b.status} tone={statusTone(b.status)} />
         </View>
       </StayzCard>
     </Pressable>
@@ -53,13 +53,15 @@ export const StayzMyStaysScreen = () => {
   useFocusEffect(
     useCallback(() => {
       reload();
-    }, []),
+      const timer=setInterval(reload,15000);
+      return()=>clearInterval(timer);
+    }, [reload]),
   );
 
   const list = (data ?? []).filter(b => bucketOf(b) === tab);
 
   return (
-    <StayzScreen title="My stays">
+    <StayzScreen title="My stays" titleKey="stayz.MyStays.title.352b4708745d">
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {TABS.map(t => (
           <StayzChip key={t} label={t} on={tab === t} onPress={() => setTab(t)} />

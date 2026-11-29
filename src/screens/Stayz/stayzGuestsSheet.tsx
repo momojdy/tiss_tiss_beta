@@ -13,7 +13,7 @@ interface Props {
 
 export const StayzGuestsSheet = ({ visible, onClose }: Props) => {
   const { search, setSearch } = useStayzSearch();
-  const line = (label: string, hint: string, value: number, min: number, key: 'adults' | 'children' | 'rooms') => (
+  const line = (label: string, hint: string, value: number, min: number, key: 'adults' | 'children') => (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <View>
         <StayzTxt v="h3">{label}</StayzTxt>
@@ -21,15 +21,14 @@ export const StayzGuestsSheet = ({ visible, onClose }: Props) => {
           {hint}
         </StayzTxt>
       </View>
-      <StayzStepper value={value} min={min} max={key === 'rooms' ? 10 : 20} onChange={v => setSearch({ [key]: v })} />
+      <StayzStepper value={value} min={min} max={20} onChange={v => setSearch({ [key]: v })} />
     </View>
   );
   return (
     <StayzSheet visible={visible} title="Guests" onClose={onClose}>
       {line('Adults', 'Age 13 and over', search.adults, 1, 'adults')}
       {line('Children', 'Under 13', search.children, 0, 'children')}
-      {line('Rooms', 'How many rooms you need', search.rooms, 1, 'rooms')}
-      <StayzButton title="Done" onPress={onClose} />
+      <StayzButton title="Done" onPress={onClose} cmsKey="stayz.GuestsSheet.title.11a6767d5674" />
     </StayzSheet>
   );
 };

@@ -40,7 +40,7 @@ export const StayzDatesSheet = ({ visible, onClose, blocked }: Props) => {
         onPress={() => {
           setSearch({ date: a, endDate: range ? b : addDays(a, 1) });
           onClose();
-        }}
+        }} cmsKey="stayz.DatesSheet.title.11a6767d5674"
       />
     </StayzSheet>
   );

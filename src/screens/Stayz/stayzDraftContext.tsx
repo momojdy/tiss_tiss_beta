@@ -3,9 +3,12 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
 export interface Draft {
   listingId: string;
   roomId?: string;
+  roomCount?: number;
   breakfast: boolean;
   special: string;
   methodId: string;
+  quoteId?: string;
+  promoCode?: string;
 }
 
 interface DraftValue {
@@ -18,8 +21,8 @@ const blank = (listingId = '', roomId?: string): Draft => ({ listingId, roomId, 
 
 const DraftContext = createContext<DraftValue | null>(null);
 
-export const StayzDraftProvider = ({ children }: { children: React.ReactNode }) => {
-  const [draft, setState] = useState<Draft>(blank());
+export const StayzDraftProvider = ({ children, initialDraft }: { children: React.ReactNode;initialDraft?:Draft }) => {
+  const [draft, setState] = useState<Draft>(()=>initialDraft??blank());
   const setDraft = useCallback((patch: Partial<Draft>) => setState(prev => ({ ...prev, ...patch })), []);
   const reset = useCallback((listingId: string, roomId?: string) => setState(prev => ({ ...blank(listingId, roomId), methodId: prev.methodId })), []);
   const value = useMemo(() => ({ draft, setDraft, reset }), [draft, setDraft, reset]);

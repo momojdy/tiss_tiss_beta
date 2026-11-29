@@ -20,10 +20,10 @@ export const StayzPriceBreakdown = ({ quote }: { quote: Quote }) => {
       ))}
       <View style={{ height: 1, backgroundColor: colors.line }} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <StayzTxt v="h3">Total</StayzTxt>
+        <StayzTxt v="h3" cmsKey="stayz.PriceBreakdown.text.c9b3c38247f7">Total</StayzTxt>
         <StayzTxt v="h3">{money(quote.total)}</StayzTxt>
       </View>
-      <StayzTxt v="small" sub>
+      <StayzTxt v="small" sub cmsKey="stayz.PriceBreakdown.text.525a9979186a">
         Tax included
       </StayzTxt>
     </View>

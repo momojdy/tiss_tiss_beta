@@ -1,0 +1,23 @@
+node_modules/
+.expo/
+dist/
+web-build/
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Local configuration and signing material
+*.p8
+*.p12
+*.jks
+*.keystore
+*.pem
+**/*service-account*.json
+**/*serviceAccount*.json
+
+# Release archives exclude development artifacts
+.git/
+work/
+tests/
+docs/

@@ -46,7 +46,7 @@ export const StayzResultsScreen = () => {
   const list = useMemo(() => sortListings(applyFilters(data ?? [], filters, search), filters, search), [data, filters, search]);
   const count = filterCount(filters);
 
-  const summary = `${search.place?.current ? 'Current location' : search.place?.label ?? 'Anywhere'} · ${range ? `${fmtDate(search.date)} → ${fmtDate(search.endDate)}` : fmtDate(search.date)}${search.mode === 'hourly' ? ` · ${fmtTime(search.time)} · ${search.hours}h` : ''}`;
+  const summary = `${search.place?.current ? 'Current location · within 50 km' : (search.place ? `${search.place.label} · within 50 km` : 'Anywhere')} · ${range ? `${fmtDate(search.date)} → ${fmtDate(search.endDate)}` : fmtDate(search.date)}${search.mode === 'hourly' ? ` · ${fmtTime(search.time)} · ${search.hours}h` : ''}`;
 
   return (
     <StayzScreen
@@ -56,7 +56,7 @@ export const StayzResultsScreen = () => {
         <Pressable accessibilityRole="button" accessibilityLabel={map ? 'Show list' : 'Show map'} onPress={() => setMap(m => !m)} style={[styles.toggle, { backgroundColor: colors.card, borderColor: colors.line }]}>
           <Ionicons name={map ? 'list' : 'map-outline'} size={20} color={colors.text} />
         </Pressable>
-      }>
+      } titleKey="stayz.Results.title.219c4a6c86a7">
       <View style={styles.bar}>
         <Pressable
           accessibilityRole="button"
@@ -78,7 +78,7 @@ export const StayzResultsScreen = () => {
         </StayzSheet>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           <StayzChip label={count ? `Filters · ${count}` : 'Filters'} icon="options-outline" on={count > 0} onPress={() => nav.navigate('Filters')} />
-          <StayzChip label="Free cancellation" on={filters.freeCancel} onPress={() => setFilters({ ...filters, freeCancel: !filters.freeCancel })} />
+          <StayzChip label="Free cancellation" on={filters.freeCancel} onPress={() => setFilters({ ...filters, freeCancel: !filters.freeCancel })} labelKey="stayz.Results.label.db9a5acfcce6" />
           {SORTS.map(s => (
             <StayzChip key={s.key} label={s.label} on={filters.sort === s.key} onPress={() => setFilters({ ...filters, sort: s.key })} />
           ))}
@@ -91,7 +91,7 @@ export const StayzResultsScreen = () => {
       ) : error ? (
         <StayzErrorView message={error} onRetry={reload} />
       ) : list.length === 0 ? (
-        <StayzStateView icon="search-outline" title="No stays match" body="Change your dates or clear some filters." action={count ? 'Clear filters' : 'Change search'} onAction={() => (count ? setFilters(defaultFilters()) : nav.goBack())} />
+        <StayzStateView icon="search-outline" title="No stays match" body="Change your dates or clear some filters." action={count ? 'Clear filters' : 'Change search'} onAction={() => (count ? setFilters(defaultFilters()) : nav.goBack())} bodyKey="stayz.Results.body.2eeeab0ad936" titleKey="stayz.Results.title.e03dc1f5637f" />
       ) : map ? (
         <StayzResultsMap listings={list} onOpen={id => nav.navigate('Property', { id })} />
       ) : (

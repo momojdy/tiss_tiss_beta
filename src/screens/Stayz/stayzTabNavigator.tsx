@@ -1,4 +1,5 @@
 import React from 'react';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useStayzTheme } from './stayzThemeContext';
@@ -21,13 +22,14 @@ const icons: Record<keyof TabParamList, [keyof typeof Ionicons.glyphMap, keyof t
 
 export const StayzTabNavigator = () => {
   const { colors } = useStayzTheme();
+  const insets=useSafeAreaInsets();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: colors.brand,
         tabBarInactiveTintColor: colors.sub,
-        tabBarStyle: { position: 'absolute', left: 0, right: 0, bottom: 18, marginHorizontal: 14, width: undefined, alignSelf: 'stretch', height: 65, paddingTop: 5, paddingBottom: 2, backgroundColor: 'rgba(255,255,255,0.88)', borderTopWidth: 0, borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)', borderRadius: 18, elevation: 5, shadowColor: '#000', shadowOpacity: 0.13, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } },
+        tabBarStyle: { position: 'absolute', left: 0, right: 0, bottom: Math.max(18,insets.bottom+8), marginHorizontal: 14, width: undefined, alignSelf: 'stretch', height: 65, paddingTop: 5, paddingBottom: 2, backgroundColor: colors.card, borderTopWidth: 0, borderWidth: 1, borderColor: colors.line, borderRadius: 18, elevation: 5, shadowColor: '#000', shadowOpacity: 0.13, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } },
         tabBarItemStyle: { flex: 1, minWidth: 0 },
         tabBarLabelStyle: { fontSize: 10.5, lineHeight: 13, fontWeight: '600', marginTop: 1, paddingTop: 4 },
         tabBarIcon: ({ focused, color }) => <Ionicons name={icons[route.name][focused ? 0 : 1]} size={24} color={color} />,

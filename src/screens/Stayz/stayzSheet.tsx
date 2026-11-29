@@ -31,7 +31,7 @@ export const StayzSheet = ({ visible, title, onClose, children }: Props) => {
               {title}
             </StayzTxt>
             <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={12} style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
-              <StayzTxt v="h2">×</StayzTxt>
+              <StayzTxt v="h2" cmsKey="stayz.Sheet.text.8db71ed28b0f">×</StayzTxt>
             </Pressable>
           </View>
         </View>

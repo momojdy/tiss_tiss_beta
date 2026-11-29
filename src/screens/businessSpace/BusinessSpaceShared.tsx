@@ -85,11 +85,11 @@ const FEATURES: Feature[] = [
     key: 'stayz', name: 'Stayz', emoji: '🏨', color: '#6B5CE7', noun: 'booking', add: 'Add a stay',
     flow: ['Requested', 'Accepted', 'Upcoming', 'Checked in', 'Completed'],
     steps: [
-      { t: 'Property', f: [T('title', 'Listing title', { req: true, max: 100, ph: 'Sunny studio by the sea' }), S('ptype', 'Property type', ['Apartment', 'House', 'Villa', 'Hotel room', 'Guesthouse', 'Hostel', 'Resort', 'Cabin', 'Other'], { req: true }), S('place', 'Guests have', ['Entire place', 'Private room', 'Shared room'], { req: true, def: 'Entire place' }), DESC(50), T('address', 'Street address', { req: true }), T('city', 'City', { req: true }), T('country', 'Country', { req: true })] },
+      { t: 'Property', f: [T('title', 'Listing title', { req: true, max: 100, ph: 'Sunny studio by the sea' }), S('ptype', 'Property type', ['Apartment', 'House', 'Villa', 'Hotel', 'Guesthouse', 'Hostel', 'Resort', 'Cabin', 'Other'], { req: true }), S('place', 'Guests have', ['Entire place', 'Private room', 'Shared room'], { req: true, def: 'Entire place' }), DESC(50), T('address', 'Street address', { req: true }), T('city', 'City', { req: true }), T('country', 'Country', { req: true }), N('lat', 'Latitude', { req: true, min: -90, max: 90 }), N('lng', 'Longitude', { req: true, min: -180, max: 180 }), T('timezone', 'Time zone', { req: true, def: 'America/Port-au-Prince' })] },
       { t: 'Spaces', f: [N('guests', 'Maximum guests', { req: true, min: 1, max: 50, def: 2 }), N('bedrooms', 'Bedrooms', { req: true, min: 0, max: 30, def: 1 }), N('beds', 'Beds', { req: true, min: 1, max: 50, def: 1 }), N('baths', 'Bathrooms', { req: true, min: 0, max: 30, def: 1 }), C('amenities', 'Amenities', ['WiFi', 'Air conditioning', 'Kitchen', 'Parking', 'Pool', 'Washer', 'TV', 'Workspace', 'Gym', 'Breakfast included', 'Elevator', 'Balcony', 'Pet friendly', 'Security'])] },
-      { t: 'Photos', f: [PH('photos', 'Property photos', { req: true, min: 5, max: 30, help: 'Show every room. Listings with 8 or more photos get more bookings.' })] },
-      { t: 'Pricing', f: [M('price', 'Nightly price', { req: true, min: 1 }), M('weekend', 'Weekend price'), M('cleaning', 'Cleaning fee'), N('minNights', 'Minimum nights', { min: 1, def: 1 }), N('maxNights', 'Maximum nights', { min: 1 }), N('weekly', 'Weekly discount %', { min: 0, max: 50 }), N('monthly', 'Monthly discount %', { min: 0, max: 70 })] },
-      { t: 'Rules and calendar', f: [TM('checkin', 'Check-in from', { def: '14:00' }), TM('checkout', 'Check-out by', { def: '11:00' }), S('cancel', 'Cancellation policy', ['Flexible', 'Moderate', 'Strict'], { req: true, def: 'Moderate' }), Bo('instant', 'Instant booking'), A('rules', 'House rules'), CAL('blocked', 'Block dates you are unavailable')] },
+      { t: 'Photos', f: [PH('photos', 'Property photos', { req: true, min: 5, max: 30 })] },
+      { t: 'Pricing', f: [M('price', 'Nightly price', { req: true, min: 1 }), M('hourlyPrice', 'Hourly rate (USD)', { min: 0 }), M('dayPrice', 'Day-use rate (USD)', { min: 0 }), M('extendedPrice', 'Weekly rate for extended stays (USD)', { min: 0 }), M('hourlyExtensionPrice', 'Extra hour rate (USD)', { min: 0 }), M('nightExtensionPrice', 'Extra night rate (USD)', { min: 0 }), N('taxPercent', 'Tax %', { min: 0, max: 100, def: 0 }), M('cleaning', 'Cleaning fee (USD)', { min: 0 }), N('minNights', 'Minimum nights', { min: 1, def: 1 }), N('maxNights', 'Maximum nights', { min: 1 })] },
+      { t: 'Rules and calendar', f: [TM('checkin', 'Check-in from', { def: '14:00' }), TM('checkout', 'Check-out by', { def: '11:00' }), S('cancel', 'Free cancellation until', ['48 hours before check-in'], { req: true, def: '48 hours before check-in' }), A('rules', 'House rules'), CAL('blocked', 'Block dates you are unavailable')] },
     ],
     check: (v): Record<string, string> => (v.maxNights && v.minNights && Number(v.maxNights) < Number(v.minNights) ? { maxNights: 'Must be at least the minimum nights' } : {}),
   },
@@ -672,6 +672,10 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
     if (!listingId) return;
     (async () => {
       try {
+        if (feature === 'stayz') {
+          const property = await rpc<any>('stayz_merchant_property', { p_id: listingId });
+          setStatus(property.status); setV({ ...FX.defaults(fe), ...property.fields }); setReady(true); return;
+        }
         const d = await q<any>(supabase.from('listings').select('*').eq('id', listingId).single());
         setStatus(d.status);
         setV({ ...FX.defaults(fe), ...d.attributes, title: d.title, desc: d.description ?? '', cat: d.category ? { main: d.category, sub: d.subcategory } : undefined, price: d.price ?? '', qty: d.stock ?? '', photos: d.photos ?? [] });
@@ -687,11 +691,13 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
   };
   const ensure = async (): Promise<string> => {
     if (id) return id;
+    if (feature === 'stayz') { const created = await rpc<string>('stayz_save_property', { p_id: null, p_business: biz.id, p_fields: v, p_submit: false }); setId(created); return created; }
     const d = await rpc<string>('create_draft', { p_business: biz.id, p_feature: feature, p_key: key.current, p_title: FX.titleOf(fe, v) });
     setId(d); return d;
   };
   const save = async (): Promise<string> => {
     const lid = await ensure();
+    if (feature === 'stayz') { await rpc('stayz_save_property', { p_id: lid, p_business: biz.id, p_fields: v, p_submit: false }); return lid; }
     await q(supabase.from('listings').update(row()).eq('id', lid));
     if (status === 'draft') {
       const qty = v.track === false || v.qty === '' || v.qty == null ? null : Math.trunc(Number(v.qty));
@@ -712,7 +718,7 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
       } else {
         const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (!perm.granted) { onToast('Allow photo access to add pictures'); return; }
-        const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsMultipleSelection: room > 1, selectionLimit: room, quality: 1 });
+        const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: room > 1, selectionLimit: room, quality: 1 });
         if (r.canceled) return;
         assets = r.assets.slice(0, room).map((a: any) => ({ uri: a.uri, mime: 'image/jpeg', w: a.width }));
       }
@@ -747,7 +753,7 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
     } catch (e) { onToast(errText(e)); }
     finally { setUp(u => ({ ...u, [f.k]: 0 })); }
   };
-  const removeAsset = async (f: Fld, path: string) => { await supabase.storage.from(f.priv ? 'business-docs' : 'listing-photos').remove([path]); set(f.k, (v[f.k] as string[]).filter(p => p !== path)); };
+  const removeAsset = async (f: Fld, path: string) => { if(feature!=='stayz'){const {error}=await supabase.storage.from(f.priv ? 'business-docs' : 'listing-photos').remove([path]);if(error){onToast('Could not remove this file. Try again.');return;}} set(f.k, (v[f.k] as string[]).filter(p => p !== path)); };
   const moveAsset = (f: Fld, i: number, d: number) => { const a = [...(v[f.k] as string[])], j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; set(f.k, a); };
 
   const visible = (f: Fld) => !f.when || f.when(v);
@@ -837,7 +843,7 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
     setBusy(true);
     try {
       const lid = await save();
-      const r = await rpc<string>('publish_listing', { p_listing: lid });
+      const r = feature === 'stayz' ? (await rpc('stayz_save_property', { p_id: lid, p_business: biz.id, p_fields: v, p_submit: true }), 'in_review') : await rpc<string>('publish_listing', { p_listing: lid });
       onDone(r === 'in_review' ? 'Submitted for review' : status === 'paused' ? 'Changes saved' : 'Published');
     } catch (x) { onToast(errText(x)); } finally { setBusy(false); }
   };

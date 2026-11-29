@@ -41,3 +41,10 @@ verify_jwt = false
 
 [functions.goodies-delivery-quote]
 verify_jwt = true
+
+
+
+
+
+[functions.stayz-maintenance]
+verify_jwt = true
