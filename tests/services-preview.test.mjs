@@ -24,4 +24,4 @@ assert.ok(!validRange({...f,min:'30'},'jobs'));
 assert.ok(validRange({...f,min:'30',period:'hour'},'jobs'));
 assert.ok(match(j,{...f,employerVerified:true}));
 assert.ok(!match(rows.find(r=>r.id==='jobs-2'),{...f,employerVerified:true}));
-console.log('Services V6 fixtures: 21 assertions passed');
+console.log('Services V6 fixtures: fixture assertions passed');
