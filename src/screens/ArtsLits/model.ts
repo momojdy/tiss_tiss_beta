@@ -1,5 +1,5 @@
 import { BOOKS, catalog, creators, exhibitions, floors, future, museums, works } from './catalog';
-import { previewRouteTitle } from './homeRegistry';
+import { previewRouteTitle, discovery, isExpandableDiscovery } from './homeRegistry';
 export type Profile = 'returning' | 'new' | 'reader' | 'collector' | 'museum' | 'member' | 'comics';
 export type Connection = 'live' | 'loading' | 'offline' | 'error' | 'empty';
 export type Language = 'normal' | 'long';
@@ -67,5 +67,18 @@ export const destinations: Record<string,readonly string[]> = {
   'Image credits':['V8: 19 original bundled visual files preserved byte-for-byte, with legacy source attribution and rights review pending (assets-manifest.json). V10/V10.1: 19 original design illustrations, including the revised Ochre and form still life; no third-party images used in these illustrations (v10-assets-manifest.json). All are design references, not actual listings, venue or creator photographs. Production licensing, accuracy and attribution review remain required. V10.2 includes Met Open Access painting derivatives: Wheat Field with Cypresses (436535) and The Dance Class (438817), public domain / CC0, copied from Openhall’s documented demo image sources. See v102-assets-manifest.json for origin, size and Git blob identity. V10.3 adds Cypresses (437980) and Boating (436947) from the same documented mirror; v103-assets-manifest.json records the sources. Direct Met downloads and institutional file verification are still required before production.'],
 };
 export function titleFor(id:string){return previewRouteTitle(id)??catalog.find(x=>x[0]===id)?.[1]??id;}
-export function searchCatalog(query:string){const records: [string,string][] = [...Object.keys(destinations).map(x=>[x,x] as [string,string]),...BOOKS.map(x=>[x[0],`${x[0]} · ${x[1]}`] as [string,string]),...works.map(x=>[x[0],`${x[0]} · ${x[1]}`] as [string,string]),...creators.map(x=>[x[0],`${x[0]} · ${x[1]}`] as [string,string]),...exhibitions.map(x=>[x[0],x[0]] as [string,string]),...future.map(x=>[x[0],x[0]] as [string,string]),...museums.map(x=>[x[0],x[0]] as [string,string]),...catalog.map(x=>[x[0],x[1]] as [string,string])];const q=query.trim().toLowerCase();const seen=new Set<string>();return records.filter(([id,label])=>label.toLowerCase().includes(q)&&!seen.has(id)&&!!seen.add(id));}
-export type PreviewPreferences={theme:Theme;saved:string[];reminders:string[];following:string[]};
+export function searchCatalog(query:string){const records: [string,string][] = [...Object.keys(destinations).map(x=>[x,x] as [string,string]),...discovery.flatMap(d=>d.items.filter(i=>i.editorialSource).map(i=>['Discovery: '+i.id,`${i.title} · ${i.caption}`] as [string,string])),...BOOKS.map(x=>[x[0],`${x[0]} · ${x[1]}`] as [string,string]),...works.map(x=>[x[0],`${x[0]} · ${x[1]}`] as [string,string]),...creators.map(x=>[x[0],`${x[0]} · ${x[1]}`] as [string,string]),...exhibitions.map(x=>[x[0],x[0]] as [string,string]),...future.map(x=>[x[0],x[0]] as [string,string]),...museums.map(x=>[x[0],x[0]] as [string,string]),...catalog.map(x=>[x[0],x[1]] as [string,string])];const q=query.trim().toLowerCase();const seen=new Set<string>();return records.filter(([id,label])=>label.toLowerCase().includes(q)&&!seen.has(id)&&!!seen.add(id));}
+export type HomePreferences={compact:boolean;expanded:Record<string,boolean>;category:Category;recentSections:string[]};
+export const defaultHomePreferences:HomePreferences={compact:false,expanded:{},category:'All',recentSections:[]};
+export function normalizeHomePreferences(value:unknown):HomePreferences{
+ const v=value&&typeof value==='object'?value as Partial<HomePreferences>:{};
+ const expanded:Record<string,boolean>={};
+ for(const id of Object.keys(v.expanded&&typeof v.expanded==='object'?v.expanded:{}))if(isExpandableDiscovery(id)&&typeof v.expanded?.[id]==='boolean')expanded[id]=v.expanded[id];
+ const recentSections=Array.isArray(v.recentSections)?[...new Set(v.recentSections.filter(id=>typeof id==='string'&&discovery.some(d=>d.id===id)))].slice(0,12):[];
+ return {compact:v.compact===true,expanded,category:categories.includes(v.category as Category)?v.category as Category:'All',recentSections};
+}
+export function rememberDiscovery(home:HomePreferences,id:string):HomePreferences{
+ if(!discovery.some(d=>d.id===id)||home.recentSections[0]===id)return home;
+ return {...home,recentSections:[id,...home.recentSections.filter(v=>v!==id)].slice(0,12)};
+}
+export type PreviewPreferences={theme:Theme;saved:string[];reminders:string[];following:string[];home?:HomePreferences};
