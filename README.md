@@ -66,3 +66,7 @@ Configure the environment values expected by `src/lib/supabase.ts`. The root `st
 ## Maintenance
 
 Legacy standalone Stayz screens and helpers at the repository root were removed because the active Stayz implementation now lives under `src/screens/Stayz` and is entered through `src/features/stayz/StayzGuestScreen.tsx`. Keep the host app's root entry files, shared services, database scripts, and active feature code intact.
+
+## Services
+
+The [Services operating specification](src/screens/Services/README.md) records the V6 design, founder corrections, preview boundaries, historical commercial rules and remaining production gates. Development-only, not released.

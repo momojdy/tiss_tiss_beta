@@ -1,0 +1,27 @@
+// Run: node --experimental-strip-types tests/services-preview.test.mjs
+import assert from 'node:assert/strict';
+import {rows,categories,initialFilter,matches,validRange,near} from '../src/screens/Services/model.ts';
+const f=initialFilter(),loc='Pétion-Ville, Haiti',match=(r,filter=f,remote=false)=>matches(r,filter,loc,10,remote);
+assert.equal(categories.length,12);
+assert.equal(rows.length,16);
+assert.equal(rows.filter(r=>r.kind==='services').length,4);
+assert.equal(rows.filter(r=>r.kind==='professionals').length,3);
+assert.equal(rows.filter(r=>r.kind==='jobs').length,3);
+assert.ok(near(loc,'Port-au-Prince, Haiti',10));
+assert.ok(!near(loc,'Cap-Haïtien, Haiti',50));
+assert.ok(match(rows.find(r=>r.id==='services-0'),{...f,credentials:true}));
+assert.ok(match(rows.find(r=>r.id==='services-1'),{...f,credentials:true}));
+assert.ok(!match(rows.find(r=>r.id==='services-2'),{...f,credentials:true}));
+assert.ok(!match(rows.find(r=>r.id==='services-1'),f,true));
+assert.ok(match(rows.find(r=>r.id==='services-0'),f,true));
+const j=rows.find(r=>r.id==='jobs-0');
+assert.ok(match(j,{...f,period:'month',min:'600',max:'650'}));
+assert.ok(!match(j,{...f,period:'hour',min:'30'}));
+assert.ok(!match(j,{...f,min:'400'}));
+assert.ok(!validRange({...f,min:'20',max:'10'},'services'));
+assert.ok(!validRange({...f,min:'-1'},'services'));
+assert.ok(!validRange({...f,min:'30'},'jobs'));
+assert.ok(validRange({...f,min:'30',period:'hour'},'jobs'));
+assert.ok(match(j,{...f,employerVerified:true}));
+assert.ok(!match(rows.find(r=>r.id==='jobs-2'),{...f,employerVerified:true}));
+console.log('Services V6 fixtures: 21 assertions passed');
