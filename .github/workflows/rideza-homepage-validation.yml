@@ -1,0 +1,56 @@
+name: Rideza homepage validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/screens/Rideza/**'
+      - 'src/shared/quickMenu/**'
+      - 'src/screens/Main/mainHomeScreen.tsx'
+      - 'App.tsx'
+      - 'tests/rideza-homepage.test.cjs'
+      - 'scripts/check-rideza-browser.cjs'
+      - 'package*.json'
+      - '.github/workflows/rideza-homepage-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - name: Rideza source contracts and asset tests
+        run: node tests/rideza-homepage.test.cjs
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: Isolated native-component web export (no production entry change)
+        run: |
+          cp index.ts /tmp/rideza-original-index.ts
+          cat > index.ts <<'EOF'
+          import React from 'react';
+          import {registerRootComponent} from 'expo';
+          import {SafeAreaProvider} from 'react-native-safe-area-context';
+          import RidezaHomeScreen from './src/screens/Rideza/RidezaHomeScreen';
+          const inbox={notifications:0,messages:0,notificationColor:'#e34238',messageColor:'#e34238',status:'ready' as const,retry:()=>{}};
+          registerRootComponent(()=>React.createElement(SafeAreaProvider,null,React.createElement(RidezaHomeScreen,{onBack:()=>{},onUniversalAction:()=>{},inbox})));
+          EOF
+          npx expo export --platform web --output-dir /tmp/rideza-web-export
+          mv /tmp/rideza-original-index.ts index.ts
+      - name: Install browser test driver
+        run: npm install --prefix /tmp/rideza-browser --no-save --no-package-lock playwright@1.51.1
+      - name: React Native Web viewport and interaction smoke test
+        env:
+          NODE_PATH: /tmp/rideza-browser/node_modules
+        run: node scripts/check-rideza-browser.cjs /tmp/rideza-web-export /tmp/rideza-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rideza-web-preview-${{ github.sha }}
+          path: /tmp/rideza-evidence
+          if-no-files-found: warn
