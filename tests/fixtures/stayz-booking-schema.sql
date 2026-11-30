@@ -1,0 +1,54 @@
+-- Extend the isolated review fixture; never run these fixture files against a live database.
+create table auth.users(id uuid primary key);
+insert into auth.users select ('00000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid from generate_series(1,3)i;
+create table public.businesses(id uuid primary key);
+create table public.business_members(business_id uuid references public.businesses(id),user_id uuid references auth.users(id));
+insert into public.businesses values('00000000-0000-0000-0000-000000000020');
+insert into public.business_members values('00000000-0000-0000-0000-000000000020','00000000-0000-0000-0000-000000000003');
+create function public.is_business_member(p_business uuid) returns boolean language sql stable security definer set search_path='' as $$select exists(select 1 from public.business_members where business_id=p_business and user_id=auth.uid())$$;
+create table public.stayz_listings(id uuid primary key,business_id uuid references public.businesses(id),name text,published boolean,currency text,updated_at timestamptz default now(),hourly_price numeric,day_price numeric,overnight_price numeric,extended_price numeric,tax_percent numeric,cleaning_fee_percent numeric,location text,photos jsonb);
+insert into public.stayz_listings values('00000000-0000-0000-0000-000000000010','00000000-0000-0000-0000-000000000020','Test property',true,'USD',now(),10,50,100,500,10,2,'Haiti','[]');
+alter table public.stayz_reservations add column mode text;
+alter table public.stayz_reservations add column start_at timestamptz;
+alter table public.stayz_reservations add column guests integer;
+alter table public.stayz_reservations add column subtotal numeric;
+alter table public.stayz_reservations add column tax numeric;
+alter table public.stayz_reservations add column cleaning_fee numeric;
+alter table public.stayz_reservations add column discount numeric;
+alter table public.stayz_reservations add column total numeric;
+alter table public.stayz_reservations add column currency text;
+alter table public.stayz_reservations add column metadata jsonb default '{}';
+alter table public.stayz_reservations add column created_at timestamptz default now();
+alter table public.stayz_reservations add column updated_at timestamptz default now();
+alter table public.stayz_reservations alter column id set default gen_random_uuid();
+create table public.wallets(user_id uuid primary key,balance numeric,updated_at timestamptz default now());
+insert into public.wallets(user_id,balance) values('00000000-0000-0000-0000-000000000001',1000),('00000000-0000-0000-0000-000000000002',1000);
+create table public.wallet_transactions(id uuid primary key default gen_random_uuid(),user_id uuid,amount numeric,direction text,status text,description text,feature_name text,activity_type text,reference_id text,metadata jsonb);
+create table public.stayz_notices(id uuid primary key default gen_random_uuid(),user_id uuid,title text,body text,read boolean default false,created_at timestamptz default now());
+alter table public.stayz_notices enable row level security;
+create policy stayz_notices_own_all on public.stayz_notices for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
+grant select,insert,update,delete on public.stayz_notices to authenticated;
+create function public.stayz_booking(p_id uuid) returns jsonb language sql as $$select '{}'::jsonb$$;
+-- The production helper checks confirmed, active staff and server-managed grants.
+create function public.wantiss_has_permission(text,text) returns boolean language sql stable as $$select auth.uid()='00000000-0000-0000-0000-000000000003'::uuid$$;
+alter table public.stayz_listings add column type text;
+alter table public.businesses add column verification text default 'verified';
+alter table public.business_members add column role text default 'owner';
+alter table public.stayz_listings add column description text;
+alter table public.stayz_listings add column amenities jsonb default '[]';
+alter table public.stayz_listings add column rules jsonb default '{}';
+create function auth.jwt() returns jsonb language sql stable as $$select '{"iss":"https://ycbirmgppwavorwudlrv.supabase.co/auth/v1"}'::jsonb$$;
+insert into storage.buckets(id,name,public)values('listing-photos','listing-photos',true);
+alter table public.stayz_listings enable row level security;
+grant select on public.stayz_listings to anon,authenticated;
+create policy stayz_listings_published on public.stayz_listings for select to anon,authenticated using(published);
+create table public.stayz_threads(id uuid primary key default gen_random_uuid(),listing_id uuid references public.stayz_listings(id),user_id uuid references auth.users(id),title text,created_at timestamptz default now(),updated_at timestamptz default now());
+create table public.stayz_thread_messages(id uuid primary key default gen_random_uuid(),thread_id uuid references public.stayz_threads(id),user_id uuid references auth.users(id),body text,created_at timestamptz default now());
+alter table public.stayz_threads enable row level security;
+alter table public.stayz_thread_messages enable row level security;
+create function public.stayz_send_message(p_thread uuid,p_body text) returns jsonb language sql as $$select '{}'::jsonb$$;
+
+alter table public.stayz_listings add column host_fee_percent numeric default 9;
+alter table public.businesses add column payout_ready boolean default true;
+
+create role service_role;

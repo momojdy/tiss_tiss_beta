@@ -18,7 +18,6 @@ export type RootStackParamList = {
   Reviews: { id: string };
   Checkout: { id: string };
   PaymentMethods: undefined;
-  AddCard: undefined;
   Processing: { id: string };
   Confirmation: { id: string };
   Insufficient: { needed: number; listingId: string };

@@ -70,7 +70,7 @@ export const StayzPropertyCard = ({ listing: l, search, onPress, compact }: Prop
           <StayzTxt bold>{money(sp.amount)}</StayzTxt>
           <StayzTxt sub v="small">
             {' '}
-            / {sp.unit} · tax included
+            / {sp.unit} · taxes and fees at checkout
           </StayzTxt>
         </StayzTxt>
       </View>

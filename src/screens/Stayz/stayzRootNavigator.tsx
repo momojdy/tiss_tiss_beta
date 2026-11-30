@@ -9,7 +9,6 @@ import { StayzPhotosScreen } from './stayzPhotosScreen';
 import { StayzReviewsScreen } from './stayzReviewsScreen';
 import { StayzCheckoutScreen } from './stayzCheckoutScreen';
 import { StayzPaymentMethodsScreen } from './stayzPaymentMethodsScreen';
-import { StayzAddCardScreen } from './stayzAddCardScreen';
 import { StayzProcessingScreen } from './stayzProcessingScreen';
 import { StayzConfirmationScreen } from './stayzConfirmationScreen';
 import { StayzInsufficientBalanceScreen } from './stayzInsufficientBalanceScreen';
@@ -35,7 +34,6 @@ export const StayzRootNavigator = () => (
     <Stack.Screen name="Reviews" component={StayzReviewsScreen} />
     <Stack.Screen name="Checkout" component={StayzCheckoutScreen} />
     <Stack.Screen name="PaymentMethods" component={StayzPaymentMethodsScreen} />
-    <Stack.Screen name="AddCard" component={StayzAddCardScreen} />
     <Stack.Screen name="Processing" component={StayzProcessingScreen} options={{ gestureEnabled: false }} />
     <Stack.Screen name="Confirmation" component={StayzConfirmationScreen} options={{ gestureEnabled: false }} />
     <Stack.Screen name="Insufficient" component={StayzInsufficientBalanceScreen} />
@@ -44,7 +42,7 @@ export const StayzRootNavigator = () => (
     <Stack.Screen name="ChangeRequest" component={StayzChangeRequestScreen} />
     <Stack.Screen name="ExtendStay" component={StayzExtendStayScreen} />
     <Stack.Screen name="WriteReview" component={StayzWriteReviewScreen} />
-    <Stack.Screen name="Chat" component={StayzChatScreen} />
+    <Stack.Screen name="Chat" component={StayzChatScreen} getId={({params})=>params.id} />
     <Stack.Screen name="Notifications" component={StayzNotificationsScreen} />
     <Stack.Screen name="Help" component={StayzHelpScreen} />
     <Stack.Screen name="Currency" component={StayzCurrencyScreen} />

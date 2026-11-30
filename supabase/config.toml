@@ -57,3 +57,7 @@ verify_jwt = false
 # The private scheduled-worker token is validated before claiming any delivery.
 [functions.process-goodies-push-notifications]
 verify_jwt = false
+
+# Gateway JWT plus internal Vault-token authorization for the scheduled worker.
+[functions.stayz-maintenance]
+verify_jwt = true

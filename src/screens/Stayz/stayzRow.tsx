@@ -5,6 +5,8 @@ import { useStayzTheme } from './stayzThemeContext';
 import { StayzTxt } from './stayzTxt';
 
 interface Props {
+  labelKey?: string;
+  subKey?: string;
   icon?: keyof typeof Ionicons.glyphMap;
   label: string;
   value?: string;
@@ -15,7 +17,7 @@ interface Props {
   chevron?: boolean;
 }
 
-export const StayzRow = ({ icon, label, value, sub, onPress, right, danger, chevron = true }: Props) => {
+export const StayzRow = ({ icon, label, labelKey, value, sub, subKey, onPress, right, danger, chevron = true }: Props) => {
   const { colors } = useStayzTheme();
   const body = (
     <View style={styles.row}>
@@ -25,11 +27,11 @@ export const StayzRow = ({ icon, label, value, sub, onPress, right, danger, chev
         </View>
       ) : null}
       <View style={{ flex: 1 }}>
-        <StayzTxt v="h3" color={danger ? colors.danger : undefined}>
+        <StayzTxt cmsKey={labelKey} v="h3" color={danger ? colors.danger : undefined}>
           {label}
         </StayzTxt>
         {sub ? (
-          <StayzTxt v="small" sub>
+          <StayzTxt cmsKey={subKey} v="small" sub>
             {sub}
           </StayzTxt>
         ) : null}

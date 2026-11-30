@@ -1,90 +1,37 @@
-import React, { useState } from 'react';
-import { View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { StayzButton } from './stayzButton';
-import { StayzCard } from './stayzCard';
-import { StayzPaymentIcon } from './stayzPaymentIcon';
-import { StayzRow } from './stayzRow';
-import { StayzScreen } from './stayzScreen';
-import { StayzErrorView, StayzSkeleton } from './stayzStates';
-import { StayzStepper } from './stayzStepper';
-import { StayzTxt } from './stayzTxt';
-import { useStayzAsync } from './stayzUseAsync';
-import { extensionUnit } from './stayzPricing';
-import { RootProps, RootStackParamList } from './stayzNavigationTypes';
-import { useStayzApi } from './stayzApiContext';
-import { useStayzDraft } from './stayzDraftContext';
-import { useStayzSettings } from './stayzSettingsContext';
-import { useStayzTheme } from './stayzThemeContext';
-
-type Nav = NativeStackNavigationProp<RootStackParamList>;
-
-export const StayzExtendStayScreen = ({ route }: RootProps<'ExtendStay'>) => {
-  const nav = useNavigation<Nav>();
-  const { colors } = useStayzTheme();
-  const api = useStayzApi();
-  const { money } = useStayzSettings();
-  const { draft } = useStayzDraft();
-  const booking = useStayzAsync(() => api.getBooking(route.params.id), [api, route.params.id]);
-  const methods = useStayzAsync(() => api.listPaymentMethods(), [api]);
-  const wallet = useStayzAsync(() => api.walletBalance(), [api]);
-  const [units, setUnits] = useState(1);
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState('');
-  const b = booking.data;
-
-  if (booking.loading || methods.loading) return <StayzScreen title="Extend your stay"><StayzSkeleton height={220} radius={18} /></StayzScreen>;
-  if (booking.error || !b) return <StayzScreen title="Extend your stay"><StayzErrorView message={booking.error ?? undefined} onRetry={booking.reload} /></StayzScreen>;
-
-  const unit = extensionUnit(b.mode);
-  const price = Math.round((b.extPrice ?? 0) * units * 100) / 100;
-  const method = (methods.data ?? []).find(m => m.id === draft.methodId) ?? (methods.data ?? [])[0];
-  const low = method?.kind === 'wallet' && (wallet.data ?? 0) < price;
-  const max = unit === 'hour' ? 8 : 30;
-
-  const send = async () => {
-    if (!method) return;
-    setBusy(true);
-    setFailed('');
-    try {
-      await api.requestExtension(b.id, units, price, method.id);
-      nav.goBack();
-    } catch (e) {
-      setFailed(e instanceof Error && e.message === 'insufficient_balance' ? 'Your Wallet balance is too low.' : 'The request could not be sent. You have not been charged.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <StayzScreen
-      title="Extend your stay"
-      footer={
-        <View style={{ gap: 8 }}>
-          {failed ? <StayzTxt color={colors.danger}>{failed}</StayzTxt> : null}
-          {low ? <StayzTxt color={colors.danger} v="small">Your Wallet balance ({money(wallet.data ?? 0)}) is lower than the extension price.</StayzTxt> : null}
-          <StayzButton title={`Request and pay ${money(price)}`} onPress={low ? () => nav.navigate('PaymentMethods') : send} loading={busy} />
-        </View>
-      }>
-      <StayzCard style={{ gap: 12 }}>
-        <StayzTxt v="h2">{b.title}</StayzTxt>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View>
-            <StayzTxt v="h3">Extra {unit}s</StayzTxt>
-            <StayzTxt v="small" sub>
-              {money(b.extPrice ?? 0)} per {unit}, tax included
-            </StayzTxt>
-          </View>
-          <StayzStepper value={units} min={1} max={max} onChange={setUnits} />
-        </View>
-      </StayzCard>
-      <StayzCard>
-        {method ? <StayzRow label={method.detail ? `${method.label} ${method.detail}` : method.label} sub={method.kind === 'wallet' ? `Balance ${money(wallet.data ?? 0)}` : undefined} onPress={() => nav.navigate('PaymentMethods')} right={<StayzPaymentIcon method={method} />} /> : null}
-      </StayzCard>
-      <StayzTxt v="small" sub>
-        This is a request. The property confirms it if the room is available. If it is declined you are refunded within 14 business days. Payment is made online.
-      </StayzTxt>
-    </StayzScreen>
-  );
+import React,{useState}from 'react';
+import {View}from 'react-native';
+import {useNavigation}from '@react-navigation/native';
+import {StayzButton}from './stayzButton';
+import {StayzCard}from './stayzCard';
+import {StayzScreen}from './stayzScreen';
+import {StayzErrorView,StayzSkeleton}from './stayzStates';
+import {StayzStepper}from './stayzStepper';
+import {StayzTxt}from './stayzTxt';
+import {StayzPriceBreakdown}from './stayzPriceBreakdown';
+import {useStayzAsync}from './stayzUseAsync';
+import {canExtend}from './stayzBooking';
+import {fmtDateTime}from './stayzDates';
+import {RootProps}from './stayzNavigationTypes';
+import {useStayzApi}from './stayzApiContext';
+import {useStayzHost}from './stayzHostContext';
+import {useStayzSettings}from './stayzSettingsContext';
+import {useStayzTheme}from './stayzThemeContext';
+export const StayzExtendStayScreen=({route}:RootProps<'ExtendStay'>)=>{
+ const nav=useNavigation(),api=useStayzApi(),host=useStayzHost(),{money}=useStayzSettings(),{colors}=useStayzTheme();
+ const booking=useStayzAsync(()=>api.getBooking(route.params.id),[api,route.params.id]),b=booking.data;
+ const wallet=useStayzAsync(()=>api.walletBalance(),[api]);const[units,setUnits]=useState(1),[busy,setBusy]=useState(false),[failure,setFailure]=useState('');
+ const available=!!b&&canExtend(b);
+ const quote=useStayzAsync(()=>b&&available?api.prepareExtensionQuote(b.id,units):Promise.resolve(null),[api,b?.id,available,units]);
+ if(booking.loading)return <StayzScreen title="Extend your stay" titleKey="stayz.ExtendStay.title.2e7dc6054fcf"><StayzSkeleton height={220}/></StayzScreen>;
+ if(booking.error||!b)return <StayzScreen title="Extend your stay" titleKey="stayz.ExtendStay.title.2e7dc6054fcf"><StayzErrorView onRetry={booking.reload}/></StayzScreen>;
+ const low=!!quote.data&&wallet.data!==null&&wallet.data<quote.data.total;
+ const send=async()=>{if(!quote.data||busy)return;setBusy(true);setFailure('');try{await api.requestExtension(b.id,units,quote.data.total,'wallet',quote.data.id);nav.goBack()}catch{setFailure('The request could not be confirmed. Check your booking before trying again.');booking.reload();quote.reload()}finally{setBusy(false)}};
+ return <StayzScreen title="Extend your stay" footer={<View style={{gap:8}}>{failure?<StayzTxt color={colors.danger}>{failure}</StayzTxt>:null}{low?<StayzButton title="Top up Wallet" onPress={host.onOpenWallet} cmsKey="stayz.ExtendStay.title.0baea7ea2a2d"/>:<StayzButton title={quote.data?`Request extension · ${money(quote.data.total)}`:'Request extension'} onPress={send} loading={busy} disabled={!available||!quote.data||quote.loading||!!quote.error||wallet.loading||!!wallet.error}/>}</View>} titleKey="stayz.ExtendStay.title.2e7dc6054fcf">
+  <StayzTxt v="h2">{b.title}</StayzTxt>
+  <StayzTxt sub cmsKey="stayz.ExtendStay.text.2fe80f0a9ba9">Charged to Wallet only if the property approves.</StayzTxt>
+  {!available?<StayzTxt>{b.extension?.status==='pending'?'Your extension request is awaiting the property.':'An extension is not available for this booking.'}</StayzTxt>:null}
+  <StayzCard><StayzTxt v="h3">Extra {b.mode==='hourly'?'hours':'nights'}</StayzTxt><StayzStepper value={units} min={1} max={b.mode==='hourly'?8:30} onChange={setUnits}/></StayzCard>
+  {wallet.error?<StayzErrorView onRetry={wallet.reload}/>:wallet.loading?<StayzSkeleton height={30}/>:<StayzTxt sub>Wallet · {money(wallet.data??0)}</StayzTxt>}
+  {quote.loading?<StayzSkeleton height={140}/>:quote.error?<StayzErrorView onRetry={quote.reload}/>:quote.data?<StayzCard><StayzPriceBreakdown quote={quote.data}/><StayzTxt sub>Charged in USD · ${quote.data.total.toFixed(2)}</StayzTxt>{quote.data.newEnd?<StayzTxt>New check-out: {fmtDateTime(quote.data.newEnd,b.timeZone)}</StayzTxt>:null}</StayzCard>:null}
+ </StayzScreen>;
 };

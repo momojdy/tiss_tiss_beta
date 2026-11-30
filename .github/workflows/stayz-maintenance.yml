@@ -1,0 +1,25 @@
+name: Stayz maintenance
+on:
+  # Main Supabase Cron runs maintenance every 15 minutes. This is manual recovery only.
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: stayz-maintenance
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - name: Expire unaccepted requests and clean abandoned uploads
+        env:
+          STAYZ_PROJECT_URL: ${{ secrets.SUPABASE_URL }}
+          STAYZ_SERVER_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          test -n "$STAYZ_PROJECT_URL"
+          test -n "$STAYZ_SERVER_KEY"
+          curl --fail --silent --show-error --retry 2 --max-time 90 \
+            --request POST \
+            --header "Authorization: Bearer $STAYZ_SERVER_KEY" \
+            "$STAYZ_PROJECT_URL/functions/v1/stayz-maintenance"

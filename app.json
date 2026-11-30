@@ -63,7 +63,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Wantiss uses your location while you are online and during active Goodies deliveries.",
+          "locationWhenInUsePermission": "Wantiss uses your location to find nearby stays and places, and during active Goodies deliveries.",
           "locationAlwaysAndWhenInUsePermission": "Wantiss shares your live location with the customer only during an active Goodies delivery, including when the app is in the background. Sharing stops when the delivery ends.",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": true

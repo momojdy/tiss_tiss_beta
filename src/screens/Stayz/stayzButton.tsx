@@ -6,6 +6,7 @@ import { BRAND_ACCENT } from './stayzColors';
 import { StayzTxt } from './stayzTxt';
 
 interface Props {
+  cmsKey?: string;
   title: string;
   onPress: () => void;
   kind?: 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -16,7 +17,7 @@ interface Props {
   small?: boolean;
 }
 
-export const StayzButton = ({ title, onPress, kind = 'primary', loading, disabled, icon, style, small }: Props) => {
+export const StayzButton = ({ title, cmsKey, onPress, kind = 'primary', loading, disabled, icon, style, small }: Props) => {
   const { colors } = useStayzTheme();
   const bg = kind === 'primary' ? BRAND_ACCENT : kind === 'danger' ? colors.dangerSoft : kind === 'secondary' ? colors.card : 'transparent';
   const fg = kind === 'primary' ? colors.onBrand : kind === 'danger' ? colors.danger : colors.text;
@@ -25,6 +26,8 @@ export const StayzButton = ({ title, onPress, kind = 'primary', loading, disable
   return (
     <Pressable
       accessibilityRole="button"
+      disabled={!!off}
+      aria-disabled={!!off}
       accessibilityState={{ disabled: !!off }}
       onPress={off ? undefined : onPress}
       style={({ pressed }) => [styles.btn, small && styles.small, { backgroundColor: bg, borderColor: border, opacity: off ? 0.5 : pressed ? 0.85 : 1 }, style]}>
@@ -33,7 +36,7 @@ export const StayzButton = ({ title, onPress, kind = 'primary', loading, disable
       ) : (
         <View style={styles.inner}>
           {icon ? <Ionicons name={icon} size={18} color={fg} /> : null}
-          <StayzTxt v="h3" color={fg}>
+          <StayzTxt cmsKey={cmsKey} v="h3" color={fg}>
             {title}
           </StayzTxt>
         </View>

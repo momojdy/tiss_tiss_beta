@@ -17,6 +17,11 @@ export const StayzPhotoSlot = ({ uri, source, style, icon = 'image-outline' }: P
   const pulse = useRef(new Animated.Value(0.5)).current;
 
   useEffect(() => {
+    setOk(true);
+    setLoaded(false);
+  }, [uri, source]);
+
+  useEffect(() => {
     if (loaded || (!uri && !source) || !ok) return;
     const loop = Animated.loop(
       Animated.sequence([
@@ -41,7 +46,7 @@ export const StayzPhotoSlot = ({ uri, source, style, icon = 'image-outline' }: P
           style={source
             ? { width: '100%', height: '100%', opacity: loaded ? 1 : 0 }
             : [StyleSheet.absoluteFill, { opacity: loaded ? 1 : 0 }]}
-          resizeMode="stretch"
+          resizeMode="cover"
           onLoad={() => setLoaded(true)}
           onError={() => setOk(false)}
         />

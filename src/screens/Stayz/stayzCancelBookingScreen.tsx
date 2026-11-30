@@ -23,8 +23,8 @@ export const StayzCancelBookingScreen = ({ route }: RootProps<'CancelBooking'>) 
   const [failed, setFailed] = useState('');
   const [done, setDone] = useState<{ amount: number } | null>(null);
 
-  if (loading) return <StayzScreen title="Cancel booking"><StayzSkeleton height={160} radius={18} /></StayzScreen>;
-  if (error || !b) return <StayzScreen title="Cancel booking"><StayzErrorView message={error ?? undefined} onRetry={reload} /></StayzScreen>;
+  if (loading) return <StayzScreen title="Cancel booking" titleKey="stayz.CancelBooking.title.cb33063ef51e"><StayzSkeleton height={160} radius={18} /></StayzScreen>;
+  if (error || !b) return <StayzScreen title="Cancel booking" titleKey="stayz.CancelBooking.title.cb33063ef51e"><StayzErrorView message={error ?? undefined} onRetry={reload} /></StayzScreen>;
 
   const r = refundFor(b);
 
@@ -46,10 +46,10 @@ export const StayzCancelBookingScreen = ({ route }: RootProps<'CancelBooking'>) 
       <StayzScreen
         back={false}
         title="Booking cancelled"
-        footer={<StayzButton title="Done" onPress={() => nav.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'Tabs' }] }))} />}>
+        footer={<StayzButton title="Done" onPress={() => nav.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'Tabs' }] }))} cmsKey="stayz.CancelBooking.title.11a6767d5674" />} titleKey="stayz.CancelBooking.title.b56846bb5e23">
         <StayzCard style={{ gap: 8, backgroundColor: done.amount > 0 ? colors.tealSoft : colors.card }}>
           <StayzTxt v="h2">{done.amount > 0 ? `Refund of ${money(done.amount)}` : 'No refund'}</StayzTxt>
-          <StayzTxt sub>{done.amount > 0 ? `Refunds are paid to ${b.paymentLabel} within 14 business days.` : 'This booking was cancelled outside the free cancellation window.'}</StayzTxt>
+          <StayzTxt sub>{done.amount > 0 ? 'Returned to your Wantiss Wallet.' : 'No refund applies under this booking’s policy.'}</StayzTxt>
         </StayzCard>
       </StayzScreen>
     );
@@ -60,19 +60,19 @@ export const StayzCancelBookingScreen = ({ route }: RootProps<'CancelBooking'>) 
       footer={
         <View style={{ gap: 10 }}>
           {failed ? <StayzTxt color={colors.danger}>{failed}</StayzTxt> : null}
-          <StayzButton title="Cancel this booking" kind="danger" onPress={confirm} loading={busy} />
-          <StayzButton title="Keep booking" kind="secondary" onPress={() => nav.goBack()} />
+          <StayzButton title="Cancel this booking" kind="danger" onPress={confirm} loading={busy} cmsKey="stayz.CancelBooking.title.e77684c94670" />
+          <StayzButton title="Keep booking" kind="secondary" onPress={() => nav.goBack()} cmsKey="stayz.CancelBooking.title.a21cf13de424" />
         </View>
-      }>
+      } titleKey="stayz.CancelBooking.title.cb33063ef51e">
       <StayzCard style={{ gap: 6 }}>
         <StayzTxt v="h2">{b.title}</StayzTxt>
         <StayzTxt sub>{policyText(b)}</StayzTxt>
       </StayzCard>
       <StayzCard style={{ gap: 6, backgroundColor: r.amount > 0 ? colors.tealSoft : colors.dangerSoft }}>
         <StayzTxt v="h3">{r.amount > 0 ? `You will be refunded ${money(r.amount)}${r.pct < 100 ? ` (${r.pct}%)` : ''}` : 'You will not be refunded'}</StayzTxt>
-        <StayzTxt sub>Refunds arrive within 14 business days.</StayzTxt>
+        <StayzTxt sub cmsKey="stayz.CancelBooking.text.ccea0a60dba2">Eligible refunds return to your Wantiss Wallet.</StayzTxt>
       </StayzCard>
-      <StayzTxt v="small" sub>
+      <StayzTxt v="small" sub cmsKey="stayz.CancelBooking.text.350cda99ecd0">
         No-shows are not refunded. Leaving early is up to the property and is not refundable.
       </StayzTxt>
     </StayzScreen>

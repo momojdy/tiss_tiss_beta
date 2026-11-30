@@ -1,8 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import {useFocusEffect} from '@react-navigation/native';
+import {mergeStayzMessages} from './stayzMessageMerge';
 import { Ionicons } from '@expo/vector-icons';
 import { StayzScreen } from './stayzScreen';
-import { StayzErrorView, StayzStateView } from './stayzStates';
+import { StayzErrorView, StayzStateView, StayzSkeleton } from './stayzStates';
 import { StayzTxt } from './stayzTxt';
 import { fmtTime } from './stayzDates';
 import { RootProps } from './stayzNavigationTypes';
@@ -16,36 +18,49 @@ export const StayzChatScreen = ({ route }: RootProps<'Chat'>) => {
   const api = useStayzApi();
   const [items, setItems] = useState<ChatMessage[]>([]);
   const [error, setError] = useState('');
+  const [sendError,setSendError] = useState('');
+  const generation=useRef(0);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
+  const [loading, setLoading] = useState(true);
   const list = useRef<FlatList<ChatMessage>>(null);
+  const nonce = useRef<string | null>(null);
 
   const load = useCallback(async () => {
+    const current=generation.current;
     try {
-      setItems(await api.listMessages(id));
+      const incoming=await api.listMessages(id);
+      if(current!==generation.current)return;
+      setItems(previous=>mergeStayzMessages(previous,incoming));
       setError('');
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Messages could not be loaded');
+    } catch {
+      if(current===generation.current)setError('Messages could not be loaded');
+    } finally {
+      if(current===generation.current)setLoading(false);
     }
   }, [api, id]);
 
-  useEffect(() => {
-    load();
-    const t = setInterval(load, 8000);
-    return () => clearInterval(t);
-  }, [load]);
+  useFocusEffect(useCallback(() => {
+    generation.current++;
+    void load();
+    const timer=setInterval(()=>void load(),8000);
+    return()=>{generation.current++;clearInterval(timer);};
+  },[load]));
 
   const send = async () => {
     const body = text.trim();
     if (!body || sending) return;
     setSending(true);
+    setSendError('');
+    nonce.current ??= `${Date.now()}-${Math.random().toString(36).slice(2).padEnd(12, '0')}`;
     try {
-      const m = await api.sendMessage(id, body);
-      setItems(prev => [...prev, m]);
+      const m = await api.sendMessage(id, body, nonce.current);
+      setItems(prev => mergeStayzMessages(prev,[m]));
       setText('');
+      nonce.current = null;
       setTimeout(() => list.current?.scrollToEnd({ animated: true }), 50);
     } catch {
-      setError('Your message could not be sent');
+      setSendError('Your message could not be confirmed. Retry to check the same message.');
     } finally {
       setSending(false);
     }
@@ -54,10 +69,10 @@ export const StayzChatScreen = ({ route }: RootProps<'Chat'>) => {
   return (
     <StayzScreen title={title} scroll={false}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}>
-        {error && items.length === 0 ? (
+        {loading ? <StayzSkeleton height={160} radius={18} /> : error && items.length === 0 ? (
           <StayzErrorView message={error} onRetry={load} />
         ) : items.length === 0 ? (
-          <StayzStateView icon="chatbubble-ellipses-outline" title="Start the conversation" body="Ask the property about check-in, parking or anything else." />
+          <StayzStateView icon="chatbubble-ellipses-outline" title="Start the conversation" body="Ask the property about check-in, parking or anything else." bodyKey="stayz.Chat.body.adcd8250dede" titleKey="stayz.Chat.title.e5e09a778387" />
         ) : (
           <FlatList
             ref={list}
@@ -75,8 +90,10 @@ export const StayzChatScreen = ({ route }: RootProps<'Chat'>) => {
             )}
           />
         )}
+        {sendError ? <StayzTxt color={colors.danger}>{sendError}</StayzTxt> : null}
+        {error && items.length > 0 ? <StayzTxt color={colors.danger}>{error}</StayzTxt> : null}
         <View style={[styles.bar, { backgroundColor: colors.card, borderTopColor: colors.line }]}>
-          <TextInput value={text} onChangeText={setText} placeholder="Message" placeholderTextColor={colors.sub} multiline style={[styles.input, { backgroundColor: colors.chip, color: colors.text }]} />
+          <TextInput value={text} editable={!sending} maxLength={2000} onChangeText={value => { nonce.current = null; setText(value); }} placeholder="Message" placeholderTextColor={colors.sub} multiline style={[styles.input, { backgroundColor: colors.chip, color: colors.text }]} />
           <Pressable accessibilityLabel="Send" onPress={send} disabled={!text.trim() || sending} style={[styles.send, { backgroundColor: colors.brand, opacity: text.trim() ? 1 : 0.4 }]}>
             <Ionicons name="send" size={18} color={colors.onBrand} />
           </Pressable>

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import MapView, { Marker, Region } from 'react-native-maps';
+import MapView, { Marker, Region, StayzMapHandle } from './stayzMap';
 import { startingPrice } from './stayzPricing';
 import { useStayzSearch } from './stayzSearchContext';
 import { useStayzSettings } from './stayzSettingsContext';
@@ -8,6 +8,8 @@ import { useStayzTheme } from './stayzThemeContext';
 import { Listing } from './stayzTypes';
 import { StayzPropertyCard } from './stayzPropertyCard';
 import { StayzTxt } from './stayzTxt';
+import { hasCoordinates } from './stayzCoordinates';
+import { StayzStateView } from './stayzStates';
 
 interface Props {
   listings: Listing[];
@@ -16,7 +18,7 @@ interface Props {
 
 const regionFor = (list: Listing[], place: { lat: number; lng: number } | null): Region => {
   const pts = list.map(l => ({ lat: l.lat, lng: l.lng }));
-  if (place) pts.push(place);
+  if (place && hasCoordinates(place)) pts.push(place);
   if (!pts.length) return { latitude: 18.9712, longitude: -72.2852, latitudeDelta: 3, longitudeDelta: 3 };
   const lats = pts.map(p => p.lat);
   const lngs = pts.map(p => p.lng);
@@ -36,19 +38,22 @@ export const StayzResultsMap = ({ listings, onOpen }: Props) => {
   const { colors } = useStayzTheme();
   const { money } = useStayzSettings();
   const { search } = useStayzSearch();
-  const ref = useRef<MapView>(null);
+  const ref = useRef<StayzMapHandle>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const region = useMemo(() => regionFor(listings, search.place), [listings, search.place]);
+  const mapped = useMemo(() => listings.filter(hasCoordinates), [listings]);
+  const region = useMemo(() => regionFor(mapped, search.place), [mapped, search.place]);
   const current = listings.find(l => l.id === selected) ?? null;
 
   useEffect(() => {
     ref.current?.animateToRegion(region, 250);
   }, [region]);
 
+  if (!mapped.length) return <StayzStateView icon="map-outline" title="No property locations" body="Switch to the list to see available stays." bodyKey="stayz.ResultsMap.body.99262cf80d63" titleKey="stayz.ResultsMap.title.39f9aba3be47" />;
+
   return (
     <View style={styles.fill}>
       <MapView ref={ref} style={styles.fill} initialRegion={region} showsUserLocation showsMyLocationButton onPress={() => setSelected(null)}>
-        {listings.map(l => {
+        {mapped.map(l => {
           const sp = startingPrice(l, search.mode, search.hours, search.windowIndex);
           const on = l.id === selected;
           return (

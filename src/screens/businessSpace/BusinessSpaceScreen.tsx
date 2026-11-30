@@ -19,6 +19,8 @@ import {GOODIES_PUSH_RELEASED} from '../../services/goodiesPush';
 import { FX, FM, LIGHT, DARK, ThemeCtx, useTheme, useS, errText, Biz, Meta, Range, DEFAULT_RULES, presetRange, rpc, q, useQ, App, AppCtx, ArgCtx, useAct, Btn, Field, Skel, ErrBox, PanelSheet, ListingWizard } from "./BusinessSpaceShared";
 import { GoodiesToolsPage, GoodiesStorePage, GoodiesProductsPage, GoodiesBuilderEditPage, GoodiesRequestsPage, GoodiesReviewsPage } from "./BusinessSpaceGoodies";
 import { GoodiesOrdersPage } from "./BusinessSpaceGoodiesOrders";
+import { StayzMerchantPage } from './BusinessSpaceStayz';
+import { StayzMerchantChatPage } from './BusinessSpaceStayzChat';
 import { Home } from "./BusinessSpaceHomeScreen";
 import { ActionsPage, ActivityPage, ExplorePage, ChartsPage } from "./BusinessSpaceActivityScreens";
 import { FeaturePage, FeaturesPanel, OrdersPanel, ListingsPanel, PayoutsPanel } from "./BusinessSpaceMarketplaceScreens";
@@ -43,6 +45,8 @@ function withBusinessRequestTimeout<T>(request: PromiseLike<T>, label: string): 
 
 const BIZ_COLS = 'id,name,vendor_id,verification,payout_ready,is_live,created_at,description,phone,phone_country,email,website,address,city,country,delivery_modes,hours,logo_url,accept_scheduled_orders,scheduled_order_start_minutes,goodies_store_id';
 const PAGES: Record<string, () => React.ReactElement> = {
+  stayz: StayzMerchantPage,
+  stayzChat: StayzMerchantChatPage,
   feature: FeaturePage, explore: ExplorePage, charts: ChartsPage, actions: ActionsPage, activity: ActivityPage, messages: MessagesPage, conversation: ConversationPage,
   notifications: NotificationsPage, search: SearchPage, promotions: PromotionsPage, registration: RegistrationPage, audit: AuditPage, help: HelpPage, security: SecurityPage, businessInfo: BusinessInfoPage,
   goodiesTools: GoodiesToolsPage, goodiesStore: GoodiesStorePage, goodiesProducts: GoodiesProductsPage, goodiesBuilder: GoodiesBuilderEditPage, goodiesRequests: GoodiesRequestsPage, goodiesOrders: GoodiesOrdersPage, goodiesReviews: GoodiesReviewsPage,

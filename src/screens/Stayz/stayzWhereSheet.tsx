@@ -59,8 +59,8 @@ export const StayzWhereSheet = ({ visible, onClose }: Props) => {
 
   return (
     <StayzSheet visible={visible} title="Where to?" onClose={onClose}>
-      <StayzTextField value={q} onChangeText={setQ} placeholder="Search a city or area" autoCorrect={false} returnKeyType="search" />
-      <StayzRow icon="locate" label="Current location" sub={search.place?.current ? search.place.sub ?? 'Using your location' : 'Use where I am now'} onPress={useHere} right={locationStatus === 'locating' ? <ActivityIndicator color={colors.brand} /> : undefined} />
+      <StayzTextField value={q} onChangeText={setQ} placeholder="Search a city or area" autoCorrect={false} returnKeyType="search" placeholderKey="stayz.WhereSheet.placeholder.aae4d6d10ec5" />
+      <StayzRow icon="locate" label="Current location" sub={search.place?.current ? search.place.sub ?? 'Using your location' : 'Use where I am now'} onPress={useHere} right={locationStatus === 'locating' ? <ActivityIndicator color={colors.brand} /> : undefined} labelKey="stayz.WhereSheet.label.cf8c8078d8db" />
       {busy ? <ActivityIndicator color={colors.brand} /> : null}
       {found.map((p, i) => (
         <StayzRow key={`g${i}`} icon="location-outline" label={p.label} sub={p.sub} onPress={() => pick(p)} />
@@ -68,7 +68,7 @@ export const StayzWhereSheet = ({ visible, onClose }: Props) => {
       {filtered.map(p => (
         <StayzRow key={p.label} icon="navigate-outline" label={p.label} sub={p.sub} onPress={() => pick(p)} right={search.place?.label === p.label ? <Ionicons name="checkmark" size={20} color={colors.brand} /> : undefined} />
       ))}
-      {!busy && !filtered.length && !found.length && q.trim().length >= 3 ? <StayzTxt sub>No places found.</StayzTxt> : null}
+      {!busy && !filtered.length && !found.length && q.trim().length >= 3 ? <StayzTxt sub cmsKey="stayz.WhereSheet.text.c3ca094dfbd9">No places found.</StayzTxt> : null}
     </StayzSheet>
   );
 };

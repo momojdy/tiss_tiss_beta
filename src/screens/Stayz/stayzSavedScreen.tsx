@@ -27,13 +27,13 @@ export const StayzSavedScreen = () => {
   );
 
   return (
-    <StayzScreen title="Saved">
-      {loading && !data ? (
+    <StayzScreen title="Saved" titleKey="stayz.Saved.title.b5c120b316c2">
+      {loading || saved.loading ? (
         <StayzListSkeleton count={2} />
-      ) : error ? (
-        <StayzErrorView message={error} onRetry={reload} />
+      ) : error || saved.error ? (
+        <StayzErrorView message={error ?? saved.error ?? undefined} onRetry={() => { void saved.reload(); reload(); }} />
       ) : saved.ids.length === 0 ? (
-        <StayzStateView icon="heart-outline" title="Nothing saved yet" body="Tap the heart on a stay to keep it here." action="Find a stay" onAction={() => nav.navigate('Tabs', { screen: 'Home' })} />
+        <StayzStateView icon="heart-outline" title="Nothing saved yet" body="Tap the heart on a stay to keep it here." action="Find a stay" onAction={() => nav.navigate('Tabs', { screen: 'Home' })} actionKey="stayz.Saved.action.63f62e1679f3" bodyKey="stayz.Saved.body.ba42534f0747" titleKey="stayz.Saved.title.96e97dcf07ca" />
       ) : (
         (data ?? []).filter(l => saved.ids.includes(l.id)).map(l => <StayzPropertyCard key={l.id} listing={l} search={search} onPress={() => nav.navigate('Property', { id: l.id })} />)
       )}

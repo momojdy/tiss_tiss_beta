@@ -25,7 +25,7 @@ export const useStayzAsync = <T,>(fn: () => Promise<T>, deps: DependencyList): A
     let cancelled = false;
     setLoading(true);
     setError(null);
-    fn()
+    Promise.resolve().then(fn)
       .then(r => {
         if (!cancelled && alive.current) setData(r);
       })

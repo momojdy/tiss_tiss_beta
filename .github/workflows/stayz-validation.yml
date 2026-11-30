@@ -1,0 +1,48 @@
+name: Stayz validation
+on:
+  pull_request:
+    paths:
+      - 'src/screens/Stayz/**'
+      - 'src/features/stayz/**'
+      - 'src/shared/StayzRoomEditor.tsx'
+      - 'src/screens/businessSpace/**'
+      - 'supabase/migrations/**'
+      - 'supabase/functions/stayz-maintenance/**'
+      - 'scripts/*stayz*'
+      - 'scripts/check-public-env.cjs'
+      - 'tests/**'
+      - 'App.tsx'
+      - 'app.json'
+      - 'app.config.js'
+      - 'package*.json'
+      - '.github/workflows/stayz-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify deployed SQL bundle
+        run: node scripts/check-stayz-release-bundle.cjs
+      - name: TypeScript
+        run: npx tsc --noEmit
+      - name: Stayz source lint
+        run: npx eslint src/screens/Stayz src/features/stayz src/screens/businessSpace/BusinessSpaceStayz.tsx src/screens/businessSpace/BusinessSpaceStayzChat.tsx src/screens/businessSpace/BusinessSpaceStayzPagination.ts src/shared/StayzRoomEditor.tsx
+      - name: Adapter, timezone, CMS, message and public-config regression checks
+        run: node --test tests/public-env.test.cjs tests/stayz-review-photos.test.cjs tests/stayz-dates.test.cjs tests/stayz-cms.test.cjs tests/stayz-messages.test.cjs tests/stayz-resume.test.cjs tests/stayz-app-config.test.cjs tests/stayz-rates.test.cjs
+      - name: Verify generated CMS bindings
+        run: |
+          node scripts/sync-stayz-cms.cjs
+          git diff --exit-code -- src/screens/Stayz
+      - name: Isolated PostgreSQL workflows and authorization checks
+        run: bash tests/test-stayz-booking-security.sh
+      - name: Review photos and storage policy checks
+        run: bash tests/test-stayz-review-security.sh

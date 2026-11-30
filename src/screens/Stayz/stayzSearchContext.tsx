@@ -1,5 +1,5 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { Linking } from 'react-native';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Linking } from 'react-native';
 import { Filters, Place, SearchState } from './stayzTypes';
 import { addDays, today } from './stayzDates';
 import { defaultFilters } from './stayzListings';
@@ -32,26 +32,38 @@ const initial = (): SearchState => ({
 
 const SearchContext = createContext<SearchValue | null>(null);
 
-export const StayzSearchProvider = ({ children }: { children: React.ReactNode }) => {
-  const [search, setSearchState] = useState<SearchState>(initial());
-  const [filters, setFilters] = useState<Filters>(defaultFilters());
+export const StayzSearchProvider = ({ children, initialSearch, initialFilters }: { children: React.ReactNode;initialSearch?:SearchState;initialFilters?:Filters }) => {
+  const [search, setSearchState] = useState<SearchState>(()=>initialSearch??initial());
+  const [filters, setFilters] = useState<Filters>(()=>initialFilters??defaultFilters());
   const [locationStatus, setLocationStatus] = useState<LocationStatus>('unavailable');
+  const locating = useRef(false);
+  const active = useRef(true);
+  useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
 
   const setSearch = useCallback((patch: Partial<SearchState>) => setSearchState(prev => ({ ...prev, ...patch })), []);
 
   const locate = useCallback(async () => {
+    if (locating.current) return false;
+    locating.current = true;
     setLocationStatus('locating');
-    const r = await getCurrentPlace();
-    if (r.status === 'granted') {
-      setSearchState(prev => ({ ...prev, place: r.place as Place }));
-      setLocationStatus('granted');
-      return true;
+    try {
+      const r = await getCurrentPlace();
+      if (!active.current) return false;
+      if (r.status === 'granted') {
+        setSearchState(prev => ({ ...prev, place: r.place as Place }));
+        setLocationStatus('granted');
+        return true;
+      }
+      setLocationStatus(r.status);
+      if (r.status === 'denied') {
+        try { await Linking.openSettings(); } catch { Alert.alert('Location access is off', 'Choose a destination or enable location in settings.'); }
+      } else {
+        Alert.alert('Location unavailable', 'Try again or choose a destination.');
+      }
+      return false;
+    } finally {
+      locating.current = false;
     }
-    setLocationStatus(r.status);
-    if (r.status === 'denied') {
-      try { await Linking.openSettings(); } catch { /* Keep the empty current-location state if settings cannot open. */ }
-    }
-    return false;
   }, []);
 
   const setMode = useCallback((mode: SearchState['mode']) => {

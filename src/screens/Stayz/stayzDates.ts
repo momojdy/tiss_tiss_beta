@@ -24,6 +24,23 @@ export const combine = (date: string, time: string) => {
   return d;
 };
 
+export const PROPERTY_TIME_ZONE = 'America/Port-au-Prince';
+export const combinePropertyTime = (date: string, time: string, timeZone = PROPERTY_TIME_ZONE) => {
+  const [year, month, day] = date.split('-').map(Number);
+  const [hour, minute] = time.split(':').map(Number);
+  const desired = Date.UTC(year, month - 1, day, hour, minute || 0);
+  const formatter = new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  let result = desired;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const parts = Object.fromEntries(formatter.formatToParts(new Date(result)).map(part => [part.type, part.value]));
+    const represented = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute), Number(parts.second));
+    const difference = desired - represented;
+    if (difference === 0) return new Date(result);
+    result += difference;
+  }
+  throw new Error('This local time is unavailable');
+};
+
 export const hoursBetween = (a: Date, b: Date) => (b.getTime() - a.getTime()) / 3600000;
 
 export const addHours = (d: Date, h: number) => new Date(d.getTime() + h * 3600000);
@@ -38,10 +55,7 @@ export const fmtTime = (t: string) => {
   return `${hh}:${pad(m || 0)} ${h < 12 ? 'AM' : 'PM'}`;
 };
 
-export const fmtDateTime = (iso: string) => {
-  const d = new Date(iso);
-  return `${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, ${fmtTime(`${d.getHours()}:${d.getMinutes()}`)}`;
-};
+export const fmtDateTime = (iso: string, timeZone = PROPERTY_TIME_ZONE) => new Date(iso).toLocaleString(undefined, { timeZone, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 export const fmtMonth = (year: number, month: number) => new Date(year, month, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 
@@ -71,4 +85,9 @@ export const hourSlots = (from: string, until: string) => {
   const out: string[] = [];
   for (let h = a; h < b; h++) out.push(`${pad(h)}:00`);
   return out;
+};
+
+export const propertyClock = (iso: string, timeZone = PROPERTY_TIME_ZONE) => {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(new Date(iso)).map(part=>[part.type,part.value]));
+  return { date:`${parts.year}-${parts.month}-${parts.day}`, time:`${parts.hour}:${parts.minute}` };
 };

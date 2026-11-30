@@ -9,6 +9,7 @@ import * as Linking from 'expo-linking';
 import AuthScreen from './src/screens/Main/mainAuthScreen';
 import BusinessRegistrationScreen from './src/screens/Main/BusinessRegistrationScreen';
 import StayzGuestScreen from './src/features/stayz/StayzGuestScreen';
+import type {StayzResumeState} from './src/features/stayz/StayzApp';
 import ForgotPasswordScreen from './src/screens/Main/mainForgotPasswordScreen';
 import ResetPasswordScreen from './src/screens/Main/mainResetPasswordScreen';
 import WalletHomeScreen from './src/screens/Wallet/WalletHomeScreen';
@@ -133,6 +134,8 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   const [screen, setScreen] = useState<Screen>('auth');
   const [authenticated, setAuthenticated] = useState(false);
   const [authReady, setAuthReady] = useState(false);
+  const stayzResumeRef=React.useRef<StayzResumeState>({});
+  const stayzResumeUserRef=React.useRef<string|null>(null);
   const [appMode, setAppMode] = useState<AppMode>('buyer');
   const [goodiesPushNotice,setGoodiesPushNotice]=useState<Record<string,any>|null>(null);
   const [goodiesVendorActive,setGoodiesVendorActive]=useState(false);
@@ -207,7 +210,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
           { text: 'Cancel', style: 'cancel' },
           {
             text: 'Continue to registration',
-            onPress: () => { setBusinessRegistrationReturnScreen(origin==='services'?'services':origin==='bidz'?'bidz':origin==='habita'?'habita':origin==='artsLits'?'artsLits':'gatherz'); setBuyerScreen('businessRegistration'); },
+            onPress: () => { setBusinessRegistrationReturnScreen(origin); setBuyerScreen('businessRegistration'); },
           },
         ],
       );
@@ -229,6 +232,8 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!mounted) return;
+      const userId=session?.user.id??null;
+      if(stayzResumeUserRef.current!==userId){if(stayzResumeUserRef.current!==null)setBuyerScreen('home');stayzResumeRef.current={};stayzResumeUserRef.current=userId;}
       if (!session) {
         setAuthenticated(false);
         setAppMode('buyer');
@@ -390,7 +395,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'glowz') return <GlowzEntry storage={AsyncStorage} onExit={() => setBuyerScreen('home')} />;
        if (buyerScreen === 'prezo') return <PrezoStandaloneEntry onExitRequested={() => setBuyerScreen('home')} />;
       if (buyerScreen === 'gatherz') return <GatherzStandaloneEntry onExit={() => setBuyerScreen('home')} onWalletPress={() => setBuyerScreen('wallet')} onRecentActivityPress={() => setBuyerScreen('universalActivity')} onMainHomePress={() => setBuyerScreen('home')} onMessagesPress={() => { setInboxReturnScreen('gatherz'); setBuyerScreen('messages'); }} onNotificationsPress={() => { setInboxReturnScreen('gatherz'); setBuyerScreen('notifications'); }} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onBusinessSpacePress={() => { void handleOpenBusinessSpace(); }} />;
-      if (buyerScreen === 'stayz') return <StayzGuestScreen onBack={() => setBuyerScreen('home')} />;
+      if (buyerScreen === 'stayz') return <StayzGuestScreen resumeState={stayzResumeRef.current} onBack={() => setBuyerScreen('home')} onOpenWallet={() => { setQuickMenuReturnScreen('stayz'); setBuyerScreen('wallet'); }} onListProperty={() => { void handleOpenBusinessSpace('stayz'); }} />;
       if (buyerScreen === 'walletHelpPay') return walletHelpPayId?<WalletHelpPayScreen requestId={walletHelpPayId} onBack={()=>{setWalletHelpPayId(null);setBuyerScreen('wallet');}}/>:<WalletHomeScreen onBack={()=>setBuyerScreen('home')}/>;
       if (buyerScreen === 'walletQrRecipient') return walletQrRecipient ? <WalletQRRecipientScreen token={walletQrRecipient.token} recipient={walletQrRecipient.recipient} onBack={() => { setWalletQrRecipient(null); setBuyerScreen('wallet'); }} /> : <AppError title="Wallet recipient unavailable" error="Scan the wallet QR again." />;
       if (buyerScreen === 'profilePrivacy') return <ProfilePrivacyScreen onBack={() => setBuyerScreen(privacyReturnScreen)} />;

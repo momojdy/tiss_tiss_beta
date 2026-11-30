@@ -23,17 +23,19 @@ export const StayzMessagesScreen = () => {
   useFocusEffect(
     useCallback(() => {
       reload();
-    }, []),
+      const timer=setInterval(reload,15000);
+      return()=>clearInterval(timer);
+    }, [reload]),
   );
 
   return (
-    <StayzScreen title="Messages">
+    <StayzScreen title="Messages" titleKey="stayz.Messages.title.04d7b4833927">
       {loading && !data ? (
         <StayzListSkeleton count={3} />
       ) : error ? (
         <StayzErrorView message={error} onRetry={reload} />
       ) : (data ?? []).length === 0 ? (
-        <StayzStateView icon="chatbubbles-outline" title="No messages yet" body="Message a property from its page or from your booking." />
+        <StayzStateView icon="chatbubbles-outline" title="No messages yet" body="Message a property from its page or from your booking." bodyKey="stayz.Messages.body.1f0e4af99e75" titleKey="stayz.Messages.title.f42e0f66017d" />
       ) : (
         (data ?? []).map(t => (
           <Pressable key={t.id} accessibilityRole="button" onPress={() => nav.navigate('Chat', { id: t.id, title: t.title })}>

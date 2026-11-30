@@ -14,3 +14,15 @@ GoogleService-Info.plist
 *.jks
 *.keystore
 .DS_Store
+
+# Local configuration and signing material
+*.p8
+*.p12
+*.jks
+*.keystore
+*.pem
+**/*service-account*.json
+**/*serviceAccount*.json
+
+# Supabase CLI local state
+supabase/.temp/

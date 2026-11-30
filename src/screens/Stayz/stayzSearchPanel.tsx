@@ -34,7 +34,6 @@ export const StayzSearchPanel = ({ onSubmit }: { onSubmit: () => void }) => {
   const whereLabel = search.place ? (search.place.current ? 'Current location' : search.place.label) : locationStatus === 'locating' ? 'Finding your location…' : 'Choose where to';
   const whereSub = search.place?.sub;
   const guestsLabel = `${search.adults + search.children} guest${search.adults + search.children > 1 ? 's' : ''}`;
-  const roomsLabel = `${search.rooms} room${search.rooms > 1 ? 's' : ''}`;
 
   const field = (icon: keyof typeof Ionicons.glyphMap, label: string, value: string, sub: string | undefined, onPress: () => void) => (
     <Pressable accessibilityRole="button" onPress={onPress} style={[styles.field, { backgroundColor: colors.bg, borderColor: colors.line }]}>
@@ -77,11 +76,11 @@ export const StayzSearchPanel = ({ onSubmit }: { onSubmit: () => void }) => {
         <View style={styles.halfField}>
           {field('calendar-outline', range ? 'Dates' : 'Date', range ? `${fmtDate(search.date)} → ${fmtDate(search.endDate)}` : fmtDate(search.date), undefined, () => setDates(true))}
         </View>
-        <View style={styles.halfField}>
+        {search.mode === 'hourly' ? <View style={styles.halfField}>
           {field('time-outline', 'Start time', fmtTime(search.time), undefined, () => setShowTimes(value => !value))}
-        </View>
+        </View> : null}
       </View>
-      {showTimes ? (
+      {showTimes && search.mode === 'hourly' ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.timeOptions}>
           {START_TIMES.map(t => (
             <StayzChip key={t} label={fmtTime(t)} on={search.time === t} onPress={() => { setSearch({ time: t }); setShowTimes(false); }} />
@@ -90,7 +89,7 @@ export const StayzSearchPanel = ({ onSubmit }: { onSubmit: () => void }) => {
       ) : null}
       {search.mode === 'hourly' ? (
         <View style={styles.durationBlock}>
-          <StayzTxt v="caption" sub>Duration</StayzTxt>
+          <StayzTxt v="caption" sub cmsKey="stayz.SearchPanel.text.4fc52a3c4c55">Duration</StayzTxt>
           <View style={styles.durationOptions}>
             {HOURLY_OPTIONS.map(h => (
               <StayzChip key={h} label={`${h}h`} on={search.hours === h} onPress={() => setSearch({ hours: h })} />
@@ -102,11 +101,9 @@ export const StayzSearchPanel = ({ onSubmit }: { onSubmit: () => void }) => {
         <View style={styles.halfField}>
           {field('people-outline', 'Guests', guestsLabel, undefined, () => setGuests(true))}
         </View>
-        <View style={styles.halfField}>
-          {field('bed-outline', 'Rooms', roomsLabel, undefined, () => setGuests(true))}
-        </View>
+
       </View>
-      <StayzButton title="Search" icon="search" onPress={onSubmit} disabled={!search.place} />
+      <StayzButton title="Search" icon="search" onPress={onSubmit} disabled={!search.place} cmsKey="stayz.SearchPanel.title.49c266baaaa7" />
       <StayzWhereSheet visible={where} onClose={() => setWhere(false)} />
       <StayzDatesSheet visible={dates} onClose={() => setDates(false)} />
       <StayzGuestsSheet visible={guests} onClose={() => setGuests(false)} />

@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { CurrencyCode } from './stayzTypes';
-import { Rates, formatMoney } from './stayzMoney';
+import { CURRENCIES, Rates, formatMoney } from './stayzMoney';
 import { fallbackRates, loadRates } from './stayzRates';
 import { readJSON, writeJSON } from './stayzStorage';
 
@@ -24,7 +24,7 @@ export const StayzSettingsProvider = ({ children }: { children: React.ReactNode 
   const [rates, setRates] = useState<Rates>(fallbackRates());
 
   useEffect(() => {
-    readJSON<Settings>(KEY, { currency: 'USD', dark: false }).then(setS);
+    readJSON<Settings>(KEY, { currency: 'USD', dark: false }).then(value=>setS({currency:value&&Object.prototype.hasOwnProperty.call(CURRENCIES,value.currency)?value.currency:'USD',dark:value?.dark===true}));
     loadRates().then(setRates);
   }, []);
 

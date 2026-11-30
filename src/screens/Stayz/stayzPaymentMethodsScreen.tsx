@@ -1,9 +1,8 @@
 import React from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { StayzButton } from './stayzButton';
 import { StayzCard } from './stayzCard';
 import { StayzPaymentIcon } from './stayzPaymentIcon';
 import { StayzScreen } from './stayzScreen';
@@ -19,8 +18,6 @@ import { useFocusEffect } from '@react-navigation/native';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
-const BRANDS = ['Visa', 'Mastercard', 'Discover', 'JCB', 'UnionPay'];
-
 export const StayzPaymentMethodsScreen = () => {
   const nav = useNavigation<Nav>();
   const { colors } = useStayzTheme();
@@ -33,32 +30,19 @@ export const StayzPaymentMethodsScreen = () => {
   useFocusEffect(
     React.useCallback(() => {
       methods.reload();
-    }, []),
+      wallet.reload();
+    }, [methods.reload,wallet.reload]),
   );
 
-  const remove = (id: string, label: string) =>
-    Alert.alert('Remove card', `Remove ${label}?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Remove',
-        style: 'destructive',
-        onPress: async () => {
-          await api.removeMethod(id);
-          if (draft.methodId === id) setDraft({ methodId: 'wallet' });
-          methods.reload();
-        },
-      },
-    ]);
-
   return (
-    <StayzScreen title="Payment method" footer={<StayzButton title="Add a card" kind="secondary" icon="add" onPress={() => nav.navigate('AddCard')} />}>
-      {methods.loading ? (
+    <StayzScreen title="Payment method" titleKey="stayz.PaymentMethods.title.b948ac04b854">
+      {methods.loading || wallet.loading ? (
         <>
           <StayzSkeleton height={64} radius={16} />
           <StayzSkeleton height={64} radius={16} />
         </>
-      ) : methods.error ? (
-        <StayzErrorView message={methods.error} onRetry={methods.reload} />
+      ) : methods.error || wallet.error ? (
+        <StayzErrorView message={methods.error??wallet.error??undefined} onRetry={()=>{methods.reload();wallet.reload();}} />
       ) : (
         (methods.data ?? []).map(m => {
           const on = draft.methodId === m.id;
@@ -72,7 +56,7 @@ export const StayzPaymentMethodsScreen = () => {
                 nav.goBack();
               }}>
               <StayzCard style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderColor: on ? colors.brand : colors.line, borderWidth: on ? 2 : 1 }}>
-                <StayzPaymentIcon method={m} />
+                <StayzPaymentIcon />
                 <View style={{ flex: 1 }}>
                   <StayzTxt v="h3">{m.detail ? `${m.label} ${m.detail}` : m.label}</StayzTxt>
                   {m.kind === 'wallet' ? (
@@ -81,20 +65,12 @@ export const StayzPaymentMethodsScreen = () => {
                     </StayzTxt>
                   ) : null}
                 </View>
-                {m.kind === 'card' ? (
-                  <Pressable accessibilityLabel="Remove card" onPress={() => remove(m.id, `${m.label} ${m.detail ?? ''}`)} hitSlop={10}>
-                    <Ionicons name="trash-outline" size={20} color={colors.sub} />
-                  </Pressable>
-                ) : null}
                 {on ? <Ionicons name="checkmark-circle" size={22} color={colors.brand} /> : null}
               </StayzCard>
             </Pressable>
           );
         })
       )}
-      <StayzTxt v="small" sub>
-        Accepted cards: {BRANDS.join(', ')}.
-      </StayzTxt>
     </StayzScreen>
   );
 };

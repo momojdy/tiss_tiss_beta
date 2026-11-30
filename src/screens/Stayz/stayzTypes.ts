@@ -1,6 +1,5 @@
 export type StayMode = 'hourly' | 'dayuse' | 'overnight' | 'extended';
 export type CurrencyCode = 'USD' | 'HTG' | 'DOP';
-export type CardBrand = 'Visa' | 'Mastercard' | 'Discover' | 'JCB' | 'UnionPay';
 export type PropertyType = 'Hotel' | 'Resort' | 'Apartment' | 'Guesthouse' | 'Villa';
 export type BookingStatus = 'Requested' | 'Accepted' | 'Upcoming' | 'Checked in' | 'Completed' | 'Cancelled' | 'No-show';
 export type SortKey = 'recommended' | 'price' | 'rating' | 'distance';
@@ -160,19 +159,11 @@ export interface BookingInput {
   [key: string]: any;
 }
 
-export type BookingResult = { ok: true; booking: Booking } | { ok: false; reason: 'declined' | 'unavailable' | 'auth' | 'network' | 'insufficient_balance' };
-
-export interface CardInput {
-  number: string;
-  name: string;
-  expiry: string;
-  cvc: string;
-  [key: string]: any;
-}
+export type BookingResult = { ok: true; booking: Booking } | { ok: false; reason: 'declined' | 'unavailable' | 'auth' | 'network' | 'insufficient_balance'; needed?: number };
 
 export interface PaymentMethod {
   id: string;
-  kind: string;
+  kind: 'wallet';
   label: string;
   [key: string]: any;
 }
@@ -183,6 +174,7 @@ export interface Review {
   rating: number;
   text: string;
   createdAt: string;
+  photos?: string[];
   [key: string]: any;
 }
 
@@ -207,5 +199,8 @@ export interface Notice {
   createdAt: string;
   read: boolean;
   bookingId?: string;
+  threadId?: string;
   [key: string]: any;
 }
+
+export interface SupportTicket { id:string; booking_id?:string; body:string; kind:'question'|'dispute'; status:string; reply?:string; created_at:string; updated_at:string; }

@@ -14,7 +14,7 @@ interface Props {
 export const StayzStepper = ({ value, min = 0, max = 99, onChange }: Props) => {
   const { colors } = useStayzTheme();
   const btn = (name: 'remove' | 'add', next: number, off: boolean) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={name === 'add' ? 'Increase' : 'Decrease'} disabled={off} onPress={() => onChange(next)} style={[styles.btn, { borderColor: colors.line, opacity: off ? 0.35 : 1 }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={name === 'add' ? 'Increase' : 'Decrease'} disabled={off} aria-disabled={off} onPress={() => onChange(next)} style={[styles.btn, { borderColor: colors.line, opacity: off ? 0.35 : 1 }]}>
       <Ionicons name={name} size={18} color={colors.text} />
     </Pressable>
   );

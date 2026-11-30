@@ -1,6 +1,8 @@
 const fs = require('node:fs');
+const {assertPublicEnvironment}=require('./scripts/check-public-env.cjs');
 
 module.exports = ({ config }) => {
+  assertPublicEnvironment(process.env);
   const development = process.env.APP_VARIANT === 'development';
   const android = { ...config.android, ...(process.env.WANTISS_ANDROID_APPLICATION_ID ? {package: process.env.WANTISS_ANDROID_APPLICATION_ID} : {}), ...(development ? { package: 'com.wantiss.app.development' } : {}) };
   const ios = {...config.ios, ...(process.env.WANTISS_IOS_BUNDLE_ID ? {bundleIdentifier: process.env.WANTISS_IOS_BUNDLE_ID} : {}), ...(development ? {bundleIdentifier: 'com.wantiss.app.development'} : {})};
@@ -29,6 +31,15 @@ module.exports = ({ config }) => {
     android.googleServicesFile = googleServicesFile;
   }
 
+  const plugins = [...(config.plugins || [])];
+  const key = mapsKey?.trim();
+  if (key) {
+    const index = plugins.findIndex(plugin => (Array.isArray(plugin) ? plugin[0] : plugin) === 'react-native-maps');
+    const previous = index >= 0 && Array.isArray(plugins[index]) ? plugins[index][1] : {};
+    const maps = ['react-native-maps', {...previous, androidGoogleMapsApiKey: key}];
+    if (index >= 0) plugins[index] = maps; else plugins.push(maps);
+  }
+  extra.stayzAndroidMapsConfigured = Boolean(key || config.android?.config?.googleMaps?.apiKey);
   return {
     ...config,
     ios,
@@ -40,7 +51,7 @@ module.exports = ({ config }) => {
       : {}),
     android,
     plugins: [
-      ...(config.plugins || []),
+      ...plugins,
       ['expo-dev-client', { addGeneratedScheme: development }],
     ],
   };

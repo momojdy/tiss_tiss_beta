@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleProp, Text, TextProps, TextStyle } from 'react-native';
 import { useStayzTheme } from './stayzThemeContext';
+import { useStayzCopy } from './stayzContent';
 
 type Variant = 'hero' | 'title' | 'h2' | 'h3' | 'body' | 'small' | 'caption';
 
@@ -15,6 +16,7 @@ const sizes: Record<Variant, TextStyle> = {
 };
 
 interface Props extends TextProps {
+  cmsKey?: string;
   v?: Variant;
   sub?: boolean;
   color?: string;
@@ -23,7 +25,8 @@ interface Props extends TextProps {
   style?: StyleProp<TextStyle>;
 }
 
-export const StayzTxt = ({ v = 'body', sub, color, bold, center, style, ...rest }: Props) => {
+export const StayzTxt = ({ v = 'body', sub, color, bold, center, style, cmsKey, children, ...rest }: Props) => {
   const { colors } = useStayzTheme();
-  return <Text {...rest} style={[sizes[v], { color: color ?? (sub ? colors.sub : colors.text) }, bold && { fontWeight: '700' }, center && { textAlign: 'center' }, style]} />;
+  const copy = useStayzCopy(cmsKey, typeof children === 'string' ? children : '');
+  return <Text {...rest} style={[sizes[v], { color: color ?? (sub ? colors.sub : colors.text) }, bold && { fontWeight: '700' }, center && { textAlign: 'center' }, style]}>{cmsKey && typeof children === 'string' ? copy : children}</Text>;
 };
