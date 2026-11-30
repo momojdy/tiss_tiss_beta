@@ -3,8 +3,8 @@ export const departments=['For You','Rent','Buy','Parts','Care','Moto','Electric
 export type Department=typeof departments[number];
 export const tabs=['Home','Categories','My Garage','Bookings','Me'] as const;
 export type Tab=typeof tabs[number];
-export type PhotoKey='hero'|'corolla'|'rav4'|'glc'|'palisade'|'electric'|'pickup'|'moto';
-export const photos:Record<PhotoKey,number>={hero:require('./assets/hero.webp'),corolla:require('./assets/corolla.webp'),rav4:require('./assets/rav4.webp'),glc:require('./assets/glc.webp'),palisade:require('./assets/palisade.webp'),electric:require('./assets/electric.webp'),pickup:require('./assets/pickup.webp'),moto:require('./assets/moto.webp')};
+export type PhotoKey='economy'|'suv'|'luxury'|'family'|'hero'|'corolla'|'rav4'|'glc'|'palisade'|'electric'|'pickup'|'moto';
+export const photos:Record<PhotoKey,number>={economy:require('./assets/economy.webp'),suv:require('./assets/suv.webp'),luxury:require('./assets/luxury.webp'),family:require('./assets/family.webp'),hero:require('./assets/hero.webp'),corolla:require('./assets/corolla.webp'),rav4:require('./assets/rav4.webp'),glc:require('./assets/glc.webp'),palisade:require('./assets/palisade.webp'),electric:require('./assets/electric.webp'),pickup:require('./assets/pickup.webp'),moto:require('./assets/moto.webp')};
 export const vehicles=[
 {id:'c',name:'Toyota Corolla',img:'corolla',cat:'Economy',seats:5,gear:'Automatic',fuel:'Gasoline',rate:35,sale:18500,vendor:'Sample provider 1',brand:'Toyota'},
 {id:'r',name:'Toyota RAV4',img:'rav4',cat:'SUV',seats:5,gear:'Automatic',fuel:'Gasoline',rate:65,sale:28900,vendor:'Sample provider 2',brand:'Toyota'},
@@ -15,7 +15,7 @@ export const vehicles=[
 {id:'m',name:'Sport motorcycle',img:'moto',cat:'Motorcycle',seats:2,gear:'Manual',fuel:'Gasoline',rate:25,sale:3200,vendor:'Sample provider 4',brand:'Moto'}
 ] as const;
 export type Vehicle=typeof vehicles[number];
-export const categories=[['Economy','corolla'],['SUV','rav4'],['Luxury','glc'],['EV / Hybrid','electric'],['Family 7+','palisade'],['Pickup truck','pickup'],['Motorcycle','moto']] as const;
+export const categories=[['Economy','economy'],['SUV','suv'],['Luxury','luxury'],['EV / Hybrid','electric'],['Family 7+','family'],['Pickup truck','pickup'],['Motorcycle','moto']] as const;
 export const locations=['Port-au-Prince','Cap-Haïtien','Pétion-Ville','Jacmel','Airport (PAP)'] as const;
 export const products=[['Engine oil','droplet',24,'Parts'],['All-season tire','disc',85,'Parts'],['Car battery','battery-charging',98,'Parts'],['Brake pads','tool',38,'Parts'],['Interior detailing','wind',25,'Care'],['Oil change','droplet',35,'Care'],['Tire fitting','disc',20,'Care'],['Vehicle inspection','shield',45,'Care'],['Riding helmet','shield',45,'Moto'],['Rider gloves','package',18,'Moto'],['Charging cable','zap',75,'Electric'],['Home charger','battery-charging',190,'Electric']] as const;
 export type Product=typeof products[number];
@@ -28,8 +28,8 @@ export const campaigns=[
 export const departmentCampaigns={
 Buy:['FIND YOUR NEXT CAR','Meet your next ride.','Discover models and local offers.','glc','Browse models'],
 Parts:['MADE FOR YOUR CAR','The right fit.','Discover parts and everyday accessories.','rav4','Find parts'],
-Care:['KEEP MOVING','Care for your car.','Discover service and maintenance options.','corolla','Explore services'],
-Moto:['TWO WHEELS','Ride your way.','Discover motorcycles and riding equipment.','moto','Explore motorcycles'],
-Electric:['THE FUTURE IS ELECTRIC','Charge into tomorrow.','Explore electric mobility and accessories.','electric','Explore electric']
+Care:['KEEP MOVING','Care for your car.','Discover service and maintenance options.','rav4','Find services'],
+Moto:['TWO WHEELS','Ride your way.','Motorcycles, scooters and riding gear.','moto','Explore motorcycles'],
+Electric:['A SMARTER DRIVE','Charge into tomorrow.','Electric vehicles and charging essentials.','electric','Explore EVs']
 } as const;
 export const money=(n:number)=>'$'+n.toLocaleString('en-US');

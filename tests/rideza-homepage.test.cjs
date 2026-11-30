@@ -14,7 +14,7 @@ assert.match(screen,/Your car\. Your garage\./);assert.match(screen,/tab==='My G
 assert.ok(screen.includes('Payment does not authorize driving.'));
 assert.ok(screen.includes('For sale')&&screen.includes('For rent'));
 assert.ok(data.includes('Sample provider 1')&&!data.includes('Capital Rentals'));
-for(const n of ['hero','corolla','rav4','glc','palisade','electric','pickup','moto','deal-rav4','deal-palisade','deal-corolla']){
+for(const n of ['hero','economy','suv','luxury','family','corolla','rav4','glc','palisade','electric','pickup','moto','deal-rav4','deal-palisade','deal-corolla']){
  const b=fs.readFileSync(path.join(root,'src/screens/Rideza/assets',n+'.webp'));assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');assert.equal(b.readUInt32LE(4)+8,b.length);if(n.startsWith('deal-'))assert.equal(b.toString('ascii',12,16),'VP8X');
 }
 console.log('Rideza homepage source contracts and fixture signatures passed; device parity not certified.');
