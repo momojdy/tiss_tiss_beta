@@ -9,6 +9,13 @@ assert.match(screen,/height:65,borderRadius:18,backgroundColor:p.dock,borderWidt
 assert.match(screen,/rgba\(255,255,255,0\.88\)/);
 assert.match(screen,/rgba\(24,33,44,0\.88\)/);
 assert.ok(screen.includes('FloatingQuickMenuButton'));
+assert.ok(screen.includes("txt(tab==='Home'?'Rideza':tab,22,'600'"));
+assert.ok(!screen.includes('quickColors'));
+assert.ok(screen.includes('backgroundColor:p.chip}]}>{icon(i,24,p.ink)}'));
+assert.ok(screen.includes('icon(i,28,p.ink)'));
+assert.ok(data.includes("['Home','Categories','My Garage','Bookings','Hub']"));
+assert.ok(screen.includes("['home','list','archive','calendar','grid']"));
+assert.ok(screen.includes("profile('Rideza Hub','Wantiss account','grid')"));
 assert.ok(!/BlurView|backdropFilter|WebView|Rideza Live|Rideza AI/.test(screen));
 assert.match(screen,/Your car\. Your garage\./);assert.match(screen,/tab==='My Garage'\?[\s\S]*?garageCard\(\)/);
 assert.ok(screen.includes('Payment does not authorize driving.'));

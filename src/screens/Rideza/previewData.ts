@@ -1,7 +1,7 @@
 // Rideza design fixtures. Never use these records as live inventory.
 export const departments=['For You','Rent','Buy','Parts','Care','Moto','Electric'] as const;
 export type Department=typeof departments[number];
-export const tabs=['Home','Categories','My Garage','Bookings','Me'] as const;
+export const tabs=['Home','Categories','My Garage','Bookings','Hub'] as const;
 export type Tab=typeof tabs[number];
 export type PhotoKey='economy'|'suv'|'luxury'|'family'|'hero'|'corolla'|'rav4'|'glc'|'palisade'|'electric'|'pickup'|'moto';
 export const photos:Record<PhotoKey,number>={economy:require('./assets/economy.webp'),suv:require('./assets/suv.webp'),luxury:require('./assets/luxury.webp'),family:require('./assets/family.webp'),hero:require('./assets/hero.webp'),corolla:require('./assets/corolla.webp'),rav4:require('./assets/rav4.webp'),glc:require('./assets/glc.webp'),palisade:require('./assets/palisade.webp'),electric:require('./assets/electric.webp'),pickup:require('./assets/pickup.webp'),moto:require('./assets/moto.webp')};
