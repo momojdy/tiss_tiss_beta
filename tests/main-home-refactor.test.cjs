@@ -1,4 +1,4 @@
-// Phase 0.8 extraction parity snapshot; Phases 1.1–1.2 intentionally update only the market entry files.
+// Phase 0.8 extraction parity snapshot; Phases 1.1–1.3 intentionally update only market entry files.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -18,7 +18,9 @@ const expected = {
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
   "src/screens/Main/home/HomeFeed.tsx": "d5998d491f4820bb",
-  "src/screens/Main/mainHomeScreen.tsx": "3e2c49377895d54e"
+  "src/screens/Main/mainHomeScreen.tsx": "d64ecf85e074c0b4",
+  "src/screens/Main/home/MarketCatalogue.ts": "9706908c445f60cc",
+  "src/screens/Main/home/ConnectedMarketEntry.tsx": "772fa9d3787ed561"
 };
 function fingerprint(source) {
   let h = 0xcbf29ce484222325n;
@@ -124,6 +126,7 @@ test('Phase 1.1 location icon opens and closes a country-only entry without remo
   assert.ok(tabs.includes('style={{paddingLeft:12,paddingBottom:15,paddingRight:8}}'));
   assert.ok(tabs.includes('name="location-on" size={26} color={MAGENTA}'));
   assert.ok(home.includes('useState(false)'));
+  assert.ok(home.includes("import { ConnectedMarketEntry as MarketEntryNotice } from './home/ConnectedMarketEntry'"));
   const open = home.match(/<MainTabSelector onLocationPress=\{(\(\)=>setMarketEntryOpen\(true\))\}/);
   const close = home.match(/<MarketEntryNotice visible=\{marketEntryOpen\} onClose=\{(\(\)=>setMarketEntryOpen\(false\))\}/);
   assert.ok(open && close);

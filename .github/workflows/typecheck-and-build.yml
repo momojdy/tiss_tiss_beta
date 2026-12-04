@@ -16,7 +16,7 @@ jobs:
       - name: Install dependencies
         run: npm ci --legacy-peer-deps --no-audit --no-fund
       - name: Main homepage extraction and host regression tests
-        run: node --test tests/main-home-refactor.test.cjs tests/home-market-selector.test.cjs tests/auth-routing.test.cjs tests/goodies-host-menu.test.cjs tests/goodies-entry-intent.test.cjs
+        run: node --test tests/main-home-refactor.test.cjs tests/home-market-selector.test.cjs tests/home-market-catalogue.test.cjs tests/auth-routing.test.cjs tests/goodies-host-menu.test.cjs tests/goodies-entry-intent.test.cjs
       - name: Konsoliss homepage and data integrity tests
         run: npm run test:konsoliss
       - name: TypeScript check

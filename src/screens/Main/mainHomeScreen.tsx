@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useHomeContent } from '../../lib/useHomeContent';
 import { HomeCtx } from './home/HomeContentContext';
 import { MainTabSelector } from './home/MainTabSelector';
-import { MarketEntryNotice } from './home/MarketEntryNotice';
+import { ConnectedMarketEntry as MarketEntryNotice } from './home/ConnectedMarketEntry';
 import { SearchBar } from './home/SearchBar';
 import { MainDragCarousel } from './home/MainDragCarousel';
 import { TeaserRow } from './home/TeaserRow';
