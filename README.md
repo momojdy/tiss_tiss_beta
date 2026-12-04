@@ -70,3 +70,83 @@ Legacy standalone Stayz screens and helpers at the repository root were removed 
 ## Services
 
 The [Services operating specification](src/screens/Services/README.md) records the V6 design, founder corrections, preview boundaries, historical commercial rules and remaining production gates. Development-only, not released.
+
+## Main general app — homepage production-readiness programme
+
+**Last updated:** 2026-12-04. **Current scope:** Phase 0.1–0.3, read-only foundation audit. **Next package:** 0.4 (reusable components and APIs). The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
+
+### Objective and permanent working rules
+
+Make the main homepage a fully functional cross-feature discovery surface and feature launcher, using the founder's Taobao reference for compact persistent channels/search, expandable shortcuts, authentic promotions, mixed-content waterfall listings, continuous pagination, short pull-to-refresh and extended pull-down channel access. Preserve the existing Wantiss visual identity, artwork and animations unless a functional change is necessary and documented. Work on **main only** in this repository and [tiss-admin](https://github.com/momojdy/tiss-admin). Use the existing Wantiss Supabase project only, not a separate test project. Maintain Expo SDK 58 compatibility. No real payments, demo listings, invented discounts, fabricated ratings or inert production buttons. Reuse each feature's authoritative pricing, inventory, eligibility, checkout and permission rules; never move financial authority into the homepage CMS. Keep unavailable/unreleased integrations gated. Do not deploy the full app until separately authorized.
+
+Complete small packages, even one button at a time: audit -> business rules -> backend/security -> existing UI wiring -> admin controls if applicable -> tests -> evidence and status. Stop after each package for the founder's direction. **Update this README after every package**, preserving unrelated documentation and earlier progress. Record date, package ID, changed files/commits, migrations and deployment status, actual tests and limitations, remaining work, and exact next package. Never describe untested code as complete. Keep detailed supporting docs under `docs/homepage/` as the work grows; link them here. No secrets, customer records, production credentials or sensitive security exploit details in public repository documentation.
+
+### Current progress register
+
+| Package | Status | Evidence / remaining |
+| --- | --- | --- |
+| 0.1 Consumer homepage audit | Audited (static source) | Active route and component responsibilities inspected; no device run. |
+| 0.2 Tiss Admin Home editor audit | Audited (static source) | Actual editor, preview, shared CMS schema and save/publish path inspected; no staff-session publication test. |
+| 0.3 Existing Supabase foundation audit | Audited (read-only live metadata and aggregate queries) | CMS tables, policies, grants, relevant functions, endpoints, migration inventory and candidate data sources inspected; no write, role impersonation or end-to-end test. |
+| 0.4 Reusable components and APIs | Not started | Audit existing search, scanner, saved/follow, inbox, routing, media and feature APIs before creating anything. |
+| 0.5 Navigation inventory | Not started | Full button-level route/return/access map. |
+| 0.6 Shared data architecture | Not started | Approve discovery, region, listing identity, eligibility and refresh contracts. |
+| 0.7 Feature release controls | Not started | Separate global release/market visibility from business-level activation. |
+| 0.8 Component architecture | Not started | Extract maintainable components with visual regression checks. |
+
+Audit baseline: consumer [58e162a](https://github.com/momojdy/tiss_tiss_beta/commit/58e162a9c7ad8e73a875a62ffde22cea06bc59fc), admin [f5054e8](https://github.com/momojdy/tiss-admin/commit/f5054e83de440375fa9ee7d0552d5c8d33db4aa4). Recheck HEAD and schema for subsequent packages.
+
+### Phase 0.1 — Consumer findings
+
+- [App.tsx](App.tsx) loads [mainHomeScreen.tsx](src/screens/Main/mainHomeScreen.tsx), not the similarly named older `mainMainHomePage.tsx`. Do not modify the wrong screen. Main homepage is a compressed single-file implementation. Package manifest declares Expo ~58.0.20 and React Native 0.88.1; installed versions/build not tested.
+- Location and Categories controls are not wired; six tabs only change selected appearance. Search input and animated slogans exist, but search submission, scanner and camera have no actions.
+- Preserve MainDragCarousel's horizontal drag, five-column compact row / three-row expanded state, indicator, and vertical scroll lock. Fourteen of twenty shortcuts have callback branches; Services, Habita, Rideza and Bidz are development-only at host level. Globiz, Streamz, Top Up, Deals, Lutz and More have no homepage route. Review official naming (Stayz, Dealz, Topup) without changing stable IDs prematurely.
+- Featured Picks and Flash Deals use colored placeholders and console-only taps. The voucher, three promo cards and announcement are not actionable. Floating promo has a dismissal action and eight-hour suppression, but no claim action or authoritative offer linkage.
+- Product area is six static rectangles, not a real feed. No virtualized masonry, pagination, listing navigation, recommendation refresh, extended pull-down or personalized channels. Fixed dimensions and absolute nav positioning need safe-area/responsive and device tests.
+- Home logo is not pressable; Showcase and Cart have no handlers; Messages and Me are connected to host routes. Existing realtime unread badges are implemented separately from [useUnreadSummary](src/shared/inbox/useUnreadSummary.ts); assess reuse rather than creating another unread service.
+- [useHomeContent](src/lib/useHomeContent.ts) fetches English CMS on mount only; caches copy, not image map, and silently falls back. [wantissHomeContent](src/lib/wantissHomeContent.ts) is a string/asset-key contract, not a business catalogue. Built-in promotional claims must not be treated as real discounts.
+
+### Phase 0.2 — Admin findings
+
+- Existing path: Content -> Main -> Home page, handled by [CustomerPageEditorScreen](https://github.com/momojdy/tiss-admin/blob/main/src/features/admin/screens/content/CustomerPageEditorScreen.tsx) and [HomePageEditor](https://github.com/momojdy/tiss-admin/blob/main/src/features/admin/screens/content/HomePageEditor.tsx). Reuse actual editor, not generic fallback preview.
+- Manual editor, clickable phone preview and animated category carousel exist; preview is a separate 390-point implementation that must stay in sync with the consumer. Consumer/admin `wantissHomeContent.ts` blobs matched exactly at audit time.
+- English-only draft load/save, separate private image upload/publication, page draft publication and public-content readback already exist; edit/publish controls are permission-gated. No authenticated publish was attempted.
+- Gaps: structured listing/offer references, real campaign eligibility/scheduling, channel ordering/release settings, discovery feed management, and home-specific rollback/validation. Existing image chooser has no reuse-from-library control in this editor; upload path needs device compatibility checks and shared asset helper reuse. Confirm referenced assets and content contracts on server, not merely via UI gating. Preserve financial settings and other CMS editors.
+
+### Phase 0.3 — Backend findings
+
+- Existing Wantiss project inspected read-only. Shared CMS content/assets tables and private asset storage exist, with versioned draft/published/archived lifecycle, staff permissions and publication audit logging. Existing CMS save/publish functions serialize changes per key/locale; Goodies financial policy preservation is already implemented in shared CMS logic.
+- Both `wantiss-public-content` (v8 at audit) and `wantiss-cms-public` (v7) were active. Consumer and admin homepage clients use the former. Its inspected deployed source serves published content and stable public asset proxy URLs; update outdated signed-URL comments when appropriate. The legacy GET endpoint is not the same transport. Do not redeploy either during audit.
+- No `wantiss.home` content version or home-prefixed asset was found at audit time. A successful CMS fetch therefore uses built-in Home defaults; no valid homepage publication is established. Existing published Goodies content is separate. Do not publish default fake offers to solve this.
+- Candidate sources exist: generic products, Goodies products, Stayz listings, favorites, follows, user addresses, messages, notifications and business_features. They are not yet a universal discovery contract. Generic favorites reference product IDs; follows are user-to-user; business_features represents business activation, not global consumer release. Reuse only after checking semantics/authorization. Candidate listing counts alone do not prove availability or production eligibility.
+- No dedicated universal homepage discovery index, recommendation or market API was identified in the inspected public schema and function inventory. Audit full feature contracts in 0.4–0.7/5 before deciding schema. Review server-side Home payload/asset-reference validation, public data exposure, permission boundaries and role-specific negative tests in their packages. Migration inventory reviewed (467 applied entries returned); full repository/live migration reconciliation and comprehensive database security certification remain outstanding.
+- No database writes, migrations, assets, customer transactions, Edge Function deployments or test project operations were performed.
+
+### Remaining roadmap
+
+| Phase | Scope |
+| --- | --- |
+| 0 | Foundation (0.4–0.8 outstanding) |
+| 1 | Location/market selector and persistence |
+| 2 | Channel navigation, state and caching |
+| 3 | Universal search, scanner, camera and visual search |
+| 4 | Every feature shortcut, gestures and availability |
+| 5 | Shared discovery backend, eligibility, secure pagination |
+| 6 | Feature-by-feature listing adapters (Goodies first) |
+| 7 | Real variable-height waterfall listing cards |
+| 8 | Virtualization, infinite loading and media performance |
+| 9 | Refresh and extended pull-down |
+| 10 | Featured Picks |
+| 11 | Flash Deals |
+| 12 | Campaign banner and real voucher actions |
+| 13 | Individual channels (Favs, For you, Flash, Locals, New Arrivals, Live, Categories) |
+| 14 | Personalization, ranking, feedback and privacy |
+| 15 | Hidden channel center and persisted shortcut customization |
+| 16 | Floating promotional strip |
+| 17 | Bottom navigation, shared cart routing and unread indicators |
+| 18 | Tiss Admin completeness, publication, analytics and rollback |
+| 19 | Full production-readiness and regression audit |
+
+Unresolved business decisions include shopping market versus physical location and delivery address; feature release rules; discovery eligibility/ranking; cross-feature cart separation and checkout ownership; campaign/voucher funding and eligibility; live streaming and visual search infrastructure. Resolve these at their designated packages, not by guessing. The founder's full numbered master plan remains the governing handover; this README is the living progress register.
+
+**2026-12-04 checkpoint:** completed the requested read-only audit pass 0.1–0.3, with stated verification limits. Only this documentation is authorized to change. No functional code, UI, admin, database or deployment changes. Next: 0.4 only after founder instruction.
