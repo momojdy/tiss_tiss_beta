@@ -2,6 +2,7 @@ import { signInWithGoogle } from './src/auth/googleSignIn';
 import * as WebBrowser from 'expo-web-browser';
 import { createAuthLinkConsumer } from './src/auth/authLinks';
 import {useUnreadSummary} from './src/shared/inbox/useUnreadSummary';
+import { useLoginShoppingMarket } from './src/screens/Main/home/useLoginShoppingMarket';
 import React, { useEffect, useRef, useState } from 'react';
 import { useFonts } from 'expo-font';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -133,8 +134,10 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   const [screen, setScreen] = useState<Screen>('auth');
   const [authenticated, setAuthenticated] = useState(false);
   const authEpoch = useRef(0);
+  const [shoppingOwner, setShoppingOwner] = useState<{ userId: string; key: string } | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [appMode, setAppMode] = useState<AppMode>('buyer');
+  const shopping = useLoginShoppingMarket(authenticated ? shoppingOwner?.key ?? null : null, authenticated && appMode === 'buyer');
   const [goodiesPushNotice,setGoodiesPushNotice]=useState<Record<string,any>|null>(null);
   const [goodiesVendorActive,setGoodiesVendorActive]=useState(false);
   const signOutAccount=async()=>{
@@ -154,6 +157,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     if (courierAccessError) throw courierAccessError;
     if (epoch !== authEpoch.current) throw new Error('Your session changed. Please sign in again.');
     if (courierAccess?.courier_id) {
+      setShoppingOwner(null);
       setBuyerScreen('home');
       setAppMode('courier');
       setAuthenticated(true);
@@ -171,6 +175,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     }
 
     if (epoch !== authEpoch.current) throw new Error('Your session changed. Please sign in again.');
+    setShoppingOwner({ userId: user.id, key: user.id + ':' + epoch });
     setBuyerScreen('home');
     if (requestedMode === 'buyer') {
       setAppMode('buyer');
@@ -237,6 +242,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!mounted) return;
+      setShoppingOwner(previous => previous?.userId === session?.user.id ? previous : null);
       if (!session) {
         authEpoch.current += 1;
         setAuthenticated(false);
@@ -485,7 +491,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'settingsDetail') return <SettingsDetailScreen screen={settingsDetail} onBack={() => setBuyerScreen('settings')} />;
       if (buyerScreen === 'me') { const MeScreen = require('./src/screens/Main/mainMeScreen').default; return <MeScreen onHomePress={() => setBuyerScreen('home')} onQRPress={() => { setQrLaunchToken(null); setQrKind('buyer_identity'); setBuyerScreen('qrIdentity'); }} onWalletPress={() => setBuyerScreen('wallet')} onSettingsPress={() => setBuyerScreen('settings')} onBusinessSpacePress={()=>handleOpenBusinessSpace()} />; }
       const HomeScreen = require('./src/screens/Main/mainHomeScreen').default;
-      return <HomeScreen onMessagesPress={() => setBuyerScreen('messageHub')} onMePress={() => setBuyerScreen('me')} onFrenziesPress={() => setBuyerScreen('frenzies')} onFlyzPress={() => setBuyerScreen('flyz')} onKonsolissPress={() => { setKonsolissVisitId(id => id + 1); setBuyerScreen('konsoliss'); }} onGoodiesPress={() => { setGoodiesInitialRoute(undefined); setBuyerScreen('goodies'); }} onWoulibPress={() => setBuyerScreen('woulib')} onStayzPress={() => setBuyerScreen('stayz')} onGlowzPress={() => setBuyerScreen('glowz')} onPrezoPress={() => setBuyerScreen('prezo')} onGatherzPress={() => setBuyerScreen('gatherz')} onArtsLitsPress={() => setBuyerScreen('artsLits')} onHabitaPress={__DEV__ ? () => setBuyerScreen('habita') : undefined} onBidzPress={__DEV__ ? () => setBuyerScreen('bidz') : undefined} onServicesPress={__DEV__ ? () => setBuyerScreen('services') : undefined} onRidezaPress={__DEV__ ? () => setBuyerScreen('rideza') : undefined} />;
+      return <HomeScreen loginMarket={shopping.market} onMarketConfirmed={shopping.confirm} onMessagesPress={() => setBuyerScreen('messageHub')} onMePress={() => setBuyerScreen('me')} onFrenziesPress={() => setBuyerScreen('frenzies')} onFlyzPress={() => setBuyerScreen('flyz')} onKonsolissPress={() => { setKonsolissVisitId(id => id + 1); setBuyerScreen('konsoliss'); }} onGoodiesPress={() => { setGoodiesInitialRoute(undefined); setBuyerScreen('goodies'); }} onWoulibPress={() => setBuyerScreen('woulib')} onStayzPress={() => setBuyerScreen('stayz')} onGlowzPress={() => setBuyerScreen('glowz')} onPrezoPress={() => setBuyerScreen('prezo')} onGatherzPress={() => setBuyerScreen('gatherz')} onArtsLitsPress={() => setBuyerScreen('artsLits')} onHabitaPress={__DEV__ ? () => setBuyerScreen('habita') : undefined} onBidzPress={__DEV__ ? () => setBuyerScreen('bidz') : undefined} onServicesPress={__DEV__ ? () => setBuyerScreen('services') : undefined} onRidezaPress={__DEV__ ? () => setBuyerScreen('rideza') : undefined} />;
     } catch (error) { return <AppError title="Home could not load" error={error} />; }
   }
   if (screen === 'forgot') return <ForgotPasswordScreen onBack={() => setScreen('auth')} onSignIn={() => setScreen('auth')} onSendResetLink={async email => { const redirectTo = Linking.createURL('reset-password'); const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error; }} />;

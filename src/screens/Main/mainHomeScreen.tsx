@@ -6,6 +6,7 @@ import { useHomeContent } from '../../lib/useHomeContent';
 import { HomeCtx } from './home/HomeContentContext';
 import { MainTabSelector } from './home/MainTabSelector';
 import { ConnectedMarketEntry as MarketEntryNotice } from './home/ConnectedMarketEntry';
+import type { LoginMarketContext } from './home/MarketSelection';
 import { SearchBar } from './home/SearchBar';
 import { MainDragCarousel } from './home/MainDragCarousel';
 import { TeaserRow } from './home/TeaserRow';
@@ -14,7 +15,7 @@ import { MainPromoPopup } from './home/MainPromoPopup';
 import { HomeFeed } from './home/HomeFeed';
 import { BottomNav } from './home/BottomNav';
 
-export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress,onWoulibPress,onStayzPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,}:{onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void}){const home=useHomeContent();
+export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress,onWoulibPress,onStayzPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,}:{onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string)=>void}){const home=useHomeContent();
   const{width}=useWindowDimensions();
   const[scrollLocked,setScrollLocked]=useState(false),p=useRef(new Animated.Value(0)).current;
   const [marketEntryOpen,setMarketEntryOpen]=useState(false);
@@ -56,5 +57,5 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     <BottomNav onMePress={onMePress} onMessagesPress={onMessagesPress}/>
     </View>
     </View>
-    <MarketEntryNotice visible={marketEntryOpen} onClose={()=>setMarketEntryOpen(false)}/>
+    <MarketEntryNotice visible={marketEntryOpen} onClose={()=>setMarketEntryOpen(false)} loginMarket={loginMarket} onMarketConfirmed={onMarketConfirmed}/>
     </HomeCtx.Provider>}
