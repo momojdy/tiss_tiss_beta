@@ -17,8 +17,8 @@ const expected = {
   "src/screens/Main/home/MainPromoBanner.tsx": "6dede2f179cdde5f",
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
-  "src/screens/Main/home/HomeFeed.tsx": "44e30f08d78ae46c",
-  "src/screens/Main/mainHomeScreen.tsx": "71f4f35901440e4c",
+  "src/screens/Main/home/HomeFeed.tsx": "e8c9e2ae91d14e42",
+  "src/screens/Main/mainHomeScreen.tsx": "c622cf1977f6cdb0",
   "src/screens/Main/home/MarketCatalogue.ts": "aee42f3684d7412a",
   "src/screens/Main/home/ConnectedMarketEntry.tsx": "d2cd17f105ab51e1",
   "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",
@@ -246,4 +246,4 @@ test('Phase 2.4 vertical body is channel-scoped; header, carousel and nav remain
 test('Phase 2.4 remounted category carousel synchronizes progress, settles interrupted motion and unlocks scrolling on cleanup',()=>{const source=fs.readFileSync(path.join(root,'src/screens/Main/home/MainDragCarousel.tsx'),'utf8');const callback=source.match(/p\.stopAnimation\((value=>\{sync\(value\);[^\n]+?\})\);/);assert.ok(callback);for(const value of [0,.2,.5,.8,1]){const synced=[],targets=[];const run=new Function('sync','Animated','p','EASE_OUT_CUBIC','return ('+callback[1]+')')(v=>synced.push(v),{timing:(_p,opts)=>({start:()=>targets.push(opts.toValue)})},{},null);run(value);assert.deepEqual(synced,[value]);assert.deepEqual(targets,value>0&&value<1?[value>=.5?1:0]:[]);}assert.match(source,/p\.removeListener\(id\);\s*dragCb\.current\(false\)/);});
 
 require('./home-channel-cache.test.cjs');
-test('Phase 2.5 resource cache is owned above keyed channel scroll body, not by remounting feed',()=>{const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8'),feed=fs.readFileSync(path.join(root,'src/screens/Main/home/HomeFeed.tsx'),'utf8');assert.ok(home.indexOf('const channelResource=useChannelContent')<home.indexOf('<HomeChannelScrollView'));assert.ok(home.includes('resource={channelResource}'));assert.doesNotMatch(feed,/useChannelContent/);});
+test('Phase 2.5 resource cache is owned above keyed channel scroll body, not by remounting feed',()=>{const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8'),feed=fs.readFileSync(path.join(root,'src/screens/Main/home/HomeFeed.tsx'),'utf8');assert.ok(home.indexOf('const channelController=useChannelContent')<home.indexOf('<HomeChannelScrollView'));assert.ok(home.includes('resource={channelController.resource}'));assert.doesNotMatch(feed,/useChannelContent/);});

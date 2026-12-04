@@ -28,7 +28,7 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
   const [channelSelection,setChannelSelection]=useState<HomeChannelSelection>({scope,channel:DEFAULT_HOME_CHANNEL});
   const channel=effectiveHomeChannel(channelSelection,scope);
   // Own the cache above the keyed scroll body: channel switches must not destroy it.
-  const channelResource=useChannelContent(channel,{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined,offline});
+  const channelController=useChannelContent(channel,{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined,offline});
   const onChannelPress=(id:HomeChannelId)=>setChannelSelection(previous=>selectHomeChannel(previous,scope,id));
   const[scrollLocked,setScrollLocked]=useState(false),p=useRef(new Animated.Value(0)).current;
   const [marketEntryOpen,setMarketEntryOpen]=useState(false);
@@ -61,7 +61,7 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     {home.eligibility?.banner?<View style={{marginHorizontal:6,marginTop:6}}>
     <MainPromoBanner/>
     </View>:<HomeNeutralBanner copy={home.copy}/>}
-    <HomeFeed channel={channel} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} resource={channelResource} marketStatus={loginMarket?.status} offline={offline} presentationStatus={home.presentationStatus} onRetryPresentation={home.retryPresentation} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={()=>onChannelPress('forYou')}/>
+    <HomeFeed channel={channel} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} resource={channelController.resource} onRetryChannel={channelController.retry} onRefreshChannel={channelController.refresh} retryBlocked={channelController.retryBlocked} marketStatus={loginMarket?.status} offline={offline} presentationStatus={home.presentationStatus} onRetryPresentation={home.retryPresentation} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={()=>onChannelPress('forYou')}/>
     </HomeChannelScrollView>
     <View pointerEvents="box-none" style={{position:'absolute',left:8,right:23,bottom:102,height:40}}>
     {home.eligibility?.popup?<MainPromoPopup/>:null}
