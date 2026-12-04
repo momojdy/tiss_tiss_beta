@@ -1,0 +1,116 @@
+// Phase 0.8 extraction parity snapshot. Update deliberately when a later package changes Home behavior.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const expected = {
+  "src/screens/Main/home/HomeContentContext.ts": "23f2abe13f2b1b22",
+  "src/screens/Main/home/homeConstants.ts": "1f67e11199e0718a",
+  "src/screens/Main/home/homeStyles.ts": "20dda39250c15ac5",
+  "src/screens/Main/home/CyclingText.tsx": "acbbfc2a9c7e5f35",
+  "src/screens/Main/home/MainTabSelector.tsx": "e88662dfea80813b",
+  "src/screens/Main/home/SearchBar.tsx": "62ce087ce9e42c87",
+  "src/screens/Main/home/MainDragCarousel.tsx": "a1048a65d4e58b5a",
+  "src/screens/Main/home/TeaserRow.tsx": "2c6a0a4284a373e9",
+  "src/screens/Main/home/MainPromoBanner.tsx": "6dede2f179cdde5f",
+  "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
+  "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
+  "src/screens/Main/home/HomeFeed.tsx": "d5998d491f4820bb",
+  "src/screens/Main/mainHomeScreen.tsx": "578a40cf738d884b"
+};
+function fingerprint(source) {
+  let h = 0xcbf29ce484222325n;
+  for (let i = 0; i < source.length; i++) {
+    h ^= BigInt(source.charCodeAt(i));
+    h = BigInt.asUintN(64, h * 0x100000001b3n);
+  }
+  return h.toString(16).padStart(16, '0');
+}
+for (const [file, hash] of Object.entries(expected)) {
+  test('Phase 0.8 preserved extraction: ' + file, () => {
+    assert.equal(fingerprint(fs.readFileSync(path.join(root,file),'utf8')), hash);
+  });
+}
+test('all relative Home module imports resolve and the original host still imports the active screen', () => {
+  for (const file of Object.keys(expected)) {
+    const source = fs.readFileSync(path.join(root,file),'utf8');
+    for (const match of source.matchAll(/from ['"]([^'"]+)['"]/g)) {
+      if (!match[1].startsWith('.')) continue;
+      const target = path.resolve(root,path.dirname(file),match[1]);
+      assert.ok(['.ts','.tsx','/index.ts','/index.tsx'].some(ext => fs.existsSync(target + ext)), file + ': ' + match[1]);
+    }
+  }
+  assert.match(fs.readFileSync(path.join(root,'App.tsx'),'utf8'), /['"]\.\/src\/screens\/Main\/mainHomeScreen['"]/);
+});
+
+test('all 20 shortcut labels retain the original callback and release-build no-op behavior', () => {
+  const source = fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');
+  const handler = source.match(/onCategoryPress=\{label=>(\{[\s\S]+?\})\}\/\>/);
+  assert.ok(handler, 'Original category dispatch must be present');
+  const callbacks = {
+    Goodies:'onGoodiesPress', Frenzies:'onFrenziesPress', Flyz:'onFlyzPress',
+    Konsoliss:'onKonsolissPress', Woulib:'onWoulibPress', Stays:'onStayzPress',
+    Glowz:'onGlowzPress', Prezo:'onPrezoPress', Gatherz:'onGatherzPress',
+    'Arts & Lits':'onArtsLitsPress', Habita:'onHabitaPress', Bidz:'onBidzPress',
+    Services:'onServicesPress', Rideza:'onRidezaPress',
+  };
+  const devOnly = new Set(['Habita','Bidz','Services','Rideza']);
+  const names = Object.values(callbacks);
+  const run = new Function(...names,'label',
+    "const handleStayzPress=()=>{if(typeof onStayzPress==='function')onStayzPress()};" + handler[1]);
+  for (const mode of ['all','release','none']) {
+    for (const label of [...Object.keys(callbacks),'Globiz','Streamz','Top Up','Deals','Lutz','More','unknown']) {
+      const calls = [];
+      const args = names.map(name => mode==='none'||(mode==='release'&&[...devOnly].some(x=>callbacks[x]===name))
+        ? undefined : ()=>calls.push(name));
+      run(...args,label);
+      const expected = callbacks[label] && mode!=='none' && !(mode==='release'&&devOnly.has(label))
+        ? [callbacks[label]] : [];
+      assert.deepEqual(calls,expected,mode+': '+label);
+    }
+  }
+});
+
+test('original carousel capture, clamping, velocity settling and scroll lock are preserved', () => {
+  const source = fs.readFileSync(path.join(root,'src/screens/Main/home/MainDragCarousel.tsx'),'utf8');
+  const match = source.match(/PanResponder\.create\((\{[\s\S]*?\})\),\[\]\)/);
+  assert.ok(match, 'Original gesture handlers must be present');
+  for (const progress of [0,.2,.49,.5,.85,1]) {
+    for (const [dx,dy,vx,terminate] of [[-500,0,-.25,false],[500,0,.25,false],
+      [-20,4,0,false],[20,30,0,false],[-900,0,0,true],[900,0,0,true],[3,1,0,false]]) {
+      const locks = [], targets = [], pv = {current:progress}, lastDx = {current:0};
+      const p = {stopAnimation(){}, setValue(value){pv.current=value;}};
+      const dragCb = {current:value=>locks.push(value)};
+      const handlers = new Function('p','pv','lastDx','dragCb','settle','DRAG_SENSITIVITY',
+        'return ('+match[1].replace('let target:number','let target')+')')
+        (p,pv,lastDx,dragCb,target=>targets.push(target),850);
+      assert.equal(handlers.onStartShouldSetPanResponder(),false);
+      assert.equal(handlers.onMoveShouldSetPanResponder(null,{dx,dy}),Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)*1.2);
+      assert.equal(handlers.onPanResponderTerminationRequest(),false);
+      handlers.onPanResponderGrant();
+      handlers.onPanResponderMove(null,{dx});
+      assert.equal(pv.current,Math.min(1,Math.max(0,progress-dx/850)));
+      if (terminate) handlers.onPanResponderTerminate();
+      else handlers.onPanResponderRelease(null,{vx});
+      assert.deepEqual(locks,[true,false]);
+      const expected = !terminate&&vx*1000<-200?1:!terminate&&vx*1000>200?0:pv.current>=.5?1:0;
+      assert.deepEqual(targets,[expected]);
+    }
+  }
+});
+
+test('each extracted module is valid TS/TSX under the repository compiler', () => {
+  const ts = require('typescript');
+  for (const file of Object.keys(expected)) {
+    const source = fs.readFileSync(path.join(root,file),'utf8');
+    const parsed = ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,
+      file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
+    assert.equal(parsed.parseDiagnostics.length,0,file+': '+parsed.parseDiagnostics.map(d=>ts.flattenDiagnosticMessageText(d.messageText,' ')).join('; '));
+    const output = ts.transpileModule(source,{
+      fileName:file,reportDiagnostics:true,
+      compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}
+    });
+    assert.equal((output.diagnostics||[]).filter(d=>d.category===ts.DiagnosticCategory.Error).length,0,file);
+  }
+});
