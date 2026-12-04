@@ -73,7 +73,7 @@ The [Services operating specification](src/screens/Services/README.md) records t
 
 ## Main general app — homepage production-readiness programme
 
-**Last updated:** 2026-12-05. **Current scope:** Phase 0.1–0.7, foundation audit and architecture specification. **Next package:** 0.8 (component architecture). The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
+**Last updated:** 2026-12-05. **Current scope:** Phase 0.1–0.8, foundation audit, architecture and component extraction. **Next package:** 1.1 (connect location icon). The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
 
 ### Objective and permanent working rules
 
@@ -92,7 +92,7 @@ Complete small packages, even one button at a time: audit -> business rules -> b
 | 0.5 Navigation inventory | Audited (source + host handoffs) | [55 control IDs and 24 gesture/lifecycle checks](docs/homepage/PHASE_0_5_NAVIGATION_INVENTORY.md); runtime acceptance pending. |
 | 0.6 Shared data architecture | Specified (documentation only) | [Architecture, contracts and acceptance matrix](docs/homepage/PHASE_0_6_SHARED_DATA_ARCHITECTURE.md); implementation and business policy approvals pending. |
 | 0.7 Feature release controls | Specified (documentation only) | [Central release and availability architecture](docs/homepage/PHASE_0_7_FEATURE_RELEASE_ARCHITECTURE.md); implementation, security remediation and release approvals pending. |
-| 0.8 Component architecture | Not started | Extract maintainable components with visual regression checks. |
+| 0.8 Component architecture | Refactored; source/CI verified, native visual acceptance pending | [Component structure and regression evidence](docs/homepage/PHASE_0_8_COMPONENT_REFACTOR.md); no new functionality or deployment. |
 
 Audit baseline: consumer [58e162a](https://github.com/momojdy/tiss_tiss_beta/commit/58e162a9c7ad8e73a875a62ffde22cea06bc59fc), admin [f5054e8](https://github.com/momojdy/tiss-admin/commit/f5054e83de440375fa9ee7d0552d5c8d33db4aa4). Recheck HEAD and schema for subsequent packages.
 
@@ -126,7 +126,7 @@ Audit baseline: consumer [58e162a](https://github.com/momojdy/tiss_tiss_beta/com
 
 | Phase | Scope |
 | --- | --- |
-| 0 | Foundation (0.8 outstanding) |
+| 0 | Foundation (0.1–0.8 completed with verification limits) |
 | 1 | Location/market selector and persistence |
 | 2 | Channel navigation, state and caching |
 | 3 | Universal search, scanner, camera and visual search |
@@ -196,3 +196,11 @@ Completed the [release architecture specification](docs/homepage/PHASE_0_7_FEATU
 - Only Markdown documentation changed. No consumer/admin functional changes, database mutations/grant changes, migrations, release, CMS publication, payments, runtime acceptance or deployment. Prior activity migration, global demo overlay and inbox return issues remain open.
 
 **Next work package: 0.8 — component architecture**, only after founder instruction. Stop here.
+
+### 2026-12-05 — Phase 0.8 checkpoint: component extraction
+
+Refactored active Home into 12 independent modules and the existing root composition; [detailed component map and actual regression evidence](docs/homepage/PHASE_0_8_COMPONENT_REFACTOR.md). Code [a089fdb](https://github.com/momojdy/tiss_tiss_beta/commit/a089fdb01a64ea4fdf165b7c708c5e7adb6371d2), Habita reference test correction [43cb766](https://github.com/momojdy/tiss_tiss_beta/commit/43cb766c65459832b39be79626148882604bd75a). No host/App.tsx, CMS, feature screen, dependency, database, admin or release changes. Existing UI/behavior retained at source level, native pixel parity not device-certified.
+
+- Verified 34 original declaration/stylesheet round-trips, exact root+feed reconstruction, 39 relative imports, 13 source readback fingerprints, 63 mocked shortcut and 42 mocked gesture comparisons. Added [homepage regression tests](tests/main-home-refactor.test.cjs) and existing CI validation step. Main [CI run](https://github.com/momojdy/tiss_tiss_beta/actions/runs/47387435866): 25 tests + 63 Konsoliss tests, full TypeScript and Expo web export PASS. Existing Expo validation also passed web export/Chrome mount and relevant tests before unrelated Expo Doctor failure.
+- Existing Habita test path corrected, original assertions retained and Habita source tests/full TypeScript pass in rerun. Services browser harness invalid regex (unchanged source), and Expo Doctor 19/20 with three pre-existing SDK 58 patch mismatches remain open; see evidence and rerun statuses in report. No unrelated fixes or version bumps. No actual device screenshot/gesture parity, no production transactions or deployment; CI export artifacts only.
+- All Phase 0 work packages covered. This is not full production readiness. Existing discovery, release, permissions and navigation gaps remain planned. **Next: Phase 1.1 — connect location icon**, only on founder instruction. Stop before Phase 1.
