@@ -199,7 +199,7 @@ test('Phase 2.1 all seven channels drive the same screen state independent of di
 });
 test('Phase 2.1 actual tab and feed components render selected channel and dispatch all seven presses',()=>{
   const ts=require('typescript');
-  const load=(file,req)=>{const m={exports:{}};new Function('require','module','exports',ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText)(req,m,m.exports);return m.exports};
+  const load=(file,req)=>{const m={exports:{}};new Function('require','module','exports',ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'),{fileName:file,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText)(req,m,m.exports);return m.exports};
   const channels=load('src/lib/homeChannelSelection.ts',()=>{throw Error('unexpected dependency')});
   const copy=load('src/lib/wantissHomeContent.ts',()=>{throw Error('unexpected dependency')}).DEFAULT_HOME_COPY;
   const react={createElement:(type,props,...children)=>({type,props:props||{},children})};
