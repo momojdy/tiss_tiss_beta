@@ -73,7 +73,7 @@ The [Services operating specification](src/screens/Services/README.md) records t
 
 ## Main general app — homepage production-readiness programme
 
-**Last updated:** 2026-12-05. **Current scope:** Phase 0.1–0.4, read-only foundation audit. **Next package:** 0.5 (navigation inventory). The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
+**Last updated:** 2026-12-05. **Current scope:** Phase 0.1–0.5, read-only foundation audit. **Next package:** 0.6 (shared data architecture). The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
 
 ### Objective and permanent working rules
 
@@ -89,7 +89,7 @@ Complete small packages, even one button at a time: audit -> business rules -> b
 | 0.2 Tiss Admin Home editor audit | Audited (static source) | Actual editor, preview, shared CMS schema and save/publish path inspected; no staff-session publication test. |
 | 0.3 Existing Supabase foundation audit | Audited (read-only live metadata and aggregate queries) | CMS tables, policies, grants, relevant functions, endpoints, migration inventory and candidate data sources inspected; no write, role impersonation or end-to-end test. |
 | 0.4 Reusable components and APIs | Audited (source + live metadata) | [Detailed reuse register](docs/homepage/PHASE_0_4_REUSE_AUDIT.md); no runtime acceptance. |
-| 0.5 Navigation inventory | Not started | Full button-level route/return/access map. |
+| 0.5 Navigation inventory | Audited (source + host handoffs) | [55 control IDs and 24 gesture/lifecycle checks](docs/homepage/PHASE_0_5_NAVIGATION_INVENTORY.md); runtime acceptance pending. |
 | 0.6 Shared data architecture | Not started | Approve discovery, region, listing identity, eligibility and refresh contracts. |
 | 0.7 Feature release controls | Not started | Separate global release/market visibility from business-level activation. |
 | 0.8 Component architecture | Not started | Extract maintainable components with visual regression checks. |
@@ -126,7 +126,7 @@ Audit baseline: consumer [58e162a](https://github.com/momojdy/tiss_tiss_beta/com
 
 | Phase | Scope |
 | --- | --- |
-| 0 | Foundation (0.5–0.8 outstanding) |
+| 0 | Foundation (0.6–0.8 outstanding) |
 | 1 | Location/market selector and persistence |
 | 2 | Channel navigation, state and caching |
 | 3 | Universal search, scanner, camera and visual search |
@@ -162,3 +162,14 @@ Completed source and live metadata audit. See the [detailed reuse register and f
 - Only documentation changed; no application/UI/admin code changes, database writes, migrations, deployments, test project usage or financial transactions. Source/metadata checks passed; runtime, role-based negative tests and full migration reconciliation remain outstanding.
 
 **Next work package: 0.5 — navigation inventory**, only on founder instruction. Stop here.
+
+### 2026-12-05 — Phase 0.5 checkpoint: homepage navigation inventory
+
+Completed the active Home and direct host handoff source audit. [Detailed navigation inventory](docs/homepage/PHASE_0_5_NAVIGATION_INVENTORY.md) added in [2ae580d](https://github.com/momojdy/tiss_tiss_beta/commit/2ae580db3407e3e0506d60e6defbea3d69e78735): 55 control/action/placeholder identifiers and 24 gesture/lifecycle checks, current vs proposed destinations, root exits, permission/eligibility boundaries and acceptance scenarios.
+
+- 20 feature shortcuts: 10 release-build callbacks (not production certification), 4 DEV-only guarded routes with silent release-build tiles, 6 missing dispatches. Some connected features still use preview/local/unconnected data. No new release decisions in this audit.
+- Header channel selection is local; market/category/search/scan/camera actions absent. Teasers are console-only; campaign targets and claim absent. All six feed rectangles lack real listing targets. Home/Showcase/Cart dock actions absent; Messages and Me root routes connected.
+- **Host blockers:** global Frenzies demo challenge overlay may cover Home and is not a verified challenge; nested Frenzies overlay can duplicate it. Embedded MessageHub notification fallback discards target/IDs because host does not pass its navigation callback. Home remount loses scroll/channel/query/expansion; Me dock has inert actions and a fixed badge; several nested return contexts require repair. Record for later packages, not changed here.
+- Preserve existing shortcut gestures and branding. Transitional hitboxes, OS interruption, overlay conflicts, safe areas, accessibility and hardware/gesture back require device tests. No functional/UI/admin/database changes or deploy. Source audit only, no runtime tests. Prior 0.4 migration gap remains open.
+
+**Next work package: 0.6 — shared data architecture**, only after founder instruction. Stop here.
