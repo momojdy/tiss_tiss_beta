@@ -17,8 +17,8 @@ const expected = {
   "src/screens/Main/home/MainPromoBanner.tsx": "6dede2f179cdde5f",
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
-  "src/screens/Main/home/HomeFeed.tsx": "980a708bd68fc228",
-  "src/screens/Main/mainHomeScreen.tsx": "e9ad4d2274f66a18",
+  "src/screens/Main/home/HomeFeed.tsx": "44e30f08d78ae46c",
+  "src/screens/Main/mainHomeScreen.tsx": "71f4f35901440e4c",
   "src/screens/Main/home/MarketCatalogue.ts": "aee42f3684d7412a",
   "src/screens/Main/home/ConnectedMarketEntry.tsx": "d2cd17f105ab51e1",
   "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",
@@ -217,7 +217,7 @@ test('Phase 2.1 actual tab and feed components render selected channel and dispa
     assert.equal(tabs.find(n=>n.props.accessibilityState.selected).props.accessibilityLabel,copy[c.labelKey]);
     tabs.forEach(t=>t.props.onPress());
     assert.deepEqual(calls.splice(0),channels.HOME_CHANNELS.map(x=>x.id));
-    const feed=nodes(surface.HomeStateSurface(HomeFeed({channel:c.id}).props));
+    const feed=nodes(surface.HomeStateSurface(HomeFeed({channel:c.id,resource:contract.pendingChannel(c.id)}).props));
     assert.ok(feed.some(n=>n.children.includes(copy[c.labelKey])));
     assert.ok(feed.some(n=>n.children.includes(copy.channel_content_pending)));
     assert.equal(feed.filter(n=>n.type==='Pressable').length,0);
@@ -244,3 +244,6 @@ require('./home-channel-scroll.test.cjs');
 test('Phase 2.4 vertical body is channel-scoped; header, carousel and nav remain wired',()=>{const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');assert.ok(home.includes('<HomeChannelScrollView scope={homeScrollScope(scope,'));assert.ok(home.includes('channel={channel} scrollEnabled={!scrollLocked}'));assert.ok(home.includes('</HomeChannelScrollView>'));assert.ok(home.indexOf('<MainTabSelector')<home.indexOf('<HomeChannelScrollView'));assert.ok(home.indexOf('<BottomNav')>home.indexOf('</HomeChannelScrollView>'));});
 
 test('Phase 2.4 remounted category carousel synchronizes progress, settles interrupted motion and unlocks scrolling on cleanup',()=>{const source=fs.readFileSync(path.join(root,'src/screens/Main/home/MainDragCarousel.tsx'),'utf8');const callback=source.match(/p\.stopAnimation\((value=>\{sync\(value\);[^\n]+?\})\);/);assert.ok(callback);for(const value of [0,.2,.5,.8,1]){const synced=[],targets=[];const run=new Function('sync','Animated','p','EASE_OUT_CUBIC','return ('+callback[1]+')')(v=>synced.push(v),{timing:(_p,opts)=>({start:()=>targets.push(opts.toValue)})},{},null);run(value);assert.deepEqual(synced,[value]);assert.deepEqual(targets,value>0&&value<1?[value>=.5?1:0]:[]);}assert.match(source,/p\.removeListener\(id\);\s*dragCb\.current\(false\)/);});
+
+require('./home-channel-cache.test.cjs');
+test('Phase 2.5 resource cache is owned above keyed channel scroll body, not by remounting feed',()=>{const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8'),feed=fs.readFileSync(path.join(root,'src/screens/Main/home/HomeFeed.tsx'),'utf8');assert.ok(home.indexOf('const channelResource=useChannelContent')<home.indexOf('<HomeChannelScrollView'));assert.ok(home.includes('resource={channelResource}'));assert.doesNotMatch(feed,/useChannelContent/);});
