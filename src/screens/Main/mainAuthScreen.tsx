@@ -93,7 +93,7 @@ type AuthCardProps = {
   initialMode?: 'buyer' | 'business';
   onSignInPressed?: (email: string, password: string, mode: 'buyer' | 'business') => Promise<unknown>;
   onSignUpPressed?: (email: string, password: string, role: string, fullName: string, businessName: string) => Promise<unknown>;
-  onGooglePressed?: () => Promise<unknown>;
+  onGooglePressed?: (mode: 'buyer' | 'business', registering: boolean) => Promise<unknown>;
   onApplePressed?: () => Promise<unknown>;
   onForgotPasswordPressed?: (email: string) => Promise<unknown>;
   onForgotPasswordScreenPressed?: () => void;
@@ -335,11 +335,31 @@ function WantissAuthCard({ initialMode, onSignInPressed, onSignUpPressed, onGoog
     </View>
   );
 
+  const handleSocial = async (provider: 'Google' | 'Apple') => {
+    if (submitLock.current) return;
+    if (provider === 'Google' ? !onGooglePressed : !onApplePressed) {
+      setErrorMessage(`${provider} sign in is not available yet. Use email and password.`);
+      return;
+    }
+    clearErrors();
+    submitLock.current = true;
+    setSubmitting(true);
+    try {
+      if (provider === 'Google') await onGooglePressed!(isVendor ? 'business' : 'buyer', isRegisterMode);
+      else await onApplePressed!();
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : `${provider} sign in could not complete. Please try again.`);
+    } finally {
+      submitLock.current = false;
+      setSubmitting(false);
+    }
+  };
+
   const renderSocialButtons = () => (
     <View style={styles.socialRow}>
-      <Pressable style={styles.socialButton} onPress={() => onGooglePressed ? onGooglePressed() : setErrorMessage('Google sign in is not available yet. Use email and password.')} disabled={submitting}>{googleFailed ? <Text style={styles.googleFallback}>G</Text> : <Image source={{ uri: copy.google_asset_url || GOOGLE_PNG }} style={{ width: 22, height: 22 }} onError={() => setGoogleFailed(true)} />}</Pressable>
+      <Pressable style={styles.socialButton} onPress={() => { void handleSocial('Google'); }} disabled={submitting}>{googleFailed ? <Text style={styles.googleFallback}>G</Text> : <Image source={{ uri: copy.google_asset_url || GOOGLE_PNG }} style={{ width: 22, height: 22 }} onError={() => setGoogleFailed(true)} />}</Pressable>
       <View style={{ width: 90 }} />
-      <Pressable style={styles.socialButton} onPress={() => onApplePressed ? onApplePressed() : setErrorMessage('Apple sign in is not available yet. Use email and password.')} disabled={submitting}>{copy.apple_asset_url ? <Image source={{ uri: copy.apple_asset_url }} style={{ width: 25, height: 25 }} resizeMode="contain" /> : <MaterialCommunityIcons name="apple" size={25} color="#000000" />}</Pressable>
+      <Pressable style={styles.socialButton} onPress={() => { void handleSocial('Apple'); }} disabled={submitting}>{copy.apple_asset_url ? <Image source={{ uri: copy.apple_asset_url }} style={{ width: 25, height: 25 }} resizeMode="contain" /> : <MaterialCommunityIcons name="apple" size={25} color="#000000" />}</Pressable>
     </View>
   );
 

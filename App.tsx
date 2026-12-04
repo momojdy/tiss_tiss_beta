@@ -1,3 +1,5 @@
+import { signInWithGoogle } from './src/auth/googleSignIn';
+import * as WebBrowser from 'expo-web-browser';
 import { createAuthLinkConsumer } from './src/auth/authLinks';
 import {useUnreadSummary} from './src/shared/inbox/useUnreadSummary';
 import React, { useEffect, useRef, useState } from 'react';
@@ -72,6 +74,8 @@ import GoodiesCourierScreen from './src/features/Goodies/GoodiesCourierScreen';
 import { GlowzEntry } from './src/features/Glowz/GlowzStandaloneEntry';
 import PrezoStandaloneEntry from './src/features/prezo/PrezoStandaloneEntry';
 import GatherzStandaloneEntry from './src/features/gatherz/GatherzStandaloneEntry';
+
+WebBrowser.maybeCompleteAuthSession();
 
 const consumeAuthLink = createAuthLinkConsumer(supabase.auth);
 
@@ -486,7 +490,19 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   }
   if (screen === 'forgot') return <ForgotPasswordScreen onBack={() => setScreen('auth')} onSignIn={() => setScreen('auth')} onSendResetLink={async email => { const redirectTo = Linking.createURL('reset-password'); const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error; }} />;
   if (screen === 'reset') return <ResetPasswordScreen onBack={() => setScreen('auth')} onSignIn={() => setScreen('auth')} onUpdatePassword={async password => { const { error } = await supabase.auth.updateUser({ password }); if (error) throw error; const { error: signOutError } = await signOutAccount(); if (signOutError) throw signOutError; setScreen('auth'); }} />;
-  return <AuthScreen initialMode={authInitialMode} onSignInPressed={async (email, password, requestedMode) => { const { error } = await withAuthRequestTimeout(supabase.auth.signInWithPassword({ email, password }), 'Signing in'); if (error) throw error; try { await routeAuthenticatedUser(requestedMode); } catch (routingError) { await supabase.auth.signOut({ scope: 'local' }); throw routingError; } }} onForgotPasswordPressed={async email => { const redirectTo = Linking.createURL('reset-password'); const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error; }} onForgotPasswordScreenPressed={() => setScreen('forgot')} onSignUpPressed={async (email, password, role, fullName, businessName) => {
+  return <AuthScreen initialMode={authInitialMode} onGooglePressed={async (requestedMode, registering) => {
+    if (!await signInWithGoogle(supabase.auth, WebBrowser.openAuthSessionAsync, Linking.createURL('auth-callback'))) return;
+    try {
+      if (registering) {
+        const { error: modeError } = await supabase.rpc('register_my_account_mode', { p_mode: requestedMode });
+        if (modeError) throw new Error('Your selected account mode could not be registered. Please try again.');
+      }
+      await routeAuthenticatedUser(requestedMode);
+    } catch (error) {
+      await supabase.auth.signOut({ scope: 'local' });
+      throw error;
+    }
+  }} onSignInPressed={async (email, password, requestedMode) => { const { error } = await withAuthRequestTimeout(supabase.auth.signInWithPassword({ email, password }), 'Signing in'); if (error) throw error; try { await routeAuthenticatedUser(requestedMode); } catch (routingError) { await supabase.auth.signOut({ scope: 'local' }); throw routingError; } }} onForgotPasswordPressed={async email => { const redirectTo = Linking.createURL('reset-password'); const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error; }} onForgotPasswordScreenPressed={() => setScreen('forgot')} onSignUpPressed={async (email, password, role, fullName, businessName) => {
     const wantsBusiness = ['vendor', 'business', 'seller', 'merchant'].includes(String(role).trim().toLowerCase());
     const { data, error } = await supabase.auth.signUp({
       email,

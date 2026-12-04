@@ -25,6 +25,7 @@ export const supabase = createClient(configuredSupabaseUrl, supabasePublishableK
   global: { fetch: createAuthFetch(fetch.bind(globalThis)) },
   auth: {
     storage: AsyncStorage,
+    flowType: 'pkce',
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
