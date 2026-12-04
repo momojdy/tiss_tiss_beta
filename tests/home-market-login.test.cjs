@@ -1,7 +1,7 @@
 // Actual login hook, mocked native location/transport and explicit lifecycle scheduling.
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
 const root=path.resolve(__dirname,'..','src/screens/Main/home/');
-const compile=(file,requireStub)=>{const m={exports:{}};const out=ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;new Function('require','module','exports',out)(requireStub,m,m.exports);return m.exports;};
+const compile=(file,requireStub,timers={})=>{const m={exports:{}};const out=ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;new Function('require','module','exports','setInterval','clearInterval',out)(requireStub,m,m.exports,timers.setInterval??setInterval,timers.clearInterval??clearInterval);return m.exports;};
 const core=compile('MarketSelection.ts',()=>{throw Error('Unexpected dependency')});
 const a='5f150001-0000-4000-8000-000000000001',b='5f150001-0000-4000-8000-000000000002';
 const ht='5f150001-0000-4000-8000-000000000010',ph='5f150001-0000-4000-8000-000000000011';
@@ -21,8 +21,10 @@ function harness(){
     readMarketCountries:async()=>{if(catalogue.status==='error')throw Error('catalogue');return catalogue},
     startMarketRead(read,deliver){const controller=new AbortController();requests.push({read,deliver,controller});deliver({status:'loading'});return ()=>controller.abort()},
   };
+  const ticks=new Set(), foreground=new Set();
   const hook=compile('useLoginShoppingMarket.ts',name=>{
     if(name==='react')return react;
+    if(name==='react-native')return {AppState:{addEventListener(_event,fn){foreground.add(fn);return {remove(){foreground.delete(fn)}}}}};
     if(name==='../../../lib/supabase')return {supabase:{}};
     if(name==='./MarketCatalogue')return transport;
     if(name==='./MarketDeviceCountry')return {detectShoppingCountry:async()=>{detections.push(detected);return detected}};
@@ -32,9 +34,9 @@ function harness(){
     };
     if(name==='./MarketSelection')return core;
     throw Error(name);
-  }).useLoginShoppingMarket;
+  },{setInterval(fn){ticks.add(fn);return fn},clearInterval(fn){ticks.delete(fn)}}).useLoginShoppingMarket;
   const render=(owner,buyer=true,uid=a)=>{ri=si=ci=ei=0;pending=[];const value=hook(owner,buyer,uid);pending.forEach(fn=>fn());return value};
-  return {render,requests,preferences,writes,detections,detect:v=>detected=v,catalogue:v=>catalogue=v,readError:v=>readError=v,saveError:v=>saveError=v,saveGate:v=>saveGate=v,finish:async(index)=>{const req=requests[index];try{const data=await req.read(req.controller.signal);req.deliver(data)}catch{req.deliver({status:'error'})}}};
+  return {refresh:async()=>{for(const fn of ticks)fn();await new Promise(setImmediate)},foreground:async()=>{for(const fn of foreground)fn('active');await new Promise(setImmediate)},render,requests,preferences,writes,detections,detect:v=>detected=v,catalogue:v=>catalogue=v,readError:v=>readError=v,saveError:v=>saveError=v,saveGate:v=>saveGate=v,finish:async(index)=>{const req=requests[index];try{const data=await req.read(req.controller.signal);req.deliver(data)}catch{req.deliver({status:'error'})}}};
 }
 const signal=()=>new AbortController().signal;
 test('explicit manual choice persists and wins on next login without physical detection; vendor-only entry does not initialize',async()=>{
@@ -90,4 +92,13 @@ test('slow successful account reads leave Haïti fallback when no location budge
   const h=harness();h.render('a:0');clock=10950;await h.finish(0);
   assert.equal(h.render('a:0').market.status,'ready');assert.equal(h.render('a:0').market.marketId,ht);assert.equal(h.detections.length,0);
  } finally {Date.now=original;}
+});
+
+test('active sessions reconcile latest saved market, recover reads and refresh on foreground',async()=>{
+ const h=harness();h.preferences.set(a,ht);h.render('a:0');await h.finish(0);
+ h.preferences.set(a,ph);await h.refresh();assert.equal(h.render('a:0').market.marketId,ph);
+ h.readError(true);h.preferences.set(a,ht);await h.refresh();assert.equal(h.render('a:0').market.marketId,ph);
+ h.readError(false);await h.foreground();assert.equal(h.render('a:0').market.marketId,ht);
+ h.catalogue({status:'ready',countries:[countries[1]]});await h.refresh();assert.equal(h.render('a:0').market.marketId,undefined);assert.equal(h.render('a:0').market.confirmedMarketId,ht);
+ h.render(null,false);await h.refresh();assert.equal(h.render(null,false).market.status,'loading');assert.equal(h.writes.length,0);
 });
