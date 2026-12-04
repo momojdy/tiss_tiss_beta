@@ -53,7 +53,7 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     {home.eligibility?.banner?<View style={{marginHorizontal:6,marginTop:6}}>
     <MainPromoBanner/>
     </View>:null}
-    <HomeFeed channel={channel}/>
+    <HomeFeed channel={channel} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}}/>
     </ScrollView>
     <View pointerEvents="box-none" style={{position:'absolute',left:8,right:23,bottom:102,height:40}}>
     {home.eligibility?.popup?<MainPromoPopup/>:null}

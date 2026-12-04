@@ -17,8 +17,8 @@ const expected = {
   "src/screens/Main/home/MainPromoBanner.tsx": "6dede2f179cdde5f",
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
-  "src/screens/Main/home/HomeFeed.tsx": "468a0a7e7ec0f543",
-  "src/screens/Main/mainHomeScreen.tsx": "55e84017d5142ffd",
+  "src/screens/Main/home/HomeFeed.tsx": "da84667e2c6477c5",
+  "src/screens/Main/mainHomeScreen.tsx": "d23ac40f07a14b49",
   "src/screens/Main/home/MarketCatalogue.ts": "9706908c445f60cc",
   "src/screens/Main/home/ConnectedMarketEntry.tsx": "f172c61b03f38b92",
   "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",
@@ -194,7 +194,7 @@ test('Phase 2.1 all seven channels drive the same screen state independent of di
   assert.equal(selectHomeChannel(state,'buyer-a',null),state);
   const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');
   assert.ok(home.includes('channel={channel} onChannelPress={onChannelPress}'));
-  assert.ok(home.includes('<HomeFeed channel={channel}/>'));
+  assert.ok(home.includes('<HomeFeed channel={channel} context='));
   assert.ok(home.includes('effectiveHomeChannel(channelSelection,scope)'));
 });
 test('Phase 2.1 actual tab and feed components render selected channel and dispatch all seven presses',()=>{
@@ -204,7 +204,7 @@ test('Phase 2.1 actual tab and feed components render selected channel and dispa
   const copy=load('src/lib/wantissHomeContent.ts',()=>{throw Error('unexpected dependency')}).DEFAULT_HOME_COPY;
   const react={createElement:(type,props,...children)=>({type,props:props||{},children})};
   const contract=load('src/lib/homeChannelContract.ts',name=>{assert.equal(name,'./homeChannelSelection');return channels});
-  const req=name=>{if(name==='../../../lib/homeChannelContract')return contract;if(name==='react')return react;if(name==='react-native')return {View:'View',Text:'Text',ScrollView:'ScrollView',Pressable:'Pressable'};if(name==='@expo/vector-icons')return {MaterialIcons:'Icon'};if(name==='../../../lib/homeChannelSelection')return channels;if(name==='./HomeContentContext')return {useHome:()=>({copy})};if(name==='./homeConstants')return {MAGENTA:'#BF008E'};if(name==='./homeStyles')return {s:{}};throw Error(name)};
+  const req=name=>{if(name==='../../../lib/homeChannelContract')return contract;if(name==='../../../lib/useChannelContent')return {useChannelContent:id=>contract.pendingChannel(id)};if(name==='react')return react;if(name==='react-native')return {View:'View',Text:'Text',ScrollView:'ScrollView',Pressable:'Pressable'};if(name==='@expo/vector-icons')return {MaterialIcons:'Icon'};if(name==='../../../lib/homeChannelSelection')return channels;if(name==='./HomeContentContext')return {useHome:()=>({copy})};if(name==='./homeConstants')return {MAGENTA:'#BF008E'};if(name==='./homeStyles')return {s:{}};throw Error(name)};
   const {MainTabSelector}=load('src/screens/Main/home/MainTabSelector.tsx',req),{HomeFeed}=load('src/screens/Main/home/HomeFeed.tsx',req);
   const nodes=e=>Array.isArray(e)?e.flatMap(nodes):e&&typeof e==='object'?[e,...nodes(e.children)]:[];
   const calls=[];
@@ -224,3 +224,5 @@ test('Phase 2.1 actual tab and feed components render selected channel and dispa
 
 // Keep the portable contract suite in the existing CI entry point.
 require('./home-channel-contract.test.cjs');
+
+require('./home-channel-content.test.cjs');
