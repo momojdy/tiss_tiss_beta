@@ -80,6 +80,8 @@ export function useLoginShoppingMarket(owner: string | null, buyer: boolean, use
       finally { clearTimeout(timeout); if (pending === controller) pending = undefined; }
     };
     const timer = setInterval(() => { void refresh(); }, 5000);
+    // Node contract harnesses must not be kept alive by the polling timer.
+    if (typeof timer === 'object' && 'unref' in timer) (timer as { unref: () => void }).unref();
     return () => { active = false; clearInterval(timer); pending?.abort(); };
   }, [owner, userId, buyer, publish]);
 
