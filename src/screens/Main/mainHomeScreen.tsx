@@ -8,7 +8,6 @@ import { useHomeContent } from '../../lib/useHomeContent';
 import { HomeCtx } from './home/HomeContentContext';
 import { MainTabSelector } from './home/MainTabSelector';
 import { ConnectedMarketEntry as MarketEntryNotice } from './home/ConnectedMarketEntry';
-import { requestShoppingCountry } from './home/MarketLocationConsent';
 import type { LoginMarketContext } from './home/MarketSelection';
 import { SearchBar } from './home/SearchBar';
 import { MainDragCarousel } from './home/MainDragCarousel';
@@ -68,5 +67,5 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     <BottomNav onMePress={onMePress} onMessagesPress={onMessagesPress}/>
     </View>
     </View>
-    <MarketEntryNotice visible={marketEntryOpen} onClose={()=>setMarketEntryOpen(false)} loginMarket={loginMarket} onMarketConfirmed={onMarketConfirmed} onMarketRetry={onMarketRetry} onLocateCountry={loginMarket?.status==='ready'&&loginMarket.scope?requestShoppingCountry:undefined} copy={home.copy}/>
+    <MarketEntryNotice visible={marketEntryOpen} onClose={()=>setMarketEntryOpen(false)} loginMarket={loginMarket} onMarketConfirmed={onMarketConfirmed} onMarketRetry={onMarketRetry} copy={home.copy}/>
     </HomeCtx.Provider>}
