@@ -73,7 +73,7 @@ The [Services operating specification](src/screens/Services/README.md) records t
 
 ## Main general app — homepage production-readiness programme
 
-**Last updated:** 2026-12-05. **Current scope:** Phase 0.1–0.6, foundation audit and architecture specification. **Next package:** 0.7 (feature release controls). The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
+**Last updated:** 2026-12-05. **Current scope:** Phase 0.1–0.7, foundation audit and architecture specification. **Next package:** 0.8 (component architecture). The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
 
 ### Objective and permanent working rules
 
@@ -91,7 +91,7 @@ Complete small packages, even one button at a time: audit -> business rules -> b
 | 0.4 Reusable components and APIs | Audited (source + live metadata) | [Detailed reuse register](docs/homepage/PHASE_0_4_REUSE_AUDIT.md); no runtime acceptance. |
 | 0.5 Navigation inventory | Audited (source + host handoffs) | [55 control IDs and 24 gesture/lifecycle checks](docs/homepage/PHASE_0_5_NAVIGATION_INVENTORY.md); runtime acceptance pending. |
 | 0.6 Shared data architecture | Specified (documentation only) | [Architecture, contracts and acceptance matrix](docs/homepage/PHASE_0_6_SHARED_DATA_ARCHITECTURE.md); implementation and business policy approvals pending. |
-| 0.7 Feature release controls | Not started | Separate global release/market visibility from business-level activation. |
+| 0.7 Feature release controls | Specified (documentation only) | [Central release and availability architecture](docs/homepage/PHASE_0_7_FEATURE_RELEASE_ARCHITECTURE.md); implementation, security remediation and release approvals pending. |
 | 0.8 Component architecture | Not started | Extract maintainable components with visual regression checks. |
 
 Audit baseline: consumer [58e162a](https://github.com/momojdy/tiss_tiss_beta/commit/58e162a9c7ad8e73a875a62ffde22cea06bc59fc), admin [f5054e8](https://github.com/momojdy/tiss-admin/commit/f5054e83de440375fa9ee7d0552d5c8d33db4aa4). Recheck HEAD and schema for subsequent packages.
@@ -126,7 +126,7 @@ Audit baseline: consumer [58e162a](https://github.com/momojdy/tiss_tiss_beta/com
 
 | Phase | Scope |
 | --- | --- |
-| 0 | Foundation (0.7–0.8 outstanding) |
+| 0 | Foundation (0.8 outstanding) |
 | 1 | Location/market selector and persistence |
 | 2 | Channel navigation, state and caching |
 | 3 | Universal search, scanner, camera and visual search |
@@ -185,3 +185,14 @@ Completed the [shared homepage architecture specification](docs/homepage/PHASE_0
 - Only Markdown documentation changed. No functional/UI/admin/database changes, migrations, new dependencies, device tests, payments or deployment. Architecture specified, not runtime certified.
 
 **Next work package: 0.7 — feature release controls**, only after founder instruction. Stop here.
+
+### 2026-12-05 — Phase 0.7 checkpoint: centralized feature release and availability
+
+Completed the [release architecture specification](docs/homepage/PHASE_0_7_FEATURE_RELEASE_ARCHITECTURE.md), added in [1c297cf](https://github.com/momojdy/tiss_tiss_beta/commit/1c297cf7b664a93286e9fd3971fd64d6d67e9a19). Eight decisions, six lifecycle states plus independent operational overlay, 20 canonical commercial feature IDs, host utilities, capability/market/audience gates, merchant/courier boundaries, typed entry/deep-link checks, staff release approval and 17 acceptance scenarios.
+
+- Rechecked actual consumer/admin main sources and live metadata. Existing business_features is per merchant; one active Goodies row does not mean public launch. The deployed activation RPC does not consult a central feature allowlist or release/market policy. Business Space controls treat record presence as active even when status could be paused/restricted. Review broad business_features grants and admission paths before enforcement; no destructive probes or changes.
+- New centralized authority must gate discovery, navigation, merchant activation/publication and protected source actions, not merely hide tiles. Preserve existing authorized order/delivery/history/refund/support obligations under source safety rules when new activity is paused. No automatic feature enablement, no CMS price/release override, no DEV server bypass.
+- Goodies first release candidate; all actual releases/markets/cohorts and cutover require explicit founder approval and current evidence. Proposed states/permission names/visibility behavior are design decisions, not live policy; no feature switched on/off. Keep existing UI and settings gates.
+- Only Markdown documentation changed. No consumer/admin functional changes, database mutations/grant changes, migrations, release, CMS publication, payments, runtime acceptance or deployment. Prior activity migration, global demo overlay and inbox return issues remain open.
+
+**Next work package: 0.8 — component architecture**, only after founder instruction. Stop here.
