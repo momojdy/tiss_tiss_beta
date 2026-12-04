@@ -222,6 +222,13 @@ test('Phase 2.1 actual tab and feed components render selected channel and dispa
     assert.ok(feed.some(n=>n.children.includes(copy.channel_content_pending)));
     assert.equal(feed.filter(n=>n.type==='Pressable').length,0);
   }
+  // Verify actual rendered control ordering and dispatch, not only the model.
+  copy.channel_order='categories,live,flash';
+  const configured=nodes(MainTabSelector({channel:'live',onLocationPress:()=>{},onChannelPress:id=>calls.push(id)})).filter(n=>n.props.accessibilityRole==='tab');
+  assert.deepEqual(configured.map(n=>n.props.accessibilityLabel),[copy.categories_label,copy.tab_live,copy.tab_flash]);
+  assert.equal(configured.filter(n=>n.props.accessibilityState.selected).length,1);
+  configured.forEach(n=>n.props.onPress());assert.deepEqual(calls,['categories','live','flash']);
+  copy.channel_order='favs,forYou,flash,locals,newArrivals,live,categories';
 });
 
 // Keep the portable contract suite in the existing CI entry point.
