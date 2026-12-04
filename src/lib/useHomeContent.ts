@@ -3,17 +3,22 @@ import { AppState } from 'react-native';
 import { fetchPublishedWantissContent, type PublishedWantissContent } from './wantissCms';
 import { buildMarketHomeContent, type HomeContent } from './wantissHomeContent';
 
-type Snapshot = { scope: string; marketId?: string; published: PublishedWantissContent };
+type PresentationStatus='loading'|'ready'|'error'|'refreshing';
+type Snapshot = { scope: string; marketId?: string; published?: PublishedWantissContent; status:PresentationStatus };
+export type HomePresentation=HomeContent & {presentationStatus:PresentationStatus;retryPresentation:()=>void};
 /** Public presentation only; cancel old scope reads and bound freshness failures. */
-export function useHomeContent(scope = '', marketId?: string): HomeContent {
+export function useHomeContent(scope = '', marketId?: string, offline=false): HomePresentation {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const [revision,setRevision]=useState(0);
   useEffect(() => {
+    if(offline){setSnapshot(null);return;}
     let active = true;
     let foreground = AppState.currentState !== 'background' && AppState.currentState !== 'inactive';
     let pending: { cancel: () => void } | undefined;
     const refresh = () => {
       if (!active || !foreground) return;
       pending?.cancel();
+      setSnapshot(previous=>previous?.scope===scope&&previous.marketId===marketId&&previous.published?{...previous,status:'refreshing'}:{scope,marketId,status:'loading'});
       const controller = new AbortController();
       const task = { cancel: () => {
         clearTimeout(timer);
@@ -24,7 +29,7 @@ export function useHomeContent(scope = '', marketId?: string): HomeContent {
         if (!active || pending !== task) return;
         clearTimeout(timer);
         pending = undefined;
-        setSnapshot(published ? { scope, marketId, published } : null);
+        setSnapshot({ scope, marketId, published, status:published?'ready':'error' });
       };
       pending = task;
       // A stalled public endpoint must not keep old promotional claims indefinitely.
@@ -39,7 +44,8 @@ export function useHomeContent(scope = '', marketId?: string): HomeContent {
     });
     const timer = setInterval(refresh, 60000);
     return () => { active = false; subscription.remove(); clearInterval(timer); pending?.cancel(); };
-  }, [scope, marketId]);
-  const published = snapshot?.scope === scope && snapshot.marketId === marketId ? snapshot.published : undefined;
-  return buildMarketHomeContent(published?.content ?? [], published?.assets ?? [], marketId);
+  }, [scope, marketId, offline, revision]);
+  const current = !offline&&snapshot?.scope === scope && snapshot.marketId === marketId ? snapshot : undefined;
+  const published=current?.published;
+  return {...buildMarketHomeContent(published?.content ?? [], published?.assets ?? [], marketId),presentationStatus:current?.status??'loading',retryPresentation:()=>setRevision(v=>v+1)};
 }

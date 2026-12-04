@@ -17,8 +17,8 @@ const expected = {
   "src/screens/Main/home/MainPromoBanner.tsx": "6dede2f179cdde5f",
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
-  "src/screens/Main/home/HomeFeed.tsx": "2620539051d6fbdf",
-  "src/screens/Main/mainHomeScreen.tsx": "983a787bfd1f69cc",
+  "src/screens/Main/home/HomeFeed.tsx": "980a708bd68fc228",
+  "src/screens/Main/mainHomeScreen.tsx": "a2d962c84bd4dac9",
   "src/screens/Main/home/MarketCatalogue.ts": "aee42f3684d7412a",
   "src/screens/Main/home/ConnectedMarketEntry.tsx": "f172c61b03f38b92",
   "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",
@@ -228,3 +228,14 @@ test('Phase 2.1 actual tab and feed components render selected channel and dispa
 require('./home-channel-contract.test.cjs');
 
 require('./home-channel-content.test.cjs');
+
+require('./home-state-presentation.test.cjs');
+
+test('Home uses neutral fallback only for ineligible commercial slots and actual market/CMS recovery actions',()=>{
+ const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8'),feed=fs.readFileSync(path.join(root,'src/screens/Main/home/HomeFeed.tsx'),'utf8');
+ assert.ok(home.includes('home.eligibility?.teaser?<TeaserRow p={p}/>:<HomeNeutralTeaser'));
+ assert.ok(home.includes('>:<HomeNeutralBanner copy={home.copy}/>}'));
+ assert.ok(home.includes('home.eligibility?.popup?<MainPromoPopup/>:null'));
+ assert.ok(home.includes('onRetryPresentation={home.retryPresentation}'));
+ assert.ok(feed.includes('onPress:onRetryMarket'));assert.ok(feed.includes('onPress:onRetryPresentation'));assert.ok(feed.includes('onPress:onChooseMarket'));
+});
