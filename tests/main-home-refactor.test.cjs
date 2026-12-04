@@ -1,4 +1,4 @@
-// Phase 0.8 extraction parity snapshot; Phase 1.1 intentionally updates only the location entry files.
+// Phase 0.8 extraction parity snapshot; Phases 1.1–1.2 intentionally update only the market entry files.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,7 +10,7 @@ const expected = {
   "src/screens/Main/home/homeStyles.ts": "20dda39250c15ac5",
   "src/screens/Main/home/CyclingText.tsx": "acbbfc2a9c7e5f35",
   "src/screens/Main/home/MainTabSelector.tsx": "b4f83962d539b895",
-  "src/screens/Main/home/MarketEntryNotice.tsx": "ef19b8b6ee61b3f4",
+  "src/screens/Main/home/MarketEntryNotice.tsx": "7ea3e9d08dd8c295",
   "src/screens/Main/home/SearchBar.tsx": "62ce087ce9e42c87",
   "src/screens/Main/home/MainDragCarousel.tsx": "a1048a65d4e58b5a",
   "src/screens/Main/home/TeaserRow.tsx": "2c6a0a4284a373e9",
