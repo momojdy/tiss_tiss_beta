@@ -1,4 +1,4 @@
-// Phase 0.8 extraction parity snapshot; Phases 1.1–1.3 intentionally update only market entry files.
+// Phase 0.8 extraction parity snapshot; Phases 1.1–1.4 intentionally update only market entry files.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,7 +10,7 @@ const expected = {
   "src/screens/Main/home/homeStyles.ts": "20dda39250c15ac5",
   "src/screens/Main/home/CyclingText.tsx": "acbbfc2a9c7e5f35",
   "src/screens/Main/home/MainTabSelector.tsx": "b4f83962d539b895",
-  "src/screens/Main/home/MarketEntryNotice.tsx": "7ea3e9d08dd8c295",
+  "src/screens/Main/home/MarketEntryNotice.tsx": "e895752376f50da7",
   "src/screens/Main/home/SearchBar.tsx": "62ce087ce9e42c87",
   "src/screens/Main/home/MainDragCarousel.tsx": "a1048a65d4e58b5a",
   "src/screens/Main/home/TeaserRow.tsx": "2c6a0a4284a373e9",
@@ -20,7 +20,8 @@ const expected = {
   "src/screens/Main/home/HomeFeed.tsx": "d5998d491f4820bb",
   "src/screens/Main/mainHomeScreen.tsx": "d64ecf85e074c0b4",
   "src/screens/Main/home/MarketCatalogue.ts": "9706908c445f60cc",
-  "src/screens/Main/home/ConnectedMarketEntry.tsx": "772fa9d3787ed561"
+  "src/screens/Main/home/ConnectedMarketEntry.tsx": "dd32b22365496a83",
+  "src/screens/Main/home/MarketSelection.ts": "9615496ed3b219dc"
 };
 function fingerprint(source) {
   let h = 0xcbf29ce484222325n;
@@ -141,5 +142,5 @@ test('Phase 1.1 location icon opens and closes a country-only entry without remo
   assert.ok(notice.includes('onRequestClose={onClose}'));
   assert.ok(notice.includes('onPress={onClose}'));
   assert.ok(notice.includes('Country selection is not available yet.'));
-  assert.doesNotMatch(notice,/supabase|AsyncStorage|expo-location|user_settings|requestPermissions|onSelect|onConfirm/i);
+  assert.doesNotMatch(notice,/supabase|AsyncStorage|expo-location|user_settings|requestPermissions|onSelect/i);
 });
