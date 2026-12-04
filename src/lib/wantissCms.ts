@@ -22,9 +22,9 @@ export interface PublishedWantissContent {
   assets: PublishedAssetRecord[];
 }
 
-export async function fetchPublishedWantissContent(locale = 'en'): Promise<PublishedWantissContent> {
+export async function fetchPublishedWantissContent(locale = 'en', signal?: AbortSignal): Promise<PublishedWantissContent> {
   try {
-    const { data, error } = await supabase.functions.invoke('wantiss-public-content', { body: { locale } });
+    const { data, error } = await supabase.functions.invoke('wantiss-public-content', { body: { locale }, ...(signal ? { signal } : {}) });
     if (error || !Array.isArray(data?.content) || !Array.isArray(data?.assets)) throw new Error();
     return { content: data.content, assets: data.assets };
   } catch {

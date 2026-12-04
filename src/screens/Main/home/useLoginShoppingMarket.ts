@@ -57,32 +57,42 @@ export function useLoginShoppingMarket(owner: string | null, buyer: boolean, use
   useEffect(() => {
     if (!owner || !userId || !buyer) return;
     let active = true;
-    let pending: AbortController | undefined;
-    const refresh = async () => {
+    let foreground = AppState.currentState !== 'background' && AppState.currentState !== 'inactive';
+    let pending: { cancel: () => void } | undefined;
+    const refresh = () => {
       const entry = current.current;
-      if (!active || pending || saving.current || entry?.owner !== owner ||
-          entry.userId !== userId || entry.context.status !== 'ready') return;
-      const controller = new AbortController();
-      pending = controller;
-      const timeout = setTimeout(() => controller.abort(), 10000);
-      try {
-        const [data, saved] = await Promise.all([
-          readMarketCountries(supabase, controller.signal),
-          readPreferredMarket(supabase, userId, controller.signal),
+      if (!active || !foreground || pending || saving.current?.owner === owner || entry?.owner !== owner || entry.userId !== userId) return;
+      if (entry.context.status === 'error') { setAttempt(value => value + 1); return; }
+      if (entry.context.status !== 'ready') return;
+      const task = { cancel: () => {} };
+      pending = task;
+      let saved: string | undefined;
+      task.cancel = startMarketRead(async signal => {
+        const [data, preference] = await Promise.all([
+          readMarketCountries(supabase, signal),
+          readPreferredMarket(supabase, userId, signal),
         ]);
-        if (!active || controller.signal.aborted || saving.current ||
-            current.current !== entry || data.status !== 'ready') return;
+        saved = preference;
+        return data;
+      }, data => {
+        if (data.status === 'loading') return;
+        if (pending !== task) return;
+        pending = undefined;
+        if (!active || !foreground || saving.current?.owner === owner || current.current !== entry || data.status !== 'ready') return;
         const market = saved ? data.countries.find(country => country.marketId === saved)
           : resolveDefaultMarket(data.countries, entry.context.detectedCountryCode);
         if (saved !== entry.context.confirmedMarketId || market?.marketId !== entry.context.marketId) {
           publish({ ...entry, context: { ...entry.context, confirmedMarketId: saved, marketId: market?.marketId } });
         }
-      } catch { /* Retain acknowledged state; next refresh retries. */ }
-      finally { clearTimeout(timeout); if (pending === controller) pending = undefined; }
+      });
     };
-    const timer = setInterval(() => { void refresh(); }, 5000);
-    const subscription = AppState.addEventListener('change', state => { if (state === 'active') void refresh(); });
-    return () => { active = false; clearInterval(timer); subscription.remove(); pending?.abort(); };
+    const timer = setInterval(refresh, 5000);
+    const subscription = AppState.addEventListener('change', state => {
+      foreground = state === 'active';
+      if (foreground) refresh();
+      else { pending?.cancel(); pending = undefined; }
+    });
+    return () => { active = false; clearInterval(timer); subscription.remove(); pending?.cancel(); pending = undefined; };
   }, [owner, userId, buyer, publish]);
 
   const confirm = useCallback(async (marketId: string, signal: AbortSignal) => {

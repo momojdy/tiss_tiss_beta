@@ -24,7 +24,7 @@ const expected = {
   "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",
   "src/screens/Main/home/MarketWheel.ts": "c8649b4d79b11deb",
   "src/screens/Main/home/MarketDeviceCountry.ts": "9f7322244ead9e46",
-  "src/screens/Main/home/useLoginShoppingMarket.ts": "b79dda3b5db204a7"
+  "src/screens/Main/home/useLoginShoppingMarket.ts": "66f0ea933715f2d7"
 };
 function fingerprint(source) {
   let h = 0xcbf29ce484222325n;
