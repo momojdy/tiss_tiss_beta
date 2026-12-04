@@ -18,7 +18,7 @@ const expected = {
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
   "src/screens/Main/home/HomeFeed.tsx": "d5998d491f4820bb",
-  "src/screens/Main/mainHomeScreen.tsx": "7e15e27fc8921b09",
+  "src/screens/Main/mainHomeScreen.tsx": "655c1fa13a11fb7b",
   "src/screens/Main/home/MarketCatalogue.ts": "9706908c445f60cc",
   "src/screens/Main/home/ConnectedMarketEntry.tsx": "d2cd17f105ab51e1",
   "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",
@@ -146,4 +146,28 @@ test('Phase 1.1 location icon opens and closes a country-only entry without remo
   assert.ok(notice.includes('onPress={dismiss}'));
   assert.ok(notice.includes('Country selection is not available yet.'));
   assert.doesNotMatch(notice,/supabase|AsyncStorage|expo-location|user_settings|requestPermissions|onSelect/i);
+});
+
+test('Phase 1.7 scoped public Home placements fail closed and never fall back to sample offer copy', () => {
+  const ts=require('typescript'), m={exports:{}};
+  const source=fs.readFileSync(path.join(root,'src/lib/wantissHomeContent.ts'),'utf8');
+  new Function('module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(m,m.exports);
+  const {HOME_MARKET_GROUPS,homeMarketEligibility,buildMarketHomeContent,parseHomeMarketIds}=m.exports;
+  const a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', b='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const payload={popup_enabled:'true'};
+  for(const [group,keys] of Object.entries(HOME_MARKET_GROUPS)){
+    payload[group+'_market_ids']=a;
+    for(const key of keys) payload[key]='Published '+key;
+  }
+  assert.deepEqual(homeMarketEligibility(payload,a),{teaser:true,banner:true,popup:true});
+  for(const market of [b,undefined,'invalid']) assert.deepEqual(homeMarketEligibility(payload,market),{teaser:false,banner:false,popup:false});
+  assert.deepEqual(parseHomeMarketIds(a+','+a),[]);
+  assert.deepEqual(parseHomeMarketIds(a+',invalid'),[]);
+  assert.equal(homeMarketEligibility({...payload,banner_caption_1:''},a).banner,false);
+  assert.equal(homeMarketEligibility({...payload,popup_enabled:'false'},a).popup,false);
+  assert.deepEqual(buildMarketHomeContent([],[],a).eligibility,{teaser:false,banner:false,popup:false});
+  assert.equal(buildMarketHomeContent([{content_key:'wantiss.home',version:1,payload},{content_key:'wantiss.home',version:2,payload:{}}],[],a).eligibility.banner,false);
+  const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');
+  for(const group of ['teaser','banner','popup'])assert.ok(home.includes('home.eligibility?.'+group));
+  assert.ok(home.includes("loginMarket?.status==='ready'?loginMarket.marketId:undefined"));
 });

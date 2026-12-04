@@ -15,7 +15,7 @@ import { MainPromoPopup } from './home/MainPromoPopup';
 import { HomeFeed } from './home/HomeFeed';
 import { BottomNav } from './home/BottomNav';
 
-export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress,onWoulibPress,onStayzPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,}:{onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void}){const home=useHomeContent();
+export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress,onWoulibPress,onStayzPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,}:{onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void}){const home=useHomeContent(loginMarket?.scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined);
   const{width}=useWindowDimensions();
   const[scrollLocked,setScrollLocked]=useState(false),p=useRef(new Animated.Value(0)).current;
   const [marketEntryOpen,setMarketEntryOpen]=useState(false);
@@ -44,14 +44,14 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
   if(label==='Services')onServicesPress?.();
   if(label==='Rideza')onRidezaPress?.()}}/>
     </View>
-    <TeaserRow p={p}/>
-    <View style={{marginHorizontal:6,marginTop:6}}>
+    {home.eligibility?.teaser?<TeaserRow p={p}/>:null}
+    {home.eligibility?.banner?<View style={{marginHorizontal:6,marginTop:6}}>
     <MainPromoBanner/>
-    </View>
+    </View>:null}
     <HomeFeed width={width}/>
     </ScrollView>
     <View pointerEvents="box-none" style={{position:'absolute',left:8,right:23,bottom:102,height:40}}>
-    <MainPromoPopup/>
+    {home.eligibility?.popup?<MainPromoPopup/>:null}
     </View>
     <View style={{position:'absolute',left:0,right:0,bottom:18}}>
     <BottomNav onMePress={onMePress} onMessagesPress={onMessagesPress}/>

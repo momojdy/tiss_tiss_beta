@@ -280,3 +280,8 @@ Saved preference wins; a delisted saved market proposes listed Haïti as draft o
 ### Phase 1.6 — latest successful account save wins
 
 Founder approved option A. Consumer main now reconciles the account-owned preference and listed catalogue every five seconds and on foreground activation; failed reads retain acknowledged state and retry, in-flight saves and stale account responses are guarded. No new database migration or vendor coverage changes. Existing selector copy and error states remain unchanged. Added mocked lifecycle regression coverage and refreshed only authorized source fingerprints. Admin Phase 1.5 correction CI passed; latest consumer CI, real multi-device/native acceptance and full editor coverage remain pending. Polling is an implementation choice, not instantaneous push synchronization. No deployment. Do not claim full acceptance until remaining verification is complete.
+
+
+### Phase 1.7 — market-scoped Home presentation (implementation checkpoint)
+
+The existing published Home payload now carries explicit listed-market UUID allowlists for teaser, banner and popup groups. Unknown/absent market, missing/invalid scope, missing published copy or failed fetch hides the affected placement; generic navigation remains. Consumer refreshes on market/account changes, foreground and a 60-second active interval, ignoring stale responses. This is public editorial targeting, not authorization of products, offers, pricing, feature release or checkout. Existing source-domain authorities and vendor coverage remain unchanged. No new migration or deployment. Admin paired editor/preview and CI acceptance must be verified; native acceptance from 1.5/1.6 remains outstanding.
