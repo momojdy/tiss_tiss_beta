@@ -19,7 +19,7 @@ const expected = {
   "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
   "src/screens/Main/home/HomeFeed.tsx": "2620539051d6fbdf",
   "src/screens/Main/mainHomeScreen.tsx": "983a787bfd1f69cc",
-  "src/screens/Main/home/MarketCatalogue.ts": "9706908c445f60cc",
+  "src/screens/Main/home/MarketCatalogue.ts": "aee42f3684d7412a",
   "src/screens/Main/home/ConnectedMarketEntry.tsx": "f172c61b03f38b92",
   "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",
   "src/screens/Main/home/MarketWheel.ts": "c8649b4d79b11deb",
