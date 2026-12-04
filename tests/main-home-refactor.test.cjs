@@ -1,4 +1,4 @@
-// Phase 0.8 extraction parity snapshot. Update deliberately when a later package changes Home behavior.
+// Phase 0.8 extraction parity snapshot; Phase 1.1 intentionally updates only the location entry files.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -9,7 +9,8 @@ const expected = {
   "src/screens/Main/home/homeConstants.ts": "1f67e11199e0718a",
   "src/screens/Main/home/homeStyles.ts": "20dda39250c15ac5",
   "src/screens/Main/home/CyclingText.tsx": "acbbfc2a9c7e5f35",
-  "src/screens/Main/home/MainTabSelector.tsx": "e88662dfea80813b",
+  "src/screens/Main/home/MainTabSelector.tsx": "b4f83962d539b895",
+  "src/screens/Main/home/MarketEntryNotice.tsx": "ef19b8b6ee61b3f4",
   "src/screens/Main/home/SearchBar.tsx": "62ce087ce9e42c87",
   "src/screens/Main/home/MainDragCarousel.tsx": "a1048a65d4e58b5a",
   "src/screens/Main/home/TeaserRow.tsx": "2c6a0a4284a373e9",
@@ -17,7 +18,7 @@ const expected = {
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
   "src/screens/Main/home/HomeFeed.tsx": "d5998d491f4820bb",
-  "src/screens/Main/mainHomeScreen.tsx": "578a40cf738d884b"
+  "src/screens/Main/mainHomeScreen.tsx": "3e2c49377895d54e"
 };
 function fingerprint(source) {
   let h = 0xcbf29ce484222325n;
@@ -113,4 +114,29 @@ test('each extracted module is valid TS/TSX under the repository compiler', () =
     });
     assert.equal((output.diagnostics||[]).filter(d=>d.category===ts.DiagnosticCategory.Error).length,0,file);
   }
+});
+
+test('Phase 1.1 location icon opens and closes a country-only entry without remounting Home', () => {
+  const tabs = fs.readFileSync(path.join(root,'src/screens/Main/home/MainTabSelector.tsx'),'utf8');
+  const home = fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');
+  const notice = fs.readFileSync(path.join(root,'src/screens/Main/home/MarketEntryNotice.tsx'),'utf8');
+  assert.ok(tabs.includes('onPress={onLocationPress}'));
+  assert.ok(tabs.includes('style={{paddingLeft:12,paddingBottom:15,paddingRight:8}}'));
+  assert.ok(tabs.includes('name="location-on" size={26} color={MAGENTA}'));
+  assert.ok(home.includes('useState(false)'));
+  const open = home.match(/<MainTabSelector onLocationPress=\{(\(\)=>setMarketEntryOpen\(true\))\}/);
+  const close = home.match(/<MarketEntryNotice visible=\{marketEntryOpen\} onClose=\{(\(\)=>setMarketEntryOpen\(false\))\}/);
+  assert.ok(open && close);
+  let visible = false;
+  const setMarketEntryOpen = value => { visible = value; };
+  const invoke = match => new Function('setMarketEntryOpen','return ('+match[1]+')')(setMarketEntryOpen)();
+  invoke(open); assert.equal(visible,true);
+  invoke(open); assert.equal(visible,true);
+  invoke(close); assert.equal(visible,false);
+  invoke(open); assert.equal(visible,true);
+  invoke(close); assert.equal(visible,false);
+  assert.ok(notice.includes('onRequestClose={onClose}'));
+  assert.ok(notice.includes('onPress={onClose}'));
+  assert.ok(notice.includes('Country selection is not available yet.'));
+  assert.doesNotMatch(notice,/supabase|AsyncStorage|expo-location|user_settings|requestPermissions|onSelect|onConfirm/i);
 });

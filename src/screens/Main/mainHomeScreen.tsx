@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useHomeContent } from '../../lib/useHomeContent';
 import { HomeCtx } from './home/HomeContentContext';
 import { MainTabSelector } from './home/MainTabSelector';
+import { MarketEntryNotice } from './home/MarketEntryNotice';
 import { SearchBar } from './home/SearchBar';
 import { MainDragCarousel } from './home/MainDragCarousel';
 import { TeaserRow } from './home/TeaserRow';
@@ -16,11 +17,12 @@ import { BottomNav } from './home/BottomNav';
 export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress,onWoulibPress,onStayzPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,}:{onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void}){const home=useHomeContent();
   const{width}=useWindowDimensions();
   const[scrollLocked,setScrollLocked]=useState(false),p=useRef(new Animated.Value(0)).current;
+  const [marketEntryOpen,setMarketEntryOpen]=useState(false);
   const handleStayzPress=()=>{if(typeof onStayzPress==='function')onStayzPress()};
   return <HomeCtx.Provider value={home}>
     <View style={{flex:1,backgroundColor:'#fff'}}>
     <StatusBar style="dark"/>
-    <MainTabSelector/>
+    <MainTabSelector onLocationPress={()=>setMarketEntryOpen(true)}/>
     <View style={{paddingHorizontal:12,marginTop:8}}>
     <SearchBar/>
     </View>
@@ -54,4 +56,5 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     <BottomNav onMePress={onMePress} onMessagesPress={onMessagesPress}/>
     </View>
     </View>
+    <MarketEntryNotice visible={marketEntryOpen} onClose={()=>setMarketEntryOpen(false)}/>
     </HomeCtx.Provider>}

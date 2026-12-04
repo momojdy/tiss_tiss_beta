@@ -7,10 +7,10 @@ import { s } from './homeStyles';
 
 const TABS=[{label:'Favs',field:'tab_favs',width:60},{label:'For you',field:'tab_for_you',width:65},{label:'Flash',field:'tab_flash',width:70},{label:'Locals',field:'tab_locals',width:60},{label:'New Arrivals',field:'tab_new_arrivals',width:80},{label:'Live',field:'tab_live',width:70}];
 
-export function MainTabSelector(){const{copy:h}=useHome();
+export function MainTabSelector({onLocationPress}:{onLocationPress:()=>void}){const{copy:h}=useHome();
   const[selected,setSelected]=useState('For you');
   return <View style={s.tabBar}>
-    <Pressable style={{paddingLeft:12,paddingBottom:15,paddingRight:8}}>
+    <Pressable onPress={onLocationPress} accessibilityRole="button" accessibilityLabel="Shopping country" style={{paddingLeft:12,paddingBottom:15,paddingRight:8}}>
     <MaterialIcons name="location-on" size={26} color={MAGENTA}/>
     </Pressable>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flex:1}} contentContainerStyle={{alignItems:'flex-end',height:100}}>{TABS.map(tab=>{const isSel=selected===tab.label,isFlash=tab.label==='Flash',isLive=tab.label==='Live',isNew=tab.label==='New Arrivals';
