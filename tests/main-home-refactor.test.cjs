@@ -21,10 +21,10 @@ const expected = {
   "src/screens/Main/mainHomeScreen.tsx": "7e15e27fc8921b09",
   "src/screens/Main/home/MarketCatalogue.ts": "9706908c445f60cc",
   "src/screens/Main/home/ConnectedMarketEntry.tsx": "d2cd17f105ab51e1",
-  "src/screens/Main/home/MarketSelection.ts": "11acade76f1e8e3e",
+  "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",
   "src/screens/Main/home/MarketWheel.ts": "c8649b4d79b11deb",
   "src/screens/Main/home/MarketDeviceCountry.ts": "9f7322244ead9e46",
-  "src/screens/Main/home/useLoginShoppingMarket.ts": "cacb5b3fe92b6545"
+  "src/screens/Main/home/useLoginShoppingMarket.ts": "b79dda3b5db204a7"
 };
 function fingerprint(source) {
   let h = 0xcbf29ce484222325n;
