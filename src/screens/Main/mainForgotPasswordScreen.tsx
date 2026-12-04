@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -34,7 +34,9 @@ export default function ForgotPasswordScreen({
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const requestLock = useRef(false);
   const submit = async () => {
+    if (requestLock.current) return;
     const trimmed = email.trim();
 
     if (!trimmed) {
@@ -43,7 +45,7 @@ export default function ForgotPasswordScreen({
       return;
     }
 
-    if (!trimmed.includes('@') || !trimmed.includes('.')) {
+    if (!/^\S+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       setErrorMessage('Enter a valid email address.');
       setSuccessMessage(null);
       return;
@@ -53,11 +55,12 @@ export default function ForgotPasswordScreen({
 
     setErrorMessage(null);
     setSuccessMessage(null);
+    requestLock.current = true;
     setLoading(true);
 
     try {
       await onSendResetLink(trimmed);
-      setSuccessMessage('Reset link sent. Check your inbox.');
+      setSuccessMessage('If an account exists for this email, a reset link will arrive shortly.');
     } catch (error) {
       setErrorMessage(
         error instanceof Error
@@ -65,6 +68,7 @@ export default function ForgotPasswordScreen({
           : 'Unable to send reset link. Please try again.',
       );
     } finally {
+      requestLock.current = false;
       setLoading(false);
     }
   };

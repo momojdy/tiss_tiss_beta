@@ -1,3 +1,4 @@
+import { createAuthFetch } from '../auth/authFetch';
 import 'react-native-url-polyfill/auto';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -21,6 +22,7 @@ if (!supabasePublishableKey) {
 }
 
 export const supabase = createClient(configuredSupabaseUrl, supabasePublishableKey, {
+  global: { fetch: createAuthFetch(fetch.bind(globalThis)) },
   auth: {
     storage: AsyncStorage,
     autoRefreshToken: true,

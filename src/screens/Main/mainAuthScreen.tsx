@@ -148,6 +148,7 @@ function WantissAuthCard({ initialMode, onSignInPressed, onSignUpPressed, onGoog
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [googleFailed, setGoogleFailed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const submitLock = useRef(false);
   const emailChangedAtRef = useRef(0);
   const passwordChangedAtRef = useRef(0);
   const autofillDismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -185,6 +186,7 @@ function WantissAuthCard({ initialMode, onSignInPressed, onSignUpPressed, onGoog
   };
 
   const toggleRegisterMode = () => {
+    if (submitLock.current) return;
     setIsRegisterMode(v => !v);
     setRegisterStep(0);
     clearErrors();
@@ -192,6 +194,7 @@ function WantissAuthCard({ initialMode, onSignInPressed, onSignUpPressed, onGoog
   };
 
   const toggleRole = () => {
+    if (submitLock.current) return;
     setIsVendor(v => !v);
     setRegisterStep(0);
     clearErrors();
@@ -223,6 +226,7 @@ function WantissAuthCard({ initialMode, onSignInPressed, onSignUpPressed, onGoog
   };
 
   const handleSubmit = async () => {
+    if (submitLock.current) return;
     clearErrors();
     if (isRegisterMode && isVendor && registerStep === 0) {
       handleRegisterNext();
@@ -239,6 +243,14 @@ function WantissAuthCard({ initialMode, onSignInPressed, onSignUpPressed, onGoog
       setPasswordError('Password is required.');
       hasError = true;
     }
+    if (isRegisterMode && password && password.length < 6) {
+      setPasswordError('Password must be at least 6 characters.');
+      hasError = true;
+    }
+    if (isRegisterMode && isVendor && !fullName.trim()) {
+      setFullNameError('Full Name is required.');
+      hasError = true;
+    }
     if (hasError) return;
 
     if (!isRegisterMode) {
@@ -246,12 +258,13 @@ function WantissAuthCard({ initialMode, onSignInPressed, onSignUpPressed, onGoog
         setErrorMessage('Sign in action is not connected.');
         return;
       }
+      submitLock.current = true;
       setSubmitting(true);
       try {
         await onSignInPressed(trimmedEmail, password, isVendor ? 'business' : 'buyer');
       } catch (error) {
         setErrorMessage(error instanceof Error ? error.message : 'Unable to sign in. Please try again.');
-      } finally { setSubmitting(false); }
+      } finally { submitLock.current = false; setSubmitting(false); }
       return;
     }
 
@@ -260,13 +273,14 @@ function WantissAuthCard({ initialMode, onSignInPressed, onSignUpPressed, onGoog
       return;
     }
 
+    submitLock.current = true;
     setSubmitting(true);
     try {
       const result = await onSignUpPressed(trimmedEmail, password, isVendor ? 'business' : 'buyer', isVendor ? fullName.trim() : '', isVendor ? businessName.trim() : '');
       if (typeof result === 'string' && result) setSuccessMessage(result);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Unable to create your account. Please try again.');
-    } finally { setSubmitting(false); }
+    } finally { submitLock.current = false; setSubmitting(false); }
   };
 
   const renderToggle = () => (
@@ -323,9 +337,9 @@ function WantissAuthCard({ initialMode, onSignInPressed, onSignUpPressed, onGoog
 
   const renderSocialButtons = () => (
     <View style={styles.socialRow}>
-      <Pressable style={styles.socialButton} onPress={() => onGooglePressed?.()}>{googleFailed ? <Text style={styles.googleFallback}>G</Text> : <Image source={{ uri: copy.google_asset_url || GOOGLE_PNG }} style={{ width: 22, height: 22 }} onError={() => setGoogleFailed(true)} />}</Pressable>
+      <Pressable style={styles.socialButton} onPress={() => onGooglePressed ? onGooglePressed() : setErrorMessage('Google sign in is not available yet. Use email and password.')} disabled={submitting}>{googleFailed ? <Text style={styles.googleFallback}>G</Text> : <Image source={{ uri: copy.google_asset_url || GOOGLE_PNG }} style={{ width: 22, height: 22 }} onError={() => setGoogleFailed(true)} />}</Pressable>
       <View style={{ width: 90 }} />
-      <Pressable style={styles.socialButton} onPress={() => onApplePressed?.()}>{copy.apple_asset_url ? <Image source={{ uri: copy.apple_asset_url }} style={{ width: 25, height: 25 }} resizeMode="contain" /> : <MaterialCommunityIcons name="apple" size={25} color="#000000" />}</Pressable>
+      <Pressable style={styles.socialButton} onPress={() => onApplePressed ? onApplePressed() : setErrorMessage('Apple sign in is not available yet. Use email and password.')} disabled={submitting}>{copy.apple_asset_url ? <Image source={{ uri: copy.apple_asset_url }} style={{ width: 25, height: 25 }} resizeMode="contain" /> : <MaterialCommunityIcons name="apple" size={25} color="#000000" />}</Pressable>
     </View>
   );
 

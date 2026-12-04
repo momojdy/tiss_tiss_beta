@@ -1,5 +1,6 @@
+import { createAuthLinkConsumer } from './src/auth/authLinks';
 import {useUnreadSummary} from './src/shared/inbox/useUnreadSummary';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useFonts } from 'expo-font';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, AppState, Platform, Pressable, Text, View } from 'react-native';
@@ -72,15 +73,10 @@ import { GlowzEntry } from './src/features/Glowz/GlowzStandaloneEntry';
 import PrezoStandaloneEntry from './src/features/prezo/PrezoStandaloneEntry';
 import GatherzStandaloneEntry from './src/features/gatherz/GatherzStandaloneEntry';
 
+const consumeAuthLink = createAuthLinkConsumer(supabase.auth);
+
 type Screen = 'auth' | 'forgot' | 'reset';
 type AppMode = 'buyer' | 'vendor' | 'courier';
-
-function resolveAppMode(role: unknown): AppMode {
-  const value = String(role ?? '').trim().toLowerCase();
-  if (['vendor', 'business', 'seller', 'merchant'].includes(value)) return 'vendor';
-  if (['courier', 'driver', 'delivery'].includes(value)) return 'courier';
-  return 'buyer';
-}
 
 type RequestedMode = 'buyer' | 'business';
 
@@ -132,6 +128,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   const [fontsLoaded] = useFonts({ Manrope_800ExtraBold: require('@expo-google-fonts/manrope/800ExtraBold/Manrope_800ExtraBold.ttf'), Inter_400Regular: require('@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf'), Inter_600SemiBold: require('@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf'), Inter_700Bold: require('@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf') });
   const [screen, setScreen] = useState<Screen>('auth');
   const [authenticated, setAuthenticated] = useState(false);
+  const authEpoch = useRef(0);
   const [authReady, setAuthReady] = useState(false);
   const [appMode, setAppMode] = useState<AppMode>('buyer');
   const [goodiesPushNotice,setGoodiesPushNotice]=useState<Record<string,any>|null>(null);
@@ -143,13 +140,15 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   };
   const [authInitialMode, setAuthInitialMode] = useState<RequestedMode>('buyer');
   const routeAuthenticatedUser = async (requestedMode: RequestedMode = 'buyer') => {
+    const epoch = authEpoch.current;
     const { data: userResult, error: userError } = await withAuthRequestTimeout(supabase.auth.getUser(), 'Checking your session');
     if (userError) throw userError;
     const user = userResult.user;
     if (!user) throw new Error('Your session has expired. Please sign in again.');
 
     const {data: courierAccess, error: courierAccessError} = await withAuthRequestTimeout(supabase.from('goodies_courier_roster').select('courier_id').eq('courier_id',user.id).eq('is_approved',true).maybeSingle(),'Checking Goodies courier access');
-    if (courierAccessError && courierAccessError.code !== '42P01') throw courierAccessError;
+    if (courierAccessError) throw courierAccessError;
+    if (epoch !== authEpoch.current) throw new Error('Your session changed. Please sign in again.');
     if (courierAccess?.courier_id) {
       setBuyerScreen('home');
       setAppMode('courier');
@@ -157,16 +156,6 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       setScreen('auth');
       return;
     }
-    const {data: profile, error: profileError} = await withAuthRequestTimeout(supabase.from('profiles').select('role').eq('id',user.id).maybeSingle(),'Checking courier access');
-    if (profileError) throw profileError;
-    if (['courier','driver','delivery'].includes(String(profile?.role||'').trim().toLowerCase())) {
-      setBuyerScreen('home');
-      setAppMode('courier');
-      setAuthenticated(true);
-      setScreen('auth');
-      return;
-    }
-
     const { data: modes, error: modesError } = await withAuthRequestTimeout(supabase.rpc('get_my_account_modes'), 'Checking your account access');
     if (modesError) throw modesError;
     const hasRequestedMode = requestedMode === 'buyer' ? modes?.buyer === true : modes?.business === true;
@@ -177,6 +166,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         : 'This Wantiss account is not registered in B&P 2P mode yet. Choose Register with B&P 2P selected.');
     }
 
+    if (epoch !== authEpoch.current) throw new Error('Your session changed. Please sign in again.');
     setBuyerScreen('home');
     if (requestedMode === 'buyer') {
       setAppMode('buyer');
@@ -188,6 +178,20 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     }
     setAuthenticated(true);
     setScreen('auth');
+  };
+
+  const switchToBuyer = async (destination: 'home' | 'wallet') => {
+    try {
+      const epoch = authEpoch.current;
+      const { data: modes, error } = await supabase.rpc('get_my_account_modes');
+      if (error) throw error;
+      if (epoch !== authEpoch.current) return;
+      if (modes?.buyer !== true) throw new Error('Register Buyer mode for this account before switching to Buyer.');
+      setAppMode('buyer');
+      setBuyerScreen(destination);
+    } catch (error) {
+      Alert.alert('Buyer mode unavailable', error instanceof Error ? error.message : 'Please try again.');
+    }
   };
 
   const [businessRegistrationReturnScreen,setBusinessRegistrationReturnScreen]=useState<BuyerScreen>('gatherz');
@@ -230,6 +234,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!mounted) return;
       if (!session) {
+        authEpoch.current += 1;
         setAuthenticated(false);
         setAppMode('buyer');
       }
@@ -289,7 +294,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   const [showChallenge, setShowChallenge] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isVendorMode, setIsVendorMode] = useState(false);
-  useEffect(() => { let mounted = true; const handleUrl = async (url: string | null) => { if (!url || !mounted) return; const parsed = Linking.parse(url); const scheme = (parsed.scheme ?? '').toLowerCase(); const host = (parsed.hostname ?? '').toLowerCase(); const path = (parsed.path ?? '').split('/').filter(Boolean).join('/').toLowerCase(); const code = typeof parsed.queryParams?.code === 'string' ? parsed.queryParams.code : null; const token = typeof parsed.queryParams?.token === 'string' ? parsed.queryParams.token : null; if (scheme !== 'wantiss') return; const incomingHelpPayId=helpPayIdFromLink(url); if(incomingHelpPayId){setPendingHelpPayId(incomingHelpPayId);setAuthInitialMode('buyer');setAppMode('buyer');return;} const incomingGroupCode=groupInviteCodeFromLink(url); if(incomingGroupCode){setPendingGroupInviteCode(incomingGroupCode);setAuthInitialMode('buyer');setAppMode('buyer');return;} const isQrRoute = host === 'qr' || path === 'qr'; if (isQrRoute) { if (!token || !/^[A-Za-z0-9_-]{32,256}$/.test(token)) { Alert.alert('Wantiss link not recognized', 'This Wantiss QR link is incomplete or invalid.'); return; } setPendingQrToken(token); setAuthInitialMode('buyer'); setScreen('auth'); setAppMode('buyer'); return; } const isResetRoute = host === 'reset-password' || path === 'reset-password'; if (!isResetRoute) return; try { if (code) { const { error } = await supabase.auth.exchangeCodeForSession(code); if (error) throw error; } if (mounted) setScreen('reset'); } catch (error) { if (mounted) { setScreen('auth'); console.error('Password reset link error:', error); } } }; Linking.getInitialURL().then(handleUrl); const subscription = Linking.addEventListener('url', ({ url }) => handleUrl(url)); return () => { mounted = false; subscription.remove(); }; }, []);
+  useEffect(() => { let mounted = true; const handleUrl = async (url: string | null) => { if (!url || !mounted) return; const parsed = Linking.parse(url); const scheme = (parsed.scheme ?? '').toLowerCase(); const host = (parsed.hostname ?? '').toLowerCase(); const path = (parsed.path ?? '').split('/').filter(Boolean).join('/').toLowerCase(); const token = typeof parsed.queryParams?.token === 'string' ? parsed.queryParams.token : null; if (!['wantiss', 'exp', 'exps'].includes(scheme)) return; const incomingHelpPayId=helpPayIdFromLink(url); if(incomingHelpPayId){setPendingHelpPayId(incomingHelpPayId);setAuthInitialMode('buyer');setAppMode('buyer');return;} const incomingGroupCode=groupInviteCodeFromLink(url); if(incomingGroupCode){setPendingGroupInviteCode(incomingGroupCode);setAuthInitialMode('buyer');setAppMode('buyer');return;} const isQrRoute = host === 'qr' || path === 'qr'; if (isQrRoute) { if (!token || !/^[A-Za-z0-9_-]{32,256}$/.test(token)) { Alert.alert('Wantiss link not recognized', 'This Wantiss QR link is incomplete or invalid.'); return; } setPendingQrToken(token); setAuthInitialMode('buyer'); setScreen('auth'); setAppMode('buyer'); return; } const isResetRoute = host === 'reset-password' || path === 'reset-password' || path === '--/reset-password'; if (!isResetRoute) return; try { const kind = await consumeAuthLink(url); if (kind !== 'recovery') throw new Error('Invalid reset link.'); if (mounted) { authEpoch.current += 1; setAuthenticated(false); setScreen('reset'); } } catch (error) { if (mounted) { setScreen('auth'); Alert.alert('Invalid reset link', error instanceof Error ? error.message : 'Request a new reset email.'); } } }; Linking.getInitialURL().then(handleUrl); const subscription = Linking.addEventListener('url', ({ url }) => handleUrl(url)); return () => { mounted = false; subscription.remove(); }; }, []);
   useEffect(()=>{if(!authenticated||!pendingHelpPayId)return;setWalletHelpPayId(pendingHelpPayId);setPendingHelpPayId(null);setAppMode('buyer');setBuyerScreen('walletHelpPay');},[authenticated,pendingHelpPayId]);
   useEffect(()=>{if(!authenticated||!pendingGroupInviteCode)return;setGoodiesInitialRoute('groupinvite:'+pendingGroupInviteCode);setPendingGroupInviteCode(null);setAppMode('buyer');setBuyerScreen('goodies');},[authenticated,pendingGroupInviteCode]);
   useEffect(() => { if (!authenticated || !pendingQrToken) return; let active = true; const token = pendingQrToken; void (async () => { try { const { data, error } = await supabase.rpc('resolve_qr_identity', { p_token: token }); if (error) throw error; if (!data?.valid) throw new Error('This Wantiss QR is invalid, expired, or revoked.'); if (!active) return; setPendingQrToken(null); if (data.is_self === true) { setQrLaunchToken(token); setQrKind(data.qr_type === 'wallet_receive' ? 'wallet_receive' : 'buyer_identity'); setBuyerScreen('qrIdentity'); setAppMode('buyer'); return; } if (data.destination === 'vendor-shop') { setPublicShop({ vendorId: data.vendor_id, shopName: data.shop_name }); setBuyerScreen('vendorShop'); } else if (data.destination === 'buyer-profile') { setPublicBuyerProfile(data); setBuyerScreen('publicBuyerProfile'); } else if (data.destination === 'wallet-receive' || data.qr_type === 'wallet_receive') { setWalletQrRecipient({ token, recipient: { ...data, destination: 'wallet-receive' } }); setQrLaunchToken(null); setWalletQrDisplayToken(null); setBuyerScreen('walletQrRecipient'); setAppMode('buyer'); } } catch (error) { Alert.alert('QR not recognized', error instanceof Error ? error.message : 'This QR could not be opened.'); } })(); return () => { active = false; }; }, [authenticated, pendingQrToken]);
@@ -305,7 +310,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     return <GoodiesCourierScreen onSignOut={async () => { const {error}=await signOutAccount(); if(error)throw error; setAuthenticated(false); setAppMode('buyer'); setScreen('auth'); setBuyerScreen('home'); }} />;
   }
   if (authenticated && appMode === 'vendor') {
-    return <BusinessSpaceScreen onGoodiesWorkspaceActive={setGoodiesVendorActive} initialGoodiesNotification={goodiesPushNotice} onGoodiesNotificationHandled={()=>setGoodiesPushNotice(null)} onSwitchToBuyer={() => { setAppMode('buyer'); setBuyerScreen('home'); }} onOpenWallet={() => { setAppMode('buyer'); setBuyerScreen('wallet'); }} onSignOut={async () => { const {error}=await signOutAccount(); if(error)throw error; setAuthenticated(false); setAppMode('buyer'); setScreen('auth'); setBuyerScreen('home'); }} />;
+    return <BusinessSpaceScreen onGoodiesWorkspaceActive={setGoodiesVendorActive} initialGoodiesNotification={goodiesPushNotice} onGoodiesNotificationHandled={()=>setGoodiesPushNotice(null)} onSwitchToBuyer={() => { void switchToBuyer('home'); }} onOpenWallet={() => { void switchToBuyer('wallet'); }} onSignOut={async () => { const {error}=await signOutAccount(); if(error)throw error; setAuthenticated(false); setAppMode('buyer'); setScreen('auth'); setBuyerScreen('home'); }} />;
   }
   if (authenticated) {
     try {
@@ -480,8 +485,8 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     } catch (error) { return <AppError title="Home could not load" error={error} />; }
   }
   if (screen === 'forgot') return <ForgotPasswordScreen onBack={() => setScreen('auth')} onSignIn={() => setScreen('auth')} onSendResetLink={async email => { const redirectTo = Linking.createURL('reset-password'); const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error; }} />;
-  if (screen === 'reset') return <ResetPasswordScreen onBack={() => setScreen('auth')} onSignIn={() => setScreen('auth')} onUpdatePassword={async password => { const { error } = await supabase.auth.updateUser({ password }); if (error) throw error; await signOutAccount(); setScreen('auth'); }} />;
-  return <AuthScreen initialMode={authInitialMode} onSignInPressed={async (email, password, requestedMode) => { const { error } = await withAuthRequestTimeout(supabase.auth.signInWithPassword({ email, password }), 'Signing in'); if (error) throw error; await routeAuthenticatedUser(requestedMode); }} onForgotPasswordPressed={async email => { const redirectTo = Linking.createURL('reset-password'); const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error; }} onForgotPasswordScreenPressed={() => setScreen('forgot')} onSignUpPressed={async (email, password, role, fullName, businessName) => {
+  if (screen === 'reset') return <ResetPasswordScreen onBack={() => setScreen('auth')} onSignIn={() => setScreen('auth')} onUpdatePassword={async password => { const { error } = await supabase.auth.updateUser({ password }); if (error) throw error; const { error: signOutError } = await signOutAccount(); if (signOutError) throw signOutError; setScreen('auth'); }} />;
+  return <AuthScreen initialMode={authInitialMode} onSignInPressed={async (email, password, requestedMode) => { const { error } = await withAuthRequestTimeout(supabase.auth.signInWithPassword({ email, password }), 'Signing in'); if (error) throw error; try { await routeAuthenticatedUser(requestedMode); } catch (routingError) { await supabase.auth.signOut({ scope: 'local' }); throw routingError; } }} onForgotPasswordPressed={async email => { const redirectTo = Linking.createURL('reset-password'); const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error; }} onForgotPasswordScreenPressed={() => setScreen('forgot')} onSignUpPressed={async (email, password, role, fullName, businessName) => {
     const wantsBusiness = ['vendor', 'business', 'seller', 'merchant'].includes(String(role).trim().toLowerCase());
     const { data, error } = await supabase.auth.signUp({
       email,

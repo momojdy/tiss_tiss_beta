@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -43,7 +43,9 @@ export default function ResetPasswordScreen({
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const requestLock = useRef(false);
   const handleUpdatePassword = async () => {
+    if (requestLock.current) return;
     setErrorMessage(null);
     setSuccessMessage(null);
 
@@ -73,6 +75,7 @@ export default function ResetPasswordScreen({
     }
 
     try {
+      requestLock.current = true;
       setSaving(true);
       await onUpdatePassword(password);
       setPassword('');
@@ -85,6 +88,7 @@ export default function ResetPasswordScreen({
           : 'Unable to update your password. Please try again.',
       );
     } finally {
+      requestLock.current = false;
       setSaving(false);
     }
   };
