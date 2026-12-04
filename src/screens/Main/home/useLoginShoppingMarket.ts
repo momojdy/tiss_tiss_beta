@@ -51,6 +51,38 @@ export function useLoginShoppingMarket(owner: string | null, buyer: boolean, use
     });
   }, [owner, userId, buyer, publish, attempt]);
 
+  // Reconcile active sessions with the authoritative account row. Polling also
+  // recovers after reconnect without requiring a Realtime publication change.
+  useEffect(() => {
+    if (!owner || !userId || !buyer) return;
+    let active = true;
+    let pending: AbortController | undefined;
+    const refresh = async () => {
+      const entry = current.current;
+      if (!active || pending || saving.current || entry?.owner !== owner ||
+          entry.userId !== userId || entry.context.status !== 'ready') return;
+      const controller = new AbortController();
+      pending = controller;
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      try {
+        const [data, saved] = await Promise.all([
+          readMarketCountries(supabase, controller.signal),
+          readPreferredMarket(supabase, userId, controller.signal),
+        ]);
+        if (!active || controller.signal.aborted || saving.current ||
+            current.current !== entry || data.status !== 'ready') return;
+        const market = saved ? data.countries.find(country => country.marketId === saved)
+          : resolveDefaultMarket(data.countries, entry.context.detectedCountryCode);
+        if (saved !== entry.context.confirmedMarketId || market?.marketId !== entry.context.marketId) {
+          publish({ ...entry, context: { ...entry.context, confirmedMarketId: saved, marketId: market?.marketId } });
+        }
+      } catch { /* Retain acknowledged state; next refresh retries. */ }
+      finally { clearTimeout(timeout); if (pending === controller) pending = undefined; }
+    };
+    const timer = setInterval(() => { void refresh(); }, 5000);
+    return () => { active = false; clearInterval(timer); pending?.abort(); };
+  }, [owner, userId, buyer, publish]);
+
   const confirm = useCallback(async (marketId: string, signal: AbortSignal) => {
     const entry = current.current;
     if (!owner || !buyer || !userId || entry?.owner !== owner || entry.userId !== userId || entry.context.status !== 'ready' || saving.current?.owner === owner || signal.aborted) throw new Error('Shopping country unavailable');
