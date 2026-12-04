@@ -12,7 +12,7 @@ Date: 2026-12-05 (Asia/Manila). This is the complete Phase 1.4 checkpoint, incor
 
 ## UI and coordinated implementation
 
-Reviewed the supplied Taobao recording around 63–75 seconds: centered modal, scrolling country list and confirmation. Adapted to Wantiss rather than copying colors or assuming Taobao behavior. Existing homepage outside the selector and its original location icon geometry unchanged; existing centered modal and fade retained. The card is white at 92% opacity over the original dim backdrop. Fixed 48dp centered rows, five visible slots normally, three on shorter windows and one on very short windows, symmetric top/bottom spacing and centered country names. Selected row uses a subtle 8% magenta fill with weight 600; removed visible radio outlines/dots, retained radio semantics for accessibility. Other rows subtly fade. Rolling selects nearest centered country; snap interval plus idle centering handles partial scrolling; taps align the row. No prop-driven contentOffset changes fight user scrolling. Cancel and Confirm retained with 44dp touch targets. The visual treatment is specific to this selector. No unrelated redesign.
+Reviewed the supplied Taobao recording around 63–75 seconds: centered modal, scrolling country list and confirmation. Adapted to Wantiss rather than copying colors or assuming Taobao behavior. Existing homepage outside the selector and its original location icon geometry unchanged; existing centered modal and fade retained. The card is white at 92% opacity over the original dim backdrop. Current compact revision uses fixed 48dp centered rows, four visible slots normally, three below 480dp and one below 350dp window height, symmetric top/bottom spacing and centered country names. Selected row uses a subtle 8% magenta fill with weight 600; removed visible radio outlines/dots, retained radio semantics for accessibility. Rolling selects nearest centered country; snap interval plus idle centering handles partial scrolling; taps align the row. No prop-driven contentOffset changes fight user scrolling. Cancel and Confirm retained with 44dp touch targets. The visual treatment is specific to this selector. No unrelated redesign.
 
 | Surface | Scope |
 | --- | --- |
@@ -35,3 +35,34 @@ Implementation commits (main only):
 - No actual device-native login/GPS, wheel inertia/scroll or native accessibility/pixel comparison performed. Real signed-in client journey not verified. Existing catalogue live role evidence is from 1.3; not retested with real credentials in 1.4. CI build exports are not deployments. Location is an initialization hint only, not market eligibility authority. Existing English selector copy and locale scope retained.
 
 **Stop before Phase 1.5.** No account market preference has been persisted; no default stored in the database. Preserve the founder's revised location-match rule with Haïti fallback and the approved rolling pink selector. Ask before any new business policy, particularly saved-choice precedence and a new foreground permission prompt.
+
+
+## Independent review — 2026-12-04 UTC
+
+The founder explicitly clarified: **current physical country; Haïti if unsupported or unavailable**. The existing already-granted foreground permission approach implements this rule without introducing a permission prompt. A first-time or denied location permission therefore yields the listed Haïti fallback. The account's saved region is not used as physical-country evidence.
+
+Reviewed consumer `3ddc1d1` and admin `0288770`, incorporating concurrent main changes rather than replacing them. The concurrent balanced card-height adjustment (four normal row slots) was retained and the rendered checks repeated. The compact 300dp card and editable selector copy/state previews are present in both surfaces. Shared selector source remains identical. Vendor/Business Space country, coverage and admission logic require no change for this browsing selector; its existing source was preserved and 22 vendor regression checks passed.
+
+Two review fixes apply to both selectors:
+
+- Actual Chromium rendering reproduced a stale selection after reopening and mouse/trackpad scrolling: the scroll offset moved but the initial-position guard prevented the chosen country from changing. Explicit web wheel handling now releases that guard immediately and waits for settling before committing the draft. Retained the concurrent 150ms fallback guard and protection against content-size changes during motion. Native drag/momentum behavior remains on the existing handlers.
+- React Native Web did not expose the selected radio state through the existing native `accessibilityState.checked`. Added explicit `aria-checked` while retaining native accessibility state and the requested circle-free pink visual selection.
+
+Current local verification after integrating concurrent changes:
+
+| Check | Observed result |
+| --- | --- |
+| Consumer full TypeScript | Pass |
+| Admin full TypeScript | Pass |
+| Consumer Home/selector/selection/catalogue/device-country/login suites | 61 passed, 0 failed |
+| Admin parity/selector/selection/catalogue/country-manager suites | 34 passed, 0 failed; manager uses mocked RPC, no live addition |
+| Consumer configured lint | Pass; configured script only covers its existing Goodies files |
+| Targeted market-source lint | 0 errors, 4 warnings: effect dependencies in selector/connected entry, the time-based initial-scroll guard purity rule, and synchronous state reset in login hook; no warning suppression |
+| Actual selector Expo web export | Pass, isolated temporary harness; no publication or deployment |
+| Chromium 390×844, 320×568, 844×390, 1280×900 | Passed initial centering, tap-to-center, confirm, reopen, mouse wheel-to-center, visible Confirm and no page errors; selected center offset 0 in all four |
+
+The browser harness mounts the actual selector using fixture IDs and the five approved display names, without login, backend calls or preference writes. It verifies rendered selector behavior, not real authentication, physical-country detection or device-native inertia/accessibility. No native GPS or signed-in device acceptance was performed. The requested Taobao-inspired interaction was assessed through the implemented centered wheel; this independent review did not inspect an original recording.
+
+Read-only Supabase recheck: the catalogue still lists exactly HT/DO/PH/US/CA. Concurrent admin work added `20261204190104_wantiss_admin_add_shopping_market.sql` in both repositories and the primary database, plus guarded Super Admin add-only management in Home content. The RPC exists live; no country was added by this review. Existing Phase 1.3 catalogue migration remains present. The independent review made no database, permission, CMS, dependency, vendor or deployment changes. Live authenticated execution of the newly added manager is outside this selector verification.
+
+**Readiness:** the requested Phase 1.4 implementation passes automated and rendered web checks; native acceptance remains pending. Phase 1.5 development may follow once the founder decides whether a saved manual shopping country should take precedence over newly detected physical country on later logins. Persistence and cross-session synchronization are not implemented. Stop before Phase 1.5; do not deploy.
