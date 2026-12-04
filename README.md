@@ -73,7 +73,7 @@ The [Services operating specification](src/screens/Services/README.md) records t
 
 ## Main general app — homepage production-readiness programme
 
-**Last updated:** 2026-12-04. **Current scope:** Phase 0.1–0.3, read-only foundation audit. **Next package:** 0.4 (reusable components and APIs). The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
+**Last updated:** 2026-12-05. **Current scope:** Phase 0.1–0.4, read-only foundation audit. **Next package:** 0.5 (navigation inventory). The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
 
 ### Objective and permanent working rules
 
@@ -88,7 +88,7 @@ Complete small packages, even one button at a time: audit -> business rules -> b
 | 0.1 Consumer homepage audit | Audited (static source) | Active route and component responsibilities inspected; no device run. |
 | 0.2 Tiss Admin Home editor audit | Audited (static source) | Actual editor, preview, shared CMS schema and save/publish path inspected; no staff-session publication test. |
 | 0.3 Existing Supabase foundation audit | Audited (read-only live metadata and aggregate queries) | CMS tables, policies, grants, relevant functions, endpoints, migration inventory and candidate data sources inspected; no write, role impersonation or end-to-end test. |
-| 0.4 Reusable components and APIs | Not started | Audit existing search, scanner, saved/follow, inbox, routing, media and feature APIs before creating anything. |
+| 0.4 Reusable components and APIs | Audited (source + live metadata) | [Detailed reuse register](docs/homepage/PHASE_0_4_REUSE_AUDIT.md); no runtime acceptance. |
 | 0.5 Navigation inventory | Not started | Full button-level route/return/access map. |
 | 0.6 Shared data architecture | Not started | Approve discovery, region, listing identity, eligibility and refresh contracts. |
 | 0.7 Feature release controls | Not started | Separate global release/market visibility from business-level activation. |
@@ -126,7 +126,7 @@ Audit baseline: consumer [58e162a](https://github.com/momojdy/tiss_tiss_beta/com
 
 | Phase | Scope |
 | --- | --- |
-| 0 | Foundation (0.4–0.8 outstanding) |
+| 0 | Foundation (0.5–0.8 outstanding) |
 | 1 | Location/market selector and persistence |
 | 2 | Channel navigation, state and caching |
 | 3 | Universal search, scanner, camera and visual search |
@@ -150,3 +150,15 @@ Audit baseline: consumer [58e162a](https://github.com/momojdy/tiss_tiss_beta/com
 Unresolved business decisions include shopping market versus physical location and delivery address; feature release rules; discovery eligibility/ranking; cross-feature cart separation and checkout ownership; campaign/voucher funding and eligibility; live streaming and visual search infrastructure. Resolve these at their designated packages, not by guessing. The founder's full numbered master plan remains the governing handover; this README is the living progress register.
 
 **2026-12-04 checkpoint:** completed the requested read-only audit pass 0.1–0.3, with stated verification limits. Only this documentation is authorized to change. No functional code, UI, admin, database or deployment changes. Next: 0.4 only after founder instruction.
+
+### 2026-12-05 — Phase 0.4 checkpoint: reusable components and APIs
+
+Completed source and live metadata audit. See the [detailed reuse register and feature eligibility matrix](docs/homepage/PHASE_0_4_REUSE_AUDIT.md), added in [3dea5ab](https://github.com/momojdy/tiss_tiss_beta/commit/3dea5ab3617b31eb9fc8d3e0b38a66bac4f222e5).
+
+- Reuse existing identity, account settings (language/region/currency/privacy), addresses, QR identity, shared unread hook, host inbox, CMS assets, request generation guards and cursor patterns. Adapt them where scope differs; preserve UI and original feature checkout authority.
+- Goodies is the first discovery adapter candidate; Stayz has a live listing API, Konsoliss and Frenzies have scoped live backend contracts. Several other features are local/demo/unconnected or DEV-only. Never surface fixture records as real offers.
+- **Confirmed schema drift:** repository migration `20261108000100_universal_activity.sql` is absent from the live migration ledger and `public.wantiss_activity` does not exist. Record as outstanding; do not use the current activity recorder as homepage telemetry or apply migration during this audit.
+- No general listing search, personalized discovery, product barcode/visual lookup, universal cart, campaign claims or global release/market contract was established. Reuse source-domain eligibility and validate all new contracts during their designated packages. Respect existing personalization/privacy preferences.
+- Only documentation changed; no application/UI/admin code changes, database writes, migrations, deployments, test project usage or financial transactions. Source/metadata checks passed; runtime, role-based negative tests and full migration reconciliation remain outstanding.
+
+**Next work package: 0.5 — navigation inventory**, only on founder instruction. Stop here.
