@@ -57,5 +57,5 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     <BottomNav onMePress={onMePress} onMessagesPress={onMessagesPress}/>
     </View>
     </View>
-    <MarketEntryNotice visible={marketEntryOpen} onClose={()=>setMarketEntryOpen(false)} loginMarket={loginMarket} onMarketConfirmed={onMarketConfirmed}/>
+    <MarketEntryNotice visible={marketEntryOpen} onClose={()=>setMarketEntryOpen(false)} loginMarket={loginMarket} onMarketConfirmed={onMarketConfirmed} copy={home.copy}/>
     </HomeCtx.Provider>}
