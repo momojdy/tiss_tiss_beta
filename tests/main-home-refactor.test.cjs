@@ -9,7 +9,7 @@ const expected = {
   "src/screens/Main/home/homeConstants.ts": "1f67e11199e0718a",
   "src/screens/Main/home/homeStyles.ts": "20dda39250c15ac5",
   "src/screens/Main/home/CyclingText.tsx": "acbbfc2a9c7e5f35",
-  "src/screens/Main/home/MainTabSelector.tsx": "7519dd19288d1285",
+  "src/screens/Main/home/MainTabSelector.tsx": "7b77ee18c8bbcb95",
   "src/screens/Main/home/MarketEntryNotice.tsx": "192529ae42499a42",
   "src/screens/Main/home/SearchBar.tsx": "62ce087ce9e42c87",
   "src/screens/Main/home/MainDragCarousel.tsx": "23ec1a929037e340",
@@ -18,7 +18,7 @@ const expected = {
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
   "src/screens/Main/home/HomeFeed.tsx": "e8c9e2ae91d14e42",
-  "src/screens/Main/mainHomeScreen.tsx": "c622cf1977f6cdb0",
+  "src/screens/Main/mainHomeScreen.tsx": "db2f7dea4e06dd7d",
   "src/screens/Main/home/MarketCatalogue.ts": "aee42f3684d7412a",
   "src/screens/Main/home/ConnectedMarketEntry.tsx": "d2cd17f105ab51e1",
   "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",
@@ -195,7 +195,7 @@ test('Phase 2.1 all seven channels drive the same screen state independent of di
   const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');
   assert.ok(home.includes('channel={channel} onChannelPress={onChannelPress}'));
   assert.ok(home.includes('<HomeFeed channel={channel} context='));
-  assert.ok(home.includes('effectiveHomeChannel(channelSelection,scope)'));
+  assert.ok(home.includes('effectiveHomeChannel(channelSelection,scope,order)'));
 });
 test('Phase 2.1 actual tab and feed components render selected channel and dispatch all seven presses',()=>{
   const ts=require('typescript');
@@ -247,3 +247,5 @@ test('Phase 2.4 remounted category carousel synchronizes progress, settles inter
 
 require('./home-channel-cache.test.cjs');
 test('Phase 2.5 resource cache is owned above keyed channel scroll body, not by remounting feed',()=>{const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8'),feed=fs.readFileSync(path.join(root,'src/screens/Main/home/HomeFeed.tsx'),'utf8');assert.ok(home.indexOf('const channelController=useChannelContent')<home.indexOf('<HomeChannelScrollView'));assert.ok(home.includes('resource={channelController.resource}'));assert.doesNotMatch(feed,/useChannelContent/);});
+
+require('./home-channel-admin.test.cjs');

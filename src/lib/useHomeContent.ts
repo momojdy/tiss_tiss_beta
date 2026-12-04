@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { fetchPublishedWantissContent, type PublishedWantissContent } from './wantissCms';
-import { buildMarketHomeContent, type HomeContent } from './wantissHomeContent';
+import { buildMarketHomeContent, DEFAULT_CHANNEL_ORDER, type HomeContent } from './wantissHomeContent';
 
 type PresentationStatus='loading'|'ready'|'error'|'refreshing';
 type Snapshot = { scope: string; marketId?: string; published?: PublishedWantissContent; status:PresentationStatus };
@@ -9,6 +9,8 @@ export type HomePresentation=HomeContent & {presentationStatus:PresentationStatu
 /** Public presentation only; cancel old scope reads and bound freshness failures. */
 export function useHomeContent(scope = '', marketId?: string, offline=false): HomePresentation {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  // Public navigation preferences only; do not retain stale promotional payloads.
+  const [lastChannelOrder,setLastChannelOrder]=useState(DEFAULT_CHANNEL_ORDER);
   const [revision,setRevision]=useState(0);
   useEffect(() => {
     if(offline){setSnapshot(null);return;}
@@ -29,6 +31,7 @@ export function useHomeContent(scope = '', marketId?: string, offline=false): Ho
         if (!active || pending !== task) return;
         clearTimeout(timer);
         pending = undefined;
+        if(published)setLastChannelOrder(buildMarketHomeContent(published.content,published.assets,marketId).copy.channel_order);
         setSnapshot({ scope, marketId, published, status:published?'ready':'error' });
       };
       pending = task;
@@ -47,5 +50,6 @@ export function useHomeContent(scope = '', marketId?: string, offline=false): Ho
   }, [scope, marketId, offline, revision]);
   const current = !offline&&snapshot?.scope === scope && snapshot.marketId === marketId ? snapshot : undefined;
   const published=current?.published;
-  return {...buildMarketHomeContent(published?.content ?? [], published?.assets ?? [], marketId),presentationStatus:current?.status??'loading',retryPresentation:()=>setRevision(v=>v+1)};
+  const content=buildMarketHomeContent(published?.content ?? [], published?.assets ?? [], marketId);
+  return {...content,copy:{...content.copy,channel_order:published?content.copy.channel_order:lastChannelOrder},presentationStatus:current?.status??'loading',retryPresentation:()=>setRevision(v=>v+1)};
 }
