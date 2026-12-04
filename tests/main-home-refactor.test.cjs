@@ -9,7 +9,7 @@ const expected = {
   "src/screens/Main/home/homeConstants.ts": "1f67e11199e0718a",
   "src/screens/Main/home/homeStyles.ts": "20dda39250c15ac5",
   "src/screens/Main/home/CyclingText.tsx": "acbbfc2a9c7e5f35",
-  "src/screens/Main/home/MainTabSelector.tsx": "03828c47f5463db4",
+  "src/screens/Main/home/MainTabSelector.tsx": "7519dd19288d1285",
   "src/screens/Main/home/MarketEntryNotice.tsx": "5d602b344e582b41",
   "src/screens/Main/home/SearchBar.tsx": "62ce087ce9e42c87",
   "src/screens/Main/home/MainDragCarousel.tsx": "a1048a65d4e58b5a",
@@ -17,8 +17,8 @@ const expected = {
   "src/screens/Main/home/MainPromoBanner.tsx": "6dede2f179cdde5f",
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
-  "src/screens/Main/home/HomeFeed.tsx": "d5998d491f4820bb",
-  "src/screens/Main/mainHomeScreen.tsx": "f2bd1d4fc9c96ecd",
+  "src/screens/Main/home/HomeFeed.tsx": "8992d0208bd55bdf",
+  "src/screens/Main/mainHomeScreen.tsx": "55e84017d5142ffd",
   "src/screens/Main/home/MarketCatalogue.ts": "9706908c445f60cc",
   "src/screens/Main/home/ConnectedMarketEntry.tsx": "f172c61b03f38b92",
   "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",
@@ -172,4 +172,51 @@ test('Phase 1.7 scoped public Home placements fail closed and never fall back to
   const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');
   for(const group of ['teaser','banner','popup'])assert.ok(home.includes('home.eligibility?.'+group));
   assert.ok(home.includes("loginMarket?.status==='ready'?loginMarket.marketId:undefined"));
+});
+
+
+test('Phase 2.1 all seven channels drive the same screen state independent of display copy and account scope',()=>{
+  const ts=require('typescript'),m={exports:{}};
+  const source=fs.readFileSync(path.join(root,'src/lib/homeChannelSelection.ts'),'utf8');
+  new Function('module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(m,m.exports);
+  const {HOME_CHANNELS,DEFAULT_HOME_CHANNEL,effectiveHomeChannel,selectHomeChannel,homeChannelLabelKey}=m.exports;
+  assert.equal(DEFAULT_HOME_CHANNEL,'forYou');
+  assert.deepEqual(HOME_CHANNELS.map(c=>c.id),['favs','forYou','flash','locals','newArrivals','live','categories']);
+  let state={scope:'buyer-a',channel:DEFAULT_HOME_CHANNEL};
+  for(const c of HOME_CHANNELS){
+    state=selectHomeChannel(state,'buyer-a',c.id);
+    assert.equal(effectiveHomeChannel(state,'buyer-a'),c.id);
+    assert.equal(homeChannelLabelKey(c.id),c.labelKey);
+    assert.equal(selectHomeChannel(state,'buyer-a',c.id),state);
+    assert.equal(effectiveHomeChannel(state,'buyer-b'),'forYou');
+  }
+  assert.equal(selectHomeChannel(state,'buyer-a','translated label'),state);
+  assert.equal(selectHomeChannel(state,'buyer-a',null),state);
+  const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');
+  assert.ok(home.includes('channel={channel} onChannelPress={onChannelPress}'));
+  assert.ok(home.includes('<HomeFeed channel={channel}/>'));
+  assert.ok(home.includes('effectiveHomeChannel(channelSelection,scope)'));
+});
+test('Phase 2.1 actual tab and feed components render selected channel and dispatch all seven presses',()=>{
+  const ts=require('typescript');
+  const load=(file,req)=>{const m={exports:{}};new Function('require','module','exports',ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText)(req,m,m.exports);return m.exports};
+  const channels=load('src/lib/homeChannelSelection.ts',()=>{throw Error('unexpected dependency')});
+  const copy=load('src/lib/wantissHomeContent.ts',()=>{throw Error('unexpected dependency')}).DEFAULT_HOME_COPY;
+  const react={createElement:(type,props,...children)=>({type,props:props||{},children})};
+  const req=name=>{if(name==='react')return react;if(name==='react-native')return {View:'View',Text:'Text',ScrollView:'ScrollView',Pressable:'Pressable'};if(name==='@expo/vector-icons')return {MaterialIcons:'Icon'};if(name==='../../../lib/homeChannelSelection')return channels;if(name==='./HomeContentContext')return {useHome:()=>({copy})};if(name==='./homeConstants')return {MAGENTA:'#BF008E'};if(name==='./homeStyles')return {s:{}};throw Error(name)};
+  const {MainTabSelector}=load('src/screens/Main/home/MainTabSelector.tsx',req),{HomeFeed}=load('src/screens/Main/home/HomeFeed.tsx',req);
+  const nodes=e=>Array.isArray(e)?e.flatMap(nodes):e&&typeof e==='object'?[e,...nodes(e.children)]:[];
+  const calls=[];
+  for(const c of channels.HOME_CHANNELS){
+    const header=MainTabSelector({channel:c.id,onLocationPress:()=>calls.push('pin'),onChannelPress:id=>calls.push(id)});
+    const tabs=nodes(header).filter(n=>n.props.accessibilityRole==='tab');
+    assert.equal(tabs.length,7);assert.equal(tabs.filter(n=>n.props.accessibilityState.selected).length,1);
+    assert.equal(tabs.find(n=>n.props.accessibilityState.selected).props.accessibilityLabel,copy[c.labelKey]);
+    tabs.forEach(t=>t.props.onPress());
+    assert.deepEqual(calls.splice(0),channels.HOME_CHANNELS.map(x=>x.id));
+    const feed=nodes(HomeFeed({channel:c.id}));
+    assert.ok(feed.some(n=>n.props.accessibilityRole==='header'&&n.children.includes(copy[c.labelKey])));
+    assert.ok(feed.some(n=>n.children.includes(copy.channel_content_pending)));
+    assert.equal(feed.filter(n=>n.type==='Pressable').length,0);
+  }
 });

@@ -1,7 +1,8 @@
 /** Wantiss Home — composition and existing host callbacks. */
 import React, { useRef, useState } from 'react';
-import { Animated, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Animated, ScrollView, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { DEFAULT_HOME_CHANNEL, effectiveHomeChannel, selectHomeChannel, type HomeChannelSelection, type HomeChannelId } from '../../lib/homeChannelSelection';
 import { useHomeContent } from '../../lib/useHomeContent';
 import { HomeCtx } from './home/HomeContentContext';
 import { MainTabSelector } from './home/MainTabSelector';
@@ -17,14 +18,17 @@ import { HomeFeed } from './home/HomeFeed';
 import { BottomNav } from './home/BottomNav';
 
 export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress,onWoulibPress,onStayzPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,}:{onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void}){const home=useHomeContent(loginMarket?.scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined);
-  const{width}=useWindowDimensions();
+  const scope=loginMarket?.scope;
+  const [channelSelection,setChannelSelection]=useState<HomeChannelSelection>({scope,channel:DEFAULT_HOME_CHANNEL});
+  const channel=effectiveHomeChannel(channelSelection,scope);
+  const onChannelPress=(id:HomeChannelId)=>setChannelSelection(previous=>selectHomeChannel(previous,scope,id));
   const[scrollLocked,setScrollLocked]=useState(false),p=useRef(new Animated.Value(0)).current;
   const [marketEntryOpen,setMarketEntryOpen]=useState(false);
   const handleStayzPress=()=>{if(typeof onStayzPress==='function')onStayzPress()};
   return <HomeCtx.Provider value={home}>
     <View style={{flex:1,backgroundColor:'#fff'}}>
     <StatusBar style="dark"/>
-    <MainTabSelector onLocationPress={()=>setMarketEntryOpen(true)}/>
+    <MainTabSelector onLocationPress={()=>setMarketEntryOpen(true)} channel={channel} onChannelPress={onChannelPress}/>
     <View style={{paddingHorizontal:12,marginTop:8}}>
     <SearchBar/>
     </View>
@@ -49,7 +53,7 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     {home.eligibility?.banner?<View style={{marginHorizontal:6,marginTop:6}}>
     <MainPromoBanner/>
     </View>:null}
-    <HomeFeed width={width}/>
+    <HomeFeed channel={channel}/>
     </ScrollView>
     <View pointerEvents="box-none" style={{position:'absolute',left:8,right:23,bottom:102,height:40}}>
     {home.eligibility?.popup?<MainPromoPopup/>:null}
