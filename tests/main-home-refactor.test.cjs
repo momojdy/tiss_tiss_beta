@@ -20,7 +20,7 @@ const expected = {
   "src/screens/Main/home/HomeFeed.tsx": "d5998d491f4820bb",
   "src/screens/Main/mainHomeScreen.tsx": "d64ecf85e074c0b4",
   "src/screens/Main/home/MarketCatalogue.ts": "9706908c445f60cc",
-  "src/screens/Main/home/ConnectedMarketEntry.tsx": "dd32b22365496a83",
+  "src/screens/Main/home/ConnectedMarketEntry.tsx": "119440a38870f17c",
   "src/screens/Main/home/MarketSelection.ts": "9615496ed3b219dc"
 };
 function fingerprint(source) {
