@@ -73,7 +73,7 @@ The [Services operating specification](src/screens/Services/README.md) records t
 
 ## Main general app — homepage production-readiness programme
 
-**Last updated:** 2026-12-05. **Current scope:** Phase 0.1–0.8, foundation audit, architecture and component extraction. **Next package:** 1.1 (connect location icon). The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
+**Last updated:** 2026-12-05. **Current scope:** Phase 0.1–0.8, foundation audit, architecture and component extraction. **Next package:** 1.2 (country-only selector UI). The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
 
 ### Objective and permanent working rules
 
@@ -212,3 +212,9 @@ Founder instruction: implement Wantiss consumer (`tiss_tiss_beta`), Business Spa
 ### Phase 1.1 — decision gate (not implemented)
 
 Rechecked active Home MainTabSelector location Pressable (no callback), mainHomeScreen composition, App.tsx host navigation, existing mainSettingsDetailScreen Region & Currency settings, Business Space business country/address/coverage and admin Home preview/editor. Existing account region persists immediately and is not an approved shopping-market selector; business location is source/domain data. No consumer, vendor or admin runtime change yet. Founder approval is needed on whether the location icon selects a shopping country only or a shopping country plus optional region/city within that market; neither should silently change GPS, account region, currency, delivery address or merchant coverage. Preserve distinction from commercial eligibility and do not publish unsupported markets. Phase 1.1 remains open pending answer; actual selector layout, backend registry, persistence and admin market configuration remain their designated packages. No feature activation or database writes.
+
+### 2026-12-05 — Phase 1.1 checkpoint: country-only location entry
+
+Founder approved Option A: **country-only marketplace selection**, separate from account region, physical GPS, delivery address, currency and merchant coverage. [Coordinated implementation and actual validation](docs/homepage/PHASE_1_1_COUNTRY_ENTRY.md). Consumer [1da5f5e](https://github.com/momojdy/tiss_tiss_beta/commit/1da5f5efb3c178e7ea20665b0f278178a7c96c0d), admin [3d765a4](https://github.com/momojdy/tiss-admin/commit/3d765a48b2e67f00ed530844d6fee9154bb61124). Existing pin opens local dismissible shopping-country entry; admin interactive preview mirrors it with byte-identical component and parity test. Vendor address/coverage unchanged (reviewed); no backend writes or new country/feature approval. Entry displays truthful unavailable message until 1.2 builds selector, no fake list. Existing geometry and host route retained.
+
+Consumer homepage/host and Konsoliss tests SUCCESS/SUCCESS; full TS SUCCESS; web export SUCCESS. Admin paired parity SUCCESS, TS SUCCESS, Goodies regression SUCCESS; bundles SUCCESS/SUCCESS. [Consumer CI](https://github.com/momojdy/tiss_tiss_beta/actions/runs/47391169899) · [Admin CI](https://github.com/momojdy/tiss-admin/actions/runs/47391191267). Native authenticated interaction/visual acceptance pending; known earlier CI issues not repaired. No dependency, DB, release or deployment changes. **Stop before 1.2.**
