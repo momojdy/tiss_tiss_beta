@@ -73,7 +73,7 @@ The [Services operating specification](src/screens/Services/README.md) records t
 
 ## Main general app — homepage production-readiness programme
 
-**Last updated:** 2026-12-05. **Current scope:** Phase 0.1–0.5, read-only foundation audit. **Next package:** 0.6 (shared data architecture). The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
+**Last updated:** 2026-12-05. **Current scope:** Phase 0.1–0.6, foundation audit and architecture specification. **Next package:** 0.7 (feature release controls). The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
 
 ### Objective and permanent working rules
 
@@ -90,7 +90,7 @@ Complete small packages, even one button at a time: audit -> business rules -> b
 | 0.3 Existing Supabase foundation audit | Audited (read-only live metadata and aggregate queries) | CMS tables, policies, grants, relevant functions, endpoints, migration inventory and candidate data sources inspected; no write, role impersonation or end-to-end test. |
 | 0.4 Reusable components and APIs | Audited (source + live metadata) | [Detailed reuse register](docs/homepage/PHASE_0_4_REUSE_AUDIT.md); no runtime acceptance. |
 | 0.5 Navigation inventory | Audited (source + host handoffs) | [55 control IDs and 24 gesture/lifecycle checks](docs/homepage/PHASE_0_5_NAVIGATION_INVENTORY.md); runtime acceptance pending. |
-| 0.6 Shared data architecture | Not started | Approve discovery, region, listing identity, eligibility and refresh contracts. |
+| 0.6 Shared data architecture | Specified (documentation only) | [Architecture, contracts and acceptance matrix](docs/homepage/PHASE_0_6_SHARED_DATA_ARCHITECTURE.md); implementation and business policy approvals pending. |
 | 0.7 Feature release controls | Not started | Separate global release/market visibility from business-level activation. |
 | 0.8 Component architecture | Not started | Extract maintainable components with visual regression checks. |
 
@@ -126,7 +126,7 @@ Audit baseline: consumer [58e162a](https://github.com/momojdy/tiss_tiss_beta/com
 
 | Phase | Scope |
 | --- | --- |
-| 0 | Foundation (0.6–0.8 outstanding) |
+| 0 | Foundation (0.7–0.8 outstanding) |
 | 1 | Location/market selector and persistence |
 | 2 | Channel navigation, state and caching |
 | 3 | Universal search, scanner, camera and visual search |
@@ -173,3 +173,15 @@ Completed the active Home and direct host handoff source audit. [Detailed naviga
 - Preserve existing shortcut gestures and branding. Transitional hitboxes, OS interruption, overlay conflicts, safe areas, accessibility and hardware/gesture back require device tests. No functional/UI/admin/database changes or deploy. Source audit only, no runtime tests. Prior 0.4 migration gap remains open.
 
 **Next work package: 0.6 — shared data architecture**, only after founder instruction. Stop here.
+
+### 2026-12-05 — Phase 0.6 checkpoint: shared homepage data architecture
+
+Completed the [shared homepage architecture specification](docs/homepage/PHASE_0_6_SHARED_DATA_ARCHITECTURE.md) in [a2823c6](https://github.com/momojdy/tiss_tiss_beta/commit/a2823c6dfafedb9c20bedb08377d7648a05bbc02). Twelve architectural decisions, versioned logical wire contracts, 20 feature adapters, server eligibility, derived discovery index, bounded stable pagination, account/market/locale context, privacy-aware ranking, typed navigation with source restoration, caching, authoritative price/offer handling, existing CMS integration, permission boundaries, dependencies and acceptance matrix.
+
+- Home remains discovery/navigation; original features own all commercial/financial truth. Goodies first; bounded source query can implement the common interface before the derived index. Candidate index never authorizes access; verify eligibility on each online read and destination/checkout. No demo listings or fake discounts.
+- Reuse existing account settings, CMS, unread and request guards. Separate market from physical location/delivery/account region. Preserve existing interface/animations. Independent resources and session-owned browsing snapshots prevent cross-account leakage and state loss; explicit typed actions, no arbitrary CMS routes or automatic payments/claims.
+- Rechecked both main heads, identical Home CMS schemas, source catalog contracts and selected live metadata. No Home CMS records and missing wantiss_activity persist; Goodies product has no per-product currency column, so verify authoritative currency before adapter. No migration applied.
+- Release registry/status decisions reserved for 0.7. Business choices (markets/currency precedence, exact Favs/ranking/consent, voucher funding, cart and provider contracts) remain open in designated phases. Logical names and pilot page/cache targets are proposals, not deployed schemas or approved policies.
+- Only Markdown documentation changed. No functional/UI/admin/database changes, migrations, new dependencies, device tests, payments or deployment. Architecture specified, not runtime certified.
+
+**Next work package: 0.7 — feature release controls**, only after founder instruction. Stop here.
