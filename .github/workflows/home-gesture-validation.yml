@@ -1,0 +1,46 @@
+name: Home channel gesture browser validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/screens/Main/home/**'
+      - 'src/lib/HomeChannelScrollView.tsx'
+      - 'src/lib/homeGesturePolicy.ts'
+      - 'src/lib/useHomeCarouselGesture.ts'
+      - 'scripts/check-home-gestures-browser.cjs'
+      - 'tests/fixtures/home-gestures-entry.tsx.txt'
+      - '.github/workflows/home-gesture-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gestures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - name: Export isolated real Home components
+        run: |
+          cp index.ts /tmp/home-original-index.ts
+          cp tests/fixtures/home-gestures-entry.tsx.txt home-gestures-fixture.tsx
+          printf "import './home-gestures-fixture';\n" > index.ts
+          npx expo export --platform web --output-dir /tmp/home-gestures-export
+          mv /tmp/home-original-index.ts index.ts
+          rm home-gestures-fixture.tsx
+      - name: Install pinned browser driver in temporary directory
+        run: npm install --prefix /tmp/home-gestures-browser --no-save --no-package-lock playwright@1.51.1
+      - name: Actual Chromium touch and scrolling checks
+        env:
+          NODE_PATH: /tmp/home-gestures-browser/node_modules
+        run: node scripts/check-home-gestures-browser.cjs /tmp/home-gestures-export /tmp/home-gesture-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: home-gesture-evidence-${{ github.sha }}
+          path: /tmp/home-gesture-evidence
+          if-no-files-found: warn

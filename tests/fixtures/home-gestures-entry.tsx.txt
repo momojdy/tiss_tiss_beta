@@ -1,0 +1,25 @@
+// Isolated test entry, used only by the disposable CI web export. No authenticated data or network.
+import React,{useRef,useState} from 'react';
+import {Animated,Text,View} from 'react-native';
+import {registerRootComponent} from 'expo';
+import {HomeCtx} from './src/screens/Main/home/HomeContentContext';
+import {MainTabSelector} from './src/screens/Main/home/MainTabSelector';
+import {MainDragCarousel} from './src/screens/Main/home/MainDragCarousel';
+import {HomeChannelScrollView} from './src/lib/HomeChannelScrollView';
+import {HomeNeutralBanner,HomeNeutralTeaser,HomeStateSurface} from './src/lib/HomeStateSurface';
+import {DEFAULT_HOME_CONTENT} from './src/lib/wantissHomeContent';
+import {homeChannelLabelKey,type HomeChannelId} from './src/lib/homeChannelSelection';
+function Fixture(){
+ const [channel,setChannel]=useState<HomeChannelId>('forYou'),[locked,setLocked]=useState(false),[presses,setPresses]=useState(0);
+ const p=useRef(new Animated.Value(0)).current,copy=DEFAULT_HOME_CONTENT.copy;
+ return <HomeCtx.Provider value={DEFAULT_HOME_CONTENT}><View style={{flex:1,backgroundColor:'#fff'}}>
+ <MainTabSelector channel={channel} onChannelPress={setChannel} onLocationPress={()=>{}}/>
+ <HomeChannelScrollView scope="isolated-browser-fixture" channel={channel} scrollEnabled={!locked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:105}}>
+ <MainDragCarousel p={p} onDragActive={setLocked} onCategoryPress={()=>setPresses(n=>n+1)}/>
+ <HomeNeutralTeaser p={p} copy={copy}/><HomeNeutralBanner copy={copy}/>
+ <HomeStateSurface state="pending" copy={copy} channelLabel={copy[homeChannelLabelKey(channel)]}/>
+ </HomeChannelScrollView>
+ <View style={{height:30}}><Text testID="gesture-fixture-status">{channel+'|'+String(locked)+'|'+presses}</Text></View>
+ </View></HomeCtx.Provider>;
+}
+registerRootComponent(Fixture);
