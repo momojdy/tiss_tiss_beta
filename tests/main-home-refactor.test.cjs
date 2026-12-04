@@ -79,32 +79,22 @@ test('all 20 shortcut labels retain the original callback and release-build no-o
   }
 });
 
-test('original carousel capture, clamping, velocity settling and scroll lock are preserved', () => {
-  const source = fs.readFileSync(path.join(root,'src/screens/Main/home/MainDragCarousel.tsx'),'utf8');
-  const match = source.match(/PanResponder\.create\((\{[\s\S]*?\})\),\[\]\)/);
-  assert.ok(match, 'Original gesture handlers must be present');
-  for (const progress of [0,.2,.49,.5,.85,1]) {
-    for (const [dx,dy,vx,terminate] of [[-500,0,-.25,false],[500,0,.25,false],
-      [-20,4,0,false],[20,30,0,false],[-900,0,0,true],[900,0,0,true],[3,1,0,false]]) {
-      const locks = [], targets = [], pv = {current:progress}, lastDx = {current:0};
-      const p = {stopAnimation(){}, setValue(value){pv.current=value;}};
-      const dragCb = {current:value=>locks.push(value)};
-      const handlers = new Function('p','pv','lastDx','dragCb','settle','DRAG_SENSITIVITY',
-        'return ('+match[1].replace('let target:number','let target')+')')
-        (p,pv,lastDx,dragCb,target=>targets.push(target),850);
-      assert.equal(handlers.onStartShouldSetPanResponder(),false);
-      assert.equal(handlers.onMoveShouldSetPanResponder(null,{dx,dy}),Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)*1.2);
-      assert.equal(handlers.onPanResponderTerminationRequest(),false);
-      handlers.onPanResponderGrant();
-      handlers.onPanResponderMove(null,{dx});
-      assert.equal(pv.current,Math.min(1,Math.max(0,progress-dx/850)));
-      if (terminate) handlers.onPanResponderTerminate();
-      else handlers.onPanResponderRelease(null,{vx});
-      assert.deepEqual(locks,[true,false]);
-      const expected = !terminate&&vx*1000<-200?1:!terminate&&vx*1000>200?0:pv.current>=.5?1:0;
-      assert.deepEqual(targets,[expected]);
-    }
-  }
+test('carousel capture, clamping, velocity settling and scroll lock use the shared responsive policy',()=>{
+ const ts=require('typescript'),m={exports:{}};const file='src/lib/homeGesturePolicy.ts';
+ new Function('module','exports',ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'),{fileName:file,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(m,m.exports);
+ const policy=m.exports;
+ for(const width of [320,375,390,430,768])for(const progress of [0,.2,.49,.5,.85,1])for(const [dx,dy,vx,terminate] of [[-500,0,-.25,false],[500,0,.25,false],[-20,4,0,false],[20,30,0,false],[-900,0,0,true],[900,0,0,true],[3,1,0,false]]){
+  const locks=[],targets=[];let v=progress;const g={dx,dy,vx};
+  const driver=policy.createHomeCarouselGesture({read:()=>v,write:x=>v=x,stop:()=>{},lock:x=>locks.push(x),settle:x=>targets.push(x),width:()=>width});
+  const claimed=Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)*1.2;
+  assert.equal(driver.shouldClaim(g),claimed);
+  if(!claimed){driver.move(g);driver.release(g);assert.equal(v,progress);assert.deepEqual(locks,[]);continue;}
+  driver.begin();driver.move(g);assert.equal(v,Math.min(1,Math.max(0,progress-dx/Math.max(120,width*.78))));
+  if(terminate)driver.terminate();else driver.release(g);
+  const threshold=Math.max(32,Math.min(100,Math.max(120,width*.78)*.28));
+  const expected=terminate?(v>=.5?1:0):Math.abs(vx)>.2&&Math.sign(vx)===Math.sign(dx)?(vx<0?1:0):Math.abs(dx)>=threshold?(dx<0?1:0):(v>=.5?1:0);
+  assert.deepEqual(locks,[true,false]);assert.deepEqual(targets,[expected]);
+ }
 });
 
 test('each extracted module is valid TS/TSX under the repository compiler', () => {
