@@ -9,10 +9,10 @@ const expected = {
   "src/screens/Main/home/homeConstants.ts": "1f67e11199e0718a",
   "src/screens/Main/home/homeStyles.ts": "20dda39250c15ac5",
   "src/screens/Main/home/CyclingText.tsx": "acbbfc2a9c7e5f35",
-  "src/screens/Main/home/MainTabSelector.tsx": "7b77ee18c8bbcb95",
+  "src/screens/Main/home/MainTabSelector.tsx": "01f827ea24f267ce",
   "src/screens/Main/home/MarketEntryNotice.tsx": "192529ae42499a42",
   "src/screens/Main/home/SearchBar.tsx": "62ce087ce9e42c87",
-  "src/screens/Main/home/MainDragCarousel.tsx": "23ec1a929037e340",
+  "src/screens/Main/home/MainDragCarousel.tsx": "f8f5e6995f3e39aa",
   "src/screens/Main/home/TeaserRow.tsx": "2c6a0a4284a373e9",
   "src/screens/Main/home/MainPromoBanner.tsx": "6dede2f179cdde5f",
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
@@ -256,3 +256,6 @@ require('./home-channel-cache.test.cjs');
 test('Phase 2.5 resource cache is owned above keyed channel scroll body, not by remounting feed',()=>{const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8'),feed=fs.readFileSync(path.join(root,'src/screens/Main/home/HomeFeed.tsx'),'utf8');assert.ok(home.indexOf('const channelController=useChannelContent')<home.indexOf('<HomeChannelScrollView'));assert.ok(home.includes('resource={channelController.resource}'));assert.doesNotMatch(feed,/useChannelContent/);});
 
 require('./home-channel-admin.test.cjs');
+
+require('./home-gestures.test.cjs');
+test('Phase 2.8 actual header and body keep distinct native scroll axes and carousel arbitration',()=>{const get=p=>fs.readFileSync(path.join(root,p),'utf8');assert.match(get('src/screens/Main/home/MainTabSelector.tsx'),/testID="home-channel-tabs" horizontal directionalLockEnabled nestedScrollEnabled/);assert.match(get('src/lib/HomeChannelScrollView.tsx'),/testID="home-channel-body"[^\n]+directionalLockEnabled nestedScrollEnabled/);assert.match(get('src/screens/Main/home/MainDragCarousel.tsx'),/useHomeCarouselGesture\(p,width/);});

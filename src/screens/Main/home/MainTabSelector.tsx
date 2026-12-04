@@ -11,7 +11,7 @@ export function MainTabSelector({onLocationPress,channel,onChannelPress}:{onLoca
     <Pressable onPress={onLocationPress} accessibilityRole="button" accessibilityLabel={h.market_title} style={{paddingLeft:12,paddingBottom:15,paddingRight:8}}>
     <MaterialIcons name="location-on" size={26} color={MAGENTA}/>
     </Pressable>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flex:1}} contentContainerStyle={{alignItems:'flex-end',height:100}}>{visibleHomeChannels(h.channel_order).map(tab=>{if(tab.id==='categories')return <Pressable key={tab.id} accessibilityRole="tab" accessibilityState={{selected:channel==='categories'}} accessibilityLabel={h.categories_label} onPress={()=>onChannelPress('categories')} style={{paddingLeft:8,paddingBottom:16}}>
+    <ScrollView testID="home-channel-tabs" horizontal directionalLockEnabled nestedScrollEnabled keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} style={{flex:1}} contentContainerStyle={{alignItems:'flex-end',height:100}}>{visibleHomeChannels(h.channel_order).map(tab=>{if(tab.id==='categories')return <Pressable key={tab.id} testID={'home-channel-'+tab.id} accessibilityRole="tab" accessibilityState={{selected:channel==='categories'}} accessibilityLabel={h.categories_label} onPress={()=>onChannelPress('categories')} style={{paddingLeft:8,paddingBottom:16}}>
     <Text style={[s.tabText,channel==='categories'&&{color:MAGENTA}]}>{h.categories_label}
     </Text>
     </Pressable>;
