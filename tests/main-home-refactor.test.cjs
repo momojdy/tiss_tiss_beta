@@ -12,7 +12,7 @@ const expected = {
   "src/screens/Main/home/MainTabSelector.tsx": "7519dd19288d1285",
   "src/screens/Main/home/MarketEntryNotice.tsx": "192529ae42499a42",
   "src/screens/Main/home/SearchBar.tsx": "62ce087ce9e42c87",
-  "src/screens/Main/home/MainDragCarousel.tsx": "145cc0bb50ef7c70",
+  "src/screens/Main/home/MainDragCarousel.tsx": "23ec1a929037e340",
   "src/screens/Main/home/TeaserRow.tsx": "2c6a0a4284a373e9",
   "src/screens/Main/home/MainPromoBanner.tsx": "6dede2f179cdde5f",
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
@@ -242,3 +242,5 @@ test('Home uses neutral fallback only for ineligible commercial slots and actual
 
 require('./home-channel-scroll.test.cjs');
 test('Phase 2.4 vertical body is channel-scoped; header, carousel and nav remain wired',()=>{const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');assert.ok(home.includes('<HomeChannelScrollView scope={homeScrollScope(scope,'));assert.ok(home.includes('channel={channel} scrollEnabled={!scrollLocked}'));assert.ok(home.includes('</HomeChannelScrollView>'));assert.ok(home.indexOf('<MainTabSelector')<home.indexOf('<HomeChannelScrollView'));assert.ok(home.indexOf('<BottomNav')>home.indexOf('</HomeChannelScrollView>'));});
+
+test('Phase 2.4 remounted category carousel synchronizes progress, settles interrupted motion and unlocks scrolling on cleanup',()=>{const source=fs.readFileSync(path.join(root,'src/screens/Main/home/MainDragCarousel.tsx'),'utf8');const callback=source.match(/p\.stopAnimation\((value=>\{sync\(value\);[^\n]+?\})\);/);assert.ok(callback);for(const value of [0,.2,.5,.8,1]){const synced=[],targets=[];const run=new Function('sync','Animated','p','EASE_OUT_CUBIC','return ('+callback[1]+')')(v=>synced.push(v),{timing:(_p,opts)=>({start:()=>targets.push(opts.toValue)})},{},null);run(value);assert.deepEqual(synced,[value]);assert.deepEqual(targets,value>0&&value<1?[value>=.5?1:0]:[]);}assert.match(source,/p\.removeListener\(id\);\s*dragCb\.current\(false\)/);});

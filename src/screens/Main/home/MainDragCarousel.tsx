@@ -35,7 +35,7 @@ export function MainDragCarousel({p,onDragActive,onCategoryPress}:{p:Animated.Va
   setFlags(prev=>prev.zoneFull===f.zoneFull&&prev.collapsedOn===f.collapsedOn&&prev.expandedOn===f.expandedOn?prev:f)};
   const id=p.addListener(({value})=>sync(value));
   // A new vertical body reuses the shared carousel progress; initialize hit targets too.
-  p.stopAnimation(sync);
+  p.stopAnimation(value=>{sync(value);if(value>0&&value<1)Animated.timing(p,{toValue:value>=.5?1:0,duration:450,easing:EASE_OUT_CUBIC,useNativeDriver:false}).start();});
   return()=>{p.removeListener(id);dragCb.current(false)}},[p]);
   const settle=(target:number)=>{p.stopAnimation();
   Animated.timing(p,{toValue:target,duration:450,easing:EASE_OUT_CUBIC,useNativeDriver:false}).start()};
