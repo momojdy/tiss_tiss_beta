@@ -1,20 +1,20 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { HOME_CHANNELS, type HomeChannelId } from '../../../lib/homeChannelSelection';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useHome } from './HomeContentContext';
 import { MAGENTA } from './homeConstants';
 import { s } from './homeStyles';
 
-const TABS=[{label:'Favs',field:'tab_favs',width:60},{label:'For you',field:'tab_for_you',width:65},{label:'Flash',field:'tab_flash',width:70},{label:'Locals',field:'tab_locals',width:60},{label:'New Arrivals',field:'tab_new_arrivals',width:80},{label:'Live',field:'tab_live',width:70}];
+const TABS=HOME_CHANNELS.filter(tab=>tab.id!=='categories');
 
-export function MainTabSelector({onLocationPress}:{onLocationPress:()=>void}){const{copy:h}=useHome();
-  const[selected,setSelected]=useState('For you');
+export function MainTabSelector({onLocationPress,channel,onChannelPress}:{onLocationPress:()=>void;channel:HomeChannelId;onChannelPress:(id:HomeChannelId)=>void}){const{copy:h}=useHome();
   return <View style={s.tabBar}>
     <Pressable onPress={onLocationPress} accessibilityRole="button" accessibilityLabel={h.market_title} style={{paddingLeft:12,paddingBottom:15,paddingRight:8}}>
     <MaterialIcons name="location-on" size={26} color={MAGENTA}/>
     </Pressable>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flex:1}} contentContainerStyle={{alignItems:'flex-end',height:100}}>{TABS.map(tab=>{const isSel=selected===tab.label,isFlash=tab.label==='Flash',isLive=tab.label==='Live',isNew=tab.label==='New Arrivals';
-  return <Pressable key={tab.label} onPress={()=>setSelected(tab.label)} style={[s.tab,{width:tab.width,backgroundColor:isSel?'#fff':'transparent'}]}>{isLive?<View style={s.tabInner}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flex:1}} contentContainerStyle={{alignItems:'flex-end',height:100}}>{TABS.map(tab=>{const isSel=channel===tab.id,isFlash=tab.id==='flash',isLive=tab.id==='live',isNew=tab.id==='newArrivals';
+  return <Pressable key={tab.id} accessibilityRole="tab" accessibilityState={{selected:isSel}} accessibilityLabel={h[tab.labelKey]} onPress={()=>onChannelPress(tab.id)} style={[s.tab,{width:tab.width,backgroundColor:isSel?'#fff':'transparent'}]}>{isLive?<View style={s.tabInner}>
     <Text numberOfLines={1} style={[s.tabText,{fontSize:14,alignSelf:'flex-start'}]}>{h.tab_live}
     </Text>
     <View style={s.liveBadge}>
@@ -26,12 +26,12 @@ export function MainTabSelector({onLocationPress}:{onLocationPress:()=>void}){co
     <Text numberOfLines={1} style={[s.tabText,{alignSelf:'flex-end'}]}>{h.tab_new_arrivals.split(' ').slice(1).join(' ')}
     </Text>
     </View>:<View style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center'}}>
-    <Text numberOfLines={1} style={s.tabText}>{h[tab.field]}
+    <Text numberOfLines={1} style={s.tabText}>{h[tab.labelKey]}
     </Text>{isFlash&&<MaterialIcons name="bolt" size={20} color={MAGENTA} style={{marginLeft:3,marginTop:2}}/>}
     </View>}
     </Pressable>})}
-    <Pressable style={{paddingLeft:8,paddingBottom:16}}>
-    <Text style={s.tabText}>{h.categories_label}
+    <Pressable accessibilityRole="tab" accessibilityState={{selected:channel==='categories'}} accessibilityLabel={h.categories_label} onPress={()=>onChannelPress('categories')} style={{paddingLeft:8,paddingBottom:16}}>
+    <Text style={[s.tabText,channel==='categories'&&{color:MAGENTA}]}>{h.categories_label}
     </Text>
     </Pressable>
     <View style={{width:12}}/>

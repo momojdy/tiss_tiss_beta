@@ -1,11 +1,14 @@
 import React from 'react';
-import { View } from 'react-native';
-import { ALTERNATE } from './homeConstants';
+import { Text, View } from 'react-native';
+import { homeChannelLabelKey, type HomeChannelId } from '../../../lib/homeChannelSelection';
+import { useHome } from './HomeContentContext';
 
-export function HomeFeed({width}:{width:number}){const colW=(width-16-12)/2;
-  const masonry:{h:number;c:string}[][]=[[{h:190,c:'#FCEFD9'},{h:250,c:ALTERNATE},{h:200,c:'#F3F3F3'}],[{h:250,c:ALTERNATE},{h:190,c:'#FCEFD9'},{h:240,c:ALTERNATE}]];
-  return <View style={{paddingHorizontal:8,paddingTop:8,flexDirection:'row'}}>{masonry.map((col,ci)=>
-    <View key={ci} style={{width:colW,marginRight:ci===0?12:0}}>{col.map((card,k)=>
-    <View key={k} style={{height:card.h,backgroundColor:card.c,borderRadius:12,marginBottom:12}}/>)}
-    </View>)}
-    </View>}
+/** The real retrieval and channel business rules arrive in 2.2–2.6 and 13.
+ * Do not present coloured placeholders or invented listings as channel results. */
+export function HomeFeed({channel}:{channel:HomeChannelId}){
+  const {copy}=useHome();
+  return <View accessibilityLiveRegion="polite" style={{paddingHorizontal:12,paddingTop:16,paddingBottom:16}}>
+    <Text accessibilityRole="header" style={{fontSize:14,fontWeight:'500',color:'rgba(0,0,0,0.87)'}}>{copy[homeChannelLabelKey(channel)]}</Text>
+    <Text style={{fontSize:12,color:'#666',marginTop:6}}>{copy.channel_content_pending}</Text>
+  </View>;
+}
