@@ -12,13 +12,13 @@ const expected = {
   "src/screens/Main/home/MainTabSelector.tsx": "7519dd19288d1285",
   "src/screens/Main/home/MarketEntryNotice.tsx": "5d602b344e582b41",
   "src/screens/Main/home/SearchBar.tsx": "62ce087ce9e42c87",
-  "src/screens/Main/home/MainDragCarousel.tsx": "a1048a65d4e58b5a",
+  "src/screens/Main/home/MainDragCarousel.tsx": "145cc0bb50ef7c70",
   "src/screens/Main/home/TeaserRow.tsx": "2c6a0a4284a373e9",
   "src/screens/Main/home/MainPromoBanner.tsx": "6dede2f179cdde5f",
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
   "src/screens/Main/home/HomeFeed.tsx": "980a708bd68fc228",
-  "src/screens/Main/mainHomeScreen.tsx": "a2d962c84bd4dac9",
+  "src/screens/Main/mainHomeScreen.tsx": "e202724fc8e8a7c4",
   "src/screens/Main/home/MarketCatalogue.ts": "aee42f3684d7412a",
   "src/screens/Main/home/ConnectedMarketEntry.tsx": "f172c61b03f38b92",
   "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",
@@ -239,3 +239,6 @@ test('Home uses neutral fallback only for ineligible commercial slots and actual
  assert.ok(home.includes('onRetryPresentation={home.retryPresentation}'));
  assert.ok(feed.includes('onPress:onRetryMarket'));assert.ok(feed.includes('onPress:onRetryPresentation'));assert.ok(feed.includes('onPress:onChooseMarket'));
 });
+
+require('./home-channel-scroll.test.cjs');
+test('Phase 2.4 vertical body is channel-scoped; header, carousel and nav remain wired',()=>{const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');assert.ok(home.includes('<HomeChannelScrollView scope={homeScrollScope(scope,'));assert.ok(home.includes('channel={channel} scrollEnabled={!scrollLocked}'));assert.ok(home.includes('</HomeChannelScrollView>'));assert.ok(home.indexOf('<MainTabSelector')<home.indexOf('<HomeChannelScrollView'));assert.ok(home.indexOf('<BottomNav')>home.indexOf('</HomeChannelScrollView>'));});

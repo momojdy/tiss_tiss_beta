@@ -30,10 +30,13 @@ export function MainDragCarousel({p,onDragActive,onCategoryPress}:{p:Animated.Va
   const ew=width/COLUMNS,cw=width/5.59,pv=useRef(0),lastDx=useRef(0),dragCb=useRef(onDragActive);
   dragCb.current=onDragActive;
   const[flags,setFlags]=useState({zoneFull:false,collapsedOn:true,expandedOn:false});
-  useEffect(()=>{const id=p.addListener(({value})=>{pv.current=value;
+  useEffect(()=>{const sync=(value:number)=>{pv.current=value;
   const f={zoneFull:value>.5,collapsedOn:value<=.3,expandedOn:value>=.15};
-  setFlags(prev=>prev.zoneFull===f.zoneFull&&prev.collapsedOn===f.collapsedOn&&prev.expandedOn===f.expandedOn?prev:f)});
-  return()=>p.removeListener(id)},[p]);
+  setFlags(prev=>prev.zoneFull===f.zoneFull&&prev.collapsedOn===f.collapsedOn&&prev.expandedOn===f.expandedOn?prev:f)};
+  const id=p.addListener(({value})=>sync(value));
+  // A new vertical body reuses the shared carousel progress; initialize hit targets too.
+  p.stopAnimation(sync);
+  return()=>{p.removeListener(id);dragCb.current(false)}},[p]);
   const settle=(target:number)=>{p.stopAnimation();
   Animated.timing(p,{toValue:target,duration:450,easing:EASE_OUT_CUBIC,useNativeDriver:false}).start()};
   const pan=useMemo(()=>PanResponder.create({onStartShouldSetPanResponder:()=>false,onMoveShouldSetPanResponder:(_e,g)=>Math.abs(g.dx)>6&&Math.abs(g.dx)>Math.abs(g.dy)*1.2,onPanResponderTerminationRequest:()=>false,onPanResponderGrant:()=>{p.stopAnimation();

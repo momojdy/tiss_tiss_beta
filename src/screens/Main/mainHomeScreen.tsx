@@ -1,6 +1,6 @@
 /** Wantiss Home — composition and existing host callbacks. */
 import React, { useRef, useState } from 'react';
-import { Animated, ScrollView, View } from 'react-native';
+import { Animated, View } from 'react-native';
 import { useNetInfo } from '@react-native-community/netinfo';
 import { StatusBar } from 'expo-status-bar';
 import { DEFAULT_HOME_CHANNEL, effectiveHomeChannel, selectHomeChannel, type HomeChannelSelection, type HomeChannelId } from '../../lib/homeChannelSelection';
@@ -16,6 +16,8 @@ import { TeaserRow } from './home/TeaserRow';
 import { MainPromoBanner } from './home/MainPromoBanner';
 import { MainPromoPopup } from './home/MainPromoPopup';
 import { HomeNeutralBanner, HomeNeutralTeaser } from '../../lib/HomeStateSurface';
+import { HomeChannelScrollView } from '../../lib/HomeChannelScrollView';
+import { homeScrollScope } from '../../lib/homeScrollMemory';
 import { HomeFeed } from './home/HomeFeed';
 import { BottomNav } from './home/BottomNav';
 
@@ -36,7 +38,7 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     <View style={{paddingHorizontal:12,marginTop:8}}>
     <SearchBar/>
     </View>
-    <ScrollView scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:105}}>
+    <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:105}}>
     <View style={{marginTop:6}}>
     <MainDragCarousel p={p} onDragActive={setScrollLocked} onCategoryPress={label=>{if(label==='Goodies')onGoodiesPress?.();
   if(label==='Frenzies')onFrenziesPress?.();
@@ -58,7 +60,7 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     <MainPromoBanner/>
     </View>:<HomeNeutralBanner copy={home.copy}/>}
     <HomeFeed channel={channel} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} marketStatus={loginMarket?.status} offline={offline} presentationStatus={home.presentationStatus} onRetryPresentation={home.retryPresentation} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={()=>onChannelPress('forYou')}/>
-    </ScrollView>
+    </HomeChannelScrollView>
     <View pointerEvents="box-none" style={{position:'absolute',left:8,right:23,bottom:102,height:40}}>
     {home.eligibility?.popup?<MainPromoPopup/>:null}
     </View>
