@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { supabase } from '../../../lib/supabase';
 import { readMarketCountries, startMarketRead } from './MarketCatalogue';
 import { detectShoppingCountry } from './MarketDeviceCountry';
@@ -80,9 +81,8 @@ export function useLoginShoppingMarket(owner: string | null, buyer: boolean, use
       finally { clearTimeout(timeout); if (pending === controller) pending = undefined; }
     };
     const timer = setInterval(() => { void refresh(); }, 5000);
-    // Node contract harnesses must not be kept alive by the polling timer.
-    if (typeof timer === 'object' && 'unref' in timer) (timer as { unref: () => void }).unref();
-    return () => { active = false; clearInterval(timer); pending?.abort(); };
+    const subscription = AppState.addEventListener('change', state => { if (state === 'active') void refresh(); });
+    return () => { active = false; clearInterval(timer); subscription.remove(); pending?.abort(); };
   }, [owner, userId, buyer, publish]);
 
   const confirm = useCallback(async (marketId: string, signal: AbortSignal) => {
