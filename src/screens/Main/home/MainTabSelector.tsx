@@ -16,7 +16,7 @@ export function MainTabSelector({onLocationPress,channel,onChannelPress}:{onLoca
     </Text>
     </Pressable>;
   const isSel=channel===tab.id,isFlash=tab.id==='flash',isLive=tab.id==='live',isNew=tab.id==='newArrivals';
-  return <Pressable key={tab.id} accessibilityRole="tab" accessibilityState={{selected:isSel}} accessibilityLabel={h[tab.labelKey]} onPress={()=>onChannelPress(tab.id)} style={[s.tab,{width:tab.width,backgroundColor:isSel?'#fff':'transparent'}]}>{isLive?<View style={s.tabInner}>
+  return <Pressable key={tab.id} testID={'home-channel-'+tab.id} accessibilityRole="tab" accessibilityState={{selected:isSel}} accessibilityLabel={h[tab.labelKey]} onPress={()=>onChannelPress(tab.id)} style={[s.tab,{width:tab.width,backgroundColor:isSel?'#fff':'transparent'}]}>{isLive?<View style={s.tabInner}>
     <Text numberOfLines={1} style={[s.tabText,{fontSize:14,alignSelf:'flex-start'}]}>{h.tab_live}
     </Text>
     <View style={s.liveBadge}>

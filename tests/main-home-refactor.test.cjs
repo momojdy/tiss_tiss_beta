@@ -9,7 +9,7 @@ const expected = {
   "src/screens/Main/home/homeConstants.ts": "1f67e11199e0718a",
   "src/screens/Main/home/homeStyles.ts": "20dda39250c15ac5",
   "src/screens/Main/home/CyclingText.tsx": "acbbfc2a9c7e5f35",
-  "src/screens/Main/home/MainTabSelector.tsx": "01f827ea24f267ce",
+  "src/screens/Main/home/MainTabSelector.tsx": "61a86d7d68fe6afb",
   "src/screens/Main/home/MarketEntryNotice.tsx": "192529ae42499a42",
   "src/screens/Main/home/SearchBar.tsx": "62ce087ce9e42c87",
   "src/screens/Main/home/MainDragCarousel.tsx": "f8f5e6995f3e39aa",
@@ -203,7 +203,7 @@ test('Phase 2.1 actual tab and feed components render selected channel and dispa
   for(const c of channels.HOME_CHANNELS){
     const header=MainTabSelector({channel:c.id,onLocationPress:()=>calls.push('pin'),onChannelPress:id=>calls.push(id)});
     const tabs=nodes(header).filter(n=>n.props.accessibilityRole==='tab');
-    assert.equal(tabs.length,7);assert.equal(tabs.filter(n=>n.props.accessibilityState.selected).length,1);
+    assert.equal(tabs.length,7);assert.deepEqual(tabs.map(n=>n.props.testID),channels.HOME_CHANNELS.map(row=>'home-channel-'+row.id));assert.equal(tabs.filter(n=>n.props.accessibilityState.selected).length,1);
     assert.equal(tabs.find(n=>n.props.accessibilityState.selected).props.accessibilityLabel,copy[c.labelKey]);
     tabs.forEach(t=>t.props.onPress());
     assert.deepEqual(calls.splice(0),channels.HOME_CHANNELS.map(x=>x.id));
