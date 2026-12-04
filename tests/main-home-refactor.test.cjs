@@ -1,4 +1,4 @@
-// Phase 0.8 extraction parity snapshot; Phases 1.1–1.4 intentionally update only market entry files.
+// Phase 0.8 extraction parity snapshot; Phases 1.1–1.5 intentionally update only market entry files.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,7 +10,7 @@ const expected = {
   "src/screens/Main/home/homeStyles.ts": "20dda39250c15ac5",
   "src/screens/Main/home/CyclingText.tsx": "acbbfc2a9c7e5f35",
   "src/screens/Main/home/MainTabSelector.tsx": "03828c47f5463db4",
-  "src/screens/Main/home/MarketEntryNotice.tsx": "555d2a1c41642ae2",
+  "src/screens/Main/home/MarketEntryNotice.tsx": "29d9a33d7b6970f0",
   "src/screens/Main/home/SearchBar.tsx": "62ce087ce9e42c87",
   "src/screens/Main/home/MainDragCarousel.tsx": "a1048a65d4e58b5a",
   "src/screens/Main/home/TeaserRow.tsx": "2c6a0a4284a373e9",
@@ -18,13 +18,13 @@ const expected = {
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
   "src/screens/Main/home/HomeFeed.tsx": "d5998d491f4820bb",
-  "src/screens/Main/mainHomeScreen.tsx": "be21bd13fc32a017",
+  "src/screens/Main/mainHomeScreen.tsx": "7e15e27fc8921b09",
   "src/screens/Main/home/MarketCatalogue.ts": "9706908c445f60cc",
-  "src/screens/Main/home/ConnectedMarketEntry.tsx": "2e6bc16bbde3059b",
-  "src/screens/Main/home/MarketSelection.ts": "9c9fc29dbfe69bf0",
+  "src/screens/Main/home/ConnectedMarketEntry.tsx": "d2cd17f105ab51e1",
+  "src/screens/Main/home/MarketSelection.ts": "11acade76f1e8e3e",
   "src/screens/Main/home/MarketWheel.ts": "c8649b4d79b11deb",
   "src/screens/Main/home/MarketDeviceCountry.ts": "9f7322244ead9e46",
-  "src/screens/Main/home/useLoginShoppingMarket.ts": "32c7e3cd60a1b9d0"
+  "src/screens/Main/home/useLoginShoppingMarket.ts": "cacb5b3fe92b6545"
 };
 function fingerprint(source) {
   let h = 0xcbf29ce484222325n;
@@ -142,8 +142,8 @@ test('Phase 1.1 location icon opens and closes a country-only entry without remo
   invoke(close); assert.equal(visible,false);
   invoke(open); assert.equal(visible,true);
   invoke(close); assert.equal(visible,false);
-  assert.ok(notice.includes('onRequestClose={onClose}'));
-  assert.ok(notice.includes('onPress={onClose}'));
+  assert.ok(notice.includes('onRequestClose={dismiss}'));
+  assert.ok(notice.includes('onPress={dismiss}'));
   assert.ok(notice.includes('Country selection is not available yet.'));
   assert.doesNotMatch(notice,/supabase|AsyncStorage|expo-location|user_settings|requestPermissions|onSelect/i);
 });

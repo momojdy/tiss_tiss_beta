@@ -2,49 +2,73 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { readMarketCountries, startMarketRead } from './MarketCatalogue';
 import { detectShoppingCountry } from './MarketDeviceCountry';
+import { readPreferredMarket, savePreferredMarket } from './MarketPreference';
 import { resolveDefaultMarket, type LoginMarketContext } from './MarketSelection';
-import type { MarketCountryData } from './MarketEntryNotice';
 
 const LOADING: LoginMarketContext = { status: 'loading' };
-type OwnedMarket = { owner: string; context: LoginMarketContext };
+type OwnedMarket = { owner: string; userId: string; context: LoginMarketContext };
 
-/** One login-scoped choice, kept in memory across Home navigation. No saved preference. */
-export function useLoginShoppingMarket(owner: string | null, buyer: boolean) {
+/** Account manual preference wins; physical country/Haïti initialize unsaved accounts only. */
+export function useLoginShoppingMarket(owner: string | null, buyer: boolean, userId?: string) {
   const current = useRef<OwnedMarket | null>(null);
+  const saving = useRef<{ owner: string } | null>(null);
   const [record, setRecord] = useState<OwnedMarket | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const publish = useCallback((next: OwnedMarket | null) => {
     current.current = next;
     setRecord(next);
   }, []);
   useEffect(() => {
-    if (!owner) {
-      publish(null);
-      return;
-    }
+    if (!owner || !userId) { publish(null); return; }
     if (!buyer) return;
     if (current.current?.owner === owner && current.current.context.status === 'ready') return;
-    publish({ owner, context: LOADING });
+    publish({ owner, userId, context: { status: 'loading', scope: owner } });
     let detectedCountryCode: string | undefined;
+    let saved: string | undefined;
+    const deadline = Date.now() + 10000;
     return startMarketRead(async signal => {
-      const [data] = await Promise.all([
-        readMarketCountries(supabase, signal).catch((): MarketCountryData => ({ status: 'error' })),
-        detectShoppingCountry(signal).then(code => { detectedCountryCode = code; }),
+      const [data, preference] = await Promise.all([
+        readMarketCountries(supabase, signal),
+        readPreferredMarket(supabase, userId, signal),
       ]);
+      saved = preference;
+      if (!saved && !signal.aborted) {
+        // Slow account reads must not let location exhaust startup and turn an
+        // unavailable physical hint into a preference-load failure.
+        const budget = Math.min(6000, Math.max(0, deadline - Date.now() - 100));
+        if (budget > 0) detectedCountryCode = await detectShoppingCountry(signal, budget);
+      }
       return data;
     }, data => {
       if (data.status === 'loading' || current.current?.owner !== owner) return;
-      const market = data.status === 'ready' ? resolveDefaultMarket(data.countries, detectedCountryCode) : undefined;
-      publish({ owner, context: { status: 'ready', detectedCountryCode, marketId: market?.marketId } });
+      if (data.status !== 'ready') {
+        publish({ owner, userId, context: { status: 'error', scope: owner } });
+        return;
+      }
+      // A delisted saved preference requires a new explicit choice, never a silent fallback.
+      const market = saved ? data.countries.find(country => country.marketId === saved) : resolveDefaultMarket(data.countries, detectedCountryCode);
+      publish({ owner, userId, context: { status: 'ready', scope: owner, detectedCountryCode, marketId: market?.marketId, confirmedMarketId: saved } });
     });
-  }, [owner, buyer, publish]);
+  }, [owner, userId, buyer, publish, attempt]);
 
-  const confirm = useCallback((marketId: string) => {
+  const confirm = useCallback(async (marketId: string, signal: AbortSignal) => {
     const entry = current.current;
-    if (!owner || !buyer || entry?.owner !== owner || entry.context.status !== 'ready') return;
-    publish({ owner, context: { ...entry.context, marketId, confirmedMarketId: marketId } });
-  }, [owner, buyer, publish]);
+    if (!owner || !buyer || !userId || entry?.owner !== owner || entry.userId !== userId || entry.context.status !== 'ready' || saving.current?.owner === owner || signal.aborted) throw new Error('Shopping country unavailable');
+    const operation = { owner };
+    saving.current = operation;
+    try {
+      await savePreferredMarket(supabase, userId, marketId, signal);
+      if (signal.aborted || current.current?.owner !== owner) throw new Error('Shopping country unavailable');
+      publish({ ...entry, context: { ...entry.context, marketId, confirmedMarketId: marketId } });
+    } finally {
+      if (saving.current === operation) saving.current = null;
+    }
+  }, [owner, userId, buyer, publish]);
+  const retry = useCallback(() => {
+    if (current.current?.owner === owner && current.current.context.status === 'error') setAttempt(value => value + 1);
+  }, [owner]);
 
   // Never expose another login's selection, including the render before effect cleanup.
   const market = owner && record?.owner === owner ? record.context : LOADING;
-  return { market, confirm };
+  return { market, confirm, retry };
 }
