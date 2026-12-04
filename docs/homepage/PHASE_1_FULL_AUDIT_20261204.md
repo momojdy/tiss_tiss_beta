@@ -1,6 +1,6 @@
 # Phase 1.1–1.9 full foundation audit
 
-2026-12-04 UTC. Requested: audit the entire completed Phase 1 and correct verified gaps, preserve UI, work only on main, coordinate consumer, Tiss Admin, vendor/Business Space and primary Supabase, update both READMEs, and do not deploy. Reviewed the original master plan and recorded decisions. Initial main heads were consumer `93e8183`, admin `d2856cb`; concurrent later-phase work was preserved and relevant checks repeated against consumer baseline `4a0ae59` and admin `ce33118`.
+2026-12-04 UTC. Requested: audit the entire completed Phase 1 and correct verified gaps, preserve UI, work only on main, coordinate consumer, Tiss Admin, vendor/Business Space and primary Supabase, update both READMEs, and do not deploy. Reviewed the original master plan and recorded decisions. Initial main heads were consumer `93e8183`, admin `d2856cb`; concurrent later-phase work was preserved and relevant checks repeated against consumer baseline `4a0ae59` and admin `ce33118`. During final synchronization, the further Home-state restoration through consumer `5774a82` / admin `50e8706` was inspected and merged without dropping either correction. Both TypeScript checks and the affected suites were repeated (consumer 114, admin 74); the browser harness was rebuilt and the consumer/two-session/admin-preview journeys repeated against the combined sources.
 
 ## 1. Delivered functionality and findings
 
@@ -59,8 +59,8 @@ The fallback remains current physical country when listed, otherwise listed Haï
 | --- | --- |
 | Consumer full TypeScript | Pass |
 | Admin full TypeScript | Pass |
-| Consumer Home/market/channel-contract/auth-admission/host suites | 106 passed, 0 failed |
-| Admin market/preview/parity/request/recovery/channel-contract suites | 67 passed, 0 failed |
+| Consumer Home/market/channel-contract/auth-admission/host suites | 114 passed, 0 failed |
+| Admin market/preview/parity/request/recovery/channel-contract suites | 74 passed, 0 failed |
 | Vendor readiness | 22 passed |
 | Admin existing Goodies | 72 passed, 2 existing skips |
 | Admin existing auth | 17 passed |
