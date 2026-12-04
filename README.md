@@ -73,7 +73,7 @@ The [Services operating specification](src/screens/Services/README.md) records t
 
 ## Main general app — homepage production-readiness programme
 
-**Last updated:** 2026-12-05. **Current scope:** Phase 0.1–0.8, foundation audit, architecture and component extraction. **Next package:** 1.2 (country-only selector UI). The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
+**Last updated:** 2026-12-05. **Current scope:** Phase 0.1–0.8, foundation audit, architecture and component extraction. **Next package:** 1.3 (backend-supported markets; founder approval required). The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
 
 ### Objective and permanent working rules
 
@@ -218,3 +218,9 @@ Rechecked active Home MainTabSelector location Pressable (no callback), mainHome
 Founder approved Option A: **country-only marketplace selection**, separate from account region, physical GPS, delivery address, currency and merchant coverage. [Coordinated implementation and actual validation](docs/homepage/PHASE_1_1_COUNTRY_ENTRY.md). Consumer [1da5f5e](https://github.com/momojdy/tiss_tiss_beta/commit/1da5f5efb3c178e7ea20665b0f278178a7c96c0d), admin [3d765a4](https://github.com/momojdy/tiss-admin/commit/3d765a48b2e67f00ed530844d6fee9154bb61124). Existing pin opens local dismissible shopping-country entry; admin interactive preview mirrors it with byte-identical component and parity test. Vendor address/coverage unchanged (reviewed); no backend writes or new country/feature approval. Entry displays truthful unavailable message until 1.2 builds selector, no fake list. Existing geometry and host route retained.
 
 Consumer homepage/host and Konsoliss tests SUCCESS/SUCCESS; full TS SUCCESS; web export SUCCESS. Admin paired parity SUCCESS, TS SUCCESS, Goodies regression SUCCESS; bundles SUCCESS/SUCCESS. [Consumer CI](https://github.com/momojdy/tiss_tiss_beta/actions/runs/47391169899) · [Admin CI](https://github.com/momojdy/tiss-admin/actions/runs/47391191267). Native authenticated interaction/visual acceptance pending; known earlier CI issues not repaired. No dependency, DB, release or deployment changes. **Stop before 1.2.**
+
+### 2026-12-05 — Phase 1.2 checkpoint: country-only selector interface
+
+[Coordinated selector implementation and evidence](docs/homepage/PHASE_1_2_COUNTRY_SELECTOR.md). Consumer [0478c44](https://github.com/momojdy/tiss_tiss_beta/commit/0478c444a724b508279f2d3bd62b9a527288d6c0), admin [984485b](https://github.com/momojdy/tiss-admin/commit/984485baa6ec3ada85fd6d6791fe2bd777cc6270). Preserved pin, centered dialog and host state; byte-identical selector in both apps with scrollable accessible country rows, caller-controlled indicator, unavailable/loading/empty/error states. No runtime country data until 1.3; no default, confirmation, persistence, permissions or release approval. Vendor country/address/coverage audited and unchanged; no backend work needed. Five component contract tests per repo, synthetic data only in tests; parity and existing regression checks retained.
+
+Consumer homepage/host/selector tests SUCCESS, TS SUCCESS, web export Running at checkpoint; admin parity/selector tests SUCCESS, TS SUCCESS, Android/iOS exports SUCCESS/Running at checkpoint, Konsoliss integration pending. [Consumer CI](https://github.com/momojdy/tiss_tiss_beta/actions/runs/47392047235) · [Admin CI](https://github.com/momojdy/tiss-admin/actions/runs/47392066144). Physical-device acceptance pending; no deployment, dependency or database changes. **Stop before 1.3. Ask founder to approve supported markets and default behavior before implementing backend policy.**
