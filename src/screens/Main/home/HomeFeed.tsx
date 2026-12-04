@@ -1,17 +1,17 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { useNetInfo } from '@react-native-community/netinfo';
 import { homeChannelLabelKey, type HomeChannelId } from '../../../lib/homeChannelSelection';
 import { useChannelContent } from '../../../lib/useChannelContent';
 import type { ChannelReadContext } from '../../../lib/homeChannelContent';
+import { selectHomeVisualState, type HomeStateContext } from '../../../lib/homeStatePresentation';
+import { HomeStateSurface } from '../../../lib/HomeStateSurface';
 import { useHome } from './HomeContentContext';
 
-/** The real retrieval and channel business rules arrive in 2.4–2.6, 5–7 and 13.
- * Do not present coloured placeholders or invented listings as channel results. */
-export function HomeFeed({channel,context}:{channel:HomeChannelId;context?:ChannelReadContext}){
+export function HomeFeed({channel,context,marketStatus,onChooseMarket,onRetryMarket,onExplore}:{channel:HomeChannelId;context?:ChannelReadContext;marketStatus?:HomeStateContext['marketStatus'];onChooseMarket?:()=>void;onRetryMarket?:()=>void;onExplore?:()=>void}){
   const {copy}=useHome();
+  const network=useNetInfo();
   const resource=useChannelContent(channel,context);
-  return <View accessibilityLiveRegion="polite" style={{paddingHorizontal:12,paddingTop:16,paddingBottom:16}}>
-    <Text accessibilityRole="header" style={{fontSize:14,fontWeight:'500',color:'rgba(0,0,0,0.87)'}}>{copy[homeChannelLabelKey(resource.channel)]}</Text>
-    <Text style={{fontSize:12,color:'#666',marginTop:6}}>{copy[resource.status==='pending'?resource.copyKey:'channel_content_pending']}</Text>
-  </View>;
+  const state=selectHomeVisualState(resource,{marketStatus,marketId:context?.marketId,offline:network.isConnected===false||network.isInternetReachable===false});
+  const action=state==='errorEmpty'&&marketStatus==='error'&&onRetryMarket?{label:copy.home_state_retry,onPress:onRetryMarket}:state==='unavailable'&&onChooseMarket?{label:copy.home_state_choose_market,onPress:onChooseMarket}:state==='empty'&&channel!=='forYou'&&onExplore?{label:copy.home_state_explore,onPress:onExplore}:undefined;
+  return <HomeStateSurface state={state} copy={copy} channelLabel={copy[homeChannelLabelKey(resource.channel)]} action={action}/>;
 }

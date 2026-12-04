@@ -17,8 +17,8 @@ const expected = {
   "src/screens/Main/home/MainPromoBanner.tsx": "6dede2f179cdde5f",
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
-  "src/screens/Main/home/HomeFeed.tsx": "da84667e2c6477c5",
-  "src/screens/Main/mainHomeScreen.tsx": "d23ac40f07a14b49",
+  "src/screens/Main/home/HomeFeed.tsx": "2620539051d6fbdf",
+  "src/screens/Main/mainHomeScreen.tsx": "983a787bfd1f69cc",
   "src/screens/Main/home/MarketCatalogue.ts": "9706908c445f60cc",
   "src/screens/Main/home/ConnectedMarketEntry.tsx": "f172c61b03f38b92",
   "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",
@@ -204,7 +204,9 @@ test('Phase 2.1 actual tab and feed components render selected channel and dispa
   const copy=load('src/lib/wantissHomeContent.ts',()=>{throw Error('unexpected dependency')}).DEFAULT_HOME_COPY;
   const react={createElement:(type,props,...children)=>({type,props:props||{},children})};
   const contract=load('src/lib/homeChannelContract.ts',name=>{assert.equal(name,'./homeChannelSelection');return channels});
-  const req=name=>{if(name==='../../../lib/homeChannelContract')return contract;if(name==='../../../lib/useChannelContent')return {useChannelContent:id=>contract.pendingChannel(id)};if(name==='react')return react;if(name==='react-native')return {View:'View',Text:'Text',ScrollView:'ScrollView',Pressable:'Pressable'};if(name==='@expo/vector-icons')return {MaterialIcons:'Icon'};if(name==='../../../lib/homeChannelSelection')return channels;if(name==='./HomeContentContext')return {useHome:()=>({copy})};if(name==='./homeConstants')return {MAGENTA:'#BF008E'};if(name==='./homeStyles')return {s:{}};throw Error(name)};
+  const state=load('src/lib/homeStatePresentation.ts',()=>{throw Error('unexpected dependency')});
+  const surface=load('src/lib/HomeStateSurface.tsx',name=>{if(name==='react')return react;if(name==='react-native')return {View:'View',Text:'Text',Pressable:'Pressable',ActivityIndicator:'ActivityIndicator',Animated:{View:'Animated.View'}};if(name==='./homeStatePresentation')return state;throw Error(name)});
+  const req=name=>{if(name==='@react-native-community/netinfo')return {useNetInfo:()=>({isConnected:true})};if(name==='../../../lib/homeStatePresentation')return state;if(name==='../../../lib/HomeStateSurface')return surface;if(name==='../../../lib/homeChannelContract')return contract;if(name==='../../../lib/useChannelContent')return {useChannelContent:id=>contract.pendingChannel(id)};if(name==='react')return react;if(name==='react-native')return {View:'View',Text:'Text',ScrollView:'ScrollView',Pressable:'Pressable'};if(name==='@expo/vector-icons')return {MaterialIcons:'Icon'};if(name==='../../../lib/homeChannelSelection')return channels;if(name==='./HomeContentContext')return {useHome:()=>({copy})};if(name==='./homeConstants')return {MAGENTA:'#BF008E'};if(name==='./homeStyles')return {s:{}};throw Error(name)};
   const {MainTabSelector}=load('src/screens/Main/home/MainTabSelector.tsx',req),{HomeFeed}=load('src/screens/Main/home/HomeFeed.tsx',req);
   const nodes=e=>Array.isArray(e)?e.flatMap(nodes):e&&typeof e==='object'?[e,...nodes(e.children)]:[];
   const calls=[];
@@ -215,8 +217,8 @@ test('Phase 2.1 actual tab and feed components render selected channel and dispa
     assert.equal(tabs.find(n=>n.props.accessibilityState.selected).props.accessibilityLabel,copy[c.labelKey]);
     tabs.forEach(t=>t.props.onPress());
     assert.deepEqual(calls.splice(0),channels.HOME_CHANNELS.map(x=>x.id));
-    const feed=nodes(HomeFeed({channel:c.id}));
-    assert.ok(feed.some(n=>n.props.accessibilityRole==='header'&&n.children.includes(copy[c.labelKey])));
+    const feed=nodes(surface.HomeStateSurface(HomeFeed({channel:c.id}).props));
+    assert.ok(feed.some(n=>n.children.includes(copy[c.labelKey])));
     assert.ok(feed.some(n=>n.children.includes(copy.channel_content_pending)));
     assert.equal(feed.filter(n=>n.type==='Pressable').length,0);
   }

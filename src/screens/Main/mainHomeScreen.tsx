@@ -14,6 +14,7 @@ import { MainDragCarousel } from './home/MainDragCarousel';
 import { TeaserRow } from './home/TeaserRow';
 import { MainPromoBanner } from './home/MainPromoBanner';
 import { MainPromoPopup } from './home/MainPromoPopup';
+import { HomeNeutralBanner, HomeNeutralTeaser } from '../../lib/HomeStateSurface';
 import { HomeFeed } from './home/HomeFeed';
 import { BottomNav } from './home/BottomNav';
 
@@ -49,11 +50,11 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
   if(label==='Services')onServicesPress?.();
   if(label==='Rideza')onRidezaPress?.()}}/>
     </View>
-    {home.eligibility?.teaser?<TeaserRow p={p}/>:null}
+    {home.eligibility?.teaser?<TeaserRow p={p}/>:<HomeNeutralTeaser p={p} copy={home.copy}/>}
     {home.eligibility?.banner?<View style={{marginHorizontal:6,marginTop:6}}>
     <MainPromoBanner/>
-    </View>:null}
-    <HomeFeed channel={channel} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}}/>
+    </View>:<HomeNeutralBanner copy={home.copy}/>}
+    <HomeFeed channel={channel} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} marketStatus={loginMarket?.status} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={()=>onChannelPress('forYou')}/>
     </ScrollView>
     <View pointerEvents="box-none" style={{position:'absolute',left:8,right:23,bottom:102,height:40}}>
     {home.eligibility?.popup?<MainPromoPopup/>:null}
