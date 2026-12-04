@@ -16,7 +16,7 @@
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Wantiss uses your location for nearby places and, after you accept a Goodies delivery, to share your live delivery location with the customer until the delivery is complete."
+        "NSLocationWhenInUseUsageDescription": "Wantiss can suggest your shopping country when you use location, find nearby places and share live location during active Goodies deliveries."
       }
     },
     "android": {
@@ -63,7 +63,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Wantiss uses your location while you are online and during active Goodies deliveries.",
+          "locationWhenInUsePermission": "Wantiss can suggest your shopping country when you use location, find nearby places and share live location during active Goodies deliveries.",
           "locationAlwaysAndWhenInUsePermission": "Wantiss shares your live location with the customer only during an active Goodies delivery, including when the app is in the background. Sharing stops when the delivery ends.",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": true
