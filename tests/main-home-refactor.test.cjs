@@ -164,6 +164,8 @@ test('Phase 1.7 scoped public Home placements fail closed and never fall back to
   assert.deepEqual(parseHomeMarketIds(a+','+a),[]);
   assert.deepEqual(parseHomeMarketIds(a+',invalid'),[]);
   assert.equal(homeMarketEligibility({...payload,banner_caption_1:''},a).banner,false);
+  assert.equal(homeMarketEligibility({...m.exports.DEFAULT_HOME_COPY,banner_market_ids:a},a).banner,false);
+  assert.equal(homeMarketEligibility({...payload,banner_caption_1:m.exports.DEFAULT_HOME_COPY.banner_caption_1},a).banner,false);
   assert.equal(homeMarketEligibility({...payload,popup_enabled:'false'},a).popup,false);
   assert.deepEqual(buildMarketHomeContent([],[],a).eligibility,{teaser:false,banner:false,popup:false});
   assert.equal(buildMarketHomeContent([{content_key:'wantiss.home',version:1,payload},{content_key:'wantiss.home',version:2,payload:{}}],[],a).eligibility.banner,false);
