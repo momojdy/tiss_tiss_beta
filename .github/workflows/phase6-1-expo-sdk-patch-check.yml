@@ -1,0 +1,41 @@
+name: Phase 6.1 Expo SDK patch lock verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/phase6-1-expo-sdk-patch-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lock-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve only three Expo Doctor SDK patch requirements
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp package-lock.json "$RUNNER_TEMP/phase6-lock-before.json"
+          cp package.json "$RUNNER_TEMP/phase6-package-before.json"
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-prefix='~' expo-file-system@58.0.16 expo-location@58.0.24 expo-task-manager@58.0.15
+          node <<'NODE'
+          const fs = require('node:fs');
+          const before = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/phase6-lock-before.json','utf8'));
+          const after = JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          const pkgBefore = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/phase6-package-before.json','utf8'));
+          const pkgAfter = JSON.parse(fs.readFileSync('package.json','utf8'));
+          const entries = {};
+          for (const key of new Set([...Object.keys(before.packages), ...Object.keys(after.packages)])) {
+            if (JSON.stringify(before.packages[key]) !== JSON.stringify(after.packages[key])) entries[key] = after.packages[key] ?? null;
+          }
+          console.log('SDK_LOCK_REVIEW ' + JSON.stringify({packageDependencies:pkgAfter.dependencies,changedEntries:entries,otherManifestChanges:JSON.stringify({...pkgBefore,dependencies:pkgAfter.dependencies})!==JSON.stringify(pkgAfter),lockVersion:after.lockfileVersion}));
+          NODE
+      - name: Validate resolved lockfile and Expo SDK compatibility
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx expo-doctor@1.21.9
