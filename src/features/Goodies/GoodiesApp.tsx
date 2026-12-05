@@ -19,6 +19,8 @@ import {HelpPay} from './screens/HelpPay';
 import {ByoScreen, ByoFoot} from './builders/Builder';
 import {loadBuilders, BD} from './builders/engine';
 import {loadContent, label, stageLabels, onContent, catName} from './content';
+import {resolveGoodiesDestination,type GoodiesDiscoveryIntent} from '../../lib/homeGoodiesDiscovery';
+import {goodiesDiscoveryRpc} from '../../lib/goodiesDiscoveryRpc';
 import {groupInviteCodeFromLink} from './groupInviteLinks';
 import {PROMO} from './theme';
 import {t as tr} from './i18n';
@@ -28,12 +30,12 @@ const TABS = ['home', 'cats', 'orders', 'cart'];
 const NOCB = ['cart', 'checkout', 'help-pay', 'confirm', 'track', 'notifs', 'storechat', 'grouporder', 'settings', 'payments', 'help', 'contact', 'supdone', 'profile', 'addresses', 'product', 'wantiss', 'ndetail', 'policies', 'policy', 'byo'];
 const FOOTED = ['product', 'checkout'];
 
-export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNotifications = 0, unreadMessages = 0, initialRoute}: {onExit?: () => void; embedded?: boolean; onUniversalAction?: (action:GoodiesMenuAction)=>void; unreadNotifications?:number; unreadMessages?:number; initialRoute?:string}) {
+export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNotifications = 0, unreadMessages = 0, initialRoute, discoveryIntent}: {onExit?: () => void; embedded?: boolean; onUniversalAction?: (action:GoodiesMenuAction)=>void; unreadNotifications?:number; unreadMessages?:number; initialRoute?:string;discoveryIntent?:GoodiesDiscoveryIntent}) {
   // Resolve Saved shortcuts before the first frame; never show an empty transition screen.
   const initialDestination = useRef(false);
   if (!initialDestination.current) {
     initialDestination.current = true;
-    if (initialRoute) {
+    if (!discoveryIntent&&initialRoute) {
       if (initialRoute.startsWith('groupinvite:')) { (S as any).pendingGroupInviteCode=initialRoute.slice(12);reset('grouporder'); } else if (initialRoute.startsWith('product:')) { reset('home'); const productId=initialRoute.slice(8); if(productId in require('./store').IT) A.openProduct(productId); } else if (initialRoute.startsWith('store:')) { reset('home'); push('store', initialRoute.slice(6)); } else if (initialRoute === 'favs:stores' || initialRoute === 'favs:items') {
         S.ft = initialRoute.split(':')[1];
         reset('favs');
@@ -54,7 +56,7 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
   const [startupError, setStartupError] = useState(false), [startupAttempt, setStartupAttempt] = useState(0);
   const [accountHydrated, setAccountHydrated] = useState(false);
   const sharedStoreEntry = embedded && !!initialRoute?.startsWith('store:');
-  const catalogueEntry = !!initialRoute?.startsWith('store:') || !!initialRoute?.startsWith('product:');
+  const catalogueEntry = !!discoveryIntent || !!initialRoute?.startsWith('store:') || !!initialRoute?.startsWith('product:');
 
   useEffect(() => {
     if (!goodiesLoaded) return;
@@ -88,6 +90,7 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
     let active = true;
     let stopSync: (() => void) | null = null;
     let destinationApplied = false;
+    const discoveryAbort=new AbortController();
     const applyDestination = () => {
       if (initialRoute?.startsWith('groupinvite:')) {
         (S as any).pendingGroupInviteCode=initialRoute.slice(12);
@@ -112,13 +115,30 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
       });
       await contentReady;
       if (active) {
-        if (!destinationApplied) applyDestination();
+        if(discoveryIntent){
+          // Normal Goodies load has refreshed the original catalogue. Fail
+          // closed on catalog error, missing product/store or stale release.
+          const owner=S.accountId;
+          const timer=setTimeout(()=>discoveryAbort.abort(),10000);
+          try{
+            if(S.catalogError)throw Error('catalog unavailable');
+            const destination=await resolveGoodiesDestination(goodiesDiscoveryRpc,discoveryIntent,discoveryAbort.signal);
+            if(!active||owner!==S.accountId)return;
+            const store=STB[destination.storeId],item=require('./store').IT[destination.sourceId];
+            if(!store?.live||(destination.kind==='product'&&(!item||item.s!==destination.storeId||item.oos)))throw Error('source unavailable');
+            reset('home');
+            if(destination.kind==='product')A.openProduct(destination.sourceId);else push('store',destination.storeId);
+          }catch{
+            if(!active||owner!==S.accountId)return;
+            reset('home');toast(label('lbl.productUnavailable','This product is unavailable.'));
+          }finally{clearTimeout(timer);}
+        }else if (!destinationApplied) applyDestination();
         setGoodiesLoaded(true);
       }
       await loadBuilders();
       if (active) stopSync = startGoodiesSync();
     })().catch(() => {if(active)setStartupError(true);});
-    if (embedded && !initialRoute) S.stack = [{r: 'home', u: Date.now()}];
+    if (embedded && !initialRoute && !discoveryIntent) S.stack = [{r: 'home', u: Date.now()}];
     /* order progress ticker (v24: every second) */
     const appStateSub = AppState.addEventListener('change', next => { if (next === 'active') void loadContent(); });
     const id = setInterval(() => {
@@ -135,7 +155,7 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
       });
       if (ch) {save(); emit();}
     }, 1000);
-    return () => {active = false; appStateSub.remove(); clearInterval(id); stopSync?.();};
+    return () => {active = false; discoveryAbort.abort(); appStateSub.remove(); clearInterval(id); stopSync?.();};
   }, [startupAttempt]);
 
   const handleBack = () => {

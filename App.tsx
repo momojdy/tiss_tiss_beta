@@ -48,6 +48,7 @@ import FrenziesHomeScreen from './src/screens/Frenzies/FrenziesHomeScreen';
 import KonsolissHomeScreen from './src/screens/Konsoliss/konsolissHomeScreen';
 import ArtsLitsHomeScreen from './src/screens/ArtsLits/ArtsLitsHomeScreen';
 import GoodiesHomeScreen from './src/screens/Goodies/goodiesHomeScreen';
+import type {GoodiesDiscoveryIntent} from './src/lib/homeGoodiesDiscovery';
 import WoulibFlow from './src/features/woulib/WoulibFlow';
 import FlyzHomeScreen from './src/screens/Flyz/FlyzHomeScreen';
 import FlyzMyTripsScreen from './src/screens/Flyz/FlyzMyTripsScreen';
@@ -276,6 +277,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   const [notificationFriendId, setNotificationFriendId] = useState<string | undefined>(undefined);
   const [savedReturnScreen,setSavedReturnScreen]=useState<BuyerScreen>('goodies');
   const [goodiesInitialRoute, setGoodiesInitialRoute] = useState<string | undefined>(undefined);
+  const [goodiesDiscoveryIntent,setGoodiesDiscoveryIntent]=useState<GoodiesDiscoveryIntent|undefined>();
   const [inboxReturnScreen, setInboxReturnScreen] = useState<BuyerScreen>('messageHub');
   const [quickMenuReturnScreen, setQuickMenuReturnScreen] = useState<BuyerScreen>('me');
   const inbox = useUnreadSummary();
@@ -405,7 +407,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         else if(action==='business')void handleOpenBusinessSpace();
         else if(action==='help'||action==='feedback'){setGoodiesInitialRoute(action==='help'?'help':'contact');setBuyerScreen('goodies');}
       }} />;
-      if (buyerScreen === 'goodies') return <GoodiesHomeScreen initialRoute={goodiesInitialRoute} onInitialRouteConsumed={() => setGoodiesInitialRoute(undefined)} onBack={() => { setGoodiesInitialRoute(undefined); setBuyerScreen('home'); }} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onUniversalAction={(action) => {
+      if (buyerScreen === 'goodies') return <GoodiesHomeScreen initialRoute={goodiesInitialRoute} discoveryIntent={goodiesDiscoveryIntent} onInitialRouteConsumed={() => {setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(undefined);}} onBack={() => { setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(undefined); setBuyerScreen('home'); }} unreadNotifications={unreadNotificationsCount} unreadMessages={unreadMessagesCount} onUniversalAction={(action) => {
         if (action === 'home') setBuyerScreen('home');
         else if (action === 'messages' || action === 'notifications') { setInboxReturnScreen('goodies'); setBuyerScreen(action); }
         else if (action === 'wallet') { setQuickMenuReturnScreen('goodies'); setBuyerScreen('wallet'); }
@@ -491,7 +493,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'settingsDetail') return <SettingsDetailScreen screen={settingsDetail} onBack={() => setBuyerScreen('settings')} />;
       if (buyerScreen === 'me') { const MeScreen = require('./src/screens/Main/mainMeScreen').default; return <MeScreen onHomePress={() => setBuyerScreen('home')} onQRPress={() => { setQrLaunchToken(null); setQrKind('buyer_identity'); setBuyerScreen('qrIdentity'); }} onWalletPress={() => setBuyerScreen('wallet')} onSettingsPress={() => setBuyerScreen('settings')} onBusinessSpacePress={()=>handleOpenBusinessSpace()} />; }
       const HomeScreen = require('./src/screens/Main/mainHomeScreen').default;
-      return <HomeScreen loginMarket={shopping.market} onMarketConfirmed={shopping.confirm} onMarketRetry={shopping.retry} onMessagesPress={() => setBuyerScreen('messageHub')} onMePress={() => setBuyerScreen('me')} onFrenziesPress={() => setBuyerScreen('frenzies')} onFlyzPress={() => setBuyerScreen('flyz')} onKonsolissPress={() => { setKonsolissVisitId(id => id + 1); setBuyerScreen('konsoliss'); }} onGoodiesPress={() => { setGoodiesInitialRoute(undefined); setBuyerScreen('goodies'); }} onWoulibPress={() => setBuyerScreen('woulib')} onStayzPress={() => setBuyerScreen('stayz')} onGlowzPress={() => setBuyerScreen('glowz')} onPrezoPress={() => setBuyerScreen('prezo')} onGatherzPress={() => setBuyerScreen('gatherz')} onArtsLitsPress={() => setBuyerScreen('artsLits')} onHabitaPress={__DEV__ ? () => setBuyerScreen('habita') : undefined} onBidzPress={__DEV__ ? () => setBuyerScreen('bidz') : undefined} onServicesPress={__DEV__ ? () => setBuyerScreen('services') : undefined} onRidezaPress={__DEV__ ? () => setBuyerScreen('rideza') : undefined} />;
+      return <HomeScreen loginMarket={shopping.market} onMarketConfirmed={shopping.confirm} onMarketRetry={shopping.retry} onMessagesPress={() => setBuyerScreen('messageHub')} onMePress={() => setBuyerScreen('me')} onFrenziesPress={() => setBuyerScreen('frenzies')} onFlyzPress={() => setBuyerScreen('flyz')} onKonsolissPress={() => { setKonsolissVisitId(id => id + 1); setBuyerScreen('konsoliss'); }} onGoodiesPress={() => { setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(undefined); setBuyerScreen('goodies'); }} onGoodiesDiscoveryPress={(intent:GoodiesDiscoveryIntent)=>{setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(intent);setBuyerScreen('goodies');}} onWoulibPress={() => setBuyerScreen('woulib')} onStayzPress={() => setBuyerScreen('stayz')} onGlowzPress={() => setBuyerScreen('glowz')} onPrezoPress={() => setBuyerScreen('prezo')} onGatherzPress={() => setBuyerScreen('gatherz')} onArtsLitsPress={() => setBuyerScreen('artsLits')} onHabitaPress={__DEV__ ? () => setBuyerScreen('habita') : undefined} onBidzPress={__DEV__ ? () => setBuyerScreen('bidz') : undefined} onServicesPress={__DEV__ ? () => setBuyerScreen('services') : undefined} onRidezaPress={__DEV__ ? () => setBuyerScreen('rideza') : undefined} />;
     } catch (error) { return <AppError title="Home could not load" error={error} />; }
   }
   if (screen === 'forgot') return <ForgotPasswordScreen onBack={() => setScreen('auth')} onSignIn={() => setScreen('auth')} onSendResetLink={async email => { const redirectTo = Linking.createURL('reset-password'); const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error; }} />;
