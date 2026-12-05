@@ -11,7 +11,8 @@ const expected = {
   "src/screens/Main/home/CyclingText.tsx": "acbbfc2a9c7e5f35",
   "src/screens/Main/home/MainTabSelector.tsx": "61a86d7d68fe6afb",
   "src/screens/Main/home/MarketEntryNotice.tsx": "192529ae42499a42",
-  "src/screens/Main/home/SearchBar.tsx": "941f034de56b5077",
+  "src/screens/Main/home/SearchBar.tsx": "4a26eb9865f44506",
+  "src/lib/useHomeSloganStyle.ts": "d0e5ada63f5cc37d",
   "src/screens/Main/home/MainDragCarousel.tsx": "98f7ec7cbb0a5535",
   "src/screens/Main/home/TeaserRow.tsx": "2c6a0a4284a373e9",
   "src/screens/Main/home/MainPromoBanner.tsx": "269351d86b3d3ba5",
@@ -251,3 +252,5 @@ require('./home-feature-search.test.cjs');
 require('./home-goodies-discovery.test.cjs');
 
 test('feature carousel never presents an entry-loading modal',()=>{const source=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');assert.ok(source.includes("shortcut.state!=='loading'"));assert.ok(source.includes('visible={unavailableShortcut!==null}'));assert.doesNotMatch(source,/entryGate\.entry\?\s*<HomeFeatureShortcutNotice|loading copy=\{home.copy\}/);assert.ok(source.includes('onHistory={goodiesEntryOwner'));assert.ok(source.includes('entryGate.press(entry,onOpen)'));});
+
+test('home slogan uses bundled Montserrat Regular Italic at 15 without changing input or animation',()=>{const source=fs.readFileSync(path.join(root,'src/lib/useHomeSloganStyle.ts'),'utf8'),search=fs.readFileSync(path.join(root,'src/screens/Main/home/SearchBar.tsx'),'utf8');const ts=require('typescript'),m={exports:{}},asset=123;let loaded=false;new Function('require','module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>name==='expo-font'?{useFonts:fonts=>{assert.deepEqual(fonts,{Montserrat_400Regular_Italic:asset});return [loaded]}}:name==='@expo-google-fonts/montserrat'?{Montserrat_400Regular_Italic:asset}:undefined,m,m.exports);assert.equal(m.exports.useHomeSloganStyle().fontFamily,'System');loaded=true;const style=m.exports.useHomeSloganStyle();assert.equal(style.fontFamily,'Montserrat_400Regular_Italic');assert.equal(style.fontSize,15);assert.equal(style.fontWeight,'400');assert.equal(style.fontStyle,'normal');assert.match(search,/<Text numberOfLines=\{1\} style=\{sloganStyle\}>/);assert.match(search,/duration:800/);assert.match(search,/3800/);assert.match(search,/inputStyle=\{\[s.searchInput,\{fontStyle:'normal'\}\]\}/);});

@@ -702,3 +702,7 @@ Services, Habita, Rideza and Bidz normal-build restricted entry implemented; con
 ### 2026-12-06 — Direct feature entry and Goodies category spacing
 
 Removed intermediate consumer Home carousel checking-access overlays while retaining uncached server access checks, restrictions, cancellation and denial/recovery. Goodies ordinary Home entry uses its account-independent first frame instead of a standalone spinner until local state is hydrated. Existing shared-store deep-link flow and source-specific protections unchanged. Category row adds exactly 3dp top padding, including the initial layout. Native visual and CI acceptance pending. No backend, release or deployment change.
+
+### 2026-12-06 — Restore original homepage slogan font
+
+Founder explicitly selected Montserrat Regular Italic 400, size 15 for Wantiss / Sell Joy / Buy Happiness, matching the dedicated 2026-09-24 homepage typography. Shared useHomeSloganStyle loads the actual bundled Montserrat_400Regular_Italic font; temporary System italic fallback during font load/error without blocking navigation. Consumer already includes font dependency; admin pinned the same 0.4.2 asset and lock entry. Both editor preview modes use the shared hook. Search input/button, order, animation, layout, vendor/market/release behavior unchanged. Native visual acceptance pending. No deployment.
