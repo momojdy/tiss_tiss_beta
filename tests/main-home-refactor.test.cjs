@@ -11,7 +11,9 @@ const expected = {
   "src/screens/Main/home/CyclingText.tsx": "acbbfc2a9c7e5f35",
   "src/screens/Main/home/MainTabSelector.tsx": "61a86d7d68fe6afb",
   "src/screens/Main/home/MarketEntryNotice.tsx": "192529ae42499a42",
-  "src/screens/Main/home/SearchBar.tsx": "941f034de56b5077",
+  "src/screens/Main/home/SearchBar.tsx": "bb83fd3a01c71892",
+  "src/lib/HomeSloganCarousel.tsx": "78053f895f536bdb",
+  "src/lib/useHomeSloganStyle.ts": "d0e5ada63f5cc37d",
   "src/screens/Main/home/MainDragCarousel.tsx": "98f7ec7cbb0a5535",
   "src/screens/Main/home/TeaserRow.tsx": "2c6a0a4284a373e9",
   "src/screens/Main/home/MainPromoBanner.tsx": "269351d86b3d3ba5",
@@ -66,7 +68,7 @@ test('actual Home dispatch preserves Goodies and all 18 host callbacks; More rem
    assert.deepEqual(calls,label==='Goodies'?['onGoodiesPress']:allowed?[expectedNames[r.feature]]:[],mode+': '+label);
    assert.deepEqual(notices,r&&!allowed?[r.feature]:[],mode+': '+label);
  }
- for(const key of ['services','habita','rideza','bidz']){const prop=expectedNames[key],name=key[0].toUpperCase()+key.slice(1);assert.ok(app.includes(prop+"={() => setBuyerScreen('"+key+"')}"));assert.ok(app.includes("const "+name+"HomeScreen = __DEV__ ? require('./src/screens/"+name+"/"+name+"HomeScreen').default : require('./src/screens/RestrictedFeatureHome')."+name+"RestrictedHome"));}
+ for(const key of ['services','habita','rideza','bidz']){const prop=expectedNames[key],name=key[0].toUpperCase()+key.slice(1);assert.ok(app.includes(prop+"={() => setBuyerScreen('"+key+"')}"));assert.ok(app.includes("const "+name+"HomeScreen = require('./src/screens/"+name+"/"+name+"HomeScreen').default;"));assert.ok(!app.includes(name+"RestrictedHome"));}
  assert.ok(source.includes('onCategoryPress={onCategoryPress}'));assert.ok(source.includes('<HomeFeatureShortcutNotice'));assert.ok(source.includes('<GoodiesShortcutNotice'));
 });
 
@@ -251,3 +253,47 @@ require('./home-feature-search.test.cjs');
 require('./home-goodies-discovery.test.cjs');
 
 test('feature carousel never presents an entry-loading modal',()=>{const source=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');assert.ok(source.includes("shortcut.state!=='loading'"));assert.ok(source.includes('visible={unavailableShortcut!==null}'));assert.doesNotMatch(source,/entryGate\.entry\?\s*<HomeFeatureShortcutNotice|loading copy=\{home.copy\}/);assert.ok(source.includes('onHistory={goodiesEntryOwner'));assert.ok(source.includes('entryGate.press(entry,onOpen)'));});
+
+test('home slogan uses bundled Montserrat Regular Italic at 15 without changing input or animation',()=>{const source=fs.readFileSync(path.join(root,'src/lib/useHomeSloganStyle.ts'),'utf8'),search=fs.readFileSync(path.join(root,'src/screens/Main/home/SearchBar.tsx'),'utf8');const ts=require('typescript'),m={exports:{}},asset=123;let loaded=false;new Function('require','module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>name==='expo-font'?{useFonts:fonts=>{assert.deepEqual(fonts,{Montserrat_400Regular_Italic:asset});return [loaded]}}:name==='@expo-google-fonts/montserrat'?{Montserrat_400Regular_Italic:asset}:undefined,m,m.exports);assert.equal(m.exports.useHomeSloganStyle().fontFamily,'System');loaded=true;const style=m.exports.useHomeSloganStyle();assert.equal(style.fontFamily,'Montserrat_400Regular_Italic');assert.equal(style.fontSize,15);assert.equal(style.fontWeight,'400');assert.equal(style.fontStyle,'normal');assert.match(search,/<HomeSloganCarousel slogans=/);const carousel=fs.readFileSync(path.join(root,'src/lib/HomeSloganCarousel.tsx'),'utf8');assert.match(carousel,/<Text numberOfLines=\{1\} style=\{sloganStyle\}>/);assert.match(carousel,/const DURATION = 800/);assert.match(carousel,/const INTERVAL = 3800/);assert.match(search,/inputStyle=\{\[s.searchInput,\{fontStyle:'normal'\}\]\}/);});
+
+// Exercise the actual shared carousel with a deterministic native-animation and timer harness.
+test('slogan strip has stable pages and resets only between identical frames',()=>{
+  const ts=require('typescript'),m={exports:{}},timers=new Map(),animations=[],writes=[],refs=[];
+  let timerId=0,refIndex=0,cleanup,effectCount=0,clock=0;
+  const react={createElement:(type,props,...children)=>({type,props,children}),useRef:value=>{const i=refIndex++;return refs[i]??(refs[i]={current:value});},useEffect:fn=>{if(!effectCount++){cleanup=fn();}}};
+  class Value {
+    constructor(value){this.value=value;}
+    setValue(value){writes.push([this.value,value]);this.value=value;}
+    interpolate(config){return config;}
+    stopAnimation(){this.stopped=true;}
+  }
+  const rn={View:'View',Text:'Text',Easing:{linear:'linear'},Animated:{View:'AnimatedView',Value,timing:(value,config)=>({start:cb=>animations.push({value,config,cb})})}};
+  const source=fs.readFileSync(path.join(root,'src/lib/HomeSloganCarousel.tsx'),'utf8');
+  new Function('require','module','exports','setTimeout','clearTimeout',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText)(name=>name==='react'?react:name==='react-native'?rn:undefined,m,m.exports,(fn,delay)=>{const id=++timerId;timers.set(id,{fn,delay});return id},id=>timers.delete(id));
+  const slogans=['Buy Happiness','Wantiss','Sell Joy'],sloganStyle={fontFamily:'Montserrat_400Regular_Italic',fontSize:15};
+  const render=()=>{refIndex=0;return m.exports.HomeSloganCarousel({slogans,sloganStyle});};
+  const tree=render(),track=tree.children[0],pages=track.children[0];
+  assert.equal(tree.props.style.height,47);
+  assert.equal(track.props.style.height,188);
+  assert.deepEqual(track.props.style.transform[0].translateY,{inputRange:[0,3],outputRange:[0,-141]});
+  assert.deepEqual(pages.map(p=>p.children[0].children[0]),[...slogans,slogans[0]]);
+  assert.deepEqual(pages.map(p=>p.props.key),[0,1,2,3]);
+  assert.deepEqual(pages.map(p=>p.props.style.paddingLeft),[3,0,0,3]);
+  assert.ok(pages.every(p=>p.children[0].props.style===sloganStyle));
+  const fire=delay=>{const [id,t]=timers.entries().next().value;assert.equal(t.delay,delay);timers.delete(id);clock+=delay;t.fn();};
+  assert.deepEqual(writes,[[0,0]]);
+  for(let step=1;step<=9;step++){
+    fire(step===1?3800:3000);
+    const a=animations.at(-1),target=((step-1)%3)+1;
+    assert.equal(a.config.toValue,target);assert.equal(a.config.duration,800);assert.equal(a.config.useNativeDriver,true);
+    a.value.value=target;clock+=800;a.cb({finished:true});
+    assert.equal(a.value.value,target===3?0:target);
+    assert.equal(writes.length,1+Math.floor(step/3));
+    assert.deepEqual(render().children[0].children[0].map(p=>p.props.key),[0,1,2,3]);
+  }
+  assert.deepEqual(writes,[[0,0],[3,0],[3,0],[3,0]]);
+  assert.equal(clock,9*3800+800);
+  fire(3000);const interrupted=animations.at(-1);cleanup();
+  assert.equal(interrupted.value.stopped,true);
+  interrupted.cb({finished:true});assert.equal(timers.size,0);
+});
