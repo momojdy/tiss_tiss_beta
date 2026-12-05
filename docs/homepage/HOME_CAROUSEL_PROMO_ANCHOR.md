@@ -17,6 +17,9 @@ Consumer [4c9427f](https://github.com/momojdy/tiss_tiss_beta/commit/4c9427f35922
 - [Consumer CI](https://github.com/momojdy/tiss_tiss_beta/actions/runs/47539050824): Home/host regressions SUCCESS; Konsoliss SUCCESS; TypeScript SUCCESS; web export SUCCESS.
 - [Admin CI](https://github.com/momojdy/tiss-admin/actions/runs/47539097040): Home parity FAILURE; TypeScript SKIPPED; Goodies SKIPPED; Android SKIPPED; iOS SKIPPED; Konsoliss isolated integration SKIPPED.
 - [Browser CI and report artifact](https://github.com/momojdy/tiss_tiss_beta/actions/runs/47539050826): Actual Chromium touch and scrolling checks SUCCESS.
+
+**Verified results:** Browser CI passed 12 expansion/collapse cases across 320/390/430px, both live-presentation and neutral variants, sampling 964 rendered frames. Maximum observed banner viewport/relative displacement and stage height drift: 0px in every case. Consumer 220/220 Home/host tests, TypeScript and web export passed. Initial Admin CI 178/179 tests: one existing Goodies preview harness lacked a resolver for the new stage. Fixed only the harness to compile the actual shared stage and verify discovery cards remain outside it ([b197356](https://github.com/momojdy/tiss-admin/commit/b197356351ce451fc9f994b8cec1716657355456)); [Admin rerun](https://github.com/momojdy/tiss-admin/actions/runs/47539306253): Home parity SUCCESS; TypeScript SUCCESS; Goodies SUCCESS; Android Running at checkpoint; iOS pending; Konsoliss isolated integration pending. No native device frame-rate or actual reported-device acceptance claimed.
+
 - Any running checks above are not final results; inspect linked runs. Existing unrelated validation findings remain separate. Physical-device confirmation of original reported visual glitch still required.
 
 Stop here; preserve current roadmap progress. Do not change category trajectories, four-card internal animation or feature release scope under this fix.
