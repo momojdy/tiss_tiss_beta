@@ -3,6 +3,8 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Animated, Modal, View } from 'react-native';
 import { useGoodiesShortcut } from '../../lib/useGoodiesShortcut';
 import { GoodiesShortcutNotice } from '../../lib/GoodiesShortcutNotice';
+import { dispatchHomeFeatureShortcut, type HomeFeatureShortcut } from '../../lib/homeFeatureShortcuts';
+import { HomeFeatureShortcutNotice } from '../../lib/HomeFeatureShortcutNotice';
 import { useNetInfo } from '@react-native-community/netinfo';
 import { StatusBar } from 'expo-status-bar';
 import { DEFAULT_HOME_CHANNEL, effectiveHomeChannel, selectHomeChannel, visibleHomeChannels, type HomeChannelSelection, type HomeChannelId } from '../../lib/homeChannelSelection';
@@ -48,7 +50,12 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
   const onChannelPress=(id:HomeChannelId)=>setChannelSelection(previous=>selectHomeChannel(previous,scope,id,order));
   const[scrollLocked,setScrollLocked]=useState(false),p=useRef(new Animated.Value(0)).current;
   const [marketEntryOpen,setMarketEntryOpen]=useState(false);
-  const handleStayzPress=()=>{if(typeof onStayzPress==='function')onStayzPress()};
+  const [unavailableShortcut,setUnavailableShortcut]=useState<HomeFeatureShortcut|null>(null);
+  useLayoutEffect(()=>setUnavailableShortcut(null),[goodiesEntryScope]);
+  const onCategoryPress=(label:string)=>{
+    if(label==='Goodies'){onGoodiesPress();return;}
+    dispatchHomeFeatureShortcut(label,__DEV__,{woulib:onWoulibPress,services:onServicesPress,konsoliss:onKonsolissPress,stayz:onStayzPress,flyz:onFlyzPress,habita:onHabitaPress,rideza:onRidezaPress,frenzies:onFrenziesPress,artsLits:onArtsLitsPress,gatherz:onGatherzPress,glowz:onGlowzPress,prezo:onPrezoPress,bidz:onBidzPress},setUnavailableShortcut);
+  };
   return <HomeCtx.Provider value={home}>
     <View style={{flex:1,backgroundColor:'#fff'}}>
     <StatusBar style="dark"/>
@@ -58,20 +65,7 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     </View>
     <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:105}}>
     <View style={{marginTop:6}}>
-    <MainDragCarousel p={p} onDragActive={setScrollLocked} onCategoryPress={label=>{if(label==='Goodies')onGoodiesPress?.();
-  if(label==='Frenzies')onFrenziesPress?.();
-  if(label==='Flyz')onFlyzPress?.();
-  if(label==='Konsoliss')onKonsolissPress?.();
-  if(label==='Woulib')onWoulibPress?.();
-  if(label==='Stays')handleStayzPress();
-  if(label==='Glowz')onGlowzPress?.();
-  if(label==='Prezo')onPrezoPress?.();
-  if(label==='Gatherz')onGatherzPress?.();
-  if(label==='Arts & Lits')onArtsLitsPress?.();
-  if(label==='Habita')onHabitaPress?.();
-  if(label==='Bidz')onBidzPress?.();
-  if(label==='Services')onServicesPress?.();
-  if(label==='Rideza')onRidezaPress?.()}}/>
+    <MainDragCarousel p={p} onDragActive={setScrollLocked} onCategoryPress={onCategoryPress}/>
     </View>
     {home.eligibility?.teaser?<TeaserRow p={p}/>:<HomeNeutralTeaser p={p} copy={home.copy}/>}
     {home.eligibility?.banner?<View style={{marginHorizontal:6,marginTop:6}}>
@@ -89,5 +83,8 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     <MarketEntryNotice visible={marketEntryOpen} onClose={()=>setMarketEntryOpen(false)} loginMarket={loginMarket} onMarketConfirmed={onMarketConfirmed} onMarketRetry={onMarketRetry} copy={home.copy}/>
     <Modal transparent visible={shortcut.state!=='idle' && shortcut.state!=='allowed'} animationType="fade" onRequestClose={shortcut.close}>
       <GoodiesShortcutNotice state={shortcut.state} copy={home.copy} onClose={shortcut.close} onRetry={onGoodiesPress} onHistory={onGoodiesHistoryPress ? ()=>{shortcut.close();onGoodiesHistoryPress();} : undefined}/>
+    </Modal>
+    <Modal transparent visible={unavailableShortcut!==null} animationType="fade" onRequestClose={()=>setUnavailableShortcut(null)}>
+      {unavailableShortcut?<HomeFeatureShortcutNotice entry={unavailableShortcut} copy={home.copy} onClose={()=>setUnavailableShortcut(null)}/>:null}
     </Modal>
     </HomeCtx.Provider>}
