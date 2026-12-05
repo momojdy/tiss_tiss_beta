@@ -55,7 +55,7 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
   const goodiesUnreadCount = Math.max(Number(S.serverUnread || 0), S.notifs.filter((n: any) => n.u).length);
   const [startupError, setStartupError] = useState(false), [startupAttempt, setStartupAttempt] = useState(0);
   const [accountHydrated, setAccountHydrated] = useState(false);
-  const sharedStoreEntry = embedded && !!initialRoute?.startsWith('store:');
+  const sharedStoreEntry = embedded && (!!initialRoute?.startsWith('store:')||!!discoveryIntent);
   const catalogueEntry = !!discoveryIntent || !!initialRoute?.startsWith('store:') || !!initialRoute?.startsWith('product:');
 
   useEffect(() => {
@@ -75,7 +75,7 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
       ui.sheet({kind: 'group-order'});
     };
     // The app shell already handed off this cold-start invite. Do not reopen a duplicate sheet.
-    if(!initialRoute?.startsWith('groupinvite:'))void Linking.getInitialURL().then(url => {if (active) openInvite(url);});
+    if(!discoveryIntent&&!initialRoute?.startsWith('groupinvite:'))void Linking.getInitialURL().then(url => {if (active) openInvite(url);});
     const subscription = Linking.addEventListener('url', ({url}) => openInvite(url));
     return () => {active = false; subscription.remove();};
   }, [goodiesLoaded]);
