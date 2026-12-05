@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-05",
+  "scope": "Phase 2.1–2.8 audit; fixture browser, database-role and local build checks; no live publication or device acceptance",
+  "baselines": {
+    "consumer": "81756f5",
+    "admin": "d93c403"
+  },
+  "corrections": {
+    "consumer": "0ebc7eb8a333bcbb8278bd0c6fb44b0f1cb03f98",
+    "admin": "5482b0e61fce718d5577d4bdd61b805af813ffdb"
+  },
+  "tests": {
+    "consumer": 138,
+    "admin": 106,
+    "new_editor_regressions": 7,
+    "vendor": 22,
+    "konsoliss_consumer": 63,
+    "admin_goodies_pass": 72,
+    "admin_goodies_existing_skips": 2,
+    "admin_auth": 17
+  },
+  "sql": {
+    "passed": 158,
+    "failed": 0,
+    "nonempty_channel_subsets": 127,
+    "rolled_back": true,
+    "home_versions_after": 0,
+    "fixtures_after": 0
+  },
+  "gesture_browser": {
+    "scope": "Isolated actual React Native Web components; not installed native-device or live-auth acceptance",
+    "viewports": [
+      {
+        "width": 320,
+        "headerScroll": 165,
+        "categoryOffset": 313,
+        "forYouOffset": 140,
+        "expandedHeight": 244,
+        "collapsedHeight": 88,
+        "status": "PASS"
+      },
+      {
+        "width": 390,
+        "headerScroll": 165,
+        "categoryOffset": 313,
+        "forYouOffset": 140,
+        "expandedHeight": 244,
+        "collapsedHeight": 88,
+        "status": "PASS"
+      },
+      {
+        "width": 430,
+        "headerScroll": 165,
+        "categoryOffset": 313,
+        "forYouOffset": 140,
+        "expandedHeight": 244,
+        "collapsedHeight": 88,
+        "status": "PASS"
+      }
+    ],
+    "errors": [],
+    "status": "PASS"
+  },
+  "editor_browser": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "failedLoadGuard": true,
+      "singleChannelGuard": true,
+      "reviewedSaveAndPublish": true,
+      "mismatchGuard": true,
+      "timeoutRecovery": true,
+      "saves": 3,
+      "publishes": 1,
+      "errors": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "failedLoadGuard": true,
+      "singleChannelGuard": true,
+      "reviewedSaveAndPublish": true,
+      "mismatchGuard": true,
+      "timeoutRecovery": true,
+      "saves": 3,
+      "publishes": 1,
+      "errors": []
+    }
+  ],
+  "consumer_browser": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "backgroundPaused": true,
+      "foregroundReconciled": true,
+      "latestSaveConverged": true,
+      "consumerTargeting": true,
+      "adminTargeting": true,
+      "noAdminPreferenceReadsOrWrites": true,
+      "errors": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "backgroundPaused": true,
+      "foregroundReconciled": true,
+      "latestSaveConverged": true,
+      "consumerTargeting": true,
+      "adminTargeting": true,
+      "noAdminPreferenceReadsOrWrites": true,
+      "errors": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "backgroundPaused": true,
+      "foregroundReconciled": true,
+      "latestSaveConverged": true,
+      "consumerTargeting": true,
+      "adminTargeting": true,
+      "noAdminPreferenceReadsOrWrites": true,
+      "errors": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "backgroundPaused": true,
+      "foregroundReconciled": true,
+      "latestSaveConverged": true,
+      "consumerTargeting": true,
+      "adminTargeting": true,
+      "noAdminPreferenceReadsOrWrites": true,
+      "errors": []
+    }
+  ],
+  "native_device_tested": false,
+  "live_authorized_feed_tested": false,
+  "full_app_exports": {
+    "consumer_web": "PASS",
+    "admin_android": "PASS",
+    "admin_ios": "PASS",
+    "deployed": false
+  }
+}
