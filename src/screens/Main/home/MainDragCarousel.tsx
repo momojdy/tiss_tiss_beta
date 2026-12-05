@@ -32,7 +32,7 @@ export function MainDragCarousel({p,onDragActive,onCategoryPress}:{p:Animated.Va
   const entries=useMemo(()=>carouselEntries(width),[width]);
   const height=p.interpolate({inputRange:[0,1],outputRange:[COLLAPSED_H,EXPANDED_H]}),indY=p.interpolate({inputRange:[0,1],outputRange:[ROW_H,EXPANDED_CONTENT_H]}),indOpacity=p.interpolate({inputRange:[0,.75,1],outputRange:[1,.25,1]}),lineColor=p.interpolate({inputRange:[0,1],outputRange:[MAGENTA,'#E0E0E0']}),dotColor=p.interpolate({inputRange:[0,1],outputRange:['#E0E0E0',MAGENTA]});
   return <Animated.View testID="home-category-carousel" style={{width,height,overflow:'hidden'}}>
-    <View {...gesture.panHandlers} onTouchStart={gesture.touchStart} style={{position:'absolute',left:0,top:0,width,height:flags.zoneFull?EXPANDED_CONTENT_H:ROW_H}}>{entries.map(e=>{const translateX=p.interpolate({inputRange:[0,1],outputRange:[e.x0,e.x1]}),translateY=p.interpolate({inputRange:[0,1],outputRange:[e.y0,e.y1]});
+    <View ref={gesture.surfaceRef} {...gesture.panHandlers} onTouchStart={gesture.touchStart} style={{position:'absolute',left:0,top:0,width,height:flags.zoneFull?EXPANDED_CONTENT_H:ROW_H}}>{entries.map(e=>{const translateX=p.interpolate({inputRange:[0,1],outputRange:[e.x0,e.x1]}),translateY=p.interpolate({inputRange:[0,1],outputRange:[e.y0,e.y1]});
   let opacity:Animated.AnimatedInterpolation<number>|number,active=true;
   if(e.kind==='collapsed'){opacity=p.interpolate({inputRange:[0,.5],outputRange:[1,0],extrapolate:'clamp'});active=flags.collapsedOn}
   else if(e.kind==='stays')opacity=1;else{opacity=p.interpolate({inputRange:[0,1],outputRange:[0,1],extrapolate:'clamp'});active=flags.expandedOn}
