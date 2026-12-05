@@ -2,6 +2,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Animated, Modal, View } from 'react-native';
 import { useGoodiesShortcut } from '../../lib/useGoodiesShortcut';
+import { useHomeFeatureEntry } from '../../lib/useHomeFeatureEntry';
 import { GoodiesShortcutNotice } from '../../lib/GoodiesShortcutNotice';
 import { dispatchHomeFeatureShortcut, type HomeFeatureShortcut } from '../../lib/homeFeatureShortcuts';
 import { HomeFeatureShortcutNotice } from '../../lib/HomeFeatureShortcutNotice';
@@ -51,10 +52,13 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
   const[scrollLocked,setScrollLocked]=useState(false),p=useRef(new Animated.Value(0)).current;
   const [marketEntryOpen,setMarketEntryOpen]=useState(false);
   const [unavailableShortcut,setUnavailableShortcut]=useState<HomeFeatureShortcut|null>(null);
+  const entryGate=useHomeFeatureEntry(goodiesEntryOwner,goodiesEntryScope,offline,__DEV__,setUnavailableShortcut);
   useLayoutEffect(()=>setUnavailableShortcut(null),[goodiesEntryScope]);
+  const closeFeatureNotice=()=>{entryGate.close();setUnavailableShortcut(null);};
   const onCategoryPress=(label:string)=>{
-    if(label==='Goodies'){onGoodiesPress();return;}
-    dispatchHomeFeatureShortcut(label,__DEV__,{woulib:onWoulibPress,services:onServicesPress,konsoliss:onKonsolissPress,stayz:onStayzPress,flyz:onFlyzPress,habita:onHabitaPress,rideza:onRidezaPress,frenzies:onFrenziesPress,artsLits:onArtsLitsPress,gatherz:onGatherzPress,glowz:onGlowzPress,prezo:onPrezoPress,bidz:onBidzPress},setUnavailableShortcut);
+    if(label==='Goodies'){closeFeatureNotice();onGoodiesPress();return;}
+    shortcut.close();
+    dispatchHomeFeatureShortcut(label,__DEV__,{woulib:onWoulibPress,services:onServicesPress,konsoliss:onKonsolissPress,stayz:onStayzPress,flyz:onFlyzPress,habita:onHabitaPress,rideza:onRidezaPress,frenzies:onFrenziesPress,artsLits:onArtsLitsPress,gatherz:onGatherzPress,glowz:onGlowzPress,prezo:onPrezoPress,bidz:onBidzPress},setUnavailableShortcut,(entry,onOpen)=>{void entryGate.press(entry,onOpen);});
   };
   return <HomeCtx.Provider value={home}>
     <View style={{flex:1,backgroundColor:'#fff'}}>
@@ -82,9 +86,9 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     </View>
     <MarketEntryNotice visible={marketEntryOpen} onClose={()=>setMarketEntryOpen(false)} loginMarket={loginMarket} onMarketConfirmed={onMarketConfirmed} onMarketRetry={onMarketRetry} copy={home.copy}/>
     <Modal transparent visible={shortcut.state!=='idle' && shortcut.state!=='allowed'} animationType="fade" onRequestClose={shortcut.close}>
-      <GoodiesShortcutNotice state={shortcut.state} copy={home.copy} onClose={shortcut.close} onRetry={onGoodiesPress} onHistory={onGoodiesHistoryPress ? ()=>{shortcut.close();onGoodiesHistoryPress();} : undefined}/>
+      <GoodiesShortcutNotice state={shortcut.state} copy={home.copy} onClose={shortcut.close} onRetry={onGoodiesPress} onHistory={goodiesEntryOwner&&goodiesEntryScope&&onGoodiesHistoryPress ? ()=>{shortcut.close();onGoodiesHistoryPress();} : undefined}/>
     </Modal>
-    <Modal transparent visible={unavailableShortcut!==null} animationType="fade" onRequestClose={()=>setUnavailableShortcut(null)}>
-      {unavailableShortcut?<HomeFeatureShortcutNotice entry={unavailableShortcut} copy={home.copy} onClose={()=>setUnavailableShortcut(null)}/>:null}
+    <Modal transparent visible={unavailableShortcut!==null||entryGate.entry!==null} animationType="fade" onRequestClose={closeFeatureNotice}>
+      {entryGate.entry?<HomeFeatureShortcutNotice entry={entryGate.entry} loading copy={home.copy} onClose={closeFeatureNotice}/>:unavailableShortcut?<HomeFeatureShortcutNotice entry={unavailableShortcut} copy={home.copy} onClose={closeFeatureNotice}/>:null}
     </Modal>
     </HomeCtx.Provider>}

@@ -1,13 +1,14 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { supabase } from './supabase';
 import { checkGoodiesShortcut, type GoodiesShortcutOutcome, type GoodiesShortcutState } from './goodiesShortcutPolicy';
+import { FEATURE_ENTRY_RPC,decodeFeatureEntryRegistry,allowsFeatureEntry } from './featureEntryRegistry';
 
 /** One cancellable attempt per authenticated Home instance; market changes are not entry decisions. */
 export function useGoodiesShortcut(owner: string | undefined, scope: string | undefined, offline: boolean, onOpen?: () => void) {
   const [state, setState] = useState<GoodiesShortcutState>('idle');
   const pending = useRef<AbortController | null>(null);
   const cancel = () => { pending.current?.abort(); pending.current = null; };
-  useLayoutEffect(() => { setState('idle'); return cancel; }, [owner, scope]);
+  useLayoutEffect(() => { setState('idle'); return cancel; }, [owner, scope, offline]);
   const close = () => { cancel(); setState('idle'); };
   const press = async () => {
     if (pending.current) return;
@@ -24,6 +25,8 @@ export function useGoodiesShortcut(owner: string | undefined, scope: string | un
           const session = data.session;
           return error || !session ? null : { userId: session.user.id, token: session.access_token };
         }, async signal => {
+          const registry=await supabase.rpc(FEATURE_ENTRY_RPC).abortSignal(signal);
+          if(signal.aborted||registry.error||!allowsFeatureEntry(decodeFeatureEntryRegistry(registry.data),'goodies',false))return {data:null,error:new Error('Feature entry unavailable')};
           const { data, error } = await supabase.rpc('get_my_goodies_access_status').abortSignal(signal);
           return { data, error };
         }, controller.signal),
