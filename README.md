@@ -73,7 +73,7 @@ The [Services operating specification](src/screens/Services/README.md) records t
 
 ## Main general app — homepage production-readiness programme
 
-**Last updated:** 2026-12-05. **Current scope:** Phase 0 foundation addressed; Phase 1.1–1.9 and Phase 2.1–2.8 implemented (native/live acceptance outstanding). Phase 3.1 implemented; scoped automated acceptance passed. **Current package:** 3.2 BLOCKED (universal search backend; Phase 5 dependency). **Current status:** 5.1 implemented; 5.2 audited; 5.3 designed; 5.4 publication capture installed and backend verified (all discovery providers disabled). **Next numbered package:** 5.5 (listing update synchronization); 3.2 remains blocked until verified discovery prerequisites. The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
+**Last updated:** 2026-12-05. **Current scope:** Phase 0 foundation addressed; Phase 1.1–1.9 and Phase 2.1–2.8 implemented (native/live acceptance outstanding). Phase 3.1 implemented; scoped automated acceptance passed. **Current package:** 3.2 BLOCKED (universal search backend; Phase 5 dependency). **Current status:** 5.1 implemented; 5.2 audited; 5.3 designed; 5.4–5.5 publication/update capture and worker protocol installed and scoped backend verified (all providers disabled). **Next numbered package:** 5.6 (delisting and deletion synchronization); 3.2 remains blocked until verified discovery prerequisites. The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
 
 ### Objective and permanent working rules
 
@@ -470,3 +470,6 @@ Audit baseline: consumer [81756f5](https://github.com/momojdy/tiss_tiss_beta/com
 ### Phase 5.5 — Update synchronization (candidate checkpoint)
 
 [Technical report](docs/homepage/PHASE_5_5_UPDATE_SYNC.md). Candidate SQL, tests and worker protocol prepared, validation/application pending. No live provider or commercial changes. Phase 3.2 stays blocked.
+
+
+**Phase 5.5 installed / scoped backend verification:** migration `20261205064313_wantiss_discovery_update_sync.sql` applied to existing Wantiss Supabase; ledger 475, exact tested SQL mirrored. Product/store/activation/business update invalidation; 14 private functions, 4 discovery triggers; 8 RLS tables, no client grants. Bounded worker claim/retry/current-source CAS and merchant-scope keyset expansion installed, no production worker or provider activation. Both PostgreSQL suites passed 13 previous +17 new +3 concurrency checks each; live rollback verifier and actual source revision readback passed; admin CI succeeded, consumer Home/TypeScript passed, final builds still pending observation. Zero candidates, two dirty refs and one scope; no active leases. [Report](docs/homepage/PHASE_5_5_UPDATE_SYNC.md). Phase 5 addressed 5/17 (29.4%); next 5.6 only; 3.2 blocked. No UI changes or commercial release.
