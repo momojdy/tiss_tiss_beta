@@ -73,7 +73,7 @@ The [Services operating specification](src/screens/Services/README.md) records t
 
 ## Main general app — homepage production-readiness programme
 
-**Last updated:** 2026-12-05. **Current scope:** Phase 0 foundation addressed; Phase 1.1–1.9 and Phase 2.1–2.8 implemented (native/live acceptance outstanding). Phase 3.1 implemented; scoped automated acceptance passed. **Current package:** 3.2 BLOCKED (universal search backend; Phase 5 dependency). **Current status:** 5.1 implemented; 5.2 audited; 5.3 designed; 5.4–5.5 publication/update capture and worker protocol installed and scoped backend verified (all providers disabled). **Next numbered package:** 5.6 (delisting and deletion synchronization); 3.2 remains blocked until verified discovery prerequisites. The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
+**Last updated:** 2026-12-05. **Current scope:** Phase 0 foundation addressed; Phase 1.1–1.9 and Phase 2.1–2.8 implemented (native/live acceptance outstanding). Phase 3.1 implemented; scoped automated acceptance passed. **Current package:** 3.2 BLOCKED (universal search backend; Phase 5 dependency). **Current status:** 5.1 implemented; 5.2 audited; 5.3 designed; 5.4–5.6 publication/update/withdrawal synchronization and worker protocol installed and scoped backend verified (all providers disabled). **Next numbered package:** 5.7 (merchant eligibility); 3.2 remains blocked until verified discovery prerequisites. The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
 
 ### Objective and permanent working rules
 
@@ -478,3 +478,6 @@ Audit baseline: consumer [81756f5](https://github.com/momojdy/tiss_tiss_beta/com
 ### Phase 5.6 — Delisting and deletion synchronization (candidate checkpoint)
 
 [Technical report](docs/homepage/PHASE_5_6_WITHDRAWAL_SYNC.md). Transactional withdrawal/delete hooks, scope barriers and guarded negative acknowledgement prepared; isolated validation and application pending. No provider release or source data changes. 3.2 remains blocked.
+
+
+**Phase 5.6 installed / scoped backend verification:** migration `20261205070100_wantiss_discovery_withdrawal_sync.sql` applied to existing Wantiss Supabase, ledger 476, exact tested SQL mirrored. Four additional delete hooks, immediate candidate/mapping removal on direct withdrawal, merchant-scope barrier and bounded cleanup, authoritative missing/withdrawn classification and guarded negative acknowledgement. 22 private functions, 8 discovery triggers, 8 RLS tables, no client grants. Both isolated PostgreSQL suites passed 33 previous +22 new SQL +3 new cross-session checks each (58); live rollback verifier, consumer scoped CI and admin validation passed; broader Expo Doctor remains outstanding. 2 dirty refs, 1 scope, no candidates, claims or enabled providers. [Technical report](docs/homepage/PHASE_5_6_WITHDRAWAL_SYNC.md). Phase 5 addressed 6/17 (35.3%); next 5.7 only; 3.2 blocked. No live source deletions, worker activation, UI change or release.
