@@ -397,7 +397,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'flyzDeals') return <FlyzDealsScreen onBack={() => setBuyerScreen('flyz')} onHomePress={() => setBuyerScreen('flyz')} onTripsPress={() => setBuyerScreen('flyzMyTrips')} onMorePress={() => setBuyerScreen('me')} />;
       if (buyerScreen === 'woulib') return <WoulibFlow onExit={() => setBuyerScreen('home')} />;
       if (buyerScreen === 'services') {
-        const ServicesHomeScreen = __DEV__ ? require('./src/screens/Services/ServicesHomeScreen').default : require('./src/screens/RestrictedFeatureHome').ServicesRestrictedHome;
+        const ServicesHomeScreen = require('./src/screens/Services/ServicesHomeScreen').default;
         return <ServicesHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuHostAction)=>{
           if(action==='home')setBuyerScreen('home');
           else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('services');setBuyerScreen(action);}
@@ -409,7 +409,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       }
       if (buyerScreen === 'servicesHelp'||buyerScreen==='servicesFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='servicesFeedback'?'Services feedback':'Services — '} onBack={()=>setBuyerScreen('services')}/>;
       if (buyerScreen === 'rideza') {
-        const RidezaHomeScreen = __DEV__ ? require('./src/screens/Rideza/RidezaHomeScreen').default : require('./src/screens/RestrictedFeatureHome').RidezaRestrictedHome;
+        const RidezaHomeScreen = require('./src/screens/Rideza/RidezaHomeScreen').default;
         return <RidezaHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuHostAction)=>{
           if(action==='home')setBuyerScreen('home');
           else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('rideza');setBuyerScreen(action);}
@@ -421,7 +421,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       }
       if (buyerScreen === 'ridezaHelp'||buyerScreen==='ridezaFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='ridezaFeedback'?'Rideza feedback':'Rideza — '} onBack={()=>setBuyerScreen('rideza')}/>;
       if (buyerScreen === 'bidz') {
-        const BidzHomeScreen = __DEV__ ? require('./src/screens/Bidz/BidzHomeScreen').default : require('./src/screens/RestrictedFeatureHome').BidzRestrictedHome;
+        const BidzHomeScreen = require('./src/screens/Bidz/BidzHomeScreen').default;
         return <BidzHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuHostAction)=>{
           if(action==='home')setBuyerScreen('home');
           else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('bidz');setBuyerScreen(action);}
@@ -433,7 +433,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       }
       if (buyerScreen === 'bidzHelp'||buyerScreen==='bidzFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='bidzFeedback'?'Bidz feedback':'Bidz — '} onBack={()=>setBuyerScreen('bidz')}/>;
       if (buyerScreen === 'habita') {
-        const HabitaHomeScreen = __DEV__ ? require('./src/screens/Habita/HabitaHomeScreen').default : require('./src/screens/RestrictedFeatureHome').HabitaRestrictedHome;
+        const HabitaHomeScreen = require('./src/screens/Habita/HabitaHomeScreen').default;
         return <HabitaHomeScreen onBack={()=>setBuyerScreen('home')} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuAction)=>{
           if(action==='home')setBuyerScreen('home');
           else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('habita');setBuyerScreen(action);}

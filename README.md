@@ -706,3 +706,7 @@ Removed intermediate consumer Home carousel checking-access overlays while retai
 ### 2026-12-06 — Restore original homepage slogan font
 
 Founder explicitly selected Montserrat Regular Italic 400, size 15 for Wantiss / Sell Joy / Buy Happiness, matching the dedicated 2026-09-24 homepage typography. Shared useHomeSloganStyle loads the actual bundled Montserrat_400Regular_Italic font; temporary System italic fallback during font load/error without blocking navigation. Consumer already includes font dependency; admin pinned the same 0.4.2 asset and lock entry. Both editor preview modes use the shared hook. Search input/button, order, animation, layout, vendor/market/release behavior unchanged. Native visual acceptance pending. No deployment.
+
+### Phase 4.24 — founder correction: unified original feature homepages
+
+[Technical report](docs/homepage/PHASE_4_24_ORIGINAL_FEATURE_HOMES.md). Services, Habita, Rideza and Bidz use their original homepages in every build, same entry class as other connected features; source-specific unavailable states and unfinished operation guards live within the original UI. No customer development fixtures; explicit isolated preview opt-in only. V3 metadata migration applied, V1/V2 retained; no market, commerce, discovery or vendor permission changes. Duplicate restricted-shell UI retired. CI and physical-device acceptance pending at implementation. No application/Edge deployment. More deferred.

@@ -77,3 +77,6 @@ Full details/gallery/tours, owner/agent profile, Saved comparison, Visits, Inqui
 
 ## Founder-approved restricted entry (Phase 4.24)
 The original populated design preview remains development-only. Normal builds may navigate to the fixture-free restricted feature variant through the V2 authenticated registry; no listing, transaction, merchant activation, country or public release authorization. Existing full production gates remain closed. See [paired technical report](../../../docs/homepage/PHASE_4_24_RESTRICTED_FEATURE_CONNECTION.md).
+
+## Superseding founder decision — original homepage entry
+Normal and development app builds now mount this original homepage with previewFixtures default false. Isolated internal design fixtures may explicitly opt in; customer data sections show true unavailable/loading/offline/error states, not fake records. Existing business and public release gates remain closed. See [technical report](../../../docs/homepage/PHASE_4_24_ORIGINAL_FEATURE_HOMES.md).

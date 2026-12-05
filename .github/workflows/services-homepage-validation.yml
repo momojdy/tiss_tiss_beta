@@ -38,7 +38,7 @@ jobs:
           import {SafeAreaProvider} from 'react-native-safe-area-context';
           import ServicesHomeScreen from './src/screens/Services/ServicesHomeScreen';
           const inbox={notifications:0,messages:0,notificationColor:'#7046C7',messageColor:'#7046C7',status:'ready' as const,retry:()=>{}};
-          registerRootComponent(()=>React.createElement(SafeAreaProvider,null,React.createElement(ServicesHomeScreen,{onBack:()=>{},onUniversalAction:()=>{},inbox})));
+          registerRootComponent(()=>React.createElement(SafeAreaProvider,null,React.createElement(ServicesHomeScreen,{previewFixtures:true,onBack:()=>{},onUniversalAction:()=>{},inbox})));
           EOF
           npx expo export --platform web --output-dir /tmp/services-web-export
           mv /tmp/services-original-index.ts index.ts
