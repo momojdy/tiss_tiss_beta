@@ -87,7 +87,7 @@ type AppMode = 'buyer' | 'vendor' | 'courier';
 
 type RequestedMode = 'buyer' | 'business';
 
-type BuyerScreen = 'businessRegistration' | 'universalActivity' | 'home' | 'walletRecentActivity' | 'messageHub' | 'notifications' | 'saved' | 'messages' | 'me' | 'settings' | 'accountSecurity' | 'settingsDetail' | 'addresses' | 'personalInformation' | 'frenzies' | 'frenziesRpsLobby' | 'frenziesDemo' | 'frenziesRpsGame' | 'frenziesOnlinePlayers' | 'frenziesChallenges' | 'frenziesChallengeStatus' | 'frenziesChallengeReady' | 'frenziesRankings' | 'frenziesStreakShield' | 'frenziesGetStreakShield' | 'frenziesShieldCheckout' | 'wallet' | 'walletNotifications' | 'walletNotificationSettings' | 'walletSettings' | 'walletPersonalInfo' | 'walletPaymentMethods' | 'walletBankCards' | 'walletAddNewCard' | 'walletHistory' | 'qrIdentity' | 'vendorShop' | 'publicBuyerProfile' | 'profilePrivacy' | 'flyzMoments' | 'walletQrRecipient' | 'walletHelpPay' | 'flyz' | 'flyzMyTrips' | 'flyzDeals' | 'flyzDestination' | 'flyzResults' | 'flyzDetails' | 'flyzPassengerDetails' | 'flyzPayment' | 'konsoliss' | 'goodies' | 'glowz' | 'prezo' | 'gatherz' | 'woulib' | 'stayz' | 'habita' | 'services' | 'servicesHelp' | 'servicesFeedback' | 'rideza' | 'ridezaHelp' | 'ridezaFeedback' | 'bidz' | 'bidzHelp' | 'bidzFeedback' | 'artsLits' | 'artsLitsHelp' | 'artsLitsFeedback';
+type BuyerScreen = 'businessRegistration' | 'universalActivity' | 'home' | 'walletRecentActivity' | 'messageHub' | 'notifications' | 'saved' | 'messages' | 'me' | 'settings' | 'accountSecurity' | 'settingsDetail' | 'addresses' | 'personalInformation' | 'frenzies' | 'frenziesRpsLobby' | 'frenziesDemo' | 'frenziesRpsGame' | 'frenziesOnlinePlayers' | 'frenziesChallenges' | 'frenziesChallengeStatus' | 'frenziesChallengeReady' | 'frenziesRankings' | 'frenziesStreakShield' | 'frenziesGetStreakShield' | 'frenziesShieldCheckout' | 'wallet' | 'walletNotifications' | 'walletNotificationSettings' | 'walletSettings' | 'walletPersonalInfo' | 'walletPaymentMethods' | 'walletBankCards' | 'walletAddNewCard' | 'walletHistory' | 'qrIdentity' | 'vendorShop' | 'publicBuyerProfile' | 'profilePrivacy' | 'flyzMoments' | 'walletQrRecipient' | 'walletHelpPay' | 'flyz' | 'flyzMyTrips' | 'flyzDeals' | 'flyzDestination' | 'flyzResults' | 'flyzDetails' | 'flyzPassengerDetails' | 'flyzPayment' | 'konsoliss' | 'goodies' | 'glowz' | 'prezo' | 'gatherz' | 'woulib' | 'stayz' | 'habita' | 'habitaHelp' | 'habitaFeedback' | 'services' | 'servicesHelp' | 'servicesFeedback' | 'rideza' | 'ridezaHelp' | 'ridezaFeedback' | 'bidz' | 'bidzHelp' | 'bidzFeedback' | 'artsLits' | 'artsLitsHelp' | 'artsLitsFeedback';
 
 const AUTH_REQUEST_TIMEOUT_MS = 15000;
 
@@ -397,8 +397,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'flyzDeals') return <FlyzDealsScreen onBack={() => setBuyerScreen('flyz')} onHomePress={() => setBuyerScreen('flyz')} onTripsPress={() => setBuyerScreen('flyzMyTrips')} onMorePress={() => setBuyerScreen('me')} />;
       if (buyerScreen === 'woulib') return <WoulibFlow onExit={() => setBuyerScreen('home')} />;
       if (buyerScreen === 'services') {
-        if (!__DEV__) return <AppError title="Services is not released" error={new Error('Homepage development preview only')} />;
-        const ServicesHomeScreen = require('./src/screens/Services/ServicesHomeScreen').default;
+        const ServicesHomeScreen = __DEV__ ? require('./src/screens/Services/ServicesHomeScreen').default : require('./src/screens/RestrictedFeatureHome').ServicesRestrictedHome;
         return <ServicesHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuHostAction)=>{
           if(action==='home')setBuyerScreen('home');
           else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('services');setBuyerScreen(action);}
@@ -410,8 +409,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       }
       if (buyerScreen === 'servicesHelp'||buyerScreen==='servicesFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='servicesFeedback'?'Services feedback':'Services — '} onBack={()=>setBuyerScreen('services')}/>;
       if (buyerScreen === 'rideza') {
-        if (!__DEV__) return <AppError title="Rideza is not released" error={new Error('Homepage development preview only')} />;
-        const RidezaHomeScreen = require('./src/screens/Rideza/RidezaHomeScreen').default;
+        const RidezaHomeScreen = __DEV__ ? require('./src/screens/Rideza/RidezaHomeScreen').default : require('./src/screens/RestrictedFeatureHome').RidezaRestrictedHome;
         return <RidezaHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuHostAction)=>{
           if(action==='home')setBuyerScreen('home');
           else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('rideza');setBuyerScreen(action);}
@@ -423,8 +421,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       }
       if (buyerScreen === 'ridezaHelp'||buyerScreen==='ridezaFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='ridezaFeedback'?'Rideza feedback':'Rideza — '} onBack={()=>setBuyerScreen('rideza')}/>;
       if (buyerScreen === 'bidz') {
-        if (!__DEV__) return <AppError title="Bidz is not released" error={new Error('Homepage development preview only')} />;
-        const BidzHomeScreen = require('./src/screens/Bidz/BidzHomeScreen').default;
+        const BidzHomeScreen = __DEV__ ? require('./src/screens/Bidz/BidzHomeScreen').default : require('./src/screens/RestrictedFeatureHome').BidzRestrictedHome;
         return <BidzHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuHostAction)=>{
           if(action==='home')setBuyerScreen('home');
           else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('bidz');setBuyerScreen(action);}
@@ -436,16 +433,17 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       }
       if (buyerScreen === 'bidzHelp'||buyerScreen==='bidzFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='bidzFeedback'?'Bidz feedback':'Bidz — '} onBack={()=>setBuyerScreen('bidz')}/>;
       if (buyerScreen === 'habita') {
-        if (!__DEV__) return <AppError title="Habita is not released" error={new Error('Homepage development preview only')} />;
-        const HabitaHomeScreen = require('./src/screens/Habita/HabitaHomeScreen').default;
+        const HabitaHomeScreen = __DEV__ ? require('./src/screens/Habita/HabitaHomeScreen').default : require('./src/screens/RestrictedFeatureHome').HabitaRestrictedHome;
         return <HabitaHomeScreen onBack={()=>setBuyerScreen('home')} onUniversalAction={(action: import('./src/shared/quickMenu/menuContract').QuickMenuAction)=>{
           if(action==='home')setBuyerScreen('home');
           else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('habita');setBuyerScreen(action);}
           else if(action==='wallet'){setQuickMenuReturnScreen('habita');setBuyerScreen('wallet');}
           else if(action==='activity'){setQuickMenuReturnScreen('habita');setBuyerScreen('universalActivity');}
           else if(action==='business')void handleOpenBusinessSpace('habita');
+          else if(action==='help'||action==='feedback')setBuyerScreen(action==='help'?'habitaHelp':'habitaFeedback');
         }}/>;
       }
+      if (buyerScreen === 'habitaHelp'||buyerScreen==='habitaFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='habitaFeedback'?'Habita feedback':'Habita — '} onBack={()=>setBuyerScreen('habita')}/>;
       if (buyerScreen === 'artsLits') return <ArtsLitsHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={action=>{
         if(action==='home')setBuyerScreen('home');
         else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('artsLits');setBuyerScreen(action);}
@@ -550,7 +548,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'settingsDetail') return <SettingsDetailScreen screen={settingsDetail} onBack={() => setBuyerScreen('settings')} />;
       if (buyerScreen === 'me') { const MeScreen = require('./src/screens/Main/mainMeScreen').default; return <MeScreen onHomePress={() => setBuyerScreen('home')} onQRPress={() => { setQrLaunchToken(null); setQrKind('buyer_identity'); setBuyerScreen('qrIdentity'); }} onWalletPress={() => setBuyerScreen('wallet')} onSettingsPress={() => setBuyerScreen('settings')} onBusinessSpacePress={()=>handleOpenBusinessSpace()} />; }
       const HomeScreen = require('./src/screens/Main/mainHomeScreen').default;
-      return <HomeScreen goodiesEntryOwner={shoppingOwner?.userId} goodiesEntryScope={shoppingOwner?.key} loginMarket={shopping.market} onMarketConfirmed={shopping.confirm} onMarketRetry={shopping.retry} onMessagesPress={() => setBuyerScreen('messageHub')} onMePress={() => setBuyerScreen('me')} onFrenziesPress={() => setBuyerScreen('frenzies')} onFlyzPress={() => setBuyerScreen('flyz')} onKonsolissPress={() => { setKonsolissVisitId(id => id + 1); setBuyerScreen('konsoliss'); }} onGoodiesPress={() => { setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(undefined); setBuyerScreen('goodies'); }} onGoodiesHistoryPress={()=>{setGoodiesDiscoveryIntent(undefined);setGoodiesInitialRoute('orders');setBuyerScreen('goodies');}} onGoodiesDiscoveryPress={(intent:GoodiesDiscoveryIntent)=>{setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(intent);setBuyerScreen('goodies');}} onWoulibPress={() => setBuyerScreen('woulib')} onStayzPress={() => setBuyerScreen('stayz')} onGlowzPress={() => setBuyerScreen('glowz')} onPrezoPress={() => setBuyerScreen('prezo')} onGatherzPress={() => setBuyerScreen('gatherz')} onArtsLitsPress={() => setBuyerScreen('artsLits')} onHabitaPress={__DEV__ ? () => setBuyerScreen('habita') : undefined} onBidzPress={__DEV__ ? () => setBuyerScreen('bidz') : undefined} onServicesPress={__DEV__ ? () => setBuyerScreen('services') : undefined} onRidezaPress={__DEV__ ? () => setBuyerScreen('rideza') : undefined} />;
+      return <HomeScreen goodiesEntryOwner={shoppingOwner?.userId} goodiesEntryScope={shoppingOwner?.key} loginMarket={shopping.market} onMarketConfirmed={shopping.confirm} onMarketRetry={shopping.retry} onMessagesPress={() => setBuyerScreen('messageHub')} onMePress={() => setBuyerScreen('me')} onFrenziesPress={() => setBuyerScreen('frenzies')} onFlyzPress={() => setBuyerScreen('flyz')} onKonsolissPress={() => { setKonsolissVisitId(id => id + 1); setBuyerScreen('konsoliss'); }} onGoodiesPress={() => { setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(undefined); setBuyerScreen('goodies'); }} onGoodiesHistoryPress={()=>{setGoodiesDiscoveryIntent(undefined);setGoodiesInitialRoute('orders');setBuyerScreen('goodies');}} onGoodiesDiscoveryPress={(intent:GoodiesDiscoveryIntent)=>{setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(intent);setBuyerScreen('goodies');}} onWoulibPress={() => setBuyerScreen('woulib')} onStayzPress={() => setBuyerScreen('stayz')} onGlowzPress={() => setBuyerScreen('glowz')} onPrezoPress={() => setBuyerScreen('prezo')} onGatherzPress={() => setBuyerScreen('gatherz')} onArtsLitsPress={() => setBuyerScreen('artsLits')} onHabitaPress={() => setBuyerScreen('habita')} onBidzPress={() => setBuyerScreen('bidz')} onServicesPress={() => setBuyerScreen('services')} onRidezaPress={() => setBuyerScreen('rideza')} />;
     } catch (error) { return <AppError title="Home could not load" error={error} />; }
   }
   if (screen === 'forgot') return <ForgotPasswordScreen onBack={() => setScreen('auth')} onSignIn={() => setScreen('auth')} onSendResetLink={async email => { const redirectTo = Linking.createURL('reset-password'); const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error; }} />;

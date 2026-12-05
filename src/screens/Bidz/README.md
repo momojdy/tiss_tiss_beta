@@ -15,3 +15,6 @@ Development-only route on existing tile. Native homepage, search, tabs, filters,
 No unrelated feature modifications. No production deployment or database mutation.
 
 Initial CI reported SDK 58 StatusBar backgroundColor TS2769; removed in 0acd79cc. Final full build and device screenshots not yet verified. Focused source/asset tests added; these are not native rendering tests.
+
+## Founder-approved restricted entry (Phase 4.24)
+The original populated design preview remains development-only. Normal builds may navigate to the fixture-free restricted feature variant through the V2 authenticated registry; no listing, transaction, merchant activation, country or public release authorization. Existing full production gates remain closed. See [paired technical report](../../../docs/homepage/PHASE_4_24_RESTRICTED_FEATURE_CONNECTION.md).

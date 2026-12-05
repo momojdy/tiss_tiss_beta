@@ -3,7 +3,7 @@ const compile=p=>ts.transpileModule(fs.readFileSync(p,'utf8'),{compilerOptions:{
 const p={exports:{}};new Function('module','exports',compile('src/lib/goodiesShortcutPolicy.ts'))(p,p.exports);
 const hook=compile('src/lib/useGoodiesShortcut.ts');
 const registry={exports:{}};new Function('module','exports',compile('src/lib/featureEntryRegistry.ts'))(registry,registry.exports);
-const baseline=()=>({v:1,policy:'legacy_compatibility',new_release:false,market_grant:false,entries:Object.entries(registry.exports.FEATURE_ENTRY_BASELINE).map(([feature,entry])=>({feature,entry}))});
+const baseline=()=>({v:2,policy:'legacy_compatibility',new_release:false,market_grant:false,entries:Object.entries(registry.exports.FEATURE_ENTRY_BASELINE).map(([feature,entry])=>({feature,entry}))});
 function deferred(){let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};}
 function fixture({owner='buyer',scope='buyer:1',offline=false,hasOpen=true}={}){
  let state='idle',opened=0,calls=0,controller,cleanup,deps,session={user:{id:'buyer'},access_token:'token'},seq=0,reply=deferred(),policy=baseline();

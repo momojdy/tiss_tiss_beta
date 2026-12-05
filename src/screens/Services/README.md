@@ -58,3 +58,6 @@ Commit 8f71c71b2a507ebdc291eae7af7a12f1ae19d3de: GitHub Actions TypeScript and E
 ### Founder corrections — 30 November 2026
 
 Header moves inside the feature ScrollView, with the shared floating Quick Menu outside it. Verification sits inline with professional/provider/employer/company names across homepage cards, results and detail sheets; each badge is independently tappable. The dock follows the existing Wantiss mirror/translucent geometry (no explicit blur) and keeps the approved five Services destinations. No other homepage redesign or backend changes. Services browser tests now check scroll position, fixed menu/dock and inline badge placement; native screenshot parity and full-resolution imagery remain open.
+
+## Founder-approved restricted entry (Phase 4.24)
+The original populated design preview remains development-only. Normal builds may navigate to the fixture-free restricted feature variant through the V2 authenticated registry; no listing, transaction, merchant activation, country or public release authorization. Existing full production gates remain closed. See [paired technical report](../../../docs/homepage/PHASE_4_24_RESTRICTED_FEATURE_CONNECTION.md).

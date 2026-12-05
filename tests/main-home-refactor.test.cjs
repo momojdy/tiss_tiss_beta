@@ -62,11 +62,11 @@ test('actual Home dispatch preserves Goodies and all 18 host callbacks; More rem
  for(const mode of ['all','release','none'])for(const label of ['Goodies',...mod.exports.HOME_FEATURE_SHORTCUTS.map(r=>r.label),'More','unknown']){
    const calls=[],notices=[];const args=names.map(n=>mode==='none'&&n!=='onGoodiesPress'?undefined:()=>calls.push(n));
    make(...args,mod.exports.dispatchHomeFeatureShortcut,mode==='all',r=>notices.push(r.feature),{press:(_entry,onOpen)=>onOpen()},()=>{},{close:()=>{}},label);
-   const r=mod.exports.shortcutByLabel(label),allowed=r&&r.boundary!=='missing'&&mode!=='none'&&(r.boundary!=='development'||mode==='all');
+   const r=mod.exports.shortcutByLabel(label),allowed=r&&r.boundary!=='missing'&&mode!=='none';
    assert.deepEqual(calls,label==='Goodies'?['onGoodiesPress']:allowed?[expectedNames[r.feature]]:[],mode+': '+label);
    assert.deepEqual(notices,r&&!allowed?[r.feature]:[],mode+': '+label);
  }
- for(const key of ['services','habita','rideza','bidz']){const prop=expectedNames[key];assert.ok(app.includes(prop+'={__DEV__ ?'));assert.match(app,new RegExp("buyerScreen === '"+key+"'\\) \\{\\s*if \\(!__DEV__\\)"));}
+ for(const key of ['services','habita','rideza','bidz']){const prop=expectedNames[key],name=key[0].toUpperCase()+key.slice(1);assert.ok(app.includes(prop+"={() => setBuyerScreen('"+key+"')}"));assert.ok(app.includes("const "+name+"HomeScreen = __DEV__ ? require('./src/screens/"+name+"/"+name+"HomeScreen').default : require('./src/screens/RestrictedFeatureHome')."+name+"RestrictedHome"));}
  assert.ok(source.includes('onCategoryPress={onCategoryPress}'));assert.ok(source.includes('<HomeFeatureShortcutNotice'));assert.ok(source.includes('<GoodiesShortcutNotice'));
 });
 
