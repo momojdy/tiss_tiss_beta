@@ -73,7 +73,7 @@ The [Services operating specification](src/screens/Services/README.md) records t
 
 ## Main general app — homepage production-readiness programme
 
-**Last updated:** 2026-12-05. **Current scope:** Phase 0 foundation addressed; Phase 1.1–1.9 and Phase 2.1–2.8 implemented (native/live acceptance outstanding). Phase 3.1 implemented; scoped automated acceptance passed. **Current package:** 3.2 BLOCKED (universal search backend; Phase 5 dependency). **Current status:** 5.1 implemented; 5.2 audited; 5.3 discovery index design complete (not installed). **Next numbered package:** 5.4 (publication synchronization); 3.2 remains blocked until verified discovery prerequisites. The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
+**Last updated:** 2026-12-05. **Current scope:** Phase 0 foundation addressed; Phase 1.1–1.9 and Phase 2.1–2.8 implemented (native/live acceptance outstanding). Phase 3.1 implemented; scoped automated acceptance passed. **Current package:** 3.2 BLOCKED (universal search backend; Phase 5 dependency). **Current status:** 5.1 implemented; 5.2 audited; 5.3 designed; 5.4 publication capture installed and backend verified (all discovery providers disabled). **Next numbered package:** 5.5 (listing update synchronization); 3.2 remains blocked until verified discovery prerequisites. The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
 
 ### Objective and permanent working rules
 
@@ -462,3 +462,6 @@ Audit baseline: consumer [81756f5](https://github.com/momojdy/tiss_tiss_beta/com
 ### 2026-12-05 — Phase 5.4 publication synchronization (implementation checkpoint)
 
 [Technical report](docs/homepage/PHASE_5_4_PUBLICATION_SYNC.md). Private discovery foundation and Goodies publication capture SQL authored; isolated PostgreSQL validation and application pending at this checkpoint. No provider activation or source business logic change. Next 5.5 only after verification; 3.2 remains blocked. Preserve the approved UI and phase order deviation.
+
+
+**Phase 5.4 installed / scoped backend verification:** migration `20261205063052_wantiss_discovery_publication_capture.sql` applied in existing Wantiss Supabase, ledger 474; exact tested SQL mirrored. Eight private RLS tables, three source publication triggers, five internal functions. Initial one product and one merchant ref plus one scope queued; zero candidates, adapters disabled. Both 13-case PostgreSQL CI suites, live rollback/role-denial verifier and scoped Consumer/Admin CI passed. Existing broader Expo Doctor failure remains; actual live moderation transaction and worker processing/update/deletion/eligibility/retrieval not certified or enabled. See [report](docs/homepage/PHASE_5_4_PUBLICATION_SYNC.md). Phase 5 addressed 4/17 (23.5%); next 5.5 only on founder instruction, 3.2 remains blocked; no release, payment or UI change.
