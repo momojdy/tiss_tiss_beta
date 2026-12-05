@@ -55,7 +55,7 @@ export function useGoodiesDiscovery(scope:string|undefined,marketId:string|undef
  // Preserve the actual stale visual state via validUntil; also hide on a
  // monotonic expiry even if the wall clock was moved backwards.
  const safeResource:Resource=expired&&'page' in resource?{channel:'forYou',contextRevision:resource.contextRevision,status:'errorEmpty',error:discoveryFailure('CURSOR_EXPIRED',false)}:resource;
- const busy=!!request.current||opening;
+ const busy=resource.status==='initialLoading'||resource.status==='loadingMore'||opening;
  const schedule=(kind:Command)=>{
   if(!key||committed.current!==key||request.current||tap.current||command.current)return;
   if(kind==='more'&&(!snapshot?.cache||expired||!('page' in resource)||!resource.page.nextCursor||resource.page.entries.length>=80))return;
@@ -64,7 +64,7 @@ export function useGoodiesDiscovery(scope:string|undefined,marketId:string|undef
  // Tap never navigates from stale client cache; original Goodies screen
  // revalidates again after its normal catalogue hydration.
  const open=async(entry:ListingEntry)=>{
-  if(!onOpen||!snapshot?.context||expired||!snapshot.cache||!key||committed.current!==key||request.current||tap.current||!('page' in resource)||!resource.page.entries.some(x=>x.entryId===entry.entryId))return;
+  if(!onOpen||!snapshot?.context||expired||!snapshot.cache||channelRemaining(snapshot.cache)<=0||!key||committed.current!==key||request.current||tap.current||!('page' in resource)||!resource.page.entries.some(x=>x.entryId===entry.entryId))return;
   const intent=makeGoodiesIntent(entry,marketId!,snapshot.context.contextRevision);if(!intent)return;
   tap.current=true;setOpening(true);try{onOpen(intent);}finally{tap.current=false;setOpening(false);}
  };
