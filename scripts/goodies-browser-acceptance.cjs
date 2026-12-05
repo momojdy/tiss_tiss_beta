@@ -23,7 +23,8 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact})
   await wait(async()=>{
    point=await evaluate(`(()=>{const root=document.querySelector(${JSON.stringify(scope)});if(!root)return null;const label=${JSON.stringify(label)};const candidates=[...root.querySelectorAll('button,[role=button],[role=tab],[tabindex="0"],[data-testid]')].filter(e=>e.getAttribute('data-testid')===label||e.getAttribute('aria-label')===label||((e.matches('button,[role=button],[role=tab],[tabindex="0"]'))&&(e.innerText?.trim()===label||[...e.querySelectorAll('*')].some(c=>!c.children.length&&c.textContent?.trim()===label))));const rank=e=>e.getAttribute('data-testid')===label?0:e.getAttribute('aria-label')===label?1:2;candidates.sort((a,b)=>rank(a)-rank(b)||(a.innerText?.length||0)-(b.innerText?.length||0));for(const e of candidates){if(e.closest('[aria-hidden="true"]')||e.getAttribute('aria-disabled')==='true'||e.disabled)continue;let r=e.getBoundingClientRect();if(!r.width||!r.height)continue;let x=r.x+r.width/2,y=r.y+r.height/2;if(x<0||x>=innerWidth||y<0||y>=innerHeight){e.scrollIntoView({block:'center',inline:'center',behavior:'instant'});r=e.getBoundingClientRect();x=r.x+r.width/2;y=r.y+r.height/2;}if(x<0||x>=innerWidth||y<0||y>=innerHeight)continue;const hit=document.elementFromPoint(x,y);if(hit&&(hit===e||e.contains(hit)))return {x,y};}return null;})()`);
    return !!point;
-  },'Visible hittable control not found: '+label+' in '+scope);
+  },'Visible hittable control not found: '+label+' in '+scope).catch(async error=>{const diagnostic=await evaluate(`(()=>{const root=document.querySelector(${JSON.stringify(scope)});const label=${JSON.stringify(label)};const e=[...(root?.querySelectorAll('[data-testid],[aria-label]')||[])].find(n=>n.getAttribute('data-testid')===label||n.getAttribute('aria-label')===label);if(!e)return {missing:true};const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;const hit=document.elementFromPoint(x,y);const identify=n=>n?{tag:n.tagName,testID:n.closest('[data-testid]')?.getAttribute('data-testid')||null,role:n.getAttribute('role'),pointerEvents:getComputedStyle(n).pointerEvents,zIndex:getComputedStyle(n).zIndex}:null;return {rect:{x:r.x,y:r.y,width:r.width,height:r.height},viewport:{width:innerWidth,height:innerHeight},hidden:!!e.closest('[aria-hidden="true"]'),target:identify(e),hit:identify(hit)};})()`);throw Error(error.message+'; pointer diagnostic: '+JSON.stringify(diagnostic));});
+  await cdp('Input.dispatchMouseEvent',{type:'mouseMoved',...point});
   await cdp('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...point});await cdp('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point});
  }
  async function fill(sel,value){
@@ -105,6 +106,7 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact})
    await settleCarousel(expanded);await press(name,selector('home-category-carousel'));
    const root=selector(id+'-home-root'),panel=selector(id+'-panel'),input=selector(id+'-search-input');
    await opened(root);await sourceState(body,root);
+   assert.equal(await present(selector('frenzies-demo-challenge-banner')),false,name+' must not be covered by the global demo banner');
    const before=await scopeText(root);assert.doesNotMatch(before,/Design preview|Development preview|Sample provider|Jean M\. Pierre|Toyota RAV4|Fictional auctions/i);
    await opened(selector(id+'-bottom-nav'));
    if(id==='services'||id==='rideza'){
