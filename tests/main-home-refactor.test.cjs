@@ -18,7 +18,7 @@ const expected = {
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
   "src/screens/Main/home/HomeFeed.tsx": "b7883e6937ac0654",
-  "src/screens/Main/mainHomeScreen.tsx": "4e65ac53e5f65b06",
+  "src/screens/Main/mainHomeScreen.tsx": "c11c8a51a001facb",
   "src/screens/Main/home/MarketCatalogue.ts": "aee42f3684d7412a",
   "src/screens/Main/home/ConnectedMarketEntry.tsx": "d2cd17f105ab51e1",
   "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",
@@ -57,11 +57,11 @@ test('actual Home dispatch preserves Goodies and all 18 host callbacks; More rem
  new Function('module','exports',ts.transpileModule(fs.readFileSync(path.join(root,'src/lib/homeFeatureShortcuts.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(mod,mod.exports);
  const handler=source.match(/const onCategoryPress=\(label:string\)=>\{([\s\S]*?)\n  \};/);assert.ok(handler);
  const names=['onGoodiesPress','onWoulibPress','onServicesPress','onKonsolissPress','onStayzPress','onFlyzPress','onHabitaPress','onRidezaPress','onFrenziesPress','onArtsLitsPress','onGatherzPress','onGlowzPress','onPrezoPress','onBidzPress'];
- const make=new Function(...names,'dispatchHomeFeatureShortcut','__DEV__','setUnavailableShortcut','label',handler[1]);
+ const make=new Function(...names,'dispatchHomeFeatureShortcut','__DEV__','setUnavailableShortcut','entryGate','closeFeatureNotice','shortcut','label',handler[1]);
  const expectedNames={woulib:'onWoulibPress',services:'onServicesPress',konsoliss:'onKonsolissPress',stayz:'onStayzPress',flyz:'onFlyzPress',habita:'onHabitaPress',rideza:'onRidezaPress',frenzies:'onFrenziesPress',artsLits:'onArtsLitsPress',gatherz:'onGatherzPress',glowz:'onGlowzPress',prezo:'onPrezoPress',bidz:'onBidzPress'};
  for(const mode of ['all','release','none'])for(const label of ['Goodies',...mod.exports.HOME_FEATURE_SHORTCUTS.map(r=>r.label),'More','unknown']){
    const calls=[],notices=[];const args=names.map(n=>mode==='none'&&n!=='onGoodiesPress'?undefined:()=>calls.push(n));
-   make(...args,mod.exports.dispatchHomeFeatureShortcut,mode==='all',r=>notices.push(r.feature),label);
+   make(...args,mod.exports.dispatchHomeFeatureShortcut,mode==='all',r=>notices.push(r.feature),{press:(_entry,onOpen)=>onOpen()},()=>{},{close:()=>{}},label);
    const r=mod.exports.shortcutByLabel(label),allowed=r&&r.boundary!=='missing'&&mode!=='none'&&(r.boundary!=='development'||mode==='all');
    assert.deepEqual(calls,label==='Goodies'?['onGoodiesPress']:allowed?[expectedNames[r.feature]]:[],mode+': '+label);
    assert.deepEqual(notices,r&&!allowed?[r.feature]:[],mode+': '+label);
