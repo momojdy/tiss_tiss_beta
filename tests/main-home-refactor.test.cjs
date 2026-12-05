@@ -11,7 +11,7 @@ const expected = {
   "src/screens/Main/home/CyclingText.tsx": "acbbfc2a9c7e5f35",
   "src/screens/Main/home/MainTabSelector.tsx": "61a86d7d68fe6afb",
   "src/screens/Main/home/MarketEntryNotice.tsx": "192529ae42499a42",
-  "src/screens/Main/home/SearchBar.tsx": "bb83fd3a01c71892",
+  "src/screens/Main/home/SearchBar.tsx": "a755f25be5e929e8",
   "src/lib/HomeSloganCarousel.tsx": "5b92fc16e97570c0",
   "src/lib/useHomeSloganStyle.ts": "d0e5ada63f5cc37d",
   "src/screens/Main/home/MainDragCarousel.tsx": "98f7ec7cbb0a5535",
@@ -276,7 +276,7 @@ test('slogan strip has stable pages and a single native loop with identical wrap
   }};
   const source=fs.readFileSync(path.join(root,'src/lib/HomeSloganCarousel.tsx'),'utf8');
   new Function('require','module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText)(name=>name==='react'?react:name==='react-native'?rn:undefined,m,m.exports);
-  const slogans=['Buy Happiness','Wantiss','Sell Joy'],sloganStyle={fontFamily:'Montserrat_400Regular_Italic',fontSize:15};
+  const slogans=['Wantiss','Buy Happiness','Sell Joy'],sloganStyle={fontFamily:'Montserrat_400Regular_Italic',fontSize:15};
   const render=()=>{refIndex=0;memoIndex=0;return m.exports.HomeSloganCarousel({slogans,sloganStyle});};
   const tree=render(),track=tree.children[0],pages=track.children[0],mapping=track.props.style.transform[0].translateY;
   assert.equal(tree.props.style.height,47);
@@ -290,7 +290,7 @@ test('slogan strip has stable pages and a single native loop with identical wrap
   assert.deepEqual(animations[0].config,{toValue:11400,duration:11400,easing:'linear',useNativeDriver:true,isInteraction:false});
   assert.deepEqual(animations[0].value.writes,[0]);
   const offset=time=>{const i=mapping.inputRange.findIndex(n=>n>=time);if(i<=0)return mapping.outputRange[0];const x0=mapping.inputRange[i-1],x1=mapping.inputRange[i];return mapping.outputRange[i-1]+(mapping.outputRange[i]-mapping.outputRange[i-1])*(time-x0)/(x1-x0);};
-  for(const time of [3800,4000,5300,6799,6800])assert.equal(offset(time),-47,'Wantiss must stay stationary throughout its hold');
+  for(const time of [0,1000,2999,3000])assert.equal(offset(time),0,'Wantiss must stay stationary throughout its opening hold');
   for(const time of [0,3400,7200,11000,11400])assert.equal(offset(time),[0,-23.5,-70.5,-117.5,-141][[0,3400,7200,11000,11400].indexOf(time)]);
   assert.equal(pages[-offset(0)/47].children[0].children[0],pages[-offset(11400)/47].children[0].children[0]);
   assert.equal(render().children[0].props.style.transform[0].translateY,mapping);
@@ -298,3 +298,5 @@ test('slogan strip has stable pages and a single native loop with identical wrap
   assert.doesNotMatch(source,/setTimeout|setInterval|\.start\(\s*\(/);
   cleanup();assert.equal(loops[0].stops,1);
 });
+
+test('Wantiss is the first search slogan without changing stored CMS fields',()=>{const search=fs.readFileSync(path.join(root,'src/screens/Main/home/SearchBar.tsx'),'utf8');assert.ok(search.includes('slogans={[h.slogan_2,h.slogan_1,h.slogan_3]}'));});
