@@ -14,7 +14,7 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact})
  const text=()=>evaluate('document.body.innerText');
  const wait=async(predicate,message)=>{for(let i=0;i<100;i++){assert.equal(evidence.uncaughtErrors.length,0,'Uncaught browser error: '+evidence.uncaughtErrors.join(';'));if(await predicate())return;await delay(200);}throw Error(message+'; visible text: '+String(await text()).slice(-3000));};
  async function press(label){
-  const point=await evaluate(`(()=>{const matches=[...document.querySelectorAll('button,[role=button],[tabindex="0"]')].filter(e=>e.getAttribute('aria-label')===${JSON.stringify(label)}||e.innerText?.trim()===${JSON.stringify(label)}||[...e.querySelectorAll('*')].some(c=>!c.children.length&&c.textContent?.trim()===${JSON.stringify(label)})).sort((a,b)=>(a.innerText?.length||0)-(b.innerText?.length||0));const e=matches.find(e=>e.getBoundingClientRect().width>0);if(!e)return null;e.scrollIntoView({block:'center',inline:'center'});const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})()`);
+  const point=await evaluate(`(()=>{const matches=[...document.querySelectorAll('button,[role=button],[role=tab],[tabindex="0"]')].filter(e=>e.getAttribute('aria-label')===${JSON.stringify(label)}||e.innerText?.trim()===${JSON.stringify(label)}||[...e.querySelectorAll('*')].some(c=>!c.children.length&&c.textContent?.trim()===${JSON.stringify(label)})).sort((a,b)=>(a.innerText?.length||0)-(b.innerText?.length||0));const e=matches.find(e=>e.getBoundingClientRect().width>0);if(!e)return null;e.scrollIntoView({block:'center',inline:'center'});const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})()`);
   assert.ok(point,'Visible interactive control not found: '+label);
   await cdp('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...point});await cdp('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point});
  }
@@ -60,6 +60,37 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact})
   await cdp('Runtime.enable');await cdp('Page.enable');await cdp('Network.enable');await cdp('Network.setBlockedURLs',{urls:['wss://*','ws://ycbirmgppwavorwudlrv.supabase.co/*']});await cdp('Fetch.enable',{patterns:[{urlPattern:'*'}]});await cdp('Emulation.setDeviceMetricsOverride',{width:393,height:852,deviceScaleFactor:1,mobile:true});
   await cdp('Page.navigate',{url:origin});
   await scenario('Real exported customer login authenticates through the isolated local backend',async()=>{await wait(()=>evaluate('Boolean(document.querySelector("input[type=password]"))'),'Sign-in page did not mount');await fill('input[placeholder="Email"]',actors.customer.email);await fill('input[type=password]',actors.customer.password);await press('Sign in');await wait(async()=>!(await evaluate('Boolean(document.querySelector("input[type=password]"))')),'Customer login did not complete');assert.ok(evidence.localBackendRequests>0);});
+  // V2 registry opens only the customer variant. Exercise the actual signed-in export, not a standalone preview.
+  const carouselHeight=()=>evaluate('document.querySelector(\'[data-testid="home-category-carousel"]\')?.getBoundingClientRect().height||0');
+  async function settleCarousel(expanded){
+   await wait(async()=>await carouselHeight()>0,'Main carousel not ready');
+   const target=expanded?244:88;if(Math.abs(await carouselHeight()-target)<2)return;
+   const rect=await evaluate(`(()=>{const e=document.querySelector('[data-testid="home-category-carousel"]');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width};})()`);
+   await cdp('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+   const dx=expanded?-150:150,x=Math.floor(rect.x+rect.width*(expanded?.75:.25)),y=Math.floor(rect.y+35);
+   await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+   for(let i=1;i<=12;i++){await cdp('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*i/12,y}]});await delay(35);}
+   await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   await wait(async()=>Math.abs(await carouselHeight()-target)<2,'Carousel did not settle to '+target);
+   await cdp('Emulation.setTouchEmulationEnabled',{enabled:false});
+  }
+  for(const [id,name,expanded,body] of [
+   ['services','Services',false,'Live services, requests and job applications are not available yet.'],
+   ['habita','Habita',true,'Live property listings, map results and visit requests are not available yet.'],
+   ['rideza','Rideza',true,'Live vehicles, parts, rentals and bookings are not available yet.'],
+   ['bidz','Bidz',true,'Live auctions, bidding, purchases and auction timers are not available yet.']
+  ])await scenario('Real exported customer '+name+' restricted feature entry, unavailable states and safe back',async()=>{
+   await settleCarousel(expanded);await press(name);
+   await wait(()=>evaluate('Boolean(document.querySelector(\'[data-testid="'+id+'-restricted-root"]\'))'),name+' restricted destination did not open');
+   const before=await text();assert.ok(before.includes('Limited access')&&before.includes(body),name+' explicit restriction');assert.doesNotMatch(before,/Design preview|Development preview|Sample provider|Jean M\. Pierre|Toyota RAV4|Fictional auctions/i);
+   assert.ok(await evaluate('Boolean(document.querySelector(\'[data-testid="'+id+'-bottom-nav"]\'))'));
+   await fill('[data-testid="'+id+'-restricted-search"]','test');await wait(async()=>(await text()).includes('Search results'),name+' search state');
+   await press('Open '+name+' quick menu');await wait(async()=>(await text()).includes('Business Space'),name+' quick menu');
+   await press('Business Space');await wait(async()=>(await text()).includes('Business Space is not connected'),name+' business entry must not open');
+   await press('Close');await press('Back to Wantiss');await wait(async()=>await carouselHeight()>0,name+' back to Home');
+   evidence.screens.push({name:name+' restricted home',classification:'PASS'});
+  });
+  await settleCarousel(false);
   await scenario('Actual home carousel opens Goodies without leaving the real app shell',async()=>{await wait(async()=>(await text()).includes('Goodies'),'Home carousel missing Goodies');await press('Goodies');await wait(async()=>(await text()).includes('Groceries')&&(await text()).includes('Drugstore')&&!(await text()).includes('Woulib'),'Goodies did not open');evidence.screens.push({name:'Goodies home',classification:'PASS'});});
   evidence.classification='PASS';
  }catch(error){evidence.classification='FAIL';console.error(redact(JSON.stringify({failedBackendRequests:evidence.failedBackendRequests,browserErrors:evidence.browserErrors.slice(-12)})));throw error;}finally{
