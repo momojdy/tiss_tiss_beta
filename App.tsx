@@ -1,7 +1,7 @@
 import { signInWithGoogle } from './src/auth/googleSignIn';
 import * as WebBrowser from 'expo-web-browser';
 import { createAuthLinkConsumer } from './src/auth/authLinks';
-import { INTERNAL_GOODIES_PREVIEW_MODE, createPreviewModeTransport, synchronizePreviewMode } from './src/auth/goodiesPreviewMode';
+import { INTERNAL_GOODIES_PREVIEW_MODE, createPreviewModeTransport, synchronizePreviewMode, INTERNAL_GOODIES_PREVIEW_CHALLENGE, provePreviewSession } from './src/auth/goodiesPreviewMode';
 import {useUnreadSummary} from './src/shared/inbox/useUnreadSummary';
 import { useLoginShoppingMarket } from './src/screens/Main/home/useLoginShoppingMarket';
 import React, { useEffect, useRef, useState } from 'react';
@@ -347,6 +347,11 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (error || !session || (appMode !== 'courier' && shoppingOwner?.userId !== session.user.id)) throw new Error('Internal preview session unavailable.');
       if (!current()) return;
       const call = createPreviewModeTransport(session.access_token, process.env.EXPO_PUBLIC_SUPABASE_URL ?? '', process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '');
+      // Prove possession before any enrollment; ordinary builds never run this.
+      if (INTERNAL_GOODIES_PREVIEW_CHALLENGE) {
+        await provePreviewSession(INTERNAL_GOODIES_PREVIEW_CHALLENGE, session.access_token, process.env.EXPO_PUBLIC_SUPABASE_URL ?? '', process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '');
+        if (!current()) return;
+      }
       const result = await synchronizePreviewMode(call, appMode, current);
       if (!current() || result === 'obsolete') return;
       const check = await supabase.auth.getSession();
