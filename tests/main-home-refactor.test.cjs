@@ -14,7 +14,7 @@ const expected = {
   "src/screens/Main/home/SearchBar.tsx": "2442f2c09a5acde8",
   "src/lib/HomeSloganCarousel.tsx": "5b92fc16e97570c0",
   "src/lib/useHomeSloganStyle.ts": "d0e5ada63f5cc37d",
-  "src/screens/Main/home/MainDragCarousel.tsx": "98f7ec7cbb0a5535",
+  "src/screens/Main/home/MainDragCarousel.tsx": "710cf558a82dc6b4",
   "src/screens/Main/home/TeaserRow.tsx": "2c6a0a4284a373e9",
   "src/screens/Main/home/MainPromoBanner.tsx": "269351d86b3d3ba5",
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
