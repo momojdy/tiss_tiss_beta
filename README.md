@@ -73,7 +73,7 @@ The [Services operating specification](src/screens/Services/README.md) records t
 
 ## Main general app — homepage production-readiness programme
 
-**Last updated:** 2026-12-05. **Current scope:** Phase 0 foundation addressed; Phase 1.1–1.9 and Phase 2.1–2.8 implemented (native/live acceptance outstanding). **Next package:** 3.1 (search input and keyboard behavior). The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
+**Last updated:** 2026-12-05. **Current scope:** Phase 0 foundation addressed; Phase 1.1–1.9 and Phase 2.1–2.8 implemented (native/live acceptance outstanding). Phase 3.1 implemented; scoped automated acceptance passed. **Next numbered package:** 3.2 (universal search backend; Phase 5 dependency). The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
 
 ### Objective and permanent working rules
 
@@ -424,3 +424,8 @@ Audit baseline: consumer [81756f5](https://github.com/momojdy/tiss_tiss_beta/com
 ### 2026-12-05 — Phase 3.1 search input and keyboard (implementation checkpoint)
 
 [Technical report](docs/homepage/PHASE_3_1_SEARCH_INPUT.md). Shared local input and submit controls, native Search key, blank focus, truthful unavailable state for nonblank submission, editable copy, account/market isolation, narrow-width protection, interactive Admin preview and unchanged edit mode. No actual search transport, history, analytics, scanner/camera, vendor or database changes. Phase 3 implementation 1/13; verification pending. No deployment. Stop before 3.2; discovery prerequisites remain.
+
+
+### 2026-12-05 — Phase 3.1 verification readback
+
+[Paired report and evidence](docs/homepage/PHASE_3_1_SEARCH_INPUT.md). Consumer 144/144 Home/host, 63/63 Konsoliss and TypeScript/web export SUCCESS; Admin 112/112 Home/parity, 74/74 Goodies, 12/12 Konsoliss, TypeScript, Android/iOS exports and isolated integration SUCCESS. Final [browser run 47482948285](https://github.com/momojdy/tiss_tiss_beta/actions/runs/47482948285) passed actual search input/button/keyboard at 320, 390 and 430px; existing independent gesture fixture also passed. First combined browser fixture failed carousel collapse after successful search checks; independent rerun passed, combined full-screen acceptance remains outstanding. Initial Admin ref typing failure corrected. Native keyboard/IME, live CMS publication and full-screen acceptance remain unverified; existing Expo Doctor mismatch remains. No application deployment, vendor source, dependency, SQL or migration changes. Implementation 1/13 (7.7%); next 3.2 depends on Phase 5. Stop here.
