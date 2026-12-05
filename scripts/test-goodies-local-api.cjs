@@ -150,8 +150,11 @@ async function main(){
   const table=modes.split('-- Preserve legacy Buyer access')[0],rpc=modes.slice(modes.indexOf('-- Read-only mode check'));
   assert.ok(table.includes('create table if not exists public.account_modes')&&rpc.includes('public.get_my_account_modes()'),'Reconcile the actual shared account-mode contract');
   pg(table+'\n'+rpc);pg("insert into public.account_modes(user_id,mode) select id,'buyer' from auth.users on conflict do nothing;insert into public.account_modes(user_id,mode) select user_id,'business' from public.business_members on conflict do nothing;");
+  // The exported Home now uses the actual migration-owned entry registry before the Goodies account RPC.
+  pg(fs.readFileSync(path.join(root,'supabase/migrations/20261205145954_wantiss_feature_entry_registry_v1.sql'),'utf8'));
   pg("notify pgrst,'reload schema';");
   let refreshed=false;for(let attempt=0;attempt<40;attempt++){const r=await actors.customer.sdk.rpc('get_my_account_modes');if(!r.error&&r.data?.buyer===true){refreshed=true;break;}await new Promise(resolve=>setTimeout(resolve,100));}assert.ok(refreshed,'Shared account-mode RPC did not enter the real local API schema cache');
+  await scenario('Shared feature-entry registry returns the approved compatibility baseline through real Auth/PostgREST and denies anonymous access',async()=>{const allowed=await actors.customer.sdk.rpc('wantiss_feature_entry_registry_v1');assert.equal(allowed.error,null,allowed.error?.message);assert.equal(allowed.data.v,1);assert.equal(allowed.data.entries.length,20);assert.equal(allowed.data.new_release,false);assert.equal(allowed.data.market_grant,false);assert.equal(allowed.data.entries.find(row=>row.feature==='goodies').entry,'legacy_goodies');const denied=await anonymous.rpc('wantiss_feature_entry_registry_v1');assert.ok(denied.error);});
   await require('./goodies-browser-acceptance.cjs')({exportRoot:value('--browser-root'),actors,base,anonKey,pg,scenario,report,redact});
  }
  await require('./goodies-local-recovery.cjs')({pg,state,nativeBin,env,docker,auth,rest,storage,api,ready,scenario,report,afterRestore,setActiveDirectory:value=>{activeDataDirectory=value;}});
