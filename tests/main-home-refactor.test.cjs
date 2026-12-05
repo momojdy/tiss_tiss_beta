@@ -18,7 +18,7 @@ const expected = {
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
   "src/screens/Main/home/HomeFeed.tsx": "b7883e6937ac0654",
-  "src/screens/Main/mainHomeScreen.tsx": "96d521327ce98c1d",
+  "src/screens/Main/mainHomeScreen.tsx": "372008172f3b6df8",
   "src/screens/Main/home/MarketCatalogue.ts": "aee42f3684d7412a",
   "src/screens/Main/home/ConnectedMarketEntry.tsx": "d2cd17f105ab51e1",
   "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",
@@ -249,3 +249,5 @@ require('./home-listing-contract.test.cjs');
 require('./home-feature-search.test.cjs');
 
 require('./home-goodies-discovery.test.cjs');
+
+test('feature carousel never presents an entry-loading modal',()=>{const source=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');assert.ok(source.includes("shortcut.state!=='loading'"));assert.ok(source.includes('visible={unavailableShortcut!==null}'));assert.doesNotMatch(source,/entryGate\.entry\?\s*<HomeFeatureShortcutNotice|loading copy=\{home.copy\}/);assert.ok(source.includes('onHistory={goodiesEntryOwner'));assert.ok(source.includes('entryGate.press(entry,onOpen)'));});

@@ -86,10 +86,10 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     </View>
     </View>
     <MarketEntryNotice visible={marketEntryOpen} onClose={()=>setMarketEntryOpen(false)} loginMarket={loginMarket} onMarketConfirmed={onMarketConfirmed} onMarketRetry={onMarketRetry} copy={home.copy}/>
-    <Modal transparent visible={shortcut.state!=='idle' && shortcut.state!=='allowed'} animationType="fade" onRequestClose={shortcut.close}>
+    <Modal transparent visible={shortcut.state!=='idle' && shortcut.state!=='allowed' && shortcut.state!=='loading'} animationType="fade" onRequestClose={shortcut.close}>
       <GoodiesShortcutNotice state={shortcut.state} copy={home.copy} onClose={shortcut.close} onRetry={onGoodiesPress} onHistory={goodiesEntryOwner&&goodiesEntryScope&&onGoodiesHistoryPress ? ()=>{shortcut.close();onGoodiesHistoryPress();} : undefined}/>
     </Modal>
-    <Modal transparent visible={unavailableShortcut!==null||entryGate.entry!==null} animationType="fade" onRequestClose={closeFeatureNotice}>
-      {entryGate.entry?<HomeFeatureShortcutNotice entry={entryGate.entry} loading copy={home.copy} onClose={closeFeatureNotice}/>:unavailableShortcut?<HomeFeatureShortcutNotice entry={unavailableShortcut} copy={home.copy} onClose={closeFeatureNotice}/>:null}
+    <Modal transparent visible={unavailableShortcut!==null} animationType="fade" onRequestClose={closeFeatureNotice}>
+      {unavailableShortcut?<HomeFeatureShortcutNotice entry={unavailableShortcut} copy={home.copy} onClose={closeFeatureNotice}/>:null}
     </Modal>
     </HomeCtx.Provider>}

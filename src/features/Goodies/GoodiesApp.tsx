@@ -251,7 +251,8 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
   }), [cartDragX]);
 
   if (!goodiesLoaded && startupError) return <View accessibilityRole="alert" style={{flex:1,backgroundColor:th.bg}}><StatusBar barStyle={th.dark?'light-content':'dark-content'} />{startupFailure}</View>;
-  if (!goodiesLoaded && ordinaryHomeEntry && !accountHydrated) return <View accessibilityRole="progressbar" accessibilityLabel={label('lbl.loading','Loading…')} style={{flex:1,backgroundColor:th.bg,alignItems:'center',justifyContent:'center',gap:12}}><StatusBar barStyle={th.dark?'light-content':'dark-content'} /><ActivityIndicator color="#BF008E" size="small" />{onExit ? <Cta ghost label={label('lbl.interface.back','Back')} onPress={onExit} /> : null}</View>;
+  // Show Goodies' own account-independent Home surface during local hydration.
+  if (!goodiesLoaded && ordinaryHomeEntry && !accountHydrated) return <View style={{flex:1,backgroundColor:th.bg}}><StatusBar barStyle={th.dark?'light-content':'dark-content'} /><Home onExit={onExit} hydrating /></View>;
   if (!goodiesLoaded && !sharedStoreEntry && (!accountHydrated || catalogueEntry)) return <View style={{flex:1,backgroundColor:th.bg}}><StatusBar barStyle={th.dark?'light-content':'dark-content'} /></View>;
   if (!goodiesLoaded && sharedStoreEntry) return <View style={{flex:1,backgroundColor:th.bg,alignItems:'center',justifyContent:'center',paddingHorizontal:28}} accessibilityRole="progressbar" accessibilityLabel={label("lbl.cms.6bc6c58f3cfb", "Opening store")}>
     <StatusBar barStyle={th.dark?'light-content':'dark-content'} />
