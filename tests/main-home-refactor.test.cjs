@@ -11,7 +11,7 @@ const expected = {
   "src/screens/Main/home/CyclingText.tsx": "acbbfc2a9c7e5f35",
   "src/screens/Main/home/MainTabSelector.tsx": "61a86d7d68fe6afb",
   "src/screens/Main/home/MarketEntryNotice.tsx": "192529ae42499a42",
-  "src/screens/Main/home/SearchBar.tsx": "a755f25be5e929e8",
+  "src/screens/Main/home/SearchBar.tsx": "2442f2c09a5acde8",
   "src/lib/HomeSloganCarousel.tsx": "5b92fc16e97570c0",
   "src/lib/useHomeSloganStyle.ts": "d0e5ada63f5cc37d",
   "src/screens/Main/home/MainDragCarousel.tsx": "98f7ec7cbb0a5535",
@@ -276,7 +276,7 @@ test('slogan strip has stable pages and a single native loop with identical wrap
   }};
   const source=fs.readFileSync(path.join(root,'src/lib/HomeSloganCarousel.tsx'),'utf8');
   new Function('require','module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText)(name=>name==='react'?react:name==='react-native'?rn:undefined,m,m.exports);
-  const slogans=['Wantiss','Buy Happiness','Sell Joy'],sloganStyle={fontFamily:'Montserrat_400Regular_Italic',fontSize:15};
+  const slogans=['Wantiss','Sell Joy','Buy Happiness'],sloganStyle={fontFamily:'Montserrat_400Regular_Italic',fontSize:15};
   const render=()=>{refIndex=0;memoIndex=0;return m.exports.HomeSloganCarousel({slogans,sloganStyle});};
   const tree=render(),track=tree.children[0],pages=track.children[0],mapping=track.props.style.transform[0].translateY;
   assert.equal(tree.props.style.height,47);
@@ -299,4 +299,4 @@ test('slogan strip has stable pages and a single native loop with identical wrap
   cleanup();assert.equal(loops[0].stops,1);
 });
 
-test('Wantiss is the first search slogan without changing stored CMS fields',()=>{const search=fs.readFileSync(path.join(root,'src/screens/Main/home/SearchBar.tsx'),'utf8');assert.ok(search.includes('slogans={[h.slogan_2,h.slogan_1,h.slogan_3]}'));});
+test('Wantiss is the first search slogan without changing stored CMS fields',()=>{const search=fs.readFileSync(path.join(root,'src/screens/Main/home/SearchBar.tsx'),'utf8');assert.ok(search.includes('slogans={[h.slogan_2,h.slogan_3,h.slogan_1]}'));});
