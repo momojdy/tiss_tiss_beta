@@ -348,9 +348,13 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (!current()) return;
       const call = createPreviewModeTransport(session.access_token, process.env.EXPO_PUBLIC_SUPABASE_URL ?? '', process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '');
       // Prove possession before any enrollment; ordinary builds never run this.
+      // Diagnostics deliberately exclude the challenge, tokens, identity and server body.
+      console.info('[Goodies internal] Host enabled; proof ' + (INTERNAL_GOODIES_PREVIEW_CHALLENGE ? 'configured' : 'not configured'));
       if (INTERNAL_GOODIES_PREVIEW_CHALLENGE) {
+        console.info('[Goodies internal] Sending session proof');
         await provePreviewSession(INTERNAL_GOODIES_PREVIEW_CHALLENGE, session.access_token, process.env.EXPO_PUBLIC_SUPABASE_URL ?? '', process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '');
         if (!current()) return;
+        console.info('[Goodies internal] Session proof verified');
       }
       const result = await synchronizePreviewMode(call, appMode, current);
       if (!current() || result === 'obsolete') return;
@@ -359,7 +363,10 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (check.error || check.data.session?.access_token !== session.access_token) throw new Error('Internal preview session changed.');
       setPreviewModeAck({ version, error: false });
     }).catch(() => {
-      if (current()) setPreviewModeAck({ version, error: true });
+      if (current()) {
+        console.warn('[Goodies internal] Session or workspace verification failed');
+        setPreviewModeAck({ version, error: true });
+      }
     });
     return () => { active = false; };
   }, [authenticated, appMode, previewModeVersion, shoppingOwner?.key]);
