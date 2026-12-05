@@ -11,14 +11,14 @@ const expected = {
   "src/screens/Main/home/CyclingText.tsx": "acbbfc2a9c7e5f35",
   "src/screens/Main/home/MainTabSelector.tsx": "61a86d7d68fe6afb",
   "src/screens/Main/home/MarketEntryNotice.tsx": "192529ae42499a42",
-  "src/screens/Main/home/SearchBar.tsx": "62ce087ce9e42c87",
+  "src/screens/Main/home/SearchBar.tsx": "249f90969f792fa0",
   "src/screens/Main/home/MainDragCarousel.tsx": "f8f5e6995f3e39aa",
   "src/screens/Main/home/TeaserRow.tsx": "2c6a0a4284a373e9",
   "src/screens/Main/home/MainPromoBanner.tsx": "6dede2f179cdde5f",
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
   "src/screens/Main/home/HomeFeed.tsx": "e8c9e2ae91d14e42",
-  "src/screens/Main/mainHomeScreen.tsx": "db2f7dea4e06dd7d",
+  "src/screens/Main/mainHomeScreen.tsx": "2b636a707e7811e7",
   "src/screens/Main/home/MarketCatalogue.ts": "aee42f3684d7412a",
   "src/screens/Main/home/ConnectedMarketEntry.tsx": "d2cd17f105ab51e1",
   "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",
@@ -249,3 +249,6 @@ require('./home-channel-admin.test.cjs');
 
 require('./home-gestures.test.cjs');
 test('Phase 2.8 actual header and body keep distinct native scroll axes and carousel arbitration',()=>{const get=p=>fs.readFileSync(path.join(root,p),'utf8');assert.match(get('src/screens/Main/home/MainTabSelector.tsx'),/testID="home-channel-tabs" horizontal directionalLockEnabled nestedScrollEnabled/);assert.match(get('src/lib/HomeChannelScrollView.tsx'),/testID="home-channel-body"[^\n]+directionalLockEnabled nestedScrollEnabled/);assert.match(get('src/screens/Main/home/MainDragCarousel.tsx'),/useHomeCarouselGesture\(p,width/);});
+
+require('./home-search-input.test.cjs');
+test('Phase 3.1 search controls are scoped above channel body',()=>{const h=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');assert.match(h,/SearchBar key=\{JSON\.stringify\(\[scope,loginMarket/);assert.ok(h.indexOf('<SearchBar')<h.indexOf('<HomeChannelScrollView'));});

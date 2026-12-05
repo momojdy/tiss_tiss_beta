@@ -40,7 +40,7 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     <StatusBar style="dark"/>
     <MainTabSelector onLocationPress={()=>setMarketEntryOpen(true)} channel={channel} onChannelPress={onChannelPress}/>
     <View style={{paddingHorizontal:12,marginTop:8}}>
-    <SearchBar/>
+    <SearchBar key={JSON.stringify([scope,loginMarket?.status==='ready'?loginMarket.marketId:null])}/>
     </View>
     <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:105}}>
     <View style={{marginTop:6}}>
