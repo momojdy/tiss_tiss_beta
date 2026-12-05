@@ -13,12 +13,26 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact})
  const evaluate=async(expression)=>{const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Browser evaluation failed');return r.result?.value;};
  const text=()=>evaluate('document.body.innerText');
  const wait=async(predicate,message)=>{for(let i=0;i<100;i++){assert.equal(evidence.uncaughtErrors.length,0,'Uncaught browser error: '+evidence.uncaughtErrors.join(';'));if(await predicate())return;await delay(200);}throw Error(message+'; visible text: '+String(await text()).slice(-3000));};
- async function press(label){
-  const point=await evaluate(`(()=>{const matches=[...document.querySelectorAll('button,[role=button],[role=tab],[tabindex="0"]')].filter(e=>e.getAttribute('data-testid')===${JSON.stringify(label)}||e.getAttribute('aria-label')===${JSON.stringify(label)}||e.innerText?.trim()===${JSON.stringify(label)}||[...e.querySelectorAll('*')].some(c=>!c.children.length&&c.textContent?.trim()===${JSON.stringify(label)})).sort((a,b)=>(a.innerText?.length||0)-(b.innerText?.length||0));const e=matches.find(e=>e.getBoundingClientRect().width>0);if(!e)return null;e.scrollIntoView({block:'center',inline:'center'});const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})()`);
-  assert.ok(point,'Visible interactive control not found: '+label);
+ // Resolve and hit-test the real visible control after React updates and native-web modal animation.
+ const selector=id=>'[data-testid='+JSON.stringify(id)+']';
+ const visible=sel=>evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e||e.closest('[aria-hidden="true"]'))return false;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth&&s.visibility!=='hidden'&&s.display!=='none';})()`);
+ const scopeText=sel=>evaluate(`document.querySelector(${JSON.stringify(sel)})?.innerText||''`);
+ const present=sel=>evaluate(`Boolean(document.querySelector(${JSON.stringify(sel)}))`);
+ async function press(label,scope='body'){
+  let point=null;
+  await wait(async()=>{
+   point=await evaluate(`(()=>{const root=document.querySelector(${JSON.stringify(scope)});if(!root)return null;const label=${JSON.stringify(label)};const candidates=[...root.querySelectorAll('button,[role=button],[role=tab],[tabindex="0"],[data-testid]')].filter(e=>e.getAttribute('data-testid')===label||e.getAttribute('aria-label')===label||((e.matches('button,[role=button],[role=tab],[tabindex="0"]'))&&(e.innerText?.trim()===label||[...e.querySelectorAll('*')].some(c=>!c.children.length&&c.textContent?.trim()===label))));const rank=e=>e.getAttribute('data-testid')===label?0:e.getAttribute('aria-label')===label?1:2;candidates.sort((a,b)=>rank(a)-rank(b)||(a.innerText?.length||0)-(b.innerText?.length||0));for(const e of candidates){if(e.closest('[aria-hidden="true"]')||e.getAttribute('aria-disabled')==='true'||e.disabled)continue;let r=e.getBoundingClientRect();if(!r.width||!r.height)continue;let x=r.x+r.width/2,y=r.y+r.height/2;if(x<0||x>=innerWidth||y<0||y>=innerHeight){e.scrollIntoView({block:'center',inline:'center',behavior:'instant'});r=e.getBoundingClientRect();x=r.x+r.width/2;y=r.y+r.height/2;}if(x<0||x>=innerWidth||y<0||y>=innerHeight)continue;const hit=document.elementFromPoint(x,y);if(hit&&(hit===e||e.contains(hit)))return {x,y};}return null;})()`);
+   return !!point;
+  },'Visible hittable control not found: '+label+' in '+scope);
   await cdp('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...point});await cdp('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point});
  }
- async function fill(selector,value){const point=await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)return null;e.focus();return true;})()`);assert.ok(point,'Input not found: '+selector);await cdp('Input.insertText',{text:value});}
+ async function fill(sel,value){
+  await wait(()=>visible(sel),'Input did not become visible: '+sel);
+  await wait(()=>evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e)return false;e.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);if(hit!==e&&!e.contains(hit))return false;e.focus();return document.activeElement===e;})()`),'Input not focusable: '+sel);
+  await cdp('Input.insertText',{text:value});
+  await wait(()=>evaluate(`document.querySelector(${JSON.stringify(sel)})?.value===${JSON.stringify(value)}`),'Input did not retain typed value: '+sel);
+ }
+
  try{
   server=http.createServer((req,res)=>{let file;try{file=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));}catch{res.writeHead(400).end();return;}if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}if(file===root)file=path.join(root,'index.html');if(!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return;}const types={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.ttf':'font/ttf','.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png'};res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);});
   await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;
@@ -79,27 +93,35 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact})
    }
    assert.ok(Math.abs(await carouselHeight()-target)<2,'Carousel did not settle to '+target);
   }
-  const sourceState=body=>wait(async()=>{const t=await text();return t.includes(body)||t.includes('You’re offline')||t.includes('Could not check connection')||t.includes('Couldn’t load');},'Explicit source state did not appear');
+  const sourceState=(body,scope)=>wait(async()=>{const t=await scopeText(scope);return t.includes(body)||t.includes('You’re offline')||t.includes('Could not check connection')||t.includes('Couldn’t load');},'Explicit source state did not appear in '+scope);
+  const opened=sel=>wait(()=>visible(sel),'Expected visible screen or panel: '+sel);
+  const closed=sel=>wait(async()=>!(await visible(sel)),'Screen or panel did not close: '+sel);
   for(const [id,name,expanded,body] of [
    ['services','Services',false,'Live services, requests and job applications are not available yet.'],
    ['habita','Habita',true,'Live property listings, map results and visit requests are not available yet.'],
    ['rideza','Rideza',true,'Live vehicles, parts, rentals and bookings are not available yet.'],
    ['bidz','Bidz',true,'Live auctions, bidding, purchases and auction timers are not available yet.']
   ])await scenario('Real exported customer '+name+' original homepage, fixture-free source state and safe back',async()=>{
-   await settleCarousel(expanded);await press(name);
-   await wait(()=>evaluate('Boolean(document.querySelector(\'[data-testid="'+id+'-home-root"]\'))'),name+' original destination did not open');
-   await sourceState(body);
-   const before=await text();assert.doesNotMatch(before,/Design preview|Development preview|Sample provider|Jean M\. Pierre|Toyota RAV4|Fictional auctions/i);
-   assert.ok(await evaluate('Boolean(document.querySelector(\'[data-testid="'+id+'-bottom-nav"]\'))'));
-   if(id==='services'){await press('services-search');await fill('input[aria-label="Search"]','test');await sourceState(body);await press('Close');}
-   if(id==='habita'){await fill('input[placeholder="Search city, neighborhood or property"]','test');await sourceState(body);}
-   if(id==='rideza'){await press('rideza-text-search');await fill('input[aria-label="Cars, brands, parts & services"]','test');await sourceState(body);await press('Back');}
-   if(id==='bidz'){await fill('input[aria-label="Search auctions"]','test');await sourceState(body);await press('Back to Wantiss');}
-   await press(id+'-quick-menu');await wait(async()=>(await text()).includes('Business Space'),name+' quick menu');
-   await press('Business Space');await sourceState(body);
-   assert.ok(await evaluate('Boolean(document.querySelector(\'[data-testid="'+id+'-home-root"]\'))'),name+' vendor action must not leave the original feature');
-   await press(id==='rideza'?'Back':'Close');await press('Back to Wantiss');await wait(async()=>await carouselHeight()>0,name+' back to Home');
-   evidence.screens.push({name:name+' original homepage',classification:'PASS'});
+   await settleCarousel(expanded);await press(name,selector('home-category-carousel'));
+   const root=selector(id+'-home-root'),panel=selector(id+'-panel'),input=selector(id+'-search-input');
+   await opened(root);await sourceState(body,root);
+   const before=await scopeText(root);assert.doesNotMatch(before,/Design preview|Development preview|Sample provider|Jean M\. Pierre|Toyota RAV4|Fictional auctions/i);
+   await opened(selector(id+'-bottom-nav'));
+   if(id==='services'||id==='rideza'){
+    await press(id==='services'?'services-search':'rideza-text-search',root);
+    await opened(panel);await fill(input,'test');await sourceState(body,panel);
+    await press(id+'-panel-close',panel);await closed(panel);
+   }else{
+    await fill(input,'test');await sourceState(body,id==='habita'?selector('habita-data-state'):root);
+    if(id==='bidz'){await wait(async()=>(await scopeText(root)).includes('Search results'),'Bidz search did not enter Browse');await press('bidz-back',root);await wait(()=>evaluate(`document.querySelector(${JSON.stringify(input)})?.value===''`),'Bidz search did not reset to Home');await opened(root);}
+   }
+   await press(id+'-quick-menu',root);
+   await press(id+'-menu-business');
+   await opened(panel);await wait(async()=>(await scopeText(panel)).includes('Business Space'),name+' business action did not open its own notice');await sourceState(body,panel);
+   assert.ok(await present(root),name+' vendor action must not leave the original feature');
+   await press(id==='habita'?'Close':id+'-panel-close',panel);await closed(panel);
+   await press(id+'-back',root);await wait(async()=>!(await present(root))&&await carouselHeight()>0,name+' did not return to Home');
+   evidence.screens.push({name:name+' original homepage',classification:'PASS',verified:['original route','unavailable source','typed search','business action denied','back']});
   });
   await settleCarousel(false);
   await scenario('Actual home carousel opens Goodies without leaving the real app shell',async()=>{await wait(async()=>(await text()).includes('Goodies'),'Home carousel missing Goodies');await press('Goodies');await wait(async()=>(await text()).includes('Groceries')&&(await text()).includes('Drugstore')&&!(await text()).includes('Woulib'),'Goodies did not open');evidence.screens.push({name:'Goodies home',classification:'PASS'});});
