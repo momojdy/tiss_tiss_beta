@@ -216,7 +216,7 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
     case 'help': body = <Help />; break;
     default: body = <Account r={r} p={c.p} onOpenWallet={onUniversalAction?()=>onUniversalAction('wallet'):undefined} />;
   }
-  const startupFailure = startupError ? <View style={{padding:20}}><Ttl>{label('lbl.startupFailed', 'Goodies could not load')}</Ttl><T>{label('lbl.catalogRetryHint', 'Check your connection and try again.')}</T><Cta label={label('lbl.retry', 'Try again')} onPress={()=>setStartupAttempt(n=>n+1)} />{ordinaryHomeEntry && onExit ? <Cta ghost label={label('lbl.back','Back')} onPress={onExit} /> : null}</View> : null;
+  const startupFailure = startupError ? <View style={{padding:20}}><Ttl>{label('lbl.startupFailed', 'Goodies could not load')}</Ttl><T>{label('lbl.catalogRetryHint', 'Check your connection and try again.')}</T><Cta label={label('lbl.retry', 'Try again')} onPress={()=>setStartupAttempt(n=>n+1)} />{ordinaryHomeEntry && onExit ? <Cta ghost label={label('lbl.interface.back','Back')} onPress={onExit} /> : null}</View> : null;
   if (startupError) body = startupFailure;
   const accessBlocked = S.goodiesAccess?.status === 'suspended' || S.goodiesAccess?.status === 'banned';
   if (accessBlocked && ['home', 'cats', 'cart', 'explore', 'search', 'catlist', 'store', 'product', 'checkout', 'byo', 'promos', 'flashdeals', 'favs', 'reviews', 'grouporder'].includes(r)) {
@@ -251,7 +251,7 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
   }), [cartDragX]);
 
   if (!goodiesLoaded && startupError) return <View accessibilityRole="alert" style={{flex:1,backgroundColor:th.bg}}><StatusBar barStyle={th.dark?'light-content':'dark-content'} />{startupFailure}</View>;
-  if (!goodiesLoaded && ordinaryHomeEntry && !accountHydrated) return <View accessibilityRole="progressbar" accessibilityLabel={label('lbl.loading','Loading')} style={{flex:1,backgroundColor:th.bg,alignItems:'center',justifyContent:'center',gap:12}}><StatusBar barStyle={th.dark?'light-content':'dark-content'} /><ActivityIndicator color="#BF008E" size="small" />{onExit ? <Cta ghost label={label('lbl.back','Back')} onPress={onExit} /> : null}</View>;
+  if (!goodiesLoaded && ordinaryHomeEntry && !accountHydrated) return <View accessibilityRole="progressbar" accessibilityLabel={label('lbl.loading','Loading…')} style={{flex:1,backgroundColor:th.bg,alignItems:'center',justifyContent:'center',gap:12}}><StatusBar barStyle={th.dark?'light-content':'dark-content'} /><ActivityIndicator color="#BF008E" size="small" />{onExit ? <Cta ghost label={label('lbl.interface.back','Back')} onPress={onExit} /> : null}</View>;
   if (!goodiesLoaded && !sharedStoreEntry && (!accountHydrated || catalogueEntry)) return <View style={{flex:1,backgroundColor:th.bg}}><StatusBar barStyle={th.dark?'light-content':'dark-content'} /></View>;
   if (!goodiesLoaded && sharedStoreEntry) return <View style={{flex:1,backgroundColor:th.bg,alignItems:'center',justifyContent:'center',paddingHorizontal:28}} accessibilityRole="progressbar" accessibilityLabel={label("lbl.cms.6bc6c58f3cfb", "Opening store")}>
     <StatusBar barStyle={th.dark?'light-content':'dark-content'} />
