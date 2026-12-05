@@ -31,7 +31,7 @@ test('restricted customers cannot open new Goodies shopping routes but retain hi
 });
 
 test('carousel entry has no branded loading screen and does not expose an unhydrated account',()=>{
- const tree=render('home',false,{carousel:true});assert.notEqual(tree.props.accessibilityRole,'progressbar');assert.ok(!elements(tree).some(e=>['ActivityIndicator','Image','Orders','Account','Checkout'].includes(e.type)));const home=elements(tree).find(e=>e.type==='Home');assert.ok(home?.props.hydrating);assert.equal(typeof home.props.onExit,'function');assert.doesNotMatch(text(tree),/private-old|12345|Getting everything ready|Loading Goodies/);
+ const tree=render('home',false,{carousel:true});assert.notEqual(tree.props.accessibilityRole,'progressbar');assert.ok(!elements(tree).some(e=>['ActivityIndicator','Image','Orders','Account','Checkout'].includes(e.type)));const home=elements(tree).find(e=>e.type==='HomeHydrating');assert.ok(home);assert.equal(typeof home.props.onExit,'function');assert.doesNotMatch(text(tree),/private-old|12345|Getting everything ready|Loading Goodies/);
 });
 test('carousel entry displays Home as soon as owned local state is restored while remote loading continues',()=>{
  const tree=render('home',false,{carousel:true,hydrated:true});assert.ok(elements(tree).some(e=>e.type==='Home'));assert.doesNotMatch(text(tree),/Getting everything ready|Loading Goodies/);
@@ -48,4 +48,4 @@ test('the branded loading screen is confined to a shared-shop message destinatio
 
 test('carousel startup failure retains Back and Retry',()=>{const tree=render('home',true,{carousel:true});assert.ok(elements(tree).some(e=>e.type==='Cta'&&e.props.label==='Back'));assert.ok(elements(tree).some(e=>e.type==='Cta'&&e.props.label==='Try again'));});
 
-test('Home hydration surface has no private data or shopping actions; category rail has 3dp padding',()=>{const src=fs.readFileSync('src/features/Goodies/screens/Browse.tsx','utf8');const shell=src.slice(src.indexOf('function HomeHydrating('),src.indexOf('export function Home('));assert.ok(shell.length>0);assert.doesNotMatch(shell,/\bS\.|\bSTB\b|\bIT\b|\bST\b|addr\(|ActivityIndicator|go\(/);assert.match(src,/hydrating \? <HomeHydrating/);assert.match(src,/marginTop: 18,paddingTop: 3/);});
+test('Home hydration surface has no private data or shopping actions; category rail has 3dp padding',()=>{const src=fs.readFileSync('src/features/Goodies/screens/Browse.tsx','utf8');const shell=src.slice(src.indexOf('function HomeHydrating('),src.indexOf('export function Home('));assert.ok(shell.length>0);assert.doesNotMatch(shell,/\bS\.|\bSTB\b|\bIT\b|\bST\b|addr\(|ActivityIndicator|go\(/);assert.match(fs.readFileSync('src/features/Goodies/GoodiesApp.tsx','utf8'),/ordinaryHomeEntry && !accountHydrated[\s\S]*?<HomeHydrating onExit=\{onExit\}/);assert.match(src,/marginTop: 18,paddingTop: 3/);});

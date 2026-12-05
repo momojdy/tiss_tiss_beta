@@ -22,10 +22,10 @@ function harness(){
  content.applyContent(structuredClone(observed));
  return {state,content,i18n};
 }
-function renderHome(h,{loading=false,stores=[],eligible=true,error=''}={}){
+function renderHome(h,{loading=false,stores=[],eligible=true,error='',hydrating=false}={}){
  Object.assign(h.state.S,{catalogLoading:loading,catalogError:error});
  const source=fs.readFileSync(path.join(root,'screens/Browse.tsx'),'utf8'),ast=ts.createSourceFile('Browse.tsx',source,99,true);
- const names=['CachedContentImage','Mode','CategoryTile','promoGradient','PromoCard','Countdown','Home'];
+ const names=['CachedContentImage','Mode','CategoryTile','promoGradient','PromoCard','Countdown','Home','HomeHydrating'];
  const declarations=ast.statements.filter(n=>ts.isFunctionDeclaration(n)&&names.includes(n.name?.text)).map(n=>n.getText(ast)).join('\n');
  const calls=[],sheets=[];
  const React={createElement(type,props,...children){const p={...props,children};return typeof type==='function'?type(p):{type,props:p};}};
@@ -35,7 +35,7 @@ function renderHome(h,{loading=false,stores=[],eligible=true,error=''}={}){
   ...h.content,S:h.state.S,ST:stores,STB:{},IT:{},FCH:[],addr:()=>({id:'synthetic-address',t:'Selected address'}),first:()=>eligible,filt:value=>value,
   tr:h.i18n.t,tx:h.i18n.tx,MODE1:['#63059F','#63059F'],PROMO:{plum:['#63059F','#63059F'],green:['#05503D','#05503D'],orange:['#EA6711','#EA6711']},
   go:(...args)=>calls.push(args),back:()=>{},tab:()=>{},setFilter:()=>{},refreshStoreDistances:async()=>{},refreshLiveSchedules:async()=>{},ui:{sheet:value=>sheets.push(value)}};
- const js=ts.transpileModule(declarations+'\nmodule.exports=Home;',{compilerOptions:{jsx:ts.JsxEmit.React,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ const js=ts.transpileModule(declarations+'\nmodule.exports='+(hydrating?'HomeHydrating':'Home')+';',{compilerOptions:{jsx:ts.JsxEmit.React,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  vm.runInNewContext(js,context);return {tree:context.module.exports({}),calls,sheets};
 }
 function nodes(tree){const out=[];function visit(value){if(Array.isArray(value))return value.forEach(visit);if(!value||typeof value!=='object')return;out.push(value);visit(value.props?.children);}visit(tree);return out;}
@@ -83,4 +83,12 @@ test('home has no added no-store banner during loading or when stores are empty 
 test('restored first-order copy retains the existing new-customer eligibility restriction',()=>{
  const h=harness();assert.ok(button(renderHome(h,{eligible:true}).tree,'Free delivery on your first order'));
  assert.equal(button(renderHome(h,{eligible:false}).tree,'Free delivery on your first order'),undefined);
+});
+
+test('account-independent initial Home has no private address or active shopping actions and both category rows add exactly 3dp top padding',()=>{
+ const h=harness();const initial=renderHome(h,{hydrating:true}),ready=renderHome(h);
+ assert.doesNotMatch(text(initial.tree),/Selected address|Loading Goodies|Opening store/);
+ assert.ok(!nodes(initial.tree).some(n=>['ActivityIndicator','Pressable','StoreCard','Dish'].includes(n.type)));
+ for(const frame of [initial.tree,ready.tree]) assert.ok(nodes(frame).some(n=>n.type==='View'&&n.props.style?.paddingTop===3&&n.props.style?.marginTop===18));
+ assert.equal(initial.calls.length,0);
 });
