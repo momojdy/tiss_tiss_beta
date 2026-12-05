@@ -51,3 +51,22 @@ export function createPreviewModeTransport(accessToken: string, url: string, pub
     } finally { clearTimeout(timer); }
   };
 }
+
+// Local opt-in acceptance only. The challenge is not a login token and cannot
+// enroll or activate a session. Keep it out of committed env files/builds.
+export const INTERNAL_GOODIES_PREVIEW_CHALLENGE = process.env.EXPO_PUBLIC_WANTISS_INTERNAL_GOODIES_PROOF ?? '';
+export async function provePreviewSession(challenge: string, accessToken: string, url: string, publishableKey: string, request: typeof fetch = fetch): Promise<void> {
+  if (!UUID.test(challenge) || url.replace(/\/$/, '') !== 'https://ycbirmgppwavorwudlrv.supabase.co' || !accessToken || !publishableKey) throw new Error('Invalid internal preview proof configuration.');
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await request(url.replace(/\/$/, '') + '/rest/v1/rpc/wantiss_goodies_preview_proof_v1', {
+      method: 'POST',
+      headers: { apikey: publishableKey, Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ p_challenge: challenge }),
+      signal: controller.signal,
+      redirect: 'error',
+    });
+    if (!response.ok || checked(await response.json()).code !== 'VERIFIED') throw new Error('Internal preview session proof denied.');
+  } finally { clearTimeout(timer); }
+}
