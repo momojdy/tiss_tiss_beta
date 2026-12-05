@@ -12,7 +12,7 @@ export function MainPromoBanner(){const{copy:h,images:im}=useHome();
   const indices=useRef(CARD_CAPTIONS.map(()=>pick(CARD_COLORS))).current,[msg,setMsg]=useState(0);
   useEffect(()=>{const id=setInterval(()=>setMsg(m=>(m+1)%NOTIFICATIONS.length),3000);
   return()=>clearInterval(id)},[]);
-  return <View style={s.banner}>
+  return <View testID="home-promo-banner" style={s.banner}>
     <View style={{flexDirection:'row'}}>
     <Pressable style={[s.voucher,{marginRight:6}]}>
     <Text style={{fontSize:18,fontWeight:'bold',color:LAVENDER}}>{h.voucher_amount}

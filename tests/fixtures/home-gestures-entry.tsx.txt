@@ -6,6 +6,9 @@ import {HomeCtx} from './src/screens/Main/home/HomeContentContext';
 import {SearchBar} from './src/screens/Main/home/SearchBar';
 import {MainTabSelector} from './src/screens/Main/home/MainTabSelector';
 import {MainDragCarousel} from './src/screens/Main/home/MainDragCarousel';
+import {HomeCarouselStage} from './src/lib/HomeCarouselStage';
+import {TeaserRow} from './src/screens/Main/home/TeaserRow';
+import {MainPromoBanner} from './src/screens/Main/home/MainPromoBanner';
 import {HomeChannelScrollView} from './src/lib/HomeChannelScrollView';
 import {HomeNeutralBanner,HomeNeutralTeaser,HomeStateSurface} from './src/lib/HomeStateSurface';
 import {DEFAULT_HOME_CONTENT} from './src/lib/wantissHomeContent';
@@ -13,12 +16,13 @@ import {homeChannelLabelKey,type HomeChannelId} from './src/lib/homeChannelSelec
 function Fixture(){
  const [channel,setChannel]=useState<HomeChannelId>('forYou'),[locked,setLocked]=useState(false),[presses,setPresses]=useState(0);
  const p=useRef(new Animated.Value(0)).current,copy=DEFAULT_HOME_CONTENT.copy;
+ const live=typeof window!=='undefined'&&new URLSearchParams(window.location.search).has('livePromo');
  return <HomeCtx.Provider value={DEFAULT_HOME_CONTENT}><View style={{flex:1,backgroundColor:'#fff'}}>
  <MainTabSelector channel={channel} onChannelPress={setChannel} onLocationPress={()=>{}}/>
  {typeof window!=='undefined'&&new URLSearchParams(window.location.search).has('search')?<View style={{paddingHorizontal:12,marginTop:8}}><SearchBar/></View>:null}
  <HomeChannelScrollView scope="isolated-browser-fixture" channel={channel} scrollEnabled={!locked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:105}}>
- <MainDragCarousel p={p} onDragActive={setLocked} onCategoryPress={()=>setPresses(n=>n+1)}/>
- <HomeNeutralTeaser p={p} copy={copy}/><HomeNeutralBanner copy={copy}/>
+ <HomeCarouselStage carousel={<MainDragCarousel p={p} onDragActive={setLocked} onCategoryPress={()=>setPresses(n=>n+1)}/>} teaser={live?<TeaserRow p={p}/>:<HomeNeutralTeaser p={p} copy={copy}/>}/>
+ {live?<View style={{marginHorizontal:6,marginTop:6}}><MainPromoBanner/></View>:<HomeNeutralBanner copy={copy}/>}
  <HomeStateSurface state="pending" copy={copy} channelLabel={copy[homeChannelLabelKey(channel)]}/>
  </HomeChannelScrollView>
  <View style={{height:30}}><Text testID="gesture-fixture-status">{channel+'|'+String(locked)+'|'+presses}</Text></View>

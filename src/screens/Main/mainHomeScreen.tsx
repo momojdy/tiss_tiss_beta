@@ -26,6 +26,7 @@ import { MainPromoBanner } from './home/MainPromoBanner';
 import { MainPromoPopup } from './home/MainPromoPopup';
 import { HomeNeutralBanner, HomeNeutralTeaser } from '../../lib/HomeStateSurface';
 import { HomeChannelScrollView } from '../../lib/HomeChannelScrollView';
+import { HomeCarouselStage } from '../../lib/HomeCarouselStage';
 import { homeScrollScope } from '../../lib/homeScrollMemory';
 import { HomeFeed } from './home/HomeFeed';
 import { BottomNav } from './home/BottomNav';
@@ -68,10 +69,10 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     <SearchBar key={JSON.stringify([scope,loginMarket?.status==='ready'?loginMarket.marketId:null])}/>
     </View>
     <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:105}}>
-    <View style={{marginTop:6}}>
-    <MainDragCarousel p={p} onDragActive={setScrollLocked} onCategoryPress={onCategoryPress}/>
-    </View>
-    {home.eligibility?.teaser?<TeaserRow p={p}/>:<HomeNeutralTeaser p={p} copy={home.copy}/>}
+    <HomeCarouselStage
+      carousel={<MainDragCarousel p={p} onDragActive={setScrollLocked} onCategoryPress={onCategoryPress}/>}
+      teaser={home.eligibility?.teaser?<TeaserRow p={p}/>:<HomeNeutralTeaser p={p} copy={home.copy}/>}
+    />
     {home.eligibility?.banner?<View style={{marginHorizontal:6,marginTop:6}}>
     <MainPromoBanner/>
     </View>:<HomeNeutralBanner copy={home.copy}/>}
