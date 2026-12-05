@@ -15,7 +15,7 @@ function Fixture(){
  const p=useRef(new Animated.Value(0)).current,copy=DEFAULT_HOME_CONTENT.copy;
  return <HomeCtx.Provider value={DEFAULT_HOME_CONTENT}><View style={{flex:1,backgroundColor:'#fff'}}>
  <MainTabSelector channel={channel} onChannelPress={setChannel} onLocationPress={()=>{}}/>
- <View style={{paddingHorizontal:12,marginTop:8}}><SearchBar/></View>
+ {typeof window!=='undefined'&&new URLSearchParams(window.location.search).has('search')?<View style={{paddingHorizontal:12,marginTop:8}}><SearchBar/></View>:null}
  <HomeChannelScrollView scope="isolated-browser-fixture" channel={channel} scrollEnabled={!locked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:105}}>
  <MainDragCarousel p={p} onDragActive={setLocked} onCategoryPress={()=>setPresses(n=>n+1)}/>
  <HomeNeutralTeaser p={p} copy={copy}/><HomeNeutralBanner copy={copy}/>
