@@ -254,3 +254,5 @@ require('./home-search-input.test.cjs');
 test('Phase 3.1 search controls are scoped above channel body',()=>{const h=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');assert.match(h,/SearchBar key=\{JSON\.stringify\(\[scope,loginMarket/);assert.ok(h.indexOf('<SearchBar')<h.indexOf('<HomeChannelScrollView'));});
 
 require('./home-listing-contract.test.cjs');
+
+require('./home-feature-search.test.cjs');
