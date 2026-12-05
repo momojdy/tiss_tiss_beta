@@ -11,3 +11,16 @@ test('malformed, denied, stale, wrong-mode or non-rotated acknowledgements fail 
 test('obsolete transition cannot write after read or acknowledge after write',async()=>{let current=true,calls=0;assert.equal(await synchronizePreviewMode(async()=>{calls++;current=false;return {code:'OK',generation:first}},'buyer',()=>current),'obsolete');assert.equal(calls,1);current=true;assert.equal(await synchronizePreviewMode(async m=>{if(m){current=false;return {code:'OK',mode:'buyer',generation:next}}return {code:'OK',generation:first}},'buyer',()=>current),'obsolete')});
 test('pinned transport sends only mode and expected generation and rejects wrong origin',async()=>{const url='https://ycbirmgppwavorwudlrv.supabase.co';let seen;const call=createPreviewModeTransport('fixture-token',url,'fixture-public-key',async(u,opts)=>{seen={u,opts};return {ok:true,json:async()=>({code:'OK',mode:'buyer',generation:next})}});assert.equal((await call('buyer',first)).code,'OK');assert.equal(seen.u,url+'/rest/v1/rpc/wantiss_goodies_preview_mode_v1');assert.equal(seen.opts.headers.Authorization,'Bearer fixture-token');assert.deepEqual(JSON.parse(seen.opts.body),{p_mode:'buyer',p_expected:first});assert.throws(()=>createPreviewModeTransport('x','https://example.invalid','y'));const deny=createPreviewModeTransport('x',url,'y',async()=>({ok:false}));await assert.rejects(deny(null,null))});
 test('host central mode setter invalidates every path and test build blocks workspace until current acknowledgement',()=>{const app=fs.readFileSync('App.tsx','utf8');assert.equal((app.match(/setAppModeState\(/g)||[]).length,1);assert.match(app,/const setAppMode = \(mode: AppMode\) => \{\s*invalidatePreviewMode\(\);\s*setAppModeState\(mode\)/);assert.match(app,/previewModeAck\?\.version !== previewModeVersion\) return null/);assert.match(app,/previewModeQueue\.current = previewModeQueue\.current\.catch/);assert.match(app,/version === previewModeSequence\.current/);assert.match(app,/createPreviewModeTransport\(session\.access_token/);assert.match(app,/check\.data\.session\?\.access_token !== session\.access_token/)});
+
+test('session proof is pinned to origin and bearer, sends challenge only and fails closed',async()=>{
+ const {provePreviewSession}=moduleObj.exports;
+ let calls=0;
+ await provePreviewSession(first,'fixture-token','https://ycbirmgppwavorwudlrv.supabase.co','fixture-public-key',async(u,o)=>{
+  calls++;assert.equal(u,'https://ycbirmgppwavorwudlrv.supabase.co/rest/v1/rpc/wantiss_goodies_preview_proof_v1');
+  assert.equal(o.headers.Authorization,'Bearer fixture-token');assert.deepEqual(JSON.parse(o.body),{p_challenge:first});return {ok:true,json:async()=>({code:'VERIFIED'})};
+ });
+ assert.equal(calls,1);
+ for(const v of [{ok:false},{ok:true,json:async()=>({code:'UNAVAILABLE'})}])await assert.rejects(provePreviewSession(first,'x','https://ycbirmgppwavorwudlrv.supabase.co','y',async()=>v));
+ await assert.rejects(provePreviewSession('not-a-uuid','x','https://ycbirmgppwavorwudlrv.supabase.co','y',async()=>{throw Error('unexpected network')}));
+ await assert.rejects(provePreviewSession(first,'x','https://example.invalid','y'));
+});
