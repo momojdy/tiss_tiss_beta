@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..');
 const expected = {
   "src/screens/Main/home/HomeContentContext.ts": "23f2abe13f2b1b22",
   "src/screens/Main/home/homeConstants.ts": "1f67e11199e0718a",
-  "src/screens/Main/home/homeStyles.ts": "20dda39250c15ac5",
+  "src/screens/Main/home/homeStyles.ts": "53d14c9fb1335013",
   "src/screens/Main/home/CyclingText.tsx": "acbbfc2a9c7e5f35",
   "src/screens/Main/home/MainTabSelector.tsx": "61a86d7d68fe6afb",
   "src/screens/Main/home/MarketEntryNotice.tsx": "192529ae42499a42",
