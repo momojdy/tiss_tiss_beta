@@ -23,11 +23,20 @@ export function useGoodiesDiscovery(scope:string|undefined,marketId:string|undef
   command.current=null;request.current=controller;tap.current=false;setOpening(false);
   const prev=chosen?.kind==='more'?chosen.previous:undefined;
   const start=channelClock(),current=()=>!controller.signal.aborted&&committed.current===key&&request.current===controller;
-  const timeout=setTimeout(()=>controller.abort(),10000);
+  // Enforce a UI deadline independently of whether the RPC honors AbortSignal.
+  // Release this exact request before aborting so a late result cannot replace
+  // the error state or clear a newer retry's controller.
+  const timeout=setTimeout(()=>{
+   if(!current())return;
+   request.current=null;
+   controller.abort();
+   setState({key,resource:{channel:'forYou',contextRevision:prev?.context?.contextRevision??'unavailable',status:'errorEmpty',error:discoveryFailure()}});
+  },10000);
   setState({key,resource:prev&&prev.context&&'page' in prev.resource?{channel:'forYou',contextRevision:prev.context.contextRevision,status:'loadingMore',page:prev.resource.page}:{channel:'forYou',contextRevision:'loading',status:'initialLoading'},context:prev?.context,cache:prev?.cache});
   void (async()=>{
    try{
     const context=prev?.context??await readGoodiesContext(goodiesDiscoveryRpc,marketId,controller.signal);
+    if(!current())return;
     const next=await readGoodiesPage(goodiesDiscoveryRpc,context,controller.signal,prev&&'page' in prev.resource?prev.resource.page:undefined);
     const page=prev&&'page' in prev.resource?mergeGoodiesPage(prev.resource.page,next):next;
     if(!page)throw discoveryFailure('CURSOR_EXPIRED',false);
@@ -36,7 +45,7 @@ export function useGoodiesDiscovery(scope:string|undefined,marketId:string|undef
     if(!cache)throw discoveryFailure();
     if(current())setState({key,resource,context,cache});
    }catch(error){
-    if(!current()&&!(committed.current===key&&request.current===controller&&controller.signal.aborted))return;
+    if(!current())return;
     const e=parseChannelError(error)??discoveryFailure();
     setState({key,resource:{channel:'forYou',contextRevision:prev?.context?.contextRevision??'unavailable',status:['AUTH_REQUIRED','FORBIDDEN','MARKET_UNAVAILABLE','CONTEXT_CHANGED','UNAVAILABLE','UPGRADE_REQUIRED'].includes(e.code)?'unavailable':'errorEmpty',error:e}});
    }finally{clearTimeout(timeout);if(request.current===controller)request.current=null;}
