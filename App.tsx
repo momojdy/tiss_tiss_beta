@@ -1,6 +1,7 @@
 import { signInWithGoogle } from './src/auth/googleSignIn';
 import * as WebBrowser from 'expo-web-browser';
 import { createAuthLinkConsumer } from './src/auth/authLinks';
+import { INTERNAL_GOODIES_PREVIEW_MODE, createPreviewModeTransport, synchronizePreviewMode } from './src/auth/goodiesPreviewMode';
 import {useUnreadSummary} from './src/shared/inbox/useUnreadSummary';
 import { useLoginShoppingMarket } from './src/screens/Main/home/useLoginShoppingMarket';
 import React, { useEffect, useRef, useState } from 'react';
@@ -137,7 +138,20 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   const authEpoch = useRef(0);
   const [shoppingOwner, setShoppingOwner] = useState<{ userId: string; key: string } | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [appMode, setAppMode] = useState<AppMode>('buyer');
+  const [appMode, setAppModeState] = useState<AppMode>('buyer');
+  // Opt-in internal build only. Every existing mode path shares this gate.
+  // Ordinary builds retain the original synchronous state update.
+  const previewModeSequence = useRef(0);
+  const [previewModeVersion, setPreviewModeVersion] = useState(0);
+  const [previewModeAck, setPreviewModeAck] = useState<{ version: number; error: boolean } | null>(null);
+  const previewModeQueue = useRef<Promise<void>>(Promise.resolve());
+  const invalidatePreviewMode = () => {
+    if (INTERNAL_GOODIES_PREVIEW_MODE) setPreviewModeVersion(++previewModeSequence.current);
+  };
+  const setAppMode = (mode: AppMode) => {
+    invalidatePreviewMode();
+    setAppModeState(mode);
+  };
   const shopping = useLoginShoppingMarket(authenticated ? shoppingOwner?.key ?? null : null, authenticated && appMode === 'buyer', authenticated ? shoppingOwner?.userId : undefined);
   const [goodiesPushNotice,setGoodiesPushNotice]=useState<Record<string,any>|null>(null);
   const [goodiesVendorActive,setGoodiesVendorActive]=useState(false);
@@ -244,6 +258,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!mounted) return;
       setShoppingOwner(previous => previous?.userId === session?.user.id ? previous : null);
+      if (_event === 'SIGNED_IN' || _event === 'SIGNED_OUT') invalidatePreviewMode();
       if (!session) {
         authEpoch.current += 1;
         setAuthenticated(false);
@@ -317,7 +332,37 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     if(destination.route==='messages'){setNotificationConversationId(destination.conversationId);setBuyerScreen('messages');return;}
     setGoodiesDiscoveryIntent(undefined);setGoodiesInitialRoute(destination.route==='orders'?'orders':'notifs');setBuyerScreen('goodies');
   });
+  useEffect(() => {
+    if (!INTERNAL_GOODIES_PREVIEW_MODE || !authenticated) return;
+    const version = previewModeVersion;
+    const epoch = authEpoch.current;
+    let active = true;
+    const current = () => active && epoch === authEpoch.current && version === previewModeSequence.current;
+    // Serialize transitions so an obsolete buyer request cannot complete after
+    // the newer business/courier acknowledgement. A failed CAS is not retried.
+    previewModeQueue.current = previewModeQueue.current.catch(() => undefined).then(async () => {
+      if (!current()) return;
+      const { data, error } = await supabase.auth.getSession();
+      const session = data.session;
+      if (error || !session || (appMode !== 'courier' && shoppingOwner?.userId !== session.user.id)) throw new Error('Internal preview session unavailable.');
+      if (!current()) return;
+      const call = createPreviewModeTransport(session.access_token, process.env.EXPO_PUBLIC_SUPABASE_URL ?? '', process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '');
+      const result = await synchronizePreviewMode(call, appMode, current);
+      if (!current() || result === 'obsolete') return;
+      const check = await supabase.auth.getSession();
+      if (!current()) return;
+      if (check.error || check.data.session?.access_token !== session.access_token) throw new Error('Internal preview session changed.');
+      setPreviewModeAck({ version, error: false });
+    }).catch(() => {
+      if (current()) setPreviewModeAck({ version, error: true });
+    });
+    return () => { active = false; };
+  }, [authenticated, appMode, previewModeVersion, shoppingOwner?.key]);
   if (!fontsLoaded || !authReady) return null;
+  if (INTERNAL_GOODIES_PREVIEW_MODE && authenticated) {
+    if (previewModeAck?.version !== previewModeVersion) return null;
+    if (previewModeAck.error) return <AppError title="Internal preview unavailable" error="The server could not confirm this workspace. Restart the test app and sign in again." />;
+  }
   if (authenticated && appMode === 'courier') {
     return <GoodiesCourierScreen onSignOut={async () => { const {error}=await signOutAccount(); if(error)throw error; setAuthenticated(false); setAppMode('buyer'); setScreen('auth'); setBuyerScreen('home'); }} />;
   }
