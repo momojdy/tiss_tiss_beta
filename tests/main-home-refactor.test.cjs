@@ -18,7 +18,7 @@ const expected = {
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "91ac5b899e37f192",
   "src/screens/Main/home/HomeFeed.tsx": "b7883e6937ac0654",
-  "src/screens/Main/mainHomeScreen.tsx": "68e0e1c9c4d29836",
+  "src/screens/Main/mainHomeScreen.tsx": "91caeb19b543ac39",
   "src/screens/Main/home/MarketCatalogue.ts": "aee42f3684d7412a",
   "src/screens/Main/home/ConnectedMarketEntry.tsx": "d2cd17f105ab51e1",
   "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",

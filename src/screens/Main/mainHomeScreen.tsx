@@ -1,6 +1,8 @@
 /** Wantiss Home — composition and existing host callbacks. */
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Animated, View } from 'react-native';
+import { Animated, Modal, View } from 'react-native';
+import { useGoodiesShortcut } from '../../lib/useGoodiesShortcut';
+import { GoodiesShortcutNotice } from '../../lib/GoodiesShortcutNotice';
 import { useNetInfo } from '@react-native-community/netinfo';
 import { StatusBar } from 'expo-status-bar';
 import { DEFAULT_HOME_CHANNEL, effectiveHomeChannel, selectHomeChannel, visibleHomeChannels, type HomeChannelSelection, type HomeChannelId } from '../../lib/homeChannelSelection';
@@ -25,9 +27,11 @@ import { homeScrollScope } from '../../lib/homeScrollMemory';
 import { HomeFeed } from './home/HomeFeed';
 import { BottomNav } from './home/BottomNav';
 
-export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,}:{onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void}){const network=useNetInfo();
+export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress:openGoodies,onGoodiesHistoryPress,goodiesEntryOwner,goodiesEntryScope,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,}:{onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesHistoryPress?:()=>void;goodiesEntryOwner?:string;goodiesEntryScope?:string;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void}){const network=useNetInfo();
   const offline=network.isConnected===false||network.isInternetReachable===false;
   const home=useHomeContent(loginMarket?.scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined,offline);
+  const shortcut=useGoodiesShortcut(goodiesEntryOwner,goodiesEntryScope,offline,openGoodies);
+  const onGoodiesPress=()=>{void shortcut.press();};
   const scope=loginMarket?.scope;
   const [channelSelection,setChannelSelection]=useState<HomeChannelSelection>({scope,channel:DEFAULT_HOME_CHANNEL});
   const order=home.copy.channel_order;
@@ -83,4 +87,7 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     </View>
     </View>
     <MarketEntryNotice visible={marketEntryOpen} onClose={()=>setMarketEntryOpen(false)} loginMarket={loginMarket} onMarketConfirmed={onMarketConfirmed} onMarketRetry={onMarketRetry} copy={home.copy}/>
+    <Modal transparent visible={shortcut.state!=='idle' && shortcut.state!=='allowed'} animationType="fade" onRequestClose={shortcut.close}>
+      <GoodiesShortcutNotice state={shortcut.state} copy={home.copy} onClose={shortcut.close} onRetry={onGoodiesPress} onHistory={onGoodiesHistoryPress ? ()=>{shortcut.close();onGoodiesHistoryPress();} : undefined}/>
+    </Modal>
     </HomeCtx.Provider>}

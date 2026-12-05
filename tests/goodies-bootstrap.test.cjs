@@ -3,7 +3,7 @@ const file='src/features/Goodies/GoodiesApp.tsx',ast=ts.createSourceFile(file,fs
 function render(route,error=false,options={}){let stateIndex=0;const S={accountId:'b',stack:[{r:route,u:1}],notifs:[],serverUnread:0,orders:[{id:'private-old-order'}],pf:{n:'private-old-account'},goodiesAccess:{status:'suspended',reason:'private-old-restriction'}};if(options.carousel&&options.hydrated)S.goodiesAccess={status:'active'};const tags=new Set();function find(n){if(ts.isJsxOpeningElement(n)||ts.isJsxSelfClosingElement(n))tags.add(n.tagName.getText(ast));ts.forEachChild(n,find);}find(declaration);const module={exports:{}};
  const context={module,exports:module.exports,React,Date,Platform:{OS:'android'},S,TABS:['home','cats','orders','cart'],NOCB:['addresses','orders','payments','checkout','profile'],FOOTED:['checkout'],useGoodies(){},useEffect(){},useMemo:fn=>fn(),useRef:initial=>({current:initial}),useState:initial=>{const index=stateIndex++;return[index===0?options.sheet||null:index===2?!!options.loaded:index===5?error:index===7?!!options.hydrated:initial,()=>{}];},useTheme:()=>({bg:'#fff',mut:'#333'}),useSafeAreaInsets:()=>({top:0,bottom:0}),reset:r=>S.stack=[{r,u:1}],push:(r,p)=>S.stack.push({r,p,u:2}),cur:()=>S.stack.at(-1),ui:{},label:(_id,text)=>text,tr:key=>key,PanResponder:{create:()=>({panHandlers:{}})},Animated:{Value:class{setValue(){}},View:'AnimatedView'},cnt:()=>1,totals:()=>({total:12345}),money:n=>'$'+n,A:{},...Object.fromEntries([...tags].filter(t=>!t.includes('.')).map(t=>[t,t]))};
  vm.runInNewContext(ts.transpileModule(declaration.getText(ast)+'\nmodule.exports=GoodiesApp;',{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}}).outputText,context);
- return module.exports({initialRoute:options.carousel?undefined:route});
+ return module.exports({initialRoute:options.carousel?undefined:route,onExit:options.carousel?()=>{}:undefined});
 }
 const elements=(node,out=[])=>{if(Array.isArray(node))node.forEach(n=>elements(n,out));else if(node&&typeof node==='object'){out.push(node);elements(node.props?.children,out);}return out;};
 const text=node=>Array.isArray(node)?node.map(text).join(' '):node&&typeof node==='object'?text(node.props?.children):typeof node==='string'?node:'';
@@ -31,7 +31,7 @@ test('restricted customers cannot open new Goodies shopping routes but retain hi
 });
 
 test('carousel entry has no branded loading screen and does not expose an unhydrated account',()=>{
- const tree=render('home',false,{carousel:true});assert.notEqual(tree.props.accessibilityRole,'progressbar');assert.doesNotMatch(text(tree),/Getting everything ready|Loading Goodies|private-old/);assert.ok(!elements(tree).some(e=>e.type==='Home'));
+ const tree=render('home',false,{carousel:true});assert.equal(tree.props.accessibilityRole,'progressbar');assert.ok(elements(tree).some(e=>e.type==='ActivityIndicator'));assert.ok(!elements(tree).some(e=>e.type==='Image'));assert.ok(elements(tree).some(e=>e.type==='Cta'&&e.props.label==='Back'));assert.doesNotMatch(text(tree),/Getting everything ready|Loading Goodies|private-old/);assert.ok(!elements(tree).some(e=>e.type==='Home'));
 });
 test('carousel entry displays Home as soon as owned local state is restored while remote loading continues',()=>{
  const tree=render('home',false,{carousel:true,hydrated:true});assert.ok(elements(tree).some(e=>e.type==='Home'));assert.doesNotMatch(text(tree),/Getting everything ready|Loading Goodies/);
@@ -45,3 +45,5 @@ test('ordinary account destinations are usable after owned local hydration witho
 test('the branded loading screen is confined to a shared-shop message destination',()=>{
  const tree=render('store:synthetic-shared-store');assert.equal(tree.props.accessibilityRole,'progressbar');assert.match(text(tree),/Opening store/);assert.ok(elements(tree).some(e=>e.type==='Image'));
 });
+
+test('carousel startup failure retains Back and Retry',()=>{const tree=render('home',true,{carousel:true});assert.ok(elements(tree).some(e=>e.type==='Cta'&&e.props.label==='Back'));assert.ok(elements(tree).some(e=>e.type==='Cta'&&e.props.label==='Try again'));});
