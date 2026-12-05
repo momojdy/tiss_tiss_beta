@@ -30,10 +30,38 @@ test('finishing background refresh does not reset a carousel user back to Home a
  const source=fs.readFileSync('src/features/Goodies/GoodiesApp.tsx','utf8'),app=ts.createSourceFile('GoodiesApp.tsx',source,99,true,ts.ScriptKind.TSX);let effect;
  function visit(n){if(ts.isCallExpression(n)&&n.expression.getText(app)==='useEffect'&&n.arguments[0]?.getText(app).includes('const contentReady = loadContent()'))effect=n.arguments[0].getText(app);ts.forEachChild(n,visit);}visit(app);assert.ok(effect);
  let finish;const remote=new Promise(resolve=>{finish=resolve;}),S={stack:[],orders:[]},resets=[],module={exports:{}};
- const context={module,S,embedded:true,catalogueEntry:false,initialRoute:undefined,Date,
+ const context={module,S,embedded:true,catalogueEntry:false,initialRoute:undefined,discoveryIntent:undefined,Date,AbortController,
   load:async ready=>{ready();await remote;},loadContent:async()=>{},loadBuilders:async()=>{},startGoodiesSync:()=>()=>{},
   reset:route=>{S.stack=[{r:route}];resets.push(route);},setGoodiesLoaded:()=>{},setStartupError:()=>{},setAccountHydrated:()=>{},
   AppState:{addEventListener:()=>({remove(){}})},setInterval:()=>1,clearInterval:()=>{}};
  vm.runInNewContext(compile('module.exports='+effect),context);module.exports();S.stack=[{r:'catlist',p:'groceries'}];finish();await tick();
  assert.equal(S.stack[0].r,'catlist');assert.equal(resets.length,1);
+});
+
+test('6.1 actual Goodies startup waits for catalogue, resolves original source route and fails closed on withdrawal or unmount',async()=>{
+ const source=fs.readFileSync('src/features/Goodies/GoodiesApp.tsx','utf8'),app=ts.createSourceFile('GoodiesApp.tsx',source,99,true,ts.ScriptKind.TSX);let effect;
+ function visit(n){if(ts.isCallExpression(n)&&n.expression.getText(app)==='useEffect'&&n.arguments[0]?.getText(app).includes('const contentReady = loadContent()'))effect=n.arguments[0].getText(app);ts.forEachChild(n,visit);}visit(app);assert.ok(effect);
+ for(const kind of ['product','merchant'])for(const outcome of ['valid','withdrawn','catalogError','unmount']){
+  let finish,resolveRoute;const remote=new Promise(resolve=>{finish=resolve;}),route=new Promise(resolve=>{resolveRoute=resolve;});
+  const S={stack:[],orders:[],accountId:'buyer',catalogError:''},resets=[],calls=[],module={exports:{}};
+  const intent={kind,sourceId:'fixture-source',contextRevision:'fixture-context',marketId:'fixture-market',sourceRevision:'fixture-revision'};
+  const context={module,S,embedded:true,catalogueEntry:true,initialRoute:undefined,discoveryIntent:intent,Date,AbortController,setTimeout,clearTimeout,
+   load:async ready=>{ready();await remote;},loadContent:async()=>{},loadBuilders:async()=>{},startGoodiesSync:()=>()=>{},
+   resolveGoodiesDestination:async(_rpc,request,signal)=>{assert.equal(request,intent);calls.push(['resolve',signal]);return route;},goodiesDiscoveryRpc:()=>{},
+   STB:{'original-store':{live:true}},require:name=>{assert.equal(name,'./store');return {IT:{'fixture-source':{s:'original-store',oos:false}}};},
+   A:{openProduct:id=>calls.push(['product',id])},push:(name,id)=>calls.push([name,id]),reset:routeName=>{S.stack=[{r:routeName}];resets.push(routeName);},
+   toast:msg=>calls.push(['toast',msg]),label:(_key,fallback)=>fallback,setGoodiesLoaded:loaded=>calls.push(['loaded',loaded]),setStartupError:()=>{},setAccountHydrated:()=>{},
+   AppState:{addEventListener:()=>({remove(){}})},setInterval:()=>1,clearInterval:()=>{}};
+  vm.runInNewContext(compile('module.exports='+effect),context);const cleanup=module.exports();
+  await tick();assert.equal(calls.some(c=>c[0]==='resolve'),false,'must wait for original catalogue');
+  if(outcome==='catalogError')S.catalogError='failed';finish();await tick();
+  if(outcome==='catalogError'){assert.equal(calls.some(c=>c[0]==='resolve'),false);assert.ok(calls.some(c=>c[0]==='toast'));cleanup();continue;}
+  assert.ok(calls.some(c=>c[0]==='resolve'));if(outcome==='withdrawn')context.STB['original-store'].live=false;
+  if(outcome==='unmount'){cleanup();assert.equal(calls.find(c=>c[0]==='resolve')[1].aborted,true);}
+  resolveRoute({kind,sourceId:'fixture-source',storeId:'original-store'});await tick();
+  const opened=calls.filter(c=>c[0]==='product'||c[0]==='store');
+  if(outcome==='valid')assert.deepEqual(opened,[[kind==='product'?'product':'store',kind==='product'?'fixture-source':'original-store']]);else assert.equal(opened.length,0);
+  if(outcome==='withdrawn')assert.ok(calls.some(c=>c[0]==='toast'));
+  if(outcome!=='unmount')cleanup();
+ }
 });

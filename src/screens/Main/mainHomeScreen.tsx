@@ -5,6 +5,10 @@ import { useNetInfo } from '@react-native-community/netinfo';
 import { StatusBar } from 'expo-status-bar';
 import { DEFAULT_HOME_CHANNEL, effectiveHomeChannel, selectHomeChannel, visibleHomeChannels, type HomeChannelSelection, type HomeChannelId } from '../../lib/homeChannelSelection';
 import { useChannelContent } from '../../lib/useChannelContent';
+import { useGoodiesDiscovery } from '../../lib/useGoodiesDiscovery';
+import { GoodiesDiscoveryCards } from '../../lib/GoodiesDiscoveryCards';
+import { canShowHomeResults,selectHomeVisualState } from '../../lib/homeStatePresentation';
+import type {GoodiesDiscoveryIntent} from '../../lib/homeGoodiesDiscovery';
 import { useHomeContent } from '../../lib/useHomeContent';
 import { HomeCtx } from './home/HomeContentContext';
 import { MainTabSelector } from './home/MainTabSelector';
@@ -21,7 +25,7 @@ import { homeScrollScope } from '../../lib/homeScrollMemory';
 import { HomeFeed } from './home/HomeFeed';
 import { BottomNav } from './home/BottomNav';
 
-export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress,onWoulibPress,onStayzPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,}:{onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void}){const network=useNetInfo();
+export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,}:{onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void}){const network=useNetInfo();
   const offline=network.isConnected===false||network.isInternetReachable===false;
   const home=useHomeContent(loginMarket?.scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined,offline);
   const scope=loginMarket?.scope;
@@ -31,6 +35,12 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
   useLayoutEffect(()=>{setChannelSelection(previous=>selectHomeChannel(previous,scope,channel,order));},[scope,channel,order]);
   // Own the cache above the keyed scroll body: channel switches must not destroy it.
   const channelController=useChannelContent(channel,{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined,offline,navigationRevision:order});
+  const marketId=loginMarket?.status==='ready'?loginMarket.marketId:undefined;
+  const goodies=useGoodiesDiscovery(scope,marketId,channel==='forYou'&&!offline&&!!onGoodiesDiscoveryPress,onGoodiesDiscoveryPress);
+  const activeController=channel==='forYou'&&onGoodiesDiscoveryPress?goodies:channelController;
+  const visual=selectHomeVisualState(activeController.resource,{marketStatus:loginMarket?.status,marketId,offline,presentationStatus:home.presentationStatus});
+  const goodPage='page' in goodies.resource?goodies.resource.page:undefined;
+  const goodCards=channel==='forYou'&&goodPage&&canShowHomeResults(visual)&&(goodPage.entries.length||goodPage.hasMore)?<GoodiesDiscoveryCards entries={goodPage.entries} copy={home.copy} onOpen={goodies.open} onMore={goodies.loadMore} onRefresh={goodies.refresh} busy={goodies.retryBlocked}/>:undefined;
   const onChannelPress=(id:HomeChannelId)=>setChannelSelection(previous=>selectHomeChannel(previous,scope,id,order));
   const[scrollLocked,setScrollLocked]=useState(false),p=useRef(new Animated.Value(0)).current;
   const [marketEntryOpen,setMarketEntryOpen]=useState(false);
@@ -63,7 +73,7 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     {home.eligibility?.banner?<View style={{marginHorizontal:6,marginTop:6}}>
     <MainPromoBanner/>
     </View>:<HomeNeutralBanner copy={home.copy}/>}
-    <HomeFeed channel={channel} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} resource={channelController.resource} onRetryChannel={channelController.retry} onRefreshChannel={channelController.refresh} retryBlocked={channelController.retryBlocked} marketStatus={loginMarket?.status} offline={offline} presentationStatus={home.presentationStatus} onRetryPresentation={home.retryPresentation} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={visibleHomeChannels(order).some(row=>row.id==='forYou')?()=>onChannelPress('forYou'):undefined}/>
+    <HomeFeed channel={channel} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} resource={activeController.resource} onRetryChannel={activeController.retry} onRefreshChannel={activeController.refresh} retryBlocked={activeController.retryBlocked} children={goodCards} marketStatus={loginMarket?.status} offline={offline} presentationStatus={home.presentationStatus} onRetryPresentation={home.retryPresentation} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={visibleHomeChannels(order).some(row=>row.id==='forYou')?()=>onChannelPress('forYou'):undefined}/>
     </HomeChannelScrollView>
     <View pointerEvents="box-none" style={{position:'absolute',left:8,right:23,bottom:102,height:40}}>
     {home.eligibility?.popup?<MainPromoPopup/>:null}

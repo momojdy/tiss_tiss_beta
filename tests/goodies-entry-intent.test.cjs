@@ -13,8 +13,8 @@ test('a shared-shop entry is consumed once without changing the destination of t
 test('the real carousel handler clears stale shop destinations while message shop buttons retain their destination',()=>{
  const file='App.tsx',ast=ts.createSourceFile(file,fs.readFileSync(file,'utf8'),99,true,ts.ScriptKind.TSX),handlers=[];
  function visit(n){if(ts.isJsxAttribute(n)&&['onGoodiesPress','onOpenShop','onInitialRouteConsumed'].includes(n.name.getText(ast))&&ts.isJsxExpression(n.initializer))handlers.push({name:n.name.getText(ast),owner:n.parent.parent.tagName.getText(ast),source:n.initializer.expression.getText(ast)});ts.forEachChild(n,visit);}visit(ast);
- let route='store:previous-shop',screen='home';const run=(handler,...args)=>{const module={exports:{}};vm.runInNewContext(compile('module.exports='+handler.source),{module,setGoodiesInitialRoute:value=>route=value,setBuyerScreen:value=>screen=value});module.exports(...args);};
- const carousel=handlers.find(h=>h.name==='onGoodiesPress');assert.ok(carousel);run(carousel);assert.equal(route,undefined);assert.equal(screen,'goodies');
+ let route='store:previous-shop',screen='home',discovery={stale:true};const run=(handler,...args)=>{const module={exports:{}};vm.runInNewContext(compile('module.exports='+handler.source),{module,setGoodiesInitialRoute:value=>route=value,setGoodiesDiscoveryIntent:value=>discovery=value,setBuyerScreen:value=>screen=value});module.exports(...args);};
+ const carousel=handlers.find(h=>h.name==='onGoodiesPress');assert.ok(carousel);run(carousel);assert.equal(route,undefined);assert.equal(screen,'goodies');assert.equal(discovery,undefined);
  const shops=handlers.filter(h=>h.name==='onOpenShop'&&['MessagesScreen','MessageHubScreen'].includes(h.owner));assert.equal(shops.length,2);for(const shop of shops){run(shop,'shared-shop');assert.equal(route,'store:shared-shop');}
  const consume=handlers.find(h=>h.name==='onInitialRouteConsumed');assert.ok(consume);run(consume);assert.equal(route,undefined);
 });
