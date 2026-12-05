@@ -1,7 +1,15 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),screen=fs.readFileSync(path.join(root,'src/screens/Rideza/RidezaHomeScreen.tsx'),'utf8'),data=fs.readFileSync(path.join(root,'src/screens/Rideza/previewData.ts'),'utf8'),app=fs.readFileSync(path.join(root,'App.tsx'),'utf8'),home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');
 assert.match(app,/onRidezaPress=\{__DEV__ \? \(\) => setBuyerScreen\('rideza'\)/);
-assert.match(home,/if\(label==='Rideza'\)onRidezaPress\?\.\(\)/);
+assert.match(home,/rideza:onRidezaPress/);
+const shortcutSource=fs.readFileSync(path.join(root,'src/lib/homeFeatureShortcuts.ts'),'utf8'),ts=require('typescript'),shortcutModule={exports:{}};
+new Function('module','exports',ts.transpileModule(shortcutSource,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(shortcutModule,shortcutModule.exports);
+const {dispatchHomeFeatureShortcut,shortcutByLabel}=shortcutModule.exports;
+assert.equal(shortcutByLabel('Rideza').feature,'rideza');assert.equal(shortcutByLabel('Rideza').boundary,'development');
+let opened=0,notices=0;const cb={rideza:()=>opened++};
+assert.equal(dispatchHomeFeatureShortcut('Rideza',false,cb,()=>notices++),'unavailable');
+assert.equal(dispatchHomeFeatureShortcut('Rideza',true,cb,()=>notices++),'opened');
+assert.equal(opened,1);assert.equal(notices,1);
 assert.match(app,/buyerScreen === 'rideza'[\s\S]*?if \(!__DEV__\)/);
 for(const name of ['Browse by category','Available near you','Recommended for you','Deals & offers','Browse models','Rental companies','Your vehicle','Benefits','More to discover','Recently viewed']) assert.ok(screen.includes(name),name);
 assert.match(screen,/borderRadius:7,backgroundColor:'#f7f8fa',borderWidth:\.5/);
