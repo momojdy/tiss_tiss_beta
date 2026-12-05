@@ -1,6 +1,6 @@
 // Isolated test entry, used only by the disposable CI web export. No authenticated data or network.
 import React,{useRef,useState} from 'react';
-import {Animated,Text,View} from 'react-native';
+import {Animated,Pressable,Text,View} from 'react-native';
 import {registerRootComponent} from 'expo';
 import {HomeCtx} from './src/screens/Main/home/HomeContentContext';
 import {SearchBar} from './src/screens/Main/home/SearchBar';
@@ -13,7 +13,7 @@ import {HomeChannelScrollView} from './src/lib/HomeChannelScrollView';
 import {HomeNeutralBanner,HomeNeutralTeaser,HomeStateSurface} from './src/lib/HomeStateSurface';
 import {DEFAULT_HOME_CONTENT} from './src/lib/wantissHomeContent';
 import {homeChannelLabelKey,type HomeChannelId} from './src/lib/homeChannelSelection';
-function Fixture(){
+function HomeFixture({onFeaturePress}:{onFeaturePress?:()=>void}){
  const [channel,setChannel]=useState<HomeChannelId>('forYou'),[locked,setLocked]=useState(false),[presses,setPresses]=useState(0);
  const p=useRef(new Animated.Value(0)).current,copy=DEFAULT_HOME_CONTENT.copy;
  const live=typeof window!=='undefined'&&new URLSearchParams(window.location.search).has('livePromo');
@@ -21,11 +21,16 @@ function Fixture(){
  <MainTabSelector channel={channel} onChannelPress={setChannel} onLocationPress={()=>{}}/>
  {typeof window!=='undefined'&&new URLSearchParams(window.location.search).has('search')?<View style={{paddingHorizontal:12,marginTop:8}}><SearchBar/></View>:null}
  <HomeChannelScrollView scope="isolated-browser-fixture" channel={channel} scrollEnabled={!locked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:105}}>
- <HomeCarouselStage carousel={<MainDragCarousel p={p} onDragActive={setLocked} onCategoryPress={()=>setPresses(n=>n+1)}/>} teaser={live?<TeaserRow p={p}/>:<HomeNeutralTeaser p={p} copy={copy}/>}/>
+ <HomeCarouselStage carousel={<MainDragCarousel p={p} onDragActive={setLocked} onCategoryPress={()=>{setPresses(n=>n+1);onFeaturePress?.();}}/>} teaser={live?<TeaserRow p={p}/>:<HomeNeutralTeaser p={p} copy={copy}/>}/>
  {live?<View style={{marginHorizontal:6,marginTop:6}}><MainPromoBanner/></View>:<HomeNeutralBanner copy={copy}/>}
  <HomeStateSurface state="pending" copy={copy} channelLabel={copy[homeChannelLabelKey(channel)]}/>
  </HomeChannelScrollView>
  <View style={{height:30}}><Text testID="gesture-fixture-status">{channel+'|'+String(locked)+'|'+presses}</Text></View>
  </View></HomeCtx.Provider>;
+}
+function Fixture(){
+ const [feature,setFeature]=useState(false);
+ const remount=typeof window!=='undefined'&&new URLSearchParams(window.location.search).has('remount');
+ return feature?<View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Pressable accessibilityRole="button" testID="gesture-fixture-back" onPress={()=>setFeature(false)}><Text>Return to test Home</Text></Pressable></View>:<HomeFixture onFeaturePress={remount?()=>setFeature(true):undefined}/>;
 }
 registerRootComponent(Fixture);

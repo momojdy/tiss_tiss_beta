@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=fs.realpathSync(process.argv[2]),out=process.argv[3];fs.mkdirSync(out,{recursive:true});
 const types={'.js':'application/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.ttf':'font/ttf','.woff2':'font/woff2','.png':'image/png','.svg':'image/svg+xml'};
 const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(f!==root&&!f.startsWith(root+path.sep))return res.writeHead(403).end();if(f===root)f=path.join(root,'index.html');if(!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);});
-const report={promoAnchors:[],scope:'Isolated actual React Native Web components; independent search and gesture pages; not installed native-device or live-auth acceptance',viewports:[],errors:[]};let browser;
+const report={promoAnchors:[],remounts:[],scope:'Isolated actual React Native Web components; independent search and gesture pages; not installed native-device or live-auth acceptance',viewports:[],errors:[]};let browser;
 // Sample actual rendered browser frames during both drag and settlement.
 async function checkAnchoredSwipe(page,action,expectedHeight,variant,width){
  const baseline=await page.evaluate(()=>{
@@ -87,6 +87,24 @@ async function checkAnchoredSwipe(page,action,expectedHeight,variant,width){
   await checkAnchoredSwipe(livePage,()=>liveSwipe(125),88,'live',width);
   await livePage.screenshot({path:path.join(out,'live-collapsed-'+width+'.png')});
   await livePage.close();
+  // Real touch/tap transitions unmount the whole Home, as the App host does when opening a feature.
+  const remountPage=await browser.newPage({viewport:{width,height:852},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+  remountPage.on('pageerror',e=>report.errors.push(String(e)));await remountPage.route('**/*',r=>{const u=r.request().url();return u.startsWith(url+'/')||u.startsWith('data:')?r.continue():r.abort()});
+  await remountPage.goto(url+'/?remount=1',{waitUntil:'domcontentloaded'});
+  const remountSession=await remountPage.context().newCDPSession(remountPage),remountCarousel=remountPage.getByTestId('home-category-carousel');
+  for(let cycle=0;cycle<3;cycle++){
+   await remountCarousel.waitFor({timeout:45000});await remountPage.evaluate(()=>document.fonts.ready);assert.equal(Math.round(await remountCarousel.evaluate(e=>e.getBoundingClientRect().height)),88);
+   const rect=await remountCarousel.boundingBox(),x=Math.floor(rect.x+rect.width*.75),y=Math.floor(rect.y+35);
+   assert.ok(await remountPage.evaluate(({x,y})=>document.querySelector('[data-testid="home-category-carousel"]').contains(document.elementFromPoint(x,y)),{x,y}));
+   await checkAnchoredSwipe(remountPage,async()=>{await remountSession.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});for(let k=1;k<=12;k++){await remountSession.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-125*k/12,y,id:1}]});await remountPage.waitForTimeout(35);}await remountSession.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});},244,'remount-'+cycle,width);
+   assert.equal(await remountPage.getByTestId('gesture-fixture-status').textContent(),'forYou|false|0');
+   const name=['Habita','Rideza','Bidz'][cycle];await remountPage.getByRole('button',{name,exact:true}).tap();
+   await remountPage.getByTestId('gesture-fixture-back').waitFor();await remountCarousel.waitFor({state:'detached'});
+   await remountPage.getByTestId('gesture-fixture-back').tap();await remountCarousel.waitFor();
+   assert.equal(Math.round(await remountCarousel.evaluate(e=>e.getBoundingClientRect().height)),88);
+   report.remounts.push({width,cycle:cycle+1,feature:name,expandedHeight:244,returnedHeight:88,status:'PASS'});
+  }
+  await remountPage.close();
  }
  assert.deepEqual(report.errors,[]);report.status='PASS';console.log(JSON.stringify(report,null,2));
 })().catch(e=>{report.status='FAIL';report.error=String(e.stack||e);console.error(e);process.exitCode=1}).finally(async()=>{fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));if(browser)await browser.close();server.closeAllConnections();server.close();});
