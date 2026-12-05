@@ -11,7 +11,7 @@ const expected = {
   "src/screens/Main/home/CyclingText.tsx": "acbbfc2a9c7e5f35",
   "src/screens/Main/home/MainTabSelector.tsx": "61a86d7d68fe6afb",
   "src/screens/Main/home/MarketEntryNotice.tsx": "192529ae42499a42",
-  "src/screens/Main/home/SearchBar.tsx": "249f90969f792fa0",
+  "src/screens/Main/home/SearchBar.tsx": "941f034de56b5077",
   "src/screens/Main/home/MainDragCarousel.tsx": "f8f5e6995f3e39aa",
   "src/screens/Main/home/TeaserRow.tsx": "2c6a0a4284a373e9",
   "src/screens/Main/home/MainPromoBanner.tsx": "6dede2f179cdde5f",

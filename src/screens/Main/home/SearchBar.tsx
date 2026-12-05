@@ -26,5 +26,5 @@ export function SearchBar(){const{copy:h}=useHome();
   return <HomeSearchInput copy={h} slogan={<SloganCarousel/>}
     scan={<MaterialCommunityIcons name="line-scan" size={30} color={MAGENTA}/>}
     camera={<MaterialCommunityIcons name="camera-outline" size={25} color="rgba(136,136,142,0.635)"/>}
-    barStyle={s.search} inputStyle={s.searchInput} buttonStyle={s.searchBtn} buttonTextStyle={s.searchBtnText}/>;
+    barStyle={s.search} inputStyle={[s.searchInput,{fontStyle:'normal'}]} buttonStyle={s.searchBtn} buttonTextStyle={s.searchBtnText}/>;
 }

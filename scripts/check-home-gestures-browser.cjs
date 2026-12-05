@@ -19,6 +19,18 @@ const report={scope:'Isolated actual React Native Web components; not installed 
   const state=()=>status.textContent(),height=()=>carousel.evaluate(e=>e.getBoundingClientRect().height),top=()=>body.evaluate(e=>e.scrollTop);
   const select=async(id)=>{await page.getByTestId('home-channel-'+id).click();await page.waitForFunction(id=>document.querySelector('[data-testid="gesture-fixture-status"]').textContent.startsWith(id+'|'),id);await settle();};
   assert.equal(await state(),'forYou|false|0');assert.equal(Math.round(await height()),88);
+  const input=page.getByTestId('home-search-input'),submit=page.getByTestId('home-search-submit'),unavailable=page.getByTestId('home-search-unavailable');
+  await input.waitFor();await submit.waitFor();
+  const inputBox=await input.boundingBox(),submitBox=await submit.boundingBox();
+  assert.ok(inputBox.width>50&&inputBox.x>=0&&inputBox.x+inputBox.width<=submitBox.x,'search input fits before button at '+width);
+  assert.ok(submitBox.x+submitBox.width<=width,'search button stays on screen at '+width);
+  await submit.click();await page.waitForFunction(()=>document.activeElement?.getAttribute('data-testid')==='home-search-input');
+  await input.fill('   ');await input.press('Enter');assert.equal(await unavailable.count(),0);
+  await page.waitForFunction(()=>document.activeElement?.getAttribute('data-testid')==='home-search-input');
+  await input.fill('café 餐');await input.press('Enter');await unavailable.waitFor();
+  assert.equal(await input.inputValue(),'café 餐');await page.waitForFunction(()=>document.activeElement?.getAttribute('data-testid')!=='home-search-input');
+  await input.fill('another');await unavailable.waitFor({state:'detached'});await submit.click();await unavailable.waitFor();assert.equal(await input.inputValue(),'another');
+  await input.fill('');await unavailable.waitFor({state:'detached'});await input.blur();
   await page.screenshot({path:path.join(out,'initial-'+width+'.png')});
   const tb=await tabs.boundingBox();await swipe(Math.floor(tb.x+tb.width-20),Math.floor(tb.y+tb.height-20),-Math.min(180,tb.width-45),0);await settle();
   const horizontal=await tabs.evaluate(e=>e.scrollLeft);assert.ok(horizontal>20,'header swipe must actually scroll horizontally at '+width);assert.equal(await state(),'forYou|false|0');assert.equal(Math.round(await height()),88);
@@ -33,7 +45,7 @@ const report={scope:'Isolated actual React Native Web components; not installed 
   await select('categories');assert.ok(Math.abs((await top())-saved)<12,'categories offset restored');
   await select('forYou');assert.ok(Math.abs((await top())-second)<12,'For you offset restored');
   await select('flash');await select('favs');await select('live');assert.equal(await state(),'live|false|0');
-  report.viewports.push({width,headerScroll:horizontal,categoryOffset:saved,forYouOffset:second,expandedHeight:244,collapsedHeight:88,status:'PASS'});await page.screenshot({path:path.join(out,'final-'+width+'.png')});await page.close();
+  report.viewports.push({width,headerScroll:horizontal,categoryOffset:saved,forYouOffset:second,expandedHeight:244,collapsedHeight:88,searchInputWidth:inputBox.width,searchKeyboardAndButton:'PASS',status:'PASS'});await page.screenshot({path:path.join(out,'final-'+width+'.png')});await page.close();
  }
  assert.deepEqual(report.errors,[]);report.status='PASS';console.log(JSON.stringify(report,null,2));
 })().catch(e=>{report.status='FAIL';report.error=String(e.stack||e);console.error(e);process.exitCode=1}).finally(async()=>{fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));if(browser)await browser.close();server.closeAllConnections();server.close();});
