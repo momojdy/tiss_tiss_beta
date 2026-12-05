@@ -24,8 +24,7 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact})
    point=await evaluate(`(()=>{const root=document.querySelector(${JSON.stringify(scope)});if(!root)return null;const label=${JSON.stringify(label)};const candidates=[...root.querySelectorAll('button,[role=button],[role=tab],[tabindex="0"],[data-testid]')].filter(e=>e.getAttribute('data-testid')===label||e.getAttribute('aria-label')===label||((e.matches('button,[role=button],[role=tab],[tabindex="0"]'))&&(e.innerText?.trim()===label||[...e.querySelectorAll('*')].some(c=>!c.children.length&&c.textContent?.trim()===label))));const rank=e=>e.getAttribute('data-testid')===label?0:e.getAttribute('aria-label')===label?1:2;candidates.sort((a,b)=>rank(a)-rank(b)||(a.innerText?.length||0)-(b.innerText?.length||0));for(const e of candidates){if(e.closest('[aria-hidden="true"]')||e.getAttribute('aria-disabled')==='true'||e.disabled)continue;let r=e.getBoundingClientRect();if(!r.width||!r.height)continue;let x=r.x+r.width/2,y=r.y+r.height/2;if(x<0||x>=innerWidth||y<0||y>=innerHeight){e.scrollIntoView({block:'center',inline:'center',behavior:'instant'});r=e.getBoundingClientRect();x=r.x+r.width/2;y=r.y+r.height/2;}if(x<0||x>=innerWidth||y<0||y>=innerHeight)continue;const hit=document.elementFromPoint(x,y);if(hit&&(hit===e||e.contains(hit)))return {x,y};}return null;})()`);
    return !!point;
   },'Visible hittable control not found: '+label+' in '+scope).catch(async error=>{const diagnostic=await evaluate(`(()=>{const root=document.querySelector(${JSON.stringify(scope)});const label=${JSON.stringify(label)};const e=[...(root?.querySelectorAll('[data-testid],[aria-label]')||[])].find(n=>n.getAttribute('data-testid')===label||n.getAttribute('aria-label')===label);if(!e)return {missing:true};const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;const hit=document.elementFromPoint(x,y);const identify=n=>n?{tag:n.tagName,testID:n.closest('[data-testid]')?.getAttribute('data-testid')||null,role:n.getAttribute('role'),pointerEvents:getComputedStyle(n).pointerEvents,zIndex:getComputedStyle(n).zIndex}:null;return {rect:{x:r.x,y:r.y,width:r.width,height:r.height},viewport:{width:innerWidth,height:innerHeight},hidden:!!e.closest('[aria-hidden="true"]'),target:identify(e),hit:identify(hit)};})()`);throw Error(error.message+'; pointer diagnostic: '+JSON.stringify(diagnostic));});
-  await cdp('Input.dispatchMouseEvent',{type:'mouseMoved',...point});
-  await cdp('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...point});await cdp('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point});
+  await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...point,id:1}]});await delay(50);await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  }
  async function fill(sel,value){
   await wait(()=>visible(sel),'Input did not become visible: '+sel);
@@ -73,26 +72,37 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact})
   });
   const target=await cdp('Target.createTarget',{url:'about:blank'},null);sessionId=(await cdp('Target.attachToTarget',{targetId:target.targetId,flatten:true},null)).sessionId;
   await cdp('Runtime.enable');await cdp('Page.enable');await cdp('Network.enable');await cdp('Network.setBlockedURLs',{urls:['wss://*','ws://ycbirmgppwavorwudlrv.supabase.co/*']});await cdp('Fetch.enable',{patterns:[{urlPattern:'*'}]});await cdp('Emulation.setDeviceMetricsOverride',{width:393,height:852,deviceScaleFactor:1,mobile:true});
+  // Match the isolated gesture acceptance environment: a mobile touch device from first page load.
+  // Do not toggle device emulation between route transitions; RN Web responder state must see one consistent input modality.
+  await cdp('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
   await cdp('Page.navigate',{url:origin});
   await scenario('Real exported customer login authenticates through the isolated local backend',async()=>{await wait(()=>evaluate('Boolean(document.querySelector("input[type=password]"))'),'Sign-in page did not mount');await fill('input[placeholder="Email"]',actors.customer.email);await fill('input[type=password]',actors.customer.password);await press('Sign in');await wait(async()=>!(await evaluate('Boolean(document.querySelector("input[type=password]"))')),'Customer login did not complete');assert.ok(evidence.localBackendRequests>0);});
   // V3 routes to the original screens. Exercise the actual authenticated export; fixture flag must be absent.
   const carouselHeight=()=>evaluate('document.querySelector(\'[data-testid="home-category-carousel"]\')?.getBoundingClientRect().height||0');
   async function settleCarousel(expanded){
    await wait(async()=>await carouselHeight()>0,'Main carousel not ready');
-   const target=expanded?244:88;
+   const target=expanded?244:88,sel=selector('home-category-carousel'),diagnostics=[];
    for(let attempt=0;attempt<3;attempt++){
     if(Math.abs(await carouselHeight()-target)<2)return;
-    await evaluate(`document.querySelector('[data-testid="home-category-carousel"]').scrollIntoView({block:'center'})`);
-    await delay(160);
-    const rect=await evaluate(`(()=>{const e=document.querySelector('[data-testid="home-category-carousel"]');const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width};})()`);
-    await cdp('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});await delay(100);
-    const dx=expanded?-125:125,x=Math.floor(rect.x+rect.width*(expanded?.75:.25)),y=Math.floor(rect.y+35);
-    await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
-    for(let k=1;k<=12;k++){await cdp('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*k/12,y}]});await delay(35);}
+    // Return the actual scrollable Home body to its visible first row, never set the animated value.
+    await evaluate(`document.querySelector(${JSON.stringify(sel)}).scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})`);
+    let point=null;
+    await wait(async()=>{
+     point=await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e||e.closest('[aria-hidden="true"]'))return null;const r=e.getBoundingClientRect(),dx=${expanded?-125:125};for(const yOffset of [35,42,26]){const x=Math.floor(r.x+r.width*(dx<0?.75:.25)),y=Math.floor(r.y+yOffset),hit=document.elementFromPoint(x,y);if(x+dx>0&&x+dx<innerWidth&&y>0&&y<innerHeight&&hit&&e.contains(hit))return{x,y,dx,rect:{x:r.x,y:r.y,width:r.width,height:r.height},hit:hit.closest('[aria-label]')?.getAttribute('aria-label')||hit.tagName};}return null;})()`);
+     return !!point;
+    },'Carousel first row is not hittable');
+    await delay(100);
+    const initial=await carouselHeight();
+    // Record touch delivery and measured animation progress in this isolated browser only.
+    await evaluate(`(()=>{window.__phase4TouchTrace=[];const e=document.querySelector(${JSON.stringify(sel)});window.__phase4TouchCleanup?.();const trace=ev=>{if(window.__phase4TouchTrace.length<40)window.__phase4TouchTrace.push({type:ev.type,target:ev.target?.closest?.('[data-testid]')?.getAttribute('data-testid')||null,touches:ev.touches?.length,height:Math.round(e.getBoundingClientRect().height)});};const types=['touchstart','touchmove','touchend','touchcancel'];for(const type of types)document.addEventListener(type,trace,{capture:true,passive:true});window.__phase4TouchCleanup=()=>{for(const type of types)document.removeEventListener(type,trace,true);};})()`);
+    const samples=[];
+    await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:point.x,y:point.y,id:1}]});
+    for(let k=1;k<=12;k++){await cdp('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.x+point.dx*k/12,y:point.y,id:1}]});await delay(35);if(k===4||k===8||k===12)samples.push(await carouselHeight());}
     await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await delay(750);
-    await cdp('Emulation.setTouchEmulationEnabled',{enabled:false});
+    diagnostics.push({attempt:attempt+1,initial,point,samples,final:await carouselHeight(),events:await evaluate('(()=>{const events=window.__phase4TouchTrace||[];window.__phase4TouchCleanup?.();return events;})()')});
+    if(Math.abs(await carouselHeight()-target)<2){(evidence.carousel??=[]).push({target,attempts:diagnostics});return;}
    }
-   assert.ok(Math.abs(await carouselHeight()-target)<2,'Carousel did not settle to '+target);
+   throw Error('Carousel did not settle to '+target+'; measured touch evidence: '+JSON.stringify(diagnostics));
   }
   const sourceState=(body,scope)=>wait(async()=>{const t=await scopeText(scope);return t.includes(body)||t.includes('You’re offline')||t.includes('Could not check connection')||t.includes('Couldn’t load');},'Explicit source state did not appear in '+scope);
   const opened=sel=>wait(()=>visible(sel),'Expected visible screen or panel: '+sel);
