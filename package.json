@@ -70,6 +70,7 @@
   },
   "scripts": {
     "start": "expo start",
+    "start:goodies-internal": "node scripts/start-goodies-internal.cjs",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
@@ -89,7 +90,7 @@
     "sync:konsoliss-preview": "node scripts/sync-konsoliss-preview.cjs",
     "check:konsoliss-preview": "node scripts/sync-konsoliss-preview.cjs --check",
     "test:services": "node --experimental-strip-types tests/services-preview.test.mjs",
-    "test:auth": "node tests/auth-transport.test.cjs && node tests/auth-routing.test.cjs && node tests/auth-google.test.cjs && node tests/goodies-preview-mode.test.cjs"
+    "test:auth": "node tests/auth-transport.test.cjs && node tests/auth-routing.test.cjs && node tests/auth-google.test.cjs && node tests/goodies-preview-mode.test.cjs && node tests/goodies-internal-launcher.test.cjs"
   },
   "private": true,
   "engines": {
