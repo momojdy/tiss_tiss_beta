@@ -517,7 +517,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
               onPress={() => setMenuSection('options')} hitSlop={4}
               style={({pressed}) => [styles.heroHeaderButton, styles.heroHeaderDots, showStickyTabs && styles.heroHeaderButtonPlain, pressed && styles.pressed]}>
               {QUICK_MENU_DOT_SIZES.map(size => <View key={size} pointerEvents="none"
-                style={{width: size / 2, height: size / 2, borderRadius: size / 4, backgroundColor: headerInk}}/>)}
+                style={{width: size, height: size, borderRadius: size / 2, backgroundColor: headerInk}}/>)}
             </Pressable>
           </View>
         </View>
