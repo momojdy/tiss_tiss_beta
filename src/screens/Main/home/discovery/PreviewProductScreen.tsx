@@ -277,11 +277,11 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
           </View>
 
           <View style={styles.fineDivider} />
-          <Pressable testID="preview-compare-sellers" accessibilityRole="button" accessibilityLabel={`Compare ${sellerOffers.length} demo sellers for ${product.title}`}
+          <Pressable testID="preview-compare-sellers" accessibilityRole="button" accessibilityLabel={`Compare merchant offers for ${product.title}`}
             onPress={() => actions.onCompareOffers(product.id)} style={styles.infoRow}>
             <Ionicons name="storefront-outline" size={18} color={colors.ink} />
             <View style={styles.flex}><Copy style={styles.rowTitle}>Other sellers · compare offers</Copy>
-              <Copy style={styles.rowDetail}>{sellerOffers.length} demo sellers · from {formatPreviewPrice(cheapestOffer)}</Copy></View>
+              <Copy style={styles.rowDetail}>Different merchants · from {formatPreviewPrice(cheapestOffer)}</Copy></View>
             <Ionicons name="chevron-forward" size={16} color={colors.muted} />
           </Pressable>
           <View style={styles.insetDivider} />

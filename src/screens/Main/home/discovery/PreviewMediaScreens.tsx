@@ -1,10 +1,12 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, AppState, FlatList, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PREVIEW_PRODUCTS, getPreviewProduct } from './previewCatalog';
 import {getPreviewImmersiveEntries, getPreviewPanoramaLayout, type PreviewImmersiveEntry} from './previewImmersiveFeed';
 import {PreviewMerchantHeader, PreviewMerchantMenu, type MerchantMenuSection} from './PreviewMerchantControls';
+import {FloatingQuickMenuButton} from '../../../../shared/quickMenu/FloatingQuickMenuButton';
+import {ThinMenuIcon} from '../../../../shared/quickMenu/ThinMenuIcon';
 import {usePreviewOverlayBack} from './PreviewNavigationContext';
 import { PreviewImage, PreviewHeader } from './PreviewPrimitives';
 import { formatPreviewPrice, type PreviewProduct } from './previewTypes';
@@ -12,6 +14,7 @@ import { formatPreviewPrice, type PreviewProduct } from './previewTypes';
 type DiscoveryProps = {
   initialProductId: string;
   mode?: 'showcase' | 'offers';
+  screenActive?: boolean;
   favorites: readonly string[];
   followedSellerIds: readonly string[];
   cartCount: number;
@@ -30,8 +33,8 @@ type DiscoveryProps = {
 };
 
 function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved, kind,
-  onProduct, onMessage, onQuickAdd, onQuickBuy, onToggleFavorite, onLive, onCompareOffers,
-  offerPosition, offerCount,
+  onProduct, onMessage, onQuickAdd, onQuickBuy, onToggleFavorite, onLive,
+  active, reducedMotion, appActive,
 }: {
   product: PreviewProduct;
   width: number;
@@ -40,23 +43,53 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
   detailHeight: number;
   saved: boolean;
   kind: PreviewImmersiveEntry['kind'];
-  offerPosition?: number;
-  offerCount?: number;
-} & Pick<DiscoveryProps, 'onProduct' | 'onMessage' | 'onQuickAdd' | 'onQuickBuy' | 'onToggleFavorite' | 'onLive' | 'onCompareOffers'>) {
+  active: boolean;
+  reducedMotion: boolean;
+  appActive: boolean;
+} & Pick<DiscoveryProps, 'onProduct' | 'onMessage' | 'onQuickAdd' | 'onQuickBuy' | 'onToggleFavorite' | 'onLive'>) {
   const [media, setMedia] = useState(0);
-  const context = offerPosition ? `Seller ${offerPosition}/${offerCount} · demo item`
-    : kind === 'similar' ? 'Similar product' : kind === 'explore' ? 'More to discover' : 'Sample showcase';
-  return <View style={{width, height, backgroundColor: '#F5F0F2'}} testID={`preview-discovery-${product.id}`}>
-    <View style={{width, height: mediaHeight, backgroundColor: product.color}}>
-      <ScrollView horizontal pagingEnabled directionalLockEnabled nestedScrollEnabled
-        showsHorizontalScrollIndicator={false} scrollEventThrottle={64}
-        onScroll={event => setMedia(Math.max(0, Math.min(product.images.length - 1, Math.round(event.nativeEvent.contentOffset.x / width))))}
-        accessibilityLabel={`${product.title} panoramic photos`}>
-        {product.images.map((source, photoIndex) => <View key={photoIndex} style={{width, height: mediaHeight}}>
-          <PreviewImage source={source} contentFit="cover" style={{width, height: mediaHeight}}
-            accessibilityLabel={`${product.title}, photo ${photoIndex + 1}`}/>
-        </View>)}
-      </ScrollView>
+  const galleryRef = useRef<ScrollView>(null);
+  const currentMediaRef = useRef(0);
+  const resumeAtRef = useRef(0);
+  const mediaWidth = Math.max(1, width - 10);
+  const context = kind === 'seller' ? 'Same demo item' : kind === 'similar'
+    ? 'Similar product' : kind === 'explore' ? 'More to discover' : 'Sample showcase';
+
+  // With local fixture photos we can auto-advance the panorama gallery, not
+  // manufacture a true 360-degree turntable. Only the visible item rotates;
+  // gesture interaction pauses it for eight seconds, as do overlays/back routes.
+  useEffect(() => {
+    if (!active || !appActive || reducedMotion || product.images.length < 2) return;
+    const interval = setInterval(() => {
+      if (Date.now() < resumeAtRef.current) return;
+      const next = (currentMediaRef.current + 1) % product.images.length;
+      currentMediaRef.current = next;
+      galleryRef.current?.scrollTo({x: next * mediaWidth, animated: true});
+      setMedia(next);
+    }, 3600);
+    return () => clearInterval(interval);
+  }, [active, appActive, reducedMotion, product.id, product.images.length, mediaWidth]);
+  const updatePhoto = (offset: number) => {
+    const next = Math.max(0, Math.min(product.images.length - 1, Math.round(offset / mediaWidth)));
+    if (next !== currentMediaRef.current) currentMediaRef.current = next;
+    setMedia(previous => previous === next ? previous : next);
+  };
+  return <View style={{width, height, paddingHorizontal: 5, paddingBottom: 8}}
+    testID={`preview-discovery-${product.id}`}>
+    <View testID="preview-immersive-card" style={{width: mediaWidth, height: height - 8,
+      backgroundColor: '#FFF', borderRadius: 9, overflow: 'hidden'}}>
+      <View style={{width: mediaWidth, height: mediaHeight, backgroundColor: product.color}}>
+        <ScrollView ref={galleryRef} horizontal pagingEnabled directionalLockEnabled nestedScrollEnabled
+          showsHorizontalScrollIndicator={false} scrollEventThrottle={64}
+          onScrollBeginDrag={() => {resumeAtRef.current = Date.now() + 8000;}}
+          onScroll={event => updatePhoto(event.nativeEvent.contentOffset.x)}
+          onMomentumScrollEnd={event => updatePhoto(event.nativeEvent.contentOffset.x)}
+          accessibilityLabel={`${product.title} panoramic photos`}>
+          {product.images.map((source, photoIndex) => <View key={photoIndex} style={{width: mediaWidth, height: mediaHeight}}>
+            <PreviewImage source={source} contentFit="cover" style={{width: mediaWidth, height: mediaHeight}}
+              accessibilityLabel={`${product.title}, photo ${photoIndex + 1}`}/>
+          </View>)}
+        </ScrollView>
       {product.live ? <Pressable accessibilityRole="button"
         accessibilityLabel={`Open live preview for ${product.title}`}
         onPress={() => onLive(product.id)} style={s.panoramaLive}>
@@ -66,12 +99,6 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
         {product.images.map((_, photoIndex) => <View key={photoIndex}
           style={[s.panoramaProgressSegment, photoIndex === media && s.panoramaProgressSelected]}/>)}
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Explore related items for ${product.title}`}
-        onPress={() => onCompareOffers(product.id)} style={s.relatedSearch}>
-        <MaterialCommunityIcons name="magnify" size={16} color="#fff"/>
-        <Text numberOfLines={1} style={s.relatedSearchText}>Explore related products</Text>
-        <MaterialCommunityIcons name="chevron-right" size={17} color="#fff"/>
-      </Pressable>
     </View>
     <View style={[s.panoramaInfo, {height: detailHeight}]}>
       <View style={s.panoramaSummary}>
@@ -94,14 +121,14 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
         <Pressable testID="preview-discovery-message" accessibilityRole="button"
           accessibilityLabel={`Message ${product.sellerName} about ${product.title}`}
           onPress={() => onMessage(product.id)} style={s.panoramaActionIcon}>
-          <MaterialCommunityIcons name="message-outline" size={23} color="#4A324B"/>
+          <ThinMenuIcon name="message-circle" color="#4A324B"/>
           <Text style={s.panoramaActionLabel}>Message</Text>
         </Pressable>
         <Pressable testID="preview-discovery-save" accessibilityRole="button"
           accessibilityLabel={saved ? `Unsave ${product.title}` : `Save ${product.title}`}
           aria-pressed={saved} accessibilityState={{selected: saved}}
           onPress={() => onToggleFavorite(product.id)} style={s.panoramaActionIcon}>
-          <MaterialCommunityIcons name={saved ? 'star' : 'star-outline'} size={25}
+          <MaterialCommunityIcons name={saved ? 'bookmark' : 'bookmark-outline'} size={25}
             color={saved ? '#BF008E' : '#4A324B'}/>
           <Text style={s.panoramaActionLabel}>{saved ? 'Saved' : 'Save'}</Text>
         </Pressable>
@@ -117,16 +144,26 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
         </Pressable>
       </View>
     </View>
-    <View style={s.panoramaBetween}/>
+  </View>
   </View>;
 }
 
 export function PreviewDiscoveryScreen({
-  initialProductId, mode = 'showcase', favorites, followedSellerIds, cartCount,
+  initialProductId, mode = 'showcase', screenActive = true, favorites, followedSellerIds, cartCount,
   onBack, onProduct, onShop, onCart, onMessage, onExitHome, onQuickAdd, onQuickBuy,
   onToggleFavorite, onToggleFollow, onCompareOffers, onLive,
 }: DiscoveryProps) {
   const {width} = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [appActive, setAppActive] = useState(AppState.currentState !== 'background' && AppState.currentState !== 'inactive');
+  useEffect(() => {
+    let mounted = true;
+    AccessibilityInfo.isReduceMotionEnabled().then(value => {if (mounted) setReducedMotion(value);}).catch(() => undefined);
+    const motionSubscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReducedMotion);
+    const appSubscription = AppState.addEventListener('change', next => setAppActive(next === 'active'));
+    return () => {mounted = false; motionSubscription.remove(); appSubscription.remove();};
+  }, []);
   const [pageHeight, setPageHeight] = useState(0);
   const [batches, setBatches] = useState(1);
   const [menuSection, setMenuSection] = useState<MerchantMenuSection>(null);
@@ -178,15 +215,18 @@ export function PreviewDiscoveryScreen({
         renderItem={({item}) => <DiscoveryPage product={item.product} kind={item.kind}
           width={width} height={panorama.entryHeight} mediaHeight={panorama.mediaHeight}
           detailHeight={panorama.detailHeight} saved={favorites.includes(item.product.id)}
+          active={screenActive && item.key === active.key && !menuSection} reducedMotion={reducedMotion} appActive={appActive}
           onProduct={onProduct} onMessage={onMessage} onQuickAdd={onQuickAdd} onQuickBuy={onQuickBuy}
-          onToggleFavorite={onToggleFavorite} onLive={onLive} onCompareOffers={onCompareOffers}
-          offerPosition={item.sellerPosition} offerCount={item.sellerCount}/>} /> : null}
+          onToggleFavorite={onToggleFavorite} onLive={onLive}/>} /> : null}
     </View>
     <PreviewMerchantHeader product={activeProduct} context={context} following={followed} cartCount={cartCount}
-      menuOpen={!!menuSection} onBack={back} onCart={onCart}
-      onMore={() => setMenuSection(value => value ? null : 'options')}
+      onBack={back} onCart={onCart}
       onFollow={() => onToggleFollow(activeProduct.sellerId)}
       onShop={() => onShop(activeProduct.sellerId)}/>
+    {!menuSection ? <FloatingQuickMenuButton testID="preview-discovery-more"
+      label="Open Wantiss quick menu" top={insets.top + 6} right={9}
+      background="rgba(255,255,255,0.96)" color="#BF008E"
+      onPress={() => setMenuSection('options')}/> : null}
     <PreviewMerchantMenu section={menuSection} product={activeProduct} kind={active.kind}
       following={followed} saved={favorites.includes(activeProduct.id)}
       onClose={() => setMenuSection(null)} onSection={setMenuSection}
@@ -267,17 +307,13 @@ const s = StyleSheet.create({
   eyebrow: {color: '#8F337A', fontSize: 10, letterSpacing: 1.2, fontWeight: '700'},
   small: {color: '#3A303B', fontSize: 13, lineHeight: 19},
   price: {color: '#BF008E', fontSize: 22, fontWeight: '600'},
-  panoramaProgress: {position: 'absolute', left: 14, right: 14, bottom: 37,
+  panoramaProgress: {position: 'absolute', left: 14, right: 14, bottom: 11,
     flexDirection: 'row', gap: 4},
   panoramaProgressSegment: {flex: 1, height: 2, backgroundColor: 'rgba(255,255,255,0.48)'},
   panoramaProgressSelected: {backgroundColor: '#fff'},
   panoramaLive: {position: 'absolute', left: 15, top: 90, backgroundColor: '#BF008E',
     borderRadius: 7, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9,
     paddingVertical: 6},
-  relatedSearch: {position: 'absolute', bottom: 0, left: 0, right: 0, minHeight: 34,
-    backgroundColor: 'rgba(36,18,34,0.46)', paddingHorizontal: 15, flexDirection: 'row',
-    alignItems: 'center', gap: 7},
-  relatedSearchText: {fontSize: 11, color: '#fff', flex: 1},
   panoramaInfo: {backgroundColor: '#fff', borderTopLeftRadius: 10, borderTopRightRadius: 10,
     paddingHorizontal: 10, paddingTop: 9, justifyContent: 'space-between'},
   panoramaSummary: {flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 51},
@@ -300,7 +336,6 @@ const s = StyleSheet.create({
   panoramaBuy: {backgroundColor: '#BF008E', flex: 1, minHeight: 43, borderTopRightRadius: 9,
     borderBottomRightRadius: 9, justifyContent: 'center', alignItems: 'center'},
   panoramaButtonText: {fontSize: 12, fontWeight: '600', color: '#fff'},
-  panoramaBetween: {height: 8, backgroundColor: '#211B21'},
     liveScreen: { flex: 1, backgroundColor: '#241D28' }, liveTop: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 }, hostAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#483148', alignItems: 'center', justifyContent: 'center' },
   liveHost: { color: '#fff', fontSize: 13, lineHeight: 18, fontWeight: '500' }, liveSub: { color: '#D2C7D5', fontSize: 10, lineHeight: 16, flexShrink: 1 },
   liveCircle: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#241D2877', alignItems: 'center', justifyContent: 'center' },
