@@ -98,6 +98,14 @@ test('Pinduoduo-inspired groups scroll through all six while keeping Join as uno
   assert.match(pdp, /voucherValue: \{ fontSize: 21, lineHeight: 27/);
 });
 
+test('group-buy card uses only a faint pink background across its full surface', () => {
+  const screen = fs.readFileSync(path.join(directory, 'PreviewWalletGroupBuy.tsx'), 'utf8');
+  assert.match(screen, /section: \{borderWidth: Math\.min\(StyleSheet\.hairlineWidth, 0\.5\), borderColor: colors\.line,[\s\S]*?gap: 4, backgroundColor: '#FFF8FC'\}/);
+  assert.match(screen, /const GROUP_ROW_HEIGHT = 48/);
+  assert.match(screen, /groupRow: \{height: GROUP_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center',[\s\S]*?borderBottomColor: colors\.line, gap: 7\}/);
+  assert.match(screen, /<View testID="preview-wallet-group-section" style=\{s\.section\}>/);
+});
+
 test('Wallet group eligibility refuses cards, insufficient funds, missing FX and expired groups', () => {
   const p = load('previewWalletGroupPolicy');
   assert.equal(p.requiredPreviewWalletUsdCents(550, 55), 1000);
