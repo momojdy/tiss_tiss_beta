@@ -28,6 +28,67 @@ const state = load('previewState');
 const types = load('previewTypes');
 const products = catalog.PREVIEW_PRODUCTS;
 
+test('Wallet-only demo group offers are limited to six verified existing base products', () => {
+  const policy = load('previewWalletGroupPolicy');
+  const matches = products.filter(product => policy.getPreviewGroupOffer(product));
+  assert.equal(matches.length, 6);
+  for (const product of matches) {
+    const offer = policy.getPreviewGroupOffer(product);
+    assert.equal(offer.productId, product.id);
+    assert.ok(offer.groupPricePhp > 0 && offer.groupPricePhp < offer.normalPricePhp);
+    assert.equal(offer.savingPhp, offer.normalPricePhp - offer.groupPricePhp);
+    assert.equal(policy.getPreviewGroupSessions(product.id).length, 2);
+    assert.deepEqual(policy.getPreviewGroupSessions(product.id), policy.getPreviewGroupSessions(product.id),
+      'A running preview must not reset a countdown');
+  }
+  assert.equal(policy.getPreviewGroupOffer(catalog.getPreviewSellerOffers(matches[0].id)[1]), null,
+    'Do not advertise an offer belonging to a different merchant');
+  assert.equal(policy.previewGroupClock(0), '00:00:00');
+  assert.equal(policy.previewGroupClock(91), '00:01:31');
+  assert.equal(policy.previewGroupSecondsRemaining(900, 1000), 0);
+});
+
+test('Wallet group eligibility refuses cards, insufficient funds, missing FX and expired groups', () => {
+  const p = load('previewWalletGroupPolicy');
+  assert.equal(p.requiredPreviewWalletUsdCents(550, 55), 1000);
+  assert.equal(p.requiredPreviewWalletUsdCents(550, 0), null);
+  assert.equal(p.requiredPreviewWalletUsdCents(550, NaN), null);
+  const base = {balanceUsd: 20, phpPerUsd: 55, groupPricePhp: 550,
+    committedUsdCents: 0, nowMs: 10000, endsAtMs: 20000};
+  assert.deepEqual(p.checkPreviewWalletGroupEligibility(base).reason, 'eligible');
+  assert.deepEqual(p.checkPreviewWalletGroupEligibility({...base, balanceUsd: 9.99}).reason, 'insufficient_funds');
+  assert.deepEqual(p.checkPreviewWalletGroupEligibility({...base, committedUsdCents: 1001}).reason, 'insufficient_funds');
+  assert.deepEqual(p.checkPreviewWalletGroupEligibility({...base, phpPerUsd: 0}).reason, 'invalid_quote');
+  assert.deepEqual(p.checkPreviewWalletGroupEligibility({...base, nowMs: 20000}).reason, 'expired');
+  assert.deepEqual(p.checkPreviewWalletGroupEligibility({...base, alreadyJoined: true}).reason, 'already_joined');
+  assert.equal(p.checkPreviewWalletGroupEligibility(base).requiredUsdCents, 1000);
+});
+
+test('Wallet group preview only reads signed-in Wallet funds and never sends a card or payment request', () => {
+  const screen = fs.readFileSync(path.join(directory, 'PreviewWalletGroupBuy.tsx'), 'utf8');
+  const product = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const journey = fs.readFileSync(path.join(directory, 'HomePreviewJourney.tsx'), 'utf8');
+  const model = fs.readFileSync(path.join(directory, 'useHomeDesignPreview.ts'), 'utf8');
+  assert.match(screen, /supabase\.auth\.getUser\(\)/);
+  assert.match(screen, /\.from\('wallets'\)/);
+  assert.match(screen, /\.from\('exchange_rates'\)/);
+  assert.match(screen, /getPreviewGroupSessions\(product\.id\)/);
+  assert.match(screen, /setInterval\(\(\) => setNow\(Date\.now\(\)\), 1000\)/);
+  assert.match(screen, /testID="preview-wallet-group-join-sheet"/);
+  assert.match(screen, /testID="preview-wallet-group-confirm"/);
+  assert.match(screen, /disabled=\{!eligible\?\.allowed \|\| confirming\}/);
+  assert.match(screen, /const fresh = await refresh\(\)/);
+  assert.match(screen, /onPreviewJoin\(\{groupId: group\.id, productId: product\.id/);
+  assert.doesNotMatch(screen, /supabase\.rpc|\.insert\(|\.update\(|\.delete\(|stripe|paymentMethod.*card|charge\(/i);
+  assert.match(product, /groupOffer \? <PreviewWalletGroupSection/);
+  assert.match(product, /<PreviewWalletGroupJoinOverlay key=\{selectedGroup\.id\}/);
+  assert.match(journey, /onPreviewJoinGroup=\{model\.previewJoinGroup\}/);
+  assert.match(model, /joinedGroupRef\.current\.some\(value => value\.groupId === join\.groupId\)/);
+  assert.match(model, /previewCommitmentsUsdCents: joinedGroups\.reduce/);
+  assert.match(model, /setJoinedGroups\(\[\]\); joinedGroupRef\.current = \[\]/);
+  assert.match(screen, /Cards, cash and split payments are not available/);
+});
+
 test('browse-channel search opens an empty draft and Home product colors alternate by row', () => {
   const createElement = (type, props, ...children) => ({type, props: {...props, children}});
   const react = {createElement, default: {createElement}, useMemo: factory => factory(), useState: value => [value, () => {}], useEffect: () => {}};

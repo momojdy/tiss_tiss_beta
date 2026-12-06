@@ -41,6 +41,8 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
       const product = getPreviewProduct(route.productId);
       if (product) content = <PreviewProductScreen product={product} selection={model.selectionFor(product.id, route.key)} onSelectionChange={value => model.select(product.id, value, route.key)} saved={model.favorites.includes(product.id)} cartCount={model.cartCount}
         following={model.followedSellerIds.includes(product.sellerId)} onToggleFollow={() => model.toggleFollow(product.sellerId)}
+        joinedGroupIds={model.joinedGroups.filter(group => group.productId === product.id).map(group => group.groupId)}
+        previewCommitmentsUsdCents={model.previewCommitmentsUsdCents} onPreviewJoinGroup={model.previewJoinGroup}
         actions={actions} active={active} />;
       break;
     }

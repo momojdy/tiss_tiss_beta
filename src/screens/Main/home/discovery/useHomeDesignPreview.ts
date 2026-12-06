@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { getPreviewProduct, PREVIEW_PRODUCTS, selectPreviewProducts } from './previewCatalog';
 import { addPreviewCartLine, changePreviewQuantity, normalizePreviewSelection, rememberPreviewQuery, togglePreviewFavorite } from './previewState';
 import { initialPreviewSelection, type PreviewCartLine, type PreviewRoute, type PreviewSelection, type PreviewFeedFilters } from './previewTypes';
+import {getPreviewGroupOffer, type PreviewGroupJoin} from './previewWalletGroupPolicy';
 
 type WithoutKey<T> = T extends unknown ? Omit<T, 'key'> : never;
 type NewRoute = WithoutKey<PreviewRoute>;
@@ -13,6 +14,8 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const [favorites, setFavorites] = useState<string[]>([]);
   const [followedSellerIds, setFollowedSellerIds] = useState<string[]>([]);
   const [cart, setCart] = useState<PreviewCartLine[]>([]);
+  const [joinedGroups, setJoinedGroups] = useState<PreviewGroupJoin[]>([]);
+  const joinedGroupRef = useRef<PreviewGroupJoin[]>([]);
   const [selections, setSelections] = useState<Record<string, PreviewSelection>>({});
   const [history, setHistory] = useState<string[]>([]);
   const [feedFilters, setFeedFilters] = useState<PreviewFeedFilters>({});
@@ -23,7 +26,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   useLayoutEffect(() => {
     if (previousScope.current === scope) return;
     previousScope.current = scope;
-    setRoutes([]); setFavorites([]); setFollowedSellerIds([]); setCart([]); setSelections({}); setHistory([]); setToast(''); setFeedFilters({});
+    setRoutes([]); setFavorites([]); setFollowedSellerIds([]); setCart([]); setJoinedGroups([]); joinedGroupRef.current = []; setSelections({}); setHistory([]); setToast(''); setFeedFilters({});
     backHandlers.current.clear();
   }, [scope]);
 
@@ -85,6 +88,19 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     setSelections(previous => ({ ...previous, [id]: selection }));
     if (routeKey) setRoutes(previous => previous.map(route => route.key === routeKey && route.type === 'product' ? { ...route, selection } : route));
   }, []);
+  const previewJoinGroup = useCallback((join: PreviewGroupJoin) => {
+    // The Wallet gate re-reads balance before this callback. The preview keeps
+    // virtual commitments only, never writes to Wallet, transactions or orders.
+    const product = getPreviewProduct(join.productId);
+    if (!product || !getPreviewGroupOffer(product) ||
+        !join.groupId.startsWith(join.productId + '-group-') ||
+        !Number.isSafeInteger(join.requiredUsdCents) || join.requiredUsdCents <= 0 ||
+        joinedGroupRef.current.some(value => value.groupId === join.groupId)) return;
+    const next = [...joinedGroupRef.current, join];
+    joinedGroupRef.current = next;
+    setJoinedGroups(next);
+    setToast('Joined a sample group · No Wallet charge');
+  }, []);
   const add = useCallback((id: string, selection: PreviewSelection) => {
     const product = getPreviewProduct(id);
     if (!product) return;
@@ -101,7 +117,8 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const finish = useCallback(() => { setRoutes([]); setToast('Preview complete · No order was placed'); }, []);
   const toggleEnabled = useCallback(() => { close(); setEnabled(value => !value); }, [close]);
 
-  return { enabled, toggleEnabled, routes, favorites, followedSellerIds, cart, history, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
+  return { enabled, toggleEnabled, routes, favorites, followedSellerIds, cart, joinedGroups,
+    previewCommitmentsUsdCents: joinedGroups.reduce((sum, join) => sum + join.requiredUsdCents, 0), previewJoinGroup, history, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
     openProduct, discover, compareOffers, openShop, search, searchResults, category, openLive, openCart, openChat, story, toggleFavorite, toggleFollow, select, add, buy,
     checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),
     selectionFor: (id: string, routeKey?: string) => {

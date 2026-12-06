@@ -1,0 +1,112 @@
+import type {PreviewProduct} from './previewTypes';
+
+/**
+ * Consumer-only group-buy samples. NEVER pass these IDs to an order, wallet
+ * transfer, payment RPC or merchant backend. These are not real promotions.
+ */
+type CampaignSeed = Readonly<{productId: string; title: string; discountPercent: number}>;
+const CAMPAIGNS: readonly CampaignSeed[] = [
+  {productId: 'preview-002', title: 'Studio wireless headphones', discountPercent: 15},
+  {productId: 'preview-027', title: 'The classic cotton tee', discountPercent: 14},
+  {productId: 'preview-013', title: 'The everyday ceramic mug', discountPercent: 12},
+  {productId: 'preview-037', title: 'Everyday insulated bottle', discountPercent: 13},
+  {productId: 'preview-025', title: 'Cloud-soft cushion insert', discountPercent: 16},
+  {productId: 'preview-040', title: 'Everyday medium-roast coffee', discountPercent: 10},
+];
+
+export type PreviewGroupOffer = Readonly<{
+  productId: string;
+  normalPricePhp: number;
+  groupPricePhp: number;
+  savingPhp: number;
+  discountPercent: number;
+}>;
+export type PreviewGroupSession = Readonly<{
+  id: string;
+  productId: string;
+  currentMembers: number;
+  requiredMembers: number;
+  endsAtMs: number;
+}>;
+export type PreviewGroupJoin = Readonly<{
+  groupId: string;
+  productId: string;
+  requiredUsdCents: number;
+}>;
+
+const sessionGroups = new Map<string, readonly PreviewGroupSession[]>();
+
+export function getPreviewGroupOffer(product: PreviewProduct): PreviewGroupOffer | null {
+  if (product.currency !== 'PHP') return null;
+  const seed = CAMPAIGNS.find(item => item.productId === product.id && item.title === product.title);
+  if (!seed || !Number.isFinite(product.price) || product.price <= 0) return null;
+  const groupPricePhp = Math.max(1, Math.round(product.price * (100 - seed.discountPercent) / 100));
+  return {
+    productId: product.id, normalPricePhp: product.price,
+    groupPricePhp, savingPhp: Math.max(0, product.price - groupPricePhp),
+    discountPercent: seed.discountPercent,
+  };
+}
+
+/** Stable per-product demo sessions while the JS runtime lives.
+ * The timer restarts when the preview runtime restarts; it is not a merchant
+ * deadline, a real group or a server-authoritative offer.
+ */
+export function getPreviewGroupSessions(productId: string): readonly PreviewGroupSession[] {
+  const existing = sessionGroups.get(productId);
+  if (existing) return existing;
+  const now = Date.now();
+  const created = [
+    {id: productId + '-group-a', productId, currentMembers: 1, requiredMembers: 2, endsAtMs: now + 28 * 60_000},
+    {id: productId + '-group-b', productId, currentMembers: 2, requiredMembers: 3, endsAtMs: now + 42 * 60_000},
+  ] as const;
+  sessionGroups.set(productId, created);
+  return created;
+}
+
+export function previewGroupSecondsRemaining(deadlineMs: number, nowMs: number): number {
+  return Number.isFinite(deadlineMs) && Number.isFinite(nowMs)
+    ? Math.max(0, Math.ceil((deadlineMs - nowMs) / 1000)) : 0;
+}
+export function previewGroupClock(seconds: number): string {
+  const total = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
+  const hrs = Math.floor(total / 3600);
+  const mins = Math.floor(total % 3600 / 60);
+  const secs = total % 60;
+  return [hrs, mins, secs].map(part => String(part).padStart(2, '0')).join(':');
+}
+export function requiredPreviewWalletUsdCents(groupPricePhp: number, phpPerUsd: number): number | null {
+  if (!Number.isFinite(groupPricePhp) || groupPricePhp <= 0 ||
+      !Number.isFinite(phpPerUsd) || phpPerUsd <= 0) return null;
+  // Round UP, never down, at wallet USD cent precision.
+  return Math.ceil(groupPricePhp / phpPerUsd * 100 - 1e-9);
+}
+export type PreviewWalletEligibility = Readonly<{
+  allowed: boolean;
+  reason: 'eligible' | 'expired' | 'already_joined' | 'invalid_quote' | 'insufficient_funds';
+  requiredUsdCents: number;
+  remainingUsdCents: number;
+}>;
+export function checkPreviewWalletGroupEligibility(args: {
+  balanceUsd: number;
+  phpPerUsd: number;
+  groupPricePhp: number;
+  committedUsdCents: number;
+  nowMs: number;
+  endsAtMs: number;
+  alreadyJoined?: boolean;
+}): PreviewWalletEligibility {
+  const required = requiredPreviewWalletUsdCents(args.groupPricePhp, args.phpPerUsd);
+  const balance = Number.isFinite(args.balanceUsd) && args.balanceUsd >= 0
+    ? Math.floor(args.balanceUsd * 100 + 1e-7) : 0;
+  const committed = Number.isFinite(args.committedUsdCents) && args.committedUsdCents >= 0
+    ? Math.floor(args.committedUsdCents) : 0;
+  const remaining = Math.max(0, balance - committed);
+  const core = {requiredUsdCents: required ?? 0, remainingUsdCents: remaining};
+  if (args.alreadyJoined) return {...core, allowed: false, reason: 'already_joined'};
+  if (previewGroupSecondsRemaining(args.endsAtMs, args.nowMs) <= 0)
+    return {...core, allowed: false, reason: 'expired'};
+  if (required === null) return {...core, allowed: false, reason: 'invalid_quote'};
+  if (remaining < required) return {...core, allowed: false, reason: 'insufficient_funds'};
+  return {...core, allowed: true, reason: 'eligible'};
+}

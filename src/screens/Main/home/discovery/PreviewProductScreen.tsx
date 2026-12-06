@@ -18,6 +18,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PREVIEW_PRODUCTS, selectPreviewProducts } from './previewCatalog';
 import { colors, PreviewHeader, PreviewImage, PreviewProductTile } from './PreviewPrimitives';
 import {getPreviewGarmentSizeOption, PreviewShopRecommendations, PreviewSizeAssistant} from './PreviewProductDeepSections';
+import {getPreviewGroupOffer, type PreviewGroupJoin, type PreviewGroupSession} from './previewWalletGroupPolicy';
+import {PreviewWalletGroupSection, PreviewWalletGroupJoinOverlay} from './PreviewWalletGroupBuy';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
 import { formatPreviewPrice, type PreviewProduct, type PreviewProductActions, type PreviewSelection } from './previewTypes';
 
@@ -34,6 +36,9 @@ export type PreviewProductScreenProps = {
   cartCount: number;
   following: boolean;
   onToggleFollow: () => void;
+  joinedGroupIds: readonly string[];
+  previewCommitmentsUsdCents: number;
+  onPreviewJoinGroup: (join: PreviewGroupJoin) => void;
   actions: PreviewProductActions;
   active?: boolean;
 };
@@ -105,11 +110,12 @@ export function PreviewProductScreen(props: PreviewProductScreenProps) {
   return <PreviewProductContent key={props.product.id} {...props} />;
 }
 
-function PreviewProductContent({ product, selection, onSelectionChange, saved, cartCount, following, onToggleFollow, actions, active = true }: PreviewProductScreenProps) {
+function PreviewProductContent({ product, selection, onSelectionChange, saved, cartCount, following, onToggleFollow, joinedGroupIds, previewCommitmentsUsdCents, onPreviewJoinGroup, actions, active = true }: PreviewProductScreenProps) {
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [width, setWidth] = useState(window.width);
   const [sheet, setSheet] = useState<ProductSheet>(null);
+  const [selectedGroup, setSelectedGroup] = useState<PreviewGroupSession | null>(null);
   const [selectionIntent, setSelectionIntent] = useState<SelectionIntent>('choose');
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [liveDismissed, setLiveDismissed] = useState(false);
@@ -143,8 +149,9 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const sheetHeight = Math.max(240, Math.min(window.height * 0.87, window.height - insets.top - 24));
   const optionSummary = product.options.map(option => selection.options[option.id] || option.values[0]).filter(Boolean).join(' · ');
   const garmentSizeOption = getPreviewGarmentSizeOption(product);
+  const groupOffer = getPreviewGroupOffer(product);
   const sectionTabs = garmentSizeOption ? SECTIONS : SECTIONS.filter(tab => tab.id !== 'size');
-  const overlayOpen = galleryOpen || sheet !== null;
+  const overlayOpen = galleryOpen || sheet !== null || selectedGroup !== null;
   const related = useMemo(() => {
     const others = PREVIEW_PRODUCTS.filter(item => item.id !== product.id);
     return [...others.filter(item => item.category === product.category), ...others.filter(item => item.category !== product.category)].slice(0, 6);
@@ -164,10 +171,11 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
 
   const closeTopLayer = useCallback(() => {
     if (!active) return false;
+    if (selectedGroup) { setSelectedGroup(null); return true; }
     if (galleryOpen) { setGalleryOpen(false); return true; }
     if (sheet) { setSheet(null); return true; }
     return false;
-  }, [active, galleryOpen, sheet]);
+  }, [active, galleryOpen, sheet, selectedGroup]);
   usePreviewOverlayBack(closeTopLayer);
 
   useEffect(() => {
@@ -339,6 +347,8 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
             </Pressable>
           </View>
 
+          {groupOffer ? <PreviewWalletGroupSection product={product} offer={groupOffer} active={active && !overlayOpen}
+            joinedGroupIds={joinedGroupIds} onSelect={setSelectedGroup}/> : null}
           <View style={styles.fineDivider} />
           <Pressable accessibilityRole="button" accessibilityLabel="View delivery and service preview" onPress={() => setSheet('delivery')} style={styles.infoRow}>
             <Ionicons name="location-outline" size={18} color={colors.ink} />
@@ -487,6 +497,10 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
         </View> : null}
       </View>
 
+      {selectedGroup && groupOffer && active ? <PreviewWalletGroupJoinOverlay key={selectedGroup.id}
+        product={product} offer={groupOffer} group={selectedGroup}
+        joined={joinedGroupIds.includes(selectedGroup.id)} commitmentsUsdCents={previewCommitmentsUsdCents}
+        onClose={() => setSelectedGroup(null)} onPreviewJoin={onPreviewJoinGroup} /> : null}
       {galleryOpen && active ? <View testID="preview-product-gallery" role="dialog" accessibilityLabel="Product photo gallery" aria-modal accessibilityViewIsModal onAccessibilityEscape={() => setGalleryOpen(false)} style={styles.fullscreen}>
         <View style={[styles.fullscreenHeader, { paddingTop: insets.top + 10 }]}>
           <Pressable accessibilityRole="button" accessibilityLabel="Close full product gallery" onPress={() => setGalleryOpen(false)} style={styles.fullscreenClose}><Ionicons name="close" size={25} color="#fff" /></Pressable>
