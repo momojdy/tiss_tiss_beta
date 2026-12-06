@@ -28,7 +28,7 @@ const state = load('previewState');
 const types = load('previewTypes');
 const products = catalog.PREVIEW_PRODUCTS;
 
-test('feed search opens an empty search draft without passing the native press event as a query', () => {
+test('browse-channel search opens an empty search draft without passing the native press event as a query', () => {
   const createElement = (type, props, ...children) => ({type, props: {...props, children}});
   const react = {createElement, default: {createElement}, useMemo: factory => factory(), useState: value => [value, () => {}], useEffect: () => {}};
   const mod = {exports: {}};
@@ -49,7 +49,7 @@ test('feed search opens an empty search draft without passing the native press e
     return dependencies[request];
   }, mod, mod.exports);
   let query;
-  const tree = mod.exports.DiscoveryPreviewFeed({channel: 'forYou', favorites: [], cartCount: 0, onSearch: (value = '') => {query = value;}});
+  const tree = mod.exports.DiscoveryPreviewFeed({channel: 'categories', favorites: [], cartCount: 0, onSearch: (value = '') => {query = value;}});
   const nodes = [];
   function visit(node) {
     if (Array.isArray(node)) {node.forEach(visit); return;}

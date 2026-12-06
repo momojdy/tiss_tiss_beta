@@ -31,9 +31,11 @@ const categoryPhotos = PREVIEW_CATEGORIES.map(category => PREVIEW_PRODUCTS.find(
 
 /** This body belongs to the existing Home ScrollView; it never owns another vertical list. */
 export function DiscoveryPreviewFeed({channel, favorites, onProduct, onDiscover, onCategory, onStory, onSearch, onCart, cartCount, filters: controlledFilters, onFiltersChange}: FeedProps) {
+  const directFeed = channel === 'forYou';
   const [localFilters, setLocalFilters] = useState<PreviewFeedFilters>({});
   const filters = controlledFilters ?? localFilters;
-  const filter = filters[channel] ?? {category: 'All', sort: 'recommended' as const};
+  // The main feed starts with products and must not retain a hidden category/sort restriction.
+  const filter = (directFeed ? undefined : filters[channel]) ?? {category: 'All', sort: 'recommended' as const};
   const update = (next: Partial<typeof filter>) => {
     const value = {...filters, [channel]: {...filter, ...next}};
     if (onFiltersChange) onFiltersChange(value); else setLocalFilters(value);
@@ -56,7 +58,7 @@ export function DiscoveryPreviewFeed({channel, favorites, onProduct, onDiscover,
   }, [products]);
 
   return <View testID="home-preview-feed" style={styles.feed}>
-    <View style={styles.headingRow}>
+    {!directFeed ? <View style={styles.headingRow}>
       <View style={{flex: 1}}>
         <Text accessibilityRole="header" style={styles.heading}>{channelTitles[channel]}</Text>
         <Text style={styles.subheading}>{products.length} sample {products.length === 1 ? 'find' : 'finds'}{channel === 'live' ? ' · live-room previews' : ''}</Text>
@@ -68,7 +70,7 @@ export function DiscoveryPreviewFeed({channel, favorites, onProduct, onDiscover,
         <MaterialCommunityIcons name="cart-outline" size={22} color={colors.accent}/>
         {cartCount > 0 ? <View style={styles.cartBadge}><Text style={styles.cartBadgeText}>{cartCount > 99 ? '99+' : cartCount}</Text></View> : null}
       </Pressable>
-    </View>
+    </View> : null}
 
     {channel === 'categories' ? <View style={styles.categoryGrid}>
       {categoryPhotos.map(product => <Pressable key={product.category} onPress={() => onCategory(product.category)}
@@ -78,7 +80,7 @@ export function DiscoveryPreviewFeed({channel, favorites, onProduct, onDiscover,
       </Pressable>)}
     </View> : null}
 
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} directionalLockEnabled nestedScrollEnabled
+    {!directFeed ? <><ScrollView horizontal showsHorizontalScrollIndicator={false} directionalLockEnabled nestedScrollEnabled
       keyboardShouldPersistTaps="handled" contentContainerStyle={styles.filterRail} accessibilityLabel="Collection categories">
       {['All', ...PREVIEW_CATEGORIES].map(category => <Pressable key={category} onPress={() => update({category})}
         testID={`preview-filter-${category}`} accessibilityRole="button" aria-pressed={filter.category === category} accessibilityState={{selected: filter.category === category}}
@@ -96,15 +98,15 @@ export function DiscoveryPreviewFeed({channel, favorites, onProduct, onDiscover,
       <Pressable accessibilityRole="button" accessibilityLabel="Read the Wantiss everyday story" onPress={() => onStory('everyday')} style={styles.storyLink}>
         <MaterialCommunityIcons name="book-open-page-variant-outline" size={15} color={colors.accent}/><Text style={styles.storyLinkText}>The edit</Text>
       </Pressable>
-    </View>
+    </View></> : null}
 
     {products.length ? <>
-      <Pressable onPress={() => onDiscover(products[0].id)} accessibilityRole="button" accessibilityLabel="Explore this collection in Showcase" style={styles.showcase}>
+      {!directFeed ? <Pressable onPress={() => onDiscover(products[0].id)} accessibilityRole="button" accessibilityLabel="Explore this collection in Showcase" style={styles.showcase}>
         <MaterialCommunityIcons name="play-box-outline" size={19} color={colors.accent}/>
         <Text style={styles.showcaseText}>Explore in Showcase</Text>
         <Text style={styles.showcaseHint}>Swipe through the details</Text>
         <MaterialCommunityIcons name="chevron-right" size={19} color={colors.muted}/>
-      </Pressable>
+      </Pressable> : null}
       <View style={styles.columns}>
         {columns.map((column, columnIndex) => <View key={columnIndex} style={styles.column}>
           {column.map(product => <View key={product.id}>

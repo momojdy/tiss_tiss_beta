@@ -4,6 +4,10 @@
 
 The founder requested a populated, connected shopping journey informed by the Taobao audit and product-linked live reference, while preserving Wantiss's existing theme, colors, typography, homepage structure, carousel, footer intent, and host architecture. This package makes that consumer journey reviewable with local sample content. It does not complete the production audit roadmap or authorize public distribution of these fixtures.
 
+### Follow-up: direct For You feed
+
+Founder feedback removed the extra “Selected for you” section from the default Home feed. For You now starts directly with all 48 products in recommended order, without the added heading/count, duplicate search/cart icons, category chips, sorting/editorial toolbar or collection Showcase callout. Stored For You filters are ignored so invisible controls cannot leave the feed narrowed. Existing Home tabs, search, carousel, banner, product tiles and colors are unchanged. Other Home channels and dedicated search/store catalogs retain their existing controls. The change passed 137 relevant tests, full TypeScript, scoped lint and the isolated export; the 390px browser check verified direct grid placement, 48 products, product return, channel switching and header search with no page errors.
+
 ## Scope and preview boundary
 
 The preview contains **48 distinct sample product identities**, **96 bundled JPEG files**, **110 product-gallery image references**, and **8 live-poster configurations**. Gallery references reuse some bundled images; these counts do not mean 110 separate photographs. The imagery is illustrative, not seller-supplied inventory. Photo source records are in [sources.json](../../src/assets/home-preview/sources.json).
