@@ -28,7 +28,7 @@ const state = load('previewState');
 const types = load('previewTypes');
 const products = catalog.PREVIEW_PRODUCTS;
 
-test('browse-channel search opens an empty search draft without passing the native press event as a query', () => {
+test('browse-channel search opens an empty draft and Home product colors alternate by row', () => {
   const createElement = (type, props, ...children) => ({type, props: {...props, children}});
   const react = {createElement, default: {createElement}, useMemo: factory => factory(), useState: value => [value, () => {}], useEffect: () => {}};
   const mod = {exports: {}};
@@ -61,6 +61,42 @@ test('browse-channel search opens an empty search draft without passing the nati
   assert.ok(search);
   search.props.onPress({nativeEvent: {pageX: 30, pageY: 240}});
   assert.equal(query, '');
+  // The 48 Home products are rendered column-first. Alternate colors down EACH
+  // column with opposite starting colors so neither column is one solid shade.
+  const start = nodes.length;
+  visit(mod.exports.DiscoveryPreviewFeed({
+    channel: 'forYou', favorites: [], cartCount: 0,
+    onProduct: () => {}, onDiscover: () => {}, onCategory: () => {},
+    onStory: () => {}, onSearch: () => {}, onCart: () => {},
+  }));
+  const tiles = nodes.slice(start).filter(node => node.type === 'Tile');
+  const homeProducts = catalog.selectPreviewProducts({category: 'All', sort: 'recommended'});
+  assert.equal(tiles.length, 48);
+  assert.equal(tiles.length, homeProducts.length);
+  const expectedColumns = [[], []];
+  const heights = [0, 0];
+  for (const product of homeProducts) {
+    const column = heights[0] <= heights[1] ? 0 : 1;
+    expectedColumns[column].push(product);
+    heights[column] += 1 / product.imageRatio + 0.76;
+  }
+  let tileIndex = 0;
+  for (let column = 0; column < 2; column++) {
+    for (const [row, product] of expectedColumns[column].entries()) {
+      const tile = tiles[tileIndex++];
+      assert.equal(tile.props.product.id, product.id);
+      assert.equal(tile.props.cardBackgroundColor, (row + column) % 2 === 0 ? '#FBEAF0' : '#FCEFD9');
+    }
+  }
+});
+
+test('Home card photo and text insets reveal original colors without affecting plain catalog tiles', () => {
+  const source = fs.readFileSync(path.join(directory, 'PreviewPrimitives.tsx'), 'utf8');
+  assert.match(source, /backedTileImage: \{position: 'absolute', top: 10, bottom: 10, left: 10, right: 10, borderRadius: 7\}/);
+  assert.match(source, /backedTileBody: \{paddingHorizontal: 10, paddingBottom: 11\}/);
+  assert.match(source, /cardBackgroundColor && styles\.insetMediaBadge/);
+  assert.match(source, /cardBackgroundColor && styles\.insetSavedIndicator/);
+  assert.match(source, /cardBackgroundColor \? styles\.backedTileImage : \{width: '100%', aspectRatio: product\.imageRatio\}/);
 });
 
 test('at least 40 unique local product identities have bundled media, valid options and complete detail content', () => {

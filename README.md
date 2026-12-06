@@ -787,3 +787,7 @@ Withdrawing the last published product now has a tested merchant-withdrawal path
 ### 2026-12-06 — Alternate Home product card colors
 
 Pink and yellow now alternate down each column with opposite starting colors, covering the image and description. Product order, masonry layout and navigation are retained. Full TypeScript, scoped lint, preview export and a 390px browser check of all 48 alternating cards passed. No backend or deployment changes. [Details](docs/homepage/HOME_DESIGN_PREVIEW_20261206.md#follow-up-alternate-both-card-colors).
+
+### 2026-12-06 — Make alternating Home card backgrounds more visible
+
+The consumer-only design preview now insets each product photo 10dp (previously 5dp) and gives the full-color description area 10dp horizontal and 11dp bottom padding. Existing alternating pink/yellow backgrounds already switch down both columns, so neither column is one color; this rule and the original shades are preserved. Image outer aspect/footprint, type scale, navigation and other catalog screens are unchanged. Added 48-tile alternation and inset source regressions. GitHub CI/device acceptance must be checked separately; no backend, vendor, admin, CMS, or deployment change. [Details](docs/homepage/HOME_DESIGN_PREVIEW_20261206.md#follow-up-reveal-more-of-the-alternating-pink-and-yellow-cards).

@@ -28,6 +28,12 @@ Validation: 124 existing preview/Home tests, full TypeScript, scoped lint and th
 
 Founder requested alternating colors instead of a fixed color per column. Home cards now alternate by their position within each masonry column, with opposite starting colors: pink/yellow for the first pair, yellow/pink for the next, then repeat. The color still covers both the photo and description. Product order, grouping, geometry, styling and actions are unchanged. Full TypeScript, scoped lint, isolated web export and a 390px browser check passed; all 48 rendered cards follow the alternating pattern with no page errors. No backend or deployment changes.
 
+### Follow-up: reveal more of the alternating pink and yellow cards
+
+Founder asked for smaller photos and more visible colored backing across the photo and description, with color alternation retained. Only Home preview cards using `cardBackgroundColor` change: each photo is inset **10dp instead of 5dp** on all four sides inside its **unchanged outer image frame/aspect ratio**; text horizontal padding increases **6dp to 10dp** and bottom padding **8dp to 11dp**. Live/new and saved badges shift onto the inset image, not into the backing strip. The existing alternating pink (`#FBEAF0`) / yellow (`#FCEFD9`) per-row pattern remains unchanged: first pair pink/yellow, second yellow/pink. Original fonts, color values, Home layout, photo frame dimensions, navigation, Showcase action, and plain catalog cards are preserved.
+
+The associated source/mocked-feed regressions check all 48 alternated Home tiles, the revised photo/text inset and that unbacked catalog styles remain separate. GitHub CI and physical-device visual acceptance are recorded separately; do not claim native pixel parity from source tests alone. No backend, vendor, admin, schema or deployment changes.
+
 ## Scope and preview boundary
 
 The preview contains **48 distinct sample product identities**, **96 bundled JPEG files**, **110 product-gallery image references**, and **8 live-poster configurations**. Gallery references reuse some bundled images; these counts do not mean 110 separate photographs. The imagery is illustrative, not seller-supplied inventory. Photo source records are in [sources.json](../../src/assets/home-preview/sources.json).

@@ -49,8 +49,8 @@ export function PreviewProductTile({product, onPress, saved = false, onSave, wid
       testID={`preview-product-${product.id}`} onPress={onPress} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>
       <View style={[styles.imageWrap, {backgroundColor: cardBackgroundColor ?? product.color}, cardBackgroundColor && {aspectRatio: product.imageRatio}]}>
         <PreviewImage source={product.images[0]} style={cardBackgroundColor ? styles.backedTileImage : {width: '100%', aspectRatio: product.imageRatio}} />
-        {product.live ? <View style={styles.liveBadge}><View style={styles.liveDot}/><Text style={styles.liveText}>LIVE PREVIEW</Text></View>
-          : product.isNew ? <View style={styles.newBadge}><Text style={styles.newText}>JUST IN</Text></View> : null}
+        {product.live ? <View style={[styles.liveBadge, cardBackgroundColor && styles.insetMediaBadge]}><View style={styles.liveDot}/><Text style={styles.liveText}>LIVE PREVIEW</Text></View>
+          : product.isNew ? <View style={[styles.newBadge, cardBackgroundColor && styles.insetMediaBadge]}><Text style={styles.newText}>JUST IN</Text></View> : null}
       </View>
       <View style={[styles.tileBody, cardBackgroundColor && styles.backedTileBody]}>
         <Text numberOfLines={1} style={styles.source}>{product.sourceLabel}</Text>
@@ -70,7 +70,7 @@ export function PreviewProductTile({product, onPress, saved = false, onSave, wid
     {onSave ? <Pressable onPress={onSave} accessibilityRole="button" accessibilityLabel={`${saved ? 'Unsave' : 'Save'} ${product.title}`}
       aria-pressed={saved} accessibilityState={{selected: saved}} style={styles.saveButton}>
       <MaterialCommunityIcons name={saved ? 'heart' : 'heart-outline'} color={saved ? colors.accent : colors.ink} size={19}/>
-    </Pressable> : saved ? <View style={styles.savedIndicator} accessible accessibilityLabel="Saved">
+    </Pressable> : saved ? <View style={[styles.savedIndicator, cardBackgroundColor && styles.insetSavedIndicator]} accessible accessibilityLabel="Saved">
       <MaterialCommunityIcons name="heart" color={colors.accent} size={16}/>
     </View> : null}
   </View>;
@@ -106,9 +106,9 @@ const styles = StyleSheet.create({
   image: {backgroundColor: '#F4F0EC', overflow: 'hidden'},
   tile: {marginBottom: 15, minWidth: 0},
   imageWrap: {borderRadius: 11, overflow: 'hidden'},
-  backedTileImage: {position: 'absolute', top: 5, bottom: 5, left: 5, right: 5, borderRadius: 7},
+  backedTileImage: {position: 'absolute', top: 10, bottom: 10, left: 10, right: 10, borderRadius: 7},
   tileBody: {paddingTop: 8, paddingHorizontal: 1, gap: 4},
-  backedTileBody: {paddingHorizontal: 6, paddingBottom: 8},
+  backedTileBody: {paddingHorizontal: 10, paddingBottom: 11},
   source: {fontSize: 9, letterSpacing: 0.65, color: colors.muted, fontWeight: '500', textTransform: 'uppercase'},
   title: {fontSize: 13, lineHeight: 18, color: colors.ink, fontWeight: '500'},
   priceRow: {flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap'},
@@ -119,12 +119,14 @@ const styles = StyleSheet.create({
   meta: {fontSize: 10, color: colors.ink},
   tag: {fontSize: 10, color: colors.green, marginTop: 1},
   liveBadge: {position: 'absolute', left: 7, top: 7, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 4, borderRadius: 4, backgroundColor: colors.accent},
+  insetMediaBadge: {left: 14, top: 14},
   liveDot: {width: 4, height: 4, borderRadius: 2, backgroundColor: '#fff'},
   liveText: {fontSize: 8, fontWeight: '600', letterSpacing: 0.6, color: '#fff'},
   newBadge: {position: 'absolute', left: 7, top: 7, paddingHorizontal: 6, paddingVertical: 4, borderRadius: 4, backgroundColor: colors.cream},
   newText: {fontSize: 8, fontWeight: '600', letterSpacing: 0.6, color: '#765B2F'},
   saveButton: {position: 'absolute', right: 0, top: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.9)', borderBottomLeftRadius: 18, borderTopRightRadius: 11},
   savedIndicator: {position: 'absolute', right: 7, top: 7, width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.95)'},
+  insetSavedIndicator: {right: 14, top: 14},
   header: {backgroundColor: colors.background, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line},
   headerRow: {height: 56, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 5},
   headerButton: {width: 44, height: 44, alignItems: 'center', justifyContent: 'center'},
