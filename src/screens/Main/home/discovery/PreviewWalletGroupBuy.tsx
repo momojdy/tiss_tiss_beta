@@ -1,6 +1,7 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {AccessibilityInfo, AppState, Pressable, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
+import Svg, {Circle, Ellipse, Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {supabase} from '../../../../lib/supabase';
 import {colors, PreviewImage} from './PreviewPrimitives';
@@ -39,7 +40,37 @@ async function readWallet(): Promise<WalletReading> {
   } catch { return {status: 'error'}; }
 }
 
-const GROUP_ROW_HEIGHT = 58;
+// Visible illustrated avatar portraits for sample groups. No real buyers or
+// profile pictures are implied; portraits remain stable when the list loops.
+const DEMO_AVATAR_COLORS = [
+  {background: '#E8D7E6', skin: '#E4AD87', hair: '#40313C', shirt: '#815E87'},
+  {background: '#D7E5E9', skin: '#B97F60', hair: '#2C343C', shirt: '#7D92A2'},
+  {background: '#EEE0CF', skin: '#F2C6A6', hair: '#6C4632', shirt: '#B6806C'},
+  {background: '#D8E4D4', skin: '#A96E4F', hair: '#292E2A', shirt: '#5B817B'},
+  {background: '#E2DDEB', skin: '#DFAD8D', hair: '#553849', shirt: '#997DA2'},
+  {background: '#EADFD3', skin: '#C98F6E', hair: '#383536', shirt: '#8795B1'},
+] as const;
+
+function PreviewGroupAvatar({groupIndex, personIndex}: {groupIndex: number; personIndex: number}) {
+  const palette = DEMO_AVATAR_COLORS[(groupIndex * 2 + personIndex) % DEMO_AVATAR_COLORS.length];
+  return <View testID={'preview-wallet-group-avatar-' + groupIndex + '-' + personIndex}
+    style={[s.avatar, personIndex > 0 && s.avatarOverlap]}>
+    <Svg width="100%" height="100%" viewBox="0 0 32 32">
+      <Circle cx="16" cy="16" r="16" fill={palette.background}/>
+      <Ellipse cx="16" cy="34" rx="16" ry="13" fill={palette.shirt}/>
+      <Path d="M8.1 14.5C8.1 7.8 11.2 5 16.1 5C21.3 5 24.3 8.8 24 15.7L22.8 20.6H9Z"
+        fill={palette.hair}/>
+      <Ellipse cx="16" cy="16.8" rx="7.25" ry="8.2" fill={palette.skin}/>
+      <Path d="M8.5 14.7C8.2 8.5 11.8 6 16.5 6C20 6 23.7 8.5 23.6 13.4C20.9 12.5 19.3 11 18 10C16.3 12.5 13.1 14.3 8.5 14.7Z"
+        fill={palette.hair}/>
+      <Circle cx="13.4" cy="17" r=".67" fill="#3F3133"/>
+      <Circle cx="18.6" cy="17" r=".67" fill="#3F3133"/>
+      <Path d="M14 20.6Q16 21.9 18 20.6" stroke="#845653" strokeWidth=".75" fill="none" strokeLinecap="round"/>
+    </Svg>
+  </View>;
+}
+
+const GROUP_ROW_HEIGHT = 48;
 const GROUP_VISIBLE_ROWS = 2;
 const GROUP_ADVANCE_MS = 3900;
 const GROUP_PAUSE_AFTER_TOUCH_MS = 9000;
@@ -116,14 +147,16 @@ export function PreviewWalletGroupSection({product, offer, active, joinedGroupId
 
   return <View testID="preview-wallet-group-section" style={s.section}>
     <View style={s.offerLine}>
-      <Text style={s.offerLabel}>Group price</Text>
       <Text style={s.offerPrice}>{formatPreviewPrice(offer.groupPricePhp)}</Text>
       <Text style={s.strike}>{formatPreviewPrice(offer.normalPricePhp)}</Text>
       <Text style={s.savings}>Save {formatPreviewPrice(offer.savingPhp)}</Text>
     </View>
     <View style={s.groupHeading}>
-      <Text style={s.heading}>{forming} groups forming</Text>
-      <Text style={s.walletOnly}>Wantiss Wallet only</Text>
+      <Text style={s.heading}>{forming} demo groups forming</Text>
+      <View style={s.walletRequirement}>
+        <Ionicons name="wallet-outline" size={12} color={colors.accent}/>
+        <Text style={s.walletOnly}>Wantiss wallet funds required</Text>
+      </View>
     </View>
     <View testID="preview-wallet-group-viewport" style={s.groupViewport}>
       <ScrollView ref={scroll} nestedScrollEnabled bounces={false}
@@ -140,8 +173,8 @@ export function PreviewWalletGroupSection({product, offer, active, joinedGroupId
           return <View key={group.id + '-' + index} style={s.groupRow}
             testID={'preview-wallet-group-' + group.id + (index >= groups.length ? '-loop' : '')}>
             <View style={s.groupPeople}>
-              <View style={s.avatar}><Ionicons name="person" size={16} color={colors.accent}/></View>
-              <View style={[s.avatar, s.avatarOverlap]}><Ionicons name="person-outline" size={15} color={colors.accent}/></View>
+              <PreviewGroupAvatar groupIndex={index % groups.length} personIndex={0}/>
+              <PreviewGroupAvatar groupIndex={index % groups.length} personIndex={1}/>
               <View style={s.groupInfo}>
                 <Text numberOfLines={1} style={s.groupTitle}>
                   {joined ? 'Joined' : 'Group ' + (index % groups.length + 1) + ' · ' + placesLeft + ' needed'}
@@ -155,13 +188,11 @@ export function PreviewWalletGroupSection({product, offer, active, joinedGroupId
               disabled={disabled} hitSlop={8} onPress={() => onSelect(group)}
               style={s.joinTouch}>
               <Text style={[s.joinText, disabled && s.joinInactive]}>{joined ? 'Joined' : remaining ? 'Join' : 'Ended'}</Text>
-              {!disabled ? <Ionicons name="chevron-forward" size={15} color={colors.accent}/> : null}
             </Pressable>
           </View>;
         })}
       </ScrollView>
     </View>
-    <Text style={s.disclaimer}>Sample groups · No real buyers or Wallet charges</Text>
   </View>;
 }
 
@@ -263,34 +294,34 @@ export function PreviewWalletGroupJoinOverlay({product, offer, group, joined, co
 }
 
 const s = StyleSheet.create({
-  section: {borderTopWidth: 6, borderTopColor: colors.background,
-    paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11,
-    gap: 7, backgroundColor: colors.surface},
+  section: {borderWidth: Math.min(StyleSheet.hairlineWidth, 0.5), borderColor: colors.line,
+    borderRadius: 6, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8,
+    gap: 4, backgroundColor: colors.surface},
   row: {flexDirection: 'row', alignItems: 'center', gap: 9},
   offerLine: {flexDirection: 'row', alignItems: 'baseline', gap: 7, flexWrap: 'wrap'},
-  offerLabel: {fontSize: 11, color: colors.muted},
   offerPrice: {fontSize: 16, lineHeight: 21, color: colors.accent, fontWeight: '600'},
   strike: {fontSize: 10, color: colors.muted, textDecorationLine: 'line-through'},
   savings: {fontSize: 10, color: colors.accent},
   groupHeading: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingTop: 4, paddingBottom: 1},
-  heading: {fontSize: 13, lineHeight: 19, fontWeight: '600', color: colors.ink},
-  walletOnly: {fontSize: 10, color: colors.muted},
+    gap: 4, paddingTop: 1},
+  heading: {fontSize: 11, lineHeight: 16, fontWeight: '600', color: colors.ink, flexShrink: 1},
+  walletRequirement: {flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 0},
+  walletOnly: {fontSize: 9, lineHeight: 14, color: colors.muted},
   groupViewport: {height: GROUP_ROW_HEIGHT * GROUP_VISIBLE_ROWS, overflow: 'hidden'},
   groupRow: {height: GROUP_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center',
     justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.line, gap: 7},
   groupPeople: {flex: 1, flexDirection: 'row', alignItems: 'center', minWidth: 0},
-  avatar: {width: 28, height: 28, borderRadius: 14,
-    alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blush},
-  avatarOverlap: {marginLeft: -8, borderWidth: 1.5, borderColor: colors.surface},
-  groupInfo: {flex: 1, paddingLeft: 7, flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0},
-  groupTitle: {fontSize: 11, lineHeight: 16, color: colors.ink, fontWeight: '500', flexShrink: 1},
-  timer: {fontSize: 10, lineHeight: 16, fontVariant: ['tabular-nums'], color: colors.danger,
+  avatar: {width: 30, height: 30, borderRadius: 15, borderWidth: 1,
+    borderColor: colors.surface, backgroundColor: colors.blush, overflow: 'hidden'},
+  avatarOverlap: {marginLeft: -9},
+  groupInfo: {flex: 1, paddingLeft: 6, flexDirection: 'row', alignItems: 'center', gap: 5, minWidth: 0},
+  groupTitle: {fontSize: 10, lineHeight: 15, color: colors.ink, fontWeight: '500', flexShrink: 1},
+  timer: {fontSize: 10, lineHeight: 15, fontVariant: ['tabular-nums'], color: colors.danger,
     flexShrink: 0},
-  joinTouch: {minWidth: 57, minHeight: 44, flexDirection: 'row', alignItems: 'center',
-    justifyContent: 'flex-end', gap: 1, paddingLeft: 5},
-  joinText: {fontSize: 12, color: colors.accent, fontWeight: '600'},
+  joinTouch: {minWidth: 43, minHeight: 40, flexDirection: 'row', alignItems: 'center',
+    justifyContent: 'flex-end', paddingLeft: 4},
+  joinText: {fontSize: 11, color: colors.accent, fontWeight: '600'},
   joinInactive: {color: colors.muted},
   groupPrice: {fontSize: 17, fontWeight: '600', color: colors.accent},
   flex: {flex: 1, gap: 4},

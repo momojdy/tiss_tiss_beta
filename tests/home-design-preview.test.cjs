@@ -53,7 +53,7 @@ test('Pinduoduo-inspired groups scroll through all six while keeping Join as uno
   const source = fs.readFileSync(path.join(directory, 'PreviewWalletGroupBuy.tsx'), 'utf8');
   const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
   assert.match(source, /const GROUP_VISIBLE_ROWS = 2/);
-  assert.match(source, /const GROUP_ROW_HEIGHT = 58/);
+  assert.match(source, /const GROUP_ROW_HEIGHT = 48/);
   assert.match(source, /const GROUP_ADVANCE_MS = 3900/);
   assert.match(source, /getPreviewGroupSessions\(product\.id\)/);
   assert.match(source, /\[\.\.\.groups, \.\.\.groups\.slice\(0, GROUP_VISIBLE_ROWS\)\]/);
@@ -67,9 +67,25 @@ test('Pinduoduo-inspired groups scroll through all six while keeping Join as uno
   assert.match(source, /AppState\.addEventListener\('change'/);
   assert.match(source, /clearInterval\(interval\)/);
   assert.match(source, /style=\{s\.joinTouch\}/);
-  assert.match(source, /groupInfo: \{flex: 1, paddingLeft: 7, flexDirection: 'row'/);
+  assert.match(source, /Wantiss wallet funds required/);
+  assert.match(source, /<Ionicons name="wallet-outline" size=\{12\}/);
+  assert.doesNotMatch(source, /Wantiss Wallet only|Available Wantiss Wallet funds required/);
+  assert.match(source, /walletRequirement: \{flexDirection: 'row', alignItems: 'center'/);
+  assert.match(source, /section: \{borderWidth: Math\.min\(StyleSheet\.hairlineWidth, 0\.5\)/);
+  assert.match(source, /borderColor: colors\.line/);
+  assert.doesNotMatch(source, /<Text style=\{s\.offerLabel\}>Group price<\/Text>/);
+  assert.match(source, /groupViewport: \{height: GROUP_ROW_HEIGHT \* GROUP_VISIBLE_ROWS/);
+  assert.match(source, /<PreviewGroupAvatar groupIndex=\{index % groups\.length\} personIndex=\{0\}\/>/);
+  assert.match(source, /<PreviewGroupAvatar groupIndex=\{index % groups\.length\} personIndex=\{1\}\/>/);
+  assert.match(source, /testID=\{'preview-wallet-group-avatar-' \+ groupIndex \+ '-' \+ personIndex\}/);
+  assert.match(source, /<Svg width="100%" height="100%" viewBox="0 0 32 32">/);
+  assert.match(source, /<Ellipse cx="16" cy="16\.8"/);
+  assert.match(source, /avatar: \{width: 30, height: 30, borderRadius: 15/);
+  assert.doesNotMatch(source, /<Ionicons name="person" size=\{16\}|<Ionicons name="person-outline" size=\{15\}/);
+  assert.doesNotMatch(source, /Sample groups · No real buyers or Wallet charges/);
+  assert.match(source, /groupInfo: \{flex: 1, paddingLeft: 6, flexDirection: 'row'/);
   assert.match(source, /<Text numberOfLines=\{1\} style=\{s\.timer\}>\{previewGroupClock\(remaining\)\}<\/Text>/);
-  assert.match(source, /timer: \{fontSize: 10, lineHeight: 16, fontVariant: \['tabular-nums'\], color: colors\.danger/);
+  assert.match(source, /timer: \{fontSize: 10, lineHeight: 15, fontVariant: \['tabular-nums'\], color: colors\.danger/);
   assert.doesNotMatch(source, /groupCopy:|style=\{s\.groupCopy\}/, 'Countdown must not get its own row');
   assert.match(source, /remaining \? 'Join' : 'Ended'/);
   assert.doesNotMatch(source, /Join with Wallet|backgroundColor: colors\.accent.*join:/,
