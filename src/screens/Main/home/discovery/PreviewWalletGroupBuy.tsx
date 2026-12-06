@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {AccessibilityInfo, AppState, Pressable, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {supabase} from '../../../../lib/supabase';
@@ -39,41 +39,129 @@ async function readWallet(): Promise<WalletReading> {
   } catch { return {status: 'error'}; }
 }
 
+const GROUP_ROW_HEIGHT = 58;
+const GROUP_VISIBLE_ROWS = 2;
+const GROUP_ADVANCE_MS = 3900;
+const GROUP_PAUSE_AFTER_TOUCH_MS = 9000;
+
+/** Light, continuous rotation through every sample group; the join gate is unchanged. */
 export function PreviewWalletGroupSection({product, offer, active, joinedGroupIds, onSelect}: {
   product: PreviewProduct; offer: PreviewGroupOffer; active: boolean;
   joinedGroupIds: readonly string[]; onSelect: (group: PreviewGroupSession) => void;
 }) {
-  const [now, setNow] = useState(() => Date.now());
   const groups = getPreviewGroupSessions(product.id);
+  const [now, setNow] = useState(() => Date.now());
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [foreground, setForeground] = useState(AppState.currentState === 'active');
+  const scroll = useRef<ScrollView>(null);
+  const rowIndex = useRef(0);
+  const pauseUntil = useRef(0);
+  const wrapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const displayGroups = groups.length > GROUP_VISIBLE_ROWS
+    ? [...groups, ...groups.slice(0, GROUP_VISIBLE_ROWS)] : groups;
+
   useEffect(() => {
-    if (!active) return;
+    let live = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(value => {if (live) setReducedMotion(value);})
+      .catch(() => undefined);
+    const motion = AccessibilityInfo.addEventListener('reduceMotionChanged', setReducedMotion);
+    const app = AppState.addEventListener('change', state => setForeground(state === 'active'));
+    return () => {live = false; motion.remove(); app.remove();};
+  }, []);
+
+  useEffect(() => {
+    // The group timer reflects the original deadline, not the carousel position.
+    if (!active || !foreground) return;
     setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [active, product.id]);
+    const clock = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(clock);
+  }, [active, foreground]);
+
+  useEffect(() => {
+    if (!active || !foreground || reducedMotion || groups.length <= GROUP_VISIBLE_ROWS) return;
+    const interval = setInterval(() => {
+      if (Date.now() < pauseUntil.current) return;
+      const next = rowIndex.current + 1;
+      rowIndex.current = next;
+      scroll.current?.scrollTo({y: next * GROUP_ROW_HEIGHT, animated: true});
+      if (next >= groups.length) {
+        // The first two rows are duplicated after the last row, so the wrap is
+        // invisible: animate into the duplicates, then reset without animation.
+        if (wrapTimer.current) clearTimeout(wrapTimer.current);
+        wrapTimer.current = setTimeout(() => {
+          scroll.current?.scrollTo({y: 0, animated: false});
+          rowIndex.current = 0;
+          wrapTimer.current = null;
+        }, 650);
+      }
+    }, GROUP_ADVANCE_MS);
+    return () => {
+      clearInterval(interval);
+      if (wrapTimer.current) clearTimeout(wrapTimer.current);
+      wrapTimer.current = null;
+    };
+  }, [active, foreground, reducedMotion, groups.length]);
+
+  const settle = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const index = Math.round(event.nativeEvent.contentOffset.y / GROUP_ROW_HEIGHT);
+    if (index >= groups.length) {
+      scroll.current?.scrollTo({y: 0, animated: false});
+      rowIndex.current = 0;
+    } else rowIndex.current = Math.max(0, index);
+  };
+
+  const forming = groups.filter(group => group.endsAtMs > now &&
+    !joinedGroupIds.includes(group.id)).length;
+
   return <View testID="preview-wallet-group-section" style={s.section}>
-    <View style={s.row}><Ionicons name="people-outline" size={18} color={colors.accent}/>
-      <Text style={s.heading}>Shop together</Text><Text style={s.badge}>WALLET ONLY · DEMO</Text></View>
-    <View style={s.row}><Text style={s.groupPrice}>{formatPreviewPrice(offer.groupPricePhp)}</Text>
+    <View style={s.offerLine}>
+      <Text style={s.offerLabel}>Group price</Text>
+      <Text style={s.offerPrice}>{formatPreviewPrice(offer.groupPricePhp)}</Text>
       <Text style={s.strike}>{formatPreviewPrice(offer.normalPricePhp)}</Text>
-      <Text style={s.savings}>Save {formatPreviewPrice(offer.savingPhp)}</Text></View>
-    <View style={s.row}><Ionicons name="wallet-outline" size={16} color={colors.accent}/>
-      <Text style={s.explain}>Available Wantiss Wallet funds required. No card payments for group buys.</Text></View>
-    {groups.map((group, index) => {
-      const remaining = previewGroupSecondsRemaining(group.endsAtMs, now);
-      const joined = joinedGroupIds.includes(group.id);
-      return <View key={group.id} testID={'preview-wallet-group-' + group.id} style={s.group}>
-        <View style={s.flex}><Text style={s.groupTitle}>Demo group {index + 1}</Text>
-          <Text style={s.hint}>{joined ? group.requiredMembers : group.currentMembers}/{group.requiredMembers} sample places</Text>
-          <Text style={s.timer}>{previewGroupClock(remaining)} remaining</Text></View>
-        <Pressable testID={'preview-wallet-group-join-' + group.id} accessibilityRole="button"
-          accessibilityLabel={joined ? 'Sample group joined' : 'Check Wallet and join demo group'}
-          accessibilityState={{disabled: joined || !remaining}} disabled={joined || !remaining}
-          onPress={() => onSelect(group)} style={[s.join, (joined || !remaining) && s.disabled]}>
-          <Text style={s.joinText}>{joined ? 'Joined' : remaining ? 'Join with Wallet' : 'Ended'}</Text></Pressable>
-      </View>;
-    })}
-    <Text style={s.disclaimer}>Simulated groups and deadlines. No real shoppers, reservations, orders or charges.</Text>
+      <Text style={s.savings}>Save {formatPreviewPrice(offer.savingPhp)}</Text>
+    </View>
+    <View style={s.groupHeading}>
+      <Text style={s.heading}>{forming} groups forming</Text>
+      <Text style={s.walletOnly}>Wantiss Wallet only</Text>
+    </View>
+    <View testID="preview-wallet-group-viewport" style={s.groupViewport}>
+      <ScrollView ref={scroll} nestedScrollEnabled bounces={false}
+        snapToInterval={GROUP_ROW_HEIGHT} decelerationRate="fast"
+        showsVerticalScrollIndicator={false} scrollEventThrottle={64}
+        onScrollBeginDrag={() => {pauseUntil.current = Date.now() + GROUP_PAUSE_AFTER_TOUCH_MS;}}
+        onScrollEndDrag={settle} onMomentumScrollEnd={settle}
+        accessibilityLabel="Sample group purchases, swipe vertically to see all groups">
+        {displayGroups.map((group, index) => {
+          const remaining = previewGroupSecondsRemaining(group.endsAtMs, now);
+          const joined = joinedGroupIds.includes(group.id);
+          const disabled = joined || remaining <= 0;
+          const placesLeft = Math.max(0, group.requiredMembers - group.currentMembers - (joined ? 1 : 0));
+          return <View key={group.id + '-' + index} style={s.groupRow}
+            testID={'preview-wallet-group-' + group.id + (index >= groups.length ? '-loop' : '')}>
+            <View style={s.groupPeople}>
+              <View style={s.avatar}><Ionicons name="person" size={16} color={colors.accent}/></View>
+              <View style={[s.avatar, s.avatarOverlap]}><Ionicons name="person-outline" size={15} color={colors.accent}/></View>
+              <View style={s.groupInfo}>
+                <Text numberOfLines={1} style={s.groupTitle}>
+                  {joined ? 'Joined' : 'Group ' + (index % groups.length + 1) + ' · ' + placesLeft + ' needed'}
+                </Text>
+                <Text numberOfLines={1} style={s.timer}>{previewGroupClock(remaining)}</Text>
+              </View>
+            </View>
+            <Pressable testID={'preview-wallet-group-join-' + group.id + (index >= groups.length ? '-loop' : '')}
+              accessibilityRole="button" accessibilityLabel={joined ? 'Already joined sample group' : 'Join sample group'}
+              accessibilityState={{disabled}}
+              disabled={disabled} hitSlop={8} onPress={() => onSelect(group)}
+              style={s.joinTouch}>
+              <Text style={[s.joinText, disabled && s.joinInactive]}>{joined ? 'Joined' : remaining ? 'Join' : 'Ended'}</Text>
+              {!disabled ? <Ionicons name="chevron-forward" size={15} color={colors.accent}/> : null}
+            </Pressable>
+          </View>;
+        })}
+      </ScrollView>
+    </View>
+    <Text style={s.disclaimer}>Sample groups · No real buyers or Wallet charges</Text>
   </View>;
 }
 
@@ -137,7 +225,7 @@ export function PreviewWalletGroupJoinOverlay({product, offer, group, joined, co
     <View role="dialog" accessibilityLabel="Wallet-only group preview"
       style={[s.panel, {paddingBottom: Math.max(insets.bottom, 14)}]}>
       <View style={s.handle}/>
-      <View style={s.row}><Text style={s.panelHeading}>Join with Wantiss Wallet</Text>
+      <View style={s.row}><Text style={s.panelHeading}>Join group</Text>
         <Pressable testID="preview-wallet-group-close" accessibilityRole="button" accessibilityLabel="Close"
           onPress={onClose} style={s.close}><Ionicons name="close" size={22} color={colors.ink}/></Pressable></View>
       <View style={s.row}><PreviewImage source={product.images[0]} style={s.thumb}/>
@@ -167,34 +255,48 @@ export function PreviewWalletGroupJoinOverlay({product, offer, group, joined, co
         accessibilityLabel="Join demo group with sufficient Wallet funds only"
         accessibilityState={{disabled: !eligible?.allowed || confirming}}
         disabled={!eligible?.allowed || confirming} onPress={() => {void confirm();}}
-        style={[s.confirm, (!eligible?.allowed || confirming) && s.disabled]}>
-        <Text style={s.confirmText}>{confirming ? 'Rechecking Wallet…' : 'Join sample group · Wallet only'}</Text>
+        style={[s.confirm, (!eligible?.allowed || confirming) && s.confirmDisabled]}>
+        <Text style={s.confirmText}>{confirming ? 'Checking…' : 'Join'}</Text>
       </Pressable>
     </View>
   </View>;
 }
 
 const s = StyleSheet.create({
-  section: {borderTopWidth: 6, borderTopColor: colors.background, paddingHorizontal: 16,
-    paddingVertical: 15, gap: 11, backgroundColor: colors.surface},
+  section: {borderTopWidth: 6, borderTopColor: colors.background,
+    paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11,
+    gap: 7, backgroundColor: colors.surface},
   row: {flexDirection: 'row', alignItems: 'center', gap: 9},
-  heading: {flex: 1, fontSize: 15, fontWeight: '600', color: colors.ink},
-  badge: {fontSize: 9, fontWeight: '700', color: colors.accent},
-  groupPrice: {fontSize: 20, fontWeight: '700', color: colors.accent},
-  strike: {fontSize: 11, textDecorationLine: 'line-through', color: colors.muted},
-  savings: {fontSize: 11, color: colors.green},
-  explain: {flex: 1, color: colors.muted, fontSize: 11, lineHeight: 16},
-  group: {borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line,
-    paddingTop: 11, flexDirection: 'row', alignItems: 'center', gap: 10},
+  offerLine: {flexDirection: 'row', alignItems: 'baseline', gap: 7, flexWrap: 'wrap'},
+  offerLabel: {fontSize: 11, color: colors.muted},
+  offerPrice: {fontSize: 16, lineHeight: 21, color: colors.accent, fontWeight: '600'},
+  strike: {fontSize: 10, color: colors.muted, textDecorationLine: 'line-through'},
+  savings: {fontSize: 10, color: colors.accent},
+  groupHeading: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingTop: 4, paddingBottom: 1},
+  heading: {fontSize: 13, lineHeight: 19, fontWeight: '600', color: colors.ink},
+  walletOnly: {fontSize: 10, color: colors.muted},
+  groupViewport: {height: GROUP_ROW_HEIGHT * GROUP_VISIBLE_ROWS, overflow: 'hidden'},
+  groupRow: {height: GROUP_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center',
+    justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line, gap: 7},
+  groupPeople: {flex: 1, flexDirection: 'row', alignItems: 'center', minWidth: 0},
+  avatar: {width: 28, height: 28, borderRadius: 14,
+    alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blush},
+  avatarOverlap: {marginLeft: -8, borderWidth: 1.5, borderColor: colors.surface},
+  groupInfo: {flex: 1, paddingLeft: 7, flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0},
+  groupTitle: {fontSize: 11, lineHeight: 16, color: colors.ink, fontWeight: '500', flexShrink: 1},
+  timer: {fontSize: 10, lineHeight: 16, fontVariant: ['tabular-nums'], color: colors.danger,
+    flexShrink: 0},
+  joinTouch: {minWidth: 57, minHeight: 44, flexDirection: 'row', alignItems: 'center',
+    justifyContent: 'flex-end', gap: 1, paddingLeft: 5},
+  joinText: {fontSize: 12, color: colors.accent, fontWeight: '600'},
+  joinInactive: {color: colors.muted},
+  groupPrice: {fontSize: 17, fontWeight: '600', color: colors.accent},
   flex: {flex: 1, gap: 4},
-  groupTitle: {fontSize: 12, fontWeight: '600', color: colors.ink},
   hint: {fontSize: 10, lineHeight: 15, color: colors.muted},
-  timer: {fontSize: 12, color: colors.danger, fontVariant: ['tabular-nums']},
-  join: {minHeight: 41, minWidth: 107, paddingHorizontal: 10, borderRadius: 8,
-    backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center'},
-  joinText: {fontSize: 10, color: '#fff', fontWeight: '600'},
-  disabled: {backgroundColor: '#BDB5BE'},
-  disclaimer: {fontSize: 10, lineHeight: 15, color: colors.muted},
+  explain: {flex: 1, color: colors.muted, fontSize: 11, lineHeight: 16},
+  disclaimer: {fontSize: 9, lineHeight: 14, color: colors.muted},
   overlay: {...StyleSheet.absoluteFill, zIndex: 100, elevation: 25, justifyContent: 'flex-end',
     backgroundColor: 'rgba(10,7,12,0.52)'},
   panel: {borderTopLeftRadius: 21, borderTopRightRadius: 21, backgroundColor: colors.surface,
@@ -212,6 +314,7 @@ const s = StyleSheet.create({
   retry: {minHeight: 41, borderWidth: 1, borderColor: colors.accent, borderRadius: 9,
     alignItems: 'center', justifyContent: 'center'},
   retryText: {fontSize: 12, color: colors.accent, fontWeight: '600'},
-  confirm: {minHeight: 49, backgroundColor: colors.accent, borderRadius: 10, alignItems: 'center', justifyContent: 'center'},
-  confirmText: {fontSize: 12, color: '#fff', fontWeight: '600'},
+  confirm: {minHeight: 44, alignItems: 'center', justifyContent: 'center'},
+  confirmDisabled: {opacity: 0.45},
+  confirmText: {fontSize: 13, color: colors.accent, fontWeight: '600'},
 });

@@ -56,10 +56,22 @@ export function getPreviewGroupSessions(productId: string): readonly PreviewGrou
   const existing = sessionGroups.get(productId);
   if (existing) return existing;
   const now = Date.now();
-  const created = [
-    {id: productId + '-group-a', productId, currentMembers: 1, requiredMembers: 2, endsAtMs: now + 28 * 60_000},
-    {id: productId + '-group-b', productId, currentMembers: 2, requiredMembers: 3, endsAtMs: now + 42 * 60_000},
+  // Several explicitly fictional groups make the compact list feel like the
+  // reference app's rotating queue, without inventing live buyers.
+  const examples = [
+    {id: 'a', members: 1, required: 2, minutes: 14},
+    {id: 'b', members: 2, required: 3, minutes: 23},
+    {id: 'c', members: 1, required: 2, minutes: 29},
+    {id: 'd', members: 3, required: 4, minutes: 39},
+    {id: 'e', members: 2, required: 3, minutes: 48},
+    {id: 'f', members: 4, required: 5, minutes: 56},
   ] as const;
+  const created = examples.map(example => ({
+    id: productId + '-group-' + example.id,
+    productId, currentMembers: example.members,
+    requiredMembers: example.required,
+    endsAtMs: now + example.minutes * 60_000,
+  }));
   sessionGroups.set(productId, created);
   return created;
 }

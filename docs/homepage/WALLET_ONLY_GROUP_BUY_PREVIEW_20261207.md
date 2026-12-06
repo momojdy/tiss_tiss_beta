@@ -9,11 +9,18 @@ A buyer must have sufficient available **Wantiss Wallet funds** before entering 
 ## Prototype features
 
 - Six explicit, base-product, PHP-priced offers: Studio wireless headphones, The classic cotton tee, The everyday ceramic mug, Everyday insulated bottle, Cloud-soft cushion insert, and Everyday medium-roast coffee. Separate merchant offers cannot inherit them.
-- Product page shows sample discounted group price, savings, two local demonstration groups with counts and countdowns, and a Join with Wallet action. Timers remain stable during a JS runtime session but reset on app restart. Participants are explicitly fictional.
+- Product detail displays a compact group-price line (16px rather than a second large pricing panel), savings, and six explicitly fictitious group sessions. A two-row-high list advances automatically every 3.9 seconds to show the whole queue, loops continuously, supports manual vertical swipes, pauses for nine seconds after touch, and respects Reduce Motion, app background, and covered preview screens. Each 58dp row places the small avatars, group information, red countdown and accent-colored Join text **together on one horizontal line**. The countdown must never occupy its own row, and Join has an accessible hit target but no filled button. Expiry times stay stable in the current JS runtime but are not server deadlines and reset after restart.
 - Wallet-only confirmation sheet loads authenticated Wallet balance and attempts to load an active unexpired USD-to-PHP exchange rate. The PHP amount is conservatively converted into USD cents; no fallback FX quote or invented balance is permitted.
 - Eligibility rejects signed-out, wallet missing, rate unavailable, insufficient balance, expiry, duplicates, and unknown quote states. Recheck occurs before session-only participation. It never charges or reserves money.
 - Demo participation is held in memory, and simulated commitments reduce the displayed balance usable by later demo joins. Account/market change resets this preview state. No real payment, purchase, group, transfer, or refund happens.
 - Standard Buy now/Add to cart remain on their existing separate preview route. Group Join never navigates to card checkout.
+
+## Visual constraints
+
+- Pinduoduo is the behavioral reference, not a color palette to copy. Preserve Wantiss magenta and existing flat product section design.
+- Product-detail price reduced to 21px; variant price reduced to 19px; sample voucher price reduced to 21px. Sample group price reduced to 16px, and wallet confirmation shows a smaller 17px price. Normal cart and checkout prices are unaffected.
+- Group entries use two compact rows with icon-based sample avatars, concise group status, live countdown, and **Join** as colored text only; confirmation is also a text-style action. Wallet-only eligibility remains mandatory and no card fallback exists.
+- Group entries and countdowns are simulated; sample participant counts must never be represented as live social proof. Real multi-party purchases require approved backend campaigns and atomic wallet holds before release.
 
 ## Verified backend facts
 

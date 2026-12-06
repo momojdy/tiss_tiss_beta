@@ -37,7 +37,8 @@ test('Wallet-only demo group offers are limited to six verified existing base pr
     assert.equal(offer.productId, product.id);
     assert.ok(offer.groupPricePhp > 0 && offer.groupPricePhp < offer.normalPricePhp);
     assert.equal(offer.savingPhp, offer.normalPricePhp - offer.groupPricePhp);
-    assert.equal(policy.getPreviewGroupSessions(product.id).length, 2);
+    assert.equal(policy.getPreviewGroupSessions(product.id).length, 6);
+    assert.equal(new Set(policy.getPreviewGroupSessions(product.id).map(group => group.id)).size, 6);
     assert.deepEqual(policy.getPreviewGroupSessions(product.id), policy.getPreviewGroupSessions(product.id),
       'A running preview must not reset a countdown');
   }
@@ -46,6 +47,39 @@ test('Wallet-only demo group offers are limited to six verified existing base pr
   assert.equal(policy.previewGroupClock(0), '00:00:00');
   assert.equal(policy.previewGroupClock(91), '00:01:31');
   assert.equal(policy.previewGroupSecondsRemaining(900, 1000), 0);
+});
+
+test('Pinduoduo-inspired groups scroll through all six while keeping Join as unobtrusive text', () => {
+  const source = fs.readFileSync(path.join(directory, 'PreviewWalletGroupBuy.tsx'), 'utf8');
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  assert.match(source, /const GROUP_VISIBLE_ROWS = 2/);
+  assert.match(source, /const GROUP_ROW_HEIGHT = 58/);
+  assert.match(source, /const GROUP_ADVANCE_MS = 3900/);
+  assert.match(source, /getPreviewGroupSessions\(product\.id\)/);
+  assert.match(source, /\[\.\.\.groups, \.\.\.groups\.slice\(0, GROUP_VISIBLE_ROWS\)\]/);
+  assert.match(source, /snapToInterval=\{GROUP_ROW_HEIGHT\}/);
+  assert.match(source, /onScrollBeginDrag=\{\(\) => \{pauseUntil\.current = Date\.now\(\) \+ GROUP_PAUSE_AFTER_TOUCH_MS;\}\}/);
+  assert.match(source, /onScrollEndDrag=\{settle\} onMomentumScrollEnd=\{settle\}/);
+  assert.match(source, /scroll\.current\?\.scrollTo\(\{y: next \* GROUP_ROW_HEIGHT, animated: true\}\)/);
+  assert.match(source, /scroll\.current\?\.scrollTo\(\{y: 0, animated: false\}\)/);
+  assert.match(source, /if \(!active \|\| !foreground \|\| reducedMotion \|\| groups\.length <= GROUP_VISIBLE_ROWS\) return/);
+  assert.match(source, /AccessibilityInfo\.isReduceMotionEnabled\(\)/);
+  assert.match(source, /AppState\.addEventListener\('change'/);
+  assert.match(source, /clearInterval\(interval\)/);
+  assert.match(source, /style=\{s\.joinTouch\}/);
+  assert.match(source, /groupInfo: \{flex: 1, paddingLeft: 7, flexDirection: 'row'/);
+  assert.match(source, /<Text numberOfLines=\{1\} style=\{s\.timer\}>\{previewGroupClock\(remaining\)\}<\/Text>/);
+  assert.match(source, /timer: \{fontSize: 10, lineHeight: 16, fontVariant: \['tabular-nums'\], color: colors\.danger/);
+  assert.doesNotMatch(source, /groupCopy:|style=\{s\.groupCopy\}/, 'Countdown must not get its own row');
+  assert.match(source, /remaining \? 'Join' : 'Ended'/);
+  assert.doesNotMatch(source, /Join with Wallet|backgroundColor: colors\.accent.*join:/,
+    'The visible join action should not be a filled Wallet-labeled button');
+  assert.match(source, /offerPrice: \{fontSize: 16/);
+  assert.match(source, /groupPrice: \{fontSize: 17/);
+  assert.match(source, /confirmText: \{fontSize: 13, color: colors\.accent/);
+  assert.match(pdp, /price: \{ fontSize: 21, lineHeight: 27/);
+  assert.match(pdp, /optionPrice: \{ fontSize: 19, lineHeight: 25/);
+  assert.match(pdp, /voucherValue: \{ fontSize: 21, lineHeight: 27/);
 });
 
 test('Wallet group eligibility refuses cards, insufficient funds, missing FX and expired groups', () => {
