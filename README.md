@@ -779,3 +779,7 @@ Founder screenshot established that the requested pink/yellow backing belongs be
 ### 2026-12-06 — Extend Home card colors through descriptions
 
 Founder clarified that each pink/yellow background should continue behind the product description. The existing Home tile now provides one continuous rounded surface for its image, name, price, seller, rating and description/tag, with minimal inset text padding. Current image dimensions, typography and navigation are retained. All 48 cards passed browser checks at 320/390/430px; photo/description taps, Showcase, scroll retention, default search/related tiles, 124 existing tests, full TypeScript, scoped lint and export passed. Physical-device acceptance remains open. No backend or deployment changes. [Details](docs/homepage/HOME_DESIGN_PREVIEW_20261206.md#follow-up-carry-the-color-through-the-description).
+
+### Phase 6.1 — Goodies vendor withdrawal correction (2026-12-06)
+
+Withdrawing the last published product now has a tested merchant-withdrawal path in the pending database migration. The paired PostgreSQL 17.6 regression verifies removal of both discovery candidates, idle repeated ticks, restoration from Business Space and the existing expiry checks. Consumer and Tiss Admin UI are unchanged. The migration has not been applied to Wantiss Supabase. [Evidence and acceptance status](docs/homepage/PHASE_6_1_COMPLETION_20261205.md#phase-61-vendor-withdrawal-correction--2026-12-06-utc)
