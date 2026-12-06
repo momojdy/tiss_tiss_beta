@@ -308,45 +308,33 @@ test('immersive discovery continues after seller offers with similar and broader
   assert.match(media, /keyExtractor=\{entry => entry.key\}/);
 });
 
-test('immersive header uses the same floating three-dot trigger and menu organization as Wantiss features', () => {
+test('only the three dots float and the menu follows Taobao share-sheet states', () => {
   const controls = fs.readFileSync(path.join(directory, 'PreviewMerchantControls.tsx'), 'utf8');
   const media = fs.readFileSync(path.join(directory, 'PreviewMediaScreens.tsx'), 'utf8');
   const popup = fs.readFileSync(path.join(root, 'src/shared/quickMenu/FloatingQuickMenuButton.tsx'), 'utf8');
-  const menuContract = fs.readFileSync(path.join(root, 'src/shared/quickMenu/menuContract.ts'), 'utf8');
-  assert.match(controls, /testID="preview-merchant-header"/);
-  assert.match(controls, /testID="preview-merchant-profile"/);
-  assert.match(controls, /testID="preview-merchant-follow"/);
-  assert.match(controls, /testID="preview-discovery-cart"/);
-  assert.doesNotMatch(controls, /testID="preview-discovery-more"/,
-    'Three dots must be separate from the merchant header');
   assert.match(media, /<FloatingQuickMenuButton testID="preview-discovery-more"/);
   assert.match(media, /top=\{insets\.top \+ 6\} right=\{9\}/);
   assert.match(popup, /QUICK_MENU_DOT_SIZES=\[5,7,10\]/);
-  assert.match(controls, /primaryQuickActions, secondaryQuickActions/);
-  assert.match(controls, /<ThinMenuIcon name=\{icon\}/);
-  assert.match(controls, /snapToInterval=\{76\}/);
-  assert.match(controls, /testID="preview-quick-menu-\$\{key\}"/);
+  assert.doesNotMatch(controls, /FloatingQuickMenuButton/, 'Merchant header does not float');
+  assert.match(controls, /testID="preview-merchant-header"/);
+  assert.match(controls, /testID="preview-merchant-follow"/);
+  assert.match(controls, /testID="preview-discovery-cart"/);
+  assert.match(controls, /testID=\{\`preview-share-shortcut-/);
+  assert.match(controls, /Share to/);
+  assert.match(controls, /testID="preview-share-back"/);
+  assert.match(controls, /case 'expanded'|section === 'expanded'/);
+  assert.match(controls, /Share with friends/);
+  assert.match(controls, /Add friends/);
+  assert.match(controls, /Share page/);
+  assert.match(controls, /Copy link/);
+  assert.match(controls, /Save poster/);
   assert.match(controls, /testID="preview-share-cancel"/);
-  assert.match(controls, /borderTopLeftRadius: 26/);
   assert.match(controls, /justifyContent: 'flex-end'/);
-  assert.match(controls, /useSafeAreaInsets\(\)/);
-  assert.match(controls, /rgba\(12,8,25,0\.45\)/);
-  assert.match(menuContract, /\['home','Home'/);
-  assert.match(menuContract, /\['messages','Messages'/);
-  assert.match(menuContract, /\['saved','Saved'/);
-  assert.match(controls, /Visit seller shop|Seller shop/);
-  assert.match(controls, /Why this item\?/);
-  assert.match(controls, /Save item/);
-  assert.match(controls, /Other sellers/);
-  assert.match(controls, /No moderation report is submitted/);
-  assert.match(controls, /No link is copied or sent/);
-  assert.match(media, /usePreviewOverlayBack\(closeOverlay\)/);
+  assert.doesNotMatch(controls, /wechat|weixin/i);
+  assert.match(media, /usePreviewOverlayBack\(closeTopOverlay\)/);
   assert.match(media, /followedSellerIds\.includes\(activeProduct\.sellerId\)/);
   assert.match(media, /onToggleFollow\(activeProduct\.sellerId\)/);
-  assert.match(media, /onCart=\{onCart\}/);
-  assert.doesNotMatch(controls, /wechat|weixin/i);
 });
-
 test('panorama cards preserve next-item peek, small corner rounding, and no extra related row or seller counts', () => {
   const feed = load('previewImmersiveFeed');
   for (const viewport of [600, 760, 844, 1108]) {
@@ -395,11 +383,51 @@ test('panorama gallery auto-advances only when visible, respects accessibility, 
 test('immersive Message and Instagram-style bookmark save remain bound to the active listing', () => {
   const media = fs.readFileSync(path.join(directory, 'PreviewMediaScreens.tsx'), 'utf8');
   assert.match(media, /<ThinMenuIcon name="message-circle"/);
-  assert.match(media, /name=\{saved \? 'bookmark' : 'bookmark-outline'\}/);
+  assert.match(media, /<PreviewBookmarkIcon saved=\{saved\}/);
+  const bookmark = fs.readFileSync(path.join(directory, 'PreviewBookmarkIcon.tsx'), 'utf8');
+  assert.match(bookmark, /strokeWidth=\{1\.35\}/);
+  assert.match(bookmark, /fill=\{saved \? color : 'none'\}/);
   assert.match(media, /onPress=\{\(\) => onMessage\(product\.id\)\}/);
   assert.match(media, /onPress=\{\(\) => onToggleFavorite\(product\.id\)\}/);
   assert.match(media, /onPress=\{\(\) => onQuickAdd\(product\.id\)\}/);
   assert.match(media, /onPress=\{\(\) => onQuickBuy\(product\.id\)\}/);
+});
+
+
+test('tapping the immersive image opens the selected seller product detail without changing merchant', () => {
+  const media = fs.readFileSync(path.join(directory, 'PreviewMediaScreens.tsx'), 'utf8');
+  assert.match(media, /testID=\{`preview-discovery-photo-\$\{product\.id\}-\$\{photoIndex\}`\}/);
+  assert.match(media, /onPress=\{\(\) => onProduct\(product\.id\)\}/);
+  assert.match(media, /horizontal pagingEnabled directionalLockEnabled nestedScrollEnabled/);
+  const host = controllerHarness();
+  let model = host.render();
+  const secondOffer = catalog.getPreviewSellerOffers(products[0].id)[1];
+  model.compareOffers(products[0].id); model = host.render();
+  model.openProduct(secondOffer.id); model = host.render();
+  assert.equal(model.routes.at(-1).productId, secondOffer.id);
+  model.pop(); model = host.render();
+  assert.equal(model.routes.at(-1).type, 'discovery');
+});
+
+test('screenshot suggestions are local, opt-in to the active product and separate from the sharing menu', () => {
+  const media = fs.readFileSync(path.join(directory, 'PreviewMediaScreens.tsx'), 'utf8');
+  const sheet = fs.readFileSync(path.join(directory, 'PreviewScreenshotSearchSheet.tsx'), 'utf8');
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+  assert.equal(pkg.dependencies['expo-screen-capture'], '~58.0.6');
+  assert.equal(lock.packages['node_modules/expo-screen-capture'].version, '58.0.6');
+  assert.match(media, /ScreenCapture\.addScreenshotListener/);
+  assert.match(media, /setScreenshotProduct\(activeProductRef\.current\)/);
+  assert.match(media, /if \(!screenActive \|\| !appActive \|\| menuSection \|\| screenshotProduct \|\| Platform\.OS === 'web'\) return/);
+  assert.match(media, /Number\(Platform\.Version\) < 34/);
+  assert.match(media, /subscription\?\.remove\(\)/);
+  assert.match(media, /<PreviewScreenshotSearchSheet product=\{screenshotProduct\}/);
+  assert.match(sheet, /testID="preview-screenshot-search-sheet"/);
+  assert.match(sheet, /testID="preview-screenshot-results"/);
+  assert.match(sheet, /getPreviewSellerOffers\(product\.id\)/);
+  assert.match(sheet, /PREVIEW_PRODUCTS\.filter/);
+  assert.match(sheet, /not screenshot image recognition/);
+  assert.doesNotMatch(sheet, /\bfetch\s*\(|supabase\.|ImagePicker|mediaLibrary/i);
 });
 
 test('Follow only changes local merchant state and resets across account/market scopes', () => {
