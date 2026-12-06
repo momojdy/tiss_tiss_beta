@@ -263,6 +263,10 @@ const s = StyleSheet.create({
   muted: {color: '#716A73', fontSize: 11, flexShrink: 1},
   previewLabel: {color: '#8F337A', fontSize: 10, fontWeight: '600'},
   whiteSmall: {color: '#fff', fontSize: 11, fontWeight: '600'},
+  // These styles still belong to the independent General Content story screen.
+  eyebrow: {color: '#8F337A', fontSize: 10, letterSpacing: 1.2, fontWeight: '700'},
+  small: {color: '#3A303B', fontSize: 13, lineHeight: 19},
+  price: {color: '#BF008E', fontSize: 22, fontWeight: '600'},
   panoramaProgress: {position: 'absolute', left: 14, right: 14, bottom: 37,
     flexDirection: 'row', gap: 4},
   panoramaProgressSegment: {flex: 1, height: 2, backgroundColor: 'rgba(255,255,255,0.48)'},
