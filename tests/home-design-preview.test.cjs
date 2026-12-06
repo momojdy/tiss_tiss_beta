@@ -993,3 +993,41 @@ test('product details use full-bleed hero with fixed safe-area controls, reuse s
   assert.match(screen, /showStickyTabs && styles\.heroHeaderScrolled/);
   assert.match(screen, /galleryBadge, \{top: insets\.top \+ 66\}/);
 });
+
+test('product header adopts the thin Wantiss stroke and scrolled functional search', () => {
+  const screen = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const journey = fs.readFileSync(path.join(directory, 'HomePreviewJourney.tsx'), 'utf8');
+  const actionTypes = fs.readFileSync(path.join(directory, 'previewTypes.ts'), 'utf8');
+  const arts = fs.readFileSync(path.join(root, 'src/screens/ArtsLits/components.tsx'), 'utf8');
+  assert.match(arts, /strokeWidth=\{1\.5\}/);
+  assert.match(screen, /function ProductChromeIcon\(/);
+  assert.match(screen, /<Svg width=\{22\} height=\{22\} viewBox="0 0 24 24" fill="none"/);
+  assert.match(screen, /strokeWidth=\{1\.5\} strokeLinecap="round"/);
+  for (const name of ['back', 'search', 'share', 'cart']) {
+    assert.match(screen, new RegExp('<ProductChromeIcon name="' + name + '"'));
+  }
+  assert.doesNotMatch(screen, /<MaterialCommunityIcons name="(?:chevron-left|share-outline|cart-outline)"/);
+  assert.match(screen, /showStickyTabs \? <Pressable testID="preview-product-header-search"/);
+  assert.match(screen, /onPress=\{\(\) => actions\.onSearch\(product\.title\)\}/);
+  assert.match(screen, /heroHeaderButtonPlain: \{backgroundColor: 'transparent', borderRadius: 0\}/);
+  assert.match(screen, /heroHeaderSearch: \{flex: 1, minWidth: 0, height: 34, borderRadius: 10/);
+  assert.match(screen, /QUICK_MENU_DOT_SIZES\.map\(size =>/);
+  assert.match(screen, /width: size \/ 2, height: size \/ 2/);
+  assert.match(actionTypes, /onSearch: \(query: string\) => void/);
+  assert.match(journey, /onBack: model\.pop, onSearch: model\.search, onProduct:/);
+  assert.match(screen, /styles\.heroHeader, \{paddingTop: insets\.top\}, showStickyTabs && styles\.heroHeaderScrolled/);
+  assert.match(screen, /styles\.stickySectionTabs, \{top: stickyTop\}/);
+});
+
+test('scrolled header search opens the existing search while back preserves the product route', () => {
+  const host = controllerHarness();
+  let model = host.render();
+  model.openProduct(products[0].id); model = host.render();
+  assert.equal(model.routes.at(-1)?.type, 'product');
+  const previousKey = model.routes.at(-1)?.key;
+  model.search(products[0].title); model = host.render();
+  assert.equal(model.routes.at(-1)?.type, 'search');
+  assert.equal(model.routes.at(-1)?.query, products[0].title);
+  model.pop(); model = host.render();
+  assert.equal(model.routes.at(-1)?.key, previousKey);
+});
