@@ -332,15 +332,14 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
               </View>
               <View style={styles.samplePill}><Copy style={styles.samplePillText}>Sample price</Copy></View>
             </View>
-            <View style={styles.productTitleRow}>
-              <Copy accessibilityRole="header" numberOfLines={2} style={styles.productTitle}>{product.title}</Copy>
-              <Pressable testID="preview-product-shop-offer" accessibilityRole="button"
-                accessibilityLabel="View sample shop voucher" onPress={() => setSheet('coupon')}
-                style={({pressed}) => [styles.inlineOffer, pressed && styles.pressed]}>
-                <Ionicons name="gift-outline" size={16} color={colors.accent}/>
-                <Copy numberOfLines={1} style={styles.inlineOfferText}>{couponSelected ? 'Selected' : 'Offer'}</Copy>
-              </Pressable>
-            </View>
+            <Pressable testID="preview-product-shop-voucher" accessibilityRole="button"
+              accessibilityLabel="View sample shop voucher" onPress={() => setSheet('coupon')}
+              hitSlop={8} style={({pressed}) => [styles.inlineVoucher, pressed && styles.pressed]}>
+              <Ionicons name="ticket-outline" size={14} color={colors.accent}/>
+              <Copy numberOfLines={1} style={styles.inlineVoucherText}>{couponSelected ? '₱50 sample voucher selected' : '₱50 sample voucher'}</Copy>
+              <Ionicons name="chevron-forward" size={12} color={colors.accent}/>
+            </Pressable>
+            <Copy accessibilityRole="header" numberOfLines={2} style={styles.productTitle}>{product.title}</Copy>
             <Copy numberOfLines={1} style={styles.subtitle}>{product.subtitle}</Copy>
             <View style={styles.metaRow}>
               <Ionicons name="star" size={13} color={colors.gold}/>
@@ -524,7 +523,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
         <View style={[styles.fullscreenThumbs, { paddingBottom: Math.max(insets.bottom, 16) }]}>{product.images.map((source, index) => <Pressable key={index} accessibilityRole="button" accessibilityLabel={`Show gallery photo ${index + 1}`} aria-pressed={mediaIndex === index} accessibilityState={{ selected: mediaIndex === index }} onPress={() => goToImage(index)} style={[styles.fullscreenThumb, mediaIndex === index && styles.fullscreenThumbSelected]}><PreviewImage source={source} contentFit="cover" style={styles.fullscreenThumbImage} /></Pressable>)}</View>
       </View> : null}
 
-      {sheet && active ? <ProductSheetLayer title={sheet === 'options' ? 'Make it yours' : sheet === 'coupon' ? 'A little extra' : sheet === 'delivery' ? 'Delivery & services' : sheet === 'share' ? 'Share a good find' : 'Ask the shop'}
+      {sheet && active ? <ProductSheetLayer title={sheet === 'options' ? 'Make it yours' : sheet === 'coupon' ? 'Shop voucher' : sheet === 'delivery' ? 'Delivery & services' : sheet === 'share' ? 'Share a good find' : 'Ask the shop'}
         subtitle={sheet === 'options' ? 'Select options for this sample product' : sheet === 'support' ? 'Sample conversation · Design preview' : 'Design preview · Sample information'}
         onClose={() => setSheet(null)} maxHeight={sheetHeight} bottomInset={insets.bottom}
         footer={sheet === 'options' ? <Pressable testID="preview-product-confirm-selection" accessibilityRole="button" onPress={confirmSelection} style={styles.sheetPrimary}><Copy style={styles.sheetPrimaryText}>{selectionIntent === 'buy' ? 'Continue to checkout preview' : selectionIntent === 'add' ? 'Add to preview cart' : 'Keep this selection'}</Copy></Pressable> : undefined}>
@@ -538,7 +537,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
           <View style={styles.sampleTotal}><Copy style={styles.rowDetail}>Sample item total</Copy><Copy style={styles.totalPrice}>{formatPreviewPrice(product.price * selection.quantity)}</Copy></View>
         </> : null}
         {sheet === 'coupon' ? <>
-          <View style={styles.voucher}><View style={styles.voucherAmount}><Copy style={styles.voucherCurrency}>SAMPLE</Copy><Copy style={styles.voucherValue}>₱50</Copy><Copy style={styles.voucherSmall}>voucher</Copy></View><View style={styles.voucherDetails}><Copy style={styles.voucherTitle}>An extra little treat</Copy><Copy style={styles.voucherBody}>Illustrative store offer for the preview. No discount is applied to checkout.</Copy></View></View>
+          <View style={styles.voucher}><View style={styles.voucherAmount}><Copy style={styles.voucherCurrency}>SAMPLE</Copy><Copy style={styles.voucherValue}>₱50</Copy><Copy style={styles.voucherSmall}>voucher</Copy></View><View style={styles.voucherDetails}><Copy style={styles.voucherTitle}>Sample shop voucher</Copy><Copy style={styles.voucherBody}>Illustrative store offer for the preview. No discount is applied to checkout.</Copy></View></View>
           <Pressable accessibilityRole="button" onPress={() => setCouponSelected(value => !value)} style={styles.sheetPrimary}><Copy style={styles.sheetPrimaryText}>{couponSelected ? 'Selected in preview · Remove' : 'Select sample voucher'}</Copy></Pressable>
           <Copy style={styles.sheetFootnote}>This voucher is a visual sample and cannot be redeemed.</Copy>
         </> : null}
@@ -616,10 +615,11 @@ const styles = StyleSheet.create({
   referencePrice: { fontSize: 12, color: colors.muted, textDecorationLine: 'line-through' },
   samplePill: { paddingHorizontal: 7, paddingVertical: 3, borderRadius: 4, backgroundColor: colors.blush },
   samplePillText: { fontSize: 9, lineHeight: 14, color: colors.accent },
-  productTitleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginTop: 7 },
-  productTitle: { flex: 1, minWidth: 0, fontSize: 17, lineHeight: 22, fontWeight: '600', letterSpacing: -0.3 },
-  inlineOffer: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 30, paddingHorizontal: 3 },
-  inlineOfferText: { fontSize: 11, lineHeight: 16, color: colors.accent, fontWeight: '500' },
+  inlineVoucher: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4,
+    minHeight: 28, marginTop: 4, paddingHorizontal: 6, paddingVertical: 3,
+    backgroundColor: 'rgba(191,0,142,0.07)', borderRadius: 4 },
+  inlineVoucherText: { fontSize: 10, lineHeight: 15, color: colors.accent, fontWeight: '500' },
+  productTitle: { marginTop: 7, fontSize: 17, lineHeight: 22, fontWeight: '600', letterSpacing: -0.3 },
   subtitle: { marginTop: 3, fontSize: 11, lineHeight: 16, color: colors.muted },
   metaRow: { marginTop: 7, flexDirection: 'row', alignItems: 'center', gap: 5 },
   metaStrong: { fontSize: 11, lineHeight: 17, fontWeight: '600' },

@@ -940,16 +940,26 @@ test('visual rail never selects sizes, including generic choice IDs', () => {
   ]})?.label, 'Finish', 'Size synonyms must not override other visual options');
 });
 
-test('product intro is compact, preserves data and gives vouchers an inline action', () => {
+test('compact product intro places voucher with price on the left, not as a send-gift control', () => {
   const source = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
-  assert.match(source, /testID="preview-product-shop-offer"/);
-  assert.match(source, /accessibilityLabel="View sample shop voucher"/);
-  assert.match(source, /<Ionicons name="gift-outline" size=\{16\}/);
-  assert.match(source, /<Copy accessibilityRole="header" numberOfLines=\{2\}/);
+  const intro = source.split('<View style={styles.productIntro}>')[1]?.split('{groupOffer ?')[0];
+  assert.ok(intro, 'Product intro is present');
+  const price = intro.indexOf('style={styles.priceRow}');
+  const voucher = intro.indexOf('testID="preview-product-shop-voucher"');
+  const title = intro.indexOf('accessibilityRole="header" numberOfLines={2}');
+  assert.ok(price >= 0 && voucher > price && title > voucher,
+    'Voucher follows the price, aligned with the title and description rather than beside the title');
+  assert.match(intro, /accessibilityLabel="View sample shop voucher"/);
+  assert.match(intro, /onPress=\{\(\) => setSheet\('coupon'\)\}/);
+  assert.match(intro, /<Ionicons name="ticket-outline" size=\{14\}/);
+  assert.match(intro, /₱50 sample voucher/);
+  assert.doesNotMatch(intro, /gift-outline|preview-product-shop-offer|inlineOffer/);
+  assert.match(source, /inlineVoucher: \{ alignSelf: 'flex-start', flexDirection: 'row'/);
   assert.match(source, /<Copy numberOfLines=\{1\} style=\{styles\.subtitle\}/);
   assert.match(source, /accessibilityLabel="Sample product highlights" style=\{styles\.tagRail\}/);
+  assert.match(source, /sheet === 'coupon' \? 'Shop voucher'/);
   assert.match(source, /sheet === 'coupon' \? <>/);
+  assert.match(source, /No discount is applied to checkout/);
   assert.doesNotMatch(source, /styles\.couponRow|A little extra from the shop/);
-  assert.match(source, /productTitleRow: \{ flexDirection: 'row'/);
   assert.match(source, /tagRail: \{ marginTop: 8/);
 });

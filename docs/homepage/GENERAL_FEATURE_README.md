@@ -162,3 +162,10 @@ For each next small, founder-approved design change, log **(a)** date, **(b)** f
 - Compressed only the product-detail introduction: maintain the original price and sample-price indication; keep the product title to two lines, the tagline to one; place ratings and sample-pick counts in one row; show attributes in one horizontal line.
 - Replaced the large pink “A little extra from the shop” main-screen voucher card with a **small gift-icon “Offer” link beside the product title**, opening the **same existing sample voucher sheet**. This is not a real gifting purchase or a redeemable offer.
 - Preserve Wantiss brand styling, gallery, fixed buy/cart dock, source-owned pathways, Wallet-only group section and other sections. Native screenshot/gesture acceptance remains open; no backend/database/CMS/release change.
+
+### 2026-12-07 — Voucher is not a gift (founder correction)
+
+- **Voucher and send-a-gift are distinct concepts.** The previous gift-icon **Offer** shortcut beside the product title was a design error and is superseded by this correction; it did **not** implement real gifting.
+- The existing **₱50 sample shop voucher** now appears as a **compact, left-aligned ticket/coupon control directly below the price**, aligned with the product title and description. No gift icon, gifting label, send-gift flow, extra banner or right-side title action is shown.
+- Tapping the ticket control still opens the **existing voucher sheet** and retains demo selection state; sample vouchers remain non-redeemable and do not modify checkout totals. The sheet title is explicitly **Shop voucher**.
+- No other product screen layout, price logic, group-buy, variant selector, marketplace integration or backend flow was changed. Device visual signoff remains open.
