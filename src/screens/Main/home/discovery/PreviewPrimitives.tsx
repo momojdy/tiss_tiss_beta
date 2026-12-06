@@ -36,18 +36,19 @@ export function PreviewImage({source, style, contentFit = 'cover', testID, acces
   </View>;
 }
 
-export function PreviewProductTile({product, onPress, saved = false, onSave, width}: {
+export function PreviewProductTile({product, onPress, saved = false, onSave, width, imageBackingColor}: {
   product: PreviewProduct;
   onPress: () => void;
   saved?: boolean;
   onSave?: () => void;
   width?: number;
+  imageBackingColor?: string;
 }) {
   return <View style={[styles.tile, width === undefined ? undefined : {width}]}>
     <Pressable accessibilityRole="button" accessibilityLabel={`${product.title}, ${formatPreviewPrice(product.price)}, ${product.sellerName}`}
       testID={`preview-product-${product.id}`} onPress={onPress} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>
-      <View style={[styles.imageWrap, {backgroundColor: product.color}]}>
-        <PreviewImage source={product.images[0]} style={{width: '100%', aspectRatio: product.imageRatio}} />
+      <View style={[styles.imageWrap, {backgroundColor: imageBackingColor ?? product.color}, imageBackingColor && {aspectRatio: product.imageRatio}]}>
+        <PreviewImage source={product.images[0]} style={imageBackingColor ? styles.backedTileImage : {width: '100%', aspectRatio: product.imageRatio}} />
         {product.live ? <View style={styles.liveBadge}><View style={styles.liveDot}/><Text style={styles.liveText}>LIVE PREVIEW</Text></View>
           : product.isNew ? <View style={styles.newBadge}><Text style={styles.newText}>JUST IN</Text></View> : null}
       </View>
@@ -105,6 +106,7 @@ const styles = StyleSheet.create({
   image: {backgroundColor: '#F4F0EC', overflow: 'hidden'},
   tile: {marginBottom: 15, minWidth: 0},
   imageWrap: {borderRadius: 11, overflow: 'hidden'},
+  backedTileImage: {position: 'absolute', top: 5, bottom: 5, left: 5, right: 5, borderRadius: 7},
   tileBody: {paddingTop: 8, paddingHorizontal: 1, gap: 4},
   source: {fontSize: 9, letterSpacing: 0.65, color: colors.muted, fontWeight: '500', textTransform: 'uppercase'},
   title: {fontSize: 13, lineHeight: 18, color: colors.ink, fontWeight: '500'},

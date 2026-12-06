@@ -8,9 +8,15 @@ The founder requested a populated, connected shopping journey informed by the Ta
 
 Founder feedback removed the extra “Selected for you” section from the default Home feed. For You now starts directly with all 48 products in recommended order, without the added heading/count, duplicate search/cart icons, category chips, sorting/editorial toolbar or collection Showcase callout. Stored For You filters are ignored so invisible controls cannot leave the feed narrowed. Existing Home tabs, search, carousel, banner, product tiles and colors are unchanged. Other Home channels and dedicated search/store catalogs retain their existing controls. The change passed 137 relevant tests, full TypeScript, scoped lint and the isolated export; the 390px browser check verified direct grid placement, 48 products, product return, channel switching and header search with no page errors.
 
-### Follow-up: reveal the teaser card colors
+### Superseded adjustment: teaser photo inset
 
-Founder requested a little of the original pink and yellow cards to remain visible behind their photos. The Featured picks and Flash deals photo containers now have a 4dp inset, with 6dp image corners. Their original backgrounds, outer card dimensions, 156dp teaser row, labels, tap areas and collapse animation remain intact. Full TypeScript, scoped lint and the isolated preview export passed. The 390px browser check measured the inset on all four edges, confirmed both original background colors and the row height, and opened and returned from both correct product pages without page errors. Native visual acceptance remains separate. No backend or deployment changes.
+The earlier 4dp inset affected the separate Featured picks / Flash deals teaser row above the feed. Its browser check verified that row, not the main product photos the founder meant. The supplied screenshot shows the chair on the left and headphones on the right; the teaser has that pair reversed. Its partially scrolled banner also explains why the teaser is outside the screenshot. The unintended teaser inset has been removed, restoring its original photo layout.
+
+### Correction: pink and yellow behind the Home product photos
+
+The actual Home product grid now exposes 5dp of the original pink (`#FBEAF0`) behind left-column photos and yellow (`#FCEFD9`) behind right-column photos. `DiscoveryPreviewFeed` opts into an optional `PreviewProductTile.imageBackingColor`; the shared tile's default appearance remains unchanged for search and shop catalogs. The existing photo frame owns the original aspect ratio and the inner image is inset absolutely, preserving outer photo dimensions and the masonry layout. Product text, prices, badges and navigation retain their existing styling and behavior. The carousel stage, header, banner and scroll-position logic are untouched.
+
+Validation: 124 existing preview/Home regression tests, full TypeScript, scoped lint and the isolated web export passed. Browser checks at 320px, 390px and 430px confirmed all 48 photo backings and no horizontal overflow; all 390px outer photo footprints matched the pre-change measurements. The screenshot-matching scrolled view visibly shows pink behind the chair and yellow behind the headphones. Both product links, Showcase entry/return and retained Home scroll passed with no page errors. The search catalog retained its original edge-to-edge photos. This remains an actual-component browser fixture check, not a physical-device or full signed-in Home acceptance claim. No backend or deployment changes.
 
 ## Scope and preview boundary
 
