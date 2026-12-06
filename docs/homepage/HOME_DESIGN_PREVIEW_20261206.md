@@ -110,6 +110,14 @@ Only the shared floating three-dot trigger is floating; the merchant name, Follo
 
 **Favorite:** the 25dp Instagram-style bookmark is now drawn with a 1.35pt outline in SVG, and filled only when saved. This avoids altering the shared icon system or unrelated features.
 
+### Vertical image-and-variation selector on the left (Taobao reference IMG_9040)
+
+The Taobao screenshot shows a horizontal variation thumbnail rail immediately beneath the hero image: a photo/gallery thumbnail, labelled item variants (such as `ZX351A` and `ZX351B`), a highlighted selection, and an `All` entry. Per the founder's direction, Wantiss places this **vertically along the LEFT edge of the product-detail hero**, not underneath it and not on the general Home/product-discovery cards.
+
+For **45 of the 48** sample products with more than one actual option value, the rail is a compact, translucent, scrollable overlay (70dp wide) with small thumbnail photos, up to two lines of variant text, a selected accent-colored outline using Wantiss's existing magenta, the initial `Photos` item, and an `All` button which opens the **existing** `Make it yours` options sheet. The main product photograph remains **100% of the viewport width** behind the rail; no side inset or additional horizontal bar is introduced. Bottom-left gallery dots on this detail hero are replaced rather than duplicated. The remaining 3 one-option samples intentionally retain their existing gallery presentation instead of inventing variations. Scrolling the page, horizontal photo swipes, full-screen gallery, seller comparisons, checkout and Add to cart remain as previously implemented.
+
+Tapping a variation selects the actual existing `product.options` value for the currently viewed merchant, updates the sample selection state (and thus cart/checkout choices), and switches to an available illustrative photo. Choosing the same option in the existing options sheet updates the rail's active label, too. **The current fixtures do not contain authoritative per-variant media assignments.** Some rail thumbnails therefore reuse that item's bundled sample photos; this is a visual flow demo, *not* proof of distinct SKU photographs or inventory. No new database, vendor/admin functionality, APIs, dependencies, merchant-selection controls or production rules were added.
+
 ## Scope and preview boundary
 
 The preview contains **48 distinct sample product identities**, **96 bundled JPEG files**, **110 product-gallery image references**, and **8 live-poster configurations**. Gallery references reuse some bundled images; these counts do not mean 110 separate photographs. The imagery is illustrative, not seller-supplied inventory. Photo source records are in [sources.json](../../src/assets/home-preview/sources.json).

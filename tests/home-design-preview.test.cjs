@@ -477,6 +477,48 @@ test('cart merges identical configurations, separates variants and never mutates
   assert.equal(state.previewCartKey(product.id, { a: 'one', b: 'two' }), state.previewCartKey(product.id, { b: 'two', a: 'one' }));
 });
 
+test('product detail variants are a scrollable vertical left rail, not a horizontal bottom strip', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  assert.match(pdp, /testID="preview-product-vertical-variants"/);
+  assert.match(pdp, /testID="preview-variant-vertical-scroll"/);
+  assert.match(pdp, /style=\{styles\.verticalVariantRail\}/);
+  assert.match(pdp, /verticalVariantRail: \{ position: 'absolute', left: 8, top: 49, bottom: 39/);
+  assert.match(pdp, /width: 70, paddingVertical: 5/);
+  assert.match(pdp, /variantImageSelected: \{ borderWidth: 2, borderColor: colors\.accent \}/);
+  assert.match(pdp, /testID="preview-variant-gallery"/);
+  assert.match(pdp, /testID=\{`preview-variant-\$\{primaryVariant\.id\}-\$\{index\}`\}/);
+  assert.match(pdp, /primaryVariant\.values\.map\(\(value, index\) => <Pressable/);
+  assert.match(pdp, /onPress=\{\(\) => chooseRailVariant\(value, index\)\}/);
+  assert.match(pdp, /testID="preview-variant-all"/);
+  assert.match(pdp, /onPress=\{\(\) => openOptions\('choose'\)\}/);
+  assert.doesNotMatch(pdp, /styles\.galleryDots|styles\.galleryDotSelected/);
+  assert.match(pdp, /style=\{\{ width, height: heroHeight \}\}/,
+    'Hero gallery continues to occupy full screen width');
+});
+
+test('vertical variation selection updates the existing SKU and photo state without mixing sellers', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  assert.match(pdp, /const primaryVariant = product\.options\.find\(option => option\.values\.length > 1\) \?\? product\.options\[0\]/);
+  assert.match(pdp, /options: \{ \.\.\.selectionRef\.current\.options, \[primaryVariant\.id\]: value \}/);
+  assert.match(pdp, /mediaIndex: exampleIndex/);
+  assert.match(pdp, /galleryRef\.current\?\.scrollTo\(\{ x: exampleIndex \* width, animated: !reducedMotion \}\)/);
+  assert.match(pdp, /if \(option\.id === primaryVariant\?\.id\) setRailChoice\(value\)/);
+  assert.match(pdp, /onPress=\{\(\) => \{ setRailChoice\(null\); goToImage\(0\); \}\}/);
+  for (const item of products) {
+    assert.ok(item.images.length > 0, item.id + ' has album photo');
+  }
+  const withVariants = products.filter(item => item.options.some(option => option.values.length > 1));
+  assert.equal(withVariants.length, 45, 'Only the 45 samples with multiple genuine choices show the variation rail');
+  assert.equal(products.length - withVariants.length, 3, 'Single-option products are not given invented variants');
+  const chosen = products[0];
+  const selection = types.initialPreviewSelection(chosen);
+  const primary = chosen.options[0];
+  const next = {...selection, options: {...selection.options, [primary.id]: primary.values[1]}};
+  const inCart = state.addPreviewCartLine([], chosen, next);
+  assert.equal(inCart[0].productId, chosen.id);
+  assert.equal(inCart[0].options[primary.id], primary.values[1]);
+});
+
 test('quantity, media and option normalization reject invalid local selection values', () => {
   const product = products[0];
   const selection = types.initialPreviewSelection(product);

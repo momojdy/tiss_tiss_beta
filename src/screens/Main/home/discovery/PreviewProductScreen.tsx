@@ -111,6 +111,13 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const [liveDismissed, setLiveDismissed] = useState(false);
   const [activeSection, setActiveSection] = useState<Section>('product');
   const [reducedMotion, setReducedMotion] = useState(true);
+  // Only the first real product option is promoted to the image rail.
+  // Secondary choices remain in the existing, fully functional options sheet.
+  const primaryVariant = product.options.find(option => option.values.length > 1) ?? product.options[0];
+  const [railChoice, setRailChoice] = useState<string | null>(() => {
+    const selected = primaryVariant ? selection.options[primaryVariant.id] : undefined;
+    return selected && primaryVariant && selected !== primaryVariant.values[0] ? selected : null;
+  });
   const [dockHeight, setDockHeight] = useState(84);
   const [notice, setNotice] = useState('');
   const [couponSelected, setCouponSelected] = useState(false);
@@ -177,6 +184,19 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
     updateSelection({ mediaIndex: next });
     galleryRef.current?.scrollTo({ x: next * width, animated: animated && !reducedMotion });
     fullscreenRef.current?.scrollTo({ x: next * width, animated: animated && !reducedMotion });
+  };
+  const chooseRailVariant = (value: string, optionIndex: number) => {
+    if (!primaryVariant || !primaryVariant.values.includes(value)) return;
+    // Demo photos have no verified SKU-to-image mapping. Use an available
+    // example image, never invent an image, price, or backend variant record.
+    const exampleIndex = Math.min(optionIndex, Math.max(0, imageCount - 1));
+    updateSelection({
+      options: { ...selectionRef.current.options, [primaryVariant.id]: value },
+      mediaIndex: exampleIndex,
+    });
+    setRailChoice(value);
+    galleryRef.current?.scrollTo({ x: exampleIndex * width, animated: !reducedMotion });
+    fullscreenRef.current?.scrollTo({ x: exampleIndex * width, animated: !reducedMotion });
   };
   const settleImage = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const next = Math.max(0, Math.min(imageCount - 1, Math.round(event.nativeEvent.contentOffset.x / width)));
@@ -249,10 +269,40 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
                 <Ionicons name="expand-outline" size={13} color="#fff" /><Copy maxFontSizeMultiplier={1.2} style={styles.galleryCounterText}>{mediaIndex + 1} / {imageCount}</Copy>
               </Pressable>
             </View>
-            {imageCount > 1 ? <View style={styles.galleryDots}>{product.images.map((_, index) => <Pressable key={index} accessibilityRole="button"
-              accessibilityLabel={`Show product photo ${index + 1}`} aria-pressed={index === mediaIndex} accessibilityState={{ selected: index === mediaIndex }} onPress={() => goToImage(index)} style={styles.dotTouch}>
-              <View style={[styles.galleryDot, index === mediaIndex && styles.galleryDotSelected]} />
-            </Pressable>)}</View> : null}
+            {primaryVariant && primaryVariant.values.length > 1 ? <View
+              testID="preview-product-vertical-variants" style={styles.verticalVariantRail}
+              accessibilityLabel={`${primaryVariant.label} variations`}>
+              <ScrollView testID="preview-variant-vertical-scroll" showsVerticalScrollIndicator={false}
+                nestedScrollEnabled bounces={false} contentContainerStyle={styles.variantRailContent}>
+                <Pressable testID="preview-variant-gallery" accessibilityRole="button"
+                  accessibilityLabel="Show product gallery" accessibilityState={{ selected: railChoice === null }}
+                  onPress={() => { setRailChoice(null); goToImage(0); }}
+                  style={styles.variantRailItem}>
+                  <View style={[styles.variantImageFrame, railChoice === null && styles.variantImageSelected]}>
+                    <PreviewImage source={product.images[0]} contentFit="cover" style={styles.variantThumb} />
+                  </View>
+                  <Copy numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.variantRailLabel}>Photos</Copy>
+                </Pressable>
+                {primaryVariant.values.map((value, index) => <Pressable key={value}
+                  testID={`preview-variant-${primaryVariant.id}-${index}`}
+                  accessibilityRole="radio" accessibilityLabel={`${primaryVariant.label}: ${value}`}
+                  accessibilityState={{ checked: (selection.options[primaryVariant.id] || primaryVariant.values[0]) === value }}
+                  onPress={() => chooseRailVariant(value, index)} style={styles.variantRailItem}>
+                  <View style={[styles.variantImageFrame, railChoice === value && styles.variantImageSelected]}>
+                    <PreviewImage source={product.images[Math.min(index, imageCount - 1)] || product.images[0]}
+                      contentFit="cover" style={styles.variantThumb} />
+                  </View>
+                  <Copy numberOfLines={2} maxFontSizeMultiplier={1.15}
+                    style={[styles.variantRailLabel, railChoice === value && styles.variantRailLabelSelected]}>{value}</Copy>
+                </Pressable>)}
+                <Pressable testID="preview-variant-all" accessibilityRole="button"
+                  accessibilityLabel="View all product options" onPress={() => openOptions('choose')}
+                  style={styles.variantAll}>
+                  <Copy maxFontSizeMultiplier={1.2} style={styles.variantAllText}>All</Copy>
+                  <Ionicons name="chevron-down" color="#fff" size={13} />
+                </Pressable>
+              </ScrollView>
+            </View> : null}
           </View>
 
           <View style={styles.productIntro}>
@@ -378,7 +428,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
           <View style={styles.optionProduct}><PreviewImage source={product.images[mediaIndex] || product.images[0]} contentFit="cover" style={styles.optionProductImage} /><View style={styles.flex}><Copy style={styles.optionPrice}>{formatPreviewPrice(product.price)}</Copy><Copy style={styles.optionPriceHint}>Sample unit price</Copy><Copy numberOfLines={2} style={styles.optionProductTitle}>{product.title}</Copy></View></View>
           {product.options.map(option => <View key={option.id} style={styles.optionGroup}><Copy style={styles.optionLabel}>{option.label}<Copy style={styles.optionCurrent}> · {selection.options[option.id] || option.values[0]}</Copy></Copy><View role="radiogroup" accessibilityLabel={option.label} style={styles.optionChoices}>{option.values.map(value => {
             const selected = (selection.options[option.id] || option.values[0]) === value;
-            return <Pressable key={value} accessibilityRole="radio" accessibilityLabel={`${option.label}: ${value}`} aria-checked={selected} accessibilityState={{ checked: selected }} onPress={() => updateSelection({ options: { ...selectionRef.current.options, [option.id]: value } })} style={[styles.optionChoice, selected && styles.optionChoiceSelected]}><Copy style={[styles.optionChoiceText, selected && styles.accent]}>{value}</Copy>{selected ? <Ionicons name="checkmark" size={14} color={colors.accent} /> : null}</Pressable>;
+            return <Pressable key={value} accessibilityRole="radio" accessibilityLabel={`${option.label}: ${value}`} aria-checked={selected} accessibilityState={{ checked: selected }} onPress={() => { updateSelection({ options: { ...selectionRef.current.options, [option.id]: value } }); if (option.id === primaryVariant?.id) setRailChoice(value); }} style={[styles.optionChoice, selected && styles.optionChoiceSelected]}><Copy style={[styles.optionChoiceText, selected && styles.accent]}>{value}</Copy>{selected ? <Ionicons name="checkmark" size={14} color={colors.accent} /> : null}</Pressable>;
           })}</View></View>)}
           <View style={styles.quantityRow}><View style={styles.flex}><Copy style={styles.optionLabel}>Quantity</Copy><Copy style={styles.optionPriceHint}>1–99 in this preview</Copy></View><View style={styles.stepper}><Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" accessibilityState={{ disabled: selection.quantity <= 1 }} disabled={selection.quantity <= 1} onPress={() => updateSelection({ quantity: Math.max(1, selectionRef.current.quantity - 1) })} style={styles.stepperButton}><Ionicons name="remove" size={19} color={selection.quantity <= 1 ? colors.line : colors.ink} /></Pressable><Copy accessibilityLiveRegion="polite" style={styles.quantity}>{selection.quantity}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" accessibilityState={{ disabled: selection.quantity >= 99 }} disabled={selection.quantity >= 99} onPress={() => updateSelection({ quantity: Math.min(99, selectionRef.current.quantity + 1) })} style={styles.stepperButton}><Ionicons name="add" size={19} color={selection.quantity >= 99 ? colors.line : colors.ink} /></Pressable></View></View>
           <View style={styles.sampleTotal}><Copy style={styles.rowDetail}>Sample item total</Copy><Copy style={styles.totalPrice}>{formatPreviewPrice(product.price * selection.quantity)}</Copy></View>
@@ -435,10 +485,24 @@ const styles = StyleSheet.create({
   galleryTools: { position: 'absolute', right: 13, bottom: 15 },
   galleryCounter: { minHeight: 32, backgroundColor: 'rgba(35,23,33,0.65)', borderRadius: 17, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', gap: 6 },
   galleryCounterText: { color: '#fff', fontSize: 11, lineHeight: 15 },
-  galleryDots: { position: 'absolute', bottom: 12, left: 12, flexDirection: 'row' },
-  dotTouch: { width: 26, height: 30, alignItems: 'center', justifyContent: 'center' },
-  galleryDot: { width: 5, height: 5, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.65)' },
-  galleryDotSelected: { width: 15, backgroundColor: colors.accent },
+  // Taobao's thumbnail/variation rail, repositioned vertically on the left.
+  // Absolutely positioned: the product image continues to fill the screen width.
+  verticalVariantRail: { position: 'absolute', left: 8, top: 49, bottom: 39,
+    width: 70, paddingVertical: 5, backgroundColor: 'rgba(31,23,32,0.42)',
+    borderRadius: 10, overflow: 'hidden' },
+  variantRailContent: { gap: 7, alignItems: 'center', paddingVertical: 3, paddingHorizontal: 4 },
+  variantRailItem: { width: 61, alignItems: 'center', gap: 3, paddingVertical: 1 },
+  variantImageFrame: { borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.78)',
+    backgroundColor: '#fff', borderRadius: 6, padding: 1, overflow: 'hidden' },
+  variantImageSelected: { borderWidth: 2, borderColor: colors.accent },
+  variantThumb: { width: 46, height: 46, borderRadius: 3 },
+  variantRailLabel: { color: '#fff', fontSize: 9, lineHeight: 11,
+    textAlign: 'center', fontWeight: '500', textShadowColor: 'rgba(0,0,0,0.85)',
+    textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
+  variantRailLabelSelected: { fontWeight: '700' },
+  variantAll: { minHeight: 34, width: 58, flexDirection: 'row',
+    alignItems: 'center', justifyContent: 'center', gap: 3 },
+  variantAllText: { fontSize: 10, color: '#fff', fontWeight: '600' },
   productIntro: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 15 },
   priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   priceGroup: { flexDirection: 'row', alignItems: 'baseline', gap: 9, flexWrap: 'wrap' },
