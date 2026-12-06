@@ -39,7 +39,9 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
   switch (route.type) {
     case 'product': {
       const product = getPreviewProduct(route.productId);
-      if (product) content = <PreviewProductScreen product={product} selection={model.selectionFor(product.id, route.key)} onSelectionChange={value => model.select(product.id, value, route.key)} saved={model.favorites.includes(product.id)} cartCount={model.cartCount} actions={actions} active={active} />;
+      if (product) content = <PreviewProductScreen product={product} selection={model.selectionFor(product.id, route.key)} onSelectionChange={value => model.select(product.id, value, route.key)} saved={model.favorites.includes(product.id)} cartCount={model.cartCount}
+        following={model.followedSellerIds.includes(product.sellerId)} onToggleFollow={() => model.toggleFollow(product.sellerId)}
+        actions={actions} active={active} />;
       break;
     }
     case 'search': content = <PreviewSearchScreen initialQuery={route.query} history={model.history} onSearch={model.searchResults} onBack={model.pop} />; break;

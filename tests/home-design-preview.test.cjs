@@ -478,6 +478,56 @@ test('cart merges identical configurations, separates variants and never mutates
   assert.equal(state.previewCartKey(product.id, { a: 'one', b: 'two' }), state.previewCartKey(product.id, { b: 'two', a: 'one' }));
 });
 
+test('product section navigation stays hidden at the top and becomes an overlay only after scroll', () => {
+  const source = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  assert.match(source, /const \[showStickyTabs, setShowStickyTabs\] = useState\(false\)/);
+  assert.match(source, /const visible = offset >= Math\.max\(180, heroHeight - 65\)/);
+  assert.match(source, /if \(visible !== stickyTabsRef\.current\)/);
+  assert.match(source, /setShowStickyTabs\(visible\)/);
+  assert.match(source, /\{showStickyTabs \? <View testID="preview-product-sticky-tabs"/);
+  assert.match(source, /scrollViewport: \{ flex: 1, position: 'relative' \}/);
+  assert.match(source, /stickySectionTabs: \{ position: 'absolute', left: 0, right: 0, top: 0/);
+  assert.match(source, /styles\.sectionTabs, styles\.stickySectionTabs/);
+  assert.equal(source.split('accessibilityRole="tablist"').length - 1, 1,
+    'No second or always-visible tab row');
+  assert.ok(source.indexOf('<ScrollView ref={scrollRef}') < source.indexOf('testID="preview-product-sticky-tabs"'),
+    'Navigation overlays the content rather than changing the scroll viewport');
+  assert.match(source, /offset - \(id === 'product' \? 0 : 52\)/,
+    'Jump-to-section accounts for the navigation overlay');
+});
+
+test('merchant info follows reviews, shows grounded demo data and keeps shop and follow actions', () => {
+  const source = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const journey = fs.readFileSync(path.join(directory, 'HomePreviewJourney.tsx'), 'utf8');
+  const review = source.indexOf("recordSection('reviews'");
+  const shop = source.indexOf('testID="preview-product-shop-info"');
+  const details = source.indexOf("recordSection('details'");
+  assert.ok(review >= 0 && shop > review && details > shop,
+    'Shop profile is visible directly after the reviews and before long detail media');
+  for (const id of ['preview-shop-profile', 'preview-product-follow-shop', 'preview-shop-summary',
+    'preview-shop-delivery', 'preview-shop-service', 'preview-shop-visit', 'preview-shop-all-listings']) {
+    assert.ok(source.includes('testID="' + id + '"'), 'Missing shop interaction ' + id);
+  }
+  assert.match(source, /selectPreviewProducts\(\{sellerId: product\.sellerId\}\)/);
+  assert.match(source, /shopListings\.reduce\(\(total, item\) => total \+ item\.rating, 0\) \/ shopListings\.length/);
+  assert.match(source, /shopItemRating\.toFixed\(1\)/);
+  assert.match(source, /Sample storefront/);
+  assert.match(source, /Avg\. sample product rating/);
+  assert.match(source, /onPress=\{onToggleFollow\}/);
+  assert.match(source, /onPress=\{\(\) => setSheet\('delivery'\)\}/);
+  assert.match(source, /onPress=\{\(\) => setSheet\('support'\)\}/);
+  assert.match(journey, /following=\{model\.followedSellerIds\.includes\(product\.sellerId\)\}/);
+  assert.match(journey, /onToggleFollow=\{\(\) => model\.toggleFollow\(product\.sellerId\)\}/);
+  const sellers = [products[0], catalog.getPreviewSellerOffers(products[0].id)[1]];
+  for (const example of sellers) {
+    const ownListings = catalog.selectPreviewProducts({sellerId: example.sellerId});
+    assert.equal(ownListings.length, 6, 'Each preview shop has its own six sample listings');
+    assert.ok(ownListings.every(item => item.sellerId === example.sellerId));
+    const rating = ownListings.reduce((sum, item) => sum + item.rating, 0) / ownListings.length;
+    assert.ok(rating >= 1 && rating <= 5);
+  }
+});
+
 test('product detail variants are a scrollable vertical left rail, not a horizontal bottom strip', () => {
   const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
   assert.match(pdp, /testID="preview-product-vertical-variants"/);

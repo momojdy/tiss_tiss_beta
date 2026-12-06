@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PREVIEW_PRODUCTS } from './previewCatalog';
+import { PREVIEW_PRODUCTS, selectPreviewProducts } from './previewCatalog';
 import { colors, PreviewHeader, PreviewImage, PreviewProductTile } from './PreviewPrimitives';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
 import { formatPreviewPrice, type PreviewProduct, type PreviewProductActions, type PreviewSelection } from './previewTypes';
@@ -31,6 +31,8 @@ export type PreviewProductScreenProps = {
   onSelectionChange: (selection: PreviewSelection) => void;
   saved: boolean;
   cartCount: number;
+  following: boolean;
+  onToggleFollow: () => void;
   actions: PreviewProductActions;
   active?: boolean;
 };
@@ -38,8 +40,8 @@ export type PreviewProductScreenProps = {
 const SECTIONS: readonly { id: Section; label: string }[] = [
   { id: 'product', label: 'Product' },
   { id: 'reviews', label: 'Reviews' },
-  { id: 'details', label: 'Details' },
   { id: 'shop', label: 'Shop' },
+  { id: 'details', label: 'Details' },
 ];
 
 function Copy({ style, maxFontSizeMultiplier = 1.5, ...props }: TextProps) {
@@ -101,7 +103,7 @@ export function PreviewProductScreen(props: PreviewProductScreenProps) {
   return <PreviewProductContent key={props.product.id} {...props} />;
 }
 
-function PreviewProductContent({ product, selection, onSelectionChange, saved, cartCount, actions, active = true }: PreviewProductScreenProps) {
+function PreviewProductContent({ product, selection, onSelectionChange, saved, cartCount, following, onToggleFollow, actions, active = true }: PreviewProductScreenProps) {
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [width, setWidth] = useState(window.width);
@@ -110,6 +112,8 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [liveDismissed, setLiveDismissed] = useState(false);
   const [activeSection, setActiveSection] = useState<Section>('product');
+  const [showStickyTabs, setShowStickyTabs] = useState(false);
+  const stickyTabsRef = useRef(false);
   const [reducedMotion, setReducedMotion] = useState(true);
   // Only the first real product option is promoted to the image rail.
   // Secondary choices remain in the existing, fully functional options sheet.
@@ -141,6 +145,12 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
     const others = PREVIEW_PRODUCTS.filter(item => item.id !== product.id);
     return [...others.filter(item => item.category === product.category), ...others.filter(item => item.category !== product.category)].slice(0, 6);
   }, [product.id, product.category]);
+  // Real marketplace shop scores are NOT exposed by this offline preview.
+  // Use only ratings from this demo seller's own sample listings.
+  const shopListings = useMemo(() => selectPreviewProducts({sellerId: product.sellerId}), [product.sellerId]);
+  const shopItemRating = shopListings.length
+    ? shopListings.reduce((total, item) => total + item.rating, 0) / shopListings.length
+    : product.rating;
 
   const updateSelection = useCallback((patch: Partial<PreviewSelection>) => {
     const next = { ...selectionRef.current, ...patch };
@@ -204,10 +214,18 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const jumpToSection = (id: Section) => {
     setActiveSection(id);
     const offset = sectionOffsets.current[id];
-    scrollRef.current?.scrollTo({ y: Number.isFinite(offset) ? Math.max(0, offset - 10) : 0, animated: !reducedMotion });
+    scrollRef.current?.scrollTo({ y: Number.isFinite(offset) ? Math.max(0, offset - (id === 'product' ? 0 : 52)) : 0, animated: !reducedMotion });
   };
   const trackSection = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const y = event.nativeEvent.contentOffset.y + 70;
+    const offset = Math.max(0, event.nativeEvent.contentOffset.y);
+    // Taobao reference: navigation tabs only appear once the image has been
+    // scrolled away; overlaying them never changes ScrollView's viewport size.
+    const visible = offset >= Math.max(180, heroHeight - 65);
+    if (visible !== stickyTabsRef.current) {
+      stickyTabsRef.current = visible;
+      setShowStickyTabs(visible);
+    }
+    const y = offset + (visible ? 60 : 10);
     const next = [...SECTIONS].reverse().find(section => sectionOffsets.current[section.id] <= y)?.id || 'product';
     if (next !== activeSection) setActiveSection(next);
   };
@@ -241,14 +259,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
           </Pressable>
         </PreviewHeader>
         <View style={styles.previewStrip}><Copy maxFontSizeMultiplier={1.3} style={styles.previewLabel}>DESIGN PREVIEW</Copy><View style={styles.tinyDot} /><Copy maxFontSizeMultiplier={1.3} style={styles.previewHint}>Sample products & prices</Copy></View>
-        <View style={styles.sectionTabs} accessibilityRole="tablist">
-          {SECTIONS.map(section => <Pressable key={section.id} accessibilityRole="tab" aria-selected={activeSection === section.id} accessibilityState={{ selected: activeSection === section.id }}
-            onPress={() => jumpToSection(section.id)} style={styles.sectionTab}>
-            <Copy maxFontSizeMultiplier={1.35} style={[styles.tabText, activeSection === section.id && styles.tabSelected]}>{section.label}</Copy>
-            {activeSection === section.id ? <View style={styles.tabUnderline} /> : null}
-          </Pressable>)}
-        </View>
-
+        <View style={styles.scrollViewport}>
         <ScrollView ref={scrollRef} testID="preview-product-scroll" showsVerticalScrollIndicator={false} style={styles.flex}
           contentContainerStyle={styles.scrollContent} onScroll={trackSection} scrollEventThrottle={64} scrollEnabled={!overlayOpen}>
           <View style={[styles.gallery, { height: heroHeight, backgroundColor: product.color }]}>
@@ -346,6 +357,69 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
             <Copy style={styles.evidenceNote}>Sample rating and feedback for this design preview.</Copy>
           </View>
 
+          <View onLayout={event => recordSection('shop', event)} style={[styles.section, styles.shopSection]} testID="preview-product-shop-info">
+            <View style={styles.shopIdentityRow}>
+              <Pressable testID="preview-shop-profile" accessibilityRole="button"
+                accessibilityLabel={`Visit ${product.sellerName} shop`} onPress={visitShop} style={styles.sellerRow}>
+                <View style={[styles.sellerAvatar, { backgroundColor: product.color }]}>
+                  <Ionicons name="storefront-outline" size={27} color={colors.ink} />
+                </View>
+                <View style={styles.flex}>
+                  <Copy numberOfLines={1} style={styles.sellerName}>{product.sellerName}</Copy>
+                  <View style={styles.shopRatingLine}>
+                    <Ionicons name="star" size={12} color={colors.gold}/>
+                    <Copy style={styles.shopRatingValue}>{shopItemRating.toFixed(1)}</Copy>
+                    <Copy style={styles.sellerCaption}>avg. item rating · sample</Copy>
+                  </View>
+                  <Copy style={styles.sellerCaption}>{shopListings.length} sample listings in this shop</Copy>
+                </View>
+              </Pressable>
+              <Pressable testID="preview-product-follow-shop" accessibilityRole="button"
+                accessibilityLabel={`${following ? 'Unfollow' : 'Follow'} ${product.sellerName}`}
+                accessibilityState={{selected: following}} aria-pressed={following}
+                onPress={onToggleFollow} style={[styles.shopFollow, following && styles.shopFollowing]}>
+                <Copy style={styles.shopFollowText}>{following ? 'Following' : '+ Follow'}</Copy>
+              </Pressable>
+            </View>
+            <View style={styles.shopBadges}>
+              <Copy style={styles.shopBadge}>Sample storefront</Copy>
+              <Copy style={styles.shopBadge}>Shop information preview</Copy>
+            </View>
+            <View style={styles.shopStats} testID="preview-shop-summary">
+              <View style={styles.shopStat}>
+                <Copy style={styles.shopStatLabel}>Item quality</Copy>
+                <Copy style={styles.shopStatValue}>{shopItemRating.toFixed(1)} <Ionicons name="star" size={12} color={colors.gold}/></Copy>
+                <Copy style={styles.shopStatDetail}>Avg. sample product rating</Copy>
+              </View>
+              <Pressable testID="preview-shop-delivery" accessibilityRole="button"
+                accessibilityLabel="View sample delivery terms" onPress={() => setSheet('delivery')}
+                style={[styles.shopStat, styles.shopStatDivider]}>
+                <Copy style={styles.shopStatLabel}>Delivery</Copy>
+                <Copy style={styles.shopStatValue}>Details</Copy>
+                <Copy style={styles.shopStatDetail}>Sample shipping terms</Copy>
+              </Pressable>
+              <Pressable testID="preview-shop-service" accessibilityRole="button"
+                accessibilityLabel="Contact seller in preview" onPress={() => setSheet('support')}
+                style={[styles.shopStat, styles.shopStatDivider]}>
+                <Copy style={styles.shopStatLabel}>Service</Copy>
+                <Copy style={styles.shopStatValue}>Contact</Copy>
+                <Copy style={styles.shopStatDetail}>Sample conversation</Copy>
+              </Pressable>
+            </View>
+            <View style={styles.shopLinks}>
+              <Pressable testID="preview-shop-visit" accessibilityRole="button"
+                accessibilityLabel={`Explore ${product.sellerName} shop`} onPress={visitShop} style={styles.shopLink}>
+                <Ionicons name="storefront-outline" color={colors.accent} size={18}/>
+                <Copy style={styles.shopLinkText}>Visit shop</Copy>
+              </Pressable>
+              <View style={styles.shopLinkDivider}/>
+              <Pressable testID="preview-shop-all-listings" accessibilityRole="button"
+                accessibilityLabel={`See all ${product.sellerName} products`} onPress={visitShop} style={styles.shopLink}>
+                <Ionicons name="bag-outline" color={colors.accent} size={18}/>
+                <Copy style={styles.shopLinkText}>All products</Copy>
+              </Pressable>
+            </View>
+          </View>
           <View onLayout={event => recordSection('details', event)} style={styles.section}>
             <SectionHeading title="A closer look" />
             <Copy style={styles.description}>{product.description}</Copy>
@@ -357,13 +431,6 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
             </View>
           </View>
 
-          <View onLayout={event => recordSection('shop', event)} style={styles.section}>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Visit ${product.sellerName} preview shop`} onPress={visitShop} style={styles.sellerRow}>
-              <View style={[styles.sellerAvatar, { backgroundColor: product.color }]}><Ionicons name="storefront-outline" size={24} color={colors.ink} /></View>
-              <View style={styles.flex}><Copy style={styles.sellerName}>{product.sellerName}</Copy><Copy style={styles.sellerCaption}>Sample shop · Curated everyday finds</Copy></View>
-              <View style={styles.visitButton}><Copy style={styles.visitText}>Visit</Copy><Ionicons name="chevron-forward" size={13} color={colors.accent} /></View>
-            </Pressable>
-          </View>
           <View style={styles.relatedSection}>
             <View style={styles.relatedHeading}><Copy accessibilityRole="header" style={styles.sectionTitle}>More to discover</Copy><Copy style={styles.headingAside}>Picked for this preview</Copy></View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.relatedRail}>
@@ -371,6 +438,14 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
             </ScrollView>
           </View>
         </ScrollView>
+        {showStickyTabs ? <View testID="preview-product-sticky-tabs" style={[styles.sectionTabs, styles.stickySectionTabs]} accessibilityRole="tablist">
+          {SECTIONS.map(section => <Pressable key={section.id} accessibilityRole="tab" aria-selected={activeSection === section.id} accessibilityState={{selected: activeSection === section.id}}
+            onPress={() => jumpToSection(section.id)} style={styles.sectionTab}>
+            <Copy maxFontSizeMultiplier={1.35} style={[styles.tabText, activeSection === section.id && styles.tabSelected]}>{section.label}</Copy>
+            {activeSection === section.id ? <View style={styles.tabUnderline}/> : null}
+          </Pressable>)}
+        </View> : null}
+        </View>
 
         {notice ? <View accessibilityLiveRegion="polite" style={styles.notice}><Ionicons name="checkmark-circle" size={17} color={colors.accent} /><Copy style={styles.noticeText}>{notice}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Dismiss cart message" onPress={() => setNotice('')} style={styles.noticeClose}><Ionicons name="close" size={17} color={colors.muted} /></Pressable></View> : null}
         <View testID="preview-product-dock" onLayout={event => setDockHeight(event.nativeEvent.layout.height)} style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 8) }, narrowDock && styles.dockStack]}>
@@ -463,7 +538,9 @@ const styles = StyleSheet.create({
   previewLabel: { fontSize: 9, lineHeight: 14, letterSpacing: 1.15, fontWeight: '700', color: colors.accent },
   previewHint: { fontSize: 10, lineHeight: 15, color: colors.muted },
   tinyDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: colors.gold },
+  scrollViewport: { flex: 1, position: 'relative' },
   sectionTabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, backgroundColor: colors.surface },
+  stickySectionTabs: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 6, elevation: 5 },
   sectionTab: { flex: 1, minHeight: 42, alignItems: 'center', justifyContent: 'center', paddingVertical: 10 },
   tabText: { fontSize: 12, lineHeight: 17, color: colors.muted },
   tabSelected: { color: colors.accent, fontWeight: '600' },
@@ -549,12 +626,33 @@ const styles = StyleSheet.create({
   detailCaption: { backgroundColor: colors.cream, paddingHorizontal: 15, paddingVertical: 15 },
   detailEyebrow: { fontSize: 9, lineHeight: 14, letterSpacing: 1.7, color: '#896D3A', fontWeight: '600' },
   detailTitle: { marginTop: 5, fontSize: 16, lineHeight: 23, fontWeight: '500' },
-  sellerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 54 },
-  sellerAvatar: { width: 48, height: 48, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  sellerName: { fontSize: 13, lineHeight: 19, fontWeight: '600' },
-  sellerCaption: { fontSize: 10, lineHeight: 16, color: colors.muted, marginTop: 3 },
-  visitButton: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 9, minHeight: 36, gap: 4, borderWidth: 1, borderColor: '#E8C1DC', borderRadius: 18 },
-  visitText: { fontSize: 11, lineHeight: 17, color: colors.accent },
+  shopSection: { paddingTop: 15, paddingBottom: 7 },
+  shopIdentityRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  sellerRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 64, minWidth: 0 },
+  sellerAvatar: { width: 57, height: 57, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  sellerName: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
+  sellerCaption: { fontSize: 10, lineHeight: 15, color: colors.muted, marginTop: 2 },
+  shopRatingLine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4, marginTop: 3 },
+  shopRatingValue: { fontSize: 11, lineHeight: 16, fontWeight: '600', color: colors.ink },
+  shopFollow: { minHeight: 34, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1,
+    borderColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  shopFollowing: { backgroundColor: colors.blush },
+  shopFollowText: { fontSize: 11, fontWeight: '600', color: colors.accent },
+  shopBadges: { flexDirection: 'row', gap: 6, marginTop: 12, flexWrap: 'wrap' },
+  shopBadge: { backgroundColor: colors.cream, borderRadius: 5, overflow: 'hidden',
+    color: colors.muted, fontSize: 10, lineHeight: 15, paddingVertical: 3, paddingHorizontal: 7 },
+  shopStats: { marginTop: 12, flexDirection: 'row', borderRadius: 9, backgroundColor: colors.soft,
+    paddingVertical: 12, paddingHorizontal: 4 },
+  shopStat: { flex: 1, paddingHorizontal: 7, minWidth: 0, justifyContent: 'flex-start' },
+  shopStatDivider: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.line },
+  shopStatLabel: { fontSize: 10, lineHeight: 15, color: colors.muted },
+  shopStatValue: { fontSize: 15, lineHeight: 22, fontWeight: '600', color: colors.ink, marginTop: 5 },
+  shopStatDetail: { fontSize: 9, lineHeight: 14, color: colors.muted, marginTop: 4 },
+  shopLinks: { flexDirection: 'row', alignItems: 'center', paddingTop: 14 },
+  shopLink: { flex: 1, minHeight: 43, flexDirection: 'row', alignItems: 'center',
+    justifyContent: 'center', gap: 8 },
+  shopLinkText: { fontSize: 12, lineHeight: 18, fontWeight: '500', color: colors.ink },
+  shopLinkDivider: { height: 25, width: StyleSheet.hairlineWidth, backgroundColor: colors.line },
   relatedSection: { paddingTop: 17, backgroundColor: colors.background },
   relatedHeading: { marginHorizontal: 16, marginBottom: 13, gap: 2 },
   relatedRail: { paddingHorizontal: 16, gap: 10, paddingBottom: 8 },
