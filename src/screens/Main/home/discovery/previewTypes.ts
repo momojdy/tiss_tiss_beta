@@ -36,7 +36,7 @@ export type PreviewFeedFilters = Partial<Record<HomeChannelId, { category: strin
 export type PreviewAddress = { name: string; phone: string; line: string; city: string };
 export type PreviewRoute =
   | { key: string; type: 'product'; productId: string; selection?: PreviewSelection }
-  | { key: string; type: 'discovery'; productId: string }
+  | { key: string; type: 'discovery'; productId: string; mode?: 'showcase' | 'offers' }
   | { key: string; type: 'catalog'; title: string; category?: string; query?: string; sellerId?: string }
   | { key: string; type: 'search'; query: string }
   | { key: string; type: 'cart' }
@@ -48,6 +48,7 @@ export type PreviewProductActions = {
   onBack: () => void;
   onProduct: (id: string) => void;
   onShop: (sellerId: string) => void;
+  onCompareOffers: (productId: string) => void;
   onLive: (id: string) => void;
   onToggleFavorite: (id: string) => void;
   onCart: () => void;

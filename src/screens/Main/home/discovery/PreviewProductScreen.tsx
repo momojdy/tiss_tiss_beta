@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PREVIEW_PRODUCTS } from './previewCatalog';
+import { PREVIEW_PRODUCTS, getPreviewSellerOffers } from './previewCatalog';
 import { colors, PreviewHeader, PreviewImage, PreviewProductTile } from './PreviewPrimitives';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
 import { formatPreviewPrice, type PreviewProduct, type PreviewProductActions, type PreviewSelection } from './previewTypes';
@@ -130,6 +130,8 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const sheetHeight = Math.max(240, Math.min(window.height * 0.87, window.height - insets.top - 24));
   const optionSummary = product.options.map(option => selection.options[option.id] || option.values[0]).filter(Boolean).join(' · ');
   const overlayOpen = galleryOpen || sheet !== null;
+  const sellerOffers = useMemo(() => getPreviewSellerOffers(product.id), [product.id]);
+  const cheapestOffer = sellerOffers.length ? Math.min(...sellerOffers.map(offer => offer.price)) : product.price;
   const related = useMemo(() => {
     const others = PREVIEW_PRODUCTS.filter(item => item.id !== product.id);
     return [...others.filter(item => item.category === product.category), ...others.filter(item => item.category !== product.category)].slice(0, 6);
@@ -275,6 +277,14 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
           </View>
 
           <View style={styles.fineDivider} />
+          <Pressable testID="preview-compare-sellers" accessibilityRole="button" accessibilityLabel={`Compare ${sellerOffers.length} demo sellers for ${product.title}`}
+            onPress={() => actions.onCompareOffers(product.id)} style={styles.infoRow}>
+            <Ionicons name="storefront-outline" size={18} color={colors.ink} />
+            <View style={styles.flex}><Copy style={styles.rowTitle}>Other sellers · compare offers</Copy>
+              <Copy style={styles.rowDetail}>{sellerOffers.length} demo sellers · from {formatPreviewPrice(cheapestOffer)}</Copy></View>
+            <Ionicons name="chevron-forward" size={16} color={colors.muted} />
+          </Pressable>
+          <View style={styles.insetDivider} />
           <Pressable accessibilityRole="button" accessibilityLabel="View delivery and service preview" onPress={() => setSheet('delivery')} style={styles.infoRow}>
             <Ionicons name="location-outline" size={18} color={colors.ink} />
             <View style={styles.flex}><Copy style={styles.rowTitle}>Delivery & services</Copy><Copy style={styles.rowDetail}>{product.delivery}</Copy></View>

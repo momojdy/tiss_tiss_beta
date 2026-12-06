@@ -152,8 +152,56 @@ export const PREVIEW_PRODUCTS: readonly PreviewProduct[] = Array.from({length: 6
     };
   })).flat();
 
+/** Independent sample offers for the SAME intentionally cloned demo item.
+ * This is a local fixture, not automated marketplace product matching. */
+const DEMO_OTHER_MERCHANTS: readonly (readonly [string, string])[] = [
+  ['Harbor Home Finds', 'Daily Living Market'],
+  ['Sound & Circuit', 'Digital Nook'],
+  ['Everyday Outfitters', 'Bright Street Style'],
+  ['Calm Corner Studio', 'The Home Edit Shop'],
+  ['Beauty Counter Co.', 'Glow Market'],
+  ['Daily Pantry Finds', 'Neighborhood Pantry'],
+  ['Active Corner', 'Outdoor Supply Co.'],
+  ['Paper & Art House', 'Creative Desk Market'],
+];
+
+/** 48 Home listings remain unchanged; 96 additional seller-owned demo offers. */
+export const PREVIEW_ALTERNATIVE_OFFERS: readonly PreviewProduct[] = PREVIEW_PRODUCTS.flatMap(product => {
+  const group = Math.max(0, PREVIEW_CATEGORIES.indexOf(product.category));
+  const sellerType = product.category.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  return [0, 1].map(index => {
+    const price = Math.max(1, Math.round(product.price * (index === 0 ? 0.94 : 1.08)));
+    return {
+      ...product,
+      id: `${product.id}-seller-${index + 2}`,
+      sellerId: `preview-demo-merchant-${sellerType}-${index + 2}`,
+      sellerName: DEMO_OTHER_MERCHANTS[group][index],
+      price,
+      originalPrice: product.originalPrice === undefined ? undefined : Math.max(price + 1, product.originalPrice),
+      sourceLabel: 'Sample offer · other seller',
+      rating: Math.max(1, Math.min(5, product.rating + (index === 0 ? -0.1 : 0.1))),
+      reviewCount: Math.max(1, product.reviewCount + (index === 0 ? 29 : -11)),
+      soldLabel: `${(index + 1) * 63 + product.reviewCount} sample picks`,
+      live: undefined,
+    };
+  });
+});
+const PREVIEW_ALL_LISTINGS: readonly PreviewProduct[] = [...PREVIEW_PRODUCTS, ...PREVIEW_ALTERNATIVE_OFFERS];
+
+export function getPreviewBaseProductId(id: string): string {
+  return id.replace(/-seller-[23]$/, '');
+}
+
+/** Original seller plus two independently priced/saved/cart-scoped demo offers. */
+export function getPreviewSellerOffers(id: string): PreviewProduct[] {
+  const originalId = getPreviewBaseProductId(id);
+  const original = PREVIEW_PRODUCTS.find(product => product.id === originalId);
+  if (!original) return [];
+  return [original, ...PREVIEW_ALTERNATIVE_OFFERS.filter(offer => getPreviewBaseProductId(offer.id) === originalId)];
+}
+
 export function getPreviewProduct(id: string): PreviewProduct | undefined {
-  return PREVIEW_PRODUCTS.find(product => product.id === id);
+  return PREVIEW_ALL_LISTINGS.find(product => product.id === id);
 }
 
 export type PreviewCatalogFilters = {
@@ -167,7 +215,10 @@ export function selectPreviewProducts({query, category, sellerId, sort = 'recomm
   const filterCategory = normalizedCategory && !['all', 'all finds', 'all categories'].includes(normalizedCategory);
   const terms = query?.toLowerCase().trim().split(/\s+/).filter(Boolean) ?? [];
   const saved = favorites === undefined ? undefined : new Set(favorites);
-  const result = PREVIEW_PRODUCTS.filter(product => {
+  // Saved offers remain visible in Favs, even when the saved seller is not
+  // one of the 48 main Home suppliers. Public Home/search stay on base items.
+  const source = sellerId?.startsWith('preview-demo-merchant-') ? PREVIEW_ALTERNATIVE_OFFERS : favorites !== undefined ? PREVIEW_ALL_LISTINGS : PREVIEW_PRODUCTS;
+  const result = source.filter(product => {
     if (filterCategory && product.category.toLowerCase() !== normalizedCategory) return false;
     if (sellerId && product.sellerId !== sellerId) return false;
     if (saved && !saved.has(product.id)) return false;

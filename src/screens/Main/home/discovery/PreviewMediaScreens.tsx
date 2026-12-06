@@ -1,14 +1,34 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PREVIEW_PRODUCTS, getPreviewProduct } from './previewCatalog';
+import {getPreviewImmersiveEntries, type PreviewImmersiveEntry} from './previewImmersiveFeed';
+import {PreviewMerchantHeader, PreviewMerchantMenu, type MerchantMenuSection} from './PreviewMerchantControls';
+import {usePreviewOverlayBack} from './PreviewNavigationContext';
 import { PreviewImage, PreviewHeader } from './PreviewPrimitives';
 import { formatPreviewPrice, type PreviewProduct } from './previewTypes';
 
-type DiscoveryProps = { initialProductId: string; favorites: readonly string[]; onBack: () => void; onProduct: (id: string) => void; onToggleFavorite: (id: string) => void; onLive: (id: string) => void };
+type DiscoveryProps = {
+  initialProductId: string;
+  mode?: 'showcase' | 'offers';
+  favorites: readonly string[];
+  followedSellerIds: readonly string[];
+  cartCount: number;
+  onBack: () => void;
+  onProduct: (id: string) => void;
+  onShop: (sellerId: string) => void;
+  onCart: () => void;
+  onToggleFavorite: (id: string) => void;
+  onToggleFollow: (sellerId: string) => void;
+  onCompareOffers: (id: string) => void;
+  onLive: (id: string) => void;
+};
 
-function DiscoveryPage({ product, width, height, saved, onProduct, onToggleFavorite, onLive }: { product: PreviewProduct; width: number; height: number; saved: boolean } & Pick<DiscoveryProps, 'onProduct' | 'onToggleFavorite' | 'onLive'>) {
+function DiscoveryPage({ product, width, height, saved, onProduct, onShop, onToggleFavorite, onLive, offerPosition, offerCount, kind }: {
+  product: PreviewProduct; width: number; height: number; saved: boolean;
+  kind: PreviewImmersiveEntry['kind']; offerPosition?: number; offerCount?: number;
+} & Pick<DiscoveryProps, 'onProduct' | 'onShop' | 'onToggleFavorite' | 'onLive'>) {
   const [media, setMedia] = useState(0);
   const mediaHeight = Math.max(180, height - 196);
   return <View style={{ width, height, backgroundColor: product.color }} testID={`preview-discovery-${product.id}`}>
@@ -23,9 +43,9 @@ function DiscoveryPage({ product, width, height, saved, onProduct, onToggleFavor
       {product.live ? <Pressable accessibilityRole="button" accessibilityLabel={`Open live preview for ${product.title}`} onPress={() => onLive(product.id)} style={s.liveChip}><MaterialCommunityIcons name="broadcast" size={14} color="#fff" /><Text style={s.whiteSmall}>Live preview</Text></Pressable> : null}
     </View>
     <View style={s.discoveryInfo}>
-      <View style={s.row}><Text style={s.eyebrow}>{product.sourceLabel}</Text><Text style={s.muted}>Sample listing</Text></View>
+      <View style={s.row}><Text style={s.eyebrow}>{offerPosition ? `Seller ${offerPosition}/${offerCount} · same demo item` : kind === 'similar' ? 'Similar product · sample' : kind === 'explore' ? 'More to discover · sample' : product.sourceLabel}</Text><Text style={s.muted}>Sample listing</Text></View>
       <Text numberOfLines={2} style={s.discoveryTitle}>{product.title}</Text>
-      <View style={s.row}><View style={s.priceRow}><Text style={s.price}>{formatPreviewPrice(product.price)}</Text>{product.originalPrice ? <Text style={s.oldPrice}>{formatPreviewPrice(product.originalPrice)}</Text> : null}</View><Text style={s.muted}>{product.sellerName}</Text></View>
+      <View style={s.row}><View style={s.priceRow}><Text style={s.price}>{formatPreviewPrice(product.price)}</Text>{product.originalPrice ? <Text style={s.oldPrice}>{formatPreviewPrice(product.originalPrice)}</Text> : null}</View><Pressable accessibilityRole="button" accessibilityLabel={`Visit ${product.sellerName} demo shop`} onPress={() => onShop(product.sellerId)} style={s.sellerShortcut}><Text numberOfLines={1} style={s.sellerShortcutText}>{product.sellerName}</Text><MaterialCommunityIcons name="chevron-right" color="#716A73" size={14}/></Pressable></View>
       <View style={[s.row, { marginTop: 12 }]}>
         <Pressable accessibilityRole="button" accessibilityLabel={saved ? `Unsave ${product.title}` : `Save ${product.title}`} onPress={() => onToggleFavorite(product.id)} style={s.save}><MaterialCommunityIcons name={saved ? 'heart' : 'heart-outline'} size={23} color="#BF008E" /><Text style={s.small}>{saved ? 'Saved' : 'Save'}</Text></Pressable>
         <Pressable testID="preview-discovery-detail" accessibilityRole="button" onPress={() => onProduct(product.id)} style={s.primary}><Text style={s.primaryText}>View product</Text><MaterialCommunityIcons name="arrow-top-right" size={18} color="#fff" /></Pressable>
@@ -34,23 +54,81 @@ function DiscoveryPage({ product, width, height, saved, onProduct, onToggleFavor
   </View>;
 }
 
-export function PreviewDiscoveryScreen({ initialProductId, favorites, onBack, onProduct, onToggleFavorite, onLive }: DiscoveryProps) {
-  const { width } = useWindowDimensions();
+export function PreviewDiscoveryScreen({
+  initialProductId, mode = 'showcase', favorites, followedSellerIds, cartCount,
+  onBack, onProduct, onShop, onCart, onToggleFavorite, onToggleFollow, onCompareOffers, onLive,
+}: DiscoveryProps) {
+  const {width} = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [pageHeight, setPageHeight] = useState(0);
-  const [index, setIndex] = useState(Math.max(0, PREVIEW_PRODUCTS.findIndex(product => product.id === initialProductId)));
-  return <View style={s.screen} testID="preview-discovery-screen">
-    <PreviewHeader title="Showcase" onBack={onBack}><Text style={s.muted}>{index + 1}/{PREVIEW_PRODUCTS.length}</Text></PreviewHeader>
-    <View style={s.hintRow}><Text style={s.muted}>Swipe up for more · swipe across for photos</Text><Text style={s.previewLabel}>Preview</Text></View>
-    <View style={{ flex: 1 }} onLayout={event => setPageHeight(Math.round(event.nativeEvent.layout.height))}>
-      {pageHeight > 0 ? <FlatList key={`${width}:${pageHeight}`} data={PREVIEW_PRODUCTS} keyExtractor={product => product.id}
-        initialScrollIndex={index} getItemLayout={(_, itemIndex) => ({ length: pageHeight, offset: pageHeight * itemIndex, index: itemIndex })}
-        pagingEnabled decelerationRate="fast" directionalLockEnabled nestedScrollEnabled showsVerticalScrollIndicator={false}
-        windowSize={3} initialNumToRender={2} maxToRenderPerBatch={3} extraData={favorites}
-        scrollEventThrottle={64} onScroll={event => setIndex(Math.max(0, Math.min(PREVIEW_PRODUCTS.length - 1, Math.round(event.nativeEvent.contentOffset.y / pageHeight))))}
-        renderItem={({ item }) => <DiscoveryPage product={item} width={width} height={pageHeight} saved={favorites.includes(item.id)} onProduct={onProduct} onToggleFavorite={onToggleFavorite} onLive={onLive} />} /> : null}
+  const [batches, setBatches] = useState(1);
+  const [menuSection, setMenuSection] = useState<MerchantMenuSection>(null);
+  const entries = useMemo(() => getPreviewImmersiveEntries(initialProductId, mode, batches), [initialProductId, mode, batches]);
+  const initialIndex = Math.max(0, entries.findIndex(entry => entry.product.id === initialProductId));
+  const [index, setIndex] = useState(initialIndex);
+  const listRef = useRef<FlatList<PreviewImmersiveEntry>>(null);
+  const lastEndLength = useRef(0);
+  const active = entries[Math.min(index, entries.length - 1)] ?? entries[0];
+  const activeProduct = active.product;
+  const sellerEntries = mode === 'offers' ? entries.filter(entry => entry.kind === 'seller') : [];
+  const followed = followedSellerIds.includes(activeProduct.sellerId);
+  const closeOverlay = useCallback(() => {
+    if (!menuSection) return false;
+    setMenuSection(null);
+    return true;
+  }, [menuSection]);
+  usePreviewOverlayBack(closeOverlay);
+  const back = () => {if (!closeOverlay()) onBack();};
+  const extendFeed = useCallback(() => {
+    if (lastEndLength.current === entries.length) return;
+    lastEndLength.current = entries.length;
+    setBatches(previous => previous + 1);
+  }, [entries.length]);
+  const context = active.kind === 'seller' ? 'Same demo item' : active.kind === 'similar'
+    ? 'Similar product' : active.kind === 'explore' ? 'More to discover' : 'Showcase';
+  return <View style={s.screen} testID={mode === 'offers' ? 'preview-merchant-offers-screen' : 'preview-discovery-screen'}>
+    <PreviewMerchantHeader product={activeProduct} context={context} following={followed} cartCount={cartCount}
+      menuOpen={!!menuSection} onBack={back} onCart={onCart} onMore={() => setMenuSection(value => value ? null : 'options')}
+      onFollow={() => onToggleFollow(activeProduct.sellerId)} onShop={() => onShop(activeProduct.sellerId)} />
+    <View style={s.hintRow}>
+      <Text numberOfLines={1} style={s.muted}>{active.kind === 'seller'
+        ? 'Compare sellers · similar products follow'
+        : active.kind === 'similar' ? 'Similar items · keep scrolling'
+        : 'Swipe up for more · swipe across for photos'}</Text>
+      <Text style={s.previewLabel}>Demo</Text>
     </View>
-    <View style={{ height: Math.max(insets.bottom, 8), backgroundColor: '#fff' }} />
+    {mode === 'offers' ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.offerRail}
+      contentContainerStyle={s.offerRailContent} accessibilityLabel="Compare sample seller prices">
+      {sellerEntries.map((entry, sellerIndex) => <Pressable key={entry.key} testID={`preview-merchant-tab-${entry.product.id}`}
+        accessibilityRole="button" accessibilityLabel={`${entry.product.sellerName}, ${formatPreviewPrice(entry.product.price)}`}
+        aria-pressed={index === sellerIndex} accessibilityState={{selected: index === sellerIndex}}
+        onPress={() => {setIndex(sellerIndex); listRef.current?.scrollToIndex({index: sellerIndex, animated: true});}}
+        style={[s.offerChip, index === sellerIndex && s.offerChipActive]}>
+        <Text numberOfLines={1} style={s.offerName}>{entry.product.sellerName}</Text>
+        <Text numberOfLines={1} style={s.offerPrice}>{formatPreviewPrice(entry.product.price)}</Text>
+      </Pressable>)}
+    </ScrollView> : null}
+    <View style={{flex: 1}} onLayout={event => setPageHeight(Math.round(event.nativeEvent.layout.height))}>
+      {pageHeight > 0 && entries.length ? <FlatList ref={listRef} key={`${mode}:${width}:${pageHeight}`}
+        data={entries} keyExtractor={entry => entry.key} extraData={favorites}
+        initialScrollIndex={initialIndex}
+        getItemLayout={(_, itemIndex) => ({length: pageHeight, offset: pageHeight * itemIndex, index: itemIndex})}
+        pagingEnabled directionalLockEnabled nestedScrollEnabled decelerationRate="fast"
+        windowSize={5} initialNumToRender={2} maxToRenderPerBatch={4}
+        showsVerticalScrollIndicator={false} onEndReachedThreshold={2} onEndReached={extendFeed}
+        scrollEventThrottle={64}
+        onScroll={event => setIndex(Math.max(0, Math.min(entries.length - 1, Math.round(event.nativeEvent.contentOffset.y / pageHeight))))}
+        renderItem={({item}) => <DiscoveryPage product={item.product} kind={item.kind} width={width} height={pageHeight}
+          saved={favorites.includes(item.product.id)} onProduct={onProduct} onShop={onShop}
+          onToggleFavorite={onToggleFavorite} onLive={onLive}
+          offerPosition={item.sellerPosition} offerCount={item.sellerCount}/>} /> : null}
+    </View>
+    <View style={{height: Math.max(insets.bottom, 8), backgroundColor: '#fff'}}/>
+    <PreviewMerchantMenu section={menuSection} product={activeProduct} kind={active.kind}
+      following={followed} saved={favorites.includes(activeProduct.id)}
+      onClose={() => setMenuSection(null)} onSection={setMenuSection}
+      onShop={() => onShop(activeProduct.sellerId)} onFollow={() => onToggleFollow(activeProduct.sellerId)}
+      onSave={() => onToggleFavorite(activeProduct.id)} onCompare={() => onCompareOffers(activeProduct.id)}/>
   </View>;
 }
 
@@ -120,6 +198,14 @@ const s = StyleSheet.create({
   muted: { color: '#716A73', fontSize: 11, flexShrink: 1 }, previewLabel: { color: '#8F337A', fontSize: 10, fontWeight: '600' },
   imageCount: { position: 'absolute', right: 25, bottom: 25, borderRadius: 14, backgroundColor: '#241523B3', paddingHorizontal: 10, paddingVertical: 5 },
   whiteSmall: { color: '#fff', fontSize: 11, fontWeight: '600' }, liveChip: { position: 'absolute', top: 25, left: 25, flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 7, backgroundColor: '#BF008E' },
+  offerRail: {maxHeight: 67, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#EDE5E9'},
+  offerRailContent: {paddingHorizontal: 12, paddingVertical: 6, gap: 8, alignItems: 'center'},
+  offerChip: {minWidth: 108, maxWidth: 154, borderWidth: 1, borderColor: 'transparent', backgroundColor: '#F8F2F7', borderRadius: 8, paddingHorizontal: 9, paddingVertical: 5},
+  offerChipActive: {borderColor: '#BF008E', backgroundColor: '#FBEAF0'},
+  offerName: {fontSize: 10, color: '#4C414C', fontWeight: '500'},
+  offerPrice: {fontSize: 12, color: '#BF008E', fontWeight: '600'},
+  sellerShortcut: {flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 2, maxWidth: '43%', minHeight: 44},
+  sellerShortcutText: {fontSize: 11, color: '#716A73', flexShrink: 1},
   discoveryInfo: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 14 }, eyebrow: { color: '#8F337A', fontSize: 10, letterSpacing: 1.2, fontWeight: '700' },
   discoveryTitle: { color: '#29212A', fontSize: 20, lineHeight: 26, fontWeight: '600', marginVertical: 9 }, priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   price: { color: '#BF008E', fontSize: 22, fontWeight: '600' }, oldPrice: { color: '#8F8790', textDecorationLine: 'line-through', fontSize: 12 },

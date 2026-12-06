@@ -14,6 +14,7 @@ type FeedProps = {
   favorites: readonly string[];
   onProduct: (id: string) => void;
   onDiscover: (id: string) => void;
+  onShowcase?: () => void;
   onCategory: (category: string) => void;
   onStory: (id: string) => void;
   onSearch: () => void;
@@ -30,7 +31,7 @@ const channelTitles: Record<HomeChannelId, string> = {
 const categoryPhotos = PREVIEW_CATEGORIES.map(category => PREVIEW_PRODUCTS.find(product => product.category === category)!);
 
 /** This body belongs to the existing Home ScrollView; it never owns another vertical list. */
-export function DiscoveryPreviewFeed({channel, favorites, onProduct, onDiscover, onCategory, onStory, onSearch, onCart, cartCount, filters: controlledFilters, onFiltersChange}: FeedProps) {
+export function DiscoveryPreviewFeed({channel, favorites, onDiscover, onShowcase, onCategory, onStory, onSearch, onCart, cartCount, filters: controlledFilters, onFiltersChange}: FeedProps) {
   const directFeed = channel === 'forYou';
   const [localFilters, setLocalFilters] = useState<PreviewFeedFilters>({});
   const filters = controlledFilters ?? localFilters;
@@ -101,7 +102,7 @@ export function DiscoveryPreviewFeed({channel, favorites, onProduct, onDiscover,
     </View></> : null}
 
     {products.length ? <>
-      {!directFeed ? <Pressable onPress={() => onDiscover(products[0].id)} accessibilityRole="button" accessibilityLabel="Explore this collection in Showcase" style={styles.showcase}>
+      {!directFeed ? <Pressable onPress={() => onShowcase ? onShowcase() : onDiscover(products[0].id)} accessibilityRole="button" accessibilityLabel="Explore this collection in Showcase" style={styles.showcase}>
         <MaterialCommunityIcons name="play-box-outline" size={19} color={colors.accent}/>
         <Text style={styles.showcaseText}>Explore in Showcase</Text>
         <Text style={styles.showcaseHint}>Swipe through the details</Text>
@@ -110,7 +111,7 @@ export function DiscoveryPreviewFeed({channel, favorites, onProduct, onDiscover,
       <View style={styles.columns}>
         {columns.map((column, columnIndex) => <View key={columnIndex} style={styles.column}>
           {column.map((product, rowIndex) => <View key={product.id}>
-            <PreviewProductTile product={product} onPress={() => onProduct(product.id)} onDiscover={() => onDiscover(product.id)}
+            <PreviewProductTile product={product} onPress={() => onDiscover(product.id)} onDiscover={() => onDiscover(product.id)}
               saved={favorites.includes(product.id)} cardBackgroundColor={(rowIndex + columnIndex) % 2 === 0 ? '#FBEAF0' : '#FCEFD9'}/>
           </View>)}
         </View>)}

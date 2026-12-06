@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { getPreviewProduct, PREVIEW_PRODUCTS } from './previewCatalog';
+import { getPreviewProduct, PREVIEW_PRODUCTS, selectPreviewProducts } from './previewCatalog';
 import { addPreviewCartLine, changePreviewQuantity, normalizePreviewSelection, rememberPreviewQuery, togglePreviewFavorite } from './previewState';
 import { initialPreviewSelection, type PreviewCartLine, type PreviewRoute, type PreviewSelection, type PreviewFeedFilters } from './previewTypes';
 
@@ -11,6 +11,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const [enabled, setEnabled] = useState(initialEnabled);
   const [routes, setRoutes] = useState<PreviewRoute[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [followedSellerIds, setFollowedSellerIds] = useState<string[]>([]);
   const [cart, setCart] = useState<PreviewCartLine[]>([]);
   const [selections, setSelections] = useState<Record<string, PreviewSelection>>({});
   const [history, setHistory] = useState<string[]>([]);
@@ -22,7 +23,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   useLayoutEffect(() => {
     if (previousScope.current === scope) return;
     previousScope.current = scope;
-    setRoutes([]); setFavorites([]); setCart([]); setSelections({}); setHistory([]); setToast(''); setFeedFilters({});
+    setRoutes([]); setFavorites([]); setFollowedSellerIds([]); setCart([]); setSelections({}); setHistory([]); setToast(''); setFeedFilters({});
     backHandlers.current.clear();
   }, [scope]);
 
@@ -45,9 +46,10 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     const product = getPreviewProduct(productId);
     if (product) push({ type: 'product', productId, selection: normalizePreviewSelection(product, selected ?? selections[productId] ?? initialPreviewSelection(product)) });
   }, [push, selections]);
-  const discover = useCallback((productId = PREVIEW_PRODUCTS[0].id) => { if (getPreviewProduct(productId)) push({ type: 'discovery', productId }); }, [push]);
+  const discover = useCallback((productId = PREVIEW_PRODUCTS[0].id) => { if (getPreviewProduct(productId)) push({ type: 'discovery', productId, mode: 'showcase' }); }, [push]);
+  const compareOffers = useCallback((productId: string) => { if (getPreviewProduct(productId)) push({ type: 'discovery', productId, mode: 'offers' }); }, [push]);
   const openShop = useCallback((sellerId: string) => {
-    const product = PREVIEW_PRODUCTS.find(item => item.sellerId === sellerId);
+    const product = selectPreviewProducts({ sellerId })[0];
     if (product) push({ type: 'catalog', title: product.sellerName, sellerId });
   }, [push]);
   const search = useCallback((query = '') => { push({ type: 'search', query }); }, [push]);
@@ -63,6 +65,11 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const story = useCallback((storyId: string) => { push({ type: 'story', storyId }); }, [push]);
   const toggleFavorite = useCallback((id: string) => {
     if (getPreviewProduct(id)) setFavorites(previous => togglePreviewFavorite(previous, id));
+  }, []);
+  const toggleFollow = useCallback((sellerId: string) => {
+    if (!sellerId) return;
+    setFollowedSellerIds(previous => previous.includes(sellerId) ?
+      previous.filter(id => id !== sellerId) : [...previous, sellerId]);
   }, []);
   const select = useCallback((id: string, value: PreviewSelection, routeKey?: string) => {
     const product = getPreviewProduct(id);
@@ -87,8 +94,8 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const finish = useCallback(() => { setRoutes([]); setToast('Preview complete · No order was placed'); }, []);
   const toggleEnabled = useCallback(() => { close(); setEnabled(value => !value); }, [close]);
 
-  return { enabled, toggleEnabled, routes, favorites, cart, history, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
-    openProduct, discover, openShop, search, searchResults, category, openLive, openCart, story, toggleFavorite, select, add, buy,
+  return { enabled, toggleEnabled, routes, favorites, followedSellerIds, cart, history, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
+    openProduct, discover, compareOffers, openShop, search, searchResults, category, openLive, openCart, story, toggleFavorite, toggleFollow, select, add, buy,
     checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),
     selectionFor: (id: string, routeKey?: string) => {
       const route = routes.find(item => item.key === routeKey && item.type === 'product');

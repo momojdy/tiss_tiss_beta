@@ -86,7 +86,7 @@ test('browse-channel search opens an empty draft and Home product colors alterna
       const tile = tiles[tileIndex++];
       assert.equal(tile.props.product.id, product.id);
       assert.equal(tile.props.cardBackgroundColor, (row + column) % 2 === 0 ? '#FBEAF0' : '#FCEFD9');
-      assert.equal(typeof tile.props.onDiscover, 'function', 'Each Home product keeps its Showcase entry');
+      assert.equal(typeof tile.props.onDiscover, 'function', 'Each Home product keeps its seller-comparison entry');
     }
   }
 });
@@ -109,7 +109,7 @@ test('Home card photo and text insets reveal original colors without affecting p
   assert.match(source, /cardBackgroundColor \? styles\.backedTileImage : \{width: '100%', aspectRatio: product\.imageRatio\}/);
 });
 
-test('Home tile retains product/detail and Showcase as distinct tap targets', () => {
+test('Home tile supports both a primary tap and a separately accessible seller comparison action', () => {
   const h = (type, props, ...children) => ({type, props: {...props, children}});
   const react = {createElement: h, default: {createElement: h}, useState: value => [value, () => {}]};
   const module = {exports: {}};
@@ -144,7 +144,7 @@ test('Home tile retains product/detail and Showcase as distinct tap targets', ()
   }
   visit(tree);
   const fullCard = nodes.find(n => n.props.testID === `preview-product-${item.id}`);
-  const showcase = nodes.find(n => n.props.accessibilityLabel === `Explore ${item.title} in Showcase`);
+  const showcase = nodes.find(n => n.props.accessibilityLabel === `Compare sellers for ${item.title}`);
   assert.ok(fullCard && showcase);
   assert.equal(showcase.props.style.some(style => style?.position === 'absolute'), true);
   fullCard.props.onPress();
@@ -214,6 +214,134 @@ test('catalog filters combine category, seller, query and saved state without al
   assert.deepEqual(catalog.selectPreviewProducts({ favorites: [item.id] }).map(row => row.id), [item.id]);
   assert.deepEqual(catalog.selectPreviewProducts({ query: 'zzzz-no-matching-product' }), []);
   assert.deepEqual(products, original);
+});
+
+test('all 48 original products have three seller-owned offers for the same deliberate sample identity', () => {
+  assert.equal(products.length, 48);
+  assert.equal(catalog.PREVIEW_ALTERNATIVE_OFFERS.length, 96);
+  assert.equal(catalog.selectPreviewProducts({}).length, 48, 'Public Home and searches show original sample listings only');
+  const allOfferIds = new Set();
+  for (const item of products) {
+    const offers = catalog.getPreviewSellerOffers(item.id);
+    assert.equal(offers.length, 3, item.id);
+    assert.equal(offers[0], item);
+    assert.equal(new Set(offers.map(offer => offer.id)).size, 3, 'Three distinct listing IDs');
+    assert.equal(new Set(offers.map(offer => offer.sellerId)).size, 3, 'Three distinct seller IDs');
+    assert.equal(new Set(offers.map(offer => offer.price)).size, 3, 'Seller-specific offer prices');
+    for (const offer of offers) {
+      assert.equal(offer.title, item.title);
+      assert.equal(offer.images[0], item.images[0]);
+      assert.deepEqual(offer.options, item.options);
+      assert.equal(offer.currency, 'PHP');
+      assert.equal(catalog.getPreviewBaseProductId(offer.id), item.id);
+      assert.equal(catalog.getPreviewProduct(offer.id), offer);
+      assert.equal(catalog.getPreviewSellerOffers(offer.id)[0], item);
+      assert.ok(!allOfferIds.has(offer.id), 'No offer ID reused across different items');
+      allOfferIds.add(offer.id);
+    }
+    assert.equal(catalog.selectPreviewProducts({query: item.title}).some(row => row.id.endsWith('-seller-2')), false,
+      'General search does not invent duplicate seller listings');
+  }
+  assert.equal(allOfferIds.size, 144);
+  assert.equal(catalog.getPreviewSellerOffers('unknown-item').length, 0);
+  assert.equal(catalog.getPreviewProduct('unknown-item'), undefined);
+
+  const otherSeller = catalog.getPreviewSellerOffers(products[0].id)[1];
+  const sellerStore = catalog.selectPreviewProducts({sellerId: otherSeller.sellerId});
+  assert.equal(sellerStore.length, 6, 'Each alternative demo merchant operates a six-item shop');
+  assert.ok(sellerStore.every(row => row.sellerId === otherSeller.sellerId));
+  assert.deepEqual(catalog.selectPreviewProducts({favorites: [otherSeller.id]}).map(row => row.id), [otherSeller.id],
+    'An alternative merchant item can appear in Favs without appearing in the Home default feed');
+});
+
+test('Home taps open scoped seller offers while the bottom tab keeps the global Showcase', () => {
+  const source = file => fs.readFileSync(path.join(root, file), 'utf8');
+  const home = source('src/screens/Main/mainHomeScreen.tsx');
+  const feed = source('src/screens/Main/home/discovery/DiscoveryPreviewFeed.tsx');
+  const media = source('src/screens/Main/home/discovery/PreviewMediaScreens.tsx');
+  const journey = source('src/screens/Main/home/discovery/HomePreviewJourney.tsx');
+  const pdp = source('src/screens/Main/home/discovery/PreviewProductScreen.tsx');
+  assert.match(home, /onDiscover=\{preview\.compareOffers\} onShowcase=\{preview\.discover\}/);
+  assert.match(home, /onShowcasePress=\{preview\.enabled\?\(\)=>preview\.discover\(\)/);
+  assert.match(feed, /onPress=\{\(\) => onDiscover\(product\.id\)\} onDiscover=\{\(\) => onDiscover\(product\.id\)\}/);
+  assert.match(journey, /mode=\{route\.mode \?\? 'showcase'\}/);
+  assert.match(journey, /onProduct=\{route\.sellerId \? model\.openProduct : model\.compareOffers\}/);
+  assert.match(media, /getPreviewImmersiveEntries\(initialProductId, mode, batches\)/);
+  assert.match(media, /listRef\.current\?\.scrollToIndex/);
+  assert.match(media, /Visit \$\{product\.sellerName\} demo shop/);
+  assert.match(pdp, /testID="preview-compare-sellers"/);
+  assert.match(pdp, /actions\.onCompareOffers\(product\.id\)/);
+});
+
+test('immersive discovery continues after seller offers with similar and broader samples', () => {
+  const feed = load('previewImmersiveFeed');
+  const product = products[0];
+  const first = feed.getPreviewImmersiveEntries(product.id, 'offers', 1);
+  assert.equal(first.length, 15, 'Three seller offers followed by the first 12 recommendations');
+  const offers = catalog.getPreviewSellerOffers(product.id);
+  assert.deepEqual(first.slice(0, 3).map(entry => entry.product.id), offers.map(offer => offer.id));
+  assert.ok(first.slice(0, 3).every(entry => entry.kind === 'seller'));
+  assert.deepEqual(first.slice(0, 3).map(entry => entry.sellerPosition), [1, 2, 3]);
+  assert.ok(first.slice(3, 8).every(entry => entry.kind === 'similar'));
+  assert.ok(first.slice(8).some(entry => entry.kind === 'explore'));
+  assert.ok(first.slice(3).every(entry => entry.product.id !== product.id));
+  const appended = feed.getPreviewImmersiveEntries(product.id, 'offers', 3);
+  assert.equal(appended.length, 39, 'An additional 12 virtualized recommendations per batch');
+  assert.deepEqual(first.map(entry => entry.key), appended.slice(0, 15).map(entry => entry.key),
+    'Existing keys and scroll anchors remain stable as more suggestions append');
+  assert.equal(new Set(appended.map(entry => entry.key)).size, appended.length);
+  const fromSeller = feed.getPreviewImmersiveEntries(offers[1].id, 'offers', 1);
+  assert.deepEqual(fromSeller.slice(0, 3).map(entry => entry.product.id), offers.map(offer => offer.id));
+  const global = feed.getPreviewImmersiveEntries(product.id, 'showcase', 2);
+  assert.equal(global.length, 72, 'Global Showcase retains the first 48 entries and extends independently');
+  assert.deepEqual(global.slice(0, 48).map(entry => entry.product.id), products.map(product => product.id));
+  assert.equal(global[48].kind, 'explore');
+  assert.ok(!global.some(entry => entry.kind === 'seller'));
+  const media = fs.readFileSync(path.join(directory, 'PreviewMediaScreens.tsx'), 'utf8');
+  assert.match(media, /onEndReached=\{extendFeed\}/);
+  assert.match(media, /onEndReachedThreshold=\{2\}/);
+  assert.match(media, /getItemLayout=\{\(_, itemIndex\) =>/);
+  assert.match(media, /keyExtractor=\{entry => entry.key\}/);
+});
+
+test('merchant header and expanded more-options menu are local preview controls', () => {
+  const controls = fs.readFileSync(path.join(directory, 'PreviewMerchantControls.tsx'), 'utf8');
+  const media = fs.readFileSync(path.join(directory, 'PreviewMediaScreens.tsx'), 'utf8');
+  assert.match(controls, /testID="preview-merchant-header"/);
+  assert.match(controls, /testID="preview-merchant-profile"/);
+  assert.match(controls, /testID="preview-merchant-follow"/);
+  assert.match(controls, /testID="preview-discovery-cart"/);
+  assert.match(controls, /testID="preview-discovery-more"/);
+  assert.match(controls, /Visit seller shop/);
+  assert.match(controls, /Why this item\?/);
+  assert.match(controls, /Save this item/);
+  assert.match(controls, /Compare sellers/);
+  assert.match(controls, /Report listing/);
+  assert.match(controls, /No report has been sent/);
+  assert.match(controls, /Nothing has been copied, sent or posted/);
+  assert.doesNotMatch(controls, /wechat|weixin/i);
+  assert.match(media, /usePreviewOverlayBack\(closeOverlay\)/);
+  assert.match(media, /followedSellerIds\.includes\(activeProduct\.sellerId\)/);
+  assert.match(media, /onToggleFollow\(activeProduct\.sellerId\)/);
+  assert.match(media, /onCart=\{onCart\}/);
+});
+
+test('Follow only changes local merchant state and resets across account/market scopes', () => {
+  const host = controllerHarness();
+  let model = host.render();
+  const first = products[0].sellerId;
+  const second = products[1].sellerId;
+  model.toggleFollow(first); model = host.render();
+  assert.deepEqual(model.followedSellerIds, [first]);
+  model.toggleFollow(second); model = host.render();
+  assert.deepEqual(model.followedSellerIds, [first, second]);
+  model.compareOffers(products[0].id); model = host.render();
+  model.pop(); model = host.render();
+  assert.deepEqual(model.followedSellerIds, [first, second]);
+  model.toggleFollow(first); model = host.render();
+  assert.deepEqual(model.followedSellerIds, [second]);
+  model = host.render('account-b:PH');
+  assert.deepEqual(model.followedSellerIds, []);
 });
 
 test('sorts and live/new/local channels produce the correct sample subsets', () => {
@@ -333,6 +461,48 @@ test('separate product routes keep their own variant and quantity, including exp
   model.pop(); model = host.render();
   assert.deepEqual(model.selectionFor(product.id, model.routes.at(-1).key), second);
   assert.deepEqual(model.selectionFor(product.id, firstKey), first);
+});
+
+test('seller comparison preserves the selected merchant and never silently changes the cart price', () => {
+  const host = controllerHarness();
+  let model = host.render();
+  const original = products[0];
+  const other = catalog.getPreviewSellerOffers(original.id)[1];
+  const third = catalog.getPreviewSellerOffers(original.id)[2];
+  const makeSelection = item => types.initialPreviewSelection(item);
+
+  model.compareOffers(original.id); model = host.render();
+  assert.equal(model.routes.length, 1);
+  assert.equal(model.routes[0].mode, 'offers');
+  assert.equal(model.routes[0].productId, original.id);
+  model.openProduct(other.id); model = host.render();
+  assert.equal(model.routes[1].type, 'product');
+  assert.equal(model.routes[1].productId, other.id);
+  const selected = {...makeSelection(other), quantity: 3};
+  model.select(other.id, selected, model.routes[1].key);
+  model.add(other.id, selected); model = host.render();
+  assert.equal(model.cart.length, 1);
+  assert.equal(model.cart[0].productId, other.id);
+  assert.equal(catalog.getPreviewProduct(model.cart[0].productId).price, other.price);
+  assert.equal(model.selectionFor(other.id, model.routes[1].key).quantity, 3);
+  model.pop(); model = host.render();
+  assert.equal(model.routes[0].type, 'discovery');
+  assert.equal(model.routes[0].mode, 'offers');
+  model.openProduct(third.id); model = host.render();
+  model.add(third.id, makeSelection(third)); model = host.render();
+  assert.equal(model.cart.length, 2);
+  assert.notEqual(model.cart[0].key, model.cart[1].key);
+  assert.equal(model.cart[1].productId, third.id);
+  model.openShop(third.sellerId); model = host.render();
+  assert.equal(model.routes.at(-1).type, 'catalog');
+  assert.equal(model.routes.at(-1).sellerId, third.sellerId);
+  model.pop(); model.pop(); model.pop(); model = host.render();
+  assert.equal(model.routes.length, 0, 'Returning from seller product/shop restores Home');
+  assert.equal(model.cart.length, 2);
+  assert.notEqual(other.price, third.price);
+
+  model.discover(original.id); model = host.render();
+  assert.equal(model.routes[0].mode, 'showcase', 'Global Showcase stays a different navigation mode');
 });
 
 test('back gives the active inner sheet priority and scope changes clear every preview draft', () => {

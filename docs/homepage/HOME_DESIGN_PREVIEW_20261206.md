@@ -53,6 +53,28 @@ The founder provided a Shopee feed screenshot showing the information sequence *
 
 Source tests verify an offer exists for each of the **48** demo products, all offers are explicitly demo-labeled, displayed source prices remain unchanged, and Home-only style/click behavior remains distinct. Native layout and full signed-in app acceptance require separate evidence. This consumer-only change does not touch vendor, admin, Supabase, promotions logic or deployment.
 
+
+### Follow-up: seller-specific immersive comparison for every Home product
+
+The recording shows distinct seller identities and prices for visually related items (00:16–00:27), without proving an identical hidden SKU or a product-matching algorithm. The Wantiss design preview now demonstrates an **explicitly cloned identical demo item** from multiple sellers, rather than presenting ordinary category recommendations as exact matches.
+
+Each of the original 48 Home items now has two additional independently identified sample merchant offers (**144 total preview-only listing IDs**). Opening a Home product or featured teaser first shows **Other sellers**: three independently priced sample seller listings, vertical swipes between sellers, horizontally swipable photos within each listing, a compact horizontally scrollable seller/price rail, per-seller View product, Save, Live when applicable, and an actionable shop shortcut. In product detail, a compact **Other sellers · compare offers** row reopens that group. The bottom-tab **Showcase** is intentionally preserved as the original broad 48-product viewer.
+
+Only this development preview's model, fixtures and navigation change. A seller-specific offer opens its own existing product detail and shop and has a distinct ID for cart, favorite, options and pricing. Back returns to the retained comparison viewer and the original Home position. The 48 Home products, existing product images, Wantiss colors/layout, General Content and actual Goodies commerce are not changed. No backend, Supabase, vendor or admin operations are connected; all alternative offers are sample-only. Do not promote these fixtures into production as evidence of real-world SKU equivalence or vendor inventory.
+
+The 48×3 merchant ownership tests and navigation/cart regression checks are source and fixture tests. GitHub CI and native gesture testing require separate execution and recorded results.
+
+
+### Follow-up: continuous related discovery, dynamic merchant header and more options
+
+The founder clarified the original immersive Taobao behaviour and a native-frame recheck at **00:18** and **00:24** confirms a compact merchant/avatar header, Follow, WeChat, cart and an overflow menu, while seller names change between items. WeChat is intentionally **excluded** for Wantiss. The evidence does not establish the underlying Taobao algorithm or an actual endless server feed.
+
+In the Wantiss **development-only preview**, the product-origin immersive view starts with the original seller and two alternate offers for the intentionally cloned sample item. The next entries are other products from the same category, explicitly marked **Similar product** (not identical SKUs), then **More to discover** entries from other categories. Once the user approaches the end of the current list, 12 more fixture-backed entries are appended, with stable unique view keys and a virtualized `FlatList`. This simulates continuous browsing without a network, personalization or a production pagination system; after the 48 source fixtures are exhausted, some sample products intentionally repeat. The independent global Showcase route retains its original 48 starting items and can append more suggestions too.
+
+The screen header updates to the *currently displayed merchant*: small avatar, merchant name/visit-shop button, local Follow/Following state, local preview cart with count, and a three-dot overflow menu. The popup offers **Visit seller shop**, **Follow/Unfollow**, **Save/Remove saved**, **Compare sellers** (where relevant), **Why this item?**, **Share item**, and **Report listing**. Share/report open explicitly informational preview panels; nothing is sent or reported to external systems. Follow state is per seller, local to the preview and reset on account/market changes. The menu dismisses before normal back navigation, while a product detail or shop route remains a child of the current immersive item and Back restores it. There is no new database, backend, vendor or admin functionality and existing Wantiss colors/typography/feature architecture are retained.
+
+The appended recommendation sequence is a local demonstration, not genuine unbounded inventory. Production will require authorized market-filtered, deduplicated, paginated seller/product candidates with moderation and permission checks. New fixture and source regressions cover 48 original listings, 3 owner-scoped offers per item, stable continuation keys, dynamic header, menu wiring and local follow reset. CI/device gesture acceptance remains separate.
+
 ## Scope and preview boundary
 
 The preview contains **48 distinct sample product identities**, **96 bundled JPEG files**, **110 product-gallery image references**, and **8 live-poster configurations**. Gallery references reuse some bundled images; these counts do not mean 110 separate photographs. The imagery is illustrative, not seller-supplied inventory. Photo source records are in [sources.json](../../src/assets/home-preview/sources.json).

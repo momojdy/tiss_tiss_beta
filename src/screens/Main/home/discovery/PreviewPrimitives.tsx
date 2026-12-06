@@ -84,7 +84,7 @@ export function PreviewProductTile({product, onPress, onDiscover, saved = false,
       </View>
     </Pressable>
     {onDiscover ? <Pressable onPress={onDiscover} accessibilityRole="button"
-      accessibilityLabel={`Explore ${product.title} in Showcase`} hitSlop={5}
+      accessibilityLabel={`Compare sellers for ${product.title}`} hitSlop={5}
       style={[styles.tileDiscoverOverlay, (saved || onSave) && styles.tileDiscoverOverlayBelowSave]}>
       <MaterialCommunityIcons name="arrow-expand" size={15} color={colors.ink}/>
     </Pressable> : null}
