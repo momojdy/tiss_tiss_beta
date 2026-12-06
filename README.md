@@ -73,6 +73,8 @@ The [Services operating specification](src/screens/Services/README.md) records t
 
 ## Main general app — homepage production-readiness programme
 
+**Current General Feature design authority:** [General Feature README — audited homepage, General Content architecture, Taobao-informed preview, design acceptance and next steps](docs/homepage/GENERAL_FEATURE_README.md). Design-only scope; preserve original UI and existing source/release gates. The historical phase log remains below.
+
 **Last updated:** 2026-12-05. **Current scope:** Phase 0 foundation addressed; Phase 1.1–1.9 and Phase 2.1–2.8 implemented (native/live acceptance outstanding). Phase 3.1 implemented; scoped automated acceptance passed. **Current package:** 6.1 Goodies discovery integration implemented, scoped verification passed, controlled vertical-slice/production acceptance OPEN; 3.2 remains BLOCKED. **Current status:** Phase 5 all 17 engineering packages addressed; 5.1 contract implemented, 5.2 audited, 5.3 designed, 5.4–5.17 installed and scoped backend verified (all providers disabled; no approved release policies). Production operational, native and release acceptance outstanding. **Next action:** finish 6.1 controlled vertical-slice acceptance; 3.2 remains blocked until verified source integration and search prerequisites. The main Wantiss homepage is under development; this is not a release certification or permission to deploy the super-app.
 
 ### Founder-approved homepage content architecture — 2026-12-06
