@@ -296,7 +296,7 @@ export function PreviewWalletGroupJoinOverlay({product, offer, group, joined, co
 const s = StyleSheet.create({
   section: {borderWidth: Math.min(StyleSheet.hairlineWidth, 0.5), borderColor: colors.line,
     borderRadius: 6, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8,
-    gap: 4, backgroundColor: colors.surface},
+    gap: 4, backgroundColor: '#FFF8FC'},
   row: {flexDirection: 'row', alignItems: 'center', gap: 9},
   offerLine: {flexDirection: 'row', alignItems: 'baseline', gap: 7, flexWrap: 'wrap'},
   offerPrice: {fontSize: 16, lineHeight: 21, color: colors.accent, fontWeight: '600'},
