@@ -1,0 +1,108 @@
+import React,{useEffect,useRef,useState} from 'react';
+import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { GoodiesDiscoveryCards } from '../../../lib/GoodiesDiscoveryCards';
+import { goodiesDiscoveryRpc } from '../../../lib/goodiesDiscoveryRpc';
+import { makeGoodiesIntent,type GoodiesDiscoveryIntent } from '../../../lib/homeGoodiesDiscovery';
+import { readHomeSearch,type HomeSearchPage,type SearchKind } from '../../../lib/homeSearch';
+import { useHome } from './HomeContentContext';
+import { MAGENTA } from './homeConstants';
+
+type Props={query:string;marketId?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void};
+type Result={page:HomeSearchPage;until:number;key:string};
+const modes=[['All',undefined],['Products','product'],['Merchants','merchant']] as const;
+
+export function HomeSearchResults({query,marketId,offline,onClose,onOpen}:Props){
+  const {copy}=useHome();
+  const [kind,setKind]=useState<SearchKind>();
+  const [revision,setRevision]=useState(0);
+  const [result,setResult]=useState<Result>();
+  const [state,setState]=useState<'loading'|'ready'|'error'|'unavailable'|'invalid'>('loading');
+  const [paging,setPaging]=useState(false);
+  const [elapsed,setElapsed]=useState(false);
+  const pending=useRef<AbortController|null>(null);
+  const submitted=useRef(false);
+  const key=JSON.stringify([query,marketId,kind,revision]);
+  const current=result?.key===key?result:undefined;
+  const active=!!current&&!elapsed&&performance.now()<current.until;
+  const load=(cursor?:string)=>{
+    if(!marketId||offline||pending.current)return;
+    const controller=new AbortController();
+    pending.current=controller;
+    if(cursor)setPaging(true);
+    else {setState('loading');setElapsed(false);setResult(undefined);}
+    const start=performance.now();
+    const timer=setTimeout(()=>{
+      if(pending.current!==controller)return;
+      pending.current=null;controller.abort();setPaging(false);setState('error');
+    },8000);
+    const countSubmission=!cursor&&!kind&&!submitted.current;
+    if(countSubmission)submitted.current=true;
+    void readHomeSearch(goodiesDiscoveryRpc,marketId,query,controller.signal,{kind,cursor,submitted:countSubmission}).then(page=>{
+      if(controller.signal.aborted||pending.current!==controller)return;
+      const fresh=start+Date.parse(page.validUntil)-Date.parse(page.serverTime);
+      if(fresh<=performance.now()){setElapsed(true);setState('ready');return;}
+      const older=cursor&&current;
+      if(older&&older.page.contextRevision!==page.contextRevision){setElapsed(true);return;}
+      const entries=older?[...older.page.entries,...page.entries.filter(e=>!older.page.entries.some(prior=>prior.entryId===e.entryId))]:page.entries;
+      setElapsed(false);
+      setResult({page:{...page,entries},until:older?Math.min(fresh,older.until):fresh,key});
+      setState('ready');
+    }).catch((error:unknown)=>{
+      if(!controller.signal.aborted&&pending.current===controller){
+        const code=(error as {code?:string})?.code;
+        setState(code==='UNAVAILABLE'||code==='AUTH_REQUIRED'||code==='FORBIDDEN'?'unavailable':code==='INVALID_REQUEST'?'invalid':'error');
+      }
+    }).finally(()=>{
+      clearTimeout(timer);
+      if(pending.current===controller){pending.current=null;setPaging(false);}
+    });
+  };
+  useEffect(()=>{
+    setPaging(false);
+    if(marketId&&!offline)load();
+    return()=>{pending.current?.abort();pending.current=null;};
+  },[key,offline]);
+  useEffect(()=>{
+    if(!current)return;
+    const timer=setTimeout(()=>setElapsed(true),Math.max(1,current.until-performance.now()));
+    return()=>clearTimeout(timer);
+  },[current]);
+
+  const retry=()=>setRevision(v=>v+1);
+  const message=offline?'Reconnect to search.':!marketId?'Choose a shopping country to search.':
+    elapsed?'These results expired. Refresh to continue.':state==='unavailable'?copy.search_unavailable:
+    state==='error'?'Search could not load. Try again.':state==='invalid'?'Try a shorter search.':
+    state==='ready'&&!current?.page.entries.length&&!current?.page.hasMore?'No eligible results found.':'';
+  return <Modal visible onRequestClose={onClose} animationType="slide">
+    <SafeAreaView style={{flex:1,backgroundColor:'#FFF'}}>
+      <View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:12,minHeight:48,gap:10}}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onClose} hitSlop={6}>
+          <MaterialCommunityIcons name="arrow-left" size={24} color={MAGENTA}/>
+        </Pressable>
+        <Text accessibilityRole="header" numberOfLines={1} style={{flex:1,color:'#281A22',fontSize:17,fontWeight:'600'}}>{query}</Text>
+      </View>
+      <View style={{flexDirection:'row',gap:10,padding:12}}>
+        {modes.map(([label,value])=><Pressable key={label} accessibilityRole="button"
+          accessibilityState={{selected:kind===value}} onPress={()=>setKind(value)}
+          style={{borderColor:'#E4DDE1',borderWidth:1,borderRadius:12,padding:8}}>
+          <Text style={{color:kind===value?MAGENTA:'#281A22'}}>{label}</Text>
+        </Pressable>)}
+      </View>
+      <ScrollView contentContainerStyle={{padding:12}}>
+        {state==='loading'&&marketId&&!offline?<ActivityIndicator color={MAGENTA}/>:null}
+        {message?<Text accessibilityLiveRegion="polite" style={{color:'#605567',padding:8}}>{message}</Text>:null}
+        {!offline&&active&&current?<GoodiesDiscoveryCards entries={current.page.entries} copy={copy} busy={paging}
+          onMore={current.page.hasMore&&current.page.nextCursor?()=>load(current.page.nextCursor!):undefined}
+          onOpen={onOpen?entry=>{
+            if(performance.now()>=current.until)return;
+            const intent=makeGoodiesIntent(entry,marketId!,current.page.contextRevision);
+            if(intent){onClose();onOpen({...intent,surface:'search'});}
+          }:undefined}/>:null}
+        {marketId&&!offline&&(state==='error'||state==='unavailable'||elapsed)?<Pressable accessibilityRole="button"
+          style={{padding:12}} onPress={retry}><Text style={{color:MAGENTA}}>Retry</Text></Pressable>:null}
+      </ScrollView>
+    </SafeAreaView>
+  </Modal>;
+}

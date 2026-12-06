@@ -1,5 +1,5 @@
 // Preserved extraction snapshots; 2026-12-06 authorized consumer preview updates only Home composition, optional search and dock callbacks.
-// Original styles, artwork, carousel, slogan and feature dispatch snapshots remain unchanged; behavioral preview tests cover the new paths.
+// Phase 3 wires the SearchBar and Home composition. Original styles, artwork, carousel, slogan and feature dispatch snapshots remain unchanged; behavioral preview tests cover the new paths.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -12,7 +12,7 @@ const expected = {
   "src/screens/Main/home/CyclingText.tsx": "acbbfc2a9c7e5f35",
   "src/screens/Main/home/MainTabSelector.tsx": "61a86d7d68fe6afb",
   "src/screens/Main/home/MarketEntryNotice.tsx": "192529ae42499a42",
-  "src/screens/Main/home/SearchBar.tsx": "68c04689ffaff19c",
+  "src/screens/Main/home/SearchBar.tsx": "e75075a2179102f0",
   "src/lib/HomeSloganCarousel.tsx": "5b92fc16e97570c0",
   "src/lib/useHomeSloganStyle.ts": "d0e5ada63f5cc37d",
   "src/screens/Main/home/MainDragCarousel.tsx": "710cf558a82dc6b4",
@@ -21,7 +21,7 @@ const expected = {
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "7d6febe2547ab18e",
   "src/screens/Main/home/HomeFeed.tsx": "b7883e6937ac0654",
-  "src/screens/Main/mainHomeScreen.tsx": "ed8e10d7320c934f",
+  "src/screens/Main/mainHomeScreen.tsx": "a9c69fe5b3872ddd",
   "src/screens/Main/home/MarketCatalogue.ts": "aee42f3684d7412a",
   "src/screens/Main/home/ConnectedMarketEntry.tsx": "d2cd17f105ab51e1",
   "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",

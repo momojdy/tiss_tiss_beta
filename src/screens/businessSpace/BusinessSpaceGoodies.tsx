@@ -1,3 +1,4 @@
+import QRCode from 'react-native-qrcode-svg';
 import {GoodiesVendorError as ErrBox,GoodiesVendorControl} from './BusinessSpaceGoodiesFeedback';
 import {useGoodiesVendorLabels,vendorSegmentProps,type GoodiesVendorLabel} from './BusinessSpaceGoodiesLabels';
 /* Goodies vendor tools use the shared Business Space and authoritative Supabase records. */
@@ -561,6 +562,37 @@ function ProductSheet({ product, onClose, onSaved }: { product: GProduct; onClos
     onClose();
     app.go('goodiesBuilder', existing ? { id: existing.id } : { type, create: true });
   };
+  const [codeOpen,setCodeOpen]=useState(false);
+  const [codeBusy,setCodeBusy]=useState(false);
+  const [barcode,setBarcode]=useState('');
+  const [listingUrl,setListingUrl]=useState<string>();
+  const [codeError,setCodeError]=useState('');
+  const codeRequest=useRef<AbortController|null>(null);
+  useEffect(()=>()=>codeRequest.current?.abort(),[product.id]);
+  const listingCode=async(write:boolean)=>{
+    if(!product.id||!requireManage()||codeRequest.current)return;
+    const value=barcode.trim();
+    if(write&&value&&!/^[A-Za-z0-9._-]{3,64}$/.test(value)){setCodeError('Enter the exact code using 3–64 letters, numbers, dots, underscores or hyphens.');return;}
+    const controller=new AbortController();
+    codeRequest.current=controller;
+    setCodeOpen(true);setCodeBusy(true);setCodeError('');
+    const timeout=setTimeout(()=>{controller.abort();setCodeBusy(false);setCodeError('Listing code request timed out.');},8000);
+    try{
+      const {data,error}=await supabase.rpc('wantiss_vendor_goodies_listing_code',{
+        p_id:product.id,p_barcode:write&&value?value:null,p_write:write,
+      }).abortSignal(controller.signal);
+      if(controller.signal.aborted)return;
+      if(error||!data)throw Error('Listing code unavailable');
+      setBarcode(typeof data.barcode==='string'?data.barcode:'');
+      setListingUrl(typeof data.listingUrl==='string'&&data.listingUrl.startsWith('https://wantiss.app/listing/')?data.listingUrl:undefined);
+    }catch{
+      if(!controller.signal.aborted)setCodeError('Could not load or save this listing code.');
+    }finally{
+      clearTimeout(timeout);
+      if(codeRequest.current===controller)codeRequest.current=null;
+      if(!controller.signal.aborted)setCodeBusy(false);
+    }
+  };
   const choosePhoto = async () => {
     if (!requireManage()) return;
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -655,6 +687,14 @@ function ProductSheet({ product, onClose, onSaved }: { product: GProduct; onClos
           <View style={s.row}><View style={s.g}><Field editable={canManage} label={label("lbl.vendor.products.1a6eee07e8","Price ($)")} keyboardType="decimal-pad" value={f.price} onChangeText={(v: string) => setF({ ...f, price: v })} /></View><View style={s.g}><Field editable={canManage} label={label("lbl.vendor.products.3f1356ad0e","In stock")} keyboardType="number-pad" value={f.stock} onChangeText={(v: string) => setF({ ...f, stock: v.replace(/\D/g, '') })} /></View></View>
           {Number.isFinite(parseFloat(f.price)) && parseFloat(f.price) >= 0 ? <View style={[s.card, { marginTop: 4 }]}><Text style={s.title}>{label("lbl.vendor.products.b7b32a9c85","Your earnings per unit")}</Text><View style={[s.row, { marginTop: 8 }]}><Text style={[s.mut, s.g]}>{label("lbl.vendor.products.7657ccd6e5","Selling price")}</Text><Text style={s.rt}>{dollars(parseFloat(f.price))}</Text></View><View style={s.row}><Text style={[s.mut, s.g]}>{label("lbl.vendor.products.60fa396946","Service fee (10%)")}</Text><Text style={s.rt}>−{dollars(Math.round(parseFloat(f.price) * 10) / 100)}</Text></View><View style={s.row}><Text style={[s.title, s.g]}>{label("lbl.vendor.products.29cc70a6ac","You receive")}</Text><Text style={s.title}>{dollars(Math.round(parseFloat(f.price) * 90) / 100)}</Text></View></View> : null}
           <Field editable={canManage} label={label("lbl.vendor.products.388de6fa3a","Description (optional)")} value={f.description} onChangeText={(v: string) => setF({ ...f, description: v })} multiline />
+          {product.id&&canManage?<View style={{marginVertical:8,gap:8}}>
+            {!codeOpen?<Btn kind="soft" label="Listing QR and barcode" onPress={()=>{void listingCode(false);}}/>:<>
+              {listingUrl?<View accessible accessibilityLabel="Verified Wantiss listing QR"><QRCode value={listingUrl} size={105}/></View>:null}
+              <Field label="Exact barcode (optional)" value={barcode} onChangeText={setBarcode} editable={!codeBusy}/>
+              {codeError?<Text accessibilityLiveRegion="polite" style={s.mut}>{codeError}</Text>:null}
+              <Btn kind="soft" label="Save listing code" busy={codeBusy} onPress={()=>{void listingCode(true);}}/>
+            </>}
+          </View>:null}
           <Text style={s.label}>{label("lbl.vendor.products.5de5861112","Restriction")}</Text>
           <GoodiesVendorControl disabled={!canManage}><Chips items={RESTRICTIONS.map(item=>({...item,l:text(item.l)}))} value={f.restriction} onChange={(v: GProduct['restriction']) => setF({ ...f, restriction: v })} /></GoodiesVendorControl>
           <Text style={[s.mut, { marginTop: 6 }]}>{label("lbl.vendor.products.9df9d3eb0b","Alcohol cannot be ordered online yet. Mark it so it stays blocked.")}</Text>

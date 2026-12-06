@@ -19,6 +19,9 @@ import { HomeCtx } from './home/HomeContentContext';
 import { MainTabSelector } from './home/MainTabSelector';
 import { ConnectedMarketEntry as MarketEntryNotice } from './home/ConnectedMarketEntry';
 import type { LoginMarketContext } from './home/MarketSelection';
+import { useHomeSearchHistory } from '../../lib/homeSearchHistory';
+import { HomeSearchCapture } from './home/HomeSearchCapture';
+import { HomeSearchResults } from './home/HomeSearchResults';
 import { SearchBar } from './home/SearchBar';
 import { MainDragCarousel } from './home/MainDragCarousel';
 import { TeaserRow } from './home/TeaserRow';
@@ -48,6 +51,12 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
   // Own the cache above the keyed scroll body: channel switches must not destroy it.
   const channelController=useChannelContent(channel,{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined,offline,navigationRevision:order});
   const marketId=loginMarket?.status==='ready'?loginMarket.marketId:undefined;
+  const searchScope=JSON.stringify([scope,marketId]);
+  const [capture,setCapture]=useState<{scope:string;mode:'scan'|'photo'}>();
+  const [search,setSearch]=useState<{scope:string;query:string}>();
+  const {history,record,clear}=useHomeSearchHistory(goodiesEntryOwner);
+  const openSearch=(query:string)=>{record(query);setSearch({scope:searchScope,query});};
+
   const goodies=useGoodiesDiscovery(scope,marketId,channel==='forYou'&&!offline&&!!onGoodiesDiscoveryPress&&!preview.enabled,onGoodiesDiscoveryPress);
   const activeController=channel==='forYou'&&onGoodiesDiscoveryPress?goodies:channelController;
   const visual=selectHomeVisualState(activeController.resource,{marketStatus:loginMarket?.status,marketId,offline,presentationStatus:home.presentationStatus});
@@ -70,7 +79,9 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     <StatusBar style="dark"/>
     <MainTabSelector onLocationPress={()=>setMarketEntryOpen(true)} channel={channel} onChannelPress={onChannelPress}/>
     <View style={{paddingHorizontal:12,marginTop:8}}>
-    <SearchBar key={JSON.stringify([scope,loginMarket?.status==='ready'?loginMarket.marketId:null])} onSearch={preview.enabled?preview.searchResults:undefined}/>
+    <SearchBar key={JSON.stringify([scope,loginMarket?.status==='ready'?loginMarket.marketId:null])} onSearch={preview.enabled?preview.searchResults:openSearch} marketId={preview.enabled||offline?undefined:marketId}
+      history={preview.enabled?undefined:history} onClearHistory={clear}
+      onScan={()=>setCapture({scope:searchScope,mode:'scan'})} onCamera={()=>setCapture({scope:searchScope,mode:'photo'})}/>
     </View>
     <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:105}}>
     <HomeCarouselStage
@@ -97,5 +108,9 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     <Modal transparent visible={unavailableShortcut!==null} animationType="fade" onRequestClose={closeFeatureNotice}>
       {unavailableShortcut?<HomeFeatureShortcutNotice entry={unavailableShortcut} copy={home.copy} onClose={closeFeatureNotice}/>:null}
     </Modal>
+    {!preview.enabled&&search?.scope===searchScope?<HomeSearchResults query={search.query} marketId={marketId}
+      offline={offline} onClose={()=>setSearch(undefined)} onOpen={onGoodiesDiscoveryPress}/>:null}
+    {capture?.scope===searchScope?<HomeSearchCapture mode={capture.mode} marketId={marketId} offline={offline}
+      onClose={()=>setCapture(undefined)} onOpen={onGoodiesDiscoveryPress}/>:null}
     <HomePreviewJourney model={preview}/>
     </HomeCtx.Provider>}
