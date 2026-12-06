@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   tileBody: {paddingTop: 8, paddingHorizontal: 1, gap: 4},
   backedTileBody: {paddingTop: 6, paddingHorizontal: 10, paddingBottom: 8, gap: 4},
   compactTitle: {fontSize: 12, lineHeight: 16, color: colors.ink, fontWeight: '500'},
-  compactPromoRow: {flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', maxWidth: '100%', gap: 3, paddingHorizontal: 4, paddingVertical: 2, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(191,0,142,0.4)', borderRadius: 3},
+  compactPromoRow: {flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', maxWidth: '100%', gap: 3, paddingHorizontal: 4, paddingVertical: 2, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(191,0,142,0.4)', borderRadius: 3, backgroundColor: 'rgba(191,0,142,0.10)'},
   compactPromoText: {fontSize: 9, lineHeight: 12, color: colors.accent, fontWeight: '500', flexShrink: 1},
   compactPriceRow: {flexDirection: 'row', alignItems: 'baseline', gap: 3, minWidth: 0},
   compactPrice: {fontSize: 13, lineHeight: 17, fontWeight: '600', letterSpacing: -0.2, color: colors.accent},
