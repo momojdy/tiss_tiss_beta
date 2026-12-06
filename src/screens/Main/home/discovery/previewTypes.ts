@@ -47,6 +47,7 @@ export type PreviewRoute =
 
 export type PreviewProductActions = {
   onBack: () => void;
+  onSearch: (query: string) => void;
   onProduct: (id: string) => void;
   onShop: (sellerId: string) => void;
   onCompareOffers: (productId: string) => void;
