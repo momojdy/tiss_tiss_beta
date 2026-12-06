@@ -25,6 +25,7 @@ function renderFeature({ payload, businessId = 'business', userId = 'vendor' }) 
   vm.runInNewContext(compiled, {
     ...Object.fromEntries([...tags].map(tag => [tag, tag])),
     module, React,
+    canManageStayzProperty: () => true,
     useApp: () => app, useS: () => ({}), useTheme: () => ({}), useArg: () => ({ k: 'stayz' }), useAct: () => ({}),
     useState: initial => [initial, () => {}],
     useQ: load => {
@@ -58,4 +59,47 @@ test('the Stayz feature page reads merchant status through the scoped RPC and re
 test('previous Stayz rows cannot render under another user or business', () => {
   assert.equal(rows(renderFeature({ payload, userId: 'different vendor' }).view).length, 0);
   assert.equal(rows(renderFeature({ payload, businessId: 'another business' }).view).length, 0);
+});
+
+test('the real wizard writes drafts and review submissions to the same Stayz record', async () => {
+  const file = join(__dirname, '../src/screens/businessSpace/BusinessSpaceShared.tsx');
+  const ast = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
+  const wizard = ast.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'ListingWizard');
+  const declaration = wizard.body.statements.flatMap(node =>
+    ts.isVariableStatement(node) ? Array.from(node.declarationList.declarations) : []
+  ).find(node => node.name.getText(ast) === 'saveStayz');
+  const compiled = ts.transpileModule('module.exports = ' + declaration.initializer.getText(ast), {
+    compilerOptions: { target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+
+  const module = { exports: {} }, calls = [], fields = { title: 'Property', ptype: 'House' };
+  const stayzRef = { current: null };
+  let failFirst = true;
+  const rpc = async (name, args) => {
+    calls.push({ name, args });
+    if (failFirst) {
+      failFirst = false;
+      throw new Error('Reply lost');
+    }
+    return { id: 'listing', version: 'v' + calls.length, status: args.p_submit ? 'in_review' : 'draft' };
+  };
+  vm.runInNewContext(compiled, {
+    module, stayzRef, v: fields, FX: { titleOf: (_feature, value) => value.title }, fe: {},
+    firstStayzDraft: {}, biz: { id: 'business' }, key: { current: 'request' },
+    setId() {}, setStatus() {}, rpc,
+  });
+  const save = module.exports;
+  await assert.rejects(save(), /Reply lost/);
+  fields.title = 'Edited after reply was lost';
+  assert.equal(await save(), 'listing');
+  await save(true);
+  assert.ok(calls.every(call => call.name === 'wantiss_stayz_vendor_save_v1'));
+  assert.equal(calls[0].args.p_listing, null);
+  assert.equal(calls[1].args.p_listing, null);
+  assert.equal(calls[0].args.p_request, calls[1].args.p_request);
+  assert.equal(calls[2].args.p_listing, 'listing');
+  assert.equal(calls[2].args.p_fields.title, 'Edited after reply was lost');
+  assert.equal(calls[3].args.p_listing, 'listing');
+  assert.equal(calls[3].args.p_version, 'v3');
+  assert.equal(calls[3].args.p_submit, true);
 });

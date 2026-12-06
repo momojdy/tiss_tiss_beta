@@ -16,6 +16,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { supabase } from '../../lib/supabase';
 import {GOODIES_PUSH_RELEASED} from '../../services/goodiesPush';
 
+import { canManageStayzProperty } from './stayzWorkspaceAccess';
 import { FX, FM, LIGHT, DARK, ThemeCtx, useTheme, useS, errText, Biz, Meta, Range, DEFAULT_RULES, presetRange, rpc, q, useQ, App, AppCtx, ArgCtx, useAct, Btn, Field, Skel, ErrBox, PanelSheet, ListingWizard } from "./BusinessSpaceShared";
 import { GoodiesToolsPage, GoodiesStorePage, GoodiesProductsPage, GoodiesBuilderEditPage, GoodiesRequestsPage, GoodiesReviewsPage } from "./BusinessSpaceGoodies";
 import { GoodiesOrdersPage } from "./BusinessSpaceGoodiesOrders";
@@ -240,9 +241,13 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
     go: nav.go, back, tab: p => { if(p==='listings'&&goodiesWorkspace){nav.go('goodiesProducts');return;} setStack([]); setSheet(null); setPanel(p ? { name: p } : null); },
     sheet: (name, arg) => setSheet({ name, arg }), closeSheet: () => setSheet(null),
     panel: (p, fromProfile) => { setSheet(null); setPanel(p ? { name: p, fromProfile } : null); },
-    wizard: (feature, id) => {if(feature==='goodies'){nav.go('goodiesProducts',{add:!id,focus:id||undefined});return;} setWiz({ feature, id });},
+    wizard: (feature, id) => {
+      if (feature === 'goodies') { nav.go('goodiesProducts', { add: !id, focus: id || undefined }); return; }
+      if (feature === 'stayz' && !canManageStayzProperty(biz)) { toast('Stayz properties can be edited by owners and admins of an unrestricted business.'); return; }
+      setWiz({ feature, id });
+    },
     range, setRange: r => setRange(r),
-    selectBiz: id => { setBizId(id); AsyncStorage.setItem('bs.biz', id).catch(() => undefined); setStack([]); setPanel(null); setSheet(null); bump(); },
+    selectBiz: id => { if (wiz?.feature === 'stayz') setWiz(null); setBizId(id); AsyncStorage.setItem('bs.biz', id).catch(() => undefined); setStack([]); setPanel(null); setSheet(null); bump(); },
     reloadBiz, onBuyer, onWallet, onSignOut, dark, setDark, lang, setLang: l => { setLangS(l); AsyncStorage.setItem('bs.lang', l).catch(() => undefined); if(goodiesWorkspace)void saveGoodiesVendorLanguage(user.id,l).catch(()=>toast('Language changed on this device, but your account preference could not be saved. Please try again.'));else supabase.from('profiles').upsert({ id: user.id, language: l }).then(() => undefined); },
     pref, setPref: p => {if(prefSaving.current)return;prefSaving.current=true;const previous=pref;setPrefS(p);void saveBusinessPreferences(user.id,p).catch(()=>{setPrefS(previous);toast('Could not save notification preferences. Please try again.');}).finally(()=>{prefSaving.current=false;});},
     regDismissed, dismissReg: () => setRegDismissed(true),

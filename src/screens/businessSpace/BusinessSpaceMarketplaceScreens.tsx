@@ -19,6 +19,7 @@ import { supabase } from '../../lib/supabase';
 
 import { Feature, FX, FM, LIGHT, useTheme, useS, money, ago, rpc, useQ, useApp, useArg, useAct, Icon, Btn, Pill, Chips, Seg, Section, Empty, Skel, ErrBox, Loading, FIcon, Row, Divided, Pg, OrderRow, ListingRow, RequirementsCard, q } from "./BusinessSpaceShared";
 import { GoodiesToolsCard } from "./BusinessSpaceGoodies";
+import { canManageStayzProperty } from './stayzWorkspaceAccess';
 import {useGoodiesVendorLabels} from './BusinessSpaceGoodiesLabels';
 
 type StayzDiscoveryStatus = {
@@ -31,6 +32,7 @@ type StayzDiscoveryStatus = {
 
 function StayzDiscoveryRow({ listing }: { listing: StayzDiscoveryStatus }) {
   const s = useS();
+  const app = useApp();
   return (
     <View style={s.ar}>
       <FIcon k="stayz" size={44} />
@@ -47,6 +49,9 @@ function StayzDiscoveryRow({ listing }: { listing: StayzDiscoveryStatus }) {
             : listing.status.replaceAll('_', ' ')}
         </Text>
       </View>
+      {canManageStayzProperty(app.biz) && ['draft', 'paused', 'rejected'].includes(listing.status)
+        ? <Pressable accessibilityRole="button" onPress={() => app.wizard('stayz', listing.id)}><Text style={s.link}>Edit</Text></Pressable>
+        : null}
     </View>
   );
 }
@@ -74,13 +79,14 @@ export function FeaturePage() {
   const fl = ls.filter(l => lf === 'All' || l.status === lf);
   const openN = os.filter(o => o.status !== 'Cancelled' && o.status !== fe.flow[fe.flow.length - 1]).length;
   const restricted = app.biz.verification === 'restricted';
+  const canAdd = k !== 'stayz' || canManageStayzProperty(app.biz);
   return (
     <Pg title={fe.name} onBack={app.back} refreshing={(orders.l || listings.l) && !!orders.d} onRefresh={app.bump}>
       <View style={s.card}>
         <View style={s.row}><FIcon k={k} size={40} /><View style={s.g}><Text style={[s.rt, { fontSize: 15 }]}>{fe.name}</Text><Text style={s.mut}>{on ? `${ls.length} listings · ${openN} open` : 'Not activated'}</Text></View>{on ? <Pill tone="good">Active</Pill> : null}</View>
         <Text style={[s.mut, { marginTop: 10 }]}>{fe.flow.join(' → ')}</Text>
         <View style={[s.row, { marginTop: 12 }]}>
-          {on ? <Btn style={{ flex: 1 }} small label={`+ ${fe.add}`} onPress={() => app.wizard(k)} /> : <Btn style={{ flex: 1 }} small label={`Activate ${fe.name}`} disabled={restricted} busy={a.busy} onPress={() => a.run(() => rpc('activate_feature', { p_business: app.biz.id, p_feature: k }), `${fe.name} activated`)} />}
+          {on ? <Btn style={{ flex: 1 }} small label={`+ ${fe.add}`} disabled={!canAdd} onPress={() => app.wizard(k)} /> : <Btn style={{ flex: 1 }} small label={`Activate ${fe.name}`} disabled={restricted} busy={a.busy} onPress={() => a.run(() => rpc('activate_feature', { p_business: app.biz.id, p_feature: k }), `${fe.name} activated`)} />}
           <Btn style={{ flex: 1 }} small kind="soft" label="Messages" onPress={() => app.go('messages')} />
         </View>
       </View>
@@ -100,7 +106,7 @@ export function FeaturePage() {
       <Chips items={['All', 'draft', 'published', 'paused', 'in_review']} value={lf} onChange={setLf} />
       {listings.e ? <ErrBox e={listings.e} retry={listings.reload} /> : (
         <View style={s.cardFlat}>
-          {listings.l && !(k === 'stayz' ? stayzProperties : lst.d) ? <View style={{ padding: 12 }}><Skel h={90} /></View> : fl.length ? <Divided>{fl.map(l => k === 'stayz' ? <StayzDiscoveryRow key={l.id} listing={l} /> : <ListingRow key={l.id} l={l} />)}</Divided> : <Empty icon="format-list-bulleted" title={ls.length ? 'No listings with this status' : on ? 'No listings yet' : `Activate ${fe.name} to add listings`} cta={on && !ls.length ? fe.add : undefined} onCta={() => app.wizard(k)} />}
+          {listings.l && !(k === 'stayz' ? stayzProperties : lst.d) ? <View style={{ padding: 12 }}><Skel h={90} /></View> : fl.length ? <Divided>{fl.map(l => k === 'stayz' ? <StayzDiscoveryRow key={l.id} listing={l} /> : <ListingRow key={l.id} l={l} />)}</Divided> : <Empty icon="format-list-bulleted" title={ls.length ? 'No listings with this status' : on ? 'No listings yet' : `Activate ${fe.name} to add listings`} cta={on && canAdd && !ls.length ? fe.add : undefined} onCta={() => app.wizard(k)} />}
         </View>
       )}
     </Pg>

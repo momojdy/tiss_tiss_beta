@@ -84,16 +84,22 @@ const FEATURES: Feature[] = [
     check: (v): Record<string, string> => (v.compare && v.price && Number(v.compare) <= Number(v.price) ? { compare: 'Compare-at price must be higher than the price' } : {}),
   },
   {
-    key: 'stayz', name: 'Stayz', emoji: '🏨', color: '#6B5CE7', noun: 'booking', add: 'Add a stay',
+    key: 'stayz', name: 'Stayz', emoji: '🏨', color: '#6B5CE7', noun: 'booking', add: 'Add a stay', approval: true,
     flow: ['Requested', 'Accepted', 'Upcoming', 'Checked in', 'Completed'],
     steps: [
-      { t: 'Property', f: [T('title', 'Listing title', { req: true, max: 100, ph: 'Sunny studio by the sea' }), S('ptype', 'Property type', ['Apartment', 'House', 'Villa', 'Hotel room', 'Guesthouse', 'Hostel', 'Resort', 'Cabin', 'Other'], { req: true }), S('place', 'Guests have', ['Entire place', 'Private room', 'Shared room'], { req: true, def: 'Entire place' }), DESC(50), T('address', 'Street address', { req: true }), T('city', 'City', { req: true }), T('country', 'Country', { req: true })] },
+      { t: 'Property', f: [T('title', 'Listing title', { req: true, max: 100, ph: 'Sunny studio by the sea' }), S('ptype', 'Property type', ['Apartment', 'House', 'Villa', 'Hotel room', 'Guesthouse', 'Hostel', 'Resort', 'Cabin', 'Other'], { req: true }), S('place', 'Guests have', ['Entire place', 'Private room', 'Shared room'], { req: true, def: 'Entire place' }), DESC(50), T('address', 'Street address', { req: true }), T('city', 'City', { req: true }), T('country', 'Country', { req: true, min: 2 }), T('lat', 'Latitude', { req: true, ph: '18.54' }), T('lng', 'Longitude', { req: true, ph: '-72.34' }), T('timezone', 'Property time zone', { req: true, ph: 'America/Port-au-Prince' })] },
       { t: 'Spaces', f: [N('guests', 'Maximum guests', { req: true, min: 1, max: 50, def: 2 }), N('bedrooms', 'Bedrooms', { req: true, min: 0, max: 30, def: 1 }), N('beds', 'Beds', { req: true, min: 1, max: 50, def: 1 }), N('baths', 'Bathrooms', { req: true, min: 0, max: 30, def: 1 }), C('amenities', 'Amenities', ['WiFi', 'Air conditioning', 'Kitchen', 'Parking', 'Pool', 'Washer', 'TV', 'Workspace', 'Gym', 'Breakfast included', 'Elevator', 'Balcony', 'Pet friendly', 'Security'])] },
       { t: 'Photos', f: [PH('photos', 'Property photos', { req: true, min: 5, max: 30, help: 'Show every room. Listings with 8 or more photos get more bookings.' })] },
-      { t: 'Pricing', f: [M('price', 'Nightly price', { req: true, min: 1 }), M('weekend', 'Weekend price'), M('cleaning', 'Cleaning fee'), N('minNights', 'Minimum nights', { min: 1, def: 1 }), N('maxNights', 'Maximum nights', { min: 1 }), N('weekly', 'Weekly discount %', { min: 0, max: 50 }), N('monthly', 'Monthly discount %', { min: 0, max: 70 })] },
-      { t: 'Rules and calendar', f: [TM('checkin', 'Check-in from', { def: '14:00' }), TM('checkout', 'Check-out by', { def: '11:00' }), S('cancel', 'Cancellation policy', ['Flexible', 'Moderate', 'Strict'], { req: true, def: 'Moderate' }), Bo('instant', 'Instant booking'), A('rules', 'House rules'), CAL('blocked', 'Block dates you are unavailable')] },
+      { t: 'Pricing', f: [M('price', 'Nightly price (USD for new stays)', { req: true, min: 1 }), M('cleaning', 'Cleaning fee'), N('minNights', 'Minimum nights', { min: 1, def: 1 }), N('maxNights', 'Maximum nights', { min: 1 })] },
+      { t: 'Rules and calendar', f: [TM('checkin', 'Check-in from', { def: '14:00' }), TM('checkout', 'Check-out by', { def: '11:00' }), S('cancel', 'Cancellation policy', ['Flexible', 'Moderate', 'Strict'], { req: true, def: 'Moderate' }), A('rules', 'House rules'), CAL('blocked', 'Block dates you are unavailable')] },
     ],
-    check: (v): Record<string, string> => (v.maxNights && v.minNights && Number(v.maxNights) < Number(v.minNights) ? { maxNights: 'Must be at least the minimum nights' } : {}),
+    check: (v): Record<string, string> => {
+      const errors: Record<string, string> = {};
+      if (!Number.isFinite(Number(v.lat)) || Math.abs(Number(v.lat)) > 90) errors.lat = 'Enter a latitude from -90 to 90';
+      if (!Number.isFinite(Number(v.lng)) || Math.abs(Number(v.lng)) > 180) errors.lng = 'Enter a longitude from -180 to 180';
+      if (v.maxNights && v.minNights && Number(v.maxNights) < Number(v.minNights)) errors.maxNights = 'Must be at least the minimum nights';
+      return errors;
+    },
   },
   {
     key: 'flyz', name: 'Flyz', emoji: '✈️', color: '#0EA5B7', noun: 'booking', add: 'Add a flight',
@@ -675,6 +681,7 @@ async function uploadLarge(uri: string, path: string, bucket: string, mime: stri
 export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToast }: any) {
   const t = useTheme(), s = useS(), ins = useSafeAreaInsets();
   const fe = FX.FM[feature] as Feature, last = fe.steps.length;
+  const stayz = feature === 'stayz';
   const [v, setV] = useState<V>(() => FX.defaults(fe));
   const [id, setId] = useState<string | null>(listingId ?? null);
   const [status, setStatus] = useState('draft');
@@ -684,31 +691,80 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
   const [up, setUp] = useState<Record<string, number>>({});
   const [ready, setReady] = useState(!listingId);
   const key = useRef(uuid());
+  const stayzRef = useRef<{ id: string; version: string; status: string } | null>(null);
+  const firstStayzDraft = useRef<string | undefined>(undefined);
+  const stayzEditorBusy = useRef(false);
+  const stayzPhotoBusy = useRef(false);
   const bodyRef = useRef<ScrollView>(null);
   useEffect(() => { bodyRef.current?.scrollTo({ y: 0, animated: false }); }, [step]);
   useEffect(() => {
     if (!listingId) return;
+    let current = true;
     (async () => {
       try {
+        if (stayz) {
+          const property = await rpc<{ id: string; version: string; status: string; fields: V }>('wantiss_stayz_vendor_workspace_v1', {
+            p_business: biz.id, p_listing: listingId,
+          });
+          if (!current) return;
+          if (!['draft', 'paused', 'rejected'].includes(property.status)) {
+            onToast('This property is awaiting review or is already published.');
+            onClose();
+            return;
+          }
+          stayzRef.current = property;
+          setStatus(property.status);
+          setV({ ...FX.defaults(fe), ...property.fields, lat: String(property.fields.lat ?? ''), lng: String(property.fields.lng ?? '') });
+          setReady(true);
+          return;
+        }
         const d = await q<any>(supabase.from('listings').select('*').eq('id', listingId).single());
+        if (!current) return;
         setStatus(d.status);
         setV({ ...FX.defaults(fe), ...d.attributes, title: d.title, desc: d.description ?? '', cat: d.category ? { main: d.category, sub: d.subcategory } : undefined, price: d.price ?? '', qty: d.stock ?? '', photos: d.photos ?? [] });
         setReady(true);
-      } catch (e) { onToast(errText(e)); onClose(); }
+      } catch (e) { if (current) { onToast(errText(e)); onClose(); } }
     })();
-  }, [listingId]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => { current = false; };
+  }, [listingId, biz.id, stayz]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const set = (k: string, x: any) => { setV(p => ({ ...p, [k]: x })); if (err[k]) setErr(e => { const n = { ...e }; delete n[k]; return n; }); };
+  const set = (k: string, x: any) => {
+    if (stayz && stayzEditorBusy.current) return;
+    setV(p => ({ ...p, [k]: x })); if (err[k]) setErr(e => { const n = { ...e }; delete n[k]; return n; }); };
   const row = () => {
     const a: V = { ...v }; ['title', 'desc', 'cat', 'price', 'qty', 'photos'].forEach(k => delete a[k]);
     return { title: FX.titleOf(fe, v) || 'Untitled draft', description: v.desc || null, category: v.cat?.main ?? null, subcategory: v.cat?.sub ?? null, price: v.price === '' || v.price == null ? null : Number(v.price), photos: v.photos ?? [], attributes: a };
   };
+  const saveStayz = async (submit = false) => {
+    const current = stayzRef.current;
+    const fields = { ...v, title: FX.titleOf(fe, v), photos: v.photos ?? [] };
+    if (!fields.title || !v.ptype) throw new Error('Add a title and select a property type first.');
+    const payload = JSON.stringify(fields);
+    const saveProperty = (previous: typeof current) => rpc<NonNullable<typeof current>>('wantiss_stayz_vendor_save_v1', {
+      p_business: biz.id, p_listing: previous?.id ?? null, p_request: key.current,
+      p_version: previous?.version ?? null, p_submit: submit,
+      p_fields: fields,
+    });
+    const initialPayload = firstStayzDraft.current;
+    if (!current && !initialPayload) firstStayzDraft.current = payload;
+    let property = await saveProperty(current);
+    stayzRef.current = property;
+    if (!current && initialPayload && initialPayload !== payload) {
+      property = await saveProperty(property);
+      stayzRef.current = property;
+    }
+    setId(property.id);
+    setStatus(property.status);
+    return property.id;
+  };
   const ensure = async (): Promise<string> => {
+    if (stayz) return stayzRef.current?.id ?? saveStayz();
     if (id) return id;
     const d = await rpc<string>('create_draft', { p_business: biz.id, p_feature: feature, p_key: key.current, p_title: FX.titleOf(fe, v) });
     setId(d); return d;
   };
   const save = async (): Promise<string> => {
+    if (stayz) return saveStayz();
     const lid = await ensure();
     await q(supabase.from('listings').update(row()).eq('id', lid));
     if (status === 'draft') {
@@ -721,6 +777,8 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
   const addAssets = async (f: Fld) => {
     const cur: string[] = v[f.k] ?? [], room = (f.max ?? 10) - cur.length;
     if (room <= 0) { onToast(`You can add up to ${f.max ?? 10} here`); return; }
+    if (stayz && (stayzEditorBusy.current || stayzPhotoBusy.current)) return;
+    if (stayz) stayzPhotoBusy.current = true;
     try {
       let assets: { uri: string; mime: string; w?: number; name?: string }[] = [];
       if (f.priv) {
@@ -750,7 +808,10 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
       }
       if (added.length) set(f.k, [...cur, ...added]);
     } catch (e) { onToast(errText(e)); }
-    finally { setUp(u => ({ ...u, [f.k]: 0 })); }
+    finally {
+      if (stayz) stayzPhotoBusy.current = false;
+      setUp(u => ({ ...u, [f.k]: 0 }));
+    }
   };
   const addMedia = async (f: Fld) => {
     try {
@@ -765,8 +826,14 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
     } catch (e) { onToast(errText(e)); }
     finally { setUp(u => ({ ...u, [f.k]: 0 })); }
   };
-  const removeAsset = async (f: Fld, path: string) => { await supabase.storage.from(f.priv ? 'business-docs' : 'listing-photos').remove([path]); set(f.k, (v[f.k] as string[]).filter(p => p !== path)); };
-  const moveAsset = (f: Fld, i: number, d: number) => { const a = [...(v[f.k] as string[])], j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; set(f.k, a); };
+  const removeAsset = async (f: Fld, path: string) => {
+    if (stayz && (stayzEditorBusy.current || stayzPhotoBusy.current)) return;
+    if (!stayz) await supabase.storage.from(f.priv ? 'business-docs' : 'listing-photos').remove([path]);
+    set(f.k, (v[f.k] as string[]).filter(p => p !== path));
+  };
+  const moveAsset = (f: Fld, i: number, d: number) => {
+    if (stayz && (stayzEditorBusy.current || stayzPhotoBusy.current)) return;
+    const a = [...(v[f.k] as string[])], j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; set(f.k, a); };
 
   const visible = (f: Fld) => !f.when || f.when(v);
   const field = (f: Fld, val: any, on: (x: any) => void, ek: string): React.ReactNode => {
@@ -833,17 +900,27 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
   };
 
   const stepErrors = (i: number) => FX.validate(fe, v, 'publish', fe.steps[i].f);
+  const acquire = () => {
+    if (stayz && (stayzEditorBusy.current || stayzPhotoBusy.current)) return false;
+    if (stayz) stayzEditorBusy.current = true;
+    setBusy(true);
+    return true;
+  };
+  const release = () => {
+    if (stayz) stayzEditorBusy.current = false;
+    setBusy(false);
+  };
   const next = async () => {
     const e = stepErrors(step); setErr(e);
     if (Object.keys(e).length) { onToast('Complete the highlighted fields'); return; }
-    setBusy(true);
-    try { if (FX.titleOf(fe, v) || id) await save(); setStep(step + 1); } catch (x) { onToast(errText(x)); } finally { setBusy(false); }
+    if (!acquire()) return;
+    try { if (FX.titleOf(fe, v) || id) await save(); setStep(step + 1); } catch (x) { onToast(errText(x)); } finally { release(); }
   };
   const draft = async () => {
     const e = FX.validate(fe, v, 'draft');
     if (Object.keys(e).length) { setErr(e); onToast(e.title); return; }
-    setBusy(true);
-    try { await save(); onToast('Draft saved'); } catch (x) { onToast(errText(x)); } finally { setBusy(false); }
+    if (!acquire()) return;
+    try { await save(); onToast('Draft saved'); } catch (x) { onToast(errText(x)); } finally { release(); }
   };
   const publish = async () => {
     const e = FX.validate(fe, v, 'publish');
@@ -852,14 +929,33 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
       const bad = fe.steps.findIndex(st => st.f.some(f => e[f.k] || Object.keys(e).some(k => k.startsWith(`${f.k}.`))));
       setStep(bad >= 0 ? bad : 0); onToast('Some fields need attention'); return;
     }
-    setBusy(true);
+    if (!acquire()) return;
     try {
+      if (stayz) {
+        if (!stayzRef.current) await saveStayz();
+        await saveStayz(true);
+        onDone('Submitted for review');
+        return;
+      }
       const lid = await save();
       const r = await rpc<string>('publish_listing', { p_listing: lid });
       onDone(r === 'in_review' ? 'Submitted for review' : status === 'paused' ? 'Changes saved' : 'Published');
-    } catch (x) { onToast(errText(x)); } finally { setBusy(false); }
+    } catch (x) { onToast(errText(x)); } finally { release(); }
   };
-  const close = async () => { if (FX.titleOf(fe, v) && !busy) { try { await save(); } catch { /* leaving stays possible */ } } onClose(); };
+  const close = async () => {
+    if (!stayz) {
+      if (FX.titleOf(fe, v) && !busy) { try { await save(); } catch { /* leaving stays possible */ } }
+      onClose();
+      return;
+    }
+    if (!acquire()) return;
+    try {
+      if (FX.titleOf(fe, v) && v.ptype) await save();
+      else if (FX.titleOf(fe, v)) onToast('Draft discarded. A property type is required to save.');
+      onClose();
+    } catch (error) { onToast(errText(error)); }
+    finally { release(); }
+  };
 
   if (!ready) return <View style={{ ...StyleSheet.absoluteFill, backgroundColor: t.bg, zIndex: 40, padding: 20, paddingTop: ins.top + 20 }}><Loading n={4} h={60} /></View>;
   const price = Number(v.price ?? v.start ?? v.ticket ?? 0), off = v.original && v.price ? Math.round((1 - Number(v.price) / Number(v.original)) * 100) : null, cover = (v.photos ?? [])[0];
