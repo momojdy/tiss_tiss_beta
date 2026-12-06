@@ -148,3 +148,10 @@ These tasks constitute the current authorized **design review roadmap**, not per
 For each next small, founder-approved design change, log **(a)** date, **(b)** founder instruction and screen, **(c)** exact file/component and limited change, **(d)** before/after measurable geometry and colors, **(e)** tests and real-device screenshots, **(f)** untouched architecture/permissions, **(g)** outstanding defects and next ID. Only work on `main`; do not create a branch, open a PR, deploy or silently change unrelated UI. Keep preview synthetic and conspicuously labeled until production contracts are separately approved.
 
 **Current checkpoint:** scoped group-card tint `#FFF8FC` and protective assertion committed on `main`; this README added for audit/design handoff. **Next task: GEN-D01 and GEN-D03 visual inspection in the actual development application**, then GEN-D02/D04 interaction QA. No further automatic UI redesign.
+
+### 2026-12-07 — Scoped group-buy visuals and vertical-variant rule
+
+- The group-buy card now has 16dp **external** side margins and each 48dp group row has 4dp inner side padding; existing full-card #FFF8FC tint, 12dp internal card padding, avatar overlap, countdown and Join text are preserved.
+- Replaced illustrated avatar art with seven locally bundled photographic **sample** headshots (MUI demo media; image-rights review required for any public use). No actual group participants are represented.
+- The left product-image variant rail is for non-size visual options **such as Color, Combo, Finish, Pack or Pattern only**. Options whose ID or label denotes Size must stay in the regular product option selector and garment size assistant. If only sizes exist, omit the vertical variation rail rather than show size images. The gallery and product option sheet remain available.
+- Changes are design-preview-only and require native iOS/Android screenshot/gesture signoff. No backend, CMS, vendor, database, Wallet-write or public release changes.

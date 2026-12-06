@@ -78,8 +78,10 @@ test('Pinduoduo-inspired groups scroll through all six while keeping Join as uno
   assert.match(source, /<PreviewGroupAvatar groupIndex=\{index % groups\.length\} personIndex=\{0\}\/>/);
   assert.match(source, /<PreviewGroupAvatar groupIndex=\{index % groups\.length\} personIndex=\{1\}\/>/);
   assert.match(source, /testID=\{'preview-wallet-group-avatar-' \+ groupIndex \+ '-' \+ personIndex\}/);
-  assert.match(source, /<Svg width="100%" height="100%" viewBox="0 0 32 32">/);
-  assert.match(source, /<Ellipse cx="16" cy="16\.8"/);
+  assert.match(source, /const DEMO_AVATAR_PHOTOS = \[/);
+  assert.match(source, /const photo = DEMO_AVATAR_PHOTOS\[/);
+  assert.match(source, /<PreviewImage source=\{photo\} contentFit="cover" style=\{s\.avatarPhoto\}\/>/);
+  assert.doesNotMatch(source, /DEMO_AVATAR_COLORS|<Svg width="100%"/);
   assert.match(source, /avatar: \{width: 30, height: 30, borderRadius: 15/);
   assert.doesNotMatch(source, /<Ionicons name="person" size=\{16\}|<Ionicons name="person-outline" size=\{15\}/);
   assert.doesNotMatch(source, /Sample groups · No real buyers or Wallet charges/);
@@ -101,6 +103,8 @@ test('Pinduoduo-inspired groups scroll through all six while keeping Join as uno
 test('group-buy card uses only a faint pink background across its full surface', () => {
   const screen = fs.readFileSync(path.join(directory, 'PreviewWalletGroupBuy.tsx'), 'utf8');
   assert.match(screen, /section: \{borderWidth: Math\.min\(StyleSheet\.hairlineWidth, 0\.5\), borderColor: colors\.line,[\s\S]*?gap: 4, backgroundColor: '#FFF8FC'\}/);
+  assert.match(screen, /borderRadius: 6, marginHorizontal: 16, paddingHorizontal: 12/);
+  assert.match(screen, /justifyContent: 'space-between', paddingHorizontal: 4, borderBottomWidth/);
   assert.match(screen, /const GROUP_ROW_HEIGHT = 48/);
   assert.match(screen, /groupRow: \{height: GROUP_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center',[\s\S]*?borderBottomColor: colors\.line, gap: 7\}/);
   assert.match(screen, /<View testID="preview-wallet-group-section" style=\{s\.section\}>/);
@@ -907,4 +911,13 @@ test('filter state belongs above the remounted Home channel body', () => {
   assert.deepEqual(model.feedFilters, value);
   const home = fs.readFileSync(path.join(root, 'src/screens/Main/mainHomeScreen.tsx'), 'utf8');
   assert.match(home, /filters=\{preview\.feedFilters\} onFiltersChange=\{preview\.setFeedFilters\}/);
+});
+
+test('vertical photo rail only offers non-size visual variations', () => {
+  const source = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  assert.match(source, /const primaryVariant = product\.options\.find\(option => option\.values\.length > 1 &&/);
+  assert.match(source, /sizes\?/);
+  assert.match(source, /\$\{option\.id\} \$\{option\.label\}/);
+  assert.match(source, /getPreviewGarmentSizeOption\(product\)/);
+  assert.match(source, /onPress=\{\(\) => openOptions\('choose'\)\}/);
 });

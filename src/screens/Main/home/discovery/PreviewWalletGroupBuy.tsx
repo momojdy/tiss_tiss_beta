@@ -1,7 +1,6 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {AccessibilityInfo, AppState, Pressable, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import Svg, {Circle, Ellipse, Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {supabase} from '../../../../lib/supabase';
 import {colors, PreviewImage} from './PreviewPrimitives';
@@ -40,33 +39,23 @@ async function readWallet(): Promise<WalletReading> {
   } catch { return {status: 'error'}; }
 }
 
-// Visible illustrated avatar portraits for sample groups. No real buyers or
-// profile pictures are implied; portraits remain stable when the list loops.
-const DEMO_AVATAR_COLORS = [
-  {background: '#E8D7E6', skin: '#E4AD87', hair: '#40313C', shirt: '#815E87'},
-  {background: '#D7E5E9', skin: '#B97F60', hair: '#2C343C', shirt: '#7D92A2'},
-  {background: '#EEE0CF', skin: '#F2C6A6', hair: '#6C4632', shirt: '#B6806C'},
-  {background: '#D8E4D4', skin: '#A96E4F', hair: '#292E2A', shirt: '#5B817B'},
-  {background: '#E2DDEB', skin: '#DFAD8D', hair: '#553849', shirt: '#997DA2'},
-  {background: '#EADFD3', skin: '#C98F6E', hair: '#383536', shirt: '#8795B1'},
+// Local photographic demo portraits, not actual group participants.
+// Bundled from MUI's sample avatar set so the preview works offline.
+const DEMO_AVATAR_PHOTOS = [
+  require('../../../../assets/home-preview/avatars/group-01.jpg'),
+  require('../../../../assets/home-preview/avatars/group-02.jpg'),
+  require('../../../../assets/home-preview/avatars/group-03.jpg'),
+  require('../../../../assets/home-preview/avatars/group-04.jpg'),
+  require('../../../../assets/home-preview/avatars/group-05.jpg'),
+  require('../../../../assets/home-preview/avatars/group-06.jpg'),
+  require('../../../../assets/home-preview/avatars/group-07.jpg'),
 ] as const;
 
 function PreviewGroupAvatar({groupIndex, personIndex}: {groupIndex: number; personIndex: number}) {
-  const palette = DEMO_AVATAR_COLORS[(groupIndex * 2 + personIndex) % DEMO_AVATAR_COLORS.length];
+  const photo = DEMO_AVATAR_PHOTOS[(groupIndex * 2 + personIndex) % DEMO_AVATAR_PHOTOS.length];
   return <View testID={'preview-wallet-group-avatar-' + groupIndex + '-' + personIndex}
     style={[s.avatar, personIndex > 0 && s.avatarOverlap]}>
-    <Svg width="100%" height="100%" viewBox="0 0 32 32">
-      <Circle cx="16" cy="16" r="16" fill={palette.background}/>
-      <Ellipse cx="16" cy="34" rx="16" ry="13" fill={palette.shirt}/>
-      <Path d="M8.1 14.5C8.1 7.8 11.2 5 16.1 5C21.3 5 24.3 8.8 24 15.7L22.8 20.6H9Z"
-        fill={palette.hair}/>
-      <Ellipse cx="16" cy="16.8" rx="7.25" ry="8.2" fill={palette.skin}/>
-      <Path d="M8.5 14.7C8.2 8.5 11.8 6 16.5 6C20 6 23.7 8.5 23.6 13.4C20.9 12.5 19.3 11 18 10C16.3 12.5 13.1 14.3 8.5 14.7Z"
-        fill={palette.hair}/>
-      <Circle cx="13.4" cy="17" r=".67" fill="#3F3133"/>
-      <Circle cx="18.6" cy="17" r=".67" fill="#3F3133"/>
-      <Path d="M14 20.6Q16 21.9 18 20.6" stroke="#845653" strokeWidth=".75" fill="none" strokeLinecap="round"/>
-    </Svg>
+    <PreviewImage source={photo} contentFit="cover" style={s.avatarPhoto}/>
   </View>;
 }
 
@@ -295,7 +284,7 @@ export function PreviewWalletGroupJoinOverlay({product, offer, group, joined, co
 
 const s = StyleSheet.create({
   section: {borderWidth: Math.min(StyleSheet.hairlineWidth, 0.5), borderColor: colors.line,
-    borderRadius: 6, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8,
+    borderRadius: 6, marginHorizontal: 16, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8,
     gap: 4, backgroundColor: '#FFF8FC'},
   row: {flexDirection: 'row', alignItems: 'center', gap: 9},
   offerLine: {flexDirection: 'row', alignItems: 'baseline', gap: 7, flexWrap: 'wrap'},
@@ -309,11 +298,12 @@ const s = StyleSheet.create({
   walletOnly: {fontSize: 9, lineHeight: 14, color: colors.muted},
   groupViewport: {height: GROUP_ROW_HEIGHT * GROUP_VISIBLE_ROWS, overflow: 'hidden'},
   groupRow: {height: GROUP_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center',
-    justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth,
+    justifyContent: 'space-between', paddingHorizontal: 4, borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.line, gap: 7},
   groupPeople: {flex: 1, flexDirection: 'row', alignItems: 'center', minWidth: 0},
   avatar: {width: 30, height: 30, borderRadius: 15, borderWidth: 1,
     borderColor: colors.surface, backgroundColor: colors.blush, overflow: 'hidden'},
+  avatarPhoto: {width: '100%', height: '100%'},
   avatarOverlap: {marginLeft: -9},
   groupInfo: {flex: 1, paddingLeft: 6, flexDirection: 'row', alignItems: 'center', gap: 5, minWidth: 0},
   groupTitle: {fontSize: 10, lineHeight: 15, color: colors.ink, fontWeight: '500', flexShrink: 1},

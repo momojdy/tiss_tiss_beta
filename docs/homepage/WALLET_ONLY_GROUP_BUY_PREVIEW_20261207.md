@@ -48,3 +48,9 @@ Goodies already has server-hosted group-cart coordination; this differs from a p
 - useHomeDesignPreview.ts
 - HomePreviewJourney.tsx
 - tests/home-design-preview.test.cjs
+
+## 2026-12-07 design correction — photographic avatars and horizontal spacing
+
+- The entire group-buy card now has **16dp horizontal outside margins** so it aligns with the product details above. Existing 12dp internal padding remains; each 48dp group row gains **4dp** of inner horizontal padding without changing row height, countdown, text-only Join or Wallet eligibility.
+- Overlapping 30dp avatar circles use **seven bundled photographic sample headshots** instead of vector-drawn faces. The images are stable as rows rotate, work offline, and do **not** represent actual customers or an active group. Photo sources: [MUI Material UI demo avatars](https://github.com/mui/material-ui/tree/master/docs/public/static/images/avatar); use in the design preview only pending image-rights/consent review before public release.
+- No UI rework beyond spacing and avatar presentation; pink **#FFF8FC**, tiny outline and all group-buy behavior are preserved.

@@ -123,9 +123,10 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const [showStickyTabs, setShowStickyTabs] = useState(false);
   const stickyTabsRef = useRef(false);
   const [reducedMotion, setReducedMotion] = useState(true);
-  // Only the first real product option is promoted to the image rail.
-  // Secondary choices remain in the existing, fully functional options sheet.
-  const primaryVariant = product.options.find(option => option.values.length > 1) ?? product.options[0];
+  // The left photo rail shows visual choices (color, combo, finish), never sizes.
+  // Size selection stays in the options sheet and clothing-specific size helper.
+  const primaryVariant = product.options.find(option => option.values.length > 1 &&
+    !/(^|[\\s_-])sizes?($|[\\s_-])/i.test(`${option.id} ${option.label}`));
   const [railChoice, setRailChoice] = useState<string | null>(() => {
     const selected = primaryVariant ? selection.options[primaryVariant.id] : undefined;
     return selected && primaryVariant && selected !== primaryVariant.values[0] ? selected : null;
