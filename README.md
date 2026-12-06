@@ -791,3 +791,7 @@ Pink and yellow now alternate down each column with opposite starting colors, co
 ### 2026-12-06 — Make alternating Home card backgrounds more visible
 
 The consumer-only design preview now insets each product photo 10dp (previously 5dp) and gives the full-color description area 10dp horizontal and 11dp bottom padding. Existing alternating pink/yellow backgrounds already switch down both columns, so neither column is one color; this rule and the original shades are preserved. Image outer aspect/footprint, type scale, navigation and other catalog screens are unchanged. Added 48-tile alternation and inset source regressions. GitHub CI/device acceptance must be checked separately; no backend, vendor, admin, CMS, or deployment change. [Details](docs/homepage/HOME_DESIGN_PREVIEW_20261206.md#follow-up-reveal-more-of-the-alternating-pink-and-yellow-cards).
+
+### Phase 6.1 — Restricted Goodies pilot closed (2026-12-06)
+
+Live Supabase expiry verification passed. The job removed itself, the worker and both adapters closed, and public discovery, search and media stayed denied. Controlled Chromium verified buyer expiry and stale handoff rejection, plus private Admin draft save, reopen and Phone preview against disposable PostgreSQL. Both database workflows passed. The empty-merchant correction is committed and remains unapplied on the live project. [Closure evidence](docs/homepage/PHASE_6_1_COMPLETION_20261205.md#phase-61-pilot-closure-and-controlled-client-acceptance--2026-12-06-utc)
