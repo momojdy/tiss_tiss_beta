@@ -13,10 +13,12 @@ import {
   type NativeSyntheticEvent,
   type TextProps,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PREVIEW_PRODUCTS, selectPreviewProducts } from './previewCatalog';
-import { colors, PreviewHeader, PreviewImage, PreviewProductTile } from './PreviewPrimitives';
+import { colors, PreviewImage, PreviewProductTile } from './PreviewPrimitives';
+import { PreviewMerchantMenu, type MerchantMenuSection } from './PreviewMerchantControls';
+import { QUICK_MENU_DOT_SIZES } from '../../../../shared/quickMenu/FloatingQuickMenuButton';
 import {getPreviewGarmentSizeOption, PreviewShopRecommendations, PreviewSizeAssistant} from './PreviewProductDeepSections';
 import {getPreviewGroupOffer, type PreviewGroupJoin, type PreviewGroupSession} from './previewWalletGroupPolicy';
 import {PreviewWalletGroupSection, PreviewWalletGroupJoinOverlay} from './PreviewWalletGroupBuy';
@@ -115,6 +117,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const insets = useSafeAreaInsets();
   const [width, setWidth] = useState(window.width);
   const [sheet, setSheet] = useState<ProductSheet>(null);
+  const [menuSection, setMenuSection] = useState<MerchantMenuSection>(null);
   const [selectedGroup, setSelectedGroup] = useState<PreviewGroupSession | null>(null);
   const [selectionIntent, setSelectionIntent] = useState<SelectionIntent>('choose');
   const [galleryOpen, setGalleryOpen] = useState(false);
@@ -143,14 +146,18 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
 
   const imageCount = product.images.length;
   const mediaIndex = Math.min(Math.max(0, selection.mediaIndex), Math.max(0, imageCount - 1));
-  const heroHeight = Math.min(430, Math.max(260, width * 0.94));
+  // Full-bleed product image starts at the very top of the translucent full-screen modal.
+  const heroHeight = Math.max(260, Math.min(Math.round(window.height * 0.68), Math.round(width * 1.34)));
+  const stickyTop = insets.top + 54;
+  const stickyOcclusion = stickyTop + 42 + 8;
+  const headerInk = showStickyTabs ? colors.ink : '#fff';
   const narrowDock = width < 370 || window.fontScale > 1.25;
   const sheetHeight = Math.max(240, Math.min(window.height * 0.87, window.height - insets.top - 24));
   const optionSummary = product.options.map(option => selection.options[option.id] || option.values[0]).filter(Boolean).join(' · ');
   const garmentSizeOption = getPreviewGarmentSizeOption(product);
   const groupOffer = getPreviewGroupOffer(product);
   const sectionTabs = garmentSizeOption ? SECTIONS : SECTIONS.filter(tab => tab.id !== 'size');
-  const overlayOpen = galleryOpen || sheet !== null || selectedGroup !== null;
+  const overlayOpen = galleryOpen || sheet !== null || selectedGroup !== null || menuSection !== null;
   const related = useMemo(() => {
     const others = PREVIEW_PRODUCTS.filter(item => item.id !== product.id);
     return [...others.filter(item => item.category === product.category), ...others.filter(item => item.category !== product.category)].slice(0, 6);
@@ -172,9 +179,10 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
     if (!active) return false;
     if (selectedGroup) { setSelectedGroup(null); return true; }
     if (galleryOpen) { setGalleryOpen(false); return true; }
+    if (menuSection) { setMenuSection(null); return true; }
     if (sheet) { setSheet(null); return true; }
     return false;
-  }, [active, galleryOpen, sheet, selectedGroup]);
+  }, [active, galleryOpen, menuSection, sheet, selectedGroup]);
   usePreviewOverlayBack(closeTopLayer);
 
   useEffect(() => {
@@ -225,7 +233,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const jumpToSection = (id: Section) => {
     setActiveSection(id);
     const offset = sectionOffsets.current[id];
-    scrollRef.current?.scrollTo({ y: Number.isFinite(offset) ? Math.max(0, offset - (id === 'product' ? 0 : 52)) : 0, animated: !reducedMotion });
+    scrollRef.current?.scrollTo({ y: Number.isFinite(offset) ? Math.max(0, offset - (id === 'product' ? 0 : stickyOcclusion)) : 0, animated: !reducedMotion });
   };
   const trackSection = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offset = Math.max(0, event.nativeEvent.contentOffset.y);
@@ -236,7 +244,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
       stickyTabsRef.current = visible;
       setShowStickyTabs(visible);
     }
-    const y = offset + (visible ? 60 : 10);
+    const y = offset + (visible ? stickyOcclusion : 10);
     const next = [...sectionTabs].reverse().find(section => sectionOffsets.current[section.id] <= y)?.id || 'product';
     if (next !== activeSection) setActiveSection(next);
   };
@@ -260,16 +268,6 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   return (
     <View testID="preview-product-screen" style={styles.page} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
       <View style={styles.flex} aria-hidden={overlayOpen} accessibilityElementsHidden={overlayOpen} importantForAccessibility={overlayOpen ? 'no-hide-descendants' : 'auto'}>
-        <PreviewHeader title="Product" onBack={pageBack}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Preview sharing this product" onPress={() => setSheet('share')} style={styles.headerButton}>
-            <Ionicons name="share-outline" size={21} color={colors.ink} />
-          </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Preview cart, ${cartCount} items`} onPress={actions.onCart} style={styles.headerButton}>
-            <Ionicons name="bag-handle-outline" size={22} color={colors.ink} />
-            {cartCount > 0 ? <View style={styles.headerCount}><Copy style={styles.countText}>{cartCount > 99 ? '99+' : cartCount}</Copy></View> : null}
-          </Pressable>
-        </PreviewHeader>
-        <View style={styles.previewStrip}><Copy maxFontSizeMultiplier={1.3} style={styles.previewLabel}>DESIGN PREVIEW</Copy><View style={styles.tinyDot} /><Copy maxFontSizeMultiplier={1.3} style={styles.previewHint}>Sample products & prices</Copy></View>
         <View style={styles.scrollViewport}>
         <ScrollView ref={scrollRef} testID="preview-product-scroll" showsVerticalScrollIndicator={false} style={styles.flex}
           contentContainerStyle={styles.scrollContent} onScroll={trackSection} scrollEventThrottle={64} scrollEnabled={!overlayOpen}>
@@ -283,14 +281,14 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
                 <PreviewImage source={source} contentFit="cover" style={{ width, height: heroHeight }} accessibilityLabel={`${product.title}, photo ${index + 1}`} />
               </Pressable>)}
             </ScrollView>
-            <View pointerEvents="none" style={styles.galleryBadge}><Ionicons name="sparkles-outline" color={colors.ink} size={12} /><Copy style={styles.galleryBadgeText}>{product.isLocal ? 'Local finds' : product.sourceLabel}</Copy></View>
+            <View pointerEvents="none" style={[styles.galleryBadge, {top: insets.top + 66}]}><Ionicons name="sparkles-outline" color={colors.ink} size={12} /><Copy style={styles.galleryBadgeText}>{product.isLocal ? 'Local finds' : product.sourceLabel}</Copy></View>
             <View style={styles.galleryTools}>
               <Pressable accessibilityRole="button" accessibilityLabel="Open full product gallery" onPress={() => setGalleryOpen(true)} style={styles.galleryCounter}>
                 <Ionicons name="expand-outline" size={13} color="#fff" /><Copy maxFontSizeMultiplier={1.2} style={styles.galleryCounterText}>{mediaIndex + 1} / {imageCount}</Copy>
               </Pressable>
             </View>
             {primaryVariant && primaryVariant.values.length > 1 ? <View
-              testID="preview-product-vertical-variants" style={styles.verticalVariantRail}
+              testID="preview-product-vertical-variants" style={[styles.verticalVariantRail, {top: insets.top + 66}]}
               accessibilityLabel={`${primaryVariant.label} variations`}>
               <ScrollView testID="preview-variant-vertical-scroll" showsVerticalScrollIndicator={false}
                 nestedScrollEnabled bounces={false} contentContainerStyle={styles.variantRailContent}>
@@ -472,13 +470,39 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
             </ScrollView>
           </View>
         </ScrollView>
-        {showStickyTabs ? <View testID="preview-product-sticky-tabs" style={[styles.sectionTabs, styles.stickySectionTabs]} accessibilityRole="tablist">
+        {showStickyTabs ? <View testID="preview-product-sticky-tabs" style={[styles.sectionTabs, styles.stickySectionTabs, {top: stickyTop}]} accessibilityRole="tablist">
           {sectionTabs.map(section => <Pressable key={section.id} accessibilityRole="tab" aria-selected={activeSection === section.id} accessibilityState={{selected: activeSection === section.id}}
             onPress={() => jumpToSection(section.id)} style={styles.sectionTab}>
             <Copy maxFontSizeMultiplier={1.35} style={[styles.tabText, activeSection === section.id && styles.tabSelected]}>{section.label}</Copy>
             {activeSection === section.id ? <View style={styles.tabUnderline}/> : null}
           </Pressable>)}
         </View> : null}
+        <View pointerEvents="box-none" testID="preview-product-image-header"
+          style={[styles.heroHeader, {paddingTop: insets.top}, showStickyTabs && styles.heroHeaderScrolled]}>
+          <View pointerEvents="box-none" style={styles.heroHeaderRow}>
+            <Pressable testID="preview-back" accessibilityRole="button" accessibilityLabel="Go back"
+              onPress={pageBack} hitSlop={4} style={[styles.heroHeaderButton, showStickyTabs && styles.heroHeaderButtonScrolled]}>
+              <MaterialCommunityIcons name="chevron-left" size={29} color={headerInk}/>
+            </Pressable>
+            <View style={styles.heroHeaderSpacer}/>
+            <Pressable testID="preview-product-share" accessibilityRole="button" accessibilityLabel="Share product preview"
+              onPress={() => setSheet('share')} hitSlop={4} style={[styles.heroHeaderButton, showStickyTabs && styles.heroHeaderButtonScrolled]}>
+              <MaterialCommunityIcons name="share-outline" size={25} color={headerInk}/>
+            </Pressable>
+            <Pressable testID="preview-product-cart" accessibilityRole="button"
+              accessibilityLabel={`Preview cart, ${cartCount} items`} onPress={actions.onCart} hitSlop={4}
+              style={[styles.heroHeaderButton, showStickyTabs && styles.heroHeaderButtonScrolled]}>
+              <MaterialCommunityIcons name="cart-outline" size={25} color={headerInk}/>
+              {cartCount > 0 ? <View style={styles.headerCount}><Copy style={styles.countText}>{cartCount > 99 ? '99+' : cartCount}</Copy></View> : null}
+            </Pressable>
+            <Pressable testID="preview-product-more" accessibilityRole="button" accessibilityLabel="Open product quick menu"
+              onPress={() => setMenuSection('options')} hitSlop={4}
+              style={[styles.heroHeaderButton, styles.heroHeaderDots, showStickyTabs && styles.heroHeaderButtonScrolled]}>
+              {QUICK_MENU_DOT_SIZES.map(size => <View key={size} pointerEvents="none"
+                style={{width: size, height: size, borderRadius: size / 2, backgroundColor: headerInk}}/>)}
+            </Pressable>
+          </View>
+        </View>
         </View>
 
         {notice ? <View accessibilityLiveRegion="polite" style={styles.notice}><Ionicons name="checkmark-circle" size={17} color={colors.accent} /><Copy style={styles.noticeText}>{notice}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Dismiss cart message" onPress={() => setNotice('')} style={styles.noticeClose}><Ionicons name="close" size={17} color={colors.muted} /></Pressable></View> : null}
@@ -560,6 +584,14 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
           <Copy style={styles.sheetFootnote}>These are local sample replies. No message is sent to a shop.</Copy>
         </> : null}
       </ProductSheetLayer> : null}
+      {menuSection && active ? <PreviewMerchantMenu section={menuSection} product={product}
+        kind="seller" following={following} saved={saved}
+        onClose={() => setMenuSection(null)} onSection={setMenuSection}
+        onShop={visitShop} onFollow={onToggleFollow}
+        onSave={() => actions.onToggleFavorite(product.id)}
+        onCompare={() => actions.onCompareOffers(product.id)}
+        onMessage={() => actions.onMessage(product.id)}
+        onCart={actions.onCart} onExitHome={actions.onExitHome}/> : null}
     </View>
   );
 }
@@ -570,29 +602,32 @@ const styles = StyleSheet.create({
   copy: { color: colors.ink, fontSize: 13, lineHeight: 19 },
   accent: { color: colors.accent },
   pressed: { opacity: 0.68 },
-  headerButton: { width: 40, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  heroHeader: {position: 'absolute', top: 0, left: 0, right: 0, zIndex: 15, elevation: 8, paddingBottom: 6},
+  heroHeaderScrolled: {backgroundColor: 'rgba(255,255,255,0.97)', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line},
+  heroHeaderRow: {height: 46, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 7},
+  heroHeaderButton: {width: 41, height: 41, borderRadius: 9, backgroundColor: 'rgba(32,29,31,0.53)',
+    alignItems: 'center', justifyContent: 'center'},
+  heroHeaderButtonScrolled: {backgroundColor: 'rgba(50,40,48,0.08)'},
+  heroHeaderSpacer: {flex: 1},
+  heroHeaderDots: {flexDirection: 'row', gap: 3},
   headerCount: { position: 'absolute', right: 0, top: 3, backgroundColor: colors.accent, borderRadius: 9, paddingHorizontal: 4, minWidth: 17, alignItems: 'center' },
-  previewStrip: { minHeight: 25, backgroundColor: colors.blush, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  previewLabel: { fontSize: 9, lineHeight: 14, letterSpacing: 1.15, fontWeight: '700', color: colors.accent },
-  previewHint: { fontSize: 10, lineHeight: 15, color: colors.muted },
-  tinyDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: colors.gold },
   scrollViewport: { flex: 1, position: 'relative' },
   sectionTabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, backgroundColor: colors.surface },
-  stickySectionTabs: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 6, elevation: 5 },
+  stickySectionTabs: { position: 'absolute', left: 0, right: 0, zIndex: 6, elevation: 5 },
   sectionTab: { flex: 1, minHeight: 42, alignItems: 'center', justifyContent: 'center', paddingVertical: 10 },
   tabText: { fontSize: 12, lineHeight: 17, color: colors.muted },
   tabSelected: { color: colors.accent, fontWeight: '600' },
   tabUnderline: { position: 'absolute', bottom: 0, height: 2, width: 24, borderRadius: 2, backgroundColor: colors.accent },
   scrollContent: { paddingBottom: 24 },
   gallery: { overflow: 'hidden' },
-  galleryBadge: { position: 'absolute', top: 14, left: 14, backgroundColor: 'rgba(255,255,255,0.88)', borderRadius: 5, paddingHorizontal: 8, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '75%' },
+  galleryBadge: { position: 'absolute', right: 14, backgroundColor: 'rgba(255,255,255,0.88)', borderRadius: 5, paddingHorizontal: 8, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '75%' },
   galleryBadgeText: { fontSize: 10, lineHeight: 15, fontWeight: '500' },
   galleryTools: { position: 'absolute', right: 13, bottom: 15 },
   galleryCounter: { minHeight: 32, backgroundColor: 'rgba(35,23,33,0.65)', borderRadius: 17, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', gap: 6 },
   galleryCounterText: { color: '#fff', fontSize: 11, lineHeight: 15 },
   // Taobao's thumbnail/variation rail, repositioned vertically on the left.
   // Absolutely positioned: the product image continues to fill the screen width.
-  verticalVariantRail: { position: 'absolute', left: 8, top: 49, bottom: 39,
+  verticalVariantRail: { position: 'absolute', left: 8, bottom: 39,
     width: 70, paddingVertical: 5, backgroundColor: 'rgba(31,23,32,0.42)',
     borderRadius: 10, overflow: 'hidden' },
   variantRailContent: { gap: 7, alignItems: 'center', paddingVertical: 3, paddingHorizontal: 4 },

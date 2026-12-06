@@ -609,13 +609,15 @@ test('product section navigation stays hidden at the top and becomes an overlay 
   assert.match(source, /setShowStickyTabs\(visible\)/);
   assert.match(source, /\{showStickyTabs \? <View testID="preview-product-sticky-tabs"/);
   assert.match(source, /scrollViewport: \{ flex: 1, position: 'relative' \}/);
-  assert.match(source, /stickySectionTabs: \{ position: 'absolute', left: 0, right: 0, top: 0/);
+  assert.match(source, /stickySectionTabs: \{ position: 'absolute', left: 0, right: 0, zIndex: 6/);
+  assert.match(source, /styles\.stickySectionTabs, \{top: stickyTop\}/);
+  assert.match(source, /const stickyTop = insets\.top \+ 54/);
   assert.match(source, /styles\.sectionTabs, styles\.stickySectionTabs/);
   assert.equal(source.split('accessibilityRole="tablist"').length - 1, 1,
     'No second or always-visible tab row');
   assert.ok(source.indexOf('<ScrollView ref={scrollRef}') < source.indexOf('testID="preview-product-sticky-tabs"'),
     'Navigation overlays the content rather than changing the scroll viewport');
-  assert.match(source, /offset - \(id === 'product' \? 0 : 52\)/,
+  assert.match(source, /offset - \(id === 'product' \? 0 : stickyOcclusion\)/,
     'Jump-to-section accounts for the navigation overlay');
 });
 
@@ -715,8 +717,8 @@ test('product detail variants are a scrollable vertical left rail, not a horizon
   const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
   assert.match(pdp, /testID="preview-product-vertical-variants"/);
   assert.match(pdp, /testID="preview-variant-vertical-scroll"/);
-  assert.match(pdp, /style=\{styles\.verticalVariantRail\}/);
-  assert.match(pdp, /verticalVariantRail: \{ position: 'absolute', left: 8, top: 49, bottom: 39/);
+  assert.match(pdp, /style=\{\[styles\.verticalVariantRail, \{top: insets\.top \+ 66\}\]\}/);
+  assert.match(pdp, /verticalVariantRail: \{ position: 'absolute', left: 8, bottom: 39/);
   assert.match(pdp, /width: 70, paddingVertical: 5/);
   assert.match(pdp, /variantImageSelected: \{ borderWidth: 2, borderColor: colors\.accent \}/);
   assert.match(pdp, /testID="preview-variant-gallery"/);
@@ -962,4 +964,32 @@ test('compact product intro places voucher with price on the left, not as a send
   assert.match(source, /No discount is applied to checkout/);
   assert.doesNotMatch(source, /styles\.couponRow|A little extra from the shop/);
   assert.match(source, /tagRail: \{ marginTop: 8/);
+});
+
+test('product details use full-bleed hero with fixed safe-area controls, reuse share/menu actions', () => {
+  const screen = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const journey = fs.readFileSync(path.join(directory, 'HomePreviewJourney.tsx'), 'utf8');
+  const actions = fs.readFileSync(path.join(directory, 'previewTypes.ts'), 'utf8');
+  assert.doesNotMatch(screen, /<PreviewHeader title="Product"|styles\.previewStrip/,
+    'No separate title or preview bar may push the product hero below the status bar');
+  assert.match(journey, /presentationStyle="fullScreen" statusBarTranslucent/);
+  assert.match(screen, /const heroHeight = Math\.max\(260, Math\.min\(Math\.round\(window\.height \* 0\.68\), Math\.round\(width \* 1\.34\)\)\)/);
+  const gallery = screen.indexOf('<View style={[styles.gallery, { height: heroHeight');
+  const buttons = screen.indexOf('testID="preview-product-image-header"');
+  assert.ok(gallery >= 0 && buttons > gallery, 'Overlay controls do not reserve space before the hero');
+  assert.match(screen, /testID="preview-back"[\s\S]*?onPress=\{pageBack\}/);
+  assert.match(screen, /testID="preview-product-share"[\s\S]*?onPress=\{\(\) => setSheet\('share'\)\}/);
+  assert.match(screen, /testID="preview-product-cart"[\s\S]*?onPress=\{actions\.onCart\}/);
+  assert.match(screen, /testID="preview-product-more"[\s\S]*?onPress=\{\(\) => setMenuSection\('options'\)\}/);
+  assert.match(screen, /QUICK_MENU_DOT_SIZES\.map\(size =>/);
+  assert.match(screen, /kind="seller" following=\{following\} saved=\{saved\}/);
+  assert.match(screen, /onMessage=\{\(\) => actions\.onMessage\(product\.id\)\}/);
+  assert.match(screen, /onExitHome=\{actions\.onExitHome\}/);
+  assert.match(journey, /onMessage: model\.openChat, onExitHome: model\.close/);
+  assert.match(actions, /onMessage: \(productId: string\) => void/);
+  assert.match(screen, /overlayOpen = galleryOpen \|\| sheet !== null \|\| selectedGroup !== null \|\| menuSection !== null/);
+  assert.match(screen, /if \(menuSection\) \{ setMenuSection\(null\); return true; \}/);
+  assert.match(screen, /styles\.heroHeader, \{paddingTop: insets\.top\}/);
+  assert.match(screen, /showStickyTabs && styles\.heroHeaderScrolled/);
+  assert.match(screen, /galleryBadge, \{top: insets\.top \+ 66\}/);
 });

@@ -34,7 +34,7 @@ function PreviewToast({ model }: { model: HomeDesignPreviewModel }) {
 function Scene({ route, active, model }: { route: PreviewRoute; active: boolean; model: HomeDesignPreviewModel }) {
   const {registerBack: registerRouteBack} = model;
   const registerBack = useCallback((handler: () => boolean) => registerRouteBack(route.key, handler), [registerRouteBack, route.key]);
-  const actions = { onBack: model.pop, onProduct: model.openProduct, onShop: model.openShop, onCompareOffers: model.compareOffers, onLive: model.openLive, onToggleFavorite: model.toggleFavorite, onCart: model.openCart, onAddToCart: model.add, onBuy: model.buy };
+  const actions = { onBack: model.pop, onProduct: model.openProduct, onShop: model.openShop, onCompareOffers: model.compareOffers, onMessage: model.openChat, onExitHome: model.close, onLive: model.openLive, onToggleFavorite: model.toggleFavorite, onCart: model.openCart, onAddToCart: model.add, onBuy: model.buy };
   let content: React.ReactNode = null;
   switch (route.type) {
     case 'product': {
