@@ -703,7 +703,9 @@ test('size assistant interactions use mock inputs, existing SKU options and no f
   assert.match(deep, /onPress=\{\(\) => onChooseSize\(suggested\)\}/);
   assert.match(deep, /onPress=\{\(\) => onChooseSize\(value\)\}/);
   assert.match(pdp, /options: \{\.\.\.selectionRef\.current\.options, \[garmentSizeOption\.id\]: value\}/);
-  assert.match(pdp, /setRailChoice\(value\)/);
+  const sizeHandler = pdp.match(/onChooseSize=\{value => \{([\s\S]*?)\}\}\/\>/);
+  assert.ok(sizeHandler, 'Size helper must still update size selection');
+  assert.doesNotMatch(sizeHandler[1], /setRailChoice\(/, 'Size helper must not change image-rail selection');
   assert.match(deep, /Not a seller-provided fit recommendation or verified size chart/);
   assert.match(deep, /Real virtual try-on and camera\/body rendering are not connected/);
   assert.doesNotMatch(deep, /\bsupabase\b|\bfetch\(|ImagePicker|MediaLibrary|expo-camera/);
@@ -730,7 +732,7 @@ test('product detail variants are a scrollable vertical left rail, not a horizon
 
 test('vertical variation selection updates the existing SKU and photo state without mixing sellers', () => {
   const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
-  assert.match(pdp, /const primaryVariant = product\.options\.find\(option => option\.values\.length > 1\) \?\? product\.options\[0\]/);
+  assert.match(pdp, /const primaryVariant = getPreviewVisualRailOption\(product\)/);
   assert.match(pdp, /options: \{ \.\.\.selectionRef\.current\.options, \[primaryVariant\.id\]: value \}/);
   assert.match(pdp, /mediaIndex: exampleIndex/);
   assert.match(pdp, /galleryRef\.current\?\.scrollTo\(\{ x: exampleIndex \* width, animated: !reducedMotion \}\)/);
@@ -739,9 +741,13 @@ test('vertical variation selection updates the existing SKU and photo state with
   for (const item of products) {
     assert.ok(item.images.length > 0, item.id + ' has album photo');
   }
-  const withVariants = products.filter(item => item.options.some(option => option.values.length > 1));
-  assert.equal(withVariants.length, 45, 'Only the 45 samples with multiple genuine choices show the variation rail');
-  assert.equal(products.length - withVariants.length, 3, 'Single-option products are not given invented variants');
+  const withVisualVariants = products.filter(item => types.getPreviewVisualRailOption(item));
+  assert.ok(withVisualVariants.length > 0 && withVisualVariants.length < 45,
+    'Size-only products must no longer receive an image-variation rail');
+  const sizeOnly = products.filter(item =>
+    item.options.some(option => option.label === 'Size' && option.values.length > 1) &&
+    !types.getPreviewVisualRailOption(item));
+  assert.ok(sizeOnly.length > 0, 'At least one size-only product hides the rail');
   const chosen = products[0];
   const selection = types.initialPreviewSelection(chosen);
   const primary = chosen.options[0];
@@ -913,11 +919,37 @@ test('filter state belongs above the remounted Home channel body', () => {
   assert.match(home, /filters=\{preview\.feedFilters\} onFiltersChange=\{preview\.setFeedFilters\}/);
 });
 
-test('vertical photo rail only offers non-size visual variations', () => {
+test('visual rail never selects sizes, including generic choice IDs', () => {
   const source = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
-  assert.match(source, /const primaryVariant = product\.options\.find\(option => option\.values\.length > 1 &&/);
-  assert.match(source, /sizes\?/);
-  assert.match(source, /\$\{option\.id\} \$\{option\.label\}/);
+  assert.match(source, /const primaryVariant = getPreviewVisualRailOption\(product\)/);
   assert.match(source, /getPreviewGarmentSizeOption\(product\)/);
   assert.match(source, /onPress=\{\(\) => openOptions\('choose'\)\}/);
+  const tee = products.find(item => item.title === 'The classic cotton tee');
+  assert.ok(tee, 'Cotton tee fixture exists');
+  assert.equal(types.getPreviewVisualRailOption(tee)?.label, 'Color', 'Tee displays colors, not XS/S/M');
+  assert.equal(types.getPreviewVisualRailOption({options: [
+    {id: 'choice', label: 'Size', values: ['XS', 'S', 'M']}
+  ]}), undefined, 'Size-only item has no image variation rail');
+  assert.equal(types.getPreviewVisualRailOption({options: [
+    {id: 'choice', label: 'Size', values: ['XS', 'S']},
+    {id: 'bundle', label: 'Combo', values: ['Solo', 'Duo']}
+  ]})?.label, 'Combo', 'Combo stays visible even after a Size option');
+  assert.equal(types.getPreviewVisualRailOption({options: [
+    {id: 'size_uk', label: 'UK Size', values: ['6', '8']},
+    {id: 'tone', label: 'Finish', values: ['Light', 'Dark']}
+  ]})?.label, 'Finish', 'Size synonyms must not override other visual options');
+});
+
+test('product intro is compact, preserves data and gives vouchers an inline action', () => {
+  const source = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  assert.match(source, /testID="preview-product-shop-offer"/);
+  assert.match(source, /accessibilityLabel="View sample shop voucher"/);
+  assert.match(source, /<Ionicons name="gift-outline" size=\{16\}/);
+  assert.match(source, /<Copy accessibilityRole="header" numberOfLines=\{2\}/);
+  assert.match(source, /<Copy numberOfLines=\{1\} style=\{styles\.subtitle\}/);
+  assert.match(source, /accessibilityLabel="Sample product highlights" style=\{styles\.tagRail\}/);
+  assert.match(source, /sheet === 'coupon' \? <>/);
+  assert.doesNotMatch(source, /styles\.couponRow|A little extra from the shop/);
+  assert.match(source, /productTitleRow: \{ flexDirection: 'row'/);
+  assert.match(source, /tagRail: \{ marginTop: 8/);
 });

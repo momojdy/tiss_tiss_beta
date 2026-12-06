@@ -60,6 +60,17 @@ export type PreviewProductActions = {
 export const PREVIEW_NOTICE = 'Design preview · Sample products';
 export const PREVIEW_ACCENT = '#BF008E';
 
+/** Only image/appearance choices belong in the compact left gallery rail.
+ * Sizes remain selectable in the normal options sheet and garment size help.
+ * Inspect both ID and display label (fixtures often use generic IDs like choice).
+ */
+export function getPreviewVisualRailOption(product: Pick<PreviewProduct, 'options'>): PreviewProduct['options'][number] | undefined {
+  const namesSize = (name: string) => name.toLowerCase().split(/[^a-z]+/).some(word => word === 'size' || word === 'sizes');
+  const eligible = product.options.filter(option =>
+    option.values.length > 1 && !namesSize(option.id) && !namesSize(option.label));
+  return eligible.find(option => /^(color|colour|combo|combination|finish|pattern|design|pack|set|style|edition|format)$/i.test(option.label.trim())) ?? eligible[0];
+}
+
 export function formatPreviewPrice(value: number): string {
   return `₱${value.toLocaleString('en-PH', { minimumFractionDigits: value % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 }

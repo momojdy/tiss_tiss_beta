@@ -21,7 +21,7 @@ import {getPreviewGarmentSizeOption, PreviewShopRecommendations, PreviewSizeAssi
 import {getPreviewGroupOffer, type PreviewGroupJoin, type PreviewGroupSession} from './previewWalletGroupPolicy';
 import {PreviewWalletGroupSection, PreviewWalletGroupJoinOverlay} from './PreviewWalletGroupBuy';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
-import { formatPreviewPrice, type PreviewProduct, type PreviewProductActions, type PreviewSelection } from './previewTypes';
+import { formatPreviewPrice, getPreviewVisualRailOption, type PreviewProduct, type PreviewProductActions, type PreviewSelection } from './previewTypes';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 type Section = 'product' | 'reviews' | 'shop' | 'size' | 'details' | 'recommended';
@@ -123,10 +123,8 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const [showStickyTabs, setShowStickyTabs] = useState(false);
   const stickyTabsRef = useRef(false);
   const [reducedMotion, setReducedMotion] = useState(true);
-  // The left photo rail shows visual choices (color, combo, finish), never sizes.
-  // Size selection stays in the options sheet and clothing-specific size helper.
-  const primaryVariant = product.options.find(option => option.values.length > 1 &&
-    !/(^|[\\s_-])sizes?($|[\\s_-])/i.test(`${option.id} ${option.label}`));
+  // Never put Size in the gallery rail, including when the option ID is generic.
+  const primaryVariant = getPreviewVisualRailOption(product);
   const [railChoice, setRailChoice] = useState<string | null>(() => {
     const selected = primaryVariant ? selection.options[primaryVariant.id] : undefined;
     return selected && primaryVariant && selected !== primaryVariant.values[0] ? selected : null;
@@ -334,18 +332,30 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
               </View>
               <View style={styles.samplePill}><Copy style={styles.samplePillText}>Sample price</Copy></View>
             </View>
-            <Copy style={styles.productTitle}>{product.title}</Copy>
-            <Copy style={styles.subtitle}>{product.subtitle}</Copy>
-            <View style={styles.metaRow}>
-              <Ionicons name="star" size={13} color={colors.gold} /><Copy style={styles.metaStrong}>{product.rating.toFixed(1)}</Copy>
-              <Copy style={styles.metaText}>sample rating</Copy><View style={styles.metaDivider} /><Copy style={styles.metaText}>{product.soldLabel}</Copy>
+            <View style={styles.productTitleRow}>
+              <Copy accessibilityRole="header" numberOfLines={2} style={styles.productTitle}>{product.title}</Copy>
+              <Pressable testID="preview-product-shop-offer" accessibilityRole="button"
+                accessibilityLabel="View sample shop voucher" onPress={() => setSheet('coupon')}
+                style={({pressed}) => [styles.inlineOffer, pressed && styles.pressed]}>
+                <Ionicons name="gift-outline" size={16} color={colors.accent}/>
+                <Copy numberOfLines={1} style={styles.inlineOfferText}>{couponSelected ? 'Selected' : 'Offer'}</Copy>
+              </Pressable>
             </View>
-            <View style={styles.tags}>{product.tags.slice(0, 3).map(tag => <View style={styles.tag} key={tag}><Ionicons name="checkmark" size={12} color={colors.accent} /><Copy style={styles.tagText}>{tag}</Copy></View>)}</View>
-            <Pressable accessibilityRole="button" accessibilityLabel="View sample voucher" onPress={() => setSheet('coupon')} style={({ pressed }) => [styles.couponRow, pressed && styles.pressed]}>
-              <View style={styles.couponIcon}><Ionicons name="ticket-outline" size={19} color={colors.accent} /></View>
-              <View style={styles.flex}><Copy style={styles.couponTitle}>{couponSelected ? 'Voucher selected in preview' : 'A little extra from the shop'}</Copy><Copy style={styles.couponHint}>Explore a sample voucher</Copy></View>
-              <Copy style={styles.couponView}>View</Copy><Ionicons name="chevron-forward" size={14} color={colors.accent} />
-            </Pressable>
+            <Copy numberOfLines={1} style={styles.subtitle}>{product.subtitle}</Copy>
+            <View style={styles.metaRow}>
+              <Ionicons name="star" size={13} color={colors.gold}/>
+              <Copy style={styles.metaStrong}>{product.rating.toFixed(1)}</Copy>
+              <Copy numberOfLines={1} style={styles.metaText}>sample rating</Copy>
+              <View style={styles.metaDivider}/>
+              <Copy numberOfLines={1} style={[styles.metaText, styles.metaPicks]}>{product.soldLabel}</Copy>
+            </View>
+            <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false}
+              accessibilityLabel="Sample product highlights" style={styles.tagRail} contentContainerStyle={styles.tags}>
+              {product.tags.slice(0, 3).map(tag => <View style={styles.tag} key={tag}>
+                <Ionicons name="checkmark" size={12} color={colors.accent}/>
+                <Copy style={styles.tagText}>{tag}</Copy>
+              </View>)}
+            </ScrollView>
           </View>
 
           {groupOffer ? <PreviewWalletGroupSection product={product} offer={groupOffer} active={active && !overlayOpen}
@@ -443,7 +453,6 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
               onChooseSize={value => {
                 if (!garmentSizeOption.values.includes(value)) return;
                 updateSelection({options: {...selectionRef.current.options, [garmentSizeOption.id]: value}});
-                setRailChoice(value);
               }}/>
           </View> : null}
           <View onLayout={event => recordSection('details', event)} style={styles.section}>
@@ -600,27 +609,27 @@ const styles = StyleSheet.create({
   variantAll: { minHeight: 34, width: 58, flexDirection: 'row',
     alignItems: 'center', justifyContent: 'center', gap: 3 },
   variantAllText: { fontSize: 10, color: '#fff', fontWeight: '600' },
-  productIntro: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 15 },
+  productIntro: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10 },
   priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   priceGroup: { flexDirection: 'row', alignItems: 'baseline', gap: 9, flexWrap: 'wrap' },
   price: { fontSize: 21, lineHeight: 27, fontWeight: '600', color: colors.accent, letterSpacing: -0.35 },
   referencePrice: { fontSize: 12, color: colors.muted, textDecorationLine: 'line-through' },
   samplePill: { paddingHorizontal: 7, paddingVertical: 3, borderRadius: 4, backgroundColor: colors.blush },
   samplePillText: { fontSize: 9, lineHeight: 14, color: colors.accent },
-  productTitle: { marginTop: 9, fontSize: 18, lineHeight: 25, fontWeight: '600', letterSpacing: -0.3 },
-  subtitle: { marginTop: 5, fontSize: 12, lineHeight: 18, color: colors.muted },
-  metaRow: { marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' },
+  productTitleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginTop: 7 },
+  productTitle: { flex: 1, minWidth: 0, fontSize: 17, lineHeight: 22, fontWeight: '600', letterSpacing: -0.3 },
+  inlineOffer: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 30, paddingHorizontal: 3 },
+  inlineOfferText: { fontSize: 11, lineHeight: 16, color: colors.accent, fontWeight: '500' },
+  subtitle: { marginTop: 3, fontSize: 11, lineHeight: 16, color: colors.muted },
+  metaRow: { marginTop: 7, flexDirection: 'row', alignItems: 'center', gap: 5 },
   metaStrong: { fontSize: 11, lineHeight: 17, fontWeight: '600' },
   metaText: { fontSize: 10, lineHeight: 16, color: colors.muted },
+  metaPicks: { flexShrink: 1 },
   metaDivider: { height: 10, width: 1, marginHorizontal: 4, backgroundColor: colors.line },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 12 },
+  tagRail: { marginTop: 8, maxHeight: 19 },
+  tags: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingRight: 16 },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   tagText: { color: colors.muted, fontSize: 10, lineHeight: 16 },
-  couponRow: { marginTop: 15, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 8, backgroundColor: colors.blush, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  couponIcon: { paddingRight: 8, borderRightWidth: 1, borderRightColor: '#EACDDF' },
-  couponTitle: { fontSize: 11, lineHeight: 17, fontWeight: '600', color: colors.accent },
-  couponHint: { fontSize: 10, lineHeight: 16, color: colors.muted },
-  couponView: { fontSize: 11, lineHeight: 17, color: colors.accent, fontWeight: '600' },
   fineDivider: { height: 6, backgroundColor: colors.background },
   infoRow: { paddingHorizontal: 16, paddingVertical: 14, minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 10 },
   rowTitle: { fontSize: 12, lineHeight: 18, fontWeight: '600' },

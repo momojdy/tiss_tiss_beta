@@ -155,3 +155,10 @@ For each next small, founder-approved design change, log **(a)** date, **(b)** f
 - Replaced illustrated avatar art with seven locally bundled photographic **sample** headshots (MUI demo media; image-rights review required for any public use). No actual group participants are represented.
 - The left product-image variant rail is for non-size visual options **such as Color, Combo, Finish, Pack or Pattern only**. Options whose ID or label denotes Size must stay in the regular product option selector and garment size assistant. If only sizes exist, omit the vertical variation rail rather than show size images. The gallery and product option sheet remain available.
 - Changes are design-preview-only and require native iOS/Android screenshot/gesture signoff. No backend, CMS, vendor, database, Wallet-write or public release changes.
+
+### 2026-12-07 — Product-detail density and size-rail correction
+
+- Fixed the vertical variation rail with a **runtime-tested visual-option selector**. The previous literal escaped-whitespace pattern failed to reject `choice / Size`; the cotton tee now selects `Color` instead, while a size-only product hides the left variation rail. Size choices, sizing assistance and standard product options remain available and independent of the visual rail.
+- Compressed only the product-detail introduction: maintain the original price and sample-price indication; keep the product title to two lines, the tagline to one; place ratings and sample-pick counts in one row; show attributes in one horizontal line.
+- Replaced the large pink “A little extra from the shop” main-screen voucher card with a **small gift-icon “Offer” link beside the product title**, opening the **same existing sample voucher sheet**. This is not a real gifting purchase or a redeemable offer.
+- Preserve Wantiss brand styling, gallery, fixed buy/cart dock, source-owned pathways, Wallet-only group section and other sections. Native screenshot/gesture acceptance remains open; no backend/database/CMS/release change.
