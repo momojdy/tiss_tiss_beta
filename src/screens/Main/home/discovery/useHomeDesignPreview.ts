@@ -46,7 +46,13 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     const product = getPreviewProduct(productId);
     if (product) push({ type: 'product', productId, selection: normalizePreviewSelection(product, selected ?? selections[productId] ?? initialPreviewSelection(product)) });
   }, [push, selections]);
-  const discover = useCallback((productId = PREVIEW_PRODUCTS[0].id) => { if (getPreviewProduct(productId)) push({ type: 'discovery', productId, mode: 'showcase' }); }, [push]);
+  // Explicit Home item IDs enter its seller-offer flow, while the existing
+  // no-argument bottom Showcase button retains the global browse sequence.
+  // Keeping the distinction here preserves the locked mainHomeScreen host file.
+  const discover = useCallback((productId?: string) => {
+    const id = productId ?? PREVIEW_PRODUCTS[0].id;
+    if (getPreviewProduct(id)) push({ type: 'discovery', productId: id, mode: productId ? 'offers' : 'showcase' });
+  }, [push]);
   const compareOffers = useCallback((productId: string) => { if (getPreviewProduct(productId)) push({ type: 'discovery', productId, mode: 'offers' }); }, [push]);
   const openShop = useCallback((sellerId: string) => {
     const product = selectPreviewProducts({ sellerId })[0];

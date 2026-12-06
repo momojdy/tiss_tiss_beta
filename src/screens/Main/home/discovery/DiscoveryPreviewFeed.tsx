@@ -13,7 +13,7 @@ type FeedProps = {
   channel: HomeChannelId;
   favorites: readonly string[];
   onProduct: (id: string) => void;
-  onDiscover: (id: string) => void;
+  onDiscover: (id?: string) => void;
   onShowcase?: () => void;
   onCategory: (category: string) => void;
   onStory: (id: string) => void;
@@ -102,7 +102,7 @@ export function DiscoveryPreviewFeed({channel, favorites, onDiscover, onShowcase
     </View></> : null}
 
     {products.length ? <>
-      {!directFeed ? <Pressable onPress={() => onShowcase ? onShowcase() : onDiscover(products[0].id)} accessibilityRole="button" accessibilityLabel="Explore this collection in Showcase" style={styles.showcase}>
+      {!directFeed ? <Pressable onPress={() => onShowcase ? onShowcase() : onDiscover()} accessibilityRole="button" accessibilityLabel="Explore this collection in Showcase" style={styles.showcase}>
         <MaterialCommunityIcons name="play-box-outline" size={19} color={colors.accent}/>
         <Text style={styles.showcaseText}>Explore in Showcase</Text>
         <Text style={styles.showcaseHint}>Swipe through the details</Text>

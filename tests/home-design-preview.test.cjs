@@ -261,7 +261,9 @@ test('Home taps open scoped seller offers while the bottom tab keeps the global 
   const media = source('src/screens/Main/home/discovery/PreviewMediaScreens.tsx');
   const journey = source('src/screens/Main/home/discovery/HomePreviewJourney.tsx');
   const pdp = source('src/screens/Main/home/discovery/PreviewProductScreen.tsx');
-  assert.match(home, /onDiscover=\{preview\.compareOffers\} onShowcase=\{preview\.discover\}/);
+  assert.match(home, /onDiscover=\{preview\.discover\}/);
+  assert.doesNotMatch(home, /onDiscover=\{preview\.compareOffers\}/);
+  assert.match(source('src/screens/Main/home/discovery/useHomeDesignPreview.ts'), /mode: productId \? 'offers' : 'showcase'/);
   assert.match(home, /onShowcasePress=\{preview\.enabled\?\(\)=>preview\.discover\(\)/);
   assert.match(feed, /onPress=\{\(\) => onDiscover\(product\.id\)\} onDiscover=\{\(\) => onDiscover\(product\.id\)\}/);
   assert.match(journey, /mode=\{route\.mode \?\? 'showcase'\}/);
