@@ -3,7 +3,7 @@ import { FlatList, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimen
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PREVIEW_PRODUCTS, getPreviewProduct } from './previewCatalog';
-import {getPreviewImmersiveEntries, type PreviewImmersiveEntry} from './previewImmersiveFeed';
+import {getPreviewImmersiveEntries, getPreviewPanoramaLayout, type PreviewImmersiveEntry} from './previewImmersiveFeed';
 import {PreviewMerchantHeader, PreviewMerchantMenu, type MerchantMenuSection} from './PreviewMerchantControls';
 import {usePreviewOverlayBack} from './PreviewNavigationContext';
 import { PreviewImage, PreviewHeader } from './PreviewPrimitives';
@@ -19,59 +19,127 @@ type DiscoveryProps = {
   onProduct: (id: string) => void;
   onShop: (sellerId: string) => void;
   onCart: () => void;
+  onMessage: (productId: string) => void;
+  onExitHome: () => void;
+  onQuickAdd: (productId: string) => void;
+  onQuickBuy: (productId: string) => void;
   onToggleFavorite: (id: string) => void;
   onToggleFollow: (sellerId: string) => void;
   onCompareOffers: (id: string) => void;
   onLive: (id: string) => void;
 };
 
-function DiscoveryPage({ product, width, height, saved, onProduct, onShop, onToggleFavorite, onLive, offerPosition, offerCount, kind }: {
-  product: PreviewProduct; width: number; height: number; saved: boolean;
-  kind: PreviewImmersiveEntry['kind']; offerPosition?: number; offerCount?: number;
-} & Pick<DiscoveryProps, 'onProduct' | 'onShop' | 'onToggleFavorite' | 'onLive'>) {
+function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved, kind,
+  onProduct, onMessage, onQuickAdd, onQuickBuy, onToggleFavorite, onLive, onCompareOffers,
+  offerPosition, offerCount,
+}: {
+  product: PreviewProduct;
+  width: number;
+  height: number;
+  mediaHeight: number;
+  detailHeight: number;
+  saved: boolean;
+  kind: PreviewImmersiveEntry['kind'];
+  offerPosition?: number;
+  offerCount?: number;
+} & Pick<DiscoveryProps, 'onProduct' | 'onMessage' | 'onQuickAdd' | 'onQuickBuy' | 'onToggleFavorite' | 'onLive' | 'onCompareOffers'>) {
   const [media, setMedia] = useState(0);
-  const mediaHeight = Math.max(180, height - 196);
-  return <View style={{ width, height, backgroundColor: product.color }} testID={`preview-discovery-${product.id}`}>
-    <View style={{ height: mediaHeight }}>
-      <ScrollView horizontal pagingEnabled directionalLockEnabled nestedScrollEnabled showsHorizontalScrollIndicator={false}
-        scrollEventThrottle={64} onScroll={event => setMedia(Math.max(0, Math.min(product.images.length - 1, Math.round(event.nativeEvent.contentOffset.x / width))))} accessibilityLabel={`${product.title} images`}>
-        {product.images.map((source, index) => <View key={index} style={{ width, height: mediaHeight, padding: 14 }}>
-          <PreviewImage source={source} contentFit="cover" style={{ flex: 1, borderRadius: 16 }} />
+  const context = offerPosition ? `Seller ${offerPosition}/${offerCount} · demo item`
+    : kind === 'similar' ? 'Similar product' : kind === 'explore' ? 'More to discover' : 'Sample showcase';
+  return <View style={{width, height, backgroundColor: '#F5F0F2'}} testID={`preview-discovery-${product.id}`}>
+    <View style={{width, height: mediaHeight, backgroundColor: product.color}}>
+      <ScrollView horizontal pagingEnabled directionalLockEnabled nestedScrollEnabled
+        showsHorizontalScrollIndicator={false} scrollEventThrottle={64}
+        onScroll={event => setMedia(Math.max(0, Math.min(product.images.length - 1, Math.round(event.nativeEvent.contentOffset.x / width))))}
+        accessibilityLabel={`${product.title} panoramic photos`}>
+        {product.images.map((source, photoIndex) => <View key={photoIndex} style={{width, height: mediaHeight}}>
+          <PreviewImage source={source} contentFit="cover" style={{width, height: mediaHeight}}
+            accessibilityLabel={`${product.title}, photo ${photoIndex + 1}`}/>
         </View>)}
       </ScrollView>
-      <View pointerEvents="none" style={s.imageCount}><Text style={s.whiteSmall}>{media + 1}/{product.images.length}</Text></View>
-      {product.live ? <Pressable accessibilityRole="button" accessibilityLabel={`Open live preview for ${product.title}`} onPress={() => onLive(product.id)} style={s.liveChip}><MaterialCommunityIcons name="broadcast" size={14} color="#fff" /><Text style={s.whiteSmall}>Live preview</Text></Pressable> : null}
+      {product.live ? <Pressable accessibilityRole="button"
+        accessibilityLabel={`Open live preview for ${product.title}`}
+        onPress={() => onLive(product.id)} style={s.panoramaLive}>
+        <MaterialCommunityIcons name="broadcast" size={14} color="#fff"/><Text style={s.whiteSmall}>LIVE</Text>
+      </Pressable> : null}
+      <View pointerEvents="none" style={s.panoramaProgress}>
+        {product.images.map((_, photoIndex) => <View key={photoIndex}
+          style={[s.panoramaProgressSegment, photoIndex === media && s.panoramaProgressSelected]}/>)}
+      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Explore related items for ${product.title}`}
+        onPress={() => onCompareOffers(product.id)} style={s.relatedSearch}>
+        <MaterialCommunityIcons name="magnify" size={16} color="#fff"/>
+        <Text numberOfLines={1} style={s.relatedSearchText}>Explore related products</Text>
+        <MaterialCommunityIcons name="chevron-right" size={17} color="#fff"/>
+      </Pressable>
     </View>
-    <View style={s.discoveryInfo}>
-      <View style={s.row}><Text style={s.eyebrow}>{offerPosition ? `Seller ${offerPosition}/${offerCount} · same demo item` : kind === 'similar' ? 'Similar product · sample' : kind === 'explore' ? 'More to discover · sample' : product.sourceLabel}</Text><Text style={s.muted}>Sample listing</Text></View>
-      <Text numberOfLines={2} style={s.discoveryTitle}>{product.title}</Text>
-      <View style={s.row}><View style={s.priceRow}><Text style={s.price}>{formatPreviewPrice(product.price)}</Text>{product.originalPrice ? <Text style={s.oldPrice}>{formatPreviewPrice(product.originalPrice)}</Text> : null}</View><Pressable accessibilityRole="button" accessibilityLabel={`Visit ${product.sellerName} demo shop`} onPress={() => onShop(product.sellerId)} style={s.sellerShortcut}><Text numberOfLines={1} style={s.sellerShortcutText}>{product.sellerName}</Text><MaterialCommunityIcons name="chevron-right" color="#716A73" size={14}/></Pressable></View>
-      <View style={[s.row, { marginTop: 12 }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel={saved ? `Unsave ${product.title}` : `Save ${product.title}`} onPress={() => onToggleFavorite(product.id)} style={s.save}><MaterialCommunityIcons name={saved ? 'heart' : 'heart-outline'} size={23} color="#BF008E" /><Text style={s.small}>{saved ? 'Saved' : 'Save'}</Text></Pressable>
-        <Pressable testID="preview-discovery-detail" accessibilityRole="button" onPress={() => onProduct(product.id)} style={s.primary}><Text style={s.primaryText}>View product</Text><MaterialCommunityIcons name="arrow-top-right" size={18} color="#fff" /></Pressable>
+    <View style={[s.panoramaInfo, {height: detailHeight}]}>
+      <View style={s.panoramaSummary}>
+        <PreviewImage source={product.images[0]} style={s.panoramaThumb}/>
+        <View style={s.panoramaIdentity}>
+          <View style={s.panoramaPriceRow}>
+            <Text style={s.panoramaPrice}>{formatPreviewPrice(product.price)}</Text>
+            {product.originalPrice && product.originalPrice > product.price ?
+              <Text numberOfLines={1} style={s.panoramaOldPrice}>{formatPreviewPrice(product.originalPrice)}</Text> : null}
+            <Text numberOfLines={1} style={s.panoramaCategory}>{context}</Text>
+          </View>
+          <Text numberOfLines={1} style={s.panoramaTitle}>{product.title}</Text>
+        </View>
+        <Pressable testID="preview-discovery-detail" accessibilityRole="button"
+          accessibilityLabel={`View product details for ${product.title}`} onPress={() => onProduct(product.id)}
+          style={s.panoramaDetails}><Text style={s.panoramaDetailsText}>Details</Text>
+          <MaterialCommunityIcons name="chevron-right" color="#BF008E" size={17}/></Pressable>
+      </View>
+      <View style={s.panoramaActions}>
+        <Pressable testID="preview-discovery-message" accessibilityRole="button"
+          accessibilityLabel={`Message ${product.sellerName} about ${product.title}`}
+          onPress={() => onMessage(product.id)} style={s.panoramaActionIcon}>
+          <MaterialCommunityIcons name="message-outline" size={23} color="#4A324B"/>
+          <Text style={s.panoramaActionLabel}>Message</Text>
+        </Pressable>
+        <Pressable testID="preview-discovery-save" accessibilityRole="button"
+          accessibilityLabel={saved ? `Unsave ${product.title}` : `Save ${product.title}`}
+          aria-pressed={saved} accessibilityState={{selected: saved}}
+          onPress={() => onToggleFavorite(product.id)} style={s.panoramaActionIcon}>
+          <MaterialCommunityIcons name={saved ? 'star' : 'star-outline'} size={25}
+            color={saved ? '#BF008E' : '#4A324B'}/>
+          <Text style={s.panoramaActionLabel}>{saved ? 'Saved' : 'Save'}</Text>
+        </Pressable>
+        <Pressable testID="preview-discovery-add" accessibilityRole="button"
+          accessibilityLabel={`Add ${product.title} to preview cart`}
+          onPress={() => onQuickAdd(product.id)} style={s.panoramaAdd}>
+          <Text style={s.panoramaButtonText}>Add to cart</Text>
+        </Pressable>
+        <Pressable testID="preview-discovery-buy" accessibilityRole="button"
+          accessibilityLabel={`Buy ${product.title} in checkout preview`}
+          onPress={() => onQuickBuy(product.id)} style={s.panoramaBuy}>
+          <Text style={s.panoramaButtonText}>Buy now</Text>
+        </Pressable>
       </View>
     </View>
+    <View style={s.panoramaBetween}/>
   </View>;
 }
 
 export function PreviewDiscoveryScreen({
   initialProductId, mode = 'showcase', favorites, followedSellerIds, cartCount,
-  onBack, onProduct, onShop, onCart, onToggleFavorite, onToggleFollow, onCompareOffers, onLive,
+  onBack, onProduct, onShop, onCart, onMessage, onExitHome, onQuickAdd, onQuickBuy,
+  onToggleFavorite, onToggleFollow, onCompareOffers, onLive,
 }: DiscoveryProps) {
   const {width} = useWindowDimensions();
-  const insets = useSafeAreaInsets();
   const [pageHeight, setPageHeight] = useState(0);
   const [batches, setBatches] = useState(1);
   const [menuSection, setMenuSection] = useState<MerchantMenuSection>(null);
-  const entries = useMemo(() => getPreviewImmersiveEntries(initialProductId, mode, batches), [initialProductId, mode, batches]);
+  const entries = useMemo(() => getPreviewImmersiveEntries(initialProductId, mode, batches),
+    [initialProductId, mode, batches]);
   const initialIndex = Math.max(0, entries.findIndex(entry => entry.product.id === initialProductId));
   const [index, setIndex] = useState(initialIndex);
   const listRef = useRef<FlatList<PreviewImmersiveEntry>>(null);
   const lastEndLength = useRef(0);
   const active = entries[Math.min(index, entries.length - 1)] ?? entries[0];
   const activeProduct = active.product;
-  const sellerEntries = mode === 'offers' ? entries.filter(entry => entry.kind === 'seller') : [];
   const followed = followedSellerIds.includes(activeProduct.sellerId);
+  const panorama = useMemo(() => getPreviewPanoramaLayout(pageHeight), [pageHeight]);
   const closeOverlay = useCallback(() => {
     if (!menuSection) return false;
     setMenuSection(null);
@@ -84,51 +152,49 @@ export function PreviewDiscoveryScreen({
     lastEndLength.current = entries.length;
     setBatches(previous => previous + 1);
   }, [entries.length]);
-  const context = active.kind === 'seller' ? 'Same demo item' : active.kind === 'similar'
-    ? 'Similar product' : active.kind === 'explore' ? 'More to discover' : 'Showcase';
+  const context = active.kind === 'seller' ? 'Same demo item'
+    : active.kind === 'similar' ? 'Similar product'
+    : active.kind === 'explore' ? 'More to discover' : 'Showcase';
   return <View style={s.screen} testID={mode === 'offers' ? 'preview-merchant-offers-screen' : 'preview-discovery-screen'}>
-    <PreviewMerchantHeader product={activeProduct} context={context} following={followed} cartCount={cartCount}
-      menuOpen={!!menuSection} onBack={back} onCart={onCart} onMore={() => setMenuSection(value => value ? null : 'options')}
-      onFollow={() => onToggleFollow(activeProduct.sellerId)} onShop={() => onShop(activeProduct.sellerId)} />
-    <View style={s.hintRow}>
-      <Text numberOfLines={1} style={s.muted}>{active.kind === 'seller'
-        ? 'Compare sellers · similar products follow'
-        : active.kind === 'similar' ? 'Similar items · keep scrolling'
-        : 'Swipe up for more · swipe across for photos'}</Text>
-      <Text style={s.previewLabel}>Demo</Text>
-    </View>
-    {mode === 'offers' ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.offerRail}
-      contentContainerStyle={s.offerRailContent} accessibilityLabel="Compare sample seller prices">
-      {sellerEntries.map((entry, sellerIndex) => <Pressable key={entry.key} testID={`preview-merchant-tab-${entry.product.id}`}
-        accessibilityRole="button" accessibilityLabel={`${entry.product.sellerName}, ${formatPreviewPrice(entry.product.price)}`}
-        aria-pressed={index === sellerIndex} accessibilityState={{selected: index === sellerIndex}}
-        onPress={() => {setIndex(sellerIndex); listRef.current?.scrollToIndex({index: sellerIndex, animated: true});}}
-        style={[s.offerChip, index === sellerIndex && s.offerChipActive]}>
-        <Text numberOfLines={1} style={s.offerName}>{entry.product.sellerName}</Text>
-        <Text numberOfLines={1} style={s.offerPrice}>{formatPreviewPrice(entry.product.price)}</Text>
-      </Pressable>)}
-    </ScrollView> : null}
-    <View style={{flex: 1}} onLayout={event => setPageHeight(Math.round(event.nativeEvent.layout.height))}>
-      {pageHeight > 0 && entries.length ? <FlatList ref={listRef} key={`${mode}:${width}:${pageHeight}`}
+    <View style={{flex: 1}} onLayout={event => {
+      const next = Math.round(event.nativeEvent.layout.height);
+      if (next > 0) setPageHeight(next);
+    }}>
+      {pageHeight > 0 && entries.length ? <FlatList ref={listRef}
+        key={`${mode}:${width}:${pageHeight}`}
         data={entries} keyExtractor={entry => entry.key} extraData={favorites}
         initialScrollIndex={initialIndex}
-        getItemLayout={(_, itemIndex) => ({length: pageHeight, offset: pageHeight * itemIndex, index: itemIndex})}
-        pagingEnabled directionalLockEnabled nestedScrollEnabled decelerationRate="fast"
+        getItemLayout={(_, itemIndex) => ({
+          length: panorama.entryHeight, offset: panorama.entryHeight * itemIndex, index: itemIndex,
+        })}
+        snapToInterval={panorama.entryHeight} snapToAlignment="start"
+        decelerationRate="fast" directionalLockEnabled nestedScrollEnabled
         windowSize={5} initialNumToRender={2} maxToRenderPerBatch={4}
-        showsVerticalScrollIndicator={false} onEndReachedThreshold={2} onEndReached={extendFeed}
+        showsVerticalScrollIndicator={false}
+        onEndReachedThreshold={2} onEndReached={extendFeed}
         scrollEventThrottle={64}
-        onScroll={event => setIndex(Math.max(0, Math.min(entries.length - 1, Math.round(event.nativeEvent.contentOffset.y / pageHeight))))}
-        renderItem={({item}) => <DiscoveryPage product={item.product} kind={item.kind} width={width} height={pageHeight}
-          saved={favorites.includes(item.product.id)} onProduct={onProduct} onShop={onShop}
-          onToggleFavorite={onToggleFavorite} onLive={onLive}
+        onScroll={event => setIndex(Math.max(0, Math.min(entries.length - 1,
+          Math.round(event.nativeEvent.contentOffset.y / panorama.entryHeight))))}
+        renderItem={({item}) => <DiscoveryPage product={item.product} kind={item.kind}
+          width={width} height={panorama.entryHeight} mediaHeight={panorama.mediaHeight}
+          detailHeight={panorama.detailHeight} saved={favorites.includes(item.product.id)}
+          onProduct={onProduct} onMessage={onMessage} onQuickAdd={onQuickAdd} onQuickBuy={onQuickBuy}
+          onToggleFavorite={onToggleFavorite} onLive={onLive} onCompareOffers={onCompareOffers}
           offerPosition={item.sellerPosition} offerCount={item.sellerCount}/>} /> : null}
     </View>
-    <View style={{height: Math.max(insets.bottom, 8), backgroundColor: '#fff'}}/>
+    <PreviewMerchantHeader product={activeProduct} context={context} following={followed} cartCount={cartCount}
+      menuOpen={!!menuSection} onBack={back} onCart={onCart}
+      onMore={() => setMenuSection(value => value ? null : 'options')}
+      onFollow={() => onToggleFollow(activeProduct.sellerId)}
+      onShop={() => onShop(activeProduct.sellerId)}/>
     <PreviewMerchantMenu section={menuSection} product={activeProduct} kind={active.kind}
       following={followed} saved={favorites.includes(activeProduct.id)}
       onClose={() => setMenuSection(null)} onSection={setMenuSection}
-      onShop={() => onShop(activeProduct.sellerId)} onFollow={() => onToggleFollow(activeProduct.sellerId)}
-      onSave={() => onToggleFavorite(activeProduct.id)} onCompare={() => onCompareOffers(activeProduct.id)}/>
+      onShop={() => onShop(activeProduct.sellerId)}
+      onFollow={() => onToggleFollow(activeProduct.sellerId)}
+      onSave={() => onToggleFavorite(activeProduct.id)}
+      onCompare={() => onCompareOffers(activeProduct.id)}
+      onMessage={() => onMessage(activeProduct.id)} onCart={onCart} onExitHome={onExitHome}/>
   </View>;
 }
 
@@ -194,24 +260,44 @@ export function PreviewStoryScreen({ storyId, onBack, onProduct }: { storyId: st
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#fff' }, row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  hintRow: { minHeight: 34, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
-  muted: { color: '#716A73', fontSize: 11, flexShrink: 1 }, previewLabel: { color: '#8F337A', fontSize: 10, fontWeight: '600' },
-  imageCount: { position: 'absolute', right: 25, bottom: 25, borderRadius: 14, backgroundColor: '#241523B3', paddingHorizontal: 10, paddingVertical: 5 },
-  whiteSmall: { color: '#fff', fontSize: 11, fontWeight: '600' }, liveChip: { position: 'absolute', top: 25, left: 25, flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 7, backgroundColor: '#BF008E' },
-  offerRail: {maxHeight: 67, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#EDE5E9'},
-  offerRailContent: {paddingHorizontal: 12, paddingVertical: 6, gap: 8, alignItems: 'center'},
-  offerChip: {minWidth: 108, maxWidth: 154, borderWidth: 1, borderColor: 'transparent', backgroundColor: '#F8F2F7', borderRadius: 8, paddingHorizontal: 9, paddingVertical: 5},
-  offerChipActive: {borderColor: '#BF008E', backgroundColor: '#FBEAF0'},
-  offerName: {fontSize: 10, color: '#4C414C', fontWeight: '500'},
-  offerPrice: {fontSize: 12, color: '#BF008E', fontWeight: '600'},
-  sellerShortcut: {flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 2, maxWidth: '43%', minHeight: 44},
-  sellerShortcutText: {fontSize: 11, color: '#716A73', flexShrink: 1},
-  discoveryInfo: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 14 }, eyebrow: { color: '#8F337A', fontSize: 10, letterSpacing: 1.2, fontWeight: '700' },
-  discoveryTitle: { color: '#29212A', fontSize: 20, lineHeight: 26, fontWeight: '600', marginVertical: 9 }, priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
-  price: { color: '#BF008E', fontSize: 22, fontWeight: '600' }, oldPrice: { color: '#8F8790', textDecorationLine: 'line-through', fontSize: 12 },
-  save: { minHeight: 44, minWidth: 64, flexDirection: 'row', alignItems: 'center', gap: 6 }, small: { color: '#3A303B', fontSize: 13, lineHeight: 19 },
-  primary: { minHeight: 45, flex: 1, borderRadius: 12, backgroundColor: '#BF008E', flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, marginLeft: 20 }, primaryText: { color: '#fff', fontSize: 14, fontWeight: '600' },
-  liveScreen: { flex: 1, backgroundColor: '#241D28' }, liveTop: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 }, hostAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#483148', alignItems: 'center', justifyContent: 'center' },
+  muted: {color: '#716A73', fontSize: 11, flexShrink: 1},
+  previewLabel: {color: '#8F337A', fontSize: 10, fontWeight: '600'},
+  whiteSmall: {color: '#fff', fontSize: 11, fontWeight: '600'},
+  panoramaProgress: {position: 'absolute', left: 14, right: 14, bottom: 37,
+    flexDirection: 'row', gap: 4},
+  panoramaProgressSegment: {flex: 1, height: 2, backgroundColor: 'rgba(255,255,255,0.48)'},
+  panoramaProgressSelected: {backgroundColor: '#fff'},
+  panoramaLive: {position: 'absolute', left: 15, top: 90, backgroundColor: '#BF008E',
+    borderRadius: 7, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9,
+    paddingVertical: 6},
+  relatedSearch: {position: 'absolute', bottom: 0, left: 0, right: 0, minHeight: 34,
+    backgroundColor: 'rgba(36,18,34,0.46)', paddingHorizontal: 15, flexDirection: 'row',
+    alignItems: 'center', gap: 7},
+  relatedSearchText: {fontSize: 11, color: '#fff', flex: 1},
+  panoramaInfo: {backgroundColor: '#fff', borderTopLeftRadius: 10, borderTopRightRadius: 10,
+    paddingHorizontal: 10, paddingTop: 9, justifyContent: 'space-between'},
+  panoramaSummary: {flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 51},
+  panoramaThumb: {width: 47, height: 47, borderRadius: 6},
+  panoramaIdentity: {flex: 1, minWidth: 0, gap: 4},
+  panoramaPriceRow: {flexDirection: 'row', alignItems: 'baseline', gap: 6, minWidth: 0},
+  panoramaPrice: {fontSize: 18, lineHeight: 22, color: '#BF008E', fontWeight: '700'},
+  panoramaOldPrice: {fontSize: 9, color: '#928795', textDecorationLine: 'line-through', flexShrink: 1},
+  panoramaCategory: {fontSize: 9, color: '#817183', flexShrink: 1},
+  panoramaTitle: {fontSize: 12, lineHeight: 16, color: '#352638', fontWeight: '600'},
+  panoramaDetails: {minWidth: 46, minHeight: 44, alignItems: 'center', justifyContent: 'center',
+    flexDirection: 'row', gap: 0},
+  panoramaDetailsText: {fontSize: 11, fontWeight: '600', color: '#BF008E'},
+  panoramaActions: {minHeight: 55, flexDirection: 'row', alignItems: 'center', gap: 5,
+    paddingTop: 4, paddingBottom: 8},
+  panoramaActionIcon: {width: 48, minHeight: 47, justifyContent: 'center', alignItems: 'center'},
+  panoramaActionLabel: {fontSize: 9, marginTop: 2, color: '#57455A'},
+  panoramaAdd: {backgroundColor: '#D6A44D', flex: 1, minHeight: 43, borderTopLeftRadius: 9,
+    borderBottomLeftRadius: 9, justifyContent: 'center', alignItems: 'center'},
+  panoramaBuy: {backgroundColor: '#BF008E', flex: 1, minHeight: 43, borderTopRightRadius: 9,
+    borderBottomRightRadius: 9, justifyContent: 'center', alignItems: 'center'},
+  panoramaButtonText: {fontSize: 12, fontWeight: '600', color: '#fff'},
+  panoramaBetween: {height: 8, backgroundColor: '#211B21'},
+    liveScreen: { flex: 1, backgroundColor: '#241D28' }, liveTop: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 }, hostAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#483148', alignItems: 'center', justifyContent: 'center' },
   liveHost: { color: '#fff', fontSize: 13, lineHeight: 18, fontWeight: '500' }, liveSub: { color: '#D2C7D5', fontSize: 10, lineHeight: 16, flexShrink: 1 },
   liveCircle: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#241D2877', alignItems: 'center', justifyContent: 'center' },
   liveStage: { flex: 1, minHeight: 160, marginHorizontal: 12, borderRadius: 16, overflow: 'hidden' }, posterShade: { ...StyleSheet.absoluteFill, backgroundColor: '#150A1728' },

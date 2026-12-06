@@ -269,8 +269,10 @@ test('Home taps open scoped seller offers while the bottom tab keeps the global 
   assert.match(journey, /mode=\{route\.mode \?\? 'showcase'\}/);
   assert.match(journey, /onProduct=\{route\.sellerId \? model\.openProduct : model\.compareOffers\}/);
   assert.match(media, /getPreviewImmersiveEntries\(initialProductId, mode, batches\)/);
-  assert.match(media, /listRef\.current\?\.scrollToIndex/);
-  assert.match(media, /Visit \$\{product\.sellerName\} demo shop/);
+  assert.match(media, /snapToInterval=\{panorama\.entryHeight\}/);
+  assert.match(media, /onEndReached=\{extendFeed\}/);
+  assert.doesNotMatch(media, /style=\{s\.offerRail\}|style=\{s\.hintRow\}/);
+  assert.match(source('src/screens/Main/home/discovery/PreviewMerchantControls.tsx'), /Visit \$\{product\.sellerName\} sample shop/);
   assert.match(pdp, /testID="preview-compare-sellers"/);
   assert.match(pdp, /actions\.onCompareOffers\(product\.id\)/);
 });
@@ -320,12 +322,81 @@ test('merchant header and expanded more-options menu are local preview controls'
   assert.match(controls, /Compare sellers/);
   assert.match(controls, /Report listing/);
   assert.match(controls, /No report has been sent/);
-  assert.match(controls, /Nothing has been copied, sent or posted/);
+  assert.match(controls, /No link was copied, and no messages were sent/);
+  assert.match(controls, /testID="preview-share-cancel"/);
+  assert.match(controls, /Share to/);
+  assert.match(controls, /Share shortcuts and sample recipients/);
+  assert.match(controls, /Navigation shortcuts/);
+  assert.match(controls, /Additional utilities/);
+  assert.match(controls, /style=\{s\.overlay\}/);
+  assert.match(controls, /justifyContent: 'flex-end'/);
+  assert.match(controls, /paddingTop: insets\.top/);
+  assert.match(controls, /headerSpacer/);
   assert.doesNotMatch(controls, /wechat|weixin/i);
   assert.match(media, /usePreviewOverlayBack\(closeOverlay\)/);
   assert.match(media, /followedSellerIds\.includes\(activeProduct\.sellerId\)/);
   assert.match(media, /onToggleFollow\(activeProduct\.sellerId\)/);
   assert.match(media, /onCart=\{onCart\}/);
+});
+
+
+test('panoramic immersive layout shows the next product and has no seller selection strip', () => {
+  const feed = load('previewImmersiveFeed');
+  for (const viewport of [600, 760, 844, 1108]) {
+    const geometry = feed.getPreviewPanoramaLayout(viewport);
+    assert.ok(geometry.entryHeight < viewport, 'The following product should peek into view');
+    assert.ok(geometry.peekHeight >= 30, 'The next product is visibly present');
+    assert.ok(geometry.mediaHeight > geometry.detailHeight * 2, 'Large product media dominates');
+    assert.equal(geometry.mediaHeight + geometry.detailHeight + 8, geometry.entryHeight);
+  }
+  const source = fs.readFileSync(path.join(directory, 'PreviewMediaScreens.tsx'), 'utf8');
+  assert.match(source, /style=\{\{width, height: mediaHeight\}\}/);
+  assert.match(source, /<PreviewImage source=\{source\} contentFit="cover" style=\{\{width, height: mediaHeight\}\}/);
+  assert.match(source, /snapToInterval=\{panorama\.entryHeight\}/);
+  assert.match(source, /Math\.round\(event\.nativeEvent\.contentOffset\.y \/ panorama\.entryHeight\)/);
+  assert.match(source, /panoramaProgressSegment/);
+  assert.doesNotMatch(source, /preview-merchant-tab-|offerRailContent|offerChipActive|s\.hintRow/);
+  const header = fs.readFileSync(path.join(directory, 'PreviewMerchantControls.tsx'), 'utf8');
+  assert.match(header, /identity: \{flexShrink: 1/);
+  assert.match(header, /headerSpacer: \{flex: 1/);
+  assert.match(header, /position: 'absolute', top: 0, left: 0, right: 0/);
+});
+
+test('immersive product cards keep Message, Save, Cart and Buy bound to the shown listing', () => {
+  const media = fs.readFileSync(path.join(directory, 'PreviewMediaScreens.tsx'), 'utf8');
+  const journey = fs.readFileSync(path.join(directory, 'HomePreviewJourney.tsx'), 'utf8');
+  const chat = fs.readFileSync(path.join(directory, 'PreviewSellerChatScreen.tsx'), 'utf8');
+  assert.match(media, /testID="preview-discovery-message"/);
+  assert.match(media, /onPress=\{\(\) => onMessage\(product\.id\)\}/);
+  assert.match(media, /testID="preview-discovery-save"/);
+  assert.match(media, /onPress=\{\(\) => onToggleFavorite\(product\.id\)\}/);
+  assert.match(media, /testID="preview-discovery-add"/);
+  assert.match(media, /onPress=\{\(\) => onQuickAdd\(product\.id\)\}/);
+  assert.match(media, /testID="preview-discovery-buy"/);
+  assert.match(media, /onPress=\{\(\) => onQuickBuy\(product\.id\)\}/);
+  assert.match(journey, /onQuickAdd=\{\(id\) => model\.add\(id, model\.selectionFor\(id\)\)\}/);
+  assert.match(journey, /onQuickBuy=\{\(id\) => model\.buy\(id, model\.selectionFor\(id\)\)\}/);
+  assert.match(journey, /case 'chat':/);
+  assert.match(chat, /Preview only — your message was not sent/);
+  assert.match(chat, /testID="preview-chat-draft"/);
+  assert.match(chat, /testID="preview-chat-send"/);
+  const host = controllerHarness();
+  let model = host.render();
+  const offer = catalog.getPreviewSellerOffers(products[0].id)[1];
+  model.compareOffers(products[0].id); model = host.render();
+  model.openChat(offer.id); model = host.render();
+  assert.equal(model.routes.at(-1).type, 'chat');
+  assert.equal(model.routes.at(-1).productId, offer.id);
+  model.pop(); model = host.render();
+  assert.equal(model.routes.at(-1).type, 'discovery');
+  model.add(offer.id, model.selectionFor(offer.id)); model = host.render();
+  assert.equal(model.cart.length, 1);
+  assert.equal(model.cart[0].productId, offer.id);
+  model.buy(offer.id, model.selectionFor(offer.id)); model = host.render();
+  assert.equal(model.routes.at(-1).type, 'checkout');
+  assert.equal(model.routes.at(-1).lines[0].productId, offer.id);
+  model.pop(); model = host.render();
+  assert.equal(model.routes.at(-1).type, 'discovery');
 });
 
 test('Follow only changes local merchant state and resets across account/market scopes', () => {

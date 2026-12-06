@@ -14,6 +14,21 @@ export type PreviewImmersiveEntry = Readonly<{
 const RECOMMENDATION_BATCH_SIZE = 12;
 
 /**
+ * The visible preview intentionally shows the start of the NEXT product,
+ * matching the original full-bleed Taobao image-led browse sequence.
+ * The content is a compact merchandise dock; it does not own a second scroll.
+ */
+export function getPreviewPanoramaLayout(viewportHeight: number): {
+  entryHeight: number; mediaHeight: number; detailHeight: number; peekHeight: number;
+} {
+  const viewport = Math.max(220, Math.floor(Number.isFinite(viewportHeight) ? viewportHeight : 760));
+  const entryHeight = Math.round(viewport * 0.88);
+  const detailHeight = Math.min(174, Math.max(100, Math.round(viewport * 0.17)));
+  const mediaHeight = entryHeight - detailHeight - 8;
+  return {entryHeight, mediaHeight, detailHeight, peekHeight: viewport - entryHeight};
+}
+
+/**
  * Local-only, appendable discovery data. The first rows preserve the original
  * product/seller identity; later suggestions are explicitly labelled and
  * reuse fixtures as needed. Not a verified product-matching or ranking API.

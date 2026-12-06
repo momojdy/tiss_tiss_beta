@@ -1,10 +1,10 @@
 import React from 'react';
-import {Pressable, StyleSheet, Text, View, useWindowDimensions} from 'react-native';
+import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {type PreviewProduct} from './previewTypes';
 
-export type MerchantMenuSection = 'options' | 'why' | 'share' | 'report' | null;
+export type MerchantMenuSection = 'options' | 'why' | 'share' | 'poster' | 'account' | 'orders' | 'history' | 'saved' | 'support' | 'feedback' | 'report' | 'audio' | null;
 
 export function PreviewMerchantHeader({product, context, following, cartCount, menuOpen, onBack, onShop, onFollow, onCart, onMore}: {
   product: PreviewProduct;
@@ -19,38 +19,36 @@ export function PreviewMerchantHeader({product, context, following, cartCount, m
   onMore: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  return <View testID="preview-merchant-header" style={[s.header, {height: 54 + insets.top, paddingTop: insets.top}]}>
-    <Pressable testID="preview-immersive-back" accessibilityRole="button" accessibilityLabel="Go back" onPress={onBack} style={s.iconButton}>
-      <MaterialCommunityIcons name="chevron-left" size={26} color="#352638"/>
-    </Pressable>
-    <Pressable testID="preview-merchant-profile" accessibilityRole="button" accessibilityLabel={`Visit ${product.sellerName} sample shop`}
+  return <View testID="preview-merchant-header" style={[s.header, {height: insets.top + 54, paddingTop: insets.top}]}>
+    <Pressable testID="preview-immersive-back" accessibilityRole="button" accessibilityLabel="Go back"
+      onPress={onBack} style={s.headerIcon}><MaterialCommunityIcons name="chevron-left" color="#fff" size={26}/></Pressable>
+    <Pressable testID="preview-merchant-profile" accessibilityRole="button" accessibilityLabel={`Visit ${product.sellerName} sample shop. ${context}`}
       onPress={onShop} style={s.identity}>
       <View style={s.avatar}><Text style={s.avatarText}>{product.sellerName.slice(0, 1)}</Text></View>
-      <View style={s.identityText}>
-        <Text numberOfLines={1} style={s.sellerName}>{product.sellerName}</Text>
-        <Text numberOfLines={1} style={s.context}>{context}</Text>
-      </View>
+      <Text numberOfLines={1} style={s.sellerName}>{product.sellerName}</Text>
     </Pressable>
     <Pressable testID="preview-merchant-follow" accessibilityRole="button"
       accessibilityLabel={`${following ? 'Unfollow' : 'Follow'} ${product.sellerName} (preview)`}
-      aria-pressed={following} accessibilityState={{selected: following}}
-      onPress={onFollow} style={[s.followButton, following && s.following]}>
+      aria-pressed={following} accessibilityState={{selected: following}} onPress={onFollow}
+      style={[s.followButton, following && s.following]}>
       <Text style={s.followText}>{following ? 'Following' : '+ Follow'}</Text>
     </Pressable>
-    <Pressable testID="preview-discovery-cart" accessibilityRole="button" accessibilityLabel={`Preview cart, ${cartCount} items`}
-      onPress={onCart} style={s.iconButton}>
-      <MaterialCommunityIcons name="cart-outline" size={22} color="#352638"/>
+    <View style={s.headerSpacer}/>
+    <Pressable testID="preview-discovery-cart" accessibilityRole="button"
+      accessibilityLabel={`Preview cart, ${cartCount} items`} onPress={onCart} style={s.headerIcon}>
+      <MaterialCommunityIcons name="cart-outline" color="#fff" size={24}/>
       {cartCount > 0 ? <View style={s.count}><Text style={s.countText}>{cartCount > 99 ? '99+' : cartCount}</Text></View> : null}
     </Pressable>
     <Pressable testID="preview-discovery-more" accessibilityRole="button" accessibilityLabel="More product options"
-      aria-expanded={menuOpen} accessibilityState={{expanded: menuOpen}}
-      onPress={onMore} style={s.iconButton}>
-      <MaterialCommunityIcons name="dots-horizontal" size={25} color="#352638"/>
+      aria-expanded={menuOpen} accessibilityState={{expanded: menuOpen}} onPress={onMore} style={s.headerIcon}>
+      <MaterialCommunityIcons name="dots-horizontal" size={25} color="#fff"/>
     </Pressable>
   </View>;
 }
 
-export function PreviewMerchantMenu({section, product, kind, following, saved, onClose, onSection, onShop, onFollow, onSave, onCompare}: {
+export function PreviewMerchantMenu({section, product, kind, following, saved,
+  onClose, onSection, onShop, onFollow, onSave, onCompare, onMessage, onCart, onExitHome,
+}: {
   section: MerchantMenuSection;
   product: PreviewProduct;
   kind: 'seller' | 'similar' | 'showcase' | 'explore';
@@ -62,67 +60,140 @@ export function PreviewMerchantMenu({section, product, kind, following, saved, o
   onFollow: () => void;
   onSave: () => void;
   onCompare: () => void;
+  onMessage: () => void;
+  onCart: () => void;
+  onExitHome: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const {width} = useWindowDimensions();
   if (!section) return null;
-  const moreOption = (label: string, icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'], action: () => void) =>
-    <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={action} style={s.option}>
-      <MaterialCommunityIcons name={icon} size={17} color="#5F4A62"/>
-      <Text style={s.optionText}>{label}</Text>
-      <MaterialCommunityIcons name="chevron-right" size={14} color="#9A8B98"/>
-    </Pressable>;
-  const message = section === 'why' ? kind === 'seller'
-    ? 'This is a manually created demo merchant offer for the same sample item. No real merchant matching or inventory is connected.'
-    : kind === 'similar'
-      ? 'This is another demo product in the same category, not an identical SKU or seller offer.'
-      : 'The continuous feed reuses the local sample catalogue. No ranking or personalization service is connected.'
-    : section === 'share'
-      ? 'This is a visual preview. Nothing has been copied, sent or posted to another app.'
-      : 'This is a visual preview. No report has been sent to an administrator.';
-  const heading = section === 'why' ? 'About this recommendation'
-    : section === 'share' ? 'Share preview'
-    : section === 'report' ? 'Report preview' : 'More options';
+
+  const changePanel = (next: MerchantMenuSection) => onSection(next);
   const closeThen = (action: () => void) => {onClose(); action();};
+  const iconShortcut = (label: string, icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'],
+    action: () => void, highlighted = false) =>
+    <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={action}
+      style={s.shortcut} testID={`preview-utility-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
+      <View style={[s.shortcutIcon, highlighted && s.highlighted]}>
+        <MaterialCommunityIcons name={icon} color={highlighted ? '#fff' : '#4A3D4C'} size={23}/>
+      </View>
+      <Text numberOfLines={2} style={s.shortcutText}>{label}</Text>
+    </Pressable>;
+  const copyPreviewInfo = 'The design preview is not publicly shared. No link was copied, and no messages were sent.';
+  const info: Record<Exclude<MerchantMenuSection, null | 'options'>, {title: string; description: string}> = {
+    why: {title: 'Why this item?', description: kind === 'seller'
+      ? 'This is a deliberately cloned sample listing from another demo merchant. No real SKU-matching service is connected.'
+      : kind === 'similar' ? 'This sample product shares the previous product category. It is not claimed to be an identical SKU.'
+      : 'This continuous feed reuses sample products. No personalized recommendations or external search is connected.'},
+    share: {title: 'Share preview', description: copyPreviewInfo},
+    poster: {title: 'Save poster', description: 'Image export is not connected in this design preview. No image was saved.'},
+    account: {title: 'Account', description: 'Account navigation is represented here for layout review. The preview does not access account settings.'},
+    orders: {title: 'My orders', description: 'No orders are placed by this design preview. Existing commerce orders are not accessed.'},
+    history: {title: 'Browsing history', description: 'This is a local discovery preview. Permanent browsing history is not stored.'},
+    saved: {title: 'My saved items', description: 'Use the star beneath each product to save or unsave it in this local preview. No account favorites are modified.'},
+    support: {title: 'Official customer service', description: 'Official support is not connected in this preview. For the sample seller conversation, use Messages.'},
+    feedback: {title: 'Feedback', description: 'This preview does not submit feedback to an administrator.'},
+    report: {title: 'Report listing', description: 'This is a sample item. No report has been sent to a moderation system.'},
+    audio: {title: 'Sound control', description: 'The product preview contains still images and has no audio output to control.'},
+  };
+  const panel = section === 'options' ? null : info[section];
+
   return <View testID="preview-merchant-menu" style={s.overlay} accessibilityViewIsModal>
-    <Pressable accessibilityRole="button" accessibilityLabel="Dismiss more options" onPress={onClose} style={StyleSheet.absoluteFill}/>
-    <View role="dialog" accessibilityLabel={heading} style={[s.panel, {top: insets.top + 54, width: Math.min(width - 20, 280)}]}>
-      <Text style={s.heading}>{heading}</Text>
-      {section === 'options' ? <>
-        {moreOption('Visit seller shop', 'storefront-outline', () => closeThen(onShop))}
-        {moreOption(following ? 'Unfollow seller' : 'Follow seller', 'account-plus-outline', () => closeThen(onFollow))}
-        {moreOption(saved ? 'Remove saved item' : 'Save this item', saved ? 'heart' : 'heart-outline', () => closeThen(onSave))}
-        {kind !== 'seller' ? moreOption('Compare sellers', 'swap-horizontal', () => closeThen(onCompare)) : null}
-        {moreOption('Why this item?', 'information-outline', () => onSection('why'))}
-        {moreOption('Share item', 'share-variant-outline', () => onSection('share'))}
-        {moreOption('Report listing', 'flag-outline', () => onSection('report'))}
+    <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button"
+      accessibilityLabel="Dismiss share options" onPress={onClose}/>
+    <View role="dialog" accessibilityLabel={panel ? panel.title : 'Share and more options'}
+      style={[s.sheet, {paddingBottom: Math.max(insets.bottom + 8, 18)}]}>
+      {panel ? <>
+        <Text style={s.heading}>{panel.title}</Text>
+        <Text style={s.description}>{panel.description}</Text>
+        <Pressable accessibilityRole="button" onPress={() => changePanel('options')} style={s.inlineBack}>
+          <MaterialCommunityIcons name="arrow-left" size={17} color="#BF008E"/>
+          <Text style={s.inlineBackText}>Back to options</Text>
+        </Pressable>
       </> : <>
-        <Text style={s.description}>{message}</Text>
-        {moreOption('Back to options', 'arrow-left', () => onSection('options'))}
-        {moreOption('Close', 'close', onClose)}
+        <Text style={s.heading}>Share to</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}
+          contentContainerStyle={s.shortcutRow} accessibilityLabel="Share shortcuts and sample recipients">
+          {iconShortcut('Copy link', 'link-variant', () => changePanel('share'), true)}
+          {iconShortcut('Save poster', 'download-outline', () => changePanel('poster'), true)}
+          {['Sample A', 'Sample B', 'Sample C'].map((name, idx) =>
+            <Pressable key={name} accessibilityRole="button" accessibilityLabel={`Share with ${name} (demo)`}
+              onPress={() => changePanel('share')} style={s.shortcut}>
+              <View style={[s.demoRecipient, idx === 1 && s.demoRecipientAlt]}>
+                <Text style={s.recipientText}>{name.slice(-1)}</Text>
+              </View>
+              <Text numberOfLines={1} style={s.shortcutText}>{name}</Text>
+            </Pressable>)}
+        </ScrollView>
+        <View style={s.rule}/>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}
+          contentContainerStyle={s.shortcutRow} accessibilityLabel="Navigation shortcuts">
+          {iconShortcut('Messages', 'message-outline', () => closeThen(onMessage))}
+          {iconShortcut('Home', 'home-outline', () => closeThen(onExitHome))}
+          {iconShortcut('Me', 'account-outline', () => changePanel('account'))}
+          {iconShortcut('Cart', 'cart-outline', () => closeThen(onCart))}
+          {iconShortcut('Orders', 'clipboard-text-outline', () => changePanel('orders'))}
+        </ScrollView>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}
+          contentContainerStyle={s.shortcutRow} accessibilityLabel="Additional utilities">
+          {iconShortcut('History', 'history', () => changePanel('history'))}
+          {iconShortcut('Favorites', 'star-outline', () => changePanel('saved'))}
+          {iconShortcut('Customer service', 'headset', () => changePanel('support'))}
+          {iconShortcut('Feedback', 'comment-edit-outline', () => changePanel('feedback'))}
+          {iconShortcut('Report', 'flag-outline', () => changePanel('report'))}
+          {iconShortcut('Sound', 'volume-high', () => changePanel('audio'))}
+          {iconShortcut('Visit seller shop', 'storefront-outline', () => closeThen(onShop))}
+          {iconShortcut(following ? 'Unfollow' : 'Follow', 'account-plus-outline', () => closeThen(onFollow))}
+          {iconShortcut(saved ? 'Remove saved item' : 'Save this item', 'star-outline', () => closeThen(onSave))}
+          {kind !== 'seller' ? iconShortcut('Compare sellers', 'swap-horizontal', () => closeThen(onCompare)) : null}
+          {iconShortcut('Why this item?', 'information-outline', () => changePanel('why'))}
+        </ScrollView>
       </>}
+      <Pressable testID="preview-share-cancel" accessibilityRole="button" accessibilityLabel="Cancel"
+        onPress={onClose} style={s.cancel}><Text style={s.cancelText}>Cancel</Text></Pressable>
     </View>
   </View>;
 }
 
 const s = StyleSheet.create({
-  header: {backgroundColor: '#fff', flexDirection: 'row', gap: 3, alignItems: 'center', paddingHorizontal: 7, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#EDE5E9'},
-  iconButton: {width: 35, height: 44, justifyContent: 'center', alignItems: 'center'},
-  identity: {flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', height: 44, gap: 5},
-  avatar: {width: 27, height: 27, borderRadius: 14, backgroundColor: '#FBEAF0', justifyContent: 'center', alignItems: 'center'},
-  avatarText: {color: '#BF008E', fontWeight: '700', fontSize: 12},
-  identityText: {flex: 1, minWidth: 0},
-  sellerName: {fontSize: 12, color: '#352638', fontWeight: '600'},
-  context: {fontSize: 9, color: '#716A73'},
-  followButton: {minWidth: 57, minHeight: 28, borderRadius: 6, borderWidth: 1, borderColor: '#BF008E', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4},
-  following: {backgroundColor: '#FBEAF0'},
-  followText: {color: '#BF008E', fontSize: 9, fontWeight: '600'},
-  count: {position: 'absolute', right: 0, top: 2, minWidth: 14, height: 14, borderRadius: 7, backgroundColor: '#BF008E', paddingHorizontal: 2, alignItems: 'center', justifyContent: 'center'},
-  countText: {fontSize: 8, fontWeight: '700', color: '#fff'},
-  overlay: {...StyleSheet.absoluteFill, zIndex: 60, elevation: 10},
-  panel: {position: 'absolute', right: 9, backgroundColor: '#fff', borderWidth: StyleSheet.hairlineWidth, borderColor: '#EDE5E9', borderRadius: 10, paddingVertical: 10, shadowColor: '#352638', shadowRadius: 10, shadowOpacity: 0.16, shadowOffset: {width: 0, height: 5}, elevation: 12},
-  heading: {fontSize: 13, fontWeight: '600', color: '#352638', marginHorizontal: 14, marginBottom: 7},
-  option: {minHeight: 43, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 13},
-  optionText: {flex: 1, color: '#352638', fontSize: 12},
-  description: {fontSize: 12, lineHeight: 18, color: '#716A73', paddingHorizontal: 14, marginBottom: 8},
+  header: {position: 'absolute', top: 0, left: 0, right: 0, zIndex: 12, elevation: 8,
+    flexDirection: 'row', alignItems: 'center', paddingHorizontal: 7, gap: 4,
+    backgroundColor: 'rgba(38,22,37,0.28)'},
+  headerIcon: {width: 34, height: 44, alignItems: 'center', justifyContent: 'center'},
+  identity: {flexShrink: 1, minWidth: 65, maxWidth: 146, minHeight: 44,
+    flexDirection: 'row', alignItems: 'center', gap: 5},
+  avatar: {width: 27, height: 27, borderRadius: 14, backgroundColor: '#BF008E',
+    justifyContent: 'center', alignItems: 'center'},
+  avatarText: {fontSize: 12, fontWeight: '700', color: '#fff'},
+  sellerName: {fontSize: 12, lineHeight: 17, color: '#fff', fontWeight: '600', flexShrink: 1},
+  followButton: {minWidth: 55, minHeight: 29, paddingHorizontal: 5, alignItems: 'center',
+    justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: '#F5D8E9'},
+  following: {backgroundColor: 'rgba(191,0,142,0.55)'},
+  followText: {fontSize: 10, fontWeight: '600', color: '#fff'},
+  headerSpacer: {flex: 1, minWidth: 1},
+  count: {position: 'absolute', top: 2, right: 0, minWidth: 14, height: 14,
+    backgroundColor: '#BF008E', borderRadius: 7, paddingHorizontal: 2,
+    justifyContent: 'center', alignItems: 'center'},
+  countText: {color: '#fff', fontSize: 8, fontWeight: '700'},
+  overlay: {...StyleSheet.absoluteFill, zIndex: 60, elevation: 20, justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0,0,0,0.46)'},
+  sheet: {backgroundColor: '#F6F2F7', borderTopLeftRadius: 22, borderTopRightRadius: 22,
+    paddingTop: 15, maxHeight: '85%'},
+  heading: {fontSize: 13, fontWeight: '600', color: '#423946', marginHorizontal: 18, marginBottom: 10},
+  shortcutRow: {paddingHorizontal: 11, paddingBottom: 14, gap: 7, alignItems: 'flex-start'},
+  shortcut: {width: 70, alignItems: 'center', gap: 6},
+  shortcutIcon: {width: 42, height: 42, borderRadius: 21, backgroundColor: '#fff',
+    justifyContent: 'center', alignItems: 'center'},
+  highlighted: {backgroundColor: '#BF008E'},
+  shortcutText: {fontSize: 9.5, lineHeight: 12, color: '#716A73', textAlign: 'center'},
+  demoRecipient: {width: 42, height: 42, backgroundColor: '#E4C2D9', borderRadius: 21,
+    justifyContent: 'center', alignItems: 'center'},
+  demoRecipientAlt: {backgroundColor: '#EBD1A9'},
+  recipientText: {color: '#6A3658', fontSize: 15, fontWeight: '700'},
+  rule: {height: StyleSheet.hairlineWidth, backgroundColor: '#E2D9E4', marginHorizontal: 16, marginBottom: 12},
+  description: {fontSize: 13, lineHeight: 20, color: '#655867', marginHorizontal: 18, marginBottom: 14},
+  inlineBack: {minHeight: 42, flexDirection: 'row', gap: 6, alignItems: 'center', paddingHorizontal: 18},
+  inlineBackText: {fontSize: 12, color: '#BF008E'},
+  cancel: {height: 47, marginHorizontal: 12, marginTop: 4, borderRadius: 25,
+    justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff'},
+  cancelText: {fontWeight: '600', fontSize: 13, color: '#352638'},
 });

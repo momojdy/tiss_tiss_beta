@@ -68,6 +68,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const category = useCallback((name: string) => { push({ type: 'catalog', title: name === 'All' ? 'Selected for you' : name, category: name }); }, [push]);
   const openLive = useCallback((productId: string) => { if (getPreviewProduct(productId)?.live) push({ type: 'live', productId }); }, [push]);
   const openCart = useCallback(() => { push({ type: 'cart' }); }, [push]);
+  const openChat = useCallback((productId: string) => { if (getPreviewProduct(productId)) push({ type: 'chat', productId }); }, [push]);
   const story = useCallback((storyId: string) => { push({ type: 'story', storyId }); }, [push]);
   const toggleFavorite = useCallback((id: string) => {
     if (getPreviewProduct(id)) setFavorites(previous => togglePreviewFavorite(previous, id));
@@ -101,7 +102,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const toggleEnabled = useCallback(() => { close(); setEnabled(value => !value); }, [close]);
 
   return { enabled, toggleEnabled, routes, favorites, followedSellerIds, cart, history, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
-    openProduct, discover, compareOffers, openShop, search, searchResults, category, openLive, openCart, story, toggleFavorite, toggleFollow, select, add, buy,
+    openProduct, discover, compareOffers, openShop, search, searchResults, category, openLive, openCart, openChat, story, toggleFavorite, toggleFollow, select, add, buy,
     checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),
     selectionFor: (id: string, routeKey?: string) => {
       const route = routes.find(item => item.key === routeKey && item.type === 'product');

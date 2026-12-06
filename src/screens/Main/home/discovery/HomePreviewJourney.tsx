@@ -7,6 +7,7 @@ import { PreviewProductScreen } from './PreviewProductScreen';
 import { PreviewCatalogScreen, PreviewSearchScreen } from './PreviewBrowseScreens';
 import { PreviewCartScreen, PreviewCheckoutScreen } from './PreviewCommerceScreens';
 import { PreviewDiscoveryScreen, PreviewLiveScreen, PreviewStoryScreen } from './PreviewMediaScreens';
+import {PreviewSellerChatScreen} from './PreviewSellerChatScreen';
 import { PreviewBackProvider } from './PreviewNavigationContext';
 import type { PreviewRoute } from './previewTypes';
 import type { HomeDesignPreviewModel } from './useHomeDesignPreview';
@@ -48,7 +49,15 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
     case 'checkout': content = <PreviewCheckoutScreen lines={route.lines} onBack={model.pop} onFinish={model.finish} />; break;
     case 'discovery': content = <PreviewDiscoveryScreen initialProductId={route.productId} mode={route.mode ?? 'showcase'} favorites={model.favorites} followedSellerIds={model.followedSellerIds}
       onBack={model.pop} onProduct={model.openProduct} onShop={model.openShop} onCart={model.openCart} cartCount={model.cartCount} onToggleFavorite={model.toggleFavorite}
-      onToggleFollow={model.toggleFollow} onCompareOffers={model.compareOffers} onLive={model.openLive} />; break;
+      onToggleFollow={model.toggleFollow} onCompareOffers={model.compareOffers} onLive={model.openLive}
+      onMessage={model.openChat} onExitHome={model.close}
+      onQuickAdd={(id) => model.add(id, model.selectionFor(id))}
+      onQuickBuy={(id) => model.buy(id, model.selectionFor(id))} />; break;
+    case 'chat': {
+      const product = getPreviewProduct(route.productId);
+      if (product) content = <PreviewSellerChatScreen product={product} onBack={model.pop} onShop={model.openShop} onProduct={model.openProduct} />;
+      break;
+    }
     case 'live': content = <PreviewLiveScreen productId={route.productId} onBack={model.pop} onProduct={model.openProduct} />; break;
     case 'story': content = <PreviewStoryScreen storyId={route.storyId} onBack={model.pop} onProduct={model.openProduct} />; break;
   }
