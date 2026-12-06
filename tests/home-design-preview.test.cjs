@@ -86,6 +86,7 @@ test('browse-channel search opens an empty draft and Home product colors alterna
       const tile = tiles[tileIndex++];
       assert.equal(tile.props.product.id, product.id);
       assert.equal(tile.props.cardBackgroundColor, (row + column) % 2 === 0 ? '#FBEAF0' : '#FCEFD9');
+      assert.equal(typeof tile.props.onDiscover, 'function', 'Each Home product keeps its Showcase entry');
     }
   }
 });
@@ -93,10 +94,63 @@ test('browse-channel search opens an empty draft and Home product colors alterna
 test('Home card photo and text insets reveal original colors without affecting plain catalog tiles', () => {
   const source = fs.readFileSync(path.join(directory, 'PreviewPrimitives.tsx'), 'utf8');
   assert.match(source, /backedTileImage: \{position: 'absolute', top: 10, bottom: 10, left: 10, right: 10, borderRadius: 7\}/);
-  assert.match(source, /backedTileBody: \{paddingHorizontal: 10, paddingBottom: 11\}/);
+  assert.match(source, /backedTileBody: \{paddingTop: 5, paddingHorizontal: 10, paddingBottom: 8, gap: 2\}/);
+  assert.match(source, /compactTitle: \{fontSize: 12, lineHeight: 16/);
+  assert.match(source, /compactPrice: \{fontSize: 15, lineHeight: 19/);
+  assert.match(source, /compactMeta: \{fontSize: 9, lineHeight: 12/);
+  assert.match(source, /onDiscover \? <Pressable onPress=\{onDiscover\}/);
+  const feedSource = fs.readFileSync(path.join(directory, 'DiscoveryPreviewFeed.tsx'), 'utf8');
+  assert.doesNotMatch(feedSource, /Take a closer look/);
   assert.match(source, /cardBackgroundColor && styles\.insetMediaBadge/);
   assert.match(source, /cardBackgroundColor && styles\.insetSavedIndicator/);
   assert.match(source, /cardBackgroundColor \? styles\.backedTileImage : \{width: '100%', aspectRatio: product\.imageRatio\}/);
+});
+
+test('Home tile retains product/detail and Showcase as distinct tap targets', () => {
+  const h = (type, props, ...children) => ({type, props: {...props, children}});
+  const react = {createElement: h, default: {createElement: h}, useState: value => [value, () => {}]};
+  const module = {exports: {}};
+  const js = ts.transpileModule(fs.readFileSync(path.join(directory, 'PreviewPrimitives.tsx'), 'utf8'), {
+    compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React},
+  }).outputText;
+  const deps = {
+    react,
+    'react-native': {Image: 'Image', Pressable: 'Pressable', Text: 'Text', View: 'View', StyleSheet: {create: o => o, absoluteFill: {}}},
+    '@expo/vector-icons': {MaterialCommunityIcons: 'Icon'},
+    'react-native-safe-area-context': {useSafeAreaInsets: () => ({top: 0})},
+    './previewTypes': types,
+    '../homeConstants': {BLACK87: '#222', GOLD: '#d6a44d', LAVENDER: '#999', MAGENTA: '#b9008c', PINK_BG: '#faeaf0'},
+  };
+  new Function('require', 'module', 'exports', js)(name => {
+    if (name.endsWith('.png')) return 'fallback';
+    assert.ok(name in deps, 'Known tile dependency: ' + name);
+    return deps[name];
+  }, module, module.exports);
+  const item = products[0];
+  const events = [];
+  const tree = module.exports.PreviewProductTile({
+    product: item, cardBackgroundColor: '#FBEAF0',
+    onPress: () => events.push('product'), onDiscover: () => events.push('showcase'),
+  });
+  const nodes = [];
+  function visit(n) {
+    if (Array.isArray(n)) return n.forEach(visit);
+    if (!n || typeof n !== 'object') return;
+    nodes.push(n);
+    visit(n.props.children);
+  }
+  visit(tree);
+  const fullCard = nodes.find(n => n.props.testID === `preview-product-${item.id}`);
+  const showcase = nodes.find(n => n.props.accessibilityLabel === `Explore ${item.title} in Showcase`);
+  assert.ok(fullCard && showcase);
+  assert.equal(showcase.props.style.some(style => style?.position === 'absolute'), true);
+  fullCard.props.onPress();
+  showcase.props.onPress();
+  assert.deepEqual(events, ['product', 'showcase']);
+  const textValues = nodes.filter(n => n.type === 'Text').flatMap(n => n.props.children).filter(v => typeof v === 'string');
+  assert.ok(!textValues.includes(item.sourceLabel), 'Source/category label removed from compact Home cards');
+  assert.ok(!textValues.includes(item.sellerName), 'Seller stays on the product detail surface');
+  assert.ok(!textValues.includes(item.tags[0]), 'Tagline stays on detail instead of consuming another Home row');
 });
 
 test('at least 40 unique local product identities have bundled media, valid options and complete detail content', () => {

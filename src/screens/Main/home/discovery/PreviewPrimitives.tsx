@@ -36,9 +36,10 @@ export function PreviewImage({source, style, contentFit = 'cover', testID, acces
   </View>;
 }
 
-export function PreviewProductTile({product, onPress, saved = false, onSave, width, cardBackgroundColor}: {
+export function PreviewProductTile({product, onPress, onDiscover, saved = false, onSave, width, cardBackgroundColor}: {
   product: PreviewProduct;
   onPress: () => void;
+  onDiscover?: () => void;
   saved?: boolean;
   onSave?: () => void;
   width?: number;
@@ -53,20 +54,39 @@ export function PreviewProductTile({product, onPress, saved = false, onSave, wid
           : product.isNew ? <View style={[styles.newBadge, cardBackgroundColor && styles.insetMediaBadge]}><Text style={styles.newText}>JUST IN</Text></View> : null}
       </View>
       <View style={[styles.tileBody, cardBackgroundColor && styles.backedTileBody]}>
-        <Text numberOfLines={1} style={styles.source}>{product.sourceLabel}</Text>
-        <Text numberOfLines={2} style={styles.title}>{product.title}</Text>
-        <View style={styles.priceRow}>
-          <Text style={styles.price}>{formatPreviewPrice(product.price)}</Text>
-          {product.originalPrice ? <Text style={styles.originalPrice}>{formatPreviewPrice(product.originalPrice)}</Text> : null}
-        </View>
-        <Text numberOfLines={1} style={styles.seller}>{product.sellerName}</Text>
-        <View style={styles.metaRow}>
-          <MaterialCommunityIcons name="star" color={colors.gold} size={12}/>
-          <Text style={styles.meta}>{product.rating.toFixed(1)} <Text style={{color: colors.muted}}>· {product.soldLabel}</Text></Text>
-        </View>
-        <Text numberOfLines={1} style={styles.tag}>{product.tags[0]}</Text>
+        {cardBackgroundColor ? <>
+          {/* Home discovery: two-line title, one price row and one compact trust line.
+              Full listing information remains on the owning product detail screen. */}
+          <Text numberOfLines={2} style={styles.compactTitle}>{product.title}</Text>
+          <View style={styles.compactPriceRow}>
+            <Text numberOfLines={1} style={styles.compactPrice}>{formatPreviewPrice(product.price)}</Text>
+            {product.originalPrice ? <Text numberOfLines={1} style={styles.compactOriginalPrice}>{formatPreviewPrice(product.originalPrice)}</Text> : null}
+          </View>
+          <View style={styles.compactMetaRow}>
+            <MaterialCommunityIcons name="star" color={colors.gold} size={10}/>
+            <Text numberOfLines={1} style={styles.compactMeta}>{product.rating.toFixed(1)} · {product.soldLabel.replace(/ sample picks?$/i, ' picks')}</Text>
+          </View>
+        </> : <>
+          <Text numberOfLines={1} style={styles.source}>{product.sourceLabel}</Text>
+          <Text numberOfLines={2} style={styles.title}>{product.title}</Text>
+          <View style={styles.priceRow}>
+            <Text style={styles.price}>{formatPreviewPrice(product.price)}</Text>
+            {product.originalPrice ? <Text style={styles.originalPrice}>{formatPreviewPrice(product.originalPrice)}</Text> : null}
+          </View>
+          <Text numberOfLines={1} style={styles.seller}>{product.sellerName}</Text>
+          <View style={styles.metaRow}>
+            <MaterialCommunityIcons name="star" color={colors.gold} size={12}/>
+            <Text style={styles.meta}>{product.rating.toFixed(1)} <Text style={{color: colors.muted}}>· {product.soldLabel}</Text></Text>
+          </View>
+          <Text numberOfLines={1} style={styles.tag}>{product.tags[0]}</Text>
+        </>}
       </View>
     </Pressable>
+    {onDiscover ? <Pressable onPress={onDiscover} accessibilityRole="button"
+      accessibilityLabel={`Explore ${product.title} in Showcase`} hitSlop={5}
+      style={[styles.tileDiscoverOverlay, (saved || onSave) && styles.tileDiscoverOverlayBelowSave]}>
+      <MaterialCommunityIcons name="arrow-expand" size={15} color={colors.ink}/>
+    </Pressable> : null}
     {onSave ? <Pressable onPress={onSave} accessibilityRole="button" accessibilityLabel={`${saved ? 'Unsave' : 'Save'} ${product.title}`}
       aria-pressed={saved} accessibilityState={{selected: saved}} style={styles.saveButton}>
       <MaterialCommunityIcons name={saved ? 'heart' : 'heart-outline'} color={saved ? colors.accent : colors.ink} size={19}/>
@@ -108,7 +128,15 @@ const styles = StyleSheet.create({
   imageWrap: {borderRadius: 11, overflow: 'hidden'},
   backedTileImage: {position: 'absolute', top: 10, bottom: 10, left: 10, right: 10, borderRadius: 7},
   tileBody: {paddingTop: 8, paddingHorizontal: 1, gap: 4},
-  backedTileBody: {paddingHorizontal: 10, paddingBottom: 11},
+  backedTileBody: {paddingTop: 5, paddingHorizontal: 10, paddingBottom: 8, gap: 2},
+  compactTitle: {fontSize: 12, lineHeight: 16, color: colors.ink, fontWeight: '500'},
+  compactPriceRow: {flexDirection: 'row', alignItems: 'baseline', gap: 4, minWidth: 0},
+  compactPrice: {fontSize: 15, lineHeight: 19, fontWeight: '700', letterSpacing: -0.35, color: colors.accent},
+  compactOriginalPrice: {fontSize: 9, color: colors.muted, textDecorationLine: 'line-through', flexShrink: 1},
+  compactMetaRow: {flexDirection: 'row', alignItems: 'center', gap: 3, minWidth: 0},
+  compactMeta: {fontSize: 9, lineHeight: 12, color: colors.muted, flexShrink: 1},
+  tileDiscoverOverlay: {position: 'absolute', top: 17, right: 17, width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.93)', zIndex: 2},
+  tileDiscoverOverlayBelowSave: {top: 52},
   source: {fontSize: 9, letterSpacing: 0.65, color: colors.muted, fontWeight: '500', textTransform: 'uppercase'},
   title: {fontSize: 13, lineHeight: 18, color: colors.ink, fontWeight: '500'},
   priceRow: {flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap'},

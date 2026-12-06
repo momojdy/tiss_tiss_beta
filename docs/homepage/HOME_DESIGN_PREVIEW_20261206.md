@@ -34,6 +34,14 @@ Founder asked for smaller photos and more visible colored backing across the pho
 
 The associated source/mocked-feed regressions check all 48 alternated Home tiles, the revised photo/text inset and that unbacked catalog styles remain separate. GitHub CI and physical-device visual acceptance are recorded separately; do not claim native pixel parity from source tests alone. No backend, vendor, admin, schema or deployment changes.
 
+### Follow-up: compact Taobao-informed Home product cards
+
+Founder feedback identified excess vertical space from the Home-only source/category label, large price, seller line, rating line, tagline and a full-width `Take a closer look` row. Reinspection of the original Taobao video at 00:03 and 00:07 confirms the image-first two-column feed places a short title, promotional detail and price/sales information compactly below the photo; the reference does not require all five Wantiss metadata rows.
+
+**Only Home preview cards** (`cardBackgroundColor`) now show a maximum two-line 12dp title (16dp line height), a single 15dp price row with a condensed original price when applicable, and one 9dp rating/picks line. The unnecessary source label, standalone seller row and descriptive tagline are omitted *from Home cards only*; their data remains in product detail, and search/shop/related-product tiles use the existing full version. The full-row Showcase CTA becomes a small separately accessible expand button over the photo with a distinct handler, preserving product-detail taps without adding another text row. All 48 demo items, staggered grid, 10dp inset photo, 10dp horizontal text padding and alternating original pink/yellow card surfaces stay. No Home header, carousel, search, typography theme, bottom navigation, backend or data contracts are altered.
+
+The product/detail and Showcase actions must be tested independently on real devices to check touch priority and accessibility. The source regression covers both action handlers, all 48 card associations, presence of the compact styles and absence of the long external CTA. Runtime tests and CI status must be reported separately.
+
 ## Scope and preview boundary
 
 The preview contains **48 distinct sample product identities**, **96 bundled JPEG files**, **110 product-gallery image references**, and **8 live-poster configurations**. Gallery references reuse some bundled images; these counts do not mean 110 separate photographs. The imagery is illustrative, not seller-supplied inventory. Photo source records are in [sources.json](../../src/assets/home-preview/sources.json).

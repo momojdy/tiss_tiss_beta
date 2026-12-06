@@ -110,10 +110,8 @@ export function DiscoveryPreviewFeed({channel, favorites, onProduct, onDiscover,
       <View style={styles.columns}>
         {columns.map((column, columnIndex) => <View key={columnIndex} style={styles.column}>
           {column.map((product, rowIndex) => <View key={product.id}>
-            <PreviewProductTile product={product} onPress={() => onProduct(product.id)} saved={favorites.includes(product.id)} cardBackgroundColor={(rowIndex + columnIndex) % 2 === 0 ? '#FBEAF0' : '#FCEFD9'}/>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Explore ${product.title} in Showcase`} onPress={() => onDiscover(product.id)} style={styles.productDiscover}>
-              <MaterialCommunityIcons name="arrow-expand" size={13} color={colors.muted}/><Text style={styles.discoverText}>Take a closer look</Text>
-            </Pressable>
+            <PreviewProductTile product={product} onPress={() => onProduct(product.id)} onDiscover={() => onDiscover(product.id)}
+              saved={favorites.includes(product.id)} cardBackgroundColor={(rowIndex + columnIndex) % 2 === 0 ? '#FBEAF0' : '#FCEFD9'}/>
           </View>)}
         </View>)}
       </View>
@@ -211,8 +209,6 @@ const styles = StyleSheet.create({
   showcaseHint: {flex: 1, fontSize: 9, color: colors.muted, textAlign: 'right'},
   columns: {flexDirection: 'row', gap: 12, paddingHorizontal: 12},
   column: {flex: 1, minWidth: 0},
-  productDiscover: {minHeight: 44, marginTop: -12, marginBottom: 12, flexDirection: 'row', gap: 4, alignItems: 'center'},
-  discoverText: {fontSize: 10, color: colors.muted},
   endNote: {fontSize: 11, lineHeight: 17, color: colors.muted, textAlign: 'center', padding: 20},
   categoryGrid: {flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 8, paddingVertical: 12},
   categoryTile: {width: '25%', alignItems: 'center', paddingHorizontal: 4, paddingVertical: 7, gap: 6},
