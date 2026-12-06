@@ -359,8 +359,11 @@ test('panorama cards preserve next-item peek, small corner rounding, and no extr
   const media = fs.readFileSync(path.join(directory, 'PreviewMediaScreens.tsx'), 'utf8');
   const details = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
   assert.match(media, /testID="preview-immersive-card"/);
-  assert.match(media, /borderRadius: 9, overflow: 'hidden'/);
-  assert.match(media, /mediaWidth = Math\.max\(1, width - 10\)/);
+  assert.match(media, /borderRadius: 8, overflow: 'hidden'/);
+  assert.match(media, /mediaWidth = Math\.max\(1, width\)/);
+  assert.match(media, /return <View style=\{\{width, height, paddingBottom: 8\}\}/);
+  assert.match(media, /style=\{\[s\.screen, \{backgroundColor: '#181818'\}\]\}/);
+  assert.doesNotMatch(media, /paddingHorizontal: 5, paddingBottom: 8|mediaWidth = Math\.max\(1, width - 10\)/);
   assert.match(media, /style=\{\{width: mediaWidth, height: mediaHeight\}\}/);
   assert.match(media, /<PreviewImage source=\{source\} contentFit="cover" style=\{\{width: mediaWidth, height: mediaHeight\}\}/);
   assert.match(media, /snapToInterval=\{panorama\.entryHeight\}/);

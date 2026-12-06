@@ -96,6 +96,10 @@ The overflow button is now the **existing shared `FloatingQuickMenuButton`**, pi
 
 The two bundled sample images per fixture now **auto-advance every 3.6 seconds**, visually transitioning horizontally and looping. Only the visibly active product plays; opening another preview screen or a menu, backgrounding the app, or enabled Reduce Motion stops automatic cycling. A manual horizontal swipe postpones the next automated transition for eight seconds. This is an animated photo gallery, **not** a real 360-degree turntable; full-angle footage would require source imagery. Source tests cover absence of the extra row and seller counts, use of shared floating menu, rounded product visuals, bookmark/message icons, carousel timer and pause gates. iOS/Android visual verification remains separate from source/CI tests.
 
+### Full-width immersive card correction (Taobao screenshot IMG_9014)
+
+The reference shows each product image and its connected white price/action panel spanning **the entire device viewport width**, with **no horizontal inset**. Only the exterior item corners are gently rounded; an approximately 8dp dark separator exposes the bottom corners of the current item and the top corners of the next. The temporary 5dp lateral padding and `width - 10` media width were removed. Media, horizontal paging distance, commercial panel, and gallery auto-advance now all use full viewport width. A small 8dp outer radius and dark behind-card separator retain the visual peek of the next product. Existing Wantiss brand palette, merchant header, menu, interactions and local preview data stay untouched. No backend, deployment or other feature is affected.
+
 ## Scope and preview boundary
 
 The preview contains **48 distinct sample product identities**, **96 bundled JPEG files**, **110 product-gallery image references**, and **8 live-poster configurations**. Gallery references reuse some bundled images; these counts do not mean 110 separate photographs. The imagery is illustrative, not seller-supplied inventory. Photo source records are in [sources.json](../../src/assets/home-preview/sources.json).

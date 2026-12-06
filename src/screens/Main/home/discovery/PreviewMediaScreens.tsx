@@ -51,7 +51,8 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
   const galleryRef = useRef<ScrollView>(null);
   const currentMediaRef = useRef(0);
   const resumeAtRef = useRef(0);
-  const mediaWidth = Math.max(1, width - 10);
+  // Taobao reference: product media and details occupy the full viewport width.
+  const mediaWidth = Math.max(1, width);
   const context = kind === 'seller' ? 'Same demo item' : kind === 'similar'
     ? 'Similar product' : kind === 'explore' ? 'More to discover' : 'Sample showcase';
 
@@ -74,10 +75,10 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
     if (next !== currentMediaRef.current) currentMediaRef.current = next;
     setMedia(previous => previous === next ? previous : next);
   };
-  return <View style={{width, height, paddingHorizontal: 5, paddingBottom: 8}}
+  return <View style={{width, height, paddingBottom: 8}}
     testID={`preview-discovery-${product.id}`}>
     <View testID="preview-immersive-card" style={{width: mediaWidth, height: height - 8,
-      backgroundColor: '#FFF', borderRadius: 9, overflow: 'hidden'}}>
+      backgroundColor: '#FFF', borderRadius: 8, overflow: 'hidden'}}>
       <View style={{width: mediaWidth, height: mediaHeight, backgroundColor: product.color}}>
         <ScrollView ref={galleryRef} horizontal pagingEnabled directionalLockEnabled nestedScrollEnabled
           showsHorizontalScrollIndicator={false} scrollEventThrottle={64}
@@ -192,7 +193,7 @@ export function PreviewDiscoveryScreen({
   const context = active.kind === 'seller' ? 'Same demo item'
     : active.kind === 'similar' ? 'Similar product'
     : active.kind === 'explore' ? 'More to discover' : 'Showcase';
-  return <View style={s.screen} testID={mode === 'offers' ? 'preview-merchant-offers-screen' : 'preview-discovery-screen'}>
+  return <View style={[s.screen, {backgroundColor: '#181818'}]} testID={mode === 'offers' ? 'preview-merchant-offers-screen' : 'preview-discovery-screen'}>
     <View style={{flex: 1}} onLayout={event => {
       const next = Math.round(event.nativeEvent.layout.height);
       if (next > 0) setPageHeight(next);
