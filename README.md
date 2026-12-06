@@ -767,3 +767,7 @@ Founder-authorized local consumer prototype adds 48 sample products, 96 bundled 
 ### 2026-12-06 — Direct For You product feed
 
 Following founder feedback, the default For You preview starts directly with its 48 products. Removed its added section heading/count, duplicate search/cart controls, category chips, sorting/editorial toolbar and collection Showcase callout. Existing top navigation, search, carousel, banner, theme and product tiles remain intact; other channels and dedicated catalogs retain their controls. Hidden old For You filter selections are ignored. Validation: 137 relevant tests, full TypeScript, scoped lint, preview web export and a 390px browser check passed, including product navigation, channel switching and the existing header search. No backend or deployment changes.
+
+### 2026-12-06 — Teaser photo inset
+
+Added a 4dp inset around the Featured picks and Flash deals photos so the original pink and yellow card backgrounds remain visible. Existing card sizes, typography, 156dp row, product tap areas and collapse behavior are retained. Full TypeScript, scoped lint, isolated export and a 390px browser check passed; both product links and return navigation work. Native visual acceptance remains open. No backend or deployment changes. [Preview details](docs/homepage/HOME_DESIGN_PREVIEW_20261206.md#follow-up-reveal-the-teaser-card-colors).

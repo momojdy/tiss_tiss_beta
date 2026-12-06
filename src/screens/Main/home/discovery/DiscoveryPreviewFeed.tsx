@@ -140,14 +140,14 @@ export function PreviewHomeTeaser({p, onProduct}: {p: Animated.Value; onProduct:
       <View style={{flex: 1}}><View style={[homeStyles.teaserCard, {backgroundColor: '#FBEAF0'}]}>
         <View style={styles.teaserLabel}><MaterialIcons name="auto-awesome" size={14} color={BLACK87}/><Text style={styles.teaserHeading}>{copy.featured_label || 'Featured picks'}</Text></View>
         <Pressable onPress={() => onProduct(product.id)} accessibilityRole="button" accessibilityLabel={`Open featured product, ${product.title}`} style={styles.teaserPhoto}>
-          <PreviewImage source={product.images[0]} style={{flex: 1, width: '100%'}}/>
+          <PreviewImage source={product.images[0]} style={styles.teaserImage}/>
         </Pressable>
         <Text numberOfLines={1} style={styles.teaserCaption}>{formatPreviewPrice(product.price)} · {product.subtitle}</Text>
       </View></View>
       <View style={{flex: 1}}><View style={[homeStyles.teaserCard, {backgroundColor: '#FCEFD9'}]}>
         <View style={styles.teaserLabel}><MaterialCommunityIcons name="clock" size={14} color={BLACK87}/><Text style={styles.teaserHeading}>{copy.flash_label || 'Flash deals'}</Text></View>
         <Pressable onPress={() => onProduct(deal.id)} accessibilityRole="button" accessibilityLabel={`Open sample flash deal, ${deal.title}`} style={styles.teaserPhoto}>
-          <PreviewImage source={deal.images[0]} style={{flex: 1, width: '100%'}}/>
+          <PreviewImage source={deal.images[0]} style={styles.teaserImage}/>
         </Pressable>
         <Text numberOfLines={1} style={styles.teaserCaption}>Sample price {formatPreviewPrice(deal.price)}</Text>
       </View></View>
@@ -220,6 +220,7 @@ const styles = StyleSheet.create({
   categoryLabel: {fontSize: 10, color: BLACK87, textAlign: 'center', minHeight: 26},
   teaserLabel: {flexDirection: 'row', alignItems: 'center'},
   teaserHeading: {fontSize: 11, fontWeight: '600', marginLeft: 4, color: BLACK87},
-  teaserPhoto: {flex: 1, marginTop: 6, marginBottom: 4, borderRadius: 8, overflow: 'hidden'},
+  teaserPhoto: {flex: 1, marginTop: 6, marginBottom: 4, padding: 4, borderRadius: 8, overflow: 'hidden'},
+  teaserImage: {flex: 1, width: '100%', borderRadius: 6},
   teaserCaption: {fontSize: 10, fontWeight: '500', color: BLACK87},
 });
