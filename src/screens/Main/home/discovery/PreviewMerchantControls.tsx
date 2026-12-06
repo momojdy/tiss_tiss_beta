@@ -119,7 +119,7 @@ const s = StyleSheet.create({
   followText: {color: '#BF008E', fontSize: 9, fontWeight: '600'},
   count: {position: 'absolute', right: 0, top: 2, minWidth: 14, height: 14, borderRadius: 7, backgroundColor: '#BF008E', paddingHorizontal: 2, alignItems: 'center', justifyContent: 'center'},
   countText: {fontSize: 8, fontWeight: '700', color: '#fff'},
-  overlay: {...StyleSheet.absoluteFillObject, zIndex: 60, elevation: 10},
+  overlay: {...StyleSheet.absoluteFill, zIndex: 60, elevation: 10},
   panel: {position: 'absolute', right: 9, backgroundColor: '#fff', borderWidth: StyleSheet.hairlineWidth, borderColor: '#EDE5E9', borderRadius: 10, paddingVertical: 10, shadowColor: '#352638', shadowRadius: 10, shadowOpacity: 0.16, shadowOffset: {width: 0, height: 5}, elevation: 12},
   heading: {fontSize: 13, fontWeight: '600', color: '#352638', marginHorizontal: 14, marginBottom: 7},
   option: {minHeight: 43, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 13},
