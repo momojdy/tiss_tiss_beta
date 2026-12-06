@@ -18,6 +18,12 @@ The actual Home product grid now exposes 5dp of the original pink (`#FBEAF0`) be
 
 Validation: 124 existing preview/Home regression tests, full TypeScript, scoped lint and the isolated web export passed. Browser checks at 320px, 390px and 430px confirmed all 48 photo backings and no horizontal overflow; all 390px outer photo footprints matched the pre-change measurements. The screenshot-matching scrolled view visibly shows pink behind the chair and yellow behind the headphones. Both product links, Showcase entry/return and retained Home scroll passed with no page errors. The search catalog retained its original edge-to-edge photos. This remains an actual-component browser fixture check, not a physical-device or full signed-in Home acceptance claim. No backend or deployment changes.
 
+### Follow-up: carry the color through the description
+
+Founder clarified that the pink/yellow backing must include the product description as well as the photo. The optional tile prop is now `cardBackgroundColor`, and the existing tile wrapper carries one continuous colored background with an 11dp corner radius. The source label, title, price, seller, rating and description/tag share that surface. Text receives 6dp horizontal and 8dp bottom padding; its fonts, colors, gaps and line limits are retained. The photo keeps its current 5dp inset and original outer dimensions. The separate Showcase action remains below the card. Other catalog and related-product tiles retain their original default appearance.
+
+Validation: 124 existing preview/Home tests, full TypeScript, scoped lint and the isolated web export passed. Browser checks at 320px, 390px and 430px verified all 48 complete colored cards, text containment and no horizontal overflow. The 390px photo footprints remain unchanged. Photo and description taps opened the correct products, Showcase worked, and Home scroll was retained. Search-catalog and related-product tiles retained their original uncolored backgrounds and text padding. No page errors, backend changes or deployment; physical-device acceptance remains open.
+
 ## Scope and preview boundary
 
 The preview contains **48 distinct sample product identities**, **96 bundled JPEG files**, **110 product-gallery image references**, and **8 live-poster configurations**. Gallery references reuse some bundled images; these counts do not mean 110 separate photographs. The imagery is illustrative, not seller-supplied inventory. Photo source records are in [sources.json](../../src/assets/home-preview/sources.json).

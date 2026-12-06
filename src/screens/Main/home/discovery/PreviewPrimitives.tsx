@@ -36,23 +36,23 @@ export function PreviewImage({source, style, contentFit = 'cover', testID, acces
   </View>;
 }
 
-export function PreviewProductTile({product, onPress, saved = false, onSave, width, imageBackingColor}: {
+export function PreviewProductTile({product, onPress, saved = false, onSave, width, cardBackgroundColor}: {
   product: PreviewProduct;
   onPress: () => void;
   saved?: boolean;
   onSave?: () => void;
   width?: number;
-  imageBackingColor?: string;
+  cardBackgroundColor?: string;
 }) {
-  return <View style={[styles.tile, width === undefined ? undefined : {width}]}>
+  return <View style={[styles.tile, width === undefined ? undefined : {width}, cardBackgroundColor && {backgroundColor: cardBackgroundColor, borderRadius: 11}]}>
     <Pressable accessibilityRole="button" accessibilityLabel={`${product.title}, ${formatPreviewPrice(product.price)}, ${product.sellerName}`}
       testID={`preview-product-${product.id}`} onPress={onPress} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>
-      <View style={[styles.imageWrap, {backgroundColor: imageBackingColor ?? product.color}, imageBackingColor && {aspectRatio: product.imageRatio}]}>
-        <PreviewImage source={product.images[0]} style={imageBackingColor ? styles.backedTileImage : {width: '100%', aspectRatio: product.imageRatio}} />
+      <View style={[styles.imageWrap, {backgroundColor: cardBackgroundColor ?? product.color}, cardBackgroundColor && {aspectRatio: product.imageRatio}]}>
+        <PreviewImage source={product.images[0]} style={cardBackgroundColor ? styles.backedTileImage : {width: '100%', aspectRatio: product.imageRatio}} />
         {product.live ? <View style={styles.liveBadge}><View style={styles.liveDot}/><Text style={styles.liveText}>LIVE PREVIEW</Text></View>
           : product.isNew ? <View style={styles.newBadge}><Text style={styles.newText}>JUST IN</Text></View> : null}
       </View>
-      <View style={styles.tileBody}>
+      <View style={[styles.tileBody, cardBackgroundColor && styles.backedTileBody]}>
         <Text numberOfLines={1} style={styles.source}>{product.sourceLabel}</Text>
         <Text numberOfLines={2} style={styles.title}>{product.title}</Text>
         <View style={styles.priceRow}>
@@ -108,6 +108,7 @@ const styles = StyleSheet.create({
   imageWrap: {borderRadius: 11, overflow: 'hidden'},
   backedTileImage: {position: 'absolute', top: 5, bottom: 5, left: 5, right: 5, borderRadius: 7},
   tileBody: {paddingTop: 8, paddingHorizontal: 1, gap: 4},
+  backedTileBody: {paddingHorizontal: 6, paddingBottom: 8},
   source: {fontSize: 9, letterSpacing: 0.65, color: colors.muted, fontWeight: '500', textTransform: 'uppercase'},
   title: {fontSize: 13, lineHeight: 18, color: colors.ink, fontWeight: '500'},
   priceRow: {flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap'},
