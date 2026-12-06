@@ -528,6 +528,64 @@ test('merchant info follows reviews, shows grounded demo data and keeps shop and
   }
 });
 
+test('Taobao-style seller recommendations render a three-column navigable grid from the current shop', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const deep = fs.readFileSync(path.join(directory, 'PreviewProductDeepSections.tsx'), 'utf8');
+  assert.match(pdp, /<PreviewShopRecommendations sellerName=\{product\.sellerName\} items=\{shopListings\}/);
+  assert.match(pdp, /selectPreviewProducts\(\{sellerId: product\.sellerId\}\)/);
+  assert.match(pdp, /onProduct=\{actions\.onProduct\} onShop=\{visitShop\}/);
+  assert.match(deep, /testID="preview-product-shop-recommendations"/);
+  assert.match(deep, /const itemWidth = Math\.max\(76, Math\.floor\(\(width - 48\) \/ 3\)\)/);
+  assert.match(deep, /flexDirection: 'row', flexWrap: 'wrap', columnGap: 8/);
+  assert.match(deep, /testID=\{'preview-shop-tab-' \+ item\.id\}/);
+  assert.match(deep, /onPress=\{\(\) => setTab\(item\.id\)\}/);
+  assert.match(deep, /if \(tab === 'popular'\)/);
+  assert.match(deep, /if \(tab === 'rated'\)/);
+  assert.match(deep, /testID=\{'preview-shop-recommendation-' \+ item\.id\}/);
+  assert.match(deep, /onPress=\{\(\) => onProduct\(item\.id\)\}/);
+  assert.match(deep, /Sample listings only/);
+  const sellerId = products[0].sellerId;
+  assert.equal(catalog.selectPreviewProducts({sellerId}).length, 6);
+  assert.ok(catalog.selectPreviewProducts({sellerId}).every(product => product.sellerId === sellerId));
+});
+
+test('scrolled product tabs include size and recommendations, but only size-relevant apparel gets a size assistant', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const deep = fs.readFileSync(path.join(directory, 'PreviewProductDeepSections.tsx'), 'utf8');
+  assert.match(pdp, /\{ id: 'size', label: 'Size' \}/);
+  assert.match(pdp, /\{ id: 'recommended', label: 'Picks' \}/);
+  assert.match(pdp, /const garmentSizeOption = getPreviewGarmentSizeOption\(product\)/);
+  assert.match(pdp, /SECTIONS\.filter\(tab => tab\.id !== 'size'\)/);
+  assert.match(pdp, /\{sectionTabs\.map\(section => <Pressable/);
+  assert.match(pdp, /recordSection\('size', event\)/);
+  assert.match(pdp, /recordSection\('recommended', event\)/);
+  assert.match(pdp, /<PreviewSizeAssistant product=\{product\} option=\{garmentSizeOption\}/);
+  assert.match(deep, /product\.category !== 'Style'/);
+  assert.match(deep, /option\.label\.toLowerCase\(\) === 'size'/);
+  assert.match(deep, /SIZE_ORDER\.includes\(v\.toUpperCase\(\)\)/);
+  const clothing = products.filter(product => product.category === 'Style' && /shirt|tee/i.test(product.title));
+  assert.ok(clothing.length >= 1, 'At least one sample garment demonstrates the section');
+});
+
+test('size assistant interactions use mock inputs, existing SKU options and no fabricated try-on', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const deep = fs.readFileSync(path.join(directory, 'PreviewProductDeepSections.tsx'), 'utf8');
+  for (const id of ['preview-product-size-assistant', 'preview-size-edit', 'preview-size-edit-form',
+    'preview-size-height', 'preview-size-weight', 'preview-size-apply', 'preview-size-reference-grid',
+    'preview-size-chart', 'preview-size-more', 'preview-size-photo', 'preview-size-photo-example']) {
+    assert.ok(deep.includes('testID="' + id + '"'), 'Missing size action: ' + id);
+  }
+  assert.match(deep, /testID=\{'preview-size-fit-' \+ value\.toLowerCase\(\)\}/);
+  assert.match(deep, /accessibilityRole="radio" accessibilityState=\{\{checked: fit === value\}\}/);
+  assert.match(deep, /onPress=\{\(\) => onChooseSize\(suggested\)\}/);
+  assert.match(deep, /onPress=\{\(\) => onChooseSize\(value\)\}/);
+  assert.match(pdp, /options: \{\.\.\.selectionRef\.current\.options, \[garmentSizeOption\.id\]: value\}/);
+  assert.match(pdp, /setRailChoice\(value\)/);
+  assert.match(deep, /Not a seller-provided fit recommendation or verified size chart/);
+  assert.match(deep, /Real virtual try-on and camera\/body rendering are not connected/);
+  assert.doesNotMatch(deep, /\bsupabase\b|\bfetch\(|ImagePicker|MediaLibrary|expo-camera/);
+});
+
 test('product detail variants are a scrollable vertical left rail, not a horizontal bottom strip', () => {
   const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
   assert.match(pdp, /testID="preview-product-vertical-variants"/);

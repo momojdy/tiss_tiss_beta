@@ -17,11 +17,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PREVIEW_PRODUCTS, selectPreviewProducts } from './previewCatalog';
 import { colors, PreviewHeader, PreviewImage, PreviewProductTile } from './PreviewPrimitives';
+import {getPreviewGarmentSizeOption, PreviewShopRecommendations, PreviewSizeAssistant} from './PreviewProductDeepSections';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
 import { formatPreviewPrice, type PreviewProduct, type PreviewProductActions, type PreviewSelection } from './previewTypes';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
-type Section = 'product' | 'reviews' | 'details' | 'shop';
+type Section = 'product' | 'reviews' | 'shop' | 'size' | 'details' | 'recommended';
 type ProductSheet = 'options' | 'coupon' | 'delivery' | 'share' | 'support' | null;
 type SelectionIntent = 'choose' | 'add' | 'buy';
 
@@ -40,8 +41,9 @@ export type PreviewProductScreenProps = {
 const SECTIONS: readonly { id: Section; label: string }[] = [
   { id: 'product', label: 'Product' },
   { id: 'reviews', label: 'Reviews' },
-  { id: 'shop', label: 'Shop' },
+  { id: 'size', label: 'Size' },
   { id: 'details', label: 'Details' },
+  { id: 'recommended', label: 'Picks' },
 ];
 
 function Copy({ style, maxFontSizeMultiplier = 1.5, ...props }: TextProps) {
@@ -130,7 +132,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const scrollRef = useRef<ScrollView>(null);
   const galleryRef = useRef<ScrollView>(null);
   const fullscreenRef = useRef<ScrollView>(null);
-  const sectionOffsets = useRef<Record<Section, number>>({ product: 0, reviews: Infinity, details: Infinity, shop: Infinity });
+  const sectionOffsets = useRef<Record<Section, number>>({ product: 0, reviews: Infinity, shop: Infinity, size: Infinity, details: Infinity, recommended: Infinity });
   const selectionRef = useRef(selection);
   useEffect(() => { selectionRef.current = selection; }, [selection]);
 
@@ -140,6 +142,8 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const narrowDock = width < 370 || window.fontScale > 1.25;
   const sheetHeight = Math.max(240, Math.min(window.height * 0.87, window.height - insets.top - 24));
   const optionSummary = product.options.map(option => selection.options[option.id] || option.values[0]).filter(Boolean).join(' · ');
+  const garmentSizeOption = getPreviewGarmentSizeOption(product);
+  const sectionTabs = garmentSizeOption ? SECTIONS : SECTIONS.filter(tab => tab.id !== 'size');
   const overlayOpen = galleryOpen || sheet !== null;
   const related = useMemo(() => {
     const others = PREVIEW_PRODUCTS.filter(item => item.id !== product.id);
@@ -226,7 +230,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
       setShowStickyTabs(visible);
     }
     const y = offset + (visible ? 60 : 10);
-    const next = [...SECTIONS].reverse().find(section => sectionOffsets.current[section.id] <= y)?.id || 'product';
+    const next = [...sectionTabs].reverse().find(section => sectionOffsets.current[section.id] <= y)?.id || 'product';
     if (next !== activeSection) setActiveSection(next);
   };
   const openOptions = (intent: SelectionIntent) => { setSelectionIntent(intent); setSheet('options'); };
@@ -420,6 +424,17 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
               </Pressable>
             </View>
           </View>
+          <PreviewShopRecommendations sellerName={product.sellerName} items={shopListings}
+            width={width} onProduct={actions.onProduct} onShop={visitShop}/>
+          {garmentSizeOption ? <View onLayout={event => recordSection('size', event)}>
+            <PreviewSizeAssistant product={product} option={garmentSizeOption}
+              selectedSize={selection.options[garmentSizeOption.id] || garmentSizeOption.values[0]}
+              onChooseSize={value => {
+                if (!garmentSizeOption.values.includes(value)) return;
+                updateSelection({options: {...selectionRef.current.options, [garmentSizeOption.id]: value}});
+                setRailChoice(value);
+              }}/>
+          </View> : null}
           <View onLayout={event => recordSection('details', event)} style={styles.section}>
             <SectionHeading title="A closer look" />
             <Copy style={styles.description}>{product.description}</Copy>
@@ -431,15 +446,15 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
             </View>
           </View>
 
-          <View style={styles.relatedSection}>
-            <View style={styles.relatedHeading}><Copy accessibilityRole="header" style={styles.sectionTitle}>More to discover</Copy><Copy style={styles.headingAside}>Picked for this preview</Copy></View>
+          <View onLayout={event => recordSection('recommended', event)} style={styles.relatedSection}>
+            <View style={styles.relatedHeading}><Copy accessibilityRole="header" style={styles.sectionTitle}>You may also like</Copy><Copy style={styles.headingAside}>Sample recommendations</Copy></View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.relatedRail}>
               {related.map(item => <PreviewProductTile key={item.id} product={item} onPress={() => actions.onProduct(item.id)} width={Math.min(172, (width - 42) / 2)} />)}
             </ScrollView>
           </View>
         </ScrollView>
         {showStickyTabs ? <View testID="preview-product-sticky-tabs" style={[styles.sectionTabs, styles.stickySectionTabs]} accessibilityRole="tablist">
-          {SECTIONS.map(section => <Pressable key={section.id} accessibilityRole="tab" aria-selected={activeSection === section.id} accessibilityState={{selected: activeSection === section.id}}
+          {sectionTabs.map(section => <Pressable key={section.id} accessibilityRole="tab" aria-selected={activeSection === section.id} accessibilityState={{selected: activeSection === section.id}}
             onPress={() => jumpToSection(section.id)} style={styles.sectionTab}>
             <Copy maxFontSizeMultiplier={1.35} style={[styles.tabText, activeSection === section.id && styles.tabSelected]}>{section.label}</Copy>
             {activeSection === section.id ? <View style={styles.tabUnderline}/> : null}
