@@ -24,6 +24,10 @@ Founder clarified that the pink/yellow backing must include the product descript
 
 Validation: 124 existing preview/Home tests, full TypeScript, scoped lint and the isolated web export passed. Browser checks at 320px, 390px and 430px verified all 48 complete colored cards, text containment and no horizontal overflow. The 390px photo footprints remain unchanged. Photo and description taps opened the correct products, Showcase worked, and Home scroll was retained. Search-catalog and related-product tiles retained their original uncolored backgrounds and text padding. No page errors, backend changes or deployment; physical-device acceptance remains open.
 
+### Follow-up: alternate both card colors
+
+Founder requested alternating colors instead of a fixed color per column. Home cards now alternate by their position within each masonry column, with opposite starting colors: pink/yellow for the first pair, yellow/pink for the next, then repeat. The color still covers both the photo and description. Product order, grouping, geometry, styling and actions are unchanged. Full TypeScript, scoped lint, isolated web export and a 390px browser check passed; all 48 rendered cards follow the alternating pattern with no page errors. No backend or deployment changes.
+
 ## Scope and preview boundary
 
 The preview contains **48 distinct sample product identities**, **96 bundled JPEG files**, **110 product-gallery image references**, and **8 live-poster configurations**. Gallery references reuse some bundled images; these counts do not mean 110 separate photographs. The imagery is illustrative, not seller-supplied inventory. Photo source records are in [sources.json](../../src/assets/home-preview/sources.json).

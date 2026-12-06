@@ -783,3 +783,7 @@ Founder clarified that each pink/yellow background should continue behind the pr
 ### Phase 6.1 — Goodies vendor withdrawal correction (2026-12-06)
 
 Withdrawing the last published product now has a tested merchant-withdrawal path in the pending database migration. The paired PostgreSQL 17.6 regression verifies removal of both discovery candidates, idle repeated ticks, restoration from Business Space and the existing expiry checks. Consumer and Tiss Admin UI are unchanged. The migration has not been applied to Wantiss Supabase. [Evidence and acceptance status](docs/homepage/PHASE_6_1_COMPLETION_20261205.md#phase-61-vendor-withdrawal-correction--2026-12-06-utc)
+
+### 2026-12-06 — Alternate Home product card colors
+
+Pink and yellow now alternate down each column with opposite starting colors, covering the image and description. Product order, masonry layout and navigation are retained. Full TypeScript, scoped lint, preview export and a 390px browser check of all 48 alternating cards passed. No backend or deployment changes. [Details](docs/homepage/HOME_DESIGN_PREVIEW_20261206.md#follow-up-alternate-both-card-colors).
