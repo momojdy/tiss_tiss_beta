@@ -1042,3 +1042,15 @@ test('product quick-menu background matches the shared Wantiss rounded pill', ()
   assert.match(product, /QUICK_MENU_DOT_SIZES\.map\(size =>/);
   assert.match(product, /heroHeaderButtonPlain: \{backgroundColor: 'transparent', borderRadius: 0\}/);
 });
+
+test('product section tabs use a compact 34dp row and keep scroll targets aligned', () => {
+  const screen = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  assert.match(screen, /const PRODUCT_SECTION_TAB_HEIGHT = 34/);
+  assert.match(screen, /sectionTab: \{ flex: 1, minHeight: PRODUCT_SECTION_TAB_HEIGHT, alignItems: 'center', justifyContent: 'center', paddingVertical: 5 \}/);
+  assert.match(screen, /tabText: \{ fontSize: 11\.5, lineHeight: 16, color: colors\.muted \}/);
+  assert.match(screen, /const stickyOcclusion = stickyTop \+ PRODUCT_SECTION_TAB_HEIGHT \+ 8/);
+  assert.match(screen, /onPress=\{\(\) => jumpToSection\(section\.id\)\} hitSlop=\{\{top: 5, bottom: 5\}\}/);
+  assert.match(screen, /offset - \(id === 'product' \? 0 : stickyOcclusion\)/);
+  assert.match(screen, /styles\.stickySectionTabs, \{top: stickyTop\}/);
+  assert.match(screen, /\{ id: 'recommended', label: 'Picks' \}/);
+});

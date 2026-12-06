@@ -54,6 +54,9 @@ const SECTIONS: readonly { id: Section; label: string }[] = [
   { id: 'recommended', label: 'Picks' },
 ];
 
+// Compact product-section navigation; keep scroll landing offsets in sync with this height.
+const PRODUCT_SECTION_TAB_HEIGHT = 34;
+
 function Copy({ style, maxFontSizeMultiplier = 1.5, ...props }: TextProps) {
   return <Text {...props} maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.copy, style]} />;
 }
@@ -161,7 +164,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   // Full-bleed product image starts at the very top of the translucent full-screen modal.
   const heroHeight = Math.max(260, Math.min(Math.round(window.height * 0.68), Math.round(width * 1.34)));
   const stickyTop = insets.top + 54;
-  const stickyOcclusion = stickyTop + 42 + 8;
+  const stickyOcclusion = stickyTop + PRODUCT_SECTION_TAB_HEIGHT + 8;
   const headerInk = showStickyTabs ? colors.ink : '#fff';
   const narrowDock = width < 370 || window.fontScale > 1.25;
   const sheetHeight = Math.max(240, Math.min(window.height * 0.87, window.height - insets.top - 24));
@@ -484,7 +487,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
         </ScrollView>
         {showStickyTabs ? <View testID="preview-product-sticky-tabs" style={[styles.sectionTabs, styles.stickySectionTabs, {top: stickyTop}]} accessibilityRole="tablist">
           {sectionTabs.map(section => <Pressable key={section.id} accessibilityRole="tab" aria-selected={activeSection === section.id} accessibilityState={{selected: activeSection === section.id}}
-            onPress={() => jumpToSection(section.id)} style={styles.sectionTab}>
+            onPress={() => jumpToSection(section.id)} hitSlop={{top: 5, bottom: 5}} style={styles.sectionTab}>
             <Copy maxFontSizeMultiplier={1.35} style={[styles.tabText, activeSection === section.id && styles.tabSelected]}>{section.label}</Copy>
             {activeSection === section.id ? <View style={styles.tabUnderline}/> : null}
           </Pressable>)}
@@ -636,8 +639,8 @@ const styles = StyleSheet.create({
   scrollViewport: { flex: 1, position: 'relative' },
   sectionTabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, backgroundColor: colors.surface },
   stickySectionTabs: { position: 'absolute', left: 0, right: 0, zIndex: 6, elevation: 5 },
-  sectionTab: { flex: 1, minHeight: 42, alignItems: 'center', justifyContent: 'center', paddingVertical: 10 },
-  tabText: { fontSize: 12, lineHeight: 17, color: colors.muted },
+  sectionTab: { flex: 1, minHeight: PRODUCT_SECTION_TAB_HEIGHT, alignItems: 'center', justifyContent: 'center', paddingVertical: 5 },
+  tabText: { fontSize: 11.5, lineHeight: 16, color: colors.muted },
   tabSelected: { color: colors.accent, fontWeight: '600' },
   tabUnderline: { position: 'absolute', bottom: 0, height: 2, width: 24, borderRadius: 2, backgroundColor: colors.accent },
   scrollContent: { paddingBottom: 24 },

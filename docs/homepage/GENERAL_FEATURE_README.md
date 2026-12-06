@@ -190,3 +190,9 @@ For each next small, founder-approved design change, log **(a)** date, **(b)** f
 
 - The product hero's three-dot trigger now uses the existing Wantiss quick-menu **49×42dp rounded pill with a 22dp corner radius**, rather than the squarer 9dp button radius. The unequally sized three dots and menu actions are unchanged. The scrolled state still has no icon background.
 - Scope: product design preview header only. No other header button, layout section, backend, release, database or deployment change; native visual confirmation remains pending.
+
+### 2026-12-07 — Compact product-section tab row
+
+- Reduced the sticky **Product / Reviews / Size / Details / Picks** tab row from a minimum **42dp to 34dp**, changed vertical padding **10dp → 5dp**, and gently reduced labels **12dp/17dp line height → 11.5dp/16dp**. The selected underline, five section destinations and existing Wantiss visual palette remain the same.
+- Kept the existing 5dp vertical touch hit slop, conditional size-tab visibility and updated the scroll occlusion to reference the same 34dp height. Back, search, floating quick menu, gallery, voucher, group-buy, pricing and purchase dock are untouched.
+- This is design-preview-only; native device height, accessibility sizing and sticky scroll offset verification remain open. No backend, database or deployment changes.
