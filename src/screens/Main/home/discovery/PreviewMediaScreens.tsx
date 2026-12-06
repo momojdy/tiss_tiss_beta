@@ -56,8 +56,8 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
   const resumeAtRef = useRef(0);
   // Taobao reference: product media and details occupy the full viewport width.
   const mediaWidth = Math.max(1, width);
-  const context = kind === 'seller' ? 'Same demo item' : kind === 'similar'
-    ? 'Similar product' : kind === 'explore' ? 'More to discover' : 'Sample showcase';
+  const context = kind === 'seller' ? 'Same demo item'
+    : kind === 'similar' ? '' : kind === 'explore' ? 'More to discover' : 'Sample showcase';
 
   // With local fixture photos we can auto-advance the panorama gallery, not
   // manufacture a true 360-degree turntable. Only the visible item rotates;
@@ -114,7 +114,7 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
             <Text style={s.panoramaPrice}>{formatPreviewPrice(product.price)}</Text>
             {product.originalPrice && product.originalPrice > product.price ?
               <Text numberOfLines={1} style={s.panoramaOldPrice}>{formatPreviewPrice(product.originalPrice)}</Text> : null}
-            <Text numberOfLines={1} style={s.panoramaCategory}>{context}</Text>
+            {context ? <Text numberOfLines={1} style={s.panoramaCategory}>{context}</Text> : null}
           </View>
           <Text numberOfLines={1} style={s.panoramaTitle}>{product.title}</Text>
         </View>
@@ -219,7 +219,7 @@ export function PreviewDiscoveryScreen({
     setBatches(previous => previous + 1);
   }, [entries.length]);
   const context = active.kind === 'seller' ? 'Same demo item'
-    : active.kind === 'similar' ? 'Similar product'
+    : active.kind === 'similar' ? 'Product'
     : active.kind === 'explore' ? 'More to discover' : 'Showcase';
   return <View style={[s.screen, {backgroundColor: '#181818'}]} testID={mode === 'offers' ? 'preview-merchant-offers-screen' : 'preview-discovery-screen'}>
     <View style={{flex: 1}} onLayout={event => {

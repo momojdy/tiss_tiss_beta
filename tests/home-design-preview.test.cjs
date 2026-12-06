@@ -273,8 +273,9 @@ test('Home taps open scoped seller offers while the bottom tab keeps the global 
   assert.match(media, /onEndReached=\{extendFeed\}/);
   assert.doesNotMatch(media, /style=\{s\.offerRail\}|style=\{s\.hintRow\}/);
   assert.match(source('src/screens/Main/home/discovery/PreviewMerchantControls.tsx'), /Visit \$\{product\.sellerName\} sample shop/);
-  assert.match(pdp, /testID="preview-compare-sellers"/);
-  assert.match(pdp, /actions\.onCompareOffers\(product\.id\)/);
+  assert.doesNotMatch(pdp, /testID="preview-compare-sellers"|Other sellers · compare offers|Different merchants · from/);
+  assert.match(pdp, /accessibilityLabel="View delivery and service preview"/);
+  assert.doesNotMatch(media, /Similar product|Similar products/);
 });
 
 test('immersive discovery continues after seller offers with similar and broader samples', () => {
