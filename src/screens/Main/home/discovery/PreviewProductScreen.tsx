@@ -502,7 +502,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
               style={({pressed}) => [styles.heroHeaderSearch, pressed && styles.pressed]}>
               <ProductChromeIcon name="search" color={colors.muted}/>
               <Copy numberOfLines={1} style={styles.heroHeaderSearchText}>{product.title}</Copy>
-            </Pressable> : <View style={styles.heroHeaderSpacer}/>
+            </Pressable> : <View style={styles.heroHeaderSpacer}/>}
             <Pressable testID="preview-product-share" accessibilityRole="button" accessibilityLabel="Share product preview"
               onPress={() => setSheet('share')} hitSlop={4} style={({pressed}) => [styles.heroHeaderButton, showStickyTabs && styles.heroHeaderButtonPlain, pressed && styles.pressed]}>
               <ProductChromeIcon name="share" color={headerInk}/>
