@@ -13,7 +13,8 @@ import {
   type NativeSyntheticEvent,
   type TextProps,
 } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
+import Svg, {Circle, Path} from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PREVIEW_PRODUCTS, selectPreviewProducts } from './previewCatalog';
 import { colors, PreviewImage, PreviewProductTile } from './PreviewPrimitives';
@@ -72,6 +73,17 @@ function SmallAction({ icon, label, onPress, selected = false, badge = 0 }: {
   );
 }
 
+/** Matches the established Arts & Lits thin 22dp / 1.5 stroke controls. */
+function ProductChromeIcon({name, color}: {name: 'back' | 'search' | 'share' | 'cart'; color: string}) {
+  return <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color}
+    strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"
+    accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    {name === 'back' ? <Path d="m14 5-7 7 7 7"/>
+      : name === 'search' ? <><Circle cx={10.5} cy={10.5} r={6.5}/><Path d="m16 16 5 5"/></>
+      : name === 'share' ? <Path d="M14 5l7 7-7 7v-4c-6 0-9 2.7-11 6 .3-8 4-12 11-12V5z"/>
+      : <><Path d="M3 4h2l2.2 12.5h12l1.8-9.5H6"/><Circle cx={9} cy={20} r={1}/><Circle cx={18} cy={20} r={1}/></>}
+  </Svg>;
+}
 function SectionHeading({ title, aside, onPress }: { title: string; aside?: string; onPress?: () => void }) {
   return (
     <View style={styles.sectionHeading}>
@@ -481,25 +493,31 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
           style={[styles.heroHeader, {paddingTop: insets.top}, showStickyTabs && styles.heroHeaderScrolled]}>
           <View pointerEvents="box-none" style={styles.heroHeaderRow}>
             <Pressable testID="preview-back" accessibilityRole="button" accessibilityLabel="Go back"
-              onPress={pageBack} hitSlop={4} style={[styles.heroHeaderButton, showStickyTabs && styles.heroHeaderButtonScrolled]}>
-              <MaterialCommunityIcons name="chevron-left" size={29} color={headerInk}/>
+              onPress={pageBack} hitSlop={4} style={({pressed}) => [styles.heroHeaderButton, showStickyTabs && styles.heroHeaderButtonPlain, pressed && styles.pressed]}>
+              <ProductChromeIcon name="back" color={headerInk}/>
             </Pressable>
-            <View style={styles.heroHeaderSpacer}/>
+            {showStickyTabs ? <Pressable testID="preview-product-header-search"
+              accessibilityRole="button" accessibilityLabel="Search sample products"
+              onPress={() => actions.onSearch(product.title)} hitSlop={2}
+              style={({pressed}) => [styles.heroHeaderSearch, pressed && styles.pressed]}>
+              <ProductChromeIcon name="search" color={colors.muted}/>
+              <Copy numberOfLines={1} style={styles.heroHeaderSearchText}>{product.title}</Copy>
+            </Pressable> : <View style={styles.heroHeaderSpacer}/>
             <Pressable testID="preview-product-share" accessibilityRole="button" accessibilityLabel="Share product preview"
-              onPress={() => setSheet('share')} hitSlop={4} style={[styles.heroHeaderButton, showStickyTabs && styles.heroHeaderButtonScrolled]}>
-              <MaterialCommunityIcons name="share-outline" size={25} color={headerInk}/>
+              onPress={() => setSheet('share')} hitSlop={4} style={({pressed}) => [styles.heroHeaderButton, showStickyTabs && styles.heroHeaderButtonPlain, pressed && styles.pressed]}>
+              <ProductChromeIcon name="share" color={headerInk}/>
             </Pressable>
             <Pressable testID="preview-product-cart" accessibilityRole="button"
               accessibilityLabel={`Preview cart, ${cartCount} items`} onPress={actions.onCart} hitSlop={4}
-              style={[styles.heroHeaderButton, showStickyTabs && styles.heroHeaderButtonScrolled]}>
-              <MaterialCommunityIcons name="cart-outline" size={25} color={headerInk}/>
+              style={({pressed}) => [styles.heroHeaderButton, showStickyTabs && styles.heroHeaderButtonPlain, pressed && styles.pressed]}>
+              <ProductChromeIcon name="cart" color={headerInk}/>
               {cartCount > 0 ? <View style={styles.headerCount}><Copy style={styles.countText}>{cartCount > 99 ? '99+' : cartCount}</Copy></View> : null}
             </Pressable>
             <Pressable testID="preview-product-more" accessibilityRole="button" accessibilityLabel="Open product quick menu"
               onPress={() => setMenuSection('options')} hitSlop={4}
-              style={[styles.heroHeaderButton, styles.heroHeaderDots, showStickyTabs && styles.heroHeaderButtonScrolled]}>
+              style={({pressed}) => [styles.heroHeaderButton, styles.heroHeaderDots, showStickyTabs && styles.heroHeaderButtonPlain, pressed && styles.pressed]}>
               {QUICK_MENU_DOT_SIZES.map(size => <View key={size} pointerEvents="none"
-                style={{width: size, height: size, borderRadius: size / 2, backgroundColor: headerInk}}/>)}
+                style={{width: size / 2, height: size / 2, borderRadius: size / 4, backgroundColor: headerInk}}/>)}
             </Pressable>
           </View>
         </View>
@@ -604,11 +622,14 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.68 },
   heroHeader: {position: 'absolute', top: 0, left: 0, right: 0, zIndex: 15, elevation: 8, paddingBottom: 6},
   heroHeaderScrolled: {backgroundColor: 'rgba(255,255,255,0.97)', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line},
-  heroHeaderRow: {height: 46, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 7},
-  heroHeaderButton: {width: 41, height: 41, borderRadius: 9, backgroundColor: 'rgba(32,29,31,0.53)',
+  heroHeaderRow: {height: 46, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 5},
+  heroHeaderButton: {width: 42, height: 44, borderRadius: 9, backgroundColor: 'rgba(32,29,31,0.53)',
     alignItems: 'center', justifyContent: 'center'},
-  heroHeaderButtonScrolled: {backgroundColor: 'rgba(50,40,48,0.08)'},
+  heroHeaderButtonPlain: {backgroundColor: 'transparent', borderRadius: 0},
   heroHeaderSpacer: {flex: 1},
+  heroHeaderSearch: {flex: 1, minWidth: 0, height: 34, borderRadius: 10,
+    backgroundColor: '#F2F2F4', paddingHorizontal: 9, flexDirection: 'row', alignItems: 'center', gap: 6},
+  heroHeaderSearchText: {flex: 1, fontSize: 12, lineHeight: 17, color: colors.muted},
   heroHeaderDots: {flexDirection: 'row', gap: 3},
   headerCount: { position: 'absolute', right: 0, top: 3, backgroundColor: colors.accent, borderRadius: 9, paddingHorizontal: 4, minWidth: 17, alignItems: 'center' },
   scrollViewport: { flex: 1, position: 'relative' },
