@@ -185,3 +185,8 @@ For each next small, founder-approved design change, log **(a)** date, **(b)** f
 - Replaced the prior thick icon-font Back (29dp), Share and Cart (25dp) icons with locally scoped **22dp SVG outlines at 1.5dp stroke**, aligned with the existing Arts & Lits back-icon treatment and 44dp touch-area intent. No global icon/theme redesign. The three-dot trigger preserves Wantiss's unequal dot proportions in a compact expression.
 - Both header states keep usable press feedback, current preview share/cart/menu actions, cart badge and existing safe-area tab positioning. The product gallery, visual variation rail, product info/voucher, group-buy, purchase dock and all unrelated feature screens are unchanged.
 - Product screen/header-source tests and search-route regression checks were added. CI/device visual acceptance must be checked separately; no backend, vendor, Admin, database or deployment activity was performed.
+
+### 2026-12-07 — Rounded product quick-menu background
+
+- The product hero's three-dot trigger now uses the existing Wantiss quick-menu **49×42dp rounded pill with a 22dp corner radius**, rather than the squarer 9dp button radius. The unequally sized three dots and menu actions are unchanged. The scrolled state still has no icon background.
+- Scope: product design preview header only. No other header button, layout section, backend, release, database or deployment change; native visual confirmation remains pending.

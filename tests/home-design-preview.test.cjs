@@ -1031,3 +1031,14 @@ test('scrolled header search opens the existing search while back preserves the 
   model.pop(); model = host.render();
   assert.equal(model.routes.at(-1)?.key, previousKey);
 });
+
+test('product quick-menu background matches the shared Wantiss rounded pill', () => {
+  const product = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const shared = fs.readFileSync(path.join(root, 'src/shared/quickMenu/FloatingQuickMenuButton.tsx'), 'utf8');
+  assert.match(shared, /width:compact\?33:49,height:compact\?33:42/);
+  assert.match(shared, /borderRadius:22/);
+  assert.match(product, /heroHeaderDots: \{width: 49, height: 42, borderRadius: 22, flexDirection: 'row', gap: 3\}/);
+  assert.match(product, /styles\.heroHeaderButton, styles\.heroHeaderDots, showStickyTabs && styles\.heroHeaderButtonPlain/);
+  assert.match(product, /QUICK_MENU_DOT_SIZES\.map\(size =>/);
+  assert.match(product, /heroHeaderButtonPlain: \{backgroundColor: 'transparent', borderRadius: 0\}/);
+});

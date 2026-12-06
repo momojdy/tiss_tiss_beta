@@ -630,7 +630,8 @@ const styles = StyleSheet.create({
   heroHeaderSearch: {flex: 1, minWidth: 0, height: 34, borderRadius: 10,
     backgroundColor: '#F2F2F4', paddingHorizontal: 9, flexDirection: 'row', alignItems: 'center', gap: 6},
   heroHeaderSearchText: {flex: 1, fontSize: 12, lineHeight: 17, color: colors.muted},
-  heroHeaderDots: {flexDirection: 'row', gap: 3},
+  // Match the shared Wantiss floating quick-menu pill (49x42, radius 22).
+  heroHeaderDots: {width: 49, height: 42, borderRadius: 22, flexDirection: 'row', gap: 3},
   headerCount: { position: 'absolute', right: 0, top: 3, backgroundColor: colors.accent, borderRadius: 9, paddingHorizontal: 4, minWidth: 17, alignItems: 'center' },
   scrollViewport: { flex: 1, position: 'relative' },
   sectionTabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, backgroundColor: colors.surface },
