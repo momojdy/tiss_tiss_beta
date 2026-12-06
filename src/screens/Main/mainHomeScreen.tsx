@@ -12,6 +12,8 @@ import { DEFAULT_HOME_CHANNEL, effectiveHomeChannel, selectHomeChannel, visibleH
 import { useChannelContent } from '../../lib/useChannelContent';
 import { useGoodiesDiscovery } from '../../lib/useGoodiesDiscovery';
 import { GoodiesDiscoveryCards } from '../../lib/GoodiesDiscoveryCards';
+import { useStayzDiscovery } from '../../lib/useStayzDiscovery';
+import { StayzDiscoveryCards } from '../../lib/StayzDiscoveryCards';
 import { canShowHomeResults,selectHomeVisualState } from '../../lib/homeStatePresentation';
 import type {GoodiesDiscoveryIntent} from '../../lib/homeGoodiesDiscovery';
 import { useHomeContent } from '../../lib/useHomeContent';
@@ -37,7 +39,7 @@ import { DiscoveryPreviewFeed, PreviewHomeTeaser, PreviewHomeBanner } from './ho
 import { HomePreviewJourney, HomePreviewModeBar } from './home/discovery/HomePreviewJourney';
 import { useHomeDesignPreview } from './home/discovery/useHomeDesignPreview';
 
-export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress:openGoodies,onGoodiesHistoryPress,goodiesEntryOwner,goodiesEntryScope,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,}:{onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesHistoryPress?:()=>void;goodiesEntryOwner?:string;goodiesEntryScope?:string;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void}){const network=useNetInfo();
+export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress:openGoodies,onGoodiesHistoryPress,goodiesEntryOwner,goodiesEntryScope,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onStayzDiscoveryPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,}:{onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesHistoryPress?:()=>void;goodiesEntryOwner?:string;goodiesEntryScope?:string;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onStayzDiscoveryPress?:(id:string)=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void}){const network=useNetInfo();
   const offline=network.isConnected===false||network.isInternetReachable===false;
   const home=useHomeContent(loginMarket?.scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined,offline);
   const shortcut=useGoodiesShortcut(goodiesEntryOwner,goodiesEntryScope,offline,openGoodies);
@@ -62,6 +64,12 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
   const visual=selectHomeVisualState(activeController.resource,{marketStatus:loginMarket?.status,marketId,offline,presentationStatus:home.presentationStatus});
   const goodPage='page' in goodies.resource?goodies.resource.page:undefined;
   const goodCards=channel==='forYou'&&goodPage&&canShowHomeResults(visual)&&(goodPage.entries.length||goodPage.hasMore)?<GoodiesDiscoveryCards entries={goodPage.entries} copy={home.copy} onOpen={goodies.open} onMore={goodies.loadMore} onRefresh={goodies.refresh} busy={goodies.retryBlocked}/>:undefined;
+  const stays=useStayzDiscovery({
+    marketId, scope, enabled: channel==='forYou'&&!offline&&!preview.enabled&&!!onStayzDiscoveryPress,
+    onOpen: onStayzDiscoveryPress,
+  });
+  const stayzCards=channel==='forYou'&&!offline&&(stays.page?.entries.length||stays.page?.next||stays.hasPrevious||stays.routeError)
+    ? <StayzDiscoveryCards results={stays} copy={home.copy}/> : undefined;
   const onChannelPress=(id:HomeChannelId)=>setChannelSelection(previous=>selectHomeChannel(previous,scope,id,order));
   const[scrollLocked,setScrollLocked]=useState(false),p=useRef(new Animated.Value(0)).current;
   const [marketEntryOpen,setMarketEntryOpen]=useState(false);
@@ -92,7 +100,7 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     <MainPromoBanner/>
     </View>:<HomeNeutralBanner copy={home.copy}/>}
     {__DEV__?<HomePreviewModeBar model={preview}/>:null}
-    {preview.enabled?<DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>:<HomeFeed channel={channel} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} resource={activeController.resource} onRetryChannel={activeController.retry} onRefreshChannel={activeController.refresh} retryBlocked={activeController.retryBlocked} marketStatus={loginMarket?.status} offline={offline} presentationStatus={home.presentationStatus} onRetryPresentation={home.retryPresentation} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={visibleHomeChannels(order).some(row=>row.id==='forYou')?()=>onChannelPress('forYou'):undefined}>{goodCards}</HomeFeed>}
+    {preview.enabled?<DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>:<HomeFeed channel={channel} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} resource={activeController.resource} onRetryChannel={activeController.retry} onRefreshChannel={activeController.refresh} retryBlocked={activeController.retryBlocked} marketStatus={loginMarket?.status} offline={offline} presentationStatus={home.presentationStatus} onRetryPresentation={home.retryPresentation} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={visibleHomeChannels(order).some(row=>row.id==='forYou')?()=>onChannelPress('forYou'):undefined} additionalResults={stayzCards}>{goodCards}</HomeFeed>}
     </HomeChannelScrollView>
     <View pointerEvents="box-none" style={{position:'absolute',left:8,right:23,bottom:102,height:40}}>
     {!preview.enabled&&home.eligibility?.popup?<MainPromoPopup/>:null}
@@ -109,7 +117,7 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
       {unavailableShortcut?<HomeFeatureShortcutNotice entry={unavailableShortcut} copy={home.copy} onClose={closeFeatureNotice}/>:null}
     </Modal>
     {!preview.enabled&&search?.scope===searchScope?<HomeSearchResults query={search.query} marketId={marketId}
-      offline={offline} onClose={()=>setSearch(undefined)} onOpen={onGoodiesDiscoveryPress}/>:null}
+      offline={offline} scope={scope} onClose={()=>setSearch(undefined)} onOpen={onGoodiesDiscoveryPress} onOpenStayz={onStayzDiscoveryPress}/>:null}
     {capture?.scope===searchScope?<HomeSearchCapture mode={capture.mode} marketId={marketId} offline={offline}
       onClose={()=>setCapture(undefined)} onOpen={onGoodiesDiscoveryPress}/>:null}
     <HomePreviewJourney model={preview}/>

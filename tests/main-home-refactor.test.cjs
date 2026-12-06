@@ -1,5 +1,6 @@
 // Preserved extraction snapshots; 2026-12-06 authorized consumer preview updates only Home composition, optional search and dock callbacks.
 // Phase 3 wires the SearchBar and Home composition. Original styles, artwork, carousel, slogan and feature dispatch snapshots remain unchanged; behavioral preview tests cover the new paths.
+// Phase 6.5 adds Stayz to Home composition and to the existing feed's result slot.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -20,8 +21,8 @@ const expected = {
   "src/screens/Main/home/MainPromoBanner.tsx": "269351d86b3d3ba5",
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
   "src/screens/Main/home/BottomNav.tsx": "7d6febe2547ab18e",
-  "src/screens/Main/home/HomeFeed.tsx": "b7883e6937ac0654",
-  "src/screens/Main/mainHomeScreen.tsx": "a9c69fe5b3872ddd",
+  "src/screens/Main/home/HomeFeed.tsx": "83cb408fccaf24c1",
+  "src/screens/Main/mainHomeScreen.tsx": "f7516a38a3cfc0af",
   "src/screens/Main/home/MarketCatalogue.ts": "aee42f3684d7412a",
   "src/screens/Main/home/ConnectedMarketEntry.tsx": "d2cd17f105ab51e1",
   "src/screens/Main/home/MarketSelection.ts": "fec1fb516964f712",

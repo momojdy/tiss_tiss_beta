@@ -78,6 +78,11 @@ export const createSupabaseApi = (db: SupabaseClient): StayzApi => {
       const hidden = await rpc<string[]>('stayz_unavailable_listings', { p_mode: q.mode, p_start: q.start, p_end: q.end });
       return (data ?? []).map(mapListing).filter(l => l.modes.includes(q.mode) && !hidden.includes(l.id));
     },
+    async checkAvailability(id, q) {
+      const hidden = await rpc<string[]>('stayz_unavailable_listings', { p_mode: q.mode, p_start: q.start, p_end: q.end });
+      if (!Array.isArray(hidden)) throw new Error('Availability could not be checked');
+      return !hidden.includes(id);
+    },
     async getListing(id) {
       const { data, error } = await db.from('stayz_listings_view').select('*').eq('id', id).single();
       fail(error);

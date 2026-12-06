@@ -14,6 +14,7 @@ import {
 
 export interface StayzApi {
   searchListings(q: SearchQuery): Promise<Listing[]>;
+  checkAvailability(listingId: string, q: SearchQuery): Promise<boolean>;
   getListing(id: string): Promise<Listing>;
   getUnavailableDates(listingId: string): Promise<string[]>;
   getBusyHours(listingId: string, date: string): Promise<string[]>;

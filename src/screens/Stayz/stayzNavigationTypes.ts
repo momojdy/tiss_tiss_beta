@@ -13,7 +13,7 @@ export type RootStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList> | undefined;
   Results: undefined;
   Filters: undefined;
-  Property: { id: string };
+  Property: { id: string; chooseDates?: boolean };
   Photos: { id: string };
   Reviews: { id: string };
   Checkout: { id: string };

@@ -19,34 +19,38 @@ import { StayzThemeProvider, useStayzTheme } from './stayzThemeContext';
 export interface StayzAppProps extends Partial<HostActions> {
   client?: SupabaseClient;
   api?: StayzApi;
+  initialPropertyId?: string;
 }
 
 const noop = () => undefined;
 
-const Themed = () => {
+const Themed = ({ initialPropertyId }: { initialPropertyId?: string }) => {
   const { dark } = useStayzSettings();
   return (
     <StayzThemeProvider isDark={dark}>
-      <Navigation />
+      <Navigation initialPropertyId={initialPropertyId} />
     </StayzThemeProvider>
   );
 };
 
-const Navigation = () => {
+const Navigation = ({ initialPropertyId }: { initialPropertyId?: string }) => {
   const { colors, isDark } = useStayzTheme();
   const theme = useMemo(() => {
     const base = isDark ? DarkTheme : DefaultTheme;
     return { ...base, colors: { ...base.colors, background: colors.bg, card: colors.card, text: colors.text, border: colors.line, primary: colors.brand } };
   }, [colors, isDark]);
   return (
-    <NavigationContainer theme={theme}>
+    <NavigationContainer theme={theme} initialState={initialPropertyId ? {
+      index: 1,
+      routes: [{ name: 'Tabs' }, { name: 'Property', params: { id: initialPropertyId, chooseDates: true } }],
+    } : undefined}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <StayzRootNavigator />
     </NavigationContainer>
   );
 };
 
-export const StayzApp = ({ client, api, onOpenWallet = noop, onExitToWantiss = noop, onListProperty = noop }: StayzAppProps) => {
+export const StayzApp = ({ client, api, initialPropertyId, onOpenWallet = noop, onExitToWantiss = noop, onListProperty = noop }: StayzAppProps) => {
   const resolved = useMemo<StayzApi>(() => {
     if (api) return api;
     const db = client ?? getSupabase();
@@ -63,7 +67,7 @@ export const StayzApp = ({ client, api, onOpenWallet = noop, onExitToWantiss = n
             <StayzSearchProvider>
               <StayzSavedProvider>
                 <StayzDraftProvider>
-                  <Themed />
+                  <Themed initialPropertyId={initialPropertyId} />
                 </StayzDraftProvider>
               </StayzSavedProvider>
             </StayzSearchProvider>

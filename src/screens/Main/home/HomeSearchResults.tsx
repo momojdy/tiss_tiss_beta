@@ -2,6 +2,8 @@ import React,{useEffect,useRef,useState} from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { StayzDiscoveryCards } from '../../../lib/StayzDiscoveryCards';
+import { useStayzDiscovery } from '../../../lib/useStayzDiscovery';
 import { GoodiesDiscoveryCards } from '../../../lib/GoodiesDiscoveryCards';
 import { goodiesDiscoveryRpc } from '../../../lib/goodiesDiscoveryRpc';
 import { makeGoodiesIntent,type GoodiesDiscoveryIntent } from '../../../lib/homeGoodiesDiscovery';
@@ -9,11 +11,11 @@ import { readHomeSearch,type HomeSearchPage,type SearchKind } from '../../../lib
 import { useHome } from './HomeContentContext';
 import { MAGENTA } from './homeConstants';
 
-type Props={query:string;marketId?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void};
+type Props={query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void};
 type Result={page:HomeSearchPage;until:number;key:string};
 const modes=[['All',undefined],['Products','product'],['Merchants','merchant']] as const;
 
-export function HomeSearchResults({query,marketId,offline,onClose,onOpen}:Props){
+export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,onOpenStayz}:Props){
   const {copy}=useHome();
   const [kind,setKind]=useState<SearchKind>();
   const [revision,setRevision]=useState(0);
@@ -70,6 +72,11 @@ export function HomeSearchResults({query,marketId,offline,onClose,onOpen}:Props)
     return()=>clearTimeout(timer);
   },[current]);
 
+  const stays=useStayzDiscovery({
+    marketId, scope, query, enabled: !offline&&!kind&&!!onOpenStayz,
+    onOpen: id=>{onClose();onOpenStayz?.(id);},
+  });
+  const showStays=!kind&&!offline&&(!!stays.page?.entries.length||!!stays.page?.next||stays.hasPrevious||stays.routeError);
   const retry=()=>setRevision(v=>v+1);
   const message=offline?'Reconnect to search.':!marketId?'Choose a shopping country to search.':
     elapsed?'These results expired. Refresh to continue.':state==='unavailable'?copy.search_unavailable:
@@ -92,7 +99,7 @@ export function HomeSearchResults({query,marketId,offline,onClose,onOpen}:Props)
       </View>
       <ScrollView contentContainerStyle={{padding:12}}>
         {state==='loading'&&marketId&&!offline?<ActivityIndicator color={MAGENTA}/>:null}
-        {message?<Text accessibilityLiveRegion="polite" style={{color:'#605567',padding:8}}>{message}</Text>:null}
+        {message&&!showStays?<Text accessibilityLiveRegion="polite" style={{color:'#605567',padding:8}}>{message}</Text>:null}
         {!offline&&active&&current?<GoodiesDiscoveryCards entries={current.page.entries} copy={copy} busy={paging}
           onMore={current.page.hasMore&&current.page.nextCursor?()=>load(current.page.nextCursor!):undefined}
           onOpen={onOpen?entry=>{
@@ -100,7 +107,8 @@ export function HomeSearchResults({query,marketId,offline,onClose,onOpen}:Props)
             const intent=makeGoodiesIntent(entry,marketId!,current.page.contextRevision);
             if(intent){onClose();onOpen({...intent,surface:'search'});}
           }:undefined}/>:null}
-        {marketId&&!offline&&(state==='error'||state==='unavailable'||elapsed)?<Pressable accessibilityRole="button"
+        {showStays?<StayzDiscoveryCards results={stays} copy={copy}/>:null}
+        {marketId&&!offline&&!showStays&&(state==='error'||state==='unavailable'||elapsed)?<Pressable accessibilityRole="button"
           style={{padding:12}} onPress={retry}><Text style={{color:MAGENTA}}>Retry</Text></Pressable>:null}
       </ScrollView>
     </SafeAreaView>

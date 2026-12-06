@@ -19,7 +19,7 @@ import { StayzDatesSheet } from './stayzDatesSheet';
 import { StayzGuestsSheet } from './stayzGuestsSheet';
 import { useStayzAsync } from './stayzUseAsync';
 import { policyText } from './stayzCancellation';
-import { fmtDate, fmtTime } from './stayzDates';
+import { addDays, fmtDate, fmtTime } from './stayzDates';
 import { isInspected } from './stayzListings';
 import { nightsFor, validHourlyStarts } from './stayzStay';
 import { dayUseWindow, hasCleaning, quote, startingPrice } from './stayzPricing';
@@ -37,7 +37,7 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
 const MODE_LABEL: Record<StayMode, string> = { hourly: 'Hourly', dayuse: 'Day use', overnight: 'Overnight', extended: 'Extended' };
 
 export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
-  const { id } = route.params;
+  const { id, chooseDates } = route.params;
   const nav = useNavigation<Nav>();
   const { colors } = useStayzTheme();
   const api = useStayzApi();
@@ -45,7 +45,8 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
   const { search, setSearch, setMode } = useStayzSearch();
   const draftCtx = useStayzDraft();
   const saved = useStayzSaved();
-  const [dates, setDates] = useState(false);
+  const [dates, setDates] = useState(!!chooseDates);
+  const [datesConfirmed, setDatesConfirmed] = useState(false);
   const [guests, setGuests] = useState(false);
   const [roomId, setRoomId] = useState<string | undefined>(undefined);
   const [breakfast, setBreakfast] = useState(false);
@@ -67,6 +68,17 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
   const room = l?.rooms.find(r => r.id === roomId) ?? null;
   const range = search.mode === 'overnight' || search.mode === 'extended';
   const nights = nightsFor(search);
+  const end = range ? search.endDate : addDays(search.date, 1);
+  const availabilityKey = JSON.stringify([id, search.mode, search.date, end]);
+  const availability = useStayzAsync(async () => {
+    if (!chooseDates || !datesConfirmed || !l?.modes.includes(search.mode)) return null;
+    try {
+      const available = await api.checkAvailability(id, { mode: search.mode, start: search.date, end });
+      return { key: availabilityKey, available };
+    } catch {
+      return { key: availabilityKey, available: null };
+    }
+  }, [api, chooseDates, datesConfirmed, availabilityKey, l]);
 
   const slots = useMemo(() => (l && search.mode === 'hourly' ? validHourlyStarts(l, search.hours, busy.data ?? [], search.date) : []), [l, search.mode, search.hours, search.date, busy.data]);
 
@@ -98,10 +110,17 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
   const nightsOk = !range || (nights >= l.minNights && (!l.maxNights || nights <= l.maxNights));
   const capacityOk = search.adults + search.children <= (room?.sleeps ?? l.guests) * (range ? search.rooms : 1);
   const priceKnown = q.base > 0;
-  const canBook = hourlyOk && nightsOk && capacityOk && priceKnown;
-  const reason = !hourlyOk ? 'Pick an available start time' : !nightsOk ? `This property requires ${l.minNights}${l.maxNights ? `–${l.maxNights}` : '+'} nights` : !capacityOk ? 'Too many guests for this room' : !priceKnown ? 'This stay type has no price set' : '';
+  const selectedAvailability = availability.data?.key === availabilityKey && !availability.loading
+    ? availability.data.available : undefined;
+  const availabilityMessage = !chooseDates ? '' : !datesConfirmed ? 'Select dates'
+    : selectedAvailability === undefined ? 'Checking availability…'
+    : selectedAvailability === null ? 'Could not check availability. Select dates to retry.'
+    : !selectedAvailability ? 'Unavailable for these dates' : '';
+  const canBook = !availabilityMessage && hourlyOk && nightsOk && capacityOk && priceKnown;
+  const reason = availabilityMessage || (!hourlyOk ? 'Pick an available start time' : !nightsOk ? `This property requires ${l.minNights}${l.maxNights ? `–${l.maxNights}` : '+'} nights` : !capacityOk ? 'Too many guests for this room' : !priceKnown ? 'This stay type has no price set' : '');
 
   const book = () => {
+    if (!canBook) return;
     draftCtx.reset(l.id, room?.id);
     draftCtx.setDraft({ breakfast });
     nav.navigate('Checkout', { id: l.id });
@@ -194,7 +213,13 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
           {l.modes.length > 1 ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {l.modes.map(m => (
-                <StayzChip key={m} label={MODE_LABEL[m]} on={search.mode === m} onPress={() => setMode(m)} />
+                <StayzChip key={m} label={MODE_LABEL[m]} on={search.mode === m} onPress={() => {
+                  if (chooseDates && search.mode !== m) {
+                    setDatesConfirmed(false);
+                    setDates(true);
+                  }
+                  setMode(m);
+                }} />
               ))}
             </ScrollView>
           ) : null}
@@ -353,7 +378,7 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
         <StayzButton title="Message the property" kind="secondary" icon="chatbubble-ellipses-outline" onPress={contact} />
       </View>
 
-      <StayzDatesSheet visible={dates} onClose={() => setDates(false)} blocked={blocked.data ?? []} />
+      <StayzDatesSheet visible={dates} onClose={() => setDates(false)} onConfirm={chooseDates ? () => { setDatesConfirmed(true); availability.reload(); } : undefined} blocked={blocked.data ?? []} />
       <StayzGuestsSheet visible={guests} onClose={() => setGuests(false)} />
     </StayzScreen>
   );

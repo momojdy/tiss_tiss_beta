@@ -99,6 +99,9 @@ export const demoApi: StayzApi = {
   async getListings(ids) {
     return SAMPLE_LISTINGS.filter(l => ids.includes(l.id));
   },
+  async checkAvailability(id, q) {
+    return (await demoApi.searchListings(q)).some(listing => listing.id === id);
+  },
   async getUnavailableDates(id) {
     const s = await load();
     const booked = s.bookings

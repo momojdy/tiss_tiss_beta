@@ -9,10 +9,11 @@ import { StayzTxt } from './stayzTxt';
 interface Props {
   visible: boolean;
   onClose: () => void;
+  onConfirm?: () => void;
   blocked?: string[];
 }
 
-export const StayzDatesSheet = ({ visible, onClose, blocked }: Props) => {
+export const StayzDatesSheet = ({ visible, onClose, blocked, onConfirm }: Props) => {
   const { search, setSearch } = useStayzSearch();
   const range = search.mode === 'overnight' || search.mode === 'extended';
   const minNights = search.mode === 'extended' ? 7 : 1;
@@ -39,6 +40,7 @@ export const StayzDatesSheet = ({ visible, onClose, blocked }: Props) => {
         disabled={!ready}
         onPress={() => {
           setSearch({ date: a, endDate: range ? b : addDays(a, 1) });
+          onConfirm?.();
           onClose();
         }}
       />
