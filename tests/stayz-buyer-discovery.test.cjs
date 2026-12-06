@@ -112,3 +112,28 @@ test('verified Stayz entries can use Home For You while the Goodies source is cl
   assert.equal(withStayz.props.state, 'ready');
   assert.equal(withStayz.props.children, card);
 });
+
+test('measured Stayz covers and source USD base rates decode without an availability claim', async () => {
+  const { stayzCoverUrl, stayzNightlyPrice } = load(join(root, 'src/lib/homeStayzDiscovery.ts'));
+  const cover = {
+    id: '90000000-0000-4000-8000-000000000001', type: 'image', width: 640, height: 480,
+    thumbnailUrl: 'https://ycbirmgppwavorwudlrv.supabase.co/storage/v1/object/public/listing-photos/'
+      + '20000000-0000-4000-8000-000000000011/' + sourceId + '/photos/cover.jpg',
+    version: 'source-v1', access: 'public',
+  };
+  const price = {
+    kind: 'exact', unit: 'night', indicative: true, observedAt: serverTime,
+    amount: { currency: 'USD', minor: '11530', exponent: 2 },
+  };
+  const valid = { ...entry, listing: { ...entry.listing, price, media: [cover] } };
+  const page = await readStayzDiscovery(transport({ entries: [valid] }).rpc, { marketId, surface: 'discover' }, signal());
+  assert.equal(stayzNightlyPrice(page.entries[0].listing.price), 'USD 115.30');
+  assert.equal(stayzCoverUrl(page.entries[0]), cover.thumbnailUrl + '?wantiss_v=source-v1');
+  assert.equal(page.entries[0].listing.availability, 'scheduleRequired');
+
+  const swapped = { ...cover, thumbnailUrl: cover.thumbnailUrl.replace(sourceId, otherMarket) };
+  const wrongObject = { ...entry, listing: { ...entry.listing, media: [swapped] } };
+  await assert.rejects(readStayzDiscovery(transport({ entries: [wrongObject] }).rpc, { marketId, surface: 'discover' }, signal()), /INVALID_RESPONSE/);
+  const wrongRate = { ...entry, listing: { ...entry.listing, price: { ...price, unit: 'day' } } };
+  await assert.rejects(readStayzDiscovery(transport({ entries: [wrongRate] }).rpc, { marketId, surface: 'discover' }, signal()), /INVALID_RESPONSE/);
+});

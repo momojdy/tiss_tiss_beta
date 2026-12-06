@@ -1,9 +1,30 @@
 import { parseChannelError } from './homeChannelContract';
 import { readGoodiesContext, type DiscoveryRpc } from './homeGoodiesDiscovery';
-import { parseListingEntry, type ListingEntry } from './homeListingContract';
+import { parseListingEntry, type ListingEntry, type ListingPrice } from './homeListingContract';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const revision = /^[0-9a-f]{64}$/;
+
+const coverPrefix = 'https://ycbirmgppwavorwudlrv.supabase.co/storage/v1/object/public/listing-photos/';
+
+export function stayzCoverUrl(entry: ListingEntry): string | undefined {
+  const cover = entry.listing.media[0];
+  if (!cover || cover.type !== 'image' || cover.access !== 'public' || !cover.thumbnailUrl?.startsWith(coverPrefix)
+    || cover.previewUrl || cover.posterUrl || !/^[A-Za-z0-9_-]{1,128}$/.test(cover.version)) return undefined;
+  const [business, property, directory, file, ...extra] = cover.thumbnailUrl.slice(coverPrefix.length).split('/');
+  if (!uuid.test(business) || property !== entry.listing.ref.sourceId || directory !== 'photos'
+    || !file || !/^[A-Za-z0-9_.-]+[.](jpg|jpeg|png|webp)$/.test(file) || extra.length) return undefined;
+  return cover.thumbnailUrl + '?wantiss_v=' + encodeURIComponent(cover.version);
+}
+
+export function stayzNightlyPrice(price: ListingPrice | undefined): string | undefined {
+  const amount = price?.amount;
+  if (!price || price.kind !== 'exact' || price.unit !== 'night' || !price.indicative
+    || price.conversion || !amount || amount.currency !== 'USD' || amount.exponent !== 2
+    || !/^[1-9][0-9]{0,29}$/.test(amount.minor)) return undefined;
+  const digits = amount.minor.padStart(3, '0');
+  return 'USD ' + digits.slice(0, -2) + '.' + digits.slice(-2);
+}
 
 type Surface = 'discover' | 'search';
 export type StayzListingPage = {
@@ -46,7 +67,10 @@ export async function readStayzDiscovery(
     if (!e || e.listing.ref.feature !== 'stayz' || e.listing.ref.kind !== 'property'
       || !uuid.test(e.listing.ref.sourceId) || !revision.test(e.listing.sourceRevision)
       || e.listing.marketIds.length !== 1 || e.listing.availability !== 'scheduleRequired'
-      || e.listing.validUntil !== raw.validUntil || entries.some(item => item.entryId === e.entryId)) {
+      || e.listing.validUntil !== raw.validUntil || e.listing.media.length > 1
+      || (e.listing.media.length === 1 && !stayzCoverUrl(e))
+      || (e.listing.price && !stayzNightlyPrice(e.listing.price))
+      || entries.some(item => item.entryId === e.entryId)) {
       throw new Error('INVALID_RESPONSE');
     }
     entries.push(e);
