@@ -94,10 +94,13 @@ test('browse-channel search opens an empty draft and Home product colors alterna
 test('Home card photo and text insets reveal original colors without affecting plain catalog tiles', () => {
   const source = fs.readFileSync(path.join(directory, 'PreviewPrimitives.tsx'), 'utf8');
   assert.match(source, /backedTileImage: \{position: 'absolute', top: 10, bottom: 10, left: 10, right: 10, borderRadius: 7\}/);
-  assert.match(source, /backedTileBody: \{paddingTop: 5, paddingHorizontal: 10, paddingBottom: 8, gap: 2\}/);
+  assert.match(source, /backedTileBody: \{paddingTop: 6, paddingHorizontal: 10, paddingBottom: 8, gap: 4\}/);
   assert.match(source, /compactTitle: \{fontSize: 12, lineHeight: 16/);
-  assert.match(source, /compactPrice: \{fontSize: 15, lineHeight: 19/);
-  assert.match(source, /compactMeta: \{fontSize: 9, lineHeight: 12/);
+  assert.match(source, /compactPromoRow: \{flexDirection: 'row'/);
+  assert.match(source, /compactPromoText: \{fontSize: 9, lineHeight: 12/);
+  assert.match(source, /compactPrice: \{fontSize: 13, lineHeight: 17/);
+  assert.match(source, /compactSold: \{fontSize: 9, lineHeight: 12/);
+  assert.doesNotMatch(source, /styles\.compactMetaRow|styles\.compactMeta\b/);
   assert.match(source, /onDiscover \? <Pressable onPress=\{onDiscover\}/);
   const feedSource = fs.readFileSync(path.join(directory, 'DiscoveryPreviewFeed.tsx'), 'utf8');
   assert.doesNotMatch(feedSource, /Take a closer look/);
@@ -151,6 +154,32 @@ test('Home tile retains product/detail and Showcase as distinct tap targets', ()
   assert.ok(!textValues.includes(item.sourceLabel), 'Source/category label removed from compact Home cards');
   assert.ok(!textValues.includes(item.sellerName), 'Seller stays on the product detail surface');
   assert.ok(!textValues.includes(item.tags[0]), 'Tagline stays on detail instead of consuming another Home row');
+  assert.ok(textValues.includes(types.getPreviewHomeOffer(item).label), 'Home card has its own offer or voucher line');
+  assert.ok(textValues.some(value => value.includes('picks')), 'Sales context remains on the price row');
+});
+
+test('all 48 Home promo labels are demo-only and never change the sample catalog price', () => {
+  const before = products.map(product => product.price);
+  const offers = products.map(product => types.getPreviewHomeOffer(product));
+  assert.equal(offers.length, 48);
+  assert.ok(offers.every(offer => offer.kind === 'deal' || offer.kind === 'voucher'));
+  assert.ok(offers.every(offer => /demo/i.test(offer.label)));
+  assert.ok(offers.some(offer => offer.kind === 'deal'));
+  assert.ok(offers.some(offer => offer.kind === 'voucher'));
+  for (const [index, product] of products.entries()) {
+    const offer = offers[index];
+    if (product.originalPrice !== undefined && product.originalPrice > product.price) {
+      assert.equal(offer.kind, 'deal');
+      assert.ok(offer.label.includes(types.formatPreviewPrice(product.originalPrice - product.price)));
+    } else {
+      assert.equal(offer.kind, 'voucher');
+    }
+    assert.equal(product.price, before[index]);
+  }
+  const typesSource = fs.readFileSync(path.join(directory, 'previewTypes.ts'), 'utf8');
+  const catalogSource = fs.readFileSync(path.join(directory, 'previewCatalog.ts'), 'utf8');
+  assert.match(typesSource, /Voucher .*demo/);
+  assert.doesNotMatch(catalogSource, /getPreviewHomeOffer/);
 });
 
 test('at least 40 unique local product identities have bundled media, valid options and complete detail content', () => {

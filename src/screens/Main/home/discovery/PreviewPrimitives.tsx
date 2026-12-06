@@ -2,7 +2,7 @@ import React, {useState, type ReactNode} from 'react';
 import {Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType, type ImageStyle, type StyleProp, type ViewStyle} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {formatPreviewPrice, type PreviewProduct} from './previewTypes';
+import {formatPreviewPrice, getPreviewHomeOffer, type PreviewProduct} from './previewTypes';
 import {BLACK87, GOLD, LAVENDER, MAGENTA, PINK_BG} from '../homeConstants';
 
 export const colors = {
@@ -55,16 +55,17 @@ export function PreviewProductTile({product, onPress, onDiscover, saved = false,
       </View>
       <View style={[styles.tileBody, cardBackgroundColor && styles.backedTileBody]}>
         {cardBackgroundColor ? <>
-          {/* Home discovery: two-line title, one price row and one compact trust line.
-              Full listing information remains on the owning product detail screen. */}
+          {/* Home-only commerce hierarchy: short title, preview-only offer, then
+              a compact price/previous-price/sales line, as distinct text rows. */}
           <Text numberOfLines={2} style={styles.compactTitle}>{product.title}</Text>
+          <View style={styles.compactPromoRow}>
+            <MaterialCommunityIcons name="ticket-percent-outline" size={12} color={colors.accent}/>
+            <Text numberOfLines={1} style={styles.compactPromoText}>{getPreviewHomeOffer(product).label}</Text>
+          </View>
           <View style={styles.compactPriceRow}>
             <Text numberOfLines={1} style={styles.compactPrice}>{formatPreviewPrice(product.price)}</Text>
             {product.originalPrice ? <Text numberOfLines={1} style={styles.compactOriginalPrice}>{formatPreviewPrice(product.originalPrice)}</Text> : null}
-          </View>
-          <View style={styles.compactMetaRow}>
-            <MaterialCommunityIcons name="star" color={colors.gold} size={10}/>
-            <Text numberOfLines={1} style={styles.compactMeta}>{product.rating.toFixed(1)} · {product.soldLabel.replace(/ sample picks?$/i, ' picks')}</Text>
+            <Text numberOfLines={1} style={styles.compactSold}>{product.soldLabel.replace(/ sample picks?$/i, ' picks')}</Text>
           </View>
         </> : <>
           <Text numberOfLines={1} style={styles.source}>{product.sourceLabel}</Text>
@@ -128,13 +129,14 @@ const styles = StyleSheet.create({
   imageWrap: {borderRadius: 11, overflow: 'hidden'},
   backedTileImage: {position: 'absolute', top: 10, bottom: 10, left: 10, right: 10, borderRadius: 7},
   tileBody: {paddingTop: 8, paddingHorizontal: 1, gap: 4},
-  backedTileBody: {paddingTop: 5, paddingHorizontal: 10, paddingBottom: 8, gap: 2},
+  backedTileBody: {paddingTop: 6, paddingHorizontal: 10, paddingBottom: 8, gap: 4},
   compactTitle: {fontSize: 12, lineHeight: 16, color: colors.ink, fontWeight: '500'},
-  compactPriceRow: {flexDirection: 'row', alignItems: 'baseline', gap: 4, minWidth: 0},
-  compactPrice: {fontSize: 15, lineHeight: 19, fontWeight: '700', letterSpacing: -0.35, color: colors.accent},
+  compactPromoRow: {flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', maxWidth: '100%', gap: 3, paddingHorizontal: 4, paddingVertical: 2, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(191,0,142,0.4)', borderRadius: 3},
+  compactPromoText: {fontSize: 9, lineHeight: 12, color: colors.accent, fontWeight: '500', flexShrink: 1},
+  compactPriceRow: {flexDirection: 'row', alignItems: 'baseline', gap: 3, minWidth: 0},
+  compactPrice: {fontSize: 13, lineHeight: 17, fontWeight: '600', letterSpacing: -0.2, color: colors.accent},
   compactOriginalPrice: {fontSize: 9, color: colors.muted, textDecorationLine: 'line-through', flexShrink: 1},
-  compactMetaRow: {flexDirection: 'row', alignItems: 'center', gap: 3, minWidth: 0},
-  compactMeta: {fontSize: 9, lineHeight: 12, color: colors.muted, flexShrink: 1},
+  compactSold: {fontSize: 9, lineHeight: 12, color: colors.muted, marginLeft: 'auto', textAlign: 'right', flexShrink: 0},
   tileDiscoverOverlay: {position: 'absolute', top: 17, right: 17, width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.93)', zIndex: 2},
   tileDiscoverOverlayBelowSave: {top: 52},
   source: {fontSize: 9, letterSpacing: 0.65, color: colors.muted, fontWeight: '500', textTransform: 'uppercase'},

@@ -62,6 +62,18 @@ export function formatPreviewPrice(value: number): string {
   return `₱${value.toLocaleString('en-PH', { minimumFractionDigits: value % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 }
 
+/**
+ * Home-feed merchandising mock only. Voucher amounts are illustrative and
+ * MUST NOT enter checkout calculations or be presented as redeemable offers.
+ */
+export function getPreviewHomeOffer(product: PreviewProduct): {kind: 'deal' | 'voucher'; label: string} {
+  if (product.originalPrice !== undefined && product.originalPrice > product.price) {
+    return {kind: 'deal', label: `Demo deal · Save ${formatPreviewPrice(product.originalPrice - product.price)}`};
+  }
+  const demoVoucherValue = product.price >= 1000 ? 100 : product.price >= 300 ? 50 : 20;
+  return {kind: 'voucher', label: `Voucher ${formatPreviewPrice(demoVoucherValue)} · demo`};
+}
+
 export function initialPreviewSelection(product: PreviewProduct): PreviewSelection {
   return { options: Object.fromEntries(product.options.map(option => [option.id, option.values[0]])), quantity: 1, mediaIndex: 0 };
 }

@@ -42,6 +42,17 @@ Founder feedback identified excess vertical space from the Home-only source/cate
 
 The product/detail and Showcase actions must be tested independently on real devices to check touch priority and accessibility. The source regression covers both action handlers, all 48 card associations, presence of the compact styles and absence of the long external CTA. Runtime tests and CI status must be reported separately.
 
+### Follow-up: Shopee-inspired compact promotion line and smaller price (visual preview only)
+
+The founder provided a Shopee feed screenshot showing the information sequence **photo → maximum-two-line title → voucher/promotion → price, previous price and sold-count on one tight line**. The earlier Wantiss Home-only change left cards feeling too empty and the 15dp bold price too prominent. Keep Wantiss's existing pink/yellow alternating full-card surfaces and 10dp inset photos, but revise **only Home preview tiles** as follows:
+
+- The title remains 12dp/16dp and maximum two lines.
+- A small magenta-outline ticket/promotion line appears beneath it. Discounted fixture products show the difference between their **existing** sample `originalPrice` and sample `price` as **"Demo deal · Save ₱..."**. The other fixtures show an explicit **"Voucher ₱20/₱50/₱100 · demo"** label scaled to the sample price solely to demonstrate visual space. **None of these sample offers is real, redeemable, or applied to the displayed price, cart, or checkout.** The vouchers are not sourced from the live backend.
+- The visible Home price reduces **15dp → 13dp** and weight **700 → 600**. Its crossed-out original price (where available) and the shortened sample-pick count sit alongside it, rather than allocating a separate rating row. Product ratings and full details remain accessible on the product page.
+- The bottom card text retains 10dp inset, wraps normally for up to two title lines, and no longer uses the former standalone rating row. The existing separately clickable Showcase photo overlay, product tap, colored backing and every non-Home product tile remain unchanged.
+
+Source tests verify an offer exists for each of the **48** demo products, all offers are explicitly demo-labeled, displayed source prices remain unchanged, and Home-only style/click behavior remains distinct. Native layout and full signed-in app acceptance require separate evidence. This consumer-only change does not touch vendor, admin, Supabase, promotions logic or deployment.
+
 ## Scope and preview boundary
 
 The preview contains **48 distinct sample product identities**, **96 bundled JPEG files**, **110 product-gallery image references**, and **8 live-poster configurations**. Gallery references reuse some bundled images; these counts do not mean 110 separate photographs. The imagery is illustrative, not seller-supplied inventory. Photo source records are in [sources.json](../../src/assets/home-preview/sources.json).
