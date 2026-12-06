@@ -1,0 +1,247 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const ts = require('typescript');
+const root = path.resolve(__dirname, '..');
+const directory = path.join(root, 'src/screens/Main/home/discovery');
+const modules = new Map();
+function load(name) {
+  const file = path.join(directory, name + '.ts');
+  if (modules.has(file)) return modules.get(file);
+  const mod = { exports: {} };
+  const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+  new Function('require', 'module', 'exports', code)(request => {
+    if (/\.(jpg|png|webp)$/.test(request)) {
+      const asset = path.resolve(directory, request);
+      assert.ok(fs.existsSync(asset), `Bundled photo exists: ${request}`);
+      return asset;
+    }
+    if (request.startsWith('./')) return load(request.slice(2));
+    throw Error(`Unexpected runtime dependency ${request}`);
+  }, mod, mod.exports);
+  modules.set(file, mod.exports);
+  return mod.exports;
+}
+const catalog = load('previewCatalog');
+const state = load('previewState');
+const types = load('previewTypes');
+const products = catalog.PREVIEW_PRODUCTS;
+
+test('feed search opens an empty search draft without passing the native press event as a query', () => {
+  const createElement = (type, props, ...children) => ({type, props: {...props, children}});
+  const react = {createElement, default: {createElement}, useMemo: factory => factory(), useState: value => [value, () => {}], useEffect: () => {}};
+  const mod = {exports: {}};
+  const code = ts.transpileModule(fs.readFileSync(path.join(directory, 'DiscoveryPreviewFeed.tsx'), 'utf8'), {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React}}).outputText;
+  const dependencies = {
+    react,
+    'react-native': {View: 'View', Text: 'Text', Pressable: 'Pressable', ScrollView: 'ScrollView', Animated: {View: 'AnimatedView'}, StyleSheet: {create: value => value, hairlineWidth: 1}},
+    '@expo/vector-icons': {MaterialCommunityIcons: 'Icon', MaterialIcons: 'Icon'},
+    '../homeConstants': {BLACK87: '#222', TEASER_H: 156},
+    '../homeStyles': {s: {}},
+    '../HomeContentContext': {useHome: () => ({copy: {}})},
+    './previewCatalog': catalog,
+    './PreviewPrimitives': {PreviewEmpty: 'Empty', PreviewImage: 'Image', PreviewProductTile: 'Tile', colors: {}},
+    './previewTypes': types,
+  };
+  new Function('require', 'module', 'exports', code)(request => {
+    assert.ok(request in dependencies, `Known feed dependency ${request}`);
+    return dependencies[request];
+  }, mod, mod.exports);
+  let query;
+  const tree = mod.exports.DiscoveryPreviewFeed({channel: 'forYou', favorites: [], cartCount: 0, onSearch: (value = '') => {query = value;}});
+  const nodes = [];
+  function visit(node) {
+    if (Array.isArray(node)) {node.forEach(visit); return;}
+    if (!node || typeof node !== 'object') return;
+    nodes.push(node); visit(node.props.children);
+  }
+  visit(tree);
+  const search = nodes.find(node => node.props.accessibilityLabel === 'Search the sample collection');
+  assert.ok(search);
+  search.props.onPress({nativeEvent: {pageX: 30, pageY: 240}});
+  assert.equal(query, '');
+});
+
+test('at least 40 unique local product identities have bundled media, valid options and complete detail content', () => {
+  assert.ok(products.length >= 40);
+  assert.equal(new Set(products.map(item => item.id)).size, products.length);
+  assert.equal(new Set(products.map(item => item.title)).size, products.length);
+  assert.ok(catalog.PREVIEW_CATEGORIES.length >= 6);
+  for (const product of products) {
+    assert.match(product.id, /^preview-/);
+    assert.ok(product.images.length >= 2);
+    assert.ok(product.price > 0 && Number.isFinite(product.price));
+    assert.ok(product.description.length > 30 && product.specs.length >= 3);
+    assert.ok(product.options.length > 0 && product.options.every(option => option.values.length >= 1));
+    assert.ok(product.sellerId && product.sellerName);
+    assert.equal(catalog.getPreviewProduct(product.id), product);
+  }
+  assert.equal(catalog.getPreviewProduct('real-commerce-id'), undefined);
+  assert.ok(products.some(product => product.options.some(option => option.values.length > 1)));
+});
+
+test('catalog filters combine category, seller, query and saved state without altering the base catalog', () => {
+  const original = [...products];
+  for (const category of catalog.PREVIEW_CATEGORIES) {
+    const rows = catalog.selectPreviewProducts({ category });
+    assert.ok(rows.length > 0);
+    assert.ok(rows.every(item => item.category === category));
+  }
+  const item = products[0];
+  assert.ok(catalog.selectPreviewProducts({ query: item.title.toUpperCase() }).some(row => row.id === item.id));
+  assert.ok(catalog.selectPreviewProducts({ sellerId: item.sellerId }).every(row => row.sellerId === item.sellerId));
+  assert.deepEqual(catalog.selectPreviewProducts({ favorites: [] }), []);
+  assert.deepEqual(catalog.selectPreviewProducts({ favorites: [item.id] }).map(row => row.id), [item.id]);
+  assert.deepEqual(catalog.selectPreviewProducts({ query: 'zzzz-no-matching-product' }), []);
+  assert.deepEqual(products, original);
+});
+
+test('sorts and live/new/local channels produce the correct sample subsets', () => {
+  const low = catalog.selectPreviewProducts({ sort: 'priceLow' });
+  const high = catalog.selectPreviewProducts({ sort: 'priceHigh' });
+  assert.ok(low.every((row, index) => index === 0 || low[index - 1].price <= row.price));
+  assert.ok(high.every((row, index) => index === 0 || high[index - 1].price >= row.price));
+  for (const [flag, field] of [['liveOnly', 'live'], ['newOnly', 'isNew'], ['localOnly', 'isLocal']]) {
+    const rows = catalog.selectPreviewProducts({ [flag]: true });
+    assert.ok(rows.length > 0);
+    assert.ok(rows.every(row => row[field]));
+  }
+});
+
+test('cart merges identical configurations, separates variants and never mutates its input', () => {
+  const product = products[0];
+  const selection = types.initialPreviewSelection(product);
+  const empty = [];
+  const once = state.addPreviewCartLine(empty, product, selection);
+  const twice = state.addPreviewCartLine(once, product, { ...selection, quantity: 2 });
+  assert.equal(empty.length, 0);
+  assert.equal(once[0].quantity, 1);
+  assert.equal(twice.length, 1);
+  assert.equal(twice[0].quantity, 3);
+  const option = product.options[0];
+  const other = state.addPreviewCartLine(twice, product, { ...selection, options: { ...selection.options, [option.id]: option.values[1] } });
+  assert.equal(other.length, 2);
+  assert.notEqual(other[0].key, other[1].key);
+  assert.equal(state.previewCartKey(product.id, { a: 'one', b: 'two' }), state.previewCartKey(product.id, { b: 'two', a: 'one' }));
+});
+
+test('quantity, media and option normalization reject invalid local selection values', () => {
+  const product = products[0];
+  const selection = types.initialPreviewSelection(product);
+  const valid = state.normalizePreviewSelection(product, { options: { injected: 'unrelated' }, quantity: Infinity, mediaIndex: 900 });
+  assert.equal(valid.quantity, 1);
+  assert.equal(valid.mediaIndex, product.images.length - 1);
+  assert.deepEqual(valid.options, selection.options);
+  const lines = state.addPreviewCartLine([], product, { ...selection, quantity: 98 });
+  assert.equal(state.addPreviewCartLine(lines, product, { ...selection, quantity: 10 })[0].quantity, 99);
+  assert.equal(state.changePreviewQuantity(lines, lines[0].key, -9)[0].quantity, 1);
+  assert.equal(state.changePreviewQuantity(lines, lines[0].key, 101)[0].quantity, 99);
+  assert.deepEqual(state.changePreviewQuantity(lines, lines[0].key, NaN), lines);
+});
+
+test('saved items and search history are local, deduplicated and bounded', () => {
+  const saved = state.togglePreviewFavorite([], products[0].id);
+  assert.deepEqual(state.togglePreviewFavorite(saved, products[0].id), []);
+  assert.deepEqual(saved, [products[0].id]);
+  let history = [];
+  for (let index = 0; index < 12; index++) history = state.rememberPreviewQuery(history, `Query ${index}`);
+  assert.equal(history.length, 8);
+  assert.equal(history[0], 'Query 11');
+  const updated = state.rememberPreviewQuery(history, '  QUERY 10  ');
+  assert.equal(updated[0], 'QUERY 10');
+  assert.equal(updated.filter(value => value.toLowerCase() === 'query 10').length, 1);
+  assert.deepEqual(state.rememberPreviewQuery(updated, ' '), updated);
+});
+
+test('preview implementation has no network, persistent account storage, or commerce write dependencies', () => {
+  for (const file of fs.readdirSync(directory).filter(file => /\.(ts|tsx)$/.test(file))) {
+    const source = fs.readFileSync(path.join(directory, file), 'utf8');
+    assert.doesNotMatch(source, /\bsupabase\s*\.|\bfetch\s*\(|\bAsyncStorage\b|from\s+['"][^'"]*(?:goodiesApi|payment|supabase)[^'"]*['"]/, file);
+  }
+  const home = fs.readFileSync(path.join(root, 'src/screens/Main/mainHomeScreen.tsx'), 'utf8');
+  assert.match(home, /preview\.enabled\?<DiscoveryPreviewFeed/);
+  assert.match(home, /onCategoryPress=\{onCategoryPress\}/);
+  assert.match(home, /onMePress=\{onMePress\} onMessagesPress=\{onMessagesPress\}/);
+  const media = fs.readFileSync(path.join(directory, 'PreviewMediaScreens.tsx'), 'utf8');
+  assert.match(media, /item\.sellerId === origin\.sellerId/);
+  assert.doesNotMatch(media, /onSelectionChange|\.buy\(|\.add\(/);
+});
+
+function controllerHarness(initialScope = 'account-a:PH') {
+  const slots = [];
+  let cursor = 0, pending = [], changed = false, scope = initialScope;
+  const react = {
+    useState: initial => {
+      const key = cursor++;
+      if (!(key in slots)) slots[key] = typeof initial === 'function' ? initial() : initial;
+      return [slots[key], value => { slots[key] = typeof value === 'function' ? value(slots[key]) : value; changed = true; }];
+    },
+    useRef: initial => { const key = cursor++; if (!(key in slots)) slots[key] = { current: initial }; return slots[key]; },
+    useCallback: fn => fn,
+    useLayoutEffect: (effect, deps) => { const key = cursor++; if (!slots[key] || deps.some((value, index) => value !== slots[key][index])) { slots[key] = deps; pending.push(effect); } },
+  };
+  const mod = {exports: {}};
+  const code = ts.transpileModule(fs.readFileSync(path.join(directory, 'useHomeDesignPreview.ts'), 'utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  new Function('require', 'module', 'exports', '__DEV__', code)(request => request === 'react' ? react : load(request.slice(2)), mod, mod.exports, true);
+  return {render(nextScope = scope) {
+    scope = nextScope;
+    let model;
+    for (let attempt = 0; attempt < 10; attempt++) {
+      cursor = 0; changed = false; pending = [];
+      model = mod.exports.useHomeDesignPreview(scope, true);
+      pending.forEach(effect => effect());
+      if (!changed) return model;
+    }
+    throw Error('Preview controller did not settle');
+  }};
+}
+
+test('separate product routes keep their own variant and quantity, including explicit cart-line reopening', () => {
+  const host = controllerHarness();
+  let model = host.render();
+  const product = products.find(item => item.options[0].values.length > 1);
+  model.openProduct(product.id); model = host.render();
+  const firstKey = model.routes[0].key;
+  const first = {...types.initialPreviewSelection(product),quantity:2};
+  model.select(product.id, first, firstKey); model.add(product.id, first); model = host.render();
+  const second = {...first,quantity:1,options:{...first.options,[product.options[0].id]:product.options[0].values[1]}};
+  model.openProduct(product.id, second); model = host.render();
+  assert.deepEqual(model.selectionFor(product.id, firstKey), first);
+  assert.deepEqual(model.selectionFor(product.id, model.routes.at(-1).key), second);
+  model.openProduct(product.id, {...first,quantity:5}); model = host.render();
+  assert.equal(model.selectionFor(product.id, model.routes.at(-1).key).quantity, 5);
+  model.pop(); model = host.render();
+  assert.deepEqual(model.selectionFor(product.id, model.routes.at(-1).key), second);
+  assert.deepEqual(model.selectionFor(product.id, firstKey), first);
+});
+
+test('back gives the active inner sheet priority and scope changes clear every preview draft', () => {
+  const host = controllerHarness();
+  let model = host.render();
+  model.openProduct(products[0].id); model = host.render();
+  let sheetOpen = true;
+  model.registerBack(model.routes[0].key, () => { if (!sheetOpen) return false; sheetOpen=false; return true; });
+  model.back(); model = host.render();
+  assert.equal(model.routes.length, 1);
+  model.back(); model = host.render(); assert.equal(model.routes.length, 0);
+  model.add(products[0].id, types.initialPreviewSelection(products[0]));
+  model.toggleFavorite(products[0].id);
+  model.setFeedFilters({forYou:{category:products[0].category,sort:'priceHigh'}});
+  model.searchResults('chair'); model = host.render();
+  assert.equal(model.cart.length, 1); assert.equal(model.history.length, 1);
+  const next = host.render('account-a:HT');
+  assert.deepEqual(next.cart, []); assert.deepEqual(next.favorites, []); assert.deepEqual(next.routes, []);
+  assert.deepEqual(next.history, []); assert.deepEqual(next.feedFilters, {}); assert.deepEqual(next.selections, {});
+});
+
+test('filter state belongs above the remounted Home channel body', () => {
+  const host = controllerHarness();
+  let model = host.render();
+  const value = {forYou:{category:'Home & Living',sort:'priceLow'},live:{category:'All',sort:'recommended'}};
+  model.setFeedFilters(value); model = host.render();
+  model.openProduct(products[0].id); model = host.render(); model.pop(); model = host.render();
+  assert.deepEqual(model.feedFilters, value);
+  const home = fs.readFileSync(path.join(root, 'src/screens/Main/mainHomeScreen.tsx'), 'utf8');
+  assert.match(home, /filters=\{preview\.feedFilters\} onFiltersChange=\{preview\.setFeedFilters\}/);
+});

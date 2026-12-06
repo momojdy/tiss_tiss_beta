@@ -1,0 +1,99 @@
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { getPreviewProduct, PREVIEW_PRODUCTS } from './previewCatalog';
+import { addPreviewCartLine, changePreviewQuantity, normalizePreviewSelection, rememberPreviewQuery, togglePreviewFavorite } from './previewState';
+import { initialPreviewSelection, type PreviewCartLine, type PreviewRoute, type PreviewSelection, type PreviewFeedFilters } from './previewTypes';
+
+type WithoutKey<T> = T extends unknown ? Omit<T, 'key'> : never;
+type NewRoute = WithoutKey<PreviewRoute>;
+
+/** Explicit founder-authorized local design mode. No source IDs, storage, network or commerce mutations. */
+export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __DEV__ !== 'undefined' && __DEV__) {
+  const [enabled, setEnabled] = useState(initialEnabled);
+  const [routes, setRoutes] = useState<PreviewRoute[]>([]);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [cart, setCart] = useState<PreviewCartLine[]>([]);
+  const [selections, setSelections] = useState<Record<string, PreviewSelection>>({});
+  const [history, setHistory] = useState<string[]>([]);
+  const [feedFilters, setFeedFilters] = useState<PreviewFeedFilters>({});
+  const [toast, setToast] = useState('');
+  const sequence = useRef(0);
+  const backHandlers = useRef(new Map<string, () => boolean>());
+  const previousScope = useRef(scope);
+  useLayoutEffect(() => {
+    if (previousScope.current === scope) return;
+    previousScope.current = scope;
+    setRoutes([]); setFavorites([]); setCart([]); setSelections({}); setHistory([]); setToast(''); setFeedFilters({});
+    backHandlers.current.clear();
+  }, [scope]);
+
+  const push = useCallback((route: NewRoute) => {
+    const key = `preview-route-${++sequence.current}`;
+    setRoutes(previous => [...previous, { ...route, key } as PreviewRoute]);
+  }, []);
+  const pop = useCallback(() => { setToast(''); setRoutes(previous => previous.slice(0, -1)); }, []);
+  const close = useCallback(() => { setToast(''); setRoutes([]); }, []);
+  const back = useCallback(() => {
+    const top = routes[routes.length - 1];
+    if (top && backHandlers.current.get(top.key)?.()) return;
+    pop();
+  }, [routes, pop]);
+  const registerBack = useCallback((key: string, handler: () => boolean) => {
+    backHandlers.current.set(key, handler);
+    return () => { if (backHandlers.current.get(key) === handler) backHandlers.current.delete(key); };
+  }, []);
+  const openProduct = useCallback((productId: string, selected?: PreviewSelection) => {
+    const product = getPreviewProduct(productId);
+    if (product) push({ type: 'product', productId, selection: normalizePreviewSelection(product, selected ?? selections[productId] ?? initialPreviewSelection(product)) });
+  }, [push, selections]);
+  const discover = useCallback((productId = PREVIEW_PRODUCTS[0].id) => { if (getPreviewProduct(productId)) push({ type: 'discovery', productId }); }, [push]);
+  const openShop = useCallback((sellerId: string) => {
+    const product = PREVIEW_PRODUCTS.find(item => item.sellerId === sellerId);
+    if (product) push({ type: 'catalog', title: product.sellerName, sellerId });
+  }, [push]);
+  const search = useCallback((query = '') => { push({ type: 'search', query }); }, [push]);
+  const searchResults = useCallback((query: string) => {
+    const trimmed = query.trim().slice(0, 120);
+    if (!trimmed) return;
+    setHistory(previous => rememberPreviewQuery(previous, trimmed));
+    push({ type: 'catalog', title: `Results for “${trimmed}”`, query: trimmed });
+  }, [push]);
+  const category = useCallback((name: string) => { push({ type: 'catalog', title: name === 'All' ? 'Selected for you' : name, category: name }); }, [push]);
+  const openLive = useCallback((productId: string) => { if (getPreviewProduct(productId)?.live) push({ type: 'live', productId }); }, [push]);
+  const openCart = useCallback(() => { push({ type: 'cart' }); }, [push]);
+  const story = useCallback((storyId: string) => { push({ type: 'story', storyId }); }, [push]);
+  const toggleFavorite = useCallback((id: string) => {
+    if (getPreviewProduct(id)) setFavorites(previous => togglePreviewFavorite(previous, id));
+  }, []);
+  const select = useCallback((id: string, value: PreviewSelection, routeKey?: string) => {
+    const product = getPreviewProduct(id);
+    if (!product) return;
+    const selection = normalizePreviewSelection(product, value);
+    setSelections(previous => ({ ...previous, [id]: selection }));
+    if (routeKey) setRoutes(previous => previous.map(route => route.key === routeKey && route.type === 'product' ? { ...route, selection } : route));
+  }, []);
+  const add = useCallback((id: string, selection: PreviewSelection) => {
+    const product = getPreviewProduct(id);
+    if (!product) return;
+    setCart(previous => addPreviewCartLine(previous, product, selection));
+    setToast('Added to your preview cart');
+  }, []);
+  const buy = useCallback((id: string, selection: PreviewSelection) => {
+    const product = getPreviewProduct(id);
+    if (product) push({ type: 'checkout', lines: addPreviewCartLine([], product, selection) });
+  }, [push]);
+  const checkout = useCallback(() => { if (cart.length) push({ type: 'checkout', lines: cart.map(line => ({ ...line, options: { ...line.options } })) }); }, [cart, push]);
+  const quantity = useCallback((key: string, value: number) => setCart(previous => changePreviewQuantity(previous, key, value)), []);
+  const remove = useCallback((key: string) => setCart(previous => previous.filter(line => line.key !== key)), []);
+  const finish = useCallback(() => { setRoutes([]); setToast('Preview complete · No order was placed'); }, []);
+  const toggleEnabled = useCallback(() => { close(); setEnabled(value => !value); }, [close]);
+
+  return { enabled, toggleEnabled, routes, favorites, cart, history, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
+    openProduct, discover, openShop, search, searchResults, category, openLive, openCart, story, toggleFavorite, select, add, buy,
+    checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),
+    selectionFor: (id: string, routeKey?: string) => {
+      const route = routes.find(item => item.key === routeKey && item.type === 'product');
+      return route?.type === 'product' && route.selection ? route.selection : selections[id] ?? initialPreviewSelection(getPreviewProduct(id) ?? PREVIEW_PRODUCTS[0]);
+    } };
+}
+
+export type HomeDesignPreviewModel = ReturnType<typeof useHomeDesignPreview>;

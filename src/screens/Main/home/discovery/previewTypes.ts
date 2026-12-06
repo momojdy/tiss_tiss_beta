@@ -1,0 +1,67 @@
+import type { ImageSourcePropType } from 'react-native';
+import type { HomeChannelId } from '../../../../lib/homeChannelSelection';
+
+/** Local design fixtures only. These IDs must never enter source commerce APIs. */
+export type PreviewProduct = Readonly<{
+  id: string;
+  title: string;
+  category: string;
+  subtitle: string;
+  description: string;
+  price: number;
+  originalPrice?: number;
+  currency: 'PHP';
+  images: readonly ImageSourcePropType[];
+  imageRatio: number;
+  color: string;
+  sellerId: string;
+  sellerName: string;
+  sourceLabel: string;
+  rating: number;
+  reviewCount: number;
+  soldLabel: string;
+  delivery: string;
+  tags: readonly string[];
+  specs: readonly { label: string; value: string }[];
+  options: readonly { id: string; label: string; values: readonly string[] }[];
+  live?: { id: string; title: string; host: string; poster: ImageSourcePropType };
+  isNew?: boolean;
+  isLocal?: boolean;
+}>;
+
+export type PreviewSelection = { options: Record<string, string>; quantity: number; mediaIndex: number };
+export type PreviewCartLine = { key: string; productId: string; options: Record<string, string>; quantity: number };
+export type PreviewSort = 'recommended' | 'priceLow' | 'priceHigh' | 'rating';
+export type PreviewFeedFilters = Partial<Record<HomeChannelId, { category: string; sort: PreviewSort }>>;
+export type PreviewAddress = { name: string; phone: string; line: string; city: string };
+export type PreviewRoute =
+  | { key: string; type: 'product'; productId: string; selection?: PreviewSelection }
+  | { key: string; type: 'discovery'; productId: string }
+  | { key: string; type: 'catalog'; title: string; category?: string; query?: string; sellerId?: string }
+  | { key: string; type: 'search'; query: string }
+  | { key: string; type: 'cart' }
+  | { key: string; type: 'checkout'; lines: PreviewCartLine[] }
+  | { key: string; type: 'live'; productId: string }
+  | { key: string; type: 'story'; storyId: string };
+
+export type PreviewProductActions = {
+  onBack: () => void;
+  onProduct: (id: string) => void;
+  onShop: (sellerId: string) => void;
+  onLive: (id: string) => void;
+  onToggleFavorite: (id: string) => void;
+  onCart: () => void;
+  onAddToCart: (productId: string, selection: PreviewSelection) => void;
+  onBuy: (productId: string, selection: PreviewSelection) => void;
+};
+
+export const PREVIEW_NOTICE = 'Design preview · Sample products';
+export const PREVIEW_ACCENT = '#BF008E';
+
+export function formatPreviewPrice(value: number): string {
+  return `₱${value.toLocaleString('en-PH', { minimumFractionDigits: value % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+}
+
+export function initialPreviewSelection(product: PreviewProduct): PreviewSelection {
+  return { options: Object.fromEntries(product.options.map(option => [option.id, option.values[0]])), quantity: 1, mediaIndex: 0 };
+}

@@ -1,0 +1,135 @@
+import React, {useState, type ReactNode} from 'react';
+import {Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType, type ImageStyle, type StyleProp, type ViewStyle} from 'react-native';
+import {MaterialCommunityIcons} from '@expo/vector-icons';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {formatPreviewPrice, type PreviewProduct} from './previewTypes';
+import {BLACK87, GOLD, LAVENDER, MAGENTA, PINK_BG} from '../homeConstants';
+
+export const colors = {
+  accent: MAGENTA, magenta: MAGENTA, pink: PINK_BG, blush: PINK_BG,
+  gold: GOLD, lavender: LAVENDER, ink: BLACK87, muted: '#605567',
+  background: '#FFFFFF', bg: '#FFFFFF', surface: '#FFFFFF', soft: '#F6F0F3',
+  line: '#EDE5E9', green: '#34765E', danger: '#BE4456', red: '#BE4456', cream: '#FAF3E8',
+} as const;
+
+const fallbackImage: ImageSourcePropType = require('../../../../assets/icon.png');
+
+/** All catalog assets are bundled. A final branded fallback keeps failed images usable. */
+export function PreviewImage({source, style, contentFit = 'cover', testID, accessibilityLabel}: {
+  source: ImageSourcePropType;
+  style?: StyleProp<ImageStyle>;
+  contentFit?: 'cover' | 'contain' | 'stretch' | 'center';
+  testID?: string;
+  accessibilityLabel?: string;
+}) {
+  const key = typeof source === 'number' ? String(source) : JSON.stringify(source);
+  const [failed, setFailed] = useState<string | null>(null);
+  const useFallback = failed === key;
+  // Bundled RN Web images inject their intrinsic dimensions. A View owns layout
+  // so aspect-ratio, flex and absolute-fill callers cannot inherit that height.
+  return <View testID={testID} style={[styles.image, style as StyleProp<ViewStyle>]}>
+    <Image source={useFallback ? fallbackImage : source}
+      resizeMode={useFallback ? 'contain' : contentFit}
+      accessibilityLabel={accessibilityLabel} accessible={!!accessibilityLabel}
+      accessibilityIgnoresInvertColors
+      onError={() => setFailed(key)} style={[StyleSheet.absoluteFill, {width: '100%', height: '100%'}]} />
+  </View>;
+}
+
+export function PreviewProductTile({product, onPress, saved = false, onSave, width}: {
+  product: PreviewProduct;
+  onPress: () => void;
+  saved?: boolean;
+  onSave?: () => void;
+  width?: number;
+}) {
+  return <View style={[styles.tile, width === undefined ? undefined : {width}]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${product.title}, ${formatPreviewPrice(product.price)}, ${product.sellerName}`}
+      testID={`preview-product-${product.id}`} onPress={onPress} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>
+      <View style={[styles.imageWrap, {backgroundColor: product.color}]}>
+        <PreviewImage source={product.images[0]} style={{width: '100%', aspectRatio: product.imageRatio}} />
+        {product.live ? <View style={styles.liveBadge}><View style={styles.liveDot}/><Text style={styles.liveText}>LIVE PREVIEW</Text></View>
+          : product.isNew ? <View style={styles.newBadge}><Text style={styles.newText}>JUST IN</Text></View> : null}
+      </View>
+      <View style={styles.tileBody}>
+        <Text numberOfLines={1} style={styles.source}>{product.sourceLabel}</Text>
+        <Text numberOfLines={2} style={styles.title}>{product.title}</Text>
+        <View style={styles.priceRow}>
+          <Text style={styles.price}>{formatPreviewPrice(product.price)}</Text>
+          {product.originalPrice ? <Text style={styles.originalPrice}>{formatPreviewPrice(product.originalPrice)}</Text> : null}
+        </View>
+        <Text numberOfLines={1} style={styles.seller}>{product.sellerName}</Text>
+        <View style={styles.metaRow}>
+          <MaterialCommunityIcons name="star" color={colors.gold} size={12}/>
+          <Text style={styles.meta}>{product.rating.toFixed(1)} <Text style={{color: colors.muted}}>· {product.soldLabel}</Text></Text>
+        </View>
+        <Text numberOfLines={1} style={styles.tag}>{product.tags[0]}</Text>
+      </View>
+    </Pressable>
+    {onSave ? <Pressable onPress={onSave} accessibilityRole="button" accessibilityLabel={`${saved ? 'Unsave' : 'Save'} ${product.title}`}
+      aria-pressed={saved} accessibilityState={{selected: saved}} style={styles.saveButton}>
+      <MaterialCommunityIcons name={saved ? 'heart' : 'heart-outline'} color={saved ? colors.accent : colors.ink} size={19}/>
+    </Pressable> : saved ? <View style={styles.savedIndicator} accessible accessibilityLabel="Saved">
+      <MaterialCommunityIcons name="heart" color={colors.accent} size={16}/>
+    </View> : null}
+  </View>;
+}
+
+export function PreviewHeader({title, onBack, children}: {title: string; onBack: () => void; children?: ReactNode}) {
+  const insets = useSafeAreaInsets();
+  return <View style={[styles.header, {paddingTop: insets.top}]}>
+    <View style={styles.headerRow}>
+      <Pressable testID="preview-back" onPress={onBack} accessibilityRole="button" accessibilityLabel="Go back" style={styles.headerButton}>
+        <MaterialCommunityIcons name="chevron-left" size={28} color={colors.ink}/>
+      </Pressable>
+      <Text numberOfLines={1} accessibilityRole="header" style={styles.headerTitle}>{title}</Text>
+      {children}
+    </View>
+  </View>;
+}
+
+export function PreviewEmpty({title, message, onAction, actionLabel = 'Explore finds'}: {
+  title: string; message: string; onAction?: () => void; actionLabel?: string;
+}) {
+  return <View style={styles.empty}>
+    <View style={styles.emptyMark}><MaterialCommunityIcons name="book-heart-outline" size={32} color={colors.accent}/></View>
+    <Text accessibilityRole="header" style={styles.emptyTitle}>{title}</Text>
+    <Text style={styles.emptyMessage}>{message}</Text>
+    {onAction ? <Pressable onPress={onAction} accessibilityRole="button" style={styles.emptyAction}>
+      <Text style={styles.emptyActionText}>{actionLabel}</Text>
+    </Pressable> : null}
+  </View>;
+}
+
+const styles = StyleSheet.create({
+  image: {backgroundColor: '#F4F0EC', overflow: 'hidden'},
+  tile: {marginBottom: 15, minWidth: 0},
+  imageWrap: {borderRadius: 11, overflow: 'hidden'},
+  tileBody: {paddingTop: 8, paddingHorizontal: 1, gap: 4},
+  source: {fontSize: 9, letterSpacing: 0.65, color: colors.muted, fontWeight: '500', textTransform: 'uppercase'},
+  title: {fontSize: 13, lineHeight: 18, color: colors.ink, fontWeight: '500'},
+  priceRow: {flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap'},
+  price: {fontSize: 18, fontWeight: '600', letterSpacing: -0.5, color: colors.accent},
+  originalPrice: {fontSize: 10, color: colors.muted, textDecorationLine: 'line-through'},
+  seller: {fontSize: 10, color: colors.muted},
+  metaRow: {flexDirection: 'row', gap: 3, alignItems: 'center'},
+  meta: {fontSize: 10, color: colors.ink},
+  tag: {fontSize: 10, color: colors.green, marginTop: 1},
+  liveBadge: {position: 'absolute', left: 7, top: 7, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 4, borderRadius: 4, backgroundColor: colors.accent},
+  liveDot: {width: 4, height: 4, borderRadius: 2, backgroundColor: '#fff'},
+  liveText: {fontSize: 8, fontWeight: '600', letterSpacing: 0.6, color: '#fff'},
+  newBadge: {position: 'absolute', left: 7, top: 7, paddingHorizontal: 6, paddingVertical: 4, borderRadius: 4, backgroundColor: colors.cream},
+  newText: {fontSize: 8, fontWeight: '600', letterSpacing: 0.6, color: '#765B2F'},
+  saveButton: {position: 'absolute', right: 0, top: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.9)', borderBottomLeftRadius: 18, borderTopRightRadius: 11},
+  savedIndicator: {position: 'absolute', right: 7, top: 7, width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.95)'},
+  header: {backgroundColor: colors.background, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line},
+  headerRow: {height: 56, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 5},
+  headerButton: {width: 44, height: 44, alignItems: 'center', justifyContent: 'center'},
+  headerTitle: {flex: 1, fontSize: 17, fontWeight: '600', color: colors.ink},
+  empty: {paddingHorizontal: 30, paddingVertical: 40, alignItems: 'center', gap: 10},
+  emptyMark: {width: 64, height: 64, borderRadius: 32, backgroundColor: colors.pink, alignItems: 'center', justifyContent: 'center', marginBottom: 6},
+  emptyTitle: {fontSize: 18, fontWeight: '600', color: colors.ink, textAlign: 'center'},
+  emptyMessage: {fontSize: 13, lineHeight: 20, color: colors.muted, textAlign: 'center', maxWidth: 330},
+  emptyAction: {marginTop: 8, minHeight: 44, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 22, backgroundColor: colors.accent},
+  emptyActionText: {color: '#fff', fontSize: 13, fontWeight: '600'},
+});

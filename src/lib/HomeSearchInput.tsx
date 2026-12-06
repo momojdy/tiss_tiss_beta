@@ -10,10 +10,11 @@ type Props = {
   inputStyle?: StyleProp<TextStyle>;
   buttonStyle?: StyleProp<ViewStyle>;
   buttonTextStyle?: StyleProp<TextStyle>;
+  onSearch?: (query: string) => void;
 };
 
 /** Phase 3.1 only: local input and submit boundary. No search provider, history or analytics. */
-export function HomeSearchInput({copy,slogan,scan,camera,barStyle,inputStyle,buttonStyle,buttonTextStyle}:Props) {
+export function HomeSearchInput({copy,slogan,scan,camera,barStyle,inputStyle,buttonStyle,buttonTextStyle,onSearch}:Props) {
   const input=useRef<ComponentRef<typeof TextInput>>(null);
   const latest=useRef('');
   const [query,setQuery]=useState('');
@@ -30,7 +31,13 @@ export function HomeSearchInput({copy,slogan,scan,camera,barStyle,inputStyle,but
       input.current?.focus();
       return;
     }
-    // Preserve the draft; this is a truthful pending integration, not a search result.
+    if(onSearch){
+      setUnavailable(false);
+      input.current?.blur();
+      onSearch(value.trim());
+      return;
+    }
+    // Preserve the draft when no search owner is connected.
     setUnavailable(true);
     input.current?.blur();
   };

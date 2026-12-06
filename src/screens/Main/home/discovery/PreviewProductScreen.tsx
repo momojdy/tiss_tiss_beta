@@ -1,0 +1,592 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AccessibilityInfo,
+  BackHandler,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type TextProps,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PREVIEW_PRODUCTS } from './previewCatalog';
+import { colors, PreviewHeader, PreviewImage, PreviewProductTile } from './PreviewPrimitives';
+import { usePreviewOverlayBack } from './PreviewNavigationContext';
+import { formatPreviewPrice, type PreviewProduct, type PreviewProductActions, type PreviewSelection } from './previewTypes';
+
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+type Section = 'product' | 'reviews' | 'details' | 'shop';
+type ProductSheet = 'options' | 'coupon' | 'delivery' | 'share' | 'support' | null;
+type SelectionIntent = 'choose' | 'add' | 'buy';
+
+export type PreviewProductScreenProps = {
+  product: PreviewProduct;
+  selection: PreviewSelection;
+  onSelectionChange: (selection: PreviewSelection) => void;
+  saved: boolean;
+  cartCount: number;
+  actions: PreviewProductActions;
+  active?: boolean;
+};
+
+const SECTIONS: readonly { id: Section; label: string }[] = [
+  { id: 'product', label: 'Product' },
+  { id: 'reviews', label: 'Reviews' },
+  { id: 'details', label: 'Details' },
+  { id: 'shop', label: 'Shop' },
+];
+
+function Copy({ style, maxFontSizeMultiplier = 1.5, ...props }: TextProps) {
+  return <Text {...props} maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.copy, style]} />;
+}
+
+function SmallAction({ icon, label, onPress, selected = false, badge = 0 }: {
+  icon: IconName; label: string; onPress: () => void; selected?: boolean; badge?: number;
+}) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} aria-pressed={label === 'Save' || label === 'Saved' ? selected : undefined} accessibilityState={{ selected }} onPress={onPress}
+      style={({ pressed }) => [styles.smallAction, pressed && styles.pressed]}>
+      <View>
+        <Ionicons name={icon} size={21} color={selected ? colors.accent : colors.ink} />
+        {badge > 0 ? <View style={styles.countBadge}><Copy maxFontSizeMultiplier={1.2} style={styles.countText}>{badge > 99 ? '99+' : badge}</Copy></View> : null}
+      </View>
+      <Copy maxFontSizeMultiplier={1.3} style={[styles.actionLabel, selected && styles.accent]}>{label}</Copy>
+    </Pressable>
+  );
+}
+
+function SectionHeading({ title, aside, onPress }: { title: string; aside?: string; onPress?: () => void }) {
+  return (
+    <View style={styles.sectionHeading}>
+      <Copy accessibilityRole="header" style={styles.sectionTitle}>{title}</Copy>
+      {aside ? onPress ? <Pressable accessibilityRole="button" onPress={onPress} style={styles.headingAction}>
+        <Copy style={styles.headingAside}>{aside}</Copy><Ionicons name="chevron-forward" color={colors.muted} size={14} />
+      </Pressable> : <Copy style={styles.headingAside}>{aside}</Copy> : null}
+    </View>
+  );
+}
+
+/** An in-route layer. The preview host owns the only native Modal. */
+function ProductSheetLayer({ title, subtitle, onClose, children, footer, maxHeight, bottomInset }: {
+  title: string; subtitle?: string; onClose: () => void; children: React.ReactNode;
+  footer?: React.ReactNode; maxHeight: number; bottomInset: number;
+}) {
+  return (
+    <View style={styles.sheetLayer}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Close ${title.toLowerCase()}`} onPress={onClose} style={styles.backdrop} />
+      <View role="dialog" accessibilityLabel={title} aria-modal accessibilityViewIsModal onAccessibilityEscape={onClose} style={[styles.sheetPanel, { maxHeight, paddingBottom: Math.max(bottomInset, 12) }]}>
+        <View style={styles.sheetHandle} />
+        <View style={styles.sheetHeading}>
+          <View style={styles.flex}><Copy accessibilityRole="header" style={styles.sheetTitle}>{title}</Copy>{subtitle ? <Copy style={styles.sheetSubtitle}>{subtitle}</Copy> : null}</View>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Close ${title.toLowerCase()}`} onPress={onClose} style={styles.closeButton}>
+            <Ionicons name="close" size={22} color={colors.ink} />
+          </Pressable>
+        </View>
+        <ScrollView bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={styles.sheetBody} style={styles.sheetScroll} keyboardShouldPersistTaps="handled">
+          {children}
+        </ScrollView>
+        {footer ? <View style={styles.sheetFooter}>{footer}</View> : null}
+      </View>
+    </View>
+  );
+}
+
+export function PreviewProductScreen(props: PreviewProductScreenProps) {
+  return <PreviewProductContent key={props.product.id} {...props} />;
+}
+
+function PreviewProductContent({ product, selection, onSelectionChange, saved, cartCount, actions, active = true }: PreviewProductScreenProps) {
+  const window = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const [width, setWidth] = useState(window.width);
+  const [sheet, setSheet] = useState<ProductSheet>(null);
+  const [selectionIntent, setSelectionIntent] = useState<SelectionIntent>('choose');
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [liveDismissed, setLiveDismissed] = useState(false);
+  const [activeSection, setActiveSection] = useState<Section>('product');
+  const [reducedMotion, setReducedMotion] = useState(true);
+  const [dockHeight, setDockHeight] = useState(84);
+  const [notice, setNotice] = useState('');
+  const [couponSelected, setCouponSelected] = useState(false);
+  const [sharePrepared, setSharePrepared] = useState(false);
+  const [supportTopic, setSupportTopic] = useState<string | null>(null);
+  const scrollRef = useRef<ScrollView>(null);
+  const galleryRef = useRef<ScrollView>(null);
+  const fullscreenRef = useRef<ScrollView>(null);
+  const sectionOffsets = useRef<Record<Section, number>>({ product: 0, reviews: Infinity, details: Infinity, shop: Infinity });
+  const selectionRef = useRef(selection);
+  useEffect(() => { selectionRef.current = selection; }, [selection]);
+
+  const imageCount = product.images.length;
+  const mediaIndex = Math.min(Math.max(0, selection.mediaIndex), Math.max(0, imageCount - 1));
+  const heroHeight = Math.min(430, Math.max(260, width * 0.94));
+  const narrowDock = width < 370 || window.fontScale > 1.25;
+  const sheetHeight = Math.max(240, Math.min(window.height * 0.87, window.height - insets.top - 24));
+  const optionSummary = product.options.map(option => selection.options[option.id] || option.values[0]).filter(Boolean).join(' · ');
+  const overlayOpen = galleryOpen || sheet !== null;
+  const related = useMemo(() => {
+    const others = PREVIEW_PRODUCTS.filter(item => item.id !== product.id);
+    return [...others.filter(item => item.category === product.category), ...others.filter(item => item.category !== product.category)].slice(0, 6);
+  }, [product.id, product.category]);
+
+  const updateSelection = useCallback((patch: Partial<PreviewSelection>) => {
+    const next = { ...selectionRef.current, ...patch };
+    selectionRef.current = next;
+    onSelectionChange(next);
+  }, [onSelectionChange]);
+
+  const closeTopLayer = useCallback(() => {
+    if (!active) return false;
+    if (galleryOpen) { setGalleryOpen(false); return true; }
+    if (sheet) { setSheet(null); return true; }
+    return false;
+  }, [active, galleryOpen, sheet]);
+  usePreviewOverlayBack(closeTopLayer);
+
+  useEffect(() => {
+    if (!active || !overlayOpen) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', closeTopLayer);
+    return () => subscription.remove();
+  }, [active, overlayOpen, closeTopLayer]);
+
+  useEffect(() => {
+    if (!active) return;
+    let current = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (current) setReducedMotion(value); }).catch(() => undefined);
+    const listener = AccessibilityInfo.addEventListener('reduceMotionChanged', setReducedMotion);
+    return () => { current = false; listener.remove(); };
+  }, [active]);
+
+  useEffect(() => {
+    if (!active) return;
+    const index = Math.min(selectionRef.current.mediaIndex, Math.max(0, imageCount - 1));
+    galleryRef.current?.scrollTo({ x: index * width, animated: false });
+    fullscreenRef.current?.scrollTo({ x: index * width, animated: false });
+  }, [width, imageCount, active, galleryOpen]);
+
+  const goToImage = (index: number, animated = true) => {
+    const next = Math.max(0, Math.min(imageCount - 1, index));
+    updateSelection({ mediaIndex: next });
+    galleryRef.current?.scrollTo({ x: next * width, animated: animated && !reducedMotion });
+    fullscreenRef.current?.scrollTo({ x: next * width, animated: animated && !reducedMotion });
+  };
+  const settleImage = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const next = Math.max(0, Math.min(imageCount - 1, Math.round(event.nativeEvent.contentOffset.x / width)));
+    if (next !== selectionRef.current.mediaIndex) updateSelection({ mediaIndex: next });
+  };
+  const recordSection = (id: Section, event: LayoutChangeEvent) => { sectionOffsets.current[id] = event.nativeEvent.layout.y; };
+  const jumpToSection = (id: Section) => {
+    setActiveSection(id);
+    const offset = sectionOffsets.current[id];
+    scrollRef.current?.scrollTo({ y: Number.isFinite(offset) ? Math.max(0, offset - 10) : 0, animated: !reducedMotion });
+  };
+  const trackSection = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const y = event.nativeEvent.contentOffset.y + 70;
+    const next = [...SECTIONS].reverse().find(section => sectionOffsets.current[section.id] <= y)?.id || 'product';
+    if (next !== activeSection) setActiveSection(next);
+  };
+  const openOptions = (intent: SelectionIntent) => { setSelectionIntent(intent); setSheet('options'); };
+  const confirmSelection = () => {
+    setSheet(null);
+    if (selectionIntent === 'buy') actions.onBuy(product.id, selectionRef.current);
+    else if (selectionIntent === 'add') {
+      actions.onAddToCart(product.id, selectionRef.current);
+      setNotice('Added to your preview cart');
+    }
+  };
+  const visitShop = () => { setSheet(null); actions.onShop(product.sellerId); };
+  const pageBack = () => { if (!closeTopLayer()) actions.onBack(); };
+  const supportAnswers: Record<string, string> = {
+    'Product details': 'Explore the Details section for this sample item’s materials, dimensions and care information.',
+    'Delivery options': `${product.delivery}. Delivery and service details here are examples for the design preview.`,
+    'My selection': `Your selection is ${optionSummary || 'the standard item'}, quantity ${selection.quantity}. It stays with this product as you explore the preview.`,
+  };
+
+  return (
+    <View testID="preview-product-screen" style={styles.page} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+      <View style={styles.flex} aria-hidden={overlayOpen} accessibilityElementsHidden={overlayOpen} importantForAccessibility={overlayOpen ? 'no-hide-descendants' : 'auto'}>
+        <PreviewHeader title="Product" onBack={pageBack}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Preview sharing this product" onPress={() => setSheet('share')} style={styles.headerButton}>
+            <Ionicons name="share-outline" size={21} color={colors.ink} />
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Preview cart, ${cartCount} items`} onPress={actions.onCart} style={styles.headerButton}>
+            <Ionicons name="bag-handle-outline" size={22} color={colors.ink} />
+            {cartCount > 0 ? <View style={styles.headerCount}><Copy style={styles.countText}>{cartCount > 99 ? '99+' : cartCount}</Copy></View> : null}
+          </Pressable>
+        </PreviewHeader>
+        <View style={styles.previewStrip}><Copy maxFontSizeMultiplier={1.3} style={styles.previewLabel}>DESIGN PREVIEW</Copy><View style={styles.tinyDot} /><Copy maxFontSizeMultiplier={1.3} style={styles.previewHint}>Sample products & prices</Copy></View>
+        <View style={styles.sectionTabs} accessibilityRole="tablist">
+          {SECTIONS.map(section => <Pressable key={section.id} accessibilityRole="tab" aria-selected={activeSection === section.id} accessibilityState={{ selected: activeSection === section.id }}
+            onPress={() => jumpToSection(section.id)} style={styles.sectionTab}>
+            <Copy maxFontSizeMultiplier={1.35} style={[styles.tabText, activeSection === section.id && styles.tabSelected]}>{section.label}</Copy>
+            {activeSection === section.id ? <View style={styles.tabUnderline} /> : null}
+          </Pressable>)}
+        </View>
+
+        <ScrollView ref={scrollRef} testID="preview-product-scroll" showsVerticalScrollIndicator={false} style={styles.flex}
+          contentContainerStyle={styles.scrollContent} onScroll={trackSection} scrollEventThrottle={64} scrollEnabled={!overlayOpen}>
+          <View style={[styles.gallery, { height: heroHeight, backgroundColor: product.color }]}>
+            <ScrollView ref={galleryRef} horizontal pagingEnabled directionalLockEnabled showsHorizontalScrollIndicator={false}
+              onScroll={settleImage} scrollEventThrottle={64} onMomentumScrollEnd={settleImage} onScrollEndDrag={settleImage} scrollEnabled={imageCount > 1}
+              onLayout={() => galleryRef.current?.scrollTo({ x: mediaIndex * width, animated: false })}>
+              {product.images.map((source, index) => <Pressable key={`${product.id}-${index}`} accessibilityRole="button"
+                accessibilityLabel={`Open product photo ${index + 1} of ${imageCount}`} onPress={() => { updateSelection({ mediaIndex: index }); setGalleryOpen(true); }}
+                style={{ width, height: heroHeight }}>
+                <PreviewImage source={source} contentFit="cover" style={{ width, height: heroHeight }} accessibilityLabel={`${product.title}, photo ${index + 1}`} />
+              </Pressable>)}
+            </ScrollView>
+            <View pointerEvents="none" style={styles.galleryBadge}><Ionicons name="sparkles-outline" color={colors.ink} size={12} /><Copy style={styles.galleryBadgeText}>{product.isLocal ? 'Local finds' : product.sourceLabel}</Copy></View>
+            <View style={styles.galleryTools}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Open full product gallery" onPress={() => setGalleryOpen(true)} style={styles.galleryCounter}>
+                <Ionicons name="expand-outline" size={13} color="#fff" /><Copy maxFontSizeMultiplier={1.2} style={styles.galleryCounterText}>{mediaIndex + 1} / {imageCount}</Copy>
+              </Pressable>
+            </View>
+            {imageCount > 1 ? <View style={styles.galleryDots}>{product.images.map((_, index) => <Pressable key={index} accessibilityRole="button"
+              accessibilityLabel={`Show product photo ${index + 1}`} aria-pressed={index === mediaIndex} accessibilityState={{ selected: index === mediaIndex }} onPress={() => goToImage(index)} style={styles.dotTouch}>
+              <View style={[styles.galleryDot, index === mediaIndex && styles.galleryDotSelected]} />
+            </Pressable>)}</View> : null}
+          </View>
+
+          <View style={styles.productIntro}>
+            <View style={styles.priceRow}>
+              <View style={styles.priceGroup}><Copy maxFontSizeMultiplier={1.35} style={styles.price}>{formatPreviewPrice(product.price)}</Copy>
+                {product.originalPrice && product.originalPrice > product.price ? <Copy style={styles.referencePrice}>{formatPreviewPrice(product.originalPrice)}</Copy> : null}
+              </View>
+              <View style={styles.samplePill}><Copy style={styles.samplePillText}>Sample price</Copy></View>
+            </View>
+            <Copy style={styles.productTitle}>{product.title}</Copy>
+            <Copy style={styles.subtitle}>{product.subtitle}</Copy>
+            <View style={styles.metaRow}>
+              <Ionicons name="star" size={13} color={colors.gold} /><Copy style={styles.metaStrong}>{product.rating.toFixed(1)}</Copy>
+              <Copy style={styles.metaText}>sample rating</Copy><View style={styles.metaDivider} /><Copy style={styles.metaText}>{product.soldLabel}</Copy>
+            </View>
+            <View style={styles.tags}>{product.tags.slice(0, 3).map(tag => <View style={styles.tag} key={tag}><Ionicons name="checkmark" size={12} color={colors.accent} /><Copy style={styles.tagText}>{tag}</Copy></View>)}</View>
+            <Pressable accessibilityRole="button" accessibilityLabel="View sample voucher" onPress={() => setSheet('coupon')} style={({ pressed }) => [styles.couponRow, pressed && styles.pressed]}>
+              <View style={styles.couponIcon}><Ionicons name="ticket-outline" size={19} color={colors.accent} /></View>
+              <View style={styles.flex}><Copy style={styles.couponTitle}>{couponSelected ? 'Voucher selected in preview' : 'A little extra from the shop'}</Copy><Copy style={styles.couponHint}>Explore a sample voucher</Copy></View>
+              <Copy style={styles.couponView}>View</Copy><Ionicons name="chevron-forward" size={14} color={colors.accent} />
+            </Pressable>
+          </View>
+
+          <View style={styles.fineDivider} />
+          <Pressable accessibilityRole="button" accessibilityLabel="View delivery and service preview" onPress={() => setSheet('delivery')} style={styles.infoRow}>
+            <Ionicons name="location-outline" size={18} color={colors.ink} />
+            <View style={styles.flex}><Copy style={styles.rowTitle}>Delivery & services</Copy><Copy style={styles.rowDetail}>{product.delivery}</Copy></View>
+            <Ionicons name="chevron-forward" size={16} color={colors.muted} />
+          </Pressable>
+          <View style={styles.insetDivider} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Choose options and quantity" onPress={() => openOptions('choose')} style={styles.infoRow}>
+            <Ionicons name="options-outline" size={18} color={colors.ink} />
+            <View style={styles.flex}><Copy style={styles.rowTitle}>Your selection</Copy><Copy style={styles.rowDetail}>{optionSummary || 'Standard selection'} · Qty {selection.quantity}</Copy></View>
+            <View style={styles.selectionThumbs}>{product.images.slice(0, 2).map((source, index) => <PreviewImage key={index} source={source} style={styles.selectionThumb} contentFit="cover" />)}</View>
+            <Ionicons name="chevron-forward" size={16} color={colors.muted} />
+          </Pressable>
+
+          <View onLayout={event => recordSection('reviews', event)} style={styles.section}>
+            <SectionHeading title="What shoppers think" aside={`${product.reviewCount} sample reviews`} />
+            <View style={styles.reviewSummary}><Copy style={styles.reviewScore}>{product.rating.toFixed(1)}</Copy><View><View style={styles.stars}>{[0, 1, 2, 3, 4].map(star => <Ionicons key={star} name="star" size={13} color={colors.gold} />)}</View><Copy style={styles.reviewCaption}>Illustrative feedback</Copy></View></View>
+            <View style={styles.reviewChips}>{['Thoughtful details', 'Everyday favourite', 'Lovely finish'].map(chip => <View key={chip} style={styles.reviewChip}><Copy style={styles.reviewChipText}>{chip}</Copy></View>)}</View>
+            <View style={styles.reviewQuote}><View style={styles.reviewAvatar}><Ionicons name="person-outline" size={15} color={colors.accent} /></View><View style={styles.flex}><Copy style={styles.reviewName}>Preview shopper <Copy style={styles.reviewSample}> · Sample review</Copy></Copy><Copy style={styles.reviewBody}>“Simple, useful and easy to make part of my everyday routine.”</Copy></View></View>
+            <Copy style={styles.evidenceNote}>Sample rating and feedback for this design preview.</Copy>
+          </View>
+
+          <View onLayout={event => recordSection('details', event)} style={styles.section}>
+            <SectionHeading title="A closer look" />
+            <Copy style={styles.description}>{product.description}</Copy>
+            <View style={styles.specs}>{product.specs.map((spec, index) => <View key={`${spec.label}-${index}`} style={[styles.specRow, index === product.specs.length - 1 && styles.lastSpec]}>
+              <Copy style={styles.specLabel}>{spec.label}</Copy><Copy style={styles.specValue}>{spec.value}</Copy>
+            </View>)}</View>
+            <View style={[styles.detailPhoto, { backgroundColor: product.color }]}><PreviewImage source={product.images[1] || product.images[0]} contentFit="cover" style={{ width: '100%', aspectRatio: 1.2 }} />
+              <View style={styles.detailCaption}><Copy style={styles.detailEyebrow}>THE EVERYDAY EDIT</Copy><Copy style={styles.detailTitle}>{product.subtitle}</Copy></View>
+            </View>
+          </View>
+
+          <View onLayout={event => recordSection('shop', event)} style={styles.section}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Visit ${product.sellerName} preview shop`} onPress={visitShop} style={styles.sellerRow}>
+              <View style={[styles.sellerAvatar, { backgroundColor: product.color }]}><Ionicons name="storefront-outline" size={24} color={colors.ink} /></View>
+              <View style={styles.flex}><Copy style={styles.sellerName}>{product.sellerName}</Copy><Copy style={styles.sellerCaption}>Sample shop · Curated everyday finds</Copy></View>
+              <View style={styles.visitButton}><Copy style={styles.visitText}>Visit</Copy><Ionicons name="chevron-forward" size={13} color={colors.accent} /></View>
+            </Pressable>
+          </View>
+          <View style={styles.relatedSection}>
+            <View style={styles.relatedHeading}><Copy accessibilityRole="header" style={styles.sectionTitle}>More to discover</Copy><Copy style={styles.headingAside}>Picked for this preview</Copy></View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.relatedRail}>
+              {related.map(item => <PreviewProductTile key={item.id} product={item} onPress={() => actions.onProduct(item.id)} width={Math.min(172, (width - 42) / 2)} />)}
+            </ScrollView>
+          </View>
+        </ScrollView>
+
+        {notice ? <View accessibilityLiveRegion="polite" style={styles.notice}><Ionicons name="checkmark-circle" size={17} color={colors.accent} /><Copy style={styles.noticeText}>{notice}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Dismiss cart message" onPress={() => setNotice('')} style={styles.noticeClose}><Ionicons name="close" size={17} color={colors.muted} /></Pressable></View> : null}
+        <View testID="preview-product-dock" onLayout={event => setDockHeight(event.nativeEvent.layout.height)} style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 8) }, narrowDock && styles.dockStack]}>
+          <View style={[styles.dockUtilities, narrowDock && styles.dockUtilitiesWide]}>
+            <SmallAction icon="storefront-outline" label="Shop" onPress={visitShop} />
+            <SmallAction icon={saved ? 'heart' : 'heart-outline'} label={saved ? 'Saved' : 'Save'} selected={saved} onPress={() => actions.onToggleFavorite(product.id)} />
+            <SmallAction icon="chatbubble-ellipses-outline" label="Support" onPress={() => setSheet('support')} />
+            <SmallAction icon="cart-outline" label="Cart" badge={cartCount} onPress={actions.onCart} />
+          </View>
+          <View style={[styles.dockButtons, narrowDock && styles.dockButtonsStack]}>
+            <Pressable testID="preview-product-add" accessibilityRole="button" onPress={() => openOptions('add')} style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
+            <Pressable testID="preview-product-buy" accessibilityRole="button" onPress={() => openOptions('buy')} style={({ pressed }) => [styles.buyButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
+          </View>
+        </View>
+
+        {product.live && !liveDismissed && !overlayOpen && active ? <View testID="preview-product-live-poster" style={[styles.liveFloat, { bottom: dockHeight + (notice ? 62 : 18) }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Open live room design preview for ${product.title}`} onPress={() => actions.onLive(product.id)} style={styles.livePoster}>
+            <PreviewImage source={product.live.poster} contentFit="cover" style={styles.liveImage} />
+            <View style={styles.demoBadge}><Copy maxFontSizeMultiplier={1.2} style={styles.demoText}>DEMO</Copy></View>
+            <View style={styles.livePlay}><Ionicons name="play" size={17} color="#fff" /></View>
+            <View style={styles.liveCaption}><View style={styles.liveDot} /><Copy maxFontSizeMultiplier={1.2} style={styles.liveLabel}>Live preview</Copy></View>
+          </Pressable>
+          <Pressable testID="preview-product-live-close" accessibilityRole="button" accessibilityLabel="Dismiss live preview" hitSlop={8} onPress={() => setLiveDismissed(true)} style={styles.liveClose}><Ionicons name="close" size={15} color="#fff" /></Pressable>
+        </View> : null}
+      </View>
+
+      {galleryOpen && active ? <View testID="preview-product-gallery" role="dialog" accessibilityLabel="Product photo gallery" aria-modal accessibilityViewIsModal onAccessibilityEscape={() => setGalleryOpen(false)} style={styles.fullscreen}>
+        <View style={[styles.fullscreenHeader, { paddingTop: insets.top + 10 }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Close full product gallery" onPress={() => setGalleryOpen(false)} style={styles.fullscreenClose}><Ionicons name="close" size={25} color="#fff" /></Pressable>
+          <Copy style={styles.fullscreenCount}>{mediaIndex + 1} / {imageCount}</Copy><Copy style={styles.fullscreenSample}>Sample gallery</Copy>
+        </View>
+        <ScrollView ref={fullscreenRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={styles.flex} onScroll={settleImage} scrollEventThrottle={64} onMomentumScrollEnd={event => { settleImage(event); galleryRef.current?.scrollTo({ x: Math.round(event.nativeEvent.contentOffset.x / width) * width, animated: false }); }}
+          onScrollEndDrag={settleImage} onLayout={() => fullscreenRef.current?.scrollTo({ x: mediaIndex * width, animated: false })}>
+          {product.images.map((source, index) => <View key={index} style={{ width, flex: 1, justifyContent: 'center' }}><PreviewImage source={source} contentFit="contain" accessibilityLabel={`${product.title}, photo ${index + 1}`} style={{ width, height: Math.max(200, window.height - insets.top - insets.bottom - 210) }} /></View>)}
+        </ScrollView>
+        <Copy numberOfLines={2} style={styles.fullscreenTitle}>{product.title}</Copy>
+        <View style={[styles.fullscreenThumbs, { paddingBottom: Math.max(insets.bottom, 16) }]}>{product.images.map((source, index) => <Pressable key={index} accessibilityRole="button" accessibilityLabel={`Show gallery photo ${index + 1}`} aria-pressed={mediaIndex === index} accessibilityState={{ selected: mediaIndex === index }} onPress={() => goToImage(index)} style={[styles.fullscreenThumb, mediaIndex === index && styles.fullscreenThumbSelected]}><PreviewImage source={source} contentFit="cover" style={styles.fullscreenThumbImage} /></Pressable>)}</View>
+      </View> : null}
+
+      {sheet && active ? <ProductSheetLayer title={sheet === 'options' ? 'Make it yours' : sheet === 'coupon' ? 'A little extra' : sheet === 'delivery' ? 'Delivery & services' : sheet === 'share' ? 'Share a good find' : 'Ask the shop'}
+        subtitle={sheet === 'options' ? 'Select options for this sample product' : sheet === 'support' ? 'Sample conversation · Design preview' : 'Design preview · Sample information'}
+        onClose={() => setSheet(null)} maxHeight={sheetHeight} bottomInset={insets.bottom}
+        footer={sheet === 'options' ? <Pressable testID="preview-product-confirm-selection" accessibilityRole="button" onPress={confirmSelection} style={styles.sheetPrimary}><Copy style={styles.sheetPrimaryText}>{selectionIntent === 'buy' ? 'Continue to checkout preview' : selectionIntent === 'add' ? 'Add to preview cart' : 'Keep this selection'}</Copy></Pressable> : undefined}>
+        {sheet === 'options' ? <>
+          <View style={styles.optionProduct}><PreviewImage source={product.images[mediaIndex] || product.images[0]} contentFit="cover" style={styles.optionProductImage} /><View style={styles.flex}><Copy style={styles.optionPrice}>{formatPreviewPrice(product.price)}</Copy><Copy style={styles.optionPriceHint}>Sample unit price</Copy><Copy numberOfLines={2} style={styles.optionProductTitle}>{product.title}</Copy></View></View>
+          {product.options.map(option => <View key={option.id} style={styles.optionGroup}><Copy style={styles.optionLabel}>{option.label}<Copy style={styles.optionCurrent}> · {selection.options[option.id] || option.values[0]}</Copy></Copy><View role="radiogroup" accessibilityLabel={option.label} style={styles.optionChoices}>{option.values.map(value => {
+            const selected = (selection.options[option.id] || option.values[0]) === value;
+            return <Pressable key={value} accessibilityRole="radio" accessibilityLabel={`${option.label}: ${value}`} aria-checked={selected} accessibilityState={{ checked: selected }} onPress={() => updateSelection({ options: { ...selectionRef.current.options, [option.id]: value } })} style={[styles.optionChoice, selected && styles.optionChoiceSelected]}><Copy style={[styles.optionChoiceText, selected && styles.accent]}>{value}</Copy>{selected ? <Ionicons name="checkmark" size={14} color={colors.accent} /> : null}</Pressable>;
+          })}</View></View>)}
+          <View style={styles.quantityRow}><View style={styles.flex}><Copy style={styles.optionLabel}>Quantity</Copy><Copy style={styles.optionPriceHint}>1–99 in this preview</Copy></View><View style={styles.stepper}><Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" accessibilityState={{ disabled: selection.quantity <= 1 }} disabled={selection.quantity <= 1} onPress={() => updateSelection({ quantity: Math.max(1, selectionRef.current.quantity - 1) })} style={styles.stepperButton}><Ionicons name="remove" size={19} color={selection.quantity <= 1 ? colors.line : colors.ink} /></Pressable><Copy accessibilityLiveRegion="polite" style={styles.quantity}>{selection.quantity}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" accessibilityState={{ disabled: selection.quantity >= 99 }} disabled={selection.quantity >= 99} onPress={() => updateSelection({ quantity: Math.min(99, selectionRef.current.quantity + 1) })} style={styles.stepperButton}><Ionicons name="add" size={19} color={selection.quantity >= 99 ? colors.line : colors.ink} /></Pressable></View></View>
+          <View style={styles.sampleTotal}><Copy style={styles.rowDetail}>Sample item total</Copy><Copy style={styles.totalPrice}>{formatPreviewPrice(product.price * selection.quantity)}</Copy></View>
+        </> : null}
+        {sheet === 'coupon' ? <>
+          <View style={styles.voucher}><View style={styles.voucherAmount}><Copy style={styles.voucherCurrency}>SAMPLE</Copy><Copy style={styles.voucherValue}>₱50</Copy><Copy style={styles.voucherSmall}>voucher</Copy></View><View style={styles.voucherDetails}><Copy style={styles.voucherTitle}>An extra little treat</Copy><Copy style={styles.voucherBody}>Illustrative store offer for the preview. No discount is applied to checkout.</Copy></View></View>
+          <Pressable accessibilityRole="button" onPress={() => setCouponSelected(value => !value)} style={styles.sheetPrimary}><Copy style={styles.sheetPrimaryText}>{couponSelected ? 'Selected in preview · Remove' : 'Select sample voucher'}</Copy></Pressable>
+          <Copy style={styles.sheetFootnote}>This voucher is a visual sample and cannot be redeemed.</Copy>
+        </> : null}
+        {sheet === 'delivery' ? <>
+          <View style={styles.deliveryItem}><Ionicons name="location-outline" size={22} color={colors.accent} /><View style={styles.flex}><Copy style={styles.deliveryTitle}>Your delivery preview</Copy><Copy style={styles.deliveryBody}>{product.delivery}</Copy></View></View>
+          <View style={styles.deliveryItem}><Ionicons name="cube-outline" size={22} color={colors.accent} /><View style={styles.flex}><Copy style={styles.deliveryTitle}>Thoughtfully packed</Copy><Copy style={styles.deliveryBody}>A sample service detail for the product-page design.</Copy></View></View>
+          <View style={styles.deliveryItem}><Ionicons name="shield-checkmark-outline" size={22} color={colors.accent} /><View style={styles.flex}><Copy style={styles.deliveryTitle}>Review before confirming</Copy><Copy style={styles.deliveryBody}>Explore address, delivery and order-summary screens in checkout preview.</Copy></View></View>
+          <Pressable accessibilityRole="button" onPress={() => { setSheet(null); actions.onBuy(product.id, selectionRef.current); }} style={styles.sheetPrimary}><Copy style={styles.sheetPrimaryText}>Explore checkout preview</Copy></Pressable>
+        </> : null}
+        {sheet === 'share' ? <>
+          <View style={styles.shareCard}><PreviewImage source={product.images[0]} contentFit="cover" style={styles.shareImage} /><View style={styles.shareCopy}><Copy style={styles.shareBrand}>Wantiss.</Copy><Copy style={styles.shareTitle}>{product.title}</Copy><Copy style={styles.sharePrice}>{formatPreviewPrice(product.price)} <Copy style={styles.optionPriceHint}>· Sample</Copy></Copy></View></View>
+          <Pressable accessibilityRole="button" onPress={() => setSharePrepared(value => !value)} style={styles.sheetPrimary}><Ionicons name={sharePrepared ? 'checkmark-circle-outline' : 'share-outline'} size={18} color="#fff" /><Copy style={styles.sheetPrimaryText}>{sharePrepared ? 'Sample card is ready' : 'Prepare sample share card'}</Copy></Pressable>
+          {sharePrepared ? <Copy accessibilityLiveRegion="polite" style={styles.shareStatus}>Your preview card is ready to review here. This action does not send a message or copy a link.</Copy> : <Copy style={styles.sheetFootnote}>Preview the product card that would be shared.</Copy>}
+        </> : null}
+        {sheet === 'support' ? <>
+          <View style={styles.supportSeller}><View style={styles.supportAvatar}><Ionicons name="storefront-outline" size={22} color={colors.accent} /></View><View style={styles.flex}><Copy style={styles.sellerName}>{product.sellerName}</Copy><Copy style={styles.sellerCaption}>Sample shop conversation</Copy></View></View>
+          <View style={styles.chatBubble}><Copy style={styles.chatText}>Hello! What would you like to explore about this sample item?</Copy></View>
+          <View style={styles.supportTopics}>{Object.keys(supportAnswers).map(topic => <Pressable key={topic} accessibilityRole="button" aria-pressed={supportTopic === topic} accessibilityState={{ selected: supportTopic === topic }} onPress={() => setSupportTopic(topic)} style={[styles.supportTopic, supportTopic === topic && styles.optionChoiceSelected]}><Copy style={styles.supportTopicText}>{topic}</Copy><Ionicons name="chevron-forward" size={14} color={colors.accent} /></Pressable>)}</View>
+          {supportTopic ? <><View style={styles.ownChatBubble}><Copy style={styles.chatText}>{supportTopic}</Copy></View><View accessibilityLiveRegion="polite" style={styles.chatBubble}><Copy style={styles.chatText}>{supportAnswers[supportTopic]}</Copy></View></> : null}
+          <Copy style={styles.sheetFootnote}>These are local sample replies. No message is sent to a shop.</Copy>
+        </> : null}
+      </ProductSheetLayer> : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: colors.surface },
+  flex: { flex: 1, minWidth: 0 },
+  copy: { color: colors.ink, fontSize: 13, lineHeight: 19 },
+  accent: { color: colors.accent },
+  pressed: { opacity: 0.68 },
+  headerButton: { width: 40, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  headerCount: { position: 'absolute', right: 0, top: 3, backgroundColor: colors.accent, borderRadius: 9, paddingHorizontal: 4, minWidth: 17, alignItems: 'center' },
+  previewStrip: { minHeight: 25, backgroundColor: colors.blush, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 7 },
+  previewLabel: { fontSize: 9, lineHeight: 14, letterSpacing: 1.15, fontWeight: '700', color: colors.accent },
+  previewHint: { fontSize: 10, lineHeight: 15, color: colors.muted },
+  tinyDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: colors.gold },
+  sectionTabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, backgroundColor: colors.surface },
+  sectionTab: { flex: 1, minHeight: 42, alignItems: 'center', justifyContent: 'center', paddingVertical: 10 },
+  tabText: { fontSize: 12, lineHeight: 17, color: colors.muted },
+  tabSelected: { color: colors.accent, fontWeight: '600' },
+  tabUnderline: { position: 'absolute', bottom: 0, height: 2, width: 24, borderRadius: 2, backgroundColor: colors.accent },
+  scrollContent: { paddingBottom: 24 },
+  gallery: { overflow: 'hidden' },
+  galleryBadge: { position: 'absolute', top: 14, left: 14, backgroundColor: 'rgba(255,255,255,0.88)', borderRadius: 5, paddingHorizontal: 8, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '75%' },
+  galleryBadgeText: { fontSize: 10, lineHeight: 15, fontWeight: '500' },
+  galleryTools: { position: 'absolute', right: 13, bottom: 15 },
+  galleryCounter: { minHeight: 32, backgroundColor: 'rgba(35,23,33,0.65)', borderRadius: 17, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  galleryCounterText: { color: '#fff', fontSize: 11, lineHeight: 15 },
+  galleryDots: { position: 'absolute', bottom: 12, left: 12, flexDirection: 'row' },
+  dotTouch: { width: 26, height: 30, alignItems: 'center', justifyContent: 'center' },
+  galleryDot: { width: 5, height: 5, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.65)' },
+  galleryDotSelected: { width: 15, backgroundColor: colors.accent },
+  productIntro: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 15 },
+  priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  priceGroup: { flexDirection: 'row', alignItems: 'baseline', gap: 9, flexWrap: 'wrap' },
+  price: { fontSize: 29, lineHeight: 35, fontWeight: '700', color: colors.accent, letterSpacing: -1 },
+  referencePrice: { fontSize: 12, color: colors.muted, textDecorationLine: 'line-through' },
+  samplePill: { paddingHorizontal: 7, paddingVertical: 3, borderRadius: 4, backgroundColor: colors.blush },
+  samplePillText: { fontSize: 9, lineHeight: 14, color: colors.accent },
+  productTitle: { marginTop: 9, fontSize: 18, lineHeight: 25, fontWeight: '600', letterSpacing: -0.3 },
+  subtitle: { marginTop: 5, fontSize: 12, lineHeight: 18, color: colors.muted },
+  metaRow: { marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' },
+  metaStrong: { fontSize: 11, lineHeight: 17, fontWeight: '600' },
+  metaText: { fontSize: 10, lineHeight: 16, color: colors.muted },
+  metaDivider: { height: 10, width: 1, marginHorizontal: 4, backgroundColor: colors.line },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 12 },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  tagText: { color: colors.muted, fontSize: 10, lineHeight: 16 },
+  couponRow: { marginTop: 15, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 8, backgroundColor: colors.blush, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  couponIcon: { paddingRight: 8, borderRightWidth: 1, borderRightColor: '#EACDDF' },
+  couponTitle: { fontSize: 11, lineHeight: 17, fontWeight: '600', color: colors.accent },
+  couponHint: { fontSize: 10, lineHeight: 16, color: colors.muted },
+  couponView: { fontSize: 11, lineHeight: 17, color: colors.accent, fontWeight: '600' },
+  fineDivider: { height: 6, backgroundColor: colors.background },
+  infoRow: { paddingHorizontal: 16, paddingVertical: 14, minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  rowTitle: { fontSize: 12, lineHeight: 18, fontWeight: '600' },
+  rowDetail: { fontSize: 11, lineHeight: 17, color: colors.muted, marginTop: 2 },
+  insetDivider: { marginHorizontal: 16, height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
+  selectionThumbs: { flexDirection: 'row', gap: 3 },
+  selectionThumb: { width: 27, height: 32, borderRadius: 3 },
+  section: { padding: 16, borderTopWidth: 6, borderTopColor: colors.background },
+  sectionHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 13 },
+  sectionTitle: { fontSize: 15, lineHeight: 22, fontWeight: '600', letterSpacing: -0.2 },
+  headingAction: { flexDirection: 'row', alignItems: 'center', minHeight: 36 },
+  headingAside: { fontSize: 10, lineHeight: 16, color: colors.muted },
+  reviewSummary: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  reviewScore: { fontSize: 28, lineHeight: 33, fontWeight: '600', letterSpacing: -1 },
+  stars: { flexDirection: 'row', gap: 2 },
+  reviewCaption: { fontSize: 10, lineHeight: 16, color: colors.muted, marginTop: 3 },
+  reviewChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginVertical: 13 },
+  reviewChip: { backgroundColor: colors.cream, borderRadius: 5, paddingHorizontal: 8, paddingVertical: 5 },
+  reviewChipText: { fontSize: 10, lineHeight: 16 },
+  reviewQuote: { flexDirection: 'row', gap: 9, paddingVertical: 6 },
+  reviewAvatar: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blush },
+  reviewName: { fontSize: 11, lineHeight: 17, fontWeight: '500' },
+  reviewSample: { fontSize: 9, color: colors.muted, fontWeight: '400' },
+  reviewBody: { fontSize: 12, lineHeight: 19, marginTop: 5 },
+  evidenceNote: { fontSize: 9, lineHeight: 15, color: colors.muted, marginTop: 11 },
+  description: { fontSize: 13, lineHeight: 21, color: colors.muted },
+  specs: { marginTop: 15, marginBottom: 18 },
+  specRow: { flexDirection: 'row', gap: 12, paddingVertical: 9, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  lastSpec: { borderBottomWidth: 0 },
+  specLabel: { width: '34%', fontSize: 11, lineHeight: 17, color: colors.muted },
+  specValue: { flex: 1, fontSize: 11, lineHeight: 17 },
+  detailPhoto: { borderRadius: 8, overflow: 'hidden' },
+  detailCaption: { backgroundColor: colors.cream, paddingHorizontal: 15, paddingVertical: 15 },
+  detailEyebrow: { fontSize: 9, lineHeight: 14, letterSpacing: 1.7, color: '#896D3A', fontWeight: '600' },
+  detailTitle: { marginTop: 5, fontSize: 16, lineHeight: 23, fontWeight: '500' },
+  sellerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 54 },
+  sellerAvatar: { width: 48, height: 48, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  sellerName: { fontSize: 13, lineHeight: 19, fontWeight: '600' },
+  sellerCaption: { fontSize: 10, lineHeight: 16, color: colors.muted, marginTop: 3 },
+  visitButton: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 9, minHeight: 36, gap: 4, borderWidth: 1, borderColor: '#E8C1DC', borderRadius: 18 },
+  visitText: { fontSize: 11, lineHeight: 17, color: colors.accent },
+  relatedSection: { paddingTop: 17, backgroundColor: colors.background },
+  relatedHeading: { marginHorizontal: 16, marginBottom: 13, gap: 2 },
+  relatedRail: { paddingHorizontal: 16, gap: 10, paddingBottom: 8 },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, paddingLeft: 14, backgroundColor: colors.blush },
+  noticeText: { flex: 1, fontSize: 11, lineHeight: 17, color: colors.accent },
+  noticeClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  dock: { paddingHorizontal: 10, paddingTop: 8, backgroundColor: colors.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  dockStack: { flexDirection: 'column', alignItems: 'stretch', gap: 7, paddingHorizontal: 14 },
+  dockUtilities: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  dockUtilitiesWide: { justifyContent: 'space-around' },
+  smallAction: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  actionLabel: { fontSize: 10, lineHeight: 14 },
+  countBadge: { position: 'absolute', top: -5, right: -9, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: colors.accent, paddingHorizontal: 3, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.surface },
+  countText: { fontSize: 8, lineHeight: 13, color: '#fff', fontWeight: '600' },
+  dockButtons: { flex: 1, flexDirection: 'row', gap: 6, minHeight: 44 },
+  dockButtonsStack: { flex: 0 },
+  addButton: { flex: 1, minHeight: 44, borderRadius: 23, paddingHorizontal: 6, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blush },
+  buyButton: { flex: 1, minHeight: 44, borderRadius: 23, paddingHorizontal: 6, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },
+  addText: { fontSize: 11, lineHeight: 16, textAlign: 'center', fontWeight: '600', color: colors.accent },
+  buyText: { fontSize: 11, lineHeight: 16, textAlign: 'center', fontWeight: '600', color: '#fff' },
+  liveFloat: { position: 'absolute', right: 12, width: 98, zIndex: 4 },
+  livePoster: { overflow: 'hidden', borderRadius: 12, borderWidth: 2, borderColor: '#fff', backgroundColor: colors.accent, elevation: 5, boxShadow: '0 3px 15px rgba(43,15,37,0.2)' },
+  liveImage: { width: 94, height: 110 },
+  demoBadge: { position: 'absolute', top: 6, left: 6, backgroundColor: 'rgba(40,20,35,0.72)', paddingHorizontal: 5, paddingVertical: 2, borderRadius: 3 },
+  demoText: { fontSize: 7, lineHeight: 10, color: '#fff', letterSpacing: 0.8, fontWeight: '600' },
+  livePlay: { position: 'absolute', top: 47, left: 34, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(35,20,32,0.45)', alignItems: 'center', justifyContent: 'center', paddingLeft: 2 },
+  liveCaption: { minHeight: 25, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  liveDot: { width: 4, height: 4, backgroundColor: '#fff', borderRadius: 3 },
+  liveLabel: { fontSize: 9, lineHeight: 14, fontWeight: '600', color: '#fff' },
+  liveClose: { position: 'absolute', top: -12, right: -6, width: 30, height: 30, borderRadius: 15, backgroundColor: '#3B2937', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff', zIndex: 5 },
+  fullscreen: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#1E1820', zIndex: 20 },
+  fullscreenHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingBottom: 8, gap: 10 },
+  fullscreenClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  fullscreenCount: { color: '#fff', fontSize: 13, flex: 1 },
+  fullscreenSample: { color: '#CEBFCA', fontSize: 10, marginRight: 8 },
+  fullscreenTitle: { color: '#EEE7EC', fontSize: 13, lineHeight: 20, paddingHorizontal: 22, marginTop: 8, textAlign: 'center' },
+  fullscreenThumbs: { flexDirection: 'row', justifyContent: 'center', paddingTop: 15, gap: 8 },
+  fullscreenThumb: { borderWidth: 2, borderColor: 'transparent', borderRadius: 6, padding: 2 },
+  fullscreenThumbSelected: { borderColor: colors.gold },
+  fullscreenThumbImage: { width: 43, height: 48, borderRadius: 3 },
+  sheetLayer: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 30, justifyContent: 'flex-end' },
+  backdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(33,19,30,0.46)' },
+  sheetPanel: { backgroundColor: colors.surface, borderTopLeftRadius: 22, borderTopRightRadius: 22, width: '100%', flexShrink: 1, minHeight: 0 },
+  sheetHandle: { width: 32, height: 3, borderRadius: 3, backgroundColor: colors.line, alignSelf: 'center', marginTop: 9 },
+  sheetHeading: { paddingLeft: 20, paddingRight: 10, paddingVertical: 11, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  sheetTitle: { fontSize: 19, lineHeight: 26, fontWeight: '600', letterSpacing: -0.4 },
+  sheetSubtitle: { fontSize: 10, lineHeight: 16, color: colors.muted, marginTop: 3 },
+  closeButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  sheetScroll: { flexShrink: 1 },
+  sheetBody: { paddingHorizontal: 20, paddingBottom: 12 },
+  sheetFooter: { paddingHorizontal: 20, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  sheetPrimary: { minHeight: 48, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 12, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 7 },
+  sheetPrimaryText: { color: '#fff', fontWeight: '600', fontSize: 12, lineHeight: 18, textAlign: 'center' },
+  optionProduct: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 9 },
+  optionProductImage: { width: 88, height: 95, borderRadius: 8 },
+  optionPrice: { fontSize: 23, lineHeight: 30, color: colors.accent, fontWeight: '600', letterSpacing: -0.6 },
+  optionPriceHint: { fontSize: 10, lineHeight: 16, color: colors.muted },
+  optionProductTitle: { fontSize: 12, lineHeight: 18, marginTop: 5 },
+  optionGroup: { marginTop: 22 },
+  optionLabel: { fontSize: 13, lineHeight: 20, fontWeight: '600' },
+  optionCurrent: { fontSize: 11, color: colors.muted, fontWeight: '400' },
+  optionChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
+  optionChoice: { minHeight: 42, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 7, backgroundColor: colors.background, flexDirection: 'row', alignItems: 'center', gap: 7 },
+  optionChoiceSelected: { borderColor: colors.accent, backgroundColor: colors.blush },
+  optionChoiceText: { fontSize: 12, lineHeight: 18 },
+  quantityRow: { marginTop: 24, paddingVertical: 15, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  stepper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.line, borderRadius: 8 },
+  stepperButton: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
+  quantity: { minWidth: 34, textAlign: 'center', fontSize: 14, lineHeight: 20, fontWeight: '600' },
+  sampleTotal: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10, paddingVertical: 12 },
+  totalPrice: { fontSize: 18, lineHeight: 25, color: colors.accent, fontWeight: '600' },
+  voucher: { flexDirection: 'row', backgroundColor: colors.blush, borderRadius: 10, marginVertical: 15, overflow: 'hidden' },
+  voucherAmount: { minWidth: 96, paddingVertical: 20, paddingHorizontal: 13, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: '#E5BFD9', borderStyle: 'dashed' },
+  voucherCurrency: { fontSize: 8, lineHeight: 13, color: colors.accent, letterSpacing: 1.5 },
+  voucherValue: { fontSize: 31, lineHeight: 37, fontWeight: '700', color: colors.accent, letterSpacing: -1 },
+  voucherSmall: { fontSize: 10, lineHeight: 16, color: colors.accent },
+  voucherDetails: { flex: 1, padding: 15, justifyContent: 'center' },
+  voucherTitle: { fontSize: 14, lineHeight: 21, fontWeight: '600' },
+  voucherBody: { fontSize: 11, lineHeight: 17, color: colors.muted, marginTop: 5 },
+  sheetFootnote: { fontSize: 10, lineHeight: 17, color: colors.muted, textAlign: 'center', marginTop: 14, marginBottom: 4 },
+  deliveryItem: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 15, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  deliveryTitle: { fontSize: 13, lineHeight: 19, fontWeight: '600' },
+  deliveryBody: { fontSize: 12, lineHeight: 19, color: colors.muted, marginTop: 5, marginBottom: 4 },
+  shareCard: { backgroundColor: colors.background, borderRadius: 12, overflow: 'hidden', marginTop: 9, marginBottom: 20 },
+  shareImage: { width: '100%', aspectRatio: 1.5 },
+  shareCopy: { padding: 15 },
+  shareBrand: { color: colors.accent, fontSize: 16, lineHeight: 22, fontWeight: '700', marginBottom: 6 },
+  shareTitle: { fontSize: 14, lineHeight: 21, fontWeight: '500' },
+  sharePrice: { fontSize: 18, lineHeight: 25, color: colors.accent, marginTop: 7, fontWeight: '600' },
+  shareStatus: { fontSize: 11, lineHeight: 18, color: colors.accent, backgroundColor: colors.blush, borderRadius: 7, padding: 12, marginTop: 12 },
+  supportSeller: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, marginBottom: 12 },
+  supportAvatar: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blush },
+  chatBubble: { backgroundColor: colors.background, borderRadius: 12, borderTopLeftRadius: 3, padding: 13, alignSelf: 'flex-start', maxWidth: '92%', marginBottom: 12 },
+  chatText: { fontSize: 12, lineHeight: 20 },
+  ownChatBubble: { backgroundColor: colors.blush, borderRadius: 12, borderBottomRightRadius: 3, padding: 12, alignSelf: 'flex-end', maxWidth: '90%', marginTop: 15, marginBottom: 12 },
+  supportTopics: { gap: 7 },
+  supportTopic: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: colors.line, borderRadius: 8, minHeight: 44, paddingHorizontal: 12 },
+  supportTopicText: { fontSize: 12, lineHeight: 18, color: colors.accent },
+});

@@ -1,0 +1,84 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { AccessibilityInfo, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PREVIEW_PRODUCTS, getPreviewProduct } from './previewCatalog';
+import { PreviewProductScreen } from './PreviewProductScreen';
+import { PreviewCatalogScreen, PreviewSearchScreen } from './PreviewBrowseScreens';
+import { PreviewCartScreen, PreviewCheckoutScreen } from './PreviewCommerceScreens';
+import { PreviewDiscoveryScreen, PreviewLiveScreen, PreviewStoryScreen } from './PreviewMediaScreens';
+import { PreviewBackProvider } from './PreviewNavigationContext';
+import type { PreviewRoute } from './previewTypes';
+import type { HomeDesignPreviewModel } from './useHomeDesignPreview';
+
+export function HomePreviewModeBar({ model }: { model: HomeDesignPreviewModel }) {
+  return <View style={s.mode} testID="home-preview-mode">
+    <View style={s.modeLabel}><MaterialCommunityIcons name="palette-outline" size={13} color="#9C3888" /><Text style={s.modeText}>{model.enabled ? `Design preview · ${PREVIEW_PRODUCTS.length} sample products` : 'Explore the new shopping flow'}</Text></View>
+    <Pressable accessibilityRole="button" testID="home-preview-toggle" onPress={model.toggleEnabled} hitSlop={6} style={s.modeToggle}><Text style={s.modeAction}>{model.enabled ? 'Exit preview' : 'Open preview'}</Text></Pressable>
+  </View>;
+}
+
+function PreviewToast({ model }: { model: HomeDesignPreviewModel }) {
+  const insets = useSafeAreaInsets();
+  const {toast, setToast} = model;
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(''), 2600);
+    return () => clearTimeout(timer);
+  }, [toast, setToast]);
+  if (!model.toast) return null;
+  return <View pointerEvents="none" style={[s.toast, { top: insets.top + 54 }]}><Text accessibilityLiveRegion="polite" style={s.toastText}>{model.toast}</Text></View>;
+}
+
+function Scene({ route, active, model }: { route: PreviewRoute; active: boolean; model: HomeDesignPreviewModel }) {
+  const {registerBack: registerRouteBack} = model;
+  const registerBack = useCallback((handler: () => boolean) => registerRouteBack(route.key, handler), [registerRouteBack, route.key]);
+  const actions = { onBack: model.pop, onProduct: model.openProduct, onShop: model.openShop, onLive: model.openLive, onToggleFavorite: model.toggleFavorite, onCart: model.openCart, onAddToCart: model.add, onBuy: model.buy };
+  let content: React.ReactNode = null;
+  switch (route.type) {
+    case 'product': {
+      const product = getPreviewProduct(route.productId);
+      if (product) content = <PreviewProductScreen product={product} selection={model.selectionFor(product.id, route.key)} onSelectionChange={value => model.select(product.id, value, route.key)} saved={model.favorites.includes(product.id)} cartCount={model.cartCount} actions={actions} active={active} />;
+      break;
+    }
+    case 'search': content = <PreviewSearchScreen initialQuery={route.query} history={model.history} onSearch={model.searchResults} onBack={model.pop} />; break;
+    case 'catalog': content = <PreviewCatalogScreen title={route.title} category={route.category} query={route.query} sellerId={route.sellerId} favorites={model.favorites} onProduct={model.openProduct} onToggleFavorite={model.toggleFavorite} onBack={model.pop} />; break;
+    case 'cart': content = <PreviewCartScreen lines={model.cart} onQuantity={model.quantity} onRemove={model.remove} onCheckout={model.checkout} onProduct={model.openProduct} onBack={model.pop} />; break;
+    case 'checkout': content = <PreviewCheckoutScreen lines={route.lines} onBack={model.pop} onFinish={model.finish} />; break;
+    case 'discovery': content = <PreviewDiscoveryScreen initialProductId={route.productId} favorites={model.favorites} onBack={model.pop} onProduct={model.openProduct} onToggleFavorite={model.toggleFavorite} onLive={model.openLive} />; break;
+    case 'live': content = <PreviewLiveScreen productId={route.productId} onBack={model.pop} onProduct={model.openProduct} />; break;
+    case 'story': content = <PreviewStoryScreen storyId={route.storyId} onBack={model.pop} onProduct={model.openProduct} />; break;
+  }
+  // Retain each native scroll view and draft while a child route covers it.
+  return <PreviewBackProvider register={registerBack}><View pointerEvents={active ? 'auto' : 'none'} aria-hidden={!active} accessibilityElementsHidden={!active} importantForAccessibility={active ? 'auto' : 'no-hide-descendants'} style={[StyleSheet.absoluteFill, { opacity: active ? 1 : 0 }]}>{content}</View></PreviewBackProvider>;
+}
+
+export function HomePreviewJourney({ model }: { model: HomeDesignPreviewModel }) {
+  const [reducedMotion, setReducedMotion] = useState(false);
+  useEffect(() => {
+    let active = true;
+    AccessibilityInfo.isReduceMotionEnabled().then(value => { if (active) setReducedMotion(value); }).catch(() => undefined);
+    const listener = AccessibilityInfo.addEventListener('reduceMotionChanged', setReducedMotion);
+    return () => { active = false; listener.remove(); };
+  }, []);
+  const open = model.routes.length > 0;
+  return <>
+    {!open ? <PreviewToast model={model} /> : null}
+    <Modal visible={open} animationType={reducedMotion ? 'none' : 'slide'} presentationStyle="fullScreen" statusBarTranslucent onRequestClose={model.back}>
+      <View style={s.stage} testID="home-preview-journey">
+        {model.routes.map((route, index) => <Scene key={route.key} route={route} active={index === model.routes.length - 1} model={model} />)}
+        <PreviewToast model={model} />
+      </View>
+    </Modal>
+  </>;
+}
+
+const s = StyleSheet.create({
+  stage: { flex: 1, backgroundColor: '#fff' },
+  mode: { minHeight: 28, marginHorizontal: 13, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 6 },
+  modeLabel: { flexDirection: 'row', gap: 5, alignItems: 'center', flexShrink: 1 },
+  modeText: { color: '#8A6B81', fontSize: 10, flexShrink: 1 }, modeToggle: { minHeight: 32, justifyContent: 'center', paddingLeft: 5 },
+  modeAction: { color: '#9C3888', fontSize: 10, fontWeight: '600' },
+  toast: { position: 'absolute', left: 24, right: 24, alignItems: 'center', zIndex: 100, pointerEvents: 'none' },
+  toastText: { backgroundColor: '#352638ED', color: '#fff', fontSize: 12, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 11, overflow: 'hidden' },
+});

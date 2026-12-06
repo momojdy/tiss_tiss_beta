@@ -1,0 +1,106 @@
+# Wantiss Home consumer design preview — 2026-12-06
+
+**Status:** implemented and locally verified; ready for design review. **Scope:** founder-authorized consumer design prototype in the existing Wantiss app. **Release status:** development preview only; no application, Edge Function, or backend deployment. Physical-device acceptance remains open.
+
+The founder requested a populated, connected shopping journey informed by the Taobao audit and product-linked live reference, while preserving Wantiss's existing theme, colors, typography, homepage structure, carousel, footer intent, and host architecture. This package makes that consumer journey reviewable with local sample content. It does not complete the production audit roadmap or authorize public distribution of these fixtures.
+
+## Scope and preview boundary
+
+The preview contains **48 distinct sample product identities**, **96 bundled JPEG files**, **110 product-gallery image references**, and **8 live-poster configurations**. Gallery references reuse some bundled images; these counts do not mean 110 separate photographs. The imagery is illustrative, not seller-supplied inventory. Photo source records are in [sources.json](../../src/assets/home-preview/sources.json).
+
+Product names, sellers, prices, original prices, ratings, sample picks, delivery copy, and availability labels are design fixtures. Prices use Philippine pesos to demonstrate the layout. They are **not quotes or evidence of Philippine or other market eligibility**. The live previews use still posters; no livestream, camera, playback service, or broadcast session is connected. Audio and like controls demonstrate local interface state only.
+
+The new preview modules use in-memory state and bundled assets. They do not call commerce APIs, write to Supabase, change authentication, persist account data, or create orders/payments. The ordinary host app can still perform its existing authenticated, CMS, market, and feature reads; this package does not make the entire app an offline client.
+
+There are no vendor, admin, source-catalog, database, migration, release-policy, tracked app/build configuration, or dependency changes in this package. Existing feature-owned pricing, permission, inventory, and checkout authority remain with those features. No separate Supabase project is required or created.
+
+## How to view it
+
+After pulling the verified implementation into the existing development checkout, use the project's normal dependencies and development command:
+
+```sh
+npm ci --legacy-peer-deps
+npm start
+```
+
+Open the existing app through its usual Expo development flow, sign in through the normal app flow if needed, and enter Wantiss Home. The design preview is initially enabled when `__DEV__` is true. A compact **Design preview** bar appears below the home banner. **Exit preview** closes its local navigation and returns the Home feed, promotional surfaces, search behavior, and footer actions to the existing path. **Open preview** re-enters the prototype during that development session. The production build does not show the development toggle or enable the fixtures by default.
+
+Changing accounts or the active market resets preview routes, selections, cart, favorites, search history, and feed filters. Local state is also lost when the Home preview controller is unmounted or the app reloads. Exiting and reopening preview within the same mounted session retains its sample selections; it does not save anything to the account.
+
+### Suggested review journey
+
+1. Browse the sample feed, switch categories and sorting, save a product, and open a story or store collection.
+2. Search for a product or category, inspect matching results, and return to the search screen to check session history.
+3. Open a product, swipe its gallery, inspect details, select an option and quantity, and add it to the preview cart.
+4. Change a cart quantity, remove a line, or reopen a selected variant. Open **Preview checkout**, edit the delivery address, or choose **Use sample details**. Close and reopen the address sheet to check draft retention.
+5. Save a valid sample address and choose **Finish preview**. The completion view explicitly confirms that no order was placed and no payment was taken.
+6. Open **Showcase** for vertical product discovery and horizontal image browsing. For a product with a live preview, open the poster room, highlight another item, explicitly open its details, and return to the original context.
+
+## Implemented consumer behavior
+
+| Surface | Local behavior |
+| --- | --- |
+| Home preview | Populated sample feed; channel/category/sort controls; product, story, store, search, cart, and Showcase entry points; filters owned above remounted Home channel content. |
+| Search and catalog | Suggestions from the actual sample catalog, bounded session history, combined search/category/seller filtering, price/rating sorting, saved state, and actionable empty results. |
+| Product details | Bundled image gallery, product information, options, quantity selection, save, store, cart, and checkout entry points. Each product route retains its own selection when another route is opened. |
+| Cart | Separate variant configurations, merging of identical selections, quantities constrained to 1–99, removal, and numeric subtotals derived from the same catalog. Reopening a cart line carries its options and quantity. |
+| Checkout and address | Locally editable address with required-field and phone validation; draft retained across sheet dismissal; sample subtotal; delivery explicitly uncalculated; local **Finish preview** completion. |
+| Showcase | Vertical product paging, horizontal image paging, save/details/live entry, and retained route context. |
+| Live preview | Still-poster room and seller-scoped sample items. Highlighting an item changes the room selection only. Opening an item is an explicit navigation action and does not silently retarget the originating product page or its purchase action. |
+| Stories | Sample General Content-style editorial with linked product navigation and return to the retained story. This does not create General Content vendor onboarding or publishing. |
+
+The implementation retains the existing callback-based Home host. Preview navigation is a local route stack rather than a new app-wide navigation architecture. Covered scenes remain mounted to retain scroll and drafts. The active route's inner overlay gets first refusal on Android Back before a route is removed. Screen headers/footers account for safe areas, address entry accounts for the keyboard, and controls expose accessible labels. These implementation properties still require the device checks listed below.
+
+## Source map
+
+| Responsibility | Files |
+| --- | --- |
+| Existing Home integration | [mainHomeScreen.tsx](../../src/screens/Main/mainHomeScreen.tsx), [SearchBar.tsx](../../src/screens/Main/home/SearchBar.tsx), [HomeSearchInput.tsx](../../src/lib/HomeSearchInput.tsx), [BottomNav.tsx](../../src/screens/Main/home/BottomNav.tsx) |
+| Feed, shared appearance, and fixture catalog | [DiscoveryPreviewFeed.tsx](../../src/screens/Main/home/discovery/DiscoveryPreviewFeed.tsx), [PreviewPrimitives.tsx](../../src/screens/Main/home/discovery/PreviewPrimitives.tsx), [previewCatalog.ts](../../src/screens/Main/home/discovery/previewCatalog.ts), [previewTypes.ts](../../src/screens/Main/home/discovery/previewTypes.ts) |
+| Session state and navigation | [useHomeDesignPreview.ts](../../src/screens/Main/home/discovery/useHomeDesignPreview.ts), [previewState.ts](../../src/screens/Main/home/discovery/previewState.ts), [HomePreviewJourney.tsx](../../src/screens/Main/home/discovery/HomePreviewJourney.tsx), [PreviewNavigationContext.tsx](../../src/screens/Main/home/discovery/PreviewNavigationContext.tsx) |
+| Consumer destination screens | [PreviewProductScreen.tsx](../../src/screens/Main/home/discovery/PreviewProductScreen.tsx), [PreviewBrowseScreens.tsx](../../src/screens/Main/home/discovery/PreviewBrowseScreens.tsx), [PreviewCommerceScreens.tsx](../../src/screens/Main/home/discovery/PreviewCommerceScreens.tsx), [PreviewMediaScreens.tsx](../../src/screens/Main/home/discovery/PreviewMediaScreens.tsx) |
+| Source regressions and isolated visual host | [home-design-preview.test.cjs](../../tests/home-design-preview.test.cjs), [main-home-refactor.test.cjs](../../tests/main-home-refactor.test.cjs), [export-home-design-preview.cjs](../../scripts/export-home-design-preview.cjs), [home-design-preview-entry.tsx.txt](../../tests/fixtures/home-design-preview-entry.tsx.txt) |
+
+## Verification results
+
+These checks exercise the frontend implementation and its existing host contracts. They are not production commerce acceptance.
+
+| Check | Verified result |
+| --- | --- |
+| New preview source/state regressions | **11 passed**, included within the 177 below. Covers catalog identity/media/options, filters/sorts, cart normalization, session history, dependency boundaries, per-route selection, Back priority, scope reset, filter retention, and the actual feed search callback receiving a native press event. |
+| Targeted regression group | **177 tests passed; 0 failed, cancelled, skipped, or todo.** Includes the new preview suite and existing Home extraction, search, gestures, channel scroll/cache, feature shortcut/entry, and Goodies discovery/host contracts. Exact command below. |
+| Repository TypeScript | **Passed:** `npx tsc --noEmit`. |
+| Lint | **Passed:** configured `npm run lint`; all new preview modules, preview source tests, and the isolated exporter also passed ESLint with `--max-warnings 0`. |
+| Web exports | **Passed:** isolated actual-component preview export and full existing application web export. The full export used an explicitly nonfunctional public fixture key for build verification; it did not connect a commerce service. |
+| Feed browser review | **Passed at 320px and 430px widths:** 48 tiles, six Home & Living matches, category reset, all four sorts, proportional photos, single vertical Home scroll owner, reachable final rows, no horizontal document overflow or page errors. |
+| Product browser review | **Passed at 320×690 and 390×844:** gallery/counter synchronization, options, quantity, section scrolling, live visit/return, poster dismissal, sheet-first Escape behavior, bounded dock and usable scroll area. The narrow dock stacks into two rows. |
+| Connected commerce browser flow | **Passed at 390×844:** save, variant/quantity, live item highlight and explicit details navigation, original selection restoration, cart merge/quantity totals, cart-line reopening, address validation and draft retention, sample completion, return to Home. No page errors. |
+| Search/discovery browser flow | **Passed at 430×844:** suggestions, single-result sizing, sort preservation after product return, history, zero-result recovery, favorites empty state, filter preservation across channels, vertical Showcase paging and counter synchronization, retained item on product return and resizing to 390px. No page errors. |
+| Full signed-in Home and real feature handoffs | **Not exercised in this package's browser fixture.** Existing source contracts passed; historical acceptance remains separate. |
+| iOS/Android physical device verification | **Not run.** Native gesture arbitration, hardware Back, keyboard, safe areas, reduced motion, and visual acceptance remain open. |
+| Remote CI | Local results above do not claim remote workflow acceptance. The delivery message identifies the committed revision and observed CI status. |
+| Deployment / backend mutations | **None.** |
+
+### Reproducible source checks
+
+```sh
+node --test tests/home-design-preview.test.cjs tests/main-home-refactor.test.cjs tests/home-search-input.test.cjs tests/home-gestures.test.cjs tests/home-channel-scroll.test.cjs tests/home-channel-cache.test.cjs tests/home-feature-shortcuts.test.cjs tests/home-feature-entry-hook.test.cjs tests/home-goodies-discovery-hook.test.cjs tests/home-goodies-discovery.test.cjs tests/goodies-entry-intent.test.cjs tests/goodies-host-menu.test.cjs
+npx tsc --noEmit
+npm run lint
+npx eslint src/screens/Main/home/discovery tests/home-design-preview.test.cjs scripts/export-home-design-preview.cjs --max-warnings 0
+node scripts/export-home-design-preview.cjs
+```
+
+Rendered review caught and corrected intrinsic bundled-image sizing on web, an inner modal safe-area provider that collapsed the product scroll area, a native press event reaching the search-query draft, zero-width single-result catalog tiles caused by the web flex shorthand, and Showcase counters relying on momentum callbacks not produced by browser wheel scrolling. Browser accessibility state aliases now accompany the native properties, including hiding covered scenes and exposing checked/pressed/modal state. These corrections preserve the visual theme.
+
+The isolated export uses the actual preview components inside a disposable visual host. It substitutes a simplified footer and does not exercise the normal authentication, market selection, feature shortcuts, or backend handoffs. External category artwork was blocked in the isolated check environment. Consequently, isolated screenshots or passing local flows **cannot establish full Home pixel fidelity**, successful real feature entry, regional eligibility, or production commerce behavior. The production app entry and tracked configuration are not replaced by this test host.
+
+The exporter can be invoked from the repository with `node scripts/export-home-design-preview.cjs`; it writes a disposable web export to the system temporary directory unless an output path is supplied. This is a local review aid, not a deployment command. The fixture's mode toggle does not reproduce the real feed fallback; verify **Exit preview** in the actual Home app.
+
+## Remaining work and next checkpoint
+
+Review the full Home in the existing development app and on physical devices. Confirm palette, typography, carousel, banner, and footer behavior against the current Wantiss design; confirm keyboard handling, nested gallery and Showcase touch arbitration, hardware Back, screen readers, and device safe areas. New preview copy is currently English; wiring it into the existing localization system is a later acceptance task. The existing localized Home chrome remains intact.
+
+The 96 illustrative JPEGs total **9,337,969 bytes** (about 9.34 MB). They are local prototype assets and contribute to the bundle while referenced. A production release should replace/remove them and use the existing approved media delivery contracts. Preview product grids are intentionally bounded to this 48-item fixture; production-scale feed virtualization/pagination and real image performance are not established by these checks.
+
+After the founder reviews this consumer prototype, connect approved production contracts through the existing source-owned systems in separately scoped work. Vendor/admin workflows, General Content onboarding and publishing, featured eligibility and regional distribution, authoritative pricing/stock/checkout, and actual live sessions remain outside this package. Sample content must not be promoted into public listings or used to satisfy those acceptance gates.

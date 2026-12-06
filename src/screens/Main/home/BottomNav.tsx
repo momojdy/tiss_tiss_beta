@@ -18,7 +18,7 @@ function MessageBadge({count}:{count:number}){if(count<=0)return null;
     </Text>
     </View>}
 
-export function BottomNav({onMePress,onMessagesPress}:{onMePress?:()=>void;onMessagesPress?:()=>void}){const{copy:h,images:im}=useHome();
+export function BottomNav({onMePress,onMessagesPress,onShowcasePress,onCartPress,previewCartCount=0}:{onMePress?:()=>void;onMessagesPress?:()=>void;onShowcasePress?:()=>void;onCartPress?:()=>void;previewCartCount?:number}){const{copy:h,images:im}=useHome();
   const[unreadMessageCount,setUnreadMessageCount]=useState(0),[unreadFeatureColors,setUnreadFeatureColors]=useState<string[]>([]),[activeFeatureColor,setActiveFeatureColor]=useState(MAGENTA),notificationPulse=useRef(new Animated.Value(1)).current;
   useEffect(()=>{let channel:ReturnType<typeof supabase.channel>|undefined,alive=true;
   const load=async()=>{const{data:{user}}=await supabase.auth.getUser();
@@ -51,7 +51,7 @@ export function BottomNav({onMePress,onMessagesPress}:{onMePress?:()=>void;onMes
     <Image source={{uri:im.logo_asset_key||WANTISS_LOGO}} style={s.homeLogo} resizeMode="contain"/>
     </View>
     </View>
-    <Pressable style={s.navButton}>
+    <Pressable accessibilityRole="button" accessibilityLabel={h.nav_showcase} onPress={onShowcasePress} style={s.navButton}>
     <MaterialCommunityIcons name="television-play" size={25} color={NAV_MUTED}/>
     <NavLabel>{h.nav_showcase}
     </NavLabel>
@@ -64,8 +64,11 @@ export function BottomNav({onMePress,onMessagesPress}:{onMePress?:()=>void;onMes
     <NavLabel>{h.nav_messages}
     </NavLabel>
     </Pressable>
-    <Pressable style={s.navButton}>
+    <Pressable accessibilityRole="button" accessibilityLabel={h.nav_cart} onPress={onCartPress} style={s.navButton}>
+    {previewCartCount>0?<View style={s.messageIconWrap}>
     <MaterialCommunityIcons name="cart-outline" size={25} color={NAV_MUTED}/>
+    <MessageBadge count={previewCartCount}/>
+    </View>:<MaterialCommunityIcons name="cart-outline" size={25} color={NAV_MUTED}/>}
     <NavLabel>{h.nav_cart}
     </NavLabel>
     </Pressable>

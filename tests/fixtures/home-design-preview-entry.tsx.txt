@@ -1,0 +1,39 @@
+// Actual consumer components, isolated from authentication, backend and real transactions.
+import React, {useRef, useState} from 'react';
+import {Animated, Pressable, Text, View} from 'react-native';
+import {registerRootComponent} from 'expo';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {HomeCtx} from './src/screens/Main/home/HomeContentContext';
+import {DEFAULT_HOME_CONTENT} from './src/lib/wantissHomeContent';
+import {MainTabSelector} from './src/screens/Main/home/MainTabSelector';
+import {SearchBar} from './src/screens/Main/home/SearchBar';
+import {MainDragCarousel} from './src/screens/Main/home/MainDragCarousel';
+import {HomeCarouselStage} from './src/lib/HomeCarouselStage';
+import {HomeChannelScrollView} from './src/lib/HomeChannelScrollView';
+import {DiscoveryPreviewFeed, PreviewHomeTeaser, PreviewHomeBanner} from './src/screens/Main/home/discovery/DiscoveryPreviewFeed';
+import {HomePreviewJourney, HomePreviewModeBar} from './src/screens/Main/home/discovery/HomePreviewJourney';
+import {useHomeDesignPreview} from './src/screens/Main/home/discovery/useHomeDesignPreview';
+import type {HomeChannelId} from './src/lib/homeChannelSelection';
+function Fixture(){
+ const [channel,setChannel]=useState<HomeChannelId>('forYou'),[locked,setLocked]=useState(false);
+ const p=useRef(new Animated.Value(0)).current;
+ const preview=useHomeDesignPreview('isolated-design-check',true);
+ return <HomeCtx.Provider value={DEFAULT_HOME_CONTENT}><View style={{flex:1,backgroundColor:'#fff'}}>
+  <MainTabSelector onLocationPress={()=>{}} channel={channel} onChannelPress={setChannel}/>
+  <View style={{paddingHorizontal:12,marginTop:8}}><SearchBar onSearch={preview.searchResults}/></View>
+  <HomeChannelScrollView scope="isolated-design-check" channel={channel} scrollEnabled={!locked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:90}}>
+   <HomeCarouselStage carousel={<MainDragCarousel p={p} onDragActive={setLocked} onCategoryPress={()=>{}}/>} teaser={<PreviewHomeTeaser p={p} onProduct={preview.openProduct} onStory={preview.story}/>}/>
+   <PreviewHomeBanner onStory={preview.story} onCategory={preview.category}/>
+   <HomePreviewModeBar model={preview}/>
+   <DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>
+  </HomeChannelScrollView>
+  <View style={{position:'absolute',bottom:12,left:14,right:14,height:60,borderRadius:18,backgroundColor:'#fff',borderWidth:1,borderColor:'#FBE8EF',flexDirection:'row',alignItems:'center',justifyContent:'space-around'}}>
+   <Pressable accessibilityRole="button" accessibilityLabel="Home" onPress={preview.close}><Text style={{color:'#BF008E'}}>Home</Text></Pressable>
+   <Pressable accessibilityRole="button" accessibilityLabel="Showcase" onPress={()=>preview.discover()}><Text>Showcase</Text></Pressable>
+   <Pressable accessibilityRole="button" accessibilityLabel="Preview cart" onPress={preview.openCart}><Text>Cart {preview.cartCount}</Text></Pressable>
+  </View>
+  <HomePreviewJourney model={preview}/>
+ </View></HomeCtx.Provider>;
+}
+function Root(){return <SafeAreaProvider><Fixture/></SafeAreaProvider>;}
+registerRootComponent(Root);
