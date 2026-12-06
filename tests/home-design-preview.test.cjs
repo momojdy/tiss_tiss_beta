@@ -1012,7 +1012,7 @@ test('product header adopts the thin Wantiss stroke and scrolled functional sear
   assert.match(screen, /heroHeaderButtonPlain: \{backgroundColor: 'transparent', borderRadius: 0\}/);
   assert.match(screen, /heroHeaderSearch: \{flex: 1, minWidth: 0, height: 34, borderRadius: 10/);
   assert.match(screen, /QUICK_MENU_DOT_SIZES\.map\(size =>/);
-  assert.match(screen, /width: size \/ 2, height: size \/ 2/);
+  assert.match(screen, /width: size, height: size, borderRadius: size \/ 2/);
   assert.match(actionTypes, /onSearch: \(query: string\) => void/);
   assert.match(journey, /onBack: model\.pop, onSearch: model\.search, onProduct:/);
   assert.match(screen, /styles\.heroHeader, \{paddingTop: insets\.top\}, showStickyTabs && styles\.heroHeaderScrolled/);
