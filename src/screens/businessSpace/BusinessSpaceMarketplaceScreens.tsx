@@ -21,21 +21,61 @@ import { Feature, FX, FM, LIGHT, useTheme, useS, money, ago, rpc, useQ, useApp, 
 import { GoodiesToolsCard } from "./BusinessSpaceGoodies";
 import {useGoodiesVendorLabels} from './BusinessSpaceGoodiesLabels';
 
+type StayzDiscoveryStatus = {
+  id: string;
+  title: string;
+  status: string;
+  country_code: string | null;
+  source_eligible: boolean;
+};
+
+function StayzDiscoveryRow({ listing }: { listing: StayzDiscoveryStatus }) {
+  const s = useS();
+  return (
+    <View style={s.ar}>
+      <FIcon k="stayz" size={44} />
+      <View style={s.g}>
+        <Text style={s.rt} numberOfLines={1}>{listing.title}</Text>
+        <Text style={s.sub}>
+          {listing.country_code
+            ? 'Verified country · ' + listing.country_code
+            : 'Country verification required for Home'}
+        </Text>
+        <Text style={s.sub}>
+          {listing.source_eligible
+            ? 'Meets listing and country requirements'
+            : listing.status.replaceAll('_', ' ')}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 export function FeaturePage() {
   const app = useApp(), s = useS(), t = useTheme(), a = useAct(), { k, focus } = useArg() as { k: string; focus?: string };
   const fe = FX.FM[k] as Feature | undefined, on = app.meta.feats.some(f => f.feature === k);
   const [of, setOf] = useState('All'), [lf, setLf] = useState('All');
   const orders = useQ<any[]>(() => k === 'goodies' ? Promise.resolve([]) : q<any[]>(supabase.from('feature_orders').select('*').eq('business_id', app.biz.id).eq('feature', k).order('created_at', { ascending: false }).limit(60)), [app.biz.id, k, app.tick]);
-  const lst = useQ<any[]>(() => k === 'goodies' ? Promise.resolve([]) : q<any[]>(supabase.from('listings').select('id,title,status,price,stock,photos,feature,updated_at').eq('business_id', app.biz.id).eq('feature', k).neq('status', 'archived').order('updated_at', { ascending: false })), [app.biz.id, k, app.tick]);
+  const lst = useQ<any[]>(() => {
+    if (k === 'goodies' || k === 'stayz') return Promise.resolve([]);
+    return q<any[]>(supabase.from('listings').select('id,title,status,price,stock,photos,feature,updated_at').eq('business_id', app.biz.id).eq('feature', k).neq('status', 'archived').order('updated_at', { ascending: false }));
+  }, [app.biz.id, k, app.tick]);
+  const stays = useQ(async () => {
+    if (k !== 'stayz') return null;
+    const properties = await rpc<StayzDiscoveryStatus[]>('wantiss_stayz_merchant_discovery_status_v1', { p_business: app.biz.id });
+    return { userId: app.userId, businessId: app.biz.id, properties };
+  }, [app.userId, app.biz.id, k, app.tick]);
   if (!fe) return <Pg title="Feature" onBack={app.back}><Empty title="Feature not found" /></Pg>;
   if (k === 'goodies') return <Pg title={fe.name} onBack={app.back}><View style={s.card}><View style={s.row}><FIcon k="goodies" size={40} /><View style={s.g}><Text style={[s.rt, { fontSize: 15 }]}>{fe.name}</Text><Text style={s.mut}>{on ? 'Active' : 'Not activated'}</Text></View>{on ? <Pill tone="good">Active</Pill> : null}</View><Text style={[s.mut, { marginTop: 10 }]}>Activate Goodies to unlock your store, products, orders and ingredient tools. No additional Goodies paperwork or review is required.</Text><View style={{ marginTop: 12 }}><Btn label={on ? 'Deactivate' : 'Activate Goodies'} kind={on ? 'soft' : 'primary'} disabled={!on && app.biz.verification === 'restricted'} busy={a.busy} onPress={() => a.run(() => rpc(on ? 'deactivate_feature' : 'activate_feature', { p_business: app.biz.id, p_feature: 'goodies' }), on ? 'Goodies deactivated' : 'Goodies activated')} /></View></View>{on ? <><Section title="Goodies tools" /><GoodiesToolsCard /></> : null}</Pg>;
-  const os = orders.d ?? [], ls = lst.d ?? [];
+  const listings = k === 'stayz' ? stays : lst;
+  const stayzProperties = stays.d?.userId === app.userId && stays.d.businessId === app.biz.id ? stays.d.properties : undefined;
+  const os = orders.d ?? [], ls = k === 'stayz' ? stayzProperties?.slice(0, 100) ?? [] : lst.d ?? [];
   const fo = os.filter(o => of === 'All' || (of === 'Cancelled' ? o.status === 'Cancelled' : o.status === of));
   const fl = ls.filter(l => lf === 'All' || l.status === lf);
   const openN = os.filter(o => o.status !== 'Cancelled' && o.status !== fe.flow[fe.flow.length - 1]).length;
   const restricted = app.biz.verification === 'restricted';
   return (
-    <Pg title={fe.name} onBack={app.back} refreshing={(orders.l || lst.l) && !!orders.d} onRefresh={app.bump}>
+    <Pg title={fe.name} onBack={app.back} refreshing={(orders.l || listings.l) && !!orders.d} onRefresh={app.bump}>
       <View style={s.card}>
         <View style={s.row}><FIcon k={k} size={40} /><View style={s.g}><Text style={[s.rt, { fontSize: 15 }]}>{fe.name}</Text><Text style={s.mut}>{on ? `${ls.length} listings · ${openN} open` : 'Not activated'}</Text></View>{on ? <Pill tone="good">Active</Pill> : null}</View>
         <Text style={[s.mut, { marginTop: 10 }]}>{fe.flow.join(' → ')}</Text>
@@ -54,10 +94,13 @@ export function FeaturePage() {
         </View>
       )}
       <Section title="Listings" right={String(ls.length)} />
+      {k === 'stayz' && (stayzProperties?.length ?? 0) > 100
+        ? <Text style={s.mut}>Showing the 100 most recently updated properties.</Text>
+        : null}
       <Chips items={['All', 'draft', 'published', 'paused', 'in_review']} value={lf} onChange={setLf} />
-      {lst.e ? <ErrBox e={lst.e} retry={lst.reload} /> : (
+      {listings.e ? <ErrBox e={listings.e} retry={listings.reload} /> : (
         <View style={s.cardFlat}>
-          {lst.l && !lst.d ? <View style={{ padding: 12 }}><Skel h={90} /></View> : fl.length ? <Divided>{fl.map(l => <ListingRow key={l.id} l={l} />)}</Divided> : <Empty icon="format-list-bulleted" title={ls.length ? 'No listings with this status' : on ? 'No listings yet' : `Activate ${fe.name} to add listings`} cta={on && !ls.length ? fe.add : undefined} onCta={() => app.wizard(k)} />}
+          {listings.l && !(k === 'stayz' ? stayzProperties : lst.d) ? <View style={{ padding: 12 }}><Skel h={90} /></View> : fl.length ? <Divided>{fl.map(l => k === 'stayz' ? <StayzDiscoveryRow key={l.id} listing={l} /> : <ListingRow key={l.id} l={l} />)}</Divided> : <Empty icon="format-list-bulleted" title={ls.length ? 'No listings with this status' : on ? 'No listings yet' : `Activate ${fe.name} to add listings`} cta={on && !ls.length ? fe.add : undefined} onCta={() => app.wizard(k)} />}
         </View>
       )}
     </Pg>
