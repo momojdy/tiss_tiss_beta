@@ -4,16 +4,15 @@ import {Feather, Ionicons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {QUICK_MENU_DOT_SIZES} from '../../../../shared/quickMenu/FloatingQuickMenuButton';
 import QRCode from 'react-native-qrcode-svg';
-import {colors, PreviewImage} from './PreviewPrimitives';
+import {colors} from './PreviewPrimitives';
 import {getPreviewProduct, selectPreviewProducts} from './previewCatalog';
 import {previewShopCredibility} from './previewProductEnrichment';
-import {formatPreviewPrice, type PreviewProduct} from './previewTypes';
+import type {PreviewProduct} from './previewTypes';
 import {getPreviewChatThread, previewBlockedSellers, previewCategoryEnabled, type ChatCategory, type PreviewChatAction, type PreviewChatGlobalAction, type PreviewChatSession} from './previewSellerChatModel';
 
 export type ChatPage = 'info' | 'impression' | 'rating' | 'card' | 'global' | 'blacklist' |
   'shopOrders' | 'shopMarketing' | 'search' | 'credentials' | 'share' | 'benefits' |
-  'camera' | 'album' | 'orders' | 'products' | 'priceProtection' |
-  'ticket' | 'payment' | 'files' | 'location' | 'profile' | 'emoji' | 'voice' | 'states';
+  'states';
 export type ChatViewState = 'ready' | 'loading' | 'empty' | 'error' | 'offline';
 
 type IconName = React.ComponentProps<typeof Feather>['name'];
@@ -85,9 +84,7 @@ const pages: Record<ChatPage,string> = {
   global:'Shop customer-service messages', blacklist:'Shop blacklist', shopOrders:'Order service by shop',
   shopMarketing:'Marketing by shop', search:'Search chat history', credentials:'Shop qualifications', share:'Share shop information',
   benefits:'Shopping protections',
-  camera:'Camera', album:'Photo album', orders:'Orders', products:'Products', priceProtection:'Price protection',
-  ticket:'Ticket progress', payment:'Payments', files:'Files', location:'Location', profile:'Profile',
-  emoji:'Emoji', voice:'Voice message', states:'Preview states',
+  states:'Preview states',
 };
 export function merchantChatRating(product:PreviewProduct):number {
   const items=selectPreviewProducts({sellerId:product.sellerId});
@@ -97,10 +94,9 @@ type Props = {
   page:ChatPage; product:PreviewProduct; session:PreviewChatSession; following:boolean;
   onBack:()=>void; onOpen:(page:ChatPage)=>void; onClear:()=>void; onQuickMenu:()=>void;
   onAction:(sellerId:string,action:PreviewChatAction)=>void; onGlobal:(action:PreviewChatGlobalAction)=>void;
-  onJump:(id:number)=>void; onSendProduct:(id:string)=>void; onSendSample:(text:string)=>void;
-  onCompose:(text:string)=>void; onState:(state:ChatViewState)=>void;
+  onJump:(id:number)=>void; onState:(state:ChatViewState)=>void;
 };
-export function PreviewChatSubscreen({page, product, session, following, onBack, onOpen, onClear, onAction, onGlobal, onJump, onSendProduct, onSendSample,onCompose,onState,onQuickMenu}:Props) {
+export function PreviewChatSubscreen({page, product, session, following, onBack, onOpen, onClear, onAction, onGlobal, onJump,onState,onQuickMenu}:Props) {
   const insets=useSafeAreaInsets();
   const thread=getPreviewChatThread(session,product.sellerId);
   const own=useMemo(()=>selectPreviewProducts({sellerId:product.sellerId}),[product.sellerId]);
@@ -172,22 +168,6 @@ export function PreviewChatSubscreen({page, product, session, following, onBack,
       content=<><View style={s.search}><Feather name="search" size={17} color={colors.muted}/><TextInput accessibilityLabel="Search chat history" testID="preview-chat-history-query" autoCapitalize="none" value={query} onChangeText={setQuery} placeholder="Search messages" placeholderTextColor={colors.muted} style={s.searchInput}/></View>
         {matches.length?<Section>{matches.map(message=><Row key={message.id} title={messageName(message)} description={message.from==='seller'?product.sellerName:'You'} onPress={()=>onJump(message.id)}/>)}</Section>:<Empty title={query.trim()?'No matching messages':'Search this conversation'} message={query.trim()?'Try another word.':'Find sample messages and shared products.'} icon="search"/>}</>;break;
     }
-    case 'products':
-      content=<><Caption>Choose a sample product from this shop</Caption><Section>{own.map(item=><Pressable key={item.id} accessibilityRole="button" accessibilityLabel={'Share '+item.title} onPress={()=>onSendProduct(item.id)} style={s.merchantRow}><PreviewImage source={item.images[0]} style={s.productPhoto}/><View style={s.grow}><Text numberOfLines={2} style={s.rowTitle}>{item.title}</Text><Text style={s.accent}>{formatPreviewPrice(item.price)}</Text></View><Text style={s.link}>Send</Text></Pressable>)}</Section></>;break;
-    case 'orders':
-      content=<><Caption>Illustrative order picker · No real orders</Caption><Section><View style={s.merchantRow}><PreviewImage source={product.images[0]} style={s.productPhoto}/><View style={s.grow}><Text style={s.rowTitle}>{product.title}</Text><Text style={s.description}>Sample order W-001 · Preparing</Text></View><Pressable accessibilityRole="button" onPress={()=>onSendSample('Sample order W-001 · '+product.title)} style={s.manage}><Text style={s.link}>Send</Text></Pressable></View></Section></>;break;
-    case 'camera': case 'album':
-      content=<View style={s.article}><Text style={s.description}>Illustrative attachment chooser. No camera or device library is accessed.</Text><PreviewImage source={product.images[0]} style={s.samplePhoto}/><Action label="Send sample image" onPress={()=>onSendSample('Sample photo · '+product.title)}/></View>;break;
-    case 'files':
-      content=<><Caption>Sample file · No device files accessed</Caption><Section><Row title="Product-information.pdf" description="Illustrative document" onPress={()=>onSendSample('Sample file · Product-information.pdf')}/></Section></>;break;
-    case 'location':
-      content=<View style={s.article}><View style={s.ratingHero}><Feather name="map-pin" color={colors.accent} size={38}/><Text style={s.rowTitle}>Sample delivery area</Text><Text style={s.description}>Demo location · No GPS or personal address accessed</Text></View><Action label="Share sample location" onPress={()=>onSendSample('Sample delivery area (not a real address)')}/></View>;break;
-    case 'profile':
-      content=<View style={s.article}><ChatMerchantMark name="Sample buyer" size={64}/><Text style={s.merchantName}>Sample buyer</Text><Text style={s.description}>Illustrative profile · No account data shared</Text><Action label="Share sample profile" onPress={()=>onSendSample('Sample buyer profile')}/></View>;break;
-    case 'emoji':
-      content=<View style={s.emojiGrid}>{['🙂','😊','❤️','👍','🙌','✨','🙏','😂','😍','💗','👋','🎉'].map(emoji=><Pressable key={emoji} accessibilityRole="button" accessibilityLabel={'Add '+emoji} onPress={()=>onCompose(thread.draft+emoji)} style={s.emoji}><Text style={s.emojiText}>{emoji}</Text></Pressable>)}</View>;break;
-    case 'voice':
-      content=<View style={s.article}><Feather name="mic" size={34} color={colors.accent}/><Text style={s.description}>Voice-message design only. No microphone recording or transmission.</Text><Action label="Send sample voice message" onPress={()=>onSendSample('Sample voice message · 0:05')}/></View>;break;
     case 'states':
       content=<><Caption>Development-only visual checks for this conversation</Caption><Section>{(['ready','loading','empty','error','offline'] as const).map(state=><Row key={state} title={state[0].toUpperCase()+state.slice(1)} onPress={()=>onState(state)}/>)}</Section></>;break;
     default:{
@@ -195,9 +175,6 @@ export function PreviewChatSubscreen({page, product, session, following, onBack,
         credentials:{title:'Sample qualifications',body:'This merchant is fictional. No business license, certification or verified status is asserted.',icon:'shield'},
         share:{title:'Share shop information',body:'Sharing and external links are not connected in this local design.',icon:'share-2'},
         benefits:{title:'Shopping protection',body:'Illustrative service and return details. Actual protections will be defined by each Wantiss feature.',icon:'shield'},
-        priceProtection:{title:'Price protection',body:'No price guarantee or compensation policy has been approved or activated.',icon:'shield'},
-        ticket:{title:'Sample service request',body:'W-001 · In progress. This is a fictional case, not a submitted support request.',icon:'clock'},
-        payment:{title:'Payment preview',body:'No Wallet access, funds transfer, payment or charge is available in this design.',icon:'credit-card'},
       };
       const item=info[page]??{title:pages[page],body:'Design preview only.',icon:'info' as const};
       content=<Empty title={item.title} message={item.body} icon={item.icon}/>;break;
