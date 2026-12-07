@@ -12,7 +12,7 @@ import {getPreviewChatThread, previewBlockedSellers, previewCategoryEnabled, typ
 
 export type ChatPage = 'info' | 'impression' | 'rating' | 'card' | 'global' | 'blacklist' |
   'shopOrders' | 'shopMarketing' | 'search' | 'credentials' | 'share' | 'benefits' |
-  'rate' | 'selfService' | 'camera' | 'album' | 'orders' | 'products' | 'priceProtection' |
+  'camera' | 'album' | 'orders' | 'products' | 'priceProtection' |
   'ticket' | 'payment' | 'files' | 'location' | 'profile' | 'emoji' | 'voice' | 'states';
 export type ChatViewState = 'ready' | 'loading' | 'empty' | 'error' | 'offline';
 
@@ -84,7 +84,7 @@ const pages: Record<ChatPage,string> = {
   info:'Conversation information', impression:'Shop impression', rating:'Experience rating rules', card:'Shop business card',
   global:'Shop customer-service messages', blacklist:'Shop blacklist', shopOrders:'Order service by shop',
   shopMarketing:'Marketing by shop', search:'Search chat history', credentials:'Shop qualifications', share:'Share shop information',
-  benefits:'Shopping protections', rate:'Rate customer service', selfService:'Self-service',
+  benefits:'Shopping protections',
   camera:'Camera', album:'Photo album', orders:'Orders', products:'Products', priceProtection:'Price protection',
   ticket:'Ticket progress', payment:'Payments', files:'Files', location:'Location', profile:'Profile',
   emoji:'Emoji', voice:'Voice message', states:'Preview states',
@@ -107,8 +107,6 @@ export function PreviewChatSubscreen({page, product, session, following, onBack,
   const credibility=useMemo(()=>previewShopCredibility(product.sellerId,own,following),[product.sellerId,own,following]);
   const rating=merchantChatRating(product);
   const [query,setQuery]=useState('');
-  const [serviceRating,setServiceRating]=useState(0);
-  const [submitted,setSubmitted]=useState(false);
   const toggle=(key:'pinned'|'muted'|'blocked'|ChatCategory)=>onAction(product.sellerId,{type:'toggle',key});
   const sellerIds=[...new Set([product.sellerId,...Object.keys(session.threads)])];
   const sellerName=(id:string)=>id===product.sellerId?product.sellerName:selectPreviewProducts({sellerId:id})[0]?.sellerName??'Sample shop';
@@ -174,11 +172,6 @@ export function PreviewChatSubscreen({page, product, session, following, onBack,
       content=<><View style={s.search}><Feather name="search" size={17} color={colors.muted}/><TextInput accessibilityLabel="Search chat history" testID="preview-chat-history-query" autoCapitalize="none" value={query} onChangeText={setQuery} placeholder="Search messages" placeholderTextColor={colors.muted} style={s.searchInput}/></View>
         {matches.length?<Section>{matches.map(message=><Row key={message.id} title={messageName(message)} description={message.from==='seller'?product.sellerName:'You'} onPress={()=>onJump(message.id)}/>)}</Section>:<Empty title={query.trim()?'No matching messages':'Search this conversation'} message={query.trim()?'Try another word.':'Find sample messages and shared products.'} icon="search"/>}</>;break;
     }
-    case 'rate':
-      content=<View style={s.article}><Text style={s.articleTitle}>How was your customer service?</Text><View style={s.ratingChoice}>{[1,2,3,4,5].map(n=><Pressable key={n} accessibilityRole="button" accessibilityLabel={n+' stars'} accessibilityState={{selected:n===serviceRating}} onPress={()=>{setServiceRating(n);setSubmitted(false);}} style={s.iconButton}><Ionicons name={n<=serviceRating?'star':'star-outline'} size={28} color={colors.accent}/></Pressable>)}</View>
-        {submitted?<Text style={s.description}>Sample rating recorded locally. No review was published.</Text>:serviceRating?<Action label="Submit sample rating" onPress={()=>setSubmitted(true)}/>:<Text style={s.description}>Choose a star rating to preview the submission.</Text>}</View>;break;
-    case 'selfService':
-      content=<><Caption>Sample service topics</Caption><Section>{['Is this available?','What is the delivery time?','Can I see more photos?','Can you help with an order?','What is your shop policy?'].map(text=><Row key={text} title={text} onPress={()=>onCompose(text)}/>)}</Section><Section><Row title="Orders" onPress={()=>onOpen('orders')}/><Row title="Ticket progress" onPress={()=>onOpen('ticket')}/></Section></>;break;
     case 'products':
       content=<><Caption>Choose a sample product from this shop</Caption><Section>{own.map(item=><Pressable key={item.id} accessibilityRole="button" accessibilityLabel={'Share '+item.title} onPress={()=>onSendProduct(item.id)} style={s.merchantRow}><PreviewImage source={item.images[0]} style={s.productPhoto}/><View style={s.grow}><Text numberOfLines={2} style={s.rowTitle}>{item.title}</Text><Text style={s.accent}>{formatPreviewPrice(item.price)}</Text></View><Text style={s.link}>Send</Text></Pressable>)}</Section></>;break;
     case 'orders':
@@ -243,7 +236,7 @@ const s=StyleSheet.create({
   reception:{flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingVertical:18,gap:12},phone:{width:44,height:66,alignItems:'center',justifyContent:'center',backgroundColor:colors.pink,borderRadius:8},
   empty:{alignItems:'center',justifyContent:'center',flex:1,padding:32,minHeight:280,gap:9},emptyIcon:{width:76,height:76,backgroundColor:colors.pink,borderRadius:38,alignItems:'center',justifyContent:'center'},emptyTitle:{color:colors.ink,fontSize:15,fontWeight:'500',textAlign:'center'},emptyMessage:{fontSize:12,lineHeight:18,color:colors.muted,textAlign:'center',maxWidth:290},
   search:{margin:12,backgroundColor:'#FFF',borderRadius:8,flexDirection:'row',alignItems:'center',paddingHorizontal:12,gap:8},searchInput:{flex:1,minHeight:43,color:colors.ink,fontSize:14},
-  primary:{minHeight:43,backgroundColor:colors.accent,borderRadius:7,alignItems:'center',justifyContent:'center',paddingHorizontal:14},primaryText:{color:'#FFF',fontSize:13,fontWeight:'600'},ratingChoice:{flexDirection:'row',justifyContent:'center'},
+  primary:{minHeight:43,backgroundColor:colors.accent,borderRadius:7,alignItems:'center',justifyContent:'center',paddingHorizontal:14},primaryText:{color:'#FFF',fontSize:13,fontWeight:'600'},
   productPhoto:{width:56,height:56,borderRadius:5},samplePhoto:{width:180,aspectRatio:1,borderRadius:7,alignSelf:'center'},
   emojiGrid:{flexDirection:'row',flexWrap:'wrap',padding:14},emoji:{width:'25%',minHeight:54,alignItems:'center',justifyContent:'center'},emojiText:{fontSize:25},
   previewFoot:{textAlign:'center',fontSize:10,color:colors.muted,paddingTop:5,backgroundColor:'#F5F2F4'},
