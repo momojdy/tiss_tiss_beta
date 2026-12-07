@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
 import {AccessibilityInfo, ActivityIndicator, Animated, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions} from 'react-native';
 import {Feather, Ionicons} from '@expo/vector-icons';
-import Svg, {Circle,Path} from 'react-native-svg';
+import Svg, {Circle,Path,Rect} from 'react-native-svg';
 import type {QuickMenuAction} from '../../../../shared/quickMenu/menuContract';
 import {PreviewChatQuickMenu,type ChatQuickMenuPage} from './PreviewChatQuickMenu';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -331,8 +331,10 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
           <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.ink}
             strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round"
             accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Circle cx={12} cy={12} r={3}/>
-            <Path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09A1.65 1.65 0 0 0 19.4 15Z"/>
+            <Path d="M3 5h10m4 0h4M3 12h3m4 0h11M3 19h7m4 0h7"/>
+            <Rect x={13} y={2.5} width={4} height={5} rx={1.2}/>
+            <Rect x={6} y={9.5} width={4} height={5} rx={1.2}/>
+            <Rect x={10} y={16.5} width={4} height={5} rx={1.2}/>
           </Svg>
         </Pressable>
       </ChatHeader>
