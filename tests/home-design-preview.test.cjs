@@ -397,7 +397,7 @@ test('Home taps open scoped seller offers while the bottom tab keeps the global 
   assert.doesNotMatch(media, /style=\{s\.offerRail\}|style=\{s\.hintRow\}/);
   assert.match(source('src/screens/Main/home/discovery/PreviewMerchantControls.tsx'), /Visit \$\{product\.sellerName\} sample shop/);
   assert.doesNotMatch(pdp, /testID="preview-compare-sellers"|Other sellers · compare offers|Different merchants · from/);
-  assert.match(pdp, /accessibilityLabel="View delivery and service preview"/);
+  assert.match(pdp, /accessibilityLabel="View delivery and shipping details"/);
   assert.doesNotMatch(media, /Similar product|Similar products/);
 });
 
@@ -550,7 +550,7 @@ test('screenshot suggestions are local, opt-in to the active product and separat
   assert.match(sheet, /testID=\{gallery \? "preview-gallery-similar-results" : "preview-screenshot-results"\}/);
   assert.match(sheet, /getPreviewSellerOffers\(product\.id\)/);
   assert.match(sheet, /PREVIEW_PRODUCTS\.filter/);
-  assert.match(sheet, /not screenshot image recognition/);
+  assert.doesNotMatch(sheet, /not screenshot image recognition/);
   assert.doesNotMatch(sheet, /\bfetch\s*\(|supabase\.|ImagePicker|mediaLibrary/i);
 });
 
@@ -636,8 +636,8 @@ test('merchant info follows reviews, shows grounded demo data and keeps shop and
   assert.match(source, /selectPreviewProducts\(\{sellerId: product\.sellerId\}\)/);
   assert.match(source, /shopListings\.reduce\(\(total, item\) => total \+ item\.rating, 0\) \/ shopListings\.length/);
   assert.match(source, /shopItemRating\.toFixed\(1\)/);
-  assert.match(source, /Sample storefront/);
-  assert.match(source, /Avg\. sample product rating/);
+  assert.doesNotMatch(source, /Sample storefront|Shop information preview/);
+  assert.match(source, /Avg\. item rating/);
   assert.match(source, /onPress=\{onToggleFollow\}/);
   assert.match(source, /onPress=\{\(\) => setSheet\('delivery'\)\}/);
   assert.match(source, /onPress=\{\(\) => setSheet\('support'\)\}/);
@@ -668,7 +668,7 @@ test('Taobao-style seller recommendations render a three-column navigable grid f
   assert.match(deep, /if \(tab === 'rated'\)/);
   assert.match(deep, /testID=\{'preview-shop-recommendation-' \+ item\.id\}/);
   assert.match(deep, /onPress=\{\(\) => onProduct\(item\.id\)\}/);
-  assert.match(deep, /Sample listings only/);
+  assert.doesNotMatch(deep, /Sample listings only|>Shop recommendations</Text>/);
   const sellerId = products[0].sellerId;
   assert.equal(catalog.selectPreviewProducts({sellerId}).length, 6);
   assert.ok(catalog.selectPreviewProducts({sellerId}).every(product => product.sellerId === sellerId));
@@ -709,7 +709,7 @@ test('size assistant interactions use mock inputs, existing SKU options and no f
   assert.ok(sizeHandler, 'Size helper must still update size selection');
   assert.doesNotMatch(sizeHandler[1], /setRailChoice\(/, 'Size helper must not change image-rail selection');
   assert.match(deep, /Not a seller-provided fit recommendation or verified size chart/);
-  assert.match(deep, /Real virtual try-on and camera\/body rendering are not connected/);
+  assert.match(deep, /Virtual try-on unavailable/);
   assert.doesNotMatch(deep, /\bsupabase\b|\bfetch\(|ImagePicker|MediaLibrary|expo-camera/);
 });
 
@@ -951,7 +951,7 @@ test('compact product intro places voucher with price on the left, not as a send
   const title = intro.indexOf('accessibilityRole="header" numberOfLines={2}');
   assert.ok(price >= 0 && voucher > price && title > voucher,
     'Voucher follows the price, aligned with the title and description rather than beside the title');
-  assert.match(intro, /accessibilityLabel="View sample shop voucher"/);
+  assert.match(intro, /accessibilityLabel="View shop voucher"/);
   assert.match(intro, /onPress=\{\(\) => setSheet\('coupon'\)\}/);
   assert.match(intro, /<Ionicons name="ticket-outline" size=\{13\}/);
   assert.match(intro, /'After voucher'/);
@@ -959,14 +959,14 @@ test('compact product intro places voucher with price on the left, not as a send
   assert.match(intro, /formatPreviewPrice\(offerQuote\.applied \/ 100\)/);
   assert.doesNotMatch(intro, /gift-outline|preview-product-shop-offer|inlineOffer/);
   assert.match(source, /inlineVoucher: \{ alignSelf: 'flex-start', flexDirection: 'row'/);
-  assert.match(source, /<Copy numberOfLines=\{1\} style=\{styles\.subtitle\}/);
+  assert.doesNotMatch(intro, /styles\.subtitle/);
   assert.doesNotMatch(intro, /Sample price|sample rating|Sample product highlights|styles\.metaRow|styles\.tagRail/);
   assert.match(intro, /testID="preview-product-sold"/);
   assert.match(intro, /style=\{styles\.soldLabel\}>\{soldLabel\}/);
   assert.match(source, /isDisclosure\(sheet\) \? <PreviewProductDisclosureSheet/);
   const disclosure = fs.readFileSync(path.join(directory, 'PreviewProductDisclosureSheet.tsx'), 'utf8');
   assert.match(disclosure, /kind==='coupon'/);
-  assert.match(disclosure, /Existing preview cart and checkout keep catalogue prices/);
+  assert.match(disclosure, /Offers are estimates and are not applied at checkout/);
   assert.doesNotMatch(source, /styles\.couponRow|A little extra from the shop/);
   assert.doesNotMatch(source, /tagRail:|samplePill:|metaRow:/);
 });
@@ -1168,7 +1168,7 @@ test('intro price uses the available voucher estimate without altering selected 
   assert.match(pdp, /const offerQuote = showMultiOffer \? quote : disclosureQuote\(product\.price, product\.originalPrice, selection\.quantity, 'voucher'\)/);
   assert.match(pdp, /formatPreviewPrice\(product\.price\)/);
   assert.match(pdp, /onPress=\{\(\) => setSheet\('coupon'\)\}/);
-  assert.match(pdp, /soldLabel\.replace\(\/\\s\+sample picks\?\$\/i, ' sold · demo'\)/);
+  assert.match(pdp, /soldLabel\.replace\(\/\\s\+sample picks\?\$\/i, ' sold'\)/);
   const example = model.disclosureQuote(690, undefined, 1, 'voucher');
   assert.equal(example.estimate, 64000);
   assert.equal(example.applied, 5000);
@@ -1195,7 +1195,7 @@ test('compact delivery preview uses a thin truck, sample dates and shared shippi
   assert.match(row, /shipping\.fee/);
   assert.match(pdp, /const shipping = demoShipping\(demoAddress\)/);
   assert.match(sheet, /const shipping = demoShipping\(address\)/);
-  assert.match(sheet, /Estimated arrival: \{shipping\.dateRange\} · Demo/);
+  assert.match(sheet, /Estimated arrival: \{shipping\.dateRange\}<\/C>/);
   assert.match(pdp, /deliveryRow: \{ paddingHorizontal: 16, paddingVertical: 7, minHeight: 49/);
   assert.match(pdp, /scrollEnabled=\{!overlayOpen\}/);
 });
@@ -1245,7 +1245,7 @@ test('gallery scanner captures the displayed photo and returns local matches wit
   assert.match(pdp, /scrollEnabled=\{!overlayOpen\}/);
   assert.match(search, /product\.images\[selectedPhoto\] \|\| product\.images\[0\]/);
   assert.match(search, /item\.id !== product\.id/);
-  assert.match(search, /no image recognition yet/);
+  assert.doesNotMatch(search, /no image recognition yet/);
   assert.match(search, /preview-gallery-sort-match/);
   assert.match(search, /preview-gallery-sort-popular/);
   assert.match(search, /preview-gallery-sort-price/);
@@ -1272,4 +1272,48 @@ test('gallery price sort uses thin vector chevrons rather than emoji glyphs', ()
   assert.match(control, /stroke=\{sort === 'priceLow' \? '#BF008E' : '#766577'\}/);
   assert.match(control, /stroke=\{sort === 'priceHigh' \? '#BF008E' : '#766577'\}/);
   assert.match(control, /setSort\(current => current === 'priceLow' \? 'priceHigh' : 'priceLow'\)/);
+});
+
+
+test('product feedback starts directly with rating and count, without a standalone title', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const review = pdp.split("recordSection('reviews', event)")[1].split("recordSection('shop', event)")[0];
+  assert.doesNotMatch(review, /SectionHeading|What shoppers think|title="Reviews"|Illustrative feedback|Sample review/);
+  assert.match(review, /testID="preview-product-review-summary"/);
+  assert.match(review, /onPress=\{\(\) => setSheet\('reviews'\)\}/);
+  assert.match(review, /product\.rating\.toFixed\(1\)/);
+  assert.match(review, /\(\{product\.reviewCount\}\)/);
+  assert.match(pdp, /reviewScore: \{ fontSize: 15, lineHeight: 20/);
+  assert.match(pdp, /\{ id: 'reviews', label: 'Reviews' \}/);
+});
+
+test('seller uses compact stars, a three-column metrics panel and one recommendation tab row', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const deep = fs.readFileSync(path.join(directory, 'PreviewProductDeepSections.tsx'), 'utf8');
+  assert.match(pdp, /styles\.shopStars/);
+  assert.match(pdp, /shopItemRating >= star - 0\.5 \? 'star-half'/);
+  assert.match(pdp, /shopStats: \{ marginTop: 10, flexDirection: 'row', borderRadius: 7, backgroundColor: '#F5F6F7'/);
+  assert.match(pdp, /<ShopLinkIcon name="shop"\/>/);
+  assert.match(pdp, /<ShopLinkIcon name="bag"\/>/);
+  assert.match(pdp, /strokeWidth=\{1\.4\}/);
+  assert.match(deep, /styles\.shopTabRow/);
+  assert.match(deep, /styles\.tabLine/);
+  assert.match(deep, /testID="preview-shop-recommendations-all"/);
+  assert.doesNotMatch(deep, />Shop recommendations<\/Text>|Sample listings only/);
+});
+
+test('design-only commercial safeguards survive removal of consumer-facing prototype labels', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const sheet = fs.readFileSync(path.join(directory, 'PreviewProductDisclosureSheet.tsx'), 'utf8');
+  const search = fs.readFileSync(path.join(directory, 'PreviewScreenshotSearchSheet.tsx'), 'utf8');
+  const group = fs.readFileSync(path.join(directory, 'PreviewWalletGroupBuy.tsx'), 'utf8');
+  assert.doesNotMatch(pdp, /What shoppers think|sample reviews|Sample unit price|Sample shop conversation|· demo|· Demo/);
+  assert.doesNotMatch(sheet, /Design preview|Sample recipient|Sample buyer|No sample addresses|· Demo|· Sample/);
+  assert.doesNotMatch(search, /Sample matches by product and category|no image recognition yet|sold · demo/);
+  assert.match(sheet, /Offers are estimates and are not applied at checkout/);
+  assert.match(sheet, /Nothing is saved to your account/);
+  assert.match(group, /No funds will be reserved, debited or transferred/);
+  assert.match(sheet, /closeWatchdog\.current = setTimeout\(finish, 350\)/);
+  assert.match(pdp, /scrollEnabled=\{!overlayOpen\}/);
+  assert.match(search, /strokeWidth=\{1\.4\}/);
 });

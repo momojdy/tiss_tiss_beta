@@ -50,7 +50,7 @@ export function PreviewProductTile({product, onPress, onDiscover, saved = false,
       testID={`preview-product-${product.id}`} onPress={onPress} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>
       <View style={[styles.imageWrap, {backgroundColor: cardBackgroundColor ?? product.color}, cardBackgroundColor && {aspectRatio: product.imageRatio}]}>
         <PreviewImage source={product.images[0]} style={cardBackgroundColor ? styles.backedTileImage : {width: '100%', aspectRatio: product.imageRatio}} />
-        {product.live ? <View style={[styles.liveBadge, cardBackgroundColor && styles.insetMediaBadge]}><View style={styles.liveDot}/><Text style={styles.liveText}>LIVE PREVIEW</Text></View>
+        {product.live ? <View style={[styles.liveBadge, cardBackgroundColor && styles.insetMediaBadge]}><View style={styles.liveDot}/><Text style={styles.liveText}>SHOWCASE</Text></View>
           : product.isNew ? <View style={[styles.newBadge, cardBackgroundColor && styles.insetMediaBadge]}><Text style={styles.newText}>JUST IN</Text></View> : null}
       </View>
       <View style={[styles.tileBody, cardBackgroundColor && styles.backedTileBody]}>
@@ -65,7 +65,7 @@ export function PreviewProductTile({product, onPress, onDiscover, saved = false,
           <View style={styles.compactPriceRow}>
             <Text numberOfLines={1} style={styles.compactPrice}>{formatPreviewPrice(product.price)}</Text>
             {product.originalPrice ? <Text numberOfLines={1} style={styles.compactOriginalPrice}>{formatPreviewPrice(product.originalPrice)}</Text> : null}
-            <Text numberOfLines={1} style={styles.compactSold}>{product.soldLabel.replace(/ sample picks?$/i, ' picks')}</Text>
+            <Text numberOfLines={1} style={styles.compactSold}>{product.soldLabel.replace(/ sample picks?$/i, ' sold')}</Text>
           </View>
         </> : <>
           <Text numberOfLines={1} style={styles.source}>{product.sourceLabel}</Text>
@@ -77,7 +77,7 @@ export function PreviewProductTile({product, onPress, onDiscover, saved = false,
           <Text numberOfLines={1} style={styles.seller}>{product.sellerName}</Text>
           <View style={styles.metaRow}>
             <MaterialCommunityIcons name="star" color={colors.gold} size={12}/>
-            <Text style={styles.meta}>{product.rating.toFixed(1)} <Text style={{color: colors.muted}}>· {product.soldLabel}</Text></Text>
+            <Text style={styles.meta}>{product.rating.toFixed(1)} <Text style={{color: colors.muted}}>· {product.soldLabel.replace(/ sample picks?$/i, ' sold')}</Text></Text>
           </View>
           <Text numberOfLines={1} style={styles.tag}>{product.tags[0]}</Text>
         </>}

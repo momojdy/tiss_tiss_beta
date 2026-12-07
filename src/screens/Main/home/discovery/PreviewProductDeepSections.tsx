@@ -1,6 +1,7 @@
 import React, {useMemo, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
+import Svg, {Path} from 'react-native-svg';
 import {PreviewImage, colors} from './PreviewPrimitives';
 import {formatPreviewPrice, type PreviewProduct} from './previewTypes';
 
@@ -55,22 +56,21 @@ export function PreviewShopRecommendations({sellerName, items, width, onProduct,
   }, [items, tab]);
   const itemWidth = Math.max(76, Math.floor((width - 48) / 3));
   return <View testID="preview-product-shop-recommendations" style={styles.recommendations}>
-    <View style={styles.titleRow}>
-      <Text accessibilityRole="header" style={styles.title}>Shop recommendations</Text>
+    <View style={styles.shopTabRow}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.shopTabScroll} contentContainerStyle={styles.tabs}
+        accessibilityLabel="Sort shop products">
+        {TABS.map(item => <Pressable key={item.id} testID={'preview-shop-tab-' + item.id}
+          accessibilityRole="tab" accessibilityState={{selected: tab === item.id}}
+          onPress={() => setTab(item.id)} style={styles.tab}>
+          <Text style={[styles.tabText, tab === item.id && styles.tabActive]}>{item.label}</Text>
+          {tab === item.id ? <View style={styles.tabLine}/> : null}
+        </Pressable>)}
+      </ScrollView>
       <Pressable testID="preview-shop-recommendations-all" accessibilityRole="button"
-        accessibilityLabel={'Browse ' + sellerName + ' shop'} onPress={onShop} hitSlop={10}>
-        <Ionicons name="chevron-forward" size={19} color={colors.muted}/>
+        accessibilityLabel={'Browse ' + sellerName + ' shop'} onPress={onShop} style={styles.shopTabMore}>
+        <Svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke={colors.muted} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><Path d="m9 5 7 7-7 7"/></Svg>
       </Pressable>
     </View>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}
-      accessibilityLabel="Sort this shop's sample products">
-      {TABS.map(item => <Pressable key={item.id} testID={'preview-shop-tab-' + item.id}
-        accessibilityRole="tab" accessibilityState={{selected: tab === item.id}}
-        onPress={() => setTab(item.id)} style={styles.tab}>
-        <Text style={[styles.tabText, tab === item.id && styles.tabActive]}>{item.label}</Text>
-        {tab === item.id ? <View style={styles.tabLine}/> : null}
-      </Pressable>)}
-    </ScrollView>
     {listings.length ? <View style={styles.grid}>
       {listings.map(item => <Pressable key={item.id} testID={'preview-shop-recommendation-' + item.id}
         accessibilityRole="button" accessibilityLabel={'View ' + item.title + ' from ' + item.sellerName}
@@ -79,11 +79,10 @@ export function PreviewShopRecommendations({sellerName, items, width, onProduct,
         <Text numberOfLines={2} style={styles.gridName}>{item.title}</Text>
         <View style={styles.priceRow}>
           <Text numberOfLines={1} style={styles.gridPrice}>{formatPreviewPrice(item.price)}</Text>
-          <Text numberOfLines={1} style={styles.sold}>{item.soldLabel.replace(/ sample picks?/i, ' picks')}</Text>
+          <Text numberOfLines={1} style={styles.sold}>{item.soldLabel.replace(/ sample picks?/i, ' sold')}</Text>
         </View>
       </Pressable>)}
-    </View> : <Text style={styles.note}>No sample products available from this shop.</Text>}
-    <Text style={styles.note}>Sample listings only · No verified group-buy or bestseller claims</Text>
+    </View> : <Text style={styles.note}>No products available from this shop.</Text>}
   </View>;
 }
 
@@ -103,7 +102,6 @@ export function PreviewSizeAssistant({product, option, selectedSize, onChooseSiz
   // An editable example profile. No private user measurements are read or saved.
   const [height, setHeight] = useState('168');
   const [weight, setWeight] = useState('79');
-  const [edited, setEdited] = useState(false);
   const [editing, setEditing] = useState(false);
   const [fit, setFit] = useState<Fit>('Regular');
   const [allSizes, setAllSizes] = useState(false);
@@ -115,9 +113,9 @@ export function PreviewSizeAssistant({product, option, selectedSize, onChooseSiz
     <View style={styles.titleRow}>
       <Text accessibilityRole="header" style={styles.title}>Size assistant</Text>
       <Pressable testID="preview-size-edit" accessibilityRole="button"
-        accessibilityLabel="Edit example size measurements" onPress={() => setEditing(v => !v)}
+        accessibilityLabel="Edit measurements" onPress={() => setEditing(v => !v)}
         style={styles.editRow}>
-        <Text numberOfLines={1} style={styles.smallMuted}>{edited ? 'Session' : 'Demo'} · {height || '—'} cm · {weight || '—'} kg</Text>
+        <Text numberOfLines={1} style={styles.smallMuted}>{height || '—'} cm · {weight || '—'} kg</Text>
         <Text style={styles.editLabel}>{editing ? 'Done' : 'Edit'} ›</Text>
       </Pressable>
     </View>
@@ -125,30 +123,30 @@ export function PreviewSizeAssistant({product, option, selectedSize, onChooseSiz
       <View style={styles.formGroup}>
         <Text style={styles.smallMuted}>Height (cm)</Text>
         <TextInput testID="preview-size-height" value={height} keyboardType="number-pad"
-          accessibilityLabel="Example height in centimeters" maxLength={3}
-          onChangeText={v => {setHeight(v.replace(/[^0-9]/g, '')); setEdited(true);}}
+          accessibilityLabel="Height in centimeters" maxLength={3}
+          onChangeText={v => {setHeight(v.replace(/[^0-9]/g, ''));}}
           style={styles.input} placeholder="168" placeholderTextColor={colors.muted}/>
       </View>
       <View style={styles.formGroup}>
         <Text style={styles.smallMuted}>Weight (kg)</Text>
         <TextInput testID="preview-size-weight" value={weight} keyboardType="number-pad"
-          accessibilityLabel="Example weight in kilograms" maxLength={3}
-          onChangeText={v => {setWeight(v.replace(/[^0-9]/g, '')); setEdited(true);}}
+          accessibilityLabel="Weight in kilograms" maxLength={3}
+          onChangeText={v => {setWeight(v.replace(/[^0-9]/g, ''));}}
           style={styles.input} placeholder="79" placeholderTextColor={colors.muted}/>
       </View>
       <Pressable testID="preview-size-edit-done" accessibilityRole="button" onPress={() => setEditing(false)}
         style={styles.done}><Text style={styles.doneText}>Done</Text></Pressable>
     </View> : null}
     <View style={styles.suggestion}>
-      <Text style={styles.suggestionText}>{suggested ? <>Example for this fit: <Text style={styles.accentSize}>{suggested}</Text></> :
-        'Enter valid measurements to see an example size'}</Text>
+      <Text style={styles.suggestionText}>{suggested ? <>Suggested size: <Text style={styles.accentSize}>{suggested}</Text></> :
+        'Enter your measurements to see a suggested size'}</Text>
       {suggested ? <Pressable testID="preview-size-apply" accessibilityRole="button"
         accessibilityLabel={'Select size ' + suggested} onPress={() => onChooseSize(suggested)}
         style={styles.selectSize}>
         <Text style={styles.selectText}>{selectedSize === suggested ? 'Selected' : 'Select'}</Text>
       </Pressable> : null}
     </View>
-    <Text style={styles.note}>Illustrative only. Not a seller-provided fit recommendation or verified size chart.</Text>
+    <Text style={styles.note}>Not a seller-provided fit recommendation or verified size chart.</Text>
     <Text style={styles.subtitle}>Choose your fit</Text>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.fitChoices}>
       {FITS.map(value => <Pressable key={value} testID={'preview-size-fit-' + value.toLowerCase()}
@@ -157,7 +155,7 @@ export function PreviewSizeAssistant({product, option, selectedSize, onChooseSiz
         <Text style={[styles.fitText, fit === value && styles.fitTextSelected]}>{value}</Text>
       </Pressable>)}
     </ScrollView>
-    <Text style={styles.subtitle}>Height / weight guide <Text style={styles.unit}>cm / kg · example</Text></Text>
+    <Text style={styles.subtitle}>Height / weight guide <Text style={styles.unit}>cm / kg</Text></Text>
     <View testID="preview-size-reference-grid" style={styles.table}>
       <View style={styles.tableRow}>
         <Text style={[styles.cell, styles.stub, styles.headingCell]}>cm / kg</Text>
@@ -169,7 +167,7 @@ export function PreviewSizeAssistant({product, option, selectedSize, onChooseSiz
         {REFERENCE_WEIGHTS.map(kg => {
           const size = previewExampleSize(sizes, cm - 3, kg + 2, fit);
           return <Pressable key={kg} accessibilityRole="button"
-            accessibilityLabel={'Select example size ' + (size ?? 'unavailable')}
+            accessibilityLabel={'Select size ' + (size ?? 'unavailable')}
             onPress={() => {if (size) onChooseSize(size);}}
             style={[styles.tableButton, size === selectedSize && styles.selectedCell]}>
             <Text style={[styles.cell, size === selectedSize && styles.selectedText]}>{size ?? '—'}</Text>
@@ -177,10 +175,10 @@ export function PreviewSizeAssistant({product, option, selectedSize, onChooseSiz
         })}
       </View>)}
     </View>
-    <Text style={styles.subtitle}>Size table <Text style={styles.unit}>Example labels, not garment measurements</Text></Text>
+    <Text style={styles.subtitle}>Size table <Text style={styles.unit}>Fit guide</Text></Text>
     <View testID="preview-size-chart" style={styles.chart}>
       <View style={styles.chartRow}>
-        <Text style={styles.chartHeading}>Size</Text><Text style={styles.chartHeading}>Example fit</Text>
+        <Text style={styles.chartHeading}>Size</Text><Text style={styles.chartHeading}>Fit</Text>
         <Text style={styles.chartHeading}>Choose</Text>
       </View>
       {(allSizes ? sizes : sizes.slice(0, 3)).map(value =>
@@ -188,7 +186,7 @@ export function PreviewSizeAssistant({product, option, selectedSize, onChooseSiz
           accessibilityRole="button" accessibilityLabel={'Choose ' + value} onPress={() => onChooseSize(value)}
           style={[styles.chartRow, selectedSize === value && styles.chartSelected]}>
           <Text style={[styles.chartText, selectedSize === value && styles.selectedText]}>{value}</Text>
-          <Text style={styles.chartText}>{SIZE_LABELS[value.toUpperCase()] ?? 'Example size'}</Text>
+          <Text style={styles.chartText}>{SIZE_LABELS[value.toUpperCase()] ?? 'Standard fit'}</Text>
           <Ionicons name={selectedSize === value ? 'checkmark-circle' : 'ellipse-outline'} size={18}
             color={selectedSize === value ? colors.accent : colors.muted}/>
         </Pressable>)}
@@ -196,7 +194,7 @@ export function PreviewSizeAssistant({product, option, selectedSize, onChooseSiz
     <View style={styles.actions}>
       <Pressable testID="preview-size-photo" accessibilityRole="button" onPress={() => setExamplePhoto(v => !v)}
         style={styles.action}><Ionicons name="sparkles-outline" size={17} color={colors.accent}/>
-        <Text style={styles.actionText}>{examplePhoto ? 'Hide example' : 'Photo example'}</Text></Pressable>
+        <Text style={styles.actionText}>{examplePhoto ? 'Hide photo' : 'View photo'}</Text></Pressable>
       <View style={styles.actionDivider}/>
       <Pressable testID="preview-size-more" accessibilityRole="button" onPress={() => setAllSizes(v => !v)}
         style={styles.action}><Ionicons name="resize-outline" size={17} color={colors.accent}/>
@@ -204,23 +202,26 @@ export function PreviewSizeAssistant({product, option, selectedSize, onChooseSiz
     </View>
     {examplePhoto ? <View testID="preview-size-photo-example" style={styles.photoRow}>
       <PreviewImage source={product.images[0]} contentFit="cover" style={styles.photo}/>
-      <Text style={styles.photoNote}>Illustrative product photo only. Real virtual try-on and camera/body rendering are not connected.</Text>
+      <Text style={styles.photoNote}>Product photo · Virtual try-on unavailable.</Text>
     </View> : null}
   </View>;
 }
 
 const styles = StyleSheet.create({
   recommendations: {backgroundColor: colors.surface, borderTopWidth: 6, borderTopColor: colors.background,
-    paddingTop: 18, paddingHorizontal: 16, paddingBottom: 17},
+    paddingTop: 0, paddingHorizontal: 16, paddingBottom: 14},
   sizing: {backgroundColor: colors.surface, borderTopWidth: 6, borderTopColor: colors.background,
     paddingHorizontal: 16, paddingTop: 18, paddingBottom: 17},
   titleRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 9, minHeight: 36},
   title: {fontSize: 16, lineHeight: 22, fontWeight: '600', color: colors.ink},
-  tabs: {gap: 20, paddingTop: 8, paddingBottom: 12},
-  tab: {minHeight: 38, paddingTop: 6, paddingBottom: 8, justifyContent: 'center'},
+  shopTabRow: {flexDirection: 'row', alignItems: 'center', marginBottom: 10},
+  shopTabScroll: {flex: 1, minWidth: 0},
+  shopTabMore: {width: 25, minHeight: 40, alignItems: 'flex-end', justifyContent: 'center'},
+  tabs: {gap: 16, alignItems: 'center', flexGrow: 1, justifyContent: 'space-between', paddingRight: 7},
+  tab: {minHeight: 40, paddingTop: 3, paddingBottom: 6, justifyContent: 'center'},
   tabText: {fontSize: 12, lineHeight: 18, color: colors.muted},
   tabActive: {color: colors.ink, fontWeight: '600'},
-  tabLine: {position: 'absolute', bottom: 0, alignSelf: 'center', width: 24, height: 2,
+  tabLine: {position: 'absolute', bottom: 3, alignSelf: 'center', width: 17, height: 2,
     borderRadius: 2, backgroundColor: colors.accent},
   grid: {flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 15},
   gridItem: {gap: 4, minWidth: 0},

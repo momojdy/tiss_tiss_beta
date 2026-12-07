@@ -141,7 +141,7 @@ export function PreviewWalletGroupSection({product, offer, active, joinedGroupId
       <Text style={s.savings}>Save {formatPreviewPrice(offer.savingPhp)}</Text>
     </View>
     <View style={s.groupHeading}>
-      <Text style={s.heading}>{forming} demo groups forming</Text>
+      <Text style={s.heading}>{forming} groups forming</Text>
       <View style={s.walletRequirement}>
         <Ionicons name="wallet-outline" size={12} color={colors.accent}/>
         <Text style={s.walletOnly}>Wantiss wallet funds required</Text>
@@ -153,7 +153,7 @@ export function PreviewWalletGroupSection({product, offer, active, joinedGroupId
         showsVerticalScrollIndicator={false} scrollEventThrottle={64}
         onScrollBeginDrag={() => {pauseUntil.current = Date.now() + GROUP_PAUSE_AFTER_TOUCH_MS;}}
         onScrollEndDrag={settle} onMomentumScrollEnd={settle}
-        accessibilityLabel="Sample group purchases, swipe vertically to see all groups">
+        accessibilityLabel="Group purchases, swipe vertically to see all groups">
         {displayGroups.map((group, index) => {
           const remaining = previewGroupSecondsRemaining(group.endsAtMs, now);
           const joined = joinedGroupIds.includes(group.id);
@@ -172,7 +172,7 @@ export function PreviewWalletGroupSection({product, offer, active, joinedGroupId
               </View>
             </View>
             <Pressable testID={'preview-wallet-group-join-' + group.id + (index >= groups.length ? '-loop' : '')}
-              accessibilityRole="button" accessibilityLabel={joined ? 'Already joined sample group' : 'Join sample group'}
+              accessibilityRole="button" accessibilityLabel={joined ? 'Already joined group' : 'Join group'}
               accessibilityState={{disabled}}
               disabled={disabled} hitSlop={8} onPress={() => onSelect(group)}
               style={s.joinTouch}>
@@ -240,9 +240,9 @@ export function PreviewWalletGroupJoinOverlay({product, offer, group, joined, co
     wallet.status === 'missing_rate' ? 'No current USD to PHP exchange rate is available.' :
     wallet.status === 'error' ? 'Wallet verification failed. Please retry.' : '';
   return <View testID="preview-wallet-group-join-sheet" style={s.overlay} accessibilityViewIsModal>
-    <Pressable accessibilityRole="button" accessibilityLabel="Dismiss Wallet group preview"
+    <Pressable accessibilityRole="button" accessibilityLabel="Dismiss group purchase"
       style={StyleSheet.absoluteFill} onPress={onClose}/>
-    <View role="dialog" accessibilityLabel="Wallet-only group preview"
+    <View role="dialog" accessibilityLabel="Wallet group purchase"
       style={[s.panel, {paddingBottom: Math.max(insets.bottom, 14)}]}>
       <View style={s.handle}/>
       <View style={s.row}><Text style={s.panelHeading}>Join group</Text>
@@ -251,28 +251,28 @@ export function PreviewWalletGroupJoinOverlay({product, offer, group, joined, co
       <View style={s.row}><PreviewImage source={product.images[0]} style={s.thumb}/>
         <View style={s.flex}><Text numberOfLines={2} style={s.productTitle}>{product.title}</Text>
           <Text style={s.groupPrice}>{formatPreviewPrice(offer.groupPricePhp)}</Text>
-          <Text style={s.hint}>One item · {previewGroupClock(previewGroupSecondsRemaining(group.endsAtMs, now))} (demo)</Text></View></View>
+          <Text style={s.hint}>One item · {previewGroupClock(previewGroupSecondsRemaining(group.endsAtMs, now))}</Text></View></View>
       <View style={s.walletInfo}><Text style={s.label}>Wantiss Wallet (read only)</Text>
         {wallet.status === 'ready' ? <>
           <Text testID="preview-wallet-group-balance" style={s.balance}>{'US$' + wallet.balanceUsd.toFixed(2)}</Text>
           <Text style={s.hint}>{'≈ ' + formatPreviewPrice(wallet.balanceUsd * wallet.phpPerUsd)} · estimated available</Text>
-          <Text style={s.hint}>{'Demo commitments: US$' + (commitmentsUsdCents / 100).toFixed(2)} · no funds held</Text>
+          <Text style={s.hint}>{'Commitments: US$' + (commitmentsUsdCents / 100).toFixed(2)} · no funds held</Text>
           <Text style={s.label}>{'Required: US$' + ((requiredPreviewWalletUsdCents(offer.groupPricePhp, wallet.phpPerUsd) || 0) / 100).toFixed(2)}</Text>
           <Text testID="preview-wallet-group-eligibility" style={eligible?.allowed ? s.ok : s.warning}>
-            {eligible?.allowed ? 'Wallet eligible for this demo' :
+            {eligible?.allowed ? 'Sufficient Wallet balance' :
               eligible?.reason === 'insufficient_funds' ? 'Insufficient Wallet funds. Cards are not permitted.' :
-              eligible?.reason === 'expired' ? 'This preview countdown has expired.' :
-              eligible?.reason === 'already_joined' ? 'Already joined this sample group.' : 'Quote unavailable.'}</Text>
+              eligible?.reason === 'expired' ? 'This group has expired.' :
+              eligible?.reason === 'already_joined' ? 'Already joined this group.' : 'Quote unavailable.'}</Text>
         </> : <Text accessibilityLiveRegion="polite" style={s.warning}>{reason}</Text>}
       </View>
       <View style={s.row}><Ionicons name="shield-checkmark-outline" size={18} color={colors.accent}/>
         <Text style={s.explain}>Wallet balance required. Cards, cash and split payments are not available for group buys.</Text></View>
-      <Text style={s.disclaimer}>DESIGN PREVIEW ONLY — joining does not reserve, debit or transfer funds. Real groups require atomic server-side Wallet authorization.</Text>
+      <Text style={s.disclaimer}>No funds will be reserved, debited or transferred.</Text>
       {wallet.status !== 'ready' && wallet.status !== 'loading' ?
         <Pressable testID="preview-wallet-group-retry" accessibilityRole="button" onPress={() => {void refresh();}}
           style={s.retry}><Text style={s.retryText}>Retry Wallet check</Text></Pressable> : null}
       <Pressable testID="preview-wallet-group-confirm" accessibilityRole="button"
-        accessibilityLabel="Join demo group with sufficient Wallet funds only"
+        accessibilityLabel="Join group with sufficient Wallet funds only"
         accessibilityState={{disabled: !eligible?.allowed || confirming}}
         disabled={!eligible?.allowed || confirming} onPress={() => {void confirm();}}
         style={[s.confirm, (!eligible?.allowed || confirming) && s.confirmDisabled]}>

@@ -15,10 +15,10 @@ export type DemoDelivery = {addresses: DemoAddress[]; selectedId: string | null}
 export const DEMO_DELIVERY: DemoDelivery = {
   selectedId: 'home',
   addresses: [
-    {id: 'home', name: 'Alex · Sample', region: 'Metro Manila · Sample City', line: '12 Example Lane, Demo Residence', contact: '09•• ••• 1024'},
-    {id: 'work', name: 'Jamie · Sample', region: 'Cebu · Sample District', line: '8 Illustration Avenue, Sample Office', contact: '09•• ••• 2048'},
-    {id: 'family', name: 'Morgan · Sample', region: 'Davao · Sample District', line: '3 Preview Road, Demo Building', contact: '09•• ••• 3072'},
-    {id: 'other', name: 'Taylor · Sample', region: 'Iloilo · Sample District', line: '21 Fictional Street, Sample House', contact: '09•• ••• 4096'},
+    {id: 'home', name: 'Alex', region: 'Metro Manila', line: '12 Example Lane', contact: '09•• ••• 1024'},
+    {id: 'work', name: 'Jamie', region: 'Cebu', line: '8 Illustration Avenue', contact: '09•• ••• 2048'},
+    {id: 'family', name: 'Morgan', region: 'Davao', line: '3 Example Road', contact: '09•• ••• 3072'},
+    {id: 'other', name: 'Taylor', region: 'Iloilo', line: '21 Example Street', contact: '09•• ••• 4096'},
   ],
 };
 export const chosenDemoAddress = (state: DemoDelivery) => state.addresses.find(row => row.id === state.selectedId) ?? null;

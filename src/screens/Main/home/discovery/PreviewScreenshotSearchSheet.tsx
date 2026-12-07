@@ -47,7 +47,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
       <View style={s.handle}/>
       <View style={s.topRow}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}
-          contentContainerStyle={s.thumbnails} accessibilityLabel="Photos of the currently viewed sample product">
+          contentContainerStyle={s.thumbnails} accessibilityLabel="Product photos">
           {product.images.map((source, i) =>
             <Pressable key={i} accessibilityRole="button" testID={`preview-screenshot-photo-${i}`}
               accessibilityLabel={`Select product photo ${i + 1}`}
@@ -58,7 +58,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
             </Pressable>)}
         </ScrollView>
         <Pressable testID="preview-screenshot-search" accessibilityRole="button"
-          accessibilityLabel="Show related demo products" onPress={() => {setTab('similar'); setSort('match');}}
+          accessibilityLabel="Show related products" onPress={() => {setTab('similar'); setSort('match');}}
           style={s.searchButton}>
           <MaterialCommunityIcons name="magnify" size={20} color="#5F3D5F"/>
           <Text style={s.searchText}>Search</Text>
@@ -73,14 +73,13 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
           <PreviewImage source={product.images[selectedPhoto] || product.images[0]} contentFit="cover" style={s.gallerySourcePhoto}/>
           <View style={s.gallerySourceInfo}>
             <Text numberOfLines={2} style={s.gallerySourceTitle}>{product.title}</Text>
-            <Text style={s.gallerySourcePrice}>{formatPreviewPrice(product.price)} <Text style={s.gallerySourceSold}>{product.soldLabel.replace(/ sample picks?$/i, ' sold · demo')}</Text></Text>
+            <Text style={s.gallerySourcePrice}>{formatPreviewPrice(product.price)} <Text style={s.gallerySourceSold}>{product.soldLabel.replace(/ sample picks?$/i, ' sold')}</Text></Text>
             {onShop ? <Pressable accessibilityRole="button" accessibilityLabel={`Visit ${product.sellerName}`} onPress={() => onShop(product.sellerId)} style={s.galleryShop}>
               <Text numberOfLines={1} style={s.galleryShopText}>{product.sellerName}</Text><MaterialCommunityIcons name="chevron-right" size={14} color="#473D49"/>
             </Pressable> : <Text numberOfLines={1} style={s.galleryShopText}>{product.sellerName}</Text>}
           </View>
         </View>
-        <Text style={s.gallerySourceNote}>Sample matches by product and category · no image recognition yet</Text>
-      </> : <Text numberOfLines={1} style={s.sourceNote}>Suggestions from this product · sample catalogue, not screenshot image recognition</Text>}
+      </> : null}
       <View style={s.tabs}>
         <Pressable testID="preview-screenshot-similar" accessibilityRole="button"
           accessibilityState={{selected: tab === 'similar'}} onPress={() => setTab('similar')}
@@ -111,7 +110,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
       </View> : null}
       <ScrollView testID={gallery ? "preview-gallery-similar-results" : "preview-screenshot-results"} style={s.scroll} contentContainerStyle={[s.grid, gallery && s.galleryGrid]}
         nestedScrollEnabled showsVerticalScrollIndicator={false}>
-        {results.length === 0 ? <Text style={s.galleryEmpty}>No sample matches in this collection.</Text> : null}
+        {results.length === 0 ? <Text style={s.galleryEmpty}>No matching products.</Text> : null}
         {results.map(item => <Pressable testID={`preview-screenshot-result-${item.id}`} key={item.id}
           accessibilityRole="button" accessibilityLabel={`View ${item.title} from ${item.sellerName}`}
           onPress={() => onProduct(item.id)} style={[s.card, gallery && s.galleryCard]}>
