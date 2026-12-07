@@ -1,0 +1,87 @@
+import React, {useEffect,useRef,useState} from 'react';
+import {Animated,Image,Pressable,ScrollView,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {ThinMenuIcon} from '../../../../shared/quickMenu/ThinMenuIcon';
+import {primaryQuickActions,secondaryQuickActions,type QuickMenuAction} from '../../../../shared/quickMenu/menuContract';
+import {colors} from './PreviewPrimitives';
+import {selectPreviewProducts} from './previewCatalog';
+import {getPreviewChatThread,type PreviewChatSession} from './previewSellerChatModel';
+
+export type ChatQuickMenuPage='menu'|QuickMenuAction;
+const logo='https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/WantisslogoOuterless.PNG';
+
+/** The canonical Wantiss popup, in the existing preview Modal's active layer.
+ * Never read live inbox, Wallet, account or payment data from this design. */
+export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onAction,onSeller,onBack,onClose}:{
+  page:ChatQuickMenuPage;session:PreviewChatSession;sellerId:string;reducedMotion:boolean;
+  onAction:(action:QuickMenuAction)=>void;onSeller:(id:string)=>void;onBack:()=>void;onClose:()=>void;
+}){
+  const insets=useSafeAreaInsets(),{height}=useWindowDimensions();
+  const [logoFailed,setLogoFailed]=useState(false);
+  const position=useRef(new Animated.Value(reducedMotion?0:1)).current;
+  useEffect(()=>{
+    if(reducedMotion){position.setValue(0);return;}
+    const animation=Animated.timing(position,{toValue:0,duration:260,useNativeDriver:true});
+    animation.start();return()=>animation.stop();
+  },[position,reducedMotion]);
+  const actions=[...primaryQuickActions,...secondaryQuickActions];
+  const selected=actions.find(item=>item[0]===page);
+  const ids=[...new Set([sellerId,...Object.keys(session.threads)])];
+  const tile=([key,label,icon]:readonly [QuickMenuAction,string,string],primary:boolean)=>
+    <Pressable key={key} testID={'preview-chat-quick-'+key} accessibilityRole="button" accessibilityLabel={label}
+      onPress={()=>onAction(key)} style={[s.tile,{width:primary?'20%':76}]}>
+      {key==='home'?<View style={s.logo}>
+        {logoFailed?<Text style={s.logoFallback}>W</Text>:<Image source={{uri:logo}} onError={()=>setLogoFailed(true)} style={s.logoImage} resizeMode="contain" accessible={false}/>}
+      </View>:<><ThinMenuIcon name={icon} color={colors.accent}/><Text style={s.label}>{label}</Text></>}
+    </Pressable>;
+  const unreadIds=ids.filter(id=>getPreviewChatThread(session,id).unread>0);
+  const list=page==='messages'?ids:page==='notifications'?unreadIds:[];
+  return <View style={s.layer} accessibilityViewIsModal testID="preview-chat-quick-menu-sheet">
+    <Pressable accessibilityRole="button" accessibilityLabel="Dismiss Wantiss quick menu" onPress={onClose} style={StyleSheet.absoluteFill}/>
+    <Animated.View style={[s.sheet,{paddingBottom:Math.max(28,insets.bottom+12),maxHeight:height*.88,transform:[{translateY:position.interpolate({inputRange:[0,1],outputRange:[0,Math.min(height,370)]})}]}]}>
+      <View style={s.handle}/>
+      <ScrollView bounces={false} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        {page==='menu'?<>
+          <View style={s.primary}>{primaryQuickActions.map(item=>tile(item,true))}</View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={76} decelerationRate="fast" contentContainerStyle={s.secondary}>
+            {secondaryQuickActions.map(item=>tile(item,false))}
+          </ScrollView>
+        </>:<View style={s.detail}>
+          <Text accessibilityRole="header" style={s.title}>{selected?.[1]}</Text>
+          {page==='messages'||page==='notifications'?<>
+            <Text style={s.hint}>Design preview · Sample conversations only</Text>
+            {list.length?list.map(id=>{
+              const item=selectPreviewProducts({sellerId:id})[0];
+              if(!item)return null;
+              const thread=getPreviewChatThread(session,id);
+              return <Pressable key={id} accessibilityRole="button" accessibilityLabel={'Open '+item.sellerName+' conversation'}
+                onPress={()=>onSeller(id)} style={s.seller}>
+                <ThinMenuIcon name="message-circle" color={colors.accent}/>
+                <View style={s.grow}><Text numberOfLines={1} style={s.sellerName}>{item.sellerName}</Text>
+                  <Text style={s.hint}>{thread.unread?thread.unread+' new sample messages':'Sample conversation'}</Text></View>
+              </Pressable>;
+            }):<Text style={s.hint}>No new sample notifications.</Text>}
+          </>:<Text style={s.hint}>{page==='dark'?'Appearance remains unchanged in this design preview.':'This destination is represented for design only. No live account operation is connected.'}</Text>}
+          <Pressable accessibilityRole="button" accessibilityLabel="Back to quick menu" onPress={onBack} style={s.back}><Text style={s.cancelText}>Back to shortcuts</Text></Pressable>
+        </View>}
+        <Pressable accessibilityRole="button" accessibilityLabel="Cancel" onPress={onClose} style={s.cancel}><Text style={s.cancelText}>Cancel</Text></Pressable>
+      </ScrollView>
+    </Animated.View>
+  </View>;
+}
+
+const s=StyleSheet.create({
+  layer:{...StyleSheet.absoluteFillObject,zIndex:150,elevation:20,justifyContent:'flex-end',backgroundColor:'rgba(12,8,25,0.45)'},
+  sheet:{backgroundColor:'rgba(255,246,252,0.94)',borderTopLeftRadius:26,borderTopRightRadius:26,paddingTop:12},
+  handle:{width:38,height:4,borderRadius:3,backgroundColor:colors.accent,alignSelf:'center',marginBottom:22},
+  primary:{flexDirection:'row',paddingHorizontal:12},secondary:{paddingHorizontal:12,paddingTop:12},
+  tile:{alignItems:'center',minHeight:78,gap:8,paddingHorizontal:2},
+  label:{fontSize:10,fontWeight:'600',color:colors.ink,textAlign:'center'},
+  logo:{width:56,height:56,borderRadius:28,borderWidth:0.5,borderColor:colors.line,alignItems:'center',justifyContent:'center',overflow:'hidden'},
+  logoImage:{width:54,height:54,borderRadius:27},logoFallback:{fontSize:22,fontWeight:'600',color:colors.accent},
+  cancel:{marginHorizontal:16,marginTop:14,padding:14,minHeight:44,backgroundColor:'#FFF',borderRadius:14,alignItems:'center',borderWidth:0.5,borderColor:colors.line},
+  cancelText:{color:colors.accent,fontSize:13,fontWeight:'600'},detail:{paddingHorizontal:16,gap:10},
+  title:{color:colors.ink,fontSize:16,fontWeight:'600'},hint:{color:colors.muted,fontSize:12,lineHeight:18},
+  grow:{flex:1,minWidth:0},seller:{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:10,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:colors.line},
+  sellerName:{fontSize:13,fontWeight:'500',color:colors.ink},back:{minHeight:44,justifyContent:'center',alignItems:'center'},
+});
