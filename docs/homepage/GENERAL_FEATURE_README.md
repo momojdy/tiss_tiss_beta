@@ -209,3 +209,10 @@ For each next small, founder-approved design change, log **(a)** date, **(b)** f
 - Consumer-only design preview scope; no new packages, assets, Supabase work, API calls, database/CMS changes, releases, permission changes, real transactions, vendor/admin runtime changes or deployments. Existing group Wallet behavior is unchanged. Future production and cross-workspace integration remain gated on separate founder authorization.
 
 - Verification before publishing: exact model Git blob `9107747febda386b1baf7915ee65d31f93d99273` matched a local copy; strict standalone TypeScript check passed, 14,256 quote combinations and address transition assertions passed. Protected gallery, header geometry, purchase dock, shop/size section and original options body were compared to baseline source and found unchanged. Full repository CI and on-device visual/gesture acceptance are separate and not claimed by these checks.
+
+### 2026-12-07 — Product disclosure freeze hotfix (WT-FA-001)
+
+- Root cause identified: the new disclosure layer and scrim used `StyleSheet.absoluteFillObject`, removed in React Native 0.85. This repository uses RN 0.88.1. When opening a voucher or delivery sheet, the product scroll lock engaged but the overlay lost its absolute geometry. Use explicit absolute position/edges for the overlay, scrim and keyboard wrapper.
+- Preserve sheet content, purchase controls, delivery selection and all existing approved product/homepage visuals. Keep native slide/fade timings. Add guarded animation completion fallbacks so an interrupted opening settles visibly and dismissal always clears the overlay; clean up timers on unmount.
+- Added targeted viewport and animation-interruption regression assertions. Both new source-contract tests passed against the actual candidate source. Native Expo Go reproduction and full-app CI remain outstanding; do not claim device acceptance.
+- Consumer preview only; no backend, Supabase, asset, vendor/admin or deployment changes.

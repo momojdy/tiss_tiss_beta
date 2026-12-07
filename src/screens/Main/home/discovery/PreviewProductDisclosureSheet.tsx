@@ -58,22 +58,57 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
   const progress = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
   const closing = useRef(false);
   const mounted = useRef(true);
+  const openWatchdog = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeWatchdog = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeRef = useRef(onClose); closeRef.current = onClose;
-  useEffect(() => {mounted.current = true; return () => {mounted.current = false; progress.stopAnimation();};}, [progress]);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      if (openWatchdog.current !== null) clearTimeout(openWatchdog.current);
+      if (closeWatchdog.current !== null) clearTimeout(closeWatchdog.current);
+      openWatchdog.current = null; closeWatchdog.current = null;
+      progress.stopAnimation();
+    };
+  }, [progress]);
   useEffect(() => {
     if (closing.current) return;
     if (reducedMotion) {progress.setValue(1); return;}
     const animation = Animated.timing(progress, {toValue: 1, duration: 280, easing: Easing.out(Easing.cubic), useNativeDriver: true});
-    animation.start(); return () => animation.stop();
+    // Even if the native animation is interrupted, never leave an invisible
+    // overlay holding the product's scroll lock.
+    openWatchdog.current = setTimeout(() => {
+      openWatchdog.current = null;
+      if (mounted.current && !closing.current) progress.setValue(1);
+    }, 400);
+    animation.start(({finished}) => {
+      if (finished && openWatchdog.current !== null) {
+        clearTimeout(openWatchdog.current); openWatchdog.current = null;
+      }
+    });
+    return () => {
+      if (openWatchdog.current !== null) clearTimeout(openWatchdog.current);
+      openWatchdog.current = null;
+      animation.stop();
+    };
   }, [progress, reducedMotion]);
   const dismiss = useCallback((after?: () => void) => {
     if (closing.current) return;
     closing.current = true; Keyboard.dismiss();
-    const finish = () => {if (mounted.current) {closeRef.current(); after?.();}};
+    if (openWatchdog.current !== null) clearTimeout(openWatchdog.current);
+    openWatchdog.current = null;
+    let completed = false;
+    const finish = () => {
+      if (completed || !mounted.current) return;
+      completed = true;
+      if (closeWatchdog.current !== null) clearTimeout(closeWatchdog.current);
+      closeWatchdog.current = null;
+      closeRef.current(); after?.();
+    };
     if (reducedMotion) {finish(); return;}
-    Animated.timing(progress, {toValue: 0, duration: 210, easing: Easing.in(Easing.cubic), useNativeDriver: true}).start(({finished}) => {
-      if (finished) finish(); else closing.current = false;
-    });
+    // Always release the overlay, including interrupted or missing animation callbacks.
+    closeWatchdog.current = setTimeout(finish, 350);
+    Animated.timing(progress, {toValue: 0, duration: 210, easing: Easing.in(Easing.cubic), useNativeDriver: true}).start(finish);
   }, [progress, reducedMotion]);
   const back = useCallback(() => {
     Keyboard.dismiss();
@@ -86,7 +121,11 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
   pan.current = {page, reducedMotion, dismiss, panelHeight};
   const responder = useRef(PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) => pan.current.page === 'main' && !closing.current && !pan.current.reducedMotion && g.dy > 10 && g.dy > Math.abs(g.dx) * 1.5,
-    onPanResponderGrant: () => progress.stopAnimation(),
+    onPanResponderGrant: () => {
+      if (openWatchdog.current !== null) clearTimeout(openWatchdog.current);
+      openWatchdog.current = null;
+      progress.stopAnimation();
+    },
     onPanResponderMove: (_, g) => progress.setValue(Math.max(0, Math.min(1, 1 - g.dy / pan.current.panelHeight))),
     onPanResponderRelease: (_, g) => {
       if (g.dy > 70 || (g.dy > 15 && g.vy > 0.7)) pan.current.dismiss();
@@ -195,8 +234,11 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
   </View>;
 }
 const s=StyleSheet.create({
-  layer:{...StyleSheet.absoluteFillObject,zIndex:40,elevation:12},scrim:{...StyleSheet.absoluteFillObject,backgroundColor:'rgba(33,19,30,0.46)'},
-  keyboard:{flex:1,justifyContent:'flex-end'},panel:{width:'100%',flexShrink:1,maxHeight:'100%',backgroundColor:colors.surface,borderTopLeftRadius:9,borderTopRightRadius:9,overflow:'hidden'},
+  // React Native 0.85 removed absoluteFillObject. Explicit edges are essential:
+  // without them the overlay is laid out BELOW the flex product page.
+  layer:{position:'absolute',top:0,right:0,bottom:0,left:0,zIndex:40,elevation:12},
+  scrim:{position:'absolute',top:0,right:0,bottom:0,left:0,backgroundColor:'rgba(33,19,30,0.46)'},
+  keyboard:{position:'absolute',top:0,right:0,bottom:0,left:0,justifyContent:'flex-end'},panel:{width:'100%',flexShrink:1,maxHeight:'100%',backgroundColor:colors.surface,borderTopLeftRadius:9,borderTopRightRadius:9,overflow:'hidden'},
   header:{minHeight:44,paddingHorizontal:50,alignItems:'center',justifyContent:'center'},title:{fontSize:17,lineHeight:23,fontWeight:'600',textAlign:'center'},
   close:{position:'absolute',right:10,top:4,width:36,height:36,borderRadius:6,backgroundColor:'#F5F3F5',alignItems:'center',justifyContent:'center'},
   back:{position:'absolute',left:4,top:0,width:44,height:44,alignItems:'center',justifyContent:'center'},

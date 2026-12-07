@@ -1106,3 +1106,29 @@ test('new local disclosure sheet keeps original product geometry and inner Back/
   assert.match(pdp, /heroHeaderDots: \{width: 49, height: 42, borderRadius: 22/);
   assert.doesNotMatch(sheet, /supabase|AsyncStorage|\bfetch\s*\(/i);
 });
+
+
+test('disclosure overlay has explicit viewport geometry on RN 0.88 (no removed absoluteFillObject API)', () => {
+  const sheet = fs.readFileSync(path.join(directory, 'PreviewProductDisclosureSheet.tsx'), 'utf8');
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  assert.doesNotMatch(sheet, /(?:\.\.\.|=\s*)StyleSheet\.absoluteFillObject/);
+  for (const key of ['layer', 'scrim', 'keyboard']) {
+    assert.match(sheet, new RegExp(key + ":\\{position:'absolute',top:0,right:0,bottom:0,left:0"));
+  }
+  assert.match(sheet, /<View testID=\{'preview-disclosure-' \+ kind\} style=\{s\.layer\}>/);
+  assert.match(sheet, /style=\{\[s\.panel, \{height: panelHeight,/);
+  assert.match(sheet, /onPress=\{close\} style=\{StyleSheet\.absoluteFill\}/);
+  assert.match(sheet, /onPress=\{close\} style=\{s\.close\}/);
+  assert.match(pdp, /onClose=\{\(\) => setSheet\(null\)\}/);
+  assert.match(pdp, /scrollEnabled=\{!overlayOpen\}/);
+});
+
+test('disclosure animation interruptions cannot permanently retain the product scroll lock', () => {
+  const sheet = fs.readFileSync(path.join(directory, 'PreviewProductDisclosureSheet.tsx'), 'utf8');
+  assert.match(sheet, /if \(mounted\.current && !closing\.current\) progress\.setValue\(1\)/);
+  assert.match(sheet, /closeWatchdog\.current = setTimeout\(finish, 350\)/);
+  assert.match(sheet, /if \(completed \|\| !mounted\.current\) return/);
+  assert.match(sheet, /closeRef\.current\(\); after\?\.\(\)/);
+  assert.match(sheet, /useNativeDriver: true\}\)\.start\(finish\)/);
+  assert.match(sheet, /if \(reducedMotion\) \{finish\(\); return;\}/);
+});
