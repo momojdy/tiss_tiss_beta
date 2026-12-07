@@ -40,7 +40,7 @@ export function PreviewImage({source, style, contentFit = 'cover', testID, acces
   </View>;
 }
 
-export function PreviewProductTile({product, onPress, onDiscover, saved = false, onSave, width, cardBackgroundColor, showSkeleton = false}: {
+export function PreviewProductTile({product, onPress, onDiscover, saved = false, onSave, width, cardBackgroundColor, showSkeleton = false, sampleMediaIndex = 0}: {
   product: PreviewProduct;
   onPress: () => void;
   onDiscover?: () => void;
@@ -49,12 +49,13 @@ export function PreviewProductTile({product, onPress, onDiscover, saved = false,
   width?: number;
   cardBackgroundColor?: string;
   showSkeleton?: boolean;
+  sampleMediaIndex?: number;
 }) {
   return <View style={[styles.tile, width === undefined ? undefined : {width}, cardBackgroundColor && {backgroundColor: cardBackgroundColor, borderRadius: 11}]}>
     <Pressable accessibilityRole="button" accessibilityLabel={`${product.title}, ${formatPreviewPrice(product.price)}, ${product.sellerName}`}
       testID={`preview-product-${product.id}`} onPress={onPress} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>
       <View style={[styles.imageWrap, {backgroundColor: cardBackgroundColor ?? product.color}, cardBackgroundColor && {aspectRatio: product.imageRatio}]}>
-        <PreviewImage source={product.images[0]} style={cardBackgroundColor ? styles.backedTileImage : {width: '100%', aspectRatio: product.imageRatio}} showSkeleton={showSkeleton} />
+        <PreviewImage source={product.images[Math.min(sampleMediaIndex, product.images.length-1)] ?? product.images[0]} style={cardBackgroundColor ? styles.backedTileImage : {width: '100%', aspectRatio: product.imageRatio}} showSkeleton={showSkeleton} />
         {product.live ? <View style={[styles.liveBadge, cardBackgroundColor && styles.insetMediaBadge]}><View style={styles.liveDot}/><Text style={styles.liveText}>SHOWCASE</Text></View>
           : product.isNew ? <View style={[styles.newBadge, cardBackgroundColor && styles.insetMediaBadge]}><Text style={styles.newText}>JUST IN</Text></View> : null}
       </View>
