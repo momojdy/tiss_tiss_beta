@@ -16,6 +16,7 @@ import { getPreviewProduct } from './previewCatalog';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
 import { colors, PreviewEmpty, PreviewHeader, PreviewImage } from './PreviewPrimitives';
 import { formatPreviewPrice, type PreviewAddress, type PreviewCartLine, type PreviewProduct, type PreviewSelection } from './previewTypes';
+import {chosenDemoAddress, visibleDemoAddresses, selectDemoAddress, saveDemoAddress, type DemoDelivery, type DemoAddress} from './previewProductDisclosureModel';
 
 type ResolvedLine = { line: PreviewCartLine; product: PreviewProduct; quantity: number };
 type AddressErrors = Partial<Record<keyof PreviewAddress, string>>;
@@ -167,17 +168,25 @@ export function PreviewCartScreen({ lines, onQuantity, onRemove, onCheckout, onP
 
 type PreviewCheckoutScreenProps = {
   lines: readonly PreviewCartLine[];
+  delivery: DemoDelivery;
+  onDelivery: (next: DemoDelivery) => void;
   onBack: () => void;
   onFinish: () => void;
 };
 
-export function PreviewCheckoutScreen({ lines, onBack, onFinish }: PreviewCheckoutScreenProps) {
+const fromDemoAddress = (row: DemoAddress): PreviewAddress => ({name:row.name, phone:row.contact, line:row.line, city:row.region});
+
+export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onFinish }: PreviewCheckoutScreenProps) {
   const insets = useSafeAreaInsets();
   const resolved = useMemo(() => resolveLines(lines), [lines]);
   const subtotal = subtotalFor(resolved);
   const quantity = resolved.reduce((total, entry) => total + entry.quantity, 0);
-  const [address, setAddress] = useState<PreviewAddress | null>(null);
-  const [draft, setDraft] = useState<PreviewAddress>(EMPTY_ADDRESS);
+  const [address, setAddress] = useState<PreviewAddress | null>(() => {
+    const row = chosenDemoAddress(delivery); return row ? fromDemoAddress(row) : null;
+  });
+  const [draft, setDraft] = useState<PreviewAddress>(() => {
+    const row = chosenDemoAddress(delivery); return row ? fromDemoAddress(row) : EMPTY_ADDRESS;
+  });
   const [addressOpen, setAddressOpen] = useState(false);
   const [errors, setErrors] = useState<AddressErrors>({});
   const [complete, setComplete] = useState(false);
@@ -209,6 +218,15 @@ export function PreviewCheckoutScreen({ lines, onBack, onFinish }: PreviewChecko
       return;
     }
     const trimmedAddress = Object.fromEntries(Object.entries(draft).map(([key, value]) => [key, value.trim()])) as PreviewAddress;
+    const current = chosenDemoAddress(delivery);
+    const saved = saveDemoAddress(delivery, {
+      id:current?.id ?? 'checkout-'+(delivery.addresses.length+1),
+      name:trimmedAddress.name, region:trimmedAddress.city, line:trimmedAddress.line,
+      contact:trimmedAddress.phone, source:'saved', features:['general'],
+      purpose:current?.purpose, mapPin:current?.mapPin,
+    });
+    const next = selectDemoAddress(saved, current?.id ?? 'checkout-'+(delivery.addresses.length+1));
+    onDelivery(next);
     setAddress(trimmedAddress);
     setDraft(trimmedAddress);
     closeAddress();
@@ -324,7 +342,13 @@ export function PreviewCheckoutScreen({ lines, onBack, onFinish }: PreviewChecko
               </Pressable>
             </View>
             <ScrollView ref={addressScroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={s.addressForm}>
-              <Text style={s.formHelp}>Use sample details. Nothing is saved to your account.</Text>
+              <Text style={s.formHelp}>Choose an existing sample address or edit below. This session is not saved to your account.</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.addressSuggestions}>
+                {visibleDemoAddresses(delivery).map(row => <Pressable key={row.id} testID={'preview-checkout-saved-address-'+row.id}
+                  accessibilityRole="button" accessibilityLabel={'Use sample address in '+row.region}
+                  onPress={() => {const selected=selectDemoAddress(delivery,row.id);onDelivery(selected);setAddress(fromDemoAddress(row));setDraft(fromDemoAddress(row));setErrors({});closeAddress();}}
+                  style={s.addressSuggestion}><Feather name="map-pin" size={13} color={colors.accent}/><Text numberOfLines={1} style={s.sampleButtonText}>{row.region}</Text></Pressable>)}
+              </ScrollView>
               <Pressable
                 testID="preview-address-sample"
                 accessibilityRole="button"
@@ -475,6 +499,8 @@ const s = StyleSheet.create({
   addressForm: { paddingHorizontal: 20, paddingBottom: 10 },
   formHelp: { fontSize: 11, lineHeight: 17, color: colors.muted, marginBottom: 8 },
   sampleButton: { flexDirection: 'row', alignItems: 'center', gap: 7, alignSelf: 'flex-start', minHeight: 38, marginBottom: 6 },
+  addressSuggestions: {flexDirection:'row',gap:8,paddingVertical:7},
+  addressSuggestion: {flexDirection:'row',alignItems:'center',gap:5,minHeight:34,borderRadius:8,borderWidth:StyleSheet.hairlineWidth,borderColor:colors.line,paddingHorizontal:10},
   sampleButtonText: { fontSize: 12, color: colors.accent, fontWeight: '500' },
   fieldLabel: { fontSize: 11, color: colors.ink, fontWeight: '500', marginTop: 10, marginBottom: 7 },
   fieldInput: { borderWidth: 1, borderColor: colors.line, borderRadius: 11, minHeight: 45, paddingVertical: 11, paddingHorizontal: 12, fontSize: 13, color: colors.ink, backgroundColor: colors.surface },
