@@ -26,7 +26,8 @@ const report={viewports:[],errors:[]};
    for(const name of [...categories,...categories.slice().reverse()]){
     const rail=page.getByTestId('preview-store-category-'+name),section=page.getByTestId('preview-store-section-'+name);
     await rail.tap();
-    await page.waitForFunction(({name})=>document.querySelector('[data-testid="preview-store-category-'+name+'"]')?.getAttribute('aria-selected')==='true',{name});
+    console.log('Category tap',width,name,await rail.getAttribute('aria-pressed'),await measure());
+    await page.waitForFunction(({name})=>document.querySelector('[data-testid="preview-store-category-'+name+'"]')?.getAttribute('aria-pressed')==='true',{name});
     await page.waitForFunction(({name})=>{
       const list=document.querySelector('[data-testid="preview-store-category-products"]'),section=document.querySelector('[data-testid="preview-store-section-'+name+'"]');
       if(!list||!section)return false;
@@ -34,6 +35,8 @@ const report={viewports:[],errors:[]};
       return b.top<a.bottom&&b.bottom>a.top;
     },{name});
     await page.waitForTimeout(200);
+    assert.equal(await page.locator('[data-testid^="preview-store-category-"][aria-pressed="true"]').count(),1,'only one selected category');
+    assert.equal(await rail.evaluate(el=>getComputedStyle(el).borderLeftColor)=== 'rgba(0, 0, 0, 0)',false,'selected rail should have a visible accent');
     assert.ok(Math.abs((await tabs.boundingBox()).y-top)<=1,'header and tab geometry changed on '+name);
     assert.equal(await page.getByTestId('preview-store-expanded-identity').count(),0);
    }
@@ -44,15 +47,46 @@ const report={viewports:[],errors:[]};
    await page.screenshot({path:path.join(out,'categories-last-'+width+'.png')});
    await page.getByTestId('preview-store-category-Audio').tap();await page.waitForTimeout(300);
    await products.evaluate(e=>{e.scrollTop=e.scrollHeight;});
-   await page.waitForFunction(()=>document.querySelector('[data-testid="preview-store-category-Desk accessories"]')?.getAttribute('aria-selected')==='true');
+   await page.waitForFunction(()=>document.querySelector('[data-testid="preview-store-category-Desk accessories"]')?.getAttribute('aria-pressed')==='true');
    assert.ok(Math.abs((await tabs.boundingBox()).y-top)<=1,'manual scroll must preserve header');
    const product=page.getByTestId('preview-store-section-Desk accessories').locator('[data-testid^="preview-store-product-"]').first();
    await product.tap();await page.getByTestId('fixture-selected-product').waitFor();
    await page.getByTestId('fixture-product-back').tap();
    assert.equal(await page.getByTestId('preview-store-expanded-identity').count(),0);
    assert.ok(Math.abs((await tabs.boundingBox()).y-top)<=1,'child-route return must preserve header');
-   report.viewports.push({width,metrics,status:'PASS'});
-  }catch(e){await page.screenshot({path:path.join(out,'failure-'+width+'.png')});throw e;}
+   await page.getByTestId('preview-store-dock-message').tap();
+   await page.getByTestId('fixture-selected-product').waitFor();
+   assert.match(await page.getByTestId('fixture-selected-product').innerText(),/^message:preview-seller-/,'shop chat must receive merchant ID');
+   await page.getByTestId('fixture-product-back').tap();
+   await page.getByTestId('preview-store-dock-arrivals').tap();
+   const arrivals=page.getByTestId('preview-store-arrivals');
+   await arrivals.waitFor();
+   await arrivals.locator('[data-testid^="preview-store-action-"]').first().tap();
+   await page.getByTestId('preview-store-detail-sheet').waitFor();
+   await page.getByRole('button',{name:'Increase quantity',exact:true}).tap();
+   await page.screenshot({path:path.join(out,'arrival-options-'+width+'.png')});
+   await page.getByTestId('preview-store-quick-add').tap();
+   await page.getByTestId('fixture-selected-product').waitFor();
+   assert.match(await page.getByTestId('fixture-selected-product').innerText(),/^cart:preview-.*:2$/);
+   await page.getByTestId('fixture-product-back').tap();
+   assert.equal(await page.getByTestId('preview-store-detail-sheet').count(),0);
+   const menu=page.getByTestId('preview-store-menu');
+   for(const [choice,expected,recover] of [['Loading','preview-store-loading','Finish preview loading'],['Empty catalogue','preview-store-state-empty','View sample products'],['Unable to load','preview-store-state-error','Try again'],['Offline','preview-store-state-offline','Try again']]){
+    await menu.tap();
+    await page.getByRole('button',{name:'Preview states',exact:true}).tap();
+    await page.getByRole('button',{name:choice,exact:true}).tap();
+    await page.getByTestId(expected).waitFor();
+    await page.screenshot({path:path.join(out,expected+'-'+width+'.png')});
+    await page.getByRole('button',{name:recover,exact:true}).tap();
+    assert.equal(await page.getByTestId(expected).count(),0);
+   }
+   await menu.tap();
+   await page.getByRole('button',{name:'My Wantiss',exact:true}).tap();
+   await page.getByRole('button',{name:'My orders',exact:true}).tap();
+   await page.getByText('No sample orders',{exact:true}).waitFor();
+   await page.getByRole('button',{name:'Close My orders',exact:true}).tap();
+   report.viewports.push({width,metrics,status:'PASS',scenarios:['category rail and header','message routing','arrival quick add','four preview states','account and orders']});
+  }catch(e){console.error('DOM diagnostics',width,await page.locator('[data-testid^="preview-store-category-"]').evaluateAll(elements=>elements.map(el=>({id:el.getAttribute('data-testid'),pressed:el.getAttribute('aria-pressed'),selected:el.getAttribute('aria-selected'),rect:el.getBoundingClientRect().toJSON(),border:getComputedStyle(el).borderLeftColor}))).catch(()=>[]));await page.screenshot({path:path.join(out,'failure-'+width+'.png')});throw e;}
   finally{await page.close();}
  }
  assert.deepEqual(report.errors,[]);

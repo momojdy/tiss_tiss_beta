@@ -318,7 +318,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
     {name:'layers',label:'Preview states',action:()=>setUtility('states')},
   ];
   return <View style={[s.screen, {paddingTop: insets.top}]} testID="preview-storefront-screen">
-    <View style={s.top} testID="preview-store-header">
+    <View style={s.top} testID="preview-store-header" accessibilityElementsHidden={blocked} importantForAccessibility={blocked?'no-hide-descendants':'auto'}>
       <ShopIcon name="chevron-left" label="Back" onPress={closeOrBack} testID="preview-store-back"/>
       {showCompact ? <ShopMark compact name={seller}/> : null}
       <View style={s.search}>
@@ -377,7 +377,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
       {renderPane('categories', <View style={s.categoryBody} testID="preview-store-categories">
         <ScrollView style={s.rail} showsVerticalScrollIndicator={false} contentContainerStyle={[s.railContent, {paddingBottom: dockClearance}]}>
           {sections.map(section => {const selected = (category || sections[0]?.title) === section.title; return <Pressable key={section.title}
-            testID={'preview-store-category-' + section.title} accessibilityRole="button" accessibilityState={{selected}}
+            testID={'preview-store-category-' + section.title} accessibilityRole="button" aria-pressed={selected} accessibilityState={{selected}}
             onPress={() => scrollToCategory(section.title)}
             style={[s.railItem, selected && s.railActive]}><Text style={[s.railText, selected && s.selectedText]}>{section.title}</Text></Pressable>;})}
           {([{key:'new',label:'New arrivals'},{key:'popular',label:'Bestsellers'},{key:'deals',label:'Special offers'}] as const).map(option=><Pressable key={option.key} testID={'preview-store-collection-'+option.key} accessibilityRole="button" onPress={()=>chooseFilter(option.key)} style={s.railItem}><Text style={s.railText}>{option.label} ↗</Text></Pressable>)}
@@ -480,7 +480,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
       <Pressable accessibilityRole="button" accessibilityLabel="Close shop menu" onPress={() => setMenu(false)} style={s.scrim}/>
       <View style={[s.sheet, {paddingBottom: Math.max(insets.bottom, 12)}]}>
         <View style={s.sheetHandle}/>
-        <View style={s.menuGrid}>{menuItems.map(item => <Pressable key={item.label} accessibilityRole="button" onPress={() => menuAction(item.action)} style={s.menuItem}>
+        <View style={s.menuGrid}>{menuItems.map(item => <Pressable key={item.label} accessibilityRole="button" accessibilityLabel={item.label} onPress={() => menuAction(item.action)} style={s.menuItem}>
           <View style={s.menuIcon}><Feather name={item.name} size={20} color={colors.ink}/>{item.label==='Messages'&&unread>0?<Text style={s.menuUnread}>{unread}</Text>:null}</View><Text numberOfLines={2} style={s.menuText}>{item.label}</Text>
         </Pressable>)}</View>
         <Pressable accessibilityRole="button" onPress={() => setMenu(false)} style={s.cancel}><Text style={s.cancelText}>Cancel</Text></Pressable>

@@ -2218,3 +2218,13 @@ test('D8 media and sample campaign preserve pricing and existing product design'
  assert.doesNotMatch(pdp,/<PreviewPriceExplanation|<PreviewProductAttributes/);
  assert.doesNotMatch(media,/supabase|fetch\(|AsyncStorage/);
 });
+
+test('category rail exposes button-appropriate pressed state for native and browser acceptance',()=>{
+ const screen=fs.readFileSync(path.join(directory,'PreviewStorefrontScreen.tsx'),'utf8');
+ assert.match(screen,/testID=\{'preview-store-category-' \+ section\.title\} accessibilityRole="button" aria-pressed=\{selected\} accessibilityState=\{\{selected\}\}/);
+ const browser=fs.readFileSync(path.join(root,'scripts/check-storefront-categories-browser.cjs'),'utf8');
+ assert.match(browser,/getAttribute\('aria-pressed'\)/);
+ assert.match(browser,/arrival-options-/);
+ assert.match(browser,/message:preview-seller-/);
+ assert.match(browser,/preview-store-state-offline/);
+});

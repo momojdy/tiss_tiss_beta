@@ -405,3 +405,7 @@ Protected baseline: 57f76822aec84a067ecd724073edb594a81bf6b3. Preserve split 88%
 ### D8 product media and campaign design previews
 
 Add compact gallery Preview and Style-only Try on controls without changing the existing hero, image counter, vertical variants or purchase dock. The motion sheet plays existing product photos, supports pause and selecting a photo, and is explicitly silent because no video/audio source is bundled. The try-on design sheet permits sample option selection, not virtual fitting. Local sample campaign clocks persist for the preview process and expire at zero; coupon disclosure, price math and eligibility remain untouched. Repeat-pick counts are explicitly fictional sample figures. Removed founder-disapproved rows remain removed. No new dependency or backend work. Native visual acceptance outstanding.
+
+### D8 regression acceptance
+
+Earlier browser category tests timed out on aria-selected for button-role category rail controls. Expose the button-appropriate aria-pressed selected state alongside the existing native accessibility state. Preserve the controller, fixed Categories chrome and natural content clamp. The browser suite continues to require actual selection, visible section, stable geometry, natural bottom and child-route return, and now exercises seller-ID Message callbacks, quick-add quantity, loading/empty/error/offline recovery, account and orders. Added DOM diagnostics on failure; a source or browser result is not equivalent to a native Expo Go visual pass. The new visual workflow is required for D8 acceptance.

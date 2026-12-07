@@ -23,7 +23,7 @@ jobs:
           cache: npm
       - run: npm ci --legacy-peer-deps --no-audit --no-fund
       - name: Targeted preview regression
-        run: node --test --test-name-pattern='category pane renders|category rail clamps|storefront route only replaces' tests/home-design-preview.test.cjs
+        run: node --test --test-name-pattern='category pane renders|category rail clamps|storefront route only replaces|expanded shop-only fixtures|storefront position uses|D8 media and sample campaign' tests/home-design-preview.test.cjs
       - name: Export isolated storefront
         run: |
           cp tests/fixtures/storefront-category-entry.tsx.txt storefront-category-fixture.tsx
