@@ -1,68 +1,188 @@
-import React, {useRef, useState} from 'react';
-import {Keyboard, PanResponder, Pressable, StyleSheet, Text, TextInput, View} from 'react-native';
+import React, {useEffect, useRef, useState} from 'react';
+import {Keyboard, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type GestureResponderEvent} from 'react-native';
 import {Feather} from '@expo/vector-icons';
-import Svg, {Rect, Path, Circle, G} from 'react-native-svg';
+import Svg, {Rect, Path, Circle, G, Text as SvgText} from 'react-native-svg';
 import {colors} from './PreviewPrimitives';
 import type {DemoAddress, AddressPurpose} from './previewProductDisclosureModel';
+import {
+  MAP_WIDTH, MAP_HEIGHT, isPreviewMapPoint, mapViewportHeight, mapHeightForProgress, mapProgressForHeight,
+  constrainMapCamera, mapPointAtScreen, mapScreenForPoint, panMapCamera, zoomMapAt,
+  type PreviewMapPoint, type PreviewMapCamera, type PreviewMapViewport,
+} from './previewAddressMapModel';
 
 const AREAS = [
-  {name:'Metro Manila', detail:'Central district', x:65, y:53},
-  {name:'Quezon City', detail:'North district', x:226, y:38},
-  {name:'Makati', detail:'South district', x:157, y:133},
+  {name:'Metro Manila', detail:'Central district', x:160, y:235},
+  {name:'Quezon City', detail:'North district', x:232, y:158},
+  {name:'Makati', detail:'South district', x:107, y:311},
 ];
-/** Local illustrated area selector: no geocoder, GPS, account data or network calls. */
+type TouchSample = {pageX:number;pageY:number;locationX:number;locationY:number};
+type Gesture = {
+  mode:'pending'|'pan'|'resize'|'pinch'|'pinch-ended';
+  start:TouchSample;last:TouchSample;initialCamera:PreviewMapCamera;startHeight:number;
+  pinch?:{camera:PreviewMapCamera;distance:number;anchor:PreviewMapPoint};
+};
+const touch = (event:GestureResponderEvent):TouchSample => event.nativeEvent.touches[0] ?? event.nativeEvent;
+const midpoint = (a:TouchSample,b:TouchSample) => ({x:(a.locationX+b.locationX)/2,y:(a.locationY+b.locationY)/2});
+const distance = (a:TouchSample,b:TouchSample) => Math.max(1,Math.hypot(a.pageX-b.pageX,a.pageY-b.pageY));
+const sameCamera=(a:PreviewMapCamera,b:PreviewMapCamera)=>a.zoom===b.zoom&&a.center.x===b.center.x&&a.center.y===b.center.y;
+
+/** Local illustrated map: expandable, pinchable and pannable; never a real GPS fix. */
 export function PreviewAddressEditor({address,onChange,isDefault,onDefaultChange}:{
   address:DemoAddress; onChange:(address:DemoAddress)=>void;
   isDefault:boolean; onDefaultChange:(value:boolean)=>void;
 }) {
   const [query,setQuery]=useState('');
   const [searching,setSearching]=useState(false);
-  const [zoom,setZoom]=useState(1.2);
-  const [offset,setOffset]=useState({x:0,y:0});
-  const latest=useRef({zoom,offset,width:320}); latest.current={...latest.current,zoom,offset};
-  const start=useRef({x:0,y:0});
-  const clamp=(value:number,limit:number)=>Math.max(-limit,Math.min(limit,value));
-  const pan=useRef(PanResponder.create({
-    onMoveShouldSetPanResponderCapture:(_,gesture)=>Math.max(Math.abs(gesture.dx),Math.abs(gesture.dy))>9,
-    onPanResponderGrant:()=>{start.current=latest.current.offset;},
-    onPanResponderMove:(_,gesture)=>{const {zoom:scale,width}=latest.current;setOffset({x:clamp(start.current.x+gesture.dx*320/Math.max(1,width),160*(scale-1)),y:clamp(start.current.y+gesture.dy*180/178,90*(scale-1))});},
+  const [progress,setProgress]=useState(0);
+  const [available,setAvailable]=useState(500);
+  const [viewport,setViewport]=useState<PreviewMapViewport>({width:320,height:178});
+  const [camera,setCamera]=useState<PreviewMapCamera>(()=>({zoom:1.5,center:isPreviewMapPoint(address.mapPin)?address.mapPin:AREAS.find(a=>a.name===address.region)??{x:160,y:235}}));
+  const [panning,setPanning]=useState(false);
+  const mapHeight=mapHeightForProgress(progress,available,viewport.width);
+  const latest=useRef({camera,viewport,progress,available,mapHeight,address,onChange});
+  latest.current={camera,viewport,progress,available,mapHeight,address,onChange};
+  const gesture=useRef<Gesture|null>(null);
+  const handleStart=useRef(0);
+  const applyCamera=(next:PreviewMapCamera)=>{
+    const constrained=constrainMapCamera(next,latest.current.viewport);
+    if(!sameCamera(latest.current.camera,constrained)){latest.current.camera=constrained;setCamera(constrained);}
+  };
+  const resize=(height:number)=>{
+    const current=latest.current;
+    const next=mapProgressForHeight(height,current.available,current.viewport.width);
+    current.progress=next;current.mapHeight=mapHeightForProgress(next,current.available,current.viewport.width);setProgress(next);
+  };
+  const commitPin=(point:PreviewMapPoint)=>{
+    if(!isPreviewMapPoint(point))return;
+    const current=latest.current;
+    const next={...current.address,mapPin:{x:point.x,y:point.y}};
+    current.address=next;current.onChange(next);
+  };
+  useEffect(()=>{
+    const current=latest.current;
+    applyCamera(current.camera);
+  },[viewport.width,viewport.height]);
+
+  const mapResponder=useRef(PanResponder.create({
+    onStartShouldSetPanResponder:()=>true,
+    onMoveShouldSetPanResponder:()=>true,
+    onPanResponderGrant:event=>{
+      const current=latest.current, start=touch(event);
+      gesture.current={mode:event.nativeEvent.touches.length>=2?'pinch':'pending',start,last:start,initialCamera:current.camera,startHeight:current.mapHeight};
+    },
+    onPanResponderMove:event=>{
+      const state=gesture.current;
+      if(!state)return;
+      const current=latest.current;
+      const touches=event.nativeEvent.touches;
+      if(touches.length>=2){
+        const a=touches[0],b=touches[1];
+        const focal=midpoint(a,b),span=distance(a,b);
+        if(state.mode!=='pinch'||!state.pinch){
+          state.mode='pinch';state.pinch={camera:current.camera,distance:span,anchor:focal};setPanning(false);
+          return;
+        }
+        const base=state.pinch;
+        applyCamera(zoomMapAt(base.camera,current.viewport,base.camera.zoom*span/base.distance,base.anchor,focal));
+        return;
+      }
+      if(state.mode==='pinch'||state.mode==='pinch-ended'){state.mode='pinch-ended';return;}
+      if(!touches.length)return;
+      const next=touches[0],dx=next.pageX-state.start.pageX,dy=next.pageY-state.start.pageY;
+      if(state.mode==='pending'){
+        if(Math.hypot(dx,dy)<7)return;
+        state.mode=current.progress<0.98&&dy>7&&dy>Math.abs(dx)*1.35?'resize':'pan';
+        if(state.mode==='pan')setPanning(true);
+      }
+      if(state.mode==='resize'){resize(state.startHeight+dy);}
+      else if(state.mode==='pan'){
+        applyCamera(panMapCamera(current.camera,current.viewport,next.pageX-state.last.pageX,next.pageY-state.last.pageY));
+      }
+      state.last=next;
+    },
+    onPanResponderStart:event=>{
+      const state=gesture.current;
+      if(state&&event.nativeEvent.touches.length>=2){state.mode='pinch';state.pinch=undefined;setPanning(false);}
+    },
+    onPanResponderRelease:()=>{
+      const state=gesture.current;gesture.current=null;setPanning(false);
+      if(!state)return;
+      const current=latest.current;
+      if(state.mode==='pending'){
+        const point=mapPointAtScreen(current.camera,current.viewport,{x:state.start.locationX,y:state.start.locationY});
+        commitPin(point);applyCamera({...current.camera,center:point});
+      }else if(state.mode==='pan'){commitPin(current.camera.center);}
+    },
+    onPanResponderTerminationRequest:()=>true,
+    onPanResponderTerminate:()=>{gesture.current=null;setPanning(false);},
   })).current;
-  const changeZoom=(delta:number)=>{const next=Math.max(1,Math.min(1.8,latest.current.zoom+delta));setZoom(next);setOffset(value=>({x:clamp(value.x,160*(next-1)),y:clamp(value.y,90*(next-1))}));};
-  const [area,setArea]=useState<number|null>(()=>{const i=AREAS.findIndex(a=>a.name===address.region);return i<0?null:i;});
-  const update=(field:'name'|'region'|'line'|'contact',value:string)=>onChange({...address,[field]:value});
-  const choose=(index:number)=>{setArea(index);update('region',AREAS[index].name);setQuery('');setSearching(false);Keyboard.dismiss();};
+  const handleResponder=useRef(PanResponder.create({
+    onMoveShouldSetPanResponderCapture:(_,g)=>Math.abs(g.dy)>6&&Math.abs(g.dy)>Math.abs(g.dx),
+    onPanResponderGrant:()=>{handleStart.current=latest.current.mapHeight;},
+    onPanResponderMove:(_,g)=>resize(handleStart.current+g.dy),
+  })).current;
+  const changeZoom=(delta:number)=>{
+    const current=latest.current;
+    const at={x:current.viewport.width/2,y:current.viewport.height/2};
+    applyCamera(zoomMapAt(current.camera,current.viewport,current.camera.zoom+delta,at));
+  };
+  const update=(field:'name'|'region'|'line'|'contact',value:string)=>onChange({...address,[field]:value,...(field==='region'&&value!==address.region?{mapPin:undefined}:{})});
+  const choose=(index:number)=>{
+    const {name,x,y}=AREAS[index];
+    onChange({...address,region:name,mapPin:{x,y}});
+    applyCamera({...latest.current.camera,center:{x,y}});
+    setQuery('');setSearching(false);Keyboard.dismiss();
+  };
   const matches=AREAS.map((a,index)=>({...a,index})).filter(a=>(a.name+' '+a.detail).toLowerCase().includes(query.trim().toLowerCase()));
-  return <View>
-    <View style={s.map} onLayout={event=>{latest.current.width=event.nativeEvent.layout.width;}} {...pan.panHandlers}>
-      <Svg width="100%" height="100%" viewBox="0 0 320 180">
-        <G transform={'translate('+(160+offset.x)+' '+(90+offset.y)+') scale('+zoom+') translate(-160 -90)'}>
-          <Rect width={320} height={180} fill="#F0F3F4"/>
-          {[0,1,2,3,4,5,6].map(i=><Rect key={'a'+i} x={i*49+5} y={7} width={34} height={60} rx={3} fill="#E0E6E9"/>)}
-          {[0,1,2,3,4,5].map(i=><Rect key={'b'+i} x={i*54+9} y={105} width={42} height={65} rx={3} fill="#E2E7EB"/>)}
-          <Rect x={106} y={13} width={54} height={41} rx={4} fill="#DDE9DA"/>
-          <Rect x={248} y={112} width={64} height={49} rx={4} fill="#DDE9DA"/>
-          <Path d="M-10 88H330 M88 -10V190 M198 -10V190 M-10 166L330 12" stroke="#FFFFFF" strokeWidth={12} fill="none"/>
-          <Path d="M-10 88H330 M88 -10V190 M198 -10V190" stroke="#D9DCDD" strokeWidth={1} fill="none"/>
-          <Path d="M-10 166L330 12" stroke="#FAEBC7" strokeWidth={7} fill="none"/>
-          {AREAS.map((item,index)=><G key={item.name} onPress={()=>choose(index)}><Circle cx={item.x} cy={item.y} r={16} fill={area===index?colors.accent:'#FFFFFF'} stroke={colors.accent} strokeWidth={1.5}/><Circle cx={item.x} cy={item.y} r={5} fill={area===index?'#FFFFFF':colors.accent}/></G>)}
-        </G>
-      </Svg>
-      <View style={s.mapLabel}><Text style={s.muted}>Illustrated map</Text></View>
-      <View style={s.zoom}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" onPress={()=>changeZoom(0.2)} style={s.zoomButton}><Feather name="plus" size={19} color={colors.ink}/></Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" onPress={()=>changeZoom(-0.2)} style={s.zoomButton}><Feather name="minus" size={19} color={colors.ink}/></Pressable>
+  const viewHeight=mapViewportHeight(viewport);
+  const pinPoint=panning?camera.center:isPreviewMapPoint(address.mapPin)?address.mapPin:camera.center;
+  const screenPin=mapScreenForPoint(camera,viewport,pinPoint);
+  return <View style={s.editor} onLayout={event=>setAvailable(event.nativeEvent.layout.height)}>
+    <View style={s.mapSection}>
+      <View style={[s.map,{height:mapHeight}]} onLayout={event=>{const {width,height}=event.nativeEvent.layout;setViewport(prev=>prev.width===width&&prev.height===height?prev:{width,height});}}>
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <Svg width="100%" height="100%" viewBox={'0 0 '+MAP_WIDTH+' '+viewHeight}>
+            <G transform={'translate('+MAP_WIDTH/2+' '+viewHeight/2+') scale('+camera.zoom+') translate('+(-camera.center.x)+' '+(-camera.center.y)+')'}>
+              <Rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="#F0F3F4"/>
+              {Array.from({length:8},(_,row)=>Array.from({length:6},(_,col)=><Rect key={row+':'+col} x={col*54+5} y={row*60+5} width={40+(row%2)*3} height={43} rx={3} fill={row%3===0&&col%3===0?'#DDE9DA':'#E1E7EB'}/>))}
+              <Path d="M-10 114H330 M-10 234H330 M-10 354H330 M105 -10V490 M214 -10V490" stroke="#FFFFFF" strokeWidth={12} fill="none"/>
+              <Path d="M-10 114H330 M-10 234H330 M-10 354H330 M105 -10V490 M214 -10V490" stroke="#D9DCDD" strokeWidth={1} fill="none"/>
+              <Path d="M-20 405L340 72 M-20 65L340 425" stroke="#FAEBC7" strokeWidth={8} fill="none"/>
+              {AREAS.map(item=><G key={item.name}><Circle cx={item.x} cy={item.y} r={4} fill="#B1BAC0" stroke="#fff" strokeWidth={1}/><SvgText x={item.x} y={item.y-9} fontSize={8} fill="#69737A" textAnchor="middle">{item.name}</SvgText></G>)}
+            </G>
+          </Svg>
+          <View style={[s.pin,{left:screenPin.x-12,top:screenPin.y-29}]}>
+            <Svg width={24} height={30} viewBox="0 0 24 30"><Path d="M12 29C10 25 2 17 2 11a10 10 0 0 1 20 0c0 6-8 14-10 18Z" fill={colors.accent} stroke="#FFFFFF" strokeWidth={1.2}/><Circle cx={12} cy={11} r={3.6} fill="#fff"/></Svg>
+          </View>
+        </View>
+        <View testID="preview-address-map-gesture" style={StyleSheet.absoluteFill} {...mapResponder.panHandlers}/>
+        <View pointerEvents="none" style={s.mapLabel}><Text style={s.muted}>Illustrated map</Text></View>
+        <View style={s.zoom}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" onPress={()=>changeZoom(0.2)} style={s.zoomButton}><Feather name="plus" size={19} color={colors.ink}/></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" onPress={()=>changeZoom(-0.2)} style={s.zoomButton}><Feather name="minus" size={19} color={colors.ink}/></Pressable>
+          <Pressable testID="preview-address-pin-center" accessibilityRole="button" accessibilityLabel="Place pin at map center" onPress={()=>commitPin(latest.current.camera.center)} style={s.zoomButton}><Feather name="crosshair" size={18} color={colors.accent}/></Pressable>
+        </View>
+      </View>
+      <View {...handleResponder.panHandlers}>
+        <Pressable testID="preview-address-map-resize" accessibilityRole="button" accessibilityLabel={progress>0.5?'Collapse map':'Expand map'} onPress={()=>setProgress(value=>value>0.5?0:1)} style={s.mapHandle}>
+          <View style={s.grip}/><Feather name={progress>0.5?'chevron-up':'chevron-down'} size={13} color={colors.muted}/>
+        </Pressable>
       </View>
     </View>
+    <ScrollView testID="preview-address-form-scroll" style={s.formScroll} contentContainerStyle={s.formContent} keyboardShouldPersistTaps="handled" nestedScrollEnabled showsVerticalScrollIndicator={false}>
     <View style={s.search}><Feather name="search" size={16} color={colors.muted}/><TextInput accessibilityLabel="Search area" placeholder="Search address or area" placeholderTextColor={colors.muted} value={query} onFocus={()=>setSearching(true)} onChangeText={v=>{setQuery(v);setSearching(true);}} style={s.searchInput}/>{searching?<Pressable accessibilityRole="button" accessibilityLabel="Close search suggestions" onPress={()=>setSearching(false)}><Feather name="x" size={18} color={colors.muted}/></Pressable>:null}</View>
     {searching?<View>{matches.length?matches.map(item=><Pressable key={item.name} accessibilityRole="button" onPress={()=>choose(item.index)} style={s.suggestion}><View style={s.grow}><Text style={s.label}>{item.name}</Text><Text style={s.muted}>{item.detail}</Text></View><Text style={s.pink}>Use</Text></Pressable>):<Text style={s.muted}>No matching area. Enter your address below.</Text>}</View>:null}
-    {([['region','Region / city'],['line','Street, building and unit'],['name','Recipient name'],['contact','Contact number (optional)']] as const).map(([key,label])=><View key={key} style={s.field}><Text style={s.muted}>{label}</Text><TextInput testID={'preview-delivery-field-'+key} accessibilityLabel={label} value={address[key]} maxLength={key==='line'?100:60} keyboardType={key==='contact'?'phone-pad':'default'} onChangeText={value=>{if(key==='region')setArea(null);update(key,value);}} style={s.input}/></View>)}
+    {([['region','Region / city'],['line','Street, building and unit'],['name','Recipient name'],['contact','Contact number (optional)']] as const).map(([key,label])=><View key={key} style={s.field}><Text style={s.muted}>{label}</Text><TextInput testID={'preview-delivery-field-'+key} accessibilityLabel={label} value={address[key]} maxLength={key==='line'?100:60} keyboardType={key==='contact'?'phone-pad':'default'} onChangeText={value=>update(key,value)} style={s.input}/></View>)}
     <View style={s.labels}><Text style={s.label}>Address label</Text><View style={s.chips}>{([['home','Home'],['work','Workplace'],['other','Other']] as [AddressPurpose,string][]).map(([purpose,label])=><Pressable key={purpose} accessibilityRole="button" accessibilityState={{selected:address.purpose===purpose}} onPress={()=>onChange({...address,purpose:address.purpose===purpose?undefined:purpose})} style={[s.chip,address.purpose===purpose&&s.selected]}><Text style={address.purpose===purpose?s.pink:s.muted}>{label}</Text></Pressable>)}</View></View>
     <Pressable accessibilityRole="checkbox" accessibilityState={{checked:isDefault}} onPress={()=>onDefaultChange(!isDefault)} style={s.defaultRow}><Feather name={isDefault?'check-square':'square'} size={18} color={isDefault?colors.accent:colors.muted}/><Text style={s.label}>Set as default address</Text></Pressable>
     <Text style={s.note}>Nothing is saved to your account.</Text>
+    </ScrollView>
   </View>;
 }
 const s=StyleSheet.create({
-  map:{height:178,backgroundColor:'#F0F3F4',borderRadius:5,overflow:'hidden',marginBottom:8},
+  editor:{flex:1,minHeight:0},mapSection:{paddingHorizontal:14,paddingTop:3},map:{backgroundColor:'#F0F3F4',borderRadius:5,overflow:'hidden'},
+  pin:{position:'absolute',width:24,height:30},mapHandle:{height:26,alignItems:'center',justifyContent:'center',gap:1},grip:{width:30,height:3,backgroundColor:'#CFCBD1',borderRadius:2},
+  formScroll:{flex:1,minHeight:0},formContent:{paddingHorizontal:14,paddingBottom:14},
   mapLabel:{position:'absolute',left:7,top:7,backgroundColor:'#FFFFFF',paddingHorizontal:6,paddingVertical:3,borderRadius:3},
   zoom:{position:'absolute',right:7,bottom:7,backgroundColor:'#FFFFFF',borderRadius:4},
   zoomButton:{width:35,height:33,alignItems:'center',justifyContent:'center'},

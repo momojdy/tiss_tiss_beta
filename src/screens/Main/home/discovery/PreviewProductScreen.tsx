@@ -51,6 +51,7 @@ export type PreviewProductScreenProps = {
   delivery: DemoDelivery;
   deliveryConfirmed: boolean;
   onDeliveryChange: (value: DemoDelivery) => void;
+  initialFocus?: 'group';
   active?: boolean;
 };
 
@@ -142,7 +143,7 @@ export function PreviewProductScreen(props: PreviewProductScreenProps) {
   return <PreviewProductContent key={props.product.id} {...props} />;
 }
 
-function PreviewProductContent({ product, selection, onSelectionChange, saved, cartCount, following, onToggleFollow, joinedGroupIds, previewCommitmentsUsdCents, onPreviewJoinGroup, actions, delivery: demoDelivery, deliveryConfirmed, onDeliveryChange: applyDemoDelivery, active = true }: PreviewProductScreenProps) {
+function PreviewProductContent({ product, selection, onSelectionChange, saved, cartCount, following, onToggleFollow, joinedGroupIds, previewCommitmentsUsdCents, onPreviewJoinGroup, actions, delivery: demoDelivery, deliveryConfirmed, onDeliveryChange: applyDemoDelivery, initialFocus, active = true }: PreviewProductScreenProps) {
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [width, setWidth] = useState(window.width);
@@ -207,6 +208,19 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const optionSummary = product.options.map(option => selection.options[option.id] || option.values[0]).filter(Boolean).join(' · ');
   const garmentSizeOption = getPreviewGarmentSizeOption(product);
   const groupOffer = getPreviewGroupOffer(product);
+  const [groupOffset, setGroupOffset] = useState<number | null>(null);
+  const groupFocused = useRef(false);
+  const hasGroupOffer = !!groupOffer;
+  // Use measured layout, not a guessed pixel offset. Focus once per route so Back preserves position.
+  useEffect(() => {
+    if (initialFocus !== 'group' || !hasGroupOffer || !active || groupOffset === null || groupFocused.current) return;
+    const frame = requestAnimationFrame(() => {
+      if (!scrollRef.current) return;
+      groupFocused.current = true;
+      scrollRef.current.scrollTo({y: Math.max(0, groupOffset - stickyOcclusion), animated: !reducedMotion});
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [initialFocus, hasGroupOffer, active, groupOffset, stickyOcclusion, reducedMotion]);
   const sectionTabs = garmentSizeOption ? SECTIONS : SECTIONS.filter(tab => tab.id !== 'size');
   const overlayOpen = galleryOpen || sheet !== null || selectedGroup !== null || menuSection !== null;
   const related = useMemo(() => {
@@ -446,7 +460,8 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
           </Pressable>
           <View style={groupOffer ? styles.fineDivider : styles.insetDivider} />
           {groupOffer ? <PreviewWalletGroupSection product={product} offer={groupOffer} active={active && !overlayOpen}
-            joinedGroupIds={joinedGroupIds} onSelect={setSelectedGroup}/> : null}
+            joinedGroupIds={joinedGroupIds} onSelect={setSelectedGroup}
+            onLayout={initialFocus === 'group' ? event => setGroupOffset(event.nativeEvent.layout.y) : undefined}/> : null}
           {groupOffer ? <View style={styles.fineDivider} /> : null}
           <Pressable accessibilityRole="button" accessibilityLabel="Choose options and quantity" onPress={() => openOptions('choose')} style={styles.infoRow}>
             <Ionicons name="options-outline" size={18} color={colors.ink} />

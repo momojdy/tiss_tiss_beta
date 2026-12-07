@@ -1,3 +1,4 @@
+import {isPreviewMapPoint, type PreviewMapPoint} from './previewAddressMapModel';
 /** Design fixtures only; estimates never modify the existing preview cart. */
 export type DemoDiscount = 'none' | 'voucher' | 'multi';
 export function disclosureQuote(price: number, original: number | undefined, quantity: number, choice: DemoDiscount) {
@@ -15,6 +16,8 @@ export type AddressPurpose = 'home' | 'work' | 'other';
 export type DemoAddress = {
   id: string; name: string; region: string; line: string; contact: string;
   purpose?: AddressPurpose; features?: readonly AddressFeature[]; source?: 'saved' | 'history';
+  /** Local canvas position only; must never be treated as latitude/longitude. */
+  mapPin?: PreviewMapPoint;
 };
 export type DemoDelivery = {
   addresses: DemoAddress[]; selectedId: string | null; defaultId?: string | null;
@@ -74,7 +77,7 @@ export function removeDemoAddress(state: DemoDelivery, id: string): DemoDelivery
     defaultId: state.defaultId === id ? next : state.defaultId};
 }
 export function saveDemoAddress(state: DemoDelivery, row: DemoAddress): DemoDelivery {
-  const cleaned = {...row, name: row.name.trim(), region: row.region.trim(), line: row.line.trim(), contact: row.contact.trim()};
+  const cleaned = {...row, name: row.name.trim(), region: row.region.trim(), line: row.line.trim(), contact: row.contact.trim(), mapPin: isPreviewMapPoint(row.mapPin) ? {x:row.mapPin.x,y:row.mapPin.y} : undefined};
   if (!cleaned.name || !cleaned.region || !cleaned.line) return state;
   const exists = state.addresses.some(address => address.id === cleaned.id);
   // Saving through General explicitly creates a reusable address; never import trip history.

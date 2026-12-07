@@ -35,7 +35,7 @@ export type PreviewSort = 'recommended' | 'priceLow' | 'priceHigh' | 'rating';
 export type PreviewFeedFilters = Partial<Record<HomeChannelId, { category: string; sort: PreviewSort }>>;
 export type PreviewAddress = { name: string; phone: string; line: string; city: string };
 export type PreviewRoute =
-  | { key: string; type: 'product'; productId: string; selection?: PreviewSelection }
+  | { key: string; type: 'product'; productId: string; selection?: PreviewSelection; initialFocus?: 'group' }
   | { key: string; type: 'discovery'; productId: string; mode?: 'showcase' | 'offers' }
   | { key: string; type: 'catalog'; title: string; category?: string; query?: string; sellerId?: string }
   | { key: string; type: 'search'; query: string }

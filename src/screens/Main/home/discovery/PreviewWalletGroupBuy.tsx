@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {AccessibilityInfo, AppState, Pressable, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
+import {AccessibilityInfo, AppState, Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {supabase} from '../../../../lib/supabase';
@@ -65,9 +65,10 @@ const GROUP_ADVANCE_MS = 3900;
 const GROUP_PAUSE_AFTER_TOUCH_MS = 9000;
 
 /** Light, continuous rotation through every sample group; the join gate is unchanged. */
-export function PreviewWalletGroupSection({product, offer, active, joinedGroupIds, onSelect}: {
+export function PreviewWalletGroupSection({product, offer, active, joinedGroupIds, onSelect, onLayout}: {
   product: PreviewProduct; offer: PreviewGroupOffer; active: boolean;
   joinedGroupIds: readonly string[]; onSelect: (group: PreviewGroupSession) => void;
+  onLayout?: (event: LayoutChangeEvent) => void;
 }) {
   const groups = getPreviewGroupSessions(product.id);
   const [now, setNow] = useState(() => Date.now());
@@ -131,7 +132,7 @@ export function PreviewWalletGroupSection({product, offer, active, joinedGroupId
     } else rowIndex.current = Math.max(0, index);
   };
 
-  return <View testID="preview-wallet-group-section" style={s.section}>
+  return <View testID="preview-wallet-group-section" style={s.section} onLayout={onLayout}>
     <View style={s.offerLine}>
       <View style={s.offerAmounts}>
         <Text style={s.offerPrice}>{formatPreviewPrice(offer.groupPricePhp)}</Text>

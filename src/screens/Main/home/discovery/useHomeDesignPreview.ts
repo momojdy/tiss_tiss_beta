@@ -54,6 +54,11 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     const product = getPreviewProduct(productId);
     if (product) push({ type: 'product', productId, selection: normalizePreviewSelection(product, selected ?? selections[productId] ?? initialPreviewSelection(product)) });
   }, [push, selections]);
+  const openGroupProduct = useCallback((productId: string) => {
+    const product = getPreviewProduct(productId);
+    if (!product || !getPreviewGroupOffer(product)) return;
+    push({type: 'product', productId, initialFocus: 'group', selection: normalizePreviewSelection(product, selections[productId] ?? initialPreviewSelection(product))});
+  }, [push, selections]);
   // Explicit Home item IDs enter its seller-offer flow, while the existing
   // no-argument bottom Showcase button retains the global browse sequence.
   // Keeping the distinction here preserves the locked mainHomeScreen host file.
@@ -135,7 +140,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
       return product ? deliveryForDemoProduct(addressBook, product, pickupSelections[id]) : chooseDemoDelivery(addressBook);
     },
     previewCommitmentsUsdCents: joinedGroups.reduce((sum, join) => sum + join.requiredUsdCents, 0), previewJoinGroup, history, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
-    openProduct, discover, compareOffers, openShop, search, searchResults, category, openLive, openCart, openChat, story, toggleFavorite, toggleFollow, select, add, buy,
+    openProduct, openGroupProduct, discover, compareOffers, openShop, search, searchResults, category, openLive, openCart, openChat, story, toggleFavorite, toggleFollow, select, add, buy,
     checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),
     selectionFor: (id: string, routeKey?: string) => {
       const route = routes.find(item => item.key === routeKey && item.type === 'product');

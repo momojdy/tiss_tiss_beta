@@ -45,7 +45,7 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
         joinedGroupIds={model.joinedGroups.filter(group => group.productId === product.id).map(group => group.groupId)}
         previewCommitmentsUsdCents={model.previewCommitmentsUsdCents} onPreviewJoinGroup={model.previewJoinGroup}
         delivery={model.deliveryFor(product.id)} deliveryConfirmed={model.deliveryConfirmed} onDeliveryChange={value => model.confirmDelivery(product.id, value)}
-        actions={actions} active={active} />;
+        initialFocus={route.initialFocus} actions={actions} active={active} />;
       break;
     }
     case 'search': content = <PreviewSearchScreen initialQuery={route.query} history={model.history} onSearch={model.searchResults} onBack={model.pop} />; break;
@@ -58,7 +58,7 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
     case 'cart': content = <PreviewCartScreen lines={model.cart} onQuantity={model.quantity} onRemove={model.remove} onCheckout={model.checkout} onProduct={model.openProduct} onBack={model.pop} />; break;
     case 'checkout': content = <PreviewCheckoutScreen lines={route.lines} onBack={model.pop} onFinish={model.finish} />; break;
     case 'discovery': content = <PreviewDiscoveryScreen initialProductId={route.productId} mode={route.mode ?? 'showcase'} screenActive={active} favorites={model.favorites} followedSellerIds={model.followedSellerIds}
-      onBack={model.pop} onProduct={model.openProduct} onShop={model.openShop} onCart={model.openCart} cartCount={model.cartCount} onToggleFavorite={model.toggleFavorite}
+      onBack={model.pop} onProduct={model.openProduct} onGroupBuy={model.openGroupProduct} onShop={model.openShop} onCart={model.openCart} cartCount={model.cartCount} onToggleFavorite={model.toggleFavorite}
       onToggleFollow={model.toggleFollow} onCompareOffers={model.compareOffers} onLive={model.openLive}
       onMessage={model.openChat} onExitHome={model.close}
       onQuickAdd={(id) => model.add(id, model.selectionFor(id))}

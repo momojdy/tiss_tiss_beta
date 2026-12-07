@@ -9,6 +9,8 @@ import {PreviewMerchantHeader, PreviewMerchantMenu, type MerchantMenuSection} fr
 import {FloatingQuickMenuButton} from '../../../../shared/quickMenu/FloatingQuickMenuButton';
 import {ThinMenuIcon} from '../../../../shared/quickMenu/ThinMenuIcon';
 import {PreviewBookmarkIcon} from './PreviewBookmarkIcon';
+import {getPreviewGroupOffer} from './previewWalletGroupPolicy';
+import Svg, {Circle, Path} from 'react-native-svg';
 import {PreviewScreenshotSearchSheet} from './PreviewScreenshotSearchSheet';
 import {usePreviewOverlayBack} from './PreviewNavigationContext';
 import { PreviewImage, PreviewHeader } from './PreviewPrimitives';
@@ -23,6 +25,7 @@ type DiscoveryProps = {
   cartCount: number;
   onBack: () => void;
   onProduct: (id: string) => void;
+  onGroupBuy: (id: string) => void;
   onShop: (sellerId: string) => void;
   onCart: () => void;
   onMessage: (productId: string) => void;
@@ -36,7 +39,7 @@ type DiscoveryProps = {
 };
 
 function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved, kind,
-  onProduct, onMessage, onQuickAdd, onQuickBuy, onToggleFavorite, onLive,
+  onProduct, onGroupBuy, onMessage, onQuickAdd, onQuickBuy, onToggleFavorite, onLive,
   active, reducedMotion, appActive,
 }: {
   product: PreviewProduct;
@@ -49,15 +52,15 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
   active: boolean;
   reducedMotion: boolean;
   appActive: boolean;
-} & Pick<DiscoveryProps, 'onProduct' | 'onMessage' | 'onQuickAdd' | 'onQuickBuy' | 'onToggleFavorite' | 'onLive'>) {
+} & Pick<DiscoveryProps, 'onProduct' | 'onGroupBuy' | 'onMessage' | 'onQuickAdd' | 'onQuickBuy' | 'onToggleFavorite' | 'onLive'>) {
   const [media, setMedia] = useState(0);
   const galleryRef = useRef<ScrollView>(null);
   const currentMediaRef = useRef(0);
   const resumeAtRef = useRef(0);
   // Taobao reference: product media and details occupy the full viewport width.
   const mediaWidth = Math.max(1, width);
-  const context = kind === 'seller' ? 'Same demo item'
-    : kind === 'similar' ? '' : kind === 'explore' ? 'More to discover' : 'Sample showcase';
+  const context = kind === 'explore' ? 'More to discover' : '';
+  const groupOffer = getPreviewGroupOffer(product);
 
   // With local fixture photos we can auto-advance the panorama gallery, not
   // manufacture a true 360-degree turntable. Only the visible item rotates;
@@ -114,7 +117,14 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
             <Text style={s.panoramaPrice}>{formatPreviewPrice(product.price)}</Text>
             {product.originalPrice && product.originalPrice > product.price ?
               <Text numberOfLines={1} style={s.panoramaOldPrice}>{formatPreviewPrice(product.originalPrice)}</Text> : null}
-            {context ? <Text numberOfLines={1} style={s.panoramaCategory}>{context}</Text> : null}
+            {groupOffer ? <Pressable testID="preview-discovery-group-buy" accessibilityRole="button"
+              accessibilityLabel={`View group buying for ${product.title}`} hitSlop={6} onPress={() => onGroupBuy(product.id)} style={s.panoramaGroup}>
+              <Svg width={21} height={19} viewBox="0 0 24 22" fill="none" stroke="#BF008E" strokeWidth={1.35} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden>
+                <Circle cx={12} cy={5} r={2.7}/><Circle cx={4.8} cy={7.1} r={2.1}/><Circle cx={19.2} cy={7.1} r={2.1}/>
+                <Path d="M6.8 19v-2.2a5.2 5.2 0 0 1 10.4 0V19M1 17.7v-1.8a3.8 3.8 0 0 1 5.5-3.4M23 17.7v-1.8a3.8 3.8 0 0 0-5.5-3.4"/>
+              </Svg>
+            </Pressable> : null}
+            {context && !groupOffer ? <Text numberOfLines={1} style={s.panoramaCategory}>{context}</Text> : null}
           </View>
           <Text numberOfLines={1} style={s.panoramaTitle}>{product.title}</Text>
         </View>
@@ -155,7 +165,7 @@ function DiscoveryPage({product, width, height, mediaHeight, detailHeight, saved
 
 export function PreviewDiscoveryScreen({
   initialProductId, mode = 'showcase', screenActive = true, favorites, followedSellerIds, cartCount,
-  onBack, onProduct, onShop, onCart, onMessage, onExitHome, onQuickAdd, onQuickBuy,
+  onBack, onProduct, onGroupBuy, onShop, onCart, onMessage, onExitHome, onQuickAdd, onQuickBuy,
   onToggleFavorite, onToggleFollow, onCompareOffers, onLive,
 }: DiscoveryProps) {
   const {width} = useWindowDimensions();
@@ -218,8 +228,7 @@ export function PreviewDiscoveryScreen({
     lastEndLength.current = entries.length;
     setBatches(previous => previous + 1);
   }, [entries.length]);
-  const context = active.kind === 'seller' ? 'Same demo item'
-    : active.kind === 'similar' ? 'Product'
+  const context = active.kind === 'seller' || active.kind === 'similar' ? 'Product'
     : active.kind === 'explore' ? 'More to discover' : 'Showcase';
   return <View style={[s.screen, {backgroundColor: '#181818'}]} testID={mode === 'offers' ? 'preview-merchant-offers-screen' : 'preview-discovery-screen'}>
     <View style={{flex: 1}} onLayout={event => {
@@ -245,7 +254,7 @@ export function PreviewDiscoveryScreen({
           width={width} height={panorama.entryHeight} mediaHeight={panorama.mediaHeight}
           detailHeight={panorama.detailHeight} saved={favorites.includes(item.product.id)}
           active={screenActive && item.key === active.key && !menuSection && !screenshotProduct} reducedMotion={reducedMotion} appActive={appActive}
-          onProduct={onProduct} onMessage={onMessage} onQuickAdd={onQuickAdd} onQuickBuy={onQuickBuy}
+          onProduct={onProduct} onGroupBuy={onGroupBuy} onMessage={onMessage} onQuickAdd={onQuickAdd} onQuickBuy={onQuickBuy}
           onToggleFavorite={onToggleFavorite} onLive={onLive}/>} /> : null}
     </View>
     <PreviewMerchantHeader product={activeProduct} context={context} following={followed} cartCount={cartCount}
@@ -351,7 +360,8 @@ const s = StyleSheet.create({
   panoramaSummary: {flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 51},
   panoramaThumb: {width: 47, height: 47, borderRadius: 6},
   panoramaIdentity: {flex: 1, minWidth: 0, gap: 4},
-  panoramaPriceRow: {flexDirection: 'row', alignItems: 'baseline', gap: 6, minWidth: 0},
+  panoramaPriceRow: {flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0},
+  panoramaGroup: {width: 27, minHeight: 26, flexShrink: 0, alignItems: 'center', justifyContent: 'center'},
   panoramaPrice: {fontSize: 18, lineHeight: 22, color: '#BF008E', fontWeight: '700'},
   panoramaOldPrice: {fontSize: 9, color: '#928795', textDecorationLine: 'line-through', flexShrink: 1},
   panoramaCategory: {fontSize: 9, color: '#817183', flexShrink: 1},

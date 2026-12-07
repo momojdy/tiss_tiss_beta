@@ -107,7 +107,7 @@ test('group-buy card uses only a faint pink background across its full surface',
   assert.match(screen, /justifyContent: 'space-between', paddingHorizontal: 4, borderBottomWidth/);
   assert.match(screen, /const GROUP_ROW_HEIGHT = 48/);
   assert.match(screen, /groupRow: \{height: GROUP_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center',[\s\S]*?borderBottomColor: colors\.line, gap: 7\}/);
-  assert.match(screen, /<View testID="preview-wallet-group-section" style=\{s\.section\}>/);
+  assert.match(screen, /<View testID="preview-wallet-group-section" style=\{s\.section\} onLayout=\{onLayout\}>/);
 });
 
 test('Wallet group eligibility refuses cards, insufficient funds, missing FX and expired groups', () => {
@@ -1312,7 +1312,7 @@ test('design-only commercial safeguards survive removal of consumer-facing proto
   assert.doesNotMatch(sheet, /Design preview|Sample recipient|Sample buyer|No sample addresses|· Demo|· Sample/);
   assert.doesNotMatch(search, /Sample matches by product and category|no image recognition yet|sold · demo/);
   assert.match(sheet, /Offers are estimates and are not applied at checkout/);
-  assert.match(sheet, /Nothing is saved to your account/);
+  assert.match(fs.readFileSync(path.join(directory, 'PreviewAddressEditor.tsx'), 'utf8'), /Nothing is saved to your account/);
   assert.match(group, /No funds will be reserved, debited or transferred/);
   assert.match(sheet, /closeWatchdog\.current = setTimeout\(finish, 350\)/);
   assert.match(pdp, /scrollEnabled=\{!overlayOpen\}/);
@@ -1586,4 +1586,135 @@ test('storefront route only replaces seller catalogue and has no backend depende
   assert.doesNotMatch(store, /StoreGuide|setGuide|openGuide|preview-store-guide/);
   assert.match(store, /preview-store-arrivals/);
   assert.doesNotMatch(store, /supabase|fetch\(|AsyncStorage|https?:\/\//i);
+});
+
+
+test('immersive product preview removes prototype labels and uses a thin listing-specific group icon', () => {
+  const media = fs.readFileSync(path.join(directory, 'PreviewMediaScreens.tsx'), 'utf8');
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const journey = fs.readFileSync(path.join(directory, 'HomePreviewJourney.tsx'), 'utf8');
+  const group = fs.readFileSync(path.join(directory, 'PreviewWalletGroupBuy.tsx'), 'utf8');
+  assert.doesNotMatch(media, /Same demo item|Sample showcase/);
+  assert.match(media, /const groupOffer = getPreviewGroupOffer\(product\)/);
+  const icon = media.slice(media.indexOf('{groupOffer ? <Pressable testID="preview-discovery-group-buy"'), media.indexOf('{context && !groupOffer'));
+  assert.match(icon, /onPress=\{\(\) => onGroupBuy\(product\.id\)\}/);
+  assert.equal((icon.match(/<Circle /g) || []).length, 3);
+  assert.match(icon, /strokeWidth=\{1\.35\}/);
+  assert.match(journey, /onGroupBuy=\{model\.openGroupProduct\}/);
+  assert.match(journey, /initialFocus=\{route\.initialFocus\}/);
+  assert.match(pdp, /initialFocus !== 'group' \|\| !hasGroupOffer \|\| !active \|\| groupOffset === null \|\| groupFocused\.current/);
+  assert.match(pdp, /scrollRef\.current\.scrollTo\(\{y: Math\.max\(0, groupOffset - stickyOcclusion\)/);
+  assert.match(group, /onLayout=\{onLayout\}/);
+  assert.match(pdp, /onSelect=\{setSelectedGroup\}/);
+  assert.match(pdp, /scrollEnabled=\{!overlayOpen\}/);
+});
+
+test('group shortcut opens only eligible exact listings and Back preserves the discovery route', () => {
+  const policy = load('previewWalletGroupPolicy');
+  const host = controllerHarness();
+  let model = host.render();
+  const eligible = products.filter(product => policy.getPreviewGroupOffer(product));
+  assert.equal(eligible.length, 6);
+  for (const product of eligible) {
+    model.discover(product.id); model = host.render();
+    const original = model.routes.at(-1).key;
+    const other = catalog.getPreviewSellerOffers(product.id)[1];
+    model.openGroupProduct(other.id); model = host.render();
+    assert.equal(model.routes.at(-1).key, original);
+    model.openGroupProduct(product.id); model = host.render();
+    assert.equal(model.routes.at(-1).productId, product.id);
+    assert.equal(model.routes.at(-1).initialFocus, 'group');
+    assert.equal(model.cart.length, 0);
+    assert.equal(model.joinedGroups.length, 0);
+    model.pop(); model = host.render();
+    assert.equal(model.routes.at(-1).key, original);
+    model.pop(); model = host.render();
+  }
+  const blocked = products.filter(product => !policy.getPreviewGroupOffer(product));
+  for (const product of blocked) {
+    model.openGroupProduct(product.id); model = host.render();
+    assert.equal(model.routes.length, 0);
+  }
+  model.openGroupProduct('invalid'); model = host.render();
+  assert.equal(model.routes.length, 0);
+});
+
+test('address map expands within viewport limits and preserves enough room for the form', () => {
+  const m = load('previewAddressMapModel');
+  for (const width of [292,320,347,362,402,650]) {
+    for (const available of [180,260,400,500,650,800]) {
+      const limits = m.mapHeightLimits(available,width);
+      assert.ok(limits.min <= limits.max);
+      assert.ok(limits.max <= 420);
+      assert.ok(limits.max <= available-116);
+      assert.equal(m.mapHeightForProgress(-1,available,width),limits.min);
+      assert.equal(m.mapHeightForProgress(2,available,width),limits.max);
+      for (let i=0;i<=10;i++) {
+        const p=i/10;
+        const height=m.mapHeightForProgress(p,available,width);
+        if(limits.max>limits.min) assert.ok(Math.abs(m.mapProgressForHeight(height,available,width)-p)<1e-9);
+      }
+    }
+  }
+});
+
+test('address map supports reversible coordinate transforms, focal pinch zoom and bounded panning', () => {
+  const m = load('previewAddressMapModel');
+  const approx=(a,b)=>assert.ok(Math.abs(a-b)<1e-8, a+' != '+b);
+  for (const viewport of [{width:292,height:178},{width:362,height:340},{width:402,height:420}]) {
+    for (const zoom of [1,1.5,2,3,5]) {
+      const camera=m.constrainMapCamera({center:{x:160,y:235},zoom},viewport);
+      for(const point of [{x:viewport.width/2,y:viewport.height/2},{x:viewport.width*0.4,y:viewport.height*0.4}]) {
+        const world=m.mapPointAtScreen(camera,viewport,point);
+        const screen=m.mapScreenForPoint(camera,viewport,world);
+        approx(screen.x,point.x);approx(screen.y,point.y);
+      }
+      const moved=m.panMapCamera(camera,viewport,10000,-10000);
+      assert.ok(m.isPreviewMapPoint(moved.center));
+      assert.equal(moved.zoom,zoom);
+      assert.ok(moved.center.x>=0&&moved.center.y<=m.MAP_HEIGHT);
+    }
+    const camera={center:{x:160,y:235},zoom:2};
+    const focal={x:viewport.width*0.45,y:viewport.height*0.45};
+    const next={x:focal.x+4,y:focal.y+5};
+    const world=m.mapPointAtScreen(camera,viewport,focal);
+    const zoomed=m.zoomMapAt(camera,viewport,3,focal,next);
+    const anchored=m.mapScreenForPoint(zoomed,viewport,world);
+    approx(anchored.x,next.x);approx(anchored.y,next.y);
+    assert.equal(m.zoomMapAt(camera,viewport,99,focal).zoom,m.MAX_ZOOM);
+    assert.equal(m.zoomMapAt(camera,viewport,0.01,focal).zoom,m.MIN_ZOOM);
+  }
+});
+
+test('manual map pins survive saving and reopening but invalid canvas coordinates never persist', () => {
+  const m=load('previewProductDisclosureModel');
+  const base=m.DEMO_DELIVERY.addresses[0];
+  const point={x:113,y:279};
+  const next=m.saveDemoAddress(m.DEMO_DELIVERY,{...base,mapPin:point});
+  assert.deepEqual(next.addresses.find(row=>row.id===base.id).mapPin,point);
+  assert.notEqual(next.addresses.find(row=>row.id===base.id).mapPin,point);
+  assert.equal(base.mapPin,undefined);
+  for(const mapPin of [{x:NaN,y:10},{x:10,y:Infinity},{x:-1,y:20},{x:321,y:20},{x:20,y:481}]) {
+    const invalid=m.saveDemoAddress(next,{...base,mapPin});
+    assert.equal(invalid.addresses.find(row=>row.id===base.id).mapPin,undefined);
+  }
+});
+
+test('address map gestures and form have separate surfaces with fixed save and no location permissions', () => {
+  const editor=fs.readFileSync(path.join(directory,'PreviewAddressEditor.tsx'),'utf8');
+  const sheet=fs.readFileSync(path.join(directory,'PreviewProductDisclosureSheet.tsx'),'utf8');
+  assert.match(editor,/touches\.length>=2/);
+  assert.match(editor,/base\.camera\.zoom\*span\/base\.distance/);
+  assert.match(editor,/panMapCamera\(current\.camera,current\.viewport/);
+  assert.match(editor,/state\.mode=current\.progress<0\.98&&dy>7/);
+  assert.match(editor,/resize\(state\.startHeight\+dy\)/);
+  assert.match(editor,/resize\(handleStart\.current\+g\.dy\)/);
+  assert.match(editor,/testID="preview-address-map-resize"/);
+  assert.match(editor,/testID="preview-address-map-gesture"/);
+  assert.match(editor,/commitPin\(point\);applyCamera/);
+  assert.match(editor,/testID="preview-address-pin-center"/);
+  assert.match(editor,/testID="preview-address-form-scroll"/);
+  assert.match(sheet,/\{page==='address'&&edit\?<PreviewAddressEditor[\s\S]*?:<View style=\{s\.scroll\}><ScrollView key=\{page\}/);
+  assert.ok(sheet.indexOf('testID="preview-delivery-save-address"')>sheet.indexOf('</ScrollView>'));
+  assert.doesNotMatch(editor, /\bfetch\s*\(|supabase\.|requestForegroundPermissionsAsync|expo-location/);
 });
