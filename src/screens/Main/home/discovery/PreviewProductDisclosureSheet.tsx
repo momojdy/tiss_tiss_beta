@@ -54,6 +54,8 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
   const reviewScrollRef=useRef<ScrollView>(null);
   const resetReviewResults=()=>{setLimit(6);scrollOffsets.current.main=0;reviewScrollRef.current?.scrollTo({y:0,animated:false});};
   const [questionDismissed,setQuestionDismissed] = useState(false);
+  const [reviewContentScore,setReviewContentScore] = useState<number|null>(null);
+  const [reviewSurveyDismissed,setReviewSurveyDismissed] = useState(false);
   const [reviewId, setReviewId] = useState(startPhoto?.reviewId??'r1');
   const [photo, setPhoto] = useState(startPhoto?.photo??0);
   const [message, setMessage] = useState(kind==='questions'?initialQuestion:'');
@@ -286,6 +288,17 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
               <View style={s.reviewActions}><Action icon="thumbs-up" label={String(row.helpful+(reviewState.votes[row.id]==='up'?1:0))} tint={reviewState.votes[row.id]==='up'} onPress={()=>toggleVote(row.id,'up')}/><Action icon="thumbs-down" label="Not helpful" tint={reviewState.votes[row.id]==='down'} onPress={()=>toggleVote(row.id,'down')}/><Action icon="share-2" label="Share" onPress={()=>setNotice('Share card ready. Nothing was sent.')}/><Action icon="message-circle" label={String(reviewState.comments[row.id]?.length||0)} onPress={()=>{setReviewId(row.id);setPage('comments');}}/></View>
             </View></View>)}
             {ordered.length>limit?<Action testID="preview-review-more" label="More ratings" onPress={()=>setLimit(value=>value+6)}/>:null}
+            {!reviewSurveyDismissed ? <View testID="preview-review-content-survey" style={s.reviewSurvey}>
+              <View style={s.row}><C style={s.medium}>Was this review content useful?</C>
+                <Pressable accessibilityRole="button" accessibilityLabel="Dismiss review survey" onPress={()=>setReviewSurveyDismissed(true)} hitSlop={8}><Feather name="x" size={15} color={colors.muted}/></Pressable></View>
+              <C style={s.small}>Rate the information, not the product.</C>
+              <View style={s.reviewSurveyStars}>{[1,2,3,4,5].map(value=><Pressable key={value} testID={'preview-review-content-score-'+value}
+                accessibilityRole="button" accessibilityLabel={'Review content usefulness '+value+' of 5'} accessibilityState={{selected:reviewContentScore===value}}
+                onPress={()=>setReviewContentScore(value)} style={s.reviewSurveyStar}>
+                <Feather name="star" size={19} color={value<=(reviewContentScore??0)?colors.gold:colors.muted}/>
+              </Pressable>)}</View>
+              {reviewContentScore!==null?<C accessibilityLiveRegion="polite" style={s.small}>Sample feedback selected · Not sent</C>:null}
+            </View> : null}
             <View style={s.summary}><C style={s.heading}>Still have a question?</C><C style={s.small}>Ask about this item.</C><Action testID="preview-review-ask-buyers" icon="message-circle" label="Ask buyers" tint onPress={()=>setPage('questions')}/>{notice?<C accessibilityLiveRegion="polite" style={s.small}>{notice}</C>:null}</View>
           </>:null}
           {page==='photo'?<><View style={s.row}><C style={s.medium}>{activeReview?.name}</C><C style={s.small}>{reviewPhotos.indexOf(photo)+1} / {reviewPhotos.length}</C></View><PreviewImage source={product.images[photo]} contentFit="contain" style={{width:'100%',aspectRatio:0.85}} showSkeleton/><View style={s.reviewPhotoRail}>{reviewPhotos.map((item,index)=><Pressable key={item} accessibilityRole="button" accessibilityLabel={'Review photo '+(index+1)} accessibilityState={{selected:photo===item}} onPress={()=>setPhoto(item)} style={[s.reviewPhotoChoice,photo===item&&s.offerSelected]}><PreviewImage source={product.images[item]} style={s.reviewPhotoThumb} showSkeleton/></Pressable>)}</View></>:null}
@@ -361,4 +374,6 @@ const s=StyleSheet.create({
   reviewFilterRail:{gap:5,paddingVertical:4},reviewSearch:{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'#F3F5F6',borderRadius:5,paddingHorizontal:8,marginTop:6,minHeight:34},reviewSearchInput:{fontSize:12,color:colors.ink,paddingVertical:6},
   reviewPhotoRail:{flexDirection:'row',gap:5,marginTop:8},reviewPhotoChoice:{padding:2,borderRadius:5,borderWidth:1,borderColor:'transparent'},reviewPhotoThumb:{width:52,height:52,borderRadius:3},appliedSummary:{gap:5,paddingVertical:7},
   reviewActions:{flexDirection:'row',flexWrap:'wrap',justifyContent:'flex-end',gap:6,marginTop:3},
+  reviewSurvey:{paddingHorizontal:16,paddingVertical:10,gap:5,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:colors.line},
+  reviewSurveyStars:{flexDirection:'row',gap:4},reviewSurveyStar:{width:40,height:40,alignItems:'center',justifyContent:'center'},
 });
