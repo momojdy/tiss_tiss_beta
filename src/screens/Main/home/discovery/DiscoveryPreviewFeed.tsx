@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import {Animated, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {AccessibilityInfo, Animated, AppState, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {MaterialCommunityIcons, MaterialIcons} from '@expo/vector-icons';
 import type {HomeChannelId} from '../../../../lib/homeChannelSelection';
 import {BLACK87, TEASER_H} from '../homeConstants';
@@ -34,6 +34,16 @@ const categoryPhotos = PREVIEW_CATEGORIES.map(category => PREVIEW_PRODUCTS.find(
 export function DiscoveryPreviewFeed({channel, favorites, onDiscover, onShowcase, onCategory, onStory, onSearch, onCart, cartCount, filters: controlledFilters, onFiltersChange}: FeedProps) {
   const directFeed = channel === 'forYou';
   const [localFilters, setLocalFilters] = useState<PreviewFeedFilters>({});
+  const [spotlightMedia, setSpotlightMedia] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [foreground, setForeground] = useState(AppState.currentState === 'active');
+  useEffect(() => {
+    let present=true;
+    void AccessibilityInfo.isReduceMotionEnabled().then(value=>{if(present)setReducedMotion(value);}).catch(()=>undefined);
+    const motion=AccessibilityInfo.addEventListener('reduceMotionChanged',setReducedMotion);
+    const app=AppState.addEventListener('change',state=>setForeground(state==='active'));
+    return ()=>{present=false;motion.remove();app.remove();};
+  }, []);
   const filters = controlledFilters ?? localFilters;
   // The main feed starts with products and must not retain a hidden category/sort restriction.
   const filter = (directFeed ? undefined : filters[channel]) ?? {category: 'All', sort: 'recommended' as const};
@@ -47,6 +57,14 @@ export function DiscoveryPreviewFeed({channel, favorites, onDiscover, onShowcase
       newOnly: channel === 'newArrivals', localOnly: channel === 'locals'});
     return channel === 'flash' ? list.filter(product => product.originalPrice !== undefined) : list;
   }, [channel, favorites, filter.category, filter.sort]);
+  const spotlight = channel === 'forYou' ? products[0] : undefined;
+  // One visible fixture tile changes photos; the rest stay still to avoid a distracting feed.
+  useEffect(() => {
+    setSpotlightMedia(0);
+    if(!spotlight || spotlight.images.length<2 || reducedMotion || !foreground)return;
+    const interval=setInterval(()=>setSpotlightMedia(index=>(index+1)%spotlight.images.length),4200);
+    return ()=>clearInterval(interval);
+  }, [spotlight?.id,spotlight?.images.length,reducedMotion,foreground]);
   const columns = useMemo(() => {
     const result: [PreviewProduct[], PreviewProduct[]] = [[], []];
     const heights = [0, 0];
@@ -112,7 +130,8 @@ export function DiscoveryPreviewFeed({channel, favorites, onDiscover, onShowcase
         {columns.map((column, columnIndex) => <View key={columnIndex} style={styles.column}>
           {column.map((product, rowIndex) => <View key={product.id}>
             <PreviewProductTile product={product} onPress={() => onDiscover(product.id)} onDiscover={() => onDiscover(product.id)}
-              saved={favorites.includes(product.id)} cardBackgroundColor={(rowIndex + columnIndex) % 2 === 0 ? '#FBEAF0' : '#FCEFD9'}/>
+              saved={favorites.includes(product.id)} sampleMediaIndex={spotlight?.id===product.id ? spotlightMedia : 0}
+               cardBackgroundColor={(rowIndex + columnIndex) % 2 === 0 ? '#FBEAF0' : '#FCEFD9'}/>
           </View>)}
         </View>)}
       </View>
