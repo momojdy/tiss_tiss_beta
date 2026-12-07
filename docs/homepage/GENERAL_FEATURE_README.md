@@ -409,3 +409,7 @@ Add compact gallery Preview and Style-only Try on controls without changing the 
 ### D8 regression acceptance
 
 Earlier browser category tests timed out on aria-selected for button-role category rail controls. Expose the button-appropriate aria-pressed selected state alongside the existing native accessibility state. Preserve the controller, fixed Categories chrome and natural content clamp. The browser suite continues to require actual selection, visible section, stable geometry, natural bottom and child-route return, and now exercises seller-ID Message callbacks, quick-add quantity, loading/empty/error/offline recovery, account and orders. Added DOM diagnostics on failure; a source or browser result is not equivalent to a native Expo Go visual pass. The new visual workflow is required for D8 acceptance.
+
+### 2026-12-07 — Group-buy Wallet requirement warning color
+
+Founder correction: use the existing Wantiss danger/red color for both the thin-outline wallet icon and "Wantiss wallet funds required" text. Preserve icon dimensions/stroke, font, row placement, wrapping, group participant presentation, pricing, rotation and wallet eligibility. Design-only, no backend changes or deployment.

@@ -164,7 +164,7 @@ export function PreviewWalletGroupSection({product, offer, active, joinedGroupId
         <Text style={s.savings}>Save {formatPreviewPrice(offer.savingPhp)}</Text>
       </View>
       <View style={s.walletRequirement}>
-        <Svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke={colors.accent} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Path d="M20 8V5H5a2 2 0 0 0 0 4h16v11H5a2 2 0 0 1-2-2V7m18 5h-5a2 2 0 0 0 0 4h5"/></Svg>
+        <Svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke={colors.danger} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Path d="M20 8V5H5a2 2 0 0 0 0 4h16v11H5a2 2 0 0 1-2-2V7m18 5h-5a2 2 0 0 0 0 4h5"/></Svg>
         <Text style={s.walletOnly}>Wantiss wallet funds required</Text>
       </View>
     </View>
@@ -318,7 +318,7 @@ const s = StyleSheet.create({
   savings: {fontSize: 10, lineHeight: 15, color: colors.accent, backgroundColor: colors.blush,
     borderRadius: 3, paddingHorizontal: 4, overflow: 'hidden'},
   walletRequirement: {flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 1, maxWidth: '48%'},
-  walletOnly: {fontSize: 9, lineHeight: 14, color: colors.muted, flexShrink: 1},
+  walletOnly: {fontSize: 9, lineHeight: 14, color: colors.danger, flexShrink: 1},
   groupViewport: {height: GROUP_ROW_HEIGHT * GROUP_VISIBLE_ROWS, overflow: 'hidden'},
   groupRow: {height: GROUP_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center',
     justifyContent: 'space-between', paddingHorizontal: 2, borderBottomWidth: StyleSheet.hairlineWidth,
