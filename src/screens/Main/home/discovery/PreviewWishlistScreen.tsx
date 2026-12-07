@@ -43,10 +43,10 @@ function ProductSummary({id,selection}:{id:string;selection?:string}){
  if(!product)return <Text style={s.note}>Product unavailable</Text>;
  return <View style={s.product}><PreviewImage source={product.images[0]} style={s.photo} showSkeleton/><View style={s.flex}><Text numberOfLines={2} style={s.title}>{product.title}</Text>{selection?<Text style={s.note} numberOfLines={2}>{selection}</Text>:null}<Text style={s.price}>{formatPreviewPrice(product.price)}</Text></View></View>;
 }
-export function PreviewWishlistScreen({model,active}:{model:HomeDesignPreviewModel;active:boolean}){
+export function PreviewWishlistScreen({model,active,initialPane='lists'}:{model:HomeDesignPreviewModel;active:boolean;initialPane?:'lists'|'saved'}){
  const {wishSession:session,wishContext:context,updateWishes:update}=model;
  const insets=useSafeAreaInsets();
- const [stack,setStack]=useState<Pane[]>(['lists']);
+ const [stack,setStack]=useState<Pane[]>([initialPane]);
  const pane=stack.at(-1)??'lists';
  const [person,setPerson]=useState<WishPerson>(WISH_ME);
  const [actor,setActor]=useState<WishPerson>(WISH_ME);
