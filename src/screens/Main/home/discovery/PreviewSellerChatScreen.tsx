@@ -1,13 +1,14 @@
 import React, {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
 import {AccessibilityInfo, ActivityIndicator, Animated, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions} from 'react-native';
 import {Feather, Ionicons} from '@expo/vector-icons';
+import Svg, {Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {PreviewImage, colors} from './PreviewPrimitives';
 import {formatPreviewPrice, initialPreviewSelection, type PreviewProduct, type PreviewSelection} from './previewTypes';
 import {getPreviewProduct} from './previewCatalog';
 import {normalizePreviewSelection} from './previewState';
 import {usePreviewOverlayBack} from './PreviewNavigationContext';
-import {ChatHeader, ChatIcon, ChatMerchantMark, ChatStars, PreviewChatSubscreen, merchantChatRating, type ChatPage, type ChatViewState} from './PreviewSellerChatSettings';
+import {ChatHeader, ChatIcon, ChatOverflowButton, ChatMerchantMark, ChatStars, PreviewChatSubscreen, merchantChatRating, type ChatPage, type ChatViewState} from './PreviewSellerChatSettings';
 import {advancePreviewChatReplies, createPreviewChatSession, getPreviewChatThread, nextPreviewChatReply, updatePreviewChatGlobal, updatePreviewChatSession, type PreviewChatAction, type PreviewChatGlobalAction, type PreviewChatSession} from './previewSellerChatModel';
 
 type Props = {
@@ -258,10 +259,14 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
       accessibilityElementsHidden={layerVisible} importantForAccessibility={layerVisible?'no-hide-descendants':'auto'} pointerEvents={layerVisible?'none':'auto'}>
       <ChatHeader title={product.sellerName} subtitle={<ChatStars rating={rating} size={12}/>} onBack={back}>
         <Pressable accessibilityRole="button" accessibilityLabel="Visit seller shop" testID="preview-chat-open-shop" onPress={()=>{closeInputs();onShop(product.sellerId);}} style={s.iconButton}>
-          <Ionicons name="storefront-outline" size={22} color={colors.ink}/>
+          <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.ink}
+            strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round"
+            accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Path d="M3 9l2-5h14l2 5v2c0 1.7-1.3 3-3 3-1.4 0-2.5-.8-3-2-.5 1.2-1.6 2-3 2s-2.5-.8-3-2c-.5 1.2-1.6 2-3 2-1.7 0-3-1.3-3-3V9zm0 0h18M5 14v7h14v-7m-10 7v-5h6v5"/>
+          </Svg>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Conversation information" accessibilityHint="Long press for design state previews" testID="preview-chat-info"
-          onPress={()=>openPage('info')} onLongPress={()=>openPage('states')} style={s.iconButton}><Feather name="more-horizontal" size={22} color={colors.ink}/></Pressable>
+        <ChatOverflowButton label="Conversation information" testID="preview-chat-info" width={36}
+          onPress={()=>openPage('info')} onLongPress={()=>openPage('states')}/>
       </ChatHeader>
       <Text style={s.demo}>{context === 'shop' ? 'SHOP SUPPORT' : 'PRODUCT INQUIRY'} · Design preview</Text>
       <View style={s.timeline}>
