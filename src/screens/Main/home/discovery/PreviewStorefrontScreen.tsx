@@ -542,7 +542,7 @@ const s = StyleSheet.create({
   dockPressed: {opacity: .65},
   noticeRow: {flexDirection: 'row', alignItems: 'center', backgroundColor: colors.blush, paddingLeft: 10},
   notice: {fontSize: 11, lineHeight: 16, color: colors.muted, padding: 8},
-  overlay: {...StyleSheet.absoluteFillObject, zIndex: 5, justifyContent: 'flex-end'}, scrim: {...StyleSheet.absoluteFillObject, backgroundColor: '#00000066'},
+  overlay: {...StyleSheet.absoluteFill, zIndex: 5, justifyContent: 'flex-end'}, scrim: {...StyleSheet.absoluteFill, backgroundColor: '#00000066'},
   sheet: {borderTopLeftRadius: 18, borderTopRightRadius: 18, backgroundColor: '#F7F1F5', paddingHorizontal: 10, paddingTop: 9},
   sheetHandle: {width: 32, height: 3, borderRadius: 2, backgroundColor: '#D4C8D2', alignSelf: 'center', marginBottom: 10},
   menuGrid: {flexDirection: 'row', flexWrap: 'wrap'}, menuItem: {width: '20%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2},
