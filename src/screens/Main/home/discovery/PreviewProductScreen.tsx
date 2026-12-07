@@ -21,7 +21,7 @@ import { PREVIEW_PRODUCTS, selectPreviewProducts } from './previewCatalog';
 import { colors, PreviewImage, PreviewProductTile } from './PreviewPrimitives';
 import { PreviewMerchantMenu, type MerchantMenuSection } from './PreviewMerchantControls';
 import { QUICK_MENU_DOT_SIZES } from '../../../../shared/quickMenu/FloatingQuickMenuButton';
-import {getPreviewGarmentSizeOption, PreviewShopRecommendations, PreviewSizeAssistant} from './PreviewProductDeepSections';
+import {getPreviewGarmentSizeOption, PreviewShopRecommendations, PreviewSizeAssistant, PRODUCT_SECTION_BORDER, PRODUCT_SECTION_DIVIDER} from './PreviewProductDeepSections';
 import {getPreviewGroupOffer, type PreviewGroupJoin, type PreviewGroupSession} from './previewWalletGroupPolicy';
 import {PreviewWalletGroupSection, PreviewWalletGroupJoinOverlay} from './PreviewWalletGroupBuy';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
@@ -29,7 +29,7 @@ import {PreviewScreenshotSearchSheet} from './PreviewScreenshotSearchSheet';
 import { formatPreviewPrice, getPreviewVisualRailOption, type PreviewProduct, type PreviewProductActions, type PreviewSelection } from './previewTypes';
 
 import {PreviewProductDisclosureSheet, EMPTY_REVIEWS, isDisclosure, type DisclosureKind} from './PreviewProductDisclosureSheet';
-import {DEMO_DELIVERY, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, demoShipping, disclosureQuote, type DemoDiscount, type DemoDelivery} from './previewProductDisclosureModel';
+import {SHOP_FEEDBACK, SHOP_FEEDBACK_TAGS, shopFeedbackForTag, type ShopFeedbackTag, DEMO_DELIVERY, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, demoShipping, disclosureQuote, type DemoDiscount, type DemoDelivery} from './previewProductDisclosureModel';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 type Section = 'product' | 'reviews' | 'shop' | 'size' | 'details' | 'recommended';
@@ -168,6 +168,9 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const [demoDelivery, setDemoDelivery] = useState(DEMO_DELIVERY);
   const [deliveryConfirmed, setDeliveryConfirmed] = useState(false);
   const [reviewState, setReviewState] = useState(EMPTY_REVIEWS);
+  const [shopFeedbackTag, setShopFeedbackTag] = useState<ShopFeedbackTag | null>(null);
+  const openShopFeedback = (tag: ShopFeedbackTag | null = null) => {setShopFeedbackTag(tag); setSheet('shopFeedback');};
+  const questionCount = 1 + reviewState.questions.length;
   const disclosureBack = useRef<(() => void) | null>(null);
   const registerDisclosureBack = useCallback((handler: (() => void) | null) => { disclosureBack.current = handler; }, []);
   const applyDemoDelivery = (value: DemoDelivery) => {setDemoDelivery(value); setDeliveryConfirmed(true);};
@@ -440,9 +443,10 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
             <Copy style={[styles.rowTitle, styles.flex]}>Service guarantees</Copy>
             <Copy style={styles.rowDetail}>Returns · Refunds</Copy><Ionicons name="chevron-forward" size={15} color={colors.muted}/>
           </Pressable>
-          <View style={styles.insetDivider} />
+          <View style={groupOffer ? styles.fineDivider : styles.insetDivider} />
           {groupOffer ? <PreviewWalletGroupSection product={product} offer={groupOffer} active={active && !overlayOpen}
             joinedGroupIds={joinedGroupIds} onSelect={setSelectedGroup}/> : null}
+          {groupOffer ? <View style={styles.fineDivider} /> : null}
           <Pressable accessibilityRole="button" accessibilityLabel="Choose options and quantity" onPress={() => openOptions('choose')} style={styles.infoRow}>
             <Ionicons name="options-outline" size={18} color={colors.ink} />
             <View style={styles.flex}><Copy style={styles.rowTitle}>Your selection</Copy><Copy style={styles.rowDetail}>{optionSummary || 'Standard selection'} · Qty {selection.quantity}</Copy></View>
@@ -450,7 +454,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
             <Ionicons name="chevron-forward" size={16} color={colors.muted} />
           </Pressable>
 
-          <View onLayout={event => recordSection('reviews', event)} style={styles.section}>
+          <View onLayout={event => recordSection('reviews', event)} style={[styles.section, styles.feedbackSection]}>
             <Pressable testID="preview-product-review-summary" accessibilityRole="button" accessibilityLabel={`View all ${product.reviewCount} customer ratings`}
               onPress={() => setSheet('reviews')} style={styles.reviewSummary}>
               <Copy style={styles.reviewScore}>{product.rating.toFixed(1)}</Copy>
@@ -461,6 +465,32 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
               <View style={styles.reviewMore}><Copy style={styles.headingAside}>View all</Copy><Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={colors.muted} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><Path d="m9 5 7 7-7 7"/></Svg></View>
             </Pressable>
             <View style={styles.reviewQuote}><View style={styles.reviewAvatar}><Ionicons name="person-outline" size={15} color={colors.accent} /></View><View style={styles.flex}><Copy style={styles.reviewName}>a**3</Copy><Copy style={styles.reviewBody}>“Simple, useful and easy to make part of my everyday routine.”</Copy></View></View>
+            <View style={styles.feedbackDivider}/>
+            <Pressable testID="preview-product-shop-feedback" accessibilityRole="button" accessibilityLabel="View shop feedback"
+              onPress={() => openShopFeedback()} style={styles.feedbackRow}>
+              <Copy style={styles.feedbackLabel}>Shop feedback · {SHOP_FEEDBACK.length}</Copy>
+              <View style={styles.reviewMore}><Copy style={styles.headingAside}>View all</Copy><Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={colors.muted} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><Path d="m9 5 7 7-7 7"/></Svg></View>
+            </Pressable>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.feedbackTags}>
+              {SHOP_FEEDBACK_TAGS.map(tag => <Pressable key={tag} testID={'preview-shop-feedback-tag-' + tag}
+                accessibilityRole="button" accessibilityLabel={tag + ', ' + shopFeedbackForTag(tag).length + ' ratings'}
+                onPress={() => openShopFeedback(tag)} style={styles.feedbackTag}>
+                <Copy style={styles.feedbackTagText}>{tag} {shopFeedbackForTag(tag).length}</Copy>
+              </Pressable>)}
+            </ScrollView>
+            <View style={styles.feedbackDivider}/>
+            <Pressable testID="preview-product-questions" accessibilityRole="button" accessibilityLabel="View buyer questions"
+              onPress={() => setSheet('questions')} style={styles.feedbackRow}>
+              <Copy style={styles.feedbackLabel}>Ask buyers · {questionCount}</Copy>
+              <View style={styles.reviewMore}><Copy style={styles.headingAside}>View all</Copy><Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={colors.muted} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><Path d="m9 5 7 7-7 7"/></Svg></View>
+            </Pressable>
+            <Pressable testID="preview-product-ask-buyers" accessibilityRole="button" accessibilityLabel="Ask people who bought this product"
+              onPress={() => setSheet('questions')} style={styles.questionPrompt}>
+              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={colors.accent} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><Path d="M20 11.5a8 8 0 0 1-8 8H9l-4 2v-5a8 8 0 1 1 15-5Z"/><Path d="M10 9a2.5 2.5 0 1 1 4.3 1.7c-1.2 1-2.3 1.3-2.3 2.8"/><Circle cx={12} cy={16} r={0.5}/></Svg>
+              <View style={styles.questionPromptDivider}/>
+              <Copy numberOfLines={1} style={styles.questionPromptText}>Ask someone who bought this item</Copy>
+              <View style={styles.questionPromptButton}><Copy style={styles.feedbackLabel}>Ask</Copy></View>
+            </Pressable>
           </View>
 
           <View onLayout={event => recordSection('shop', event)} style={[styles.section, styles.shopSection]} testID="preview-product-shop-info">
@@ -681,6 +711,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
         kind={sheet} product={product} selection={selection} discount={discount} onDiscount={setDiscount}
         delivery={demoDelivery} onDelivery={applyDemoDelivery} reviewState={reviewState} onReviewState={setReviewState}
         height={window.height} bottomInset={insets.bottom} reducedMotion={reducedMotion}
+        initialShopFeedbackTag={shopFeedbackTag} onContactShop={() => setSheet('support')}
         onClose={() => setSheet(null)} registerBack={registerDisclosureBack} renderDock={renderDisclosureDock}/> : null}
       {sheet && active && !isDisclosure(sheet) ? <ProductSheetLayer title={sheet === 'options' ? 'Make it yours' : sheet === 'share' ? 'Share a good find' : 'Ask the shop'}
         onClose={() => setSheet(null)} maxHeight={sheetHeight} bottomInset={insets.bottom}
@@ -783,7 +814,7 @@ const styles = StyleSheet.create({
   inlineVoucherAmount: { fontSize: 14, lineHeight: 19, color: colors.accent, fontWeight: '600' },
   voucherNote: { fontSize: 10, lineHeight: 15, color: colors.muted },
   productTitle: { marginTop: 4, fontSize: 15, lineHeight: 19, fontWeight: '600', letterSpacing: -0.2 },
-  fineDivider: { height: 5, backgroundColor: '#F3F3F5' },
+  fineDivider: PRODUCT_SECTION_DIVIDER,
   deliveryRow: { paddingHorizontal: 16, paddingVertical: 7, minHeight: 49, flexDirection: 'row', alignItems: 'center', gap: 9 },
   infoRow: { paddingHorizontal: 16, paddingVertical: 14, minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 10 },
   rowTitle: { fontSize: 12, lineHeight: 18, fontWeight: '600' },
@@ -792,7 +823,8 @@ const styles = StyleSheet.create({
   guaranteeRow: { minHeight: 40, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 10 },
   selectionThumbs: { flexDirection: 'row', gap: 3 },
   selectionThumb: { width: 27, height: 32, borderRadius: 3 },
-  section: { padding: 16, borderTopWidth: 6, borderTopColor: colors.background },
+  section: { padding: 16, ...PRODUCT_SECTION_BORDER },
+  feedbackSection: { paddingTop: 9, paddingBottom: 10 },
   sectionHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 13 },
   sectionTitle: { fontSize: 15, lineHeight: 22, fontWeight: '600', letterSpacing: -0.2 },
   headingAction: { flexDirection: 'row', alignItems: 'center', minHeight: 36 },
@@ -803,6 +835,16 @@ const styles = StyleSheet.create({
   reviewScore: { fontSize: 15, lineHeight: 20, fontWeight: '600' },
   stars: { flexDirection: 'row', gap: 2 },
   reviewQuote: { flexDirection: 'row', gap: 9, paddingVertical: 6 },
+  feedbackDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginTop: 9 },
+  feedbackRow: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 },
+  feedbackLabel: { fontSize: 13, lineHeight: 18, fontWeight: '600', color: colors.ink },
+  feedbackTags: { flexDirection: 'row', gap: 6, paddingBottom: 2 },
+  feedbackTag: { paddingHorizontal: 7, paddingVertical: 5, borderRadius: 4, backgroundColor: '#F8F2E9' },
+  feedbackTagText: { fontSize: 11, lineHeight: 16, color: '#8A673C' },
+  questionPrompt: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 36, padding: 4, paddingLeft: 9, backgroundColor: '#F3F5F6', borderRadius: 5 },
+  questionPromptDivider: { width: StyleSheet.hairlineWidth, height: 18, backgroundColor: colors.line },
+  questionPromptText: { flex: 1, minWidth: 0, fontSize: 11, lineHeight: 16, color: colors.muted },
+  questionPromptButton: { backgroundColor: '#FFFFFF', borderRadius: 4, minHeight: 28, paddingHorizontal: 13, justifyContent: 'center' },
   reviewAvatar: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blush },
   reviewName: { fontSize: 11, lineHeight: 17, fontWeight: '500' },
   reviewBody: { fontSize: 12, lineHeight: 19, marginTop: 5 },
@@ -838,7 +880,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', gap: 6 },
   shopLinkText: { fontSize: 12, lineHeight: 18, fontWeight: '500', color: colors.ink },
   shopLinkDivider: { height: 20, width: StyleSheet.hairlineWidth, backgroundColor: colors.line },
-  relatedSection: { paddingTop: 17, backgroundColor: colors.background },
+  relatedSection: { paddingTop: 17, backgroundColor: colors.background, ...PRODUCT_SECTION_BORDER },
   relatedHeading: { marginHorizontal: 16, marginBottom: 13, gap: 2 },
   relatedRail: { paddingHorizontal: 16, gap: 10, paddingBottom: 8 },
   notice: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, paddingLeft: 14, backgroundColor: colors.blush },

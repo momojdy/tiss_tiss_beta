@@ -1147,7 +1147,7 @@ test('compact first viewport puts delivery and guarantees above any group offer'
   const group = pdp.indexOf('{groupOffer ? <PreviewWalletGroupSection', guarantees);
   const options = pdp.indexOf('accessibilityLabel="Choose options and quantity"', group);
   assert.ok(intro >= 0 && divider > intro && delivery > divider && guarantees > delivery && group > guarantees && options > group);
-  assert.match(pdp, /fineDivider: \{ height: 5, backgroundColor: '#F3F3F5'/);
+  assert.match(pdp, /fineDivider: PRODUCT_SECTION_DIVIDER/);
   assert.match(pdp, /deliveryRow: \{ paddingHorizontal: 16, paddingVertical: 7, minHeight: 49/);
   assert.match(pdp, /guaranteeRow: \{ minHeight: 40/);
   const formula = pdp.match(/const heroHeight = ([^;]+);/)[1];
@@ -1316,4 +1316,84 @@ test('design-only commercial safeguards survive removal of consumer-facing proto
   assert.match(sheet, /closeWatchdog\.current = setTimeout\(finish, 350\)/);
   assert.match(pdp, /scrollEnabled=\{!overlayOpen\}/);
   assert.match(search, /strokeWidth=\{1\.4\}/);
+});
+
+
+test('product page major sections share one visible full-width separator with hairline internal rows', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const deep = fs.readFileSync(path.join(directory, 'PreviewProductDeepSections.tsx'), 'utf8');
+  assert.match(deep, /PRODUCT_SECTION_DIVIDER = \{height: 7, backgroundColor: '#F0F2F3'\}/);
+  assert.match(deep, /PRODUCT_SECTION_BORDER = \{borderTopWidth: PRODUCT_SECTION_DIVIDER\.height, borderTopColor: PRODUCT_SECTION_DIVIDER\.backgroundColor\}/);
+  assert.match(pdp, /fineDivider: PRODUCT_SECTION_DIVIDER/);
+  assert.match(pdp, /section: \{ padding: 16, \.\.\.PRODUCT_SECTION_BORDER \}/);
+  assert.match(pdp, /relatedSection: \{[^}]*\.\.\.PRODUCT_SECTION_BORDER/);
+  assert.match(deep, /recommendations: \{backgroundColor: colors\.surface, \.\.\.PRODUCT_SECTION_BORDER/);
+  assert.match(deep, /sizing: \{backgroundColor: colors\.surface, \.\.\.PRODUCT_SECTION_BORDER/);
+  assert.match(pdp, /recordSection\('reviews', event\)\} style=\{\[styles\.section, styles\.feedbackSection\]\}/);
+  assert.match(pdp, /recordSection\('shop', event\)\} style=\{\[styles\.section, styles\.shopSection\]\}/);
+  assert.match(pdp, /recordSection\('details', event\)\} style=\{styles\.section\}/);
+  assert.match(pdp, /recordSection\('recommended', event\)\} style=\{styles\.relatedSection\}/);
+  assert.match(pdp, /groupOffer \? styles\.fineDivider : styles\.insetDivider/);
+  assert.match(pdp, /\{groupOffer \? <View style=\{styles\.fineDivider\} \/> : null\}/);
+  assert.match(pdp, /feedbackDivider: \{ height: StyleSheet\.hairlineWidth/);
+  assert.match(pdp, /insetDivider: \{ marginHorizontal: 16, height: StyleSheet\.hairlineWidth/);
+});
+
+test('shop feedback and buyer questions have compact direct entry points before seller identity', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const sheet = fs.readFileSync(path.join(directory, 'PreviewProductDisclosureSheet.tsx'), 'utf8');
+  const feedback = pdp.split("recordSection('reviews', event)")[1].split("recordSection('shop', event)")[0];
+  assert.doesNotMatch(feedback, /SectionHeading|What shoppers think|title="Reviews"/);
+  assert.ok(feedback.indexOf('preview-product-review-summary') < feedback.indexOf('preview-product-shop-feedback'));
+  assert.ok(feedback.indexOf('preview-product-shop-feedback') < feedback.indexOf('preview-product-questions'));
+  assert.match(feedback, /onPress=\{\(\) => openShopFeedback\(tag\)\}/);
+  assert.match(feedback, /onPress=\{\(\) => setSheet\('questions'\)\}/);
+  assert.match(feedback, /testID="preview-product-ask-buyers"/);
+  assert.match(pdp, /const questionCount = 1 \+ reviewState\.questions\.length/);
+  assert.match(pdp, /initialShopFeedbackTag=\{shopFeedbackTag\} onContactShop=\{\(\) => setSheet\('support'\)\}/);
+  assert.match(sheet, /value === 'shopFeedback' \|\| value === 'questions'/);
+  assert.match(sheet, /const questionPage = page === 'questions' \|\| \(kind === 'questions' && page === 'main'\)/);
+  assert.match(sheet, /useState<ShopFeedbackTag \| null>\(initialShopFeedbackTag\)/);
+  assert.match(sheet, /shopFeedbackForTag\(shopTag\)\.map/);
+  assert.match(sheet, /testID="preview-questions-contact-shop"[\s\S]*?dismiss\(onContactShop\)/);
+  assert.match(sheet, /No messages are sent/);
+  assert.match(sheet, /closeWatchdog\.current = setTimeout\(finish, 350\)/);
+});
+
+test('shop feedback fixture counts are derived from distinct records and filters', () => {
+  const model = load('previewProductDisclosureModel');
+  const all = model.shopFeedbackForTag(null);
+  assert.equal(all.length, 4);
+  assert.equal(new Set(all.map(row => row.id)).size, all.length);
+  for (const tag of model.SHOP_FEEDBACK_TAGS) {
+    const filtered = model.shopFeedbackForTag(tag);
+    assert.equal(filtered.length, 2);
+    assert.ok(filtered.every(row => row.tags.includes(tag)));
+  }
+  assert.equal(model.shopFeedbackForTag(null).length, 4);
+  assert.ok(model.INITIAL_BUYER_QUESTION.question.length > 0);
+  assert.ok(model.INITIAL_BUYER_QUESTION.answer.length > 0);
+});
+
+test('buyer question composer appends local questions, rejects blank posts and keeps review comments separate', () => {
+  const sheet = fs.readFileSync(path.join(directory, 'PreviewProductDisclosureSheet.tsx'), 'utf8');
+  const code = sheet.slice(sheet.indexOf('  const submit ='), sheet.indexOf('  const title ='));
+  const submit = new Function('message', 'questionPage', 'reviewId', 'onReviewState', 'setMessage', 'Keyboard', code + '; submit();');
+  let state = {votes: {r1:'up'}, comments: {r1:['Existing comment']}, questions: []};
+  let resets = 0, dismissals = 0;
+  const run = (message, questionPage) => submit(message, questionPage, 'r1',
+    update => {state = update(state);}, value => {assert.equal(value, ''); resets++;}, {dismiss: () => dismissals++});
+  run('  ', true);
+  assert.equal(resets, 0);
+  assert.equal(state.questions.length, 0);
+  run('  Is it waterproof?  ', true);
+  run('How long is it?', true);
+  assert.deepEqual(state.questions, ['Is it waterproof?', 'How long is it?']);
+  assert.deepEqual(state.comments.r1, ['Existing comment']);
+  run('Useful feedback', false);
+  assert.deepEqual(state.comments.r1, ['Existing comment', 'Useful feedback']);
+  assert.equal(state.questions.length, 2);
+  assert.equal(state.votes.r1, 'up');
+  assert.equal(resets, 3);
+  assert.equal(dismissals, 3);
 });

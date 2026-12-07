@@ -41,3 +41,18 @@ export function saveDemoAddress(state: DemoDelivery, row: DemoAddress): DemoDeli
   return {addresses: exists ? state.addresses.map(address => address.id === cleaned.id ? cleaned : address) : [...state.addresses, cleaned],
     selectedId: exists ? state.selectedId ?? cleaned.id : cleaned.id};
 }
+
+
+// Design-only shop feedback, separate from the current item's customer ratings.
+export const SHOP_FEEDBACK_TAGS = ['Repeat buyers', 'Great quality', 'Fast delivery'] as const;
+export type ShopFeedbackTag = typeof SHOP_FEEDBACK_TAGS[number];
+export const SHOP_FEEDBACK: readonly {id: string; name: string; rating: number; body: string; tags: readonly ShopFeedbackTag[]}[] = [
+  {id: 'shop-1', name: 'l**8', rating: 5, body: 'I have ordered here before. Everything was well packed and arrived quickly.', tags: ['Repeat buyers', 'Fast delivery']},
+  {id: 'shop-2', name: 'm**2', rating: 5, body: 'Very good quality. I would order from this shop again.', tags: ['Great quality']},
+  {id: 'shop-3', name: 'c**6', rating: 5, body: 'Another good purchase. Happy with the quality.', tags: ['Repeat buyers', 'Great quality']},
+  {id: 'shop-4', name: 'r**4', rating: 4, body: 'My order was dispatched promptly and arrived in good condition.', tags: ['Fast delivery']},
+];
+export function shopFeedbackForTag(tag: ShopFeedbackTag | null) {
+  return tag ? SHOP_FEEDBACK.filter(row => row.tags.includes(tag)) : SHOP_FEEDBACK;
+}
+export const INITIAL_BUYER_QUESTION = {question: 'Does it look like the pictures?', answer: 'It looks like the product photos.'};

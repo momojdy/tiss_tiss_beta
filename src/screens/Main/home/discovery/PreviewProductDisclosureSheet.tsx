@@ -3,10 +3,10 @@ import {Animated, Easing, Keyboard, KeyboardAvoidingView, PanResponder, Platform
 import {Feather} from '@expo/vector-icons';
 import {colors, PreviewImage} from './PreviewPrimitives';
 import {formatPreviewPrice, type PreviewProduct, type PreviewSelection} from './previewTypes';
-import {DEMO_SHIPPING_ORIGIN, chosenDemoAddress, demoShipping, disclosureQuote, removeDemoAddress, saveDemoAddress, type DemoAddress, type DemoDelivery, type DemoDiscount} from './previewProductDisclosureModel';
+import {SHOP_FEEDBACK_TAGS, SHOP_FEEDBACK, shopFeedbackForTag, type ShopFeedbackTag, INITIAL_BUYER_QUESTION, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, demoShipping, disclosureQuote, removeDemoAddress, saveDemoAddress, type DemoAddress, type DemoDelivery, type DemoDiscount} from './previewProductDisclosureModel';
 
-export type DisclosureKind = 'coupon' | 'delivery' | 'guarantees' | 'reviews';
-export const isDisclosure = (value: string | null): value is DisclosureKind => value === 'coupon' || value === 'delivery' || value === 'guarantees' || value === 'reviews';
+export type DisclosureKind = 'coupon' | 'delivery' | 'guarantees' | 'reviews' | 'shopFeedback' | 'questions';
+export const isDisclosure = (value: string | null): value is DisclosureKind => value === 'coupon' || value === 'delivery' || value === 'guarantees' || value === 'reviews' || value === 'shopFeedback' || value === 'questions';
 type ReviewState = {votes: Record<string, 'up' | 'down'>; comments: Record<string, string[]>; questions: string[]};
 export const EMPTY_REVIEWS: ReviewState = {votes: {}, comments: {}, questions: []};
 type Page = 'main' | 'manage' | 'address' | 'photo' | 'comments' | 'questions';
@@ -28,13 +28,16 @@ function Primary({label, onPress, disabled, testID}: {label: string; onPress: ()
 const money = (cents: number) => formatPreviewPrice(cents / 100);
 
 /** In-route overlay. The host's single native modal and product scroll stay mounted. */
-export function PreviewProductDisclosureSheet({kind, product, selection, discount, onDiscount, delivery, onDelivery, reviewState, onReviewState, height, bottomInset, reducedMotion, onClose, registerBack, renderDock}: {
+export function PreviewProductDisclosureSheet({kind, product, selection, discount, onDiscount, delivery, onDelivery, reviewState, onReviewState, height, bottomInset, reducedMotion, initialShopFeedbackTag = null, onContactShop, onClose, registerBack, renderDock}: {
   kind: DisclosureKind; product: PreviewProduct; selection: PreviewSelection; discount: DemoDiscount; onDiscount: (value: DemoDiscount) => void;
   delivery: DemoDelivery; onDelivery: (value: DemoDelivery) => void; reviewState: ReviewState; onReviewState: React.Dispatch<React.SetStateAction<ReviewState>>;
   height: number; bottomInset: number; reducedMotion: boolean; onClose: () => void; registerBack: (handler: (() => void) | null) => void;
+  initialShopFeedbackTag?: ShopFeedbackTag | null; onContactShop?: () => void;
   renderDock: (perform: (action: () => void) => void) => React.ReactNode;
 }) {
   const [page, setPage] = useState<Page>('main');
+  const [shopTag, setShopTag] = useState<ShopFeedbackTag | null>(initialShopFeedbackTag);
+  const questionPage = page === 'questions' || (kind === 'questions' && page === 'main');
   const scrollOffsets = useRef<Partial<Record<Page, number>>>({});
   const pageOffset = useMemo(() => ({x: 0, y: scrollOffsets.current[page] ?? 0}), [page]);
   const [draft, setDraft] = useState(delivery);
@@ -54,7 +57,7 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
   const address = chosenDemoAddress(draft);
   const shipping = demoShipping(address);
   const valid = !!edit && !!edit.name.trim() && !!edit.region.trim() && !!edit.line.trim();
-  const panelHeight = Math.max(180, Math.round(height * (kind === 'reviews' ? 0.91 : kind === 'delivery' ? 0.80 : kind === 'coupon' ? 0.82 : 0.70)));
+  const panelHeight = Math.max(180, Math.round(height * (kind === 'reviews' || kind === 'shopFeedback' ? 0.91 : kind === 'questions' ? 0.76 : kind === 'delivery' ? 0.80 : kind === 'coupon' ? 0.82 : 0.70)));
   const progress = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
   const closing = useRef(false);
   const mounted = useRef(true);
@@ -144,10 +147,10 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
   });
   const submit = () => {
     const value = message.trim(); if (!value) return;
-    onReviewState(current => page === 'questions' ? {...current, questions: [...current.questions, value]} : {...current, comments: {...current.comments, [reviewId]: [...(current.comments[reviewId] || []), value]}});
+    onReviewState(current => questionPage ? {...current, questions: [...current.questions, value]} : {...current, comments: {...current.comments, [reviewId]: [...(current.comments[reviewId] || []), value]}});
     setMessage(''); Keyboard.dismiss();
   };
-  const title = page === 'manage' ? 'Manage addresses' : page === 'address' ? 'Address' : page === 'photo' ? 'Review photo' : page === 'comments' ? 'Comments' : page === 'questions' ? 'Ask buyers' : kind === 'coupon' ? 'Price breakdown' : kind === 'delivery' ? 'Delivery' : kind === 'guarantees' ? 'Service guarantees' : 'Reviews';
+  const title = page === 'manage' ? 'Manage addresses' : page === 'address' ? 'Address' : page === 'photo' ? 'Review photo' : page === 'comments' ? 'Comments' : questionPage ? 'Ask buyers' : kind === 'shopFeedback' ? 'Shop feedback' : kind === 'coupon' ? 'Price breakdown' : kind === 'delivery' ? 'Delivery' : kind === 'guarantees' ? 'Service guarantees' : 'Reviews';
   const visible = REVIEWS.filter(row => filter === 'All' ? row.id !== 'r3' || hidden : filter === 'With photos' ? row.photos.length > 0 : filter === 'Positive' ? row.stars >= 4 : row.stars < 4);
   const ordered = latest ? visible : [...visible].sort((a,b) => b.helpful-a.helpful);
   const dock = page === 'main' && (kind === 'coupon' || kind === 'reviews');
@@ -218,15 +221,29 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
           </>:null}
           {page==='photo'?<><PreviewImage source={product.images[photo]} contentFit="contain" style={{width:'100%',aspectRatio:0.85}}/></>:null}
           {page==='comments'?<><C style={s.medium}>Feedback</C><C>{REVIEWS.find(row=>row.id===reviewId)?.body}</C>{(reviewState.comments[reviewId]||[]).map((value,index)=><View key={index} style={s.field}><C style={s.small}>You</C><C>{value}</C></View>)}</>:null}
-          {page==='questions'?<><C style={s.heading}>Buyer questions</C><C style={s.medium}>Does it look like the pictures?</C><C style={s.small}>It looks like the product photos.</C>{reviewState.questions.map((value,index)=><View key={index} style={s.field}><C style={s.small}>You</C><C>{value}</C><C style={s.small}>Awaiting reply</C></View>)}<C style={s.foot}>No real buyers are contacted.</C></>:null}
+          {kind === 'shopFeedback' && page === 'main' ? <>
+            <View style={s.row}><C style={s.heading}>{product.sellerName}</C><C style={s.small}>{SHOP_FEEDBACK.length} ratings</C></View>
+            <View style={[s.filters, {marginVertical: 10}]}>
+              {[null, ...SHOP_FEEDBACK_TAGS].map(tag => <Pressable key={tag ?? 'all'} accessibilityRole="button" accessibilityState={{selected: shopTag === tag}}
+                onPress={() => setShopTag(tag)} style={[s.filter, shopTag === tag && s.selected]}>
+                <C style={shopTag === tag ? s.accent : s.small}>{tag ?? 'All'} {shopFeedbackForTag(tag).length}</C>
+              </Pressable>)}
+            </View>
+            {shopFeedbackForTag(shopTag).map(row => <View key={row.id} style={s.review}>
+              <View style={s.avatar}><Feather name="user" size={19} color={colors.accent}/></View>
+              <View style={s.grow}><View style={s.row}><C style={s.medium}>{row.name}</C><C style={s.small}>{row.rating.toFixed(1)} / 5</C></View><C style={s.reviewText}>{row.body}</C></View>
+            </View>)}
+          </> : null}
+          {questionPage?<><C style={s.medium}>{INITIAL_BUYER_QUESTION.question}</C><C style={s.small}>{INITIAL_BUYER_QUESTION.answer}</C>{reviewState.questions.map((value,index)=><View key={index} style={s.field}><C style={s.small}>You</C><C>{value}</C><C style={s.small}>Awaiting reply</C></View>)}<C style={s.foot}>No messages are sent.</C>{onContactShop ? <Action testID="preview-questions-contact-shop" icon="message-circle" label="Contact shop" tint onPress={() => dismiss(onContactShop)}/> : null}</>:null}
         </ScrollView>
         {kind === 'reviews' && page === 'main' ? <Pressable testID="preview-review-floating-questions" accessibilityRole="button" accessibilityLabel="Ask buyers" onPress={() => setPage('questions')} style={s.askFloat}><Feather name="message-circle" size={19} color={colors.accent}/></Pressable> : null}
         </View>
         {dock?renderDock(action=>dismiss(action)):<View style={[s.footer,{paddingBottom:Math.max(bottomInset,10)}]}>
           {page==='address'?<Primary testID="preview-delivery-save-address" label="Save address" disabled={!valid} onPress={()=>{if(edit&&valid){setDraft(current=>saveDemoAddress(current,edit));Keyboard.dismiss();setEdit(null);setPage(editorReturn);}}}/>
-            :page==='comments'||page==='questions'?<View style={s.row}><TextInput accessibilityLabel="Message" value={message} onChangeText={setMessage} maxLength={240} placeholder="Write a message" style={[s.input,s.grow]}/><Action label="Post" tint onPress={submit}/></View>
+            :page==='comments'||questionPage?<View style={s.row}><TextInput testID="preview-question-message" accessibilityLabel={questionPage ? 'Your question' : 'Message'} value={message} onChangeText={setMessage} maxLength={240} placeholder={questionPage ? "Ask a question" : "Write a message"} style={[s.input,s.grow]}/><Action testID="preview-question-submit" label="Post" tint onPress={submit}/></View>
             :page!=='main'?<Primary label="Done" onPress={back}/>
             :kind==='delivery'?<Primary testID="preview-delivery-confirm" label="Confirm" disabled={!address} onPress={()=>{if(address){onDelivery(draft);dismiss();}}}/>
+            :kind==='shopFeedback'?<Primary label="Done" onPress={close}/>
             :<Primary testID="preview-guarantees-confirm" label="Got it" onPress={close}/>}
         </View>}
       </Animated.View>

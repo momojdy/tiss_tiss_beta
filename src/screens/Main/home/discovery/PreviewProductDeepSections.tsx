@@ -5,6 +5,10 @@ import Svg, {Path} from 'react-native-svg';
 import {PreviewImage, colors} from './PreviewPrimitives';
 import {formatPreviewPrice, type PreviewProduct} from './previewTypes';
 
+// One compact, full-width section rhythm for the product page and its deep sections.
+export const PRODUCT_SECTION_DIVIDER = {height: 7, backgroundColor: '#F0F2F3'} as const;
+export const PRODUCT_SECTION_BORDER = {borderTopWidth: PRODUCT_SECTION_DIVIDER.height, borderTopColor: PRODUCT_SECTION_DIVIDER.backgroundColor} as const;
+
 type ShopTab = 'featured' | 'popular' | 'rated' | 'all';
 type Fit = 'Fitted' | 'Slim' | 'Regular' | 'Relaxed' | 'Oversized';
 type SizeOption = PreviewProduct['options'][number];
@@ -208,9 +212,9 @@ export function PreviewSizeAssistant({product, option, selectedSize, onChooseSiz
 }
 
 const styles = StyleSheet.create({
-  recommendations: {backgroundColor: colors.surface, borderTopWidth: 6, borderTopColor: colors.background,
+  recommendations: {backgroundColor: colors.surface, ...PRODUCT_SECTION_BORDER,
     paddingTop: 0, paddingHorizontal: 16, paddingBottom: 14},
-  sizing: {backgroundColor: colors.surface, borderTopWidth: 6, borderTopColor: colors.background,
+  sizing: {backgroundColor: colors.surface, ...PRODUCT_SECTION_BORDER,
     paddingHorizontal: 16, paddingTop: 18, paddingBottom: 17},
   titleRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 9, minHeight: 36},
   title: {fontSize: 16, lineHeight: 22, fontWeight: '600', color: colors.ink},
