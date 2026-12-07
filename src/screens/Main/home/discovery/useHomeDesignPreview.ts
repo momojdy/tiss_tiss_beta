@@ -47,6 +47,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const joinedGroupRef = useRef<PreviewGroupJoin[]>([]);
   const [selections, setSelections] = useState<Record<string, PreviewSelection>>({});
   const [history, setHistory] = useState<string[]>([]);
+  const [recentProductIds,setRecentProductIds]=useState<string[]>([]);
   const [feedFilters, setFeedFilters] = useState<PreviewFeedFilters>({});
   const [toast, setToast] = useState('');
   const sequence = useRef(0);
@@ -55,7 +56,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   useLayoutEffect(() => {
     if (previousScope.current === scope) return;
     previousScope.current = scope;
-    setRoutes([]); setFavorites([]); setFavoriteCollections({}); setPendingFavorite(null); setCollectionNames(['Saved finds', 'Gift ideas']); setFollowedSellerIds([]); setCart([]); setJoinedGroups([]); joinedGroupRef.current = []; setSelections({}); setHistory([]); setToast(''); setFeedFilters({});
+    setRoutes([]); setFavorites([]); setFavoriteCollections({}); setPendingFavorite(null); setCollectionNames(['Saved finds', 'Gift ideas']); setFollowedSellerIds([]); setCart([]); setJoinedGroups([]); joinedGroupRef.current = []; setSelections({}); setHistory([]); setRecentProductIds([]); setToast(''); setFeedFilters({});
     setAddressBook(DEMO_DELIVERY); setPickupSelections({}); setDeliveryConfirmed(false);
     setChatSession(createPreviewChatSession());
     setWishSession(createWishSession());
@@ -63,6 +64,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   }, [scope]);
 
   const push = useCallback((route: NewRoute) => {
+    if(route.type==='product'&&getPreviewProduct(route.productId))setRecentProductIds(previous=>[route.productId,...previous.filter(id=>id!==route.productId)].slice(0,40));
     const key = `preview-route-${++sequence.current}`;
     setRoutes(previous => [...previous, { ...route, key } as PreviewRoute]);
   }, []);
@@ -198,14 +200,14 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const quantity = useCallback((key: string, value: number) => setCart(previous => changePreviewQuantity(previous, key, value)), []);
   const remove = useCallback((key: string) => setCart(previous => previous.filter(line => line.key !== key)), []);
   const finish = useCallback(() => { setRoutes([]); setToast('Preview complete · No order was placed'); }, []);
-  const toggleEnabled = useCallback(() => { close(); setChatSession(createPreviewChatSession()); setWishSession(createWishSession()); setPendingFavorite(null); setEnabled(value => !value); }, [close]);
+  const toggleEnabled = useCallback(() => { close(); setChatSession(createPreviewChatSession()); setWishSession(createWishSession()); setRecentProductIds([]); setPendingFavorite(null); setEnabled(value => !value); }, [close]);
 
   return { enabled, toggleEnabled, routes, wishSession,wishContext,updateWishes,openWishlists,openSavedProducts,createWishCollection,addWishMember,removeWishMember,chatSession, updateChat, updateChatGlobal, favorites, favoriteCollections, pendingFavorite, collectionNames, assignFavoriteCollection, dismissFavoriteChooser, followedSellerIds, cart, joinedGroups,
     deliveryConfirmed, confirmDelivery, deliveryFor: (id: string) => {
       const product = getPreviewProduct(id);
       return product ? deliveryForDemoProduct(addressBook, product, pickupSelections[id]) : chooseDemoDelivery(addressBook);
     },
-    previewCommitmentsUsdCents: joinedGroups.reduce((sum, join) => sum + join.requiredUsdCents, 0), previewJoinGroup, history, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
+    previewCommitmentsUsdCents: joinedGroups.reduce((sum, join) => sum + join.requiredUsdCents, 0), previewJoinGroup, history, recentProductIds, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
     openProduct, openGroupProduct, discover, compareOffers, openShop, openShopProducts, search, searchResults, category, openLive, openCart, openChat, openShopChat, story, toggleFavorite, toggleFollow, select, add, buy,
     confirmPurchase, checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),
     selectionFor: (id: string, routeKey?: string) => {
