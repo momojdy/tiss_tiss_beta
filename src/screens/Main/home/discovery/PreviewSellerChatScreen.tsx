@@ -1,19 +1,23 @@
 import React, {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
 import {AccessibilityInfo, ActivityIndicator, Animated, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions} from 'react-native';
 import {Feather, Ionicons} from '@expo/vector-icons';
-import Svg, {Path} from 'react-native-svg';
+import Svg, {Circle,Path} from 'react-native-svg';
+import {FloatingQuickMenuButton} from '../../../../shared/quickMenu/FloatingQuickMenuButton';
+import type {QuickMenuAction} from '../../../../shared/quickMenu/menuContract';
+import {PreviewChatQuickMenu,type ChatQuickMenuPage} from './PreviewChatQuickMenu';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {PreviewImage, colors} from './PreviewPrimitives';
 import {formatPreviewPrice, initialPreviewSelection, type PreviewProduct, type PreviewSelection} from './previewTypes';
 import {getPreviewProduct} from './previewCatalog';
 import {normalizePreviewSelection} from './previewState';
 import {usePreviewOverlayBack} from './PreviewNavigationContext';
-import {ChatHeader, ChatIcon, ChatOverflowButton, ChatMerchantMark, ChatStars, PreviewChatSubscreen, merchantChatRating, type ChatPage, type ChatViewState} from './PreviewSellerChatSettings';
+import {ChatHeader, ChatIcon, ChatMerchantMark, ChatStars, PreviewChatSubscreen, merchantChatRating, type ChatPage, type ChatViewState} from './PreviewSellerChatSettings';
 import {advancePreviewChatReplies, createPreviewChatSession, getPreviewChatThread, nextPreviewChatReply, updatePreviewChatGlobal, updatePreviewChatSession, type PreviewChatAction, type PreviewChatGlobalAction, type PreviewChatSession} from './previewSellerChatModel';
 
 type Props = {
   product:PreviewProduct; context?:'product'|'shop'; active?:boolean; following?:boolean;
   onBack:()=>void; onShop:(sellerId:string)=>void; onProduct:(productId:string)=>void;
+  onExitHome?:()=>void; onOpenSaved?:()=>void; onOpenSellerChat?:(sellerId:string)=>void;
   session?:PreviewChatSession; onAction?:(sellerId:string,action:PreviewChatAction)=>void; onGlobal?:(action:PreviewChatGlobalAction)=>void;
   selectionFor?:(id:string)=>PreviewSelection; onSelect?:(id:string,value:PreviewSelection)=>void;
   onBuy?:(id:string,value:PreviewSelection)=>void;
@@ -96,7 +100,7 @@ function ComposerActionPanel({onOpen,page,onPage}:{
 /** Extension of the existing General design-preview chat route only. Every message,
  * rating, attachment and preference is fictional and scoped to the preview session. */
 export function PreviewSellerChatScreen({product,context='product',active=true,following=false,onBack,onShop,onProduct,
-  session:sharedSession,onAction:sharedAction,onGlobal:sharedGlobal,selectionFor,onSelect,onBuy}:Props) {
+  session:sharedSession,onAction:sharedAction,onGlobal:sharedGlobal,selectionFor,onSelect,onBuy,onExitHome,onOpenSaved,onOpenSellerChat}:Props) {
   const insets=useSafeAreaInsets();
   const {height}=useWindowDimensions();
   const [localSession,setLocalSession]=useState(createPreviewChatSession);
@@ -128,6 +132,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
   const closingRef=useRef<number|null>(null);
   const [dialog,setDialog]=useState<'announcement'|'clear'|null>(null);
   const [optionSheet,setOptionSheet]=useState<OptionSheet|null>(null);
+  const [quickMenu,setQuickMenu]=useState<ChatQuickMenuPage|null>(null);
   const [viewState,setViewState]=useState<ChatViewState>('ready');
   const [reducedMotion,setReducedMotion]=useState(false);
   const [banner,setBanner]=useState('');
@@ -190,6 +195,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
     closingRef.current=null;setClosing(null);setLayers([]);setBanner('');setDialog(null);
   };
   const handleBack=()=>{
+    if(quickMenu){setQuickMenu(quickMenu==='menu'?null:'menu');return true;}
     if(closingRef.current!==null)return true;
     if(dialog){dismissDialog();return true;}
     if(optionSheet){setOptionSheet(null);return true;}
@@ -247,8 +253,19 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
     if(intent==='buy'){if(onBuy)onBuy(item.id,normalized);else onProduct(item.id);}
     else setNotice('Sample selection updated');
   };
+  const activateQuickAction=(key:QuickMenuAction)=>{
+    if(key==='home'&&onExitHome){setQuickMenu(null);onExitHome();return;}
+    if(key==='saved'&&onOpenSaved){setQuickMenu(null);onOpenSaved();return;}
+    if(key==='help'||key==='orders'){setQuickMenu(null);openPage(key==='help'?'selfService':'orders');return;}
+    setQuickMenu(key);
+  };
+  const openQuickSeller=(sellerId:string)=>{
+    setQuickMenu(null);
+    if(sellerId===product.sellerId){returnToThread();jumpLatest();}
+    else onOpenSellerChat?.(sellerId);
+  };
   const canCompose=!thread.blocked&&viewState==='ready';
-  const layerVisible=layers.length>0||dialog!==null||optionSheet!==null;
+  const layerVisible=layers.length>0||dialog!==null||optionSheet!==null||quickMenu!==null;
   const regular=!panel&&!keyboardOpen;
   const messages=thread.messages;
   const serviceShortcuts=regular&&(messages.length>0||context==='shop');
@@ -257,16 +274,18 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
   return <View style={s.screen} testID="preview-seller-chat-screen">
     <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':'height'} style={s.screen}
       accessibilityElementsHidden={layerVisible} importantForAccessibility={layerVisible?'no-hide-descendants':'auto'} pointerEvents={layerVisible?'none':'auto'}>
-      <ChatHeader title={product.sellerName} subtitle={<ChatStars rating={rating} size={12}/>} onBack={back}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Visit seller shop" testID="preview-chat-open-shop" onPress={()=>{closeInputs();onShop(product.sellerId);}} style={s.iconButton}>
+      <ChatHeader title={product.sellerName} subtitle={<ChatStars rating={rating} size={12}/>} onBack={back}
+        onTitlePress={()=>{closeInputs();onShop(product.sellerId);}} trailingSpace={52}>
+        <Pressable testID="preview-chat-info" accessibilityRole="button" accessibilityLabel="Conversation settings"
+          accessibilityHint="Long press for design state previews" onPress={()=>openPage('info')} onLongPress={()=>openPage('states')}
+          style={s.iconButton} hitSlop={3}>
           <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.ink}
             strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round"
             accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Path d="M3 9l2-5h14l2 5v2c0 1.7-1.3 3-3 3-1.4 0-2.5-.8-3-2-.5 1.2-1.6 2-3 2s-2.5-.8-3-2c-.5 1.2-1.6 2-3 2-1.7 0-3-1.3-3-3V9zm0 0h18M5 14v7h14v-7m-10 7v-5h6v5"/>
+            <Circle cx={12} cy={12} r={3}/>
+            <Path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09A1.65 1.65 0 0 0 19.4 15Z"/>
           </Svg>
         </Pressable>
-        <ChatOverflowButton label="Conversation information" testID="preview-chat-info" width={36}
-          onPress={()=>openPage('info')} onLongPress={()=>openPage('states')}/>
       </ChatHeader>
       <Text style={s.demo}>{context === 'shop' ? 'SHOP SUPPORT' : 'PRODUCT INQUIRY'} · Design preview</Text>
       <View style={s.timeline}>
@@ -334,15 +353,21 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
       </View>
       {panel?<View style={{paddingBottom:Math.max(8,insets.bottom)}}><ComposerActionPanel onOpen={openPage} page={panelPage} onPage={setPanelPage}/></View>:null}
     </KeyboardAvoidingView>
-    {layers.map((layer,index)=><ChatLayer key={layer.id} layer={layer} active={index===layers.length-1&&!dialog&&!optionSheet} closing={closing===layer.id} onExited={exitLayer} reducedMotion={reducedMotion}>
+    {layers.map((layer,index)=><ChatLayer key={layer.id} layer={layer} active={index===layers.length-1&&!dialog&&!optionSheet&&!quickMenu} closing={closing===layer.id} onExited={exitLayer} reducedMotion={reducedMotion}>
       <PreviewChatSubscreen page={layer.page} product={product} session={session} following={following} onBack={back} onOpen={openPage}
         onClear={()=>setDialog('clear')} onAction={action} onGlobal={global} onJump={jumpMessage} onSendProduct={sendProduct} onSendSample={sendSample}
         onCompose={compose} onState={state=>{returnToThread();setViewState(state);}}/>
     </ChatLayer>)}
-    {banner&&top&&!dialog&&!optionSheet&&active?<View style={[s.banner,{top:insets.top+4}]}><ChatMerchantMark name={product.sellerName} size={40}/>
+    {banner&&top&&!dialog&&!optionSheet&&!quickMenu&&active?<View style={[s.banner,{top:insets.top+52}]}><ChatMerchantMark name={product.sellerName} size={40}/>
       <View style={s.bannerCopy}><Text numberOfLines={1} style={s.productTitle}>{product.sellerName} · Sample</Text><Text numberOfLines={2} style={s.bubbleText}>{banner}</Text></View>
       <Pressable accessibilityRole="button" accessibilityLabel="Reply to sample notification" onPress={()=>{returnToThread();jumpLatest();}} style={s.retry}><Text style={s.secondaryText}>Reply</Text></Pressable>
     </View>:null}
+    {active&&!quickMenu&&!dialog&&!optionSheet&&closing===null?<FloatingQuickMenuButton
+      testID="preview-chat-quick-menu" label="Open Wantiss quick menu" top={insets.top+3} right={9}
+      background="rgba(255,255,255,0.96)" color={colors.accent}
+      onPress={()=>{closeInputs();setQuickMenu('menu');}}/>:null}
+    {quickMenu&&active?<PreviewChatQuickMenu page={quickMenu} session={session} sellerId={product.sellerId} reducedMotion={reducedMotion}
+      onAction={activateQuickAction} onSeller={openQuickSeller} onBack={()=>setQuickMenu('menu')} onClose={()=>setQuickMenu(null)}/>:null}
     {dialog?<View accessibilityViewIsModal style={s.overlay}>
       <Pressable accessibilityRole="button" accessibilityLabel="Dismiss dialog" style={StyleSheet.absoluteFill} onPress={dismissDialog}/>
       <View style={s.dialog}>
