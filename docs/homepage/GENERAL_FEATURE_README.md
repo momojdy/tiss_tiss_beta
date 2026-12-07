@@ -413,3 +413,7 @@ Earlier browser category tests timed out on aria-selected for button-role catego
 ### 2026-12-07 — Group-buy Wallet requirement warning color
 
 Founder correction: use the existing Wantiss danger/red color for both the thin-outline wallet icon and "Wantiss wallet funds required" text. Preserve icon dimensions/stroke, font, row placement, wrapping, group participant presentation, pricing, rotation and wallet eligibility. Design-only, no backend changes or deployment.
+
+### 2026-12-07 — Wallet warning color refinement
+
+Founder supersedes the preceding color decision: only the wallet icon is red (colors.danger); the requirement text returns to its original muted color (colors.muted). All other layout and behavior remain unchanged.

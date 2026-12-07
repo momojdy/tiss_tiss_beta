@@ -2229,11 +2229,11 @@ test('category rail exposes button-appropriate pressed state for native and brow
  assert.match(browser,/preview-store-state-offline/);
 });
 
-test('group-buy wallet requirement uses the same red warning color for icon and text',()=>{
+test('group-buy wallet requirement uses red only for the icon and retains muted text',()=>{
  const source=fs.readFileSync(path.join(directory,'PreviewWalletGroupBuy.tsx'),'utf8');
  const row=source.slice(source.indexOf('<View style={s.walletRequirement}>'),source.indexOf('</View>',source.indexOf('<View style={s.walletRequirement}>')));
  assert.match(row,/stroke=\{colors\.danger\}/);
  assert.match(row,/Wantiss wallet funds required/);
- assert.match(source,/walletOnly: \{[^}]*color: colors\.danger/);
+ assert.match(source,/walletOnly: \{[^}]*color: colors\.muted/);
  assert.match(row,/width=\{13\} height=\{13\}[^>]*strokeWidth=\{1\.4\}/);
 });
