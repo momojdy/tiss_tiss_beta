@@ -103,7 +103,7 @@ test('Pinduoduo-inspired groups scroll through all six while keeping Join as uno
 test('group-buy card uses only a faint pink background across its full surface', () => {
   const screen = fs.readFileSync(path.join(directory, 'PreviewWalletGroupBuy.tsx'), 'utf8');
   assert.match(screen, /section: \{borderWidth: Math\.min\(StyleSheet\.hairlineWidth, 0\.5\), borderColor: colors\.line,[\s\S]*?gap: 4, backgroundColor: '#FFF8FC'\}/);
-  assert.match(screen, /borderRadius: 6, marginHorizontal: 16, paddingHorizontal: 12/);
+  assert.match(screen, /borderRadius: 6, marginHorizontal: 16, marginVertical: 6, paddingHorizontal: 12/);
   assert.match(screen, /justifyContent: 'space-between', paddingHorizontal: 4, borderBottomWidth/);
   assert.match(screen, /const GROUP_ROW_HEIGHT = 48/);
   assert.match(screen, /groupRow: \{height: GROUP_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center',[\s\S]*?borderBottomColor: colors\.line, gap: 7\}/);
@@ -1396,4 +1396,32 @@ test('buyer question composer appends local questions, rejects blank posts and k
   assert.equal(state.votes.r1, 'up');
   assert.equal(resets, 3);
   assert.equal(dismissals, 3);
+});
+
+
+test('group card has six dp of outside spacing without changing its content padding or section dividers', () => {
+  const group = fs.readFileSync(path.join(directory, 'PreviewWalletGroupBuy.tsx'), 'utf8');
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  assert.match(group, /borderRadius: 6, marginHorizontal: 16, marginVertical: 6, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8/);
+  assert.match(group, /gap: 4, backgroundColor: '#FFF8FC'/);
+  assert.match(group, /const GROUP_ROW_HEIGHT = 48/);
+  assert.match(pdp, /groupOffer \? styles\.fineDivider : styles\.insetDivider/);
+  assert.match(pdp, /\{groupOffer \? <View style=\{styles\.fineDivider\} \/> : null\}/);
+});
+
+test('buyer questions remain accessible from the product body and both detailed review controls with shared state', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const sheet = fs.readFileSync(path.join(directory, 'PreviewProductDisclosureSheet.tsx'), 'utf8');
+  const body = pdp.split("recordSection('reviews', event)")[1].split("recordSection('shop', event)")[0];
+  assert.match(body, /testID="preview-product-questions"[\s\S]*?onPress=\{\(\) => setSheet\('questions'\)\}/);
+  assert.match(body, /testID="preview-product-ask-buyers"[\s\S]*?onPress=\{\(\) => setSheet\('questions'\)\}/);
+  assert.match(sheet, /testID="preview-review-ask-buyers"[\s\S]*?onPress=\{\(\)=>setPage\('questions'\)\}/);
+  assert.match(sheet, /kind === 'reviews' && page === 'main' \? <Pressable testID="preview-review-floating-questions"[\s\S]*?onPress=\{\(\) => setPage\('questions'\)\}/);
+  assert.match(pdp, /const \[reviewState, setReviewState\] = useState\(EMPTY_REVIEWS\)/);
+  assert.match(pdp, /reviewState=\{reviewState\} onReviewState=\{setReviewState\}/);
+  assert.match(pdp, /const questionCount = 1 \+ reviewState\.questions\.length/);
+  assert.match(sheet, /const questionPage = page === 'questions' \|\| \(kind === 'questions' && page === 'main'\)/);
+  assert.match(sheet, /onReviewState\(current => questionPage \? \{\.\.\.current, questions: \[\.\.\.current\.questions, value\]\}/);
+  assert.match(sheet, /else if \(page !== 'main'\) \{setPage\('main'\); setMessage\(''\);\}/);
+  assert.match(sheet, /else dismiss\(\)/);
 });
