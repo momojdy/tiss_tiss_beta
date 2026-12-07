@@ -39,7 +39,7 @@ function PreviewToast({ model }: { model: HomeDesignPreviewModel }) {
 function Scene({ route, active, model }: { route: PreviewRoute; active: boolean; model: HomeDesignPreviewModel }) {
   const {registerBack: registerRouteBack} = model;
   const registerBack = useCallback((handler: () => boolean) => registerRouteBack(route.key, handler), [registerRouteBack, route.key]);
-  const actions = { onBack: model.pop, onSearch: model.search, onProduct: model.openProduct, onShop: model.openShop, onShopProducts: model.openShopProducts, onGroupProduct: model.openGroupProduct, onCompareOffers: model.compareOffers, onMessage: model.openChat, onExitHome: model.close, onLive: model.openLive, onToggleFavorite: model.toggleFavorite, onCart: model.openCart, onAddToCart: model.add, onBuy: model.buy };
+  const actions = { onBack: model.pop, onSearch: model.search, onProduct: model.openProduct, onShop: model.openShop, onShopProducts: model.openShopProducts, onGroupProduct: model.openGroupProduct, onCompareOffers: model.compareOffers, onMessage: model.openChat, onExitHome: model.close, onLive: model.openLive, onToggleFavorite: model.toggleFavorite, onCart: model.openCart, onSaved: model.openSavedProducts, onAddToCart: model.add, onBuy: model.buy };
   let content: React.ReactNode = null;
   switch (route.type) {
     case 'product': {
@@ -88,7 +88,7 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
     }
     case 'live': content = <PreviewLiveScreen productId={route.productId} onBack={model.pop} onProduct={model.openProduct} />; break;
     case 'story': content = <PreviewStoryScreen storyId={route.storyId} onBack={model.pop} onProduct={model.openProduct} />; break;
-    case 'wishlists': content=<PreviewWishlistScreen model={model} active={active}/>;break;
+    case 'wishlists': content=<PreviewWishlistScreen model={model} active={active} initialPane={route.initialPane}/>;break;
   }
   // Retain each native scroll view and draft while a child route covers it.
   const previewBehindPurchase = !active && model.routes.at(-1)?.type === 'purchase' && model.routes.at(-2)?.key === route.key;
