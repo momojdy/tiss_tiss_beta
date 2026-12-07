@@ -390,7 +390,8 @@ test('Home taps open scoped seller offers while the bottom tab keeps the global 
   assert.match(home, /onShowcasePress=\{preview\.enabled\?\(\)=>preview\.discover\(\)/);
   assert.match(feed, /onPress=\{\(\) => onDiscover\(product\.id\)\} onDiscover=\{\(\) => onDiscover\(product\.id\)\}/);
   assert.match(journey, /mode=\{route\.mode \?\? 'showcase'\}/);
-  assert.match(journey, /onProduct=\{route\.sellerId \? model\.openProduct : model\.compareOffers\}/);
+  assert.match(journey, /<PreviewStorefrontScreen[\s\S]*?onProduct=\{model\.openProduct\}/);
+  assert.match(journey, /<PreviewCatalogScreen[\s\S]*?onProduct=\{model\.compareOffers\}/);
   assert.match(media, /getPreviewImmersiveEntries\(initialProductId, mode, batches\)/);
   assert.match(media, /snapToInterval=\{panorama\.entryHeight\}/);
   assert.match(media, /onEndReached=\{extendFeed\}/);
