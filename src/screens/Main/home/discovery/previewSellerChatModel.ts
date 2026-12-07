@@ -1,8 +1,9 @@
+import type {PreviewSelection} from './previewTypes';
 /** Local, fictional commerce-message state. No storage, networking or real commerce. */
 export type ChatCategory = 'orders' | 'marketing';
 export type PreviewChatMessage =
-  | {id: number; kind: 'text' | 'sample'; from: 'buyer' | 'seller'; text: string}
-  | {id: number; kind: 'product'; from: 'buyer'; productId: string};
+  | {id: number; kind: 'text' | 'sample' | 'recalled'; from: 'buyer' | 'seller'; text: string}
+  | {id: number; kind: 'product'; from: 'buyer'; productId: string; selection?: PreviewSelection};
 export type PreviewShopRating = {afterMessageId:number; requestedAt:number; value:1|2|3|4|5|null};
 export type PreviewChatThread = {
   draft: string;
@@ -28,7 +29,8 @@ export type PreviewChatSession = {
 export type PreviewChatAction =
   | {type: 'draft'; value: string}
   | {type: 'sendText' | 'sendSample'; value: string; now: number}
-  | {type: 'sendProduct'; productId: string; now: number}
+  | {type: 'sendProduct'; productId: string; selection?: PreviewSelection; now: number}
+  | {type: 'recall'; id:number}
   | {type: 'toggle'; key: 'pinned' | 'muted' | 'blocked' | ChatCategory}
   | {type: 'requestShopRating'; now:number}
   | {type: 'rateShop'; value:1|2|3|4|5}
@@ -62,6 +64,11 @@ export function reducePreviewChatThread(thread: PreviewChatThread, action: Previ
     if (!canRatePreviewShop(thread) || !thread.shopRating || thread.shopRating.value!==null || ![1,2,3,4,5].includes(action.value)) return thread;
     return {...thread,shopRating:{...thread.shopRating,value:action.value}};
   }
+  if (action.type === 'recall') {
+    const target=thread.messages.find(message=>message.id===action.id);
+    if(!target||target.from!=='buyer'||target.kind==='recalled')return thread;
+    return {...thread,messages:thread.messages.map(message=>message.id===action.id?{id:message.id,kind:'recalled',from:'buyer',text:'You recalled a message'}:message)};
+  }
   if (action.type === 'toggle') {
     const next = {...thread, [action.key]: !thread[action.key]};
     return action.key === 'blocked' && next.blocked ? {...next, nextReplyAt: null, unread: 0} : next;
@@ -71,7 +78,7 @@ export function reducePreviewChatThread(thread: PreviewChatThread, action: Previ
   let message: PreviewChatMessage;
   if (action.type === 'sendProduct') {
     if (!action.productId) return thread;
-    message = {id, kind: 'product', from: 'buyer', productId: action.productId};
+    message = {id, kind: 'product', from: 'buyer', productId: action.productId,...(action.selection?{selection:{...action.selection,options:{...action.selection.options}}}:{})};
   } else {
     const text = action.value.trim().slice(0, 400);
     if (!text || (action.type === 'sendText' && thread.draft.trim() !== text)) return thread;
