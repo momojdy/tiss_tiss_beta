@@ -46,7 +46,7 @@ export type PreviewRoute =
   | { key: string; type: 'chat'; productId: string; context?: 'product' | 'shop' }
   | { key: string; type: 'live'; productId: string }
   | { key: string; type: 'story'; storyId: string }
-  | { key: string; type: 'wishlists' };
+  | { key: string; type: 'wishlists'; initialPane?: 'saved' };
 
 export type PreviewProductActions = {
   onBack: () => void;
@@ -61,6 +61,7 @@ export type PreviewProductActions = {
   onLive: (id: string) => void;
   onToggleFavorite: (id: string) => void;
   onCart: () => void;
+  onSaved?: () => void;
   onAddToCart: (productId: string, selection: PreviewSelection) => void;
   onBuy: (productId: string, selection: PreviewSelection) => void;
 };
