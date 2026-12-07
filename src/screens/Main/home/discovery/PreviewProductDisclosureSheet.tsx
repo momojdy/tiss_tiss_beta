@@ -4,6 +4,7 @@ import {Feather} from '@expo/vector-icons';
 import {PreviewAddressEditor} from './PreviewAddressEditor';
 import {getPreviewReviews, reviewSummary, filterPreviewReviews, REVIEW_FILTERS, previewSuggestedQuestions, type PreviewReviewFilter} from './previewProductEnrichment';
 import {PreviewSuggestedQuestions} from './PreviewProductEnrichedSections';
+import {PreviewAdvancedReviewFilters, PreviewReviewReport, PreviewBuyerCommunity, applyReviewFacets, reviewFollowUp, type ReviewFacets, type CommunityMenuAction} from './PreviewReviewCommunity';
 import {colors, PreviewImage} from './PreviewPrimitives';
 import {formatPreviewPrice, type PreviewProduct, type PreviewSelection} from './previewTypes';
 import {ADDRESS_FEATURE_TAGS, visibleDemoAddresses, setDemoDefault, selectDemoAddress, demoPickupPoints, chosenDemoPickup, selectDemoPickup, chooseDemoDelivery, canConfirmDemoDelivery, SHOP_FEEDBACK_TAGS, SHOP_FEEDBACK, shopFeedbackForTag, type ShopFeedbackTag, INITIAL_BUYER_QUESTION, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, demoShipping, disclosureQuote, removeDemoAddress, saveDemoAddress, type DemoAddress, type DemoDelivery, type DemoDiscount} from './previewProductDisclosureModel';
@@ -13,6 +14,9 @@ export const isDisclosure = (value: string | null): value is DisclosureKind => v
 type ReviewState = {votes: Record<string, 'up' | 'down'>; comments: Record<string, string[]>; questions: string[]};
 export const EMPTY_REVIEWS: ReviewState = {votes: {}, comments: {}, questions: []};
 type Page = 'main' | 'manage' | 'address' | 'photo' | 'comments' | 'questions';
+type QuickReviewFilter = PreviewReviewFilter | 'Follow-up reviews';
+const QUICK_REVIEW_FILTERS: readonly QuickReviewFilter[] = ['All','With photos','Follow-up reviews','Positive','Mixed',...REVIEW_FILTERS.filter(value=>!['All','With photos','Positive','Mixed'].includes(value))];
+const reviewFilterLabel=(value:QuickReviewFilter)=>value==='With photos'?'Photos / videos':value==='Positive'?'4 stars and above':value==='Mixed'?'3 stars and below':value;
 function C({style, ...props}: TextProps) {return <Text {...props} maxFontSizeMultiplier={1.5} style={[s.copy, style]}/>;}
 function Action({label, onPress, icon, tint, testID}: {label: string; onPress: () => void; icon?: React.ComponentProps<typeof Feather>['name']; tint?: boolean; testID?: string}) {
   return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({pressed}) => [s.action, pressed && s.pressed]}>
@@ -25,13 +29,14 @@ function Primary({label, onPress, disabled, testID}: {label: string; onPress: ()
 const money = (cents: number) => formatPreviewPrice(cents / 100);
 
 /** In-route overlay. The host's single native modal and product scroll stay mounted. */
-export function PreviewProductDisclosureSheet({kind, product, selection, discount, onDiscount, delivery, onDelivery, reviewState, onReviewState, height, bottomInset, reducedMotion, initialReviewPhoto = null, initialQuestion = '', initialShopFeedbackTag = null, onContactShop, onClose, registerBack, renderDock}: {
+export function PreviewProductDisclosureSheet({kind, product, selection, discount, onDiscount, delivery, onDelivery, reviewState, onReviewState, height, bottomInset, reducedMotion, initialReviewPhoto = null, initialQuestion = '', initialShopFeedbackTag = null, onContactShop, onClose, registerBack, renderDock, onCommunityAdd, onCommunityBuy, onCommunityNavigate, active=true}: {
   kind: DisclosureKind; product: PreviewProduct; selection: PreviewSelection; discount: DemoDiscount; onDiscount: (value: DemoDiscount) => void;
   delivery: DemoDelivery; onDelivery: (value: DemoDelivery) => void; reviewState: ReviewState; onReviewState: React.Dispatch<React.SetStateAction<ReviewState>>;
   height: number; bottomInset: number; reducedMotion: boolean; onClose: () => void; registerBack: (handler: (() => void) | null) => void;
   initialReviewPhoto?: {reviewId:string;photo:number}|null; initialQuestion?: string;
   initialShopFeedbackTag?: ShopFeedbackTag | null; onContactShop?: () => void;
   renderDock: (perform: (action: () => void) => void) => React.ReactNode;
+  onCommunityAdd?:()=>void; onCommunityBuy?:()=>void; onCommunityNavigate?:(action:CommunityMenuAction)=>boolean; active?:boolean;
 }) {
   const reviews = useMemo(()=>getPreviewReviews(product),[product]);
   const summary = useMemo(()=>reviewSummary(reviews),[reviews]);
@@ -47,13 +52,24 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
   const nextId = useRef(delivery.addresses.length);
   const [expanded, setExpanded] = useState(true);
   const [details, setDetails] = useState(false);
-  const [filter, setFilter] = useState<PreviewReviewFilter>('All');
-  const [latest, setLatest] = useState(true);
+  const [filter, setFilter] = useState<QuickReviewFilter>('All');
+  const [facets,setFacets]=useState<ReviewFacets>({});
+  const [filtersOpen,setFiltersOpen]=useState(false);
+  const [reportId,setReportId]=useState<string|null>(null);
+  const [communityOpen,setCommunityOpen]=useState(kind==='questions');
+  const communityBack=useRef<(()=>boolean)|null>(null);
+  const registerCommunityBack=useCallback((handler:(()=>boolean)|null)=>{communityBack.current=handler;},[]);
+  const [sortFeedback,setSortFeedback]=useState('');
+  const [latest, setLatest] = useState(false);
+  useEffect(()=>{if(!sortFeedback)return;const timer=setTimeout(()=>setSortFeedback(''),1800);return()=>clearTimeout(timer);},[sortFeedback]);
   const [reviewQuery,setReviewQuery] = useState('');
   const [limit,setLimit] = useState(6);
   const reviewScrollRef=useRef<ScrollView>(null);
   const resetReviewResults=()=>{setLimit(6);scrollOffsets.current.main=0;reviewScrollRef.current?.scrollTo({y:0,animated:false});};
   const [questionDismissed,setQuestionDismissed] = useState(false);
+  const [nearReviewEnd,setNearReviewEnd]=useState(false);
+  const [bannerVisible,setBannerVisible]=useState(false);
+  useEffect(()=>{if(!active||communityOpen||filtersOpen||reportId||!nearReviewEnd||questionDismissed){setBannerVisible(false);return;}setBannerVisible(true);const timer=setTimeout(()=>setBannerVisible(false),4500);return()=>clearTimeout(timer);},[active,communityOpen,filtersOpen,reportId,nearReviewEnd,questionDismissed]);
   const [reviewContentScore,setReviewContentScore] = useState<number|null>(null);
   const [reviewSurveyDismissed,setReviewSurveyDismissed] = useState(false);
   const [reviewId, setReviewId] = useState(startPhoto?.reviewId??'r1');
@@ -129,13 +145,18 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
     closeWatchdog.current = setTimeout(finish, 350);
     Animated.timing(progress, {toValue: 0, duration: 210, easing: Easing.in(Easing.cubic), useNativeDriver: true}).start(finish);
   }, [progress, reducedMotion]);
+  const closeCommunity=useCallback(()=>{if(kind==='questions')dismiss();else{setCommunityOpen(false);setQuestionDismissed(false);}},[kind,dismiss]);
+  const openCommunity=()=>{setQuestionDismissed(false);setCommunityOpen(true);};
   const back = useCallback(() => {
     Keyboard.dismiss();
+    if(communityOpen){if(!communityBack.current?.())closeCommunity();return;}
+    if(reportId){setReportId(null);return;}
+    if(filtersOpen){setFiltersOpen(false);return;}
     if (page === 'address') {setEdit(null); setPage(editorReturn);}
     else if (page === 'manage') {setDeleteId(null); setPage('main');}
     else if (page !== 'main') {setPage('main'); setMessage('');}
     else dismiss();
-  }, [page, editorReturn, dismiss]);
+  }, [page, editorReturn, dismiss, communityOpen, closeCommunity, filtersOpen, reportId]);
   useEffect(() => {registerBack(back); return () => registerBack(null);}, [registerBack, back]);
   const pan = useRef({page, reducedMotion, dismiss, panelHeight});
   pan.current = {page, reducedMotion, dismiss, panelHeight};
@@ -168,14 +189,19 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
     setMessage(''); Keyboard.dismiss();
   };
   const title = page === 'manage' ? 'Delivery' : page === 'address' ? (draft.addresses.some(row => row.id === edit?.id) ? 'Edit address' : 'Add address') : page === 'photo' ? 'Review photo' : page === 'comments' ? 'Comments' : questionPage ? 'Ask buyers' : kind === 'shopFeedback' ? 'Shop feedback' : kind === 'coupon' ? 'Price breakdown' : kind === 'delivery' ? 'Delivery' : kind === 'guarantees' ? 'Service guarantees' : 'Reviews';
-  const ordered = useMemo(()=>filterPreviewReviews(reviews,filter,reviewQuery,latest?'latest':'helpful',reviewState.votes),[reviews,filter,reviewQuery,latest,reviewState.votes]);
-  const filterCounts = useMemo(()=>Object.fromEntries(REVIEW_FILTERS.map(value=>[value,filterPreviewReviews(reviews,value,reviewQuery).length])),[reviews,reviewQuery]);
+  const faceted=useMemo(()=>applyReviewFacets(reviews,product,facets),[reviews,product,facets]);
+  const ordered=useMemo(()=>filterPreviewReviews(filter==='Follow-up reviews'?faceted.filter(row=>!!reviewFollowUp(row)):faceted,filter==='Follow-up reviews'?'All':filter,reviewQuery,latest?'latest':'helpful',reviewState.votes),[faceted,filter,reviewQuery,latest,reviewState.votes]);
+  const filterCounts=useMemo(()=>Object.fromEntries(QUICK_REVIEW_FILTERS.map(value=>[value,filterPreviewReviews(value==='Follow-up reviews'?faceted.filter(row=>!!reviewFollowUp(row)):faceted,value==='Follow-up reviews'?'All':value,reviewQuery).length])),[faceted,reviewQuery]);
+  const activeFacetCount=Object.values(facets).reduce((sum,values)=>sum+values.length,0);
+  const reportReview=reviews.find(row=>row.id===reportId);
   const activeReview=reviews.find(row=>row.id===reviewId);
   const reviewPhotos=activeReview?.photos??[];
   const suggestedQuestions=useMemo(()=>previewSuggestedQuestions(product),[product]);
   const dock = page === 'main' && (kind === 'coupon' || kind === 'reviews');
   const close = () => dismiss();
+  const nestedOpen=communityOpen||filtersOpen||!!reportId;
   return <View testID={'preview-disclosure-' + kind} style={s.layer}>
+    {kind!=='questions'?<View style={StyleSheet.absoluteFill} pointerEvents={nestedOpen?'none':'auto'} accessibilityElementsHidden={nestedOpen} importantForAccessibility={nestedOpen?'no-hide-descendants':'auto'}>
     <Animated.View pointerEvents="none" style={[s.scrim, {opacity: progress}]}/>
     <Pressable accessibilityRole="button" accessibilityLabel={'Dismiss ' + title} onPress={close} style={StyleSheet.absoluteFill}/>
     <KeyboardAvoidingView pointerEvents="box-none" behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.keyboard}>
@@ -220,10 +246,10 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
         {kind === 'reviews' && page === 'main' ? <View style={s.summary}>
           <View style={s.row}><C style={s.medium}>{summary.count?summary.rating.toFixed(1)+' / 5':'No ratings yet'}</C><C style={s.small}>{summary.count} ratings</C></View>
           <View style={s.reviewSearch}><Feather name="search" size={15} color={colors.muted}/><TextInput testID="preview-review-search" accessibilityLabel="Search reviews" value={reviewQuery} onChangeText={value=>{setReviewQuery(value);resetReviewResults();}} placeholder="Search reviews" placeholderTextColor={colors.muted} style={[s.grow,s.reviewSearchInput]}/>{reviewQuery?<Action label="Clear" onPress={()=>{setReviewQuery('');resetReviewResults();}}/>:null}</View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.reviewFilterRail}>{REVIEW_FILTERS.map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{selected:filter===value}} testID={'preview-review-filter-' + value} onPress={() => {setFilter(value);resetReviewResults();}} style={[s.filter,filter===value&&s.selected]}><C style={filter===value?s.accent:s.small}>{value} {filterCounts[value]}</C></Pressable>)}</ScrollView>
-          <View style={s.row}><C style={[s.small,s.grow]}>{ordered.length} matching ratings</C><Action testID="preview-review-sort" icon="sliders" label={latest?'Latest':'Helpful'} onPress={() => {setLatest(value=>!value);resetReviewResults();}}/></View>
+          <View style={s.filterLine}><ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.reviewFilterRail} style={s.grow}>{QUICK_REVIEW_FILTERS.map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{selected:filter===value}} testID={'preview-review-filter-' + value} onPress={() => {setFilter(value);resetReviewResults();}} style={[s.filter,filter===value&&s.selected]}><C style={filter===value?s.accent:s.small}>{reviewFilterLabel(value)} {filterCounts[value]}</C></Pressable>)}</ScrollView><Pressable testID="preview-review-open-all-filters" accessibilityRole="button" accessibilityLabel="All review filters" onPress={()=>setFiltersOpen(true)} style={s.filterTrigger}><Feather name="filter" size={18} color={activeFacetCount?colors.accent:colors.ink}/>{activeFacetCount?<C style={s.accent}>{activeFacetCount}</C>:null}</Pressable></View>
+          <View style={s.row}><C style={[s.small,s.grow]}>{ordered.length} matching ratings · Sample reviews</C><Action testID="preview-review-sort" icon="sliders" label={latest?'Latest':'Helpful'} onPress={() => {setSortFeedback(latest?'Default ordering':'Sorted by latest');setLatest(value=>!value);resetReviewResults();}}/></View>
         </View> : null}
-        {page==='address'&&edit?<PreviewAddressEditor address={edit} onChange={setEdit} isDefault={editDefault} onDefaultChange={setEditDefault}/>:<View style={s.scroll}><ScrollView key={page} ref={kind==='reviews'&&page==='main'?reviewScrollRef:undefined} contentOffset={pageOffset} onScroll={event => {scrollOffsets.current[page] = event.nativeEvent.contentOffset.y;}} scrollEventThrottle={64} testID={'preview-disclosure-scroll-' + page} nestedScrollEnabled directionalLockEnabled showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.scroll} contentContainerStyle={[page==='main'&&kind==='reviews'?[s.flat,{paddingBottom:60}]:addressList&&kind==='delivery'?s.flat:s.body, dock&&{paddingBottom:purchaseDockHeight+(kind==='reviews'?60:14)}]}>
+        {page==='address'&&edit?<PreviewAddressEditor address={edit} onChange={setEdit} isDefault={editDefault} onDefaultChange={setEditDefault}/>:<View style={s.scroll}><ScrollView key={page} ref={kind==='reviews'&&page==='main'?reviewScrollRef:undefined} contentOffset={pageOffset} onScroll={event => {const e=event.nativeEvent;scrollOffsets.current[page]=e.contentOffset.y;if(kind==='reviews'&&page==='main'){const near=e.contentOffset.y>20&&e.contentSize.height-e.contentOffset.y-e.layoutMeasurement.height<190;setNearReviewEnd(previous=>previous===near?previous:near);if(!near)setQuestionDismissed(false);}}} scrollEventThrottle={64} testID={'preview-disclosure-scroll-' + page} nestedScrollEnabled directionalLockEnabled showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.scroll} contentContainerStyle={[page==='main'&&kind==='reviews'?[s.flat,{paddingBottom:60}]:addressList&&kind==='delivery'?s.flat:s.body, dock&&{paddingBottom:purchaseDockHeight+(kind==='reviews'?60:14)}]}>
           {page==='main'&&kind==='coupon'? <>
             <View style={s.priceHero}><C accessibilityLiveRegion="polite" style={s.price}>{money(quote.estimate)}</C><C style={s.accent}>Estimated price after benefits</C><C style={s.small}>{quote.count} item(s)</C></View>
             <View style={s.equation}><View style={s.equationRow}>
@@ -280,11 +306,12 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
           </>:null}
           {page==='main'&&kind==='guarantees'?<><C style={s.small}>Terms subject to seller and market eligibility.</C>{([{icon:'rotate-ccw',name:'7-day returns',body:'Request a return within seven days for eligible, unused items.'},{icon:'credit-card',name:'Refund assistance',body:'Eligible refunds are reviewed through the original order.'},{icon:'shield',name:'Buyer protection',body:'Report a missing, damaged or incorrect item.'},{icon:'message-circle',name:'Seller support',body:'Contact the shop for product or delivery questions.'}] as const).map(item=><View key={item.name} style={s.guarantee}><Feather name={item.icon} size={21} color={colors.accent}/><View style={s.grow}><C style={s.medium}>{item.name}</C><C style={s.small}>{item.body}</C></View></View>)}</>:null}
           {page==='main'&&kind==='reviews'? <>
-            {ordered.length===0?<View style={s.empty}><C style={s.medium}>No matching reviews</C><Action label="Clear filters" onPress={()=>{setFilter('All');setReviewQuery('');resetReviewResults();}}/></View>:null}
+            {ordered.length===0?<View style={s.empty}><C style={s.medium}>No matching reviews</C><Action label="Clear filters" onPress={()=>{setFilter('All');setFacets({});setReviewQuery('');resetReviewResults();}}/></View>:null}
             {ordered.slice(0,limit).map(row=><View key={row.id} style={s.review}><View style={s.avatar}><Feather name="user" size={20} color={colors.accent}/></View><View style={s.grow}>
-              <View style={s.row}><C style={s.medium}>{row.name}</C><C style={s.small}>{row.age}</C></View>
+              <View style={s.row}><C style={[s.medium,s.grow]}>{row.name}</C><C style={s.small}>{row.age}</C><Pressable testID={'preview-review-overflow-'+row.id} accessibilityRole="button" accessibilityLabel={'More actions for review '+row.name} onPress={()=>setReportId(row.id)} hitSlop={8}><Feather name="more-horizontal" size={19} color={colors.muted}/></Pressable></View>
               <C style={s.accent}>{'★'.repeat(row.stars)+'☆'.repeat(5-row.stars)} <C style={s.small}>{row.purchased}</C></C><C style={s.reviewText}>{row.body}</C>
               {row.photos.length?<><View style={s.photos}>{row.photos.map(index=>{const safe=Math.min(index,product.images.length-1);return <Pressable key={index} accessibilityRole="button" accessibilityLabel="Open review image" onPress={()=>{setReviewId(row.id);setPhoto(safe);setPage('photo');}}><PreviewImage source={product.images[safe]} style={s.photo} showSkeleton/></Pressable>;})}</View></>:null}
+              {reviewFollowUp(row)?<View style={s.followUp}><C style={s.accent}>Follow-up review</C><C style={s.reviewText}>{reviewFollowUp(row)}</C></View>:null}
               <View style={s.reviewActions}><Action icon="thumbs-up" label={String(row.helpful+(reviewState.votes[row.id]==='up'?1:0))} tint={reviewState.votes[row.id]==='up'} onPress={()=>toggleVote(row.id,'up')}/><Action icon="thumbs-down" label="Not helpful" tint={reviewState.votes[row.id]==='down'} onPress={()=>toggleVote(row.id,'down')}/><Action icon="share-2" label="Share" onPress={()=>setNotice('Share card ready. Nothing was sent.')}/><Action icon="message-circle" label={String(reviewState.comments[row.id]?.length||0)} onPress={()=>{setReviewId(row.id);setPage('comments');}}/></View>
             </View></View>)}
             {ordered.length>limit?<Action testID="preview-review-more" label="More ratings" onPress={()=>setLimit(value=>value+6)}/>:null}
@@ -299,7 +326,7 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
               </Pressable>)}</View>
               {reviewContentScore!==null?<C accessibilityLiveRegion="polite" style={s.small}>Sample feedback selected · Not sent</C>:null}
             </View> : null}
-            <View style={s.summary}><C style={s.heading}>Still have a question?</C><C style={s.small}>Ask about this item.</C><Action testID="preview-review-ask-buyers" icon="message-circle" label="Ask buyers" tint onPress={()=>setPage('questions')}/>{notice?<C accessibilityLiveRegion="polite" style={s.small}>{notice}</C>:null}</View>
+            <View style={s.summary}><C style={s.heading}>Still have a question?</C><C style={s.small}>Ask about this item.</C><Action testID="preview-review-ask-buyers" icon="message-circle" label="Ask buyers" tint onPress={openCommunity}/>{notice?<C accessibilityLiveRegion="polite" style={s.small}>{notice}</C>:null}</View>
           </>:null}
           {page==='photo'?<><View style={s.row}><C style={s.medium}>{activeReview?.name}</C><C style={s.small}>{reviewPhotos.indexOf(photo)+1} / {reviewPhotos.length}</C></View><PreviewImage source={product.images[photo]} contentFit="contain" style={{width:'100%',aspectRatio:0.85}} showSkeleton/><View style={s.reviewPhotoRail}>{reviewPhotos.map((item,index)=><Pressable key={item} accessibilityRole="button" accessibilityLabel={'Review photo '+(index+1)} accessibilityState={{selected:photo===item}} onPress={()=>setPhoto(item)} style={[s.reviewPhotoChoice,photo===item&&s.offerSelected]}><PreviewImage source={product.images[item]} style={s.reviewPhotoThumb} showSkeleton/></Pressable>)}</View></>:null}
           {page==='comments'?<><C style={s.medium}>Feedback</C><C>{activeReview?.body}</C>{(reviewState.comments[reviewId]||[]).map((value,index)=><View key={index} style={s.field}><C style={s.small}>You</C><C>{value}</C></View>)}</>:null}
@@ -318,10 +345,7 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
           </> : null}
           {questionPage?<><PreviewSuggestedQuestions questions={suggestedQuestions} onAsk={setMessage}/><C style={s.medium}>{INITIAL_BUYER_QUESTION.question}</C><C style={s.small}>{INITIAL_BUYER_QUESTION.answer}</C>{reviewState.questions.map((value,index)=><View key={index} style={s.field}><C style={s.small}>You</C><C>{value}</C><C style={s.small}>Awaiting reply</C></View>)}<C style={s.foot}>No messages are sent.</C>{onContactShop ? <Action testID="preview-questions-contact-shop" icon="message-circle" label="Contact shop" tint onPress={() => dismiss(onContactShop)}/> : null}</>:null}
         </ScrollView>
-        {kind === 'reviews' && page === 'main' && !questionDismissed ? <View style={[s.askFloat,{bottom:purchaseDockHeight+12}]}>
-          <Pressable testID="preview-review-floating-questions" accessibilityRole="button" accessibilityLabel="Ask buyers" onPress={() => setPage('questions')} style={s.floatAskAction}><Feather name="message-circle" size={18} color={colors.accent}/><C style={s.accent}>Ask buyers</C></Pressable>
-          <Pressable testID="preview-review-dismiss-questions" accessibilityRole="button" accessibilityLabel="Dismiss question prompt" onPress={()=>setQuestionDismissed(true)} style={s.floatDismiss}><Feather name="x" size={15} color={colors.muted}/></Pressable>
-        </View> : null}
+        {kind==='reviews'&&page==='main'?<><View style={[s.askFloat,{bottom:purchaseDockHeight+12}]}><Pressable testID="preview-review-floating-questions" accessibilityRole="button" accessibilityLabel="Ask buyers" onPress={openCommunity} style={s.floatAskAction}><Feather name="message-circle" size={18} color={colors.accent}/><C style={s.accent}>Ask buyers</C></Pressable></View>{bannerVisible?<View testID="preview-review-question-banner" style={[s.questionBanner,{bottom:purchaseDockHeight+64}]}><Pressable accessibilityRole="button" onPress={openCommunity} style={s.grow}><C style={{color:'#fff'}}>Want to know more? Ask buyers</C></Pressable><Pressable testID="preview-review-dismiss-questions" accessibilityRole="button" accessibilityLabel="Dismiss question prompt" onPress={()=>setQuestionDismissed(true)} style={s.floatDismiss}><Feather name="x" size={16} color="#fff"/></Pressable></View>:null}{sortFeedback?<View pointerEvents="none" style={s.sortToast}><C accessibilityLiveRegion="polite" style={{color:'#fff'}}>{sortFeedback}</C></View>:null}</>:null}
         </View>}
         {dock?<View pointerEvents="box-none" onLayout={event=>setPurchaseDockHeight(event.nativeEvent.layout.height)} style={s.floatingPurchaseDock}>{renderDock(action=>dismiss(action))}</View>:<View style={[s.footer,{paddingBottom:Math.max(bottomInset,10)}]}>
           {page==='address'?<Primary testID="preview-delivery-save-address" label="Save address" disabled={!valid} onPress={()=>{if(edit&&valid){setDraft(current=>{const next=saveDemoAddress(current,edit);if(editDefault)return setDemoDefault(next,edit.id);if(next.defaultId===edit.id){const alternative=visibleDemoAddresses(next).find(row=>row.id!==edit.id);if(alternative)return setDemoDefault(next,alternative.id);}return next;});Keyboard.dismiss();setEdit(null);setPage(editorReturn);}}}/>
@@ -333,6 +357,10 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
         </View>}
       </Animated.View>
     </KeyboardAvoidingView>
+    </View>:null}
+    {filtersOpen?<PreviewAdvancedReviewFilters product={product} rows={reviews} committed={facets} bottomInset={bottomInset} onClose={()=>setFiltersOpen(false)} onApply={next=>{setFacets(next);setFilter('All');resetReviewResults();setFiltersOpen(false);}}/>:null}
+    {reportReview?<PreviewReviewReport key={reportReview.id} review={reportReview} bottomInset={bottomInset} onClose={()=>setReportId(null)}/>:null}
+    {communityOpen?<PreviewBuyerCommunity product={product} questions={reviewState.questions} onAsk={text=>onReviewState(current=>({...current,questions:[...current.questions,text]}))} initialQuestion={kind==='questions'?initialQuestion:''} onClose={closeCommunity} registerBack={registerCommunityBack} onAdd={()=>{if(onCommunityAdd)dismiss(onCommunityAdd);}} onBuy={()=>{if(onCommunityBuy)dismiss(onCommunityBuy);}} onNavigate={action=>onCommunityNavigate?.(action)??false} onContactShop={onContactShop?()=>dismiss(onContactShop):undefined} reducedMotion={reducedMotion||!active}/>:null}
   </View>;
 }
 const s=StyleSheet.create({
@@ -371,6 +399,7 @@ const s=StyleSheet.create({
   reviewText:{fontSize:14,lineHeight:21,marginTop:7},photos:{flexDirection:'row',flexWrap:'wrap',gap:6,marginTop:9},photo:{width:96,height:96,borderRadius:5},
   askFloat:{position:'absolute',right:12,bottom:12,minHeight:42,flexDirection:'row',borderRadius:8,borderWidth:StyleSheet.hairlineWidth,borderColor:colors.line,backgroundColor:colors.surface,alignItems:'center',elevation:3},
   floatAskAction:{flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:9,minHeight:42},floatDismiss:{width:36,minHeight:42,alignItems:'center',justifyContent:'center'},
+  filterLine:{flexDirection:'row',alignItems:'center',gap:5},filterTrigger:{minWidth:38,minHeight:42,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3,backgroundColor:colors.soft,borderRadius:5},followUp:{marginTop:9,paddingTop:8,borderTopWidth:StyleSheet.hairlineWidth,borderColor:colors.line},questionBanner:{position:'absolute',left:14,right:12,flexDirection:'row',alignItems:'center',paddingLeft:12,borderRadius:7,backgroundColor:'#382C38',zIndex:3},sortToast:{position:'absolute',alignSelf:'center',top:'36%',paddingHorizontal:13,paddingVertical:8,borderRadius:6,backgroundColor:'#382C38',zIndex:5},
   reviewFilterRail:{gap:5,paddingVertical:4},reviewSearch:{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'#F3F5F6',borderRadius:5,paddingHorizontal:8,marginTop:6,minHeight:34},reviewSearchInput:{fontSize:12,color:colors.ink,paddingVertical:6},
   reviewPhotoRail:{flexDirection:'row',gap:5,marginTop:8},reviewPhotoChoice:{padding:2,borderRadius:5,borderWidth:1,borderColor:'transparent'},reviewPhotoThumb:{width:52,height:52,borderRadius:3},appliedSummary:{gap:5,paddingVertical:7},
   reviewActions:{flexDirection:'row',flexWrap:'wrap',justifyContent:'flex-end',gap:6,marginTop:3},
