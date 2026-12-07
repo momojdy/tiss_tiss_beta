@@ -195,7 +195,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const openReviewPhoto=(reviewId:string,photo:number)=>{setInitialReviewPhoto({reviewId,photo});setSheet('reviews');};
   const [shopFeedbackTag, setShopFeedbackTag] = useState<ShopFeedbackTag | null>(null);
   const openShopFeedback = (tag: ShopFeedbackTag | null = null) => {setShopFeedbackTag(tag); setSheet('shopFeedback');};
-  const questionCount = 1 + reviewState.questions.length;
+  const questionCount = 2 + reviewState.questions.length;
   const disclosureBack = useRef<(() => void) | null>(null);
   const registerDisclosureBack = useCallback((handler: (() => void) | null) => { disclosureBack.current = handler; }, []);
   const demoAddress = chosenDemoAddress(demoDelivery);
@@ -767,7 +767,15 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
         delivery={demoDelivery} onDelivery={applyDemoDelivery} reviewState={reviewState} onReviewState={setReviewState}
         height={window.height} bottomInset={insets.bottom} reducedMotion={reducedMotion}
         initialReviewPhoto={sheet==='reviews'?initialReviewPhoto:null} initialQuestion={sheet==='questions'?questionDraft:''} initialShopFeedbackTag={shopFeedbackTag} onContactShop={() => setSheet('support')}
-        onClose={() => setSheet(null)} registerBack={registerDisclosureBack} renderDock={renderDisclosureDock}/> : null}
+        onClose={() => setSheet(null)} registerBack={registerDisclosureBack} renderDock={renderDisclosureDock}
+        onCommunityAdd={() => openOptions('add')} onCommunityBuy={() => openOptions('buy')}
+        onCommunityNavigate={action => {
+          if(action==='Home'){actions.onExitHome();return true;}
+          if(action==='Cart'){setSheet(null);actions.onCart();return true;}
+          if(action==='Messages'){setSheet(null);actions.onMessage(product.id);return true;}
+          if(action==='Support'){setSheet('support');return true;}
+          return false;
+        }}/> : null}
       {sheet && active && !isDisclosure(sheet) ? <ProductSheetLayer title={sheet === 'options' ? 'Make it yours' : sheet === 'share' ? 'Share a good find' : sheet === 'attributes' ? 'Product information' : sheet === 'motion' ? 'Product preview' : sheet === 'tryOn' ? 'Try-on preview' : 'Ask the shop'}
         onClose={() => setSheet(null)} maxHeight={sheetHeight} bottomInset={insets.bottom}
         footer={sheet === 'options' ? <Pressable testID="preview-product-confirm-selection" accessibilityRole="button" onPress={confirmSelection} style={styles.sheetPrimary}><Copy style={styles.sheetPrimaryText}>{selectionIntent === 'buy' ? 'Continue to checkout' : selectionIntent === 'add' ? 'Add to cart' : 'Keep this selection'}</Copy></Pressable> : undefined}>
