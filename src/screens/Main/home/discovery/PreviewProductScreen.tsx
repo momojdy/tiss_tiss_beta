@@ -762,7 +762,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
         key={`gallery-${product.id}-${gallerySearch.photo}`} product={product} origin="gallery" initialPhotoIndex={gallerySearch.photo}
         onClose={() => setGallerySearch(null)} onProduct={actions.onProduct} onShop={actions.onShop}/> : null}
 
-      {sheet && active && isDisclosure(sheet) ? <PreviewProductDisclosureSheet key={sheet}
+      {sheet && (active || sheet==='reviews' || sheet==='questions') && isDisclosure(sheet) ? <PreviewProductDisclosureSheet key={sheet} active={active}
         kind={sheet} product={product} selection={selection} discount={discount} onDiscount={setDiscount}
         delivery={demoDelivery} onDelivery={applyDemoDelivery} reviewState={reviewState} onReviewState={setReviewState}
         height={window.height} bottomInset={insets.bottom} reducedMotion={reducedMotion}
@@ -771,8 +771,8 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
         onCommunityAdd={() => openOptions('add')} onCommunityBuy={() => openOptions('buy')}
         onCommunityNavigate={action => {
           if(action==='Home'){actions.onExitHome();return true;}
-          if(action==='Cart'){setSheet(null);actions.onCart();return true;}
-          if(action==='Messages'){setSheet(null);actions.onMessage(product.id);return true;}
+          if(action==='Cart'){actions.onCart();return true;}
+          if(action==='Messages'){actions.onMessage(product.id);return true;}
           if(action==='Support'){setSheet('support');return true;}
           return false;
         }}/> : null}
