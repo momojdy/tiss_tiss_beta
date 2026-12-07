@@ -136,6 +136,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
   const input=useRef<TextInput>(null);
   const messageOffsets=useRef<Record<number,number>>({});
   const scrollPending=useRef(false);
+  const userScrolling=useRef(false);
   const previousUnread=useRef(thread.unread);
   const top=layers[layers.length-1];
   const rating=merchantChatRating(product);
@@ -202,7 +203,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
     scrollPending.current=true;
     requestAnimationFrame(()=>scroll.current?.scrollToEnd({animated:!reducedMotion}));
   };
-  const jumpLatest=()=>{ownAction({type:'read'});setBanner('');scrollLatest();};
+  const jumpLatest=()=>{userScrolling.current=false;ownAction({type:'read'});setBanner('');scrollLatest();};
   const jumpMessage=(id:number)=>{
     returnToThread();
     ownAction({type:'read'});
@@ -265,7 +266,13 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
       <Text style={s.demo}>{context === 'shop' ? 'SHOP SUPPORT' : 'PRODUCT INQUIRY'} · Design preview</Text>
       <View style={s.timeline}>
         {viewState==='ready'?<ScrollView ref={scroll} style={s.timeline} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
-          contentContainerStyle={s.messageContent} onContentSizeChange={()=>{if(scrollPending.current){scrollPending.current=false;scroll.current?.scrollToEnd({animated:!reducedMotion});}}}>
+          contentContainerStyle={s.messageContent} onScrollBeginDrag={()=>{userScrolling.current=true;scrollPending.current=false;}}
+          onMomentumScrollEnd={()=>{userScrolling.current=false;}}
+          onScroll={e=>{const {contentOffset,contentSize,layoutMeasurement}=e.nativeEvent;
+            if(userScrolling.current&&thread.unread>0&&contentOffset.y+layoutMeasurement.height>=contentSize.height-24){
+              ownAction({type:'read'});userScrolling.current=false;
+            }
+          }} scrollEventThrottle={32} onContentSizeChange={()=>{if(scrollPending.current){scrollPending.current=false;scroll.current?.scrollToEnd({animated:!reducedMotion});}}}>
           {messages.length?<Text style={s.timestamp}>{timeLabel}</Text>:null}
           {messages.map(message=>{
             const item=message.kind==='product'?getPreviewProduct(message.productId):undefined;
