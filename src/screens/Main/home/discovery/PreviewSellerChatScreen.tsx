@@ -11,7 +11,7 @@ import {getPreviewProduct} from './previewCatalog';
 import {normalizePreviewSelection} from './previewState';
 import {usePreviewOverlayBack} from './PreviewNavigationContext';
 import {ChatHeader, ChatIcon, ChatMerchantMark, ChatStars, PreviewChatSubscreen, merchantChatRating, type ChatPage, type ChatViewState} from './PreviewSellerChatSettings';
-import {advancePreviewChatReplies, createPreviewChatSession, getPreviewChatThread, nextPreviewChatReply, updatePreviewChatGlobal, updatePreviewChatSession, type PreviewChatAction, type PreviewChatGlobalAction, type PreviewChatSession} from './previewSellerChatModel';
+import {advancePreviewChatReplies, createPreviewChatSession, getPreviewChatThread, canRatePreviewShop, nextPreviewChatReply, updatePreviewChatGlobal, updatePreviewChatSession, type PreviewChatAction, type PreviewChatGlobalAction, type PreviewChatSession, type PreviewShopRating} from './previewSellerChatModel';
 
 type Props = {
   product:PreviewProduct; context?:'product'|'shop'; active?:boolean; following?:boolean;
@@ -67,6 +67,44 @@ function ProductMessage({product,selection,onProduct,onBenefits,onChoose,onBuy}:
       <Pressable testID="preview-chat-choose-options" accessibilityRole="button" onPress={onChoose} style={[s.productAction,s.secondary]}><Text style={s.secondaryText}>Choose options</Text></Pressable>
       <Pressable testID="preview-chat-buy" accessibilityRole="button" onPress={onBuy} style={[s.productAction,s.primary]}><Text style={s.primaryText}>Buy now</Text></Pressable>
     </View>
+  </View>;
+}
+const shopRatingChoices=[
+  {value:1,label:'Very unhappy'},
+  {value:2,label:'Unhappy'},
+  {value:3,label:'Neutral'},
+  {value:4,label:'Happy'},
+  {value:5,label:'Very happy'},
+] as const;
+
+function RatingFace({value,selected}:{value:1|2|3|4|5;selected:boolean}) {
+  const shade=selected?colors.accent:'#62606A';
+  const face=selected?colors.pink:'#E8E7EA';
+  const heart='M0 2.3C-4-2.3-9 3.3 0 9C9 3.3 4-2.3 0 2.3Z';
+  return <Svg width="100%" height="100%" viewBox="0 0 44 44" fill="none" stroke={shade} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" accessible={false}>
+    <Circle cx={22} cy={22} r={19} fill={face} stroke="none"/>
+    {value===1?<><Path d="m10 13 8 4m8 0 8-4M14 31q8-11 16 0M22 2v3M3 10l3 3M38 13l3-3"/><Circle cx={15.5} cy={21} r={1.6} fill={shade} stroke="none"/><Circle cx={28.5} cy={21} r={1.6} fill={shade} stroke="none"/></>:
+    value===2?<><Path d="m11 16 7-3m8 0 7 3M16 31q6-8 12 0"/><Circle cx={15} cy={21} r={1.8} fill={shade} stroke="none"/><Circle cx={29} cy={21} r={1.8} fill={shade} stroke="none"/><Path d="M11 25q-5 6 0 7 5-1 0-7ZM33 25q-5 6 0 7 5-1 0-7Z" fill={selected?'#EFB4DE':'#BBBCC5'} stroke="none"/></>:
+    value===3?<><Path d="M11 19q4-4 8 0m6 0q4-4 8 0M17 29h10"/><Circle cx={15} cy={22} r={1.4} fill={shade} stroke="none"/><Circle cx={29} cy={22} r={1.4} fill={shade} stroke="none"/></>:
+    value===4?<><Path d="M10 19q5-8 10 0m4 0q5-8 10 0M14 26q8 12 16 0"/><Path d="M5 8v6M2 11h6M38 4v6M35 7h6"/></>:
+    <><Path d={heart} transform="translate(15 14) scale(.9)" fill={shade} stroke="none"/><Path d={heart} transform="translate(29 14) scale(.9)" fill={shade} stroke="none"/><Path d="M13 26h18q-9 14-18 0Z" fill={shade} stroke="none"/><Path d="M16 27h12" stroke="#FFF"/></>}
+  </Svg>;
+}
+function InlineShopRating({rating,onRate,disabled}:{rating:PreviewShopRating;onRate:(value:1|2|3|4|5)=>void;disabled:boolean}){
+  return <View testID="preview-chat-inline-rating" style={s.ratingCard}>
+    <Text style={s.ratingTitle}>How satisfied are you with this shop's service?</Text>
+    <View style={s.ratingChoices}>
+      {shopRatingChoices.map(choice=>{
+        const selected=rating.value===choice.value;
+        return <Pressable key={choice.value} testID={'preview-chat-rating-'+choice.value} accessibilityRole="button"
+          accessibilityLabel={choice.label} accessibilityState={{selected,disabled:disabled||rating.value!==null}}
+          disabled={disabled||rating.value!==null} onPress={()=>onRate(choice.value)} style={s.ratingOption}>
+          <View style={s.ratingFace}><RatingFace value={choice.value} selected={selected}/></View>
+          <Text style={[s.ratingLabel,selected&&{color:colors.accent}]}>{choice.label}</Text>
+        </Pressable>;
+      })}
+    </View>
+    {rating.value!==null?<Text accessibilityLiveRegion="polite" style={s.ratingThanks}>Thank you for your feedback.</Text>:null}
   </View>;
 }
 function ComposerActionPanel({onOpen,page,onPage}:{
@@ -256,7 +294,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
   const activateQuickAction=(key:QuickMenuAction)=>{
     if(key==='home'&&onExitHome){setQuickMenu(null);onExitHome();return;}
     if(key==='saved'&&onOpenSaved){setQuickMenu(null);onOpenSaved();return;}
-    if(key==='help'||key==='orders'){setQuickMenu(null);openPage(key==='help'?'selfService':'orders');return;}
+    if(key==='orders'){setQuickMenu(null);openPage('orders');return;}
     setQuickMenu(key);
   };
   const openQuickSeller=(sellerId:string)=>{
@@ -268,7 +306,18 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
   const layerVisible=layers.length>0||dialog!==null||optionSheet!==null||quickMenu!==null;
   const regular=!panel&&!keyboardOpen;
   const messages=thread.messages;
-  const serviceShortcuts=regular&&(messages.length>0||context==='shop');
+  const rateShopAvailable=canRatePreviewShop(thread);
+  const requestShopRating=()=>{
+    if(!rateShopAvailable||!canCompose)return;
+    if(thread.shopRating){
+      const y=ratingOffset.current;
+      if(y!==null)scroll.current?.scrollTo({y:Math.max(0,y-8),animated:!reducedMotion});
+      else scrollLatest();
+      return;
+    }
+    ownAction({type:'requestShopRating',now:Date.now()});jumpLatest();
+  };
+  const ratingOffset=useRef<number|null>(null);
   const stateMessage=viewState==='offline'?'You are viewing an offline design state.':viewState==='error'?'Sample conversation could not load.':'No messages in this sample state.';
 
   return <View style={s.screen} testID="preview-seller-chat-screen">
@@ -301,7 +350,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
           {messages.map(message=>{
             const item=message.kind==='product'?getPreviewProduct(message.productId):undefined;
             const mine=message.from==='buyer';
-            return <View key={message.id} onLayout={e=>{messageOffsets.current[message.id]=e.nativeEvent.layout.y;}} style={[s.messageRow,mine&&s.mineRow]}>
+            return <React.Fragment key={message.id}><View onLayout={e=>{messageOffsets.current[message.id]=e.nativeEvent.layout.y;}} style={[s.messageRow,mine&&s.mineRow]}>
               {!mine?<ChatMerchantMark name={product.sellerName} size={34}/>:null}
               <View style={s.messageColumn}>
                 {!mine?<Text numberOfLines={1} style={s.sender}>{product.sellerName}</Text>:null}
@@ -312,7 +361,11 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
                 {mine?<Text style={s.readLabel}>{thread.replyStage>0?'Read · Sample':'Sent · Sample'}</Text>:null}
               </View>
               {mine?<View style={s.buyerAvatar}><Feather name="user" size={19} color={colors.muted}/></View>:null}
-            </View>;
+            </View>
+            {thread.shopRating?.afterMessageId===message.id?<View onLayout={e=>{ratingOffset.current=e.nativeEvent.layout.y;}} style={s.ratingEntry}>
+              <Text style={s.timestamp}>{new Date(thread.shopRating.requestedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</Text>
+              <InlineShopRating rating={thread.shopRating} disabled={thread.blocked} onRate={value=>ownAction({type:'rateShop',value})}/>
+            </View>:null}</React.Fragment>;
           })}
           {thread.blocked?<Text style={s.blockNotice}>This shop is blocked in this preview. Unblock it in Conversation information to continue.</Text>:null}
         </ScrollView>:<View style={s.state}>
@@ -335,9 +388,11 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
         </View></View>
         <Pressable accessibilityRole="button" accessibilityLabel="Dismiss product context" onPress={dismissPending} hitSlop={7} style={s.pendingClose}><Feather name="x" size={17} color={colors.muted}/></Pressable>
       </View>:null}
-      {serviceShortcuts&&canCompose?<View style={s.shortcuts}>
-        <Pressable testID="preview-chat-rate" accessibilityRole="button" onPress={()=>openPage('rate')} style={s.shortcut}><Feather name="smile" size={15} color={colors.accent}/><Text style={s.shortcutText}>Rate service</Text></Pressable>
-        <Pressable testID="preview-chat-self-service" accessibilityRole="button" onPress={()=>openPage('selfService')} style={s.shortcut}><Feather name="grid" size={15} color={colors.accent}/><Text style={s.shortcutText}>Self-service</Text></Pressable>
+      {regular&&rateShopAvailable&&canCompose?<View style={s.shortcuts}>
+        <Pressable testID="preview-chat-rate" accessibilityRole="button" accessibilityLabel="Rate shop" onPress={requestShopRating} style={s.shortcut}>
+          <Svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke={colors.accent} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round"><Circle cx={12} cy={12} r={9}/><Path d="M8 14q4 5 8 0"/><Circle cx={9} cy={9} r={.7} fill={colors.accent} stroke="none"/><Circle cx={15} cy={9} r={.7} fill={colors.accent} stroke="none"/></Svg>
+          <Text style={s.shortcutText}>Rate shop</Text>
+        </Pressable>
       </View>:null}
       <View style={[s.composer,{paddingBottom:panel||keyboardOpen?8:Math.max(10,insets.bottom)}]}>
         <ChatIcon name="mic" label="Voice message preview" onPress={()=>openPage('voice')}/>
@@ -413,6 +468,10 @@ const s=StyleSheet.create({
   pendingPrice:{fontSize:15,fontWeight:'500',color:colors.accent,flexShrink:1},sendProduct:{minHeight:31,justifyContent:'center',backgroundColor:colors.accent,borderRadius:6,paddingHorizontal:10},pendingClose:{position:'absolute',right:8,top:9},
   unread:{position:'absolute',right:9,bottom:9,flexDirection:'row',alignItems:'center',gap:5,backgroundColor:'#FFF',borderRadius:20,paddingHorizontal:9,paddingVertical:6},
   unreadText:{fontSize:13,color:colors.accent,fontWeight:'500'},shortcuts:{flexDirection:'row',alignItems:'center',paddingHorizontal:10,paddingBottom:7,gap:7},
+  ratingEntry:{gap:12},ratingCard:{backgroundColor:'#FFF',borderRadius:13,paddingHorizontal:12,paddingVertical:16,gap:14},
+  ratingTitle:{fontSize:14,lineHeight:20,color:colors.ink,fontWeight:'500'},ratingChoices:{flexDirection:'row',alignItems:'flex-start'},
+  ratingOption:{flex:1,minWidth:0,alignItems:'center',gap:7,paddingHorizontal:1,minHeight:64},ratingFace:{width:'82%',maxWidth:48,aspectRatio:1},
+  ratingLabel:{fontSize:10,lineHeight:13,color:colors.ink,textAlign:'center',fontWeight:'400'},ratingThanks:{fontSize:11,color:colors.muted,textAlign:'center'},
   shortcut:{flexDirection:'row',alignItems:'center',gap:5,backgroundColor:'#FFF',paddingHorizontal:9,minHeight:31,borderRadius:6},shortcutText:{fontSize:12,color:colors.ink},
   composer:{flexDirection:'row',alignItems:'center',paddingHorizontal:5,paddingTop:3,gap:3,backgroundColor:'#F6F0F3'},iconButton:{width:36,height:42,alignItems:'center',justifyContent:'center'},
   inputWrap:{flex:1,minWidth:0,flexDirection:'row',alignItems:'center',backgroundColor:'#FFF',borderRadius:7},input:{flex:1,minHeight:37,maxHeight:95,paddingHorizontal:9,paddingVertical:8,fontSize:14,color:colors.ink},inputAction:{width:34,height:38,justifyContent:'center',alignItems:'center'},
