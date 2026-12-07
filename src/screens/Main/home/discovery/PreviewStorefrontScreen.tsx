@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
   type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -8,8 +8,8 @@ import { colors, PreviewEmpty, PreviewImage } from './PreviewPrimitives';
 import { selectPreviewProducts } from './previewCatalog';
 import { formatPreviewPrice } from './previewTypes';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
-import { arrivalsOn, buildStoreItems, categoryAtOffset, groupStoreItems, selectStoreItems, storeDays,
-  type StoreFilter, type StoreItem, type StoreSort } from './previewStorefrontModel';
+import { arrivalsOn, buildStoreItems, categoryAtOffset, categoryScrollStep, groupStoreItems, selectStoreItems, storeDays,
+  type CategoryScrollMotion, type StoreFilter, type StoreItem, type StoreSort } from './previewStorefrontModel';
 
 type Props = {
   sellerId: string; favorites: readonly string[]; following: boolean; cartCount: number;
@@ -36,6 +36,9 @@ const FILTERS: readonly { key: StoreFilter; label: string }[] = [
   {key: 'popular', label: 'Popular'}, {key: 'saved', label: 'Saved'}, {key: 'recent', label: 'Recently viewed'},
 ];
 const IDENTITY_HEIGHT = 77;
+const TOP_HEIGHT = 44;
+const INNER_TABS_HEIGHT = 37;
+const CATEGORY_SETTLE_MS = 240;
 const dayLabel = (day: string) => {
   const [year, month, date] = day.split('-').map(Number);
   return new Date(year, month - 1, date).toLocaleDateString('en', {month: 'short', day: 'numeric'});
@@ -111,7 +114,10 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
   const [compact, setCompact] = useState(false);
   const [selectedDay, setSelectedDay] = useState(() => storeDays(anchor)[0]);
   const [category, setCategory] = useState('');
-  const [categoryViewport, setCategoryViewport] = useState(0);
+  const [storeHeight, setStoreHeight] = useState(0);
+  // Max viewport, independent of the animated identity height. Never resize
+  // the last-section spacer during a category scroll.
+  const categoryViewport = Math.max(0, storeHeight - insets.top - TOP_HEIGHT - INNER_TABS_HEIGHT);
   const [lastSectionHeight, setLastSectionHeight] = useState(0);
   const days = useMemo(() => storeDays(anchor), [anchor]);
   const catalog = useMemo(() => selectStoreItems(items, query, sort, filter, favorites, recent), [items, query, sort, filter, favorites, recent]);
@@ -124,20 +130,76 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
   const offsets = useRef<Record<string, number>>({});
   const positions = useRef<Record<Pane, number>>({home: 0, catalog: 0, categories: 0, arrivals: 0});
   const collapse = useRef(new Animated.Value(0)).current;
+  const chromeOffset = useRef(0);
+  const categoryMotion = useRef<CategoryScrollMotion>({y: 0, chrome: 0, selected: ''});
+  const categoryTarget = useRef<string | null>(null);
+  const categoryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const categoryNames = useMemo(() => sections.map(section => section.title), [sections]);
   const updateChrome = (y: number) => {
-    collapse.setValue(Math.min(IDENTITY_HEIGHT, Math.max(0, y)));
-    setCompact(y >= 42);
+    const next = Math.min(IDENTITY_HEIGHT, Math.max(0, y));
+    if (next === chromeOffset.current) return;
+    chromeOffset.current = next;
+    collapse.setValue(next);
+    setCompact(next >= 42);
+  };
+  const clearCategoryTimer = useCallback(() => {
+    if (categoryTimer.current !== null) clearTimeout(categoryTimer.current);
+    categoryTimer.current = null;
+  }, []);
+  useEffect(() => clearCategoryTimer, [clearCategoryTimer]);
+  const releaseCategoryTarget = () => {
+    clearCategoryTimer();
+    categoryTarget.current = null;
+    const motion = categoryMotion.current;
+    const selected = categoryAtOffset(categoryNames, offsets.current, motion.y);
+    categoryMotion.current = {...motion, selected};
+    setCategory(selected);
+  };
+  const settleCategoryAfterScroll = () => {
+    clearCategoryTimer();
+    // Native scrollTo has no cross-platform completion callback. Wait for the
+    // final quiet interval; a newer tap or a manual drag cancels this timer.
+    categoryTimer.current = setTimeout(releaseCategoryTarget, CATEGORY_SETTLE_MS);
+  };
+  const scrollToCategory = (title: string) => {
+    const y = offsets.current[title];
+    if (y === undefined || !categoryRef.current) return;
+    categoryTarget.current = title;
+    setCategory(title);
+    categoryMotion.current = {...categoryMotion.current, selected: title};
+    categoryRef.current.scrollTo({y, animated: Math.abs(y - categoryMotion.current.y) > 1});
+    settleCategoryAfterScroll();
   };
   const choosePane = (value: Pane) => {
+    if (pane === 'categories' && value !== 'categories') releaseCategoryTarget();
     setVisited(previous => previous.includes(value) ? previous : [...previous, value]);
-    setPane(value); updateChrome(positions.current[value]); setNotice('');
+    setPane(value);
+    if (value === 'categories') {
+      const y = positions.current.categories;
+      const selected = categoryAtOffset(categoryNames, offsets.current, y);
+      categoryMotion.current = {...categoryMotion.current, y, selected};
+      setCategory(selected);
+      updateChrome(categoryMotion.current.chrome);
+    } else updateChrome(positions.current[value]);
+    setNotice('');
   };
   const move = (key: Pane, event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = Math.max(0, event.nativeEvent.contentOffset.y);
     positions.current[key] = y;
     if (pane !== key) return;
-    updateChrome(y);
-    if (key === 'categories') setCategory(categoryAtOffset(sections.map(section => section.title), offsets.current, y));
+    if (key !== 'categories') {updateChrome(y); return;}
+    const previous = categoryMotion.current;
+    const next = categoryScrollStep(previous, y, categoryNames, offsets.current, categoryTarget.current, IDENTITY_HEIGHT);
+    categoryMotion.current = next;
+    if (next.selected !== previous.selected) setCategory(next.selected);
+    if (categoryTarget.current !== null) {settleCategoryAfterScroll(); return;}
+    updateChrome(next.chrome);
+  };
+  const beginCategoryDrag = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const y = Math.max(0, event.nativeEvent.contentOffset.y);
+    categoryMotion.current = {...categoryMotion.current, y};
+    positions.current.categories = y;
+    releaseCategoryTarget();
   };
   const resetCatalog = () => {
     positions.current.catalog = 0;
@@ -149,7 +211,10 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
   const search = (value: string) => {
     const trimmed = value.trim().slice(0, 120);
     setDraft(value.slice(0, 120)); setQuery(trimmed); setFilter('all');
-    offsets.current = {}; setCategory(''); positions.current.categories = 0; categoryRef.current?.scrollTo({y: 0, animated: false});
+    clearCategoryTimer(); categoryTarget.current = null;
+    if (trimmed !== query) {offsets.current = {}; setLastSectionHeight(0);}
+    categoryMotion.current = {y: 0, chrome: 0, selected: ''};
+    setCategory(''); positions.current.categories = 0; categoryRef.current?.scrollTo({y: 0, animated: false});
     choosePane('catalog'); resetCatalog();
   };
   const openProduct = (id: string) => {
@@ -193,7 +258,8 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
     {name: 'edit-3', label: 'Feedback', action: () => showNotice('Feedback is a design placeholder. Nothing is submitted.')},
     {name: 'flag', label: 'Report', action: () => showNotice('Report is a design placeholder. Nothing is submitted.')},
   ];
-  return <View style={[s.screen, {paddingTop: insets.top}]} testID="preview-storefront-screen">
+  return <View style={[s.screen, {paddingTop: insets.top}]} testID="preview-storefront-screen"
+    onLayout={event => setStoreHeight(event.nativeEvent.layout.height)}>
     <View style={s.top}>
       <ShopIcon name="chevron-left" label="Back" onPress={closeOrBack} testID="preview-store-back"/>
       {compact ? <ShopMark compact name={seller}/> : null}
@@ -262,11 +328,12 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
         <ScrollView style={s.rail} showsVerticalScrollIndicator={false} contentContainerStyle={[s.railContent, {paddingBottom: dockClearance}]}>
           {sections.map(section => {const selected = (category || sections[0]?.title) === section.title; return <Pressable key={section.title}
             testID={'preview-store-category-' + section.title} accessibilityRole="button" accessibilityState={{selected}}
-            onPress={() => {setCategory(section.title); const y = offsets.current[section.title]; if (y !== undefined) categoryRef.current?.scrollTo({y, animated: true});}}
+            onPress={() => scrollToCategory(section.title)}
             style={[s.railItem, selected && s.railActive]}><Text style={[s.railText, selected && s.selectedText]}>{section.title}</Text></Pressable>;})}
         </ScrollView>
-        <ScrollView ref={categoryRef} style={s.flex} onLayout={event => setCategoryViewport(event.nativeEvent.layout.height)}
+        <ScrollView key={'store-category-list-' + query} ref={categoryRef} style={s.flex}
           showsVerticalScrollIndicator={false} onScroll={event => move('categories', event)} scrollEventThrottle={16}
+          onScrollBeginDrag={beginCategoryDrag} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}
           contentContainerStyle={{paddingHorizontal: 6, paddingBottom: Math.max(dockClearance, categoryViewport - lastSectionHeight)}}>
           {sections.length ? sections.map((section, index) => <View key={section.title} onLayout={event => {
             offsets.current[section.title] = event.nativeEvent.layout.y;
@@ -335,7 +402,7 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
 
 const s = StyleSheet.create({
   screen: {flex: 1, backgroundColor: colors.background}, flex: {flex: 1, minWidth: 0},
-  top: {height: 44, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 3, gap: 3, backgroundColor: '#FFF8FC'},
+  top: {height: TOP_HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 3, gap: 3, backgroundColor: '#FFF8FC'},
   iconButton: {width: 36, minHeight: 40, alignItems: 'center', justifyContent: 'center'},
   search: {flex: 1, minWidth: 0, height: 32, borderRadius: 18, backgroundColor: colors.soft, flexDirection: 'row', alignItems: 'center', paddingLeft: 11},
   searchInput: {flex: 1, minWidth: 0, padding: 0, color: colors.ink, fontSize: 12, height: 32},
@@ -356,7 +423,7 @@ const s = StyleSheet.create({
   trust: {height: 29, flexGrow: 0}, trustContent: {paddingHorizontal: 10, alignItems: 'center', gap: 6},
   trustLabel: {flexDirection: 'row', gap: 3, alignItems: 'center', backgroundColor: colors.soft, paddingHorizontal: 5, paddingVertical: 4, borderRadius: 3},
   trustText: {fontSize: 9, color: colors.muted},
-  innerTabs: {flexDirection: 'row', height: 37, borderBottomWidth: .5, borderColor: colors.line, backgroundColor: colors.surface},
+  innerTabs: {flexDirection: 'row', height: INNER_TABS_HEIGHT, borderBottomWidth: .5, borderColor: colors.line, backgroundColor: colors.surface},
   innerTab: {flex: 1, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent', marginHorizontal: 8},
   innerTabActive: {borderBottomColor: colors.ink}, innerTabText: {fontSize: 13, color: colors.ink, fontWeight: '500'},
   selectedText: {color: colors.accent, fontWeight: '600'},

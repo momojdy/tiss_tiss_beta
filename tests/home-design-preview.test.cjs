@@ -1718,3 +1718,51 @@ test('address map gestures and form have separate surfaces with fixed save and n
   assert.ok(sheet.indexOf('testID="preview-delivery-save-address"')>sheet.indexOf('</ScrollView>'));
   assert.doesNotMatch(editor, /\bfetch\s*\(|supabase\.|requestForegroundPermissionsAsync|expo-location/);
 });
+
+test('store category tap locks highlight and header through forward, reverse and interrupted scrolls', () => {
+  const { categoryScrollStep } = load('previewStorefrontModel');
+  const names = ['Footwear', 'Bags', 'Accessories', 'Clothing'];
+  const offsets = {Footwear: 0, Bags: 150, Accessories: 430, Clothing: 700};
+  const step = (motion, y, target = null) => categoryScrollStep(motion, y, names, offsets, target, 77);
+  let motion = {y: 0, chrome: 0, selected: 'Footwear'};
+  for (const y of [0, 10, 35, 42, 77, 90, 149, 150]) {
+    motion = step(motion, y, 'Bags');
+    assert.equal(motion.selected, 'Bags');
+    assert.equal(motion.chrome, 0, 'native animated scroll must not resize the header');
+  }
+  for (const y of [170, 250, 420, 430]) {
+    motion = step(motion, y, 'Accessories');
+    assert.equal(motion.selected, 'Accessories');
+    assert.equal(motion.chrome, 0);
+  }
+  for (const y of [400, 300, 180, 150, 100, 0]) {
+    motion = step(motion, y, 'Footwear');
+    assert.equal(motion.selected, 'Footwear');
+    assert.equal(motion.chrome, 0);
+  }
+  motion = step(motion, 30);
+  assert.equal(motion.chrome, 30);
+  motion = step(motion, 100);
+  assert.equal(motion.chrome, 77);
+  motion = step(motion, 155);
+  assert.equal(motion.selected, 'Bags');
+  motion = step(motion, 135);
+  assert.equal(motion.selected, 'Footwear');
+  assert.equal(motion.chrome, 57);
+  motion = step(motion, 0);
+  assert.equal(motion.chrome, 0);
+  motion = step(motion, -20);
+  assert.equal(motion.y, 0);
+  assert.equal(motion.selected, 'Footwear');
+});
+
+test('store category scroll uses one target, stable viewport and drag takeover', () => {
+  const screen = fs.readFileSync(path.join(directory, 'PreviewStorefrontScreen.tsx'), 'utf8');
+  assert.match(screen, /onPress=\{\(\) => scrollToCategory\(section\.title\)\}/);
+  assert.match(screen, /categoryScrollStep\(previous, y, categoryNames, offsets\.current, categoryTarget\.current, IDENTITY_HEIGHT\)/);
+  assert.match(screen, /if \(categoryTarget\.current !== null\) \{settleCategoryAfterScroll\(\); return;\}/);
+  assert.match(screen, /onScrollBeginDrag=\{beginCategoryDrag\}/);
+  assert.match(screen, /clearTimeout\(categoryTimer\.current\)/);
+  assert.match(screen, /storeHeight - insets\.top - TOP_HEIGHT - INNER_TABS_HEIGHT/);
+  assert.doesNotMatch(screen, /setCategoryViewport/);
+});

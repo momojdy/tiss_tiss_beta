@@ -78,3 +78,16 @@ export function categoryAtOffset(sections: readonly string[], offsets: Readonly<
 export function arrivalsOn(items: readonly StoreItem[], day: string): StoreItem[] {
   return items.filter(item => item.day === day);
 }
+
+/** A rail tap owns selection until scrolling settles; only a free scroll can move chrome. */
+export type CategoryScrollMotion = { y: number; chrome: number; selected: string };
+export function categoryScrollStep(previous: CategoryScrollMotion, y: number, sections: readonly string[],
+  offsets: Readonly<Record<string, number>>, target: string | null, chromeLimit: number): CategoryScrollMotion {
+  const position = Math.max(0, y);
+  if (target !== null) return { y: position, chrome: previous.chrome, selected: target };
+  return {
+    y: position,
+    chrome: Math.max(0, Math.min(chromeLimit, previous.chrome + position - previous.y)),
+    selected: categoryAtOffset(sections, offsets, position),
+  };
+}
