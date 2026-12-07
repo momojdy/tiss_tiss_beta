@@ -4,14 +4,14 @@ import {Feather} from '@expo/vector-icons';
 import {PreviewAddressEditor} from './PreviewAddressEditor';
 import {getPreviewReviews, reviewSummary, filterPreviewReviews, REVIEW_FILTERS, previewSuggestedQuestions, type PreviewReviewFilter} from './previewProductEnrichment';
 import {PreviewSuggestedQuestions} from './PreviewProductEnrichedSections';
-import {PreviewAdvancedReviewFilters, PreviewReviewReport, PreviewBuyerCommunity, applyReviewFacets, reviewFollowUp, type ReviewFacets, type CommunityMenuAction} from './PreviewReviewCommunity';
+import {PreviewAdvancedReviewFilters, PreviewReviewReport, PreviewBuyerCommunity, applyReviewFacets, reviewFollowUp, type ReviewFacets, type CommunityMenuAction, type CommunityActivity} from './PreviewReviewCommunity';
 import {colors, PreviewImage} from './PreviewPrimitives';
 import {formatPreviewPrice, type PreviewProduct, type PreviewSelection} from './previewTypes';
 import {ADDRESS_FEATURE_TAGS, visibleDemoAddresses, setDemoDefault, selectDemoAddress, demoPickupPoints, chosenDemoPickup, selectDemoPickup, chooseDemoDelivery, canConfirmDemoDelivery, SHOP_FEEDBACK_TAGS, SHOP_FEEDBACK, shopFeedbackForTag, type ShopFeedbackTag, INITIAL_BUYER_QUESTION, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, demoShipping, disclosureQuote, removeDemoAddress, saveDemoAddress, type DemoAddress, type DemoDelivery, type DemoDiscount} from './previewProductDisclosureModel';
 
 export type DisclosureKind = 'coupon' | 'delivery' | 'guarantees' | 'reviews' | 'shopFeedback' | 'questions';
 export const isDisclosure = (value: string | null): value is DisclosureKind => value === 'coupon' || value === 'delivery' || value === 'guarantees' || value === 'reviews' || value === 'shopFeedback' || value === 'questions';
-type ReviewState = {votes: Record<string, 'up' | 'down'>; comments: Record<string, string[]>; questions: string[]};
+type ReviewState = {votes: Record<string, 'up' | 'down'>; comments: Record<string, string[]>; questions: string[]; communityActivity?:CommunityActivity};
 export const EMPTY_REVIEWS: ReviewState = {votes: {}, comments: {}, questions: []};
 type Page = 'main' | 'manage' | 'address' | 'photo' | 'comments' | 'questions';
 type QuickReviewFilter = PreviewReviewFilter | 'Follow-up reviews';
@@ -157,7 +157,7 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
     else if (page !== 'main') {setPage('main'); setMessage('');}
     else dismiss();
   }, [page, editorReturn, dismiss, communityOpen, closeCommunity, filtersOpen, reportId]);
-  useEffect(() => {registerBack(back); return () => registerBack(null);}, [registerBack, back]);
+  useEffect(() => {if(!active)return;registerBack(back); return () => registerBack(null);}, [registerBack, back, active]);
   const pan = useRef({page, reducedMotion, dismiss, panelHeight});
   pan.current = {page, reducedMotion, dismiss, panelHeight};
   const responder = useRef(PanResponder.create({
@@ -360,7 +360,7 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
     </View>:null}
     {filtersOpen?<PreviewAdvancedReviewFilters product={product} rows={reviews} committed={facets} bottomInset={bottomInset} onClose={()=>setFiltersOpen(false)} onApply={next=>{setFacets(next);setFilter('All');resetReviewResults();setFiltersOpen(false);}}/>:null}
     {reportReview?<PreviewReviewReport key={reportReview.id} review={reportReview} bottomInset={bottomInset} onClose={()=>setReportId(null)}/>:null}
-    {communityOpen?<PreviewBuyerCommunity product={product} questions={reviewState.questions} onAsk={text=>onReviewState(current=>({...current,questions:[...current.questions,text]}))} initialQuestion={kind==='questions'?initialQuestion:''} onClose={closeCommunity} registerBack={registerCommunityBack} onAdd={()=>{if(onCommunityAdd)dismiss(onCommunityAdd);}} onBuy={()=>{if(onCommunityBuy)dismiss(onCommunityBuy);}} onNavigate={action=>onCommunityNavigate?.(action)??false} onContactShop={onContactShop?()=>dismiss(onContactShop):undefined} reducedMotion={reducedMotion||!active}/>:null}
+    {communityOpen?<PreviewBuyerCommunity product={product} questions={reviewState.questions} onAsk={text=>onReviewState(current=>({...current,questions:[...current.questions,text]}))} activity={reviewState.communityActivity} onActivityChange={value=>onReviewState(current=>({...current,communityActivity:value}))} initialQuestion={kind==='questions'?initialQuestion:''} onClose={closeCommunity} registerBack={registerCommunityBack} onAdd={()=>{if(onCommunityAdd)dismiss(onCommunityAdd);}} onBuy={()=>{if(onCommunityBuy)dismiss(onCommunityBuy);}} onNavigate={action=>onCommunityNavigate?.(action)??false} onContactShop={onContactShop?()=>dismiss(onContactShop):undefined} reducedMotion={reducedMotion||!active}/>:null}
   </View>;
 }
 const s=StyleSheet.create({
