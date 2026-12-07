@@ -8,7 +8,7 @@ import {colors, PreviewImage} from './PreviewPrimitives';
 import {formatPreviewPrice, type PreviewProduct} from './previewTypes';
 import {
   checkPreviewWalletGroupEligibility, getPreviewGroupSessions, previewGroupClock,
-  previewGroupSecondsRemaining, requiredPreviewWalletUsdCents,
+  previewGroupSecondsRemaining, requiredPreviewWalletUsdCents, previewLatestGroupParticipants,
   type PreviewGroupJoin, type PreviewGroupOffer, type PreviewGroupSession,
 } from './previewWalletGroupPolicy';
 
@@ -52,16 +52,14 @@ const DEMO_AVATAR_PHOTOS = [
   require('../../../../assets/home-preview/avatars/group-07.jpg'),
 ] as const;
 
-function PreviewGroupAvatar({groupIndex, personIndex}: {groupIndex: number; personIndex: number}) {
-  const photo = DEMO_AVATAR_PHOTOS[(groupIndex * 2 + personIndex) % DEMO_AVATAR_PHOTOS.length];
+function PreviewGroupAvatar({groupIndex, personIndex, photoIndex}: {groupIndex: number; personIndex: number; photoIndex: number}) {
+  const photo = DEMO_AVATAR_PHOTOS[Math.max(0,photoIndex) % DEMO_AVATAR_PHOTOS.length];
   return <View testID={'preview-wallet-group-avatar-' + groupIndex + '-' + personIndex}
     style={[s.avatar, personIndex > 0 && s.avatarOverlap]}>
-    <PreviewImage source={photo} contentFit="cover" style={s.avatarPhoto}/>
+    {photoIndex<0?<Text style={s.youAvatar}>Y</Text>:<PreviewImage source={photo} contentFit="cover" style={s.avatarPhoto}/>}
   </View>;
 }
 
-// Stable masked display names for the six fictional groups, not user accounts.
-const GROUP_DISPLAY_NAMES = ['M**a','J**n','A**x','C**e','L**a','R**y'] as const;
 const GROUP_ROW_HEIGHT = 48;
 const GROUP_VISIBLE_ROWS = 2;
 const GROUP_ADVANCE_MS = 3900;
@@ -158,15 +156,17 @@ export function PreviewWalletGroupSection({product, offer, active, joinedGroupId
           const remaining = previewGroupSecondsRemaining(group.endsAtMs, now);
           const joined = joinedGroupIds.includes(group.id);
           const disabled = joined || remaining <= 0;
+          const participants = previewLatestGroupParticipants(group, joined);
           const placesLeft = Math.max(0, group.requiredMembers - group.currentMembers - (joined ? 1 : 0));
           return <View key={group.id + '-' + index} style={s.groupRow}
             testID={'preview-wallet-group-' + group.id + (index >= groups.length ? '-loop' : '')}>
             <View style={s.groupPeople}>
               <View style={s.avatarRail}>
-                <PreviewGroupAvatar groupIndex={index % groups.length} personIndex={0}/>
-                {group.currentMembers > 1 ? <PreviewGroupAvatar groupIndex={index % groups.length} personIndex={1}/> : null}
+                {participants.map((member,personIndex)=><PreviewGroupAvatar key={member.id} groupIndex={index % groups.length} personIndex={personIndex} photoIndex={member.photoIndex}/>)}
               </View>
-              <Text numberOfLines={1} style={s.groupTitle}>{GROUP_DISPLAY_NAMES[(index % groups.length) % GROUP_DISPLAY_NAMES.length]}</Text>
+              <View style={s.groupNames} accessible accessibilityLabel={participants.map(member=>member.name).join(', ')}>
+                {participants.map(member=><Text key={member.id} maxFontSizeMultiplier={1.1} numberOfLines={1} style={[s.groupTitle,participants.length>1&&s.compactGroupName]}>{member.name}</Text>)}
+              </View>
             </View>
             <View style={s.groupTiming}>
               <Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={[s.places, disabled && s.timerInactive]}>{joined ? 'Joined' : remaining <= 0 ? 'Ended' : placesLeft + ' needed'}</Text>
@@ -303,7 +303,10 @@ const s = StyleSheet.create({
     justifyContent: 'space-between', paddingHorizontal: 2, borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.line, gap: 8},
   groupPeople: {flex: 1, flexDirection: 'row', alignItems: 'center', minWidth: 0, gap: 7},
-  avatarRail: {width: 49, flexShrink: 0, flexDirection: 'row', alignItems: 'center'},
+  avatarRail: {flexShrink: 0, flexDirection: 'row', alignItems: 'center'},
+  groupNames: {flex:1,minWidth:0,justifyContent:'center'},
+  compactGroupName: {fontSize:10,lineHeight:13},
+  youAvatar:{fontSize:12,color:colors.accent,textAlign:'center',lineHeight:28},
   avatar: {width: 30, height: 30, borderRadius: 15, borderWidth: 1,
     borderColor: colors.surface, backgroundColor: colors.blush, overflow: 'hidden'},
   avatarPhoto: {width: '100%', height: '100%'},

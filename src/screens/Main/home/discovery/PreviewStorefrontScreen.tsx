@@ -12,7 +12,7 @@ import { arrivalsOn, buildStoreItems, categoryAtOffset, categoryScrollStep, crea
   type CategoryScrollMotion, type StoreFilter, type StoreItem, type StoreSort } from './previewStorefrontModel';
 
 type Props = {
-  sellerId: string; favorites: readonly string[]; following: boolean; cartCount: number;
+  sellerId: string; initialPane?: 'home' | 'catalog'; favorites: readonly string[]; following: boolean; cartCount: number;
   onBack: () => void; onProduct: (id: string) => void; onToggleFavorite: (id: string) => void;
   onToggleFollow: () => void; onCart: () => void; onMessage: (id: string) => void; onExitHome: () => void;
 };
@@ -99,7 +99,7 @@ function ProductGrid({items, arrivals = false, favorites, onOpen, onSave}: {
 }
 
 /** Seller-scoped design scene. No source, network, persistence or production commerce calls. */
-export function PreviewStorefrontScreen({sellerId, favorites, following, cartCount, onBack, onProduct,
+export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', favorites, following, cartCount, onBack, onProduct,
   onToggleFavorite, onToggleFollow, onCart, onMessage, onExitHome}: Props) {
   const insets = useSafeAreaInsets();
   const {fontScale} = useWindowDimensions();
@@ -109,9 +109,9 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
   const [anchor] = useState(() => new Date());
   const items = useMemo(() => buildStoreItems(selectPreviewProducts({sellerId}), sellerId, anchor), [sellerId, anchor]);
   const seller = items[0]?.product.sellerName ?? 'Shop';
-  const [pane, setPane] = useState<Pane>('catalog');
-  const activePane = useRef<Pane>('catalog');
-  const [visited, setVisited] = useState<Pane[]>(['catalog']);
+  const [pane, setPane] = useState<Pane>(initialPane);
+  const activePane = useRef<Pane>(initialPane);
+  const [visited, setVisited] = useState<Pane[]>([initialPane]);
   const [sort, setSort] = useState<StoreSort>('recommended');
   const [filter, setFilter] = useState<StoreFilter>('all');
   const [grid, setGrid] = useState(false);

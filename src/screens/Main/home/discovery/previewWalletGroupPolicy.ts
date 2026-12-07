@@ -21,10 +21,12 @@ export type PreviewGroupOffer = Readonly<{
   savingPhp: number;
   discountPercent: number;
 }>;
+export type PreviewGroupParticipant = Readonly<{id:string; name:string; joinedAtMs:number; photoIndex:number}>;
 export type PreviewGroupSession = Readonly<{
   id: string;
   productId: string;
   currentMembers: number;
+  participants: readonly PreviewGroupParticipant[];
   requiredMembers: number;
   endsAtMs: number;
 }>;
@@ -66,14 +68,26 @@ export function getPreviewGroupSessions(productId: string): readonly PreviewGrou
     {id: 'e', members: 2, required: 3, minutes: 48},
     {id: 'f', members: 4, required: 5, minutes: 56},
   ] as const;
-  const created = examples.map(example => ({
+  const names = ['M**a','J**n','A**x','C**e','L**a','R**y','S**i','D**n','K**m','P**l'];
+  const created = examples.map((example,index) => ({
     id: productId + '-group-' + example.id,
     productId, currentMembers: example.members,
+    participants: Array.from({length:example.members},(_,person)=>({
+      id:productId+'-'+example.id+'-member-'+person, name:names[(index*2+person)%names.length],
+      joinedAtMs:now-(example.members-person)*60_000, photoIndex:(index*2+person)%7,
+    })),
     requiredMembers: example.required,
     endsAtMs: now + example.minutes * 60_000,
   }));
   sessionGroups.set(productId, created);
   return created;
+}
+
+/** Latest three participant records, newest first. A local join is newer than every seeded participant. */
+export function previewLatestGroupParticipants(group: PreviewGroupSession, joined = false): PreviewGroupParticipant[] {
+  const members = [...group.participants];
+  if (joined) members.push({id:group.id+'-you',name:'You',joinedAtMs:Math.max(0,...members.map(member=>member.joinedAtMs))+1,photoIndex:-1});
+  return members.sort((a,b)=>b.joinedAtMs-a.joinedAtMs||b.id.localeCompare(a.id)).slice(0,3);
 }
 
 export function previewGroupSecondsRemaining(deadlineMs: number, nowMs: number): number {

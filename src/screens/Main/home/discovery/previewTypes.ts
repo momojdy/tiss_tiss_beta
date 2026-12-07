@@ -12,6 +12,7 @@ export type PreviewProduct = Readonly<{
   originalPrice?: number;
   currency: 'PHP';
   images: readonly ImageSourcePropType[];
+  detailImages?: readonly ImageSourcePropType[];
   imageRatio: number;
   color: string;
   sellerId: string;
@@ -37,7 +38,7 @@ export type PreviewAddress = { name: string; phone: string; line: string; city: 
 export type PreviewRoute =
   | { key: string; type: 'product'; productId: string; selection?: PreviewSelection; initialFocus?: 'group' }
   | { key: string; type: 'discovery'; productId: string; mode?: 'showcase' | 'offers' }
-  | { key: string; type: 'catalog'; title: string; category?: string; query?: string; sellerId?: string }
+  | { key: string; type: 'catalog'; title: string; category?: string; query?: string; sellerId?: string; shopPane?: 'home' | 'catalog' }
   | { key: string; type: 'search'; query: string }
   | { key: string; type: 'cart' }
   | { key: string; type: 'checkout'; lines: PreviewCartLine[] }
@@ -50,6 +51,8 @@ export type PreviewProductActions = {
   onSearch: (query: string) => void;
   onProduct: (id: string) => void;
   onShop: (sellerId: string) => void;
+  onShopProducts: (sellerId: string) => void;
+  onGroupProduct: (id:string) => void;
   onCompareOffers: (productId: string) => void;
   onMessage: (productId: string) => void;
   onExitHome: () => void;

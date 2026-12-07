@@ -77,8 +77,7 @@ test('Pinduoduo-inspired groups scroll through all six with compact Join now but
   assert.match(source, /borderBottomColor: colors\.line/);
   assert.doesNotMatch(source, /<Text style=\{s\.offerLabel\}>Group price<\/Text>/);
   assert.match(source, /groupViewport: \{height: GROUP_ROW_HEIGHT \* GROUP_VISIBLE_ROWS/);
-  assert.match(source, /<PreviewGroupAvatar groupIndex=\{index % groups\.length\} personIndex=\{0\}\/>/);
-  assert.match(source, /<PreviewGroupAvatar groupIndex=\{index % groups\.length\} personIndex=\{1\}\/>/);
+  assert.match(source, /participants\.map\(\(member,personIndex\)=><PreviewGroupAvatar key=\{member\.id\} groupIndex=\{index % groups\.length\} personIndex=\{personIndex\} photoIndex=\{member\.photoIndex\}/);
   assert.match(source, /testID=\{'preview-wallet-group-avatar-' \+ groupIndex \+ '-' \+ personIndex\}/);
   assert.match(source, /const DEMO_AVATAR_PHOTOS = \[/);
   assert.match(source, /const photo = DEMO_AVATAR_PHOTOS\[/);
@@ -88,8 +87,9 @@ test('Pinduoduo-inspired groups scroll through all six with compact Join now but
   assert.doesNotMatch(source, /<Ionicons name="person" size=\{16\}|<Ionicons name="person-outline" size=\{15\}/);
   assert.doesNotMatch(source, /Sample groups · No real buyers or Wallet charges/);
   assert.match(source, /groupTiming: \{minWidth: 65, flexShrink: 0, alignItems: 'flex-end'/);
-  assert.match(source, /GROUP_DISPLAY_NAMES\[\(index % groups\.length\) % GROUP_DISPLAY_NAMES\.length\]/);
-  assert.match(source, /group\.currentMembers > 1 \? <PreviewGroupAvatar/);
+  assert.match(source, /const participants = previewLatestGroupParticipants\(group, joined\)/);
+  assert.match(source, /participants\.map\(member=><Text key=\{member\.id\}[\s\S]*?\{member\.name\}<\/Text>/);
+  assert.doesNotMatch(source, /GROUP_DISPLAY_NAMES/);
   assert.match(source, /<Text maxFontSizeMultiplier=\{1\.2\} numberOfLines=\{1\} style=\{\[s\.timer, disabled && s\.timerInactive\]\}>\{previewGroupClock\(remaining\)\}<\/Text>/);
   assert.match(source, /timer: \{fontSize: 11, lineHeight: 15, fontVariant: \['tabular-nums'\], color: colors\.muted/);
   assert.match(source, /<View style=\{s\.groupTiming\}>[\s\S]*?placesLeft \+ ' needed'[\s\S]*?previewGroupClock\(remaining\)/);
@@ -664,7 +664,7 @@ test('Taobao-style seller recommendations render a three-column navigable grid f
   const deep = fs.readFileSync(path.join(directory, 'PreviewProductDeepSections.tsx'), 'utf8');
   assert.match(pdp, /<PreviewShopRecommendations sellerName=\{product\.sellerName\} items=\{shopListings\}/);
   assert.match(pdp, /selectPreviewProducts\(\{sellerId: product\.sellerId\}\)/);
-  assert.match(pdp, /onProduct=\{actions\.onProduct\} onShop=\{visitShop\}/);
+  assert.match(pdp, /onProduct=\{actions\.onProduct\} onShop=\{visitShopProducts\} onGroupBuy=\{actions\.onGroupProduct\}/);
   assert.match(deep, /testID="preview-product-shop-recommendations"/);
   assert.match(deep, /const itemWidth = Math\.max\(76, Math\.floor\(\(width - 48\) \/ 3\)\)/);
   assert.match(deep, /flexDirection: 'row', flexWrap: 'wrap', columnGap: 8/);
@@ -673,8 +673,8 @@ test('Taobao-style seller recommendations render a three-column navigable grid f
   assert.match(deep, /if \(tab === 'popular'\)/);
   assert.match(deep, /if \(tab === 'rated'\)/);
   assert.match(deep, /testID=\{'preview-shop-recommendation-' \+ item\.id\}/);
-  assert.match(deep, /onPress=\{\(\) => onProduct\(item\.id\)\}/);
-  assert.doesNotMatch(deep, /Sample listings only|>Shop recommendations</Text>/);
+  assert.match(deep, /onPress=\{\(\) => tab==='group'&&onGroupBuy\?onGroupBuy\(item\.id\):onProduct\(item\.id\)\}/);
+  assert.doesNotMatch(deep, /Sample listings only|>Shop recommendations<\/Text>/);
   const sellerId = products[0].sellerId;
   assert.equal(catalog.selectPreviewProducts({sellerId}).length, 6);
   assert.ok(catalog.selectPreviewProducts({sellerId}).every(product => product.sellerId === sellerId));
@@ -1286,9 +1286,9 @@ test('product feedback starts directly with rating and count, without a standalo
   const review = pdp.split("recordSection('reviews', event)")[1].split("recordSection('shop', event)")[0];
   assert.doesNotMatch(review, /SectionHeading|What shoppers think|title="Reviews"|Illustrative feedback|Sample review/);
   assert.match(review, /testID="preview-product-review-summary"/);
-  assert.match(review, /onPress=\{\(\) => setSheet\('reviews'\)\}/);
-  assert.match(review, /product\.rating\.toFixed\(1\)/);
-  assert.match(review, /\(\{product\.reviewCount\}\)/);
+  assert.match(review, /onPress=\{\(\) => \{setInitialReviewPhoto\(null\);setSheet\('reviews'\);\}\}/);
+  assert.match(review, /ratingSummary\.rating\.toFixed\(1\)/);
+  assert.match(review, /\(\{ratingSummary\.count\}\)/);
   assert.match(pdp, /reviewScore: \{ fontSize: 15, lineHeight: 20/);
   assert.match(pdp, /\{ id: 'reviews', label: 'Reviews' \}/);
 });
@@ -1353,7 +1353,7 @@ test('shop feedback and buyer questions have compact direct entry points before 
   assert.ok(feedback.indexOf('preview-product-review-summary') < feedback.indexOf('preview-product-shop-feedback'));
   assert.ok(feedback.indexOf('preview-product-shop-feedback') < feedback.indexOf('preview-product-questions'));
   assert.match(feedback, /onPress=\{\(\) => openShopFeedback\(tag\)\}/);
-  assert.match(feedback, /onPress=\{\(\) => setSheet\('questions'\)\}/);
+  assert.match(feedback, /onPress=\{\(\) => openQuestion\(\)\}/);
   assert.match(feedback, /testID="preview-product-ask-buyers"/);
   assert.match(pdp, /const questionCount = 1 \+ reviewState\.questions\.length/);
   assert.match(pdp, /initialShopFeedbackTag=\{shopFeedbackTag\} onContactShop=\{\(\) => setSheet\('support'\)\}/);
@@ -1419,10 +1419,11 @@ test('buyer questions remain accessible from the product body and both detailed 
   const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
   const sheet = fs.readFileSync(path.join(directory, 'PreviewProductDisclosureSheet.tsx'), 'utf8');
   const body = pdp.split("recordSection('reviews', event)")[1].split("recordSection('shop', event)")[0];
-  assert.match(body, /testID="preview-product-questions"[\s\S]*?onPress=\{\(\) => setSheet\('questions'\)\}/);
-  assert.match(body, /testID="preview-product-ask-buyers"[\s\S]*?onPress=\{\(\) => setSheet\('questions'\)\}/);
+  assert.match(body, /testID="preview-product-questions"[\s\S]*?onPress=\{\(\) => openQuestion\(\)\}/);
+  assert.match(body, /testID="preview-product-ask-buyers"[\s\S]*?onPress=\{\(\) => openQuestion\(\)\}/);
   assert.match(sheet, /testID="preview-review-ask-buyers"[\s\S]*?onPress=\{\(\)=>setPage\('questions'\)\}/);
-  assert.match(sheet, /kind === 'reviews' && page === 'main' \? <Pressable testID="preview-review-floating-questions"[\s\S]*?onPress=\{\(\) => setPage\('questions'\)\}/);
+  assert.match(sheet, /kind === 'reviews' && page === 'main' && !questionDismissed \? <View[\s\S]*?testID="preview-review-floating-questions"[\s\S]*?onPress=\{\(\) => setPage\('questions'\)\}/);
+  assert.match(sheet, /testID="preview-review-dismiss-questions"[\s\S]*?setQuestionDismissed\(true\)/);
   assert.match(pdp, /const \[reviewState, setReviewState\] = useState\(EMPTY_REVIEWS\)/);
   assert.match(pdp, /reviewState=\{reviewState\} onReviewState=\{setReviewState\}/);
   assert.match(pdp, /const questionCount = 1 \+ reviewState\.questions\.length/);
@@ -1964,4 +1965,139 @@ test('floating product and disclosure docks leave transparent surroundings and m
   assert.match(sheet,/const dock = page === 'main' && \(kind === 'coupon' \|\| kind === 'reviews'\)/);
   assert.match(sheet,/renderDock\(action=>dismiss\(action\)\)/);
   assert.match(pdp,/scrollEnabled=\{!overlayOpen\}/);
+});
+
+
+test('product attributes and highlights use catalogue information and share the information sheet', () => {
+  const model=load('previewProductEnrichment');
+  const pdp=fs.readFileSync(path.join(directory,'PreviewProductScreen.tsx'),'utf8');
+  const sections=fs.readFileSync(path.join(directory,'PreviewProductEnrichedSections.tsx'),'utf8');
+  for (const product of products) {
+    const attrs=model.compactPreviewAttributes(product);
+    assert.ok(attrs.length<=3);
+    assert.ok(attrs.every(item=>product.specs.includes(item)&&!['Collection','Seller'].includes(item.label)));
+    assert.equal(model.previewHighlights(product),product.description.trim());
+    assert.equal(model.previewSuggestedQuestions(product).length,3);
+  }
+  assert.match(pdp, /<PreviewProductAttributes product=\{product\} onOpen=\{\(\)=>setSheet\('attributes'\)\}/);
+  assert.match(pdp, /<PreviewProductHighlights product=\{product\} onOpen=\{\(\)=>setSheet\('attributes'\)\}/);
+  assert.match(sections, /testID="preview-product-attribute-summary"/);
+  assert.match(sections, /testID="preview-product-highlights-more"/);
+  assert.match(pdp, /sheet === 'attributes' \? 'Product information'/);
+});
+
+test('local review rows reconcile catalogue counts and rounded ratings with exact filter totals', () => {
+  const model=load('previewProductEnrichment');
+  for (const product of products.concat(products.flatMap(item=>catalog.getPreviewSellerOffers(item.id).slice(1)))) {
+    const reviews=model.getPreviewReviews(product);
+    const summary=model.reviewSummary(reviews);
+    assert.equal(summary.count,product.reviewCount);
+    assert.equal(summary.rating.toFixed(1),product.rating.toFixed(1));
+    assert.equal(new Set(reviews.map(row=>row.id)).size,reviews.length);
+    assert.ok(reviews.every(row=>row.stars>=1&&row.stars<=5&&row.photos.every(index=>index>=0&&index<product.images.length)));
+    const counts=model.REVIEW_FILTERS.map(filter=>model.filterPreviewReviews(reviews,filter).length);
+    assert.equal(counts[0],reviews.length);
+    assert.equal(counts[2]+counts[3],reviews.length);
+    assert.equal(counts.slice(4).reduce((sum,n)=>sum+n,0),reviews.length);
+    assert.ok(model.filterPreviewReviews(reviews,'With photos').every(row=>row.photos.length));
+    assert.equal(model.filterPreviewReviews(reviews,'All','not-a-review-query-123').length,0);
+    const helpful=model.filterPreviewReviews(reviews,'All','','helpful');
+    assert.ok(helpful.every((row,index)=>index===0||helpful[index-1].helpful>=row.helpful));
+  }
+  assert.deepEqual(model.reviewSummary(model.getPreviewReviews({...products[0],reviewCount:0})),{count:0,rating:0});
+});
+
+test('review photos and suggested buyer questions use the existing sheet rather than stacked modals', () => {
+  const pdp=fs.readFileSync(path.join(directory,'PreviewProductScreen.tsx'),'utf8');
+  const sheet=fs.readFileSync(path.join(directory,'PreviewProductDisclosureSheet.tsx'),'utf8');
+  const sections=fs.readFileSync(path.join(directory,'PreviewProductEnrichedSections.tsx'),'utf8');
+  assert.match(sections,/reviews\.slice\(0,2\)\.map/);
+  assert.match(sections,/onPhoto\(row\.id,photo\)/);
+  assert.match(pdp,/initialReviewPhoto=\{sheet==='reviews'\?initialReviewPhoto:null\}/);
+  assert.match(sheet,/startPhoto\?'photo':'main'/);
+  assert.match(sheet,/row\.photos\.includes\(initialReviewPhoto\.photo\)/);
+  assert.match(sheet,/reviewPhotos\.map/);
+  assert.match(sheet,/REVIEW_FILTERS\.map/);
+  assert.match(sheet,/testID="preview-review-search"/);
+  assert.match(sheet,/ordered\.slice\(0,limit\)/);
+  assert.match(sheet,/testID="preview-review-more"/);
+  assert.match(sheet,/resetReviewResults/);
+  assert.match(pdp,/<PreviewSuggestedQuestions questions=\{suggestedQuestions\} onAsk=\{openQuestion\}/);
+  assert.match(sheet,/useState\(kind==='questions'\?initialQuestion:''\)/);
+  assert.match(sheet,/<PreviewSuggestedQuestions questions=\{suggestedQuestions\} onAsk=\{setMessage\}/);
+  assert.match(sheet,/testID="preview-review-dismiss-questions"/);
+  assert.doesNotMatch(sections,/<Modal|supabase|fetch\(/);
+});
+
+test('seller recommendations have local group eligibility, new arrivals and separate entry destinations', () => {
+  const pdp=fs.readFileSync(path.join(directory,'PreviewProductScreen.tsx'),'utf8');
+  const deep=fs.readFileSync(path.join(directory,'PreviewProductDeepSections.tsx'),'utf8');
+  const controller=fs.readFileSync(path.join(directory,'useHomeDesignPreview.ts'),'utf8');
+  const store=fs.readFileSync(path.join(directory,'PreviewStorefrontScreen.tsx'),'utf8');
+  const journey=fs.readFileSync(path.join(directory,'HomePreviewJourney.tsx'),'utf8');
+  const model=load('previewProductEnrichment');
+  const policy=load('previewWalletGroupPolicy');
+  for(const product of products){
+    const own=catalog.selectPreviewProducts({sellerId:product.sellerId});
+    const before=model.previewShopCredibility(product.sellerId,own,false);
+    const followed=model.previewShopCredibility(product.sellerId,own,true);
+    assert.equal(followed.followers,before.followers+1);
+    assert.deepEqual(followed.badges,before.badges);
+    assert.ok(own.filter(policy.getPreviewGroupOffer).every(item=>item.sellerId===product.sellerId));
+  }
+  assert.match(pdp,/testID="preview-shop-visit"[\s\S]*?onPress=\{visitShop\}/);
+  assert.match(pdp,/testID="preview-shop-all-listings"[\s\S]*?onPress=\{visitShopProducts\}/);
+  assert.match(controller,/shopPane: 'home'/);
+  assert.match(controller,/shopPane:'catalog'/);
+  assert.match(store,/useState<Pane>\(initialPane\)/);
+  assert.match(journey,/initialPane=\{route\.shopPane\}/);
+  assert.match(deep,/items\.filter\(item=>getPreviewGroupOffer\(item\)\)/);
+  assert.match(deep,/items\.filter\(item=>item\.isNew\)/);
+  assert.match(deep,/getPreviewGroupOffer\(item\)\?\.groupPricePhp/);
+  assert.match(pdp,/credibility\.followers\.toLocaleString/);
+});
+
+test('full-width details, price explanation, return top and loading surfaces preserve layout', () => {
+  const pdp=fs.readFileSync(path.join(directory,'PreviewProductScreen.tsx'),'utf8');
+  const sections=fs.readFileSync(path.join(directory,'PreviewProductEnrichedSections.tsx'),'utf8');
+  const primitives=fs.readFileSync(path.join(directory,'PreviewPrimitives.tsx'),'utf8');
+  const sheet=fs.readFileSync(path.join(directory,'PreviewProductDisclosureSheet.tsx'),'utf8');
+  assert.match(sections,/product\.detailImages\?\.length\?product\.detailImages:product\.images/);
+  assert.match(sections,/Image\.resolveAssetSource\(source\)/);
+  assert.match(sections,/width:'100%',aspectRatio:ratio/);
+  assert.match(sections,/detailImages:\{marginHorizontal:-16/);
+  assert.match(sections,/testID="preview-product-price-explanation"/);
+  assert.match(sections,/accessibilityState=\{\{expanded\}\}/);
+  assert.match(pdp,/showReturnTop && !overlayOpen && active/);
+  assert.match(pdp,/onPress=\{\(\)=>jumpToSection\('product'\)\}/);
+  assert.match(pdp,/offset>heroHeight\+240/);
+  assert.match(primitives,/const pending = showSkeleton && !useFallback && loaded !== key/);
+  assert.match(primitives,/onLoadEnd=\{\(\) => setLoaded\(key\)\}/);
+  assert.match(primitives,/testID="preview-image-skeleton" pointerEvents="none"/);
+  assert.match(sheet,/testID="preview-price-applied"/);
+  assert.match(sheet,/testID="preview-price-available"/);
+  assert.match(sheet,/filter\(offer=>discount!==offer\.id\|\|offer\.locked\)/);
+  assert.match(sheet,/Offers are estimates and are not applied at checkout/);
+  assert.match(pdp,/quote\.applied>0\?'applied':'available'/);
+});
+
+test('group preview shows at most the latest three participant names and matching portraits', () => {
+  const policy=load('previewWalletGroupPolicy');
+  for(const product of products.filter(policy.getPreviewGroupOffer)){
+    const groups=policy.getPreviewGroupSessions(product.id);
+    assert.equal(groups.length,6);
+    for(const group of groups){
+      assert.equal(group.participants.length,group.currentMembers);
+      for(const joined of [false,true]){
+        const preview=policy.previewLatestGroupParticipants(group,joined);
+        assert.equal(preview.length,Math.min(3,group.currentMembers+(joined?1:0)));
+        assert.ok(preview.every((member,index)=>index===0||preview[index-1].joinedAtMs>=member.joinedAtMs));
+        if(joined) assert.equal(preview[0].name,'You');
+        else assert.deepEqual(preview.map(member=>member.id),[...group.participants].sort((a,b)=>b.joinedAtMs-a.joinedAtMs).slice(0,3).map(member=>member.id));
+        assert.ok(preview.every(member=>member.name));
+      }
+      const unsorted={...group,participants:[...group.participants].reverse()};
+      assert.deepEqual(policy.previewLatestGroupParticipants(unsorted),policy.previewLatestGroupParticipants(group));
+    }
+  }
 });

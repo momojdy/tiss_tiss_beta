@@ -4,17 +4,18 @@ import {Ionicons} from '@expo/vector-icons';
 import Svg, {Path} from 'react-native-svg';
 import {PreviewImage, colors} from './PreviewPrimitives';
 import {formatPreviewPrice, type PreviewProduct} from './previewTypes';
+import {getPreviewGroupOffer} from './previewWalletGroupPolicy';
 
 // One compact, full-width section rhythm for the product page and its deep sections.
 export const PRODUCT_SECTION_DIVIDER = {height: 7, backgroundColor: '#F0F2F3'} as const;
 export const PRODUCT_SECTION_BORDER = {borderTopWidth: PRODUCT_SECTION_DIVIDER.height, borderTopColor: PRODUCT_SECTION_DIVIDER.backgroundColor} as const;
 
-type ShopTab = 'featured' | 'popular' | 'rated' | 'all';
+type ShopTab = 'featured' | 'group' | 'new' | 'popular' | 'rated' | 'all';
 type Fit = 'Fitted' | 'Slim' | 'Regular' | 'Relaxed' | 'Oversized';
 type SizeOption = PreviewProduct['options'][number];
 
 const TABS: ReadonlyArray<{id: ShopTab; label: string}> = [
-  {id: 'featured', label: 'Shop picks'}, {id: 'popular', label: 'Popular'},
+  {id: 'featured', label: 'Shop picks'}, {id: 'group', label: 'Group buys'}, {id:'new',label:'New arrivals'}, {id: 'popular', label: 'Popular'},
   {id: 'rated', label: 'Top rated'}, {id: 'all', label: 'All items'},
 ];
 const FITS: readonly Fit[] = ['Fitted', 'Slim', 'Regular', 'Relaxed', 'Oversized'];
@@ -43,16 +44,17 @@ export function previewExampleSize(values: readonly string[], height: number, we
     Math.abs(SIZE_ORDER.indexOf(best.toUpperCase()) - targetIndex) ? value : best, order[0]);
 }
 
-export function PreviewShopRecommendations({sellerName, items, width, onProduct, onShop}: {
+export function PreviewShopRecommendations({sellerName, items, width, onProduct, onShop, onGroupBuy}: {
   sellerName: string;
   items: readonly PreviewProduct[];
   width: number;
   onProduct: (id: string) => void;
   onShop: () => void;
+  onGroupBuy?: (id:string)=>void;
 }) {
   const [tab, setTab] = useState<ShopTab>('featured');
   const listings = useMemo(() => {
-    const next = [...items];
+    const next = tab==='group'?items.filter(item=>getPreviewGroupOffer(item)):tab==='new'?items.filter(item=>item.isNew):[...items];
     if (tab === 'popular') next.sort((a, b) => parsePicks(b.soldLabel) - parsePicks(a.soldLabel));
     if (tab === 'rated') next.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
     if (tab === 'all') next.sort((a, b) => a.title.localeCompare(b.title));
@@ -78,15 +80,15 @@ export function PreviewShopRecommendations({sellerName, items, width, onProduct,
     {listings.length ? <View style={styles.grid}>
       {listings.map(item => <Pressable key={item.id} testID={'preview-shop-recommendation-' + item.id}
         accessibilityRole="button" accessibilityLabel={'View ' + item.title + ' from ' + item.sellerName}
-        onPress={() => onProduct(item.id)} style={[styles.gridItem, {width: itemWidth}]}>
-        <PreviewImage source={item.images[0]} contentFit="cover" style={styles.gridImage}/>
+        onPress={() => tab==='group'&&onGroupBuy?onGroupBuy(item.id):onProduct(item.id)} style={[styles.gridItem, {width: itemWidth}]}>
+        <PreviewImage source={item.images[0]} contentFit="cover" style={styles.gridImage} showSkeleton/>
         <Text numberOfLines={2} style={styles.gridName}>{item.title}</Text>
         <View style={styles.priceRow}>
-          <Text numberOfLines={1} style={styles.gridPrice}>{formatPreviewPrice(item.price)}</Text>
+          <Text numberOfLines={1} style={styles.gridPrice}>{formatPreviewPrice(tab==='group'?(getPreviewGroupOffer(item)?.groupPricePhp??item.price):item.price)}</Text>
           <Text numberOfLines={1} style={styles.sold}>{item.soldLabel.replace(/ sample picks?/i, ' sold')}</Text>
         </View>
       </Pressable>)}
-    </View> : <Text style={styles.note}>No products available from this shop.</Text>}
+    </View> : <Text style={styles.note}>{tab==='group'?'No group offers from this shop.':tab==='new'?'No new arrivals from this shop.':'No products available from this shop.'}</Text>}
   </View>;
 }
 

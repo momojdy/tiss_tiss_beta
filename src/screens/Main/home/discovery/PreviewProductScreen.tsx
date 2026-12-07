@@ -26,13 +26,15 @@ import {getPreviewGroupOffer, type PreviewGroupJoin, type PreviewGroupSession} f
 import {PreviewWalletGroupSection, PreviewWalletGroupJoinOverlay} from './PreviewWalletGroupBuy';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
 import {PreviewScreenshotSearchSheet} from './PreviewScreenshotSearchSheet';
+import {getPreviewReviews, reviewSummary, previewSuggestedQuestions, previewShopCredibility} from './previewProductEnrichment';
+import {PreviewProductAttributes, PreviewProductHighlights, PreviewReviewPreviews, PreviewSuggestedQuestions, PreviewProductDetailImages, PreviewPriceExplanation} from './PreviewProductEnrichedSections';
 import { formatPreviewPrice, getPreviewVisualRailOption, type PreviewProduct, type PreviewProductActions, type PreviewSelection } from './previewTypes';
 
 import {PreviewProductDisclosureSheet, EMPTY_REVIEWS, isDisclosure, type DisclosureKind} from './PreviewProductDisclosureSheet';
 import {SHOP_FEEDBACK, SHOP_FEEDBACK_TAGS, shopFeedbackForTag, type ShopFeedbackTag, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, chosenDemoPickup, demoShipping, disclosureQuote, type DemoDiscount, type DemoDelivery} from './previewProductDisclosureModel';
 
 type Section = 'product' | 'reviews' | 'shop' | 'size' | 'details' | 'recommended';
-type ProductSheet = 'options' | DisclosureKind | 'share' | 'support' | null;
+type ProductSheet = 'options' | DisclosureKind | 'share' | 'support' | 'attributes' | null;
 type SelectionIntent = 'choose' | 'add' | 'buy';
 
 export type PreviewProductScreenProps = {
@@ -181,6 +183,15 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const [notice, setNotice] = useState('');
   const [discount, setDiscount] = useState<DemoDiscount>('none');
   const [reviewState, setReviewState] = useState(EMPTY_REVIEWS);
+  const reviews = useMemo(()=>getPreviewReviews(product),[product]);
+  const ratingSummary = useMemo(()=>reviewSummary(reviews),[reviews]);
+  const suggestedQuestions = useMemo(()=>previewSuggestedQuestions(product),[product]);
+  const [questionDraft,setQuestionDraft] = useState('');
+  const [initialReviewPhoto,setInitialReviewPhoto] = useState<{reviewId:string;photo:number}|null>(null);
+  const [showReturnTop,setShowReturnTop] = useState(false);
+  const returnTopRef=useRef(false);
+  const openQuestion=(text='')=>{setQuestionDraft(text);setSheet('questions');};
+  const openReviewPhoto=(reviewId:string,photo:number)=>{setInitialReviewPhoto({reviewId,photo});setSheet('reviews');};
   const [shopFeedbackTag, setShopFeedbackTag] = useState<ShopFeedbackTag | null>(null);
   const openShopFeedback = (tag: ShopFeedbackTag | null = null) => {setShopFeedbackTag(tag); setSheet('shopFeedback');};
   const questionCount = 1 + reviewState.questions.length;
@@ -243,6 +254,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   // Real marketplace shop scores are NOT exposed by this offline preview.
   // Use only ratings from this demo seller's own sample listings.
   const shopListings = useMemo(() => selectPreviewProducts({sellerId: product.sellerId}), [product.sellerId]);
+  const credibility = useMemo(()=>previewShopCredibility(product.sellerId,shopListings,following),[product.sellerId,shopListings,following]);
   const shopItemRating = shopListings.length
     ? shopListings.reduce((total, item) => total + item.rating, 0) / shopListings.length
     : product.rating;
@@ -333,6 +345,8 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   };
   const trackSection = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offset = Math.max(0, event.nativeEvent.contentOffset.y);
+    const far=offset>heroHeight+240;
+    if(returnTopRef.current!==far){returnTopRef.current=far;setShowReturnTop(far);}
     // Taobao reference: navigation tabs only appear once the image has been
     // scrolled away; overlaying them never changes ScrollView's viewport size.
     const visible = offset >= Math.max(180, heroHeight - 65);
@@ -354,6 +368,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
     }
   };
   const visitShop = () => { setSheet(null); actions.onShop(product.sellerId); };
+  const visitShopProducts = () => {setSheet(null);actions.onShopProducts(product.sellerId);};
   const pageBack = () => { if (!closeTopLayer()) actions.onBack(); };
   const supportAnswers: Record<string, string> = {
     'Product details': 'Explore the Details section for this item’s materials, dimensions and care information.',
@@ -390,7 +405,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
               {product.images.map((source, index) => <Pressable key={`${product.id}-${index}`} accessibilityRole="button"
                 accessibilityLabel={`Open product photo ${index + 1} of ${imageCount}`} onPress={() => { updateSelection({ mediaIndex: index }); setGalleryOpen(true); }}
                 style={{ width, height: heroHeight }}>
-                <PreviewImage source={source} contentFit="cover" style={{ width, height: heroHeight }} accessibilityLabel={`${product.title}, photo ${index + 1}`} />
+                <PreviewImage source={source} contentFit="cover" style={{ width, height: heroHeight }} accessibilityLabel={`${product.title}, photo ${index + 1}`} showSkeleton />
               </Pressable>)}
             </ScrollView>
             <View pointerEvents="none" style={[styles.galleryBadge, {top: insets.top + 66}]}><Ionicons name="sparkles-outline" color={colors.ink} size={12} /><Copy style={styles.galleryBadgeText}>{product.isLocal ? 'Local finds' : product.sourceLabel}</Copy></View>
@@ -447,7 +462,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
               hitSlop={4} style={({pressed}) => [styles.inlineVoucher, pressed && styles.pressed]}>
               <Ionicons name="ticket-outline" size={13} color={colors.accent}/>
               <Copy style={styles.inlineVoucherText}>{showMultiOffer ? 'After multi-item offer' : 'After voucher'}{offerQuote.count > 1 ? ` (${offerQuote.count} items)` : ''} <Copy style={styles.inlineVoucherAmount}>{formatPreviewPrice(offerQuote.estimate / 100)}</Copy></Copy>
-              <Copy style={styles.voucherNote}>{formatPreviewPrice(offerQuote.applied / 100)} off</Copy>
+              <Copy style={styles.voucherNote}>{formatPreviewPrice(offerQuote.applied / 100)} {quote.applied>0?'applied':'available'}</Copy>
               <Ionicons name="chevron-forward" size={12} color={colors.accent}/>
             </Pressable>
             <Copy accessibilityRole="header" numberOfLines={2} style={styles.productTitle}>{product.title}</Copy>
@@ -484,17 +499,19 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
             <Ionicons name="chevron-forward" size={16} color={colors.muted} />
           </Pressable>
 
+          <PreviewProductAttributes product={product} onOpen={()=>setSheet('attributes')}/>
+          <PreviewProductHighlights product={product} onOpen={()=>setSheet('attributes')}/>
           <View onLayout={event => recordSection('reviews', event)} style={[styles.section, styles.feedbackSection]}>
-            <Pressable testID="preview-product-review-summary" accessibilityRole="button" accessibilityLabel={`View all ${product.reviewCount} customer ratings`}
-              onPress={() => setSheet('reviews')} style={styles.reviewSummary}>
-              <Copy style={styles.reviewScore}>{product.rating.toFixed(1)}</Copy>
+            <Pressable testID="preview-product-review-summary" accessibilityRole="button" accessibilityLabel={`View all ${ratingSummary.count} customer ratings`}
+              onPress={() => {setInitialReviewPhoto(null);setSheet('reviews');}} style={styles.reviewSummary}>
+              <Copy style={styles.reviewScore}>{ratingSummary.count?ratingSummary.rating.toFixed(1):'—'}</Copy>
               <View style={styles.stars} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                {[1,2,3,4,5].map(star => <Ionicons key={star} name={product.rating >= star ? 'star' : product.rating >= star - 0.5 ? 'star-half' : 'star-outline'} size={12} color={colors.gold}/>)}
+                {[1,2,3,4,5].map(star => <Ionicons key={star} name={ratingSummary.rating >= star ? 'star' : ratingSummary.rating >= star - 0.5 ? 'star-half' : 'star-outline'} size={12} color={colors.gold}/>)}
               </View>
-              <Copy style={styles.reviewCount}>({product.reviewCount})</Copy>
+              <Copy style={styles.reviewCount}>({ratingSummary.count})</Copy>
               <View style={styles.reviewMore}><Copy style={styles.headingAside}>View all</Copy><Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={colors.muted} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><Path d="m9 5 7 7-7 7"/></Svg></View>
             </Pressable>
-            <View style={styles.reviewQuote}><View style={styles.reviewAvatar}><Ionicons name="person-outline" size={15} color={colors.accent} /></View><View style={styles.flex}><Copy style={styles.reviewName}>a**3</Copy><Copy style={styles.reviewBody}>“Simple, useful and easy to make part of my everyday routine.”</Copy></View></View>
+            <PreviewReviewPreviews product={product} reviews={reviews} onPhoto={openReviewPhoto}/>
             <View style={styles.feedbackDivider}/>
             <Pressable testID="preview-product-shop-feedback" accessibilityRole="button" accessibilityLabel="View shop feedback"
               onPress={() => openShopFeedback()} style={styles.feedbackRow}>
@@ -510,12 +527,13 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
             </ScrollView>
             <View style={styles.feedbackDivider}/>
             <Pressable testID="preview-product-questions" accessibilityRole="button" accessibilityLabel="View buyer questions"
-              onPress={() => setSheet('questions')} style={styles.feedbackRow}>
+              onPress={() => openQuestion()} style={styles.feedbackRow}>
               <Copy style={styles.feedbackLabel}>Ask buyers · {questionCount}</Copy>
               <View style={styles.reviewMore}><Copy style={styles.headingAside}>View all</Copy><Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={colors.muted} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><Path d="m9 5 7 7-7 7"/></Svg></View>
             </Pressable>
+            <PreviewSuggestedQuestions questions={suggestedQuestions} onAsk={openQuestion}/>
             <Pressable testID="preview-product-ask-buyers" accessibilityRole="button" accessibilityLabel="Ask people who bought this product"
-              onPress={() => setSheet('questions')} style={styles.questionPrompt}>
+              onPress={() => openQuestion()} style={styles.questionPrompt}>
               <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={colors.accent} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><Path d="M20 11.5a8 8 0 0 1-8 8H9l-4 2v-5a8 8 0 1 1 15-5Z"/><Path d="M10 9a2.5 2.5 0 1 1 4.3 1.7c-1.2 1-2.3 1.3-2.3 2.8"/><Circle cx={12} cy={16} r={0.5}/></Svg>
               <View style={styles.questionPromptDivider}/>
               <Copy numberOfLines={1} style={styles.questionPromptText}>Ask someone who bought this item</Copy>
@@ -537,8 +555,9 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
                       {[1,2,3,4,5].map(star => <Ionicons key={star} name={shopItemRating >= star ? 'star' : shopItemRating >= star - 0.5 ? 'star-half' : 'star-outline'} size={11} color={colors.accent}/>)}
                     </View>
                     <Copy style={styles.shopRatingValue}>{shopItemRating.toFixed(1)}</Copy>
-                    <Copy style={styles.sellerCaption}>· {shopListings.length} products</Copy>
+                    <Copy style={styles.sellerCaption}>· {credibility.followers.toLocaleString('en-PH')} followers</Copy>
                   </View>
+                  {credibility.badges.length?<View style={styles.shopCredibility}>{credibility.badges.map(badge=><Copy key={badge} numberOfLines={1} style={styles.shopBadge}>{badge}</Copy>)}</View>:null}
                 </View>
               </Pressable>
               <Pressable testID="preview-product-follow-shop" accessibilityRole="button"
@@ -572,14 +591,14 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
               </Pressable>
               <View style={styles.shopLinkDivider}/>
               <Pressable testID="preview-shop-all-listings" accessibilityRole="button"
-                accessibilityLabel={`See all ${product.sellerName} products`} onPress={visitShop} style={styles.shopLink}>
+                accessibilityLabel={`See all ${product.sellerName} products`} onPress={visitShopProducts} style={styles.shopLink}>
                 <ShopLinkIcon name="bag"/>
                 <Copy style={styles.shopLinkText}>All products</Copy>
               </Pressable>
             </View>
           </View>
           <PreviewShopRecommendations sellerName={product.sellerName} items={shopListings}
-            width={width} onProduct={actions.onProduct} onShop={visitShop}/>
+            width={width} onProduct={actions.onProduct} onShop={visitShopProducts} onGroupBuy={actions.onGroupProduct}/>
           {garmentSizeOption ? <View onLayout={event => recordSection('size', event)}>
             <PreviewSizeAssistant product={product} option={garmentSizeOption}
               selectedSize={selection.options[garmentSizeOption.id] || garmentSizeOption.values[0]}
@@ -594,15 +613,14 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
             <View style={styles.specs}>{product.specs.map((spec, index) => <View key={`${spec.label}-${index}`} style={[styles.specRow, index === product.specs.length - 1 && styles.lastSpec]}>
               <Copy style={styles.specLabel}>{spec.label}</Copy><Copy style={styles.specValue}>{spec.value}</Copy>
             </View>)}</View>
-            <View style={[styles.detailPhoto, { backgroundColor: product.color }]}><PreviewImage source={product.images[1] || product.images[0]} contentFit="cover" style={{ width: '100%', aspectRatio: 1.2 }} />
-
-            </View>
+            <PreviewProductDetailImages product={product}/>
+            <PreviewPriceExplanation product={product} quantity={selection.quantity} discount={discount} onOffers={()=>setSheet('coupon')}/>
           </View>
 
           <View onLayout={event => recordSection('recommended', event)} style={styles.relatedSection}>
             <View style={styles.relatedHeading}><Copy accessibilityRole="header" style={styles.sectionTitle}>You may also like</Copy></View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.relatedRail}>
-              {related.map(item => <PreviewProductTile key={item.id} product={item} onPress={() => actions.onProduct(item.id)} width={Math.min(172, (width - 42) / 2)} />)}
+              {related.map(item => <PreviewProductTile key={item.id} product={item} onPress={() => actions.onProduct(item.id)} width={Math.min(172, (width - 42) / 2)} showSkeleton />)}
             </ScrollView>
           </View>
         </ScrollView>
@@ -664,6 +682,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
         </View>
         </View>
 
+        {showReturnTop && !overlayOpen && active?<Pressable testID="preview-product-return-top" accessibilityRole="button" accessibilityLabel="Return to top" onPress={()=>jumpToSection('product')} style={[styles.returnTop,{bottom:dockHeight+(notice?noticeHeight:0)+18+(product.live&&!liveDismissed?170:0)}]}><Svg width={20} height={20} viewBox="0 0 24 24" stroke={colors.ink} fill="none" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><Path d="M5 4h14M12 20V8m-5 5 5-5 5 5"/></Svg><Copy style={styles.returnTopText}>Top</Copy></Pressable>:null}
         {product.live && !liveDismissed && !overlayOpen && active ? <View testID="preview-product-live-poster" style={[styles.liveFloat, { bottom: dockHeight + (notice ? noticeHeight : 0) + 18 }]}>
           <Pressable accessibilityRole="button" accessibilityLabel={`Open product showcase for ${product.title}`} onPress={() => actions.onLive(product.id)} style={styles.livePoster}>
             <PreviewImage source={product.live.poster} contentFit="cover" style={styles.liveImage} />
@@ -706,7 +725,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
             onScroll={settleImage} scrollEventThrottle={64} onMomentumScrollEnd={event => { settleImage(event); galleryRef.current?.scrollTo({ x: Math.round(event.nativeEvent.contentOffset.x / width) * width, animated: false }); }}
             onScrollEndDrag={settleImage} onLayout={() => fullscreenRef.current?.scrollTo({ x: mediaIndex * width, animated: false })}>
             {product.images.map((source, index) => <View key={index} style={{ width, height: Math.max(1, fullscreenMediaHeight), justifyContent: 'center' }}>
-              <PreviewImage source={source} contentFit="contain" accessibilityLabel={`${product.title}, photo ${index + 1}`} style={{ width, height: Math.max(1, fullscreenMediaHeight), backgroundColor: 'transparent' }} />
+              <PreviewImage source={source} contentFit="contain" accessibilityLabel={`${product.title}, photo ${index + 1}`} style={{ width, height: Math.max(1, fullscreenMediaHeight), backgroundColor: 'transparent' }} showSkeleton />
             </View>)}
           </ScrollView>
           {gallerySearch?.stage === 'scanning' ? <View testID="preview-gallery-scan-overlay" pointerEvents="none" style={styles.fullscreenScanOverlay}>
@@ -744,9 +763,9 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
         kind={sheet} product={product} selection={selection} discount={discount} onDiscount={setDiscount}
         delivery={demoDelivery} onDelivery={applyDemoDelivery} reviewState={reviewState} onReviewState={setReviewState}
         height={window.height} bottomInset={insets.bottom} reducedMotion={reducedMotion}
-        initialShopFeedbackTag={shopFeedbackTag} onContactShop={() => setSheet('support')}
+        initialReviewPhoto={sheet==='reviews'?initialReviewPhoto:null} initialQuestion={sheet==='questions'?questionDraft:''} initialShopFeedbackTag={shopFeedbackTag} onContactShop={() => setSheet('support')}
         onClose={() => setSheet(null)} registerBack={registerDisclosureBack} renderDock={renderDisclosureDock}/> : null}
-      {sheet && active && !isDisclosure(sheet) ? <ProductSheetLayer title={sheet === 'options' ? 'Make it yours' : sheet === 'share' ? 'Share a good find' : 'Ask the shop'}
+      {sheet && active && !isDisclosure(sheet) ? <ProductSheetLayer title={sheet === 'options' ? 'Make it yours' : sheet === 'share' ? 'Share a good find' : sheet === 'attributes' ? 'Product information' : 'Ask the shop'}
         onClose={() => setSheet(null)} maxHeight={sheetHeight} bottomInset={insets.bottom}
         footer={sheet === 'options' ? <Pressable testID="preview-product-confirm-selection" accessibilityRole="button" onPress={confirmSelection} style={styles.sheetPrimary}><Copy style={styles.sheetPrimaryText}>{selectionIntent === 'buy' ? 'Continue to checkout' : selectionIntent === 'add' ? 'Add to cart' : 'Keep this selection'}</Copy></Pressable> : undefined}>
         {sheet === 'options' ? <>
@@ -758,6 +777,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
           <View style={styles.quantityRow}><View style={styles.flex}><Copy style={styles.optionLabel}>Quantity</Copy><Copy style={styles.optionPriceHint}>1–99</Copy></View><View style={styles.stepper}><Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" accessibilityState={{ disabled: selection.quantity <= 1 }} disabled={selection.quantity <= 1} onPress={() => updateSelection({ quantity: Math.max(1, selectionRef.current.quantity - 1) })} style={styles.stepperButton}><Ionicons name="remove" size={19} color={selection.quantity <= 1 ? colors.line : colors.ink} /></Pressable><Copy accessibilityLiveRegion="polite" style={styles.quantity}>{selection.quantity}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" accessibilityState={{ disabled: selection.quantity >= 99 }} disabled={selection.quantity >= 99} onPress={() => updateSelection({ quantity: Math.min(99, selectionRef.current.quantity + 1) })} style={styles.stepperButton}><Ionicons name="add" size={19} color={selection.quantity >= 99 ? colors.line : colors.ink} /></Pressable></View></View>
           <View style={styles.sampleTotal}><Copy style={styles.rowDetail}>Item total</Copy><Copy style={styles.totalPrice}>{formatPreviewPrice(product.price * selection.quantity)}</Copy></View>
         </> : null}
+        {sheet === 'attributes'?<><Copy style={styles.description}>{product.description}</Copy><View style={styles.specs}>{product.specs.map((spec,index)=><View key={index} style={styles.specRow}><Copy style={styles.specLabel}>{spec.label}</Copy><Copy style={styles.specValue}>{spec.value}</Copy></View>)}</View><Pressable accessibilityRole="button" onPress={()=>{setSheet(null);jumpToSection('details');}} style={styles.sheetPrimary}><Copy style={styles.sheetPrimaryText}>View product details</Copy></Pressable></>:null}
         {sheet === 'share' ? <>
           <View style={styles.shareCard}><PreviewImage source={galleryOpen ? (product.images[mediaIndex] || product.images[0]) : product.images[0]} contentFit="cover" style={styles.shareImage} /><View style={styles.shareCopy}><Copy style={styles.shareBrand}>Wantiss.</Copy><Copy style={styles.shareTitle}>{product.title}</Copy><Copy style={styles.sharePrice}>{formatPreviewPrice(product.price)}</Copy></View></View>
           <Pressable accessibilityRole="button" onPress={() => setSharePrepared(value => !value)} style={styles.sheetPrimary}><Ionicons name={sharePrepared ? 'checkmark-circle-outline' : 'share-outline'} size={18} color="#fff" /><Copy style={styles.sheetPrimaryText}>{sharePrepared ? 'Card ready' : 'Prepare share card'}</Copy></Pressable>
@@ -867,7 +887,6 @@ const styles = StyleSheet.create({
   reviewMore: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 3 },
   reviewScore: { fontSize: 15, lineHeight: 20, fontWeight: '600' },
   stars: { flexDirection: 'row', gap: 2 },
-  reviewQuote: { flexDirection: 'row', gap: 9, paddingVertical: 6 },
   feedbackDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginTop: 9 },
   feedbackRow: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 },
   feedbackLabel: { fontSize: 13, lineHeight: 18, fontWeight: '600', color: colors.ink },
@@ -878,16 +897,12 @@ const styles = StyleSheet.create({
   questionPromptDivider: { width: StyleSheet.hairlineWidth, height: 18, backgroundColor: colors.line },
   questionPromptText: { flex: 1, minWidth: 0, fontSize: 11, lineHeight: 16, color: colors.muted },
   questionPromptButton: { backgroundColor: '#FFFFFF', borderRadius: 4, minHeight: 28, paddingHorizontal: 13, justifyContent: 'center' },
-  reviewAvatar: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blush },
-  reviewName: { fontSize: 11, lineHeight: 17, fontWeight: '500' },
-  reviewBody: { fontSize: 12, lineHeight: 19, marginTop: 5 },
   description: { fontSize: 13, lineHeight: 21, color: colors.muted },
   specs: { marginTop: 15, marginBottom: 18 },
   specRow: { flexDirection: 'row', gap: 12, paddingVertical: 9, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   lastSpec: { borderBottomWidth: 0 },
   specLabel: { width: '34%', fontSize: 11, lineHeight: 17, color: colors.muted },
   specValue: { flex: 1, fontSize: 11, lineHeight: 17 },
-  detailPhoto: { borderRadius: 8, overflow: 'hidden' },
   shopSection: { paddingTop: 12, paddingBottom: 2 },
   shopIdentityRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   sellerRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 60, minWidth: 0 },
@@ -937,6 +952,10 @@ const styles = StyleSheet.create({
   buyButton: { flex: 1, minHeight: 44, borderRadius: 23, paddingHorizontal: 6, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },
   addText: { fontSize: 11, lineHeight: 16, textAlign: 'center', fontWeight: '600', color: colors.accent },
   buyText: { fontSize: 11, lineHeight: 16, textAlign: 'center', fontWeight: '600', color: '#fff' },
+  returnTop:{position:'absolute',right:14,width:42,height:44,borderRadius:9,alignItems:'center',justifyContent:'center',borderWidth:0.5,borderColor:colors.line,backgroundColor:PRODUCT_CHROME_SURFACE,zIndex:5},
+  returnTopText:{fontSize:9,lineHeight:13,color:colors.muted},
+  shopCredibility:{flexDirection:'row',flexWrap:'wrap',gap:4,marginTop:4},
+  shopBadge:{fontSize:9,lineHeight:14,color:colors.muted,backgroundColor:'#F3F5F6',borderRadius:3,paddingHorizontal:4},
   liveFloat: { position: 'absolute', right: 12, width: 98, zIndex: 4 },
   livePoster: { overflow: 'hidden', borderRadius: 12, borderWidth: 2, borderColor: '#fff', backgroundColor: colors.accent, elevation: 5, boxShadow: '0 3px 15px rgba(43,15,37,0.2)' },
   liveImage: { width: 94, height: 110 },

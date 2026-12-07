@@ -114,7 +114,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
         {results.map(item => <Pressable testID={`preview-screenshot-result-${item.id}`} key={item.id}
           accessibilityRole="button" accessibilityLabel={`View ${item.title} from ${item.sellerName}`}
           onPress={() => onProduct(item.id)} style={[s.card, gallery && s.galleryCard]}>
-          <PreviewImage source={item.images[0]} style={s.photo} contentFit="cover"/>
+          <PreviewImage source={item.images[0]} style={s.photo} contentFit="cover" showSkeleton/>
           <Text numberOfLines={2} style={s.title}>{item.title}</Text>
           <Text numberOfLines={1} style={s.seller}>{item.sellerName}</Text>
           <Text style={s.price}>{formatPreviewPrice(item.price)}{gallery ? <Text style={s.gallerySourceSold}>  {item.soldLabel.replace(/ sample picks?$/i, ' sold')}</Text> : null}</Text>

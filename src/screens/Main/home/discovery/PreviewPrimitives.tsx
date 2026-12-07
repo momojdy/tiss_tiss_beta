@@ -15,28 +15,32 @@ export const colors = {
 const fallbackImage: ImageSourcePropType = require('../../../../assets/icon.png');
 
 /** All catalog assets are bundled. A final branded fallback keeps failed images usable. */
-export function PreviewImage({source, style, contentFit = 'cover', testID, accessibilityLabel}: {
+export function PreviewImage({source, style, contentFit = 'cover', testID, accessibilityLabel, showSkeleton = false}: {
   source: ImageSourcePropType;
   style?: StyleProp<ImageStyle>;
   contentFit?: 'cover' | 'contain' | 'stretch' | 'center';
   testID?: string;
   accessibilityLabel?: string;
+  showSkeleton?: boolean;
 }) {
   const key = typeof source === 'number' ? String(source) : JSON.stringify(source);
   const [failed, setFailed] = useState<string | null>(null);
   const useFallback = failed === key;
+  const [loaded, setLoaded] = useState<string | null>(null);
+  const pending = showSkeleton && !useFallback && loaded !== key;
   // Bundled RN Web images inject their intrinsic dimensions. A View owns layout
   // so aspect-ratio, flex and absolute-fill callers cannot inherit that height.
   return <View testID={testID} style={[styles.image, style as StyleProp<ViewStyle>]}>
-    <Image source={useFallback ? fallbackImage : source}
+    <Image key={key+(useFallback?':fallback':'')} source={useFallback ? fallbackImage : source}
       resizeMode={useFallback ? 'contain' : contentFit}
       accessibilityLabel={accessibilityLabel} accessible={!!accessibilityLabel}
       accessibilityIgnoresInvertColors
-      onError={() => setFailed(key)} style={[StyleSheet.absoluteFill, {width: '100%', height: '100%'}]} />
+      onLoadEnd={() => setLoaded(key)} onError={() => {setFailed(key);setLoaded(key);}} style={[StyleSheet.absoluteFill, {width: '100%', height: '100%'}]} />
+    {pending?<View testID="preview-image-skeleton" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill,styles.imageSkeleton]}/>:null}
   </View>;
 }
 
-export function PreviewProductTile({product, onPress, onDiscover, saved = false, onSave, width, cardBackgroundColor}: {
+export function PreviewProductTile({product, onPress, onDiscover, saved = false, onSave, width, cardBackgroundColor, showSkeleton = false}: {
   product: PreviewProduct;
   onPress: () => void;
   onDiscover?: () => void;
@@ -44,12 +48,13 @@ export function PreviewProductTile({product, onPress, onDiscover, saved = false,
   onSave?: () => void;
   width?: number;
   cardBackgroundColor?: string;
+  showSkeleton?: boolean;
 }) {
   return <View style={[styles.tile, width === undefined ? undefined : {width}, cardBackgroundColor && {backgroundColor: cardBackgroundColor, borderRadius: 11}]}>
     <Pressable accessibilityRole="button" accessibilityLabel={`${product.title}, ${formatPreviewPrice(product.price)}, ${product.sellerName}`}
       testID={`preview-product-${product.id}`} onPress={onPress} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>
       <View style={[styles.imageWrap, {backgroundColor: cardBackgroundColor ?? product.color}, cardBackgroundColor && {aspectRatio: product.imageRatio}]}>
-        <PreviewImage source={product.images[0]} style={cardBackgroundColor ? styles.backedTileImage : {width: '100%', aspectRatio: product.imageRatio}} />
+        <PreviewImage source={product.images[0]} style={cardBackgroundColor ? styles.backedTileImage : {width: '100%', aspectRatio: product.imageRatio}} showSkeleton={showSkeleton} />
         {product.live ? <View style={[styles.liveBadge, cardBackgroundColor && styles.insetMediaBadge]}><View style={styles.liveDot}/><Text style={styles.liveText}>SHOWCASE</Text></View>
           : product.isNew ? <View style={[styles.newBadge, cardBackgroundColor && styles.insetMediaBadge]}><Text style={styles.newText}>JUST IN</Text></View> : null}
       </View>
@@ -125,6 +130,7 @@ export function PreviewEmpty({title, message, onAction, actionLabel = 'Explore f
 
 const styles = StyleSheet.create({
   image: {backgroundColor: '#F4F0EC', overflow: 'hidden'},
+  imageSkeleton:{backgroundColor:'#F1EEF0'},
   tile: {marginBottom: 15, minWidth: 0},
   imageWrap: {borderRadius: 11, overflow: 'hidden'},
   backedTileImage: {position: 'absolute', top: 10, bottom: 10, left: 10, right: 10, borderRadius: 7},
