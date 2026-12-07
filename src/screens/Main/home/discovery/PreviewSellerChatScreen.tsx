@@ -2,7 +2,6 @@ import React, {useCallback, useEffect, useRef, useState, type ReactNode} from 'r
 import {AccessibilityInfo, ActivityIndicator, Animated, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions} from 'react-native';
 import {Feather, Ionicons} from '@expo/vector-icons';
 import Svg, {Circle,Path} from 'react-native-svg';
-import {FloatingQuickMenuButton} from '../../../../shared/quickMenu/FloatingQuickMenuButton';
 import type {QuickMenuAction} from '../../../../shared/quickMenu/menuContract';
 import {PreviewChatQuickMenu,type ChatQuickMenuPage} from './PreviewChatQuickMenu';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -253,6 +252,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
     if(intent==='buy'){if(onBuy)onBuy(item.id,normalized);else onProduct(item.id);}
     else setNotice('Sample selection updated');
   };
+  const openQuickMenu=()=>{closeInputs();setQuickMenu('menu');};
   const activateQuickAction=(key:QuickMenuAction)=>{
     if(key==='home'&&onExitHome){setQuickMenu(null);onExitHome();return;}
     if(key==='saved'&&onOpenSaved){setQuickMenu(null);onOpenSaved();return;}
@@ -275,7 +275,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
     <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':'height'} style={s.screen}
       accessibilityElementsHidden={layerVisible} importantForAccessibility={layerVisible?'no-hide-descendants':'auto'} pointerEvents={layerVisible?'none':'auto'}>
       <ChatHeader title={product.sellerName} subtitle={<ChatStars rating={rating} size={12}/>} onBack={back}
-        onTitlePress={()=>{closeInputs();onShop(product.sellerId);}} trailingSpace={52}>
+        onTitlePress={()=>{closeInputs();onShop(product.sellerId);}} onQuickMenu={openQuickMenu}>
         <Pressable testID="preview-chat-info" accessibilityRole="button" accessibilityLabel="Conversation settings"
           accessibilityHint="Long press for design state previews" onPress={()=>openPage('info')} onLongPress={()=>openPage('states')}
           style={s.iconButton} hitSlop={3}>
@@ -356,16 +356,12 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
     {layers.map((layer,index)=><ChatLayer key={layer.id} layer={layer} active={index===layers.length-1&&!dialog&&!optionSheet&&!quickMenu} closing={closing===layer.id} onExited={exitLayer} reducedMotion={reducedMotion}>
       <PreviewChatSubscreen page={layer.page} product={product} session={session} following={following} onBack={back} onOpen={openPage}
         onClear={()=>setDialog('clear')} onAction={action} onGlobal={global} onJump={jumpMessage} onSendProduct={sendProduct} onSendSample={sendSample}
-        onCompose={compose} onState={state=>{returnToThread();setViewState(state);}}/>
+        onCompose={compose} onState={state=>{returnToThread();setViewState(state);}} onQuickMenu={openQuickMenu}/>
     </ChatLayer>)}
     {banner&&top&&!dialog&&!optionSheet&&!quickMenu&&active?<View style={[s.banner,{top:insets.top+52}]}><ChatMerchantMark name={product.sellerName} size={40}/>
       <View style={s.bannerCopy}><Text numberOfLines={1} style={s.productTitle}>{product.sellerName} · Sample</Text><Text numberOfLines={2} style={s.bubbleText}>{banner}</Text></View>
       <Pressable accessibilityRole="button" accessibilityLabel="Reply to sample notification" onPress={()=>{returnToThread();jumpLatest();}} style={s.retry}><Text style={s.secondaryText}>Reply</Text></Pressable>
     </View>:null}
-    {active&&!quickMenu&&!dialog&&!optionSheet&&closing===null?<FloatingQuickMenuButton
-      testID="preview-chat-quick-menu" label="Open Wantiss quick menu" top={insets.top+3} right={9}
-      background="rgba(255,255,255,0.96)" color={colors.accent}
-      onPress={()=>{closeInputs();setQuickMenu('menu');}}/>:null}
     {quickMenu&&active?<PreviewChatQuickMenu page={quickMenu} session={session} sellerId={product.sellerId} reducedMotion={reducedMotion}
       onAction={activateQuickAction} onSeller={openQuickSeller} onBack={()=>setQuickMenu('menu')} onClose={()=>setQuickMenu(null)}/>:null}
     {dialog?<View accessibilityViewIsModal style={s.overlay}>
