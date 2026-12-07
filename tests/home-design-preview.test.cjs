@@ -2542,3 +2542,73 @@ test('WT-TAOBAO-002 reference routes are distinct and retain approved presentati
  assert.doesNotMatch(sheet,/preview-review-search|preview-review-floating-questions/);
  assert.doesNotMatch(ui,/supabase|AsyncStorage|\bfetch\s*\(/i);
 });
+
+
+test('shop rating requires one sent message from each side and remains a single anchored inline card',()=>{
+  const m=load('previewSellerChatModel');
+  let session=m.createPreviewChatSession();
+  const id=products[0].sellerId, other='unrelated-sample-seller';
+  const thread=()=>m.getPreviewChatThread(session,id);
+  const act=action=>{session=m.updatePreviewChatSession(session,id,action);};
+  assert.equal(m.canRatePreviewShop(thread()),false);
+  act({type:'requestShopRating',now:0});
+  assert.equal(thread().shopRating,null);
+  act({type:'draft',value:'Hello'});
+  assert.equal(m.canRatePreviewShop(thread()),false);
+  act({type:'sendText',value:'Hello',now:1000});
+  assert.equal(m.canRatePreviewShop(thread()),false);
+  act({type:'requestShopRating',now:1100});
+  assert.equal(thread().shopRating,null);
+  session=m.advancePreviewChatReplies(session,1700);
+  assert.equal(m.canRatePreviewShop(thread()),true);
+  assert.equal(m.canRatePreviewShop({...thread(),messages:thread().messages.filter(message=>message.from==='seller')}),false);
+  act({type:'rateShop',value:5});
+  assert.equal(thread().shopRating,null);
+  act({type:'requestShopRating',now:1800});
+  assert.deepEqual(thread().shopRating,{afterMessageId:2,requestedAt:1800,value:null});
+  act({type:'requestShopRating',now:1900});
+  assert.equal(thread().shopRating.requestedAt,1800);
+  session=m.advancePreviewChatReplies(session,3100);
+  assert.equal(thread().messages.length,3);
+  assert.equal(thread().shopRating.afterMessageId,2);
+  act({type:'rateShop',value:6});
+  assert.equal(thread().shopRating.value,null);
+  act({type:'toggle',key:'blocked'});
+  assert.equal(m.canRatePreviewShop(thread()),false);
+  act({type:'rateShop',value:5});
+  assert.equal(thread().shopRating.value,null);
+  act({type:'toggle',key:'blocked'});
+  act({type:'rateShop',value:4});
+  act({type:'rateShop',value:5});
+  assert.equal(thread().shopRating.value,4);
+  assert.equal(thread().messages.length,3);
+  assert.equal(m.getPreviewChatThread(session,other).shopRating,null);
+  act({type:'clear'});
+  assert.equal(thread().shopRating,null);
+  assert.equal(m.canRatePreviewShop(thread()),false);
+});
+
+test('sent product context qualifies for shop rating only after the merchant replies',()=>{
+  const m=load('previewSellerChatModel'),item=products[0],id=item.sellerId;
+  let session=m.createPreviewChatSession();
+  session=m.updatePreviewChatSession(session,id,{type:'sendProduct',productId:item.id,now:1000});
+  assert.equal(m.canRatePreviewShop(m.getPreviewChatThread(session,id)),false);
+  session=m.advancePreviewChatReplies(session,1700);
+  assert.equal(m.canRatePreviewShop(m.getPreviewChatThread(session,id)),true);
+});
+
+test('Rate shop stays within the scrollable timeline and has five thin expressive faces, without Self-service',()=>{
+  const chat=fs.readFileSync(path.join(directory,'PreviewSellerChatScreen.tsx'),'utf8');
+  const settings=fs.readFileSync(path.join(directory,'PreviewSellerChatSettings.tsx'),'utf8');
+  assert.match(chat,/const rateShopAvailable=canRatePreviewShop\(thread\)/);
+  assert.match(chat,/regular&&rateShopAvailable&&canCompose/);
+  assert.match(chat,/accessibilityLabel="Rate shop" onPress=\{requestShopRating\}/);
+  assert.match(chat,/thread\.shopRating\?\.afterMessageId===message\.id/);
+  assert.match(chat,/<InlineShopRating rating=\{thread\.shopRating\}/);
+  assert.match(chat,/type:'rateShop',value/);
+  assert.match(chat,/shopRatingChoices\.map/);
+  assert.match(chat,/ratingChoices:\{flexDirection:'row'/);
+  assert.match(chat,/strokeWidth=\{1\.25\}/);
+  for(const label of ['Very unhappy','Unhappy','Neutral','Happy','Very happy'])assert.ok(chat.includes("label:'"+label+"'"));
+  assert.doesNotMatch(chat+settings,/selfService|Self-service|openPage\('rate'\)|case 'rate':|Submit sample rating/);
+});
