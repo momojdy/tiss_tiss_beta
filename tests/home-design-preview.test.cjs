@@ -1107,7 +1107,7 @@ test('delivery disclosure drafts select, edit, add, remove and recover from empt
 test('new local disclosure sheet keeps original product geometry and inner Back/scroll boundaries', () => {
   const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
   const sheet = fs.readFileSync(path.join(directory, 'PreviewProductDisclosureSheet.tsx'), 'utf8');
-  for (const id of ['preview-price-expand-benefits', 'preview-delivery-confirm', 'preview-delivery-manage', 'preview-delivery-add', 'preview-review-ask-buyers', 'preview-guarantees-confirm', 'preview-review-floating-questions']) assert.ok(sheet.includes(id), id);
+  for (const id of ['preview-price-expand-benefits', 'preview-delivery-confirm', 'preview-delivery-manage', 'preview-delivery-add', 'preview-review-ask-buyers', 'preview-guarantees-confirm', 'preview-review-question-banner']) assert.ok(sheet.includes(id), id);
   assert.match(sheet, /useNativeDriver: true/);
   assert.match(sheet, /nestedScrollEnabled directionalLockEnabled/);
   assert.match(sheet, /registerBack\(back\)/);
@@ -1356,7 +1356,7 @@ test('shop feedback and buyer questions have compact direct entry points before 
   assert.match(feedback, /onPress=\{\(\) => openShopFeedback\(tag\)\}/);
   assert.match(feedback, /onPress=\{\(\) => openQuestion\(\)\}/);
   assert.match(feedback, /testID="preview-product-ask-buyers"/);
-  assert.match(pdp, /const questionCount = 1 \+ reviewState\.questions\.length/);
+  assert.match(pdp, /const questionCount = 2 \+ reviewState\.questions\.length/);
   assert.match(pdp, /initialShopFeedbackTag=\{shopFeedbackTag\} onContactShop=\{\(\) => setSheet\('support'\)\}/);
   assert.match(sheet, /value === 'shopFeedback' \|\| value === 'questions'/);
   assert.match(sheet, /const questionPage = page === 'questions' \|\| \(kind === 'questions' && page === 'main'\)/);
@@ -1422,12 +1422,14 @@ test('buyer questions remain accessible from the product body and both detailed 
   const body = pdp.split("recordSection('reviews', event)")[1].split("recordSection('shop', event)")[0];
   assert.match(body, /testID="preview-product-questions"[\s\S]*?onPress=\{\(\) => openQuestion\(\)\}/);
   assert.match(body, /testID="preview-product-ask-buyers"[\s\S]*?onPress=\{\(\) => openQuestion\(\)\}/);
-  assert.match(sheet, /testID="preview-review-ask-buyers"[\s\S]*?onPress=\{\(\)=>setPage\('questions'\)\}/);
-  assert.match(sheet, /kind === 'reviews' && page === 'main' && !questionDismissed \? <View[\s\S]*?testID="preview-review-floating-questions"[\s\S]*?onPress=\{\(\) => setPage\('questions'\)\}/);
+  assert.match(sheet, /testID="preview-review-ask-buyers"[\s\S]*?onPress=\{openCommunity\}/);
+  assert.match(sheet, /bannerVisible\?<View testID="preview-review-question-banner"[\s\S]*?onPress=\{openCommunity\}/);
+  assert.doesNotMatch(sheet, /preview-review-floating-questions|s\.askFloat/);
+  assert.match(sheet, /communityOpen\?<PreviewBuyerCommunity/);
   assert.match(sheet, /testID="preview-review-dismiss-questions"[\s\S]*?setQuestionDismissed\(true\)/);
   assert.match(pdp, /const \[reviewState, setReviewState\] = useState\(EMPTY_REVIEWS\)/);
   assert.match(pdp, /reviewState=\{reviewState\} onReviewState=\{setReviewState\}/);
-  assert.match(pdp, /const questionCount = 1 \+ reviewState\.questions\.length/);
+  assert.match(pdp, /const questionCount = 2 \+ reviewState\.questions\.length/);
   assert.match(sheet, /const questionPage = page === 'questions' \|\| \(kind === 'questions' && page === 'main'\)/);
   assert.match(sheet, /onReviewState\(current => questionPage \? \{\.\.\.current, questions: \[\.\.\.current\.questions, value\]\}/);
   assert.match(sheet, /else if \(page !== 'main'\) \{setPage\('main'\); setMessage\(''\);\}/);
@@ -1929,7 +1931,7 @@ test('floating product and disclosure docks leave transparent surroundings and m
   assert.match(sheet,/floatingPurchaseDock:\{position:'absolute',left:0,right:0,bottom:0,zIndex:7,backgroundColor:'transparent'\}/);
   assert.match(sheet,/\{dock\?<View pointerEvents="box-none" onLayout=\{event=>setPurchaseDockHeight\(event\.nativeEvent\.layout\.height\)\}/);
   assert.match(sheet,/dock&&\{paddingBottom:purchaseDockHeight\+\(kind==='reviews'\?60:14\)\}/);
-  assert.match(sheet,/style=\{\[s\.askFloat,\{bottom:purchaseDockHeight\+12\}\]\}/);
+  assert.match(sheet,/style=\{\[s\.questionBanner,\{bottom:purchaseDockHeight\+12\}\]\}/);
   assert.match(sheet,/const dock = page === 'main' && \(kind === 'coupon' \|\| kind === 'reviews'\)/);
   assert.match(sheet,/renderDock\(action=>dismiss\(action\)\)/);
   assert.match(pdp,/scrollEnabled=\{!overlayOpen\}/);
@@ -1985,8 +1987,8 @@ test('review photos and suggested buyer questions use the existing sheet rather 
   assert.match(sheet,/startPhoto\?'photo':'main'/);
   assert.match(sheet,/row\.photos\.includes\(initialReviewPhoto\.photo\)/);
   assert.match(sheet,/reviewPhotos\.map/);
-  assert.match(sheet,/REVIEW_FILTERS\.map/);
-  assert.match(sheet,/testID="preview-review-search"/);
+  assert.match(sheet,/QUICK_REVIEW_FILTERS\.map/);
+  assert.doesNotMatch(sheet,/preview-review-search|reviewQuery|reviewSearchInput/);
   assert.match(sheet,/ordered\.slice\(0,limit\)/);
   assert.match(sheet,/testID="preview-review-more"/);
   assert.match(sheet,/resetReviewResults/);
@@ -2414,4 +2416,29 @@ test('preview wishlist integrates the existing collection save state and resets 
  assert.match(ui,/No real publishing, payment or delivery/);
  assert.match(ui,/Simulate verified delivery/);
  assert.doesNotMatch(ui,/supabase|fetch\(|AsyncStorage/);
+});
+
+
+test('founder-approved review and Q&A visual lock: no search or side prompt, compact filter and consistent page headers', () => {
+  const sheet=fs.readFileSync(path.join(directory,'PreviewProductDisclosureSheet.tsx'),'utf8');
+  const community=fs.readFileSync(path.join(directory,'PreviewReviewCommunity.tsx'),'utf8');
+  const saved=fs.readFileSync(path.join(root,'src/screens/Main/mainSavedScreen.tsx'),'utf8');
+  const notifications=fs.readFileSync(path.join(root,'src/screens/Main/mainNotificationsScreen.tsx'),'utf8');
+  assert.doesNotMatch(sheet,/preview-review-search|preview-review-floating-questions|askFloat/);
+  assert.match(sheet,/filterTrigger:\{width:32,height:32,/);
+  assert.match(sheet,/testID="preview-review-open-all-filters"[^\n]*?<Svg width=\{17\} height=\{17\}[^\n]*?strokeWidth=\{1\.4\}/);
+  assert.match(sheet,/testID="preview-review-question-banner"/);
+  assert.match(sheet,/testID="preview-review-ask-buyers"[^>]*onPress=\{openCommunity\}/);
+  for(const source of [saved,notifications,community]) assert.match(source,/header:\{height:100,paddingHorizontal:18/);
+  assert.match(community,/headerTitle:\{fontSize:19,lineHeight:23,fontWeight:'600'/);
+  assert.match(community,/header:\{height:100,paddingHorizontal:18,paddingBottom:12/);
+  assert.match(community,/headerBack:\{width:38,height:38,marginRight:8/);
+  assert.doesNotMatch(community,/paddingTop:insets\.top|top:insets\.top/);
+  assert.match(community,/strokeWidth=\{1\.4\}/);
+  assert.match(community,/QUICK_MENU_DOT_SIZES\.map/);
+  assert.match(community,/customQuestionRow:\{flexDirection:'row'/);
+  assert.match(community,/customQuestion:\{[^}]*minHeight:32/);
+  assert.match(community,/contactShop:\{minHeight:32/);
+  assert.match(community,/onPress=\{onAdd\}[^>]*><Text style=\{s\.white\}>Add to cart/);
+  assert.match(community,/white:\{color:'#fff'/);
 });
