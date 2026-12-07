@@ -91,3 +91,46 @@ export function categoryScrollStep(previous: CategoryScrollMotion, y: number, se
     selected: categoryAtOffset(sections, offsets, position),
   };
 }
+
+/** One cancelable, frame-paced rail-tap animation; never queue native smooth scrolls.
+ * The writer is injected so the same controller can be tested without a device.
+ */
+export function createCategoryTapDriver(
+  schedule: (callback: (time: number) => void) => number,
+  cancelFrame: (id: number) => void,
+) {
+  let frame: number | null = null;
+  let generation = 0;
+  let running = false;
+  const stop = () => {
+    generation++;
+    if (frame !== null) cancelFrame(frame);
+    frame = null;
+    running = false;
+  };
+  const start = (from: number, to: number, write: (y: number) => void, reducedMotion = false) => {
+    stop();
+    const token = generation;
+    const distance = Math.abs(to - from);
+    if (distance <= 1 || reducedMotion) {write(to); return;}
+    const duration = Math.max(200, Math.min(360, 180 + distance * 0.25));
+    let first: number | null = null;
+    running = true;
+    const tick = (time: number) => {
+      if (token !== generation) return;
+      if (first === null) first = time;
+      const progress = Math.min(1, Math.max(0, (time - first) / duration));
+      const eased = progress * progress * (3 - 2 * progress);
+      if (progress === 1) {
+        frame = null;
+        running = false;
+        write(to);
+        return;
+      }
+      write(from + (to - from) * eased);
+      if (token === generation) frame = schedule(tick);
+    };
+    frame = schedule(tick);
+  };
+  return { start, stop, isRunning: () => running };
+}
