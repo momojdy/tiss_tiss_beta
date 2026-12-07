@@ -3,6 +3,7 @@ export type ChatCategory = 'orders' | 'marketing';
 export type PreviewChatMessage =
   | {id: number; kind: 'text' | 'sample'; from: 'buyer' | 'seller'; text: string}
   | {id: number; kind: 'product'; from: 'buyer'; productId: string};
+export type PreviewShopRating = {afterMessageId:number; requestedAt:number; value:1|2|3|4|5|null};
 export type PreviewChatThread = {
   draft: string;
   messages: PreviewChatMessage[];
@@ -13,6 +14,7 @@ export type PreviewChatThread = {
   blocked: boolean;
   orders: boolean;
   marketing: boolean;
+  shopRating: PreviewShopRating | null;
   replyStage: number;
   nextReplyAt: number | null;
 };
@@ -28,13 +30,15 @@ export type PreviewChatAction =
   | {type: 'sendText' | 'sendSample'; value: string; now: number}
   | {type: 'sendProduct'; productId: string; now: number}
   | {type: 'toggle'; key: 'pinned' | 'muted' | 'blocked' | ChatCategory}
+  | {type: 'requestShopRating'; now:number}
+  | {type: 'rateShop'; value:1|2|3|4|5}
   | {type: 'clear'}
   | {type: 'read'};
 export type PreviewChatGlobalAction = {type: 'toggle'; key: 'receiveInApp' | ChatCategory} | {type: 'acknowledge'};
 export const createPreviewChatThread = (): PreviewChatThread => ({
   draft: '', messages: [], sequence: 0, unread: 0,
   pinned: false, muted: false, blocked: false, orders: true, marketing: true,
-  replyStage: 0, nextReplyAt: null,
+  shopRating:null, replyStage: 0, nextReplyAt: null,
 });
 export const createPreviewChatSession = (): PreviewChatSession => ({
   threads: {}, receiveInApp: true, orders: true, marketing: true, announcementSeen: false,
@@ -42,10 +46,22 @@ export const createPreviewChatSession = (): PreviewChatSession => ({
 export function getPreviewChatThread(session: PreviewChatSession, sellerId: string): PreviewChatThread {
   return session.threads[sellerId] ?? createPreviewChatThread();
 }
+/** Product and sample attachments count only once actually sent, never while pending. */
+export function canRatePreviewShop(thread:PreviewChatThread):boolean {
+  return !thread.blocked && thread.messages.some(message=>message.from==='buyer') && thread.messages.some(message=>message.from==='seller');
+}
 export function reducePreviewChatThread(thread: PreviewChatThread, action: PreviewChatAction): PreviewChatThread {
   if (action.type === 'draft') return {...thread, draft: action.value.slice(0, 400)};
   if (action.type === 'read') return thread.unread ? {...thread, unread: 0} : thread;
-  if (action.type === 'clear') return {...thread, messages: [], unread: 0, nextReplyAt: null, replyStage: 0};
+  if (action.type === 'clear') return {...thread, messages: [], unread: 0, shopRating:null, nextReplyAt: null, replyStage: 0};
+  if (action.type === 'requestShopRating') {
+    if (!canRatePreviewShop(thread) || thread.shopRating) return thread;
+    return {...thread, shopRating:{afterMessageId:thread.messages[thread.messages.length-1].id, requestedAt:action.now, value:null}};
+  }
+  if (action.type === 'rateShop') {
+    if (!canRatePreviewShop(thread) || !thread.shopRating || thread.shopRating.value!==null || ![1,2,3,4,5].includes(action.value)) return thread;
+    return {...thread,shopRating:{...thread.shopRating,value:action.value}};
+  }
   if (action.type === 'toggle') {
     const next = {...thread, [action.key]: !thread[action.key]};
     return action.key === 'blocked' && next.blocked ? {...next, nextReplyAt: null, unread: 0} : next;
