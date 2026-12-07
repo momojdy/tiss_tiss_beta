@@ -188,6 +188,22 @@ export const PREVIEW_ALTERNATIVE_OFFERS: readonly PreviewProduct[] = PREVIEW_PRO
 });
 const PREVIEW_ALL_LISTINGS: readonly PreviewProduct[] = [...PREVIEW_PRODUCTS, ...PREVIEW_ALTERNATIVE_OFFERS];
 
+/** Merchant-only illustrative collection editions. Home and offer comparison
+ * retain their original identities, photos and counts. */
+export const PREVIEW_STOREFRONT_EDITIONS: readonly PreviewProduct[] = PREVIEW_ALL_LISTINGS.map(product => ({
+  ...product, id: product.id + '-store-edition',
+  title: product.title + ' · Shop edition',
+  subtitle: 'Sample collection edition',
+  description: product.description + ' This is an illustrative shop collection edition.',
+  images: product.images.length > 1 ? [product.images[1], ...product.images] : product.images,
+  tags: [...product.tags, 'Shop edition'], isNew: true, live: undefined,
+  soldLabel: '0 sample picks',
+}));
+export function selectPreviewStoreProducts(sellerId: string): PreviewProduct[] {
+  if (!sellerId) return [];
+  return [...selectPreviewProducts({sellerId}), ...PREVIEW_STOREFRONT_EDITIONS.filter(product => product.sellerId === sellerId)];
+}
+
 export function getPreviewBaseProductId(id: string): string {
   return id.replace(/-seller-[23]$/, '');
 }
@@ -196,12 +212,12 @@ export function getPreviewBaseProductId(id: string): string {
 export function getPreviewSellerOffers(id: string): PreviewProduct[] {
   const originalId = getPreviewBaseProductId(id);
   const original = PREVIEW_PRODUCTS.find(product => product.id === originalId);
-  if (!original) return [];
+  if (!original) {const edition = PREVIEW_STOREFRONT_EDITIONS.find(item => item.id === id); return edition ? [edition] : [];}
   return [original, ...PREVIEW_ALTERNATIVE_OFFERS.filter(offer => getPreviewBaseProductId(offer.id) === originalId)];
 }
 
 export function getPreviewProduct(id: string): PreviewProduct | undefined {
-  return PREVIEW_ALL_LISTINGS.find(product => product.id === id);
+  return PREVIEW_ALL_LISTINGS.find(product => product.id === id) ?? PREVIEW_STOREFRONT_EDITIONS.find(product => product.id === id);
 }
 
 export type PreviewCatalogFilters = {
@@ -217,7 +233,7 @@ export function selectPreviewProducts({query, category, sellerId, sort = 'recomm
   const saved = favorites === undefined ? undefined : new Set(favorites);
   // Saved offers remain visible in Favs, even when the saved seller is not
   // one of the 48 main Home suppliers. Public Home/search stay on base items.
-  const source = sellerId?.startsWith('preview-demo-merchant-') ? PREVIEW_ALTERNATIVE_OFFERS : favorites !== undefined ? PREVIEW_ALL_LISTINGS : PREVIEW_PRODUCTS;
+  const source = favorites !== undefined ? [...PREVIEW_ALL_LISTINGS, ...PREVIEW_STOREFRONT_EDITIONS] : sellerId?.startsWith('preview-demo-merchant-') ? PREVIEW_ALTERNATIVE_OFFERS : PREVIEW_PRODUCTS;
   const result = source.filter(product => {
     if (filterCategory && product.category.toLowerCase() !== normalizedCategory) return false;
     if (sellerId && product.sellerId !== sellerId) return false;

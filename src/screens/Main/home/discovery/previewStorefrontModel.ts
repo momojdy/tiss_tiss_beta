@@ -1,8 +1,9 @@
 import type { PreviewProduct } from './previewTypes';
+import {formatPreviewPrice} from './previewTypes';
 
 /** Storefront-only presentation metadata. All product IDs are existing preview IDs. */
 export type StoreSort = 'recommended' | 'sales' | 'newest' | 'priceLow' | 'priceHigh';
-export type StoreFilter = 'all' | 'deals' | 'new' | 'popular' | 'saved' | 'recent';
+export type StoreFilter = 'all' | 'deals' | 'new' | 'popular' | 'saved' | 'recent' | 'voucher' | 'edition' | 'local';
 export type StoreItem = { product: PreviewProduct; section: string; day: string; sold: number; ordinal: number };
 export type StoreSection = { title: string; items: StoreItem[] };
 
@@ -16,7 +17,7 @@ const SECTIONS: Record<string, readonly string[]> = {
   Stationery: ['Books', 'Paper', 'Writing', 'Workspace', 'Art supplies', 'Art supplies'],
   Pantry: ['Bakery', 'Bakery', 'Fresh produce', 'Treats', 'Coffee', 'Fresh produce'],
 };
-const RELEASE_OFFSETS = [0, 0, 0, 0, 1, 3];
+const RELEASE_OFFSETS = [0, 0, 0, 0, 1, 3, 1, 2, 2, 3, 4, 5];
 
 /** Local calendar arithmetic rather than UTC conversion (which can shift a date). */
 export function storeDay(anchor: Date, daysAgo = 0): string {
@@ -30,7 +31,7 @@ export function buildStoreItems(products: readonly PreviewProduct[], sellerId: s
   if (!sellerId) return [];
   return products.filter(product => product.sellerId === sellerId).map((product, ordinal) => ({
     product, ordinal,
-    section: SECTIONS[product.category]?.[ordinal] ?? product.category,
+    section: SECTIONS[product.category]?.[ordinal % 6] ?? product.category,
     day: storeDay(anchor, RELEASE_OFFSETS[ordinal] ?? 4 + (ordinal % 3)),
     sold: Number(product.soldLabel.replace(/,/g, '').match(/^\d+/)?.[0] ?? 0),
   }));
@@ -46,6 +47,9 @@ export function selectStoreItems(items: readonly StoreItem[], query: string, sor
     if (filter === 'deals') return (product.originalPrice ?? 0) > product.price;
     if (filter === 'new') return product.isNew || item.day === items[0]?.day;
     if (filter === 'popular') return item.sold >= 500;
+    if (filter === 'voucher') return product.price > 0;
+    if (filter === 'edition') return product.id.endsWith('-store-edition');
+    if (filter === 'local') return !!product.isLocal;
     if (filter === 'saved') return favorites.includes(product.id);
     if (filter === 'recent') return recent.includes(product.id);
     return true;
@@ -139,4 +143,39 @@ export function createCategoryRailController(write: (y: number, animated: boolea
 /** Last tapped valid date wins, even when React batches rapid selections. */
 export function selectArrivalDay(current: string, requested: string, days: readonly string[]): string {
   return days.includes(requested) ? requested : current;
+}
+
+/** Presentation only; the voucher matches the existing one-item disclosure. */
+export function storeMerchandising(item: StoreItem): string[] {
+  const product = item.product;
+  const tags: string[] = [];
+  if ((product.originalPrice ?? 0) > product.price) tags.push('Save ' + formatPreviewPrice((product.originalPrice ?? product.price) - product.price));
+  if (item.sold >= 500) tags.push('Bestseller');
+  if (product.isNew) tags.push('New arrival');
+  if (product.isLocal) tags.push('Local delivery');
+  if (product.price > 0) tags.push(formatPreviewPrice(Math.min(50, product.price)) + ' demo voucher');
+  if (product.id.endsWith('-store-edition')) tags.push('Shop edition');
+  return tags;
+}
+export function storeSearchHints(items: readonly StoreItem[], seller: string): string[] {
+  const hints = items.filter(item => !item.product.id.endsWith('-store-edition')).map(item => item.product.title);
+  return Array.from(new Set(hints.length ? hints : [seller + ' finds']));
+}
+/** Real measured row offsets, with shared positions for grid rows. */
+export function storeCataloguePosition(ids: readonly string[], offsets: Readonly<Record<string, number>>, y: number, viewport: number, content: number): number {
+  if (!ids.length) return 0;
+  if (content - viewport > 1 && y >= content - viewport - 2) return ids.length;
+  let first = 0, latest = -Infinity;
+  for (let i=0;i<ids.length;i++) {
+    const top = offsets[ids[i]];
+    if (Number.isFinite(top) && top <= Math.max(0,y)+8 && top > latest + 1) {first = i; latest = top;}
+  }
+  return first + 1;
+}
+export function storeCampaignSeconds(end: number, now: number): number {
+  return Math.max(0, Math.ceil((end-now)/1000));
+}
+export function storeCampaignLabel(seconds: number): string {
+  const whole = Math.max(0, Math.floor(seconds));
+  return [Math.floor(whole/3600), Math.floor(whole/60)%60, whole%60].map(value => String(value).padStart(2,'0')).join(':');
 }
