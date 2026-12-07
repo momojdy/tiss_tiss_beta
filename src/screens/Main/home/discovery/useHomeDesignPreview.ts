@@ -96,15 +96,13 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const story = useCallback((storyId: string) => { push({ type: 'story', storyId }); }, [push]);
   const toggleFavorite = useCallback((id: string) => {
     if (!getPreviewProduct(id)) return;
-    setFavorites(previous => {
-      const saving = !previous.includes(id);
-      if (saving) setPendingFavorite(id);
-      else {setFavoriteCollections(current => {
-        const next = {...current}; delete next[id]; return next;
-      }); setPendingFavorite(current => current === id ? null : current);}
-      return togglePreviewFavorite(previous, id);
-    });
-  }, []);
+    const alreadySaved = favorites.includes(id);
+    setFavorites(previous => togglePreviewFavorite(previous, id));
+    if (alreadySaved) {
+      setFavoriteCollections(previous => { const next = {...previous}; delete next[id]; return next; });
+      setPendingFavorite(current => current === id ? null : current);
+    } else setPendingFavorite(id);
+  }, [favorites]);
   const dismissFavoriteChooser = useCallback(() => setPendingFavorite(null), []);
   const assignFavoriteCollection = useCallback((name: string) => {
     const chosen = name.trim().slice(0, 40);
@@ -154,7 +152,11 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   }, []);
   const buy = useCallback((id: string, selection: PreviewSelection) => {
     const product = getPreviewProduct(id);
-    if (product) push({ type: 'checkout', lines: addPreviewCartLine([], product, selection) });
+    if (product) push({ type: 'purchase', productId: id, selection: normalizePreviewSelection(product, selection) });
+  }, [push]);
+  const confirmPurchase = useCallback((id: string, selected: PreviewSelection) => {
+    const product = getPreviewProduct(id);
+    if (product) push({ type: 'checkout', lines: addPreviewCartLine([], product, normalizePreviewSelection(product, selected)) });
   }, [push]);
   const checkout = useCallback(() => { if (cart.length) push({ type: 'checkout', lines: cart.map(line => ({ ...line, options: { ...line.options } })) }); }, [cart, push]);
   const quantity = useCallback((key: string, value: number) => setCart(previous => changePreviewQuantity(previous, key, value)), []);
@@ -169,7 +171,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     },
     previewCommitmentsUsdCents: joinedGroups.reduce((sum, join) => sum + join.requiredUsdCents, 0), previewJoinGroup, history, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
     openProduct, openGroupProduct, discover, compareOffers, openShop, openShopProducts, search, searchResults, category, openLive, openCart, openChat, openShopChat, story, toggleFavorite, toggleFollow, select, add, buy,
-    checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),
+    confirmPurchase, checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),
     selectionFor: (id: string, routeKey?: string) => {
       const route = routes.find(item => item.key === routeKey && item.type === 'product');
       return route?.type === 'product' && route.selection ? route.selection : selections[id] ?? initialPreviewSelection(getPreviewProduct(id) ?? PREVIEW_PRODUCTS[0]);

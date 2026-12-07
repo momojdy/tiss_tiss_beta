@@ -41,6 +41,7 @@ export type PreviewRoute =
   | { key: string; type: 'catalog'; title: string; category?: string; query?: string; sellerId?: string; shopPane?: 'home' | 'catalog' }
   | { key: string; type: 'search'; query: string }
   | { key: string; type: 'cart' }
+  | { key: string; type: 'purchase'; productId: string; selection: PreviewSelection }
   | { key: string; type: 'checkout'; lines: PreviewCartLine[] }
   | { key: string; type: 'chat'; productId: string; context?: 'product' | 'shop' }
   | { key: string; type: 'live'; productId: string }
