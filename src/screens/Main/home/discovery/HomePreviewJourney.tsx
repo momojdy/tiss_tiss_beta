@@ -64,7 +64,9 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
         onBack={model.pop} onContinue={selected => model.confirmPurchase(product.id, selected)}/>;
       break;
     }
-    case 'checkout': content = <PreviewCheckoutScreen lines={route.lines} onBack={model.pop} onFinish={model.finish} />; break;
+    case 'checkout': content = <PreviewCheckoutScreen lines={route.lines} delivery={model.deliveryFor(route.lines[0]?.productId ?? '')}
+      onDelivery={value => {const id=route.lines[0]?.productId; if(id) model.confirmDelivery(id,value);}}
+      onBack={model.pop} onFinish={model.finish} />; break;
     case 'discovery': content = <PreviewDiscoveryScreen initialProductId={route.productId} mode={route.mode ?? 'showcase'} screenActive={active} favorites={model.favorites} followedSellerIds={model.followedSellerIds}
       onBack={model.pop} onProduct={model.openProduct} onGroupBuy={model.openGroupProduct} onShop={model.openShop} onCart={model.openCart} cartCount={model.cartCount} onToggleFavorite={model.toggleFavorite}
       onToggleFollow={model.toggleFollow} onCompareOffers={model.compareOffers} onLive={model.openLive}
