@@ -438,7 +438,7 @@ Founder supersedes the preceding color decision: only the wallet icon is red (co
 
 **Verification status:** commits `dd6e0cdc`, `75784152`, `f90f5934`, `efa18bcc`, `93eed7b4`, `5301a848`, `57b5d3a9`, `8808a911`, `c3e4c65b` record this scoped implementation. Initial TypeScript run failed at two percentage-width expressions in the new rating UI; corrected in `5301a848`. Final CI/native visual acceptance must be separately observed before declaring the package complete. Concurrent review/Q&A commits belong to separate founder-authorized work and must not be rolled back. No database or deployment work.
 
-**Device acceptance:** Home design preview → product → Message → Send product → observe replies → conversation information → shop impression → rating rules/back → business card/back → global settings/announcement → blacklist/block/unblock/back → thread → storefront catalogue/back → type and open/close the two-page action panel. Verify draft, messages, local preferences, scroll and selected product on return. Long-press the chat overflow to reach development-only loading/empty/error/offline previews. Review iOS and Android keyboard transitions, narrow layout, accessibility and visual fidelity with the recording. No final pixel-perfect/native certification until actual-device evidence.
+**Device acceptance:** Home design preview → product → Message → Send product → observe replies → conversation information → shop impression → rating rules/back → business card/back → global settings/announcement → blacklist/block/unblock/back → thread → storefront catalogue/back → type and open/close the two-page action panel. Verify draft, messages, local preferences, scroll and selected product on return. Long-press the conversation settings gear to reach development-only loading/empty/error/offline previews. Review iOS and Android keyboard transitions, narrow layout, accessibility and visual fidelity with the recording. No final pixel-perfect/native certification until actual-device evidence.
 
 ### Wishlists & wish granting — design-only extension
 
@@ -449,7 +449,7 @@ See [Wishlists production contract](WISHLISTS_README.md). The existing saved-pro
 
 **THIN STROKE ONLY. NO HEAVY, THICK OR BOLD ICON OUTLINES ANYWHERE IN WANTISS. THE FOUNDER HATES HEAVINESS AND BOLD OUTLINES. REUSE APPROVED VECTOR GEOMETRY AND LIGHT STROKE WEIGHTS; NEVER SUBSTITUTE HEAVY STOCK GLYPHS. ALL THREE-DOT CONTROLS MUST RESPECT THE WANTISS SIGNATURE UNEQUAL 5/7/10 DP DOTS WITH 3 DP GAPS.**
 
-- Seller chat and its merchant-information screens now use the canonical dot sizes rather than a stock equal-dot ellipsis. Preserve the existing conversation-information action, long-press preview-state access and contextual merchant overflow actions. The shop shortcut uses the approved storefront drawing at 22dp with a 1.25 stroke, rounded caps/joins and no fill.
+- **SUPERSEDED by the founder's message-header correction below:** the earlier storefront-icon and contextual-dot arrangement is no longer the approved design.
 - The product purchase dock and reused disclosure purchase dock now display **Shop | Save/Saved | Message** before Add to cart and Buy now. Message opens the existing seller conversation for the exact product, not the old support sheet. Retain the approved thin chat-bubble icon, dock dimensions, colors, typography, purchase buttons and selected states. A covered disclosure remains mounted so Back can restore it. Other support entry points are unchanged.
 - Design preview only. No backend, Supabase, dependencies or deployment changes. Native visual verification remains outstanding.
 
@@ -465,3 +465,14 @@ Founder correction to WT-TAOBAO-001; the founder's requested Wantiss styling tak
 - Founder follow-up: Contact shop opens the current product's existing seller-message conversation directly; it must not open the support popup or dismiss the underlying reviews/Q&A state. The personal Q&A tabs use a single-line horizontal rail with non-shrinking labels, including Awaiting answers. Keep the approved header placement and thin back arrow unchanged. This supersedes the 19-point title decision; all other presentation locks remain in effect.
 - Targeted source regression assertions in `tests/home-design-preview.test.cjs` enforce these decisions and preserve review navigation. Six focused source-contract tests were evaluated successfully against the fetched source. Full installed-app lint, typecheck and physical-device visual acceptance were not executed; do not claim native pixel parity yet.
 - No backend, Supabase, dependency, deployment or unrelated feature changes authorized by this correction.
+
+
+### 2026-12-08 — Shop conversation header: founder-approved exception
+
+**SHOP CONVERSATION THREE DOTS BELONG INSIDE THE HEADER, NOT IN A FLOATING OVERLAY. THE THIN-STROKE SETTINGS GEAR AND THE REAL WANTISS QUICK MENU ARE TWO SEPARATE CONTROLS. NEVER USE THE THREE DOTS FOR CONVERSATION SETTINGS. NO HEAVY OR BOLD ICON OUTLINES.**
+
+- Remove the redundant storefront icon. Tap the merchant name/rating area to open the same merchant's existing Products catalogue; Back restores the conversation and its draft.
+- Retain a 22dp unfilled gear with 1.25 stroke, rounded caps/joins, and the existing conversation-information and long-press preview-state behavior.
+- Use Wantiss's canonical 5/7/10dp asymmetric dots with 3dp gaps, in a rounded 49 × 42dp header slot. Chat and nested chat-page headers use this approved exception to the usual floating-button rule. Other features are unchanged.
+- The dots open the canonical Wantiss Quick Menu presentation: logo, five primary tiles, horizontally scrollable secondary actions, backdrop, handle and Cancel. Home, Saved and sample seller threads reuse existing design-preview routes. Unconnected live-account, financial and theme actions remain explicitly preview-only. The popup is contained within the existing preview presentation layer; Back and Cancel dismiss it without resetting the thread.
+- Preserve existing chat content, typography, composer, shop/catalogue styling, product and purchase flows, and previous approved design locks. No Supabase, backend or deployment changes. Native visual and interaction verification remains outstanding.
