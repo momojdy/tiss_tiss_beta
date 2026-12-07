@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
+  Animated,
   BackHandler,
   Pressable,
   ScrollView,
@@ -24,6 +25,7 @@ import {getPreviewGarmentSizeOption, PreviewShopRecommendations, PreviewSizeAssi
 import {getPreviewGroupOffer, type PreviewGroupJoin, type PreviewGroupSession} from './previewWalletGroupPolicy';
 import {PreviewWalletGroupSection, PreviewWalletGroupJoinOverlay} from './PreviewWalletGroupBuy';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
+import {PreviewScreenshotSearchSheet} from './PreviewScreenshotSearchSheet';
 import { formatPreviewPrice, getPreviewVisualRailOption, type PreviewProduct, type PreviewProductActions, type PreviewSelection } from './previewTypes';
 
 import {PreviewProductDisclosureSheet, EMPTY_REVIEWS, isDisclosure, type DisclosureKind} from './PreviewProductDisclosureSheet';
@@ -139,6 +141,9 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const [selectedGroup, setSelectedGroup] = useState<PreviewGroupSession | null>(null);
   const [selectionIntent, setSelectionIntent] = useState<SelectionIntent>('choose');
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [gallerySearch, setGallerySearch] = useState<{photo: number; stage: 'scanning' | 'results'} | null>(null);
+  const [fullscreenMediaHeight, setFullscreenMediaHeight] = useState(0);
+  const scanProgress = useRef(new Animated.Value(0)).current;
   const [liveDismissed, setLiveDismissed] = useState(false);
   const [activeSection, setActiveSection] = useState<Section>('product');
   const [showStickyTabs, setShowStickyTabs] = useState(false);
@@ -213,11 +218,13 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const closeTopLayer = useCallback(() => {
     if (!active) return false;
     if (selectedGroup) { setSelectedGroup(null); return true; }
+    // Options/share sit ABOVE the fullscreen gallery; Back must close them first.
+    if (sheet) { if (isDisclosure(sheet) && disclosureBack.current) disclosureBack.current(); else setSheet(null); return true; }
+    if (gallerySearch) { setGallerySearch(null); return true; }
     if (galleryOpen) { setGalleryOpen(false); return true; }
     if (menuSection) { setMenuSection(null); return true; }
-    if (sheet) { if (isDisclosure(sheet) && disclosureBack.current) disclosureBack.current(); else setSheet(null); return true; }
     return false;
-  }, [active, galleryOpen, menuSection, sheet, selectedGroup]);
+  }, [active, galleryOpen, gallerySearch, menuSection, sheet, selectedGroup]);
   usePreviewOverlayBack(closeTopLayer);
 
   useEffect(() => {
@@ -240,6 +247,22 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
     galleryRef.current?.scrollTo({ x: index * width, animated: false });
     fullscreenRef.current?.scrollTo({ x: index * width, animated: false });
   }, [width, imageCount, active, galleryOpen]);
+
+  const startGalleryScan = () => {
+    if (!active || !galleryOpen || gallerySearch || sheet || imageCount === 0) return;
+    const photo = Math.max(0, Math.min(imageCount - 1, selectionRef.current.mediaIndex));
+    setGallerySearch({photo, stage: reducedMotion ? 'results' : 'scanning'});
+  };
+  useEffect(() => {
+    if (!active || !galleryOpen || gallerySearch?.stage !== 'scanning') return;
+    scanProgress.setValue(0);
+    const animation = Animated.timing(scanProgress, {toValue: 1, duration: 550, useNativeDriver: true});
+    if (!reducedMotion) animation.start();
+    // The local result transition does not depend on an animation callback.
+    const timer = setTimeout(() => setGallerySearch(current =>
+      current?.stage === 'scanning' ? {...current, stage: 'results'} : current), reducedMotion ? 0 : 580);
+    return () => {clearTimeout(timer); animation.stop();};
+  }, [active, galleryOpen, gallerySearch, reducedMotion, scanProgress]);
 
   const goToImage = (index: number, animated = true) => {
     const next = Math.max(0, Math.min(imageCount - 1, index));
@@ -400,8 +423,8 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
               <Circle cx={7} cy={18} r={2.2}/><Circle cx={18} cy={18} r={2.2}/>
             </Svg>
             <View style={styles.flex}>
-              <Copy testID="preview-product-delivery-dates" numberOfLines={1} style={[styles.rowTitle, styles.accent]}>{shipping.dateRange ? 'Est. delivery ' + shipping.dateRange : 'Choose a delivery address'}</Copy>
-              <Copy testID="preview-product-delivery-shipping" numberOfLines={1} style={styles.rowDetail}>{demoAddress ? deliveryPlace + ' · ' + (shipping.fee ? 'Shipping ' + formatPreviewPrice(shipping.fee) : 'Free shipping') + ' · Demo' : 'Sample shipping details'}</Copy>
+              <Copy testID="preview-product-delivery-dates" numberOfLines={1} style={[styles.rowTitle, styles.deliveryGreen]}>{shipping.dateRange ? 'Est. delivery ' + shipping.dateRange : 'Choose a delivery address'}</Copy>
+              <Copy testID="preview-product-delivery-shipping" numberOfLines={1} style={[styles.rowDetail, styles.deliveryGreen]}>{demoAddress ? deliveryPlace + ' · ' + (shipping.fee ? 'Shipping ' + formatPreviewPrice(shipping.fee) : 'Free shipping') + ' · Demo' : 'Sample shipping details'}</Copy>
             </View>
             <Ionicons name="chevron-forward" size={15} color={colors.muted} />
           </Pressable>
@@ -590,18 +613,66 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
         product={product} offer={groupOffer} group={selectedGroup}
         joined={joinedGroupIds.includes(selectedGroup.id)} commitmentsUsdCents={previewCommitmentsUsdCents}
         onClose={() => setSelectedGroup(null)} onPreviewJoin={onPreviewJoinGroup} /> : null}
-      {galleryOpen && active ? <View testID="preview-product-gallery" role="dialog" accessibilityLabel="Product photo gallery" aria-modal accessibilityViewIsModal onAccessibilityEscape={() => setGalleryOpen(false)} style={styles.fullscreen}>
+      {galleryOpen ? <View testID="preview-product-gallery" role="dialog" accessibilityLabel="Product photo gallery" aria-modal accessibilityViewIsModal
+        onAccessibilityEscape={pageBack} pointerEvents={sheet || gallerySearch?.stage === 'results' ? 'none' : 'auto'}
+        accessibilityElementsHidden={!!sheet || gallerySearch?.stage === 'results'}
+        importantForAccessibility={sheet || gallerySearch?.stage === 'results' ? 'no-hide-descendants' : 'auto'}
+        style={styles.fullscreen}>
         <View style={[styles.fullscreenHeader, { paddingTop: insets.top + 10 }]}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close full product gallery" onPress={() => setGalleryOpen(false)} style={styles.fullscreenClose}><Ionicons name="close" size={25} color="#fff" /></Pressable>
-          <Copy style={styles.fullscreenCount}>{mediaIndex + 1} / {imageCount}</Copy><Copy style={styles.fullscreenSample}>Sample gallery</Copy>
+          <Pressable testID="preview-gallery-back" accessibilityRole="button" accessibilityLabel="Close full product gallery" onPress={pageBack} style={styles.fullscreenClose}><ProductChromeIcon name="back" color="#fff"/></Pressable>
+          <Copy style={styles.fullscreenCount}>{mediaIndex + 1} / {imageCount}</Copy>
+          <Pressable testID="preview-gallery-find-similar" accessibilityRole="button" accessibilityLabel="Find similar products for the displayed photo"
+            accessibilityState={{disabled: !!gallerySearch || imageCount === 0}} disabled={!!gallerySearch || imageCount === 0}
+            onPress={startGalleryScan} style={styles.fullscreenScan}>
+            <Svg width={19} height={19} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+              <Path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5m12-1 3 3"/><Circle cx={11} cy={11} r={4}/>
+            </Svg><Copy style={styles.fullscreenScanText}>Find similar</Copy>
+          </Pressable>
+          <Pressable testID="preview-gallery-share" accessibilityRole="button" accessibilityLabel="Share this product"
+            disabled={!!gallerySearch} onPress={() => {setSharePrepared(false); setSheet('share');}} style={styles.fullscreenClose}><ProductChromeIcon name="share" color="#fff"/></Pressable>
         </View>
-        <ScrollView ref={fullscreenRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={styles.flex} onScroll={settleImage} scrollEventThrottle={64} onMomentumScrollEnd={event => { settleImage(event); galleryRef.current?.scrollTo({ x: Math.round(event.nativeEvent.contentOffset.x / width) * width, animated: false }); }}
-          onScrollEndDrag={settleImage} onLayout={() => fullscreenRef.current?.scrollTo({ x: mediaIndex * width, animated: false })}>
-          {product.images.map((source, index) => <View key={index} style={{ width, flex: 1, justifyContent: 'center' }}><PreviewImage source={source} contentFit="contain" accessibilityLabel={`${product.title}, photo ${index + 1}`} style={{ width, height: Math.max(200, window.height - insets.top - insets.bottom - 210) }} /></View>)}
+        <View style={styles.fullscreenMedia} onLayout={event => {
+          const next = Math.round(event.nativeEvent.layout.height);
+          if (next > 0) setFullscreenMediaHeight(next);
+        }}>
+          <ScrollView ref={fullscreenRef} horizontal pagingEnabled directionalLockEnabled showsHorizontalScrollIndicator={false}
+            style={styles.flex} scrollEnabled={imageCount > 1 && !gallerySearch && !sheet}
+            onScroll={settleImage} scrollEventThrottle={64} onMomentumScrollEnd={event => { settleImage(event); galleryRef.current?.scrollTo({ x: Math.round(event.nativeEvent.contentOffset.x / width) * width, animated: false }); }}
+            onScrollEndDrag={settleImage} onLayout={() => fullscreenRef.current?.scrollTo({ x: mediaIndex * width, animated: false })}>
+            {product.images.map((source, index) => <View key={index} style={{ width, height: Math.max(1, fullscreenMediaHeight), justifyContent: 'center' }}>
+              <PreviewImage source={source} contentFit="contain" accessibilityLabel={`${product.title}, photo ${index + 1}`} style={{ width, height: Math.max(1, fullscreenMediaHeight), backgroundColor: 'transparent' }} />
+            </View>)}
+          </ScrollView>
+          {gallerySearch?.stage === 'scanning' ? <View testID="preview-gallery-scan-overlay" pointerEvents="none" style={styles.fullscreenScanOverlay}>
+            {!reducedMotion ? <Animated.View style={[styles.fullscreenScanLine, {transform: [{translateY: scanProgress.interpolate({inputRange: [0, 1], outputRange: [0, Math.max(0, fullscreenMediaHeight - 2)]})}]}]}/> : null}
+            <View style={styles.fullscreenScanNotice}><Copy accessibilityLiveRegion="polite" style={styles.fullscreenScanText}>Finding similar sample products…</Copy></View>
+          </View> : null}
+        </View>
+        <ScrollView horizontal scrollEnabled={!gallerySearch && !sheet} showsHorizontalScrollIndicator={false}
+          style={styles.fullscreenThumbScroll} contentContainerStyle={styles.fullscreenThumbs}>
+          {product.images.map((source, index) => <Pressable key={index} accessibilityRole="button" accessibilityLabel={`Show gallery photo ${index + 1}`}
+            aria-pressed={mediaIndex === index} accessibilityState={{ selected: mediaIndex === index }} disabled={!!gallerySearch || !!sheet}
+            onPress={() => goToImage(index)} style={[styles.fullscreenThumb, mediaIndex === index && styles.fullscreenThumbSelected]}>
+            <PreviewImage source={source} contentFit="cover" style={styles.fullscreenThumbImage} />
+          </Pressable>)}
         </ScrollView>
-        <Copy numberOfLines={2} style={styles.fullscreenTitle}>{product.title}</Copy>
-        <View style={[styles.fullscreenThumbs, { paddingBottom: Math.max(insets.bottom, 16) }]}>{product.images.map((source, index) => <Pressable key={index} accessibilityRole="button" accessibilityLabel={`Show gallery photo ${index + 1}`} aria-pressed={mediaIndex === index} accessibilityState={{ selected: mediaIndex === index }} onPress={() => goToImage(index)} style={[styles.fullscreenThumb, mediaIndex === index && styles.fullscreenThumbSelected]}><PreviewImage source={source} contentFit="cover" style={styles.fullscreenThumbImage} /></Pressable>)}</View>
+        {notice ? <View style={styles.fullscreenNotice}><Copy accessibilityLiveRegion="polite" style={styles.fullscreenNoticeText}>{notice}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Dismiss gallery cart message" onPress={() => setNotice('')} hitSlop={6}><Ionicons name="close" color="#fff" size={15}/></Pressable></View> : null}
+        <View testID="preview-gallery-purchase-dock" style={[styles.fullscreenDock, {paddingBottom: Math.max(insets.bottom, 10)}, narrowDock && styles.fullscreenDockNarrow]}>
+          <View style={styles.fullscreenPriceBox}>
+            <Copy style={styles.fullscreenPriceHint}>{showMultiOffer ? 'After multi-item offer' : 'After voucher'} · demo{offerQuote.count > 1 ? ` · ${offerQuote.count} items` : ''}</Copy>
+            <Copy maxFontSizeMultiplier={1.3} style={styles.fullscreenPrice}>{formatPreviewPrice(offerQuote.estimate / 100)}</Copy>
+          </View>
+          <View style={[styles.fullscreenDockButtons, narrowDock && styles.fullscreenDockButtonsNarrow]}>
+            <Pressable testID="preview-gallery-add" accessibilityRole="button" accessibilityLabel="Add to cart from gallery" disabled={!!gallerySearch}
+              onPress={() => openOptions('add')} style={({pressed}) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
+            <Pressable testID="preview-gallery-buy" accessibilityRole="button" accessibilityLabel="Buy now from gallery" disabled={!!gallerySearch}
+              onPress={() => openOptions('buy')} style={({pressed}) => [styles.buyButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
+          </View>
+        </View>
       </View> : null}
+      {galleryOpen && gallerySearch?.stage === 'results' ? <PreviewScreenshotSearchSheet
+        key={`gallery-${product.id}-${gallerySearch.photo}`} product={product} origin="gallery" initialPhotoIndex={gallerySearch.photo}
+        onClose={() => setGallerySearch(null)} onProduct={actions.onProduct} onShop={actions.onShop}/> : null}
 
       {sheet && active && isDisclosure(sheet) ? <PreviewProductDisclosureSheet key={sheet}
         kind={sheet} product={product} selection={selection} discount={discount} onDiscount={setDiscount}
@@ -622,7 +693,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
           <View style={styles.sampleTotal}><Copy style={styles.rowDetail}>Sample item total</Copy><Copy style={styles.totalPrice}>{formatPreviewPrice(product.price * selection.quantity)}</Copy></View>
         </> : null}
         {sheet === 'share' ? <>
-          <View style={styles.shareCard}><PreviewImage source={product.images[0]} contentFit="cover" style={styles.shareImage} /><View style={styles.shareCopy}><Copy style={styles.shareBrand}>Wantiss.</Copy><Copy style={styles.shareTitle}>{product.title}</Copy><Copy style={styles.sharePrice}>{formatPreviewPrice(product.price)} <Copy style={styles.optionPriceHint}>· Sample</Copy></Copy></View></View>
+          <View style={styles.shareCard}><PreviewImage source={galleryOpen ? (product.images[mediaIndex] || product.images[0]) : product.images[0]} contentFit="cover" style={styles.shareImage} /><View style={styles.shareCopy}><Copy style={styles.shareBrand}>Wantiss.</Copy><Copy style={styles.shareTitle}>{product.title}</Copy><Copy style={styles.sharePrice}>{formatPreviewPrice(product.price)} <Copy style={styles.optionPriceHint}>· Sample</Copy></Copy></View></View>
           <Pressable accessibilityRole="button" onPress={() => setSharePrepared(value => !value)} style={styles.sheetPrimary}><Ionicons name={sharePrepared ? 'checkmark-circle-outline' : 'share-outline'} size={18} color="#fff" /><Copy style={styles.sheetPrimaryText}>{sharePrepared ? 'Sample card is ready' : 'Prepare sample share card'}</Copy></Pressable>
           {sharePrepared ? <Copy accessibilityLiveRegion="polite" style={styles.shareStatus}>Your preview card is ready to review here. This action does not send a message or copy a link.</Copy> : <Copy style={styles.sheetFootnote}>Preview the product card that would be shared.</Copy>}
         </> : null}
@@ -651,6 +722,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   copy: { color: colors.ink, fontSize: 13, lineHeight: 19 },
   accent: { color: colors.accent },
+  deliveryGreen: { color: colors.green },
   pressed: { opacity: 0.68 },
   heroHeader: {position: 'absolute', top: 0, left: 0, right: 0, zIndex: 15, elevation: 8, paddingBottom: 6},
   heroHeaderScrolled: {backgroundColor: 'rgba(255,255,255,0.97)', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line},
@@ -804,16 +876,30 @@ const styles = StyleSheet.create({
   liveDot: { width: 4, height: 4, backgroundColor: '#fff', borderRadius: 3 },
   liveLabel: { fontSize: 9, lineHeight: 14, fontWeight: '600', color: '#fff' },
   liveClose: { position: 'absolute', top: -12, right: -6, width: 30, height: 30, borderRadius: 15, backgroundColor: '#3B2937', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff', zIndex: 5 },
-  fullscreen: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#1E1820', zIndex: 20 },
-  fullscreenHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingBottom: 8, gap: 10 },
-  fullscreenClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  fullscreenCount: { color: '#fff', fontSize: 13, flex: 1 },
-  fullscreenSample: { color: '#CEBFCA', fontSize: 10, marginRight: 8 },
-  fullscreenTitle: { color: '#EEE7EC', fontSize: 13, lineHeight: 20, paddingHorizontal: 22, marginTop: 8, textAlign: 'center' },
-  fullscreenThumbs: { flexDirection: 'row', justifyContent: 'center', paddingTop: 15, gap: 8 },
-  fullscreenThumb: { borderWidth: 2, borderColor: 'transparent', borderRadius: 6, padding: 2 },
-  fullscreenThumbSelected: { borderColor: colors.gold },
-  fullscreenThumbImage: { width: 43, height: 48, borderRadius: 3 },
+  fullscreen: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#080808', zIndex: 20 },
+  fullscreenHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingBottom: 8, gap: 6 },
+  fullscreenClose: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
+  fullscreenCount: { color: '#fff', fontSize: 12, flex: 1 },
+  fullscreenScan: { minHeight: 38, paddingHorizontal: 8, borderRadius: 6, backgroundColor: '#242424', flexDirection: 'row', alignItems: 'center', gap: 5 },
+  fullscreenScanText: { color: '#fff', fontSize: 12, lineHeight: 17 },
+  fullscreenMedia: { flex: 1, minHeight: 0, overflow: 'hidden' },
+  fullscreenScanOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(8,8,8,0.18)' },
+  fullscreenScanLine: { position: 'absolute', top: 0, left: 0, right: 0, height: 2, backgroundColor: '#F4A7DE' },
+  fullscreenScanNotice: { position: 'absolute', bottom: 12, alignSelf: 'center', backgroundColor: 'rgba(8,8,8,0.8)', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 6 },
+  fullscreenThumbScroll: { flexGrow: 0, flexShrink: 0 },
+  fullscreenThumbs: { paddingHorizontal: 12, paddingVertical: 9, gap: 7, alignItems: 'center' },
+  fullscreenThumb: { borderWidth: 1.5, borderColor: 'transparent', borderRadius: 6, padding: 2 },
+  fullscreenThumbSelected: { borderColor: colors.accent },
+  fullscreenThumbImage: { width: 43, height: 48, borderRadius: 3, backgroundColor: 'transparent' },
+  fullscreenNotice: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 5, backgroundColor: '#242424' },
+  fullscreenNoticeText: { color: '#fff', fontSize: 11, lineHeight: 16, flex: 1 },
+  fullscreenDock: { backgroundColor: '#171717', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 13, paddingTop: 9 },
+  fullscreenDockNarrow: { flexDirection: 'column', alignItems: 'stretch', gap: 5 },
+  fullscreenPriceBox: { flexShrink: 1, minWidth: 76, maxWidth: 132 },
+  fullscreenPriceHint: { fontSize: 10, lineHeight: 14, color: '#D6D1D5' },
+  fullscreenPrice: { fontSize: 20, lineHeight: 25, fontWeight: '600', color: '#fff' },
+  fullscreenDockButtons: { flexDirection: 'row', flex: 1, minHeight: 44, gap: 6 },
+  fullscreenDockButtonsNarrow: { flex: 0 },
   sheetLayer: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 30, justifyContent: 'flex-end' },
   backdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(33,19,30,0.46)' },
   sheetPanel: { backgroundColor: colors.surface, borderTopLeftRadius: 22, borderTopRightRadius: 22, width: '100%', flexShrink: 1, minHeight: 0 },

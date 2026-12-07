@@ -546,8 +546,8 @@ test('screenshot suggestions are local, opt-in to the active product and separat
   assert.match(media, /Number\(Platform\.Version\) < 34/);
   assert.match(media, /subscription\?\.remove\(\)/);
   assert.match(media, /<PreviewScreenshotSearchSheet product=\{screenshotProduct\}/);
-  assert.match(sheet, /testID="preview-screenshot-search-sheet"/);
-  assert.match(sheet, /testID="preview-screenshot-results"/);
+  assert.match(sheet, /testID=\{gallery \? "preview-gallery-similar-sheet" : "preview-screenshot-search-sheet"\}/);
+  assert.match(sheet, /testID=\{gallery \? "preview-gallery-similar-results" : "preview-screenshot-results"\}/);
   assert.match(sheet, /getPreviewSellerOffers\(product\.id\)/);
   assert.match(sheet, /PREVIEW_PRODUCTS\.filter/);
   assert.match(sheet, /not screenshot image recognition/);
@@ -1209,4 +1209,54 @@ test('sample delivery date ranges agree with existing local address selections a
   assert.deepEqual(m.demoShipping(addresses[2]), {fee: 85, days: '5–8 days', dateRange: 'Jan 20 – Jan 23'});
   assert.deepEqual(m.demoShipping(addresses[3]), m.demoShipping(addresses[2]));
   assert.equal(m.demoShipping(null).dateRange, null);
+});
+
+
+test('fullscreen gallery uses a transparent image canvas, original contain mode and persistent purchase/share controls', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const gallery = pdp.split('testID="preview-product-gallery"')[1].split('kind={sheet}')[0];
+  assert.match(gallery, /contentFit="contain"/);
+  assert.match(gallery, /height: Math\.max\(1, fullscreenMediaHeight\), backgroundColor: 'transparent'/);
+  assert.match(pdp, /fullscreen: \{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#080808'/);
+  assert.match(gallery, /testID="preview-gallery-purchase-dock"/);
+  assert.match(gallery, /testID="preview-gallery-add"[\s\S]*?openOptions\('add'\)/);
+  assert.match(gallery, /testID="preview-gallery-buy"[\s\S]*?openOptions\('buy'\)/);
+  assert.match(gallery, /testID="preview-gallery-share"[\s\S]*?setSheet\('share'\)/);
+  assert.match(gallery, /offerQuote\.estimate \/ 100/);
+  assert.match(pdp, /galleryOpen \? \(product\.images\[mediaIndex\] \|\| product\.images\[0\]\) : product\.images\[0\]/);
+  assert.match(pdp, /actions\.onAddToCart\(product\.id, selectionRef\.current\)/);
+  assert.match(pdp, /actions\.onBuy\(product\.id, selectionRef\.current\)/);
+});
+
+test('gallery scanner captures the displayed photo and returns local matches without losing the gallery or blocking back', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const search = fs.readFileSync(path.join(directory, 'PreviewScreenshotSearchSheet.tsx'), 'utf8');
+  const back = pdp.split('const closeTopLayer = useCallback')[1].split('usePreviewOverlayBack(closeTopLayer)')[0];
+  assert.ok(back.indexOf('if (sheet)') < back.indexOf('if (gallerySearch)'));
+  assert.ok(back.indexOf('if (gallerySearch)') < back.indexOf('if (galleryOpen)'));
+  assert.match(pdp, /const photo = Math\.max\(0, Math\.min\(imageCount - 1, selectionRef\.current\.mediaIndex\)\)/);
+  assert.match(pdp, /stage: reducedMotion \? 'results' : 'scanning'/);
+  assert.match(pdp, /duration: 550, useNativeDriver: true/);
+  assert.match(pdp, /return \(\) => \{clearTimeout\(timer\); animation\.stop\(\);\}/);
+  assert.match(pdp, /testID="preview-gallery-find-similar"/);
+  assert.match(pdp, /origin="gallery" initialPhotoIndex=\{gallerySearch\.photo\}/);
+  assert.match(pdp, /onClose=\{\(\) => setGallerySearch\(null\)\} onProduct=\{actions\.onProduct\}/);
+  assert.match(pdp, /scrollEnabled=\{imageCount > 1 && !gallerySearch && !sheet\}/);
+  assert.match(pdp, /scrollEnabled=\{!overlayOpen\}/);
+  assert.match(search, /product\.images\[selectedPhoto\] \|\| product\.images\[0\]/);
+  assert.match(search, /item\.id !== product\.id/);
+  assert.match(search, /no image recognition yet/);
+  assert.match(search, /preview-gallery-sort-match/);
+  assert.match(search, /preview-gallery-sort-popular/);
+  assert.match(search, /preview-gallery-sort-price/);
+  assert.match(search, /backdrop: \{position: 'absolute', top: 0, right: 0, bottom: 0, left: 0/);
+  assert.doesNotMatch(search, /\bfetch\s*\(|supabase\.|ImagePicker|mediaLibrary/i);
+});
+
+test('delivery uses the existing green palette and keeps its compact geometry', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  assert.match(pdp, /deliveryGreen: \{ color: colors\.green \}/);
+  assert.match(pdp, /testID="preview-product-delivery-dates"[\s\S]*?styles\.rowTitle, styles\.deliveryGreen/);
+  assert.match(pdp, /testID="preview-product-delivery-shipping"[\s\S]*?styles\.rowDetail, styles\.deliveryGreen/);
+  assert.match(pdp, /deliveryRow: \{ paddingHorizontal: 16, paddingVertical: 7, minHeight: 49/);
 });
