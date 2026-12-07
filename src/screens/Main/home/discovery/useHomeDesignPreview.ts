@@ -1,9 +1,11 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getPreviewProduct, PREVIEW_PRODUCTS, selectPreviewProducts } from './previewCatalog';
 import { addPreviewCartLine, changePreviewQuantity, normalizePreviewSelection, rememberPreviewQuery, togglePreviewFavorite } from './previewState';
 import { initialPreviewSelection, type PreviewCartLine, type PreviewRoute, type PreviewSelection, type PreviewFeedFilters } from './previewTypes';
 import {getPreviewGroupOffer, type PreviewGroupJoin} from './previewWalletGroupPolicy';
 import {DEMO_DELIVERY, chooseDemoDelivery, deliveryForDemoProduct, canConfirmDemoDelivery, type DemoDelivery} from './previewProductDisclosureModel';
+
+import {advancePreviewChatReplies, createPreviewChatSession, nextPreviewChatReply, updatePreviewChatGlobal, updatePreviewChatSession, type PreviewChatAction, type PreviewChatGlobalAction} from './previewSellerChatModel';
 
 type WithoutKey<T> = T extends unknown ? Omit<T, 'key'> : never;
 type NewRoute = WithoutKey<PreviewRoute>;
@@ -12,6 +14,19 @@ type NewRoute = WithoutKey<PreviewRoute>;
 export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __DEV__ !== 'undefined' && __DEV__) {
   const [enabled, setEnabled] = useState(initialEnabled);
   const [routes, setRoutes] = useState<PreviewRoute[]>([]);
+  const [chatSession, setChatSession] = useState(createPreviewChatSession);
+  const updateChat = useCallback((sellerId: string, action: PreviewChatAction) => {
+    setChatSession(previous => updatePreviewChatSession(previous, sellerId, action));
+  }, []);
+  const updateChatGlobal = useCallback((action: PreviewChatGlobalAction) => {
+    setChatSession(previous => updatePreviewChatGlobal(previous, action));
+  }, []);
+  useEffect(() => {
+    const due = nextPreviewChatReply(chatSession);
+    if (!enabled || due === null) return;
+    const timer = setTimeout(() => setChatSession(previous => advancePreviewChatReplies(previous, Date.now())), Math.max(0, due - Date.now()));
+    return () => clearTimeout(timer);
+  }, [chatSession, enabled]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [favoriteCollections, setFavoriteCollections] = useState<Record<string, string[]>>({});
   const [pendingFavorite, setPendingFavorite] = useState<string | null>(null);
@@ -35,6 +50,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     previousScope.current = scope;
     setRoutes([]); setFavorites([]); setFavoriteCollections({}); setPendingFavorite(null); setCollectionNames(['Saved finds', 'Gift ideas']); setFollowedSellerIds([]); setCart([]); setJoinedGroups([]); joinedGroupRef.current = []; setSelections({}); setHistory([]); setToast(''); setFeedFilters({});
     setAddressBook(DEMO_DELIVERY); setPickupSelections({}); setDeliveryConfirmed(false);
+    setChatSession(createPreviewChatSession());
     backHandlers.current.clear();
   }, [scope]);
 
@@ -162,9 +178,9 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const quantity = useCallback((key: string, value: number) => setCart(previous => changePreviewQuantity(previous, key, value)), []);
   const remove = useCallback((key: string) => setCart(previous => previous.filter(line => line.key !== key)), []);
   const finish = useCallback(() => { setRoutes([]); setToast('Preview complete · No order was placed'); }, []);
-  const toggleEnabled = useCallback(() => { close(); setEnabled(value => !value); }, [close]);
+  const toggleEnabled = useCallback(() => { close(); setChatSession(createPreviewChatSession()); setEnabled(value => !value); }, [close]);
 
-  return { enabled, toggleEnabled, routes, favorites, favoriteCollections, pendingFavorite, collectionNames, assignFavoriteCollection, dismissFavoriteChooser, followedSellerIds, cart, joinedGroups,
+  return { enabled, toggleEnabled, routes, chatSession, updateChat, updateChatGlobal, favorites, favoriteCollections, pendingFavorite, collectionNames, assignFavoriteCollection, dismissFavoriteChooser, followedSellerIds, cart, joinedGroups,
     deliveryConfirmed, confirmDelivery, deliveryFor: (id: string) => {
       const product = getPreviewProduct(id);
       return product ? deliveryForDemoProduct(addressBook, product, pickupSelections[id]) : chooseDemoDelivery(addressBook);
