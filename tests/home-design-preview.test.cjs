@@ -1892,3 +1892,15 @@ test('product and disclosure docks have only Shop Save Support with lightweight 
     assert.match(pdp, new RegExp('testID="'+prefix+'-buy"[\\s\\S]*?Buy now'));
   }
 });
+
+test('storefront product save uses a solid accent heart when saved and the same outline when unsaved', () => {
+  const screen = fs.readFileSync(path.join(directory, 'PreviewStorefrontScreen.tsx'), 'utf8');
+  const product = screen.slice(screen.indexOf('function ShopProduct('), screen.indexOf('function ProductGrid('));
+  assert.match(product, /fill=\{saved \? colors\.accent : 'none'\}/);
+  assert.match(product, /stroke=\{saved \? colors\.accent : colors\.muted\}/);
+  assert.match(product, /<Svg width=\{16\} height=\{16\}/);
+  assert.match(product, /accessibilityState=\{arrivals \? undefined : \{selected: saved\}\}/);
+  assert.match(product, /onPress=\{arrivals \? onOpen : onSave\}/);
+  assert.match(product, /arrivals \? <Feather name="shopping-cart" size=\{16\} color=\{colors\.accent\}/);
+  assert.doesNotMatch(product, /name=\{arrivals \? 'shopping-cart' : 'heart'\}/);
+});

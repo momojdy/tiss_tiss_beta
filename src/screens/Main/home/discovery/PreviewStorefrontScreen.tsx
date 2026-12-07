@@ -80,7 +80,12 @@ function ShopProduct({item, grid = false, arrivals = false, category = false, sa
     </Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={arrivals ? 'Choose options for ' + p.title : (saved ? 'Unsave ' : 'Save ') + p.title}
       accessibilityState={arrivals ? undefined : {selected: saved}} hitSlop={5} onPress={arrivals ? onOpen : onSave} style={s.productAction}>
-      <Feather name={arrivals ? 'shopping-cart' : 'heart'} size={16} color={arrivals || saved ? colors.accent : colors.muted}/>
+      {arrivals ? <Feather name="shopping-cart" size={16} color={colors.accent}/> :
+        <Svg width={16} height={16} viewBox="0 0 24 24" fill={saved ? colors.accent : 'none'}
+          stroke={saved ? colors.accent : colors.muted} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"
+          accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </Svg>}
     </Pressable>
   </View>;
 }
