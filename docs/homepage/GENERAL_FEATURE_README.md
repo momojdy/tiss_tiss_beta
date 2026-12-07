@@ -494,3 +494,12 @@ Source: ScreenRecording_12-08-2026 01-39-10_1.mp4, 57.2 seconds, 510 × 1108, 30
 - Initial CI exposed the existing chat quick-menu type error and separate browser workflow failures. The correction is committed; full final CI and native-device verification are not established. Personal review activity is intentionally a sample/empty-state design, not a live review submission or rewards service.
 
 No backend, Supabase, production publishing, new dependencies, or deployment. Do not change the approved homepage/product/shop/chat/group-buy styling to pursue visual parity.
+
+
+### 2026-12-08 — Inline shop satisfaction rating (founder screenshot correction)
+
+- Rate shop is unavailable in a new or one-sided conversation. It becomes available only after at least one actually sent customer message (text or sent attachment) and at least one merchant reply; a draft or pending product-context strip does not qualify. Blocked and non-ready chats cannot rate.
+- Tap Rate shop to append one timestamped, full-width white rating card **inside the conversation timeline**, anchored after the last message at request time. Do not open a new page, modal or star-rating screen. Five equal-width expressive faces appear horizontally: Very unhappy, Unhappy, Neutral, Happy, Very happy. Keep typography compact, expressions light, inactive tones grayscale and selected accent in Wantiss magenta.
+- Store the request and selected value per seller in the existing local preview session. Repeated taps locate the existing card, not duplicate it. A single selection records sample feedback and locks that card; later messages preserve its chronological position. Clearing preview history or resetting preview scope clears the sample rating.
+- Remove the chat Self-service shortcut and its standalone destination. The canonical Wantiss Quick Menu retains its separate Help Center entry as an unconnected design-only destination, not a route to Self-service.
+- All changes remain fictional and frontend-only; no real shop score, review, payment, vendor data or Supabase operation is affected. Preserve approved chat header, composer and shop routes. Native visual verification remains required.
