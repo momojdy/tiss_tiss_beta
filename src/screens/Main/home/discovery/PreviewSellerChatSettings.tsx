@@ -36,13 +36,16 @@ export function ChatOverflowButton({label,onPress,onLongPress,testID,width=42}: 
       style={{width:size,height:size,borderRadius:size/2,backgroundColor:colors.ink}}/>)}
   </Pressable>;
 }
-export function ChatHeader({title, onBack, children, subtitle}: {title: string; onBack: () => void; children?: ReactNode; subtitle?: ReactNode}) {
+export function ChatHeader({title, onBack, children, subtitle, onTitlePress, trailingSpace=0}: {title: string; onBack: () => void; children?: ReactNode; subtitle?: ReactNode; onTitlePress?:()=>void; trailingSpace?:number}) {
   const insets = useSafeAreaInsets();
   return <View style={[s.header,{paddingTop:insets.top}]}>
     <View style={s.headerRow}>
       <ChatIcon name="chevron-left" label="Go back" onPress={onBack} testID="preview-chat-back"/>
-      <View style={s.grow}><Text numberOfLines={1} accessibilityRole="header" style={s.headerTitle}>{title}</Text>{subtitle}</View>
+      {onTitlePress?<Pressable testID="preview-chat-open-shop" accessibilityRole="button" accessibilityLabel={'Visit '+title+' shop'} onPress={onTitlePress} style={s.grow}>
+        <Text numberOfLines={1} style={s.headerTitle}>{title}</Text>{subtitle}
+      </Pressable>:<View style={s.grow}><Text numberOfLines={1} accessibilityRole="header" style={s.headerTitle}>{title}</Text>{subtitle}</View>}
       {children}
+      {trailingSpace>0?<View pointerEvents="none" style={{width:trailingSpace}}/>:null}
     </View>
   </View>;
 }
