@@ -42,7 +42,7 @@ export type PreviewRoute =
   | { key: string; type: 'search'; query: string }
   | { key: string; type: 'cart' }
   | { key: string; type: 'checkout'; lines: PreviewCartLine[] }
-  | { key: string; type: 'chat'; productId: string }
+  | { key: string; type: 'chat'; productId: string; context?: 'product' | 'shop' }
   | { key: string; type: 'live'; productId: string }
   | { key: string; type: 'story'; storyId: string };
 
