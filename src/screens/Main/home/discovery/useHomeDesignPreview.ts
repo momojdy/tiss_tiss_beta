@@ -130,6 +130,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   }, [favorites]);
   const dismissFavoriteChooser = useCallback(() => setPendingFavorite(null), []);
   const openWishlists=useCallback(()=>{setPendingFavorite(null);push({type:'wishlists'});},[push]);
+  const openSavedProducts=useCallback(()=>{setPendingFavorite(null);push({type:'wishlists',initialPane:'saved'});},[push]);
   const createWishCollection=useCallback((name:string,settings?:WishCollectionSettings)=>{
     const chosen=name.trim().slice(0,40);if(!chosen||wishContextRef.current.names.some(value=>value.toLocaleLowerCase()===chosen.toLocaleLowerCase()))return;
     setCollectionNames(previous=>previous.includes(chosen)?previous:[...previous,chosen]);
@@ -199,7 +200,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const finish = useCallback(() => { setRoutes([]); setToast('Preview complete · No order was placed'); }, []);
   const toggleEnabled = useCallback(() => { close(); setChatSession(createPreviewChatSession()); setWishSession(createWishSession()); setPendingFavorite(null); setEnabled(value => !value); }, [close]);
 
-  return { enabled, toggleEnabled, routes, wishSession,wishContext,updateWishes,openWishlists,createWishCollection,addWishMember,removeWishMember,chatSession, updateChat, updateChatGlobal, favorites, favoriteCollections, pendingFavorite, collectionNames, assignFavoriteCollection, dismissFavoriteChooser, followedSellerIds, cart, joinedGroups,
+  return { enabled, toggleEnabled, routes, wishSession,wishContext,updateWishes,openWishlists,openSavedProducts,createWishCollection,addWishMember,removeWishMember,chatSession, updateChat, updateChatGlobal, favorites, favoriteCollections, pendingFavorite, collectionNames, assignFavoriteCollection, dismissFavoriteChooser, followedSellerIds, cart, joinedGroups,
     deliveryConfirmed, confirmDelivery, deliveryFor: (id: string) => {
       const product = getPreviewProduct(id);
       return product ? deliveryForDemoProduct(addressBook, product, pickupSelections[id]) : chooseDemoDelivery(addressBook);
