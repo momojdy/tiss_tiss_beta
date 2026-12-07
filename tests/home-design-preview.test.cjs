@@ -2191,3 +2191,30 @@ test('Smart Paste is opt-in sample address assistance, not automatic geocoding',
   assert.match(editor, /testID="preview-address-smart-paste"/);
   assert.match(editor, /Please verify the address and select a map pin/);
 });
+
+test('D8 media and sample campaign preserve pricing and existing product design',()=>{
+ const model=load('previewStorefrontModel');
+ for(const product of products){
+  const end=model.previewCampaignEnd(product,1000);
+  if((product.originalPrice??0)>product.price){
+   assert.equal(end,7201000);
+   assert.equal(model.previewCampaignEnd(product,2000),end);
+   assert.equal(model.storeCampaignSeconds(end,end),0);
+   assert.equal(model.storeCampaignSeconds(end,end+1000),0);
+  }else assert.equal(end,null);
+  assert.equal(model.previewRepeatPicks(product),Math.floor(Number(product.soldLabel.match(/^\d+/)[0])/8));
+ }
+ const pdp=fs.readFileSync(path.join(directory,'PreviewProductScreen.tsx'),'utf8');
+ const media=fs.readFileSync(path.join(directory,'PreviewProductMediaExtras.tsx'),'utf8');
+ assert.match(pdp,/preview-product-motion/);
+ assert.match(pdp,/preview-product-try-on-entry/);
+ assert.match(pdp,/<PreviewProductCampaign product=\{product\}/);
+ assert.match(pdp,/<PreviewPopularity product=\{product\}/);
+ assert.match(pdp,/goToImage\(index,false\)/);
+ assert.match(media,/clearInterval\(timer\)/);
+ assert.match(media,/PHOTO MOTION PREVIEW/);
+ assert.match(media,/No actual video or audio track is available/);
+ assert.match(media,/No virtual fitting, camera or personal image processing is connected/);
+ assert.doesNotMatch(pdp,/<PreviewPriceExplanation|<PreviewProductAttributes/);
+ assert.doesNotMatch(media,/supabase|fetch\(|AsyncStorage/);
+});

@@ -179,3 +179,18 @@ export function storeCampaignLabel(seconds: number): string {
   const whole = Math.max(0, Math.floor(seconds));
   return [Math.floor(whole/3600), Math.floor(whole/60)%60, whole%60].map(value => String(value).padStart(2,'0')).join(':');
 }
+
+/** Local, stable sample-only campaign. Never changes the real preview quote. */
+const demoCampaignEnds = new Map<string,number>();
+export function previewCampaignEnd(product: PreviewProduct, now: number): number | null {
+ if ((product.originalPrice ?? 0) <= product.price) return null;
+ const existing=demoCampaignEnds.get(product.id);
+ if (existing!==undefined) return existing;
+ const end=now+7200000;
+ demoCampaignEnds.set(product.id,end);
+ return end;
+}
+/** Fictional, deterministic sample repeat-pick count, not buyer telemetry. */
+export function previewRepeatPicks(product: PreviewProduct): number {
+ return Math.max(0,Math.floor(Number(product.soldLabel.replace(/,/g,'').match(/^\d+/)?.[0]??0)/8));
+}
