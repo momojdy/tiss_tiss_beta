@@ -71,7 +71,7 @@ export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onActi
 }
 
 const s=StyleSheet.create({
-  layer:{...StyleSheet.absoluteFillObject,zIndex:150,elevation:20,justifyContent:'flex-end',backgroundColor:'rgba(12,8,25,0.45)'},
+  layer:{position:'absolute',top:0,right:0,bottom:0,left:0,zIndex:150,elevation:20,justifyContent:'flex-end',backgroundColor:'rgba(12,8,25,0.45)'},
   sheet:{backgroundColor:'rgba(255,246,252,0.94)',borderTopLeftRadius:26,borderTopRightRadius:26,paddingTop:12},
   handle:{width:38,height:4,borderRadius:3,backgroundColor:colors.accent,alignSelf:'center',marginBottom:22},
   primary:{flexDirection:'row',paddingHorizontal:12},secondary:{paddingHorizontal:12,paddingTop:12},
