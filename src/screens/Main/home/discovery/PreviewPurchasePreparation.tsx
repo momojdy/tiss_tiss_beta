@@ -3,6 +3,7 @@ import {KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text,
 import {Feather} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {PreviewAddressEditor} from './PreviewAddressEditor';
+import {usePreviewOverlayBack} from './PreviewNavigationContext';
 import {PreviewImage, colors} from './PreviewPrimitives';
 import {chosenDemoAddress, demoShipping, saveDemoAddress, setDemoDefault, selectDemoAddress,
   visibleDemoAddresses, type DemoAddress, type DemoDelivery} from './previewProductDisclosureModel';
@@ -30,6 +31,7 @@ export function PreviewPurchasePreparation({product, selection, delivery, onDeli
     else if (page === 'addresses') setPage('main');
     else onBack();
   };
+  usePreviewOverlayBack(() => { close(); return true; });
   const saveAddress = () => {
     if (!edited || !valid) return;
     let next = saveDemoAddress(draft, edited);
