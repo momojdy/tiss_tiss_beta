@@ -1,6 +1,7 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {AccessibilityInfo, AppState, Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
+import Svg, {Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {supabase} from '../../../../lib/supabase';
 import {colors, PreviewImage} from './PreviewPrimitives';
@@ -59,6 +60,8 @@ function PreviewGroupAvatar({groupIndex, personIndex}: {groupIndex: number; pers
   </View>;
 }
 
+// Stable masked display names for the six fictional groups, not user accounts.
+const GROUP_DISPLAY_NAMES = ['M**a','J**n','A**x','C**e','L**a','R**y'] as const;
 const GROUP_ROW_HEIGHT = 48;
 const GROUP_VISIBLE_ROWS = 2;
 const GROUP_ADVANCE_MS = 3900;
@@ -140,7 +143,7 @@ export function PreviewWalletGroupSection({product, offer, active, joinedGroupId
         <Text style={s.savings}>Save {formatPreviewPrice(offer.savingPhp)}</Text>
       </View>
       <View style={s.walletRequirement}>
-        <Ionicons name="wallet-outline" size={12} color={colors.accent}/>
+        <Svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke={colors.accent} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Path d="M20 8V5H5a2 2 0 0 0 0 4h16v11H5a2 2 0 0 1-2-2V7m18 5h-5a2 2 0 0 0 0 4h5"/></Svg>
         <Text style={s.walletOnly}>Wantiss wallet funds required</Text>
       </View>
     </View>
@@ -159,21 +162,24 @@ export function PreviewWalletGroupSection({product, offer, active, joinedGroupId
           return <View key={group.id + '-' + index} style={s.groupRow}
             testID={'preview-wallet-group-' + group.id + (index >= groups.length ? '-loop' : '')}>
             <View style={s.groupPeople}>
-              <PreviewGroupAvatar groupIndex={index % groups.length} personIndex={0}/>
-              <PreviewGroupAvatar groupIndex={index % groups.length} personIndex={1}/>
-              <View style={s.groupInfo}>
-                <Text numberOfLines={1} style={s.groupTitle}>
-                  {joined ? 'Joined' : 'Group ' + (index % groups.length + 1) + ' · ' + placesLeft + ' needed'}
-                </Text>
-                <Text numberOfLines={1} style={s.timer}>{previewGroupClock(remaining)}</Text>
+              <View style={s.avatarRail}>
+                <PreviewGroupAvatar groupIndex={index % groups.length} personIndex={0}/>
+                {group.currentMembers > 1 ? <PreviewGroupAvatar groupIndex={index % groups.length} personIndex={1}/> : null}
               </View>
+              <Text numberOfLines={1} style={s.groupTitle}>{GROUP_DISPLAY_NAMES[(index % groups.length) % GROUP_DISPLAY_NAMES.length]}</Text>
+            </View>
+            <View style={s.groupTiming}>
+              <Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={[s.places, disabled && s.timerInactive]}>{joined ? 'Joined' : remaining <= 0 ? 'Ended' : placesLeft + ' needed'}</Text>
+              <Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={[s.timer, disabled && s.timerInactive]}>{previewGroupClock(remaining)}</Text>
             </View>
             <Pressable testID={'preview-wallet-group-join-' + group.id + (index >= groups.length ? '-loop' : '')}
               accessibilityRole="button" accessibilityLabel={joined ? 'Already joined group' : 'Join group'}
               accessibilityState={{disabled}}
-              disabled={disabled} hitSlop={8} onPress={() => onSelect(group)}
-              style={s.joinTouch}>
-              <Text style={[s.joinText, disabled && s.joinInactive]}>{joined ? 'Joined' : remaining ? 'Join' : 'Ended'}</Text>
+              disabled={disabled} onPress={() => onSelect(group)}
+              style={({pressed}) => [s.joinTouch, pressed && !disabled && s.joinPressed]}>
+              <View style={[s.joinButton, disabled && s.joinButtonInactive]}>
+                <Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={[s.joinText, disabled && s.joinInactive]}>{joined ? 'Joined' : remaining ? 'Join now' : 'Ended'}</Text>
+              </View>
             </Pressable>
           </View>;
         })}
@@ -280,33 +286,40 @@ export function PreviewWalletGroupJoinOverlay({product, offer, group, joined, co
 }
 
 const s = StyleSheet.create({
-  section: {borderWidth: Math.min(StyleSheet.hairlineWidth, 0.5), borderColor: colors.line,
-    borderRadius: 6, marginHorizontal: 16, marginVertical: 6, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8,
-    gap: 4, backgroundColor: '#FFF8FC'},
+  section: {marginHorizontal: 16, marginVertical: 6, paddingVertical: 4,
+    backgroundColor: colors.surface},
   row: {flexDirection: 'row', alignItems: 'center', gap: 9},
-  offerLine: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6},
+  offerLine: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6,
+    backgroundColor: '#FFF5FA', borderRadius: 5, paddingHorizontal: 8, paddingVertical: 6, marginBottom: 3},
   offerAmounts: {flexDirection: 'row', alignItems: 'baseline', gap: 5, flexWrap: 'wrap', flex: 1, minWidth: 0},
-  offerPrice: {fontSize: 16, lineHeight: 21, color: colors.accent, fontWeight: '600'},
+  offerPrice: {fontSize: 17, lineHeight: 22, color: colors.accent, fontWeight: '600'},
   strike: {fontSize: 10, color: colors.muted, textDecorationLine: 'line-through'},
-  savings: {fontSize: 10, color: colors.accent},
+  savings: {fontSize: 10, lineHeight: 15, color: colors.accent, backgroundColor: colors.blush,
+    borderRadius: 3, paddingHorizontal: 4, overflow: 'hidden'},
   walletRequirement: {flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 1, maxWidth: '48%'},
   walletOnly: {fontSize: 9, lineHeight: 14, color: colors.muted, flexShrink: 1},
   groupViewport: {height: GROUP_ROW_HEIGHT * GROUP_VISIBLE_ROWS, overflow: 'hidden'},
   groupRow: {height: GROUP_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center',
-    justifyContent: 'space-between', paddingHorizontal: 4, borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.line, gap: 7},
-  groupPeople: {flex: 1, flexDirection: 'row', alignItems: 'center', minWidth: 0},
+    justifyContent: 'space-between', paddingHorizontal: 2, borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line, gap: 8},
+  groupPeople: {flex: 1, flexDirection: 'row', alignItems: 'center', minWidth: 0, gap: 7},
+  avatarRail: {width: 49, flexShrink: 0, flexDirection: 'row', alignItems: 'center'},
   avatar: {width: 30, height: 30, borderRadius: 15, borderWidth: 1,
     borderColor: colors.surface, backgroundColor: colors.blush, overflow: 'hidden'},
   avatarPhoto: {width: '100%', height: '100%'},
   avatarOverlap: {marginLeft: -9},
-  groupInfo: {flex: 1, paddingLeft: 6, flexDirection: 'row', alignItems: 'center', gap: 5, minWidth: 0},
-  groupTitle: {fontSize: 10, lineHeight: 15, color: colors.ink, fontWeight: '500', flexShrink: 1},
-  timer: {fontSize: 10, lineHeight: 15, fontVariant: ['tabular-nums'], color: colors.danger,
+  groupTitle: {fontSize: 12, lineHeight: 17, color: colors.ink, fontWeight: '400', flexShrink: 1},
+  groupTiming: {minWidth: 65, flexShrink: 0, alignItems: 'flex-end', justifyContent: 'center', gap: 1},
+  places: {fontSize: 10, lineHeight: 14, color: colors.accent},
+  timer: {fontSize: 11, lineHeight: 15, fontVariant: ['tabular-nums'], color: colors.muted,
     flexShrink: 0},
-  joinTouch: {minWidth: 43, minHeight: 40, flexDirection: 'row', alignItems: 'center',
-    justifyContent: 'flex-end', paddingLeft: 4},
-  joinText: {fontSize: 11, color: colors.accent, fontWeight: '600'},
+  timerInactive: {color: colors.muted},
+  joinTouch: {minWidth: 72, minHeight: 44, alignItems: 'stretch', justifyContent: 'center', flexShrink: 0},
+  joinButton: {minHeight: 31, backgroundColor: colors.accent, borderRadius: 4,
+    paddingHorizontal: 9, paddingVertical: 5, alignItems: 'center', justifyContent: 'center'},
+  joinButtonInactive: {backgroundColor: colors.soft},
+  joinPressed: {opacity: 0.75},
+  joinText: {fontSize: 11, lineHeight: 16, color: '#FFFFFF', fontWeight: '500'},
   joinInactive: {color: colors.muted},
   groupPrice: {fontSize: 17, fontWeight: '600', color: colors.accent},
   flex: {flex: 1, gap: 4},

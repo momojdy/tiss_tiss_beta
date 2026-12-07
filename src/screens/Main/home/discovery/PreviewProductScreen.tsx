@@ -212,6 +212,8 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const stickyOcclusion = stickyTop + PRODUCT_SECTION_TAB_HEIGHT + 8;
   const headerInk = showStickyTabs ? colors.ink : '#fff';
   const narrowDock = width < 370 || window.fontScale > 1.25;
+  // One capsule on normal phones; retain accessible stacking inside the surface for extreme widths/text sizes.
+  const stackPurchaseDock = width < 320 || window.fontScale > 1.3;
   const sheetHeight = Math.max(240, Math.min(window.height * 0.87, window.height - insets.top - 24));
   const optionSummary = product.options.map(option => selection.options[option.id] || option.values[0]).filter(Boolean).join(' · ');
   const garmentSizeOption = getPreviewGarmentSizeOption(product);
@@ -357,15 +359,17 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   };
 
   const renderDisclosureDock = (perform: (action: () => void) => void) => (
-        <View testID="preview-disclosure-purchase-dock" style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 8) }, narrowDock && styles.dockStack]}>
-          <View style={[styles.dockUtilities, narrowDock && styles.dockUtilitiesWide]}>
+        <View testID="preview-disclosure-purchase-dock" style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+          <View style={[styles.dockPill, stackPurchaseDock && styles.dockStack]}>
+          <View style={[styles.dockUtilities, stackPurchaseDock && styles.dockUtilitiesWide]}>
             <SmallAction icon="shop" label="Shop" onPress={() => perform(visitShop)} />
             <SmallAction icon="save" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={() => actions.onToggleFavorite(product.id)} />
             <SmallAction icon="support" label="Support" onPress={() => perform(() => setSheet('support'))} />
           </View>
-          <View style={[styles.dockButtons, narrowDock && styles.dockButtonsStack]}>
-            <Pressable testID="preview-disclosure-add" accessibilityRole="button" onPress={() => perform(() => openOptions('add'))} style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
-            <Pressable testID="preview-disclosure-buy" accessibilityRole="button" onPress={() => perform(() => openOptions('buy'))} style={({ pressed }) => [styles.buyButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
+          <View style={[styles.dockButtons, stackPurchaseDock && styles.dockButtonsStack]}>
+            <Pressable testID="preview-disclosure-add" accessibilityRole="button" onPress={() => perform(() => openOptions('add'))} style={({ pressed }) => [styles.addButton, styles.dockSegment, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
+            <Pressable testID="preview-disclosure-buy" accessibilityRole="button" onPress={() => perform(() => openOptions('buy'))} style={({ pressed }) => [styles.buyButton, styles.dockSegment, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
+          </View>
           </View>
         </View>
   );
@@ -641,15 +645,17 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
         </View>
 
         {notice ? <View accessibilityLiveRegion="polite" style={styles.notice}><Ionicons name="checkmark-circle" size={17} color={colors.accent} /><Copy style={styles.noticeText}>{notice}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Dismiss cart message" onPress={() => setNotice('')} style={styles.noticeClose}><Ionicons name="close" size={17} color={colors.muted} /></Pressable></View> : null}
-        <View testID="preview-product-dock" onLayout={event => setDockHeight(event.nativeEvent.layout.height)} style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 8) }, narrowDock && styles.dockStack]}>
-          <View style={[styles.dockUtilities, narrowDock && styles.dockUtilitiesWide]}>
+        <View testID="preview-product-dock" onLayout={event => setDockHeight(event.nativeEvent.layout.height)} style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+          <View style={[styles.dockPill, stackPurchaseDock && styles.dockStack]}>
+          <View style={[styles.dockUtilities, stackPurchaseDock && styles.dockUtilitiesWide]}>
             <SmallAction icon="shop" label="Shop" onPress={visitShop} />
             <SmallAction icon="save" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={() => actions.onToggleFavorite(product.id)} />
             <SmallAction icon="support" label="Support" onPress={() => setSheet('support')} />
           </View>
-          <View style={[styles.dockButtons, narrowDock && styles.dockButtonsStack]}>
-            <Pressable testID="preview-product-add" accessibilityRole="button" onPress={() => openOptions('add')} style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
-            <Pressable testID="preview-product-buy" accessibilityRole="button" onPress={() => openOptions('buy')} style={({ pressed }) => [styles.buyButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
+          <View style={[styles.dockButtons, stackPurchaseDock && styles.dockButtonsStack]}>
+            <Pressable testID="preview-product-add" accessibilityRole="button" onPress={() => openOptions('add')} style={({ pressed }) => [styles.addButton, styles.dockSegment, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
+            <Pressable testID="preview-product-buy" accessibilityRole="button" onPress={() => openOptions('buy')} style={({ pressed }) => [styles.buyButton, styles.dockSegment, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
+          </View>
           </View>
         </View>
 
@@ -908,15 +914,19 @@ const styles = StyleSheet.create({
   notice: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, paddingLeft: 14, backgroundColor: colors.blush },
   noticeText: { flex: 1, fontSize: 11, lineHeight: 17, color: colors.accent },
   noticeClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  dock: { paddingHorizontal: 10, paddingTop: 8, backgroundColor: colors.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dockStack: { flexDirection: 'column', alignItems: 'stretch', gap: 7, paddingHorizontal: 14 },
+  dock: { paddingHorizontal: 8, paddingTop: 5, backgroundColor: colors.surface },
+  dockPill: { flexDirection: 'row', alignItems: 'center', gap: 4, padding: 4, minHeight: 54,
+    borderRadius: 999, borderWidth: 0.5, borderColor: colors.line, backgroundColor: 'rgba(255,255,255,0.88)',
+    boxShadow: '0 2px 10px rgba(43,15,37,0.08)' },
+  dockStack: { flexDirection: 'column', alignItems: 'stretch', borderRadius: 26, gap: 4, padding: 5 },
   dockUtilities: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   dockUtilitiesWide: { justifyContent: 'space-around' },
   smallAction: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 2 },
   actionLabel: { fontSize: 10, lineHeight: 14 },
   countText: { fontSize: 8, lineHeight: 13, color: '#fff', fontWeight: '600' },
-  dockButtons: { flex: 1, flexDirection: 'row', gap: 6, minHeight: 44 },
+  dockButtons: { flex: 1, flexDirection: 'row', minHeight: 44, borderRadius: 24, overflow: 'hidden' },
   dockButtonsStack: { flex: 0 },
+  dockSegment: { borderRadius: 0, paddingHorizontal: 4 },
   addButton: { flex: 1, minHeight: 44, borderRadius: 23, paddingHorizontal: 6, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blush },
   buyButton: { flex: 1, minHeight: 44, borderRadius: 23, paddingHorizontal: 6, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },
   addText: { fontSize: 11, lineHeight: 16, textAlign: 'center', fontWeight: '600', color: colors.accent },

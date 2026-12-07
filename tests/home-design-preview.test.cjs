@@ -49,7 +49,7 @@ test('Wallet-only demo group offers are limited to six verified existing base pr
   assert.equal(policy.previewGroupSecondsRemaining(900, 1000), 0);
 });
 
-test('Pinduoduo-inspired groups scroll through all six while keeping Join as unobtrusive text', () => {
+test('Pinduoduo-inspired groups scroll through all six with compact Join now buttons', () => {
   const source = fs.readFileSync(path.join(directory, 'PreviewWalletGroupBuy.tsx'), 'utf8');
   const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
   assert.match(source, /const GROUP_VISIBLE_ROWS = 2/);
@@ -66,13 +66,15 @@ test('Pinduoduo-inspired groups scroll through all six while keeping Join as uno
   assert.match(source, /AccessibilityInfo\.isReduceMotionEnabled\(\)/);
   assert.match(source, /AppState\.addEventListener\('change'/);
   assert.match(source, /clearInterval\(interval\)/);
-  assert.match(source, /style=\{s\.joinTouch\}/);
+  assert.match(source, /style=\{\(\{pressed\}\) => \[s\.joinTouch, pressed && !disabled && s\.joinPressed\]\}/);
+  assert.match(source, /disabled=\{disabled\} onPress=\{\(\) => onSelect\(group\)\}/);
+  assert.match(source, /joinButton: \{minHeight: 31, backgroundColor: colors\.accent/);
   assert.match(source, /Wantiss wallet funds required/);
-  assert.match(source, /<Ionicons name="wallet-outline" size=\{12\}/);
+  assert.match(source, /<Svg width=\{13\} height=\{13\}[^>]*strokeWidth=\{1\.4\}/);
   assert.doesNotMatch(source, /Wantiss Wallet only|Available Wantiss Wallet funds required/);
   assert.match(source, /walletRequirement: \{flexDirection: 'row', alignItems: 'center'/);
-  assert.match(source, /section: \{borderWidth: Math\.min\(StyleSheet\.hairlineWidth, 0\.5\)/);
-  assert.match(source, /borderColor: colors\.line/);
+  assert.match(source, /section: \{marginHorizontal: 16, marginVertical: 6, paddingVertical: 4/);
+  assert.match(source, /borderBottomColor: colors\.line/);
   assert.doesNotMatch(source, /<Text style=\{s\.offerLabel\}>Group price<\/Text>/);
   assert.match(source, /groupViewport: \{height: GROUP_ROW_HEIGHT \* GROUP_VISIBLE_ROWS/);
   assert.match(source, /<PreviewGroupAvatar groupIndex=\{index % groups\.length\} personIndex=\{0\}\/>/);
@@ -85,14 +87,16 @@ test('Pinduoduo-inspired groups scroll through all six while keeping Join as uno
   assert.match(source, /avatar: \{width: 30, height: 30, borderRadius: 15/);
   assert.doesNotMatch(source, /<Ionicons name="person" size=\{16\}|<Ionicons name="person-outline" size=\{15\}/);
   assert.doesNotMatch(source, /Sample groups · No real buyers or Wallet charges/);
-  assert.match(source, /groupInfo: \{flex: 1, paddingLeft: 6, flexDirection: 'row'/);
-  assert.match(source, /<Text numberOfLines=\{1\} style=\{s\.timer\}>\{previewGroupClock\(remaining\)\}<\/Text>/);
-  assert.match(source, /timer: \{fontSize: 10, lineHeight: 15, fontVariant: \['tabular-nums'\], color: colors\.danger/);
-  assert.doesNotMatch(source, /groupCopy:|style=\{s\.groupCopy\}/, 'Countdown must not get its own row');
-  assert.match(source, /remaining \? 'Join' : 'Ended'/);
-  assert.doesNotMatch(source, /Join with Wallet|backgroundColor: colors\.accent.*join:/,
-    'The visible join action should not be a filled Wallet-labeled button');
-  assert.match(source, /offerPrice: \{fontSize: 16/);
+  assert.match(source, /groupTiming: \{minWidth: 65, flexShrink: 0, alignItems: 'flex-end'/);
+  assert.match(source, /GROUP_DISPLAY_NAMES\[\(index % groups\.length\) % GROUP_DISPLAY_NAMES\.length\]/);
+  assert.match(source, /group\.currentMembers > 1 \? <PreviewGroupAvatar/);
+  assert.match(source, /<Text maxFontSizeMultiplier=\{1\.2\} numberOfLines=\{1\} style=\{\[s\.timer, disabled && s\.timerInactive\]\}>\{previewGroupClock\(remaining\)\}<\/Text>/);
+  assert.match(source, /timer: \{fontSize: 11, lineHeight: 15, fontVariant: \['tabular-nums'\], color: colors\.muted/);
+  assert.match(source, /<View style=\{s\.groupTiming\}>[\s\S]*?placesLeft \+ ' needed'[\s\S]*?previewGroupClock\(remaining\)/);
+  assert.match(source, /remaining \? 'Join now' : 'Ended'/);
+  assert.doesNotMatch(source, /Join with Wallet|groups forming/);
+  assert.match(source, /joinButtonInactive: \{backgroundColor: colors\.soft\}/);
+  assert.match(source, /offerPrice: \{fontSize: 17/);
   assert.match(source, /groupPrice: \{fontSize: 17/);
   assert.match(source, /confirmText: \{fontSize: 13, color: colors\.accent/);
   assert.match(pdp, /price: \{ fontSize: 18, lineHeight: 23/);
@@ -100,13 +104,14 @@ test('Pinduoduo-inspired groups scroll through all six while keeping Join as uno
   assert.match(pdp, /price: \{ fontSize: 18, lineHeight: 23/);
 });
 
-test('group-buy card uses only a faint pink background across its full surface', () => {
+test('group-buy list has a compact tinted price band and flat hairline-separated rows', () => {
   const screen = fs.readFileSync(path.join(directory, 'PreviewWalletGroupBuy.tsx'), 'utf8');
-  assert.match(screen, /section: \{borderWidth: Math\.min\(StyleSheet\.hairlineWidth, 0\.5\), borderColor: colors\.line,[\s\S]*?gap: 4, backgroundColor: '#FFF8FC'\}/);
-  assert.match(screen, /borderRadius: 6, marginHorizontal: 16, marginVertical: 6, paddingHorizontal: 12/);
-  assert.match(screen, /justifyContent: 'space-between', paddingHorizontal: 4, borderBottomWidth/);
+  assert.match(screen, /section: \{marginHorizontal: 16, marginVertical: 6, paddingVertical: 4,\s*backgroundColor: colors\.surface\}/);
+  assert.match(screen, /offerLine: \{[^}]*backgroundColor: '#FFF5FA', borderRadius: 5/);
+  assert.match(screen, /section: \{marginHorizontal: 16, marginVertical: 6/);
+  assert.match(screen, /justifyContent: 'space-between', paddingHorizontal: 2, borderBottomWidth/);
   assert.match(screen, /const GROUP_ROW_HEIGHT = 48/);
-  assert.match(screen, /groupRow: \{height: GROUP_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center',[\s\S]*?borderBottomColor: colors\.line, gap: 7\}/);
+  assert.match(screen, /groupRow: \{height: GROUP_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center',[\s\S]*?borderBottomColor: colors\.line, gap: 8\}/);
   assert.match(screen, /<View testID="preview-wallet-group-section" style=\{s\.section\} onLayout=\{onLayout\}>/);
 });
 
@@ -1400,11 +1405,11 @@ test('buyer question composer appends local questions, rejects blank posts and k
 });
 
 
-test('group card has six dp of outside spacing without changing its content padding or section dividers', () => {
+test('group list preserves six dp of outside spacing and existing section dividers', () => {
   const group = fs.readFileSync(path.join(directory, 'PreviewWalletGroupBuy.tsx'), 'utf8');
   const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
-  assert.match(group, /borderRadius: 6, marginHorizontal: 16, marginVertical: 6, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8/);
-  assert.match(group, /gap: 4, backgroundColor: '#FFF8FC'/);
+  assert.match(group, /section: \{marginHorizontal: 16, marginVertical: 6, paddingVertical: 4/);
+  assert.match(group, /offerLine: \{[^}]*backgroundColor: '#FFF5FA'/);
   assert.match(group, /const GROUP_ROW_HEIGHT = 48/);
   assert.match(pdp, /groupOffer \? styles\.fineDivider : styles\.insetDivider/);
   assert.match(pdp, /\{groupOffer \? <View style=\{styles\.fineDivider\} \/> : null\}/);
@@ -1903,4 +1908,28 @@ test('storefront product save uses a solid accent heart when saved and the same 
   assert.match(product, /onPress=\{arrivals \? onOpen : onSave\}/);
   assert.match(product, /arrivals \? <Feather name="shopping-cart" size=\{16\} color=\{colors\.accent\}/);
   assert.doesNotMatch(product, /name=\{arrivals \? 'shopping-cart' : 'heart'\}/);
+});
+
+
+test('both product purchase docks use one safe-area capsule with connected purchase segments', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  for (const id of ['preview-product-dock', 'preview-disclosure-purchase-dock']) {
+    const dock = pdp.split('testID="'+id+'"')[1].split('\n        </View>')[0];
+    assert.match(dock, /paddingBottom: Math\.max\(insets\.bottom, 8\)/);
+    assert.equal((dock.match(/styles\.dockPill/g)||[]).length,1);
+    const pill=dock.indexOf('styles.dockPill'), utilities=dock.indexOf('styles.dockUtilities'), buttons=dock.indexOf('styles.dockButtons');
+    assert.ok(pill>=0 && utilities>pill && buttons>utilities);
+    assert.deepEqual([...dock.matchAll(/<SmallAction icon="([^"]+)"/g)].map(x=>x[1]),['shop','save','support']);
+    assert.equal((dock.match(/styles\.dockSegment/g)||[]).length,2);
+    assert.match(dock, /Add to cart/);
+    assert.match(dock, /Buy now/);
+    assert.doesNotMatch(dock, /label="Cart"/);
+  }
+  assert.match(pdp,/dockPill: \{[^}]*borderRadius: 999, borderWidth: 0\.5[^}]*rgba\(255,255,255,0\.88\)/);
+  assert.match(pdp,/dockButtons: \{ flex: 1, flexDirection: 'row', minHeight: 44, borderRadius: 24, overflow: 'hidden'/);
+  assert.match(pdp,/dockSegment: \{ borderRadius: 0/);
+  assert.match(pdp,/const stackPurchaseDock = width < 320 \|\| window\.fontScale > 1\.3/);
+  assert.match(pdp,/testID="preview-product-dock" onLayout=\{event => setDockHeight\(event\.nativeEvent\.layout\.height\)\}/);
+  const gallery=pdp.split('testID="preview-gallery-purchase-dock"')[1].split('\n        </View>')[0];
+  assert.doesNotMatch(gallery,/styles\.dockSegment|styles\.dockPill/);
 });
