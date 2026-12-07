@@ -52,7 +52,7 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
     case 'catalog': content = route.sellerId ? <PreviewStorefrontScreen sellerId={route.sellerId} initialPane={route.shopPane} favorites={model.favorites}
       following={model.followedSellerIds.includes(route.sellerId)} onToggleFollow={() => model.toggleFollow(route.sellerId!)}
       cartCount={model.cartCount} onBack={model.pop} onProduct={model.openProduct} onToggleFavorite={model.toggleFavorite}
-      onCart={model.openCart} onMessage={model.openChat} onExitHome={model.close} />
+      onCart={model.openCart} onMessage={model.openShopChat} onExitHome={model.close} />
       : <PreviewCatalogScreen title={route.title} category={route.category} query={route.query} favorites={model.favorites}
       onProduct={model.compareOffers} onToggleFavorite={model.toggleFavorite} onBack={model.pop} />; break;
     case 'cart': content = <PreviewCartScreen lines={model.cart} onQuantity={model.quantity} onRemove={model.remove} onCheckout={model.checkout} onProduct={model.openProduct} onBack={model.pop} />; break;
@@ -65,7 +65,7 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
       onQuickBuy={(id) => model.buy(id, model.selectionFor(id))} />; break;
     case 'chat': {
       const product = getPreviewProduct(route.productId);
-      if (product) content = <PreviewSellerChatScreen product={product} onBack={model.pop} onShop={model.openShop} onProduct={model.openProduct} />;
+      if (product) content = <PreviewSellerChatScreen product={product} context={route.context ?? 'product'} onBack={model.pop} onShop={model.openShop} onProduct={model.openProduct} />;
       break;
     }
     case 'live': content = <PreviewLiveScreen productId={route.productId} onBack={model.pop} onProduct={model.openProduct} />; break;
