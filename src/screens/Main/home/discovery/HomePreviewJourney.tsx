@@ -53,7 +53,7 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
     case 'catalog': content = route.sellerId ? <PreviewStorefrontScreen sellerId={route.sellerId} initialPane={route.shopPane} active={active} favorites={model.favorites}
       following={model.followedSellerIds.includes(route.sellerId)} onToggleFollow={() => model.toggleFollow(route.sellerId!)}
       cartCount={model.cartCount} onBack={model.pop} onProduct={model.openProduct} onToggleFavorite={model.toggleFavorite}
-      onCart={model.openCart} onMessage={model.openShopChat} onExitHome={model.close} />
+      onCart={model.openCart} onMessage={model.openShopChat} onExitHome={model.close} onAddToCart={model.add} selectionFor={model.selectionFor} />
       : <PreviewCatalogScreen title={route.title} category={route.category} query={route.query} favorites={model.favorites}
       onProduct={model.compareOffers} onToggleFavorite={model.toggleFavorite} onBack={model.pop} />; break;
     case 'cart': content = <PreviewCartScreen lines={model.cart} onQuantity={model.quantity} onRemove={model.remove} onCheckout={model.checkout} onProduct={model.openProduct} onBack={model.pop} />; break;

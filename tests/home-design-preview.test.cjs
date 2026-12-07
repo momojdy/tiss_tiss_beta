@@ -1583,7 +1583,7 @@ test('storefront route only replaces seller catalogue and has no backend depende
   assert.match(store, /preview-store-dock-home/);
   assert.match(store, /key: 'message', label: 'Message'/);
   assert.match(store, /tab\.key === 'message' \? openMessage\(\) : choosePane\(tab\.key\)/);
-  assert.match(store, /onMessage\(item\.product\.id\)/);
+  assert.match(store, /onMessage\(sellerId\)/);
   assert.match(store, /label: 'Messages', action: openMessage/);
   assert.match(journey, /onCart=\{model\.openCart\} onMessage=\{model\.openShopChat\}/);
   assert.match(store, /strokeWidth=\{1\.4\}/);
@@ -1825,7 +1825,7 @@ test('New calendar and grid have bounded independent layouts and no header scrol
   assert.match(arrivals, /style=\{\[s\.calendarStrip, \{height: calendarStripHeight\}\]\}/);
   assert.match(screen, /calendarStrip: \{flexGrow: 0, flexShrink: 0\}/);
   assert.match(screen, /activePane\.current = value/);
-  assert.match(screen, /if \(activePane\.current === key\) updateChrome\(y\)/);
+  assert.match(screen, /if \(activePane\.current === key\) \{[\s\S]*?updateChrome\(y\)/);
   assert.match(screen, /else if \(value === 'arrivals'\) \{[\s\S]*?updateChrome\(0\)/);
   assert.match(screen, /setSelectedDay\(previous => selectArrivalDay\(previous, day, days\)\)/);
   assert.match(arrivals, /key=\{'store-arrivals-' \+ selectedDay\}/);
@@ -1873,7 +1873,7 @@ test('storefront product save uses a solid accent heart when saved and the same 
   assert.match(product, /stroke=\{saved \? colors\.accent : colors\.muted\}/);
   assert.match(product, /<Svg width=\{16\} height=\{16\}/);
   assert.match(product, /accessibilityState=\{arrivals \? undefined : \{selected: saved\}\}/);
-  assert.match(product, /onPress=\{arrivals \? onOpen : onSave\}/);
+  assert.match(product, /onPress=\{arrivals \? \(onQuick \?\? onOpen\) : onSave\}/);
   assert.match(product, /arrivals \? <Feather name="shopping-cart" size=\{16\} color=\{colors\.accent\}/);
   assert.doesNotMatch(product, /name=\{arrivals \? 'shopping-cart' : 'heart'\}/);
 });
@@ -2085,4 +2085,57 @@ test('founder product cleanup retains selection, highlights, offers and group be
   assert.match(product, /<PreviewProductDetailImages product=\{product\}/);
   assert.match(product, /preview-product-shop-voucher/);
   assert.match(group, /checkPreviewWalletGroupEligibility/);
+});
+
+test('expanded shop-only fixtures preserve Home and seller comparisons while enabling historic releases',()=>{
+ const model=load('previewStorefrontModel');
+ assert.equal(catalog.PREVIEW_PRODUCTS.length,48);
+ assert.equal(catalog.PREVIEW_ALTERNATIVE_OFFERS.length,96);
+ assert.equal(catalog.PREVIEW_STOREFRONT_EDITIONS.length,144);
+ const all=[...catalog.PREVIEW_PRODUCTS,...catalog.PREVIEW_ALTERNATIVE_OFFERS,...catalog.PREVIEW_STOREFRONT_EDITIONS];
+ assert.equal(new Set(all.map(p=>p.id)).size,288);
+ for(const seller of new Set(all.map(p=>p.sellerId))){
+  const own=catalog.selectPreviewStoreProducts(seller);
+  assert.equal(own.length,12);
+  assert.equal(catalog.selectPreviewProducts({sellerId:seller}).length,6);
+  const anchor=new Date(2026,11,7),rows=model.buildStoreItems(own,seller,anchor),days=model.storeDays(anchor);
+  assert.deepEqual(days.map(day=>model.arrivalsOn(rows,day).length),[4,2,2,2,1,1,0]);
+  for(const product of own){
+   assert.equal(product.sellerId,seller);
+   assert.equal(catalog.getPreviewProduct(product.id),product);
+   assert.ok(catalog.selectPreviewProducts({favorites:[product.id]}).includes(product));
+   assert.equal(state.addPreviewCartLine([],product,types.initialPreviewSelection(product))[0].productId,product.id);
+  }
+  assert.equal(model.selectStoreItems(rows,'','recommended','edition').length,6);
+  assert.equal(model.selectStoreItems(rows,'','recommended','voucher').length,12);
+  assert.ok(model.storeSearchHints(rows,own[0].sellerName).length>=1);
+ }
+ assert.deepEqual(catalog.selectPreviewStoreProducts(''),[]);
+ assert.deepEqual(catalog.selectPreviewStoreProducts('unknown'),[]);
+});
+test('storefront position uses measured rows and merchant utilities and quick options are connected',()=>{
+ const model=load('previewStorefrontModel'),ids=['a','b','c','d'],offsets={a:0,b:0,c:100,d:100};
+ assert.equal(model.storeCataloguePosition(ids,offsets,0,100,250),1);
+ assert.equal(model.storeCataloguePosition(ids,offsets,100,100,250),3);
+ assert.equal(model.storeCataloguePosition(ids,offsets,150,100,250),4);
+ assert.equal(model.storeCataloguePosition([],{},0,100,250),0);
+ assert.equal(model.storeCampaignSeconds(3000,1001),2);
+ assert.equal(model.storeCampaignLabel(3661),'01:01:01');
+ const screen=fs.readFileSync(path.join(directory,'PreviewStorefrontScreen.tsx'),'utf8');
+ const overlay=fs.readFileSync(path.join(directory,'PreviewStorefrontOverlays.tsx'),'utf8');
+ const journey=fs.readFileSync(path.join(directory,'HomePreviewJourney.tsx'),'utf8');
+ assert.match(screen,/onMessage\(sellerId\)/);
+ assert.match(journey,/onMessage=\{model\.openShopChat\}/);
+ assert.match(journey,/onAddToCart=\{model\.add\}/);
+ assert.match(screen,/preview-store-position/);
+ assert.match(screen,/credibility\.followers/);
+ assert.match(screen,/storeSearchHints\(items,seller\)/);
+ assert.match(screen,/onQuick=\{setQuickId\}/);
+ assert.match(screen,/openCollection\(section\.title\)/);
+ assert.match(screen,/showSkeleton/);
+ assert.match(overlay,/preview-store-quick-add/);
+ assert.match(overlay,/normalizePreviewSelection\(product,selection\)/);
+ assert.match(overlay,/Clipboard\.setStringAsync/);
+ assert.match(overlay,/preview-store-loading/);
+ assert.doesNotMatch(overlay,/supabase|fetch\(|AsyncStorage/);
 });

@@ -11,7 +11,7 @@ function Fixture(){
  return <SafeAreaProvider initialMetrics={{frame:{x:0,y:0,width:390,height:844},insets:{top:0,bottom:0,left:0,right:0}}}>
   <View style={{flex:1,backgroundColor:'#fff'}} testID="storefront-fixture">
    <PreviewStorefrontScreen sellerId={seller.sellerId} active={!product} favorites={[]} following={false} cartCount={0}
-    onBack={()=>{}} onProduct={setProduct} onToggleFavorite={()=>{}} onToggleFollow={()=>{}} onCart={()=>{}} onMessage={()=>{}} onExitHome={()=>{}}/>
+    onBack={()=>{}} onProduct={setProduct} onToggleFavorite={()=>{}} onToggleFollow={()=>{}} onCart={()=>{}} onMessage={id=>setProduct('message:'+id)} onExitHome={()=>{}} onAddToCart={(id,selection)=>setProduct('cart:'+id+':'+selection.quantity)}/>
    {product?<View style={{position:'absolute',top:0,right:0,bottom:0,left:0,backgroundColor:'#fff',zIndex:20}}>
     <Text testID="fixture-selected-product">{product}</Text><Pressable testID="fixture-product-back" onPress={()=>setProduct('')}><Text>Back</Text></Pressable>
    </View>:null}
