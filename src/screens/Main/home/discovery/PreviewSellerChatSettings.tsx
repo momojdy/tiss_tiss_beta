@@ -2,7 +2,6 @@ import React, {useMemo, useState, type ReactNode} from 'react';
 import {Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View} from 'react-native';
 import {Feather, Ionicons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {QUICK_MENU_DOT_SIZES} from '../../../../shared/quickMenu/FloatingQuickMenuButton';
 import QRCode from 'react-native-qrcode-svg';
 import {colors, PreviewImage} from './PreviewPrimitives';
 import {getPreviewProduct, selectPreviewProducts} from './previewCatalog';
@@ -22,18 +21,6 @@ export function ChatIcon({name, label, onPress, testID, color = colors.ink}: {
 }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} testID={testID} hitSlop={3} style={s.iconButton}>
     <Feather name={name} size={20} color={color}/>
-  </Pressable>;
-}
-/** Use Wantiss's unequal dots for contextual overflow without changing its route. */
-export function ChatOverflowButton({label,onPress,onLongPress,testID,width=42}: {
-  label:string;onPress:()=>void;onLongPress?:()=>void;testID?:string;width?:number;
-}) {
-  return <Pressable accessibilityRole="button" accessibilityLabel={label}
-    accessibilityHint={onLongPress?'Long press for design state previews':undefined}
-    testID={testID} onPress={onPress} onLongPress={onLongPress} hitSlop={3}
-    style={[s.iconButton,{width,borderRadius:22,flexDirection:'row',gap:3}]}>
-    {QUICK_MENU_DOT_SIZES.map(size => <View key={size} pointerEvents="none" accessible={false}
-      style={{width:size,height:size,borderRadius:size/2,backgroundColor:colors.ink}}/>)}
   </Pressable>;
 }
 export function ChatHeader({title, onBack, children, subtitle, onTitlePress, trailingSpace=0}: {title: string; onBack: () => void; children?: ReactNode; subtitle?: ReactNode; onTitlePress?:()=>void; trailingSpace?:number}) {
@@ -222,9 +209,8 @@ export function PreviewChatSubscreen({page, product, session, following, onBack,
   }
   const more=page==='impression'||page==='rating'||page==='card';
   return <View testID={'preview-chat-page-'+page} style={[s.screen,page==='card'&&{backgroundColor:'#FFF'}]}>
-    <ChatHeader title={pages[page]} onBack={onBack}>
-      {page==='rating'?<ChatIcon name="share-2" label="Share rating explanation" onPress={()=>onOpen('share')}/>:null}
-      {more?<ChatOverflowButton label="More shop information" onPress={()=>onOpen('share')}/>:null}
+    <ChatHeader title={pages[page]} onBack={onBack} trailingSpace={52}>
+      {more?<ChatIcon name="share-2" label={page==='rating'?'Share rating explanation':'Share shop information'} onPress={()=>onOpen('share')}/>:null}
     </ChatHeader>
     <ScrollView style={s.grow} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingBottom:Math.max(insets.bottom,16)+8,flexGrow:1}}>
       {content}
