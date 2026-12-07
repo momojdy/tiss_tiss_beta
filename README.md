@@ -24,6 +24,14 @@ Use the Expo QR code with Expo Go or run a platform-specific development build. 
 
 The [Goodies operating guide](src/features/Goodies/README.md) explains customer/vendor/courier/admin workflows, pricing and commissions, Wallet/Card/Cash, Group Orders, Help Pay, the 5,000 HTG cash-sales cap, earnings holds, payouts, CMS ownership, deferred work and outstanding release acceptance. The [22 November audit](docs/goodies/operating-guide-audit-20261122/README.md) records the source/live-backend evidence and its verification limits. Goodies is part of the existing Wantiss app and backend; documenting or enabling backend capabilities does not release the super-app.
 
+## NON-NEGOTIABLE WANTISS ICON DESIGN RULE
+
+**THIN STROKE ONLY. NO HEAVY, THICK OR BOLD ICON OUTLINES. THE FOUNDER HATES HEAVINESS AND BOLD OUTLINES.**
+
+**THIS APPLIES ACROSS ALL WANTISS FEATURES, HEADERS, CHAT SCREENS, BUTTONS, MODALS AND NEW UI WORK. REUSE APPROVED THIN VECTOR ICONS (TYPICALLY 1.25–1.5 STROKE ON A 24-UNIT VIEWBOX), WITH ROUNDED STROKE CAPS AND JOINS. NEVER SUBSTITUTE A HEAVIER STOCK ICON FONT JUST BECAUSE IT IS CONVENIENT. PRESERVE APPROVED FILLED/SELECTED STATES AND EXISTING TOUCH TARGETS.**
+
+**THREE-DOT CONTROLS MUST USE THE WANTISS SIGNATURE UNEQUAL DOTS (5, 7, 10 DP, LEFT TO RIGHT, 3 DP GAP), NOT A GENERIC EQUAL-DOT ELLIPSIS. CONTEXTUAL CHAT OVERFLOW RETAINS ITS CONVERSATION-INFORMATION ACTION; DO NOT REPLACE THAT ACTION WITH THE GLOBAL QUICK MENU.**
+
 ## Shared feature Quick Menu (three dots)
 
 The floating three-dot button opens the Wantiss feature Quick Menu: a transparent slide-up modal with a dismissible backdrop, drag-handle appearance, five equal-width primary tiles, a horizontally scrolling secondary row, and Cancel. Use the feature's own light/dark palette; preserve the same layout, order, thin-stroke icons, accessible labels and Wantiss Home logo across features. Do not confuse Wantiss Home (exits to the host homepage) with the feature's own bottom-nav Home.
