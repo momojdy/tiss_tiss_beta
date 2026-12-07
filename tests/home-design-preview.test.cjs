@@ -1865,3 +1865,30 @@ test('New calendar and grid have bounded independent layouts and no header scrol
   assert.doesNotMatch(arrivals, /onScroll=|scrollTo\(|updateChrome\(/);
   assert.doesNotMatch(screen, /arrivalRef|positions\.current\.arrivals|move\('arrivals'/);
 });
+
+
+test('product and disclosure docks have only Shop Save Support with lightweight outline icons', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  for (const id of ['preview-product-dock', 'preview-disclosure-purchase-dock']) {
+    const dock = pdp.split('testID="'+id+'"')[1].split('<View style={[styles.dockButtons')[0];
+    const actions = [...dock.matchAll(/<SmallAction icon="([^"]+)"/g)].map(row=>row[1]);
+    assert.deepEqual(actions, ['shop','save','support']);
+    assert.doesNotMatch(dock, /label="Cart"|badge=\{cartCount\}/);
+    assert.match(dock, /label=\{saved \? 'Saved' : 'Save'\} selected=\{saved\} onPress=\{\(\) => actions\.onToggleFavorite\(product\.id\)\}/);
+  }
+  const icons = pdp.slice(pdp.indexOf('function ProductDockIcon'), pdp.indexOf('function SmallAction'));
+  assert.match(icons, /width=\{21\} height=\{21\}/);
+  assert.match(icons, /strokeWidth=\{1\.25\}/);
+  assert.match(icons, /strokeLinecap="round" strokeLinejoin="round"/);
+  assert.match(icons, /const color = selected \? colors\.accent : colors\.ink/);
+  assert.match(icons, /fill=\{selected \? colors\.blush : 'none'\}/);
+  assert.doesNotMatch(icons, /Ionicons/);
+  assert.match(pdp, /<ProductDockIcon name=\{icon\} selected=\{selected\}\/>/);
+  assert.match(pdp, /smallAction: \{ minWidth: 44, minHeight: 44/);
+  assert.match(pdp, /testID="preview-product-cart"[\s\S]*?onPress=\{actions\.onCart\}/);
+  assert.match(pdp, /cartCount > 0 \? <View style=\{styles\.headerCount\}/);
+  for(const prefix of ['preview-product','preview-disclosure']) {
+    assert.match(pdp, new RegExp('testID="'+prefix+'-add"[\\s\\S]*?Add to cart'));
+    assert.match(pdp, new RegExp('testID="'+prefix+'-buy"[\\s\\S]*?Buy now'));
+  }
+});

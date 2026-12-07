@@ -31,7 +31,6 @@ import { formatPreviewPrice, getPreviewVisualRailOption, type PreviewProduct, ty
 import {PreviewProductDisclosureSheet, EMPTY_REVIEWS, isDisclosure, type DisclosureKind} from './PreviewProductDisclosureSheet';
 import {SHOP_FEEDBACK, SHOP_FEEDBACK_TAGS, shopFeedbackForTag, type ShopFeedbackTag, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, chosenDemoPickup, demoShipping, disclosureQuote, type DemoDiscount, type DemoDelivery} from './previewProductDisclosureModel';
 
-type IconName = React.ComponentProps<typeof Ionicons>['name'];
 type Section = 'product' | 'reviews' | 'shop' | 'size' | 'details' | 'recommended';
 type ProductSheet = 'options' | DisclosureKind | 'share' | 'support' | null;
 type SelectionIntent = 'choose' | 'add' | 'buy';
@@ -70,16 +69,25 @@ function Copy({ style, maxFontSizeMultiplier = 1.5, ...props }: TextProps) {
   return <Text {...props} maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.copy, style]} />;
 }
 
-function SmallAction({ icon, label, onPress, selected = false, badge = 0 }: {
-  icon: IconName; label: string; onPress: () => void; selected?: boolean; badge?: number;
+/** Thin, consistently weighted product-dock icons; no filled or bold glyphs. */
+function ProductDockIcon({name, selected}: {name: 'shop' | 'save' | 'support'; selected: boolean}) {
+  const color = selected ? colors.accent : colors.ink;
+  return <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={color}
+    strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round"
+    accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    {name === 'shop' ? <Path d="M3 9l2-5h14l2 5v2c0 1.7-1.3 3-3 3-1.4 0-2.5-.8-3-2-.5 1.2-1.6 2-3 2s-2.5-.8-3-2c-.5 1.2-1.6 2-3 2-1.7 0-3-1.3-3-3V9zm0 0h18M5 14v7h14v-7m-10 7v-5h6v5"/>
+      : name === 'save' ? <Path fill={selected ? colors.blush : 'none'} d="M20.5 5.5a5 5 0 0 0-7 0L12 7l-1.5-1.5a5 5 0 0 0-7 7L12 21l8.5-8.5a5 5 0 0 0 0-7Z"/>
+      : <><Path d="M21 11.5a9 9 0 0 1-9 9 9 9 0 0 1-4.1-1L3 21l1.4-4.9A9 9 0 1 1 21 11.5Z"/>{[8,12,16].map(x => <Circle key={x} cx={x} cy={11.5} r={0.65} fill={color} stroke="none"/>)}</>}
+  </Svg>;
+}
+
+function SmallAction({ icon, label, onPress, selected = false }: {
+  icon: 'shop' | 'save' | 'support'; label: string; onPress: () => void; selected?: boolean;
 }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} aria-pressed={label === 'Save' || label === 'Saved' ? selected : undefined} accessibilityState={{ selected }} onPress={onPress}
       style={({ pressed }) => [styles.smallAction, pressed && styles.pressed]}>
-      <View>
-        <Ionicons name={icon} size={21} color={selected ? colors.accent : colors.ink} />
-        {badge > 0 ? <View style={styles.countBadge}><Copy maxFontSizeMultiplier={1.2} style={styles.countText}>{badge > 99 ? '99+' : badge}</Copy></View> : null}
-      </View>
+      <ProductDockIcon name={icon} selected={selected}/>
       <Copy maxFontSizeMultiplier={1.3} style={[styles.actionLabel, selected && styles.accent]}>{label}</Copy>
     </Pressable>
   );
@@ -351,10 +359,9 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const renderDisclosureDock = (perform: (action: () => void) => void) => (
         <View testID="preview-disclosure-purchase-dock" style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 8) }, narrowDock && styles.dockStack]}>
           <View style={[styles.dockUtilities, narrowDock && styles.dockUtilitiesWide]}>
-            <SmallAction icon="storefront-outline" label="Shop" onPress={() => perform(visitShop)} />
-            <SmallAction icon={saved ? 'heart' : 'heart-outline'} label={saved ? 'Saved' : 'Save'} selected={saved} onPress={() => actions.onToggleFavorite(product.id)} />
-            <SmallAction icon="chatbubble-ellipses-outline" label="Support" onPress={() => perform(() => setSheet('support'))} />
-            <SmallAction icon="cart-outline" label="Cart" badge={cartCount} onPress={() => perform(actions.onCart)} />
+            <SmallAction icon="shop" label="Shop" onPress={() => perform(visitShop)} />
+            <SmallAction icon="save" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={() => actions.onToggleFavorite(product.id)} />
+            <SmallAction icon="support" label="Support" onPress={() => perform(() => setSheet('support'))} />
           </View>
           <View style={[styles.dockButtons, narrowDock && styles.dockButtonsStack]}>
             <Pressable testID="preview-disclosure-add" accessibilityRole="button" onPress={() => perform(() => openOptions('add'))} style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
@@ -636,10 +643,9 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
         {notice ? <View accessibilityLiveRegion="polite" style={styles.notice}><Ionicons name="checkmark-circle" size={17} color={colors.accent} /><Copy style={styles.noticeText}>{notice}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Dismiss cart message" onPress={() => setNotice('')} style={styles.noticeClose}><Ionicons name="close" size={17} color={colors.muted} /></Pressable></View> : null}
         <View testID="preview-product-dock" onLayout={event => setDockHeight(event.nativeEvent.layout.height)} style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 8) }, narrowDock && styles.dockStack]}>
           <View style={[styles.dockUtilities, narrowDock && styles.dockUtilitiesWide]}>
-            <SmallAction icon="storefront-outline" label="Shop" onPress={visitShop} />
-            <SmallAction icon={saved ? 'heart' : 'heart-outline'} label={saved ? 'Saved' : 'Save'} selected={saved} onPress={() => actions.onToggleFavorite(product.id)} />
-            <SmallAction icon="chatbubble-ellipses-outline" label="Support" onPress={() => setSheet('support')} />
-            <SmallAction icon="cart-outline" label="Cart" badge={cartCount} onPress={actions.onCart} />
+            <SmallAction icon="shop" label="Shop" onPress={visitShop} />
+            <SmallAction icon="save" label={saved ? 'Saved' : 'Save'} selected={saved} onPress={() => actions.onToggleFavorite(product.id)} />
+            <SmallAction icon="support" label="Support" onPress={() => setSheet('support')} />
           </View>
           <View style={[styles.dockButtons, narrowDock && styles.dockButtonsStack]}>
             <Pressable testID="preview-product-add" accessibilityRole="button" onPress={() => openOptions('add')} style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
@@ -908,7 +914,6 @@ const styles = StyleSheet.create({
   dockUtilitiesWide: { justifyContent: 'space-around' },
   smallAction: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 2 },
   actionLabel: { fontSize: 10, lineHeight: 14 },
-  countBadge: { position: 'absolute', top: -5, right: -9, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: colors.accent, paddingHorizontal: 3, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.surface },
   countText: { fontSize: 8, lineHeight: 13, color: '#fff', fontWeight: '600' },
   dockButtons: { flex: 1, flexDirection: 'row', gap: 6, minHeight: 44 },
   dockButtonsStack: { flex: 0 },
