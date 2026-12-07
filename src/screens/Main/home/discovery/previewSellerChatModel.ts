@@ -58,7 +58,7 @@ export function reducePreviewChatThread(thread: PreviewChatThread, action: Previ
     message = {id, kind: 'product', from: 'buyer', productId: action.productId};
   } else {
     const text = action.value.trim().slice(0, 400);
-    if (!text) return thread;
+    if (!text || (action.type === 'sendText' && thread.draft.trim() !== text)) return thread;
     message = {id, kind: action.type === 'sendText' ? 'text' : 'sample', from: 'buyer', text};
   }
   // Only the first inquiry starts this three-message demonstration. Real sellers
