@@ -1,0 +1,21 @@
+// Disposable CI entry for actual storefront components; no app/auth/backend.
+import React,{useState} from 'react';
+import {View,Text,Pressable} from 'react-native';
+import {registerRootComponent} from 'expo';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {PreviewStorefrontScreen} from './src/screens/Main/home/discovery/PreviewStorefrontScreen';
+import {PREVIEW_PRODUCTS} from './src/screens/Main/home/discovery/previewCatalog';
+const seller = PREVIEW_PRODUCTS.find(item=>item.sellerName==='Circuit & Co.')!;
+function Fixture(){
+ const [product,setProduct]=useState('');
+ return <SafeAreaProvider initialMetrics={{frame:{x:0,y:0,width:390,height:844},insets:{top:0,bottom:0,left:0,right:0}}}>
+  <View style={{flex:1,backgroundColor:'#fff'}} testID="storefront-fixture">
+   <PreviewStorefrontScreen sellerId={seller.sellerId} active={!product} favorites={[]} following={false} cartCount={0}
+    onBack={()=>{}} onProduct={setProduct} onToggleFavorite={()=>{}} onToggleFollow={()=>{}} onCart={()=>{}} onMessage={()=>{}} onExitHome={()=>{}}/>
+   {product?<View style={{position:'absolute',top:0,right:0,bottom:0,left:0,backgroundColor:'#fff',zIndex:20}}>
+    <Text testID="fixture-selected-product">{product}</Text><Pressable testID="fixture-product-back" onPress={()=>setProduct('')}><Text>Back</Text></Pressable>
+   </View>:null}
+  </View>
+ </SafeAreaProvider>;
+}
+registerRootComponent(Fixture);

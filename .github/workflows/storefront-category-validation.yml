@@ -1,0 +1,42 @@
+name: Storefront category layout regression
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/screens/Main/home/discovery/**'
+      - 'tests/home-design-preview.test.cjs'
+      - 'tests/fixtures/storefront-category-entry.tsx.txt'
+      - 'scripts/check-storefront-categories-browser.cjs'
+      - '.github/workflows/storefront-category-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  category-layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - name: Targeted preview regression
+        run: node --test --test-name-pattern='category pane renders|category rail clamps|storefront route only replaces' tests/home-design-preview.test.cjs
+      - name: Export isolated storefront
+        run: |
+          cp tests/fixtures/storefront-category-entry.tsx.txt storefront-category-fixture.tsx
+          printf "import './storefront-category-fixture';\n" > index.ts
+          npx expo export --platform web --output-dir /tmp/storefront-category-export
+      - run: npm install --prefix /tmp/storefront-browser --no-save --no-package-lock playwright@1.51.1
+      - name: Rendered storefront checks
+        env:
+          NODE_PATH: /tmp/storefront-browser/node_modules
+        run: node scripts/check-storefront-categories-browser.cjs /tmp/storefront-category-export /tmp/storefront-category-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: storefront-category-evidence-${{ github.sha }}
+          path: /tmp/storefront-category-evidence
+          if-no-files-found: warn

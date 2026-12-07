@@ -1588,7 +1588,7 @@ test('storefront route only replaces seller catalogue and has no backend depende
   assert.match(journey, /onCart=\{model\.openCart\} onMessage=\{model\.openChat\}/);
   assert.match(store, /strokeWidth=\{1\.4\}/);
   assert.match(store, /backgroundColor: 'rgba\(255,255,255,0\.88\)'/);
-  assert.match(store, /paddingBottom: Math\.max\(dockClearance, categoryViewport - lastSectionHeight\)/);
+  assert.match(store, /contentContainerStyle=\{\{paddingHorizontal: 6, paddingBottom: dockClearance\}\}/);
   assert.doesNotMatch(store, /StoreGuide|setGuide|openGuide|preview-store-guide/);
   assert.match(store, /preview-store-arrivals/);
   assert.doesNotMatch(store, /supabase|fetch\(|AsyncStorage|https?:\/\//i);
@@ -1725,98 +1725,72 @@ test('address map gestures and form have separate surfaces with fixed save and n
   assert.doesNotMatch(editor, /\bfetch\s*\(|supabase\.|requestForegroundPermissionsAsync|expo-location/);
 });
 
-test('store category tap locks highlight and header through forward, reverse and interrupted scrolls', () => {
-  const { categoryScrollStep } = load('previewStorefrontModel');
-  const names = ['Footwear', 'Bags', 'Accessories', 'Clothing'];
-  const offsets = {Footwear: 0, Bags: 150, Accessories: 430, Clothing: 700};
-  const step = (motion, y, target = null) => categoryScrollStep(motion, y, names, offsets, target, 77);
-  let motion = {y: 0, chrome: 0, selected: 'Footwear'};
-  for (const y of [0, 10, 35, 42, 77, 90, 149, 150]) {
-    motion = step(motion, y, 'Bags');
-    assert.equal(motion.selected, 'Bags');
-    assert.equal(motion.chrome, 0, 'native animated scroll must not resize the header');
-  }
-  for (const y of [170, 250, 420, 430]) {
-    motion = step(motion, y, 'Accessories');
-    assert.equal(motion.selected, 'Accessories');
-    assert.equal(motion.chrome, 0);
-  }
-  for (const y of [400, 300, 180, 150, 100, 0]) {
-    motion = step(motion, y, 'Footwear');
-    assert.equal(motion.selected, 'Footwear');
-    assert.equal(motion.chrome, 0);
-  }
-  motion = step(motion, 30);
-  assert.equal(motion.chrome, 30);
-  motion = step(motion, 100);
-  assert.equal(motion.chrome, 77);
-  motion = step(motion, 155);
-  assert.equal(motion.selected, 'Bags');
-  motion = step(motion, 135);
-  assert.equal(motion.selected, 'Footwear');
-  assert.equal(motion.chrome, 57);
-  motion = step(motion, 0);
-  assert.equal(motion.chrome, 0);
-  motion = step(motion, -20);
-  assert.equal(motion.y, 0);
-  assert.equal(motion.selected, 'Footwear');
-});
-
-test('store category rail uses one measured native command and keeps manual scroll independent', () => {
+test('category pane renders one fixed compact header and never resizes it on scroll', () => {
   const screen = fs.readFileSync(path.join(directory, 'PreviewStorefrontScreen.tsx'), 'utf8');
-  assert.match(screen, /onPress=\{\(\) => scrollToCategory\(section\.title\)\}/);
-  assert.match(screen, /categoryScrollStep\(previous, y, categoryNames, offsets\.current, null, IDENTITY_HEIGHT\)/);
-  assert.match(screen, /categoryRail\.flush\(offsets\.current, viewport, content, reducedMotion/);
-  assert.match(screen, /categoryRef\.current\?\.scrollTo\(\{y, animated\}\)/);
-  assert.match(screen, /if \(categoryRail\.observe\(y, Platform\.OS === 'web'\)\)/);
+  assert.match(screen, /const categoryPane = pane === 'categories';/);
+  assert.match(screen, /const showCompact = categoryPane \|\| compact;/);
+  assert.match(screen, /\{!categoryPane \? <Animated.View testID="preview-store-expanded-identity"/);
+  assert.match(screen, /\{showCompact \? <ShopMark compact/);
+  assert.match(screen, /\{showCompact \? follow : null\}/);
+  const categoryBranch = screen.slice(screen.indexOf("if (activePane.current !== key) return;"),screen.indexOf('const beginCategoryDrag'));
+  assert.match(categoryBranch, /categoryAtScrollPosition/);
+  assert.doesNotMatch(categoryBranch, /updateChrome|collapse\.setValue/);
+  assert.doesNotMatch(screen, /categoryViewport|lastSectionHeight|categoryMotion|categoryScrollStep|absoluteFillObject/);
+  assert.match(screen, /contentContainerStyle=\{\{paddingHorizontal: 6, paddingBottom: dockClearance\}\}/);
+  assert.match(screen, /categoryNames\.every\(name => Number\.isFinite\(offsets\.current\[name\]\)\)/);
   assert.match(screen, /onScrollBeginDrag=\{beginCategoryDrag\}/);
-  assert.match(screen, /releaseCategoryTarget\(y\)/);
-  assert.match(screen, /onContentSizeChange=\{\(_width, height\)/);
-  assert.match(screen, /storeHeight - insets\.top - TOP_HEIGHT - INNER_TABS_HEIGHT/);
-  assert.match(screen, /if \(categoryLayoutQuery\.current !== query\) return/);
-  assert.doesNotMatch(screen, /categoryTap\.start|createCategoryTapDriver|absoluteFillObject/);
+  assert.match(screen, /releaseCategoryTarget\(positions\.current\.categories, true\)/);
 });
 
-test('category native driver waits for geometry, issues one command per tap and yields to drag', () => {
-  const {categoryTapDestination, createCategoryRailController} = load('previewStorefrontModel');
-  const offsets = {Footwear:0,Bags:150,Accessories:430,Clothing:700};
-  assert.equal(categoryTapDestination(undefined,500,1200),null);
-  assert.equal(categoryTapDestination(700,500,1198),null);
-  assert.equal(categoryTapDestination(700,500,1199.5),699.5);
-  assert.equal(categoryTapDestination(700,500,1200),700);
-  const calls = [];
-  const rail = createCategoryRailController((y, animated) => calls.push({y,animated}));
-  rail.select('Bags');
-  assert.equal(rail.flush({},0,0),false);
-  assert.equal(calls.length,0);
-  assert.equal(rail.flush(offsets,500,1200),true);
-  for(const y of [0,10,40,100,150]) {
-    assert.equal(rail.observe(y),true);
-    assert.equal(rail.flush(offsets,500,1200),false);
+test('category rail clamps to real content end; full selection persists without artificial whitespace', () => {
+  const {categoryTapDestination, categoryAtScrollPosition, createCategoryRailController} = load('previewStorefrontModel');
+  const names = ['Audio','Cameras','Wearables','Desk accessories'];
+  const offsets = {Audio:0,Cameras:300,Wearables:450,'Desk accessories':600};
+  for(const viewport of [260,340,500,700,880]) {
+    const content = 930;
+    const end = Math.max(0,content-viewport);
+    assert.equal(categoryTapDestination(undefined,viewport,content),null);
+    assert.equal(categoryTapDestination(600,0,content),null);
+    assert.equal(categoryTapDestination(600,viewport,0),null);
+    assert.equal(categoryTapDestination(600,viewport,content),Math.min(600,end));
+    assert.equal(categoryTapDestination(1000,viewport,content),null);
+    assert.equal(categoryAtScrollPosition(names,offsets,end,viewport,content),'Desk accessories');
+    assert.equal(categoryAtScrollPosition(names,offsets,0,viewport,content),'Audio');
+    const calls = [];
+    const rail = createCategoryRailController((y, animated) => calls.push({y,animated}));
+    for(const title of [...names,...names.slice().reverse()]) {
+      rail.select(title);
+      assert.equal(rail.flush({},viewport,content),false);
+      assert.equal(rail.flush(offsets,viewport,content),true);
+      const target = Math.min(offsets[title],end);
+      assert.equal(calls.at(-1).y,target);
+      const count=calls.length;
+      for(const y of [0,target/2,target,target]) {
+        assert.equal(rail.observe(y),true);
+        assert.equal(rail.flush(offsets,viewport,content),false);
+      }
+      assert.equal(calls.length,count);
+    }
+    rail.interrupt(end);
+    assert.equal(rail.hasTarget(),false);
+    assert.equal(rail.observe(0),false);
   }
-  assert.deepEqual(calls,[{y:150,animated:true}]);
-  rail.select('Clothing');
-  assert.equal(rail.flush(offsets,500,1198),false);
-  assert.equal(rail.flush(offsets,500,1200),true);
-  rail.observe(240);
-  rail.select('Footwear');
-  assert.equal(rail.flush(offsets,500,1200),true);
-  rail.observe(90);
-  rail.interrupt(80);
+  assert.equal(categoryAtScrollPosition(names,offsets,0,1000,930),'Audio');
+  assert.equal(categoryTapDestination(600,1000,930),0);
+  const calls = [];
+  const rail = createCategoryRailController((y,animated)=>calls.push({y,animated}));
+  rail.select('Desk accessories');
+  rail.flush(offsets,500,930,false,true);
+  assert.deepEqual(calls,[{y:430,animated:true}]);
+  assert.equal(rail.observe(430,true),true);
+  assert.equal(rail.observe(430,true),true);
+  assert.equal(rail.observe(400,true),false);
+  rail.select('Audio');
+  rail.flush(offsets,500,930);
+  rail.observe(120);
+  rail.interrupt(120,true);
+  assert.deepEqual(calls.at(-1),{y:120,animated:false});
   assert.equal(rail.hasTarget(),false);
-  assert.equal(rail.observe(120),false);
-  assert.deepEqual(calls,[{y:150,animated:true},{y:700,animated:true},{y:0,animated:true}]);
-  rail.select('Accessories');
-  rail.flush(offsets,500,1200);
-  rail.observe(160);
-  rail.interrupt(160,true);
-  assert.deepEqual(calls.at(-1),{y:160,animated:false});
-  rail.select('Footwear');
-  rail.flush(offsets,500,1200,true,true);
-  assert.deepEqual(calls.at(-1),{y:0,animated:false});
-  assert.equal(rail.observe(0,true),true);
-  assert.equal(rail.hasTarget(),false);
-  assert.equal(rail.observe(20,true),false);
 });
 
 test('new arrivals dates remain merchant-scoped across month/year boundaries and rapid date changes', () => {

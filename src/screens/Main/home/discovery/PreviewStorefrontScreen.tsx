@@ -8,8 +8,8 @@ import { colors, PreviewEmpty, PreviewImage } from './PreviewPrimitives';
 import { selectPreviewProducts } from './previewCatalog';
 import { formatPreviewPrice } from './previewTypes';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
-import { arrivalsOn, buildStoreItems, categoryAtOffset, categoryScrollStep, createCategoryRailController, groupStoreItems, selectArrivalDay, selectStoreItems, storeDays,
-  type CategoryScrollMotion, type StoreFilter, type StoreItem, type StoreSort } from './previewStorefrontModel';
+import { arrivalsOn, buildStoreItems, categoryAtScrollPosition, createCategoryRailController, groupStoreItems, selectArrivalDay, selectStoreItems, storeDays,
+  type StoreFilter, type StoreItem, type StoreSort } from './previewStorefrontModel';
 
 type Props = {
   sellerId: string; initialPane?: 'home' | 'catalog'; favorites: readonly string[]; following: boolean; cartCount: number;
@@ -122,13 +122,12 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
   const [notice, setNotice] = useState('');
   const [recent, setRecent] = useState<string[]>([]);
   const [compact, setCompact] = useState(false);
+  // Categories is a dedicated, stable two-column viewport. Never render a
+  // half-collapsed identity or let its scrolling products resize the chrome.
+  const categoryPane = pane === 'categories';
+  const showCompact = categoryPane || compact;
   const [selectedDay, setSelectedDay] = useState(() => storeDays(anchor)[0]);
   const [category, setCategory] = useState('');
-  const [storeHeight, setStoreHeight] = useState(0);
-  // Max viewport, independent of the animated identity height. Never resize
-  // the last-section spacer during a category scroll.
-  const categoryViewport = Math.max(0, storeHeight - insets.top - TOP_HEIGHT - INNER_TABS_HEIGHT);
-  const [lastSectionHeight, setLastSectionHeight] = useState(0);
   const days = useMemo(() => storeDays(anchor), [anchor]);
   const catalog = useMemo(() => selectStoreItems(items, query, sort, filter, favorites, recent), [items, query, sort, filter, favorites, recent]);
   const sections = useMemo(() => groupStoreItems(selectStoreItems(items, query, 'recommended', 'all')), [items, query]);
@@ -140,7 +139,6 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
   const positions = useRef<Record<ScrollingPane, number>>({home: 0, catalog: 0, categories: 0});
   const collapse = useRef(new Animated.Value(0)).current;
   const chromeOffset = useRef(0);
-  const categoryMotion = useRef<CategoryScrollMotion>({y: 0, chrome: 0, selected: ''});
   const categoryGeometry = useRef({viewport: 0, content: 0});
   const categoryLayoutQuery = useRef('');
   const categoryRail = useMemo(() => createCategoryRailController((y, animated) => {
@@ -161,19 +159,17 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
     collapse.setValue(next);
     setCompact(next >= 42);
   };
-  const releaseCategoryTarget = useCallback((actualY = categoryMotion.current.y, stopNative = false) => {
-    categoryRail.interrupt(actualY, stopNative);
+  const releaseCategoryTarget = useCallback((actualY = positions.current.categories, stopNative = false) => {
     const y = Math.max(0, actualY);
-    const selected = categoryAtOffset(categoryNames, offsets.current, y);
-    categoryMotion.current = {...categoryMotion.current, y, selected};
     positions.current.categories = y;
-    setCategory(selected);
-  }, [categoryNames, categoryRail]);
+    categoryRail.interrupt(y, stopNative);
+  }, [categoryRail]);
   useEffect(() => {
-    if (!active && categoryRail.hasTarget()) releaseCategoryTarget(categoryMotion.current.y, true);
+    if (!active && categoryRail.hasTarget()) releaseCategoryTarget(positions.current.categories, true);
   }, [active, categoryRail, releaseCategoryTarget]);
   const flushCategoryTap = () => {
     if (!active || activePane.current !== 'categories' || categoryLayoutQuery.current !== query || !categoryRef.current) return;
+    if (!categoryNames.every(name => Number.isFinite(offsets.current[name]))) return;
     const {viewport, content} = categoryGeometry.current;
     categoryRail.flush(offsets.current, viewport, content, reducedMotion, Platform.OS === 'web');
   };
@@ -181,21 +177,17 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
     if (!active || activePane.current !== 'categories' || !categoryNames.includes(title)) return;
     categoryRail.select(title);
     setCategory(title);
-    categoryMotion.current = {...categoryMotion.current, selected: title};
     flushCategoryTap();
   };
   const choosePane = (value: Pane) => {
     if (activePane.current === value) {setNotice(''); return;}
-    if (activePane.current === 'categories') releaseCategoryTarget(categoryMotion.current.y, true);
+    if (activePane.current === 'categories') releaseCategoryTarget(positions.current.categories, true);
     activePane.current = value;
     setVisited(previous => previous.includes(value) ? previous : [...previous, value]);
     setPane(value);
     if (value === 'categories') {
-      const y = positions.current.categories;
-      const selected = categoryAtOffset(categoryNames, offsets.current, y);
-      categoryMotion.current = {...categoryMotion.current, y, selected};
-      setCategory(selected);
-      updateChrome(categoryMotion.current.chrome);
+      // Selection and scroll position belong to the retained category pane.
+      // Its compact header is independent of the shared collapsing value.
     } else if (value === 'arrivals') {
       // The reference keeps the shop identity and date strip stationary on New.
       // Short/empty date lists must never drive the shared collapsing header.
@@ -212,18 +204,12 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
       return;
     }
     if (activePane.current !== key) return;
-    if (categoryRail.observe(y, Platform.OS === 'web')) {
-      // Keep chrome and selection fixed while native scroll owns the motion.
-      categoryMotion.current = {...categoryMotion.current, y};
-      positions.current.categories = y;
-      return;
-    }
     positions.current.categories = y;
-    const previous = categoryMotion.current;
-    const next = categoryScrollStep(previous, y, categoryNames, offsets.current, null, IDENTITY_HEIGHT);
-    categoryMotion.current = next;
-    if (next.selected !== previous.selected) setCategory(next.selected);
-    updateChrome(next.chrome);
+    if (categoryRail.observe(y, Platform.OS === 'web')) return;
+    // Manual scrolling synchronizes the rail only; the header never resizes.
+    const {viewport, content} = categoryGeometry.current;
+    const selected = categoryAtScrollPosition(categoryNames, offsets.current, y, viewport, content);
+    if (selected) setCategory(previous => previous === selected ? previous : selected);
   };
   const beginCategoryDrag = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = Math.max(0, event.nativeEvent.contentOffset.y);
@@ -244,14 +230,14 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
     if (trimmed !== query) {
       categoryLayoutQuery.current = trimmed;
       categoryGeometry.current = {viewport: 0, content: 0};
-      offsets.current = {}; setLastSectionHeight(0);
+      offsets.current = {};
     }
-    categoryMotion.current = {y: 0, chrome: 0, selected: ''};
     setCategory(''); positions.current.categories = 0; categoryRef.current?.scrollTo({y: 0, animated: false});
     choosePane('catalog'); resetCatalog();
   };
   const openProduct = (id: string) => {
-    if (!items.some(item => item.product.id === id)) return;
+    if (!active || !items.some(item => item.product.id === id)) return;
+    if (activePane.current === 'categories' && categoryRail.hasTarget()) releaseCategoryTarget(positions.current.categories, true);
     setRecent(previous => [id, ...previous.filter(value => value !== id)]); onProduct(id);
   };
   const back = useCallback(() => {
@@ -293,11 +279,10 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
     {name: 'edit-3', label: 'Feedback', action: () => showNotice('Feedback is a design placeholder. Nothing is submitted.')},
     {name: 'flag', label: 'Report', action: () => showNotice('Report is a design placeholder. Nothing is submitted.')},
   ];
-  return <View style={[s.screen, {paddingTop: insets.top}]} testID="preview-storefront-screen"
-    onLayout={event => setStoreHeight(event.nativeEvent.layout.height)}>
-    <View style={s.top}>
+  return <View style={[s.screen, {paddingTop: insets.top}]} testID="preview-storefront-screen">
+    <View style={s.top} testID="preview-store-header">
       <ShopIcon name="chevron-left" label="Back" onPress={closeOrBack} testID="preview-store-back"/>
-      {compact ? <ShopMark compact name={seller}/> : null}
+      {showCompact ? <ShopMark compact name={seller}/> : null}
       <View style={s.search}>
         <TextInput accessibilityLabel="Search this shop" testID="preview-store-search" value={draft} onChangeText={setDraft}
           onSubmitEditing={() => search(draft)} placeholder={seller + ' finds'} placeholderTextColor={colors.muted}
@@ -305,10 +290,10 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
         {draft ? <Pressable accessibilityRole="button" accessibilityLabel="Clear shop search" onPress={() => search('')} style={s.searchControl}><Feather name="x" size={14} color={colors.muted}/></Pressable> : null}
         <Pressable accessibilityRole="button" accessibilityLabel="Submit shop search" onPress={() => search(draft)} style={s.searchControl}><Feather name="search" size={18} color={colors.ink}/></Pressable>
       </View>
-      {compact ? follow : null}
+      {showCompact ? follow : null}
       <ShopIcon name="more-horizontal" label="Shop menu" onPress={() => setMenu(true)} testID="preview-store-menu"/>
     </View>
-    <Animated.View style={[s.identityClip, {height: collapse.interpolate({inputRange: [0, IDENTITY_HEIGHT], outputRange: [IDENTITY_HEIGHT, 0], extrapolate: 'clamp'}),
+    {!categoryPane ? <Animated.View testID="preview-store-expanded-identity" style={[s.identityClip, {height: collapse.interpolate({inputRange: [0, IDENTITY_HEIGHT], outputRange: [IDENTITY_HEIGHT, 0], extrapolate: 'clamp'}),
       opacity: collapse.interpolate({inputRange: [0, IDENTITY_HEIGHT], outputRange: [1, 0], extrapolate: 'clamp'})}]}
       pointerEvents={compact ? 'none' : 'auto'} accessibilityElementsHidden={compact} importantForAccessibility={compact ? 'no-hide-descendants' : 'auto'}>
       <View style={s.identity}>
@@ -321,8 +306,8 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
         {['Sample merchant', items.length + ' sample finds', 'Shop recommendations', 'Delivery preview'].map((label, i) =>
           <View key={label} style={s.trustLabel}><Feather name={i === 0 ? 'shield' : i === 1 ? 'shopping-bag' : i === 2 ? 'star' : 'truck'} size={11} color={i === 0 ? colors.gold : colors.accent}/><Text style={s.trustText}>{label}</Text></View>)}
       </ScrollView>
-    </Animated.View>
-    {(pane === 'catalog' || pane === 'categories') ? <View style={s.innerTabs}>
+    </Animated.View> : null}
+    {(pane === 'catalog' || pane === 'categories') ? <View style={s.innerTabs} testID="preview-store-inner-tabs">
       {([{key: 'catalog', label: 'Products'}, {key: 'categories', label: 'Categories'}] as const).map(tab =>
         <Pressable key={tab.key} accessibilityRole="tab" accessibilityState={{selected: pane === tab.key}} testID={'preview-store-tab-' + tab.key}
           onPress={() => choosePane(tab.key)} style={[s.innerTab, pane === tab.key && s.innerTabActive]}><Text style={[s.innerTabText, pane === tab.key && s.selectedText]}>{tab.label}</Text></Pressable>)}
@@ -372,12 +357,11 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
             categoryGeometry.current.content = height;
             flushCategoryTap();
           }}
-          contentContainerStyle={{paddingHorizontal: 6, paddingBottom: Math.max(dockClearance, categoryViewport - lastSectionHeight)}}>
+          contentContainerStyle={{paddingHorizontal: 6, paddingBottom: dockClearance}}>
           {sections.length ? <View collapsable={false}>
-            {sections.map((section, index) => <View key={section.title} collapsable={false} onLayout={event => {
+            {sections.map(section => <View key={section.title} testID={'preview-store-section-' + section.title} collapsable={false} onLayout={event => {
               if (categoryLayoutQuery.current !== query) return;
               offsets.current[section.title] = event.nativeEvent.layout.y;
-              if (index === sections.length - 1) setLastSectionHeight(event.nativeEvent.layout.height);
               flushCategoryTap();
             }}>
               <View style={s.sectionTitle}><Text style={s.sectionText}>{section.title}</Text><Text style={s.meta}>{section.items.length}</Text></View>
@@ -419,7 +403,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
         <View style={s.sectionTitle}><Text style={s.calendarTitle}>Shop picks</Text><Pressable onPress={() => choosePane('catalog')} accessibilityRole="button"><Text style={s.selectedText}>View all</Text></Pressable></View>
         <ProductGrid items={items} favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite}/>
       </ScrollView>)}
-      {(pane === 'catalog' || pane === 'categories') && compact ? <Pressable accessibilityRole="button" accessibilityLabel="Open preview cart" testID="preview-store-floating-cart"
+      {(pane === 'catalog' || pane === 'categories') && showCompact ? <Pressable accessibilityRole="button" accessibilityLabel="Open preview cart" testID="preview-store-floating-cart"
         onPress={onCart} style={[s.floatingCart, {bottom: dockClearance}]}><Feather name="shopping-cart" color="#fff" size={19}/>{cartCount ? <Text style={s.cartCount}>{Math.min(cartCount, 99)}</Text> : null}</Pressable> : null}
     </View>
     <View pointerEvents="box-none" style={[s.dock, {bottom: dockBottom}]} accessibilityElementsHidden={menu}

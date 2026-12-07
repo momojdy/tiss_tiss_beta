@@ -79,25 +79,24 @@ export function arrivalsOn(items: readonly StoreItem[], day: string): StoreItem[
   return items.filter(item => item.day === day);
 }
 
-/** A rail tap owns selection until scrolling settles; only a free scroll can move chrome. */
-export type CategoryScrollMotion = { y: number; chrome: number; selected: string };
-export function categoryScrollStep(previous: CategoryScrollMotion, y: number, sections: readonly string[],
-  offsets: Readonly<Record<string, number>>, target: string | null, chromeLimit: number): CategoryScrollMotion {
-  const position = Math.max(0, y);
-  if (target !== null) return { y: position, chrome: previous.chrome, selected: target };
-  return {
-    y: position,
-    chrome: Math.max(0, Math.min(chromeLimit, previous.chrome + position - previous.y)),
-    selected: categoryAtOffset(sections, offsets, position),
-  };
+/** Continuous manual browsing reaches the final group at the natural bottom.
+ * A short list which already fits never pretends it has been scrolled.
+ */
+export function categoryAtScrollPosition(sections: readonly string[], offsets: Readonly<Record<string, number>>,
+  y: number, viewport: number, content: number): string {
+  const max = Math.max(0, content - viewport);
+  const last = sections[sections.length - 1];
+  if (viewport > 0 && max > 1 && y >= max - 1 && last && Number.isFinite(offsets[last])) return last;
+  return categoryAtOffset(sections, offsets, Math.max(0, y));
 }
 
-/** Do not issue a category command before its measured destination is reachable. */
+/** Use the natural scroll range. Do not manufacture a viewport of blank space
+ * merely to align a short final category to the very top.
+ */
 export function categoryTapDestination(offset: number | undefined, viewport: number, content: number): number | null {
   if (offset === undefined || !Number.isFinite(offset) || offset < 0 ||
-      !Number.isFinite(viewport) || viewport <= 0 || !Number.isFinite(content) || content <= 0) return null;
-  const max = Math.max(0, content - viewport);
-  return offset <= max + 1 ? Math.min(offset, max) : null;
+      !Number.isFinite(viewport) || viewport <= 0 || !Number.isFinite(content) || content <= 0 || offset > content) return null;
+  return Math.min(offset, Math.max(0, content - viewport));
 }
 
 /** One measured native scroll command per rail tap; no per-frame bridge writes. */
@@ -105,7 +104,8 @@ export function createCategoryRailController(write: (y: number, animated: boolea
   let target: {title: string; destination: number | null} | null = null;
   let commandTarget: number | null = null;
   let actual = 0;
-  const select = (title: string) => {target = {title, destination: null};};
+  let settled = false;
+  const select = (title: string) => {target = {title, destination: null}; settled = false;};
   const flush = (offsets: Readonly<Record<string, number>>, viewport: number, content: number,
     reducedMotion = false, releaseOnArrival = false): boolean => {
     if (!target || target.destination !== null) return false;
@@ -114,21 +114,23 @@ export function createCategoryRailController(write: (y: number, animated: boolea
     const animated = !reducedMotion && Math.abs(destination - actual) > 1;
     target.destination = destination;
     commandTarget = animated ? destination : null;
-    if (!animated && releaseOnArrival && Math.abs(destination - actual) <= 1) target = null;
+    if (!animated && releaseOnArrival && Math.abs(destination - actual) <= 1) settled = true;
     write(destination, animated);
     return true;
   };
   const observe = (y: number, releaseOnArrival = false): boolean => {
     actual = Math.max(0, y);
-    const owned = target !== null;
     if (commandTarget !== null && Math.abs(actual - commandTarget) <= 1) commandTarget = null;
-    if (target?.destination != null && Math.abs(actual - target.destination) <= 1 && releaseOnArrival) target = null;
-    return owned;
+    if (target?.destination != null && releaseOnArrival) {
+      if (Math.abs(actual - target.destination) <= 1) settled = true;
+      else if (settled) {target = null; settled = false;}
+    }
+    return target !== null;
   };
   const interrupt = (y = actual, stopNative = false) => {
     actual = Math.max(0, y);
     const stop = stopNative && commandTarget !== null;
-    target = null; commandTarget = null;
+    target = null; commandTarget = null; settled = false;
     if (stop) write(actual, false);
   };
   return {select, flush, observe, interrupt, hasTarget: () => target !== null};
