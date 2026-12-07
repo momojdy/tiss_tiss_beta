@@ -2621,3 +2621,68 @@ test('Rate shop stays within the scrollable timeline and has five thin expressiv
   for(const label of ['Very unhappy','Unhappy','Neutral','Happy','Very happy'])assert.ok(chat.includes("label:'"+label+"'"));
   assert.doesNotMatch(chat+settings,/selfService|Self-service|openPage\('rate'\)|case 'rate':|Submit sample rating/);
 });
+
+
+test('chat composer keeps voice and emoji panels inline, with thin icons and separate attachment destinations',()=>{
+  const chat=fs.readFileSync(path.join(directory,'PreviewSellerChatScreen.tsx'),'utf8');
+  const extras=fs.readFileSync(path.join(directory,'PreviewChatComposerExtras.tsx'),'utf8');
+  const settings=fs.readFileSync(path.join(directory,'PreviewSellerChatSettings.tsx'),'utf8');
+  const journey=fs.readFileSync(path.join(directory,'HomePreviewJourney.tsx'),'utf8');
+  assert.match(chat,/toggleSurface\('voice'\)/);
+  assert.match(chat,/toggleSurface\('emoji'\)/);
+  assert.match(chat,/surface==='voice'\?[\s\S]*?<VoiceComposer/);
+  assert.match(chat,/surface==='emoji'\?[\s\S]*?<EmojiComposer/);
+  assert.match(chat,/hideKeyboard\(\);setPanel\(false\);setSurface\(next\)/);
+  assert.match(chat,/if\(surface\)\{setSurface\(null\);return true;\}/);
+  assert.match(chat,/if\(attachments.length\)\{closeAttachment\(\);return true;\}/);
+  assert.match(chat,/onOpen=\{openAttachment\} page=\{panelPage\}/);
+  assert.match(chat,/onPress=\{\(\)=>\{if\(canCompose\)openAttachment\('products'\);\}\}/);
+  assert.match(extras,/strokeWidth=\{1\.25\}/);
+  assert.match(extras,/PRODUCT_SHARE_TABS=\['Browse','Cart','Saved','Purchased'\]/);
+  assert.match(extras,/tab==='Cart'\?ids\(cart.map\(line=>line.productId\)\)/);
+  assert.match(extras,/tab==='Saved'\?ids\(savedIds\)/);
+  assert.match(extras,/sheetPages:readonly ChatAttachmentPage\[\]=\['products','orders','payment','profile','camera','album','emojiAdd'\]/);
+  assert.match(extras,/onPressIn=/);
+  assert.match(extras,/onPressOut=\{finish\}/);
+  assert.match(extras,/preview-chat-location-map/);
+  assert.match(extras,/PanResponder.create/);
+  assert.match(extras,/PROFILE_TYPES=/);
+  assert.match(extras,/No orders eligible for payment/);
+  assert.match(journey,/recentProductIds=\{model.recentProductIds\} cart=\{model.cart\} savedIds=\{model.favorites\}/);
+  assert.doesNotMatch(settings,/case 'emoji':|case 'voice':|case 'products':/);
+  assert.doesNotMatch(chat+extras,/\bfetch\s*\(|\bsupabase\s*\.|\bAsyncStorage\b/);
+});
+
+test('shared product selection is snapshotted and recall preserves chronological rating anchor',()=>{
+  const m=load('previewSellerChatModel'),item=products[0],sellerId=item.sellerId;
+  let session=m.createPreviewChatSession();
+  const selection=types.initialPreviewSelection(item);
+  const expected=JSON.parse(JSON.stringify(selection));
+  session=m.updatePreviewChatSession(session,sellerId,{type:'sendProduct',productId:item.id,selection,now:1000});
+  selection.quantity=9;
+  selection.options.sample='changed';
+  const thread=()=>m.getPreviewChatThread(session,sellerId);
+  assert.deepEqual(thread().messages[0].selection,expected);
+  session=m.advancePreviewChatReplies(session,1700);
+  session=m.updatePreviewChatSession(session,sellerId,{type:'requestShopRating',now:1800});
+  const anchor=thread().shopRating.afterMessageId;
+  session=m.updatePreviewChatSession(session,sellerId,{type:'recall',id:1});
+  assert.equal(thread().messages[0].kind,'recalled');
+  assert.equal(thread().messages[0].id,1);
+  assert.equal(thread().shopRating.afterMessageId,anchor);
+  const before=session;
+  session=m.updatePreviewChatSession(session,sellerId,{type:'recall',id:2});
+  assert.equal(session,before);
+});
+
+test('chat Browse uses scoped recent product history rather than search-query history',()=>{
+  const host=controllerHarness();let model=host.render();
+  const first=products[0],second=products[1];
+  model.openProduct(first.id);model=host.render();
+  model.openProduct(second.id);model=host.render();
+  model.openProduct(first.id);model=host.render();
+  assert.deepEqual(model.recentProductIds,[first.id,second.id]);
+  assert.deepEqual(model.history,[]);
+  model=host.render('account-other:PH');
+  assert.deepEqual(model.recentProductIds,[]);
+});
