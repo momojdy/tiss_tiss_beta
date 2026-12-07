@@ -440,8 +440,8 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
     </KeyboardAvoidingView>
     {layers.map((layer,index)=><ChatLayer key={layer.id} layer={layer} active={index===layers.length-1&&!dialog&&!optionSheet&&!quickMenu&&!attachments.length&&!messageMenu} closing={closing===layer.id} onExited={exitLayer} reducedMotion={reducedMotion}>
       <PreviewChatSubscreen page={layer.page} product={product} session={session} following={following} onBack={back} onOpen={openPage}
-        onClear={()=>setDialog('clear')} onAction={action} onGlobal={global} onJump={jumpMessage} onSendProduct={sendProduct} onSendSample={sendSample}
-        onCompose={compose} onState={state=>{returnToThread();setViewState(state);}} onQuickMenu={openQuickMenu}/>
+        onClear={()=>setDialog('clear')} onAction={action} onGlobal={global} onJump={jumpMessage}
+        onState={state=>{returnToThread();setViewState(state);}} onQuickMenu={openQuickMenu}/>
     </ChatLayer>)}
     {attachments.map((page,index)=><View key={page+'-'+index} pointerEvents={index===attachments.length-1&&!optionSheet&&!quickMenu?'auto':'none'} accessibilityElementsHidden={index!==attachments.length-1||!!optionSheet||!!quickMenu}
       importantForAccessibility={index===attachments.length-1&&!optionSheet&&!quickMenu?'auto':'no-hide-descendants'} style={[StyleSheet.absoluteFill,{zIndex:24}]}>
