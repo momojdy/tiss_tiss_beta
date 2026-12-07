@@ -130,7 +130,7 @@ export function PreviewPurchasePreparation({product, selection, delivery, onDeli
   </View>;
 }
 const s=StyleSheet.create({
- screen:{flex:1,backgroundColor:'#FFF'},backdrop:{...StyleSheet.absoluteFill,backgroundColor:'rgba(24,16,23,0.3)'},
+ screen:{flex:1,backgroundColor:'transparent'},backdrop:{...StyleSheet.absoluteFill,backgroundColor:'rgba(24,16,23,0.3)'},
  sheetWrap:{flex:1,justifyContent:'flex-end'},sheet:{height:'83%',backgroundColor:'#FFFBFD',borderTopLeftRadius:22,borderTopRightRadius:22,overflow:'hidden'},
  header:{height:50,paddingHorizontal:8,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#E7DCE5'},
  iconButton:{width:44,height:44,alignItems:'center',justifyContent:'center'},heading:{fontSize:15,fontWeight:'600',color:colors.ink},
