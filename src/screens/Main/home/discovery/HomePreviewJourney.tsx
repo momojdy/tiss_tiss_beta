@@ -43,6 +43,7 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
         following={model.followedSellerIds.includes(product.sellerId)} onToggleFollow={() => model.toggleFollow(product.sellerId)}
         joinedGroupIds={model.joinedGroups.filter(group => group.productId === product.id).map(group => group.groupId)}
         previewCommitmentsUsdCents={model.previewCommitmentsUsdCents} onPreviewJoinGroup={model.previewJoinGroup}
+        delivery={model.deliveryFor(product.id)} deliveryConfirmed={model.deliveryConfirmed} onDeliveryChange={value => model.confirmDelivery(product.id, value)}
         actions={actions} active={active} />;
       break;
     }

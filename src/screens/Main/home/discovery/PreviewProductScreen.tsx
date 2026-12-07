@@ -29,7 +29,7 @@ import {PreviewScreenshotSearchSheet} from './PreviewScreenshotSearchSheet';
 import { formatPreviewPrice, getPreviewVisualRailOption, type PreviewProduct, type PreviewProductActions, type PreviewSelection } from './previewTypes';
 
 import {PreviewProductDisclosureSheet, EMPTY_REVIEWS, isDisclosure, type DisclosureKind} from './PreviewProductDisclosureSheet';
-import {SHOP_FEEDBACK, SHOP_FEEDBACK_TAGS, shopFeedbackForTag, type ShopFeedbackTag, DEMO_DELIVERY, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, demoShipping, disclosureQuote, type DemoDiscount, type DemoDelivery} from './previewProductDisclosureModel';
+import {SHOP_FEEDBACK, SHOP_FEEDBACK_TAGS, shopFeedbackForTag, type ShopFeedbackTag, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, chosenDemoPickup, demoShipping, disclosureQuote, type DemoDiscount, type DemoDelivery} from './previewProductDisclosureModel';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 type Section = 'product' | 'reviews' | 'shop' | 'size' | 'details' | 'recommended';
@@ -48,6 +48,9 @@ export type PreviewProductScreenProps = {
   previewCommitmentsUsdCents: number;
   onPreviewJoinGroup: (join: PreviewGroupJoin) => void;
   actions: PreviewProductActions;
+  delivery: DemoDelivery;
+  deliveryConfirmed: boolean;
+  onDeliveryChange: (value: DemoDelivery) => void;
   active?: boolean;
 };
 
@@ -139,7 +142,7 @@ export function PreviewProductScreen(props: PreviewProductScreenProps) {
   return <PreviewProductContent key={props.product.id} {...props} />;
 }
 
-function PreviewProductContent({ product, selection, onSelectionChange, saved, cartCount, following, onToggleFollow, joinedGroupIds, previewCommitmentsUsdCents, onPreviewJoinGroup, actions, active = true }: PreviewProductScreenProps) {
+function PreviewProductContent({ product, selection, onSelectionChange, saved, cartCount, following, onToggleFollow, joinedGroupIds, previewCommitmentsUsdCents, onPreviewJoinGroup, actions, delivery: demoDelivery, deliveryConfirmed, onDeliveryChange: applyDemoDelivery, active = true }: PreviewProductScreenProps) {
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [width, setWidth] = useState(window.width);
@@ -165,16 +168,14 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const [dockHeight, setDockHeight] = useState(84);
   const [notice, setNotice] = useState('');
   const [discount, setDiscount] = useState<DemoDiscount>('none');
-  const [demoDelivery, setDemoDelivery] = useState(DEMO_DELIVERY);
-  const [deliveryConfirmed, setDeliveryConfirmed] = useState(false);
   const [reviewState, setReviewState] = useState(EMPTY_REVIEWS);
   const [shopFeedbackTag, setShopFeedbackTag] = useState<ShopFeedbackTag | null>(null);
   const openShopFeedback = (tag: ShopFeedbackTag | null = null) => {setShopFeedbackTag(tag); setSheet('shopFeedback');};
   const questionCount = 1 + reviewState.questions.length;
   const disclosureBack = useRef<(() => void) | null>(null);
   const registerDisclosureBack = useCallback((handler: (() => void) | null) => { disclosureBack.current = handler; }, []);
-  const applyDemoDelivery = (value: DemoDelivery) => {setDemoDelivery(value); setDeliveryConfirmed(true);};
   const demoAddress = chosenDemoAddress(demoDelivery);
+  const pickupPoint = chosenDemoPickup(demoDelivery, product);
   const shipping = demoShipping(demoAddress);
   const deliveryPlace = deliveryConfirmed && demoAddress ? 'To ' + demoAddress.region.split(' · ')[0] : DEMO_SHIPPING_ORIGIN;
   const quote = disclosureQuote(product.price, product.originalPrice, selection.quantity, discount);
@@ -432,8 +433,8 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
               <Circle cx={7} cy={18} r={2.2}/><Circle cx={18} cy={18} r={2.2}/>
             </Svg>
             <View style={styles.flex}>
-              <Copy testID="preview-product-delivery-dates" numberOfLines={1} style={[styles.rowTitle, styles.deliveryGreen]}>{shipping.dateRange ? 'Est. delivery ' + shipping.dateRange : 'Choose a delivery address'}</Copy>
-              <Copy testID="preview-product-delivery-shipping" numberOfLines={1} style={[styles.rowDetail, styles.deliveryGreen]}>{demoAddress ? deliveryPlace + ' · ' + (shipping.fee ? 'Shipping ' + formatPreviewPrice(shipping.fee) : 'Free shipping') : 'Shipping details'}</Copy>
+              <Copy testID="preview-product-delivery-dates" numberOfLines={1} style={[styles.rowTitle, styles.deliveryGreen]}>{pickupPoint ? 'Self-collection · ' + pickupPoint.ready.replace('Usually ready in ', '') : shipping.dateRange ? 'Est. delivery ' + shipping.dateRange : 'Choose a delivery address'}</Copy>
+              <Copy testID="preview-product-delivery-shipping" numberOfLines={1} style={[styles.rowDetail, styles.deliveryGreen]}>{pickupPoint ? pickupPoint.region + ' · ' + (pickupPoint.fee ? formatPreviewPrice(pickupPoint.fee) : 'Free collection') : demoAddress ? deliveryPlace + ' · ' + (shipping.fee ? 'Shipping ' + formatPreviewPrice(shipping.fee) : 'Free shipping') : 'Shipping details'}</Copy>
             </View>
             <Ionicons name="chevron-forward" size={15} color={colors.muted} />
           </Pressable>

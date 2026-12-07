@@ -3,6 +3,7 @@ import { getPreviewProduct, PREVIEW_PRODUCTS, selectPreviewProducts } from './pr
 import { addPreviewCartLine, changePreviewQuantity, normalizePreviewSelection, rememberPreviewQuery, togglePreviewFavorite } from './previewState';
 import { initialPreviewSelection, type PreviewCartLine, type PreviewRoute, type PreviewSelection, type PreviewFeedFilters } from './previewTypes';
 import {getPreviewGroupOffer, type PreviewGroupJoin} from './previewWalletGroupPolicy';
+import {DEMO_DELIVERY, chooseDemoDelivery, deliveryForDemoProduct, canConfirmDemoDelivery, type DemoDelivery} from './previewProductDisclosureModel';
 
 type WithoutKey<T> = T extends unknown ? Omit<T, 'key'> : never;
 type NewRoute = WithoutKey<PreviewRoute>;
@@ -15,6 +16,9 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const [followedSellerIds, setFollowedSellerIds] = useState<string[]>([]);
   const [cart, setCart] = useState<PreviewCartLine[]>([]);
   const [joinedGroups, setJoinedGroups] = useState<PreviewGroupJoin[]>([]);
+  const [addressBook, setAddressBook] = useState(DEMO_DELIVERY);
+  const [pickupSelections, setPickupSelections] = useState<Record<string, string | null>>({});
+  const [deliveryConfirmed, setDeliveryConfirmed] = useState(false);
   const joinedGroupRef = useRef<PreviewGroupJoin[]>([]);
   const [selections, setSelections] = useState<Record<string, PreviewSelection>>({});
   const [history, setHistory] = useState<string[]>([]);
@@ -27,6 +31,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     if (previousScope.current === scope) return;
     previousScope.current = scope;
     setRoutes([]); setFavorites([]); setFollowedSellerIds([]); setCart([]); setJoinedGroups([]); joinedGroupRef.current = []; setSelections({}); setHistory([]); setToast(''); setFeedFilters({});
+    setAddressBook(DEMO_DELIVERY); setPickupSelections({}); setDeliveryConfirmed(false);
     backHandlers.current.clear();
   }, [scope]);
 
@@ -88,6 +93,13 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     setSelections(previous => ({ ...previous, [id]: selection }));
     if (routeKey) setRoutes(previous => previous.map(route => route.key === routeKey && route.type === 'product' ? { ...route, selection } : route));
   }, []);
+  const confirmDelivery = useCallback((productId: string, value: DemoDelivery) => {
+    const product = getPreviewProduct(productId);
+    if (!product || !canConfirmDemoDelivery(value, product)) return;
+    setAddressBook(chooseDemoDelivery(value));
+    setPickupSelections(previous => ({...previous, [productId]: value.method === 'pickup' ? value.pickupPointId ?? null : null}));
+    setDeliveryConfirmed(true);
+  }, []);
   const previewJoinGroup = useCallback((join: PreviewGroupJoin) => {
     // The Wallet gate re-reads balance before this callback. The preview keeps
     // virtual commitments only, never writes to Wallet, transactions or orders.
@@ -118,6 +130,10 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const toggleEnabled = useCallback(() => { close(); setEnabled(value => !value); }, [close]);
 
   return { enabled, toggleEnabled, routes, favorites, followedSellerIds, cart, joinedGroups,
+    deliveryConfirmed, confirmDelivery, deliveryFor: (id: string) => {
+      const product = getPreviewProduct(id);
+      return product ? deliveryForDemoProduct(addressBook, product, pickupSelections[id]) : chooseDemoDelivery(addressBook);
+    },
     previewCommitmentsUsdCents: joinedGroups.reduce((sum, join) => sum + join.requiredUsdCents, 0), previewJoinGroup, history, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
     openProduct, discover, compareOffers, openShop, search, searchResults, category, openLive, openCart, openChat, story, toggleFavorite, toggleFollow, select, add, buy,
     checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),

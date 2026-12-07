@@ -1437,3 +1437,101 @@ test('group card puts Wallet requirement in the price row and removes the formin
   assert.match(source, /walletRequirement: \{[^}]*maxWidth: '48%'/);
   assert.match(source, /walletOnly: \{[^}]*flexShrink: 1/);
 });
+
+
+test('address selection excludes unmarked cross-feature destinations and all travel history', () => {
+  const m = load('previewProductDisclosureModel');
+  const initial = m.DEMO_DELIVERY;
+  assert.deepEqual(m.visibleDemoAddresses(initial).map(row=>row.id), ['home','work','family','other']);
+  assert.equal(m.ADDRESS_FEATURE_TAGS.goodies.background, '#FD802E');
+  assert.equal(m.ADDRESS_FEATURE_TAGS.woulib.background, '#FEC509');
+  for (const id of ['ride-history','food-history','unmarked-cross-feature','missing']) {
+    assert.equal(m.selectDemoAddress(initial,id),initial);
+    assert.equal(m.setDemoDefault(initial,id),initial);
+    assert.equal(m.chosenDemoAddress({...initial, selectedId:id}),null);
+  }
+  for (const feature of ['goodies','woulib']) for (const purpose of ['home','work','other',undefined]) {
+    const row={...initial.addresses[0],features:[feature],purpose,source:'saved'};
+    assert.equal(m.isDeliveryAddress(row),purpose==='home'||purpose==='work');
+    assert.equal(m.isDeliveryAddress({...row,source:'history'}),false);
+  }
+  const selected=m.selectDemoAddress(initial,'work');
+  assert.equal(m.chosenDemoAddress(selected).id,'work');
+  const edited=m.saveDemoAddress(selected,{...m.chosenDemoAddress(selected),purpose:'other'});
+  assert.equal(m.visibleDemoAddresses(edited).some(row=>row.id==='work'),false);
+  assert.equal(edited.selectedId,'home');
+  const defaulted=m.setDemoDefault(initial,'work');
+  assert.equal(m.visibleDemoAddresses(defaulted)[0].id,'work');
+  const removed=m.removeDemoAddress(defaulted,'work');
+  assert.equal(removed.defaultId,'home');
+  assert.equal(initial.defaultId,'home');
+});
+
+test('pickup preview is restricted to the enabled listing and its seller, never authorizes a real order', () => {
+  const m = load('previewProductDisclosureModel');
+  const product=products.find(item=>m.demoPickupPoints(item).length>0);
+  const points=m.demoPickupPoints(product);
+  assert.equal(points.length,2);
+  const state=m.selectDemoPickup(m.DEMO_DELIVERY,product,points[0].id);
+  assert.equal(m.chosenDemoPickup(state,product).id,points[0].id);
+  assert.equal(m.canConfirmDemoDelivery(state,product),true);
+  assert.equal(m.canConfirmDemoDelivery({...state,pickupPointId:'invalid'},product),false);
+  assert.equal(m.selectDemoPickup(m.DEMO_DELIVERY,product,'invalid'),m.DEMO_DELIVERY);
+  for(const item of products.filter(item=>item.id!==product.id)) {
+    assert.equal(m.chosenDemoPickup(state,item),null);
+    assert.equal(m.canConfirmDemoDelivery(state,item),false);
+    assert.equal(m.deliveryForDemoProduct(m.DEMO_DELIVERY,item,points[0].id).method,'delivery');
+  }
+  assert.equal(m.demoPickupPoints({...product,sellerId:'another-seller'}).length,0);
+  assert.equal(m.demoPickupPoints(catalog.getPreviewSellerOffers(product.id)[1]).length,0);
+  assert.equal(m.selectDemoAddress(state,'work').method,'delivery');
+  assert.equal(m.chooseDemoDelivery(state).pickupPointId,null);
+});
+
+test('saved address book is shared across products while collection choices are per listing and account scoped', () => {
+  const host=controllerHarness();
+  let model=host.render();
+  const m=load('previewProductDisclosureModel');
+  const a=products.find(item=>m.demoPickupPoints(item).length>0);
+  const b=products.find(item=>item.id!==a.id);
+  const point=m.demoPickupPoints(a)[0];
+  const book=m.setDemoDefault(m.selectDemoAddress(model.deliveryFor(a.id),'work'),'work');
+  model.confirmDelivery(a.id,book);model=host.render();
+  assert.equal(model.deliveryFor(b.id).selectedId,'work');
+  assert.equal(model.deliveryFor(b.id).defaultId,'work');
+  model.confirmDelivery(a.id,m.selectDemoPickup(book,a,point.id));model=host.render();
+  assert.equal(model.deliveryFor(a.id).pickupPointId,point.id);
+  assert.equal(model.deliveryFor(b.id).method,'delivery');
+  model.confirmDelivery(b.id,{...book,method:'pickup',pickupPointId:point.id});model=host.render();
+  assert.equal(model.deliveryFor(b.id).method,'delivery');
+  model=host.render('account-b:PH');
+  assert.equal(model.deliveryFor(a.id).method,'delivery');
+  assert.equal(model.deliveryFor(a.id).selectedId,'home');
+  assert.equal(model.deliveryConfirmed,false);
+});
+
+test('address disclosure keeps fixed logistics and confirmation, inline edit/manage and isolated map editor', () => {
+  const sheet=fs.readFileSync(path.join(directory,'PreviewProductDisclosureSheet.tsx'),'utf8');
+  const editor=fs.readFileSync(path.join(directory,'PreviewAddressEditor.tsx'),'utf8');
+  const pdp=fs.readFileSync(path.join(directory,'PreviewProductScreen.tsx'),'utf8');
+  const journey=fs.readFileSync(path.join(directory,'HomePreviewJourney.tsx'),'utf8');
+  assert.match(sheet,/const savedAddresses = visibleDemoAddresses\(draft\)/);
+  assert.match(sheet,/savedAddresses\.map\(row=>/);
+  assert.match(sheet,/ADDRESS_FEATURE_TAGS\[feature\]\.background/);
+  assert.match(sheet,/testID=\{'preview-address-edit-'\+row\.id\}/);
+  assert.match(sheet,/label=\{managing\?'Done':'Manage'\}/);
+  assert.match(sheet,/setDemoDefault\(current,row\.id\)/);
+  assert.match(sheet,/setDraft\(current=>removeDemoAddress\(current,row\.id\)\)/);
+  assert.match(sheet,/kind === 'delivery' && addressList/);
+  assert.match(sheet,/preview-self-collection-entry/);
+  assert.match(sheet,/disabled=\{!pickupPoints\.length\}/);
+  assert.match(sheet,/canConfirmDemoDelivery\(draft,product\)/);
+  assert.match(sheet,/<PreviewAddressEditor address=\{edit\}/);
+  assert.match(editor,/PanResponder\.create/);
+  assert.match(editor,/changeZoom\(0\.2\)/);
+  assert.match(editor,/Address label/);
+  assert.match(editor,/Nothing is saved to your account/);
+  assert.doesNotMatch(editor,/\bfetch\s*\(|supabase\.|requestForegroundPermissionsAsync/);
+  assert.match(pdp,/const pickupPoint = chosenDemoPickup\(demoDelivery, product\)/);
+  assert.match(journey,/delivery=\{model\.deliveryFor\(product\.id\)\}/);
+});

@@ -1,9 +1,10 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Animated, Easing, Keyboard, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextProps} from 'react-native';
 import {Feather} from '@expo/vector-icons';
+import {PreviewAddressEditor} from './PreviewAddressEditor';
 import {colors, PreviewImage} from './PreviewPrimitives';
 import {formatPreviewPrice, type PreviewProduct, type PreviewSelection} from './previewTypes';
-import {SHOP_FEEDBACK_TAGS, SHOP_FEEDBACK, shopFeedbackForTag, type ShopFeedbackTag, INITIAL_BUYER_QUESTION, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, demoShipping, disclosureQuote, removeDemoAddress, saveDemoAddress, type DemoAddress, type DemoDelivery, type DemoDiscount} from './previewProductDisclosureModel';
+import {ADDRESS_FEATURE_TAGS, visibleDemoAddresses, setDemoDefault, selectDemoAddress, demoPickupPoints, chosenDemoPickup, selectDemoPickup, chooseDemoDelivery, canConfirmDemoDelivery, SHOP_FEEDBACK_TAGS, SHOP_FEEDBACK, shopFeedbackForTag, type ShopFeedbackTag, INITIAL_BUYER_QUESTION, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, demoShipping, disclosureQuote, removeDemoAddress, saveDemoAddress, type DemoAddress, type DemoDelivery, type DemoDiscount} from './previewProductDisclosureModel';
 
 export type DisclosureKind = 'coupon' | 'delivery' | 'guarantees' | 'reviews' | 'shopFeedback' | 'questions';
 export const isDisclosure = (value: string | null): value is DisclosureKind => value === 'coupon' || value === 'delivery' || value === 'guarantees' || value === 'reviews' || value === 'shopFeedback' || value === 'questions';
@@ -56,8 +57,16 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
   const quote = disclosureQuote(product.price, product.originalPrice, selection.quantity, discount);
   const address = chosenDemoAddress(draft);
   const shipping = demoShipping(address);
+  const savedAddresses = visibleDemoAddresses(draft);
+  const pickupPoints = demoPickupPoints(product);
+  const pickup = chosenDemoPickup(draft, product);
+  const collecting = draft.method === 'pickup';
+  const managing = page === 'manage';
+  const addressList = page === 'main' || managing;
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [editDefault, setEditDefault] = useState(false);
   const valid = !!edit && !!edit.name.trim() && !!edit.region.trim() && !!edit.line.trim();
-  const panelHeight = Math.max(180, Math.round(height * (kind === 'reviews' || kind === 'shopFeedback' ? 0.91 : kind === 'questions' ? 0.76 : kind === 'delivery' ? 0.80 : kind === 'coupon' ? 0.82 : 0.70)));
+  const panelHeight = Math.max(180, Math.round(height * (kind === 'reviews' || kind === 'shopFeedback' ? 0.91 : kind === 'questions' ? 0.76 : kind === 'delivery' ? (page === 'address' ? 0.94 : 0.85) : kind === 'coupon' ? 0.82 : 0.70)));
   const progress = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
   const closing = useRef(false);
   const mounted = useRef(true);
@@ -116,6 +125,7 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
   const back = useCallback(() => {
     Keyboard.dismiss();
     if (page === 'address') {setEdit(null); setPage(editorReturn);}
+    else if (page === 'manage') {setDeleteId(null); setPage('main');}
     else if (page !== 'main') {setPage('main'); setMessage('');}
     else dismiss();
   }, [page, editorReturn, dismiss]);
@@ -139,7 +149,7 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
   const editAddress = (row?: DemoAddress) => {
     let id = 'added-' + nextId.current++;
     while (draft.addresses.some(item => item.id === id)) id = 'added-' + nextId.current++;
-    setEdit(row ? {...row} : {id, name: '', region: '', line: '', contact: ''}); setEditorReturn(page); setPage('address');
+    setEdit(row ? {...row} : {id, name: '', region: '', line: '', contact: '', features:['general'], source:'saved'}); setEditDefault(row ? row.id === draft.defaultId : savedAddresses.length === 0); setDeleteId(null); setEditorReturn(page); setPage('address');
   };
   const toggleVote = (id: string, vote: 'up' | 'down') => onReviewState(current => {
     const votes = {...current.votes}; if (votes[id] === vote) delete votes[id]; else votes[id] = vote;
@@ -150,7 +160,7 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
     onReviewState(current => questionPage ? {...current, questions: [...current.questions, value]} : {...current, comments: {...current.comments, [reviewId]: [...(current.comments[reviewId] || []), value]}});
     setMessage(''); Keyboard.dismiss();
   };
-  const title = page === 'manage' ? 'Manage addresses' : page === 'address' ? 'Address' : page === 'photo' ? 'Review photo' : page === 'comments' ? 'Comments' : questionPage ? 'Ask buyers' : kind === 'shopFeedback' ? 'Shop feedback' : kind === 'coupon' ? 'Price breakdown' : kind === 'delivery' ? 'Delivery' : kind === 'guarantees' ? 'Service guarantees' : 'Reviews';
+  const title = page === 'manage' ? 'Delivery' : page === 'address' ? (draft.addresses.some(row => row.id === edit?.id) ? 'Edit address' : 'Add address') : page === 'photo' ? 'Review photo' : page === 'comments' ? 'Comments' : questionPage ? 'Ask buyers' : kind === 'shopFeedback' ? 'Shop feedback' : kind === 'coupon' ? 'Price breakdown' : kind === 'delivery' ? 'Delivery' : kind === 'guarantees' ? 'Service guarantees' : 'Reviews';
   const visible = REVIEWS.filter(row => filter === 'All' ? row.id !== 'r3' || hidden : filter === 'With photos' ? row.photos.length > 0 : filter === 'Positive' ? row.stars >= 4 : row.stars < 4);
   const ordered = latest ? visible : [...visible].sort((a,b) => b.helpful-a.helpful);
   const dock = page === 'main' && (kind === 'coupon' || kind === 'reviews');
@@ -166,24 +176,42 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
           <C accessibilityRole="header" style={s.title}>{kind === 'coupon' && page === 'main' ? 'Price breakdown' : title}</C>
           <Pressable testID="preview-disclosure-close" accessibilityRole="button" accessibilityLabel={'Close ' + title} onPress={close} style={s.close}><Feather name="x" size={19} color={colors.ink}/></Pressable>
         </View>
-        {kind === 'delivery' && page === 'main' ? <>
+        {kind === 'delivery' && addressList ? <>
+          <View style={s.methodRow} accessibilityLabel="Fulfillment method">
+            <Pressable testID="preview-delivery-method-shipping" accessibilityRole="button" accessibilityState={{selected:!collecting}}
+              onPress={()=>{setDraft(chooseDemoDelivery);setDeleteId(null);setPage('main');}} style={[s.method,s.grow,!collecting&&s.methodActive]}>
+              <Feather name="truck" size={16} color={!collecting?colors.accent:colors.muted}/><C style={!collecting?s.accent:s.small}>Delivery</C>
+            </Pressable>
+            <Pressable testID="preview-delivery-method-pickup" accessibilityRole="button" accessibilityState={{selected:collecting,disabled:pickupPoints.length===0}}
+              disabled={!pickupPoints.length} onPress={()=>{if(pickupPoints.length){setDraft(current=>selectDemoPickup(current,product,pickup?.id ?? pickupPoints[0].id));setDeleteId(null);setPage('main');}}}
+              style={[s.method,s.grow,collecting&&s.methodActive,!pickupPoints.length&&s.unavailable]}>
+              <Feather name="shopping-bag" size={16} color={collecting?colors.accent:colors.muted}/><C style={collecting?s.accent:s.small}>Self-collection</C>
+            </Pressable>
+          </View>
           <View style={s.summary}>
-            <C style={[s.accent, s.medium, {marginBottom: 20}]}>Usually dispatched in 1–3 days</C>
-            <View style={s.route}><View style={s.markers}><View style={s.origin}/><View style={s.line}/><View style={s.destination}/></View>
+            <C style={[s.logisticsGreen,s.medium,{marginBottom:12}]}>{collecting ? (pickup?.ready ?? 'Choose a collection point') : shipping.dateRange ? 'Est. delivery ' + shipping.dateRange : 'Choose a delivery address'}</C>
+            {collecting ? <View style={s.route}><Feather name="map-pin" size={17} color={colors.accent}/>
+              <View style={s.grow}><C style={s.medium}>{pickup?.name ?? 'Collection point'}</C>{pickup ? <><C style={s.small}>{pickup.line}, {pickup.region}</C><C style={s.small}>{pickup.hours}</C><C style={s.small}>Wait for the shop to confirm your collection time.</C></> : null}</View>
+              {pickup?<C style={s.medium}>{pickup.fee?formatPreviewPrice(pickup.fee):'Free'}</C>:null}
+            </View> : <View style={s.route}><View style={s.markers}><View style={s.origin}/><View style={s.line}/><View style={s.destination}/></View>
               <View style={s.grow}><C style={s.medium}>Ships from · {DEMO_SHIPPING_ORIGIN}</C>
                 <View style={[s.row, {marginTop: 12}]}><C style={[s.medium,s.grow]}>Deliver to · {address?.region ?? 'Choose address'}</C>{address ? <C style={s.small}>{shipping.fee ? formatPreviewPrice(shipping.fee) + ' shipping' : 'Free shipping'}</C> : null}</View>
                 {address ? <><C style={s.small}>{address.name}  {address.contact}</C><C style={s.small}>{address.line}</C><C style={s.small}>Estimated arrival: {shipping.dateRange}</C></> : <C style={s.small}>Add an address to continue.</C>}
               </View>
-            </View>
+            </View>}
           </View>
           <View style={s.divider}/>
-          <View style={s.addressHead}><C style={[s.heading,s.grow]}>Saved addresses</C><Action testID="preview-delivery-manage" label="Manage" onPress={() => setPage('manage')}/><Action testID="preview-delivery-add" label="Add address" tint onPress={() => editAddress()}/></View>
+          {collecting ? <View style={s.addressHead}><C style={[s.heading,s.grow]}>Collection points</C></View> :
+            <View style={s.addressHead}><C style={[s.heading,s.grow]}>Saved addresses</C>
+              <Action testID="preview-delivery-manage" label={managing?'Done':'Manage'} onPress={()=>{setDeleteId(null);setPage(managing?'main':'manage');}}/>
+              {!managing?<Action testID="preview-delivery-add" label="Add address" tint onPress={() => editAddress()}/>:null}
+            </View>}
         </> : null}
         {kind === 'reviews' && page === 'main' ? <View style={s.summary}>
           <View style={s.filters}>{(['All','With photos','Positive','Mixed'] as const).map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{selected:filter===value}} testID={'preview-review-filter-' + value} onPress={() => setFilter(value)} style={[s.filter,filter===value&&s.selected]}><C style={filter===value?s.accent:s.small}>{value + (value==='All'?' 3':value==='Mixed'?' 1':' 2')}</C></Pressable>)}</View>
           <View style={s.row}><C style={[s.small,s.grow]}>3 ratings</C><Action icon="sliders" label={latest?'Latest':'Helpful'} onPress={() => setLatest(value=>!value)}/></View>
         </View> : null}
-        <View style={s.scroll}><ScrollView key={page} contentOffset={pageOffset} onScroll={event => {scrollOffsets.current[page] = event.nativeEvent.contentOffset.y;}} scrollEventThrottle={64} testID={'preview-disclosure-scroll-' + page} nestedScrollEnabled directionalLockEnabled showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.scroll} contentContainerStyle={page==='main'&&kind==='reviews'?[s.flat,{paddingBottom:60}]:page==='main'&&kind==='delivery'?s.flat:s.body}>
+        <View style={s.scroll}><ScrollView key={page} contentOffset={pageOffset} onScroll={event => {scrollOffsets.current[page] = event.nativeEvent.contentOffset.y;}} scrollEventThrottle={64} testID={'preview-disclosure-scroll-' + page} nestedScrollEnabled directionalLockEnabled showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.scroll} contentContainerStyle={page==='main'&&kind==='reviews'?[s.flat,{paddingBottom:60}]:addressList&&kind==='delivery'?s.flat:s.body}>
           {page==='main'&&kind==='coupon'? <>
             <View style={s.priceHero}><C accessibilityLiveRegion="polite" style={s.price}>{money(quote.estimate)}</C><C style={s.accent}>Estimated price after benefits</C><C style={s.small}>{quote.count} item(s)</C></View>
             <View style={s.equation}><View style={s.equationRow}>
@@ -200,14 +228,45 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
               </Pressable>)}
             </View><C style={s.foot}>Offers are estimates and are not applied at checkout.</C>
           </>:null}
-          {kind==='delivery'&&(page==='main'||page==='manage')? <>
-            {page==='manage'?<><Action icon="plus" label="Add address" tint onPress={()=>editAddress()}/></>:null}
-            {draft.addresses.length===0?<View style={s.empty}><Feather name="map-pin" size={26} color={colors.accent}/><C style={s.heading}>No saved addresses</C><Action label="Add address" tint onPress={()=>editAddress()}/></View>:null}
-            {draft.addresses.map(row=>{const selected=draft.selectedId===row.id; const body=<View style={s.grow}><C style={[s.small,selected&&s.accent]}>{row.region}</C><C style={[s.addressLine,selected&&s.accent]}>{row.line}</C><C style={[s.small,selected&&s.accent]}>{row.name}  {row.contact}{row.id==='home'?' · Default':''}</C></View>;
-              return page==='manage'?<View key={row.id} style={s.addressRow}>{body}<View><Action icon="edit-2" label="Edit" onPress={()=>editAddress(row)}/><Action icon="trash-2" label="Remove" onPress={()=>setDraft(current=>removeDemoAddress(current,row.id))}/></View></View>:<Pressable key={row.id} testID={'preview-delivery-address-'+row.id} accessibilityRole="radio" accessibilityState={{checked:selected}} accessibilityLabel={row.region+', '+row.line} onPress={()=>setDraft(current=>({...current,selectedId:row.id}))} style={[s.addressRow,selected&&s.selected]}>{body}</Pressable>;})}
-            
+          {kind==='delivery'&&addressList? <>
+            {collecting ? pickupPoints.map(point=><Pressable key={point.id} testID={'preview-pickup-point-'+point.id} accessibilityRole="radio" accessibilityState={{checked:pickup?.id===point.id}}
+              onPress={()=>setDraft(current=>selectDemoPickup(current,product,point.id))} style={[s.addressRow,pickup?.id===point.id&&s.selected]}>
+              <View style={s.grow}><C style={[s.medium,pickup?.id===point.id&&s.accent]}>{point.name}</C><C style={s.small}>{point.line}, {point.region}</C><C style={s.small}>{point.hours}</C><C style={s.small}>{point.ready}</C></View>
+              <C style={s.accent}>{point.fee?formatPreviewPrice(point.fee):'Free'}</C>
+            </Pressable>) : <>
+              {savedAddresses.length===0?<View style={s.empty}><Feather name="map-pin" size={26} color={colors.accent}/><C style={s.heading}>No saved addresses</C><Action label="Add address" tint onPress={()=>editAddress()}/></View>:null}
+              {savedAddresses.map(row=>{
+                const selected=draft.selectedId===row.id;
+                return <View key={row.id} style={[s.savedRow,selected&&s.selected]}>
+                  <View style={s.savedTop}>
+                    <Pressable testID={'preview-delivery-address-'+row.id} accessibilityRole="radio" accessibilityState={{checked:selected}}
+                      accessibilityLabel={row.region+', '+row.line} onPress={()=>setDraft(current=>selectDemoAddress(current,row.id))} style={[s.grow,s.savedBody]}>
+                      <View style={s.badgeRow}><C style={[s.small,selected&&s.accent]}>{row.region}</C>
+                        {row.purpose==='home'||row.purpose==='work'?<C style={s.purposeTag}>{row.purpose==='home'?'Home':'Work'}</C>:null}
+                        {Array.from(new Set(row.features??(['general'] as const))).map(feature=><C key={feature} style={[s.featureTag,{backgroundColor:ADDRESS_FEATURE_TAGS[feature].background,color:ADDRESS_FEATURE_TAGS[feature].ink}]}>{ADDRESS_FEATURE_TAGS[feature].label}</C>)}
+                        {row.id===draft.defaultId?<C style={s.defaultTag}>Default</C>:null}
+                      </View>
+                      <C style={[s.addressLine,selected&&s.accent]}>{row.line}</C><C style={[s.small,selected&&s.accent]}>{row.name}  {row.contact}</C>
+                    </Pressable>
+                    <Pressable testID={'preview-address-edit-'+row.id} accessibilityRole="button" accessibilityLabel={'Edit '+row.line} onPress={()=>editAddress(row)} style={s.editTouch}><Feather name="edit-2" size={16} color={colors.muted}/></Pressable>
+                  </View>
+                  {managing?<View style={s.manageLine}><Pressable accessibilityRole="button" accessibilityState={{selected:row.id===draft.defaultId}} testID={'preview-address-default-'+row.id}
+                    onPress={()=>setDraft(current=>setDemoDefault(current,row.id))} style={s.center}><Feather name={row.id===draft.defaultId?'check-circle':'circle'} size={15} color={row.id===draft.defaultId?colors.accent:colors.muted}/><C style={s.small}>Default address</C></Pressable>
+                    {deleteId===row.id?<View style={s.center}><Action label="Cancel" onPress={()=>setDeleteId(null)}/><Action label="Delete" tint onPress={()=>{setDraft(current=>removeDemoAddress(current,row.id));setDeleteId(null);}}/></View>:<Action label="Delete" onPress={()=>setDeleteId(row.id)}/>}
+                  </View>:null}
+                </View>;
+              })}
+              <View style={s.divider}/>
+              <View style={s.collectionNotice}>
+                <C style={s.medium}>Self-collection</C>
+                <Pressable testID="preview-self-collection-entry" accessibilityRole="button" accessibilityState={{disabled:!pickupPoints.length}} disabled={!pickupPoints.length}
+                  onPress={()=>{if(pickupPoints.length){setDraft(current=>selectDemoPickup(current,product,pickupPoints[0].id));setPage('main');setDeleteId(null);}}} style={s.collectionEntry}>
+                  <Feather name="shopping-bag" size={16} color={colors.muted}/><C style={[s.grow,s.medium]}>Collect from the shop</C><C style={s.small}>{pickupPoints.length?'Available':'Unavailable'}</C>{pickupPoints.length?<Feather name="chevron-right" size={15} color={colors.muted}/>:null}
+                </Pressable>
+              </View>
+            </>}
           </>:null}
-          {page==='address'&&edit?<><C style={s.small}>Nothing is saved to your account.</C>{(['name','region','line','contact'] as const).map(field=><View key={field} style={s.field}><C style={s.medium}>{field==='name'?'Recipient':field==='region'?'Region / city':field==='line'?'Street / building':'Contact number (optional)'}</C><TextInput testID={'preview-delivery-field-'+field} accessibilityLabel={field} value={edit[field]} onChangeText={value=>setEdit(current=>current?{...current,[field]:value}:current)} maxLength={field==='line'?100:60} style={s.input}/></View>)}</>:null}
+          {page==='address'&&edit?<PreviewAddressEditor address={edit} onChange={setEdit} isDefault={editDefault} onDefaultChange={setEditDefault}/>:null}
           {page==='main'&&kind==='guarantees'?<><C style={s.small}>Terms subject to seller and market eligibility.</C>{([{icon:'rotate-ccw',name:'7-day returns',body:'Request a return within seven days for eligible, unused items.'},{icon:'credit-card',name:'Refund assistance',body:'Eligible refunds are reviewed through the original order.'},{icon:'shield',name:'Buyer protection',body:'Report a missing, damaged or incorrect item.'},{icon:'message-circle',name:'Seller support',body:'Contact the shop for product or delivery questions.'}] as const).map(item=><View key={item.name} style={s.guarantee}><Feather name={item.icon} size={21} color={colors.accent}/><View style={s.grow}><C style={s.medium}>{item.name}</C><C style={s.small}>{item.body}</C></View></View>)}</>:null}
           {page==='main'&&kind==='reviews'? <>
             {ordered.map(row=><View key={row.id} style={s.review}><View style={s.avatar}><Feather name="user" size={20} color={colors.accent}/></View><View style={s.grow}>
@@ -239,10 +298,10 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
         {kind === 'reviews' && page === 'main' ? <Pressable testID="preview-review-floating-questions" accessibilityRole="button" accessibilityLabel="Ask buyers" onPress={() => setPage('questions')} style={s.askFloat}><Feather name="message-circle" size={19} color={colors.accent}/></Pressable> : null}
         </View>
         {dock?renderDock(action=>dismiss(action)):<View style={[s.footer,{paddingBottom:Math.max(bottomInset,10)}]}>
-          {page==='address'?<Primary testID="preview-delivery-save-address" label="Save address" disabled={!valid} onPress={()=>{if(edit&&valid){setDraft(current=>saveDemoAddress(current,edit));Keyboard.dismiss();setEdit(null);setPage(editorReturn);}}}/>
+          {page==='address'?<Primary testID="preview-delivery-save-address" label="Save address" disabled={!valid} onPress={()=>{if(edit&&valid){setDraft(current=>{const next=saveDemoAddress(current,edit);if(editDefault)return setDemoDefault(next,edit.id);if(next.defaultId===edit.id){const alternative=visibleDemoAddresses(next).find(row=>row.id!==edit.id);if(alternative)return setDemoDefault(next,alternative.id);}return next;});Keyboard.dismiss();setEdit(null);setPage(editorReturn);}}}/>
             :page==='comments'||questionPage?<View style={s.row}><TextInput testID="preview-question-message" accessibilityLabel={questionPage ? 'Your question' : 'Message'} value={message} onChangeText={setMessage} maxLength={240} placeholder={questionPage ? "Ask a question" : "Write a message"} style={[s.input,s.grow]}/><Action testID="preview-question-submit" label="Post" tint onPress={submit}/></View>
-            :page!=='main'?<Primary label="Done" onPress={back}/>
-            :kind==='delivery'?<Primary testID="preview-delivery-confirm" label="Confirm" disabled={!address} onPress={()=>{if(address){onDelivery(draft);dismiss();}}}/>
+            :page!=='main'&&page!=='manage'?<Primary label="Done" onPress={back}/>
+            :kind==='delivery'?<Primary testID="preview-delivery-confirm" label={managing?'Done':'Confirm'} disabled={!managing&&!canConfirmDemoDelivery(draft,product)} onPress={()=>{if(managing){setPage('main');setDeleteId(null);}else if(canConfirmDemoDelivery(draft,product)){onDelivery(draft);dismiss();}}}/>
             :kind==='shopFeedback'?<Primary label="Done" onPress={close}/>
             :<Primary testID="preview-guarantees-confirm" label="Got it" onPress={close}/>}
         </View>}
@@ -273,6 +332,8 @@ const s=StyleSheet.create({
   divider:{height:7,backgroundColor:'#F5F2F5'},insetDivider:{height:7,backgroundColor:'#F5F2F5',marginHorizontal:-14,marginVertical:12},
   offers:{backgroundColor:'#FFF2F9',padding:8,borderRadius:7,marginTop:8,gap:8},offerRow:{flexDirection:'row',alignItems:'center',gap:8,padding:9,backgroundColor:colors.surface,borderRadius:5,borderWidth:Math.min(StyleSheet.hairlineWidth,0.5),borderColor:'transparent'},
   offerSelected:{borderColor:colors.accent},offerValue:{minWidth:66,alignItems:'center'},foot:{fontSize:10,lineHeight:16,color:colors.muted,paddingHorizontal:8,marginTop:12},
+  logisticsGreen:{color:colors.green},methodRow:{flexDirection:'row',gap:7,paddingHorizontal:14,paddingBottom:8},method:{minHeight:36,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,backgroundColor:'#F4F4F5',borderRadius:5,paddingHorizontal:5},methodActive:{backgroundColor:'#FFF0F8'},unavailable:{opacity:0.45},
+  savedRow:{borderBottomWidth:StyleSheet.hairlineWidth,borderColor:colors.line,paddingHorizontal:16,paddingVertical:9},savedTop:{flexDirection:'row',alignItems:'center',gap:7},savedBody:{paddingVertical:1},badgeRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:4},purposeTag:{fontSize:10,lineHeight:14,color:colors.muted,backgroundColor:'#F0EEF1',paddingHorizontal:5,borderRadius:3},featureTag:{fontSize:9,lineHeight:14,paddingHorizontal:5,borderRadius:3,overflow:'hidden'},defaultTag:{fontSize:9,lineHeight:14,color:colors.accent,paddingHorizontal:4,backgroundColor:'#FCE4F1',borderRadius:3},editTouch:{width:34,minHeight:42,justifyContent:'center',alignItems:'center'},manageLine:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:5,paddingTop:5},collectionNotice:{paddingHorizontal:16,paddingTop:10},collectionEntry:{flexDirection:'row',alignItems:'center',gap:7,minHeight:46,borderTopWidth:StyleSheet.hairlineWidth,borderColor:colors.line,marginTop:8},
   summary:{paddingHorizontal:16,paddingTop:6,paddingBottom:12},route:{flexDirection:'row',gap:10},markers:{width:15,alignItems:'center',paddingTop:4},
   origin:{width:13,height:13,borderRadius:7,borderWidth:1.5,borderColor:colors.accent},line:{width:1,height:19,backgroundColor:'#E4BDD8'},destination:{width:13,height:13,borderRadius:7,borderWidth:3,borderColor:'#F4CFE6',backgroundColor:colors.accent},
   addressHead:{minHeight:44,paddingHorizontal:16,flexDirection:'row',alignItems:'center',gap:8},addressRow:{paddingHorizontal:16,paddingVertical:11,flexDirection:'row',alignItems:'center',gap:8,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:colors.line},
