@@ -1843,12 +1843,14 @@ test('New calendar and grid have bounded independent layouts and no header scrol
 });
 
 
-test('product and disclosure docks have only Shop Save Support with lightweight outline icons', () => {
+test('product and disclosure docks have only Shop Save Message with lightweight outline icons', () => {
   const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
   for (const id of ['preview-product-dock', 'preview-disclosure-purchase-dock']) {
     const dock = pdp.split('testID="'+id+'"')[1].split('<View style={[styles.dockButtons')[0];
     const actions = [...dock.matchAll(/<SmallAction icon="([^"]+)"/g)].map(row=>row[1]);
     assert.deepEqual(actions, ['shop','save','support']);
+    assert.match(dock, /label="Message" onPress=\{\(\) => actions\.onMessage\(product\.id\)\}/);
+    assert.doesNotMatch(dock, /label="Support"/);
     assert.doesNotMatch(dock, /label="Cart"|badge=\{cartCount\}/);
     assert.match(dock, /label=\{saved \? 'Saved' : 'Save'\} selected=\{saved\} onPress=\{\(\) => actions\.onToggleFavorite\(product\.id\)\}/);
   }
@@ -2441,4 +2443,20 @@ test('founder-approved review and Q&A visual lock: no search or side prompt, com
   assert.match(community,/contactShop:\{minHeight:32/);
   assert.match(community,/onPress=\{onAdd\}[^>]*><Text style=\{s\.white\}>Add to cart/);
   assert.match(community,/white:\{color:'#fff'/);
+});
+
+
+test('seller chat uses signature Wantiss unequal dots and lightweight storefront geometry', () => {
+  const chat=fs.readFileSync(path.join(directory,'PreviewSellerChatScreen.tsx'),'utf8');
+  const settings=fs.readFileSync(path.join(directory,'PreviewSellerChatSettings.tsx'),'utf8');
+  assert.match(chat, /<ChatOverflowButton label="Conversation information" testID="preview-chat-info" width=\{36\}/);
+  assert.match(chat, /onPress=\{\(\)=>openPage\('info'\)\} onLongPress=\{\(\)=>openPage\('states'\)\}/);
+  assert.match(settings, /QUICK_MENU_DOT_SIZES\.map\(size =>/);
+  assert.match(settings, /width:size,height:size,borderRadius:size\/2/);
+  assert.match(settings, /<ChatOverflowButton label="More shop information"/);
+  assert.doesNotMatch(chat+settings, /name="more-horizontal"|name="storefront-outline"/);
+  const shop=chat.split('testID="preview-chat-open-shop"')[1].split('</Pressable>')[0];
+  assert.match(shop, /onShop\(product\.sellerId\)/);
+  assert.match(shop, /<Svg width=\{22\} height=\{22\} viewBox="0 0 24 24" fill="none"/);
+  assert.match(shop, /strokeWidth=\{1\.25\} strokeLinecap="round" strokeLinejoin="round"/);
 });
