@@ -7,6 +7,8 @@ import {DEMO_DELIVERY, chooseDemoDelivery, deliveryForDemoProduct, canConfirmDem
 
 import {advancePreviewChatReplies, createPreviewChatSession, nextPreviewChatReply, updatePreviewChatGlobal, updatePreviewChatSession, type PreviewChatAction, type PreviewChatGlobalAction} from './previewSellerChatModel';
 
+import {createWishSession,updateWishSession,expireWishes,ownWishListId,type WishCollectionSettings,type WishAction} from './previewWishlistModel';
+
 type WithoutKey<T> = T extends unknown ? Omit<T, 'key'> : never;
 type NewRoute = WithoutKey<PreviewRoute>;
 
@@ -31,6 +33,11 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const [favoriteCollections, setFavoriteCollections] = useState<Record<string, string[]>>({});
   const [pendingFavorite, setPendingFavorite] = useState<string | null>(null);
   const [collectionNames, setCollectionNames] = useState<string[]>(['Saved finds', 'Gift ideas']);
+  const [wishSession,setWishSession]=useState(createWishSession);
+  const wishContext={favorites,names:collectionNames,memberships:favoriteCollections};
+  const wishContextRef=useRef(wishContext);wishContextRef.current=wishContext;
+  const updateWishes=useCallback((action:WishAction)=>setWishSession(previous=>updateWishSession(previous,wishContextRef.current,action)),[]);
+  useEffect(()=>{if(!enabled||!wishSession.gifts.some(gift=>gift.status==='reserved'))return;const timer=setInterval(()=>setWishSession(previous=>expireWishes(previous,Date.now())),1000);return()=>clearInterval(timer);},[enabled,wishSession.gifts]);
   const [followedSellerIds, setFollowedSellerIds] = useState<string[]>([]);
   const [cart, setCart] = useState<PreviewCartLine[]>([]);
   const [joinedGroups, setJoinedGroups] = useState<PreviewGroupJoin[]>([]);
@@ -51,6 +58,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     setRoutes([]); setFavorites([]); setFavoriteCollections({}); setPendingFavorite(null); setCollectionNames(['Saved finds', 'Gift ideas']); setFollowedSellerIds([]); setCart([]); setJoinedGroups([]); joinedGroupRef.current = []; setSelections({}); setHistory([]); setToast(''); setFeedFilters({});
     setAddressBook(DEMO_DELIVERY); setPickupSelections({}); setDeliveryConfirmed(false);
     setChatSession(createPreviewChatSession());
+    setWishSession(createWishSession());
     backHandlers.current.clear();
   }, [scope]);
 
@@ -59,12 +67,13 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     setRoutes(previous => [...previous, { ...route, key } as PreviewRoute]);
   }, []);
   const pop = useCallback(() => { setToast(''); setRoutes(previous => previous.slice(0, -1)); }, []);
-  const close = useCallback(() => { setToast(''); setRoutes([]); }, []);
+  const close = useCallback(() => { setToast(''); setPendingFavorite(null);setRoutes([]); }, []);
   const back = useCallback(() => {
+    if(pendingFavorite){setPendingFavorite(null);return;}
     const top = routes[routes.length - 1];
     if (top && backHandlers.current.get(top.key)?.()) return;
     pop();
-  }, [routes, pop]);
+  }, [routes, pop,pendingFavorite]);
   const registerBack = useCallback((key: string, handler: () => boolean) => {
     backHandlers.current.set(key, handler);
     return () => { if (backHandlers.current.get(key) === handler) backHandlers.current.delete(key); };
@@ -120,14 +129,24 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     } else setPendingFavorite(id);
   }, [favorites]);
   const dismissFavoriteChooser = useCallback(() => setPendingFavorite(null), []);
+  const openWishlists=useCallback(()=>{setPendingFavorite(null);push({type:'wishlists'});},[push]);
+  const createWishCollection=useCallback((name:string,settings?:WishCollectionSettings)=>{
+    const chosen=name.trim().slice(0,40);if(!chosen||wishContextRef.current.names.some(value=>value.toLocaleLowerCase()===chosen.toLocaleLowerCase()))return;
+    setCollectionNames(previous=>previous.includes(chosen)?previous:[...previous,chosen]);
+    if(settings)setWishSession(previous=>({...previous,settings:{...previous.settings,[ownWishListId(chosen)]:{description:settings.description.trim().slice(0,200),visibility:settings.visibility,gifting:settings.visibility!=='private'&&settings.gifting}}}));
+  },[]);
+  const addWishMember=useCallback((id:string,name:string)=>{if(!getPreviewProduct(id)||!wishContextRef.current.favorites.includes(id)||!wishContextRef.current.names.includes(name))return;setFavoriteCollections(previous=>({...previous,[id]:[...new Set([...(previous[id]??[]),name])]}));},[]);
+  const removeWishMember=useCallback((id:string,name:string)=>setFavoriteCollections(previous=>({...previous,[id]:(previous[id]??[]).filter(value=>value!==name)})),[]);
   const assignFavoriteCollection = useCallback((name: string) => {
     const chosen = name.trim().slice(0, 40);
     if (!chosen || !pendingFavorite || !favorites.includes(pendingFavorite)) return;
+    const product=getPreviewProduct(pendingFavorite);
+    if(product){const current=routes.at(-1);const selection=current?.type==='product'&&current.productId===pendingFavorite?current.selection:selections[pendingFavorite];updateWishes({type:'selection',productId:pendingFavorite,selection:selection??initialPreviewSelection(product)});}
     setFavoriteCollections(previous => ({...previous, [pendingFavorite]: [...new Set([...(previous[pendingFavorite] ?? []), chosen])]}));
     setCollectionNames(previous => previous.includes(chosen) ? previous : [...previous, chosen]);
     setPendingFavorite(null);
     setToast('Saved to ' + chosen + ' · Preview only');
-  }, [pendingFavorite, favorites]);
+  }, [pendingFavorite, favorites,routes,selections,updateWishes]);
   const toggleFollow = useCallback((sellerId: string) => {
     if (!sellerId) return;
     setFollowedSellerIds(previous => previous.includes(sellerId) ?
@@ -178,9 +197,9 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const quantity = useCallback((key: string, value: number) => setCart(previous => changePreviewQuantity(previous, key, value)), []);
   const remove = useCallback((key: string) => setCart(previous => previous.filter(line => line.key !== key)), []);
   const finish = useCallback(() => { setRoutes([]); setToast('Preview complete · No order was placed'); }, []);
-  const toggleEnabled = useCallback(() => { close(); setChatSession(createPreviewChatSession()); setEnabled(value => !value); }, [close]);
+  const toggleEnabled = useCallback(() => { close(); setChatSession(createPreviewChatSession()); setWishSession(createWishSession()); setPendingFavorite(null); setEnabled(value => !value); }, [close]);
 
-  return { enabled, toggleEnabled, routes, chatSession, updateChat, updateChatGlobal, favorites, favoriteCollections, pendingFavorite, collectionNames, assignFavoriteCollection, dismissFavoriteChooser, followedSellerIds, cart, joinedGroups,
+  return { enabled, toggleEnabled, routes, wishSession,wishContext,updateWishes,openWishlists,createWishCollection,addWishMember,removeWishMember,chatSession, updateChat, updateChatGlobal, favorites, favoriteCollections, pendingFavorite, collectionNames, assignFavoriteCollection, dismissFavoriteChooser, followedSellerIds, cart, joinedGroups,
     deliveryConfirmed, confirmDelivery, deliveryFor: (id: string) => {
       const product = getPreviewProduct(id);
       return product ? deliveryForDemoProduct(addressBook, product, pickupSelections[id]) : chooseDemoDelivery(addressBook);

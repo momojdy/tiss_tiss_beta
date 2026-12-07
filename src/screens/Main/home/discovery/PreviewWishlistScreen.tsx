@@ -1,0 +1,210 @@
+import React,{useState,useCallback} from 'react';
+import {Pressable,ScrollView,StyleSheet,Switch,Text,TextInput,View} from 'react-native';
+import {Feather} from '@expo/vector-icons';
+import Svg,{Path} from 'react-native-svg';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {colors,PreviewImage} from './PreviewPrimitives';
+import {getPreviewProduct} from './previewCatalog';
+import {formatPreviewPrice} from './previewTypes';
+import {usePreviewOverlayBack} from './PreviewNavigationContext';
+import {WISH_ME,WISH_PEER,wishLists,wishRecognition,wishlistPrivacy,wishAvailability,wishGiftFor,wishSelection,wishPersonName,canViewWishList,wishCode,ownWishListId,type WishPerson,type WishList,type WishGift,type WishVisibility,type WishMarket} from './previewWishlistModel';
+import type {HomeDesignPreviewModel} from './useHomeDesignPreview';
+
+type Pane='lists'|'profile'|'list'|'edit'|'privacy'|'checkout'|'history'|'legend'|'saved';
+const STATUS:Record<WishGift['status'],string>={reserved:'Reserved',granted:'Wish granted',shipping:'On its way',delivered:'Wish came true',cancelled:'Cancelled',refunded:'Refunded',rejected:'Declined'};
+const VISIBILITY:Record<WishVisibility,string>={private:'Private',unlisted:'Unlisted',public:'Public'};
+type IconName=React.ComponentProps<typeof Feather>['name'];
+function Button({label,onPress,primary=false,disabled=false,id,icon}:{label:string;onPress:()=>void;primary?:boolean;disabled?:boolean;id?:string;icon?:IconName}){
+ return <Pressable testID={id} accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={[s.button,primary&&s.primary,disabled&&{opacity:.4}]}>
+  {icon?<Feather name={icon} size={15} color={primary?'#fff':colors.accent}/>:null}<Text style={[s.buttonText,primary&&s.white]}>{label}</Text>
+ </Pressable>;
+}
+function Choice({label,selected,onPress}:{label:string;selected:boolean;onPress:()=>void}){
+ return <Pressable accessibilityRole="radio" accessibilityState={{checked:selected}} onPress={onPress} style={[s.choice,selected&&s.chosen]}><Text style={[s.copy,selected&&{color:colors.accent}]}>{label}</Text></Pressable>;
+}
+function Toggle({label,value,onChange,detail}:{label:string;value:boolean;onChange:(value:boolean)=>void;detail?:string}){
+ return <View style={s.setting}><View style={s.flex}><Text style={s.title}>{label}</Text>{detail?<Text style={s.note}>{detail}</Text>:null}</View><Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{true:colors.accent,false:colors.line}}/></View>;
+}
+/** Compact profile recognition: two distinct thin gift-arrow symbols, numbers only.
+ * Text is available on tap and to assistive technology, not crowded into the profile. */
+export function WishRecognitionIcons({received,granted,showReceived=true,showGranted=true,onExplain}:{received:number;granted:number;showReceived?:boolean;showGranted?:boolean;onExplain:()=>void}){
+ return <View style={s.recognition} testID="preview-wish-recognition">
+  {([{kind:'received',value:received,show:showReceived,color:colors.accent,label:'Wishes came true'},{kind:'granted',value:granted,show:showGranted,color:'#A47B2B',label:'Wishes granted'}] as const).filter(item=>item.show).map(item=>
+   <Pressable key={item.kind} testID={'preview-wish-'+item.kind+'-count'} accessibilityRole="button" accessibilityLabel={item.label+': '+item.value} accessibilityHint="Explain this recognition" onPress={onExplain} style={s.recognitionItem}>
+    <Svg width={20} height={20} viewBox="0 0 24 24" stroke={item.color} strokeWidth={1.35} fill="none" strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+     <Path d="M3 11h12v4H3zM4 15v7h10v-7M9 11v11M9 11C1 11 3 4 6 7l3 4c8 0 6-7 3-4l-3 4"/>
+     {item.kind==='received'?<Path d="M19 2v10m-3-3 3 3 3-3"/>:<Path d="M19 12V2m-3 3 3-3 3 3"/>}
+    </Svg><Text style={[s.recognitionNumber,{color:item.color}]}>{item.value.toLocaleString()}</Text>
+   </Pressable>)}
+ </View>;
+}
+function ProductSummary({id,selection}:{id:string;selection?:string}){
+ const product=getPreviewProduct(id);
+ if(!product)return <Text style={s.note}>Product unavailable</Text>;
+ return <View style={s.product}><PreviewImage source={product.images[0]} style={s.photo} showSkeleton/><View style={s.flex}><Text numberOfLines={2} style={s.title}>{product.title}</Text>{selection?<Text style={s.note} numberOfLines={2}>{selection}</Text>:null}<Text style={s.price}>{formatPreviewPrice(product.price)}</Text></View></View>;
+}
+export function PreviewWishlistScreen({model,active}:{model:HomeDesignPreviewModel;active:boolean}){
+ const {wishSession:session,wishContext:context,updateWishes:update}=model;
+ const insets=useSafeAreaInsets();
+ const [stack,setStack]=useState<Pane[]>(['lists']);
+ const pane=stack.at(-1)??'lists';
+ const [person,setPerson]=useState<WishPerson>(WISH_ME);
+ const [actor,setActor]=useState<WishPerson>(WISH_ME);
+ const [listId,setListId]=useState('');
+ const [code,setCode]=useState('');
+ const [accessCode,setAccessCode]=useState<string|undefined>();
+ const [name,setName]=useState('');
+ const [description,setDescription]=useState('');
+ const [visibility,setVisibility]=useState<WishVisibility>('private');
+ const [giftEnabled,setGiftEnabled]=useState(false);
+ const [giftId,setGiftId]=useState('');
+ const [anonymous,setAnonymous]=useState(false);
+ const [message,setMessage]=useState('');
+ const [addTarget,setAddTarget]=useState('');
+ const [optionId,setOptionId]=useState('');
+ const [error,setError]=useState('');
+ const lists=wishLists(session,context);
+ const list=lists.find(item=>item.id===listId);
+ const privacy=wishlistPrivacy(session,person);
+ const profileBlocked=actor!==person&&session.privacy.blockPeer;
+ const recognition=wishRecognition(session,person);
+ const reserved=session.gifts.find(gift=>gift.id===giftId);
+ const push=(next:Pane)=>{setError('');update({type:'clearNotice'});setStack(previous=>[...previous,next]);};
+ const back=useCallback(()=>{
+  if(pane==='checkout'&&reserved?.status==='reserved')update({type:'cancel',giftId:reserved.id,actor:reserved.giver});
+  if(stack.length<=1)return false;
+  setStack(previous=>previous.slice(0,-1));setError('');update({type:'clearNotice'});return true;
+ },[pane,reserved,stack.length,update]);
+ usePreviewOverlayBack(useCallback(()=>active&&back(),[active,back]));
+ const openList=(item:WishList,viewer:WishPerson,providedCode?:string)=>{
+  if(!canViewWishList(session,item,viewer,providedCode)){setError('This wishlist is private, unavailable, or the preview code is incorrect.');return;}
+  setListId(item.id);setActor(viewer);setAccessCode(providedCode);setOptionId('');push('list');
+ };
+ const edit=(item?:WishList)=>{
+  setAddTarget(item?.id??'');setName(item?.name??'');setDescription(item?.settings.description??'');setVisibility(item?.settings.visibility??'private');setGiftEnabled(item?.settings.gifting??false);push('edit');
+ };
+ const saveEdit=()=>{
+  const trimmed=name.trim();
+  if(!trimmed){setError('Enter a collection title.');return;}
+  if(!addTarget&&context.names.some(value=>value.toLocaleLowerCase()===trimmed.toLocaleLowerCase())){setError('A collection with this name already exists.');return;}
+  if(addTarget){update({type:'settings',listId:addTarget,patch:{description,visibility,gifting:visibility!=='private'&&giftEnabled}});}
+  else{model.createWishCollection(trimmed,{description,visibility,gifting:visibility!=='private'&&giftEnabled});}
+  back();
+ };
+ const startGift=(item:WishList,id:string)=>{
+  const why=wishAvailability(session,item,id,actor,Date.now(),accessCode);
+  if(why){setError(why);return;}
+  const nextId='preview-wish-gift-'+session.next;
+  update({type:'begin',listId:item.id,productId:id,actor,unlistedCode:accessCode,now:Date.now()});
+  setGiftId(nextId);setAnonymous(false);setMessage('');push('checkout');
+ };
+ const title=pane==='lists'?'Wishlists':pane==='profile'?'Wantiss profile':pane==='list'?(list?.name??'Wishlist'):pane==='edit'?(addTarget?'Wishlist settings':'Create wishlist'):pane==='privacy'?'Gifting & privacy':pane==='checkout'?'Grant this wish':pane==='history'?'Gift activity':pane==='legend'?'Wish recognition':'Saved products';
+ const profile=(owner:WishPerson,viewer:WishPerson)=>{setPerson(owner);setActor(viewer);push('profile');};
+ const viewLists=(owner:WishPerson,viewer:WishPerson)=>lists.filter(item=>item.owner===owner&&(owner===viewer||item.settings.visibility==='public'&&canViewWishList(session,item,viewer)));
+ const collectionRow=(item:WishList,viewer:WishPerson)=>(
+  <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={'Open '+item.name} onPress={()=>openList(item,viewer)} style={s.listRow}>
+   <View style={s.cover}>{item.productIds.filter(id=>viewer===item.owner||wishlistPrivacy(session,item.owner).showHistory||wishGiftFor(session,item.owner,id,Date.now())?.status!=='delivered').slice(0,4).map(id=>{const p=getPreviewProduct(id);return p?<PreviewImage key={id} source={p.images[0]} style={s.coverPhoto}/>:null;})}{!item.productIds.length?<Feather name="heart" size={22} color={colors.muted}/>:null}</View>
+   <View style={s.flex}><Text style={s.title} numberOfLines={1}>{item.name}</Text><Text style={s.note}>{item.productIds.filter(id=>viewer===item.owner||wishlistPrivacy(session,item.owner).showHistory||wishGiftFor(session,item.owner,id,Date.now())?.status!=='delivered').length} wishes · {VISIBILITY[item.settings.visibility]}</Text>{item.settings.description?<Text numberOfLines={1} style={s.note}>{item.settings.description}</Text>:null}</View><Feather name="chevron-right" size={17} color={colors.muted}/>
+  </Pressable>);
+ return <View testID="preview-wishlist-screen" style={[s.screen,{paddingTop:insets.top}]}>
+  <View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={10} onPress={()=>{if(!back())model.pop();}} style={s.headerButton}><Feather name="chevron-left" size={24} color={colors.ink}/></Pressable><Text style={s.headerTitle} numberOfLines={1}>{title}</Text><View style={s.headerButton}/></View>
+  <ScrollView key={pane+':'+listId+':'+person} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.content,{paddingBottom:Math.max(24,insets.bottom+18)}]} showsVerticalScrollIndicator={false}>
+   <Text style={s.notice}>Design preview · No real publishing, payment or delivery</Text>
+   {!!error?<Text accessibilityRole="alert" style={s.error}>{error}</Text>:null}
+   {!!session.notice?<Text accessibilityLiveRegion="polite" style={s.note}>{session.notice}</Text>:null}
+   {pane==='lists'?<>
+    <View style={s.row}><Text style={s.sectionTitle}>My wishlists</Text><Pressable accessibilityRole="button" accessibilityLabel="Create wishlist" onPress={()=>edit()}><Feather name="plus" size={23} color={colors.accent}/></Pressable></View>
+    {viewLists(WISH_ME,WISH_ME).map(item=>collectionRow(item,WISH_ME))}
+    <Button label={'All saved products ('+context.favorites.length+')'} icon="heart" onPress={()=>{setAddTarget('');push('saved');}}/>
+    <Button label="My profile preview" icon="user" onPress={()=>profile(WISH_ME,WISH_ME)}/>
+    <Button label="Gifting & privacy" icon="lock" onPress={()=>push('privacy')}/>
+    <Button label="Gift activity" icon="gift" onPress={()=>push('history')}/>
+    <Text style={s.sectionTitle}>Explore public wishlists</Text>
+    {viewLists(WISH_PEER,WISH_ME).map(item=>collectionRow(item,WISH_ME))}
+    <Button label="View Sophie's sample profile" icon="user" onPress={()=>profile(WISH_PEER,WISH_ME)}/>
+    <Text style={s.sectionTitle}>Open an unlisted wishlist</Text>
+    <TextInput value={code} onChangeText={setCode} accessibilityLabel="Unlisted preview code" autoCapitalize="none" autoCorrect={false} placeholder="Paste a preview code" placeholderTextColor={colors.muted} style={s.input}/>
+    <Button label="Open wishlist" disabled={!code.trim()} onPress={()=>{const item=lists.find(value=>wishCode(value.id)===code.trim());if(item)openList(item,WISH_ME,code.trim());else setError('Invalid or revoked preview code.');}}/>
+    <Button label="Use Sophie's sample code" onPress={()=>setCode(wishCode('peer:home'))}/>
+   </>:null}
+   {pane==='profile'&&profileBlocked?<><Text style={s.note}>This sample profile is unavailable to this viewer.</Text>{person===WISH_ME?<Button label="Return to owner view" onPress={()=>setActor(WISH_ME)}/>:null}</>:null}
+   {pane==='profile'&&!profileBlocked?<>
+    <View style={s.profile}><View style={s.avatar}><Text style={s.initial}>{person===WISH_ME?'W':'SM'}</Text></View><Text style={s.profileName}>{wishPersonName(person)}</Text><Text style={s.note}>{actor===person?'Owner view':'Public profile preview'}</Text>
+     <WishRecognitionIcons {...recognition} showReceived={actor===person||privacy.showReceived} showGranted={actor===person||privacy.showGranted} onExplain={()=>push('legend')}/>
+     {person===WISH_ME?<Button label={actor===WISH_ME?'Preview as visitor':'Return to owner view'} onPress={()=>setActor(actor===WISH_ME?WISH_PEER:WISH_ME)}/>:null}
+    </View>
+    <Text style={s.sectionTitle}>Wishlists</Text>{viewLists(person,actor).map(item=>collectionRow(item,actor))}
+    {!viewLists(person,actor).length?<Text style={s.note}>No visible wishlists yet.</Text>:null}
+    {actor===person&&person===WISH_ME?<Button label="Gifting & privacy" onPress={()=>push('privacy')}/>:null}
+    {person===WISH_ME&&actor===WISH_PEER?<Text style={s.note}>Visitor view uses a fictional gift giver. You can test a gift to your own published wishlist without any real purchase.</Text>:null}
+   </>:null}
+   {pane==='legend'?<><Text style={s.title}>Wishes came true</Text><Text style={s.copy}>Gifts received and successfully delivered. Cancelled or refunded gifts do not count.</Text><Text style={s.title}>Wishes granted</Text><Text style={s.copy}>Gifts you bought for someone else that were successfully delivered. Self-purchases do not count.</Text><Text style={s.note}>Recognition is optional on public profiles. No ranking or competition.</Text></>:null}
+   {pane==='edit'?<>
+    <Text style={s.title}>Title</Text><TextInput accessibilityLabel="Wishlist title" value={name} onChangeText={setName} editable={!addTarget} maxLength={40} placeholder="Birthday wishes" placeholderTextColor={colors.muted} style={s.input}/>
+    <Text style={s.title}>Description</Text><TextInput accessibilityLabel="Wishlist description" value={description} onChangeText={setDescription} maxLength={200} multiline placeholder="Optional" placeholderTextColor={colors.muted} style={[s.input,{minHeight:72,textAlignVertical:'top'}]}/>
+    <Text style={s.title}>Visibility</Text><View style={s.choices}>{(['private','unlisted','public'] as const).map(value=><Choice key={value} label={VISIBILITY[value]} selected={visibility===value} onPress={()=>{setVisibility(value);if(value==='private')setGiftEnabled(false);}}/>)}</View>
+    <Text style={s.note}>{visibility==='private'?'Only you can see it.':visibility==='unlisted'?'Only people with the preview code can view it.':'Appears on the sample public profile.'}</Text>
+    {visibility!=='private'?<Toggle label="Allow people to grant wishes" detail="Recipient must also enable gifts and select an eligible delivery market." value={giftEnabled} onChange={setGiftEnabled}/>:null}
+    <Button id="preview-wishlist-confirm" label="Save wishlist" primary disabled={!name.trim()} onPress={saveEdit}/>
+   </>:null}
+   {pane==='privacy'?<>
+    <Text style={s.title}>Recipient delivery market</Text><Text style={s.note}>Choose a fictional destination. No street address or telephone number is collected or shown. Only PH has eligible sample products.</Text>
+    <View style={s.choices}>{([['none','Not selected'],['PH','Philippines'],['HT','Haiti'],['DO','Dominican Republic'],['US','USA'],['CA','Canada']] as const).map(([value,label])=><Choice key={value} label={label} selected={session.privacy.market===value} onPress={()=>update({type:'privacy',patch:{market:value as WishMarket}})}/>)}</View>
+    <Toggle label="Accept wishlist gifts" value={session.privacy.acceptGifts} onChange={value=>update({type:'privacy',patch:{acceptGifts:value}})}/>
+    <Toggle label="Allow gift messages" value={session.privacy.allowMessages} onChange={value=>update({type:'privacy',patch:{allowMessages:value}})}/>
+    <Toggle label="Show received recognition" value={session.privacy.showReceived} onChange={value=>update({type:'privacy',patch:{showReceived:value}})}/>
+    <Toggle label="Show granted recognition" value={session.privacy.showGranted} onChange={value=>update({type:'privacy',patch:{showGranted:value}})}/>
+    <Toggle label="Show fulfilled wishes to visitors" value={session.privacy.showHistory} onChange={value=>update({type:'privacy',patch:{showHistory:value}})}/>
+    <Toggle label="Block sample member" detail="Prevents this fictional member from viewing your lists or granting new gifts." value={session.privacy.blockPeer} onChange={value=>update({type:'privacy',patch:{blockPeer:value}})}/>
+   </>:null}
+   {pane==='saved'?<>
+    {!context.favorites.length?<Text style={s.note}>No products saved. Save something from the marketplace first.</Text>:null}
+    {context.favorites.map(id=><View key={id} style={s.item}><Pressable onPress={()=>model.openProduct(id)} accessibilityRole="button"><ProductSummary id={id}/></Pressable>
+     <View style={s.choices}>{context.names.map(collection=><Choice key={collection} label={collection} selected={context.memberships[id]?.includes(collection)??false} onPress={()=>context.memberships[id]?.includes(collection)?model.removeWishMember(id,collection):model.addWishMember(id,collection)}/>)}</View>
+     <Button label="Unsave" onPress={()=>model.toggleFavorite(id)}/>
+    </View>)}
+   </>:null}
+   {pane==='list'&&list&&canViewWishList(session,list,actor,accessCode)?<>
+    <Text style={s.note}>{wishPersonName(list.owner)} · {VISIBILITY[list.settings.visibility]}</Text>{list.settings.description?<Text style={s.copy}>{list.settings.description}</Text>:null}
+    {actor===list.owner?<><View style={s.choices}><Button label="Settings" icon="settings" onPress={()=>edit(list)}/><Button label="Add saved products" icon="plus" onPress={()=>push('saved')}/></View>
+     {list.settings.visibility!=='private'?<><Text style={s.note}>Preview sharing code (not a live link)</Text><Text selectable style={s.code}>{wishCode(list.id)}</Text><Button label="View as sample gift giver" onPress={()=>{setActor(WISH_PEER);setAccessCode(list.settings.visibility==='unlisted'?wishCode(list.id):undefined);}}/></>:null}
+    </>:list.owner===WISH_ME?<Button label="Return to owner view" onPress={()=>setActor(WISH_ME)}/>:null}
+    {!list.productIds.length?<Text style={s.note}>This wishlist is empty. Add products from your saved finds.</Text>:null}
+    {list.productIds.map(id=>{
+     const p=getPreviewProduct(id),selection=wishSelection(session,list,id),gift=wishGiftFor(session,list.owner,id,Date.now());
+     if(!p||!selection)return null;
+     if(actor!==list.owner&&gift?.status==='delivered'&&!wishlistPrivacy(session,list.owner).showHistory)return null;
+     const why=wishAvailability(session,list,id,actor,Date.now(),accessCode);
+     return <View style={s.item} key={id}><Pressable accessibilityRole="button" onPress={()=>model.openProduct(id,selection)}><ProductSummary id={id} selection={p.options.map(option=>selection.options[option.id]).filter(Boolean).join(' · ')}/></Pressable>
+      {gift?<Text style={s.status}>{STATUS[gift.status]}</Text>:null}
+      {actor===list.owner?<><Button label={optionId===id?'Hide options':'Preferred options'} disabled={!!gift} onPress={()=>setOptionId(optionId===id?'':id)}/>{optionId===id&&!gift?p.options.map(option=><View key={option.id}><Text style={s.note}>{option.label}</Text><View style={s.choices}>{option.values.map(value=><Choice key={value} label={value} selected={selection.options[option.id]===value} onPress={()=>update({type:'selection',productId:id,selection:{...selection,options:{...selection.options,[option.id]:value}}})}/>)}</View></View>):null}<Button label="Remove from wishlist" disabled={!!gift} onPress={()=>model.removeWishMember(id,list.name)}/></>:<><Button label={gift?STATUS[gift.status]:'Grant this wish'} primary disabled={!!why} onPress={()=>startGift(list,id)} id={'preview-grant-'+id}/>{why&&!gift?<Text style={s.note}>{why}</Text>:null}</>}
+     </View>;
+    })}
+   </>:null}
+   {pane==='list'&&(!list||!canViewWishList(session,list,actor,accessCode))?<><Text style={s.note}>This wishlist is no longer available to this viewer.</Text><Button label="Return to owner view" onPress={()=>setActor(WISH_ME)}/></>:null}
+   {pane==='checkout'?reserved?<><ProductSummary id={reserved.productId} selection={Object.values(reserved.selection.options).join(' · ')}/><View style={s.setting}><Text style={s.title}>Gift recipient</Text><Text style={s.copy}>{wishPersonName(reserved.owner)}</Text></View>
+    <Text style={s.note}>Delivery to recipient's private sample address · Philippines. Exact location and contact details are hidden.</Text><View style={s.setting}><Text style={s.copy}>Product</Text><Text style={s.copy}>{formatPreviewPrice(reserved.price)}</Text></View><View style={s.setting}><Text style={s.copy}>Sample shipping</Text><Text style={s.copy}>{formatPreviewPrice(reserved.shipping)}</Text></View><View style={s.setting}><Text style={s.title}>Total</Text><Text style={s.price}>{formatPreviewPrice(reserved.price+reserved.shipping)}</Text></View>
+    <Text style={s.status}>{STATUS[reserved.status]}</Text>
+    {reserved.status==='reserved'?<><Toggle label="Send anonymously" value={anonymous} onChange={setAnonymous}/>{wishlistPrivacy(session,reserved.owner).allowMessages?<TextInput value={message} onChangeText={setMessage} maxLength={200} multiline accessibilityLabel="Gift message" placeholder="Optional personal message" placeholderTextColor={colors.muted} style={s.input}/>:null}<Text style={s.note}>Reserved for five minutes. No card or Wallet funds will be used.</Text><Button id="preview-wish-pay" primary label="Confirm sample gift" onPress={()=>update({type:'pay',giftId:reserved.id,actor:reserved.giver,anonymous,message,unlistedCode:accessCode,now:Date.now()})}/><Button label="Cancel reservation" onPress={()=>update({type:'cancel',giftId:reserved.id,actor:reserved.giver})}/></>:<><Button label="View gift activity" primary onPress={()=>push('history')}/><Button label="Return to wishlist" onPress={()=>back()}/></>}
+   </>:<Text style={s.note}>Reservation unavailable. Return to the wishlist and try again.</Text>:null}
+   {pane==='history'?<>
+    <View style={s.row}><Text style={s.sectionTitle}>My recognition</Text><WishRecognitionIcons {...wishRecognition(session,WISH_ME)} onExplain={()=>push('legend')}/></View>
+    {!session.gifts.length?<Text style={s.note}>No sample gifts yet. Grant a wish or preview a visitor granting one of yours.</Text>:null}
+    {session.gifts.map(gift=><View key={gift.id} style={s.item}><ProductSummary id={gift.productId} selection={Object.values(gift.selection.options).join(' · ')}/><Text style={s.note}>{gift.owner===WISH_ME?'Received from '+(gift.anonymous?'Anonymous':wishPersonName(gift.giver)):'Gift to '+wishPersonName(gift.owner)}</Text><Text style={s.status}>{STATUS[gift.status]}</Text>{!!gift.message?<Text style={s.copy}>{gift.message}</Text>:null}
+     {gift.status==='reserved'?<Button label="Cancel sample reservation" onPress={()=>update({type:'cancel',giftId:gift.id,actor:gift.giver})}/>:null}
+     {['granted','shipping'].includes(gift.status)?<><Text style={s.note}>Development-only fulfillment controls</Text><Button label={gift.status==='granted'?'Simulate dispatch':'Simulate verified delivery'} primary onPress={()=>update({type:'simulate',giftId:gift.id,actor:gift.giver})}/><Button label="Simulate recipient declining gift" onPress={()=>update({type:'reject',giftId:gift.id,actor:gift.owner})}/></>:null}
+     {['granted','shipping','delivered'].includes(gift.status)?<Button label="Simulate refund to payer" onPress={()=>update({type:'refund',giftId:gift.id,actor:gift.giver})}/>:null}
+    </View>)}
+   </>:null}
+  </ScrollView>
+ </View>;
+}
+const s=StyleSheet.create({
+ screen:{flex:1,backgroundColor:colors.surface},header:{minHeight:48,flexDirection:'row',alignItems:'center',borderBottomWidth:.5,borderColor:colors.line},headerButton:{width:46,alignItems:'center',justifyContent:'center',height:44},headerTitle:{flex:1,textAlign:'center',fontSize:16,fontWeight:'500',color:colors.ink},
+ content:{padding:14,gap:12},notice:{fontSize:10,color:colors.muted,backgroundColor:colors.soft,padding:9,borderRadius:5},error:{fontSize:12,color:colors.danger},title:{fontSize:13,fontWeight:'500',color:colors.ink},sectionTitle:{fontSize:16,fontWeight:'500',color:colors.ink},copy:{fontSize:12,color:colors.ink,lineHeight:18},note:{fontSize:11,color:colors.muted,lineHeight:16},price:{fontSize:16,color:colors.accent,fontWeight:'500'},status:{fontSize:12,color:colors.green},flex:{flex:1,minWidth:0,gap:3},
+ row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},listRow:{flexDirection:'row',alignItems:'center',gap:11,paddingVertical:9,borderBottomWidth:.5,borderColor:colors.line},cover:{width:66,height:66,backgroundColor:colors.soft,borderRadius:7,overflow:'hidden',flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'center'},coverPhoto:{width:33,height:33},photo:{width:76,height:76,borderRadius:6},product:{flexDirection:'row',alignItems:'center',gap:10},item:{gap:9,paddingVertical:9,borderBottomWidth:.5,borderColor:colors.line},
+ button:{minHeight:40,paddingHorizontal:12,paddingVertical:8,borderRadius:8,borderWidth:.5,borderColor:colors.line,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:7},buttonText:{fontSize:12,color:colors.ink,fontWeight:'500',textAlign:'center',flexShrink:1},primary:{backgroundColor:colors.accent,borderColor:colors.accent},white:{color:'#fff'},choices:{flexDirection:'row',flexWrap:'wrap',gap:6},choice:{paddingHorizontal:10,paddingVertical:9,borderRadius:6,borderWidth:.5,borderColor:colors.line},chosen:{borderColor:colors.accent,backgroundColor:colors.blush},
+ input:{minHeight:42,borderWidth:.5,borderColor:colors.line,borderRadius:7,padding:11,color:colors.ink,fontSize:13},code:{fontSize:11,color:colors.accent,backgroundColor:colors.soft,padding:10},setting:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingVertical:5},
+ profile:{alignItems:'center',gap:7,paddingVertical:14},avatar:{width:66,height:66,borderRadius:33,backgroundColor:colors.blush,alignItems:'center',justifyContent:'center'},initial:{fontSize:24,fontWeight:'500',color:colors.accent},profileName:{fontSize:19,fontWeight:'500',color:colors.ink},
+ recognition:{flexDirection:'row',alignItems:'center',gap:11},recognitionItem:{minHeight:36,flexDirection:'row',alignItems:'center',gap:4,paddingHorizontal:4},recognitionNumber:{fontSize:14,fontWeight:'500',fontVariant:['tabular-nums']},
+});

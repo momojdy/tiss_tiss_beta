@@ -45,7 +45,8 @@ export type PreviewRoute =
   | { key: string; type: 'checkout'; lines: PreviewCartLine[] }
   | { key: string; type: 'chat'; productId: string; context?: 'product' | 'shop' }
   | { key: string; type: 'live'; productId: string }
-  | { key: string; type: 'story'; storyId: string };
+  | { key: string; type: 'story'; storyId: string }
+  | { key: string; type: 'wishlists' };
 
 export type PreviewProductActions = {
   onBack: () => void;

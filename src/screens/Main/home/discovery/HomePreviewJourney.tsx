@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AccessibilityInfo, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PREVIEW_PRODUCTS, getPreviewProduct } from './previewCatalog';
@@ -12,11 +12,13 @@ import { PreviewDiscoveryScreen, PreviewLiveScreen, PreviewStoryScreen } from '.
 import {PreviewSellerChatScreen} from './PreviewSellerChatScreen';
 import { PreviewBackProvider } from './PreviewNavigationContext';
 import type { PreviewRoute } from './previewTypes';
+import {PreviewWishlistScreen} from './PreviewWishlistScreen';
 import type { HomeDesignPreviewModel } from './useHomeDesignPreview';
 
 export function HomePreviewModeBar({ model }: { model: HomeDesignPreviewModel }) {
   return <View style={s.mode} testID="home-preview-mode">
     <View style={s.modeLabel}><MaterialCommunityIcons name="palette-outline" size={13} color="#9C3888" /><Text style={s.modeText}>{model.enabled ? `Design preview · ${PREVIEW_PRODUCTS.length} sample products` : 'Explore the new shopping flow'}</Text></View>
+    {model.enabled?<Pressable accessibilityRole="button" accessibilityLabel="Open preview wishlists" testID="home-preview-wishlists" onPress={model.openWishlists} hitSlop={5} style={s.modeToggle}><MaterialCommunityIcons name="gift-outline" size={17} color="#BF008E"/></Pressable>:null}
     <Pressable accessibilityRole="button" testID="home-preview-toggle" onPress={model.toggleEnabled} hitSlop={6} style={s.modeToggle}><Text style={s.modeAction}>{model.enabled ? 'Exit preview' : 'Open preview'}</Text></Pressable>
   </View>;
 }
@@ -84,6 +86,7 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
     }
     case 'live': content = <PreviewLiveScreen productId={route.productId} onBack={model.pop} onProduct={model.openProduct} />; break;
     case 'story': content = <PreviewStoryScreen storyId={route.storyId} onBack={model.pop} onProduct={model.openProduct} />; break;
+    case 'wishlists': content=<PreviewWishlistScreen model={model} active={active}/>;break;
   }
   // Retain each native scroll view and draft while a child route covers it.
   const previewBehindPurchase = !active && model.routes.at(-1)?.type === 'purchase' && model.routes.at(-2)?.key === route.key;
@@ -93,12 +96,14 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
 
 function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {
   const [draft, setDraft] = useState('');
+  const insets=useSafeAreaInsets();
+  const productRoute=model.routes.at(-1)?.type==='product';
   if (!model.pendingFavorite) return null;
   const product = getPreviewProduct(model.pendingFavorite);
-  return <View testID="preview-favorite-collection-chooser" style={s.collectionLayer}>
+  return <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} testID="preview-favorite-collection-chooser" style={s.collectionLayer}>
     <Pressable accessibilityRole="button" accessibilityLabel="Keep product saved without assigning a collection"
       onPress={model.dismissFavoriteChooser} style={s.collectionBackdrop}/>
-    <View style={s.collectionSheet}>
+    <View style={[s.collectionSheet,productRoute&&s.collectionPopover,productRoute?{bottom:Math.max(insets.bottom,8)+75}:null]} accessibilityViewIsModal>
       <View style={s.collectionHeading}>
         <Text style={s.collectionTitle}>Saved to your finds</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Close collections" onPress={model.dismissFavoriteChooser} hitSlop={10}>
@@ -107,6 +112,7 @@ function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {
       </View>
       {product ? <Text numberOfLines={1} style={s.collectionProduct}>{product.title}</Text> : null}
       <Text style={s.collectionHint}>Add to a collection, or continue browsing.</Text>
+      <ScrollView style={{maxHeight:168}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       {model.collectionNames.map(name => <Pressable key={name} testID={'preview-collection-' + name}
         accessibilityRole="button" accessibilityLabel={'Save to collection ' + name}
         onPress={() => model.assignFavoriteCollection(name)} style={s.collectionRow}>
@@ -114,6 +120,7 @@ function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {
         <Text style={s.collectionName}>{name}</Text>
         <MaterialCommunityIcons name="chevron-right" size={17} color="#A98A9D"/>
       </Pressable>)}
+      </ScrollView>
       <View style={s.collectionNew}>
         <TextInput testID="preview-collection-name" accessibilityLabel="New collection name"
           value={draft} onChangeText={setDraft} maxLength={40} placeholder="New collection" placeholderTextColor="#8A7080"
@@ -125,8 +132,9 @@ function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {
           <Text style={s.collectionCreateLabel}>Save</Text>
         </Pressable>
       </View>
+      <Pressable accessibilityRole="button" onPress={model.openWishlists} style={s.manageWishes}><Text style={s.collectionName}>Manage wishlists</Text><MaterialCommunityIcons name="chevron-right" size={17} color="#A98A9D"/></Pressable>
     </View>
-  </View>;
+  </KeyboardAvoidingView>;
 }
 
 export function HomePreviewJourney({ model }: { model: HomeDesignPreviewModel }) {
@@ -159,6 +167,8 @@ const s = StyleSheet.create({
   collectionLayer: { ...StyleSheet.absoluteFill, zIndex: 110, justifyContent: 'flex-end' },
   collectionBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(28,18,27,.36)' },
   collectionSheet: {backgroundColor: '#FFF9FC', borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingHorizontal: 18, paddingTop: 17, paddingBottom: 30, gap: 10},
+  collectionPopover:{position:'absolute',left:14,width:'80%',maxWidth:290,borderRadius:12,paddingHorizontal:12,paddingTop:10,paddingBottom:10,backgroundColor:'#fff',borderWidth:.5,borderColor:'#EADBE6',elevation:5,shadowColor:'#382B37',shadowOpacity:.15,shadowRadius:10,shadowOffset:{width:0,height:3}},
+  manageWishes:{flexDirection:'row',alignItems:'center',paddingVertical:7},
   collectionHeading: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'},
   collectionTitle: {fontSize: 16, fontWeight: '600', color: '#382B37'},
   collectionProduct: {fontSize: 12, color: '#382B37'},
