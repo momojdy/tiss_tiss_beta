@@ -1585,7 +1585,7 @@ test('storefront route only replaces seller catalogue and has no backend depende
   assert.match(store, /tab\.key === 'message' \? openMessage\(\) : choosePane\(tab\.key\)/);
   assert.match(store, /onMessage\(item\.product\.id\)/);
   assert.match(store, /label: 'Messages', action: openMessage/);
-  assert.match(journey, /onCart=\{model\.openCart\} onMessage=\{model\.openChat\}/);
+  assert.match(journey, /onCart=\{model\.openCart\} onMessage=\{model\.openShopChat\}/);
   assert.match(store, /strokeWidth=\{1\.4\}/);
   assert.match(store, /backgroundColor: 'rgba\(255,255,255,0\.88\)'/);
   assert.match(store, /contentContainerStyle=\{\{paddingHorizontal: 6, paddingBottom: dockClearance\}\}/);
