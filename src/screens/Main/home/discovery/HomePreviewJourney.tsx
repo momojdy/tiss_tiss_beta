@@ -75,7 +75,11 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
       onQuickBuy={(id) => model.buy(id, model.selectionFor(id))} />; break;
     case 'chat': {
       const product = getPreviewProduct(route.productId);
-      if (product) content = <PreviewSellerChatScreen product={product} context={route.context ?? 'product'} onBack={model.pop} onShop={model.openShop} onProduct={model.openProduct} />;
+      if (product) content = <PreviewSellerChatScreen product={product} context={route.context ?? 'product'} active={active}
+        following={model.followedSellerIds.includes(product.sellerId)} session={model.chatSession}
+        onAction={model.updateChat} onGlobal={model.updateChatGlobal} onBack={model.pop}
+        onShop={model.openShopProducts} onProduct={model.openProduct}
+        selectionFor={model.selectionFor} onSelect={model.select} onBuy={model.buy} />;
       break;
     }
     case 'live': content = <PreviewLiveScreen productId={route.productId} onBack={model.pop} onProduct={model.openProduct} />; break;
