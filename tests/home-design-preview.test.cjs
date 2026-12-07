@@ -818,6 +818,7 @@ function controllerHarness(initialScope = 'account-a:PH') {
     },
     useRef: initial => { const key = cursor++; if (!(key in slots)) slots[key] = { current: initial }; return slots[key]; },
     useCallback: fn => fn,
+    useEffect: () => {}, // Reply timers are tested deterministically in previewSellerChatModel.
     useLayoutEffect: (effect, deps) => { const key = cursor++; if (!slots[key] || deps.some((value, index) => value !== slots[key][index])) { slots[key] = deps; pending.push(effect); } },
   };
   const mod = {exports: {}};
@@ -2147,7 +2148,9 @@ test('Taobao-inspired design retains separated saved collections and shop chat c
   assert.match(model, /const alreadySaved = favorites\.includes\(id\)/);
   assert.match(model, /assignFavoriteCollection/);
   assert.match(journey, /testID="preview-favorite-collection-chooser"/);
-  assert.match(chat, /context === 'product' \? <Pressable/);
+  assert.match(chat, /useState\(context === 'product'\)/);
+  assert.match(chat, /pending&&regular&&viewState==='ready'/);
+  assert.match(journey, /onShop=\{model\.openShopProducts\} onProduct=\{model\.openProduct\}/);
   assert.match(chat, /context === 'shop' \? 'SHOP SUPPORT'/);
   assert.match(journey, /onMessage=\{model\.openShopChat\}/);
 });
@@ -2236,4 +2239,111 @@ test('group-buy wallet requirement uses red only for the icon and retains muted 
  assert.match(row,/Wantiss wallet funds required/);
  assert.match(source,/walletOnly: \{[^}]*color: colors\.muted/);
  assert.match(row,/width=\{13\} height=\{13\}[^>]*strokeWidth=\{1\.4\}/);
+});
+
+test('seller chat preview requires explicit context submission and keeps replies deterministic', () => {
+  const m = load('previewSellerChatModel');
+  let session = m.createPreviewChatSession();
+  const item = products[0], id = item.sellerId;
+  assert.equal(m.getPreviewChatThread(session,id).messages.length,0);
+  assert.equal(m.nextPreviewChatReply(session),null);
+  session = m.updatePreviewChatSession(session,id,{type:'sendProduct',productId:item.id,now:1000});
+  assert.equal(m.getPreviewChatThread(session,id).messages.length,1);
+  assert.equal(m.nextPreviewChatReply(session),1700);
+  assert.equal(m.advancePreviewChatReplies(session,1699),session);
+  session = m.advancePreviewChatReplies(session,1700);
+  assert.equal(m.getPreviewChatThread(session,id).unread,1);
+  session = m.advancePreviewChatReplies(session,3100);
+  assert.equal(m.getPreviewChatThread(session,id).unread,2);
+  session = m.advancePreviewChatReplies(session,11600);
+  assert.equal(m.getPreviewChatThread(session,id).unread,3);
+  assert.equal(m.getPreviewChatThread(session,id).messages.length,4);
+  assert.equal(m.nextPreviewChatReply(session),null);
+  session = m.updatePreviewChatSession(session,id,{type:'read'});
+  assert.equal(m.getPreviewChatThread(session,id).unread,0);
+  assert.deepEqual(m.getPreviewChatThread(session,id).messages.map(message=>message.id),[1,2,3,4]);
+});
+
+test('seller chat draft, preferences, blocking, clearing and category settings are isolated', () => {
+  const m=load('previewSellerChatModel');
+  let session=m.createPreviewChatSession();
+  const id='sample-seller-a', other='sample-seller-b';
+  const act=(sellerId,action)=>{session=m.updatePreviewChatSession(session,sellerId,action);};
+  act(id,{type:'draft',value:'Hello'});
+  assert.equal(m.getPreviewChatThread(session,other).draft,'');
+  act(id,{type:'sendText',value:'Hello',now:1000});
+  act(id,{type:'sendText',value:'Hello',now:1000});
+  assert.equal(m.getPreviewChatThread(session,id).messages.length,1);
+  assert.equal(m.getPreviewChatThread(session,id).draft,'');
+  act(id,{type:'toggle',key:'pinned'});
+  act(id,{type:'toggle',key:'muted'});
+  act(id,{type:'toggle',key:'marketing'});
+  assert.equal(m.previewCategoryEnabled(session,id,'marketing'),false);
+  assert.equal(m.previewCategoryEnabled(session,other,'marketing'),true);
+  session=m.updatePreviewChatGlobal(session,{type:'toggle',key:'orders'});
+  assert.equal(m.previewCategoryEnabled(session,other,'orders'),false);
+  assert.equal(m.getPreviewChatThread(session,id).orders,true);
+  session=m.updatePreviewChatGlobal(session,{type:'toggle',key:'orders'});
+  assert.equal(m.previewCategoryEnabled(session,other,'orders'),true);
+  act(id,{type:'toggle',key:'blocked'});
+  assert.deepEqual(m.previewBlockedSellers(session),[id]);
+  assert.equal(m.nextPreviewChatReply(session),null);
+  act(id,{type:'sendSample',value:'Blocked example',now:2000});
+  assert.equal(m.getPreviewChatThread(session,id).messages.length,1);
+  act(id,{type:'toggle',key:'blocked'});
+  assert.deepEqual(m.previewBlockedSellers(session),[]);
+  act(id,{type:'clear'});
+  assert.deepEqual(m.getPreviewChatThread(session,id).messages,[]);
+  assert.equal(m.getPreviewChatThread(session,id).pinned,true);
+  assert.equal(m.getPreviewChatThread(session,id).muted,true);
+  assert.equal(m.getPreviewChatThread(session,id).sequence,1);
+  session=m.updatePreviewChatGlobal(session,{type:'acknowledge'});
+  assert.equal(session.announcementSeen,true);
+  assert.equal(m.createPreviewChatSession().announcementSeen,false);
+});
+
+test('existing preview route stack retains seller chat across catalogue and purchase and resets it on scope change', () => {
+  const m=load('previewSellerChatModel');
+  const host=controllerHarness();
+  let model=host.render();
+  const item=products[0], id=item.sellerId;
+  model.openProduct(item.id); model=host.render();
+  const productKey=model.routes.at(-1).key;
+  model.openChat(item.id); model=host.render();
+  const chatKey=model.routes.at(-1).key;
+  model.updateChat(id,{type:'draft',value:'Keep this draft'}); model=host.render();
+  model.openShopProducts(id); model=host.render();
+  assert.equal(model.routes.at(-1).shopPane,'catalog');
+  model.pop(); model=host.render();
+  assert.equal(model.routes.at(-1).key,chatKey);
+  assert.equal(m.getPreviewChatThread(model.chatSession,id).draft,'Keep this draft');
+  model.buy(item.id,model.selectionFor(item.id)); model=host.render();
+  assert.equal(model.routes.at(-1).type,'purchase');
+  model.pop(); model=host.render();
+  assert.equal(model.routes.at(-1).key,chatKey);
+  model.pop(); model=host.render();
+  assert.equal(model.routes.at(-1).key,productKey);
+  model.openShopChat(id); model=host.render();
+  assert.equal(model.routes.at(-1).context,'shop');
+  assert.equal(m.getPreviewChatThread(model.chatSession,id).draft,'Keep this draft');
+  model=host.render('account-b:HT');
+  assert.equal(model.routes.length,0);
+  assert.equal(m.getPreviewChatThread(model.chatSession,id).draft,'');
+});
+
+test('recording-specific chat destinations and actions stay local', () => {
+  const chat=fs.readFileSync(path.join(directory,'PreviewSellerChatScreen.tsx'),'utf8');
+  const settings=fs.readFileSync(path.join(directory,'PreviewSellerChatSettings.tsx'),'utf8');
+  for(const action of ['camera','album','orders','products','priceProtection','ticket','payment','files','location','profile']){
+    assert.ok(chat.includes("page:'"+action+"'"),action);
+  }
+  for(const screen of ['info','impression','rating','card','global','blacklist','shopOrders','shopMarketing','search']){
+    assert.ok(settings.includes("case '"+screen+"'"),screen);
+  }
+  assert.match(chat,/pagingEnabled/);
+  assert.match(chat,/usePreviewOverlayBack\(handleBack\)/);
+  assert.match(chat,/onShop\(product\.sellerId\)/);
+  assert.match(chat,/preview-chat-option-sheet/);
+  assert.match(settings,/wantiss-preview:shop:/);
+  assert.doesNotMatch(chat+settings,/\bsupabase\s*\.|\bfetch\s*\(|\bAsyncStorage\b/);
 });
