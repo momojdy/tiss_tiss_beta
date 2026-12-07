@@ -7,6 +7,7 @@ import { PreviewProductScreen } from './PreviewProductScreen';
 import { PreviewCatalogScreen, PreviewSearchScreen } from './PreviewBrowseScreens';
 import { PreviewStorefrontScreen } from './PreviewStorefrontScreen';
 import { PreviewCartScreen, PreviewCheckoutScreen } from './PreviewCommerceScreens';
+import {PreviewPurchasePreparation} from './PreviewPurchasePreparation';
 import { PreviewDiscoveryScreen, PreviewLiveScreen, PreviewStoryScreen } from './PreviewMediaScreens';
 import {PreviewSellerChatScreen} from './PreviewSellerChatScreen';
 import { PreviewBackProvider } from './PreviewNavigationContext';
@@ -56,6 +57,13 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
       : <PreviewCatalogScreen title={route.title} category={route.category} query={route.query} favorites={model.favorites}
       onProduct={model.compareOffers} onToggleFavorite={model.toggleFavorite} onBack={model.pop} />; break;
     case 'cart': content = <PreviewCartScreen lines={model.cart} onQuantity={model.quantity} onRemove={model.remove} onCheckout={model.checkout} onProduct={model.openProduct} onBack={model.pop} />; break;
+    case 'purchase': {
+      const product = getPreviewProduct(route.productId);
+      if (product) content = <PreviewPurchasePreparation product={product} selection={route.selection}
+        delivery={model.deliveryFor(product.id)} onDelivery={value => model.confirmDelivery(product.id, value)}
+        onBack={model.pop} onContinue={selected => model.confirmPurchase(product.id, selected)}/>;
+      break;
+    }
     case 'checkout': content = <PreviewCheckoutScreen lines={route.lines} onBack={model.pop} onFinish={model.finish} />; break;
     case 'discovery': content = <PreviewDiscoveryScreen initialProductId={route.productId} mode={route.mode ?? 'showcase'} screenActive={active} favorites={model.favorites} followedSellerIds={model.followedSellerIds}
       onBack={model.pop} onProduct={model.openProduct} onGroupBuy={model.openGroupProduct} onShop={model.openShop} onCart={model.openCart} cartCount={model.cartCount} onToggleFavorite={model.toggleFavorite}
@@ -72,7 +80,8 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
     case 'story': content = <PreviewStoryScreen storyId={route.storyId} onBack={model.pop} onProduct={model.openProduct} />; break;
   }
   // Retain each native scroll view and draft while a child route covers it.
-  return <PreviewBackProvider register={registerBack}><View pointerEvents={active ? 'auto' : 'none'} aria-hidden={!active} accessibilityElementsHidden={!active} importantForAccessibility={active ? 'auto' : 'no-hide-descendants'} style={[StyleSheet.absoluteFill, { opacity: active ? 1 : 0 }]}>{content}</View></PreviewBackProvider>;
+  const previewBehindPurchase = !active && model.routes.at(-1)?.type === 'purchase' && model.routes.at(-2)?.key === route.key;
+  return <PreviewBackProvider register={registerBack}><View pointerEvents={active ? 'auto' : 'none'} aria-hidden={!active} accessibilityElementsHidden={!active} importantForAccessibility={active ? 'auto' : 'no-hide-descendants'} style={[StyleSheet.absoluteFill, { opacity: active || previewBehindPurchase ? 1 : 0 }]}>{content}</View></PreviewBackProvider>;
 }
 
 
