@@ -1,6 +1,7 @@
 import React, {useMemo, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
+import Svg, {Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {PREVIEW_PRODUCTS, getPreviewBaseProductId, getPreviewSellerOffers} from './previewCatalog';
 import {PreviewImage} from './PreviewPrimitives';
@@ -95,7 +96,18 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
       {gallery ? <View style={s.gallerySort}>
         <Pressable testID="preview-gallery-sort-match" accessibilityRole="button" accessibilityState={{selected: sort === 'match'}} onPress={() => setSort('match')} style={s.gallerySortButton}><Text style={[s.tabText, sort === 'match' && s.tabTextActive]}>Best match</Text></Pressable>
         <Pressable testID="preview-gallery-sort-popular" accessibilityRole="button" accessibilityState={{selected: sort === 'popular'}} onPress={() => setSort('popular')} style={s.gallerySortButton}><Text style={[s.tabText, sort === 'popular' && s.tabTextActive]}>Popular</Text></Pressable>
-        <Pressable testID="preview-gallery-sort-price" accessibilityRole="button" accessibilityLabel="Sort by price" accessibilityState={{selected: sort === 'priceLow' || sort === 'priceHigh'}} onPress={() => setSort(current => current === 'priceLow' ? 'priceHigh' : 'priceLow')} style={s.gallerySortButton}><Text style={[s.tabText, (sort === 'priceLow' || sort === 'priceHigh') && s.tabTextActive]}>Price {sort === 'priceLow' ? '↑' : sort === 'priceHigh' ? '↓' : '↕'}</Text></Pressable>
+        <Pressable testID="preview-gallery-sort-price" accessibilityRole="button"
+          accessibilityLabel={sort === 'priceLow' ? 'Price: low to high. Switch to high to low' : sort === 'priceHigh' ? 'Price: high to low. Switch to low to high' : 'Sort by price: low to high'}
+          accessibilityState={{selected: sort === 'priceLow' || sort === 'priceHigh'}}
+          onPress={() => setSort(current => current === 'priceLow' ? 'priceHigh' : 'priceLow')}
+          style={[s.gallerySortButton, s.galleryPriceSort]}>
+          <Text style={[s.tabText, (sort === 'priceLow' || sort === 'priceHigh') && s.tabTextActive]}>Price</Text>
+          <Svg width={11} height={14} viewBox="0 0 12 16" fill="none" strokeWidth={1.4}
+            strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Path d="M2 6 6 2 10 6" stroke={sort === 'priceLow' ? '#BF008E' : '#766577'}/>
+            <Path d="M2 10 6 14 10 10" stroke={sort === 'priceHigh' ? '#BF008E' : '#766577'}/>
+          </Svg>
+        </Pressable>
       </View> : null}
       <ScrollView testID={gallery ? "preview-gallery-similar-results" : "preview-screenshot-results"} style={s.scroll} contentContainerStyle={[s.grid, gallery && s.galleryGrid]}
         nestedScrollEnabled showsVerticalScrollIndicator={false}>
@@ -130,6 +142,7 @@ const s = StyleSheet.create({
   gallerySourceNote: {fontSize: 10, lineHeight: 14, color: '#766577', paddingHorizontal: 14, marginBottom: 9},
   gallerySort: {flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 13, gap: 16, paddingBottom: 6},
   gallerySortButton: {minHeight: 32, justifyContent: 'center'},
+  galleryPriceSort: {flexDirection: 'row', alignItems: 'center', gap: 4},
   galleryGrid: {rowGap: 10, paddingHorizontal: 8},
   galleryCard: {borderRadius: 5},
   galleryEmpty: {fontSize: 12, color: '#766577', textAlign: 'center', width: '100%', paddingVertical: 30},

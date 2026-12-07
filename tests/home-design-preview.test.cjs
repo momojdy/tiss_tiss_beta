@@ -1260,3 +1260,16 @@ test('delivery uses the existing green palette and keeps its compact geometry', 
   assert.match(pdp, /testID="preview-product-delivery-shipping"[\s\S]*?styles\.rowDetail, styles\.deliveryGreen/);
   assert.match(pdp, /deliveryRow: \{ paddingHorizontal: 16, paddingVertical: 7, minHeight: 49/);
 });
+
+
+test('gallery price sort uses thin vector chevrons rather than emoji glyphs', () => {
+  const sheet = fs.readFileSync(path.join(directory, 'PreviewScreenshotSearchSheet.tsx'), 'utf8');
+  const control = sheet.split('testID="preview-gallery-sort-price"')[1].split('</Pressable>')[0];
+  assert.match(control, />Price<\/Text>/);
+  assert.doesNotMatch(control, /[\u2191\u2193\u2195\uFE0F]/);
+  assert.match(control, /<Svg width=\{11\} height=\{14\}/);
+  assert.match(control, /strokeWidth=\{1\.4\}/);
+  assert.match(control, /stroke=\{sort === 'priceLow' \? '#BF008E' : '#766577'\}/);
+  assert.match(control, /stroke=\{sort === 'priceHigh' \? '#BF008E' : '#766577'\}/);
+  assert.match(control, /setSort\(current => current === 'priceLow' \? 'priceHigh' : 'priceLow'\)/);
+});
