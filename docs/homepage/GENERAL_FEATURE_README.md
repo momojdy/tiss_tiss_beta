@@ -452,3 +452,15 @@ See [Wishlists production contract](WISHLISTS_README.md). The existing saved-pro
 - Seller chat and its merchant-information screens now use the canonical dot sizes rather than a stock equal-dot ellipsis. Preserve the existing conversation-information action, long-press preview-state access and contextual merchant overflow actions. The shop shortcut uses the approved storefront drawing at 22dp with a 1.25 stroke, rounded caps/joins and no fill.
 - The product purchase dock and reused disclosure purchase dock now display **Shop | Save/Saved | Message** before Add to cart and Buy now. Message opens the existing seller conversation for the exact product, not the old support sheet. Retain the approved thin chat-bubble icon, dock dimensions, colors, typography, purchase buttons and selected states. A covered disclosure remains mounted so Back can restore it. Other support entry points are unchanged.
 - Design preview only. No backend, Supabase, dependencies or deployment changes. Native visual verification remains outstanding.
+
+
+### Review & buyer Q&A presentation lock — 2026-12-08
+
+Founder correction to WT-TAOBAO-001; the founder's requested Wantiss styling takes precedence over literal Taobao visuals.
+
+- `PreviewProductDisclosureSheet.tsx`: remove the review search input and independent right-side floating Ask buyers button. Retain the contextual, dismissible question banner above the purchase dock and the in-list question entry. Do not reintroduce either removed control without founder approval.
+- Keep the advanced review filter trigger at 32 × 32 logical units, matching the compact chip rail, with a 17 × 17 unfilled SVG funnel at 1.4 stroke width. Active filters tint the icon; selected count remains in its accessibility label rather than enlarging the button.
+- `PreviewReviewCommunity.tsx`: match the existing Saved and Notifications header geometry on all new full-page buyer Q&A, personal activity, question details and community rules screens: 100 logical-unit header, 18 horizontal inset, 12 bottom inset, 38 × 38 back control with 8-unit right spacing, 19-point semibold title. No additional top safe-area inset on the 100-unit full-page header. Reuse the asymmetric Quick Menu dot sizes and thin 1.4-stroke header icons. Bottom-sheet titles remain compact, not full-page headers.
+- Ask your own question and Contact shop share a compact row of 32-unit minimum-height controls; the Ask buyers Add to cart label is white. Preserve existing purchase action wiring, product navigation and all unrelated UI.
+- Targeted source regression assertions in `tests/home-design-preview.test.cjs` enforce these decisions and preserve review navigation. Six focused source-contract tests were evaluated successfully against the fetched source. Full installed-app lint, typecheck and physical-device visual acceptance were not executed; do not claim native pixel parity yet.
+- No backend, Supabase, dependency, deployment or unrelated feature changes authorized by this correction.
