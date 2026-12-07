@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AccessibilityInfo, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PREVIEW_PRODUCTS, getPreviewProduct } from './previewCatalog';
@@ -75,6 +75,45 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
   return <PreviewBackProvider register={registerBack}><View pointerEvents={active ? 'auto' : 'none'} aria-hidden={!active} accessibilityElementsHidden={!active} importantForAccessibility={active ? 'auto' : 'no-hide-descendants'} style={[StyleSheet.absoluteFill, { opacity: active ? 1 : 0 }]}>{content}</View></PreviewBackProvider>;
 }
 
+
+function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {
+  const [draft, setDraft] = useState('');
+  if (!model.pendingFavorite) return null;
+  const product = getPreviewProduct(model.pendingFavorite);
+  return <View testID="preview-favorite-collection-chooser" style={s.collectionLayer}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Keep product saved without assigning a collection"
+      onPress={model.dismissFavoriteChooser} style={s.collectionBackdrop}/>
+    <View style={s.collectionSheet}>
+      <View style={s.collectionHeading}>
+        <Text style={s.collectionTitle}>Saved to your finds</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Close collections" onPress={model.dismissFavoriteChooser} hitSlop={10}>
+          <MaterialCommunityIcons name="close" size={20} color="#382B37"/>
+        </Pressable>
+      </View>
+      {product ? <Text numberOfLines={1} style={s.collectionProduct}>{product.title}</Text> : null}
+      <Text style={s.collectionHint}>Add to a collection, or continue browsing.</Text>
+      {model.collectionNames.map(name => <Pressable key={name} testID={'preview-collection-' + name}
+        accessibilityRole="button" accessibilityLabel={'Save to collection ' + name}
+        onPress={() => model.assignFavoriteCollection(name)} style={s.collectionRow}>
+        <MaterialCommunityIcons name="folder-heart-outline" size={18} color="#BF008E"/>
+        <Text style={s.collectionName}>{name}</Text>
+        <MaterialCommunityIcons name="chevron-right" size={17} color="#A98A9D"/>
+      </Pressable>)}
+      <View style={s.collectionNew}>
+        <TextInput testID="preview-collection-name" accessibilityLabel="New collection name"
+          value={draft} onChangeText={setDraft} maxLength={40} placeholder="New collection" placeholderTextColor="#8A7080"
+          returnKeyType="done" onSubmitEditing={() => { if (draft.trim()) model.assignFavoriteCollection(draft); }}
+          style={s.collectionInput}/>
+        <Pressable testID="preview-collection-create" accessibilityRole="button"
+          accessibilityState={{disabled: !draft.trim()}} disabled={!draft.trim()}
+          onPress={() => model.assignFavoriteCollection(draft)} style={s.collectionCreate}>
+          <Text style={s.collectionCreateLabel}>Save</Text>
+        </Pressable>
+      </View>
+    </View>
+  </View>;
+}
+
 export function HomePreviewJourney({ model }: { model: HomeDesignPreviewModel }) {
   const [reducedMotion, setReducedMotion] = useState(false);
   useEffect(() => {
@@ -86,10 +125,14 @@ export function HomePreviewJourney({ model }: { model: HomeDesignPreviewModel })
   const open = model.routes.length > 0;
   return <>
     {!open ? <PreviewToast model={model} /> : null}
+    <Modal transparent visible={!open && !!model.pendingFavorite} animationType={reducedMotion ? 'none' : 'fade'} statusBarTranslucent onRequestClose={model.dismissFavoriteChooser}>
+      <PreviewFavoriteChooser model={model}/>
+    </Modal>
     <Modal visible={open} animationType={reducedMotion ? 'none' : 'slide'} presentationStyle="fullScreen" statusBarTranslucent onRequestClose={model.back}>
       <View style={s.stage} testID="home-preview-journey">
         {model.routes.map((route, index) => <Scene key={route.key} route={route} active={index === model.routes.length - 1} model={model} />)}
         <PreviewToast model={model} />
+        {model.pendingFavorite ? <PreviewFavoriteChooser model={model}/> : null}
       </View>
     </Modal>
   </>;
@@ -97,6 +140,21 @@ export function HomePreviewJourney({ model }: { model: HomeDesignPreviewModel })
 
 const s = StyleSheet.create({
   stage: { flex: 1, backgroundColor: '#fff' },
+
+  collectionLayer: { ...StyleSheet.absoluteFill, zIndex: 110, justifyContent: 'flex-end' },
+  collectionBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(28,18,27,.36)' },
+  collectionSheet: {backgroundColor: '#FFF9FC', borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingHorizontal: 18, paddingTop: 17, paddingBottom: 30, gap: 10},
+  collectionHeading: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'},
+  collectionTitle: {fontSize: 16, fontWeight: '600', color: '#382B37'},
+  collectionProduct: {fontSize: 12, color: '#382B37'},
+  collectionHint: {fontSize: 11, color: '#806A7A'},
+  collectionRow: {minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#EADBE6'},
+  collectionName: {flex: 1, color: '#382B37', fontSize: 13},
+  collectionNew: {flexDirection: 'row', alignItems: 'center', gap: 8},
+  collectionInput: {flex: 1, minHeight: 42, paddingHorizontal: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: '#EADBE6', borderRadius: 9, color: '#382B37'},
+  collectionCreate: {minHeight: 42, paddingHorizontal: 15, backgroundColor: '#BF008E', borderRadius: 9, justifyContent: 'center'},
+  collectionCreateLabel: {color: '#fff', fontSize: 12, fontWeight: '600'},
+
   mode: { minHeight: 28, marginHorizontal: 13, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 6 },
   modeLabel: { flexDirection: 'row', gap: 5, alignItems: 'center', flexShrink: 1 },
   modeText: { color: '#8A6B81', fontSize: 10, flexShrink: 1 }, modeToggle: { minHeight: 32, justifyContent: 'center', paddingLeft: 5 },
