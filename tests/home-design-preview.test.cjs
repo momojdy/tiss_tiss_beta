@@ -1762,68 +1762,61 @@ test('store category tap locks highlight and header through forward, reverse and
   assert.equal(motion.selected, 'Footwear');
 });
 
-test('store category scroll uses one target, stable viewport and drag takeover', () => {
+test('store category rail uses one measured native command and keeps manual scroll independent', () => {
   const screen = fs.readFileSync(path.join(directory, 'PreviewStorefrontScreen.tsx'), 'utf8');
   assert.match(screen, /onPress=\{\(\) => scrollToCategory\(section\.title\)\}/);
   assert.match(screen, /categoryScrollStep\(previous, y, categoryNames, offsets\.current, null, IDENTITY_HEIGHT\)/);
-  assert.match(screen, /categoryTap\.start\(categoryMotion\.current\.y, destination/);
-  assert.match(screen, /view\.scrollTo\(\{y, animated: false\}\)/);
-  assert.match(screen, /if \(categoryTarget\.current !== null\)/);
-  assert.match(screen, /Math\.abs\(y - categoryArrival\.current\) <= 1/);
+  assert.match(screen, /categoryRail\.flush\(offsets\.current, viewport, content, reducedMotion/);
+  assert.match(screen, /categoryRef\.current\?\.scrollTo\(\{y, animated\}\)/);
+  assert.match(screen, /if \(categoryRail\.observe\(y, Platform\.OS === 'web'\)\)/);
   assert.match(screen, /onScrollBeginDrag=\{beginCategoryDrag\}/);
   assert.match(screen, /releaseCategoryTarget\(y\)/);
+  assert.match(screen, /onContentSizeChange=\{\(_width, height\)/);
   assert.match(screen, /storeHeight - insets\.top - TOP_HEIGHT - INNER_TABS_HEIGHT/);
-  assert.match(screen, /pendingCategory\.current === section\.title/);
-  assert.doesNotMatch(screen, /setCategoryViewport|settleCategoryAfterScroll|categoryTimer/);
+  assert.match(screen, /if \(categoryLayoutQuery\.current !== query\) return/);
+  assert.doesNotMatch(screen, /categoryTap\.start|createCategoryTapDriver|absoluteFillObject/);
 });
 
-test('category rail tap driver is monotonic, exact, interruptible and never leaves a stale frame', () => {
-  const {createCategoryTapDriver} = load('previewStorefrontModel');
-  let id = 0, time = 0;
-  const frames = new Map();
-  const driver = createCategoryTapDriver(callback => {frames.set(++id, callback); return id;}, key => frames.delete(key));
-  const tick = (dt = 16) => {
-    time += dt;
-    const work = [...frames.values()];
-    frames.clear();
-    work.forEach(callback => callback(time));
-    assert.ok(frames.size <= 1, 'one animation owner');
-  };
-  const finish = () => {for (let i = 0; frames.size && i < 100; i++) tick(); assert.equal(frames.size, 0);};
-  let positions = [];
-  const write = y => positions.push(y);
-  driver.start(0, 150, write);
-  assert.equal(driver.isRunning(), true);
-  finish();
-  assert.equal(positions.at(-1), 150);
-  assert.ok(positions.length > 5);
-  assert.ok(positions.every((y, i) => y >= 0 && y <= 150 && (!i || y >= positions[i-1])));
-  positions = [];
-  driver.start(150, 430, write);
-  tick(); tick(); tick();
-  const interruptedAt = positions.at(-1);
-  const stale = [...frames.values()][0];
-  positions = [];
-  driver.start(interruptedAt, 0, write);
-  stale(time + 16);
-  assert.equal(positions.length, 0, 'canceled callback has no effect');
-  finish();
-  assert.equal(positions.at(-1), 0);
-  assert.ok(positions.every((y, i) => y >= 0 && y <= interruptedAt && (!i || y <= positions[i-1])));
-  positions = [];
-  driver.start(0, 700, write);
-  tick(); tick();
-  driver.stop();
-  const count = positions.length;
-  tick();
-  assert.equal(positions.length, count);
-  assert.equal(driver.isRunning(), false);
-  driver.start(0, 700, write, true);
-  assert.equal(positions.at(-1), 700);
-  assert.equal(frames.size, 0);
-  driver.start(700, 700, write);
-  assert.equal(positions.at(-1), 700);
-  assert.equal(frames.size, 0);
+test('category native driver waits for geometry, issues one command per tap and yields to drag', () => {
+  const {categoryTapDestination, createCategoryRailController} = load('previewStorefrontModel');
+  const offsets = {Footwear:0,Bags:150,Accessories:430,Clothing:700};
+  assert.equal(categoryTapDestination(undefined,500,1200),null);
+  assert.equal(categoryTapDestination(700,500,1198),null);
+  assert.equal(categoryTapDestination(700,500,1199.5),699.5);
+  assert.equal(categoryTapDestination(700,500,1200),700);
+  const calls = [];
+  const rail = createCategoryRailController((y, animated) => calls.push({y,animated}));
+  rail.select('Bags');
+  assert.equal(rail.flush({},0,0),false);
+  assert.equal(calls.length,0);
+  assert.equal(rail.flush(offsets,500,1200),true);
+  for(const y of [0,10,40,100,150]) {
+    assert.equal(rail.observe(y),true);
+    assert.equal(rail.flush(offsets,500,1200),false);
+  }
+  assert.deepEqual(calls,[{y:150,animated:true}]);
+  rail.select('Clothing');
+  assert.equal(rail.flush(offsets,500,1198),false);
+  assert.equal(rail.flush(offsets,500,1200),true);
+  rail.observe(240);
+  rail.select('Footwear');
+  assert.equal(rail.flush(offsets,500,1200),true);
+  rail.observe(90);
+  rail.interrupt(80);
+  assert.equal(rail.hasTarget(),false);
+  assert.equal(rail.observe(120),false);
+  assert.deepEqual(calls,[{y:150,animated:true},{y:700,animated:true},{y:0,animated:true}]);
+  rail.select('Accessories');
+  rail.flush(offsets,500,1200);
+  rail.observe(160);
+  rail.interrupt(160,true);
+  assert.deepEqual(calls.at(-1),{y:160,animated:false});
+  rail.select('Footwear');
+  rail.flush(offsets,500,1200,true,true);
+  assert.deepEqual(calls.at(-1),{y:0,animated:false});
+  assert.equal(rail.observe(0,true),true);
+  assert.equal(rail.hasTarget(),false);
+  assert.equal(rail.observe(20,true),false);
 });
 
 test('new arrivals dates remain merchant-scoped across month/year boundaries and rapid date changes', () => {
@@ -1968,7 +1961,7 @@ test('floating product and disclosure docks leave transparent surroundings and m
 });
 
 
-test('product attributes and highlights use catalogue information and share the information sheet', () => {
+test('catalogue attributes remain available in product details; Highlights opens information sheet', () => {
   const model=load('previewProductEnrichment');
   const pdp=fs.readFileSync(path.join(directory,'PreviewProductScreen.tsx'),'utf8');
   const sections=fs.readFileSync(path.join(directory,'PreviewProductEnrichedSections.tsx'),'utf8');
@@ -1979,7 +1972,7 @@ test('product attributes and highlights use catalogue information and share the 
     assert.equal(model.previewHighlights(product),product.description.trim());
     assert.equal(model.previewSuggestedQuestions(product).length,3);
   }
-  assert.match(pdp, /<PreviewProductAttributes product=\{product\} onOpen=\{\(\)=>setSheet\('attributes'\)\}/);
+  assert.doesNotMatch(pdp, /<PreviewProductAttributes/);
   assert.match(pdp, /<PreviewProductHighlights product=\{product\} onOpen=\{\(\)=>setSheet\('attributes'\)\}/);
   assert.match(sections, /testID="preview-product-attribute-summary"/);
   assert.match(sections, /testID="preview-product-highlights-more"/);
@@ -2057,7 +2050,7 @@ test('seller recommendations have local group eligibility, new arrivals and sepa
   assert.match(pdp,/credibility\.followers\.toLocaleString/);
 });
 
-test('full-width details, price explanation, return top and loading surfaces preserve layout', () => {
+test('full-width details, return top and loading surfaces preserve layout without price explanation', () => {
   const pdp=fs.readFileSync(path.join(directory,'PreviewProductScreen.tsx'),'utf8');
   const sections=fs.readFileSync(path.join(directory,'PreviewProductEnrichedSections.tsx'),'utf8');
   const primitives=fs.readFileSync(path.join(directory,'PreviewPrimitives.tsx'),'utf8');
@@ -2066,8 +2059,7 @@ test('full-width details, price explanation, return top and loading surfaces pre
   assert.match(sections,/Image\.resolveAssetSource\(source\)/);
   assert.match(sections,/width:'100%',aspectRatio:ratio/);
   assert.match(sections,/detailImages:\{marginHorizontal:-16/);
-  assert.match(sections,/testID="preview-product-price-explanation"/);
-  assert.match(sections,/accessibilityState=\{\{expanded\}\}/);
+  assert.doesNotMatch(pdp, /<PreviewPriceExplanation|preview-product-price-explanation/);
   assert.match(pdp,/showReturnTop && !overlayOpen && active/);
   assert.match(pdp,/onPress=\{\(\)=>jumpToSection\('product'\)\}/);
   assert.match(pdp,/offset>heroHeight\+240/);
@@ -2100,4 +2092,23 @@ test('group preview shows at most the latest three participant names and matchin
       assert.deepEqual(policy.previewLatestGroupParticipants(unsorted),policy.previewLatestGroupParticipants(group));
     }
   }
+});
+
+test('founder product cleanup retains selection, highlights, offers and group behavior', () => {
+  const group = fs.readFileSync(path.join(directory, 'PreviewWalletGroupBuy.tsx'), 'utf8');
+  const product = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const names = group.slice(group.indexOf('function GroupParticipantNames'),group.indexOf('const GROUP_ROW_HEIGHT'));
+  assert.match(names, /const label = names\.join\(', '\)/);
+  assert.match(names, /numberOfLines=\{1\}/);
+  assert.match(names, /horizontal scrollEnabled=\{false\}/);
+  assert.match(names, /natural > available \+ 1/);
+  assert.match(names, /<LinearGradient/);
+  assert.match(names, /accessibilityLabel=\{label\}/);
+  assert.match(group, /<GroupParticipantNames names=\{participants\.map\(member=>member\.name\)\}/);
+  assert.doesNotMatch(group, /participants\.map\(member=><Text/);
+  assert.match(product, /Your selection[\s\S]*?<\/Pressable>\s*<PreviewProductHighlights/);
+  assert.doesNotMatch(product, /<PreviewProductAttributes|<PreviewPriceExplanation/);
+  assert.match(product, /<PreviewProductDetailImages product=\{product\}/);
+  assert.match(product, /preview-product-shop-voucher/);
+  assert.match(group, /checkPreviewWalletGroupEligibility/);
 });

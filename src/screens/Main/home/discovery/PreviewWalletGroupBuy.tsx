@@ -1,6 +1,7 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {AccessibilityInfo, AppState, Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
+import {LinearGradient} from 'expo-linear-gradient';
 import Svg, {Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {supabase} from '../../../../lib/supabase';
@@ -57,6 +58,28 @@ function PreviewGroupAvatar({groupIndex, personIndex, photoIndex}: {groupIndex: 
   return <View testID={'preview-wallet-group-avatar-' + groupIndex + '-' + personIndex}
     style={[s.avatar, personIndex > 0 && s.avatarOverlap]}>
     {photoIndex<0?<Text style={s.youAvatar}>Y</Text>:<PreviewImage source={photo} contentFit="cover" style={s.avatarPhoto}/>}
+  </View>;
+}
+
+/** Single clipped line with a measured, short fade; no vertical stacking. */
+function GroupParticipantNames({names}: {names: readonly string[]}) {
+  const label = names.join(', ');
+  const [available, setAvailable] = useState(0);
+  const [natural, setNatural] = useState(0);
+  const overflow = available > 0 && natural > available + 1;
+  return <View testID="preview-wallet-group-names" style={s.groupNames} accessible accessibilityLabel={label}
+    onLayout={event => setAvailable(event.nativeEvent.layout.width)}>
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <ScrollView horizontal scrollEnabled={false} showsHorizontalScrollIndicator={false}
+        bounces={false} overScrollMode="never" automaticallyAdjustContentInsets={false}
+        style={s.groupNameLine} contentContainerStyle={s.groupNameContent}
+        onContentSizeChange={width => setNatural(width)}>
+        <Text numberOfLines={1} maxFontSizeMultiplier={1.1} style={[s.groupTitle, names.length > 1 && s.compactGroupName]}>{label}</Text>
+      </ScrollView>
+    </View>
+    {overflow ? <LinearGradient testID="preview-wallet-group-name-fade" pointerEvents="none"
+      colors={['rgba(255,255,255,0)', colors.surface]} start={{x:0,y:.5}} end={{x:1,y:.5}}
+      style={[s.groupNameFade, {width: Math.min(14, available / 3)}]}/> : null}
   </View>;
 }
 
@@ -164,9 +187,7 @@ export function PreviewWalletGroupSection({product, offer, active, joinedGroupId
               <View style={s.avatarRail}>
                 {participants.map((member,personIndex)=><PreviewGroupAvatar key={member.id} groupIndex={index % groups.length} personIndex={personIndex} photoIndex={member.photoIndex}/>)}
               </View>
-              <View style={s.groupNames} accessible accessibilityLabel={participants.map(member=>member.name).join(', ')}>
-                {participants.map(member=><Text key={member.id} maxFontSizeMultiplier={1.1} numberOfLines={1} style={[s.groupTitle,participants.length>1&&s.compactGroupName]}>{member.name}</Text>)}
-              </View>
+              <GroupParticipantNames names={participants.map(member=>member.name)}/>
             </View>
             <View style={s.groupTiming}>
               <Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={[s.places, disabled && s.timerInactive]}>{joined ? 'Joined' : remaining <= 0 ? 'Ended' : placesLeft + ' needed'}</Text>
@@ -304,14 +325,17 @@ const s = StyleSheet.create({
     borderBottomColor: colors.line, gap: 8},
   groupPeople: {flex: 1, flexDirection: 'row', alignItems: 'center', minWidth: 0, gap: 7},
   avatarRail: {flexShrink: 0, flexDirection: 'row', alignItems: 'center'},
-  groupNames: {flex:1,minWidth:0,justifyContent:'center'},
+  groupNames: {flex:1,minWidth:0,justifyContent:'center',overflow:'hidden'},
+  groupNameLine: {height:20,flexGrow:0,flexShrink:0},
+  groupNameContent: {alignItems:'center'},
+  groupNameFade: {position:'absolute',right:0,top:0,bottom:0},
   compactGroupName: {fontSize:10,lineHeight:13},
   youAvatar:{fontSize:12,color:colors.accent,textAlign:'center',lineHeight:28},
   avatar: {width: 30, height: 30, borderRadius: 15, borderWidth: 1,
     borderColor: colors.surface, backgroundColor: colors.blush, overflow: 'hidden'},
   avatarPhoto: {width: '100%', height: '100%'},
   avatarOverlap: {marginLeft: -9},
-  groupTitle: {fontSize: 12, lineHeight: 17, color: colors.ink, fontWeight: '400', flexShrink: 1},
+  groupTitle: {fontSize: 12, lineHeight: 17, color: colors.ink, fontWeight: '400', flexShrink: 0},
   groupTiming: {minWidth: 65, flexShrink: 0, alignItems: 'flex-end', justifyContent: 'center', gap: 1},
   places: {fontSize: 10, lineHeight: 14, color: colors.accent},
   timer: {fontSize: 11, lineHeight: 15, fontVariant: ['tabular-nums'], color: colors.muted,

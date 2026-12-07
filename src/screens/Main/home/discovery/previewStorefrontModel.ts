@@ -92,47 +92,46 @@ export function categoryScrollStep(previous: CategoryScrollMotion, y: number, se
   };
 }
 
-/** One cancelable, frame-paced rail-tap animation; never queue native smooth scrolls.
- * The writer is injected so the same controller can be tested without a device.
- */
-export function createCategoryTapDriver(
-  schedule: (callback: (time: number) => void) => number,
-  cancelFrame: (id: number) => void,
-) {
-  let frame: number | null = null;
-  let generation = 0;
-  let running = false;
-  const stop = () => {
-    generation++;
-    if (frame !== null) cancelFrame(frame);
-    frame = null;
-    running = false;
+/** Do not issue a category command before its measured destination is reachable. */
+export function categoryTapDestination(offset: number | undefined, viewport: number, content: number): number | null {
+  if (offset === undefined || !Number.isFinite(offset) || offset < 0 ||
+      !Number.isFinite(viewport) || viewport <= 0 || !Number.isFinite(content) || content <= 0) return null;
+  const max = Math.max(0, content - viewport);
+  return offset <= max + 1 ? Math.min(offset, max) : null;
+}
+
+/** One measured native scroll command per rail tap; no per-frame bridge writes. */
+export function createCategoryRailController(write: (y: number, animated: boolean) => void) {
+  let target: {title: string; destination: number | null} | null = null;
+  let commandTarget: number | null = null;
+  let actual = 0;
+  const select = (title: string) => {target = {title, destination: null};};
+  const flush = (offsets: Readonly<Record<string, number>>, viewport: number, content: number,
+    reducedMotion = false, releaseOnArrival = false): boolean => {
+    if (!target || target.destination !== null) return false;
+    const destination = categoryTapDestination(offsets[target.title], viewport, content);
+    if (destination === null) return false;
+    const animated = !reducedMotion && Math.abs(destination - actual) > 1;
+    target.destination = destination;
+    commandTarget = animated ? destination : null;
+    if (!animated && releaseOnArrival && Math.abs(destination - actual) <= 1) target = null;
+    write(destination, animated);
+    return true;
   };
-  const start = (from: number, to: number, write: (y: number) => void, reducedMotion = false) => {
-    stop();
-    const token = generation;
-    const distance = Math.abs(to - from);
-    if (distance <= 1 || reducedMotion) {write(to); return;}
-    const duration = Math.max(200, Math.min(360, 180 + distance * 0.25));
-    let first: number | null = null;
-    running = true;
-    const tick = (time: number) => {
-      if (token !== generation) return;
-      if (first === null) first = time;
-      const progress = Math.min(1, Math.max(0, (time - first) / duration));
-      const eased = progress * progress * (3 - 2 * progress);
-      if (progress === 1) {
-        frame = null;
-        running = false;
-        write(to);
-        return;
-      }
-      write(from + (to - from) * eased);
-      if (token === generation) frame = schedule(tick);
-    };
-    frame = schedule(tick);
+  const observe = (y: number, releaseOnArrival = false): boolean => {
+    actual = Math.max(0, y);
+    const owned = target !== null;
+    if (commandTarget !== null && Math.abs(actual - commandTarget) <= 1) commandTarget = null;
+    if (target?.destination != null && Math.abs(actual - target.destination) <= 1 && releaseOnArrival) target = null;
+    return owned;
   };
-  return { start, stop, isRunning: () => running };
+  const interrupt = (y = actual, stopNative = false) => {
+    actual = Math.max(0, y);
+    const stop = stopNative && commandTarget !== null;
+    target = null; commandTarget = null;
+    if (stop) write(actual, false);
+  };
+  return {select, flush, observe, interrupt, hasTarget: () => target !== null};
 }
 
 /** Last tapped valid date wins, even when React batches rapid selections. */

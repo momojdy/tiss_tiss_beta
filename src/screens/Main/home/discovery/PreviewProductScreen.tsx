@@ -27,7 +27,7 @@ import {PreviewWalletGroupSection, PreviewWalletGroupJoinOverlay} from './Previe
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
 import {PreviewScreenshotSearchSheet} from './PreviewScreenshotSearchSheet';
 import {getPreviewReviews, reviewSummary, previewSuggestedQuestions, previewShopCredibility} from './previewProductEnrichment';
-import {PreviewProductAttributes, PreviewProductHighlights, PreviewReviewPreviews, PreviewSuggestedQuestions, PreviewProductDetailImages, PreviewPriceExplanation} from './PreviewProductEnrichedSections';
+import {PreviewProductHighlights, PreviewReviewPreviews, PreviewSuggestedQuestions, PreviewProductDetailImages} from './PreviewProductEnrichedSections';
 import { formatPreviewPrice, getPreviewVisualRailOption, type PreviewProduct, type PreviewProductActions, type PreviewSelection } from './previewTypes';
 
 import {PreviewProductDisclosureSheet, EMPTY_REVIEWS, isDisclosure, type DisclosureKind} from './PreviewProductDisclosureSheet';
@@ -499,7 +499,6 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
             <Ionicons name="chevron-forward" size={16} color={colors.muted} />
           </Pressable>
 
-          <PreviewProductAttributes product={product} onOpen={()=>setSheet('attributes')}/>
           <PreviewProductHighlights product={product} onOpen={()=>setSheet('attributes')}/>
           <View onLayout={event => recordSection('reviews', event)} style={[styles.section, styles.feedbackSection]}>
             <Pressable testID="preview-product-review-summary" accessibilityRole="button" accessibilityLabel={`View all ${ratingSummary.count} customer ratings`}
@@ -614,7 +613,6 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
               <Copy style={styles.specLabel}>{spec.label}</Copy><Copy style={styles.specValue}>{spec.value}</Copy>
             </View>)}</View>
             <PreviewProductDetailImages product={product}/>
-            <PreviewPriceExplanation product={product} quantity={selection.quantity} discount={discount} onOffers={()=>setSheet('coupon')}/>
           </View>
 
           <View onLayout={event => recordSection('recommended', event)} style={styles.relatedSection}>

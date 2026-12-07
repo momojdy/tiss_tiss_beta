@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions,
+import { AccessibilityInfo, Animated, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions,
   type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Svg, { Path } from 'react-native-svg';
@@ -8,11 +8,12 @@ import { colors, PreviewEmpty, PreviewImage } from './PreviewPrimitives';
 import { selectPreviewProducts } from './previewCatalog';
 import { formatPreviewPrice } from './previewTypes';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
-import { arrivalsOn, buildStoreItems, categoryAtOffset, categoryScrollStep, createCategoryTapDriver, groupStoreItems, selectArrivalDay, selectStoreItems, storeDays,
+import { arrivalsOn, buildStoreItems, categoryAtOffset, categoryScrollStep, createCategoryRailController, groupStoreItems, selectArrivalDay, selectStoreItems, storeDays,
   type CategoryScrollMotion, type StoreFilter, type StoreItem, type StoreSort } from './previewStorefrontModel';
 
 type Props = {
   sellerId: string; initialPane?: 'home' | 'catalog'; favorites: readonly string[]; following: boolean; cartCount: number;
+  active?: boolean;
   onBack: () => void; onProduct: (id: string) => void; onToggleFavorite: (id: string) => void;
   onToggleFollow: () => void; onCart: () => void; onMessage: (id: string) => void; onExitHome: () => void;
 };
@@ -99,7 +100,7 @@ function ProductGrid({items, arrivals = false, favorites, onOpen, onSave}: {
 }
 
 /** Seller-scoped design scene. No source, network, persistence or production commerce calls. */
-export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', favorites, following, cartCount, onBack, onProduct,
+export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', active = true, favorites, following, cartCount, onBack, onProduct,
   onToggleFavorite, onToggleFollow, onCart, onMessage, onExitHome}: Props) {
   const insets = useSafeAreaInsets();
   const {fontScale} = useWindowDimensions();
@@ -140,17 +141,18 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', favo
   const collapse = useRef(new Animated.Value(0)).current;
   const chromeOffset = useRef(0);
   const categoryMotion = useRef<CategoryScrollMotion>({y: 0, chrome: 0, selected: ''});
-  const categoryTarget = useRef<string | null>(null);
-  const categoryTap = useMemo(() => createCategoryTapDriver(requestAnimationFrame, cancelAnimationFrame), []);
-  const pendingCategory = useRef<string | null>(null);
-  const categoryArrival = useRef<number | null>(null);
+  const categoryGeometry = useRef({viewport: 0, content: 0});
+  const categoryLayoutQuery = useRef('');
+  const categoryRail = useMemo(() => createCategoryRailController((y, animated) => {
+    categoryRef.current?.scrollTo({y, animated});
+  }), []);
   const [reducedMotion, setReducedMotion] = useState(false);
   useEffect(() => {
     let alive = true;
     AccessibilityInfo.isReduceMotionEnabled().then(value => {if (alive) setReducedMotion(value);}).catch(() => undefined);
     const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReducedMotion);
-    return () => {alive = false; subscription.remove(); categoryTap.stop();};
-  }, [categoryTap]);
+    return () => {alive = false; subscription.remove(); categoryRail.interrupt();};
+  }, [categoryRail]);
   const categoryNames = useMemo(() => sections.map(section => section.title), [sections]);
   const updateChrome = (y: number) => {
     const next = Math.min(IDENTITY_HEIGHT, Math.max(0, y));
@@ -159,43 +161,32 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', favo
     collapse.setValue(next);
     setCompact(next >= 42);
   };
-  const releaseCategoryTarget = (actualY = categoryMotion.current.y) => {
-    categoryTap.stop();
-    pendingCategory.current = null;
-    categoryTarget.current = null;
-    categoryArrival.current = null;
+  const releaseCategoryTarget = useCallback((actualY = categoryMotion.current.y, stopNative = false) => {
+    categoryRail.interrupt(actualY, stopNative);
     const y = Math.max(0, actualY);
     const selected = categoryAtOffset(categoryNames, offsets.current, y);
     categoryMotion.current = {...categoryMotion.current, y, selected};
     positions.current.categories = y;
     setCategory(selected);
+  }, [categoryNames, categoryRail]);
+  useEffect(() => {
+    if (!active && categoryRail.hasTarget()) releaseCategoryTarget(categoryMotion.current.y, true);
+  }, [active, categoryRail, releaseCategoryTarget]);
+  const flushCategoryTap = () => {
+    if (!active || activePane.current !== 'categories' || categoryLayoutQuery.current !== query || !categoryRef.current) return;
+    const {viewport, content} = categoryGeometry.current;
+    categoryRail.flush(offsets.current, viewport, content, reducedMotion, Platform.OS === 'web');
   };
   const scrollToCategory = (title: string) => {
-    const destination = offsets.current[title];
-    // Layout is measured in one common content coordinate system. If the
-    // first tap precedes layout, retain it and fulfill it as soon as measured.
-    categoryTap.stop();
-    categoryTarget.current = title;
-    categoryArrival.current = null;
+    if (!active || activePane.current !== 'categories' || !categoryNames.includes(title)) return;
+    categoryRail.select(title);
     setCategory(title);
     categoryMotion.current = {...categoryMotion.current, selected: title};
-    if (destination === undefined || !categoryRef.current) {
-      pendingCategory.current = title;
-      return;
-    }
-    pendingCategory.current = null;
-    categoryTap.start(categoryMotion.current.y, destination, y => {
-      const view = categoryRef.current;
-      if (!view) {categoryTap.stop(); return;}
-      // Do not feed delayed native scroll events back into this animation.
-      categoryMotion.current = {...categoryMotion.current, y, selected: title};
-      positions.current.categories = y;
-      if (!categoryTap.isRunning()) categoryArrival.current = destination;
-      view.scrollTo({y, animated: false});
-    }, reducedMotion);
+    flushCategoryTap();
   };
   const choosePane = (value: Pane) => {
-    if (activePane.current === 'categories' && value !== 'categories') releaseCategoryTarget();
+    if (activePane.current === value) {setNotice(''); return;}
+    if (activePane.current === 'categories') releaseCategoryTarget(categoryMotion.current.y, true);
     activePane.current = value;
     setVisited(previous => previous.includes(value) ? previous : [...previous, value]);
     setPane(value);
@@ -213,6 +204,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', favo
     setNotice('');
   };
   const move = (key: ScrollingPane, event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (!active) return;
     const y = Math.max(0, event.nativeEvent.contentOffset.y);
     if (key !== 'categories') {
       positions.current[key] = y;
@@ -220,14 +212,10 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', favo
       return;
     }
     if (activePane.current !== key) return;
-    if (categoryTarget.current !== null) {
-      // Tap commands own both position and highlight until the final native
-      // destination is acknowledged. Intermediate/stale events cannot move
-      // the header, change the selected rail item or restart the animation.
-      if (!categoryTap.isRunning() && categoryArrival.current !== null && Math.abs(y - categoryArrival.current) <= 1) {
-        categoryTarget.current = null;
-        categoryArrival.current = null;
-      }
+    if (categoryRail.observe(y, Platform.OS === 'web')) {
+      // Keep chrome and selection fixed while native scroll owns the motion.
+      categoryMotion.current = {...categoryMotion.current, y};
+      positions.current.categories = y;
       return;
     }
     positions.current.categories = y;
@@ -240,7 +228,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', favo
   const beginCategoryDrag = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = Math.max(0, event.nativeEvent.contentOffset.y);
     // A physical drag takes ownership immediately, even mid-transition.
-    releaseCategoryTarget(y);
+    if (active && activePane.current === 'categories') releaseCategoryTarget(y);
   };
   const resetCatalog = () => {
     positions.current.catalog = 0;
@@ -252,8 +240,12 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', favo
   const search = (value: string) => {
     const trimmed = value.trim().slice(0, 120);
     setDraft(value.slice(0, 120)); setQuery(trimmed); setFilter('all');
-    categoryTap.stop(); pendingCategory.current = null; categoryTarget.current = null; categoryArrival.current = null;
-    if (trimmed !== query) {offsets.current = {}; setLastSectionHeight(0);}
+    categoryRail.interrupt(0);
+    if (trimmed !== query) {
+      categoryLayoutQuery.current = trimmed;
+      categoryGeometry.current = {viewport: 0, content: 0};
+      offsets.current = {}; setLastSectionHeight(0);
+    }
     categoryMotion.current = {y: 0, chrome: 0, selected: ''};
     setCategory(''); positions.current.categories = 0; categoryRef.current?.scrollTo({y: 0, animated: false});
     choosePane('catalog'); resetCatalog();
@@ -366,14 +358,27 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', favo
             style={[s.railItem, selected && s.railActive]}><Text style={[s.railText, selected && s.selectedText]}>{section.title}</Text></Pressable>;})}
         </ScrollView>
         <ScrollView key={'store-category-list-' + query} ref={categoryRef} style={s.flex}
+          testID="preview-store-category-products"
           showsVerticalScrollIndicator={false} onScroll={event => move('categories', event)} scrollEventThrottle={16}
           onScrollBeginDrag={beginCategoryDrag} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}
+          keyboardShouldPersistTaps="handled" removeClippedSubviews={false}
+          onLayout={event => {
+            if (categoryLayoutQuery.current !== query) return;
+            categoryGeometry.current.viewport = event.nativeEvent.layout.height;
+            flushCategoryTap();
+          }}
+          onContentSizeChange={(_width, height) => {
+            if (categoryLayoutQuery.current !== query) return;
+            categoryGeometry.current.content = height;
+            flushCategoryTap();
+          }}
           contentContainerStyle={{paddingHorizontal: 6, paddingBottom: Math.max(dockClearance, categoryViewport - lastSectionHeight)}}>
           {sections.length ? <View collapsable={false}>
             {sections.map((section, index) => <View key={section.title} collapsable={false} onLayout={event => {
+              if (categoryLayoutQuery.current !== query) return;
               offsets.current[section.title] = event.nativeEvent.layout.y;
               if (index === sections.length - 1) setLastSectionHeight(event.nativeEvent.layout.height);
-              if (pendingCategory.current === section.title && pane === 'categories') scrollToCategory(section.title);
+              flushCategoryTap();
             }}>
               <View style={s.sectionTitle}><Text style={s.sectionText}>{section.title}</Text><Text style={s.meta}>{section.items.length}</Text></View>
               {section.items.map(item => tile(item, true))}
