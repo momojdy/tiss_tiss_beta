@@ -1535,3 +1535,44 @@ test('address disclosure keeps fixed logistics and confirmation, inline edit/man
   assert.match(pdp,/const pickupPoint = chosenDemoPickup\(demoDelivery, product\)/);
   assert.match(journey,/delivery=\{model\.deliveryFor\(product\.id\)\}/);
 });
+
+test('storefront preview is merchant-scoped, preserves original fixtures and supports stable sorting and local release dates', () => {
+  const store = load('previewStorefrontModel');
+  const date = new Date(2026, 11, 7);
+  const seller = products[0].sellerId;
+  const rows = store.buildStoreItems(products, seller, date);
+  assert.equal(rows.length, 6);
+  assert.ok(rows.every(row => row.product.sellerId === seller && catalog.getPreviewProduct(row.product.id) === row.product));
+  assert.equal(store.buildStoreItems(products, '', date).length, 0);
+  assert.equal(store.buildStoreItems(products, 'missing', date).length, 0);
+  assert.equal(store.storeDay(new Date(2027, 0, 1), 1), '2026-12-31');
+  assert.equal(store.storeDays(date).length, 7);
+  assert.equal(store.arrivalsOn(rows, '2026-12-07').length, 4);
+  assert.equal(store.arrivalsOn(rows, '2026-12-05').length, 0);
+  assert.deepEqual(store.selectStoreItems(rows, '', 'priceLow', 'all').map(x => x.product.price), rows.map(x => x.product.price).sort((a,b) => a-b));
+  assert.deepEqual(store.selectStoreItems(rows, '', 'priceHigh', 'all').map(x => x.product.price), rows.map(x => x.product.price).sort((a,b) => b-a));
+  assert.deepEqual(store.selectStoreItems(rows, '', 'sales', 'all').map(x => x.sold), rows.map(x => x.sold).sort((a,b) => b-a));
+  assert.equal(store.selectStoreItems(rows, 'impossible match zzz', 'recommended', 'all').length, 0);
+  assert.deepEqual(store.selectStoreItems(rows, '', 'recommended', 'saved', [rows[0].product.id]).map(x => x.product.id), [rows[0].product.id]);
+  assert.equal(store.selectStoreItems(rows, '', 'recommended', 'recent', [], []).length, 0);
+  const groups = store.groupStoreItems(rows);
+  assert.equal(groups.flatMap(group => group.items).length, rows.length);
+  const names = groups.map(group => group.title);
+  assert.equal(store.categoryAtOffset(names, Object.fromEntries(names.map((name, i) => [name, i*100])), 100), names[1]);
+  const alt = catalog.getPreviewSellerOffers(products[0].id)[1];
+  const altRows = store.buildStoreItems(catalog.selectPreviewProducts({sellerId: alt.sellerId}), alt.sellerId, date);
+  assert.equal(altRows.length, 6);
+  assert.ok(altRows.every(row => row.product.sellerId === alt.sellerId));
+  assert.equal(catalog.PREVIEW_PRODUCTS.length, 48);
+});
+test('storefront route only replaces seller catalogue and has no backend dependency', () => {
+  const journey = fs.readFileSync(path.join(directory, 'HomePreviewJourney.tsx'), 'utf8');
+  const store = fs.readFileSync(path.join(directory, 'PreviewStorefrontScreen.tsx'), 'utf8');
+  assert.match(journey, /case 'catalog': content = route\.sellerId \? <PreviewStorefrontScreen/);
+  assert.match(journey, /: <PreviewCatalogScreen title=\{route\.title\}/);
+  assert.match(store, /usePreviewOverlayBack\(back\)/);
+  assert.match(store, /preview-store-categories/);
+  assert.match(store, /preview-store-guide/);
+  assert.match(store, /preview-store-arrivals/);
+  assert.doesNotMatch(store, /supabase|fetch\(|AsyncStorage|https?:\/\//i);
+});

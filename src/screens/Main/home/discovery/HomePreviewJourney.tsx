@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PREVIEW_PRODUCTS, getPreviewProduct } from './previewCatalog';
 import { PreviewProductScreen } from './PreviewProductScreen';
 import { PreviewCatalogScreen, PreviewSearchScreen } from './PreviewBrowseScreens';
+import { PreviewStorefrontScreen } from './PreviewStorefrontScreen';
 import { PreviewCartScreen, PreviewCheckoutScreen } from './PreviewCommerceScreens';
 import { PreviewDiscoveryScreen, PreviewLiveScreen, PreviewStoryScreen } from './PreviewMediaScreens';
 import {PreviewSellerChatScreen} from './PreviewSellerChatScreen';
@@ -48,8 +49,12 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
       break;
     }
     case 'search': content = <PreviewSearchScreen initialQuery={route.query} history={model.history} onSearch={model.searchResults} onBack={model.pop} />; break;
-    case 'catalog': content = <PreviewCatalogScreen title={route.title} category={route.category} query={route.query} sellerId={route.sellerId} favorites={model.favorites}
-      onProduct={route.sellerId ? model.openProduct : model.compareOffers} onToggleFavorite={model.toggleFavorite} onBack={model.pop} />; break;
+    case 'catalog': content = route.sellerId ? <PreviewStorefrontScreen sellerId={route.sellerId} favorites={model.favorites}
+      following={model.followedSellerIds.includes(route.sellerId)} onToggleFollow={() => model.toggleFollow(route.sellerId!)}
+      cartCount={model.cartCount} onBack={model.pop} onProduct={model.openProduct} onToggleFavorite={model.toggleFavorite}
+      onCart={model.openCart} onMessage={model.openChat} onExitHome={model.close} />
+      : <PreviewCatalogScreen title={route.title} category={route.category} query={route.query} favorites={model.favorites}
+      onProduct={model.compareOffers} onToggleFavorite={model.toggleFavorite} onBack={model.pop} />; break;
     case 'cart': content = <PreviewCartScreen lines={model.cart} onQuantity={model.quantity} onRemove={model.remove} onCheckout={model.checkout} onProduct={model.openProduct} onBack={model.pop} />; break;
     case 'checkout': content = <PreviewCheckoutScreen lines={route.lines} onBack={model.pop} onFinish={model.finish} />; break;
     case 'discovery': content = <PreviewDiscoveryScreen initialProductId={route.productId} mode={route.mode ?? 'showcase'} screenActive={active} favorites={model.favorites} followedSellerIds={model.followedSellerIds}
