@@ -34,7 +34,7 @@ export function ChatHeader({title, onBack, children, subtitle, onTitlePress, onQ
       </Pressable>:<View style={s.grow}><Text numberOfLines={1} accessibilityRole="header" style={s.headerTitle}>{title}</Text>{subtitle}</View>}
       {children}
       {onQuickMenu?<Pressable testID="preview-chat-quick-menu" accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu" onPress={onQuickMenu} hitSlop={3} style={s.headerDots}>
-        {QUICK_MENU_DOT_SIZES.map(size => <View key={size} pointerEvents="none" accessible={false} style={{width:size,height:size,borderRadius:size/2,backgroundColor:colors.accent}}/>)}
+        {QUICK_MENU_DOT_SIZES.map(size => <View key={size} pointerEvents="none" accessible={false} style={{width:size,height:size,borderRadius:size/2,backgroundColor:'#000'}}/>)}
       </Pressable>:null}
     </View>
   </View>;
@@ -218,7 +218,7 @@ const s=StyleSheet.create({
   screen:{flex:1,backgroundColor:'#F5F2F4'},grow:{flex:1,minWidth:0},
   header:{backgroundColor:'#FFF'},headerRow:{minHeight:48,flexDirection:'row',alignItems:'center',paddingHorizontal:6,gap:3},
   iconButton:{width:42,minHeight:42,alignItems:'center',justifyContent:'center'},
-  headerDots:{width:49,height:42,borderRadius:22,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3},
+  headerDots:{width:49,height:42,borderRadius:22,backgroundColor:'transparent',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3},
   headerTitle:{color:colors.ink,fontSize:16,fontWeight:'600',lineHeight:22},
   mark:{backgroundColor:colors.pink,justifyContent:'center',alignItems:'center',borderWidth:StyleSheet.hairlineWidth,borderColor:colors.line},
   markText:{color:colors.accent,fontWeight:'600'},stars:{flexDirection:'row',alignItems:'center',gap:2},ratingText:{color:colors.accent,fontSize:11,fontWeight:'500',marginLeft:2},
