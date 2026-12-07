@@ -2479,3 +2479,66 @@ test('seller chat header separates shop name, thin gear and non-floating Wantiss
   assert.match(journey,/onShop=\{model\.openShopProducts\} onProduct=\{model\.openProduct\}/);
   assert.match(journey,/onExitHome=\{model\.close\} onOpenSaved=\{model\.openWishlists\} onOpenSellerChat=\{model\.openShopChat\}/);
 });
+
+
+test('WT-TAOBAO-002 question search and refresh use deterministic local data',()=>{
+ const m=load('previewReviewCommunityModel'), enrichment=load('previewProductEnrichment');
+ for(const product of products){
+   const groups=m.communitySuggestionGroups(product.category,enrichment.previewSuggestedQuestions(product));
+   assert.ok(groups.length>=3);
+   assert.ok(groups.every(group=>group.length===3));
+   assert.equal(new Set(groups.flat()).size,groups.flat().length);
+ }
+ const rows=[{question:'How is the quality?',answer:'Sample reply'},{question:'Does it fit?',answer:'True to size'}];
+ assert.deepEqual(m.searchCommunityQuestions(rows,' '),[]);
+ assert.deepEqual(m.searchCommunityQuestions(rows,' QUALITY '),[rows[0]]);
+ assert.deepEqual(m.searchCommunityQuestions(rows,'true to size'),[rows[1]]);
+ assert.deepEqual(m.searchCommunityQuestions(rows,'unknown'),[]);
+ assert.deepEqual(m.PERSONAL_REVIEW_TABS,['To review','Follow-up','Reviewed']);
+ assert.equal(new Set(Object.values(m.PERSONAL_REVIEW_EMPTY)).size,3);
+ assert.notDeepEqual(m.COMMUNITY_POLICY_SECTIONS,m.REVIEW_POLICY_SECTIONS);
+});
+
+test('WT-TAOBAO-002 preserves the product route when opening the associated product or saved products',()=>{
+ const host=controllerHarness();let model=host.render(),product=products[0];
+ model.openProduct(product.id);model=host.render();
+ const parent=model.routes.at(-1);
+ model.openProduct(product.id);model=host.render();
+ assert.equal(model.routes.length,2);
+ assert.notEqual(model.routes.at(-1).key,parent.key);
+ model.pop();model=host.render();assert.equal(model.routes.at(-1).key,parent.key);
+ model.openSavedProducts();model=host.render();
+ assert.equal(model.routes.at(-1).type,'wishlists');
+ assert.equal(model.routes.at(-1).initialPane,'saved');
+ model.pop();model=host.render();assert.equal(model.routes.at(-1).key,parent.key);
+});
+
+test('WT-TAOBAO-002 reference routes are distinct and retain approved presentation locks',()=>{
+ const ui=fs.readFileSync(path.join(directory,'PreviewReviewCommunity.tsx'),'utf8');
+ const product=fs.readFileSync(path.join(directory,'PreviewProductScreen.tsx'),'utf8');
+ const journey=fs.readFileSync(path.join(directory,'HomePreviewJourney.tsx'),'utf8');
+ const sheet=fs.readFileSync(path.join(directory,'PreviewProductDisclosureSheet.tsx'),'utf8');
+ const wishlist=fs.readFileSync(path.join(directory,'PreviewWishlistScreen.tsx'),'utf8');
+ assert.match(ui,/preview-community-search-screen/);
+ assert.match(ui,/autoFocus=\{route==='search'\}/);
+ assert.match(ui,/onSubmitEditing=\{submitSearch\}/);
+ assert.match(ui,/setSubmittedQuery\(query\.trim\(\)\)/);
+ assert.match(ui,/preview-personal-review-stats/);
+ assert.match(ui,/PERSONAL_REVIEW_TABS\.map/);
+ assert.match(ui,/PERSONAL_REVIEW_EMPTY\[reviewTab\]/);
+ assert.match(ui,/openRules\('personal',accountMode==='reviews'\?'review':'community'\)/);
+ assert.match(ui,/preview-community-direct-rules/);
+ assert.match(ui,/preview-review-rules-screen/);
+ assert.match(ui,/preview-community-expand-/);
+ assert.match(ui,/author:'merchant'/);
+ assert.match(ui,/MENU\.slice\(0,5\),MENU\.slice\(5,10\)/);
+ assert.match(ui,/\['Saved','heart'\]/);
+ assert.match(ui,/onNavigate\('Product'\)/);
+ assert.match(product,/if\(action==='Product'\)\{actions\.onProduct\(product\.id\);return true;\}/);
+ assert.match(product,/if\(action==='Saved'&&actions\.onSaved\)\{actions\.onSaved\(\);return true;\}/);
+ assert.match(journey,/onSaved: model\.openSavedProducts/);
+ assert.match(wishlist,/useState<Pane\[\]>\(\[initialPane\]\)/);
+ assert.match(sheet,/onContactShop=\{onContactShop\}/);
+ assert.doesNotMatch(sheet,/preview-review-search|preview-review-floating-questions/);
+ assert.doesNotMatch(ui,/supabase|AsyncStorage|\bfetch\s*\(/i);
+});
