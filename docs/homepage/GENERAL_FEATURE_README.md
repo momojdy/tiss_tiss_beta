@@ -511,3 +511,23 @@ No backend, Supabase, production publishing, new dependencies, or deployment. Do
 - Supersedes the dedicated search destination and separate trust announcement described under WT-TAOBAO-002. Keep the approved 100dp Ask buyers header, product strip, suggestions, purchase dock and question-detail navigation. The search icon toggles a compact inline search field; results filter the existing question list. Closing search or using Back restores the unfiltered list without leaving Ask buyers. Opening a question or rules retains the active search state when returning. Both the information control and Help keep questions useful and honest open the existing Community rules screen directly. No automatic trust popup.
 - Conversation and nested chat headers retain the asymmetric 5/7/10dp dots in their existing touch target, with black dots and transparent background. Replace the gear with the founder-supplied three-slider geometry, at 1.25 stroke, unfilled with rounded caps/joins. Settings actions and the Wantiss Quick Menu remain separate. Preserve shop-name navigation, inline rating and composer. No changes to other feature menus.
 - Design-only. No backend or Supabase changes, no deployment. Source-contract regression checks updated; native acceptance remains outstanding.
+
+
+### 2026-12-08 — WT-COM-D02: recording-based bottom composer controls
+
+**DESIGN LOCK: KEEP THE MESSAGE HEADER, BLACK UNEQUAL DOTS, THIN THREE-SLIDER SETTINGS ICON, INLINE SHOP RATING AND REMOVAL OF SELF-SERVICE. ALL NEW COMPOSER ICONS MUST BE LIGHT 1.25-STROKE VECTORS. DO NOT OPEN SEPARATE PAGES FOR THE MICROPHONE OR EMOJI KEYBOARD.**
+
+Reference: ScreenRecording_12-08-2026 02-31-03_1.mp4 (96.867s, 510 × 1108, 30 fps, 2,906 frames; reviewed at 0.5s intervals and selected detailed frames).
+- 00:02–00:09: inline voice panel with switch between speech-to-text and voice-message modes; hold/release interaction simulated locally; keyboard toggles back to typing.
+- 00:09–00:27: inline emoji panel with recent/all emojis, send/delete, GIF/sticker search and categories, favorites, add emoji, and separate My emojis management. Use local sample symbols rather than Taobao proprietary sticker assets; download is a simulated state change.
+- 00:27–00:44 and 00:58–01:04: Send products bottom sheet with Browse, Cart, Saved and Purchased tabs, compact rows, source product detail navigation, option selection and explicit Send. Browse uses scoped preview product history, Cart and Saved use existing preview state; Purchased displays clearly fictional fixtures. Returning from a product keeps the sheet mounted. Sent product variant snapshots remain distinct from later selections.
+- 00:45–00:48: local reply/recall actions; recall preserves message identity and rating chronology. Other context-menu actions are not part of this completed design increment.
+- 00:51–01:04: existing two-page more-actions grid retains four columns, thin icons, paging and compact labels; orders show an empty bottom sheet, products reuse the same picker.
+- 01:05–01:17: price protection center, rules, empty state and check button; service progress empty state; order-related payment bottom sheet. No commercial guarantee or payment is activated.
+- 01:18–01:30: local sample file chooser and full-page fictional map with pan, zoom and confirm. Do not access device files, GPS, real addresses or the private locations visible in the recording.
+- 01:32–01:36: profile-sharing bottom sheet with sample skin, car, baby, pets and eyesight categories and local add/send interactions. No personal information is collected.
+- Camera/album are illustrative local attachment pickers; their actual capture flow is not demonstrated in this recording. Use sample media without requesting permissions.
+
+Implementation: PreviewChatComposerExtras.tsx owns the new input surfaces, vector icons and attachment destinations; PreviewSellerChatScreen.tsx coordinates them with the existing preview navigation and message timeline; obsolete action destinations are removed from PreviewSellerChatSettings.tsx. useHomeDesignPreview.ts tracks scoped product browsing history; HomePreviewJourney.tsx supplies existing cart/saved/history state; previewSellerChatModel.ts snapshots selected product context and supports local recall. No new dependencies, Supabase work, live message changes or deployment.
+
+Acceptance: verify native keyboard/panel exclusivity, voice hold/release, emoji actions, both more-action pages, all four product tabs, return from product detail, option selection, explicit send/recall, empty states and return to composer. The design remains subject to actual-device acceptance; sample content and fictional maps are not claims of live functional equivalence.
