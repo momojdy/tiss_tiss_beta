@@ -2139,3 +2139,55 @@ test('storefront position uses measured rows and merchant utilities and quick op
  assert.match(overlay,/preview-store-loading/);
  assert.doesNotMatch(overlay,/supabase|fetch\(|AsyncStorage/);
 });
+
+test('Taobao-inspired design retains separated saved collections and shop chat context', () => {
+  const model = fs.readFileSync(path.join(directory, 'useHomeDesignPreview.ts'), 'utf8');
+  const journey = fs.readFileSync(path.join(directory, 'HomePreviewJourney.tsx'), 'utf8');
+  const chat = fs.readFileSync(path.join(directory, 'PreviewSellerChatScreen.tsx'), 'utf8');
+  assert.match(model, /const alreadySaved = favorites\.includes\(id\)/);
+  assert.match(model, /assignFavoriteCollection/);
+  assert.match(journey, /testID="preview-favorite-collection-chooser"/);
+  assert.match(chat, /context === 'product' \? <Pressable/);
+  assert.match(chat, /context === 'shop' \? 'SHOP SUPPORT'/);
+  assert.match(journey, /onMessage=\{model\.openShopChat\}/);
+});
+test('Buy Now opens a preview-only contextual purchase sheet and shares sample addresses', () => {
+  const model = fs.readFileSync(path.join(directory, 'useHomeDesignPreview.ts'), 'utf8');
+  const journey = fs.readFileSync(path.join(directory, 'HomePreviewJourney.tsx'), 'utf8');
+  const routes = fs.readFileSync(path.join(directory, 'previewTypes.ts'), 'utf8');
+  const sheet = fs.readFileSync(path.join(directory, 'PreviewPurchasePreparation.tsx'), 'utf8');
+  const checkout = fs.readFileSync(path.join(directory, 'PreviewCommerceScreens.tsx'), 'utf8');
+  assert.match(routes, /type: 'purchase'; productId: string; selection: PreviewSelection/);
+  assert.match(model, /type: 'purchase', productId: id/);
+  assert.match(model, /const confirmPurchase = useCallback/);
+  assert.match(journey, /case 'purchase':/);
+  assert.match(journey, /<PreviewPurchasePreparation product=\{product\} selection=\{route\.selection\}/);
+  assert.match(sheet, /testID="preview-purchase-address-open"/);
+  assert.match(sheet, /testID="preview-purchase-accessory"/);
+  assert.match(sheet, /testID=\{'preview-purchase-payment-'/);
+  assert.match(sheet, /No payment or order is created/);
+  assert.match(checkout, /delivery: DemoDelivery/);
+  assert.match(checkout, /visibleDemoAddresses\(delivery\)/);
+  assert.match(journey, /delivery=\{model\.deliveryFor\(route\.lines\[0\]/);
+});
+test('review-content survey is separate from product stars and is not submitted', () => {
+  const review = fs.readFileSync(path.join(directory, 'PreviewProductDisclosureSheet.tsx'), 'utf8');
+  assert.match(review, /testID="preview-review-content-survey"/);
+  assert.match(review, /Rate the information, not the product/);
+  assert.match(review, /Sample feedback selected · Not sent/);
+  assert.match(review, /reviewSurveyDismissed/);
+});
+test('one featured home tile advances images with foreground and reduced-motion guards', () => {
+  const feed = fs.readFileSync(path.join(directory, 'DiscoveryPreviewFeed.tsx'), 'utf8');
+  const tile = fs.readFileSync(path.join(directory, 'PreviewPrimitives.tsx'), 'utf8');
+  assert.match(feed, /reducedMotion \|\| !foreground/);
+  assert.match(feed, /setInterval\(\(\)=>setSpotlightMedia/);
+  assert.match(feed, /sampleMediaIndex=\{spotlight\?\.id===product\.id \? spotlightMedia : 0\}/);
+  assert.match(tile, /sampleMediaIndex = 0/);
+});
+test('Smart Paste is opt-in sample address assistance, not automatic geocoding', () => {
+  const editor = fs.readFileSync(path.join(directory, 'PreviewAddressEditor.tsx'), 'utf8');
+  assert.match(editor, /Clipboard\.getStringAsync\(\)/);
+  assert.match(editor, /testID="preview-address-smart-paste"/);
+  assert.match(editor, /Please verify the address and select a map pin/);
+});
