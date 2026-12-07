@@ -2452,22 +2452,26 @@ test('founder-approved review and Q&A visual lock: no search or side prompt, com
 });
 
 
-test('seller chat header separates shop name, thin gear and non-floating Wantiss Quick Menu', () => {
+test('seller chat header separates shop name, thin three sliders and non-floating black Wantiss Quick Menu', () => {
   const chat=fs.readFileSync(path.join(directory,'PreviewSellerChatScreen.tsx'),'utf8');
   const settings=fs.readFileSync(path.join(directory,'PreviewSellerChatSettings.tsx'),'utf8');
   const menu=fs.readFileSync(path.join(directory,'PreviewChatQuickMenu.tsx'),'utf8');
   const journey=fs.readFileSync(path.join(directory,'HomePreviewJourney.tsx'),'utf8');
   assert.match(chat,/onTitlePress=\{\(\)=>\{closeInputs\(\);onShop\(product\.sellerId\);\}\}/);
   assert.match(settings,/testID="preview-chat-open-shop"[\s\S]*?onPress=\{onTitlePress\}/);
-  const gear=chat.split('testID="preview-chat-info"')[1].split('</Pressable>')[0];
-  assert.match(gear,/onPress=\{\(\)=>openPage\('info'\)\} onLongPress=\{\(\)=>openPage\('states'\)\}/);
-  assert.match(gear,/<Svg width=\{22\} height=\{22\} viewBox="0 0 24 24" fill="none"/);
-  assert.match(gear,/strokeWidth=\{1\.25\} strokeLinecap="round" strokeLinejoin="round"/);
-  assert.match(gear,/<Circle cx=\{12\} cy=\{12\} r=\{3\}/);
+  const sliders=chat.split('testID="preview-chat-info"')[1].split('</Pressable>')[0];
+  assert.match(sliders,/onPress=\{\(\)=>openPage\('info'\)\} onLongPress=\{\(\)=>openPage\('states'\)\}/);
+  assert.match(sliders,/<Svg width=\{22\} height=\{22\} viewBox="0 0 24 24" fill="none"/);
+  assert.match(sliders,/strokeWidth=\{1\.25\} strokeLinecap="round" strokeLinejoin="round"/);
+  assert.match(sliders,/<Path d="M3 5h10m4 0h4M3 12h3m4 0h11M3 19h7m4 0h7"/);
+  assert.match(sliders,/<Rect x=\{13\} y=\{2\.5\} width=\{4\} height=\{5\} rx=\{1\.2\}/);
+  assert.match(sliders,/<Rect x=\{6\} y=\{9\.5\}/);
+  assert.match(sliders,/<Rect x=\{10\} y=\{16\.5\}/);
   assert.match(settings,/testID="preview-chat-quick-menu"[\s\S]*?onPress=\{onQuickMenu\}/);
   assert.match(settings,/QUICK_MENU_DOT_SIZES\.map\(size =>/);
   assert.match(settings,/width:size,height:size,borderRadius:size\/2/);
-  assert.match(settings,/headerDots:\{width:49,height:42,borderRadius:22,flexDirection:'row'/);
+  assert.match(settings,/headerDots:\{width:49,height:42,borderRadius:22,backgroundColor:'transparent',flexDirection:'row'/);
+  assert.match(settings,/width:size,height:size,borderRadius:size\/2,backgroundColor:'#000'/);
   assert.match(chat,/onQuickMenu=\{openQuickMenu\}/);
   assert.match(chat,/const openQuickMenu=\(\)=>\{closeInputs\(\);setQuickMenu\('menu'\);\}/);
   assert.match(chat,/<PreviewChatQuickMenu page=\{quickMenu\}/);
@@ -2519,15 +2523,20 @@ test('WT-TAOBAO-002 reference routes are distinct and retain approved presentati
  const journey=fs.readFileSync(path.join(directory,'HomePreviewJourney.tsx'),'utf8');
  const sheet=fs.readFileSync(path.join(directory,'PreviewProductDisclosureSheet.tsx'),'utf8');
  const wishlist=fs.readFileSync(path.join(directory,'PreviewWishlistScreen.tsx'),'utf8');
- assert.match(ui,/preview-community-search-screen/);
- assert.match(ui,/autoFocus=\{route==='search'\}/);
+ assert.match(ui,/preview-community-inline-search/);
+ assert.match(ui,/autoFocus=\{route==='questions'\}/);
+ assert.match(ui,/\(submittedQuery\?searchResults:rows\)\.map\(questionRow\)/);
+ assert.match(ui,/if\(searchOpen\)\{setSearchOpen\(false\);setQuery\(''\);setSubmittedQuery\(''\);return true;\}/);
+ assert.doesNotMatch(ui,/preview-community-search-screen|setRoute\('search'\)/);
  assert.match(ui,/onSubmitEditing=\{submitSearch\}/);
  assert.match(ui,/setSubmittedQuery\(query\.trim\(\)\)/);
  assert.match(ui,/preview-personal-review-stats/);
  assert.match(ui,/PERSONAL_REVIEW_TABS\.map/);
  assert.match(ui,/PERSONAL_REVIEW_EMPTY\[reviewTab\]/);
  assert.match(ui,/openRules\('personal',accountMode==='reviews'\?'review':'community'\)/);
- assert.match(ui,/preview-community-direct-rules/);
+ assert.match(ui,/testID="preview-community-direct-rules" accessibilityRole="button" onPress=\{\(\)=>openRules\('questions'\)\}/);
+ assert.match(ui,/accessibilityLabel="About buyer questions" onPress=\{\(\)=>openRules\('questions'\)\}/);
+ assert.doesNotMatch(ui,/preview-community-trust|setTrust\(/);
  assert.match(ui,/preview-review-rules-screen/);
  assert.match(ui,/preview-community-expand-/);
  assert.match(ui,/author:'merchant'/);
