@@ -1,7 +1,8 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+import { Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
   type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, PreviewEmpty, PreviewImage } from './PreviewPrimitives';
 import { selectPreviewProducts } from './previewCatalog';
@@ -17,9 +18,19 @@ type Props = {
 };
 type Pane = 'home' | 'catalog' | 'categories' | 'arrivals';
 type IconName = keyof typeof Feather.glyphMap;
-const DOCK: readonly { key: Pane | 'guide'; label: string }[] = [
-  {key: 'home', label: 'Home'}, {key: 'catalog', label: 'Products'}, {key: 'guide', label: 'Guide'}, {key: 'arrivals', label: 'New'},
+const DOCK: readonly { key: 'catalog' | 'message' | 'arrivals'; label: string }[] = [
+  {key: 'catalog', label: 'Products'}, {key: 'message', label: 'Message'}, {key: 'arrivals', label: 'New'},
 ];
+const DOCK_HEIGHT = 52;
+
+/** Same approved thin shop-link glyph as the product detail page. */
+function StoreHomeIcon({color}: {color: string}) {
+  return <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={color}
+    strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"
+    accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Path d="M3 9l2-5h14l2 5v2c0 1.7-1.3 3-3 3-1.4 0-2.5-.8-3-2-.5 1.2-1.6 2-3 2s-2.5-.8-3-2c-.5 1.2-1.6 2-3 2-1.7 0-3-1.3-3-3V9zm0 0h18M5 14v7h14v-7m-10 7v-5h6v5"/>
+  </Svg>;
+}
 const FILTERS: readonly { key: StoreFilter; label: string }[] = [
   {key: 'all', label: 'All finds'}, {key: 'deals', label: 'Special offers'}, {key: 'new', label: 'New arrivals'},
   {key: 'popular', label: 'Popular'}, {key: 'saved', label: 'Saved'}, {key: 'recent', label: 'Recently viewed'},
@@ -78,71 +89,12 @@ function ProductGrid({items, arrivals = false, favorites, onOpen, onSave}: {
       onOpen={() => onOpen(item.product.id)} onSave={() => onSave(item.product.id)}/>)}</View>;
 }
 
-function StoreGuide({seller, items, onBack, onProduct}: {
-  seller: string; items: readonly StoreItem[]; onBack: () => void; onProduct: (id: string) => void;
-}) {
-  const insets = useSafeAreaInsets();
-  const [draft, setDraft] = useState('');
-  const [messages, setMessages] = useState<{question: string; answer: string; ids: string[]}[]>([]);
-  const [notice, setNotice] = useState('');
-  const scroll = useRef<ScrollView>(null);
-  const send = (value: string) => {
-    const question = value.trim().slice(0, 180);
-    if (!question) return;
-    const matches = selectStoreItems(items, question, 'recommended', 'all');
-    const affordable = /price|budget|afford|cheap|less|under/i.test(question);
-    const results = matches.length ? matches.slice(0, 3) : selectStoreItems(items, '', affordable ? 'priceLow' : 'recommended', 'all').slice(0, 2);
-    setMessages(previous => [...previous, {question, ids: results.map(item => item.product.id),
-      answer: results.length ? 'Here are a few sample finds from this shop to explore. Open a product to compare its details and options.' : 'This sample shop has no matching products yet.'}]);
-    setDraft(''); setNotice('');
-  };
-  return <KeyboardAvoidingView style={[s.guide, {paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 8)}]}
-    behavior={Platform.OS === 'ios' ? 'padding' : undefined} accessibilityViewIsModal testID="preview-store-guide">
-    <View style={s.guideHeader}>
-      <ShopIcon name="chevron-left" label="Back to shop" onPress={onBack}/>
-      <ShopMark name={seller}/>
-      <View style={s.flex}><Text style={s.sellerName} numberOfLines={1}>{seller}</Text><Text style={s.guideSub}>Shopping guide · Design preview</Text></View>
-      <ShopIcon name="info" label="About this guide" onPress={() => setNotice('Sample responses only. No AI service, messages, or microphone access are connected.')}/>
-    </View>
-    <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" style={s.flex} contentContainerStyle={s.guideContent}
-      onContentSizeChange={() => {if (messages.length) scroll.current?.scrollToEnd({animated: true});}}>
-      <Text style={s.guideIntro}>Hi! I’m your shopping guide for {seller}. I can help you explore this shop’s sample products, compare prices and find something you like.</Text>
-      <Text style={s.meta}>Illustrative responses · No live AI</Text>
-      {['What are your popular finds?', 'Show me affordable options', 'Help me compare products'].map(question =>
-        <Pressable key={question} accessibilityRole="button" onPress={() => send(question)} style={s.guideSuggestion}>
-          <Text style={s.guideSuggestionText}>{question}</Text><Feather name="arrow-right" size={12} color={colors.muted}/>
-        </Pressable>)}
-      {messages.map((message, index) => <View key={index} style={s.messageGroup}>
-        <Text style={s.question}>{message.question}</Text><Text style={s.guideIntro}>{message.answer}</Text>
-        {message.ids.map(id => {
-          const item = items.find(value => value.product.id === id);
-          return item ? <Pressable key={id} accessibilityRole="button" onPress={() => onProduct(id)} style={s.guideItem}>
-            <PreviewImage source={item.product.images[0]} style={s.guidePhoto}/>
-            <View style={s.flex}><Text numberOfLines={2} style={s.productTitle}>{item.product.title}</Text><Text style={s.price}>{formatPreviewPrice(item.product.price)}</Text></View>
-            <Feather name="chevron-right" size={16} color={colors.muted}/>
-          </Pressable> : null;
-        })}
-      </View>)}
-    </ScrollView>
-    {notice ? <Text accessibilityLiveRegion="polite" style={s.notice}>{notice}</Text> : null}
-    <View style={s.guideShortcuts}>
-      <Pressable style={s.guideChip} onPress={() => send('Show products')} accessibilityRole="button"><Feather name="shopping-bag" size={13} color={colors.ink}/><Text style={s.guideChipText}>Shop products</Text></Pressable>
-      <Pressable style={s.guideChip} onPress={() => send('Compare products')} accessibilityRole="button"><Feather name="layers" size={13} color={colors.ink}/><Text style={s.guideChipText}>Compare</Text></Pressable>
-    </View>
-    <View style={s.composer}>
-      <TextInput value={draft} onChangeText={setDraft} onSubmitEditing={() => send(draft)} returnKeyType="send" maxLength={180}
-        accessibilityLabel="Ask the sample shopping guide" placeholder="Ask about this shop…" placeholderTextColor={colors.muted} style={s.composerInput}/>
-      <ShopIcon name="mic" label="Voice input preview" onPress={() => setNotice('Voice input is a design placeholder; type your question to try the guide.')}/>
-      <Pressable accessibilityRole="button" accessibilityLabel="Send question" disabled={!draft.trim()} onPress={() => send(draft)}
-        style={[s.send, !draft.trim() && {opacity: .45}]}><Feather name="arrow-up" size={20} color="#fff"/></Pressable>
-    </View>
-  </KeyboardAvoidingView>;
-}
-
 /** Seller-scoped design scene. No source, network, persistence or production commerce calls. */
 export function PreviewStorefrontScreen({sellerId, favorites, following, cartCount, onBack, onProduct,
   onToggleFavorite, onToggleFollow, onCart, onMessage, onExitHome}: Props) {
   const insets = useSafeAreaInsets();
+  const dockBottom = Math.max(insets.bottom, 8) + 6;
+  const dockClearance = DOCK_HEIGHT + dockBottom + 8;
   const [anchor] = useState(() => new Date());
   const items = useMemo(() => buildStoreItems(selectPreviewProducts({sellerId}), sellerId, anchor), [sellerId, anchor]);
   const seller = items[0]?.product.sellerName ?? 'Shop';
@@ -153,7 +105,6 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
   const [grid, setGrid] = useState(false);
   const [draft, setDraft] = useState('');
   const [query, setQuery] = useState('');
-  const [guide, setGuide] = useState(false);
   const [menu, setMenu] = useState(false);
   const [notice, setNotice] = useState('');
   const [recent, setRecent] = useState<string[]>([]);
@@ -207,19 +158,23 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
   };
   const back = useCallback(() => {
     if (menu) {setMenu(false); return true;}
-    if (guide) {setGuide(false); return true;}
     return false;
-  }, [menu, guide]);
+  }, [menu]);
   usePreviewOverlayBack(back);
   const closeOrBack = () => {if (!back()) onBack();};
   const menuAction = (action: () => void) => {setMenu(false); action();};
   const showNotice = (value: string) => setNotice(value);
   const selectDay = (day: string) => {setSelectedDay(day); positions.current.arrivals = 0; arrivalRef.current?.scrollTo({y: 0, animated: false}); updateChrome(0);};
   const renderPane = (key: Pane, child: React.ReactNode) => visited.includes(key) ?
-    <View key={key} pointerEvents={pane === key ? 'auto' : 'none'} accessibilityElementsHidden={pane !== key || guide || menu}
-      importantForAccessibility={pane === key && !guide && !menu ? 'auto' : 'no-hide-descendants'}
+    <View key={key} pointerEvents={pane === key ? 'auto' : 'none'} accessibilityElementsHidden={pane !== key || menu}
+      importantForAccessibility={pane === key && !menu ? 'auto' : 'no-hide-descendants'}
       style={[StyleSheet.absoluteFill, {opacity: pane === key ? 1 : 0}]}>{child}</View> : null;
-  const openGuide = () => {setNotice(''); setGuide(true);};
+  const openMessage = () => {
+    const item = items.find(value => value.product.id === recent[0]) ?? items[0];
+    if (!item) {setNotice('No sample seller conversation available.'); return;}
+    setNotice('');
+    onMessage(item.product.id);
+  };
   const follow = <Pressable accessibilityRole="button" accessibilityState={{selected: following}} accessibilityLabel={following ? 'Unfollow shop' : 'Follow shop'}
     onPress={onToggleFollow} testID="preview-store-follow" style={[s.follow, following && s.following]}><Text style={[s.followText, following && {color: colors.accent}]}>{following ? 'Following' : '+ Follow'}</Text></Pressable>;
   const empty = (title: string, message: string) => <PreviewEmpty title={title} message={message} actionLabel="View all products"
@@ -227,14 +182,14 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
   const tile = (item: StoreItem, inCategory = false) => <ShopProduct key={item.product.id} item={item} category={inCategory}
     saved={favorites.includes(item.product.id)} onOpen={() => openProduct(item.product.id)} onSave={() => onToggleFavorite(item.product.id)}/>;
   const menuItems: {name: IconName; label: string; action: () => void}[] = [
-    {name: 'message-circle', label: 'Messages', action: () => items[0] ? onMessage(items[0].product.id) : showNotice('No sample seller conversation available.')},
+    {name: 'message-circle', label: 'Messages', action: openMessage},
     {name: 'home', label: 'Wantiss Home', action: onExitHome},
     {name: 'share-2', label: 'Share', action: () => showNotice('Share preview: ' + seller + '. No public shop link is generated.')},
     {name: 'heart', label: 'Saved', action: () => chooseFilter('saved')},
     {name: 'shopping-cart', label: 'Cart' + (cartCount ? ' (' + cartCount + ')' : ''), action: onCart},
     {name: 'clock', label: 'Recent', action: () => chooseFilter('recent')},
     {name: 'user-check', label: following ? 'Unfollow' : 'Follow', action: onToggleFollow},
-    {name: 'help-circle', label: 'Help', action: () => showNotice('This is a sample storefront. Use Guide or Messages to explore shopping assistance.')},
+    {name: 'help-circle', label: 'Help', action: () => showNotice('This is a sample storefront. Use Message to contact this shop in the design preview.')},
     {name: 'edit-3', label: 'Feedback', action: () => showNotice('Feedback is a design placeholder. Nothing is submitted.')},
     {name: 'flag', label: 'Report', action: () => showNotice('Report is a design placeholder. Nothing is submitted.')},
   ];
@@ -299,12 +254,12 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
     {notice ? <View style={s.noticeRow}><Text accessibilityLiveRegion="polite" style={[s.notice, s.flex]}>{notice}</Text><ShopIcon name="x" label="Dismiss notice" onPress={() => setNotice('')}/></View> : null}
     <View style={s.body}>
       {renderPane('catalog', <ScrollView ref={catalogRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
-        testID="preview-store-catalog" onScroll={event => move('catalog', event)} scrollEventThrottle={16} contentContainerStyle={s.catalogContent}>
+        testID="preview-store-catalog" onScroll={event => move('catalog', event)} scrollEventThrottle={16} contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]}>
         {catalog.length ? grid ? <ProductGrid items={catalog} favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite}/> : catalog.map(item => tile(item)) :
           empty('No matching finds', 'Try another search or clear the shop filter.')}
       </ScrollView>)}
       {renderPane('categories', <View style={s.categoryBody} testID="preview-store-categories">
-        <ScrollView style={s.rail} showsVerticalScrollIndicator={false} contentContainerStyle={s.railContent}>
+        <ScrollView style={s.rail} showsVerticalScrollIndicator={false} contentContainerStyle={[s.railContent, {paddingBottom: dockClearance}]}>
           {sections.map(section => {const selected = (category || sections[0]?.title) === section.title; return <Pressable key={section.title}
             testID={'preview-store-category-' + section.title} accessibilityRole="button" accessibilityState={{selected}}
             onPress={() => {setCategory(section.title); const y = offsets.current[section.title]; if (y !== undefined) categoryRef.current?.scrollTo({y, animated: true});}}
@@ -312,7 +267,7 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
         </ScrollView>
         <ScrollView ref={categoryRef} style={s.flex} onLayout={event => setCategoryViewport(event.nativeEvent.layout.height)}
           showsVerticalScrollIndicator={false} onScroll={event => move('categories', event)} scrollEventThrottle={16}
-          contentContainerStyle={{paddingHorizontal: 6, paddingBottom: Math.max(12, categoryViewport - lastSectionHeight)}}>
+          contentContainerStyle={{paddingHorizontal: 6, paddingBottom: Math.max(dockClearance, categoryViewport - lastSectionHeight)}}>
           {sections.length ? sections.map((section, index) => <View key={section.title} onLayout={event => {
             offsets.current[section.title] = event.nativeEvent.layout.y;
             if (index === sections.length - 1) setLastSectionHeight(event.nativeEvent.layout.height);
@@ -323,13 +278,13 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
         </ScrollView>
       </View>)}
       {renderPane('arrivals', <ScrollView ref={arrivalRef} testID="preview-store-arrivals" showsVerticalScrollIndicator={false}
-        onScroll={event => move('arrivals', event)} scrollEventThrottle={16} contentContainerStyle={s.catalogContent}>
+        onScroll={event => move('arrivals', event)} scrollEventThrottle={16} contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]}>
         <Text style={s.arrivalDate}>{dayLabel(selectedDay)}</Text>
         {dayProducts.length ? <ProductGrid items={dayProducts} arrivals favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite}/> :
           <PreviewEmpty title="No new finds on this date" message="Choose another day to explore this sample shop’s releases." actionLabel="See latest arrivals" onAction={() => selectDay(days[0])}/>}
       </ScrollView>)}
       {renderPane('home', <ScrollView ref={homeRef} showsVerticalScrollIndicator={false} onScroll={event => move('home', event)} scrollEventThrottle={16}
-        contentContainerStyle={s.catalogContent} testID="preview-store-home">
+        contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]} testID="preview-store-home">
         {items[0] ? <Pressable accessibilityRole="button" onPress={() => choosePane('catalog')} style={s.homeHero}>
           <PreviewImage source={items[0].product.images[0]} style={s.homeHeroImage}/><View style={s.homeHeroCopy}>
             <Text style={s.homeTitle}>{seller}</Text><Text style={s.meta}>Explore our sample collection</Text><Text style={s.selectedText}>Shop all →</Text></View>
@@ -338,16 +293,33 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
         <ProductGrid items={items} favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite}/>
       </ScrollView>)}
       {(pane === 'catalog' || pane === 'categories') && compact ? <Pressable accessibilityRole="button" accessibilityLabel="Open preview cart" testID="preview-store-floating-cart"
-        onPress={onCart} style={s.floatingCart}><Feather name="shopping-cart" color="#fff" size={19}/>{cartCount ? <Text style={s.cartCount}>{Math.min(cartCount, 99)}</Text> : null}</Pressable> : null}
+        onPress={onCart} style={[s.floatingCart, {bottom: dockClearance}]}><Feather name="shopping-cart" color="#fff" size={19}/>{cartCount ? <Text style={s.cartCount}>{Math.min(cartCount, 99)}</Text> : null}</Pressable> : null}
     </View>
-    <View style={[s.dock, {paddingBottom: Math.max(insets.bottom, 8)}]}>
-      {DOCK.map(tab => {const selected = tab.key === 'catalog' ? pane === 'catalog' || pane === 'categories' : tab.key === pane;
-        return <Pressable key={tab.key} accessibilityRole="tab" accessibilityState={{selected}} testID={'preview-store-dock-' + tab.key}
-          onPress={() => tab.key === 'guide' ? openGuide() : choosePane(tab.key)} style={s.dockItem}>
-          <Text style={[s.dockText, selected && s.selectedText]}>{tab.label}</Text>
-        </Pressable>;})}
+    <View pointerEvents="box-none" style={[s.dock, {bottom: dockBottom}]} accessibilityElementsHidden={menu}
+      importantForAccessibility={menu ? 'no-hide-descendants' : 'auto'}>
+      <Pressable accessibilityRole="tab" accessibilityLabel="Shop home" accessibilityState={{selected: pane === 'home'}}
+        testID="preview-store-dock-home" onPress={() => choosePane('home')}
+        style={({pressed}) => [s.dockSurface, s.dockHome, pane === 'home' && s.dockHomeSelected, pressed && s.dockPressed]}>
+        <StoreHomeIcon color={pane === 'home' ? colors.accent : colors.ink}/>
+      </Pressable>
+      <View style={[s.dockSurface, s.dockGroup]} testID="preview-store-dock-group">
+        {DOCK.map((tab, index) => {
+          const selected = tab.key === 'catalog' ? pane === 'catalog' || pane === 'categories' : tab.key === pane;
+          return <React.Fragment key={tab.key}>
+            {index > 0 ? <View pointerEvents="none" style={s.dockDivider}/> : null}
+            <Pressable accessibilityRole={tab.key === 'message' ? 'button' : 'tab'}
+              accessibilityState={tab.key === 'message' ? undefined : {selected}}
+              accessibilityLabel={tab.key === 'message' ? 'Message this shop' : tab.label}
+              testID={'preview-store-dock-' + tab.key}
+              onPress={() => tab.key === 'message' ? openMessage() : choosePane(tab.key)}
+              style={({pressed}) => [s.dockItem, pressed && s.dockPressed]}>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.8}
+                style={[s.dockText, selected && s.selectedText]}>{tab.label}</Text>
+            </Pressable>
+          </React.Fragment>;
+        })}
+      </View>
     </View>
-    {guide ? <StoreGuide seller={seller} items={items} onBack={() => setGuide(false)} onProduct={openProduct}/> : null}
     {menu ? <View style={s.overlay} accessibilityViewIsModal testID="preview-store-menu-sheet">
       <Pressable accessibilityRole="button" accessibilityLabel="Close shop menu" onPress={() => setMenu(false)} style={s.scrim}/>
       <View style={[s.sheet, {paddingBottom: Math.max(insets.bottom, 12)}]}>
@@ -431,22 +403,17 @@ const s = StyleSheet.create({
   homeTitle: {fontSize: 18, fontWeight: '600', color: colors.ink},
   floatingCart: {position: 'absolute', right: 9, bottom: 10, width: 42, height: 42, borderRadius: 21, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center'},
   cartCount: {position: 'absolute', top: 1, right: 1, fontSize: 8, color: colors.accent, backgroundColor: '#fff', borderRadius: 6, paddingHorizontal: 3},
-  dock: {flexDirection: 'row', backgroundColor: '#FFFFFFE0', borderTopWidth: .5, borderColor: colors.line, paddingTop: 3},
-  dockItem: {flex: 1, minHeight: 43, justifyContent: 'center', alignItems: 'center'}, dockText: {fontSize: 13, color: colors.ink, fontWeight: '500'},
-  guide: {...StyleSheet.absoluteFillObject, backgroundColor: colors.surface, zIndex: 3},
-  guideHeader: {height: 50, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 6, borderBottomWidth: .5, borderColor: colors.line},
-  guideSub: {fontSize: 10, color: colors.accent, marginTop: 2}, guideContent: {padding: 12, gap: 7},
-  guideIntro: {fontSize: 13, lineHeight: 21, color: colors.ink},
-  guideSuggestion: {alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.soft, paddingHorizontal: 11, paddingVertical: 9, borderRadius: 5},
-  guideSuggestionText: {fontSize: 11, color: colors.ink},
-  guideShortcuts: {flexDirection: 'row', gap: 5, paddingHorizontal: 10, paddingVertical: 6},
-  guideChip: {flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: .5, borderColor: colors.line, borderRadius: 5, paddingHorizontal: 7, paddingVertical: 6},
-  guideChipText: {fontSize: 11, color: colors.ink},
-  composer: {flexDirection: 'row', alignItems: 'center', marginHorizontal: 9, backgroundColor: colors.soft, borderRadius: 15, paddingLeft: 10, paddingRight: 4, gap: 1},
-  composerInput: {minHeight: 44, flex: 1, minWidth: 0, color: colors.ink, fontSize: 13, paddingVertical: 8},
-  send: {width: 33, height: 33, borderRadius: 11, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center'},
-  messageGroup: {gap: 7, marginTop: 10}, question: {alignSelf: 'flex-end', maxWidth: '85%', backgroundColor: colors.blush, color: colors.ink, borderRadius: 9, padding: 10, fontSize: 13},
-  guideItem: {flexDirection: 'row', gap: 9, alignItems: 'center', paddingVertical: 5}, guidePhoto: {width: 58, height: 58, borderRadius: 5},
+  dock: {position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 10, zIndex: 2},
+  dockSurface: {height: DOCK_HEIGHT, backgroundColor: 'rgba(255,255,255,0.88)', borderRadius: DOCK_HEIGHT / 2,
+    borderWidth: .5, borderColor: '#E8CFE0', elevation: 2, shadowColor: '#000', shadowOpacity: .10,
+    shadowRadius: 5, shadowOffset: {width: 0, height: 2}},
+  dockHome: {width: DOCK_HEIGHT, alignItems: 'center', justifyContent: 'center'},
+  dockHomeSelected: {borderColor: colors.accent, backgroundColor: 'rgba(255,248,252,0.88)'},
+  dockGroup: {flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 5},
+  dockItem: {flex: 1, minWidth: 0, height: DOCK_HEIGHT - 2, paddingHorizontal: 2, justifyContent: 'center', alignItems: 'center'},
+  dockDivider: {width: .5, height: 19, backgroundColor: '#E8CFE0'},
+  dockText: {fontSize: 13, color: colors.ink, fontWeight: '500'},
+  dockPressed: {opacity: .65},
   noticeRow: {flexDirection: 'row', alignItems: 'center', backgroundColor: colors.blush, paddingLeft: 10},
   notice: {fontSize: 11, lineHeight: 16, color: colors.muted, padding: 8},
   overlay: {...StyleSheet.absoluteFillObject, zIndex: 5, justifyContent: 'flex-end'}, scrim: {...StyleSheet.absoluteFillObject, backgroundColor: '#00000066'},

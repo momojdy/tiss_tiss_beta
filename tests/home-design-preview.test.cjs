@@ -1573,7 +1573,17 @@ test('storefront route only replaces seller catalogue and has no backend depende
   assert.match(journey, /: <PreviewCatalogScreen title=\{route\.title\}/);
   assert.match(store, /usePreviewOverlayBack\(back\)/);
   assert.match(store, /preview-store-categories/);
-  assert.match(store, /preview-store-guide/);
+  assert.match(store, /preview-store-dock-group/);
+  assert.match(store, /preview-store-dock-home/);
+  assert.match(store, /key: 'message', label: 'Message'/);
+  assert.match(store, /tab\.key === 'message' \? openMessage\(\) : choosePane\(tab\.key\)/);
+  assert.match(store, /onMessage\(item\.product\.id\)/);
+  assert.match(store, /label: 'Messages', action: openMessage/);
+  assert.match(journey, /onCart=\{model\.openCart\} onMessage=\{model\.openChat\}/);
+  assert.match(store, /strokeWidth=\{1\.4\}/);
+  assert.match(store, /backgroundColor: 'rgba\(255,255,255,0\.88\)'/);
+  assert.match(store, /paddingBottom: Math\.max\(dockClearance, categoryViewport - lastSectionHeight\)/);
+  assert.doesNotMatch(store, /StoreGuide|setGuide|openGuide|preview-store-guide/);
   assert.match(store, /preview-store-arrivals/);
   assert.doesNotMatch(store, /supabase|fetch\(|AsyncStorage|https?:\/\//i);
 });
