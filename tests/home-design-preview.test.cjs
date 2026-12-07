@@ -1911,25 +1911,57 @@ test('storefront product save uses a solid accent heart when saved and the same 
 });
 
 
-test('both product purchase docks use one safe-area capsule with connected purchase segments', () => {
-  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
-  for (const id of ['preview-product-dock', 'preview-disclosure-purchase-dock']) {
-    const dock = pdp.split('testID="'+id+'"')[1].split('\n        </View>')[0];
-    assert.match(dock, /paddingBottom: Math\.max\(insets\.bottom, 8\)/);
-    assert.equal((dock.match(/styles\.dockPill/g)||[]).length,1);
-    const pill=dock.indexOf('styles.dockPill'), utilities=dock.indexOf('styles.dockUtilities'), buttons=dock.indexOf('styles.dockButtons');
-    assert.ok(pill>=0 && utilities>pill && buttons>utilities);
-    assert.deepEqual([...dock.matchAll(/<SmallAction icon="([^"]+)"/g)].map(x=>x[1]),['shop','save','support']);
-    assert.equal((dock.match(/styles\.dockSegment/g)||[]).length,2);
-    assert.match(dock, /Add to cart/);
-    assert.match(dock, /Buy now/);
-    assert.doesNotMatch(dock, /label="Cart"/);
+test('product purchase docks match homepage corners and share the tab surface, with distinct purchase buttons', () => {
+  const pdp=fs.readFileSync(path.join(directory,'PreviewProductScreen.tsx'),'utf8');
+  const home=fs.readFileSync(path.join(directory,'..','homeStyles.ts'),'utf8');
+  const nav=home.match(/nav:\{[^}]*borderRadius:(\d+)/);
+  assert.ok(nav);
+  assert.equal(Number(nav[1]),18);
+  assert.match(pdp,/const PRODUCT_CHROME_SURFACE = 'rgba\(255,255,255,0\.97\)'/);
+  for (const key of ['heroHeaderScrolled','sectionTabs','dockPill']) {
+    const start=pdp.indexOf('  '+key+': {');
+    assert.ok(start>=0);
+    // dockPill is multiline, so inspect to the next style key instead of a newline.
+    const full=pdp.slice(start).split(/\n  \w+: \{/)[0];
+    assert.match(full,/backgroundColor: PRODUCT_CHROME_SURFACE/);
+    if (key==='dockPill') assert.match(full,new RegExp('borderRadius: '+nav[1]+', borderWidth: 0\\.5'));
   }
-  assert.match(pdp,/dockPill: \{[^}]*borderRadius: 999, borderWidth: 0\.5[^}]*rgba\(255,255,255,0\.88\)/);
-  assert.match(pdp,/dockButtons: \{ flex: 1, flexDirection: 'row', minHeight: 44, borderRadius: 24, overflow: 'hidden'/);
-  assert.match(pdp,/dockSegment: \{ borderRadius: 0/);
+  for (const id of ['preview-product-dock','preview-disclosure-purchase-dock']) {
+    const dock=pdp.split('testID="'+id+'"')[1].split('\n        </View>')[0];
+    assert.match(dock,/paddingBottom: Math\.max\(insets\.bottom, 8\)/);
+    assert.match(dock,/pointerEvents="box-none"/);
+    assert.equal((dock.match(/styles\.dockPill/g)||[]).length,1);
+    assert.deepEqual([...dock.matchAll(/<SmallAction icon="([^"]+)"/g)].map(x=>x[1]),['shop','save','support']);
+    assert.match(dock,/\[styles\.addButton, pressed && styles\.pressed\]/);
+    assert.match(dock,/\[styles\.buyButton, pressed && styles\.pressed\]/);
+    assert.match(dock,/Add to cart/);
+    assert.match(dock,/Buy now/);
+    assert.doesNotMatch(dock,/label="Cart"|styles\.dockSegment|styles\.dockPurchaseButton/);
+  }
+  assert.match(pdp,/dock: \{ paddingHorizontal: 14, paddingTop: 5, backgroundColor: 'transparent' \}/);
+  assert.match(pdp,/dockButtons: \{ flex: 1, flexDirection: 'row', minWidth: 0, gap: 6, minHeight: 44 \}/);
+  assert.match(pdp,/addButton: \{ flex: 1, minHeight: 44, borderRadius: 23/);
+  assert.match(pdp,/buyButton: \{ flex: 1, minHeight: 44, borderRadius: 23/);
   assert.match(pdp,/const stackPurchaseDock = width < 320 \|\| window\.fontScale > 1\.3/);
-  assert.match(pdp,/testID="preview-product-dock" onLayout=\{event => setDockHeight\(event\.nativeEvent\.layout\.height\)\}/);
+  assert.doesNotMatch(pdp,/dockSegment:|dockPurchaseButton:/);
   const gallery=pdp.split('testID="preview-gallery-purchase-dock"')[1].split('\n        </View>')[0];
-  assert.doesNotMatch(gallery,/styles\.dockSegment|styles\.dockPill/);
+  assert.doesNotMatch(gallery,/styles\.dockPill|styles\.floatingDock/);
+});
+
+test('floating product and disclosure docks leave transparent surroundings and measured scroll clearance', () => {
+  const pdp=fs.readFileSync(path.join(directory,'PreviewProductScreen.tsx'),'utf8');
+  const sheet=fs.readFileSync(path.join(directory,'PreviewProductDisclosureSheet.tsx'),'utf8');
+  assert.match(pdp,/floatingDock: \{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 7 \}/);
+  assert.match(pdp,/<View pointerEvents="box-none" style=\{styles\.floatingDock\}>/);
+  assert.match(pdp,/paddingBottom: 24 \+ dockHeight \+ \(notice \? noticeHeight : 0\)/);
+  assert.match(pdp,/testID="preview-product-dock" onLayout=\{event => setDockHeight\(event\.nativeEvent\.layout\.height\)\}/);
+  assert.match(pdp,/onLayout=\{event => setNoticeHeight\(event\.nativeEvent\.layout\.height\)\}/);
+  assert.match(pdp,/bottom: dockHeight \+ \(notice \? noticeHeight : 0\) \+ 18/);
+  assert.match(sheet,/floatingPurchaseDock:\{position:'absolute',left:0,right:0,bottom:0,zIndex:7,backgroundColor:'transparent'\}/);
+  assert.match(sheet,/\{dock\?<View pointerEvents="box-none" onLayout=\{event=>setPurchaseDockHeight\(event\.nativeEvent\.layout\.height\)\}/);
+  assert.match(sheet,/dock&&\{paddingBottom:purchaseDockHeight\+\(kind==='reviews'\?60:14\)\}/);
+  assert.match(sheet,/style=\{\[s\.askFloat,\{bottom:purchaseDockHeight\+12\}\]\}/);
+  assert.match(sheet,/const dock = page === 'main' && \(kind === 'coupon' \|\| kind === 'reviews'\)/);
+  assert.match(sheet,/renderDock\(action=>dismiss\(action\)\)/);
+  assert.match(pdp,/scrollEnabled=\{!overlayOpen\}/);
 });

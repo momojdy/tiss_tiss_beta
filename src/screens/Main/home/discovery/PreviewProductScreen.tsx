@@ -64,6 +64,8 @@ const SECTIONS: readonly { id: Section; label: string }[] = [
 
 // Compact product-section navigation; keep scroll landing offsets in sync with this height.
 const PRODUCT_SECTION_TAB_HEIGHT = 34;
+// Shared translucent product chrome: header, section tabs and floating purchase dock.
+const PRODUCT_CHROME_SURFACE = 'rgba(255,255,255,0.97)';
 
 function Copy({ style, maxFontSizeMultiplier = 1.5, ...props }: TextProps) {
   return <Text {...props} maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.copy, style]} />;
@@ -175,6 +177,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
     return selected && primaryVariant && selected !== primaryVariant.values[0] ? selected : null;
   });
   const [dockHeight, setDockHeight] = useState(84);
+  const [noticeHeight, setNoticeHeight] = useState(44);
   const [notice, setNotice] = useState('');
   const [discount, setDiscount] = useState<DemoDiscount>('none');
   const [reviewState, setReviewState] = useState(EMPTY_REVIEWS);
@@ -212,7 +215,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const stickyOcclusion = stickyTop + PRODUCT_SECTION_TAB_HEIGHT + 8;
   const headerInk = showStickyTabs ? colors.ink : '#fff';
   const narrowDock = width < 370 || window.fontScale > 1.25;
-  // One capsule on normal phones; retain accessible stacking inside the surface for extreme widths/text sizes.
+  // Match the homepage's floating rounded rectangle; stack only at extreme widths/text sizes.
   const stackPurchaseDock = width < 320 || window.fontScale > 1.3;
   const sheetHeight = Math.max(240, Math.min(window.height * 0.87, window.height - insets.top - 24));
   const optionSummary = product.options.map(option => selection.options[option.id] || option.values[0]).filter(Boolean).join(' · ');
@@ -359,7 +362,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   };
 
   const renderDisclosureDock = (perform: (action: () => void) => void) => (
-        <View testID="preview-disclosure-purchase-dock" style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+        <View testID="preview-disclosure-purchase-dock" pointerEvents="box-none" style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 8) }]}>
           <View style={[styles.dockPill, stackPurchaseDock && styles.dockStack]}>
           <View style={[styles.dockUtilities, stackPurchaseDock && styles.dockUtilitiesWide]}>
             <SmallAction icon="shop" label="Shop" onPress={() => perform(visitShop)} />
@@ -367,8 +370,8 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
             <SmallAction icon="support" label="Support" onPress={() => perform(() => setSheet('support'))} />
           </View>
           <View style={[styles.dockButtons, stackPurchaseDock && styles.dockButtonsStack]}>
-            <Pressable testID="preview-disclosure-add" accessibilityRole="button" onPress={() => perform(() => openOptions('add'))} style={({ pressed }) => [styles.addButton, styles.dockSegment, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
-            <Pressable testID="preview-disclosure-buy" accessibilityRole="button" onPress={() => perform(() => openOptions('buy'))} style={({ pressed }) => [styles.buyButton, styles.dockSegment, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
+            <Pressable testID="preview-disclosure-add" accessibilityRole="button" onPress={() => perform(() => openOptions('add'))} style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
+            <Pressable testID="preview-disclosure-buy" accessibilityRole="button" onPress={() => perform(() => openOptions('buy'))} style={({ pressed }) => [styles.buyButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
           </View>
           </View>
         </View>
@@ -379,7 +382,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
       <View style={styles.flex} aria-hidden={overlayOpen} accessibilityElementsHidden={overlayOpen} importantForAccessibility={overlayOpen ? 'no-hide-descendants' : 'auto'}>
         <View style={styles.scrollViewport}>
         <ScrollView ref={scrollRef} testID="preview-product-scroll" showsVerticalScrollIndicator={false} style={styles.flex}
-          contentContainerStyle={styles.scrollContent} onScroll={trackSection} scrollEventThrottle={64} scrollEnabled={!overlayOpen}>
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: 24 + dockHeight + (notice ? noticeHeight : 0) }]} onScroll={trackSection} scrollEventThrottle={64} scrollEnabled={!overlayOpen}>
           <View style={[styles.gallery, { height: heroHeight, backgroundColor: product.color }]}>
             <ScrollView ref={galleryRef} horizontal pagingEnabled directionalLockEnabled showsHorizontalScrollIndicator={false}
               onScroll={settleImage} scrollEventThrottle={64} onMomentumScrollEnd={settleImage} onScrollEndDrag={settleImage} scrollEnabled={imageCount > 1}
@@ -644,8 +647,9 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
         </View>
         </View>
 
-        {notice ? <View accessibilityLiveRegion="polite" style={styles.notice}><Ionicons name="checkmark-circle" size={17} color={colors.accent} /><Copy style={styles.noticeText}>{notice}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Dismiss cart message" onPress={() => setNotice('')} style={styles.noticeClose}><Ionicons name="close" size={17} color={colors.muted} /></Pressable></View> : null}
-        <View testID="preview-product-dock" onLayout={event => setDockHeight(event.nativeEvent.layout.height)} style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+        <View pointerEvents="box-none" style={styles.floatingDock}>
+        {notice ? <View accessibilityLiveRegion="polite" onLayout={event => setNoticeHeight(event.nativeEvent.layout.height)} style={styles.notice}><Ionicons name="checkmark-circle" size={17} color={colors.accent} /><Copy style={styles.noticeText}>{notice}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Dismiss cart message" onPress={() => setNotice('')} style={styles.noticeClose}><Ionicons name="close" size={17} color={colors.muted} /></Pressable></View> : null}
+        <View testID="preview-product-dock" onLayout={event => setDockHeight(event.nativeEvent.layout.height)} pointerEvents="box-none" style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 8) }]}>
           <View style={[styles.dockPill, stackPurchaseDock && styles.dockStack]}>
           <View style={[styles.dockUtilities, stackPurchaseDock && styles.dockUtilitiesWide]}>
             <SmallAction icon="shop" label="Shop" onPress={visitShop} />
@@ -653,13 +657,14 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
             <SmallAction icon="support" label="Support" onPress={() => setSheet('support')} />
           </View>
           <View style={[styles.dockButtons, stackPurchaseDock && styles.dockButtonsStack]}>
-            <Pressable testID="preview-product-add" accessibilityRole="button" onPress={() => openOptions('add')} style={({ pressed }) => [styles.addButton, styles.dockSegment, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
-            <Pressable testID="preview-product-buy" accessibilityRole="button" onPress={() => openOptions('buy')} style={({ pressed }) => [styles.buyButton, styles.dockSegment, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
+            <Pressable testID="preview-product-add" accessibilityRole="button" onPress={() => openOptions('add')} style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
+            <Pressable testID="preview-product-buy" accessibilityRole="button" onPress={() => openOptions('buy')} style={({ pressed }) => [styles.buyButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
           </View>
           </View>
         </View>
+        </View>
 
-        {product.live && !liveDismissed && !overlayOpen && active ? <View testID="preview-product-live-poster" style={[styles.liveFloat, { bottom: dockHeight + (notice ? 62 : 18) }]}>
+        {product.live && !liveDismissed && !overlayOpen && active ? <View testID="preview-product-live-poster" style={[styles.liveFloat, { bottom: dockHeight + (notice ? noticeHeight : 0) + 18 }]}>
           <Pressable accessibilityRole="button" accessibilityLabel={`Open product showcase for ${product.title}`} onPress={() => actions.onLive(product.id)} style={styles.livePoster}>
             <PreviewImage source={product.live.poster} contentFit="cover" style={styles.liveImage} />
             
@@ -786,7 +791,7 @@ const styles = StyleSheet.create({
   deliveryGreen: { color: colors.green },
   pressed: { opacity: 0.68 },
   heroHeader: {position: 'absolute', top: 0, left: 0, right: 0, zIndex: 15, elevation: 8, paddingBottom: 6},
-  heroHeaderScrolled: {backgroundColor: 'rgba(255,255,255,0.97)', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line},
+  heroHeaderScrolled: {backgroundColor: PRODUCT_CHROME_SURFACE, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line},
   heroHeaderRow: {height: 46, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 5},
   heroHeaderButton: {width: 42, height: 44, borderRadius: 9, backgroundColor: 'rgba(32,29,31,0.53)',
     alignItems: 'center', justifyContent: 'center'},
@@ -799,7 +804,7 @@ const styles = StyleSheet.create({
   heroHeaderDots: {width: 49, height: 42, borderRadius: 22, flexDirection: 'row', gap: 3},
   headerCount: { position: 'absolute', right: 0, top: 3, backgroundColor: colors.accent, borderRadius: 9, paddingHorizontal: 4, minWidth: 17, alignItems: 'center' },
   scrollViewport: { flex: 1, position: 'relative' },
-  sectionTabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, backgroundColor: colors.surface },
+  sectionTabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, backgroundColor: PRODUCT_CHROME_SURFACE },
   stickySectionTabs: { position: 'absolute', left: 0, right: 0, zIndex: 6, elevation: 5 },
   sectionTab: { flex: 1, minHeight: PRODUCT_SECTION_TAB_HEIGHT, alignItems: 'center', justifyContent: 'center', paddingVertical: 5 },
   tabText: { fontSize: 11.5, lineHeight: 16, color: colors.muted },
@@ -914,19 +919,20 @@ const styles = StyleSheet.create({
   notice: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, paddingLeft: 14, backgroundColor: colors.blush },
   noticeText: { flex: 1, fontSize: 11, lineHeight: 17, color: colors.accent },
   noticeClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  dock: { paddingHorizontal: 8, paddingTop: 5, backgroundColor: colors.surface },
+  floatingDock: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 7 },
+  dock: { paddingHorizontal: 14, paddingTop: 5, backgroundColor: 'transparent' },
+  // Match Main/home/homeStyles.ts nav corners; use the product tab row's shared surface.
   dockPill: { flexDirection: 'row', alignItems: 'center', gap: 4, padding: 4, minHeight: 54,
-    borderRadius: 999, borderWidth: 0.5, borderColor: colors.line, backgroundColor: 'rgba(255,255,255,0.88)',
-    boxShadow: '0 2px 10px rgba(43,15,37,0.08)' },
-  dockStack: { flexDirection: 'column', alignItems: 'stretch', borderRadius: 26, gap: 4, padding: 5 },
+    borderRadius: 18, borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.55)', backgroundColor: PRODUCT_CHROME_SURFACE,
+    elevation: 5, shadowColor: '#000', shadowOpacity: 0.13, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } },
+  dockStack: { flexDirection: 'column', alignItems: 'stretch', gap: 4, padding: 5 },
   dockUtilities: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   dockUtilitiesWide: { justifyContent: 'space-around' },
   smallAction: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 2 },
   actionLabel: { fontSize: 10, lineHeight: 14 },
   countText: { fontSize: 8, lineHeight: 13, color: '#fff', fontWeight: '600' },
-  dockButtons: { flex: 1, flexDirection: 'row', minHeight: 44, borderRadius: 24, overflow: 'hidden' },
+  dockButtons: { flex: 1, flexDirection: 'row', minWidth: 0, gap: 6, minHeight: 44 },
   dockButtonsStack: { flex: 0 },
-  dockSegment: { borderRadius: 0, paddingHorizontal: 4 },
   addButton: { flex: 1, minHeight: 44, borderRadius: 23, paddingHorizontal: 6, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blush },
   buyButton: { flex: 1, minHeight: 44, borderRadius: 23, paddingHorizontal: 6, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },
   addText: { fontSize: 11, lineHeight: 16, textAlign: 'center', fontWeight: '600', color: colors.accent },

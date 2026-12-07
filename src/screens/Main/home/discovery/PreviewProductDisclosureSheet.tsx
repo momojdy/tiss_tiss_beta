@@ -54,6 +54,7 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
   const [photo, setPhoto] = useState(0);
   const [message, setMessage] = useState('');
   const [notice, setNotice] = useState('');
+  const [purchaseDockHeight, setPurchaseDockHeight] = useState(() => 59 + Math.max(bottomInset, 8));
   const quote = disclosureQuote(product.price, product.originalPrice, selection.quantity, discount);
   const address = chosenDemoAddress(draft);
   const shipping = demoShipping(address);
@@ -211,7 +212,7 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
           <View style={s.filters}>{(['All','With photos','Positive','Mixed'] as const).map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{selected:filter===value}} testID={'preview-review-filter-' + value} onPress={() => setFilter(value)} style={[s.filter,filter===value&&s.selected]}><C style={filter===value?s.accent:s.small}>{value + (value==='All'?' 3':value==='Mixed'?' 1':' 2')}</C></Pressable>)}</View>
           <View style={s.row}><C style={[s.small,s.grow]}>3 ratings</C><Action icon="sliders" label={latest?'Latest':'Helpful'} onPress={() => setLatest(value=>!value)}/></View>
         </View> : null}
-        {page==='address'&&edit?<PreviewAddressEditor address={edit} onChange={setEdit} isDefault={editDefault} onDefaultChange={setEditDefault}/>:<View style={s.scroll}><ScrollView key={page} contentOffset={pageOffset} onScroll={event => {scrollOffsets.current[page] = event.nativeEvent.contentOffset.y;}} scrollEventThrottle={64} testID={'preview-disclosure-scroll-' + page} nestedScrollEnabled directionalLockEnabled showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.scroll} contentContainerStyle={page==='main'&&kind==='reviews'?[s.flat,{paddingBottom:60}]:addressList&&kind==='delivery'?s.flat:s.body}>
+        {page==='address'&&edit?<PreviewAddressEditor address={edit} onChange={setEdit} isDefault={editDefault} onDefaultChange={setEditDefault}/>:<View style={s.scroll}><ScrollView key={page} contentOffset={pageOffset} onScroll={event => {scrollOffsets.current[page] = event.nativeEvent.contentOffset.y;}} scrollEventThrottle={64} testID={'preview-disclosure-scroll-' + page} nestedScrollEnabled directionalLockEnabled showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.scroll} contentContainerStyle={[page==='main'&&kind==='reviews'?[s.flat,{paddingBottom:60}]:addressList&&kind==='delivery'?s.flat:s.body, dock&&{paddingBottom:purchaseDockHeight+(kind==='reviews'?60:14)}]}>
           {page==='main'&&kind==='coupon'? <>
             <View style={s.priceHero}><C accessibilityLiveRegion="polite" style={s.price}>{money(quote.estimate)}</C><C style={s.accent}>Estimated price after benefits</C><C style={s.small}>{quote.count} item(s)</C></View>
             <View style={s.equation}><View style={s.equationRow}>
@@ -294,9 +295,9 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
           </> : null}
           {questionPage?<><C style={s.medium}>{INITIAL_BUYER_QUESTION.question}</C><C style={s.small}>{INITIAL_BUYER_QUESTION.answer}</C>{reviewState.questions.map((value,index)=><View key={index} style={s.field}><C style={s.small}>You</C><C>{value}</C><C style={s.small}>Awaiting reply</C></View>)}<C style={s.foot}>No messages are sent.</C>{onContactShop ? <Action testID="preview-questions-contact-shop" icon="message-circle" label="Contact shop" tint onPress={() => dismiss(onContactShop)}/> : null}</>:null}
         </ScrollView>
-        {kind === 'reviews' && page === 'main' ? <Pressable testID="preview-review-floating-questions" accessibilityRole="button" accessibilityLabel="Ask buyers" onPress={() => setPage('questions')} style={s.askFloat}><Feather name="message-circle" size={19} color={colors.accent}/></Pressable> : null}
+        {kind === 'reviews' && page === 'main' ? <Pressable testID="preview-review-floating-questions" accessibilityRole="button" accessibilityLabel="Ask buyers" onPress={() => setPage('questions')} style={[s.askFloat,{bottom:purchaseDockHeight+12}]}><Feather name="message-circle" size={19} color={colors.accent}/></Pressable> : null}
         </View>}
-        {dock?renderDock(action=>dismiss(action)):<View style={[s.footer,{paddingBottom:Math.max(bottomInset,10)}]}>
+        {dock?<View pointerEvents="box-none" onLayout={event=>setPurchaseDockHeight(event.nativeEvent.layout.height)} style={s.floatingPurchaseDock}>{renderDock(action=>dismiss(action))}</View>:<View style={[s.footer,{paddingBottom:Math.max(bottomInset,10)}]}>
           {page==='address'?<Primary testID="preview-delivery-save-address" label="Save address" disabled={!valid} onPress={()=>{if(edit&&valid){setDraft(current=>{const next=saveDemoAddress(current,edit);if(editDefault)return setDemoDefault(next,edit.id);if(next.defaultId===edit.id){const alternative=visibleDemoAddresses(next).find(row=>row.id!==edit.id);if(alternative)return setDemoDefault(next,alternative.id);}return next;});Keyboard.dismiss();setEdit(null);setPage(editorReturn);}}}/>
             :page==='comments'||questionPage?<View style={s.row}><TextInput testID="preview-question-message" accessibilityLabel={questionPage ? 'Your question' : 'Message'} value={message} onChangeText={setMessage} maxLength={240} placeholder={questionPage ? "Ask a question" : "Write a message"} style={[s.input,s.grow]}/><Action testID="preview-question-submit" label="Post" tint onPress={submit}/></View>
             :page!=='main'&&page!=='manage'?<Primary label="Done" onPress={back}/>
@@ -322,6 +323,7 @@ const s=StyleSheet.create({
   row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6,flexWrap:'wrap'},center:{flexDirection:'row',alignItems:'center',gap:3},grow:{flex:1,minWidth:0},
   action:{minHeight:36,paddingHorizontal:3,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4},pressed:{opacity:0.6},
   scroll:{flex:1,minHeight:0},body:{paddingHorizontal:14,paddingBottom:14},flat:{paddingBottom:14},
+  floatingPurchaseDock:{position:'absolute',left:0,right:0,bottom:0,zIndex:7,backgroundColor:'transparent'},
   footer:{paddingTop:8,paddingHorizontal:9,borderTopWidth:StyleSheet.hairlineWidth,borderColor:colors.line,backgroundColor:colors.surface},
   primary:{minHeight:46,backgroundColor:colors.accent,borderRadius:7,alignItems:'center',justifyContent:'center'},primaryText:{fontSize:15,fontWeight:'600',color:'#fff'},
   priceHero:{alignItems:'center',paddingBottom:20,gap:3},price:{fontSize:38,lineHeight:44,fontWeight:'600',letterSpacing:-1,color:colors.accent},
