@@ -97,7 +97,7 @@ test('Pinduoduo-inspired groups scroll through all six while keeping Join as uno
   assert.match(source, /confirmText: \{fontSize: 13, color: colors\.accent/);
   assert.match(pdp, /price: \{ fontSize: 21, lineHeight: 27/);
   assert.match(pdp, /optionPrice: \{ fontSize: 19, lineHeight: 25/);
-  assert.match(pdp, /voucherValue: \{ fontSize: 21, lineHeight: 27/);
+  assert.match(pdp, /price: \{ fontSize: 21, lineHeight: 27/);
 });
 
 test('group-buy card uses only a faint pink background across its full surface', () => {
@@ -959,9 +959,10 @@ test('compact product intro places voucher with price on the left, not as a send
   assert.match(source, /inlineVoucher: \{ alignSelf: 'flex-start', flexDirection: 'row'/);
   assert.match(source, /<Copy numberOfLines=\{1\} style=\{styles\.subtitle\}/);
   assert.match(source, /accessibilityLabel="Sample product highlights" style=\{styles\.tagRail\}/);
-  assert.match(source, /sheet === 'coupon' \? 'Shop voucher'/);
-  assert.match(source, /sheet === 'coupon' \? <>/);
-  assert.match(source, /No discount is applied to checkout/);
+  assert.match(source, /isDisclosure\(sheet\) \? <PreviewProductDisclosureSheet/);
+  const disclosure = fs.readFileSync(path.join(directory, 'PreviewProductDisclosureSheet.tsx'), 'utf8');
+  assert.match(disclosure, /kind==='coupon'/);
+  assert.match(disclosure, /Existing preview cart and checkout keep catalogue prices/);
   assert.doesNotMatch(source, /styles\.couponRow|A little extra from the shop/);
   assert.match(source, /tagRail: \{ marginTop: 8/);
 });
@@ -1053,4 +1054,55 @@ test('product section tabs use a compact 34dp row and keep scroll targets aligne
   assert.match(screen, /offset - \(id === 'product' \? 0 : stickyOcclusion\)/);
   assert.match(screen, /styles\.stickySectionTabs, \{top: stickyTop\}/);
   assert.match(screen, /\{ id: 'recommended', label: 'Picks' \}/);
+});
+
+
+test('price disclosure is integer-cent based with mutually exclusive preview offers', () => {
+  const m = load('previewProductDisclosureModel');
+  for (const product of products) for (const quantity of [1, 2, 3, 99]) for (const choice of ['none', 'voucher', 'multi']) {
+    const q = m.disclosureQuote(product.price, product.originalPrice, quantity, choice);
+    assert.ok(Number.isSafeInteger(q.estimate));
+    assert.ok(q.estimate >= 0 && q.estimate <= q.subtotal);
+    assert.equal(q.before - q.saving, q.estimate);
+    assert.equal(q.applied, choice === 'voucher' ? q.voucher : choice === 'multi' ? q.multi : 0);
+    if (quantity === 1 && choice === 'multi') assert.equal(q.applied, 0);
+  }
+  assert.equal(m.disclosureQuote(10, 10, 1, 'voucher').estimate, 0);
+  assert.equal(m.disclosureQuote(100, 120, 2, 'multi').estimate, 19000);
+});
+
+test('delivery disclosure drafts select, edit, add, remove and recover from empty local addresses', () => {
+  const m = load('previewProductDisclosureModel');
+  const initial = m.DEMO_DELIVERY;
+  assert.equal(m.chosenDemoAddress(initial).id, 'home');
+  assert.equal(m.demoShipping(m.chosenDemoAddress(initial)).fee, 0);
+  const changed = {...initial, selectedId: 'work'};
+  assert.equal(m.demoShipping(m.chosenDemoAddress(changed)).fee, 65);
+  assert.equal(initial.selectedId, 'home');
+  const invalid = {id: 'new', name: ' ', region: '', line: '', contact: ''};
+  assert.equal(m.saveDemoAddress(changed, invalid), changed);
+  const added = m.saveDemoAddress(changed, {...invalid, name: 'Example', region: 'Sample city', line: 'Demo Street'});
+  assert.equal(added.selectedId, 'new');
+  assert.equal(added.addresses.length, initial.addresses.length + 1);
+  const edited = m.saveDemoAddress(added, {...m.chosenDemoAddress(added), line: 'Another example'});
+  assert.equal(edited.addresses.length, added.addresses.length);
+  assert.equal(m.chosenDemoAddress(edited).line, 'Another example');
+  const empty = edited.addresses.reduce((state, row) => m.removeDemoAddress(state, row.id), edited);
+  assert.equal(empty.addresses.length, 0);
+  assert.equal(empty.selectedId, null);
+  assert.equal(m.chosenDemoAddress(empty), null);
+});
+
+test('new local disclosure sheet keeps original product geometry and inner Back/scroll boundaries', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const sheet = fs.readFileSync(path.join(directory, 'PreviewProductDisclosureSheet.tsx'), 'utf8');
+  for (const id of ['preview-price-expand-benefits', 'preview-delivery-confirm', 'preview-delivery-manage', 'preview-delivery-add', 'preview-review-ask-buyers', 'preview-guarantees-confirm', 'preview-review-floating-questions']) assert.ok(sheet.includes(id), id);
+  assert.match(sheet, /useNativeDriver: true/);
+  assert.match(sheet, /nestedScrollEnabled directionalLockEnabled/);
+  assert.match(sheet, /registerBack\(back\)/);
+  assert.match(sheet, /scrollOffsets\.current\[page\]/);
+  assert.match(pdp, /scrollEnabled=\{!overlayOpen\}/);
+  assert.match(pdp, /PRODUCT_SECTION_TAB_HEIGHT = 34/);
+  assert.match(pdp, /heroHeaderDots: \{width: 49, height: 42, borderRadius: 22/);
+  assert.doesNotMatch(sheet, /supabase|AsyncStorage|\bfetch\s*\(/i);
 });

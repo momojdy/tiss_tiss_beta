@@ -1,0 +1,227 @@
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {Animated, Easing, Keyboard, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextProps} from 'react-native';
+import {Feather} from '@expo/vector-icons';
+import {colors, PreviewImage} from './PreviewPrimitives';
+import {formatPreviewPrice, type PreviewProduct, type PreviewSelection} from './previewTypes';
+import {chosenDemoAddress, demoShipping, disclosureQuote, removeDemoAddress, saveDemoAddress, type DemoAddress, type DemoDelivery, type DemoDiscount} from './previewProductDisclosureModel';
+
+export type DisclosureKind = 'coupon' | 'delivery' | 'guarantees' | 'reviews';
+export const isDisclosure = (value: string | null): value is DisclosureKind => value === 'coupon' || value === 'delivery' || value === 'guarantees' || value === 'reviews';
+type ReviewState = {votes: Record<string, 'up' | 'down'>; comments: Record<string, string[]>; questions: string[]};
+export const EMPTY_REVIEWS: ReviewState = {votes: {}, comments: {}, questions: []};
+type Page = 'main' | 'manage' | 'address' | 'photo' | 'comments' | 'questions';
+type Filter = 'All' | 'With photos' | 'Positive' | 'Mixed';
+const REVIEWS = [
+  {id: 'r1', name: 'a**3', stars: 5, age: '2 days ago', body: 'Really happy with this find. The details look lovely and it arrived neatly packed.', photos: [0], helpful: 3},
+  {id: 'r2', name: 'm**6', stars: 5, age: '5 days ago', body: 'Looks like the sample pictures. The finish is nice and I would shop here again.', photos: [1, 2], helpful: 7},
+  {id: 'r3', name: 'j**2', stars: 3, age: '1 week ago', body: 'The item was fine, but I would have liked more detail about size and delivery.', photos: [], helpful: 0},
+];
+function C({style, ...props}: TextProps) {return <Text {...props} maxFontSizeMultiplier={1.5} style={[s.copy, style]}/>;}
+function Action({label, onPress, icon, tint, testID}: {label: string; onPress: () => void; icon?: React.ComponentProps<typeof Feather>['name']; tint?: boolean; testID?: string}) {
+  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({pressed}) => [s.action, pressed && s.pressed]}>
+    {icon ? <Feather name={icon} size={16} color={tint ? colors.accent : colors.muted}/> : null}<C style={tint ? s.accent : s.small}>{label}</C>
+  </Pressable>;
+}
+function Primary({label, onPress, disabled, testID}: {label: string; onPress: () => void; disabled?: boolean; testID?: string}) {
+  return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{disabled: !!disabled}} disabled={disabled} onPress={onPress} style={({pressed}) => [s.primary, (disabled || pressed) && s.pressed]}><C style={s.primaryText}>{label}</C></Pressable>;
+}
+const money = (cents: number) => formatPreviewPrice(cents / 100);
+
+/** In-route overlay. The host's single native modal and product scroll stay mounted. */
+export function PreviewProductDisclosureSheet({kind, product, selection, discount, onDiscount, delivery, onDelivery, reviewState, onReviewState, height, bottomInset, reducedMotion, onClose, registerBack, renderDock}: {
+  kind: DisclosureKind; product: PreviewProduct; selection: PreviewSelection; discount: DemoDiscount; onDiscount: (value: DemoDiscount) => void;
+  delivery: DemoDelivery; onDelivery: (value: DemoDelivery) => void; reviewState: ReviewState; onReviewState: React.Dispatch<React.SetStateAction<ReviewState>>;
+  height: number; bottomInset: number; reducedMotion: boolean; onClose: () => void; registerBack: (handler: (() => void) | null) => void;
+  renderDock: (perform: (action: () => void) => void) => React.ReactNode;
+}) {
+  const [page, setPage] = useState<Page>('main');
+  const scrollOffsets = useRef<Partial<Record<Page, number>>>({});
+  const pageOffset = useMemo(() => ({x: 0, y: scrollOffsets.current[page] ?? 0}), [page]);
+  const [draft, setDraft] = useState(delivery);
+  const [edit, setEdit] = useState<DemoAddress | null>(null);
+  const [editorReturn, setEditorReturn] = useState<Page>('main');
+  const nextId = useRef(delivery.addresses.length);
+  const [expanded, setExpanded] = useState(true);
+  const [details, setDetails] = useState(false);
+  const [filter, setFilter] = useState<Filter>('All');
+  const [latest, setLatest] = useState(true);
+  const [hidden, setHidden] = useState(false);
+  const [reviewId, setReviewId] = useState('r1');
+  const [photo, setPhoto] = useState(0);
+  const [message, setMessage] = useState('');
+  const [notice, setNotice] = useState('');
+  const quote = disclosureQuote(product.price, product.originalPrice, selection.quantity, discount);
+  const address = chosenDemoAddress(draft);
+  const shipping = demoShipping(address);
+  const valid = !!edit && !!edit.name.trim() && !!edit.region.trim() && !!edit.line.trim();
+  const panelHeight = Math.max(180, Math.round(height * (kind === 'reviews' ? 0.91 : kind === 'delivery' ? 0.80 : kind === 'coupon' ? 0.82 : 0.70)));
+  const progress = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
+  const closing = useRef(false);
+  const mounted = useRef(true);
+  const closeRef = useRef(onClose); closeRef.current = onClose;
+  useEffect(() => {mounted.current = true; return () => {mounted.current = false; progress.stopAnimation();};}, [progress]);
+  useEffect(() => {
+    if (closing.current) return;
+    if (reducedMotion) {progress.setValue(1); return;}
+    const animation = Animated.timing(progress, {toValue: 1, duration: 280, easing: Easing.out(Easing.cubic), useNativeDriver: true});
+    animation.start(); return () => animation.stop();
+  }, [progress, reducedMotion]);
+  const dismiss = useCallback((after?: () => void) => {
+    if (closing.current) return;
+    closing.current = true; Keyboard.dismiss();
+    const finish = () => {if (mounted.current) {closeRef.current(); after?.();}};
+    if (reducedMotion) {finish(); return;}
+    Animated.timing(progress, {toValue: 0, duration: 210, easing: Easing.in(Easing.cubic), useNativeDriver: true}).start(({finished}) => {
+      if (finished) finish(); else closing.current = false;
+    });
+  }, [progress, reducedMotion]);
+  const back = useCallback(() => {
+    Keyboard.dismiss();
+    if (page === 'address') {setEdit(null); setPage(editorReturn);}
+    else if (page !== 'main') {setPage('main'); setMessage('');}
+    else dismiss();
+  }, [page, editorReturn, dismiss]);
+  useEffect(() => {registerBack(back); return () => registerBack(null);}, [registerBack, back]);
+  const pan = useRef({page, reducedMotion, dismiss, panelHeight});
+  pan.current = {page, reducedMotion, dismiss, panelHeight};
+  const responder = useRef(PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) => pan.current.page === 'main' && !closing.current && !pan.current.reducedMotion && g.dy > 10 && g.dy > Math.abs(g.dx) * 1.5,
+    onPanResponderGrant: () => progress.stopAnimation(),
+    onPanResponderMove: (_, g) => progress.setValue(Math.max(0, Math.min(1, 1 - g.dy / pan.current.panelHeight))),
+    onPanResponderRelease: (_, g) => {
+      if (g.dy > 70 || (g.dy > 15 && g.vy > 0.7)) pan.current.dismiss();
+      else Animated.timing(progress, {toValue: 1, duration: 160, useNativeDriver: true}).start();
+    },
+    onPanResponderTerminate: () => {if (!closing.current) Animated.timing(progress, {toValue: 1, duration: 160, useNativeDriver: true}).start();},
+  })).current;
+  const editAddress = (row?: DemoAddress) => {
+    let id = 'added-' + nextId.current++;
+    while (draft.addresses.some(item => item.id === id)) id = 'added-' + nextId.current++;
+    setEdit(row ? {...row} : {id, name: '', region: '', line: '', contact: ''}); setEditorReturn(page); setPage('address');
+  };
+  const toggleVote = (id: string, vote: 'up' | 'down') => onReviewState(current => {
+    const votes = {...current.votes}; if (votes[id] === vote) delete votes[id]; else votes[id] = vote;
+    return {...current, votes};
+  });
+  const submit = () => {
+    const value = message.trim(); if (!value) return;
+    onReviewState(current => page === 'questions' ? {...current, questions: [...current.questions, value]} : {...current, comments: {...current.comments, [reviewId]: [...(current.comments[reviewId] || []), value]}});
+    setMessage(''); Keyboard.dismiss();
+  };
+  const title = page === 'manage' ? 'Manage addresses' : page === 'address' ? 'Sample address' : page === 'photo' ? 'Review photo' : page === 'comments' ? 'Comments' : page === 'questions' ? 'Ask buyers' : kind === 'coupon' ? 'Price breakdown' : kind === 'delivery' ? 'Delivery' : kind === 'guarantees' ? 'Service guarantees' : 'Reviews';
+  const visible = REVIEWS.filter(row => filter === 'All' ? row.id !== 'r3' || hidden : filter === 'With photos' ? row.photos.length > 0 : filter === 'Positive' ? row.stars >= 4 : row.stars < 4);
+  const ordered = latest ? visible : [...visible].sort((a,b) => b.helpful-a.helpful);
+  const dock = page === 'main' && (kind === 'coupon' || kind === 'reviews');
+  const close = () => dismiss();
+  return <View testID={'preview-disclosure-' + kind} style={s.layer}>
+    <Animated.View pointerEvents="none" style={[s.scrim, {opacity: progress}]}/>
+    <Pressable accessibilityRole="button" accessibilityLabel={'Dismiss ' + title} onPress={close} style={StyleSheet.absoluteFill}/>
+    <KeyboardAvoidingView pointerEvents="box-none" behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.keyboard}>
+      <Animated.View role="dialog" aria-modal accessibilityViewIsModal accessibilityLabel={title} onAccessibilityEscape={back}
+        style={[s.panel, {height: panelHeight, transform: [{translateY: progress.interpolate({inputRange:[0,1], outputRange:[panelHeight,0]})}]}]}>
+        <View style={s.header} {...responder.panHandlers}>
+          {page !== 'main' ? <Pressable accessibilityRole="button" accessibilityLabel="Back within sheet" onPress={back} style={s.back}><Feather name="chevron-left" size={23} color={colors.ink}/></Pressable> : null}
+          <C accessibilityRole="header" style={s.title}>{kind === 'coupon' && page === 'main' ? 'Price breakdown' : title}</C>
+          <Pressable testID="preview-disclosure-close" accessibilityRole="button" accessibilityLabel={'Close ' + title} onPress={close} style={s.close}><Feather name="x" size={19} color={colors.ink}/></Pressable>
+        </View>
+        {kind === 'delivery' && page === 'main' ? <>
+          <View style={s.summary}>
+            <C style={[s.accent, s.medium, {marginBottom: 20}]}>Usually dispatched in 1–3 days · Sample</C>
+            <View style={s.route}><View style={s.markers}><View style={s.origin}/><View style={s.line}/><View style={s.destination}/></View>
+              <View style={s.grow}><C style={s.medium}>Ships from · Sample fulfillment hub</C>
+                <View style={[s.row, {marginTop: 12}]}><C style={[s.medium,s.grow]}>Deliver to · {address?.region ?? 'Choose address'}</C>{address ? <C style={s.small}>{shipping.fee ? formatPreviewPrice(shipping.fee) + ' shipping' : 'Free shipping'}</C> : null}</View>
+                {address ? <><C style={s.small}>{address.name}  {address.contact}</C><C style={s.small}>{address.line}</C><C style={s.small}>Estimated arrival: {shipping.days} · Demo</C></> : <C style={s.small}>Add a fictional address to continue.</C>}
+              </View>
+            </View>
+          </View>
+          <View style={s.divider}/>
+          <View style={s.addressHead}><C style={[s.heading,s.grow]}>Saved addresses</C><Action testID="preview-delivery-manage" label="Manage" onPress={() => setPage('manage')}/><Action testID="preview-delivery-add" label="Add address" tint onPress={() => editAddress()}/></View>
+        </> : null}
+        {kind === 'reviews' && page === 'main' ? <View style={s.summary}>
+          <View style={s.filters}>{(['All','With photos','Positive','Mixed'] as const).map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{selected:filter===value}} testID={'preview-review-filter-' + value} onPress={() => setFilter(value)} style={[s.filter,filter===value&&s.selected]}><C style={filter===value?s.accent:s.small}>{value + (value==='All'?' 3':value==='Mixed'?' 1':' 2')}</C></Pressable>)}</View>
+          <View style={s.row}><C style={[s.small,s.grow]}>3 illustrative reviews</C><Action icon="sliders" label={latest?'Latest':'Helpful'} onPress={() => setLatest(value=>!value)}/></View>
+        </View> : null}
+        <View style={s.scroll}><ScrollView key={page} contentOffset={pageOffset} onScroll={event => {scrollOffsets.current[page] = event.nativeEvent.contentOffset.y;}} scrollEventThrottle={64} testID={'preview-disclosure-scroll-' + page} nestedScrollEnabled directionalLockEnabled showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.scroll} contentContainerStyle={page==='main'&&kind==='reviews'?[s.flat,{paddingBottom:60}]:page==='main'&&kind==='delivery'?s.flat:s.body}>
+          {page==='main'&&kind==='coupon'? <>
+            <View style={s.priceHero}><C accessibilityLiveRegion="polite" style={s.price}>{money(quote.estimate)}</C><C style={s.accent}>Estimated price after benefits</C><C style={s.small}>{quote.count} item(s) · Design preview</C></View>
+            <View style={s.equation}><View style={s.equationRow}>
+              <View style={[s.tile,{backgroundColor:colors.cream}]}><C style={s.amount}>{money(quote.before)}</C><View style={s.rule}/><C style={s.small}>Before discounts</C></View>
+              <C style={s.amount}>−</C>
+              <Pressable accessibilityRole="button" accessibilityState={{expanded}} testID="preview-price-expand-benefits" onPress={()=>setExpanded(value=>!value)} style={[s.tile,s.selected]}><C style={[s.amount,s.accent]}>{money(quote.saving)}</C><View style={s.rule}/><View style={s.center}><C style={s.accent}>Benefits</C><Feather name={expanded?'chevron-up':'chevron-down'} size={15} color={colors.accent}/></View></Pressable>
+            </View>{expanded?<View style={s.benefit}><View style={s.row}><C style={s.small}>Sample price reduction</C><C style={s.accent}>{money(quote.markdown)}</C></View><View style={s.row}><C style={s.small}>{discount==='multi'?'Multi-item discount':'Shop voucher'}</C><C style={s.accent}>{money(quote.applied)}</C></View></View>:null}</View>
+            <C style={s.small}>The estimate includes sample reductions and selected benefits.</C><Action label={details?'Hide benefit details':'View benefit details'} tint onPress={()=>setDetails(value=>!value)}/>
+            {details?<C style={s.small}>One additional offer at a time. No real discount or payment is authorized.</C>:null}
+            <View style={s.insetDivider}/><C style={s.heading}>More offers</C>
+            <View style={s.offers}><C style={s.medium}>Shop offers <C style={s.small}>· Cannot be combined</C></C>
+              {([{id:'voucher',amount:money(quote.voucher),name:'Shop voucher',note:'Apply to this sample item total',locked:false},{id:'multi',amount:'5% off',name:'Multi-item discount',note:quote.count<2?'Choose 2 or more in Your selection':'Save '+money(quote.multi),locked:quote.count<2}] as const).map(offer=><Pressable key={offer.id} testID={'preview-price-'+offer.id} accessibilityRole="button" accessibilityState={{selected:discount===offer.id&&!offer.locked,disabled:offer.locked}} disabled={offer.locked} onPress={()=>onDiscount(discount===offer.id?'none':offer.id)} style={[s.offerRow,discount===offer.id&&!offer.locked&&s.offerSelected]}>
+                <View style={s.offerValue}><C style={[s.amount,s.accent]}>{offer.amount}</C><C style={s.small}>{offer.id==='multi'?'2+ items':'Sample'}</C></View><View style={s.grow}><C style={s.medium}>{offer.name}</C><C style={s.small}>{offer.note}</C></View><C style={offer.locked?s.small:s.accent}>{offer.locked?'Locked':discount===offer.id?'Remove':'Apply'}</C>
+              </Pressable>)}
+            </View><C style={s.foot}>Sample estimates only. Existing preview cart and checkout keep catalogue prices. Offers cannot be redeemed.</C>
+          </>:null}
+          {kind==='delivery'&&(page==='main'||page==='manage')? <>
+            {page==='manage'?<><C style={s.small}>Manage fictional addresses, then confirm delivery to keep the draft.</C><Action icon="plus" label="Add address" tint onPress={()=>editAddress()}/></>:null}
+            {draft.addresses.length===0?<View style={s.empty}><Feather name="map-pin" size={26} color={colors.accent}/><C style={s.heading}>No sample addresses</C><Action label="Add address" tint onPress={()=>editAddress()}/></View>:null}
+            {draft.addresses.map(row=>{const selected=draft.selectedId===row.id; const body=<View style={s.grow}><C style={[s.small,selected&&s.accent]}>{row.region}</C><C style={[s.addressLine,selected&&s.accent]}>{row.line}</C><C style={[s.small,selected&&s.accent]}>{row.name}  {row.contact}{row.id==='home'?' · Default sample':''}</C></View>;
+              return page==='manage'?<View key={row.id} style={s.addressRow}>{body}<View><Action icon="edit-2" label="Edit" onPress={()=>editAddress(row)}/><Action icon="trash-2" label="Remove" onPress={()=>setDraft(current=>removeDemoAddress(current,row.id))}/></View></View>:<Pressable key={row.id} testID={'preview-delivery-address-'+row.id} accessibilityRole="radio" accessibilityState={{checked:selected}} accessibilityLabel={row.region+', '+row.line} onPress={()=>setDraft(current=>({...current,selectedId:row.id}))} style={[s.addressRow,selected&&s.selected]}>{body}</Pressable>;})}
+            <C style={s.foot}>Fictional addresses. No account information is accessed.</C>
+          </>:null}
+          {page==='address'&&edit?<><C style={s.small}>Use fictional details only. Nothing is saved to your account.</C>{(['name','region','line','contact'] as const).map(field=><View key={field} style={s.field}><C style={s.medium}>{field==='name'?'Sample recipient':field==='region'?'Region / city':field==='line'?'Street / building':'Sample contact (optional)'}</C><TextInput testID={'preview-delivery-field-'+field} accessibilityLabel={field} value={edit[field]} onChangeText={value=>setEdit(current=>current?{...current,[field]:value}:current)} maxLength={field==='line'?100:60} style={s.input}/></View>)}</>:null}
+          {page==='main'&&kind==='guarantees'?<><C style={s.heading}>Shopping with confidence</C><C style={s.small}>Illustrative service terms, not actual seller or market policy.</C>{([{icon:'rotate-ccw',name:'7-day returns',body:'Example: request a return within seven days for eligible, unused items.'},{icon:'credit-card',name:'Refund assistance',body:'Example: eligible refunds are reviewed through the original order.'},{icon:'shield',name:'Buyer protection',body:'Example: report a missing, damaged or incorrect item.'},{icon:'message-circle',name:'Seller support',body:'Example: contact the shop for product or delivery questions.'}] as const).map(item=><View key={item.name} style={s.guarantee}><Feather name={item.icon} size={21} color={colors.accent}/><View style={s.grow}><C style={s.medium}>{item.name}</C><C style={s.small}>{item.body}</C></View></View>)}</>:null}
+          {page==='main'&&kind==='reviews'? <>
+            {ordered.map(row=><View key={row.id} style={s.review}><View style={s.avatar}><Feather name="user" size={20} color={colors.accent}/></View><View style={s.grow}>
+              <View style={s.row}><C style={s.medium}>{row.name} <C style={s.accent}>Sample buyer</C></C><C style={s.small}>{row.age}</C></View>
+              <C style={s.accent}>{row.stars===5?'★★★★★':'★★★☆☆'} <C style={s.small}>{product.options.map(o=>o.values[0]).join(' · ')||'Standard item'}</C></C><C style={s.reviewText}>{row.body}</C>
+              {row.photos.length?<><View style={s.photos}>{row.photos.map(index=>{const safe=Math.min(index,product.images.length-1);return <Pressable key={index} accessibilityRole="button" accessibilityLabel="Open sample review image" onPress={()=>{setPhoto(safe);setPage('photo');}}><PreviewImage source={product.images[safe]} style={s.photo}/></Pressable>;})}</View><C style={s.tiny}>Illustrative product photos, not customer uploads</C></>:null}
+              <View style={s.reviewActions}><Action icon="thumbs-up" label={String(row.helpful+(reviewState.votes[row.id]==='up'?1:0))} tint={reviewState.votes[row.id]==='up'} onPress={()=>toggleVote(row.id,'up')}/><Action icon="thumbs-down" label="Not helpful" tint={reviewState.votes[row.id]==='down'} onPress={()=>toggleVote(row.id,'down')}/><Action icon="share-2" label="Share" onPress={()=>setNotice('Sample share prepared. Nothing was sent.')}/><Action icon="message-circle" label={String(reviewState.comments[row.id]?.length||0)} onPress={()=>{setReviewId(row.id);setPage('comments');}}/></View>
+            </View></View>)}
+            {filter==='All'?<Action label={hidden?'Hide sample mixed review':'Show 1 collapsed sample review'} onPress={()=>setHidden(value=>!value)}/>:null}
+            <View style={s.summary}><C style={s.heading}>Still have a question?</C><C style={s.small}>Ask other sample buyers about this item.</C><Action testID="preview-review-ask-buyers" icon="message-circle" label="Ask buyers" tint onPress={()=>setPage('questions')}/>{notice?<C accessibilityLiveRegion="polite" style={s.small}>{notice}</C>:null}</View>
+          </>:null}
+          {page==='photo'?<><PreviewImage source={product.images[photo]} contentFit="contain" style={{width:'100%',aspectRatio:0.85}}/><C style={s.foot}>Example product media only.</C></>:null}
+          {page==='comments'?<><C style={s.medium}>Sample review</C><C>{REVIEWS.find(row=>row.id===reviewId)?.body}</C>{(reviewState.comments[reviewId]||[]).map((value,index)=><View key={index} style={s.field}><C style={s.small}>You · Sample comment</C><C>{value}</C></View>)}</>:null}
+          {page==='questions'?<><C style={s.heading}>Buyer questions</C><C style={s.medium}>Does it look like the pictures?</C><C style={s.small}>Sample answer: It looks like the product photos.</C>{reviewState.questions.map((value,index)=><View key={index} style={s.field}><C style={s.small}>You · Sample question</C><C>{value}</C><C style={s.small}>Awaiting a sample reply</C></View>)}<C style={s.foot}>No real buyers are contacted.</C></>:null}
+        </ScrollView>
+        {kind === 'reviews' && page === 'main' ? <Pressable testID="preview-review-floating-questions" accessibilityRole="button" accessibilityLabel="Ask buyers" onPress={() => setPage('questions')} style={s.askFloat}><Feather name="message-circle" size={19} color={colors.accent}/></Pressable> : null}
+        </View>
+        {dock?renderDock(action=>dismiss(action)):<View style={[s.footer,{paddingBottom:Math.max(bottomInset,10)}]}>
+          {page==='address'?<Primary testID="preview-delivery-save-address" label="Save sample address" disabled={!valid} onPress={()=>{if(edit&&valid){setDraft(current=>saveDemoAddress(current,edit));Keyboard.dismiss();setEdit(null);setPage(editorReturn);}}}/>
+            :page==='comments'||page==='questions'?<View style={s.row}><TextInput accessibilityLabel="Sample message" value={message} onChangeText={setMessage} maxLength={240} placeholder="Write a sample message" style={[s.input,s.grow]}/><Action label="Post" tint onPress={submit}/></View>
+            :page!=='main'?<Primary label="Done" onPress={back}/>
+            :kind==='delivery'?<Primary testID="preview-delivery-confirm" label="Confirm" disabled={!address} onPress={()=>{if(address){onDelivery(draft);dismiss();}}}/>
+            :<Primary testID="preview-guarantees-confirm" label="Got it" onPress={close}/>}
+        </View>}
+      </Animated.View>
+    </KeyboardAvoidingView>
+  </View>;
+}
+const s=StyleSheet.create({
+  layer:{...StyleSheet.absoluteFillObject,zIndex:40,elevation:12},scrim:{...StyleSheet.absoluteFillObject,backgroundColor:'rgba(33,19,30,0.46)'},
+  keyboard:{flex:1,justifyContent:'flex-end'},panel:{width:'100%',flexShrink:1,maxHeight:'100%',backgroundColor:colors.surface,borderTopLeftRadius:9,borderTopRightRadius:9,overflow:'hidden'},
+  header:{minHeight:44,paddingHorizontal:50,alignItems:'center',justifyContent:'center'},title:{fontSize:17,lineHeight:23,fontWeight:'600',textAlign:'center'},
+  close:{position:'absolute',right:10,top:4,width:36,height:36,borderRadius:6,backgroundColor:'#F5F3F5',alignItems:'center',justifyContent:'center'},
+  back:{position:'absolute',left:4,top:0,width:44,height:44,alignItems:'center',justifyContent:'center'},
+  copy:{fontSize:13,lineHeight:19,color:colors.ink},small:{fontSize:11,lineHeight:16,color:colors.muted},tiny:{fontSize:9,lineHeight:13,color:colors.muted},
+  medium:{fontSize:13,lineHeight:19,fontWeight:'500'},heading:{fontSize:15,lineHeight:22,fontWeight:'600'},accent:{color:colors.accent},
+  row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6,flexWrap:'wrap'},center:{flexDirection:'row',alignItems:'center',gap:3},grow:{flex:1,minWidth:0},
+  action:{minHeight:36,paddingHorizontal:3,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4},pressed:{opacity:0.6},
+  scroll:{flex:1,minHeight:0},body:{paddingHorizontal:14,paddingBottom:14},flat:{paddingBottom:14},
+  footer:{paddingTop:8,paddingHorizontal:9,borderTopWidth:StyleSheet.hairlineWidth,borderColor:colors.line,backgroundColor:colors.surface},
+  primary:{minHeight:46,backgroundColor:colors.accent,borderRadius:7,alignItems:'center',justifyContent:'center'},primaryText:{fontSize:15,fontWeight:'600',color:'#fff'},
+  priceHero:{alignItems:'center',paddingBottom:20,gap:3},price:{fontSize:38,lineHeight:44,fontWeight:'600',letterSpacing:-1,color:colors.accent},
+  equation:{borderWidth:Math.min(StyleSheet.hairlineWidth,0.5),borderColor:'#E6CDD9',borderRadius:7,padding:10,marginBottom:12},equationRow:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10},
+  tile:{flex:1,maxWidth:140,minHeight:84,borderRadius:6,alignItems:'center',justifyContent:'center',padding:8,gap:6},amount:{fontSize:20,lineHeight:26,fontWeight:'600'},rule:{alignSelf:'stretch',height:StyleSheet.hairlineWidth,backgroundColor:'#E6CDD9'},
+  benefit:{backgroundColor:'#FFF3FA',borderRadius:6,padding:10,marginTop:10,gap:6},selected:{backgroundColor:'#FFF0F8'},
+  divider:{height:7,backgroundColor:'#F5F2F5'},insetDivider:{height:7,backgroundColor:'#F5F2F5',marginHorizontal:-14,marginVertical:12},
+  offers:{backgroundColor:'#FFF2F9',padding:8,borderRadius:7,marginTop:8,gap:8},offerRow:{flexDirection:'row',alignItems:'center',gap:8,padding:9,backgroundColor:colors.surface,borderRadius:5,borderWidth:Math.min(StyleSheet.hairlineWidth,0.5),borderColor:'transparent'},
+  offerSelected:{borderColor:colors.accent},offerValue:{minWidth:66,alignItems:'center'},foot:{fontSize:10,lineHeight:16,color:colors.muted,paddingHorizontal:8,marginTop:12},
+  summary:{paddingHorizontal:16,paddingTop:6,paddingBottom:12},route:{flexDirection:'row',gap:10},markers:{width:15,alignItems:'center',paddingTop:4},
+  origin:{width:13,height:13,borderRadius:7,borderWidth:1.5,borderColor:colors.accent},line:{width:1,height:19,backgroundColor:'#E4BDD8'},destination:{width:13,height:13,borderRadius:7,borderWidth:3,borderColor:'#F4CFE6',backgroundColor:colors.accent},
+  addressHead:{minHeight:44,paddingHorizontal:16,flexDirection:'row',alignItems:'center',gap:8},addressRow:{paddingHorizontal:16,paddingVertical:11,flexDirection:'row',alignItems:'center',gap:8,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:colors.line},
+  addressLine:{fontSize:14,lineHeight:21,fontWeight:'500',marginVertical:3},field:{marginTop:14,gap:5},input:{minHeight:43,paddingHorizontal:10,paddingVertical:8,borderWidth:Math.min(StyleSheet.hairlineWidth,0.5),borderColor:'#D9CBD5',borderRadius:6,fontSize:13,color:colors.ink},
+  empty:{padding:25,alignItems:'center',gap:8},guarantee:{flexDirection:'row',alignItems:'flex-start',gap:12,paddingVertical:17,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:colors.line},
+  filters:{flexDirection:'row',flexWrap:'wrap',gap:5},filter:{paddingHorizontal:9,paddingVertical:7,minHeight:32,borderRadius:5,backgroundColor:'#F3F1F4'},
+  review:{flexDirection:'row',gap:9,paddingHorizontal:14,paddingVertical:13,borderBottomWidth:6,borderColor:'#F5F2F5'},avatar:{width:34,height:34,borderRadius:17,backgroundColor:'#FFF0F8',alignItems:'center',justifyContent:'center'},
+  reviewText:{fontSize:14,lineHeight:21,marginTop:7},photos:{flexDirection:'row',flexWrap:'wrap',gap:6,marginTop:9},photo:{width:96,height:96,borderRadius:5},
+  askFloat:{position:'absolute',right:12,bottom:12,width:42,height:42,borderRadius:8,borderWidth:StyleSheet.hairlineWidth,borderColor:colors.line,backgroundColor:colors.surface,alignItems:'center',justifyContent:'center',elevation:3},
+  reviewActions:{flexDirection:'row',flexWrap:'wrap',justifyContent:'flex-end',gap:6,marginTop:3},
+});
