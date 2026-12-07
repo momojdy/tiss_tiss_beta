@@ -443,3 +443,12 @@ Founder supersedes the preceding color decision: only the wallet icon is red (co
 ### Wishlists & wish granting — design-only extension
 
 See [Wishlists production contract](WISHLISTS_README.md). The existing saved-products model remains authoritative; collections are private by default. The local preview adds optional publication, gifting, recipient privacy, isolated gift checkout and delivery-derived recognition (icons and counts only). No real profile, public link, payment, order, delivery, Supabase or vendor/admin operation is enabled. Access via Home design-preview gift icon or Save → Manage wishlists. The preview includes separate sample owner/visitor profiles so real accounts never show fictional recognition. Native visual acceptance remains pending.
+
+
+### 2026-12-08 — MANDATORY THIN ICONS, SIGNATURE DOTS AND MESSAGE SHORTCUT
+
+**THIN STROKE ONLY. NO HEAVY, THICK OR BOLD ICON OUTLINES ANYWHERE IN WANTISS. THE FOUNDER HATES HEAVINESS AND BOLD OUTLINES. REUSE APPROVED VECTOR GEOMETRY AND LIGHT STROKE WEIGHTS; NEVER SUBSTITUTE HEAVY STOCK GLYPHS. ALL THREE-DOT CONTROLS MUST RESPECT THE WANTISS SIGNATURE UNEQUAL 5/7/10 DP DOTS WITH 3 DP GAPS.**
+
+- Seller chat and its merchant-information screens now use the canonical dot sizes rather than a stock equal-dot ellipsis. Preserve the existing conversation-information action, long-press preview-state access and contextual merchant overflow actions. The shop shortcut uses the approved storefront drawing at 22dp with a 1.25 stroke, rounded caps/joins and no fill.
+- The product purchase dock and reused disclosure purchase dock now display **Shop | Save/Saved | Message** before Add to cart and Buy now. Message opens the existing seller conversation for the exact product, not the old support sheet. Retain the approved thin chat-bubble icon, dock dimensions, colors, typography, purchase buttons and selected states. A covered disclosure remains mounted so Back can restore it. Other support entry points are unchanged.
+- Design preview only. No backend, Supabase, dependencies or deployment changes. Native visual verification remains outstanding.
