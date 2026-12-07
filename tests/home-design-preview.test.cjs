@@ -1425,3 +1425,15 @@ test('buyer questions remain accessible from the product body and both detailed 
   assert.match(sheet, /else if \(page !== 'main'\) \{setPage\('main'\); setMessage\(''\);\}/);
   assert.match(sheet, /else dismiss\(\)/);
 });
+
+
+test('group card puts Wallet requirement in the price row and removes the forming heading', () => {
+  const source = fs.readFileSync(path.join(directory, 'PreviewWalletGroupBuy.tsx'), 'utf8');
+  const header = source.split('testID="preview-wallet-group-section"')[1].split('testID="preview-wallet-group-viewport"')[0];
+  assert.doesNotMatch(source, /groups forming|const forming =|groupHeading:/);
+  assert.match(header, /<View style=\{s\.offerLine\}>\s*<View style=\{s\.offerAmounts\}>[\s\S]*?s\.offerPrice[\s\S]*?s\.strike[\s\S]*?s\.savings[\s\S]*?<\/View>\s*<View style=\{s\.walletRequirement\}>[\s\S]*?Wantiss wallet funds required[\s\S]*?<\/View>\s*<\/View>/);
+  assert.match(source, /offerLine: \{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'/);
+  assert.match(source, /offerAmounts: \{[^}]*flexWrap: 'wrap', flex: 1, minWidth: 0/);
+  assert.match(source, /walletRequirement: \{[^}]*maxWidth: '48%'/);
+  assert.match(source, /walletOnly: \{[^}]*flexShrink: 1/);
+});

@@ -131,17 +131,13 @@ export function PreviewWalletGroupSection({product, offer, active, joinedGroupId
     } else rowIndex.current = Math.max(0, index);
   };
 
-  const forming = groups.filter(group => group.endsAtMs > now &&
-    !joinedGroupIds.includes(group.id)).length;
-
   return <View testID="preview-wallet-group-section" style={s.section}>
     <View style={s.offerLine}>
-      <Text style={s.offerPrice}>{formatPreviewPrice(offer.groupPricePhp)}</Text>
-      <Text style={s.strike}>{formatPreviewPrice(offer.normalPricePhp)}</Text>
-      <Text style={s.savings}>Save {formatPreviewPrice(offer.savingPhp)}</Text>
-    </View>
-    <View style={s.groupHeading}>
-      <Text style={s.heading}>{forming} groups forming</Text>
+      <View style={s.offerAmounts}>
+        <Text style={s.offerPrice}>{formatPreviewPrice(offer.groupPricePhp)}</Text>
+        <Text style={s.strike}>{formatPreviewPrice(offer.normalPricePhp)}</Text>
+        <Text style={s.savings}>Save {formatPreviewPrice(offer.savingPhp)}</Text>
+      </View>
       <View style={s.walletRequirement}>
         <Ionicons name="wallet-outline" size={12} color={colors.accent}/>
         <Text style={s.walletOnly}>Wantiss wallet funds required</Text>
@@ -287,15 +283,13 @@ const s = StyleSheet.create({
     borderRadius: 6, marginHorizontal: 16, marginVertical: 6, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8,
     gap: 4, backgroundColor: '#FFF8FC'},
   row: {flexDirection: 'row', alignItems: 'center', gap: 9},
-  offerLine: {flexDirection: 'row', alignItems: 'baseline', gap: 7, flexWrap: 'wrap'},
+  offerLine: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6},
+  offerAmounts: {flexDirection: 'row', alignItems: 'baseline', gap: 5, flexWrap: 'wrap', flex: 1, minWidth: 0},
   offerPrice: {fontSize: 16, lineHeight: 21, color: colors.accent, fontWeight: '600'},
   strike: {fontSize: 10, color: colors.muted, textDecorationLine: 'line-through'},
   savings: {fontSize: 10, color: colors.accent},
-  groupHeading: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    gap: 4, paddingTop: 1},
-  heading: {fontSize: 11, lineHeight: 16, fontWeight: '600', color: colors.ink, flexShrink: 1},
-  walletRequirement: {flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 0},
-  walletOnly: {fontSize: 9, lineHeight: 14, color: colors.muted},
+  walletRequirement: {flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 1, maxWidth: '48%'},
+  walletOnly: {fontSize: 9, lineHeight: 14, color: colors.muted, flexShrink: 1},
   groupViewport: {height: GROUP_ROW_HEIGHT * GROUP_VISIBLE_ROWS, overflow: 'hidden'},
   groupRow: {height: GROUP_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center',
     justifyContent: 'space-between', paddingHorizontal: 4, borderBottomWidth: StyleSheet.hairlineWidth,
