@@ -30,7 +30,7 @@ The [Goodies operating guide](src/features/Goodies/README.md) explains customer/
 
 **THIS APPLIES ACROSS ALL WANTISS FEATURES, HEADERS, CHAT SCREENS, BUTTONS, MODALS AND NEW UI WORK. REUSE APPROVED THIN VECTOR ICONS (TYPICALLY 1.25–1.5 STROKE ON A 24-UNIT VIEWBOX), WITH ROUNDED STROKE CAPS AND JOINS. NEVER SUBSTITUTE A HEAVIER STOCK ICON FONT JUST BECAUSE IT IS CONVENIENT. PRESERVE APPROVED FILLED/SELECTED STATES AND EXISTING TOUCH TARGETS.**
 
-**THREE-DOT CONTROLS MUST USE THE WANTISS SIGNATURE UNEQUAL DOTS (5, 7, 10 DP, LEFT TO RIGHT, 3 DP GAP), NOT A GENERIC EQUAL-DOT ELLIPSIS. CONTEXTUAL CHAT OVERFLOW RETAINS ITS CONVERSATION-INFORMATION ACTION; DO NOT REPLACE THAT ACTION WITH THE GLOBAL QUICK MENU.**
+**THREE-DOT CONTROLS MUST USE THE WANTISS SIGNATURE UNEQUAL DOTS (5, 7, 10 DP, LEFT TO RIGHT, 3 DP GAP), NOT A GENERIC EQUAL-DOT ELLIPSIS. IN SHOP CONVERSATIONS, THE THREE DOTS OPEN THE REAL WANTISS QUICK MENU. A SEPARATE THIN-STROKE GEAR OPENS CONVERSATION SETTINGS. THE SHOP NAME OPENS THE SHOP; DO NOT ADD A REDUNDANT SHOP ICON.**
 
 ## Shared feature Quick Menu (three dots)
 
@@ -41,9 +41,9 @@ The floating three-dot button opens the Wantiss feature Quick Menu: a transparen
 | Primary | Home, Messages, Notifications, Wallet, Saved |
 | Secondary | My Orders, Recent Activity, Help Center, Feedback, Business Space, Dark Mode |
 
-### Floating trigger — mandatory for every feature
+### Floating trigger — mandatory for every feature except approved message-header placement
 
-- The Quick Menu trigger is a fixed viewport overlay, outside the scroll content and not a header-row icon. Keep it accessible on every page belonging to the current feature (including detail sheets, with the trigger rendered in the active modal/route layer). Do not display it over unrelated host destinations, or stack another trigger above its own open menu. Use the feature's own palette and a safe-area-aware placement.
+- The Quick Menu trigger is normally a fixed viewport overlay, outside the scroll content and not a header-row icon. **FOUNDER-APPROVED MESSAGE SCREEN EXCEPTION: THE SHOP CONVERSATION AND ITS NESTED CHAT PAGES KEEP THE THREE DOTS INSIDE THE HEADER, NOT AS A FLOATING OVERLAY.** The popup retains the canonical Wantiss layout and action order. This exception does not change other features. Keep it accessible on every page belonging to the current feature (including detail sheets, with the trigger rendered in the active modal/route layer). Do not display it over unrelated host destinations, or stack another trigger above its own open menu. Use the feature's own palette and a safe-area-aware placement.
 - The reference trigger in Goodies and Konsoliss uses a 49 × 42 dp rounded pill, three left-to-right circles of **5, 7 and 10 dp** diameter with a 3 dp gap. Do not replace these with three equally sized dots or a generic ellipsis. New implementations should reuse [FloatingQuickMenuButton](src/shared/quickMenu/FloatingQuickMenuButton.tsx).
 - If a feature uses a native modal for its detail pages, render the trigger in the visible modal layer. Present the menu above that page in the same layer (avoid competing native modal presentations), and return to the same detail when dismissed or toggling its theme. Verify that the floating trigger stays fixed while scrolling. For native payment/security surfaces, follow the host's security and modal rules.
 
