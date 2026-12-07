@@ -13,6 +13,9 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const [enabled, setEnabled] = useState(initialEnabled);
   const [routes, setRoutes] = useState<PreviewRoute[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [favoriteCollections, setFavoriteCollections] = useState<Record<string, string[]>>({});
+  const [pendingFavorite, setPendingFavorite] = useState<string | null>(null);
+  const [collectionNames, setCollectionNames] = useState<string[]>(['Saved finds', 'Gift ideas']);
   const [followedSellerIds, setFollowedSellerIds] = useState<string[]>([]);
   const [cart, setCart] = useState<PreviewCartLine[]>([]);
   const [joinedGroups, setJoinedGroups] = useState<PreviewGroupJoin[]>([]);
@@ -30,7 +33,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   useLayoutEffect(() => {
     if (previousScope.current === scope) return;
     previousScope.current = scope;
-    setRoutes([]); setFavorites([]); setFollowedSellerIds([]); setCart([]); setJoinedGroups([]); joinedGroupRef.current = []; setSelections({}); setHistory([]); setToast(''); setFeedFilters({});
+    setRoutes([]); setFavorites([]); setFavoriteCollections({}); setPendingFavorite(null); setCollectionNames(['Saved finds', 'Gift ideas']); setFollowedSellerIds([]); setCart([]); setJoinedGroups([]); joinedGroupRef.current = []; setSelections({}); setHistory([]); setToast(''); setFeedFilters({});
     setAddressBook(DEMO_DELIVERY); setPickupSelections({}); setDeliveryConfirmed(false);
     backHandlers.current.clear();
   }, [scope]);
@@ -85,11 +88,32 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const category = useCallback((name: string) => { push({ type: 'catalog', title: name === 'All' ? 'Selected for you' : name, category: name }); }, [push]);
   const openLive = useCallback((productId: string) => { if (getPreviewProduct(productId)?.live) push({ type: 'live', productId }); }, [push]);
   const openCart = useCallback(() => { push({ type: 'cart' }); }, [push]);
-  const openChat = useCallback((productId: string) => { if (getPreviewProduct(productId)) push({ type: 'chat', productId }); }, [push]);
+  const openChat = useCallback((productId: string) => { if (getPreviewProduct(productId)) push({ type: 'chat', productId, context: 'product' }); }, [push]);
+  const openShopChat = useCallback((sellerId: string) => {
+    const product = selectPreviewProducts({sellerId})[0];
+    if (product) push({type: 'chat', productId: product.id, context: 'shop'});
+  }, [push]);
   const story = useCallback((storyId: string) => { push({ type: 'story', storyId }); }, [push]);
   const toggleFavorite = useCallback((id: string) => {
-    if (getPreviewProduct(id)) setFavorites(previous => togglePreviewFavorite(previous, id));
+    if (!getPreviewProduct(id)) return;
+    setFavorites(previous => {
+      const saving = !previous.includes(id);
+      if (saving) setPendingFavorite(id);
+      else {setFavoriteCollections(current => {
+        const next = {...current}; delete next[id]; return next;
+      }); setPendingFavorite(current => current === id ? null : current);}
+      return togglePreviewFavorite(previous, id);
+    });
   }, []);
+  const dismissFavoriteChooser = useCallback(() => setPendingFavorite(null), []);
+  const assignFavoriteCollection = useCallback((name: string) => {
+    const chosen = name.trim().slice(0, 40);
+    if (!chosen || !pendingFavorite || !favorites.includes(pendingFavorite)) return;
+    setFavoriteCollections(previous => ({...previous, [pendingFavorite]: [...new Set([...(previous[pendingFavorite] ?? []), chosen])]}));
+    setCollectionNames(previous => previous.includes(chosen) ? previous : [...previous, chosen]);
+    setPendingFavorite(null);
+    setToast('Saved to ' + chosen + ' · Preview only');
+  }, [pendingFavorite, favorites]);
   const toggleFollow = useCallback((sellerId: string) => {
     if (!sellerId) return;
     setFollowedSellerIds(previous => previous.includes(sellerId) ?
@@ -138,13 +162,13 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const finish = useCallback(() => { setRoutes([]); setToast('Preview complete · No order was placed'); }, []);
   const toggleEnabled = useCallback(() => { close(); setEnabled(value => !value); }, [close]);
 
-  return { enabled, toggleEnabled, routes, favorites, followedSellerIds, cart, joinedGroups,
+  return { enabled, toggleEnabled, routes, favorites, favoriteCollections, pendingFavorite, collectionNames, assignFavoriteCollection, dismissFavoriteChooser, followedSellerIds, cart, joinedGroups,
     deliveryConfirmed, confirmDelivery, deliveryFor: (id: string) => {
       const product = getPreviewProduct(id);
       return product ? deliveryForDemoProduct(addressBook, product, pickupSelections[id]) : chooseDemoDelivery(addressBook);
     },
     previewCommitmentsUsdCents: joinedGroups.reduce((sum, join) => sum + join.requiredUsdCents, 0), previewJoinGroup, history, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
-    openProduct, openGroupProduct, discover, compareOffers, openShop, openShopProducts, search, searchResults, category, openLive, openCart, openChat, story, toggleFavorite, toggleFollow, select, add, buy,
+    openProduct, openGroupProduct, discover, compareOffers, openShop, openShopProducts, search, searchResults, category, openLive, openCart, openChat, openShopChat, story, toggleFavorite, toggleFollow, select, add, buy,
     checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),
     selectionFor: (id: string, routeKey?: string) => {
       const route = routes.find(item => item.key === routeKey && item.type === 'product');
