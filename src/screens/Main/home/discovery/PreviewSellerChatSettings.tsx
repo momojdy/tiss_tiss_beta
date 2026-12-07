@@ -2,6 +2,7 @@ import React, {useMemo, useState, type ReactNode} from 'react';
 import {Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View} from 'react-native';
 import {Feather, Ionicons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {QUICK_MENU_DOT_SIZES} from '../../../../shared/quickMenu/FloatingQuickMenuButton';
 import QRCode from 'react-native-qrcode-svg';
 import {colors, PreviewImage} from './PreviewPrimitives';
 import {getPreviewProduct, selectPreviewProducts} from './previewCatalog';
@@ -23,7 +24,7 @@ export function ChatIcon({name, label, onPress, testID, color = colors.ink}: {
     <Feather name={name} size={20} color={color}/>
   </Pressable>;
 }
-export function ChatHeader({title, onBack, children, subtitle, onTitlePress, trailingSpace=0}: {title: string; onBack: () => void; children?: ReactNode; subtitle?: ReactNode; onTitlePress?:()=>void; trailingSpace?:number}) {
+export function ChatHeader({title, onBack, children, subtitle, onTitlePress, onQuickMenu}: {title: string; onBack: () => void; children?: ReactNode; subtitle?: ReactNode; onTitlePress?:()=>void; onQuickMenu?:()=>void}) {
   const insets = useSafeAreaInsets();
   return <View style={[s.header,{paddingTop:insets.top}]}>
     <View style={s.headerRow}>
@@ -32,7 +33,9 @@ export function ChatHeader({title, onBack, children, subtitle, onTitlePress, tra
         <Text numberOfLines={1} style={s.headerTitle}>{title}</Text>{subtitle}
       </Pressable>:<View style={s.grow}><Text numberOfLines={1} accessibilityRole="header" style={s.headerTitle}>{title}</Text>{subtitle}</View>}
       {children}
-      {trailingSpace>0?<View pointerEvents="none" style={{width:trailingSpace}}/>:null}
+      {onQuickMenu?<Pressable testID="preview-chat-quick-menu" accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu" onPress={onQuickMenu} hitSlop={3} style={s.headerDots}>
+        {QUICK_MENU_DOT_SIZES.map(size => <View key={size} pointerEvents="none" accessible={false} style={{width:size,height:size,borderRadius:size/2,backgroundColor:colors.accent}}/>)}
+      </Pressable>:null}
     </View>
   </View>;
 }
@@ -92,12 +95,12 @@ export function merchantChatRating(product:PreviewProduct):number {
 }
 type Props = {
   page:ChatPage; product:PreviewProduct; session:PreviewChatSession; following:boolean;
-  onBack:()=>void; onOpen:(page:ChatPage)=>void; onClear:()=>void;
+  onBack:()=>void; onOpen:(page:ChatPage)=>void; onClear:()=>void; onQuickMenu:()=>void;
   onAction:(sellerId:string,action:PreviewChatAction)=>void; onGlobal:(action:PreviewChatGlobalAction)=>void;
   onJump:(id:number)=>void; onSendProduct:(id:string)=>void; onSendSample:(text:string)=>void;
   onCompose:(text:string)=>void; onState:(state:ChatViewState)=>void;
 };
-export function PreviewChatSubscreen({page, product, session, following, onBack, onOpen, onClear, onAction, onGlobal, onJump, onSendProduct, onSendSample,onCompose,onState}:Props) {
+export function PreviewChatSubscreen({page, product, session, following, onBack, onOpen, onClear, onAction, onGlobal, onJump, onSendProduct, onSendSample,onCompose,onState,onQuickMenu}:Props) {
   const insets=useSafeAreaInsets();
   const thread=getPreviewChatThread(session,product.sellerId);
   const own=useMemo(()=>selectPreviewProducts({sellerId:product.sellerId}),[product.sellerId]);
@@ -209,7 +212,7 @@ export function PreviewChatSubscreen({page, product, session, following, onBack,
   }
   const more=page==='impression'||page==='rating'||page==='card';
   return <View testID={'preview-chat-page-'+page} style={[s.screen,page==='card'&&{backgroundColor:'#FFF'}]}>
-    <ChatHeader title={pages[page]} onBack={onBack} trailingSpace={52}>
+    <ChatHeader title={pages[page]} onBack={onBack} onQuickMenu={onQuickMenu}>
       {more?<ChatIcon name="share-2" label={page==='rating'?'Share rating explanation':'Share shop information'} onPress={()=>onOpen('share')}/>:null}
     </ChatHeader>
     <ScrollView style={s.grow} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingBottom:Math.max(insets.bottom,16)+8,flexGrow:1}}>
@@ -222,6 +225,7 @@ const s=StyleSheet.create({
   screen:{flex:1,backgroundColor:'#F5F2F4'},grow:{flex:1,minWidth:0},
   header:{backgroundColor:'#FFF'},headerRow:{minHeight:48,flexDirection:'row',alignItems:'center',paddingHorizontal:6,gap:3},
   iconButton:{width:42,minHeight:42,alignItems:'center',justifyContent:'center'},
+  headerDots:{width:49,height:42,borderRadius:22,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3},
   headerTitle:{color:colors.ink,fontSize:16,fontWeight:'600',lineHeight:22},
   mark:{backgroundColor:colors.pink,justifyContent:'center',alignItems:'center',borderWidth:StyleSheet.hairlineWidth,borderColor:colors.line},
   markText:{color:colors.accent,fontWeight:'600'},stars:{flexDirection:'row',alignItems:'center',gap:2},ratingText:{color:colors.accent,fontSize:11,fontWeight:'500',marginLeft:2},
