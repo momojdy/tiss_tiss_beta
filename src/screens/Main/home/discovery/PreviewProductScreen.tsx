@@ -161,6 +161,11 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const applyDemoDelivery = (value: DemoDelivery) => {setDemoDelivery(value); setDeliveryConfirmed(true);};
   const demoAddress = chosenDemoAddress(demoDelivery);
   const quote = disclosureQuote(product.price, product.originalPrice, selection.quantity, discount);
+  // The available voucher estimate stays visible even before selecting the offer.
+  // If a multi-item offer is selected, show its estimate instead; never stack offers.
+  const showMultiOffer = discount === 'multi' && quote.count >= 2;
+  const offerQuote = showMultiOffer ? quote : disclosureQuote(product.price, product.originalPrice, selection.quantity, 'voucher');
+  const soldLabel = product.soldLabel.replace(/\s+sample picks?$/i, ' sold · demo');
   const [sharePrepared, setSharePrepared] = useState(false);
   const [supportTopic, setSupportTopic] = useState<string | null>(null);
   const scrollRef = useRef<ScrollView>(null);
@@ -173,7 +178,9 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const imageCount = product.images.length;
   const mediaIndex = Math.min(Math.max(0, selection.mediaIndex), Math.max(0, imageCount - 1));
   // Full-bleed product image starts at the very top of the translucent full-screen modal.
-  const heroHeight = Math.max(260, Math.min(Math.round(window.height * 0.68), Math.round(width * 1.34)));
+  // Taobao reference: ~53% of screen height / 1.16 times screen width.
+  // Reserve the compact intro, delivery and guarantees above the measured dock.
+  const heroHeight = Math.max(180, Math.min(Math.round(window.height * 0.535), Math.round(width * 1.16), Math.round(window.height - dockHeight - 230)));
   const stickyTop = insets.top + 54;
   const stickyOcclusion = stickyTop + PRODUCT_SECTION_TAB_HEIGHT + 8;
   const headerInk = showStickyTabs ? colors.ink : '#fff';
@@ -369,48 +376,35 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
               <View style={styles.priceGroup}><Copy maxFontSizeMultiplier={1.35} style={styles.price}>{formatPreviewPrice(product.price)}</Copy>
                 {product.originalPrice && product.originalPrice > product.price ? <Copy style={styles.referencePrice}>{formatPreviewPrice(product.originalPrice)}</Copy> : null}
               </View>
-              <View style={styles.samplePill}><Copy style={styles.samplePillText}>Sample price</Copy></View>
+              <Copy testID="preview-product-sold" numberOfLines={1} style={styles.soldLabel}>{soldLabel}</Copy>
             </View>
             <Pressable testID="preview-product-shop-voucher" accessibilityRole="button"
               accessibilityLabel="View sample shop voucher" onPress={() => setSheet('coupon')}
-              hitSlop={8} style={({pressed}) => [styles.inlineVoucher, pressed && styles.pressed]}>
-              <Ionicons name="ticket-outline" size={14} color={colors.accent}/>
-              <Copy numberOfLines={1} style={styles.inlineVoucherText}>{discount === 'voucher' ? `${formatPreviewPrice(quote.voucher / 100)} sample voucher selected` : discount === 'multi' && quote.count >= 2 ? '5% sample multi-item offer' : quote.voucher === 5000 ? '₱50 sample voucher' : `${formatPreviewPrice(quote.voucher / 100)} sample voucher`}</Copy>
+              hitSlop={4} style={({pressed}) => [styles.inlineVoucher, pressed && styles.pressed]}>
+              <Ionicons name="ticket-outline" size={13} color={colors.accent}/>
+              <Copy style={styles.inlineVoucherText}>{showMultiOffer ? 'After multi-item offer' : 'After voucher'}{offerQuote.count > 1 ? ` (${offerQuote.count} items)` : ''} <Copy style={styles.inlineVoucherAmount}>{formatPreviewPrice(offerQuote.estimate / 100)}</Copy></Copy>
+              <Copy style={styles.voucherNote}>{formatPreviewPrice(offerQuote.applied / 100)} off · demo</Copy>
               <Ionicons name="chevron-forward" size={12} color={colors.accent}/>
             </Pressable>
             <Copy accessibilityRole="header" numberOfLines={2} style={styles.productTitle}>{product.title}</Copy>
             <Copy numberOfLines={1} style={styles.subtitle}>{product.subtitle}</Copy>
-            <View style={styles.metaRow}>
-              <Ionicons name="star" size={13} color={colors.gold}/>
-              <Copy style={styles.metaStrong}>{product.rating.toFixed(1)}</Copy>
-              <Copy numberOfLines={1} style={styles.metaText}>sample rating</Copy>
-              <View style={styles.metaDivider}/>
-              <Copy numberOfLines={1} style={[styles.metaText, styles.metaPicks]}>{product.soldLabel}</Copy>
-            </View>
-            <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false}
-              accessibilityLabel="Sample product highlights" style={styles.tagRail} contentContainerStyle={styles.tags}>
-              {product.tags.slice(0, 3).map(tag => <View style={styles.tag} key={tag}>
-                <Ionicons name="checkmark" size={12} color={colors.accent}/>
-                <Copy style={styles.tagText}>{tag}</Copy>
-              </View>)}
-            </ScrollView>
           </View>
 
-          {groupOffer ? <PreviewWalletGroupSection product={product} offer={groupOffer} active={active && !overlayOpen}
-            joinedGroupIds={joinedGroupIds} onSelect={setSelectedGroup}/> : null}
           <View style={styles.fineDivider} />
-          <Pressable accessibilityRole="button" accessibilityLabel="View delivery and service preview" onPress={() => setSheet('delivery')} style={styles.infoRow}>
-            <Ionicons name="location-outline" size={18} color={colors.ink} />
-            <View style={styles.flex}><Copy style={styles.rowTitle}>Delivery & services</Copy><Copy numberOfLines={1} style={styles.rowDetail}>{deliveryConfirmed && demoAddress ? `Deliver to · ${demoAddress.region}` : product.delivery}</Copy></View>
-            <Ionicons name="chevron-forward" size={16} color={colors.muted} />
+          <Pressable testID="preview-product-delivery" accessibilityRole="button" accessibilityLabel="View delivery and service preview" onPress={() => setSheet('delivery')} style={styles.deliveryRow}>
+            <Ionicons name="location-outline" size={17} color={colors.ink} />
+            <View style={styles.flex}><Copy style={styles.rowTitle}>Delivery</Copy><Copy numberOfLines={1} style={styles.rowDetail}>{deliveryConfirmed && demoAddress ? `Deliver to · ${demoAddress.region}` : product.delivery}</Copy></View>
+            <Ionicons name="chevron-forward" size={15} color={colors.muted} />
           </Pressable>
           <View style={styles.insetDivider} />
           <Pressable testID="preview-product-guarantees" accessibilityRole="button" accessibilityLabel="View sample service guarantees" onPress={() => setSheet('guarantees')} style={styles.guaranteeRow}>
             <Ionicons name="shield-checkmark-outline" size={17} color={colors.ink}/>
             <Copy style={[styles.rowTitle, styles.flex]}>Service guarantees</Copy>
-            <Copy style={styles.rowDetail}>Sample terms</Copy><Ionicons name="chevron-forward" size={15} color={colors.muted}/>
+            <Copy style={styles.rowDetail}>Returns · Refunds</Copy><Ionicons name="chevron-forward" size={15} color={colors.muted}/>
           </Pressable>
           <View style={styles.insetDivider} />
+          {groupOffer ? <PreviewWalletGroupSection product={product} offer={groupOffer} active={active && !overlayOpen}
+            joinedGroupIds={joinedGroupIds} onSelect={setSelectedGroup}/> : null}
           <Pressable accessibilityRole="button" accessibilityLabel="Choose options and quantity" onPress={() => openOptions('choose')} style={styles.infoRow}>
             <Ionicons name="options-outline" size={18} color={colors.ink} />
             <View style={styles.flex}><Copy style={styles.rowTitle}>Your selection</Copy><Copy style={styles.rowDetail}>{optionSummary || 'Standard selection'} · Qty {selection.quantity}</Copy></View>
@@ -694,29 +688,21 @@ const styles = StyleSheet.create({
   variantAll: { minHeight: 34, width: 58, flexDirection: 'row',
     alignItems: 'center', justifyContent: 'center', gap: 3 },
   variantAllText: { fontSize: 10, color: '#fff', fontWeight: '600' },
-  productIntro: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10 },
-  priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  priceGroup: { flexDirection: 'row', alignItems: 'baseline', gap: 9, flexWrap: 'wrap' },
-  price: { fontSize: 21, lineHeight: 27, fontWeight: '600', color: colors.accent, letterSpacing: -0.35 },
-  referencePrice: { fontSize: 12, color: colors.muted, textDecorationLine: 'line-through' },
-  samplePill: { paddingHorizontal: 7, paddingVertical: 3, borderRadius: 4, backgroundColor: colors.blush },
-  samplePillText: { fontSize: 9, lineHeight: 14, color: colors.accent },
+  productIntro: { paddingHorizontal: 16, paddingTop: 9, paddingBottom: 9 },
+  priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
+  priceGroup: { flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap', flexShrink: 1 },
+  price: { fontSize: 18, lineHeight: 23, fontWeight: '600', color: colors.accent, letterSpacing: -0.25 },
+  referencePrice: { fontSize: 11, color: colors.muted, textDecorationLine: 'line-through' },
+  soldLabel: { fontSize: 10, lineHeight: 15, color: colors.muted, marginLeft: 'auto', flexShrink: 0 },
   inlineVoucher: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4,
-    minHeight: 28, marginTop: 4, paddingHorizontal: 6, paddingVertical: 3,
-    backgroundColor: 'rgba(191,0,142,0.07)', borderRadius: 4 },
-  inlineVoucherText: { fontSize: 10, lineHeight: 15, color: colors.accent, fontWeight: '500' },
-  productTitle: { marginTop: 7, fontSize: 17, lineHeight: 22, fontWeight: '600', letterSpacing: -0.3 },
-  subtitle: { marginTop: 3, fontSize: 11, lineHeight: 16, color: colors.muted },
-  metaRow: { marginTop: 7, flexDirection: 'row', alignItems: 'center', gap: 5 },
-  metaStrong: { fontSize: 11, lineHeight: 17, fontWeight: '600' },
-  metaText: { fontSize: 10, lineHeight: 16, color: colors.muted },
-  metaPicks: { flexShrink: 1 },
-  metaDivider: { height: 10, width: 1, marginHorizontal: 4, backgroundColor: colors.line },
-  tagRail: { marginTop: 8, maxHeight: 19 },
-  tags: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingRight: 16 },
-  tag: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  tagText: { color: colors.muted, fontSize: 10, lineHeight: 16 },
-  fineDivider: { height: 6, backgroundColor: colors.background },
+    minHeight: 27, marginTop: 1, flexWrap: 'wrap', maxWidth: '100%' },
+  inlineVoucherText: { fontSize: 11, lineHeight: 16, color: colors.accent, fontWeight: '500', flexShrink: 1 },
+  inlineVoucherAmount: { fontSize: 14, lineHeight: 19, color: colors.accent, fontWeight: '600' },
+  voucherNote: { fontSize: 10, lineHeight: 15, color: colors.muted },
+  productTitle: { marginTop: 4, fontSize: 15, lineHeight: 19, fontWeight: '600', letterSpacing: -0.2 },
+  subtitle: { marginTop: 2, fontSize: 10.5, lineHeight: 15, color: colors.muted },
+  fineDivider: { height: 5, backgroundColor: '#F3F3F5' },
+  deliveryRow: { paddingHorizontal: 16, paddingVertical: 7, minHeight: 49, flexDirection: 'row', alignItems: 'center', gap: 9 },
   infoRow: { paddingHorizontal: 16, paddingVertical: 14, minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 10 },
   rowTitle: { fontSize: 12, lineHeight: 18, fontWeight: '600' },
   rowDetail: { fontSize: 11, lineHeight: 17, color: colors.muted, marginTop: 2 },

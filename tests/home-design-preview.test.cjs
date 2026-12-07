@@ -95,9 +95,9 @@ test('Pinduoduo-inspired groups scroll through all six while keeping Join as uno
   assert.match(source, /offerPrice: \{fontSize: 16/);
   assert.match(source, /groupPrice: \{fontSize: 17/);
   assert.match(source, /confirmText: \{fontSize: 13, color: colors\.accent/);
-  assert.match(pdp, /price: \{ fontSize: 21, lineHeight: 27/);
+  assert.match(pdp, /price: \{ fontSize: 18, lineHeight: 23/);
   assert.match(pdp, /optionPrice: \{ fontSize: 19, lineHeight: 25/);
-  assert.match(pdp, /price: \{ fontSize: 21, lineHeight: 27/);
+  assert.match(pdp, /price: \{ fontSize: 18, lineHeight: 23/);
 });
 
 test('group-buy card uses only a faint pink background across its full surface', () => {
@@ -944,7 +944,7 @@ test('visual rail never selects sizes, including generic choice IDs', () => {
 
 test('compact product intro places voucher with price on the left, not as a send-gift control', () => {
   const source = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
-  const intro = source.split('<View style={styles.productIntro}>')[1]?.split('{groupOffer ?')[0];
+  const intro = source.split('<View style={styles.productIntro}>')[1]?.split('<View style={styles.fineDivider} />')[0];
   assert.ok(intro, 'Product intro is present');
   const price = intro.indexOf('style={styles.priceRow}');
   const voucher = intro.indexOf('testID="preview-product-shop-voucher"');
@@ -953,18 +953,22 @@ test('compact product intro places voucher with price on the left, not as a send
     'Voucher follows the price, aligned with the title and description rather than beside the title');
   assert.match(intro, /accessibilityLabel="View sample shop voucher"/);
   assert.match(intro, /onPress=\{\(\) => setSheet\('coupon'\)\}/);
-  assert.match(intro, /<Ionicons name="ticket-outline" size=\{14\}/);
-  assert.match(intro, /₱50 sample voucher/);
+  assert.match(intro, /<Ionicons name="ticket-outline" size=\{13\}/);
+  assert.match(intro, /'After voucher'/);
+  assert.match(intro, /formatPreviewPrice\(offerQuote\.estimate \/ 100\)/);
+  assert.match(intro, /formatPreviewPrice\(offerQuote\.applied \/ 100\)/);
   assert.doesNotMatch(intro, /gift-outline|preview-product-shop-offer|inlineOffer/);
   assert.match(source, /inlineVoucher: \{ alignSelf: 'flex-start', flexDirection: 'row'/);
   assert.match(source, /<Copy numberOfLines=\{1\} style=\{styles\.subtitle\}/);
-  assert.match(source, /accessibilityLabel="Sample product highlights" style=\{styles\.tagRail\}/);
+  assert.doesNotMatch(intro, /Sample price|sample rating|Sample product highlights|styles\.metaRow|styles\.tagRail/);
+  assert.match(intro, /testID="preview-product-sold"/);
+  assert.match(intro, /style=\{styles\.soldLabel\}>\{soldLabel\}/);
   assert.match(source, /isDisclosure\(sheet\) \? <PreviewProductDisclosureSheet/);
   const disclosure = fs.readFileSync(path.join(directory, 'PreviewProductDisclosureSheet.tsx'), 'utf8');
   assert.match(disclosure, /kind==='coupon'/);
   assert.match(disclosure, /Existing preview cart and checkout keep catalogue prices/);
   assert.doesNotMatch(source, /styles\.couponRow|A little extra from the shop/);
-  assert.match(source, /tagRail: \{ marginTop: 8/);
+  assert.doesNotMatch(source, /tagRail:|samplePill:|metaRow:/);
 });
 
 test('product details use full-bleed hero with fixed safe-area controls, reuse share/menu actions', () => {
@@ -974,7 +978,7 @@ test('product details use full-bleed hero with fixed safe-area controls, reuse s
   assert.doesNotMatch(screen, /<PreviewHeader title="Product"|styles\.previewStrip/,
     'No separate title or preview bar may push the product hero below the status bar');
   assert.match(journey, /presentationStyle="fullScreen" statusBarTranslucent/);
-  assert.match(screen, /const heroHeight = Math\.max\(260, Math\.min\(Math\.round\(window\.height \* 0\.68\), Math\.round\(width \* 1\.34\)\)\)/);
+  assert.match(screen, /const heroHeight = Math\.max\(180, Math\.min\(Math\.round\(window\.height \* 0\.535\), Math\.round\(width \* 1\.16\), Math\.round\(window\.height - dockHeight - 230\)\)\)/);
   const gallery = screen.indexOf('<View style={[styles.gallery, { height: heroHeight');
   const buttons = screen.indexOf('testID="preview-product-image-header"');
   assert.ok(gallery >= 0 && buttons > gallery, 'Overlay controls do not reserve space before the hero');
@@ -1131,4 +1135,46 @@ test('disclosure animation interruptions cannot permanently retain the product s
   assert.match(sheet, /closeRef\.current\(\); after\?\.\(\)/);
   assert.match(sheet, /useNativeDriver: true\}\)\.start\(finish\)/);
   assert.match(sheet, /if \(reducedMotion\) \{finish\(\); return;\}/);
+});
+
+
+test('compact first viewport puts delivery and guarantees above any group offer', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const intro = pdp.indexOf('<View style={styles.productIntro}>');
+  const divider = pdp.indexOf('<View style={styles.fineDivider} />', intro);
+  const delivery = pdp.indexOf('testID="preview-product-delivery"', divider);
+  const guarantees = pdp.indexOf('testID="preview-product-guarantees"', delivery);
+  const group = pdp.indexOf('{groupOffer ? <PreviewWalletGroupSection', guarantees);
+  const options = pdp.indexOf('accessibilityLabel="Choose options and quantity"', group);
+  assert.ok(intro >= 0 && divider > intro && delivery > divider && guarantees > delivery && group > guarantees && options > group);
+  assert.match(pdp, /fineDivider: \{ height: 5, backgroundColor: '#F3F3F5'/);
+  assert.match(pdp, /deliveryRow: \{ paddingHorizontal: 16, paddingVertical: 7, minHeight: 49/);
+  assert.match(pdp, /guaranteeRow: \{ minHeight: 40/);
+  const formula = pdp.match(/const heroHeight = ([^;]+);/)[1];
+  const hero = new Function('window', 'width', 'dockHeight', 'return ' + formula);
+  for (const [width, height, dock] of [[320,568,120],[375,667,120],[390,844,86],[430,932,86]]) {
+    const size = hero({height}, width, dock);
+    assert.ok(size >= 180 && size <= Math.round(width * 1.16));
+    assert.ok(size <= Math.round(height * 0.535));
+    assert.ok(size + dock + 230 <= height, 'first viewport budget at normal text sizes');
+  }
+});
+
+test('intro price uses the available voucher estimate without altering selected offer state or checkout', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const model = load('previewProductDisclosureModel');
+  assert.match(pdp, /const \[discount, setDiscount\] = useState<DemoDiscount>\('none'\)/);
+  assert.match(pdp, /const showMultiOffer = discount === 'multi' && quote\.count >= 2/);
+  assert.match(pdp, /const offerQuote = showMultiOffer \? quote : disclosureQuote\(product\.price, product\.originalPrice, selection\.quantity, 'voucher'\)/);
+  assert.match(pdp, /formatPreviewPrice\(product\.price\)/);
+  assert.match(pdp, /onPress=\{\(\) => setSheet\('coupon'\)\}/);
+  assert.match(pdp, /soldLabel\.replace\(\/\\s\+sample picks\?\$\/i, ' sold · demo'\)/);
+  const example = model.disclosureQuote(690, undefined, 1, 'voucher');
+  assert.equal(example.estimate, 64000);
+  assert.equal(example.applied, 5000);
+  assert.equal(model.disclosureQuote(690, undefined, 1, 'none').estimate, 69000);
+  for (const product of products) {
+    const q = model.disclosureQuote(product.price, product.originalPrice, 1, 'voucher');
+    assert.equal(q.estimate, Math.max(0, Math.round(product.price * 100) - 5000));
+  }
 });
