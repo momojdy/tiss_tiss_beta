@@ -1178,3 +1178,35 @@ test('intro price uses the available voucher estimate without altering selected 
     assert.equal(q.estimate, Math.max(0, Math.round(product.price * 100) - 5000));
   }
 });
+
+
+test('compact delivery preview uses a thin truck, sample dates and shared shipping quote', () => {
+  const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
+  const sheet = fs.readFileSync(path.join(directory, 'PreviewProductDisclosureSheet.tsx'), 'utf8');
+  const row = pdp.split('testID="preview-product-delivery"')[1].split('testID="preview-product-guarantees"')[0];
+  assert.match(row, /<Svg width=\{17\} height=\{17\}/);
+  assert.match(row, /strokeWidth=\{1\.5\}/);
+  assert.match(row, /<Circle cx=\{7\}/);
+  assert.match(row, /<Circle cx=\{18\}/);
+  assert.doesNotMatch(row, /location-outline|product\.delivery/);
+  assert.match(row, /onPress=\{\(\) => setSheet\('delivery'\)\}/);
+  assert.match(row, /Est\. delivery/);
+  assert.match(row, /shipping\.dateRange/);
+  assert.match(row, /shipping\.fee/);
+  assert.match(pdp, /const shipping = demoShipping\(demoAddress\)/);
+  assert.match(sheet, /const shipping = demoShipping\(address\)/);
+  assert.match(sheet, /Estimated arrival: \{shipping\.dateRange\} · Demo/);
+  assert.match(pdp, /deliveryRow: \{ paddingHorizontal: 16, paddingVertical: 7, minHeight: 49/);
+  assert.match(pdp, /scrollEnabled=\{!overlayOpen\}/);
+});
+
+test('sample delivery date ranges agree with existing local address selections and fees', () => {
+  const m = load('previewProductDisclosureModel');
+  const addresses = m.DEMO_DELIVERY.addresses;
+  assert.equal(m.DEMO_SHIPPING_ORIGIN, 'Metro Manila');
+  assert.deepEqual(m.demoShipping(addresses[0]), {fee: 0, days: '2–5 days', dateRange: 'Jan 17 – Jan 20'});
+  assert.deepEqual(m.demoShipping(addresses[1]), {fee: 65, days: '4–6 days', dateRange: 'Jan 19 – Jan 21'});
+  assert.deepEqual(m.demoShipping(addresses[2]), {fee: 85, days: '5–8 days', dateRange: 'Jan 20 – Jan 23'});
+  assert.deepEqual(m.demoShipping(addresses[3]), m.demoShipping(addresses[2]));
+  assert.equal(m.demoShipping(null).dateRange, null);
+});

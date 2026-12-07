@@ -27,7 +27,7 @@ import { usePreviewOverlayBack } from './PreviewNavigationContext';
 import { formatPreviewPrice, getPreviewVisualRailOption, type PreviewProduct, type PreviewProductActions, type PreviewSelection } from './previewTypes';
 
 import {PreviewProductDisclosureSheet, EMPTY_REVIEWS, isDisclosure, type DisclosureKind} from './PreviewProductDisclosureSheet';
-import {DEMO_DELIVERY, chosenDemoAddress, disclosureQuote, type DemoDiscount, type DemoDelivery} from './previewProductDisclosureModel';
+import {DEMO_DELIVERY, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, demoShipping, disclosureQuote, type DemoDiscount, type DemoDelivery} from './previewProductDisclosureModel';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 type Section = 'product' | 'reviews' | 'shop' | 'size' | 'details' | 'recommended';
@@ -160,6 +160,8 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const registerDisclosureBack = useCallback((handler: (() => void) | null) => { disclosureBack.current = handler; }, []);
   const applyDemoDelivery = (value: DemoDelivery) => {setDemoDelivery(value); setDeliveryConfirmed(true);};
   const demoAddress = chosenDemoAddress(demoDelivery);
+  const shipping = demoShipping(demoAddress);
+  const deliveryPlace = deliveryConfirmed && demoAddress ? 'To ' + demoAddress.region.split(' · ')[0] : DEMO_SHIPPING_ORIGIN;
   const quote = disclosureQuote(product.price, product.originalPrice, selection.quantity, discount);
   // The available voucher estimate stays visible even before selecting the offer.
   // If a multi-item offer is selected, show its estimate instead; never stack offers.
@@ -392,8 +394,15 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
 
           <View style={styles.fineDivider} />
           <Pressable testID="preview-product-delivery" accessibilityRole="button" accessibilityLabel="View delivery and service preview" onPress={() => setSheet('delivery')} style={styles.deliveryRow}>
-            <Ionicons name="location-outline" size={17} color={colors.ink} />
-            <View style={styles.flex}><Copy style={styles.rowTitle}>Delivery</Copy><Copy numberOfLines={1} style={styles.rowDetail}>{deliveryConfirmed && demoAddress ? `Deliver to · ${demoAddress.region}` : product.delivery}</Copy></View>
+            <Svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke={colors.ink}
+              strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Path d="M2.5 5.5h12v12h-5m-5 0h-2v-12m12 3h4l3 4v5h-1.5m-5.5 0h2m-1.5-5h6.5"/>
+              <Circle cx={7} cy={18} r={2.2}/><Circle cx={18} cy={18} r={2.2}/>
+            </Svg>
+            <View style={styles.flex}>
+              <Copy testID="preview-product-delivery-dates" numberOfLines={1} style={[styles.rowTitle, styles.accent]}>{shipping.dateRange ? 'Est. delivery ' + shipping.dateRange : 'Choose a delivery address'}</Copy>
+              <Copy testID="preview-product-delivery-shipping" numberOfLines={1} style={styles.rowDetail}>{demoAddress ? deliveryPlace + ' · ' + (shipping.fee ? 'Shipping ' + formatPreviewPrice(shipping.fee) : 'Free shipping') + ' · Demo' : 'Sample shipping details'}</Copy>
+            </View>
             <Ionicons name="chevron-forward" size={15} color={colors.muted} />
           </Pressable>
           <View style={styles.insetDivider} />

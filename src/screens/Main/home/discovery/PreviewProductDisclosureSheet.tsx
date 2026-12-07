@@ -3,7 +3,7 @@ import {Animated, Easing, Keyboard, KeyboardAvoidingView, PanResponder, Platform
 import {Feather} from '@expo/vector-icons';
 import {colors, PreviewImage} from './PreviewPrimitives';
 import {formatPreviewPrice, type PreviewProduct, type PreviewSelection} from './previewTypes';
-import {chosenDemoAddress, demoShipping, disclosureQuote, removeDemoAddress, saveDemoAddress, type DemoAddress, type DemoDelivery, type DemoDiscount} from './previewProductDisclosureModel';
+import {DEMO_SHIPPING_ORIGIN, chosenDemoAddress, demoShipping, disclosureQuote, removeDemoAddress, saveDemoAddress, type DemoAddress, type DemoDelivery, type DemoDiscount} from './previewProductDisclosureModel';
 
 export type DisclosureKind = 'coupon' | 'delivery' | 'guarantees' | 'reviews';
 export const isDisclosure = (value: string | null): value is DisclosureKind => value === 'coupon' || value === 'delivery' || value === 'guarantees' || value === 'reviews';
@@ -167,9 +167,9 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
           <View style={s.summary}>
             <C style={[s.accent, s.medium, {marginBottom: 20}]}>Usually dispatched in 1–3 days · Sample</C>
             <View style={s.route}><View style={s.markers}><View style={s.origin}/><View style={s.line}/><View style={s.destination}/></View>
-              <View style={s.grow}><C style={s.medium}>Ships from · Sample fulfillment hub</C>
+              <View style={s.grow}><C style={s.medium}>Ships from · {DEMO_SHIPPING_ORIGIN} (sample)</C>
                 <View style={[s.row, {marginTop: 12}]}><C style={[s.medium,s.grow]}>Deliver to · {address?.region ?? 'Choose address'}</C>{address ? <C style={s.small}>{shipping.fee ? formatPreviewPrice(shipping.fee) + ' shipping' : 'Free shipping'}</C> : null}</View>
-                {address ? <><C style={s.small}>{address.name}  {address.contact}</C><C style={s.small}>{address.line}</C><C style={s.small}>Estimated arrival: {shipping.days} · Demo</C></> : <C style={s.small}>Add a fictional address to continue.</C>}
+                {address ? <><C style={s.small}>{address.name}  {address.contact}</C><C style={s.small}>{address.line}</C><C style={s.small}>Estimated arrival: {shipping.dateRange} · Demo</C></> : <C style={s.small}>Add a fictional address to continue.</C>}
               </View>
             </View>
           </View>

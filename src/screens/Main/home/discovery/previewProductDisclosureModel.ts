@@ -22,11 +22,13 @@ export const DEMO_DELIVERY: DemoDelivery = {
   ],
 };
 export const chosenDemoAddress = (state: DemoDelivery) => state.addresses.find(row => row.id === state.selectedId) ?? null;
+// Fixed, illustrative January 15 dispatch-date baseline; no live ETA or carrier quote.
+export const DEMO_SHIPPING_ORIGIN = 'Metro Manila';
 export function demoShipping(address: DemoAddress | null) {
-  if (!address) return {fee: 0, days: 'Choose an address'};
-  if (/Manila/i.test(address.region)) return {fee: 0, days: '2–4 days'};
-  if (/Cebu/i.test(address.region)) return {fee: 65, days: '4–6 days'};
-  return {fee: 85, days: '5–8 days'};
+  if (!address) return {fee: 0, days: 'Choose an address', dateRange: null};
+  if (/Manila/i.test(address.region)) return {fee: 0, days: '2–5 days', dateRange: 'Jan 17 – Jan 20'};
+  if (/Cebu/i.test(address.region)) return {fee: 65, days: '4–6 days', dateRange: 'Jan 19 – Jan 21'};
+  return {fee: 85, days: '5–8 days', dateRange: 'Jan 20 – Jan 23'};
 }
 export function removeDemoAddress(state: DemoDelivery, id: string): DemoDelivery {
   const addresses = state.addresses.filter(row => row.id !== id);
