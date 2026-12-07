@@ -4,6 +4,10 @@
 
 Wantiss ("Sell Joy, Buy Happiness") turns optional saved-product collections into personal wishlists that other members can fulfill. Preserve the existing heart, product/gallery, cards, purchase dock, navigation, group-buy, addresses, checkout, theme and independent feature identities. The recognition UI is two compact thin-outline gift symbols (gift with incoming arrow, magenta; gift with outgoing arrow, gold) plus counts only. Tap for a plain-language explanation; screen readers receive the full meaning. Do not use permanent text labels, rankings or wealth/popularity competition. Both counts can be independently hidden from visitors.
 
+**FOUNDER DESIGN RULE: NO BOLD OR HEAVY WISHLIST TEXT, THICK ICON OUTLINES, HEAVY SHADOWS OR DARK POPUP BACKDROPS.**
+
+Use the bundled Inter Regular face (400 weight), compact text hierarchy, 1.25 dp Save chooser outlines, fine separators, and subtle overlay shadows. Preserve existing touch targets, readable contrast, white enabled primary-action labels, icon-only recognition and navigation. This visual refinement does not alter gifting rules.
+
 ## Current implementation (design only)
 
 - Entry: enabled Home design preview gift icon, or product Save → optional collection popup → Manage wishlists. Save remains immediate; dismiss preserves the saved item. Existing collections are reused, not duplicated.

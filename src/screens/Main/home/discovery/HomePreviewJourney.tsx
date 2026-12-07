@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import Svg, {Path} from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PREVIEW_PRODUCTS, getPreviewProduct } from './previewCatalog';
 import { PreviewProductScreen } from './PreviewProductScreen';
@@ -94,6 +95,12 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
 }
 
 
+function CollectionIcon({name,color,size=16}:{name:'close'|'folder'|'chevron';color:string;size?:number}) {
+  return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    {name==='close'?<Path d="m6 6 12 12M18 6 6 18"/>:name==='chevron'?<Path d="m9 5 7 7-7 7"/>:<><Path d="M3 7V5h6l2 3h10v12H3V7z"/><Path d="M12 17l-3-2.8a1.8 1.8 0 0 1 3-2 1.8 1.8 0 0 1 3 2L12 17z"/></>}
+  </Svg>;
+}
+
 function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {
   const [draft, setDraft] = useState('');
   const insets=useSafeAreaInsets();
@@ -102,12 +109,12 @@ function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {
   const product = getPreviewProduct(model.pendingFavorite);
   return <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} testID="preview-favorite-collection-chooser" style={s.collectionLayer}>
     <Pressable accessibilityRole="button" accessibilityLabel="Keep product saved without assigning a collection"
-      onPress={model.dismissFavoriteChooser} style={s.collectionBackdrop}/>
+      onPress={model.dismissFavoriteChooser} style={[s.collectionBackdrop,productRoute&&s.collectionBackdropLight]}/>
     <View style={[s.collectionSheet,productRoute&&s.collectionPopover,productRoute?{bottom:Math.max(insets.bottom,8)+75}:null]} accessibilityViewIsModal>
       <View style={s.collectionHeading}>
         <Text style={s.collectionTitle}>Saved to your finds</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Close collections" onPress={model.dismissFavoriteChooser} hitSlop={10}>
-          <MaterialCommunityIcons name="close" size={20} color="#382B37"/>
+          <CollectionIcon name="close" size={16} color="#806A7A"/>
         </Pressable>
       </View>
       {product ? <Text numberOfLines={1} style={s.collectionProduct}>{product.title}</Text> : null}
@@ -116,9 +123,9 @@ function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {
       {model.collectionNames.map(name => <Pressable key={name} testID={'preview-collection-' + name}
         accessibilityRole="button" accessibilityLabel={'Save to collection ' + name}
         onPress={() => model.assignFavoriteCollection(name)} style={s.collectionRow}>
-        <MaterialCommunityIcons name="folder-heart-outline" size={18} color="#BF008E"/>
+        <CollectionIcon name="folder" size={16} color="#BF008E"/>
         <Text style={s.collectionName}>{name}</Text>
-        <MaterialCommunityIcons name="chevron-right" size={17} color="#A98A9D"/>
+        <CollectionIcon name="chevron" size={14} color="#A98A9D"/>
       </Pressable>)}
       </ScrollView>
       <View style={s.collectionNew}>
@@ -128,11 +135,11 @@ function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {
           style={s.collectionInput}/>
         <Pressable testID="preview-collection-create" accessibilityRole="button"
           accessibilityState={{disabled: !draft.trim()}} disabled={!draft.trim()}
-          onPress={() => model.assignFavoriteCollection(draft)} style={s.collectionCreate}>
-          <Text style={s.collectionCreateLabel}>Save</Text>
+          onPress={() => model.assignFavoriteCollection(draft)} style={[s.collectionCreate,!draft.trim()&&s.collectionCreateDisabled]}>
+          <Text style={[s.collectionCreateLabel,!draft.trim()&&s.collectionCreateLabelDisabled]}>Save</Text>
         </Pressable>
       </View>
-      <Pressable accessibilityRole="button" onPress={model.openWishlists} style={s.manageWishes}><Text style={s.collectionName}>Manage wishlists</Text><MaterialCommunityIcons name="chevron-right" size={17} color="#A98A9D"/></Pressable>
+      <Pressable accessibilityRole="button" onPress={model.openWishlists} style={s.manageWishes}><Text style={s.collectionName}>Manage wishlists</Text><CollectionIcon name="chevron" size={14} color="#A98A9D"/></Pressable>
     </View>
   </KeyboardAvoidingView>;
 }
@@ -165,20 +172,23 @@ const s = StyleSheet.create({
   stage: { flex: 1, backgroundColor: '#fff' },
 
   collectionLayer: { ...StyleSheet.absoluteFill, zIndex: 110, justifyContent: 'flex-end' },
-  collectionBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(28,18,27,.36)' },
-  collectionSheet: {backgroundColor: '#FFF9FC', borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingHorizontal: 18, paddingTop: 17, paddingBottom: 30, gap: 10},
-  collectionPopover:{position:'absolute',left:14,width:'80%',maxWidth:290,borderRadius:12,paddingHorizontal:12,paddingTop:10,paddingBottom:10,backgroundColor:'#fff',borderWidth:.5,borderColor:'#EADBE6',elevation:5,shadowColor:'#382B37',shadowOpacity:.15,shadowRadius:10,shadowOffset:{width:0,height:3}},
+  collectionBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(28,18,27,.16)' },
+  collectionBackdropLight:{backgroundColor:'rgba(28,18,27,.06)'},
+  collectionSheet: {backgroundColor: '#FFFFFF', borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingHorizontal: 18, paddingTop: 17, paddingBottom: 30, gap: 8},
+  collectionPopover:{position:'absolute',left:14,width:'80%',maxWidth:290,borderRadius:12,paddingHorizontal:12,paddingTop:10,paddingBottom:10,backgroundColor:'#fff',borderWidth:.5,borderColor:'#EADBE6',elevation:2,shadowColor:'#382B37',shadowOpacity:.065,shadowRadius:5,shadowOffset:{width:0,height:2}},
   manageWishes:{flexDirection:'row',alignItems:'center',paddingVertical:7},
   collectionHeading: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'},
-  collectionTitle: {fontSize: 16, fontWeight: '600', color: '#382B37'},
-  collectionProduct: {fontSize: 12, color: '#382B37'},
-  collectionHint: {fontSize: 11, color: '#806A7A'},
-  collectionRow: {minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#EADBE6'},
-  collectionName: {flex: 1, color: '#382B37', fontSize: 13},
+  collectionTitle: {fontSize: 13, lineHeight: 18, fontFamily:'Inter_400Regular', fontWeight: '400', color: '#BF008E'},
+  collectionProduct: {fontSize: 12, lineHeight: 17, fontFamily:'Inter_400Regular', fontWeight:'400', color: '#605567'},
+  collectionHint: {fontSize: 11, lineHeight: 16, fontFamily:'Inter_400Regular', fontWeight:'400', color: '#806A7A'},
+  collectionRow: {minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: .5, borderBottomColor: '#F0E7EC'},
+  collectionName: {flex: 1, color: '#382B37', fontSize: 12, lineHeight:17, fontFamily:'Inter_400Regular', fontWeight:'400'},
   collectionNew: {flexDirection: 'row', alignItems: 'center', gap: 8},
-  collectionInput: {flex: 1, minHeight: 42, paddingHorizontal: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: '#EADBE6', borderRadius: 9, color: '#382B37'},
+  collectionInput: {flex: 1, minHeight: 42, paddingHorizontal: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: '#EADBE6', borderRadius: 9, color: '#382B37',fontSize:12,fontFamily:'Inter_400Regular',fontWeight:'400'},
   collectionCreate: {minHeight: 42, paddingHorizontal: 15, backgroundColor: '#BF008E', borderRadius: 9, justifyContent: 'center'},
-  collectionCreateLabel: {color: '#fff', fontSize: 12, fontWeight: '600'},
+  collectionCreateDisabled:{backgroundColor:'#F8EDF4'},
+  collectionCreateLabel: {color: '#fff', fontSize: 12, fontFamily:'Inter_400Regular', fontWeight: '400'},
+  collectionCreateLabelDisabled:{color:'#806A7A'},
 
   mode: { minHeight: 28, marginHorizontal: 13, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 6 },
   modeLabel: { flexDirection: 'row', gap: 5, alignItems: 'center', flexShrink: 1 },
