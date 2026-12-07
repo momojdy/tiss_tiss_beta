@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Keyboard, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type GestureResponderEvent} from 'react-native';
 import {Feather} from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
 import Svg, {Rect, Path, Circle, G, Text as SvgText} from 'react-native-svg';
 import {colors} from './PreviewPrimitives';
 import type {DemoAddress, AddressPurpose} from './previewProductDisclosureModel';
@@ -33,6 +34,7 @@ export function PreviewAddressEditor({address,onChange,isDefault,onDefaultChange
 }) {
   const [query,setQuery]=useState('');
   const [searching,setSearching]=useState(false);
+  const [pasteNote,setPasteNote]=useState('');
   const [progress,setProgress]=useState(0);
   const [available,setAvailable]=useState(500);
   const [viewport,setViewport]=useState<PreviewMapViewport>({width:320,height:178});
@@ -127,6 +129,19 @@ export function PreviewAddressEditor({address,onChange,isDefault,onDefaultChange
     applyCamera(zoomMapAt(current.camera,current.viewport,current.camera.zoom+delta,at));
   };
   const update=(field:'name'|'region'|'line'|'contact',value:string)=>onChange({...address,[field]:value,...(field==='region'&&value!==address.region?{mapPin:undefined}:{})});
+  const smartPaste=async()=>{
+    try {
+      const pasted=(await Clipboard.getStringAsync()).trim().slice(0,280);
+      if(!pasted){setPasteNote('Clipboard is empty.');return;}
+      const sections=pasted.split(/[,\\n]+/).map(part=>part.trim()).filter(Boolean);
+      const known=['Metro Manila','Quezon City','Makati','Cebu','Davao','Iloilo'];
+      const region=known.find(city=>pasted.toLowerCase().includes(city.toLowerCase()));
+      const withoutRegion=region?sections.filter(part=>part.toLowerCase()!==region.toLowerCase()):sections;
+      onChange({...address,line:(withoutRegion.join(', ')||pasted).slice(0,100),...(region?{region,mapPin:undefined}:{})});
+      setPasteNote('Text pasted. Please verify the address and select a map pin.');
+      Keyboard.dismiss();
+    } catch {setPasteNote('Clipboard access unavailable. Enter the address manually.');}
+  };
   const choose=(index:number)=>{
     const {name,x,y}=AREAS[index];
     onChange({...address,region:name,mapPin:{x,y}});
@@ -170,6 +185,7 @@ export function PreviewAddressEditor({address,onChange,isDefault,onDefaultChange
       </View>
     </View>
     <ScrollView testID="preview-address-form-scroll" style={s.formScroll} contentContainerStyle={s.formContent} keyboardShouldPersistTaps="handled" nestedScrollEnabled showsVerticalScrollIndicator={false}>
+    <View style={s.pasteRow}><Pressable testID="preview-address-smart-paste" accessibilityRole="button" accessibilityLabel="Smart paste address" onPress={()=>{void smartPaste();}} style={s.pasteButton}><Feather name="clipboard" size={14} color={colors.accent}/><Text style={s.pink}>Smart paste</Text></Pressable>{pasteNote?<Text accessibilityLiveRegion="polite" style={s.pasteHint}>{pasteNote}</Text>:null}</View>
     <View style={s.search}><Feather name="search" size={16} color={colors.muted}/><TextInput accessibilityLabel="Search area" placeholder="Search address or area" placeholderTextColor={colors.muted} value={query} onFocus={()=>setSearching(true)} onChangeText={v=>{setQuery(v);setSearching(true);}} style={s.searchInput}/>{searching?<Pressable accessibilityRole="button" accessibilityLabel="Close search suggestions" onPress={()=>setSearching(false)}><Feather name="x" size={18} color={colors.muted}/></Pressable>:null}</View>
     {searching?<View>{matches.length?matches.map(item=><Pressable key={item.name} accessibilityRole="button" onPress={()=>choose(item.index)} style={s.suggestion}><View style={s.grow}><Text style={s.label}>{item.name}</Text><Text style={s.muted}>{item.detail}</Text></View><Text style={s.pink}>Use</Text></Pressable>):<Text style={s.muted}>No matching area. Enter your address below.</Text>}</View>:null}
     {([['region','Region / city'],['line','Street, building and unit'],['name','Recipient name'],['contact','Contact number (optional)']] as const).map(([key,label])=><View key={key} style={s.field}><Text style={s.muted}>{label}</Text><TextInput testID={'preview-delivery-field-'+key} accessibilityLabel={label} value={address[key]} maxLength={key==='line'?100:60} keyboardType={key==='contact'?'phone-pad':'default'} onChangeText={value=>update(key,value)} style={s.input}/></View>)}
@@ -186,6 +202,7 @@ const s=StyleSheet.create({
   mapLabel:{position:'absolute',left:7,top:7,backgroundColor:'#FFFFFF',paddingHorizontal:6,paddingVertical:3,borderRadius:3},
   zoom:{position:'absolute',right:7,bottom:7,backgroundColor:'#FFFFFF',borderRadius:4},
   zoomButton:{width:35,height:33,alignItems:'center',justifyContent:'center'},
+  pasteRow:{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:6},pasteButton:{minHeight:34,flexDirection:'row',alignItems:'center',gap:6},pasteHint:{flex:1,fontSize:10,lineHeight:14,color:colors.muted},
   search:{minHeight:38,flexDirection:'row',alignItems:'center',paddingHorizontal:9,gap:7,backgroundColor:'#F1F3F5',borderRadius:5},
   searchInput:{fontSize:13,color:colors.ink,flex:1,minWidth:0,paddingVertical:7},
   suggestion:{flexDirection:'row',alignItems:'center',gap:8,minHeight:42,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:colors.line,paddingHorizontal:4},
