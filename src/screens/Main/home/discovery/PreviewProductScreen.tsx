@@ -770,10 +770,12 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
         onClose={() => setSheet(null)} registerBack={registerDisclosureBack} renderDock={renderDisclosureDock}
         onCommunityAdd={() => openOptions('add')} onCommunityBuy={() => openOptions('buy')}
         onCommunityNavigate={action => {
+          if(action==='Product'){actions.onProduct(product.id);return true;}
+          if(action==='Saved'&&actions.onSaved){actions.onSaved();return true;}
           if(action==='Home'){actions.onExitHome();return true;}
           if(action==='Cart'){actions.onCart();return true;}
           if(action==='Messages'){actions.onMessage(product.id);return true;}
-          if(action==='Support'){setSheet('support');return true;}
+          // Official platform support is separate from the merchant conversation.
           return false;
         }}/> : null}
       {sheet && active && !isDisclosure(sheet) ? <ProductSheetLayer title={sheet === 'options' ? 'Make it yours' : sheet === 'share' ? 'Share a good find' : sheet === 'attributes' ? 'Product information' : sheet === 'motion' ? 'Product preview' : sheet === 'tryOn' ? 'Try-on preview' : 'Ask the shop'}
