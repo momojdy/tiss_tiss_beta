@@ -2452,17 +2452,30 @@ test('founder-approved review and Q&A visual lock: no search or side prompt, com
 });
 
 
-test('seller chat uses signature Wantiss unequal dots and lightweight storefront geometry', () => {
+test('seller chat header separates shop name, thin gear and non-floating Wantiss Quick Menu', () => {
   const chat=fs.readFileSync(path.join(directory,'PreviewSellerChatScreen.tsx'),'utf8');
   const settings=fs.readFileSync(path.join(directory,'PreviewSellerChatSettings.tsx'),'utf8');
-  assert.match(chat, /<ChatOverflowButton label="Conversation information" testID="preview-chat-info" width=\{36\}/);
-  assert.match(chat, /onPress=\{\(\)=>openPage\('info'\)\} onLongPress=\{\(\)=>openPage\('states'\)\}/);
-  assert.match(settings, /QUICK_MENU_DOT_SIZES\.map\(size =>/);
-  assert.match(settings, /width:size,height:size,borderRadius:size\/2/);
-  assert.match(settings, /<ChatOverflowButton label="More shop information"/);
-  assert.doesNotMatch(chat+settings, /name="more-horizontal"|name="storefront-outline"/);
-  const shop=chat.split('testID="preview-chat-open-shop"')[1].split('</Pressable>')[0];
-  assert.match(shop, /onShop\(product\.sellerId\)/);
-  assert.match(shop, /<Svg width=\{22\} height=\{22\} viewBox="0 0 24 24" fill="none"/);
-  assert.match(shop, /strokeWidth=\{1\.25\} strokeLinecap="round" strokeLinejoin="round"/);
+  const menu=fs.readFileSync(path.join(directory,'PreviewChatQuickMenu.tsx'),'utf8');
+  const journey=fs.readFileSync(path.join(directory,'HomePreviewJourney.tsx'),'utf8');
+  assert.match(chat,/onTitlePress=\{\(\)=>\{closeInputs\(\);onShop\(product\.sellerId\);\}\}/);
+  assert.match(settings,/testID="preview-chat-open-shop"[\s\S]*?onPress=\{onTitlePress\}/);
+  const gear=chat.split('testID="preview-chat-info"')[1].split('</Pressable>')[0];
+  assert.match(gear,/onPress=\{\(\)=>openPage\('info'\)\} onLongPress=\{\(\)=>openPage\('states'\)\}/);
+  assert.match(gear,/<Svg width=\{22\} height=\{22\} viewBox="0 0 24 24" fill="none"/);
+  assert.match(gear,/strokeWidth=\{1\.25\} strokeLinecap="round" strokeLinejoin="round"/);
+  assert.match(gear,/<Circle cx=\{12\} cy=\{12\} r=\{3\}/);
+  assert.match(settings,/testID="preview-chat-quick-menu"[\s\S]*?onPress=\{onQuickMenu\}/);
+  assert.match(settings,/QUICK_MENU_DOT_SIZES\.map\(size =>/);
+  assert.match(settings,/width:size,height:size,borderRadius:size\/2/);
+  assert.match(settings,/headerDots:\{width:49,height:42,borderRadius:22,flexDirection:'row'/);
+  assert.match(chat,/onQuickMenu=\{openQuickMenu\}/);
+  assert.match(chat,/const openQuickMenu=\(\)=>\{closeInputs\(\);setQuickMenu\('menu'\);\}/);
+  assert.match(chat,/<PreviewChatQuickMenu page=\{quickMenu\}/);
+  assert.doesNotMatch(chat+settings,/<FloatingQuickMenuButton|name="more-horizontal"|name="storefront-outline"|<ChatOverflowButton/);
+  assert.match(menu,/primaryQuickActions\.map/);
+  assert.match(menu,/secondaryQuickActions\.map/);
+  assert.match(menu,/<ThinMenuIcon/);
+  assert.match(menu,/accessibilityLabel="Cancel"/);
+  assert.match(journey,/onShop=\{model\.openShopProducts\} onProduct=\{model\.openProduct\}/);
+  assert.match(journey,/onExitHome=\{model\.close\} onOpenSaved=\{model\.openWishlists\} onOpenSellerChat=\{model\.openShopChat\}/);
 });
