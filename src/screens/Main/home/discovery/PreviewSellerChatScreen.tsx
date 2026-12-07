@@ -6,8 +6,9 @@ import {PreviewHeader, PreviewImage, colors} from './PreviewPrimitives';
 import {formatPreviewPrice, type PreviewProduct} from './previewTypes';
 
 /** Consumer-only seller conversation mock. No messages are transmitted or stored. */
-export function PreviewSellerChatScreen({product, onBack, onShop, onProduct}: {
+export function PreviewSellerChatScreen({product, context = 'product', onBack, onShop, onProduct}: {
   product: PreviewProduct;
+  context?: 'product' | 'shop';
   onBack: () => void;
   onShop: (sellerId: string) => void;
   onProduct: (productId: string) => void;
@@ -15,7 +16,7 @@ export function PreviewSellerChatScreen({product, onBack, onShop, onProduct}: {
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState('');
   const [notice, setNotice] = useState('');
-  const prompts = ['Is this available?', 'What is the delivery time?', 'Can I see more photos?'];
+  const prompts = context === 'shop' ? ['Can you help with an order?', 'What is your shop policy?', 'What products are available?'] : ['Is this available?', 'What is the delivery time?', 'Can I see more photos?'];
   return <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     testID="preview-seller-chat-screen" style={s.screen}>
     <PreviewHeader title={product.sellerName} onBack={onBack}>
@@ -24,9 +25,9 @@ export function PreviewSellerChatScreen({product, onBack, onShop, onProduct}: {
     </PreviewHeader>
     <ScrollView keyboardShouldPersistTaps="handled" style={s.body}
       contentContainerStyle={[s.bodyContent, {paddingBottom: 22}]}>
-      <Text style={s.demo}>MESSAGE SELLER · DESIGN PREVIEW</Text>
+      <Text style={s.demo}>{context === 'shop' ? 'SHOP SUPPORT' : 'PRODUCT INQUIRY'} · DESIGN PREVIEW</Text>
       <View style={s.bubble}><Text style={s.bubbleText}>Hi! Welcome to {product.sellerName}. This conversation is a sample. No messages are sent.</Text></View>
-      <Pressable accessibilityRole="button" accessibilityLabel={`View ${product.title}`}
+      {context === 'product' ? <Pressable accessibilityRole="button" accessibilityLabel={`View ${product.title}`}
         onPress={() => onProduct(product.id)} style={s.productCard}>
         <PreviewImage source={product.images[0]} style={s.photo}/>
         <View style={s.productText}>
@@ -35,7 +36,7 @@ export function PreviewSellerChatScreen({product, onBack, onShop, onProduct}: {
           <Text style={s.note}>Sample product context · not sent</Text>
         </View>
         <MaterialCommunityIcons name="chevron-right" size={18} color={colors.muted}/>
-      </Pressable>
+      </Pressable> : null}
       <Text style={s.heading}>Quick questions</Text>
       <View style={s.promptList}>{prompts.map(text => <Pressable key={text}
         accessibilityRole="button" accessibilityLabel={`Compose ${text}`}
