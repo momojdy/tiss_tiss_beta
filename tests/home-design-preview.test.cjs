@@ -1819,3 +1819,49 @@ test('category rail tap driver is monotonic, exact, interruptible and never leav
   assert.equal(positions.at(-1), 700);
   assert.equal(frames.size, 0);
 });
+
+test('new arrivals dates remain merchant-scoped across month/year boundaries and rapid date changes', () => {
+  const {buildStoreItems, storeDays, arrivalsOn, selectArrivalDay} = load('previewStorefrontModel');
+  const sellers = new Set(products.map(product => product.sellerId));
+  const anchors = [new Date(2026, 11, 7), new Date(2027, 0, 1), new Date(2028, 2, 1)];
+  for (const anchor of anchors) for (const seller of sellers) {
+    const owned = catalog.selectPreviewProducts({sellerId: seller});
+    const items = buildStoreItems(owned, seller, anchor);
+    const days = storeDays(anchor);
+    assert.equal(days.length, 7);
+    assert.equal(new Set(days).size, 7);
+    assert.deepEqual(days.map(day => arrivalsOn(items, day).length), [4, 1, 0, 1, 0, 0, 0]);
+    let selected = days[0];
+    for (const day of [days[1], days[2], days[0], days[6], days[3], days[0], days[0]]) {
+      selected = selectArrivalDay(selected, day, days);
+      assert.equal(selected, day);
+      assert.ok(arrivalsOn(items, selected).every(item => item.product.sellerId === seller && item.day === selected));
+    }
+    assert.equal(selectArrivalDay(selected, 'not-a-date', days), selected);
+    assert.equal(new Set(days.flatMap(day => arrivalsOn(items, day).map(item => item.product.id))).size, owned.length);
+  }
+});
+
+test('New calendar and grid have bounded independent layouts and no header scroll feedback', () => {
+  const screen = fs.readFileSync(path.join(directory, 'PreviewStorefrontScreen.tsx'), 'utf8');
+  const start = screen.indexOf("{renderPane('arrivals',");
+  const end = screen.indexOf("{renderPane('home',", start);
+  assert.ok(start >= 0 && end > start);
+  const arrivals = screen.slice(start, end);
+  assert.match(arrivals, /preview-store-arrivals-pane[\s\S]*preview-store-arrival-calendar[\s\S]*preview-store-arrivals/);
+  assert.match(arrivals, /style=\{\[s\.calendarStrip, \{height: calendarStripHeight\}\]\}/);
+  assert.match(screen, /calendarStrip: \{flexGrow: 0, flexShrink: 0\}/);
+  assert.match(screen, /activePane\.current = value/);
+  assert.match(screen, /if \(activePane\.current === key\) updateChrome\(y\)/);
+  assert.match(screen, /else if \(value === 'arrivals'\) \{[\s\S]*?updateChrome\(0\)/);
+  assert.match(screen, /setSelectedDay\(previous => selectArrivalDay\(previous, day, days\)\)/);
+  assert.match(arrivals, /key=\{'store-arrivals-' \+ selectedDay\}/);
+  assert.match(arrivals, /alwaysBounceVertical=\{false\}/);
+  assert.match(arrivals, /removeClippedSubviews=\{false\}/);
+  assert.match(arrivals, /paddingBottom: dockClearance/);
+  assert.match(arrivals, /<PreviewEmpty title="No new finds on this date"/);
+  assert.match(screen, /arrivals && s\.arrivalProductCopy/);
+  assert.match(screen, /arrivalProductCopy: \{flex: 0, flexGrow: 0, flexShrink: 0\}/);
+  assert.doesNotMatch(arrivals, /onScroll=|scrollTo\(|updateChrome\(/);
+  assert.doesNotMatch(screen, /arrivalRef|positions\.current\.arrivals|move\('arrivals'/);
+});

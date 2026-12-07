@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+import { AccessibilityInfo, Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions,
   type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Svg, { Path } from 'react-native-svg';
@@ -8,7 +8,7 @@ import { colors, PreviewEmpty, PreviewImage } from './PreviewPrimitives';
 import { selectPreviewProducts } from './previewCatalog';
 import { formatPreviewPrice } from './previewTypes';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
-import { arrivalsOn, buildStoreItems, categoryAtOffset, categoryScrollStep, createCategoryTapDriver, groupStoreItems, selectStoreItems, storeDays,
+import { arrivalsOn, buildStoreItems, categoryAtOffset, categoryScrollStep, createCategoryTapDriver, groupStoreItems, selectArrivalDay, selectStoreItems, storeDays,
   type CategoryScrollMotion, type StoreFilter, type StoreItem, type StoreSort } from './previewStorefrontModel';
 
 type Props = {
@@ -17,6 +17,7 @@ type Props = {
   onToggleFollow: () => void; onCart: () => void; onMessage: (id: string) => void; onExitHome: () => void;
 };
 type Pane = 'home' | 'catalog' | 'categories' | 'arrivals';
+type ScrollingPane = Exclude<Pane, 'arrivals'>;
 type IconName = keyof typeof Feather.glyphMap;
 const DOCK: readonly { key: 'catalog' | 'message' | 'arrivals'; label: string }[] = [
   {key: 'catalog', label: 'Products'}, {key: 'message', label: 'Message'}, {key: 'arrivals', label: 'New'},
@@ -38,6 +39,7 @@ const FILTERS: readonly { key: StoreFilter; label: string }[] = [
 const IDENTITY_HEIGHT = 77;
 const TOP_HEIGHT = 44;
 const INNER_TABS_HEIGHT = 37;
+const CALENDAR_STRIP_HEIGHT = 52;
 const dayLabel = (day: string) => {
   const [year, month, date] = day.split('-').map(Number);
   return new Date(year, month - 1, date).toLocaleDateString('en', {month: 'short', day: 'numeric'});
@@ -60,15 +62,15 @@ function ShopProduct({item, grid = false, arrivals = false, category = false, sa
   const p = item.product;
   return <View style={[s.product, grid && s.gridProduct, category && s.categoryProduct]}>
     <Pressable accessibilityRole="button" accessibilityLabel={p.title + ', ' + formatPreviewPrice(p.price)}
-      testID={'preview-store-product-' + p.id} onPress={onOpen} style={({pressed}) => [s.productMain, grid && s.gridMain, pressed && {opacity: .74}]}>
+      testID={'preview-store-product-' + p.id} onPress={onOpen} style={({pressed}) => [s.productMain, grid && s.gridMain, arrivals && s.arrivalProductMain, pressed && {opacity: .74}]}>
       <View style={[s.photo, grid && s.gridPhoto, category && s.categoryPhoto]}>
         <PreviewImage source={p.images[0]} style={{width: '100%', height: '100%'}}/>
         {p.isNew ? <View style={s.photoLabel}><Text style={s.photoLabelText}>NEW</Text></View> : null}
       </View>
-      <View style={[s.productCopy, grid && s.gridCopy]}>
+      <View style={[s.productCopy, grid && s.gridCopy, arrivals && s.arrivalProductCopy]}>
         <Text numberOfLines={grid ? 1 : 2} style={s.productTitle}>{p.title}</Text>
         {!arrivals ? <Text numberOfLines={1} style={s.productSub}>{p.subtitle}</Text> : null}
-        <View style={s.priceArea}>
+        <View style={[s.priceArea, arrivals && s.arrivalPriceArea]}>
           <View style={s.priceLine}><Text style={s.price}>{formatPreviewPrice(p.price)}</Text>
             {!arrivals && p.originalPrice ? <Text numberOfLines={1} style={s.strike}>{formatPreviewPrice(p.originalPrice)}</Text> : null}
           </View>
@@ -95,12 +97,15 @@ function ProductGrid({items, arrivals = false, favorites, onOpen, onSave}: {
 export function PreviewStorefrontScreen({sellerId, favorites, following, cartCount, onBack, onProduct,
   onToggleFavorite, onToggleFollow, onCart, onMessage, onExitHome}: Props) {
   const insets = useSafeAreaInsets();
+  const {fontScale} = useWindowDimensions();
+  const calendarStripHeight = CALENDAR_STRIP_HEIGHT + Math.ceil(Math.max(0, fontScale - 1) * 42);
   const dockBottom = Math.max(insets.bottom, 8) + 6;
   const dockClearance = DOCK_HEIGHT + dockBottom + 8;
   const [anchor] = useState(() => new Date());
   const items = useMemo(() => buildStoreItems(selectPreviewProducts({sellerId}), sellerId, anchor), [sellerId, anchor]);
   const seller = items[0]?.product.sellerName ?? 'Shop';
   const [pane, setPane] = useState<Pane>('catalog');
+  const activePane = useRef<Pane>('catalog');
   const [visited, setVisited] = useState<Pane[]>(['catalog']);
   const [sort, setSort] = useState<StoreSort>('recommended');
   const [filter, setFilter] = useState<StoreFilter>('all');
@@ -124,10 +129,9 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
   const dayProducts = useMemo(() => arrivalsOn(items, selectedDay), [items, selectedDay]);
   const catalogRef = useRef<ScrollView>(null);
   const categoryRef = useRef<ScrollView>(null);
-  const arrivalRef = useRef<ScrollView>(null);
   const homeRef = useRef<ScrollView>(null);
   const offsets = useRef<Record<string, number>>({});
-  const positions = useRef<Record<Pane, number>>({home: 0, catalog: 0, categories: 0, arrivals: 0});
+  const positions = useRef<Record<ScrollingPane, number>>({home: 0, catalog: 0, categories: 0});
   const collapse = useRef(new Animated.Value(0)).current;
   const chromeOffset = useRef(0);
   const categoryMotion = useRef<CategoryScrollMotion>({y: 0, chrome: 0, selected: ''});
@@ -186,7 +190,8 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
     }, reducedMotion);
   };
   const choosePane = (value: Pane) => {
-    if (pane === 'categories' && value !== 'categories') releaseCategoryTarget();
+    if (activePane.current === 'categories' && value !== 'categories') releaseCategoryTarget();
+    activePane.current = value;
     setVisited(previous => previous.includes(value) ? previous : [...previous, value]);
     setPane(value);
     if (value === 'categories') {
@@ -195,17 +200,21 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
       categoryMotion.current = {...categoryMotion.current, y, selected};
       setCategory(selected);
       updateChrome(categoryMotion.current.chrome);
+    } else if (value === 'arrivals') {
+      // The reference keeps the shop identity and date strip stationary on New.
+      // Short/empty date lists must never drive the shared collapsing header.
+      updateChrome(0);
     } else updateChrome(positions.current[value]);
     setNotice('');
   };
-  const move = (key: Pane, event: NativeSyntheticEvent<NativeScrollEvent>) => {
+  const move = (key: ScrollingPane, event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = Math.max(0, event.nativeEvent.contentOffset.y);
     if (key !== 'categories') {
       positions.current[key] = y;
-      if (pane === key) updateChrome(y);
+      if (activePane.current === key) updateChrome(y);
       return;
     }
-    if (pane !== key) return;
+    if (activePane.current !== key) return;
     if (categoryTarget.current !== null) {
       // Tap commands own both position and highlight until the final native
       // destination is acknowledged. Intermediate/stale events cannot move
@@ -256,7 +265,9 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
   const closeOrBack = () => {if (!back()) onBack();};
   const menuAction = (action: () => void) => {setMenu(false); action();};
   const showNotice = (value: string) => setNotice(value);
-  const selectDay = (day: string) => {setSelectedDay(day); positions.current.arrivals = 0; arrivalRef.current?.scrollTo({y: 0, animated: false}); updateChrome(0);};
+  // A changed date mounts a fresh native list at its natural zero offset.
+  // Re-selecting the current date leaves its list and scroll position alone.
+  const selectDay = (day: string) => setSelectedDay(previous => selectArrivalDay(previous, day, days));
   const renderPane = (key: Pane, child: React.ReactNode) => visited.includes(key) ?
     <View key={key} pointerEvents={pane === key ? 'auto' : 'none'} accessibilityElementsHidden={pane !== key || menu}
       importantForAccessibility={pane === key && !menu ? 'auto' : 'no-hide-descendants'}
@@ -335,15 +346,6 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
           onPress={() => chooseFilter(option.key)} style={[s.filter, filter === option.key && s.filterActive]}><Text style={[s.filterText, filter === option.key && s.selectedText]}>{option.label}</Text></Pressable>)}
       </ScrollView> : null}
     </> : null}
-    {pane === 'arrivals' ? <View style={s.calendar}>
-      <Text style={s.calendarTitle}>New arrivals calendar</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.days}>
-        {days.map(day => <Pressable key={day} testID={'preview-store-date-' + day} accessibilityRole="button" accessibilityLabel={dayLabel(day)} accessibilityState={{selected: selectedDay === day}}
-          onPress={() => selectDay(day)} style={[s.day, selectedDay === day && s.dayActive]}>
-          <Text style={[s.daySmall, selectedDay === day && s.selectedText]}>{arrivalsOn(items, day).length ? 'New' : '—'}</Text><Text style={[s.dayText, selectedDay === day && s.selectedText]}>{dayLabel(day)}</Text>
-        </Pressable>)}
-      </ScrollView>
-    </View> : null}
     {notice ? <View style={s.noticeRow}><Text accessibilityLiveRegion="polite" style={[s.notice, s.flex]}>{notice}</Text><ShopIcon name="x" label="Dismiss notice" onPress={() => setNotice('')}/></View> : null}
     <View style={s.body}>
       {renderPane('catalog', <ScrollView ref={catalogRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
@@ -374,12 +376,30 @@ export function PreviewStorefrontScreen({sellerId, favorites, following, cartCou
           </View> : empty('No categories found', 'Clear the search to see this shop’s collections.')}
         </ScrollView>
       </View>)}
-      {renderPane('arrivals', <ScrollView ref={arrivalRef} testID="preview-store-arrivals" showsVerticalScrollIndicator={false}
-        onScroll={event => move('arrivals', event)} scrollEventThrottle={16} contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]}>
-        <Text style={s.arrivalDate}>{dayLabel(selectedDay)}</Text>
-        {dayProducts.length ? <ProductGrid items={dayProducts} arrivals favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite}/> :
-          <PreviewEmpty title="No new finds on this date" message="Choose another day to explore this sample shop’s releases." actionLabel="See latest arrivals" onAction={() => selectDay(days[0])}/>}
-      </ScrollView>)}
+      {renderPane('arrivals', <View style={s.flex} testID="preview-store-arrivals-pane">
+        <View style={s.calendar}>
+          <Text style={s.calendarTitle}>New arrivals calendar</Text>
+          <ScrollView horizontal style={[s.calendarStrip, {height: calendarStripHeight}]}
+            testID="preview-store-arrival-calendar" showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled" alwaysBounceHorizontal={false}
+            contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}
+            contentContainerStyle={s.days}>
+            {days.map(day => <Pressable key={day} testID={'preview-store-date-' + day} accessibilityRole="button" accessibilityLabel={dayLabel(day)} accessibilityState={{selected: selectedDay === day}}
+              onPress={() => selectDay(day)} style={[s.day, selectedDay === day && s.dayActive]}>
+              <Text style={[s.daySmall, selectedDay === day && s.selectedText]}>{arrivalsOn(items, day).length ? 'New' : '—'}</Text><Text style={[s.dayText, selectedDay === day && s.selectedText]}>{dayLabel(day)}</Text>
+            </Pressable>)}
+          </ScrollView>
+        </View>
+        <ScrollView key={'store-arrivals-' + selectedDay} style={s.flex} testID="preview-store-arrivals"
+          showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
+          contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}
+          alwaysBounceVertical={false} overScrollMode="never" removeClippedSubviews={false}
+          contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]}>
+          <Text style={s.arrivalDate}>{dayLabel(selectedDay)}</Text>
+          {dayProducts.length ? <ProductGrid items={dayProducts} arrivals favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite}/> :
+            <PreviewEmpty title="No new finds on this date" message="Choose another day to explore this sample shop’s releases." actionLabel="See latest arrivals" onAction={() => selectDay(days[0])}/>}
+        </ScrollView>
+      </View>)}
       {renderPane('home', <ScrollView ref={homeRef} showsVerticalScrollIndicator={false} onScroll={event => move('home', event)} scrollEventThrottle={16}
         contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]} testID="preview-store-home">
         {items[0] ? <Pressable accessibilityRole="button" onPress={() => choosePane('catalog')} style={s.homeHero}>
@@ -483,6 +503,9 @@ const s = StyleSheet.create({
   grid: {flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between'},
   gridProduct: {width: '49%', marginBottom: 8}, gridMain: {flexDirection: 'column', gap: 3},
   gridPhoto: {width: '100%'}, gridCopy: {paddingTop: 2, paddingBottom: 5, gap: 4},
+  arrivalProductMain: {minHeight: 0},
+  arrivalProductCopy: {flex: 0, flexGrow: 0, flexShrink: 0},
+  arrivalPriceArea: {marginTop: 0},
   categoryBody: {flex: 1, flexDirection: 'row'},
   rail: {width: '23%', flexGrow: 0, flexShrink: 0, backgroundColor: colors.soft}, railContent: {paddingBottom: 10},
   railItem: {minHeight: 48, paddingHorizontal: 8, justifyContent: 'center', borderLeftWidth: 2, borderLeftColor: 'transparent'},
@@ -490,7 +513,8 @@ const s = StyleSheet.create({
   sectionTitle: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 7, gap: 6},
   sectionText: {color: colors.ink, fontWeight: '500', fontSize: 12},
   categoryProduct: {marginBottom: 6}, categoryPhoto: {width: '43%'},
-  calendar: {paddingHorizontal: 9, paddingTop: 7, borderBottomWidth: .5, borderColor: colors.line},
+  calendar: {flexShrink: 0, paddingHorizontal: 9, paddingTop: 7, borderBottomWidth: .5, borderColor: colors.line},
+  calendarStrip: {flexGrow: 0, flexShrink: 0},
   calendarTitle: {fontSize: 14, lineHeight: 20, color: colors.ink, fontWeight: '600'},
   days: {gap: 5, paddingVertical: 5}, day: {minWidth: 48, minHeight: 42, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent'},
   dayActive: {borderBottomColor: colors.ink}, daySmall: {fontSize: 9, color: colors.muted}, dayText: {fontSize: 11, color: colors.ink, marginTop: 3},

@@ -134,3 +134,8 @@ export function createCategoryTapDriver(
   };
   return { start, stop, isRunning: () => running };
 }
+
+/** Last tapped valid date wins, even when React batches rapid selections. */
+export function selectArrivalDay(current: string, requested: string, days: readonly string[]): string {
+  return days.includes(requested) ? requested : current;
+}
