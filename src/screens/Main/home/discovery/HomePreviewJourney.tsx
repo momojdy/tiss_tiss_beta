@@ -82,6 +82,7 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
         following={model.followedSellerIds.includes(product.sellerId)} session={model.chatSession}
         onAction={model.updateChat} onGlobal={model.updateChatGlobal} onBack={model.pop}
         onShop={model.openShopProducts} onProduct={model.openProduct}
+        onExitHome={model.close} onOpenSaved={model.openWishlists} onOpenSellerChat={model.openShopChat}
         selectionFor={model.selectionFor} onSelect={model.select} onBuy={model.buy} />;
       break;
     }
