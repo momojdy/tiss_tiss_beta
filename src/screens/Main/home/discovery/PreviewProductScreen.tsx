@@ -766,7 +766,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
         kind={sheet} product={product} selection={selection} discount={discount} onDiscount={setDiscount}
         delivery={demoDelivery} onDelivery={applyDemoDelivery} reviewState={reviewState} onReviewState={setReviewState}
         height={window.height} bottomInset={insets.bottom} reducedMotion={reducedMotion}
-        initialReviewPhoto={sheet==='reviews'?initialReviewPhoto:null} initialQuestion={sheet==='questions'?questionDraft:''} initialShopFeedbackTag={shopFeedbackTag} onContactShop={() => setSheet('support')}
+        initialReviewPhoto={sheet==='reviews'?initialReviewPhoto:null} initialQuestion={sheet==='questions'?questionDraft:''} initialShopFeedbackTag={shopFeedbackTag} onContactShop={() => actions.onMessage(product.id)}
         onClose={() => setSheet(null)} registerBack={registerDisclosureBack} renderDock={renderDisclosureDock}
         onCommunityAdd={() => openOptions('add')} onCommunityBuy={() => openOptions('buy')}
         onCommunityNavigate={action => {
