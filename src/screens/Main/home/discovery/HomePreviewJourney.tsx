@@ -40,7 +40,7 @@ function PreviewToast({ model }: { model: HomeDesignPreviewModel }) {
 function Scene({ route, active, model }: { route: PreviewRoute; active: boolean; model: HomeDesignPreviewModel }) {
   const {registerBack: registerRouteBack} = model;
   const registerBack = useCallback((handler: () => boolean) => registerRouteBack(route.key, handler), [registerRouteBack, route.key]);
-  const actions = { onBack: model.pop, onSearch: model.search, onProduct: model.openProduct, onShop: model.openShop, onShopProducts: model.openShopProducts, onGroupProduct: model.openGroupProduct, onCompareOffers: model.compareOffers, onMessage: model.openChat, onExitHome: model.close, onLive: model.openLive, onToggleFavorite: model.toggleFavorite, onCart: model.openCart, onSaved: model.openSavedProducts, onAddToCart: model.add, onBuy: model.buy };
+  const actions = { onBack: model.pop, onSearch: model.search, onProduct: model.openProduct, onShop: model.openShop, onShopProducts: model.openShopProducts, onGroupProduct: model.openGroupProduct, onCompareOffers: model.compareOffers, onMessage: model.openChat, onExitHome: model.close, onLive: model.openLive, onToggleFavorite: model.toggleFavorite, onCart: model.openCart, onSaved: model.openSavedProducts, onConfigureCart: model.configureCart, onAddToCart: model.add, onBuy: model.buy };
   let content: React.ReactNode = null;
   switch (route.type) {
     case 'product': {
@@ -65,7 +65,9 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
       const product = getPreviewProduct(route.productId);
       if (product) content = <PreviewPurchasePreparation product={product} selection={route.selection}
         delivery={model.deliveryFor(product.id)} onDelivery={value => model.confirmDelivery(product.id, value)}
-        onBack={model.pop} onContinue={selected => model.confirmPurchase(product.id, selected)}/>;
+        onBack={model.pop} intent={route.intent} onDraft={route.draftKey ? selected => model.rememberCartDraft(route.draftKey!, selected) : undefined}
+        shortcuts={{home:model.close,cart:model.openCart,saved:model.openSavedProducts,message:()=>model.openChat(product.id)}}
+        onContinue={selected => route.intent==='cart' ? model.commitConfiguredCart(product.id, selected) : model.confirmPurchase(product.id, selected)}/>;
       break;
     }
     case 'checkout': content = <PreviewCheckoutScreen lines={route.lines} delivery={model.deliveryFor(route.lines[0]?.productId ?? '')}
@@ -75,7 +77,7 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
       onBack={model.pop} onProduct={model.openProduct} onGroupBuy={model.openGroupProduct} onShop={model.openShop} onCart={model.openCart} cartCount={model.cartCount} onToggleFavorite={model.toggleFavorite}
       onToggleFollow={model.toggleFollow} onCompareOffers={model.compareOffers} onLive={model.openLive}
       onMessage={model.openChat} onExitHome={model.close}
-      onQuickAdd={(id) => model.add(id, model.selectionFor(id))}
+      onQuickAdd={(id) => model.configureCart(id, model.selectionFor(id))}
       onQuickBuy={(id) => model.buy(id, model.selectionFor(id))} />; break;
     case 'shopImpression': {
       const product=selectPreviewProducts({sellerId:route.sellerId})[0];
