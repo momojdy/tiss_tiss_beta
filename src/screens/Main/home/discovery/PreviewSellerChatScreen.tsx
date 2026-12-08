@@ -353,7 +353,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
   return <View style={s.screen} testID="preview-seller-chat-screen">
     <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':'height'} style={s.screen}
       accessibilityElementsHidden={layerVisible} importantForAccessibility={layerVisible?'no-hide-descendants':'auto'} pointerEvents={layerVisible?'none':'auto'}>
-      <ChatHeader title={product.sellerName} subtitle={<View style={{flexDirection:'row',alignItems:'center',gap:6,flexWrap:'wrap'}}><ChatStars rating={rating} size={12}/><ConversationPresence online={!thread.blocked&&viewState!=='offline'} label={thread.blocked?'Blocked':viewState==='offline'?'Offline':'Online'} preview/></View>} onBack={back}
+      <ChatHeader title={product.sellerName} leading={<ChatMerchantMark name={product.sellerName} size={32}/>} subtitle={<View style={{flexDirection:'row',alignItems:'center',gap:6,flexWrap:'wrap'}}><ChatStars rating={rating} size={12}/><ConversationPresence online={!thread.blocked&&viewState!=='offline'} label={thread.blocked?'Blocked':viewState==='offline'?'Offline':'Online'} preview/></View>} onBack={back}
         onTitlePress={()=>{closeInputs();onShop(product.sellerId);}} onQuickMenu={openQuickMenu}>
         <Pressable testID="preview-chat-info" accessibilityRole="button" accessibilityLabel="Conversation settings"
           accessibilityHint="Long press for design state previews" onPress={()=>openPage('info')} onLongPress={()=>openPage('states')}
