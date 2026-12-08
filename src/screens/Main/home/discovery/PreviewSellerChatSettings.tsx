@@ -53,12 +53,12 @@ export function ChatStars({rating, size=12, showNumber=true, compact=false}: {ra
   </View>;
 }
 /** Keep the numeric rating and presence together, even in a narrow chat header. */
-export function ShopConversationSubtitle({rating,online,label,onImpression}:{rating:number;online:boolean;label:string;onImpression:()=>void}){
+export function ShopConversationSubtitle({rating,online,label}:{rating:number;online:boolean;label:string}){
   const [availableWidth,setAvailableWidth]=useState(0);
   const {fontScale}=useWindowDimensions();
   const compact=availableWidth<150*Math.max(1,fontScale);
   return <View testID="shop-conversation-rating-presence" onLayout={event=>setAvailableWidth(event.nativeEvent.layout.width)} style={s.shopSubtitle}>
-    <Pressable testID="preview-chat-impression" accessibilityRole="button" accessibilityLabel="Open shop impression" onPress={onImpression} style={{flexShrink:0}}><ChatStars rating={rating} compact={compact}/></Pressable>
+    <View style={{flexShrink:0}}><ChatStars rating={rating} compact={compact}/></View>
     <ConversationPresence online={online} label={label} preview showPreviewLabel={false}/>
   </View>;
 }
@@ -116,7 +116,7 @@ export function PreviewChatSubscreen({page, product, session, following, onBack,
         <View style={s.merchantRow}><ChatMerchantMark name={product.sellerName} size={64}/><View style={s.grow}><Text style={s.merchantName}>{product.sellerName}</Text><Text style={s.smallBadge}>SAMPLE SHOP</Text><Text style={s.description}>{credibility.followers.toLocaleString('en-PH')} followers · Sample data</Text></View></View>
         <View style={s.experience}><View style={s.grow}><View style={s.inline}><Text style={s.accent}>Overall experience</Text><ChatStars rating={rating}/></View><Text style={s.description}>All values are illustrative.</Text></View></View>
       </Section><Section>
-        {[{name:'Item quality',value:rating},{name:'Delivery speed',value:4.6},{name:'Service protection',value:4.9}].map(metric=><View key={metric.name} style={s.metric}><Text numberOfLines={2} style={s.metricLabel}>{metric.name}</Text><View style={s.track}><View style={[s.fill,{width:`${Math.min(100,metric.value*20)}%`}]}/></View><Text style={s.metricValue}>{metric.value.toFixed(1)}</Text><Text style={s.accent}>{metric.value>=4.8?'High':'Medium'}</Text></View>)}
+        {[{name:'Item quality',value:rating},{name:'Delivery',value:4.8},{name:'Service',value:4.5}].map(metric=><View key={metric.name} style={s.metric}><Text numberOfLines={2} style={s.metricLabel}>{metric.name}</Text><View style={s.track}><View style={[s.fill,{width:`${Math.min(100,metric.value*20)}%`}]}/></View><Text style={s.metricValue}>{metric.value.toFixed(1)}</Text><Text style={s.accent}>{metric.value>=4.8?'High':'Medium'}</Text></View>)}
       </Section><Caption>Basic information</Caption><View style={s.basic}>
         <Row title="Shop name" value={product.sellerName}/>
         <Row title="Buyer protection" value="Illustrative"/>
