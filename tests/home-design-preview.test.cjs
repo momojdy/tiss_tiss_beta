@@ -3058,7 +3058,13 @@ test('WTX-TB-001 founder correction: right-aligned Note to merchant, italic note
   assert.match(sheet,/page==='remarks'\?'Note to merchant'/);
   assert.match(sheet,/accessibilityLabel="Note to merchant" placeholder="Add a note for the merchant"/);
   assert.doesNotMatch(sheet,/Note to sellers|note to sellers|note for the seller/);
-  assert.match(entry,/\{note\?<Copy style=\{\[s\.accent,s\.savedNote\]\}>\{note\}<\/Copy>:null\}/);
+  assert.match(entry,/\{note\?<View testID="preview-purchase-saved-note" style=\{s\.savedNoteBackground\}><Copy style=\{\[s\.accent,s\.savedNote,noteFontLoaded&&s\.savedNoteItalic\]\}>\{note\}<\/Copy><\/View>:null\}/);
+  assert.match(sheet,/useFonts\(\{Inter_400Regular_Italic:require\('@expo-google-fonts\/inter\/400Regular_Italic\/Inter_400Regular_Italic\.ttf'\)\}\)/);
+  assert.match(sheet,/savedNoteItalic:\{fontFamily:'Inter_400Regular_Italic',fontStyle:'normal'\}/);
+  const noteBackground=sheet.match(/savedNoteBackground:\{[^}]*\}/)?.[0];
+  assert.ok(noteBackground);
+  assert.match(noteBackground,/backgroundColor:colors\.blush/);
+  assert.doesNotMatch(noteBackground,/borderWidth|borderColor|shadow|elevation/);
   assert.doesNotMatch(entry,/No remarks|Order remarks|Add notes|s\.row/);
   assert.match(sheet,/notesLink:\{[^}]*alignItems:'flex-end'/);
   assert.match(sheet,/notesAction:\{[^}]*justifyContent:'flex-end'/);
