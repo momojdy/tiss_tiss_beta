@@ -2982,3 +2982,64 @@ test('WTX-TB-001 founder correction: other payment methods is a chevron-only rou
   assert.doesNotMatch(close,/setPayment|setOtherMethod/);
   assert.match(sheet,/accessibilityRole="radio" accessibilityState=\{\{checked:payment===value\}\}/);
 });
+
+
+test('WTX-TB-001 multi-variant purchase groups exact option combinations and sums explicit quantities without double counting',()=>{
+  const product=products.find(row=>row.options.filter(option=>option.values.length>1).length>=2);
+  assert.ok(product);
+  const one=types.initialPreviewSelection(product);
+  const [first,second]=product.options.filter(option=>option.values.length>1);
+  const a={...one,quantity:1};
+  const b={...one,options:{...one.options,[first.id]:first.values[1]},quantity:2};
+  const c={...one,options:{...one.options,[second.id]:second.values[1]},quantity:1};
+  const add=(rows,input)=>state.addPreviewPurchaseSelection(rows,product,input);
+  let rows=[];
+  for(let i=0;i<3;i++)rows=add(rows,a);
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].quantity,3);
+  rows=add(rows,b);
+  rows=add(rows,{...b,quantity:3,mediaIndex:1,options:Object.fromEntries(Object.entries(b.options).reverse())});
+  rows=add(rows,c);
+  assert.deepEqual(rows.map(row=>row.quantity),[3,5,1]);
+  const active=state.activePreviewPurchaseSelections({...a,quantity:7},rows,true);
+  assert.equal(active.reduce((sum,row)=>sum+row.quantity,0),9);
+  const subtotal=active.reduce((sum,row)=>sum+state.previewPurchaseUnitCents(product,row.options)*row.quantity,0);
+  assert.equal(subtotal,state.previewPurchaseUnitCents(product,a.options)*3+state.previewPurchaseUnitCents(product,b.options)*5+state.previewPurchaseUnitCents(product,c.options));
+  assert.deepEqual(state.activePreviewPurchaseSelections(a,rows,false),rows);
+  assert.deepEqual(state.activePreviewPurchaseSelections(a,[],true),[]);
+  assert.deepEqual(state.activePreviewPurchaseSelections(a,[],false),[a]);
+  const removed=rows.filter(row=>state.previewCartKey(product.id,row.options)!==state.previewCartKey(product.id,b.options));
+  assert.deepEqual(removed.map(row=>row.quantity),[3,1]);
+});
+test('WTX-TB-001 multi-variant quantity limit does not create duplicate rows or silently truncate additions',()=>{
+  const product=products.find(row=>row.options.some(option=>option.values.length>1));
+  const selection=types.initialPreviewSelection(product);
+  const rows=state.addPreviewPurchaseSelection([],product,{...selection,quantity:98});
+  assert.equal(state.canAddPreviewPurchaseSelection(rows,product,{...selection,quantity:2}),false);
+  assert.deepEqual(state.addPreviewPurchaseSelection(rows,product,{...selection,quantity:2}),rows);
+  assert.equal(state.canAddPreviewPurchaseSelection(rows,product,selection),true);
+  const full=state.addPreviewPurchaseSelection(rows,product,selection);
+  assert.equal(full[0].quantity,99);
+  assert.equal(state.canAddPreviewPurchaseSelection(full,product,selection),false);
+  assert.deepEqual(state.addPreviewPurchaseSelection(full,product,selection),full);
+  const option={id:'fixture',label:'Color',values:Array.from({length:11},(_,index)=>'Color '+index)};
+  const fixture={...product,options:[option]};
+  const variants=option.values.map(value=>({options:{fixture:value},quantity:1,mediaIndex:0}));
+  const ten=variants.slice(0,10).reduce((result,item)=>state.addPreviewPurchaseSelection(result,fixture,item),[]);
+  assert.equal(ten.length,10);
+  assert.equal(state.canAddPreviewPurchaseSelection(ten,fixture,variants[10]),false);
+  assert.equal(state.canAddPreviewPurchaseSelection(ten,fixture,variants[0]),true);
+  assert.equal(state.addPreviewPurchaseSelection(ten,fixture,variants[0])[0].quantity,2);
+});
+test('WTX-TB-001 multi-variant purchase renders stable grouped rows and uses those quantities for checkout',()=>{
+  const sheet=fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'),'utf8');
+  assert.match(sheet,/activePreviewPurchaseSelections\(selected,extraSelections,multi\)/);
+  assert.match(sheet,/quantity=allSelections\.reduce\(\(sum,row\)=>sum\+row\.quantity,0\)/);
+  assert.match(sheet,/before=allSelections\.reduce\(\(sum,row\)=>sum\+unitCents\(row\)\*row\.quantity,0\)/);
+  assert.match(sheet,/setExtraSelections\(previous=>addPreviewPurchaseSelection\(previous,product,selectedRef\.current\)\)/);
+  assert.match(sheet,/key=\{key\} testID="preview-purchase-selected-variant"/);
+  assert.match(sheet,/testID="preview-purchase-variant-quantity"[^>]*>× \{row\.quantity\}/);
+  assert.match(sheet,/previous\.filter\(line=>previewCartKey\(product\.id,line\.options\)!==key\)/);
+  assert.match(sheet,/disabled=\{quoting\|\|quantity===0\|\|/);
+  assert.doesNotMatch(sheet,/const allSelections=\[selected,\.\.\.extraSelections\]/);
+});
