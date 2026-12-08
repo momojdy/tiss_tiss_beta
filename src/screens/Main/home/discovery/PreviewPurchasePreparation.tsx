@@ -1,151 +1,233 @@
-import React, {useState} from 'react';
-import {KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
-import {Feather} from '@expo/vector-icons';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
+import {ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
+import Svg, {Circle, Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {PreviewAddressEditor} from './PreviewAddressEditor';
 import {usePreviewOverlayBack} from './PreviewNavigationContext';
 import {PreviewImage, colors} from './PreviewPrimitives';
+import {PREVIEW_PRODUCTS} from './previewCatalog';
 import {chosenDemoAddress, demoShipping, saveDemoAddress, setDemoDefault, selectDemoAddress,
   visibleDemoAddresses, type DemoAddress, type DemoDelivery} from './previewProductDisclosureModel';
-import {formatPreviewPrice, type PreviewProduct, type PreviewSelection} from './previewTypes';
+import {formatPreviewPrice, getPreviewVisualRailOption, type PreviewProduct, type PreviewSelection} from './previewTypes';
+import {normalizePreviewSelection} from './previewState';
 
-/** Contextual design-only purchase preparation. Nothing reserves stock, charges Wallet or submits an order. */
-export function PreviewPurchasePreparation({product, selection, delivery, onDelivery, onBack, onContinue}: {
-  product: PreviewProduct; selection: PreviewSelection; delivery: DemoDelivery;
-  onDelivery: (value: DemoDelivery) => void; onBack: () => void; onContinue: (selection: PreviewSelection) => void;
-}) {
-  const insets = useSafeAreaInsets();
-  const [draft, setDraft] = useState(delivery);
-  const [page, setPage] = useState<'main'|'addresses'|'editor'>('main');
-  const [edited, setEdited] = useState<DemoAddress | null>(null);
-  const [makeDefault, setMakeDefault] = useState(false);
-  const [note, setNote] = useState('');
-  const [accessory, setAccessory] = useState(false);
-  const [payment, setPayment] = useState<'wallet'|'other'>('wallet');
-  const selectedAddress = chosenDemoAddress(draft);
-  const shipping = demoShipping(selectedAddress);
-  const valid = !!edited?.name.trim() && !!edited.region.trim() && !!edited.line.trim();
-  const subtotal = product.price * selection.quantity;
-  const close = () => {
-    if (page === 'editor') setPage('addresses');
-    else if (page === 'addresses') setPage('main');
-    else onBack();
-  };
-  usePreviewOverlayBack(() => { close(); return true; });
-  const saveAddress = () => {
-    if (!edited || !valid) return;
-    let next = saveDemoAddress(draft, edited);
-    if (makeDefault) next = setDemoDefault(next, edited.id);
-    next = selectDemoAddress(next, edited.id);
-    setDraft(next);
-    setEdited(null);
-    setPage('addresses');
-    onDelivery(next);
-  };
-  return <View testID="preview-purchase-preparation" style={s.screen}>
-    <Pressable testID="preview-purchase-backdrop" accessibilityRole="button" accessibilityLabel="Close purchase preparation"
-      onPress={onBack} style={s.backdrop}/>
-    <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={s.sheetWrap}>
-      <View style={[s.sheet, {paddingBottom: Math.max(12, insets.bottom)}]}>
-        <View style={s.header}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={close} style={s.iconButton}>
-            <Feather name="arrow-left" size={19} color={colors.ink}/></Pressable>
-          <Text accessibilityRole="header" style={s.heading}>{page==='main'?'Purchase preparation':page==='editor'?'Edit sample address':'Delivery address'}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onBack} style={s.iconButton}>
-            <Feather name="x" size={19} color={colors.ink}/></Pressable>
-        </View>
-        {page === 'editor' && edited ? <>
-          <View style={s.editor}><PreviewAddressEditor address={edited} onChange={setEdited}
-            isDefault={makeDefault} onDefaultChange={setMakeDefault}/></View>
-          <Pressable testID="preview-purchase-save-address" accessibilityRole="button"
-            accessibilityState={{disabled:!valid}} disabled={!valid} onPress={saveAddress} style={s.primary}>
-            <Text style={s.primaryText}>Use this sample address</Text></Pressable>
-        </> : page === 'addresses' ? <>
-          <ScrollView style={s.addressList} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
-            <Text style={s.hint}>Addresses are shared in this preview session. Nothing is saved to your account.</Text>
-            {visibleDemoAddresses(draft).map(address=><Pressable key={address.id} testID={'preview-purchase-address-'+address.id}
-              accessibilityRole="radio" accessibilityState={{checked:draft.selectedId===address.id}}
-              onPress={()=>{const next=selectDemoAddress(draft,address.id);setDraft(next);onDelivery(next);setPage('main');}}
-              style={s.addressRow}>
-              <Feather name={draft.selectedId===address.id?'check-circle':'circle'} size={18} color={colors.accent}/>
-              <View style={s.grow}><Text style={s.addressName}>{address.name} · {address.region}</Text>
-                <Text style={s.hint}>{address.line}</Text></View>
-              <Pressable accessibilityRole="button" accessibilityLabel={'Edit address for '+address.name} onPress={()=>{
-                setEdited({...address});setMakeDefault(draft.defaultId===address.id);setPage('editor');
-              }}><Feather name="edit-2" size={16} color={colors.muted}/></Pressable>
-              </Pressable>)}
-            <Pressable testID="preview-purchase-add-address" accessibilityRole="button"
-              onPress={()=>{setEdited({id:'preview-new-'+(draft.addresses.length+1),name:'',region:'',line:'',contact:'',source:'saved',features:['general']});setMakeDefault(false);setPage('editor');}}
-              style={s.addressRow}><Feather name="plus" size={18} color={colors.accent}/><Text style={s.link}>Add sample address</Text></Pressable>
-          </ScrollView>
-        </> : <>
-          <ScrollView style={s.addressList} keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
-            <View style={s.productRow}>
-              <PreviewImage source={product.images[selection.mediaIndex]??product.images[0]} style={s.image}/>
-              <View style={s.grow}><Text style={s.name} numberOfLines={2}>{product.title}</Text>
-                <Text style={s.price}>{formatPreviewPrice(product.price)}</Text>
-                <Text style={s.hint} numberOfLines={2}>{product.options.map(option=>selection.options[option.id]||option.values[0]).join(' · ')} · Qty {selection.quantity}</Text>
-              </View>
-            </View>
-            <Pressable testID="preview-purchase-address-open" accessibilityRole="button"
-              onPress={()=>setPage('addresses')} style={s.addressRow}>
-              <Feather name="map-pin" size={18} color={colors.accent}/>
-              <View style={s.grow}><Text style={s.addressName}>{selectedAddress?selectedAddress.region:'Choose an address'}</Text>
-                <Text style={s.hint} numberOfLines={2}>{selectedAddress?selectedAddress.line:'Add a sample delivery address'}</Text>
-                <Text style={s.hint}>Illustrative dispatch · {shipping.days}</Text>
-              </View>
-              <Feather name="chevron-right" size={18} color={colors.muted}/>
-            </Pressable>
-            <Text style={s.section}>Optional add-on</Text>
-            <Pressable testID="preview-purchase-accessory" accessibilityRole="checkbox" accessibilityState={{checked:accessory}}
-              onPress={()=>setAccessory(v=>!v)} style={s.addressRow}>
-              <Feather name={accessory?'check-square':'square'} size={18} color={colors.accent}/>
-              <View style={s.grow}><Text style={s.addressName}>Sample gift wrapping</Text>
-                <Text style={s.hint}>Design-only selection · Not charged or fulfilled</Text></View>
-            </Pressable>
-            <Text style={s.section}>Payment preview</Text>
-            <View style={s.paymentRow}>
-              {(['wallet','other'] as const).map(value=><Pressable key={value} testID={'preview-purchase-payment-'+value}
-                accessibilityRole="radio" accessibilityState={{checked:payment===value}}
-                onPress={()=>setPayment(value)} style={[s.paymentChoice,payment===value&&s.paymentSelected]}>
-                <Feather name={payment===value?'check-circle':'circle'} size={16} color={colors.accent}/>
-                <Text style={s.hint}>{value==='wallet'?'Wantiss Wallet':'Other methods'}</Text>
-              </Pressable>)}
-            </View>
-            <Text style={s.hint}>Payment choices are illustrative. No balance is read, reserved or debited.</Text>
-            <Text style={s.section}>Order note (optional)</Text>
-            <TextInput testID="preview-purchase-note" accessibilityLabel="Sample order note"
-              value={note} onChangeText={setNote} maxLength={180} multiline style={s.note}
-              placeholder="Add a note to the seller" placeholderTextColor={colors.muted}/>
-            <View style={s.total}><Text style={s.hint}>Sample items subtotal</Text>
-              <Text style={s.price}>{formatPreviewPrice(subtotal)}</Text></View>
-            <Text style={s.hint}>Voucher and add-on selection are not charged or applied in the demo checkout.</Text>
-          </ScrollView>
-          <View style={s.footer}>
-            <Pressable testID="preview-purchase-continue" accessibilityRole="button" onPress={()=>{onDelivery(draft);onContinue(selection);}} style={s.primary}>
-              <Text style={s.primaryText}>Continue · {formatPreviewPrice(subtotal)}</Text></Pressable>
-            <Text style={s.footerNote}>No payment or order is created</Text>
-          </View>
-        </>}
-      </View>
-    </KeyboardAvoidingView>
-  </View>;
+type IconName='back'|'close'|'next'|'pin'|'edit'|'plus'|'minus'|'check'|'list'|'grid'|'expand'|'share'|'qr'|'wallet'|'people'|'info'|'home'|'cart'|'saved'|'message';
+const paths:Record<IconName,string>={
+ back:'M19 12H5m7-7-7 7 7 7',close:'M6 6l12 12M18 6 6 18',next:'m9 5 7 7-7 7',
+ pin:'M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+ edit:'m4 16-1 5 5-1L20 8l-4-4L4 16Zm10-10 4 4',plus:'M12 5v14M5 12h14',minus:'M5 12h14',
+ check:'m5 12 5 5 9-10',list:'M4 5h4v4H4zM4 15h4v4H4zM12 7h8M12 17h8',
+ grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+ expand:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+ share:'M12 15V3m-4 4 4-4 4 4M5 11v9h14v-9',qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4h-7z',
+ wallet:'M4 5h15v4H4a2 2 0 0 1 0-4Zm-2 2v12a2 2 0 0 0 2 2h17V9H4m17 4h-6v4h6',
+ people:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21v-2a8 8 0 0 1 16 0v2',
+ info:'M12 11v6m0-10v1M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z',
+ home:'M3 11 12 3l9 8v10h-6v-7H9v7H3z',cart:'M2 4h3l3 11h12l2-8H6m3 12h.1m9 0h.1',
+ saved:'M6 3h12v18l-6-4-6 4Z',message:'M3 4h18v13H9l-6 4z'
+};
+function Icon({name,size=18,color=colors.ink}:{name:IconName;size?:number;color?:string}){
+ return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Path d={paths[name]}/></Svg>;
 }
+function Check({selected}:{selected:boolean}){
+ return <View style={[s.check,selected&&s.checked]}>{selected?<Icon name="check" color="#fff" size={13}/>:null}</View>;
+}
+function Copy({children,style,numberOfLines}:{children:React.ReactNode;style?:any;numberOfLines?:number}){
+ return <Text numberOfLines={numberOfLines} style={[s.copy,style]}>{children}</Text>;
+}
+function Button({label,onPress,testID,disabled=false}:{label:string;onPress:()=>void;testID?:string;disabled?:boolean}){
+ return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={({pressed})=>[s.primary,pressed&&s.pressed,disabled&&s.disabled]}><Copy style={s.primaryText}>{label}</Copy></Pressable>;
+}
+const ADDON_LIMIT=10;
+const sampleAddonPrices=[288,488,388,680,780,980,1280,1480,1680,1880,2180,2480];
+const friendNames=['Alex M.','Jamie R.','Morgan L.','Taylor C.','Casey D.','Jordan P.','Riley S.','Sam K.'];
+type Page='main'|'addresses'|'editor'|'remarks'|'addons'|'image'|'methods'|'friend'|'menu'|'share'|'complete';
+type Payment='wallet'|'other'|'friend';
+type Props={
+ product:PreviewProduct;selection:PreviewSelection;delivery:DemoDelivery;
+ onDelivery:(value:DemoDelivery)=>void;onBack:()=>void;onContinue:(selection:PreviewSelection)=>void;
+ intent?:'cart'|'buy';onDraft?:(selection:PreviewSelection)=>void;
+ shortcuts?:{home:()=>void;cart:()=>void;saved:()=>void;message:()=>void};
+};
+/** WTX-TB-001: a contextual, local-only purchase preview. No payment or messaging APIs. */
+export function PreviewPurchasePreparation({product,selection,delivery,onDelivery,onBack,onContinue,intent='buy',onDraft,shortcuts}:Props){
+ const insets=useSafeAreaInsets();
+ const cartOnly=intent==='cart';
+ const [selected,setSelected]=useState(()=>normalizePreviewSelection(product,selection));
+ const [draft,setDraft]=useState(delivery);
+ const [page,setPage]=useState<Page>('main');
+ const [edited,setEdited]=useState<DemoAddress|null>(null);
+ const [makeDefault,setMakeDefault]=useState(false);
+ const [note,setNote]=useState('');
+ const [noteDraft,setNoteDraft]=useState('');
+ const [list,setList]=useState(false);
+ const [imageIndex,setImageIndex]=useState(0);
+ const [payment,setPayment]=useState<Payment>('wallet');
+ const [addonIds,setAddonIds]=useState<string[]>([]);
+ const [addonDraft,setAddonDraft]=useState<string[]>([]);
+ const [addonTab,setAddonTab]=useState<'selected'|'recommended'>('recommended');
+ const [candidate,setCandidate]=useState(0);
+ const [loading,setLoading]=useState(false);
+ const [quoting,setQuoting]=useState(false);
+ const [recipientLoading,setRecipientLoading]=useState(false);
+ const [phone,setPhone]=useState('');
+ const [requested,setRequested]=useState<string[]>([]);
+ const [shareKind,setShareKind]=useState('');
+ const [notice,setNotice]=useState('');
+ const [multi,setMulti]=useState(false);
+ const [extraSelections,setExtraSelections]=useState<PreviewSelection[]>([]);
+ const selectedRef=useRef(selected);selectedRef.current=selected;
+ const commitGuard=useRef(false);
+ const selectedAddress=chosenDemoAddress(draft);
+ const shipping=demoShipping(selectedAddress);
+ const valid=!!edited?.name.trim()&&!!edited.region.trim()&&!!edited.line.trim();
+ const visual=getPreviewVisualRailOption(product);
+ const recommendations=useMemo(()=>PREVIEW_PRODUCTS.filter(row=>row.id!==product.id).filter((row,index,rows)=>rows.findIndex(item=>item.sellerId===row.sellerId)===index).slice(0,12).map((row,index)=>({product:row,cents:sampleAddonPrices[index]})),[product.id]);
+ const current=recommendations[candidate%Math.max(1,recommendations.length)];
+ const addCents=(ids:readonly string[])=>recommendations.reduce((total,row)=>total+(ids.includes(row.product.id)?row.cents:0),0);
+ // Sample quote only: the existing product price remains authoritative for the legacy preview cart.
+ // The 5% quantity estimate and dimension surcharge are not real discounts, offers or stock promises.
+ const unitCents=(value:PreviewSelection)=>Math.round(product.price*100)+product.options.reduce((sum,option)=>{
+   const index=option.values.indexOf(value.options[option.id]);
+   return sum+(/size|pack|capacity|length/i.test(option.label)&&index>0?Math.round(product.price*100*0.15*index):0);
+ },0);
+ const allSelections=[selected,...extraSelections];
+ const quantity=allSelections.reduce((sum,row)=>sum+row.quantity,0);
+ const before=allSelections.reduce((sum,row)=>sum+unitCents(row)*row.quantity,0);
+ const discount=quantity>=2?Math.round(before*.05):0;
+ const itemsCents=before-discount;
+ const totalCents=itemsCents+(cartOnly?0:Math.round(shipping.fee*100)+addCents(addonIds));
+ const money=(cents:number)=>formatPreviewPrice(cents/100);
+ useEffect(()=>{if(!quoting)return;const timer=setTimeout(()=>setQuoting(false),220);return()=>clearTimeout(timer);},[selected,extraSelections,addonIds,quoting]);
+ useEffect(()=>{if(page!=='addons')return;setLoading(true);const timer=setTimeout(()=>setLoading(false),260);return()=>clearTimeout(timer);},[page]);
+ useEffect(()=>{if(page!=='friend')return;setRecipientLoading(true);const timer=setTimeout(()=>setRecipientLoading(false),500);return()=>clearTimeout(timer);},[page]);
+ const change=(value:PreviewSelection)=>{
+   const next=normalizePreviewSelection(product,value);selectedRef.current=next;setSelected(next);setQuoting(true);onDraft?.(next);
+ };
+ const choose=(id:string,value:string,index:number)=>{
+   const previous=selectedRef.current;
+   if(previous.options[id]===value)return;
+   change({...previous,options:{...previous.options,[id]:value},quantity:id===visual?.id?1:previous.quantity,mediaIndex:id===visual?.id?Math.min(index,product.images.length-1):previous.mediaIndex});
+ };
+ const step=(delta:number)=>change({...selectedRef.current,quantity:Math.max(1,Math.min(99,selectedRef.current.quantity+delta))});
+ const close=()=>{
+   if(page==='editor'){setPage('addresses');return;}
+   if(page==='menu'||page==='share'){setPage('friend');return;}
+   if(page==='main'||page==='friend'||page==='complete'){onBack();return;}
+   setPage('main');
+ };
+ usePreviewOverlayBack(()=>{close();return true;});
+ const saveAddress=()=>{
+   if(!edited||!valid)return;
+   let next=saveDemoAddress(draft,edited);
+   if(makeDefault)next=setDemoDefault(next,edited.id);
+   next=selectDemoAddress(next,edited.id);
+   setDraft(next);setEdited(null);setPage('addresses');onDelivery(next);
+ };
+ const toggleAddon=(ids:string[],id:string)=>ids.includes(id)?ids.filter(value=>value!==id):ids.length<ADDON_LIMIT?[...ids,id]:ids;
+ const openAddons=()=>{setAddonDraft([...addonIds]);setAddonTab('recommended');setPage('addons');};
+ const openRemarks=()=>{setNoteDraft(note);setPage('remarks');};
+ const finish=()=>{
+   if(commitGuard.current||quoting||(!cartOnly&&!selectedAddress))return;
+   commitGuard.current=true;
+   if(cartOnly){onContinue(selectedRef.current);return;}
+   onDelivery(draft);
+   setPage(payment==='friend'?'friend':'complete');
+ };
+ const header=(title:string,onClose=close)=><View style={s.header}><View style={s.iconButton}/><Copy style={s.heading}>{title}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={s.iconButton}><Icon name="close" size={20}/></Pressable></View>;
+ const optionImage=(index:number)=>product.images[Math.min(index,Math.max(0,product.images.length-1))]??product.images[0];
+ const optionGrid=product.options.map(option=><View key={option.id} style={s.optionGroup}>
+   <View style={s.sectionRow}><Copy style={s.section}>{option.label} ({option.values.length})</Copy>
+   {option.id===visual?.id?<Pressable accessibilityRole="button" testID="preview-purchase-grid-toggle" onPress={()=>setList(value=>!value)} style={s.inline}><Icon name={list?'grid':'list'} size={15}/><Copy style={s.hint}>{list?'Grid':'List'}</Copy></Pressable>:null}</View>
+   <View style={option.id===visual?.id?(list?s.list:s.grid):s.chips}>
+   {option.values.map((value,index)=>{
+    const checked=selected.options[option.id]===value;
+    const picture=option.id===visual?.id;
+    return <View key={value} style={picture?(list?s.listCell:s.gridCell):s.chipCell}>
+     <Pressable testID={'preview-purchase-variant-'+option.id+'-'+index} accessibilityRole="radio" accessibilityLabel={option.label+': '+value} accessibilityState={{checked}} onPress={()=>choose(option.id,value,index)} style={({pressed})=>[picture?(list?s.listTile:s.tile):s.chip,checked&&s.selected,pressed&&s.pressed]}>
+      {picture?<PreviewImage source={optionImage(index)} style={list?s.listImage:s.tileImage}/>:null}
+      <Copy numberOfLines={2} style={[s.optionLabel,checked&&s.accent]}>{value}</Copy>
+      {!picture&&/size|pack|capacity|length/i.test(option.label)?<Copy style={s.tiny}>{money(unitCents({...selected,options:{...selected.options,[option.id]:value}}))}</Copy>:null}
+     </Pressable>
+     {picture?<Pressable accessibilityRole="button" accessibilityLabel={'Enlarge '+value} onPress={()=>{setImageIndex(index);setPage('image');}} style={s.expand}><Icon name="expand" size={12}/></Pressable>:null}
+    </View>;
+   })}</View></View>);
+ const addonRow=(row:typeof recommendations[number],ids:string[],toggle:()=>void)=><View key={row.product.id} style={s.addonBlock}>
+   <Copy numberOfLines={1} style={s.seller}>{row.product.sellerName}</Copy>
+   <Pressable accessibilityRole="checkbox" accessibilityState={{checked:ids.includes(row.product.id)}} onPress={toggle} style={s.addonRow}>
+    <PreviewImage source={row.product.images[0]} style={s.addonImage}/>
+    <View style={s.grow}><Copy numberOfLines={2}>{row.product.title}</Copy><Copy style={s.hint} numberOfLines={1}>Sample offer · {row.product.category}</Copy><Copy style={s.green}>Eligible sample add-on</Copy><Copy style={s.price}>{money(row.cents)}</Copy></View><Check selected={ids.includes(row.product.id)}/>
+   </Pressable></View>;
+ const openShare=(kind:string)=>{setShareKind(kind);setPage('share');};
+ const friendView=<View style={[s.friend,{paddingTop:insets.top,paddingBottom:Math.max(10,insets.bottom)}]} testID="preview-purchase-friend">
+  <View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel="Back to product" style={s.iconButton} onPress={onBack}><Icon name="back" size={20}/></Pressable><Copy style={s.heading}>Pay for me</Copy><Pressable accessibilityRole="button" accessibilityLabel="Wantiss quick menu" onPress={()=>setPage('menu')} style={s.dots}>{[5,7,10].map(size=><View key={size} style={{width:size,height:size,borderRadius:size/2,backgroundColor:colors.ink}}/>)}</Pressable></View>
+  <View style={s.friendAmount}><Copy style={s.hint}>Amount to pay</Copy><Copy style={s.amount}>{money(totalCents)}</Copy><Copy style={s.hint}>{quantity+addonIds.length} products · Preview only</Copy></View>
+  <View style={s.phoneRow}><TextInput testID="preview-friend-phone" accessibilityLabel="Sample phone number" placeholder="Enter a phone number" placeholderTextColor={colors.muted} keyboardType="phone-pad" maxLength={20} value={phone} onChangeText={setPhone} style={s.phone}/><Pressable accessibilityRole="button" disabled={!phone.trim()} onPress={()=>setNotice('Sample request prepared. Nothing sent.')} style={s.request}><Copy style={s.accent}>Request</Copy></Pressable></View>
+  <Copy style={[s.section,s.friendSection]}>Choose a friend</Copy>
+  <ScrollView style={s.grow} keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
+    {recipientLoading?friendNames.slice(0,5).map(name=><View key={name} style={s.recipient}><View style={s.skeletonAvatar}/><View style={s.grow}><View style={s.skeletonLine}/><View style={[s.skeletonLine,{width:64}]}/></View><View style={[s.skeletonLine,{width:68,height:26}]}/></View>):friendNames.map((name,index)=><View key={name} style={s.recipient}><View style={[s.avatar,{backgroundColor:index%2?colors.lavender:colors.blush}]}><Copy>{name.charAt(0)}</Copy></View><View style={s.grow}><Copy>{name}</Copy><Copy style={s.hint}>Sample contact</Copy></View><Pressable accessibilityRole="button" accessibilityLabel={'Request payment from '+name} disabled={requested.includes(name)} onPress={()=>{setRequested(previous=>[...previous,name]);setNotice('Preview request prepared · No message sent');}} style={s.request}><Copy style={s.accent}>{requested.includes(name)?'Prepared':'Ask to pay'}</Copy></Pressable></View>)}
+  </ScrollView>
+  {notice?<Copy style={s.notice}>{notice}</Copy>:null}
+  <View style={s.shareRow}>{([{label:'Wantiss',icon:'message'},{label:'Share',icon:'share'},{label:'Scan in person',icon:'qr'}] as const).map(item=><Pressable key={item.label} accessibilityRole="button" onPress={()=>openShare(item.label)} style={s.shareAction}><View style={s.shareIcon}><Icon name={item.icon} size={23} color={colors.accent}/></View><Copy style={s.hint}>{item.label}</Copy></Pressable>)}</View>
+  <Copy style={s.footerNote}>Design preview · No payment request or real QR is created</Copy>
+ </View>;
+ const isFriend=page==='friend'||page==='menu'||page==='share';
+ return <View testID="preview-purchase-preparation" style={s.screen}>
+  {isFriend?friendView:<>
+   <Pressable testID="preview-purchase-backdrop" accessibilityRole="button" accessibilityLabel="Close purchase preparation" onPress={close} style={s.backdrop}/>
+   <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} pointerEvents="box-none" style={s.sheetWrap}>
+    <View style={[s.sheet,{paddingBottom:Math.max(8,insets.bottom)}]}>
+     <View style={s.topLine}><Copy style={s.hint}>{cartOnly?'Buyer protection':'Secure checkout'} · Preview only</Copy><Pressable accessibilityRole="button" accessibilityLabel="Close purchase preparation" onPress={close} style={s.iconButton}><Icon name="close" size={20}/></Pressable></View>
+     <View style={s.fixedSummary}>
+      <Pressable testID="preview-purchase-address-open" accessibilityRole="button" onPress={()=>setPage('addresses')} style={s.addressTop}><Icon name="pin" size={17}/><View style={s.grow}><Copy numberOfLines={1}>{selectedAddress?selectedAddress.name+' · '+selectedAddress.line:'Choose a delivery address'}</Copy><Copy style={s.tiny}>{selectedAddress?selectedAddress.region+' · '+shipping.days:'Select a sample address'}</Copy></View><Icon name="next" size={15} color={colors.muted}/></Pressable>
+      <View style={s.productRow}><PreviewImage source={product.images[selected.mediaIndex]??product.images[0]} style={s.image}/><View style={s.grow}>
+       <View style={s.quoteRow}><Copy style={s.price}>{money(totalCents)}</Copy>{quoting?<ActivityIndicator size="small" color={colors.accent}/>:null}<Copy style={s.hint}>{money(Math.round(itemsCents/Math.max(1,quantity)))}/unit</Copy></View>
+       <Copy style={s.offer}>2+ units · 5% sample saving</Copy>
+       <View style={s.stepRow}><View style={s.stepper}><Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" disabled={selected.quantity<=1} onPress={()=>step(-1)} style={s.step}><Icon name="minus" size={15}/></Pressable><Copy style={s.quantity}>{selected.quantity}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" disabled={selected.quantity>=99} onPress={()=>step(1)} style={s.step}><Icon name="plus" size={15}/></Pressable></View><Copy style={s.hint}>In stock · sample</Copy></View>
+       {!cartOnly?<Pressable accessibilityRole="button" onPress={()=>setMulti(value=>!value)} style={s.inline}><Copy style={s.accent}>{multi?'Done with multiple variants':'Buy multiple variants'}</Copy><Icon name="next" size={13} color={colors.accent}/></Pressable>:null}
+      </View></View>
+     </View>
+     <ScrollView testID="preview-purchase-scroll" style={s.grow} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
+      {optionGrid}
+      {multi&&!cartOnly?<View style={s.multi}><Pressable accessibilityRole="button" onPress={()=>{if(extraSelections.length<10){setExtraSelections(previous=>[...previous,{...selected,options:{...selected.options}}]);setQuoting(true);}}} style={s.inline}><Icon name="plus" color={colors.accent}/><Copy style={s.accent}>Add this variant to order</Copy></Pressable>{extraSelections.map((row,index)=><View key={index} style={s.sectionRow}><Copy numberOfLines={1} style={s.grow}>{Object.values(row.options).join(' · ')} × {row.quantity}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Remove variant" onPress={()=>{setExtraSelections(previous=>previous.filter((_,i)=>i!==index));setQuoting(true);}}><Icon name="close" size={16}/></Pressable></View>)}</View>:null}
+      {!cartOnly?<><Pressable accessibilityRole="button" testID="preview-purchase-note" onPress={openRemarks} style={s.row}><Copy>Order remarks</Copy><View style={s.grow}/><Copy style={s.hint} numberOfLines={1}>{note||'No remarks'}</Copy><Icon name="next" size={15} color={colors.muted}/></Pressable>
+       <View style={s.sectionRow}><Copy style={s.section}>Add something extra</Copy><Pressable accessibilityRole="button" onPress={()=>setCandidate(value=>value+1)} style={s.inline}><Copy style={s.hint}>Change</Copy><Icon name="next" size={14}/></Pressable></View>
+       {current?<View testID="preview-purchase-accessory">{addonRow(current,addonIds,()=>{setAddonIds(previous=>toggleAddon(previous,current.product.id));setQuoting(true);})}</View>:<Copy style={s.hint}>No sample recommendations</Copy>}
+       <Pressable accessibilityRole="button" testID="preview-purchase-addons-open" onPress={openAddons} style={s.addonSummary}><Copy style={s.hint}>Selected {addonIds.length}/{ADDON_LIMIT}</Copy><View style={s.grow}/><Copy style={s.accent}>{money(addCents(addonIds))}</Copy><Icon name="next" size={15}/></Pressable>
+       <View style={s.separator}/><Copy style={s.section}>Payment method</Copy>
+       {(['wallet','other','friend'] as const).map(value=><Pressable key={value} testID={'preview-purchase-payment-'+value} accessibilityRole="radio" accessibilityState={{checked:payment===value}} onPress={()=>setPayment(value)} style={s.paymentRow}><Icon name={value==='friend'?'people':'wallet'} size={19} color={colors.accent}/><View style={s.grow}><Copy>{value==='wallet'?'Wantiss Wallet':value==='other'?'Other payment methods':'Ask a friend to pay'}</Copy>{value==='wallet'?<Copy style={s.tiny}>Sample payment method</Copy>:null}</View>{value==='other'?<Pressable accessibilityRole="button" accessibilityLabel="Modify payment method" onPress={()=>{setPayment('other');setPage('methods');}} hitSlop={8}><Icon name="next" size={15}/></Pressable>:null}<Check selected={payment===value}/></Pressable>)}
+       <View style={s.separator}/><View style={s.sectionRow}><Copy style={s.hint}>Items before discount</Copy><Copy>{money(before)}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Sample savings</Copy><Copy style={s.accent}>−{money(discount)}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Delivery estimate</Copy><Copy>{money(Math.round(shipping.fee*100))}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Add-ons</Copy><Copy>{money(addCents(addonIds))}</Copy></View>
+      </>:null}
+     </ScrollView>
+     <View style={s.footer}><Button testID="preview-purchase-continue" label={cartOnly?'Add to cart':payment==='friend'?'Ask a friend · '+money(totalCents):'Pay now · '+money(totalCents)} disabled={quoting||(!cartOnly&&!selectedAddress)} onPress={finish}/><Copy style={s.footerNote}>{cartOnly?'Sample estimate · Cart retains its existing sample pricing':'Preview only · No payment or order is created'}</Copy></View>
+    </View>
+   </KeyboardAvoidingView>
+  </>}
+  {page!=='main'&&page!=='friend'&&page!=='complete'?<View style={s.childLayer}>
+   <Pressable accessibilityRole="button" accessibilityLabel="Dismiss overlay" onPress={close} style={s.childBackdrop}/>
+   <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} pointerEvents="box-none" style={s.sheetWrap}>
+   <View accessibilityViewIsModal style={[s.child,{paddingBottom:Math.max(8,insets.bottom)},page==='remarks'&&s.remarksSheet,page==='menu'&&s.menuSheet]}>
+    {header(page==='addresses'?'Delivery address':page==='editor'?'Edit address':page==='remarks'?'Order remarks':page==='addons'?'Select products':page==='image'?'Product image':page==='methods'?'Payment methods':page==='menu'?'Wantiss':shareKind)}
+    {page==='addresses'?<ScrollView style={s.grow} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
+      {visibleDemoAddresses(draft).map(address=><View key={address.id} style={s.addressRow}><Pressable testID={'preview-purchase-address-'+address.id} accessibilityRole="radio" accessibilityState={{checked:draft.selectedId===address.id}} onPress={()=>{const next=selectDemoAddress(draft,address.id);setDraft(next);onDelivery(next);setPage('main');}} style={[s.inline,s.grow]}><Check selected={draft.selectedId===address.id}/><View style={s.grow}><Copy>{address.name} · {address.region}</Copy><Copy style={s.hint}>{address.line}</Copy>{draft.defaultId===address.id?<Copy style={s.tiny}>Default</Copy>:null}</View></Pressable><Pressable accessibilityRole="button" accessibilityLabel={'Edit address for '+address.name} onPress={()=>{setEdited({...address});setMakeDefault(draft.defaultId===address.id);setPage('editor');}} style={s.iconButton}><Icon name="edit" size={17}/></Pressable></View>)}
+      <Pressable testID="preview-purchase-add-address" accessibilityRole="button" onPress={()=>{setEdited({id:'preview-new-'+(draft.addresses.length+1),name:'',region:'',line:'',contact:'',source:'saved',features:['general']});setMakeDefault(false);setPage('editor');}} style={s.row}><Icon name="plus" color={colors.accent}/><Copy style={s.accent}>Add address</Copy></Pressable>
+      <Copy style={s.hint}>Sample address book only</Copy>
+    </ScrollView>:null}
+    {page==='editor'&&edited?<><View style={s.grow}><PreviewAddressEditor address={edited} onChange={setEdited} isDefault={makeDefault} onDefaultChange={setMakeDefault}/></View><View style={s.footer}><Button testID="preview-purchase-save-address" label="Use this address" disabled={!valid} onPress={saveAddress}/></View></>:null}
+    {page==='remarks'?<View style={s.body}><TextInput testID="preview-purchase-remark-draft" accessibilityLabel="Order remarks" placeholder="Add a note for the seller" placeholderTextColor={colors.muted} value={noteDraft} onChangeText={setNoteDraft} maxLength={200} multiline style={s.note}/><Copy style={[s.hint,{textAlign:'right'}]}>{noteDraft.length}/200</Copy><Button label="Confirm" onPress={()=>{setNote(noteDraft);setPage('main');}}/></View>:null}
+    {page==='addons'?<><View style={s.tabs}>{(['selected','recommended'] as const).map(tab=><Pressable key={tab} accessibilityRole="tab" accessibilityState={{selected:addonTab===tab}} onPress={()=>setAddonTab(tab)} style={[s.tab,addonTab===tab&&s.selected]}><Copy style={addonTab===tab?s.accent:undefined}>{tab==='selected'?'Selected products':'Recommended'}</Copy></Pressable>)}</View><ScrollView style={s.grow} contentContainerStyle={s.body}>{loading?<ActivityIndicator color={colors.accent} style={{marginTop:50}}/>:recommendations.filter(row=>addonTab==='recommended'||addonDraft.includes(row.product.id)).map(row=>addonRow(row,addonDraft,()=>setAddonDraft(previous=>toggleAddon(previous,row.product.id))))}{!loading&&addonTab==='selected'&&!addonDraft.length?<Copy style={s.hint}>No add-ons selected</Copy>:null}</ScrollView><View style={s.footer}><Button testID="preview-purchase-addons-confirm" label={'Confirm ('+addonDraft.length+'/'+ADDON_LIMIT+') · '+money(addCents(addonDraft))} onPress={()=>{setAddonIds([...addonDraft]);setQuoting(true);setPage('main');}}/></View></>:null}
+    {page==='image'?<View style={s.grow}><PreviewImage source={optionImage(imageIndex)} contentFit="contain" style={s.fullImage}/></View>:null}
+    {page==='methods'?<View style={s.body}>{['Credit or debit card','Other eligible methods'].map(label=><Pressable key={label} accessibilityRole="button" onPress={()=>{setPayment('other');setPage('main');}} style={s.row}><Copy>{label}</Copy><View style={s.grow}/><Icon name="next"/></Pressable>)}<Copy style={s.hint}>Illustrative choices. No provider is connected.</Copy></View>:null}
+    {page==='menu'?<View style={s.body}><View style={s.menuGrid}>{([{label:'Home',icon:'home',action:shortcuts?.home},{label:'Messages',icon:'message',action:shortcuts?.message},{label:'Cart',icon:'cart',action:shortcuts?.cart},{label:'Saved',icon:'saved',action:shortcuts?.saved},{label:'Wallet',icon:'wallet',action:undefined}] as const).map(item=><Pressable key={item.label} accessibilityRole="button" onPress={()=>{if(item.action){setPage('friend');item.action();}else{setNotice('Wallet is not opened in this design preview');setPage('friend');}}} style={s.shareAction}><Icon name={item.icon} size={24}/><Copy style={s.hint}>{item.label}</Copy></Pressable>)}</View><Button label="Cancel" onPress={()=>setPage('friend')}/></View>:null}
+    {page==='share'?<View style={s.body}><View style={s.sharePreview}><Icon name={shareKind==='Scan in person'?'qr':'share'} size={72} color={colors.muted}/><Copy>{money(totalCents)}</Copy><Copy style={s.hint}>Illustrative share surface · No real payment link</Copy></View><Button label="Done" onPress={()=>setPage('friend')}/></View>:null}
+   </View></KeyboardAvoidingView>
+  </View>:null}
+  {page==='complete'?<View style={s.childLayer}><View style={[s.friend,{paddingTop:insets.top,paddingBottom:insets.bottom,justifyContent:'center',paddingHorizontal:22}]}><View style={s.sharePreview}><Icon name="check" size={44} color={colors.accent}/><Copy style={s.heading}>Purchase preview complete</Copy><Copy style={s.amount}>{money(totalCents)}</Copy><Copy style={s.hint}>No order was placed. No payment was taken.</Copy></View><Button label="Back to product" onPress={onBack}/></View></View>:null}
+ </View>;
+}
+const hair=0.5;
 const s=StyleSheet.create({
- screen:{flex:1,backgroundColor:'transparent'},backdrop:{...StyleSheet.absoluteFill,backgroundColor:'rgba(24,16,23,0.3)'},
- sheetWrap:{flex:1,justifyContent:'flex-end'},sheet:{height:'83%',backgroundColor:'#FFFBFD',borderTopLeftRadius:22,borderTopRightRadius:22,overflow:'hidden'},
- header:{height:50,paddingHorizontal:8,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#E7DCE5'},
- iconButton:{width:44,height:44,alignItems:'center',justifyContent:'center'},heading:{fontSize:15,fontWeight:'600',color:colors.ink},
- addressList:{flex:1},body:{paddingHorizontal:17,paddingVertical:10,paddingBottom:20},productRow:{flexDirection:'row',gap:12,alignItems:'center',paddingVertical:12},
- image:{width:78,height:94,borderRadius:8},grow:{flex:1,minWidth:0},name:{fontSize:13,lineHeight:19,fontWeight:'600',color:colors.ink},price:{fontSize:18,fontWeight:'600',color:colors.accent,marginTop:5},
- hint:{fontSize:11,lineHeight:17,color:colors.muted,marginTop:2},addressName:{fontSize:12,lineHeight:18,fontWeight:'500',color:colors.ink},
- addressRow:{flexDirection:'row',gap:11,alignItems:'center',minHeight:60,paddingVertical:12,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:'#E7DCE5'},
- link:{color:colors.accent,fontSize:12},section:{fontSize:12,fontWeight:'600',color:colors.ink,marginTop:15},
- paymentRow:{flexDirection:'row',gap:8,marginTop:9},paymentChoice:{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:7,minHeight:42,borderWidth:StyleSheet.hairlineWidth,borderColor:'#E7DCE5',borderRadius:8},
- paymentSelected:{backgroundColor:'#FCEAF4',borderColor:'#BF008E'},note:{minHeight:46,borderColor:'#E7DCE5',borderWidth:StyleSheet.hairlineWidth,borderRadius:7,padding:10,fontSize:12,color:colors.ink,marginTop:8,textAlignVertical:'top'},
- total:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:18},
- footer:{paddingHorizontal:17,paddingTop:8,borderTopWidth:StyleSheet.hairlineWidth,borderColor:'#E7DCE5'},
- primary:{height:46,backgroundColor:colors.accent,borderRadius:11,alignItems:'center',justifyContent:'center',marginHorizontal:15,marginTop:10},
- primaryText:{color:'#fff',fontSize:13,fontWeight:'600'},footerNote:{textAlign:'center',color:colors.muted,fontSize:10,marginTop:7},
- editor:{flex:1,minHeight:0}
+ screen:{flex:1,backgroundColor:'transparent'},backdrop:{...StyleSheet.absoluteFill,backgroundColor:'rgba(24,16,23,0.34)'},sheetWrap:{flex:1,justifyContent:'flex-end'},sheet:{height:'85%',backgroundColor:'#FFFBFD',borderTopLeftRadius:12,borderTopRightRadius:12,overflow:'hidden'},
+ copy:{fontSize:13,lineHeight:18,color:colors.ink,fontFamily:'Inter_400Regular',fontWeight:'400'},heading:{fontSize:15,fontFamily:'Inter_400Regular',fontWeight:'400'},hint:{fontSize:11,lineHeight:16,color:colors.muted},tiny:{fontSize:10,lineHeight:14,color:colors.muted},accent:{color:colors.accent},green:{color:colors.green,fontSize:10},price:{fontSize:19,lineHeight:25,color:colors.accent,fontFamily:'Inter_500Medium'},amount:{fontSize:30,lineHeight:42,color:colors.ink,fontFamily:'Inter_400Regular'},
+ header:{height:46,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:hair,borderColor:colors.line,paddingHorizontal:8},topLine:{height:36,flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingLeft:14},iconButton:{width:44,height:40,alignItems:'center',justifyContent:'center'},fixedSummary:{paddingHorizontal:14,borderBottomWidth:hair,borderColor:colors.line},addressTop:{flexDirection:'row',alignItems:'center',gap:8,minHeight:40,paddingBottom:5},productRow:{flexDirection:'row',gap:10,alignItems:'center',paddingVertical:8},image:{width:83,height:83,borderRadius:5},grow:{flex:1,minWidth:0},quoteRow:{flexDirection:'row',alignItems:'baseline',gap:7,flexWrap:'wrap'},offer:{fontSize:10,lineHeight:16,color:colors.accent,alignSelf:'flex-start',backgroundColor:colors.blush,borderRadius:3,paddingHorizontal:5},stepRow:{flexDirection:'row',alignItems:'center',gap:9,marginTop:4},stepper:{flexDirection:'row',alignItems:'center',backgroundColor:colors.soft,borderRadius:4},step:{width:30,minHeight:32,justifyContent:'center',alignItems:'center'},quantity:{minWidth:24,textAlign:'center',fontSize:12},inline:{flexDirection:'row',alignItems:'center',gap:5,minHeight:32},body:{paddingHorizontal:14,paddingTop:10,paddingBottom:14},section:{fontSize:13,lineHeight:19,color:colors.ink},sectionRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8,minHeight:33},optionGroup:{paddingBottom:12},grid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:8},gridCell:{width:'31.7%',position:'relative'},tile:{backgroundColor:colors.soft,borderRadius:5,borderWidth:hair,borderColor:'transparent',overflow:'hidden'},tileImage:{width:'100%',aspectRatio:1,borderRadius:4},optionLabel:{fontSize:11,lineHeight:16,paddingHorizontal:5,paddingVertical:5},selected:{backgroundColor:colors.blush,borderColor:colors.accent},list:{gap:6},listCell:{position:'relative'},listTile:{flexDirection:'row',alignItems:'center',gap:9,backgroundColor:colors.soft,borderWidth:hair,borderColor:'transparent',borderRadius:5},listImage:{width:56,height:56,borderRadius:4},expand:{position:'absolute',left:4,top:4,width:24,height:24,borderRadius:4,backgroundColor:'rgba(255,255,255,.85)',alignItems:'center',justifyContent:'center'},chips:{flexDirection:'row',gap:7,flexWrap:'wrap'},chipCell:{maxWidth:'100%'},chip:{flexDirection:'row',alignItems:'center',gap:4,minHeight:32,paddingHorizontal:8,backgroundColor:colors.soft,borderWidth:hair,borderColor:'transparent',borderRadius:5},multi:{paddingVertical:5,borderBottomWidth:hair,borderColor:colors.line},row:{flexDirection:'row',alignItems:'center',gap:7,minHeight:45,borderBottomWidth:hair,borderColor:colors.line},addressRow:{flexDirection:'row',alignItems:'center',gap:8,minHeight:66,borderBottomWidth:hair,borderColor:colors.line},seller:{fontSize:12,lineHeight:18,color:colors.ink,marginBottom:4},addonBlock:{paddingVertical:6},addonRow:{flexDirection:'row',alignItems:'center',gap:10,minHeight:80},addonImage:{width:73,height:73,borderRadius:5},check:{width:18,height:18,borderRadius:9,borderWidth:hair,borderColor:colors.muted,justifyContent:'center',alignItems:'center'},checked:{backgroundColor:colors.accent,borderColor:colors.accent},addonSummary:{flexDirection:'row',alignItems:'center',gap:8,backgroundColor:colors.soft,borderRadius:4,paddingHorizontal:9,minHeight:34,marginTop:6},separator:{height:hair,backgroundColor:colors.line,marginVertical:10},paymentRow:{flexDirection:'row',alignItems:'center',gap:10,minHeight:43},footer:{paddingHorizontal:14,paddingTop:8,borderTopWidth:hair,borderColor:colors.line},primary:{minHeight:43,backgroundColor:colors.accent,borderRadius:9,alignItems:'center',justifyContent:'center',paddingHorizontal:10,paddingVertical:9},primaryText:{color:'#fff',fontSize:13},pressed:{opacity:.72},disabled:{opacity:.45},footerNote:{textAlign:'center',color:colors.muted,fontSize:10,marginTop:5,lineHeight:14},childLayer:{...StyleSheet.absoluteFill,zIndex:8},childBackdrop:{...StyleSheet.absoluteFill,backgroundColor:'rgba(24,16,23,.34)'},child:{height:'88%',backgroundColor:'#FFFBFD',borderTopLeftRadius:12,borderTopRightRadius:12,overflow:'hidden'},remarksSheet:{height:'40%'},menuSheet:{height:'34%'},note:{minHeight:78,borderWidth:hair,borderColor:colors.line,borderRadius:5,padding:10,textAlignVertical:'top',fontSize:13,color:colors.ink,fontFamily:'Inter_400Regular'},tabs:{flexDirection:'row',gap:7,paddingHorizontal:14,paddingTop:10},tab:{minHeight:32,paddingHorizontal:9,justifyContent:'center',borderRadius:5,backgroundColor:colors.soft,borderWidth:hair,borderColor:'transparent'},fullImage:{flex:1,width:'100%'},friend:{flex:1,backgroundColor:'#FFFBFD'},dots:{width:49,height:42,borderRadius:22,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3},friendAmount:{alignItems:'center',paddingVertical:20},phoneRow:{marginHorizontal:14,backgroundColor:colors.soft,borderRadius:7,flexDirection:'row',alignItems:'center',paddingHorizontal:9,minHeight:40},phone:{flex:1,fontSize:13,color:colors.ink,fontFamily:'Inter_400Regular',minHeight:40},request:{minHeight:31,borderRadius:5,paddingHorizontal:9,alignItems:'center',justifyContent:'center',backgroundColor:colors.blush,borderWidth:hair,borderColor:colors.accent},friendSection:{marginHorizontal:14,marginTop:17},recipient:{flexDirection:'row',alignItems:'center',gap:10,minHeight:57,borderBottomWidth:hair,borderColor:colors.line},avatar:{width:38,height:38,borderRadius:19,alignItems:'center',justifyContent:'center'},skeletonAvatar:{width:38,height:38,borderRadius:19,backgroundColor:colors.soft},skeletonLine:{width:105,height:9,borderRadius:4,backgroundColor:colors.soft,marginVertical:4},shareRow:{flexDirection:'row',justifyContent:'space-around',paddingTop:12,borderTopWidth:hair,borderColor:colors.line},shareAction:{flex:1,alignItems:'center',justifyContent:'center',gap:5,minHeight:57},shareIcon:{width:42,height:42,borderRadius:21,alignItems:'center',justifyContent:'center',backgroundColor:colors.blush},notice:{textAlign:'center',fontSize:11,color:colors.accent,padding:7},menuGrid:{flexDirection:'row',marginBottom:18},sharePreview:{alignItems:'center',gap:13,paddingVertical:25}
 });
