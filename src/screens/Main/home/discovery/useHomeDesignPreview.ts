@@ -10,6 +10,7 @@ import {advancePreviewChatReplies, createPreviewChatSession, nextPreviewChatRepl
 import {createWishSession,updateWishSession,expireWishes,ownWishListId,type WishCollectionSettings,type WishAction} from './previewWishlistModel';
 
 import {usePreviewShopMessaging} from './PreviewShopMessagingContext';
+import {cartAvailable, cartExampleLines, checkoutCartLines, emptyCartWorkspace, pruneCartWorkspace, replaceCartLineAndWorkspace, type CartWorkspace} from './previewCartModel';
 
 type WithoutKey<T> = T extends unknown ? Omit<T, 'key'> : never;
 type NewRoute = WithoutKey<PreviewRoute>;
@@ -45,6 +46,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   useEffect(()=>{if(!enabled||!wishSession.gifts.some(gift=>gift.status==='reserved'))return;const timer=setInterval(()=>setWishSession(previous=>expireWishes(previous,Date.now())),1000);return()=>clearInterval(timer);},[enabled,wishSession.gifts]);
   const [followedSellerIds, setFollowedSellerIds] = useState<string[]>([]);
   const [cart, setCart] = useState<PreviewCartLine[]>([]);
+  const [cartWorkspace, setCartWorkspace] = useState<CartWorkspace>(emptyCartWorkspace);
   const [joinedGroups, setJoinedGroups] = useState<PreviewGroupJoin[]>([]);
   const [addressBook, setAddressBook] = useState(DEMO_DELIVERY);
   const [pickupSelections, setPickupSelections] = useState<Record<string, string | null>>({});
@@ -62,7 +64,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   useLayoutEffect(() => {
     if (previousScope.current === scope) return;
     previousScope.current = scope;
-    setRoutes([]); setFavorites([]); setFavoriteCollections({}); setPendingFavorite(null); setCollectionNames(['Saved finds', 'Gift ideas']); setFollowedSellerIds([]); setCart([]); setJoinedGroups([]); joinedGroupRef.current = []; setSelections({}); setHistory([]); setRecentProductIds([]); setToast(''); setFeedFilters({});
+    setRoutes([]); setFavorites([]); setFavoriteCollections({}); setPendingFavorite(null); setCollectionNames(['Saved finds', 'Gift ideas']); setFollowedSellerIds([]); setCart([]); setCartWorkspace(emptyCartWorkspace()); setJoinedGroups([]); joinedGroupRef.current = []; setSelections({}); setHistory([]); setRecentProductIds([]); setToast(''); setFeedFilters({});
     setAddressBook(DEMO_DELIVERY); setPickupSelections({}); setDeliveryConfirmed(false);
     if(!dispatch)setChatSession(createPreviewChatSession());
     setWishSession(createWishSession());
@@ -223,9 +225,44 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     const product = getPreviewProduct(id);
     if (product) push({ type: 'checkout', lines: addPreviewCartLine([], product, normalizePreviewSelection(product, selected)) });
   }, [push]);
-  const checkout = useCallback(() => { if (cart.length) push({ type: 'checkout', lines: cart.map(line => ({ ...line, options: { ...line.options } })) }); }, [cart, push]);
+  const checkout = useCallback((keys?: readonly string[], couponIds:readonly string[] = []) => {
+    const selected=checkoutCartLines(cart,keys);
+    if(selected.length) push({type:'checkout',lines:selected,couponIds:[...couponIds]});
+  }, [cart,push]);
+  const loadCartExamples = useCallback(() => setCart(previous=>cartExampleLines(previous)),[]);
+  const updateCartWorkspace = useCallback((update:(previous:CartWorkspace)=>CartWorkspace)=>setCartWorkspace(previous=>update(previous)),[]);
+  const updateCartAddress = useCallback((value:DemoDelivery)=>{setAddressBook(chooseDemoDelivery(value));setDeliveryConfirmed(!!value.selectedId);},[]);
+  const removeCartLines=useCallback((keys:readonly string[])=>{
+    const next=cart.filter(line=>!keys.includes(line.key));
+    setCart(next);setCartWorkspace(previous=>pruneCartWorkspace(previous,next));
+  },[cart]);
+  const editCartLine=useCallback((key:string,value:PreviewSelection)=>{
+    const next=replaceCartLineAndWorkspace(cart,cartWorkspace,key,value);
+    if(!next.accepted){setToast('This selection cannot be added. Check the quantity or options.');return false;}
+    setCart(next.lines);setCartWorkspace(next.workspace);return true;
+  },[cart,cartWorkspace]);
+  const moveCartToSaved=useCallback((keys:readonly string[])=>{
+    const selected=cart.filter(line=>keys.includes(line.key)&&!!getPreviewProduct(line.productId));
+    if(!selected.length)return;
+    const ids=[...new Set(selected.map(line=>line.productId))];
+    const context=wishContextRef.current;
+    const nextFavorites=[...new Set([...context.favorites,...ids])];
+    setFavorites(nextFavorites);
+    setWishSession(previous=>{
+      let next=previous;
+      for(const id of ids){
+        if(context.favorites.includes(id))continue;
+        const line=selected.find(row=>row.productId===id)!;
+        next=updateWishSession(next,{...context,favorites:nextFavorites},{type:'selection',productId:id,selection:{options:{...line.options},quantity:1,mediaIndex:0}});
+      }
+      return next;
+    });
+    const remaining=cart.filter(line=>!selected.some(row=>row.key===line.key));
+    setCart(remaining);setCartWorkspace(previous=>pruneCartWorkspace(previous,remaining));setToast('Moved to saved');
+  },[cart]);
+  const finishCartCheckout=useCallback(()=>{setRoutes(previous=>previous.slice(0,-1));},[]);
   const quantity = useCallback((key: string, value: number) => setCart(previous => changePreviewQuantity(previous, key, value)), []);
-  const remove = useCallback((key: string) => setCart(previous => previous.filter(line => line.key !== key)), []);
+  const remove = useCallback((key: string) => removeCartLines([key]), [removeCartLines]);
   const finish = useCallback(() => { setRoutes([]); setToast('Preview complete · No order was placed'); }, []);
   const toggleEnabled = useCallback(() => { cartPurchaseDrafts.current = {}; close(); if(dispatch)dispatch({type:'reset'});else setChatSession(createPreviewChatSession()); setWishSession(createWishSession()); setRecentProductIds([]); setPendingFavorite(null); setEnabled(value => !value); }, [close, dispatch]);
 
@@ -236,6 +273,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     },
     previewCommitmentsUsdCents: joinedGroups.reduce((sum, join) => sum + join.requiredUsdCents, 0), previewJoinGroup, history, recentProductIds, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
     openProduct, openGroupProduct, discover, compareOffers, openShop, openShopProducts, openShopImpression, search, searchResults, category, openLive, openCart, openChat, openShopChat, story, toggleFavorite, toggleFollow, select, add, buy,
+    cartWorkspace, updateCartWorkspace, loadCartExamples, editCartLine, removeCartLines, moveCartToSaved, cartAddress:chooseDemoDelivery(addressBook), updateCartAddress, finishCartCheckout,
     configureCart, rememberCartDraft, commitConfiguredCart, confirmPurchase, checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),
     selectionFor: (id: string, routeKey?: string) => {
       const route = routes.find(item => item.key === routeKey && item.type === 'product');
