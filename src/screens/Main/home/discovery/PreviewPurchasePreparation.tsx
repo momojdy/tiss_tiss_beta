@@ -213,7 +213,7 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
        {extraSelections.map(row=>{
         const key=previewCartKey(product.id,row.options);
         const label=Object.values(row.options).join(' · ');
-        return <View key={key} testID="preview-purchase-selected-variant" style={s.sectionRow}><Copy numberOfLines={1} style={s.grow}>{label}</Copy><Copy testID="preview-purchase-variant-quantity" style={s.hint}>× {row.quantity}</Copy><Pressable accessibilityRole="button" accessibilityLabel={'Remove '+label} onPress={()=>{setExtraSelections(previous=>previous.filter(line=>previewCartKey(product.id,line.options)!==key));setQuoting(true);}} hitSlop={6}><Icon name="close" size={16}/></Pressable></View>;
+        return <View key={key} testID="preview-purchase-selected-variant" style={s.sectionRow}><Copy numberOfLines={1} style={s.grow}>{label}</Copy><Text testID="preview-purchase-variant-quantity" style={[s.copy,s.hint]}>× {row.quantity}</Text><Pressable accessibilityRole="button" accessibilityLabel={'Remove '+label} onPress={()=>{setExtraSelections(previous=>previous.filter(line=>previewCartKey(product.id,line.options)!==key));setQuoting(true);}} hitSlop={6}><Icon name="close" size={16}/></Pressable></View>;
        })}
       </View>:null}
       {!cartOnly?<><Pressable accessibilityRole="button" testID="preview-purchase-note" onPress={openRemarks} style={s.row}><Copy>Order remarks</Copy><View style={s.grow}/><Copy style={s.hint} numberOfLines={1}>{note||'No remarks'}</Copy><Icon name="next" size={15} color={colors.muted}/></Pressable>
