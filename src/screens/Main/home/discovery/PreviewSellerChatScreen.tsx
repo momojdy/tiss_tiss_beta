@@ -17,13 +17,13 @@ import {getPreviewProduct} from './previewCatalog';
 import {normalizePreviewSelection} from './previewState';
 import {usePreviewOverlayBack} from './PreviewNavigationContext';
 import {ChatHeader, ChatIcon, ChatMerchantMark, ShopConversationSubtitle, PreviewChatSubscreen, merchantChatRating, type ChatPage, type ChatViewState} from './PreviewSellerChatSettings';
-import {advancePreviewChatReplies, createPreviewChatSession, getPreviewChatThread, canRatePreviewShop, nextPreviewChatReply, updatePreviewChatGlobal, updatePreviewChatSession, type PreviewChatAction, type PreviewChatGlobalAction, type PreviewChatSession, type PreviewShopRating, type PreviewChatMessage, type PreviewChatMedia} from './previewSellerChatModel';
+import {advancePreviewChatReplies, createPreviewChatSession, getPreviewChatThread, canRatePreviewShop, nextPreviewChatReply, updatePreviewChatSession, type PreviewChatAction, type PreviewChatSession, type PreviewShopRating, type PreviewChatMessage, type PreviewChatMedia} from './previewSellerChatModel';
 
 type Props = {
   product:PreviewProduct; context?:'product'|'shop'; active?:boolean; following?:boolean;
-  onBack:()=>void; onShop:(sellerId:string)=>void; onProduct:(productId:string)=>void;
+  onBack:()=>void; onShop:(sellerId:string)=>void; onProduct:(productId:string)=>void; onImpression?:(sellerId:string)=>void;
   onExitHome?:()=>void; onOpenSaved?:()=>void; onOpenSellerChat?:(sellerId:string)=>void;
-  session?:PreviewChatSession; onAction?:(sellerId:string,action:PreviewChatAction)=>void; onGlobal?:(action:PreviewChatGlobalAction)=>void;
+  session?:PreviewChatSession; onAction?:(sellerId:string,action:PreviewChatAction)=>void;
   selectionFor?:(id:string)=>PreviewSelection; onSelect?:(id:string,value:PreviewSelection)=>void;
   onBuy?:(id:string,value:PreviewSelection)=>void;
   recentProductIds?:readonly string[]; cart?:readonly PreviewCartLine[]; savedIds?:readonly string[];
@@ -143,8 +143,8 @@ function ComposerActionPanel({onOpen,page,onPage}:{
 
 /** Extension of the existing General design-preview chat route only. Every message,
  * rating, attachment and preference is fictional and scoped to the preview session. */
-export function PreviewSellerChatScreen({product,context='product',active=true,following=false,onBack,onShop,onProduct,
-  session:sharedSession,onAction:sharedAction,onGlobal:sharedGlobal,selectionFor,onSelect,onBuy,onExitHome,onOpenSaved,onOpenSellerChat,recentProductIds=[],cart=[],savedIds=[]}:Props) {
+export function PreviewSellerChatScreen({product,context='product',active=true,following=false,onBack,onShop,onProduct,onImpression,
+  session:sharedSession,onAction:sharedAction,selectionFor,onSelect,onBuy,onExitHome,onOpenSaved,onOpenSellerChat,recentProductIds=[],cart=[],savedIds=[]}:Props) {
   const insets=useSafeAreaInsets();
   const {height}=useWindowDimensions();
   const [localSession,setLocalSession]=useState(createPreviewChatSession);
@@ -153,10 +153,6 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
     if(sharedAction)sharedAction(sellerId,value);
     else setLocalSession(previous=>updatePreviewChatSession(previous,sellerId,value));
   },[sharedAction]);
-  const global=useCallback((value:PreviewChatGlobalAction)=>{
-    if(sharedGlobal)sharedGlobal(value);
-    else setLocalSession(previous=>updatePreviewChatGlobal(previous,value));
-  },[sharedGlobal]);
   useEffect(()=>{
     if(sharedSession)return;
     const due=nextPreviewChatReply(localSession);
@@ -357,7 +353,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
   return <View style={s.screen} testID="preview-seller-chat-screen">
     <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':'height'} style={s.screen}
       accessibilityElementsHidden={layerVisible} importantForAccessibility={layerVisible?'no-hide-descendants':'auto'} pointerEvents={layerVisible?'none':'auto'}>
-      <ChatHeader title={product.sellerName} leading={<ChatMerchantMark name={product.sellerName} size={32}/>} subtitle={<ShopConversationSubtitle rating={rating} online={!thread.blocked&&viewState!=='offline'} label={thread.blocked?'Blocked':viewState==='offline'?'Offline':'Online'}/>} onBack={back}
+      <ChatHeader title={product.sellerName} leading={<ChatMerchantMark name={product.sellerName} size={32}/>} subtitle={<ShopConversationSubtitle rating={rating} online={!thread.blocked&&viewState!=='offline'} label={thread.blocked?'Blocked':viewState==='offline'?'Offline':'Online'} onImpression={()=>{closeInputs();if(onImpression)onImpression(product.sellerId);else openPage('impression');}}/>} onBack={back}
         onTitlePress={()=>{closeInputs();onShop(product.sellerId);}} onQuickMenu={openQuickMenu}>
         <Pressable testID="preview-chat-search" accessibilityRole="button" accessibilityLabel="Search this conversation" onPress={()=>openPage('search')} style={s.iconButton}><ConversationThinIcon name="search" size={22}/></Pressable>
         <Pressable testID="preview-chat-info" accessibilityRole="button" accessibilityLabel="Conversation settings"
@@ -451,7 +447,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
     </KeyboardAvoidingView>
     {layers.map((layer,index)=><ChatLayer key={layer.id} layer={layer} active={index===layers.length-1&&!dialog&&!optionSheet&&!quickMenu&&!attachments.length&&!messageMenu} closing={closing===layer.id} onExited={exitLayer} reducedMotion={reducedMotion}>
       <PreviewChatSubscreen page={layer.page} product={product} session={session} following={following} onBack={back} onOpen={openPage}
-        onClear={()=>setDialog('clear')} onAction={action} onGlobal={global} onJump={jumpMessage} onProduct={onProduct}
+        onJump={jumpMessage} onProduct={onProduct}
         onState={state=>{returnToThread();setViewState(state);}} onQuickMenu={openQuickMenu}/>
     </ChatLayer>)}
     {attachments.map((page,index)=><View key={page+'-'+index} pointerEvents={index===attachments.length-1&&!optionSheet&&!quickMenu?'auto':'none'} accessibilityElementsHidden={index!==attachments.length-1||!!optionSheet||!!quickMenu}
