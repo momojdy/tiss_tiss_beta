@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getPreviewProduct, PREVIEW_PRODUCTS, selectPreviewProducts } from './previewCatalog';
-import { addPreviewCartLine, changePreviewQuantity, normalizePreviewSelection, rememberPreviewQuery, togglePreviewFavorite } from './previewState';
+import { addPreviewCartLine, changePreviewQuantity, normalizePreviewSelection, rememberPreviewQuery, togglePreviewFavorite, previewCartKey } from './previewState';
 import { initialPreviewSelection, type PreviewCartLine, type PreviewRoute, type PreviewSelection, type PreviewFeedFilters } from './previewTypes';
 import {getPreviewGroupOffer, type PreviewGroupJoin} from './previewWalletGroupPolicy';
 import {DEMO_DELIVERY, chooseDemoDelivery, deliveryForDemoProduct, canConfirmDemoDelivery, type DemoDelivery} from './previewProductDisclosureModel';
@@ -55,6 +55,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const [recentProductIds,setRecentProductIds]=useState<string[]>([]);
   const [feedFilters, setFeedFilters] = useState<PreviewFeedFilters>({});
   const [toast, setToast] = useState('');
+  const cartPurchaseDrafts = useRef<Record<string, PreviewSelection>>({});
   const sequence = useRef(0);
   const backHandlers = useRef(new Map<string, () => boolean>());
   const previousScope = useRef(scope);
@@ -66,6 +67,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     if(!dispatch)setChatSession(createPreviewChatSession());
     setWishSession(createWishSession());
     backHandlers.current.clear();
+    cartPurchaseDrafts.current = {};
   }, [scope]);
 
   const push = useCallback((route: NewRoute) => {
@@ -196,9 +198,26 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     setCart(previous => addPreviewCartLine(previous, product, selection));
     setToast('Added to your preview cart');
   }, []);
+  const configureCart = useCallback((id: string, selection: PreviewSelection) => {
+    const product = getPreviewProduct(id);
+    if (!product) return;
+    const normalized = normalizePreviewSelection(product, selection);
+    const draftKey = previewCartKey(id, normalized.options);
+    push({ type: 'purchase', productId: id, selection: cartPurchaseDrafts.current[draftKey] ?? normalized, intent: 'cart', draftKey });
+  }, [push]);
+  const rememberCartDraft = useCallback((key: string, selection: PreviewSelection) => {
+    cartPurchaseDrafts.current[key] = {...selection, options: {...selection.options}};
+  }, []);
+  const commitConfiguredCart = useCallback((id: string, selected: PreviewSelection) => {
+    const product = getPreviewProduct(id);
+    if (!product) return;
+    setCart(previous => addPreviewCartLine(previous, product, selected, 'recording'));
+    setRoutes(previous => previous.slice(0,-1));
+    setToast('Added to your preview cart');
+  }, []);
   const buy = useCallback((id: string, selection: PreviewSelection) => {
     const product = getPreviewProduct(id);
-    if (product) push({ type: 'purchase', productId: id, selection: normalizePreviewSelection(product, selection) });
+    if (product) push({ type: 'purchase', productId: id, selection: normalizePreviewSelection(product, {...selection, quantity:1}), intent: 'buy' });
   }, [push]);
   const confirmPurchase = useCallback((id: string, selected: PreviewSelection) => {
     const product = getPreviewProduct(id);
@@ -208,7 +227,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const quantity = useCallback((key: string, value: number) => setCart(previous => changePreviewQuantity(previous, key, value)), []);
   const remove = useCallback((key: string) => setCart(previous => previous.filter(line => line.key !== key)), []);
   const finish = useCallback(() => { setRoutes([]); setToast('Preview complete · No order was placed'); }, []);
-  const toggleEnabled = useCallback(() => { close(); if(dispatch)dispatch({type:'reset'});else setChatSession(createPreviewChatSession()); setWishSession(createWishSession()); setRecentProductIds([]); setPendingFavorite(null); setEnabled(value => !value); }, [close, dispatch]);
+  const toggleEnabled = useCallback(() => { cartPurchaseDrafts.current = {}; close(); if(dispatch)dispatch({type:'reset'});else setChatSession(createPreviewChatSession()); setWishSession(createWishSession()); setRecentProductIds([]); setPendingFavorite(null); setEnabled(value => !value); }, [close, dispatch]);
 
   return { enabled, toggleEnabled, routes, wishSession,wishContext,updateWishes,openWishlists,openSavedProducts,createWishCollection,addWishMember,removeWishMember,chatSession, updateChat, updateChatGlobal, favorites, favoriteCollections, pendingFavorite, collectionNames, assignFavoriteCollection, dismissFavoriteChooser, followedSellerIds, cart, joinedGroups,
     deliveryConfirmed, confirmDelivery, deliveryFor: (id: string) => {
@@ -217,7 +236,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     },
     previewCommitmentsUsdCents: joinedGroups.reduce((sum, join) => sum + join.requiredUsdCents, 0), previewJoinGroup, history, recentProductIds, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
     openProduct, openGroupProduct, discover, compareOffers, openShop, openShopProducts, openShopImpression, search, searchResults, category, openLive, openCart, openChat, openShopChat, story, toggleFavorite, toggleFollow, select, add, buy,
-    confirmPurchase, checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),
+    configureCart, rememberCartDraft, commitConfiguredCart, confirmPurchase, checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),
     selectionFor: (id: string, routeKey?: string) => {
       const route = routes.find(item => item.key === routeKey && item.type === 'product');
       return route?.type === 'product' && route.selection ? route.selection : selections[id] ?? initialPreviewSelection(getPreviewProduct(id) ?? PREVIEW_PRODUCTS[0]);
