@@ -4,6 +4,8 @@ import {Feather, Ionicons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {QUICK_MENU_DOT_SIZES} from '../../../../shared/quickMenu/FloatingQuickMenuButton';
 import QRCode from 'react-native-qrcode-svg';
+import {ConversationActionRow,ConversationGallery,ConversationSettingsRow,type GalleryItem} from '../../../../shared/messaging/ConversationSettingsContent';
+import {conversationLinks} from '../../../../shared/messaging/conversationSharing';
 import {colors} from './PreviewPrimitives';
 import {getPreviewProduct, selectPreviewProducts} from './previewCatalog';
 import {previewShopCredibility} from './previewProductEnrichment';
@@ -11,7 +13,7 @@ import type {PreviewProduct} from './previewTypes';
 import {getPreviewChatThread, previewBlockedSellers, previewCategoryEnabled, type ChatCategory, type PreviewChatAction, type PreviewChatGlobalAction, type PreviewChatSession} from './previewSellerChatModel';
 
 export type ChatPage = 'info' | 'impression' | 'rating' | 'card' | 'global' | 'blacklist' |
-  'shopOrders' | 'shopMarketing' | 'search' | 'credentials' | 'share' | 'benefits' |
+  'shopOrders' | 'shopMarketing' | 'media' | 'sharedProducts' | 'search' | 'credentials' | 'share' | 'benefits' |
   'states';
 export type ChatViewState = 'ready' | 'loading' | 'empty' | 'error' | 'offline';
 
@@ -80,9 +82,9 @@ function Empty({title,message,icon='inbox'}:{title:string;message:string;icon?:I
 const orderCopy='Order fulfillment and after-sales messages, such as address confirmation, refunds, replacement notices and shipment updates.';
 const marketingCopy='New arrivals, shop activities, member benefits, payment reminders and related product recommendations.';
 const pages: Record<ChatPage,string> = {
-  info:'Conversation information', impression:'Shop impression', rating:'Experience rating rules', card:'Shop business card',
+  info:'Conversation settings', impression:'Shop impression', rating:'Experience rating rules', card:'Shop business card',
   global:'Shop customer-service messages', blacklist:'Shop blacklist', shopOrders:'Order service by shop',
-  shopMarketing:'Marketing by shop', search:'Search chat history', credentials:'Shop qualifications', share:'Share shop information',
+  shopMarketing:'Marketing by shop', media:'Shared media', sharedProducts:'Shared products', search:'Search chat history', credentials:'Shop qualifications', share:'Share shop information',
   benefits:'Shopping protections',
   states:'Preview states',
 };
@@ -94,9 +96,9 @@ type Props = {
   page:ChatPage; product:PreviewProduct; session:PreviewChatSession; following:boolean;
   onBack:()=>void; onOpen:(page:ChatPage)=>void; onClear:()=>void; onQuickMenu:()=>void;
   onAction:(sellerId:string,action:PreviewChatAction)=>void; onGlobal:(action:PreviewChatGlobalAction)=>void;
-  onJump:(id:number)=>void; onState:(state:ChatViewState)=>void;
+  onJump:(id:number)=>void; onProduct:(id:string)=>void; onState:(state:ChatViewState)=>void;
 };
-export function PreviewChatSubscreen({page, product, session, following, onBack, onOpen, onClear, onAction, onGlobal, onJump,onState,onQuickMenu}:Props) {
+export function PreviewChatSubscreen({page, product, session, following, onBack, onOpen, onClear, onAction, onGlobal, onJump,onProduct,onState,onQuickMenu}:Props) {
   const insets=useSafeAreaInsets();
   const thread=getPreviewChatThread(session,product.sellerId);
   const own=useMemo(()=>selectPreviewProducts({sellerId:product.sellerId}),[product.sellerId]);
@@ -108,6 +110,14 @@ export function PreviewChatSubscreen({page, product, session, following, onBack,
   const sellerName=(id:string)=>id===product.sellerId?product.sellerName:selectPreviewProducts({sellerId:id})[0]?.sellerName??'Sample shop';
   const blockedIds=previewBlockedSellers(session);
   const messageName=(message:typeof thread.messages[number])=>message.kind==='product'?getPreviewProduct(message.productId)?.title??'Sample product':message.text;
+  const media=useMemo(()=>thread.messages.flatMap((message):GalleryItem[]=>{
+    if(message.kind==='recalled')return [];
+    const messageId=String(message.id);
+    if(message.kind==='product'){const item=getPreviewProduct(message.productId);return item?[{id:messageId,kind:'product',messageId,title:item.title,source:item.images[message.selection?.mediaIndex??0]??item.images[0],reference:item.id}]:[];}
+    const entries:GalleryItem[]=message.kind==='sample'&&message.media?[{id:messageId,kind:message.media.kind,messageId,title:message.media.title,source:message.media.source}]:[];
+    if(message.kind==='text')conversationLinks(message.text).forEach((link,i)=>entries.push({id:messageId+'-'+i,kind:'link',messageId,title:link,reference:link}));
+    return entries;
+  }),[thread.messages]);
   let content:ReactNode;
   switch(page){
     case 'info':
@@ -115,13 +125,10 @@ export function PreviewChatSubscreen({page, product, session, following, onBack,
         <Pressable accessibilityRole="button" accessibilityLabel="Open shop impression" testID="preview-chat-impression" onPress={()=>onOpen('impression')} style={s.merchantRow}>
           <ChatMerchantMark name={product.sellerName} size={64}/><View style={s.grow}><Text numberOfLines={2} style={s.merchantName}>{product.sellerName}</Text><Text style={s.description}>Sample shop</Text></View><Feather name="chevron-right" size={17} color={colors.muted}/>
         </Pressable>
-        <Row title="Search chat history" onPress={()=>onOpen('search')} testID="preview-chat-search"/>
+        <ConversationActionRow pinned={thread.pinned} muted={thread.muted} onProducts={()=>onOpen('sharedProducts')} onMedia={()=>onOpen('media')} onPin={()=>toggle('pinned')} onMute={()=>toggle('muted')}/>
       </Section><Section>
-        <Toggle title="Pin conversation" enabled={thread.pinned} change={()=>toggle('pinned')} testID="preview-chat-pin"/>
-        <Toggle title="Do not disturb" enabled={thread.muted} change={()=>toggle('muted')} testID="preview-chat-mute"/>
-      </Section><Section>
-        <Toggle title="Add to blacklist" description="Blocked sample shops cannot send you simulated messages." enabled={thread.blocked} change={()=>toggle('blocked')} testID="preview-chat-block"/>
-        <Row title="Clear chat history" onPress={onClear} testID="preview-chat-clear"/>
+        <ConversationSettingsRow title="Clear chat history" onPress={onClear}/>
+        <ConversationSettingsRow title={thread.blocked?'Unblock contact':'Block contact'} destructive={!thread.blocked} onPress={()=>toggle('blocked')}/>
       </Section><Section><Caption>Choose which types of messages to receive</Caption>
         <Toggle title="Order service" description={orderCopy} enabled={thread.orders} change={()=>toggle('orders')} testID="preview-chat-orders-toggle"/>
         <Toggle title="Marketing activities" description={marketingCopy} enabled={thread.marketing} change={()=>toggle('marketing')} testID="preview-chat-marketing-toggle"/>
@@ -163,9 +170,11 @@ export function PreviewChatSubscreen({page, product, session, following, onBack,
       const category=page==='shopOrders'?'orders':'marketing';
       content=<><Caption>{session[category]?'Manage preferences for each sample shop.':'Globally paused. Your individual shop preferences are retained.'}</Caption><Section>{sellerIds.map(id=><Toggle key={id} title={sellerName(id)} description={previewCategoryEnabled(session,id,category)?'Receiving sample messages':'Not receiving this category'} enabled={getPreviewChatThread(session,id)[category]} change={()=>onAction(id,{type:'toggle',key:category})} testID={'preview-chat-category-'+id}/>)}</Section></>;break;
     }
+    case 'media': case 'sharedProducts':
+      content=<ConversationGallery items={media} products={page==='sharedProducts'} preview onSelect={item=>{if(item.kind==='product'&&item.reference)onProduct(item.reference);else onJump(Number(item.messageId));}}/>;break;
     case 'search':{
       const matches=query.trim()?thread.messages.filter(message=>messageName(message).toLowerCase().includes(query.trim().toLowerCase())):[];
-      content=<><View style={s.search}><Feather name="search" size={17} color={colors.muted}/><TextInput accessibilityLabel="Search chat history" testID="preview-chat-history-query" autoCapitalize="none" value={query} onChangeText={setQuery} placeholder="Search messages" placeholderTextColor={colors.muted} style={s.searchInput}/></View>
+      content=<><View style={s.search}><Feather name="search" size={17} color={colors.muted}/><TextInput accessibilityLabel="Search chat history" testID="preview-chat-history-query" autoCapitalize="none" value={query} onChangeText={setQuery} placeholder="Search this conversation" autoFocus placeholderTextColor={colors.muted} style={s.searchInput}/></View>
         {matches.length?<Section>{matches.map(message=><Row key={message.id} title={messageName(message)} description={message.from==='seller'?product.sellerName:'You'} onPress={()=>onJump(message.id)}/>)}</Section>:<Empty title={query.trim()?'No matching messages':'Search this conversation'} message={query.trim()?'Try another word.':'Find sample messages and shared products.'} icon="search"/>}</>;break;
     }
     case 'states':
@@ -196,24 +205,24 @@ const s=StyleSheet.create({
   header:{backgroundColor:'#FFF'},headerRow:{minHeight:48,flexDirection:'row',alignItems:'center',paddingHorizontal:6,gap:3},
   iconButton:{width:42,minHeight:42,alignItems:'center',justifyContent:'center'},
   headerDots:{width:49,height:42,borderRadius:22,backgroundColor:'transparent',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3},
-  identity:{flexDirection:'row',alignItems:'center',gap:8},headerTitle:{color:colors.ink,fontSize:16,fontWeight:'600',lineHeight:22},
+  identity:{flexDirection:'row',alignItems:'center',gap:8},headerTitle:{color:colors.ink,fontSize:16,fontWeight:'500',lineHeight:22},
   mark:{backgroundColor:colors.pink,justifyContent:'center',alignItems:'center',borderWidth:StyleSheet.hairlineWidth,borderColor:colors.line},
-  markText:{color:colors.accent,fontWeight:'600'},stars:{flexDirection:'row',alignItems:'center',gap:2},ratingText:{color:colors.accent,fontSize:11,fontWeight:'500',marginLeft:2},
+  markText:{color:colors.accent,fontWeight:'500'},stars:{flexDirection:'row',alignItems:'center',gap:2},ratingText:{color:colors.accent,fontSize:11,fontWeight:'500',marginLeft:2},
   section:{backgroundColor:'#FFF',marginBottom:8},caption:{paddingHorizontal:16,paddingVertical:10,color:colors.muted,fontSize:12,lineHeight:17},
   row:{minHeight:52,flexDirection:'row',alignItems:'center',gap:10,paddingVertical:12,paddingHorizontal:16,borderBottomColor:colors.line,borderBottomWidth:StyleSheet.hairlineWidth},
-  rowTitle:{color:colors.ink,fontSize:14,lineHeight:19,fontWeight:'500'},description:{color:colors.muted,fontSize:12,lineHeight:18,marginTop:4},
+  rowTitle:{color:colors.ink,fontSize:14,lineHeight:19,fontWeight:'400'},description:{color:colors.muted,fontSize:12,lineHeight:18,marginTop:4},
   value:{color:colors.muted,fontSize:12,maxWidth:'48%'},manage:{minHeight:34,justifyContent:'center',alignSelf:'flex-start'},link:{color:colors.accent,fontSize:12,fontWeight:'500'},
   merchantRow:{flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingVertical:15,gap:12,borderBottomColor:colors.line,borderBottomWidth:StyleSheet.hairlineWidth},
-  merchantName:{color:colors.ink,fontSize:15,fontWeight:'500',lineHeight:21},smallBadge:{alignSelf:'flex-start',fontSize:9,color:colors.accent,backgroundColor:colors.pink,paddingHorizontal:5,paddingVertical:2,borderRadius:4,marginTop:5},
+  merchantName:{color:colors.ink,fontSize:15,fontWeight:'400',lineHeight:21},smallBadge:{alignSelf:'flex-start',fontSize:9,color:colors.accent,backgroundColor:colors.pink,paddingHorizontal:5,paddingVertical:2,borderRadius:4,marginTop:5},
   experience:{flexDirection:'row',alignItems:'center',gap:10,padding:16},inline:{flexDirection:'row',alignItems:'center',gap:8,flexWrap:'wrap'},accent:{color:colors.accent,fontSize:12,fontWeight:'500'},
   metric:{flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:14,paddingVertical:13},metricLabel:{fontSize:12,color:colors.ink,width:100},track:{height:10,backgroundColor:'#EFE7EC',borderRadius:5,overflow:'hidden',flex:1,minWidth:20},
   fill:{height:'100%',backgroundColor:colors.accent,borderRadius:5},metricValue:{fontSize:14,color:colors.accent,fontWeight:'500'},basic:{marginHorizontal:12,backgroundColor:'#FFF',borderRadius:9,overflow:'hidden'},
-  article:{backgroundColor:'#FFF',padding:16,gap:13,flexGrow:1},articleTitle:{fontSize:16,fontWeight:'600',color:colors.ink,lineHeight:22},ratingHero:{backgroundColor:colors.pink,borderRadius:9,padding:20,alignItems:'center',gap:9},
+  article:{backgroundColor:'#FFF',padding:16,gap:13,flexGrow:1},articleTitle:{fontSize:16,fontWeight:'500',color:colors.ink,lineHeight:22},ratingHero:{backgroundColor:colors.pink,borderRadius:9,padding:20,alignItems:'center',gap:9},
   cardPage:{alignItems:'center',flex:1,backgroundColor:'#FFF'},cardBand:{height:116,width:'100%',backgroundColor:colors.accent},cardIdentity:{alignItems:'center',marginTop:-48,gap:13,paddingHorizontal:16},cardName:{fontSize:16,fontWeight:'500',color:colors.ink,textAlign:'center'},qr:{padding:16,borderRadius:16,backgroundColor:'#FFF',borderWidth:StyleSheet.hairlineWidth,borderColor:colors.line,marginTop:72,marginBottom:12},
   reception:{flexDirection:'row',alignItems:'center',paddingHorizontal:16,paddingVertical:18,gap:12},phone:{width:44,height:66,alignItems:'center',justifyContent:'center',backgroundColor:colors.pink,borderRadius:8},
   empty:{alignItems:'center',justifyContent:'center',flex:1,padding:32,minHeight:280,gap:9},emptyIcon:{width:76,height:76,backgroundColor:colors.pink,borderRadius:38,alignItems:'center',justifyContent:'center'},emptyTitle:{color:colors.ink,fontSize:15,fontWeight:'500',textAlign:'center'},emptyMessage:{fontSize:12,lineHeight:18,color:colors.muted,textAlign:'center',maxWidth:290},
   search:{margin:12,backgroundColor:'#FFF',borderRadius:8,flexDirection:'row',alignItems:'center',paddingHorizontal:12,gap:8},searchInput:{flex:1,minHeight:43,color:colors.ink,fontSize:14},
-  primary:{minHeight:43,backgroundColor:colors.accent,borderRadius:7,alignItems:'center',justifyContent:'center',paddingHorizontal:14},primaryText:{color:'#FFF',fontSize:13,fontWeight:'600'},
+  primary:{minHeight:43,backgroundColor:colors.accent,borderRadius:7,alignItems:'center',justifyContent:'center',paddingHorizontal:14},primaryText:{color:'#FFF',fontSize:13,fontWeight:'500'},
   productPhoto:{width:56,height:56,borderRadius:5},samplePhoto:{width:180,aspectRatio:1,borderRadius:7,alignSelf:'center'},
   emojiGrid:{flexDirection:'row',flexWrap:'wrap',padding:14},emoji:{width:'25%',minHeight:54,alignItems:'center',justifyContent:'center'},emojiText:{fontSize:25},
   previewFoot:{textAlign:'center',fontSize:10,color:colors.muted,paddingTop:5,backgroundColor:'#F5F2F4'},
