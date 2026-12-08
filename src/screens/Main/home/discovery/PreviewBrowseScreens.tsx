@@ -17,6 +17,7 @@ import { colors, PreviewEmpty, PreviewHeader, PreviewProductTile } from './Previ
 import type { PreviewSort } from './previewTypes';
 
 type PreviewSearchScreenProps = {
+  fromCart?:boolean;
   initialQuery: string;
   history: readonly string[];
   onSearch: (query: string) => void;
@@ -33,7 +34,7 @@ const SORT_OPTIONS: readonly { value: PreviewSort; label: string; shortLabel: st
 const browseCategories = () => ['All', ...PREVIEW_CATEGORIES.filter(category => !/^all(?: finds| categories)?$/i.test(category))];
 
 /** Search history belongs to the host's in-memory preview session. */
-export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack }: PreviewSearchScreenProps) {
+export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack, fromCart }: PreviewSearchScreenProps) {
   const insets = useSafeAreaInsets();
   const input = useRef<TextInput>(null);
   const [query, setQuery] = useState(initialQuery);
@@ -100,7 +101,7 @@ export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack }:
           <Feather name="arrow-right" size={20} color="#FFFFFF" />
         </Pressable>
       </View>
-      <Text style={s.searchNotice}>Design preview · Explore sample finds</Text>
+      {!fromCart?<Text style={s.searchNotice}>Design preview · Explore sample finds</Text>:null}
       <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -112,7 +113,7 @@ export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack }:
               <View style={s.resultIcon}><Feather name="search" size={19} color={colors.accent} /></View>
               <View style={s.flex}>
                 <Text style={s.resultTitle} numberOfLines={2}>Search for “{trimmed}”</Text>
-                <Text style={s.resultDetail}>{matchingCount} sample {matchingCount === 1 ? 'find' : 'finds'}</Text>
+                <Text style={s.resultDetail}>{matchingCount} {fromCart?'':'sample '}{matchingCount === 1 ? 'find' : 'finds'}</Text>
               </View>
               <Feather name="arrow-up-right" size={18} color={colors.muted} />
             </Pressable>
