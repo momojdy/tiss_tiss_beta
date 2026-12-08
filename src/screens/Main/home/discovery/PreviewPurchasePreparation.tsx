@@ -14,7 +14,7 @@ import {chosenDemoAddress, demoShipping, saveDemoAddress, setDemoDefault, select
 import {formatPreviewPrice, getPreviewVisualRailOption, type PreviewProduct, type PreviewSelection} from './previewTypes';
 import {normalizePreviewSelection, previewPurchaseUnitCents, previewCartKey, addPreviewPurchaseSelection, canAddPreviewPurchaseSelection, activePreviewPurchaseSelections} from './previewState';
 
-type IconName='back'|'close'|'next'|'pin'|'edit'|'plus'|'minus'|'check'|'list'|'grid'|'expand'|'share'|'qr'|'wallet'|'hug'|'info'|'shuffle'|'home'|'cart'|'saved'|'message';
+type IconName='back'|'close'|'next'|'pin'|'edit'|'plus'|'minus'|'check'|'list'|'grid'|'expand'|'share'|'qr'|'wallet'|'paymentCard'|'hug'|'info'|'shuffle'|'home'|'cart'|'saved'|'message';
 const paths:Record<IconName,string>={
  back:'M19 12H5m7-7-7 7 7 7',close:'M6 6l12 12M18 6 6 18',next:'m9 5 7 7-7 7',
  pin:'M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
@@ -24,6 +24,7 @@ const paths:Record<IconName,string>={
  expand:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
  share:'M12 15V3m-4 4 4-4 4 4M5 11v9h14v-9',qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4h-7z',
  wallet:'M4 5h15v4H4a2 2 0 0 1 0-4Zm-2 2v12a2 2 0 0 0 2 2h17V9H4m17 4h-6v4h6',
+ paymentCard:'M4.5 5h15A2.5 2.5 0 0 1 22 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 16.5v-9A2.5 2.5 0 0 1 4.5 5ZM2 10h20M6 15h4m4 0h2',
  // Two friends embracing: separate heads, curved shoulders and overlapping arms.
  hug:'M7.6 8.8a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4ZM16.4 8.8a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4ZM3 20v-4.6c0-3 2-5.2 4.7-5.2 1.7 0 3 .8 4.1 2.1l2.8 3.1a1.8 1.8 0 0 0 2.7-2.3l-1.4-1.6M21 20v-4.6c0-3-2-5.2-4.7-5.2-1.2 0-2.4.5-3.3 1.2M6.8 14l2.5 2.7a2.4 2.4 0 0 0 3.3.2l1.2-1M6.8 20v-3.3M17.2 20v-3.7',
  info:'M12 11v6m0-10v1M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z',
@@ -218,8 +219,8 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
         return <View key={key} testID="preview-purchase-selected-variant" style={s.sectionRow}><Copy numberOfLines={1} style={s.grow}>{label}</Copy><Text testID="preview-purchase-variant-quantity" style={[s.copy,s.hint]}>× {row.quantity}</Text><Pressable accessibilityRole="button" accessibilityLabel={'Remove '+label} onPress={()=>{setExtraSelections(previous=>previous.filter(line=>previewCartKey(product.id,line.options)!==key));setQuoting(true);}} hitSlop={6}><Icon name="close" size={16}/></Pressable></View>;
        })}
       </View>:null}
-      {!cartOnly?<><Pressable accessibilityRole="button" accessibilityLabel={note?'Edit note to sellers: '+note:'Note to sellers'} testID="preview-purchase-note" onPress={openRemarks} style={({pressed})=>[s.notesLink,pressed&&s.pressed]}>
-        <View style={s.notesAction}><Icon name="edit" size={14} color={colors.accent}/><Copy style={s.accent}>Note to sellers</Copy></View>
+      {!cartOnly?<><Pressable accessibilityRole="button" accessibilityLabel={note?'Edit note to merchant: '+note:'Note to merchant'} testID="preview-purchase-note" onPress={openRemarks} style={({pressed})=>[s.notesLink,pressed&&s.pressed]}>
+        <View style={s.notesAction}><Icon name="edit" size={14} color={colors.accent}/><Copy style={s.accent}>Note to merchant</Copy></View>
         {note?<Copy style={[s.accent,s.savedNote]}>{note}</Copy>:null}
        </Pressable>
        <View style={s.shuffleRow}><Pressable testID="preview-purchase-shuffle" accessibilityRole="button" accessibilityLabel="Shuffle recommendations" accessibilityState={{disabled:recommendations.length<2}} disabled={recommendations.length<2} onPress={()=>setCandidate(value=>value+1)} style={({pressed})=>[s.inline,pressed&&s.pressed]}><Icon name="shuffle" size={14} color={colors.muted}/><Copy style={s.hint}>Shuffle</Copy></Pressable></View>
@@ -228,7 +229,7 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
        <View style={s.separator}/><Copy style={s.section}>Payment method</Copy>
        {(['wallet','other','friend'] as const).map(value=>value==='other'?
         <Pressable key={value} testID="preview-purchase-payment-other" accessibilityRole="button" accessibilityLabel={payment==='other'&&otherMethod?'Other payment methods, '+otherMethod+' selected':'Other payment methods'} onPress={()=>setPage('methods')} style={s.paymentRow}>
-         <Icon name="wallet" size={19} color={colors.accent}/><View style={s.grow}><Copy>Other payment methods</Copy>{payment==='other'&&otherMethod?<Copy style={s.tiny}>{otherMethod}</Copy>:null}</View><Icon name="next" size={15}/>
+         <Icon name="paymentCard" size={19} color={colors.accent}/><View style={s.grow}><Copy>Other payment methods</Copy>{payment==='other'&&otherMethod?<Copy style={s.tiny}>{otherMethod}</Copy>:null}</View><Icon name="next" size={15}/>
         </Pressable>:
         <Pressable key={value} testID={'preview-purchase-payment-'+value} accessibilityRole="radio" accessibilityState={{checked:payment===value}} onPress={()=>setPayment(value)} style={s.paymentRow}><Icon name={value==='friend'?'hug':'wallet'} size={19} color={colors.accent}/><View style={s.grow}><Copy>{value==='wallet'?'Wantiss Wallet':'Ask a friend to pay'}</Copy>{value==='wallet'?<Copy style={s.tiny}>Sample payment method</Copy>:null}</View><Check selected={payment===value}/></Pressable>)}
        <View style={s.separator}/><View style={s.sectionRow}><Copy style={s.hint}>Items before discount</Copy><Copy>{money(before)}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Sample savings</Copy><Copy style={s.accent}>−{money(discount)}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Delivery estimate</Copy><Copy>{money(Math.round(shipping.fee*100))}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Add-ons</Copy><Copy>{money(addCents(addonIds))}</Copy></View>
@@ -242,7 +243,7 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
    <Pressable accessibilityRole="button" accessibilityLabel="Dismiss overlay" onPress={close} style={s.childBackdrop}/>
    <KeyboardAvoidingView testID={page==='remarks'?'preview-purchase-notes-keyboard':undefined} behavior={page==='remarks'?(Platform.OS==='web'?undefined:'height'):(Platform.OS==='ios'?'padding':undefined)} pointerEvents="box-none" style={s.sheetWrap}>
    <View accessibilityViewIsModal style={[s.child,{paddingBottom:Math.max(8,insets.bottom)},page==='remarks'&&s.remarksSheet]}>
-    {header(page==='addresses'?'Delivery address':page==='editor'?'Edit address':page==='remarks'?'Note to sellers':page==='addons'?'Select products':page==='image'?'Product image':page==='methods'?'Payment methods':shareKind)}
+    {header(page==='addresses'?'Delivery address':page==='editor'?'Edit address':page==='remarks'?'Note to merchant':page==='addons'?'Select products':page==='image'?'Product image':page==='methods'?'Payment methods':shareKind)}
     {page==='addresses'?<ScrollView style={s.grow} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
       {visibleDemoAddresses(draft).map(address=><View key={address.id} style={s.addressRow}><Pressable testID={'preview-purchase-address-'+address.id} accessibilityRole="radio" accessibilityState={{checked:draft.method!=='pickup'&&draft.selectedId===address.id}} onPress={()=>{const next=selectDemoAddress(draft,address.id);setDraft(next);onDelivery(next);setQuoting(true);setPage('main');}} style={[s.inline,s.grow]}><Check selected={draft.method!=='pickup'&&draft.selectedId===address.id}/><View style={s.grow}><Copy>{address.name} · {address.region}</Copy><Copy style={s.hint}>{address.line}</Copy>{draft.defaultId===address.id?<Copy style={s.tiny}>Default</Copy>:null}</View></Pressable><Pressable accessibilityRole="button" accessibilityLabel={'Edit address for '+address.name} onPress={()=>{setEdited({...address});setMakeDefault(draft.defaultId===address.id);setPage('editor');}} style={s.iconButton}><Icon name="edit" size={17}/></Pressable></View>)}
       <Pressable testID="preview-purchase-add-address" accessibilityRole="button" onPress={()=>{setEdited({id:'preview-new-'+(draft.addresses.length+1),name:'',region:'',line:'',contact:'',source:'saved',features:['general']});setMakeDefault(false);setPage('editor');}} style={s.row}><Icon name="plus" color={colors.accent}/><Copy style={s.accent}>Add address</Copy></Pressable>
@@ -252,8 +253,8 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
     {page==='editor'&&edited?<><View style={s.grow}><PreviewAddressEditor address={edited} onChange={setEdited} isDefault={makeDefault} onDefaultChange={setMakeDefault}/></View><View style={s.footer}><Button testID="preview-purchase-save-address" label="Use this address" disabled={!valid} onPress={saveAddress}/></View></>:null}
     {page==='remarks'?<>
      <ScrollView testID="preview-purchase-notes-scroll" style={s.notesBody} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
-      <View testID="preview-purchase-notes-warning" style={s.notesWarning}><Icon name="info" size={14} color={colors.muted}/><Copy style={[s.hint,s.grow]}>Requests outside your order aren’t guaranteed, but the seller will do their best to accommodate them.</Copy></View>
-      <TextInput testID="preview-purchase-remark-draft" accessibilityLabel="Note to sellers" placeholder="Add a note for the seller" placeholderTextColor={colors.muted} value={noteDraft} onChangeText={setNoteDraft} maxLength={200} multiline style={s.note}/>
+      <View testID="preview-purchase-notes-warning" style={s.notesWarning}><Icon name="info" size={14} color={colors.muted}/><Copy style={[s.hint,s.grow]}>Requests outside your order aren’t guaranteed, but the merchant will do their best to accommodate them.</Copy></View>
+      <TextInput testID="preview-purchase-remark-draft" accessibilityLabel="Note to merchant" placeholder="Add a note for the merchant" placeholderTextColor={colors.muted} value={noteDraft} onChangeText={setNoteDraft} maxLength={200} multiline style={s.note}/>
       <Copy style={[s.hint,{textAlign:'right'}]}>{noteDraft.length}/200</Copy>
      </ScrollView>
      <View style={s.notesFooter}><Button testID="preview-purchase-notes-confirm" label="Confirm" onPress={()=>{Keyboard.dismiss();setNote(noteDraft.trim());setPage('main');}}/></View>
