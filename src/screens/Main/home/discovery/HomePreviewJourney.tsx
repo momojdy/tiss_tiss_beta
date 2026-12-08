@@ -3,7 +3,7 @@ import { AccessibilityInfo, KeyboardAvoidingView, Modal, Platform, Pressable, Sc
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Svg, {Path} from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PREVIEW_PRODUCTS, getPreviewProduct } from './previewCatalog';
+import { PREVIEW_PRODUCTS, getPreviewProduct, selectPreviewProducts } from './previewCatalog';
 import { PreviewProductScreen } from './PreviewProductScreen';
 import { PreviewCatalogScreen, PreviewSearchScreen } from './PreviewBrowseScreens';
 import { PreviewStorefrontScreen } from './PreviewStorefrontScreen';
@@ -11,6 +11,7 @@ import { PreviewCartScreen, PreviewCheckoutScreen } from './PreviewCommerceScree
 import {PreviewPurchasePreparation} from './PreviewPurchasePreparation';
 import { PreviewDiscoveryScreen, PreviewLiveScreen, PreviewStoryScreen } from './PreviewMediaScreens';
 import {PreviewSellerChatScreen} from './PreviewSellerChatScreen';
+import {PreviewShopImpressionScreen} from './PreviewShopImpressionScreen';
 import { PreviewBackProvider } from './PreviewNavigationContext';
 import type { PreviewRoute } from './previewTypes';
 import {PreviewWishlistScreen} from './PreviewWishlistScreen';
@@ -49,7 +50,7 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
         joinedGroupIds={model.joinedGroups.filter(group => group.productId === product.id).map(group => group.groupId)}
         previewCommitmentsUsdCents={model.previewCommitmentsUsdCents} onPreviewJoinGroup={model.previewJoinGroup}
         delivery={model.deliveryFor(product.id)} deliveryConfirmed={model.deliveryConfirmed} onDeliveryChange={value => model.confirmDelivery(product.id, value)}
-        initialFocus={route.initialFocus} actions={actions} active={active} />;
+        initialFocus={route.initialFocus} actions={{...actions,onShopImpression:model.openShopImpression}} active={active} />;
       break;
     }
     case 'search': content = <PreviewSearchScreen initialQuery={route.query} history={model.history} onSearch={model.searchResults} onBack={model.pop} />; break;
@@ -76,11 +77,16 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
       onMessage={model.openChat} onExitHome={model.close}
       onQuickAdd={(id) => model.add(id, model.selectionFor(id))}
       onQuickBuy={(id) => model.buy(id, model.selectionFor(id))} />; break;
+    case 'shopImpression': {
+      const product=selectPreviewProducts({sellerId:route.sellerId})[0];
+      if(product)content=<PreviewShopImpressionScreen product={product} session={model.chatSession} following={model.followedSellerIds.includes(route.sellerId)} onBack={model.pop} onProduct={model.openProduct} onHome={model.close} onSaved={model.openWishlists} onMessage={model.openShopChat}/>;
+      break;
+    }
     case 'chat': {
       const product = getPreviewProduct(route.productId);
       if (product) content = <PreviewSellerChatScreen product={product} context={route.context ?? 'product'} active={active}
         following={model.followedSellerIds.includes(product.sellerId)} session={model.chatSession}
-        onAction={model.updateChat} onGlobal={model.updateChatGlobal} onBack={model.pop}
+        onAction={model.updateChat} onBack={model.pop}
         onShop={model.openShopProducts} onProduct={model.openProduct}
         onExitHome={model.close} onOpenSaved={model.openWishlists} onOpenSellerChat={model.openShopChat}
         recentProductIds={model.recentProductIds} cart={model.cart} savedIds={model.favorites}
