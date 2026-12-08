@@ -1,4 +1,4 @@
-import {createPreviewChatSession,updatePreviewChatGlobal,updatePreviewChatSession,advancePreviewChatReplies,type PreviewChatSession,type PreviewChatAction,type PreviewChatGlobalAction} from './previewSellerChatModel';
+import {createPreviewChatSession,createPreviewChatThread,updatePreviewChatGlobal,updatePreviewChatSession,advancePreviewChatReplies,type PreviewChatSession,type PreviewChatAction,type PreviewChatGlobalAction} from './previewSellerChatModel';
 
 export type PreviewShopMessagingState={scope:string|null;session:PreviewChatSession};
 export type PreviewShopMessagingAction=
@@ -18,7 +18,10 @@ export function effectivePreviewShopMessaging(state:PreviewShopMessagingState,sc
 export function reduceScopedPreviewShopMessaging(state:PreviewShopMessagingState,scope:string|null,action:PreviewShopMessagingAction):PreviewShopMessagingState{
  if(!scope||state.scope!==scope)return state;
  const session=state.session;
- const next=action.type==='reset'?createPreviewChatSession():action.type==='seller'?updatePreviewChatSession(session,action.sellerId,action.action):action.type==='global'?updatePreviewChatGlobal(session,action.action):advancePreviewChatReplies(session,action.now);
+ // Exiting the shopping preview clears demo conversation content, not preferences
+ // deliberately moved to Me. Account or market changes still reset everything.
+ const resetContent=()=>({...createPreviewChatSession(),receiveInApp:session.receiveInApp,orders:session.orders,marketing:session.marketing,threads:Object.fromEntries(Object.entries(session.threads).map(([id,thread])=>[id,{...createPreviewChatThread(),orders:thread.orders,marketing:thread.marketing,blocked:thread.blocked}]))});
+ const next=action.type==='reset'?resetContent():action.type==='seller'?updatePreviewChatSession(session,action.sellerId,action.action):action.type==='global'?updatePreviewChatGlobal(session,action.action):advancePreviewChatReplies(session,action.now);
  return next===session?state:{scope,session:next};
 }
 export type PreviewShopMessagingBridge={session:PreviewChatSession;dispatch:(action:PreviewShopMessagingAction)=>void};
