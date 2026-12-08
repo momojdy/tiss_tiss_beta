@@ -17,6 +17,7 @@ function load(name) {
       assert.ok(fs.existsSync(asset), `Bundled photo exists: ${request}`);
       return asset;
     }
+    if (['../../../../shared/messaging/conversationContacts','../../../../shared/messaging/conversationSharing'].includes(request)) return load(request);
     if (request.startsWith('./')) return load(request.slice(2));
     throw Error(`Unexpected runtime dependency ${request}`);
   }, mod, mod.exports);
@@ -2340,7 +2341,7 @@ test('existing preview route stack retains seller chat across catalogue and purc
 test('recording-specific chat destinations and actions stay local', () => {
   const chat=fs.readFileSync(path.join(directory,'PreviewSellerChatScreen.tsx'),'utf8');
   const settings=fs.readFileSync(path.join(directory,'PreviewSellerChatSettings.tsx'),'utf8');
-  for(const action of ['camera','album','orders','products','priceProtection','ticket','payment','files','location','profile']){
+  for(const action of ['camera','album','orders','products','priceProtection','ticket','payment','files','location','contact']){
     assert.ok(chat.includes("page:'"+action+"'"),action);
   }
   for(const screen of ['info','impression','rating','card','global','blacklist','shopOrders','shopMarketing','search']){
@@ -2641,12 +2642,13 @@ test('chat composer keeps voice and emoji panels inline, with thin icons and sep
   assert.match(extras,/PRODUCT_SHARE_TABS=\['Browse','Cart','Saved','Purchased'\]/);
   assert.match(extras,/tab==='Cart'\?ids\(cart.map\(line=>line.productId\)\)/);
   assert.match(extras,/tab==='Saved'\?ids\(savedIds\)/);
-  assert.match(extras,/sheetPages:readonly ChatAttachmentPage\[\]=\['products','orders','payment','profile','camera','album','emojiAdd'\]/);
+  assert.match(extras,/sheetPages:readonly ChatAttachmentPage\[\]=\['products','orders','payment','contact','camera','album','emojiAdd'\]/);
   assert.match(extras,/onPressIn=/);
   assert.match(extras,/onPressOut=\{finish\}/);
   assert.match(extras,/preview-chat-location-map/);
   assert.match(extras,/PanResponder.create/);
-  assert.match(extras,/PROFILE_TYPES=/);
+  assert.match(extras,/friends=\{SAMPLE_WANTISS_FRIENDS\}/);
+  assert.doesNotMatch(extras,/PROFILE_TYPES=/);
   assert.match(extras,/No orders eligible for payment/);
   assert.match(journey,/recentProductIds=\{model.recentProductIds\} cart=\{model.cart\} savedIds=\{model.favorites\}/);
   assert.doesNotMatch(settings,/case 'emoji':|case 'voice':|case 'products':/);
@@ -2685,4 +2687,72 @@ test('chat Browse uses scoped recent product history rather than search-query hi
   assert.deepEqual(model.history,[]);
   model=host.render('account-other:PH');
   assert.deepEqual(model.recentProductIds,[]);
+});
+
+
+test('conversation sharing permits known Wantiss routes and rejects external or forged content',()=>{
+  const policy=load('../../../../shared/messaging/conversationSharing');
+  const internal=['wantiss://goodies/product/abc-1','wantiss://goodies/store/store_2','wantiss://goodies/group?code=ABC12345','wantiss://help-pay/00000000-0000-0000-0000-000000000001'];
+  for(const link of internal){
+    assert.equal(policy.isWantissLink(link),true,link);
+    assert.equal(policy.canShareConversationText('Take a look '+link),true,link);
+  }
+  for(const link of ['https://example.com/a','http://example.com','www.example.com','example.com','127.0.0.1:8080','ftp://example.com','other://goodies/product/abc','wantiss://example.com','wantiss://goodies/product/abc?redirect=https://example.com','[wantiss-attachment-v1]{}']){
+    assert.equal(policy.canShareConversationText(link),false,link);
+  }
+  assert.equal(policy.canShareConversationText('Hello, how much is this?'),true);
+  assert.deepEqual(policy.conversationLinks(internal[0]+' https://example.com '+internal[0]),[internal[0]]);
+  const messages=[
+    {id:'old',conversation_id:'a',created_at:'2026-12-07T01:00:00Z'},
+    {id:'new',conversation_id:'a',created_at:'2026-12-08T01:00:00Z'},
+    {id:'other',conversation_id:'b',created_at:'2026-12-08T01:00:00Z'}
+  ];
+  assert.deepEqual(policy.scopedConversationMessages(messages,'a','2026-12-07T01:00:00Z').map(m=>m.id),['new']);
+});
+
+test('preview conversations preserve rejected drafts and scope sent media and friend cards',()=>{
+  const m=load('previewSellerChatModel');
+  const friends=load('../../../../shared/messaging/conversationContacts');
+  let session=m.createPreviewChatSession();
+  const send=(action)=>{session=m.updatePreviewChatSession(session,'seller-a',action);};
+  send({type:'draft',value:'https://example.com'});
+  send({type:'sendText',value:'https://example.com',now:10});
+  assert.equal(m.getPreviewChatThread(session,'seller-a').messages.length,0);
+  assert.equal(m.getPreviewChatThread(session,'seller-a').draft,'https://example.com');
+  send({type:'draft',value:'wantiss://goodies/product/example'});
+  send({type:'sendText',value:'wantiss://goodies/product/example',now:11});
+  send({type:'sendSample',value:'Sample photo',media:{kind:'photo',title:'Sample photo',source:1},now:12});
+  send({type:'sendSample',value:'Sample file',media:{kind:'file',title:'Sample file'},now:13});
+  send({type:'sendContact',contactId:'not-a-friend',now:14});
+  send({type:'sendContact',contactId:friends.SAMPLE_WANTISS_FRIENDS[0].id,now:15});
+  const thread=m.getPreviewChatThread(session,'seller-a');
+  assert.equal(thread.messages.length,4);
+  assert.equal(thread.messages[1].media.kind,'photo');
+  assert.equal(thread.messages[2].media.kind,'file');
+  assert.equal(thread.messages[3].kind,'contact');
+  assert.equal(m.getPreviewChatThread(session,'seller-b').messages.length,0);
+  send({type:'clear'});
+  assert.equal(m.getPreviewChatThread(session,'seller-a').messages.length,0);
+  assert.deepEqual(friends.acceptedFriendIds([
+    {requester_id:'me',recipient_id:'accepted',status:'accepted'},
+    {requester_id:'pending',recipient_id:'me',status:'pending'},
+    {requester_id:'other',recipient_id:'stranger',status:'accepted'},
+    {requester_id:'accepted',recipient_id:'me',status:'accepted'}
+  ],'me'),['accepted']);
+});
+
+test('both conversation families use the shared settings row, gallery and independent quick menu',()=>{
+  const main=fs.readFileSync(path.join(root,'src/screens/Main/mainMessagesScreen.tsx'),'utf8');
+  const preview=fs.readFileSync(path.join(directory,'PreviewSellerChatSettings.tsx'),'utf8');
+  const gallery=fs.readFileSync(path.join(root,'src/shared/messaging/ConversationSettingsContent.tsx'),'utf8');
+  for(const screen of [main,preview]){
+    assert.match(screen,/<ConversationActionRow/);
+    assert.match(screen,/<ConversationGallery/);
+    assert.match(screen,/Clear chat history/);
+    assert.match(screen,/Block contact/);
+  }
+  assert.match(main,/scopedConversationMessages/);
+  assert.match(main,/main-conversation-quick-menu/);
+  assert.match(main,/canShareConversationText/);
+  for(const label of ['Photos','Videos','Files','Links'])assert.ok(gallery.includes(label),label);
 });
