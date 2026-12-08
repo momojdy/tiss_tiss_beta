@@ -2973,6 +2973,9 @@ test('WTX-TB-001 founder correction: other payment methods is a chevron-only rou
   assert.match(row,/accessibilityRole="button"/);
   assert.match(row,/onPress=\{\(\)=>setPage\('methods'\)\}/);
   assert.match(row,/<Icon name="next" size=\{15\}/);
+  assert.match(row,/<Icon name="paymentCard" size=\{19\} color=\{colors\.accent\}/);
+  assert.doesNotMatch(row,/<Icon name="wallet"/);
+  assert.match(sheet,/paymentCard:'M4\.5 5/);
   assert.doesNotMatch(row,/<Check|accessibilityRole="radio"|checked:|setPayment\(/);
   assert.equal((row.match(/<Pressable/g)||[]).length,1);
   assert.match(sheet,/onPress=\{\(\)=>\{setOtherMethod\(label\);setPayment\('other'\);setPage\('main'\);\}\}/);
@@ -3045,13 +3048,16 @@ test('WTX-TB-001 multi-variant purchase renders stable grouped rows and uses tho
 });
 
 
-test('WTX-TB-001 founder correction: right-aligned Note to sellers, italic note, keyboard-safe confirm and standalone shuffle',()=>{
+test('WTX-TB-001 founder correction: right-aligned Note to merchant, italic note, keyboard-safe confirm and standalone shuffle',()=>{
   const sheet=fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'),'utf8');
   const entry=sheet.match(/<Pressable[^>]*testID="preview-purchase-note"[\s\S]*?<\/Pressable>/)?.[0];
   assert.ok(entry);
   assert.match(entry,/onPress=\{openRemarks\}/);
   assert.match(entry,/<Icon name="edit" size=\{14\} color=\{colors\.accent\}/);
-  assert.match(entry,/>Note to sellers<\/Copy>/);
+  assert.match(entry,/>Note to merchant<\/Copy>/);
+  assert.match(sheet,/page==='remarks'\?'Note to merchant'/);
+  assert.match(sheet,/accessibilityLabel="Note to merchant" placeholder="Add a note for the merchant"/);
+  assert.doesNotMatch(sheet,/Note to sellers|note to sellers|note for the seller/);
   assert.match(entry,/\{note\?<Copy style=\{\[s\.accent,s\.savedNote\]\}>\{note\}<\/Copy>:null\}/);
   assert.doesNotMatch(entry,/No remarks|Order remarks|Add notes|s\.row/);
   assert.match(sheet,/notesLink:\{[^}]*alignItems:'flex-end'/);
@@ -3059,7 +3065,7 @@ test('WTX-TB-001 founder correction: right-aligned Note to sellers, italic note,
   assert.match(sheet,/savedNote:\{fontStyle:'italic',textAlign:'right'/);
   assert.match(sheet,/const openRemarks=\(\)=>\{setNoteDraft\(note\);setPage\('remarks'\);\}/);
   assert.match(sheet,/preview-purchase-notes-warning/);
-  assert.match(sheet,/Requests outside your order aren’t guaranteed, but the seller will do their best to accommodate them\./);
+  assert.match(sheet,/Requests outside your order aren’t guaranteed, but the merchant will do their best to accommodate them\./);
   assert.match(sheet,/setNote\(noteDraft\.trim\(\)\);setPage\('main'\)/);
   const close=sheet.slice(sheet.indexOf('const close=()=>'),sheet.indexOf('usePreviewOverlayBack(()=>'));
   assert.match(close,/if\(page==='remarks'\)\{Keyboard\.dismiss\(\);setPage\('main'\);return;\}/);
@@ -3082,6 +3088,6 @@ test('WTX-TB-001 founder correction: right-aligned Note to sellers, italic note,
   assert.match(shuffle,/onPress=\{\(\)=>setCandidate\(value=>value\+1\)\}/);
   assert.match(shuffle,/name="shuffle" size=\{14\}/);
   assert.match(shuffle,/>Shuffle<\/Copy>/);
-  assert.ok(sheet.indexOf(entry)<sheet.indexOf(shuffle),'Note to sellers precedes Shuffle');
+  assert.ok(sheet.indexOf(entry)<sheet.indexOf(shuffle),'Note to merchant precedes Shuffle');
   assert.match(sheet,/shuffleRow:\{[^}]*justifyContent:'flex-end'/);
 });
