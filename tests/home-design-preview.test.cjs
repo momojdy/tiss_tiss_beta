@@ -637,7 +637,7 @@ test('merchant info follows reviews, shows grounded demo data and keeps shop and
   assert.ok(review >= 0 && shop > review && details > shop,
     'Shop profile is visible directly after the reviews and before long detail media');
   for (const id of ['preview-shop-profile', 'preview-product-follow-shop', 'preview-shop-summary',
-    'preview-shop-delivery', 'preview-shop-service', 'preview-shop-visit', 'preview-shop-all-listings']) {
+    'preview-shop-item-quality', 'preview-shop-delivery', 'preview-shop-service', 'preview-shop-visit', 'preview-shop-all-listings']) {
     assert.ok(source.includes('testID="' + id + '"'), 'Missing shop interaction ' + id);
   }
   assert.match(source, /selectPreviewProducts\(\{sellerId: product\.sellerId\}\)/);
@@ -646,8 +646,10 @@ test('merchant info follows reviews, shows grounded demo data and keeps shop and
   assert.doesNotMatch(source, /Sample storefront|Shop information preview/);
   assert.match(source, /Avg\. item rating/);
   assert.match(source, /onPress=\{onToggleFollow\}/);
-  assert.match(source, /onPress=\{\(\) => setSheet\('delivery'\)\}/);
-  assert.match(source, /onPress=\{\(\) => setSheet\('support'\)\}/);
+  for(const id of ['preview-shop-item-quality','preview-shop-delivery','preview-shop-service']){
+    const metric=source.split('testID="'+id+'"')[1].split('</Pressable>')[0];
+    assert.match(metric,/onPress=\{\(\)=>actions\.onShopImpression\?\.\(product\.sellerId\)\}/);
+  }
   assert.match(journey, /following=\{model\.followedSellerIds\.includes\(product\.sellerId\)\}/);
   assert.match(journey, /onToggleFollow=\{\(\) => model\.toggleFollow\(product\.sellerId\)\}/);
   const sellers = [products[0], catalog.getPreviewSellerOffers(products[0].id)[1]];
@@ -2344,7 +2346,7 @@ test('recording-specific chat destinations and actions stay local', () => {
   for(const action of ['camera','album','orders','products','priceProtection','ticket','payment','files','location','contact']){
     assert.ok(chat.includes("page:'"+action+"'"),action);
   }
-  for(const screen of ['info','impression','rating','card','global','blacklist','shopOrders','shopMarketing','search']){
+  for(const screen of ['impression','card','media','sharedProducts','search']){
     assert.ok(settings.includes("case '"+screen+"'"),screen);
   }
   assert.match(chat,/pagingEnabled/);
@@ -2461,7 +2463,7 @@ test('seller chat header separates shop name, thin three sliders and non-floatin
   assert.match(chat,/onTitlePress=\{\(\)=>\{closeInputs\(\);onShop\(product\.sellerId\);\}\}/);
   assert.match(settings,/testID="preview-chat-open-shop"[\s\S]*?onPress=\{onTitlePress\}/);
   const sliders=chat.split('testID="preview-chat-info"')[1].split('</Pressable>')[0];
-  assert.match(sliders,/onPress=\{\(\)=>openPage\('info'\)\} onLongPress=\{\(\)=>openPage\('states'\)\}/);
+  assert.match(sliders,/onPress=\{\(\)=>\{hideKeyboard\(\);setSettingsMenu\(true\);\}\} onLongPress=\{\(\)=>openPage\('states'\)\}/);
   assert.match(sliders,/<Svg width=\{22\} height=\{22\} viewBox="0 0 24 24" fill="none"/);
   assert.match(sliders,/strokeWidth=\{1\.25\} strokeLinecap="round" strokeLinejoin="round"/);
   assert.match(sliders,/<Path d="M3 5h10m4 0h4M3 12h3m4 0h11M3 19h7m4 0h7"/);
@@ -2474,7 +2476,7 @@ test('seller chat header separates shop name, thin three sliders and non-floatin
   assert.match(settings,/headerDots:\{width:49,height:42,borderRadius:22,backgroundColor:'transparent',flexDirection:'row'/);
   assert.match(settings,/width:size,height:size,borderRadius:size\/2,backgroundColor:'#000'/);
   assert.match(chat,/onQuickMenu=\{openQuickMenu\}/);
-  assert.match(chat,/const openQuickMenu=\(\)=>\{closeInputs\(\);setQuickMenu\('menu'\);\}/);
+  assert.match(chat,/const openQuickMenu=\(\)=>\{closeInputs\(\);setSettingsMenu\(false\);setQuickMenu\('menu'\);\}/);
   assert.match(chat,/<PreviewChatQuickMenu page=\{quickMenu\}/);
   assert.doesNotMatch(chat+settings,/<FloatingQuickMenuButton|name="more-horizontal"|name="storefront-outline"|<ChatOverflowButton/);
   assert.match(menu,/primaryQuickActions\.map/);
@@ -2741,34 +2743,54 @@ test('preview conversations preserve rejected drafts and scope sent media and fr
   ],'me'),['accepted']);
 });
 
-test('both conversation families use the shared settings row, gallery and independent quick menu',()=>{
+test('both conversations use the black settings dropdown, gallery and independent quick menu',()=>{
   const main=fs.readFileSync(path.join(root,'src/screens/Main/mainMessagesScreen.tsx'),'utf8');
-  const preview=fs.readFileSync(path.join(directory,'PreviewSellerChatSettings.tsx'),'utf8');
+  const chat=fs.readFileSync(path.join(directory,'PreviewSellerChatScreen.tsx'),'utf8');
+  const settings=fs.readFileSync(path.join(directory,'PreviewSellerChatSettings.tsx'),'utf8');
   const gallery=fs.readFileSync(path.join(root,'src/shared/messaging/ConversationSettingsContent.tsx'),'utf8');
-  for(const screen of [main,preview]){
-    assert.match(screen,/<ConversationActionRow/);
-    assert.match(screen,/<ConversationGallery/);
-    assert.match(screen,/Clear chat history/);
-    assert.match(screen,/Block contact/);
-  }
+  const dropdown=fs.readFileSync(path.join(root,'src/shared/messaging/ConversationSettingsDropdown.tsx'),'utf8');
+  for(const screen of [main,chat])assert.match(screen,/<ConversationSettingsDropdown/);
+  for(const screen of [main,settings])assert.match(screen,/<ConversationGallery/);
+  assert.doesNotMatch(main+settings,/<ConversationActionRow|conversation-bottom-settings/);
+  assert.doesNotMatch(settings,/case 'info':|case 'rating':|case 'global':|Choose which types of messages to receive/);
+  for(const label of ['Shared products','Shared media','Pin conversation','Mute conversation','Clear chat history','Block contact','Add to blacklist'])assert.ok(dropdown.includes(label),label);
+  assert.ok(dropdown.indexOf("key:'clear'")<dropdown.indexOf("key:'block'"));
+  assert.match(dropdown,/strokeWidth=\{1\.25\}/);
+  assert.match(dropdown,/fontWeight:'400'/);
   assert.match(main,/scopedConversationMessages/);
   assert.match(main,/main-conversation-quick-menu/);
   assert.match(main,/canShareConversationText/);
   for(const label of ['Photos','Videos','Files','Links'])assert.ok(gallery.includes(label),label);
 });
 
-
-test('destructive conversation settings stay last and seller rating and presence share one row',()=>{
+test('seller rating and online status share one row without a performance shortcut',()=>{
   const settings=fs.readFileSync(path.join(directory,'PreviewSellerChatSettings.tsx'),'utf8');
   const chat=fs.readFileSync(path.join(directory,'PreviewSellerChatScreen.tsx'),'utf8');
-  const main=fs.readFileSync(path.join(root,'src/screens/Main/mainMessagesScreen.tsx'),'utf8');
-  const info=settings.split("case 'info':")[1].split("case 'impression':")[0];
-  assert.ok(info.indexOf('Manage all shop customer-service messages')<info.indexOf('conversation-bottom-settings'));
-  assert.match(info,/conversation-bottom-settings[\s\S]*?Clear chat history[\s\S]*?Block contact[\s\S]*?<\/Section><\/View><\/>;break;/);
-  assert.match(settings,/bottomSettings:\{marginTop:'auto'/);
-  assert.match(main,/conversation-bottom-settings" style=\{\{marginTop:'auto'/);
   assert.match(settings,/shopSubtitle:\{flexDirection:'row',alignItems:'center',flexWrap:'nowrap'/);
   assert.match(settings,/<ChatStars rating=\{rating\} compact=\{compact\}/);
   assert.match(settings,/<ConversationPresence online=\{online\} label=\{label\} preview showPreviewLabel=\{false\}/);
   assert.match(chat,/subtitle=\{<ShopConversationSubtitle rating=\{rating\}/);
+  assert.doesNotMatch(chat+settings,/preview-chat-impression|onImpression/);
+});
+
+test('shop performance is reached only through product-page shop metrics and retains the source route',()=>{
+  const journey=fs.readFileSync(path.join(directory,'HomePreviewJourney.tsx'),'utf8');
+  const storefront=fs.readFileSync(path.join(directory,'PreviewStorefrontScreen.tsx'),'utf8');
+  const product=fs.readFileSync(path.join(directory,'PreviewProductScreen.tsx'),'utf8');
+  assert.equal((product.match(/actions\.onShopImpression\?\.\(product\.sellerId\)/g)||[]).length,3);
+  assert.match(journey,/case 'shopImpression':/);
+  assert.match(journey,/actions=\{\{\.\.\.actions,onShopImpression:model\.openShopImpression\}\}/);
+  assert.doesNotMatch(storefront,/onImpression|onShopImpression|preview-store-impression/);
+  const host=controllerHarness();let model=host.render();
+  const item=products[0];
+  model.openProduct(item.id);model=host.render();
+  const source=model.routes.at(-1);
+  model.openShopImpression(item.sellerId);model=host.render();
+  assert.equal(model.routes.at(-1).type,'shopImpression');
+  assert.equal(model.routes.at(-1).sellerId,item.sellerId);
+  assert.equal(model.routes.at(-2).key,source.key);
+  model.pop();model=host.render();
+  assert.equal(model.routes.at(-1).key,source.key);
+  model.openShopImpression('unknown-seller');model=host.render();
+  assert.equal(model.routes.at(-1).key,source.key);
 });
