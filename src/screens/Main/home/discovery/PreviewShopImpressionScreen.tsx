@@ -6,7 +6,7 @@ import {usePreviewOverlayBack} from './PreviewNavigationContext';
 import type {PreviewProduct} from './previewTypes';
 import type {PreviewChatSession} from './previewSellerChatModel';
 
-/** One seller-scoped performance destination, shared by the product, shop and chat. */
+/** One seller-scoped performance destination, entered only through the product shop metrics. */
 export function PreviewShopImpressionScreen({product,session,following,onBack,onProduct,onHome,onSaved,onMessage}:{
  product:PreviewProduct;session:PreviewChatSession;following:boolean;
  onBack:()=>void;onProduct:(id:string)=>void;onHome:()=>void;onSaved:()=>void;onMessage:(sellerId:string)=>void;
