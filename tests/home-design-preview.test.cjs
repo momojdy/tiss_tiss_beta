@@ -2756,3 +2756,19 @@ test('both conversation families use the shared settings row, gallery and indepe
   assert.match(main,/canShareConversationText/);
   for(const label of ['Photos','Videos','Files','Links'])assert.ok(gallery.includes(label),label);
 });
+
+
+test('destructive conversation settings stay last and seller rating and presence share one row',()=>{
+  const settings=fs.readFileSync(path.join(directory,'PreviewSellerChatSettings.tsx'),'utf8');
+  const chat=fs.readFileSync(path.join(directory,'PreviewSellerChatScreen.tsx'),'utf8');
+  const main=fs.readFileSync(path.join(root,'src/screens/Main/mainMessagesScreen.tsx'),'utf8');
+  const info=settings.split("case 'info':")[1].split("case 'impression':")[0];
+  assert.ok(info.indexOf('Manage all shop customer-service messages')<info.indexOf('conversation-bottom-settings'));
+  assert.match(info,/conversation-bottom-settings[\s\S]*?Clear chat history[\s\S]*?Block contact[\s\S]*?<\/Section><\/View><\/>;break;/);
+  assert.match(settings,/bottomSettings:\{marginTop:'auto'/);
+  assert.match(main,/conversation-bottom-settings" style=\{\{marginTop:'auto'/);
+  assert.match(settings,/shopSubtitle:\{flexDirection:'row',alignItems:'center',flexWrap:'nowrap'/);
+  assert.match(settings,/<ChatStars rating=\{rating\} compact=\{compact\}/);
+  assert.match(settings,/<ConversationPresence online=\{online\} label=\{label\} preview showPreviewLabel=\{false\}/);
+  assert.match(chat,/subtitle=\{<ShopConversationSubtitle rating=\{rating\}/);
+});
