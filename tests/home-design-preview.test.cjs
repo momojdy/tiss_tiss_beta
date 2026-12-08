@@ -2936,3 +2936,29 @@ test('WTX-TB-001 previously approved General surfaces remain locked at the pre-p
     assert.equal(actual,expected,'Protected design changed without explicit baseline review: '+file);
   }
 });
+
+
+test('WTX-TB-001 founder correction: Pay for Me follows approved Wantiss full-page header and light styling',()=>{
+  const sheet=fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'),'utf8');
+  const community=fs.readFileSync(path.join(directory,'PreviewReviewCommunity.tsx'),'utf8');
+  assert.doesNotMatch(sheet,/Buyer protection/);
+  assert.match(sheet,/cartOnly&&s\.cartTopLine/);
+  assert.match(sheet,/cartTopLine:\{justifyContent:'flex-end'\}/);
+  const friend=sheet.slice(sheet.indexOf('const friendView='),sheet.indexOf('<View style={s.friendAmount}>'));
+  assert.doesNotMatch(friend,/paddingTop:insets\.top/);
+  assert.match(friend,/testID="preview-purchase-friend-header" style=\{s\.friendHeader\}/);
+  assert.match(friend,/strokeWidth=\{1\.4\}[^>]*><Path d="m15 5-7 7 7 7"/);
+  assert.match(friend,/style=\{\[s\.friendHeaderTitle,s\.grow\]\}/);
+  assert.match(friend,/QUICK_MENU_DOT_SIZES\.map/);
+  for(const [newName,oldName] of [['friendHeader','header'],['friendBack','headerBack'],['friendHeaderTitle','headerTitle']]){
+    const style=(source,name)=>source.match(new RegExp('\\b'+name+':\\{([^}]*)\\}'))?.[1];
+    assert.ok(style(community,oldName),oldName);
+    assert.equal(style(sheet,newName),style(community,oldName),newName);
+  }
+  assert.match(sheet,/name=\{value==='friend'\?'hug':'wallet'\}/);
+  assert.match(sheet,/hug:'M7\.6 8\.8[\s\S]*?M16\.4 8\.8/);
+  assert.doesNotMatch(sheet.match(/request:\{[^}]*\}/)?.[0]??'',/borderWidth|borderColor/);
+  assert.match(sheet,/requestPrepared:\{backgroundColor:'#F8F5F7'\}/);
+  assert.match(sheet,/recipient:\{[^}]*borderBottomWidth:0\.5,borderBottomColor:'#F6F0F3'/);
+  assert.match(sheet,/shareRow:\{[^}]*borderTopWidth:0\.5,borderTopColor:'#F6F0F3'/);
+});
