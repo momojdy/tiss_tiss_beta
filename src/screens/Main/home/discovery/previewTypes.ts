@@ -31,7 +31,7 @@ export type PreviewProduct = Readonly<{
 }>;
 
 export type PreviewSelection = { options: Record<string, string>; quantity: number; mediaIndex: number };
-export type PreviewCartLine = { key: string; productId: string; options: Record<string, string>; quantity: number; pricing?: 'recording' };
+export type PreviewCartLine = { key: string; productId: string; options: Record<string, string>; quantity: number; pricing?: 'recording'; availability?: 'available' | 'lowStock' | 'delisted' | 'variantUnavailable' | 'merchantClosed' };
 export type PreviewSort = 'recommended' | 'priceLow' | 'priceHigh' | 'rating';
 export type PreviewFeedFilters = Partial<Record<HomeChannelId, { category: string; sort: PreviewSort }>>;
 export type PreviewAddress = { name: string; phone: string; line: string; city: string };
@@ -42,7 +42,7 @@ export type PreviewRoute =
   | { key: string; type: 'search'; query: string }
   | { key: string; type: 'cart' }
   | { key: string; type: 'purchase'; productId: string; selection: PreviewSelection; intent?: 'cart' | 'buy'; draftKey?: string }
-  | { key: string; type: 'checkout'; lines: PreviewCartLine[] }
+  | { key: string; type: 'checkout'; lines: PreviewCartLine[]; couponIds?: string[] }
   | { key: string; type: 'shopImpression'; sellerId: string }
   | { key: string; type: 'chat'; productId: string; context?: 'product' | 'shop' }
   | { key: string; type: 'live'; productId: string }
