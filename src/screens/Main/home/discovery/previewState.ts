@@ -12,12 +12,28 @@ export function previewCartKey(productId: string, options: Record<string, string
   return JSON.stringify([productId, Object.entries(options).sort(([a], [b]) => a.localeCompare(b))]);
 }
 
-export function addPreviewCartLine(lines: readonly PreviewCartLine[], product: PreviewProduct, input: PreviewSelection): PreviewCartLine[] {
+/** Deterministic design-only quotation. No real promotion or price authority. */
+export function previewPurchaseUnitCents(product: PreviewProduct, options: Record<string, string>): number {
+  const base = Math.round(product.price * 100);
+  return base + product.options.reduce((sum, option) => {
+    const index = option.values.indexOf(options[option.id]);
+    return sum + (/size|pack|capacity|length/i.test(option.label) && index > 0 ? Math.round(base * .15 * index) : 0);
+  }, 0);
+}
+export function previewPurchaseLineCents(product: PreviewProduct, options: Record<string,string>, quantity: number): number {
+  const before = previewPurchaseUnitCents(product, options) * quantity;
+  return before - (quantity >= 2 ? Math.round(before * .05) : 0);
+}
+export function previewCartLineCents(product: PreviewProduct, line: PreviewCartLine): number {
+  return line.pricing === 'recording' ? previewPurchaseLineCents(product, line.options, line.quantity) : Math.round(product.price * 100) * line.quantity;
+}
+
+export function addPreviewCartLine(lines: readonly PreviewCartLine[], product: PreviewProduct, input: PreviewSelection, pricing?: PreviewCartLine['pricing']): PreviewCartLine[] {
   const selection = normalizePreviewSelection(product, input);
   const key = previewCartKey(product.id, selection.options);
   const found = lines.find(line => line.key === key);
-  if (found) return lines.map(line => line.key === key ? { ...line, quantity: Math.min(99, line.quantity + selection.quantity) } : line);
-  return [...lines, { key, productId: product.id, options: selection.options, quantity: selection.quantity }];
+  if (found) return lines.map(line => line.key === key ? { ...line, quantity: Math.min(99, line.quantity + selection.quantity), ...(pricing ? {pricing} : {}) } : line);
+  return [...lines, { key, productId: product.id, options: selection.options, quantity: selection.quantity, ...(pricing ? {pricing} : {}) }];
 }
 
 export function changePreviewQuantity(lines: readonly PreviewCartLine[], key: string, quantity: number): PreviewCartLine[] {
