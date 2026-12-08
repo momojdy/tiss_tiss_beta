@@ -919,3 +919,8 @@ Founder correction supersedes the previous left-aligned Add notes rule. Keep a r
 ### 2026-12-09 — WTX-TB-001: merchant note terminology and alternate payment icon
 
 Founder correction: rename Note to sellers to Note to merchant throughout the purchase preview, including the action, editor title, input hint, accessibility labels and request guidance. Preserve the right-aligned pen action above Shuffle, colored italic saved notes, draft/confirm semantics and keyboard-safe fixed footer. Other payment methods uses a distinct thin 1.25-stroke rounded payment-card SVG at the existing 19-unit icon size and Wantiss accent; Wallet retains its wallet icon and friend payment retains its embrace icon. Keep the single trailing chevron, no radio, and unchanged payment navigation and selection logic. Scoped to PreviewPurchasePreparation.tsx and targeted regression checks; no unrelated redesign, backend, dependencies or deployment. Native visual acceptance remains outstanding.
+
+
+### 2026-12-09 — WTX-TB-001: soft italic merchant notes
+
+Founder correction: saved Note to merchant content uses the actual regular-weight Inter italic face from the already installed Inter package (loaded locally with a system italic fallback), existing accent text color, and a subtle Wantiss blush background with 5dp corners and compact 8×5dp padding. No outline, shadow, extra card heading or change to the right-aligned pen action above Shuffle. The tint appears only when a note has been confirmed, supports wrapping, and remains tappable for editing. Preserve note editor layout, keyboard handling, prior checkout behavior and all protected screens. No new dependencies, backend changes or deployment. Native visual acceptance remains pending.
