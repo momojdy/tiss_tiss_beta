@@ -1,8 +1,10 @@
 import type {PreviewSelection} from './previewTypes';
+import {findSampleWantissFriend,type ConversationContact} from '../../../../shared/messaging/conversationContacts';
 /** Local, fictional commerce-message state. No storage, networking or real commerce. */
 export type ChatCategory = 'orders' | 'marketing';
 export type PreviewChatMessage =
   | {id: number; kind: 'text' | 'sample' | 'recalled'; from: 'buyer' | 'seller'; text: string}
+  | {id:number;kind:'contact';from:'buyer';text:string;contact:ConversationContact}
   | {id: number; kind: 'product'; from: 'buyer'; productId: string; selection?: PreviewSelection};
 export type PreviewShopRating = {afterMessageId:number; requestedAt:number; value:1|2|3|4|5|null};
 export type PreviewChatThread = {
@@ -30,6 +32,7 @@ export type PreviewChatAction =
   | {type: 'draft'; value: string}
   | {type: 'sendText' | 'sendSample'; value: string; now: number}
   | {type: 'sendProduct'; productId: string; selection?: PreviewSelection; now: number}
+  | {type:'sendContact';contactId:string;now:number}
   | {type: 'recall'; id:number}
   | {type: 'toggle'; key: 'pinned' | 'muted' | 'blocked' | ChatCategory}
   | {type: 'requestShopRating'; now:number}
@@ -79,6 +82,10 @@ export function reducePreviewChatThread(thread: PreviewChatThread, action: Previ
   if (action.type === 'sendProduct') {
     if (!action.productId) return thread;
     message = {id, kind: 'product', from: 'buyer', productId: action.productId,...(action.selection?{selection:{...action.selection,options:{...action.selection.options}}}:{})};
+  } else if(action.type==='sendContact') {
+    const friend=findSampleWantissFriend(action.contactId);
+    if(!friend)return thread;
+    message={id,kind:'contact',from:'buyer',text:'Wantiss contact · '+friend.name,contact:{...friend}};
   } else {
     const text = action.value.trim().slice(0, 400);
     if (!text || (action.type === 'sendText' && thread.draft.trim() !== text)) return thread;
