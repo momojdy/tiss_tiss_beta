@@ -3045,28 +3045,43 @@ test('WTX-TB-001 multi-variant purchase renders stable grouped rows and uses tho
 });
 
 
-test('WTX-TB-001 founder correction: compact notes link, saved italic note, subtle guidance and standalone shuffle',()=>{
+test('WTX-TB-001 founder correction: right-aligned Note to sellers, italic note, keyboard-safe confirm and standalone shuffle',()=>{
   const sheet=fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'),'utf8');
   const entry=sheet.match(/<Pressable[^>]*testID="preview-purchase-note"[\s\S]*?<\/Pressable>/)?.[0];
   assert.ok(entry);
   assert.match(entry,/onPress=\{openRemarks\}/);
-  assert.match(entry,/\[s\.accent,note\?s\.savedNote:undefined\]/);
-  assert.match(entry,/\{note\|\|'Add notes'\}/);
-  assert.doesNotMatch(entry,/<Icon|No remarks|Order remarks|s\.row/);
-  assert.match(sheet,/notesLink:\{[^}]*alignItems:'flex-start'/);
-  assert.match(sheet,/savedNote:\{fontStyle:'italic'/);
+  assert.match(entry,/<Icon name="edit" size=\{14\} color=\{colors\.accent\}/);
+  assert.match(entry,/>Note to sellers<\/Copy>/);
+  assert.match(entry,/\{note\?<Copy style=\{\[s\.accent,s\.savedNote\]\}>\{note\}<\/Copy>:null\}/);
+  assert.doesNotMatch(entry,/No remarks|Order remarks|Add notes|s\.row/);
+  assert.match(sheet,/notesLink:\{[^}]*alignItems:'flex-end'/);
+  assert.match(sheet,/notesAction:\{[^}]*justifyContent:'flex-end'/);
+  assert.match(sheet,/savedNote:\{fontStyle:'italic',textAlign:'right'/);
   assert.match(sheet,/const openRemarks=\(\)=>\{setNoteDraft\(note\);setPage\('remarks'\);\}/);
   assert.match(sheet,/preview-purchase-notes-warning/);
   assert.match(sheet,/Requests outside your order aren’t guaranteed, but the seller will do their best to accommodate them\./);
   assert.match(sheet,/setNote\(noteDraft\.trim\(\)\);setPage\('main'\)/);
   const close=sheet.slice(sheet.indexOf('const close=()=>'),sheet.indexOf('usePreviewOverlayBack(()=>'));
+  assert.match(close,/if\(page==='remarks'\)\{Keyboard\.dismiss\(\);setPage\('main'\);return;\}/);
   assert.doesNotMatch(close,/setNote\(/);
   assert.match(sheet,/maxLength=\{200\}/);
+  assert.match(sheet,/enabled=\{page!=='remarks'\}/);
+  assert.match(sheet,/behavior=\{page==='remarks'\?\(Platform\.OS==='web'\?undefined:'height'\)/);
+  assert.match(sheet,/remarksSheet:\{height:'auto',maxHeight:'100%',flexShrink:1\}/);
+  assert.match(sheet,/notesBody:\{flexGrow:0,flexShrink:1,minHeight:0\}/);
+  assert.match(sheet,/notesFooter:\{flexShrink:0,/);
+  const noteScroll=sheet.match(/<ScrollView testID="preview-purchase-notes-scroll"[\s\S]*?<\/ScrollView>/)?.[0];
+  assert.ok(noteScroll);
+  assert.match(noteScroll,/keyboardShouldPersistTaps="handled"/);
+  assert.match(noteScroll,/preview-purchase-remark-draft/);
+  assert.doesNotMatch(noteScroll,/preview-purchase-notes-confirm/);
+  assert.match(sheet,/<\/ScrollView>\s*<View style=\{s\.notesFooter\}><Button testID="preview-purchase-notes-confirm" label="Confirm"/);
   assert.doesNotMatch(sheet,/Add something extra|>Change<\/Copy>/);
   const shuffle=sheet.match(/<Pressable testID="preview-purchase-shuffle"[\s\S]*?<\/Pressable>/)?.[0];
   assert.ok(shuffle);
   assert.match(shuffle,/onPress=\{\(\)=>setCandidate\(value=>value\+1\)\}/);
   assert.match(shuffle,/name="shuffle" size=\{14\}/);
   assert.match(shuffle,/>Shuffle<\/Copy>/);
+  assert.ok(sheet.indexOf(entry)<sheet.indexOf(shuffle),'Note to sellers precedes Shuffle');
   assert.match(sheet,/shuffleRow:\{[^}]*justifyContent:'flex-end'/);
 });
