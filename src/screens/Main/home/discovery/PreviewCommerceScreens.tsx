@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getPreviewProduct } from './previewCatalog';
+import { previewCartLineCents } from './previewState';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
 import { colors, PreviewEmpty, PreviewHeader, PreviewImage } from './PreviewPrimitives';
 import { formatPreviewPrice, type PreviewAddress, type PreviewCartLine, type PreviewProduct, type PreviewSelection } from './previewTypes';
@@ -38,7 +39,7 @@ function lineOptions(line: PreviewCartLine, product: PreviewProduct): string {
 }
 
 function subtotalFor(lines: readonly ResolvedLine[]): number {
-  return Math.round(lines.reduce((total, { product, quantity }) => total + product.price * quantity, 0) * 100) / 100;
+  return lines.reduce((total, { product, line, quantity }) => total + previewCartLineCents(product, {...line, quantity}), 0) / 100;
 }
 
 function validateAddress(address: PreviewAddress): AddressErrors {
@@ -95,7 +96,7 @@ export function PreviewCartScreen({ lines, onQuantity, onRemove, onCheckout, onP
                     <Text style={s.productTitle} numberOfLines={2}>{product.title}</Text>
                   </Pressable>
                   {!!lineOptions(line, product) && <Text style={s.optionsText} numberOfLines={2}>{lineOptions(line, product)}</Text>}
-                  <Text style={s.itemPrice}>{formatPreviewPrice(product.price)}</Text>
+                  <Text style={s.itemPrice}>{formatPreviewPrice(previewCartLineCents(product, {...line, quantity: itemQuantity}) / (100 * itemQuantity))}</Text>
                   <View style={s.cartControls}>
                     <View style={s.stepper}>
                       <Pressable
@@ -301,8 +302,8 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
                   <View style={s.flex}>
                     <Text style={s.checkoutItemTitle} numberOfLines={2}>{product.title}</Text>
                     {!!lineOptions(line, product) && <Text style={s.optionsText}>{lineOptions(line, product)}</Text>}
-                    <Text style={s.checkoutItemQuantity}>Qty {itemQuantity} · {formatPreviewPrice(product.price)} each</Text>
-                    <Text style={s.checkoutItemTotal}>{formatPreviewPrice(product.price * itemQuantity)}</Text>
+                    <Text style={s.checkoutItemQuantity}>Qty {itemQuantity} · {formatPreviewPrice(previewCartLineCents(product, {...line, quantity: itemQuantity}) / (100 * itemQuantity))} each</Text>
+                    <Text style={s.checkoutItemTotal}>{formatPreviewPrice(previewCartLineCents(product, {...line, quantity: itemQuantity}) / 100)}</Text>
                   </View>
                 </View>
               ))}
