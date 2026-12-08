@@ -359,7 +359,15 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
     const next = [...sectionTabs].reverse().find(section => sectionOffsets.current[section.id] <= y)?.id || 'product';
     if (next !== activeSection) setActiveSection(next);
   };
-  const openOptions = (intent: SelectionIntent) => { setSelectionIntent(intent); setSheet('options'); };
+  const openOptions = (intent: SelectionIntent) => {
+    // WTX-TB-001: purchase routes own their drafts; leave the approved detail
+    // layout, gallery and ordinary option-picker unchanged.
+    if (intent === 'buy') { setSheet(null); actions.onBuy(product.id, selectionRef.current); return; }
+    if (intent === 'add' && actions.onConfigureCart) {
+      setSheet(null); actions.onConfigureCart(product.id, selectionRef.current); return;
+    }
+    setSelectionIntent(intent); setSheet('options');
+  };
   const confirmSelection = () => {
     setSheet(null);
     if (selectionIntent === 'buy') actions.onBuy(product.id, selectionRef.current);
