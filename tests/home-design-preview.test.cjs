@@ -810,7 +810,7 @@ test('preview implementation has no network, persistent account storage, or comm
   assert.doesNotMatch(media, /onSelectionChange|\.buy\(|\.add\(/);
 });
 
-function controllerHarness(initialScope = 'account-a:PH') {
+function controllerHarness(initialScope = 'account-a:PH', getShopMessaging=()=>undefined) {
   const slots = [];
   let cursor = 0, pending = [], changed = false, scope = initialScope;
   const react = {
@@ -826,7 +826,7 @@ function controllerHarness(initialScope = 'account-a:PH') {
   };
   const mod = {exports: {}};
   const code = ts.transpileModule(fs.readFileSync(path.join(directory, 'useHomeDesignPreview.ts'), 'utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
-  new Function('require', 'module', 'exports', '__DEV__', code)(request => request === 'react' ? react : load(request.slice(2)), mod, mod.exports, true);
+  new Function('require', 'module', 'exports', '__DEV__', code)(request => request === 'react' ? react : request === './PreviewShopMessagingContext' ? {usePreviewShopMessaging:getShopMessaging} : load(request.slice(2)), mod, mod.exports, true);
   return {render(nextScope = scope) {
     scope = nextScope;
     let model;
@@ -2793,4 +2793,61 @@ test('shop performance is reached only through product-page shop metrics and ret
   assert.equal(model.routes.at(-1).key,source.key);
   model.openShopImpression('unknown-seller');model=host.render();
   assert.equal(model.routes.at(-1).key,source.key);
+});
+
+
+test('centralized shop message settings share preview state across Home remounts, preserve category overrides and isolate account/market scope',()=>{
+ const m=load('previewSellerChatModel'),prefs=load('previewShopNotificationPreferences');
+ const scope='account-a:PH',id=products[0].sellerId,other=products.find(item=>item.sellerId!==id).sellerId;
+ let shared=prefs.createScopedPreviewShopMessaging(scope);
+ const dispatch=action=>{shared=prefs.reduceScopedPreviewShopMessaging(shared,scope,action);};
+ const bridge=()=>({session:shared.session,dispatch});
+ let host=controllerHarness(scope,bridge),model=host.render();
+ model.updateChat(id,{type:'draft',value:'Hello shop'});model=host.render();
+ model.updateChat(id,{type:'sendText',value:'Hello shop',now:1000});model=host.render();
+ // The Me screen uses the exact same dispatcher, independently of Home mounting.
+ dispatch({type:'global',action:{type:'toggle',key:'receiveInApp'}});
+ dispatch({type:'global',action:{type:'toggle',key:'orders'}});
+ dispatch({type:'seller',sellerId:id,action:{type:'toggle',key:'marketing'}});
+ dispatch({type:'seller',sellerId:id,action:{type:'toggle',key:'blocked'}});
+ assert.deepEqual(m.previewBlockedSellers(shared.session),[id]);
+ assert.equal(m.previewCategoryEnabled(shared.session,other,'orders'),false);
+ assert.equal(m.getPreviewChatThread(shared.session,id).marketing,false);
+ host=controllerHarness(scope,bridge);model=host.render();
+ assert.equal(model.chatSession.receiveInApp,false);
+ assert.equal(model.chatSession.orders,false);
+ assert.equal(m.getPreviewChatThread(model.chatSession,id).blocked,true);
+ assert.equal(m.getPreviewChatThread(model.chatSession,id).messages.length,1);
+ dispatch({type:'seller',sellerId:id,action:{type:'toggle',key:'blocked'}});
+ dispatch({type:'global',action:{type:'toggle',key:'receiveInApp'}});
+ dispatch({type:'global',action:{type:'toggle',key:'orders'}});
+ assert.equal(m.previewCategoryEnabled(shared.session,id,'marketing'),false);
+ assert.equal(m.previewCategoryEnabled(shared.session,other,'marketing'),true);
+ model=host.render();model.toggleEnabled();model=host.render();
+ assert.equal(m.getPreviewChatThread(model.chatSession,id).messages.length,0);
+ assert.equal(m.getPreviewChatThread(model.chatSession,id).marketing,false);
+ const fresh=prefs.effectivePreviewShopMessaging(shared,'account-b:HT');
+ assert.equal(m.getPreviewChatThread(fresh,id).marketing,true);
+ assert.deepEqual(fresh.threads,{});
+ const next=prefs.createScopedPreviewShopMessaging('account-b:HT');
+ assert.equal(prefs.reduceScopedPreviewShopMessaging(next,scope,{type:'global',action:{type:'toggle',key:'orders'}}),next);
+});
+
+test('shop message management is accessible in Me Notifications only and stays design-only',()=>{
+ const detail=fs.readFileSync(path.join(root,'src/screens/Main/mainSettingsDetailScreen.tsx'),'utf8');
+ const screen=fs.readFileSync(path.join(directory,'PreviewShopMessageSettings.tsx'),'utf8');
+ const app=fs.readFileSync(path.join(root,'App.tsx'),'utf8');
+ const chat=fs.readFileSync(path.join(directory,'PreviewSellerChatScreen.tsx'),'utf8');
+ const settings=fs.readFileSync(path.join(directory,'PreviewSellerChatSettings.tsx'),'utf8');
+ assert.match(detail,/testID="settings-shop-messages"/);
+ assert.match(detail,/screen==='notifications'&&shopMessagesOpen/);
+ assert.match(detail,/<PreviewShopMessageSettings bridge=\{shopMessaging\}/);
+ for(const id of ['shop-messages-receive','shop-messages-orders','shop-messages-marketing','shop-messages-manage-orders','shop-messages-manage-marketing','shop-messages-blacklist'])assert.ok(screen.includes(id),id);
+ assert.match(screen,/previewCategoryEnabled/);
+ assert.match(screen,/previewBlockedSellers/);
+ assert.match(screen,/Design preview · Local preferences only/);
+ assert.doesNotMatch(screen,/\bsupabase\s*\.|\bAsyncStorage\b|\bfetch\s*\(/);
+ assert.doesNotMatch(chat+settings,/shop-messages-manage|preview-chat-global-orders|preview-chat-global-marketing|Manage all shop customer-service messages/);
+ assert.match(app,/<PreviewShopMessagingContext.Provider value=\{shopMessagingScope\?shopMessaging:undefined\}><HomeScreen/);
+ assert.match(app,/<SettingsDetailScreen shopMessaging=\{shopMessagingScope\?shopMessaging:undefined\}/);
 });
