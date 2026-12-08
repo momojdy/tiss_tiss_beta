@@ -7,7 +7,9 @@ import { PREVIEW_PRODUCTS, getPreviewProduct, selectPreviewProducts } from './pr
 import { PreviewProductScreen } from './PreviewProductScreen';
 import { PreviewCatalogScreen, PreviewSearchScreen } from './PreviewBrowseScreens';
 import { PreviewStorefrontScreen } from './PreviewStorefrontScreen';
-import { PreviewCartScreen, PreviewCheckoutScreen } from './PreviewCommerceScreens';
+import { PreviewCheckoutScreen } from './PreviewCommerceScreens';
+import {PreviewCartWorkspaceScreen} from './PreviewCartWorkspaceScreen';
+import {PreviewCartCheckoutScreen} from './PreviewCartCheckoutScreen';
 import {PreviewPurchasePreparation} from './PreviewPurchasePreparation';
 import { PreviewDiscoveryScreen, PreviewLiveScreen, PreviewStoryScreen } from './PreviewMediaScreens';
 import {PreviewSellerChatScreen} from './PreviewSellerChatScreen';
@@ -37,7 +39,8 @@ function PreviewToast({ model }: { model: HomeDesignPreviewModel }) {
   return <View pointerEvents="none" style={[s.toast, { top: insets.top + 54 }]}><Text accessibilityLiveRegion="polite" style={s.toastText}>{model.toast}</Text></View>;
 }
 
-function Scene({ route, active, model }: { route: PreviewRoute; active: boolean; model: HomeDesignPreviewModel }) {
+type CartHost={onMessages?:()=>void;onMe?:()=>void};
+function Scene({ route, active, model, cartHost }: { route: PreviewRoute; active: boolean; model: HomeDesignPreviewModel; cartHost?:CartHost }) {
   const {registerBack: registerRouteBack} = model;
   const registerBack = useCallback((handler: () => boolean) => registerRouteBack(route.key, handler), [registerRouteBack, route.key]);
   const actions = { onBack: model.pop, onSearch: model.search, onProduct: model.openProduct, onShop: model.openShop, onShopProducts: model.openShopProducts, onGroupProduct: model.openGroupProduct, onCompareOffers: model.compareOffers, onMessage: model.openChat, onExitHome: model.close, onLive: model.openLive, onToggleFavorite: model.toggleFavorite, onCart: model.openCart, onSaved: model.openSavedProducts, onConfigureCart: model.configureCart, onAddToCart: model.add, onBuy: model.buy };
@@ -53,14 +56,14 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
         initialFocus={route.initialFocus} actions={{...actions,onShopImpression:model.openShopImpression}} active={active} />;
       break;
     }
-    case 'search': content = <PreviewSearchScreen initialQuery={route.query} history={model.history} onSearch={model.searchResults} onBack={model.pop} />; break;
+    case 'search': content = <PreviewSearchScreen initialQuery={route.query} history={model.history} onSearch={model.searchResults} onBack={model.pop} fromCart={route.fromCart} />; break;
     case 'catalog': content = route.sellerId ? <PreviewStorefrontScreen sellerId={route.sellerId} initialPane={route.shopPane} active={active} favorites={model.favorites}
       following={model.followedSellerIds.includes(route.sellerId)} onToggleFollow={() => model.toggleFollow(route.sellerId!)}
       cartCount={model.cartCount} onBack={model.pop} onProduct={model.openProduct} onToggleFavorite={model.toggleFavorite}
       onCart={model.openCart} onMessage={model.openShopChat} onExitHome={model.close} onAddToCart={model.add} selectionFor={model.selectionFor} />
       : <PreviewCatalogScreen title={route.title} category={route.category} query={route.query} favorites={model.favorites}
       onProduct={model.compareOffers} onToggleFavorite={model.toggleFavorite} onBack={model.pop} />; break;
-    case 'cart': content = <PreviewCartScreen lines={model.cart} onQuantity={model.quantity} onRemove={model.remove} onCheckout={model.checkout} onProduct={model.openProduct} onBack={model.pop} />; break;
+    case 'cart': content = <PreviewCartWorkspaceScreen model={model} host={cartHost}/>; break;
     case 'purchase': {
       const product = getPreviewProduct(route.productId);
       if (product) content = <PreviewPurchasePreparation product={product} selection={route.selection}
@@ -70,7 +73,7 @@ function Scene({ route, active, model }: { route: PreviewRoute; active: boolean;
         onContinue={selected => route.intent==='cart' ? model.commitConfiguredCart(product.id, selected) : model.confirmPurchase(product.id, selected)}/>;
       break;
     }
-    case 'checkout': content = <PreviewCheckoutScreen lines={route.lines} delivery={model.deliveryFor(route.lines[0]?.productId ?? '')}
+    case 'checkout': content = route.couponIds!==undefined ? <PreviewCartCheckoutScreen route={{lines:route.lines,couponIds:route.couponIds}} model={model}/> : <PreviewCheckoutScreen lines={route.lines} delivery={model.deliveryFor(route.lines[0]?.productId ?? '')}
       onDelivery={value => {const id=route.lines[0]?.productId; if(id) model.confirmDelivery(id,value);}}
       onBack={model.pop} onFinish={model.finish} />; break;
     case 'discovery': content = <PreviewDiscoveryScreen initialProductId={route.productId} mode={route.mode ?? 'showcase'} screenActive={active} favorites={model.favorites} followedSellerIds={model.followedSellerIds}
@@ -154,7 +157,7 @@ function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {
   </KeyboardAvoidingView>;
 }
 
-export function HomePreviewJourney({ model }: { model: HomeDesignPreviewModel }) {
+export function HomePreviewJourney({ model, cartHost }: { model: HomeDesignPreviewModel; cartHost?:CartHost }) {
   const [reducedMotion, setReducedMotion] = useState(false);
   useEffect(() => {
     let active = true;
@@ -170,7 +173,7 @@ export function HomePreviewJourney({ model }: { model: HomeDesignPreviewModel })
     </Modal>
     <Modal visible={open} animationType={reducedMotion ? 'none' : 'slide'} presentationStyle="fullScreen" statusBarTranslucent onRequestClose={model.back}>
       <View style={s.stage} testID="home-preview-journey">
-        {model.routes.map((route, index) => <Scene key={route.key} route={route} active={index === model.routes.length - 1} model={model} />)}
+        {model.routes.map((route, index) => <Scene key={route.key} route={route} active={index === model.routes.length - 1} model={model} cartHost={cartHost} />)}
         <PreviewToast model={model} />
         {model.pendingFavorite ? <PreviewFavoriteChooser model={model}/> : null}
       </View>
