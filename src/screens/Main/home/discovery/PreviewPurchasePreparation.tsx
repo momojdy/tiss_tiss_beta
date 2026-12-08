@@ -12,7 +12,7 @@ import {PREVIEW_PRODUCTS} from './previewCatalog';
 import {chosenDemoAddress, demoShipping, saveDemoAddress, setDemoDefault, selectDemoAddress,
   visibleDemoAddresses, chosenDemoPickup, demoPickupPoints, selectDemoPickup, canConfirmDemoDelivery, type DemoAddress, type DemoDelivery} from './previewProductDisclosureModel';
 import {formatPreviewPrice, getPreviewVisualRailOption, type PreviewProduct, type PreviewSelection} from './previewTypes';
-import {normalizePreviewSelection, previewPurchaseUnitCents} from './previewState';
+import {normalizePreviewSelection, previewPurchaseUnitCents, previewCartKey, addPreviewPurchaseSelection, canAddPreviewPurchaseSelection, activePreviewPurchaseSelections} from './previewState';
 
 type IconName='back'|'close'|'next'|'pin'|'edit'|'plus'|'minus'|'check'|'list'|'grid'|'expand'|'share'|'qr'|'wallet'|'hug'|'info'|'home'|'cart'|'saved'|'message';
 const paths:Record<IconName,string>={
@@ -99,7 +99,8 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
  // Shared sample quote: cart and the purchase sheet use the same SKU price.
  // The 5% quantity estimate and dimension surcharge are not real offers.
  const unitCents=(value:PreviewSelection)=>previewPurchaseUnitCents(product,value.options);
- const allSelections=[selected,...extraSelections];
+ const allSelections=activePreviewPurchaseSelections(selected,extraSelections,multi);
+ const canAddVariant=canAddPreviewPurchaseSelection(extraSelections,product,selected);
  const quantity=allSelections.reduce((sum,row)=>sum+row.quantity,0);
  const before=allSelections.reduce((sum,row)=>sum+unitCents(row)*row.quantity,0);
  const discount=quantity>=2?Math.round(before*.05):0;
@@ -137,7 +138,7 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
  const openAddons=()=>{setLoading(true);setAddonDraft([...addonIds]);setAddonTab('recommended');setPage('addons');};
  const openRemarks=()=>{setNoteDraft(note);setPage('remarks');};
  const finish=()=>{
-   if(commitGuard.current||quoting||(!cartOnly&&!validDelivery))return;
+   if(commitGuard.current||quoting||quantity===0||(!cartOnly&&!validDelivery))return;
    commitGuard.current=true;
    if(cartOnly){onContinue(selectedRef.current);return;}
    onDelivery(draft);
@@ -202,12 +203,19 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
        <View style={s.quoteRow}><Copy style={s.price}>{money(totalCents)}</Copy>{quoting?<ActivityIndicator size="small" color={colors.accent}/>:null}<Copy style={s.hint}>{money(Math.round(itemsCents/Math.max(1,quantity)))}/unit</Copy></View>
        <Copy style={s.offer}>2+ units · 5% sample saving</Copy>
        <View style={s.stepRow}><View style={s.stepper}><Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" disabled={selected.quantity<=1} onPress={()=>step(-1)} style={s.step}><Icon name="minus" size={15}/></Pressable><Copy style={s.quantity}>{selected.quantity}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" disabled={selected.quantity>=99} onPress={()=>step(1)} style={s.step}><Icon name="plus" size={15}/></Pressable></View><Copy style={s.hint}>In stock · sample</Copy></View>
-       {!cartOnly?<Pressable accessibilityRole="button" onPress={()=>setMulti(value=>!value)} style={s.inline}><Copy style={s.accent}>{multi?'Done with multiple variants':'Buy multiple variants'}</Copy><Icon name="next" size={13} color={colors.accent}/></Pressable>:null}
+       {!cartOnly?<Pressable accessibilityRole="button" onPress={()=>{setMulti(value=>!value);setQuoting(true);}} style={s.inline}><Copy style={s.accent}>{multi?'Done with multiple variants':'Buy multiple variants'}</Copy><Icon name="next" size={13} color={colors.accent}/></Pressable>:null}
       </View></View>
      </View>
      <ScrollView testID="preview-purchase-scroll" style={s.grow} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
       {optionGrid}
-      {multi&&!cartOnly?<View style={s.multi}><Pressable accessibilityRole="button" onPress={()=>{if(extraSelections.length<10){setExtraSelections(previous=>[...previous,{...selected,options:{...selected.options}}]);setQuoting(true);}}} style={s.inline}><Icon name="plus" color={colors.accent}/><Copy style={s.accent}>Add this variant to order</Copy></Pressable>{extraSelections.map((row,index)=><View key={index} style={s.sectionRow}><Copy numberOfLines={1} style={s.grow}>{Object.values(row.options).join(' · ')} × {row.quantity}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Remove variant" onPress={()=>{setExtraSelections(previous=>previous.filter((_,i)=>i!==index));setQuoting(true);}}><Icon name="close" size={16}/></Pressable></View>)}</View>:null}
+      {!cartOnly&&(multi||extraSelections.length>0)?<View style={s.multi}>
+       {multi?<Pressable testID="preview-purchase-add-variant" accessibilityRole="button" accessibilityState={{disabled:!canAddVariant}} disabled={!canAddVariant} onPress={()=>{setExtraSelections(previous=>addPreviewPurchaseSelection(previous,product,selectedRef.current));setQuoting(true);}} style={[s.inline,!canAddVariant&&s.disabled]}><Icon name="plus" color={colors.accent}/><Copy style={s.accent}>Add this variant to order</Copy></Pressable>:null}
+       {extraSelections.map(row=>{
+        const key=previewCartKey(product.id,row.options);
+        const label=Object.values(row.options).join(' · ');
+        return <View key={key} testID="preview-purchase-selected-variant" style={s.sectionRow}><Copy numberOfLines={1} style={s.grow}>{label}</Copy><Copy testID="preview-purchase-variant-quantity" style={s.hint}>× {row.quantity}</Copy><Pressable accessibilityRole="button" accessibilityLabel={'Remove '+label} onPress={()=>{setExtraSelections(previous=>previous.filter(line=>previewCartKey(product.id,line.options)!==key));setQuoting(true);}} hitSlop={6}><Icon name="close" size={16}/></Pressable></View>;
+       })}
+      </View>:null}
       {!cartOnly?<><Pressable accessibilityRole="button" testID="preview-purchase-note" onPress={openRemarks} style={s.row}><Copy>Order remarks</Copy><View style={s.grow}/><Copy style={s.hint} numberOfLines={1}>{note||'No remarks'}</Copy><Icon name="next" size={15} color={colors.muted}/></Pressable>
        <View style={s.sectionRow}><Copy style={s.section}>Add something extra</Copy><Pressable accessibilityRole="button" onPress={()=>setCandidate(value=>value+1)} style={s.inline}><Copy style={s.hint}>Change</Copy><Icon name="next" size={14}/></Pressable></View>
        {current?<View testID="preview-purchase-accessory">{addonRow(current,addonIds,()=>{setAddonIds(previous=>toggleAddon(previous,current.product.id));setQuoting(true);})}</View>:<Copy style={s.hint}>No sample recommendations</Copy>}
@@ -221,7 +229,7 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
        <View style={s.separator}/><View style={s.sectionRow}><Copy style={s.hint}>Items before discount</Copy><Copy>{money(before)}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Sample savings</Copy><Copy style={s.accent}>−{money(discount)}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Delivery estimate</Copy><Copy>{money(Math.round(shipping.fee*100))}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Add-ons</Copy><Copy>{money(addCents(addonIds))}</Copy></View>
       </>:null}
      </ScrollView>
-     <View style={s.footer}><Button testID="preview-purchase-continue" label={cartOnly?'Add to cart':payment==='friend'?'Ask a friend · '+money(totalCents):'Pay now · '+money(totalCents)} disabled={quoting||(!cartOnly&&!validDelivery)} onPress={finish}/><Copy style={s.footerNote}>{cartOnly?'Sample estimate · No stock reserved':'Preview only · No payment or order is created'}</Copy></View>
+     <View style={s.footer}><Button testID="preview-purchase-continue" label={cartOnly?'Add to cart':payment==='friend'?'Ask a friend · '+money(totalCents):'Pay now · '+money(totalCents)} disabled={quoting||quantity===0||(!cartOnly&&!validDelivery)} onPress={finish}/><Copy style={s.footerNote}>{cartOnly?'Sample estimate · No stock reserved':'Preview only · No payment or order is created'}</Copy></View>
     </View>
    </KeyboardAvoidingView>
   </>}
