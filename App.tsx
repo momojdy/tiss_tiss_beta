@@ -5,7 +5,8 @@ import { INTERNAL_GOODIES_PREVIEW_MODE, createPreviewModeTransport, synchronizeP
 import {useUnreadSummary} from './src/shared/inbox/useUnreadSummary';
 import type {QuickMenuAction} from './src/shared/quickMenu/menuContract';
 import { useLoginShoppingMarket } from './src/screens/Main/home/useLoginShoppingMarket';
-import React, { useEffect, useRef, useState } from 'react';
+import {createScopedPreviewShopMessaging,effectivePreviewShopMessaging,reduceScopedPreviewShopMessaging,type PreviewShopMessagingAction,type PreviewShopMessagingBridge} from './src/screens/Main/home/discovery/previewShopNotificationPreferences';
+import React, { useEffect, useLayoutEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useFonts } from 'expo-font';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, AppState, Platform, Pressable, Text, View } from 'react-native';
@@ -154,6 +155,20 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     setAppModeState(mode);
   };
   const shopping = useLoginShoppingMarket(authenticated ? shoppingOwner?.key ?? null : null, authenticated && appMode === 'buyer', authenticated ? shoppingOwner?.userId : undefined);
+  // The preview chat controller and Me settings share one isolated in-memory session.
+  // No preview preference is written to the signed-in user's live notification settings.
+  const shopMessagingScope=authenticated&&appMode==='buyer'&&shoppingOwner&&shopping.market?.status==='ready'
+    ?JSON.stringify([shoppingOwner.key,shopping.market.marketId]):null;
+  const [previewShopMessaging,setPreviewShopMessaging]=useState(()=>createScopedPreviewShopMessaging(shopMessagingScope));
+  useLayoutEffect(()=>{
+    setPreviewShopMessaging(previous=>previous.scope===shopMessagingScope?previous:createScopedPreviewShopMessaging(shopMessagingScope));
+  },[shopMessagingScope]);
+  const dispatchShopMessaging=useCallback((action:PreviewShopMessagingAction)=>{
+    setPreviewShopMessaging(previous=>reduceScopedPreviewShopMessaging(previous,shopMessagingScope,action));
+  },[shopMessagingScope]);
+  const shopMessaging=useMemo<PreviewShopMessagingBridge>(()=>({
+    session:effectivePreviewShopMessaging(previewShopMessaging,shopMessagingScope),dispatch:dispatchShopMessaging
+  }),[previewShopMessaging,shopMessagingScope,dispatchShopMessaging]);
   const [goodiesPushNotice,setGoodiesPushNotice]=useState<Record<string,any>|null>(null);
   const [goodiesVendorActive,setGoodiesVendorActive]=useState(false);
   const signOutAccount=async()=>{
@@ -569,10 +584,10 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'accountSecurity') return <AccountSecurityScreen onBack={() => setBuyerScreen('settings')} />;
       if (buyerScreen === 'addresses') return <AddressesScreen onBack={() => setBuyerScreen('settings')} />;
       if (buyerScreen === 'personalInformation') return <PersonalInformationScreen onBack={() => setBuyerScreen('settings')} />;
-      if (buyerScreen === 'settingsDetail') return <SettingsDetailScreen screen={chatHelp?'help':settingsDetail} initialSubject={chatHelp==='feedback'?'Messaging feedback':chatHelp==='help'?'Messaging — ':undefined} onBack={() => {setBuyerScreen(chatHelp?'messages':'settings');setChatHelp(null);}} />;
+      if (buyerScreen === 'settingsDetail') return <SettingsDetailScreen shopMessaging={shopMessagingScope?shopMessaging:undefined} screen={chatHelp?'help':settingsDetail} initialSubject={chatHelp==='feedback'?'Messaging feedback':chatHelp==='help'?'Messaging — ':undefined} onBack={() => {setBuyerScreen(chatHelp?'messages':'settings');setChatHelp(null);}} />;
       if (buyerScreen === 'me') { const MeScreen = require('./src/screens/Main/mainMeScreen').default; return <MeScreen onHomePress={() => setBuyerScreen('home')} onQRPress={() => { setQrLaunchToken(null); setQrKind('buyer_identity'); setBuyerScreen('qrIdentity'); }} onWalletPress={() => setBuyerScreen('wallet')} onSettingsPress={() => setBuyerScreen('settings')} onBusinessSpacePress={()=>handleOpenBusinessSpace()} />; }
       const HomeScreen = require('./src/screens/Main/mainHomeScreen').default;
-      return <HomeScreen goodiesEntryOwner={shoppingOwner?.userId} goodiesEntryScope={shoppingOwner?.key} loginMarket={shopping.market} onMarketConfirmed={shopping.confirm} onMarketRetry={shopping.retry} onMessagesPress={() => setBuyerScreen('messageHub')} onMePress={() => setBuyerScreen('me')} onFrenziesPress={() => setBuyerScreen('frenzies')} onFlyzPress={() => setBuyerScreen('flyz')} onKonsolissPress={() => { setKonsolissVisitId(id => id + 1); setBuyerScreen('konsoliss'); }} onGoodiesPress={() => { setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(undefined); setBuyerScreen('goodies'); }} onGoodiesHistoryPress={()=>{setGoodiesDiscoveryIntent(undefined);setGoodiesInitialRoute('orders');setBuyerScreen('goodies');}} onGoodiesDiscoveryPress={(intent:GoodiesDiscoveryIntent)=>{setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(intent);setBuyerScreen('goodies');}} onWoulibPress={() => setBuyerScreen('woulib')} onStayzPress={() => { setStayzPropertyId(undefined); setBuyerScreen('stayz'); }} onStayzDiscoveryPress={(id: string) => { setStayzPropertyId(id); setBuyerScreen('stayz'); }} onGlowzPress={() => setBuyerScreen('glowz')} onPrezoPress={() => setBuyerScreen('prezo')} onGatherzPress={() => setBuyerScreen('gatherz')} onArtsLitsPress={() => setBuyerScreen('artsLits')} onHabitaPress={() => setBuyerScreen('habita')} onBidzPress={() => setBuyerScreen('bidz')} onServicesPress={() => setBuyerScreen('services')} onRidezaPress={() => setBuyerScreen('rideza')} />;
+      return <HomeScreen shopMessaging={shopMessaging} goodiesEntryOwner={shoppingOwner?.userId} goodiesEntryScope={shoppingOwner?.key} loginMarket={shopping.market} onMarketConfirmed={shopping.confirm} onMarketRetry={shopping.retry} onMessagesPress={() => setBuyerScreen('messageHub')} onMePress={() => setBuyerScreen('me')} onFrenziesPress={() => setBuyerScreen('frenzies')} onFlyzPress={() => setBuyerScreen('flyz')} onKonsolissPress={() => { setKonsolissVisitId(id => id + 1); setBuyerScreen('konsoliss'); }} onGoodiesPress={() => { setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(undefined); setBuyerScreen('goodies'); }} onGoodiesHistoryPress={()=>{setGoodiesDiscoveryIntent(undefined);setGoodiesInitialRoute('orders');setBuyerScreen('goodies');}} onGoodiesDiscoveryPress={(intent:GoodiesDiscoveryIntent)=>{setGoodiesInitialRoute(undefined);setGoodiesDiscoveryIntent(intent);setBuyerScreen('goodies');}} onWoulibPress={() => setBuyerScreen('woulib')} onStayzPress={() => { setStayzPropertyId(undefined); setBuyerScreen('stayz'); }} onStayzDiscoveryPress={(id: string) => { setStayzPropertyId(id); setBuyerScreen('stayz'); }} onGlowzPress={() => setBuyerScreen('glowz')} onPrezoPress={() => setBuyerScreen('prezo')} onGatherzPress={() => setBuyerScreen('gatherz')} onArtsLitsPress={() => setBuyerScreen('artsLits')} onHabitaPress={() => setBuyerScreen('habita')} onBidzPress={() => setBuyerScreen('bidz')} onServicesPress={() => setBuyerScreen('services')} onRidezaPress={() => setBuyerScreen('rideza')} />;
     } catch (error) { return <AppError title="Home could not load" error={error} />; }
   }
   if (screen === 'forgot') return <ForgotPasswordScreen onBack={() => setScreen('auth')} onSignIn={() => setScreen('auth')} onSendResetLink={async email => { const redirectTo = Linking.createURL('reset-password'); const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error; }} />;
