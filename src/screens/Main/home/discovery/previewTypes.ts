@@ -43,6 +43,7 @@ export type PreviewRoute =
   | { key: string; type: 'cart' }
   | { key: string; type: 'purchase'; productId: string; selection: PreviewSelection }
   | { key: string; type: 'checkout'; lines: PreviewCartLine[] }
+  | { key: string; type: 'shopImpression'; sellerId: string }
   | { key: string; type: 'chat'; productId: string; context?: 'product' | 'shop' }
   | { key: string; type: 'live'; productId: string }
   | { key: string; type: 'story'; storyId: string }
@@ -54,6 +55,7 @@ export type PreviewProductActions = {
   onProduct: (id: string) => void;
   onShop: (sellerId: string) => void;
   onShopProducts: (sellerId: string) => void;
+  onShopImpression?: (sellerId: string) => void;
   onGroupProduct: (id:string) => void;
   onCompareOffers: (productId: string) => void;
   onMessage: (productId: string) => void;
