@@ -28,3 +28,5 @@ export function cartQuote(lines:readonly CartLine[],couponIds:readonly string[]=
  const gross=sum('gross'),merchantSaving=sum('merchantSaving'),platformSaving=sum('platformSaving'),coupon=sum('coupon'),shipping=sum('shipping'),net=sum('net');
  return {groups,gross,merchantSaving,platformSaving,coupon,shipping,net,saving:merchantSaving+platformSaving+coupon,payable:net+shipping,units:sum('units'),count:groups.reduce((n,g)=>n+g.rows.length,0),validDelivery:groups.every(group=>group.validDelivery)};
 }
+
+export function eligibleCartCoupons(lines:readonly CartLine[],excluded:readonly string[]=[]):string[]{return groupCartRows(resolveCartRows(lines).filter(row=>row.status==='available'||row.status==='lowStock')).filter(group=>!excluded.includes(group.id)&&merchantCouponCents(group)>0).map(group=>group.id);}
