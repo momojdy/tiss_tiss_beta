@@ -2,11 +2,13 @@ import React,{useEffect,useRef,useState} from 'react';
 import {Animated,PanResponder,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import Svg,{Path,Rect,Circle} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {ConversationContactPicker} from '../../../../shared/messaging/ConversationContactPicker';
+import {SAMPLE_WANTISS_FRIENDS,findSampleWantissFriend} from '../../../../shared/messaging/conversationContacts';
 import {PreviewImage,colors} from './PreviewPrimitives';
 import {getPreviewProduct,selectPreviewProducts,PREVIEW_PRODUCTS} from './previewCatalog';
 import {formatPreviewPrice,type PreviewProduct,type PreviewCartLine,type PreviewSelection} from './previewTypes';
 
-export type ChatAttachmentPage='camera'|'album'|'orders'|'products'|'priceProtection'|'ticket'|'payment'|'files'|'location'|'profile'|'emojiManager'|'emojiAdd'|'priceRules';
+export type ChatAttachmentPage='camera'|'album'|'orders'|'products'|'priceProtection'|'ticket'|'payment'|'files'|'location'|'contact'|'emojiManager'|'emojiAdd'|'priceRules';
 export type ComposerSurface='voice'|'emoji'|null;
 export type ChatComposerIconName='mic'|'keyboard'|'smile'|'shopping-bag'|'plus-circle'|'x-circle'|'send'|'camera'|'image'|'clipboard'|'shield'|'pie-chart'|'credit-card'|'folder'|'map-pin'|'user'|'heart'|'settings'|'gif'|'backspace'|'x'|'chevron-left'|'repeat'|'file'|'search'|'plus'|'minus'|'eye'|'car'|'baby'|'paw'|'headphones'|'download'|'arrow-up'|'corner-up-left'|'trash';
 const paths:Record<ChatComposerIconName,string>={
@@ -79,11 +81,10 @@ export function EmojiComposer({tab,onTab,draft,recent,favorites,onEmoji,onBacksp
   <View style={s.emojiTabs}>{tabs.map(item=><Pressable key={item.label} accessibilityRole="button" accessibilityLabel={item.label} accessibilityState={{selected:item.tab===tab}} onPress={()=>item.tab?onTab(item.tab):item.page&&onOpen(item.page)} style={[s.emojiTab,item.tab===tab&&{backgroundColor:colors.soft}]}><ComposerIcon name={item.name} size={19}/></Pressable>)}</View>
  </View>;
 }
-const sheetPages:readonly ChatAttachmentPage[]=['products','orders','payment','profile','camera','album','emojiAdd'];
+const sheetPages:readonly ChatAttachmentPage[]=['products','orders','payment','contact','camera','album','emojiAdd'];
 export const isChatAttachmentSheet=(page:ChatAttachmentPage)=>sheetPages.includes(page);
 export const PRODUCT_SHARE_TABS=['Browse','Cart','Saved','Purchased'] as const;
 type ShareTab=typeof PRODUCT_SHARE_TABS[number];
-const PROFILE_TYPES=[['Skin profile','user'],['My car','car'],['My baby','baby'],['My pets','paw'],['My eyesight','eye']] as const;
 function Empty({icon,title,body,action,onAction}:{icon:ChatComposerIconName;title:string;body?:string;action?:string;onAction?:()=>void}){
  return <View style={s.empty}><View style={s.emptyArt}><ComposerIcon name={icon} size={44} color={colors.accent}/></View><Text style={s.emptyTitle}>{title}</Text>{body?<Text style={s.emptyCopy}>{body}</Text>:null}{action&&onAction?<Pressable accessibilityRole="button" onPress={onAction} style={s.outline}><Text style={s.text}>{action}</Text></Pressable>:null}</View>;
 }
@@ -105,12 +106,11 @@ type AttachmentProps={
  page:ChatAttachmentPage;product:PreviewProduct;recentIds:readonly string[];cart:readonly PreviewCartLine[];savedIds:readonly string[];purchasedIds:readonly string[];
  reducedMotion:boolean;selectionFor:(id:string)=>PreviewSelection;onClose:()=>void;onOpen:(page:ChatAttachmentPage)=>void;
  onProduct:(id:string)=>void;onChoose:(item:PreviewProduct)=>void;onSendProduct:(id:string,selection?:PreviewSelection)=>void;
- onSendSample:(text:string)=>void;onHelp:()=>void;favoriteEmojis:readonly string[];onFavoriteEmoji:(emoji:string)=>void;emojiDownloaded:boolean;onDownloadEmoji:()=>void;
+ onSendSample:(text:string)=>void;onSendContact:(id:string)=>void;onHelp:()=>void;favoriteEmojis:readonly string[];onFavoriteEmoji:(emoji:string)=>void;emojiDownloaded:boolean;onDownloadEmoji:()=>void;
 };
-export function ChatAttachmentDestination({page,product,recentIds,cart,savedIds,purchasedIds,reducedMotion,selectionFor,onClose,onOpen,onProduct,onChoose,onSendProduct,onSendSample,onHelp,favoriteEmojis,onFavoriteEmoji,emojiDownloaded,onDownloadEmoji}:AttachmentProps){
+export function ChatAttachmentDestination({page,product,recentIds,cart,savedIds,purchasedIds,reducedMotion,selectionFor,onClose,onOpen,onProduct,onChoose,onSendProduct,onSendSample,onSendContact,onHelp,favoriteEmojis,onFavoriteEmoji,emojiDownloaded,onDownloadEmoji}:AttachmentProps){
  const {height}=useWindowDimensions(),insets=useSafeAreaInsets();
  const sheet=isChatAttachmentSheet(page),[tab,setTab]=useState<ShareTab>('Browse');
- const [profiles,setProfiles]=useState<string[]>([]);
  const [notice,setNotice]=useState('');
  const [loading,setLoading]=useState(true);
  const motion=useRef(new Animated.Value(reducedMotion?0:1)).current;
@@ -126,7 +126,7 @@ export function ChatAttachmentDestination({page,product,recentIds,cart,savedIds,
   const selection=cartLine?{...selectionFor(item.id),options:cartLine.options,quantity:cartLine.quantity}:selectionFor(item.id);
   return <View key={item.id} style={s.productRow}><Pressable accessibilityRole="button" accessibilityLabel={'View '+item.title} onPress={()=>onProduct(item.id)}><PreviewImage source={item.images[selection.mediaIndex]??item.images[0]} style={s.productImage}/></Pressable><View style={s.flex}><Pressable accessibilityRole="button" onPress={()=>onProduct(item.id)} style={s.productTop}><Text numberOfLines={2} style={[s.productTitle,s.flex]}>{item.title}</Text><Text style={s.price}>{formatPreviewPrice(item.price)}</Text></Pressable><Text numberOfLines={1} style={s.productMeta}>{tab==='Cart'?Object.values(selection.options).join(' · '):item.sellerName}</Text><View style={s.rowActions}>{allowOptions&&item.options.length?<Pressable accessibilityRole="button" accessibilityLabel={'Choose options for '+item.title} onPress={()=>onChoose(item)} style={s.smallButton}><Text style={s.textSmall}>Choose options</Text></Pressable>:null}<Pressable accessibilityRole="button" accessibilityLabel={'Send '+item.title} onPress={()=>onSendProduct(item.id,selection)} style={s.smallButton}><Text style={s.textSmall}>Send</Text></Pressable></View></View></View>;
  };
- const titles:Record<ChatAttachmentPage,string>={products:'Send products',orders:'Choose an order',payment:'Request payment',profile:'Choose a profile to send',camera:'Camera',album:'Photo album',files:'Files',location:'Location',priceProtection:'Price protection center',priceRules:'Price protection rules',ticket:'Service progress',emojiManager:'My emojis',emojiAdd:'Add emoji'};
+ const titles:Record<ChatAttachmentPage,string>={products:'Send products',orders:'Choose an order',payment:'Request payment',contact:'Share a contact card',camera:'Camera',album:'Photo album',files:'Files',location:'Location',priceProtection:'Price protection center',priceRules:'Price protection rules',ticket:'Service progress',emojiManager:'My emojis',emojiAdd:'Add emoji'};
  let content:React.ReactNode;
  if(page==='products')content=<><View style={s.productTabs}>{PRODUCT_SHARE_TABS.map(value=><Pressable key={value} testID={'preview-chat-share-tab-'+value} accessibilityRole="tab" accessibilityState={{selected:tab===value}} onPress={()=>setTab(value)} style={s.productTab}><Text style={[s.tabText,tab===value&&s.activeTab]}>{value}</Text></Pressable>)}</View><ScrollView style={s.flex} key={tab} contentContainerStyle={s.productList}>{tab==='Purchased'?<Text style={s.muted}>Sample purchase history · No real orders</Text>:null}{list.map(item=>row(item,tab==='Browse'||tab==='Saved'))}{tab==='Browse'?<><Text style={s.sectionTitle}>Other products in this shop</Text>{own.filter(item=>!browsing.some(v=>v.id===item.id)).map(item=>row(item,true))}</>:null}{!list.length&&tab!=='Browse'?<Empty icon="shopping-bag" title={tab==='Cart'?'Your cart is empty':'No saved products'} body="Products you add in this design preview will appear here."/>:null}</ScrollView></>;
  else if(page==='orders')content=<Empty icon="file" title="No orders" body="You haven't purchased any items from this shop in this preview." />;
@@ -136,7 +136,7 @@ export function ChatAttachmentDestination({page,product,recentIds,cart,savedIds,
  else if(page==='ticket')content=<Empty icon="headphones" title="Nothing needs your attention" body="No open sample service requests." action="More services" onAction={onHelp}/>;
  else if(page==='files')content=<><View style={s.fileSearch}><ComposerIcon name="search" size={16}/><Text style={s.muted}>Sample documents</Text></View><ScrollView contentContainerStyle={s.fileGrid}>{['Product information.pdf','Size guide.pdf','Sample receipt.pdf','Product details.txt','Delivery information.pdf','Sample image.jpg'].map(name=><Pressable key={name} accessibilityRole="button" onPress={()=>onSendSample('Sample file · '+name)} style={s.fileItem}><ComposerIcon name="file" size={36} color={colors.accent}/><Text numberOfLines={2} style={s.textSmall}>{name}</Text></Pressable>)}</ScrollView><Text style={s.footer}>No device files are accessed.</Text></>;
  else if(page==='location')content=<LocationPreview onConfirm={onSendSample}/>;
- else if(page==='profile')content=<ScrollView contentContainerStyle={s.profileList}>{PROFILE_TYPES.map(([label,icon])=><View key={label} style={s.profileCard}><Text style={s.sectionTitle}>{label}</Text><View style={s.sectionRow}><View style={s.profileIcon}><ComposerIcon name={icon} size={25}/></View><Text style={[s.text,s.flex]}>{profiles.includes(label)?'Sample '+label.toLowerCase():'No profile added'}</Text><Pressable accessibilityRole="button" onPress={()=>profiles.includes(label)?onSendSample('Sample profile · '+label):setProfiles(v=>[...v,label])} style={s.outline}><Text style={s.accent}>{profiles.includes(label)?'Send':'Add'}</Text></Pressable></View></View>)}<Text style={s.footer}>Fictional profiles only · No personal information is accessed.</Text></ScrollView>;
+ else if(page==='contact')content=<><Text style={s.footer}>Design preview · Sample Wantiss friends</Text><ConversationContactPicker friends={SAMPLE_WANTISS_FRIENDS} onSelect={id=>{if(findSampleWantissFriend(id))onSendContact(id);}}/></>;
  else if(page==='emojiManager')content=emojiDownloaded?<><Text style={s.footer}>Sample emoji pack</Text><ScrollView contentContainerStyle={s.emojiGrid}>{EMOJIS.slice(0,24).map((emoji,i)=><View key={i} style={s.emojiCell}><Text style={{fontSize:24}}>{emoji}</Text></View>)}</ScrollView></>:<Empty icon="smile" title="Your emojis are not ready yet" body="Try the sample emoji pack." action="Download" onAction={onDownloadEmoji}/>;
  else if(page==='emojiAdd')content=<ScrollView contentContainerStyle={s.emojiBody}><Text style={s.muted}>Choose an emoji for Favorites</Text><View style={s.emojiGrid}>{EMOJIS.slice(0,48).map((emoji,i)=><Pressable key={i} accessibilityRole="button" accessibilityLabel={'Favorite '+emoji} onPress={()=>onFavoriteEmoji(emoji)} style={[s.emojiCell,favoriteEmojis.includes(emoji)&&{backgroundColor:colors.pink}]}><Text style={{fontSize:24}}>{emoji}</Text></Pressable>)}</View></ScrollView>;
  else content=<ScrollView contentContainerStyle={s.body}><Text style={s.muted}>Sample attachment · No camera or library access</Text><View style={s.emojiGrid}>{product.images.slice(0,8).map((source,i)=><Pressable key={i} accessibilityRole="button" accessibilityLabel={'Send sample photo '+(i+1)} onPress={()=>onSendSample('Sample photo '+(i+1)+' · '+product.title)} style={s.photo}><PreviewImage source={source} style={s.photoImage}/></Pressable>)}</View></ScrollView>;
