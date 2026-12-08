@@ -3043,3 +3043,30 @@ test('WTX-TB-001 multi-variant purchase renders stable grouped rows and uses tho
   assert.match(sheet,/disabled=\{quoting\|\|quantity===0\|\|/);
   assert.doesNotMatch(sheet,/const allSelections=\[selected,\.\.\.extraSelections\]/);
 });
+
+
+test('WTX-TB-001 founder correction: compact notes link, saved italic note, subtle guidance and standalone shuffle',()=>{
+  const sheet=fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'),'utf8');
+  const entry=sheet.match(/<Pressable[^>]*testID="preview-purchase-note"[\s\S]*?<\/Pressable>/)?.[0];
+  assert.ok(entry);
+  assert.match(entry,/onPress=\{openRemarks\}/);
+  assert.match(entry,/\[s\.accent,note\?s\.savedNote:undefined\]/);
+  assert.match(entry,/\{note\|\|'Add notes'\}/);
+  assert.doesNotMatch(entry,/<Icon|No remarks|Order remarks|s\.row/);
+  assert.match(sheet,/notesLink:\{[^}]*alignItems:'flex-start'/);
+  assert.match(sheet,/savedNote:\{fontStyle:'italic'/);
+  assert.match(sheet,/const openRemarks=\(\)=>\{setNoteDraft\(note\);setPage\('remarks'\);\}/);
+  assert.match(sheet,/preview-purchase-notes-warning/);
+  assert.match(sheet,/Requests outside your order aren’t guaranteed, but the seller will do their best to accommodate them\./);
+  assert.match(sheet,/setNote\(noteDraft\.trim\(\)\);setPage\('main'\)/);
+  const close=sheet.slice(sheet.indexOf('const close=()=>'),sheet.indexOf('usePreviewOverlayBack(()=>'));
+  assert.doesNotMatch(close,/setNote\(/);
+  assert.match(sheet,/maxLength=\{200\}/);
+  assert.doesNotMatch(sheet,/Add something extra|>Change<\/Copy>/);
+  const shuffle=sheet.match(/<Pressable testID="preview-purchase-shuffle"[\s\S]*?<\/Pressable>/)?.[0];
+  assert.ok(shuffle);
+  assert.match(shuffle,/onPress=\{\(\)=>setCandidate\(value=>value\+1\)\}/);
+  assert.match(shuffle,/name="shuffle" size=\{14\}/);
+  assert.match(shuffle,/>Shuffle<\/Copy>/);
+  assert.match(sheet,/shuffleRow:\{[^}]*justifyContent:'flex-end'/);
+});
