@@ -39,7 +39,7 @@ export type PreviewRoute =
   | { key: string; type: 'product'; productId: string; selection?: PreviewSelection; initialFocus?: 'group' }
   | { key: string; type: 'discovery'; productId: string; mode?: 'showcase' | 'offers' }
   | { key: string; type: 'catalog'; title: string; category?: string; query?: string; sellerId?: string; shopPane?: 'home' | 'catalog' }
-  | { key: string; type: 'search'; query: string }
+  | { key: string; type: 'search'; query: string; fromCart?: boolean }
   | { key: string; type: 'cart' }
   | { key: string; type: 'purchase'; productId: string; selection: PreviewSelection; intent?: 'cart' | 'buy'; draftKey?: string }
   | { key: string; type: 'checkout'; lines: PreviewCartLine[]; couponIds?: string[] }
