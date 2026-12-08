@@ -1,4 +1,4 @@
-import {getPreviewProduct, PREVIEW_PRODUCTS} from './previewCatalog';
+import {getPreviewProduct, getPreviewSellerOffers, PREVIEW_PRODUCTS} from './previewCatalog';
 import {addPreviewCartLine, normalizePreviewSelection, previewCartKey, previewCartLineCents, previewPurchaseUnitCents} from './previewState';
 import {getPreviewVisualRailOption, initialPreviewSelection, type PreviewCartLine, type PreviewProduct, type PreviewSelection} from './previewTypes';
 
@@ -9,8 +9,8 @@ export type CartRow={line:CartLine;product:PreviewProduct;status:CartAvailabilit
 export type CartGroup={id:string;name:string;rows:CartRow[]};
 export type CartQuick='all'|'offers'|'drops'|'groups'|'again';
 export type CartFilter={categories:string[];statuses:('lowStock'|'unavailable')[]};
-export type CartWorkspace={excluded:string[];pinned:string[];order:string[];groups:Record<string,string[]>};
-export const emptyCartWorkspace=():CartWorkspace=>({excluded:[],pinned:[],order:[],groups:{}});
+export type CartWorkspace={excluded:string[];pinned:string[];order:string[];groups:Record<string,string[]>;excludedCoupons:string[]};
+export const emptyCartWorkspace=():CartWorkspace=>({excluded:[],pinned:[],order:[],groups:{},excludedCoupons:[]});
 export const emptyCartFilter=():CartFilter=>({categories:[],statuses:[]});
 export const cartAvailable=(line:CartLine)=>!line.availability||line.availability==='available'||line.availability==='lowStock';
 export const cartStatusText:Record<CartAvailability,string>={available:'',lowStock:'Almost sold out',delisted:'Product no longer available',variantUnavailable:'Selected variant is no longer available',merchantClosed:'Merchant has closed'};
@@ -84,14 +84,14 @@ export function filterCartRows(rows:readonly CartRow[],filter:CartFilter,quick:C
  });
 }
 export function cartAgainProducts(){return PREVIEW_PRODUCTS.filter((_,index)=>index%7===0).slice(0,7);}
-export function cartSimilarProducts(row:CartRow){return PREVIEW_PRODUCTS.filter(product=>product.id!==row.product.id&&product.category===row.product.category).slice(0,6);}
+export function cartSimilarProducts(row:CartRow){const others=[...getPreviewSellerOffers(row.product.id),...PREVIEW_PRODUCTS.filter(product=>product.category===row.product.category)];return others.filter((product,index)=>product.id!==row.product.id&&(row.status!=='merchantClosed'||product.sellerId!==row.product.sellerId)&&others.findIndex(item=>item.id===product.id)===index).slice(0,6);}
 export function cartExampleLines(existing:readonly CartLine[]):CartLine[]{
  // Explicit, non-destructive population. No fixture changes the global catalogue.
  const next=[...existing];
  for(const [index,product] of PREVIEW_PRODUCTS.slice(0,16).entries()){
   const selection=initialPreviewSelection(product),key=previewCartKey(product.id,selection.options);
   if(next.some(line=>line.key===key))continue;
-  const status:CartAvailability=index===2?'delisted':index===5?'variantUnavailable':index===6?'merchantClosed':index===8?'lowStock':'available';
+  const status:CartAvailability=index===2?'delisted':index===5?'variantUnavailable':index%8===6?'merchantClosed':index===8?'lowStock':'available';
   const line=addPreviewCartLine([],product,{...selection,quantity:index===3?2:1},'recording')[0];
   next.push({...line,availability:status});
  }
@@ -104,4 +104,40 @@ export function replaceCartConfiguration(lines:readonly CartLine[],key:string,in
  const collision=lines.find(row=>row.key===nextKey&&row.key!==key);
  if(collision&&(!cartAvailable(collision)||collision.quantity+selection.quantity>99))return [...lines];
  return lines.flatMap(row=>row.key===key?(collision?[]:[{...row,key:nextKey,options:selection.options,quantity:selection.quantity}]):row.key===nextKey&&collision?[{...row,quantity:row.quantity+selection.quantity}]:[row]);
+}
+
+/** Keep selection/group identity when a cart-line variant is edited or merged. */
+export function replaceCartLineAndWorkspace(lines:readonly CartLine[],workspace:CartWorkspace,key:string,input:PreviewSelection){
+ const line=lines.find(row=>row.key===key),product=line&&getPreviewProduct(line.productId);
+ if(!line||!product||!cartAvailable(line))return {lines:[...lines],workspace,accepted:false};
+ const selection=normalizePreviewSelection(product,input),nextKey=previewCartKey(product.id,selection.options);
+ const collision=lines.find(row=>row.key===nextKey&&row.key!==key);
+ if(collision&&(!cartAvailable(collision)||collision.quantity+selection.quantity>99))return {lines:[...lines],workspace,accepted:false};
+ const next=replaceCartConfiguration(lines,key,selection);
+ const oldSelected=!workspace.excluded.includes(key),destinationSelected=!!collision&&!workspace.excluded.includes(nextKey);
+ const excluded=workspace.excluded.filter(value=>value!==key&&value!==nextKey);
+ if(!oldSelected&&!destinationSelected)excluded.push(nextKey);
+ const groups=Object.fromEntries(Object.entries(workspace.groups).map(([name,keys])=>[name,[...new Set(keys.map(value=>value===key?nextKey:value))]]));
+ return {lines:next,workspace:pruneCartWorkspace({...workspace,excluded,groups},next),accepted:true};
+}
+export function removeCartKeys(lines:readonly CartLine[],workspace:CartWorkspace,keys:readonly string[]){
+ const omit=new Set(keys);const next=lines.filter(line=>!omit.has(line.key));
+ return {lines:next,workspace:pruneCartWorkspace(workspace,next)};
+}
+export function setCartGroup(workspace:CartWorkspace,name:string,keys:readonly string[]):CartWorkspace{
+ const title=name.trim().slice(0,30);
+ if(!title||!keys.length)return workspace;
+ return {...workspace,groups:{...workspace.groups,[title]:[...new Set([...(workspace.groups[title]??[]),...keys])]}};
+}
+export type CartCompareItem={key:string;productId:string;options:Record<string,string>;quantity:number;pricing?:'recording'};
+export function compareFromProduct(product:PreviewProduct,selection:PreviewSelection=initialPreviewSelection(product)):CartCompareItem{
+ const value=normalizePreviewSelection(product,selection);
+ return {key:previewCartKey(product.id,value.options),productId:product.id,options:value.options,quantity:value.quantity};
+}
+export function compareFromLine(line:CartLine):CartCompareItem{
+ return {key:line.key,productId:line.productId,options:{...line.options},quantity:line.quantity,pricing:line.pricing};
+}
+export function toggleCartComparison(items:readonly CartCompareItem[],item:CartCompareItem):CartCompareItem[]{
+ if(items.some(row=>row.key===item.key))return items.filter(row=>row.key!==item.key);
+ return items.length>=4?[...items]:[...items,item];
 }
