@@ -2931,7 +2931,17 @@ test('WTX-TB-001 previously approved General surfaces remain locked at the pre-p
     'src/screens/Main/home/discovery/PreviewChatQuickMenu.tsx':'9aa00e0da6cb1e8241b468dd9dcaf1caee7d9ab1',
   };
   for(const [file,expected] of Object.entries(baseline)){
-    const bytes=fs.readFileSync(path.join(root,file));
+    let bytes=fs.readFileSync(path.join(root,file));
+    // WTX-TB-002 authorizes only a host navigation prop on Home. Strip exactly
+    // that wiring before comparing the protected visual source to its old blob.
+    if(file==='src/screens/Main/mainHomeScreen.tsx'){
+      const original='<HomePreviewJourney model={preview}/>';
+      const wired='<HomePreviewJourney model={preview} cartHost={{onMessages:onMessagesPress,onMe:onMePress}}/>';
+      const source=bytes.toString('utf8');
+      assert.ok(source.includes(wired),'Cart host must use the existing navigation callbacks');
+      assert.equal(source.split(wired).length,2);
+      bytes=Buffer.from(source.replace(wired,original),'utf8');
+    }
     const actual=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
     assert.equal(actual,expected,'Protected design changed without explicit baseline review: '+file);
   }
@@ -3096,4 +3106,167 @@ test('WTX-TB-001 founder correction: right-aligned Note to merchant, italic note
   assert.match(shuffle,/>Shuffle<\/Copy>/);
   assert.ok(sheet.indexOf(entry)<sheet.indexOf(shuffle),'Note to merchant precedes Shuffle');
   assert.match(sheet,/shuffleRow:\{[^}]*justifyContent:'flex-end'/);
+});
+
+
+// WTX-TB-002: selected-cart, quote, fixture, navigation and protected surface contracts.
+test('WTX-TB-002 sample load is idempotent; purchase and management selection are independent',()=>{
+ const cart=load('previewCartModel');
+ const lines=cart.cartExampleLines([]);
+ assert.equal(lines.length,16);
+ assert.equal(new Set(lines.map(line=>line.key)).size,16);
+ assert.deepEqual(cart.cartExampleLines(lines),lines);
+ assert.ok(lines.some(line=>line.availability==='delisted'));
+ assert.ok(lines.some(line=>line.availability==='merchantClosed'));
+ assert.ok(lines.some(line=>line.availability==='variantUnavailable'));
+ assert.ok(lines.some(line=>line.availability==='lowStock'));
+ const eligible=lines.filter(cart.cartAvailable);
+ let workspace=cart.emptyCartWorkspace();
+ assert.equal(cart.selectedCartLines(lines,workspace.excluded).length,eligible.length);
+ workspace=cart.setCartPurchaseKeys(workspace,lines,[eligible[0].key]);
+ assert.equal(cart.selectedCartLines(lines,workspace.excluded).length,eligible.length-1);
+ const before=workspace.excluded.slice();
+ const managed=cart.toggleCartKeys([],lines.map(line=>line.key));
+ assert.equal(managed.length,lines.length);
+ assert.deepEqual(workspace.excluded,before);
+ const invalid=lines.filter(line=>!cart.cartAvailable(line));
+ assert.deepEqual(cart.setCartPurchaseKeys(workspace,lines,invalid.map(line=>line.key)).excluded,before);
+ workspace=cart.setCartPurchaseKeys(workspace,lines,eligible.map(line=>line.key));
+ assert.equal(cart.selectedCartLines(lines,workspace.excluded).length,eligible.length);
+ workspace=cart.setCartPurchaseKeys(workspace,lines,eligible.map(line=>line.key));
+ assert.equal(cart.selectedCartLines(lines,workspace.excluded).length,0);
+});
+test('WTX-TB-002 filters never erase selection and unavailable lines are rejected by checkout',()=>{
+ const cart=load('previewCartModel');
+ const lines=cart.cartExampleLines([]),rows=cart.resolveCartRows(lines);
+ const workspace=cart.emptyCartWorkspace();
+ const category=rows[0].product.category;
+ const filtered=cart.filterCartRows(rows,{categories:[category],statuses:[]});
+ assert.ok(filtered.length>0&&filtered.length<rows.length);
+ assert.ok(filtered.every(row=>row.product.category===category));
+ assert.equal(cart.selectedCartLines(lines,workspace.excluded).length,lines.filter(cart.cartAvailable).length);
+ const invalid=cart.filterCartRows(rows,{categories:[],statuses:['unavailable']});
+ assert.equal(invalid.length,lines.filter(line=>!cart.cartAvailable(line)).length);
+ assert.deepEqual(cart.checkoutCartLines(lines,invalid.map(row=>row.line.key)),[]);
+ const first=lines.find(cart.cartAvailable);
+ const snapshot=cart.checkoutCartLines(lines,[first.key]);
+ assert.equal(snapshot.length,1);
+ assert.notEqual(snapshot[0],first);
+ assert.notEqual(snapshot[0].options,first.options);
+ assert.equal(cart.cartCategoryCounts(rows).reduce((n,pair)=>n+pair[1],0),rows.length);
+});
+test('WTX-TB-002 exact SKU edit merges quantities without truncation, preserves selection and cart group membership',()=>{
+ const cart=load('previewCartModel');
+ const product=products.find(row=>row.options.some(option=>option.values.length>1));
+ const first=types.initialPreviewSelection(product),option=product.options.find(row=>row.values.length>1);
+ const second={...first,options:{...first.options,[option.id]:option.values[1]}};
+ let lines=state.addPreviewCartLine([],product,{...first,quantity:2},'recording');
+ lines=state.addPreviewCartLine(lines,product,{...second,quantity:3},'recording');
+ let workspace=cart.setCartGroup(cart.emptyCartWorkspace(),'Gifts',[lines[0].key]);
+ workspace=cart.setCartPurchaseKeys(workspace,lines,[lines[1].key]);
+ const merged=cart.replaceCartLineAndWorkspace(lines,workspace,lines[0].key,{...second,quantity:2});
+ assert.equal(merged.accepted,true);
+ assert.equal(merged.lines.length,1);
+ assert.equal(merged.lines[0].quantity,5);
+ assert.deepEqual(merged.workspace.groups.Gifts,[merged.lines[0].key]);
+ assert.equal(cart.selectedCartLines(merged.lines,merged.workspace.excluded).length,1);
+ const rejected=cart.replaceCartLineAndWorkspace(lines,workspace,lines[0].key,{...second,quantity:99});
+ assert.equal(rejected.accepted,false);
+ assert.deepEqual(rejected.lines,lines);
+});
+test('WTX-TB-002 merchant quotes reconcile exactly and only the correct merchant can collect',()=>{
+ const cart=load('previewCartModel'),quote=load('previewCheckoutQuote'),delivery=load('previewProductDisclosureModel');
+ const lines=cart.selectedCartLines(cart.cartExampleLines([]),[]);
+ const coupons=quote.eligibleCartCoupons(lines);
+ const before=quote.cartQuote(lines,coupons);
+ assert.equal(before.gross-before.merchantSaving-before.platformSaving-before.coupon,before.net);
+ assert.equal(before.groups.reduce((sum,g)=>sum+g.net,0),before.net);
+ const address=delivery.selectDemoAddress(delivery.DEMO_DELIVERY,'work');
+ const paid=quote.cartQuote(lines,coupons,address);
+ assert.equal(paid.net,before.net);
+ assert.equal(paid.payable,paid.net+paid.shipping);
+ assert.equal(paid.groups.reduce((sum,g)=>sum+g.payable,0),paid.payable);
+ assert.ok(paid.shipping>0);
+ assert.equal(quote.cartQuote(lines,coupons,{...address,selectedId:null}).validDelivery,false);
+ const one=lines.find(line=>line.productId==='preview-001');
+ assert.ok(one);
+ const group=cart.groupCartRows(cart.resolveCartRows([one]))[0];
+ const options=quote.merchantDeliveryOptions(group,address);
+ const pickup=options.find(row=>row.pickup);
+ assert.ok(pickup);
+ const collected=quote.cartQuote([one],[],{...address,selectedId:null},{[group.id]:pickup.id});
+ assert.equal(collected.validDelivery,true);
+ assert.equal(collected.shipping,pickup.cents);
+ const other=lines.find(line=>line.productId!=='preview-001'&&cart.resolveCartRows([line])[0].product.sellerId!==group.id);
+ const otherGroup=cart.groupCartRows(cart.resolveCartRows([other]))[0];
+ const wrong=quote.cartQuote([other],[],{...address,selectedId:null},{[otherGroup.id]:pickup.id});
+ assert.equal(wrong.validDelivery,false);
+});
+test('WTX-TB-002 comparison max four, unique offer and exact options; merchant pin and grouping stay scoped',()=>{
+ const cart=load('previewCartModel');
+ const lines=cart.cartExampleLines([]),rows=cart.resolveCartRows(lines),eligible=lines.filter(cart.cartAvailable);
+ let compared=[];
+ for(const line of eligible.slice(0,5))compared=cart.toggleCartComparison(compared,cart.compareFromLine(line));
+ assert.equal(compared.length,4);
+ assert.equal(new Set(compared.map(row=>row.key)).size,4);
+ compared=cart.toggleCartComparison(compared,cart.compareFromLine(eligible[0]));
+ assert.equal(compared.length,3);
+ const groups=cart.groupCartRows(rows);
+ const pin=cart.toggleCartPin(cart.emptyCartWorkspace(),groups.at(-1).id);
+ assert.equal(cart.groupCartRows(rows,pin)[0].id,groups.at(-1).id);
+ const grouped=cart.setCartGroup(pin,'Gifts',[eligible[0].key,eligible[1].key]);
+ assert.equal(cart.filterCartRows(rows,cart.emptyCartFilter(),'groups',grouped.groups.Gifts).length,2);
+ const removed=cart.removeCartKeys(lines,grouped,[eligible[0].key]);
+ assert.equal(removed.lines.length,lines.length-1);
+ assert.deepEqual(removed.workspace.groups.Gifts,[eligible[1].key]);
+});
+test('WTX-TB-002 controller uses a selected-line snapshot, restores route state and resets local cart on scope change',()=>{
+ const cart=load('previewCartModel'),quote=load('previewCheckoutQuote');
+ const host=controllerHarness();
+ let model=host.render();
+ model.loadCartExamples();model=host.render();
+ model.openCart();model=host.render();
+ const cartRoute=model.routes.at(-1).key;
+ const first=model.cart.find(cart.cartAvailable);
+ model.updateCartWorkspace(previous=>cart.setCartPurchaseKeys(previous,model.cart,[first.key]));model=host.render();
+ model.openCartSearch();model=host.render();
+ assert.equal(model.routes.at(-1).fromCart,true);
+ model.pop();model=host.render();
+ assert.equal(model.routes.at(-1).key,cartRoute);
+ assert.ok(model.cartWorkspace.excluded.includes(first.key));
+ const selected=cart.selectedCartLines(model.cart,model.cartWorkspace.excluded);
+ model.checkout([...selected.map(line=>line.key),...model.cart.filter(line=>!cart.cartAvailable(line)).map(line=>line.key)],quote.eligibleCartCoupons(selected));model=host.render();
+ const checkout=model.routes.at(-1);
+ assert.equal(checkout.type,'checkout');
+ assert.deepEqual(checkout.lines.map(line=>line.key),selected.map(line=>line.key));
+ assert.ok(Array.isArray(checkout.couponIds));
+ model.quantity(selected[0].key,4);model=host.render();
+ assert.notEqual(model.cart.find(line=>line.key===selected[0].key).quantity,checkout.lines[0].quantity);
+ model.finishCartCheckout();model=host.render();
+ assert.equal(model.routes.at(-1).key,cartRoute);
+ model.moveCartToSaved([first.key]);model=host.render();
+ assert.ok(model.favorites.includes(first.productId));
+ assert.ok(!model.cart.some(line=>line.key===first.key));
+ model=host.render('account-b:HT');
+ assert.equal(model.cart.length,0);
+ assert.deepEqual(model.cartWorkspace,cart.emptyCartWorkspace());
+});
+test('WTX-TB-002 cart routes, interaction surfaces and direct purchase lock',()=>{
+ const read=name=>fs.readFileSync(path.join(directory,name),'utf8');
+ const screen=read('PreviewCartWorkspaceScreen.tsx'),checkout=read('PreviewCartCheckoutScreen.tsx'),overlays=read('PreviewCartOverlays.tsx'),controls=read('PreviewCartControls.tsx'),journey=read('HomePreviewJourney.tsx');
+ assert.match(journey,/<PreviewCartWorkspaceScreen model=\{model\}/);
+ assert.match(journey,/<PreviewCartCheckoutScreen route=/);
+ assert.match(journey,/<PreviewPurchasePreparation product=\{product\}/);
+ for(const id of ['preview-cart-address','preview-cart-search','preview-cart-compare-open','preview-cart-manage','preview-cart-filter-open','preview-cart-checkout'])assert.ok(screen.includes(id),id);
+ for(const id of ['preview-cart-filters','preview-cart-compare','preview-cart-comparison-results','preview-cart-variant','preview-cart-amount'])assert.ok(overlays.includes(id),id);
+ for(const id of ['preview-checkout-loading','preview-checkout-anchor-','preview-checkout-note-editor','preview-checkout-note-confirm','preview-cart-pay-for-me','preview-checkout-payment-wallet','preview-checkout-payment-other','preview-checkout-payment-friend'])assert.ok(checkout.includes(id),id);
+ assert.match(checkout,/const ANCHORS=\['Address','Delivery','Details','Payment'\]/);
+ assert.match(checkout,/Inter_400Regular_Italic/);
+ assert.match(checkout,/Requests outside your order aren’t guaranteed/);
+ assert.match(controls,/strokeWidth=\{name==='back'\?1\.4:1\.25\}/);
+ assert.match(controls,/header:\{height:100/);
+ assert.match(controls,/sheetFooter:\{flexShrink:0/);
+ assert.doesNotMatch(screen+checkout+overlays,/Design preview|Secure checkout preview|Buyer protection preview|>Preview only|Add something extra/);
+ const bytes=fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'));
+ assert.equal(require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),'0579994127dd7aac385bcdecfa205bb6d85e5816');
 });
