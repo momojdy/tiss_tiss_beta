@@ -2,7 +2,7 @@ import React, {useEffect,useRef,useState} from 'react';
 import {Animated,Image,Pressable,ScrollView,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ThinMenuIcon} from '../../../../shared/quickMenu/ThinMenuIcon';
-import {primaryQuickActions,secondaryQuickActions,type QuickMenuAction} from '../../../../shared/quickMenu/menuContract';
+import {primaryQuickActions,secondaryQuickActions,type QuickMenuAction,type QuickMenuInbox} from '../../../../shared/quickMenu/menuContract';
 import {colors} from './PreviewPrimitives';
 import {selectPreviewProducts} from './previewCatalog';
 import {getPreviewChatThread,type PreviewChatSession} from './previewSellerChatModel';
@@ -12,9 +12,9 @@ const logo='https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/hea
 
 /** The canonical Wantiss popup, in the existing preview Modal's active layer.
  * Never read live inbox, Wallet, account or payment data from this design. */
-export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onAction,onSeller,onBack,onClose}:{
-  page:ChatQuickMenuPage;session:PreviewChatSession;sellerId:string;reducedMotion:boolean;
-  onAction:(action:QuickMenuAction)=>void;onSeller:(id:string)=>void;onBack:()=>void;onClose:()=>void;
+export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onAction,onSeller,onBack,onClose,inbox,testID='preview-chat-quick-menu-sheet'}:{
+  page:ChatQuickMenuPage;session?:PreviewChatSession;sellerId?:string;reducedMotion:boolean;inbox?:QuickMenuInbox;testID?:string;
+  onAction:(action:QuickMenuAction)=>void;onSeller?:(id:string)=>void;onBack?:()=>void;onClose:()=>void;
 }){
   const insets=useSafeAreaInsets(),{height}=useWindowDimensions();
   const [logoFailed,setLogoFailed]=useState(false);
@@ -26,23 +26,25 @@ export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onActi
   },[position,reducedMotion]);
   const actions=[...primaryQuickActions,...secondaryQuickActions];
   const selected=actions.find(item=>item[0]===page);
-  const ids=[...new Set([sellerId,...Object.keys(session.threads)])];
+  const ids=session&&sellerId?[...new Set([sellerId,...Object.keys(session.threads)])]:[];
   const tile=([key,label,icon]:readonly [QuickMenuAction,string,string],primary:boolean)=>
     <Pressable key={key} testID={'preview-chat-quick-'+key} accessibilityRole="button" accessibilityLabel={label}
       onPress={()=>onAction(key)} style={[s.tile,{width:primary?'20%':76}]}>
       {key==='home'?<View style={s.logo}>
         {logoFailed?<Text style={s.logoFallback}>W</Text>:<Image source={{uri:logo}} onError={()=>setLogoFailed(true)} style={s.logoImage} resizeMode="contain" accessible={false}/>}
       </View>:<><ThinMenuIcon name={icon} color={colors.accent}/><Text style={s.label}>{label}</Text></>}
+      {inbox?.status==='ready'&&(key==='messages'||key==='notifications')&&inbox[key]>0?<View style={[s.count,{backgroundColor:key==='messages'?inbox.messageColor:inbox.notificationColor}]}><Text style={s.countText}>{inbox[key]>99?'99+':inbox[key]}</Text></View>:null}
     </Pressable>;
-  const unreadIds=ids.filter(id=>getPreviewChatThread(session,id).unread>0);
+  const unreadIds=ids.filter(id=>session&&getPreviewChatThread(session,id).unread>0);
   const list=page==='messages'?ids:page==='notifications'?unreadIds:[];
-  return <View style={s.layer} accessibilityViewIsModal testID="preview-chat-quick-menu-sheet">
+  return <View style={s.layer} accessibilityViewIsModal testID={testID}>
     <Pressable accessibilityRole="button" accessibilityLabel="Dismiss Wantiss quick menu" onPress={onClose} style={StyleSheet.absoluteFill}/>
     <Animated.View style={[s.sheet,{paddingBottom:Math.max(28,insets.bottom+12),maxHeight:height*.88,transform:[{translateY:position.interpolate({inputRange:[0,1],outputRange:[0,Math.min(height,370)]})}]}]}>
       <View style={s.handle}/>
       <ScrollView bounces={false} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {page==='menu'?<>
           <View style={s.primary}>{primaryQuickActions.map(item=>tile(item,true))}</View>
+          {inbox?.status==='loading'?<Text style={s.hint}>Loading unread counts…</Text>:inbox?.status==='unavailable'?<Pressable accessibilityRole="button" onPress={inbox.retry} style={{padding:12}}><Text style={s.hint}>Unread counts unavailable · Retry</Text></Pressable>:null}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={76} decelerationRate="fast" contentContainerStyle={s.secondary}>
             {secondaryQuickActions.map(item=>tile(item,false))}
           </ScrollView>
@@ -52,10 +54,10 @@ export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onActi
             <Text style={s.hint}>Design preview · Sample conversations only</Text>
             {list.length?list.map(id=>{
               const item=selectPreviewProducts({sellerId:id})[0];
-              if(!item)return null;
+              if(!item||!session)return null;
               const thread=getPreviewChatThread(session,id);
               return <Pressable key={id} accessibilityRole="button" accessibilityLabel={'Open '+item.sellerName+' conversation'}
-                onPress={()=>onSeller(id)} style={s.seller}>
+                onPress={()=>onSeller?.(id)} style={s.seller}>
                 <ThinMenuIcon name="message-circle" color={colors.accent}/>
                 <View style={s.grow}><Text numberOfLines={1} style={s.sellerName}>{item.sellerName}</Text>
                   <Text style={s.hint}>{thread.unread?thread.unread+' new sample messages':'Sample conversation'}</Text></View>
@@ -83,5 +85,6 @@ const s=StyleSheet.create({
   cancelText:{color:colors.accent,fontSize:13,fontWeight:'600'},detail:{paddingHorizontal:16,gap:10},
   title:{color:colors.ink,fontSize:16,fontWeight:'600'},hint:{color:colors.muted,fontSize:12,lineHeight:18},
   grow:{flex:1,minWidth:0},seller:{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:10,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:colors.line},
+  count:{position:'absolute',top:-5,right:3,minWidth:22,height:18,borderRadius:9,paddingHorizontal:4,alignItems:'center',justifyContent:'center'},countText:{color:'#FFF',fontSize:10,fontWeight:'500'},
   sellerName:{fontSize:13,fontWeight:'500',color:colors.ink},back:{minHeight:44,justifyContent:'center',alignItems:'center'},
 });
