@@ -548,3 +548,12 @@ Founder approved the same message header and conversation settings layout for Ge
 ### 2026-12-08 — Conversation settings placement correction
 
 Clear chat history and Block/Unblock contact must be the final two settings rows, below all shop order/marketing preferences or group-member controls, anchored at the bottom of the scrollable settings area when there is spare space. Respect bottom safe-area insets; allow scrolling on smaller screens. Retain the four-action row, shop impression and existing notification settings. The shop conversation header must keep the rating and online/offline/blocked status on a single non-wrapping row. Use the full five-star rating when space permits and a single star with the same numeric rating on narrow headers; the separate design-preview label and accessible sample-status label remain. Do not fabricate ratings or presence for live shops. No other navigation, backend, commerce or deployment changes.
+
+
+### 2026-12-08 — Founder correction: product-only shop performance and conversation dropdowns
+
+**SHOP PERFORMANCE IS ACCESSIBLE ONLY THROUGH THE ITEM QUALITY, DELIVERY AND SERVICE METRICS IN THE PRODUCT PAGE'S SHOP PROFILE SECTION. DO NOT ADD PERFORMANCE SHORTCUTS TO THE CHAT RATING OR SHOP HOMEPAGE.** All three metrics reuse the same seller-scoped Shop impression destination. Keep their current layout, typography and sample scores; Back restores the retained product route and scroll view. Delivery and Service on the performance page now use the same illustrative 4.8 and 4.5 scores as the product summary. Existing delivery and customer-service controls elsewhere remain independent.
+
+This supersedes the previous dedicated conversation-settings layout: both shop and personal sliders use the compact black dropdown, with shared products, shared media, pin/unpin, mute/unmute, clear history and block/unblock (shop: add/remove blacklist). Keep search and the universal black asymmetric dots separate in the header; no stuck footer or rating-rules page. The shop rating and presence stay on the same row and the rating is not a performance shortcut.
+
+Outstanding from the preceding messaging work: relocation of shop-message notification preferences to Me → Settings → Notifications → Shop messages is not yet implemented. Do not treat this product-performance correction as completion of that separate work. Design-only, no backend or deployment changes. Native visual acceptance remains required.
