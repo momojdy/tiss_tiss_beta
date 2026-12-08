@@ -120,5 +120,5 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
       offline={offline} scope={scope} onClose={()=>setSearch(undefined)} onOpen={onGoodiesDiscoveryPress} onOpenStayz={onStayzDiscoveryPress}/>:null}
     {capture?.scope===searchScope?<HomeSearchCapture mode={capture.mode} marketId={marketId} offline={offline}
       onClose={()=>setCapture(undefined)} onOpen={onGoodiesDiscoveryPress}/>:null}
-    <HomePreviewJourney model={preview}/>
+    <HomePreviewJourney model={preview} cartHost={{onMessages:onMessagesPress,onMe:onMePress}}/>
     </HomeCtx.Provider>}
