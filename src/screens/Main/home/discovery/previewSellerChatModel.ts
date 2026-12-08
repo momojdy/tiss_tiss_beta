@@ -1,9 +1,12 @@
+import type {ImageSourcePropType} from 'react-native';
+import {canShareConversationText} from '../../../../shared/messaging/conversationSharing';
 import type {PreviewSelection} from './previewTypes';
 import {findSampleWantissFriend,type ConversationContact} from '../../../../shared/messaging/conversationContacts';
 /** Local, fictional commerce-message state. No storage, networking or real commerce. */
 export type ChatCategory = 'orders' | 'marketing';
+export type PreviewChatMedia={kind:'photo'|'video'|'file';title:string;source?:ImageSourcePropType};
 export type PreviewChatMessage =
-  | {id: number; kind: 'text' | 'sample' | 'recalled'; from: 'buyer' | 'seller'; text: string}
+  | {id: number; kind: 'text' | 'sample' | 'recalled'; from: 'buyer' | 'seller'; text: string; media?:PreviewChatMedia}
   | {id:number;kind:'contact';from:'buyer';text:string;contact:ConversationContact}
   | {id: number; kind: 'product'; from: 'buyer'; productId: string; selection?: PreviewSelection};
 export type PreviewShopRating = {afterMessageId:number; requestedAt:number; value:1|2|3|4|5|null};
@@ -30,7 +33,7 @@ export type PreviewChatSession = {
 };
 export type PreviewChatAction =
   | {type: 'draft'; value: string}
-  | {type: 'sendText' | 'sendSample'; value: string; now: number}
+  | {type: 'sendText' | 'sendSample'; value: string; now: number; media?:PreviewChatMedia}
   | {type: 'sendProduct'; productId: string; selection?: PreviewSelection; now: number}
   | {type:'sendContact';contactId:string;now:number}
   | {type: 'recall'; id:number}
@@ -88,8 +91,8 @@ export function reducePreviewChatThread(thread: PreviewChatThread, action: Previ
     message={id,kind:'contact',from:'buyer',text:'Wantiss contact · '+friend.name,contact:{...friend}};
   } else {
     const text = action.value.trim().slice(0, 400);
-    if (!text || (action.type === 'sendText' && thread.draft.trim() !== text)) return thread;
-    message = {id, kind: action.type === 'sendText' ? 'text' : 'sample', from: 'buyer', text};
+    if (!text || (action.type === 'sendText' && (thread.draft.trim() !== text || !canShareConversationText(text)))) return thread;
+    message = {id, kind: action.type === 'sendText' ? 'text' : 'sample', from: 'buyer', text,...(action.type==='sendSample'&&action.media?{media:{...action.media}}:{})};
   }
   // Only the first inquiry starts this three-message demonstration. Real sellers
   // are never contacted, and simulated replies do not restart on navigation.
