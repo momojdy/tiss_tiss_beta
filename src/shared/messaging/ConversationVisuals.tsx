@@ -1,10 +1,10 @@
 import React from 'react';
 import {StyleSheet,Text,View} from 'react-native';
 export const conversationPalette={canvas:'#F6F0F3',incoming:'#FFFFFF',outgoing:'#FBE8EF',ink:'#302631',muted:'#827783',accent:'#BF008E',online:'#16A34A'} as const;
-export function ConversationPresence({online=false,label,preview=false}:{online?:boolean;label:string;preview?:boolean}){
+export function ConversationPresence({online=false,label,preview=false,showPreviewLabel=true}:{online?:boolean;label:string;preview?:boolean;showPreviewLabel?:boolean}){
  return <View style={s.presence} accessible accessibilityLabel={label+(preview?', sample status':'')}>
   {online?<View style={s.dot}/>:null}
-  <Text numberOfLines={1} style={[s.label,online&&s.online]}>{label}{preview?' · Sample':''}</Text>
+  <Text numberOfLines={1} style={[s.label,online&&s.online]}>{label}{preview&&showPreviewLabel?' · Sample':''}</Text>
  </View>;
 }
 export const conversationVisuals=StyleSheet.create({
@@ -25,4 +25,4 @@ export const conversationVisuals=StyleSheet.create({
  input:{flex:1,minHeight:37,maxHeight:95,paddingHorizontal:9,paddingVertical:8,fontSize:14,color:conversationPalette.ink},
  inputAction:{width:34,height:38,justifyContent:'center',alignItems:'center'},
 });
-const s=StyleSheet.create({presence:{flexDirection:'row',alignItems:'center',gap:4,minWidth:0},dot:{width:6,height:6,borderRadius:3,backgroundColor:'#22C55E'},label:{fontSize:10,lineHeight:15,color:conversationPalette.muted,flexShrink:1,fontWeight:'400'},online:{color:conversationPalette.online}});
+const s=StyleSheet.create({presence:{flexDirection:'row',alignItems:'center',gap:4,minWidth:0,flexShrink:1},dot:{width:6,height:6,borderRadius:3,backgroundColor:'#22C55E',flexShrink:0},label:{fontSize:10,lineHeight:15,color:conversationPalette.muted,flexShrink:1,fontWeight:'400'},online:{color:conversationPalette.online}});
