@@ -6,7 +6,7 @@ import Svg, {Circle,Path,Rect} from 'react-native-svg';
 import type {QuickMenuAction} from '../../../../shared/quickMenu/menuContract';
 import {PreviewChatQuickMenu,type ChatQuickMenuPage} from './PreviewChatQuickMenu';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {ConversationPresence,conversationVisuals} from '../../../../shared/messaging/ConversationVisuals';
+import {conversationVisuals} from '../../../../shared/messaging/ConversationVisuals';
 import {ContactCard} from '../../../../shared/messaging/ConversationContactPicker';
 import {ConversationThinIcon} from '../../../../shared/messaging/ConversationSettingsContent';
 import {canShareConversationText,WANTISS_LINK_NOTICE} from '../../../../shared/messaging/conversationSharing';
@@ -15,7 +15,7 @@ import {formatPreviewPrice, initialPreviewSelection, type PreviewProduct, type P
 import {getPreviewProduct} from './previewCatalog';
 import {normalizePreviewSelection} from './previewState';
 import {usePreviewOverlayBack} from './PreviewNavigationContext';
-import {ChatHeader, ChatIcon, ChatMerchantMark, ChatStars, PreviewChatSubscreen, merchantChatRating, type ChatPage, type ChatViewState} from './PreviewSellerChatSettings';
+import {ChatHeader, ChatIcon, ChatMerchantMark, ShopConversationSubtitle, PreviewChatSubscreen, merchantChatRating, type ChatPage, type ChatViewState} from './PreviewSellerChatSettings';
 import {advancePreviewChatReplies, createPreviewChatSession, getPreviewChatThread, canRatePreviewShop, nextPreviewChatReply, updatePreviewChatGlobal, updatePreviewChatSession, type PreviewChatAction, type PreviewChatGlobalAction, type PreviewChatSession, type PreviewShopRating, type PreviewChatMessage, type PreviewChatMedia} from './previewSellerChatModel';
 
 type Props = {
@@ -356,7 +356,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
   return <View style={s.screen} testID="preview-seller-chat-screen">
     <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':'height'} style={s.screen}
       accessibilityElementsHidden={layerVisible} importantForAccessibility={layerVisible?'no-hide-descendants':'auto'} pointerEvents={layerVisible?'none':'auto'}>
-      <ChatHeader title={product.sellerName} leading={<ChatMerchantMark name={product.sellerName} size={32}/>} subtitle={<View style={{flexDirection:'row',alignItems:'center',gap:6,flexWrap:'wrap'}}><ChatStars rating={rating} size={12}/><ConversationPresence online={!thread.blocked&&viewState!=='offline'} label={thread.blocked?'Blocked':viewState==='offline'?'Offline':'Online'} preview/></View>} onBack={back}
+      <ChatHeader title={product.sellerName} leading={<ChatMerchantMark name={product.sellerName} size={32}/>} subtitle={<ShopConversationSubtitle rating={rating} online={!thread.blocked&&viewState!=='offline'} label={thread.blocked?'Blocked':viewState==='offline'?'Offline':'Online'}/>} onBack={back}
         onTitlePress={()=>{closeInputs();onShop(product.sellerId);}} onQuickMenu={openQuickMenu}>
         <Pressable testID="preview-chat-search" accessibilityRole="button" accessibilityLabel="Search this conversation" onPress={()=>openPage('search')} style={s.iconButton}><ConversationThinIcon name="search" size={22}/></Pressable>
         <Pressable testID="preview-chat-info" accessibilityRole="button" accessibilityLabel="Conversation settings"
