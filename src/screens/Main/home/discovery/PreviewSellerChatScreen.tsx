@@ -9,6 +9,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {conversationVisuals} from '../../../../shared/messaging/ConversationVisuals';
 import {ContactCard} from '../../../../shared/messaging/ConversationContactPicker';
 import {ConversationThinIcon} from '../../../../shared/messaging/ConversationSettingsContent';
+import {ConversationSettingsDropdown} from '../../../../shared/messaging/ConversationSettingsDropdown';
 import {canShareConversationText,WANTISS_LINK_NOTICE} from '../../../../shared/messaging/conversationSharing';
 import {PreviewImage, colors} from './PreviewPrimitives';
 import {formatPreviewPrice, initialPreviewSelection, type PreviewProduct, type PreviewSelection, type PreviewCartLine} from './previewTypes';
@@ -180,7 +181,8 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
   const nextLayer=useRef(0);
   const [closing,setClosing]=useState<number|null>(null);
   const closingRef=useRef<number|null>(null);
-  const [dialog,setDialog]=useState<'announcement'|'clear'|null>(null);
+  const [dialog,setDialog]=useState<'clear'|'blacklist'|null>(null);
+  const [settingsMenu,setSettingsMenu]=useState(false);
   const [optionSheet,setOptionSheet]=useState<OptionSheet|null>(null);
   const [quickMenu,setQuickMenu]=useState<ChatQuickMenuPage|null>(null);
   const [viewState,setViewState]=useState<ChatViewState>('ready');
@@ -240,23 +242,22 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
   };
   const openPage=(page:ChatPage)=>{
     if(closingRef.current!==null)return;
-    closeInputs();
+    closeInputs();setSettingsMenu(false);
     setLayers(previous=>[...previous,{id:++nextLayer.current,page}]);
-    if(page==='global'&&!session.announcementSeen)setDialog('announcement');
   };
   const exitLayer=useCallback((id:number)=>{
     setLayers(previous=>previous[previous.length-1]?.id===id?previous.slice(0,-1):previous);
     setClosing(null);closingRef.current=null;
   },[]);
   const dismissDialog=()=>{
-    if(dialog==='announcement')global({type:'acknowledge'});
     setDialog(null);
   };
   const returnToThread=()=>{
-    closingRef.current=null;setClosing(null);setLayers([]);setAttachments([]);setMessageMenu(null);setBanner('');setDialog(null);
+    closingRef.current=null;setClosing(null);setLayers([]);setAttachments([]);setMessageMenu(null);setSettingsMenu(false);setBanner('');setDialog(null);
   };
   const handleBack=()=>{
     if(quickMenu){setQuickMenu(quickMenu==='menu'?null:'menu');return true;}
+    if(settingsMenu){setSettingsMenu(false);return true;}
     if(closingRef.current!==null)return true;
     if(dialog){dismissDialog();return true;}
     if(optionSheet){setOptionSheet(null);return true;}
@@ -323,7 +324,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
     if(intent==='buy'){if(onBuy)onBuy(item.id,normalized);else onProduct(item.id);}
     else if(intent!=='share')setNotice('Sample selection updated');
   };
-  const openQuickMenu=()=>{closeInputs();setQuickMenu('menu');};
+  const openQuickMenu=()=>{closeInputs();setSettingsMenu(false);setQuickMenu('menu');};
   const activateQuickAction=(key:QuickMenuAction)=>{
     if(key==='home'&&onExitHome){setQuickMenu(null);onExitHome();return;}
     if(key==='saved'&&onOpenSaved){setQuickMenu(null);onOpenSaved();return;}
@@ -336,7 +337,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
     else onOpenSellerChat?.(sellerId);
   };
   const canCompose=!thread.blocked&&viewState==='ready';
-  const layerVisible=layers.length>0||dialog!==null||optionSheet!==null||quickMenu!==null||attachments.length>0||messageMenu!==null;
+  const layerVisible=layers.length>0||dialog!==null||optionSheet!==null||quickMenu!==null||attachments.length>0||messageMenu!==null||settingsMenu;
   const regular=!panel&&!keyboardOpen&&!surface;
   const messages=thread.messages;
   const rateShopAvailable=canRatePreviewShop(thread);
@@ -360,7 +361,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
         onTitlePress={()=>{closeInputs();onShop(product.sellerId);}} onQuickMenu={openQuickMenu}>
         <Pressable testID="preview-chat-search" accessibilityRole="button" accessibilityLabel="Search this conversation" onPress={()=>openPage('search')} style={s.iconButton}><ConversationThinIcon name="search" size={22}/></Pressable>
         <Pressable testID="preview-chat-info" accessibilityRole="button" accessibilityLabel="Conversation settings"
-          accessibilityHint="Long press for design state previews" onPress={()=>openPage('info')} onLongPress={()=>openPage('states')}
+          accessibilityHint="Long press for design state previews" onPress={()=>{hideKeyboard();setSettingsMenu(true);}} onLongPress={()=>openPage('states')}
           style={s.iconButton} hitSlop={3}>
           <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.ink}
             strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round"
@@ -403,7 +404,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
               <InlineShopRating rating={thread.shopRating} disabled={thread.blocked} onRate={value=>ownAction({type:'rateShop',value})}/>
             </View>:null}</React.Fragment>;
           })}
-          {thread.blocked?<Text style={s.blockNotice}>This shop is blocked in this preview. Unblock it in Conversation settings to continue.</Text>:null}
+          {thread.blocked?<Text style={s.blockNotice}>This shop is blocked in this preview. Remove it from the blacklist in conversation settings to continue.</Text>:null}
         </ScrollView>:<View style={s.state}>
           {viewState==='loading'?<><ActivityIndicator color={colors.accent}/><Text style={s.stateText}>Loading sample conversation…</Text></>:<>
             <Feather name={viewState==='offline'?'wifi-off':viewState==='error'?'alert-circle':'message-circle'} size={34} color={colors.accent}/>
@@ -471,15 +472,18 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
       <View style={s.bannerCopy}><Text numberOfLines={1} style={s.productTitle}>{product.sellerName} · Sample</Text><Text numberOfLines={2} style={s.bubbleText}>{banner}</Text></View>
       <Pressable accessibilityRole="button" accessibilityLabel="Reply to sample notification" onPress={()=>{returnToThread();jumpLatest();}} style={s.retry}><Text style={s.secondaryText}>Reply</Text></Pressable>
     </View>:null}
+    {settingsMenu&&active?<ConversationSettingsDropdown shop pinned={thread.pinned} muted={thread.muted} blocked={thread.blocked}
+      onClose={()=>setSettingsMenu(false)} onProducts={()=>openPage('sharedProducts')} onMedia={()=>openPage('media')}
+      onPin={()=>ownAction({type:'toggle',key:'pinned'})} onMute={()=>ownAction({type:'toggle',key:'muted'})}
+      onClear={()=>setDialog('clear')} onBlock={()=>{if(thread.blocked)ownAction({type:'toggle',key:'blocked'});else setDialog('blacklist');}}/>:null}
     {quickMenu&&active?<PreviewChatQuickMenu page={quickMenu} session={session} sellerId={product.sellerId} reducedMotion={reducedMotion}
       onAction={activateQuickAction} onSeller={openQuickSeller} onBack={()=>setQuickMenu('menu')} onClose={()=>setQuickMenu(null)}/>:null}
     {dialog?<View accessibilityViewIsModal style={s.overlay}>
       <Pressable accessibilityRole="button" accessibilityLabel="Dismiss dialog" style={StyleSheet.absoluteFill} onPress={dismissDialog}/>
       <View style={s.dialog}>
-        <Text accessibilityRole="header" style={s.dialogTitle}>{dialog==='announcement'?'Shop message categories':'Clear chat history?'}</Text>
-        <Text style={s.dialogText}>{dialog==='announcement'?'Customer-service replies, order updates and marketing activities can be managed separately. These switches affect only this design preview.':'This clears the local sample thread. No real conversation or account data is affected.'}</Text>
-        {dialog==='announcement'?<Pressable testID="preview-chat-acknowledge" accessibilityRole="button" style={[s.dialogButton,s.primary]} onPress={dismissDialog}><Text style={s.primaryText}>Understood</Text></Pressable>
-          :<View style={s.productActions}><Pressable accessibilityRole="button" style={[s.productAction,s.secondary]} onPress={dismissDialog}><Text style={s.secondaryText}>Cancel</Text></Pressable><Pressable testID="preview-chat-confirm-clear" accessibilityRole="button" style={[s.productAction,s.primary]} onPress={()=>{ownAction({type:'clear'});setDialog(null);}}><Text style={s.primaryText}>Clear</Text></Pressable></View>}
+        <Text accessibilityRole="header" style={[s.dialogTitle,{fontWeight:'500'}]}>{dialog==='blacklist'?'Add to blacklist?':'Clear chat history?'}</Text>
+        <Text style={s.dialogText}>{dialog==='blacklist'?'This shop will be blocked in this design preview. You can remove it from the blacklist at any time.':'This clears the local sample thread. No real conversation or account data is affected.'}</Text>
+        <View style={s.productActions}><Pressable accessibilityRole="button" style={[s.productAction,s.secondary]} onPress={dismissDialog}><Text style={s.secondaryText}>Cancel</Text></Pressable><Pressable testID={dialog==='blacklist'?'preview-chat-confirm-blacklist':'preview-chat-confirm-clear'} accessibilityRole="button" style={[s.productAction,s.primary]} onPress={()=>{if(dialog==='blacklist')ownAction({type:'toggle',key:'blocked'});else ownAction({type:'clear'});setDialog(null);}}><Text style={s.primaryText}>{dialog==='blacklist'?'Add':'Clear'}</Text></Pressable></View>
       </View>
     </View>:null}
     {optionSheet?<View accessibilityViewIsModal style={[s.overlay,s.sheetOverlay]}><Pressable accessibilityRole="button" accessibilityLabel="Close product options" onPress={()=>setOptionSheet(null)} style={StyleSheet.absoluteFill}/>
