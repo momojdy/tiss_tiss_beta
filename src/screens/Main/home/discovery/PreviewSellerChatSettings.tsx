@@ -23,14 +23,14 @@ export function ChatIcon({name, label, onPress, testID, color = colors.ink}: {
     <Feather name={name} size={20} color={color}/>
   </Pressable>;
 }
-export function ChatHeader({title, onBack, children, subtitle, onTitlePress, onQuickMenu}: {title: string; onBack: () => void; children?: ReactNode; subtitle?: ReactNode; onTitlePress?:()=>void; onQuickMenu?:()=>void}) {
+export function ChatHeader({title, onBack, children, subtitle, onTitlePress, onQuickMenu, leading, titleAccessibilityLabel}: {title: string; onBack: () => void; children?: ReactNode; subtitle?: ReactNode; onTitlePress?:()=>void; onQuickMenu?:()=>void; leading?:ReactNode; titleAccessibilityLabel?:string}) {
   const insets = useSafeAreaInsets();
   return <View style={[s.header,{paddingTop:insets.top}]}>
     <View style={s.headerRow}>
       <ChatIcon name="chevron-left" label="Go back" onPress={onBack} testID="preview-chat-back"/>
-      {onTitlePress?<Pressable testID="preview-chat-open-shop" accessibilityRole="button" accessibilityLabel={'Visit '+title+' shop'} onPress={onTitlePress} style={s.grow}>
-        <Text numberOfLines={1} style={s.headerTitle}>{title}</Text>{subtitle}
-      </Pressable>:<View style={s.grow}><Text numberOfLines={1} accessibilityRole="header" style={s.headerTitle}>{title}</Text>{subtitle}</View>}
+      {onTitlePress?<Pressable testID="preview-chat-open-shop" accessibilityRole="button" accessibilityLabel={titleAccessibilityLabel??('Visit '+title+' shop')} onPress={onTitlePress} style={[s.grow,s.identity]}>
+        {leading}<View style={s.grow}><Text numberOfLines={1} style={s.headerTitle}>{title}</Text>{subtitle}</View>
+      </Pressable>:<View style={[s.grow,s.identity]}>{leading}<View style={s.grow}><Text numberOfLines={1} accessibilityRole="header" style={s.headerTitle}>{title}</Text>{subtitle}</View></View>}
       {children}
       {onQuickMenu?<Pressable testID="preview-chat-quick-menu" accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu" onPress={onQuickMenu} hitSlop={3} style={s.headerDots}>
         {QUICK_MENU_DOT_SIZES.map(size => <View key={size} pointerEvents="none" accessible={false} style={{width:size,height:size,borderRadius:size/2,backgroundColor:'#000'}}/>)}
@@ -196,7 +196,7 @@ const s=StyleSheet.create({
   header:{backgroundColor:'#FFF'},headerRow:{minHeight:48,flexDirection:'row',alignItems:'center',paddingHorizontal:6,gap:3},
   iconButton:{width:42,minHeight:42,alignItems:'center',justifyContent:'center'},
   headerDots:{width:49,height:42,borderRadius:22,backgroundColor:'transparent',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3},
-  headerTitle:{color:colors.ink,fontSize:16,fontWeight:'600',lineHeight:22},
+  identity:{flexDirection:'row',alignItems:'center',gap:8},headerTitle:{color:colors.ink,fontSize:16,fontWeight:'600',lineHeight:22},
   mark:{backgroundColor:colors.pink,justifyContent:'center',alignItems:'center',borderWidth:StyleSheet.hairlineWidth,borderColor:colors.line},
   markText:{color:colors.accent,fontWeight:'600'},stars:{flexDirection:'row',alignItems:'center',gap:2},ratingText:{color:colors.accent,fontSize:11,fontWeight:'500',marginLeft:2},
   section:{backgroundColor:'#FFF',marginBottom:8},caption:{paddingHorizontal:16,paddingVertical:10,color:colors.muted,fontSize:12,lineHeight:17},
