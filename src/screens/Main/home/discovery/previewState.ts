@@ -12,6 +12,33 @@ export function previewCartKey(productId: string, options: Record<string, string
   return JSON.stringify([productId, Object.entries(options).sort(([a], [b]) => a.localeCompare(b))]);
 }
 
+// Multi-variant purchase drafts count explicitly added units, grouped by the exact
+// normalized offer/options identity. The currently edited option is not an extra line.
+export const PREVIEW_MULTI_VARIANT_LIMIT = 10;
+export const PREVIEW_MULTI_QUANTITY_LIMIT = 99;
+
+export function canAddPreviewPurchaseSelection(lines: readonly PreviewSelection[], product: PreviewProduct, input: PreviewSelection): boolean {
+  const selection = normalizePreviewSelection(product, input);
+  const key = previewCartKey(product.id, selection.options);
+  const existing = lines.find(line => previewCartKey(product.id, line.options) === key);
+  return existing ? existing.quantity + selection.quantity <= PREVIEW_MULTI_QUANTITY_LIMIT : lines.length < PREVIEW_MULTI_VARIANT_LIMIT;
+}
+
+export function addPreviewPurchaseSelection(lines: readonly PreviewSelection[], product: PreviewProduct, input: PreviewSelection): PreviewSelection[] {
+  const selection = normalizePreviewSelection(product, input);
+  if (!canAddPreviewPurchaseSelection(lines, product, selection)) return [...lines];
+  const key = previewCartKey(product.id, selection.options);
+  if (lines.some(line => previewCartKey(product.id, line.options) === key)) {
+    return lines.map(line => previewCartKey(product.id, line.options) === key
+      ? {...line, quantity: line.quantity + selection.quantity} : line);
+  }
+  return [...lines, selection];
+}
+
+export function activePreviewPurchaseSelections(single: PreviewSelection, multiple: readonly PreviewSelection[], editingMultiple: boolean): readonly PreviewSelection[] {
+  return editingMultiple || multiple.length > 0 ? multiple : [single];
+}
+
 /** Deterministic design-only quotation. No real promotion or price authority. */
 export function previewPurchaseUnitCents(product: PreviewProduct, options: Record<string, string>): number {
   const base = Math.round(product.price * 100);
