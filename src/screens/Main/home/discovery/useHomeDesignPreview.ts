@@ -9,26 +9,30 @@ import {advancePreviewChatReplies, createPreviewChatSession, nextPreviewChatRepl
 
 import {createWishSession,updateWishSession,expireWishes,ownWishListId,type WishCollectionSettings,type WishAction} from './previewWishlistModel';
 
+import type {PreviewShopMessagingBridge} from './previewShopNotificationPreferences';
+
 type WithoutKey<T> = T extends unknown ? Omit<T, 'key'> : never;
 type NewRoute = WithoutKey<PreviewRoute>;
 
 /** Explicit founder-authorized local design mode. No source IDs, storage, network or commerce mutations. */
-export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __DEV__ !== 'undefined' && __DEV__) {
+export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __DEV__ !== 'undefined' && __DEV__, shopMessaging?:PreviewShopMessagingBridge) {
   const [enabled, setEnabled] = useState(initialEnabled);
   const [routes, setRoutes] = useState<PreviewRoute[]>([]);
-  const [chatSession, setChatSession] = useState(createPreviewChatSession);
+  const [localChatSession, setChatSession] = useState(createPreviewChatSession);
+  const chatSession=shopMessaging?.session??localChatSession;
+  const dispatch=shopMessaging?.dispatch;
   const updateChat = useCallback((sellerId: string, action: PreviewChatAction) => {
-    setChatSession(previous => updatePreviewChatSession(previous, sellerId, action));
-  }, []);
+    if(dispatch)dispatch({type:'seller',sellerId,action});else setChatSession(previous => updatePreviewChatSession(previous, sellerId, action));
+  }, [dispatch]);
   const updateChatGlobal = useCallback((action: PreviewChatGlobalAction) => {
-    setChatSession(previous => updatePreviewChatGlobal(previous, action));
-  }, []);
+    if(dispatch)dispatch({type:'global',action});else setChatSession(previous => updatePreviewChatGlobal(previous, action));
+  }, [dispatch]);
   useEffect(() => {
     const due = nextPreviewChatReply(chatSession);
     if (!enabled || due === null) return;
-    const timer = setTimeout(() => setChatSession(previous => advancePreviewChatReplies(previous, Date.now())), Math.max(0, due - Date.now()));
+    const timer = setTimeout(() => {if(dispatch)dispatch({type:'advance',now:Date.now()});else setChatSession(previous => advancePreviewChatReplies(previous, Date.now()));}, Math.max(0, due - Date.now()));
     return () => clearTimeout(timer);
-  }, [chatSession, enabled]);
+  }, [chatSession, enabled, dispatch]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [favoriteCollections, setFavoriteCollections] = useState<Record<string, string[]>>({});
   const [pendingFavorite, setPendingFavorite] = useState<string | null>(null);
@@ -58,7 +62,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     previousScope.current = scope;
     setRoutes([]); setFavorites([]); setFavoriteCollections({}); setPendingFavorite(null); setCollectionNames(['Saved finds', 'Gift ideas']); setFollowedSellerIds([]); setCart([]); setJoinedGroups([]); joinedGroupRef.current = []; setSelections({}); setHistory([]); setRecentProductIds([]); setToast(''); setFeedFilters({});
     setAddressBook(DEMO_DELIVERY); setPickupSelections({}); setDeliveryConfirmed(false);
-    setChatSession(createPreviewChatSession());
+    if(!dispatch)setChatSession(createPreviewChatSession());
     setWishSession(createWishSession());
     backHandlers.current.clear();
   }, [scope]);
@@ -203,7 +207,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const quantity = useCallback((key: string, value: number) => setCart(previous => changePreviewQuantity(previous, key, value)), []);
   const remove = useCallback((key: string) => setCart(previous => previous.filter(line => line.key !== key)), []);
   const finish = useCallback(() => { setRoutes([]); setToast('Preview complete · No order was placed'); }, []);
-  const toggleEnabled = useCallback(() => { close(); setChatSession(createPreviewChatSession()); setWishSession(createWishSession()); setRecentProductIds([]); setPendingFavorite(null); setEnabled(value => !value); }, [close]);
+  const toggleEnabled = useCallback(() => { close(); if(dispatch)dispatch({type:'reset'});else setChatSession(createPreviewChatSession()); setWishSession(createWishSession()); setRecentProductIds([]); setPendingFavorite(null); setEnabled(value => !value); }, [close, dispatch]);
 
   return { enabled, toggleEnabled, routes, wishSession,wishContext,updateWishes,openWishlists,openSavedProducts,createWishCollection,addWishMember,removeWishMember,chatSession, updateChat, updateChatGlobal, favorites, favoriteCollections, pendingFavorite, collectionNames, assignFavoriteCollection, dismissFavoriteChooser, followedSellerIds, cart, joinedGroups,
     deliveryConfirmed, confirmDelivery, deliveryFor: (id: string) => {
