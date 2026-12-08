@@ -1,0 +1,22 @@
+name: Wantiss purchase preview design guard
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  purchase-design-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - name: Purchase flow and approved surface locks
+        run: node --test --test-name-pattern='WTX-TB-001' tests/home-design-preview.test.cjs
