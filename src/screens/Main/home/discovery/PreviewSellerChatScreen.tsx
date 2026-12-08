@@ -21,7 +21,7 @@ import {advancePreviewChatReplies, createPreviewChatSession, getPreviewChatThrea
 
 type Props = {
   product:PreviewProduct; context?:'product'|'shop'; active?:boolean; following?:boolean;
-  onBack:()=>void; onShop:(sellerId:string)=>void; onProduct:(productId:string)=>void; onImpression?:(sellerId:string)=>void;
+  onBack:()=>void; onShop:(sellerId:string)=>void; onProduct:(productId:string)=>void;
   onExitHome?:()=>void; onOpenSaved?:()=>void; onOpenSellerChat?:(sellerId:string)=>void;
   session?:PreviewChatSession; onAction?:(sellerId:string,action:PreviewChatAction)=>void;
   selectionFor?:(id:string)=>PreviewSelection; onSelect?:(id:string,value:PreviewSelection)=>void;
@@ -143,7 +143,7 @@ function ComposerActionPanel({onOpen,page,onPage}:{
 
 /** Extension of the existing General design-preview chat route only. Every message,
  * rating, attachment and preference is fictional and scoped to the preview session. */
-export function PreviewSellerChatScreen({product,context='product',active=true,following=false,onBack,onShop,onProduct,onImpression,
+export function PreviewSellerChatScreen({product,context='product',active=true,following=false,onBack,onShop,onProduct,
   session:sharedSession,onAction:sharedAction,selectionFor,onSelect,onBuy,onExitHome,onOpenSaved,onOpenSellerChat,recentProductIds=[],cart=[],savedIds=[]}:Props) {
   const insets=useSafeAreaInsets();
   const {height}=useWindowDimensions();
@@ -353,7 +353,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
   return <View style={s.screen} testID="preview-seller-chat-screen">
     <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':'height'} style={s.screen}
       accessibilityElementsHidden={layerVisible} importantForAccessibility={layerVisible?'no-hide-descendants':'auto'} pointerEvents={layerVisible?'none':'auto'}>
-      <ChatHeader title={product.sellerName} leading={<ChatMerchantMark name={product.sellerName} size={32}/>} subtitle={<ShopConversationSubtitle rating={rating} online={!thread.blocked&&viewState!=='offline'} label={thread.blocked?'Blocked':viewState==='offline'?'Offline':'Online'} onImpression={()=>{closeInputs();if(onImpression)onImpression(product.sellerId);else openPage('impression');}}/>} onBack={back}
+      <ChatHeader title={product.sellerName} leading={<ChatMerchantMark name={product.sellerName} size={32}/>} subtitle={<ShopConversationSubtitle rating={rating} online={!thread.blocked&&viewState!=='offline'} label={thread.blocked?'Blocked':viewState==='offline'?'Offline':'Online'}/>} onBack={back}
         onTitlePress={()=>{closeInputs();onShop(product.sellerId);}} onQuickMenu={openQuickMenu}>
         <Pressable testID="preview-chat-search" accessibilityRole="button" accessibilityLabel="Search this conversation" onPress={()=>openPage('search')} style={s.iconButton}><ConversationThinIcon name="search" size={22}/></Pressable>
         <Pressable testID="preview-chat-info" accessibilityRole="button" accessibilityLabel="Conversation settings"
