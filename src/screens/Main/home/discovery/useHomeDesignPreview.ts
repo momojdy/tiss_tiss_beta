@@ -127,6 +127,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const category = useCallback((name: string) => { push({ type: 'catalog', title: name === 'All' ? 'Selected for you' : name, category: name }); }, [push]);
   const openLive = useCallback((productId: string) => { if (getPreviewProduct(productId)?.live) push({ type: 'live', productId }); }, [push]);
   const openCart = useCallback(() => { push({ type: 'cart' }); }, [push]);
+  const openCartSearch = useCallback(() => { push({type:'search',query:'',fromCart:true}); },[push]);
   const openChat = useCallback((productId: string) => { if (getPreviewProduct(productId)) push({ type: 'chat', productId, context: 'product' }); }, [push]);
   const openShopChat = useCallback((sellerId: string) => {
     const product = selectPreviewProducts({sellerId})[0];
@@ -226,9 +227,9 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     if (product) push({ type: 'checkout', lines: addPreviewCartLine([], product, normalizePreviewSelection(product, selected)) });
   }, [push]);
   const checkout = useCallback((keys?: readonly string[], couponIds:readonly string[] = []) => {
-    const selected=checkoutCartLines(cart,keys);
+    const selected=checkoutCartLines(cart,keys??cart.filter(line=>!cartWorkspace.excluded.includes(line.key)).map(line=>line.key));
     if(selected.length) push({type:'checkout',lines:selected,couponIds:[...couponIds]});
-  }, [cart,push]);
+  }, [cart,push,cartWorkspace.excluded]);
   const loadCartExamples = useCallback(() => setCart(previous=>cartExampleLines(previous)),[]);
   const updateCartWorkspace = useCallback((update:(previous:CartWorkspace)=>CartWorkspace)=>setCartWorkspace(previous=>update(previous)),[]);
   const updateCartAddress = useCallback((value:DemoDelivery)=>{setAddressBook(chooseDemoDelivery(value));setDeliveryConfirmed(!!value.selectedId);},[]);
@@ -260,6 +261,15 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     const remaining=cart.filter(line=>!selected.some(row=>row.key===line.key));
     setCart(remaining);setCartWorkspace(previous=>pruneCartWorkspace(previous,remaining));setToast('Moved to saved');
   },[cart]);
+  const moveCartItem=useCallback((key:string,delta:number)=>setCart(previous=>{
+    const index=previous.findIndex(line=>line.key===key),line=previous[index];
+    const merchant=line&&getPreviewProduct(line.productId)?.sellerId;
+    if(index<0||!merchant)return previous;
+    const positions=previous.map((item,i)=>getPreviewProduct(item.productId)?.sellerId===merchant?i:-1).filter(i=>i>=0);
+    const target=positions[positions.indexOf(index)+delta];
+    if(target===undefined)return previous;
+    const next=[...previous];[next[index],next[target]]=[next[target],next[index]];return next;
+  }),[]);
   const finishCartCheckout=useCallback(()=>{setRoutes(previous=>previous.slice(0,-1));},[]);
   const quantity = useCallback((key: string, value: number) => setCart(previous => changePreviewQuantity(previous, key, value)), []);
   const remove = useCallback((key: string) => removeCartLines([key]), [removeCartLines]);
@@ -273,7 +283,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     },
     previewCommitmentsUsdCents: joinedGroups.reduce((sum, join) => sum + join.requiredUsdCents, 0), previewJoinGroup, history, recentProductIds, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
     openProduct, openGroupProduct, discover, compareOffers, openShop, openShopProducts, openShopImpression, search, searchResults, category, openLive, openCart, openChat, openShopChat, story, toggleFavorite, toggleFollow, select, add, buy,
-    cartWorkspace, updateCartWorkspace, loadCartExamples, editCartLine, removeCartLines, moveCartToSaved, cartAddress:chooseDemoDelivery(addressBook), updateCartAddress, finishCartCheckout,
+    cartWorkspace, updateCartWorkspace, loadCartExamples, editCartLine, removeCartLines, moveCartToSaved, moveCartItem, openCartSearch, cartAddress:chooseDemoDelivery(addressBook), updateCartAddress, finishCartCheckout,
     configureCart, rememberCartDraft, commitConfiguredCart, confirmPurchase, checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),
     selectionFor: (id: string, routeKey?: string) => {
       const route = routes.find(item => item.key === routeKey && item.type === 'product');
