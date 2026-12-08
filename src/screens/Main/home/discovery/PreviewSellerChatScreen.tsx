@@ -6,6 +6,8 @@ import Svg, {Circle,Path,Rect} from 'react-native-svg';
 import type {QuickMenuAction} from '../../../../shared/quickMenu/menuContract';
 import {PreviewChatQuickMenu,type ChatQuickMenuPage} from './PreviewChatQuickMenu';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {ConversationPresence,conversationVisuals} from '../../../../shared/messaging/ConversationVisuals';
+import {ContactCard} from '../../../../shared/messaging/ConversationContactPicker';
 import {PreviewImage, colors} from './PreviewPrimitives';
 import {formatPreviewPrice, initialPreviewSelection, type PreviewProduct, type PreviewSelection, type PreviewCartLine} from './previewTypes';
 import {getPreviewProduct} from './previewCatalog';
@@ -30,7 +32,7 @@ const actionPages:readonly (readonly {page:ChatAttachmentPage;label:string;icon:
   [{page:'camera',label:'Camera',icon:'camera'},{page:'album',label:'Album',icon:'image'},{page:'orders',label:'Orders',icon:'clipboard'},
     {page:'products',label:'Products',icon:'shopping-bag'},{page:'priceProtection',label:'Price protection',icon:'shield'},
     {page:'ticket',label:'Ticket progress',icon:'pie-chart'},{page:'payment',label:'Payments',icon:'credit-card'},{page:'files',label:'Files',icon:'folder'}],
-  [{page:'location',label:'Location',icon:'map-pin'},{page:'profile',label:'Profile',icon:'user'}],
+  [{page:'location',label:'Location',icon:'map-pin'},{page:'contact',label:'Contact card',icon:'user'}],
 ];
 
 function ChatLayer({layer,active,closing,onExited,reducedMotion,children}:{
@@ -292,6 +294,10 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
     ownAction({type:'sendSample',value:text,now:Date.now()});
     returnToThread();closeInputs();scrollLatest();
   };
+  const sendContact=(id:string)=>{
+    if(thread.blocked||viewState!=='ready')return;
+    ownAction({type:'sendContact',contactId:id,now:Date.now()});returnToThread();closeInputs();scrollLatest();
+  };
   const sendText=()=>{
     if(!thread.draft.trim()||thread.blocked||viewState!=='ready')return;
     ownAction({type:'sendText',value:thread.draft,now:Date.now()});
@@ -347,7 +353,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
   return <View style={s.screen} testID="preview-seller-chat-screen">
     <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':'height'} style={s.screen}
       accessibilityElementsHidden={layerVisible} importantForAccessibility={layerVisible?'no-hide-descendants':'auto'} pointerEvents={layerVisible?'none':'auto'}>
-      <ChatHeader title={product.sellerName} subtitle={<ChatStars rating={rating} size={12}/>} onBack={back}
+      <ChatHeader title={product.sellerName} subtitle={<View style={{flexDirection:'row',alignItems:'center',gap:6,flexWrap:'wrap'}}><ChatStars rating={rating} size={12}/><ConversationPresence online={!thread.blocked&&viewState!=='offline'} label={thread.blocked?'Blocked':viewState==='offline'?'Offline':'Online'} preview/></View>} onBack={back}
         onTitlePress={()=>{closeInputs();onShop(product.sellerId);}} onQuickMenu={openQuickMenu}>
         <Pressable testID="preview-chat-info" accessibilityRole="button" accessibilityLabel="Conversation settings"
           accessibilityHint="Long press for design state previews" onPress={()=>openPage('info')} onLongPress={()=>openPage('states')}
@@ -383,7 +389,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
                 {item?<Pressable onLongPress={()=>setMessageMenu(message)} delayLongPress={350} accessibilityLabel={'Shared '+item.title}><ProductMessage product={item} selection={message.kind==='product'?(message.selection??currentSelection(item)):currentSelection(item)}
                   onProduct={()=>{closeInputs();onProduct(item.id);}} onBenefits={()=>openPage('benefits')}
                   onChoose={()=>openOptions(item,'choose')} onBuy={()=>openOptions(item,'buy')}/></Pressable>
-                  :<Pressable onLongPress={()=>setMessageMenu(message)} delayLongPress={350} style={[s.bubble,mine&&s.ownBubble]}>{message.kind==='sample'?<Feather name="paperclip" size={14} color={colors.accent}/>:null}<Text style={s.bubbleText}>{message.kind==='product'?'Sample product unavailable':message.text}</Text></Pressable>}
+                  :message.kind==='contact'?<Pressable accessibilityLabel={message.contact.name+' sample Wantiss contact card'} onPress={()=>setNotice('Sample contact · No live account opened')} onLongPress={()=>setMessageMenu(message)} style={[s.bubble,{minWidth:160}]}><ContactCard contact={message.contact}/></Pressable>:<Pressable onLongPress={()=>setMessageMenu(message)} delayLongPress={350} style={[s.bubble,mine&&s.ownBubble]}>{message.kind==='sample'?<Feather name="paperclip" size={14} color={colors.accent}/>:null}<Text style={s.bubbleText}>{message.kind==='product'?'Sample product unavailable':message.text}</Text></Pressable>}
                 {mine?<Text style={s.readLabel}>{thread.replyStage>0?'Read · Sample':'Sent · Sample'}</Text>:null}
               </View>
               {mine?<View style={s.buyerAvatar}><Feather name="user" size={19} color={colors.muted}/></View>:null}
@@ -447,7 +453,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
       importantForAccessibility={index===attachments.length-1&&!optionSheet&&!quickMenu?'auto':'no-hide-descendants'} style={[StyleSheet.absoluteFill,{zIndex:24}]}>
       <ChatAttachmentDestination page={page} product={product} recentIds={recentProductIds} cart={cart} savedIds={savedIds} purchasedIds={[]}
         reducedMotion={reducedMotion} selectionFor={id=>{const item=getPreviewProduct(id);return item?currentSelection(item):initialPreviewSelection(product);}}
-        onClose={closeAttachment} onOpen={openAttachment} onProduct={onProduct} onChoose={item=>openOptions(item,'share')} onSendProduct={sendProduct} onSendSample={sendSample}
+        onClose={closeAttachment} onOpen={openAttachment} onProduct={onProduct} onChoose={item=>openOptions(item,'share')} onSendProduct={sendProduct} onSendSample={sendSample} onSendContact={sendContact}
         onHelp={()=>{setAttachments([]);setQuickMenu('help');}} favoriteEmojis={favoriteEmojis} onFavoriteEmoji={emoji=>setFavoriteEmojis(previous=>previous.includes(emoji)?previous.filter(value=>value!==emoji):[...previous,emoji])}
         emojiDownloaded={emojiDownloaded} onDownloadEmoji={()=>setEmojiDownloaded(true)}/>
     </View>)}
@@ -493,7 +499,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
   </View>;
 }
 const s=StyleSheet.create({
-  screen:{flex:1,backgroundColor:'#F6F0F3'},demo:{fontSize:9,color:colors.muted,textAlign:'center',paddingVertical:4},
+  screen:conversationVisuals.canvas,demo:{fontSize:9,color:colors.muted,textAlign:'center',paddingVertical:4},
   timeline:{flex:1},messageContent:{paddingHorizontal:12,paddingTop:5,paddingBottom:32,gap:13},timestamp:{textAlign:'center',fontSize:11,color:colors.muted,paddingBottom:2},
   messageRow:{flexDirection:'row',alignItems:'flex-start',gap:8},mineRow:{justifyContent:'flex-end'},
   messageColumn:{maxWidth:'76%',minWidth:0,alignItems:'flex-start'},sender:{fontSize:10,color:colors.muted,marginBottom:4},
@@ -517,8 +523,8 @@ const s=StyleSheet.create({
   ratingOption:{flex:1,minWidth:0,alignItems:'center',gap:7,paddingHorizontal:1,minHeight:64},ratingFace:{width:'82%',maxWidth:48,aspectRatio:1},
   ratingLabel:{fontSize:10,lineHeight:13,color:colors.ink,textAlign:'center',fontWeight:'400'},ratingThanks:{fontSize:11,color:colors.muted,textAlign:'center'},
   shortcut:{flexDirection:'row',alignItems:'center',gap:5,backgroundColor:'#FFF',paddingHorizontal:9,minHeight:31,borderRadius:6},shortcutText:{fontSize:12,color:colors.ink},
-  composer:{flexDirection:'row',alignItems:'center',paddingHorizontal:5,paddingTop:3,gap:3,backgroundColor:'#F6F0F3'},iconButton:{width:36,height:42,alignItems:'center',justifyContent:'center'},
-  inputWrap:{flex:1,minWidth:0,flexDirection:'row',alignItems:'center',backgroundColor:'#FFF',borderRadius:7},input:{flex:1,minHeight:37,maxHeight:95,paddingHorizontal:9,paddingVertical:8,fontSize:14,color:colors.ink},inputAction:{width:34,height:38,justifyContent:'center',alignItems:'center'},
+  composer:conversationVisuals.composer,iconButton:conversationVisuals.iconButton,
+  inputWrap:conversationVisuals.inputWrap,input:conversationVisuals.input,inputAction:conversationVisuals.inputAction,
   recalled:{alignSelf:'center',backgroundColor:'#FFF',borderRadius:5,paddingHorizontal:9,paddingVertical:5},recalledText:{fontSize:11,color:colors.muted},messageMenu:{backgroundColor:'#302B32',borderRadius:6,padding:12,flexDirection:'row',gap:24,alignSelf:'center'},menuAction:{alignItems:'center',gap:5,paddingHorizontal:8,paddingVertical:4},menuText:{color:'#FFF',fontSize:11},
   actionPanel:{paddingTop:7},actionPage:{flexDirection:'row',flexWrap:'wrap',alignContent:'flex-start'},actionItem:{width:'25%',alignItems:'center',gap:5,paddingTop:3,paddingHorizontal:3},actionTile:{backgroundColor:'#FFF',borderRadius:8,alignItems:'center',justifyContent:'center'},actionLabel:{fontSize:11,lineHeight:13,color:colors.muted,textAlign:'center'},
   pageDots:{flexDirection:'row',justifyContent:'center',alignItems:'center'},dotTarget:{width:30,height:25,alignItems:'center',justifyContent:'center'},pageDot:{height:7,width:7,borderRadius:4,backgroundColor:'#C5BCC3'},
