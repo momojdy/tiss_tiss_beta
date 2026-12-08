@@ -8,13 +8,15 @@ import {PreviewChatQuickMenu,type ChatQuickMenuPage} from './PreviewChatQuickMen
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ConversationPresence,conversationVisuals} from '../../../../shared/messaging/ConversationVisuals';
 import {ContactCard} from '../../../../shared/messaging/ConversationContactPicker';
+import {ConversationThinIcon} from '../../../../shared/messaging/ConversationSettingsContent';
+import {canShareConversationText,WANTISS_LINK_NOTICE} from '../../../../shared/messaging/conversationSharing';
 import {PreviewImage, colors} from './PreviewPrimitives';
 import {formatPreviewPrice, initialPreviewSelection, type PreviewProduct, type PreviewSelection, type PreviewCartLine} from './previewTypes';
 import {getPreviewProduct} from './previewCatalog';
 import {normalizePreviewSelection} from './previewState';
 import {usePreviewOverlayBack} from './PreviewNavigationContext';
 import {ChatHeader, ChatIcon, ChatMerchantMark, ChatStars, PreviewChatSubscreen, merchantChatRating, type ChatPage, type ChatViewState} from './PreviewSellerChatSettings';
-import {advancePreviewChatReplies, createPreviewChatSession, getPreviewChatThread, canRatePreviewShop, nextPreviewChatReply, updatePreviewChatGlobal, updatePreviewChatSession, type PreviewChatAction, type PreviewChatGlobalAction, type PreviewChatSession, type PreviewShopRating, type PreviewChatMessage} from './previewSellerChatModel';
+import {advancePreviewChatReplies, createPreviewChatSession, getPreviewChatThread, canRatePreviewShop, nextPreviewChatReply, updatePreviewChatGlobal, updatePreviewChatSession, type PreviewChatAction, type PreviewChatGlobalAction, type PreviewChatSession, type PreviewShopRating, type PreviewChatMessage, type PreviewChatMedia} from './previewSellerChatModel';
 
 type Props = {
   product:PreviewProduct; context?:'product'|'shop'; active?:boolean; following?:boolean;
@@ -289,9 +291,9 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
     if(!pendingRef.current||thread.blocked||viewState!=='ready')return;
     dismissPending();sendProduct(product.id);
   };
-  const sendSample=(text:string)=>{
+  const sendSample=(text:string,media?:PreviewChatMedia)=>{
     if(thread.blocked||viewState!=='ready')return;
-    ownAction({type:'sendSample',value:text,now:Date.now()});
+    ownAction({type:'sendSample',value:text,media,now:Date.now()});
     returnToThread();closeInputs();scrollLatest();
   };
   const sendContact=(id:string)=>{
@@ -300,6 +302,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
   };
   const sendText=()=>{
     if(!thread.draft.trim()||thread.blocked||viewState!=='ready')return;
+    if(!canShareConversationText(thread.draft.trim())){setNotice(WANTISS_LINK_NOTICE);return;}
     ownAction({type:'sendText',value:thread.draft,now:Date.now()});
     scrollLatest();
   };
@@ -355,6 +358,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
       accessibilityElementsHidden={layerVisible} importantForAccessibility={layerVisible?'no-hide-descendants':'auto'} pointerEvents={layerVisible?'none':'auto'}>
       <ChatHeader title={product.sellerName} leading={<ChatMerchantMark name={product.sellerName} size={32}/>} subtitle={<View style={{flexDirection:'row',alignItems:'center',gap:6,flexWrap:'wrap'}}><ChatStars rating={rating} size={12}/><ConversationPresence online={!thread.blocked&&viewState!=='offline'} label={thread.blocked?'Blocked':viewState==='offline'?'Offline':'Online'} preview/></View>} onBack={back}
         onTitlePress={()=>{closeInputs();onShop(product.sellerId);}} onQuickMenu={openQuickMenu}>
+        <Pressable testID="preview-chat-search" accessibilityRole="button" accessibilityLabel="Search this conversation" onPress={()=>openPage('search')} style={s.iconButton}><ConversationThinIcon name="search" size={22}/></Pressable>
         <Pressable testID="preview-chat-info" accessibilityRole="button" accessibilityLabel="Conversation settings"
           accessibilityHint="Long press for design state previews" onPress={()=>openPage('info')} onLongPress={()=>openPage('states')}
           style={s.iconButton} hitSlop={3}>
@@ -389,7 +393,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
                 {item?<Pressable onLongPress={()=>setMessageMenu(message)} delayLongPress={350} accessibilityLabel={'Shared '+item.title}><ProductMessage product={item} selection={message.kind==='product'?(message.selection??currentSelection(item)):currentSelection(item)}
                   onProduct={()=>{closeInputs();onProduct(item.id);}} onBenefits={()=>openPage('benefits')}
                   onChoose={()=>openOptions(item,'choose')} onBuy={()=>openOptions(item,'buy')}/></Pressable>
-                  :message.kind==='contact'?<Pressable accessibilityLabel={message.contact.name+' sample Wantiss contact card'} onPress={()=>setNotice('Sample contact · No live account opened')} onLongPress={()=>setMessageMenu(message)} style={[s.bubble,{minWidth:160}]}><ContactCard contact={message.contact}/></Pressable>:<Pressable onLongPress={()=>setMessageMenu(message)} delayLongPress={350} style={[s.bubble,mine&&s.ownBubble]}>{message.kind==='sample'?<Feather name="paperclip" size={14} color={colors.accent}/>:null}<Text style={s.bubbleText}>{message.kind==='product'?'Sample product unavailable':message.text}</Text></Pressable>}
+                  :message.kind==='contact'?<Pressable accessibilityLabel={message.contact.name+' sample Wantiss contact card'} onPress={()=>setNotice('Sample contact · No live account opened')} onLongPress={()=>setMessageMenu(message)} style={[s.bubble,{minWidth:160}]}><ContactCard contact={message.contact}/></Pressable>:<Pressable onLongPress={()=>setMessageMenu(message)} delayLongPress={350} style={[s.bubble,mine&&s.ownBubble]}>{message.kind==='sample'?<Feather name="paperclip" size={14} color={colors.accent}/>:null}{message.kind==='sample'&&message.media?.source?<PreviewImage source={message.media.source} style={{width:100,height:100,borderRadius:5}}/>:null}<Text style={s.bubbleText}>{message.kind==='product'?'Sample product unavailable':message.text}</Text></Pressable>}
                 {mine?<Text style={s.readLabel}>{thread.replyStage>0?'Read · Sample':'Sent · Sample'}</Text>:null}
               </View>
               {mine?<View style={s.buyerAvatar}><Feather name="user" size={19} color={colors.muted}/></View>:null}
@@ -399,7 +403,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
               <InlineShopRating rating={thread.shopRating} disabled={thread.blocked} onRate={value=>ownAction({type:'rateShop',value})}/>
             </View>:null}</React.Fragment>;
           })}
-          {thread.blocked?<Text style={s.blockNotice}>This shop is blocked in this preview. Unblock it in Conversation information to continue.</Text>:null}
+          {thread.blocked?<Text style={s.blockNotice}>This shop is blocked in this preview. Unblock it in Conversation settings to continue.</Text>:null}
         </ScrollView>:<View style={s.state}>
           {viewState==='loading'?<><ActivityIndicator color={colors.accent}/><Text style={s.stateText}>Loading sample conversation…</Text></>:<>
             <Feather name={viewState==='offline'?'wifi-off':viewState==='error'?'alert-circle':'message-circle'} size={34} color={colors.accent}/>
@@ -446,7 +450,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
     </KeyboardAvoidingView>
     {layers.map((layer,index)=><ChatLayer key={layer.id} layer={layer} active={index===layers.length-1&&!dialog&&!optionSheet&&!quickMenu&&!attachments.length&&!messageMenu} closing={closing===layer.id} onExited={exitLayer} reducedMotion={reducedMotion}>
       <PreviewChatSubscreen page={layer.page} product={product} session={session} following={following} onBack={back} onOpen={openPage}
-        onClear={()=>setDialog('clear')} onAction={action} onGlobal={global} onJump={jumpMessage}
+        onClear={()=>setDialog('clear')} onAction={action} onGlobal={global} onJump={jumpMessage} onProduct={onProduct}
         onState={state=>{returnToThread();setViewState(state);}} onQuickMenu={openQuickMenu}/>
     </ChatLayer>)}
     {attachments.map((page,index)=><View key={page+'-'+index} pointerEvents={index===attachments.length-1&&!optionSheet&&!quickMenu?'auto':'none'} accessibilityElementsHidden={index!==attachments.length-1||!!optionSheet||!!quickMenu}
