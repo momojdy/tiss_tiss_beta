@@ -101,6 +101,9 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     const product = selectPreviewProducts({ sellerId })[0];
     if (product) push({ type: 'catalog', title: product.sellerName, sellerId, shopPane: 'home' });
   }, [push]);
+  const openShopImpression = useCallback((sellerId:string)=>{
+    if(selectPreviewProducts({sellerId})[0])push({type:'shopImpression',sellerId});
+  },[push]);
   const openShopProducts = useCallback((sellerId: string) => {
     const product = selectPreviewProducts({sellerId})[0];
     if (product) push({type:'catalog',title:product.sellerName,sellerId,shopPane:'catalog'});
@@ -208,7 +211,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
       return product ? deliveryForDemoProduct(addressBook, product, pickupSelections[id]) : chooseDemoDelivery(addressBook);
     },
     previewCommitmentsUsdCents: joinedGroups.reduce((sum, join) => sum + join.requiredUsdCents, 0), previewJoinGroup, history, recentProductIds, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
-    openProduct, openGroupProduct, discover, compareOffers, openShop, openShopProducts, search, searchResults, category, openLive, openCart, openChat, openShopChat, story, toggleFavorite, toggleFollow, select, add, buy,
+    openProduct, openGroupProduct, discover, compareOffers, openShop, openShopProducts, openShopImpression, search, searchResults, category, openLive, openCart, openChat, openShopChat, story, toggleFavorite, toggleFollow, select, add, buy,
     confirmPurchase, checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),
     selectionFor: (id: string, routeKey?: string) => {
       const route = routes.find(item => item.key === routeKey && item.type === 'product');
