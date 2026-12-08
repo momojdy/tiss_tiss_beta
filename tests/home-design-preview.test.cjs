@@ -2941,9 +2941,11 @@ test('WTX-TB-001 previously approved General surfaces remain locked at the pre-p
 test('WTX-TB-001 founder correction: Pay for Me follows approved Wantiss full-page header and light styling',()=>{
   const sheet=fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'),'utf8');
   const community=fs.readFileSync(path.join(directory,'PreviewReviewCommunity.tsx'),'utf8');
-  assert.doesNotMatch(sheet,/Buyer protection/);
-  assert.match(sheet,/cartOnly&&s\.cartTopLine/);
-  assert.match(sheet,/cartTopLine:\{justifyContent:'flex-end'\}/);
+  assert.doesNotMatch(sheet,/Buyer protection|Secure checkout/);
+  assert.match(sheet,/topLine:\{height:36,flexDirection:'row',alignItems:'center',justifyContent:'flex-end'/);
+  const topLine=sheet.match(/<View style=\{s\.topLine\}>(.*?)<\/View>/s)?.[1];
+  assert.ok(topLine);
+  assert.doesNotMatch(topLine,/<Copy|<Text/);
   const friend=sheet.slice(sheet.indexOf('const friendView='),sheet.indexOf('<View style={s.friendAmount}>'));
   assert.doesNotMatch(friend,/paddingTop:insets\.top/);
   assert.match(friend,/testID="preview-purchase-friend-header" style=\{s\.friendHeader\}/);
@@ -2961,4 +2963,22 @@ test('WTX-TB-001 founder correction: Pay for Me follows approved Wantiss full-pa
   assert.match(sheet,/requestPrepared:\{backgroundColor:'#F8F5F7'\}/);
   assert.match(sheet,/recipient:\{[^}]*borderBottomWidth:0\.5,borderBottomColor:'#F6F0F3'/);
   assert.match(sheet,/shareRow:\{[^}]*borderTopWidth:0\.5,borderTopColor:'#F6F0F3'/);
+});
+
+
+test('WTX-TB-001 founder correction: other payment methods is a chevron-only route and commits only a chosen method',()=>{
+  const sheet=fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'),'utf8');
+  const row=sheet.match(/<Pressable key=\{value\} testID="preview-purchase-payment-other"[\s\S]*?<\/Pressable>/)?.[0];
+  assert.ok(row);
+  assert.match(row,/accessibilityRole="button"/);
+  assert.match(row,/onPress=\{\(\)=>setPage\('methods'\)\}/);
+  assert.match(row,/<Icon name="next" size=\{15\}/);
+  assert.doesNotMatch(row,/<Check|accessibilityRole="radio"|checked:|setPayment\(/);
+  assert.equal((row.match(/<Pressable/g)||[]).length,1);
+  assert.match(sheet,/onPress=\{\(\)=>\{setOtherMethod\(label\);setPayment\('other'\);setPage\('main'\);\}\}/);
+  assert.match(row,/payment==='other'&&otherMethod\?<Copy style=\{s\.tiny\}>\{otherMethod\}/);
+  const close=sheet.slice(sheet.indexOf('const close=()=>'),sheet.indexOf('usePreviewOverlayBack(()=>'));
+  assert.match(close,/setPage\('main'\)/);
+  assert.doesNotMatch(close,/setPayment|setOtherMethod/);
+  assert.match(sheet,/accessibilityRole="radio" accessibilityState=\{\{checked:payment===value\}\}/);
 });
