@@ -2851,3 +2851,88 @@ test('shop message management is accessible in Me Notifications only and stays d
  assert.match(app,/<PreviewShopMessagingContext.Provider value=\{shopMessagingScope\?shopMessaging:undefined\}><HomeScreen/);
  assert.match(app,/<SettingsDetailScreen shopMessaging=\{shopMessagingScope\?shopMessaging:undefined\}/);
 });
+
+
+// WTX-TB-001 — purchase recording acceptance and founder-approved design guard.
+test('WTX-TB-001 cart draft survives dismissal, direct buy starts at one, and commit returns to the original product', () => {
+  const host=controllerHarness();
+  let model=host.render();
+  const product=products.find(row=>row.options.some(option=>option.values.length>1));
+  const original=types.initialPreviewSelection(product);
+  model.openProduct(product.id); model=host.render();
+  const productKey=model.routes.at(-1).key;
+  model.configureCart(product.id,original); model=host.render();
+  const cartDraft=model.routes.at(-1);
+  assert.equal(cartDraft.intent,'cart');
+  const three={...original,quantity:3};
+  model.rememberCartDraft(cartDraft.draftKey,three);
+  model.pop(); model=host.render();
+  assert.equal(model.routes.at(-1).key,productKey);
+  assert.equal(model.cart.length,0);
+  model.buy(product.id,three); model=host.render();
+  assert.equal(model.routes.at(-1).intent,'buy');
+  assert.equal(model.routes.at(-1).selection.quantity,1);
+  model.pop(); model=host.render();
+  model.configureCart(product.id,original); model=host.render();
+  assert.deepEqual(model.routes.at(-1).selection,three);
+  model.commitConfiguredCart(product.id,three); model=host.render();
+  assert.equal(model.routes.at(-1).key,productKey);
+  assert.equal(model.cart.length,1);
+  assert.equal(model.cart[0].quantity,3);
+  assert.equal(model.cart[0].pricing,'recording');
+  assert.equal(state.previewCartLineCents(product,model.cart[0]),state.previewPurchaseLineCents(product,three.options,3));
+  assert.equal(model.selectionFor(product.id,productKey).quantity,1);
+  model=host.render('another-account:HT');
+  assert.equal(model.cart.length,0);
+  model.configureCart(product.id,original); model=host.render();
+  assert.equal(model.routes.at(-1).selection.quantity,1);
+});
+test('WTX-TB-001 illustrative quote is deterministic and old preview lines retain existing pricing',()=>{
+  const product=products.find(row=>row.options.some(option=>/size/i.test(option.label)&&option.values.length>1));
+  assert.ok(product);
+  const base=types.initialPreviewSelection(product);
+  const option=product.options.find(row=>/size/i.test(row.label)&&row.values.length>1);
+  const next={...base.options,[option.id]:option.values[1]};
+  const unit=state.previewPurchaseUnitCents(product,base.options);
+  assert.equal(state.previewPurchaseLineCents(product,base.options,1),unit);
+  assert.equal(state.previewPurchaseLineCents(product,base.options,3),unit*3-Math.round(unit*3*.05));
+  assert.ok(state.previewPurchaseUnitCents(product,next)>unit);
+  const old=state.addPreviewCartLine([],product,{...base,quantity:3})[0];
+  assert.equal(state.previewCartLineCents(product,old),Math.round(product.price*100)*3);
+});
+test('WTX-TB-001 purchase sheet uses nested local overlays, draft add-ons, thin icons and safe sample payment',()=>{
+  const sheet=fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'),'utf8');
+  const journey=fs.readFileSync(path.join(directory,'HomePreviewJourney.tsx'),'utf8');
+  for(const id of ['preview-purchase-grid-toggle','preview-purchase-address-open','preview-purchase-note','preview-purchase-remark-draft','preview-purchase-addons-open','preview-purchase-addons-confirm','preview-purchase-friend','preview-purchase-quick-menu']) assert.ok(sheet.includes(id),id);
+  assert.match(sheet,/strokeWidth=\{1\.25\}/);
+  assert.match(sheet,/const hair=0\.5/);
+  assert.match(sheet,/setAddonDraft\(\[\.\.\.addonIds\]\)/);
+  assert.match(sheet,/setAddonIds\(\[\.\.\.addonDraft\]\)/);
+  assert.match(sheet,/maxLength=\{200\}/);
+  assert.match(sheet,/quantity:id===visual\?\.id\?1:previous\.quantity/);
+  assert.match(sheet,/previewPurchaseUnitCents\(product,value\.options\)/);
+  assert.match(sheet,/PreviewChatQuickMenu/);
+  assert.match(sheet,/canConfirmDemoDelivery/);
+  assert.match(journey,/model\.commitConfiguredCart/);
+  assert.doesNotMatch(sheet,/\bsupabase\b|\bfetch\s*\(|\bLinking\.openURL\b|\.rpc\(|\.insert\(|\.update\(/i);
+});
+test('WTX-TB-001 previously approved General surfaces remain locked at the pre-purchase baseline',()=>{
+  const {createHash}=require('node:crypto');
+  // Git blob hashes, not commit hashes. A deliberate founder-approved change
+  // must explicitly update its corresponding baseline and decision record.
+  const baseline={
+    'src/screens/Main/mainHomeScreen.tsx':'186a2af181fc61dad2e026542553d05ae09789a4',
+    'src/screens/Main/home/discovery/PreviewProductDisclosureSheet.tsx':'281a77db610f32f34235d45e4294c9abc031dac2',
+    'src/screens/Main/home/discovery/PreviewWalletGroupBuy.tsx':'38f8fc179c9f381f9adcd84ca2260923dfab7a84',
+    'src/screens/Main/home/discovery/PreviewWishlistScreen.tsx':'0793ec86f431171b1cde3a596ebecfbe347ec9f0',
+    'src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx':'f98f2c62e3ad97ca8fc4dd562fa2ec5e33f7645d',
+    'src/screens/Main/home/discovery/PreviewSellerChatScreen.tsx':'5782d1e1c124b30af46b69a9c49af31c001f3143',
+    'src/screens/Main/home/discovery/PreviewMediaScreens.tsx':'bfd91bc7bcd95e80dd4447152320c10b2614e65f',
+    'src/screens/Main/home/discovery/PreviewChatQuickMenu.tsx':'9aa00e0da6cb1e8241b468dd9dcaf1caee7d9ab1',
+  };
+  for(const [file,expected] of Object.entries(baseline)){
+    const bytes=fs.readFileSync(path.join(root,file));
+    const actual=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+    assert.equal(actual,expected,'Protected design changed without explicit baseline review: '+file);
+  }
+});
