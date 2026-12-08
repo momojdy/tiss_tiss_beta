@@ -1,5 +1,5 @@
-import React,{useState,type ReactNode} from 'react';
-import {Keyboard,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,View,type TextStyle,type ViewStyle} from 'react-native';
+import React,{useEffect,useState,type ReactNode,type MutableRefObject} from 'react';
+import {Keyboard,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,View,type TextStyle,type StyleProp,type ViewStyle} from 'react-native';
 import Svg,{Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {colors} from './PreviewPrimitives';
@@ -48,7 +48,7 @@ export function CartIcon({name,size=18,color=colors.ink}:{name:CartIconName;size
  return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={name==='back'?1.4:1.25} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Path d={paths[name]}/></Svg>;
 }
 export const money=(cents:number)=>formatPreviewPrice(cents/100);
-export function CartText({children,style,lines}:{children:ReactNode;style?:TextStyle|TextStyle[];lines?:number}){
+export function CartText({children,style,lines}:{children:ReactNode;style?:StyleProp<TextStyle>;lines?:number}){
  return <Text numberOfLines={lines} style={[s.copy,style]}>{children}</Text>;
 }
 export function CartIconButton({name,label,onPress,size=19,color,testID,disabled=false}:{name:CartIconName;label:string;onPress:()=>void;size?:number;color?:string;testID?:string;disabled?:boolean}){
@@ -69,7 +69,7 @@ export function CartHeader({title,onBack,children}:{title:string;onBack:()=>void
 export function CartChip({label,selected,onPress}:{label:string;selected:boolean;onPress:()=>void}){
  return <Pressable accessibilityRole="button" accessibilityState={{selected}} onPress={onPress} style={({pressed})=>[s.chip,selected&&s.chipSelected,pressed&&s.pressed]}><CartText style={{fontSize:11,color:selected?colors.accent:colors.muted}}>{label}</CartText></Pressable>;
 }
-export function CartSheet({title,onClose,children,footer,height='auto',keyboard=false,toolbar,testID}:{title:string;onClose:()=>void;children:ReactNode;footer?:ReactNode;height?:'auto'|'56%'|'86%'|'90%'|'76%';keyboard?:boolean;toolbar?:ReactNode;testID?:string}){
+export function CartSheet({title,onClose,children,footer,height='auto',keyboard=false,toolbar,testID,fixedBody=false}:{title:string;onClose:()=>void;children:ReactNode;footer?:ReactNode;height?:'auto'|'56%'|'86%'|'90%'|'76%';keyboard?:boolean;toolbar?:ReactNode;testID?:string;fixedBody?:boolean}){
  const insets=useSafeAreaInsets();
  return <View style={s.layer} testID={testID} accessibilityViewIsModal>
   <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" onPress={onClose} style={s.backdrop}/>
@@ -78,7 +78,7 @@ export function CartSheet({title,onClose,children,footer,height='auto',keyboard=
     <View style={s.handle}/>
     <View style={s.sheetHeader}><View style={{width:36}}/><CartText style={{fontSize:15}}>{title}</CartText><CartIconButton name="close" label="Close" onPress={onClose}/></View>
     {toolbar}
-    <ScrollView style={[s.sheetBody,height!=='auto'&&s.flex]} contentContainerStyle={s.sheetContent} showsVerticalScrollIndicator={false} nestedScrollEnabled keyboardShouldPersistTaps="handled">{children}</ScrollView>
+    {fixedBody?<View style={s.flex}>{children}</View>:<ScrollView style={[s.sheetBody,height!=='auto'&&s.flex]} contentContainerStyle={s.sheetContent} showsVerticalScrollIndicator={false} nestedScrollEnabled keyboardShouldPersistTaps="handled">{children}</ScrollView>}
     {footer?<View style={s.sheetFooter}>{footer}</View>:null}
    </View>
   </KeyboardAvoidingView>
@@ -90,7 +90,7 @@ export function CartDisclosure({label,detail,onPress,icon}:{label:string;detail?
 export function CartEmpty({title,detail,action,label}:{title:string;detail?:string;action?:()=>void;label?:string}){
  return <View style={s.empty}><CartIcon name="cart" size={34} color={colors.muted}/><CartText style={{fontSize:15,textAlign:'center'}}>{title}</CartText>{detail?<CartText style={{color:colors.muted,fontSize:12,textAlign:'center'}}>{detail}</CartText>:null}{action&&label?<CartButton label={label} onPress={action} secondary/>:null}</View>;
 }
-export function CartAddressSheet({delivery,onChange,onClose}:{delivery:DemoDelivery;onChange:(value:DemoDelivery)=>void;onClose:()=>void}){
+export function CartAddressSheet({delivery,onChange,onClose,backRef}:{delivery:DemoDelivery;onChange:(value:DemoDelivery)=>void;onClose:()=>void;backRef?:MutableRefObject<(()=>void)|null>}){
  const [manage,setManage]=useState(false);
  const [edited,setEdited]=useState<DemoAddress|null>(null);
  const [isDefault,setDefault]=useState(false);
@@ -99,8 +99,9 @@ export function CartAddressSheet({delivery,onChange,onClose}:{delivery:DemoDeliv
  const edit=(row:DemoAddress)=>{setEdited({...row});setDefault(delivery.defaultId===row.id);};
  const add=()=>{let i=delivery.addresses.length+1;while(delivery.addresses.some(row=>row.id==='cart-address-'+i))i++;edit({id:'cart-address-'+i,name:'',region:'',line:'',contact:'',source:'saved',features:['general']});};
  const save=()=>{if(!edited||!valid)return;let next=saveDemoAddress(delivery,edited);if(isDefault)next=setDemoDefault(next,edited.id);next=selectDemoAddress(next,edited.id);onChange(next);Keyboard.dismiss();setEdited(null);};
- const close=()=>{Keyboard.dismiss();if(removeId){setRemoveId(null);return;}if(edited){setEdited(null);return;}onClose();};
- return <CartSheet testID="preview-cart-address-sheet" title={edited?'Delivery details':removeId?'Remove address':manage?'Manage addresses':'Delivery address'} height={edited?'90%':'76%'} onClose={close} keyboard={!!edited}
+ const close=()=>{Keyboard.dismiss();if(removeId){setRemoveId(null);return;}if(edited){setEdited(null);return;}if(manage){setManage(false);return;}onClose();};
+ useEffect(()=>{if(!backRef)return;backRef.current=close;return()=>{if(backRef.current===close)backRef.current=null;};},[backRef,edited,removeId,manage,onClose]);
+ return <CartSheet testID="preview-cart-address-sheet" title={edited?'Delivery details':removeId?'Remove address':manage?'Manage addresses':'Delivery address'} height={edited?'90%':'76%'} onClose={close} keyboard={!!edited} fixedBody={!!edited}
  footer={edited?<CartButton label="Save address" disabled={!valid} onPress={save}/>:removeId?<View style={s.footerRow}><View style={s.flex}><CartButton label="Cancel" secondary onPress={()=>setRemoveId(null)}/></View><View style={s.flex}><CartButton label="Remove" danger onPress={()=>{onChange(removeDemoAddress(delivery,removeId));setRemoveId(null);}}/></View></View>:<CartButton label="Add address" onPress={add} secondary/>}>
   {edited?<PreviewAddressEditor address={edited} onChange={setEdited} isDefault={isDefault} onDefaultChange={setDefault}/>:removeId?<CartText>Remove this address from your address book?</CartText>:<>
    <View style={{alignItems:'flex-end'}}><CartAction label={manage?'Done':'Manage'} onPress={()=>setManage(value=>!value)} accent/></View>
