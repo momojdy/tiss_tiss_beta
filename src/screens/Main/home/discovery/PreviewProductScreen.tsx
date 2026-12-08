@@ -572,17 +572,18 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
               </Pressable>
             </View>
             <View style={styles.shopStats} testID="preview-shop-summary">
-              <View style={styles.shopStat}>
+              <Pressable testID="preview-shop-item-quality" accessibilityRole="button"
+                accessibilityLabel="View shop item quality performance" onPress={()=>actions.onShopImpression?.(product.sellerId)} style={styles.shopStat}>
                 <View style={styles.shopMetricLine}><Copy style={styles.shopStatLabel}>Item quality</Copy><Copy style={styles.shopStatValue}>{shopItemRating.toFixed(1)}</Copy></View>
                 <Copy style={styles.shopStatDetail}>Avg. item rating</Copy>
-              </View>
+              </Pressable>
               <Pressable testID="preview-shop-delivery" accessibilityRole="button"
-                accessibilityLabel="View delivery terms" onPress={() => setSheet('delivery')} style={styles.shopStat}>
+                accessibilityLabel="View shop delivery performance" onPress={()=>actions.onShopImpression?.(product.sellerId)} style={styles.shopStat}>
                 <View style={styles.shopMetricLine}><Copy style={styles.shopStatLabel}>Delivery</Copy><Copy style={styles.shopStatValue}>4.8</Copy></View>
                 <Copy style={styles.shopStatDetail}>Dispatch in 1–3 days</Copy>
               </Pressable>
               <Pressable testID="preview-shop-service" accessibilityRole="button"
-                accessibilityLabel="Contact seller" onPress={() => setSheet('support')} style={styles.shopStat}>
+                accessibilityLabel="View shop service performance" onPress={()=>actions.onShopImpression?.(product.sellerId)} style={styles.shopStat}>
                 <View style={styles.shopMetricLine}><Copy style={styles.shopStatLabel}>Service</Copy><Copy style={styles.shopStatValue}>4.5</Copy></View>
                 <Copy style={styles.shopStatDetail}>Returns &amp; refunds</Copy>
               </Pressable>
