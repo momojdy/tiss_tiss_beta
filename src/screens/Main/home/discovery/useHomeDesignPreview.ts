@@ -9,13 +9,14 @@ import {advancePreviewChatReplies, createPreviewChatSession, nextPreviewChatRepl
 
 import {createWishSession,updateWishSession,expireWishes,ownWishListId,type WishCollectionSettings,type WishAction} from './previewWishlistModel';
 
-import type {PreviewShopMessagingBridge} from './previewShopNotificationPreferences';
+import {usePreviewShopMessaging} from './PreviewShopMessagingContext';
 
 type WithoutKey<T> = T extends unknown ? Omit<T, 'key'> : never;
 type NewRoute = WithoutKey<PreviewRoute>;
 
 /** Explicit founder-authorized local design mode. No source IDs, storage, network or commerce mutations. */
-export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __DEV__ !== 'undefined' && __DEV__, shopMessaging?:PreviewShopMessagingBridge) {
+export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __DEV__ !== 'undefined' && __DEV__) {
+  const shopMessaging=usePreviewShopMessaging();
   const [enabled, setEnabled] = useState(initialEnabled);
   const [routes, setRoutes] = useState<PreviewRoute[]>([]);
   const [localChatSession, setChatSession] = useState(createPreviewChatSession);
