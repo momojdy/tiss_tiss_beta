@@ -53,18 +53,18 @@ function IconButton({name,label,onPress,testID}:{name:ChatComposerIconName;label
 }
 const EMOJIS=Array.from('😀😃😄😁😆😅😂🤣😊🙂🙃😉😍😘😗😋😛😜🤪🤔🤫🤭😴😎🥳😇😌😐😑😒🙄😔😟😢😭😤😠😡😳😱😨😰😬🤗🤩😏😮😯😲🤯🥺🙁☹😕🤐🤨😶😵🤠🤓🧐😷🤒🤕🤧🤥😈👻💀🤖😺😸😻😹😿🙀👍👎👏🙌🙏👋🤝💪✌👌🤞💗💖💕💓💝💔✨🎉🎁🔥⭐🌟🌈🌸🌹🌻🍀🍎🍓🍉🍰☕🐱🐶🐻🐼🐰🦊🐯🐸');
 const STICKERS=[{symbol:'🥱',label:'Bored'},{symbol:'👋',label:'Hello'},{symbol:'🙌',label:'Bye'},{symbol:'💗',label:'Love'},{symbol:'😂',label:'Funny'},{symbol:'🐱',label:'Cute'},{symbol:'🎉',label:'Celebrate'},{symbol:'🙏',label:'Thanks'}];
-export function VoiceComposer({onText,onVoice,disabled}:{onText:(text:string)=>void;onVoice:(text:string)=>void;disabled:boolean}){
+export function VoiceComposer({onText,onVoice,disabled,liveUnavailable=false}:{onText:(text:string)=>void;onVoice:(text:string)=>void;disabled:boolean;liveUnavailable?:boolean}){
  const [mode,setMode]=useState<'text'|'voice'>('text'),[holding,setHolding]=useState(false);
  const started=useRef<number|null>(null);
- const finish=()=>{const time=started.current;started.current=null;setHolding(false);if(time===null||Date.now()-time<350||disabled)return;if(mode==='text')onText('Hello, I would like to know more about this product.');else onVoice('Sample voice message · 0:'+String(Math.min(59,Math.max(1,Math.round((Date.now()-time)/1000)))).padStart(2,'0'));};
+ const finish=()=>{const time=started.current;started.current=null;setHolding(false);if(time===null||Date.now()-time<350||disabled||liveUnavailable)return;if(mode==='text')onText('Hello, I would like to know more about this product.');else onVoice('Sample voice message · 0:'+String(Math.min(59,Math.max(1,Math.round((Date.now()-time)/1000)))).padStart(2,'0'));};
  return <View testID="preview-chat-voice-panel" style={s.voice}>
   <Pressable accessibilityRole="button" testID="preview-chat-voice-mode" onPress={()=>{started.current=null;setHolding(false);setMode(v=>v==='text'?'voice':'text');}} style={s.voiceSwitch}><ComposerIcon name="repeat" size={15}/><Text style={s.muted}>Switch to {mode==='text'?'voice message':'speech to text'}</Text></Pressable>
-  <View style={s.voiceCenter}><Pressable accessibilityRole="button" accessibilityLabel={mode==='text'?'Hold to convert speech to text':'Hold to send voice'} accessibilityHint="Simulated; microphone is not accessed" disabled={disabled} testID="preview-chat-voice-hold" onPressIn={()=>{started.current=Date.now();setHolding(true);}} onPressOut={finish} style={[s.voiceMic,holding&&{backgroundColor:colors.pink}]}><ComposerIcon name="mic" size={34} color={colors.accent}/><Text style={s.voiceBadge}>{mode==='text'?'Aa':')))'}</Text></Pressable>
-   <Text style={s.text}>{holding?'Listening · Sample only':mode==='text'?'Hold to speak, convert to text':'Hold to speak, send voice'}</Text></View>
+  <View style={s.voiceCenter}><Pressable accessibilityRole="button" accessibilityLabel={mode==='text'?'Hold to convert speech to text':'Hold to send voice'} accessibilityHint={liveUnavailable?'Voice input is not connected':'Simulated; microphone is not accessed'} disabled={disabled||liveUnavailable} testID="preview-chat-voice-hold" onPressIn={()=>{started.current=Date.now();setHolding(true);}} onPressOut={finish} style={[s.voiceMic,holding&&{backgroundColor:colors.pink}]}><ComposerIcon name="mic" size={34} color={colors.accent}/><Text style={s.voiceBadge}>{mode==='text'?'Aa':')))'}</Text></Pressable>
+   <Text style={s.text}>{liveUnavailable?'Voice input is not connected yet':holding?'Listening · Sample only':mode==='text'?'Hold to speak, convert to text':'Hold to speak, send voice'}</Text></View>
  </View>;
 }
 export type EmojiTab='emoji'|'gif'|'favorites';
-export function EmojiComposer({tab,onTab,draft,recent,favorites,onEmoji,onBackspace,onSend,onSticker,onOpen,disabled}:{tab:EmojiTab;onTab:(tab:EmojiTab)=>void;draft:string;recent:readonly string[];favorites:readonly string[];onEmoji:(emoji:string)=>void;onBackspace:()=>void;onSend:()=>void;onSticker:(emoji:string)=>void;onOpen:(page:ChatAttachmentPage)=>void;disabled:boolean}){
+export function EmojiComposer({tab,onTab,draft,recent,favorites,onEmoji,onBackspace,onSend,onSticker,onOpen,disabled,nativeOnly=false}:{tab:EmojiTab;onTab:(tab:EmojiTab)=>void;draft:string;recent:readonly string[];favorites:readonly string[];onEmoji:(emoji:string)=>void;onBackspace:()=>void;onSend:()=>void;onSticker:(emoji:string)=>void;onOpen:(page:ChatAttachmentPage)=>void;disabled:boolean;nativeOnly?:boolean}){
  const [filter,setFilter]=useState('');
  const [stickerQuery,setStickerQuery]=useState('');
  const tags=['Bored','Hello','Bye','Love'];
@@ -78,7 +78,7 @@ export function EmojiComposer({tab,onTab,draft,recent,favorites,onEmoji,onBacksp
    {tab==='favorites'?<><Text style={s.muted}>Add individual emojis</Text><View style={s.emojiGrid}><Pressable accessibilityRole="button" accessibilityLabel="Add favorite emoji" onPress={()=>onOpen('emojiAdd')} style={s.addEmoji}><ComposerIcon name="plus" size={26} color={colors.muted}/></Pressable>{favorites.map((emoji,i)=>emojiCell(emoji,i))}</View></>:null}
   </ScrollView>
   {tab==='emoji'?<View style={s.emojiSend}><Pressable accessibilityRole="button" accessibilityLabel="Delete last character" disabled={!draft||disabled} onPress={onBackspace} style={s.erase}><ComposerIcon name="backspace" size={19}/></Pressable><Pressable testID="preview-chat-emoji-send" accessibilityRole="button" disabled={!draft.trim()||disabled} onPress={onSend} style={[s.send,!draft.trim()&&{opacity:.5}]}><Text style={s.white}>Send</Text></Pressable></View>:null}
-  <View style={s.emojiTabs}>{tabs.map(item=><Pressable key={item.label} accessibilityRole="button" accessibilityLabel={item.label} accessibilityState={{selected:item.tab===tab}} onPress={()=>item.tab?onTab(item.tab):item.page&&onOpen(item.page)} style={[s.emojiTab,item.tab===tab&&{backgroundColor:colors.soft}]}><ComposerIcon name={item.name} size={19}/></Pressable>)}</View>
+  <View style={s.emojiTabs}>{tabs.filter(item=>!nativeOnly||item.tab==='emoji').map(item=><Pressable key={item.label} accessibilityRole="button" accessibilityLabel={item.label} accessibilityState={{selected:item.tab===tab}} onPress={()=>item.tab?onTab(item.tab):item.page&&onOpen(item.page)} style={[s.emojiTab,item.tab===tab&&{backgroundColor:colors.soft}]}><ComposerIcon name={item.name} size={19}/></Pressable>)}</View>
  </View>;
 }
 const sheetPages:readonly ChatAttachmentPage[]=['products','orders','payment','contact','camera','album','emojiAdd'];
