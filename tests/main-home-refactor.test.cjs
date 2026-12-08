@@ -40,7 +40,15 @@ function fingerprint(source) {
 }
 for (const [file, hash] of Object.entries(expected)) {
   test('Phase 0.8 preserved extraction: ' + file, () => {
-    assert.equal(fingerprint(fs.readFileSync(path.join(root,file),'utf8')), hash);
+    let source=fs.readFileSync(path.join(root,file),'utf8');
+    // WTX-TB-002 permits only the existing Messages/Me callbacks to be
+    // handed to the cart host. Compare all remaining Home source unchanged.
+    if(file==='src/screens/Main/mainHomeScreen.tsx'){
+      const wired='<HomePreviewJourney model={preview} cartHost={{onMessages:onMessagesPress,onMe:onMePress}}/>';
+      assert.equal(source.split(wired).length,2);
+      source=source.replace(wired,'<HomePreviewJourney model={preview}/>');
+    }
+    assert.equal(fingerprint(source), hash);
   });
 }
 test('all relative Home module imports resolve and the original host still imports the active screen', () => {
