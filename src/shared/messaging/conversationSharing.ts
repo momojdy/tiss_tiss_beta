@@ -4,9 +4,10 @@ export const WANTISS_LINK_NOTICE='Only Wantiss links can be shared in messages.'
 export function isWantissLink(value:string):boolean {
  const link=value.trim();
  return /^wantiss:\/\/goodies\/(?:product|store)\/[a-z0-9_-]+$/i.test(link)
+   || /^wantiss:\/\/goodies\/group\?code=[a-z0-9]{8,16}$/i.test(link)
    || /^wantiss:\/\/help-pay\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(link);
 }
-const tokens=(text:string)=>text.normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'').match(/(?:[a-z][a-z\d+.-]*:\/\/|(?:mailto|tel|sms|data|javascript|file|intent|blob):|\/\/|www\.)[^\s<>"'()]+|(?:[\p{L}\d-]+\.)+(?:[\p{L}]{2,63})(?::\d+)?(?:[/?#][^\s<>"'()]*)?/giu)||[];
+const tokens=(text:string)=>text.normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'').match(/(?:[a-z][a-z\d+.-]*:\/\/|(?:https?|ftp|mailto|tel|sms|data|javascript|file|intent|blob|wantiss):|\/\/|www\.)[^\s<>"'()]+|(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?(?:[/?#][^\s<>"'()]*)?|(?:[\p{L}\d-]+\.)+(?:[\p{L}]{2,63})(?::\d+)?(?:[/?#][^\s<>"'()]*)?/giu)||[];
 const trimToken=(value:string)=>value.replace(/[.,;!?]+$/g,'');
 export function conversationLinks(text:string):string[]{
  return [...new Set(tokens(text).map(trimToken).filter(isWantissLink))];
