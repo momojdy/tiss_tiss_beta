@@ -4,9 +4,10 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Icon } from '../../features/Goodies/components/Icon';
 import MessagesScreen from './mainMessagesScreen';
 import NotificationsScreen from './mainNotificationsScreen';
+import type {QuickMenuAction,QuickMenuInbox} from '../../shared/quickMenu/menuContract';
 
 const MAGENTA = '#BF008E';
-export default function MessageHubScreen({ onBack, onMessagesPress, onNotificationsPress, unreadMessages, unreadNotifications, onNotificationNavigate, onOpenShop, onOpenHelpPay }: {
+export default function MessageHubScreen({ onBack, onMessagesPress, onNotificationsPress, unreadMessages, unreadNotifications, onNotificationNavigate, onOpenShop, onOpenHelpPay, onUniversalAction, onOpenGoodiesRoute, inbox }: {
   onBack: () => void;
   onMessagesPress: () => void;
   onNotificationsPress: () => void;
@@ -14,7 +15,10 @@ export default function MessageHubScreen({ onBack, onMessagesPress, onNotificati
   unreadNotifications: number;
   onNotificationNavigate?: (screen: string, conversationId?: string) => void;
   onOpenShop?: (storeId:string)=>void;
-  onOpenHelpPay?: (requestId:string)=>void;
+  onOpenHelpPay?: (requestId:string,conversationId?:string)=>void;
+  onUniversalAction?: (action:QuickMenuAction,conversationId:string)=>void;
+  onOpenGoodiesRoute?: (route:string,conversationId:string)=>void;
+  inbox?: QuickMenuInbox;
 }) {
   const [tab, setTab] = useState<'messages' | 'notifications'>('messages');
   const [detailOpen,setDetailOpen] = useState(false);
@@ -36,7 +40,7 @@ export default function MessageHubScreen({ onBack, onMessagesPress, onNotificati
     </View>}
     <View style={s.content}>
       {tab==='messages'
-        ? <MessagesScreen embedded onOpenShop={onOpenShop} onOpenHelpPay={onOpenHelpPay} onDetailChange={setDetailOpen} onHeaderActions={receiveActions} onBack={onMessagesPress} />
+        ? <MessagesScreen embedded onOpenShop={onOpenShop} onOpenHelpPay={onOpenHelpPay} onUniversalAction={onUniversalAction} onOpenGoodiesRoute={onOpenGoodiesRoute} inbox={inbox} onDetailChange={setDetailOpen} onHeaderActions={receiveActions} onBack={onMessagesPress} />
         : <NotificationsScreen embedded onBack={onNotificationsPress} onNavigate={onNotificationNavigate || ((screen)=>{if(screen==='messages')onMessagesPress();else onNotificationsPress();})}/>}
     </View>
   </View>;
