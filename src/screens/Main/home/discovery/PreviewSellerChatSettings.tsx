@@ -1,11 +1,12 @@
 import React, {useMemo, useState, type ReactNode} from 'react';
-import {Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View} from 'react-native';
+import {Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions} from 'react-native';
 import {Feather, Ionicons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {QUICK_MENU_DOT_SIZES} from '../../../../shared/quickMenu/FloatingQuickMenuButton';
 import QRCode from 'react-native-qrcode-svg';
 import {ConversationActionRow,ConversationGallery,ConversationSettingsRow,type GalleryItem} from '../../../../shared/messaging/ConversationSettingsContent';
 import {conversationLinks} from '../../../../shared/messaging/conversationSharing';
+import {ConversationPresence} from '../../../../shared/messaging/ConversationVisuals';
 import {colors} from './PreviewPrimitives';
 import {getPreviewProduct, selectPreviewProducts} from './previewCatalog';
 import {previewShopCredibility} from './previewProductEnrichment';
@@ -45,10 +46,20 @@ export function ChatMerchantMark({name, size = 38}: {name: string; size?: number
     <Text numberOfLines={1} style={[s.markText,{fontSize:size * 0.36}]}>{name.slice(0,1).toUpperCase()}</Text>
   </View>;
 }
-export function ChatStars({rating, size=12, showNumber=true}: {rating:number; size?:number; showNumber?:boolean}) {
+export function ChatStars({rating, size=12, showNumber=true, compact=false}: {rating:number; size?:number; showNumber?:boolean; compact?:boolean}) {
   return <View style={s.stars} accessible accessibilityLabel={rating.toFixed(1)+' out of 5, sample rating'}>
-    {[1,2,3,4,5].map(n=><Ionicons key={n} name={rating>=n?'star':rating>=n-.5?'star-half':'star-outline'} color={colors.accent} size={size}/>)}
-    {showNumber?<Text style={s.ratingText}>{rating.toFixed(1)}</Text>:null}
+    {compact?<Ionicons name="star" color={colors.accent} size={size}/>: [1,2,3,4,5].map(n=><Ionicons key={n} name={rating>=n?'star':rating>=n-.5?'star-half':'star-outline'} color={colors.accent} size={size}/>)}
+    {showNumber?<Text numberOfLines={1} style={s.ratingText}>{rating.toFixed(1)}</Text>:null}
+  </View>;
+}
+/** Keep the numeric rating and presence together, even in a narrow chat header. */
+export function ShopConversationSubtitle({rating,online,label}:{rating:number;online:boolean;label:string}){
+  const [availableWidth,setAvailableWidth]=useState(0);
+  const {fontScale}=useWindowDimensions();
+  const compact=availableWidth<150*Math.max(1,fontScale);
+  return <View testID="shop-conversation-rating-presence" onLayout={event=>setAvailableWidth(event.nativeEvent.layout.width)} style={s.shopSubtitle}>
+    <View style={{flexShrink:0}}><ChatStars rating={rating} compact={compact}/></View>
+    <ConversationPresence online={online} label={label} preview showPreviewLabel={false}/>
   </View>;
 }
 function Section({children}: {children:ReactNode}) {return <View style={s.section}>{children}</View>;}
@@ -126,14 +137,14 @@ export function PreviewChatSubscreen({page, product, session, following, onBack,
           <ChatMerchantMark name={product.sellerName} size={64}/><View style={s.grow}><Text numberOfLines={2} style={s.merchantName}>{product.sellerName}</Text><Text style={s.description}>Sample shop</Text></View><Feather name="chevron-right" size={17} color={colors.muted}/>
         </Pressable>
         <ConversationActionRow pinned={thread.pinned} muted={thread.muted} onProducts={()=>onOpen('sharedProducts')} onMedia={()=>onOpen('media')} onPin={()=>toggle('pinned')} onMute={()=>toggle('muted')}/>
-      </Section><Section>
-        <ConversationSettingsRow title="Clear chat history" onPress={onClear}/>
-        <ConversationSettingsRow title={thread.blocked?'Unblock contact':'Block contact'} destructive={!thread.blocked} onPress={()=>toggle('blocked')}/>
       </Section><Section><Caption>Choose which types of messages to receive</Caption>
         <Toggle title="Order service" description={orderCopy} enabled={thread.orders} change={()=>toggle('orders')} testID="preview-chat-orders-toggle"/>
         <Toggle title="Marketing activities" description={marketingCopy} enabled={thread.marketing} change={()=>toggle('marketing')} testID="preview-chat-marketing-toggle"/>
         <Row title="Manage all shop customer-service messages" value="Settings" onPress={()=>onOpen('global')} testID="preview-chat-global"/>
-      </Section></>;break;
+      </Section><View testID="conversation-bottom-settings" style={s.bottomSettings}><Section>
+        <ConversationSettingsRow title="Clear chat history" onPress={onClear}/>
+        <ConversationSettingsRow title={thread.blocked?'Unblock contact':'Block contact'} destructive={!thread.blocked} onPress={()=>toggle('blocked')}/>
+      </Section></View></>;break;
     case 'impression':
       content=<><Section>
         <View style={s.merchantRow}><ChatMerchantMark name={product.sellerName} size={64}/><View style={s.grow}><Text style={s.merchantName}>{product.sellerName}</Text><Text style={s.smallBadge}>SAMPLE SHOP</Text><Text style={s.description}>{credibility.followers.toLocaleString('en-PH')} followers · Sample data</Text></View></View>
@@ -208,6 +219,7 @@ const s=StyleSheet.create({
   identity:{flexDirection:'row',alignItems:'center',gap:8},headerTitle:{color:colors.ink,fontSize:16,fontWeight:'500',lineHeight:22},
   mark:{backgroundColor:colors.pink,justifyContent:'center',alignItems:'center',borderWidth:StyleSheet.hairlineWidth,borderColor:colors.line},
   markText:{color:colors.accent,fontWeight:'500'},stars:{flexDirection:'row',alignItems:'center',gap:2},ratingText:{color:colors.accent,fontSize:11,fontWeight:'500',marginLeft:2},
+  shopSubtitle:{flexDirection:'row',alignItems:'center',flexWrap:'nowrap',gap:5,minWidth:0},bottomSettings:{marginTop:'auto',paddingTop:8},
   section:{backgroundColor:'#FFF',marginBottom:8},caption:{paddingHorizontal:16,paddingVertical:10,color:colors.muted,fontSize:12,lineHeight:17},
   row:{minHeight:52,flexDirection:'row',alignItems:'center',gap:10,paddingVertical:12,paddingHorizontal:16,borderBottomColor:colors.line,borderBottomWidth:StyleSheet.hairlineWidth},
   rowTitle:{color:colors.ink,fontSize:14,lineHeight:19,fontWeight:'400'},description:{color:colors.muted,fontSize:12,lineHeight:18,marginTop:4},
