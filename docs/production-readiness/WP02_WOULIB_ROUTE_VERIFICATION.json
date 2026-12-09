@@ -1,0 +1,20 @@
+{
+  "classification": "PASS",
+  "case": "buyer-woulib-find-offer",
+  "consumerSourceBase": "e5ed2391",
+  "observedAt": "2026-12-09T20:44:27.463Z",
+  "environment": "Full Buyer Chromium export with isolated GoTrue, PostgREST and PostgreSQL 17.6",
+  "scenariosPassed": 64,
+  "focusedTestsPassed": 8,
+  "productionContacted": false,
+  "paymentProviderUsed": false,
+  "destinations": ["WTX-WOULIB-C-35414cac9fdb", "WTX-WOULIB-C-39aaa6131761", "WTX-WOULIB-C-8fd2f74bac55"],
+  "baseline": "Chromium reached the Find destination list after leaving vehicle selection, then could not locate an accessible Back control.",
+  "verified": ["Share a ride opens destination selection", "Airport opens vehicle selection with the selected destination", "Two Back actions return to Woulib Home", "Offer a Ride opens the existing form", "Equal endpoints show validation and disable Publish ride", "Back restores Woulib Home and then Wantiss Home"],
+  "scope": "Find and Offer used their existing local data. The Nearby ride shortcut, publishing, confirmation states and native gestures have separate acceptance scope.",
+  "screenshots": [
+    {"file": "woulib-vehicle-selection-entry.png", "sha256": "dba8752a97fb220c74e8217be29945aa3e347403794aaff7c6b6349786a3e00e"},
+    {"file": "woulib-offer-invalid-endpoints-entry.png", "sha256": "31e2018bdd6ac9c13e45e571a9e0ac047c84c85342d7e8c9bb8eddd0e9009733"}
+  ],
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-woulib-routes.json"
+}

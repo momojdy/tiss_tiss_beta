@@ -3,7 +3,7 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "f2fc13500ceb51ad7eb35537e994ecc8b4ca304cbfa600450065b07f73169ddc",
+    "consumer": "96f502aadae0d78dea292c2e4b98eed174e93030d60d5547d0b5ecf99b3b5686",
     "admin": "930c5442db594274fc34a82dd06a0efd022471739bfbc189147561cf10f84ae2"
   },
   "columns": [
@@ -1150,12 +1150,12 @@
     ["WTX-WOULIB-C-bcf16e79379c-26","consumer","consumer","woulib","control","src/features/woulib/WoulibFlow.tsx",1996,"Pressable",["onPress"],[]],
     ["WTX-WOULIB-C-785fe16bdc3e","consumer","consumer","woulib","control","src/features/woulib/WoulibFlow.tsx",1998,"Btn",["onPress"],[["label","\"Done\""]]],
     ["WTX-WOULIB-C-bcf16e79379c-27","consumer","consumer","woulib","control","src/features/woulib/WoulibFlow.tsx",2011,"Pressable",["onPress"],[]],
-    ["WTX-WOULIB-C-bcf16e79379c-28","consumer","consumer","woulib","control","src/features/woulib/WoulibFlow.tsx",2013,"Pressable",["onPress"],[]],
+    ["WTX-WOULIB-C-5b52b5bf42f2","consumer","consumer","woulib","control","src/features/woulib/WoulibFlow.tsx",2013,"Pressable",["onPress"],[["accessibilityRole","\"button\""],["accessibilityLabel","\"Back\""]]],
     ["WTX-WOULIB-C-a9ad55b1d64f","consumer","consumer","woulib","control","src/features/woulib/WoulibFlow.tsx",2016,"Card",["onToggle"],[]],
-    ["WTX-WOULIB-C-bcf16e79379c-29","consumer","consumer","woulib","control","src/features/woulib/WoulibFlow.tsx",2040,"Pressable",["onPress"],[]],
-    ["WTX-WOULIB-C-bcf16e79379c-30","consumer","consumer","woulib","control","src/features/woulib/WoulibFlow.tsx",2050,"Pressable",["onPress"],[]],
-    ["WTX-WOULIB-C-bcf16e79379c-31","consumer","consumer","woulib","control","src/features/woulib/WoulibFlow.tsx",2052,"Pressable",["onPress"],[]],
-    ["WTX-WOULIB-C-bcf16e79379c-32","consumer","consumer","woulib","control","src/features/woulib/WoulibFlow.tsx",2060,"Pressable",["onPress"],[]],
+    ["WTX-WOULIB-C-bcf16e79379c-28","consumer","consumer","woulib","control","src/features/woulib/WoulibFlow.tsx",2040,"Pressable",["onPress"],[]],
+    ["WTX-WOULIB-C-bcf16e79379c-29","consumer","consumer","woulib","control","src/features/woulib/WoulibFlow.tsx",2050,"Pressable",["onPress"],[]],
+    ["WTX-WOULIB-C-bcf16e79379c-30","consumer","consumer","woulib","control","src/features/woulib/WoulibFlow.tsx",2052,"Pressable",["onPress"],[]],
+    ["WTX-WOULIB-C-5b52b5bf42f2-2","consumer","consumer","woulib","control","src/features/woulib/WoulibFlow.tsx",2060,"Pressable",["onPress"],[["accessibilityRole","\"button\""],["accessibilityLabel","\"Back\""]]],
     ["WTX-WOULIB-C-31eaa2b8c50f","consumer","consumer","woulib","control","src/features/woulib/WoulibFlow.tsx",2074,"Btn",["onPress"],[["label","\"Publish ride\""]]],
     ["WTX-WOULIB-C-32d7b72293e4","consumer","consumer","woulib","navigation","src/features/woulib/WoulibFlow.tsx",2092,"setScreen","home"],
     ["WTX-WOULIB-C-1f10704515fd","consumer","consumer","woulib","control","src/features/woulib/WoulibFlow.tsx",2098,"WoulibOffer",["onBack"],[]],

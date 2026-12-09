@@ -226,6 +226,31 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    await opened(carousel);
    evidence.screens.push({name:feature+' entry',classification:'PASS',verified:['Home feature registry gate','feature Home','accessible return to Buyer Home']});
   });
+  await scenario('Buyer Woulib Find and Offer restore the existing feature Home',async()=>{
+   const carousel=selector('home-category-carousel');
+   await settleCarousel(false);
+   await press('Woulib',carousel);
+   await press('Share a ride');
+   await wait(async()=>(await text()).includes('Where to?'),'Woulib search did not show destination selection');
+   await press('Airport');
+   await wait(async()=>(await text()).includes('Choose a ride')&&(await text()).includes('Airport'),'Woulib did not carry the selected destination into the vehicle list');
+   await captureEntry('Woulib vehicle selection');
+   await press('Back');
+   await wait(async()=>(await text()).includes('Where to?'),'Vehicle selection did not return to destinations');
+   await press('Back');
+   await wait(async()=>(await text()).includes('Offer a Ride'),'Destination selection did not return to Woulib Home');
+   await press('Offer a Ride');
+   await wait(async()=>(await text()).includes('Share your trip and let others book a seat.'),'Offer form did not open');
+   await press('Current location');
+   await wait(async()=>(await text()).includes('Pickup and destination must be different.'),'Offer form did not reject equal endpoints');
+   assert.ok(await evaluate(`Array.from(document.querySelectorAll('[aria-disabled="true"]')).some(button=>button.innerText.includes('Publish ride'))`));
+   await captureEntry('Woulib offer invalid endpoints');
+   await press('Back');
+   await wait(async()=>(await text()).includes('Offer a Ride'),'Offer form did not return to Woulib Home');
+   await press('Back to Wantiss');
+   await opened(carousel);
+   evidence.screens.push({name:'Woulib Find and Offer',classification:'PASS',verified:['destination selection','vehicle selection','invalid offer disabled','return through Woulib Home']});
+  });
   await scenario('Konsoliss Sourcing+ opens a support entry and returns to Konsoliss',async()=>{
    const carousel=selector('home-category-carousel');
    await settleCarousel(false);

@@ -83,3 +83,5 @@ The standard Android 35 emulator captured readable Tiss Admin sign-in, password 
 Wallet activity shows a retry when the ledger request fails, and Back restores Wallet Home and Me. All 62 isolated checks passed, including owner and foreign visibility over a read-only fixture projection, Money and Points filters, and recovery after a denied read. [Wallet evidence](docs/production-readiness/WP02_BUYER_WALLET_ACTIVITY_VERIFICATION.json)
 
 Wantiss ID now has named entry and Back controls. The 63-check isolated run verified authenticated QR issuance, the rendered code, return to Me and the limited public projection. [Wantiss ID evidence](docs/production-readiness/WP02_BUYER_ID_VERIFICATION.json)
+
+Woulib's Find and Offer controls returned to the existing feature Home. Chromium verified destination selection and the disabled publish action for identical pickup and destination. The combined isolated run passed 64 checks. [Woulib evidence](docs/production-readiness/WP02_WOULIB_ROUTE_VERIFICATION.json)

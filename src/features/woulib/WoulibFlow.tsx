@@ -2010,7 +2010,7 @@ function FlowInner({onHome}: {onHome: () => void}) {
       <View style={[styles.topBar, {top: MAP_TOP}]}>
         <Pressable onPress={toggle} style={[styles.circle, {backgroundColor: t.card, marginRight: 8}]}><Ionicons name={dark ? 'sunny' : 'moon'} size={18} color={t.ink} /></Pressable>
         {/* one back arrow on the idle steps: with a trip chosen it goes back to destinations, otherwise it leaves to Home (and resets the ride) */}
-        {st === 'idle' && <Pressable onPress={trip ? ride.clearTrip : onHome} style={[styles.circle, {backgroundColor: t.card}]}><Ionicons name="arrow-back" size={19} color={t.ink} /></Pressable>}
+        {st === 'idle' && <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={trip ? ride.clearTrip : onHome} style={[styles.circle, {backgroundColor: t.card}]}><Ionicons name="arrow-back" size={19} color={t.ink} /></Pressable>}
       </View>
       {!!ride.toast && <Animated.View entering={FadeIn} exiting={FadeOut} style={[styles.toast, {top: MAP_TOP + 52}]}><Text style={{color: '#fff', fontWeight: '600'}}>{ride.toast}</Text></Animated.View>}
       <Card height={cardH} onToggle={() => setCollapsed(c => !c)}>{body}</Card>
@@ -2057,7 +2057,7 @@ function WoulibOffer({onBack, onPublish}: {onBack: () => void; onPublish: (r: Wo
     <View style={{flex: 1, backgroundColor: t.bg}}>
       <ScrollView contentContainerStyle={{paddingTop: MAP_TOP - 20, paddingHorizontal: 18, paddingBottom: 40}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={{flexDirection: 'row', alignItems: 'center'}}>
-          <Pressable onPress={onBack} style={[styles.circle, {backgroundColor: t.card, marginRight: 12}]}><Ionicons name="arrow-back" size={19} color={t.ink} /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={[styles.circle, {backgroundColor: t.card, marginRight: 12}]}><Ionicons name="arrow-back" size={19} color={t.ink} /></Pressable>
           <Text style={{color: t.ink, fontSize: 26, fontWeight: '800'}}>Offer a ride</Text>
         </View>
         <Text style={{color: t.muted, marginTop: 10, fontSize: 13}}>Share your trip and let others book a seat.</Text>
