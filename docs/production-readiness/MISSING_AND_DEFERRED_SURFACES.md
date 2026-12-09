@@ -4,7 +4,7 @@
 
 | Source case | Observation | Acceptance disposition |
 | --- | --- | --- |
-| Home feature entry unavailable group | The v3 compatibility registry contains six unavailable IDs. | Preserve the registered entry restrictions. Classify each destination and confirm its runtime notice in WP-11. [Feature entry contract](../../src/lib/featureEntryRegistry.ts) |
+| Home feature entry unavailable group | The v3 compatibility registry contains six unavailable IDs. Chromium verified that Globiz, Streamz, Top Up, Deals and Lutz show the unavailable notice and return to Buyer Home on dismissal. Sourcing Plus has no main-carousel tile. | Preserve the registered entry restrictions. Check the separate Sourcing Plus link from Konsoliss in its own runtime context. [Feature entry contract](../../src/lib/featureEntryRegistry.ts) · [Compatibility evidence](WP02_BUYER_COMPATIBILITY_VERIFICATION.json) |
 | Main conversation Quick Menu appearance action | The host currently reports that Dark mode is unavailable from main messaging. | WP-09/13 must verify the visible action, its reachability, and the approved scope for appearance. [Conversation Quick Menu host](../../App.tsx) |
 | Arts & Lits order history | The preview sheet explicitly reports that purchase and order history are disconnected. | WP-28 must establish the approved dependency and route before certifying order history. [Arts & Lits sheets](../../src/screens/ArtsLits/PreviewSheet.tsx) |
 | Services notification scheduling and local form panels | Source labels identify preview-only alerts and requests. | WP-30 must trace the scoped service, actual provider readback and commercial decision gates before any state can count as live functional evidence. [Services](../../src/screens/Services/ServicesHomeScreen.tsx) |

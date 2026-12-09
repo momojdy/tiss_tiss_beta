@@ -275,7 +275,7 @@ export default function FlyzHomeScreen({ onBack, onWalletPress, onNotificationsP
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
           <View style={styles.header}>
             <View style={styles.headerLeft}>
-              <Pressable onPress={onBack} style={styles.backButton}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Back to Wantiss" onPress={onBack} style={styles.backButton}>
                 <MaterialCommunityIcons name="arrow-left" size={22} color={TEXT} />
               </Pressable>
               <Text style={styles.logo}>Flyz.</Text>

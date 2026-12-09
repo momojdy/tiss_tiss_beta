@@ -1,0 +1,86 @@
+{
+  "classification": "PASS",
+  "observedAt": "2026-12-09T19:35:20.066Z",
+  "consumerSourceBase": "9840801f",
+  "environment": "Full Expo web export in Chromium at 393 × 852 with touch emulation, isolated GoTrue, PostgREST and PostgreSQL",
+  "productionContacted": false,
+  "scenariosPassed": 52,
+  "browserScenariosPassed": 22,
+  "restoredTableFingerprintsMatched": 91,
+  "focusedTestsPassed": 31,
+  "localBackendRequests": 293,
+  "supportingRequestsWithErrorResponses": 108,
+  "uncaughtBrowserErrors": 0,
+  "cases": {
+    "buyer-home-flyz": "Flyz entry",
+    "buyer-home-woulib": "Woulib entry",
+    "buyer-home-konsoliss": "Konsoliss entry",
+    "buyer-home-arts-lits": "Arts & Lits entry",
+    "buyer-home-gatherz": "Gatherz entry",
+    "buyer-home-glowz": "Glowz entry",
+    "buyer-home-prezo": "Prezo entry",
+    "buyer-home-frenzies": "Frenzies entry",
+    "buyer-home-goodies-return": "Goodies home",
+    "buyer-home-globiz-unavailable": "Globiz unavailable entry",
+    "buyer-home-streamz-unavailable": "Streamz unavailable entry",
+    "buyer-home-top-up-unavailable": "Top Up unavailable entry",
+    "buyer-home-deals-unavailable": "Deals unavailable entry",
+    "buyer-home-lutz-unavailable": "Lutz unavailable entry"
+  },
+  "captures": [
+    {
+      "file": "stayz-entry.png",
+      "sha256": "351c035b97ab40a2d96a6b90f58454931cf4c2564c0e900b9d88627035954b6b"
+    },
+    {
+      "file": "flyz-entry.png",
+      "sha256": "68a324678203775d7654f7601ed48e9286afcdb6dead7f2039befcf933fd3af2"
+    },
+    {
+      "file": "woulib-entry.png",
+      "sha256": "787adeadb8ec84dd8a04a9ee4a99d393a4327dc1c8e55c145244cb5c0d5a376b"
+    },
+    {
+      "file": "konsoliss-entry.png",
+      "sha256": "3938dc8c9ce1165ee985b347f227440ee1c7077d58b3676516062d496bb437d9"
+    },
+    {
+      "file": "arts-lits-entry.png",
+      "sha256": "36a2ee9c1c6dacc5d3fa6d68bae32c96c564dbece8cda7b4e51819d582faaed8"
+    },
+    {
+      "file": "gatherz-entry.png",
+      "sha256": "51be9dc26c0d6bda15836b42ddc8f75d3468d7223d3b18ae132bb2a761ed2a4a"
+    },
+    {
+      "file": "glowz-entry.png",
+      "sha256": "83ba44b628fa1d60fb223aa88201c61a5407cea2bf476cce647e3c38705e2cb0"
+    },
+    {
+      "file": "prezo-entry.png",
+      "sha256": "869b2e7cd7d724cc093ff4bd1adda9ab69d1796854f4054043743ecf84a36461"
+    },
+    {
+      "file": "frenzies-entry.png",
+      "sha256": "4d66d8b072f25162890bde0889a2c45f678e9525fbd964d5e9729c0edb2f2e68"
+    },
+    {
+      "file": "goodies-entry.png",
+      "sha256": "2cd0317dea85ebb3a89b3539e98ee26ba17659b9b4913c3620994523b50e2955"
+    }
+  ],
+  "baseline": [
+    "Consumer export 9840801f entered Flyz but Chromium could not resolve the unlabeled arrow as an accessible Back control.",
+    "The first updated export entered Frenzies but its development challenge banner intercepted Back. The pointer hit-test identified the banner above the real button."
+  ],
+  "changes": [
+    "Named the existing Flyz, Woulib and Konsoliss back arrows.",
+    "Applied the existing development flag to the feature-local Frenzies demo banner."
+  ],
+  "limitations": [
+    "Supporting API errors are recorded for requests outside the scoped local stack.",
+    "The run covers the feature homes and route returns. Live commerce, market permissions and installed-device visuals are outside its scope."
+  ],
+  "capturesWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-entries-complete-cases",
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-entries-complete.json"
+}

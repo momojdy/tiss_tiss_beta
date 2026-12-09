@@ -1523,6 +1523,8 @@ function WoulibHome({
           <View style={{flexDirection: 'row', alignItems: 'center', flex: 1}}>
             {onExit ? (
               <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Back to Wantiss"
                 onPress={onExit}
                 hitSlop={10}
                 style={{

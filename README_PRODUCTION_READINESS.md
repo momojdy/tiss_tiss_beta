@@ -57,3 +57,5 @@ Stayz now shows an error for an invalid price and keeps the Filters modal open. 
 Photos, Reviews and My stays booking details have separate route evidence. The fixture used a synthetic upcoming booking and review. [Stayz detail evidence](docs/production-readiness/WP02_STAYZ_DETAIL_VERIFICATION.json)
 
 The full Buyer export verified the Stayz carousel shortcut and return to Home using the existing server entry registry. The isolated suite passed 39 checks and reconciled the restored checkout session. All 49 literal-import exceptions have source dispositions. [Buyer Home evidence](docs/production-readiness/WP02_BUYER_HOME_VERIFICATION.json) · [Source dispositions](docs/production-readiness/WP02_STATIC_ENTRY_RECONCILIATION.md)
+
+The compatibility walk verified all 14 Buyer Home entries and returns and five unavailable shortcut notices. It corrected missing Back labels in three feature Homes and a demo banner that intercepted Back in Frenzies. Chromium recorded ten synthetic screenshots, and all 52 isolated scenarios passed. [Compatibility evidence](docs/production-readiness/WP02_BUYER_COMPATIBILITY_VERIFICATION.json)

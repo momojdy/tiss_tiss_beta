@@ -117,7 +117,7 @@ function AppError({ title, error }: AppErrorProps) {
 }
 
 function FrenziesChallengeLayer({ children, showChallenge, onPress, onDismiss }: { children: React.ReactNode; showChallenge: boolean; onPress: () => void; onDismiss: () => void }) {
-  return <View style={{ flex: 1 }}>{children}{showChallenge && <ChallengePlaceholder count={DEMO_CHALLENGES.length} onPress={onPress} onDismiss={onDismiss} />}</View>;
+  return <View style={{ flex: 1 }}>{children}{GLOBAL_DEMO_CHALLENGE_PREVIEW && showChallenge && <ChallengePlaceholder count={DEMO_CHALLENGES.length} onPress={onPress} onDismiss={onDismiss} />}</View>;
 }
 
 function ChallengePlaceholder({ count, onPress, onDismiss }: { count: number; onPress: () => void; onDismiss: () => void }) {

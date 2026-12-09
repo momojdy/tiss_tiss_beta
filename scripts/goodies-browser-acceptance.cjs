@@ -1,7 +1,8 @@
 /* Actual exported customer UI + real local Auth/PostgREST. No hosted request is allowed. */
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),os=require('node:os');
+const {createHash}=require('node:crypto');
 const assert=require('node:assert/strict'),{spawn,spawnSync}=require('node:child_process');
-module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact})=>{
+module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,output})=>{
  const root=fs.realpathSync(exportRoot),state=fs.mkdtempSync(path.join(os.tmpdir(),'goodies-ui-'));fs.chmodSync(state,0o700);
  assert.ok(fs.existsSync(path.join(root,'index.html')),'Customer export must exist');
  assert.equal(new URL(base).hostname,'127.0.0.1','UI checks require the self-created local backend');
@@ -25,7 +26,7 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact})
    if(!point){previous=null;stable=0;return false;}
    stable=previous&&Math.abs(previous.x-point.x)<1&&Math.abs(previous.y-point.y)<1?stable+1:0;
    previous=point;return stable>=2;
-  },'Visible hittable control not found: '+label+' in '+scope).catch(async error=>{const diagnostic=await evaluate(`(()=>{const root=document.querySelector(${JSON.stringify(scope)});const label=${JSON.stringify(label)};const e=[...(root?.querySelectorAll('[data-testid],[aria-label]')||[])].find(n=>n.getAttribute('data-testid')===label||n.getAttribute('aria-label')===label);if(!e)return {missing:true};const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;const hit=document.elementFromPoint(x,y);const identify=n=>n?{tag:n.tagName,testID:n.closest('[data-testid]')?.getAttribute('data-testid')||null,role:n.getAttribute('role'),pointerEvents:getComputedStyle(n).pointerEvents,zIndex:getComputedStyle(n).zIndex}:null;return {rect:{x:r.x,y:r.y,width:r.width,height:r.height},viewport:{width:innerWidth,height:innerHeight},hidden:!!e.closest('[aria-hidden="true"]'),target:identify(e),hit:identify(hit)};})()`);throw Error(error.message+'; pointer diagnostic: '+JSON.stringify(diagnostic));});
+  },'Visible hittable control not found: '+label+' in '+scope).catch(async error=>{const diagnostic=await evaluate(`(()=>{const root=document.querySelector(${JSON.stringify(scope)});const label=${JSON.stringify(label)};const e=[...(root?.querySelectorAll('[data-testid],[aria-label]')||[])].find(n=>n.getAttribute('data-testid')===label||n.getAttribute('aria-label')===label);if(!e)return {missing:true};const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;const hit=document.elementFromPoint(x,y);const identify=n=>n?{tag:n.tagName,testID:n.closest('[data-testid]')?.getAttribute('data-testid')||null,role:n.getAttribute('role'),pointerEvents:getComputedStyle(n).pointerEvents,zIndex:getComputedStyle(n).zIndex}:null;return {rect:{x:r.x,y:r.y,width:r.width,height:r.height},viewport:{width:innerWidth,height:innerHeight},hidden:!!e.closest('[aria-hidden="true"]'),target:identify(e),hit:identify(hit)};})()`);throw Error('pointer diagnostic: '+JSON.stringify(diagnostic)+'; '+error.message);});
   await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...point,id:1}]});await delay(50);await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  }
  async function fill(sel,value){
@@ -156,6 +157,15 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact})
   const sourceState=(body,scope)=>wait(async()=>{const t=await scopeText(scope);return t.includes(body)||t.includes('You’re offline')||t.includes('Could not check connection')||t.includes('Couldn’t load');},'Explicit source state did not appear in '+scope);
   const opened=sel=>wait(()=>visible(sel),'Expected visible screen or panel: '+sel);
   const closed=sel=>wait(async()=>!(await visible(sel)),'Screen or panel did not close: '+sel);
+  async function captureEntry(name){
+   if(!output)return;
+   fs.mkdirSync(output,{recursive:true,mode:0o700});
+   const file=name.toLowerCase().replace(/[^a-z]+/g,'-')+'-entry.png';
+   const {data}=await cdp('Page.captureScreenshot',{format:'png'});
+   const png=Buffer.from(data,'base64');
+   fs.writeFileSync(path.join(output,file),png,{mode:0o600});
+   (evidence.captures??=[]).push({file,sha256:createHash('sha256').update(png).digest('hex')});
+  }
   for(const [id,name,expanded,body] of [
    ['services','Services',false,'Live services, requests and job applications are not available yet.'],
    ['habita','Habita',true,'Live property listings, map results and visit requests are not available yet.'],
@@ -188,11 +198,59 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact})
   await scenario('Buyer Home opens the actual Stayz guest route and restores Home on return',async()=>{
    await press('Stays',selector('home-category-carousel'));
    await wait(async()=>(await text()).includes('Find your kind of stay'),'Stayz did not open its guest Home');
+   await captureEntry('Stayz');
    await press('Back');
    await wait(async()=>await carouselHeight()>0&&!(await text()).includes('Find your kind of stay'),'Stayz did not return to the Buyer Home');
    evidence.screens.push({name:'Stayz guest entry',classification:'PASS',verified:['Home feature registry gate','Stayz guest Home','return to Buyer Home']});
   });
-  await scenario('Actual home carousel opens Goodies without leaving the real app shell',async()=>{await wait(async()=>(await text()).includes('Goodies'),'Home carousel missing Goodies');await press('Goodies');await wait(async()=>(await text()).includes('Groceries')&&(await text()).includes('Drugstore')&&!(await text()).includes('Woulib'),'Goodies did not open');evidence.screens.push({name:'Goodies home',classification:'PASS'});});
+  for (const [feature, expanded, heading, back] of [
+   ['Flyz', true, 'Search flights', 'Back to Wantiss'],
+   ['Woulib', false, 'Woulib', 'Back to Wantiss'],
+   ['Konsoliss', false, 'CBM Calculator', 'Back'],
+   ['Arts & Lits', true, 'Artrium', 'Back to Wantiss'],
+   ['Gatherz', true, 'gatherz.', 'Back'],
+   ['Glowz', true, 'glowz.', 'Back to Wantiss Home'],
+   ['Prezo', true, 'Group buying', 'Exit Prezo'],
+   ['Frenzies', true, 'Frenzies', 'Go back'],
+  ]) await scenario('Buyer Home opens '+feature+' and the accessible Back action restores Home', async()=>{
+   const carousel=selector('home-category-carousel');
+   await settleCarousel(expanded);
+   await press(feature,carousel);
+   await closed(carousel);
+   await wait(async()=>(await text()).includes(heading),feature+' destination did not appear');
+   assert.equal(await present(selector('frenzies-demo-challenge-banner')),false,feature+' must not show a development-only challenge banner');
+   await captureEntry(feature);
+   await press(back);
+   await opened(carousel);
+   evidence.screens.push({name:feature+' entry',classification:'PASS',verified:['Home feature registry gate','feature Home','accessible return to Buyer Home']});
+  });
+  for (const [feature, expanded] of [['Globiz', false], ['Streamz', true], ['Top Up', true], ['Deals', true], ['Lutz', true]]) {
+   await scenario('Buyer Home explains '+feature+' is unavailable and keeps the user on Home', async()=>{
+    const carousel=selector('home-category-carousel');
+    const notice=selector('home-feature-shortcut-notice');
+    await settleCarousel(expanded);
+    await press(feature,carousel);
+    await opened(notice);
+    const copy=await scopeText(notice);
+    assert.ok(copy.includes(feature));
+    assert.ok(copy.includes('This feature is unavailable right now.'));
+    await press('home-feature-shortcut-close',notice);
+    await closed(notice);
+    await opened(carousel);
+    evidence.screens.push({name:feature+' unavailable entry',classification:'PASS',verified:['unavailable notice','notice dismissal','Buyer Home retained']});
+   });
+  }
+  await settleCarousel(false);
+  await scenario('Buyer Home opens Goodies and its Back action restores Home', async()=>{
+   const carousel=selector('home-category-carousel');
+   await press('Goodies',carousel);
+   await closed(carousel);
+   await wait(async()=>(await text()).includes('Groceries')&&(await text()).includes('Drugstore'),'Goodies did not open');
+   await captureEntry('Goodies');
+   await press('Back');
+   await opened(carousel);
+   evidence.screens.push({name:'Goodies home',classification:'PASS',verified:['Home feature registry gate','Goodies Home','return to Buyer Home']});
+  });
   evidence.classification='PASS';
  }catch(error){evidence.classification='FAIL';console.error(redact(JSON.stringify({failedBackendRequests:evidence.failedBackendRequests,browserErrors:evidence.browserErrors.slice(-12)})));throw error;}finally{
   if(connection?.readyState===WebSocket.OPEN)await Promise.race([cdp('Browser.close',{},null).catch(()=>{}),delay(1500)]);for(const p of pending.values())p.reject(Error('Browser acceptance ended'));pending.clear();connection?.close();
