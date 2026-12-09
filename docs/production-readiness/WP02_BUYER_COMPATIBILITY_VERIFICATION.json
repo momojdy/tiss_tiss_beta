@@ -82,5 +82,15 @@
     "The run covers the feature homes and route returns. Live commerce, market permissions and installed-device visuals are outside its scope."
   ],
   "capturesWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-entries-complete-cases",
-  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-entries-complete.json"
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-entries-complete.json",
+  "sourcingFollowup": {
+    "case": "konsoliss-sourcing-support-entry",
+    "classification": "PASS",
+    "observedAt": "2026-12-09T19:43:28.178Z",
+    "scenariosPassed": 54,
+    "observed": ["Sourcing+ opens the support-information sheet", "The sheet explains that contacting the team places no order and charges nothing", "Back closes the sheet and returns to Konsoliss", "Konsoliss Back restores Buyer Home"],
+    "screenshot": {"file": "konsoliss-sourcing-support-entry.png", "sha256": "63a5d903814452f684621c1beb9addc3010269a9fefbf19b611a12240fa1bbea"},
+    "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-sourcing-history-verified.json",
+    "screenshotWorkspacePath": "/workspace/.tiss-cloud/wp02-sourcing-history-cases/konsoliss-sourcing-support-entry.png"
+  }
 }

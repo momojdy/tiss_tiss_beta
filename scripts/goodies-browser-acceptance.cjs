@@ -224,6 +224,20 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    await opened(carousel);
    evidence.screens.push({name:feature+' entry',classification:'PASS',verified:['Home feature registry gate','feature Home','accessible return to Buyer Home']});
   });
+  await scenario('Konsoliss Sourcing+ opens a support entry and returns to Konsoliss',async()=>{
+   const carousel=selector('home-category-carousel');
+   await settleCarousel(false);
+   await press('Konsoliss',carousel);
+   await wait(async()=>(await text()).includes('CBM Calculator'),'Konsoliss destination did not appear');
+   await press('Sourcing+');
+   await wait(async()=>(await text()).includes('A support ticket does not place an order or charge your account.'),'Expected the Sourcing+ support entry');
+   await captureEntry('Konsoliss sourcing support');
+   await press('Back');
+   await wait(async()=>!(await text()).includes('Sourcing request')&&(await text()).includes('CBM Calculator'),'Sourcing+ did not return to Konsoliss');
+   await press('Back');
+   await opened(carousel);
+   evidence.screens.push({name:'Konsoliss Sourcing+ support',classification:'PASS',verified:['Sourcing+ support entry','no order or charge copy','return to Konsoliss and Buyer Home']});
+  });
   for (const [feature, expanded] of [['Globiz', false], ['Streamz', true], ['Top Up', true], ['Deals', true], ['Lutz', true]]) {
    await scenario('Buyer Home explains '+feature+' is unavailable and keeps the user on Home', async()=>{
     const carousel=selector('home-category-carousel');

@@ -63,3 +63,5 @@ The compatibility walk verified all 14 Buyer Home entries and returns and five u
 The Android Admin development bundle passed staff sign-in, Stays hub entry, Finance denial and return to Ecosystem through Maestro and isolated Auth. Installed approval and onboarding remain separate checks. [Android role evidence](docs/production-readiness/WP02_ADMIN_ANDROID_ROLE_VERIFICATION.json)
 
 Goodies order history now returns to Wantiss Home when opened from the restricted Buyer shortcut. The isolated run verified the owner’s completed order, foreign read denial and the corrected Back action. All 53 checks passed. [Goodies history evidence](docs/production-readiness/WP02_GOODIES_HISTORY_VERIFICATION.json)
+
+The next isolated run passed 54 checks, including the Konsoliss Sourcing+ support sheet and return. The sheet explains that contacting the team places no order and charges nothing. [Sourcing evidence](docs/production-readiness/WP02_BUYER_COMPATIBILITY_VERIFICATION.json)
