@@ -961,3 +961,5 @@ The Admin Goodies and Konsoliss workspace editors now return to Content Studio w
 The marketplace preview cart picture picker now displays its catalogue choices. Four browser checks verified both search entries, picture results and return to the original cart. [Marketplace search evidence](docs/production-readiness/WP02_MARKETPLACE_SEARCH_VERIFICATION.json)
 
 Stayz keeps invalid price input in Filters and returns to the same results after correction. Chromium also verified the property return and all five buyer tabs. Android Maestro verified the Admin sign-in and recovery navigation. [Stayz evidence](docs/production-readiness/WP02_STAYZ_ROUTES_VERIFICATION.json) · [Android evidence](docs/production-readiness/WP02_ADMIN_ANDROID_SMOKE.json)
+
+The Stayz fixture also verified property photo and review routes and the read-only booking return to My stays. [Stayz detail evidence](docs/production-readiness/WP02_STAYZ_DETAIL_VERIFICATION.json)

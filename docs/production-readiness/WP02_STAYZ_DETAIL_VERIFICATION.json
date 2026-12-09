@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "consumerBase": "f0698ab4",
+  "adminCommit": "65a12ba4c4781ea706b56e2b5ecccd7080f938ea",
+  "observedAt": "2026-12-09T17:03:32.881Z",
+  "viewport": "390×852",
+  "productionContacted": false,
+  "externalRequestsBlocked": 17,
+  "checks": {
+    "chromium": 5,
+    "stayzDiscoveryTests": 5,
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "webFixtureExport": "PASS",
+    "pairedSourceCensus": "PASS"
+  },
+  "cases": [
+    "Invalid price stays in Filters and correcting the input returns to the original hotel results",
+    "Property photos handle an empty catalogue and reviews read the selected listing before returning",
+    "A property opens from Results and returns through Results to the Stayz home",
+    "The read-only synthetic booking returns to My stays",
+    "Five nested tabs select their own destinations and the Stayz home returns to the host"
+  ],
+  "screenshots": {
+    "stayz-invalid-filter": "dcf518f2d08b330fb0b4809a2476910bb43e60bf65f214d4f73975d3be20ff6c",
+    "stayz-results-restored": "c2c546d73f35f10fa14fb9b78945adc934fdf8411f43141ae2039ad3764ddbd4",
+    "stayz-property": "6edf5a67b0715d79a90dee98c73c41f205f524f2efdc0eddab5de56c331cca3c",
+    "stayz-photos-empty": "ef84eb7d09ac5e2ca30c7dcaf34774f5317e2df4f0bd21044e67db017d2652d0",
+    "stayz-reviews": "d49faa946f8c1c281c738b60f9a8cbeef439b1e331cdd5786e410b48b3347310",
+    "stayz-booking-detail": "1433e8f7da1fba9d4bff38512bcd4ed55d71572e5f5ff4db6663390dab17554d"
+  },
+  "scope": "Demo Stayz API with a seeded review and read-only synthetic upcoming booking. No booking creation or real payment requests."
+}

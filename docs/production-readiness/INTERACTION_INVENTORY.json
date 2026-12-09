@@ -3,7 +3,7 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "20c4c021e5f74ff78bae2f8581082e9395670e08885dbca361e3fbec168f8f60",
+    "consumer": "15a4722e93215154b64a54a2b1ba93604673643313ec66ec68ae90102b296395",
     "admin": "281344bd992e8c0b131a9d61b7939383a23ff201b8da96074de1b354b0835e45"
   },
   "columns": [
@@ -3475,7 +3475,7 @@
     ["WTX-STAYZ-C-6773fab12feb","consumer","consumer","stayz","control","src/screens/Stayz/stayzPropertyScreen.tsx",171,"Pressable",["onPress"],[["accessibilityLabel","{saveOn ? 'Remove from saved' : 'Save'}"]]],
     ["WTX-STAYZ-C-9166d9c80d99","consumer","consumer","stayz","control","src/screens/Stayz/stayzPropertyScreen.tsx",176,"Pressable",["onPress"],[]],
     ["WTX-STAYZ-C-f7a3372a63b0-2","consumer","consumer","stayz","navigation","src/screens/Stayz/stayzPropertyScreen.tsx",176,"nav.navigate","Photos"],
-    ["WTX-STAYZ-C-9166d9c80d99-2","consumer","consumer","stayz","control","src/screens/Stayz/stayzPropertyScreen.tsx",193,"Pressable",["onPress"],[]],
+    ["WTX-STAYZ-C-1dccb7e5288e","consumer","consumer","stayz","control","src/screens/Stayz/stayzPropertyScreen.tsx",193,"Pressable",["onPress"],[["accessibilityRole","\"button\""]]],
     ["WTX-STAYZ-C-1015615357ae","consumer","consumer","stayz","navigation","src/screens/Stayz/stayzPropertyScreen.tsx",193,"nav.navigate","Reviews"],
     ["WTX-STAYZ-C-7dd13091db0d","consumer","consumer","stayz","control","src/screens/Stayz/stayzPropertyScreen.tsx",216,"StayzChip",["onPress"],[["label","{MODE_LABEL[m]}"]]],
     ["WTX-STAYZ-C-82b6d0264967","consumer","consumer","stayz","control","src/screens/Stayz/stayzPropertyScreen.tsx",226,"StayzRow",["onPress"],[["label","{range ? `${fmtDate(search.date)} → ${fmtDate(search.endDate)}` : fmtDate(search.date)}"]]],
@@ -3487,7 +3487,7 @@
     ["WTX-STAYZ-C-6220bb97d6e7","consumer","consumer","stayz","control","src/screens/Stayz/stayzPropertyScreen.tsx",297,"Switch",["onValueChange"],[]],
     ["WTX-STAYZ-C-591e4c63fb41","consumer","consumer","stayz","control","src/screens/Stayz/stayzPropertyScreen.tsx",333,"MapView",["onPress"],[]],
     ["WTX-STAYZ-C-d1cbf2f4e0a3","consumer","consumer","stayz","control","src/screens/Stayz/stayzPropertyScreen.tsx",337,"StayzRow",["onPress"],[["label","\"Open in Maps\""]]],
-    ["WTX-STAYZ-C-9166d9c80d99-3","consumer","consumer","stayz","control","src/screens/Stayz/stayzPropertyScreen.tsx",354,"Pressable",["onPress"],[]],
+    ["WTX-STAYZ-C-1dccb7e5288e-2","consumer","consumer","stayz","control","src/screens/Stayz/stayzPropertyScreen.tsx",354,"Pressable",["onPress"],[["accessibilityRole","\"button\""]]],
     ["WTX-STAYZ-C-1015615357ae-2","consumer","consumer","stayz","navigation","src/screens/Stayz/stayzPropertyScreen.tsx",354,"nav.navigate","Reviews"],
     ["WTX-STAYZ-C-4a8b89f8e3cf","consumer","consumer","stayz","control","src/screens/Stayz/stayzPropertyScreen.tsx",378,"StayzButton",["onPress"],[["title","\"Message the property\""]]],
     ["WTX-STAYZ-C-3e04042042d7","consumer","consumer","stayz","control","src/screens/Stayz/stayzPropertyScreen.tsx",381,"StayzDatesSheet",["onConfirm"],[]],

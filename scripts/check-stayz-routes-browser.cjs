@@ -49,6 +49,19 @@ const report = { observedAt: new Date().toISOString(), viewport: '390×852', cas
     await exact('Marina Suites').last().tap();
     await page.getByLabel('Open photos',{exact:true}).waitFor();
     await capture('stayz-property');
+    await page.getByLabel('Open photos',{exact:true}).tap();
+    await exact('No photos yet').waitFor();
+    await capture('stayz-photos-empty');
+    await button('Back').last().tap();
+    await page.getByLabel('Open photos',{exact:true}).waitFor();
+    await page.getByRole('button',{name:/4\.7.*190 reviews/}).tap();
+    await page.getByText(/reviews from guests who completed a stay/).waitFor();
+    await exact('Synthetic reviewer').last().waitFor();
+    await exact('Quiet room near the waterfront.').last().waitFor();
+    await capture('stayz-reviews');
+    await button('Back').last().tap();
+    await page.getByLabel('Open photos',{exact:true}).waitFor();
+    report.cases.push('Property photos handle an empty catalogue and reviews read the selected listing before returning');
     await page.getByLabel('Back',{exact:true}).last().tap();
     await exact('Results').waitFor();
     await exact('Marina Suites').last().waitFor();
@@ -61,6 +74,16 @@ const report = { observedAt: new Date().toISOString(), viewport: '390×852', cas
       const tab = page.getByRole('tab',{name,exact:false});
       await tab.tap();
       assert.equal(await tab.getAttribute('aria-selected'),'true');
+      if (name === 'My stays') {
+        await exact('Synthetic Marina stay').tap();
+        await exact('Booking').waitFor();
+        await exact('Your door code appears 2 hours before check-in.').waitFor();
+        await capture('stayz-booking-detail');
+        await button('Back').last().tap();
+        await exact('Synthetic Marina stay').waitFor();
+        assert.equal(await tab.getAttribute('aria-selected'),'true');
+        report.cases.push('The read-only synthetic booking returns to My stays');
+      }
     }
     await button('Back').tap();
     await button('Open Stayz fixture').waitFor();

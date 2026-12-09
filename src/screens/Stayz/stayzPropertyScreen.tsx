@@ -190,7 +190,7 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
           </StayzTxt>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             {l.reviewCount > 0 ? (
-              <Pressable onPress={() => nav.navigate('Reviews', { id: l.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Pressable accessibilityRole="button" onPress={() => nav.navigate('Reviews', { id: l.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <StayzStars value={l.rating} size={14} />
                 <StayzTxt v="small" bold>
                   {l.rating.toFixed(1)} · {l.reviewCount} reviews
@@ -351,7 +351,7 @@ export const StayzPropertyScreen = ({ route }: RootProps<'Property'>) => {
           title="Reviews"
           action={
             l.reviewCount > 0 ? (
-              <Pressable onPress={() => nav.navigate('Reviews', { id: l.id })}>
+              <Pressable accessibilityRole="button" onPress={() => nav.navigate('Reviews', { id: l.id })}>
                 <StayzTxt v="small" bold color={colors.brand}>
                   See all
                 </StayzTxt>
