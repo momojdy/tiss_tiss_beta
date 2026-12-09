@@ -179,6 +179,15 @@
       "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#people-staff-and-account-restrictions-runtime-trace"
     },
     {
+      "candidateId": "WTX-ADMIN-HOST-A-5017ffe1e145",
+      "kind": "PAGE",
+      "route": "branding",
+      "integratedCases": ["branding-super-admin", "branding-view-excluded", "branding-edit-excluded"],
+      "integratedEvidence": "WP02_ADMIN_BRANDING_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#branding-and-identity-runtime-trace"
+    },
+    {
       "candidateId": "WTX-APP-MODE-V-3daefcbc0d32",
       "kind": "PAGE",
       "route": "vendor",

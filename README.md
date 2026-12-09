@@ -953,3 +953,5 @@ The Admin People walk verified distinct grants for duplicate staff names and rea
 People → Businesses opens the exact linked workspace or the application awaiting a workspace. The browser also verified the linked profile’s return to People. [Business route evidence](docs/production-readiness/WP02_ADMIN_PEOPLE_BUSINESS_VERIFICATION.json)
 
 The Admin audit drawer reads an authorized event from the shared backend. Signed-in staff see a Super Admin fallback for access requests while the durable workflow is open. [Audit and access evidence](docs/production-readiness/WP02_ADMIN_AUDIT_ACCESS_VERIFICATION.json)
+
+The isolated Admin Branding walk verified the saved-record gate, the Super Admin publication, preserved image paths and the return to Settings. [Branding evidence](docs/production-readiness/WP02_ADMIN_BRANDING_VERIFICATION.json)

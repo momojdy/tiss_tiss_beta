@@ -6,6 +6,7 @@ const { chromium } = require('playwright');
 const serveCensusExport = require('./serve-census-export.cjs');
 const { installCmsReads, verifyContent } = require('./admin-local-content-browser.cjs');
 const { installRestrictionReads, verifyPeople } = require('./admin-local-people-browser.cjs');
+const { installBranding, verifyBranding } = require('./admin-local-branding-browser.cjs');
 
 const appSupabaseOrigin = 'https://ycbirmgppwavorwudlrv.supabase.co';
 const foundation = '20261024000600_wantiss_admin_cms_security_foundation.sql';
@@ -49,7 +50,7 @@ function installStaffReads(pg) {
   `);
 }
 
-function installStaffPolicies(pg) {
+function installStaffPolicies(pg, adminRepo) {
   const applications = readMigration(applicationMigration).match(/create table if not exists public\.business_applications\s*\([\s\S]+?\n\);/)?.[0];
   const applicationRead = readMigration(applicationMigration).match(/create policy "Users can view own business applications"[\s\S]+?;/)?.[0];
   const documents = readMigration(documentMigration).match(/create table if not exists public\.business_application_documents[\s\S]+?(?=drop policy if exists "Applicants submit own)/)?.[0];
@@ -69,9 +70,10 @@ function installStaffPolicies(pg) {
   installStaffReads(pg);
   installCmsReads(pg);
   installRestrictionReads(pg);
+  if (adminRepo) installBranding(pg, adminRepo);
 }
 
-async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario, report }) {
+async function verify({ exportRoot, output, base, anonKey, actors, anonymous, adminRepo, pg, scenario, report }) {
   assert.match(base, /^http:\/\/127\.0\.0\.1:[0-9]+$/);
   const { superAdmin, restrictedStaff, suspendedStaff, ecosystemStaff, financeStaff } = actors;
   for (const { id } of Object.values(actors)) assert.match(id, /^[0-9a-f-]{36}$/);
@@ -397,6 +399,7 @@ async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario,
 
     await verifyContent({ actors, pg, scenario, signIn });
     await verifyPeople({ actors, pg, scenario, signIn, linkedBusiness, otherBusiness, originalName });
+    if (adminRepo) await verifyBranding({ actors, anonymous, pg, report, scenario, signIn });
   } finally {
     await browser?.close();
     server.closeAllConnections();

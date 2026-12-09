@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "consumerBase": "6d8f135d730d82dc6b4af6de0cc6348445573b51",
+  "adminBase": "9d246c9de772aaae59cac6f90ce3ecc0eb801f79",
+  "adminCommit": "8101376b2ace0486ec7a2ef241dc07d43207aa62",
+  "observedAt": "2026-12-09T16:33:20.162Z",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "viewport": "390×852",
+  "images": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb"
+  },
+  "migrations": [
+    "20261028184917_super_admin_branding_management.sql",
+    "20261028184937_staff_branding_read_rpc.sql"
+  ],
+  "baseline": {
+    "name": "Super Admin waits for the saved branding, publishes once and returns to Settings",
+    "classification": "FAIL",
+    "finding": "The baseline showed the editor before the saved branding read completed and failed the waiting state assertion."
+  },
+  "checks": {
+    "scenarios": 24,
+    "browserContexts": 19,
+    "adminFocusedTests": 33,
+    "adminTypecheck": "PASS",
+    "adminWebExport": "PASS",
+    "consumerLint": "PASS",
+    "consumerTypecheck": "PASS",
+    "pairedSourceCensus": "PASS"
+  },
+  "scenarios": [
+    {
+      "name": "Branding reads require active staff, and a Content edit grant cannot publish branding",
+      "classification": "PASS"
+    },
+    {
+      "name": "Super Admin waits for the saved branding, publishes once and returns to Settings",
+      "classification": "PASS"
+    },
+    {
+      "name": "Settings grants expose Settings and keep the protected Branding editor hidden",
+      "classification": "PASS"
+    }
+  ],
+  "screenshots": {
+    "branding-awaiting-saved-record.png": "7d2135248123e527e97a0a5649e9759c31dfbf3a615c0cf5e7f229326b5d6c3d",
+    "branding-isolated-publish.png": "74b2a40dd992510f19decc733c12798a5c957bf46986e581252bd221b9b2af36",
+    "branding-super-admin.png": "e9fb3de0b96d17ca3289ef42559efec8b271d991431a9c62b21ac86fd19ffe3a",
+    "branding-view-excluded.png": "6037185445badac38b1a10950b90eb722a0457508b23d5556b991992f7f66aae",
+    "branding-edit-excluded.png": "6037185445badac38b1a10950b90eb722a0457508b23d5556b991992f7f66aae"
+  },
+  "scope": "Real isolated Auth, PostgREST and PostgreSQL. Name publication, preservation of the existing asset paths, audit and role checks. Image uploads and rendered private asset bytes were outside this run."
+}

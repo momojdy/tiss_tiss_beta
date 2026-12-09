@@ -8,12 +8,14 @@ const useStorage=args.includes('--storage');
 const useStripe=args.includes('--stripe-sandbox');
 const businessSpaceOnly=args.includes('--business-space-only');
 const adminBrowser=args.includes('--admin-browser-root');
+const adminRepo=args.includes('--admin-repo')?fs.realpathSync(value('--admin-repo')):undefined;
 const approvalBrowser=args.includes('--approval-admin-root');
 assert.ok(!approvalBrowser || (businessSpaceOnly && useStorage && args.includes('--browser-root') && !adminBrowser),
  'The paired approval check requires both web exports and isolated Business Space Storage.');
 assert.ok(!approvalBrowser || (value('--approval-admin-root') && !value('--approval-admin-root').startsWith('--')), 'Provide the Admin web export path.');
 assert.ok(!adminBrowser || (!businessSpaceOnly && !useStorage && !useStripe && !args.includes('--deno-bin') && !args.includes('--browser-root')),
  'Admin staff verification runs separately from Consumer, Storage, and payment cases.');
+assert.ok(!adminRepo || adminBrowser,'The Admin checkout supplies migrations for the Admin Branding browser check.');
 assert.ok(!businessSpaceOnly || (!useStripe && !args.includes('--deno-bin')),
  'Business Space verification does not use payment or Edge fixtures.');
 assert.ok(!args.includes('--browser-evidence') || adminBrowser || (businessSpaceOnly && args.includes('--browser-root')),
@@ -136,7 +138,7 @@ async function main(){
  fs.writeFileSync(file,target.bootstrap,{mode:0o600});
  execFileSync(process.execPath,[path.join(__dirname,'goodies-postgres-client.cjs'),'-h',socket,'-U','postgres','-d','postgres','-f',file],{env,encoding:'utf8',stdio:['ignore','pipe','pipe'],maxBuffer:8*1024*1024});
  pg("do $$begin if not exists(select 1 from pg_roles where rolname='authenticator') then create role authenticator noinherit login;end if;end $$;grant anon,authenticated,service_role to authenticator;");
- if(adminStaff) adminStaff.installStaffPolicies(pg);
+ if(adminStaff) adminStaff.installStaffPolicies(pg,adminRepo);
  if(approvalBrowser) require('./admin-local-staff-browser.cjs').installStaffReads(pg);
  if(businessSpace){
   report.scope='Business Space access and first-workspace approval via local GoTrue, PostgREST, PostgreSQL'+(useStorage?' and Storage':'')+' with synthetic accounts.';
@@ -171,7 +173,7 @@ async function main(){
  report.actorRoles=Object.keys(actors);
  if(adminStaff){
   const output=args.includes('--browser-evidence')?value('--browser-evidence'):path.join(state,'admin-browser-evidence');
-  await adminStaff.verify({exportRoot:value('--admin-browser-root'),output,base,anonKey,actors,pg,scenario,report});
+  await adminStaff.verify({exportRoot:value('--admin-browser-root'),output,base,anonKey,actors,anonymous,adminRepo,pg,scenario,report});
   return;
  }
  if(businessSpace){

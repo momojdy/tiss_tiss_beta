@@ -45,3 +45,5 @@ Tiss Admin People opens staff records by account ID and displays persisted restr
 The People Businesses list follows canonical IDs into the workspace or Operations queue. The isolated browser walk covered duplicate business names, linked and unlinked applications, and the linked profile’s return to People. [Business route evidence](docs/production-readiness/WP02_ADMIN_PEOPLE_BUSINESS_VERIFICATION.json)
 
 The audit and access walk verified persisted audit reads and both signed-in access request entry points. The fallback directs staff to a Super Admin while the durable request workflow remains open. [Audit and access evidence](docs/production-readiness/WP02_ADMIN_AUDIT_ACCESS_VERIFICATION.json)
+
+Admin Branding loads its saved settings before allowing publication. The isolated run checked the name and audit read-back, both saved image paths, and the view and edit Settings grants. [Branding evidence](docs/production-readiness/WP02_ADMIN_BRANDING_VERIFICATION.json)
