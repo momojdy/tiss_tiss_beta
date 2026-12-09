@@ -1,0 +1,17 @@
+{
+  "classification": "PASS",
+  "case": "buyer-wantiss-id",
+  "consumerSourceBase": "55a03d69",
+  "observedAt": "2026-12-09T20:39:21.332Z",
+  "environment": "Full Buyer Chromium export with isolated GoTrue, PostgREST and PostgreSQL 17.6",
+  "scenariosPassed": 63,
+  "focusedTestsPassed": 8,
+  "productionContacted": false,
+  "paymentProviderUsed": false,
+  "entry": "WTX-GENERAL-C-0b46e1989bb2",
+  "destination": "WTX-GENERAL-C-9ca1611e7467",
+  "baseline": "The previous export had no accessible My Wantiss ID control in Buyer Me. The same test failed before tapping the icon.",
+  "verified": ["My Wantiss ID opens from Buyer Me", "The app renders a QR after real authenticated issuance", "Back returns to Buyer Me", "An anonymous call cannot issue a QR", "Only a token hash is persisted", "Another buyer resolves only the fields in the tracked public projection", "Opening the screen issues a fresh code and invalidates the previously issued code under the existing contract"],
+  "scope": "The isolated runner uses the tracked issuance and resolution function bodies with pgcrypto and a minimal table and policy fixture. Native camera, saved-image scanning, sharing and hosted-schema provenance have separate acceptance scope.",
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-qr-final.json"
+}

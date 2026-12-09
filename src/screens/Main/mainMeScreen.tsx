@@ -105,7 +105,7 @@ function MeContent({onHomePress,onBusinessSpacePress,onAvatarPress,onNamePress,o
               <Pressable onPress={onNamePress} style={styles.namePressable} hitSlop={4}>
                 <Text style={styles.name} numberOfLines={1}>{fullName}</Text>
               </Pressable>
-              <Pressable onPress={onQRPress} hitSlop={10} style={styles.qrButton}>
+              <Pressable accessibilityRole="button" accessibilityLabel="My Wantiss ID" onPress={onQRPress} hitSlop={10} style={styles.qrButton}>
                 <Ionicons name="qr-code-outline" size={18} color={MUTED}/>
               </Pressable>
             </View>

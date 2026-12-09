@@ -30,3 +30,7 @@ The Buyer Messages screen calls `wantiss_secure_messages(uuid)`. Its definition 
 ## Wallet activity RPC
 
 Wallet Recent Activity calls `get_my_wallet_activity(p_filter, p_limit, p_offset)`. The tracked SQL reviewed in both repositories omits its definition. The isolated Browser walk uses a read-only, security-invoker projection over the synthetic checkout ledger with an owner-only row policy. WP-05 must reconcile the canonical projection, row scope and grants. WP-14 owns the Wallet ledger and action review.
+
+## Buyer identity QR
+
+The historical `qr_identity_records` table definition is absent from the tracked SQL checked for WP-02. The local runner uses a minimal test table and the tracked `issue_qr_identity` and `resolve_qr_identity` functions from migrations `20261012195601` and `20261012201314`. The test installs `pgcrypto` in the isolated `extensions` schema. WP-05 should establish the prerequisite table, indexes and grants from the canonical schema. [Wantiss ID evidence](WP02_BUYER_ID_VERIFICATION.json)

@@ -589,6 +589,58 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    await wait(async()=>(await text()).includes('Wallet')&&(await text()).includes('Settings'),'Wallet Home did not return to Me after retry');
    evidence.screens.push({name:'Buyer Wallet activity retry',classification:'PASS',verified:['local ledger permission failure','distinct error state','successful retry','return to Me']});
   });
+  await scenario('Buyer Wantiss ID issues a QR and returns to Me',async()=>{
+   const {customer,otherCustomer}=actors;
+   const migrations=path.join(__dirname,'../supabase/migrations');
+   const qrMigration=fs.readFileSync(path.join(migrations,'20261012195601_wallet_specific_qr_and_atomic_transfers.sql'),'utf8');
+   const issue=qrMigration.match(/create or replace function public\.issue_qr_identity\([\s\S]+?\$function\$;/)?.[0];
+   assert.ok(issue,'Expected the tracked Buyer QR issuance function');
+   // The historical table definition is missing from the checked-in migrations.
+   pg(`create extension if not exists pgcrypto with schema extensions;
+       create table public.qr_identity_records (
+         id uuid primary key default gen_random_uuid(), qr_type text not null,
+         owner_user_id uuid, business_id uuid, wallet_id uuid, token_hash text not null unique,
+         status text not null default 'active', created_at timestamptz not null default now(),
+         updated_at timestamptz not null default now(), revoked_at timestamptz, last_used_at timestamptz
+       );
+       create unique index on public.qr_identity_records(owner_user_id,qr_type) where status='active' and qr_type='buyer_identity';
+       alter table public.qr_identity_records enable row level security;
+       alter table public.profiles enable row level security;
+       grant select on public.profiles to authenticated;
+       create policy local_qr_profile_owner on public.profiles for select to authenticated using (id=auth.uid());
+       ${issue}
+       revoke execute on function public.issue_qr_identity(text,uuid) from public, anon;
+       grant execute on function public.issue_qr_identity(text,uuid) to authenticated;
+       ${fs.readFileSync(path.join(migrations,'20261012201314_limit_public_qr_resolution_fields.sql'),'utf8')}
+       notify pgrst,'reload schema';`);
+   const args={p_qr_type:'buyer_identity',p_business_id:null};
+   let prior;
+   for(let attempt=0;attempt<40;attempt++){
+    prior=await customer.sdk.rpc('issue_qr_identity',args);
+    if(!prior.error)break;
+    await delay(100);
+   }
+   assert.equal(prior.error,null);
+   assert.ok(/^[a-f0-9]{64}$/.test(prior.data.token),'QR issuance returned a valid token');
+   assert.equal(pg(`select count(*) from public.qr_identity_records where id='${prior.data.id}' and owner_user_id='${customer.id}' and token_hash='${createHash('sha256').update(prior.data.token).digest('hex')}'`),'1');
+   const shared=await otherCustomer.sdk.rpc('resolve_qr_identity',{p_token:prior.data.token});
+   assert.equal(shared.error,null);
+   assert.equal(shared.data.destination,'buyer-profile');
+   assert.deepEqual(Object.keys(shared.data).sort(),['destination','display_name','qr_type','valid','wantiss_number']);
+   const anonymous=await fetch(`${base}/rest/v1/rpc/issue_qr_identity`,{
+    method:'POST',headers:{apikey:anonKey,authorization:`Bearer ${anonKey}`,'content-type':'application/json'},body:JSON.stringify(args),
+   });
+   assert.equal(anonymous.ok,false,'Unauthenticated callers must be denied issuance');
+   await press('My Wantiss ID');
+   await wait(async()=>(await text()).includes('Scan this QR code to add me on Wantiss')&&await visible('svg[width="210"][height="210"]'),'Wantiss ID did not display a QR');
+   assert.equal(pg(`select count(*) from public.qr_identity_records where qr_type='buyer_identity' and owner_user_id='${customer.id}' and status='active' and id<>'${prior.data.id}'`),'1');
+   const old=await otherCustomer.sdk.rpc('resolve_qr_identity',{p_token:prior.data.token});
+   assert.equal(old.error,null);
+   assert.deepEqual(old.data,{valid:false});
+   await press('Back');
+   await wait(async()=>(await text()).includes('Wallet')&&(await text()).includes('Settings'),'Wantiss ID did not return to Me');
+   evidence.screens.push({name:'Buyer Wantiss ID',classification:'PASS',verified:['authenticated issuance','hash-only storage','restricted public projection','anonymous issuance denied','previous QR revoked','existing QR render','return to Me']});
+  });
   evidence.classification='PASS';
  }catch(error){evidence.classification='FAIL';console.error(redact(JSON.stringify({failedBackendRequests:evidence.failedBackendRequests,browserErrors:evidence.browserErrors.slice(-12)})));throw error;}finally{
   if(connection?.readyState===WebSocket.OPEN)await Promise.race([cdp('Browser.close',{},null).catch(()=>{}),delay(1500)]);for(const p of pending.values())p.reject(Error('Browser acceptance ended'));pending.clear();connection?.close();

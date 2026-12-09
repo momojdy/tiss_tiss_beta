@@ -222,7 +222,7 @@ export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop,
 
   return <KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={insets.top}>
     <View style={[styles.header, { paddingTop: insets.top, height: 100 }]}>
-      <Pressable onPress={onBack} style={[styles.back, kind === 'buyer_identity' ? styles.buyerBack : styles.walletBack]}>{kind === 'wallet_receive' ? <MaterialCommunityIcons name="arrow-left" size={20} color="#1A2517" /> : <Ionicons name="chevron-back" size={23} color="#c2007A" />}</Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={[styles.back, kind === 'buyer_identity' ? styles.buyerBack : styles.walletBack]}>{kind === 'wallet_receive' ? <MaterialCommunityIcons name="arrow-left" size={20} color="#1A2517" /> : <Ionicons name="chevron-back" size={23} color="#c2007A" />}</Pressable>
       {kind === 'wallet_receive' ? <Text style={styles.headerTitle}>Pay / add me</Text> : null}
     </View>
     <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
