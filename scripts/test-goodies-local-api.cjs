@@ -11,6 +11,7 @@ const adminBrowser=args.includes('--admin-browser-root');
 const adminRepo=args.includes('--admin-repo')?fs.realpathSync(value('--admin-repo')):undefined;
 const adminAndroid=args.includes('--admin-android-serial')?value('--admin-android-serial'):undefined;
 const approvalBrowser=args.includes('--approval-admin-root');
+const discoveryFixture=args.includes('--buyer-discovery-fixture');
 assert.ok(!approvalBrowser || (businessSpaceOnly && useStorage && args.includes('--browser-root') && !adminBrowser),
  'The paired approval check requires both web exports and isolated Business Space Storage.');
 assert.ok(!approvalBrowser || (value('--approval-admin-root') && !value('--approval-admin-root').startsWith('--')), 'Provide the Admin web export path.');
@@ -23,6 +24,8 @@ assert.ok(!businessSpaceOnly || (!useStripe && !args.includes('--deno-bin')),
  'Business Space verification does not use payment or Edge fixtures.');
 assert.ok(!args.includes('--browser-evidence') || adminBrowser || args.includes('--browser-root'),
  'Use --browser-evidence with a browser export.');
+assert.ok(!discoveryFixture || (!businessSpaceOnly && args.includes('--browser-root')),
+ 'The Buyer discovery fixture requires the full isolated Buyer export.');
 assert.ok(!useStripe||args.includes('--deno-bin'),'Stripe sandbox checks require the real local Edge runtime.');
 assert.ok(args.includes('--native-bin'),'Provide the existing local PostgreSQL 17.6 native bin directory.');
 assert.ok(!args.some(arg=>/^(?:postgres(?:ql)?|https?):\/\//i.test(arg)),'Hosted URLs are not accepted.');
@@ -209,7 +212,8 @@ async function main(){
   let refreshed=false;for(let attempt=0;attempt<40;attempt++){const r=await actors.customer.sdk.rpc('get_my_account_modes');if(!r.error&&r.data?.buyer===true){refreshed=true;break;}await new Promise(resolve=>setTimeout(resolve,100));}assert.ok(refreshed,'Shared account-mode RPC did not enter the real local API schema cache');
   await scenario('Shared feature-entry registry returns the approved compatibility baseline through real Auth/PostgREST and denies anonymous access',async()=>{const allowed=await actors.customer.sdk.rpc('wantiss_feature_entry_registry_v3');assert.equal(allowed.error,null,allowed.error?.message);assert.equal(allowed.data.v,3);assert.equal(allowed.data.entries.length,20);assert.equal(allowed.data.new_release,false);assert.equal(allowed.data.market_grant,false);assert.equal(allowed.data.entries.find(row=>row.feature==='goodies').entry,'legacy_goodies');for(const feature of ['services','habita','rideza','bidz'])assert.equal(allowed.data.entries.find(row=>row.feature===feature).entry,'legacy_source');const denied=await anonymous.rpc('wantiss_feature_entry_registry_v3');assert.ok(denied.error);});
   const output=args.includes('--browser-evidence')?value('--browser-evidence'):undefined;
-  await require('./goodies-browser-acceptance.cjs')({exportRoot:value('--browser-root'),actors,base,anonKey,pg,scenario,report,redact,output});
+  const discovery=discoveryFixture?await require('./goodies-browser-discovery-fixture.cjs')({pg,base,actors,report}):undefined;
+  await require('./goodies-browser-acceptance.cjs')({exportRoot:value('--browser-root'),actors,base,anonKey,pg,scenario,report,redact,output,discovery});
  }
  await require('./goodies-local-recovery.cjs')({pg,state,nativeBin,env,docker,auth,rest,storage,api,ready,scenario,report,afterRestore,setActiveDirectory:value=>{activeDataDirectory=value;}});
  console.log('All local API scenarios passed; no hosted Supabase project or physical device was used.'+(sandbox?' Actual Stripe sandbox requests were verified.':' No payment provider was used.'));

@@ -1,0 +1,23 @@
+{
+  "classification": "PASS_FIXTURE_DISCOVERY",
+  "observedAt": "2026-12-09T19:47:46.090Z",
+  "consumerExportSource": "26f3b528",
+  "consumerRunnerBase": "8ebed4f1",
+  "screen": "WTX-GOODIES-C-8896640b7172",
+  "scenariosPassed": 56,
+  "focusedDiscoveryAndMarketTestsPassed": 23,
+  "restoredTableFingerprintsMatched": 93,
+  "productionContacted": false,
+  "environment": "Full Expo Buyer export in Chromium. Isolated GoTrue, PostgREST, PostgreSQL 17.6, real shopping-market policies and real test catalogue product. Discovery responses are fixtures restricted to the synthetic Buyer and market.",
+  "cases": {
+    "goodies-for-you-product": ["For you product card", "Discovery route revalidation", "Original product details", "Back to Goodies Home", "Back to Wantiss Home"],
+    "goodies-search-product": ["Submitted search result", "Search route revalidation", "Original product details", "Back to Goodies Home", "Back to Wantiss Home"]
+  },
+  "screenshots": [
+    {"file": "goodies-for-you-product-entry.png", "sha256": "23d28453fe43c1d8a286c32d5f92d79b5eafdcd51a3cf62ca24cfc18b9ea2a00"},
+    {"file": "goodies-search-product-entry.png", "sha256": "23d28453fe43c1d8a286c32d5f92d79b5eafdcd51a3cf62ca24cfc18b9ea2a00"}
+  ],
+  "screenshotsWorkspacePath": "/workspace/.tiss-cloud/wp02-goodies-discovery-buyer-cases",
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-goodies-discovery-buyer.json",
+  "limitation": "This run verifies the app route and catalogue read. Live source admission, merchant entry, stale-result rejection in the rendered app and installed navigation require separate evidence. No public discovery or search gate was enabled."
+}

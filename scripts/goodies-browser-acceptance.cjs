@@ -2,12 +2,13 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),os=require('node:os');
 const {createHash}=require('node:crypto');
 const assert=require('node:assert/strict'),{spawn,spawnSync}=require('node:child_process');
-module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,output})=>{
+module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,output,discovery})=>{
  const root=fs.realpathSync(exportRoot),state=fs.mkdtempSync(path.join(os.tmpdir(),'goodies-ui-'));fs.chmodSync(state,0o700);
  assert.ok(fs.existsSync(path.join(root,'index.html')),'Customer export must exist');
  assert.equal(new URL(base).hostname,'127.0.0.1','UI checks require the self-created local backend');
  const productionOrigin='https://ycbirmgppwavorwudlrv.supabase.co';
  const evidence=report.browser={classification:'NOT VERIFIED',scope:'Real exported web customer UI against synthetic local APIs; not installed/native acceptance',blockedExternalRequests:0,localBackendRequests:0,uncaughtErrors:[],failedBackendRequests:[],browserErrors:[],screens:[]};
+ if(discovery) evidence.discoveryFixture={scope:'Synthetic discovery RPC replies after local Auth. The product catalogue and market tables are real isolated services.',requests:discovery.requests};
  let server,denyProxy,browser,connection,sessionId,origin;const pending=new Map();let sequence=0;
  const delay=ms=>new Promise(r=>setTimeout(r,ms));
  function cdp(method,params={},sid=sessionId){return new Promise((resolve,reject)=>{const id=++sequence,timer=setTimeout(()=>{pending.delete(id);reject(Error('Browser operation timed out: '+method));},20000);pending.set(id,{resolve:v=>{clearTimeout(timer);resolve(v);},reject:e=>{clearTimeout(timer);reject(e);}});connection.send(JSON.stringify({id,method,params,...(sid?{sessionId:sid}:{})}));});}
@@ -69,7 +70,7 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
     for(const key of Object.keys(headers))if(key.toLowerCase()==='authorization'&&headers[key].startsWith('Bearer sb_publishable_'))headers[key]='Bearer '+anonKey;
     let response;
     if(p.request.method==='OPTIONS')response=new Response(null,{status:204});
-    else response=await fetch(base+u.pathname+u.search,{method:p.request.method,headers,...(['GET','HEAD'].includes(p.request.method)?{}:{body:p.request.postData}),redirect:'error',signal:AbortSignal.timeout(15000)});
+    else response=await discovery?.respond({url:u,method:p.request.method,headers,body:p.request.postData})??await fetch(base+u.pathname+u.search,{method:p.request.method,headers,...(['GET','HEAD'].includes(p.request.method)?{}:{body:p.request.postData}),redirect:'error',signal:AbortSignal.timeout(15000)});
     if(response.status>=400)evidence.failedBackendRequests.push({method:p.request.method,path:u.pathname,status:response.status});
     const bytes=Buffer.from(await response.arrayBuffer()),responseHeaders=[...response.headers].filter(([k])=>!['content-encoding','content-length','access-control-allow-origin','access-control-allow-headers'].includes(k)).map(([name,value])=>({name,value}));
     responseHeaders.push({name:'access-control-allow-origin',value:origin},{name:'access-control-allow-headers',value:'authorization,apikey,content-type,x-client-info,x-supabase-api-version,prefer,range,accept-profile,content-profile'});
@@ -299,6 +300,26 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
     pg(`delete from public.wantiss_admin_account_restrictions where target_user_id='${customer.id}' and reason='${reason}'`);
    }
   });
+  if(discovery){
+   const carousel=selector('home-category-carousel');
+   for(const surface of ['For you','Search']) await scenario(surface+' resolves a Goodies fixture to the original catalogue product',async()=>{
+    if(surface==='For you') await press('For you');
+    else{
+     await fill(selector('home-search-input'),discovery.query);
+     await press('home-search-submit');
+    }
+    await press(discovery.card);
+    await closed(carousel);
+    await wait(async()=>(await text()).includes('Synthetic test product'),'Original product details did not load from the isolated catalogue');
+    assert.ok(discovery.requests.includes(surface==='Search'?'wantiss_goodies_search_route_v1':'wantiss_goodies_discovery_route_v1'));
+    await captureEntry('Goodies '+surface+' product');
+    await press('Back');
+    await wait(async()=>(await text()).includes('Groceries'),'Product Back did not restore Goodies Home');
+    await press('Back');
+    await opened(carousel);
+    evidence.screens.push({name:surface+' Goodies fixture',classification:'PASS',verified:['fixture discovery result and revalidation','real isolated catalogue product','return through Goodies Home']});
+   });
+  }
   evidence.classification='PASS';
  }catch(error){evidence.classification='FAIL';console.error(redact(JSON.stringify({failedBackendRequests:evidence.failedBackendRequests,browserErrors:evidence.browserErrors.slice(-12)})));throw error;}finally{
   if(connection?.readyState===WebSocket.OPEN)await Promise.race([cdp('Browser.close',{},null).catch(()=>{}),delay(1500)]);for(const p of pending.values())p.reject(Error('Browser acceptance ended'));pending.clear();connection?.close();

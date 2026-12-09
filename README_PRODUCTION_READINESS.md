@@ -65,3 +65,5 @@ The Android Admin development bundle passed staff sign-in, Stays hub entry, Fina
 Goodies order history now returns to Wantiss Home when opened from the restricted Buyer shortcut. The isolated run verified the owner’s completed order, foreign read denial and the corrected Back action. All 53 checks passed. [Goodies history evidence](docs/production-readiness/WP02_GOODIES_HISTORY_VERIFICATION.json)
 
 The next isolated run passed 54 checks, including the Konsoliss Sourcing+ support sheet and return. The sheet explains that contacting the team places no order and charges nothing. [Sourcing evidence](docs/production-readiness/WP02_BUYER_COMPATIBILITY_VERIFICATION.json)
+
+The Buyer discovery fixture verified that For You and search revalidate through their own route calls, open the original product in the isolated catalogue and return through Goodies Home. All 56 checks passed. [Discovery route evidence](docs/production-readiness/WP02_GOODIES_DISCOVERY_ROUTE_VERIFICATION.json)
