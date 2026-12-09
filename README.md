@@ -951,3 +951,5 @@ An isolated Content Studio walk verified the private Settings draft, read-only p
 The Admin People walk verified distinct grants for duplicate staff names and read-only access to the selected account’s current and lifted restrictions. [People evidence](docs/production-readiness/WP02_ADMIN_PEOPLE_VERIFICATION.json)
 
 People → Businesses opens the exact linked workspace or the application awaiting a workspace. The browser also verified the linked profile’s return to People. [Business route evidence](docs/production-readiness/WP02_ADMIN_PEOPLE_BUSINESS_VERIFICATION.json)
+
+The Admin audit drawer reads an authorized event from the shared backend. Signed-in staff see a Super Admin fallback for access requests while the durable workflow is open. [Audit and access evidence](docs/production-readiness/WP02_ADMIN_AUDIT_ACCESS_VERIFICATION.json)

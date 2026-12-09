@@ -170,6 +170,15 @@
       "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#people-staff-and-account-restrictions-runtime-trace"
     },
     {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-41c159662dfd",
+      "kind": "OVERLAY",
+      "route": "aud",
+      "integratedCases": ["people-audit-event"],
+      "integratedEvidence": "WP02_ADMIN_AUDIT_ACCESS_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#people-staff-and-account-restrictions-runtime-trace"
+    },
+    {
       "candidateId": "WTX-APP-MODE-V-3daefcbc0d32",
       "kind": "PAGE",
       "route": "vendor",

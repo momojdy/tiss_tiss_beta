@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const restrictionMigration = '20261024112351_server_account_restrictions.sql';
+const auditMigration = '20261024110642_fix_admin_snapshot_and_audit.sql';
 const staffName = 'Census Duplicate Staff';
 const accountName = 'Census Restricted Account';
 const reason = 'Synthetic People restriction';
@@ -12,6 +13,10 @@ function installRestrictionReads(pg) {
   const schema = migration.split('create or replace function public.wantiss_admin_apply_account_restriction')[0];
   assert.ok(schema.includes("wantiss_has_permission('accounts.restrict','view')"), 'Load the tracked account restriction read policy');
   pg(schema);
+  const audit = fs.readFileSync(path.join(__dirname, '../supabase/migrations', auditMigration), 'utf8');
+  const rpc = audit.match(/create or replace function public\.wantiss_admin_audit_read\(\)[\s\S]+$/)?.[0];
+  assert.ok(rpc, 'Load the tracked audit read RPC');
+  pg(rpc);
 }
 
 async function verifyPeople({ actors, pg, scenario, signIn, linkedBusiness, otherBusiness, originalName }) {
@@ -111,6 +116,57 @@ async function verifyPeople({ actors, pg, scenario, signIn, linkedBusiness, othe
     await text(page, unlinkedName).tap();
     await text(page, 'Server-submitted documents').waitFor();
     await capture('people-unlinked-application');
+  }));
+
+  const auditAction = 'census_account_reviewed';
+  const auditTitle = auditAction + ' · account_restriction';
+  const seededAuditId = pg(`insert into public.wantiss_admin_audit_log(actor_user_id, action, resource_type, resource_id)
+    values ('${superAdmin.id}', '${auditAction}', 'account_restriction', '${financeStaff.id}') returning id`);
+
+  await scenario('The audit RPC returns the seeded event for authorized staff and an empty result without audit access', async () => {
+    const read = actor => actor.sdk.rpc('wantiss_admin_audit_read');
+    const visible = await read(superAdmin);
+    assert.equal(visible.error, null, visible.error?.message);
+    assert.ok(visible.data.some(row => String(row.id) === seededAuditId && row.action === auditAction && row.actor_user_id === superAdmin.id));
+    const excluded = await read(peopleViewer);
+    assert.equal(excluded.error, null, excluded.error?.message);
+    assert.deepEqual(excluded.data, []);
+  });
+
+  await scenario('Super Admin reads the selected Audit log event and returns to the list', () => signIn(superAdmin, 'people-audit-event', async (page, requests, capture) => {
+    await page.getByRole('tab', { name: 'People', exact: true }).tap();
+    await button(page, 'People section').tap();
+    await button(page, 'Audit log').tap();
+    await text(page, auditTitle).tap();
+    await text(page, 'Audit event').waitFor();
+    await text(page, superAdmin.id).waitFor();
+    await capture('people-audit-event-drawer');
+    await button(page, 'Close').tap();
+    await text(page, auditTitle).waitFor();
+    assert.ok(requests.some(row => row.path === '/rest/v1/rpc/wantiss_admin_audit_read' && row.status === 200));
+  }));
+
+  await scenario('No access gives a truthful fallback when staff access requests cannot be persisted', () => signIn(actors.ecosystemStaff, 'people-access-request-unavailable', async (page, requests, capture) => {
+    await text(page, 'Ecosystem Services').waitFor();
+    await text(page, 'Stays').tap();
+    await text(page, 'Transactions matched').tap();
+    await text(page, 'No access').waitFor();
+    const fallback = text(page, 'Access requests are unavailable here. Ask a Super Admin for access.');
+    const beforeRequest = requests.length;
+    await button(page, 'Request access').tap();
+    await fallback.waitFor();
+    assert.equal(await button(page, 'Send request').count(), 0);
+    await capture('people-no-access-request-unavailable');
+    await button(page, 'Go to Ecosystem').tap();
+    await text(page, 'Ecosystem Services').waitFor();
+    await page.getByLabel(/^Account menu for /).tap();
+    await text(page, 'My requests').waitFor();
+    await text(page, 'No requests yet.').waitFor();
+    await fallback.waitFor({ state: 'hidden' });
+    await button(page, 'Request access').tap();
+    await fallback.waitFor();
+    assert.equal(await button(page, 'Send request').count(), 0);
+    assert.ok(!requests.slice(beforeRequest).some(row => ['POST', 'PATCH', 'PUT', 'DELETE'].includes(row.method)));
   }));
 }
 

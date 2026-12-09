@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "consumerBase": "ead38455f745c85e6f1c83272d823b52c285112f",
+  "adminBase": "128962a41f58e845d6c9169cb7126914380284cb",
+  "adminCommit": "9d246c9de772aaae59cac6f90ce3ecc0eb801f79",
+  "observedAt": "2026-12-09T16:21:44.879Z",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "viewport": "390×852",
+  "images": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb"
+  },
+  "auditReadMigration": "20261024110642_fix_admin_snapshot_and_audit.sql",
+  "baseline": {
+    "observation": "The old request form displayed a success toast and showed the local request under Account without issuing a write. The post-reload Account check timed out.",
+    "screenshot": "6066ddfbd2638c3295116189e444c2988ede4dd2ad9c8dd3850ca6135ab7c5b7"
+  },
+  "checks": {
+    "all": 21,
+    "backend": 5,
+    "chromium": 16,
+    "focusedAccessTests": 7,
+    "adminTypecheck": "PASS",
+    "adminWebExport": "PASS",
+    "pairedSourceCensus": "PASS"
+  },
+  "scenarios": [
+    {
+      "name": "The audit RPC returns the seeded event for authorized staff and an empty result without audit access",
+      "classification": "PASS"
+    },
+    {
+      "name": "Super Admin reads the selected Audit log event and returns to the list",
+      "classification": "PASS"
+    },
+    {
+      "name": "No access gives a truthful fallback when staff access requests cannot be persisted",
+      "classification": "PASS"
+    }
+  ],
+  "screenshots": {
+    "people-audit-event-drawer.png": "ee21fc1738c3ab5df05852aaba324a29d9d3cffd0b70d78ac045f074f476b107",
+    "people-audit-event.png": "57d2307308bb2a8aae9fdb607b67f1fe632e63d224b2b37925fc36f70b320840",
+    "people-no-access-request-unavailable.png": "d6c92a2e67a47f854b77eb05e098ad889e76db2f69d5f2147d13a72db4f3a62c",
+    "people-access-request-unavailable.png": "f0ecdec91ed86da1fe244191a594f1b2770effa81b3d0ec056cf92b9054f329c"
+  },
+  "scope": "Audit RPC and drawer under tracked grants, and the signed-in fallback for permission requests. Durable requests, grant decision workflows and installed devices remain open."
+}
