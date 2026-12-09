@@ -4,7 +4,7 @@
   "scope": "static-source-candidates",
   "sourceDigests": {
     "consumer": "bb71a3a4d272f7b5bd5b96543056220b8e697f810ccb8a706708dfa3b4657309",
-    "admin": "a647e2b3df67768ca5a85b3794946d374bb4824d46a1551c8050b1fac6d8d18e"
+    "admin": "6fc422a62493c0d3e68938a51016928f6066de12156134ce975ca9b0903f20e0"
   },
   "summaries": {
     "consumer": {
@@ -366,7 +366,7 @@
         "jsx": 45,
         "dispatch": 0,
         "overlay": 1,
-        "control": 172,
+        "control": 171,
         "navigation": 42,
         "gestureOrLifecycle": 8
       },
@@ -962,11 +962,11 @@
     ["WTX-ADMIN-DRAWERS-A-c2f8ca75c10d","admin","admin","admin-drawers","dispatch","src/features/admin/overlays/PeopleDrawers.tsx",428,"acc",["AccountDrawer"],"drawers","NOT_AUDITED"],
     ["WTX-ADMIN-DRAWERS-A-d0471581b5ff","admin","admin","admin-drawers","dispatch","src/features/admin/overlays/PeopleDrawers.tsx",429,"cust",["CustomerDrawer"],"drawers","NOT_AUDITED"],
     ["WTX-ADMIN-DRAWERS-A-41c159662dfd","admin","admin","admin-drawers","dispatch","src/features/admin/overlays/PeopleDrawers.tsx",430,"aud",["AuditDrawer"],"drawers","NOT_AUDITED"],
-    ["WTX-ADMIN-DRAWERS-A-08db27f289e0","admin","admin","admin-drawers","dispatch","src/features/admin/overlays/TransactionDrawers.tsx",165,"inv",["TransactionDrawer"],"drawers","NOT_AUDITED"],
-    ["WTX-ADMIN-DRAWERS-A-4ac095404ea8","admin","admin","admin-drawers","dispatch","src/features/admin/overlays/TransactionDrawers.tsx",166,"stl",["SettlementDrawer"],"drawers","NOT_AUDITED"],
-    ["WTX-ADMIN-DRAWERS-A-5473e245ed3d","admin","admin","admin-drawers","dispatch","src/features/admin/overlays/TransactionDrawers.tsx",167,"pay",["PayoutDrawer"],"drawers","NOT_AUDITED"],
-    ["WTX-ADMIN-DRAWERS-A-52753ffee236","admin","admin","admin-drawers","dispatch","src/features/admin/overlays/TransactionDrawers.tsx",168,"rec",["ReconciliationDrawer"],"drawers","NOT_AUDITED"],
-    ["WTX-ADMIN-DRAWERS-A-3f4d9578a55d","admin","admin","admin-drawers","dispatch","src/features/admin/overlays/TransactionDrawers.tsx",169,"rfd",["TransactionDrawer"],"drawers","NOT_AUDITED"],
+    ["WTX-ADMIN-DRAWERS-A-08db27f289e0","admin","admin","admin-drawers","dispatch","src/features/admin/overlays/TransactionDrawers.tsx",143,"inv",["TransactionDrawer"],"drawers","NOT_AUDITED"],
+    ["WTX-ADMIN-DRAWERS-A-4ac095404ea8","admin","admin","admin-drawers","dispatch","src/features/admin/overlays/TransactionDrawers.tsx",144,"stl",["SettlementDrawer"],"drawers","NOT_AUDITED"],
+    ["WTX-ADMIN-DRAWERS-A-5473e245ed3d","admin","admin","admin-drawers","dispatch","src/features/admin/overlays/TransactionDrawers.tsx",145,"pay",["PayoutDrawer"],"drawers","NOT_AUDITED"],
+    ["WTX-ADMIN-DRAWERS-A-52753ffee236","admin","admin","admin-drawers","dispatch","src/features/admin/overlays/TransactionDrawers.tsx",146,"rec",["ReconciliationDrawer"],"drawers","NOT_AUDITED"],
+    ["WTX-ADMIN-DRAWERS-A-3f4d9578a55d","admin","admin","admin-drawers","dispatch","src/features/admin/overlays/TransactionDrawers.tsx",147,"rfd",["TransactionDrawer"],"drawers","NOT_AUDITED"],
     ["WTX-CONTENT-SECTIONS-A-0ad8b882ebd2","admin","admin","content-sections","dispatch","src/features/admin/screens/content/ContentScreen.tsx",204,"Overview",[],"contentSections","NOT_AUDITED"],
     ["WTX-CONTENT-SECTIONS-A-4309597ec9ef","admin","admin","content-sections","dispatch","src/features/admin/screens/content/ContentScreen.tsx",204,"Media",[],"contentSections","NOT_AUDITED"],
     ["WTX-CONTENT-SECTIONS-A-f0ccc116f5b0","admin","admin","content-sections","dispatch","src/features/admin/screens/content/ContentScreen.tsx",204,"Banners",[],"contentSections","NOT_AUDITED"],

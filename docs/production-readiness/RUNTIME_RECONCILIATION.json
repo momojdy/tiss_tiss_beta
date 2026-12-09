@@ -93,6 +93,8 @@
       "status": "PARTIAL_WEB",
       "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#ecosystem-and-service-workspace-runtime-trace"
     },
+    {"candidateId": "WTX-ADMIN-DRAWERS-A-08db27f289e0", "kind": "OVERLAY", "route": "inv", "integratedCases": ["finance-analytics-service-aliases"], "integratedEvidence": "WP02_ADMIN_FINANCE_NAVIGATION_VERIFICATION.json", "status": "PARTIAL_WEB", "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#finance-and-analytics-runtime-trace"},
+    {"candidateId": "WTX-ADMIN-DRAWERS-A-3f4d9578a55d", "kind": "ALIAS", "route": "rfd", "integratedCases": ["finance-analytics-service-aliases"], "integratedEvidence": "WP02_ADMIN_FINANCE_NAVIGATION_VERIFICATION.json", "status": "PARTIAL_WEB", "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#finance-and-analytics-runtime-trace", "aliasOf": "WTX-ADMIN-DRAWERS-A-08db27f289e0"},
     {
       "candidateId": "WTX-ADMIN-HOST-A-7d6c452f41af",
       "kind": "PAGE",

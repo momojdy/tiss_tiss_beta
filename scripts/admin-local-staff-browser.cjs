@@ -10,6 +10,7 @@ const foundation = '20261024000600_wantiss_admin_cms_security_foundation.sql';
 const dashboardMigration = '20261101073830_business_application_business_link_and_verification_state.sql';
 const applicationMigration = '20261010101709_business_access_and_auth_hardening.sql';
 const documentMigration = '20261025124925_require_verified_business_application_documents.sql';
+const financeMigration = '20261024113225_financial_adjustment_and_refund_requests.sql';
 const readMigration = file => fs.readFileSync(path.join(__dirname, '../supabase/migrations', file), 'utf8');
 const tabs = ['Overview', 'Operations', 'Ecosystem', 'Content', 'Finance', 'Analytics', 'People'];
 const snapshotPath = '/rest/v1/rpc/wantiss_admin_dashboard_snapshot';
@@ -23,6 +24,7 @@ const otherBusiness = '10000000-0000-4000-8000-000000000002';
 const linkedApplication = '20000000-0000-4000-8000-000000000001';
 const otherApplication = '20000000-0000-4000-8000-000000000002';
 const originalName = 'Census Original Business Name';
+const serviceTransaction = '30000000-0000-4000-8000-000000000001';
 
 function installStaffPolicies(pg) {
   const migration = readMigration(foundation);
@@ -34,6 +36,7 @@ function installStaffPolicies(pg) {
   const applications = readMigration(applicationMigration).match(/create table if not exists public\.business_applications\s*\([\s\S]+?\n\);/)?.[0];
   const applicationRead = readMigration(applicationMigration).match(/create policy "Users can view own business applications"[\s\S]+?;/)?.[0];
   const documents = readMigration(documentMigration).match(/create table if not exists public\.business_application_documents[\s\S]+?(?=drop policy if exists "Applicants submit own)/)?.[0];
+  const finance = readMigration(financeMigration).split('create or replace function public.wantiss_admin_request_financial_adjustment')[0];
   assert.ok(applications && applicationRead && documents, 'Reconcile the application and document read excerpts');
   pg(`
     alter table public.wantiss_admin_staff enable row level security;
@@ -51,6 +54,7 @@ function installStaffPolicies(pg) {
     grant select on public.business_applications to authenticated;
     ${documents}
     grant select on public.business_application_documents to authenticated;
+    ${finance}
     ${snapshot}
     revoke all on function public.wantiss_admin_dashboard_snapshot(text) from public, anon;
     grant execute on function public.wantiss_admin_dashboard_snapshot(text) to authenticated;
@@ -59,20 +63,22 @@ function installStaffPolicies(pg) {
 
 async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario, report }) {
   assert.match(base, /^http:\/\/127\.0\.0\.1:[0-9]+$/);
-  const { superAdmin, restrictedStaff, suspendedStaff, ecosystemStaff } = actors;
+  const { superAdmin, restrictedStaff, suspendedStaff, ecosystemStaff, financeStaff } = actors;
   for (const { id } of Object.values(actors)) assert.match(id, /^[0-9a-f-]{36}$/);
   pg(`
     insert into public.wantiss_admin_staff (user_id, display_name, role, status) values
       ('${superAdmin.id}', 'Census Super Admin', 'super_admin', 'active'),
       ('${restrictedStaff.id}', 'Census Restricted Staff', 'staff', 'active'),
       ('${suspendedStaff.id}', 'Census Suspended Staff', 'staff', 'suspended'),
-      ('${ecosystemStaff.id}', 'Census Ecosystem Staff', 'staff', 'active');
+      ('${ecosystemStaff.id}', 'Census Ecosystem Staff', 'staff', 'active'),
+      ('${financeStaff.id}', 'Census Finance Staff', 'staff', 'active');
     insert into public.wantiss_admin_permission_grants
       (staff_user_id, permission_key, access_level, expires_at, revoked_at, revoked_by, granted_by, reason) values
       ('${restrictedStaff.id}', 'analytics', 'view', null, null, null, '${superAdmin.id}', 'Local active grant'),
       ('${restrictedStaff.id}', 'finance', 'view', now() - interval '1 day', null, null, '${superAdmin.id}', 'Local expired grant'),
       ('${restrictedStaff.id}', 'people', 'view', null, now(), '${superAdmin.id}', '${superAdmin.id}', 'Local revoked grant'),
-      ('${ecosystemStaff.id}', 'ecosystem', 'view', null, null, null, '${superAdmin.id}', 'Local directory view grant');
+      ('${ecosystemStaff.id}', 'ecosystem', 'view', null, null, null, '${superAdmin.id}', 'Local directory view grant'),
+      ('${financeStaff.id}', 'finance', 'view', null, null, null, '${superAdmin.id}', 'Local Finance view grant');
     insert into public.businesses(id, name, verification, city) values
       ('${linkedBusiness}', '${businessName}', 'verified', 'Census North'),
       ('${otherBusiness}', '${businessName}', 'verified', 'Census South');
@@ -81,11 +87,18 @@ async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario,
       ('${otherApplication}', '${restrictedStaff.id}', '${otherBusiness}', '${businessName}');
     insert into public.business_application_documents(application_id, document_type, storage_path, status)
     values ('${linkedApplication}', 'business_licence', '${linkedApplication}/business_licence/synthetic.pdf', 'verified');
+    insert into public.wallet_transactions(id, user_id, feature_name, description, amount, status, metadata) values
+      ('${serviceTransaction}', '${restrictedStaff.id}', 'Arts & Lits', 'Census Arts receipt', 20, 'completed', '{}'),
+      ('30000000-0000-4000-8000-000000000002', '${restrictedStaff.id}', 'Stayz', 'Census Stays receipt', 15, 'completed', '{}'),
+      ('30000000-0000-4000-8000-000000000003', '${restrictedStaff.id}', 'Unmapped Census Service', 'Unknown service fixture', 8, 'completed', '{}');
+    insert into public.wantiss_admin_refund_requests(transaction_id, target_user_id, amount, reason, created_by)
+    values ('${serviceTransaction}', '${restrictedStaff.id}', 5, 'Synthetic private test', '${superAdmin.id}');
   `);
-  report.scope = 'Admin staff shell, service routes, business records, and Operations reads in Chromium against isolated GoTrue, PostgREST and PostgreSQL. Other snapshot domains and installed-device behavior are outside this check.';
+  report.scope = 'Admin staff shell, service routes, business records, Operations reads, and Finance navigation in Chromium against isolated GoTrue, PostgREST and PostgreSQL.';
   report.staffPolicyMigrationExcerpt = foundation;
   report.ecosystemSnapshotMigrationExcerpt = dashboardMigration;
   report.operationSchemaExcerpts = [applicationMigration, documentMigration];
+  report.financeSchemaExcerpt = financeMigration;
   const proof = report.adminBrowser = { viewport: '390×852', cases: [], screenshots: {}, externalRequestsBlocked: 0 };
 
   await scenario('Restricted staff can read their own grants and use only the live Analytics grant', async () => {
@@ -326,6 +339,50 @@ async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario,
       await button(page, 'Approve').tap();
       await textAt(page, 'Cannot approve yet').waitFor();
       assert.ok(!requests.some(row => row.path.endsWith('/wantiss_admin_review_business_application')));
+    }));
+
+    await scenario('Finance and Analytics open the correct registered service, with one shared transaction and refund drawer', () => signIn(superAdmin, 'finance-analytics-service-aliases', async (page, requests, capture) => {
+      await textAt(page, 'Platform & Overview').waitFor({ timeout: 25000 });
+      const tab = name => page.getByRole('tab', { name, exact: true });
+      await tab('Finance').tap();
+      await textAt(page, serviceTransaction).tap();
+      await button(page, 'Close').waitFor();
+      await textAt(page, 'A refund request for $5 is pending.').waitFor();
+      assert.equal(await button(page, 'Refund').count(), 0);
+      assert.equal(await button(page, 'Review refund request').count(), 0);
+      await capture('finance-transaction-drawer');
+      await button(page, 'Open related service').tap();
+      await textAt(page, 'Ecosystem / Arts & Litts').waitFor();
+      await button(page, 'Back').tap();
+      await directory(page).waitFor();
+
+      await tab('Finance').tap();
+      await button(page, 'Financial area').tap();
+      await page.getByRole('button', { name: 'Refunds', exact: true }).first().tap();
+      await textAt(page, 'Refund requests and outcomes').waitFor();
+      await page.getByText('Requested $5 of $20', { exact: true }).tap();
+      await textAt(page, 'A refund request for $5 is pending.').waitFor();
+      await capture('finance-refund-drawer');
+      await button(page, 'Close').tap();
+
+      await tab('Analytics').tap();
+      await textAt(page, 'By service (same dataset)').waitFor();
+      const rows = label => textAt(page, label).last();
+      await rows('Unmapped Census Service').tap();
+      await textAt(page, 'Platform & Analytics').waitFor();
+      await rows('Stayz').tap();
+      await textAt(page, 'Ecosystem / Stays').waitFor();
+      assert.ok(requests.some(row => row.path === snapshotPath && row.domain === 'finance' && row.status === 200));
+      assert.ok(!requests.some(row => row.path.includes('request_refund') || row.path.includes('review_financial_action')));
+    }));
+
+    await scenario('Finance-only staff can view the transaction but have no related service or refund action', () => signIn(financeStaff, 'finance-view-only', async page => {
+      await textAt(page, 'Money & Transactions').waitFor({ timeout: 25000 });
+      assert.deepEqual(await page.getByRole('tab').allTextContents(), ['Finance']);
+      await textAt(page, serviceTransaction).tap();
+      await textAt(page, 'A refund request for $5 is pending.').waitFor();
+      assert.equal(await button(page, 'Open related service').count(), 0);
+      assert.equal(await button(page, 'Refund').count(), 0);
     }));
 
   } finally {

@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "consumerBase": "010bedcc81806506a951c5428e5dfd42bc78d019",
+  "adminBase": "360d5879b7d4b40399cefa269d09154cf01ed4b9",
+  "adminBlobs": {
+    "src/features/admin/lib/hydrateAdminState.ts": "42fc7322939d962814d3bb50cbbcb027b11d9d85",
+    "src/features/admin/overlays/TransactionDrawers.tsx": "17c7805d89a3b25d8aab3a9fcfd8096ba1966f45",
+    "src/features/admin/screens/analytics/AnalyticsScreen.tsx": "b18fe483a80fd356cf92a4b76a0586f9e99afc0b",
+    "src/features/admin/state/access.ts": "7990f981123bf9f4241089c9ee03946633668426"
+  },
+  "observedAt": "2026-12-09T14:28:37.046Z",
+  "productionContacted": false,
+  "postgresql": "17.6",
+  "images": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb"
+  },
+  "viewport": "390×852",
+  "snapshotMigration": "20261101073830_business_application_business_link_and_verification_state.sql",
+  "financeTables": "20261024113225_financial_adjustment_and_refund_requests.sql",
+  "baseline": "The transaction opened from the snapshot, but the pending refund amount never appeared on the drawer.",
+  "scenarios": [
+    {
+      "name": "Restricted staff can read their own grants and use only the live Analytics grant",
+      "classification": "PASS"
+    },
+    {
+      "name": "Ecosystem view grants permit the actual directory snapshot and do not grant adjacent domains",
+      "classification": "PASS"
+    },
+    {
+      "name": "Active Super Admin sees all shell tabs and navigates between Overview and Analytics",
+      "classification": "PASS"
+    },
+    {
+      "name": "Active restricted staff starts on Analytics and cannot see ungranted, expired or revoked tabs",
+      "classification": "PASS"
+    },
+    {
+      "name": "Suspended staff authenticates, signs out and cannot enter the shell",
+      "classification": "PASS"
+    },
+    {
+      "name": "Ecosystem-only staff cannot find Konsoliss operations in search and can leave a denied route",
+      "classification": "PASS"
+    },
+    {
+      "name": "Grid, Table and global search open the same Stays hub, and hub and workspace return to Ecosystem",
+      "classification": "PASS"
+    },
+    {
+      "name": "Potssy, Goodies and Konsoliss modules open their dedicated workspaces",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business details and Operations show the exact linked application despite duplicate business names",
+      "classification": "PASS"
+    },
+    {
+      "name": "Finance and Analytics open the correct registered service, with one shared transaction and refund drawer",
+      "classification": "PASS"
+    },
+    {
+      "name": "Finance-only staff can view the transaction but have no related service or refund action",
+      "classification": "PASS"
+    }
+  ],
+  "cases": [
+    "finance-analytics-service-aliases",
+    "finance-view-only"
+  ],
+  "screenshots": {
+    "finance-transaction-drawer.png": "176683cb4e9bfb69cb8031e7f6c92a40d4d4ccc652985ca1daf068a11f0bed32",
+    "finance-refund-drawer.png": "104ea002266fa31444ba9b07fca48d8d9b16371a6897ee80780c6d47ab5c248d",
+    "finance-analytics-service-aliases.png": "7742ebd82e156db2bc3529f4620106690b422f325d6fd00f09f6beb5c1059f99",
+    "finance-view-only.png": "b05db6fe20c918545c15ab0c1e3a4834c3d6f5e7717fa71311ab579b2c98af74"
+  },
+  "tests": {
+    "adminFocused": 33,
+    "adminTypecheck": "PASS",
+    "adminExpoWebExport": "PASS",
+    "pairedCensus": "PASS"
+  },
+  "limits": [
+    "Finance fixtures were inserted into disposable local PostgreSQL for read-only navigation. No payment provider, refund operation or production data was used.",
+    "This check covers the transaction and refund display and routes. Financial action review, currency and receipt correctness, and installed device behavior remain outside this evidence."
+  ],
+  "adminCommit": "8d273c4fc6e08bf1fd6cd17ef6377192c80750c8"
+}

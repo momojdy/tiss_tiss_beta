@@ -33,3 +33,5 @@ First-workspace onboarding implements [WTX-DEC-0007](docs/production-readiness/B
 The Admin Ecosystem run verified Grid, Table and global search into the same Stays hub, the Bookings return path, and the dedicated Potssy, Goodies and Konsoliss routes. An Ecosystem-only staff grant could read the directory snapshot and recovered from denied Finance access. [Ecosystem evidence](docs/production-readiness/WP02_ADMIN_ECOSYSTEM_VERIFICATION.json)
 
 The subsequent Operations walk verified the linked application from a renamed workspace through the staff drawer, with another business sharing the workspace's display name. Opening Business Records again showed the list, and missing documents kept approval blocked. [Operations evidence](docs/production-readiness/WP02_ADMIN_OPERATIONS_VERIFICATION.json)
+
+The Finance and Analytics walk covers authorized service navigation, unmapped service labels, Finance-only staff and the shared transaction and refund drawer. The legacy refund request and financial action queue still need reconciliation in WP-14. [Evidence](docs/production-readiness/WP02_ADMIN_FINANCE_NAVIGATION_VERIFICATION.json)

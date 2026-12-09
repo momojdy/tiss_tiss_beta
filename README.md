@@ -941,3 +941,5 @@ The [production-readiness checkpoint](README_PRODUCTION_READINESS.md#programme-c
 The paired Tiss Admin walk verified the Ecosystem snapshot and staff navigation through service hubs and workspaces. Global search opens its selected service and applies the directory’s role filter. [Ecosystem evidence](docs/production-readiness/WP02_ADMIN_ECOSYSTEM_VERIFICATION.json)
 
 The paired Business Records and Operations walk verified that duplicate business names cannot mix application histories and that the application drawer blocks approval with missing documents. [Operations evidence](docs/production-readiness/WP02_ADMIN_OPERATIONS_VERIFICATION.json)
+
+The paired Finance and Analytics walk verified service links and the shared transaction and refund drawer against isolated snapshots. The drawer displays persisted request amounts. [Finance navigation evidence](docs/production-readiness/WP02_ADMIN_FINANCE_NAVIGATION_VERIFICATION.json)
