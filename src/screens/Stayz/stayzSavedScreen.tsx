@@ -9,6 +9,7 @@ import { RootStackParamList } from './stayzNavigationTypes';
 import { useStayzApi } from './stayzApiContext';
 import { useStayzSaved } from './stayzSavedContext';
 import { useStayzSearch } from './stayzSearchContext';
+import { useStayzHost } from './stayzHostContext';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -17,6 +18,7 @@ export const StayzSavedScreen = () => {
   const api = useStayzApi();
   const saved = useStayzSaved();
   const { search } = useStayzSearch();
+  const { onExitFromSaved } = useStayzHost();
   const key = saved.ids.join(',');
   const { data, loading, error, reload } = useStayzAsync(() => api.getListings(saved.ids), [api, key]);
 
@@ -27,7 +29,7 @@ export const StayzSavedScreen = () => {
   );
 
   return (
-    <StayzScreen title="Saved">
+    <StayzScreen title="Saved" onBack={onExitFromSaved}>
       {loading && !data ? (
         <StayzListSkeleton count={2} />
       ) : error ? (

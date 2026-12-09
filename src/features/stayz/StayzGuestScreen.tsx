@@ -5,13 +5,15 @@ import { supabase } from '../../lib/supabase';
 interface Props {
   onBack: () => void;
   initialPropertyId?: string;
+  initialTab?: 'Saved';
 }
 
-export default function StayzGuestScreen({ onBack, initialPropertyId }: Props) {
+export default function StayzGuestScreen({ onBack, initialPropertyId, initialTab }: Props) {
   return (
     <StayzApp
       client={supabase}
       initialPropertyId={initialPropertyId}
+      initialTab={initialTab}
       onExitToWantiss={onBack}
     />
   );

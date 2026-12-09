@@ -480,6 +480,44 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    await opened(selector('home-category-carousel'));
    evidence.screens.push({name:'Buyer notification conversation',classification:'PASS',verified:['own conversation body','foreign membership denied','Messages list and originating tab return']});
   });
+  await scenario('Buyer Saved opens the Stayz Saved tab and returns to the collection',async()=>{
+   const carousel=selector('home-category-carousel');
+   await settleCarousel(false);
+   await press('Goodies',carousel);
+   await closed(carousel);
+   await press('Open Goodies quick menu');
+   await press('Saved');
+   await wait(async()=>(await text()).includes('YOUR COLLECTION'),'Saved did not open from the Goodies menu');
+   await press('Open Stayz');
+   await wait(async()=>(await text()).includes('Nothing saved yet')&&(await text()).includes('Find a stay'),'Stayz did not open its Saved tab');
+   await captureEntry('Stayz Saved collection');
+   await press('Back');
+   await wait(async()=>(await text()).includes('YOUR COLLECTION'),'Stayz Saved did not return to the Buyer collection');
+   await press('Back');
+   await wait(async()=>(await text()).includes('Groceries'),'The Buyer collection did not restore Goodies Home');
+   await press('Back');
+   await opened(carousel);
+   evidence.screens.push({name:'Stayz Saved collection',classification:'PASS',verified:['Buyer Saved entry','original Stayz Saved tab','return to collection and source']});
+  });
+  await scenario('Buyer Saved opens Gatherz Favorites and returns to the collection',async()=>{
+   const carousel=selector('home-category-carousel');
+   await settleCarousel(false);
+   await press('Goodies',carousel);
+   await closed(carousel);
+   await press('Open Goodies quick menu');
+   await press('Saved');
+   await wait(async()=>(await text()).includes('YOUR COLLECTION'),'Saved did not open from the Goodies menu');
+   await press('Open Gatherz');
+   await wait(async()=>(await text()).includes('No saved events')&&(await text()).includes('Organizers (0)'),'Gatherz did not open Favorites');
+   await captureEntry('Gatherz Favorites collection');
+   await press('Back');
+   await wait(async()=>(await text()).includes('YOUR COLLECTION'),'Gatherz Favorites did not return to the Buyer collection');
+   await press('Back');
+   await wait(async()=>(await text()).includes('Groceries'),'The Buyer collection did not restore Goodies Home');
+   await press('Back');
+   await opened(carousel);
+   evidence.screens.push({name:'Gatherz Favorites collection',classification:'PASS',verified:['Buyer Saved entry','original Gatherz Favorites','return to collection and source']});
+  });
   evidence.classification='PASS';
  }catch(error){evidence.classification='FAIL';console.error(redact(JSON.stringify({failedBackendRequests:evidence.failedBackendRequests,browserErrors:evidence.browserErrors.slice(-12)})));throw error;}finally{
   if(connection?.readyState===WebSocket.OPEN)await Promise.race([cdp('Browser.close',{},null).catch(()=>{}),delay(1500)]);for(const p of pending.values())p.reject(Error('Browser acceptance ended'));pending.clear();connection?.close();

@@ -1,0 +1,17 @@
+{
+  "classification": "PASS_SIGNED_OUT_VISUAL",
+  "observedAt": "2026-12-09T20:23:35.701Z",
+  "device": "emulator-5566",
+  "environment": "Android Emulator 37.3.10.0, AOSP Android 35 standard x86_64 image revision 2, TCG software acceleration with SwiftShader, ADB 37.0.3, Expo Go 58.0.6",
+  "imageSha1": "2d857d170c0d1b827149565da34b3383e5306f7f",
+  "adminSource": "8101376 with the Ecosystem text rendering correction from 70015d4 in a disposable loopback development copy",
+  "observed": ["The standard Android image produced readable Settings and Tiss Admin screenshots", "ADB tapped Forgot password", "The native accessibility tree contained Send reset email and Back to sign in", "ADB tapped Back to sign in", "The native accessibility tree contained Forgot password and Sign in again"],
+  "screenshots": [
+    {"file": "wp02-admin-clean-signin.png", "sha256": "85e1a2b5cd382d10417336bb99f758c940e8411f0158e4105d7bba72f6d9efbb", "width": 720, "height": 1280},
+    {"file": "wp02-admin-password-recovery-android.png", "sha256": "29f11314a023eee45ae59bd65cdd2bc0e3154393429cb7a2f8e7ba48ae659e1f", "width": 720, "height": 1280},
+    {"file": "wp02-admin-signin-return-android.png", "sha256": "c8846cdd72bbc4b2ed43f4c1158e81230fcda995ac55c485cf5eb795098e115c", "width": 720, "height": 1280}
+  ],
+  "screenshotsWorkspacePath": "/workspace/.tiss-cloud/android-native",
+  "productionContacted": false,
+  "limitation": "Maestro timed out starting its driver and later lost its device-server connection on this software-rendered emulator. ADB completed the signed-out visual test. The signed-in Maestro result is from the separate ATD emulator. No reset email or production credential was submitted."
+}

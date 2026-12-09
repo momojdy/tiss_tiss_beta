@@ -6,11 +6,11 @@
 
 | Role | Source files | Files containing JSX | Dispatch declarations | JSX overlay call sites |
 | --- | ---: | ---: | ---: | ---: |
-| Consumer | 721 | 454 | 264 | 55 |
+| Consumer | 721 | 454 | 266 | 55 |
 | Business Space | 18 | 14 | 29 | 4 |
 | Goodies courier | 1 | 1 | 1 | 0 |
 | Tiss Admin | 243 | 125 | 92 | 21 |
-| Total | 983 | 594 | 386 | 80 |
+| Total | 983 | 594 | 388 | 80 |
 
 The counters measure source declarations and call sites. Repeated mounts, aliases, tabs declared in two places, and state branches can point to the same destination. Admin includes 76 mirrored CMS representation sources and keeps them separate from the consumer app's route count. The lexical trace identified 934 files on literal entry import chains. The remaining 49 now have dispositions, including the active Metro web map substitute. Unique destinations and their role and state variants still need deduplication before they can replace the historical 342-page estimate. [Static dispositions and baseline](WP02_STATIC_ENTRY_RECONCILIATION.md)
 
@@ -25,6 +25,7 @@ The counters measure source declarations and call sites. Repeated mounts, aliase
 - Goodies For You and submitted search used their own revalidation RPCs and opened the same original catalogue product. Both returned through Goodies Home to Wantiss Home. The discovery responses were fixture data. Market and product reads came from isolated PostgreSQL. [Discovery route evidence](WP02_GOODIES_DISCOVERY_ROUTE_VERIFICATION.json)
 - My Activity's Notifications tab is an embedded entry. An owned Goodies order notification opened Order History, recorded the read in isolated PostgreSQL and returned to that same tab. The foreign notification stayed hidden. [Notification route evidence](WP02_BUYER_NOTIFICATION_ROUTE_VERIFICATION.json)
 - A conversation notification opened the expected thread and returned through the standalone Messages list to My Activity. Both the standalone Notifications and Messages Back buttons have accessible names. The conversation fixture uses isolated participant policies. [Conversation route evidence](WP02_BUYER_NOTIFICATION_ROUTE_VERIFICATION.json)
+- Buyer Saved opens the existing Stayz Saved and Gatherz Favorites destinations. Their two new host aliases retain separate Return checks and share the existing feature destination counts. [Collection evidence](WP02_BUYER_FEATURE_COLLECTIONS_VERIFICATION.json)
 - Tiss Admin registers 16 host entries, 7 authentication views, 12 Content Studio sections, 15 Goodies modules, 9 Konsoliss modules, 10 Potssy modules, 9 People switch cases plus its fallback, and 14 drawer keys. The added Feature Color Palette is a Content Studio section. Drawer keys `inv` and `rfd` share a renderer and require separate entry checks.
 - The marketplace, Goodies, Stayz, Glowz, Gatherz, Prezo, Arts & Lits, Bidz, Services, Rideza, Habita, and Woulib source entries have initial host records. Dynamic sheets, steps, deep links and role-specific entry/return behavior need further tracing. Courier dispatch is recorded, with assignment and operational states still open.
 

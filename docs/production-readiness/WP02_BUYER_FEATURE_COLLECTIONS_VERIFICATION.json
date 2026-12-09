@@ -1,0 +1,29 @@
+{
+  "classification": "PASS",
+  "consumerSourceBase": "fafb03b1",
+  "observedAt": "2026-12-09T20:16:41.802Z",
+  "scenariosPassed": 59,
+  "focusedTestsPassed": 11,
+  "environment": "Full Buyer Chromium export with isolated GoTrue, PostgREST and PostgreSQL 17.6",
+  "productionContacted": false,
+  "stayz": {
+    "case": "buyer-saved-stayz-collection",
+    "entry": "WTX-STAYZ-C-512f23b63db3",
+    "destination": "WTX-STAYZ-TABS-C-3080ea848bd9",
+    "baseline": "Open Stayz in Buyer Saved opened the feature's Home instead of its existing Saved tab.",
+    "observed": ["Buyer Saved opens the Stayz Saved tab", "The empty collection offers Find a stay", "Back restores Buyer Saved, then Goodies Home and Wantiss Home", "The separate Home carousel shortcut still opens Stayz Home"],
+    "screenshot": {"file": "stayz-saved-collection-entry.png", "sha256": "3c3c571e5a7b524ce829a979ef92f879e66fe4fdb1ec16f0134592b4c6e97e4a"},
+    "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-stayz-saved-verified.json"
+  },
+  "gatherz": {
+    "case": "buyer-saved-gatherz-favorites",
+    "entry": "WTX-GATHERZ-C-28e4e0a510ed",
+    "destination": "WTX-GATHERZ-C-2c3cc9b0d1e7",
+    "observedAt": "2026-12-09T20:21:27.195Z",
+    "scenariosPassed": 60,
+    "baseline": "Open Gatherz in Buyer Saved opened Gatherz Home instead of its existing Favorites view.",
+    "observed": ["Buyer Saved opens Gatherz Favorites", "The existing empty Events, Organizers and Circles controls are present", "Back restores Buyer Saved, then Goodies Home and Wantiss Home"],
+    "screenshot": {"file": "gatherz-favorites-collection-entry.png", "sha256": "8ce3347a7a9957c053fcf0ca7503c9653e54276562572b111cc023f5bf12ca40"},
+    "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-gatherz-saved-final.json"
+  }
+}

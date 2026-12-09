@@ -3,6 +3,7 @@ import React, { createContext, useContext } from 'react';
 export interface HostActions {
   onOpenWallet: () => void;
   onExitToWantiss: () => void;
+  onExitFromSaved?: () => void;
   onListProperty: () => void;
 }
 

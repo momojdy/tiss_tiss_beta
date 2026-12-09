@@ -9,6 +9,7 @@ import { StayzTxt } from './stayzTxt';
 interface Props {
   title?: string;
   back?: boolean;
+  onBack?: () => void;
   right?: React.ReactNode;
   scroll?: boolean;
   footer?: React.ReactNode;
@@ -18,7 +19,7 @@ interface Props {
   accentStripe?: boolean;
 }
 
-export const StayzScreen = ({ title, back = true, right, scroll = true, footer, children, contentStyle, accentStripe = true }: Props) => {
+export const StayzScreen = ({ title, back = true, onBack, right, scroll = true, footer, children, contentStyle, accentStripe = true }: Props) => {
   const { colors } = useStayzTheme();
   const nav = useNavigation<any>();
   const online = useStayzOnline();
@@ -28,7 +29,7 @@ export const StayzScreen = ({ title, back = true, right, scroll = true, footer, 
       {showHeader ? (
         <View style={[styles.header, { borderBottomColor: colors.line }]}>
           {back ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => { if (nav.canGoBack()) nav.goBack(); else nav.getParent()?.navigate('Tabs' as never, { screen: 'Home' } as never); }} style={[styles.back, { backgroundColor: '#FFFFFF', borderColor: colors.line }]}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack ?? (() => { if (nav.canGoBack()) nav.goBack(); else nav.getParent()?.navigate('Tabs' as never, { screen: 'Home' } as never); })} style={[styles.back, { backgroundColor: '#FFFFFF', borderColor: colors.line }]}>
               <Ionicons name="arrow-back" size={23} color={colors.text} />
             </Pressable>
           ) : (
