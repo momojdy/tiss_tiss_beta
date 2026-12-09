@@ -1,0 +1,23 @@
+{
+  "classification": "PASS",
+  "consumerSourceBase": "dde43d4e",
+  "observedAt": "2026-12-09T20:29:56.690Z",
+  "environment": "Full Buyer Chromium export with isolated GoTrue, PostgREST and PostgreSQL 17.6",
+  "scenariosPassed": 62,
+  "focusedTestsPassed": 11,
+  "productionContacted": false,
+  "paymentProviderUsed": false,
+  "entry": ["WTX-GENERAL-C-0b46e1989bb2", "WTX-WALLET-C-81c0f388d43a"],
+  "destination": "WTX-WALLET-C-94e5c9519464",
+  "baseline": "The original Wallet activity export showed the ledger but its Back icon had no accessible name.",
+  "cases": {
+    "buyer-wallet-activity": ["Me opens Wallet Home and See all opens My Activity", "The owner sees their isolated Goodies checkout ledger entry", "A different signed-in buyer sees zero matching transactions", "Points shows the empty state and Money restores the order row", "Back restores Wallet Home then Me"],
+    "buyer-wallet-activity-retry": ["The local read returned a permission error after execute was revoked", "The screen showed the read failure and hid the empty state", "Try again loaded the ledger after the isolated grant was restored", "Both Back actions still worked"]
+  },
+  "scope": "The read-only activity RPC and owner policy were local fixtures over actual isolated checkout rows. The original activity RPC definition is a WP-05 reconciliation item. The suite restored the synthetic database and recovered the same paid order without a second checkout debit.",
+  "screenshots": [
+    {"file": "buyer-wallet-activity-entry.png", "sha256": "7b8bb2dc27f606b1f72bf9731beb8057ef595dec2defa8b7460e6b214982abcd"},
+    {"file": "buyer-wallet-activity-read-error-entry.png", "sha256": "36b53764ca21af1974c9c4f6e1a7de7b3281fe32abbc39a9aec62bcee95601ed"}
+  ],
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-wallet-activity-verified.json"
+}

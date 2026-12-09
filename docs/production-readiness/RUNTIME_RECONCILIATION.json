@@ -3,6 +3,9 @@
   "scope": "WP-02 individual runtime checks in isolated web exports and signed-out and signed-in Android development bundles. The surface denominator is still partial.",
   "evidenceBundle": "wantiss-wp02-runtime-evidence.zip",
   "surfaces": [
+    {"candidateId":"WTX-GENERAL-C-0b46e1989bb2","kind":"PAGE","route":"me","observedCases":["buyer-wallet-activity","buyer-wallet-activity-retry"],"evidence":"WP02_BUYER_WALLET_ACTIVITY_VERIFICATION.json","status":"PARTIAL_WEB","trace":"MASTER_SCREEN_INVENTORY.md#source-cross-checks"},
+    {"candidateId":"WTX-WALLET-C-81c0f388d43a","kind":"PAGE","route":"wallet","observedCases":["buyer-wallet-activity","buyer-wallet-activity-retry"],"evidence":"WP02_BUYER_WALLET_ACTIVITY_VERIFICATION.json","status":"PARTIAL_WEB","trace":"MASTER_SCREEN_INVENTORY.md#source-cross-checks"},
+    {"candidateId":"WTX-WALLET-C-94e5c9519464","kind":"PAGE","route":"walletRecentActivity","observedCases":["buyer-wallet-activity","buyer-wallet-activity-retry"],"evidence":"WP02_BUYER_WALLET_ACTIVITY_VERIFICATION.json","status":"PARTIAL_WEB","trace":"MASTER_SCREEN_INVENTORY.md#source-cross-checks"},
     {
       "candidateId": "WTX-ADMIN-HOST-A-af9993211f72",
       "kind": "PAGE",

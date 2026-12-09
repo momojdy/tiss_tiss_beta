@@ -3,7 +3,7 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "d8cf2664244f97c204c933144f7376911d1a0426962f2da7c80bed5225b83ec3",
+    "consumer": "405b4187b52c1f2016fe4fe04106f92807ee707e2473ec13f15559c58725e3c2",
     "admin": "930c5442db594274fc34a82dd06a0efd022471739bfbc189147561cf10f84ae2"
   },
   "columns": [

@@ -79,3 +79,5 @@ Standalone Notifications and Messages now expose accessible Back buttons. The is
 Buyer Saved now opens the existing Stayz Saved tab and Gatherz Favorites view directly. Both returned to the Buyer collection in Chromium. The combined suite passed all 60 isolated checks. [Collection evidence](docs/production-readiness/WP02_BUYER_FEATURE_COLLECTIONS_VERIFICATION.json)
 
 The standard Android 35 emulator captured readable Tiss Admin sign-in, password recovery and return screens. ADB verified both taps against Android's accessibility tree. The separate ATD emulator carries the signed-in Maestro evidence. [Android visual evidence](docs/production-readiness/WP02_ANDROID_VISUAL_VERIFICATION.json)
+
+Wallet activity shows a retry when the ledger request fails, and Back restores Wallet Home and Me. All 62 isolated checks passed, including owner and foreign visibility over a read-only fixture projection, Money and Points filters, and recovery after a denied read. [Wallet evidence](docs/production-readiness/WP02_BUYER_WALLET_ACTIVITY_VERIFICATION.json)

@@ -3,7 +3,7 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "d8cf2664244f97c204c933144f7376911d1a0426962f2da7c80bed5225b83ec3",
+    "consumer": "405b4187b52c1f2016fe4fe04106f92807ee707e2473ec13f15559c58725e3c2",
     "admin": "930c5442db594274fc34a82dd06a0efd022471739bfbc189147561cf10f84ae2"
   },
   "columns": [
@@ -3621,9 +3621,10 @@
     ["WTX-WALLET-C-dedbf0dd7d5d-4","consumer","consumer","wallet","control","src/screens/Wallet/WalletQRRecipientScreen.tsx",30,"Pressable",["onPress"],[]],
     ["WTX-WALLET-C-70870b0e8cf0","consumer","consumer","wallet","control","src/screens/Wallet/WalletQRRecipientScreen.tsx",34,"TextInput",["onChangeText"],[["placeholder","\"0.00\""]]],
     ["WTX-WALLET-C-dedbf0dd7d5d-5","consumer","consumer","wallet","control","src/screens/Wallet/WalletQRRecipientScreen.tsx",36,"Pressable",["onPress"],[]],
-    ["WTX-WALLET-C-03bb637b9af1","consumer","consumer","wallet","control","src/screens/Wallet/WalletRecentActivityScreen.tsx",16,"Pressable",["onPress"],[]],
-    ["WTX-WALLET-C-aa615e63dced","consumer","consumer","wallet","control","src/screens/Wallet/WalletRecentActivityScreen.tsx",18,"Header",["onBack"],[]],
-    ["WTX-WALLET-C-03bb637b9af1-2","consumer","consumer","wallet","control","src/screens/Wallet/WalletRecentActivityScreen.tsx",18,"Pressable",["onPress"],[]],
+    ["WTX-WALLET-C-3837794744ad","consumer","consumer","wallet","control","src/screens/Wallet/WalletRecentActivityScreen.tsx",15,"Pressable",["onPress"],[["accessibilityRole","\"button\""],["accessibilityLabel","\"Back\""]]],
+    ["WTX-WALLET-C-aa615e63dced","consumer","consumer","wallet","control","src/screens/Wallet/WalletRecentActivityScreen.tsx",65,"Header",["onBack"],[]],
+    ["WTX-WALLET-C-03bb637b9af1","consumer","consumer","wallet","control","src/screens/Wallet/WalletRecentActivityScreen.tsx",69,"Pressable",["onPress"],[]],
+    ["WTX-WALLET-C-2807d1d79eb9","consumer","consumer","wallet","control","src/screens/Wallet/WalletRecentActivityScreen.tsx",80,"Pressable",["onPress"],[["accessibilityRole","\"button\""]]],
     ["WTX-WALLET-C-36e0b60a3215","consumer","consumer","wallet","control","src/screens/Wallet/WalletSettingsScreen.tsx",1322,"Pressable",["onPress"],[["accessibilityRole","\"button\""]]],
     ["WTX-WALLET-C-4f129c3672f0","consumer","consumer","wallet","control","src/screens/Wallet/WalletSettingsScreen.tsx",1345,"Pressable",[],[]],
     ["WTX-WALLET-C-cf708829b676","consumer","consumer","wallet","control","src/screens/Wallet/WalletSettingsScreen.tsx",1358,"Pressable",["onPress"],[]],

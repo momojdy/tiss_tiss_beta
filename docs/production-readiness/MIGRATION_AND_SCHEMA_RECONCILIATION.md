@@ -26,3 +26,7 @@ The initial compatibility replay stopped at the historical single-dollar quote d
 ## Buyer conversation RPC
 
 The Buyer Messages screen calls `wantiss_secure_messages(uuid)`. Its definition was absent from the tracked SQL checked for WP-02. The Browser route test substitutes a read-only function and applies participant policies in disposable PostgreSQL. WP-05 should reconcile the canonical function, its grants, participant checks and migration provenance before certifying production messaging. [Conversation route evidence](WP02_BUYER_NOTIFICATION_ROUTE_VERIFICATION.json)
+
+## Wallet activity RPC
+
+Wallet Recent Activity calls `get_my_wallet_activity(p_filter, p_limit, p_offset)`. The tracked SQL reviewed in both repositories omits its definition. The isolated Browser walk uses a read-only, security-invoker projection over the synthetic checkout ledger with an owner-only row policy. WP-05 must reconcile the canonical projection, row scope and grants. WP-14 owns the Wallet ledger and action review.
