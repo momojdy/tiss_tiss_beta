@@ -943,3 +943,5 @@ The paired Tiss Admin walk verified the Ecosystem snapshot and staff navigation 
 The paired Business Records and Operations walk verified that duplicate business names cannot mix application histories and that the application drawer blocks approval with missing documents. [Operations evidence](docs/production-readiness/WP02_ADMIN_OPERATIONS_VERIFICATION.json)
 
 The paired Finance and Analytics walk verified service links and the shared transaction and refund drawer against isolated snapshots. The drawer displays persisted request amounts. [Finance navigation evidence](docs/production-readiness/WP02_ADMIN_FINANCE_NAVIGATION_VERIFICATION.json)
+
+The paired approval walk verified that Tiss Admin opens the applicant’s signed document, records approval and opens the same workspace that becomes available in Business Space. [Programme integration](docs/production-readiness/PROGRAMME_INTEGRATION.md)

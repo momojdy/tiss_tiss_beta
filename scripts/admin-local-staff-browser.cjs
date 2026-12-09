@@ -26,18 +26,13 @@ const otherApplication = '20000000-0000-4000-8000-000000000002';
 const originalName = 'Census Original Business Name';
 const serviceTransaction = '30000000-0000-4000-8000-000000000001';
 
-function installStaffPolicies(pg) {
+function installStaffReads(pg) {
   const migration = readMigration(foundation);
   const policies = migration.match(/drop policy if exists wantiss_admin_staff_select[\s\S]+?(?=drop policy if exists wantiss_cms_public_published_select)/)?.[0];
   const grant = migration.match(/grant select on public\.wantiss_admin_staff, public\.wantiss_admin_permission_grants to authenticated;/)?.[0];
   assert.ok(policies && grant, 'Reconcile the Admin staff RLS excerpt with its source migration');
   const snapshot = readMigration(dashboardMigration).match(/CREATE OR REPLACE FUNCTION public\.wantiss_admin_dashboard_snapshot\(p_domain text\)[\s\S]+?end \$function\$;/)?.[0];
   assert.ok(snapshot, 'Reconcile the Admin dashboard RPC excerpt with its source migration');
-  const applications = readMigration(applicationMigration).match(/create table if not exists public\.business_applications\s*\([\s\S]+?\n\);/)?.[0];
-  const applicationRead = readMigration(applicationMigration).match(/create policy "Users can view own business applications"[\s\S]+?;/)?.[0];
-  const documents = readMigration(documentMigration).match(/create table if not exists public\.business_application_documents[\s\S]+?(?=drop policy if exists "Applicants submit own)/)?.[0];
-  const finance = readMigration(financeMigration).split('create or replace function public.wantiss_admin_request_financial_adjustment')[0];
-  assert.ok(applications && applicationRead && documents, 'Reconcile the application and document read excerpts');
   pg(`
     alter table public.wantiss_admin_staff enable row level security;
     alter table public.wantiss_admin_permission_grants enable row level security;
@@ -46,6 +41,19 @@ function installStaffPolicies(pg) {
     grant execute on function public.wantiss_has_permission(text,text) to authenticated;
     ${policies}
     ${grant}
+    ${snapshot}
+    revoke all on function public.wantiss_admin_dashboard_snapshot(text) from public, anon;
+    grant execute on function public.wantiss_admin_dashboard_snapshot(text) to authenticated;
+  `);
+}
+
+function installStaffPolicies(pg) {
+  const applications = readMigration(applicationMigration).match(/create table if not exists public\.business_applications\s*\([\s\S]+?\n\);/)?.[0];
+  const applicationRead = readMigration(applicationMigration).match(/create policy "Users can view own business applications"[\s\S]+?;/)?.[0];
+  const documents = readMigration(documentMigration).match(/create table if not exists public\.business_application_documents[\s\S]+?(?=drop policy if exists "Applicants submit own)/)?.[0];
+  const finance = readMigration(financeMigration).split('create or replace function public.wantiss_admin_request_financial_adjustment')[0];
+  assert.ok(applications && applicationRead && documents, 'Reconcile the application and document read excerpts');
+  pg(`
     ${applications}
     alter table public.business_applications add column business_id uuid references public.businesses(id) on delete set null;
     alter table public.business_applications add column final_rejection boolean not null default false;
@@ -55,10 +63,8 @@ function installStaffPolicies(pg) {
     ${documents}
     grant select on public.business_application_documents to authenticated;
     ${finance}
-    ${snapshot}
-    revoke all on function public.wantiss_admin_dashboard_snapshot(text) from public, anon;
-    grant execute on function public.wantiss_admin_dashboard_snapshot(text) to authenticated;
   `);
+  installStaffReads(pg);
 }
 
 async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario, report }) {
@@ -392,4 +398,4 @@ async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario,
   }
 }
 
-module.exports = { installStaffPolicies, verify };
+module.exports = { installStaffPolicies, installStaffReads, verify };

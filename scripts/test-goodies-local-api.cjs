@@ -8,6 +8,10 @@ const useStorage=args.includes('--storage');
 const useStripe=args.includes('--stripe-sandbox');
 const businessSpaceOnly=args.includes('--business-space-only');
 const adminBrowser=args.includes('--admin-browser-root');
+const approvalBrowser=args.includes('--approval-admin-root');
+assert.ok(!approvalBrowser || (businessSpaceOnly && useStorage && args.includes('--browser-root') && !adminBrowser),
+ 'The paired approval check requires both web exports and isolated Business Space Storage.');
+assert.ok(!approvalBrowser || (value('--approval-admin-root') && !value('--approval-admin-root').startsWith('--')), 'Provide the Admin web export path.');
 assert.ok(!adminBrowser || (!businessSpaceOnly && !useStorage && !useStripe && !args.includes('--deno-bin') && !args.includes('--browser-root')),
  'Admin staff verification runs separately from Consumer, Storage, and payment cases.');
 assert.ok(!businessSpaceOnly || (!useStripe && !args.includes('--deno-bin')),
@@ -133,6 +137,7 @@ async function main(){
  execFileSync(process.execPath,[path.join(__dirname,'goodies-postgres-client.cjs'),'-h',socket,'-U','postgres','-d','postgres','-f',file],{env,encoding:'utf8',stdio:['ignore','pipe','pipe'],maxBuffer:8*1024*1024});
  pg("do $$begin if not exists(select 1 from pg_roles where rolname='authenticator') then create role authenticator noinherit login;end if;end $$;grant anon,authenticated,service_role to authenticator;");
  if(adminStaff) adminStaff.installStaffPolicies(pg);
+ if(approvalBrowser) require('./admin-local-staff-browser.cjs').installStaffReads(pg);
  if(businessSpace){
   report.scope='Business Space access and first-workspace approval via local GoTrue, PostgREST, PostgreSQL'+(useStorage?' and Storage':'')+' with synthetic accounts.';
   report.migrations=target.migrations;
@@ -174,7 +179,7 @@ async function main(){
   const businesses=await businessSpace.verifyMemberships({actors,anonymous,pg,scenario,report,storage:useStorage});
   if(args.includes('--browser-root')){
    const output=args.includes('--browser-evidence')?value('--browser-evidence'):path.join(state,'browser-evidence');
-   await require('./business-space-local-browser.cjs')({exportRoot:value('--browser-root'),output,base,anonKey,actors,businesses,pg,scenario,report,redact,storage:useStorage});
+   await require('./business-space-local-browser.cjs')({exportRoot:value('--browser-root'),adminRoot:approvalBrowser?value('--approval-admin-root'):undefined,output,base,anonKey,actors,businesses,pg,scenario,report,redact,storage:useStorage});
   }
   return;
  }

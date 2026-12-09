@@ -1,0 +1,22 @@
+# Wantiss programme integration
+
+## Current package
+
+WP-02 remains the active package. WP-00 preflight is recorded. WP-01 has a source-backed decision register, with remaining original references and feature-level requirements tracked in their owning packages. The source census and verified runtime cases are the current integration baseline. [Work package register](WORK_PACKAGE_REGISTER.md) · [Runtime cases](RUNTIME_RECONCILIATION.json)
+
+## Work carried forward
+
+| Workstream | Source and integration disposition |
+| --- | --- |
+| Business Space access and first workspace | Consumer `96dbd218` and Admin `b580f1d` implement the founder-approved application flow. The integrated run now exercises the applicant, reviewer and approved workspace through both actual apps. [Baseline](WP02_BUSINESS_SPACE_ONBOARDING_VERIFICATION.json) · [Paired approval evidence](WP02_PAIRED_APPROVAL_VERIFICATION.json) |
+| Admin authentication and staff shell | Admin `96e3327` and `4b98b08` record fixture and isolated Auth results retained in the verified baseline. [Staff routing evidence](WP02_ADMIN_STAFF_VERIFICATION.json) |
+| Admin directory, operations and finance | Consumer `ccba9c6f`, `22919bef` and `01071618` pair with Admin `4ee2982`, `360d587` and `8d273c4`. The recorded browser walks are the starting point for the next cross-role check. [Ecosystem](WP02_ADMIN_ECOSYSTEM_VERIFICATION.json) · [Operations](WP02_ADMIN_OPERATIONS_VERIFICATION.json) · [Finance](WP02_ADMIN_FINANCE_NAVIGATION_VERIFICATION.json) |
+| Stayz Admin | The existing draft PR is based on `main` and headed by `3011d6c6`. Its November check runs passed on that revision. Stayz integration belongs to WP-20 and requires paired evidence on the current contract. The draft is outside this checkpoint. [Admin PR #6](https://github.com/momojdy/tiss-admin/pull/6) |
+
+At intake both local worktrees were clean and fetched `main` matched the Finance checkpoint. The shared workspace contained one canonical handover. Work from separate Codex sessions becomes visible here once it is shared in the repositories, a handover or an accessible PR. The fetched Consumer repository had no open PRs at intake.
+
+## Integration boundaries
+
+Keep current package evidence paired by commit and environment. Accept a cross-role flow only when the same canonical records are read back under the relevant roles. Keep isolated browser and installed-device evidence distinct. The existing release gates, Finance policy dependencies and downstream feature decisions remain recorded in their owning packages. [Business decisions](BUSINESS_DECISIONS_LOG.md) · [Dependencies](DEPENDENCIES_AND_BLOCKERS.md) · [Current handover](NEXT_AGENT_HANDOVER.md)
+
+The approval drawer now routes by the application’s linked business ID. The previous generic list navigation could also reuse a stale selection. The link is available once the application has a linked business and the reviewer can read Ecosystem. This uses the existing approval RPC and site roles with a UI-only change, so the migration and Consumer app source stay at their recorded revisions. The paired test checks the previous failing route and confirms the same private workspace in both apps. [Paired verification](WP02_PAIRED_APPROVAL_VERIFICATION.json)

@@ -9,7 +9,7 @@ const appSupabaseOrigin = 'https://ycbirmgppwavorwudlrv.supabase.co';
 const membershipPath = '/rest/v1/business_members';
 const creationPath = '/rest/v1/rpc/create_business';
 
-module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output, base, anonKey, actors, businesses, pg, scenario, report, redact, storage }) {
+module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, adminRoot, output, base, anonKey, actors, businesses, pg, scenario, report, redact, storage }) {
   const backend = new URL(base);
   assert.equal(backend.origin, base);
   assert.equal(backend.protocol, 'http:');
@@ -18,12 +18,15 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output,
   assert.ok(fs.existsSync(path.join(exportRoot, 'index.html')), 'Provide the Consumer web export');
   fs.mkdirSync(output, { recursive: true, mode: 0o700 });
   const server = serveCensusExport(exportRoot);
+  const adminServer = adminRoot && serveCensusExport(adminRoot);
   const evidence = report.businessBrowser = { viewport: '390×852', cases: [], screenshots: {}, externalRequestsBlocked: 0 };
   let browser;
 
   try {
     await new Promise((resolve, reject) => server.listen(0, '127.0.0.1', resolve).on('error', reject));
     const origin = 'http://127.0.0.1:' + server.address().port;
+    if (adminServer) await new Promise((resolve, reject) => adminServer.listen(0, '127.0.0.1', resolve).on('error', reject));
+    const adminOrigin = adminServer && 'http://127.0.0.1:' + adminServer.address().port;
     const executablePath = process.env.CHROME_BIN ?? ['/usr/bin/google-chrome', '/usr/bin/chromium'].find(file => fs.existsSync(file));
     assert.ok(executablePath, 'Set CHROME_BIN to a Chromium or Chrome executable');
     browser = await chromium.launch({
@@ -32,18 +35,19 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output,
       proxy: { server: origin, bypass: '127.0.0.1' },
     });
 
-    async function withPage({ disconnectMembership = false }, run) {
+    async function withPage({ disconnectMembership = false, appOrigin = origin }, run) {
       const context = await browser.newContext({
         viewport: { width: 390, height: 852 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', serviceWorkers: 'block',
       });
       const page = await context.newPage();
+      page.setDefaultTimeout(15000);
       const requests = [], pageErrors = [];
       page.on('pageerror', error => pageErrors.push(redact(error.message)));
       await context.routeWebSocket('**/*', socket => socket.close());
       await context.route('**/*', async route => {
         const request = route.request();
         const url = new URL(request.url());
-        if (url.origin === origin || url.protocol === 'data:') return route.continue();
+        if (url.origin === appOrigin || url.protocol === 'data:') return route.continue();
         const localPath = /^\/(auth|rest)\/v1\//.test(url.pathname) || (storage && url.pathname.startsWith('/storage/v1/'));
         if (url.origin !== appSupabaseOrigin || !localPath) {
           evidence.externalRequestsBlocked++;
@@ -70,9 +74,16 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output,
         });
         item.status = response.status;
         const body = Buffer.from(await response.arrayBuffer());
-        if (gate && response.ok) item.rows = JSON.parse(body.toString()).length;
+        if (appOrigin === adminOrigin && item.method === 'GET' && url.pathname.startsWith('/storage/v1/object/sign/') && response.ok) {
+          item.documentHash = createHash('sha256').update(body).digest('hex');
+        }
+        if (gate && response.ok) {
+          const memberships = JSON.parse(body.toString());
+          item.rows = memberships.length;
+          item.workspaceIds = memberships.map(row => row.businesses?.id).filter(Boolean);
+        }
         if (item.path === creationPath && !response.ok) item.errorCode = JSON.parse(body.toString()).code;
-        const replyHeaders = { 'access-control-allow-origin': origin, 'access-control-expose-headers': 'content-range' };
+        const replyHeaders = { 'access-control-allow-origin': appOrigin, 'access-control-expose-headers': 'content-range' };
         for (const key of ['content-type', 'content-range']) {
           if (response.headers.has(key)) replyHeaders[key] = response.headers.get(key);
         }
@@ -86,7 +97,7 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output,
         evidence.screenshots[name + '.png'] = createHash('sha256').update(image).digest('hex');
       }
       try {
-        await page.goto(origin, { waitUntil: 'domcontentloaded' });
+        await page.goto(appOrigin, { waitUntil: 'domcontentloaded' });
         await button('Sign in').waitFor({ timeout: 45000 });
         const restoreMembership = () => { disconnectMembership = false; };
         await run({ page, button, text, fill, requests, screenshot, restoreMembership, label: name => page.getByLabel(name, { exact: true }) });
@@ -132,7 +143,10 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output,
       assert.equal(counts(), before);
     });
 
-    await scenario('Fresh Business Space signup opens onboarding and starts an application without creating a workspace', async () => {
+    const signupScenario = adminOrigin
+      ? 'Applicant uploads documents, Admin reviews through the drawer and Business Space opens the same approved workspace'
+      : 'Fresh Business Space signup opens onboarding and starts an application without creating a workspace';
+    await scenario(signupScenario, async () => {
       const before = counts();
       const email = 'census-browser-' + randomBytes(8).toString('hex') + '@example.invalid';
       const password = randomBytes(24).toString('base64url') + '!aA1';
@@ -190,18 +204,39 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output,
           const docs = await actors.reviewer.sdk.from('business_application_documents').select('id,status').eq('application_id', applicationId);
           assert.equal(docs.error, null, docs.error?.message);
           assert.equal(docs.data.length, 3);
-          for (const doc of docs.data) {
-            assert.equal(doc.status, 'pending');
-            const { error } = await actors.reviewer.sdk.rpc('wantiss_admin_set_application_document_status', { p_document_id: doc.id, p_status: 'verified' });
-            assert.equal(error, null, error?.message);
+          assert.ok(docs.data.every(doc => doc.status === 'pending'));
+          if (adminOrigin) {
+            const { id } = actors.reviewer;
+            pg(`insert into public.wantiss_admin_permission_grants(staff_user_id, permission_key, access_level, granted_by, reason)
+              values ('${id}', 'approve.submissions', 'view', '${id}', 'Local approval fixture'),
+                ('${id}', 'ecosystem', 'view', '${id}', 'Local business profile read fixture')`);
+            await withPage({ appOrigin: adminOrigin }, ui => require('./admin-local-approval-browser.cjs')({
+              ...ui, reviewer: actors.reviewer, applicationId, documentBytes: bytes, evidence,
+              approvedBusiness: () => pg(`select business_id from public.business_applications where id='${applicationId}' and status='approved'`),
+            }));
+          } else {
+            for (const doc of docs.data) {
+              const { error } = await actors.reviewer.sdk.rpc('wantiss_admin_set_application_document_status', { p_document_id: doc.id, p_status: 'verified' });
+              assert.equal(error, null, error?.message);
+            }
+            await review('approved');
           }
-          await review('approved');
           await button('Refresh status').tap();
           await button('Overview').waitFor();
           await text('Census Approval Workspace').waitFor();
           assert.ok(!requests.some(item => item.path === creationPath));
           assert.deepEqual(counts().split('|').map(Number), before.split('|').map(Number).map((n, i) => n + (i < 2 ? 1 : 0)));
           await screenshot('business-application-approved-workspace');
+          const workspaceId = pg(`select business_id from public.business_applications where id='${applicationId}'`);
+          assert.match(workspaceId, /^[0-9a-f-]{36}$/);
+          assert.equal(pg(`select b.id from public.businesses b join public.business_members m on m.business_id=b.id
+            join auth.users u on u.id=m.user_id where b.id='${workspaceId}' and u.email='${email}' and m.role='owner' and not b.is_live`), workspaceId);
+          if (adminOrigin) {
+            assert.equal(evidence.adminApproval.workspaceId, workspaceId);
+            const finalMembership = requests.filter(item => item.gateMembership && item.status === 200).at(-1);
+            assert.deepEqual(finalMembership?.workspaceIds, [workspaceId]);
+            evidence.adminApproval.applicantOpenedWorkspace = true;
+          }
           evidence.cases.push({ name: 'first-workspace-approved', documentsUploaded: 3, applicationStatus: 'approved', workspaceCreationRequests: 0, ownerWorkspacesCreated: 1 });
         }
       });
@@ -268,5 +303,9 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output,
     await browser?.close();
     server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));
+    if (adminServer?.listening) {
+      adminServer.closeAllConnections();
+      await new Promise(resolve => adminServer.close(resolve));
+    }
   }
 };

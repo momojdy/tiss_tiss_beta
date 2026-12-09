@@ -114,6 +114,15 @@
       "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#business-records-and-operations-runtime-trace"
     },
     {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-26a9d04b2eae",
+      "kind": "OVERLAY",
+      "route": "app",
+      "integratedCases": ["paired-first-workspace-approval"],
+      "integratedEvidence": "WP02_PAIRED_APPROVAL_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#paired-first-workspace-approval"
+    },
+    {
       "candidateId": "WTX-APP-MODE-V-3daefcbc0d32",
       "kind": "PAGE",
       "route": "vendor",
@@ -130,6 +139,7 @@
       "route": "first-workspace",
       "integratedCases": ["fresh-business-signup", "first-workspace-approved"],
       "integratedEvidence": "WP02_BUSINESS_SPACE_ONBOARDING_VERIFICATION.json",
+      "pairedEvidence": "WP02_PAIRED_APPROVAL_VERIFICATION.json",
       "status": "PARTIAL_WEB",
       "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#first-workspace-onboarding"
     },

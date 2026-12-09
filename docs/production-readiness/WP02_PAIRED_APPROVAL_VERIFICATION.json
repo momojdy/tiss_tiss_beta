@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "consumerBase": "010716181d676720102020fcb359786577cc4da8",
+  "consumerExportSource": "96dbd218",
+  "adminBase": "8d273c4",
+  "adminCommit": "1acc03af8f9bc59c93e606e9f9302c4d36177179",
+  "observedAt": "2026-12-09T15:04:35.819Z",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "postgresql": "17.6",
+  "viewport": "390×852",
+  "images": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb",
+    "storage": "supabase/storage-api:v1.89.12@sha256:4a71028f91060c8d2e86d7426faa6841947d63f4ee97f9683d058d3ec367fb6c"
+  },
+  "migrations": [
+    "20261010101709_business_access_and_auth_hardening.sql",
+    "20261010104513_separate_account_modes.sql",
+    "20261023164527_goodies_scheduled_orders.sql",
+    "20261023171154_scheduled_order_start_minutes.sql",
+    "202610240002_business_info_fields.sql",
+    "20261025114226_persist_final_business_application_rejection.sql",
+    "20261025124925_require_verified_business_application_documents.sql",
+    "20261101073830_business_application_business_link_and_verification_state.sql",
+    "20261101074344_business_application_active_scope_per_business.sql",
+    "20261101075109_business_application_review_states.sql",
+    "20261101075247_business_application_document_state_consistency.sql",
+    "20261101160000_allow_business_application_resubmission.sql",
+    "20261101162000_prevent_final_rejection_application_bypass.sql",
+    "20261209113000_require_approval_for_first_business_workspace.sql"
+  ],
+  "excerpts": [
+    "202610100001_business_space_compatibility.sql",
+    "20261029140929_goodies_store_chat_and_schedule_canonical.sql",
+    "20261024000600_wantiss_admin_cms_security_foundation.sql",
+    "20261117155800_goodies_admin_invitation_accepted_server_side.sql"
+  ],
+  "case": "paired-first-workspace-approval",
+  "baseline": "The previous Admin drawer opened the generic Business Records view instead of the approved workspace profile.",
+  "approval": {
+    "documentsVerified": 3,
+    "signedReadStatus": 200,
+    "signedDocumentHash": "bedbd9ca90201d7eb0ca67a58894adbd45ba785e630cd9ba5e1db40d9681e354",
+    "linkedProfileOpened": true,
+    "applicantOpenedWorkspace": true,
+    "sameCanonicalWorkspaceIdVerified": true
+  },
+  "scenarios": [
+    {
+      "name": "Five synthetic accounts sign in through real local Supabase Auth",
+      "classification": "PASS"
+    },
+    {
+      "name": "Owned membership returns one owner row with the app’s business projection",
+      "classification": "PASS"
+    },
+    {
+      "name": "Foreign membership and business are excluded by RLS even without the app’s filter",
+      "classification": "PASS"
+    },
+    {
+      "name": "A legacy vendor without access needs approval and an existing vendor can still add a business",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business signup mode alone cannot turn empty membership into a workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Only staff approval of the reviewed application creates the first workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Anonymous sessions cannot read memberships or create businesses",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Space browser owner retry reaches the existing local workspace with zero creation calls",
+      "classification": "PASS"
+    },
+    {
+      "name": "Applicant uploads documents, Admin reviews through the drawer and Business Space opens the same approved workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Non-Goodies Listings opens the general panel and closes to the workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Goodies Listings and Tools Products render the same product with distinct Back targets",
+      "classification": "PASS"
+    }
+  ],
+  "screenshots": {
+    "admin-application-before-verification.png": "197566482d2e04b3e3e249463df2a5f23c6996d8e0e9c13039b9e8499c84cfe5",
+    "admin-first-workspace-confirmation.png": "7f25fdefde4d4f21ecc3dd0479defc3d256dd88bafc5a24867f2f4c510c6ac37",
+    "admin-approved-workspace-profile.png": "647c02c8ab45fa5184e33dac6ec462652f83e796a7d06b2d08bc6ac193c0aca8",
+    "business-application-approved-workspace.png": "35392b642761ca8008c746ba561b163347f628f9f743f3202d7b1eb6a7dd73ac"
+  },
+  "checks": {
+    "pairedBackendAndBrowser": 11,
+    "standaloneAdminBackendAndBrowser": 11,
+    "adminFocused": 24,
+    "adminTypecheck": "PASS",
+    "adminExpoWebExport": "PASS",
+    "pairedSourceCensus": "PASS"
+  },
+  "limits": [
+    "Ran actual web exports. Native UI, hosted email confirmation and PDF viewer rendering were outside this fixture. The signed object bytes were compared against the uploaded fixture.",
+    "Other Codex sessions are represented by available repository commits, the existing Stayz draft PR and the shared handover."
+  ]
+}
