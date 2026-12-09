@@ -423,11 +423,11 @@ export function FlashDeals() {
   );
 }
 
-export function Promos() {
+export function Promos({onBack}: {onBack: () => void}) {
   const th = useTheme();
   return (
     <View>
-      <Bar title={label('lbl.promosTitle', 'Coupons and offers')} onBack={back} />
+      <Bar title={label('lbl.promosTitle', 'Coupons and offers')} onBack={onBack} />
       <View style={{paddingHorizontal: 16}}>
         {coupons().length ? coupons().map((p: any) => (
           <Card key={p.c}>

@@ -160,7 +160,9 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
   }, [startupAttempt]);
 
   const handleBack = () => {
-    if (embedded && onExit && initialRoute === 'orders' && S.stack.length === 1 && cur().r === 'orders') {
+    const route = cur().r;
+    const externalRoot = initialRoute?.split(':', 1)[0];
+    if (embedded && onExit && S.stack.length === 1 && route === externalRoot && ['orders', 'favs', 'promos'].includes(route)) {
       reset('home');
       onExit();
       return true;
@@ -214,9 +216,9 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
     case 'confirm': body = <Confirm id={c.p} />; break;
     case 'track': body = <Track id={c.p} />; break;
     case 'notifs': body = <Notifs />; break;
-    case 'promos': body = <Promos />; break;
+    case 'promos': body = <Promos onBack={handleBack} />; break;
     case 'flashdeals': body = <FlashDeals />; break;
-    case 'favs': body = <Favs />; break;
+    case 'favs': body = <Favs onBack={handleBack} />; break;
     case 'byo': body = <ByoScreen p={c.p} />; break;
     case 'help': body = <Help />; break;
     default: body = <Account r={r} p={c.p} onOpenWallet={onUniversalAction?()=>onUniversalAction('wallet'):undefined} />;

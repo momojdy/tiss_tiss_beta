@@ -382,6 +382,27 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    await opened(carousel);
    evidence.screens.push({name:'Buyer notification return',classification:'PASS',verified:['owned alert only','read status persisted','Order History','originating Notifications tab restored']});
   });
+  await scenario('Saved Goodies shortcuts return to the Buyer collection and its source feature',async()=>{
+   const carousel=selector('home-category-carousel');
+   await settleCarousel(false);
+   await press('Goodies',carousel);
+   await closed(carousel);
+   await press('Open Goodies quick menu');
+   await press('Saved');
+   await wait(async()=>(await text()).includes('YOUR COLLECTION'),'Saved did not open from the Goodies menu');
+   for(const [control,heading] of [['Favorite stores','Your favorites'],['Saved food & drinks','Your favorites'],['Saved offers','Coupons and offers']]){
+    await press(control);
+    await wait(async()=>(await text()).includes(heading),'Original Goodies destination did not open for '+control);
+    await press('Back');
+    await wait(async()=>(await text()).includes('YOUR COLLECTION'),control+' did not return to Saved');
+   }
+   await captureEntry('Buyer Saved return');
+   await press('Back');
+   await wait(async()=>(await text()).includes('Groceries'),'Saved did not restore Goodies Home');
+   await press('Back');
+   await opened(carousel);
+   evidence.screens.push({name:'Buyer Saved return',classification:'PASS',verified:['Goodies menu to Buyer Saved','stores, items and offers','return to collection and source']});
+  });
   evidence.classification='PASS';
  }catch(error){evidence.classification='FAIL';console.error(redact(JSON.stringify({failedBackendRequests:evidence.failedBackendRequests,browserErrors:evidence.browserErrors.slice(-12)})));throw error;}finally{
   if(connection?.readyState===WebSocket.OPEN)await Promise.race([cdp('Browser.close',{},null).catch(()=>{}),delay(1500)]);for(const p of pending.values())p.reject(Error('Browser acceptance ended'));pending.clear();connection?.close();

@@ -1,0 +1,17 @@
+{
+  "classification": "PASS",
+  "observedAt": "2026-12-09T20:02:07.512Z",
+  "consumerSourceBase": "a7fd66df",
+  "case": "buyer-saved-goodies-returns",
+  "screens": ["WTX-GENERAL-C-ae7c1296073b", "WTX-GOODIES-C-be042ea515ae", "WTX-GOODIES-C-e64f20339eb4"],
+  "environment": "Full Buyer Chromium export with isolated GoTrue, PostgREST and PostgreSQL 17.6",
+  "baseline": "Favorite stores opened Goodies favorites. Its Back action jumped to Goodies Home and lost the Buyer Saved collection.",
+  "observed": ["Goodies quick menu opens Buyer Saved", "Favorite stores opens Goodies favorites and returns to the collection", "Saved food & drinks opens Goodies favorites and returns to the collection", "Saved offers opens Goodies coupons and returns to the collection", "Saved Back returns to Goodies Home", "Goodies Back returns to Wantiss Home"],
+  "scenariosPassed": 56,
+  "focusedTestsPassed": 20,
+  "productionContacted": false,
+  "screenshot": {"file": "buyer-saved-return-entry.png", "sha256": "84c4d58c71d43587c013b9b3c68d6a80c2cbb50e97be2023fe13d11f46ed83c4"},
+  "screenshotWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-saved-cases/buyer-saved-return-entry.png",
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-saved-verified.json",
+  "limitation": "The check covers the three Goodies shortcuts from Buyer Saved. The other feature collections and installed routes require their own checks."
+}

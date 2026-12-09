@@ -722,11 +722,11 @@ export function Orders({onBack}: {onBack: () => void}) {
   );
 }
 
-export function Favs() {
+export function Favs({onBack}: {onBack: () => void}) {
   const th = useTheme(), st = ST.filter(s => S.fav.indexOf(s.id) > -1), it = S.favp.map((id: string) => IT[id]).filter(Boolean);
   return (
     <View>
-      <Bar title={label('lbl.favoritesTitle', 'Your favorites')} onBack={back} />
+      <Bar title={label('lbl.favoritesTitle', 'Your favorites')} onBack={onBack} />
       <View style={{paddingHorizontal: 16}}><Seg list={[['stores', label('lbl.searchTabStores', 'Stores ({n})').replace('{n}', String(st.length))], ['items', label('lbl.searchTabItems', 'Items ({n})').replace('{n}', String(it.length))]]} on={S.ft} onPick={k => {S.ft = k; emit();}} /></View>
       {S.ft === 'stores' ? (st.length ? <View style={{gap: 22, padding: 16}}>{st.map(s => <StoreCard key={s.id} s={s} />)}</View> : <Empty icon="heart" title={label('lbl.favoritesEmpty', 'Nothing saved yet')} text={label('lbl.favoritesEmptyText', 'Save stores and products to find them here.')} button={label("lbl.shopAuto1GWRJAO", "Browse stores")} onPress={browse} />)
         : (it.length ? <View style={{paddingHorizontal: 16, marginTop: 6}}>{it.map((i: any) => <ItemRow key={i.id} i={i} />)}</View> : <Empty icon="heart" title={label('lbl.favoritesEmpty', 'Nothing saved yet')} text={label('lbl.favoritesEmptyText', 'Save stores and products to find them here.')} button={label("lbl.shopAuto1GWRJAO", "Browse stores")} onPress={browse} />)}
