@@ -2,17 +2,17 @@
 
 ## WP-02 · Static census checkpoint
 
-[Dispatch and presentation records](MASTER_SCREEN_INVENTORY.json), [source classification](SOURCE_SURFACE_CLASSIFICATION.json), and [interaction records](INTERACTION_INVENTORY.json) were first generated from the pair in the [preflight register](DEPENDENCIES_AND_BLOCKERS.md). The latest refresh includes the paired Sentry source additions and the Business Space membership fix. The two added Sentry modules contain no JSX or navigation declarations. Run `node scripts/inventory-production-readiness.cjs ../tiss-admin --check` with both checkouts to verify that the snapshots match their source. Each record includes an audit candidate ID and its source location.
+[Dispatch and presentation records](MASTER_SCREEN_INVENTORY.json), [source classification](SOURCE_SURFACE_CLASSIFICATION.json), and [interaction records](INTERACTION_INVENTORY.json) were first generated from the pair in the [preflight register](DEPENDENCIES_AND_BLOCKERS.md). The latest refresh records the Business Space first-workspace onboarding state and shared application controls. Run `node scripts/inventory-production-readiness.cjs ../tiss-admin --check` with both checkouts to verify that the snapshots match their source. Each record includes an audit candidate ID and its source location.
 
 | Role | Source files | Files containing JSX | Dispatch declarations | JSX overlay call sites |
 | --- | ---: | ---: | ---: | ---: |
 | Consumer | 721 | 454 | 264 | 55 |
-| Business Space | 17 | 13 | 28 | 4 |
+| Business Space | 18 | 14 | 29 | 4 |
 | Goodies courier | 1 | 1 | 1 | 0 |
 | Tiss Admin | 243 | 125 | 92 | 21 |
-| Total | 982 | 593 | 385 | 80 |
+| Total | 983 | 594 | 386 | 80 |
 
-The counters measure source declarations and call sites. Repeated mounts, aliases, tabs declared in two places, and state branches can point to the same destination. Admin includes 76 mirrored CMS representation sources and keeps them separate from the consumer app's route count. The lexical import trace follows literal imports and requires from the entry files. It identified 933 source files on an entry import chain and left 49 for further tracing. Import traversal can include inactive branches and alternate platform files, and it cannot resolve computed imports. The historical 342-page estimate remains unreconciled.
+The counters measure source declarations and call sites. Repeated mounts, aliases, tabs declared in two places, and state branches can point to the same destination. Admin includes 76 mirrored CMS representation sources and keeps them separate from the consumer app's route count. The lexical import trace follows literal imports and requires from the entry files. It identified 934 source files on an entry import chain and left 49 for further tracing. Import traversal can include inactive branches and alternate platform files, and it cannot resolve computed imports. The historical 342-page estimate remains unreconciled.
 
 ### Source cross-checks
 

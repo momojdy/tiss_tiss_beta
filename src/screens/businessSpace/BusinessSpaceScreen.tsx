@@ -5,7 +5,7 @@ import {WANTISS_LANGUAGES,wantissLocale} from '../../lib/locales';
 import {goodiesBusinessNotificationTarget,goodiesNotificationWorkspace} from '../../features/Goodies/notifications';
 import {resolveGoodiesVendorLabel} from './BusinessSpaceGoodiesLabels';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, AppState, BackHandler, Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme, useWindowDimensions } from 'react-native';
+import { Alert, Animated, AppState, BackHandler, Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Svg, { Circle, G, Line, Polyline, Rect, SvgXml, Text as SvgText } from 'react-native-svg';
@@ -27,6 +27,7 @@ import { FeaturePage, FeaturesPanel, OrdersPanel, ListingsPanel, PayoutsPanel } 
 import { MessagesPage, ConversationPage, NotificationsPage, SearchPage, SearchHandle } from "./BusinessSpaceCommunicationScreens";
 import { PromotionsPage, RegistrationPage, AuditPage, HelpPage, SecurityPage, BusinessInfoPage } from "./BusinessSpaceAccountScreens";
 import { SheetHost } from "./BusinessSpaceSheets";
+import { BusinessSpaceOnboarding } from './BusinessSpaceApplication';
 
 /* ---------- notifications handler (foreground) ---------- */
 Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }) });
@@ -69,19 +70,20 @@ export default function BusinessSpaceScreen({ onSignOut, onSwitchToBuyer, onOpen
 /** Loads the signed-in user and their businesses, then hands over to the workspace. */
 function Gate({ dark, setDark, onSignOut, onBuyer, onWallet,initialGoodiesNotification,onGoodiesNotificationHandled,onGoodiesWorkspaceActive }: any) {
   const t = useTheme(), ins = useSafeAreaInsets();
-  const [user, setUser] = useState<{ id: string; email: string; name: string } | null>(null), [uerr, setUerr] = useState<string | null>(null), [tick, setTick] = useState(0);
+  const [user, setUser] = useState<{ id: string; email: string; name: string; businessName: string } | null>(null), [uerr, setUerr] = useState<string | null>(null), [tick, setTick] = useState(0);
   useEffect(() => {
     (async () => {
       try {
         const { data, error } = await withBusinessRequestTimeout(supabase.auth.getUser(), 'Loading your Business Space session');
         if (error || !data.user) throw error ?? new Error('Your session has expired. Please sign in again.');
         const p = await withBusinessRequestTimeout(supabase.from('profiles').select('full_name').eq('id', data.user.id).maybeSingle(), 'Loading your profile');
-        setUser({ id: data.user.id, email: data.user.email ?? '', name: p.data?.full_name ?? (data.user.user_metadata as any)?.full_name ?? (data.user.email ?? '').split('@')[0] });
+        const businessName = data.user.user_metadata?.business_name;
+        setUser({ id: data.user.id, email: data.user.email ?? '', name: p.data?.full_name ?? data.user.user_metadata?.full_name ?? (data.user.email ?? '').split('@')[0], businessName: typeof businessName === 'string' ? businessName : '' });
       } catch (e) { setUerr(errText(e)); }
     })();
   }, []);
   const mem = useQ(async () => {
-    // An unread membership list cannot authorize first-workspace creation.
+    // Only a completed access check can select onboarding or the workspace.
     if (!user) return null;
     const rows = await withBusinessRequestTimeout(q<any[]>(supabase.from('business_members').select(`role,businesses(${BIZ_COLS})`).eq('user_id', user.id)), 'Loading your businesses');
     return rows.filter(r => r.businesses).map(r => ({ ...r.businesses, role: r.role })) as Biz[];
@@ -91,34 +93,8 @@ function Gate({ dark, setDark, onSignOut, onBuyer, onWallet,initialGoodiesNotifi
   if (user && mem.e) return <View style={{ flex: 1, backgroundColor: t.bg, padding: 24, paddingTop: ins.top + 40 }}><ErrBox e={mem.e} retry={mem.reload} /></View>;
   const list = mem.d;
   if (!user || !list) return <View style={{ flex: 1, backgroundColor: t.bg, padding: 16, paddingTop: ins.top + 20, gap: 12 }}><Skel h={56} /><Skel h={90} /><Skel h={300} /></View>;
-  if (!list.length) return <FirstBusiness user={user} onCreated={reloadBiz} onBuyer={onBuyer} />;
+  if (!list.length) return <BusinessSpaceOnboarding key={user.id} userId={user.id} businessName={user.businessName} onRefreshAccess={mem.reload} onBuyer={onBuyer} onSignOut={onSignOut} />;
   return <Workspace user={user} bizList={list} reloadBiz={reloadBiz} dark={dark} setDark={setDark} onSignOut={onSignOut} onBuyer={onBuyer} onWallet={onWallet} initialGoodiesNotification={initialGoodiesNotification} onGoodiesNotificationHandled={onGoodiesNotificationHandled} onGoodiesWorkspaceActive={onGoodiesWorkspaceActive} />;
-}
-function FirstBusiness({ user, onCreated }: any) {
-  const t = useTheme(), ins = useSafeAreaInsets();
-  const [error, setError] = useState<unknown>(null), [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const name = String(user.name ?? '').trim() || String(user.email ?? '').split('@')[0] || 'My Business';
-        await withBusinessRequestTimeout(rpc('create_business', { p_name: name }), 'Creating your business workspace');
-        if (active) onCreated();
-      } catch (e) {
-        if (active) setError(e);
-      }
-    })();
-    return () => { active = false; };
-  }, [user.id, attempt, onCreated]);
-  if (error) {
-    return <View style={{ flex: 1, backgroundColor: t.bg, padding: 24, paddingTop: ins.top + 40 }}>
-      <ErrBox e={error} retry={() => { setError(null); setAttempt(x => x + 1); }} />
-    </View>;
-  }
-  return <View style={{ flex: 1, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 }}>
-    <ActivityIndicator size="large" color={t.blue} />
-    <Text style={{ color: t.mute, fontSize: 14 }}>Opening Business Space…</Text>
-  </View>;
 }
 
 /** Everything that needs an active business. */

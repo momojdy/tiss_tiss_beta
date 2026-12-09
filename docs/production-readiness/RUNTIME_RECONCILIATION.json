@@ -36,10 +36,19 @@
       "route": "vendor",
       "observedCases": ["membership-error", "owned-workspace-after-retry", "features-panel", "return-to-workspace", "confirmed-empty-workspace-created"],
       "evidence": "WP02_BUSINESS_SPACE_VERIFICATION.json",
-      "integratedCases": ["owner-retry", "fresh-business-signup"],
-      "integratedEvidence": "WP02_BUSINESS_SPACE_INTEGRATED_VERIFICATION.json",
+      "integratedCases": ["owner-retry", "fresh-business-signup", "first-workspace-approved"],
+      "integratedEvidence": "WP02_BUSINESS_SPACE_ONBOARDING_VERIFICATION.json",
       "status": "PARTIAL_WEB",
       "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md"
+    },
+    {
+      "candidateId": "WTX-BUSINESS-ONBOARDING-V-d230f428dd9e",
+      "kind": "PAGE",
+      "route": "first-workspace",
+      "integratedCases": ["fresh-business-signup", "first-workspace-approved"],
+      "integratedEvidence": "WP02_BUSINESS_SPACE_ONBOARDING_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#first-workspace-onboarding"
     },
     {
       "candidateId": "WTX-BUSINESS-TABS-V-1cc538793056",

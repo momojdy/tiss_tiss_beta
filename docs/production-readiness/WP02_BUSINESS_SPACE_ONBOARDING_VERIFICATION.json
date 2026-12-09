@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "decision": "WTX-DEC-0007",
+  "consumerBase": "5133a7894c68d494478366dec21c1baa7ca6c7ac",
+  "adminBase": "4b98b08d7c74ec2f2802e0a52b119fe130715de4",
+  "consumerBlobs": {
+    "App.tsx": "62cb9e126df0682801b52de12d8aae9ebcb86a3c",
+    "src/screens/businessSpace/BusinessSpaceApplication.tsx": "1a01318c93a210d28313919d95ed4524bf69775d",
+    "src/screens/businessSpace/BusinessSpaceScreen.tsx": "d01fa9246e3939d04a7e43b3d0fcad8a9d4af03d",
+    "src/screens/businessSpace/BusinessSpaceAccountScreens.tsx": "c190a527df34a9a0ccb0597992dbb1a55852ebe7",
+    "supabase/migrations/20261209113000_require_approval_for_first_business_workspace.sql": "3e563ca283b35c37f1fcf9a46b5da1367e0f08bf"
+  },
+  "adminApprovalDrawerBlob": "f28aae73eb6c96aed531dab8c42ccb66408798e5",
+  "postgresql": "17.6",
+  "observedAt": "2026-12-09T11:32:29.945Z",
+  "scope": "Business Space access and first-workspace approval via local GoTrue, PostgREST, PostgreSQL and Storage with synthetic accounts.",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "images": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb",
+    "storage": "supabase/storage-api:v1.89.12@sha256:4a71028f91060c8d2e86d7426faa6841947d63f4ee97f9683d058d3ec367fb6c"
+  },
+  "scenarios": [
+    {
+      "name": "Five synthetic accounts sign in through real local Supabase Auth",
+      "classification": "PASS"
+    },
+    {
+      "name": "Owned membership returns one owner row with the app’s business projection",
+      "classification": "PASS"
+    },
+    {
+      "name": "Foreign membership and business are excluded by RLS even without the app’s filter",
+      "classification": "PASS"
+    },
+    {
+      "name": "A legacy vendor without access needs approval and an existing vendor can still add a business",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business signup mode alone cannot turn empty membership into a workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Only staff approval of the reviewed application creates the first workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Anonymous sessions cannot read memberships or create businesses",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Space browser owner retry reaches the existing local workspace with zero creation calls",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fresh Business Space signup opens onboarding and starts an application without creating a workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Non-Goodies Listings opens the general panel and closes to the workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Goodies Listings and Tools Products render the same product with distinct Back targets",
+      "classification": "PASS"
+    }
+  ],
+  "storageMigrations": {
+    "ledgerRows": 80,
+    "appliedVersions": 79,
+    "latestVersion": 79
+  },
+  "migrations": [
+    "20261010101709_business_access_and_auth_hardening.sql",
+    "20261010104513_separate_account_modes.sql",
+    "20261023164527_goodies_scheduled_orders.sql",
+    "20261023171154_scheduled_order_start_minutes.sql",
+    "202610240002_business_info_fields.sql",
+    "20261025114226_persist_final_business_application_rejection.sql",
+    "20261025124925_require_verified_business_application_documents.sql",
+    "20261101073830_business_application_business_link_and_verification_state.sql",
+    "20261101074344_business_application_active_scope_per_business.sql",
+    "20261101075109_business_application_review_states.sql",
+    "20261101075247_business_application_document_state_consistency.sql",
+    "20261101160000_allow_business_application_resubmission.sql",
+    "20261101162000_prevent_final_rejection_application_bypass.sql",
+    "20261209113000_require_approval_for_first_business_workspace.sql"
+  ],
+  "migrationExcerpts": [
+    "202610100001_business_space_compatibility.sql",
+    "20261029140929_goodies_store_chat_and_schedule_canonical.sql",
+    "20261024000600_wantiss_admin_cms_security_foundation.sql",
+    "20261117155800_goodies_admin_invitation_accepted_server_side.sql"
+  ],
+  "transport": "Real local HTTP through a loopback proxy and Docker exec TCP streams; no fabricated API response.",
+  "actorRoles": [
+    "owner",
+    "foreignOwner",
+    "eligibleEmpty",
+    "businessSignup",
+    "reviewer"
+  ],
+  "businessBrowser": {
+    "viewport": "390×852",
+    "cases": [
+      {
+        "name": "owner-retry",
+        "abortedMembershipReads": 4,
+        "successfulMembershipReads": 1,
+        "workspaceCreationRequests": 0,
+        "setupProgress": "1 of 6"
+      },
+      {
+        "name": "fresh-business-signup",
+        "membershipRows": 0,
+        "workspaceCreationRequests": 0,
+        "applicationStatus": "pending"
+      },
+      {
+        "name": "first-workspace-approved",
+        "documentsUploaded": 3,
+        "applicationStatus": "approved",
+        "workspaceCreationRequests": 0,
+        "ownerWorkspacesCreated": 1
+      },
+      {
+        "name": "general-listings",
+        "returnTarget": "workspace"
+      },
+      {
+        "name": "goodies-products-alias",
+        "dockReturnTarget": "workspace",
+        "toolsReturnTarget": "Goodies tools"
+      }
+    ],
+    "screenshots": {
+      "owner-membership-retry.png": "8222c04fa7561a92f0ca2ec7bc7c4e6d6c4603c734ee4051c1d0a366be8ab30a",
+      "owner-workspace-after-retry.png": "8b915f28123915bacd4f462e61233d89d7e99ab1a2006732502d46ecbc1b8ec1",
+      "business-signup-onboarding.png": "4d20d09e3f22814c305851cf583f4213db89c9dd06a7538213a3c8a796d60bd7",
+      "business-application-pending.png": "544361170f28e3fc6f15d4755a715a10309841c0bc28f72cda075194bcd71929",
+      "business-application-approved-workspace.png": "81b53fddcbb3456429c8483b515fae244983f350d27bbb6c92f2296a07db683f",
+      "general-listings-panel.png": "978db49d0fe3713e1e67eea848ed6a67ecdb118cc51195762babf368023b0b1a",
+      "goodies-products-from-listings.png": "160bb69d714a5998d1f7f8453a0cfb4a62ce8d29cbf98927f629a28be4c7329c",
+      "goodies-products-from-tools.png": "160bb69d714a5998d1f7f8453a0cfb4a62ce8d29cbf98927f629a28be4c7329c"
+    },
+    "externalRequestsBlocked": 20
+  },
+  "classification": "PASS",
+  "regressions": {
+    "consumer": "Expo web export, lint, TypeScript, 39 focused Auth and Goodies tests, confirmed-empty fixture and paired source census",
+    "admin": "TypeScript, 17 Auth tests and seven access tests"
+  },
+  "limits": [
+    "GoTrue locally auto-confirmed synthetic accounts. Hosted email delivery and installed Android and iOS behavior were outside the run.",
+    "Applicant interactions and uploads used Chromium. An authenticated Operations reviewer used the exact Tiss Admin RPCs over local HTTP.",
+    "Full historical schema replay, paid placement, public publication and production migration activation were outside the run."
+  ]
+}

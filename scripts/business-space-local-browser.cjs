@@ -9,7 +9,7 @@ const appSupabaseOrigin = 'https://ycbirmgppwavorwudlrv.supabase.co';
 const membershipPath = '/rest/v1/business_members';
 const creationPath = '/rest/v1/rpc/create_business';
 
-module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output, base, anonKey, actors, businesses, pg, scenario, report, redact }) {
+module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output, base, anonKey, actors, businesses, pg, scenario, report, redact, storage }) {
   const backend = new URL(base);
   assert.equal(backend.origin, base);
   assert.equal(backend.protocol, 'http:');
@@ -44,7 +44,8 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output,
         const request = route.request();
         const url = new URL(request.url());
         if (url.origin === origin || url.protocol === 'data:') return route.continue();
-        if (url.origin !== appSupabaseOrigin || !/^\/(auth|rest)\/v1\//.test(url.pathname)) {
+        const localPath = /^\/(auth|rest)\/v1\//.test(url.pathname) || (storage && url.pathname.startsWith('/storage/v1/'));
+        if (url.origin !== appSupabaseOrigin || !localPath) {
           evidence.externalRequestsBlocked++;
           return route.abort();
         }
@@ -88,7 +89,7 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output,
         await page.goto(origin, { waitUntil: 'domcontentloaded' });
         await button('Sign in').waitFor({ timeout: 45000 });
         const restoreMembership = () => { disconnectMembership = false; };
-        await run({ button, text, fill, requests, screenshot, restoreMembership, label: name => page.getByLabel(name, { exact: true }) });
+        await run({ page, button, text, fill, requests, screenshot, restoreMembership, label: name => page.getByLabel(name, { exact: true }) });
         assert.deepEqual(pageErrors, []);
       } catch (error) {
         evidence.failedRequests = requests;
@@ -105,7 +106,7 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output,
       await button('Sign in').tap();
     }
 
-    const counts = () => pg('select (select count(*) from public.businesses), (select count(*) from public.business_members), (select count(*) from public.business_activity)');
+    const counts = () => pg('select (select count(*) from public.businesses) as businesses, (select count(*) from public.business_members) as members, (select count(*) from public.business_activity) as activity');
     await scenario('Business Space browser owner retry reaches the existing local workspace with zero creation calls', async () => {
       const before = counts();
       await withPage({ disconnectMembership: true }, async ({ button, text, fill, requests, screenshot, restoreMembership }) => {
@@ -131,11 +132,11 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output,
       assert.equal(counts(), before);
     });
 
-    await scenario('Fresh Business Space browser signup reaches the real creation denial and persists no workspace', async () => {
+    await scenario('Fresh Business Space signup opens onboarding and starts an application without creating a workspace', async () => {
       const before = counts();
       const email = 'census-browser-' + randomBytes(8).toString('hex') + '@example.invalid';
       const password = randomBytes(24).toString('base64url') + '!aA1';
-      await withPage({}, async ({ button, text, fill, requests, screenshot }) => {
+      await withPage({}, async ({ page, button, text, fill, requests, screenshot }) => {
         await text('Register').tap();
         await button('B&P 2P').tap();
         await fill('Full Name', 'Local Census Signup');
@@ -143,20 +144,67 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output,
         await fill('Email', email);
         await fill('Password', password);
         await button('Sign Up').tap();
-        await button('Retry').waitFor();
+        await text('Set up your business workspace').waitFor();
+        await button('Start business application').waitFor();
+        await screenshot('business-signup-onboarding');
         assert.equal(await button('Overview').count(), 0);
         const signup = requests.find(item => item.path === '/auth/v1/signup');
         assert.equal(signup?.status, 200);
         const members = requests.find(item => item.gateMembership);
         assert.equal(members?.rows, 0);
-        const attempts = requests.filter(item => item.path === creationPath);
-        assert.equal(attempts.length, 1);
-        assert.ok(requests.indexOf(members) < requests.indexOf(attempts[0]));
-        assert.equal(attempts[0].errorCode, 'P0001');
-        await screenshot('business-signup-workspace-denied');
-        evidence.cases.push({ name: 'fresh-business-signup', membershipRows: 0, workspaceCreationRequests: 1, workspaceCreationError: 'P0001' });
+        assert.ok(!requests.some(item => item.path === creationPath));
+        await fill('Business name', 'Census Approval Workspace');
+        await button('Start business application').tap();
+        await text('Application status: Pending review').waitFor();
+        await button('Refresh status').tap();
+        await text('Application status: Pending review').waitFor();
+        await button('Refresh status').click({ trial: true });
+        await screenshot('business-application-pending');
+        assert.equal(counts(), before);
+        evidence.cases.push({ name: 'fresh-business-signup', membershipRows: 0, workspaceCreationRequests: 0, applicationStatus: 'pending' });
+
+        if (storage) {
+          const applicationId = pg(`select a.id from public.business_applications a join auth.users u on a.user_id=u.id where u.email='${email}'`);
+          assert.match(applicationId, /^[0-9a-f-]{36}$/);
+          const review = async (status, note = '') => {
+            const { error } = await actors.reviewer.sdk.rpc('wantiss_admin_review_business_application', {
+              p_application_id: applicationId, p_status: status, p_review_note: note, p_final_rejection: false,
+            });
+            assert.equal(error, null, error?.message);
+          };
+          await review('needs_info', 'Please attach the three requested documents.');
+          await button('Refresh status').tap();
+          await text('Application status: More information needed').waitFor();
+          await text('Please attach the three requested documents.').waitFor();
+          const bytes = Buffer.from('%PDF-1.4\n% Synthetic browser document\n%%EOF');
+          for (const [type, remaining] of [['business-licence', 2], ['tax-id', 1], ['owner-id', 0]]) {
+            const chooser = page.waitForEvent('filechooser');
+            await page.getByRole('button', { name: 'Upload', exact: true }).first().tap();
+            await (await chooser).setFiles({ name: type + '.pdf', mimeType: 'application/pdf', buffer: bytes });
+            await page.getByText(new RegExp(type + '\\.pdf$')).waitFor();
+            assert.equal(await button('Upload').count(), remaining);
+          }
+          await button('Resubmit application').tap();
+          await text('Application status: Pending review').waitFor();
+          assert.equal(counts(), before);
+          const docs = await actors.reviewer.sdk.from('business_application_documents').select('id,status').eq('application_id', applicationId);
+          assert.equal(docs.error, null, docs.error?.message);
+          assert.equal(docs.data.length, 3);
+          for (const doc of docs.data) {
+            assert.equal(doc.status, 'pending');
+            const { error } = await actors.reviewer.sdk.rpc('wantiss_admin_set_application_document_status', { p_document_id: doc.id, p_status: 'verified' });
+            assert.equal(error, null, error?.message);
+          }
+          await review('approved');
+          await button('Refresh status').tap();
+          await button('Overview').waitFor();
+          await text('Census Approval Workspace').waitFor();
+          assert.ok(!requests.some(item => item.path === creationPath));
+          assert.deepEqual(counts().split('|').map(Number), before.split('|').map(Number).map((n, i) => n + (i < 2 ? 1 : 0)));
+          await screenshot('business-application-approved-workspace');
+          evidence.cases.push({ name: 'first-workspace-approved', documentsUploaded: 3, applicationStatus: 'approved', workspaceCreationRequests: 0, ownerWorkspacesCreated: 1 });
+        }
       });
-      assert.equal(counts(), before);
       assert.equal(pg(`
         select p.role, m.mode from auth.users u
         join public.profiles p on p.id = u.id

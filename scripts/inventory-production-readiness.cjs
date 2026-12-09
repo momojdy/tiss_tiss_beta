@@ -34,7 +34,7 @@ const anchors = {
     'src/screens/Bidz/BidzHomeScreen.tsx': [['bidz-tabs', 'array', 'tabs']],
     'src/screens/Habita/HabitaHomeScreen.tsx': [['habita-sheets', 'branch', 'sheet']],
     'src/features/woulib/WoulibFlow.tsx': [['woulib', 'branch', 'screen']],
-    'src/screens/businessSpace/BusinessSpaceScreen.tsx': [['business-dispatch', 'object', 'PAGES'], ['business-tabs', 'array', 'TABS']],
+    'src/screens/businessSpace/BusinessSpaceScreen.tsx': [['business-dispatch', 'object', 'PAGES'], ['business-tabs', 'array', 'TABS'], ['business-onboarding', 'mount', 'BusinessSpaceOnboarding', 'first-workspace']],
   },
   admin: {
     'src/features/admin/shell/ScreenHost.tsx': [['admin-host', 'object', 'SCREENS']],

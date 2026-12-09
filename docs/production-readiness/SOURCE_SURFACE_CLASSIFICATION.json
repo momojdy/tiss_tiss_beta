@@ -3,8 +3,8 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "244a94fb583f0ce6f8409531507127a9f02afca3c2d215c436b6cf6a1c79a345",
-    "admin": "a0ca5ae7c8c09994743fba952cedc4eb4e97a65bfaf59d4b0975c54da96cdb0d"
+    "consumer": "bb71a3a4d272f7b5bd5b96543056220b8e697f810ccb8a706708dfa3b4657309",
+    "admin": "ca4c59ad5ef50d46c03c1649cf688c904784735be053aa1d8468eecfee5b549f"
   },
   "columns": [
     "repo",
@@ -666,6 +666,7 @@
     ["consumer","src/screens/Wallet/WalletSettingsScreen.tsx","consumer","wallet","requires-surface-classification","entry-import-chain"],
     ["consumer","src/screens/businessSpace/BusinessSpaceAccountScreens.tsx","business","business-space","requires-surface-classification","entry-import-chain"],
     ["consumer","src/screens/businessSpace/BusinessSpaceActivityScreens.tsx","business","business-space","requires-surface-classification","entry-import-chain"],
+    ["consumer","src/screens/businessSpace/BusinessSpaceApplication.tsx","business","business-space","requires-surface-classification","entry-import-chain"],
     ["consumer","src/screens/businessSpace/BusinessSpaceCommunicationScreens.tsx","business","business-space","requires-surface-classification","entry-import-chain"],
     ["consumer","src/screens/businessSpace/BusinessSpaceGoodies.tsx","business","business-space","requires-surface-classification","entry-import-chain"],
     ["consumer","src/screens/businessSpace/BusinessSpaceGoodiesFeedback.tsx","business","business-space","requires-surface-classification","entry-import-chain"],

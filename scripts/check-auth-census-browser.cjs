@@ -28,7 +28,6 @@ const business = {
 };
 const json = (route, value, status = 200) => route.fulfill({status, json:value});
 let membershipReads = 0;
-let creationRequests = 0;
 const server = serveCensusExport(root);
 
 const cases = [], pageErrors = [], requests = [];
@@ -62,16 +61,11 @@ async function walk() {
       if (method === 'GET' && url.pathname === '/rest/v1/business_members') {
         membershipReads++;
         assert.equal(url.searchParams.get('user_id'), 'eq.' + merchant.id);
-        if (emptyMembership && membershipReads === 1) return json(route, []);
+        if (emptyMembership) return json(route, []);
         if (membershipReads === 1) return json(route, {message:'Workspace membership is temporarily unavailable.'}, 403);
         return json(route, [{role:'owner',businesses:business}]);
       }
-      if (emptyMembership && method === 'POST' && url.pathname === '/rest/v1/rpc/create_business') {
-        assert.equal(membershipReads, 1, 'Creation must follow the confirmed empty membership response');
-        creationRequests++;
-        assert.equal(request.postDataJSON().p_name, 'QA Owner');
-        return json(route, business.id);
-      }
+      if (emptyMembership && method === 'GET' && url.pathname === '/rest/v1/business_applications') return json(route, []);
       if (method === 'GET' && url.pathname === '/rest/v1/profiles') return json(route, [{full_name:'QA Owner'}]);
       if (method === 'GET' && url.pathname === '/rest/v1/notifications') {
         return route.fulfill({status:200,json:[],headers:{'content-range':'*/0'}});
@@ -119,11 +113,13 @@ async function walk() {
       await password.fill('synthetic-password');
       await button('Sign in').tap();
       if (emptyMembership) {
-        await text(business.name).waitFor();
-        assert.equal(membershipReads, 2);
-        assert.equal(creationRequests, 1);
+        await text('Set up your business workspace').waitFor();
+        await button('Start business application').waitFor();
+        assert.equal(membershipReads, 1);
+        assert.ok(requests.includes('/rest/v1/business_applications'));
+        assert.ok(!requests.includes('/rest/v1/rpc/create_business'));
         assert.deepEqual(pageErrors, []);
-        await record('confirmed-empty-workspace-created');
+        await record('confirmed-empty-onboarding');
         return;
       }
       await text("Couldn't load this").waitFor();

@@ -212,9 +212,8 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     if (requestedMode === 'buyer') {
       setAppMode('buyer');
     } else {
-      // Business name/application is optional: authenticated business-mode users
-      // enter Business Space directly. Access verification belongs in feature
-      // actions, not as a mandatory name-entry screen before the dashboard.
+      // A registered Business mode opens Business Space. Its access gate selects
+      // the existing workspace or the first-workspace application.
       setAppMode('vendor');
     }
     setAuthenticated(true);
@@ -607,6 +606,15 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     }
   }} onSignInPressed={async (email, password, requestedMode) => { const { error } = await withAuthRequestTimeout(supabase.auth.signInWithPassword({ email, password }), 'Signing in'); if (error) throw error; try { await routeAuthenticatedUser(requestedMode); } catch (routingError) { await supabase.auth.signOut({ scope: 'local' }); throw routingError; } }} onForgotPasswordPressed={async email => { const redirectTo = Linking.createURL('reset-password'); const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error; }} onForgotPasswordScreenPressed={() => setScreen('forgot')} onSignUpPressed={async (email, password, role, fullName, businessName) => {
     const wantsBusiness = ['vendor', 'business', 'seller', 'merchant'].includes(String(role).trim().toLowerCase());
+    const requestedMode = wantsBusiness ? 'business' : 'buyer';
+    const openRegisteredAccount = async () => {
+      if (wantsBusiness && businessName.trim()) {
+        // Account registration has already succeeded. A failed application
+        // request can be retried from Business Space after entering the account.
+        await withAuthRequestTimeout(supabase.rpc('submit_business_application', { p_business_name: businessName.trim() }), 'Saving your business application').catch(() => undefined);
+      }
+      await routeAuthenticatedUser(requestedMode);
+    };
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -622,13 +630,9 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (signInError) {
         throw new Error('This email already has a Wantiss account. Enter its existing password to register the selected mode, or sign in first.');
       }
-      const { error: modeError } = await supabase.rpc('register_my_account_mode', { p_mode: wantsBusiness ? 'business' : 'buyer' });
+      const { error: modeError } = await supabase.rpc('register_my_account_mode', { p_mode: requestedMode });
       if (modeError) throw modeError;
-      if (wantsBusiness && businessName.trim()) {
-        const { error: applicationError } = await supabase.rpc('submit_business_application', { p_business_name: businessName.trim() });
-        if (applicationError) throw applicationError;
-      }
-      await routeAuthenticatedUser(wantsBusiness ? 'business' : 'buyer');
+      await openRegisteredAccount();
       return wantsBusiness
         ? 'B&P 2P mode is now registered for your existing Wantiss account. Continue in Business Space to complete the business access steps.'
         : 'Buyer mode is now registered for your existing Wantiss account.';
@@ -641,23 +645,15 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (signInError) {
         throw new Error('This email may already have a Wantiss account. Enter its existing password to register the selected mode, or sign in first.');
       }
-      const { error: modeError } = await supabase.rpc('register_my_account_mode', { p_mode: wantsBusiness ? 'business' : 'buyer' });
+      const { error: modeError } = await supabase.rpc('register_my_account_mode', { p_mode: requestedMode });
       if (modeError) throw modeError;
-      if (wantsBusiness && businessName.trim()) {
-        const { error: applicationError } = await supabase.rpc('submit_business_application', { p_business_name: businessName.trim() });
-        if (applicationError) throw applicationError;
-      }
-      await routeAuthenticatedUser(wantsBusiness ? 'business' : 'buyer');
+      await openRegisteredAccount();
       return wantsBusiness
         ? 'B&P 2P mode is now registered for your existing Wantiss account. Continue in Business Space to complete the business access steps.'
         : 'Buyer mode is now registered for your existing Wantiss account.';
     }
     if (data.session) {
-      if (wantsBusiness && businessName.trim()) {
-        const { error: applicationError } = await supabase.rpc('submit_business_application', { p_business_name: businessName.trim() });
-        if (applicationError) throw applicationError;
-      }
-      await routeAuthenticatedUser(wantsBusiness ? 'business' : 'buyer');
+      await openRegisteredAccount();
       return wantsBusiness
         ? 'Your B&P 2P registration is ready. Continue to Business Space to complete the business access steps.'
         : 'Your Buyer registration is ready.';

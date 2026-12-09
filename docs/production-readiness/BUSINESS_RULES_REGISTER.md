@@ -17,6 +17,7 @@ The first trace indexes rules that constrain the census and subsequent testing. 
 | WTX-RULE-STAYZ | Stayz property and stay workflows are independent of Habita listing workflows. | Founder master prompt sections 03 and WP-20/29, [Stayz source entry](../../src/screens/Stayz/stayzRootNavigator.tsx). |
 | WTX-RULE-SERVICE | Services uses its scoped Messages tab and the main shared inbox through the universal Quick Menu. | Founder master prompt section 03, [Services original homepage correction](../homepage/PHASE_4_24_ORIGINAL_FEATURE_HOMES.md). WP-30 checks actual scoped and shared navigation. |
 | WTX-RULE-VENDOR | The same authorized source record is shared across Consumer, Business Space and Admin as applicable. Content editing cannot substitute for operational records or grants. | Founder master prompt sections 04 and 07. WP-04/08 maps ownership, data readers and authoring commands. |
+| WTX-RULE-BP-ONBOARDING | Free B&P 2P signup opens Business Space. An account without workspace access can submit documents and track its application. Staff approval creates its first workspace. Paid placements and ads follow their own commercial rules. | [WTX-DEC-0007](BUSINESS_DECISIONS_LOG.md) · [First-workspace browser and backend checks](WP02_BUSINESS_SPACE_ONBOARDING_VERIFICATION.json) |
 
 ## Requirements for the Business Space census
 
