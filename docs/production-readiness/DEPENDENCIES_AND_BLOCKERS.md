@@ -25,3 +25,9 @@ WP-00 recorded the source baselines, tool capabilities and current CI state. WP-
 | WTX-BASE-06 | Home gesture browser workflow times out waiting for `gesture-fixture-status` to mount. | Inspect the isolated fixture boot and logged page errors. The timeout alone does not establish a gesture defect. [Run 48240788130](https://github.com/momojdy/tiss_tiss_beta/actions/runs/48240788130) |
 
 Six of 13 push workflows on this pair failed. Seven passed, including the Goodies Android development build. A downloadable development APK is build evidence. Installed-app and signed-in cross-role visual evidence remain open.
+
+## First verification corrections
+
+WTX-BASE-01 is corrected in source and the Goodies CMS audit passed locally for 1,921 fields and 34 routes. The unread accessibility label uses the existing CMS lookup with its original English fallback. The paired Admin preview and source manifest were regenerated. The audit now includes the extracted Goodies Quick Menu renderer.
+
+WTX-BASE-04 is corrected by pinning Admin's workflow to the same immutable consumer revision used by the updated preview manifest. The local Admin Goodies suite passed against the paired source. Remote CI outcomes for these corrections still require readback. WTX-BASE-02, 03, 05 and 06 remain open.

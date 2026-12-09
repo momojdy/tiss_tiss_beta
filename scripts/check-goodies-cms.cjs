@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),ts=require('typescript');
 const {analyze,root}=require('./goodies-cms-source.cjs');
 const current=analyze();
-const files=fs.readdirSync(path.join(root,'screens')).filter(f=>f.endsWith('.tsx')).map(f=>'screens/'+f).concat(['GoodiesApp.tsx','GoodiesQuickMenu.tsx','GoodiesCourierScreen.tsx','components/ui.tsx','components/Sheets.tsx','components/Overlays.tsx','components/cards.tsx','builders/Builder.tsx']);
+const files=fs.readdirSync(path.join(root,'screens')).filter(f=>f.endsWith('.tsx')).map(f=>'screens/'+f).concat(['GoodiesApp.tsx','GoodiesQuickMenu.tsx','GoodiesCourierScreen.tsx','components/ui.tsx','components/Sheets.tsx','components/Overlays.tsx','components/GoodiesQuickMenuSurface.tsx','components/cards.tsx','builders/Builder.tsx']);
 const missing=[];
 for(const rel of files){const filename=path.join(root,rel),ast=ts.createSourceFile(filename,fs.readFileSync(filename,'utf8'),99,true);function visit(node){
  if(ts.isJsxText(node)&&/[a-zA-Z]/.test(node.text))missing.push({source:rel,line:ast.getLineAndCharacterOfPosition(node.getStart()).line+1,text:node.text});

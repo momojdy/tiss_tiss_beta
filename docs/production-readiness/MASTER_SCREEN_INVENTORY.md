@@ -2,7 +2,7 @@
 
 ## WP-02 · Static census checkpoint
 
-[Dispatch and presentation records](MASTER_SCREEN_INVENTORY.json), [source classification](SOURCE_SURFACE_CLASSIFICATION.json), and [interaction records](INTERACTION_INVENTORY.json) were generated from the paired source baselines in the [preflight register](DEPENDENCIES_AND_BLOCKERS.md). Run `node scripts/inventory-production-readiness.cjs ../tiss-admin --check` with both checkouts to verify that the snapshots match their source. Each record includes an audit candidate ID and its source location.
+[Dispatch and presentation records](MASTER_SCREEN_INVENTORY.json), [source classification](SOURCE_SURFACE_CLASSIFICATION.json), and [interaction records](INTERACTION_INVENTORY.json) were first generated from the pair in the [preflight register](DEPENDENCIES_AND_BLOCKERS.md). The JSON source digests were refreshed after the Goodies accessibility correction. The recorded candidate counts were unchanged. Run `node scripts/inventory-production-readiness.cjs ../tiss-admin --check` with both checkouts to verify that the snapshots match their source. Each record includes an audit candidate ID and its source location.
 
 | Role | Source files | Files containing JSX | Dispatch declarations | JSX overlay call sites |
 | --- | ---: | ---: | ---: | ---: |
