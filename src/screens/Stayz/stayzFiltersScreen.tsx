@@ -26,10 +26,21 @@ export const StayzFiltersScreen = () => {
   const shown = (usd: number) => String(Math.round(usd * factor));
   const [min, setMin] = useState(f.minPrice > 0 ? shown(f.minPrice) : '');
   const [max, setMax] = useState(f.maxPrice < 1000 ? shown(f.maxPrice) : '');
+  const [checkedPrices, setCheckedPrices] = useState(false);
+  const minAmount = min.trim() ? Number(min) : undefined;
+  const maxAmount = max.trim() ? Number(max) : undefined;
+  const minError = minAmount !== undefined && (!Number.isFinite(minAmount) || minAmount < 0)
+    ? 'Enter a valid minimum price.'
+    : undefined;
+  const maxError = maxAmount !== undefined && (!Number.isFinite(maxAmount) || maxAmount < 0)
+    ? 'Enter a valid maximum price.'
+    : undefined;
 
   const apply = () => {
-    const lo = min ? Math.max(0, Number(min) / factor) : 0;
-    const hi = max ? Number(max) / factor : 1000;
+    setCheckedPrices(true);
+    if (minError || maxError) return;
+    const lo = minAmount === undefined ? 0 : minAmount / factor;
+    const hi = maxAmount === undefined ? 1000 : maxAmount / factor;
     setFilters({ ...f, minPrice: Math.floor(lo), maxPrice: Math.ceil(Math.max(hi, lo)) });
     nav.goBack();
   };
@@ -47,6 +58,7 @@ export const StayzFiltersScreen = () => {
               setF(defaultFilters());
               setMin('');
               setMax('');
+              setCheckedPrices(false);
             }}
           />
           <StayzButton title="Show stays" onPress={apply} style={{ flex: 2 }} />
@@ -62,10 +74,10 @@ export const StayzFiltersScreen = () => {
       <StayzSection title={`Price (${currency})`}>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <StayzTextField label="Minimum" value={min} onChangeText={setMin} keyboardType="number-pad" placeholder="0" />
+            <StayzTextField label="Minimum" accessibilityLabel="Minimum" value={min} onChangeText={setMin} keyboardType="number-pad" placeholder="0" error={checkedPrices ? minError : undefined} />
           </View>
           <View style={{ flex: 1 }}>
-            <StayzTextField label="Maximum" value={max} onChangeText={setMax} keyboardType="number-pad" placeholder="No limit" />
+            <StayzTextField label="Maximum" accessibilityLabel="Maximum" value={max} onChangeText={setMax} keyboardType="number-pad" placeholder="No limit" error={checkedPrices ? maxError : undefined} />
           </View>
         </View>
       </StayzSection>

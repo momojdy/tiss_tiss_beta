@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "consumerBase": "e74b1aedf8ea0493ed4928ab02590c23dc7cf3da",
+  "adminCommit": "65a12ba4c4781ea706b56e2b5ecccd7080f938ea",
+  "observedAt": "2026-12-09T16:59:24.434Z",
+  "viewport": "390×852",
+  "productionContacted": false,
+  "externalRequestsBlocked": 17,
+  "baseline": {
+    "finding": "Show stays accepted a nonnumeric maximum and left Filters without a field error.",
+    "screenshot": "c2c546d73f35f10fa14fb9b78945adc934fdf8411f43141ae2039ad3764ddbd4"
+  },
+  "checks": {
+    "chromium": 3,
+    "stayzDiscoveryTests": 5,
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "pairedSourceCensus": "PASS",
+    "webFixtureExport": "PASS"
+  },
+  "cases": [
+    "Invalid price stays in Filters and correcting the input returns to the original hotel results",
+    "A property opens from Results and returns through Results to the Stayz home",
+    "Five nested tabs select their own destinations and the Stayz home returns to the host"
+  ],
+  "screenshots": {
+    "stayz-invalid-filter": "dcf518f2d08b330fb0b4809a2476910bb43e60bf65f214d4f73975d3be20ff6c",
+    "stayz-results-restored": "c2c546d73f35f10fa14fb9b78945adc934fdf8411f43141ae2039ad3764ddbd4",
+    "stayz-property": "6edf5a67b0715d79a90dee98c73c41f205f524f2efdc0eddab5de56c331cca3c"
+  },
+  "scope": "Stayz root and nested tabs with the existing local demo API. Fixture entry, filter error and return, property return and Home exit. No booking or live-listing acceptance."
+}

@@ -51,3 +51,5 @@ Admin Branding loads its saved settings before allowing publication. The isolate
 The dedicated Goodies and Konsoliss editor links preserve their selections on return to Content Studio. The Content gate remained effective when Ecosystem-only staff followed the Goodies link. [Dedicated editor evidence](docs/production-readiness/WP02_ADMIN_DEDICATED_EDITORS_VERIFICATION.json)
 
 The marketplace preview uses separate general and cart search entries. Chromium verified their result and return states and reproduced and verified the fix for the blank picture picker. [Marketplace search evidence](docs/production-readiness/WP02_MARKETPLACE_SEARCH_VERIFICATION.json)
+
+Stayz now shows an error for an invalid price and keeps the Filters modal open. The isolated route walk covered hotel results, a property return and all five nested tabs. The local Android Admin recovery smoke passed with Maestro and ADB. [Stayz evidence](docs/production-readiness/WP02_STAYZ_ROUTES_VERIFICATION.json) · [Android evidence](docs/production-readiness/WP02_ADMIN_ANDROID_SMOKE.json)

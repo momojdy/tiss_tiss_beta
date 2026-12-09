@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "adminSource": "8101376b2ace0486ec7a2ef241dc07d43207aa62",
+  "observedAt": "2026-12-09T16:57:15.538Z",
+  "environment": {
+    "emulator": "37.3.10.0",
+    "androidApi": 35,
+    "image": "AOSP ATD x86_64 revision 1",
+    "acceleration": "Software TCG",
+    "adb": "37.0.3",
+    "expoGo": "58.0.6",
+    "maestro": "2.13.0",
+    "agentDevice": "0.21.47"
+  },
+  "flow": "tests/native/admin-signed-out-expo-go.yaml",
+  "classification": "PASS_SIGNED_OUT",
+  "assertions": [
+    "Maestro found Forgot password",
+    "Tapped Forgot password",
+    "Maestro found Send reset email",
+    "Tapped Back to sign in",
+    "Maestro found Forgot password again"
+  ],
+  "uiTreeHashes": {
+    "reset": "137269f9bd76d833eb729c21a4d4eaadde4d9c2a9c4c2dac78824418deef74bb",
+    "restoredSignIn": "91542706dc0fbbc10a5b601703e7408144503f0b12a0a8e4267b67fe6aaada24"
+  },
+  "productionContacted": false,
+  "limitation": "The disposable Admin source copy allowed a loopback-only backend URL and monitoring was disabled. Expo Go loaded the development bundle. There was no signed-in session, email delivery, production-backend access or native build signature verification. This emulator returned identical black images for the two app captures. Agent-device refused its daemon state path because the filesystem root is owned by another user."
+}
