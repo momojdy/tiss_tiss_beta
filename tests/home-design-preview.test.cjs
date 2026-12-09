@@ -3231,6 +3231,14 @@ test('WTX-TB-001/WTX-TB-002 controller uses a selected-line snapshot, restores r
  model.updateCartWorkspace(previous=>cart.setCartPurchaseKeys(previous,model.cart,[first.key]));model=host.render();
  model.openCartSearch();model=host.render();
  assert.equal(model.routes.at(-1).fromCart,true);
+ const searchRoute=model.routes.at(-1).key;
+ model.searchResults('Style');model=host.render();
+ assert.equal(model.routes.at(-1).type,'catalog');
+ assert.equal(model.routes.at(-1).fromCart,true);
+ assert.equal(model.routes.at(-1).query,'Style');
+ assert.ok(model.history.includes('Style'));
+ model.pop();model=host.render();
+ assert.equal(model.routes.at(-1).key,searchRoute);
  model.pop();model=host.render();
  assert.equal(model.routes.at(-1).key,cartRoute);
  assert.ok(model.cartWorkspace.excluded.includes(first.key));
@@ -3269,4 +3277,23 @@ test('WTX-TB-001/WTX-TB-002 cart routes, interaction surfaces and direct purchas
  assert.doesNotMatch(screen+checkout+overlays,/Design preview|Secure checkout preview|Buyer protection preview|>Preview only|Add something extra/);
  const bytes=fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'));
  assert.equal(require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),'0579994127dd7aac385bcdecfa205bb6d85e5816');
+});
+
+
+test('WTX-TB-001/WTX-TB-002 cart search and comparison sources respect recording and retain existing Home search',()=>{
+ const read=name=>fs.readFileSync(path.join(directory,name),'utf8');
+ const search=read('PreviewCartSearchScreen.tsx'),browse=read('PreviewBrowseScreens.tsx'),journey=read('HomePreviewJourney.tsx'),compare=read('PreviewCartOverlays.tsx');
+ assert.match(journey,/route\.fromCart \? <PreviewCartSearchScreen/);
+ assert.match(journey,/: <PreviewSearchScreen initialQuery=/);
+ assert.match(browse,/ListHeaderComponent=\{fromCart\?null:/);
+ for(const id of ['preview-cart-search-input','preview-cart-picture-search','preview-cart-voice-search'])assert.ok(search.includes(id),id);
+ assert.match(search,/Keyboard\.dismiss\(\);setMode\('picture'\)/);
+ assert.match(search,/onPress=\{\(\)=>submit\(product\.category\)\}/);
+ assert.match(search,/Use the microphone on your keyboard/);
+ assert.match(compare,/type CompareSource='Recently browsed'\|'Cart'\|'Saved'/);
+ assert.match(compare,/if\(source==='Cart'\)return lines\.filter\(cartAvailable\)\.map\(compareFromLine\)/);
+ assert.match(compare,/if\(source==='Saved'\)return fromIds\(savedIds\)/);
+ assert.match(compare,/return fromIds\(\[\.\.\.new Set\(recentIds\)\]\)/);
+ assert.match(compare,/setSource\(tab\);setCategory\('All'\);setCategoryPicker\(false\)/);
+ assert.doesNotMatch(search,/Design preview|>Preview only|>Demo only|sample products/);
 });
