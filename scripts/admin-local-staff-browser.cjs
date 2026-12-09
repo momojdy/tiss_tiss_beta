@@ -5,6 +5,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const serveCensusExport = require('./serve-census-export.cjs');
 const { installCmsReads, verifyContent } = require('./admin-local-content-browser.cjs');
+const { installRestrictionReads, verifyPeople } = require('./admin-local-people-browser.cjs');
 
 const appSupabaseOrigin = 'https://ycbirmgppwavorwudlrv.supabase.co';
 const foundation = '20261024000600_wantiss_admin_cms_security_foundation.sql';
@@ -67,6 +68,7 @@ function installStaffPolicies(pg) {
   `);
   installStaffReads(pg);
   installCmsReads(pg);
+  installRestrictionReads(pg);
 }
 
 async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario, report }) {
@@ -102,7 +104,7 @@ async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario,
     insert into public.wantiss_admin_refund_requests(transaction_id, target_user_id, amount, reason, created_by)
     values ('${serviceTransaction}', '${restrictedStaff.id}', 5, 'Synthetic private test', '${superAdmin.id}');
   `);
-  report.scope = 'Admin staff shell, service routes, Business Records, Operations reads, Finance navigation and Content Studio in Chromium against isolated GoTrue, PostgREST and PostgreSQL.';
+  report.scope = 'Admin staff shell, service routes, Business Records, Operations reads, Finance navigation, Content Studio and People in Chromium against isolated GoTrue, PostgREST and PostgreSQL.';
   report.staffPolicyMigrationExcerpt = foundation;
   report.ecosystemSnapshotMigrationExcerpt = dashboardMigration;
   report.operationSchemaExcerpts = [applicationMigration, documentMigration];
@@ -394,6 +396,7 @@ async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario,
     }));
 
     await verifyContent({ actors, pg, scenario, signIn });
+    await verifyPeople({ actors, pg, scenario, signIn });
   } finally {
     await browser?.close();
     server.closeAllConnections();

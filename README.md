@@ -947,3 +947,5 @@ The paired Finance and Analytics walk verified service links and the shared tran
 The paired approval walk verified that Tiss Admin opens the applicant’s signed document, records approval and opens the same workspace that becomes available in Business Space. [Programme integration](docs/production-readiness/PROGRAMME_INTEGRATION.md)
 
 An isolated Content Studio walk verified the private Settings draft, read-only preview, local editing and return navigation under real staff grants. [Content Studio evidence](docs/production-readiness/WP02_ADMIN_CONTENT_VERIFICATION.json)
+
+The Admin People walk verified distinct grants for duplicate staff names and read-only access to the selected account’s current and lifted restrictions. [People evidence](docs/production-readiness/WP02_ADMIN_PEOPLE_VERIFICATION.json)

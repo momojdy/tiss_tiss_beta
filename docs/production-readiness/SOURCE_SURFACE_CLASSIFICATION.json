@@ -4,7 +4,7 @@
   "scope": "static-source-candidates",
   "sourceDigests": {
     "consumer": "bb71a3a4d272f7b5bd5b96543056220b8e697f810ccb8a706708dfa3b4657309",
-    "admin": "c4934eb6d8d386723852eaf8c74b8c4421b8997673862a3866be32067716d1e2"
+    "admin": "6c1902e30d47a7bf6fc1ff33c2e24b6fb2ddefde20adaa6f9f6c26a788409f6d"
   },
   "columns": [
     "repo",

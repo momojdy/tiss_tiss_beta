@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "consumerBase": "685416c73b17bf6d2ade9874f9ef9d8343db713b",
+  "adminBase": "89919d065a66cc9822049e41358fd4c0b1c70671",
+  "adminCommit": "c48a04392fa2c9bf8eda23cf511fa0c1288a6c10",
+  "observedAt": "2026-12-09T16:11:55.467Z",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "viewport": "390×852",
+  "images": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb"
+  },
+  "policySources": [
+    "20261024000600_wantiss_admin_cms_security_foundation.sql",
+    "20261024112351_server_account_restrictions.sql"
+  ],
+  "baseline": {
+    "name": "Super Admin opens distinct grants for duplicate staff names from the access matrix and employee list",
+    "classification": "FAIL",
+    "observation": "The two staff routes both fetched the view grant. The selected edit grant was absent."
+  },
+  "checks": {
+    "all": 17,
+    "backend": 4,
+    "chromium": 13,
+    "adminTargetedTests": 33,
+    "adminTypecheck": "PASS",
+    "adminWebExport": "PASS",
+    "pairedSourceCensus": "PASS"
+  },
+  "scenarios": [
+    {
+      "name": "People viewer reads only their own staff records and the permitted restriction snapshot",
+      "classification": "PASS"
+    },
+    {
+      "name": "Super Admin opens distinct grants for duplicate staff names from the access matrix and employee list",
+      "classification": "PASS"
+    },
+    {
+      "name": "People viewer opens the persisted restriction from Accounts and Restrictions with read-only controls",
+      "classification": "PASS"
+    }
+  ],
+  "screenshots": {
+    "people-duplicate-staff-rows.png": "094da00dcaa265a4629fb7b81ea4f7a27481772633dd691fb4700e940d6c3334",
+    "people-staff-identity.png": "094da00dcaa265a4629fb7b81ea4f7a27481772633dd691fb4700e940d6c3334",
+    "people-restriction-account.png": "0d069e1e5ec1fe72d884e29bc6d3f3c52d0a1cebae6bf1f877ed3b5228180faa",
+    "people-viewer-restriction.png": "0d069e1e5ec1fe72d884e29bc6d3f3c52d0a1cebae6bf1f877ed3b5228180faa"
+  },
+  "scope": "Staff access matrix, employee list, permission reads, account and restriction history routes with existing read grants. No administrative action was submitted. The full access request and audit workflows and installed devices remain open."
+}

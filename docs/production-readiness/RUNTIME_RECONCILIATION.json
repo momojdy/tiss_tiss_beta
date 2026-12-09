@@ -141,6 +141,33 @@
       "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#content-studio-editor-runtime-trace"
     },
     {
+      "candidateId": "WTX-ADMIN-HOST-A-a1980e987516",
+      "kind": "PAGE",
+      "route": "people",
+      "integratedCases": ["people-staff-identity", "people-viewer-restriction"],
+      "integratedEvidence": "WP02_ADMIN_PEOPLE_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#people-staff-and-account-restrictions-runtime-trace"
+    },
+    {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-3f7db18be9a5",
+      "kind": "OVERLAY",
+      "route": "staff",
+      "integratedCases": ["people-staff-identity"],
+      "integratedEvidence": "WP02_ADMIN_PEOPLE_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#people-staff-and-account-restrictions-runtime-trace"
+    },
+    {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-c2f8ca75c10d",
+      "kind": "OVERLAY",
+      "route": "acc",
+      "integratedCases": ["people-viewer-restriction"],
+      "integratedEvidence": "WP02_ADMIN_PEOPLE_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#people-staff-and-account-restrictions-runtime-trace"
+    },
+    {
       "candidateId": "WTX-APP-MODE-V-3daefcbc0d32",
       "kind": "PAGE",
       "route": "vendor",

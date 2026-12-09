@@ -39,3 +39,5 @@ The Finance and Analytics walk covers authorized service navigation, unmapped se
 The paired approval walk uses one isolated Supabase backend. The applicant uploaded three documents in Business Space, a reviewer fetched private document bytes and approved through the Admin drawer, and both apps opened the same workspace ID. [Evidence](docs/production-readiness/WP02_PAIRED_APPROVAL_VERIFICATION.json) · [Programme integration](docs/production-readiness/PROGRAMME_INTEGRATION.md)
 
 Tiss Admin Content Studio preserves the selected page and returns to the section that opened it. Isolated Auth and CMS reads verified Content viewer and editor access with a private Settings draft. [Content Studio evidence](docs/production-readiness/WP02_ADMIN_CONTENT_VERIFICATION.json)
+
+Tiss Admin People opens staff records by account ID and displays persisted restriction history. Isolated Auth and PostgreSQL verified the two staff grants and the viewer's selected account. [People evidence](docs/production-readiness/WP02_ADMIN_PEOPLE_VERIFICATION.json)
