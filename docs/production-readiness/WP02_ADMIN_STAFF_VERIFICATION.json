@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "adminExportSource": "f9e6abf4b56787e1ebead2e8e062177741edd6e5",
+  "consumerHarnessBase": "a740826e521e12248e2048e1a728965bf9e92b1e",
+  "postgresql": "17.6",
+  "chromium": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+  "verifiedRuns": 2,
+  "observedAt": "2026-12-09T11:11:56.201Z",
+  "scope": "Admin staff shell in Chromium against isolated GoTrue, PostgREST and PostgreSQL. Optional dashboard domains and installed-device behavior are outside this check.",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "images": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb"
+  },
+  "scenarios": [
+    {
+      "name": "Restricted staff can read their own grants and use only the live Analytics grant",
+      "classification": "PASS"
+    },
+    {
+      "name": "Active Super Admin sees all shell tabs and navigates between Overview and Analytics",
+      "classification": "PASS"
+    },
+    {
+      "name": "Active restricted staff starts on Analytics and cannot see ungranted, expired or revoked tabs",
+      "classification": "PASS"
+    },
+    {
+      "name": "Suspended staff authenticates, signs out and cannot enter the shell",
+      "classification": "PASS"
+    }
+  ],
+  "migrationCount": 42,
+  "sharedCmsMigrationFiles": [],
+  "transport": "Real local HTTP through a loopback proxy and Docker exec TCP streams; no fabricated API response.",
+  "actorRoles": [
+    "superAdmin",
+    "restrictedStaff",
+    "suspendedStaff"
+  ],
+  "staffPolicyMigrationExcerpt": "20261024000600_wantiss_admin_cms_security_foundation.sql",
+  "classification": "PASS",
+  "adminBrowser": {
+    "viewport": "390×852",
+    "cases": [
+      {
+        "name": "super-admin-overview",
+        "gateResponses": [
+          "POST /auth/v1/token 200",
+          "GET /rest/v1/wantiss_admin_staff 200",
+          "GET /rest/v1/wantiss_admin_permission_grants 200"
+        ]
+      },
+      {
+        "name": "restricted-staff-analytics",
+        "gateResponses": [
+          "POST /auth/v1/token 200",
+          "GET /rest/v1/wantiss_admin_staff 200",
+          "GET /rest/v1/wantiss_admin_permission_grants 200",
+          "GET /auth/v1/user 200"
+        ]
+      },
+      {
+        "name": "suspended-staff-denial",
+        "gateResponses": [
+          "POST /auth/v1/token 200",
+          "GET /rest/v1/wantiss_admin_staff 200",
+          "POST /auth/v1/logout 204"
+        ]
+      }
+    ],
+    "screenshots": {
+      "super-admin-overview.png": "be790ba553c74b432de28a0443becc07a762e7f9e2d89bddbde089d5fa60ba46",
+      "restricted-staff-analytics.png": "cc553e9c28897ca8d17554a0832d89253e8f9cab01dc0dcaa86649796aefc9b5",
+      "suspended-staff-denial.png": "48d5c515da11ff509dd63d9fdbd43485b19c16bff44d23dba5c4ecf51da0bb7a"
+    },
+    "externalRequestsBlocked": 3
+  },
+  "limits": [
+    "Used the existing captured Goodies schema with staff RLS excerpts from the tracked foundation migration and the shared permission function from the forward invite migration.",
+    "Dashboard snapshots, account restrictions, audit reads and hosted Auth email flows are outside the tested contract.",
+    "The Admin web export used temporary React DOM and React Native Web dependencies in the local ignored node_modules. The native build and dependency manifests were unchanged."
+  ]
+}

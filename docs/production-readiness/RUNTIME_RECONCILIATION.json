@@ -4,6 +4,33 @@
   "evidenceBundle": "wantiss-wp02-runtime-evidence.zip",
   "surfaces": [
     {
+      "candidateId": "WTX-ADMIN-HOST-A-af9993211f72",
+      "kind": "PAGE",
+      "route": "overview",
+      "integratedCases": ["super-admin-overview"],
+      "integratedEvidence": "WP02_ADMIN_STAFF_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#staff-shell-runtime-trace"
+    },
+    {
+      "candidateId": "WTX-ADMIN-HOST-A-d80b1c8f18d2",
+      "kind": "PAGE",
+      "route": "analytics",
+      "integratedCases": ["super-admin-overview", "restricted-staff-analytics"],
+      "integratedEvidence": "WP02_ADMIN_STAFF_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#staff-shell-runtime-trace"
+    },
+    {
+      "candidateId": "WTX-ADMIN-AUTH-A-b81773d3b735",
+      "kind": "PAGE",
+      "route": "blocked",
+      "integratedCases": ["suspended-staff-denial"],
+      "integratedEvidence": "WP02_ADMIN_STAFF_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#staff-shell-runtime-trace"
+    },
+    {
       "candidateId": "WTX-APP-MODE-V-3daefcbc0d32",
       "kind": "PAGE",
       "route": "vendor",

@@ -7,10 +7,13 @@ const root=path.resolve(__dirname,'..'),args=process.argv.slice(2),value=flag=>a
 const useStorage=args.includes('--storage');
 const useStripe=args.includes('--stripe-sandbox');
 const businessSpaceOnly=args.includes('--business-space-only');
+const adminBrowser=args.includes('--admin-browser-root');
+assert.ok(!adminBrowser || (!businessSpaceOnly && !useStorage && !useStripe && !args.includes('--deno-bin') && !args.includes('--browser-root')),
+ 'Admin staff verification runs separately from Consumer, Storage, and payment cases.');
 assert.ok(!businessSpaceOnly || (!useStorage && !useStripe && !args.includes('--deno-bin')),
  'Business Space verification uses Auth, PostgREST and PostgreSQL without unrelated service fixtures.');
-assert.ok(!args.includes('--browser-evidence') || (businessSpaceOnly && args.includes('--browser-root')),
- 'Use --browser-evidence with the Business Space browser check.');
+assert.ok(!args.includes('--browser-evidence') || adminBrowser || (businessSpaceOnly && args.includes('--browser-root')),
+ 'Use --browser-evidence with the Business Space or Admin browser check.');
 assert.ok(!useStripe||args.includes('--deno-bin'),'Stripe sandbox checks require the real local Edge runtime.');
 assert.ok(args.includes('--native-bin'),'Provide the existing local PostgreSQL 17.6 native bin directory.');
 assert.ok(!args.some(arg=>/^(?:postgres(?:ql)?|https?):\/\//i.test(arg)),'Hosted URLs are not accepted.');
@@ -108,6 +111,7 @@ async function main(){
  await authStarted(auth);
  const useCms=args.includes('--deno-bin');
  const businessSpace=businessSpaceOnly?require('./business-space-local-memberships.cjs'):null;
+ const adminStaff=adminBrowser?require('./admin-local-staff-browser.cjs'):null;
  const target=businessSpace?businessSpace.buildSchema({browser:args.includes('--browser-root')}):buildSchema({reaudit:true,managedAuth:true,managedStorage:useStorage,cmsLifecycle:useCms});
  const file=path.join(state,'bootstrap.sql');
  let storage;
@@ -128,6 +132,7 @@ async function main(){
  fs.writeFileSync(file,target.bootstrap,{mode:0o600});
  execFileSync(process.execPath,[path.join(__dirname,'goodies-postgres-client.cjs'),'-h',socket,'-U','postgres','-d','postgres','-f',file],{env,encoding:'utf8',stdio:['ignore','pipe','pipe'],maxBuffer:8*1024*1024});
  pg("do $$begin if not exists(select 1 from pg_roles where rolname='authenticator') then create role authenticator noinherit login;end if;end $$;grant anon,authenticated,service_role to authenticator;");
+ if(adminStaff) adminStaff.installStaffPolicies(pg);
  if(businessSpace){
   report.scope='Business Space membership and workspace creation via real local GoTrue, PostgREST and PostgreSQL with synthetic accounts.';
   report.migrations=target.migrations;
@@ -144,7 +149,7 @@ async function main(){
  }
  const {createClient}=require('@supabase/supabase-js'),client=key=>createClient(base,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const admin=client(serviceKey),anonymous=client(anonKey),actors={};
- const roles=businessSpace?['owner','foreignOwner','eligibleEmpty','businessSignup']:['customer','otherCustomer','vendor','otherVendor','vendorStaff','otherVendorStaff','courier','otherCourier','superAdmin','restrictedStaff'];
+ const roles=adminStaff?['superAdmin','restrictedStaff','suspendedStaff']:businessSpace?['owner','foreignOwner','eligibleEmpty','businessSignup']:['customer','otherCustomer','vendor','otherVendor','vendorStaff','otherVendorStaff','courier','otherCourier','superAdmin','restrictedStaff'];
  for(const role of roles){
   const email=role.toLowerCase()+'-'+suffix+'@example.invalid',password=crypto.randomBytes(24).toString('base64url')+'!aA1';
   const signup=businessSpace?{signup_mode:'business'}:undefined;
@@ -159,6 +164,11 @@ async function main(){
   privateValues.push(password,signed.data.session.access_token,signed.data.session.refresh_token);
  }
  report.actorRoles=Object.keys(actors);
+ if(adminStaff){
+  const output=args.includes('--browser-evidence')?value('--browser-evidence'):path.join(state,'admin-browser-evidence');
+  await adminStaff.verify({exportRoot:value('--admin-browser-root'),output,base,anonKey,actors,pg,scenario,report});
+  return;
+ }
  if(businessSpace){
   await scenario('Four synthetic accounts sign in through real local Supabase Auth',async()=>assert.equal(new Set(Object.values(actors).map(actor=>actor.id)).size,4));
   const businesses=await businessSpace.verifyMemberships({actors,anonymous,pg,scenario,report});
