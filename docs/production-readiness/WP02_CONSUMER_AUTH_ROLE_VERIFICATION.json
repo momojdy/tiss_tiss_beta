@@ -1,0 +1,18 @@
+{
+  "scope": "Existing isolated reports recovered from the Cloud workspace on 2026-12-09",
+  "publicAuth": {
+    "classification": "PASS",
+    "environment": "Chromium at 390 by 852 with intercepted synthetic Auth responses",
+    "cases": ["buyer-sign-in", "buyer-sign-in-invalid", "buyer-sign-in-rejected", "buyer-registration", "business-registration-identity", "business-registration-credentials", "business-sign-in", "forgot-password", "forgot-password-acknowledgement", "forgot-password-return"],
+    "pageErrors": [],
+    "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-integrated-auth-regression/report.json",
+    "reportSha256": "cdbf9b742214728a0b692753f8c2fc0064c46697b93cb8d192c706c89131b401"
+  },
+  "courierEntry": {
+    "classification": "PASS",
+    "environment": "Full Buyer Chromium export with isolated GoTrue, PostgREST and PostgreSQL 17.6",
+    "observedAt": "2026-12-09T20:39:21.332Z",
+    "scenario": "Approved Goodies courier enters the courier screen and signs out through real local Auth",
+    "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-qr-final.json"
+  }
+}

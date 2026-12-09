@@ -240,7 +240,7 @@
       "kind": "PAGE",
       "route": "auth",
       "observedCases": ["buyer-sign-in", "buyer-sign-in-invalid", "buyer-sign-in-rejected", "buyer-registration", "business-registration-identity", "business-registration-credentials", "business-sign-in"],
-      "evidence": "auth/report.json",
+      "evidence": "WP02_CONSUMER_AUTH_ROLE_VERIFICATION.json",
       "status": "PARTIAL_WEB",
       "trace": "screens/WTX-CONSUMER-AUTH-C-b7afa87d5047.md"
     },
@@ -249,7 +249,7 @@
       "kind": "PAGE",
       "route": "forgot",
       "observedCases": ["forgot-password", "forgot-password-acknowledgement", "forgot-password-return"],
-      "evidence": "auth/report.json",
+      "evidence": "WP02_CONSUMER_AUTH_ROLE_VERIFICATION.json",
       "status": "PARTIAL_WEB",
       "trace": "screens/WTX-CONSUMER-AUTH-C-b7afa87d5047.md"
     },
@@ -258,7 +258,7 @@
       "kind": "PAGE",
       "route": "courier",
       "scenarioNames": ["Approved Goodies courier enters the courier screen and signs out through real local Auth"],
-      "evidence": "database/local-api.json",
+      "evidence": "WP02_CONSUMER_AUTH_ROLE_VERIFICATION.json",
       "status": "PARTIAL_WEB",
       "trace": "screens/WTX-CONSUMER-AUTH-C-b7afa87d5047.md"
     },
@@ -314,9 +314,8 @@
       "candidateId": "WTX-MARKETPLACE-C-d2d1942d623c",
       "kind": "PAGE",
       "route": "search/from-cart",
-      "observedCases": ["cart-selection", "cart-search", "cart-search-picture", "cart-search-voice", "cart-search-results", "cart-search-return", "cart-restored"],
-      "evidence": "cart/report.json",
-      "followupEvidence": "WP02_MARKETPLACE_SEARCH_VERIFICATION.json",
+      "observedCases": ["Empty cart search rejects blank submission and returns from no results to the same cart", "Cart picture selection opens matching catalogue results and returns through the dedicated screen", "The automatic-height dictation sheet and fixed-height address sheet remain usable"],
+      "evidence": "WP02_MARKETPLACE_SEARCH_VERIFICATION.json",
       "status": "PARTIAL_WEB",
       "trace": "screens/WTX-MARKETPLACE-C-d2d1942d623c.md"
     }

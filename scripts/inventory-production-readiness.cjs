@@ -272,15 +272,34 @@ function output(file, meta, rows) {
   } else writeFileSync(destination,data);
 }
 
+function checkRuntimeEvidence(surfaces) {
+  const runtime = JSON.parse(readFileSync(path.join(register, 'RUNTIME_RECONCILIATION.json'), 'utf8'));
+  const sourceIds = new Set(surfaces.map(([id]) => id));
+  const seen = new Set();
+  for (const record of runtime.surfaces) {
+    const {candidateId} = record;
+    if (!sourceIds.has(candidateId)) throw new Error(`Runtime source ID ${candidateId} is missing from the census.`);
+    if (seen.has(candidateId)) throw new Error(`Runtime source ID ${candidateId} has more than one record.`);
+    seen.add(candidateId);
+    for (const [field, evidence] of Object.entries(record)) {
+      if (/evidence$/i.test(field) && !/^https?:\/\//.test(evidence) && !existsSync(path.join(register, evidence))) {
+        throw new Error(`Runtime source ID ${candidateId} refers to missing evidence ${evidence}.`);
+      }
+    }
+  }
+}
+
 const c = collect(consumer,'consumer');
 const a = collect(admin,'admin');
+const surfaces = [...c.surfaces, ...a.surfaces];
 const meta = {schema:version, phase:'WP-02', scope:'static-source-candidates', sourceDigests:{consumer:c.sourceDigest,admin:a.sourceDigest}};
 const summary = {schema:version, sourceDigests:meta.sourceDigests, anchors:Object.fromEntries(Object.entries(anchors).map(([repo,values])=>[repo,Object.keys(values)])), counts:{consumer:c.counts,admin:a.counts}};
 output('MASTER_SCREEN_INVENTORY.json',{...meta, summaries:summary.counts,
-  columns:['id','repo','role','featureOrHost','kind','file','line','routeOrTag','components','selector','acceptance']},[...c.surfaces,...a.surfaces]);
+  columns:['id','repo','role','featureOrHost','kind','file','line','routeOrTag','components','selector','acceptance']},surfaces);
 output('INTERACTION_INVENTORY.json',{...meta,
   columns:['id','repo','role','feature','kind','file','line','tagOrCall','handlersOrTarget','labelProps'],
   acceptance:'NOT_AUDITED'},[...c.controls,...a.controls]);
 output('SOURCE_SURFACE_CLASSIFICATION.json',{...meta,
   columns:['repo','file','role','feature','classification','staticEntryTrace']},[...c.paths.map(x=>['consumer',...x]),...a.paths.map(x=>['admin',...x])]);
+if (checking) checkRuntimeEvidence(surfaces);
 console.log(JSON.stringify(summary,null,2));
