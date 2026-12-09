@@ -37,3 +37,5 @@ The subsequent Operations walk verified the linked application from a renamed wo
 The Finance and Analytics walk covers authorized service navigation, unmapped service labels, Finance-only staff and the shared transaction and refund drawer. The legacy refund request and financial action queue still need reconciliation in WP-14. [Evidence](docs/production-readiness/WP02_ADMIN_FINANCE_NAVIGATION_VERIFICATION.json)
 
 The paired approval walk uses one isolated Supabase backend. The applicant uploaded three documents in Business Space, a reviewer fetched private document bytes and approved through the Admin drawer, and both apps opened the same workspace ID. [Evidence](docs/production-readiness/WP02_PAIRED_APPROVAL_VERIFICATION.json) · [Programme integration](docs/production-readiness/PROGRAMME_INTEGRATION.md)
+
+Tiss Admin Content Studio preserves the selected page and returns to the section that opened it. Isolated Auth and CMS reads verified Content viewer and editor access with a private Settings draft. [Content Studio evidence](docs/production-readiness/WP02_ADMIN_CONTENT_VERIFICATION.json)

@@ -945,3 +945,5 @@ The paired Business Records and Operations walk verified that duplicate business
 The paired Finance and Analytics walk verified service links and the shared transaction and refund drawer against isolated snapshots. The drawer displays persisted request amounts. [Finance navigation evidence](docs/production-readiness/WP02_ADMIN_FINANCE_NAVIGATION_VERIFICATION.json)
 
 The paired approval walk verified that Tiss Admin opens the applicant’s signed document, records approval and opens the same workspace that becomes available in Business Space. [Programme integration](docs/production-readiness/PROGRAMME_INTEGRATION.md)
+
+An isolated Content Studio walk verified the private Settings draft, read-only preview, local editing and return navigation under real staff grants. [Content Studio evidence](docs/production-readiness/WP02_ADMIN_CONTENT_VERIFICATION.json)

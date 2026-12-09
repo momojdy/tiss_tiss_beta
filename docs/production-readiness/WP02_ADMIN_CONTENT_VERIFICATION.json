@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "consumerBase": "365ed919e82bfb2ac4d4dbcfa5ef66683cc9aa7e",
+  "adminBase": "1acc03af8f9bc59c93e606e9f9302c4d36177179",
+  "adminCommit": "89919d065a66cc9822049e41358fd4c0b1c70671",
+  "observedAt": "2026-12-09T16:04:21.931Z",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "viewport": "390×852",
+  "images": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb"
+  },
+  "cmsPolicyExcerpt": "20261024000600_wantiss_admin_cms_security_foundation.sql",
+  "baseline": {
+    "name": "Content-only viewer opens the exact Settings draft, sees preview controls and returns to the originating section",
+    "classification": "FAIL",
+    "observation": "Opening the saved version showed Home instead of the selected Settings page."
+  },
+  "checks": {
+    "all": 14,
+    "backend": 3,
+    "chromium": 11,
+    "adminTargetedTests": 33,
+    "adminTypecheck": "PASS",
+    "adminWebExport": "PASS",
+    "consumerLint": "PASS",
+    "consumerTypecheck": "PASS",
+    "pairedSourceCensus": "PASS"
+  },
+  "scenarios": [
+    {
+      "name": "Tracked CMS policies expose the private page-builder draft only to staff with Content access",
+      "classification": "PASS"
+    },
+    {
+      "name": "Content-only viewer opens the exact Settings draft, sees preview controls and returns to the originating section",
+      "classification": "PASS"
+    },
+    {
+      "name": "Content editor can edit a local Settings draft and publication remains gated by the live grant",
+      "classification": "PASS"
+    }
+  ],
+  "screenshots": {
+    "content-settings-view-only.png": "a90db1c3c37fa283105d5132c6df3ad62981c8c3daac023c98300e7fd99d0d06",
+    "content-viewer-editor-return.png": "2d4ccaf1521615cd79f4057f1c9b3288c6f2eac3c92b20dfdff4fb464ff43397",
+    "content-settings-edit-without-publish.png": "e052e693cb63ab59977759d708d3d2b907142c923c2424e237ffe53d6cf07e09",
+    "content-editor-no-publish.png": "fd6df85c9b02f453f39f7a68b01ec798804c5b932b043c6b3bdda49448138b52"
+  },
+  "scope": "Private draft reads, read-only preview, local editing, and return navigation. Persisted writes, publisher workflow, dedicated editors and installed devices remain outside these results."
+}

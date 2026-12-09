@@ -123,6 +123,24 @@
       "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#paired-first-workspace-approval"
     },
     {
+      "candidateId": "WTX-ADMIN-HOST-A-0aafea622075",
+      "kind": "PAGE",
+      "route": "content",
+      "integratedCases": ["content-viewer-editor-return"],
+      "integratedEvidence": "WP02_ADMIN_CONTENT_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#content-studio-editor-runtime-trace"
+    },
+    {
+      "candidateId": "WTX-ADMIN-HOST-A-e1cb27e6d520",
+      "kind": "PAGE",
+      "route": "editor",
+      "integratedCases": ["content-viewer-editor-return", "content-editor-no-publish"],
+      "integratedEvidence": "WP02_ADMIN_CONTENT_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#content-studio-editor-runtime-trace"
+    },
+    {
       "candidateId": "WTX-APP-MODE-V-3daefcbc0d32",
       "kind": "PAGE",
       "route": "vendor",
