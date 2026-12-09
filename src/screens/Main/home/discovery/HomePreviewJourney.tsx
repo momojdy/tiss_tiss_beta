@@ -10,6 +10,7 @@ import { PreviewStorefrontScreen } from './PreviewStorefrontScreen';
 import { PreviewCheckoutScreen } from './PreviewCommerceScreens';
 import {PreviewCartWorkspaceScreen} from './PreviewCartWorkspaceScreen';
 import {PreviewCartCheckoutScreen} from './PreviewCartCheckoutScreen';
+import {PreviewCartSearchScreen} from './PreviewCartSearchScreen';
 import {PreviewPurchasePreparation} from './PreviewPurchasePreparation';
 import { PreviewDiscoveryScreen, PreviewLiveScreen, PreviewStoryScreen } from './PreviewMediaScreens';
 import {PreviewSellerChatScreen} from './PreviewSellerChatScreen';
@@ -56,12 +57,12 @@ function Scene({ route, active, model, cartHost }: { route: PreviewRoute; active
         initialFocus={route.initialFocus} actions={{...actions,onShopImpression:model.openShopImpression}} active={active} />;
       break;
     }
-    case 'search': content = <PreviewSearchScreen initialQuery={route.query} history={model.history} onSearch={model.searchResults} onBack={model.pop} fromCart={route.fromCart} />; break;
+    case 'search': content = route.fromCart ? <PreviewCartSearchScreen history={model.history} onSearch={model.searchResults} onBack={model.pop}/> : <PreviewSearchScreen initialQuery={route.query} history={model.history} onSearch={model.searchResults} onBack={model.pop} />; break;
     case 'catalog': content = route.sellerId ? <PreviewStorefrontScreen sellerId={route.sellerId} initialPane={route.shopPane} active={active} favorites={model.favorites}
       following={model.followedSellerIds.includes(route.sellerId)} onToggleFollow={() => model.toggleFollow(route.sellerId!)}
       cartCount={model.cartCount} onBack={model.pop} onProduct={model.openProduct} onToggleFavorite={model.toggleFavorite}
       onCart={model.openCart} onMessage={model.openShopChat} onExitHome={model.close} onAddToCart={model.add} selectionFor={model.selectionFor} />
-      : <PreviewCatalogScreen title={route.title} category={route.category} query={route.query} favorites={model.favorites}
+      : <PreviewCatalogScreen title={route.title} category={route.category} query={route.query} favorites={model.favorites} fromCart={route.fromCart}
       onProduct={model.compareOffers} onToggleFavorite={model.toggleFavorite} onBack={model.pop} />; break;
     case 'cart': content = <PreviewCartWorkspaceScreen model={model} host={cartHost}/>; break;
     case 'purchase': {
