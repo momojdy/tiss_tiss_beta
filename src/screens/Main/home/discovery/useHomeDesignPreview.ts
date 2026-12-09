@@ -122,8 +122,8 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     const trimmed = query.trim().slice(0, 120);
     if (!trimmed) return;
     setHistory(previous => rememberPreviewQuery(previous, trimmed));
-    push({ type: 'catalog', title: `Results for “${trimmed}”`, query: trimmed });
-  }, [push]);
+    push({ type: 'catalog', title: `Results for “${trimmed}”`, query: trimmed, ...(routes.some((route,index)=>index===routes.length-1&&route.type==='search'&&route.fromCart)?{fromCart:true}:{}) });
+  }, [push,routes]);
   const category = useCallback((name: string) => { push({ type: 'catalog', title: name === 'All' ? 'Selected for you' : name, category: name }); }, [push]);
   const openLive = useCallback((productId: string) => { if (getPreviewProduct(productId)?.live) push({ type: 'live', productId }); }, [push]);
   const openCart = useCallback(() => { push({ type: 'cart' }); }, [push]);
