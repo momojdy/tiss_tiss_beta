@@ -1,0 +1,16 @@
+{
+  "classification": "PASS",
+  "observedAt": "2026-12-09T19:57:58.195Z",
+  "consumerSourceBase": "29c687f6",
+  "case": "buyer-order-notification-return",
+  "environment": "Full Buyer Chromium export against isolated GoTrue, PostgREST and PostgreSQL 17.6 with fixture own-row notification policies",
+  "baseline": "After a successful read-status update, the embedded My Activity notification sent the Buyer to a notification list instead of Goodies Order History.",
+  "observed": ["Buyer Home opens My Activity", "Notifications shows the owned alert and hides the foreign alert", "Tapping the owned alert marks it read in PostgreSQL", "The alert opens Goodies Order History", "Back restores the Notifications tab in My Activity", "My Activity Back restores Buyer Home"],
+  "scenariosPassed": 55,
+  "focusedTestsPassed": 36,
+  "productionContacted": false,
+  "screenshot": {"file": "buyer-notification-return-entry.png", "sha256": "6c345d027ca1e5fc7d8068ed6997fb2544f69d61eac3b6692d3a7469f3d60f66"},
+  "screenshotWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-inbox-final-cases/buyer-notification-return-entry.png",
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-inbox-verified-pass-transport.json",
+  "limitation": "This evidence covers the embedded Buyer notification entry. Push delivery, installed routes, and other notification destinations require their own checks."
+}

@@ -72,7 +72,8 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
     if(p.request.method==='OPTIONS')response=new Response(null,{status:204});
     else response=await discovery?.respond({url:u,method:p.request.method,headers,body:p.request.postData})??await fetch(base+u.pathname+u.search,{method:p.request.method,headers,...(['GET','HEAD'].includes(p.request.method)?{}:{body:p.request.postData}),redirect:'error',signal:AbortSignal.timeout(15000)});
     if(response.status>=400)evidence.failedBackendRequests.push({method:p.request.method,path:u.pathname,status:response.status});
-    const bytes=Buffer.from(await response.arrayBuffer()),responseHeaders=[...response.headers].filter(([k])=>!['content-encoding','content-length','access-control-allow-origin','access-control-allow-headers'].includes(k)).map(([name,value])=>({name,value}));
+    const bytes=Buffer.from(await response.arrayBuffer()),responseHeaders=[...response.headers].filter(([k])=>!['content-encoding','content-length','access-control-allow-origin','access-control-allow-headers','access-control-allow-methods'].includes(k)).map(([name,value])=>({name,value}));
+    if(p.request.method==='OPTIONS')responseHeaders.push({name:'access-control-allow-methods',value:'GET, HEAD, POST, PATCH, OPTIONS'});
     responseHeaders.push({name:'access-control-allow-origin',value:origin},{name:'access-control-allow-headers',value:'authorization,apikey,content-type,x-client-info,x-supabase-api-version,prefer,range,accept-profile,content-profile'});
     await cdp('Fetch.fulfillRequest',{requestId:p.requestId,responseCode:response.status,responseHeaders,body:bytes.toString('base64')},m.sessionId);
    })().catch(error=>{evidence.browserErrors.push(redact('Local request transport: '+error.message).slice(0,500));void cdp('Fetch.failRequest',{requestId:m.params.requestId,errorReason:'Failed'},m.sessionId).catch(()=>{});});
@@ -343,6 +344,44 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
     evidence.screens.push({name:'Goodies rejected discovery route',classification:'PASS',verified:['fresh resolution denial','product details stay closed','return to Buyer Home']});
    });
   }
+  await scenario('Buyer My Activity opens an owned Goodies alert and returns to Notifications',async()=>{
+   const {customer,otherCustomer}=actors;
+   const title='Synthetic Buyer order notification';
+   const foreignTitle='Synthetic foreign order notification';
+   pg(`alter table public.notifications enable row level security;
+       grant select, update on public.notifications to authenticated;
+       create policy local_notification_read_own on public.notifications for select to authenticated using (user_id = auth.uid());
+       create policy local_notification_update_own on public.notifications for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+       insert into public.notifications(user_id,title,read,feature_name,notification_type,destination) values
+         ('${customer.id}', '${title}', false, 'goodies', 'general', 'goodies/orders'),
+         ('${otherCustomer.id}', '${foreignTitle}', false, 'goodies', 'general', 'goodies/orders');`);
+   const target=await customer.sdk.from('notifications').select('id,read').eq('title',title).single();
+   assert.equal(target.error,null);
+   assert.equal(target.data.read,false);
+   const foreign=await otherCustomer.sdk.from('notifications').select('id').eq('title',title);
+   assert.equal(foreign.error,null);
+   assert.deepEqual(foreign.data,[]);
+   const carousel=selector('home-category-carousel');
+   await press('Messages');
+   await closed(carousel);
+   await wait(async()=>(await text()).includes('My Activity'),'My Activity did not open from Buyer Home');
+   const notificationTab=await evaluate(`Array.from(document.querySelectorAll('[role="tab"]')).map(tab=>tab.innerText.trim()).find(label=>label.startsWith('Notifications'))`);
+   assert.ok(notificationTab);
+   await press(notificationTab);
+   await wait(async()=>(await text()).includes(title),'Expected the owned notification in My Activity');
+   assert.ok(!(await text()).includes(foreignTitle));
+   await press(title);
+   await wait(async()=>(await text()).includes('Your orders'),'Order notification did not open Goodies Order History');
+   await press('Back');
+   await wait(async()=>(await text()).includes('My Activity')&&(await text()).includes(title),'Order History did not restore the originating Notifications tab');
+   const readBack=await customer.sdk.from('notifications').select('read').eq('id',target.data.id).single();
+   assert.equal(readBack.error,null);
+   assert.equal(readBack.data.read,true);
+   await captureEntry('Buyer notification return');
+   await press('Back');
+   await opened(carousel);
+   evidence.screens.push({name:'Buyer notification return',classification:'PASS',verified:['owned alert only','read status persisted','Order History','originating Notifications tab restored']});
+  });
   evidence.classification='PASS';
  }catch(error){evidence.classification='FAIL';console.error(redact(JSON.stringify({failedBackendRequests:evidence.failedBackendRequests,browserErrors:evidence.browserErrors.slice(-12)})));throw error;}finally{
   if(connection?.readyState===WebSocket.OPEN)await Promise.race([cdp('Browser.close',{},null).catch(()=>{}),delay(1500)]);for(const p of pending.values())p.reject(Error('Browser acceptance ended'));pending.clear();connection?.close();

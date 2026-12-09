@@ -69,3 +69,5 @@ The next isolated run passed 54 checks, including the Konsoliss Sourcing+ suppor
 The Buyer discovery fixture verified that For You and search revalidate through their own route calls, open the original product in the isolated catalogue and return through Goodies Home. All 56 checks passed. [Discovery route evidence](docs/production-readiness/WP02_GOODIES_DISCOVERY_ROUTE_VERIFICATION.json)
 
 The follow-up verified the original store from a merchant card and kept product details closed when route revalidation denied access. All 58 isolated checks passed. [Discovery follow-up](docs/production-readiness/WP02_GOODIES_DISCOVERY_ROUTE_VERIFICATION.json)
+
+An owned Goodies order notification in My Activity opens Order History directly and returns to the same Notifications tab. Chromium confirmed the persisted read status and foreign notification denial against isolated PostgreSQL. [Notification route evidence](docs/production-readiness/WP02_BUYER_NOTIFICATION_ROUTE_VERIFICATION.json)

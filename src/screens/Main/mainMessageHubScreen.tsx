@@ -8,7 +8,8 @@ import NotificationsScreen from './mainNotificationsScreen';
 import type {QuickMenuAction,QuickMenuInbox} from '../../shared/quickMenu/menuContract';
 
 const MAGENTA = '#BF008E';
-export default function MessageHubScreen({ onBack, onMessagesPress, onNotificationsPress, unreadMessages, unreadNotifications, onNotificationNavigate, onOpenShop, onOpenHelpPay, onUniversalAction, onOpenGoodiesRoute, inbox }: {
+export default function MessageHubScreen({ initialTab = 'messages', onBack, onMessagesPress, onNotificationsPress, unreadMessages, unreadNotifications, onNotificationNavigate, onOpenShop, onOpenHelpPay, onUniversalAction, onOpenGoodiesRoute, inbox }: {
+  initialTab?: 'messages' | 'notifications';
   onBack: () => void;
   onMessagesPress: () => void;
   onNotificationsPress: () => void;
@@ -24,7 +25,7 @@ export default function MessageHubScreen({ onBack, onMessagesPress, onNotificati
   const palette=useFeaturePalette('general');
   const active=palette.selectedIndicator??palette.accent;
   const inactive=palette.unselectedIndicator??palette.secondary;
-  const [tab, setTab] = useState<'messages' | 'notifications'>('messages');
+  const [tab, setTab] = useState(initialTab);
   const [detailOpen,setDetailOpen] = useState(false);
   const [actions,setActions] = useState<{contacts:()=>void;search:()=>void;menu:()=>void}|null>(null);
   const receiveActions = useCallback((next:{contacts:()=>void;search:()=>void;menu:()=>void})=>setActions(next),[]);
