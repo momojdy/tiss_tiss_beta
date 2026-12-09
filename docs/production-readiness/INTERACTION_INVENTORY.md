@@ -1,0 +1,15 @@
+# Interaction inventory
+
+## WP-02 · Static census checkpoint
+
+| Role | JSX control templates | Navigation-like call sites | Gesture or lifecycle call sites |
+| --- | ---: | ---: | ---: |
+| Consumer | 2,974 | 658 | 61 |
+| Business Space | 379 | 58 | 7 |
+| Goodies courier | 10 | 0 | 2 |
+| Tiss Admin | 1,233 | 251 | 21 |
+| Total | 4,596 | 967 | 91 |
+
+The [machine-readable register](INTERACTION_INVENTORY.json) records component names, in-source label props, known callbacks and literal navigation arguments. A call site in mapped content counts as one template. The audit still needs to resolve custom and spread-prop handlers, computed destinations, fallback branches, role and state conditions, and representative repeated items.
+
+Template discovery establishes no passed interaction count. A runtime result must identify the mounted screen, triggered control or gesture, expected route or command, actual effect, and applicable error, cancellation, back, and recovery checks.

@@ -933,3 +933,7 @@ Founder approved CART-01 through CART-10 for the local design journey, based on 
 ## Addendum 01 · Feature Color Palette
 
 Tiss Admin’s Content Studio manages the protected, versioned color configuration for consumer and Business Space indicators and existing Quick Menus. The reader preserves existing feature defaults and uses the last valid publication during an offline or failed refresh. See the [production-readiness register](README_PRODUCTION_READINESS.md) for design defaults, CMS scope, verification and release gates.
+
+## Master programme starting checkpoint
+
+The [production-readiness checkpoint](README_PRODUCTION_READINESS.md#programme-checkpoint--2026-12-09) links the paired preflight, rules, and executable source census. It records six CI failures on the opening Addendum 01 commits and distinguishes source candidates from runtime acceptance.

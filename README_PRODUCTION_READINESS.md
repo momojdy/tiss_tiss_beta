@@ -17,3 +17,11 @@ The consumer implementation starts from main commit `2cc8f24bc5aa680a0a951d1b295
 | [Addendum verification](docs/production-readiness/FEATURE_PALETTE_VERIFICATION.md) | Tests, evidence, and acceptance gates |
 
 Production acceptance requires the authorized shared migration and installed-device verification of the consumer, Business Space, and Admin workflows.
+
+## Programme checkpoint · 2026-12-09
+
+- **WP-00 preflight recorded.** Both current main baselines, read-only Supabase ledger, local capabilities, and six exact-revision CI failures are recorded in the [dependency register](docs/production-readiness/DEPENDENCIES_AND_BLOCKERS.md).
+- **WP-01 requirements trace started.** The initial [rules register](docs/production-readiness/BUSINESS_RULES_REGISTER.md) and [decision log](docs/production-readiness/BUSINESS_DECISIONS_LOG.md) preserve approved boundaries and list the source evidence still needed.
+- **WP-02 census started.** The [screen inventory](docs/production-readiness/MASTER_SCREEN_INVENTORY.md) , [interaction inventory](docs/production-readiness/INTERACTION_INVENTORY.md), and [initial deferred surfaces](docs/production-readiness/MISSING_AND_DEFERRED_SURFACES.md) are executable static snapshots. Runtime and alias reconciliation are required before reporting a page total or acceptance percentage.
+
+The next runtime census slice is General authentication and account-mode dispatch, beginning at the Consumer auth mount and its Business Space, courier, and Tiss Admin counterparts.
