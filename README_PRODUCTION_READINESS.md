@@ -49,3 +49,5 @@ The audit and access walk verified persisted audit reads and both signed-in acce
 Admin Branding loads its saved settings before allowing publication. The isolated run checked the name and audit read-back, both saved image paths, and the view and edit Settings grants. [Branding evidence](docs/production-readiness/WP02_ADMIN_BRANDING_VERIFICATION.json)
 
 The dedicated Goodies and Konsoliss editor links preserve their selections on return to Content Studio. The Content gate remained effective when Ecosystem-only staff followed the Goodies link. [Dedicated editor evidence](docs/production-readiness/WP02_ADMIN_DEDICATED_EDITORS_VERIFICATION.json)
+
+The marketplace preview uses separate general and cart search entries. Chromium verified their result and return states and reproduced and verified the fix for the blank picture picker. [Marketplace search evidence](docs/production-readiness/WP02_MARKETPLACE_SEARCH_VERIFICATION.json)

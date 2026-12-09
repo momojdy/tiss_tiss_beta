@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "consumerBase": "cf2f8cb6574533f4f83529f9ce4680c1c5136c65",
+  "adminCommit": "8e1476dfc2ef9744d3b5229d11398637639a4bde",
+  "observedAt": "2026-12-09T16:51:22.379Z",
+  "viewport": "390×852",
+  "productionContacted": false,
+  "externalRequestsBlocked": 2,
+  "baseline": {
+    "finding": "The fixed-height picture sheet had a zero-height scrolling body and the actual touch click was intercepted.",
+    "screenshot": "e52b7efbac70acfb657b02bbea2ee756083888a3ffd9e6cfc06a2df55aa4d670"
+  },
+  "checks": {
+    "browserCases": 4,
+    "targetedCartTests": 18,
+    "fullPreviewSuite": {
+      "passed": 141,
+      "preExistingFailures": [
+        "Home tile supports both a primary tap and a separately accessible seller comparison action",
+        "Pinduoduo-inspired groups scroll through all six with compact Join now buttons",
+        "browse-channel search opens an empty draft and Home product colors alternate by row",
+        "design-only commercial safeguards survive removal of consumer-facing prototype labels",
+        "preview implementation has no network, persistent account storage, or commerce write dependencies",
+        "seller comparison preserves the selected merchant and never silently changes the cart price"
+      ]
+    },
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "webFixtureExport": "PASS",
+    "pairedSourceCensus": "PASS"
+  },
+  "cases": [
+    "General preview search keeps its caption, restores the typed query and returns to Home",
+    "Empty cart search rejects blank submission and returns from no results to the same cart",
+    "Cart picture selection opens matching catalogue results and returns through the dedicated screen",
+    "The automatic-height dictation sheet and fixed-height address sheet remain usable"
+  ],
+  "screenshots": {
+    "general-search-no-results": "5b28f101c2c5a872ee7d9ad61383667fb2b5802f53847efd7f93e2bd1a0fd58b",
+    "cart-search-no-results": "cf5fe0743ad016936991518ecef223de78aac1dc6cff1a61de52ec26dfed4061",
+    "cart-search-picture-results": "d38aab61664bb262d180f92a27fb6589e0b323d25bb50abfd6a0db72b851ae9b",
+    "empty-cart-restored": "03cd339d3b389ae299431bd84bfcf1b702d3b5ea354d26c0a14b96b7545106b9"
+  },
+  "scope": "Actual preview route controller and renderer in a fixture web export with local catalogue data. Device dictation, production Home search and installed-device acceptance have separate evidence."
+}

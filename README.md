@@ -957,3 +957,5 @@ The Admin audit drawer reads an authorized event from the shared backend. Signed
 The isolated Admin Branding walk verified the saved-record gate, the Super Admin publication, preserved image paths and the return to Settings. [Branding evidence](docs/production-readiness/WP02_ADMIN_BRANDING_VERIFICATION.json)
 
 The Admin Goodies and Konsoliss workspace editors now return to Content Studio with the same service selected. The isolated walk also verified the Goodies Content denial for Ecosystem-only staff. [Dedicated editor evidence](docs/production-readiness/WP02_ADMIN_DEDICATED_EDITORS_VERIFICATION.json)
+
+The marketplace preview cart picture picker now displays its catalogue choices. Four browser checks verified both search entries, picture results and return to the original cart. [Marketplace search evidence](docs/production-readiness/WP02_MARKETPLACE_SEARCH_VERIFICATION.json)

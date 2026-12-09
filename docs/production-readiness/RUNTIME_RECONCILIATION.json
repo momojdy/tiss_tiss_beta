@@ -255,11 +255,21 @@
       "trace": "screens/WTX-CONSUMER-AUTH-C-b7afa87d5047.md"
     },
     {
+      "candidateId": "WTX-MARKETPLACE-C-4cc560d60079",
+      "kind": "PAGE",
+      "route": "search",
+      "observedCases": ["general-search-no-results"],
+      "evidence": "WP02_MARKETPLACE_SEARCH_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "screens/WTX-MARKETPLACE-C-d2d1942d623c.md"
+    },
+    {
       "candidateId": "WTX-MARKETPLACE-C-d2d1942d623c",
       "kind": "PAGE",
       "route": "search/from-cart",
       "observedCases": ["cart-selection", "cart-search", "cart-search-picture", "cart-search-voice", "cart-search-results", "cart-search-return", "cart-restored"],
       "evidence": "cart/report.json",
+      "followupEvidence": "WP02_MARKETPLACE_SEARCH_VERIFICATION.json",
       "status": "PARTIAL_WEB",
       "trace": "screens/WTX-MARKETPLACE-C-d2d1942d623c.md"
     }
