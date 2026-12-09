@@ -16,4 +16,19 @@ The existing control tests execute the actual dispatcher for every registered ke
 
 The exported workspace triggered `create_business` before the authenticated membership response at `23c98c9c`. The gate now requires a membership result before starting first-workspace setup. Chromium verified five cases at 390×852 using synthetic Auth and PostgREST responses. Membership failure led to the existing retry view without creation, retry reached the owned workspace, Features opened and closed back to the workspace, and a confirmed-empty response triggered one creation request and membership read-back. [Runtime reconciliation](../RUNTIME_RECONCILIATION.json)
 
-These checks verify rendering and client requests. Real local Auth and database verification of the creation and retry paths, native back and gestures, notification-origin transitions and the remaining vendor screens are open.
+These browser checks verify rendering and client requests. Native back and gestures, notification-origin transitions and the remaining vendor screens are open.
+
+## Isolated Auth and PostgreSQL
+
+Six checks passed on GoTrue 2.197.0, PostgREST 14.18 and PostgreSQL 17.6. The owner received their row using the app's embedded business projection. RLS withheld other owners' memberships and businesses even with the client filter removed. A vendor with confirmed empty membership called `create_business` once, and read-back showed one business, owner membership and onboarding event. Fresh B&P 2P signup enabled Business mode but retained the buyer profile role, so its creation request returned `P0001` and persisted nothing. Anonymous reads and creation failed. [Backend evidence](../WP02_BUSINESS_SPACE_BACKEND_VERIFICATION.json)
+
+Run from the Consumer checkout with the pinned test tools from the existing [local API workflow](../../../.github/workflows/expo-validation.yml). Set `tools_dir` to the isolated npm prefix containing `pg@8.23.1` and `@embedded-postgres/linux-x64@17.6.0-beta.15` after hydrating PostgreSQL's symlinks.
+
+```sh
+GOODIES_TEST_PG_MODULE="$tools_dir/node_modules/pg" \
+  node scripts/test-goodies-local-api.cjs --business-space-only \
+    --native-bin "$tools_dir/node_modules/@embedded-postgres/linux-x64/native/bin" \
+    --report /tmp/wantiss-business-space-memberships.json
+```
+
+The runner uses a fresh PostgreSQL Unix socket, internal Docker network and loopback API. The five browser cases and six backend cases provide separate evidence. Browser retry against this backend, installed acceptance and the onboarding behavior for a new Business-mode account remain open.

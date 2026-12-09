@@ -6,6 +6,9 @@ const buildSchema=require('./goodies-isolated-schema.cjs');
 const root=path.resolve(__dirname,'..'),args=process.argv.slice(2),value=flag=>args[args.indexOf(flag)+1];
 const useStorage=args.includes('--storage');
 const useStripe=args.includes('--stripe-sandbox');
+const businessSpaceOnly=args.includes('--business-space-only');
+assert.ok(!businessSpaceOnly || (!useStorage && !useStripe && !args.includes('--deno-bin') && !args.includes('--browser-root')),
+ 'Business Space membership verification uses Auth, PostgREST and PostgreSQL only.');
 assert.ok(!useStripe||args.includes('--deno-bin'),'Stripe sandbox checks require the real local Edge runtime.');
 assert.ok(args.includes('--native-bin'),'Provide the existing local PostgreSQL 17.6 native bin directory.');
 assert.ok(!args.some(arg=>/^(?:postgres(?:ql)?|https?):\/\//i.test(arg)),'Hosted URLs are not accepted.');
@@ -99,9 +102,12 @@ async function main(){
  assert.equal(pg('show listen_addresses'),'');assert.equal(pg("select count(*) from pg_namespace where nspname='auth'"),'0');pg('create schema auth;');
  docker(['network','create','--internal',network]);networkCreated=true;
  assert.equal(JSON.parse(docker(['network','inspect',network]))[0].Internal,true);
- const auth=service('auth',9999,{GOTRUE_API_HOST:'0.0.0.0',GOTRUE_API_PORT:9999,API_EXTERNAL_URL:'http://localhost/auth/v1',GOTRUE_DB_DRIVER:'postgres',GOTRUE_DB_DATABASE_URL:'postgres://postgres@localhost/postgres?host=/run/goodies-db&search_path=auth',GOTRUE_SITE_URL:'http://localhost',GOTRUE_JWT_SECRET:jwtSecret,GOTRUE_JWT_ADMIN_ROLES:'service_role',GOTRUE_JWT_AUD:'authenticated',GOTRUE_JWT_EXP:3600,GOTRUE_EXTERNAL_EMAIL_ENABLED:true,GOTRUE_MAILER_AUTOCONFIRM:true,GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED:false});
+ const auth=service('auth',9999,{GOTRUE_API_HOST:'0.0.0.0',GOTRUE_API_PORT:9999,API_EXTERNAL_URL:'http://localhost/auth/v1',GOTRUE_DB_DRIVER:'postgres',GOTRUE_DB_DATABASE_URL:'postgres://postgres@localhost/postgres?host=/run/goodies-db&search_path=auth',GOTRUE_SITE_URL:'http://localhost',GOTRUE_JWT_SECRET:jwtSecret,GOTRUE_JWT_ADMIN_ROLES:'service_role',GOTRUE_JWT_AUD:'authenticated',GOTRUE_JWT_DEFAULT_GROUP_NAME:'authenticated',GOTRUE_JWT_EXP:3600,GOTRUE_EXTERNAL_EMAIL_ENABLED:true,GOTRUE_MAILER_AUTOCONFIRM:true,GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED:false});
  await authStarted(auth);
- const useCms=args.includes('--deno-bin'),target=buildSchema({reaudit:true,managedAuth:true,managedStorage:useStorage,cmsLifecycle:useCms}),file=path.join(state,'bootstrap.sql');
+ const useCms=args.includes('--deno-bin');
+ const businessSpace=businessSpaceOnly?require('./business-space-local-memberships.cjs'):null;
+ const target=businessSpace?businessSpace.buildSchema():buildSchema({reaudit:true,managedAuth:true,managedStorage:useStorage,cmsLifecycle:useCms});
+ const file=path.join(state,'bootstrap.sql');
  let storage;
  if(useStorage){
   pg(target.storagePrerequisites);fs.mkdirSync(path.join(state,'storage'),{mode:0o700});
@@ -120,8 +126,14 @@ async function main(){
  fs.writeFileSync(file,target.bootstrap,{mode:0o600});
  execFileSync(process.execPath,[path.join(__dirname,'goodies-postgres-client.cjs'),'-h',socket,'-U','postgres','-d','postgres','-f',file],{env,encoding:'utf8',stdio:['ignore','pipe','pipe'],maxBuffer:8*1024*1024});
  pg("do $$begin if not exists(select 1 from pg_roles where rolname='authenticator') then create role authenticator noinherit login;end if;end $$;grant anon,authenticated,service_role to authenticator;");
- report.migrationCount=target.files.length+2+target.upstreamFiles.length+target.forwardFiles.length;
- report.sharedCmsMigrationFiles=target.cmsBaselineFiles;
+ if(businessSpace){
+  report.scope='Business Space membership and workspace creation via real local GoTrue, PostgREST and PostgreSQL with synthetic accounts.';
+  report.migrations=target.migrations;
+  report.migrationExcerpts=target.excerpts;
+ }else{
+  report.migrationCount=target.files.length+2+target.upstreamFiles.length+target.forwardFiles.length;
+  report.sharedCmsMigrationFiles=target.cmsBaselineFiles;
+ }
  const rest=service('rest',3000,{PGRST_DB_URI:'postgres://authenticator@localhost/postgres?host=/run/goodies-db',PGRST_DB_SCHEMAS:'public',PGRST_DB_ANON_ROLE:'anon',PGRST_JWT_SECRET:jwtSecret,PGRST_SERVER_HOST:'0.0.0.0',PGRST_SERVER_PORT:3000});
  const api=await localTransport(auth,rest,storage);await ready(api,'/auth/v1/health');await ready(api,'/rest/v1/');if(storage)await ready(api,'/storage/v1/status');
  const base='http://127.0.0.1:'+api.port;
@@ -130,15 +142,26 @@ async function main(){
  }
  const {createClient}=require('@supabase/supabase-js'),client=key=>createClient(base,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const admin=client(serviceKey),anonymous=client(anonKey),actors={};
- for(const role of ['customer','otherCustomer','vendor','otherVendor','vendorStaff','otherVendorStaff','courier','otherCourier','superAdmin','restrictedStaff']){
+ const roles=businessSpace?['owner','foreignOwner','eligibleEmpty','businessSignup']:['customer','otherCustomer','vendor','otherVendor','vendorStaff','otherVendorStaff','courier','otherCourier','superAdmin','restrictedStaff'];
+ for(const role of roles){
   const email=role.toLowerCase()+'-'+suffix+'@example.invalid',password=crypto.randomBytes(24).toString('base64url')+'!aA1';
-  const created=await admin.auth.admin.createUser({email,password,email_confirm:true,role:'authenticated'});assert.equal(created.error,null,created.error?.message);
+  const signup=businessSpace?{signup_mode:'business'}:undefined;
+  const created=role==='businessSignup'
+   ?await client(anonKey).auth.signUp({email,password,options:{data:signup}})
+   :await admin.auth.admin.createUser({email,password,email_confirm:true,role:'authenticated',user_metadata:signup});
+  if(created.data?.session)privateValues.push(created.data.session.access_token,created.data.session.refresh_token);
+  assert.equal(created.error,null,created.error?.message);
   assert.equal(created.data.user.role,'authenticated');
   const sdk=client(anonKey),signed=await sdk.auth.signInWithPassword({email,password});assert.equal(signed.error,null,signed.error?.message);
   const user=await sdk.auth.getUser();assert.equal(user.error,null);assert.equal(user.data.user.id,created.data.user.id);actors[role]={id:created.data.user.id,sdk,email,password};
   privateValues.push(password,signed.data.session.access_token,signed.data.session.refresh_token);
  }
  report.actorRoles=Object.keys(actors);
+ if(businessSpace){
+  await scenario('Four synthetic accounts sign in through real local Supabase Auth',async()=>assert.equal(new Set(Object.values(actors).map(actor=>actor.id)).size,4));
+  await businessSpace.verifyMemberships({actors,anonymous,pg,scenario,report});
+  return;
+ }
  await scenario('Ten distinct role accounts sign in through real local Auth and retrieve their own account',async()=>assert.equal(new Set(Object.values(actors).map(actor=>actor.id)).size,10));
  // Scenario module uses actual signed-in SDK clients. Seed operations are confined to the fresh local socket.
  const storageProof=storage?require('./goodies-local-storage.cjs')({actors,anonymous,pg,scenario,report}):null;

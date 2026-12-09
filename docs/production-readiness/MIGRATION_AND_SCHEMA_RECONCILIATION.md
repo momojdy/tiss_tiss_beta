@@ -16,3 +16,9 @@ The Consumer and Tiss Admin client configuration refers to the same Wantiss Supa
 | Tiss Admin filenames whose numeric version also appears in the live ledger | 43 |
 
 The source baselines are recorded in the [preflight register](DEPENDENCIES_AND_BLOCKERS.md). Numeric version overlap is metadata evidence. WP-05 still needs to reconcile the deployed objects, historical alternate versions, dependency order, and rebuild and upgrade behavior against an isolated target. These counts establish neither the number of pending migrations nor the safety of concatenating and replaying both migration directories. Production migration execution is gated separately.
+
+## Business Space membership test schema
+
+The WP-02 focused run uses the later hardening migration's membership SELECT policy, which matches the tracked [schema capture](../../supabase/functions/goodies-tests/fixtures/goodies-core.sql). The fixture applies the tracked account-mode, workspace creation and projection definitions on a fresh local database, alongside the minimal profile and Auth prerequisites. [Run manifest](WP02_BUSINESS_SPACE_BACKEND_VERIFICATION.json)
+
+The initial compatibility replay stopped at the historical single-dollar quote delimiters on `handle_new_user`. With that superseded function omitted, combining the old owner-management policy with the later hardening policies produced PostgreSQL `42P17` policy recursion on `businesses`. The successful scoped run uses the later read policies and the compatibility migration's table and creation-function definitions. The broad migration chain and current hosted schema still require separate reconciliation under WP-05.
