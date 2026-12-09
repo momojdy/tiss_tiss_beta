@@ -31,6 +31,69 @@
       "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#staff-shell-runtime-trace"
     },
     {
+      "candidateId": "WTX-ADMIN-HOST-A-8e4e05c4d270",
+      "kind": "PAGE",
+      "route": "ecosystem",
+      "integratedCases": ["service-directory-aliases", "ecosystem-role-boundaries"],
+      "integratedEvidence": "WP02_ADMIN_ECOSYSTEM_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#ecosystem-and-service-workspace-runtime-trace"
+    },
+    {
+      "candidateId": "WTX-ADMIN-HOST-A-07be6e4dda41",
+      "kind": "PAGE",
+      "route": "hub",
+      "integratedCases": ["service-directory-aliases", "dedicated-workspaces"],
+      "integratedEvidence": "WP02_ADMIN_ECOSYSTEM_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#ecosystem-and-service-workspace-runtime-trace"
+    },
+    {
+      "candidateId": "WTX-ADMIN-HOST-A-5bdefa9676e0",
+      "kind": "PAGE",
+      "route": "workspace",
+      "integratedCases": ["service-directory-aliases"],
+      "integratedEvidence": "WP02_ADMIN_ECOSYSTEM_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#ecosystem-and-service-workspace-runtime-trace"
+    },
+    {
+      "candidateId": "WTX-ADMIN-HOST-A-c155657ab19a",
+      "kind": "PAGE",
+      "route": "potssy",
+      "integratedCases": ["dedicated-workspaces"],
+      "integratedEvidence": "WP02_ADMIN_ECOSYSTEM_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#ecosystem-and-service-workspace-runtime-trace"
+    },
+    {
+      "candidateId": "WTX-ADMIN-HOST-A-24e554c1bef8",
+      "kind": "PAGE",
+      "route": "goodies",
+      "integratedCases": ["dedicated-workspaces"],
+      "integratedEvidence": "WP02_ADMIN_ECOSYSTEM_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#ecosystem-and-service-workspace-runtime-trace"
+    },
+    {
+      "candidateId": "WTX-ADMIN-HOST-A-df9911cca93f",
+      "kind": "PAGE",
+      "route": "konsoliss",
+      "integratedCases": ["dedicated-workspaces", "ecosystem-role-boundaries"],
+      "integratedEvidence": "WP02_ADMIN_ECOSYSTEM_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#ecosystem-and-service-workspace-runtime-trace"
+    },
+    {
+      "candidateId": "WTX-ADMIN-HOST-A-c18cae48f4fb",
+      "kind": "PAGE",
+      "route": "finance",
+      "integratedCases": ["ecosystem-role-boundaries"],
+      "integratedEvidence": "WP02_ADMIN_ECOSYSTEM_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#ecosystem-and-service-workspace-runtime-trace"
+    },
+    {
       "candidateId": "WTX-APP-MODE-V-3daefcbc0d32",
       "kind": "PAGE",
       "route": "vendor",

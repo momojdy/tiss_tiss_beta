@@ -149,7 +149,7 @@ async function main(){
  }
  const {createClient}=require('@supabase/supabase-js'),client=key=>createClient(base,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const admin=client(serviceKey),anonymous=client(anonKey),actors={};
- const roles=adminStaff?['superAdmin','restrictedStaff','suspendedStaff']:businessSpace?['owner','foreignOwner','eligibleEmpty','businessSignup','reviewer']:['customer','otherCustomer','vendor','otherVendor','vendorStaff','otherVendorStaff','courier','otherCourier','superAdmin','restrictedStaff'];
+ const roles=adminStaff?['superAdmin','restrictedStaff','suspendedStaff','ecosystemStaff']:businessSpace?['owner','foreignOwner','eligibleEmpty','businessSignup','reviewer']:['customer','otherCustomer','vendor','otherVendor','vendorStaff','otherVendorStaff','courier','otherCourier','superAdmin','restrictedStaff'];
  for(const role of roles){
   const email=role.toLowerCase()+'-'+suffix+'@example.invalid',password=crypto.randomBytes(24).toString('base64url')+'!aA1';
   const signup=businessSpace?{signup_mode:'business'}:undefined;

@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "adminBase": "b580f1d7877303965bcfc2fcedc64d7ac6255f99",
+  "consumerBase": "4a5069b2c3a0eab0c5ba497f2f97f12685dfb208",
+  "adminBlobs": {
+    "src/features/admin/AdminApp.tsx": "8188dac8a799a701f244d172eb46dc1eee4dcc5e",
+    "src/features/admin/screens/ecosystem/EcosystemScreen.tsx": "8f55108f208eaacef3d8d49cf55de6fa28ebae10",
+    "src/features/admin/screens/ecosystem/ServiceHubScreen.tsx": "d3442ca55df9827c0d4d3e5f7e8fc30ea1e55517",
+    "src/features/admin/screens/workspace/ServiceWorkspaceScreen.tsx": "e0af4d2fc91226a1e69d80b9a78c0aa8f9908a65",
+    "src/features/admin/shell/Nav.tsx": "3fcb297ec42b0e482aca545bec613bac5485351c",
+    "src/features/admin/shell/ScreenHost.tsx": "ac39f6b8615781af89e72dd2efc3ed70acd4d8fa",
+    "src/features/admin/shell/SearchSheet.tsx": "7bb4ea3fff116216b30e86e7efc3642144f0800b",
+    "src/features/admin/state/access.ts": "e240451969271dd78b04f72332f2785bb6881101"
+  },
+  "postgresql": "17.6",
+  "chromium": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+  "verifiedRuns": 2,
+  "preFixBrowserResults": {
+    "globalSearch": "The search result was visible and tapped. The expected Stays hub never opened.",
+    "restrictedServiceSearch": "Ecosystem-only staff saw a Konsoliss service result.",
+    "deniedRouteRecovery": "Go to Overview left Ecosystem-only staff on No access."
+  },
+  "observedAt": "2026-12-09T14:06:24.138Z",
+  "scope": "Admin staff shell, service routes and the Ecosystem snapshot in Chromium against isolated GoTrue, PostgREST and PostgreSQL. Other snapshot domains and installed-device behavior are outside this check.",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "images": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb"
+  },
+  "scenarios": [
+    {
+      "name": "Restricted staff can read their own grants and use only the live Analytics grant",
+      "classification": "PASS"
+    },
+    {
+      "name": "Ecosystem view grants permit the actual directory snapshot and do not grant adjacent domains",
+      "classification": "PASS"
+    },
+    {
+      "name": "Active Super Admin sees all shell tabs and navigates between Overview and Analytics",
+      "classification": "PASS"
+    },
+    {
+      "name": "Active restricted staff starts on Analytics and cannot see ungranted, expired or revoked tabs",
+      "classification": "PASS"
+    },
+    {
+      "name": "Suspended staff authenticates, signs out and cannot enter the shell",
+      "classification": "PASS"
+    },
+    {
+      "name": "Ecosystem-only staff cannot find Konsoliss operations in search and can leave a denied route",
+      "classification": "PASS"
+    },
+    {
+      "name": "Grid, Table and global search open the same Stays hub, and hub and workspace return to Ecosystem",
+      "classification": "PASS"
+    },
+    {
+      "name": "Potssy, Goodies and Konsoliss modules open their dedicated workspaces",
+      "classification": "PASS"
+    }
+  ],
+  "migrationCount": 42,
+  "sharedCmsMigrationFiles": [],
+  "transport": "Real local HTTP through a loopback proxy and Docker exec TCP streams; no fabricated API response.",
+  "actorRoles": [
+    "superAdmin",
+    "restrictedStaff",
+    "suspendedStaff",
+    "ecosystemStaff"
+  ],
+  "staffPolicyMigrationExcerpt": "20261024000600_wantiss_admin_cms_security_foundation.sql",
+  "ecosystemSnapshotMigrationExcerpt": "20261101073830_business_application_business_link_and_verification_state.sql",
+  "classification": "PASS",
+  "adminBrowser": {
+    "viewport": "390×852",
+    "cases": [
+      {
+        "name": "super-admin-overview",
+        "relevantResponses": [
+          "POST /auth/v1/token 200",
+          "GET /rest/v1/wantiss_admin_staff 200",
+          "GET /rest/v1/wantiss_admin_permission_grants 200",
+          "POST /rest/v1/rpc/wantiss_admin_dashboard_snapshot ecosystem 200"
+        ]
+      },
+      {
+        "name": "restricted-staff-analytics",
+        "relevantResponses": [
+          "POST /auth/v1/token 200",
+          "GET /rest/v1/wantiss_admin_staff 200",
+          "GET /rest/v1/wantiss_admin_permission_grants 200",
+          "POST /rest/v1/rpc/wantiss_admin_dashboard_snapshot ecosystem 403",
+          "GET /auth/v1/user 200"
+        ]
+      },
+      {
+        "name": "suspended-staff-denial",
+        "relevantResponses": [
+          "POST /auth/v1/token 200",
+          "GET /rest/v1/wantiss_admin_staff 200",
+          "POST /auth/v1/logout 204"
+        ]
+      },
+      {
+        "name": "ecosystem-role-boundaries",
+        "relevantResponses": [
+          "POST /auth/v1/token 200",
+          "GET /rest/v1/wantiss_admin_staff 200",
+          "GET /rest/v1/wantiss_admin_permission_grants 200",
+          "POST /rest/v1/rpc/wantiss_admin_dashboard_snapshot ecosystem 200"
+        ]
+      },
+      {
+        "name": "service-directory-aliases",
+        "relevantResponses": [
+          "POST /auth/v1/token 200",
+          "GET /rest/v1/wantiss_admin_staff 200",
+          "GET /rest/v1/wantiss_admin_permission_grants 200",
+          "POST /rest/v1/rpc/wantiss_admin_dashboard_snapshot ecosystem 200"
+        ]
+      },
+      {
+        "name": "dedicated-workspaces",
+        "relevantResponses": [
+          "POST /auth/v1/token 200",
+          "GET /rest/v1/wantiss_admin_staff 200",
+          "GET /rest/v1/wantiss_admin_permission_grants 200",
+          "POST /rest/v1/rpc/wantiss_admin_dashboard_snapshot ecosystem 200"
+        ]
+      }
+    ],
+    "screenshots": {
+      "super-admin-overview.png": "be790ba553c74b432de28a0443becc07a762e7f9e2d89bddbde089d5fa60ba46",
+      "restricted-staff-analytics.png": "cc553e9c28897ca8d17554a0832d89253e8f9cab01dc0dcaa86649796aefc9b5",
+      "suspended-staff-denial.png": "48d5c515da11ff509dd63d9fdbd43485b19c16bff44d23dba5c4ecf51da0bb7a",
+      "ecosystem-finance-denied.png": "dc7cab8387dc6b023089931d060d3ecdea9b4974405ee4078fd986f012060426",
+      "ecosystem-role-boundaries.png": "bcb8e602fe20abd2614491278524a3cf7619e0dfbaf21425eaba2a5fbf44bf3b",
+      "stays-service-hub.png": "a0a5065a1c1c138a0b37fac88896801f95603bc54466d1241a5e590bf72d985c",
+      "stays-bookings-workspace.png": "fdc321bdbfc8b6a48cb74d7cb7309c792dad5c7e5d094c0489792198543ed6a7",
+      "stays-search-result.png": "b167a1149e98782278de99f9395c0db4dab027b679d85b9329356b61731ea55b",
+      "service-directory-aliases.png": "b651033d288fbcacb187913a59819cac6873302e94b856209014648511e9ba97",
+      "potssy-campaign-approvals.png": "8844c3190973453998563083a3fa47ba7d7abc9f803eec0fbb93a1e77e67ad51",
+      "goodies-dedicated-overview.png": "1d450844b7213cbc38bf0ea30bfef873c52400368fe984d0bef09ee001b10fa7",
+      "konsoliss-dedicated-overview.png": "e482763b3a14fb94745bc728c0c1268a447c166a88fb03590d53dbc2fc342ef5",
+      "dedicated-workspaces.png": "f60e6e5581a4138fdee7ead254f255c95f5c94af7fe55709732984ebffdf253d"
+    },
+    "externalRequestsBlocked": 6
+  },
+  "checks": [
+    "Admin TypeScript",
+    "40 Admin auth, access, Goodies navigation and Konsoliss tests",
+    "Paired source census check"
+  ],
+  "limits": [
+    "Snapshot data was a synthetic private business. Finance, Operations and other data domains were outside the populated fixture.",
+    "Dedicated workspaces are verified for routing and visible states. Service mutations, native screens and hosted deployments were outside the run."
+  ]
+}

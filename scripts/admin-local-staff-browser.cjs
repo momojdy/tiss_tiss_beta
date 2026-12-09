@@ -7,14 +7,22 @@ const serveCensusExport = require('./serve-census-export.cjs');
 
 const appSupabaseOrigin = 'https://ycbirmgppwavorwudlrv.supabase.co';
 const foundation = '20261024000600_wantiss_admin_cms_security_foundation.sql';
+const dashboardMigration = '20261101073830_business_application_business_link_and_verification_state.sql';
 const readMigration = file => fs.readFileSync(path.join(__dirname, '../supabase/migrations', file), 'utf8');
 const tabs = ['Overview', 'Operations', 'Ecosystem', 'Content', 'Finance', 'Analytics', 'People'];
+const snapshotPath = '/rest/v1/rpc/wantiss_admin_dashboard_snapshot';
+const searchPlaceholder = 'Applications, payments, services, staff, content…';
+const textAt = (page, text) => page.getByText(text, { exact: true });
+const button = (page, name) => page.getByRole('button', { name, exact: true });
+const directory = page => textAt(page, 'Ecosystem Services');
 
 function installStaffPolicies(pg) {
   const migration = readMigration(foundation);
   const policies = migration.match(/drop policy if exists wantiss_admin_staff_select[\s\S]+?(?=drop policy if exists wantiss_cms_public_published_select)/)?.[0];
   const grant = migration.match(/grant select on public\.wantiss_admin_staff, public\.wantiss_admin_permission_grants to authenticated;/)?.[0];
   assert.ok(policies && grant, 'Reconcile the Admin staff RLS excerpt with its source migration');
+  const snapshot = readMigration(dashboardMigration).match(/CREATE OR REPLACE FUNCTION public\.wantiss_admin_dashboard_snapshot\(p_domain text\)[\s\S]+?end \$function\$;/)?.[0];
+  assert.ok(snapshot, 'Reconcile the Admin dashboard RPC excerpt with its source migration');
   pg(`
     alter table public.wantiss_admin_staff enable row level security;
     alter table public.wantiss_admin_permission_grants enable row level security;
@@ -23,26 +31,33 @@ function installStaffPolicies(pg) {
     grant execute on function public.wantiss_has_permission(text,text) to authenticated;
     ${policies}
     ${grant}
+    ${snapshot}
+    revoke all on function public.wantiss_admin_dashboard_snapshot(text) from public, anon;
+    grant execute on function public.wantiss_admin_dashboard_snapshot(text) to authenticated;
   `);
 }
 
 async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario, report }) {
   assert.match(base, /^http:\/\/127\.0\.0\.1:[0-9]+$/);
-  const { superAdmin, restrictedStaff, suspendedStaff } = actors;
+  const { superAdmin, restrictedStaff, suspendedStaff, ecosystemStaff } = actors;
   for (const { id } of Object.values(actors)) assert.match(id, /^[0-9a-f-]{36}$/);
   pg(`
     insert into public.wantiss_admin_staff (user_id, display_name, role, status) values
       ('${superAdmin.id}', 'Census Super Admin', 'super_admin', 'active'),
       ('${restrictedStaff.id}', 'Census Restricted Staff', 'staff', 'active'),
-      ('${suspendedStaff.id}', 'Census Suspended Staff', 'staff', 'suspended');
+      ('${suspendedStaff.id}', 'Census Suspended Staff', 'staff', 'suspended'),
+      ('${ecosystemStaff.id}', 'Census Ecosystem Staff', 'staff', 'active');
     insert into public.wantiss_admin_permission_grants
       (staff_user_id, permission_key, access_level, expires_at, revoked_at, revoked_by, granted_by, reason) values
       ('${restrictedStaff.id}', 'analytics', 'view', null, null, null, '${superAdmin.id}', 'Local active grant'),
       ('${restrictedStaff.id}', 'finance', 'view', now() - interval '1 day', null, null, '${superAdmin.id}', 'Local expired grant'),
-      ('${restrictedStaff.id}', 'people', 'view', null, now(), '${superAdmin.id}', '${superAdmin.id}', 'Local revoked grant');
+      ('${restrictedStaff.id}', 'people', 'view', null, now(), '${superAdmin.id}', '${superAdmin.id}', 'Local revoked grant'),
+      ('${ecosystemStaff.id}', 'ecosystem', 'view', null, null, null, '${superAdmin.id}', 'Local directory view grant');
+    insert into public.businesses(name, verification) values ('Census Private Business', 'verified');
   `);
-  report.scope = 'Admin staff shell in Chromium against isolated GoTrue, PostgREST and PostgreSQL. Optional dashboard domains and installed-device behavior are outside this check.';
+  report.scope = 'Admin staff shell, service routes and the Ecosystem snapshot in Chromium against isolated GoTrue, PostgREST and PostgreSQL. Other snapshot domains and installed-device behavior are outside this check.';
   report.staffPolicyMigrationExcerpt = foundation;
+  report.ecosystemSnapshotMigrationExcerpt = dashboardMigration;
   const proof = report.adminBrowser = { viewport: '390×852', cases: [], screenshots: {}, externalRequestsBlocked: 0 };
 
   await scenario('Restricted staff can read their own grants and use only the live Analytics grant', async () => {
@@ -59,6 +74,16 @@ async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario,
     }
   });
 
+  await scenario('Ecosystem view grants permit the actual directory snapshot and do not grant adjacent domains', async () => {
+    const snapshot = (actor, domain) => actor.sdk.rpc('wantiss_admin_dashboard_snapshot', { p_domain: domain });
+    const permitted = await snapshot(ecosystemStaff, 'ecosystem');
+    assert.equal(permitted.error, null, permitted.error?.message);
+    assert.deepEqual(permitted.data.items.map(row => ({ name: row.name, live: row.is_live })), [{ name: 'Census Private Business', live: false }]);
+    for (const [actor, domain] of [[ecosystemStaff, 'finance'], [ecosystemStaff, 'operations'], [restrictedStaff, 'ecosystem']]) {
+      assert.equal((await snapshot(actor, domain)).error?.code, '42501');
+    }
+  });
+
   fs.mkdirSync(output, { recursive: true, mode: 0o700 });
   const server = serveCensusExport(exportRoot);
   let browser;
@@ -72,6 +97,7 @@ async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario,
     async function signIn(actor, name, check) {
       const context = await browser.newContext({ viewport: { width: 390, height: 852 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: 'reduce' });
       const page = await context.newPage();
+      page.setDefaultTimeout(10000);
       const requests = [], errors = [];
       page.on('pageerror', error => errors.push(error.message));
       await context.routeWebSocket('**/*', socket => socket.close());
@@ -88,25 +114,29 @@ async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario,
         for (const key of ['accept', 'content-type', 'prefer', 'range']) if (originalHeaders[key]) headers[key] = originalHeaders[key];
         const method = request.method();
         const response = await fetch(base + url.pathname + url.search, { method, headers, body: request.postDataBuffer() ?? undefined, redirect: 'error', signal: AbortSignal.timeout(12000) });
-        requests.push({ method, path: url.pathname, status: response.status });
+        const requestRecord = { method, path: url.pathname, status: response.status };
+        if (url.pathname === snapshotPath) requestRecord.domain = request.postDataJSON()?.p_domain;
+        requests.push(requestRecord);
         const replyHeaders = { 'access-control-allow-origin': origin };
         if (response.headers.has('content-type')) replyHeaders['content-type'] = response.headers.get('content-type');
         await route.fulfill({ status: response.status, headers: replyHeaders, body: Buffer.from(await response.arrayBuffer()) });
       });
+      async function capture(label) {
+        const png = label + '.png';
+        const image = await page.screenshot({ path: path.join(output, png) });
+        proof.screenshots[png] = createHash('sha256').update(image).digest('hex');
+      }
       try {
         await page.goto(origin, { waitUntil: 'domcontentloaded' });
-        const button = label => page.getByRole('button', { name: label, exact: true });
-        await button('Sign in').waitFor({ timeout: 45000 });
+        await button(page, 'Sign in').waitFor({ timeout: 45000 });
         await page.getByLabel('Work email', { exact: true }).fill(actor.email);
         await page.getByLabel('Password', { exact: true }).fill(actor.password);
-        await button('Sign in').tap();
-        await check(page, requests);
-        const png = name + '.png';
-        const image = await page.screenshot({ path: path.join(output, png) });
+        await button(page, 'Sign in').tap();
+        await check(page, requests, capture);
+        await capture(name);
         assert.ok(requests.some(request => request.path === '/auth/v1/token' && request.status === 200));
         assert.ok(requests.some(request => request.path === '/rest/v1/wantiss_admin_staff' && request.status === 200));
         assert.deepEqual(errors, []);
-        proof.screenshots[png] = createHash('sha256').update(image).digest('hex');
         proof.cases.push({ name, requests });
       } finally {
         await context.close();
@@ -134,6 +164,110 @@ async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario,
       assert.ok(requests.some(request => request.path === '/auth/v1/logout' && request.status === 204));
       assert.ok(!requests.some(request => request.path === '/rest/v1/wantiss_admin_permission_grants'));
     }));
+
+    await scenario('Ecosystem-only staff cannot find Konsoliss operations in search and can leave a denied route', () => signIn(ecosystemStaff, 'ecosystem-role-boundaries', async (page, _requests, capture) => {
+      await directory(page).waitFor({ timeout: 25000 });
+      assert.deepEqual(await page.getByRole('tab').allTextContents(), ['Ecosystem']);
+      assert.equal(await textAt(page, 'Konsoliss').count(), 0);
+      assert.equal(await button(page, '+ Propose service').count(), 0);
+      assert.equal(await button(page, 'Export').count(), 0);
+
+      await textAt(page, 'Stays').tap();
+      await textAt(page, 'Ecosystem / Stays').waitFor();
+      await textAt(page, 'Transactions matched').tap();
+      await textAt(page, 'No access').waitFor();
+      await capture('ecosystem-finance-denied');
+      await button(page, /Go to (Overview|Ecosystem)$/).tap();
+      const canRecover = await directory(page).waitFor({ timeout: 1500 }).then(() => true, () => false);
+      if (!canRecover) await page.getByRole('tab', { name: 'Ecosystem', exact: true }).tap();
+      await directory(page).waitFor();
+
+      await button(page, 'Search').tap();
+      await page.getByPlaceholder(searchPlaceholder, { exact: true }).fill('Konsoliss');
+      await textAt(page, 'Konsoliss').or(textAt(page, 'No live results for “Konsoliss”.')).waitFor();
+      const hiddenFromSearch = await textAt(page, 'Konsoliss').count() === 0;
+      assert.deepEqual({ canRecover, hiddenFromSearch }, { canRecover: true, hiddenFromSearch: true });
+      await textAt(page, 'No live results for “Konsoliss”.').waitFor();
+    }));
+
+    await scenario('Grid, Table and global search open the same Stays hub, and hub and workspace return to Ecosystem', () => signIn(superAdmin, 'service-directory-aliases', async (page, requests, capture) => {
+      await textAt(page, 'Platform & Overview').waitFor({ timeout: 25000 });
+      await page.getByRole('tab', { name: 'Ecosystem', exact: true }).tap();
+      await directory(page).waitFor();
+      await button(page, 'Business records · 1').waitFor();
+      assert.ok(requests.some(row => row.path === snapshotPath && row.domain === 'ecosystem' && row.status === 200));
+      const staysHub = () => textAt(page, 'Ecosystem / Stays').waitFor();
+      const selectService = service => textAt(page, service).tap();
+
+      const directorySearch = page.getByLabel('Search services', { exact: true });
+      await directorySearch.fill('Stays');
+      await selectService('Stays');
+      await staysHub();
+      await capture('stays-service-hub');
+      await button(page, 'Back').tap();
+      await directory(page).waitFor();
+      assert.equal(await directorySearch.inputValue(), 'Stays');
+
+      await button(page, 'Table').tap();
+      await selectService('Stays');
+      await staysHub();
+      await textAt(page, 'Bookings').tap();
+      await textAt(page, 'Stays · Workspace').waitFor();
+      const search = page.getByLabel('Search bookings', { exact: true });
+      await search.fill('census');
+      await textAt(page, 'No records match this search or filter').waitFor();
+      await button(page, 'Clear').tap();
+      await textAt(page, 'No records yet for this module').waitFor();
+      await capture('stays-bookings-workspace');
+      await button(page, 'Ecosystem').tap();
+      await directory(page).waitFor();
+
+      await button(page, 'Search').tap();
+      await page.getByPlaceholder(searchPlaceholder, { exact: true }).fill('Stays');
+      const searchResult = page.getByRole('button', { name: /^Stays Hourly and overnight$/ });
+      await searchResult.waitFor();
+      await capture('stays-search-result');
+      await searchResult.tap();
+      await staysHub();
+      await button(page, 'Back').tap();
+      await directory(page).waitFor();
+      await button(page, 'Grid').tap();
+      await directorySearch.fill('');
+    }));
+
+    await scenario('Potssy, Goodies and Konsoliss modules open their dedicated workspaces', () => signIn(superAdmin, 'dedicated-workspaces', async (page, _requests, capture) => {
+      await textAt(page, 'Platform & Overview').waitFor({ timeout: 25000 });
+      await page.getByRole('tab', { name: 'Ecosystem', exact: true }).tap();
+      await directory(page).waitFor();
+      await textAt(page, 'Potssy').tap();
+      await textAt(page, 'Ecosystem / Potssy').waitFor();
+      await textAt(page, 'Campaign approvals').tap();
+      await textAt(page, 'Potssy Campaign approvals').waitFor();
+      await textAt(page, 'Production workflow unavailable').waitFor();
+      await capture('potssy-campaign-approvals');
+      await button(page, 'Ecosystem').tap();
+      await directory(page).waitFor();
+      await textAt(page, 'Goodies').tap();
+      await textAt(page, 'Ecosystem / Goodies').waitFor();
+      await button(page, 'Overview').tap();
+      await textAt(page, 'Goodies Admin').waitFor();
+      await capture('goodies-dedicated-overview');
+      await page.getByRole('tab', { name: 'Ecosystem', exact: true }).tap();
+      await directory(page).waitFor();
+
+      await button(page, 'Search').tap();
+      await page.getByPlaceholder(searchPlaceholder, { exact: true }).fill('Konsoliss');
+      await page.getByRole('button', { name: /^Konsoliss Container shipping$/ }).tap();
+      await textAt(page, 'Ecosystem / Konsoliss').waitFor();
+      await button(page, 'Overview').tap();
+      await textAt(page, 'Konsoliss Operations').waitFor();
+      await capture('konsoliss-dedicated-overview');
+      await button(page, 'Back to hub').tap();
+      await textAt(page, 'Ecosystem / Konsoliss').waitFor();
+      await button(page, 'Back').tap();
+      await directory(page).waitFor();
+    }));
+
   } finally {
     await browser?.close();
     server.closeAllConnections();

@@ -4,7 +4,7 @@
   "scope": "static-source-candidates",
   "sourceDigests": {
     "consumer": "bb71a3a4d272f7b5bd5b96543056220b8e697f810ccb8a706708dfa3b4657309",
-    "admin": "ca4c59ad5ef50d46c03c1649cf688c904784735be053aa1d8468eecfee5b549f"
+    "admin": "1f896857a9175b36e0dffe5dd89c29ff205b6d62f91118b369cfebf3d20f99d1"
   },
   "columns": [
     "id",
@@ -5613,8 +5613,8 @@
     ["WTX-ADMIN-SHELL-A-bcc9c2484dc9","admin","admin","admin-shell","control","src/features/admin/shell/HelpSheet.tsx",27,"OutlineBtn",["onPress"],[]],
     ["WTX-ADMIN-SHELL-A-bcc9c2484dc9-2","admin","admin","admin-shell","control","src/features/admin/shell/HelpSheet.tsx",39,"OutlineBtn",["onPress"],[]],
     ["WTX-ADMIN-SHELL-A-bcc9c2484dc9-3","admin","admin","admin-shell","control","src/features/admin/shell/HelpSheet.tsx",51,"OutlineBtn",["onPress"],[]],
-    ["WTX-ADMIN-SHELL-A-a01228df9649","admin","admin","admin-shell","navigation","src/features/admin/shell/Nav.tsx",35,"setScreen",null],
-    ["WTX-ADMIN-SHELL-A-a01228df9649-2","admin","admin","admin-shell","navigation","src/features/admin/shell/Nav.tsx",45,"setScreen",null],
+    ["WTX-ADMIN-SHELL-A-a01228df9649","admin","admin","admin-shell","navigation","src/features/admin/shell/Nav.tsx",37,"setScreen",null],
+    ["WTX-ADMIN-SHELL-A-a01228df9649-2","admin","admin","admin-shell","navigation","src/features/admin/shell/Nav.tsx",47,"setScreen",null],
     ["WTX-ADMIN-SHELL-A-a20ff539f499","admin","admin","admin-shell","navigation","src/features/admin/shell/NotificationsSheet.tsx",64,"go","goodiesRequests"],
     ["WTX-ADMIN-SHELL-A-ffde60d0fd0a","admin","admin","admin-shell","navigation","src/features/admin/shell/NotificationsSheet.tsx",65,"go","goodies"],
     ["WTX-ADMIN-SHELL-A-e12843167299","admin","admin","admin-shell","control","src/features/admin/shell/NotificationsSheet.tsx",69,"OutlineBtn",["onPress"],[]],
@@ -5627,9 +5627,9 @@
     ["WTX-ADMIN-SHELL-A-4808f6cb296f","admin","admin","admin-shell","navigation","src/features/admin/shell/QuickCreateSheet.tsx",138,"go","goodies"],
     ["WTX-ADMIN-SHELL-A-cf0f886fad87-4","admin","admin","admin-shell","control","src/features/admin/shell/QuickCreateSheet.tsx",139,"OutlineBtn",["onPress"],[]],
     ["WTX-ADMIN-SHELL-A-cf0f886fad87-5","admin","admin","admin-shell","control","src/features/admin/shell/QuickCreateSheet.tsx",140,"OutlineBtn",["onPress"],[]],
-    ["WTX-ADMIN-SHELL-A-8e4204f1c57a","admin","admin","admin-shell","control","src/features/admin/shell/ScreenHost.tsx",55,"OutlineBtn",["onPress"],[]],
-    ["WTX-ADMIN-SHELL-A-8e4204f1c57a-2","admin","admin","admin-shell","control","src/features/admin/shell/ScreenHost.tsx",56,"OutlineBtn",["onPress"],[]],
-    ["WTX-ADMIN-SHELL-A-fc4434191236","admin","admin","admin-shell","navigation","src/features/admin/shell/ScreenHost.tsx",56,"go","overview"],
+    ["WTX-ADMIN-SHELL-A-8e4204f1c57a","admin","admin","admin-shell","control","src/features/admin/shell/ScreenHost.tsx",56,"OutlineBtn",["onPress"],[]],
+    ["WTX-ADMIN-SHELL-A-8e4204f1c57a-2","admin","admin","admin-shell","control","src/features/admin/shell/ScreenHost.tsx",57,"OutlineBtn",["onPress"],[]],
+    ["WTX-ADMIN-SHELL-A-de412be03ea1","admin","admin","admin-shell","navigation","src/features/admin/shell/ScreenHost.tsx",57,"go",null],
     ["WTX-ADMIN-SHELL-A-b31fe1ae09be","admin","admin","admin-shell","navigation","src/features/admin/shell/SearchSheet.tsx",25,"go","operations"],
     ["WTX-ADMIN-SHELL-A-4499a80d8d67","admin","admin","admin-shell","navigation","src/features/admin/shell/SearchSheet.tsx",26,"go","finance"],
     ["WTX-ADMIN-SHELL-A-8f9426f73d78","admin","admin","admin-shell","navigation","src/features/admin/shell/SearchSheet.tsx",27,"go","hub"],
