@@ -58,7 +58,7 @@ export function CartVariantSheet({row,onClose,onApply}:{row:CartRow;onClose:()=>
  </CartSheet>;
 }
 
-type CompareSource='Browse'|'Cart'|'Saved';
+type CompareSource='Recently browsed'|'Cart'|'Saved';
 function candidateRow(item:CartCompareItem):CartRow|null{
  const product=getPreviewProduct(item.productId);
  return product?{line:{...item},product,status:'available'}:null;
@@ -78,7 +78,7 @@ export function CartComparisonSheet({lines,selectedKeys,savedIds,recentIds,deliv
   const fromIds=(ids:readonly string[])=>ids.flatMap(id=>{const product=getPreviewProduct(id);if(!product)return [];const item=compareFromProduct(product,selectionFor(id));return unavailable.has(item.key)?[]:[item];});
   if(source==='Cart')return lines.filter(cartAvailable).map(compareFromLine);
   if(source==='Saved')return fromIds(savedIds);
-  return fromIds([...new Set([...recentIds,...PREVIEW_PRODUCTS.map(product=>product.id)])]);
+  return fromIds([...new Set(recentIds)]);
  },[lines,source,savedIds,recentIds,selectionFor]);
  const categories=['All',...new Set([...sourceItems,...items].map(item=>getPreviewProduct(item.productId)?.category).filter((name):name is string=>!!name))];
  const candidates=sourceItems.filter(item=>category==='All'||getPreviewProduct(item.productId)?.category===category).map(candidateRow).filter((row):row is CartRow=>!!row);
@@ -90,7 +90,7 @@ export function CartComparisonSheet({lines,selectedKeys,savedIds,recentIds,deliv
   return [...previous,...rows.filter(row=>!previous.some(item=>item.key===row.line.key)).map(row=>compareFromLine(row.line))].slice(0,4);
  });
  const tabs=<View style={{gap:8,paddingHorizontal:14,paddingBottom:10}}>
-  <View style={s.tabs}>{(['Browse','Cart','Saved'] as const).map(tab=><Pressable key={tab} accessibilityRole="tab" accessibilityState={{selected:source===tab}} onPress={()=>{setSource(tab);setCategoryPicker(false);}} style={[s.tab,source===tab&&s.tabActive]}><CartText style={{color:source===tab?colors.accent:colors.muted}}>{tab}</CartText></Pressable>)}</View>
+  <View style={s.tabs}>{(['Recently browsed','Cart','Saved'] as const).map(tab=><Pressable key={tab} accessibilityRole="tab" accessibilityState={{selected:source===tab}} onPress={()=>{setSource(tab);setCategory('All');setCategoryPicker(false);}} style={[s.tab,source===tab&&s.tabActive]}><CartText style={{color:source===tab?colors.accent:colors.muted}}>{tab}</CartText></Pressable>)}</View>
   <View style={u.row}><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chipRail} style={u.flex}>{categories.map(value=><CartChip key={value} label={value} selected={category===value} onPress={()=>{setCategory(value);setCategoryPicker(false);}}/>)}</ScrollView><CartAction icon="filter" label="Filter" onPress={()=>setCategoryPicker(value=>!value)}/></View>
  </View>;
  if(result)return <CartSheet title="Compare products" height="90%" onClose={close} testID="preview-cart-comparison-results" footer={<CartButton label="Back to selection" secondary onPress={()=>setResult(false)}/>}>
@@ -111,7 +111,7 @@ export function CartComparisonSheet({lines,selectedKeys,savedIds,recentIds,deliv
    return <View key={group.id} style={{gap:5}}><View style={u.row}><CartCheck label={'Select products from '+group.name} checked={count===group.rows.length} partial={count>0&&count<group.rows.length} disabled={items.length>=4&&count===0} onPress={()=>selectGroup(group.rows)}/><CartText>{group.name}</CartText></View>
     {group.rows.map(row=><View key={row.line.key} style={s.compareRow}><CartCheck label={'Compare '+row.product.title+' '+cartOptions(row)} checked={picked.has(row.line.key)} disabled={!picked.has(row.line.key)&&items.length>=4} onPress={()=>setItems(previous=>toggleCartComparison(previous,compareFromLine(row.line)))}/><PreviewImage source={cartImage(row)} style={s.compareThumb}/><Pressable accessibilityRole="button" style={u.flex} onPress={()=>setItems(previous=>toggleCartComparison(previous,compareFromLine(row.line)))}><CartText lines={2}>{row.product.title}</CartText><CartText style={u.hint} lines={2}>{cartOptions(row)}</CartText><CartText style={u.price}>{money(cartLineAmounts(row).net/row.line.quantity)}</CartText></Pressable></View>)}
    </View>;
-  }):<CartEmpty title="No products here" detail="Choose another category or source." action={()=>setCategory('All')} label="View all"/>}
+  }):<CartEmpty title="No products here" detail={source==='Recently browsed'&&!recentIds.length?'Products you view will appear here.':'Choose another category or source.'} action={()=>setCategory('All')} label="View all"/>}
  </CartSheet>;
 }
 const s=StyleSheet.create({
