@@ -3110,7 +3110,7 @@ test('WTX-TB-001 founder correction: right-aligned Note to merchant, italic note
 
 
 // WTX-TB-002: selected-cart, quote, fixture, navigation and protected surface contracts.
-test('WTX-TB-002 sample load is idempotent; purchase and management selection are independent',()=>{
+test('WTX-TB-001/WTX-TB-002 sample load is idempotent; purchase and management selection are independent',()=>{
  const cart=load('previewCartModel');
  const lines=cart.cartExampleLines([]);
  assert.equal(lines.length,16);
@@ -3136,7 +3136,7 @@ test('WTX-TB-002 sample load is idempotent; purchase and management selection ar
  workspace=cart.setCartPurchaseKeys(workspace,lines,eligible.map(line=>line.key));
  assert.equal(cart.selectedCartLines(lines,workspace.excluded).length,0);
 });
-test('WTX-TB-002 filters never erase selection and unavailable lines are rejected by checkout',()=>{
+test('WTX-TB-001/WTX-TB-002 filters never erase selection and unavailable lines are rejected by checkout',()=>{
  const cart=load('previewCartModel');
  const lines=cart.cartExampleLines([]),rows=cart.resolveCartRows(lines);
  const workspace=cart.emptyCartWorkspace();
@@ -3155,7 +3155,7 @@ test('WTX-TB-002 filters never erase selection and unavailable lines are rejecte
  assert.notEqual(snapshot[0].options,first.options);
  assert.equal(cart.cartCategoryCounts(rows).reduce((n,pair)=>n+pair[1],0),rows.length);
 });
-test('WTX-TB-002 exact SKU edit merges quantities without truncation, preserves selection and cart group membership',()=>{
+test('WTX-TB-001/WTX-TB-002 exact SKU edit merges quantities without truncation, preserves selection and cart group membership',()=>{
  const cart=load('previewCartModel');
  const product=products.find(row=>row.options.some(option=>option.values.length>1));
  const first=types.initialPreviewSelection(product),option=product.options.find(row=>row.values.length>1);
@@ -3174,14 +3174,14 @@ test('WTX-TB-002 exact SKU edit merges quantities without truncation, preserves 
  assert.equal(rejected.accepted,false);
  assert.deepEqual(rejected.lines,lines);
 });
-test('WTX-TB-002 merchant quotes reconcile exactly and only the correct merchant can collect',()=>{
+test('WTX-TB-001/WTX-TB-002 merchant quotes reconcile exactly and only the correct merchant can collect',()=>{
  const cart=load('previewCartModel'),quote=load('previewCheckoutQuote'),delivery=load('previewProductDisclosureModel');
  const lines=cart.selectedCartLines(cart.cartExampleLines([]),[]);
  const coupons=quote.eligibleCartCoupons(lines);
  const before=quote.cartQuote(lines,coupons);
  assert.equal(before.gross-before.merchantSaving-before.platformSaving-before.coupon,before.net);
  assert.equal(before.groups.reduce((sum,g)=>sum+g.net,0),before.net);
- const address=delivery.selectDemoAddress(delivery.DEMO_DELIVERY,'work');
+ const address=delivery.selectDemoAddress(delivery.DEMO_DELIVERY,'family');
  const paid=quote.cartQuote(lines,coupons,address);
  assert.equal(paid.net,before.net);
  assert.equal(paid.payable,paid.net+paid.shipping);
@@ -3202,7 +3202,7 @@ test('WTX-TB-002 merchant quotes reconcile exactly and only the correct merchant
  const wrong=quote.cartQuote([other],[],{...address,selectedId:null},{[otherGroup.id]:pickup.id});
  assert.equal(wrong.validDelivery,false);
 });
-test('WTX-TB-002 comparison max four, unique offer and exact options; merchant pin and grouping stay scoped',()=>{
+test('WTX-TB-001/WTX-TB-002 comparison max four, unique offer and exact options; merchant pin and grouping stay scoped',()=>{
  const cart=load('previewCartModel');
  const lines=cart.cartExampleLines([]),rows=cart.resolveCartRows(lines),eligible=lines.filter(cart.cartAvailable);
  let compared=[];
@@ -3220,7 +3220,7 @@ test('WTX-TB-002 comparison max four, unique offer and exact options; merchant p
  assert.equal(removed.lines.length,lines.length-1);
  assert.deepEqual(removed.workspace.groups.Gifts,[eligible[1].key]);
 });
-test('WTX-TB-002 controller uses a selected-line snapshot, restores route state and resets local cart on scope change',()=>{
+test('WTX-TB-001/WTX-TB-002 controller uses a selected-line snapshot, restores route state and resets local cart on scope change',()=>{
  const cart=load('previewCartModel'),quote=load('previewCheckoutQuote');
  const host=controllerHarness();
  let model=host.render();
@@ -3251,7 +3251,7 @@ test('WTX-TB-002 controller uses a selected-line snapshot, restores route state 
  assert.equal(model.cart.length,0);
  assert.deepEqual(model.cartWorkspace,cart.emptyCartWorkspace());
 });
-test('WTX-TB-002 cart routes, interaction surfaces and direct purchase lock',()=>{
+test('WTX-TB-001/WTX-TB-002 cart routes, interaction surfaces and direct purchase lock',()=>{
  const read=name=>fs.readFileSync(path.join(directory,name),'utf8');
  const screen=read('PreviewCartWorkspaceScreen.tsx'),checkout=read('PreviewCartCheckoutScreen.tsx'),overlays=read('PreviewCartOverlays.tsx'),controls=read('PreviewCartControls.tsx'),journey=read('HomePreviewJourney.tsx');
  assert.match(journey,/<PreviewCartWorkspaceScreen model=\{model\}/);
