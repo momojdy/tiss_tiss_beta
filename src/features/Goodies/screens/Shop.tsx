@@ -691,13 +691,13 @@ export function Track({id}: {id: string}) {
   );
 }
 
-export function Orders() {
+export function Orders({onBack}: {onBack: () => void}) {
   useEffect(() => {void refreshGoodiesOrders();}, [S.accountId]);
   const th = useTheme(), a = S.orders.filter((o: any) => (S.ot === 'active' ? !done(o) : done(o)));
   const stTxt = (o: any) => (o.cx ? label('lbl.orderCancelled', 'Cancelled') : stageLabels(!!o.pk, o.pk ? TP : TL)[o.st]);
   return (
     <View>
-      <Bar title={label('lbl.ordersTitle', 'Your orders')} onBack={() => require('../actions').back()} />
+      <Bar title={label('lbl.ordersTitle', 'Your orders')} onBack={onBack} />
       <View style={{paddingHorizontal: 16}}>
         <Seg list={[['active', label('lbl.ordersActive', 'Active')], ['past', label('lbl.ordersPast', 'Past')]]} on={S.ot} onPick={setOrdersTab} />
         <View style={{height: 14}} />

@@ -61,3 +61,5 @@ The full Buyer export verified the Stayz carousel shortcut and return to Home us
 The compatibility walk verified all 14 Buyer Home entries and returns and five unavailable shortcut notices. It corrected missing Back labels in three feature Homes and a demo banner that intercepted Back in Frenzies. Chromium recorded ten synthetic screenshots, and all 52 isolated scenarios passed. [Compatibility evidence](docs/production-readiness/WP02_BUYER_COMPATIBILITY_VERIFICATION.json)
 
 The Android Admin development bundle passed staff sign-in, Stays hub entry, Finance denial and return to Ecosystem through Maestro and isolated Auth. Installed approval and onboarding remain separate checks. [Android role evidence](docs/production-readiness/WP02_ADMIN_ANDROID_ROLE_VERIFICATION.json)
+
+Goodies order history now returns to Wantiss Home when opened from the restricted Buyer shortcut. The isolated run verified the owner’s completed order, foreign read denial and the corrected Back action. All 53 checks passed. [Goodies history evidence](docs/production-readiness/WP02_GOODIES_HISTORY_VERIFICATION.json)

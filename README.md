@@ -969,3 +969,5 @@ The full Buyer export verified the Stayz carousel shortcut and return to Buyer H
 The Buyer route walk also verified eight feature returns. Flyz, Woulib and Konsoliss expose accessible Back buttons. The Frenzies development banner stays out of the standard Buyer route. [Compatibility evidence](docs/production-readiness/WP02_BUYER_COMPATIBILITY_VERIFICATION.json)
 
 Maestro signed in through isolated Auth on Android, opened the Admin Stays hub, verified Finance denial for Ecosystem-only staff and returned to Ecosystem. [Android role evidence](docs/production-readiness/WP02_ADMIN_ANDROID_ROLE_VERIFICATION.json)
+
+The Goodies restricted shortcut opens the buyer’s existing order history and now returns directly to Wantiss Home. Chromium verified the owned order and the foreign-account denial through isolated Auth and PostgreSQL. [Goodies history evidence](docs/production-readiness/WP02_GOODIES_HISTORY_VERIFICATION.json)

@@ -251,6 +251,40 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    await opened(carousel);
    evidence.screens.push({name:'Goodies home',classification:'PASS',verified:['Home feature registry gate','Goodies Home','return to Buyer Home']});
   });
+  await scenario('Restricted Buyer opens their existing Goodies orders and returns to Wantiss Home', async()=>{
+   const carousel=selector('home-category-carousel');
+   const notice=selector('goodies-shortcut-notice');
+   const {customer,otherCustomer,superAdmin}=actors;
+   const reason='Synthetic WP-02 history route';
+   pg(`insert into public.wantiss_admin_account_restrictions(target_user_id, kind, scope, reason, starts_at, ends_at, created_by)
+       values ('${customer.id}', 'Suspension', 'GoodiesCustomer', '${reason}', now() - interval '1 minute', now() + interval '1 hour', '${superAdmin.id}')`);
+   try{
+    const access=await customer.sdk.rpc('get_my_goodies_access_status');
+    assert.equal(access.error,null);
+    assert.equal(access.data[0].status,'suspended');
+    const pickup=report.confirmedOrderIds.pickup;
+    const order=await customer.sdk.from('goodies_orders').select('order_code').eq('id',pickup).single();
+    assert.equal(order.error,null);
+    const foreign=await otherCustomer.sdk.from('goodies_orders').select('id').eq('id',pickup);
+    assert.equal(foreign.error,null);
+    assert.deepEqual(foreign.data,[]);
+    await settleCarousel(false);
+    await press('Goodies',carousel);
+    await opened(notice);
+    await wait(async()=>(await scopeText(notice)).includes('Your existing orders remain available.'),'Expected the restricted Goodies history notice');
+    await press('goodies-shortcut-history',notice);
+    await closed(carousel);
+    await wait(async()=>(await text()).includes('Your orders'),'Goodies history did not open');
+    await press('Past');
+    await wait(async()=>(await text()).includes(order.data.order_code),'The restricted Buyer could not see their completed order');
+    await captureEntry('Goodies order history');
+    await press('Back');
+    await opened(carousel);
+    evidence.screens.push({name:'Restricted Goodies history',classification:'PASS',verified:['restricted entry notice','completed order under real ownership policy','return to Buyer Home']});
+   }finally{
+    pg(`delete from public.wantiss_admin_account_restrictions where target_user_id='${customer.id}' and reason='${reason}'`);
+   }
+  });
   evidence.classification='PASS';
  }catch(error){evidence.classification='FAIL';console.error(redact(JSON.stringify({failedBackendRequests:evidence.failedBackendRequests,browserErrors:evidence.browserErrors.slice(-12)})));throw error;}finally{
   if(connection?.readyState===WebSocket.OPEN)await Promise.race([cdp('Browser.close',{},null).catch(()=>{}),delay(1500)]);for(const p of pending.values())p.reject(Error('Browser acceptance ended'));pending.clear();connection?.close();

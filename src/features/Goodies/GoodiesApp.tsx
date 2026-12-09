@@ -160,6 +160,11 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
   }, [startupAttempt]);
 
   const handleBack = () => {
+    if (embedded && onExit && initialRoute === 'orders' && S.stack.length === 1 && cur().r === 'orders') {
+      reset('home');
+      onExit();
+      return true;
+    }
     const r = navBack();
     if (r === 'exit') {if (embedded) {S.stack = [{r: 'home', u: Date.now()}]; onExit && onExit();} emit();}
     return true;
@@ -193,7 +198,7 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
     case 'wantiss': body = <Home onExit={handleBack} />; break;
     case 'home': body = <Home onExit={handleBack} />; break;
     case 'cats': body = <><Bar title={tr('categories')} onBack={A.back} right={<Pressable accessibilityRole="button" accessibilityLabel={label("lbl.cms.3ad6a1d313d9", "Favorites")} onPress={() => A.go('favs')} hitSlop={8} style={{width: 40, height: 40, alignItems: 'center', justifyContent: 'center'}}><Icon name="heart" size={24} color={th.br} /></Pressable>} /><Cats /></>; break;
-    case 'orders': body = <Orders />; break;
+    case 'orders': body = <Orders onBack={handleBack} />; break;
     case 'cart': body = <Cart />; break;
     case 'grouporder': body = <GroupOrderPage onBack={handleBack} storeId={c.p} />; break;
     case 'explore': body = <Explore />; break;

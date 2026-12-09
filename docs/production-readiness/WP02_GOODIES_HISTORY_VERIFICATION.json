@@ -1,0 +1,17 @@
+{
+  "classification": "PASS",
+  "observedAt": "2026-12-09T19:41:57.790Z",
+  "consumerSourceBase": "2808e470",
+  "case": "restricted-buyer-goodies-history",
+  "screen": "WTX-GOODIES-C-648387fe241c",
+  "environment": "Full Buyer Chromium export, real loopback GoTrue and PostgREST, disposable PostgreSQL 17.6",
+  "baseline": "The restricted Buyer saw their completed order under Past. Back landed on a suspended Goodies Home sheet and the Wantiss Home carousel stayed absent.",
+  "observed": ["Real access RPC returns a synthetic Goodies-only suspension", "Owner reads their completed order and a different account sees zero rows for that order", "The carousel shows View existing orders without opening shopping", "The completed order appears under Past", "Back restores Wantiss Home"],
+  "scenariosPassed": 53,
+  "focusedTestsPassed": 20,
+  "productionContacted": false,
+  "screenshot": {"file": "goodies-order-history-entry.png", "sha256": "26b41b14c21c2fa9d78484d3de81114d787a69e2ead09e2c8a4a55f081133d38"},
+  "screenshotWorkspacePath": "/workspace/.tiss-cloud/wp02-goodies-history-cases/goodies-order-history-entry.png",
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-goodies-history-verified.json",
+  "limitation": "The verification covers the restricted Buyer Home history entry. Notification, discovery and installed entry variants require separate checks."
+}
