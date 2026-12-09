@@ -99,8 +99,9 @@
       "candidateId": "WTX-ADMIN-HOST-A-7d6c452f41af",
       "kind": "PAGE",
       "route": "business",
-      "integratedCases": ["business-record-operations-link"],
+      "integratedCases": ["business-record-operations-link", "people-business-link"],
       "integratedEvidence": "WP02_ADMIN_OPERATIONS_VERIFICATION.json",
+      "linkedProfileEvidence": "WP02_ADMIN_PEOPLE_BUSINESS_VERIFICATION.json",
       "status": "PARTIAL_WEB",
       "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#business-records-and-operations-runtime-trace"
     },
@@ -144,8 +145,9 @@
       "candidateId": "WTX-ADMIN-HOST-A-a1980e987516",
       "kind": "PAGE",
       "route": "people",
-      "integratedCases": ["people-staff-identity", "people-viewer-restriction"],
+      "integratedCases": ["people-staff-identity", "people-viewer-restriction", "people-business-link"],
       "integratedEvidence": "WP02_ADMIN_PEOPLE_VERIFICATION.json",
+      "linkedProfileEvidence": "WP02_ADMIN_PEOPLE_BUSINESS_VERIFICATION.json",
       "status": "PARTIAL_WEB",
       "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#people-staff-and-account-restrictions-runtime-trace"
     },

@@ -396,7 +396,7 @@ async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario,
     }));
 
     await verifyContent({ actors, pg, scenario, signIn });
-    await verifyPeople({ actors, pg, scenario, signIn });
+    await verifyPeople({ actors, pg, scenario, signIn, linkedBusiness, otherBusiness, originalName });
   } finally {
     await browser?.close();
     server.closeAllConnections();

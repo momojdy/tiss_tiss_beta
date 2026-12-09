@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "consumerBase": "846f6342ed4bea84a373847540f04e84b8eb2e7e",
+  "adminBase": "c48a04392fa2c9bf8eda23cf511fa0c1288a6c10",
+  "adminCommit": "128962a41f58e845d6c9169cb7126914380284cb",
+  "observedAt": "2026-12-09T16:16:23.275Z",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "viewport": "390×852",
+  "images": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb",
+    "storage": "supabase/storage-api:v1.89.12@sha256:4a71028f91060c8d2e86d7426faa6841947d63f4ee97f9683d058d3ec367fb6c"
+  },
+  "baseline": {
+    "name": "People Businesses opens the exact linked profile or the application when a workspace is still unlinked",
+    "classification": "FAIL",
+    "observation": "The People row opened the generic directory and the business profile was absent."
+  },
+  "checks": {
+    "adminSuite": 18,
+    "backend": 4,
+    "chromium": 14,
+    "adminAuthTests": 17,
+    "adminTypecheck": "PASS",
+    "adminWebExport": "PASS",
+    "adminAndroidExport": "PASS",
+    "adminIosExport": "PASS",
+    "pairedSourceCensus": "PASS"
+  },
+  "scenarios": [
+    {
+      "name": "People Businesses opens the exact linked profile or the application when a workspace is still unlinked",
+      "classification": "PASS"
+    }
+  ],
+  "pairedApprovalRegression": {
+    "scenarios": 11,
+    "consumerExportSource": "96dbd218",
+    "documentsVerified": 3,
+    "signedReadStatus": 200,
+    "linkedProfileOpened": true,
+    "applicantOpenedWorkspace": true
+  },
+  "screenshots": {
+    "people-linked-business-profile.png": "1982cb291e5efb689082ec90e2aeefe3f754a6b18604212aa3a3e05661cc796b",
+    "people-unlinked-application.png": "36fdae77e2d1fc005ec9465d1010dea28a27a14f1d410a1639a2fcd5b284c49e",
+    "people-business-link.png": "9338f627c73ad463560670257a19124658971be6573074d50f4f6895c82f0a4e"
+  },
+  "scope": "Linked profile, return to People, exact unlinked application and approved workspace read-back. Native acceptance requires an installed test device."
+}

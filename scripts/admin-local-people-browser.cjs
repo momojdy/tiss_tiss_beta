@@ -14,7 +14,7 @@ function installRestrictionReads(pg) {
   pg(schema);
 }
 
-async function verifyPeople({ actors, pg, scenario, signIn }) {
+async function verifyPeople({ actors, pg, scenario, signIn, linkedBusiness, otherBusiness, originalName }) {
   const { superAdmin, peopleViewer, contentViewer, contentEditor, financeStaff } = actors;
   pg(`update public.wantiss_admin_staff set display_name = '${staffName}' where user_id in ('${contentViewer.id}', '${contentEditor.id}');
     insert into public.wantiss_admin_staff(user_id, display_name) values ('${peopleViewer.id}', 'Census People Viewer');
@@ -87,6 +87,30 @@ async function verifyPeople({ actors, pg, scenario, signIn }) {
     assert.equal(await button(page, 'Ban account').count(), 0);
     assert.ok(requests.some(row => row.path === '/rest/v1/wantiss_admin_account_restrictions' && row.status === 200));
     await capture('people-restriction-account');
+  }));
+
+  const unlinkedApplication = '20000000-0000-4000-8000-000000000003';
+  const unlinkedName = 'Census Application Awaiting Workspace';
+  pg(`insert into public.business_applications (id, user_id, business_name) values
+    ('${unlinkedApplication}', '${peopleViewer.id}', '${unlinkedName}')`);
+
+  await scenario('People Businesses opens the exact linked profile or the application when a workspace is still unlinked', () => signIn(superAdmin, 'people-business-link', async (page, _requests, capture) => {
+    await page.getByRole('tab', { name: 'People', exact: true }).tap();
+    await button(page, 'People section').tap();
+    await button(page, 'Businesses').tap();
+    await text(page, originalName).tap();
+    await text(page, 'Business profile').waitFor();
+    await text(page, linkedBusiness).waitFor();
+    assert.equal(await text(page, otherBusiness).count(), 0);
+    await capture('people-linked-business-profile');
+    await button(page, 'People').tap();
+    await text(page, originalName).waitFor();
+    await text(page, unlinkedName).tap();
+    await text(page, 'Operations Queue').waitFor();
+    assert.equal(await page.getByLabel('Search business, reviewer, service', { exact: true }).inputValue(), unlinkedApplication);
+    await text(page, unlinkedName).tap();
+    await text(page, 'Server-submitted documents').waitFor();
+    await capture('people-unlinked-application');
   }));
 }
 

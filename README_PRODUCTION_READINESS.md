@@ -41,3 +41,5 @@ The paired approval walk uses one isolated Supabase backend. The applicant uploa
 Tiss Admin Content Studio preserves the selected page and returns to the section that opened it. Isolated Auth and CMS reads verified Content viewer and editor access with a private Settings draft. [Content Studio evidence](docs/production-readiness/WP02_ADMIN_CONTENT_VERIFICATION.json)
 
 Tiss Admin People opens staff records by account ID and displays persisted restriction history. Isolated Auth and PostgreSQL verified the two staff grants and the viewer's selected account. [People evidence](docs/production-readiness/WP02_ADMIN_PEOPLE_VERIFICATION.json)
+
+The People Businesses list follows canonical IDs into the workspace or Operations queue. The isolated browser walk covered duplicate business names, linked and unlinked applications, and the linked profile’s return to People. [Business route evidence](docs/production-readiness/WP02_ADMIN_PEOPLE_BUSINESS_VERIFICATION.json)
