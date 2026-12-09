@@ -1,6 +1,6 @@
-const { getDefaultConfig } = require('expo/metro-config');
+const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 
-const config = getDefaultConfig(__dirname);
+const config = getSentryExpoConfig(__dirname);
 
 // The Konsoliss How It Works assets use an uppercase .PNG extension.
 // Metro resolves asset extensions case-sensitively, so explicitly include it.

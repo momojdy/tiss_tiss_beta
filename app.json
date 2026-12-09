@@ -39,6 +39,7 @@
       "favicon": "./src/assets/favicon.png"
     },
     "plugins": [
+      ["@sentry/react-native/expo", { "organization": "wantiss", "project": "wantiss-consumer" }],
       "expo-asset",
       [
         "@stripe/stripe-react-native",

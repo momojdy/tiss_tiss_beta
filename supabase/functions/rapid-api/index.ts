@@ -1,3 +1,4 @@
+import { serveWithSentry } from '../_shared/serveWithSentry.ts';
 import Stripe from "npm:stripe@18.5.0";
 import {
   resolveGoodiesDisputeState,
@@ -109,7 +110,7 @@ async function succeededRefundAmountCents(paymentIntentId: string) {
   return total;
 }
 
-Deno.serve(async (req) => {
+serveWithSentry('rapid-api', async (req) => {
 try {
 const signature = req.headers.get("Stripe-Signature");
 

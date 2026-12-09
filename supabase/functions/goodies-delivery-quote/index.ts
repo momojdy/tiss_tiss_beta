@@ -1,3 +1,4 @@
+import { serveWithSentry } from '../_shared/serveWithSentry.ts';
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -178,7 +179,7 @@ async function routeKm(
   return { meters, geometry, origin, destination };
 }
 
-Deno.serve(async (req: Request) => {
+serveWithSentry('goodies-delivery-quote', async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
   try {
