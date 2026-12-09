@@ -7,8 +7,10 @@ const root=path.resolve(__dirname,'..'),args=process.argv.slice(2),value=flag=>a
 const useStorage=args.includes('--storage');
 const useStripe=args.includes('--stripe-sandbox');
 const businessSpaceOnly=args.includes('--business-space-only');
-assert.ok(!businessSpaceOnly || (!useStorage && !useStripe && !args.includes('--deno-bin') && !args.includes('--browser-root')),
- 'Business Space membership verification uses Auth, PostgREST and PostgreSQL only.');
+assert.ok(!businessSpaceOnly || (!useStorage && !useStripe && !args.includes('--deno-bin')),
+ 'Business Space verification uses Auth, PostgREST and PostgreSQL without unrelated service fixtures.');
+assert.ok(!args.includes('--browser-evidence') || (businessSpaceOnly && args.includes('--browser-root')),
+ 'Use --browser-evidence with the Business Space browser check.');
 assert.ok(!useStripe||args.includes('--deno-bin'),'Stripe sandbox checks require the real local Edge runtime.');
 assert.ok(args.includes('--native-bin'),'Provide the existing local PostgreSQL 17.6 native bin directory.');
 assert.ok(!args.some(arg=>/^(?:postgres(?:ql)?|https?):\/\//i.test(arg)),'Hosted URLs are not accepted.');
@@ -106,7 +108,7 @@ async function main(){
  await authStarted(auth);
  const useCms=args.includes('--deno-bin');
  const businessSpace=businessSpaceOnly?require('./business-space-local-memberships.cjs'):null;
- const target=businessSpace?businessSpace.buildSchema():buildSchema({reaudit:true,managedAuth:true,managedStorage:useStorage,cmsLifecycle:useCms});
+ const target=businessSpace?businessSpace.buildSchema({browser:args.includes('--browser-root')}):buildSchema({reaudit:true,managedAuth:true,managedStorage:useStorage,cmsLifecycle:useCms});
  const file=path.join(state,'bootstrap.sql');
  let storage;
  if(useStorage){
@@ -159,7 +161,11 @@ async function main(){
  report.actorRoles=Object.keys(actors);
  if(businessSpace){
   await scenario('Four synthetic accounts sign in through real local Supabase Auth',async()=>assert.equal(new Set(Object.values(actors).map(actor=>actor.id)).size,4));
-  await businessSpace.verifyMemberships({actors,anonymous,pg,scenario,report});
+  const businesses=await businessSpace.verifyMemberships({actors,anonymous,pg,scenario,report});
+  if(args.includes('--browser-root')){
+   const output=args.includes('--browser-evidence')?value('--browser-evidence'):path.join(state,'browser-evidence');
+   await require('./business-space-local-browser.cjs')({exportRoot:value('--browser-root'),output,base,anonKey,actors,businesses,pg,scenario,report,redact});
+  }
   return;
  }
  await scenario('Ten distinct role accounts sign in through real local Auth and retrieve their own account',async()=>assert.equal(new Set(Object.values(actors).map(actor=>actor.id)).size,10));

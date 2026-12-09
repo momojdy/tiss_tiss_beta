@@ -936,4 +936,4 @@ Tiss Admin’s Content Studio manages the protected, versioned color configurati
 
 ## Master programme starting checkpoint
 
-The [production-readiness checkpoint](README_PRODUCTION_READINESS.md#programme-checkpoint--2026-12-09) links the paired preflight, rules, and executable source census. The [runtime register](docs/production-readiness/RUNTIME_RECONCILIATION.json) covers Consumer Auth, cart search and the corrected Business Space membership gate. The [next agent handover](docs/production-readiness/NEXT_AGENT_HANDOVER.md) records verified cases, current blockers and the next test.
+The [production-readiness checkpoint](README_PRODUCTION_READINESS.md#programme-checkpoint--2026-12-09) links the paired preflight, rules, and executable source census. The [runtime register](docs/production-readiness/RUNTIME_RECONCILIATION.json) covers Consumer Auth, cart search and the Business Space membership gate. Owner retry and the B&P 2P signup denial also passed in Chromium against isolated Supabase Auth and PostgreSQL. The [next agent handover](docs/production-readiness/NEXT_AGENT_HANDOVER.md) records the remaining checks.

@@ -9,6 +9,8 @@
       "route": "vendor",
       "observedCases": ["membership-error", "owned-workspace-after-retry", "features-panel", "return-to-workspace", "confirmed-empty-workspace-created"],
       "evidence": "WP02_BUSINESS_SPACE_VERIFICATION.json",
+      "integratedCases": ["owner-retry", "fresh-business-signup"],
+      "integratedEvidence": "WP02_BUSINESS_SPACE_INTEGRATED_VERIFICATION.json",
       "status": "PARTIAL_WEB",
       "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md"
     },

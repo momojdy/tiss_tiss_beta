@@ -14,7 +14,7 @@ const migrations = [
 const storeLinkMigration = '20261029140929_goodies_store_chat_and_schedule_canonical.sql';
 const readMigration = file => fs.readFileSync(path.join(root, 'supabase/migrations', file), 'utf8');
 
-function buildSchema() {
+function buildSchema({ browser = false } = {}) {
   const compatibility = readMigration(compatibilityMigration);
   function compatibilitySection(start, end) {
     const first = compatibility.indexOf(start);
@@ -53,8 +53,35 @@ function buildSchema() {
     create trigger on_auth_user_created after insert on auth.users
       for each row execute function public.handle_new_user();
   `;
+  const browserReads = browser ? [
+    compatibilitySection('create table if not exists public.business_features', 'create table if not exists public.business_activity'),
+    compatibilitySection('create table if not exists public.listings', 'create table if not exists public.feature_orders'),
+    // Empty, read-only prerequisites for the host's roster and workspace header.
+    // Financial RPCs, CMS and Realtime are outside this verification.
+    `
+      create table public.goodies_courier_roster (courier_id uuid primary key, is_approved boolean);
+      create table public.notifications (user_id uuid, feature_name text, metadata jsonb, read boolean);
+      create table public.conversations (business_id uuid, unread_business integer, feature text);
+      create table public.payout_methods (business_id uuid, created_at timestamptz, status text, last4 text);
+      create table public.payout_rules (sort integer);
+      alter table public.profiles enable row level security;
+      create policy census_profile_read on public.profiles for select to authenticated using (id = auth.uid());
+      alter table public.goodies_courier_roster enable row level security;
+      create policy census_courier_read on public.goodies_courier_roster for select to authenticated using (courier_id = auth.uid());
+      alter table public.notifications enable row level security;
+      create policy census_notification_read on public.notifications for select to authenticated using (user_id = auth.uid());
+      grant select on public.profiles, public.goodies_courier_roster, public.notifications to authenticated;
+      grant select on public.business_features, public.listings, public.conversations, public.payout_methods, public.payout_rules to authenticated;
+    `,
+    ...['business_features', 'listings', 'conversations', 'payout_methods'].map(table => `
+      alter table public.${table} enable row level security;
+      create policy census_business_read on public.${table} for select to authenticated using (
+        business_id in (select business_id from public.business_members where user_id = auth.uid())
+      );
+    `),
+  ] : [];
   return {
-    bootstrap: [prerequisites, membershipTables, businessActivity, ...migrations.map(readMigration), createBusiness, storeLink[0], bindings].join('\n'),
+    bootstrap: [prerequisites, membershipTables, businessActivity, ...migrations.map(readMigration), createBusiness, storeLink[0], bindings, ...browserReads].join('\n'),
     migrations,
     excerpts: [compatibilityMigration, storeLinkMigration],
   };
@@ -80,8 +107,9 @@ async function verifyMemberships({ actors, anonymous, pg, scenario, report }) {
   assert.equal(pg(`with promoted as (
     update public.profiles set role = 'vendor' where id in (${vendorIds.join(', ')}) returning id
   ) select count(*) from promoted`), '3', 'Only the trusted local fixture grants the vendor profile role');
-  const ownerBusiness = data(await create(owner, 'Local Owned Workspace'));
-  const foreignBusiness = data(await create(foreignOwner, 'Local Foreign Workspace'));
+  const ownerName = 'Local Owned Workspace', foreignName = 'Local Foreign Workspace';
+  const ownerBusiness = data(await create(owner, ownerName));
+  const foreignBusiness = data(await create(foreignOwner, foreignName));
   assert.notEqual(ownerBusiness, foreignBusiness);
 
   await scenario('Owned membership returns one owner row with the app’s business projection', async () => {
@@ -89,7 +117,7 @@ async function verifyMemberships({ actors, anonymous, pg, scenario, report }) {
     assert.equal(rows.length, 1);
     assert.equal(rows[0].role, 'owner');
     assert.equal(rows[0].businesses.id, ownerBusiness);
-    assert.equal(rows[0].businesses.name, 'Local Owned Workspace');
+    assert.equal(rows[0].businesses.name, ownerName);
     assert.deepEqual(Object.keys(rows[0].businesses).sort(), columns.split(',').sort());
   });
 
@@ -133,6 +161,8 @@ async function verifyMemberships({ actors, anonymous, pg, scenario, report }) {
     assert.ok((await anonymous.from('business_members').select(projection)).error);
     assert.ok((await anonymous.rpc('create_business', { p_name: 'Anonymous Workspace' })).error);
   });
+
+  return { ownerName, foreignName };
 }
 
 module.exports = { buildSchema, verifyMemberships };

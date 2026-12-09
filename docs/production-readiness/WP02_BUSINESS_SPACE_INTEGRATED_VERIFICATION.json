@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "consumerExportCommit": "733392873cb5840a2f2021f171882cbc46e7635f",
+  "postgresql": "17.6",
+  "chromium": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+  "playwright": "1.66.0-alpha-2026-11-18",
+  "observedAt": "2026-12-09T10:22:14.610Z",
+  "scope": "Business Space membership and workspace creation via real local GoTrue, PostgREST and PostgreSQL with synthetic accounts.",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "images": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb"
+  },
+  "scenarios": [
+    {
+      "name": "Four synthetic accounts sign in through real local Supabase Auth",
+      "classification": "PASS"
+    },
+    {
+      "name": "Owned membership returns one owner row with the app’s business projection",
+      "classification": "PASS"
+    },
+    {
+      "name": "Foreign membership and business are excluded by RLS even without the app’s filter",
+      "classification": "PASS"
+    },
+    {
+      "name": "An authorized vendor with confirmed empty membership creates one workspace and owner row",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business signup mode alone cannot turn empty membership into a workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Anonymous sessions cannot read memberships or create businesses",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Space browser owner retry reaches the existing local workspace with zero creation calls",
+      "classification": "PASS"
+    },
+    {
+      "name": "Fresh Business Space browser signup reaches the real creation denial and persists no workspace",
+      "classification": "PASS"
+    }
+  ],
+  "migrations": [
+    "20261010101709_business_access_and_auth_hardening.sql",
+    "20261010104513_separate_account_modes.sql",
+    "20261023164527_goodies_scheduled_orders.sql",
+    "20261023171154_scheduled_order_start_minutes.sql",
+    "202610240002_business_info_fields.sql"
+  ],
+  "migrationExcerpts": [
+    "202610100001_business_space_compatibility.sql",
+    "20261029140929_goodies_store_chat_and_schedule_canonical.sql"
+  ],
+  "transport": "Real local HTTP through a loopback proxy and Docker exec TCP streams; no fabricated API response.",
+  "actorRoles": [
+    "owner",
+    "foreignOwner",
+    "eligibleEmpty",
+    "businessSignup"
+  ],
+  "businessSignupBoundary": "A fresh Business-mode account retains the default buyer profile and cannot call create_business without an authorized vendor profile.",
+  "businessBrowser": {
+    "viewport": "390×852",
+    "cases": [
+      {
+        "name": "owner-retry",
+        "abortedMembershipReads": 4,
+        "successfulMembershipReads": 1,
+        "workspaceCreationRequests": 0
+      },
+      {
+        "name": "fresh-business-signup",
+        "membershipRows": 0,
+        "workspaceCreationRequests": 1,
+        "workspaceCreationError": "P0001"
+      }
+    ],
+    "screenshots": {
+      "owner-membership-retry.png": "8222c04fa7561a92f0ca2ec7bc7c4e6d6c4603c734ee4051c1d0a366be8ab30a",
+      "owner-workspace-after-retry.png": "749f3d79aa9ee118f2d1f78970675eae214765c0398de16500266d09a171db4c",
+      "business-signup-workspace-denied.png": "8222c04fa7561a92f0ca2ec7bc7c4e6d6c4603c734ee4051c1d0a366be8ab30a"
+    },
+    "externalRequestsBlocked": 10
+  },
+  "classification": "PASS"
+}

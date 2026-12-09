@@ -1,8 +1,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const http = require('node:http');
 const {chromium} = require('playwright');
+const serveCensusExport = require('./serve-census-export.cjs');
 
 const root = fs.realpathSync(process.argv[2]);
 const output = process.argv[3];
@@ -29,18 +29,7 @@ const business = {
 const json = (route, value, status = 200) => route.fulfill({status, json:value});
 let membershipReads = 0;
 let creationRequests = 0;
-const types = {'.js':'application/javascript','.html':'text/html','.css':'text/css','.json':'application/json',
-  '.png':'image/png','.ttf':'font/ttf','.woff2':'font/woff2'};
-const server = http.createServer((request, response) => {
-  const pathname = new URL(request.url, 'http://localhost').pathname;
-  const file = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
-  if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
-    response.writeHead(404).end();
-    return;
-  }
-  response.writeHead(200, {'content-type': types[path.extname(file)] ?? 'application/octet-stream'});
-  fs.createReadStream(file).pipe(response);
-});
+const server = serveCensusExport(root);
 
 const cases = [], pageErrors = [], requests = [];
 let browser;

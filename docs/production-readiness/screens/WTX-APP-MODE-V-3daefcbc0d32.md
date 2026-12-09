@@ -31,4 +31,20 @@ GOODIES_TEST_PG_MODULE="$tools_dir/node_modules/pg" \
     --report /tmp/wantiss-business-space-memberships.json
 ```
 
-The runner uses a fresh PostgreSQL Unix socket, internal Docker network and loopback API. The five browser cases and six backend cases provide separate evidence. Browser retry against this backend, installed acceptance and the onboarding behavior for a new Business-mode account remain open.
+The runner uses a fresh PostgreSQL Unix socket, internal Docker network and loopback API. The five fixture-browser cases and six backend cases provide separate evidence.
+
+## Integrated browser walk
+
+The exported app ran in Chromium at 390×852 against that same local Auth and PostgREST. One simulated membership outage blocked four SDK attempts. After clicking Retry the owner read one membership and reached the owned workspace. The browser made zero creation calls and PostgreSQL row totals stayed fixed. Fresh B&P 2P signup succeeded in GoTrue, loaded zero memberships, then received PostgreSQL `P0001` from its one creation call. The screen displayed the generic Retry state. PostgreSQL kept the buyer profile with Business mode and persisted no business, owner membership or onboarding activity. [Integrated test evidence](../WP02_BUSINESS_SPACE_INTEGRATED_VERIFICATION.json)
+
+Add `--browser-root "$export_dir" --browser-evidence "$evidence_dir"` to the runner command above and make the workspace Playwright package available to Node. Use an Expo web export with the offline publishable key used by the existing validation workflow. The browser rewrites Auth and REST to loopback, blocks external requests and disconnects Realtime. Supporting dashboard reads use empty test fixtures. Dashboard finance, notification preferences, paid providers and native behavior remain outside the run.
+
+## Listings and Products entry aliases
+
+| Source entry | Destination |
+| --- | --- |
+| Listings dock `WTX-BUSINESS-TABS-V-1cc538793056` | In a Goodies workspace, pushes `goodiesProducts`. Otherwise opens the shared panel with `ListingsPanel`. |
+| Goodies Tools → Products | Pushes the same `goodiesProducts` renderer, `WTX-BUSINESS-DISPATCH-V-e59e3e678c25`. |
+| Add product and focused product links | Reuse that renderer with `add` or `focus` arguments. The add sheet still requires management access. |
+
+Keep the dock and Tools shortcut as distinct entry checks for one Goodies destination. Verify them in the running app with their return targets and test the generic Listings panel independently. [Dock dispatch](../../../src/screens/businessSpace/BusinessSpaceScreen.tsx) · [Products renderer](../../../src/screens/businessSpace/BusinessSpaceGoodies.tsx)
