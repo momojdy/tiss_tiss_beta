@@ -47,3 +47,5 @@ The People Businesses list follows canonical IDs into the workspace or Operation
 The audit and access walk verified persisted audit reads and both signed-in access request entry points. The fallback directs staff to a Super Admin while the durable request workflow remains open. [Audit and access evidence](docs/production-readiness/WP02_ADMIN_AUDIT_ACCESS_VERIFICATION.json)
 
 Admin Branding loads its saved settings before allowing publication. The isolated run checked the name and audit read-back, both saved image paths, and the view and edit Settings grants. [Branding evidence](docs/production-readiness/WP02_ADMIN_BRANDING_VERIFICATION.json)
+
+The dedicated Goodies and Konsoliss editor links preserve their selections on return to Content Studio. The Content gate remained effective when Ecosystem-only staff followed the Goodies link. [Dedicated editor evidence](docs/production-readiness/WP02_ADMIN_DEDICATED_EDITORS_VERIFICATION.json)

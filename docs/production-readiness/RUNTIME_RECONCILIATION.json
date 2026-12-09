@@ -136,8 +136,9 @@
       "candidateId": "WTX-ADMIN-HOST-A-e1cb27e6d520",
       "kind": "PAGE",
       "route": "editor",
-      "integratedCases": ["content-viewer-editor-return", "content-editor-no-publish"],
+      "integratedCases": ["content-viewer-editor-return", "content-editor-no-publish", "content-dedicated-editor-aliases", "content-goodies-workspace-denied"],
       "integratedEvidence": "WP02_ADMIN_CONTENT_VERIFICATION.json",
+      "dedicatedEditorEvidence": "WP02_ADMIN_DEDICATED_EDITORS_VERIFICATION.json",
       "status": "PARTIAL_WEB",
       "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#content-studio-editor-runtime-trace"
     },

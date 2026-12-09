@@ -955,3 +955,5 @@ People → Businesses opens the exact linked workspace or the application awaiti
 The Admin audit drawer reads an authorized event from the shared backend. Signed-in staff see a Super Admin fallback for access requests while the durable workflow is open. [Audit and access evidence](docs/production-readiness/WP02_ADMIN_AUDIT_ACCESS_VERIFICATION.json)
 
 The isolated Admin Branding walk verified the saved-record gate, the Super Admin publication, preserved image paths and the return to Settings. [Branding evidence](docs/production-readiness/WP02_ADMIN_BRANDING_VERIFICATION.json)
+
+The Admin Goodies and Konsoliss workspace editors now return to Content Studio with the same service selected. The isolated walk also verified the Goodies Content denial for Ecosystem-only staff. [Dedicated editor evidence](docs/production-readiness/WP02_ADMIN_DEDICATED_EDITORS_VERIFICATION.json)

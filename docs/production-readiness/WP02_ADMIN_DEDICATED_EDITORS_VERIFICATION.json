@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "consumerBase": "403fc78e",
+  "adminBase": "8101376b2ace0486ec7a2ef241dc07d43207aa62",
+  "adminCommit": "8e1476dfc2ef9744d3b5229d11398637639a4bde",
+  "observedAt": "2026-12-09T16:39:30.447Z",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "viewport": "390×852",
+  "images": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb"
+  },
+  "baseline": {
+    "name": "The workspace editor shortcuts reopen the same selected service in Content Studio",
+    "classification": "FAIL",
+    "finding": "Returning from the Goodies editor retained the previously selected Settings entry."
+  },
+  "checks": {
+    "scenarios": 26,
+    "browserContexts": 21,
+    "adminTargetedTests": 23,
+    "adminTypecheck": "PASS",
+    "adminWebExport": "PASS",
+    "pairedSourceCensus": "PASS"
+  },
+  "scenarios": [
+    {
+      "name": "The workspace editor shortcuts reopen the same selected service in Content Studio",
+      "classification": "PASS"
+    },
+    {
+      "name": "Ecosystem-only staff reach the existing denial when following the Goodies Content editor shortcut",
+      "classification": "PASS"
+    }
+  ],
+  "screenshots": {
+    "content-goodies-workspace-editor.png": "a5bf7b5a35fe032c5d13f59e7615c9973a35fda4cc6ab2dd355303ede3fd3979",
+    "content-konsoliss-workspace-editor.png": "24c802eda5ac6fbaccf918f5296bdfe47f65c269e5648a6dfdada3d72e9d2684",
+    "content-dedicated-editor-aliases.png": "c94075ce5276cc2c91c8d13d509b061a661000dcd994ee04cb890e0552a47b14",
+    "content-goodies-workspace-no-access.png": "cfb8c7fdf907e77460959937db59fb768f9dbed1aeb86e045ea3b7617e4b1782",
+    "content-goodies-workspace-denied.png": "20a76aec105924cb06dbfe9b5676739af1493f7d612b3a9cdc2efacc311265c3"
+  },
+  "scope": "Goodies and Konsoliss editor entry and Content Studio return plus the Goodies Content denial for Ecosystem-only staff. The browser used local synthetic data and exercised no publish action."
+}

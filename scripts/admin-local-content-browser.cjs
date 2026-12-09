@@ -95,6 +95,58 @@ async function verifyContent({ actors, pg, scenario, signIn }) {
     assert.ok(!requests.some(row => row.method === 'POST' && /wantiss_cms_content|(?:save|publish).*cms/.test(row.path)),
       'The browser must leave the draft unsaved in local state');
   }));
+
+  async function enterWorkspace(page, service, title, capture) {
+    await page.getByRole('tab', { name: 'Ecosystem', exact: true }).tap();
+    await text(page, service).tap();
+    await text(page, 'Ecosystem / ' + service).waitFor();
+    try {
+      await button(page, 'Overview').tap({ timeout: 20000 });
+    } catch (cause) {
+      await capture('content-' + service.toLowerCase() + '-workspace-entry-error');
+      throw cause;
+    }
+    await text(page, title).waitFor();
+  }
+  async function enterGoodiesEditor(page, capture) {
+    await enterWorkspace(page, 'Goodies', 'Goodies Admin', capture);
+    await text(page, 'Content editor').tap();
+    await text(page, 'Open Goodies Content Editor').tap();
+  }
+
+  await scenario('The workspace editor shortcuts reopen the same selected service in Content Studio', () => signIn(superAdmin, 'content-dedicated-editor-aliases', async (page, _requests, capture) => {
+    await page.getByRole('tab', { name: 'Content', exact: true }).tap();
+    await choose(page, 'Section', 'Editor');
+    await choose(page, 'Main page', 'Settings');
+    await button(page, 'Open Settings editor').tap();
+    await button(page, 'Content Studio').tap();
+    await button(page, 'Open Settings editor').waitFor();
+
+    await enterGoodiesEditor(page, capture);
+    await text(page, 'Goodies content').waitFor();
+    await capture('content-goodies-workspace-editor');
+    await button(page, 'Content Studio').tap();
+    await button(page, 'Open Goodies editor').waitFor();
+    await button(page, 'Open Goodies editor').tap();
+    await text(page, 'Goodies content').waitFor();
+
+    await enterWorkspace(page, 'Konsoliss', 'Konsoliss Operations', capture);
+    await button(page, 'Open Konsoliss Content Editor').tap();
+    await text(page, 'Konsoliss homepage CMS').waitFor();
+    await capture('content-konsoliss-workspace-editor');
+    await button(page, 'Content Studio').tap();
+    await button(page, 'Open Konsoliss editor').waitFor();
+  }));
+
+  await scenario('Ecosystem-only staff reach the existing denial when following the Goodies Content editor shortcut', () => signIn(ecosystemStaff, 'content-goodies-workspace-denied', async (page, requests, capture) => {
+    await enterGoodiesEditor(page, capture);
+    await text(page, 'No access').waitFor();
+    assert.equal(await text(page, 'Goodies content').count(), 0);
+    assert.ok(!requests.some(row => row.method === 'POST' && /(?:save|publish).*cms/.test(row.path)));
+    await capture('content-goodies-workspace-no-access');
+    await button(page, 'Go to Ecosystem').tap();
+    await text(page, 'Ecosystem Services').waitFor();
+  }));
 }
 
 module.exports = { installCmsReads, verifyContent };
