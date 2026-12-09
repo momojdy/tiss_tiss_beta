@@ -67,3 +67,5 @@ Goodies order history now returns to Wantiss Home when opened from the restricte
 The next isolated run passed 54 checks, including the Konsoliss Sourcing+ support sheet and return. The sheet explains that contacting the team places no order and charges nothing. [Sourcing evidence](docs/production-readiness/WP02_BUYER_COMPATIBILITY_VERIFICATION.json)
 
 The Buyer discovery fixture verified that For You and search revalidate through their own route calls, open the original product in the isolated catalogue and return through Goodies Home. All 56 checks passed. [Discovery route evidence](docs/production-readiness/WP02_GOODIES_DISCOVERY_ROUTE_VERIFICATION.json)
+
+The follow-up verified the original store from a merchant card and kept product details closed when route revalidation denied access. All 58 isolated checks passed. [Discovery follow-up](docs/production-readiness/WP02_GOODIES_DISCOVERY_ROUTE_VERIFICATION.json)

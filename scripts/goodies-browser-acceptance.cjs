@@ -319,6 +319,29 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
     await opened(carousel);
     evidence.screens.push({name:surface+' Goodies fixture',classification:'PASS',verified:['fixture discovery result and revalidation','real isolated catalogue product','return through Goodies Home']});
    });
+   await scenario('For you resolves the Goodies merchant fixture to the original store',async()=>{
+    await press('For you');
+    await press(discovery.merchantCard);
+    await closed(carousel);
+    await wait(()=>visible('[aria-label="Share store"]'),'Original store and its controls did not load');
+    await captureEntry('Goodies For you store');
+    await press('Back');
+    await wait(async()=>(await text()).includes('Groceries'),'Store Back did not restore Goodies Home');
+    await press('Back');
+    await opened(carousel);
+    evidence.screens.push({name:'Goodies merchant fixture',classification:'PASS',verified:['merchant card','original store','return through Goodies Home']});
+   });
+   await scenario('Goodies rejects a discovery card when fresh route validation denies it',async()=>{
+    await press('For you');
+    discovery.rejectProduct();
+    await press(discovery.card);
+    await closed(carousel);
+    await wait(async()=>(await text()).includes('This product is unavailable.'),'Expected the stale result notice');
+    assert.ok(!(await text()).includes('Synthetic test product'));
+    await press('Back');
+    await opened(carousel);
+    evidence.screens.push({name:'Goodies rejected discovery route',classification:'PASS',verified:['fresh resolution denial','product details stay closed','return to Buyer Home']});
+   });
   }
   evidence.classification='PASS';
  }catch(error){evidence.classification='FAIL';console.error(redact(JSON.stringify({failedBackendRequests:evidence.failedBackendRequests,browserErrors:evidence.browserErrors.slice(-12)})));throw error;}finally{
