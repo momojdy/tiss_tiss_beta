@@ -2928,7 +2928,7 @@ test('WTX-TB-001 previously approved General surfaces remain locked at the pre-p
     'src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx':'f98f2c62e3ad97ca8fc4dd562fa2ec5e33f7645d',
     'src/screens/Main/home/discovery/PreviewSellerChatScreen.tsx':'5782d1e1c124b30af46b69a9c49af31c001f3143',
     'src/screens/Main/home/discovery/PreviewMediaScreens.tsx':'bfd91bc7bcd95e80dd4447152320c10b2614e65f',
-    'src/screens/Main/home/discovery/PreviewChatQuickMenu.tsx':'9aa00e0da6cb1e8241b468dd9dcaf1caee7d9ab1',
+    'src/screens/Main/home/discovery/PreviewChatQuickMenu.tsx':'33155a3a2471863227767d6f347955daa8cc34c2', // Addendum 01, WTX-DEC-0006.
   };
   for(const [file,expected] of Object.entries(baseline)){
     let bytes=fs.readFileSync(path.join(root,file));

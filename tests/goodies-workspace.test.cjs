@@ -48,11 +48,17 @@ function metadataLoader(responses){
  const file='src/screens/businessSpace/BusinessSpaceScreen.tsx',ast=ts.createSourceFile(file,fs.readFileSync(file,'utf8'),99,true);let callback;
  function visit(node){if(ts.isVariableDeclaration(node)&&node.name.getText(ast)==='meta')callback=node.initializer.arguments[0];ts.forEachChild(node,visit);}visit(ast);assert.ok(callback);
  const accessed=[],supabase={from:table=>{accessed.push(table);if(['listings','payout_methods','payout_rules'].includes(table))throw Error('Legacy API reached');const proxy=new Proxy({then(resolve,reject){return Promise.resolve(responses[table]||{data:[],count:0,error:null}).then(resolve,reject);}}, {get(target,name){return name==='then'?target.then:()=>proxy;}});return proxy;}};
- const module={exports:{}};vm.runInNewContext(ts.transpileModule('module.exports='+callback.getText(ast),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{module,exports:module.exports,supabase,biz:app.biz,user:{id:'owner'},FX:{FM:{goodies:{}}},DEFAULT_RULES:[],q:async request=>{const r=await request;if(r.error)throw r.error;return r.data;}});return {load:module.exports,accessed};
+ const compilerOptions={module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022};
+ const contract={exports:{}};
+ const paletteSource=fs.readFileSync('src/shared/featurePalette/contract.ts','utf8');
+ vm.runInNewContext(ts.transpileModule(paletteSource,{compilerOptions}).outputText,{module:contract,exports:contract.exports});
+ const module={exports:{}};vm.runInNewContext(ts.transpileModule('module.exports='+callback.getText(ast),{compilerOptions}).outputText,{module,exports:module.exports,supabase,biz:app.biz,user:{id:'owner'},FX:{FM:{goodies:{}}},DEFAULT_RULES:[],featureOrigin:contract.exports.featureOrigin,q:async request=>{const r=await request;if(r.error)throw r.error;return r.data;}});return {load:module.exports,accessed};
 }
 test('the actual Goodies workspace metadata avoids unavailable legacy listing/payout APIs and retains real counts',async()=>{
- const h=metadataLoader({business_features:{data:[{feature:'goodies',status:'active'}]},goodies_products:{count:4},notifications:{count:2},conversations:{data:[{unread_business:3}]}});
+ const h=metadataLoader({business_features:{data:[{feature:'goodies',status:'active'}]},goodies_products:{count:4},notifications:{count:2,data:[{feature_name:'Pumping Goodies'},{feature_name:'Stayz'}]},conversations:{data:[{feature:'Goodies',unread_business:3},{feature:'Stayz',unread_business:0}]}});
  const data=await h.load();assert.equal(data.listings,4);assert.equal(data.unreadN,2);assert.equal(data.unreadM,3);assert.equal(data.payout,null);assert.ok(!h.accessed.includes('payout_rules'));
+ assert.deepEqual(Array.from(data.notificationOrigins),['goodies','stayz']);
+ assert.deepEqual(Array.from(data.messageOrigins),['goodies']);
 });
 test('the actual Goodies workspace rejects failed counts instead of presenting false zero badges',async()=>{
  const h=metadataLoader({business_features:{data:[{feature:'goodies'}]},goodies_products:{error:Error('private count failure')}});await assert.rejects(h.load());

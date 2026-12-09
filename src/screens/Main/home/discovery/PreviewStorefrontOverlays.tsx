@@ -10,7 +10,7 @@ export type StoreUtility='account'|'orders'|'share'|'support'|'feedback'|'report
 export type StoreViewState='ready'|'loading'|'error'|'empty'|'offline';
 const LABELS:Record<StoreUtility,string>={account:'My Wantiss',orders:'My orders',share:'Share shop',support:'Customer service',feedback:'Feedback',report:'Report shop',states:'Preview states'};
 function Action({label,onPress,primary=false,disabled=false,testID}:{label:string;onPress:()=>void;primary?:boolean;disabled?:boolean;testID?:string}){
- return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={[s.action,primary&&s.primary,disabled&&{opacity:.45}]}>
+ return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={[s.action,primary&&s.primary,disabled&&{opacity:.45}]}>
   <Text style={[s.actionText,primary&&s.primaryText]}>{label}</Text>{!primary?<Feather name="chevron-right" size={16} color={colors.muted}/>:null}
  </Pressable>;
 }

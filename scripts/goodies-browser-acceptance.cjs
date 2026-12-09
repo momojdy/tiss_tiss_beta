@@ -31,6 +31,9 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact})
  async function fill(sel,value){
   await wait(()=>visible(sel),'Input did not become visible: '+sel);
   await wait(()=>evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e)return false;e.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);if(hit!==e&&!e.contains(hit))return false;e.focus();return document.activeElement===e;})()`),'Input not focusable: '+sel);
+  const selectAll={key:'a',code:'KeyA',modifiers:2,windowsVirtualKeyCode:65};
+  await cdp('Input.dispatchKeyEvent',{type:'keyDown',...selectAll});
+  await cdp('Input.dispatchKeyEvent',{type:'keyUp',...selectAll});
   await cdp('Input.insertText',{text:value});
   await wait(()=>evaluate(`document.querySelector(${JSON.stringify(sel)})?.value===${JSON.stringify(value)}`),'Input did not retain typed value: '+sel);
  }
@@ -77,8 +80,45 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact})
   // Match the isolated gesture acceptance environment: a mobile touch device from first page load.
   // Do not toggle device emulation between route transitions; RN Web responder state must see one consistent input modality.
   await cdp('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+  const signInVisible=()=>visible('input[type=password]');
+  async function signIn(actor){
+   await wait(signInVisible,'Sign-in page did not mount');
+   await fill('input[placeholder="Email"]',actor.email);
+   await fill('input[type=password]',actor.password);
+   await press('Sign in');
+  }
   await cdp('Page.navigate',{url:origin});
-  await scenario('Real exported customer login authenticates through the isolated local backend',async()=>{await wait(()=>evaluate('Boolean(document.querySelector("input[type=password]"))'),'Sign-in page did not mount');await fill('input[placeholder="Email"]',actors.customer.email);await fill('input[type=password]',actors.customer.password);await press('Sign in');await wait(async()=>!(await evaluate('Boolean(document.querySelector("input[type=password]"))')),'Customer login did not complete');assert.ok(evidence.localBackendRequests>0);});
+  await scenario('Buyer-only account cannot enter Business Space through the exported sign-in form',async()=>{
+   await wait(signInVisible,'Sign-in page did not mount');
+   await press('B&P 2P');
+   await signIn(actors.customer);
+   await wait(async()=>(await text()).includes('This Wantiss account is not registered in B&P 2P mode yet.'),'Business mode did not deny the Buyer-only account');
+   assert.ok(await signInVisible());
+   await press('Buyer');
+  });
+  await scenario('Approved Goodies courier enters the courier screen and signs out through real local Auth',async()=>{
+   await signIn(actors.otherCourier);
+   await wait(async()=>{
+    const body=await text();
+    return body.includes('Goodies Courier')&&body.includes('My deliveries');
+   },'Courier account did not reach the courier screen');
+   await press('Sign out');
+   await wait(signInVisible,'Courier sign-out did not return to sign-in');
+   assert.ok(!(await text()).includes('My deliveries'));
+   const courier=actors.otherCourier;
+   const revoked=await courier.sdk.auth.getUser();
+   assert.equal(revoked.error?.name,'AuthSessionMissingError','Sign-out must revoke the other session for this test courier');
+   // Restore the independent SDK session that the later database recovery check uses.
+   const restored=await courier.sdk.auth.signInWithPassword({email:courier.email,password:courier.password});
+   assert.equal(restored.error,null);
+   assert.equal(restored.data.user.id,courier.id);
+   evidence.screens.push({name:'Goodies Courier',classification:'PASS',verified:['approved courier dispatch','delivery shell','sign out and session revocation']});
+  });
+  await scenario('Real exported customer login authenticates through the isolated local backend',async()=>{
+   await signIn(actors.customer);
+   await wait(async()=>!(await signInVisible()),'Customer login did not complete');
+   assert.ok(evidence.localBackendRequests>0);
+  });
   // V3 routes to the original screens. Exercise the actual authenticated export; fixture flag must be absent.
   const carouselHeight=()=>evaluate('document.querySelector(\'[data-testid="home-category-carousel"]\')?.getBoundingClientRect().height||0');
   async function settleCarousel(expanded){

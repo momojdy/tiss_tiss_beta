@@ -936,4 +936,4 @@ Tiss Admin’s Content Studio manages the protected, versioned color configurati
 
 ## Master programme starting checkpoint
 
-The [production-readiness checkpoint](README_PRODUCTION_READINESS.md#programme-checkpoint--2026-12-09) links the paired preflight, rules, and executable source census. It records six CI failures on the opening Addendum 01 commits and distinguishes source candidates from runtime acceptance.
+The [production-readiness checkpoint](README_PRODUCTION_READINESS.md#programme-checkpoint--2026-12-09) links the paired preflight, rules, and executable source census. The [runtime register](docs/production-readiness/RUNTIME_RECONCILIATION.json) covers the first Consumer Auth and cart-search browser checks. The [CI and blocker register](docs/production-readiness/DEPENDENCIES_AND_BLOCKERS.md) records the opening failures, local corrections and remaining hosted verification.

@@ -20,8 +20,10 @@ Production acceptance requires the authorized shared migration and installed-dev
 
 ## Programme checkpoint · 2026-12-09
 
+[Master work package register](docs/production-readiness/WORK_PACKAGE_REGISTER.md)
+
 - **WP-00 preflight recorded.** Both current main baselines, read-only Supabase ledger, local capabilities, and six exact-revision CI failures are recorded in the [dependency register](docs/production-readiness/DEPENDENCIES_AND_BLOCKERS.md).
 - **WP-01 requirements trace started.** The initial [rules register](docs/production-readiness/BUSINESS_RULES_REGISTER.md) and [decision log](docs/production-readiness/BUSINESS_DECISIONS_LOG.md) preserve approved boundaries and list the source evidence still needed.
-- **WP-02 census started.** The [screen inventory](docs/production-readiness/MASTER_SCREEN_INVENTORY.md) , [interaction inventory](docs/production-readiness/INTERACTION_INVENTORY.md), and [initial deferred surfaces](docs/production-readiness/MISSING_AND_DEFERRED_SURFACES.md) are executable static snapshots. Runtime and alias reconciliation are required before reporting a page total or acceptance percentage.
+- **WP-02 census underway.** The [screen inventory](docs/production-readiness/MASTER_SCREEN_INVENTORY.md), [interaction inventory](docs/production-readiness/INTERACTION_INVENTORY.md), and [initial deferred surfaces](docs/production-readiness/MISSING_AND_DEFERRED_SURFACES.md) track the static scan and source gaps. The [runtime register](docs/production-readiness/RUNTIME_RECONCILIATION.json) links rendered Consumer Auth and cart search cases to their source IDs. The [Tiss Admin host trace](https://github.com/momojdy/tiss-admin/blob/74bd81e/docs/screen-host-census.md) covers 16 source destinations.
 
-The next runtime census slice is General authentication and account-mode dispatch, beginning at the Consumer auth mount and its Business Space, courier, and Tiss Admin counterparts.
+Continuing runtime census covers signed-in Business Space and Tiss Admin, remaining courier and recovery variants, and the unwalked feature entry paths. The complete alias and role reconciliation is still required before establishing the page denominator.

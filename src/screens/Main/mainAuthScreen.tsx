@@ -287,10 +287,10 @@ function WantissAuthCard({ initialMode, onSignInPressed, onSignUpPressed, onGoog
     <View style={styles.toggleRow}>
       <View style={styles.toggleOuter}>
         <View style={styles.toggleInner}>
-          <Pressable style={[styles.toggleHalf, !isVendor && { backgroundColor: accent }]} onPress={() => isVendor && toggleRole()}>
+          <Pressable accessibilityRole="button" aria-pressed={!isVendor} accessibilityState={{selected: !isVendor}} style={[styles.toggleHalf, !isVendor && { backgroundColor: accent }]} onPress={() => isVendor && toggleRole()}>
             <Text style={[styles.toggleText, { color: !isVendor ? '#FFFFFF' : TOGGLE_TEXT_OFF }]}>{copy.buyer_label || 'Buyer'}</Text>
           </Pressable>
-          <Pressable style={[styles.toggleHalf, isVendor && { backgroundColor: accent }]} onPress={() => !isVendor && toggleRole()}>
+          <Pressable accessibilityRole="button" aria-pressed={isVendor} accessibilityState={{selected: isVendor}} style={[styles.toggleHalf, isVendor && { backgroundColor: accent }]} onPress={() => !isVendor && toggleRole()}>
             <Text style={[styles.toggleText, { color: isVendor ? '#FFFFFF' : TOGGLE_TEXT_OFF }]}>{copy.business_label || 'B&P 2P'}</Text>
           </Pressable>
         </View>
@@ -329,7 +329,7 @@ function WantissAuthCard({ initialMode, onSignInPressed, onSignUpPressed, onGoog
 
   const renderSubmitButton = (text: string) => (
     <View style={styles.submitWrap}>
-      <Pressable accessibilityRole="button" disabled={submitting} style={[styles.submitButton, { backgroundColor: accent }, submitting && { opacity: 0.65 }]} onPress={handleSubmit}>
+      <Pressable accessibilityRole="button" accessibilityLabel={submitting ? 'Please wait…' : text} disabled={submitting} style={[styles.submitButton, { backgroundColor: accent }, submitting && { opacity: 0.65 }]} onPress={handleSubmit}>
         <View style={styles.submitContent}>{submitting ? <Text style={styles.submitText}>Please wait…</Text> : <><Text style={styles.submitText}>{text}</Text>{text === 'Next' ? <MaterialCommunityIcons name="arrow-right" size={22} color="#FFFFFF" /> : null}</>}</View>
       </Pressable>
     </View>
@@ -386,7 +386,7 @@ function WantissAuthCard({ initialMode, onSignInPressed, onSignUpPressed, onGoog
           {successMessage ? <View style={styles.errorMessageWrap}><Text accessibilityRole="text" style={styles.successMessage}>{successMessage}</Text></View> : null}
         </ScrollView>
       </Pressable>
-      <Pressable style={styles.bottomSwitch} onPress={toggleRegisterMode}>
+      <Pressable accessibilityRole="button" style={styles.bottomSwitch} onPress={toggleRegisterMode}>
         <Text style={styles.bottomSwitchText}>{isRegisterMode ? (copy.login_prompt || 'Already have an account? ') : (copy.register_prompt || "Don't have an account? ")}<Text style={[styles.bottomSwitchLink, { color: linkAccent }]}>{isRegisterMode ? (copy.login_link || 'Sign in') : (copy.register_link || 'Register')}</Text></Text>
       </Pressable>
     </View>

@@ -38,15 +38,30 @@ const uid='80000000-0000-4000-8000-000000000001',other='80000000-0000-4000-8000-
 sql(`insert into auth.users(id,email_confirmed_at) values('${uid}',now()),('${other}',now());insert into public.profiles(id,full_name) values('${uid}','Synthetic vendor'),('${other}','Synthetic customer');insert into public.businesses(id,name,verification) values('${business}','Synthetic race merchant','verified');insert into public.business_members(business_id,user_id,role) values('${business}','${uid}','owner');insert into public.wallets(user_id,balance) values('${uid}',100);insert into public.exchange_rates(from_currency,to_currency,wantiss_rate,market_rate,is_active,expires_at) values('USD','HTG',100,100,true,now()+interval '1 day');insert into public.goodies_store_schedules(business_id,store_id,is_live,accept_cash_on_delivery,delivery_modes,hours) values('${business}','race-store',true,true,array['pickup','delivery'],(select jsonb_object_agg(day,jsonb_build_object('open','00:00','close','00:00','closed',false)) from unnest(array['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']) day));insert into public.wantiss_cms_content(content_key,locale,version,status,payload,created_by,updated_by) values('goodies.content','en',1,'published','{"v":5,"fees":{"svc":1,"pay":{"Cash":true,"Wallet":true}}}','${uid}','${uid}');update private.goodies_settlement_config set enabled=true,starts_at=now()-interval '1 hour';`);
 function order(method,total){const id='80000000-0000-4000-8000-'+String(count++).padStart(12,'0');sql(`insert into public.goodies_orders(id,order_code,business_id,customer_id,store_id,status,order_type,items,subtotal,delivery_fee,service_fee,discount,tip,total,payment_method,payment_status,self_delivery,acceptance_deadline_at) values('${id}','RACE-${count}','${business}','${other}','race-store','placed','pickup','[]',${total-1},0,1,0,0,${total},'${method}','${method==='cash'?'pending':'paid'}',true,now()+interval '15 minutes');`);return id;}
 function complete(id){sql(`update public.goodies_orders set status='completed',delivered_at=now(),customer_confirmed_at=now() where id='${id}';update private.goodies_order_settlements set hold_until=now()-interval '8 days' where order_id='${id}';`);}
-function request(query,name,actor=uid){const role=typeof actor==='object'&&actor?actor.role:'authenticated',user=typeof actor==='object'?(actor?.user||''):actor;assert.ok(['authenticated','service_role'].includes(role));return new Promise(resolve=>{const body=`begin;set application_name='goodies_concurrency_${name}';set local role ${role};select set_config('request.jwt.claim.sub','${user}',true);${query};select pg_sleep(0.8);commit;`;const child=spawn(execute,[...queryArgs,'-c',body],{env});let stdout='',stderr='';child.stdout.on('data',d=>stdout+=d);child.stderr.on('data',d=>stderr+=d);child.on('error',e=>resolve({code:-1,stdout,stderr:String(e)}));child.on('close',code=>resolve({code,stdout,stderr}));});}
+function request(query,name,actor=uid,beforeCommit='select pg_sleep(0.8)'){const role=typeof actor==='object'&&actor?actor.role:'authenticated',user=typeof actor==='object'?(actor?.user||''):actor;assert.ok(['authenticated','service_role'].includes(role));return new Promise(resolve=>{const body=`begin;set application_name='goodies_concurrency_${name}';set local role ${role};select set_config('request.jwt.claim.sub','${user}',true);${query};${beforeCommit};commit;`;const child=spawn(execute,[...queryArgs,'-c',body],{env});let stdout='',stderr='';child.stdout.on('data',d=>stdout+=d);child.stderr.on('data',d=>stderr+=d);child.on('error',e=>resolve({code:-1,stdout,stderr:String(e)}));child.on('close',code=>resolve({code,stdout,stderr}));});}
 async function race(first,second,name,actors=[uid,uid]){const results=Promise.all([request(first,name+'1',actors[0]),request(second,name+'2',actors[1])]);let blocked=false;for(let n=0;n<40;n++){await new Promise(r=>setTimeout(r,75));if(Number(sql("select count(*) from pg_stat_activity where application_name like 'goodies_concurrency_%' and wait_event_type='Lock'"))>0){blocked=true;break;}}const values=await results;assert.ok(blocked,'Test did not observe overlapping lock contention: '+JSON.stringify(values));return values;}
 async function raceAfterLock(first,second,name,actors){
- const started=request(first,name+'1',actors[0]);let firstSleeping=false;
+ assert.match(name,/^[a-z0-9_]+$/);
+ // Keep the first transaction open until PostgreSQL identifies it as the blocker.
+ // A fixed pause allows a slow Docker exec to start after the first commit.
+ const barrier=`reset role;do $race_barrier$
+ declare deadline timestamptz:=clock_timestamp()+interval '10 seconds';
+ begin
+  loop
+   perform pg_stat_clear_snapshot();
+   exit when exists(select 1 from pg_stat_activity
+    where application_name='goodies_concurrency_${name}2' and pg_backend_pid()=any(pg_blocking_pids(pid)));
+   if clock_timestamp()>=deadline then raise exception 'Second transaction never waited for the first';end if;
+   perform pg_sleep(0.05);
+  end loop;
+ end $race_barrier$;select 'observed_ordered_lock'`;
+ const started=request(first,name+'1',actors[0],barrier);let firstSleeping=false;
  for(let n=0;n<40;n++){await new Promise(r=>setTimeout(r,50));if(Number(sql(`select count(*) from pg_stat_activity where application_name='goodies_concurrency_${name}1' and wait_event='PgSleep'`))>0){firstSleeping=true;break;}}
  if(!firstSleeping){const result=await started;assert.fail('First synthetic transaction did not reach its lock barrier: '+name+' '+JSON.stringify(result));}
- const pending=request(second,name+'2',actors[1]);let blocked=false;
- for(let n=0;n<40;n++){await new Promise(r=>setTimeout(r,50));if(Number(sql(`select count(*) from pg_stat_activity where application_name='goodies_concurrency_${name}2' and wait_event_type='Lock'`))>0){blocked=true;break;}}
- const values=await Promise.all([started,pending]);assert.ok(blocked,'Second transaction did not contend for the locked order: '+JSON.stringify(values));return values;
+ const pending=request(second,name+'2',actors[1]);
+ const values=await Promise.all([started,pending]);
+ assert.match(values[0].stdout,/^observed_ordered_lock$/m,'Second transaction did not contend for the locked order: '+JSON.stringify(values));
+ return values;
 }
 (async()=>{
  console.log('PASS: PostgreSQL '+sql('show server_version')+'; full '+(files.length+(sharedBill?2:0)+upstreamFiles.length+forwardFiles.length)+'-migration package applied in '+(native?'a self-created socket-only temporary cluster.':'a network-isolated synthetic container.'));

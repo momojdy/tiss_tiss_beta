@@ -30,4 +30,18 @@ Six of 13 push workflows on this pair failed. Seven passed, including the Goodie
 
 WTX-BASE-01 is corrected in source and the Goodies CMS audit passed locally for 1,921 fields and 34 routes. The unread accessibility label uses the existing CMS lookup with its original English fallback. The paired Admin preview and source manifest were regenerated. The audit now includes the extracted Goodies Quick Menu renderer.
 
-WTX-BASE-04 is corrected by pinning Admin's workflow to the same immutable consumer revision used by the updated preview manifest. The local Admin Goodies suite passed against the paired source. Remote CI outcomes for these corrections still require readback. WTX-BASE-02, 03, 05 and 06 remain open.
+WTX-BASE-04 is closed. Admin's workflow pins the immutable consumer revision used by the preview manifest, and both the local Admin Goodies suite and [hosted validation](https://github.com/momojdy/tiss-admin/actions/runs/48245060369) passed.
+
+## WP-02 follow-up verification
+
+| ID | Result |
+| --- | --- |
+| WTX-BASE-01 | Goodies source coverage and the full Goodies regression suite pass locally. The historical localized candidate stays intact. The newly registered unread accessibility label appears in the explicit draft ledger for editorial review. The existing candidate verifies 8,552 locale lookups, preserves 775 Haitian Creole fields and passes the publication guard. |
+| WTX-BASE-02 and WTX-BASE-03 | The Home extraction and targeted purchase design guard pass locally after comparison with the pre-addendum source and the Addendum 01 browser evidence. Only the two authorized design fingerprints changed. See WTX-DEC-0006. |
+| WTX-BASE-05 | The store sheet rendered a decorative chevron glyph in the accessible name of each action. The action now exposes its existing label. The isolated storefront passed at 320, 390, and 430 pixels, including category scroll, message routing, arrival quick-add, loading, empty, error, offline, and account actions. |
+| WTX-BASE-06 | The Home fixture's imports require the public Supabase environment values at browser boot. The workflow supplies the same offline values as the main web verification export. Local Chromium passed all three widths, 21 animation-anchor checks, nine remounts and the search and scrolling checks. All external browser requests were blocked. |
+| WTX-BASE-07 | The broad historical `home-design-preview.test.cjs` suite still has six failures outside the passing purchase guard. The same six cases failed on a read-only source export of the exact pre-addendum commit `2cc8f24`. They cover group-buy layout, Home search and tile controls, preview network scope, seller comparison routing, and placeholder copy. Resolve against the approved design in the corresponding audits. |
+
+New Consumer source corrections require hosted CI readback. The consumer Auth browser census also found a decorated accessible name for the Business Space registration Next control. The explicit label allows the existing role and step behavior to be tested in the exported app. [Consumer Auth evidence](screens/WTX-CONSUMER-AUTH-C-b7afa87d5047.md)
+
+Docker was available through the approved Cloud command path. The existing Goodies test assembled 42 migrations in fresh PostgreSQL 17.6 with networking disabled. The restriction race originally failed to observe overlap before its short sleep expired. The test now holds the first transaction until PostgreSQL reports that it blocks the second. The settlement, eight Shared Bill and nine courier races then passed. The separate local GoTrue and PostgREST run passed 36 checks, including ten signed-in synthetic roles, actual Buyer login in the web export, five feature entry paths and database recovery. Its selected Goodies migration slice does not establish a full shared-backend rebuild.

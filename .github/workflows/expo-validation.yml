@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: momojdy/tiss-admin
-          ref: f6ca0f63d7742b522c0160460e1ef12a40e560e1
+          ref: 2a91f12ebd8ec916204ad3d33b70064aa544bb2c
           path: tiss-admin
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -54,12 +54,20 @@ jobs:
         run: npx expo export --platform web
       - name: Verify the exported app actually mounts in Chrome
         run: node scripts/check-goodies-browser-boot.cjs --root dist --report goodies-browser-boot.json
+      - name: Install the pinned browser driver for the Auth census
+        run: npm install --prefix "$RUNNER_TEMP/wantiss-auth-browser" --no-save --no-package-lock playwright@1.51.1
+      - name: Walk public Auth states in the isolated export
+        run: |
+          NODE_PATH="$RUNNER_TEMP/wantiss-auth-browser/node_modules" \
+            node scripts/check-auth-census-browser.cjs dist "$RUNNER_TEMP/wantiss-auth-census"
       - name: Retain browser runtime evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: goodies-browser-boot-${{ github.sha }}
-          path: tiss_tiss_beta/goodies-browser-boot.json
+          path: |
+            tiss_tiss_beta/goodies-browser-boot.json
+            ${{ runner.temp }}/wantiss-auth-census
           if-no-files-found: warn
       - name: Expo Doctor
         run: npx expo-doctor

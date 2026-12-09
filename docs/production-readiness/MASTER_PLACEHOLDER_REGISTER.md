@@ -8,3 +8,11 @@
 | PALETTE-TEST-02 | Tiss Admin `tests/backend/feature-palettes.cjs` synthetic users, staff grants, several palette versions | PGlite in-process only. Closes the database after verification. |
 | PALETTE-TEST-03 | Chromium verification fixture and PNGs | Loopback-only temporary bundle under `/tmp/wantiss-visual`, with isolated sample notification rows and test palette `#363570`. Excluded from both app bundles and Supabase; PNGs are retained as evidence. |
 | PALETTE-PREVIEW-01 | Admin editor preview count of 1 | View-only props passed directly to shared renderers. Never creates a message, notification, CMS draft, or operational record. |
+
+## WP-02 browser fixtures
+
+| ID | Fixture | Scope and cleanup |
+| --- | --- | --- |
+| WTX-CENSUS-TEST-01 | `scripts/check-auth-census-browser.cjs` synthetic email, credential rejection and recovery acknowledgement | Isolated Chromium and loopback static export. HTTP responses are intercepted inside the test. No account, recovery email, or remote database record is created. Keep the runner and evidence outside application bundles. |
+| WTX-CENSUS-TEST-02 | Existing isolated Home and storefront entry files and browser-only offline client configuration | Disposable Expo web exports with external traffic blocked. The synthetic storefront catalogue and gestures do not create application records. Preserve the verification scripts and remove disposable exports with the test workspace. |
+| WTX-CENSUS-TEST-03 | Existing local cart examples and `home-design-preview-entry.tsx.txt` | Disposable export and isolated catalogue matching. The cart walk adds local preview rows and does not create real orders, payments or profiles. The cart walk script and PNG evidence are retained in the evidence bundle. |

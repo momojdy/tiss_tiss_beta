@@ -1,13 +1,13 @@
 {
   "prepared": true,
   "published": false,
-  "fields": 2139,
-  "localeLookupsVerified": 8548,
+  "fields": 2140,
+  "localeLookupsVerified": 8552,
   "existingHaitianFieldsPreserved": 775,
   "feesAndNonTextConfigurationUnchanged": true,
   "policyDocumentsUnchanged": true,
   "schemaErrors": [],
   "publicationGuardErrors": [],
-  "payloadSha256": "af529208aedb22c93f7e9fd551fff685aa787a97dab44ff0317b3ab4957dfbee",
+  "payloadSha256": "e3d6c6441262a7955b2abf66d1777c5e474b6f282a962376281e7e74f694df04",
   "scope": "Local payload/schema/consumer-resolver verification, not live publication or human review"
 }

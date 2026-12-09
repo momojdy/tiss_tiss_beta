@@ -1,6 +1,7 @@
 // Preserved extraction snapshots; 2026-12-06 authorized consumer preview updates only Home composition, optional search and dock callbacks.
 // Phase 3 wires the SearchBar and Home composition. Original styles, artwork, carousel, slogan and feature dispatch snapshots remain unchanged; behavioral preview tests cover the new paths.
 // Phase 6.5 adds Stayz to Home composition and to the existing feed's result slot.
+// Addendum 01 updates dock indicator palettes. WTX-DEC-0006 records the review.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -20,7 +21,7 @@ const expected = {
   "src/screens/Main/home/TeaserRow.tsx": "2c6a0a4284a373e9",
   "src/screens/Main/home/MainPromoBanner.tsx": "269351d86b3d3ba5",
   "src/screens/Main/home/MainPromoPopup.tsx": "3dc003f7a911d68b",
-  "src/screens/Main/home/BottomNav.tsx": "7d6febe2547ab18e",
+  "src/screens/Main/home/BottomNav.tsx": "f8bffbca060105fa",
   "src/screens/Main/home/HomeFeed.tsx": "83cb408fccaf24c1",
   "src/screens/Main/mainHomeScreen.tsx": "f7516a38a3cfc0af",
   "src/screens/Main/home/MarketCatalogue.ts": "aee42f3684d7412a",

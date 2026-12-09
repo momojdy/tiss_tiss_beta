@@ -19,12 +19,22 @@ test('registered fields are added without replacing old copy, non-text configura
  assert.ok(missingRequests(result).some(row=>row.text==='Add to cart'));assert.ok(!missingRequests(result).some(row=>row.text==='Existing legal text'));
 });
 
-test('prepared live-baseline release preserves all existing Creole entries and every registered app field',()=>{
+test('prepared release preserves existing Creole and tracks source fields awaiting editorial review',()=>{
  const fs=require('node:fs'),path=require('node:path'),{fields,placeholders}=require('../scripts/prepare-goodies-translations.cjs');
  const dir=path.resolve(__dirname,'../docs/goodies/localization-release'),before=JSON.parse(fs.readFileSync(path.join(dir,'baseline.json'))).payload,after=JSON.parse(fs.readFileSync(path.join(dir,'publish-payload.json')));
  const at=(root,keys)=>keys.reduce((node,key)=>node[key],root);
  for(const field of fields(before)){assert.deepEqual(at(after,field.path).ht,field.holder[field.key].ht);}
  assert.deepEqual(after.fees,before.fees);assert.deepEqual(after.ages,before.ages);assert.equal(after.ageDef,before.ageDef);assert.deepEqual(after.legal,before.legal);
  for(const field of fields(after)){const text=field.holder[field.key];if(!text.en?.v?.trim())continue;for(const locale of ['en','fr','es','zh-Hans']){assert.ok(text[locale]?.v?.trim(),field.id+': '+locale);assert.equal(text[locale].s,'reviewed');assert.equal(text[locale].human_reviewed,false);assert.deepEqual(placeholders(text[locale].v),placeholders(text.en.v));}}
- const catalog=require('../scripts/goodies-cms-source.cjs').analyze();const ids=new Set(after.labels.map(row=>row.id));for(const row of catalog.entries)assert.ok(ids.has(row.id),row.id);
+ const catalog=require('../scripts/goodies-cms-source.cjs').analyze();
+ const publishedCandidate=require('../docs/goodies/content-acceptance-release/publish-payload.json');
+ const pending=require('../docs/goodies/content-acceptance-release/pending-labels.json');
+ const covered=new Set(publishedCandidate.labels.map(row=>row.id));
+ assert.equal(new Set(pending.map(row=>row.id)).size,pending.length,'Duplicate pending IDs');
+ for(const row of pending){
+  assert.equal(row.status,'draft');
+  assert.equal(covered.has(row.id),false,`${row.id} is already in the release candidate`);
+ }
+ assert.deepEqual(catalog.entries.filter(row=>!covered.has(row.id)).map(({id,text})=>({id,text})).sort((a,b)=>a.id.localeCompare(b.id)),
+   pending.map(({id,text})=>({id,text})).sort((a,b)=>a.id.localeCompare(b.id)));
 });

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "scope": "WP-02 individual runtime checks in isolated web exports. This is a partial trace without a final surface denominator.",
+  "evidenceBundle": "wantiss-wp02-runtime-evidence.zip",
+  "surfaces": [
+    {
+      "candidateId": "WTX-CONSUMER-AUTH-C-b7afa87d5047",
+      "kind": "PAGE",
+      "route": "auth",
+      "observedCases": ["buyer-sign-in", "buyer-sign-in-invalid", "buyer-sign-in-rejected", "buyer-registration", "business-registration-identity", "business-registration-credentials", "business-sign-in"],
+      "evidence": "auth/report.json",
+      "status": "PARTIAL_WEB",
+      "trace": "screens/WTX-CONSUMER-AUTH-C-b7afa87d5047.md"
+    },
+    {
+      "candidateId": "WTX-CONSUMER-AUTH-C-4f289dc31890",
+      "kind": "PAGE",
+      "route": "forgot",
+      "observedCases": ["forgot-password", "forgot-password-acknowledgement", "forgot-password-return"],
+      "evidence": "auth/report.json",
+      "status": "PARTIAL_WEB",
+      "trace": "screens/WTX-CONSUMER-AUTH-C-b7afa87d5047.md"
+    },
+    {
+      "candidateId": "WTX-APP-MODE-K-4e8d2174ccf1",
+      "kind": "PAGE",
+      "route": "courier",
+      "scenarioNames": ["Approved Goodies courier enters the courier screen and signs out through real local Auth"],
+      "evidence": "database/local-api.json",
+      "status": "PARTIAL_WEB",
+      "trace": "screens/WTX-CONSUMER-AUTH-C-b7afa87d5047.md"
+    },
+    {
+      "candidateId": "WTX-MARKETPLACE-C-d2d1942d623c",
+      "kind": "PAGE",
+      "route": "search/from-cart",
+      "observedCases": ["cart-selection", "cart-search", "cart-search-picture", "cart-search-voice", "cart-search-results", "cart-search-return", "cart-restored"],
+      "evidence": "cart/report.json",
+      "status": "PARTIAL_WEB",
+      "trace": "screens/WTX-MARKETPLACE-C-d2d1942d623c.md"
+    }
+  ]
+}
