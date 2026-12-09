@@ -1122,7 +1122,7 @@ export function Checklist() {
   const done = steps.filter(x => x.d).length;
   return (
     <View style={s.cardFlat}>
-      <View style={[s.row, { paddingTop: 16 }]}><Text style={[s.title, { flex: 1 }]}>Finish setting up</Text><Pill tone="mute">{done} of {steps.length}</Pill></View>
+      <View style={[s.row, { paddingTop: 16 }]}><Text style={[s.title, { flex: 1 }]}>Finish setting up</Text><Pill tone="mute">{`${done} of ${steps.length}`}</Pill></View>
       <View style={{ height: 3, backgroundColor: t.chip, borderRadius: 2, marginVertical: 12 }}><View style={{ width: `${(done / steps.length) * 100}%`, height: 3, backgroundColor: t.blue, borderRadius: 2 }} /></View>
       <Divided>{steps.map(x => <Row key={x.l} left={<View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: x.d ? '#1F9D6B' : t.chip, alignItems: 'center', justifyContent: 'center' }}>{x.d ? <Icon name="check" size={15} color="#fff" /> : null}</View>} title={x.l} sub={x.sub} right={!x.d && x.btn ? <Btn small label={x.btn} onPress={x.on} busy={a.busy && x.btn === 'Go live'} /> : null} />)}</Divided>
     </View>

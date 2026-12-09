@@ -15,6 +15,24 @@
       "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md"
     },
     {
+      "candidateId": "WTX-BUSINESS-TABS-V-1cc538793056",
+      "kind": "OVERLAY",
+      "route": "listings",
+      "integratedCases": ["general-listings", "goodies-products-alias"],
+      "integratedEvidence": "WP02_BUSINESS_SPACE_LISTINGS_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#listings-and-products-entry-aliases"
+    },
+    {
+      "candidateId": "WTX-BUSINESS-DISPATCH-V-e59e3e678c25",
+      "kind": "PAGE",
+      "route": "goodiesProducts",
+      "integratedCases": ["goodies-products-alias"],
+      "integratedEvidence": "WP02_BUSINESS_SPACE_LISTINGS_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#listings-and-products-entry-aliases"
+    },
+    {
       "candidateId": "WTX-CONSUMER-AUTH-C-b7afa87d5047",
       "kind": "PAGE",
       "route": "auth",

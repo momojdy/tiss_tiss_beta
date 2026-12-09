@@ -56,6 +56,12 @@ function buildSchema({ browser = false } = {}) {
   const browserReads = browser ? [
     compatibilitySection('create table if not exists public.business_features', 'create table if not exists public.business_activity'),
     compatibilitySection('create table if not exists public.listings', 'create table if not exists public.feature_orders'),
+    ...['goodies_products', 'goodies_builder_configs'].map(table => {
+      const capture = fs.readFileSync(path.join(root, 'supabase/functions/goodies-tests/fixtures/goodies-core.sql'), 'utf8');
+      const ddl = capture.split('\n').find(line => line.startsWith(`create table public."${table}"(`));
+      assert.ok(ddl, `Reconcile the captured ${table} definition`);
+      return ddl;
+    }),
     // Empty, read-only prerequisites for the host's roster and workspace header.
     // Financial RPCs, CMS and Realtime are outside this verification.
     `
@@ -64,6 +70,8 @@ function buildSchema({ browser = false } = {}) {
       create table public.conversations (business_id uuid, unread_business integer, feature text);
       create table public.payout_methods (business_id uuid, created_at timestamptz, status text, last4 text);
       create table public.payout_rules (sort integer);
+      create table public.goodies_store_schedules (business_id uuid, is_live boolean);
+      alter table public.listings add column photos text[] not null default '{}';
       alter table public.profiles enable row level security;
       create policy census_profile_read on public.profiles for select to authenticated using (id = auth.uid());
       alter table public.goodies_courier_roster enable row level security;
@@ -71,9 +79,10 @@ function buildSchema({ browser = false } = {}) {
       alter table public.notifications enable row level security;
       create policy census_notification_read on public.notifications for select to authenticated using (user_id = auth.uid());
       grant select on public.profiles, public.goodies_courier_roster, public.notifications to authenticated;
-      grant select on public.business_features, public.listings, public.conversations, public.payout_methods, public.payout_rules to authenticated;
+      grant select on public.business_features, public.listings, public.conversations, public.payout_methods, public.payout_rules,
+        public.goodies_products, public.goodies_builder_configs, public.goodies_store_schedules to authenticated;
     `,
-    ...['business_features', 'listings', 'conversations', 'payout_methods'].map(table => `
+    ...['business_features', 'listings', 'conversations', 'payout_methods', 'goodies_products', 'goodies_builder_configs', 'goodies_store_schedules'].map(table => `
       alter table public.${table} enable row level security;
       create policy census_business_read on public.${table} for select to authenticated using (
         business_id in (select business_id from public.business_members where user_id = auth.uid())
@@ -162,7 +171,7 @@ async function verifyMemberships({ actors, anonymous, pg, scenario, report }) {
     assert.ok((await anonymous.rpc('create_business', { p_name: 'Anonymous Workspace' })).error);
   });
 
-  return { ownerName, foreignName };
+  return { ownerName, foreignName, ownerBusiness, foreignBusiness };
 }
 
 module.exports = { buildSchema, verifyMemberships };

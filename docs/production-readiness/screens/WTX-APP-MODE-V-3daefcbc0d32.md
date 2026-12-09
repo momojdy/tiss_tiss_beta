@@ -47,4 +47,6 @@ Add `--browser-root "$export_dir" --browser-evidence "$evidence_dir"` to the run
 | Goodies Tools → Products | Pushes the same `goodiesProducts` renderer, `WTX-BUSINESS-DISPATCH-V-e59e3e678c25`. |
 | Add product and focused product links | Reuse that renderer with `add` or `focus` arguments. The add sheet still requires management access. |
 
-Keep the dock and Tools shortcut as distinct entry checks for one Goodies destination. Verify them in the running app with their return targets and test the generic Listings panel independently. [Dock dispatch](../../../src/screens/businessSpace/BusinessSpaceScreen.tsx) · [Products renderer](../../../src/screens/businessSpace/BusinessSpaceGoodies.tsx)
+The mounted browser check used separate signed-in owners and one private synthetic row per workspace. The generic Listings panel displayed the general listing and Close returned to the workspace. The Goodies dock and Goodies Tools displayed the same product. Back returned to the workspace from the dock and to Goodies Tools from its Products row. Each workspace omitted the other workspace's row. The setup chip displayed `1 of 6` after the membership retry. [Listings evidence](../WP02_BUSINESS_SPACE_LISTINGS_VERIFICATION.json)
+
+These cases passed in two runs of the same isolated browser command. Product creation, listing publication, commerce and native gestures are outside the route check. The first B&P 2P workspace policy is tracked under [WTX-DEC-0007](../BUSINESS_DECISIONS_LOG.md).

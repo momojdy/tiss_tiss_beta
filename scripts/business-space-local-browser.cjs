@@ -88,7 +88,7 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output,
         await page.goto(origin, { waitUntil: 'domcontentloaded' });
         await button('Sign in').waitFor({ timeout: 45000 });
         const restoreMembership = () => { disconnectMembership = false; };
-        await run({ button, text, fill, requests, screenshot, restoreMembership });
+        await run({ button, text, fill, requests, screenshot, restoreMembership, label: name => page.getByLabel(name, { exact: true }) });
         assert.deepEqual(pageErrors, []);
       } catch (error) {
         evidence.failedRequests = requests;
@@ -98,14 +98,18 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output,
       }
     }
 
+    async function signIn({ button, fill }, actor) {
+      await button('B&P 2P').tap();
+      await fill('Email', actor.email);
+      await fill('Password', actor.password);
+      await button('Sign in').tap();
+    }
+
     const counts = () => pg('select (select count(*) from public.businesses), (select count(*) from public.business_members), (select count(*) from public.business_activity)');
     await scenario('Business Space browser owner retry reaches the existing local workspace with zero creation calls', async () => {
       const before = counts();
       await withPage({ disconnectMembership: true }, async ({ button, text, fill, requests, screenshot, restoreMembership }) => {
-        await button('B&P 2P').tap();
-        await fill('Email', actors.owner.email);
-        await fill('Password', actors.owner.password);
-        await button('Sign in').tap();
+        await signIn({ button, fill }, actors.owner);
         await button('Retry').waitFor();
         assert.equal(await button('Overview').count(), 0);
         const failed = requests.filter(item => item.gateMembership);
@@ -116,12 +120,13 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output,
         await button('Retry').tap();
         await text(businesses.ownerName).waitFor();
         await button('Overview').waitFor();
+        await text('1 of 6').waitFor();
         assert.equal(await text(businesses.foreignName).count(), 0);
         assert.deepEqual(requests.filter(item => item.gateMembership && !item.aborted).map(item => [item.status, item.rows]), [[200, 1]]);
         assert.ok(requests.some(item => item.path === '/auth/v1/token' && item.status === 200));
         assert.ok(!requests.some(item => item.path === creationPath));
         await screenshot('owner-workspace-after-retry');
-        evidence.cases.push({ name: 'owner-retry', abortedMembershipReads: failed.length, successfulMembershipReads: 1, workspaceCreationRequests: 0 });
+        evidence.cases.push({ name: 'owner-retry', abortedMembershipReads: failed.length, successfulMembershipReads: 1, workspaceCreationRequests: 0, setupProgress: '1 of 6' });
       });
       assert.equal(counts(), before);
     });
@@ -158,6 +163,58 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, output,
         join public.account_modes m on m.user_id = u.id
         where u.email = '${email}'
       `), 'buyer|business');
+    });
+
+    // Seed one private row for each renderer after the empty-workspace checks.
+    const { ownerBusiness, foreignBusiness } = businesses;
+    for (const id of [ownerBusiness, foreignBusiness]) assert.match(id, /^[a-f0-9-]{36}$/i);
+    pg(`
+      insert into public.listings (business_id, title, feature)
+      values ('${ownerBusiness}', 'Census General Listing', 'stayz');
+      insert into public.business_features (business_id, feature, status)
+      values ('${foreignBusiness}', 'goodies', 'active');
+      insert into public.goodies_products
+        (id, business_id, name, price, emoji, stock, is_available, restriction, sort_order, created_at, updated_at, review_status, photo_urls)
+      values (gen_random_uuid(), '${foreignBusiness}', 'Census Goodies Product', 12, '🛍️', 1, false, 'none', 0, now(), now(), 'pending', '[]');
+    `);
+    await scenario('Non-Goodies Listings opens the general panel and closes to the workspace', async () => {
+      await withPage({}, async ({ button, text, fill, label, screenshot }) => {
+        await signIn({ button, fill }, actors.owner);
+        await text(businesses.ownerName).waitFor();
+        await button('Listings').tap();
+        await text('Census General Listing').waitFor();
+        assert.equal(await text('Census Goodies Product').count(), 0);
+        await screenshot('general-listings-panel');
+        await label('Close').tap();
+        await text('Census General Listing').waitFor({ state: 'hidden' });
+        await text(businesses.ownerName).waitFor();
+      });
+      evidence.cases.push({ name: 'general-listings', returnTarget: 'workspace' });
+    });
+
+    await scenario('Goodies Listings and Tools Products render the same product with distinct Back targets', async () => {
+      await withPage({}, async ({ button, text, fill, screenshot }) => {
+        await signIn({ button, fill }, actors.foreignOwner);
+        await text(businesses.foreignName).waitFor();
+        await button('Listings').tap();
+        await text('Census Goodies Product').waitFor();
+        assert.equal(await text('Census General Listing').count(), 0);
+        await screenshot('goodies-products-from-listings');
+        await text('Back').tap();
+        await text('Census Goodies Product').waitFor({ state: 'hidden' });
+        await text(businesses.foreignName).waitFor();
+
+        await button('Features').tap();
+        await text('Self-service restaurant setup').tap();
+        await text('Goodies tools').waitFor();
+        await text('Products').tap();
+        await text('Census Goodies Product').waitFor();
+        await screenshot('goodies-products-from-tools');
+        await text('Back').tap();
+        await text('Census Goodies Product').waitFor({ state: 'hidden' });
+        await text('Goodies tools').waitFor();
+      });
+      evidence.cases.push({ name: 'goodies-products-alias', dockReturnTarget: 'workspace', toolsReturnTarget: 'Goodies tools' });
     });
   } finally {
     await browser?.close();

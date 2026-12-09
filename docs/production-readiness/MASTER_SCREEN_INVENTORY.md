@@ -9,10 +9,10 @@
 | Consumer | 721 | 454 | 264 | 55 |
 | Business Space | 17 | 13 | 28 | 4 |
 | Goodies courier | 1 | 1 | 1 | 0 |
-| Tiss Admin | 242 | 125 | 92 | 21 |
-| Total | 981 | 593 | 385 | 80 |
+| Tiss Admin | 243 | 125 | 92 | 21 |
+| Total | 982 | 593 | 385 | 80 |
 
-The counters measure source declarations and call sites. Repeated mounts, aliases, tabs declared in two places, and state branches can point to the same destination. Admin includes 76 mirrored CMS representation sources and keeps them separate from the consumer app's route count. The lexical import trace follows literal imports and requires from the entry files. It identified 932 source files on an entry import chain and left 49 for further tracing. Import traversal can include inactive branches and alternate platform files, and it cannot resolve computed imports. The historical 342-page estimate remains unreconciled.
+The counters measure source declarations and call sites. Repeated mounts, aliases, tabs declared in two places, and state branches can point to the same destination. Admin includes 76 mirrored CMS representation sources and keeps them separate from the consumer app's route count. The lexical import trace follows literal imports and requires from the entry files. It identified 933 source files on an entry import chain and left 49 for further tracing. Import traversal can include inactive branches and alternate platform files, and it cannot resolve computed imports. The historical 342-page estimate remains unreconciled.
 
 ### Source cross-checks
 

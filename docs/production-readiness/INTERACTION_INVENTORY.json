@@ -3,8 +3,8 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "d69d06f69bb9aa1334a0977db79d9d4dfe2ab18ce86da50a176243a4357caf91",
-    "admin": "ff6ddc379bf6269ff3500710eef950c459a530b6ae6e3348319c20babebdd066"
+    "consumer": "244a94fb583f0ce6f8409531507127a9f02afca3c2d215c436b6cf6a1c79a345",
+    "admin": "a0ca5ae7c8c09994743fba952cedc4eb4e97a65bfaf59d4b0975c54da96cdb0d"
   },
   "columns": [
     "id",
@@ -4169,11 +4169,11 @@
     ["WTX-SHARED-C-a42da184a44f-2","consumer","consumer","shared","control","src/shared/messaging/WantissStickerPicker.tsx",83,"Pressable",["onPress"],[["accessibilityRole","\"button\""]]],
     ["WTX-SHARED-C-8f9ba0833d83","consumer","consumer","shared","control","src/shared/messaging/WantissStickerPicker.tsx",84,"Pressable",["onPress"],[["accessibilityRole","\"button\""],["accessibilityLabel","\"Phone keyboard\""]]],
     ["WTX-SHARED-C-2af200d31cc8","consumer","consumer","shared","control","src/shared/quickMenu/FloatingQuickMenuButton.tsx",8,"Pressable",["onPress"],[["testID","{testID}"],["accessibilityRole","\"button\""],["accessibilityLabel","{label}"]]],
-    ["WTX-ADMIN-SHELL-A-37a31cf1ad05","admin","admin","admin-shell","navigation","src/features/admin/AdminApp.tsx",48,"go",null],
-    ["WTX-ADMIN-SHELL-A-85d369def419","admin","admin","admin-shell","control","src/features/admin/AdminApp.tsx",53,"LinearGradient",["onTouchStart"],[]],
-    ["WTX-ADMIN-SHELL-A-84b10e1a51c8","admin","admin","admin-shell","navigation","src/features/admin/AdminApp.tsx",61,"openDrawer",null],
-    ["WTX-ADMIN-SHELL-A-84b10e1a51c8-2","admin","admin","admin-shell","navigation","src/features/admin/AdminApp.tsx",61,"openDrawer",null],
-    ["WTX-ADMIN-SHELL-A-84b10e1a51c8-3","admin","admin","admin-shell","navigation","src/features/admin/AdminApp.tsx",61,"openDrawer",null],
+    ["WTX-ADMIN-SHELL-A-37a31cf1ad05","admin","admin","admin-shell","navigation","src/features/admin/AdminApp.tsx",50,"go",null],
+    ["WTX-ADMIN-SHELL-A-85d369def419","admin","admin","admin-shell","control","src/features/admin/AdminApp.tsx",55,"LinearGradient",["onTouchStart"],[]],
+    ["WTX-ADMIN-SHELL-A-84b10e1a51c8","admin","admin","admin-shell","navigation","src/features/admin/AdminApp.tsx",63,"openDrawer",null],
+    ["WTX-ADMIN-SHELL-A-84b10e1a51c8-2","admin","admin","admin-shell","navigation","src/features/admin/AdminApp.tsx",63,"openDrawer",null],
+    ["WTX-ADMIN-SHELL-A-84b10e1a51c8-3","admin","admin","admin-shell","navigation","src/features/admin/AdminApp.tsx",63,"openDrawer",null],
     ["WTX-ADMIN-SHELL-A-f409badf9c86","admin","admin","admin-shell","control","src/features/admin/auth/AuthFields.tsx",19,"TextInput",["onChangeText","onFocus","onBlur"],[["accessibilityLabel","{label}"]]],
     ["WTX-ADMIN-SHELL-A-1848028d7af9","admin","admin","admin-shell","control","src/features/admin/auth/AuthFields.tsx",27,"Pressable",["onPress"],[["accessibilityRole","\"button\""],["accessibilityLabel","{show ? 'Hide password' : 'Show password'}"]]],
     ["WTX-ADMIN-SHELL-A-84bd8eab86bd","admin","admin","admin-shell","control","src/features/admin/auth/AuthFields.tsx",57,"Pressable",["onPress"],[["accessibilityRole","\"button\""]]],
