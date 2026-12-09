@@ -17,7 +17,6 @@ import { colors, PreviewEmpty, PreviewHeader, PreviewProductTile } from './Previ
 import type { PreviewSort } from './previewTypes';
 
 type PreviewSearchScreenProps = {
-  fromCart?:boolean;
   initialQuery: string;
   history: readonly string[];
   onSearch: (query: string) => void;
@@ -34,7 +33,7 @@ const SORT_OPTIONS: readonly { value: PreviewSort; label: string; shortLabel: st
 const browseCategories = () => ['All', ...PREVIEW_CATEGORIES.filter(category => !/^all(?: finds| categories)?$/i.test(category))];
 
 /** Search history belongs to the host's in-memory preview session. */
-export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack, fromCart }: PreviewSearchScreenProps) {
+export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack }: PreviewSearchScreenProps) {
   const insets = useSafeAreaInsets();
   const input = useRef<TextInput>(null);
   const [query, setQuery] = useState(initialQuery);
@@ -101,7 +100,7 @@ export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack, f
           <Feather name="arrow-right" size={20} color="#FFFFFF" />
         </Pressable>
       </View>
-      {!fromCart?<Text style={s.searchNotice}>Design preview · Explore sample finds</Text>:null}
+      <Text style={s.searchNotice}>Design preview · Explore sample finds</Text>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -113,7 +112,7 @@ export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack, f
               <View style={s.resultIcon}><Feather name="search" size={19} color={colors.accent} /></View>
               <View style={s.flex}>
                 <Text style={s.resultTitle} numberOfLines={2}>Search for “{trimmed}”</Text>
-                <Text style={s.resultDetail}>{matchingCount} {fromCart?'':'sample '}{matchingCount === 1 ? 'find' : 'finds'}</Text>
+                <Text style={s.resultDetail}>{matchingCount} sample {matchingCount === 1 ? 'find' : 'finds'}</Text>
               </View>
               <Feather name="arrow-up-right" size={18} color={colors.muted} />
             </Pressable>
@@ -165,6 +164,7 @@ export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack, f
 }
 
 type PreviewCatalogScreenProps = {
+  fromCart?:boolean;
   title: string;
   category?: string;
   query?: string;
@@ -175,7 +175,7 @@ type PreviewCatalogScreenProps = {
   onBack: () => void;
 };
 
-export function PreviewCatalogScreen({ title, category, query, sellerId, favorites, onProduct, onToggleFavorite, onBack }: PreviewCatalogScreenProps) {
+export function PreviewCatalogScreen({ title, category, query, sellerId, favorites, onProduct, onToggleFavorite, onBack, fromCart }: PreviewCatalogScreenProps) {
   const insets = useSafeAreaInsets();
   const list = useRef<FlatList>(null);
   const [selectedCategory, setSelectedCategory] = useState(category ?? 'All');
@@ -267,7 +267,7 @@ export function PreviewCatalogScreen({ title, category, query, sellerId, favorit
         columnWrapperStyle={s.gridRow}
         contentContainerStyle={[s.grid, { paddingBottom: Math.max(insets.bottom, 18) }]}
         showsVerticalScrollIndicator={false}
-        ListHeaderComponent={<Text style={s.catalogNotice}>Design preview · Sample products & prices</Text>}
+        ListHeaderComponent={fromCart?null:<Text style={s.catalogNotice}>Design preview · Sample products & prices</Text>}
         ListEmptyComponent={(
           <PreviewEmpty
             title="No finds here yet"
