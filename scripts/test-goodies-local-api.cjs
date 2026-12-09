@@ -9,6 +9,7 @@ const useStripe=args.includes('--stripe-sandbox');
 const businessSpaceOnly=args.includes('--business-space-only');
 const adminBrowser=args.includes('--admin-browser-root');
 const adminRepo=args.includes('--admin-repo')?fs.realpathSync(value('--admin-repo')):undefined;
+const adminAndroid=args.includes('--admin-android-serial')?value('--admin-android-serial'):undefined;
 const approvalBrowser=args.includes('--approval-admin-root');
 assert.ok(!approvalBrowser || (businessSpaceOnly && useStorage && args.includes('--browser-root') && !adminBrowser),
  'The paired approval check requires both web exports and isolated Business Space Storage.');
@@ -16,6 +17,8 @@ assert.ok(!approvalBrowser || (value('--approval-admin-root') && !value('--appro
 assert.ok(!adminBrowser || (!businessSpaceOnly && !useStorage && !useStripe && !args.includes('--deno-bin') && !args.includes('--browser-root')),
  'Admin staff verification runs separately from Consumer, Storage, and payment cases.');
 assert.ok(!adminRepo || adminBrowser,'The Admin checkout supplies migrations for the Admin Branding browser check.');
+assert.ok(!args.includes('--admin-android-serial') || (adminRepo && /^emulator-\d+$/.test(adminAndroid||'')),
+ 'The Android check requires the paired Admin checkout and a local emulator serial.');
 assert.ok(!businessSpaceOnly || (!useStripe && !args.includes('--deno-bin')),
  'Business Space verification does not use payment or Edge fixtures.');
 assert.ok(!args.includes('--browser-evidence') || adminBrowser || args.includes('--browser-root'),
@@ -175,6 +178,7 @@ async function main(){
  if(adminStaff){
   const output=args.includes('--browser-evidence')?value('--browser-evidence'):path.join(state,'admin-browser-evidence');
   await adminStaff.verify({exportRoot:value('--admin-browser-root'),output,base,anonKey,actors,anonymous,adminRepo,pg,scenario,report});
+  if(adminAndroid) await require('./admin-local-android.cjs')({serial:adminAndroid,base,adminRepo,state,actor:actors.ecosystemStaff,scenario,report,redact});
   return;
  }
  if(businessSpace){

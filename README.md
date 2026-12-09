@@ -967,3 +967,5 @@ The Stayz fixture also verified property photo and review routes and the read-on
 The full Buyer export verified the Stayz carousel shortcut and return to Buyer Home. Its isolated suite passed 39 checks including checkout recovery. The census records a disposition for each of its 49 static import exceptions. [Buyer Home evidence](docs/production-readiness/WP02_BUYER_HOME_VERIFICATION.json) · [Source dispositions](docs/production-readiness/WP02_STATIC_ENTRY_RECONCILIATION.md)
 
 The Buyer route walk also verified eight feature returns. Flyz, Woulib and Konsoliss expose accessible Back buttons. The Frenzies development banner stays out of the standard Buyer route. [Compatibility evidence](docs/production-readiness/WP02_BUYER_COMPATIBILITY_VERIFICATION.json)
+
+Maestro signed in through isolated Auth on Android, opened the Admin Stays hub, verified Finance denial for Ecosystem-only staff and returned to Ecosystem. [Android role evidence](docs/production-readiness/WP02_ADMIN_ANDROID_ROLE_VERIFICATION.json)

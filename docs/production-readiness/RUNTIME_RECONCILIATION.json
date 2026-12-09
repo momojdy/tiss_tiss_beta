@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "scope": "WP-02 individual runtime checks in isolated web exports and a signed-out Android smoke. The surface denominator is still partial.",
+  "scope": "WP-02 individual runtime checks in isolated web exports and signed-out and signed-in Android development bundles. The surface denominator is still partial.",
   "evidenceBundle": "wantiss-wp02-runtime-evidence.zip",
   "surfaces": [
     {
@@ -36,6 +36,8 @@
       "route": "ecosystem",
       "integratedCases": ["service-directory-aliases", "ecosystem-role-boundaries"],
       "integratedEvidence": "WP02_ADMIN_ECOSYSTEM_VERIFICATION.json",
+      "nativeCases": ["admin-android-ecosystem"],
+      "nativeEvidence": "WP02_ADMIN_ANDROID_ROLE_VERIFICATION.json",
       "status": "PARTIAL_WEB",
       "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#ecosystem-and-service-workspace-runtime-trace"
     },
@@ -45,6 +47,8 @@
       "route": "hub",
       "integratedCases": ["service-directory-aliases", "dedicated-workspaces"],
       "integratedEvidence": "WP02_ADMIN_ECOSYSTEM_VERIFICATION.json",
+      "nativeCases": ["admin-android-ecosystem"],
+      "nativeEvidence": "WP02_ADMIN_ANDROID_ROLE_VERIFICATION.json",
       "status": "PARTIAL_WEB",
       "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#ecosystem-and-service-workspace-runtime-trace"
     },
@@ -280,7 +284,7 @@
     {"candidateId":"WTX-GLOWZ-C-450900922d0d","kind":"PAGE","route":"glowz","observedCases":["buyer-home-glowz"],"evidence":"WP02_BUYER_COMPATIBILITY_VERIFICATION.json","status":"PARTIAL_WEB","trace":"MASTER_SCREEN_INVENTORY.md#source-cross-checks"},
     {"candidateId":"WTX-PREZO-C-19004fcaba9f","kind":"PAGE","route":"prezo","observedCases":["buyer-home-prezo"],"evidence":"WP02_BUYER_COMPATIBILITY_VERIFICATION.json","status":"PARTIAL_WEB","trace":"MASTER_SCREEN_INVENTORY.md#source-cross-checks"},
     {"candidateId":"WTX-FRENZIES-C-a6c957fd77e7","kind":"PAGE","route":"frenzies","observedCases":["buyer-home-frenzies"],"evidence":"WP02_BUYER_COMPATIBILITY_VERIFICATION.json","status":"PARTIAL_WEB","trace":"MASTER_SCREEN_INVENTORY.md#source-cross-checks"},
-    {"candidateId":"WTX-ADMIN-AUTH-A-729d77b2a840","kind":"PAGE","route":"in","observedCases":["admin-signed-out-expo-go"],"evidence":"WP02_ADMIN_ANDROID_SMOKE.json","status":"PARTIAL_NATIVE","trace":"https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#authentication-runtime-trace"},
+    {"candidateId":"WTX-ADMIN-AUTH-A-729d77b2a840","kind":"PAGE","route":"in","observedCases":["admin-signed-out-expo-go"],"evidence":"WP02_ADMIN_ANDROID_SMOKE.json","followupCases":["admin-android-ecosystem"],"followupEvidence":"WP02_ADMIN_ANDROID_ROLE_VERIFICATION.json","status":"PARTIAL_NATIVE","trace":"https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#authentication-runtime-trace"},
     {"candidateId":"WTX-ADMIN-AUTH-A-055f40bde35d","kind":"PAGE","route":"forgot","observedCases":["admin-signed-out-expo-go"],"evidence":"WP02_ADMIN_ANDROID_SMOKE.json","status":"PARTIAL_NATIVE","trace":"https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#authentication-runtime-trace"},
     {
       "candidateId": "WTX-MARKETPLACE-C-4cc560d60079",

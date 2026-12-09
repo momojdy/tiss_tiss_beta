@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "classification": "PASS",
+  "observedAt": "2026-12-09T19:32:36.406Z",
+  "adminAndroidSource": "8101376b2ace0486ec7a2ef241dc07d43207aa62",
+  "adminBrowserSource": "8e1476dfc2ef9744d3b5229d11398637639a4bde",
+  "adminCheckout": "1dedcee",
+  "adminFlowCommit": "da47d52",
+  "consumerRunnerBase": "b8bf6c6d",
+  "environment": "Android 35 AOSP ATD x86_64, emulator 37.3.10.0 with software acceleration, ADB 37.0.3, Expo Go 58.0.6, Maestro 2.13.0, loopback GoTrue and PostgREST backed by disposable PostgreSQL 17.6",
+  "scenario": "admin-android-ecosystem",
+  "flow": "tests/native/admin-ecosystem-expo-go.yaml",
+  "result": "Maestro exited zero and its JUnit report contained a passing test case.",
+  "observed": ["Synthetic staff signs in through isolated Auth", "Ecosystem Services opens", "Search filters to the Stays directory card", "Ecosystem / Stays hub opens", "Transactions matched opens No access", "Go to Ecosystem restores Ecosystem Services"],
+  "pairedBrowserAndBackendScenariosPassed": 26,
+  "productionContacted": false,
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-android-staff-route.json",
+  "limitations": ["The native run uses an Expo Go development bundle with a loopback backend in a temporary source copy and monitoring off.", "It verifies this one signed-in role and route. Production binaries, screenshots, iOS and the installed approval flow require their own evidence."]
+}
