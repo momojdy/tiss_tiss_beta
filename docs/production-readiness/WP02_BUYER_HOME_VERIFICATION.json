@@ -1,0 +1,29 @@
+{
+  "classification": "PASS",
+  "observedAt": "2026-12-09T19:20:53.816Z",
+  "consumerExportSource": "087832ddfb11dd9f9120f4aa4e8e094bd996fbc6",
+  "environment": "Full Buyer web export in Chromium at 393 × 852 with touch emulation, isolated GoTrue 2.197.0, PostgREST 14.18 and PostgreSQL 17.6",
+  "productionContacted": false,
+  "scenariosPassed": 39,
+  "browserScenariosPassed": 9,
+  "localApiAndRestoreScenariosPassed": 30,
+  "restoredTableFingerprintsMatched": 91,
+  "browser": {
+    "localRequests": 168,
+    "uncaughtErrors": 0,
+    "supportingRequestsWithErrorResponses": 59,
+    "cases": {
+      "buyer-home-stayz": ["Home carousel Stays", "Stayz guest Home", "Back", "Buyer Home carousel restored"],
+      "buyer-home-services": ["Services source homepage", "typed search", "unavailable source state", "business action denied", "return"],
+      "buyer-home-habita": ["Habita source homepage", "typed search", "unavailable source state", "business action denied", "return"],
+      "buyer-home-rideza": ["Rideza source homepage", "typed search", "unavailable source state", "business action denied", "return"],
+      "buyer-home-bidz": ["Bidz source homepage", "typed search", "unavailable source state", "business action denied", "return"],
+      "buyer-home-goodies": ["Home carousel Goodies", "Goodies Home"],
+      "buyer-mode-denial": ["Buyer-only B&P 2P entry denied", "separate fixture session revoked", "checkout witness session remains active"],
+      "buyer-auth": ["Buyer signs in through real isolated Auth"],
+      "courier-auth": ["approved courier shell", "sign-out and session revocation"]
+    }
+  },
+  "recovery": "The baseline reused one synthetic account for the mode-denial run and the checkout Auth witness. The denied mode signs out that account globally. The corrected fixture uses a dedicated Buyer for the denial and verifies the original session before backup. After the physical restore, that same session recovered the same synthetic order and its wallet balance showed zero additional debit.",
+  "limitations": ["The scoped stack excludes services such as public content, inbox, notifications and Stayz source tables. Browser evidence is for the listed routes and fallback states.", "No Android or iOS Buyer result, live booking, payment provider, hosted schema or public release gate was exercised."]
+}

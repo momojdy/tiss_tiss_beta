@@ -157,6 +157,7 @@ async function main(){
  const {createClient}=require('@supabase/supabase-js'),client=key=>createClient(base,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const admin=client(serviceKey),anonymous=client(anonKey),actors={};
  const roles=adminStaff?['superAdmin','restrictedStaff','suspendedStaff','ecosystemStaff','financeStaff','contentViewer','contentEditor','peopleViewer']:businessSpace?['owner','foreignOwner','eligibleEmpty','businessSignup','reviewer']:['customer','otherCustomer','vendor','otherVendor','vendorStaff','otherVendorStaff','courier','otherCourier','superAdmin','restrictedStaff'];
+ if(!adminStaff && !businessSpace && args.includes('--browser-root')) roles.push('buyerModeDenied');
  for(const role of roles){
   const email=role.toLowerCase()+'-'+suffix+'@example.invalid',password=crypto.randomBytes(24).toString('base64url')+'!aA1';
   const signup=businessSpace?{signup_mode:'business'}:undefined;
@@ -185,7 +186,7 @@ async function main(){
   }
   return;
  }
- await scenario('Ten distinct role accounts sign in through real local Auth and retrieve their own account',async()=>assert.equal(new Set(Object.values(actors).map(actor=>actor.id)).size,10));
+ await scenario('Distinct role accounts sign in through real local Auth and retrieve their own account',async()=>assert.equal(new Set(Object.values(actors).map(actor=>actor.id)).size,roles.length));
  // Scenario module uses actual signed-in SDK clients. Seed operations are confined to the fresh local socket.
  const storageProof=storage?require('./goodies-local-storage.cjs')({actors,anonymous,pg,scenario,report}):null;
  const afterRestore=await require('./goodies-local-api-scenarios.cjs')({actors,anonymous,service:admin,pg,scenario,report,storageProof});

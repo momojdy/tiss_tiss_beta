@@ -1,6 +1,15 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript'),React=require('react');
 const root=path.resolve(__dirname,'..');
-function config(upstream){const module={exports:{}},port=name=>{assert.equal(name,'expo/metro-config');return {getDefaultConfig:()=>({resolver:{assetExts:['png'],resolveRequest:upstream}})};};port.resolve=id=>require.resolve(path.resolve(root,id));vm.runInNewContext(fs.readFileSync(path.join(root,'metro.config.js'),'utf8'),{module,require:port,__dirname:root});return module.exports;}
+function config(upstream) {
+ const module = { exports: {} };
+ const port = name => {
+  assert.equal(name, '@sentry/react-native/metro');
+  return { getSentryExpoConfig: () => ({ resolver: { assetExts: ['png'], resolveRequest: upstream } }) };
+ };
+ port.resolve = id => require.resolve(path.resolve(root, id));
+ vm.runInNewContext(fs.readFileSync(path.join(root, 'metro.config.js'), 'utf8'), { module, require: port, __dirname: root });
+ return module.exports;
+}
 test('the browser resolves native maps without importing native codegen, while Android and iOS retain their normal resolver',()=>{
  const seen=[],context={resolveRequest:(...args)=>{seen.push(args);return {type:'sourceFile',filePath:'native-maps-entry'};}},c=config();
  assert.equal(c.resolver.resolveRequest(context,'react-native-maps','web').filePath,path.join(root,'src/components/NativeMap.web.tsx'));assert.equal(seen.length,0);

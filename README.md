@@ -963,3 +963,5 @@ The marketplace preview cart picture picker now displays its catalogue choices. 
 Stayz keeps invalid price input in Filters and returns to the same results after correction. Chromium also verified the property return and all five buyer tabs. Android Maestro verified the Admin sign-in and recovery navigation. [Stayz evidence](docs/production-readiness/WP02_STAYZ_ROUTES_VERIFICATION.json) · [Android evidence](docs/production-readiness/WP02_ADMIN_ANDROID_SMOKE.json)
 
 The Stayz fixture also verified property photo and review routes and the read-only booking return to My stays. [Stayz detail evidence](docs/production-readiness/WP02_STAYZ_DETAIL_VERIFICATION.json)
+
+The full Buyer export verified the Stayz carousel shortcut and return to Buyer Home. Its isolated suite passed 39 checks including checkout recovery. The census records a disposition for each of its 49 static import exceptions. [Buyer Home evidence](docs/production-readiness/WP02_BUYER_HOME_VERIFICATION.json) · [Source dispositions](docs/production-readiness/WP02_STATIC_ENTRY_RECONCILIATION.md)

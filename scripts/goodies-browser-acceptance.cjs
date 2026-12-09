@@ -91,9 +91,16 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact})
   await scenario('Buyer-only account cannot enter Business Space through the exported sign-in form',async()=>{
    await wait(signInVisible,'Sign-in page did not mount');
    await press('B&P 2P');
-   await signIn(actors.customer);
+   // This mode denial revokes every session for the account. Use a separate buyer
+   // so the database recovery check can reuse the original checkout session.
+   await signIn(actors.buyerModeDenied);
    await wait(async()=>(await text()).includes('This Wantiss account is not registered in B&P 2P mode yet.'),'Business mode did not deny the Buyer-only account');
    assert.ok(await signInVisible());
+   const deniedSession=await actors.buyerModeDenied.sdk.auth.getUser();
+   assert.equal(deniedSession.error?.name,'AuthSessionMissingError');
+   const checkoutSession=await actors.customer.sdk.auth.getUser();
+   assert.equal(checkoutSession.error,null);
+   assert.equal(checkoutSession.data.user.id,actors.customer.id);
    await press('Buyer');
   });
   await scenario('Approved Goodies courier enters the courier screen and signs out through real local Auth',async()=>{
@@ -178,6 +185,13 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact})
    evidence.screens.push({name:name+' original homepage',classification:'PASS',verified:['original route','unavailable source','typed search','business action denied','back']});
   });
   await settleCarousel(false);
+  await scenario('Buyer Home opens the actual Stayz guest route and restores Home on return',async()=>{
+   await press('Stays',selector('home-category-carousel'));
+   await wait(async()=>(await text()).includes('Find your kind of stay'),'Stayz did not open its guest Home');
+   await press('Back');
+   await wait(async()=>await carouselHeight()>0&&!(await text()).includes('Find your kind of stay'),'Stayz did not return to the Buyer Home');
+   evidence.screens.push({name:'Stayz guest entry',classification:'PASS',verified:['Home feature registry gate','Stayz guest Home','return to Buyer Home']});
+  });
   await scenario('Actual home carousel opens Goodies without leaving the real app shell',async()=>{await wait(async()=>(await text()).includes('Goodies'),'Home carousel missing Goodies');await press('Goodies');await wait(async()=>(await text()).includes('Groceries')&&(await text()).includes('Drugstore')&&!(await text()).includes('Woulib'),'Goodies did not open');evidence.screens.push({name:'Goodies home',classification:'PASS'});});
   evidence.classification='PASS';
  }catch(error){evidence.classification='FAIL';console.error(redact(JSON.stringify({failedBackendRequests:evidence.failedBackendRequests,browserErrors:evidence.browserErrors.slice(-12)})));throw error;}finally{

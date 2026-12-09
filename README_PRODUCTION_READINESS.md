@@ -55,3 +55,5 @@ The marketplace preview uses separate general and cart search entries. Chromium 
 Stayz now shows an error for an invalid price and keeps the Filters modal open. The isolated route walk covered hotel results, a property return and all five nested tabs. The local Android Admin recovery smoke passed with Maestro and ADB. [Stayz evidence](docs/production-readiness/WP02_STAYZ_ROUTES_VERIFICATION.json) · [Android evidence](docs/production-readiness/WP02_ADMIN_ANDROID_SMOKE.json)
 
 Photos, Reviews and My stays booking details have separate route evidence. The fixture used a synthetic upcoming booking and review. [Stayz detail evidence](docs/production-readiness/WP02_STAYZ_DETAIL_VERIFICATION.json)
+
+The full Buyer export verified the Stayz carousel shortcut and return to Home using the existing server entry registry. The isolated suite passed 39 checks and reconciled the restored checkout session. All 49 literal-import exceptions have source dispositions. [Buyer Home evidence](docs/production-readiness/WP02_BUYER_HOME_VERIFICATION.json) · [Source dispositions](docs/production-readiness/WP02_STATIC_ENTRY_RECONCILIATION.md)
