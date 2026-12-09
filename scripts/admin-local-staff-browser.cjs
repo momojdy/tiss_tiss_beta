@@ -8,6 +8,8 @@ const serveCensusExport = require('./serve-census-export.cjs');
 const appSupabaseOrigin = 'https://ycbirmgppwavorwudlrv.supabase.co';
 const foundation = '20261024000600_wantiss_admin_cms_security_foundation.sql';
 const dashboardMigration = '20261101073830_business_application_business_link_and_verification_state.sql';
+const applicationMigration = '20261010101709_business_access_and_auth_hardening.sql';
+const documentMigration = '20261025124925_require_verified_business_application_documents.sql';
 const readMigration = file => fs.readFileSync(path.join(__dirname, '../supabase/migrations', file), 'utf8');
 const tabs = ['Overview', 'Operations', 'Ecosystem', 'Content', 'Finance', 'Analytics', 'People'];
 const snapshotPath = '/rest/v1/rpc/wantiss_admin_dashboard_snapshot';
@@ -15,6 +17,12 @@ const searchPlaceholder = 'Applications, payments, services, staff, content…';
 const textAt = (page, text) => page.getByText(text, { exact: true });
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 const directory = page => textAt(page, 'Ecosystem Services');
+const businessName = 'Census Private Business';
+const linkedBusiness = '10000000-0000-4000-8000-000000000001';
+const otherBusiness = '10000000-0000-4000-8000-000000000002';
+const linkedApplication = '20000000-0000-4000-8000-000000000001';
+const otherApplication = '20000000-0000-4000-8000-000000000002';
+const originalName = 'Census Original Business Name';
 
 function installStaffPolicies(pg) {
   const migration = readMigration(foundation);
@@ -23,6 +31,10 @@ function installStaffPolicies(pg) {
   assert.ok(policies && grant, 'Reconcile the Admin staff RLS excerpt with its source migration');
   const snapshot = readMigration(dashboardMigration).match(/CREATE OR REPLACE FUNCTION public\.wantiss_admin_dashboard_snapshot\(p_domain text\)[\s\S]+?end \$function\$;/)?.[0];
   assert.ok(snapshot, 'Reconcile the Admin dashboard RPC excerpt with its source migration');
+  const applications = readMigration(applicationMigration).match(/create table if not exists public\.business_applications\s*\([\s\S]+?\n\);/)?.[0];
+  const applicationRead = readMigration(applicationMigration).match(/create policy "Users can view own business applications"[\s\S]+?;/)?.[0];
+  const documents = readMigration(documentMigration).match(/create table if not exists public\.business_application_documents[\s\S]+?(?=drop policy if exists "Applicants submit own)/)?.[0];
+  assert.ok(applications && applicationRead && documents, 'Reconcile the application and document read excerpts');
   pg(`
     alter table public.wantiss_admin_staff enable row level security;
     alter table public.wantiss_admin_permission_grants enable row level security;
@@ -31,6 +43,14 @@ function installStaffPolicies(pg) {
     grant execute on function public.wantiss_has_permission(text,text) to authenticated;
     ${policies}
     ${grant}
+    ${applications}
+    alter table public.business_applications add column business_id uuid references public.businesses(id) on delete set null;
+    alter table public.business_applications add column final_rejection boolean not null default false;
+    alter table public.business_applications enable row level security;
+    ${applicationRead}
+    grant select on public.business_applications to authenticated;
+    ${documents}
+    grant select on public.business_application_documents to authenticated;
     ${snapshot}
     revoke all on function public.wantiss_admin_dashboard_snapshot(text) from public, anon;
     grant execute on function public.wantiss_admin_dashboard_snapshot(text) to authenticated;
@@ -53,11 +73,19 @@ async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario,
       ('${restrictedStaff.id}', 'finance', 'view', now() - interval '1 day', null, null, '${superAdmin.id}', 'Local expired grant'),
       ('${restrictedStaff.id}', 'people', 'view', null, now(), '${superAdmin.id}', '${superAdmin.id}', 'Local revoked grant'),
       ('${ecosystemStaff.id}', 'ecosystem', 'view', null, null, null, '${superAdmin.id}', 'Local directory view grant');
-    insert into public.businesses(name, verification) values ('Census Private Business', 'verified');
+    insert into public.businesses(id, name, verification, city) values
+      ('${linkedBusiness}', '${businessName}', 'verified', 'Census North'),
+      ('${otherBusiness}', '${businessName}', 'verified', 'Census South');
+    insert into public.business_applications(id, user_id, business_id, business_name) values
+      ('${linkedApplication}', '${restrictedStaff.id}', '${linkedBusiness}', '${originalName}'),
+      ('${otherApplication}', '${restrictedStaff.id}', '${otherBusiness}', '${businessName}');
+    insert into public.business_application_documents(application_id, document_type, storage_path, status)
+    values ('${linkedApplication}', 'business_licence', '${linkedApplication}/business_licence/synthetic.pdf', 'verified');
   `);
-  report.scope = 'Admin staff shell, service routes and the Ecosystem snapshot in Chromium against isolated GoTrue, PostgREST and PostgreSQL. Other snapshot domains and installed-device behavior are outside this check.';
+  report.scope = 'Admin staff shell, service routes, business records, and Operations reads in Chromium against isolated GoTrue, PostgREST and PostgreSQL. Other snapshot domains and installed-device behavior are outside this check.';
   report.staffPolicyMigrationExcerpt = foundation;
   report.ecosystemSnapshotMigrationExcerpt = dashboardMigration;
+  report.operationSchemaExcerpts = [applicationMigration, documentMigration];
   const proof = report.adminBrowser = { viewport: '390×852', cases: [], screenshots: {}, externalRequestsBlocked: 0 };
 
   await scenario('Restricted staff can read their own grants and use only the live Analytics grant', async () => {
@@ -78,7 +106,7 @@ async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario,
     const snapshot = (actor, domain) => actor.sdk.rpc('wantiss_admin_dashboard_snapshot', { p_domain: domain });
     const permitted = await snapshot(ecosystemStaff, 'ecosystem');
     assert.equal(permitted.error, null, permitted.error?.message);
-    assert.deepEqual(permitted.data.items.map(row => ({ name: row.name, live: row.is_live })), [{ name: 'Census Private Business', live: false }]);
+    assert.deepEqual(permitted.data.items.map(row => ({ name: row.name, live: row.is_live })), [{ name: businessName, live: false }, { name: businessName, live: false }]);
     for (const [actor, domain] of [[ecosystemStaff, 'finance'], [ecosystemStaff, 'operations'], [restrictedStaff, 'ecosystem']]) {
       assert.equal((await snapshot(actor, domain)).error?.code, '42501');
     }
@@ -194,7 +222,7 @@ async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario,
       await textAt(page, 'Platform & Overview').waitFor({ timeout: 25000 });
       await page.getByRole('tab', { name: 'Ecosystem', exact: true }).tap();
       await directory(page).waitFor();
-      await button(page, 'Business records · 1').waitFor();
+      await button(page, 'Business records · 2').waitFor();
       assert.ok(requests.some(row => row.path === snapshotPath && row.domain === 'ecosystem' && row.status === 200));
       const staysHub = () => textAt(page, 'Ecosystem / Stays').waitFor();
       const selectService = service => textAt(page, service).tap();
@@ -266,6 +294,38 @@ async function verify({ exportRoot, output, base, anonKey, actors, pg, scenario,
       await textAt(page, 'Ecosystem / Konsoliss').waitFor();
       await button(page, 'Back').tap();
       await directory(page).waitFor();
+    }));
+
+    await scenario('Business details and Operations show the exact linked application despite duplicate business names', () => signIn(superAdmin, 'business-record-operations-link', async (page, requests, capture) => {
+      await textAt(page, 'Platform & Overview').waitFor({ timeout: 25000 });
+      await page.getByRole('tab', { name: 'Ecosystem', exact: true }).tap();
+      const openRecords = () => button(page, 'Business records · 2').tap();
+      await openRecords();
+      const north = page.getByRole('button', { name: /^Census Private Business Census North/ });
+      await north.tap();
+      await textAt(page, linkedBusiness).waitFor();
+      const operationsReads = requests.filter(row => row.path === snapshotPath && row.domain === 'operations');
+      assert.ok(operationsReads.some(row => row.status === 200), JSON.stringify(operationsReads));
+      await capture('business-details-linked-history');
+      const history = { linked: await textAt(page, linkedApplication).count(), unrelated: await textAt(page, otherApplication).count() };
+      await button(page, 'Ecosystem').tap();
+      await directory(page).waitFor();
+      await openRecords();
+      const reopenedList = await north.waitFor({ timeout: 1500 }).then(() => true, () => false);
+      assert.deepEqual({ ...history, reopenedList }, { linked: 1, unrelated: 0, reopenedList: true });
+
+      await north.tap();
+      await textAt(page, linkedApplication).tap();
+      await textAt(page, 'Operations Queue').waitFor();
+      assert.equal(await page.getByLabel('Search business, reviewer, service', { exact: true }).inputValue(), linkedApplication);
+      await textAt(page, originalName).tap();
+      await textAt(page, 'Server-submitted documents').waitFor();
+      await button(page, 'View file').waitFor();
+      assert.equal(await textAt(page, otherApplication).count(), 0);
+      await capture('operations-linked-application-drawer');
+      await button(page, 'Approve').tap();
+      await textAt(page, 'Cannot approve yet').waitFor();
+      assert.ok(!requests.some(row => row.path.endsWith('/wantiss_admin_review_business_application')));
     }));
 
   } finally {

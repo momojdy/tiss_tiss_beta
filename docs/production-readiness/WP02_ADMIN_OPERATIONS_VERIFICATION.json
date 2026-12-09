@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "consumerBase": "ccba9c6f8f7f84db16cc09504e40ea55510ac1aa",
+  "adminBase": "4ee2982caf02456e9e54f09a0ff84db2ca3db939",
+  "adminBlobs": {
+    "src/features/admin/screens/ecosystem/BusinessDetailsScreen.tsx": "b5a33c50c145ffdfee7fe88fcba5c9cc59e61808",
+    "src/features/admin/screens/ecosystem/EcosystemScreen.tsx": "6f27b529cb3d35b1720addbd28a4dcac33732ad8"
+  },
+  "observedAt": "2026-12-09T14:11:31.721Z",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "services": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb"
+  },
+  "postgresql": "17.6",
+  "viewport": "390×852",
+  "snapshotMigration": "20261101073830_business_application_business_link_and_verification_state.sql",
+  "applicationReadMigrations": [
+    "20261010101709_business_access_and_auth_hardening.sql",
+    "20261025124925_require_verified_business_application_documents.sql"
+  ],
+  "preFix": {
+    "linkedApplicationsShown": 0,
+    "unrelatedApplicationsShown": 1,
+    "reopenedBusinessList": false
+  },
+  "afterFix": {
+    "linkedApplicationsShown": 1,
+    "unrelatedApplicationsShown": 0,
+    "reopenedBusinessList": true,
+    "operationsFilter": "application ID",
+    "missingDocumentsBlockedApproval": true,
+    "approvalRequests": 0
+  },
+  "browserCase": "business-record-operations-link",
+  "relevantResponses": [
+    "POST /rest/v1/rpc/wantiss_admin_dashboard_snapshot people 200",
+    "POST /rest/v1/rpc/wantiss_admin_dashboard_snapshot operations 200",
+    "POST /rest/v1/rpc/wantiss_admin_dashboard_snapshot finance 404",
+    "POST /rest/v1/rpc/wantiss_admin_dashboard_snapshot support 404",
+    "POST /rest/v1/rpc/wantiss_admin_dashboard_snapshot ecosystem 200",
+    "GET /rest/v1/business_application_documents 200"
+  ],
+  "scenarios": [
+    {
+      "name": "Restricted staff can read their own grants and use only the live Analytics grant",
+      "classification": "PASS"
+    },
+    {
+      "name": "Ecosystem view grants permit the actual directory snapshot and do not grant adjacent domains",
+      "classification": "PASS"
+    },
+    {
+      "name": "Active Super Admin sees all shell tabs and navigates between Overview and Analytics",
+      "classification": "PASS"
+    },
+    {
+      "name": "Active restricted staff starts on Analytics and cannot see ungranted, expired or revoked tabs",
+      "classification": "PASS"
+    },
+    {
+      "name": "Suspended staff authenticates, signs out and cannot enter the shell",
+      "classification": "PASS"
+    },
+    {
+      "name": "Ecosystem-only staff cannot find Konsoliss operations in search and can leave a denied route",
+      "classification": "PASS"
+    },
+    {
+      "name": "Grid, Table and global search open the same Stays hub, and hub and workspace return to Ecosystem",
+      "classification": "PASS"
+    },
+    {
+      "name": "Potssy, Goodies and Konsoliss modules open their dedicated workspaces",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business details and Operations show the exact linked application despite duplicate business names",
+      "classification": "PASS"
+    }
+  ],
+  "screenshots": {
+    "business-details-linked-history.png": "0c465b0e1ba0a691e0dd279b108149afe30521d5ba446814e001868167328d99",
+    "operations-linked-application-drawer.png": "c1168884b110086000739946d767b6e4750b1f508c2567604d2709ba136f2bf4",
+    "business-record-operations-link.png": "82b7c7dc09814bce581acf0bd3910eed09b15cadcb5f0e48c970130b1c9a378e"
+  },
+  "otherChecks": [
+    "Admin Expo web export",
+    "Admin TypeScript",
+    "28 Admin auth, access and Goodies navigation tests",
+    "Paired source census check"
+  ],
+  "limits": [
+    "The fixture covers authorized local application and document metadata. Private document file reads, writes, native-device behavior and hosted environments were outside this browser walk."
+  ]
+}

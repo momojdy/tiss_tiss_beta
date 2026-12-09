@@ -94,6 +94,24 @@
       "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#ecosystem-and-service-workspace-runtime-trace"
     },
     {
+      "candidateId": "WTX-ADMIN-HOST-A-7d6c452f41af",
+      "kind": "PAGE",
+      "route": "business",
+      "integratedCases": ["business-record-operations-link"],
+      "integratedEvidence": "WP02_ADMIN_OPERATIONS_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#business-records-and-operations-runtime-trace"
+    },
+    {
+      "candidateId": "WTX-ADMIN-HOST-A-1dbd766e66f2",
+      "kind": "PAGE",
+      "route": "operations",
+      "integratedCases": ["business-record-operations-link"],
+      "integratedEvidence": "WP02_ADMIN_OPERATIONS_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#business-records-and-operations-runtime-trace"
+    },
+    {
       "candidateId": "WTX-APP-MODE-V-3daefcbc0d32",
       "kind": "PAGE",
       "route": "vendor",
