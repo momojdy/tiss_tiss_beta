@@ -14,7 +14,7 @@ function load(file){
 const {parseCbm}=load('src/screens/Konsoliss/konsolissNumbers.ts');
 const {parseKonsolissLoadProgress:progress,parseKonsolissHomeSnapshot:parseSnapshot,liveHomeStatus}=load('src/screens/Konsoliss/konsolissLoadModel.ts');
 const {parseKonsolissOccupancy:occupancy}=load('src/screens/Konsoliss/konsolissOccupancyModel.ts');
-const {featureColor,aggregateColor,collectPages,createRequestGate}=load('src/shared/inbox/unread.ts');
+const {collectPages,createRequestGate}=load('src/shared/inbox/unread.ts');
 const row={reserved_cbm:'0.3',sent_cbm:'0.3',loaded_cbm:'0.1',inbound_to_container_cbm:'0.2',allocated_cbm:'0.3',at_warehouse_or_in_transit_cbm:'0',reserved_not_sent_cbm:'0',not_allocated_cbm:'0',allocated_percent:'100'};
 test('CBM rejects missing, coercions, negative, nonfinite and unsupported precision',()=>{
  for(const bad of [null,undefined,'',true,false,{},[],NaN,Infinity,-1,'NaN','Infinity',' 0','1e3',0.0001])assert.ok(Number.isNaN(parseCbm(bad)),String(bad));
@@ -40,11 +40,13 @@ test('verified occupancy arithmetic at tiny, zero, 76%, 99% and 100%',()=>{
  }
 });
 test('feature colors and deterministic mixed-origin policy',()=>{
+ const {DEFAULT_PALETTE,aggregateIndicator,featureOrigin}=load('src/shared/featurePalette/contract.ts');
+ const color=(...names)=>aggregateIndicator(DEFAULT_PALETTE.payload,names.map(featureOrigin),'light','notificationIndicator');
  const expected={Goodies:'#FD802E',Gatherz:'#A36BE8',Flyz:'#4A67B0',Wallet:'#81C56C',Frenzies:'#B3DF4B',Konsoliss:'#DDB52B',Woulib:'#FEC509',Stayz:'#579BC7',Glowz:'#D49E2B'};
- for(const [name,color] of Object.entries(expected))assert.equal(featureColor(name),color);
- for(const unknown of ['unknown','constructor','__proto__'])assert.equal(featureColor(unknown),'#BD279F');
- assert.equal(aggregateColor([featureColor('Konsoliss')]),'#DDB52B');
- for(const colors of [['#DDB52B','#FD802E'],['#FD802E','#DDB52B'],[]])assert.equal(aggregateColor(colors),'#BD279F');
+ for(const [name,expectedColor] of Object.entries(expected))assert.equal(color(name),expectedColor);
+ for(const unknown of ['unknown','constructor','__proto__'])assert.equal(color(unknown),'#BD279F');
+ assert.equal(color('Konsoliss'),'#DDB52B');
+ for(const names of [['Konsoliss','Goodies'],['Goodies','Konsoliss'],[]])assert.equal(color(...names),'#BD279F');
 });
 test('unread pagination reads beyond API limit, handles full final page and propagates failure',async()=>{
  const rows=Array.from({length:1000},(_,i)=>({id:String(i).padStart(4,'0')}));

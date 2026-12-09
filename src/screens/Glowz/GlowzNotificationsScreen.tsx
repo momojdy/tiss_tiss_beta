@@ -1,3 +1,5 @@
+import {indicator} from '../../shared/featurePalette/contract';
+import {useFeaturePalette} from '../../shared/featurePalette/useFeaturePalette';
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import { useNotifications } from '../../hooks/Glowz/useNotifications';
@@ -11,7 +13,8 @@ import { GlowzText } from '../../components/glowz/GlowzText';
 import { GlowzTopBar } from '../../components/glowz/GlowzTopBar';
 
 export function GlowzNotificationsScreen() {
-  const { c } = useGlowzTheme();
+  const { c, mode } = useGlowzTheme();
+  const palette = useFeaturePalette('glowz',mode==='dark');
   const g = useGutter();
   const nav = useGlowzNav();
   const n = useNotifications();
@@ -27,7 +30,7 @@ export function GlowzNotificationsScreen() {
           n.visible.map(({ n: note, index }) => (
             <Pressable key={index} onPress={() => n.open(index)} accessibilityRole="button" accessibilityLabel={`${note.u ? 'Unread. ' : ''}${note.t}. ${note.s}`}>
               <GlowzCard row>
-                <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: note.u ? c.accent : 'transparent' }} />
+                <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: note.u ? indicator(palette,'unreadNotificationDot',c.accent) : 'transparent' }} />
                 <View style={{ flex: 1 }}>
                   <GlowzText weight={note.u ? 600 : 500}>{note.t}</GlowzText>
                   <GlowzText kind="small" muted>{note.s}</GlowzText>

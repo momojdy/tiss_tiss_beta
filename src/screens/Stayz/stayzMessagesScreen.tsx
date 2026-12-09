@@ -1,3 +1,5 @@
+import {indicator} from '../../shared/featurePalette/contract';
+import {useFeaturePalette} from '../../shared/featurePalette/useFeaturePalette';
 import React, { useCallback } from 'react';
 import { Pressable, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -16,7 +18,8 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 export const StayzMessagesScreen = () => {
   const nav = useNavigation<Nav>();
-  const { colors } = useStayzTheme();
+  const { colors, isDark } = useStayzTheme();
+  const palette = useFeaturePalette('stayz', isDark);
   const api = useStayzApi();
   const { data, loading, error, reload } = useStayzAsync(() => api.listThreads(), [api]);
 
@@ -47,7 +50,7 @@ export const StayzMessagesScreen = () => {
               <StayzTxt v="small" sub>
                 {fmtDate(t.updatedAt.slice(0, 10))}
               </StayzTxt>
-              {t.unread ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.brand }} /> : null}
+              {t.unread ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: indicator(palette, 'unreadMessageDot', colors.brand) }} /> : null}
             </StayzCard>
           </Pressable>
         ))

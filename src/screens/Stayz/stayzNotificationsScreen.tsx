@@ -1,3 +1,5 @@
+import {indicator} from '../../shared/featurePalette/contract';
+import {useFeaturePalette} from '../../shared/featurePalette/useFeaturePalette';
 import React, { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -16,7 +18,8 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 export const StayzNotificationsScreen = () => {
   const nav = useNavigation<Nav>();
-  const { colors } = useStayzTheme();
+  const { colors, isDark } = useStayzTheme();
+  const palette = useFeaturePalette('stayz', isDark);
   const api = useStayzApi();
   const { data, loading, error, reload } = useStayzAsync(() => api.listNotices(), [api]);
 
@@ -35,12 +38,12 @@ export const StayzNotificationsScreen = () => {
       ) : (
         (data ?? []).map(n => (
           <Pressable key={n.id} accessibilityRole="button" disabled={!n.bookingId} onPress={() => n.bookingId && nav.navigate('BookingDetail', { id: n.bookingId })}>
-            <StayzCard style={{ gap: 4, borderColor: n.read ? colors.line : colors.brand }}>
+            <StayzCard style={{ gap: 4, borderColor: n.read ? indicator(palette, 'unselectedIndicator', colors.line) : indicator(palette, 'selectedIndicator', colors.brand) }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                 <StayzTxt v="h3" style={{ flex: 1 }}>
                   {n.title}
                 </StayzTxt>
-                {!n.read ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: colors.brand, marginTop: 6 }} /> : null}
+                {!n.read ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: indicator(palette, 'unreadNotificationDot', colors.brand), marginTop: 6 }} /> : null}
               </View>
               <StayzTxt sub>{n.body}</StayzTxt>
               <StayzTxt v="small" sub>

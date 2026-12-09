@@ -1,3 +1,4 @@
+import {useFeaturePalette} from '../../shared/featurePalette/useFeaturePalette';
 import React from 'react';
 import { Image, View, Pressable } from 'react-native';
 import { useGlowzSheet } from '../../hooks/Glowz/GlowzSheetContext';
@@ -40,7 +41,8 @@ function Row({ title, subtitle, onPress, right, icon }: { title: string; subtitl
 }
 
 export function GlowzProfileScreen() {
-  const { c } = useGlowzTheme();
+  const { c,mode } = useGlowzTheme();
+  const palette = useFeaturePalette('glowz',mode==='dark');
   const g = useGutter();
   const insets = useInsets();
   const nav = useGlowzNav();
@@ -84,7 +86,7 @@ export function GlowzProfileScreen() {
         </GlowzCard>
 
         <View style={{ height: 1, backgroundColor: c.line, marginVertical: -4 }} />
-        <Row icon="bell" title="Notifications" onPress={() => nav.push({ name: 'Notifications' })} right={unreadCount ? <GlowzBadge label={`${unreadCount} new`} /> : null} />
+        <Row icon="bell" title="Notifications" onPress={() => nav.push({ name: 'Notifications' })} right={unreadCount ? <GlowzBadge label={`${unreadCount} new`} indicatorColor={palette.notificationIndicator??palette.primary} /> : null} />
         <Row icon="chat" title="Messages" onPress={() => nav.push({ name: 'ChatList' })} />
         <View style={{ height: 1, backgroundColor: c.line, marginVertical: -4 }} />
 

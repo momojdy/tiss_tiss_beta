@@ -1,9 +1,13 @@
 import { Icon } from '../../features/Goodies/components/Icon';
 import {CUSTOMER_NOTIFICATION_FILTER} from '../../features/Goodies/notifications';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
+
+import {additionalOriginColors, featureOrigin, originColors, originIndicator} from '../../shared/featurePalette/contract';
+import {usePaletteDocument} from '../../shared/featurePalette/useFeaturePalette';
+import {UnreadDot} from '../../shared/featurePalette/UnreadDot';
 
 type NotificationRow = {
   id: string; title: string | null; body: string | null; read: boolean | null;
@@ -11,12 +15,7 @@ type NotificationRow = {
   metadata?: Record<string, unknown> | null; created_at: string;
 };
 const PINK = '#FBE8EF', MAGENTA = '#BF008E', INK = '#302631', MUTED = '#827783';
-const FEATURE_COLORS: Record<string, string> = {
-  wallet: '#81C56C', flyz: '#4A67B0', goodies: '#FD802E', 'pumping goodies': '#FD802E',
-  frenzies: '#B3DF4B', konsoliss: '#DDB52B', woulib: '#FEC509', general: MAGENTA,
-};
 const featureKey = (value?: string | null) => (value || 'general').trim().toLowerCase();
-const featureColor = (value?: string | null) => FEATURE_COLORS[featureKey(value)] || MAGENTA;
 const destinationFor = (n: NotificationRow): string | null => {
   const raw = String(n.destination || n.metadata?.destination || n.metadata?.screen || n.metadata?.route || '').trim().toLowerCase();
   const key = raw.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
@@ -34,6 +33,11 @@ const destinationFor = (n: NotificationRow): string | null => {
   return routes[featureKey(n.feature_name)] || null;
 };
 export default function NotificationsScreen({ onBack, onNavigate, embedded = false }: { onBack: () => void; onNavigate: (screen: string, conversationId?: string) => void; embedded?: boolean }) {
+  const palette = usePaletteDocument(), mode = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const featureColor = (value: string | null, field: 'notificationIndicator' | 'unreadNotificationDot') => {
+    const origin = featureOrigin(value);
+    return originIndicator(palette, origin, mode, field, origin ? originColors[origin] ?? additionalOriginColors[origin] ?? MAGENTA : MAGENTA);
+  };
   const [items, setItems] = useState<NotificationRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -101,8 +105,8 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
       <ScrollView contentContainerStyle={s.list}>
         {items.length === 0 ? <View style={s.center}><View style={s.emptyIcon}><MaterialCommunityIcons name="bell-outline" size={30} color={MAGENTA}/></View><Text style={s.emptyTitle}>Nothing new yet</Text><Text style={s.emptyText}>Updates from your Wantiss features will appear here.</Text></View> :
           items.map(n => <Pressable key={n.id} onPress={() => void markRead(n)} style={[s.card, !n.read && s.unreadCard]}>
-            <View style={[s.featureIcon, { backgroundColor: featureColor(n.feature_name) + '1B' }]}><MaterialCommunityIcons name="bell-outline" size={21} color={featureColor(n.feature_name)}/></View>
-            <View style={{ flex: 1 }}><View style={s.cardTitleRow}><Text style={s.cardTitle}>{n.title || 'Wantiss update'}</Text>{!n.read && <View style={[s.unreadDot, { backgroundColor: featureColor(n.feature_name) }]}/>}</View>
+            <View style={[s.featureIcon, { backgroundColor: featureColor(n.feature_name, 'notificationIndicator') + '1B' }]}><MaterialCommunityIcons name="bell-outline" size={21} color={featureColor(n.feature_name, 'notificationIndicator')}/></View>
+            <View style={{ flex: 1 }}><View style={s.cardTitleRow}><Text style={s.cardTitle}>{n.title || 'Wantiss update'}</Text>{!n.read && <UnreadDot style={s.unreadDot} color={featureColor(n.feature_name, 'unreadNotificationDot')} label="Unread"/>}</View>
               {!!n.body && <Text style={s.body}>{n.body}</Text>}
               <Text style={s.meta}>{(n.feature_name || 'Wantiss').replace(/^./, c => c.toUpperCase())} · {new Date(n.created_at).toLocaleString()}</Text>
               

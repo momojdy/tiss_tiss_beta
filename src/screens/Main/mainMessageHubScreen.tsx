@@ -1,3 +1,4 @@
+import {useFeaturePalette} from '../../shared/featurePalette/useFeaturePalette';
 import React, { useState, useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -20,6 +21,9 @@ export default function MessageHubScreen({ onBack, onMessagesPress, onNotificati
   onOpenGoodiesRoute?: (route:string,conversationId:string)=>void;
   inbox?: QuickMenuInbox;
 }) {
+  const palette=useFeaturePalette('general');
+  const active=palette.selectedIndicator??palette.accent;
+  const inactive=palette.unselectedIndicator??palette.secondary;
   const [tab, setTab] = useState<'messages' | 'notifications'>('messages');
   const [detailOpen,setDetailOpen] = useState(false);
   const [actions,setActions] = useState<{contacts:()=>void;search:()=>void;menu:()=>void}|null>(null);
@@ -31,11 +35,11 @@ export default function MessageHubScreen({ onBack, onMessagesPress, onNotificati
       {tab==='messages'&&actions&&<><Pressable accessibilityLabel="Contacts" onPress={actions.contacts} style={s.action}><MaterialCommunityIcons name="card-account-details-outline" size={22} color="#302631"/></Pressable><Pressable accessibilityLabel="Search conversations" onPress={actions.search} style={s.action}><MaterialCommunityIcons name="magnify" size={23} color="#302631"/></Pressable><Pressable accessibilityLabel="Message actions" onPress={actions.menu} style={s.action}><MaterialCommunityIcons name="plus" size={24} color="#302631"/></Pressable></>}
     </View>}
     {!(tab==='messages'&&detailOpen)&&<View style={s.tabs} accessibilityRole="tablist">
-      <Pressable accessibilityRole="tab" accessibilityState={{selected:tab==='messages'}} onPress={()=>setTab('messages')} style={[s.tab,tab==='messages'&&s.selected]}>
-        <Text style={[s.tabText,tab==='messages'&&s.selectedText]}>Messages{unreadMessages>0?' ('+(unreadMessages>99?'99+':unreadMessages)+')':''}</Text>
+      <Pressable accessibilityRole="tab" accessibilityState={{selected:tab==='messages'}} onPress={()=>setTab('messages')} style={[s.tab,tab==='messages'&&[s.selected,active?{borderBottomColor:active}:null]]}>
+        <Text style={[s.tabText,tab==='messages'&&s.selectedText,{color:tab==='messages'?(active??MAGENTA):(inactive??'#827783')}]}>Messages{unreadMessages>0?' ('+(unreadMessages>99?'99+':unreadMessages)+')':''}</Text>
       </Pressable>
-      <Pressable accessibilityRole="tab" accessibilityState={{selected:tab==='notifications'}} onPress={()=>setTab('notifications')} style={[s.tab,tab==='notifications'&&s.selected]}>
-        <Text style={[s.tabText,tab==='notifications'&&s.selectedText]}>Notifications{unreadNotifications>0?' ('+(unreadNotifications>99?'99+':unreadNotifications)+')':''}</Text>
+      <Pressable accessibilityRole="tab" accessibilityState={{selected:tab==='notifications'}} onPress={()=>setTab('notifications')} style={[s.tab,tab==='notifications'&&[s.selected,active?{borderBottomColor:active}:null]]}>
+        <Text style={[s.tabText,tab==='notifications'&&s.selectedText,{color:tab==='notifications'?(active??MAGENTA):(inactive??'#827783')}]}>Notifications{unreadNotifications>0?' ('+(unreadNotifications>99?'99+':unreadNotifications)+')':''}</Text>
       </Pressable>
     </View>}
     <View style={s.content}>

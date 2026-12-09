@@ -1,3 +1,6 @@
+import {indicator} from '../../../shared/featurePalette/contract';
+import {useFeaturePalette} from '../../../shared/featurePalette/useFeaturePalette';
+import {UnreadDot} from '../../../shared/featurePalette/UnreadDot';
 import {CUSTOMER_NOTIFICATION_FILTER} from '../notifications';
 import React, {useEffect, useRef, useState} from 'react';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -440,6 +443,9 @@ export function Promos() {
 
 export function Notifs() {
   const th = useTheme();
+  const palette = useFeaturePalette('goodies', S.theme==='dark');
+  const tint = palette.notificationIndicator ?? palette.primary;
+  const unreadColor = indicator(palette,'unreadNotificationDot',th.br);
   const [serverItems, setServerItems] = useState<any[]>([]);
   const [serverError, setServerError] = useState('');
   const serverLoadId = useRef(0);
@@ -597,9 +603,9 @@ export function Notifs() {
         {serverError ? <Card><T size={12} color={th.red}>{serverError}</T><Cta ghost label={label('lbl.retry','Try again')} onPress={()=>void loadServer()}/></Card> : null}
         {items.length ? items.map((n: any) => (
           <Pressable key={(n.server ? 'server-' : 'local-') + n.id} onPress={() => { void open(n); }} style={{flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: th.line}}>
-            <View style={{width: 44, height: 44, borderRadius: 16, backgroundColor: n.u ? th.brt : th.soft, alignItems: 'center', justifyContent: 'center'}}><Text style={{fontSize: 22}}>{n.r === 'chat' ? '💬' : n.r === 'track' ? '🛵' : '🎁'}</Text></View>
+            <View style={{width: 44, height: 44, borderRadius: 16, backgroundColor: n.u && tint ? tint+'1B' : n.u ? th.brt : th.soft, alignItems: 'center', justifyContent: 'center'}}><Text style={{fontSize: 22}}>{n.r === 'chat' ? '💬' : n.r === 'track' ? '🛵' : '🎁'}</Text></View>
             <View style={{flex: 1}}><T weight={n.u ? '800' : undefined}>{n.t}</T><T size={13} color={th.mut}>{n.d}</T></View>
-            {n.u ? <View style={{width: 8, height: 8, borderRadius: 4, backgroundColor: th.br}} /> : null}
+            {n.u ? <UnreadDot style={{width: 8, height: 8, borderRadius: 4}} color={unreadColor} label="Unread"/> : null}
           </Pressable>
         )) : !serverLoading&&!serverError?<Empty emoji="🔔" title={label('lbl.notifsEmpty', 'You’re all caught up')} text={label('lbl.notifsEmptyText', 'Order updates and offers will appear here.')} />:null}
         {serverHasMore?<Cta ghost disabled={serverLoading||serverPaging} label={serverPaging?label('lbl.notificationsLoading','Loading notifications…'):label('lbl.loadMore','Load more')} onPress={()=>void loadServer(true)}/>:null}

@@ -1,3 +1,5 @@
+import {contrastInk, featureOrigin, featurePalette, originIndicator} from '../../shared/featurePalette/contract';
+import {usePaletteDocument} from '../../shared/featurePalette/useFeaturePalette';
 import {businessSearch} from '../../services/goodiesWorkspace';
 import {goodiesBusinessNotificationTarget} from '../../features/Goodies/notifications';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -25,6 +27,8 @@ import { FX, FM, useTheme, useS, ago, errText, rpc, useQ, useApp, useArg, Icon, 
 
 export function MessagesPage() {
   const app = useApp(), s = useS(), t = useTheme(), [f, setF] = useState('All'), [statusFilter, setStatusFilter] = useState('All');
+  const palette=usePaletteDocument();
+  const mode=app.dark?'dark':'light';
   const [page,setPage]=useState(0);
   const c = useQ(() => q<any[]>(supabase.from('conversations').select('*').eq('business_id', app.biz.id).order('updated_at', { ascending: false }).order('id',{ascending:false}).range(page*100,page*100+99)), [app.biz.id, app.tick,page]);
   useEffect(() => {
@@ -43,7 +47,9 @@ export function MessagesPage() {
       <Chips items={['All', 'Needs reply', 'Active', 'Closed'].map(k => ({ k, l: k }))} value={statusFilter} onChange={setStatusFilter} />
       <Chips items={['All', ...app.meta.feats.map(x => x.feature)].map(k => ({ k, l: k === 'All' ? 'All topics' : FX.FM[k]?.name }))} value={f} onChange={setF} />
       {c.e ? <ErrBox e={c.e} retry={c.reload} /> : c.l && !c.d ? <Loading /> : rows.length ? (
-        <View style={s.cardFlat}><Divided>{rows.map(x => <Row key={x.id} onPress={() => app.go('conversation', { id: x.id })} left={<Avatar text={(x.customer_name ?? '?')[0]} size={40} radius={20} bg={t.soft} />} title={x.customer_name ?? 'Customer'} sub={stickerMessagePreview(x.last_body ?? 'No messages yet')} sub2={`${x.status === 'pending_vendor' ? 'NEEDS REPLY · ' : x.status === 'active' ? 'ACTIVE · ' : x.status === 'closed' ? 'CLOSED · ' : ''}${x.feature ? FX.FM[x.feature]?.name : ''}${x.ref_label ? ` · ${x.ref_label}` : ''}`} right={x.unread_business > 0 ? <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: t.blue, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><Text style={{ color: '#fff', fontSize: 11, fontWeight: '800' }}>{x.unread_business}</Text></View> : null} />)}</Divided></View>
+        <View style={s.cardFlat}><Divided>{rows.map(x => {
+        const color=originIndicator(palette,x.feature,mode,'messageIndicator',t.blue);
+        return <Row key={x.id} onPress={() => app.go('conversation', { id: x.id })} left={<Avatar text={(x.customer_name ?? '?')[0]} size={40} radius={20} bg={t.soft} />} title={x.customer_name ?? 'Customer'} sub={stickerMessagePreview(x.last_body ?? 'No messages yet')} sub2={`${x.status === 'pending_vendor' ? 'NEEDS REPLY · ' : x.status === 'active' ? 'ACTIVE · ' : x.status === 'closed' ? 'CLOSED · ' : ''}${x.feature ? FX.FM[x.feature]?.name : ''}${x.ref_label ? ` · ${x.ref_label}` : ''}`} right={x.unread_business > 0 ? <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: color, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><Text style={{ color: contrastInk(color), fontSize: 11, fontWeight: '800' }}>{x.unread_business}</Text></View> : null} />;})}</Divided></View>
       ) : <View style={s.card}><Empty icon="chat-outline" title="No conversations yet" hint="Customer messages about your listings and orders appear here." /></View>}
       <View style={s.row}>{page>0?<Btn label="Previous" kind="soft" disabled={c.l} onPress={()=>setPage(p=>p-1)}/>:null}{c.d?.length===100?<Btn label="Next" kind="soft" disabled={c.l} onPress={()=>setPage(p=>p+1)}/>:null}</View>
     </Pg>
@@ -96,6 +102,8 @@ export function ConversationPage() {
 /* ---------- notifications ---------- */
 export function NotificationsPage() {
   const app = useApp(), s = useS(), t = useTheme();
+  const palette=usePaletteDocument();
+  const mode=app.dark?'dark':'light';
   const [page,setPage]=useState(0);
   const n = useQ(() => q<any[]>(supabase.from('notifications').select('*')
     .eq('user_id', app.userId).contains('metadata', { business_id: app.biz.id })
@@ -126,7 +134,11 @@ export function NotificationsPage() {
   };
   return (
     <Pg title="Notifications" onBack={app.back} refreshing={n.l && !!n.d} onRefresh={app.bump} right={n.d?.some(x => !x.read) ? <Pressable onPress={async () => { try { await q(supabase.from('notifications').update({ read: true }).eq('user_id', app.userId).contains('metadata', { business_id: app.biz.id }).eq('read', false)); app.bump(); } catch (e) { app.toast(errText(e)); } }}><Text style={s.link}>Mark all as read</Text></Pressable> : null}>
-      {n.e ? <ErrBox e={n.e} retry={n.reload} /> : n.l && !n.d ? <Loading /> : (n.d ?? []).length ? <View style={s.cardFlat}><Divided>{(n.d ?? []).map(x => <Row key={x.id} onPress={() => open(x)} left={x.feature ? <FIcon k={x.feature} /> : <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}><Icon name="bell-outline" size={18} color={t.blue} /></View>} title={x.title} sub={ago(x.created_at)} right={!x.read ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: t.blue }} /> : null} />)}</Divided></View>
+      {n.e ? <ErrBox e={n.e} retry={n.reload} /> : n.l && !n.d ? <Loading /> : (n.d ?? []).length ? <View style={s.cardFlat}><Divided>{(n.d ?? []).map(x => {
+          const origin=featureOrigin(x.feature_name??x.feature);
+          const colors=featurePalette(palette,origin,mode);
+          const iconKey=origin==='artslits'?'arts':origin;
+          return <Row key={x.id} onPress={() => open(x)} left={iconKey ? <FIcon k={iconKey} indicatorColor={colors.notificationIndicator??colors.primary} /> : <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}><Icon name="bell-outline" size={18} color={t.blue} /></View>} title={x.title} sub={ago(x.created_at)} right={!x.read ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: originIndicator(palette,origin,mode,'unreadNotificationDot',t.blue) }} /> : null} />;})}</Divided></View>
         : <View style={s.card}><Empty icon="bell-outline" title="No notifications yet" /></View>}
       <View style={s.row}>{page>0?<Btn label="Previous" kind="soft" disabled={n.l} onPress={()=>setPage(p=>p-1)}/>:null}{n.d?.length===80?<Btn label="Next" kind="soft" disabled={n.l} onPress={()=>setPage(p=>p+1)}/>:null}</View>
     </Pg>

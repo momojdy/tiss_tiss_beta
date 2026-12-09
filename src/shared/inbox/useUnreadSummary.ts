@@ -1,7 +1,10 @@
 import {useSyncExternalStore} from 'react';
 import {AppState} from 'react-native';
 import {supabase} from '../../lib/supabase';
-import {aggregateColor,collectPages,createRequestGate,EMPTY_UNREAD,featureColor,type UnreadSummary} from './unread';
+import {collectPages,createRequestGate,EMPTY_UNREAD,type UnreadSummary} from './unread';
+
+import {featureOrigin,type Feature} from '../featurePalette/contract';
+import {useInboxPalette} from './useInboxPalette';
 
 type Snapshot = UnreadSummary & {status:'loading'|'ready'|'unavailable';userId:string|null};
 let snapshot:Snapshot={...EMPTY_UNREAD,status:'loading',userId:null};
@@ -29,7 +32,7 @@ async function readSummary(userId:string):Promise<UnreadSummary> {
     }),
   ]);
   let messages=0;
-  const messageColors:string[]=[];
+  const messageOrigins:(Feature | undefined)[]=[];
   // Business conversations have a server-maintained per-customer counter.
   // Personal/group conversations use per-message read state, not that shared counter.
   for(const conversation of conversations){
@@ -45,11 +48,11 @@ async function readSummary(userId:string):Promise<UnreadSummary> {
       count=result.count;
     }
     messages+=count;
-    if(count>0)messageColors.push(featureColor(conversation.feature));
+    if(count>0)messageOrigins.push(featureOrigin(conversation.feature));
   }
   return {notifications:notices.length,messages,
-    notificationColors:[...new Set(notices.map(row=>featureColor(row.feature_name)))],
-    messageColors:[...new Set(messageColors)]};
+    notificationOrigins:[...new Set(notices.map(row=>featureOrigin(row.feature_name)))],
+    messageOrigins:[...new Set(messageOrigins)]};
 }
 
 function start(){
@@ -100,7 +103,7 @@ function subscribe(listener:()=>void){
   if(!stop)stop=start();
   return ()=>{listeners.delete(listener);if(!listeners.size){stop?.();stop=undefined;}};
 }
-export function useUnreadSummary(){
+export function useUnreadSummary(dark?: boolean){
   const value=useSyncExternalStore(subscribe,()=>snapshot,()=>snapshot);
-  return {...value,retry:()=>retryUnread(),notificationColor:aggregateColor(value.notificationColors),messageColor:aggregateColor(value.messageColors)};
+  return useInboxPalette({...value,retry:()=>retryUnread()}, dark);
 }

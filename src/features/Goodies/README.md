@@ -281,3 +281,7 @@ Start with the [22 November audit](../../../docs/goodies/operating-guide-audit-2
 For focused checks, use the relevant existing `tests/goodies-*.test.cjs` files, `npm run check:goodies-cms`, the client-secret check, required lint and TypeScript. Run broader unit/cross-role/isolated PostgreSQL/Deno/native checks when a functional or financial change warrants them. Do not rerun the full suite merely for this documentation edit. Historical test counts apply to their recorded revisions.
 
 Reconcile migrations by actual schema/function effects and reviewed dependencies, not merely by a missing version in the production ledger. Current history contains different prepared/deployed timestamps. Preserve the existing project, financial snapshots, recovery journals and audit trail; do not reset production or introduce a parallel backend. This audit updates documentation/evidence and two obsolete test expectations: no application behavior/UI change, CMS publication, backend deployment, hosted synthetic test, real charge or Wantiss app release.
+
+## Feature color palette
+
+Tiss Admin can publish the feature’s supported message, notification and Quick Menu colors through the shared CMS. Existing styles provide the defaults. The [design and component registers](../../../README_PRODUCTION_READINESS.md#addendum-01--feature-color-palette) list the applicable surfaces.

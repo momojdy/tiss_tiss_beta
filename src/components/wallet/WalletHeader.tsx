@@ -1,5 +1,7 @@
+import {featureOrigin,originIndicator,contrastInk,type Feature} from '../../shared/featurePalette/contract';
+import {usePaletteDocument} from '../../shared/featurePalette/useFeaturePalette';
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import { useFonts, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
 import { useFonts as useInterFonts, Inter_700Bold } from '@expo-google-fonts/inter';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -13,16 +15,16 @@ const BADGE = '#C2148A';
 
 type IconName = 'arrow-left' | 'bell-outline' | 'help-circle-outline' | 'qrcode-scan';
 
-function HeaderIconButton({ icon, onPress, badgeCount = 0, label }: {
-  icon: IconName; onPress: () => void; badgeCount?: number; label: string;
+function HeaderIconButton({ icon, onPress, badgeCount = 0, badgeColor = BADGE, label }: {
+  icon: IconName; onPress: () => void; badgeCount?: number; badgeColor?: string; label: string;
 }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={styles.iconButton}>
       <View style={styles.iconStack}>
         {icon === 'arrow-left' ? <Icon name="chevL" size={20} color={OLIVE} /> : <MaterialCommunityIcons name={icon} size={20} color={OLIVE} />}
         {badgeCount > 0 && (
-          <View style={styles.badge}>
-            <Text style={[styles.badgeText, interLoadedStyle]}>{badgeCount >= 100 ? '99+' : String(badgeCount)}</Text>
+          <View style={[styles.badge, {backgroundColor: badgeColor}]}>
+            <Text style={[styles.badgeText, interLoadedStyle, {color: contrastInk(badgeColor)}]}>{badgeCount >= 100 ? '99+' : String(badgeCount)}</Text>
           </View>
         )}
       </View>
@@ -35,7 +37,9 @@ const interLoadedStyle = { fontFamily: 'Inter_600SemiBold' as const };
 export default function WalletHeader({ onBack, onNotificationsPress, onHelpPress, onScanPress }: {
   onBack: () => void; onNotificationsPress?: () => void; onHelpPress?: () => void; onScanPress?: () => void;
 }) {
-  const [unreadCount, setUnreadCount] = useState(0);
+  const palette=usePaletteDocument(), mode=useColorScheme()==='dark'?'dark':'light';
+  const [unread, setUnread] = useState<{count:number;origin?:Feature}>({count:0});
+  const badgeColor=originIndicator(palette,unread.origin,mode,'notificationIndicator',BADGE);
   const [manropeLoaded] = useFonts({ Manrope_800ExtraBold });
   useInterFonts({ Inter_700Bold });
 
@@ -43,10 +47,17 @@ export default function WalletHeader({ onBack, onNotificationsPress, onHelpPress
     let active = true;
     const fetchUnreadCount = async () => {
       try {
-        const { count, error } = await supabase.from('wallet_notifications')
-          .select('id', { count: 'exact', head: true })
+        const { count, data, error } = await supabase.from('wallet_notifications')
+          .select('metadata', { count: 'exact' })
           .eq('read', false);
-        if (!error && active) setUnreadCount(count ?? 0);
+        if (!error && active) {
+          const origins=new Set((data??[]).map(row=> {
+            const raw=row.metadata?.feature_name??row.metadata?.source_feature;
+            return raw ? featureOrigin(raw) : 'wallet';
+          }));
+          const origin = count===data?.length && origins.size===1 ? [...origins][0] : undefined;
+          setUnread({count:count??0,origin});
+        }
       } catch {}
     };
     fetchUnreadCount();
@@ -63,7 +74,7 @@ export default function WalletHeader({ onBack, onNotificationsPress, onHelpPress
           </View>
           <View style={styles.rightSide}>
             <HeaderIconButton icon="qrcode-scan" label="Scan Help Pay QR" onPress={onScanPress ?? (() => {})} />
-            <HeaderIconButton icon="bell-outline" label="Notifications" badgeCount={unreadCount} onPress={onNotificationsPress ?? (() => {})} />
+            <HeaderIconButton icon="bell-outline" label="Notifications" badgeCount={unread.count} badgeColor={badgeColor} onPress={onNotificationsPress ?? (() => {})} />
             <HeaderIconButton icon="help-circle-outline" label="Help" onPress={onHelpPress ?? (() => {})} />
           </View>
         </View>

@@ -1,0 +1,17 @@
+# CMS coverage matrix
+
+## Addendum 01
+
+| Surface | Authority | Access | Lifecycle |
+| --- | --- | --- | --- |
+| Feature Palette editor | Content Studio → Feature Color Palette | CMS content view; edit for creating drafts; publish manage and draft ownership for publication | App defaults → private draft → published version → archived publication |
+| Consumer and Business Space | `wantiss_cms_content`, key `wantiss.feature-palettes`, locale `en` | Public published rows through existing read access and RLS | Startup/foreground/reconnect fetch, 30 s foreground polling, bounded retry on error, persisted last validated version |
+| Operational messaging, notifications and permissions | Existing feature services and authoritative business tables | Existing participant, vendor and role rules | The palette document contains presentation fields only |
+
+### Architecture decision
+
+Use one sparse schema-v1 JSON document and the existing CMS audit log, role gate and version lifecycle. A partial unique index protects the single publication. A trigger enforces the feature, mode, field, HEX and opacity schema and checks the draft's base against actual publication history. A deferred trigger requires a successor when a published version is archived. Existing CMS advisory locking serializes writers for this key. A failed publication rolls back changes to the previous version in the same transaction.
+
+A private draft belongs to its creator. A restore pulls the selected feature's two modes into the editor against the current published version and must be saved and published as a new version. A newly published empty override restores the corresponding built-in styles while preserving history.
+
+Both repos carry the same migration so their source contracts can be tested together. Apply its version once to the shared migration ledger, through the separately authorized release process.

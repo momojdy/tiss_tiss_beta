@@ -1,3 +1,4 @@
+import {featureOrigin} from '../../shared/featurePalette/contract';
 import {loadBusinessPreferences,saveBusinessPreferences} from '../../services/goodiesWorkspace';
 import {isGoodiesBusiness,saveGoodiesVendorLanguage} from '../../services/goodiesSettlement';
 import {WANTISS_LANGUAGES,wantissLocale} from '../../lib/locales';
@@ -143,8 +144,8 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
     const goodiesScope=!!biz.goodies_store_id||feats.some(row=>row.feature==='goodies');
     const [lc,un,cv,pm,rules]=await Promise.all([
       goodiesScope?supabase.from('goodies_products').select('id',{count:'exact',head:true}).eq('business_id',biz.id):supabase.from('listings').select('id',{count:'exact',head:true}).eq('business_id',biz.id).neq('status','archived'),
-      supabase.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',user.id).contains('metadata',{business_id:biz.id}).eq('read',false),
-      q<any[]>(supabase.from('conversations').select('unread_business').eq('business_id',biz.id)),
+      supabase.from('notifications').select('feature_name',{count:'exact'}).eq('user_id',user.id).contains('metadata',{business_id:biz.id}).eq('read',false),
+      q<any[]>(supabase.from('conversations').select('unread_business,feature').eq('business_id',biz.id)),
       goodiesScope?Promise.resolve({data:null,error:null}):supabase.from('payout_methods').select('status,last4').eq('business_id',biz.id).order('created_at',{ascending:false}).limit(1).maybeSingle(),
       goodiesScope?Promise.resolve({data:[],error:null}):supabase.from('payout_rules').select('*').order('sort'),
     ]);
@@ -152,6 +153,9 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
     const rr: any[] = rules.data ?? [];
     return {
       feats: feats.filter(f => FX.FM[f.feature]), listings: lc.count ?? 0, unreadN: un.count ?? 0, unreadM: cv.reduce((a, c) => a + (c.unread_business ?? 0), 0),
+      paletteBusinessId: biz.id,
+      notificationOrigins: un.data?.length === un.count ? (un.data??[]).map(row=>featureOrigin(row.feature_name)) : [],
+      messageOrigins: cv.filter(c=>c.unread_business>0).map(c=>featureOrigin(c.feature)),
       payout: pm.data ? { status: pm.data.status, last4: pm.data.last4 } : null,
       rules: rr.length ? rr.map(r => ({ method: r.method, name: r.name, cap: Number(r.cap), window_days: r.window_days, fee: Number(r.fee), eta: r.eta ?? '', needs_bank: r.needs_bank })) : DEFAULT_RULES,
       minWithdrawal: rr.length ? Number(rr[0].min_withdrawal ?? 5) : 5,

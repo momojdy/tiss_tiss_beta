@@ -691,3 +691,7 @@ Read [Book Space audit and completion contract](../../../docs/konsoliss/book-spa
 Regenerated the paired admin homepage and source manifest with `node scripts/sync-konsoliss-preview.cjs`. Both unavailable progress tracks now use the consumer's existing solid tinted background without a dashed border; unavailable accessibility labels and absent measurement segments are retained. Consumer runtime code, quantities and container rendering are unchanged.
 
 Verification: preview synchronization check passed; admin `npm run test:konsoliss` passed 12/12 and `npm run typecheck` passed. Targeted lint of the generated homepage reported 0 errors and 19 warnings. Existing source-hash and generated-output checks cover future preview drift.
+
+## Feature color palette
+
+Tiss Admin can publish the feature’s supported message, notification and Quick Menu colors through the shared CMS. Existing styles provide the defaults. The [design and component registers](../../../README_PRODUCTION_READINESS.md#addendum-01--feature-color-palette) list the applicable surfaces.

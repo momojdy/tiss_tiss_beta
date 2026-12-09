@@ -23,3 +23,7 @@ All three tables have RLS enabled. Live inspection confirmed respectively 3, 4, 
 - Existing friend-request policies should be reviewed for self-request and duplicate-pair constraints.
 - Business sending must continue through authorized membership checks, not client-supplied identity.
 - Live authenticated multi-user and device tests are still required.
+
+## Feature color palette
+
+The presentation layer resolves `conversations.feature` and `notifications.feature_name` against the published Addendum 01 palette. The shared Quick Menu preserves its mixed-origin magenta fallback and the home dock preserves its origin rotation. See the [production-readiness design and component registers](../README_PRODUCTION_READINESS.md#addendum-01--feature-color-palette).

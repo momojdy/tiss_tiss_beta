@@ -17,9 +17,32 @@ function mirror(dir,rel=''){for(const entry of fs.readdirSync(dir,{withFileTypes
  if(relative==='helpPayApi.ts')code=code.replace("process.env.EXPO_PUBLIC_GOODIES_SHARED_PAYMENTS_RELEASED==='true'",'true /* isolated preview only; funding RPCs are always blocked */');
  if(relative==='content.ts'){code=code.replace('emoji: string; image?: string | null; title:', 'id?: string;emoji: string; image?: string | null; title:').replace('({emoji: m.emoji,','({id:m.id,emoji: m.emoji,');code=code.replace('export let C: any = null;',`let draftControlled=false;\nexport const setDraftControlled=(value:boolean)=>{draftControlled=value;};\nexport let C: any = null;`).replace('export function loadContent(): Promise<void> {','export function loadContent(): Promise<void> {\n  if(draftControlled)return Promise.resolve();');}
  if(relative==='builders/engine.tsx'){code="import {previewOnly} from '../store';\n"+code;code=code.replace('export async function loadBuilders() {','export async function loadBuilders() {\n  if(previewOnly)return;');}
+ if(relative==='GoodiesApp.tsx'){
+  // Consumer-only discovery resolves a live catalog route. Keep it outside the isolated CMS preview.
+  code=code.replace(/^import .*from '..\/..\/lib\/(homeGoodiesDiscovery|goodiesDiscoveryRpc)';\n/gm,'')
+   .replace(', discoveryIntent}: {','}: {').replace(';discoveryIntent?:GoodiesDiscoveryIntent','')
+   .replace('!discoveryIntent&&','').replace('!discoveryIntent&&','')
+   .replace('  const ordinaryHomeEntry = embedded && !initialRoute && !discoveryIntent;\n','')
+   .replace("(!!initialRoute?.startsWith('store:')||!!discoveryIntent)","!!initialRoute?.startsWith('store:')")
+   .replace('!!discoveryIntent || ','')
+   .replace('    const discoveryAbort=new AbortController();\n','')
+   .replace(/        if\(discoveryIntent\)\{[\s\S]*?\}else if \(!destinationApplied\)/,'        if (!destinationApplied)')
+   .replace(' && !discoveryIntent','').replace(' discoveryAbort.abort();','')
+   .replace("{ordinaryHomeEntry && onExit ? <Cta ghost label={label('lbl.interface.back','Back')} onPress={onExit} /> : null}",'')
+   .replace('  // Show Goodies\' own account-independent Home surface during local hydration.\n','')
+   .replace('ordinaryHomeEntry && !accountHydrated','embedded && !initialRoute && !accountHydrated');
+ }
  if(relative==='GoodiesApp.tsx'){code=code.replace('push, refreshLiveSchedules','push, setPreviewOnly, refreshLiveSchedules').replace('push, refreshGoodiesAccess','push, setPreviewOnly, refreshGoodiesAccess').replace('initialRoute}: {','initialRoute, previewMode=false}: {').replace('initialRoute?:string})','initialRoute?:string;previewMode?:boolean})').replace('    let active = true;\n    let stopSync:', '    setPreviewOnly(previewMode);\n    let active = true;\n    let stopSync:').replace('if (active) stopSync = startGoodiesSync();','if (active && !previewMode) stopSync = startGoodiesSync();').replace("from '../../screens/Wallet/WalletAddNewCardScreen'","from './screens/AddCard'");}
  if(relative==='screens/Shop.tsx')code=code.replaceAll("Platform.OS === 'web'",'false').replaceAll("Platform.OS !== 'web'",'true');
  if(relative==='screens/Payments.tsx')code=code.replace("from '../../../components/wallet/WalletBalance'","from './WalletBalance'");
+ // Keep the existing Goodies content preview on its bundled design defaults.
+ if(['GoodiesQuickMenu.tsx','components/GoodiesQuickMenuSurface.tsx','screens/Browse.tsx'].includes(relative)){
+  const palettePrefix=relative==='GoodiesQuickMenu.tsx'?'../featurePalette/featurePalette/':'../../featurePalette/featurePalette/';
+  code=code.replace(/from ['"][^.]*((?:\.\.\/)+)shared\/featurePalette\/(contract|UnreadDot)['"]/g,(_match,_prefix,name)=>"from '"+palettePrefix+name+"'");
+  code=code.replace(/import {useFeaturePalette} from '[^']+';/,"import {useFeaturePalette} from '"+(relative==='GoodiesQuickMenu.tsx'?'./':'../')+"previewFeaturePalette';");
+  code=code.replace("useUnreadSummary(dark)","useUnreadSummary()");
+ }
+ if(relative==='components/GoodiesQuickMenuSurface.tsx')code=code.replace("from '../../../shared/quickMenu/ThinMenuIcon'","from '../previewMenu'");
  if(relative==='GoodiesQuickMenu.tsx')code=code.replace("from '../gatherz/GatherzQuickMenu'","from './previewMenu'").replace("from '../../shared/quickMenu/ThinMenuIcon'","from './previewMenu'").replace("from '../../shared/inbox/useUnreadSummary'","from './previewUnread'");
  write(relative,code,[origin]);
 }}}
@@ -69,7 +92,7 @@ function instrument(file){let source=fs.readFileSync(file,'utf8'),ast=ts.createS
  if(hasText){const rel=path.relative(path.dirname(file),path.join(target,'EditableNativeText')).replaceAll(path.sep,'/');source=`import {EditableNativeText as Text} from '${rel.startsWith('.')?rel:'./'+rel}';\n`+source;}
  fs.writeFileSync(file,source);
 }
-for(const relative of ['GoodiesApp.tsx','GoodiesQuickMenu.tsx','screens/CardAuthentication.tsx','screens/HelpPay.tsx','screens/AddCard.tsx','screens/Shop.tsx','screens/Account.tsx','screens/Browse.tsx','screens/Payments.tsx','screens/WalletBalance.tsx','screens/WalletHelpPay.tsx','components/Sheets.tsx','components/cards.tsx','builders/Builder.tsx'])instrument(path.join(target,relative));
+for(const relative of ['GoodiesApp.tsx','GoodiesQuickMenu.tsx','components/GoodiesQuickMenuSurface.tsx','screens/CardAuthentication.tsx','screens/HelpPay.tsx','screens/AddCard.tsx','screens/Shop.tsx','screens/Account.tsx','screens/Browse.tsx','screens/Payments.tsx','screens/WalletBalance.tsx','screens/WalletHelpPay.tsx','components/Sheets.tsx','components/cards.tsx','builders/Builder.tsx'])instrument(path.join(target,relative));
 
 function structuralTargets(file){let source=fs.readFileSync(file,'utf8'),ast=ts.createSourceFile(file,source,99,true),edits=[];
  function wrap(node,target){edits.push({start:node.getStart(ast),end:node.end,text:`<Sel sel={${target}}>${node.getText(ast)}</Sel>`});}

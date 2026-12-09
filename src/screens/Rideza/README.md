@@ -57,3 +57,7 @@ The original populated design preview remains development-only. Normal builds ma
 
 ## Superseding founder decision — original homepage entry
 Normal and development app builds now mount this original homepage with previewFixtures default false. Isolated internal design fixtures may explicitly opt in; customer data sections show true unavailable/loading/offline/error states, not fake records. Existing business and public release gates remain closed. See [technical report](../../../docs/homepage/PHASE_4_24_ORIGINAL_FEATURE_HOMES.md).
+
+## Feature color palette
+
+Tiss Admin can publish the feature’s supported message, notification and Quick Menu colors through the shared CMS. Existing styles provide the defaults. The [design and component registers](../../../README_PRODUCTION_READINESS.md#addendum-01--feature-color-palette) list the applicable surfaces.

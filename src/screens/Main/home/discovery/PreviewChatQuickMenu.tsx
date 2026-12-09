@@ -3,6 +3,8 @@ import {Animated,Image,Pressable,ScrollView,StyleSheet,Text,View,useWindowDimens
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ThinMenuIcon} from '../../../../shared/quickMenu/ThinMenuIcon';
 import {primaryQuickActions,secondaryQuickActions,type QuickMenuAction,type QuickMenuInbox} from '../../../../shared/quickMenu/menuContract';
+import {menuBackground,contrastInk} from '../../../../shared/featurePalette/contract';
+import {useFeaturePalette} from '../../../../shared/featurePalette/useFeaturePalette';
 import {colors} from './PreviewPrimitives';
 import {selectPreviewProducts} from './previewCatalog';
 import {getPreviewChatThread,type PreviewChatSession} from './previewSellerChatModel';
@@ -12,10 +14,11 @@ const logo='https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/hea
 
 /** The canonical Wantiss popup, in the existing preview Modal's active layer.
  * Never read live inbox, Wallet, account or payment data from this design. */
-export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onAction,onSeller,onBack,onClose,inbox,testID='preview-chat-quick-menu-sheet'}:{
-  page:ChatQuickMenuPage;session?:PreviewChatSession;sellerId?:string;reducedMotion:boolean;inbox?:QuickMenuInbox;testID?:string;
+export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onAction,onSeller,onBack,onClose,inbox,feature='marketplace',testID='preview-chat-quick-menu-sheet'}:{
+  page:ChatQuickMenuPage;feature?:string|null;session?:PreviewChatSession;sellerId?:string;reducedMotion:boolean;inbox?:QuickMenuInbox;testID?:string;
   onAction:(action:QuickMenuAction)=>void;onSeller?:(id:string)=>void;onBack?:()=>void;onClose:()=>void;
 }){
+  const palette=useFeaturePalette(feature);
   const insets=useSafeAreaInsets(),{height}=useWindowDimensions();
   const [logoFailed,setLogoFailed]=useState(false);
   const position=useRef(new Animated.Value(reducedMotion?0:1)).current;
@@ -32,16 +35,16 @@ export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onActi
       onPress={()=>onAction(key)} style={[s.tile,{width:primary?'20%':76}]}>
       {key==='home'?<View style={s.logo}>
         {logoFailed?<Text style={s.logoFallback}>W</Text>:<Image source={{uri:logo}} onError={()=>setLogoFailed(true)} style={s.logoImage} resizeMode="contain" accessible={false}/>}
-      </View>:<><ThinMenuIcon name={icon} color={colors.accent}/><Text style={s.label}>{label}</Text></>}
-      {inbox?.status==='ready'&&(key==='messages'||key==='notifications')&&inbox[key]>0?<View style={[s.count,{backgroundColor:key==='messages'?inbox.messageColor:inbox.notificationColor}]}><Text style={s.countText}>{inbox[key]>99?'99+':inbox[key]}</Text></View>:null}
+      </View>:<><ThinMenuIcon name={icon} color={palette.menuIcon??colors.accent}/><Text style={[s.label,palette.menuText?{color:palette.menuText}:null]}>{label}</Text></>}
+      {inbox?.status==='ready'&&(key==='messages'||key==='notifications')&&inbox[key]>0?<View style={[s.count,{backgroundColor:key==='messages'?inbox.messageColor:inbox.notificationColor}]}><Text style={[s.countText,{color:contrastInk(key==='messages'?inbox.messageColor:inbox.notificationColor)}]}>{inbox[key]>99?'99+':inbox[key]}</Text></View>:null}
     </Pressable>;
   const unreadIds=ids.filter(id=>session&&getPreviewChatThread(session,id).unread>0);
   const list=page==='messages'?ids:page==='notifications'?unreadIds:[];
   return <View style={s.layer} accessibilityViewIsModal testID={testID}>
     <Pressable accessibilityRole="button" accessibilityLabel="Dismiss Wantiss quick menu" onPress={onClose} style={StyleSheet.absoluteFill}/>
-    <Animated.View style={[s.sheet,{paddingBottom:Math.max(28,insets.bottom+12),maxHeight:height*.88,transform:[{translateY:position.interpolate({inputRange:[0,1],outputRange:[0,Math.min(height,370)]})}]}]}>
-      <View style={s.handle}/>
-      <ScrollView bounces={false} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <Animated.View style={[s.sheet,{backgroundColor:menuBackground(palette,s.sheet.backgroundColor as string),paddingBottom:Math.max(28,insets.bottom+12),maxHeight:height*.88,transform:[{translateY:position.interpolate({inputRange:[0,1],outputRange:[0,Math.min(height,370)]})}]}]}>
+      <View style={[s.handle,palette.accent?{backgroundColor:palette.accent}:null]}/>
+      <ScrollView style={{marginTop:-8}} contentContainerStyle={{paddingTop:8}} bounces={false} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {page==='menu'?<>
           <View style={s.primary}>{primaryQuickActions.map(item=>tile(item,true))}</View>
           {inbox?.status==='loading'?<Text style={s.hint}>Loading unread counts…</Text>:inbox?.status==='unavailable'?<Pressable accessibilityRole="button" onPress={inbox.retry} style={{padding:12}}><Text style={s.hint}>Unread counts unavailable · Retry</Text></Pressable>:null}
@@ -58,15 +61,15 @@ export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onActi
               const thread=getPreviewChatThread(session,id);
               return <Pressable key={id} accessibilityRole="button" accessibilityLabel={'Open '+item.sellerName+' conversation'}
                 onPress={()=>onSeller?.(id)} style={s.seller}>
-                <ThinMenuIcon name="message-circle" color={colors.accent}/>
+                <ThinMenuIcon name="message-circle" color={palette.menuIcon??colors.accent}/>
                 <View style={s.grow}><Text numberOfLines={1} style={s.sellerName}>{item.sellerName}</Text>
                   <Text style={s.hint}>{thread.unread?thread.unread+' new sample messages':'Sample conversation'}</Text></View>
               </Pressable>;
             }):<Text style={s.hint}>No new sample notifications.</Text>}
           </>:<Text style={s.hint}>{page==='dark'?'Appearance remains unchanged in this design preview.':'This destination is represented for design only. No live account operation is connected.'}</Text>}
-          <Pressable accessibilityRole="button" accessibilityLabel="Back to quick menu" onPress={onBack} style={s.back}><Text style={s.cancelText}>Back to shortcuts</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Back to quick menu" onPress={onBack} style={s.back}><Text style={[s.cancelText,palette.menuText?{color:palette.menuText}:null]}>Back to shortcuts</Text></Pressable>
         </View>}
-        <Pressable accessibilityRole="button" accessibilityLabel="Cancel" onPress={onClose} style={s.cancel}><Text style={s.cancelText}>Cancel</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Cancel" onPress={onClose} style={s.cancel}><Text style={[s.cancelText,palette.menuText?{color:palette.menuText}:null]}>Cancel</Text></Pressable>
       </ScrollView>
     </Animated.View>
   </View>;

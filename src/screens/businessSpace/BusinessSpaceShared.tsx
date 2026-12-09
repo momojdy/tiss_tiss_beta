@@ -1,3 +1,5 @@
+import {aggregateIndicator,contrastInk,type Feature as PaletteFeature} from '../../shared/featurePalette/contract';
+import {usePaletteDocument} from '../../shared/featurePalette/useFeaturePalette';
 import {isGoodiesWorkspace} from '../../services/goodiesSettlement';
 import {label as cmsLabel} from '../../features/Goodies/content';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -366,7 +368,7 @@ export const uuid = () => (globalThis as any).crypto?.randomUUID?.() ?? `${Date.
 export type Status = 'setup' | 'pending' | 'action' | 'restricted' | 'verified';
 export interface Biz { id: string; name: string; logo_url: string | null; verification: Status; payout_ready: boolean; is_live: boolean; role: string; vendor_id?: string | null; goodies_store_id?: string | null; accept_scheduled_orders?: boolean | null; scheduled_order_start_minutes?: number | null; description?: string | null; phone?: string | null; phone_country?: string | null; email?: string | null; address?: string | null; city?: string | null; country?: string | null; website?: string | null; hours?: Record<string, { open: string; close: string; closed: boolean }> | null; delivery_modes?: string[] | null }
 export interface PayRule { method: string; name: string; cap: number; window_days: number; fee: number; eta: string; needs_bank: boolean }
-export interface Meta { feats: { feature: string; status: string }[]; listings: number; unreadN: number; unreadM: number; payout: { status: string; last4: string | null } | null; rules: PayRule[]; minWithdrawal: number }
+export interface Meta { feats: { feature: string; status: string }[]; listings: number; unreadN: number; unreadM: number; paletteBusinessId?: string; notificationOrigins?: (PaletteFeature|undefined)[]; messageOrigins?: (PaletteFeature|undefined)[]; payout: { status: string; last4: string | null } | null; rules: PayRule[]; minWithdrawal: number }
 export interface Range { key: string; from: string; to: string; label: string; days: number }
 export const STATUS_UI: Record<Status, { label: string; tone: 'good' | 'warn' | 'bad' | 'mute' }> = { verified: { label: 'Verified', tone: 'good' }, pending: { label: 'In review', tone: 'warn' }, action: { label: 'Action required', tone: 'bad' }, restricted: { label: 'Restricted', tone: 'bad' }, setup: { label: 'Not registered', tone: 'mute' } };
 export const MAX_BUSINESSES = 5;
@@ -511,9 +513,10 @@ export function Avatar({ text, size = 44, logo, radius, onPress, bg }: any) {
   const inner = logo ? <Image source={{ uri: logo }} style={{ width: size, height: size, borderRadius: r }} /> : <View style={{ width: size, height: size, borderRadius: r, backgroundColor: bg ?? t.blue, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontWeight: '800', fontSize: size * 0.34 }}>{displayText(text)}</Text></View>;
   return onPress ? <Pressable accessibilityRole="button" onPress={onPress}>{inner}</Pressable> : inner;
 }
-export function FIcon({ k, size = 36 }: any) {
+export function FIcon({ k, size = 36, indicatorColor }: {k:string;size?:number;indicatorColor?:string}) {
   const ui = FX.FUI[k] ?? { icon: 'shape-outline', color: '#6F7890' };
-  return <View style={{ width: size, height: size, borderRadius: size * 0.34, backgroundColor: `${ui.color}18`, alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name={ui.icon as any} size={size * 0.55} color={ui.color} /></View>;
+  const color = indicatorColor ?? ui.color;
+  return <View style={{ width: size, height: size, borderRadius: size * 0.34, backgroundColor: `${color}18`, alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name={ui.icon as any} size={size * 0.55} color={color} /></View>;
 }
 export function Row({ left, title, sub, sub2, right, onPress, last }: any) {
   const s = useS();
@@ -1057,8 +1060,12 @@ export function ActionRow({ a }: any) {
 /* ---------- header ---------- */
 export function Header() {
   const app = useApp(), s = useS(), t = useTheme(), b = app.biz;
-  const badge = (n: number) => n > 0 ? <View style={{ position: 'absolute', top: -5, right: -5, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: t.blue, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Text style={{ color: '#fff', fontSize: 10, fontWeight: '800' }}>{n}</Text></View> : null;
-  const btn = (icon: string, n: number, onPress: () => void, label: string) => <Pressable accessibilityLabel={label} onPress={onPress} style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: t.chip, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={21} />{badge(n)}</Pressable>;
+  const palette=usePaletteDocument(), mode=app.dark?'dark':'light';
+  const currentMeta=app.meta.paletteBusinessId===b.id ? app.meta : null;
+  const notice=aggregateIndicator(palette,currentMeta?.notificationOrigins??[],mode,'notificationIndicator',t.blue);
+  const message=aggregateIndicator(palette,currentMeta?.messageOrigins??[],mode,'messageIndicator',t.blue);
+  const badge = (n: number, color: string) => n > 0 ? <View style={{ position: 'absolute', top: -5, right: -5, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: color, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Text style={{ color: contrastInk(color), fontSize: 10, fontWeight: '800' }}>{n}</Text></View> : null;
+  const btn = (icon: string, n: number, onPress: () => void, label: string, color: string) => <Pressable accessibilityLabel={label} onPress={onPress} style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: t.chip, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={21} />{badge(n,color)}</Pressable>;
   return (
     <View style={[s.row, { gap: 11 }]}>
       <Avatar text={initials(app.name || app.email)} size={44} radius={15} onPress={() => app.sheet('profile')} />
@@ -1070,8 +1077,8 @@ export function Header() {
           <Icon name="chevron-down" size={15} color={t.mute} />
         </Pressable>
       </View>
-      {btn('bell-outline', app.meta.unreadN, () => app.go('notifications'), 'Notifications')}
-      {btn('chat-outline', app.meta.unreadM, () => app.go('messages'), 'Messages')}
+      {btn('bell-outline', app.meta.unreadN, () => app.go('notifications'), 'Notifications',notice)}
+      {btn('chat-outline', app.meta.unreadM, () => app.go('messages'), 'Messages',message)}
     </View>
   );
 }

@@ -16,6 +16,6 @@ home="// Generated from the approved consumer homepage. Run sync-konsoliss-previ
 put('konsolissHomeScreen.tsx',home);
 for(const name of ['KonsolissContent.tsx','cms/catalog.ts','cms/model.ts','konsolissNumbers.ts','konsolissLoadModel.ts','konsolissOccupancyModel.ts','konsolissPreviewScenarios.ts','useKonsolissPreviewController.ts'])put(name,source(name));
 put('ThinMenuIcon.tsx',fs.readFileSync(path.join(root,'src/shared/quickMenu/ThinMenuIcon.tsx')));
-put('KonsolissQuickMenuView.tsx',source('KonsolissQuickMenuView.tsx').replace("'../../shared/quickMenu/ThinMenuIcon'","'./ThinMenuIcon'").replace('{Modal,','{').replace(',Modal,',',').replace("import React,", "import {Modal} from './PreviewModal';\nimport React,"));
+put('KonsolissQuickMenuView.tsx',source('KonsolissQuickMenuView.tsx').replace("'../../shared/featurePalette/contract'","'../../../featurePalette/featurePalette/contract'").replace("'../../shared/featurePalette/UnreadDot'","'../../../featurePalette/featurePalette/UnreadDot'").replace("'../../shared/quickMenu/ThinMenuIcon'","'./ThinMenuIcon'").replace('{Modal,','{').replace(',Modal,',',').replace("import React,", "import {Modal} from './PreviewModal';\nimport React,"));
 put('source-manifest.json',JSON.stringify({generator:'sync-konsoliss-preview.cjs',sources:hashes,generated},null,2)+'\n');
 if(failed)process.exitCode=1;else console.log(check?'PASS: Konsoliss preview matches consumer sources and assets':'Synchronized Konsoliss homepage preview');

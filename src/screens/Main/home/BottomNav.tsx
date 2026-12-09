@@ -1,49 +1,102 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Image, Pressable, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Image, Pressable, Text, View, useColorScheme } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { supabase } from '../../../lib/supabase';
 import { useHome } from './HomeContentContext';
 import { BASE, MAGENTA } from './homeConstants';
+import {aggregateIndicator, contrastInk, featureOrigin, originIndicator, originColors, additionalOriginColors, type Feature} from '../../../shared/featurePalette/contract';
+import {usePaletteDocument} from '../../../shared/featurePalette/useFeaturePalette';
+import {UnreadDot, useReducedMotion} from '../../../shared/featurePalette/UnreadDot';
 import { s } from './homeStyles';
 
-const WANTISS_LOGO=BASE+'WantisslogoOuterless.PNG',NAV_MUTED='#9A96A3',NOTIFICATION_FEATURE_COLORS:Record<string,string>={wallet:'#81C56C',flyz:'#4A67B0',goodies:'#FD802E','pumping goodies':'#FD802E',frenzies:'#B3DF4B',konsoliss:'#DDB52B',woulib:'#FEC509'};
+const WANTISS_LOGO=BASE+'WantisslogoOuterless.PNG',NAV_MUTED='#9A96A3';
 
 function NavLabel({children,style}:{children:string;style?:object}){return <Text style={[s.navLabel,style]}>{children}
     </Text>}
 
-function MessageBadge({count}:{count:number}){if(count<=0)return null;
+function MessageBadge({count,color}:{count:number;color?:string}){if(count<=0)return null;
   const label=count>99?'99+':String(count);
-  return <View style={s.messageBadge}>
-    <Text style={s.messageBadgeText}>{label}
+  return <View style={[s.messageBadge,color?{backgroundColor:color}:null]}>
+    <Text style={[s.messageBadgeText,color?{color:contrastInk(color)}:null]}>{label}
     </Text>
     </View>}
 
 export function BottomNav({onMePress,onMessagesPress,onShowcasePress,onCartPress,previewCartCount=0}:{onMePress?:()=>void;onMessagesPress?:()=>void;onShowcasePress?:()=>void;onCartPress?:()=>void;previewCartCount?:number}){const{copy:h,images:im}=useHome();
-  const[unreadMessageCount,setUnreadMessageCount]=useState(0),[unreadFeatureColors,setUnreadFeatureColors]=useState<string[]>([]),[activeFeatureColor,setActiveFeatureColor]=useState(MAGENTA),notificationPulse=useRef(new Animated.Value(1)).current;
-  useEffect(()=>{let channel:ReturnType<typeof supabase.channel>|undefined,alive=true;
-  const load=async()=>{const{data:{user}}=await supabase.auth.getUser();
-  if(!alive||!user){setUnreadFeatureColors([]);
-  return}const{data:conversations}=await supabase.from('conversations').select('id').contains('participant_ids',[user.id]);
-  if(conversations?.length){const{count}=await supabase.from('messages').select('id',{count:'exact',head:true}).in('conversation_id',conversations.map((c:any)=>c.id)).is('read_at',null).neq('sender_id',user.id);
-  if(alive)setUnreadMessageCount(count||0)}
-  else if(alive)setUnreadMessageCount(0);
-  const{data,error}=await supabase.from('notifications').select('feature_name').eq('user_id',user.id).eq('read',false);
-  if(error)return;
-  const colors=Array.from(new Set((data||[]).map((n:any)=>NOTIFICATION_FEATURE_COLORS[String(n.feature_name||'').toLowerCase()]||MAGENTA)));
-  if(alive)setUnreadFeatureColors(colors)};
-  void load();
-  channel=supabase.channel('home-nav-notifications').on('postgres_changes',{event:'*',schema:'public',table:'notifications'},()=>{void load()}).on('postgres_changes',{event:'*',schema:'public',table:'messages'},()=>{void load()}).on('postgres_changes',{event:'*',schema:'public',table:'conversations'},()=>{void load()}).subscribe();
-  return()=>{alive=false;
-  if(channel)void supabase.removeChannel(channel)}},[]);
-  useEffect(()=>{if(!unreadFeatureColors.length){setActiveFeatureColor(MAGENTA);
-  notificationPulse.setValue(1);
-  return}let i=0;
-  setActiveFeatureColor(unreadFeatureColors[0]);
-  const timer=setInterval(()=>{i=(i+1)%unreadFeatureColors.length;
-  setActiveFeatureColor(unreadFeatureColors[i])},850);
-  const pulse=Animated.loop(Animated.sequence([Animated.timing(notificationPulse,{toValue:.25,duration:420,useNativeDriver:true}),Animated.timing(notificationPulse,{toValue:1,duration:420,useNativeDriver:true})]));pulse.start();
-  return()=>{clearInterval(timer);pulse.stop();
-  notificationPulse.setValue(1)}},[unreadFeatureColors,notificationPulse]);
+  const [messages,setMessages]=useState<{count:number;origins:(Feature|undefined)[]}>({count:0,origins:[]});
+  const [notices,setNotices]=useState<(Feature|undefined)[]>([]);
+  const [noticeIndex,setNoticeIndex]=useState(0);
+  const palette=usePaletteDocument(), mode=useColorScheme()==='dark'?'dark':'light';
+  const reducedMotion=useReducedMotion();
+  useEffect(()=>{
+    let alive=true;
+    let revision=0;
+    let account:string|null=null;
+    let authReload:ReturnType<typeof setTimeout>|undefined;
+    const load=async()=>{
+      const request=++revision;
+      const {data:{user}}=await supabase.auth.getUser();
+      if(!alive||request!==revision)return;
+      const owner=user?.id??null;
+      if(owner!==account){account=owner;setMessages({count:0,origins:[]});setNotices([]);}
+      if(!user)return;
+      const [conversations,notifications]=await Promise.all([
+        supabase.from('conversations').select('id,feature').contains('participant_ids',[user.id]),
+        supabase.from('notifications').select('feature_name').eq('user_id',user.id).eq('read',false),
+      ]);
+      if(!alive||request!==revision)return;
+      if(!notifications.error)setNotices(previous=>{
+        const next=[...new Set(notifications.data.map(row=>featureOrigin(row.feature_name)))];
+        return previous.length===next.length&&previous.every((id,index)=>id===next[index])?previous:next;
+      });
+      if(conversations.error)return;
+      const groups=new Map<Feature|undefined,string[]>();
+      for(const row of conversations.data){
+        const origin=featureOrigin(row.feature);
+        const ids=groups.get(origin)??[];
+        ids.push(row.id);
+        groups.set(origin,ids);
+      }
+      const counts=await Promise.all([...groups].map(async ([origin,ids])=>{
+        const result=await supabase.from('messages').select('id',{count:'exact',head:true})
+          .in('conversation_id',ids).is('read_at',null).neq('sender_id',user.id);
+        return {origin,count:result.count,error:result.error};
+      }));
+      if(alive&&request===revision&&!counts.some(row=>row.error||row.count===null)){
+        setMessages({count:counts.reduce((sum,row)=>sum+(row.count??0),0),
+          origins:counts.filter(row=>(row.count??0)>0).map(row=>row.origin)});
+      }
+    };
+    void load();
+    const channel=supabase.channel('home-nav-notifications')
+      .on('postgres_changes',{event:'*',schema:'public',table:'notifications'},()=>{void load();})
+      .on('postgres_changes',{event:'*',schema:'public',table:'messages'},()=>{void load();})
+      .on('postgres_changes',{event:'*',schema:'public',table:'conversations'},()=>{void load();}).subscribe();
+    const auth=supabase.auth.onAuthStateChange((_event,session)=>{
+      const next=session?.user?.id??null;
+      if(next===account)return;
+      account=next;
+      revision++;
+      setMessages({count:0,origins:[]});
+      setNotices([]);
+      clearTimeout(authReload);
+      authReload=setTimeout(()=>{void load();},0);
+    });
+    return()=>{
+      alive=false;
+      clearTimeout(authReload);
+      auth.data.subscription.unsubscribe();
+      void supabase.removeChannel(channel);
+    };
+  },[]);
+  useEffect(()=>{
+    setNoticeIndex(0);
+    if(reducedMotion||notices.length<=1)return;
+    const timer=setInterval(()=>setNoticeIndex(i=>(i+1)%notices.length),850);
+    return()=>clearInterval(timer);
+  },[notices,reducedMotion]);
+  const notice=notices[reducedMotion?0:noticeIndex%notices.length];
+  const notificationColor=originIndicator(palette,notice,mode,'unreadNotificationDot',notice?(originColors[notice]??additionalOriginColors[notice]??MAGENTA):MAGENTA);
+  const messageColor=aggregateIndicator(palette,messages.origins,mode,'messageIndicator',MAGENTA);
   return <View style={{paddingHorizontal:14}}>
     <View style={s.nav}>
     <View style={s.homeButton}>
@@ -59,7 +112,7 @@ export function BottomNav({onMePress,onMessagesPress,onShowcasePress,onCartPress
     <Pressable onPress={onMessagesPress} style={s.navButton}>
     <View style={s.messageIconWrap}>
     <MaterialCommunityIcons name="message-text-outline" size={25} color={NAV_MUTED}/>
-    <MessageBadge count={unreadMessageCount}/>{unreadFeatureColors.length>0&&<Animated.View style={[s.notificationDot,{backgroundColor:activeFeatureColor,opacity:notificationPulse}]}/>}
+    <MessageBadge count={messages.count} color={messageColor}/>{notices.length>0&&<UnreadDot style={s.notificationDot} color={notificationColor} blink label="Unread notifications"/>}
     </View>
     <NavLabel>{h.nav_messages}
     </NavLabel>

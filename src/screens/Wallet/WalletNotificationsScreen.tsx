@@ -1,3 +1,6 @@
+import {featureOrigin, featurePalette, contrastInk, type Mode} from '../../shared/featurePalette/contract';
+import {usePaletteDocument} from '../../shared/featurePalette/useFeaturePalette';
+import {useColorScheme} from 'react-native';
 import {Icon} from '../../features/Goodies/components/Icon';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -202,6 +205,8 @@ export default function WalletNotificationsScreen({
   refreshSignal,
   showMessage,
 }: WalletNotificationsProps) {
+  const palette=usePaletteDocument();
+  const mode:Mode=useColorScheme()==='dark'?'dark':'light';
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<NotificationItem[]>([]);
@@ -448,6 +453,10 @@ export default function WalletNotificationsScreen({
     const expandable = isExpandable(n);
     const expanded = expandedId === n.id && expandable;
     const unread = !n.read;
+    const origin = featureOrigin(metaString(n.metadata, ['feature_name', 'source_feature'])) ?? 'wallet';
+    const colors = featurePalette(palette, origin, mode);
+    const tint = (unread ? colors.unreadNotificationDot : colors.notificationIndicator) ?? colors.primary;
+
 
     return (
       <View key={n.id} style={s.rowOuter}>
@@ -459,11 +468,11 @@ export default function WalletNotificationsScreen({
           ]}
         >
           <View style={s.rowTop}>
-            <View style={[s.iconCircle, { backgroundColor: unread ? C.olive : C.sageTint }]}>
+            <View style={[s.iconCircle, { backgroundColor: tint ?? (unread ? C.olive : C.sageTint) }]}>
               <MaterialCommunityIcons
                 name={iconFor(n.notificationType) as any}
                 size={19}
-                color={unread ? C.sage : C.olive}
+                color={tint ? contrastInk(tint) : unread ? C.sage : C.olive}
               />
             </View>
 

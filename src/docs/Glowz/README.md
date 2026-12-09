@@ -35,3 +35,7 @@ Typography uses `styles/typography.ts`; font files are not included. Load your s
 
 ## Backend needed for production
 Availability, bookings, payments/deposits, promo validation, chat, notifications, reviews, reports, profile and image upload are all local sample logic.
+
+## Feature color palette
+
+Tiss Admin can publish the feature’s supported message, notification and Quick Menu colors through the shared CMS. Existing styles provide the defaults. The [design and component registers](../../../README_PRODUCTION_READINESS.md#addendum-01--feature-color-palette) list the applicable surfaces.
