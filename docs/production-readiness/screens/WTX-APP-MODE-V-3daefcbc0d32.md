@@ -12,4 +12,8 @@ The Consumer host chooses Business Space after real Auth identifies the account,
 
 The source census records 22 stack keys and five dock controls. A dock control and a nested page may lead to the same renderer. In particular, Goodies Listings and the Goodies product shortcut must be reconciled before counting distinct pages. [Stack dispatch](../../../src/screens/businessSpace/BusinessSpaceScreen.tsx#L187) · [Dock](../../../src/screens/businessSpace/BusinessSpaceScreen.tsx#L273)
 
-The existing control tests execute the actual dispatcher for every registered key and reject missing and inherited keys. The Goodies API harness checks server-side customer, merchant, staff, and courier scope using real local Auth and PostgreSQL. Signed-in Business Space rendering, no-membership setup, hardware back, the notification-origin transitions and vendor screen acceptance are open.
+The existing control tests execute the actual dispatcher for every registered key and reject missing and inherited keys. The Goodies API harness checks server-side customer, merchant, staff, and courier scope using real local Auth and PostgreSQL.
+
+The exported workspace triggered `create_business` before the authenticated membership response at `23c98c9c`. The gate now requires a membership result before starting first-workspace setup. Chromium verified five cases at 390×852 using synthetic Auth and PostgREST responses. Membership failure led to the existing retry view without creation, retry reached the owned workspace, Features opened and closed back to the workspace, and a confirmed-empty response triggered one creation request and membership read-back. [Runtime reconciliation](../RUNTIME_RECONCILIATION.json)
+
+These checks verify rendering and client requests. Real local Auth and database verification of the creation and retry paths, native back and gestures, notification-origin transitions and the remaining vendor screens are open.

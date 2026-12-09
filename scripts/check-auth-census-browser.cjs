@@ -6,6 +6,29 @@ const {chromium} = require('playwright');
 
 const root = fs.realpathSync(process.argv[2]);
 const output = process.argv[3];
+const emptyMembership = process.argv.includes('--empty-membership');
+const businessSpace = emptyMembership || process.argv.includes('--business-space');
+const merchant = {
+  id: '10000000-0000-4000-8000-000000000001',
+  email: 'merchant@example.test',
+  app_metadata: {provider:'email'},
+  user_metadata: {full_name:'QA Owner'},
+  aud:'authenticated',
+  role:'authenticated',
+  created_at:'2026-01-01T00:00:00Z',
+};
+const business = {
+  id:'10000000-0000-4000-8000-000000000002',
+  vendor_id:merchant.id,
+  name:'QA Owned Workspace',
+  verification:'verified',
+  payout_ready:false,
+  is_live:false,
+  created_at:merchant.created_at,
+};
+const json = (route, value, status = 200) => route.fulfill({status, json:value});
+let membershipReads = 0;
+let creationRequests = 0;
 const types = {'.js':'application/javascript','.html':'text/html','.css':'text/css','.json':'application/json',
   '.png':'image/png','.ttf':'font/ttf','.woff2':'font/woff2'};
 const server = http.createServer((request, response) => {
@@ -35,7 +58,44 @@ async function walk() {
     const request = route.request();
     const url = new URL(request.url());
     if (url.origin === origin || url.protocol === 'data:') return route.continue();
-    if (request.method() === 'POST' && url.hostname === 'ycbirmgppwavorwudlrv.supabase.co') {
+    if (url.hostname !== 'ycbirmgppwavorwudlrv.supabase.co') return route.abort();
+    if (businessSpace) {
+      requests.push(url.pathname);
+      const method = request.method();
+      if (method === 'POST' && url.pathname === '/auth/v1/token') {
+        assert.equal(request.postDataJSON().email, merchant.email);
+        return json(route, {access_token:'synthetic-browser-token',refresh_token:'synthetic-refresh-token',expires_in:3600,token_type:'bearer',user:merchant});
+      }
+      if (method === 'GET' && url.pathname === '/auth/v1/user') return json(route, merchant);
+      if (method === 'POST' && url.pathname === '/rest/v1/rpc/get_my_account_modes') {
+        return json(route, {buyer:false,business:true});
+      }
+      if (method === 'GET' && url.pathname === '/rest/v1/business_members') {
+        membershipReads++;
+        assert.equal(url.searchParams.get('user_id'), 'eq.' + merchant.id);
+        if (emptyMembership && membershipReads === 1) return json(route, []);
+        if (membershipReads === 1) return json(route, {message:'Workspace membership is temporarily unavailable.'}, 403);
+        return json(route, [{role:'owner',businesses:business}]);
+      }
+      if (emptyMembership && method === 'POST' && url.pathname === '/rest/v1/rpc/create_business') {
+        assert.equal(membershipReads, 1, 'Creation must follow the confirmed empty membership response');
+        creationRequests++;
+        assert.equal(request.postDataJSON().p_name, 'QA Owner');
+        return json(route, business.id);
+      }
+      if (method === 'GET' && url.pathname === '/rest/v1/profiles') return json(route, [{full_name:'QA Owner'}]);
+      if (method === 'GET' && url.pathname === '/rest/v1/notifications') {
+        return route.fulfill({status:200,json:[],headers:{'content-range':'*/0'}});
+      }
+      if (method === 'GET' && ['/rest/v1/goodies_courier_roster','/rest/v1/business_features','/rest/v1/conversations','/rest/v1/listings','/rest/v1/payout_methods','/rest/v1/payout_rules','/rest/v1/goodies_products','/rest/v1/goodies_builder_configs','/rest/v1/feature_orders'].includes(url.pathname)) {
+        return json(route, []);
+      }
+      if (method === 'HEAD' && ['/rest/v1/listings','/rest/v1/notifications','/rest/v1/goodies_orders'].includes(url.pathname)) {
+        return route.fulfill({status:200,headers:{'content-range':'*/0'}});
+      }
+      return route.abort();
+    }
+    if (request.method() === 'POST') {
       if (url.pathname === '/auth/v1/recover') {
         requests.push(url.pathname);
         return route.fulfill({status:200, json:{}});
@@ -64,6 +124,42 @@ async function walk() {
   try {
     await page.goto(origin, {waitUntil:'domcontentloaded'});
     await button('Sign in').waitFor({timeout:45000});
+    if (businessSpace) {
+      await button('B&P 2P').tap();
+      await email.fill(merchant.email);
+      await password.fill('synthetic-password');
+      await button('Sign in').tap();
+      if (emptyMembership) {
+        await text(business.name).waitFor();
+        assert.equal(membershipReads, 2);
+        assert.equal(creationRequests, 1);
+        assert.deepEqual(pageErrors, []);
+        await record('confirmed-empty-workspace-created');
+        return;
+      }
+      await text("Couldn't load this").waitFor();
+      assert.equal(membershipReads, 1);
+      assert.ok(!requests.includes('/rest/v1/rpc/create_business'), 'Membership error must never trigger workspace creation');
+      assert.equal(await button('Overview').count(), 0);
+      await record('membership-error');
+      await button('Retry').tap();
+      await text(business.name).waitFor();
+      for (const label of ['Overview','Features','Orders','Listings','Payouts']) await button(label).waitFor();
+      await record('owned-workspace-after-retry');
+      await button('Features').tap();
+      const close = page.getByLabel('Close', {exact:true});
+      await close.waitFor();
+      await record('features-panel');
+      await close.tap();
+      await close.waitFor({state:'hidden'});
+      await text(business.name).waitFor();
+      await record('return-to-workspace');
+      assert.equal(membershipReads, 2);
+      assert.ok(requests.includes('/rest/v1/rpc/get_my_account_modes'));
+      assert.ok(!requests.includes('/rest/v1/rpc/create_business'));
+      assert.deepEqual(pageErrors, []);
+      return;
+    }
     assert.equal(await button('Buyer').getAttribute('aria-pressed'), 'true');
     await record('buyer-sign-in');
     await button('Sign in').tap();
@@ -121,7 +217,7 @@ async function walk() {
 }
 
 walk().then(() => {
-  console.log(`PASS: ${cases.length} rendered consumer Auth states with isolated responses.`);
+  console.log(`PASS: ${cases.length} rendered ${businessSpace ? 'Business Space' : 'consumer Auth'} cases with isolated responses.`);
 }).catch(error => {
   console.error(error);
   process.exitCode = 1;

@@ -4,6 +4,15 @@
   "evidenceBundle": "wantiss-wp02-runtime-evidence.zip",
   "surfaces": [
     {
+      "candidateId": "WTX-APP-MODE-V-3daefcbc0d32",
+      "kind": "PAGE",
+      "route": "vendor",
+      "observedCases": ["membership-error", "owned-workspace-after-retry", "features-panel", "return-to-workspace", "confirmed-empty-workspace-created"],
+      "evidence": "WP02_BUSINESS_SPACE_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md"
+    },
+    {
       "candidateId": "WTX-CONSUMER-AUTH-C-b7afa87d5047",
       "kind": "PAGE",
       "route": "auth",

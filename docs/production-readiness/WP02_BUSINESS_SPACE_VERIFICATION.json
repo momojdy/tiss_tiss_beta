@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "consumerBase": "23c98c9cf15eed3d51dc25dc2e238a89fccffa56",
+  "adminBase": "5e339672d4b49aeed4730e0a2cd72a758c15fd8f",
+  "scope": "Expo web export in Chromium at 390 x 852 with intercepted synthetic Auth and PostgREST responses. All external requests blocked.",
+  "before": {
+    "failedAssertion": "Membership error must never trigger workspace creation",
+    "creationRequests": 1
+  },
+  "after": {
+    "wp02-business-space": {
+      "passed": [
+        "membership-error",
+        "owned-workspace-after-retry",
+        "features-panel",
+        "return-to-workspace"
+      ],
+      "pageErrors": 0,
+      "creationRequests": 0,
+      "screenshots": {
+        "membership-error.png": "8222c04fa7561a92f0ca2ec7bc7c4e6d6c4603c734ee4051c1d0a366be8ab30a",
+        "owned-workspace-after-retry.png": "654d335e78d0c00dc00f292d438e8cb0c779b4a588fce23d76e69c19c7cf01cc",
+        "features-panel.png": "f8e5418c5b10fb5a3913fc2e4e4a04ff092dd8195bca1227945c28651712839b",
+        "return-to-workspace.png": "654d335e78d0c00dc00f292d438e8cb0c779b4a588fce23d76e69c19c7cf01cc"
+      }
+    },
+    "wp02-membership-empty": {
+      "passed": [
+        "confirmed-empty-workspace-created"
+      ],
+      "pageErrors": 0,
+      "creationRequests": 1,
+      "screenshots": {
+        "confirmed-empty-workspace-created.png": "654d335e78d0c00dc00f292d438e8cb0c779b4a588fce23d76e69c19c7cf01cc"
+      }
+    },
+    "wp02-auth-regression": {
+      "passed": [
+        "buyer-sign-in",
+        "buyer-sign-in-invalid",
+        "buyer-sign-in-rejected",
+        "buyer-registration",
+        "business-registration-identity",
+        "business-registration-credentials",
+        "business-sign-in",
+        "forgot-password",
+        "forgot-password-acknowledgement",
+        "forgot-password-return"
+      ],
+      "pageErrors": 0,
+      "creationRequests": 0,
+      "screenshots": {
+        "buyer-sign-in.png": "8fe5dd94cad1c5bb32e8ad0d161cb90105a324964d550e2a4c0a7ec41f9c8f30",
+        "buyer-sign-in-invalid.png": "ad61837ae9590230c7d0e3e43a06594524237a6beec7cd71ec75cd143fd5a07f",
+        "buyer-sign-in-rejected.png": "cc5837abc50d9b4c59d0497a8eb00c7b108de46c48634ebc4a98207d634adcae",
+        "buyer-registration.png": "6996f4c1fe83e5bd6e5d12b6e6011b5333f87aa8f404c25efccaef62f507e874",
+        "business-registration-identity.png": "458233f84fb6eb0ae9ad0ced7907e01f3465a4cbfca20e228e8d40e5f958b735",
+        "business-registration-credentials.png": "30468aeabde2d2e276751282457c28a9c12131631f0b9f04f2b349843028b504",
+        "business-sign-in.png": "8683bfeecd391cd47eba93c9b99672aaf345c776708aa9a47c412f98b2624e15",
+        "forgot-password.png": "8546cdaa88a8588dbef89f93661319d119273191053ebcce335d8f26c26de5cb",
+        "forgot-password-acknowledgement.png": "e9d8470f0c0e3573f7407f041f0b9ec4bc1fb187dd4b5a44fcc2f5bc1ff843d5",
+        "forgot-password-return.png": "b8283a1170a52e50398cb983f418ceed0c9af6d482eed1e0d9ec79bbac051eb6"
+      }
+    }
+  },
+  "workspaceArtifactRoot": "/workspace/.tiss-cloud"
+}

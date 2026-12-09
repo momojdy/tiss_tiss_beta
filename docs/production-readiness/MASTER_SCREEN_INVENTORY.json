@@ -3,13 +3,13 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "726a5c1ac69e4982607d80d2276f7ef3cfd2c24e44f7583fd6cc8aca98c51c35",
-    "admin": "307fc34a2132a5cb2da69e47294aa1c2ba637dea797ffd6418be8aabcc34764d"
+    "consumer": "d69d06f69bb9aa1334a0977db79d9d4dfe2ab18ce86da50a176243a4357caf91",
+    "admin": "ff6ddc379bf6269ff3500710eef950c459a530b6ae6e3348319c20babebdd066"
   },
   "summaries": {
     "consumer": {
       "consumer/shared": {
-        "files": 146,
+        "files": 147,
         "jsx": 31,
         "dispatch": 0,
         "overlay": 1,
@@ -353,7 +353,7 @@
     },
     "admin": {
       "admin/admin-shell": {
-        "files": 104,
+        "files": 105,
         "jsx": 45,
         "dispatch": 0,
         "overlay": 1,

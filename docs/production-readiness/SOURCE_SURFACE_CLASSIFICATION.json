@@ -3,8 +3,8 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "726a5c1ac69e4982607d80d2276f7ef3cfd2c24e44f7583fd6cc8aca98c51c35",
-    "admin": "307fc34a2132a5cb2da69e47294aa1c2ba637dea797ffd6418be8aabcc34764d"
+    "consumer": "d69d06f69bb9aa1334a0977db79d9d4dfe2ab18ce86da50a176243a4357caf91",
+    "admin": "ff6ddc379bf6269ff3500710eef950c459a530b6ae6e3348319c20babebdd066"
   },
   "columns": [
     "repo",
@@ -301,6 +301,7 @@
     ["consumer","src/lib/prezo/navigation.ts","consumer","prezo","non-jsx","entry-import-chain"],
     ["consumer","src/lib/prezo/orderRules.ts","consumer","prezo","non-jsx","entry-import-chain"],
     ["consumer","src/lib/prezo/useLayoutMode.ts","consumer","prezo","non-jsx","entry-import-chain"],
+    ["consumer","src/lib/sentry.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/lib/supabase.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/lib/useChannelContent.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/lib/useGoodiesDiscovery.ts","consumer","shared","non-jsx","entry-import-chain"],
@@ -993,6 +994,7 @@
     ["admin","src/features/admin/ui/Overlay.tsx","admin","admin-shell","requires-surface-classification","entry-import-chain"],
     ["admin","src/features/admin/ui/Toast.tsx","admin","admin-shell","requires-surface-classification","entry-import-chain"],
     ["admin","src/features/admin/ui/Txt.tsx","admin","admin-shell","requires-surface-classification","entry-import-chain"],
-    ["admin","src/features/admin/ui/index.ts","admin","admin-shell","non-jsx","needs-import-trace"]
+    ["admin","src/features/admin/ui/index.ts","admin","admin-shell","non-jsx","needs-import-trace"],
+    ["admin","src/lib/sentry.ts","admin","admin-shell","non-jsx","entry-import-chain"]
   ]
 }

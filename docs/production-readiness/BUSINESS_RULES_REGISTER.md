@@ -18,4 +18,30 @@ The first trace indexes rules that constrain the census and subsequent testing. 
 | WTX-RULE-SERVICE | Services uses its scoped Messages tab and the main shared inbox through the universal Quick Menu. | Founder master prompt section 03, [Services original homepage correction](../homepage/PHASE_4_24_ORIGINAL_FEATURE_HOMES.md). WP-30 checks actual scoped and shared navigation. |
 | WTX-RULE-VENDOR | The same authorized source record is shared across Consumer, Business Space and Admin as applicable. Content editing cannot substitute for operational records or grants. | Founder master prompt sections 04 and 07. WP-04/08 maps ownership, data readers and authoring commands. |
 
-The master programme also names vertical restrictions and policies in work packages 19–32. Their feature-specific source traces, later founder corrections, and original reference evidence are still to be reconciled. An original recording or investor-pitch attachment was not present in the current programme attachment set. The recorded design specs above remain the available written evidence.
+## Requirements for the Business Space census
+
+| Rule | Source and verification boundary |
+| --- | --- |
+| WTX-RULE-ACCOUNT-MODE | The signed-in account must have the requested Buyer or B&P 2P mode. Approved courier dispatch has its own roster check. Business Space reads the user's memberships before rendering an owned workspace. The authorised no-membership setup is a separate path. Trace the denied, membership-error, retry and workspace states in WP-02. Verify server-side scope and any creation in isolated tests. [Account modes migration](../../supabase/migrations/20261010104513_separate_account_modes.sql) · [Main dispatch](../../App.tsx) · [Business Space gate](../../src/screens/businessSpace/BusinessSpaceScreen.tsx) |
+| WTX-RULE-ENTRY-PRECEDENCE | The original-home correction supersedes earlier development-only or restricted-shell entry text in the affected feature READMEs. Preserve each feature's existing operational restrictions while auditing its reachable original home. [Original-home correction](../homepage/PHASE_4_24_ORIGINAL_FEATURE_HOMES.md) |
+
+## Feature requirements and policy follow-ups
+
+| Package | Source baseline | Requirement to resolve in the owning package |
+| --- | --- | --- |
+| WP-19 Goodies | [Goodies specification](../../src/features/Goodies/README.md) | Trace each enabled ordering, scheduling, settlement and role path under its current source gate. Keep the closed pilot closed. |
+| WP-20 Stayz | [Stayz route and booking entry](../../src/screens/Stayz/stayzRootNavigator.tsx) | Trace cancellation and host payout to an approved rule before enabling either. |
+| WP-21 Glowz | [Module guide](../../src/docs/Glowz/README.md) | The guide lists the production backend as outstanding. Verify provider and schedule ownership and rule sources before accepting booking or rescheduling. |
+| WP-22 Gatherz | [Ticket policy implementation](../../src/lib/gatherz/rules.ts) | Trace transfer, admission and refunds to approved policy. Existing application rules are source evidence and need confirmation before release. |
+| WP-23 Prezo | [Integration guide](../../PREZO_INTEGRATION.md) | Read campaign and fallback outcomes through the repository contract. Verify current wiring and approved payment, fallback and refund terms. |
+| WP-24 Woulib | [Mounted workflow](../../src/features/woulib/WoulibFlow.tsx) | Find approved fare, dispatch and cancellation rules before enabling real operations. |
+| WP-25 Flyz | [Passenger and payment interface](../../src/screens/Flyz/FlyzPaymentScreen.tsx) | Verify authorized inventory and fares, payment/refund policy and protection of passenger data before acceptance. |
+| WP-26 Frenzies | [Streak Shield checkout](../../src/screens/Frenzies/FrenziesStreakShieldCheckoutScreen.tsx) | Verify approved reward eligibility, pricing and purchase rules before accepting financial behavior. |
+| WP-27 Konsoliss | [Decision and measurement register](../../src/screens/Konsoliss/README.md) | Preserve the distinction among reserved, assigned and measured volume. The exact warehouse overage band is marked open. |
+| WP-28 Arts & Lits | [Design and release scope](../../src/screens/ArtsLits/README.md) | Verify approved rights, royalties, entitlements and fulfillment before accepting the corresponding purchase paths. |
+| WP-29 Habita | [Founder decisions and historical pitch](../../src/screens/Habita/README.md#founder-decisions) | Confirm the four-listing subscription overlap before billing. Apply the current geographic and design rules at census time. |
+| WP-30 Services | [Agreed scope and pending decisions](../../src/screens/Services/README.md#decisions-pending) | Fee, cancellation, payout and verification rules remain decision-gated as documented. |
+| WP-31 Rideza | [Agreed rules and open checklist](../../src/screens/Rideza/README.md) | Distinguish vehicle models from fleet availability. Resolve applicable deposit, insurance, refund and fee policies before transactions. |
+| WP-32 Bidz | [Implementation and entry correction](../../src/screens/Bidz/README.md) | The sample clock is local. Bidding eligibility, funding, closing and settlement require an approved authoritative policy. |
+
+The current workspace attachment contains the master prompt. The original recordings, design HTML and investor pitch were unavailable in the attached and shared workspace files. Use the linked written checkpoints for the census and obtain a missing original only when it blocks a specific acceptance check. Feature packages still own their full source-to-action verification and decision resolution.

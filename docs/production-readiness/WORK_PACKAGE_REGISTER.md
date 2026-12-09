@@ -4,9 +4,9 @@ The package names and order follow the founder’s master prompt. The registers 
 
 | Package | Scope | Current evidence and exit gate |
 | --- | --- | --- |
-| WP-00 | Workspace and safety preflight | Paired `main` baselines, CI failures, service access and isolation boundaries recorded. Current hosted CI readback follows the source verification. [Dependencies](DEPENDENCIES_AND_BLOCKERS.md) |
-| WP-01 | Requirements and business decisions | Initial rules and decision trace recorded. Full original-reference review and feature-level rule trace remain open. [Rules](BUSINESS_RULES_REGISTER.md) · [Decisions](BUSINESS_DECISIONS_LOG.md) |
-| WP-02 | Screen, overlay and interaction census | Active. Static records for both trees and first browser traces, Admin shell and Business Space dispatch. Finish alias, role and state reconciliation for every reachable surface. [Screen inventory](MASTER_SCREEN_INVENTORY.md) · [Runtime trace](RUNTIME_RECONCILIATION.json) |
+| WP-00 | Workspace and safety preflight | Recorded. Refreshed the paired `main` and exact-revision CI baselines. [Dependencies](DEPENDENCIES_AND_BLOCKERS.md) |
+| WP-01 | Requirements and business decisions | Source and decision checkpoints recorded, including Business Space entry and vertical follow-ups. Full original-reference review and feature-level rule trace remain open. [Rules](BUSINESS_RULES_REGISTER.md) · [Decisions](BUSINESS_DECISIONS_LOG.md) |
+| WP-02 | Screen, overlay and interaction census | Active. Added Business Space membership-error, recovery and confirmed-empty browser evidence and traced the seven Admin Auth views. Finish alias, role and state reconciliation for every reachable surface. [Screen inventory](MASTER_SCREEN_INVENTORY.md) · [Runtime trace](RUNTIME_RECONCILIATION.json) |
 | WP-03 | Approved visual design baseline | App and palette design locks exist. Exact existing screenshots, original references and native parity remain open. [Design lock](DESIGN_SYSTEM_LOCK.md) |
 | WP-04 | Four-pillar dependency map | First access and entry traces exist. Complete per-feature Consumer, vendor, Admin and server dependencies. [Business Space trace](screens/WTX-APP-MODE-V-3daefcbc0d32.md) |
 | WP-05 | Supabase schema and permissions | Read-only ledger compared, selected Goodies migrations and palette SQL tested locally. Full shared schema, upgrade and permission reconciliation remain open. [Migration reconciliation](MIGRATION_AND_SCHEMA_RECONCILIATION.md) |
