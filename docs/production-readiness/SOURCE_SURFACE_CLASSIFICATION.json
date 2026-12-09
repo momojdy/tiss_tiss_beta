@@ -3,8 +3,8 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "89a5bc54b214f804e4ab148075634dc08bae1f9721b05a5d343827dc04701599",
-    "admin": "281344bd992e8c0b131a9d61b7939383a23ff201b8da96074de1b354b0835e45"
+    "consumer": "a8f83349f28f1cc205b6f22f75bb415e487e468e51e9071e5c324cbdf170125f",
+    "admin": "930c5442db594274fc34a82dd06a0efd022471739bfbc189147561cf10f84ae2"
   },
   "columns": [
     "repo",

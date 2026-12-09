@@ -73,3 +73,5 @@ The follow-up verified the original store from a merchant card and kept product 
 An owned Goodies order notification in My Activity opens Order History directly and returns to the same Notifications tab. Chromium confirmed the persisted read status and foreign notification denial against isolated PostgreSQL. [Notification route evidence](docs/production-readiness/WP02_BUYER_NOTIFICATION_ROUTE_VERIFICATION.json)
 
 The three Goodies shortcuts from Buyer Saved now return to the collection. The buyer can then return to Goodies Home and Wantiss Home. [Saved route evidence](docs/production-readiness/WP02_BUYER_SAVED_ROUTE_VERIFICATION.json)
+
+Standalone Notifications and Messages now expose accessible Back buttons. The isolated conversation run verified the participant's message, foreign denial and the return through Messages to its originating Notifications tab. [Conversation route evidence](docs/production-readiness/WP02_BUYER_NOTIFICATION_ROUTE_VERIFICATION.json)

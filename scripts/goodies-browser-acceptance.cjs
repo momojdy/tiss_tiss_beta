@@ -403,6 +403,83 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    await opened(carousel);
    evidence.screens.push({name:'Buyer Saved return',classification:'PASS',verified:['Goodies menu to Buyer Saved','stores, items and offers','return to collection and source']});
   });
+  await scenario('Goodies standalone Notifications restores its origin after Order History',async()=>{
+   const carousel=selector('home-category-carousel');
+   const title='Synthetic Buyer order notification';
+   await settleCarousel(false);
+   await press('Goodies',carousel);
+   await closed(carousel);
+   await press('Open Goodies quick menu');
+   await press('Notifications');
+   await wait(async()=>(await text()).includes(title)&&!(await text()).includes('My Activity'),'Standalone Notifications did not open from Goodies');
+   await press(title);
+   await wait(async()=>(await text()).includes('Your orders'),'Standalone notification did not open Order History');
+   await press('Back');
+   await wait(async()=>(await text()).includes(title)&&!(await text()).includes('My Activity'),'History did not restore standalone Notifications');
+   await captureEntry('Buyer standalone notifications');
+   await press('Back');
+   await wait(async()=>(await text()).includes('Groceries'),'Standalone Notifications did not return to Goodies');
+   await press('Back');
+   await opened(carousel);
+   evidence.screens.push({name:'Buyer standalone Notifications',classification:'PASS',verified:['Goodies entry','Order History','standalone Notifications and Goodies return']});
+  });
+  await scenario('Buyer notification opens only its conversation and restores the originating tab',async()=>{
+   const {customer,otherCustomer,vendor}=actors;
+   const ownedTitle='Synthetic Buyer conversation';
+   const foreignTitle='Synthetic foreign conversation';
+   const noticeTitle='Synthetic conversation notification';
+   const body='Synthetic Buyer message from the isolated test';
+   const owned=pg(`insert into public.conversations(title, participant_ids, feature)
+     values ('${ownedTitle}', array['${customer.id}'::uuid,'${vendor.id}'::uuid], 'general') returning id`);
+   const foreign=pg(`insert into public.conversations(title, participant_ids, feature)
+     values ('${foreignTitle}', array['${otherCustomer.id}'::uuid,'${vendor.id}'::uuid], 'general') returning id`);
+   // The checked-in migrations omit this RPC. Keep the route fixture read-only
+   // and let PostgreSQL apply participant policies to both reply shapes.
+   pg(`alter table public.conversations enable row level security;
+       alter table public.messages enable row level security;
+       grant select on public.conversations, public.messages to authenticated;
+       create policy local_census_conversation_member on public.conversations for select to authenticated using (auth.uid() = any(participant_ids));
+       create policy local_census_message_member on public.messages for select to authenticated using (exists (select 1 from public.conversations c where c.id = conversation_id));
+       create function public.wantiss_secure_messages(p_conversation_id uuid) returns setof public.messages
+       language sql stable security invoker set search_path = '' as $fn$
+       select * from public.messages where conversation_id = p_conversation_id order by created_at
+       $fn$;
+       revoke execute on function public.wantiss_secure_messages(uuid) from public, anon;
+       grant execute on function public.wantiss_secure_messages(uuid) to authenticated;
+       insert into public.messages(conversation_id,sender_id,body,read_at) values
+         ('${owned}','${vendor.id}','${body}',now()), ('${foreign}','${vendor.id}','Synthetic foreign message',now());
+       insert into public.notifications(user_id,title,read,feature_name,notification_type,destination,metadata) values
+         ('${customer.id}','${noticeTitle}',true,'general','general','messages',jsonb_build_object('conversation_id','${owned}'));
+       notify pgrst,'reload schema';`);
+   let messages;
+   for(let attempt=0;attempt<40;attempt++){
+    messages=await customer.sdk.rpc('wantiss_secure_messages',{p_conversation_id:owned});
+    if(!messages.error)break;
+    await delay(100);
+   }
+   assert.equal(messages.error,null);
+   assert.deepEqual(messages.data.map(item=>item.body),[body]);
+   const foreignMessages=await otherCustomer.sdk.rpc('wantiss_secure_messages',{p_conversation_id:owned});
+   assert.equal(foreignMessages.error,null);
+   assert.deepEqual(foreignMessages.data,[]);
+   await press('Messages');
+   await wait(async()=>(await text()).includes('My Activity'),'My Activity did not open for the conversation check');
+   await wait(async()=>(await text()).includes(ownedTitle),'Owned conversation row did not load');
+   assert.ok(!(await text()).includes(foreignTitle));
+   const notificationTab=await evaluate(`Array.from(document.querySelectorAll('[role="tab"]')).map(tab=>tab.innerText.trim()).find(label=>label.startsWith('Notifications'))`);
+   assert.ok(notificationTab);
+   await press(notificationTab);
+   await press(noticeTitle);
+   await wait(async()=>(await text()).includes(body)&&!(await text()).includes('Synthetic foreign message'),'The notification did not open its conversation');
+   await captureEntry('Buyer conversation notification');
+   await press('Go back');
+   await wait(async()=>(await text()).includes(ownedTitle)&&!(await text()).includes('My Activity'),'Conversation did not return to the standalone Messages list');
+   await press('Back');
+   await wait(async()=>(await text()).includes('My Activity')&&(await text()).includes(noticeTitle),'Messages did not restore the Notifications tab');
+   await press('Back');
+   await opened(selector('home-category-carousel'));
+   evidence.screens.push({name:'Buyer notification conversation',classification:'PASS',verified:['own conversation body','foreign membership denied','Messages list and originating tab return']});
+  });
   evidence.classification='PASS';
  }catch(error){evidence.classification='FAIL';console.error(redact(JSON.stringify({failedBackendRequests:evidence.failedBackendRequests,browserErrors:evidence.browserErrors.slice(-12)})));throw error;}finally{
   if(connection?.readyState===WebSocket.OPEN)await Promise.race([cdp('Browser.close',{},null).catch(()=>{}),delay(1500)]);for(const p of pending.values())p.reject(Error('Browser acceptance ended'));pending.clear();connection?.close();

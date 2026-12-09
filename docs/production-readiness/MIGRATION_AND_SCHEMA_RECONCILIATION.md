@@ -22,3 +22,7 @@ The source baselines are recorded in the [preflight register](DEPENDENCIES_AND_B
 The WP-02 focused run uses the later hardening migration's membership SELECT policy, which matches the tracked [schema capture](../../supabase/functions/goodies-tests/fixtures/goodies-core.sql). The fixture applies the tracked account-mode, workspace creation and projection definitions on a fresh local database, alongside the minimal profile and Auth prerequisites. [Run manifest](WP02_BUSINESS_SPACE_BACKEND_VERIFICATION.json)
 
 The initial compatibility replay stopped at the historical single-dollar quote delimiters on `handle_new_user`. With that superseded function omitted, combining the old owner-management policy with the later hardening policies produced PostgreSQL `42P17` policy recursion on `businesses`. The successful scoped run uses the later read policies and the compatibility migration's table and creation-function definitions. The broad migration chain and current hosted schema still require separate reconciliation under WP-05.
+
+## Buyer conversation RPC
+
+The Buyer Messages screen calls `wantiss_secure_messages(uuid)`. Its definition was absent from the tracked SQL checked for WP-02. The Browser route test substitutes a read-only function and applies participant policies in disposable PostgreSQL. WP-05 should reconcile the canonical function, its grants, participant checks and migration provenance before certifying production messaging. [Conversation route evidence](WP02_BUYER_NOTIFICATION_ROUTE_VERIFICATION.json)

@@ -12,5 +12,27 @@
   "screenshot": {"file": "buyer-notification-return-entry.png", "sha256": "6c345d027ca1e5fc7d8068ed6997fb2544f69d61eac3b6692d3a7469f3d60f66"},
   "screenshotWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-inbox-final-cases/buyer-notification-return-entry.png",
   "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-inbox-verified-pass-transport.json",
-  "limitation": "This evidence covers the embedded Buyer notification entry. Push delivery, installed routes, and other notification destinations require their own checks."
+  "limitation": "Push delivery, installed routes, and other notification destinations require their own checks.",
+  "standaloneFollowup": {
+    "classification": "PASS",
+    "observedAt": "2026-12-09T20:05:42.397Z",
+    "case": "buyer-standalone-order-notification-return",
+    "scenariosPassed": 57,
+    "baseline": "Order History restored standalone Notifications, but its Back control had no accessible name.",
+    "observed": ["Goodies quick menu opens standalone Notifications", "Owned alert opens Order History", "Back restores standalone Notifications", "The named Back control returns to Goodies Home", "Goodies Back restores Wantiss Home"],
+    "screenshot": {"file": "buyer-standalone-notifications-entry.png", "sha256": "2afbf5fed4f92c502ba34f591190896bfc5af12d73bf0aabc323e57251a62858"},
+    "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-standalone-verified.json"
+  },
+  "conversationFollowup": {
+    "classification": "PASS_FIXTURE_RPC",
+    "observedAt": "2026-12-09T20:09:56.211Z",
+    "case": "buyer-conversation-notification-return",
+    "scenariosPassed": 58,
+    "focusedTestsPassed": 31,
+    "baseline": "The conversation opened and returned to the standalone Messages list. The list's Back button lacked an accessible name.",
+    "observed": ["The notification opened its synthetic conversation", "Participant could read the seeded message", "Foreign account could read zero rows", "Conversation Back opened Messages", "Messages Back restored the original Notifications tab"],
+    "fixtureBoundary": "The checked-in migrations omit the secure-messages RPC definition. The fixture uses a read-only SQL function with PostgreSQL participant RLS to return synthetic messages.",
+    "screenshot": {"file": "buyer-conversation-notification-entry.png", "sha256": "e1f930a2adc621a40098da4ef1c44ced8fa99552a652850d75465e2624c9bf41"},
+    "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-conversation-verified-final.json"
+  }
 }
