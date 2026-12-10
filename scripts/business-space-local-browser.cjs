@@ -11,6 +11,8 @@ const verifyBusinessSearch = require('./business-space-local-search.cjs');
 const verifyBusinessStore = require('./business-space-local-store.cjs');
 const verifyBusinessIngredientRequests = require('./business-space-local-ingredient-requests.cjs');
 const verifyBusinessBuilders = require('./business-space-local-builders.cjs');
+const verifyBusinessWizard = require('./business-space-local-wizard.cjs');
+const verifyBusinessModeSwitch = require('./business-space-local-mode-switch.cjs');
 const verifyBusinessSwitch = require('./business-space-local-switch.cjs');
 const verifyBusinessRange = require('./business-space-local-range.cjs');
 
@@ -396,7 +398,9 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, adminRo
     await verifyBusinessStore({ actors, businesses, pg, scenario, signIn, withPage, evidence });
     await verifyBusinessIngredientRequests({ actors, businesses, pg, scenario, signIn, withPage, evidence });
     await verifyBusinessBuilders({ actors, businesses, pg, scenario, signIn, withPage, evidence });
+    await verifyBusinessWizard({ actors, businesses, pg, scenario, signIn, withPage, evidence });
     await verifyBusinessPreferences({ actors, businesses, pg, scenario, signIn, withPage, evidence });
+    await verifyBusinessModeSwitch({ actors, businesses, pg, scenario, signIn, withPage, evidence });
     await verifyBusinessSwitch({ actors, businesses, pg, scenario, signIn, withPage, evidence });
     await verifyBusinessRange({ actors, businesses, scenario, signIn, withPage, evidence });
   } finally {

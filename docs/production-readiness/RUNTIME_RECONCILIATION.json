@@ -227,6 +227,8 @@
       "evidence": "WP02_BUSINESS_SPACE_VERIFICATION.json",
       "integratedCases": ["owner-retry", "fresh-business-signup", "first-workspace-approved"],
       "integratedEvidence": "WP02_BUSINESS_SPACE_ONBOARDING_VERIFICATION.json",
+      "modeSwitchCases": ["business-only-buyer-mode-denied", "business-buyer-mode-round-trip"],
+      "modeSwitchEvidence": "WP02_BUSINESS_MODE_SWITCH_VERIFICATION.json",
       "status": "PARTIAL_WEB",
       "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md"
     },
@@ -270,6 +272,8 @@
     { "candidateId": "WTX-BUSINESS-DISPATCH-V-dfd8f65acbfb", "kind": "PAGE", "route": "goodiesStore", "status": "PARTIAL_WEB", "integratedCases": ["business-goodies-private-store-setup"], "integratedEvidence": "WP02_BUSINESS_GOODIES_STORE_VERIFICATION.json", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#goodies-store-setup" },
     { "candidateId": "WTX-BUSINESS-DISPATCH-V-377d0065d41f", "kind": "PAGE", "route": "goodiesRequests", "status": "PARTIAL_WEB", "integratedCases": ["business-goodies-owned-ingredient-request"], "integratedEvidence": "WP02_BUSINESS_GOODIES_INGREDIENT_REQUESTS_VERIFICATION.json", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#goodies-ingredient-requests" },
     { "candidateId": "WTX-BUSINESS-DISPATCH-V-b2fc1895d9ed", "kind": "PAGE", "route": "goodiesBuilder", "status": "PARTIAL_WEB", "integratedCases": ["business-goodies-builder-entry-variants"], "integratedEvidence": "WP02_BUSINESS_GOODIES_BUILDER_VERIFICATION.json", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#goodies-builder" },
+    { "candidateId": "WTX-BUSINESS-WIZARD-V-5d3910f4c80d", "kind": "OVERLAY", "route": "listing-wizard", "status": "PARTIAL_WEB", "integratedCases": ["business-gatherz-listing-empty-wizard"], "integratedEvidence": "WP02_BUSINESS_GATHERZ_WIZARD_VERIFICATION.json", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#listing-wizard" },
+    { "candidateId": "WTX-BUSINESS-LISTING-STEPS-V-a1da925cee40", "kind": "PAGE", "route": "gatherz/Event", "status": "PARTIAL_WEB", "integratedCases": ["business-gatherz-listing-empty-wizard"], "integratedEvidence": "WP02_BUSINESS_GATHERZ_WIZARD_VERIFICATION.json", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#listing-wizard" },
     {
       "candidateId": "WTX-BUSINESS-DISPATCH-V-c5200807f353",
       "kind": "PAGE",

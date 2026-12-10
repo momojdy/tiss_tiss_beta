@@ -129,3 +129,7 @@ The next paired run passed 23 checks, including the Goodies vendor ingredient re
 The Business Space listing census now records 56 feature step declarations and one shared Review body. Legacy draft and publication RPCs are tracked under WP-05. [Listing wizard](docs/production-readiness/screens/WTX-APP-MODE-V-3daefcbc0d32.md#listing-wizard)
 
 The targeted Goodies builder scenario verified both owned entries, the foreign exclusion and both Back actions. [Builder evidence](docs/production-readiness/WP02_BUSINESS_GOODIES_BUILDER_VERIFICATION.json)
+
+The Gatherz listing runtime check verified the Event step, the Next and Save draft guards and the return to Features. [Gatherz wizard evidence](docs/production-readiness/WP02_BUSINESS_GATHERZ_WIZARD_VERIFICATION.json)
+
+The paired browser run verified the Business-only account's Buyer-mode explanation, the dual-mode account's return from Buyer Settings and sign-out. [Mode switch evidence](docs/production-readiness/WP02_BUSINESS_MODE_SWITCH_VERIFICATION.json)

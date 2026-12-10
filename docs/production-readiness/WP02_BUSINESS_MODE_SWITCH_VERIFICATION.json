@@ -1,0 +1,27 @@
+{
+  "classification": "PASS",
+  "consumerBase": "d348fd62",
+  "adminSource": "ae8cc27",
+  "observedAt": "2026-12-10T13:05:17.549Z",
+  "productionContacted": false,
+  "scope": "Business Space mode checks, Buyer Settings return and sign-out in Chromium with isolated Supabase Auth and PostgreSQL.",
+  "viewport": "390×852",
+  "scenariosPassed": 27,
+  "focusedAuthTestsPassed": 26,
+  "cases": [
+    { "name": "business-only-buyer-mode-denied", "explanationVisible": true, "stayedInProfile": true, "authLogouts": 0 },
+    { "name": "business-buyer-mode-round-trip", "workspaceRestored": true, "reusedSession": true, "logoutVerified": true }
+  ],
+  "baseline": {
+    "observation": "The Business-only mode check returned buyer=false and business=true, but Chromium displayed no explanation because the native Alert implementation has no web behavior.",
+    "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-mode-before.json",
+    "reportSha256": "9355732ffe7052c080b7365f8967e940cbd3da79a1445b9df22e601559a80668"
+  },
+  "screenshots": {
+    "business-only-profile-after-denial.png": "6fdb285592fa0dece691364c56f0fbee9c26a584eef913e0ba3a71fe0a992b80",
+    "business-buyer-switch-original-workspace.png": "992f54fc734a1f90a7ac40943d8494028629113aca767f41ab5b0767eb45c157",
+    "business-buyer-switch-signed-out.png": "360630f1b2bfd763092a905c86e5f9597eebde57fc595d6b108e39eb6128395a"
+  },
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-mode-final.json",
+  "reportSha256": "1a3ce39db84508fda0c64bd427275cf523a52ad82a98e2d6cdd6106a10b1c364"
+}

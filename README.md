@@ -1006,4 +1006,8 @@ The Business Space listing wizard trace now identifies the declared screens and 
 
 Goodies Products opened the owned existing builder and the offered draft. Both Back actions restored Products without saving. [Builder evidence](docs/production-readiness/WP02_BUSINESS_GOODIES_BUILDER_VERIFICATION.json)
 
+The Gatherz vendor wizard blocked Next and Save draft on the empty Event step and returned to Features without writing a listing. [Wizard evidence](docs/production-readiness/WP02_BUSINESS_GATHERZ_WIZARD_VERIFICATION.json)
+
+Business Space now shows the Buyer mode requirement in the browser. The paired test also verified the dual-mode round trip to the same workspace and sign-out. [Mode switch evidence](docs/production-readiness/WP02_BUSINESS_MODE_SWITCH_VERIFICATION.json)
+
 The Goodies restricted shortcut opens the buyer’s existing order history and now returns directly to Wantiss Home. Chromium verified the owned order and the foreign-account denial through isolated Auth and PostgreSQL. [Goodies history evidence](docs/production-readiness/WP02_GOODIES_HISTORY_VERIFICATION.json)

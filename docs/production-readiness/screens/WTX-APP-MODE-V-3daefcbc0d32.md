@@ -82,6 +82,8 @@ Chromium signed in as one owner with two workspaces. The switcher showed both me
 
 Selecting Français returned to Profile and kept the chosen language through Security and privacy. The Change password sheet showed its mismatch validation and kept Update password disabled. Closing the sheet and then going Back returned to Profile without an Auth write. [Profile evidence](../WP02_BUSINESS_SHEET_ACTIONS_VERIFICATION.json)
 
+The browser displays the Buyer-mode explanation when the current account has Business mode only. The existing Profile remained open. The dual-mode account switched to Buyer, opened Business Space from Buyer Settings and returned to its original workspace with the same session. Sign out then returned to Auth. [Mode switch evidence](../WP02_BUSINESS_MODE_SWITCH_VERIFICATION.json)
+
 ### Custom date range
 
 The browser uses date inputs for From and To within the existing sheet. A missing or future date keeps the sheet open with the validation message. Applying a valid pair sends the selected workspace and both dates to the existing dashboard read. Closing restores the previously applied dates when the sheet next opens. [Date range evidence](../WP02_BUSINESS_DATE_RANGE_VERIFICATION.json)
@@ -190,3 +192,5 @@ The census reads 56 form steps from the 15 feature schemas. The common Review bo
 | Lutz | Prize, Tickets and draw, Rules |
 
 Next validates the current step, and Save draft validates the title. Closing a legacy wizard can save a named draft. The shared Review body can reopen each step and delegates submission to the feature-specific path. The legacy `create_draft`, `set_draft_stock` and `publish_listing` definitions were absent from the checked migration and captured SQL. Those side effects remain open under WP-05. [Wizard actions](../../../src/screens/businessSpace/BusinessSpaceShared.tsx) · [Migration reconciliation](../MIGRATION_AND_SCHEMA_RECONCILIATION.md)
+
+Chromium opened the Gatherz Event step from Features, verified that Next stayed on Event with required-field errors, and confirmed that Save draft required an event name. Close restored Features. PostgreSQL kept the same listing count, and the browser issued no create, update or publish call. [Gatherz wizard evidence](../WP02_BUSINESS_GATHERZ_WIZARD_VERIFICATION.json)

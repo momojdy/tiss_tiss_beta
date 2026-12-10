@@ -16,6 +16,12 @@
     "returnTarget": "Products"
   },
   "suiteResult": "The builder scenario passed. The paired run later stopped on a duplicate text selector in the separate Gatherz wizard scenario.",
+  "pairedReplay": {
+    "classification": "PASS",
+    "scenariosPassed": 27,
+    "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-mode-final.json",
+    "reportSha256": "1a3ce39db84508fda0c64bd427275cf523a52ad82a98e2d6cdd6106a10b1c364"
+  },
   "limitations": [
     "This run verifies the existing editor and Admin-offered draft aliases. Saving, availability changes and publication have separate acceptance scope."
   ],

@@ -1,0 +1,26 @@
+{
+  "classification": "PASS",
+  "consumerSource": "d348fd62",
+  "observedAt": "2026-12-10T13:05:17.549Z",
+  "productionContacted": false,
+  "scope": "The Gatherz Event step reached from the Features panel, with a synthetic activated feature on an isolated Business Space workspace.",
+  "viewport": "390×852",
+  "scenariosPassed": 27,
+  "case": {
+    "name": "business-gatherz-listing-empty-wizard",
+    "entryStep": "Event",
+    "validateNext": true,
+    "validateDraft": true,
+    "listingWrites": 0,
+    "returnTarget": "Features"
+  },
+  "limitations": [
+    "The legacy draft and publication RPCs still need their canonical definitions. The browser exercised validation and Close without submitting an event."
+  ],
+  "screenshots": {
+    "business-gatherz-listing-invalid-draft.png": "a4e02f58b2de7344d2a4958b7203b77d17038512830c7af9907ae993b0b50dea",
+    "business-gatherz-listing-return.png": "50c88e29b5428fd8abfb1c687b69cbc3139061aa5bc433252eac13d8e75ade31"
+  },
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-mode-final.json",
+  "reportSha256": "1a3ce39db84508fda0c64bd427275cf523a52ad82a98e2d6cdd6106a10b1c364"
+}

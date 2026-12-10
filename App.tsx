@@ -230,7 +230,13 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       setAppMode('buyer');
       setBuyerScreen(destination);
     } catch (error) {
-      Alert.alert('Buyer mode unavailable', error instanceof Error ? error.message : 'Please try again.');
+      const title = 'Buyer mode unavailable';
+      const message = error instanceof Error ? error.message : 'Please try again.';
+      if (Platform.OS === 'web') {
+        globalThis.alert(`${title}\n\n${message}`);
+      } else {
+        Alert.alert(title, message);
+      }
     }
   };
 
