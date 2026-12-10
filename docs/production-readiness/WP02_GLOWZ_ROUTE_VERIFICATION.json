@@ -1,0 +1,14 @@
+{
+  "classification": "PASS",
+  "case": "buyer-glowz-root-and-demo-records",
+  "consumerSourceBase": "bb3cca6b",
+  "observedAt": "2026-12-10T05:10:51.005Z",
+  "environment": "Full Buyer Chromium export with isolated GoTrue, PostgREST and PostgreSQL 17.6. Glowz loads its local prototype data.",
+  "scenariosPassed": 74,
+  "productionContacted": false,
+  "paymentProviderUsed": false,
+  "verified": ["Explore renders no matches and Clear filters restores the catalogue", "Explore Back restores Glowz Home and the dock", "Bookings shows sample appointments and Completed opens the GLZ-4702 detail", "Booking Back restores the selected Completed list", "Favorites renders the saved sample providers", "Profile shows the demo identity and its notification destination returns to Profile", "Profile Back and Glowz exit restore Wantiss Home"],
+  "scope": "The five root and eight non-root names were reconciled with the source selectors. The executed paths use prototype records. Booking creation, payment, account-scoped storage and native gestures have separate acceptance scope.",
+  "screenshot": {"file": "glowz-completed-demo-booking-entry.png", "sha256": "08daf150eb1c2998c57fea36052f1f2fc75800343c4a4dfead7531e6bcb14035"},
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-glowz-dock-final.json"
+}

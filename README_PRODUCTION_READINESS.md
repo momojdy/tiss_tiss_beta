@@ -93,3 +93,5 @@ Gatherz keeps the Past tickets tab selected when the buyer returns from a ticket
 Buyer Saved keeps its feature cards in the same order when the Stayz count arrives. Chromium reproduced the previous reordering and verified the correction in the 72-check isolated run. [Saved evidence](docs/production-readiness/WP02_BUYER_SAVED_ROUTE_VERIFICATION.json)
 
 Prezo's Waitlist and Orders opened distinct empty views. Profile led through Help to the policy page, which showed the unpublished notice and returned through both screens. The isolated suite passed 73 checks. [Prezo evidence](docs/production-readiness/WP02_PREZO_ROUTE_VERIFICATION.json)
+
+The Glowz route walk exercised Explore, Bookings, Favorites and Profile with the existing prototype records. The combined suite passed 74 isolated checks, including the booking and notification return paths. [Glowz evidence](docs/production-readiness/WP02_GLOWZ_ROUTE_VERIFICATION.json)

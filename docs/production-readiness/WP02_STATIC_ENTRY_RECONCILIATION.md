@@ -55,6 +55,16 @@ The role, admission condition, event ID and section filters provide variants wit
 
 The source reconciliation found all 18 `PrezoRoute` discriminants, with two explicit `me` renderer mounts. The Buyer host injects the unconnected repository by default. Its orders, waitlist and policy reads expose empty or unavailable states. [Route type](../../src/types/prezo.ts) · [Route renderer](../../src/features/prezo/PrezoRouteView.tsx) · [Repository](../../src/data/prezo/unconnectedRepository.ts)
 
+### Glowz routes and local state
+
+| Group | Source disposition |
+| --- | --- |
+| Root tabs | `home`, `explore`, `bookings`, `favs` and `me` each mount a distinct renderer. The Consumer `glowz` host entry opens the feature's root and provides the exit to Wantiss. |
+| Non-root routes | `Provider`, `Booking`, `BookingDetail`, `Notifications`, `ChatList`, `Chat`, `SectionList` and `Recent` match all eight typed route names. Provider IDs, booking references and section selections supply entry variants. |
+| List and booking state | Bookings status segments and Favorites selectors change the same list renderers. The Booking route's internal steps and the sheet host require their own surface reconciliation. |
+
+The mounted app hydrates the existing prototype records through its local storage adapter. The initial records include sample appointments, favorites, notifications and a named demo profile. Those records establish local route fixtures and give no server authorization evidence. [Entry](../../src/features/Glowz/GlowzStandaloneEntry.tsx) · [Mounted routes](../../src/navigation/glowz/GlowzRouteView.tsx) · [Local seed](../../src/data/glowz/seeds.ts)
+
 ### Woulib mounted route group
 
 | Candidate | Kind | Entry and return |
