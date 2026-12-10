@@ -1,4 +1,4 @@
-import type { PreviewCartLine, PreviewProduct, PreviewSelection } from './previewTypes';
+import type { PreviewAppliedOffer, PreviewCartLine, PreviewProduct, PreviewSelection } from './previewTypes';
 
 export function normalizePreviewSelection(product: PreviewProduct, input: PreviewSelection): PreviewSelection {
   return {
@@ -46,6 +46,12 @@ export function previewPurchaseUnitCents(product: PreviewProduct, options: Recor
     const index = option.values.indexOf(options[option.id]);
     return sum + (/size|pack|capacity|length/i.test(option.label) && index > 0 ? Math.round(base * .15 * index) : 0);
   }, 0);
+}
+/** An applied shop voucher is a single deduction, never stacked with the quantity saving. */
+export function previewPurchaseDiscount(before: number, quantity: number, offer: PreviewAppliedOffer = 'none') {
+  const voucher = offer === 'voucher' ? Math.min(5000, Math.max(0, before)) : 0;
+  const multi = offer !== 'voucher' && quantity >= 2 ? Math.round(before * .05) : 0;
+  return {voucher, multi, applied: voucher + multi, itemsCents: before - voucher - multi};
 }
 export function previewPurchaseLineCents(product: PreviewProduct, options: Record<string,string>, quantity: number): number {
   const before = previewPurchaseUnitCents(product, options) * quantity;
