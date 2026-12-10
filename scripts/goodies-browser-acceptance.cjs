@@ -9,7 +9,7 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
  const productionOrigin='https://ycbirmgppwavorwudlrv.supabase.co';
  const evidence=report.browser={classification:'NOT VERIFIED',scope:'Real exported web customer UI against synthetic local APIs; not installed/native acceptance',blockedExternalRequests:0,localBackendRequests:0,uncaughtErrors:[],failedBackendRequests:[],browserErrors:[],screens:[]};
  if(discovery) evidence.discoveryFixture={scope:'Synthetic discovery RPC replies after local Auth. The product catalogue and market tables are real isolated services.',requests:discovery.requests};
- let server,denyProxy,browser,connection,sessionId,origin;const pending=new Map();let sequence=0;
+ let server,denyProxy,browser,connection,sessionId,origin,savedCountGate;const pending=new Map();let sequence=0;
  const delay=ms=>new Promise(r=>setTimeout(r,ms));
  function cdp(method,params={},sid=sessionId){return new Promise((resolve,reject)=>{const id=++sequence,timer=setTimeout(()=>{pending.delete(id);reject(Error('Browser operation timed out: '+method));},20000);pending.set(id,{resolve:v=>{clearTimeout(timer);resolve(v);},reject:e=>{clearTimeout(timer);reject(e);}});connection.send(JSON.stringify({id,method,params,...(sid?{sessionId:sid}:{})}));});}
  const evaluate=async(expression)=>{const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Browser evaluation failed');return r.result?.value;};
@@ -65,6 +65,10 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
     const p=m.params,u=new URL(p.request.url);
     if(u.origin===origin){await cdp('Fetch.continueRequest',{requestId:p.requestId},m.sessionId);return;}
     if(u.origin!==productionOrigin){evidence.blockedExternalRequests++;await cdp('Fetch.failRequest',{requestId:p.requestId,errorReason:'BlockedByClient'},m.sessionId);return;}
+    if(savedCountGate&&p.request.method==='HEAD'&&u.pathname==='/rest/v1/stayz_saved'){
+     savedCountGate.requested=true;
+     await savedCountGate.release;
+    }
     // Fulfil from real local services. Never continue this request to production.
     evidence.localBackendRequests++;const headers={...p.request.headers,apikey:anonKey};delete headers.Host;delete headers.host;
     for(const key of Object.keys(headers))if(key.toLowerCase()==='authorization'&&headers[key].startsWith('Bearer sb_publishable_'))headers[key]='Bearer '+anonKey;
@@ -75,6 +79,7 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
     const bytes=Buffer.from(await response.arrayBuffer()),responseHeaders=[...response.headers].filter(([k])=>!['content-encoding','content-length','access-control-allow-origin','access-control-allow-headers','access-control-allow-methods'].includes(k)).map(([name,value])=>({name,value}));
     if(p.request.method==='OPTIONS')responseHeaders.push({name:'access-control-allow-methods',value:'GET, HEAD, POST, PATCH, OPTIONS'});
     responseHeaders.push({name:'access-control-allow-origin',value:origin},{name:'access-control-allow-headers',value:'authorization,apikey,content-type,x-client-info,x-supabase-api-version,prefer,range,accept-profile,content-profile'});
+    if(!response.headers.has('access-control-expose-headers'))responseHeaders.push({name:'access-control-expose-headers',value:'content-range'});
     await cdp('Fetch.fulfillRequest',{requestId:p.requestId,responseCode:response.status,responseHeaders,body:bytes.toString('base64')},m.sessionId);
    })().catch(error=>{evidence.browserErrors.push(redact('Local request transport: '+error.message).slice(0,500));void cdp('Fetch.failRequest',{requestId:m.params.requestId,errorReason:'Failed'},m.sessionId).catch(()=>{});});
   });
@@ -168,6 +173,43 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    fs.writeFileSync(path.join(output,file),png,{mode:0o600});
    (evidence.captures??=[]).push({file,sha256:createHash('sha256').update(png).digest('hex')});
   }
+  await scenario('Buyer Saved keeps collection controls in place when the Stayz count arrives',async()=>{
+   const carousel=selector('home-category-carousel');
+   const stayz='[aria-label="Open Stayz"]';
+   const order=()=>evaluate(`Array.from(document.querySelectorAll('[aria-label]')).map(element=>element.getAttribute('aria-label')).filter(label=>['Open Flyz','Open Gatherz','Open Frenzies','Open Stayz'].includes(label))`);
+   pg(`create table public.stayz_saved(user_id uuid,listing_id uuid);
+       alter table public.stayz_saved enable row level security;
+       grant select on public.stayz_saved to authenticated;
+       create policy local_stayz_saved_account on public.stayz_saved for select to authenticated using (user_id=auth.uid());
+       notify pgrst,'reload schema';`);
+   let releaseCount;
+   const gate={requested:false,release:new Promise(resolve=>{releaseCount=resolve;})};
+   savedCountGate=gate;
+   try{
+    await settleCarousel(false);
+    await press('Goodies',carousel);
+    await press('Open Goodies quick menu');
+    await press('Saved');
+    await wait(()=>gate.requested,'The account-owned Stayz count was not requested');
+    await opened(stayz);
+    const before=await order();
+    assert.deepEqual(before,['Open Flyz','Open Gatherz','Open Frenzies','Open Stayz']);
+    releaseCount();
+    await wait(async()=>(await scopeText(stayz)).includes('0 saved'),'The isolated count did not render zero');
+    const after=await order();
+    evidence.savedCollectionOrder={before,after};
+    assert.deepEqual(after,before,'The saved count must not move the feature controls');
+    await captureEntry('Buyer Saved stable feature controls');
+    await press('Back');
+    await wait(async()=>(await text()).includes('Groceries'),'Saved did not return to Goodies Home');
+    await press('Back');
+    await opened(carousel);
+   }finally{
+    releaseCount();
+    savedCountGate=undefined;
+    pg(`drop table public.stayz_saved; notify pgrst,'reload schema';`);
+   }
+  });
   for(const [id,name,expanded,body] of [
    ['services','Services',false,'Live services, requests and job applications are not available yet.'],
    ['habita','Habita',true,'Live property listings, map results and visit requests are not available yet.'],

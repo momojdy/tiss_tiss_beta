@@ -13,5 +13,17 @@
   "screenshot": {"file": "buyer-saved-return-entry.png", "sha256": "84c4d58c71d43587c013b9b3c68d6a80c2cbb50e97be2023fe13d11f46ed83c4"},
   "screenshotWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-saved-cases/buyer-saved-return-entry.png",
   "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-saved-verified.json",
-  "limitation": "The check covers the three Goodies shortcuts from Buyer Saved. The other feature collections and installed routes require their own checks."
+  "limitation": "The check covers the three Goodies shortcuts from Buyer Saved. The other feature collections and installed routes require their own checks.",
+  "countResolution": {
+    "case": "buyer-saved-count-position",
+    "consumerSourceBase": "a1fffd09",
+    "observedAt": "2026-12-10T04:50:13.410Z",
+    "scenariosPassed": 72,
+    "focusedTestsPassed": 8,
+    "baseline": "A deliberately delayed count of zero moved Stayz from the fourth position to the first after the collection was already visible.",
+    "verified": ["The updated export preserves the original card order as the isolated count goes from pending to zero", "Zero is shown as a real count", "Back restores Goodies Home and Wantiss Home"],
+    "scope": "The count uses an isolated Stayz table with an account-owned SELECT policy. The source also hides unknown counts, including a bodyless 404 that PostgREST's client normalizes to a null count.",
+    "screenshot": {"file": "buyer-saved-stable-feature-controls-entry.png", "sha256": "de5b5911919828fd8a73b257249cb6b142d625cd9d79a592c2addc5e77249939"},
+    "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-saved-count-verified.json"
+  }
 }
