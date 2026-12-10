@@ -14,6 +14,8 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      customer-artifact-id: ${{ steps.customer-bundle.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -69,14 +71,15 @@ jobs:
             tiss_tiss_beta/goodies-browser-boot.json
             ${{ runner.temp }}/wantiss-auth-census
           if-no-files-found: warn
-      - name: Expo Doctor
-        run: npx expo-doctor
       - name: Upload customer web verification bundle
+        id: customer-bundle
         uses: actions/upload-artifact@v4
         with:
           name: goodies-customer-web-verification-${{ github.sha }}
           path: tiss_tiss_beta/dist
           if-no-files-found: error
+      - name: Expo Doctor
+        run: npx expo-doctor
 
   edge-functions:
     runs-on: ubuntu-latest
@@ -123,6 +126,9 @@ jobs:
 
   goodies-local-api:
     needs: validate
+    # A subsequent Doctor failure still fails validation. The API job only
+    # needs the customer bundle that already passed the browser checks.
+    if: ${{ !cancelled() && needs.validate.outputs.customer-artifact-id != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
