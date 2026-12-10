@@ -28,7 +28,7 @@ function MessageBadge({count,color}:{count:number;color?:string}){if(count<=0)re
     </Text>
     </View>}
 
-export function BottomNav({onMePress,onMessagesPress,onShowcasePress,onCartPress,previewCartCount=0}:{onMePress?:()=>void;onMessagesPress?:()=>void;onShowcasePress?:()=>void;onCartPress?:()=>void;previewCartCount?:number}){const{copy:h,images:im}=useHome();
+export function BottomNav({onHomePress,onMePress,onMessagesPress,onShowcasePress,onCartPress,previewCartCount=0}:{onHomePress?:()=>void;onMePress?:()=>void;onMessagesPress?:()=>void;onShowcasePress?:()=>void;onCartPress?:()=>void;previewCartCount?:number}){const{copy:h,images:im}=useHome();
   const [messages,setMessages]=useState<{count:number;origins:(Feature|undefined)[]}>({count:0,origins:[]});
   const [notices,setNotices]=useState<(Feature|undefined)[]>([]);
   const [noticeIndex,setNoticeIndex]=useState(0);
@@ -106,11 +106,11 @@ export function BottomNav({onMePress,onMessagesPress,onShowcasePress,onCartPress
   const messageColor=aggregateIndicator(palette,messages.origins,mode,'messageIndicator',MAGENTA);
   return <View style={{paddingHorizontal:14}}>
     <View style={s.nav}>
-    <View style={s.homeButton}>
+    <Pressable testID="home-dock-home" accessibilityRole="button" accessibilityLabel="Home" onPress={onHomePress} style={s.homeButton}>
     <View style={s.homeCircle}>
     <Image source={{uri:im.logo_asset_key||WANTISS_LOGO}} style={s.homeLogo} resizeMode="contain"/>
     </View>
-    </View>
+    </Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={h.nav_showcase} onPress={onShowcasePress} style={s.navButton}>
     <HomeNavIcon name="television-play"/>
     <NavLabel>{h.nav_showcase}

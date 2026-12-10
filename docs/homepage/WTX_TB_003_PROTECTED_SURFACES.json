@@ -1,7 +1,7 @@
 {
   "package": "WTX-TB-003",
   "baselineCommit": "e5273c255a37553fbbe88ac2dcd830eb25dd7982",
-  "rule": "Previously approved files are pinned byte-for-byte except the five explicitly authorized integrations. Latest founder correction adds Favs shop media rings and direct cart drag reordering; preserve existing cart data, merchant grouping, and all other protected designs. Future changes require a documented founder decision and exact reviewed hashes.",
+  "rule": "Previously approved files are pinned byte-for-byte except explicitly authorized integrations. Founder correction 2026-12-11 permits Home dock navigation and scroll reset, retaining original appearance and saved offsets for other channels.",
   "authorizedIntegration": [
     {
       "path": "src/screens/Main/home/discovery/useHomeDesignPreview.ts",
@@ -11,12 +11,12 @@
     {
       "path": "src/screens/Main/mainHomeScreen.tsx",
       "before": "9f83ded647da31639b62c5b3e915b07dac28bbe1",
-      "after": "d663764a48f7b1d08c933acdc4fd0b9e15ccf57c"
+      "after": "3a55f70835b3c2ea12d50c357eaa1f4120c6f442"
     },
     {
       "path": "src/lib/HomeChannelScrollView.tsx",
       "before": "546e887fbc6a9465c035cd63c07e9043f70e3459",
-      "after": "45577aedf3d805adbea97c2ff41375ea6781d980"
+      "after": "7e9995c248ab03d9a59189b6d95e3c11f83d0119"
     },
     {
       "path": "src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx",
@@ -27,12 +27,22 @@
       "path": "src/screens/Main/home/discovery/PreviewCartWorkspaceScreen.tsx",
       "before": "1107d33e2427ae4a7a37893ae476e7ea27bdabaf",
       "after": "e2ab24c5ec29f0cbcaf259b1e35d4aa241173598"
+    },
+    {
+      "path": "src/screens/Main/home/BottomNav.tsx",
+      "before": "bfdaf23851a53f2683601f2810140c4ffa58b922",
+      "after": "c0e22ba79afbee273dc018fef00f3c28697a4bd6"
+    },
+    {
+      "path": "src/lib/homeScrollMemory.ts",
+      "before": "846eb30fc9bf05b7c084764fc67acc525d14eb28",
+      "after": "f853037017825f73804e5803b84830c0046179d8"
     }
   ],
   "protected": {
     "src/lib/HomeCarouselStage.tsx": "8a06b3fc8005bd1d8b6bc2d2b72a1ecd8074bc8d",
     "src/lib/HomeCategoryIcon.tsx": "b4d7a47b40c95cf931d30e9daba21383f210d347",
-    "src/lib/HomeChannelScrollView.tsx": "45577aedf3d805adbea97c2ff41375ea6781d980",
+    "src/lib/HomeChannelScrollView.tsx": "7e9995c248ab03d9a59189b6d95e3c11f83d0119",
     "src/lib/HomeFeatureShortcutNotice.tsx": "b17e37cec5414abd7ea682b184f3648a98828f41",
     "src/lib/HomeSearchInput.tsx": "66095b06620361be6facfd74af914b82b855d60a",
     "src/lib/HomeSloganCarousel.tsx": "7a1370233376365ee3a718d38f59495dd5466b4b",
@@ -49,7 +59,7 @@
     "src/lib/homeGoodiesDiscovery.ts": "a7802edb6f10be78c2ed2537b07f65b87ddf829b",
     "src/lib/homeListingContract.ts": "f14bcea1d386842f1c81537e5b0561369cf92121",
     "src/lib/homeListingLookup.ts": "a7a0699d80dc116d9ba01f20ac328ebc8f8edeb3",
-    "src/lib/homeScrollMemory.ts": "846eb30fc9bf05b7c084764fc67acc525d14eb28",
+    "src/lib/homeScrollMemory.ts": "f853037017825f73804e5803b84830c0046179d8",
     "src/lib/homeSearch.ts": "1e5dfed93593fe4e66ee4ba399d84cbf5a3b9f86",
     "src/lib/homeSearchHistory.ts": "c7310a64745514b02a3eb63525b0f2685e0f4e3c",
     "src/lib/homeStatePresentation.ts": "5b13c724ed949855dd9f01ad58d960d6eddb8348",
@@ -58,7 +68,7 @@
     "src/lib/useHomeContent.ts": "3a007fa905d5cce7ef3986e3d4451e71d38f1c3d",
     "src/lib/useHomeSloganStyle.ts": "d85f2f867a326a6e17951c7ceadc5d0b6de254ca",
     "src/lib/wantissHomeContent.ts": "62fed7f8f424ce9ddaf0ffbd665149ba9f4492af",
-    "src/screens/Main/home/BottomNav.tsx": "bfdaf23851a53f2683601f2810140c4ffa58b922",
+    "src/screens/Main/home/BottomNav.tsx": "c0e22ba79afbee273dc018fef00f3c28697a4bd6",
     "src/screens/Main/home/ConnectedMarketEntry.tsx": "bfb0d51d1c9fe2c24e271ed9e33fdee33cc38833",
     "src/screens/Main/home/CyclingText.tsx": "59a3d7c7eb5766bc5d96238ed11703f9fa436a22",
     "src/screens/Main/home/HomeContentContext.ts": "a42e9f7777bd95fe8e166f2116dac8c3317bfadb",
@@ -132,6 +142,6 @@
     "src/screens/Main/home/homeConstants.ts": "7e903b613f1880c93446c4094d854f8caaba62c2",
     "src/screens/Main/home/homeStyles.ts": "f407c48fe53cd9989c00a7be353ace3d1dff2782",
     "src/screens/Main/home/useLoginShoppingMarket.ts": "d71948cb1a36cb31a4519c98f0ef0407f8d30979",
-    "src/screens/Main/mainHomeScreen.tsx": "d663764a48f7b1d08c933acdc4fd0b9e15ccf57c"
+    "src/screens/Main/mainHomeScreen.tsx": "3a55f70835b3c2ea12d50c357eaa1f4120c6f442"
   }
 }

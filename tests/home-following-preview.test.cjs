@@ -4,8 +4,8 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const root=path.resolve(__dirname,'..'),directory=path.join(root,'src/screens/Main/home/discovery');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_PROTECTED_SURFACES.json'),'utf8'));
 function gitBlob(file){const bytes=fs.readFileSync(path.join(root,file));return crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');}
-test('WTX-TB-003 freezes existing approved Home source, with five exact authorized integrations',()=>{
- assert.equal(manifest.authorizedIntegration.length,5);
+test('WTX-TB-003 freezes existing approved Home source, with exact authorized integrations',()=>{
+ assert.equal(manifest.authorizedIntegration.length,7);
  assert.ok(Object.keys(manifest.protected).length>=100);
  for(const [file,hash] of Object.entries(manifest.protected))assert.equal(gitBlob(file),hash,'Protected surface changed: '+file);
  for(const entry of manifest.authorizedIntegration){assert.notEqual(entry.before,entry.after);assert.equal(manifest.protected[entry.path],entry.after);}
@@ -163,7 +163,7 @@ test('WTX-TB-003 founder correction shares the existing product Top appearance a
  assert.equal(view.props.accessibilityLabel,'Return to top');assert.equal(view.props.style[0].width,42);assert.equal(view.props.style[0].height,44);assert.equal(view.props.style[0].borderRadius,9);
  assert.ok(nodes(view).some(node=>node.type==='Text'&&node.children.includes('Top')));view.props.onPress();assert.equal(pressed,1);
  const store=read(base+'PreviewStorefrontScreen.tsx');assert.match(store,/testID="preview-store-return-top" bottom=\{dockClearance\+49\} right=\{9\} onPress=\{resetCatalog\}/);assert.doesNotMatch(store,/preview-store-position|setPosition\(|positionLine/);
- assert.equal(gitBlob('src/screens/Main/home/BottomNav.tsx'),'bfdaf23851a53f2683601f2810140c4ffa58b922');assert.equal(gitBlob('src/screens/Main/home/MainTabSelector.tsx'),'03d321c5424445b773bc20fdf9f3a6a8082b0f57');
+ assert.equal(gitBlob('src/screens/Main/home/BottomNav.tsx'),manifest.protected['src/screens/Main/home/BottomNav.tsx']);assert.match(read('src/screens/Main/home/BottomNav.tsx'),/testID="home-dock-home"[^\n]+onPress=\{onHomePress\}/);assert.equal(gitBlob('src/screens/Main/home/MainTabSelector.tsx'),'03d321c5424445b773bc20fdf9f3a6a8082b0f57');
 });
 
 
@@ -183,4 +183,13 @@ test('WTX-TB-003 shop rings use existing preview and live availability and exact
  const feedSource=fs.readFileSync(path.join(directory,'PreviewFollowingFeed.tsx'),'utf8');
  assert.match(feedSource,/media=followingShopMedia\(products\)/);
  assert.match(feedSource,/<PreviewFollowingShopAvatar shop=\{shop\} media=\{media\}/);
+});
+
+
+test('Founder correction: Home dock switches to For You or resets the current vertical owner',()=>{
+ const read=p=>fs.readFileSync(path.join(root,p),'utf8'),home=read('src/screens/Main/mainHomeScreen.tsx');
+ assert.match(home,/onChannelPress\(DEFAULT_HOME_CHANNEL\);return;/);
+ assert.match(home,/topRequest=\{homeTopRequest\}/);
+ assert.match(read('src/lib/HomeChannelScrollView.tsx'),/activation.current\?\.returnToTop\(\)/);
+ assert.match(read('src/lib/homeScrollMemory.ts'),/memory.reset\(token,channel\);move\(0\)/);
 });
