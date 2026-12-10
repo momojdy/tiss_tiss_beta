@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React,{useEffect,useState,type ReactNode,type MutableRefObject} from 'react';
 import {Keyboard,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,View,type TextStyle,type StyleProp,type ViewStyle} from 'react-native';
 import Svg,{Path} from 'react-native-svg';
@@ -44,33 +45,42 @@ const paths={
  cart:'M2 4h3l3 11h12l2-8H6m3 12h.1m9 0h.1'
 } as const;
 export type CartIconName=keyof typeof paths;
-export function CartIcon({name,size=18,color=colors.ink}:{name:CartIconName;size?:number;color?:string}){
+export function CartIcon({name,size=18,color}:{name:CartIconName;size?:number;color?:string}){
+ const {colors}=useTheme();color=color??colors.ink;
  return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={name==='back'?1.4:1.25} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Path d={paths[name]}/></Svg>;
 }
 export const money=(cents:number)=>formatPreviewPrice(cents/100);
 export function CartText({children,style,lines}:{children:ReactNode;style?:StyleProp<TextStyle>;lines?:number}){
+ const {styles:s}=useTheme();
  return <Text numberOfLines={lines} style={[s.copy,style]}>{children}</Text>;
 }
 export function CartIconButton({name,label,onPress,size=19,color,testID,disabled=false}:{name:CartIconName;label:string;onPress:()=>void;size?:number;color?:string;testID?:string;disabled?:boolean}){
+ const {styles:s}=useTheme();
  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={onPress} hitSlop={5} style={({pressed})=>[s.iconButton,pressed&&s.pressed,disabled&&s.disabled]}><CartIcon name={name} size={size} color={color}/></Pressable>;
 }
 export function CartCheck({checked,partial=false,disabled=false,label,onPress}:{checked:boolean;partial?:boolean;disabled?:boolean;label:string;onPress:()=>void}){
+ const {styles:s}=useTheme();
  const selection=partial?'mixed':checked;
  return <Pressable accessibilityRole="checkbox" accessibilityLabel={label} aria-checked={selection} accessibilityState={{checked:selection,disabled}} disabled={disabled} onPress={onPress} hitSlop={6} style={s.checkTarget}><View style={[s.check,(checked||partial)&&s.checkActive,disabled&&s.checkDisabled]}>{checked||partial?<CartIcon name={partial?'minus':'check'} size={13} color="#fff"/>:null}</View></Pressable>;
 }
 export function CartButton({label,onPress,disabled=false,secondary=false,danger=false,testID}:{label:string;onPress:()=>void;disabled?:boolean;secondary?:boolean;danger?:boolean;testID?:string}){
+ const {styles:s,colors}=useTheme();
  return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={({pressed})=>[s.button,secondary&&s.buttonSecondary,danger&&s.buttonDanger,disabled&&s.disabled,pressed&&s.pressed]}><CartText style={{color:secondary?colors.accent:'#fff',fontSize:12}}>{label}</CartText></Pressable>;
 }
 export function CartAction({label,icon,onPress,accent=false,disabled=false,testID}:{label:string;icon?:CartIconName;onPress:()=>void;accent?:boolean;disabled?:boolean;testID?:string}){
+ const {styles:s,colors}=useTheme();
  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={onPress} hitSlop={4} style={({pressed})=>[s.action,pressed&&s.pressed,disabled&&s.disabled]}>{icon?<CartIcon name={icon} size={15} color={accent?colors.accent:colors.muted}/>:null}<CartText style={{fontSize:12,color:accent?colors.accent:colors.ink}}>{label}</CartText></Pressable>;
 }
 export function CartHeader({title,onBack,children}:{title:string;onBack:()=>void;children?:ReactNode}){
+ const {styles:s}=useTheme();
  return <View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel="Back" testID="preview-back" hitSlop={5} style={s.back} onPress={onBack}><CartIcon name="back" size={20}/></Pressable><Text accessibilityRole="header" numberOfLines={1} style={s.title}>{title}</Text>{children}</View>;
 }
 export function CartChip({label,selected,onPress}:{label:string;selected:boolean;onPress:()=>void}){
+ const {styles:s,colors}=useTheme();
  return <Pressable accessibilityRole="button" accessibilityState={{selected}} onPress={onPress} style={({pressed})=>[s.chip,selected&&s.chipSelected,pressed&&s.pressed]}><CartText style={{fontSize:11,color:selected?colors.accent:colors.muted}}>{label}</CartText></Pressable>;
 }
 export function CartSheet({title,onClose,children,footer,height='auto',keyboard=false,toolbar,testID,fixedBody=false}:{title:string;onClose:()=>void;children:ReactNode;footer?:ReactNode;height?:'auto'|'56%'|'86%'|'90%'|'76%';keyboard?:boolean;toolbar?:ReactNode;testID?:string;fixedBody?:boolean}){
+ const {styles:s}=useTheme();
  const insets=useSafeAreaInsets();
  return <View style={s.layer} testID={testID} accessibilityViewIsModal>
   <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" onPress={onClose} style={s.backdrop}/>
@@ -86,12 +96,15 @@ export function CartSheet({title,onClose,children,footer,height='auto',keyboard=
  </View>;
 }
 export function CartDisclosure({label,detail,onPress,icon}:{label:string;detail?:string;onPress:()=>void;icon?:CartIconName}){
+ const {styles:s,colors}=useTheme();
  return <Pressable accessibilityRole="button" onPress={onPress} style={({pressed})=>[s.disclosure,pressed&&s.pressed]}>{icon?<CartIcon name={icon} size={17} color={colors.muted}/>:null}<CartText style={{flexShrink:0}}>{label}</CartText><View style={s.flex}/>{detail?<CartText style={{color:colors.muted,textAlign:'right',fontSize:11,flexShrink:1}}>{detail}</CartText>:null}<CartIcon name="next" size={14} color={colors.muted}/></Pressable>;
 }
 export function CartEmpty({title,detail,action,label}:{title:string;detail?:string;action?:()=>void;label?:string}){
+ const {styles:s,colors}=useTheme();
  return <View style={s.empty}><CartIcon name="cart" size={34} color={colors.muted}/><CartText style={{fontSize:15,textAlign:'center'}}>{title}</CartText>{detail?<CartText style={{color:colors.muted,fontSize:12,textAlign:'center'}}>{detail}</CartText>:null}{action&&label?<CartButton label={label} onPress={action} secondary/>:null}</View>;
 }
 export function CartAddressSheet({delivery,onChange,onClose,backRef}:{delivery:DemoDelivery;onChange:(value:DemoDelivery)=>void;onClose:()=>void;backRef?:MutableRefObject<(()=>void)|null>}){
+ const {styles:s,colors}=useTheme();
  const [manage,setManage]=useState(false);
  const [edited,setEdited]=useState<DemoAddress|null>(null);
  const [isDefault,setDefault]=useState(false);
@@ -113,6 +126,7 @@ export function CartAddressSheet({delivery,onChange,onClose,backRef}:{delivery:D
 }
 export const cartUI=StyleSheet.create({screen:{flex:1,backgroundColor:colors.surface},flex:{flex:1,minWidth:0},row:{flexDirection:'row',alignItems:'center',gap:7},between:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},hint:{fontSize:11,lineHeight:16,color:colors.muted},accent:{color:colors.accent},line:{height:0.5,backgroundColor:colors.line},price:{color:colors.accent,fontSize:15,lineHeight:20,fontVariant:['tabular-nums']},heading:{fontSize:13,color:colors.ink},body:{paddingHorizontal:14,paddingVertical:8},footerRow:{flexDirection:'row',gap:8,alignItems:'center'},soft:{backgroundColor:colors.soft,borderRadius:5}});
 
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({
  copy:{fontSize:13,lineHeight:18,color:colors.ink,fontFamily:'Inter_400Regular',fontWeight:'400'},hint:{fontSize:11,lineHeight:16,color:colors.muted},flex:{flex:1,minWidth:0},
  header:{height:100,paddingHorizontal:18,paddingBottom:12,flexDirection:'row',alignItems:'flex-end',backgroundColor:colors.surface},back:{width:38,height:38,marginRight:8,flexShrink:0,alignItems:'center',justifyContent:'center'},title:{flex:1,minWidth:0,fontSize:17,lineHeight:23,fontWeight:'600',color:colors.ink,height:38,textAlignVertical:'center',paddingTop:7},

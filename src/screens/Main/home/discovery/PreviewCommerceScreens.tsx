@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import {cartQuote,cartVoucherGroups} from './previewCheckoutQuote';
 import type {PreviewVoucherChoice} from './previewVoucherModel';
 import {VoucherEntry,PreviewVoucherSheet} from './PreviewVoucherSheet';
@@ -56,6 +57,7 @@ function validateAddress(address: PreviewAddress): AddressErrors {
 }
 
 function Notice({ children = 'Design preview · Sample products & prices' }: { children?: React.ReactNode }) {
+ const {styles:s}=useTheme();
   return <Text style={s.notice}>{children}</Text>;
 }
 
@@ -69,6 +71,7 @@ type PreviewCartScreenProps = {
 };
 
 export function PreviewCartScreen({ lines, onQuantity, onRemove, onCheckout, onProduct, onBack }: PreviewCartScreenProps) {
+ const {styles:s,colors}=useTheme();
   const insets = useSafeAreaInsets();
   const resolved = useMemo(() => resolveLines(lines), [lines]);
   const subtotal = subtotalFor(resolved);
@@ -182,6 +185,7 @@ type PreviewCheckoutScreenProps = {
 const fromDemoAddress = (row: DemoAddress): PreviewAddress => ({name:row.name, phone:row.contact, line:row.line, city:row.region});
 
 export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onFinish, voucherChoice, onVoucherChoice }: PreviewCheckoutScreenProps) {
+ const {styles:s,colors}=useTheme();
   const insets = useSafeAreaInsets();
   const resolved = useMemo(() => resolveLines(lines), [lines]);
   const voucherGroups = cartVoucherGroups(lines);
@@ -453,6 +457,7 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
   );
 }
 
+const useTheme=()=>useCommerceTheme(s,colors);
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
   flex: { flex: 1, minWidth: 0 },

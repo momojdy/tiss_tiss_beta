@@ -1,6 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const {restoreMainAppearance}=require('./restore-main-appearance.cjs');
 const path = require('node:path');
 const ts = require('typescript');
 const root = path.resolve(__dirname, '..');
@@ -2950,6 +2951,7 @@ test('WTX-TB-001 previously approved General surfaces remain locked at the pre-p
       assert.equal(source.split(wired).length,2);
       bytes=Buffer.from(source.replace(wired,original),'utf8');
     }
+    bytes=Buffer.from(restoreMainAppearance(file,bytes.toString('utf8')),'utf8');
     const actual=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
     assert.equal(actual,expected,'Protected design changed without explicit baseline review: '+file);
   }

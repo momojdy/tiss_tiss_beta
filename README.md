@@ -1086,3 +1086,7 @@ Main means all non-feature, non-Wallet customer surfaces, including Favs, For Yo
 ### 2026-12-11 — Main Favs, browsing and storefront appearance
 
 The Main appearance also controls the Favs publication feed, following cards and comment/action sheets, search/catalog pages, and storefront tabs, cards and navigation. Original approved source is recoverable through the appearance-only manifest. No feature or Wallet preference changes. Native visual verification remains open.
+
+### 2026-12-11 — Main cart and checkout appearance
+
+Cart workspace, checkout, cart search and overlays, shared cart controls, purchase preparation and voucher choices now use Main's manual appearance palette. No payment, cart, navigation or feature/Wallet behavior changes. The original light source is preserved in reversible appearance-only records. Native visual confirmation remains open.

@@ -1,15 +1,20 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React,{useState} from 'react';
 import {Pressable,View,StyleSheet} from 'react-native';
 import {colors} from './PreviewPrimitives';
-import {CartIcon,CartButton,CartCheck,CartSheet,CartText,cartUI as u,money} from './PreviewCartControls';
+import {CartIcon,CartButton,CartCheck,CartSheet,CartText,cartUI as lightCartUI,money} from './PreviewCartControls';
 import {copyVoucherChoice,merchantVoucherValue,quoteVoucherGroups,updateVoucherChoice,SHOP_VOUCHER,MERCHANT_VOUCHER,MERCHANT_MINIMUM,WANTISS_VOUCHER,WANTISS_MINIMUM,type PreviewVoucherChoice,type VoucherGroup} from './previewVoucherModel';
 
 export function VoucherEntry({groups,value,onPress,testID}:{groups:readonly VoucherGroup[];value:PreviewVoucherChoice;onPress:()=>void;testID?:string}){
+ const {styles:s,colors}=useTheme();
+ const {styles:u}=useCommerceTheme(lightCartUI,{});
  const quote=quoteVoucherGroups(groups,value);
  const savings=quote.merchant+quote.wantiss;
  return <Pressable accessibilityRole="button" accessibilityLabel="Choose vouchers" onPress={onPress} testID={testID} style={s.entry}><CartText>Vouchers</CartText><View style={u.flex}/><CartText style={u.accent}>{savings?('−'+money(savings)):'Select vouchers'}</CartText><CartIcon name="next" size={14} color={colors.muted}/></Pressable>;
 }
 export function VoucherChoices({groups,value,onChange,quantityControl=true}:{groups:readonly VoucherGroup[];value:PreviewVoucherChoice;onChange:(value:PreviewVoucherChoice)=>void;quantityControl?:boolean}){
+ const {styles:s}=useTheme();
+ const {styles:u}=useCommerceTheme(lightCartUI,{});
  const quote=quoteVoucherGroups(groups,value);
  return <View style={s.body}>
   <CartText style={s.heading}>Wantiss vouchers</CartText>
@@ -31,4 +36,5 @@ export function PreviewVoucherSheet({groups,value,onApply,onClose,quantityContro
   <VoucherChoices groups={groups} value={draft} onChange={setDraft} quantityControl={quantityControl}/>
  </CartSheet>;
 }
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({entry:{flexDirection:'row',alignItems:'center',gap:6,minHeight:42,paddingVertical:4},body:{gap:8},heading:{fontSize:13},merchant:{gap:4},row:{flexDirection:'row',alignItems:'center',gap:9,paddingVertical:7},amount:{width:80,padding:7,borderRadius:5,alignItems:'center'},platform:{backgroundColor:colors.blush},shop:{backgroundColor:colors.cream}});

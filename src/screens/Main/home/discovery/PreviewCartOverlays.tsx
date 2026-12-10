@@ -1,7 +1,8 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React,{useEffect,useMemo,useState,type MutableRefObject} from 'react';
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 import {colors,PreviewImage} from './PreviewPrimitives';
-import {CartAction,CartButton,CartCheck,CartChip,CartEmpty,CartIcon,CartIconButton,CartSheet,CartText,cartUI as u,money} from './PreviewCartControls';
+import {CartAction,CartButton,CartCheck,CartChip,CartEmpty,CartIcon,CartIconButton,CartSheet,CartText,cartUI as lightCartUI,money} from './PreviewCartControls';
 import {cartAvailable,cartCategoryCounts,cartImage,cartLineAmounts,cartOptions,cartSelection,compareFromLine,compareFromProduct,emptyCartFilter,groupCartRows,resolveCartRows,toggleCartComparison,type CartCompareItem,type CartFilter,type CartLine,type CartRow} from './previewCartModel';
 import {cartQuote} from './previewCheckoutQuote';
 import {getPreviewProduct,PREVIEW_PRODUCTS} from './previewCatalog';
@@ -12,6 +13,8 @@ import {chosenDemoAddress,demoShipping,type DemoDelivery} from './previewProduct
 const toggle=<T,>(values:readonly T[],value:T):T[]=>values.includes(value)?values.filter(item=>item!==value):[...values,value];
 
 export function CartFilterSheet({rows,value,onClose,onApply}:{rows:readonly CartRow[];value:CartFilter;onClose:()=>void;onApply:(value:CartFilter)=>void}){
+ const {styles:s}=useTheme();
+ const {styles:u}=useCommerceTheme(lightCartUI,{});
  const [draft,setDraft]=useState<CartFilter>(()=>({categories:[...value.categories],statuses:[...value.statuses]}));
  const statuses=[{id:'lowStock' as const,label:'Almost sold out',count:rows.filter(row=>row.status==='lowStock').length},{id:'unavailable' as const,label:'Unavailable',count:rows.filter(row=>!cartAvailable(row.line)).length}];
  return <CartSheet title="All filters" height="56%" onClose={onClose} testID="preview-cart-filters" footer={<View style={u.footerRow}><View style={u.flex}><CartButton label="Reset" secondary onPress={()=>setDraft(emptyCartFilter())}/></View><View style={u.flex}><CartButton label="Confirm" onPress={()=>onApply(draft)}/></View></View>}>
@@ -23,6 +26,8 @@ export function CartFilterSheet({rows,value,onClose,onApply}:{rows:readonly Cart
 }
 
 export function CartAmountDetails({quote,onClose,checkout=false}:{quote:ReturnType<typeof cartQuote>;onClose:()=>void;checkout?:boolean}){
+ const {styles:s,colors}=useTheme();
+ const {styles:u}=useCommerceTheme(lightCartUI,{});
  const [expanded,setExpanded]=useState<string[]>([]);
  const row=(label:string,value:number,discount=false)=><View style={u.between}><CartText style={u.hint}>{label}</CartText><CartText style={discount?u.accent:undefined}>{discount?'−':''}{money(value)}</CartText></View>;
  const detail=(id:string,label:string,value:number,key:'merchantSaving'|'platformSaving'|'coupon'|'wantiss')=>value>0?<View key={id}>
@@ -44,6 +49,8 @@ export function CartAmountDetails({quote,onClose,checkout=false}:{quote:ReturnTy
 }
 
 export function CartVariantSheet({row,onClose,onApply}:{row:CartRow;onClose:()=>void;onApply:(selection:PreviewSelection)=>boolean}){
+ const {styles:s,colors}=useTheme();
+ const {styles:u}=useCommerceTheme(lightCartUI,{});
  const [selection,setSelection]=useState(()=>cartSelection(row));
  const [grid,setGrid]=useState(true);
  const visual=getPreviewVisualRailOption(row.product);
@@ -65,6 +72,8 @@ function candidateRow(item:CartCompareItem):CartRow|null{
  return product?{line:{...item},product,status:'available'}:null;
 }
 export function CartComparisonSheet({lines,selectedKeys,savedIds,recentIds,delivery,selectionFor,onClose,onProduct,backRef}:{lines:readonly CartLine[];selectedKeys:readonly string[];savedIds:readonly string[];recentIds:readonly string[];delivery:DemoDelivery;selectionFor:(id:string)=>PreviewSelection;onClose:()=>void;onProduct:(id:string,selection?:PreviewSelection)=>void;backRef:MutableRefObject<(()=>void)|null>}){
+ const {styles:s,colors}=useTheme();
+ const {styles:u}=useCommerceTheme(lightCartUI,{});
  const [items,setItems]=useState<CartCompareItem[]>(()=>lines.filter(line=>cartAvailable(line)&&selectedKeys.includes(line.key)).slice(0,4).map(compareFromLine));
  const [source,setSource]=useState<CompareSource>('Cart');
  const [category,setCategory]=useState(()=>getPreviewProduct(items[0]?.productId??'')?.category??'All');
@@ -115,6 +124,7 @@ export function CartComparisonSheet({lines,selectedKeys,savedIds,recentIds,deliv
   }):<CartEmpty title="No products here" detail={source==='Recently browsed'&&!recentIds.length?'Products you view will appear here.':'Choose another category or source.'} action={()=>setCategory('All')} label="View all"/>}
  </CartSheet>;
 }
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({
  filterGrid:{flexDirection:'row',flexWrap:'wrap',gap:7},filterCell:{width:'31.7%'},statusCell:{minWidth:'43%'},amountRow:{flexDirection:'row',alignItems:'center',gap:5,minHeight:32},amountDetail:{backgroundColor:colors.soft,padding:8,borderRadius:5,gap:5},thumbnails:{gap:8},thumbnailCell:{alignItems:'center'},thumbnail:{width:55,height:55,borderRadius:5},bigImage:{width:85,height:85,borderRadius:5},variantGrid:{flexDirection:'row',flexWrap:'wrap',gap:7},variantCell:{width:'31.7%',backgroundColor:colors.soft,borderRadius:5,overflow:'hidden',borderWidth:0.5,borderColor:'transparent'},variantList:{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:colors.soft,borderRadius:5,borderWidth:0.5,borderColor:'transparent'},selected:{backgroundColor:colors.blush,borderColor:colors.accent},variantImage:{width:'100%',aspectRatio:1},variantSmallImage:{width:55,height:55,borderRadius:4},tabs:{flexDirection:'row',gap:20,alignItems:'center'},tab:{minHeight:36,justifyContent:'center',borderBottomWidth:1,borderBottomColor:'transparent'},tabActive:{borderBottomColor:colors.accent},chipRail:{gap:6},compareRow:{flexDirection:'row',alignItems:'center',gap:7,paddingBottom:8},compareThumb:{width:76,height:76,borderRadius:5},skeletonImage:{width:72,height:72,borderRadius:5,backgroundColor:colors.soft},skeletonLine:{height:10,width:'90%',borderRadius:4,backgroundColor:colors.soft,marginVertical:5},comparisonColumns:{gap:8,paddingBottom:8},compareColumn:{width:155,paddingHorizontal:7,gap:7,borderRightWidth:0.5,borderRightColor:colors.line},compareImage:{width:'100%',aspectRatio:1,borderRadius:5},compareAttribute:{minHeight:64,paddingVertical:7,borderTopWidth:0.5,borderTopColor:colors.line,gap:3}
 });

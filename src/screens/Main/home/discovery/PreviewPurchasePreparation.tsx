@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import {productVoucherQuote,productVoucherGroup,copyVoucherChoice,type PreviewVoucherChoice} from './previewVoucherModel';
 import {VoucherEntry,VoucherChoices} from './PreviewVoucherSheet';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
@@ -35,16 +36,20 @@ const paths:Record<IconName,string>={
  home:'M3 11 12 3l9 8v10h-6v-7H9v7H3z',cart:'M2 4h3l3 11h12l2-8H6m3 12h.1m9 0h.1',
  saved:'M6 3h12v18l-6-4-6 4Z',message:'M3 4h18v13H9l-6 4z'
 };
-function Icon({name,size=18,color=colors.ink}:{name:IconName;size?:number;color?:string}){
+function Icon({name,size=18,color}:{name:IconName;size?:number;color?:string}){
+ const {colors}=useTheme();color=color??colors.ink;
  return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Path d={paths[name]}/></Svg>;
 }
 function Check({selected}:{selected:boolean}){
+ const {styles:s}=useTheme();
  return <View style={[s.check,selected&&s.checked]}>{selected?<Icon name="check" color="#fff" size={13}/>:null}</View>;
 }
 function Copy({children,style,numberOfLines}:{children:React.ReactNode;style?:any;numberOfLines?:number}){
+ const {styles:s}=useTheme();
  return <Text numberOfLines={numberOfLines} style={[s.copy,style]}>{children}</Text>;
 }
 function Button({label,onPress,testID,disabled=false}:{label:string;onPress:()=>void;testID?:string;disabled?:boolean}){
+ const {styles:s}=useTheme();
  return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={({pressed})=>[s.primary,pressed&&s.pressed,disabled&&s.disabled]}><Copy style={s.primaryText}>{label}</Copy></Pressable>;
 }
 const ADDON_LIMIT=10;
@@ -61,6 +66,7 @@ type Props={
 };
 /** WTX-TB-001: a contextual, local-only purchase preview. No payment or messaging APIs. */
 export function PreviewPurchasePreparation({product,selection,delivery,onDelivery,onBack,onContinue,intent='buy',onDraft,shortcuts,voucherChoice,onVoucherChoice}:Props){
+ const {styles:s,colors}=useTheme();
  const insets=useSafeAreaInsets();
  // A real italic face is needed: the named regular Inter font may not synthesize italics on native.
  const [noteFontLoaded]=useFonts({Inter_400Regular_Italic:require('@expo-google-fonts/inter/400Regular_Italic/Inter_400Regular_Italic.ttf')});
@@ -283,6 +289,7 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
  </View>;
 }
 const hair=0.5;
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({
  screen:{flex:1,backgroundColor:'transparent'},backdrop:{...StyleSheet.absoluteFill,backgroundColor:'rgba(24,16,23,0.34)'},sheetWrap:{flex:1,justifyContent:'flex-end'},sheet:{height:'85%',backgroundColor:colors.surface,borderTopLeftRadius:12,borderTopRightRadius:12,overflow:'hidden'},
  copy:{fontSize:13,lineHeight:18,color:colors.ink,fontFamily:'Inter_400Regular',fontWeight:'400'},heading:{fontSize:15,fontFamily:'Inter_400Regular',fontWeight:'400'},hint:{fontSize:11,lineHeight:16,color:colors.muted},tiny:{fontSize:10,lineHeight:14,color:colors.muted},accent:{color:colors.accent},green:{color:colors.green,fontSize:10},price:{fontSize:19,lineHeight:25,color:colors.accent,fontFamily:'Inter_500Medium'},amount:{fontSize:30,lineHeight:42,color:colors.ink,fontFamily:'Inter_400Regular'},

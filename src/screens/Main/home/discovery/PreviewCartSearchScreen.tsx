@@ -1,15 +1,18 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React,{useEffect,useRef,useState} from 'react';
 import {Keyboard,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,TextInput,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {PREVIEW_CATEGORIES,PREVIEW_PRODUCTS,selectPreviewProducts} from './previewCatalog';
 import {colors,PreviewImage} from './PreviewPrimitives';
-import {CartAction,CartButton,CartHeader,CartIcon,CartIconButton,CartSheet,CartText,cartUI as u} from './PreviewCartControls';
+import {CartAction,CartButton,CartHeader,CartIcon,CartIconButton,CartSheet,CartText,cartUI as lightCartUI} from './PreviewCartControls';
 import {usePreviewOverlayBack} from './PreviewNavigationContext';
 
 /** Cart-origin search only. The Home search and its approved layout are unchanged.
  * Picture selection is a local catalogue reference, not image recognition.
  * Voice entry uses the device keyboard's own dictation, not a recording service. */
 export function PreviewCartSearchScreen({history,onSearch,onBack}:{history:readonly string[];onSearch:(query:string)=>void;onBack:()=>void}){
+ const {styles:s,colors}=useTheme();
+ const {styles:u}=useCommerceTheme(lightCartUI,{});
  const insets=useSafeAreaInsets();
  const input=useRef<TextInput>(null);
  const [query,setQuery]=useState('');
@@ -48,6 +51,7 @@ export function PreviewCartSearchScreen({history,onSearch,onBack}:{history:reado
   {mode==='voice'?<CartSheet title="Voice search" keyboard onClose={dismiss} footer={<CartButton label="Search" disabled={!voiceDraft.trim()} onPress={()=>submit(voiceDraft)}/>}><View style={u.row}><CartIcon name="mic" color={colors.accent} size={21}/><CartText style={[u.hint,{flex:1}]}>Use the microphone on your keyboard to dictate what you’re looking for, or type your search.</CartText></View><TextInput accessibilityLabel="Dictate or type search" value={voiceDraft} onChangeText={setVoiceDraft} placeholder="What are you looking for?" placeholderTextColor={colors.muted} maxLength={120} returnKeyType="search" onSubmitEditing={()=>submit(voiceDraft)} style={s.voiceInput}/></CartSheet>:null}
  </View>;
 }
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({
  header:{height:100,paddingHorizontal:12,paddingBottom:12,flexDirection:'row',alignItems:'flex-end',gap:5,backgroundColor:colors.surface},field:{flex:1,minWidth:0,flexDirection:'row',alignItems:'center',backgroundColor:colors.soft,borderRadius:6,minHeight:42,paddingLeft:10},input:{flex:1,minWidth:0,color:colors.ink,fontSize:13,fontFamily:'Inter_400Regular',paddingVertical:7},
  content:{padding:14,gap:10,paddingBottom:24},chips:{flexDirection:'row',gap:6,flexWrap:'wrap'},chip:{backgroundColor:colors.soft,borderRadius:5,paddingHorizontal:9,paddingVertical:7,maxWidth:150},grid:{flexDirection:'row',flexWrap:'wrap',gap:7},tile:{width:'48.8%',backgroundColor:colors.soft,borderRadius:5,flexDirection:'row',alignItems:'center',gap:7,padding:4,minHeight:62},photo:{width:53,height:53,borderRadius:4},placeholder:{width:53,height:53,borderRadius:4,backgroundColor:colors.line},suggestion:{flexDirection:'row',alignItems:'center',gap:9,paddingVertical:9,borderBottomWidth:.5,borderBottomColor:colors.line},

@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import {cartVoucherGroups} from './previewCheckoutQuote';
 import {cartVoucherChoice} from './previewVoucherModel';
 import {PreviewVoucherSheet} from './PreviewVoucherSheet';
@@ -7,7 +8,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import {colors,PreviewImage} from './PreviewPrimitives';
 import {usePreviewOverlayBack} from './PreviewNavigationContext';
-import {CartAction,CartAddressSheet,CartButton,CartCheck,CartChip,CartEmpty,CartHeader,CartIcon,CartIconButton,CartSheet,CartText,cartUI as u,money,type CartIconName} from './PreviewCartControls';
+import {CartAction,CartAddressSheet,CartButton,CartCheck,CartChip,CartEmpty,CartHeader,CartIcon,CartIconButton,CartSheet,CartText,cartUI as lightCartUI,money,type CartIconName} from './PreviewCartControls';
 import {CartAmountDetails,CartComparisonSheet,CartFilterSheet,CartVariantSheet} from './PreviewCartOverlays';
 import {cartAgainProducts,cartAvailable,cartImage,cartLineAmounts,cartOptions,cartSelection,cartSimilarProducts,cartStatusText,emptyCartFilter,filterCartRows,groupCartRows,resolveCartRows,selectedCartLines,setCartGroup,setCartPurchaseKeys,toggleCartKeys,toggleCartPin,type CartFilter,type CartQuick,type CartRow} from './previewCartModel';
 import {cartQuote,eligibleCartCoupons} from './previewCheckoutQuote';
@@ -25,9 +26,10 @@ function selectionStatus(keys:readonly string[],picked:ReadonlySet<string>){cons
 
 /** Same Home dock, with the cart checkout controls kept in their own row above it. */
 function CartDock({model,host}:{model:HomeDesignPreviewModel;host?:HostNavigation}){
+ const {dark}=useTheme();
  const insets=useSafeAreaInsets();
  const leave=(action?:()=>void)=>{model.close();action?.();};
- return <View style={{paddingTop:5,paddingBottom:18+(Platform.OS==='android'?insets.bottom:0),backgroundColor:'#F8F5F7'}}>
+ return <View style={{paddingTop:5,paddingBottom:18+(Platform.OS==='android'?insets.bottom:0),backgroundColor:dark?'#221C27':'#F8F5F7'}}>
   <WantissBottomDock activeTab="cart" cartCount={model.cartCount} {...host?.dockIndicators}
    onHomePress={()=>leave(host?.onHome)} onShowcasePress={()=>{model.close();model.discover();}}
    onMessagesPress={host?.onMessages?()=>leave(host.onMessages):undefined}
@@ -36,6 +38,8 @@ function CartDock({model,host}:{model:HomeDesignPreviewModel;host?:HostNavigatio
 }
 
 export function PreviewCartWorkspaceScreen({model,host}:{model:HomeDesignPreviewModel;host?:HostNavigation}){
+ const {styles:s,colors}=useTheme();
+ const {styles:u}=useCommerceTheme(lightCartUI,{});
  const {width}=useWindowDimensions();
  const [management,setManagement]=useState(false);
  const [managementKeys,setManagementKeys]=useState<string[]>([]);
@@ -168,7 +172,9 @@ export function PreviewCartWorkspaceScreen({model,host}:{model:HomeDesignPreview
   {overlay?.kind==='coupons'?<PreviewVoucherSheet groups={voucherGroups} value={voucherChoice} onApply={value=>{model.setVoucherChoice(value);close();}} onClose={close}/>:null}
  </View>;
 }
-function CartDisclosureLocal({label,action}:{label:string;action:()=>void}){return <Pressable accessibilityRole="button" onPress={action} style={u.between}><CartText>{label}</CartText><CartIcon name="next" size={14}/></Pressable>;}
+function CartDisclosureLocal({label,action}:{label:string;action:()=>void}){
+ const {styles:u}=useCommerceTheme(lightCartUI,{});return <Pressable accessibilityRole="button" onPress={action} style={u.between}><CartText>{label}</CartText><CartIcon name="next" size={14}/></Pressable>;}
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({
  headerActions:{flexDirection:'row',alignItems:'center',gap:6,flexShrink:0},region:{flexDirection:'row',alignItems:'center',gap:2,minHeight:36},quickBar:{flexDirection:'row',alignItems:'center',paddingHorizontal:12,borderBottomWidth:0.5,borderBottomColor:colors.line,minHeight:41},quickRail:{gap:13,paddingRight:7},quickItem:{flexDirection:'row',alignItems:'center',gap:4,minHeight:38},activeFilter:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:14},list:{flex:1,backgroundColor:'#F8F5F7'},listContent:{paddingHorizontal:9,paddingTop:7,paddingBottom:10,gap:9},merchant:{backgroundColor:colors.surface,borderRadius:6,paddingHorizontal:7,paddingBottom:5},merchantHead:{flexDirection:'row',alignItems:'center',minHeight:40,gap:4},item:{paddingVertical:8},itemSeparated:{borderTopWidth:0.5,borderTopColor:colors.line},productRow:{flexDirection:'row',alignItems:'flex-start',gap:6},imageWrap:{position:'relative',width:82,height:82,borderRadius:5,overflow:'hidden'},productImage:{width:82,height:82,borderRadius:5},unavailableImage:{opacity:.65},unavailableTag:{position:'absolute',bottom:0,left:0,right:0,backgroundColor:'rgba(40,35,39,0.55)',alignItems:'center',paddingVertical:2},variantRow:{flexDirection:'row',alignItems:'center',gap:4,paddingVertical:3},benefits:{flexDirection:'row',alignItems:'center',gap:5,flexWrap:'wrap'},savingTag:{fontSize:10,color:colors.accent,backgroundColor:colors.blush,paddingHorizontal:4,paddingVertical:1,borderRadius:3},stockTag:{fontSize:10,color:colors.danger},stepper:{flexDirection:'row',alignItems:'center',backgroundColor:colors.soft,borderRadius:4},unavailableText:{gap:5,alignItems:'flex-start',marginTop:8},manageItemActions:{alignItems:'center'},similarRail:{flexDirection:'row',alignItems:'center',gap:6,paddingLeft:34,paddingTop:9},similarTile:{width:60,gap:3},similarImage:{width:60,height:60,borderRadius:5},similarPrice:{fontSize:10,color:colors.accent},recommendations:{padding:8,gap:8},bottom:{backgroundColor:colors.surface},footer:{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:10,paddingVertical:8,borderTopWidth:.5,borderTopColor:colors.line},selectAll:{flexDirection:'row',alignItems:'center',gap:0},footerTotal:{flex:1,minWidth:0,alignItems:'flex-end',paddingRight:3},resultRow:{flexDirection:'row',alignItems:'center',gap:9,paddingVertical:6,borderBottomWidth:.5,borderBottomColor:colors.line},resultImage:{width:64,height:64,borderRadius:5},input:{minHeight:42,backgroundColor:colors.soft,borderRadius:5,color:colors.ink,paddingHorizontal:10,fontFamily:'Inter_400Regular',fontSize:13}
 });

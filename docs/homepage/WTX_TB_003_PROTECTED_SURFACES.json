@@ -26,7 +26,7 @@
     {
       "path": "src/screens/Main/home/discovery/PreviewCartWorkspaceScreen.tsx",
       "before": "1107d33e2427ae4a7a37893ae476e7ea27bdabaf",
-      "after": "890dc568f9d88ae6342ae024828bbb81200e4bfa"
+      "after": "3616086d89d17052ba933a9efe4ce9473be0ad02"
     },
     {
       "path": "src/screens/Main/home/BottomNav.tsx",
@@ -97,14 +97,14 @@
     "src/screens/Main/home/discovery/PreviewAddressEditor.tsx": "90627a6faad193d2ea5dd483fa1afc168644d971",
     "src/screens/Main/home/discovery/PreviewBookmarkIcon.tsx": "7b192758e57f2b2a77f3247c5d4c38f5db1c9316",
     "src/screens/Main/home/discovery/PreviewBrowseScreens.tsx": "fd6559b10ea58162ef7002addded226854d09da2",
-    "src/screens/Main/home/discovery/PreviewCartCheckoutScreen.tsx": "0503120d0ffb7159f5387417b7622ebeff6eab2b",
-    "src/screens/Main/home/discovery/PreviewCartControls.tsx": "a8c12d313614e624ca5d05d052558b89264417ec",
-    "src/screens/Main/home/discovery/PreviewCartOverlays.tsx": "4ae21416a807d09a0a63e75ab44ce3d861ad4914",
-    "src/screens/Main/home/discovery/PreviewCartSearchScreen.tsx": "76ab4a64790a9f565a569daddd0a9b37c28237c2",
-    "src/screens/Main/home/discovery/PreviewCartWorkspaceScreen.tsx": "890dc568f9d88ae6342ae024828bbb81200e4bfa",
+    "src/screens/Main/home/discovery/PreviewCartCheckoutScreen.tsx": "694d96e6d5f0fe9c9f2a020b75b596e14d3228b2",
+    "src/screens/Main/home/discovery/PreviewCartControls.tsx": "85583e46a0ef66693e3316f3ff1fe799d8213c74",
+    "src/screens/Main/home/discovery/PreviewCartOverlays.tsx": "49247d394e6cfe0b02c78d1e3e643730ae9b3bb1",
+    "src/screens/Main/home/discovery/PreviewCartSearchScreen.tsx": "ed69f3e5d87dec635a84473b9ed68f2b4585c45c",
+    "src/screens/Main/home/discovery/PreviewCartWorkspaceScreen.tsx": "3616086d89d17052ba933a9efe4ce9473be0ad02",
     "src/screens/Main/home/discovery/PreviewChatComposerExtras.tsx": "2ea8ebbbbe552b7569dac6d84587bd4c2ed657ee",
     "src/screens/Main/home/discovery/PreviewChatQuickMenu.tsx": "33155a3a2471863227767d6f347955daa8cc34c2",
-    "src/screens/Main/home/discovery/PreviewCommerceScreens.tsx": "fa18c79fa04cde631e7b6611dbf575f3622a8a7a",
+    "src/screens/Main/home/discovery/PreviewCommerceScreens.tsx": "eff1415a0207dc88a4874e264302e7eb921c54a9",
     "src/screens/Main/home/discovery/PreviewMediaScreens.tsx": "bfd91bc7bcd95e80dd4447152320c10b2614e65f",
     "src/screens/Main/home/discovery/PreviewMerchantControls.tsx": "e508e84c1f50a7fac515123fba65c51529d6f6b3",
     "src/screens/Main/home/discovery/PreviewNavigationContext.tsx": "adbe1a358743790c969ac1f597f589bd45690354",
@@ -114,7 +114,7 @@
     "src/screens/Main/home/discovery/PreviewProductEnrichedSections.tsx": "16c4d0f4edb9c856e7a4cacd7df6728a56ed11e9",
     "src/screens/Main/home/discovery/PreviewProductMediaExtras.tsx": "e82d314c91463aa453cd55e204ca8915c2f9baf7",
     "src/screens/Main/home/discovery/PreviewProductScreen.tsx": "69cc56dbd33072ffceca07f1750466eb9b066068",
-    "src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx": "de285d10e32f5fc543667966e7b77ad1cb97b17d",
+    "src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx": "0efb73c59f3a02e89f3efb5f363e7e0aab80dec0",
     "src/screens/Main/home/discovery/PreviewReviewCommunity.tsx": "d185bf11f1d03e36747ce0e934d450bd7b24a870",
     "src/screens/Main/home/discovery/PreviewScreenshotSearchSheet.tsx": "3eb9baab2b440fb3441f921a43516933c169c453",
     "src/screens/Main/home/discovery/PreviewSellerChatScreen.tsx": "5782d1e1c124b30af46b69a9c49af31c001f3143",
@@ -124,7 +124,7 @@
     "src/screens/Main/home/discovery/PreviewShopMessagingContext.ts": "3738a027b3890186187ef465b38134db5010725f",
     "src/screens/Main/home/discovery/PreviewStorefrontOverlays.tsx": "c3ca0fdf9e3f8ea1b8d28e99a6ac6ce24569124c",
     "src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx": "bfd4fe0c71228a17838075646c45054ce8615506",
-    "src/screens/Main/home/discovery/PreviewVoucherSheet.tsx": "b24d3a726cab6c1e6d776ec9bc69c870bafef4e3",
+    "src/screens/Main/home/discovery/PreviewVoucherSheet.tsx": "223df469ffe1e4419a27ec60e03e4821841b63d8",
     "src/screens/Main/home/discovery/PreviewWalletGroupBuy.tsx": "38f8fc179c9f381f9adcd84ca2260923dfab7a84",
     "src/screens/Main/home/discovery/PreviewWishlistScreen.tsx": "0793ec86f431171b1cde3a596ebecfbe347ec9f0",
     "src/screens/Main/home/discovery/previewAddressMapModel.ts": "bbdb495e1040b9dfb6e25e3d3057190e2d68e5b9",
@@ -751,6 +751,46 @@
         "path": "src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx",
         "before": "11719d359e0bd1d56fb5f9c38e90c5afcb703bcf",
         "after": "bfd4fe0c71228a17838075646c45054ce8615506"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewCartControls.tsx",
+        "before": "a8c12d313614e624ca5d05d052558b89264417ec",
+        "after": "85583e46a0ef66693e3316f3ff1fe799d8213c74"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewCartWorkspaceScreen.tsx",
+        "before": "890dc568f9d88ae6342ae024828bbb81200e4bfa",
+        "after": "3616086d89d17052ba933a9efe4ce9473be0ad02"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewCartCheckoutScreen.tsx",
+        "before": "0503120d0ffb7159f5387417b7622ebeff6eab2b",
+        "after": "694d96e6d5f0fe9c9f2a020b75b596e14d3228b2"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewCartSearchScreen.tsx",
+        "before": "76ab4a64790a9f565a569daddd0a9b37c28237c2",
+        "after": "ed69f3e5d87dec635a84473b9ed68f2b4585c45c"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewCartOverlays.tsx",
+        "before": "4ae21416a807d09a0a63e75ab44ce3d861ad4914",
+        "after": "49247d394e6cfe0b02c78d1e3e643730ae9b3bb1"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewCommerceScreens.tsx",
+        "before": "fa18c79fa04cde631e7b6611dbf575f3622a8a7a",
+        "after": "eff1415a0207dc88a4874e264302e7eb921c54a9"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx",
+        "before": "de285d10e32f5fc543667966e7b77ad1cb97b17d",
+        "after": "0efb73c59f3a02e89f3efb5f363e7e0aab80dec0"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewVoucherSheet.tsx",
+        "before": "b24d3a726cab6c1e6d776ec9bc69c870bafef4e3",
+        "after": "223df469ffe1e4419a27ec60e03e4821841b63d8"
       }
     ]
   },
@@ -763,7 +803,7 @@
   "mainAppearanceVisualPass": {
     "date": "2026-12-11",
     "baseCommit": "a78ea37dd9a01b2ede0e0d7451601e6b5328e5fd",
-    "scope": "Appearance-only Home shell, search, channel tabs, shortcut labels and shared buyer dock. Me and its six cards/rows. Main shopping feed, alternating product cards, product page, purchase sheets and commerce route host. Favs publication feed, comments/actions, search/catalog and storefront.",
+    "scope": "Appearance-only Home shell, search, channel tabs, shortcut labels and shared buyer dock. Me and its six cards/rows. Main shopping feed, alternating product cards, product page, purchase sheets and commerce route host. Favs publication feed, comments/actions, search/catalog and storefront. Main cart, checkout, shopping voucher and purchase configuration.",
     "files": [
       {
         "path": "src/screens/Main/mainHomeScreen.tsx",
@@ -1428,6 +1468,274 @@
           {
             "before": "color={tint}/>",
             "after": "color={tint??colors.ink}/>"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewCartControls.tsx",
+        "before": "a8c12d313614e624ca5d05d052558b89264417ec",
+        "after": "85583e46a0ef66693e3316f3ff1fe799d8213c74",
+        "patches": [
+          {
+            "before": "import React,{useEffect,useState,type ReactNode,type MutableRefObject} from 'react';",
+            "after": "import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';\nimport React,{useEffect,useState,type ReactNode,type MutableRefObject} from 'react';"
+          },
+          {
+            "before": "const s=StyleSheet.create(",
+            "after": "const useTheme=()=>useCommerceTheme(s,colors);\nconst s=StyleSheet.create("
+          },
+          {
+            "before": "export function CartIcon({name,size=18,color=colors.ink}:{name:CartIconName;size?:number;color?:string}){",
+            "after": "export function CartIcon({name,size=18,color}:{name:CartIconName;size?:number;color?:string}){\n const {colors}=useTheme();color=color??colors.ink;"
+          },
+          {
+            "before": "export function CartText({children,style,lines}:{children:ReactNode;style?:StyleProp<TextStyle>;lines?:number}){",
+            "after": "export function CartText({children,style,lines}:{children:ReactNode;style?:StyleProp<TextStyle>;lines?:number}){\n const {styles:s}=useTheme();"
+          },
+          {
+            "before": "export function CartIconButton({name,label,onPress,size=19,color,testID,disabled=false}:{name:CartIconName;label:string;onPress:()=>void;size?:number;color?:string;testID?:string;disabled?:boolean}){",
+            "after": "export function CartIconButton({name,label,onPress,size=19,color,testID,disabled=false}:{name:CartIconName;label:string;onPress:()=>void;size?:number;color?:string;testID?:string;disabled?:boolean}){\n const {styles:s}=useTheme();"
+          },
+          {
+            "before": "export function CartCheck({checked,partial=false,disabled=false,label,onPress}:{checked:boolean;partial?:boolean;disabled?:boolean;label:string;onPress:()=>void}){",
+            "after": "export function CartCheck({checked,partial=false,disabled=false,label,onPress}:{checked:boolean;partial?:boolean;disabled?:boolean;label:string;onPress:()=>void}){\n const {styles:s}=useTheme();"
+          },
+          {
+            "before": "export function CartButton({label,onPress,disabled=false,secondary=false,danger=false,testID}:{label:string;onPress:()=>void;disabled?:boolean;secondary?:boolean;danger?:boolean;testID?:string}){",
+            "after": "export function CartButton({label,onPress,disabled=false,secondary=false,danger=false,testID}:{label:string;onPress:()=>void;disabled?:boolean;secondary?:boolean;danger?:boolean;testID?:string}){\n const {styles:s,colors}=useTheme();"
+          },
+          {
+            "before": "export function CartAction({label,icon,onPress,accent=false,disabled=false,testID}:{label:string;icon?:CartIconName;onPress:()=>void;accent?:boolean;disabled?:boolean;testID?:string}){",
+            "after": "export function CartAction({label,icon,onPress,accent=false,disabled=false,testID}:{label:string;icon?:CartIconName;onPress:()=>void;accent?:boolean;disabled?:boolean;testID?:string}){\n const {styles:s,colors}=useTheme();"
+          },
+          {
+            "before": "export function CartHeader({title,onBack,children}:{title:string;onBack:()=>void;children?:ReactNode}){",
+            "after": "export function CartHeader({title,onBack,children}:{title:string;onBack:()=>void;children?:ReactNode}){\n const {styles:s}=useTheme();"
+          },
+          {
+            "before": "export function CartChip({label,selected,onPress}:{label:string;selected:boolean;onPress:()=>void}){",
+            "after": "export function CartChip({label,selected,onPress}:{label:string;selected:boolean;onPress:()=>void}){\n const {styles:s,colors}=useTheme();"
+          },
+          {
+            "before": "export function CartSheet({title,onClose,children,footer,height='auto',keyboard=false,toolbar,testID,fixedBody=false}:{title:string;onClose:()=>void;children:ReactNode;footer?:ReactNode;height?:'auto'|'56%'|'86%'|'90%'|'76%';keyboard?:boolean;toolbar?:ReactNode;testID?:string;fixedBody?:boolean}){",
+            "after": "export function CartSheet({title,onClose,children,footer,height='auto',keyboard=false,toolbar,testID,fixedBody=false}:{title:string;onClose:()=>void;children:ReactNode;footer?:ReactNode;height?:'auto'|'56%'|'86%'|'90%'|'76%';keyboard?:boolean;toolbar?:ReactNode;testID?:string;fixedBody?:boolean}){\n const {styles:s}=useTheme();"
+          },
+          {
+            "before": "export function CartDisclosure({label,detail,onPress,icon}:{label:string;detail?:string;onPress:()=>void;icon?:CartIconName}){",
+            "after": "export function CartDisclosure({label,detail,onPress,icon}:{label:string;detail?:string;onPress:()=>void;icon?:CartIconName}){\n const {styles:s,colors}=useTheme();"
+          },
+          {
+            "before": "export function CartEmpty({title,detail,action,label}:{title:string;detail?:string;action?:()=>void;label?:string}){",
+            "after": "export function CartEmpty({title,detail,action,label}:{title:string;detail?:string;action?:()=>void;label?:string}){\n const {styles:s,colors}=useTheme();"
+          },
+          {
+            "before": "export function CartAddressSheet({delivery,onChange,onClose,backRef}:{delivery:DemoDelivery;onChange:(value:DemoDelivery)=>void;onClose:()=>void;backRef?:MutableRefObject<(()=>void)|null>}){",
+            "after": "export function CartAddressSheet({delivery,onChange,onClose,backRef}:{delivery:DemoDelivery;onChange:(value:DemoDelivery)=>void;onClose:()=>void;backRef?:MutableRefObject<(()=>void)|null>}){\n const {styles:s,colors}=useTheme();"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewCartWorkspaceScreen.tsx",
+        "before": "890dc568f9d88ae6342ae024828bbb81200e4bfa",
+        "after": "3616086d89d17052ba933a9efe4ce9473be0ad02",
+        "patches": [
+          {
+            "before": "import {cartVoucherGroups} from './previewCheckoutQuote';",
+            "after": "import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';\nimport {cartVoucherGroups} from './previewCheckoutQuote';"
+          },
+          {
+            "before": "const s=StyleSheet.create(",
+            "after": "const useTheme=()=>useCommerceTheme(s,colors);\nconst s=StyleSheet.create("
+          },
+          {
+            "before": "cartUI as u",
+            "after": "cartUI as lightCartUI"
+          },
+          {
+            "before": "function CartDock({model,host}:{model:HomeDesignPreviewModel;host?:HostNavigation}){",
+            "after": "function CartDock({model,host}:{model:HomeDesignPreviewModel;host?:HostNavigation}){\n const {dark}=useTheme();"
+          },
+          {
+            "before": "export function PreviewCartWorkspaceScreen({model,host}:{model:HomeDesignPreviewModel;host?:HostNavigation}){",
+            "after": "export function PreviewCartWorkspaceScreen({model,host}:{model:HomeDesignPreviewModel;host?:HostNavigation}){\n const {styles:s,colors}=useTheme();\n const {styles:u}=useCommerceTheme(lightCartUI,{});"
+          },
+          {
+            "before": "function CartDisclosureLocal({label,action}:{label:string;action:()=>void}){",
+            "after": "function CartDisclosureLocal({label,action}:{label:string;action:()=>void}){\n const {styles:u}=useCommerceTheme(lightCartUI,{});"
+          },
+          {
+            "before": "paddingTop:5,paddingBottom:18+(Platform.OS==='android'?insets.bottom:0),backgroundColor:'#F8F5F7'",
+            "after": "paddingTop:5,paddingBottom:18+(Platform.OS==='android'?insets.bottom:0),backgroundColor:dark?'#221C27':'#F8F5F7'"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewCartCheckoutScreen.tsx",
+        "before": "0503120d0ffb7159f5387417b7622ebeff6eab2b",
+        "after": "694d96e6d5f0fe9c9f2a020b75b596e14d3228b2",
+        "patches": [
+          {
+            "before": "import {cartVoucherChoice} from './previewVoucherModel';",
+            "after": "import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';\nimport {cartVoucherChoice} from './previewVoucherModel';"
+          },
+          {
+            "before": "const s=StyleSheet.create(",
+            "after": "const useTheme=()=>useCommerceTheme(s,colors);\nconst s=StyleSheet.create("
+          },
+          {
+            "before": "cartUI as u",
+            "after": "cartUI as lightCartUI"
+          },
+          {
+            "before": "export function PreviewCartCheckoutScreen({route,model}:{route:CheckoutRoute;model:HomeDesignPreviewModel}){",
+            "after": "export function PreviewCartCheckoutScreen({route,model}:{route:CheckoutRoute;model:HomeDesignPreviewModel}){\n const {styles:s,colors}=useTheme();\n const {styles:u}=useCommerceTheme(lightCartUI,{});"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewCartSearchScreen.tsx",
+        "before": "76ab4a64790a9f565a569daddd0a9b37c28237c2",
+        "after": "ed69f3e5d87dec635a84473b9ed68f2b4585c45c",
+        "patches": [
+          {
+            "before": "import React,{useEffect,useRef,useState} from 'react';",
+            "after": "import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';\nimport React,{useEffect,useRef,useState} from 'react';"
+          },
+          {
+            "before": "const s=StyleSheet.create(",
+            "after": "const useTheme=()=>useCommerceTheme(s,colors);\nconst s=StyleSheet.create("
+          },
+          {
+            "before": "cartUI as u",
+            "after": "cartUI as lightCartUI"
+          },
+          {
+            "before": "export function PreviewCartSearchScreen({history,onSearch,onBack}:{history:readonly string[];onSearch:(query:string)=>void;onBack:()=>void}){",
+            "after": "export function PreviewCartSearchScreen({history,onSearch,onBack}:{history:readonly string[];onSearch:(query:string)=>void;onBack:()=>void}){\n const {styles:s,colors}=useTheme();\n const {styles:u}=useCommerceTheme(lightCartUI,{});"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewCartOverlays.tsx",
+        "before": "4ae21416a807d09a0a63e75ab44ce3d861ad4914",
+        "after": "49247d394e6cfe0b02c78d1e3e643730ae9b3bb1",
+        "patches": [
+          {
+            "before": "import React,{useEffect,useMemo,useState,type MutableRefObject} from 'react';",
+            "after": "import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';\nimport React,{useEffect,useMemo,useState,type MutableRefObject} from 'react';"
+          },
+          {
+            "before": "const s=StyleSheet.create(",
+            "after": "const useTheme=()=>useCommerceTheme(s,colors);\nconst s=StyleSheet.create("
+          },
+          {
+            "before": "cartUI as u",
+            "after": "cartUI as lightCartUI"
+          },
+          {
+            "before": "export function CartFilterSheet({rows,value,onClose,onApply}:{rows:readonly CartRow[];value:CartFilter;onClose:()=>void;onApply:(value:CartFilter)=>void}){",
+            "after": "export function CartFilterSheet({rows,value,onClose,onApply}:{rows:readonly CartRow[];value:CartFilter;onClose:()=>void;onApply:(value:CartFilter)=>void}){\n const {styles:s}=useTheme();\n const {styles:u}=useCommerceTheme(lightCartUI,{});"
+          },
+          {
+            "before": "export function CartAmountDetails({quote,onClose,checkout=false}:{quote:ReturnType<typeof cartQuote>;onClose:()=>void;checkout?:boolean}){",
+            "after": "export function CartAmountDetails({quote,onClose,checkout=false}:{quote:ReturnType<typeof cartQuote>;onClose:()=>void;checkout?:boolean}){\n const {styles:s,colors}=useTheme();\n const {styles:u}=useCommerceTheme(lightCartUI,{});"
+          },
+          {
+            "before": "export function CartVariantSheet({row,onClose,onApply}:{row:CartRow;onClose:()=>void;onApply:(selection:PreviewSelection)=>boolean}){",
+            "after": "export function CartVariantSheet({row,onClose,onApply}:{row:CartRow;onClose:()=>void;onApply:(selection:PreviewSelection)=>boolean}){\n const {styles:s,colors}=useTheme();\n const {styles:u}=useCommerceTheme(lightCartUI,{});"
+          },
+          {
+            "before": "export function CartComparisonSheet({lines,selectedKeys,savedIds,recentIds,delivery,selectionFor,onClose,onProduct,backRef}:{lines:readonly CartLine[];selectedKeys:readonly string[];savedIds:readonly string[];recentIds:readonly string[];delivery:DemoDelivery;selectionFor:(id:string)=>PreviewSelection;onClose:()=>void;onProduct:(id:string,selection?:PreviewSelection)=>void;backRef:MutableRefObject<(()=>void)|null>}){",
+            "after": "export function CartComparisonSheet({lines,selectedKeys,savedIds,recentIds,delivery,selectionFor,onClose,onProduct,backRef}:{lines:readonly CartLine[];selectedKeys:readonly string[];savedIds:readonly string[];recentIds:readonly string[];delivery:DemoDelivery;selectionFor:(id:string)=>PreviewSelection;onClose:()=>void;onProduct:(id:string,selection?:PreviewSelection)=>void;backRef:MutableRefObject<(()=>void)|null>}){\n const {styles:s,colors}=useTheme();\n const {styles:u}=useCommerceTheme(lightCartUI,{});"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewCommerceScreens.tsx",
+        "before": "fa18c79fa04cde631e7b6611dbf575f3622a8a7a",
+        "after": "eff1415a0207dc88a4874e264302e7eb921c54a9",
+        "patches": [
+          {
+            "before": "import {cartQuote,cartVoucherGroups} from './previewCheckoutQuote';",
+            "after": "import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';\nimport {cartQuote,cartVoucherGroups} from './previewCheckoutQuote';"
+          },
+          {
+            "before": "const s = StyleSheet.create(",
+            "after": "const useTheme=()=>useCommerceTheme(s,colors);\nconst s = StyleSheet.create("
+          },
+          {
+            "before": "function Notice({ children = 'Design preview · Sample products & prices' }: { children?: React.ReactNode }) {",
+            "after": "function Notice({ children = 'Design preview · Sample products & prices' }: { children?: React.ReactNode }) {\n const {styles:s}=useTheme();"
+          },
+          {
+            "before": "export function PreviewCartScreen({ lines, onQuantity, onRemove, onCheckout, onProduct, onBack }: PreviewCartScreenProps) {",
+            "after": "export function PreviewCartScreen({ lines, onQuantity, onRemove, onCheckout, onProduct, onBack }: PreviewCartScreenProps) {\n const {styles:s,colors}=useTheme();"
+          },
+          {
+            "before": "export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onFinish, voucherChoice, onVoucherChoice }: PreviewCheckoutScreenProps) {",
+            "after": "export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onFinish, voucherChoice, onVoucherChoice }: PreviewCheckoutScreenProps) {\n const {styles:s,colors}=useTheme();"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx",
+        "before": "de285d10e32f5fc543667966e7b77ad1cb97b17d",
+        "after": "0efb73c59f3a02e89f3efb5f363e7e0aab80dec0",
+        "patches": [
+          {
+            "before": "import {productVoucherQuote,productVoucherGroup,copyVoucherChoice,type PreviewVoucherChoice} from './previewVoucherModel';",
+            "after": "import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';\nimport {productVoucherQuote,productVoucherGroup,copyVoucherChoice,type PreviewVoucherChoice} from './previewVoucherModel';"
+          },
+          {
+            "before": "const s=StyleSheet.create(",
+            "after": "const useTheme=()=>useCommerceTheme(s,colors);\nconst s=StyleSheet.create("
+          },
+          {
+            "before": "function Icon({name,size=18,color=colors.ink}:{name:IconName;size?:number;color?:string}){",
+            "after": "function Icon({name,size=18,color}:{name:IconName;size?:number;color?:string}){\n const {colors}=useTheme();color=color??colors.ink;"
+          },
+          {
+            "before": "function Check({selected}:{selected:boolean}){",
+            "after": "function Check({selected}:{selected:boolean}){\n const {styles:s}=useTheme();"
+          },
+          {
+            "before": "function Copy({children,style,numberOfLines}:{children:React.ReactNode;style?:any;numberOfLines?:number}){",
+            "after": "function Copy({children,style,numberOfLines}:{children:React.ReactNode;style?:any;numberOfLines?:number}){\n const {styles:s}=useTheme();"
+          },
+          {
+            "before": "function Button({label,onPress,testID,disabled=false}:{label:string;onPress:()=>void;testID?:string;disabled?:boolean}){",
+            "after": "function Button({label,onPress,testID,disabled=false}:{label:string;onPress:()=>void;testID?:string;disabled?:boolean}){\n const {styles:s}=useTheme();"
+          },
+          {
+            "before": "export function PreviewPurchasePreparation({product,selection,delivery,onDelivery,onBack,onContinue,intent='buy',onDraft,shortcuts,voucherChoice,onVoucherChoice}:Props){",
+            "after": "export function PreviewPurchasePreparation({product,selection,delivery,onDelivery,onBack,onContinue,intent='buy',onDraft,shortcuts,voucherChoice,onVoucherChoice}:Props){\n const {styles:s,colors}=useTheme();"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewVoucherSheet.tsx",
+        "before": "b24d3a726cab6c1e6d776ec9bc69c870bafef4e3",
+        "after": "223df469ffe1e4419a27ec60e03e4821841b63d8",
+        "patches": [
+          {
+            "before": "import React,{useState} from 'react';",
+            "after": "import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';\nimport React,{useState} from 'react';"
+          },
+          {
+            "before": "const s=StyleSheet.create(",
+            "after": "const useTheme=()=>useCommerceTheme(s,colors);\nconst s=StyleSheet.create("
+          },
+          {
+            "before": "cartUI as u",
+            "after": "cartUI as lightCartUI"
+          },
+          {
+            "before": "export function VoucherEntry({groups,value,onPress,testID}:{groups:readonly VoucherGroup[];value:PreviewVoucherChoice;onPress:()=>void;testID?:string}){",
+            "after": "export function VoucherEntry({groups,value,onPress,testID}:{groups:readonly VoucherGroup[];value:PreviewVoucherChoice;onPress:()=>void;testID?:string}){\n const {styles:s,colors}=useTheme();\n const {styles:u}=useCommerceTheme(lightCartUI,{});"
+          },
+          {
+            "before": "export function VoucherChoices({groups,value,onChange,quantityControl=true}:{groups:readonly VoucherGroup[];value:PreviewVoucherChoice;onChange:(value:PreviewVoucherChoice)=>void;quantityControl?:boolean}){",
+            "after": "export function VoucherChoices({groups,value,onChange,quantityControl=true}:{groups:readonly VoucherGroup[];value:PreviewVoucherChoice;onChange:(value:PreviewVoucherChoice)=>void;quantityControl?:boolean}){\n const {styles:s}=useTheme();\n const {styles:u}=useCommerceTheme(lightCartUI,{});"
           }
         ]
       }

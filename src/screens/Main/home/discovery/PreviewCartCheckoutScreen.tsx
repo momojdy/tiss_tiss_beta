@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import {cartVoucherChoice} from './previewVoucherModel';
 import {cartVoucherGroups} from './previewCheckoutQuote';
 import {PreviewVoucherSheet,VoucherEntry} from './PreviewVoucherSheet';
@@ -7,7 +8,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useFonts} from 'expo-font';
 import * as Clipboard from 'expo-clipboard';
 import {colors,PreviewImage} from './PreviewPrimitives';
-import {CartAction,CartAddressSheet,CartButton,CartCheck,CartChip,CartDisclosure,CartEmpty,CartHeader,CartIcon,CartIconButton,CartSheet,CartText,cartUI as u,money} from './PreviewCartControls';
+import {CartAction,CartAddressSheet,CartButton,CartCheck,CartChip,CartDisclosure,CartEmpty,CartHeader,CartIcon,CartIconButton,CartSheet,CartText,cartUI as lightCartUI,money} from './PreviewCartControls';
 import {CartAmountDetails} from './PreviewCartOverlays';
 import {cartImage,cartLineAmounts,cartOptions,cartSelection,groupCartRows,resolveCartRows,type CartLine,type CartRow} from './previewCartModel';
 import {cartQuote,merchantDeliveryOptions,type CartDeliveryChoice} from './previewCheckoutQuote';
@@ -32,6 +33,8 @@ const FRIENDS=['Alex M.','Jamie R.','Morgan L.','Taylor C.','Casey D.','Jordan P
  * All pricing and fulfillment below are local, illustrative values, never a real quote.
  * Confirmation cannot create an order, charge a wallet or transmit a payment request. */
 export function PreviewCartCheckoutScreen({route,model}:{route:CheckoutRoute;model:HomeDesignPreviewModel}){
+ const {styles:s,colors}=useTheme();
+ const {styles:u}=useCommerceTheme(lightCartUI,{});
  const insets=useSafeAreaInsets();
  const [italicLoaded]=useFonts({Inter_400Regular_Italic:require('@expo-google-fonts/inter/400Regular_Italic/Inter_400Regular_Italic.ttf')});
  const [loading,setLoading]=useState(true);
@@ -218,6 +221,7 @@ export function PreviewCartCheckoutScreen({route,model}:{route:CheckoutRoute;mod
  </View>;
 }
 
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({
  anchors:{flexDirection:'row',alignItems:'center',paddingHorizontal:14,borderBottomWidth:0.5,borderBottomColor:colors.line},
  anchor:{flex:1,alignItems:'center',justifyContent:'center',minHeight:39,borderBottomWidth:1,borderBottomColor:'transparent'},anchorActive:{borderBottomColor:colors.accent},
