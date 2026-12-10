@@ -6,13 +6,13 @@
 
 | Role | Source files | Files containing JSX | Dispatch declarations | JSX overlay call sites |
 | --- | ---: | ---: | ---: | ---: |
-| Consumer | 721 | 454 | 283 | 55 |
+| Consumer | 723 | 455 | 283 | 55 |
 | Business Space | 18 | 14 | 103 | 4 |
 | Goodies courier | 1 | 1 | 1 | 0 |
 | Tiss Admin | 243 | 125 | 92 | 21 |
-| Total | 983 | 594 | 479 | 80 |
+| Total | 985 | 595 | 479 | 80 |
 
-The counters measure source declarations and call sites. Repeated mounts, aliases, tabs declared in two places, and state branches can point to the same destination. Admin includes 76 mirrored CMS representation sources and keeps them separate from the consumer app's route count. The lexical trace identified 934 files on literal entry import chains. The remaining 49 now have dispositions, including the active Metro web map substitute. Unique destinations and their role and state variants still need deduplication before they can replace the historical 342-page estimate. [Static dispositions and baseline](WP02_STATIC_ENTRY_RECONCILIATION.md)
+The counters measure source declarations and call sites. Repeated mounts, aliases, tabs declared in two places, and state branches can point to the same destination. Admin includes 76 mirrored CMS representation sources and keeps them separate from the consumer app's route count. The source classification records which files are on literal entry import chains and the known alternate mounts, including the Metro web map substitute. Unique destinations and their role and state variants still need deduplication before they can replace the historical 342-page estimate. [Static dispositions and baseline](WP02_STATIC_ENTRY_RECONCILIATION.md)
 
 ### Source cross-checks
 

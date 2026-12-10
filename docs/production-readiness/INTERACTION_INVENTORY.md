@@ -4,11 +4,11 @@
 
 | Role | JSX control templates | Navigation-like call sites | Gesture or lifecycle call sites |
 | --- | ---: | ---: | ---: |
-| Consumer | 2,980 | 660 | 61 |
+| Consumer | 2,990 | 660 | 61 |
 | Business Space | 384 | 85 | 7 |
 | Goodies courier | 10 | 0 | 2 |
-| Tiss Admin | 1,233 | 252 | 21 |
-| Total | 4,607 | 997 | 91 |
+| Tiss Admin | 1,235 | 252 | 21 |
+| Total | 4,619 | 997 | 91 |
 
 The [machine-readable register](INTERACTION_INVENTORY.json) records component names, in-source label props, known callbacks and literal navigation arguments. A call site in mapped content counts as one template. The audit still needs to resolve custom and spread-prop handlers, computed destinations, fallback branches, role and state conditions, and representative repeated items.
 

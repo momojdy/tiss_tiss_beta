@@ -60,7 +60,7 @@
       "key": "staff",
       "renderer": "StaffDrawer",
       "file": "src/features/admin/overlays/PeopleDrawers.tsx",
-      "line": 426,
+      "line": 435,
       "status": "MOUNTED_WEB",
       "disposition": "People staff rows and access matrix open a staff UUID and return to People."
     },
@@ -69,7 +69,7 @@
       "key": "acc",
       "renderer": "AccountDrawer",
       "file": "src/features/admin/overlays/PeopleDrawers.tsx",
-      "line": 427,
+      "line": 436,
       "status": "MOUNTED_WEB",
       "disposition": "Accounts and Restrictions open the persisted account and return to People."
     },
@@ -78,16 +78,17 @@
       "key": "cust",
       "renderer": "CustomerDrawer",
       "file": "src/features/admin/overlays/PeopleDrawers.tsx",
-      "line": 428,
-      "status": "DISCONNECTED",
-      "disposition": "People Customers and global search use the empty prototype list. Signed-in account records are read into Accounts."
+      "line": 437,
+      "status": "MOUNTED_WEB",
+      "disposition": "Signed-in People Customers opens the matching canonical account by UUID. Restriction visibility follows the existing grant.",
+      "followupEvidence": "WP02_ADMIN_CUSTOMERS_VERIFICATION.json"
     },
     {
       "candidateId": "WTX-ADMIN-DRAWERS-A-41c159662dfd",
       "key": "aud",
       "renderer": "AuditDrawer",
       "file": "src/features/admin/overlays/PeopleDrawers.tsx",
-      "line": 429,
+      "line": 438,
       "status": "MOUNTED_WEB",
       "disposition": "People Audit log opens a persisted event and returns to the list."
     },

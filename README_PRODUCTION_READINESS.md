@@ -4,7 +4,7 @@ The production-readiness program covers the consumer app, Business Space, Tiss A
 
 ## Integration checkpoint · 2026-12-10
 
-WP-02 verified Tiss Admin People → Permissions with isolated Auth and PostgreSQL. The selected row opens the exact staff UUID and returns to the filtered directory. The next People route is Customers. The agent work register tracks delivery, integration, testing and the acceptance gates separately. [Permissions evidence](docs/production-readiness/WP02_ADMIN_PERMISSIONS_VERIFICATION.json) · [Agent work register](docs/production-readiness/AGENT_WORK_REGISTER.md) · [Next agent handover](docs/production-readiness/NEXT_AGENT_HANDOVER.md)
+WP-02 verified Tiss Admin People → Permissions with isolated Auth and PostgreSQL. The selected row opens the exact staff UUID and returns to the filtered directory. The Customers drawer passed the exact customer lookup and the separate restriction-access check. [Customers evidence](docs/production-readiness/WP02_ADMIN_CUSTOMERS_VERIFICATION.json) The agent work register tracks delivery, integration, testing and the acceptance gates separately. [Permissions evidence](docs/production-readiness/WP02_ADMIN_PERMISSIONS_VERIFICATION.json) · [Agent work register](docs/production-readiness/AGENT_WORK_REGISTER.md) · [Next agent handover](docs/production-readiness/NEXT_AGENT_HANDOVER.md)
 
 ## Addendum 01 · Feature Color Palette
 

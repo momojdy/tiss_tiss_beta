@@ -11,6 +11,8 @@
 
 ## WP-02 browser fixtures
 
+The Admin Customers and Permissions runners seed synthetic staff, grants and same-name profiles in disposable PostgreSQL. Real Auth and PostgREST scopes the reads. The cluster is removed by the runner. Screenshot hashes and the earlier failure are documented. [Customers evidence](WP02_ADMIN_CUSTOMERS_VERIFICATION.json) · [Permissions evidence](WP02_ADMIN_PERMISSIONS_VERIFICATION.json)
+
 | ID | Fixture | Scope and cleanup |
 | --- | --- | --- |
 | WTX-CENSUS-TEST-01 | `scripts/check-auth-census-browser.cjs` synthetic email, credential rejection and recovery acknowledgement | Isolated Chromium and loopback static export. HTTP responses are intercepted inside the test. No account, recovery email, or remote database record is created. Keep the runner and evidence outside application bundles. |

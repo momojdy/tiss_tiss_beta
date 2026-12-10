@@ -6,6 +6,7 @@ const { chromium } = require('playwright');
 const serveCensusExport = require('./serve-census-export.cjs');
 const { installCmsReads, verifyContent } = require('./admin-local-content-browser.cjs');
 const { installRestrictionReads, verifyPeople } = require('./admin-local-people-browser.cjs');
+const verifyAdminCustomers = require('./admin-local-customers.cjs');
 const { installBranding, verifyBranding } = require('./admin-local-branding-browser.cjs');
 const { installIngredientReads, verifyIngredientRequests } = require('./admin-local-ingredient-requests.cjs');
 const { installProductNoticeReads, verifyProductNotice } = require('./admin-local-product-notice.cjs');
@@ -403,15 +404,14 @@ async function verify({ exportRoot, output, base, anonKey, actors, anonymous, ad
 
     await verifyContent({ actors, pg, scenario, signIn });
     await verifyPeople({ actors, pg, scenario, signIn, linkedBusiness, otherBusiness, originalName });
-    await scenario('People Requests and Customers expose their current empty states', () => signIn(superAdmin, 'people-drawer-availability', async (page, requests, capture) => {
+    await verifyAdminCustomers({ actors, anonymous, pg, scenario, signIn });
+    await scenario('People Requests exposes its current empty state', () => signIn(superAdmin, 'people-drawer-availability', async (page, requests, capture) => {
       await page.getByRole('tab', { name: 'People', exact: true }).tap();
-      for (const [section, empty] of [['Requests', 'No requests are waiting.'], ['Customers', 'No customers match.']]) {
-        await button(page, 'People section').tap();
-        await button(page, section).tap();
-        await textAt(page, empty).waitFor();
-        assert.equal(await button(page, 'Close').count(), 0);
-        await capture(`people-drawer-${section.toLowerCase()}`);
-      }
+      await button(page, 'People section').tap();
+      await button(page, 'Requests').tap();
+      await textAt(page, 'No requests are waiting.').waitFor();
+      assert.equal(await button(page, 'Close').count(), 0);
+      await capture('people-drawer-requests');
       assert.ok(requests.some(row => row.path === '/rest/v1/wantiss_admin_permission_grants' && row.status === 200));
       assert.ok(requests.some(row => row.path === snapshotPath && row.domain === 'people' && row.status === 200));
     }));

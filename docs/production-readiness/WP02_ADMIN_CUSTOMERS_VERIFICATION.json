@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "classification": "PASS",
+  "consumerBase": "bf756ddac70f9ee3974466ab89f8ac9440e853d4",
+  "adminCommit": "44858a8158eda2b180f6dd77a011e57b3c235096",
+  "observedAt": "2026-12-10T17:11:23.524Z",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "viewport": "390\u00d7852",
+  "images": {
+    "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+    "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+    "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb"
+  },
+  "checks": {
+    "scenarios": 39,
+    "browser": 31,
+    "adminTypeScript": "PASS",
+    "adminAuthAndAccess": 24
+  },
+  "baseline": {
+    "adminCommit": "ee3eef62cdc78ff6fcb38bc488825a6fd75f955b",
+    "observation": "The People viewer had both real profiles in the scoped RPC result but the Customers filter did not render its matching buyer. Browser assertion timed out.",
+    "sha256": "b52d97bec6a09c3e3224356d21ca9b6561f8fa739b750116116f5eb4dc9368eb"
+  },
+  "cases": [
+    "people-customers-canonical-account",
+    "people-customers-without-restriction-access"
+  ],
+  "assertions": [
+    "The existing People snapshot permits the People viewer and denies restricted staff without that grant and anonymous sessions.",
+    "Customers shows the buyer from a same-name vendor and buyer pair, opens its exact UUID and restores the search on return.",
+    "People-only staff can read that customer identity without status, history or restriction actions.",
+    "The view omits wallet balance and does not write account restrictions."
+  ],
+  "scopeLimit": "The current shared People snapshot is bounded to 500 profiles. Membership, buyer entitlements and full directory pagination are separate from the profile role shown here.",
+  "reportSha256": "eb899612e7a2b861802debac73c053ffa7eae855b1580f1c46fa196dd8d3c9ea",
+  "screenshotsSha256": {
+    "people-customers-canonical-account.png": "9b4ac82e2af087e8d827b572bb1199644ce1d211c21ba862d731449a42f00fea",
+    "people-customers-exact-account.png": "9ac5a1562d2cdc61fdccc67fc387aff89e15410c217f6d95878f16143c1243fc",
+    "people-customers-scoped-search.png": "6e40bd96222c5645ad4d84dd8134c0c62961063efecd4d057187e4f4a305de0e",
+    "people-customers-without-restriction-access.png": "fe093c7f331d2655b9d242fd288bdcbd926406e7d3632ff3949ebdfb8fd1ea64"
+  },
+  "artifacts": {
+    "workspaceReport": "/workspace/.tiss-cloud/resumption-customers-final.json",
+    "workspaceScreenshots": "/workspace/.tiss-cloud/resumption-customers-final-cases"
+  }
+}
