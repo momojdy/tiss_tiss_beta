@@ -15,7 +15,7 @@ import {PREVIEW_PRODUCTS} from './previewCatalog';
 import {chosenDemoAddress, demoShipping, saveDemoAddress, setDemoDefault, selectDemoAddress,
   visibleDemoAddresses, chosenDemoPickup, demoPickupPoints, selectDemoPickup, canConfirmDemoDelivery, type DemoAddress, type DemoDelivery} from './previewProductDisclosureModel';
 import {formatPreviewPrice, getPreviewVisualRailOption, type PreviewProduct, type PreviewSelection} from './previewTypes';
-import {normalizePreviewSelection, previewCartKey, addPreviewPurchaseSelection, canAddPreviewPurchaseSelection, activePreviewPurchaseSelections} from './previewState';
+import {normalizePreviewSelection, previewPurchaseUnitCents, previewCartKey, addPreviewPurchaseSelection, canAddPreviewPurchaseSelection, activePreviewPurchaseSelections} from './previewState';
 
 type IconName='back'|'close'|'next'|'pin'|'edit'|'plus'|'minus'|'check'|'list'|'grid'|'expand'|'share'|'qr'|'wallet'|'paymentCard'|'hug'|'info'|'shuffle'|'home'|'cart'|'saved'|'message';
 const paths:Record<IconName,string>={
@@ -168,7 +168,7 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
      <Pressable testID={'preview-purchase-variant-'+option.id+'-'+index} accessibilityRole="radio" accessibilityLabel={option.label+': '+value} accessibilityState={{checked}} onPress={()=>choose(option.id,value,index)} style={({pressed})=>[picture?(list?s.listTile:s.tile):s.chip,checked&&s.selected,pressed&&s.pressed]}>
       {picture?<PreviewImage source={optionImage(index)} style={list?s.listImage:s.tileImage}/>:null}
       <Copy numberOfLines={2} style={[s.optionLabel,checked&&s.accent]}>{value}</Copy>
-      {!picture&&/size|pack|capacity|length/i.test(option.label)?<Copy style={s.tiny}>{money(unitCents({...selected,options:{...selected.options,[option.id]:value}}))}</Copy>:null}
+      {!picture&&/size|pack|capacity|length/i.test(option.label)?<Copy style={s.tiny}>{money(previewPurchaseUnitCents(product,{...selected.options,[option.id]:value}))}</Copy>:null}
      </Pressable>
      {picture?<Pressable accessibilityRole="button" accessibilityLabel={'Enlarge '+value} onPress={()=>{setImageIndex(index);setPage('image');}} style={s.expand}><Icon name="expand" size={12}/></Pressable>:null}
     </View>;

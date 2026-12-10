@@ -3276,7 +3276,7 @@ test('WTX-TB-001/WTX-TB-002 cart routes, interaction surfaces and direct purchas
  assert.match(controls,/sheetFooter:\{flexShrink:0/);
  assert.doesNotMatch(screen+checkout+overlays,/Design preview|Secure checkout preview|Buyer protection preview|>Preview only|Add something extra/);
  const bytes=fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'));
- assert.equal(require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),'89bf7fbbee75f29c75401ba3cb939252332ef6aa');
+ assert.equal(require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),'de285d10e32f5fc543667966e7b77ad1cb97b17d');
 });
 
 
@@ -3323,4 +3323,52 @@ test('WTX-TB-001/WTX-TB-002 shared shop and Wantiss voucher quotes reconcile exa
  assert.match(read('HomePreviewJourney.tsx'),/voucherChoice=\{model\.voucherChoice\}/);
  const nav=fs.readFileSync(path.join(root,'src/screens/Main/home/BottomNav.tsx'),'utf8');
  assert.match(nav,/strokeWidth=\{1\.25\}/);assert.doesNotMatch(nav,/MaterialCommunityIcons/);
+});
+
+
+test('WTX-TB-001/WTX-TB-002 purchase render evaluates all non-visual variant prices without a dangling helper',()=>{
+ const source=fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'),'utf8');
+ const h=(type,props,...children)=>({type,props:props||{},children});
+ const react={createElement:h,Fragment:'Fragment',useState:value=>[typeof value==='function'?value():value,()=>{}],useMemo:factory=>factory(),useRef:current=>({current}),useEffect:()=>{}};
+ react.default=react;
+ const native=new Proxy({StyleSheet:{create:value=>value,absoluteFill:{}},Platform:{OS:'ios'}},{get:(obj,key)=>key in obj?obj[key]:String(key)});
+ const stubs={
+  react,'react-native':native,'react-native-svg':{default:'Svg',Path:'Path'},
+  'expo-font':{useFonts:()=>[true]},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})},
+  './PreviewAddressEditor':{PreviewAddressEditor:'AddressEditor'},
+  './PreviewNavigationContext':{usePreviewOverlayBack:()=>{}},
+  './PreviewChatQuickMenu':{PreviewChatQuickMenu:'QuickMenu'},
+  '../../../../shared/quickMenu/FloatingQuickMenuButton':{QUICK_MENU_DOT_SIZES:[5,7,10]},
+  './PreviewPrimitives':{PreviewImage:'Image',colors:{}},
+  './PreviewVoucherSheet':{VoucherEntry:'VoucherEntry',VoucherChoices:'VoucherChoices'}
+ };
+ const module={exports:{}};
+ const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}}).outputText;
+ new Function('require','module','exports',compiled)(name=>{
+  if(Object.prototype.hasOwnProperty.call(stubs,name))return stubs[name];
+  if(name.endsWith('.ttf'))return name;
+  if(name.startsWith('./'))return load(name.slice(2));
+  throw new Error('Unexpected render dependency '+name);
+ },module,module.exports);
+ const render=module.exports.PreviewPurchasePreparation;
+ const voucher=load('previewVoucherModel');
+ const delivery=load('previewProductDisclosureModel').DEMO_DELIVERY;
+ const priced=(product,option)=>option.id!==types.getPreviewVisualRailOption(product)?.id&&/size|pack|capacity|length/i.test(option.label);
+ const collect=(node,predicate,result=[])=>{
+  if(Array.isArray(node))node.forEach(child=>collect(child,predicate,result));
+  else if(node&&typeof node==='object'){if(predicate(node))result.push(node);collect(node.children,predicate,result);}
+  return result;
+ };
+ const fixtures=products.filter(product=>product.options.some(option=>priced(product,option)));
+ assert.ok(fixtures.length>0,'real catalogue must exercise the previously crashing branch');
+ for(const product of fixtures)for(const intent of ['cart','buy'])for(const choice of [voucher.emptyVoucherChoice(),{merchant:{[product.sellerId]:'shop'},wantiss:true,quantity:true}]){
+  const selection=types.initialPreviewSelection(product);
+  const view=render({product,selection,delivery,intent,voucherChoice:choice,onVoucherChoice:()=>{},onDelivery:()=>{},onBack:()=>{},onContinue:()=>{}});
+  for(const option of product.options.filter(option=>priced(product,option)))for(const [index,value] of option.values.entries()){
+   const [row]=collect(view,node=>node.props?.testID==='preview-purchase-variant-'+option.id+'-'+index);
+   assert.ok(row,'variant must render in '+intent);
+   const expected=types.formatPreviewPrice(state.previewPurchaseUnitCents(product,{...selection.options,[option.id]:value})/100);
+   assert.ok(collect(row,node=>node.children?.includes(expected)).length,'variant price must use shared SKU pricing');
+  }
+ }
 });

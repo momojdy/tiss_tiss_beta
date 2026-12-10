@@ -1016,3 +1016,6 @@ The Goodies restricted shortcut opens the buyer’s existing order history and n
 ## General shopping preview vouchers (2026-12-11)
 
 Product, variant/purchase, cart and checkout share local shop and Wantiss voucher choices and an integer-cent quote with separate discount rows. Home dock icons retain the same concepts, colors and footprint with 1.25 stroke. See the [General feature guide](docs/homepage/GENERAL_FEATURE_README.md#2026-12-11--founder-approved-voucher-and-home-dock-correction). No live redemption, backend or release.
+
+
+**Purchase preview hotfix (2026-12-11):** Variant chip prices call the existing `previewPurchaseUnitCents` function directly; the voucher refactor must not remove the SKU-pricing dependency used during render. Render-level regression coverage exercises Buy now and Add to cart with priced non-visual options, with and without vouchers.
