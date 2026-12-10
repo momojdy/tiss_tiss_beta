@@ -980,4 +980,6 @@ The Admin census records all 14 detail drawer keys, including the six mounted is
 
 The Admin Goodies notification walk opened a pending product as a read-only reviewer and confirmed that staff without the Ecosystem shell grant could not open Product review. [Product notices](docs/production-readiness/WP02_ADMIN_PRODUCT_NOTICE_VERIFICATION.json)
 
+The Goodies Hub route walk verified Product review, Categories, Settings and their return to Ecosystem. [Goodies Hub](docs/production-readiness/WP02_ADMIN_GOODIES_HUB_VERIFICATION.json)
+
 The Goodies restricted shortcut opens the buyer’s existing order history and now returns directly to Wantiss Home. Chromium verified the owned order and the foreign-account denial through isolated Auth and PostgreSQL. [Goodies history evidence](docs/production-readiness/WP02_GOODIES_HISTORY_VERIFICATION.json)

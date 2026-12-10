@@ -1,0 +1,38 @@
+{
+  "classification": "PASS",
+  "consumerBase": "795fbad9",
+  "adminExportSource": "70015d4",
+  "observedAt": "2026-12-10T05:42:39.094Z",
+  "scope": "Chromium and isolated Supabase confirm three Goodies Hub entries and their existing module selectors.",
+  "productionContacted": false,
+  "scenariosPassed": 35,
+  "scenario": {
+    "name": "Goodies Hub restores the same Product review and opens the Categories and Settings aliases",
+    "classification": "PASS"
+  },
+  "entries": [
+    {
+      "entry": "Goodies Hub → Product review",
+      "destination": "Product review",
+      "observation": "The same synthetic pending record also appears through its product notification."
+    },
+    {
+      "entry": "Goodies Hub → Categories",
+      "destination": "Content editor",
+      "observation": "The Content Studio shortcut checks the existing Content grant and returns the ungranted reviewer to Ecosystem."
+    },
+    {
+      "entry": "Goodies Hub → Settings",
+      "destination": "Fees",
+      "observation": "Service fee appeared and Save live fee and payment policy was disabled for the read-only reviewer. The dock returned to Ecosystem."
+    }
+  ],
+  "screenshots": {
+    "goodies-hub-product-review.png": "9d2fd034b568126195df842e2ea2fe5b7de9d9258bce9435eb59362884bd1155",
+    "goodies-hub-categories-editor.png": "baa4c3cc91f21c1cea907da9c39577c96117341a6245a5cf1ff4e2ce80d81b3a",
+    "goodies-hub-settings-fees.png": "e61d16a648bc9f4f8295726863c1c26327673f0b7f247926ca99131f6df6256c",
+    "goodies-hub-module-returns.png": "6caa710cdf78cb013dde1290d5a02abe5bbca398ae2bebc176a700416ffd75d4"
+  },
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-admin-goodies-alias.json",
+  "reportSha256": "2324b935db402d2318bc23741a7abac0bf119164df7cb91b577befa911702f7c"
+}

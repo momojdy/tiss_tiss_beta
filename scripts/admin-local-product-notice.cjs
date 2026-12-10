@@ -93,6 +93,41 @@ async function verifyProductNotice({ actors, anonymous, pg, scenario, signIn, li
       await page.getByRole('button', { name: 'Go to Analytics', exact: true }).tap();
       await page.getByText('Platform & Analytics', { exact: true }).waitFor();
     }));
+
+  await scenario('Goodies Hub restores the same Product review and opens the Categories and Settings aliases', () =>
+    signIn(productViewer, 'goodies-hub-module-returns', async (page, requests, capture) => {
+      const text = label => page.getByText(label, { exact: true });
+      const button = label => page.getByRole('button', { name: label, exact: true });
+      const ecosystem = page.getByRole('tab', { name: 'Ecosystem', exact: true });
+      const openFromHub = async module => {
+        await text('Ecosystem Services').waitFor();
+        await text('Goodies').tap();
+        await text('Ecosystem / Goodies').waitFor();
+        await button(module).tap();
+        await text('Goodies Admin').waitFor();
+      };
+
+      await openFromHub('Product review');
+      await text(productName).waitFor();
+      await capture('goodies-hub-product-review');
+      await ecosystem.tap();
+
+      await openFromHub('Categories');
+      await button('Open Goodies Content Editor').waitFor();
+      assert.equal(await page.getByTestId('goodies-overview-summary').count(), 0);
+      await capture('goodies-hub-categories-editor');
+      await button('Open Goodies Content Editor').tap();
+      await text('No access').waitFor();
+      await button('Go to Ecosystem').tap();
+
+      await openFromHub('Settings');
+      await text('Service fee (USD)').waitFor();
+      assert.equal(await text('Save live fee and payment policy').evaluate(element => Boolean(element.closest('[aria-disabled="true"]'))), true);
+      await capture('goodies-hub-settings-fees');
+      await ecosystem.tap();
+      await text('Ecosystem Services').waitFor();
+      assert.ok(!requests.some(request => request.path.endsWith('goodies_admin_update_fee_policy')));
+    }));
 }
 
 module.exports = { installProductNoticeReads, verifyProductNotice };
