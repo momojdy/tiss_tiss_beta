@@ -1,9 +1,10 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React, {useEffect, useMemo, useState} from 'react';
 import {AccessibilityInfo, Animated, AppState, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {MaterialCommunityIcons, MaterialIcons} from '@expo/vector-icons';
 import type {HomeChannelId} from '../../../../lib/homeChannelSelection';
 import {BLACK87, TEASER_H} from '../homeConstants';
-import {s as homeStyles} from '../homeStyles';
+import {s as lightHomeStyles} from '../homeStyles';
 import {useHome} from '../HomeContentContext';
 import {PREVIEW_CATEGORIES, PREVIEW_PRODUCTS, selectPreviewProducts} from './previewCatalog';
 import {PreviewEmpty, PreviewImage, PreviewProductTile, colors} from './PreviewPrimitives';
@@ -32,6 +33,7 @@ const categoryPhotos = PREVIEW_CATEGORIES.map(category => PREVIEW_PRODUCTS.find(
 
 /** This body belongs to the existing Home ScrollView; it never owns another vertical list. */
 export function DiscoveryPreviewFeed({channel, favorites, onDiscover, onShowcase, onCategory, onStory, onSearch, onCart, cartCount, filters: controlledFilters, onFiltersChange}: FeedProps) {
+  const {styles: styles,colors}=useTheme();
   const directFeed = channel === 'forYou';
   const [localFilters, setLocalFilters] = useState<PreviewFeedFilters>({});
   const [spotlightMedia, setSpotlightMedia] = useState(0);
@@ -144,6 +146,8 @@ export function DiscoveryPreviewFeed({channel, favorites, onDiscover, onShowcase
 
 /** Original teaser geometry: 156dp collapses as the existing shortcut carousel expands. */
 export function PreviewHomeTeaser({p, onProduct}: {p: Animated.Value; onProduct: (id: string) => void; onStory: (id: string) => void}) {
+  const {styles: styles,colors,dark}=useTheme();
+  const {styles:homeStyles}=useCommerceTheme(lightHomeStyles,colors);
   const {copy} = useHome();
   const [interactive, setInteractive] = useState(true);
   useEffect(() => {
@@ -155,15 +159,15 @@ export function PreviewHomeTeaser({p, onProduct}: {p: Animated.Value; onProduct:
   return <Animated.View pointerEvents={interactive ? 'auto' : 'none'}
     style={{height: p.interpolate({inputRange: [0, 1], outputRange: [TEASER_H, 0]}), opacity: p.interpolate({inputRange: [0, 1], outputRange: [1, 0]}), overflow: 'hidden'}}>
     <View style={{height: TEASER_H, flexDirection: 'row'}}>
-      <View style={{flex: 1}}><View style={[homeStyles.teaserCard, {backgroundColor: '#FBEAF0'}]}>
-        <View style={styles.teaserLabel}><MaterialIcons name="auto-awesome" size={14} color={BLACK87}/><Text style={styles.teaserHeading}>{copy.featured_label || 'Featured picks'}</Text></View>
+      <View style={{flex: 1}}><View style={[homeStyles.teaserCard, {backgroundColor: dark ? colors.pink : '#FBEAF0'}]}>
+        <View style={styles.teaserLabel}><MaterialIcons name="auto-awesome" size={14} color={colors.ink}/><Text style={styles.teaserHeading}>{copy.featured_label || 'Featured picks'}</Text></View>
         <Pressable onPress={() => onProduct(product.id)} accessibilityRole="button" accessibilityLabel={`Open featured product, ${product.title}`} style={styles.teaserPhoto}>
           <PreviewImage source={product.images[0]} style={{flex: 1, width: '100%'}}/>
         </Pressable>
         <Text numberOfLines={1} style={styles.teaserCaption}>{formatPreviewPrice(product.price)} · {product.subtitle}</Text>
       </View></View>
-      <View style={{flex: 1}}><View style={[homeStyles.teaserCard, {backgroundColor: '#FCEFD9'}]}>
-        <View style={styles.teaserLabel}><MaterialCommunityIcons name="clock" size={14} color={BLACK87}/><Text style={styles.teaserHeading}>{copy.flash_label || 'Flash deals'}</Text></View>
+      <View style={{flex: 1}}><View style={[homeStyles.teaserCard, {backgroundColor: dark ? colors.cream : '#FCEFD9'}]}>
+        <View style={styles.teaserLabel}><MaterialCommunityIcons name="clock" size={14} color={colors.ink}/><Text style={styles.teaserHeading}>{copy.flash_label || 'Flash deals'}</Text></View>
         <Pressable onPress={() => onProduct(deal.id)} accessibilityRole="button" accessibilityLabel={`Open sample flash deal, ${deal.title}`} style={styles.teaserPhoto}>
           <PreviewImage source={deal.images[0]} style={{flex: 1, width: '100%'}}/>
         </Pressable>
@@ -175,6 +179,8 @@ export function PreviewHomeTeaser({p, onProduct}: {p: Animated.Value; onProduct:
 
 /** Fill the existing banner's four slots; retain its 150dp lavender outer surface. */
 export function PreviewHomeBanner({onStory, onCategory}: {onStory: (id: string) => void; onCategory: (category: string) => void}) {
+  const {styles: styles,colors,dark}=useTheme();
+  const {styles:homeStyles}=useCommerceTheme(lightHomeStyles,colors);
   const home = PREVIEW_PRODUCTS.find(product => product.category === 'Home & Living')!;
   const style = PREVIEW_PRODUCTS.find(product => product.category === 'Style')!;
   const local = PREVIEW_PRODUCTS.find(product => product.category === 'Pantry')!;
@@ -188,12 +194,12 @@ export function PreviewHomeBanner({onStory, onCategory}: {onStory: (id: string) 
       <View style={{flexDirection: 'row'}}>
         <Pressable onPress={() => onStory('everyday')} accessibilityRole="button" accessibilityLabel="Open the General Content everyday edit" style={[homeStyles.voucher, {marginRight: 6}]}>
           <Text style={{fontSize: 17, fontWeight: '600', color: colors.lavender, textAlign: 'center'}}>THE{ '\n' }EDIT</Text>
-          <Text style={{fontSize: 9, textAlign: 'center', marginTop: 3, color: BLACK87}}>General Content</Text>
+          <Text style={{fontSize: 9, textAlign: 'center', marginTop: 3, color: colors.ink}}>General Content</Text>
         </Pressable>
         {slots.map((slot, index) => <Pressable key={slot.id} onPress={slot.action} accessibilityRole="button" accessibilityLabel={slot.label}
           style={[homeStyles.imgCard, {marginRight: index < slots.length - 1 ? 6 : 0}]}>
           <PreviewImage source={slot.image} style={{flex: 1, width: '100%'}}/>
-          <Text numberOfLines={1} style={{fontSize: 10, fontWeight: '600', paddingHorizontal: 5, paddingVertical: 4, color: BLACK87}}>{slot.title}</Text>
+          <Text numberOfLines={1} style={{fontSize: 10, fontWeight: '600', paddingHorizontal: 5, paddingVertical: 4, color: colors.ink}}>{slot.title}</Text>
         </Pressable>)}
       </View>
       <Pressable onPress={() => onStory('local')} accessibilityRole="button" accessibilityLabel="Read stories from the local collection" style={homeStyles.notif}>
@@ -205,6 +211,7 @@ export function PreviewHomeBanner({onStory, onCategory}: {onStory: (id: string) 
   </View>;
 }
 
+const useTheme=()=>useCommerceTheme(styles,colors);
 const styles = StyleSheet.create({
   feed: {backgroundColor: '#fff', paddingTop: 10, paddingBottom: 20},
   headingRow: {paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 3},

@@ -1078,3 +1078,7 @@ Me and all six existing cards/rows now use Main's manual appearance. Dark colors
 ### 2026-12-11 — Wallet independent appearance
 
 Wallet Home, Settings, header, points, recent activity, earn-points and invite cards now render the independent `wallet` manual preference, retaining the existing green identity, layout, icons and light-mode styles. The already-dark branded balance card is unchanged; QR artwork retains white quiet zones. Main-only changes do not affect Wallet. Its local theme switch can override a prior all-feature broadcast. Remaining Wallet subpages and native verification are still open. No backend or deployment changes.
+
+### 2026-12-11 — Main shopping appearance scope
+
+Main means all non-feature, non-Wallet customer surfaces, including Favs, For You, every Home channel and the More/category route, product, storefront, cart, checkout, messaging and account pages. This pass connects the discovery feed, shared product tiles/headers, product detail and its local purchase sheets, and the commerce route host. Dark tile backgrounds retain the alternating pink/amber pattern. Light layout and photos remain unchanged; independent feature and Wallet modes are unaffected. Remaining child routes and native visual acceptance are open. No deployment or backend change.

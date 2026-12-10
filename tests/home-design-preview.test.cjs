@@ -163,6 +163,7 @@ test('browse-channel search opens an empty draft and Home product colors alterna
   const mod = {exports: {}};
   const code = ts.transpileModule(fs.readFileSync(path.join(directory, 'DiscoveryPreviewFeed.tsx'), 'utf8'), {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React}}).outputText;
   const dependencies = {
+    '../../../../shared/appearance/commerceStyles': {useCommerceTheme:(styles,colors)=>({styles,colors,dark:false})},
     react,
     'react-native': {View: 'View', Text: 'Text', Pressable: 'Pressable', ScrollView: 'ScrollView', Animated: {View: 'AnimatedView'}, StyleSheet: {create: value => value, hairlineWidth: 1}},
     '@expo/vector-icons': {MaterialCommunityIcons: 'Icon', MaterialIcons: 'Icon'},
@@ -246,6 +247,7 @@ test('Home tile supports both a primary tap and a separately accessible seller c
     compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React},
   }).outputText;
   const deps = {
+    '../../../../shared/appearance/commerceStyles': {useCommerceTheme:(styles,colors)=>({styles,colors,dark:false})},
     react,
     'react-native': {Image: 'Image', Pressable: 'Pressable', Text: 'Text', View: 'View', StyleSheet: {create: o => o, absoluteFill: {}}},
     '@expo/vector-icons': {MaterialCommunityIcons: 'Icon'},

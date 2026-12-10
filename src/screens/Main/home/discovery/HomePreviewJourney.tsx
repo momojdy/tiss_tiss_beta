@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React, { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -21,6 +22,7 @@ import {PreviewWishlistScreen} from './PreviewWishlistScreen';
 import type { HomeDesignPreviewModel } from './useHomeDesignPreview';
 
 export function HomePreviewModeBar({ model }: { model: HomeDesignPreviewModel }) {
+  const {styles: s}=useTheme();
   return <View style={s.mode} testID="home-preview-mode">
     <View style={s.modeLabel}><MaterialCommunityIcons name="palette-outline" size={13} color="#9C3888" /><Text style={s.modeText}>{model.enabled ? `Design preview · ${PREVIEW_PRODUCTS.length} sample products` : 'Explore the new shopping flow'}</Text></View>
     {model.enabled?<Pressable accessibilityRole="button" accessibilityLabel="Open preview wishlists" testID="home-preview-wishlists" onPress={model.openWishlists} hitSlop={5} style={s.modeToggle}><MaterialCommunityIcons name="gift-outline" size={17} color="#BF008E"/></Pressable>:null}
@@ -29,6 +31,7 @@ export function HomePreviewModeBar({ model }: { model: HomeDesignPreviewModel })
 }
 
 function PreviewToast({ model }: { model: HomeDesignPreviewModel }) {
+  const {styles: s}=useTheme();
   const insets = useSafeAreaInsets();
   const {toast, setToast} = model;
   useEffect(() => {
@@ -42,6 +45,7 @@ function PreviewToast({ model }: { model: HomeDesignPreviewModel }) {
 
 type CartHost=HostNavigation;
 function Scene({ route, active, model, cartHost }: { route: PreviewRoute; active: boolean; model: HomeDesignPreviewModel; cartHost?:CartHost }) {
+  const {styles: s}=useTheme();
   const {registerBack: registerRouteBack} = model;
   const registerBack = useCallback((handler: () => boolean) => registerRouteBack(route.key, handler), [registerRouteBack, route.key]);
   const actions = { onBack: model.pop, onSearch: model.search, onProduct: model.openProduct, onShop: model.openShop, onShopProducts: model.openShopProducts, onGroupProduct: model.openGroupProduct, onCompareOffers: model.compareOffers, onMessage: model.openChat, onExitHome: model.close, onLive: model.openLive, onToggleFavorite: model.toggleFavorite, onCart: model.openCart, onSaved: model.openSavedProducts, onConfigureCart: model.configureCart, onAddToCart: model.add, onBuy: model.buy };
@@ -116,6 +120,7 @@ function CollectionIcon({name,color,size=16}:{name:'close'|'folder'|'chevron';co
 }
 
 function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {
+  const {styles: s}=useTheme();
   const [draft, setDraft] = useState('');
   const insets=useSafeAreaInsets();
   const productRoute=model.routes.at(-1)?.type==='product';
@@ -159,6 +164,7 @@ function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {
 }
 
 export function HomePreviewJourney({ model, cartHost }: { model: HomeDesignPreviewModel; cartHost?:CartHost }) {
+  const {styles: s}=useTheme();
   const [reducedMotion, setReducedMotion] = useState(false);
   useEffect(() => {
     let active = true;
@@ -182,6 +188,7 @@ export function HomePreviewJourney({ model, cartHost }: { model: HomeDesignPrevi
   </>;
 }
 
+const useTheme=()=>useCommerceTheme(s,{});
 const s = StyleSheet.create({
   stage: { flex: 1, backgroundColor: '#fff' },
 

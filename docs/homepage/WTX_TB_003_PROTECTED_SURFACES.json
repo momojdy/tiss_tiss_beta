@@ -41,7 +41,7 @@
     {
       "path": "src/screens/Main/home/discovery/HomePreviewJourney.tsx",
       "before": "9daf115fabeddde96f22f05aab44fcd3bd088e6e",
-      "after": "a9dfb6f48435b31b55e5f338400d0b461782d728"
+      "after": "5d5755e2e077b2c22c92c33e2b614e33de8c05ef"
     }
   ],
   "protected": {
@@ -92,8 +92,8 @@
     "src/screens/Main/home/MarketWheel.ts": "228c017fc098cd5a4507a3076ec4841c86672bfa",
     "src/screens/Main/home/SearchBar.tsx": "e3dd0574731ab03394275e752cba4c4d0488d3e4",
     "src/screens/Main/home/TeaserRow.tsx": "003ad55b7315e4d838574936f511d289a0d35155",
-    "src/screens/Main/home/discovery/DiscoveryPreviewFeed.tsx": "28ddfa5c1931921d2b9a6173841819d041cb064f",
-    "src/screens/Main/home/discovery/HomePreviewJourney.tsx": "a9dfb6f48435b31b55e5f338400d0b461782d728",
+    "src/screens/Main/home/discovery/DiscoveryPreviewFeed.tsx": "29e1704c56ecb0d351683dd19311d207212c8410",
+    "src/screens/Main/home/discovery/HomePreviewJourney.tsx": "5d5755e2e077b2c22c92c33e2b614e33de8c05ef",
     "src/screens/Main/home/discovery/PreviewAddressEditor.tsx": "90627a6faad193d2ea5dd483fa1afc168644d971",
     "src/screens/Main/home/discovery/PreviewBookmarkIcon.tsx": "7b192758e57f2b2a77f3247c5d4c38f5db1c9316",
     "src/screens/Main/home/discovery/PreviewBrowseScreens.tsx": "df93b7d568f667dedb683952cc5a67f5ac168aab",
@@ -108,12 +108,12 @@
     "src/screens/Main/home/discovery/PreviewMediaScreens.tsx": "bfd91bc7bcd95e80dd4447152320c10b2614e65f",
     "src/screens/Main/home/discovery/PreviewMerchantControls.tsx": "e508e84c1f50a7fac515123fba65c51529d6f6b3",
     "src/screens/Main/home/discovery/PreviewNavigationContext.tsx": "adbe1a358743790c969ac1f597f589bd45690354",
-    "src/screens/Main/home/discovery/PreviewPrimitives.tsx": "3c1867c54c0ef78e41286c12dd2690ba7c522355",
+    "src/screens/Main/home/discovery/PreviewPrimitives.tsx": "3adbacd1ab69bc816c790b0d2b7df6c753882813",
     "src/screens/Main/home/discovery/PreviewProductDeepSections.tsx": "509bd8f0178d3072431f83a26c100198750e9a8d",
     "src/screens/Main/home/discovery/PreviewProductDisclosureSheet.tsx": "0ec21bf5e6bb5a294e8f60540416537fb4ce35b6",
     "src/screens/Main/home/discovery/PreviewProductEnrichedSections.tsx": "16c4d0f4edb9c856e7a4cacd7df6728a56ed11e9",
     "src/screens/Main/home/discovery/PreviewProductMediaExtras.tsx": "e82d314c91463aa453cd55e204ca8915c2f9baf7",
-    "src/screens/Main/home/discovery/PreviewProductScreen.tsx": "2b20293ec3bf59451c13ce5e2f10eca9e22f397f",
+    "src/screens/Main/home/discovery/PreviewProductScreen.tsx": "69cc56dbd33072ffceca07f1750466eb9b066068",
     "src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx": "de285d10e32f5fc543667966e7b77ad1cb97b17d",
     "src/screens/Main/home/discovery/PreviewReviewCommunity.tsx": "d185bf11f1d03e36747ce0e934d450bd7b24a870",
     "src/screens/Main/home/discovery/PreviewScreenshotSearchSheet.tsx": "3eb9baab2b440fb3441f921a43516933c169c453",
@@ -706,6 +706,26 @@
         "path": "src/components/me/MeCouponCenter.tsx",
         "before": "2345fc7188d022543b5307bdda333eb0d4f75530",
         "after": "8cb92b307e2991835ef4457e0017e49c40ad3048"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewPrimitives.tsx",
+        "before": "3c1867c54c0ef78e41286c12dd2690ba7c522355",
+        "after": "3adbacd1ab69bc816c790b0d2b7df6c753882813"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/DiscoveryPreviewFeed.tsx",
+        "before": "28ddfa5c1931921d2b9a6173841819d041cb064f",
+        "after": "29e1704c56ecb0d351683dd19311d207212c8410"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewProductScreen.tsx",
+        "before": "2b20293ec3bf59451c13ce5e2f10eca9e22f397f",
+        "after": "69cc56dbd33072ffceca07f1750466eb9b066068"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/HomePreviewJourney.tsx",
+        "before": "a9dfb6f48435b31b55e5f338400d0b461782d728",
+        "after": "5d5755e2e077b2c22c92c33e2b614e33de8c05ef"
       }
     ]
   },
@@ -718,7 +738,7 @@
   "mainAppearanceVisualPass": {
     "date": "2026-12-11",
     "baseCommit": "a78ea37dd9a01b2ede0e0d7451601e6b5328e5fd",
-    "scope": "Appearance-only Home shell, search, channel tabs, shortcut labels and shared buyer dock. Me and its six cards/rows.",
+    "scope": "Appearance-only Home shell, search, channel tabs, shortcut labels and shared buyer dock. Me and its six cards/rows. Main shopping feed, alternating product cards, product page, purchase sheets and commerce route host.",
     "files": [
       {
         "path": "src/screens/Main/mainHomeScreen.tsx",
@@ -1060,6 +1080,174 @@
           {
             "before": "if(color==='#bf008e')return MAIN_DARK.accent;",
             "after": "if(['#bf008e','#c2007a'].includes(color))return MAIN_DARK.accent;"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewPrimitives.tsx",
+        "before": "3c1867c54c0ef78e41286c12dd2690ba7c522355",
+        "after": "3adbacd1ab69bc816c790b0d2b7df6c753882813",
+        "patches": [
+          {
+            "before": "import React, {useState, type ReactNode} from 'react';",
+            "after": "import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';\nimport React, {useState, type ReactNode} from 'react';"
+          },
+          {
+            "before": "const styles = StyleSheet.create(",
+            "after": "const useTheme=()=>useCommerceTheme(styles,colors);\nconst styles = StyleSheet.create("
+          },
+          {
+            "before": "  showSkeleton?: boolean;\n}) {",
+            "after": "  showSkeleton?: boolean;\n}) {\n  const {styles: styles}=useTheme();"
+          },
+          {
+            "before": "  sampleMediaIndex?: number;\n}) {",
+            "after": "  sampleMediaIndex?: number;\n}) {\n  const {styles: styles,colors,dark}=useTheme();"
+          },
+          {
+            "before": "children?: ReactNode}) {",
+            "after": "children?: ReactNode}) {\n  const {styles: styles,colors}=useTheme();"
+          },
+          {
+            "before": "  title: string; message: string; onAction?: () => void; actionLabel?: string;\n}) {",
+            "after": "  title: string; message: string; onAction?: () => void; actionLabel?: string;\n}) {\n  const {styles: styles,colors}=useTheme();"
+          },
+          {
+            "before": "backgroundColor: cardBackgroundColor, borderRadius: 11",
+            "after": "backgroundColor: dark ? (cardBackgroundColor==='#FCEFD9' ? colors.cream : colors.pink) : cardBackgroundColor, borderRadius: 11"
+          },
+          {
+            "before": "backgroundColor: cardBackgroundColor ?? product.color",
+            "after": "backgroundColor: dark && cardBackgroundColor ? (cardBackgroundColor==='#FCEFD9' ? colors.cream : colors.pink) : cardBackgroundColor ?? product.color"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/discovery/DiscoveryPreviewFeed.tsx",
+        "before": "28ddfa5c1931921d2b9a6173841819d041cb064f",
+        "after": "29e1704c56ecb0d351683dd19311d207212c8410",
+        "patches": [
+          {
+            "before": "import React, {useEffect, useMemo, useState} from 'react';",
+            "after": "import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';\nimport React, {useEffect, useMemo, useState} from 'react';"
+          },
+          {
+            "before": "const styles = StyleSheet.create(",
+            "after": "const useTheme=()=>useCommerceTheme(styles,colors);\nconst styles = StyleSheet.create("
+          },
+          {
+            "before": "onFiltersChange}: FeedProps) {",
+            "after": "onFiltersChange}: FeedProps) {\n  const {styles: styles,colors}=useTheme();"
+          },
+          {
+            "before": "onStory: (id: string) => void}) {",
+            "after": "onStory: (id: string) => void}) {\n  const {styles: styles,colors,dark}=useTheme();"
+          },
+          {
+            "before": "onStory: (id: string) => void}) {\n  const {styles: styles,colors,dark}=useTheme();",
+            "after": "onStory: (id: string) => void}) {\n  const {styles: styles,colors,dark}=useTheme();\n  const {styles:homeStyles}=useCommerceTheme(lightHomeStyles,colors);"
+          },
+          {
+            "before": "onCategory: (category: string) => void}) {",
+            "after": "onCategory: (category: string) => void}) {\n  const {styles: styles,colors,dark}=useTheme();"
+          },
+          {
+            "before": "onCategory: (category: string) => void}) {\n  const {styles: styles,colors,dark}=useTheme();",
+            "after": "onCategory: (category: string) => void}) {\n  const {styles: styles,colors,dark}=useTheme();\n  const {styles:homeStyles}=useCommerceTheme(lightHomeStyles,colors);"
+          },
+          {
+            "before": "import {s as homeStyles} from '../homeStyles';",
+            "after": "import {s as lightHomeStyles} from '../homeStyles';"
+          },
+          {
+            "before": "backgroundColor: '#FBEAF0'",
+            "after": "backgroundColor: dark ? colors.pink : '#FBEAF0'"
+          },
+          {
+            "before": "backgroundColor: '#FCEFD9'",
+            "after": "backgroundColor: dark ? colors.cream : '#FCEFD9'"
+          },
+          {
+            "before": "color={BLACK87}",
+            "after": "color={colors.ink}"
+          },
+          {
+            "before": "import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';\nimport React, {useEffect, useMemo, useState} from 'react';\nimport {AccessibilityInfo, Animated, AppState, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';\nimport {MaterialCommunityIcons, MaterialIcons} from '@expo/vector-icons';\nimport type {HomeChannelId} from '../../../../lib/homeChannelSelection';\nimport {BLACK87, TEASER_H} from '../homeConstants';\nimport {s as lightHomeStyles} from '../homeStyles';\nimport {useHome} from '../HomeContentContext';\nimport {PREVIEW_CATEGORIES, PREVIEW_PRODUCTS, selectPreviewProducts} from './previewCatalog';\nimport {PreviewEmpty, PreviewImage, PreviewProductTile, colors} from './PreviewPrimitives';\nimport {formatPreviewPrice, type PreviewProduct, type PreviewFeedFilters} from './previewTypes';\n\ntype FeedProps = {\n  channel: HomeChannelId;\n  favorites: readonly string[];\n  onProduct: (id: string) => void;\n  onDiscover: (id?: string) => void;\n  onShowcase?: () => void;\n  onCategory: (category: string) => void;\n  onStory: (id: string) => void;\n  onSearch: () => void;\n  onCart: () => void;\n  cartCount: number;\n  filters?: PreviewFeedFilters;\n  onFiltersChange?: (filters: PreviewFeedFilters) => void;\n};\n\nconst channelTitles: Record<HomeChannelId, string> = {\n  forYou: 'Selected for you', favs: 'Your saved finds', flash: 'A little more for less',\n  locals: 'From local collections', newArrivals: 'Just arrived', live: 'A closer look', categories: 'Explore your interests',\n};\nconst categoryPhotos = PREVIEW_CATEGORIES.map(category => PREVIEW_PRODUCTS.find(product => product.category === category)!);\n\n/** This body belongs to the existing Home ScrollView; it never owns another vertical list. */\nexport function DiscoveryPreviewFeed({channel, favorites, onDiscover, onShowcase, onCategory, onStory, onSearch, onCart, cartCount, filters: controlledFilters, onFiltersChange}: FeedProps) {\n  const {styles: styles,colors}=useTheme();\n  const directFeed = channel === 'forYou';\n  const [localFilters, setLocalFilters] = useState<PreviewFeedFilters>({});\n  const [spotlightMedia, setSpotlightMedia] = useState(0);\n  const [reducedMotion, setReducedMotion] = useState(false);\n  const [foreground, setForeground] = useState(AppState.currentState === 'active');\n  useEffect(() => {\n    let present=true;\n    void AccessibilityInfo.isReduceMotionEnabled().then(value=>{if(present)setReducedMotion(value);}).catch(()=>undefined);\n    const motion=AccessibilityInfo.addEventListener('reduceMotionChanged',setReducedMotion);\n    const app=AppState.addEventListener('change',state=>setForeground(state==='active'));\n    return ()=>{present=false;motion.remove();app.remove();};\n  }, []);\n  const filters = controlledFilters ?? localFilters;\n  // The main feed starts with products and must not retain a hidden category/sort restriction.\n  const filter = (directFeed ? undefined : filters[channel]) ?? {category: 'All', sort: 'recommended' as const};\n  const update = (next: Partial<typeof filter>) => {\n    const value = {...filters, [channel]: {...filter, ...next}};\n    if (onFiltersChange) onFiltersChange(value); else setLocalFilters(value);\n  };\n  const products = useMemo(() => {\n    const list = selectPreviewProducts({category: filter.category, sort: filter.sort,\n      favorites: channel === 'favs' ? favorites : undefined, liveOnly: channel === 'live',\n      newOnly: channel === 'newArrivals', localOnly: channel === 'locals'});\n    return channel === 'flash' ? list.filter(product => product.originalPrice !== undefined) : list;\n  }, [channel, favorites, filter.category, filter.sort]);\n  const spotlight = channel === 'forYou' ? products[0] : undefined;\n  // One visible fixture tile changes photos; the rest stay still to avoid a distracting feed.\n  useEffect(() => {\n    setSpotlightMedia(0);\n    if(!spotlight || spotlight.images.length<2 || reducedMotion || !foreground)return;\n    const interval=setInterval(()=>setSpotlightMedia(index=>(index+1)%spotlight.images.length),4200);\n    return ()=>clearInterval(interval);\n  }, [spotlight?.id,spotlight?.images.length,reducedMotion,foreground]);\n  const columns = useMemo(() => {\n    const result: [PreviewProduct[], PreviewProduct[]] = [[], []];\n    const heights = [0, 0];\n    for (const product of products) {\n      const column = heights[0] <= heights[1] ? 0 : 1;\n      result[column].push(product);\n      heights[column] += 1 / product.imageRatio + 0.76;\n    }\n    return result;\n  }, [products]);\n\n  return <View testID=\"home-preview-feed\" style={styles.feed}>\n    {!directFeed ? <View style={styles.headingRow}>\n      <View style={{flex: 1}}>\n        <Text accessibilityRole=\"header\" style={styles.heading}>{channelTitles[channel]}</Text>\n        <Text style={styles.subheading}>{products.length} sample {products.length === 1 ? 'find' : 'finds'}{channel === 'live' ? ' · live-room previews' : ''}</Text>\n      </View>\n      <Pressable onPress={() => onSearch()} accessibilityRole=\"button\" accessibilityLabel=\"Search the sample collection\" style={styles.iconButton}>\n        <MaterialCommunityIcons name=\"magnify\" size={23} color={colors.accent}/>\n      </Pressable>\n      <Pressable onPress={onCart} accessibilityRole=\"button\" accessibilityLabel={`Open preview cart, ${cartCount} items`} style={styles.iconButton}>\n        <MaterialCommunityIcons name=\"cart-outline\" size={22} color={colors.accent}/>\n        {cartCount > 0 ? <View style={styles.cartBadge}><Text style={styles.cartBadgeText}>{cartCount > 99 ? '99+' : cartCount}</Text></View> : null}\n      </Pressable>\n    </View> : null}\n\n    {channel === 'categories' ? <View style={styles.categoryGrid}>\n      {categoryPhotos.map(product => <Pressable key={product.category} onPress={() => onCategory(product.category)}\n        accessibilityRole=\"button\" accessibilityLabel={`Explore ${product.category}`} style={styles.categoryTile}>\n        <PreviewImage source={product.images[0]} style={styles.categoryImage}/>\n        <Text numberOfLines={2} style={styles.categoryLabel}>{product.category}</Text>\n      </Pressable>)}\n    </View> : null}\n\n    {!directFeed ? <><ScrollView horizontal showsHorizontalScrollIndicator={false} directionalLockEnabled nestedScrollEnabled\n      keyboardShouldPersistTaps=\"handled\" contentContainerStyle={styles.filterRail} accessibilityLabel=\"Collection categories\">\n      {['All', ...PREVIEW_CATEGORIES].map(category => <Pressable key={category} onPress={() => update({category})}\n        testID={`preview-filter-${category}`} accessibilityRole=\"button\" aria-pressed={filter.category === category} accessibilityState={{selected: filter.category === category}}\n        style={[styles.filterChip, filter.category === category && styles.filterSelected]}>\n        <Text style={[styles.filterText, filter.category === category && styles.filterTextSelected]}>{category}</Text>\n      </Pressable>)}\n    </ScrollView>\n\n    <View style={styles.sortRow}>\n      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{alignItems: 'center', gap: 14}}>\n        {([['recommended', 'Selected'], ['priceLow', 'Price ↑'], ['priceHigh', 'Price ↓'], ['rating', 'Top rated']] as const).map(([sort, label]) =>\n          <Pressable key={sort} onPress={() => update({sort})} accessibilityRole=\"button\" aria-pressed={filter.sort === sort} accessibilityState={{selected: filter.sort === sort}}\n            style={styles.sortButton}><Text style={[styles.sortText, filter.sort === sort && styles.activeSort]}>{label}</Text></Pressable>)}\n      </ScrollView>\n      <Pressable accessibilityRole=\"button\" accessibilityLabel=\"Read the Wantiss everyday story\" onPress={() => onStory('everyday')} style={styles.storyLink}>\n        <MaterialCommunityIcons name=\"book-open-page-variant-outline\" size={15} color={colors.accent}/><Text style={styles.storyLinkText}>The edit</Text>\n      </Pressable>\n    </View></> : null}\n\n    {products.length ? <>\n      {!directFeed ? <Pressable onPress={() => onShowcase ? onShowcase() : onDiscover()} accessibilityRole=\"button\" accessibilityLabel=\"Explore this collection in Showcase\" style={styles.showcase}>\n        <MaterialCommunityIcons name=\"play-box-outline\" size={19} color={colors.accent}/>\n        <Text style={styles.showcaseText}>Explore in Showcase</Text>\n        <Text style={styles.showcaseHint}>Swipe through the details</Text>\n        <MaterialCommunityIcons name=\"chevron-right\" size={19} color={colors.muted}/>\n      </Pressable> : null}\n      <View style={styles.columns}>\n        {columns.map((column, columnIndex) => <View key={columnIndex} style={styles.column}>\n          {column.map((product, rowIndex) => <View key={product.id}>\n            <PreviewProductTile product={product} onPress={() => onDiscover(product.id)} onDiscover={() => onDiscover(product.id)}\n              saved={favorites.includes(product.id)} sampleMediaIndex={spotlight?.id===product.id ? spotlightMedia : 0}\n               cardBackgroundColor={(rowIndex + columnIndex) % 2 === 0 ? '#FBEAF0' : '#FCEFD9'}/>\n          </View>)}\n        </View>)}\n      </View>\n      <Text style={styles.endNote}>You’ve reached the end of this sample collection.</Text>\n    </> : <PreviewEmpty title={channel === 'favs' && favorites.length === 0 ? 'Keep your favorite finds close' : 'No finds in this selection'}\n      message={channel === 'favs' && favorites.length === 0 ? 'Save a product while you explore. Your saved items will appear here.' : 'Try another category or explore the full collection.'}\n      onAction={() => filter.category !== 'All' ? update({category: 'All'}) : onCategory('All')} actionLabel={filter.category !== 'All' ? 'Clear category' : 'Explore all finds'}/>}\n  </View>;\n}\n\n/** Original teaser geometry: 156dp collapses as the existing shortcut carousel expands. */\nexport function PreviewHomeTeaser({p, onProduct}: {p: Animated.Value; onProduct: (id: string) => void; onStory: (id: string) => void}) {\n  const {styles: styles,colors,dark}=useTheme();\n  const {styles:homeStyles}=useCommerceTheme(lightHomeStyles,colors);\n  const {copy} = useHome();\n  const [interactive, setInteractive] = useState(true);\n  useEffect(() => {\n    const listener = p.addListener(({value}) => setInteractive(value <= 0.85));\n    return () => p.removeListener(listener);\n  }, [p]);\n  const product = PREVIEW_PRODUCTS.find(item => item.category === 'Tech') ?? PREVIEW_PRODUCTS[0];\n  const deal = PREVIEW_PRODUCTS.find(item => item.originalPrice && item.id !== product.id) ?? PREVIEW_PRODUCTS[1];\n  return <Animated.View pointerEvents={interactive ? 'auto' : 'none'}\n    style={{height: p.interpolate({inputRange: [0, 1], outputRange: [TEASER_H, 0]}), opacity: p.interpolate({inputRange: [0, 1], outputRange: [1, 0]}), overflow: 'hidden'}}>\n    <View style={{height: TEASER_H, flexDirection: 'row'}}>\n      <View style={{flex: 1}}><View style={[homeStyles.teaserCard, {backgroundColor: dark ? colors.pink : '#FBEAF0'}]}>\n        <View style={styles.teaserLabel}><MaterialIcons name=\"auto-awesome\" size={14} color={colors.ink}/><Text style={styles.teaserHeading}>{copy.featured_label || 'Featured picks'}</Text></View>\n        <Pressable onPress={() => onProduct(product.id)} accessibilityRole=\"button\" accessibilityLabel={`Open featured product, ${product.title}`} style={styles.teaserPhoto}>\n          <PreviewImage source={product.images[0]} style={{flex: 1, width: '100%'}}/>\n        </Pressable>\n        <Text numberOfLines={1} style={styles.teaserCaption}>{formatPreviewPrice(product.price)} · {product.subtitle}</Text>\n      </View></View>\n      <View style={{flex: 1}}><View style={[homeStyles.teaserCard, {backgroundColor: dark ? colors.cream : '#FCEFD9'}]}>\n        <View style={styles.teaserLabel}><MaterialCommunityIcons name=\"clock\" size={14} color={colors.ink}/><Text style={styles.teaserHeading}>{copy.flash_label || 'Flash deals'}</Text></View>\n        <Pressable onPress={() => onProduct(deal.id)} accessibilityRole=\"button\" accessibilityLabel={`Open sample flash deal, ${deal.title}`} style={styles.teaserPhoto}>\n          <PreviewImage source={deal.images[0]} style={{flex: 1, width: '100%'}}/>\n        </Pressable>\n        <Text numberOfLines={1} style={styles.teaserCaption}>Sample price {formatPreviewPrice(deal.price)}</Text>\n      </View></View>\n    </View>\n  </Animated.View>;\n}\n\n/** Fill the existing banner's four slots; retain its 150dp lavender outer surface. */\nexport function PreviewHomeBanner({onStory, onCategory}: {onStory: (id: string) => void; onCategory: (category: string) => void}) {\n  const {styles: styles,colors,dark}=useTheme();\n  const {styles:homeStyles}=useCommerceTheme(lightHomeStyles,colors);\n  const home = PREVIEW_PRODUCTS.find(product => product.category === 'Home & Living')!;\n  const style = PREVIEW_PRODUCTS.find(product => product.category === 'Style')!;\n  const local = PREVIEW_PRODUCTS.find(product => product.category === 'Pantry')!;\n  const slots = [\n    {id: 'home', title: 'At home', image: home.images[0], action: () => onStory('home'), label: 'Read the General Content home story'},\n    {id: 'style', title: 'Style finds', image: style.images[0], action: () => onCategory('Style'), label: 'Explore selected Style products'},\n    {id: 'local', title: 'Local stories', image: local.images[0], action: () => onStory('local'), label: 'Read the General Content local story'},\n  ];\n  return <View style={{marginHorizontal: 6, marginTop: 6}}>\n    <View testID=\"home-preview-promo-banner\" style={homeStyles.banner}>\n      <View style={{flexDirection: 'row'}}>\n        <Pressable onPress={() => onStory('everyday')} accessibilityRole=\"button\" accessibilityLabel=\"Open the General Content everyday edit\" style={[homeStyles.voucher, {marginRight: 6}]}>\n          <Text style={{fontSize: 17, fontWeight: '600', color: colors.lavender, textAlign: 'center'}}>THE{ '\\n' }EDIT</Text>\n          <Text style={{fontSize: 9, textAlign: 'center', marginTop: 3, color: BLACK87}}>General Content</Text>\n        </Pressable>\n        {slots.map((slot, index) => <Pressable key={slot.id} onPress={slot.action} accessibilityRole=\"button\" accessibilityLabel={slot.label}\n          style={[homeStyles.imgCard, {marginRight: index < slots.length - 1 ? 6 : 0}]}>\n          <PreviewImage source={slot.image} style={{flex: 1, width: '100%'}}/>\n          <Text numberOfLines={1} style={{fontSize: 10, fontWeight: '600', paddingHorizontal: 5, paddingVertical: 4, color: BLACK87}}>{slot.title}</Text>\n        </Pressable>)}\n      </View>\n      <Pressable onPress={() => onStory('local')} accessibilityRole=\"button\" accessibilityLabel=\"Read stories from the local collection\" style={homeStyles.notif}>\n        <MaterialIcons name=\"volume-up\" size={16} color=\"#fff\"/>\n        <Text numberOfLines={1} style={{flex: 1, marginHorizontal: 8, fontSize: 12, lineHeight: 16, color: '#fff'}}>Stories, finds and a little everyday inspiration</Text>\n        <MaterialIcons name=\"chevron-right\" size={16} color=\"#fff\"/>\n      </Pressable>\n    </View>\n  </View>;\n}\n\n",
+            "after": "import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';\nimport React, {useEffect, useMemo, useState} from 'react';\nimport {AccessibilityInfo, Animated, AppState, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';\nimport {MaterialCommunityIcons, MaterialIcons} from '@expo/vector-icons';\nimport type {HomeChannelId} from '../../../../lib/homeChannelSelection';\nimport {BLACK87, TEASER_H} from '../homeConstants';\nimport {s as lightHomeStyles} from '../homeStyles';\nimport {useHome} from '../HomeContentContext';\nimport {PREVIEW_CATEGORIES, PREVIEW_PRODUCTS, selectPreviewProducts} from './previewCatalog';\nimport {PreviewEmpty, PreviewImage, PreviewProductTile, colors} from './PreviewPrimitives';\nimport {formatPreviewPrice, type PreviewProduct, type PreviewFeedFilters} from './previewTypes';\n\ntype FeedProps = {\n  channel: HomeChannelId;\n  favorites: readonly string[];\n  onProduct: (id: string) => void;\n  onDiscover: (id?: string) => void;\n  onShowcase?: () => void;\n  onCategory: (category: string) => void;\n  onStory: (id: string) => void;\n  onSearch: () => void;\n  onCart: () => void;\n  cartCount: number;\n  filters?: PreviewFeedFilters;\n  onFiltersChange?: (filters: PreviewFeedFilters) => void;\n};\n\nconst channelTitles: Record<HomeChannelId, string> = {\n  forYou: 'Selected for you', favs: 'Your saved finds', flash: 'A little more for less',\n  locals: 'From local collections', newArrivals: 'Just arrived', live: 'A closer look', categories: 'Explore your interests',\n};\nconst categoryPhotos = PREVIEW_CATEGORIES.map(category => PREVIEW_PRODUCTS.find(product => product.category === category)!);\n\n/** This body belongs to the existing Home ScrollView; it never owns another vertical list. */\nexport function DiscoveryPreviewFeed({channel, favorites, onDiscover, onShowcase, onCategory, onStory, onSearch, onCart, cartCount, filters: controlledFilters, onFiltersChange}: FeedProps) {\n  const {styles: styles,colors}=useTheme();\n  const directFeed = channel === 'forYou';\n  const [localFilters, setLocalFilters] = useState<PreviewFeedFilters>({});\n  const [spotlightMedia, setSpotlightMedia] = useState(0);\n  const [reducedMotion, setReducedMotion] = useState(false);\n  const [foreground, setForeground] = useState(AppState.currentState === 'active');\n  useEffect(() => {\n    let present=true;\n    void AccessibilityInfo.isReduceMotionEnabled().then(value=>{if(present)setReducedMotion(value);}).catch(()=>undefined);\n    const motion=AccessibilityInfo.addEventListener('reduceMotionChanged',setReducedMotion);\n    const app=AppState.addEventListener('change',state=>setForeground(state==='active'));\n    return ()=>{present=false;motion.remove();app.remove();};\n  }, []);\n  const filters = controlledFilters ?? localFilters;\n  // The main feed starts with products and must not retain a hidden category/sort restriction.\n  const filter = (directFeed ? undefined : filters[channel]) ?? {category: 'All', sort: 'recommended' as const};\n  const update = (next: Partial<typeof filter>) => {\n    const value = {...filters, [channel]: {...filter, ...next}};\n    if (onFiltersChange) onFiltersChange(value); else setLocalFilters(value);\n  };\n  const products = useMemo(() => {\n    const list = selectPreviewProducts({category: filter.category, sort: filter.sort,\n      favorites: channel === 'favs' ? favorites : undefined, liveOnly: channel === 'live',\n      newOnly: channel === 'newArrivals', localOnly: channel === 'locals'});\n    return channel === 'flash' ? list.filter(product => product.originalPrice !== undefined) : list;\n  }, [channel, favorites, filter.category, filter.sort]);\n  const spotlight = channel === 'forYou' ? products[0] : undefined;\n  // One visible fixture tile changes photos; the rest stay still to avoid a distracting feed.\n  useEffect(() => {\n    setSpotlightMedia(0);\n    if(!spotlight || spotlight.images.length<2 || reducedMotion || !foreground)return;\n    const interval=setInterval(()=>setSpotlightMedia(index=>(index+1)%spotlight.images.length),4200);\n    return ()=>clearInterval(interval);\n  }, [spotlight?.id,spotlight?.images.length,reducedMotion,foreground]);\n  const columns = useMemo(() => {\n    const result: [PreviewProduct[], PreviewProduct[]] = [[], []];\n    const heights = [0, 0];\n    for (const product of products) {\n      const column = heights[0] <= heights[1] ? 0 : 1;\n      result[column].push(product);\n      heights[column] += 1 / product.imageRatio + 0.76;\n    }\n    return result;\n  }, [products]);\n\n  return <View testID=\"home-preview-feed\" style={styles.feed}>\n    {!directFeed ? <View style={styles.headingRow}>\n      <View style={{flex: 1}}>\n        <Text accessibilityRole=\"header\" style={styles.heading}>{channelTitles[channel]}</Text>\n        <Text style={styles.subheading}>{products.length} sample {products.length === 1 ? 'find' : 'finds'}{channel === 'live' ? ' · live-room previews' : ''}</Text>\n      </View>\n      <Pressable onPress={() => onSearch()} accessibilityRole=\"button\" accessibilityLabel=\"Search the sample collection\" style={styles.iconButton}>\n        <MaterialCommunityIcons name=\"magnify\" size={23} color={colors.accent}/>\n      </Pressable>\n      <Pressable onPress={onCart} accessibilityRole=\"button\" accessibilityLabel={`Open preview cart, ${cartCount} items`} style={styles.iconButton}>\n        <MaterialCommunityIcons name=\"cart-outline\" size={22} color={colors.accent}/>\n        {cartCount > 0 ? <View style={styles.cartBadge}><Text style={styles.cartBadgeText}>{cartCount > 99 ? '99+' : cartCount}</Text></View> : null}\n      </Pressable>\n    </View> : null}\n\n    {channel === 'categories' ? <View style={styles.categoryGrid}>\n      {categoryPhotos.map(product => <Pressable key={product.category} onPress={() => onCategory(product.category)}\n        accessibilityRole=\"button\" accessibilityLabel={`Explore ${product.category}`} style={styles.categoryTile}>\n        <PreviewImage source={product.images[0]} style={styles.categoryImage}/>\n        <Text numberOfLines={2} style={styles.categoryLabel}>{product.category}</Text>\n      </Pressable>)}\n    </View> : null}\n\n    {!directFeed ? <><ScrollView horizontal showsHorizontalScrollIndicator={false} directionalLockEnabled nestedScrollEnabled\n      keyboardShouldPersistTaps=\"handled\" contentContainerStyle={styles.filterRail} accessibilityLabel=\"Collection categories\">\n      {['All', ...PREVIEW_CATEGORIES].map(category => <Pressable key={category} onPress={() => update({category})}\n        testID={`preview-filter-${category}`} accessibilityRole=\"button\" aria-pressed={filter.category === category} accessibilityState={{selected: filter.category === category}}\n        style={[styles.filterChip, filter.category === category && styles.filterSelected]}>\n        <Text style={[styles.filterText, filter.category === category && styles.filterTextSelected]}>{category}</Text>\n      </Pressable>)}\n    </ScrollView>\n\n    <View style={styles.sortRow}>\n      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{alignItems: 'center', gap: 14}}>\n        {([['recommended', 'Selected'], ['priceLow', 'Price ↑'], ['priceHigh', 'Price ↓'], ['rating', 'Top rated']] as const).map(([sort, label]) =>\n          <Pressable key={sort} onPress={() => update({sort})} accessibilityRole=\"button\" aria-pressed={filter.sort === sort} accessibilityState={{selected: filter.sort === sort}}\n            style={styles.sortButton}><Text style={[styles.sortText, filter.sort === sort && styles.activeSort]}>{label}</Text></Pressable>)}\n      </ScrollView>\n      <Pressable accessibilityRole=\"button\" accessibilityLabel=\"Read the Wantiss everyday story\" onPress={() => onStory('everyday')} style={styles.storyLink}>\n        <MaterialCommunityIcons name=\"book-open-page-variant-outline\" size={15} color={colors.accent}/><Text style={styles.storyLinkText}>The edit</Text>\n      </Pressable>\n    </View></> : null}\n\n    {products.length ? <>\n      {!directFeed ? <Pressable onPress={() => onShowcase ? onShowcase() : onDiscover()} accessibilityRole=\"button\" accessibilityLabel=\"Explore this collection in Showcase\" style={styles.showcase}>\n        <MaterialCommunityIcons name=\"play-box-outline\" size={19} color={colors.accent}/>\n        <Text style={styles.showcaseText}>Explore in Showcase</Text>\n        <Text style={styles.showcaseHint}>Swipe through the details</Text>\n        <MaterialCommunityIcons name=\"chevron-right\" size={19} color={colors.muted}/>\n      </Pressable> : null}\n      <View style={styles.columns}>\n        {columns.map((column, columnIndex) => <View key={columnIndex} style={styles.column}>\n          {column.map((product, rowIndex) => <View key={product.id}>\n            <PreviewProductTile product={product} onPress={() => onDiscover(product.id)} onDiscover={() => onDiscover(product.id)}\n              saved={favorites.includes(product.id)} sampleMediaIndex={spotlight?.id===product.id ? spotlightMedia : 0}\n               cardBackgroundColor={(rowIndex + columnIndex) % 2 === 0 ? '#FBEAF0' : '#FCEFD9'}/>\n          </View>)}\n        </View>)}\n      </View>\n      <Text style={styles.endNote}>You’ve reached the end of this sample collection.</Text>\n    </> : <PreviewEmpty title={channel === 'favs' && favorites.length === 0 ? 'Keep your favorite finds close' : 'No finds in this selection'}\n      message={channel === 'favs' && favorites.length === 0 ? 'Save a product while you explore. Your saved items will appear here.' : 'Try another category or explore the full collection.'}\n      onAction={() => filter.category !== 'All' ? update({category: 'All'}) : onCategory('All')} actionLabel={filter.category !== 'All' ? 'Clear category' : 'Explore all finds'}/>}\n  </View>;\n}\n\n/** Original teaser geometry: 156dp collapses as the existing shortcut carousel expands. */\nexport function PreviewHomeTeaser({p, onProduct}: {p: Animated.Value; onProduct: (id: string) => void; onStory: (id: string) => void}) {\n  const {styles: styles,colors,dark}=useTheme();\n  const {styles:homeStyles}=useCommerceTheme(lightHomeStyles,colors);\n  const {copy} = useHome();\n  const [interactive, setInteractive] = useState(true);\n  useEffect(() => {\n    const listener = p.addListener(({value}) => setInteractive(value <= 0.85));\n    return () => p.removeListener(listener);\n  }, [p]);\n  const product = PREVIEW_PRODUCTS.find(item => item.category === 'Tech') ?? PREVIEW_PRODUCTS[0];\n  const deal = PREVIEW_PRODUCTS.find(item => item.originalPrice && item.id !== product.id) ?? PREVIEW_PRODUCTS[1];\n  return <Animated.View pointerEvents={interactive ? 'auto' : 'none'}\n    style={{height: p.interpolate({inputRange: [0, 1], outputRange: [TEASER_H, 0]}), opacity: p.interpolate({inputRange: [0, 1], outputRange: [1, 0]}), overflow: 'hidden'}}>\n    <View style={{height: TEASER_H, flexDirection: 'row'}}>\n      <View style={{flex: 1}}><View style={[homeStyles.teaserCard, {backgroundColor: dark ? colors.pink : '#FBEAF0'}]}>\n        <View style={styles.teaserLabel}><MaterialIcons name=\"auto-awesome\" size={14} color={colors.ink}/><Text style={styles.teaserHeading}>{copy.featured_label || 'Featured picks'}</Text></View>\n        <Pressable onPress={() => onProduct(product.id)} accessibilityRole=\"button\" accessibilityLabel={`Open featured product, ${product.title}`} style={styles.teaserPhoto}>\n          <PreviewImage source={product.images[0]} style={{flex: 1, width: '100%'}}/>\n        </Pressable>\n        <Text numberOfLines={1} style={styles.teaserCaption}>{formatPreviewPrice(product.price)} · {product.subtitle}</Text>\n      </View></View>\n      <View style={{flex: 1}}><View style={[homeStyles.teaserCard, {backgroundColor: dark ? colors.cream : '#FCEFD9'}]}>\n        <View style={styles.teaserLabel}><MaterialCommunityIcons name=\"clock\" size={14} color={colors.ink}/><Text style={styles.teaserHeading}>{copy.flash_label || 'Flash deals'}</Text></View>\n        <Pressable onPress={() => onProduct(deal.id)} accessibilityRole=\"button\" accessibilityLabel={`Open sample flash deal, ${deal.title}`} style={styles.teaserPhoto}>\n          <PreviewImage source={deal.images[0]} style={{flex: 1, width: '100%'}}/>\n        </Pressable>\n        <Text numberOfLines={1} style={styles.teaserCaption}>Sample price {formatPreviewPrice(deal.price)}</Text>\n      </View></View>\n    </View>\n  </Animated.View>;\n}\n\n/** Fill the existing banner's four slots; retain its 150dp lavender outer surface. */\nexport function PreviewHomeBanner({onStory, onCategory}: {onStory: (id: string) => void; onCategory: (category: string) => void}) {\n  const {styles: styles,colors,dark}=useTheme();\n  const {styles:homeStyles}=useCommerceTheme(lightHomeStyles,colors);\n  const home = PREVIEW_PRODUCTS.find(product => product.category === 'Home & Living')!;\n  const style = PREVIEW_PRODUCTS.find(product => product.category === 'Style')!;\n  const local = PREVIEW_PRODUCTS.find(product => product.category === 'Pantry')!;\n  const slots = [\n    {id: 'home', title: 'At home', image: home.images[0], action: () => onStory('home'), label: 'Read the General Content home story'},\n    {id: 'style', title: 'Style finds', image: style.images[0], action: () => onCategory('Style'), label: 'Explore selected Style products'},\n    {id: 'local', title: 'Local stories', image: local.images[0], action: () => onStory('local'), label: 'Read the General Content local story'},\n  ];\n  return <View style={{marginHorizontal: 6, marginTop: 6}}>\n    <View testID=\"home-preview-promo-banner\" style={homeStyles.banner}>\n      <View style={{flexDirection: 'row'}}>\n        <Pressable onPress={() => onStory('everyday')} accessibilityRole=\"button\" accessibilityLabel=\"Open the General Content everyday edit\" style={[homeStyles.voucher, {marginRight: 6}]}>\n          <Text style={{fontSize: 17, fontWeight: '600', color: colors.lavender, textAlign: 'center'}}>THE{ '\\n' }EDIT</Text>\n          <Text style={{fontSize: 9, textAlign: 'center', marginTop: 3, color: colors.ink}}>General Content</Text>\n        </Pressable>\n        {slots.map((slot, index) => <Pressable key={slot.id} onPress={slot.action} accessibilityRole=\"button\" accessibilityLabel={slot.label}\n          style={[homeStyles.imgCard, {marginRight: index < slots.length - 1 ? 6 : 0}]}>\n          <PreviewImage source={slot.image} style={{flex: 1, width: '100%'}}/>\n          <Text numberOfLines={1} style={{fontSize: 10, fontWeight: '600', paddingHorizontal: 5, paddingVertical: 4, color: colors.ink}}>{slot.title}</Text>\n        </Pressable>)}\n      </View>\n      <Pressable onPress={() => onStory('local')} accessibilityRole=\"button\" accessibilityLabel=\"Read stories from the local collection\" style={homeStyles.notif}>\n        <MaterialIcons name=\"volume-up\" size={16} color=\"#fff\"/>\n        <Text numberOfLines={1} style={{flex: 1, marginHorizontal: 8, fontSize: 12, lineHeight: 16, color: '#fff'}}>Stories, finds and a little everyday inspiration</Text>\n        <MaterialIcons name=\"chevron-right\" size={16} color=\"#fff\"/>\n      </Pressable>\n    </View>\n  </View>;\n}\n\n"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewProductScreen.tsx",
+        "before": "2b20293ec3bf59451c13ce5e2f10eca9e22f397f",
+        "after": "69cc56dbd33072ffceca07f1750466eb9b066068",
+        "patches": [
+          {
+            "before": "import {productVoucherQuote,productVoucherGroup,type PreviewVoucherChoice} from './previewVoucherModel';",
+            "after": "import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';\nimport {productVoucherQuote,productVoucherGroup,type PreviewVoucherChoice} from './previewVoucherModel';"
+          },
+          {
+            "before": "const styles = StyleSheet.create(",
+            "after": "const useTheme=()=>useCommerceTheme(styles,colors);\nconst styles = StyleSheet.create("
+          },
+          {
+            "before": "function Copy({ style, maxFontSizeMultiplier = 1.5, ...props }: TextProps) {",
+            "after": "function Copy({ style, maxFontSizeMultiplier = 1.5, ...props }: TextProps) {\n  const {styles: styles}=useTheme();"
+          },
+          {
+            "before": "function ProductDockIcon({name, selected}: {name: 'shop' | 'save' | 'support'; selected: boolean}) {",
+            "after": "function ProductDockIcon({name, selected}: {name: 'shop' | 'save' | 'support'; selected: boolean}) {\n  const {styles: styles,colors}=useTheme();"
+          },
+          {
+            "before": "  icon: 'shop' | 'save' | 'support'; label: string; onPress: () => void; selected?: boolean;\n}) {",
+            "after": "  icon: 'shop' | 'save' | 'support'; label: string; onPress: () => void; selected?: boolean;\n}) {\n  const {styles: styles}=useTheme();"
+          },
+          {
+            "before": "function SectionHeading({ title, aside, onPress }: { title: string; aside?: string; onPress?: () => void }) {",
+            "after": "function SectionHeading({ title, aside, onPress }: { title: string; aside?: string; onPress?: () => void }) {\n  const {styles: styles,colors}=useTheme();"
+          },
+          {
+            "before": "  footer?: React.ReactNode; maxHeight: number; bottomInset: number;\n}) {",
+            "after": "  footer?: React.ReactNode; maxHeight: number; bottomInset: number;\n}) {\n  const {styles: styles,colors}=useTheme();"
+          },
+          {
+            "before": "onVoucherChoice }: PreviewProductScreenProps) {",
+            "after": "onVoucherChoice }: PreviewProductScreenProps) {\n  const {styles: styles,colors}=useTheme();"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/discovery/HomePreviewJourney.tsx",
+        "before": "a9dfb6f48435b31b55e5f338400d0b461782d728",
+        "after": "5d5755e2e077b2c22c92c33e2b614e33de8c05ef",
+        "patches": [
+          {
+            "before": "import React, { useCallback, useEffect, useState } from 'react';",
+            "after": "import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';\nimport React, { useCallback, useEffect, useState } from 'react';"
+          },
+          {
+            "before": "const s = StyleSheet.create(",
+            "after": "const useTheme=()=>useCommerceTheme(s,{});\nconst s = StyleSheet.create("
+          },
+          {
+            "before": "export function HomePreviewModeBar({ model }: { model: HomeDesignPreviewModel }) {",
+            "after": "export function HomePreviewModeBar({ model }: { model: HomeDesignPreviewModel }) {\n  const {styles: s}=useTheme();"
+          },
+          {
+            "before": "function PreviewToast({ model }: { model: HomeDesignPreviewModel }) {",
+            "after": "function PreviewToast({ model }: { model: HomeDesignPreviewModel }) {\n  const {styles: s}=useTheme();"
+          },
+          {
+            "before": "function Scene({ route, active, model, cartHost }: { route: PreviewRoute; active: boolean; model: HomeDesignPreviewModel; cartHost?:CartHost }) {",
+            "after": "function Scene({ route, active, model, cartHost }: { route: PreviewRoute; active: boolean; model: HomeDesignPreviewModel; cartHost?:CartHost }) {\n  const {styles: s}=useTheme();"
+          },
+          {
+            "before": "function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {",
+            "after": "function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {\n  const {styles: s}=useTheme();"
+          },
+          {
+            "before": "export function HomePreviewJourney({ model, cartHost }: { model: HomeDesignPreviewModel; cartHost?:CartHost }) {",
+            "after": "export function HomePreviewJourney({ model, cartHost }: { model: HomeDesignPreviewModel; cartHost?:CartHost }) {\n  const {styles: s}=useTheme();"
           }
         ]
       }

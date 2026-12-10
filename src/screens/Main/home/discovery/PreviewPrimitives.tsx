@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React, {useState, type ReactNode} from 'react';
 import {Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType, type ImageStyle, type StyleProp, type ViewStyle} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
@@ -23,6 +24,7 @@ export function PreviewImage({source, style, contentFit = 'cover', testID, acces
   accessibilityLabel?: string;
   showSkeleton?: boolean;
 }) {
+  const {styles: styles}=useTheme();
   const key = typeof source === 'number' ? String(source) : JSON.stringify(source);
   const [failed, setFailed] = useState<string | null>(null);
   const useFallback = failed === key;
@@ -51,10 +53,11 @@ export function PreviewProductTile({product, onPress, onDiscover, saved = false,
   showSkeleton?: boolean;
   sampleMediaIndex?: number;
 }) {
-  return <View style={[styles.tile, width === undefined ? undefined : {width}, cardBackgroundColor && {backgroundColor: cardBackgroundColor, borderRadius: 11}]}>
+  const {styles: styles,colors,dark}=useTheme();
+  return <View style={[styles.tile, width === undefined ? undefined : {width}, cardBackgroundColor && {backgroundColor: dark ? (cardBackgroundColor==='#FCEFD9' ? colors.cream : colors.pink) : cardBackgroundColor, borderRadius: 11}]}>
     <Pressable accessibilityRole="button" accessibilityLabel={`${product.title}, ${formatPreviewPrice(product.price)}, ${product.sellerName}`}
       testID={`preview-product-${product.id}`} onPress={onPress} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>
-      <View style={[styles.imageWrap, {backgroundColor: cardBackgroundColor ?? product.color}, cardBackgroundColor && {aspectRatio: product.imageRatio}]}>
+      <View style={[styles.imageWrap, {backgroundColor: dark && cardBackgroundColor ? (cardBackgroundColor==='#FCEFD9' ? colors.cream : colors.pink) : cardBackgroundColor ?? product.color}, cardBackgroundColor && {aspectRatio: product.imageRatio}]}>
         <PreviewImage source={product.images[Math.min(sampleMediaIndex, product.images.length-1)] ?? product.images[0]} style={cardBackgroundColor ? styles.backedTileImage : {width: '100%', aspectRatio: product.imageRatio}} showSkeleton={showSkeleton} />
         {product.live ? <View style={[styles.liveBadge, cardBackgroundColor && styles.insetMediaBadge]}><View style={styles.liveDot}/><Text style={styles.liveText}>SHOWCASE</Text></View>
           : product.isNew ? <View style={[styles.newBadge, cardBackgroundColor && styles.insetMediaBadge]}><Text style={styles.newText}>JUST IN</Text></View> : null}
@@ -104,6 +107,7 @@ export function PreviewProductTile({product, onPress, onDiscover, saved = false,
 }
 
 export function PreviewHeader({title, onBack, children}: {title: string; onBack: () => void; children?: ReactNode}) {
+  const {styles: styles,colors}=useTheme();
   const insets = useSafeAreaInsets();
   return <View style={[styles.header, {paddingTop: insets.top}]}>
     <View style={styles.headerRow}>
@@ -119,6 +123,7 @@ export function PreviewHeader({title, onBack, children}: {title: string; onBack:
 export function PreviewEmpty({title, message, onAction, actionLabel = 'Explore finds'}: {
   title: string; message: string; onAction?: () => void; actionLabel?: string;
 }) {
+  const {styles: styles,colors}=useTheme();
   return <View style={styles.empty}>
     <View style={styles.emptyMark}><MaterialCommunityIcons name="book-heart-outline" size={32} color={colors.accent}/></View>
     <Text accessibilityRole="header" style={styles.emptyTitle}>{title}</Text>
@@ -129,6 +134,7 @@ export function PreviewEmpty({title, message, onAction, actionLabel = 'Explore f
   </View>;
 }
 
+const useTheme=()=>useCommerceTheme(styles,colors);
 const styles = StyleSheet.create({
   image: {backgroundColor: '#F4F0EC', overflow: 'hidden'},
   imageSkeleton:{backgroundColor:'#F1EEF0'},

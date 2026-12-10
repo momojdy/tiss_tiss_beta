@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import {productVoucherQuote,productVoucherGroup,type PreviewVoucherChoice} from './previewVoucherModel';
 import {emptyVoucherChoice} from './previewVoucherModel';
 import {VoucherEntry,VoucherChoices} from './PreviewVoucherSheet';
@@ -75,11 +76,13 @@ const PRODUCT_SECTION_TAB_HEIGHT = 34;
 const PRODUCT_CHROME_SURFACE = 'rgba(255,255,255,0.97)';
 
 function Copy({ style, maxFontSizeMultiplier = 1.5, ...props }: TextProps) {
+  const {styles: styles}=useTheme();
   return <Text {...props} maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.copy, style]} />;
 }
 
 /** Thin, consistently weighted product-dock icons; no filled or bold glyphs. */
 function ProductDockIcon({name, selected}: {name: 'shop' | 'save' | 'support'; selected: boolean}) {
+  const {styles: styles,colors}=useTheme();
   const color = selected ? colors.accent : colors.ink;
   return <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={color}
     strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round"
@@ -93,6 +96,7 @@ function ProductDockIcon({name, selected}: {name: 'shop' | 'save' | 'support'; s
 function SmallAction({ icon, label, onPress, selected = false }: {
   icon: 'shop' | 'save' | 'support'; label: string; onPress: () => void; selected?: boolean;
 }) {
+  const {styles: styles}=useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} aria-pressed={label === 'Save' || label === 'Saved' ? selected : undefined} accessibilityState={{ selected }} onPress={onPress}
       style={({ pressed }) => [styles.smallAction, pressed && styles.pressed]}>
@@ -121,6 +125,7 @@ function ShopLinkIcon({name, size = 18, color = colors.accent}: {name: 'shop' | 
   </Svg>;
 }
 function SectionHeading({ title, aside, onPress }: { title: string; aside?: string; onPress?: () => void }) {
+  const {styles: styles,colors}=useTheme();
   return (
     <View style={styles.sectionHeading}>
       <Copy accessibilityRole="header" style={styles.sectionTitle}>{title}</Copy>
@@ -136,6 +141,7 @@ function ProductSheetLayer({ title, subtitle, onClose, children, footer, maxHeig
   title: string; subtitle?: string; onClose: () => void; children: React.ReactNode;
   footer?: React.ReactNode; maxHeight: number; bottomInset: number;
 }) {
+  const {styles: styles,colors}=useTheme();
   return (
     <View style={styles.sheetLayer}>
       <Pressable accessibilityRole="button" accessibilityLabel={`Close ${title.toLowerCase()}`} onPress={onClose} style={styles.backdrop} />
@@ -161,6 +167,7 @@ export function PreviewProductScreen(props: PreviewProductScreenProps) {
 }
 
 function PreviewProductContent({ product, selection, onSelectionChange, saved, cartCount, following, onToggleFollow, joinedGroupIds, previewCommitmentsUsdCents, onPreviewJoinGroup, actions, delivery: demoDelivery, deliveryConfirmed, onDeliveryChange: applyDemoDelivery, initialFocus, active = true, voucherChoice, onVoucherChoice }: PreviewProductScreenProps) {
+  const {styles: styles,colors}=useTheme();
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [width, setWidth] = useState(window.width);
@@ -836,6 +843,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   );
 }
 
+const useTheme=()=>useCommerceTheme(styles,colors);
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.surface },
   flex: { flex: 1, minWidth: 0 },
