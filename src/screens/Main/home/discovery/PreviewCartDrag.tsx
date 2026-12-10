@@ -109,12 +109,18 @@ export function usePreviewCartDrag(input:Input){
  const styleFor=(kind:Kind,id:string)=>{
   if(!input.enabled)return undefined;
   const key=keyFor(kind,id);
-  return {transform:[{translateY:valueFor(key)}],...(held===key?{zIndex:10,elevation:4,backgroundColor:colors.surface,shadowColor:'#000',shadowOpacity:.12,shadowRadius:6,shadowOffset:{width:0,height:2}}:{})};
+  return {transform:[{translateY:valueFor(key)}],...(held===key?{zIndex:10,elevation:4,backgroundColor:'#F8F5F7',borderRadius:9,shadowColor:'#000',shadowOpacity:.13,shadowRadius:5,shadowOffset:{width:0,height:2}}:{})};
  };
  const cancel=()=>{if(!current.current)return false;settle(false);return true;};
  return {scrollRef,viewportRef,onScroll,onContentSizeChange,measure,styleFor,held,start,move,finish:()=>settle(true),cancel,moveAccessible,candidates};
 }
 type Controller=ReturnType<typeof usePreviewCartDrag>;
+
+/** The dock finish sits over a solid backing so overlapping rows never show through. */
+export function CartDragBackdrop({drag,kind,id}:{drag:Controller;kind:Kind;id:string}){
+ if(drag.held!==keyFor(kind,id))return null;
+ return <View testID={'preview-cart-drag-surface-'+kind+'-'+id} pointerEvents="none" accessible={false} style={s.liftedSurface}/>;
+}
 
 export function CartDragHandle({drag,kind,id,merchant,label}:{drag:Controller;kind:Kind;id:string;merchant:string;label:string}){
  const latest=useRef({drag,kind,id,merchant});latest.current={drag,kind,id,merchant};
@@ -138,4 +144,4 @@ export function CartDragHandle({drag,kind,id,merchant,label}:{drag:Controller;ki
   <CartIcon name="grip" size={kind==='merchant'?16:15} color={drag.held===keyFor(kind,id)?colors.accent:colors.ink}/>
  </View>;
 }
-const s=StyleSheet.create({handle:{width:36,minHeight:38,alignItems:'center',justifyContent:'center',...(Platform.OS==='web'?{touchAction:'none' as const}:{})}});
+const s=StyleSheet.create({liftedSurface:{...StyleSheet.absoluteFill,backgroundColor:'rgba(255,255,255,0.88)',borderWidth:1,borderColor:'rgba(255,255,255,0.55)',borderRadius:9},handle:{width:36,minHeight:38,alignItems:'center',justifyContent:'center',...(Platform.OS==='web'?{touchAction:'none' as const}:{})}});

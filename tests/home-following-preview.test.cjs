@@ -33,7 +33,7 @@ function load(name){
   if(request==='../homeConstants')return {F_INTER:'System',GOLD:'#DAAE67',LAVENDER:'#A789B1'};
   if(request==='./PreviewPrimitives')return primitives;
   if(/\.(jpg|png|webp)$/.test(request)){const asset=path.resolve(directory,request);assert.ok(fs.existsSync(asset),asset);return asset;}
-  if(request.startsWith('./'))return load(request.slice(2));
+  if(request.startsWith('.'))return load(path.relative(directory,path.resolve(path.dirname(file),request)));
   throw Error('Unexpected dependency: '+request);
  },mod,mod.exports,()=>1,()=>{});
  modules.set(file,mod.exports);return mod.exports;
@@ -192,4 +192,12 @@ test('Founder correction: Home dock switches to For You or resets the current ve
  assert.match(home,/topRequest=\{homeTopRequest\}/);
  assert.match(read('src/lib/HomeChannelScrollView.tsx'),/activation.current\?\.returnToTop\(\)/);
  assert.match(read('src/lib/homeScrollMemory.ts'),/memory.reset\(token,channel\);move\(0\)/);
+});
+
+
+test('Founder correction: lifted cart has solid backing and dock finish; caption expansion and Top are reusable',()=>{
+ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+ const drag=read('src/screens/Main/home/discovery/PreviewCartDrag.tsx');assert.match(drag,/backgroundColor:'#F8F5F7'/);assert.match(drag,/backgroundColor:'rgba\(255,255,255,0\.88\)'/);assert.match(drag,/drag.held!==keyFor\(kind,id\)/);
+ const post=read('src/screens/Main/home/discovery/PreviewFollowingPost.tsx');assert.doesNotMatch(post,/caption.length>78/);assert.match(post,/captionOverflow\?/);assert.match(post,/Read more/);
+ assert.match(read('src/shared/ui/ReturnToTopButton.tsx'),/width:42,height:44,borderRadius:9/);
 });

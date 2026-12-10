@@ -1,7 +1,7 @@
 {
   "package": "WTX-TB-003",
   "baselineCommit": "e5273c255a37553fbbe88ac2dcd830eb25dd7982",
-  "rule": "Previously approved files are pinned byte-for-byte except explicitly authorized integrations. Founder correction 2026-12-11 permits Home dock navigation and scroll reset, retaining original appearance and saved offsets for other channels.",
+  "rule": "Previously approved files are pinned byte-for-byte except explicitly authorized integrations. Founder correction 2026-12-11 permits Home dock navigation and scroll reset, retaining original appearance and saved offsets for other channels. Founder correction also permits cart drag surface, caption overflow control and promotion of the existing Top component; no other styling changes.",
   "authorizedIntegration": [
     {
       "path": "src/screens/Main/home/discovery/useHomeDesignPreview.ts",
@@ -26,7 +26,7 @@
     {
       "path": "src/screens/Main/home/discovery/PreviewCartWorkspaceScreen.tsx",
       "before": "1107d33e2427ae4a7a37893ae476e7ea27bdabaf",
-      "after": "e2ab24c5ec29f0cbcaf259b1e35d4aa241173598"
+      "after": "217fc69dedfec4f8ede91fd5c938dbf291d9ac4a"
     },
     {
       "path": "src/screens/Main/home/BottomNav.tsx",
@@ -96,7 +96,7 @@
     "src/screens/Main/home/discovery/PreviewCartControls.tsx": "a8c12d313614e624ca5d05d052558b89264417ec",
     "src/screens/Main/home/discovery/PreviewCartOverlays.tsx": "4ae21416a807d09a0a63e75ab44ce3d861ad4914",
     "src/screens/Main/home/discovery/PreviewCartSearchScreen.tsx": "76ab4a64790a9f565a569daddd0a9b37c28237c2",
-    "src/screens/Main/home/discovery/PreviewCartWorkspaceScreen.tsx": "e2ab24c5ec29f0cbcaf259b1e35d4aa241173598",
+    "src/screens/Main/home/discovery/PreviewCartWorkspaceScreen.tsx": "217fc69dedfec4f8ede91fd5c938dbf291d9ac4a",
     "src/screens/Main/home/discovery/PreviewChatComposerExtras.tsx": "2ea8ebbbbe552b7569dac6d84587bd4c2ed657ee",
     "src/screens/Main/home/discovery/PreviewChatQuickMenu.tsx": "33155a3a2471863227767d6f347955daa8cc34c2",
     "src/screens/Main/home/discovery/PreviewCommerceScreens.tsx": "fa18c79fa04cde631e7b6611dbf575f3622a8a7a",
@@ -142,6 +142,42 @@
     "src/screens/Main/home/homeConstants.ts": "7e903b613f1880c93446c4094d854f8caaba62c2",
     "src/screens/Main/home/homeStyles.ts": "f407c48fe53cd9989c00a7be353ace3d1dff2782",
     "src/screens/Main/home/useLoginShoppingMarket.ts": "d71948cb1a36cb31a4519c98f0ef0407f8d30979",
-    "src/screens/Main/mainHomeScreen.tsx": "3a55f70835b3c2ea12d50c357eaa1f4120c6f442"
+    "src/screens/Main/mainHomeScreen.tsx": "3a55f70835b3c2ea12d50c357eaa1f4120c6f442",
+    "src/screens/Main/home/discovery/PreviewCartDrag.tsx": "1ff81332dbd740bfd5ff9a5b145ed0aaaab827e5",
+    "src/screens/Main/home/discovery/PreviewReturnTopButton.tsx": "35cafadcf314825f0af677efe22e2fb1bfdd8b23",
+    "src/shared/ui/ReturnToTopButton.tsx": "fa7d26ee7868411eb032142b3232e4a1df530cb2",
+    "src/screens/Main/home/discovery/PreviewFollowingPost.tsx": "fe7982061649075597744f7cf4680df6272e57a2"
+  },
+  "founderCorrection": {
+    "date": "2026-12-11",
+    "baseCommit": "6b14304e4bcb64cc486b240b07d5b46839004b3f",
+    "decision": "Held cart dock-style opaque backing, actual caption overflow and shared Top",
+    "files": [
+      {
+        "path": "src/screens/Main/home/discovery/PreviewCartDrag.tsx",
+        "before": "04d1b972a4fd1baaf384add4748e42701e3b3078",
+        "after": "1ff81332dbd740bfd5ff9a5b145ed0aaaab827e5"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewCartWorkspaceScreen.tsx",
+        "before": "e2ab24c5ec29f0cbcaf259b1e35d4aa241173598",
+        "after": "217fc69dedfec4f8ede91fd5c938dbf291d9ac4a"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewReturnTopButton.tsx",
+        "before": "c108f14c4cd800a44337817c29401159accbc39b",
+        "after": "35cafadcf314825f0af677efe22e2fb1bfdd8b23"
+      },
+      {
+        "path": "src/shared/ui/ReturnToTopButton.tsx",
+        "before": null,
+        "after": "fa7d26ee7868411eb032142b3232e4a1df530cb2"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewFollowingPost.tsx",
+        "before": "afb00c32223310be7b04a8fb299b7e5d63fbb3de",
+        "after": "fe7982061649075597744f7cf4680df6272e57a2"
+      }
+    ]
   }
 }

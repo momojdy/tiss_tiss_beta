@@ -12,7 +12,7 @@ import {CartAmountDetails,CartComparisonSheet,CartFilterSheet,CartVariantSheet} 
 import {cartAgainProducts,cartAvailable,cartImage,cartLineAmounts,cartOptions,cartSelection,cartSimilarProducts,cartStatusText,emptyCartFilter,filterCartRows,groupCartRows,resolveCartRows,selectedCartLines,setCartGroup,setCartPurchaseKeys,toggleCartKeys,toggleCartPin,type CartFilter,type CartQuick,type CartRow} from './previewCartModel';
 import {cartQuote,eligibleCartCoupons} from './previewCheckoutQuote';
 import {reorderCartMerchant} from './previewCartReorder';
-import {CartDragHandle,usePreviewCartDrag} from './PreviewCartDrag';
+import {CartDragBackdrop,CartDragHandle,usePreviewCartDrag} from './PreviewCartDrag';
 import {chosenDemoAddress} from './previewProductDisclosureModel';
 import {initialPreviewSelection,type PreviewProduct} from './previewTypes';
 import type {HomeDesignPreviewModel} from './useHomeDesignPreview';
@@ -117,6 +117,7 @@ export function PreviewCartWorkspaceScreen({model,host}:{model:HomeDesignPreview
      const availableRows=group.rows.filter(row=>cartAvailable(row.line));
      const canCoupon=voucherGroups.some(row=>row.id===group.id&&row.subtotal>0);
      return <Animated.View key={group.id} onLayout={event=>drag.measure('merchant',group.id,event)} style={[s.merchant,drag.styleFor('merchant',group.id)]} testID={'preview-cart-merchant-'+group.id}>
+      <CartDragBackdrop drag={drag} kind="merchant" id={group.id}/>
       <View style={s.merchantHead}><CartCheck label={'Select '+group.name} {...merchantStatus} disabled={!merchantKeys.length} onPress={()=>choose(merchantKeys)}/>
        <Pressable accessibilityRole="button" accessibilityLabel={'Visit '+group.name} onPress={()=>availableRows.length?model.openShop(group.id):setOverlay({kind:'similar',key:group.rows[0].line.key})} style={[u.row,u.flex]}><CartIcon name="store" size={17} color={colors.accent}/><CartText lines={1} style={{flex:1,fontSize:13}}>{group.name}</CartText><CartIcon name="next" size={12} color={colors.muted}/></Pressable>
        {management?<><CartAction label={pinned(group.id)?'Unpin':'Pin'} onPress={()=>model.updateCartWorkspace(previous=>toggleCartPin(previous,group.id))} accent={pinned(group.id)}/><CartDragHandle drag={drag} kind="merchant" id={group.id} merchant={group.id} label={group.name}/></>:canCoupon?<CartAction label="Vouchers" onPress={()=>setOverlay({kind:'coupons',merchant:group.id})}/>:null}
@@ -124,6 +125,7 @@ export function PreviewCartWorkspaceScreen({model,host}:{model:HomeDesignPreview
       {group.rows.map((row,index)=>{
        const line=row.line,product=row.product,available=cartAvailable(line),amount=cartLineAmounts(row);
        return <Animated.View key={line.key} testID={'preview-cart-item-'+line.key} onLayout={event=>drag.measure('item',line.key,event)} style={[s.item,index>0&&s.itemSeparated,drag.styleFor('item',line.key)]}>
+        <CartDragBackdrop drag={drag} kind="item" id={line.key}/>
         <View style={s.productRow}>
          <CartCheck label={'Select '+product.title+' '+cartOptions(row)} checked={picked.has(line.key)} disabled={!management&&!available} onPress={()=>choose([line.key])}/>
          <Pressable accessibilityRole="button" accessibilityLabel={'View '+product.title} onPress={()=>openProduct(row)} style={s.imageWrap}><PreviewImage source={cartImage(row)} style={[s.productImage,!available&&s.unavailableImage]}/>{!available?<View style={s.unavailableTag}><CartText style={{color:'#fff',fontSize:9}}>{row.status==='delisted'?'Delisted':'Unavailable'}</CartText></View>:null}</Pressable>

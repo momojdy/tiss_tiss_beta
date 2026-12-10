@@ -33,7 +33,9 @@ export function PreviewFollowingPost({post,following,special,liked,commentCount,
  const {width}=useWindowDimensions();
  const items=followingProducts(post),first=items[0],liveProduct=items.find(item=>!!item.live);
  const bodyWidth=Math.max(160,width-77),portraitWidth=Math.min(bodyWidth,Math.round(bodyWidth*.75)),portraitHeight=Math.round(portraitWidth*4/3);
- const [page,setPage]=useState(0),[expanded,setExpanded]=useState(false);
+ const [page,setPage]=useState(0),[expanded,setExpanded]=useState(false),[captionOverflow,setCaptionOverflow]=useState(false);
+ const captionMeasurements=React.useRef({full:0,collapsed:0});
+ const measureCaption=(key:'full'|'collapsed',height:number)=>{captionMeasurements.current[key]=height;const {full,collapsed}=captionMeasurements.current;if(full>0&&collapsed>0)setCaptionOverflow(full>collapsed+1);};
  const media=first?.images.slice(0,2)??[];
  const merchant=post.kind==='merchant';
  const title=<><Text numberOfLines={1} style={s.authorName}>{post.authorName}</Text>{merchant?<View style={s.shopMark}><Text style={s.shopMarkText}>Shop</Text></View>:null}</>;
@@ -56,8 +58,14 @@ export function PreviewFollowingPost({post,following,special,liked,commentCount,
    <Pressable testID={'following-more-'+post.id} accessibilityRole="button" accessibilityLabel={'More actions for '+post.authorName} onPress={onMore} style={s.more}><FollowingDots/></Pressable>
   </View>
   <View style={s.body}>
-   <Text style={s.caption} numberOfLines={expanded?undefined:2}>{post.caption}</Text>
-   {post.caption.length>78?<Pressable testID={'following-expand-'+post.id} accessibilityRole="button" accessibilityState={{expanded}} onPress={()=>setExpanded(v=>!v)} style={{alignSelf:'flex-end',paddingVertical:3}}><Text style={s.meta}>{expanded?'Less':'Expand'}</Text></Pressable>:null}
+   <View>
+    <Text style={s.caption} numberOfLines={expanded&&captionOverflow?undefined:2}>{post.caption}</Text>
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={s.captionMeasure}>
+     <Text accessible={false} style={s.caption} onLayout={event=>measureCaption('full',event.nativeEvent.layout.height)}>{post.caption}</Text>
+     <Text accessible={false} style={s.caption} numberOfLines={2} onLayout={event=>measureCaption('collapsed',event.nativeEvent.layout.height)}>{post.caption}</Text>
+    </View>
+   </View>
+   {captionOverflow?<Pressable testID={'following-expand-'+post.id} accessibilityRole="button" accessibilityState={{expanded}} onPress={()=>setExpanded(v=>!v)} style={{alignSelf:'flex-start',paddingVertical:2}}><Text style={[s.meta,{color:colors.accent}]}>{expanded?'Show less':'Read more'}</Text></Pressable>:null}
    {post.layout==='portrait'?<View style={{width:portraitWidth,height:portraitHeight,borderRadius:6,overflow:'hidden'}}>
     <ScrollView style={{width:portraitWidth,height:portraitHeight,flexGrow:0}} horizontal pagingEnabled directionalLockEnabled nestedScrollEnabled showsHorizontalScrollIndicator={false} testID={'following-media-'+post.id} onMomentumScrollEnd={(e:NativeSyntheticEvent<NativeScrollEvent>)=>setPage(Math.max(0,Math.min(media.length-1,Math.round(e.nativeEvent.contentOffset.x/portraitWidth))))}>
      {media.map((source,index)=><Pressable key={index} accessibilityRole="button" accessibilityLabel={'Open '+first.title+', image '+(index+1)} onPress={()=>onProduct(first.id)} style={{width:portraitWidth,height:portraitHeight}}><PreviewImage source={source} style={{width:portraitWidth,height:portraitHeight}} showSkeleton/></Pressable>)}
@@ -98,6 +106,7 @@ const s=StyleSheet.create({
  more:{minWidth:32,minHeight:44,alignItems:'center',justifyContent:'center'},
  body:{marginLeft:49,gap:7},
  caption:{fontFamily:F_INTER,fontSize:13,lineHeight:20,fontWeight:'400',color:colors.ink},
+ captionMeasure:{position:'absolute',left:0,right:0,top:0,opacity:0},
  grid:{flexDirection:'row',flexWrap:'wrap',gap:3},
  gridPrice:{fontFamily:F_INTER,fontSize:12,color:colors.accent,padding:4},
  dots:{position:'absolute',bottom:7,left:0,right:0,flexDirection:'row',justifyContent:'center',gap:4},
