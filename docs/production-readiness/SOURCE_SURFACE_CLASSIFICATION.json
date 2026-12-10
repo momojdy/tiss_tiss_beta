@@ -677,7 +677,7 @@
     ["consumer","src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx","business","business-space","requires-surface-classification","entry-import-chain"],
     ["consumer","src/screens/businessSpace/BusinessSpaceScreen.tsx","business","business-space","known-dispatch-host","entry-import-chain"],
     ["consumer","src/screens/businessSpace/BusinessSpaceShared.tsx","business","business-space","requires-surface-classification","entry-import-chain"],
-    ["consumer","src/screens/businessSpace/BusinessSpaceSheets.tsx","business","business-space","requires-surface-classification","entry-import-chain"],
+    ["consumer","src/screens/businessSpace/BusinessSpaceSheets.tsx","business","business-space","known-dispatch-host","entry-import-chain"],
     ["consumer","src/screens/businessSpace/countries.ts","business","business-space","non-jsx","needs-import-trace"],
     ["consumer","src/screens/businessSpace/goodiesTemplates.ts","business","business-space","non-jsx","entry-import-chain"],
     ["consumer","src/screens/businessSpace/stayzWorkspaceAccess.ts","business","business-space","non-jsx","entry-import-chain"],

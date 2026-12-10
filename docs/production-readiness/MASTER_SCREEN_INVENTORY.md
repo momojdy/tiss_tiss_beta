@@ -7,10 +7,10 @@
 | Role | Source files | Files containing JSX | Dispatch declarations | JSX overlay call sites |
 | --- | ---: | ---: | ---: | ---: |
 | Consumer | 721 | 454 | 283 | 55 |
-| Business Space | 18 | 14 | 29 | 4 |
+| Business Space | 18 | 14 | 42 | 4 |
 | Goodies courier | 1 | 1 | 1 | 0 |
 | Tiss Admin | 243 | 125 | 92 | 21 |
-| Total | 983 | 594 | 405 | 80 |
+| Total | 983 | 594 | 418 | 80 |
 
 The counters measure source declarations and call sites. Repeated mounts, aliases, tabs declared in two places, and state branches can point to the same destination. Admin includes 76 mirrored CMS representation sources and keeps them separate from the consumer app's route count. The lexical trace identified 934 files on literal entry import chains. The remaining 49 now have dispositions, including the active Metro web map substitute. Unique destinations and their role and state variants still need deduplication before they can replace the historical 342-page estimate. [Static dispositions and baseline](WP02_STATIC_ENTRY_RECONCILIATION.md)
 
@@ -31,6 +31,7 @@ The counters measure source declarations and call sites. Repeated mounts, aliase
 - Buyer Me, Wallet Home and Wallet Recent Activity are distinct destinations. All, Money, Points and Transfers are filters within Recent Activity. Chromium verified the owner ledger, foreign denial, the Money and Points states, the retry and both Back actions. [Wallet evidence](WP02_BUYER_WALLET_ACTIVITY_VERIFICATION.json)
 - Buyer Me opens the account's existing Wantiss ID view. Chromium verified the QR render and return using the tracked issuance and resolution functions in isolation. [Wantiss ID evidence](WP02_BUYER_ID_VERIFICATION.json)
 - Tiss Admin registers 16 host entries, 7 authentication views, 12 Content Studio sections, 15 Goodies modules, 9 Konsoliss modules, 10 Potssy modules, 9 People switch cases plus its fallback, and 14 drawer keys. All 16 shell destinations have isolated runtime traces. The added Feature Color Palette is a Content Studio section. The 14 drawer keys use 13 renderers. `inv` and `rfd` share a renderer and each has a separate runtime entry trace. [Ingredient request verification](WP02_ADMIN_INGREDIENT_ROUTE_VERIFICATION.json) · [Drawer reconciliation](WP02_ADMIN_DRAWER_RECONCILIATION.json)
+- Business Space declares 13 sheets through `SheetHost`. The machine-readable census records the key for each renderer. Chromium verified Profile alert persistence, Messages to the selected conversation and the return to the same workspace. [Business Space sheet and inbox trace](screens/WTX-APP-MODE-V-3daefcbc0d32.md#registered-sheets)
 - The marketplace, Goodies, Stayz, Glowz, Gatherz, Prezo, Arts & Lits, Bidz, Services, Rideza, Habita, and Woulib source entries have initial host records. Dynamic sheets, steps, deep links and role-specific entry and return behavior need further tracing. Goodies Courier is one account-mode page with ten control templates and two lifecycle sites. Isolated Chromium verified the owned assignment transitions and the empty list for an unrelated courier. [Courier screen trace](screens/WTX-APP-MODE-K-4e8d2174ccf1.md)
 
 The [runtime reconciliation register](RUNTIME_RECONCILIATION.json) links executed browser cases to the matching dispatch candidate. The [General authentication trace](screens/WTX-CONSUMER-AUTH-C-b7afa87d5047.md) records rendered public auth states and the [Marketplace cart-origin search trace](screens/WTX-MARKETPLACE-C-d2d1942d623c.md) records the cart stack and sheet controls. The [Business Space mount trace](screens/WTX-APP-MODE-V-3daefcbc0d32.md) maps 22 stack keys and five dock controls. The [Admin screen host trace](https://github.com/momojdy/tiss-admin/blob/74bd81e/docs/screen-host-census.md) resolves all 16 shell keys to their source entry points, gates and returns. The [blocker register](DEPENDENCIES_AND_BLOCKERS.md) and [state matrix](SCREEN_STATE_MATRIX.md) track the outstanding cases.

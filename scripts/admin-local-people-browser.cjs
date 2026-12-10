@@ -166,7 +166,10 @@ async function verifyPeople({ actors, pg, scenario, signIn, linkedBusiness, othe
     await button(page, 'Request access').tap();
     await fallback.waitFor();
     assert.equal(await button(page, 'Send request').count(), 0);
-    assert.ok(!requests.slice(beforeRequest).some(row => ['POST', 'PATCH', 'PUT', 'DELETE'].includes(row.method)));
+    const readRpcPaths = new Set(['/rest/v1/rpc/wantiss_admin_dashboard_snapshot', '/rest/v1/rpc/wantiss_admin_audit_read']);
+    const unexpectedWrites = requests.slice(beforeRequest).filter(row =>
+      ['POST', 'PATCH', 'PUT', 'DELETE'].includes(row.method) && !(row.method === 'POST' && readRpcPaths.has(row.path)));
+    assert.deepEqual(unexpectedWrites, []);
   }));
 }
 

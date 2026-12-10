@@ -1,0 +1,83 @@
+{
+  "classification": "PASS",
+  "consumerRunner": "13f22233",
+  "consumerExportSource": "46f6ac5d with product notification focus published as 91e24d01",
+  "observedAt": "2026-12-10T06:05:20.192Z",
+  "productionContacted": false,
+  "scope": "Business Space Messages, Conversation and Profile alerts against isolated Supabase Auth, PostgreSQL and Chromium.",
+  "viewport": "390×852",
+  "scenariosPassed": 15,
+  "scenarios": [
+    {
+      "name": "Tracked Business Space inbox policies authorize the merchant and customer while hiding an unrelated workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Messages filters owned threads and returns from the selected customer conversation",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Space saves its in-app alert preference and retains the existing buyer and Wallet settings",
+      "classification": "PASS"
+    }
+  ],
+  "browserCases": [
+    {
+      "name": "business-messages-owned-conversation",
+      "workspaceScoped": true,
+      "filter": "Needs reply",
+      "returnTarget": "Messages"
+    },
+    {
+      "name": "business-profile-alert-preference",
+      "reloadVerified": true,
+      "preservedKeys": [
+        "orders",
+        "wallet"
+      ],
+      "emailDisabled": true
+    }
+  ],
+  "sourceMigrations": [
+    "20261029140929_goodies_store_chat_and_schedule_canonical.sql",
+    "20261012171655_complete_me_settings_storage_and_security.sql",
+    "20261106081225_goodies_reviews_preferences_and_store_link.sql"
+  ],
+  "verified": [
+    "The merchant and the customer participant can read the same conversation and message. A different store owner sees zero rows.",
+    "Needs reply hides the closed thread, and the selected conversation displays the owned message and returns to Messages.",
+    "Disabling in-app alerts saves through the tracked preferences RPC. A new browser sign-in restores the value alongside the preserved orders and Wallet preferences.",
+    "Email remains disabled on the Goodies Profile. Another account cannot read the saved settings."
+  ],
+  "separateAcceptance": "Reply mutations, conversation mark-read persistence, gesture behavior and native alert delivery require separate verification.",
+  "screenshots": {
+    "business-messages-needs-reply.png": "116378a00358ab64fa5c2bd036931b92e13ffdccb24d2526348c0cad0c19f127",
+    "business-message-owned-conversation.png": "02940939cf8cf3ab662d8032c456dd194c8593a4783ab780dd67ef7bf24dd99a",
+    "business-profile-saved-alert-preference.png": "c54c293fe585071e3d264522e9b81e357efb4654a4bc975eff0c9661d0b6aa6a",
+    "business-profile-reloaded-alert-preference.png": "c54c293fe585071e3d264522e9b81e357efb4654a4bc975eff0c9661d0b6aa6a"
+  },
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-inbox-settings.json",
+  "reportSha256": "14d10babc8c1b0571dd54da2bd13cb1a90e2d38a41ad95c3a0be98a09c0b2216",
+  "committedRunnerRecheck": {
+    "consumerSource": "13f22233",
+    "adminSource": "ae8cc27",
+    "testAdjustment": "The No access fallback check permits the two named read-only POST RPCs and rejects writes.",
+    "reports": {
+      "consumer": {
+        "scenariosPassed": 80,
+        "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-main-consumer-check.json",
+        "sha256": "0057a78ed5e3782748df519e902a97d244775fc961d2a8e94432e3e66273fd73"
+      },
+      "admin": {
+        "scenariosPassed": 35,
+        "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-main-admin-final.json",
+        "sha256": "b13d99659e1142ef98bab7957bdea19e4cf69241c35ade1aefa0530cebfdd23f"
+      },
+      "business": {
+        "scenariosPassed": 15,
+        "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-main-business-final.json",
+        "sha256": "8fb9d0b6d9125888f0c2eab719c88596b348e6208fdd0233f507a0a6166f404a"
+      }
+    }
+  }
+}

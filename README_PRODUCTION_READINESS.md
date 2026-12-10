@@ -107,3 +107,5 @@ The Admin product-submission notification links directly to the pending Goodies 
 The 35-check Admin run verified Goodies Hub aliases into Product review, Content editor and Fees, with the existing staff permission checks and Ecosystem returns. [Goodies Hub](docs/production-readiness/WP02_ADMIN_GOODIES_HUB_VERIFICATION.json)
 
 The paired Business Space run passed 12 checks. The product-review notification opened the exact workspace product, marked the notice read and returned to Notifications. Foreign-workspace and foreign-recipient notices stayed hidden. [Business product notice](docs/production-readiness/WP02_BUSINESS_PRODUCT_NOTICE_VERIFICATION.json)
+
+The Business Space census records all 13 sheet keys. The inbox run passed 15 isolated checks, including scoped conversation reads, return to Messages and persistent in-app alerts. [Inbox evidence](docs/production-readiness/WP02_BUSINESS_INBOX_VERIFICATION.json) · [Registered sheets](docs/production-readiness/screens/WTX-APP-MODE-V-3daefcbc0d32.md#registered-sheets)

@@ -268,6 +268,9 @@
       "status": "PARTIAL_WEB",
       "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#business-product-review-notification"
     },
+    {"candidateId": "WTX-BUSINESS-DISPATCH-V-2ead1871b85e", "kind": "PAGE", "route": "messages", "integratedCases": ["business-messages-owned-conversation"], "integratedEvidence": "WP02_BUSINESS_INBOX_VERIFICATION.json", "status": "PARTIAL_WEB", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#messages-and-alert-preferences"},
+    {"candidateId": "WTX-BUSINESS-DISPATCH-V-9cb74b8785d4", "kind": "PAGE", "route": "conversation", "integratedCases": ["business-messages-owned-conversation"], "integratedEvidence": "WP02_BUSINESS_INBOX_VERIFICATION.json", "status": "PARTIAL_WEB", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#messages-and-alert-preferences"},
+    {"candidateId": "WTX-BUSINESS-SHEETS-V-6d7a133d96ae", "kind": "OVERLAY", "route": "profile", "integratedCases": ["business-profile-alert-preference"], "integratedEvidence": "WP02_BUSINESS_INBOX_VERIFICATION.json", "status": "PARTIAL_WEB", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#messages-and-alert-preferences"},
     {
       "candidateId": "WTX-CONSUMER-AUTH-C-b7afa87d5047",
       "kind": "PAGE",

@@ -10,7 +10,25 @@ The Consumer host chooses Business Space after real Auth identifies the account,
 | Business account | `help`, `security`, `businessInfo` | Profile-originated pages return to that sheet. Account actions also provide exit to Buyer and sign-out. |
 | Goodies operations | `goodiesTools`, `goodiesStore`, `goodiesProducts`, `goodiesBuilder`, `goodiesRequests`, `goodiesOrders`, `goodiesReviews` | The same registered stack with feature access and backend checks. Product and order notification targets preserve the selected entity and owned business. |
 
-The source census records 22 stack keys and five dock controls. A dock control and a nested page may lead to the same renderer. In particular, Goodies Listings and the Goodies product shortcut must be reconciled before counting distinct pages. [Stack dispatch](../../../src/screens/businessSpace/BusinessSpaceScreen.tsx#L187) · [Dock](../../../src/screens/businessSpace/BusinessSpaceScreen.tsx#L273)
+The source census records 22 stack keys, five dock controls and 13 sheets. A dock control and a nested page may lead to the same renderer. In particular, Goodies Listings and the Goodies product shortcut open the same workspace-scoped Products page. [Stack dispatch](../../../src/screens/businessSpace/BusinessSpaceScreen.tsx#L187) · [Dock](../../../src/screens/businessSpace/BusinessSpaceScreen.tsx#L273) · [Sheets](../../../src/screens/businessSpace/BusinessSpaceSheets.tsx#L236)
+
+### Registered sheets
+
+| Key | Entry and return |
+| --- | --- |
+| `profile` | Workspace header avatar. Closing restores the workspace. Profile-originated pages restore the sheet on Back. |
+| `switch` | Workspace name in the header or Switch business from Profile. Selecting a membership restores its workspace. |
+| `addBusiness` | Switch business action for an existing workspace, below the workspace limit. Cancel closes the sheet. |
+| `delete` | Business information. Goodies requests a closure review. The legacy sheet checks blockers and exact name confirmation. Closing restores Business information. |
+| `language` | Profile Language row. Choosing or closing returns to Profile. |
+| `custom` | Workspace date range. Valid dates apply the selected range and close. |
+| `stock` | Stock-tracked listing row outside draft status. Save or close returns to the listing context. |
+| `refund` | Eligible legacy order row. The amount follows the remaining refundable balance. |
+| `promo` | Legacy Promotions Create action when the workspace has enabled features. Close returns to Promotions. |
+| `payout` | Workspace payout setup, checklist, or payout methods. Goodies and legacy businesses use their existing setup flows. |
+| `request` | Payout panel with the applicable balance, role and status checks. Goodies and legacy requests use their existing renderers. |
+| `password` | Security and privacy Change password row. Close returns to Security and privacy. |
+| `mfa` | Security and privacy Two-step verification row. Close returns to Security and privacy. |
 
 The existing control tests execute the actual dispatcher for every registered key and reject missing and inherited keys. The Goodies API harness checks server-side customer, merchant, staff, and courier scope using real local Auth and PostgreSQL.
 
@@ -21,6 +39,12 @@ These browser checks verify rendering and client requests. Native back and gestu
 ### Business product review notification
 
 The notification carries the business and product UUIDs from the product review migration. Business Space opens the selected product through the existing workspace-scoped Products filter. Older notices with a missing or invalid product UUID open the product list. Chromium verified one visible owned notice, exclusion of notices for a foreign workspace or recipient, the persisted read flag, the exact product and Back through Notifications to the same workspace. A second owner reached a confirmed empty list. [Notification evidence](../WP02_BUSINESS_PRODUCT_NOTICE_VERIFICATION.json) · [Product review notification migration](../../../supabase/migrations/20261106030151_goodies_role_notifications.sql)
+
+### Messages and alert preferences
+
+The two tracked read policies give conversation and message access to participants and members of the conversation's business. Isolated Auth and PostgreSQL confirmed that the merchant and customer could open the same thread, while an unrelated owner saw zero rows. Chromium selected Needs reply, opened the populated thread, and returned through Messages to the same workspace. `WTX-BUSINESS-SPACE-V-582f68cea60f` is the status filter and `WTX-BUSINESS-SPACE-V-95bf0ea56733` is the thread row template. [Inbox evidence](../WP02_BUSINESS_INBOX_VERIFICATION.json)
+
+Profile In-app alerts `WTX-BUSINESS-SPACE-V-3a6732587326` saves with the tracked vendor preference RPC. A new session read the saved value, while the existing orders and Wallet keys persisted. The Goodies Email notifications switch `WTX-BUSINESS-SPACE-V-3a6732587326-2` was disabled. The foreign account could read zero settings rows. [Preference evidence](../WP02_BUSINESS_INBOX_VERIFICATION.json)
 
 ## Isolated Auth and PostgreSQL
 

@@ -40,6 +40,7 @@ const anchors = {
     'src/screens/Habita/HabitaHomeScreen.tsx': [['habita-sheets', 'branch', 'sheet']],
     'src/features/woulib/WoulibFlow.tsx': [['woulib', 'branch', 'screen']],
     'src/screens/businessSpace/BusinessSpaceScreen.tsx': [['business-dispatch', 'object', 'PAGES'], ['business-tabs', 'array', 'TABS'], ['business-onboarding', 'mount', 'BusinessSpaceOnboarding', 'first-workspace']],
+    'src/screens/businessSpace/BusinessSpaceSheets.tsx': [['business-sheets', 'object', 'map']],
   },
   admin: {
     'src/features/admin/shell/ScreenHost.tsx': [['admin-host', 'object', 'SCREENS']],

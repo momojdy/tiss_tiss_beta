@@ -984,4 +984,6 @@ The Goodies Hub route walk verified Product review, Categories, Settings and the
 
 Business Space product-review notifications open the selected Goodies product and return through Notifications to the same workspace. [Paired browser evidence](docs/production-readiness/WP02_BUSINESS_PRODUCT_NOTICE_VERIFICATION.json)
 
+The Business Space inbox check verified owned and unrelated threads, return to Messages, and Profile alert preferences across sessions. [Inbox evidence](docs/production-readiness/WP02_BUSINESS_INBOX_VERIFICATION.json)
+
 The Goodies restricted shortcut opens the buyer’s existing order history and now returns directly to Wantiss Home. Chromium verified the owned order and the foreign-account denial through isolated Auth and PostgreSQL. [Goodies history evidence](docs/production-readiness/WP02_GOODIES_HISTORY_VERIFICATION.json)
