@@ -3396,3 +3396,50 @@ test('WTX-TB-003 shared merchant-follow preview seeds only on entry, preserves e
  model=host.render('account-b:HT');assert.deepEqual(model.followedSellerIds,[]);
  model.prepareFollowing();model=host.render();assert.deepEqual(model.followedSellerIds,sellers);
 });
+
+
+test('Cart direct drag inserts items and merchants across multiple positions without changing their contents, selection or quote',()=>{
+ const c=load('previewCartModel'),r=load('previewCartReorder'),q=load('previewCheckoutQuote');
+ const seed=c.cartExampleLines([]),seller=c.resolveCartRows(seed)[0].product.sellerId;
+ const extra=products.find(p=>p.sellerId===seller&&!seed.some(line=>line.productId===p.id));assert.ok(extra);
+ const lines=state.addPreviewCartLine(seed,extra,types.initialPreviewSelection(extra),'recording'),rows=c.resolveCartRows(lines),groups=c.groupCartRows(rows),group=groups.find(g=>g.id===seller);
+ assert.ok(group&&group.rows.length>=3);assert.ok(groups.length>=3);
+ const ids=group.rows.map(row=>row.line.key),source=ids[0],target=ids.at(-1),next=r.reorderCartLines(lines,source,target);
+ const groupIds=items=>c.groupCartRows(c.resolveCartRows(items)).find(g=>g.id===group.id).rows.map(row=>row.line.key);
+ assert.deepEqual(groupIds(next),[...ids.slice(1),source]);
+ assert.deepEqual(groupIds(r.reorderCartLines(next,source,ids[1])),ids);
+ assert.equal(r.reorderCartLines(lines,source,groups.find(g=>g.id!==group.id).rows[0].line.key),lines);
+ assert.equal(r.reorderCartLines(lines,source,'unknown'),lines);
+ assert.equal(r.reorderCartLines(lines,source,source),lines);
+ for(const line of next)assert.equal(line,lines.find(row=>row.key===line.key));
+ let workspace=c.setCartPurchaseKeys(c.emptyCartWorkspace(),lines,[lines.find(c.cartAvailable).key]);
+ workspace=c.setCartGroup(workspace,'Gifts',[source,target]);
+ const originalOrder=c.groupCartRows(rows,workspace).map(g=>g.id);
+ const moved=r.reorderCartMerchant(workspace,rows,originalOrder[0],originalOrder.at(-1));
+ assert.deepEqual(c.groupCartRows(rows,moved).map(g=>g.id),[...originalOrder.slice(1),originalOrder[0]]);
+ assert.deepEqual(moved.excluded,workspace.excluded);assert.deepEqual(moved.groups,workspace.groups);
+ const pinned=c.toggleCartPin(workspace,originalOrder[0]);
+ assert.equal(r.reorderCartMerchant(pinned,rows,originalOrder[0],originalOrder.at(-1)),pinned);
+ const before=q.cartQuote(c.selectedCartLines(lines,workspace.excluded),[]);
+ const after=q.cartQuote(c.selectedCartLines(next,moved.excluded),[]);
+ for(const key of ['gross','net','payable','count','coupon','wantiss'])assert.equal(after[key],before[key],key);
+ const host=controllerHarness();let model=host.render();model.loadCartExamples();model=host.render();
+ const initialGroup=groupIds(model.cart),expected=r.reorderCartLines(model.cart,initialGroup[0],initialGroup[1]);
+ model.reorderCartItem(initialGroup[0],initialGroup[1]);model=host.render();assert.deepEqual(groupIds(model.cart),groupIds(expected));
+ assert.equal(model.cartCount,seed.reduce((sum,line)=>sum+line.quantity,0));
+});
+
+test('Cart drag geometry supports unequal row sizes, distant insertion, edge scrolling and safe rejection',()=>{
+ const r=load('previewCartReorder'),entries=[{id:'a',y:7,height:100},{id:'b',y:116,height:230},{id:'c',y:355,height:60},{id:'d',y:424,height:400}];
+ const down=r.cartDragSlot(entries,'a',1000);assert.equal(down.targetIndex,3);assert.equal(down.translation,717);assert.equal(r.cartDragPeerOffset(down,1),-109);assert.equal(r.cartDragPeerOffset(down,3),-109);
+ const up=r.cartDragSlot(entries,'d',-1000);assert.equal(up.targetIndex,0);assert.equal(up.translation,-417);assert.equal(r.cartDragPeerOffset(up,0),409);
+ assert.equal(r.cartDragSlot(entries,'b',0).targetIndex,1);
+ assert.equal(r.cartDragSlot(entries,'missing',0),null);assert.equal(r.cartDragSlot(entries,'a',NaN),null);assert.equal(r.cartDragSlot([{id:'a',y:0,height:0}], 'a',10),null);
+ assert.equal(r.cartDragScrollStep(100,100,500),-24);assert.equal(r.cartDragScrollStep(350,100,500),0);assert.equal(r.cartDragScrollStep(600,100,500),24);
+ const screen=fs.readFileSync(path.join(directory,'PreviewCartWorkspaceScreen.tsx'),'utf8'),drag=fs.readFileSync(path.join(directory,'PreviewCartDrag.tsx'),'utf8');
+ assert.doesNotMatch(screen,/kind:'reorder'|Reorder items|Reorder merchants/);
+ assert.match(screen,/<CartDragHandle drag=\{drag\} kind="merchant"/);assert.match(screen,/<CartDragHandle drag=\{drag\} kind="item"/);
+ assert.match(screen,/scrollEnabled=\{!drag.held\}/);
+ assert.match(drag,/onPanResponderTerminate/);assert.match(drag,/onPanResponderRelease/);assert.match(drag,/scrollTo\(\{y:target,animated:false\}\)/);
+ assert.match(drag,/onAccessibilityAction/);
+});

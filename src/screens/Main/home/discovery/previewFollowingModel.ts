@@ -123,3 +123,11 @@ export function stepFollowingScroll(previous:FollowingScroll,y:number,railY:numb
   const filterY=positive<=railY?railY-y:direction==='reverse'?0:Math.max(-railHeight,railY-y);
   return {y:positive,anchor,direction,deep,filterY,filterVisible:filterY>-railHeight+1};
 }
+
+/** Match the existing product-detail photo-motion preview and demo live metadata.
+ * Real video eligibility can replace this local adapter when production media exists. */
+export type FollowingShopMedia='none'|'video'|'live'|'both';
+export function followingShopMedia(products:readonly Pick<PreviewProduct,'images'|'live'>[]):FollowingShopMedia{
+ const video=products.some(product=>product.images.length>1),live=products.some(product=>!!product.live);
+ return video&&live?'both':video?'video':live?'live':'none';
+}

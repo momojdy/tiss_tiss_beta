@@ -1,12 +1,12 @@
 {
   "package": "WTX-TB-003",
   "baselineCommit": "e5273c255a37553fbbe88ac2dcd830eb25dd7982",
-  "rule": "Previously approved files are pinned byte-for-byte except the four explicitly authorized integrations. Founder correction restores the original tab and dock source, consolidates the design preview into Favs, and replaces the shop catalogue position counter with the approved Top visual. Future changes require a documented founder decision and exact reviewed hashes.",
+  "rule": "Previously approved files are pinned byte-for-byte except the five explicitly authorized integrations. Latest founder correction adds Favs shop media rings and direct cart drag reordering; preserve existing cart data, merchant grouping, and all other protected designs. Future changes require a documented founder decision and exact reviewed hashes.",
   "authorizedIntegration": [
     {
       "path": "src/screens/Main/home/discovery/useHomeDesignPreview.ts",
       "before": "44567277feb6e9ea5de5cced790e0ff800e79439",
-      "after": "45beeae1da25a7f0b96658d9f5b8714a8a518972"
+      "after": "ae29ac9018e4d984e3f42fb40fd7a0e794c8a43e"
     },
     {
       "path": "src/screens/Main/mainHomeScreen.tsx",
@@ -22,6 +22,11 @@
       "path": "src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx",
       "before": "f98f2c62e3ad97ca8fc4dd562fa2ec5e33f7645d",
       "after": "11719d359e0bd1d56fb5f9c38e90c5afcb703bcf"
+    },
+    {
+      "path": "src/screens/Main/home/discovery/PreviewCartWorkspaceScreen.tsx",
+      "before": "1107d33e2427ae4a7a37893ae476e7ea27bdabaf",
+      "after": "e2ab24c5ec29f0cbcaf259b1e35d4aa241173598"
     }
   ],
   "protected": {
@@ -81,7 +86,7 @@
     "src/screens/Main/home/discovery/PreviewCartControls.tsx": "a8c12d313614e624ca5d05d052558b89264417ec",
     "src/screens/Main/home/discovery/PreviewCartOverlays.tsx": "4ae21416a807d09a0a63e75ab44ce3d861ad4914",
     "src/screens/Main/home/discovery/PreviewCartSearchScreen.tsx": "76ab4a64790a9f565a569daddd0a9b37c28237c2",
-    "src/screens/Main/home/discovery/PreviewCartWorkspaceScreen.tsx": "1107d33e2427ae4a7a37893ae476e7ea27bdabaf",
+    "src/screens/Main/home/discovery/PreviewCartWorkspaceScreen.tsx": "e2ab24c5ec29f0cbcaf259b1e35d4aa241173598",
     "src/screens/Main/home/discovery/PreviewChatComposerExtras.tsx": "2ea8ebbbbe552b7569dac6d84587bd4c2ed657ee",
     "src/screens/Main/home/discovery/PreviewChatQuickMenu.tsx": "33155a3a2471863227767d6f347955daa8cc34c2",
     "src/screens/Main/home/discovery/PreviewCommerceScreens.tsx": "fa18c79fa04cde631e7b6611dbf575f3622a8a7a",
@@ -123,7 +128,7 @@
     "src/screens/Main/home/discovery/previewVoucherModel.ts": "40667df3e7212a858b2b43bab0c8b8cb9b5c6bb8",
     "src/screens/Main/home/discovery/previewWalletGroupPolicy.ts": "ba16a0cbef17667aa5dcecceffa087641c850292",
     "src/screens/Main/home/discovery/previewWishlistModel.ts": "7427451fb62992c9ac5865e36b9ad19780925bf2",
-    "src/screens/Main/home/discovery/useHomeDesignPreview.ts": "45beeae1da25a7f0b96658d9f5b8714a8a518972",
+    "src/screens/Main/home/discovery/useHomeDesignPreview.ts": "ae29ac9018e4d984e3f42fb40fd7a0e794c8a43e",
     "src/screens/Main/home/homeConstants.ts": "7e903b613f1880c93446c4094d854f8caaba62c2",
     "src/screens/Main/home/homeStyles.ts": "f407c48fe53cd9989c00a7be353ace3d1dff2782",
     "src/screens/Main/home/useLoginShoppingMarket.ts": "d71948cb1a36cb31a4519c98f0ef0407f8d30979",

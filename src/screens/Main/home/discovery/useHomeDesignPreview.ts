@@ -14,6 +14,8 @@ import {createWishSession,updateWishSession,expireWishes,ownWishListId,type Wish
 import {usePreviewShopMessaging} from './PreviewShopMessagingContext';
 import {cartAvailable, cartExampleLines, checkoutCartLines, emptyCartWorkspace, pruneCartWorkspace, replaceCartLineAndWorkspace, type CartWorkspace} from './previewCartModel';
 
+import {reorderCartLines} from './previewCartReorder';
+
 type WithoutKey<T> = T extends unknown ? Omit<T, 'key'> : never;
 type NewRoute = WithoutKey<PreviewRoute>;
 
@@ -283,6 +285,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     const remaining=cart.filter(line=>!selected.some(row=>row.key===line.key));
     setCart(remaining);setCartWorkspace(previous=>pruneCartWorkspace(previous,remaining));setToast('Moved to saved');
   },[cart]);
+  const reorderCartItem=useCallback((source:string,target:string)=>setCart(previous=>reorderCartLines(previous,source,target)),[]);
   const moveCartItem=useCallback((key:string,delta:number)=>setCart(previous=>{
     const index=previous.findIndex(line=>line.key===key),line=previous[index];
     const merchant=line&&getPreviewProduct(line.productId)?.sellerId;
@@ -305,7 +308,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     },
     previewCommitmentsUsdCents: joinedGroups.reduce((sum, join) => sum + join.requiredUsdCents, 0), previewJoinGroup, history, recentProductIds, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
     openProduct, openGroupProduct, discover, compareOffers, openShop, openShopProducts, openShopImpression, search, searchResults, category, openLive, openCart, openChat, openShopChat, story, toggleFavorite, toggleFollow, select, add, buy,
-    cartWorkspace, updateCartWorkspace, voucherChoice, setVoucherChoice, loadCartExamples, editCartLine, removeCartLines, moveCartToSaved, moveCartItem, openCartSearch, cartAddress:chooseDemoDelivery(addressBook), updateCartAddress, finishCartCheckout,
+    cartWorkspace, updateCartWorkspace, voucherChoice, setVoucherChoice, loadCartExamples, editCartLine, removeCartLines, moveCartToSaved, moveCartItem, reorderCartItem, openCartSearch, cartAddress:chooseDemoDelivery(addressBook), updateCartAddress, finishCartCheckout,
     configureCart, rememberCartDraft, commitConfiguredCart, confirmPurchase, checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),
     selectionFor: (id: string, routeKey?: string) => {
       const route = routes.find(item => item.key === routeKey && item.type === 'product');

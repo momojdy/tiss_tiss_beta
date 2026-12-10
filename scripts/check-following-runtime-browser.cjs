@@ -44,6 +44,35 @@ const report={scope:'isolated original Home composition and actual Following / s
     report.viewports.push({width,cycle:cycle+1,originalImages:original,followingImages:photoCount,restoredImages:restored,homeOffset,followingHeight:rect.height});
    }
    await page.screenshot({path:path.join(out,'home-restored-'+width+'.png')});
+   // Exercise real responders in the existing cart, not a separate reorder screen.
+   await page.getByRole('button',{name:'Preview cart',exact:true}).tap();
+   await id('preview-cart-screen').waitFor();
+   await page.getByRole('button',{name:'Add sample items',exact:true}).tap();
+   await id('preview-cart-manage').tap();
+   const merchants=page.locator('[data-testid^="preview-cart-merchant-"]');
+   const keys=locator=>locator.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-testid')));
+   const beforeGroups=await keys(merchants);
+   assert.ok(beforeGroups.length>=3);
+   const firstGroup=merchants.first();
+   const items=firstGroup.locator('[data-testid^="preview-cart-item-"]');
+   const beforeItems=await keys(items);assert.ok(beforeItems.length>=2);
+   const handle=firstGroup.locator('[data-testid^="preview-cart-drag-item-"]').first();
+   await handle.scrollIntoViewIfNeeded();await page.waitForTimeout(250);
+   const start=await handle.boundingBox(),target=await items.nth(1).boundingBox();
+   assert.ok(start&&target);
+   await page.mouse.move(start.x+start.width/2,start.y+start.height/2);
+   await page.mouse.down();await page.mouse.move(start.x+start.width/2,target.y+target.height*.85,{steps:14});await page.mouse.up();
+   await page.waitForFunction(({group,first})=>document.querySelector('[data-testid="'+group+'"] [data-testid^="preview-cart-item-"]')?.getAttribute('data-testid')!==first,{group:beforeGroups[0],first:beforeItems[0]},{timeout:10000});
+   const afterItems=await keys(merchants.first().locator('[data-testid^="preview-cart-item-"]'));
+   assert.deepEqual([...afterItems].sort(),[...beforeItems].sort());
+   assert.deepEqual(await keys(merchants),beforeGroups);
+   assert.equal(await page.getByText('Reorder items',{exact:true}).count(),0);
+   await page.screenshot({path:path.join(out,'cart-drag-'+width+'.png')});
+   await page.getByRole('button',{name:'Done',exact:true}).tap();
+   await id('preview-cart-manage').waitFor();
+   assert.deepEqual(await keys(merchants.first().locator('[data-testid^="preview-cart-item-"]')),afterItems);
+   report.viewports.push({width,cartDrag:'PASS',beforeItems,afterItems});
+
   }catch(error){await page.screenshot({path:path.join(out,'failure-'+width+'.png')}).catch(()=>{});throw error;}finally{await page.close();}
  }
  assert.deepEqual(report.errors,[]);report.status='PASS';

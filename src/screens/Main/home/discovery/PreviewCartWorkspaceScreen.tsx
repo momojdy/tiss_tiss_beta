@@ -2,15 +2,17 @@ import {cartVoucherGroups} from './previewCheckoutQuote';
 import {cartVoucherChoice} from './previewVoucherModel';
 import {PreviewVoucherSheet} from './PreviewVoucherSheet';
 import React,{useMemo,useRef,useState} from 'react';
-import {Image,Keyboard,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
+import {Animated,Image,Keyboard,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import {colors,PreviewImage} from './PreviewPrimitives';
 import {usePreviewOverlayBack} from './PreviewNavigationContext';
 import {CartAction,CartAddressSheet,CartButton,CartCheck,CartChip,CartEmpty,CartHeader,CartIcon,CartIconButton,CartSheet,CartText,cartUI as u,money,type CartIconName} from './PreviewCartControls';
 import {CartAmountDetails,CartComparisonSheet,CartFilterSheet,CartVariantSheet} from './PreviewCartOverlays';
-import {cartAgainProducts,cartAvailable,cartImage,cartLineAmounts,cartOptions,cartSelection,cartSimilarProducts,cartStatusText,emptyCartFilter,filterCartRows,groupCartRows,moveCartMerchant,resolveCartRows,selectedCartLines,setCartGroup,setCartPurchaseKeys,toggleCartKeys,toggleCartPin,type CartFilter,type CartQuick,type CartRow} from './previewCartModel';
+import {cartAgainProducts,cartAvailable,cartImage,cartLineAmounts,cartOptions,cartSelection,cartSimilarProducts,cartStatusText,emptyCartFilter,filterCartRows,groupCartRows,resolveCartRows,selectedCartLines,setCartGroup,setCartPurchaseKeys,toggleCartKeys,toggleCartPin,type CartFilter,type CartQuick,type CartRow} from './previewCartModel';
 import {cartQuote,eligibleCartCoupons} from './previewCheckoutQuote';
+import {reorderCartMerchant} from './previewCartReorder';
+import {CartDragHandle,usePreviewCartDrag} from './PreviewCartDrag';
 import {chosenDemoAddress} from './previewProductDisclosureModel';
 import {initialPreviewSelection,type PreviewProduct} from './previewTypes';
 import type {HomeDesignPreviewModel} from './useHomeDesignPreview';
@@ -19,7 +21,7 @@ import {useHome} from '../HomeContentContext';
 import {BASE} from '../homeConstants';
 
 type HostNavigation={onMessages?:()=>void;onMe?:()=>void};
-type Overlay={kind:'address'|'filter'|'compare'|'amount'|'cleanup'|'delete'|'share'|'groups'|'again'|'coupons'|'reorder'|'similar'|'variant'|'terms';key?:string;keys?:string[];merchant?:string};
+type Overlay={kind:'address'|'filter'|'compare'|'amount'|'cleanup'|'delete'|'share'|'groups'|'again'|'coupons'|'similar'|'variant'|'terms';key?:string;keys?:string[];merchant?:string};
 const quicks:readonly {id:CartQuick;label:string;icon:CartIconName}[]=[{id:'offers',label:'Offers',icon:'tag'},{id:'drops',label:'Price drops',icon:'down'},{id:'groups',label:'Groups',icon:'folder'},{id:'again',label:'Buy again',icon:'clock'}];
 function selectionStatus(keys:readonly string[],picked:ReadonlySet<string>){const count=keys.filter(key=>picked.has(key)).length;return {checked:keys.length>0&&count===keys.length,partial:count>0&&count<keys.length};}
 
@@ -64,6 +66,10 @@ export function PreviewCartWorkspaceScreen({model,host}:{model:HomeDesignPreview
  const groupKeys=activeGroup?workspace.groups[activeGroup]??[]:undefined;
  const filtered=management?rows:filterCartRows(rows,filter,quick,groupKeys);
  const groups=groupCartRows(filtered,workspace);
+ const drag=usePreviewCartDrag({enabled:management&&!overlay,groups,pinned:workspace.pinned,onDrop:(kind,source,target)=>{
+  if(kind==='merchant')model.updateCartWorkspace(previous=>reorderCartMerchant(previous,rows,source,target));
+  else model.reorderCartItem(source,target);
+ }});
  const eligible=rows.filter(row=>cartAvailable(row.line)).map(row=>row.line.key);
  const managementCurrent=managementKeys.filter(key=>rows.some(row=>row.line.key===key));
  const picked=new Set(management?managementCurrent:selectedKeys);
@@ -72,21 +78,19 @@ export function PreviewCartWorkspaceScreen({model,host}:{model:HomeDesignPreview
  const address=chosenDemoAddress(model.cartAddress);
  const allKeys=management?rows.map(row=>row.line.key):eligible;
  const close=()=>{Keyboard.dismiss();nestedBack.current=null;setOverlay(null);setCopied(false);};
- const exitManagement=()=>{setManagement(false);setManagementKeys([]);};
- usePreviewOverlayBack(()=>{if(overlay){if(nestedBack.current)nestedBack.current();else close();return true;}if(management){exitManagement();return true;}return false;});
+ const exitManagement=()=>{drag.cancel();setManagement(false);setManagementKeys([]);};
+ usePreviewOverlayBack(()=>{if(drag.cancel())return true;if(overlay){if(nestedBack.current)nestedBack.current();else close();return true;}if(management){exitManagement();return true;}return false;});
  const choose=(keys:readonly string[])=>{if(management)setManagementKeys(previous=>toggleCartKeys(previous,keys));else model.updateCartWorkspace(previous=>setCartPurchaseKeys(previous,model.cart,keys));};
  const openProduct=(row:CartRow)=>{if(!cartAvailable(row.line)){setOverlay({kind:'similar',key:row.line.key});return;}model.openProduct(row.product.id,cartSelection(row));};
  const deleteKeys=(keys:readonly string[])=>{model.removeCartLines(keys);setManagementKeys(previous=>previous.filter(key=>!keys.includes(key)));close();};
  const moveSaved=()=>{if(!managementCurrent.length)return;model.moveCartToSaved(managementCurrent);setManagementKeys([]);};
  const requestQuick=(id:CartQuick)=>{if(id==='groups'){setGroupName('');setOverlay({kind:'groups'});return;}if(id==='again'){setOverlay({kind:'again'});return;}setQuick(previous=>previous===id?'all':id);setActiveGroup(null);};
  const activeRow=rows.find(row=>row.line.key===overlay?.key);
- const activeMerchant=groupCartRows(rows,workspace).find(group=>group.id===overlay?.merchant);
  const allStatus=selectionStatus(allKeys,picked);
  const filterCount=filter.categories.length+filter.statuses.length;
  const affected=rows.filter(row=>overlay?.keys?.includes(row.line.key));
  const similar=(row:CartRow,limit=4)=>cartSimilarProducts(row).slice(0,limit);
 
- const reorderGroup=(id:string,delta:number)=>model.updateCartWorkspace(previous=>moveCartMerchant(previous,rows,id,delta));
  const pinned=(id:string)=>workspace.pinned.includes(id);
  const checkout=()=>model.checkout(selectedKeys,coupons);
  const productTile=(product:PreviewProduct,onPress:()=>void)=><Pressable key={product.id} accessibilityRole="button" accessibilityLabel={'View '+product.title} onPress={onPress} style={s.similarTile}><PreviewImage source={product.images[0]} style={s.similarImage}/><CartText style={s.similarPrice} lines={1}>{money(Math.round(product.price*100))}</CartText></Pressable>;
@@ -105,20 +109,21 @@ export function PreviewCartWorkspaceScreen({model,host}:{model:HomeDesignPreview
     <CartAction icon="filter" label={filterCount?'Filter ('+filterCount+')':'Filter'} accent={!!filterCount} onPress={()=>setOverlay({kind:'filter'})} testID="preview-cart-filter-open"/>
    </View>:null}
    {!management&&(quick!=='all'||filterCount>0)?<View style={s.activeFilter}><CartText style={u.hint}>{activeGroup??quicks.find(row=>row.id===quick)?.label??'Filtered cart'} · {filtered.length} items</CartText><CartAction label="Clear" accent onPress={()=>{setQuick('all');setActiveGroup(null);setFilter(emptyCartFilter());}}/></View>:null}
-   <ScrollView testID="preview-cart-list" style={s.list} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.listContent}>
+   <View ref={drag.viewportRef} collapsable={false} style={u.flex}>
+   <ScrollView ref={drag.scrollRef} testID="preview-cart-list" style={s.list} scrollEnabled={!drag.held} onScroll={drag.onScroll} onContentSizeChange={drag.onContentSizeChange} scrollEventThrottle={16} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.listContent}>
     {groups.map(group=>{
      const merchantKeys=group.rows.filter(row=>management||cartAvailable(row.line)).map(row=>row.line.key);
      const merchantStatus=selectionStatus(merchantKeys,picked);
      const availableRows=group.rows.filter(row=>cartAvailable(row.line));
      const canCoupon=voucherGroups.some(row=>row.id===group.id&&row.subtotal>0);
-     return <View key={group.id} style={s.merchant} testID={'preview-cart-merchant-'+group.id}>
+     return <Animated.View key={group.id} onLayout={event=>drag.measure('merchant',group.id,event)} style={[s.merchant,drag.styleFor('merchant',group.id)]} testID={'preview-cart-merchant-'+group.id}>
       <View style={s.merchantHead}><CartCheck label={'Select '+group.name} {...merchantStatus} disabled={!merchantKeys.length} onPress={()=>choose(merchantKeys)}/>
        <Pressable accessibilityRole="button" accessibilityLabel={'Visit '+group.name} onPress={()=>availableRows.length?model.openShop(group.id):setOverlay({kind:'similar',key:group.rows[0].line.key})} style={[u.row,u.flex]}><CartIcon name="store" size={17} color={colors.accent}/><CartText lines={1} style={{flex:1,fontSize:13}}>{group.name}</CartText><CartIcon name="next" size={12} color={colors.muted}/></Pressable>
-       {management?<><CartAction label={pinned(group.id)?'Unpin':'Pin'} onPress={()=>model.updateCartWorkspace(previous=>toggleCartPin(previous,group.id))} accent={pinned(group.id)}/><CartIconButton name="grip" size={16} label={'Reorder '+group.name} onPress={()=>setOverlay({kind:'reorder',merchant:group.id})}/></>:canCoupon?<CartAction label="Vouchers" onPress={()=>setOverlay({kind:'coupons',merchant:group.id})}/>:null}
+       {management?<><CartAction label={pinned(group.id)?'Unpin':'Pin'} onPress={()=>model.updateCartWorkspace(previous=>toggleCartPin(previous,group.id))} accent={pinned(group.id)}/><CartDragHandle drag={drag} kind="merchant" id={group.id} merchant={group.id} label={group.name}/></>:canCoupon?<CartAction label="Vouchers" onPress={()=>setOverlay({kind:'coupons',merchant:group.id})}/>:null}
       </View>
       {group.rows.map((row,index)=>{
        const line=row.line,product=row.product,available=cartAvailable(line),amount=cartLineAmounts(row);
-       return <View key={line.key} style={[s.item,index>0&&s.itemSeparated]}>
+       return <Animated.View key={line.key} testID={'preview-cart-item-'+line.key} onLayout={event=>drag.measure('item',line.key,event)} style={[s.item,index>0&&s.itemSeparated,drag.styleFor('item',line.key)]}>
         <View style={s.productRow}>
          <CartCheck label={'Select '+product.title+' '+cartOptions(row)} checked={picked.has(line.key)} disabled={!management&&!available} onPress={()=>choose([line.key])}/>
          <Pressable accessibilityRole="button" accessibilityLabel={'View '+product.title} onPress={()=>openProduct(row)} style={s.imageWrap}><PreviewImage source={cartImage(row)} style={[s.productImage,!available&&s.unavailableImage]}/>{!available?<View style={s.unavailableTag}><CartText style={{color:'#fff',fontSize:9}}>{row.status==='delisted'?'Delisted':'Unavailable'}</CartText></View>:null}</Pressable>
@@ -132,17 +137,18 @@ export function PreviewCartWorkspaceScreen({model,host}:{model:HomeDesignPreview
            </View>
           </>:<View style={s.unavailableText}><CartText style={u.hint} lines={3}>{cartStatusText[row.status]}</CartText>{!management?<CartButton label="Find similar" secondary onPress={()=>setOverlay({kind:'similar',key:line.key})}/>:null}</View>}
          </View>
-         {management?<View style={s.manageItemActions}><CartIconButton name="grip" size={15} label={'Reorder '+product.title} onPress={()=>setOverlay({kind:'reorder',merchant:group.id,key:line.key})}/><CartIconButton name="trash" size={17} color={colors.danger} label={'Delete '+product.title} onPress={()=>setOverlay({kind:'delete',keys:[line.key]})}/></View>:null}
+         {management?<View style={s.manageItemActions}><CartDragHandle drag={drag} kind="item" id={line.key} merchant={group.id} label={product.title}/><CartIconButton name="trash" size={17} color={colors.danger} label={'Delete '+product.title} onPress={()=>setOverlay({kind:'delete',keys:[line.key]})}/></View>:null}
         </View>
         {!available&&!management&&similar(row).length>0?<View style={s.similarRail}><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:6}} style={u.flex}>{similar(row).map(item=>productTile(item,()=>model.openProduct(item.id)))}</ScrollView><CartAction label="More" onPress={()=>setOverlay({kind:'similar',key:line.key})}/></View>:null}
-       </View>;
+       </Animated.View>;
       })}
-     </View>;
+     </Animated.View>;
     })}
     {!rows.length?<CartEmpty title="Your cart is empty" detail="Find something you love." action={()=>model.close()} label="Keep exploring"/>:!filtered.length?<CartEmpty title="No matching items" detail="Try another category or filter." action={()=>{setQuick('all');setActiveGroup(null);setFilter(emptyCartFilter());}} label="Clear filters"/>:null}
     {!rows.length?<View style={{alignSelf:'center',marginBottom:20}}><CartAction label="Add sample items" accent onPress={model.loadCartExamples}/></View>:null}
     {rows.length>0?<View style={s.recommendations}><CartText style={{fontSize:13}}>You may also like</CartText><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:9}}>{cartAgainProducts().filter(product=>!rows.some(row=>row.product.id===product.id)).slice(0,6).map(product=>productTile(product,()=>model.openProduct(product.id)))}</ScrollView></View>:null}
    </ScrollView>
+   </View>
    <View style={s.bottom}>
     <View style={s.footer}>
      <View style={s.selectAll}><CartCheck label={management?'Select all for management':'Select all eligible products'} {...allStatus} disabled={!allKeys.length} onPress={()=>choose(allKeys)}/><CartText style={u.hint}>All</CartText></View>
@@ -167,9 +173,6 @@ export function PreviewCartWorkspaceScreen({model,host}:{model:HomeDesignPreview
   {overlay?.kind==='groups'?<CartSheet title="Cart groups" height="56%" keyboard onClose={close} footer={<CartButton label="Create group" disabled={!groupName.trim()||!selectedKeys.length} onPress={()=>{const name=groupName.trim().slice(0,30);model.updateCartWorkspace(previous=>setCartGroup(previous,name,selectedKeys));setActiveGroup(name);setQuick('groups');close();}}/>}><CartAction label="All items" onPress={()=>{setQuick('all');setActiveGroup(null);close();}}/>{Object.entries(workspace.groups).map(([name,keys])=><View key={name} style={u.between}><CartAction label={name+' ('+keys.length+')'} onPress={()=>{setActiveGroup(name);setQuick('groups');close();}}/><CartIconButton name="trash" label={'Remove group '+name} onPress={()=>{model.updateCartWorkspace(previous=>({...previous,groups:Object.fromEntries(Object.entries(previous.groups).filter(([key])=>key!==name))}));if(activeGroup===name){setActiveGroup(null);setQuick('all');}}} size={15}/></View>)}<TextInput accessibilityLabel="New cart group name" value={groupName} onChangeText={setGroupName} maxLength={30} placeholder="New group name" placeholderTextColor={colors.muted} style={s.input}/><CartText style={u.hint}>{selectedKeys.length} selected items will be included.</CartText></CartSheet>:null}
   {overlay?.kind==='again'?<CartSheet title="Buy again" height="86%" onClose={close}>{cartAgainProducts().map(product=><View key={product.id} style={s.resultRow}><Pressable accessibilityRole="button" onPress={()=>model.openProduct(product.id)}><PreviewImage source={product.images[0]} style={s.resultImage}/></Pressable><View style={u.flex}><CartText lines={2}>{product.title}</CartText><CartText style={u.price}>{money(Math.round(product.price*100))}</CartText></View><CartButton label="Add" secondary onPress={()=>{close();model.configureCart(product.id,initialPreviewSelection(product));}}/></View>)}</CartSheet>:null}
   {overlay?.kind==='coupons'?<PreviewVoucherSheet groups={voucherGroups} value={voucherChoice} onApply={value=>{model.setVoucherChoice(value);close();}} onClose={close}/>:null}
-  {overlay?.kind==='reorder'&&activeMerchant?<CartSheet title={overlay.key?'Reorder items':'Reorder merchants'} height="56%" onClose={close} footer={<CartButton label="Done" onPress={close}/>}>
-   {overlay.key?activeMerchant.rows.map((row,index)=><View key={row.line.key} style={u.between}><CartIcon name="grip" color={colors.muted}/><CartText lines={2} style={{flex:1}}>{row.product.title}</CartText><CartIconButton name="up" label={'Move '+row.product.title+' up'} disabled={index===0} onPress={()=>model.moveCartItem(row.line.key,-1)}/><CartIconButton name="down" label={'Move '+row.product.title+' down'} disabled={index===activeMerchant.rows.length-1} onPress={()=>model.moveCartItem(row.line.key,1)}/></View>):groupCartRows(rows,workspace).map((group,index,list)=><View key={group.id} style={u.between}><CartIcon name="grip" color={colors.muted}/><CartText lines={1} style={{flex:1}}>{group.name}</CartText><CartIconButton name="up" label={'Move '+group.name+' up'} disabled={index===0||pinned(group.id)!==pinned(list[index-1]?.id??'')} onPress={()=>reorderGroup(group.id,-1)}/><CartIconButton name="down" label={'Move '+group.name+' down'} disabled={index===list.length-1||pinned(group.id)!==pinned(list[index+1]?.id??'')} onPress={()=>reorderGroup(group.id,1)}/></View>)}
-  </CartSheet>:null}
  </View>;
 }
 function CartDisclosureLocal({label,action}:{label:string;action:()=>void}){return <Pressable accessibilityRole="button" onPress={action} style={u.between}><CartText>{label}</CartText><CartIcon name="next" size={14}/></Pressable>;}

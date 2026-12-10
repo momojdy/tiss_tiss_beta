@@ -3,9 +3,10 @@ import {AccessibilityInfo,Animated,FlatList,Pressable,RefreshControl,ScrollView,
 import type {HomeDesignPreviewModel} from './useHomeDesignPreview';
 import {PREVIEW_CATEGORIES,selectPreviewProducts} from './previewCatalog';
 import {colors,PreviewEmpty} from './PreviewPrimitives';
-import {FollowingAvatar,FollowingIcon,PreviewFollowingPost} from './PreviewFollowingPost';
+import {FollowingIcon,PreviewFollowingPost} from './PreviewFollowingPost';
+import {PreviewFollowingShopAvatar} from './PreviewFollowingShopAvatar';
 import {FollowingPanel,PreviewFollowedShops,PreviewFollowingActionsSheet,PreviewFollowingCategories,PreviewFollowingComments} from './PreviewFollowingActionsSheet';
-import {FOLLOWING_FILTERS,FOLLOWING_POSTS,addFollowingComment,applyFollowingFeedback,createFollowingSession,followingShops,initialFollowingScroll,isFollowingAuthor,likeFollowingPost,selectFollowingPosts,setCreatorFollow,stepFollowingScroll,toggleSpecialFollowing,type FollowingFilter,type FollowingPost} from './previewFollowingModel';
+import {FOLLOWING_FILTERS,FOLLOWING_POSTS,addFollowingComment,applyFollowingFeedback,createFollowingSession,followingShopMedia,followingShops,initialFollowingScroll,isFollowingAuthor,likeFollowingPost,selectFollowingPosts,setCreatorFollow,stepFollowingScroll,toggleSpecialFollowing,type FollowingFilter,type FollowingPost} from './previewFollowingModel';
 import {F_INTER} from '../homeConstants';
 
 type Overlay={kind:'actions'|'comments';postId:string}|{kind:'categories'|'shops'|'rewards'|'states'};
@@ -64,9 +65,9 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  const selectedLabel=sellerFilter?shops.find(shop=>shop.sellerId===sellerFilter)?.sellerName:undefined;
  const emptyText=sampleState==='offline'?['You’re offline','Reconnect to see updates. Your sample feed is preserved.']:sampleState==='error'?['Couldn’t load updates','Try again without losing your follows.']:sampleState==='denied'?['Following is unavailable','Sign in with an eligible account when this feature is released.']:sampleState==='unavailable'?['No available publications','Some updates may be withdrawn or no longer available in this market.']:['No updates here','Try another filter or follow a shop to see its updates.'];
  const railShop=(shop:ReturnType<typeof followingShops>[number])=>{
-  const products=selectPreviewProducts({sellerId:shop.sellerId}),live=products.find(p=>p.live),newCount=products.filter(p=>p.isNew).length;
-  return <Pressable key={shop.sellerId} testID={'following-rail-shop-'+shop.sellerId} accessibilityRole="button" accessibilityLabel={'Open '+shop.sellerName+' products'} onPress={()=>goShop(shop.sellerId)} style={s.railItem}>
-   <View style={s.avatarWrap}><FollowingAvatar product={shop} size={43}/>{live||newCount>0?<View style={[s.badge,live&&s.liveBadge]}><Text numberOfLines={1} style={s.badgeText}>{live?'Live':newCount+' new'}</Text></View>:null}</View>
+  const products=selectPreviewProducts({sellerId:shop.sellerId}),live=products.find(p=>p.live),newCount=products.filter(p=>p.isNew).length,media=followingShopMedia(products);
+  return <Pressable key={shop.sellerId} testID={'following-rail-shop-'+shop.sellerId} accessibilityRole="button" accessibilityLabel={'Open '+shop.sellerName+' products'+(media==='both'?', product preview and live':media==='video'?', product preview':media==='live'?', live':'')} onPress={()=>goShop(shop.sellerId)} style={s.railItem}>
+   <View style={s.avatarWrap}><PreviewFollowingShopAvatar shop={shop} media={media}/>{live||newCount>0?<View style={[s.badge,live&&s.liveBadge]}><Text numberOfLines={1} style={s.badgeText}>{live?'Live':newCount+' new'}</Text></View>:null}</View>
    <Text numberOfLines={1} style={s.railLabel}>{shop.sellerName}</Text>
   </Pressable>;
  };

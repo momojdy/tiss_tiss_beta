@@ -4,8 +4,8 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const root=path.resolve(__dirname,'..'),directory=path.join(root,'src/screens/Main/home/discovery');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_PROTECTED_SURFACES.json'),'utf8'));
 function gitBlob(file){const bytes=fs.readFileSync(path.join(root,file));return crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');}
-test('WTX-TB-003 freezes existing approved Home source, with four exact authorized integrations',()=>{
- assert.equal(manifest.authorizedIntegration.length,4);
+test('WTX-TB-003 freezes existing approved Home source, with five exact authorized integrations',()=>{
+ assert.equal(manifest.authorizedIntegration.length,5);
  assert.ok(Object.keys(manifest.protected).length>=100);
  for(const [file,hash] of Object.entries(manifest.protected))assert.equal(gitBlob(file),hash,'Protected surface changed: '+file);
  for(const entry of manifest.authorizedIntegration){assert.notEqual(entry.before,entry.after);assert.equal(manifest.protected[entry.path],entry.after);}
@@ -28,9 +28,9 @@ function load(name){
  new Function('require','module','exports','setTimeout','clearTimeout',compiled.outputText)(request=>{
   if(request==='react')return react;
   if(request==='react-native')return native;
-  if(request==='react-native-svg')return {default:'Svg',Path:'Path',Circle:'Circle',__esModule:true};
+  if(request==='react-native-svg')return {default:'Svg',Path:'Path',Circle:'Circle',Defs:'Defs',LinearGradient:'LinearGradient',Stop:'Stop',__esModule:true};
   if(request==='react-native-safe-area-context')return {useSafeAreaInsets:()=>({top:0,bottom:20,left:0,right:0})};
-  if(request==='../homeConstants')return {F_INTER:'System'};
+  if(request==='../homeConstants')return {F_INTER:'System',GOLD:'#DAAE67',LAVENDER:'#A789B1'};
   if(request==='./PreviewPrimitives')return primitives;
   if(/\.(jpg|png|webp)$/.test(request)){const asset=path.resolve(directory,request);assert.ok(fs.existsSync(asset),asset);return asset;}
   if(request.startsWith('./'))return load(request.slice(2));
@@ -164,4 +164,23 @@ test('WTX-TB-003 founder correction shares the existing product Top appearance a
  assert.ok(nodes(view).some(node=>node.type==='Text'&&node.children.includes('Top')));view.props.onPress();assert.equal(pressed,1);
  const store=read(base+'PreviewStorefrontScreen.tsx');assert.match(store,/testID="preview-store-return-top" bottom=\{dockClearance\+49\} right=\{9\} onPress=\{resetCatalog\}/);assert.doesNotMatch(store,/preview-store-position|setPosition\(|positionLine/);
  assert.equal(gitBlob('src/screens/Main/home/BottomNav.tsx'),'bfdaf23851a53f2683601f2810140c4ffa58b922');assert.equal(gitBlob('src/screens/Main/home/MainTabSelector.tsx'),'03d321c5424445b773bc20fdf9f3a6a8082b0f57');
+});
+
+
+test('WTX-TB-003 shop rings use existing preview and live availability and exact Wantiss palette',()=>{
+ const live={id:'sample',title:'sample',host:'sample',poster:1},shop=catalog.PREVIEW_PRODUCTS[0],avatar=load('PreviewFollowingShopAvatar').PreviewFollowingShopAvatar;
+ assert.equal(m.followingShopMedia([]),'none');
+ assert.equal(m.followingShopMedia([{images:[1]}]),'none');
+ assert.equal(m.followingShopMedia([{images:[1,2]}]),'video');
+ assert.equal(m.followingShopMedia([{images:[1],live}]),'live');
+ assert.equal(m.followingShopMedia([{images:[1,2]},{images:[1],live}]),'both');
+ for(const [media,stroke] of [['none',undefined],['video','#A789B1'],['live','#DAAE67'],['both','url(#following-media-'+shop.sellerId.replace(/[^a-zA-Z0-9_-]/g,'-')+')']]){
+  const view=avatar({shop,media}),ring=nodes(view).find(node=>node.type==='Circle');
+  assert.equal(ring?.props.stroke,stroke);
+  if(media==='both')assert.deepEqual(nodes(view).filter(node=>node.type==='Stop').map(node=>node.props.stopColor),['#A789B1','#DAAE67']);
+  assert.equal(nodes(view).find(node=>node.type===postModule.FollowingAvatar).props.size,43);
+ }
+ const feedSource=fs.readFileSync(path.join(directory,'PreviewFollowingFeed.tsx'),'utf8');
+ assert.match(feedSource,/media=followingShopMedia\(products\)/);
+ assert.match(feedSource,/<PreviewFollowingShopAvatar shop=\{shop\} media=\{media\}/);
 });
