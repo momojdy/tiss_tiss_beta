@@ -11,7 +11,7 @@
 
 ## WP-02 browser fixtures
 
-The Admin Customers and Permissions runners seed synthetic staff, grants and same-name profiles in disposable PostgreSQL. Real Auth and PostgREST scopes the reads. The cluster is removed by the runner. Screenshot hashes and the earlier failure are documented. [Customers evidence](WP02_ADMIN_CUSTOMERS_VERIFICATION.json) · [Permissions evidence](WP02_ADMIN_PERMISSIONS_VERIFICATION.json)
+The Admin Customers and Permissions runners seed synthetic staff, grants and same-name profiles in disposable PostgreSQL. Real Auth and PostgREST scope the reads. The cluster is removed by the runner. Screenshot hashes and the earlier failure are documented. [Customers evidence](WP02_ADMIN_CUSTOMERS_VERIFICATION.json) · [Permissions evidence](WP02_ADMIN_PERMISSIONS_VERIFICATION.json)
 
 | ID | Fixture | Scope and cleanup |
 | --- | --- | --- |

@@ -50,7 +50,7 @@ At intake both local worktrees were clean and fetched `main` matched the Finance
 
 The original assignment artifacts remain pending. The current paired source, local test outcomes and exact-revision CI findings are indexed in the [agent work register](AGENT_WORK_REGISTER.md) and [dependency register](DEPENDENCIES_AND_BLOCKERS.md). Consumer merged the concurrent variant-price repair at `c27a22dc`. Checkout voucher state, Goodies fixture corrections, Admin preview sync and Permissions were handled as separate scoped changes.
 
-The WP-05 membership policy cleanup uses the exact earlier policy and later hardening definitions. Eight isolated cases passed, including a rollback of the forward migration and denial of direct client writes. [Schema reconciliation](MIGRATION_AND_SCHEMA_RECONCILIATION.md#wp-05--membership-policy-upgrade-checkpoint)
+The WP-05 membership policy cleanup uses the exact earlier policy and later hardening definitions. Eight isolated cases passed, including a rollback of the forward migration and denial of direct client writes. The paired 28-case Chromium and Storage replay also passed the existing staff approval and Business Space route checks. [Schema reconciliation](MIGRATION_AND_SCHEMA_RECONCILIATION.md#wp-05--membership-policy-upgrade-checkpoint)
 
 ## Integration boundaries
 

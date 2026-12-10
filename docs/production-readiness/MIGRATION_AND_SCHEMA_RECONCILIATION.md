@@ -29,7 +29,7 @@ The shared listing wizard calls `create_draft`, `set_draft_stock` and `publish_l
 
 ## WP-05 · Membership policy upgrade checkpoint
 
-`20261210173000_retire_superseded_business_members_policy.sql` removes the historical `business_members_owner_manage` policy when the later authenticated read policy is present and authenticated membership writes are already disallowed. The migration uses the tracked hardening model. It does not modify the historical files or the staff approval function.
+`20261210173000_retire_superseded_business_members_policy.sql` removes the historical `business_members_owner_manage` policy when the later authenticated read policy is present and authenticated membership writes are already disallowed. The migration uses the tracked hardening model and the verification exercises the existing staff approval function.
 
 The disposable PostgreSQL 17.6 run installed the original policy excerpt over the tracked hardening baseline. The actual application projection returned `42P17`. A transactional application followed by `ROLLBACK` restored the failure. A committed application corrected it, and a second application succeeded. Real GoTrue and PostgREST verified the owned projection, foreign and empty reads, denied member insert and anonymous access, plus the existing first-workspace approval. All eight scenarios passed on 2026-12-10. Report SHA-256 `a25c622a48b44c12b5e9279dace1055baeec1b67b0eba5658b750ae96f90f40f` at `/workspace/.tiss-cloud/resumption-membership-upgrade.json`.
 
