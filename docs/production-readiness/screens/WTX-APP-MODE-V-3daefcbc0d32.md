@@ -133,6 +133,8 @@ Add `--storage --browser-root "$export_dir" --browser-evidence "$evidence_dir"` 
 
 Chromium signed up a new account, started an application, displayed the staff request for corrections, uploaded three synthetic PDFs to private Storage and resubmitted. An isolated staff session called the same document review and application approval RPCs used by Tiss Admin. After Refresh, the applicant opened the newly approved workspace. PostgreSQL confirmed exactly one workspace, one owner link and no public activation. Separate backend checks denied approval to the applicant, denied staff approval before document verification, preserved privacy and verified that repeated approval did not duplicate the workspace. [Recorded results and screenshot hashes](../WP02_BUSINESS_SPACE_ONBOARDING_VERIFICATION.json)
 
+The paired Admin drawer run reopened Business registration from the approved applicant's Profile. The canonical panel showed the approved application and all three verified documents for the same workspace. Back restored Profile. No new application or workspace was created. The legacy Documents panel reached its existing error state because the isolated fixture lacks the `feature_requirements_status` RPC. [Registration replay](../WP02_BUSINESS_REGISTRATION_VERIFICATION.json)
+
 ## Listings and Products entry aliases
 
 | Source entry | Destination |

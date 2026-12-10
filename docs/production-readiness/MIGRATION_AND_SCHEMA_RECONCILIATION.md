@@ -23,6 +23,8 @@ The WP-02 focused run uses the later hardening migration's membership SELECT pol
 
 The initial compatibility replay stopped at the historical single-dollar quote delimiters on `handle_new_user`. With that superseded function omitted, combining the old owner-management policy with the later hardening policies produced PostgreSQL `42P17` policy recursion on `businesses`. The successful scoped run uses the later read policies and the compatibility migration's table and creation-function definitions. The broad migration chain and current hosted schema still require separate reconciliation under WP-05.
 
+Business registration has a separate legacy Documents panel that calls `feature_requirements_status(p_business, p_feature)` with `_business`. The tracked migrations and fixture SQL checked for WP-02 did not provide its definition. Reconcile the deployed contract, membership scope and migration provenance in WP-05. The canonical business application and three verified documents were read successfully in the paired isolated test. [Registration evidence](WP02_BUSINESS_REGISTRATION_VERIFICATION.json)
+
 ## Buyer conversation RPC
 
 The Buyer Messages screen calls `wantiss_secure_messages(uuid)`. Its definition was absent from the tracked SQL checked for WP-02. The Browser route test substitutes a read-only function and applies participant policies in disposable PostgreSQL. WP-05 should reconcile the canonical function, its grants, participant checks and migration provenance before certifying production messaging. [Conversation route evidence](WP02_BUYER_NOTIFICATION_ROUTE_VERIFICATION.json)

@@ -1,0 +1,24 @@
+{
+  "classification": "PASS",
+  "consumerSource": "f0d2a0a4",
+  "adminSource": "ae8cc27",
+  "observedAt": "2026-12-10T12:27:40.910Z",
+  "productionContacted": false,
+  "scope": "The approved application and registered workspace route in the paired Chromium exports with isolated Supabase Auth, PostgREST, Storage and PostgreSQL.",
+  "viewport": "390×852",
+  "scenariosPassed": 19,
+  "case": {
+    "name": "business-registration-approved-workspace",
+    "documentsVerified": 3,
+    "sameApplication": true,
+    "returnTarget": "Profile",
+    "additionalApplications": 0,
+    "additionalWorkspaces": 0
+  },
+  "limitation": "The separate legacy Documents panel reached its error state in this fixture. Its feature_requirements_status RPC definition was absent from the checked migration and fixture SQL. This run verifies the canonical Business application, its documents and navigation.",
+  "screenshots": {
+    "business-registration-approved-application.png": "684737d80e329b25ccf26b91b94d954def02686ab50b7083d3798ffc94c21ed3"
+  },
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-registration.json",
+  "reportSha256": "8a993827c06f203fa7adaad2a57e43ca2e85db20402c6e555c20b2c904514b91"
+}

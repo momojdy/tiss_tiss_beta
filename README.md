@@ -992,4 +992,6 @@ Business Space Custom range accepts date input in Chromium. The paired check ver
 
 Business Space opening hours can be edited in Chromium. The isolated walk verified cancel, the saved hours on immediate return, the synchronized private Goodies schedule and foreign-account denial. [Opening-hours evidence](docs/production-readiness/WP02_BUSINESS_OPENING_HOURS_VERIFICATION.json)
 
+The approved Business Space applicant can reopen the reviewed application and its verified documents from Profile. The paired run verified the same application and workspace and the return to Profile. [Registration evidence](docs/production-readiness/WP02_BUSINESS_REGISTRATION_VERIFICATION.json)
+
 The Goodies restricted shortcut opens the buyer’s existing order history and now returns directly to Wantiss Home. Chromium verified the owned order and the foreign-account denial through isolated Auth and PostgreSQL. [Goodies history evidence](docs/production-readiness/WP02_GOODIES_HISTORY_VERIFICATION.json)
