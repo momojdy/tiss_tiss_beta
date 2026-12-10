@@ -1,3 +1,4 @@
+import {useFeatureAppearance} from '../../shared/appearance/useAppearance';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { CurrencyCode } from './stayzTypes';
 import { Rates, formatMoney } from './stayzMoney';
@@ -22,6 +23,7 @@ const SettingsContext = createContext<SettingsValue | null>(null);
 export const StayzSettingsProvider = ({ children }: { children: React.ReactNode }) => {
   const [s, setS] = useState<Settings>({ currency: 'USD', dark: false });
   const [rates, setRates] = useState<Rates>(fallbackRates());
+  const appearance=useFeatureAppearance('stayz',s.dark?'dark':'light');
 
   useEffect(() => {
     readJSON<Settings>(KEY, { currency: 'USD', dark: false }).then(setS);
@@ -41,10 +43,11 @@ export const StayzSettingsProvider = ({ children }: { children: React.ReactNode 
       ...s,
       rates,
       setCurrency: currency => update({ currency }),
-      setDark: dark => update({ dark }),
+      dark:appearance.dark,
+      setDark: dark => {void appearance.setMode(dark?'dark':'light');},
       money: usd => formatMoney(usd, s.currency, rates),
     }),
-    [s, rates, update],
+    [s, rates, update,appearance.dark,appearance.setMode],
   );
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;

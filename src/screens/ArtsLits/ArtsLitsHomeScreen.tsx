@@ -1,3 +1,4 @@
+import {useFeatureAppearance} from '../../shared/appearance/useAppearance';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, BackHandler, Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SvgXml } from 'react-native-svg';
@@ -42,6 +43,8 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox}:{onB
   const posterWidth=inner*.61, posterMaxOffset=Math.max(0,2*inset+exhibitions.length*posterWidth+(exhibitions.length-1)*12-screenWidth);
   const posterOffsets=exhibitions.map((_,i)=>Math.min(posterMaxOffset,Math.max(0,inset+i*(posterWidth+12)+(posterWidth-screenWidth)/2)));
   const [prefs,setPrefs]=useState(initialPreferences), [loaded,setLoaded]=useState(false);
+  const appearance=useFeatureAppearance('artslits',prefs.theme);
+  const finishTheme=(mode:PreviewPreferences['theme'])=>{void appearance.setMode(mode);};
   const [profile,setProfile]=useState<Profile>('returning'),[connection,setConnection]=useState<Connection>('live'),[connected,setConnected]=useState<boolean|null>(null),[language,setLanguage]=useState<Language>('normal'),[sponsorScenario,setSponsorScenario]=useState<SponsorScenario>('active');
   const sponsor=sponsorScenario!=='inactive',setSponsor=(v:boolean)=>setSponsorScenario(v?'active':'inactive');
   const [dockHeight,setDockHeight]=useState(65);
@@ -64,8 +67,8 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox}:{onB
   const spillStartedAt=useRef(0);
   const viewportHeight=useRef(windowHeight);
   const scroll=useRef<ScrollView>(null); const sectionOffsets=useRef(new Map<string,number>()); const pendingJump=useRef<string|null>(null); const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
-  const p=palettes[prefs.theme], active=stack[stack.length-1], shown=sectionVisibility(profile,sponsor,prefs.following.length), network=effectiveConnection(connection,connected), products=visibleProducts(category,limit);
-  const dark=prefs.theme==='dark'; const floorAccess=(i:number)=>access(i,profile,sponsorAccess);
+  const p=palettes[appearance.mode], active=stack[stack.length-1], shown=sectionVisibility(profile,sponsor,prefs.following.length), network=effectiveConnection(connection,connected), products=visibleProducts(category,limit);
+  const dark=appearance.dark; const floorAccess=(i:number)=>access(i,profile,sponsorAccess);
   const dispatchOpen=useRef<(name:string)=>void>(()=>{});
   const open=useCallback((name:string)=>dispatchOpen.current(name),[]);
   dispatchOpen.current=(name:string)=>{if(personalized){const section=name.startsWith('Section: ')?name.slice(9):name.startsWith('Discovery: ')?discovery.find(d=>d.items.some(i=>i.id===name.slice(11)))?.id:undefined;if(section)setPrefs(v=>{const home=rememberDiscovery(v.home??defaultHomePreferences,section);return home===v.home?v:{...v,home};});}if(name==='Marketplace'){jumpToSection('market');return;}if(name==='Editor’s picks'){jumpToSection('editor');return;}if(name.startsWith('Section: ')){const id=name.slice(9);if(rows.some(r=>r.id===id))jumpToSection(id);else if(discovery.some(d=>d.id===id)&&!(id==='recently-viewed'&&profile==='new'))setStack(v=>[...v,'Explore section: '+id]);else setStack(['Section not shown']);return;}setStack(s=>[...s,name]);}; const close=()=>setStack([]);const back=()=>setStack(s=>s.slice(0,-1));
@@ -76,7 +79,7 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox}:{onB
   useEffect(()=>NetInfo.addEventListener(s=>setConnected(s.isConnected===false||s.isInternetReachable===false?false:s.isConnected)),[]);
   useEffect(()=>{let alive=true;AccessibilityInfo.isReduceMotionEnabled().then(v=>{if(alive)setReducedMotion(v)}).catch(()=>{});const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReducedMotion);return()=>{alive=false;sub.remove()};},[]);
   useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',()=>{if(spillTarget)return true;if(menuVisible)setMenuVisible(false);else if(stack.length)back();else onBack();return true});return()=>sub.remove()},[spillTarget,menuVisible,stack.length,onBack]);
-  useEffect(()=>{if(reducedMotion&&spillTarget){setPrefs(v=>({...v,theme:spillTarget}));setSpillTarget(null);}},[reducedMotion,spillTarget]);
+  useEffect(()=>{if(reducedMotion&&spillTarget){finishTheme(spillTarget);setSpillTarget(null);}},[reducedMotion,spillTarget]);
   const head=(title:string,action?:string,target?:string,aside?:string)=><SectionHead p={p} title={title} action={action} onPress={target?()=>open(target):undefined} aside={aside} small={small} language={language}/>;
   const suffix=language==='long'?' — collection internationale':'';
   const marketReady=network==='ready'||network==='offline';
@@ -184,10 +187,10 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox}:{onB
   const previousEyeWidth=Math.max(96,Math.min(122,screenWidth*.29));
   const homeGap=small?8:10;
   const homeSlotWidth=(screenWidth-30-previousEyeWidth)/4+homeGap;
-  const quickMenuAction=(action:QuickMenuAction)=>{setMenuVisible(false);if(action==='dark'){if(spillTarget)return;const next=dark?'light':'dark';if(reducedMotion)setPrefs(v=>({...v,theme:next}));else{spillStartedAt.current=performance.now();spillProgress.set(0);setSpillTarget(next);}}else if(action==='saved'){if(active!=='Saved')open('Saved');}else if(action==='orders'){if(active!=='My Orders')open('My Orders');}else onUniversalAction(action);};
+  const quickMenuAction=(action:QuickMenuAction)=>{setMenuVisible(false);if(action==='dark'){if(spillTarget)return;const next=dark?'light':'dark';if(reducedMotion)finishTheme(next);else{spillStartedAt.current=performance.now();spillProgress.set(0);setSpillTarget(next);}}else if(action==='saved'){if(active!=='Saved')open('Saved');}else if(action==='orders'){if(active!=='My Orders')open('My Orders');}else onUniversalAction(action);};
   const wave:LiveWave|null=spillTarget?{from:p,to:palettes[spillTarget],progress:0,clock:spillProgress,width:screenWidth,height:Math.max(1,viewportHeight.current||windowHeight)}:null;
   const surfaceWave:LiveWave|null=wave??(menuVisible?{from:p,to:palettes[dark?'light':'dark'],progress:0,clock:spillProgress,width:screenWidth,height:Math.max(1,viewportHeight.current||windowHeight)}:null);
-  const spillClock=spillTarget?<ThemeSpill startedAt={spillStartedAt.current} clock={spillProgress} onDone={()=>{setPrefs(v=>({...v,theme:spillTarget}));setSpillTarget(null);}}/>:null;
+  const spillClock=spillTarget?<ThemeSpill startedAt={spillStartedAt.current} clock={spillProgress} onDone={()=>{finishTheme(spillTarget);setSpillTarget(null);}}/>:null;
   const topPadding=Math.max(0,insets.top-19);
   const paperOuter=wave?mixColor(p.outer,wave.to.outer,wave.progress):p.outer;
   const quickMenuProps={visible:menuVisible,close:()=>setMenuVisible(false),p,dark,reducedMotion,inbox,onAction:quickMenuAction};
@@ -227,6 +230,6 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox}:{onB
     {spillClock}
     </View>
     {menuVisible&&!active&&<ArtsLitsQuickMenu {...quickMenuProps} inline/>}
-    <PreviewSheet previewWave={menuVisible?surfaceWave:null} wave={active?wave:null} onOpenQuickMenu={()=>{if(!spillTarget){spillProgress.set(0);setMenuVisible(true);}}} onCloseQuickMenu={()=>setMenuVisible(false)} themeTransitioning={!!spillTarget} quickMenuOverlay={active&&menuVisible?<ArtsLitsQuickMenu {...quickMenuProps} inline/>:null} p={p} width={screenWidth} stack={stack} open={open} close={close} back={back} preferences={prefs} togglePref={togglePref} resetHomePreferences={()=>{setLimit(6);setSessionInterest({recentSections:[],expanded:{},saved:[],following:[]});setPrefs(v=>({...v,home:defaultHomePreferences}));}} profile={profile} setProfile={setProfile} connection={connection} setConnection={changeConnection} sponsor={sponsor} setSponsor={setSponsor} sponsorScenario={sponsorScenario} setSponsorScenario={setSponsorScenario} sponsorAccess={sponsorAccess} language={language} setLanguage={setLanguage} reducedMotion={reducedMotion} layout={layout} visibleSectionIdsForLayout={visibleSectionIdsForLayout} draftLayout={draftLayout} previewLayout={v=>{setDraftLayout(validateLayout(v));setDisplayMode('cms');}} publishLayout={v=>{setPreviousLayout(layout);setLayout(validateLayout(v));setDraftLayout(null);setDisplayMode('cms');}} rollbackLayout={()=>{if(previousLayout){setLayout(previousLayout);setPreviousLayout(null);setDraftLayout(null);}}} canRollback={!!previousLayout} locale={locale} setLocale={setLocale} region={region} setRegion={setRegion} displayMode={displayMode} setDisplayMode={setDisplayMode} currency={currency} setCurrency={setCurrency}/>
+    <PreviewSheet previewWave={menuVisible?surfaceWave:null} wave={active?wave:null} onOpenQuickMenu={()=>{if(!spillTarget){spillProgress.set(0);setMenuVisible(true);}}} onCloseQuickMenu={()=>setMenuVisible(false)} themeTransitioning={!!spillTarget} quickMenuOverlay={active&&menuVisible?<ArtsLitsQuickMenu {...quickMenuProps} inline/>:null} p={p} width={screenWidth} stack={stack} open={open} close={close} back={back} preferences={{...prefs,theme:appearance.mode}} togglePref={togglePref} resetHomePreferences={()=>{setLimit(6);setSessionInterest({recentSections:[],expanded:{},saved:[],following:[]});setPrefs(v=>({...v,home:defaultHomePreferences}));}} profile={profile} setProfile={setProfile} connection={connection} setConnection={changeConnection} sponsor={sponsor} setSponsor={setSponsor} sponsorScenario={sponsorScenario} setSponsorScenario={setSponsorScenario} sponsorAccess={sponsorAccess} language={language} setLanguage={setLanguage} reducedMotion={reducedMotion} layout={layout} visibleSectionIdsForLayout={visibleSectionIdsForLayout} draftLayout={draftLayout} previewLayout={v=>{setDraftLayout(validateLayout(v));setDisplayMode('cms');}} publishLayout={v=>{setPreviousLayout(layout);setLayout(validateLayout(v));setDraftLayout(null);setDisplayMode('cms');}} rollbackLayout={()=>{if(previousLayout){setLayout(previousLayout);setPreviousLayout(null);setDraftLayout(null);}}} canRollback={!!previousLayout} locale={locale} setLocale={setLocale} region={region} setRegion={setRegion} displayMode={displayMode} setDisplayMode={setDisplayMode} currency={currency} setCurrency={setCurrency}/>
   </View></HomeMotionProvider>;
 }

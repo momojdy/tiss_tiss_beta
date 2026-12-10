@@ -1,3 +1,4 @@
+import {useFeatureAppearance} from '../../shared/appearance/useAppearance';
 import {featureOrigin} from '../../shared/featurePalette/contract';
 import {loadBusinessPreferences,saveBusinessPreferences} from '../../services/goodiesWorkspace';
 import {isGoodiesBusiness,saveGoodiesVendorLanguage} from '../../services/goodiesSettlement';
@@ -5,7 +6,7 @@ import {WANTISS_LANGUAGES,wantissLocale} from '../../lib/locales';
 import {goodiesBusinessNotificationTarget,goodiesNotificationWorkspace} from '../../features/Goodies/notifications';
 import {resolveGoodiesVendorLabel} from './BusinessSpaceGoodiesLabels';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Animated, AppState, BackHandler, Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme, useWindowDimensions } from 'react-native';
+import { Alert, Animated, AppState, BackHandler, Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Svg, { Circle, G, Line, Polyline, Rect, SvgXml, Text as SvgText } from 'react-native-svg';
@@ -53,10 +54,10 @@ const PAGES: Record<string, () => React.ReactElement> = {
 const TABS: [string, string, string | null][] = [['Overview', 'view-dashboard-outline', null], ['Features', 'apps', 'features'], ['Orders', 'clipboard-list-outline', 'orders'], ['Listings', 'format-list-bulleted', 'listings'], ['Payouts', 'bank-transfer-out', 'payouts']];
 
 export default function BusinessSpaceScreen({ onSignOut, onSwitchToBuyer, onOpenWallet,initialGoodiesNotification,onGoodiesNotificationHandled,onGoodiesWorkspaceActive }: { onSignOut: () => void; onSwitchToBuyer: () => void; onOpenWallet?: () => void;initialGoodiesNotification?:Record<string,any>|null;onGoodiesNotificationHandled?:()=>void;onGoodiesWorkspaceActive?:(active:boolean)=>void }) {
-  const scheme = useColorScheme();
-  const [dark, setDarkS] = useState(scheme === 'dark');
-  useEffect(() => { AsyncStorage.getItem('bs.dark').then(v => { if (v != null) setDarkS(v === '1'); }).catch(() => undefined); }, []);
-  const setDark = (d: boolean) => { setDarkS(d); AsyncStorage.setItem('bs.dark', d ? '1' : '0').catch(() => undefined); };
+  const [legacyDark,setLegacyDark]=useState(false);
+  useEffect(()=>{let active=true;AsyncStorage.getItem('bs.dark').then(v=>{if(active&&v!=null)setLegacyDark(v==='1');}).catch(()=>undefined);return()=>{active=false;};},[]);
+  const {dark,setMode}=useFeatureAppearance('business',legacyDark?'dark':'light');
+  const setDark=(d:boolean)=>{void setMode(d?'dark':'light');};
   const signOut = async () => { try { await onSignOut(); } catch { Alert.alert('Could not sign out', 'Please try again.'); } };
   return (
     <SafeAreaProvider>

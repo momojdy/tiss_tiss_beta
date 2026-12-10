@@ -13,7 +13,7 @@ export function useMainAppearance(){
 }
 export function useFeatureAppearance(feature:string,legacy:AppearanceMode='light'){
  const state=useAppearance(),mode=featureMode(state.preferences,feature,legacy);
- const setMode=useCallback((next:AppearanceMode)=>{void appearanceStore.setFeature(feature,next);},[feature]);
- const toggle=useCallback(()=>{void appearanceStore.setFeature(feature,mode==='dark'?'light':'dark');},[feature,mode]);
+ const setMode=useCallback((next:AppearanceMode)=>appearanceStore.setFeature(feature,next),[feature]);
+ const toggle=useCallback(()=>appearanceStore.setFeature(feature,mode==='dark'?'light':'dark'),[feature,mode]);
  return {...state,mode,dark:mode==='dark',setMode,toggle};
 }

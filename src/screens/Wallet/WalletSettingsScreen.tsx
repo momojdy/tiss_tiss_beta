@@ -1,3 +1,4 @@
+import {useFeatureAppearance} from '../../shared/appearance/useAppearance';
 import {Icon} from '../../features/Goodies/components/Icon';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -12,7 +13,6 @@ import {
   Switch,
   Text,
   View,
-  useColorScheme,
 } from 'react-native';
 import { Ionicons, MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
@@ -1395,8 +1395,8 @@ export default function WalletSettingsScreen({
   onCreateWalletPress,
   onQRPress,
 }: Props) {
-  const system = useColorScheme();
-  const [isDark, setIsDark] = useState(system === 'dark');
+  const {dark:isDark,setMode:changeWalletMode}=useFeatureAppearance('wallet');
+  const setIsDark=(value:boolean)=>{void changeWalletMode(value?'dark':'light');};
   const [profile, setProfile] = useState<Profile>({ full_name: null, email: null, avatar_url: null });
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [walletLoading, setWalletLoading] = useState(true);
@@ -1525,7 +1525,7 @@ export default function WalletSettingsScreen({
         <SettingsRow
           icon="dark-mode" ionIcon="moon-outline"
           label="Dark mode"
-          onPress={() => setIsDark(value => !value)}
+          onPress={() => setIsDark(!isDark)}
           right={
             <Switch
               value={isDark}

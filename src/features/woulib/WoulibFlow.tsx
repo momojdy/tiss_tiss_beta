@@ -1,3 +1,4 @@
+import {useFeatureTheme} from '../../shared/quickMenu/useFeatureTheme';
 /**
  * WOULIB — complete feature in ONE file (React Native / Expo + Reanimated + react-native-svg + react-native-maps).
  *
@@ -57,9 +58,8 @@ interface Ctx { t: WoulibTheme; dark: boolean; setDark: (d: boolean) => void; to
 const ThemeCtx = createContext<Ctx>({t: lightTheme, dark: false, setDark: () => {}, toggle: () => {}});
 
 export function WoulibThemeProvider({children}: {children: React.ReactNode}) {
-  const [dark, setDarkState] = useState(false);
-  useEffect(() => { AsyncStorage.getItem(KEY).then(v => { if (v === 'dark') setDarkState(true); }).catch(() => {}); }, []);
-  const setDark = useCallback((d: boolean) => { setDarkState(d); AsyncStorage.setItem(KEY, d ? 'dark' : 'light').catch(() => {}); }, []);
+  const {dark,setMode}=useFeatureTheme(KEY);
+  const setDark=useCallback((d:boolean)=>{void setMode(d?'dark':'light');},[setMode]);
   const value = useMemo(() => ({t: dark ? darkTheme : lightTheme, dark, setDark, toggle: () => setDark(!dark)}), [dark, setDark]);
   return <ThemeCtx.Provider value={value}>{children}</ThemeCtx.Provider>;
 }

@@ -1,3 +1,5 @@
+import {appearanceStore} from '../../shared/appearance/useAppearance';
+import {featureMode,isMode,type AppearanceMode} from '../../shared/appearance/preferences';
 import {recoverShoppingSnapshots} from './cacheRecovery';
 /* Goodies state, persistence, pricing and cart logic. */
 import {useSyncExternalStore} from 'react';
@@ -80,6 +82,10 @@ Object.assign(S, {f: '', sub: '', ot: 'active', ft: 'stores', sh: null, pend: nu
 const subs = new Set<() => void>();
 let ver = 0;
 export const emit = () => {ver++; subs.forEach(f => f());};
+let legacyGoodiesTheme:AppearanceMode='light';
+function applyGoodiesAppearance(){const next=featureMode(appearanceStore.getSnapshot().preferences,'goodies',legacyGoodiesTheme);if(S.theme!==next){S.theme=next;emit();}}
+async function restoreGoodiesAppearance(){try{const raw=await AsyncStorage.getItem('goodies-theme');if(isMode(raw))legacyGoodiesTheme=raw;}catch{}await appearanceStore.hydrate();applyGoodiesAppearance();}
+appearanceStore.subscribe(applyGoodiesAppearance);
 export function useGoodies() {return useSyncExternalStore(cb => {subs.add(cb); return () => {subs.delete(cb);};}, () => ver);}
 
 /* ---------- ui bridge (toast / sheet) ---------- */
@@ -364,7 +370,7 @@ export async function load(onHydrated?: HydratedCallback) {
     if (S.accountId === ownerId && attempt?.ownerId === ownerId && typeof attempt.key === 'string' && typeof attempt.fingerprint === 'string') S.checkoutAttempt = attempt;
   } catch (e) {}
   if (S.accountId !== ownerId) return;
-  try {const theme = await AsyncStorage.getItem('goodies-theme'); if (theme === 'light' || theme === 'dark') S.theme = theme;} catch {}
+  await restoreGoodiesAppearance();
   try {const language = await AsyncStorage.getItem('goodies-lang'); if (language) S.lang = wantissLocale(language);} catch {}
   if (S.accountId !== ownerId) return;
   recoverShoppingSnapshots(S, IT, STB, placeholderStore);
@@ -408,7 +414,7 @@ export async function load(onHydrated?: HydratedCallback) {
       // Keep cached state visible if the wallet/card service is temporarily unavailable.
     }
   }
-  try {const t = await AsyncStorage.getItem('goodies-theme'); if (t === 'light' || t === 'dark') S.theme = t;} catch (e) {}
+  await restoreGoodiesAppearance();
   try {const l = await AsyncStorage.getItem('goodies-lang'); if (l && !accountLanguageLoaded) S.lang = wantissLocale(l);} catch (e) {}
   /* Refresh availability without using a transient catalog outage to delete owned snapshots. */
   await refreshLiveSchedules();
@@ -464,7 +470,7 @@ export async function completeGoodiesCheckoutAttempt(orderId: string): Promise<v
   S.checkoutAttempt = {...attempt, completed: true, orderId};
   try {await AsyncStorage.setItem('goodies-checkout-attempt-v1:'+String(ownerId), JSON.stringify(S.checkoutAttempt));} catch (e) {}
 }
-export const setTheme = (t: 'light' | 'dark') => {S.theme = t; AsyncStorage.setItem('goodies-theme', t); emit();};
+export const setTheme = (t: 'light' | 'dark') => {void appearanceStore.setFeature('goodies',t).then(ok=>{if(ok)applyGoodiesAppearance();else toast('Theme preference could not be saved. Try again.');});};
 export const setLang = async (l: string) => {
   const locale=wantissLocale(l), owner=S.accountId;
   S.lang=locale;emit();await AsyncStorage.setItem('goodies-lang',locale);

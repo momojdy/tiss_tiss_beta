@@ -1,3 +1,4 @@
+import {useFeatureAppearance} from '../../shared/appearance/useAppearance';
 import { useCallback } from 'react';
 import { createInitialState } from '../../data/glowz/seeds';
 import { useGlowzNav } from '../../navigation/glowz/GlowzNavigationContext';
@@ -19,7 +20,8 @@ export function useProfileSettings() {
   const toast = useToast();
   const { closeSheet } = useGlowzSheet();
 
-  const setTheme = useCallback((theme: ThemeMode) => update((s) => ({ ...s, theme })), [update]);
+  const {setMode}=useFeatureAppearance('glowz',state.theme);
+  const setTheme = useCallback((theme: ThemeMode) => {void setMode(theme);},[setMode]);
   const togglePref = useCallback((k: keyof Preferences) => update((s) => ({ ...s, prefs: { ...s.prefs, [k]: !s.prefs[k] } })), [update]);
 
   const saveProfile = useCallback(

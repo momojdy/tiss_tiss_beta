@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useColorScheme } from 'react-native';
+import {useFeatureAppearance} from '../../shared/appearance/useAppearance';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PrezoShell } from '../../components/prezo/navigation/PrezoShell';
 import type { PrezoRepository } from '../../data/prezo/PrezoRepository';
@@ -39,10 +39,8 @@ export const PrezoStandaloneEntry = ({
   onExitRequested,
 }: PrezoStandaloneEntryProps) => {
   const fontsReady = usePrezoFonts();
-  const scheme = useColorScheme();
-  const [mode, setMode] = useState<PrezoThemeMode>(
-    initialTheme ?? (scheme === 'light' ? 'light' : 'dark'),
-  );
+  const [legacyMode,setLegacyMode]=useState<PrezoThemeMode>(initialTheme??'light');
+  const {mode,setMode}=useFeatureAppearance('prezo',legacyMode);
   const activeRepository = useMemo(() => repository ?? createUnconnectedRepository(), [repository]);
 
   if (!fontsReady) return null;
@@ -53,7 +51,7 @@ export const PrezoStandaloneEntry = ({
         <PrezoThemeProvider mode={mode} setMode={setMode}>
           <PrezoToastProvider>
             <PrezoDataProvider repository={activeRepository}>
-              <SavedThemeSync setMode={setMode} />
+              <SavedThemeSync setMode={setLegacyMode} />
               <PrezoNavigationProvider initialRoute={initialRoute} onExitRequested={onExitRequested}>
                 <PrezoExploreProvider>
                   <PrezoCampaignActionsProvider>

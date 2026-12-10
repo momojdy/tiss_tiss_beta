@@ -168,7 +168,7 @@
     "src/screens/Main/mainSettingsScreen.tsx": "7f13747991f22c022ebb29b9094fae074f26eb18",
     "src/shared/quickMenu/useFeatureTheme.ts": "2333743c6b84245ed1752f154f46e146cb7ccf24",
     "src/shared/appearance/preferences.ts": "f22fa1ed217b4133e54fd57ecd86e9d0a24f1400",
-    "src/shared/appearance/useAppearance.ts": "1e8e3d253545fa46fe3f10e9e3e69b879a1a2a62",
+    "src/shared/appearance/useAppearance.ts": "2ef2cf894f24c6d842b99730a5d717010068a054",
     "src/shared/appearance/mainStyles.ts": "73beabd76480484d3867bee6abd3da54b4999735"
   },
   "founderCorrection": {
@@ -580,12 +580,72 @@
       {
         "path": "src/shared/appearance/useAppearance.ts",
         "before": null,
-        "after": "1e8e3d253545fa46fe3f10e9e3e69b879a1a2a62"
+        "after": "2ef2cf894f24c6d842b99730a5d717010068a054"
       },
       {
         "path": "src/shared/appearance/mainStyles.ts",
         "before": null,
         "after": "73beabd76480484d3867bee6abd3da54b4999735"
+      },
+      {
+        "path": "src/features/Goodies/store.ts",
+        "before": "d84bf0c66be2211bdf879f2aa7f74058fdded18d",
+        "after": "65c62fcc337d6a471f7338254b438496cf1f7092"
+      },
+      {
+        "path": "src/features/gatherz/GatherzStandaloneEntry.tsx",
+        "before": "ea27cc5597e6bdd577c7b66449a82a129bb7848d",
+        "after": "a4c7c6ce809145936bea784a300029e57c9f72a9"
+      },
+      {
+        "path": "src/features/prezo/PrezoStandaloneEntry.tsx",
+        "before": "53702247d69dd9b998d0d3f1c8c257bb4f5988d8",
+        "after": "ae9521cd1840ace34ecafe61c849deaa9a7b548d"
+      },
+      {
+        "path": "src/features/woulib/WoulibFlow.tsx",
+        "before": "6c00c2973e7636237e8549d0ad36e5157b17802f",
+        "after": "1e5ca353fb4e94b0100fe17c5e12bc089ec99ef5"
+      },
+      {
+        "path": "src/hooks/Glowz/GlowzStore.tsx",
+        "before": "75f0ddbbe60dc7e91d75360602bef389e637d153",
+        "after": "39b1a28fad0c30a78b1cb25f3fbe5ee3eeba531f"
+      },
+      {
+        "path": "src/hooks/Glowz/useProfileSettings.ts",
+        "before": "751881208d1815a355db2fbd5e567345d309f844",
+        "after": "b61ff93f5f445ec3fe34e9f3339dda4f2cd63387"
+      },
+      {
+        "path": "src/screens/ArtsLits/ArtsLitsHomeScreen.tsx",
+        "before": "f23de83a7ae5cbe1911d8b853fdc7a89c79a03a1",
+        "after": "14c3cf9653d7b5f022d59005956b41f3bcc76b60"
+      },
+      {
+        "path": "src/screens/Stayz/stayzSettingsContext.tsx",
+        "before": "0d89e9cea4ca83ae1967ba6a49589afd9f38d9ff",
+        "after": "74d7a0d709642e06366673738a029c9ec29b875f"
+      },
+      {
+        "path": "src/screens/Wallet/WalletSettingsScreen.tsx",
+        "before": "6c4d120ca68e5a10b83c49e86232714361931999",
+        "after": "700145c2d7f9f8ba6740af7f69cd6b255a3e9bad"
+      },
+      {
+        "path": "src/screens/businessSpace/BusinessSpaceScreen.tsx",
+        "before": "2b12baf2315d9e9e8361c8de841c97db5879a21d",
+        "after": "b51669ce1a9ab47b0bd7f211549cc2d368e8127b"
+      },
+      {
+        "path": "src/shared/featurePalette/useFeaturePalette.ts",
+        "before": "4236ddb5b94e26aea0ce555dc0e550cba9280614",
+        "after": "5e5206f399ad887022cbaee7185ed276e66a683d"
+      },
+      {
+        "path": "src/shared/inbox/useInboxPalette.ts",
+        "before": "ecdfbf93c418204e7ce1876b8e9cb04fef3f0874",
+        "after": "a75222c81a91ab54e2d1c147df077dbe6ab9ce6d"
       }
     ]
   }

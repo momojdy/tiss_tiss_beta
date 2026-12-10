@@ -1,3 +1,4 @@
+import {useFeatureAppearance} from '../../shared/appearance/useAppearance';
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import type { GlowzState } from '../../types/glowz/state';
 
@@ -13,8 +14,10 @@ const StoreContext = createContext<StoreValue | null>(null);
 
 export function GlowzStoreProvider({ initial, children }: { initial: GlowzState; children: React.ReactNode }) {
   const [state, setState] = useState<GlowzState>(initial);
+  const {mode}=useFeatureAppearance('glowz',state.theme);
+  const effectiveState=useMemo(()=>state.theme===mode?state:{...state,theme:mode},[state,mode]);
   const update = useCallback((fn: Updater) => setState(fn), []);
-  const value = useMemo(() => ({ state, update }), [state, update]);
+  const value = useMemo(() => ({ state:effectiveState, update }), [effectiveState, update]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

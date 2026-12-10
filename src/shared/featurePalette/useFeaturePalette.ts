@@ -1,8 +1,10 @@
 import {useSyncExternalStore} from 'react';
-import {AppState, useColorScheme} from 'react-native';
+import {AppState} from 'react-native';
+import {useAppearance} from '../appearance/useAppearance';
+import {featureMode} from '../appearance/preferences';
 import NetInfo from '@react-native-community/netinfo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {DEFAULT_PALETTE, FEATURE_PALETTE_KEY, FEATURE_PALETTE_LOCALE, decodePublishedPalette, featurePalette} from './contract';
+import {DEFAULT_PALETTE, FEATURE_PALETTE_KEY, FEATURE_PALETTE_LOCALE, decodePublishedPalette, featurePalette,featureOrigin} from './contract';
 
 const cacheKey = 'wantiss-feature-palettes-v1';
 const listeners = new Set<() => void>();
@@ -93,6 +95,7 @@ export function usePaletteDocument() {
 }
 
 export function useFeaturePalette(feature: unknown, dark?: boolean) {
-  const mode = useColorScheme();
-  return featurePalette(usePaletteDocument(), feature, (dark ?? mode === 'dark') ? 'dark' : 'light');
+  const {preferences}=useAppearance();
+  const mode=featureMode(preferences,featureOrigin(feature)??'main');
+  return featurePalette(usePaletteDocument(), feature, (dark ?? mode==='dark')?'dark':'light');
 }
