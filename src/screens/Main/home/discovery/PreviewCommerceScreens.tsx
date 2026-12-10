@@ -1,3 +1,6 @@
+import {cartQuote,cartVoucherGroups} from './previewCheckoutQuote';
+import type {PreviewVoucherChoice} from './previewVoucherModel';
+import {VoucherEntry,PreviewVoucherSheet} from './PreviewVoucherSheet';
 import { Feather } from '@expo/vector-icons';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
@@ -68,7 +71,10 @@ type PreviewCartScreenProps = {
 export function PreviewCartScreen({ lines, onQuantity, onRemove, onCheckout, onProduct, onBack }: PreviewCartScreenProps) {
   const insets = useSafeAreaInsets();
   const resolved = useMemo(() => resolveLines(lines), [lines]);
-  const subtotal = subtotalFor(resolved);
+  const voucherGroups=cartVoucherGroups(lines);
+  const quote=cartQuote(lines,[],undefined,{},voucherChoice);
+  const subtotal=quote.net/100;
+  const [voucherOpen,setVoucherOpen]=useState(false);
   const quantity = resolved.reduce((total, entry) => total + entry.quantity, 0);
 
   return (
@@ -173,11 +179,12 @@ type PreviewCheckoutScreenProps = {
   onDelivery: (next: DemoDelivery) => void;
   onBack: () => void;
   onFinish: () => void;
+  voucherChoice:PreviewVoucherChoice;onVoucherChoice:(value:PreviewVoucherChoice)=>void;
 };
 
 const fromDemoAddress = (row: DemoAddress): PreviewAddress => ({name:row.name, phone:row.contact, line:row.line, city:row.region});
 
-export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onFinish }: PreviewCheckoutScreenProps) {
+export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onFinish, voucherChoice, onVoucherChoice }: PreviewCheckoutScreenProps) {
   const insets = useSafeAreaInsets();
   const resolved = useMemo(() => resolveLines(lines), [lines]);
   const subtotal = subtotalFor(resolved);
@@ -202,10 +209,11 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
       onFinish();
       return true;
     }
+    if(voucherOpen){setVoucherOpen(false);return true;}
     if (!addressOpen) return false;
     closeAddress();
     return true;
-  }, [addressOpen, closeAddress, complete, onFinish]));
+  }, [addressOpen, closeAddress, complete, onFinish,voucherOpen]));
 
   const editField = (field: keyof PreviewAddress, value: string) => {
     setDraft(previous => ({ ...previous, [field]: value }));
@@ -269,7 +277,7 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
 
   return (
     <View style={s.screen} testID="preview-checkout-screen">
-      <View style={s.screen} aria-hidden={addressOpen} accessibilityElementsHidden={addressOpen} importantForAccessibility={addressOpen ? 'no-hide-descendants' : 'auto'}>
+      <View style={s.screen} aria-hidden={addressOpen||voucherOpen} accessibilityElementsHidden={addressOpen||voucherOpen} importantForAccessibility={addressOpen||voucherOpen ? 'no-hide-descendants' : 'auto'}>
         <PreviewHeader title="Checkout preview" onBack={onBack} />
         {resolved.length ? (
           <>
@@ -309,7 +317,10 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
               ))}
               <View style={s.sectionDivider} />
               <Text style={s.sectionTitle}>Summary</Text>
-              <View style={s.summaryRow}><Text style={s.summaryLabel}>Sample items</Text><Text style={s.summaryValue}>{formatPreviewPrice(subtotal)}</Text></View>
+              <VoucherEntry groups={voucherGroups} value={voucherChoice} testID="preview-legacy-checkout-vouchers" onPress={()=>setVoucherOpen(true)}/>
+              <View style={s.summaryRow}><Text style={s.summaryLabel}>Items before discount</Text><Text style={s.summaryValue}>{formatPreviewPrice(quote.gross/100)}</Text></View>
+              {([{label:'Price reduction',value:quote.merchantSaving},{label:'Multi-item discount',value:quote.platformSaving},{label:'Shop vouchers',value:quote.coupon},{label:'Wantiss voucher',value:quote.wantiss}]).filter(row=>row.value>0).map(row=><View key={row.label} style={s.summaryRow}><Text style={s.summaryLabel}>{row.label}</Text><Text style={[s.summaryValue,{color:colors.accent}]}>−{formatPreviewPrice(row.value/100)}</Text></View>)}
+              <View style={s.summaryRow}><Text style={s.summaryLabel}>Items after discounts</Text><Text style={s.summaryValue}>{formatPreviewPrice(subtotal)}</Text></View>
               <View style={s.summaryRow}><Text style={s.summaryLabel}>Delivery</Text><Text style={s.summaryMuted}>Not calculated</Text></View>
               <View style={s.checkoutNote}>
                 <Feather name="info" size={16} color={colors.muted} />
@@ -331,6 +342,7 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
           <PreviewEmpty title="Nothing to preview yet" message="Add a sample product to try the checkout design." onAction={onBack} actionLabel="Go back" />
         )}
       </View>
+      {voucherOpen?<PreviewVoucherSheet groups={voucherGroups} value={voucherChoice} onApply={value=>{onVoucherChoice(value);setVoucherOpen(false);}} onClose={()=>setVoucherOpen(false)}/>:null}
       {addressOpen && (
         <KeyboardAvoidingView style={[s.sheetLayer, { paddingTop: insets.top + 12 }]} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
           <Pressable accessibilityRole="button" accessibilityLabel="Close address editor" onPress={closeAddress} style={s.backdrop} />

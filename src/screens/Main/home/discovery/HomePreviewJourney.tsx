@@ -54,7 +54,7 @@ function Scene({ route, active, model, cartHost }: { route: PreviewRoute; active
         joinedGroupIds={model.joinedGroups.filter(group => group.productId === product.id).map(group => group.groupId)}
         previewCommitmentsUsdCents={model.previewCommitmentsUsdCents} onPreviewJoinGroup={model.previewJoinGroup}
         delivery={model.deliveryFor(product.id)} deliveryConfirmed={model.deliveryConfirmed} onDeliveryChange={value => model.confirmDelivery(product.id, value)}
-        initialFocus={route.initialFocus} actions={{...actions,onShopImpression:model.openShopImpression}} active={active} />;
+        voucherChoice={model.voucherChoice} onVoucherChoice={model.setVoucherChoice} initialFocus={route.initialFocus} actions={{...actions,onShopImpression:model.openShopImpression}} active={active} />;
       break;
     }
     case 'search': content = route.fromCart ? <PreviewCartSearchScreen history={model.history} onSearch={model.searchResults} onBack={model.pop}/> : <PreviewSearchScreen initialQuery={route.query} history={model.history} onSearch={model.searchResults} onBack={model.pop} />; break;
@@ -69,14 +69,14 @@ function Scene({ route, active, model, cartHost }: { route: PreviewRoute; active
       const product = getPreviewProduct(route.productId);
       if (product) content = <PreviewPurchasePreparation product={product} selection={route.selection}
         delivery={model.deliveryFor(product.id)} onDelivery={value => model.confirmDelivery(product.id, value)}
-        onBack={model.pop} intent={route.intent} onDraft={route.draftKey ? selected => model.rememberCartDraft(route.draftKey!, selected) : undefined}
+        onBack={model.pop} intent={route.intent} voucherChoice={model.voucherChoice} onVoucherChoice={model.setVoucherChoice} onDraft={route.draftKey ? selected => model.rememberCartDraft(route.draftKey!, selected) : undefined}
         shortcuts={{home:model.close,cart:model.openCart,saved:model.openSavedProducts,message:()=>model.openChat(product.id)}}
         onContinue={selected => route.intent==='cart' ? model.commitConfiguredCart(product.id, selected) : model.confirmPurchase(product.id, selected)}/>;
       break;
     }
     case 'checkout': content = route.couponIds!==undefined ? <PreviewCartCheckoutScreen route={{lines:route.lines,couponIds:route.couponIds}} model={model}/> : <PreviewCheckoutScreen lines={route.lines} delivery={model.deliveryFor(route.lines[0]?.productId ?? '')}
       onDelivery={value => {const id=route.lines[0]?.productId; if(id) model.confirmDelivery(id,value);}}
-      onBack={model.pop} onFinish={model.finish} />; break;
+      onBack={model.pop} onFinish={model.finish} voucherChoice={model.voucherChoice} onVoucherChoice={model.setVoucherChoice} />; break;
     case 'discovery': content = <PreviewDiscoveryScreen initialProductId={route.productId} mode={route.mode ?? 'showcase'} screenActive={active} favorites={model.favorites} followedSellerIds={model.followedSellerIds}
       onBack={model.pop} onProduct={model.openProduct} onGroupBuy={model.openGroupProduct} onShop={model.openShop} onCart={model.openCart} cartCount={model.cartCount} onToggleFavorite={model.toggleFavorite}
       onToggleFollow={model.toggleFollow} onCompareOffers={model.compareOffers} onLive={model.openLive}

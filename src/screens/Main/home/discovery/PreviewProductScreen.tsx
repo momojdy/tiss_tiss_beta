@@ -1,3 +1,6 @@
+import {productVoucherQuote,productVoucherGroup,type PreviewVoucherChoice} from './previewVoucherModel';
+import {emptyVoucherChoice} from './previewVoucherModel';
+import {VoucherEntry,VoucherChoices} from './PreviewVoucherSheet';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
@@ -32,7 +35,7 @@ import {PreviewProductHighlights, PreviewReviewPreviews, PreviewSuggestedQuestio
 import { formatPreviewPrice, getPreviewVisualRailOption, type PreviewProduct, type PreviewProductActions, type PreviewSelection } from './previewTypes';
 
 import {PreviewProductDisclosureSheet, EMPTY_REVIEWS, isDisclosure, type DisclosureKind} from './PreviewProductDisclosureSheet';
-import {SHOP_FEEDBACK, SHOP_FEEDBACK_TAGS, shopFeedbackForTag, type ShopFeedbackTag, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, chosenDemoPickup, demoShipping, disclosureQuote, type DemoDiscount, type DemoDelivery} from './previewProductDisclosureModel';
+import {SHOP_FEEDBACK, SHOP_FEEDBACK_TAGS, shopFeedbackForTag, type ShopFeedbackTag, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, chosenDemoPickup, demoShipping, type DemoDelivery} from './previewProductDisclosureModel';
 
 type Section = 'product' | 'reviews' | 'shop' | 'size' | 'details' | 'recommended';
 type ProductSheet = 'options' | DisclosureKind | 'share' | 'support' | 'attributes' | 'motion' | 'tryOn' | null;
@@ -55,6 +58,7 @@ export type PreviewProductScreenProps = {
   onDeliveryChange: (value: DemoDelivery) => void;
   initialFocus?: 'group';
   active?: boolean;
+  voucherChoice:PreviewVoucherChoice; onVoucherChoice:(value:PreviewVoucherChoice)=>void;
 };
 
 const SECTIONS: readonly { id: Section; label: string }[] = [
@@ -156,7 +160,7 @@ export function PreviewProductScreen(props: PreviewProductScreenProps) {
   return <PreviewProductContent key={props.product.id} {...props} />;
 }
 
-function PreviewProductContent({ product, selection, onSelectionChange, saved, cartCount, following, onToggleFollow, joinedGroupIds, previewCommitmentsUsdCents, onPreviewJoinGroup, actions, delivery: demoDelivery, deliveryConfirmed, onDeliveryChange: applyDemoDelivery, initialFocus, active = true }: PreviewProductScreenProps) {
+function PreviewProductContent({ product, selection, onSelectionChange, saved, cartCount, following, onToggleFollow, joinedGroupIds, previewCommitmentsUsdCents, onPreviewJoinGroup, actions, delivery: demoDelivery, deliveryConfirmed, onDeliveryChange: applyDemoDelivery, initialFocus, active = true, voucherChoice, onVoucherChoice }: PreviewProductScreenProps) {
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [width, setWidth] = useState(window.width);
@@ -182,7 +186,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const [dockHeight, setDockHeight] = useState(84);
   const [noticeHeight, setNoticeHeight] = useState(44);
   const [notice, setNotice] = useState('');
-  const [discount, setDiscount] = useState<DemoDiscount>('none');
+  const [optionsVouchers,setOptionsVouchers] = useState(false);
   const [reviewState, setReviewState] = useState(EMPTY_REVIEWS);
   const reviews = useMemo(()=>getPreviewReviews(product),[product]);
   const ratingSummary = useMemo(()=>reviewSummary(reviews),[reviews]);
@@ -202,11 +206,10 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const pickupPoint = chosenDemoPickup(demoDelivery, product);
   const shipping = demoShipping(demoAddress);
   const deliveryPlace = deliveryConfirmed && demoAddress ? 'To ' + demoAddress.region.split(' · ')[0] : DEMO_SHIPPING_ORIGIN;
-  const quote = disclosureQuote(product.price, product.originalPrice, selection.quantity, discount);
-  // The available voucher estimate stays visible even before selecting the offer.
-  // If a multi-item offer is selected, show its estimate instead; never stack offers.
-  const showMultiOffer = discount === 'multi' && quote.count >= 2;
-  const offerQuote = showMultiOffer ? quote : disclosureQuote(product.price, product.originalPrice, selection.quantity, 'voucher');
+  const quote = productVoucherQuote(product,[selection],voucherChoice);
+  const voucherGroups=[productVoucherGroup(product,[selection])];
+  const showMultiOffer = quote.quantitySaving>0 && quote.merchant+quote.wantiss===0;
+  const offerQuote = quote.applied>0 ? quote : productVoucherQuote(product,[selection],{...emptyVoucherChoice(),merchant:{[product.sellerId]:'shop'}});
   const soldLabel = product.soldLabel.replace(/\s+sample picks?$/i, ' sold');
   const [sharePrepared, setSharePrepared] = useState(false);
   const [supportTopic, setSupportTopic] = useState<string | null>(null);
@@ -362,15 +365,15 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const openOptions = (intent: SelectionIntent) => {
     // WTX-TB-001: purchase routes own their drafts; leave the approved detail
     // layout, gallery and ordinary option-picker unchanged.
-    if (intent === 'buy') { setSheet(null); actions.onBuy(product.id, selectionRef.current, discount); return; }
+    if (intent === 'buy') { setSheet(null); actions.onBuy(product.id, selectionRef.current); return; }
     if (intent === 'add' && actions.onConfigureCart) {
       setSheet(null); actions.onConfigureCart(product.id, selectionRef.current); return;
     }
-    setSelectionIntent(intent); setSheet('options');
+    setOptionsVouchers(false); setSelectionIntent(intent); setSheet('options');
   };
   const confirmSelection = () => {
     setSheet(null);
-    if (selectionIntent === 'buy') actions.onBuy(product.id, selectionRef.current, discount);
+    if (selectionIntent === 'buy') actions.onBuy(product.id, selectionRef.current);
     else if (selectionIntent === 'add') {
       actions.onAddToCart(product.id, selectionRef.current);
       setNotice('Added to cart');
@@ -477,6 +480,8 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
               <Copy style={styles.voucherNote}>{formatPreviewPrice(offerQuote.applied / 100)} {quote.applied>0?'applied':'available'}</Copy>
               <Ionicons name="chevron-forward" size={12} color={colors.accent}/>
             </Pressable>
+             {quote.merchant>0?<View testID="preview-product-applied-shop" style={styles.inlineVoucher}><Copy style={styles.voucherNote}>Shop voucher</Copy><Copy style={styles.inlineVoucherText}>−{formatPreviewPrice(quote.merchant/100)}</Copy></View>:null}
+             {quote.wantiss>0?<View testID="preview-product-applied-wantiss" style={styles.inlineVoucher}><Copy style={styles.voucherNote}>Wantiss voucher</Copy><Copy style={styles.inlineVoucherText}>−{formatPreviewPrice(quote.wantiss/100)}</Copy></View>:null}
             <Copy accessibilityRole="header" numberOfLines={2} style={styles.productTitle}>{product.title}</Copy>
             <PreviewPopularity product={product}/>
           </View>
@@ -772,7 +777,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
         onClose={() => setGallerySearch(null)} onProduct={actions.onProduct} onShop={actions.onShop}/> : null}
 
       {sheet && (active || sheet==='reviews' || sheet==='questions') && isDisclosure(sheet) ? <PreviewProductDisclosureSheet key={sheet} active={active}
-        kind={sheet} product={product} selection={selection} discount={discount} onDiscount={setDiscount}
+        kind={sheet} product={product} selection={selection} voucherChoice={voucherChoice} onVoucherChoice={onVoucherChoice}
         delivery={demoDelivery} onDelivery={applyDemoDelivery} reviewState={reviewState} onReviewState={setReviewState}
         height={window.height} bottomInset={insets.bottom} reducedMotion={reducedMotion}
         initialReviewPhoto={sheet==='reviews'?initialReviewPhoto:null} initialQuestion={sheet==='questions'?questionDraft:''} initialShopFeedbackTag={shopFeedbackTag} onContactShop={() => actions.onMessage(product.id)}
@@ -797,7 +802,11 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
             return <Pressable key={value} accessibilityRole="radio" accessibilityLabel={`${option.label}: ${value}`} aria-checked={selected} accessibilityState={{ checked: selected }} onPress={() => { updateSelection({ options: { ...selectionRef.current.options, [option.id]: value } }); if (option.id === primaryVariant?.id) setRailChoice(value); }} style={[styles.optionChoice, selected && styles.optionChoiceSelected]}><Copy style={[styles.optionChoiceText, selected && styles.accent]}>{value}</Copy>{selected ? <Ionicons name="checkmark" size={14} color={colors.accent} /> : null}</Pressable>;
           })}</View></View>)}
           <View style={styles.quantityRow}><View style={styles.flex}><Copy style={styles.optionLabel}>Quantity</Copy><Copy style={styles.optionPriceHint}>1–99</Copy></View><View style={styles.stepper}><Pressable accessibilityRole="button" accessibilityLabel="Decrease quantity" accessibilityState={{ disabled: selection.quantity <= 1 }} disabled={selection.quantity <= 1} onPress={() => updateSelection({ quantity: Math.max(1, selectionRef.current.quantity - 1) })} style={styles.stepperButton}><Ionicons name="remove" size={19} color={selection.quantity <= 1 ? colors.line : colors.ink} /></Pressable><Copy accessibilityLiveRegion="polite" style={styles.quantity}>{selection.quantity}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Increase quantity" accessibilityState={{ disabled: selection.quantity >= 99 }} disabled={selection.quantity >= 99} onPress={() => updateSelection({ quantity: Math.min(99, selectionRef.current.quantity + 1) })} style={styles.stepperButton}><Ionicons name="add" size={19} color={selection.quantity >= 99 ? colors.line : colors.ink} /></Pressable></View></View>
-          <View style={styles.sampleTotal}><Copy style={styles.rowDetail}>Item total</Copy><Copy style={styles.totalPrice}>{formatPreviewPrice(product.price * selection.quantity)}</Copy></View>
+          <VoucherEntry groups={voucherGroups} value={voucherChoice} onPress={()=>setOptionsVouchers(value=>!value)} testID="preview-variant-vouchers"/>
+           {optionsVouchers?<VoucherChoices groups={voucherGroups} value={voucherChoice} onChange={onVoucherChoice}/>:null}
+           <View style={styles.sampleTotal}><Copy style={styles.rowDetail}>Items before discount</Copy><Copy>{formatPreviewPrice(quote.before/100)}</Copy></View>
+           {([{label:'Price reduction',value:quote.markdown},{label:'Multi-item discount',value:quote.quantitySaving},{label:'Shop voucher',value:quote.merchant},{label:'Wantiss voucher',value:quote.wantiss}]).filter(row=>row.value>0).map(row=><View key={row.label} style={styles.sampleTotal}><Copy style={styles.rowDetail}>{row.label}</Copy><Copy style={styles.accent}>−{formatPreviewPrice(row.value/100)}</Copy></View>)}
+           <View style={styles.sampleTotal}><Copy style={styles.rowDetail}>Item total</Copy><Copy style={styles.totalPrice}>{formatPreviewPrice(quote.estimate/100)}</Copy></View>
         </> : null}
         {sheet==='motion'?<PreviewProductMotion product={product} start={mediaIndex} onPhoto={index=>{setSheet(null);goToImage(index,false);}}/>:null}
         {sheet==='tryOn'?<PreviewTryOnDesign product={product} selection={selection} onChoose={(id,value)=>{updateSelection({options:{...selectionRef.current.options,[id]:value}});if(id===primaryVariant?.id)setRailChoice(value);setSheet(null);}}/>:null}

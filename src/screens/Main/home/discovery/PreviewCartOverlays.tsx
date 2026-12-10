@@ -25,7 +25,7 @@ export function CartFilterSheet({rows,value,onClose,onApply}:{rows:readonly Cart
 export function CartAmountDetails({quote,onClose,checkout=false}:{quote:ReturnType<typeof cartQuote>;onClose:()=>void;checkout?:boolean}){
  const [expanded,setExpanded]=useState<string[]>([]);
  const row=(label:string,value:number,discount=false)=><View style={u.between}><CartText style={u.hint}>{label}</CartText><CartText style={discount?u.accent:undefined}>{discount?'−':''}{money(value)}</CartText></View>;
- const detail=(id:string,label:string,value:number,key:'merchantSaving'|'platformSaving'|'coupon')=>value>0?<View key={id}>
+ const detail=(id:string,label:string,value:number,key:'merchantSaving'|'platformSaving'|'coupon'|'wantiss')=>value>0?<View key={id}>
   <Pressable accessibilityRole="button" accessibilityState={{expanded:expanded.includes(id)}} onPress={()=>setExpanded(previous=>toggle(previous,id))} style={s.amountRow}><CartText>{label}</CartText><View style={u.flex}/><CartText style={u.accent}>−{money(value)}</CartText><CartIcon name={expanded.includes(id)?'up':'down'} size={13} color={colors.muted}/></Pressable>
   {expanded.includes(id)?<View style={s.amountDetail}>{quote.groups.filter(group=>group[key]>0).map(group=><React.Fragment key={group.id}>{row(group.name,group[key],true)}</React.Fragment>)}</View>:null}
  </View>:null;
@@ -35,7 +35,8 @@ export function CartAmountDetails({quote,onClose,checkout=false}:{quote:ReturnTy
   <View style={u.line}/>{row('Merchandise total',quote.gross)}
   {detail('merchant','Merchant discounts',quote.merchantSaving,'merchantSaving')}
   {detail('platform','Quantity savings',quote.platformSaving,'platformSaving')}
-  {detail('coupon','Merchant vouchers',quote.coupon,'coupon')}
+  {detail('coupon','Shop vouchers',quote.coupon,'coupon')}
+   {detail('wantiss','Wantiss voucher',quote.wantiss,'wantiss')}
   {checkout?row('Delivery',quote.shipping):null}<View style={u.line}/>
   <View style={u.between}><CartText>Total savings</CartText><CartText style={u.accent}>{money(quote.saving)}</CartText></View>
   <View style={u.between}><CartText>Items after savings</CartText><CartText>{money(quote.net)}</CartText></View>

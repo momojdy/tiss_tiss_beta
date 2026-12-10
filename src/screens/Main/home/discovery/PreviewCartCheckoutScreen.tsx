@@ -1,3 +1,6 @@
+import {cartVoucherChoice} from './previewVoucherModel';
+import {cartVoucherGroups} from './previewCheckoutQuote';
+import {PreviewVoucherSheet,VoucherEntry} from './PreviewVoucherSheet';
 import React, {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {AccessibilityInfo,Keyboard,Pressable,ScrollView,StyleSheet,Text,TextInput,View,type LayoutChangeEvent,type NativeScrollEvent,type NativeSyntheticEvent} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -20,7 +23,7 @@ type Anchor=typeof ANCHORS[number];
 type Payment='wallet'|'other'|'friend';
 type Invoice={kind:'none'|'personal'|'business';name:string;taxId:string};
 const noInvoice=():Invoice=>({kind:'none',name:'',taxId:''});
-type Panel={type:'address'|'delivery'|'returns'|'invoice'|'note'|'addons'|'methods'|'amount'|'privacy';merchant?:string};
+type Panel={type:'address'|'delivery'|'returns'|'invoice'|'note'|'addons'|'methods'|'amount'|'privacy'|'vouchers';merchant?:string};
 type CheckoutRoute={lines:readonly CartLine[];couponIds:readonly string[]};
 const flip=(items:readonly string[],id:string)=>items.includes(id)?items.filter(value=>value!==id):[...items,id];
 const FRIENDS=['Alex M.','Jamie R.','Morgan L.','Taylor C.','Casey D.','Jordan P.','Riley S.','Sam K.'];
@@ -68,7 +71,9 @@ export function PreviewCartCheckoutScreen({route,model}:{route:CheckoutRoute;mod
  },[baseGroups,route.lines]);
  const addonLines=useMemo(()=>recommendations.filter(product=>addonIds.includes(product.id)).flatMap(product=>addPreviewCartLine([],product,initialPreviewSelection(product),'recording')),[recommendations,addonIds]);
  const lines=useMemo(()=>[...route.lines,...addonLines],[route.lines,addonLines]);
- const quote=useMemo(()=>cartQuote(lines,route.couponIds,delivery,choices),[lines,route.couponIds,delivery,choices]);
+ const voucherGroups=useMemo(()=>cartVoucherGroups(lines),[lines]);
+ const voucherChoice=cartVoucherChoice(route.couponIds,model.voucherChoice);
+ const quote=useMemo(()=>cartQuote(lines,route.couponIds,delivery,choices,model.voucherChoice),[lines,route.couponIds,delivery,choices,model.voucherChoice]);
  const addonTotal=resolveCartRows(addonLines).reduce((sum,row)=>sum+cartLineAmounts(row).net,0);
  const activeMerchant=quote.groups.find(group=>group.id===panel?.merchant);
  const currentRecommendation=recommendations[candidate%Math.max(1,recommendations.length)];
@@ -106,7 +111,7 @@ export function PreviewCartCheckoutScreen({route,model}:{route:CheckoutRoute;mod
  };
  const amountRow=(label:string,cents:number,savings=false)=><View style={s.amountRow}><CartText style={u.hint}>{label}</CartText><CartText style={savings?u.accent:undefined}>{savings?'−':''}{money(cents)}</CartText></View>;
  const productRow=(row:CartRow)=><Pressable key={row.line.key} accessibilityRole="button" accessibilityLabel={'View '+row.product.title} onPress={()=>model.openProduct(row.product.id,cartSelection(row))} style={s.productRow}>
-  <PreviewImage source={cartImage(row)} style={s.productImage}/><View style={u.flex}><CartText lines={2}>{row.product.title}</CartText><CartText style={u.hint} lines={2}>{cartOptions(row)||'Standard'}</CartText>{addonIds.includes(row.product.id)?<CartText style={s.addonTag}>Add-on</CartText>:null}<View style={u.between}><CartText style={u.price}>{money(cartLineAmounts(row).net)}</CartText><CartText style={u.hint}>×{row.line.quantity}</CartText></View></View>
+  <PreviewImage source={cartImage(row)} style={s.productImage}/><View style={u.flex}><CartText lines={2}>{row.product.title}</CartText><CartText style={u.hint} lines={2}>{cartOptions(row)||'Standard'}</CartText>{addonIds.includes(row.product.id)?<CartText style={s.addonTag}>Add-on</CartText>:null}<View style={u.between}><CartText style={u.price}>{money(cartLineAmounts(row).gross-cartLineAmounts(row).merchantSaving)}</CartText><CartText style={u.hint}>×{row.line.quantity}</CartText></View></View>
  </Pressable>;
  const addonRow=(product:PreviewProduct,ids:readonly string[],onToggle:()=>void)=><View key={product.id} style={s.productRow}>
   <Pressable accessibilityRole="button" accessibilityLabel={'View '+product.title} onPress={()=>model.openProduct(product.id)}><PreviewImage source={product.images[0]} style={s.productImage}/></Pressable>
@@ -125,7 +130,7 @@ export function PreviewCartCheckoutScreen({route,model}:{route:CheckoutRoute;mod
      <Pressable accessibilityRole="button" testID="preview-checkout-address" accessibilityLabel="Choose delivery address" onPress={()=>setPanel({type:'address'})} style={[u.row,s.address]}>
       <CartIcon name="pin" color={colors.accent} size={22}/><View style={u.flex}><CartText style={{fontSize:13}}>{address?address.name+' · '+address.region:'Choose delivery address'}</CartText>{address?<><CartText style={u.hint}>{address.line}</CartText>{phoneText?<CartText style={u.hint}>{phoneText}</CartText>:null}</>:<CartText style={u.hint}>Select or add an address</CartText>}</View><CartIcon name="next" size={15} color={colors.muted}/>
      </Pressable>
-     {quote.coupon>0?<View style={s.couponBanner}><CartIcon name="tag" color={colors.accent} size={15}/><CartText style={{fontSize:11,color:colors.accent,flex:1}}>Merchant vouchers applied · Saved {money(quote.coupon)}</CartText></View>:null}
+     <VoucherEntry groups={voucherGroups} value={voucherChoice} onPress={()=>setPanel({type:'vouchers'})} testID="preview-checkout-vouchers"/>
     </View>
     <View onLayout={rememberOffset('Delivery')} style={s.merchants}>
      {quote.groups.map(group=><View key={group.id} testID={'preview-checkout-merchant-'+group.id} style={s.block}>
@@ -140,7 +145,9 @@ export function PreviewCartCheckoutScreen({route,model}:{route:CheckoutRoute;mod
        <View style={s.noteLink}><CartIcon name="edit" size={14} color={colors.accent}/><CartText style={u.accent}>Note to merchant</CartText></View>
        {notes[group.id]?<View style={s.noteBackground}><CartText style={[u.accent,s.noteText,italicLoaded?{fontFamily:'Inter_400Regular_Italic',fontStyle:'normal'}:null]}>{notes[group.id]}</CartText></View>:null}
       </Pressable>
-      {group.coupon>0?amountRow('Merchant voucher',group.coupon,true):null}
+      {group.platformSaving>0?amountRow('Multi-item discount',group.platformSaving,true):null}
+       {group.coupon>0?amountRow('Shop voucher',group.coupon,true):null}
+       {group.wantiss>0?amountRow('Wantiss voucher',group.wantiss,true):null}
       <View style={[u.between,s.merchantTotal]}><CartText style={u.hint}>{group.units} {group.units===1?'unit':'units'} · Merchant total</CartText><CartText style={u.price}>{money(group.payable)}</CartText></View>
      </View>)}
     </View>
@@ -155,7 +162,8 @@ export function PreviewCartCheckoutScreen({route,model}:{route:CheckoutRoute;mod
       {amountRow('Merchandise total',quote.gross)}
       {quote.merchantSaving>0?amountRow('Merchant discounts',quote.merchantSaving,true):null}
       {quote.platformSaving>0?amountRow('Quantity savings',quote.platformSaving,true):null}
-      {quote.coupon>0?amountRow('Merchant vouchers',quote.coupon,true):null}
+      {quote.coupon>0?amountRow('Shop vouchers',quote.coupon,true):null}
+       {quote.wantiss>0?amountRow('Wantiss voucher',quote.wantiss,true):null}
       {amountRow('Delivery',quote.shipping)}
       <View style={u.line}/>
       <View style={u.between}><CartText>Amount payable</CartText><CartText style={u.price}>{money(quote.payable)}</CartText></View>
@@ -184,7 +192,8 @@ export function PreviewCartCheckoutScreen({route,model}:{route:CheckoutRoute;mod
   </View>:null}
   {stage==='complete'?<View style={s.stage}><CartHeader title="Order summary" onBack={returnToCheckout}/><View style={s.complete}><CartIcon name="receipt" size={44} color={colors.accent}/><CartText style={{fontSize:16}}>Order summary</CartText><CartText style={[u.price,{fontSize:23}]}>{money(quote.payable)}</CartText><CartText style={u.hint}>{quote.count} items · {quote.groups.length} merchants</CartText><CartText style={[u.hint,{textAlign:'center'}]}>No order was placed and no payment was taken.</CartText><CartButton label="Return to cart" onPress={model.finishCartCheckout}/><CartAction label="Review order" onPress={returnToCheckout}/></View></View>:null}
   {panel?.type==='address'?<CartAddressSheet delivery={delivery} onChange={model.updateCartAddress} onClose={closePanel} backRef={childBack}/>:null}
-  {panel?.type==='amount'?<CartAmountDetails quote={quote} checkout onClose={closePanel}/>:null}
+  {panel?.type==='vouchers'?<PreviewVoucherSheet groups={voucherGroups} value={voucherChoice} onApply={value=>{model.setVoucherChoice(value);closePanel();}} onClose={closePanel}/>:null}
+   {panel?.type==='amount'?<CartAmountDetails quote={quote} checkout onClose={closePanel}/>:null}
   {panel?.type==='delivery'&&activeMerchant?<CartSheet title="Delivery options" height="56%" onClose={closePanel} footer={<CartButton label="Done" onPress={closePanel}/>}>
    <CartText>{activeMerchant.name}</CartText>{merchantDeliveryOptions(activeMerchant,delivery).map(option=><View key={option.id} style={s.optionRow}><CartCheck label={option.label} checked={activeMerchant.option?.id===option.id} disabled={!option.pickup&&!address} onPress={()=>setChoices(previous=>({...previous,[activeMerchant.id]:option.id}))}/><View style={u.flex}><CartText>{option.label}</CartText><CartText style={u.hint}>{option.detail}</CartText></View><CartText style={u.price}>{money(option.cents)}</CartText></View>)}{!address?<CartAction label="Choose delivery address" accent onPress={()=>setPanel({type:'address'})}/>:null}
   </CartSheet>:null}

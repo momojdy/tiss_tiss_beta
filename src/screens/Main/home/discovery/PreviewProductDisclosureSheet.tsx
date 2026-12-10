@@ -1,3 +1,5 @@
+import {productVoucherQuote,productVoucherGroup,type PreviewVoucherChoice} from './previewVoucherModel';
+import {VoucherChoices} from './PreviewVoucherSheet';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Animated, Easing, Keyboard, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextProps} from 'react-native';
 import {Feather} from '@expo/vector-icons';
@@ -8,7 +10,7 @@ import {PreviewSuggestedQuestions} from './PreviewProductEnrichedSections';
 import {PreviewAdvancedReviewFilters, PreviewReviewReport, PreviewBuyerCommunity, applyReviewFacets, reviewFollowUp, type ReviewFacets, type CommunityMenuAction, type CommunityActivity} from './PreviewReviewCommunity';
 import {colors, PreviewImage} from './PreviewPrimitives';
 import {formatPreviewPrice, type PreviewProduct, type PreviewSelection} from './previewTypes';
-import {ADDRESS_FEATURE_TAGS, visibleDemoAddresses, setDemoDefault, selectDemoAddress, demoPickupPoints, chosenDemoPickup, selectDemoPickup, chooseDemoDelivery, canConfirmDemoDelivery, SHOP_FEEDBACK_TAGS, SHOP_FEEDBACK, shopFeedbackForTag, type ShopFeedbackTag, INITIAL_BUYER_QUESTION, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, demoShipping, disclosureQuote, removeDemoAddress, saveDemoAddress, type DemoAddress, type DemoDelivery, type DemoDiscount} from './previewProductDisclosureModel';
+import {ADDRESS_FEATURE_TAGS, visibleDemoAddresses, setDemoDefault, selectDemoAddress, demoPickupPoints, chosenDemoPickup, selectDemoPickup, chooseDemoDelivery, canConfirmDemoDelivery, SHOP_FEEDBACK_TAGS, SHOP_FEEDBACK, shopFeedbackForTag, type ShopFeedbackTag, INITIAL_BUYER_QUESTION, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, demoShipping, removeDemoAddress, saveDemoAddress, type DemoAddress, type DemoDelivery} from './previewProductDisclosureModel';
 
 export type DisclosureKind = 'coupon' | 'delivery' | 'guarantees' | 'reviews' | 'shopFeedback' | 'questions';
 export const isDisclosure = (value: string | null): value is DisclosureKind => value === 'coupon' || value === 'delivery' || value === 'guarantees' || value === 'reviews' || value === 'shopFeedback' || value === 'questions';
@@ -30,8 +32,8 @@ function Primary({label, onPress, disabled, testID}: {label: string; onPress: ()
 const money = (cents: number) => formatPreviewPrice(cents / 100);
 
 /** In-route overlay. The host's single native modal and product scroll stay mounted. */
-export function PreviewProductDisclosureSheet({kind, product, selection, discount, onDiscount, delivery, onDelivery, reviewState, onReviewState, height, bottomInset, reducedMotion, initialReviewPhoto = null, initialQuestion = '', initialShopFeedbackTag = null, onContactShop, onClose, registerBack, renderDock, onCommunityAdd, onCommunityBuy, onCommunityNavigate, active=true}: {
-  kind: DisclosureKind; product: PreviewProduct; selection: PreviewSelection; discount: DemoDiscount; onDiscount: (value: DemoDiscount) => void;
+export function PreviewProductDisclosureSheet({kind, product, selection, voucherChoice, onVoucherChoice, delivery, onDelivery, reviewState, onReviewState, height, bottomInset, reducedMotion, initialReviewPhoto = null, initialQuestion = '', initialShopFeedbackTag = null, onContactShop, onClose, registerBack, renderDock, onCommunityAdd, onCommunityBuy, onCommunityNavigate, active=true}: {
+  kind: DisclosureKind; product: PreviewProduct; selection: PreviewSelection; voucherChoice:PreviewVoucherChoice; onVoucherChoice:(value:PreviewVoucherChoice)=>void;
   delivery: DemoDelivery; onDelivery: (value: DemoDelivery) => void; reviewState: ReviewState; onReviewState: React.Dispatch<React.SetStateAction<ReviewState>>;
   height: number; bottomInset: number; reducedMotion: boolean; onClose: () => void; registerBack: (handler: (() => void) | null) => void;
   initialReviewPhoto?: {reviewId:string;photo:number}|null; initialQuestion?: string;
@@ -77,7 +79,8 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
   const [message, setMessage] = useState(kind==='questions'?initialQuestion:'');
   const [notice, setNotice] = useState('');
   const [purchaseDockHeight, setPurchaseDockHeight] = useState(() => 59 + Math.max(bottomInset, 8));
-  const quote = disclosureQuote(product.price, product.originalPrice, selection.quantity, discount);
+  const quote = productVoucherQuote(product,[selection],voucherChoice);
+  const voucherRows=[{label:'Price reduction',value:quote.markdown},{label:'Multi-item discount',value:quote.quantitySaving},{label:'Shop voucher',value:quote.merchant},{label:'Wantiss voucher',value:quote.wantiss}].filter(row=>row.value>0);
   const address = chosenDemoAddress(draft);
   const shipping = demoShipping(address);
   const savedAddresses = visibleDemoAddresses(draft);
@@ -255,15 +258,16 @@ export function PreviewProductDisclosureSheet({kind, product, selection, discoun
               <View style={[s.tile,{backgroundColor:colors.cream}]}><C style={s.amount}>{money(quote.before)}</C><View style={s.rule}/><C style={s.small}>Before discounts</C></View>
               <C style={s.amount}>−</C>
               <Pressable accessibilityRole="button" accessibilityState={{expanded}} testID="preview-price-expand-benefits" onPress={()=>setExpanded(value=>!value)} style={[s.tile,s.selected]}><C style={[s.amount,s.accent]}>{money(quote.saving)}</C><View style={s.rule}/><View style={s.center}><C style={s.accent}>Benefits</C><Feather name={expanded?'chevron-up':'chevron-down'} size={15} color={colors.accent}/></View></Pressable>
-            </View>{expanded?<View style={s.benefit}><View style={s.row}><C style={s.small}>Price reduction</C><C style={s.accent}>{money(quote.markdown)}</C></View><View style={s.row}><C style={s.small}>{discount==='multi'?'Multi-item discount':'Shop voucher'}</C><C style={s.accent}>{money(quote.applied)}</C></View></View>:null}</View>
-            <C style={s.small}>The estimate includes eligible discounts and benefits.</C><Action label={details?'Hide benefit details':'View benefit details'} tint onPress={()=>setDetails(value=>!value)}/>
-            {details?<C style={s.small}>Only one additional offer can be applied.</C>:null}
-            <View testID="preview-price-applied" style={s.appliedSummary}><C style={s.medium}>Applied discounts</C><View style={s.row}><C style={s.small}>Price reduction</C><C style={s.accent}>{money(quote.markdown)}</C></View>{quote.applied>0?<View style={s.row}><C style={s.small}>{discount==='multi'?'Multi-item discount':'Shop voucher'}</C><Action label={'Remove '+money(quote.applied)} onPress={()=>onDiscount('none')}/></View>:<C style={s.small}>No additional offer applied</C>}</View><View style={s.insetDivider}/><C testID="preview-price-available" style={s.heading}>Available offers</C>
-            <View style={s.offers}><C style={s.medium}>Shop offers <C style={s.small}>· Cannot be combined</C></C>
-              {([{id:'voucher',amount:money(quote.voucher),name:'Shop voucher',note:'Apply to the item total',locked:false},{id:'multi',amount:'5% off',name:'Multi-item discount',note:quote.count<2?'Choose 2 or more in Your selection':'Save '+money(quote.multi),locked:quote.count<2}] as const).filter(offer=>discount!==offer.id||offer.locked).map(offer=><Pressable key={offer.id} testID={'preview-price-'+offer.id} accessibilityRole="button" accessibilityState={{selected:discount===offer.id&&!offer.locked,disabled:offer.locked}} disabled={offer.locked} onPress={()=>onDiscount(discount===offer.id?'none':offer.id)} style={[s.offerRow,discount===offer.id&&!offer.locked&&s.offerSelected]}>
-                <View style={s.offerValue}><C style={[s.amount,s.accent]}>{offer.amount}</C><C style={s.small}>{offer.id==='multi'?'2+ items':'Voucher'}</C></View><View style={s.grow}><C style={s.medium}>{offer.name}</C><C style={s.small}>{offer.note}</C></View><C style={offer.locked?s.small:s.accent}>{offer.locked?'Locked':discount===offer.id?'Remove':'Apply'}</C>
-              </Pressable>)}
-            </View><C style={s.foot}>Offers are estimates and are not applied at checkout.</C>
+            </View>{expanded?<View style={s.benefit}>{voucherRows.map(row=><View key={row.label} style={s.row}><C style={s.small}>{row.label}</C><C style={s.accent}>−{money(row.value)}</C></View>)}</View>:null}</View>
+             <C style={s.small}>The estimate includes eligible discounts and benefits.</C><Action label={details?'Hide benefit details':'View benefit details'} tint onPress={()=>setDetails(value=>!value)}/>
+             {details?<C style={s.small}>One voucher per shop. Eligible Wantiss vouchers can combine with shop savings; delivery is excluded.</C>:null}
+             <View testID="preview-price-applied" style={s.appliedSummary}><C style={s.medium}>Applied discounts</C><View style={s.row}><C style={s.small}>Items before discount</C><C>{money(quote.before)}</C></View>
+             {voucherRows.map(row=><View key={row.label} style={s.row}><C style={s.small}>{row.label}</C><C style={s.accent}>−{money(row.value)}</C></View>)}
+             {!quote.saving?<C style={s.small}>No discounts applied</C>:null}
+             <View style={s.row}><C style={s.medium}>Items after discounts</C><C style={s.accent}>{money(quote.estimate)}</C></View></View>
+             <View style={s.insetDivider}/><C testID="preview-price-available" style={s.heading}>Available offers</C>
+             <VoucherChoices groups={[productVoucherGroup(product,[selection])]} value={voucherChoice} onChange={onVoucherChoice}/>
+             <C style={s.foot}>Sample vouchers are carried into the purchase preview and rechecked when your selection changes.</C>
           </>:null}
           {kind==='delivery'&&addressList? <>
             {collecting ? pickupPoints.map(point=><Pressable key={point.id} testID={'preview-pickup-point-'+point.id} accessibilityRole="radio" accessibilityState={{checked:pickup?.id===point.id}}

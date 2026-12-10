@@ -1,3 +1,5 @@
+import {productVoucherQuote,productVoucherGroup,copyVoucherChoice,type PreviewVoucherChoice} from './previewVoucherModel';
+import {VoucherEntry,VoucherChoices} from './PreviewVoucherSheet';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {AccessibilityInfo, ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import Svg, {Path} from 'react-native-svg';
@@ -13,7 +15,7 @@ import {PREVIEW_PRODUCTS} from './previewCatalog';
 import {chosenDemoAddress, demoShipping, saveDemoAddress, setDemoDefault, selectDemoAddress,
   visibleDemoAddresses, chosenDemoPickup, demoPickupPoints, selectDemoPickup, canConfirmDemoDelivery, type DemoAddress, type DemoDelivery} from './previewProductDisclosureModel';
 import {formatPreviewPrice, getPreviewVisualRailOption, type PreviewProduct, type PreviewSelection} from './previewTypes';
-import {normalizePreviewSelection, previewPurchaseUnitCents, previewCartKey, addPreviewPurchaseSelection, canAddPreviewPurchaseSelection, activePreviewPurchaseSelections} from './previewState';
+import {normalizePreviewSelection, previewCartKey, addPreviewPurchaseSelection, canAddPreviewPurchaseSelection, activePreviewPurchaseSelections} from './previewState';
 
 type IconName='back'|'close'|'next'|'pin'|'edit'|'plus'|'minus'|'check'|'list'|'grid'|'expand'|'share'|'qr'|'wallet'|'paymentCard'|'hug'|'info'|'shuffle'|'home'|'cart'|'saved'|'message';
 const paths:Record<IconName,string>={
@@ -48,16 +50,17 @@ function Button({label,onPress,testID,disabled=false}:{label:string;onPress:()=>
 const ADDON_LIMIT=10;
 const sampleAddonPrices=[288,488,388,680,780,980,1280,1480,1680,1880,2180,2480];
 const friendNames=['Alex M.','Jamie R.','Morgan L.','Taylor C.','Casey D.','Jordan P.','Riley S.','Sam K.'];
-type Page='main'|'addresses'|'editor'|'remarks'|'addons'|'image'|'methods'|'friend'|'menu'|'share'|'complete';
+type Page='main'|'addresses'|'editor'|'remarks'|'addons'|'image'|'methods'|'friend'|'menu'|'share'|'complete'|'vouchers';
 type Payment='wallet'|'other'|'friend';
 type Props={
  product:PreviewProduct;selection:PreviewSelection;delivery:DemoDelivery;
  onDelivery:(value:DemoDelivery)=>void;onBack:()=>void;onContinue:(selection:PreviewSelection)=>void;
  intent?:'cart'|'buy';onDraft?:(selection:PreviewSelection)=>void;
+  voucherChoice:PreviewVoucherChoice;onVoucherChoice:(value:PreviewVoucherChoice)=>void;
  shortcuts?:{home:()=>void;cart:()=>void;saved:()=>void;message:()=>void};
 };
 /** WTX-TB-001: a contextual, local-only purchase preview. No payment or messaging APIs. */
-export function PreviewPurchasePreparation({product,selection,delivery,onDelivery,onBack,onContinue,intent='buy',onDraft,shortcuts}:Props){
+export function PreviewPurchasePreparation({product,selection,delivery,onDelivery,onBack,onContinue,intent='buy',onDraft,shortcuts,voucherChoice,onVoucherChoice}:Props){
  const insets=useSafeAreaInsets();
  // A real italic face is needed: the named regular Inter font may not synthesize italics on native.
  const [noteFontLoaded]=useFonts({Inter_400Regular_Italic:require('@expo-google-fonts/inter/400Regular_Italic/Inter_400Regular_Italic.ttf')});
@@ -65,6 +68,7 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
  const [selected,setSelected]=useState(()=>normalizePreviewSelection(product,selection));
  const [draft,setDraft]=useState(delivery);
  const [page,setPage]=useState<Page>('main');
+  const [voucherDraft,setVoucherDraft]=useState(()=>copyVoucherChoice(voucherChoice));
  const [edited,setEdited]=useState<DemoAddress|null>(null);
  const [makeDefault,setMakeDefault]=useState(false);
  const [note,setNote]=useState('');
@@ -103,13 +107,13 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
  const addCents=(ids:readonly string[])=>recommendations.reduce((total,row)=>total+(ids.includes(row.product.id)?row.cents:0),0);
  // Shared sample quote: cart and the purchase sheet use the same SKU price.
  // The 5% quantity estimate and dimension surcharge are not real offers.
- const unitCents=(value:PreviewSelection)=>previewPurchaseUnitCents(product,value.options);
  const allSelections=activePreviewPurchaseSelections(selected,extraSelections,multi);
- const canAddVariant=canAddPreviewPurchaseSelection(extraSelections,product,selected);
- const quantity=allSelections.reduce((sum,row)=>sum+row.quantity,0);
- const before=allSelections.reduce((sum,row)=>sum+unitCents(row)*row.quantity,0);
- const discount=quantity>=2?Math.round(before*.05):0;
- const itemsCents=before-discount;
+  const canAddVariant=canAddPreviewPurchaseSelection(extraSelections,product,selected);
+  const quantity=allSelections.reduce((sum,row)=>sum+row.quantity,0);
+  const voucherGroups=[productVoucherGroup(product,allSelections)];
+  const voucherQuote=productVoucherQuote(product,allSelections,voucherChoice);
+  const before=voucherQuote.before;
+  const itemsCents=voucherQuote.estimate;
  const totalCents=itemsCents+(cartOnly?0:Math.round(shipping.fee*100)+addCents(addonIds));
  const money=(cents:number)=>formatPreviewPrice(cents/100);
  useEffect(()=>{if(!quoting)return;const timer=setTimeout(()=>setQuoting(false),220);return()=>clearTimeout(timer);},[selected,extraSelections,addonIds,draft,quoting]);
@@ -222,7 +226,11 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
         return <View key={key} testID="preview-purchase-selected-variant" style={s.sectionRow}><Copy numberOfLines={1} style={s.grow}>{label}</Copy><Text testID="preview-purchase-variant-quantity" style={[s.copy,s.hint]}>× {row.quantity}</Text><Pressable accessibilityRole="button" accessibilityLabel={'Remove '+label} onPress={()=>{setExtraSelections(previous=>previous.filter(line=>previewCartKey(product.id,line.options)!==key));setQuoting(true);}} hitSlop={6}><Icon name="close" size={16}/></Pressable></View>;
        })}
       </View>:null}
-      {!cartOnly?<><Pressable accessibilityRole="button" accessibilityLabel={note?'Edit note to merchant: '+note:'Note to merchant'} testID="preview-purchase-note" onPress={openRemarks} style={({pressed})=>[s.notesLink,pressed&&s.pressed]}>
+      <VoucherEntry groups={voucherGroups} value={voucherChoice} onPress={()=>{setVoucherDraft(copyVoucherChoice(voucherChoice));setPage('vouchers');}} testID="preview-purchase-vouchers"/>
+       <View style={s.sectionRow}><Copy style={s.hint}>Items before discount</Copy><Copy>{money(before)}</Copy></View>
+       {([{label:'Price reduction',value:voucherQuote.markdown},{label:'Multi-item discount',value:voucherQuote.quantitySaving},{label:'Shop voucher',value:voucherQuote.merchant},{label:'Wantiss voucher',value:voucherQuote.wantiss}]).filter(row=>row.value>0).map(row=><View key={row.label} style={s.sectionRow}><Copy style={s.hint}>{row.label}</Copy><Copy style={s.accent}>−{money(row.value)}</Copy></View>)}
+       <View style={s.sectionRow}><Copy style={s.hint}>Items after discounts</Copy><Copy>{money(itemsCents)}</Copy></View>
+       {!cartOnly?<><Pressable accessibilityRole="button" accessibilityLabel={note?'Edit note to merchant: '+note:'Note to merchant'} testID="preview-purchase-note" onPress={openRemarks} style={({pressed})=>[s.notesLink,pressed&&s.pressed]}>
         <View style={s.notesAction}><Icon name="edit" size={14} color={colors.accent}/><Copy style={s.accent}>Note to merchant</Copy></View>
         {note?<View testID="preview-purchase-saved-note" style={s.savedNoteBackground}><Copy style={[s.accent,s.savedNote,noteFontLoaded&&s.savedNoteItalic]}>{note}</Copy></View>:null}
        </Pressable>
@@ -235,7 +243,7 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
          <Icon name="paymentCard" size={19} color={colors.accent}/><View style={s.grow}><Copy>Other payment methods</Copy>{payment==='other'&&otherMethod?<Copy style={s.tiny}>{otherMethod}</Copy>:null}</View><Icon name="next" size={15}/>
         </Pressable>:
         <Pressable key={value} testID={'preview-purchase-payment-'+value} accessibilityRole="radio" accessibilityState={{checked:payment===value}} onPress={()=>setPayment(value)} style={s.paymentRow}><Icon name={value==='friend'?'hug':'wallet'} size={19} color={colors.accent}/><View style={s.grow}><Copy>{value==='wallet'?'Wantiss Wallet':'Ask a friend to pay'}</Copy>{value==='wallet'?<Copy style={s.tiny}>Sample payment method</Copy>:null}</View><Check selected={payment===value}/></Pressable>)}
-       <View style={s.separator}/><View style={s.sectionRow}><Copy style={s.hint}>Items before discount</Copy><Copy>{money(before)}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Sample savings</Copy><Copy style={s.accent}>−{money(discount)}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Delivery estimate</Copy><Copy>{money(Math.round(shipping.fee*100))}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Add-ons</Copy><Copy>{money(addCents(addonIds))}</Copy></View>
+       <View style={s.separator}/><View style={s.sectionRow}><Copy style={s.hint}>Delivery estimate</Copy><Copy>{money(Math.round(shipping.fee*100))}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Add-ons</Copy><Copy>{money(addCents(addonIds))}</Copy></View>
       </>:null}
      </ScrollView>
      <View style={s.footer}><Button testID="preview-purchase-continue" label={cartOnly?'Add to cart':payment==='friend'?'Ask a friend · '+money(totalCents):'Pay now · '+money(totalCents)} disabled={quoting||quantity===0||(!cartOnly&&!validDelivery)} onPress={finish}/><Copy style={s.footerNote}>{cartOnly?'Sample estimate · No stock reserved':'Preview only · No payment or order is created'}</Copy></View>
@@ -246,7 +254,7 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
    <Pressable accessibilityRole="button" accessibilityLabel="Dismiss overlay" onPress={close} style={s.childBackdrop}/>
    <KeyboardAvoidingView testID={page==='remarks'?'preview-purchase-notes-keyboard':undefined} behavior={page==='remarks'?(Platform.OS==='web'?undefined:'height'):(Platform.OS==='ios'?'padding':undefined)} pointerEvents="box-none" style={s.sheetWrap}>
    <View accessibilityViewIsModal style={[s.child,{paddingBottom:Math.max(8,insets.bottom)},page==='remarks'&&s.remarksSheet]}>
-    {header(page==='addresses'?'Delivery address':page==='editor'?'Edit address':page==='remarks'?'Note to merchant':page==='addons'?'Select products':page==='image'?'Product image':page==='methods'?'Payment methods':shareKind)}
+    {header(page==='addresses'?'Delivery address':page==='editor'?'Edit address':page==='remarks'?'Note to merchant':page==='addons'?'Select products':page==='image'?'Product image':page==='methods'?'Payment methods':page==='vouchers'?'Vouchers':shareKind)}
     {page==='addresses'?<ScrollView style={s.grow} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
       {visibleDemoAddresses(draft).map(address=><View key={address.id} style={s.addressRow}><Pressable testID={'preview-purchase-address-'+address.id} accessibilityRole="radio" accessibilityState={{checked:draft.method!=='pickup'&&draft.selectedId===address.id}} onPress={()=>{const next=selectDemoAddress(draft,address.id);setDraft(next);onDelivery(next);setQuoting(true);setPage('main');}} style={[s.inline,s.grow]}><Check selected={draft.method!=='pickup'&&draft.selectedId===address.id}/><View style={s.grow}><Copy>{address.name} · {address.region}</Copy><Copy style={s.hint}>{address.line}</Copy>{draft.defaultId===address.id?<Copy style={s.tiny}>Default</Copy>:null}</View></Pressable><Pressable accessibilityRole="button" accessibilityLabel={'Edit address for '+address.name} onPress={()=>{setEdited({...address});setMakeDefault(draft.defaultId===address.id);setPage('editor');}} style={s.iconButton}><Icon name="edit" size={17}/></Pressable></View>)}
       <Pressable testID="preview-purchase-add-address" accessibilityRole="button" onPress={()=>{setEdited({id:'preview-new-'+(draft.addresses.length+1),name:'',region:'',line:'',contact:'',source:'saved',features:['general']});setMakeDefault(false);setPage('editor');}} style={s.row}><Icon name="plus" color={colors.accent}/><Copy style={s.accent}>Add address</Copy></Pressable>
@@ -264,7 +272,8 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
     </>:null}
     {page==='addons'?<><View style={s.tabs}>{(['selected','recommended'] as const).map(tab=><Pressable key={tab} accessibilityRole="tab" accessibilityState={{selected:addonTab===tab}} onPress={()=>setAddonTab(tab)} style={[s.tab,addonTab===tab&&s.selected]}><Copy style={addonTab===tab?s.accent:undefined}>{tab==='selected'?'Selected products':'Recommended'}</Copy></Pressable>)}</View><ScrollView style={s.grow} contentContainerStyle={s.body}>{loading?<ActivityIndicator color={colors.accent} style={{marginTop:50}}/>:recommendations.filter(row=>addonTab==='recommended'||addonDraft.includes(row.product.id)).map(row=>addonRow(row,addonDraft,()=>setAddonDraft(previous=>toggleAddon(previous,row.product.id))))}{!loading&&addonTab==='selected'&&!addonDraft.length?<Copy style={s.hint}>No add-ons selected</Copy>:null}</ScrollView><View style={s.footer}><Button testID="preview-purchase-addons-confirm" label={'Confirm ('+addonDraft.length+'/'+ADDON_LIMIT+') · '+money(addCents(addonDraft))} onPress={()=>{setAddonIds([...addonDraft]);setQuoting(true);setPage('main');}}/></View></>:null}
     {page==='image'?<View style={s.grow}><PreviewImage source={optionImage(imageIndex)} contentFit="contain" style={s.fullImage}/></View>:null}
-    {page==='methods'?<View style={s.body}>{['Credit or debit card','Other eligible methods'].map(label=><Pressable key={label} accessibilityRole="button" onPress={()=>{setOtherMethod(label);setPayment('other');setPage('main');}} style={s.row}><Copy>{label}</Copy><View style={s.grow}/><Icon name="next"/></Pressable>)}<Copy style={s.hint}>Illustrative choices. No provider is connected.</Copy></View>:null}
+    {page==='vouchers'?<><ScrollView style={s.grow} contentContainerStyle={s.body}><VoucherChoices groups={voucherGroups} value={voucherDraft} onChange={setVoucherDraft}/></ScrollView><View style={s.footer}><Button testID="preview-purchase-vouchers-confirm" label="Confirm" onPress={()=>{onVoucherChoice(voucherDraft);setQuoting(true);setPage('main');}}/></View></>:null}
+     {page==='methods'?<View style={s.body}>{['Credit or debit card','Other eligible methods'].map(label=><Pressable key={label} accessibilityRole="button" onPress={()=>{setOtherMethod(label);setPayment('other');setPage('main');}} style={s.row}><Copy>{label}</Copy><View style={s.grow}/><Icon name="next"/></Pressable>)}<Copy style={s.hint}>Illustrative choices. No provider is connected.</Copy></View>:null}
 
     {page==='share'?<View style={s.body}><View style={s.sharePreview}><Icon name={shareKind==='Scan in person'?'qr':'share'} size={72} color={colors.muted}/><Copy>{money(totalCents)}</Copy><Copy style={s.hint}>Illustrative share surface · No real payment link</Copy></View><Button label="Done" onPress={()=>setPage('friend')}/></View>:null}
    </View></KeyboardAvoidingView>

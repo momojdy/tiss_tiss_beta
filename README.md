@@ -1011,3 +1011,8 @@ The Gatherz vendor wizard blocked Next and Save draft on the empty Event step an
 Business Space now shows the Buyer mode requirement in the browser. The paired test also verified the dual-mode round trip to the same workspace and sign-out. [Mode switch evidence](docs/production-readiness/WP02_BUSINESS_MODE_SWITCH_VERIFICATION.json)
 
 The Goodies restricted shortcut opens the buyer’s existing order history and now returns directly to Wantiss Home. Chromium verified the owned order and the foreign-account denial through isolated Auth and PostgreSQL. [Goodies history evidence](docs/production-readiness/WP02_GOODIES_HISTORY_VERIFICATION.json)
+
+
+## General shopping preview vouchers (2026-12-11)
+
+Product, variant/purchase, cart and checkout share local shop and Wantiss voucher choices and an integer-cent quote with separate discount rows. Home dock icons retain the same concepts, colors and footprint with 1.25 stroke. See the [General feature guide](docs/homepage/GENERAL_FEATURE_README.md#2026-12-11--founder-approved-voucher-and-home-dock-correction). No live redemption, backend or release.

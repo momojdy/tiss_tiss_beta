@@ -1170,12 +1170,12 @@ test('compact first viewport puts delivery and guarantees above any group offer'
   }
 });
 
-test('intro price uses the available voucher estimate without altering selected offer state or checkout', () => {
+test('intro price uses the shared voucher estimate and carries selected offers into purchase', () => {
   const pdp = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
   const model = load('previewProductDisclosureModel');
-  assert.match(pdp, /const \[discount, setDiscount\] = useState<DemoDiscount>\('none'\)/);
-  assert.match(pdp, /const showMultiOffer = discount === 'multi' && quote\.count >= 2/);
-  assert.match(pdp, /const offerQuote = showMultiOffer \? quote : disclosureQuote\(product\.price, product\.originalPrice, selection\.quantity, 'voucher'\)/);
+  assert.match(pdp, /productVoucherQuote\(product,\[selection\],voucherChoice\)/);
+  assert.match(pdp, /const showMultiOffer = quote\.quantitySaving>0/);
+  assert.match(pdp, /const offerQuote = quote\.applied>0 \? quote : productVoucherQuote/);
   assert.match(pdp, /formatPreviewPrice\(product\.price\)/);
   assert.match(pdp, /onPress=\{\(\) => setSheet\('coupon'\)\}/);
   assert.match(pdp, /soldLabel\.replace\(\/\\s\+sample picks\?\$\/i, ' sold'\)/);
@@ -2052,8 +2052,8 @@ test('full-width details, return top and loading surfaces preserve layout withou
   assert.match(primitives,/testID="preview-image-skeleton" pointerEvents="none"/);
   assert.match(sheet,/testID="preview-price-applied"/);
   assert.match(sheet,/testID="preview-price-available"/);
-  assert.match(sheet,/filter\(offer=>discount!==offer\.id\|\|offer\.locked\)/);
-  assert.match(sheet,/Offers are estimates and are not applied at checkout/);
+  assert.match(sheet,/<VoucherChoices groups=/);
+  assert.match(sheet,/Sample vouchers are carried into the purchase preview/);
   assert.match(pdp,/quote\.applied>0\?'applied':'available'/);
 });
 
@@ -2910,7 +2910,7 @@ test('WTX-TB-001 purchase sheet uses nested local overlays, draft add-ons, thin 
   assert.match(sheet,/setAddonIds\(\[\.\.\.addonDraft\]\)/);
   assert.match(sheet,/maxLength=\{200\}/);
   assert.match(sheet,/quantity:id===visual\?\.id\?1:previous\.quantity/);
-  assert.match(sheet,/previewPurchaseUnitCents\(product,value\.options\)/);
+  assert.match(sheet,/productVoucherQuote\(product,allSelections,voucherChoice\)/);
   assert.match(sheet,/PreviewChatQuickMenu/);
   assert.match(sheet,/canConfirmDemoDelivery/);
   assert.match(journey,/model\.commitConfiguredCart/);
@@ -2922,7 +2922,7 @@ test('WTX-TB-001 previously approved General surfaces remain locked at the pre-p
   // must explicitly update its corresponding baseline and decision record.
   const baseline={
     'src/screens/Main/mainHomeScreen.tsx':'186a2af181fc61dad2e026542553d05ae09789a4',
-    'src/screens/Main/home/discovery/PreviewProductDisclosureSheet.tsx':'281a77db610f32f34235d45e4294c9abc031dac2',
+    'src/screens/Main/home/discovery/PreviewProductDisclosureSheet.tsx':'0ec21bf5e6bb5a294e8f60540416537fb4ce35b6',
     'src/screens/Main/home/discovery/PreviewWalletGroupBuy.tsx':'38f8fc179c9f381f9adcd84ca2260923dfab7a84',
     'src/screens/Main/home/discovery/PreviewWishlistScreen.tsx':'0793ec86f431171b1cde3a596ebecfbe347ec9f0',
     'src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx':'f98f2c62e3ad97ca8fc4dd562fa2ec5e33f7645d',
@@ -3048,7 +3048,7 @@ test('WTX-TB-001 multi-variant purchase renders stable grouped rows and uses tho
   const sheet=fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'),'utf8');
   assert.match(sheet,/activePreviewPurchaseSelections\(selected,extraSelections,multi\)/);
   assert.match(sheet,/quantity=allSelections\.reduce\(\(sum,row\)=>sum\+row\.quantity,0\)/);
-  assert.match(sheet,/before=allSelections\.reduce\(\(sum,row\)=>sum\+unitCents\(row\)\*row\.quantity,0\)/);
+  assert.match(sheet,/before=voucherQuote\.before/);
   assert.match(sheet,/setExtraSelections\(previous=>addPreviewPurchaseSelection\(previous,product,selectedRef\.current\)\)/);
   assert.match(sheet,/key=\{key\} testID="preview-purchase-selected-variant"/);
   assert.match(sheet,/testID="preview-purchase-variant-quantity"[^>]*>× \{row\.quantity\}/);
@@ -3276,7 +3276,7 @@ test('WTX-TB-001/WTX-TB-002 cart routes, interaction surfaces and direct purchas
  assert.match(controls,/sheetFooter:\{flexShrink:0/);
  assert.doesNotMatch(screen+checkout+overlays,/Design preview|Secure checkout preview|Buyer protection preview|>Preview only|Add something extra/);
  const bytes=fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'));
- assert.equal(require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),'0579994127dd7aac385bcdecfa205bb6d85e5816');
+ assert.equal(require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),'89bf7fbbee75f29c75401ba3cb939252332ef6aa');
 });
 
 
@@ -3296,4 +3296,31 @@ test('WTX-TB-001/WTX-TB-002 cart search and comparison sources respect recording
  assert.match(compare,/return fromIds\(\[\.\.\.new Set\(recentIds\)\]\)/);
  assert.match(compare,/setSource\(tab\);setCategory\('All'\);setCategoryPicker\(false\)/);
  assert.doesNotMatch(search,/Design preview|>Preview only|>Demo only|sample products/);
+});
+
+
+test('WTX-TB-001/WTX-TB-002 shared shop and Wantiss voucher quotes reconcile exactly',()=>{
+ const v=load('previewVoucherModel'),q=load('previewCheckoutQuote'),c=load('previewCartModel');
+ const groups=[{id:'a',name:'A',subtotal:60000,quantitySaving:3000},{id:'b',name:'B',subtotal:25000,quantitySaving:1250}];
+ const choice={merchant:{a:'shop',b:'cart'},wantiss:true,quantity:true};
+ const quote=v.quoteVoucherGroups(groups,choice);
+ assert.equal(quote.merchant,6500);assert.equal(quote.quantitySaving,1250);assert.equal(quote.wantiss,5000);
+ assert.equal(quote.groups.reduce((s,g)=>s+g.wantiss,0),quote.wantiss);assert.equal(85000-quote.applied,quote.net);
+ const small=v.quoteVoucherGroups([{id:'a',name:'A',subtotal:500,quantitySaving:0}],choice);
+ assert.equal(small.net,0);assert.equal(small.wantiss,0);assert.equal(small.merchant,500);
+ const removed=v.quoteVoucherGroups(groups,v.updateVoucherChoice(choice,'a','shop'));
+ assert.equal(removed.groups[0].merchant,0);assert.equal(removed.groups[0].quantitySaving,3000);
+ const lines=c.selectedCartLines(c.cartExampleLines([]),[]);
+ const ids=q.cartVoucherGroups(lines).map(g=>g.id);
+ const full=q.cartQuote(lines,[],undefined,{}, {merchant:Object.fromEntries(ids.map(id=>[id,'shop'])),wantiss:true,quantity:true});
+ assert.equal(full.gross-full.merchantSaving-full.platformSaving-full.coupon-full.wantiss,full.net);
+ assert.equal(full.groups.reduce((s,g)=>s+g.net,0),full.net);
+ const read=name=>fs.readFileSync(path.join(directory,name),'utf8');
+ assert.match(read('PreviewProductScreen.tsx'),/preview-variant-vouchers/);
+ assert.match(read('PreviewPurchasePreparation.tsx'),/preview-purchase-vouchers-confirm/);
+ assert.match(read('PreviewCartCheckoutScreen.tsx'),/preview-checkout-vouchers/);
+ assert.match(read('PreviewCartCheckoutScreen.tsx'),/amountRow\('Wantiss voucher'/);
+ assert.match(read('HomePreviewJourney.tsx'),/voucherChoice=\{model\.voucherChoice\}/);
+ const nav=fs.readFileSync(path.join(root,'src/screens/Main/home/BottomNav.tsx'),'utf8');
+ assert.match(nav,/strokeWidth=\{1\.25\}/);assert.doesNotMatch(nav,/MaterialCommunityIcons/);
 });

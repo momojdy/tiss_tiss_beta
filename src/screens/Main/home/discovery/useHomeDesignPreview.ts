@@ -1,3 +1,4 @@
+import {emptyVoucherChoice,legacyVoucherChoice,type PreviewVoucherChoice} from './previewVoucherModel';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getPreviewProduct, PREVIEW_PRODUCTS, selectPreviewProducts } from './previewCatalog';
 import { addPreviewCartLine, changePreviewQuantity, normalizePreviewSelection, rememberPreviewQuery, togglePreviewFavorite, previewCartKey } from './previewState';
@@ -47,6 +48,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const [followedSellerIds, setFollowedSellerIds] = useState<string[]>([]);
   const [cart, setCart] = useState<PreviewCartLine[]>([]);
   const [cartWorkspace, setCartWorkspace] = useState<CartWorkspace>(emptyCartWorkspace);
+  const [voucherChoice,setVoucherChoice]=useState<PreviewVoucherChoice>(()=>({...emptyVoucherChoice(),quantity:true}));
   const [joinedGroups, setJoinedGroups] = useState<PreviewGroupJoin[]>([]);
   const [addressBook, setAddressBook] = useState(DEMO_DELIVERY);
   const [pickupSelections, setPickupSelections] = useState<Record<string, string | null>>({});
@@ -64,7 +66,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   useLayoutEffect(() => {
     if (previousScope.current === scope) return;
     previousScope.current = scope;
-    setRoutes([]); setFavorites([]); setFavoriteCollections({}); setPendingFavorite(null); setCollectionNames(['Saved finds', 'Gift ideas']); setFollowedSellerIds([]); setCart([]); setCartWorkspace(emptyCartWorkspace()); setJoinedGroups([]); joinedGroupRef.current = []; setSelections({}); setHistory([]); setRecentProductIds([]); setToast(''); setFeedFilters({});
+    setRoutes([]); setFavorites([]); setFavoriteCollections({}); setPendingFavorite(null); setCollectionNames(['Saved finds', 'Gift ideas']); setFollowedSellerIds([]); setCart([]); setCartWorkspace(emptyCartWorkspace()); setVoucherChoice({...emptyVoucherChoice(),quantity:true}); setJoinedGroups([]); joinedGroupRef.current = []; setSelections({}); setHistory([]); setRecentProductIds([]); setToast(''); setFeedFilters({});
     setAddressBook(DEMO_DELIVERY); setPickupSelections({}); setDeliveryConfirmed(false);
     if(!dispatch)setChatSession(createPreviewChatSession());
     setWishSession(createWishSession());
@@ -220,7 +222,10 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   }, []);
   const buy = useCallback((id: string, selection: PreviewSelection, appliedOffer: PreviewAppliedOffer = 'none') => {
     const product = getPreviewProduct(id);
-    if (product) push({ type: 'purchase', productId: id, selection: normalizePreviewSelection(product, {...selection, quantity:1}), intent: 'buy', appliedOffer });
+    if (product) {
+      if(appliedOffer!=='none')setVoucherChoice(previous=>{const legacy=legacyVoucherChoice(product.sellerId,appliedOffer);return {...previous,quantity:legacy.quantity,merchant:{...previous.merchant,[product.sellerId]:legacy.merchant[product.sellerId]??'none'}};});
+      push({ type: 'purchase', productId: id, selection: normalizePreviewSelection(product, {...selection, quantity:1}), intent: 'buy', appliedOffer });
+    }
   }, [push]);
   const confirmPurchase = useCallback((id: string, selected: PreviewSelection) => {
     const product = getPreviewProduct(id);
@@ -283,7 +288,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     },
     previewCommitmentsUsdCents: joinedGroups.reduce((sum, join) => sum + join.requiredUsdCents, 0), previewJoinGroup, history, recentProductIds, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
     openProduct, openGroupProduct, discover, compareOffers, openShop, openShopProducts, openShopImpression, search, searchResults, category, openLive, openCart, openChat, openShopChat, story, toggleFavorite, toggleFollow, select, add, buy,
-    cartWorkspace, updateCartWorkspace, loadCartExamples, editCartLine, removeCartLines, moveCartToSaved, moveCartItem, openCartSearch, cartAddress:chooseDemoDelivery(addressBook), updateCartAddress, finishCartCheckout,
+    cartWorkspace, updateCartWorkspace, voucherChoice, setVoucherChoice, loadCartExamples, editCartLine, removeCartLines, moveCartToSaved, moveCartItem, openCartSearch, cartAddress:chooseDemoDelivery(addressBook), updateCartAddress, finishCartCheckout,
     configureCart, rememberCartDraft, commitConfiguredCart, confirmPurchase, checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),
     selectionFor: (id: string, routeKey?: string) => {
       const route = routes.find(item => item.key === routeKey && item.type === 'product');
