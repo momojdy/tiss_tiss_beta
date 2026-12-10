@@ -6,6 +6,7 @@ const { chromium } = require('playwright');
 const serveCensusExport = require('./serve-census-export.cjs');
 const verifyBusinessInbox = require('./business-space-local-inbox.cjs');
 const verifyBusinessPreferences = require('./business-space-local-preferences.cjs');
+const verifyBusinessSwitch = require('./business-space-local-switch.cjs');
 
 const appSupabaseOrigin = 'https://ycbirmgppwavorwudlrv.supabase.co';
 const membershipPath = '/rest/v1/business_members';
@@ -355,6 +356,7 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, adminRo
     });
     await verifyBusinessInbox({ actors, businesses, pg, scenario, signIn, withPage, evidence });
     await verifyBusinessPreferences({ actors, businesses, pg, scenario, signIn, withPage, evidence });
+    await verifyBusinessSwitch({ actors, businesses, pg, scenario, signIn, withPage, evidence });
   } finally {
     await browser?.close();
     server.closeAllConnections();

@@ -65,6 +65,7 @@ const navigationReceivers = /^(router|navigation|nav|model|app|A|ctx|stackNav|ro
 const gestureAndLifecycle = /^(Gesture\.(Pan|Tap|LongPress|Pinch|Rotation|Swipe|Fling|Native)|PanResponder\.create|BackHandler\.addEventListener|Linking\.(addEventListener|getInitialURL)|AppState\.addEventListener)$/;
 
 function navigationCall(name) {
+  if (name === 'app.sheet') return true;
   if (!navigates.test(name)) return false;
   if (/^(push|pop|replace)$/.test(name.split('.').at(-1))) return !name.includes('.') || navigationReceivers.test(name);
   return true;
@@ -243,7 +244,11 @@ function collect(root, repo) {
       } else if (ts.isCallExpression(node)) {
         const call = node.expression.getText(src);
         const kind = gestureAndLifecycle.test(call) ? 'gestureOrLifecycle' : navigationCall(call) ? 'navigation' : null;
-        if (kind) records.push([kind,lineOf(src,node),call,literal(node.arguments[0]) ?? null]);
+        const argument = node.arguments[0];
+        if (kind && call === 'app.sheet' && argument && ts.isConditionalExpression(argument)) {
+          const choices = [literal(argument.whenTrue), literal(argument.whenFalse)];
+          records.push([kind, lineOf(src, node), call, choices.every(Boolean) ? choices : null]);
+        } else if (kind) records.push([kind,lineOf(src,node),call,literal(argument) ?? null]);
       }
     });
     const [role,feature,classification] = classify(repo,file,jsx);
@@ -319,6 +324,16 @@ function checkRuntimeEvidence(surfaces) {
   }
 }
 
+function checkBusinessSheetTargets(surfaces, controls) {
+  const keys = new Set(surfaces.filter(row => row[3] === 'business-sheets').map(row => row[7]));
+  for (const [, , role, , , file, line, call, target] of controls) {
+    if (role !== 'business' || call !== 'app.sheet' || target === null) continue;
+    for (const key of [].concat(target)) {
+      if (!keys.has(key)) throw new Error(`The Business Space sheet target ${key} at ${file}:${line} is missing from SheetHost.`);
+    }
+  }
+}
+
 const c = collect(consumer,'consumer');
 const a = collect(admin,'admin');
 const surfaces = [...c.surfaces, ...a.surfaces];
@@ -331,5 +346,8 @@ output('INTERACTION_INVENTORY.json',{...meta,
   acceptance:'NOT_AUDITED'},[...c.controls,...a.controls]);
 output('SOURCE_SURFACE_CLASSIFICATION.json',{...meta,
   columns:['repo','file','role','feature','classification','staticEntryTrace']},[...c.paths.map(x=>['consumer',...x]),...a.paths.map(x=>['admin',...x])]);
-if (checking) checkRuntimeEvidence(surfaces);
+if (checking) {
+  checkRuntimeEvidence(surfaces);
+  checkBusinessSheetTargets(surfaces, c.controls);
+}
 console.log(JSON.stringify(summary,null,2));

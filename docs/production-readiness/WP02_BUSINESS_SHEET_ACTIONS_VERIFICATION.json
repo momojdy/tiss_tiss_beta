@@ -1,0 +1,52 @@
+{
+  "classification": "PASS",
+  "consumerBase": "ca3da02b",
+  "observedAt": "2026-12-10T11:59:49.050Z",
+  "productionContacted": false,
+  "environment": "Actual Consumer Chromium export using isolated Supabase Auth and PostgreSQL 17.6.",
+  "viewport": "390×852",
+  "scenariosPassed": 17,
+  "scenarios": [
+    {
+      "name": "Business Space Language and Security sheets return to Profile without changing the password",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Space switches between owned workspaces and cancels Add business without creating a record",
+      "classification": "PASS"
+    }
+  ],
+  "cases": [
+    {
+      "name": "business-profile-language-and-security",
+      "language": "Français",
+      "mismatchBlocked": true,
+      "passwordUpdates": 0,
+      "returnTarget": "Profile"
+    },
+    {
+      "name": "business-switch-owned-workspaces",
+      "ownedWorkspaces": 2,
+      "unrelatedExcluded": true,
+      "listingReadsScoped": true,
+      "cancelCreationCalls": 0
+    }
+  ],
+  "verified": [
+    "The Switch business sheet contains the two workspaces owned by the signed-in account and excludes the unrelated business.",
+    "Each workspace selection restores its own listing, and the unrelated listing is invisible under RLS.",
+    "Add business disables the empty form. Closing it restores the original workspace and creates zero records.",
+    "Selecting Français restores Profile and retains the chosen language during the Security and privacy return.",
+    "The password sheet rejects mismatched entries, closes to Security and privacy, and produces no Auth password update."
+  ],
+  "screenshots": {
+    "business-profile-selected-language.png": "607768c67e3176349b51d151caf3681397e494936d64456af919ad3a1d19b2cd",
+    "business-profile-password-mismatch.png": "ed1cf2392a652b035c024d2f4aee107f63c15c55e92db848fe0da114a4ef114c",
+    "business-switch-owned-memberships.png": "f923579f46accf53102aa0d076e1056450c26b2f696e989518f4b5546a205265",
+    "business-switch-second-listing.png": "6ed5587511b824dc5fbded0d9815ba7408a6786f3329cacb984d163136e02ff2",
+    "business-switch-original-listing.png": "b93409ddd17fd709b2ac1533a82ef395723cd525d941218dd76172d6de91b90b",
+    "business-switch-add-disabled.png": "6866ff3f100307dccaba047ab9f67090dd90c68e746e8e49737454db714969fe"
+  },
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-sheet-actions.json",
+  "reportSha256": "69d2e8f0919e68c0b0c804326988488f0f448f99a4364aee0385a9a97d312ded"
+}

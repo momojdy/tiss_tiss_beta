@@ -30,6 +30,12 @@ The source census records 22 stack keys, five dock controls and 13 sheets. A doc
 | `password` | Security and privacy Change password row. Close returns to Security and privacy. |
 | `mfa` | Security and privacy Two-step verification row. Close returns to Security and privacy. |
 
+### Workspace switch and Profile returns
+
+Chromium signed in as one owner with two workspaces. The switcher showed both memberships and excluded the unrelated business. Each workspace showed its own private listing after selection. Opening Add business and closing the empty disabled form made zero creation calls. [Switch evidence](../WP02_BUSINESS_SHEET_ACTIONS_VERIFICATION.json)
+
+Selecting Français returned to Profile and kept the chosen language through Security and privacy. The Change password sheet showed its mismatch validation and kept Update password disabled. Closing the sheet and then going Back returned to Profile without an Auth write. [Profile evidence](../WP02_BUSINESS_SHEET_ACTIONS_VERIFICATION.json)
+
 The existing control tests execute the actual dispatcher for every registered key and reject missing and inherited keys. The Goodies API harness checks server-side customer, merchant, staff, and courier scope using real local Auth and PostgreSQL.
 
 At `23c98c9c`, the exported workspace triggered `create_business` before the authenticated membership response. The first gate fix required a membership result before showing setup. The approved onboarding now removes automatic creation from the client. Membership failure presents Retry, and an empty successful response opens the application. [Runtime reconciliation](../RUNTIME_RECONCILIATION.json)

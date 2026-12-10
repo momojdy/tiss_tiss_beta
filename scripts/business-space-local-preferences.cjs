@@ -46,6 +46,35 @@ async function verifyBusinessPreferences({ actors, businesses, pg, scenario, sig
     });
     evidence.cases.push({ name: 'business-profile-alert-preference', reloadVerified: true, preservedKeys: ['orders', 'wallet'], emailDisabled: true });
   });
+
+  await scenario('Business Space Language and Security sheets return to Profile without changing the password', () =>
+    withPage({}, async ui => {
+      await openProfile(ui);
+      await ui.text('Language').tap();
+      await ui.text('Français').tap();
+      await ui.text('Profile').waitFor();
+      await ui.text('Français').waitFor();
+      await ui.screenshot('business-profile-selected-language');
+
+      await ui.text('Security and privacy').tap();
+      await ui.text('Change password').tap();
+      await ui.button('Update password').waitFor();
+      assert.equal(await ui.button('Update password').isDisabled(), true);
+      const passwordInput = label => ui.text(label).locator('xpath=..').locator('input[type="password"]');
+      await passwordInput('New password').fill('Synthetic-password-first');
+      await passwordInput('Confirm new password').fill('Synthetic-password-second');
+      await ui.text('Passwords do not match').waitFor();
+      assert.equal(await ui.button('Update password').isDisabled(), true);
+      await ui.screenshot('business-profile-password-mismatch');
+      await ui.label('Close').tap();
+      await ui.button('Update password').waitFor({ state: 'hidden' });
+      await ui.text('Security and privacy').waitFor();
+      await ui.text('Back').tap();
+      await ui.text('Profile').waitFor();
+      await ui.text('Français').waitFor();
+      assert.ok(!ui.requests.some(row => row.path === '/auth/v1/user' && ['PUT', 'PATCH'].includes(row.method)));
+      evidence.cases.push({ name: 'business-profile-language-and-security', language: 'Français', mismatchBlocked: true, passwordUpdates: 0, returnTarget: 'Profile' });
+    }));
 }
 
 module.exports = verifyBusinessPreferences;

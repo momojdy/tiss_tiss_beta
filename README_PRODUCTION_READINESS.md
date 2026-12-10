@@ -109,3 +109,5 @@ The 35-check Admin run verified Goodies Hub aliases into Product review, Content
 The paired Business Space run passed 12 checks. The product-review notification opened the exact workspace product, marked the notice read and returned to Notifications. Foreign-workspace and foreign-recipient notices stayed hidden. [Business product notice](docs/production-readiness/WP02_BUSINESS_PRODUCT_NOTICE_VERIFICATION.json)
 
 The Business Space census records all 13 sheet keys. The inbox run passed 15 isolated checks, including scoped conversation reads, return to Messages and persistent in-app alerts. [Inbox evidence](docs/production-readiness/WP02_BUSINESS_INBOX_VERIFICATION.json) · [Registered sheets](docs/production-readiness/screens/WTX-APP-MODE-V-3daefcbc0d32.md#registered-sheets)
+
+The next Business Space run passed 17 checks. The workspace switch restored the correct private listing, and Profile recovered from Language and Security with the chosen language. [Sheet actions](docs/production-readiness/WP02_BUSINESS_SHEET_ACTIONS_VERIFICATION.json)
