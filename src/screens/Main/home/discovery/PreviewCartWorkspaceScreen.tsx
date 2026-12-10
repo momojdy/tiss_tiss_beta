@@ -2,7 +2,7 @@ import {cartVoucherGroups} from './previewCheckoutQuote';
 import {cartVoucherChoice} from './previewVoucherModel';
 import {PreviewVoucherSheet} from './PreviewVoucherSheet';
 import React,{useMemo,useRef,useState} from 'react';
-import {Animated,Image,Keyboard,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
+import {Animated,Keyboard,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import {colors,PreviewImage} from './PreviewPrimitives';
@@ -16,31 +16,22 @@ import {CartDragBackdrop,CartDragHandle,usePreviewCartDrag} from './PreviewCartD
 import {chosenDemoAddress} from './previewProductDisclosureModel';
 import {initialPreviewSelection,type PreviewProduct} from './previewTypes';
 import type {HomeDesignPreviewModel} from './useHomeDesignPreview';
-import {s as homeStyle} from '../homeStyles';
-import {useHome} from '../HomeContentContext';
-import {BASE} from '../homeConstants';
+import {WantissBottomDock,type WantissDockIndicators} from '../../../../shared/ui/WantissBottomDock';
 
-type HostNavigation={onMessages?:()=>void;onMe?:()=>void};
+export type HostNavigation={onMessages?:()=>void;onMe?:()=>void;onHome?:()=>void;dockIndicators?:WantissDockIndicators};
 type Overlay={kind:'address'|'filter'|'compare'|'amount'|'cleanup'|'delete'|'share'|'groups'|'again'|'coupons'|'similar'|'variant'|'terms';key?:string;keys?:string[];merchant?:string};
 const quicks:readonly {id:CartQuick;label:string;icon:CartIconName}[]=[{id:'offers',label:'Offers',icon:'tag'},{id:'drops',label:'Price drops',icon:'down'},{id:'groups',label:'Groups',icon:'folder'},{id:'again',label:'Buy again',icon:'clock'}];
 function selectionStatus(keys:readonly string[],picked:ReadonlySet<string>){const count=keys.filter(key=>picked.has(key)).length;return {checked:keys.length>0&&count===keys.length,partial:count>0&&count<keys.length};}
 
-/** Uses the existing Home dock geometry without mounting a second live inbox subscription. */
+/** Same Home dock, with the cart checkout controls kept in their own row above it. */
 function CartDock({model,host}:{model:HomeDesignPreviewModel;host?:HostNavigation}){
- const {copy,images}=useHome();
  const insets=useSafeAreaInsets();
- const [logoFailed,setLogoFailed]=useState(false);
  const leave=(action?:()=>void)=>{model.close();action?.();};
- const buttons:readonly {label:string;icon:CartIconName;action:()=>void;active?:boolean;disabled?:boolean}[]=[
-  {label:copy.nav_showcase,icon:'television',action:()=>{model.close();model.discover();}},
-  {label:copy.nav_messages,icon:'message',action:()=>leave(host?.onMessages),disabled:!host?.onMessages},
-  {label:copy.nav_cart,icon:'cart',action:()=>{},active:true},
-  {label:copy.nav_me,icon:'smile',action:()=>leave(host?.onMe),disabled:!host?.onMe}];
- return <View style={{paddingHorizontal:14,paddingTop:5,paddingBottom:Math.max(10,insets.bottom)}}>
-  <View style={homeStyle.nav}>
-   <Pressable accessibilityRole="button" accessibilityLabel="Home" onPress={model.close} style={homeStyle.homeButton}><View style={homeStyle.homeCircle}><Image source={logoFailed?require('../../../../assets/icon.png'):{uri:images.logo_asset_key||BASE+'WantisslogoOuterless.PNG'}} onError={()=>setLogoFailed(true)} resizeMode="contain" style={homeStyle.homeLogo}/></View></Pressable>
-   {buttons.map(button=><Pressable key={button.icon} accessibilityRole="tab" accessibilityLabel={button.label} accessibilityState={{selected:!!button.active,disabled:!!button.disabled}} disabled={button.disabled} onPress={button.action} style={homeStyle.navButton}><CartIcon name={button.icon} size={25} color={button.active?colors.accent:'#9A96A3'}/><Text style={[homeStyle.navLabel,button.active&&{color:colors.accent}]}>{button.label}</Text></Pressable>)}
-  </View>
+ return <View style={{paddingTop:5,paddingBottom:18+(Platform.OS==='android'?insets.bottom:0),backgroundColor:'#F8F5F7'}}>
+  <WantissBottomDock activeTab="cart" cartCount={model.cartCount} {...host?.dockIndicators}
+   onHomePress={()=>leave(host?.onHome)} onShowcasePress={()=>{model.close();model.discover();}}
+   onMessagesPress={host?.onMessages?()=>leave(host.onMessages):undefined}
+   onMePress={host?.onMe?()=>leave(host.onMe):undefined}/>
  </View>;
 }
 

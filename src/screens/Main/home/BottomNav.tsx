@@ -1,34 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Image, Pressable, Text, View, useColorScheme } from 'react-native';
-import Svg,{Path,Circle} from 'react-native-svg';
+import { useColorScheme } from 'react-native';
+import {WantissBottomDock,type WantissDockTab} from '../../../shared/ui/WantissBottomDock';
 import { supabase } from '../../../lib/supabase';
-import { useHome } from './HomeContentContext';
-import { BASE, MAGENTA } from './homeConstants';
-import {aggregateIndicator, contrastInk, featureOrigin, originIndicator, originColors, additionalOriginColors, type Feature} from '../../../shared/featurePalette/contract';
+import { MAGENTA } from './homeConstants';
+import {aggregateIndicator, featureOrigin, originIndicator, originColors, additionalOriginColors, type Feature} from '../../../shared/featurePalette/contract';
 import {usePaletteDocument} from '../../../shared/featurePalette/useFeaturePalette';
-import {UnreadDot, useReducedMotion} from '../../../shared/featurePalette/UnreadDot';
-import { s } from './homeStyles';
+import {useReducedMotion} from '../../../shared/featurePalette/UnreadDot';
 
-const WANTISS_LOGO=BASE+'WantisslogoOuterless.PNG',NAV_MUTED='#9A96A3';
-
-/** Preserve the same icon concepts, footprint and color; thin rounded Wantiss stroke. */
-function HomeNavIcon({name}:{name:'television-play'|'message-text-outline'|'cart-outline'|'emoticon-happy-outline'}){
- return <Svg width={25} height={25} viewBox="0 0 24 24" fill="none" stroke={NAV_MUTED} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-  {name==='television-play'?<Path d="M3 5h18v14H3zM8 2l4 3 4-3M10 9l5 3-5 3z"/>:name==='message-text-outline'?<Path d="M3 4h18v13H9l-6 4zM7 9h10M7 12h8"/>:name==='cart-outline'?<><Path d="M2 4h3l3 12h12l2-9H6"/><Circle cx={9} cy={20} r={1.25}/><Circle cx={19} cy={20} r={1.25}/></>:<><Circle cx={12} cy={12} r={9.5}/><Circle cx={8.5} cy={9} r={.65} fill={NAV_MUTED} stroke="none"/><Circle cx={15.5} cy={9} r={.65} fill={NAV_MUTED} stroke="none"/><Path d="M7 13h10a5 5 0 0 1-10 0z"/></>}
- </Svg>;
-}
-
-function NavLabel({children,style}:{children:string;style?:object}){return <Text style={[s.navLabel,style]}>{children}
-    </Text>}
-
-function MessageBadge({count,color}:{count:number;color?:string}){if(count<=0)return null;
-  const label=count>99?'99+':String(count);
-  return <View style={[s.messageBadge,color?{backgroundColor:color}:null]}>
-    <Text style={[s.messageBadgeText,color?{color:contrastInk(color)}:null]}>{label}
-    </Text>
-    </View>}
-
-export function BottomNav({onHomePress,onMePress,onMessagesPress,onShowcasePress,onCartPress,previewCartCount=0}:{onHomePress?:()=>void;onMePress?:()=>void;onMessagesPress?:()=>void;onShowcasePress?:()=>void;onCartPress?:()=>void;previewCartCount?:number}){const{copy:h,images:im}=useHome();
+export function BottomNav({onHomePress,onMePress,onMessagesPress,onShowcasePress,onCartPress,previewCartCount=0,activeTab='home'}:{onHomePress?:()=>void;onMePress?:()=>void;onMessagesPress?:()=>void;onShowcasePress?:()=>void;onCartPress?:()=>void;previewCartCount?:number;activeTab?:WantissDockTab}){
   const [messages,setMessages]=useState<{count:number;origins:(Feature|undefined)[]}>({count:0,origins:[]});
   const [notices,setNotices]=useState<(Feature|undefined)[]>([]);
   const [noticeIndex,setNoticeIndex]=useState(0);
@@ -104,38 +83,5 @@ export function BottomNav({onHomePress,onMePress,onMessagesPress,onShowcasePress
   const notice=notices[reducedMotion?0:noticeIndex%notices.length];
   const notificationColor=originIndicator(palette,notice,mode,'unreadNotificationDot',notice?(originColors[notice]??additionalOriginColors[notice]??MAGENTA):MAGENTA);
   const messageColor=aggregateIndicator(palette,messages.origins,mode,'messageIndicator',MAGENTA);
-  return <View style={{paddingHorizontal:14}}>
-    <View style={s.nav}>
-    <Pressable testID="home-dock-home" accessibilityRole="button" accessibilityLabel="Home" onPress={onHomePress} style={s.homeButton}>
-    <View style={s.homeCircle}>
-    <Image source={{uri:im.logo_asset_key||WANTISS_LOGO}} style={s.homeLogo} resizeMode="contain"/>
-    </View>
-    </Pressable>
-    <Pressable accessibilityRole="button" accessibilityLabel={h.nav_showcase} onPress={onShowcasePress} style={s.navButton}>
-    <HomeNavIcon name="television-play"/>
-    <NavLabel>{h.nav_showcase}
-    </NavLabel>
-    </Pressable>
-    <Pressable onPress={onMessagesPress} style={s.navButton}>
-    <View style={s.messageIconWrap}>
-    <HomeNavIcon name="message-text-outline"/>
-    <MessageBadge count={messages.count} color={messageColor}/>{notices.length>0&&<UnreadDot style={s.notificationDot} color={notificationColor} blink label="Unread notifications"/>}
-    </View>
-    <NavLabel>{h.nav_messages}
-    </NavLabel>
-    </Pressable>
-    <Pressable accessibilityRole="button" accessibilityLabel={h.nav_cart} onPress={onCartPress} style={s.navButton}>
-    {previewCartCount>0?<View style={s.messageIconWrap}>
-    <HomeNavIcon name="cart-outline"/>
-    <MessageBadge count={previewCartCount}/>
-    </View>:<HomeNavIcon name="cart-outline"/>}
-    <NavLabel>{h.nav_cart}
-    </NavLabel>
-    </Pressable>
-    <Pressable onPress={onMePress} style={s.navButton}>
-    <HomeNavIcon name="emoticon-happy-outline"/>
-    <NavLabel>{h.nav_me}
-    </NavLabel>
-    </Pressable>
-    </View>
-    </View>}
+  return <WantissBottomDock activeTab={activeTab} onHomePress={onHomePress} onMePress={onMePress} onMessagesPress={onMessagesPress} onShowcasePress={onShowcasePress} onCartPress={onCartPress} cartCount={previewCartCount} messageCount={messages.count} messageColor={messageColor} hasNotifications={notices.length>0} notificationColor={notificationColor}/>;
+}
