@@ -1,18 +1,8 @@
 {
   "package": "WTX-TB-003",
   "baselineCommit": "e5273c255a37553fbbe88ac2dcd830eb25dd7982",
-  "rule": "Previously approved files are pinned byte-for-byte except the five explicit preview integrations. Runtime hotfix restores HomePreviewJourney to its original baseline, and authorizes suspending HomeChannelScrollView without changing its ordinary layout. Future changes require a reviewed decision and exact fingerprints.",
+  "rule": "Previously approved files are pinned byte-for-byte except the four explicitly authorized integrations. Founder correction restores the original tab and dock source, consolidates the design preview into Favs, and replaces the shop catalogue position counter with the approved Top visual. Future changes require a documented founder decision and exact reviewed hashes.",
   "authorizedIntegration": [
-    {
-      "path": "src/screens/Main/home/BottomNav.tsx",
-      "before": "bfdaf23851a53f2683601f2810140c4ffa58b922",
-      "after": "61b32c6c11080c74812ac555797a79d24c80d4ff"
-    },
-    {
-      "path": "src/screens/Main/home/MainTabSelector.tsx",
-      "before": "03d321c5424445b773bc20fdf9f3a6a8082b0f57",
-      "after": "52e89d5af92a2e199de905b5446eecf890c03e7c"
-    },
     {
       "path": "src/screens/Main/home/discovery/useHomeDesignPreview.ts",
       "before": "44567277feb6e9ea5de5cced790e0ff800e79439",
@@ -21,12 +11,17 @@
     {
       "path": "src/screens/Main/mainHomeScreen.tsx",
       "before": "9f83ded647da31639b62c5b3e915b07dac28bbe1",
-      "after": "8f8e1131a41ab7bf129f954981bdde6795906c35"
+      "after": "d663764a48f7b1d08c933acdc4fd0b9e15ccf57c"
     },
     {
       "path": "src/lib/HomeChannelScrollView.tsx",
       "before": "546e887fbc6a9465c035cd63c07e9043f70e3459",
       "after": "45577aedf3d805adbea97c2ff41375ea6781d980"
+    },
+    {
+      "path": "src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx",
+      "before": "f98f2c62e3ad97ca8fc4dd562fa2ec5e33f7645d",
+      "after": "11719d359e0bd1d56fb5f9c38e90c5afcb703bcf"
     }
   ],
   "protected": {
@@ -58,7 +53,7 @@
     "src/lib/useHomeContent.ts": "3a007fa905d5cce7ef3986e3d4451e71d38f1c3d",
     "src/lib/useHomeSloganStyle.ts": "d85f2f867a326a6e17951c7ceadc5d0b6de254ca",
     "src/lib/wantissHomeContent.ts": "62fed7f8f424ce9ddaf0ffbd665149ba9f4492af",
-    "src/screens/Main/home/BottomNav.tsx": "61b32c6c11080c74812ac555797a79d24c80d4ff",
+    "src/screens/Main/home/BottomNav.tsx": "bfdaf23851a53f2683601f2810140c4ffa58b922",
     "src/screens/Main/home/ConnectedMarketEntry.tsx": "bfb0d51d1c9fe2c24e271ed9e33fdee33cc38833",
     "src/screens/Main/home/CyclingText.tsx": "59a3d7c7eb5766bc5d96238ed11703f9fa436a22",
     "src/screens/Main/home/HomeContentContext.ts": "a42e9f7777bd95fe8e166f2116dac8c3317bfadb",
@@ -68,7 +63,7 @@
     "src/screens/Main/home/MainDragCarousel.tsx": "181824c1a233e12b4cd3cb1756d88fc31735c550",
     "src/screens/Main/home/MainPromoBanner.tsx": "67df1912b23f34c8ac0d1a145e2ea6328038db65",
     "src/screens/Main/home/MainPromoPopup.tsx": "d6c28e45fdf5aa767601d17d4a5aa6cf736dcf8c",
-    "src/screens/Main/home/MainTabSelector.tsx": "52e89d5af92a2e199de905b5446eecf890c03e7c",
+    "src/screens/Main/home/MainTabSelector.tsx": "03d321c5424445b773bc20fdf9f3a6a8082b0f57",
     "src/screens/Main/home/MarketCatalogue.ts": "aefeeebab9d1eaa39a8aca2afd0af219089851a5",
     "src/screens/Main/home/MarketDeviceCountry.ts": "0178f94d8b0e5e7b17af59f6ec8b2b56e65c2869",
     "src/screens/Main/home/MarketEntryNotice.tsx": "7b224277fd374391fab81219feef77fc7d3ba20d",
@@ -108,7 +103,7 @@
     "src/screens/Main/home/discovery/PreviewShopMessageSettings.tsx": "39b9ee85d0f5917a1360a9b6e30bcd87e9a51907",
     "src/screens/Main/home/discovery/PreviewShopMessagingContext.ts": "3738a027b3890186187ef465b38134db5010725f",
     "src/screens/Main/home/discovery/PreviewStorefrontOverlays.tsx": "c3ca0fdf9e3f8ea1b8d28e99a6ac6ce24569124c",
-    "src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx": "f98f2c62e3ad97ca8fc4dd562fa2ec5e33f7645d",
+    "src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx": "11719d359e0bd1d56fb5f9c38e90c5afcb703bcf",
     "src/screens/Main/home/discovery/PreviewVoucherSheet.tsx": "b24d3a726cab6c1e6d776ec9bc69c870bafef4e3",
     "src/screens/Main/home/discovery/PreviewWalletGroupBuy.tsx": "38f8fc179c9f381f9adcd84ca2260923dfab7a84",
     "src/screens/Main/home/discovery/PreviewWishlistScreen.tsx": "0793ec86f431171b1cde3a596ebecfbe347ec9f0",
@@ -132,6 +127,6 @@
     "src/screens/Main/home/homeConstants.ts": "7e903b613f1880c93446c4094d854f8caaba62c2",
     "src/screens/Main/home/homeStyles.ts": "f407c48fe53cd9989c00a7be353ace3d1dff2782",
     "src/screens/Main/home/useLoginShoppingMarket.ts": "d71948cb1a36cb31a4519c98f0ef0407f8d30979",
-    "src/screens/Main/mainHomeScreen.tsx": "8f8e1131a41ab7bf129f954981bdde6795906c35"
+    "src/screens/Main/mainHomeScreen.tsx": "d663764a48f7b1d08c933acdc4fd0b9e15ccf57c"
   }
 }

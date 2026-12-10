@@ -4,8 +4,8 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const root=path.resolve(__dirname,'..'),directory=path.join(root,'src/screens/Main/home/discovery');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_PROTECTED_SURFACES.json'),'utf8'));
 function gitBlob(file){const bytes=fs.readFileSync(path.join(root,file));return crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');}
-test('WTX-TB-003 freezes existing approved Home source, with five exact authorized entry integrations',()=>{
- assert.equal(manifest.authorizedIntegration.length,5);
+test('WTX-TB-003 freezes existing approved Home source, with four exact authorized integrations',()=>{
+ assert.equal(manifest.authorizedIntegration.length,4);
  assert.ok(Object.keys(manifest.protected).length>=100);
  for(const [file,hash] of Object.entries(manifest.protected))assert.equal(gitBlob(file),hash,'Protected surface changed: '+file);
  for(const entry of manifest.authorizedIntegration){assert.notEqual(entry.before,entry.after);assert.equal(manifest.protected[entry.path],entry.after);}
@@ -110,10 +110,11 @@ test('WTX-TB-003 actual creator and shop menu layouts expose distinct controls a
 });
 test('WTX-TB-003 actual feed callbacks retain post identity, route to existing shop products and update filter state',()=>{
  slots=[];cursor=0;const calls=[];let followed=[...sellers];
- const model={get followedSellerIds(){return followed;},recentProductIds:[],setSellerFollowing:(id,value)=>{followed=value?[...new Set([...followed,id])]:followed.filter(x=>x!==id);},openShopProducts:id=>calls.push(['shop',id]),openProduct:id=>calls.push(['product',id]),openLive:id=>calls.push(['live',id])};
+ const model={get followedSellerIds(){return followed;},recentProductIds:[],setSellerFollowing:(id,value)=>{followed=value?[...new Set([...followed,id])]:followed.filter(x=>x!==id);},openShopProducts:id=>calls.push(['shop',id]),openProduct:id=>calls.push(['product',id]),openLive:id=>calls.push(['live',id]),openSavedProducts:()=>calls.push(['saved'])};
  const render=()=>{cursor=0;return feed.PreviewFollowingFeed({model,active:true,onDepthChange:()=>{},onExitPreview:()=>{}},null);};
  const posts=view=>{const list=byId(view,'following-vertical-feed');assert.equal(list.type,'FlatList');assert.equal(list.props.initialNumToRender,2);assert.equal(list.props.maxToRenderPerBatch,2);assert.equal(list.props.windowSize,5);return list.props.data.map((item,index)=>list.props.renderItem({item,index}));};
  let view=render();assert.ok(byId(view,'following-shop-rail'));assert.ok(byId(view,'following-filter-rail'));assert.equal(posts(view).length,15);
+ byId(view,'following-saved-products').props.onPress();assert.deepEqual(calls.pop(),['saved']);
  const post=posts(view)[0];assert.equal(post.props.post.id,first.id);
  post.props.onFollow();view=render();assert.equal(posts(view)[0].props.following,true);
  post.props.onProduct(first.productIds[0]);assert.deepEqual(calls.pop(),['product',first.productIds[0]]);
@@ -127,10 +128,12 @@ test('WTX-TB-003 actual feed callbacks retain post identity, route to existing s
 test('WTX-TB-003 preview-only integration retains real channels, one vertical body, existing shop journey and no network or payment dependency',()=>{
  const read=p=>fs.readFileSync(path.join(root,p),'utf8'),base='src/screens/Main/home/discovery/';
  const home=read('src/screens/Main/mainHomeScreen.tsx'),tabs=read('src/screens/Main/home/MainTabSelector.tsx'),nav=read('src/screens/Main/home/BottomNav.tsx'),journey=read(base+'HomePreviewJourney.tsx');
- assert.match(home,/onFollowingPress=\{preview.enabled\?openFollowing:undefined\}/);
+ assert.match(home,/const followingActive=preview.enabled&&channel==='favs'/);
  assert.match(home,/followingMounted\?<View key=\{followingScope\}/);assert.match(home,/suspended=\{followingActive\}/);assert.match(home,/display:followingActive\?'flex':'none'/);
- assert.match(home,/onHomePress=\{followingActive\?/);assert.match(nav,/following-home-dock/);
- assert.match(tabs,/home-channel-following/);
+ assert.match(home,/followingActive&&followingDeep\?<PreviewReturnTopButton testID="following-return-top"/);
+ assert.doesNotMatch(nav,/FollowingHomeGlyph|homeReturnToTop|following-home-dock/);
+ assert.doesNotMatch(tabs,/home-channel-following|onFollowingPress/);
+ assert.match(tabs,/visibleHomeChannels\(h.channel_order\)/);
  assert.doesNotMatch(journey,/FollowingJourneyModal|followingEntry/);assert.match(journey,/presentationStyle="fullScreen"/);
  assert.match(journey,/initialPane=\{route.shopPane\}/);
  assert.doesNotMatch(read('src/lib/homeChannelSelection.ts'),/following-preview/);
@@ -149,4 +152,16 @@ test('WTX-TB-003 hotfix rejects unsupported React Native absolute-fill property 
  assert.equal(gitBlob(base+'HomePreviewJourney.tsx'),'9daf115fabeddde96f22f05aab44fcd3bd088e6e');
  const body=fs.readFileSync(path.join(root,'src/lib/HomeChannelScrollView.tsx'),'utf8');assert.match(body,/if\(suspended\)return null;/);
  const src=fs.readFileSync(path.join(root,base+'PreviewFollowingPost.tsx'),'utf8');assert.match(src,/width:portraitWidth,height:portraitHeight/);
+});
+
+
+test('WTX-TB-003 founder correction shares the existing product Top appearance and preserves the original dock and tabs',()=>{
+ const base='src/screens/Main/home/discovery/';
+ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+ const component=load('PreviewReturnTopButton').PreviewReturnTopButton;
+ let pressed=0;const view=component({testID:'top-check',bottom:101,onPress:()=>pressed++});
+ assert.equal(view.props.accessibilityLabel,'Return to top');assert.equal(view.props.style[0].width,42);assert.equal(view.props.style[0].height,44);assert.equal(view.props.style[0].borderRadius,9);
+ assert.ok(nodes(view).some(node=>node.type==='Text'&&node.children.includes('Top')));view.props.onPress();assert.equal(pressed,1);
+ const store=read(base+'PreviewStorefrontScreen.tsx');assert.match(store,/testID="preview-store-return-top" bottom=\{dockClearance\+49\} right=\{9\} onPress=\{resetCatalog\}/);assert.doesNotMatch(store,/preview-store-position|setPosition\(|positionLine/);
+ assert.equal(gitBlob('src/screens/Main/home/BottomNav.tsx'),'bfdaf23851a53f2683601f2810140c4ffa58b922');assert.equal(gitBlob('src/screens/Main/home/MainTabSelector.tsx'),'03d321c5424445b773bc20fdf9f3a6a8082b0f57');
 });

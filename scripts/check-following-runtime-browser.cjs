@@ -25,16 +25,17 @@ const report={scope:'isolated original Home composition and actual Following / s
    await body.evaluate(el=>{el.scrollTop=350;});await page.waitForTimeout(250);const homeOffset=await body.evaluate(el=>el.scrollTop);
    assert.ok(homeOffset>100,'original Home scroll body is usable');
    for(let cycle=0;cycle<3;cycle++){
-    await id('home-channel-following').tap();await following.waitFor({timeout:15000});await body.waitFor({state:'detached'});
+    assert.equal(await id('home-channel-following').count(),0);await id('home-channel-favs').tap();await following.waitFor({timeout:15000});await body.waitFor({state:'detached'});
     const rect=await following.boundingBox();assert.ok(rect.width>=width-5&&rect.height>300,'Following must have a usable viewport');
     const photoCount=await pictures('following-post-corner');assert.ok(photoCount>0);
     await id('following-more-corner').tap();await id('following-actions-creator').waitFor();await id('following-actions-creator-close').tap();await id('following-actions-creator').waitFor({state:'detached'});
     if(cycle===0){
      await page.screenshot({path:path.join(out,'following-'+width+'.png')});
      await page.locator('[data-testid^="following-rail-shop-"]').first().tap();await id('preview-storefront-screen').waitFor({timeout:15000});
+     await id('preview-store-catalog').evaluate(el=>{el.scrollTop=500;});await id('preview-store-return-top').waitFor();assert.equal(await id('preview-store-return-top').innerText(),'Top');assert.equal(await id('preview-store-position').count(),0);await id('preview-store-return-top').tap();await page.waitForFunction(()=>document.querySelector('[data-testid="preview-store-catalog"]')?.scrollTop<10);
      await id('preview-store-tab-categories').tap();await id('preview-store-categories').waitFor();await id('preview-store-back').tap();await id('preview-storefront-screen').waitFor({state:'detached'});await following.waitFor();
      await following.evaluate(el=>{el.scrollTop=500;});await page.waitForTimeout(300);assert.ok(await following.evaluate(el=>el.scrollTop)>100);
-     await id('fixture-home-dock').tap();await page.waitForFunction(()=>document.querySelector('[data-testid="following-vertical-feed"]')?.scrollTop<10);
+     await id('following-return-top').tap();await page.waitForFunction(()=>document.querySelector('[data-testid="following-vertical-feed"]')?.scrollTop<10);
     }
     await id('home-channel-forYou').tap();await body.waitFor({timeout:15000});await following.waitFor({state:'hidden'});
     const restored=await pictures('home-preview-feed');assert.ok(restored>0);

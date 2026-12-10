@@ -43,15 +43,14 @@ function fingerprint(source) {
 for (const [file, hash] of Object.entries(expected)) {
   test('Phase 0.8 preserved extraction: ' + file, () => {
     let source=fs.readFileSync(path.join(root,file),'utf8');
-    // WTX-TB-003 explicitly authorizes three preview-only Home shell entry
-    // changes. Require exact reviewed replacement blob hashes (not a broad
-    // exemption); all other original extraction checks remain unchanged.
+    // WTX-TB-003 pins the reviewed Home shell files, including the original
+    // restored tab and dock. All other extraction checks remain unchanged.
     if(['src/screens/Main/mainHomeScreen.tsx','src/screens/Main/home/MainTabSelector.tsx','src/screens/Main/home/BottomNav.tsx'].includes(file)){
       const manifest=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_PROTECTED_SURFACES.json'),'utf8'));
-      const approved=manifest.authorizedIntegration.find(entry=>entry.path===file);
+      const approved=manifest.protected[file];
       assert.ok(approved);
       const bytes=fs.readFileSync(path.join(root,file));
-      assert.equal(require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),approved.after);
+      assert.equal(require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),approved);
       if(file.endsWith('BottomNav.tsx')){
         assert.match(source,/<Svg width=\{25\} height=\{25\} viewBox="0 0 24 24" fill="none" stroke=\{NAV_MUTED\} strokeWidth=\{1\.25\}/);
         assert.deepEqual([...source.matchAll(/<HomeNavIcon name="([^"]+)"\/>/g)].map(match=>match[1]),['television-play','message-text-outline','cart-outline','cart-outline','emoticon-happy-outline']);

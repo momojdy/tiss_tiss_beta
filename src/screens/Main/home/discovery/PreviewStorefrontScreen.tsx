@@ -5,13 +5,14 @@ import { Feather } from '@expo/vector-icons';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, PreviewEmpty, PreviewImage } from './PreviewPrimitives';
+import {PreviewReturnTopButton} from './PreviewReturnTopButton';
 import { selectPreviewProducts, selectPreviewStoreProducts } from './previewCatalog';
 import {previewShopCredibility} from './previewProductEnrichment';
 import {PreviewStoreQuickOptions,PreviewStoreUtilitySheet,PreviewStoreState,type StoreUtility,type StoreViewState} from './PreviewStorefrontOverlays';
 import { formatPreviewPrice, type PreviewSelection } from './previewTypes';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
 import { arrivalsOn, buildStoreItems, categoryAtScrollPosition, createCategoryRailController, groupStoreItems, selectArrivalDay, selectStoreItems, storeDays,
-  storeMerchandising, storeSearchHints, storeCataloguePosition, type StoreFilter, type StoreItem, type StoreSort } from './previewStorefrontModel';
+  storeMerchandising, storeSearchHints, type StoreFilter, type StoreItem, type StoreSort } from './previewStorefrontModel';
 
 type Props = {
   sellerId: string; initialPane?: 'home' | 'catalog'; favorites: readonly string[]; following: boolean; cartCount: number;
@@ -134,7 +135,6 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
   const [collection,setCollection]=useState('');
   const [hintIndex,setHintIndex]=useState(0);
   const [searchFocused,setSearchFocused]=useState(false);
-  const [position,setPosition]=useState(1);
   const blocked=menu||utility!==null||quickId!==null;
   const [notice, setNotice] = useState('');
   const [recent, setRecent] = useState<string[]>([]);
@@ -149,8 +149,6 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
   const catalog = useMemo(() => selectStoreItems(items, query, sort, filter, favorites, recent).filter(item=>!collection||item.section===collection), [items, query, sort, filter, favorites, recent, collection]);
   const catalogIds=catalog.map(item=>item.product.id);
   const catalogKey=(grid?'grid:':'list:')+catalogIds.join('|');
-  const listingOffsets=useMemo(()=>({} as Record<string,number>),[catalogKey]);
-  const measureListing=(id:string,y:number)=>{listingOffsets[id]=y;};
   useEffect(()=>{
     if(!active||blocked||searchFocused||draft||hints.length<2)return;
     const timer=setInterval(()=>setHintIndex(index=>(index+1)%hints.length),3500);
@@ -228,11 +226,6 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
       positions.current[key] = y;
       if (activePane.current === key) {
         updateChrome(y);
-        if(key==='catalog'){
-          const {layoutMeasurement,contentSize}=event.nativeEvent;
-          const next=storeCataloguePosition(catalogIds,listingOffsets,y,layoutMeasurement.height,contentSize.height);
-          setPosition(previous=>previous===next?previous:next);
-        }
       }
       return;
     }
@@ -251,7 +244,6 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
   };
   const resetCatalog = () => {
     positions.current.catalog = 0;
-    setPosition(1);
     catalogRef.current?.scrollTo({y: 0, animated: false});
     updateChrome(0);
   };
@@ -301,7 +293,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
   const empty = (title: string, message: string) => <PreviewEmpty title={title} message={message} actionLabel="View all products"
     onAction={() => {search(''); chooseFilter('all');}}/>;
   const tile = (item: StoreItem, inCategory = false) => <ShopProduct key={item.product.id} item={item} category={inCategory}
-    saved={favorites.includes(item.product.id)} onOpen={() => openProduct(item.product.id)} onSave={() => onToggleFavorite(item.product.id)} onMeasure={inCategory?undefined:measureListing}/>;
+    saved={favorites.includes(item.product.id)} onOpen={() => openProduct(item.product.id)} onSave={() => onToggleFavorite(item.product.id)}/>;
   const menuItems: {name: IconName; label: string; action: () => void}[] = [
     {name: 'message-circle', label: 'Messages', action: openMessage},
     {name: 'home', label: 'Wantiss Home', action: onExitHome},
@@ -371,7 +363,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
     <View style={s.body}>
       {renderPane('catalog', <ScrollView ref={catalogRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
         testID="preview-store-catalog" onScroll={event => move('catalog', event)} scrollEventThrottle={16} contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]}>
-        {catalog.length ? <View key={catalogKey}>{grid ? <ProductGrid items={catalog} favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite} onMeasure={measureListing}/> : catalog.map(item => tile(item))}</View> :
+        {catalog.length ? <View key={catalogKey}>{grid ? <ProductGrid items={catalog} favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite}/> : catalog.map(item => tile(item))}</View> :
           empty('No matching finds', 'Try another search or clear the shop filter.')}
       </ScrollView>)}
       {renderPane('categories', <View style={s.categoryBody} testID="preview-store-categories">
@@ -443,9 +435,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
         <View style={s.sectionTitle}><Text style={s.calendarTitle}>Shop picks</Text><Pressable onPress={() => choosePane('catalog')} accessibilityRole="button"><Text style={s.selectedText}>View all</Text></Pressable></View>
         <ProductGrid items={items} favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite}/>
       </ScrollView>)}
-      {pane==='catalog' && showCompact && catalog.length>0 && viewState==='ready' && !blocked?<Pressable testID="preview-store-position" accessibilityRole="button" accessibilityLabel={'Catalogue position '+position+' of '+catalog.length+'. Return to top'} onPress={()=>resetCatalog()} style={[s.position,{bottom:dockClearance+49}]}>
-        <Text style={s.positionText}>{Math.min(position,catalog.length)}</Text><View style={s.positionLine}/><Text style={s.positionText}>{catalog.length}</Text>
-      </Pressable>:null}
+      {active && pane==='catalog' && showCompact && catalog.length>0 && viewState==='ready' && !blocked?<PreviewReturnTopButton testID="preview-store-return-top" bottom={dockClearance+49} right={9} onPress={resetCatalog}/>:null}
       {viewState!=='ready'?<PreviewStoreState state={viewState} grid={pane==='arrivals'||grid} onRetry={()=>setViewState('ready')}/>:null}
       {viewState==='ready' && (pane === 'catalog' || pane === 'categories') && showCompact ? <Pressable accessibilityRole="button" accessibilityLabel="Open preview cart" testID="preview-store-floating-cart"
         onPress={onCart} style={[s.floatingCart, {bottom: dockClearance}]}><Feather name="shopping-cart" color="#fff" size={19}/>{cartCount ? <Text style={s.cartCount}>{Math.min(cartCount, 99)}</Text> : null}</Pressable> : null}
@@ -568,8 +558,6 @@ const s = StyleSheet.create({
   homeHeroImage: {width: '48%', aspectRatio: 1.15}, homeHeroCopy: {flex: 1, padding: 12, gap: 7},
   homeTitle: {fontSize: 18, fontWeight: '600', color: colors.ink},
   floatingCart: {position: 'absolute', right: 9, bottom: 10, width: 42, height: 42, borderRadius: 21, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center'},
-  position:{position:'absolute',right:9,width:42,height:42,borderRadius:21,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(255,255,255,.94)',borderWidth:.5,borderColor:colors.line},
-  positionText:{fontSize:10,lineHeight:13,color:colors.ink},positionLine:{width:20,height:.5,backgroundColor:colors.line},
   unreadDot:{position:'absolute',top:10,right:9,width:6,height:6,borderRadius:3,backgroundColor:colors.accent},
   menuUnread:{position:'absolute',top:0,right:0,fontSize:9,color:'#fff',backgroundColor:colors.accent,borderRadius:8,paddingHorizontal:4},
   cartCount: {position: 'absolute', top: 1, right: 1, fontSize: 8, color: colors.accent, backgroundColor: '#fff', borderRadius: 6, paddingHorizontal: 3},

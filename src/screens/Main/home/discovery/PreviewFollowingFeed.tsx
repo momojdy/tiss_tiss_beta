@@ -84,6 +84,7 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
     <ScrollView horizontal ref={shopRail} testID="following-shop-rail" directionalLockEnabled nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={s.shopRail}>
      <Pressable testID="following-shops" accessibilityRole="button" accessibilityLabel="Followed shops" onPress={()=>setOverlay({kind:'shops'})} style={s.railItem}><View style={s.shortcut}><FollowingIcon name="shop" color="#fff" size={24}/></View><Text numberOfLines={1} style={s.railLabel}>Followed shops</Text></Pressable>
      <Pressable testID="following-rewards" accessibilityRole="button" accessibilityLabel="Rewards preview" onPress={()=>setOverlay({kind:'rewards'})} style={s.railItem}><View style={[s.shortcut,{backgroundColor:colors.gold}]}><FollowingIcon name="gift" color="#fff" size={24}/></View><Text numberOfLines={1} style={s.railLabel}>Rewards</Text></Pressable>
+     <Pressable testID="following-saved-products" accessibilityRole="button" accessibilityLabel="Saved products" onPress={model.openSavedProducts} style={s.railItem}><View style={[s.shortcut,{backgroundColor:colors.blush}]}><FollowingIcon name="heart" color={colors.accent} size={24}/></View><Text numberOfLines={1} style={s.railLabel}>Saved finds</Text></Pressable>
      {shops.map(railShop)}
     </ScrollView>
    </View>

@@ -26,6 +26,9 @@ jobs:
       - name: TypeScript check
         run: npx tsc --noEmit
       - name: Export isolated actual Home and Following
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://ycbirmgppwavorwudlrv.supabase.co
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_offline_verification_only
         run: |
           cp tests/fixtures/following-runtime-entry.tsx.txt following-runtime-fixture.tsx
           printf "import './following-runtime-fixture';\n" > index.ts

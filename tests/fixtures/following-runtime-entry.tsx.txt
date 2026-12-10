@@ -1,5 +1,5 @@
 // Actual consumer components, isolated from authentication, backend and real transactions.
-import React, {useRef, useState} from 'react';
+import React, {useLayoutEffect,useRef, useState} from 'react';
 import {Animated, Pressable, Text, View} from 'react-native';
 import {registerRootComponent} from 'expo';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import {HomeCarouselStage} from './src/lib/HomeCarouselStage';
 import {HomeChannelScrollView} from './src/lib/HomeChannelScrollView';
 import {DiscoveryPreviewFeed, PreviewHomeTeaser, PreviewHomeBanner} from './src/screens/Main/home/discovery/DiscoveryPreviewFeed';
 import {HomePreviewJourney, HomePreviewModeBar} from './src/screens/Main/home/discovery/HomePreviewJourney';
+import {PreviewReturnTopButton} from './src/screens/Main/home/discovery/PreviewReturnTopButton';
 import {PreviewFollowingFeed,type PreviewFollowingHandle} from './src/screens/Main/home/discovery/PreviewFollowingFeed';
 import {useHomeDesignPreview} from './src/screens/Main/home/discovery/useHomeDesignPreview';
 import type {HomeChannelId} from './src/lib/homeChannelSelection';
@@ -19,10 +20,12 @@ function Fixture(){
  const [channel,setChannel]=useState<HomeChannelId>('forYou'),[locked,setLocked]=useState(false);
  const p=useRef(new Animated.Value(0)).current;
  const preview=useHomeDesignPreview('isolated-design-check',true);
- const [following,setFollowing]=useState(false),[visited,setVisited]=useState(false),[deep,setDeep]=useState(false);
+ const following=channel==='favs';
+ const [visited,setVisited]=useState(false),[deep,setDeep]=useState(false);
+ useLayoutEffect(()=>{if(following){preview.prepareFollowing();setVisited(true);}},[following,preview.prepareFollowing]);
  const followingRef=useRef<PreviewFollowingHandle>(null);
  return <HomeCtx.Provider value={DEFAULT_HOME_CONTENT}><View style={{flex:1,backgroundColor:'#fff'}}>
-  <MainTabSelector onLocationPress={()=>{}} channel={channel} onChannelPress={id=>{setFollowing(false);setChannel(id);}} onFollowingPress={()=>{preview.prepareFollowing();setVisited(true);setFollowing(true);}} followingActive={following}/>
+  <MainTabSelector onLocationPress={()=>{}} channel={channel} onChannelPress={setChannel}/>
   <View style={{paddingHorizontal:12,marginTop:8}}><SearchBar onSearch={preview.searchResults}/></View>
   <HomeChannelScrollView scope="isolated-design-check" channel={channel} scrollEnabled={!locked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:105}} suspended={following}>
    <HomeCarouselStage carousel={<MainDragCarousel p={p} onDragActive={setLocked} onCategoryPress={()=>{}}/>} teaser={<PreviewHomeTeaser p={p} onProduct={preview.openProduct} onStory={preview.story}/>}/>
@@ -30,9 +33,10 @@ function Fixture(){
    <HomePreviewModeBar model={preview}/>
    <DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>
   </HomeChannelScrollView>
-  {visited?<View testID="following-body-slot" style={{flex:1,minHeight:0,display:following?'flex':'none'}} pointerEvents={following?'auto':'none'}><PreviewFollowingFeed ref={followingRef} model={preview} active={following} onDepthChange={setDeep} onExitPreview={()=>setFollowing(false)}/></View>:null}
+  {(following||visited)?<View testID="following-body-slot" style={{flex:1,minHeight:0,display:following?'flex':'none'}} pointerEvents={following?'auto':'none'}><PreviewFollowingFeed ref={followingRef} model={preview} active={following} onDepthChange={setDeep} onExitPreview={()=>setChannel('forYou')}/></View>:null}
+  {following&&deep?<PreviewReturnTopButton testID="following-return-top" bottom={101} onPress={()=>followingRef.current?.returnToTop()}/>:null}
   <View style={{position:'absolute',bottom:12,left:14,right:14,height:60,borderRadius:18,backgroundColor:'#fff',borderWidth:1,borderColor:'#FBE8EF',flexDirection:'row',alignItems:'center',justifyContent:'space-around'}}>
-   <Pressable testID="fixture-home-dock" accessibilityRole="button" accessibilityLabel={deep&&following?'Back to top':'Home'} onPress={()=>{if(following)followingRef.current?.returnToTop();else preview.close();}}><Text style={{color:'#BF008E'}}>{deep&&following?'Top':'Home'}</Text></Pressable>
+   <Pressable testID="fixture-home-dock" accessibilityRole="button" accessibilityLabel="Home" onPress={preview.close}><Text style={{color:'#BF008E'}}>Home</Text></Pressable>
    <Pressable accessibilityRole="button" accessibilityLabel="Showcase" onPress={()=>preview.discover()}><Text>Showcase</Text></Pressable>
    <Pressable accessibilityRole="button" accessibilityLabel="Preview cart" onPress={preview.openCart}><Text>Cart {preview.cartCount}</Text></Pressable>
   </View>

@@ -2137,7 +2137,8 @@ test('storefront position uses measured rows and merchant utilities and quick op
  assert.match(screen,/onMessage\(sellerId\)/);
  assert.match(journey,/onMessage=\{model\.openShopChat\}/);
  assert.match(journey,/onAddToCart=\{model\.add\}/);
- assert.match(screen,/preview-store-position/);
+ assert.match(screen,/preview-store-return-top/);
+ assert.doesNotMatch(screen,/preview-store-position|positionText|positionLine/);
  assert.match(screen,/credibility\.followers/);
  assert.match(screen,/storeSearchHints\(items,seller\)/);
  assert.match(screen,/onQuick=\{setQuickId\}/);
@@ -2925,7 +2926,7 @@ test('WTX-TB-001 previously approved General surfaces remain locked at the pre-p
     'src/screens/Main/home/discovery/PreviewProductDisclosureSheet.tsx':'0ec21bf5e6bb5a294e8f60540416537fb4ce35b6',
     'src/screens/Main/home/discovery/PreviewWalletGroupBuy.tsx':'38f8fc179c9f381f9adcd84ca2260923dfab7a84',
     'src/screens/Main/home/discovery/PreviewWishlistScreen.tsx':'0793ec86f431171b1cde3a596ebecfbe347ec9f0',
-    'src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx':'f98f2c62e3ad97ca8fc4dd562fa2ec5e33f7645d',
+    'src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx':'11719d359e0bd1d56fb5f9c38e90c5afcb703bcf',
     'src/screens/Main/home/discovery/PreviewSellerChatScreen.tsx':'5782d1e1c124b30af46b69a9c49af31c001f3143',
     'src/screens/Main/home/discovery/PreviewMediaScreens.tsx':'bfd91bc7bcd95e80dd4447152320c10b2614e65f',
     'src/screens/Main/home/discovery/PreviewChatQuickMenu.tsx':'33155a3a2471863227767d6f347955daa8cc34c2', // Addendum 01, WTX-DEC-0006.
