@@ -1,0 +1,18 @@
+# Goodies Courier
+
+`WTX-APP-MODE-K-4e8d2174ccf1` is one Goodies courier page in the Consumer host. The approved courier roster routes a signed-in account into `GoodiesCourierScreen`. The page's Sign out action returns to Consumer sign-in after taking the courier offline. The same page renders offers, accepted deliveries, pickups, load failures and confirmed empty results. [Consumer host](../../../App.tsx#L402) · [Courier screen](../../../src/features/Goodies/GoodiesCourierScreen.tsx)
+
+The isolated walk uses the regular customer and merchant RPCs to place and prepare a synthetic delivery. The assigned courier sees the same order; a second approved courier sees an empty list. The same assignment reaches `accepted`, `picked_up` and `delivered` in PostgreSQL. The customer order reaches `completed`. During an active assignment Sign out leaves the courier in place. Sign out returns to the Consumer sign-in form after completion. [Assignment evidence](../WP02_COURIER_ASSIGNMENT_VERIFICATION.json)
+
+| Interaction ID | Control or lifecycle | Effect and evidence |
+| --- | --- | --- |
+| `WTX-GOODIES-K-d8892fe6fd0d` | Sign out | Calls `goodies_set_courier_availability` before session logout. Offers may be empty. An accepted or picked-up assignment retains the session. Browser and targeted tests cover both paths. |
+| `WTX-GOODIES-K-d8892fe6fd0d-2` | Go online or offline | Writes `goodies_set_courier_availability`. Loading, failed reads and active work disable changes. Browser acceptance for this control remains open. |
+| `WTX-GOODIES-K-d8892fe6fd0d-3` | I accept cash on delivery | Updates consent through the same availability RPC. Only online couriers without active work can change it. The control's enabled and denied branches still need an isolated UI walk. |
+| `WTX-GOODIES-K-731b956c712a` | Retry | Retries the authenticated presence, assignment and detail reads after a load error. Targeted tests cover load failure and account isolation. |
+| `WTX-GOODIES-K-731b956c712a-2`, `WTX-GOODIES-K-731b956c712a-3` | Pickup and delivery maps | Use the respective coordinates or address through `Linking.openURL`. Targeted tests exercise payloads and failure. Opening and returning from a native map remains open. |
+| `WTX-GOODIES-K-d8892fe6fd0d-4`, `WTX-GOODIES-K-d8892fe6fd0d-5` | Accept or decline delivery | Call `goodies_courier_respond_assignment`. The browser verified Accept and database status. Targeted tests cover Decline and rejection recovery. |
+| `WTX-GOODIES-K-d8892fe6fd0d-6`, `WTX-GOODIES-K-d8892fe6fd0d-7` | Picked up order and Mark delivered | Call `goodies_courier_update_delivery_status`. Browser and SQL confirmed both transitions and the empty return. |
+| `WTX-GOODIES-K-df51a526b75d`, `WTX-GOODIES-K-df51a526b75d-2` | Foreground refresh | Reloads CMS content and authenticated assignments. Realtime assignment updates and timed refresh share the read path. Reconnect and hardware background behavior remain open. |
+
+PostgreSQL supplies presence through `goodies_courier_presence`, assignments through `goodies_courier_orders` and scoped addresses through `goodies_courier_delivery_details`. GPS reporting uses `goodies_courier_update_location` while a delivery is active. Foreground permission, fresh location, background permission, Expo build capability, inactive or off, and update or start failure are page states. Native permission dialogs, app restart and background behavior need installed-device evidence. [Scoped order read](../../../supabase/migrations/20261106015226_goodies_courier_scoped_order_read.sql) · [Historical courier audit](../../goodies/re-audit-20261118/courier.json)

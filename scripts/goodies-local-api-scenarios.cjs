@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),{randomUUID}=require('node:crypto');
-module.exports=async function({actors,anonymous,service,pg,scenario,report,storageProof}){
+module.exports=async function({actors,anonymous,service,pg,scenario,report,storageProof,courierFixture}){
  const a=actors,q=value=>"'"+String(value).replaceAll("'","''")+"'",json=value=>q(JSON.stringify(value))+'::jsonb';
  const call=async(actor,name,args={})=>{const response=await actor.sdk.rpc(name,args);assert.equal(response.error,null,name+': '+response.error?.message);return response.data;};
  const denied=async(actor,name,args={},codes=['42501','28000','P0001','P0002','22023'])=>{const response=await actor.sdk.rpc(name,args);assert.ok(response.error,name+' unexpectedly succeeded');assert.ok(codes.includes(response.error.code),name+' failed for an unexpected reason: '+JSON.stringify(response.error));};
@@ -125,11 +125,11 @@ module.exports=async function({actors,anonymous,service,pg,scenario,report,stora
   const response=await a.customer.sdk.from('goodies_orders').update({total:0,payment_status:'refunded'}).eq('id',order);
   assert.equal(response.error?.code,'42501');assert.equal(pg(`select total||':'||payment_status from public.goodies_orders where id=${q(order)}`),'11.00:paid');
  });
- const deliveryCheckout=key=>{
+ const deliveryCheckout=(key,customer=a.customer)=>{
   const id=randomUUID(),address={l:'Home',t:'Synthetic local address',lat:18.51,lon:-72.31};
   pg(`update public.goodies_store_schedules set delivery_pricing_mode='distance' where store_id=${q(store)};
   insert into public.goodies_delivery_quotes(id,customer_id,store_id,address_payload,distance_m,fee,expires_at,origin_latitude,origin_longitude,destination_latitude,destination_longitude,route_geometry)
-  values(${q(id)},${q(a.customer.id)},${q(store)},${json(address)},1000,2,now()+interval '10 minutes',18.5,-72.3,18.51,-72.31,${json({type:'LineString',coordinates:[[-72.3,18.5],[-72.31,18.51]]})});`);
+  values(${q(id)},${q(customer.id)},${q(store)},${json(address)},1000,2,now()+interval '10 minutes',18.5,-72.3,18.51,-72.31,${json({type:'LineString',coordinates:[[-72.3,18.5],[-72.31,18.51]]})});`);
   return checkout(key,{p_order_type:'delivery',p_address:{...address,delivery_quote_id:id},p_delivery_fee:2,p_total:13});
  };
  await scenario('A delivery quote belongs to its customer and cannot be reused by another account',async()=>{
@@ -232,6 +232,19 @@ module.exports=async function({actors,anonymous,service,pg,scenario,report,stora
   const part=await call(a.otherCustomer,'help_pay_contribute_wallet',{p_request_id:request,p_amount_cents:100,p_idempotency_key:'local-api-part-'+request});assert.equal(part.status,'active');
   await call(a.customer,'help_pay_cancel_request',{p_request_id:request});await call(a.customer,'help_pay_cancel_request',{p_request_id:request});
   assert.equal(balance(a.customer),ownerBalance);assert.equal(balance(a.otherCustomer),payerBalance);
+ });
+ if(courierFixture)await scenario('A separate synthetic delivery is offered to only the courier assigned for the browser walk',async()=>{
+  const payload=deliveryCheckout('local-api-browser-courier-'+product,a.otherCustomer);
+  const orderId=(await call(a.otherCustomer,'place_goodies_order_with_payment_once',payload))[0].id;
+  await call(a.courier,'goodies_set_courier_availability',{p_is_available:true,p_accepts_cash_on_delivery:false});
+  await call(a.vendor,'accept_goodies_order',{p_order_id:orderId});
+  for(const status of ['preparing','ready'])await call(a.vendor,'set_goodies_order_status',{p_order_id:orderId,p_status:status});
+  await call(a.vendor,'goodies_assign_courier',{p_order_id:orderId,p_courier_id:a.courier.id});
+  const assigned=(await call(a.courier,'goodies_courier_orders')).find(row=>row.order_id===orderId);
+  assert.equal(assigned?.status,'offered');
+  assert.ok(assigned.order_code);
+  assert.ok(!(await call(a.otherCourier,'goodies_courier_orders')).some(row=>row.order_id===orderId));
+  report.courierBrowserFixture={orderId,orderCode:assigned.order_code};
  });
  await scenario('Rejection survives availability changes and prevents new purchases',async()=>{
   await call(a.superAdmin,'goodies_admin_review_product',{p_product_id:product,p_status:'rejected',p_note:'Synthetic policy decision'});

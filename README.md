@@ -974,4 +974,6 @@ Maestro signed in through isolated Auth on Android, opened the Admin Stays hub, 
 
 The Admin shell has isolated runtime traces for all 16 page keys. Chromium verified read-only Ingredient requests access through an owned notification and the return from No access for Ecosystem-only staff. [Ingredient request evidence](docs/production-readiness/WP02_ADMIN_INGREDIENT_ROUTE_VERIFICATION.json)
 
+The Goodies Courier browser walk verified a synthetic order from offer through pickup and delivery. An unrelated courier saw an empty list. [Courier evidence](docs/production-readiness/WP02_COURIER_ASSIGNMENT_VERIFICATION.json)
+
 The Goodies restricted shortcut opens the buyer’s existing order history and now returns directly to Wantiss Home. Chromium verified the owned order and the foreign-account denial through isolated Auth and PostgreSQL. [Goodies history evidence](docs/production-readiness/WP02_GOODIES_HISTORY_VERIFICATION.json)

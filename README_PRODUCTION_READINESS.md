@@ -97,3 +97,5 @@ Prezo's Waitlist and Orders opened distinct empty views. Profile led through Hel
 The Glowz route walk exercised Explore, Bookings, Favorites and Profile with the existing prototype records. The combined suite passed 74 isolated checks, including the booking and notification return paths. [Glowz evidence](docs/production-readiness/WP02_GLOWZ_ROUTE_VERIFICATION.json)
 
 The Admin Ingredient requests walk completed runtime tracing for all 16 shell page keys. The isolated suite passed 29 checks, including the notification route, its persisted read state, the staff grant boundary and both return paths. [Ingredient requests](docs/production-readiness/WP02_ADMIN_INGREDIENT_ROUTE_VERIFICATION.json)
+
+The Goodies Courier walk verified the assigned delivery through acceptance, pickup and completion and an empty list for an unrelated courier. The combined run passed 80 isolated scenarios, and 18 focused courier tests passed. [Courier evidence](docs/production-readiness/WP02_COURIER_ASSIGNMENT_VERIFICATION.json)

@@ -1,0 +1,59 @@
+{
+  "classification": "PASS",
+  "consumerExportSource": "a1fffd09 + Buyer Saved count-order correction committed as 4997ca1b",
+  "consumerTestBase": "65d607d1",
+  "observedAt": "2026-12-10T05:23:33.643Z",
+  "scope": "The full Consumer Chromium export interacts with the signed-in courier page using isolated GoTrue, PostgREST and PostgreSQL 17.6.",
+  "productionContacted": false,
+  "paymentProviderUsed": false,
+  "scenariosPassed": 80,
+  "focusedCourierTestsPassed": 18,
+  "scenarios": [
+    {
+      "name": "A separate synthetic delivery is offered to only the courier assigned for the browser walk",
+      "classification": "PASS"
+    },
+    {
+      "name": "Approved Goodies courier enters the courier screen and signs out through real local Auth",
+      "classification": "PASS"
+    },
+    {
+      "name": "The assigned courier accepts, picks up and completes the same delivery through the exported UI",
+      "classification": "PASS"
+    }
+  ],
+  "verified": [
+    "Merchant readiness and dispatch offer the synthetic order to the assigned courier only.",
+    "The unrelated approved courier reaches the empty list and signs out.",
+    "The assigned courier sees the synthetic order, delivery address and offer.",
+    "Accept delivery and Picked up order persist accepted and picked_up on the same assignment.",
+    "The active delivery retains the session when Sign out is pressed.",
+    "Mark delivered persists delivered and the customer order reads completed.",
+    "The list returns to empty after completion and Sign out returns to Consumer sign-in."
+  ],
+  "separateAcceptance": "A native install must exercise Maps, GPS permissions and background tracking. Browser coverage of cash consent and Decline remains open. Targeted tests cover the decline handler and write rejection.",
+  "screenshots": [
+    {
+      "file": "courier-foreign-empty-entry.png",
+      "sha256": "8ce309b2bab6159172b73ea9db178afd19aa7cf61a8f81bad052b8a63d9a86c7"
+    },
+    {
+      "file": "courier-owned-offer-entry.png",
+      "sha256": "38302555e8a25a30782c0b9f49429491805b33d271f22796cfb52f89950fe332"
+    },
+    {
+      "file": "courier-accepted-entry.png",
+      "sha256": "3feab252ac232f089a0847178ffbf044c2491e8f3aacc175909ada09c40a4567"
+    },
+    {
+      "file": "courier-picked-up-entry.png",
+      "sha256": "196d1f4609efa58540593981bff73d1f946644e707382a4e403bf20eafc6003f"
+    },
+    {
+      "file": "courier-completed-entry.png",
+      "sha256": "8ce309b2bab6159172b73ea9db178afd19aa7cf61a8f81bad052b8a63d9a86c7"
+    }
+  ],
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-courier-assignment.json",
+  "reportSha256": "915f8ea21f029964fa65e7a15aad770bf96400e0f42e14c176f405e191b0e3a8"
+}

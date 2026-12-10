@@ -278,8 +278,10 @@
       "route": "courier",
       "scenarioNames": ["Approved Goodies courier enters the courier screen and signs out through real local Auth"],
       "evidence": "WP02_CONSUMER_AUTH_ROLE_VERIFICATION.json",
+      "integratedCases": ["The assigned courier accepts, picks up and completes the same delivery through the exported UI"],
+      "integratedEvidence": "WP02_COURIER_ASSIGNMENT_VERIFICATION.json",
       "status": "PARTIAL_WEB",
-      "trace": "screens/WTX-CONSUMER-AUTH-C-b7afa87d5047.md"
+      "trace": "screens/WTX-APP-MODE-K-4e8d2174ccf1.md"
     },
     {"candidateId":"WTX-STAYZ-STACK-C-b660f67d0aa6","kind":"PAGE","route":"Results","observedCases":["stayz-results-restored"],"evidence":"WP02_STAYZ_ROUTES_VERIFICATION.json","status":"PARTIAL_WEB","trace":"screens/WTX-STAYZ-STACK-C-241f9a53d84b.md"},
     {"candidateId":"WTX-STAYZ-STACK-C-24b273680549","kind":"OVERLAY","route":"Filters","observedCases":["stayz-invalid-filter","stayz-results-restored"],"evidence":"WP02_STAYZ_ROUTES_VERIFICATION.json","status":"PARTIAL_WEB","trace":"screens/WTX-STAYZ-STACK-C-241f9a53d84b.md"},

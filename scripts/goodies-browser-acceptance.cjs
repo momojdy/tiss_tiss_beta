@@ -117,6 +117,11 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
     const body=await text();
     return body.includes('Goodies Courier')&&body.includes('My deliveries');
    },'Courier account did not reach the courier screen');
+   if(report.courierBrowserFixture){
+    await wait(async()=>(await text()).includes('No active delivery offers'),'An unrelated courier did not reach the empty assignment state');
+    assert.ok(!(await text()).includes(report.courierBrowserFixture.orderCode));
+    await captureEntry('Courier foreign empty');
+   }
    await press('Sign out');
    await wait(signInVisible,'Courier sign-out did not return to sign-in');
    assert.ok(!(await text()).includes('My deliveries'));
@@ -128,6 +133,39 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    assert.equal(restored.error,null);
    assert.equal(restored.data.user.id,courier.id);
    evidence.screens.push({name:'Goodies Courier',classification:'PASS',verified:['approved courier dispatch','delivery shell','sign out and session revocation']});
+  });
+  if(report.courierBrowserFixture)await scenario('The assigned courier accepts, picks up and completes the same delivery through the exported UI',async()=>{
+   const {orderId,orderCode}=report.courierBrowserFixture;
+   const courier=actors.courier;
+   await signIn(courier);
+   await wait(async()=>{
+    const body=await text();
+    return body.includes(orderCode)&&body.includes('Delivery offer')&&body.includes('Synthetic local address');
+   },'The assigned delivery did not render with its correct address');
+   await captureEntry('Courier owned offer');
+   await press('Accept delivery');
+   await wait(async()=>(await text()).includes('Delivery accepted'),'The accepted delivery state did not render');
+   const assignmentStatus=()=>pg(`select status from public.goodies_delivery_assignments where order_id='${orderId}'`);
+   assert.equal(assignmentStatus(),'accepted');
+   await captureEntry('Courier accepted');
+   await press('Sign out');
+   assert.equal(await signInVisible(),false);
+   assert.equal(assignmentStatus(),'accepted');
+   await press('Picked up order');
+   await wait(async()=>(await text()).includes('Mark delivered'),'The picked-up delivery state did not render');
+   assert.equal(assignmentStatus(),'picked_up');
+   await captureEntry('Courier picked up');
+   await press('Mark delivered');
+   await wait(async()=>(await text()).includes('No active delivery offers'),'Completion did not return to the empty list');
+   assert.equal(assignmentStatus(),'delivered');
+   assert.equal(pg(`select status from public.goodies_orders where id='${orderId}'`),'completed');
+   await captureEntry('Courier completed');
+   await press('Sign out');
+   await wait(signInVisible,'The completed courier could not return to sign-in');
+   const restored=await courier.sdk.auth.signInWithPassword({email:courier.email,password:courier.password});
+   assert.equal(restored.error,null);
+   assert.equal(restored.data.user.id,courier.id);
+   evidence.screens.push({name:'Goodies Courier assignments',classification:'PASS',verified:['foreign assignment hidden','owned offer','accepted','picked up','delivered','completed order read-back','sign-out return']});
   });
   await scenario('Real exported customer login authenticates through the isolated local backend',async()=>{
    await signIn(actors.customer);
