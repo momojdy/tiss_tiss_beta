@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React,{useState} from 'react';
 import {Pressable,ScrollView,StyleSheet,Text,View,useWindowDimensions,type NativeScrollEvent,type NativeSyntheticEvent} from 'react-native';
 import Svg,{Circle,Path} from 'react-native-svg';
@@ -19,17 +20,20 @@ const paths:Record<FollowingGlyph,string>={
  feedback:'M12 21 3.7 12a5 5 0 0 1 7-7L12 6.5 13.3 5a5 5 0 0 1 7 7L12 21zm0-12v4m0 3h.01',
  chevron:'m9 5 7 7-7 7',play:'m9 5 12 7-12 7z',
 };
-export function FollowingIcon({name,size=19,color=colors.muted,filled=false}:{name:FollowingGlyph;size?:number;color?:string;filled?:boolean}){
+export function FollowingIcon({name,size=19,color,filled=false}:{name:FollowingGlyph;size?:number;color?:string;filled?:boolean}){
+ const {colors}=useTheme();color=color??colors.muted;
  return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Path d={paths[name]} fill={filled?color:'none'}/>{name==='eye'?<Circle cx={12} cy={12} r={2.8}/>:null}</Svg>;
 }
 export function FollowingDots(){return <View style={{flexDirection:'row',alignItems:'center',gap:3}}>{[5,7,10].map(size=><View key={size} style={{width:size,height:size,borderRadius:size/2,backgroundColor:'#A99BA5'}}/>)}</View>;}
 export function FollowingAvatar({product,creator=false,size=42}:{product?:PreviewProduct;creator?:boolean;size?:number}){
+ const {styles:s,colors}=useTheme();
  return <View style={{width:size,height:size,borderRadius:size/2,overflow:'hidden',backgroundColor:creator?colors.blush:product?.color??colors.soft,alignItems:'center',justifyContent:'center',borderWidth:.5,borderColor:colors.line}}>
   {product&&creator?<PreviewImage source={product.images[0]} style={{width:size,height:size}}/>:<Text style={[s.copy,{fontSize:size*.27,color:colors.accent}]}>{product?.sellerName.split(/\s+/).slice(0,2).map(t=>t[0]).join('')??'W'}</Text>}
  </View>;
 }
 type Props={post:FollowingPost;following:boolean;special:boolean;liked:boolean;commentCount:number;lastComment?:string;showLive?:boolean;onFollow:()=>void;onMore:()=>void;onLike:()=>void;onComments:()=>void;onShop:()=>void;onProduct:(id:string)=>void;onLive:(id:string)=>void};
 export function PreviewFollowingPost({post,following,special,liked,commentCount,lastComment,showLive=false,onFollow,onMore,onLike,onComments,onShop,onProduct,onLive}:Props){
+ const {styles:s,colors}=useTheme();
  const {width}=useWindowDimensions();
  const items=followingProducts(post),first=items[0],liveProduct=items.find(item=>!!item.live);
  const bodyWidth=Math.max(160,width-77),portraitWidth=Math.min(bodyWidth,Math.round(bodyWidth*.75)),portraitHeight=Math.round(portraitWidth*4/3);
@@ -92,6 +96,7 @@ export function PreviewFollowingPost({post,following,special,liked,commentCount,
  </View>;
 }
 
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({
  copy:{fontFamily:F_INTER,fontWeight:'400',color:colors.ink},
  post:{paddingHorizontal:13,paddingTop:14,paddingBottom:17,backgroundColor:colors.bg},

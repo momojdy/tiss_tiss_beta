@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React,{useRef,useState,type ReactNode} from 'react';
 import {KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -10,6 +11,7 @@ import {F_INTER} from '../homeConstants';
 /** Contextual publication menu, NOT the global Wantiss feature Quick Menu.
  * F0870 / F1255: creator and merchant variants, with no mutation on dismissal. */
 export function FollowingPanel({title,children,onClose,reducedMotion=false,testID,commentsLayout=false}:{title:string;children:ReactNode;onClose:()=>void;reducedMotion?:boolean;testID:string;commentsLayout?:boolean}){
+ const {styles:s,colors}=useTheme();
  const insets=useSafeAreaInsets();
  return <Modal visible transparent animationType={reducedMotion?'none':'slide'} statusBarTranslucent onRequestClose={onClose}>
   <KeyboardAvoidingView style={s.layer} behavior={Platform.OS==='ios'?'padding':undefined}>
@@ -22,6 +24,7 @@ export function FollowingPanel({title,children,onClose,reducedMotion=false,testI
  </Modal>;
 }
 export function PreviewFollowingActionsSheet({post,following,special,onClose,onSpecial,onFeedback,onFollow,reducedMotion}:{post:FollowingPost;following:boolean;special:boolean;onClose:()=>void;onSpecial:()=>void;onFeedback:(reason:FollowingFeedback)=>void;onFollow:()=>void;reducedMotion:boolean}){
+ const {styles:s,colors}=useTheme();
  const merchant=post.kind==='merchant';
  const reasons:readonly [FollowingFeedback,string][]=[['seen','Seen / purchased'],['quality','Poor image or video quality'],['author',merchant?'Do not show this shop':'Do not show this account'],...(merchant?[['collection','Not interested in this collection'] as [FollowingFeedback,string]]:[])];
  return <FollowingPanel title="More actions" onClose={onClose} reducedMotion={reducedMotion} testID={'following-actions-'+(merchant?'merchant':'creator')}>
@@ -34,12 +37,14 @@ export function PreviewFollowingActionsSheet({post,following,special,onClose,onS
  </FollowingPanel>;
 }
 function CommentAvatar({author,index=0,size=37}:{author:string;index?:number;size?:number}){
+ const {styles:s,colors}=useTheme();
  const anonymous=author==='Anonymous buyer',initials=anonymous?'?':author==='You'?'Y':author.replace('Sample buyer ','');
  return <View accessible={false} style={[s.commentAvatar,{width:size,height:size,borderRadius:size/2,backgroundColor:anonymous?colors.soft:index%2===0?colors.blush:colors.cream}]}>
   <Text style={[s.avatarInitials,{color:anonymous?colors.muted:colors.accent}]}>{initials}</Text>
  </View>;
 }
 export function PreviewFollowingComments({post,comments,likedIds=[],replyTargets={},onAdd,onLike,onClose,reducedMotion}:{post:FollowingPost;comments:readonly string[];likedIds?:readonly string[];replyTargets?:Readonly<Record<string,string>>;onAdd:(value:string,replyTo?:string)=>void;onLike?:(id:string)=>void;onClose:()=>void;reducedMotion:boolean}){
+ const {styles:s,colors}=useTheme();
  const [draft,setDraft]=useState(''),[reply,setReply]=useState<{id:string;author:string}|null>(null),[expandedPhoto,setExpandedPhoto]=useState<string|null>(null);
  const input=useRef<TextInput>(null),list=useRef<ScrollView>(null),scrollAfterSend=useRef(false);
  const rows=followingCommentRows(post,comments,replyTargets),products=followingProducts(post);
@@ -72,6 +77,7 @@ export function PreviewFollowingComments({post,comments,likedIds=[],replyTargets
  </FollowingPanel>;
 }
 export function PreviewFollowingCategories({categories,selected,onSelect,onClose,reducedMotion}:{categories:readonly string[];selected:string;onSelect:(value:string)=>void;onClose:()=>void;reducedMotion:boolean}){
+ const {styles:s,colors}=useTheme();
  return <FollowingPanel title="Categories" onClose={onClose} reducedMotion={reducedMotion} testID="following-category-sheet">
   <ScrollView style={{maxHeight:350}} contentContainerStyle={{padding:16,gap:8}}>
    <View style={s.reasons}>{['All',...categories].map(category=><Pressable key={category} accessibilityRole="button" accessibilityState={{selected:category===selected}} testID={'following-category-'+category} onPress={()=>onSelect(category)} style={[s.reason,category===selected&&{backgroundColor:colors.blush}]}><Text style={[s.reasonText,category===selected&&{color:colors.accent}]}>{category}</Text></Pressable>)}</View>
@@ -79,6 +85,7 @@ export function PreviewFollowingCategories({categories,selected,onSelect,onClose
  </FollowingPanel>;
 }
 export function PreviewFollowedShops({shops,onClose,onChoose,onUnfollow,reducedMotion}:{shops:readonly PreviewProduct[];onClose:()=>void;onChoose:(id:string)=>void;onUnfollow:(id:string)=>void;reducedMotion:boolean}){
+ const {styles:s,colors}=useTheme();
  return <FollowingPanel title="Followed shops" onClose={onClose} reducedMotion={reducedMotion} testID="following-shops-sheet">
   <ScrollView style={{maxHeight:390}} contentContainerStyle={{paddingHorizontal:16,paddingBottom:16}}>
    {!shops.length?<Text style={[s.hint,{paddingVertical:28,textAlign:'center'}]}>No followed shops yet.</Text>:shops.map(shop=><View key={shop.sellerId} style={s.shopRow}>
@@ -89,6 +96,7 @@ export function PreviewFollowedShops({shops,onClose,onChoose,onUnfollow,reducedM
   </ScrollView>
  </FollowingPanel>;
 }
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({
  layer:{flex:1,justifyContent:'flex-end'},
  backdrop:{...StyleSheet.absoluteFill,backgroundColor:'rgba(20,15,20,.52)'},

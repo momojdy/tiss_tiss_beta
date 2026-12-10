@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React,{forwardRef,useEffect,useImperativeHandle,useMemo,useRef,useState} from 'react';
 import {AccessibilityInfo,Animated,FlatList,Pressable,RefreshControl,ScrollView,StyleSheet,Text,View,type NativeScrollEvent,type NativeSyntheticEvent} from 'react-native';
 import type {HomeDesignPreviewModel} from './useHomeDesignPreview';
@@ -18,6 +19,7 @@ const sampleStates:readonly SampleState[]=['ready','loading','empty','error','of
 /** WTX-TB-003, F0000–F1419. One vertical owner; two independent horizontal rails.
  * Preview-only fixture state. No live publication, relationship, reward or order API. */
 export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(function PreviewFollowingFeed({model,active,onDepthChange,onExitPreview},ref){
+ const {styles:s,colors}=useTheme();
  const [session,setSession]=useState(createFollowingSession);
  const [filter,setFilter]=useState<FollowingFilter>('all'),[category,setCategory]=useState('All'),[sellerFilter,setSellerFilter]=useState<string>();
  const [overlay,setOverlay]=useState<Overlay|null>(null),[sampleState,setSampleState]=useState<SampleState>('ready');
@@ -118,6 +120,7 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   {active&&overlay?.kind==='states'?<FollowingPanel title="Preview states" onClose={close} reducedMotion={reducedMotion} testID="following-states-sheet">{sampleStates.map(value=><Pressable key={value} accessibilityRole="button" accessibilityState={{selected:value===sampleState}} onPress={()=>{setSampleState(value);close();body.current?.scrollToOffset({offset:0,animated:false});position(0);}} style={s.state}><Text style={[s.filterText,value===sampleState&&{color:colors.accent}]}>{value[0].toUpperCase()+value.slice(1)}</Text></Pressable>)}</FollowingPanel>:null}
  </View>;
 });
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({
  root:{flex:1,minHeight:0,backgroundColor:'#fff',overflow:'hidden'},
  list:{flex:1,minHeight:0},

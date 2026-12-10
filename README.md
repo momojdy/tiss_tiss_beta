@@ -1082,3 +1082,7 @@ Wallet Home, Settings, header, points, recent activity, earn-points and invite c
 ### 2026-12-11 — Main shopping appearance scope
 
 Main means all non-feature, non-Wallet customer surfaces, including Favs, For You, every Home channel and the More/category route, product, storefront, cart, checkout, messaging and account pages. This pass connects the discovery feed, shared product tiles/headers, product detail and its local purchase sheets, and the commerce route host. Dark tile backgrounds retain the alternating pink/amber pattern. Light layout and photos remain unchanged; independent feature and Wallet modes are unaffected. Remaining child routes and native visual acceptance are open. No deployment or backend change.
+
+### 2026-12-11 — Main Favs, browsing and storefront appearance
+
+The Main appearance also controls the Favs publication feed, following cards and comment/action sheets, search/catalog pages, and storefront tabs, cards and navigation. Original approved source is recoverable through the appearance-only manifest. No feature or Wallet preference changes. Native visual verification remains open.

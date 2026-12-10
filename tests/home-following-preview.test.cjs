@@ -35,6 +35,7 @@ function load(name){
   if(request==='react-native-safe-area-context')return {useSafeAreaInsets:()=>({top:0,bottom:20,left:0,right:0})};
   if(request==='../homeConstants')return {F_INTER:'System',GOLD:'#DAAE67',LAVENDER:'#A789B1'};
   if(request==='./PreviewPrimitives')return primitives;
+  if(request==='../../../../shared/appearance/commerceStyles')return {useCommerceTheme:(styles,colors)=>({styles,colors,dark:false})};
   if(/\.(jpg|png|webp)$/.test(request)){const asset=path.resolve(directory,request);assert.ok(fs.existsSync(asset),asset);return asset;}
   if(request.startsWith('.'))return load(path.relative(directory,path.resolve(path.dirname(file),request)));
   throw Error('Unexpected dependency: '+request);

@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions,
   type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
@@ -51,20 +52,23 @@ const dayLabel = (day: string) => {
   return new Date(year, month - 1, date).toLocaleDateString('en', {month: 'short', day: 'numeric'});
 };
 
-function ShopIcon({name, label, onPress, testID, tint = colors.ink}: {
+function ShopIcon({name, label, onPress, testID, tint}: {
   name: IconName; label: string; onPress: () => void; testID?: string; tint?: string;
 }) {
+ const {styles:s,colors}=useTheme();
   return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
     style={({pressed}) => [s.iconButton, pressed && {opacity: .55}]}>
-    <Feather name={name} size={19} color={tint}/>
+    <Feather name={name} size={19} color={tint??colors.ink}/>
   </Pressable>;
 }
 function ShopMark({name, compact = false}: {name: string; compact?: boolean}) {
+ const {styles:s,colors}=useTheme();
   return <View style={[s.mark, compact && s.smallMark]}><Text style={[s.markText, compact && {fontSize: 11}]}>{name.slice(0, 2).toUpperCase()}</Text></View>;
 }
 function ShopProduct({item, grid = false, arrivals = false, category = false, saved, onOpen, onSave, onQuick, onMeasure}: {
   item: StoreItem; grid?: boolean; arrivals?: boolean; category?: boolean; saved: boolean; onOpen: () => void; onSave: () => void; onQuick?: () => void; onMeasure?: (id:string,y:number)=>void;
 }) {
+ const {styles:s,colors}=useTheme();
   const p = item.product;
   return <View style={[s.product, grid && s.gridProduct, category && s.categoryProduct]} onLayout={onMeasure?event=>onMeasure(p.id,event.nativeEvent.layout.y):undefined}>
     <Pressable accessibilityRole="button" accessibilityLabel={p.title + ', ' + formatPreviewPrice(p.price)}
@@ -100,6 +104,7 @@ function ProductGrid({items, arrivals = false, favorites, onOpen, onSave, onQuic
   items: readonly StoreItem[]; arrivals?: boolean; favorites: readonly string[];
   onOpen: (id: string) => void; onSave: (id: string) => void; onQuick?: (id:string)=>void; onMeasure?: (id:string,y:number)=>void;
 }) {
+ const {styles:s,colors}=useTheme();
   return <View style={s.grid}>{items.map(item =>
     <ShopProduct key={item.product.id} item={item} grid arrivals={arrivals} saved={favorites.includes(item.product.id)}
       onOpen={() => onOpen(item.product.id)} onSave={() => onSave(item.product.id)} onQuick={onQuick?()=>onQuick(item.product.id):undefined} onMeasure={onMeasure}/>)}</View>;
@@ -108,6 +113,7 @@ function ProductGrid({items, arrivals = false, favorites, onOpen, onSave, onQuic
 /** Seller-scoped design scene. No source, network, persistence or production commerce calls. */
 export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', active = true, favorites, following, cartCount, onBack, onProduct,
   onToggleFavorite, onToggleFollow, onCart, onMessage, onExitHome, onAddToCart, selectionFor}: Props) {
+ const {styles:s,colors}=useTheme();
   const insets = useSafeAreaInsets();
   const {fontScale} = useWindowDimensions();
   const calendarStripHeight = CALENDAR_STRIP_HEIGHT + Math.ceil(Math.max(0, fontScale - 1) * 42);
@@ -484,6 +490,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
   </View>;
 }
 
+const useTheme=()=>useCommerceTheme(s,colors);
 const s = StyleSheet.create({
   screen: {flex: 1, backgroundColor: colors.background}, flex: {flex: 1, minWidth: 0},
   top: {height: TOP_HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 3, gap: 3, backgroundColor: '#FFF8FC'},

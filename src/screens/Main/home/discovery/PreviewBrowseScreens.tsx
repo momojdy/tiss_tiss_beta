@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import { Feather } from '@expo/vector-icons';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
@@ -34,6 +35,7 @@ const browseCategories = () => ['All', ...PREVIEW_CATEGORIES.filter(category => 
 
 /** Search history belongs to the host's in-memory preview session. */
 export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack }: PreviewSearchScreenProps) {
+ const {styles:s,colors}=useTheme();
   const insets = useSafeAreaInsets();
   const input = useRef<TextInput>(null);
   const [query, setQuery] = useState(initialQuery);
@@ -176,6 +178,7 @@ type PreviewCatalogScreenProps = {
 };
 
 export function PreviewCatalogScreen({ title, category, query, sellerId, favorites, onProduct, onToggleFavorite, onBack, fromCart }: PreviewCatalogScreenProps) {
+ const {styles:s,colors}=useTheme();
   const insets = useSafeAreaInsets();
   const list = useRef<FlatList>(null);
   const [selectedCategory, setSelectedCategory] = useState(category ?? 'All');
@@ -291,6 +294,7 @@ export function PreviewCatalogScreen({ title, category, query, sellerId, favorit
   );
 }
 
+const useTheme=()=>useCommerceTheme(s,colors);
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
   flex: { flex: 1, minWidth: 0 },
