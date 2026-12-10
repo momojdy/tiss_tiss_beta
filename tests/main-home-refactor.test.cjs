@@ -2,6 +2,7 @@
 // Phase 3 wires the SearchBar and Home composition. Original styles, artwork, carousel, slogan and feature dispatch snapshots remain unchanged; behavioral preview tests cover the new paths.
 // Phase 6.5 adds Stayz to Home composition and to the existing feed's result slot.
 // Addendum 01 updates dock indicator palettes. WTX-DEC-0006 records the review.
+// The founder-approved voucher and Home dock correction changes only four dock glyphs.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -48,6 +49,19 @@ for (const [file, hash] of Object.entries(expected)) {
       const wired='<HomePreviewJourney model={preview} cartHost={{onMessages:onMessagesPress,onMe:onMePress}}/>';
       assert.equal(source.split(wired).length,2);
       source=source.replace(wired,'<HomePreviewJourney model={preview}/>');
+    }
+    if (file === 'src/screens/Main/home/BottomNav.tsx') {
+      const svgImport = "import Svg,{Path,Circle} from 'react-native-svg';";
+      assert.ok(source.includes(svgImport));
+      const glyph = source.match(/\/\*\* Preserve the same icon concepts, footprint and color; thin rounded Wantiss stroke\. \*\/\nfunction HomeNavIcon[^\n]+\n([\s\S]*?)\n}\n\n/);
+      assert.ok(glyph, 'The approved dock glyphs share a local renderer');
+      assert.match(glyph[1], /<Svg width=\{25\} height=\{25\} viewBox="0 0 24 24" fill="none" stroke=\{NAV_MUTED\} strokeWidth=\{1\.25\} strokeLinecap="round" strokeLinejoin="round"/);
+      assert.match(glyph[1], /accessibilityElementsHidden importantForAccessibility="no-hide-descendants"/);
+      const icons = [...source.matchAll(/<HomeNavIcon name="([^"]+)"\/>/g)].map(match => match[1]);
+      assert.deepEqual(icons, ['television-play', 'message-text-outline', 'cart-outline', 'cart-outline', 'emoticon-happy-outline']);
+      source = source.replace(svgImport, "import { MaterialCommunityIcons } from '@expo/vector-icons';")
+        .replace(glyph[0], '')
+        .replace(/<HomeNavIcon name="([^"]+)"\/>/g, '<MaterialCommunityIcons name="$1" size={25} color={NAV_MUTED}/>');
     }
     assert.equal(fingerprint(source), hash);
   });
