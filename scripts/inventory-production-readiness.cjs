@@ -49,6 +49,7 @@ const anchors = {
       ['business-wizard', 'mount', 'ListingWizard', 'listing-wizard'],
     ],
     'src/screens/businessSpace/BusinessSpaceSheets.tsx': [['business-sheets', 'object', 'map']],
+    'src/screens/businessSpace/BusinessSpaceShared.tsx': [['business-listing-steps', 'feature-steps', 'FEATURES']],
   },
   admin: {
     'src/features/admin/shell/ScreenHost.tsx': [['admin-host', 'object', 'SCREENS']],
@@ -209,6 +210,18 @@ function routesFor(src, specs, emit) {
         if (!render || !condition) continue;
         const tags = destinations(render,src);
         for (const route of branchRoutes(condition, target,src)) if (tags.length || ts.isJsxFragment(unwrap(render))) emit(group,route,here,tags,target);
+      } else if (type === 'feature-steps' && ts.isVariableDeclaration(node) && node.name.getText(src) === target) {
+        for (const feature of array(node.initializer)?.elements ?? []) {
+          if (!ts.isObjectLiteralExpression(feature)) continue;
+          const fields = new Map(feature.properties.filter(ts.isPropertyAssignment).map(prop => [prop.name.getText(src), prop.initializer]));
+          const key = literal(fields.get('key'));
+          for (const step of array(fields.get('steps'))?.elements ?? []) {
+            if (!ts.isObjectLiteralExpression(step)) continue;
+            const titleProperty = step.properties.find(prop => ts.isPropertyAssignment(prop) && prop.name.getText(src) === 't');
+            const title = titleProperty && literal(titleProperty.initializer);
+            if (key && title) emit(group, `${key}/${title}`, lineOf(src, step), ['ListingWizard'], target);
+          }
+        }
       } else if ((type === 'object' || type === 'array') && ts.isVariableDeclaration(node) && node.name.getText(src) === target) {
         if (type === 'object' && node.initializer && ts.isObjectLiteralExpression(node.initializer)) {
           for (const prop of node.initializer.properties.filter(ts.isPropertyAssignment)) {

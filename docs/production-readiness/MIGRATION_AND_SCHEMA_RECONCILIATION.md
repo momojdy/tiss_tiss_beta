@@ -25,6 +25,8 @@ The initial compatibility replay stopped at the historical single-dollar quote d
 
 Business registration has a separate legacy Documents panel that calls `feature_requirements_status(p_business, p_feature)` with `_business`. The tracked migrations and fixture SQL checked for WP-02 did not provide its definition. Reconcile the deployed contract, membership scope and migration provenance in WP-05. The canonical business application and three verified documents were read successfully in the paired isolated test. [Registration evidence](WP02_BUSINESS_REGISTRATION_VERIFICATION.json)
 
+The shared listing wizard calls `create_draft`, `set_draft_stock` and `publish_listing` on its legacy save path. The tracked migrations and captured SQL checked for WP-02 lacked definitions for those RPCs. WP-05 must reconcile their owner checks, idempotency and feature publication gates. The Stayz property draft path uses its separate RPCs. [Listing wizard trace](screens/WTX-APP-MODE-V-3daefcbc0d32.md#listing-wizard)
+
 ## Buyer conversation RPC
 
 The Buyer Messages screen calls `wantiss_secure_messages(uuid)`. Its definition was absent from the tracked SQL checked for WP-02. The Browser route test substitutes a read-only function and applies participant policies in disposable PostgreSQL. WP-05 should reconcile the canonical function, its grants, participant checks and migration provenance before certifying production messaging. [Conversation route evidence](WP02_BUYER_NOTIFICATION_ROUTE_VERIFICATION.json)

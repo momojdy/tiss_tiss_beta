@@ -1002,4 +1002,6 @@ Goodies Store setup restored the private store name and address after cancel. Th
 
 Goodies Ingredient requests showed the owned request's review state. The isolated walk verified foreign denial, empty draft validation and return to Goodies Tools. [Ingredient evidence](docs/production-readiness/WP02_BUSINESS_GOODIES_INGREDIENT_REQUESTS_VERIFICATION.json)
 
+The Business Space listing wizard trace now identifies the declared screens and the shared Review step for each feature. [Listing wizard trace](docs/production-readiness/screens/WTX-APP-MODE-V-3daefcbc0d32.md#listing-wizard)
+
 The Goodies restricted shortcut opens the buyer’s existing order history and now returns directly to Wantiss Home. Chromium verified the owned order and the foreign-account denial through isolated Auth and PostgreSQL. [Goodies history evidence](docs/production-readiness/WP02_GOODIES_HISTORY_VERIFICATION.json)

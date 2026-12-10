@@ -41,7 +41,7 @@ All 22 page keys have a source entry, including calls forwarded by Profile and G
 | `goodiesOrders` | Goodies Tools, the Goodies Orders panel shortcut or an owned order notice. | [Goodies Tools](../../../src/screens/businessSpace/BusinessSpaceGoodies.tsx) · [Orders panel](../../../src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx) · [Notice mapping](../../../src/features/Goodies/notifications.ts) |
 | `goodiesReviews` | Goodies Tools → Reviews. | [Goodies Tools](../../../src/screens/businessSpace/BusinessSpaceGoodies.tsx) |
 
-The source census also records the four dock panel mounts, so a visible dock control and its panel can be reconciled separately. The existing Listings runtime case opens `WTX-BUSINESS-PANELS-V-a32ad266881b`. The listing wizard mount `WTX-BUSINESS-WIZARD-V-5d3910f4c80d` opens from eligible legacy feature and listing actions. Goodies routes to its dedicated Products page and Stayz uses its dedicated property editor. The generic wizard's feature schema, steps and draft/publish variants still need their own classification. [Host](../../../src/screens/businessSpace/BusinessSpaceScreen.tsx) · [Listings](../WP02_BUSINESS_SPACE_LISTINGS_VERIFICATION.json) · [Wizard](../../../src/screens/businessSpace/BusinessSpaceShared.tsx)
+The source census also records the four dock panel mounts, so a visible dock control and its panel can be reconciled separately. The existing Listings runtime case opens `WTX-BUSINESS-PANELS-V-a32ad266881b`. The listing wizard mount `WTX-BUSINESS-WIZARD-V-5d3910f4c80d` opens from eligible feature and listing actions. Goodies routes to its dedicated Products page. Stayz uses the shared wizard with its property-specific authorization and save path. [Host](../../../src/screens/businessSpace/BusinessSpaceScreen.tsx) · [Listings](../WP02_BUSINESS_SPACE_LISTINGS_VERIFICATION.json) · [Listing wizard](#listing-wizard)
 
 The scanner checks 46 literal or two-way page calls, five panel calls and 22 sheet calls against their source hosts. Eight page calls receive a value at runtime. Profile and Goodies Tools forward the choices in their own rows. Workspace notices resolve through the Goodies notification mapper or the guarded legacy `d.page` branch. Search uses `goodiesProducts` and `goodiesOrders` in Goodies and an RPC result in legacy workspaces. The action queue forwards `goodiesOrders` or `goodiesProducts` from its typed cases. The remaining notification, search and action results need runtime verification. [Route guard](../../../scripts/inventory-production-readiness.cjs) · [Notice destinations](../../../src/features/Goodies/notifications.ts) · [Business search](../../../src/services/goodiesWorkspace.ts)
 
@@ -162,3 +162,27 @@ Goodies Tools opens the selected workspace's request list. Chromium displayed th
 ### Workspace Search
 
 Chromium opened the existing Search handle with its two-tap gesture. The product result opened the exact private product and Back restored the original query. A second query matched a product and an order. Orders kept only the order, opened the exact result and restored the filter on return. Both reads carried the selected workspace ID. The isolated database denied the foreign merchant's order read. Back exited to the workspace, where a new entry opened Search with an empty query. [Search evidence](../WP02_BUSINESS_SEARCH_VERIFICATION.json)
+
+### Listing wizard
+
+The census reads 56 form steps from the 15 feature schemas. The common Review body renders after the last feature step and is shared across those schemas. Goodies has five retained generic step declarations, but its active workspace routes to Products. Stayz uses the same renderer with property-specific requests and owner or admin access. The other 13 feature schemas use the legacy draft path when their workspace feature has been activated. [Source candidates](../MASTER_SCREEN_INVENTORY.json) · [Wizard source](../../../src/screens/businessSpace/BusinessSpaceShared.tsx)
+
+| Feature | Declared steps |
+| --- | --- |
+| Goodies, legacy declarations | Basics, Photos, Pricing and stock, Variants, Delivery |
+| Stayz | Property, Spaces, Photos, Pricing, Rules and calendar |
+| Flyz | Route, Schedule, Fare, Photos |
+| Woulib | Service, Vehicle, Coverage, Pricing, Availability |
+| Rideza | Vehicle, Photos, Rates, Rental terms |
+| Habita | Property, Details, Photos, Price and contact |
+| Services | Basics, Photos, Pricing, Coverage and availability |
+| Arts & Lits | Basics, Details, Photos, Price and shipping |
+| Gatherz / Eventiss | Event, When and where, Tickets, Policies |
+| Glowz | Treatment, Price and add-ons, Where and when |
+| Streamz | Content, Media, Monetisation |
+| Dealz | Deal, Offer, Redemption |
+| Globiz | Offer, Contact |
+| Bidz | Item, Auction, Delivery |
+| Lutz | Prize, Tickets and draw, Rules |
+
+Next validates the current step, and Save draft validates the title. Closing a legacy wizard can save a named draft. The shared Review body can reopen each step and delegates submission to the feature-specific path. The legacy `create_draft`, `set_draft_stock` and `publish_listing` definitions were absent from the checked migration and captured SQL. Those side effects remain open under WP-05. [Wizard actions](../../../src/screens/businessSpace/BusinessSpaceShared.tsx) · [Migration reconciliation](../MIGRATION_AND_SCHEMA_RECONCILIATION.md)
