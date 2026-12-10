@@ -277,7 +277,7 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
  const [composerSurface,setComposerSurface]=useState<'voice'|'emoji'|null>(null);
  const sendLock=useRef(false);
  const [recentEmojis,setRecentEmojis]=useState<string[]>(['👍','❤️','😊','😂']);
- const chatInput=useRef<TextInput keyboardAppearance={dark?'dark':'light'}>(null);
+ const chatInput=useRef<TextInput>(null);
  const chatScroll=useRef<ScrollView>(null);
  const chatNearEnd=useRef(true);
  useEffect(()=>{chatNearEnd.current=true;},[activeConversation?.id]);

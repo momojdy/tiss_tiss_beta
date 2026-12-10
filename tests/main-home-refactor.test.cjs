@@ -219,7 +219,7 @@ test('Phase 2.1 all seven channels drive the same screen state independent of di
   assert.equal(selectHomeChannel(state,'buyer-a',null),state);
   const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');
   assert.ok(home.includes('channel={channel} onChannelPress={onChannelPress}'));
-  assert.ok(home.includes('<HomeFeed channel={channel} context='));
+  assert.ok(home.includes('<HomeFeed channel={channel} dark={dark} context='));
   assert.ok(home.includes('effectiveHomeChannel(channelSelection,scope,order)'));
 });
 test('Phase 2.1 actual tab and feed components render selected channel and dispatch all seven presses',()=>{
@@ -266,7 +266,7 @@ require('./home-state-presentation.test.cjs');
 test('Home uses neutral fallback only for ineligible commercial slots and actual market/CMS recovery actions',()=>{
  const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8'),feed=fs.readFileSync(path.join(root,'src/screens/Main/home/HomeFeed.tsx'),'utf8');
  assert.ok(home.includes('home.eligibility?.teaser?<TeaserRow p={p}/>:<HomeNeutralTeaser'));
- assert.ok(home.includes('>:<HomeNeutralBanner copy={home.copy}/>}'));
+ assert.ok(home.includes('>:<HomeNeutralBanner dark={dark} copy={home.copy}/>}'));
  assert.ok(home.includes('home.eligibility?.popup?<MainPromoPopup/>:null'));
  assert.ok(home.includes('onRetryPresentation={home.retryPresentation}'));
  assert.ok(feed.includes('onPress:onRetryMarket'));assert.ok(feed.includes('onPress:onRetryPresentation'));assert.ok(feed.includes('onPress:onChooseMarket'));

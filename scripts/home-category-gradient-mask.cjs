@@ -48,24 +48,44 @@ function maskFor(data){
   components++;count+=tail;for(let j=0;j<tail;j++)selected[queue[j]]=1;
  }
  // A non-circle icon (More, for example) has no eligible large exposed area.
- if(count<2500)return {path:'',pixels:0,candidate,components:0};
- // 250x250 mask, oversampled for the 52pt category icon. Merge identical
- // scanline runs vertically to keep SVG path complexity bounded.
- const grid=250,commands=[];let previous=new Map();
- function finish(r){commands.push('M'+r.x+' '+r.y+'h'+r.w+'v'+r.h+'h-'+r.w+'z');}
- for(let y=0;y<grid;y++){
-  const row=[];for(let x=0;x<grid;x++){const p=(y*2*w+x*2);row.push(selected[p]+selected[p+1]+selected[p+w]+selected[p+w+1]>=3);}
-  const next=new Map();for(let x=0;x<grid;){if(!row[x]){x++;continue;}const start=x;while(x<grid&&row[x])x++;const width=x-start,key=start+':'+width,r=previous.get(key)||{x:start,y,w:width,h:0};r.h++;next.set(key,r);}
-  for(const [key,r] of previous)if(!next.has(key))finish(r);previous=next;
+ if(count<2500)return {path:'',edge:'',pixels:0,refined:0,edgeCount:0,candidate,components:0};
+ // Preserve the original 500px sampling grid and refine only the immediate
+ // antialiased perimeter of the high-confidence gradient mask. Never apply
+ // a global tolerance or flood into the illustration's similarly pale colors.
+ const edge=new Uint8Array(n);
+ let refined=0,edgeCount=0;
+ for(let pass=0;pass<2;pass++){
+  const add=[];
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+   const i=y*w+x,j=i*4;if(selected[i]||data[j+3]<20||((x-279)**2+(y-228)**2)>218**2)continue;
+   if(!(selected[i-1]||selected[i+1]||selected[i-w]||selected[i+w]))continue;
+   if(Math.max(...colors[x].map((v,c)=>Math.abs(v-data[j+c])))<=12)add.push(i);
+  }
+  for(const i of add){selected[i]=1;refined++;}
  }
- for(const r of previous.values())finish(r);
- return {path:commands.join(''),pixels:count,candidate,components};
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  const i=y*w+x,j=i*4;if(selected[i]||data[j+3]<60||((x-279)**2+(y-228)**2)>218**2)continue;
+  if(!(selected[i-1]||selected[i+1]||selected[i-w]||selected[i+w]))continue;
+  const delta=Math.max(...colors[x].map((v,c)=>Math.abs(v-data[j+c])));
+  if(delta<=35){edge[i]=1;edgeCount++;}
+ }
+ function toPath(grid){
+  const commands=[];let previous=new Map();
+  function finish(r){commands.push('M'+r.x+' '+r.y+'h'+r.w+'v'+r.h+'h-'+r.w+'z');}
+  for(let y=0;y<h;y++){
+   const next=new Map();for(let x=0;x<w;){if(!grid[y*w+x]){x++;continue;}const start=x;while(x<w&&grid[y*w+x])x++;const width=x-start,key=start+':'+width,r=previous.get(key)||{x:start,y,w:width,h:0};r.h++;next.set(key,r);}
+   for(const [key,r] of previous)if(!next.has(key))finish(r);previous=next;
+  }
+  for(const r of previous.values())finish(r);
+  return commands.join('');
+ }
+ return {path:toPath(selected),edge:toPath(edge),pixels:count,refined,edgeCount,candidate,components};
 }
 module.exports={REVISION,ASSET_BASE,NAMES,decodeRGBA,maskFor,gradient};
 if(require.main===module){
  const fs=require('node:fs'),path=require('node:path'),{inflateSync}=require('node:zlib');
  (async()=>{const icons={};for(const name of NAMES){const response=await fetch(ASSET_BASE+name);if(!response.ok)throw Error(name+' '+response.status);
   const result=maskFor(decodeRGBA(new Uint8Array(await response.arrayBuffer()),inflateSync));
-  icons[name]=result.path;console.log(name,result.pixels,result.components);
- }const file=path.join(__dirname,'../src/lib/homeCategoryGradientMasks.json');fs.writeFileSync(file,JSON.stringify({revision:REVISION,icons},null,2)+'\n');})().catch(error=>{console.error(error);process.exitCode=1;});
+  icons[name]={path:result.path,edge:result.edge};console.log(name,result.pixels,result.refined,result.edgeCount,result.components);
+ }const file=path.join(__dirname,'../src/lib/homeCategoryGradientMasks.json');fs.writeFileSync(file,JSON.stringify({revision:REVISION,viewBox:500,icons},null,2)+'\n');})().catch(error=>{console.error(error);process.exitCode=1;});
 }
