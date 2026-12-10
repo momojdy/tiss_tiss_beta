@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Image, Pressable, Text, View, useColorScheme } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Image, Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import Svg,{Path,Circle} from 'react-native-svg';
 import { supabase } from '../../../lib/supabase';
 import { useHome } from './HomeContentContext';
@@ -18,6 +18,21 @@ function HomeNavIcon({name}:{name:'television-play'|'message-text-outline'|'cart
  </Svg>;
 }
 
+/** Only the Following preview can change the existing Home control's role.
+ * Preserve the logo footprint and all other dock controls. */
+function FollowingHomeGlyph({source,returnToTop,reducedMotion}:{source:string;returnToTop:boolean;reducedMotion:boolean}){
+ const progress=useRef(new Animated.Value(returnToTop?1:0)).current;
+ useEffect(()=>{if(reducedMotion){progress.setValue(returnToTop?1:0);return;}const animation=Animated.timing(progress,{toValue:returnToTop?1:0,duration:200,useNativeDriver:true});animation.start();return()=>animation.stop();},[progress,returnToTop,reducedMotion]);
+ return <View style={s.homeCircle}>
+  <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject,{alignItems:'center',justifyContent:'center',opacity:progress.interpolate({inputRange:[0,1],outputRange:[1,0]})}]}><Image source={{uri:source}} style={s.homeLogo} resizeMode="contain"/></Animated.View>
+  <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject,{alignItems:'center',justifyContent:'center',opacity:progress}]}>
+   <Svg width={29} height={29} viewBox="0 0 24 24" fill="none" stroke={MAGENTA} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Path d="M12 3c3 2.5 4.6 6 4.6 10.4L12 17.8l-4.6-4.4C7.4 9 9 5.5 12 3zM7.5 11 4 14.5v3l5-1.5m7.5-5 3.5 3.5v3l-5-1.5M10 19l-1 3m3-3v3m2-3 1 3"/><Circle cx={12} cy={10} r={1.7}/>
+   </Svg>
+  </Animated.View>
+ </View>;
+}
+
 function NavLabel({children,style}:{children:string;style?:object}){return <Text style={[s.navLabel,style]}>{children}
     </Text>}
 
@@ -28,7 +43,7 @@ function MessageBadge({count,color}:{count:number;color?:string}){if(count<=0)re
     </Text>
     </View>}
 
-export function BottomNav({onMePress,onMessagesPress,onShowcasePress,onCartPress,previewCartCount=0}:{onMePress?:()=>void;onMessagesPress?:()=>void;onShowcasePress?:()=>void;onCartPress?:()=>void;previewCartCount?:number}){const{copy:h,images:im}=useHome();
+export function BottomNav({onMePress,onMessagesPress,onShowcasePress,onCartPress,previewCartCount=0,onHomePress,homeReturnToTop=false}:{onMePress?:()=>void;onMessagesPress?:()=>void;onShowcasePress?:()=>void;onCartPress?:()=>void;previewCartCount?:number;onHomePress?:()=>void;homeReturnToTop?:boolean}){const{copy:h,images:im}=useHome();
   const [messages,setMessages]=useState<{count:number;origins:(Feature|undefined)[]}>({count:0,origins:[]});
   const [notices,setNotices]=useState<(Feature|undefined)[]>([]);
   const [noticeIndex,setNoticeIndex]=useState(0);
@@ -106,11 +121,13 @@ export function BottomNav({onMePress,onMessagesPress,onShowcasePress,onCartPress
   const messageColor=aggregateIndicator(palette,messages.origins,mode,'messageIndicator',MAGENTA);
   return <View style={{paddingHorizontal:14}}>
     <View style={s.nav}>
-    <View style={s.homeButton}>
+    {onHomePress?<Pressable testID="following-home-dock" accessibilityRole="button" accessibilityLabel={homeReturnToTop?'Back to top':'Home, top of Following'} onPress={onHomePress} style={s.homeButton}>
+    <FollowingHomeGlyph source={im.logo_asset_key||WANTISS_LOGO} returnToTop={homeReturnToTop} reducedMotion={reducedMotion}/>
+    </Pressable>:<View style={s.homeButton}>
     <View style={s.homeCircle}>
     <Image source={{uri:im.logo_asset_key||WANTISS_LOGO}} style={s.homeLogo} resizeMode="contain"/>
     </View>
-    </View>
+    </View>}
     <Pressable accessibilityRole="button" accessibilityLabel={h.nav_showcase} onPress={onShowcasePress} style={s.navButton}>
     <HomeNavIcon name="television-play"/>
     <NavLabel>{h.nav_showcase}

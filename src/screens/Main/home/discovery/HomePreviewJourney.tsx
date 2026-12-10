@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { AccessibilityInfo, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Svg, {Path} from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -158,7 +158,42 @@ function PreviewFavoriteChooser({model}: {model: HomeDesignPreviewModel}) {
   </KeyboardAvoidingView>;
 }
 
-export function HomePreviewJourney({ model, cartHost }: { model: HomeDesignPreviewModel; cartHost?:CartHost }) {
+/** Only Following root entry uses the recorded horizontal push/pop. The
+ * existing purchase/store/product Scene components and ordinary modal remain
+ * unchanged. Retain the final scene during the exit, but disable its touches. */
+function FollowingJourneyModal({model,cartHost,reducedMotion}:{model:HomeDesignPreviewModel;cartHost?:CartHost;reducedMotion:boolean}){
+  const {width}=useWindowDimensions();
+  const open=model.routes.length>0;
+  const lastModel=useRef(model);
+  if(open)lastModel.current=model;
+  const [retained,setRetained]=useState(false);
+  const x=useRef(new Animated.Value(width)).current;
+  useLayoutEffect(()=>{
+    if(open){
+      setRetained(true);
+      if(reducedMotion){x.setValue(0);return;}
+      x.setValue(width);
+      const enter=Animated.timing(x,{toValue:0,duration:250,easing:Easing.out(Easing.cubic),useNativeDriver:true});
+      enter.start();return()=>enter.stop();
+    }
+    if(!retained){x.setValue(width);return;}
+    if(reducedMotion){x.setValue(width);setRetained(false);return;}
+    const exit=Animated.timing(x,{toValue:width,duration:230,easing:Easing.inOut(Easing.cubic),useNativeDriver:true});
+    exit.start(({finished})=>{if(finished)setRetained(false);});
+    return()=>exit.stop();
+    // retained is a render-lifetime latch, not an animation trigger.
+  },[open,width,reducedMotion,x]);
+  const shown=open?model:lastModel.current;
+  return <Modal transparent visible={open||retained} animationType="none" presentationStyle="overFullScreen" statusBarTranslucent onRequestClose={()=>{if(open)model.back();}}>
+    <Animated.View style={[s.stage,{transform:[{translateX:x}]}]} pointerEvents={open?'auto':'none'} accessibilityElementsHidden={!open} importantForAccessibility={open?'auto':'no-hide-descendants'} testID="following-journey-stage">
+      {shown.routes.map((route,index)=><Scene key={route.key} route={route} active={index===shown.routes.length-1} model={shown} cartHost={cartHost}/>)}
+      {open?<PreviewToast model={model}/>:null}
+      {open&&model.pendingFavorite?<PreviewFavoriteChooser model={model}/>:null}
+    </Animated.View>
+  </Modal>;
+}
+
+export function HomePreviewJourney({ model, cartHost, followingEntry=false }: { model: HomeDesignPreviewModel; cartHost?:CartHost; followingEntry?:boolean }) {
   const [reducedMotion, setReducedMotion] = useState(false);
   useEffect(() => {
     let active = true;
@@ -172,13 +207,13 @@ export function HomePreviewJourney({ model, cartHost }: { model: HomeDesignPrevi
     <Modal transparent visible={!open && !!model.pendingFavorite} animationType={reducedMotion ? 'none' : 'fade'} statusBarTranslucent onRequestClose={model.dismissFavoriteChooser}>
       <PreviewFavoriteChooser model={model}/>
     </Modal>
-    <Modal visible={open} animationType={reducedMotion ? 'none' : 'slide'} presentationStyle="fullScreen" statusBarTranslucent onRequestClose={model.back}>
+    {followingEntry?<FollowingJourneyModal model={model} cartHost={cartHost} reducedMotion={reducedMotion}/>:<Modal visible={open} animationType={reducedMotion ? 'none' : 'slide'} presentationStyle="fullScreen" statusBarTranslucent onRequestClose={model.back}>
       <View style={s.stage} testID="home-preview-journey">
         {model.routes.map((route, index) => <Scene key={route.key} route={route} active={index === model.routes.length - 1} model={model} cartHost={cartHost} />)}
         <PreviewToast model={model} />
         {model.pendingFavorite ? <PreviewFavoriteChooser model={model}/> : null}
       </View>
-    </Modal>
+    </Modal>}
   </>;
 }
 

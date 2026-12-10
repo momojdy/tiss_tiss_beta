@@ -1021,3 +1021,8 @@ Product, variant/purchase, cart and checkout share local shop and Wantiss vouche
 
 
 **Purchase preview hotfix (2026-12-11):** Variant chip prices call the existing `previewPurchaseUnitCents` function directly; the voucher refactor must not remove the SKU-pricing dependency used during render. Render-level regression coverage exercises Buy now and Add to cart with priced non-visual options, with and without vouchers.
+
+
+## WTX-TB-003 — Following feed design preview (2026-12-11)
+
+Founder authorized implementation of the recording-driven consumer design only. In development Home, select **Following**. Existing Favs remains saved products; the seven persisted Home channel IDs and published CMS contract are unchanged. The isolated Following preview reuses bundled catalogue assets, existing seller IDs and existing product/store routes, with compact mixed publications, separate horizontal shop and filter rails, creator/shop action sheets, local follows/likes/comments/feedback, directional filter reveal, sample refresh and a contextual rocket return-to-top control. See [WTX-TB-003 design contract and video trace](docs/homepage/WTX_TB_003_DESIGN.md) and [protected source manifest](docs/homepage/WTX_TB_003_PROTECTED_SURFACES.json). Five explicitly reviewed integration files are the only changed existing Home sources; the other pinned Home files retain their prior bytes. No Supabase, migrations, permissions, release flags, financial operations, new dependencies, vendor/admin runtime publishing or deployment. Native visual and gesture acceptance remains outstanding; fixture behavior does not certify Taobao or production parity.

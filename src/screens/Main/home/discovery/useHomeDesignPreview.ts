@@ -1,4 +1,5 @@
 import {emptyVoucherChoice,legacyVoucherChoice,type PreviewVoucherChoice} from './previewVoucherModel';
+import {FOLLOWING_SAMPLE_SELLERS} from './previewFollowingModel';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getPreviewProduct, PREVIEW_PRODUCTS, selectPreviewProducts } from './previewCatalog';
 import { addPreviewCartLine, changePreviewQuantity, normalizePreviewSelection, rememberPreviewQuery, togglePreviewFavorite, previewCartKey } from './previewState';
@@ -46,6 +47,8 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const updateWishes=useCallback((action:WishAction)=>setWishSession(previous=>updateWishSession(previous,wishContextRef.current,action)),[]);
   useEffect(()=>{if(!enabled||!wishSession.gifts.some(gift=>gift.status==='reserved'))return;const timer=setInterval(()=>setWishSession(previous=>expireWishes(previous,Date.now())),1000);return()=>clearInterval(timer);},[enabled,wishSession.gifts]);
   const [followedSellerIds, setFollowedSellerIds] = useState<string[]>([]);
+  const followingSeeded=useRef(false);
+  const touchedFollowingSellers=useRef(new Set<string>());
   const [cart, setCart] = useState<PreviewCartLine[]>([]);
   const [cartWorkspace, setCartWorkspace] = useState<CartWorkspace>(emptyCartWorkspace);
   const [voucherChoice,setVoucherChoice]=useState<PreviewVoucherChoice>(()=>({...emptyVoucherChoice(),quantity:true}));
@@ -66,6 +69,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   useLayoutEffect(() => {
     if (previousScope.current === scope) return;
     previousScope.current = scope;
+    followingSeeded.current=false;touchedFollowingSellers.current.clear();
     setRoutes([]); setFavorites([]); setFavoriteCollections({}); setPendingFavorite(null); setCollectionNames(['Saved finds', 'Gift ideas']); setFollowedSellerIds([]); setCart([]); setCartWorkspace(emptyCartWorkspace()); setVoucherChoice({...emptyVoucherChoice(),quantity:true}); setJoinedGroups([]); joinedGroupRef.current = []; setSelections({}); setHistory([]); setRecentProductIds([]); setToast(''); setFeedFilters({});
     setAddressBook(DEMO_DELIVERY); setPickupSelections({}); setDeliveryConfirmed(false);
     if(!dispatch)setChatSession(createPreviewChatSession());
@@ -165,8 +169,21 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     setPendingFavorite(null);
     setToast('Saved to ' + chosen + ' · Preview only');
   }, [pendingFavorite, favorites,routes,selections,updateWishes]);
+  // WTX-TB-003: seed existing local merchant identities only when the user
+  // explicitly enters Following. Never reset a deliberate follow/unfollow.
+  const prepareFollowing=useCallback(()=>{
+    if(followingSeeded.current)return;
+    followingSeeded.current=true;
+    setFollowedSellerIds(previous=>[...new Set([...previous,...FOLLOWING_SAMPLE_SELLERS.filter(id=>!touchedFollowingSellers.current.has(id))])]);
+  },[]);
+  const setSellerFollowing=useCallback((sellerId:string,following:boolean)=>{
+    if(!sellerId)return;
+    touchedFollowingSellers.current.add(sellerId);
+    setFollowedSellerIds(previous=>following?(previous.includes(sellerId)?previous:[...previous,sellerId]):previous.filter(id=>id!==sellerId));
+  },[]);
   const toggleFollow = useCallback((sellerId: string) => {
     if (!sellerId) return;
+    touchedFollowingSellers.current.add(sellerId);
     setFollowedSellerIds(previous => previous.includes(sellerId) ?
       previous.filter(id => id !== sellerId) : [...previous, sellerId]);
   }, []);
@@ -281,7 +298,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
   const finish = useCallback(() => { setRoutes([]); setToast('Preview complete · No order was placed'); }, []);
   const toggleEnabled = useCallback(() => { cartPurchaseDrafts.current = {}; close(); if(dispatch)dispatch({type:'reset'});else setChatSession(createPreviewChatSession()); setWishSession(createWishSession()); setRecentProductIds([]); setPendingFavorite(null); setEnabled(value => !value); }, [close, dispatch]);
 
-  return { enabled, toggleEnabled, routes, wishSession,wishContext,updateWishes,openWishlists,openSavedProducts,createWishCollection,addWishMember,removeWishMember,chatSession, updateChat, updateChatGlobal, favorites, favoriteCollections, pendingFavorite, collectionNames, assignFavoriteCollection, dismissFavoriteChooser, followedSellerIds, cart, joinedGroups,
+  return { enabled, toggleEnabled, routes, wishSession,wishContext,updateWishes,openWishlists,openSavedProducts,createWishCollection,addWishMember,removeWishMember,chatSession, updateChat, updateChatGlobal, favorites, favoriteCollections, pendingFavorite, collectionNames, assignFavoriteCollection, dismissFavoriteChooser, followedSellerIds, prepareFollowing, setSellerFollowing, cart, joinedGroups,
     deliveryConfirmed, confirmDelivery, deliveryFor: (id: string) => {
       const product = getPreviewProduct(id);
       return product ? deliveryForDemoProduct(addressBook, product, pickupSelections[id]) : chooseDemoDelivery(addressBook);

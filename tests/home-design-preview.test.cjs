@@ -2932,6 +2932,11 @@ test('WTX-TB-001 previously approved General surfaces remain locked at the pre-p
   };
   for(const [file,expected] of Object.entries(baseline)){
     let bytes=fs.readFileSync(path.join(root,file));
+    if(file==='src/screens/Main/mainHomeScreen.tsx'){
+      const approved=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_PROTECTED_SURFACES.json'),'utf8')).authorizedIntegration.find(entry=>entry.path===file);
+      assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),approved.after,'Exact founder-authorized WTX-TB-003 host integration');
+      continue;
+    }
     // WTX-TB-002 authorizes only a host navigation prop on Home. Strip exactly
     // that wiring before comparing the protected visual source to its old blob.
     if(file==='src/screens/Main/mainHomeScreen.tsx'){
@@ -3371,4 +3376,22 @@ test('WTX-TB-001/WTX-TB-002 purchase render evaluates all non-visual variant pri
    assert.ok(collect(row,node=>node.children?.includes(expected)).length,'variant price must use shared SKU pricing');
   }
  }
+});
+
+
+test('WTX-TB-003 shared merchant-follow preview seeds only on entry, preserves explicit decisions and resets account scope',()=>{
+ const host=controllerHarness();let model=host.render();
+ const sellers=load('previewFollowingModel').FOLLOWING_SAMPLE_SELLERS;
+ assert.deepEqual(model.followedSellerIds,[]);
+ model.setSellerFollowing(sellers[0],false);model.prepareFollowing();model=host.render();
+ assert.deepEqual(model.followedSellerIds,sellers.slice(1));
+ model.setSellerFollowing(sellers[1],false);model=host.render();model.prepareFollowing();model=host.render();
+ assert.deepEqual(model.followedSellerIds,sellers.slice(2));
+ model.setSellerFollowing(sellers[0],true);model.setSellerFollowing(sellers[0],true);model=host.render();
+ assert.equal(model.followedSellerIds.filter(id=>id===sellers[0]).length,1);
+ model.openShopProducts(sellers[0]);model=host.render();assert.equal(model.routes.at(-1).shopPane,'catalog');
+ model.pop();model=host.render();assert.ok(model.followedSellerIds.includes(sellers[0]));
+ assert.deepEqual(model.favorites,[]);
+ model=host.render('account-b:HT');assert.deepEqual(model.followedSellerIds,[]);
+ model.prepareFollowing();model=host.render();assert.deepEqual(model.followedSellerIds,sellers);
 });

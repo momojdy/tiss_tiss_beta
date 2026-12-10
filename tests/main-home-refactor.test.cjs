@@ -43,6 +43,21 @@ function fingerprint(source) {
 for (const [file, hash] of Object.entries(expected)) {
   test('Phase 0.8 preserved extraction: ' + file, () => {
     let source=fs.readFileSync(path.join(root,file),'utf8');
+    // WTX-TB-003 explicitly authorizes three preview-only Home shell entry
+    // changes. Require exact reviewed replacement blob hashes (not a broad
+    // exemption); all other original extraction checks remain unchanged.
+    if(['src/screens/Main/mainHomeScreen.tsx','src/screens/Main/home/MainTabSelector.tsx','src/screens/Main/home/BottomNav.tsx'].includes(file)){
+      const manifest=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_PROTECTED_SURFACES.json'),'utf8'));
+      const approved=manifest.authorizedIntegration.find(entry=>entry.path===file);
+      assert.ok(approved);
+      const bytes=fs.readFileSync(path.join(root,file));
+      assert.equal(require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),approved.after);
+      if(file.endsWith('BottomNav.tsx')){
+        assert.match(source,/<Svg width=\{25\} height=\{25\} viewBox="0 0 24 24" fill="none" stroke=\{NAV_MUTED\} strokeWidth=\{1\.25\}/);
+        assert.deepEqual([...source.matchAll(/<HomeNavIcon name="([^"]+)"\/>/g)].map(match=>match[1]),['television-play','message-text-outline','cart-outline','cart-outline','emoticon-happy-outline']);
+      }
+      return;
+    }
     // WTX-TB-002 permits only the existing Messages/Me callbacks to be
     // handed to the cart host. Compare all remaining Home source unchanged.
     if(file==='src/screens/Main/mainHomeScreen.tsx'){
@@ -325,3 +340,6 @@ test('slogan strip has stable pages and a single native loop with identical wrap
 });
 
 test('Wantiss is the first search slogan without changing stored CMS fields',()=>{const search=fs.readFileSync(path.join(root,'src/screens/Main/home/SearchBar.tsx'),'utf8');assert.ok(search.includes('slogans={[h.slogan_2,h.slogan_3,h.slogan_1]}'));});
+
+// WTX-TB-003: run the exact protected-source and Following render/model contract in the existing CI entry.
+require('./home-following-preview.test.cjs');

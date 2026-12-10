@@ -1,0 +1,141 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),ts=require('typescript');
+const root=path.resolve(__dirname,'..'),directory=path.join(root,'src/screens/Main/home/discovery');
+const manifest=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_PROTECTED_SURFACES.json'),'utf8'));
+function gitBlob(file){const bytes=fs.readFileSync(path.join(root,file));return crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');}
+test('WTX-TB-003 freezes existing approved Home source, with five exact authorized entry integrations',()=>{
+ assert.equal(manifest.authorizedIntegration.length,5);
+ assert.ok(Object.keys(manifest.protected).length>=100);
+ for(const [file,hash] of Object.entries(manifest.protected))assert.equal(gitBlob(file),hash,'Protected surface changed: '+file);
+ for(const entry of manifest.authorizedIntegration){assert.notEqual(entry.before,entry.after);assert.equal(manifest.protected[entry.path],entry.after);}
+});
+const modules=new Map();
+let slots=[],cursor=0;
+const react={createElement:(type,props,...children)=>({type,props:props??{},children}),Fragment:'Fragment',
+ useState:initial=>{const i=cursor++;if(!(i in slots))slots[i]=typeof initial==='function'?initial():initial;return [slots[i],next=>{slots[i]=typeof next==='function'?next(slots[i]):next;}]},
+ useRef:initial=>{const i=cursor++;if(!(i in slots))slots[i]={current:initial};return slots[i];},
+ useMemo:factory=>factory(),useEffect:()=>{},useCallback:fn=>fn,useImperativeHandle:()=>{},forwardRef:fn=>fn};
+const native={View:'View',Text:'Text',TextInput:'TextInput',Pressable:'Pressable',ScrollView:'ScrollView',RefreshControl:'RefreshControl',Modal:'Modal',KeyboardAvoidingView:'KeyboardAvoidingView',Platform:{OS:'ios'},StyleSheet:{create:x=>x,absoluteFillObject:{}},Animated:{View:'Animated.View',Value:class{constructor(value){this.value=value;}setValue(v){this.value=v;}}},useWindowDimensions:()=>({width:390,height:844})};
+const primitives={colors:{accent:'#BF008E',ink:'#211923',muted:'#605567',bg:'#fff',surface:'#fff',blush:'#FBE8EF',soft:'#F6F0F3',line:'#EDE5E9',gold:'#DAAE67',red:'#BE4456'},PreviewImage:'Image',PreviewEmpty:'Empty'};
+const h=react.createElement;
+function load(name){
+ const base=path.join(directory,name),file=fs.existsSync(base+'.ts')?base+'.ts':base+'.tsx';
+ if(modules.has(file))return modules.get(file);
+ const source=fs.readFileSync(file,'utf8'),compiled=ts.transpileModule(source,{fileName:file,reportDiagnostics:true,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}});
+ assert.equal(compiled.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0,'Syntax: '+name);
+ const mod={exports:{}};
+ new Function('require','module','exports','setTimeout','clearTimeout',compiled.outputText)(request=>{
+  if(request==='react')return react;
+  if(request==='react-native')return native;
+  if(request==='react-native-svg')return {default:'Svg',Path:'Path',Circle:'Circle',__esModule:true};
+  if(request==='react-native-safe-area-context')return {useSafeAreaInsets:()=>({top:0,bottom:20,left:0,right:0})};
+  if(request==='../homeConstants')return {F_INTER:'System'};
+  if(request==='./PreviewPrimitives')return primitives;
+  if(/\.(jpg|png|webp)$/.test(request)){const asset=path.resolve(directory,request);assert.ok(fs.existsSync(asset),asset);return asset;}
+  if(request.startsWith('./'))return load(request.slice(2));
+  throw Error('Unexpected dependency: '+request);
+ },mod,mod.exports,()=>1,()=>{});
+ modules.set(file,mod.exports);return mod.exports;
+}
+const m=load('previewFollowingModel'),catalog=load('previewCatalog'),sellers=m.FOLLOWING_SAMPLE_SELLERS;
+const initial=m.createFollowingSession;
+const first=m.FOLLOWING_POSTS[0],merchant=m.FOLLOWING_POSTS.find(p=>p.kind==='merchant');
+const ids=list=>list.map(p=>p.id);
+test('WTX-TB-003 publication fixtures use only existing sample IDs, merchant identity and distinct content layouts',()=>{
+ assert.equal(m.FOLLOWING_POSTS.length,15);
+ assert.equal(new Set(ids(m.FOLLOWING_POSTS)).size,15);
+ assert.deepEqual(new Set(m.FOLLOWING_POSTS.map(p=>p.layout)),new Set(['portrait','mosaic2','mosaic3','prices']));
+ for(const post of m.FOLLOWING_POSTS){assert.ok(post.productIds.length);for(const id of post.productIds){const product=catalog.getPreviewProduct(id);assert.ok(product);assert.equal(product.sellerId,post.sellerId);}}
+ assert.equal(m.selectFollowingPosts(initial(),sellers,'all')[0].id,first.id);
+ assert.ok(m.selectFollowingPosts(initial(),[],'all').every(p=>p.suggested));
+ assert.equal(m.followingShops(sellers).length,sellers.length);
+});
+test('WTX-TB-003 every filter applies independently, with no fictitious production data',()=>{
+ const all=m.selectFollowingPosts(initial(),sellers,'all');
+ const expected={new:p=>p.fresh,activity:p=>p.activity,preview:p=>p.preview,seasonal:p=>p.seasonal,purchased:p=>p.purchased,offers:p=>p.offer,live:p=>m.followingProducts(p).some(i=>i.live)};
+ for(const [key,predicate] of Object.entries(expected)){const filtered=m.selectFollowingPosts(initial(),sellers,key);assert.deepEqual(ids(filtered),ids(all.filter(predicate)));assert.ok(filtered.length,key);}
+ const style=m.selectFollowingPosts(initial(),sellers,'category','Style');assert.ok(style.length);assert.ok(style.every(p=>m.followingProducts(p).some(i=>i.category==='Style')));
+ assert.deepEqual(m.selectFollowingPosts(initial(),sellers,'special'),[]);
+ const special=m.toggleSpecialFollowing(initial(),merchant);
+ assert.deepEqual(ids(m.selectFollowingPosts(special,sellers,'special')),ids(all.filter(p=>p.authorId===merchant.authorId)));
+ const recent=merchant.productIds[0];
+ assert.ok(m.selectFollowingPosts(initial(),sellers,'frequent','All',undefined,[recent]).every(p=>p.sellerId===merchant.sellerId));
+ assert.ok(m.selectFollowingPosts(initial(),sellers,'all','All',merchant.sellerId).every(p=>p.sellerId===merchant.sellerId));
+ assert.equal(m.FOLLOWING_FILTERS.length,11);
+});
+test('WTX-TB-003 follow and feedback isolate creator, merchant, publication and collection scopes',()=>{
+ let state=initial();
+ assert.equal(m.isFollowingAuthor(first,state,sellers),false);
+ state=m.setCreatorFollow(state,first,true);state=m.setCreatorFollow(state,first,true);
+ assert.deepEqual(state.creators,[first.authorId]);assert.equal(m.isFollowingAuthor(first,state,sellers),true);
+ assert.equal(m.isFollowingAuthor(merchant,state,sellers),true);
+ state=m.setCreatorFollow(state,first,false);assert.deepEqual(state.creators,[]);
+ const all=m.selectFollowingPosts(state,sellers,'all');
+ for(const reason of ['seen','quality'])assert.deepEqual(ids(m.selectFollowingPosts(m.applyFollowingFeedback(state,merchant,reason),sellers,'all')),ids(all.filter(p=>p.id!==merchant.id)));
+ assert.deepEqual(ids(m.selectFollowingPosts(m.applyFollowingFeedback(state,merchant,'author'),sellers,'all')),ids(all.filter(p=>p.authorId!==merchant.authorId)));
+ assert.deepEqual(ids(m.selectFollowingPosts(m.applyFollowingFeedback(state,merchant,'collection'),sellers,'all')),ids(all.filter(p=>p.authorId!==merchant.authorId||p.layout!==merchant.layout)));
+ state=m.likeFollowingPost(state,first.id);assert.deepEqual(state.liked,[first.id]);state=m.likeFollowingPost(state,first.id);assert.deepEqual(state.liked,[]);
+ assert.equal(m.addFollowingComment(state,first.id,'   '),state);
+ assert.deepEqual(m.addFollowingComment(state,first.id,'  Nice! ').comments[first.id],['Nice!']);
+});
+test('WTX-TB-003 scroll direction hysteresis reproduces collapse, reverse reveal, overscroll and return to top',()=>{
+ let scroll=m.stepFollowingScroll(m.initialFollowingScroll,0,86,43);
+ assert.equal(scroll.filterY,86);assert.equal(scroll.deep,false);
+ scroll=m.stepFollowingScroll(scroll,60,86,43);assert.equal(scroll.filterY,26);
+ scroll=m.stepFollowingScroll(scroll,160,86,43);assert.equal(scroll.filterY,-43);assert.equal(scroll.filterVisible,false);assert.equal(scroll.deep,true);
+ scroll=m.stepFollowingScroll(scroll,155,86,43);assert.equal(scroll.direction,'forward');
+ scroll=m.stepFollowingScroll(scroll,148,86,43);assert.equal(scroll.direction,'reverse');assert.equal(scroll.filterY,0);assert.equal(scroll.filterVisible,true);
+ scroll=m.stepFollowingScroll(scroll,151,86,43);assert.equal(scroll.direction,'reverse');
+ scroll=m.stepFollowingScroll(scroll,156,86,43);assert.equal(scroll.direction,'forward');
+ scroll=m.stepFollowingScroll(scroll,-50,86,43);assert.equal(scroll.filterY,136);assert.equal(scroll.deep,false);
+ scroll=m.stepFollowingScroll(scroll,0,86,43);assert.equal(scroll.filterY,86);
+});
+const nodes=e=>Array.isArray(e)?e.flatMap(nodes):e&&typeof e==='object'?[e,...nodes(e.children)]:[];
+const byId=(e,id)=>nodes(e).find(n=>n.props?.testID===id);
+const postModule=load('PreviewFollowingPost'),actions=load('PreviewFollowingActionsSheet'),feed=load('PreviewFollowingFeed');
+test('WTX-TB-003 actual creator and shop menu layouts expose distinct controls and do not mutate on close',()=>{
+ const calls=[];
+ for(const [post,merchantMenu] of [[first,false],[merchant,true]]){
+  slots=[];cursor=0;
+  const view=actions.PreviewFollowingActionsSheet({post,following:true,special:false,onClose:()=>calls.push('close'),onFollow:()=>calls.push('follow'),onSpecial:()=>calls.push('special'),onFeedback:reason=>calls.push(reason),reducedMotion:true});
+  assert.equal(!!byId(view,'following-special-action'),merchantMenu);
+  assert.equal(!!byId(view,'following-feedback-collection'),merchantMenu);
+  assert.ok(byId(view,'following-feedback-seen'));assert.ok(byId(view,'following-feedback-quality'));assert.ok(byId(view,'following-feedback-author'));
+  assert.ok(byId(view,'following-relation-action'));byId(view,'following-feedback-quality').props.onPress();assert.equal(calls.pop(),'quality');
+  view.props.onClose();assert.equal(calls.pop(),'close');assert.equal(calls.length,0);
+ }
+});
+test('WTX-TB-003 actual feed callbacks retain post identity, route to existing shop products and update filter state',()=>{
+ slots=[];cursor=0;const calls=[];let followed=[...sellers];
+ const model={get followedSellerIds(){return followed;},recentProductIds:[],setSellerFollowing:(id,value)=>{followed=value?[...new Set([...followed,id])]:followed.filter(x=>x!==id);},openShopProducts:id=>calls.push(['shop',id]),openProduct:id=>calls.push(['product',id]),openLive:id=>calls.push(['live',id])};
+ const render=()=>{cursor=0;return feed.PreviewFollowingFeed({model,active:true,onDepthChange:()=>{},onExitPreview:()=>{}},null);};
+ const posts=view=>nodes(view).filter(n=>n.type===postModule.PreviewFollowingPost);
+ let view=render();assert.ok(byId(view,'following-shop-rail'));assert.ok(byId(view,'following-filter-rail'));assert.equal(posts(view).length,15);
+ const post=posts(view)[0];assert.equal(post.props.post.id,first.id);
+ post.props.onFollow();view=render();assert.equal(posts(view)[0].props.following,true);
+ post.props.onProduct(first.productIds[0]);assert.deepEqual(calls.pop(),['product',first.productIds[0]]);
+ const merchantPost=posts(view).find(n=>n.props.post.id===merchant.id);merchantPost.props.onShop();assert.deepEqual(calls.pop(),['shop',merchant.sellerId]);
+ byId(view,'following-filter-new').props.onPress();view=render();assert.ok(posts(view).length);assert.ok(posts(view).every(n=>n.props.post.fresh));
+ byId(view,'following-filter-all').props.onPress();view=render();assert.equal(posts(view).length,15);
+ posts(view)[0].props.onMore();view=render();
+ const menu=nodes(view).find(n=>n.type===actions.PreviewFollowingActionsSheet);assert.ok(menu);menu.props.onClose();view=render();assert.equal(posts(view).length,15);
+ posts(view)[0].props.onMore();view=render();nodes(view).find(n=>n.type===actions.PreviewFollowingActionsSheet).props.onFeedback('quality');view=render();assert.equal(posts(view).length,14);assert.ok(posts(view).every(n=>n.props.post.id!==first.id));
+});
+test('WTX-TB-003 preview-only integration retains real channels, one vertical body, existing shop journey and no network or payment dependency',()=>{
+ const read=p=>fs.readFileSync(path.join(root,p),'utf8'),base='src/screens/Main/home/discovery/';
+ const home=read('src/screens/Main/mainHomeScreen.tsx'),tabs=read('src/screens/Main/home/MainTabSelector.tsx'),nav=read('src/screens/Main/home/BottomNav.tsx'),journey=read(base+'HomePreviewJourney.tsx');
+ assert.match(home,/onFollowingPress=\{preview.enabled\?openFollowing:undefined\}/);
+ assert.match(home,/followingMounted\?<View key=\{followingScope\}/);
+ assert.match(home,/onHomePress=\{followingActive\?/);assert.match(nav,/following-home-dock/);
+ assert.match(tabs,/home-channel-following/);
+ assert.match(journey,/followingEntry\?<FollowingJourneyModal/);assert.match(journey,/translateX:x/);
+ assert.match(journey,/initialPane=\{route.shopPane\}/);
+ assert.doesNotMatch(read('src/lib/homeChannelSelection.ts'),/following-preview/);
+ const src=read(base+'PreviewFollowingFeed.tsx');
+ assert.match(src,/following-vertical-feed/);assert.match(src,/following-shop-rail/);assert.match(src,/following-filter-rail/);
+ assert.match(src,/model.openShopProducts\(sellerId\)/);
+ assert.match(src,/RefreshControl refreshing=\{refreshing\}/);
+ assert.match(src,/Release to refresh/);
+ for(const name of ['PreviewFollowingFeed.tsx','PreviewFollowingPost.tsx','PreviewFollowingActionsSheet.tsx','previewFollowingModel.ts'])assert.doesNotMatch(read(base+name),/from ['"][^'"]*(supabase|stripe|wallet|storage)|\bfetch\(|\.rpc\(|\.from\(['"]/i);
+});
