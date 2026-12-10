@@ -244,7 +244,7 @@ test('Founder-approved Me typography and row glyphs preserve all font sizes and 
  const fingerprint=source=>{let h=0xcbf29ce484222325n;for(let i=0;i<source.length;i++){h^=BigInt(source.charCodeAt(i));h=BigInt.asUintN(64,h*0x100000001b3n);}return h.toString(16).padStart(16,'0');};
  assert.equal(manifest.meTypographyCorrection.files.length,7);
  for(const baseline of manifest.meTypographyCorrection.files){
-  const expected=manifest.meActionIconCorrection.files.find(entry=>entry.path===baseline.path)??manifest.meHeaderCorrection.files.find(entry=>entry.path===baseline.path)??baseline;
+  const expected=manifest.meSavingsAmountCorrection.files.find(entry=>entry.path===baseline.path)??manifest.meActionIconCorrection.files.find(entry=>entry.path===baseline.path)??manifest.meHeaderCorrection.files.find(entry=>entry.path===baseline.path)??baseline;
   const source=fs.readFileSync(path.join(root,expected.path),'utf8');
   assert.deepEqual(expected.fontSizes,baseline.fontSizes);
   assert.equal(fingerprint(source.replace(/(fontWeight:\s*')\d{3}'/g,"$1WEIGHT'")),expected.nonWeightFingerprint,expected.path+' non-weight changes');
@@ -257,7 +257,10 @@ test('Founder-approved Me typography and row glyphs preserve all font sizes and 
  assert.match(me,/compactName:\{flex:1,color:INK,fontSize:19,fontWeight:'700'/);
  assert.match(me,/feedAreaText:\{fontSize:16,fontWeight:'500'/);
  const savings=manifest.meTypographyCorrection.files.find(entry=>entry.path==='src/components/me/MeSavingsCard.tsx');
- assert.equal(gitBlob(savings.path),savings.before,'Savings card must exactly match pre-typography source');
+ const savingsSource=fs.readFileSync(path.join(root,savings.path),'utf8');
+ assert.match(savingsSource,/amount: \{ fontSize: 18, fontWeight: '700'/);
+ const restoredSavings=Buffer.from(savingsSource.replace("amount: { fontSize: 18, fontWeight: '700'","amount: { fontSize: 18, fontWeight: '800'"));
+ assert.equal(crypto.createHash('sha1').update('blob '+restoredSavings.length+'\0').update(restoredSavings).digest('hex'),savings.before,'Only the savings amount weight may differ from the original card');
  const quickLinks=fs.readFileSync(path.join(root,'src/components/me/MeQuickLinksRow.tsx'),'utf8');
  assert.match(quickLinks,/icon: 'followed-shops' as const, label: 'Followed Shops', onPress: onPressFollowedShops/);
  assert.match(quickLinks,/<MeActionIcon name=\{item.icon\} size=\{22\} color="#25232A"\/>/);

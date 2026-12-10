@@ -1,7 +1,7 @@
 {
   "package": "WTX-TB-003",
   "baselineCommit": "e5273c255a37553fbbe88ac2dcd830eb25dd7982",
-  "rule": "Previously approved files are pinned byte-for-byte except explicitly authorized integrations. Founder correction 2026-12-11 permits Home dock navigation and scroll reset, retaining original appearance and saved offsets for other channels. Founder correction also permits cart drag surface, caption overflow control and promotion of the existing Top component; no other styling changes. The screenshot-led Favs comment sheet and empty state are explicitly authorized; comment interactions remain local to the preview. Founder-authorized 2026-12-11 dock consistency correction: share the approved Home renderer with Cart and Me; keep Me content and other designs unchanged. The Home/Me host retains its scoped preview model across these dock destinations, shares the existing unread indicator subscription and mounts only the active body; production release gates are unchanged. Founder-approved Me typography correction changes numeric font weights only, retaining all sizes and existing design. Founder screenshot correction restores the original Me profile/savings typography and authorizes only the Followed Shops glyph replacement outside that selection. Founder-authorized Me action icon correction replaces only the nine quick-link/order glyphs with a single thin outline renderer, retaining all prior typography and row layout. Founder-authorized Me icon balance correction supersedes only the previous icon geometry: restore original silhouettes except History and Followed Shops, medium 1.45 stroke.",
+  "rule": "Previously approved files are pinned byte-for-byte except explicitly authorized integrations. Founder correction 2026-12-11 permits Home dock navigation and scroll reset, retaining original appearance and saved offsets for other channels. Founder correction also permits cart drag surface, caption overflow control and promotion of the existing Top component; no other styling changes. The screenshot-led Favs comment sheet and empty state are explicitly authorized; comment interactions remain local to the preview. Founder-authorized 2026-12-11 dock consistency correction: share the approved Home renderer with Cart and Me; keep Me content and other designs unchanged. The Home/Me host retains its scoped preview model across these dock destinations, shares the existing unread indicator subscription and mounts only the active body; production release gates are unchanged. Founder-approved Me typography correction changes numeric font weights only, retaining all sizes and existing design. Founder screenshot correction restores the original Me profile/savings typography and authorizes only the Followed Shops glyph replacement outside that selection. Founder-authorized Me action icon correction replaces only the nine quick-link/order glyphs with a single thin outline renderer, retaining all prior typography and row layout. Founder-authorized Me icon balance correction supersedes only the previous icon geometry: restore original silhouettes except History and Followed Shops, medium 1.45 stroke. Founder correction sets only the Me Total Savings amount weight to 700 at its existing 18px size.",
   "authorizedIntegration": [
     {
       "path": "src/screens/Main/home/discovery/useHomeDesignPreview.ts",
@@ -158,7 +158,7 @@
     "src/screens/Main/mainMeScreen.tsx": "ff29cc674b87a6a990fb15b5921c680c0cfa735d",
     "src/shared/ui/WantissBottomDock.tsx": "990d4e292582877af2ad878af838e2d816d7e013",
     "App.tsx": "4f2f59537bd7150d25e090986c47205e4365bf81",
-    "src/components/me/MeSavingsCard.tsx": "dee4739202b2616caa82141e33421c7fc30a1eef",
+    "src/components/me/MeSavingsCard.tsx": "c12c63042a68f246af8b5cb4d2c2aceb4c301c8a",
     "src/components/me/MePromoBanner.tsx": "08a11e1ecc81ec30316c7377a2687f8107b80d92",
     "src/components/me/MeQuickLinksRow.tsx": "7ab3711ab22c12b6b1012ab53cca538fab5d13c8",
     "src/components/me/MeOrdersCard.tsx": "395888d2fe6772259f6280442d42390d83e5fe00",
@@ -527,5 +527,29 @@
     "originalIconSourceCommit": "f8ba94af00a7ad3620e23759a3443c31362e558b",
     "ioniconsSource": "https://github.com/ionic-team/ionicons/tree/v7.4.0/src/svg",
     "stroke": 1.45
+  },
+  "meSavingsAmountCorrection": {
+    "date": "2026-12-11",
+    "baseCommit": "dbb300baed09620c75ed7f3789eb853ca7be5b41",
+    "decision": "Total Savings amount 18px/700 only; preserve all other source.",
+    "files": [
+      {
+        "path": "src/components/me/MeSavingsCard.tsx",
+        "before": "dee4739202b2616caa82141e33421c7fc30a1eef",
+        "after": "c12c63042a68f246af8b5cb4d2c2aceb4c301c8a",
+        "nonWeightFingerprint": "3162d042227ab1d7",
+        "fontSizes": [
+          "11",
+          "18",
+          "10",
+          "8"
+        ],
+        "weights": [
+          "600",
+          "700",
+          "700"
+        ]
+      }
+    ]
   }
 }
