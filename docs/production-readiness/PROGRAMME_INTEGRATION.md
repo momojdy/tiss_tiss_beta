@@ -4,7 +4,7 @@
 
 WP-02 remains the active package. WP-00 preflight is recorded. WP-01 has a source-backed decision register, with remaining original references and feature-level requirements tracked in their owning packages. The source census and verified runtime cases are the current integration baseline. [Work package register](WORK_PACKAGE_REGISTER.md) · [Runtime cases](RUNTIME_RECONCILIATION.json)
 
-The latest combined Consumer run passed 80 isolated scenarios. The latest Admin run passed 35 scenarios, including both Goodies notification destinations and three Goodies Hub entries. The paired approval browser rerun passed 11 scenarios and verified that the applicant and reviewer read back the same new private workspace. Keep the Android approval result open until the device flow and database read-back pass together. [Courier evidence](WP02_COURIER_ASSIGNMENT_VERIFICATION.json) · [Admin evidence](WP02_ADMIN_GOODIES_HUB_VERIFICATION.json) · [Paired approval evidence](WP02_PAIRED_APPROVAL_VERIFICATION.json) · [Current handover](NEXT_AGENT_HANDOVER.md)
+The latest combined Consumer run passed 80 isolated scenarios. The latest Admin run passed 35 scenarios, including both Goodies notification destinations and three Goodies Hub entries. The paired Business Space browser run passed 12 scenarios, including the exact product notification path and access to the same private workspace after approval. Keep the Android approval result open until the device flow and database read-back pass together. [Courier evidence](WP02_COURIER_ASSIGNMENT_VERIFICATION.json) · [Admin evidence](WP02_ADMIN_GOODIES_HUB_VERIFICATION.json) · [Business Space evidence](WP02_BUSINESS_PRODUCT_NOTICE_VERIFICATION.json) · [Current handover](NEXT_AGENT_HANDOVER.md)
 
 ## Work carried forward
 

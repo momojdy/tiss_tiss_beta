@@ -982,4 +982,6 @@ The Admin Goodies notification walk opened a pending product as a read-only revi
 
 The Goodies Hub route walk verified Product review, Categories, Settings and their return to Ecosystem. [Goodies Hub](docs/production-readiness/WP02_ADMIN_GOODIES_HUB_VERIFICATION.json)
 
+Business Space product-review notifications open the selected Goodies product and return through Notifications to the same workspace. [Paired browser evidence](docs/production-readiness/WP02_BUSINESS_PRODUCT_NOTICE_VERIFICATION.json)
+
 The Goodies restricted shortcut opens the buyer’s existing order history and now returns directly to Wantiss Home. Chromium verified the owned order and the foreign-account denial through isolated Auth and PostgreSQL. [Goodies history evidence](docs/production-readiness/WP02_GOODIES_HISTORY_VERIFICATION.json)

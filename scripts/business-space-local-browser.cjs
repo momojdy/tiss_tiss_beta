@@ -308,4 +308,57 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, adminRo
       await new Promise(resolve => adminServer.close(resolve));
     }
   }
+
+    await scenario('Business Space notifications respect workspace scope and open the linked Goodies product', async () => {
+      const noticeId = '70000000-0000-4000-8000-000000000011';
+      const foreignNoticeId = '70000000-0000-4000-8000-000000000012';
+      const productId = pg(`select id from public.goodies_products where business_id='${foreignBusiness}' and name='Census Goodies Product'`);
+      assert.match(productId, /^[a-f0-9-]{36}$/i);
+      pg(`
+        insert into public.goodies_products
+          (id, business_id, name, price, emoji, stock, is_available, restriction, sort_order, created_at, updated_at, review_status, photo_urls)
+        values (gen_random_uuid(), '${foreignBusiness}', 'Census Other Goodies Product', 17, '🛍️', 2, false, 'none', 0, now(), now(), 'pending', '[]');
+        insert into public.notifications(id,user_id,title,body,notification_type,feature_name,destination,metadata)
+        values ('${noticeId}', '${actors.foreignOwner.id}', 'Census owned product review', 'Ready to review', 'goodies_vendor_product_review', 'Goodies', 'business_goodies_products', jsonb_build_object('business_id','${foreignBusiness}','product_id','${productId}')),
+          ('${foreignNoticeId}', '${actors.owner.id}', 'Census foreign recipient notice', 'Private recipient', 'goodies_vendor_product_review', 'Goodies', 'business_goodies_products', jsonb_build_object('business_id','${foreignBusiness}','product_id','${productId}')),
+          ('70000000-0000-4000-8000-000000000013', '${actors.foreignOwner.id}', 'Census other workspace notice', 'Private workspace', 'goodies_vendor_product_review', 'Goodies', 'business_goodies_products', jsonb_build_object('business_id','${ownerBusiness}'));
+      `);
+      const foreign = await actors.foreignOwner.sdk.from('notifications').select('id').eq('id', foreignNoticeId);
+      assert.equal(foreign.error, null, foreign.error?.message);
+      assert.deepEqual(foreign.data, []);
+
+      await withPage({}, async ({ button, text, fill, label, requests, screenshot }) => {
+        await signIn({ button, fill }, actors.foreignOwner);
+        await text(businesses.foreignName).waitFor();
+        await label('Notifications').tap();
+        // The workspace's Recent activity feed can show the same title beneath the Notifications page.
+        const inbox = text('Notifications').locator('xpath=../../..');
+        const notice = inbox.getByText('Census owned product review', { exact: true });
+        await notice.waitFor();
+        assert.equal(await inbox.getByText('Census foreign recipient notice', { exact: true }).count(), 0);
+        assert.equal(await inbox.getByText('Census other workspace notice', { exact: true }).count(), 0);
+        await screenshot('business-notice-owned-list');
+        await notice.tap();
+        await text('Census Goodies Product').waitFor();
+        assert.equal(await text('Census Other Goodies Product').count(), 0, 'A product review notification must focus its original product.');
+        assert.equal(pg(`select read from public.notifications where id='${noticeId}'`), 'true');
+        assert.ok(requests.some(item => item.path === '/rest/v1/notifications' && item.method === 'PATCH' && item.status === 204));
+        await screenshot('business-notice-goodies-product');
+        await text('Back').tap();
+        await notice.waitFor();
+        await screenshot('business-notice-goodies-return');
+        await text('Back').tap();
+        await text(businesses.foreignName).waitFor();
+      });
+
+      await withPage({}, async ({ button, text, fill, label, screenshot }) => {
+        await signIn({ button, fill }, actors.owner);
+        await text(businesses.ownerName).waitFor();
+        await label('Notifications').tap();
+        await text('No notifications yet').waitFor();
+        assert.equal(await text('Census foreign recipient notice').count(), 0);
+        await screenshot('business-notice-empty');
+      });
+      evidence.cases.push({ name: 'business-goodies-product-notice', workspaceScoped: true, recipientScoped: true, sameProduct: true, returnTarget: 'Notifications' });
+    });
 };

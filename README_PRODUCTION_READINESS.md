@@ -105,3 +105,5 @@ The Admin census now records the disposition of all 14 detail drawer keys. The 3
 The Admin product-submission notification links directly to the pending Goodies record. The 34-check isolated run verified read-only access, blocked approval and public-catalogue isolation. [Product notices](docs/production-readiness/WP02_ADMIN_PRODUCT_NOTICE_VERIFICATION.json)
 
 The 35-check Admin run verified Goodies Hub aliases into Product review, Content editor and Fees, with the existing staff permission checks and Ecosystem returns. [Goodies Hub](docs/production-readiness/WP02_ADMIN_GOODIES_HUB_VERIFICATION.json)
+
+The paired Business Space run passed 12 checks. The product-review notification opened the exact workspace product, marked the notice read and returned to Notifications. Foreign-workspace and foreign-recipient notices stayed hidden. [Business product notice](docs/production-readiness/WP02_BUSINESS_PRODUCT_NOTICE_VERIFICATION.json)

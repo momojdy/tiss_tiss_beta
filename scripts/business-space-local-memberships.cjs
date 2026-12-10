@@ -75,7 +75,7 @@ function buildSchema({ browser = false, storage = false } = {}) {
     section(staff, 'create table if not exists public.wantiss_admin_staff', 'create table if not exists public.wantiss_cms_content'),
     section(staff, 'create table if not exists public.wantiss_admin_audit_log', 'create index if not exists wantiss_admin_audit_resource_time_idx'),
     `alter table public.wantiss_admin_staff add column invited_at timestamptz, add column invitation_expires_at timestamptz;
-     create table public.notifications (user_id uuid, vendor_id text, title text, body text, notification_type text, feature_name text, destination text, metadata jsonb, read boolean default false);`,
+     create table public.notifications (id uuid primary key default gen_random_uuid(), user_id uuid, vendor_id text, title text, body text, notification_type text, feature_name text, destination text, metadata jsonb, read boolean default false, created_at timestamptz not null default now());`,
     section(readMigration(invitePermission), 'create or replace function public.wantiss_has_permission'),
     storage ? `grant usage on schema storage to anon, authenticated, service_role;` : `
       create schema storage;
@@ -108,7 +108,9 @@ function buildSchema({ browser = false, storage = false } = {}) {
       create policy census_courier_read on public.goodies_courier_roster for select to authenticated using (courier_id = auth.uid());
       alter table public.notifications enable row level security;
       create policy census_notification_read on public.notifications for select to authenticated using (user_id = auth.uid());
+      create policy census_notification_mark_read on public.notifications for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
       grant select on public.profiles, public.goodies_courier_roster, public.notifications to authenticated;
+      grant update (read) on public.notifications to authenticated;
       grant select on public.business_features, public.listings, public.conversations, public.payout_methods, public.payout_rules,
         public.goodies_products, public.goodies_builder_configs, public.goodies_store_schedules to authenticated;
     `,

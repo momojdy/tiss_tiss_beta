@@ -16,7 +16,11 @@ The existing control tests execute the actual dispatcher for every registered ke
 
 At `23c98c9c`, the exported workspace triggered `create_business` before the authenticated membership response. The first gate fix required a membership result before showing setup. The approved onboarding now removes automatic creation from the client. Membership failure presents Retry, and an empty successful response opens the application. [Runtime reconciliation](../RUNTIME_RECONCILIATION.json)
 
-These browser checks verify rendering and client requests. Native back and gestures, notification-origin transitions and the remaining vendor screens are open.
+These browser checks verify rendering and client requests. Native back and gestures and additional vendor screens remain open.
+
+### Business product review notification
+
+The notification carries the business and product UUIDs from the product review migration. Business Space opens the selected product through the existing workspace-scoped Products filter. Older notices with a missing or invalid product UUID open the product list. Chromium verified one visible owned notice, exclusion of notices for a foreign workspace or recipient, the persisted read flag, the exact product and Back through Notifications to the same workspace. A second owner reached a confirmed empty list. [Notification evidence](../WP02_BUSINESS_PRODUCT_NOTICE_VERIFICATION.json) · [Product review notification migration](../../../supabase/migrations/20261106030151_goodies_role_notifications.sql)
 
 ## Isolated Auth and PostgreSQL
 

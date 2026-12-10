@@ -253,10 +253,20 @@
       "candidateId": "WTX-BUSINESS-DISPATCH-V-e59e3e678c25",
       "kind": "PAGE",
       "route": "goodiesProducts",
-      "integratedCases": ["goodies-products-alias"],
+      "integratedCases": ["goodies-products-alias", "business-goodies-product-notice"],
       "integratedEvidence": "WP02_BUSINESS_SPACE_LISTINGS_VERIFICATION.json",
+      "notificationEvidence": "WP02_BUSINESS_PRODUCT_NOTICE_VERIFICATION.json",
       "status": "PARTIAL_WEB",
       "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#listings-and-products-entry-aliases"
+    },
+    {
+      "candidateId": "WTX-BUSINESS-DISPATCH-V-c5200807f353",
+      "kind": "PAGE",
+      "route": "notifications",
+      "integratedCases": ["business-goodies-product-notice"],
+      "integratedEvidence": "WP02_BUSINESS_PRODUCT_NOTICE_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#business-product-review-notification"
     },
     {
       "candidateId": "WTX-CONSUMER-AUTH-C-b7afa87d5047",

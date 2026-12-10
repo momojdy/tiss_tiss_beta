@@ -1,7 +1,8 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
 const id=n=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0'),user=id(1),notification=id(2),business=id(3),project=id(4);
 function load(file,imports={},extra={}){const module={exports:{}};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{module,exports:module.exports,setTimeout,clearTimeout,require:name=>{if(imports[name])return imports[name];throw Error('Unexpected import '+name);},process:{env:{EXPO_PUBLIC_GOODIES_PUSH_RELEASED:'true'}},...extra});return module.exports;}
-const routing=load('src/services/goodiesPushRouting.ts',{'../features/Goodies/notifications':load('src/features/Goodies/notifications.ts')});
+const notifications=load('src/features/Goodies/notifications.ts');
+const routing=load('src/services/goodiesPushRouting.ts',{'../features/Goodies/notifications':notifications});
 test('push payloads only contain validated notification/account references and cannot inject routes',()=>{
  assert.equal(routing.parseGoodiesPushReference({feature:'Goodies',notification_id:'invalid',user_id:user}),null);
  const ref=routing.parseGoodiesPushReference({feature:'Goodies',notification_id:notification,user_id:user,page:'finance',url:'javascript:bad'});
@@ -18,6 +19,17 @@ test('canonical notification records route to existing buyer, vendor and courier
  assert.equal(routing.goodiesPushDestination({...vendor,metadata:{business_id:'invalid'}},user),null);
  assert.equal(routing.goodiesPushDestination({...row,notification_type:'store_message',metadata:{conversation_id:notification}},user).route,'messages');
  assert.equal(routing.goodiesPushDestination({...row,notification_type:'store_message',destination:'messages',metadata:{conversation_id:notification,business_id:business}},user).mode,'vendor');
+});
+test('vendor review notifications focus a valid owned-workspace product and preserve the legacy list fallback',()=>{
+ const target=productId=>notifications.goodiesBusinessNotificationTarget({
+  notification_type:'goodies_vendor_product_review',metadata:{business_id:business,product_id:productId},
+ },business);
+ assert.deepEqual(JSON.parse(JSON.stringify(target(id(5)))),{page:'goodiesProducts',arg:{focus:id(5)}});
+ assert.deepEqual(JSON.parse(JSON.stringify(target(undefined))),{page:'goodiesProducts'});
+ assert.deepEqual(JSON.parse(JSON.stringify(target('bad-product-id'))),{page:'goodiesProducts'});
+ assert.equal(notifications.goodiesBusinessNotificationTarget({
+  notification_type:'goodies_vendor_product_review',metadata:{business_id:id(6),product_id:id(5)},
+ },business),null);
 });
 function device({enabled=true,permission='granted',platform='android',environment='standalone',changeAccount=false,flag='true'}={}){
  const calls=[],storage=new Map();let sessions=0;

@@ -1,0 +1,39 @@
+{
+  "classification": "PASS",
+  "consumerBase": "46f6ac5d",
+  "observedAt": "2026-12-10T05:56:36.815Z",
+  "scope": "Actual Chromium Business Space and Tiss Admin against isolated GoTrue, PostgREST, PostgreSQL 17.6 and Storage.",
+  "productionContacted": false,
+  "viewport": "390×852",
+  "scenariosPassed": 12,
+  "focusedTestsPassed": 22,
+  "browserCase": {
+    "name": "business-goodies-product-notice",
+    "workspaceScoped": true,
+    "recipientScoped": true,
+    "sameProduct": true,
+    "returnTarget": "Notifications"
+  },
+  "sourceContract": "20261106030151_goodies_role_notifications.sql attaches business_id and product_id. Business Space passes the product ID to its existing workspace-scoped list filter.",
+  "baseline": {
+    "observation": "The previous export opened both private products when the owned notification identified one.",
+    "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-product-notice-hittest.json",
+    "reportSha256": "3c40a5517c57aa554ce819ed00d75b369b40928abc2ac9c9094703ef4fb00227"
+  },
+  "verified": [
+    "The active workspace shows the owned product notification and hides notices with a foreign workspace or a different recipient.",
+    "The product page shows the exact linked product while another product in the same workspace stays out of view.",
+    "The notification read persists in PostgreSQL. Back restores Notifications, then the same workspace.",
+    "A separate owner sees the confirmed empty state in their own workspace.",
+    "The paired browser run still verified three application documents and opened the same approved workspace in Business Space."
+  ],
+  "fixture": "The disposable notification table uses recipient-owned reads and mark-read updates. The Business Space page additionally scopes notices by the selected workspace.",
+  "screenshots": {
+    "business-notice-owned-list.png": "b4160257dfbf1bf01a6a0d2040dfc42353e86f57f52056c4a20238ab323b6e99",
+    "business-notice-goodies-product.png": "160bb69d714a5998d1f7f8453a0cfb4a62ce8d29cbf98927f629a28be4c7329c",
+    "business-notice-goodies-return.png": "6964e1d94559308faddeefbe384491d671861225dd329e1bd0a6abb7f934d765",
+    "business-notice-empty.png": "72233b1ede620b1db96557c05cd4608af4ed02679a228921d7f506d5d7f873c2"
+  },
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-notice-release.json",
+  "reportSha256": "59b4cbbd9ca30ddd995c2e6d80c0adba6d4006b4389f29c7c05500260e6fd1ea"
+}
