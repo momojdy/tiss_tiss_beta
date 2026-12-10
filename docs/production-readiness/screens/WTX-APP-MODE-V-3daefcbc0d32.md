@@ -36,7 +36,7 @@ All 22 page keys have a source entry, including calls forwarded by Profile and G
 | `goodiesTools` | Features panel → active Goodies. | [Features panel](../../../src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx) |
 | `goodiesStore` | Goodies Tools → Store setup or the Goodies checklist shortcut. | [Goodies Tools](../../../src/screens/businessSpace/BusinessSpaceGoodies.tsx) · [Checklist](../../../src/screens/businessSpace/BusinessSpaceShared.tsx) |
 | `goodiesProducts` | Listings dock in a Goodies workspace, Tools, checklist, add/edit actions and Goodies product notice. Add and focus parameters select states of the same product host. | [Workspace host](../../../src/screens/businessSpace/BusinessSpaceScreen.tsx) · [Goodies Tools](../../../src/screens/businessSpace/BusinessSpaceGoodies.tsx) |
-| `goodiesBuilder` | Product builder section. An existing configuration ID opens editing. A supported type opens creation. | [Goodies Products and builder](../../../src/screens/businessSpace/BusinessSpaceGoodies.tsx) |
+| `goodiesBuilder` | The Products row and the Add product type selector both open the owned configuration by ID. | [Goodies builder entries](#goodies-builder) |
 | `goodiesRequests` | Goodies Tools → Ingredient requests, builder request link, or an authorized Goodies ingredient notice. | [Goodies Tools and builder](../../../src/screens/businessSpace/BusinessSpaceGoodies.tsx) · [Notice mapping](../../../src/features/Goodies/notifications.ts) |
 | `goodiesOrders` | Goodies Tools, the Goodies Orders panel shortcut or an owned order notice. | [Goodies Tools](../../../src/screens/businessSpace/BusinessSpaceGoodies.tsx) · [Orders panel](../../../src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx) · [Notice mapping](../../../src/features/Goodies/notifications.ts) |
 | `goodiesReviews` | Goodies Tools → Reviews. | [Goodies Tools](../../../src/screens/businessSpace/BusinessSpaceGoodies.tsx) |
@@ -158,6 +158,10 @@ Goodies Tools opens Store setup for the selected workspace. The stored private n
 ### Goodies Ingredient requests
 
 Goodies Tools opens the selected workspace's request list. Chromium displayed the owned request's Needs info state and review note under the tracked list RPC. The unrelated owner was denied. An empty request displayed the name validation, and closing the draft and going Back returned to Goodies Tools with zero submissions. [Ingredient request evidence](../WP02_BUSINESS_GOODIES_INGREDIENT_REQUESTS_VERIFICATION.json)
+
+### Goodies builder
+
+The custom Products row opened the existing owned editor. Add product → Custom product → Pizza opened the offered draft by its ID, and both Back actions returned to Products with zero saves. The unrelated merchant could read zero rows for those builders. The source has a create-by-type fallback, while the Add product selector currently renders only types with an enabled builder. No active caller of the fallback was found. [Builder evidence](../WP02_BUSINESS_GOODIES_BUILDER_VERIFICATION.json) · [Product selector source](../../../src/screens/businessSpace/BusinessSpaceGoodies.tsx)
 
 ### Workspace Search
 

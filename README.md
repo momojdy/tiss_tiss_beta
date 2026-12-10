@@ -1004,4 +1004,6 @@ Goodies Ingredient requests showed the owned request's review state. The isolate
 
 The Business Space listing wizard trace now identifies the declared screens and the shared Review step for each feature. [Listing wizard trace](docs/production-readiness/screens/WTX-APP-MODE-V-3daefcbc0d32.md#listing-wizard)
 
+Goodies Products opened the owned existing builder and the offered draft. Both Back actions restored Products without saving. [Builder evidence](docs/production-readiness/WP02_BUSINESS_GOODIES_BUILDER_VERIFICATION.json)
+
 The Goodies restricted shortcut opens the buyer’s existing order history and now returns directly to Wantiss Home. Chromium verified the owned order and the foreign-account denial through isolated Auth and PostgreSQL. [Goodies history evidence](docs/production-readiness/WP02_GOODIES_HISTORY_VERIFICATION.json)

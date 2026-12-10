@@ -127,3 +127,5 @@ The 22-check paired run added the Goodies Store setup route. It verified owned p
 The next paired run passed 23 checks, including the Goodies vendor ingredient request read, foreign denial and cancellation of an invalid draft. [Ingredient evidence](docs/production-readiness/WP02_BUSINESS_GOODIES_INGREDIENT_REQUESTS_VERIFICATION.json)
 
 The Business Space listing census now records 56 feature step declarations and one shared Review body. Legacy draft and publication RPCs are tracked under WP-05. [Listing wizard](docs/production-readiness/screens/WTX-APP-MODE-V-3daefcbc0d32.md#listing-wizard)
+
+The targeted Goodies builder scenario verified both owned entries, the foreign exclusion and both Back actions. [Builder evidence](docs/production-readiness/WP02_BUSINESS_GOODIES_BUILDER_VERIFICATION.json)

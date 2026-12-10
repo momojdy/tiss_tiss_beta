@@ -269,6 +269,7 @@
     { "candidateId": "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a", "kind": "PAGE", "route": "goodiesOrders", "status": "PARTIAL_WEB", "integratedCases": ["business-search-owned-results"], "integratedEvidence": "WP02_BUSINESS_SEARCH_VERIFICATION.json", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#workspace-search" },
     { "candidateId": "WTX-BUSINESS-DISPATCH-V-dfd8f65acbfb", "kind": "PAGE", "route": "goodiesStore", "status": "PARTIAL_WEB", "integratedCases": ["business-goodies-private-store-setup"], "integratedEvidence": "WP02_BUSINESS_GOODIES_STORE_VERIFICATION.json", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#goodies-store-setup" },
     { "candidateId": "WTX-BUSINESS-DISPATCH-V-377d0065d41f", "kind": "PAGE", "route": "goodiesRequests", "status": "PARTIAL_WEB", "integratedCases": ["business-goodies-owned-ingredient-request"], "integratedEvidence": "WP02_BUSINESS_GOODIES_INGREDIENT_REQUESTS_VERIFICATION.json", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#goodies-ingredient-requests" },
+    { "candidateId": "WTX-BUSINESS-DISPATCH-V-b2fc1895d9ed", "kind": "PAGE", "route": "goodiesBuilder", "status": "PARTIAL_WEB", "integratedCases": ["business-goodies-builder-entry-variants"], "integratedEvidence": "WP02_BUSINESS_GOODIES_BUILDER_VERIFICATION.json", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#goodies-builder" },
     {
       "candidateId": "WTX-BUSINESS-DISPATCH-V-c5200807f353",
       "kind": "PAGE",

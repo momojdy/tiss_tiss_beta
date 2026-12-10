@@ -1,0 +1,28 @@
+{
+  "classification": "PASS",
+  "consumerSource": "b22a54ec",
+  "consumerCensusBase": "d2adaa02",
+  "adminSource": "ae8cc27",
+  "observedAt": "2026-12-10T12:57:41.452Z",
+  "productionContacted": false,
+  "scope": "The Goodies existing builder and offered draft scenario in Chromium with isolated Supabase Auth and PostgreSQL, using the captured builder read policy.",
+  "viewport": "390×852",
+  "case": {
+    "name": "business-goodies-builder-entry-variants",
+    "existingEditor": true,
+    "offeredDraft": true,
+    "unrelatedMerchantExcluded": true,
+    "draftWrites": 0,
+    "returnTarget": "Products"
+  },
+  "suiteResult": "The builder scenario passed. The paired run later stopped on a duplicate text selector in the separate Gatherz wizard scenario.",
+  "limitations": [
+    "This run verifies the existing editor and Admin-offered draft aliases. Saving, availability changes and publication have separate acceptance scope."
+  ],
+  "screenshots": {
+    "business-goodies-builder-offered-draft.png": "ba2d01596e2efe550da3452d2a8bd5d83ec055e8060494dcecaf7bb15c31ae55",
+    "business-goodies-builder-return.png": "3f945762211364b26966b2f6f7b06459669c6492431049a7fce0917702357708"
+  },
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-wizard-final.json",
+  "reportSha256": "6cd4b2bec24b1eee59bfc066f905e03f110b36374d27f25b9155feeafa2b4ab1"
+}

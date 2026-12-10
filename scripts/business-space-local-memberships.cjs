@@ -107,7 +107,8 @@ function buildSchema({ browser = false, storage = false } = {}) {
   const vendorPreferences = browser ? readMigration(vendorPreferencesMigration) : '';
   const capturedLines = capturedSchema.split('\n');
   const scheduleReadPolicy = capturedSchema.match(/create policy "Business members can view their Goodies schedules"[^;]+;/)?.[0];
-  if (browser) assert.ok(scheduleReadPolicy, 'Use the captured private Goodies schedule read policy');
+  const builderReadPolicy = capturedSchema.match(/create policy "Live Goodies builders are readable"[^;]+;/)?.[0];
+  if (browser) assert.ok(scheduleReadPolicy && builderReadPolicy, 'Use the captured Goodies schedule and builder read policies');
   const browserReads = browser ? [
     compatibilitySection('create table if not exists public.business_features', 'create table if not exists public.business_activity'),
     compatibilitySection('create table if not exists public.listings', 'create table if not exists public.feature_orders'),
@@ -162,7 +163,9 @@ function buildSchema({ browser = false, storage = false } = {}) {
     section(chatSchema, 'create policy "Conversation participants and business members can read messages"', 'drop policy if exists "Participants can send messages"'),
     'alter table public.goodies_store_schedules enable row level security;',
     scheduleReadPolicy,
-    ...['business_features', 'listings', 'payout_methods', 'goodies_products', 'goodies_builder_configs'].map(table => `
+    'alter table public.goodies_builder_configs enable row level security;',
+    builderReadPolicy,
+    ...['business_features', 'listings', 'payout_methods', 'goodies_products'].map(table => `
       alter table public.${table} enable row level security;
       create policy census_business_read on public.${table} for select to authenticated using (
         business_id in (select business_id from public.business_members where user_id = auth.uid())
