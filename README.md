@@ -936,7 +936,7 @@ Tiss Admin’s Content Studio manages the protected, versioned color configurati
 
 ## Master programme starting checkpoint
 
-The [agent work register](docs/production-readiness/AGENT_WORK_REGISTER.md) records cross-repository contributions and outstanding acceptance. Tiss Admin People opens exact staff grants and customer records. [Permissions](docs/production-readiness/WP02_ADMIN_PERMISSIONS_VERIFICATION.json) · [Customers](docs/production-readiness/WP02_ADMIN_CUSTOMERS_VERIFICATION.json)
+The [agent work register](docs/production-readiness/AGENT_WORK_REGISTER.md) records cross-repository contributions and outstanding acceptance. Tiss Admin People opens exact staff grants and customer records. [Permissions](docs/production-readiness/WP02_ADMIN_PERMISSIONS_VERIFICATION.json) · [Customers](docs/production-readiness/WP02_ADMIN_CUSTOMERS_VERIFICATION.json) · [Wallet QR Settings return](docs/production-readiness/WP02_WALLET_RECEIVING_QR_VERIFICATION.json)
 
 The [production-readiness checkpoint](README_PRODUCTION_READINESS.md#programme-checkpoint--2026-12-09) links the paired preflight, rules and executable source census. Free B&P 2P signup opens Business Space onboarding when the account has no workspace access. Chromium and isolated Supabase verified document upload, staff review, first-workspace approval, owner retry and both Listings routes. Tiss Admin also has isolated evidence for Super Admin, restricted and suspended staff routing. [Runtime register](docs/production-readiness/RUNTIME_RECONCILIATION.json) · [Next agent handover](docs/production-readiness/NEXT_AGENT_HANDOVER.md)
 

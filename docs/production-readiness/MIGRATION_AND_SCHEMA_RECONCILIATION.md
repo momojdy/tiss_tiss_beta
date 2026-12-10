@@ -46,3 +46,5 @@ Wallet Recent Activity calls `get_my_wallet_activity(p_filter, p_limit, p_offset
 ## Buyer identity QR
 
 The historical `qr_identity_records` table definition is absent from the tracked SQL checked for WP-02. The local runner uses a minimal test table and the tracked `issue_qr_identity` and `resolve_qr_identity` functions from migrations `20261012195601` and `20261012201314`. The test installs `pgcrypto` in the isolated `extensions` schema. WP-05 should establish the prerequisite table, indexes and grants from the canonical schema. [Wantiss ID evidence](WP02_BUYER_ID_VERIFICATION.json)
+
+The Wallet Settings return check uses the tracked `issue_wallet_receive_qr` function over a scoped local wallet-read policy. It verified the receiver’s QR and denied issuance to another authenticated account. Buyer identity rotation continued to reject the previous token. The tracked receipt logic was used against the documented fixture prerequisites. [Wallet QR evidence](WP02_WALLET_RECEIVING_QR_VERIFICATION.json)

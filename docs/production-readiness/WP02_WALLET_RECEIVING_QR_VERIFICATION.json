@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "classification": "PASS",
+  "consumerCommit": "47512ee3558ef4b7db62e8f937639db559876ca8",
+  "observedAt": "2026-12-10T17:27:53.509Z",
+  "environment": "Expo web export with Chromium, local GoTrue, PostgREST and PostgreSQL",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "scenariosPassed": 35,
+  "browserTarget": "WANTISS_BROWSER_CENSUS=wallet-qr",
+  "baseline": {
+    "consumerCommit": "8e7e18466c34c60a7f3ac72783271d526de90223",
+    "reason": "Back from the receiving QR opened Wallet Home while Wallet Settings was the origin.",
+    "reportSha256": "ef8880d62326b90ec72d179ae764fc7c048d9917251fab55a5a6cd62e72fc83d"
+  },
+  "assertions": [
+    "Wallet Settings expanded the actual owned receiving QR and opened its detail page.",
+    "Back restored Wallet Settings, then Wallet, then Me.",
+    "The foreign actor could neither read the wallet row nor issue a receiving QR for it.",
+    "The wallet transaction count was unchanged during the route walk.",
+    "The Buyer identity check exercised the tracked issuance and resolution routines, including previous-token revocation and anonymous denial."
+  ],
+  "scopeLimit": "The wallet read policy and missing QR table prerequisites are scoped fixture definitions. The issuance and resolution routines are tracked migration SQL. Canonical historical provenance and native capture remain open.",
+  "reportSha256": "59de2b5378570341621541317fc46f62a0e5195a88ded655504d04cba978af46",
+  "screenshots": [
+    {
+      "file": "wallet-qr-returns-to-settings-entry.png",
+      "sha256": "837639a7e8d5e08a17432d07f53a4791408d9a5f818297270fb60d26cf26fddb"
+    }
+  ],
+  "sdkReadback": {
+    "sdkCommit": "532423939833a1a91d617c33ef948882b5ee2caa",
+    "scenariosPassed": 35,
+    "reportSha256": "5b2bb8adff611f1fc1acac32b9e95f49be32395acede321c61f7e4e443139ec4",
+    "observedAt": "2026-12-10T17:28:53.531Z",
+    "workspaceReport": "/workspace/.tiss-cloud/resumption-sdk-qr.json"
+  }
+}
