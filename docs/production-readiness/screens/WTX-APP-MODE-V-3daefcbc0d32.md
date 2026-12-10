@@ -155,6 +155,10 @@ Goodies Tools opens the existing Reviews screen. The read uses `review_target` f
 
 Goodies Tools opens Store setup for the selected workspace. The stored private name and address loaded under the captured member read policy. Chromium changed both fields and went Back. The second visit restored both stored values and PostgreSQL confirmed the store remained private. The unrelated owner received zero rows. [Store setup evidence](../WP02_BUSINESS_GOODIES_STORE_VERIFICATION.json)
 
+### Goodies Ingredient requests
+
+Goodies Tools opens the selected workspace's request list. Chromium displayed the owned request's Needs info state and review note under the tracked list RPC. The unrelated owner was denied. An empty request displayed the name validation, and closing the draft and going Back returned to Goodies Tools with zero submissions. [Ingredient request evidence](../WP02_BUSINESS_GOODIES_INGREDIENT_REQUESTS_VERIFICATION.json)
+
 ### Workspace Search
 
 Chromium opened the existing Search handle with its two-tap gesture. The product result opened the exact private product and Back restored the original query. A second query matched a product and an order. Orders kept only the order, opened the exact result and restored the filter on return. Both reads carried the selected workspace ID. The isolated database denied the foreign merchant's order read. Back exited to the workspace, where a new entry opened Search with an empty query. [Search evidence](../WP02_BUSINESS_SEARCH_VERIFICATION.json)

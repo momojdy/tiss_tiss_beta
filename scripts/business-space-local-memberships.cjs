@@ -18,6 +18,8 @@ const vendorPreferencesMigration = '20261106081225_goodies_reviews_preferences_a
 const accountRestrictions = '20261024112351_server_account_restrictions.sql';
 const merchantRestrictions = '20261101111833_goodies_merchant_restrictions.sql';
 const goodiesStaff = '20261118033451_goodies_scoped_staff_permissions.sql';
+const ingredientWorkflow = '20261031120000_goodies_ingredient_request_workflow.sql';
+const vendorRequestContracts = '20261118033204_goodies_vendor_builder_and_request_contracts.sql';
 const storeProjectionMigrations = [
   '20261024140000_goodies_catalog.sql',
   '20261031190000_goodies_geoapify_delivery_pricing_foundation.sql',
@@ -120,7 +122,7 @@ function buildSchema({ browser = false, storage = false } = {}) {
     }),
     section(readMigration(storePublication), 'create or replace function public.goodies_sync_store_from_business', 'create or replace function public.goodies_admin_set_merchant_status'),
     section(vendorPreferences, 'create or replace function public.update_my_business_info', '\ncommit;'),
-    ...['goodies_products', 'goodies_builder_configs', 'goodies_orders', 'conversations', 'messages'].map(table => {
+    ...['goodies_products', 'goodies_builder_configs', 'goodies_orders', 'goodies_ingredient_requests', 'goodies_ingredient_rules', 'conversations', 'messages'].map(table => {
       const ddl = capturedLines.find(line => line.startsWith(`create table public."${table}"(`));
       assert.ok(ddl, `Reconcile the captured ${table} definition`);
       return ddl;
@@ -131,6 +133,9 @@ function buildSchema({ browser = false, storage = false } = {}) {
     section(readMigration(merchantRestrictions), 'create or replace function private.goodies_merchant_can_operate', 'create or replace function public.goodies_save_store_setup'),
     section(readMigration(goodiesStaff), 'create function private.goodies_has_staff_permission', 'do $read_permissions$'),
     section(vendorPreferences, 'create table if not exists public.goodies_order_reviews', 'create or replace function public.goodies_submit_order_review'),
+    section(readMigration(vendorRequestContracts), 'create function public.goodies_list_ingredient_requests_page', '-- The operational queue filters waiting requests'),
+    section(readMigration(ingredientWorkflow), 'create or replace function public.goodies_get_ingredient_rules', '-- Admin: list requests with photos.'),
+    'revoke all on function public.goodies_get_ingredient_rules() from public, anon; grant execute on function public.goodies_get_ingredient_rules() to authenticated;',
     // Supporting read fixtures for the workspace header and linked private schedule.
     // Finance, public storefront admission, CMS and Realtime are out of scope.
     `
@@ -169,7 +174,7 @@ function buildSchema({ browser = false, storage = false } = {}) {
     storagePrerequisites,
     migrations: [...migrations, ...applicationMigrations],
     excerpts: [compatibilityMigration, storeLinkMigration, staffFoundation, invitePermission,
-      ...(browser ? [storePublication, storeNaming, vendorPreferencesMigration, accountRestrictions, merchantRestrictions, goodiesStaff, ...storeProjectionMigrations] : [])],
+      ...(browser ? [storePublication, storeNaming, vendorPreferencesMigration, accountRestrictions, merchantRestrictions, goodiesStaff, ingredientWorkflow, vendorRequestContracts, ...storeProjectionMigrations] : [])],
   };
 }
 

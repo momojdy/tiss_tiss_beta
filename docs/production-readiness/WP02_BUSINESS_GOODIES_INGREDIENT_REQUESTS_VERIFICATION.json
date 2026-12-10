@@ -1,0 +1,27 @@
+{
+  "classification": "PASS",
+  "consumerSource": "92780609",
+  "adminSource": "ae8cc27",
+  "observedAt": "2026-12-10T12:48:12.168Z",
+  "productionContacted": false,
+  "scope": "Goodies Tools Ingredient requests and the empty draft guard on Chromium, using the tracked request-list and photo-rules RPCs on isolated Supabase Auth and PostgreSQL.",
+  "viewport": "390×852",
+  "scenariosPassed": 23,
+  "focusedRegressionsPassed": 35,
+  "case": {
+    "name": "business-goodies-owned-ingredient-request",
+    "ownedReviewState": true,
+    "unrelatedMerchantDenied": true,
+    "invalidDraftBlocked": true,
+    "returnTarget": "Goodies tools",
+    "submissions": 0
+  },
+  "limitations": [
+    "Submission, image upload and the direct merchant notice alias require separate acceptance. The existing Admin queue evidence is recorded independently."
+  ],
+  "screenshots": {
+    "business-goodies-owned-ingredient-request.png": "150c866badad62a2bc68fa110bb72f6ebcc43bc3548058a230d2d24645775d80"
+  },
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-ingredient-requests.json",
+  "reportSha256": "a681bf83ba773ceeee3c13dfb078ff7489d18e6043f33df6abcd0522af8b732e"
+}
