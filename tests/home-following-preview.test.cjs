@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'..'),directory=path.join(root,'src/screens/Ma
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_PROTECTED_SURFACES.json'),'utf8'));
 function gitBlob(file){const bytes=fs.readFileSync(path.join(root,file));return crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');}
 test('WTX-TB-003 freezes existing approved Home source, with exact authorized integrations',()=>{
- assert.equal(manifest.authorizedIntegration.length,7);
+ assert.equal(manifest.authorizedIntegration.length,8);
  assert.ok(Object.keys(manifest.protected).length>=100);
  for(const [file,hash] of Object.entries(manifest.protected))assert.equal(gitBlob(file),hash,'Protected surface changed: '+file);
  for(const entry of manifest.authorizedIntegration){assert.notEqual(entry.before,entry.after);assert.equal(manifest.protected[entry.path],entry.after);}
@@ -149,7 +149,7 @@ test('WTX-TB-003 preview-only integration retains real channels, one vertical bo
 test('WTX-TB-003 hotfix rejects unsupported React Native absolute-fill property and restores the original journey',()=>{
  const base='src/screens/Main/home/discovery/';
  for(const file of ['src/screens/Main/mainHomeScreen.tsx','src/screens/Main/home/BottomNav.tsx',base+'PreviewFollowingActionsSheet.tsx',base+'PreviewFollowingFeed.tsx'])assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'),/StyleSheet\.absoluteFillObject/);
- assert.equal(gitBlob(base+'HomePreviewJourney.tsx'),'9daf115fabeddde96f22f05aab44fcd3bd088e6e');
+ assert.equal(gitBlob(base+'HomePreviewJourney.tsx'),manifest.protected[base+'HomePreviewJourney.tsx']);
  const body=fs.readFileSync(path.join(root,'src/lib/HomeChannelScrollView.tsx'),'utf8');assert.match(body,/if\(suspended\)return null;/);
  const src=fs.readFileSync(path.join(root,base+'PreviewFollowingPost.tsx'),'utf8');assert.match(src,/width:portraitWidth,height:portraitHeight/);
 });
@@ -163,7 +163,7 @@ test('WTX-TB-003 founder correction shares the existing product Top appearance a
  assert.equal(view.props.accessibilityLabel,'Return to top');assert.equal(view.props.style[0].width,42);assert.equal(view.props.style[0].height,44);assert.equal(view.props.style[0].borderRadius,9);
  assert.ok(nodes(view).some(node=>node.type==='Text'&&node.children.includes('Top')));view.props.onPress();assert.equal(pressed,1);
  const store=read(base+'PreviewStorefrontScreen.tsx');assert.match(store,/testID="preview-store-return-top" bottom=\{dockClearance\+49\} right=\{9\} onPress=\{resetCatalog\}/);assert.doesNotMatch(store,/preview-store-position|setPosition\(|positionLine/);
- assert.equal(gitBlob('src/screens/Main/home/BottomNav.tsx'),manifest.protected['src/screens/Main/home/BottomNav.tsx']);assert.match(read('src/screens/Main/home/BottomNav.tsx'),/testID="home-dock-home"[^\n]+onPress=\{onHomePress\}/);assert.equal(gitBlob('src/screens/Main/home/MainTabSelector.tsx'),'03d321c5424445b773bc20fdf9f3a6a8082b0f57');
+ assert.equal(gitBlob('src/screens/Main/home/BottomNav.tsx'),manifest.protected['src/screens/Main/home/BottomNav.tsx']);assert.match(read('src/shared/ui/WantissBottomDock.tsx'),/testID="home-dock-home"[^\n]+onPress=\{onHomePress\}/);assert.equal(gitBlob('src/screens/Main/home/MainTabSelector.tsx'),'03d321c5424445b773bc20fdf9f3a6a8082b0f57');
 });
 
 
@@ -220,4 +220,37 @@ test('Founder correction: sample comment count, empty state, replies and likes a
  const calls=[],ready=actions.PreviewFollowingComments({post:populated,comments:[],likedIds:['sample-0'],onLike:id=>calls.push(id),onAdd:()=>{},onClose:()=>{},reducedMotion:true});
  assert.equal(ready.props.title,'Comments ('+populated.comments+')');assert.ok(byId(ready,'following-comment-row-sample-0'));assert.equal(byId(ready,'following-comment-like-sample-0').props.accessibilityState.selected,true);
  byId(ready,'following-comment-like-sample-0').props.onPress();assert.deepEqual(calls,['sample-0']);
+});
+
+
+test('Founder correction: Home, Cart and Me use the same dock with selected color and scoped preview owner',()=>{
+ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+ const dock=read('src/shared/ui/WantissBottomDock.tsx'),nav=read('src/screens/Main/home/BottomNav.tsx'),cart=read('src/screens/Main/home/discovery/PreviewCartWorkspaceScreen.tsx'),me=read('src/screens/Main/mainMeScreen.tsx'),home=read('src/screens/Main/mainHomeScreen.tsx');
+ assert.match(nav,/<WantissBottomDock activeTab=/);
+ assert.match(cart,/<WantissBottomDock activeTab="cart"/);
+ assert.match(me,/<WantissBottomDock activeTab="me"/);
+ assert.match(dock,/activeTab===tab\?MAGENTA:NAV_MUTED/);
+ assert.match(dock,/activeTab===tab\?\{color:MAGENTA\}:undefined/);
+ assert.match(dock,/strokeWidth=\{1\.25\}/);
+ assert.match(dock,/accessibilityState=\{state\('cart',onCartPress\)\}/);
+ assert.match(dock,/accessibilityState=\{state\('me',onMePress\)\}/);
+ assert.match(home,/renderMe\?renderMe\(meDock\)/);
+ assert.match(home,/onCartPress:preview.enabled\?preview.openCart:undefined/);
+ assert.match(read('App.tsx'),/<HomeScreen renderMe=\{renderMe\}/);
+ assert.doesNotMatch(me,/function BottomNav|function MessageBadge/);
+ assert.doesNotMatch(dock,/\bsupabase\b|\.rpc\(|\.from\(/);
+});
+test('Founder-approved Me typography changes weights only, retaining all font sizes and non-weight source',()=>{
+ const fingerprint=source=>{let h=0xcbf29ce484222325n;for(let i=0;i<source.length;i++){h^=BigInt(source.charCodeAt(i));h=BigInt.asUintN(64,h*0x100000001b3n);}return h.toString(16).padStart(16,'0');};
+ assert.equal(manifest.meTypographyCorrection.files.length,7);
+ for(const expected of manifest.meTypographyCorrection.files){
+  const source=fs.readFileSync(path.join(root,expected.path),'utf8');
+  assert.equal(fingerprint(source.replace(/(fontWeight:\s*')\d{3}'/g,"$1WEIGHT'")),expected.nonWeightFingerprint,expected.path+' non-weight changes');
+  assert.deepEqual([...source.matchAll(/fontSize:\s*([\d.]+)/g)].map(m=>m[1]),expected.fontSizes,expected.path+' size changes');
+  assert.deepEqual([...source.matchAll(/fontWeight:\s*'(\d{3})'/g)].map(m=>m[1]),expected.weights,expected.path+' weight changes');
+  assert.equal(gitBlob(expected.path),expected.after);
+ }
+ const me=fs.readFileSync(path.join(root,'src/screens/Main/mainMeScreen.tsx'),'utf8');
+ assert.match(me,/name:\{color:INK,fontSize:19,lineHeight:23,fontWeight:'600'/);
+ assert.match(me,/compactName:\{flex:1,color:INK,fontSize:19,fontWeight:'600'/);
 });

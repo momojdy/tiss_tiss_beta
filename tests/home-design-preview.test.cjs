@@ -3327,7 +3327,7 @@ test('WTX-TB-001/WTX-TB-002 shared shop and Wantiss voucher quotes reconcile exa
  assert.match(read('PreviewCartCheckoutScreen.tsx'),/preview-checkout-vouchers/);
  assert.match(read('PreviewCartCheckoutScreen.tsx'),/amountRow\('Wantiss voucher'/);
  assert.match(read('HomePreviewJourney.tsx'),/voucherChoice=\{model\.voucherChoice\}/);
- const nav=fs.readFileSync(path.join(root,'src/screens/Main/home/BottomNav.tsx'),'utf8');
+ const nav=fs.readFileSync(path.join(root,'src/shared/ui/WantissBottomDock.tsx'),'utf8');
  assert.match(nav,/strokeWidth=\{1\.25\}/);assert.doesNotMatch(nav,/MaterialCommunityIcons/);
 });
 

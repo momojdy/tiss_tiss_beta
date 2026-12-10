@@ -52,8 +52,10 @@ for (const [file, hash] of Object.entries(expected)) {
       const bytes=fs.readFileSync(path.join(root,file));
       assert.equal(require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),approved);
       if(file.endsWith('BottomNav.tsx')){
-        assert.match(source,/<Svg width=\{25\} height=\{25\} viewBox="0 0 24 24" fill="none" stroke=\{NAV_MUTED\} strokeWidth=\{1\.25\}/);
-        assert.deepEqual([...source.matchAll(/<HomeNavIcon name="([^"]+)"\/>/g)].map(match=>match[1]),['television-play','message-text-outline','cart-outline','cart-outline','emoticon-happy-outline']);
+        const dock=fs.readFileSync(path.join(root,'src/shared/ui/WantissBottomDock.tsx'),'utf8');
+        assert.match(source,/<WantissBottomDock activeTab=/);
+        assert.match(dock,/<Svg width=\{25\} height=\{25\} viewBox="0 0 24 24" fill="none" stroke=\{color\} strokeWidth=\{1\.25\}/);
+        assert.deepEqual([...dock.matchAll(/<HomeNavIcon name="([^"]+)" /g)].map(match=>match[1]),['television-play','message-text-outline','cart-outline','cart-outline','emoticon-happy-outline']);
       }
       return;
     }
