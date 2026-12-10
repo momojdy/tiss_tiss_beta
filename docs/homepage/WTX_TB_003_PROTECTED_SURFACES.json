@@ -1,7 +1,7 @@
 {
   "package": "WTX-TB-003",
   "baselineCommit": "e5273c255a37553fbbe88ac2dcd830eb25dd7982",
-  "rule": "Previously approved files are pinned byte-for-byte except explicitly authorized integrations. Founder correction 2026-12-11 permits Home dock navigation and scroll reset, retaining original appearance and saved offsets for other channels. Founder correction also permits cart drag surface, caption overflow control and promotion of the existing Top component; no other styling changes. The screenshot-led Favs comment sheet and empty state are explicitly authorized; comment interactions remain local to the preview. Founder-authorized 2026-12-11 dock consistency correction: share the approved Home renderer with Cart and Me; keep Me content and other designs unchanged. The Home/Me host retains its scoped preview model across these dock destinations, shares the existing unread indicator subscription and mounts only the active body; production release gates are unchanged. Founder-approved Me typography correction changes numeric font weights only, retaining all sizes and existing design.",
+  "rule": "Previously approved files are pinned byte-for-byte except explicitly authorized integrations. Founder correction 2026-12-11 permits Home dock navigation and scroll reset, retaining original appearance and saved offsets for other channels. Founder correction also permits cart drag surface, caption overflow control and promotion of the existing Top component; no other styling changes. The screenshot-led Favs comment sheet and empty state are explicitly authorized; comment interactions remain local to the preview. Founder-authorized 2026-12-11 dock consistency correction: share the approved Home renderer with Cart and Me; keep Me content and other designs unchanged. The Home/Me host retains its scoped preview model across these dock destinations, shares the existing unread indicator subscription and mounts only the active body; production release gates are unchanged. Founder-approved Me typography correction changes numeric font weights only, retaining all sizes and existing design. Founder screenshot correction restores the original Me profile/savings typography and authorizes only the Followed Shops glyph replacement outside that selection.",
   "authorizedIntegration": [
     {
       "path": "src/screens/Main/home/discovery/useHomeDesignPreview.ts",
@@ -155,12 +155,12 @@
     "src/screens/Main/home/discovery/previewFollowingModel.ts": "ed64ade303a9b778486a82ac6a4775338efe86f7",
     "src/screens/Main/home/discovery/PreviewFollowingFeed.tsx": "3bfc0ceb82c614b3a9389fbf7236d29861dab584",
     "src/screens/Main/home/discovery/PreviewFollowingActionsSheet.tsx": "88c695b6a2dbf7ca2383adcc8a5c5987326d9a45",
-    "src/screens/Main/mainMeScreen.tsx": "b2b8930e18b54f0513af76a0ad72064b6a7b170e",
+    "src/screens/Main/mainMeScreen.tsx": "ff29cc674b87a6a990fb15b5921c680c0cfa735d",
     "src/shared/ui/WantissBottomDock.tsx": "990d4e292582877af2ad878af838e2d816d7e013",
     "App.tsx": "4f2f59537bd7150d25e090986c47205e4365bf81",
-    "src/components/me/MeSavingsCard.tsx": "62d30c756b0fc4d852e23e1ba06e393ca7ab8a8e",
+    "src/components/me/MeSavingsCard.tsx": "dee4739202b2616caa82141e33421c7fc30a1eef",
     "src/components/me/MePromoBanner.tsx": "08a11e1ecc81ec30316c7377a2687f8107b80d92",
-    "src/components/me/MeQuickLinksRow.tsx": "052ae0b69b564ffdb126e8b9ab2033f2ce1a1e03",
+    "src/components/me/MeQuickLinksRow.tsx": "63a9c47018d21619cc7a78efe47416ad75bd1774",
     "src/components/me/MeOrdersCard.tsx": "2caeb420ce3d57f8e37730547bc9b2a74b92b44e",
     "src/components/me/MeServicesRow.tsx": "54691e5f48aeaf7aa5c021ee9acbfcb96acc4ada",
     "src/components/me/MeCouponCenter.tsx": "2345fc7188d022543b5307bdda333eb0d4f75530"
@@ -407,6 +407,67 @@
           "10",
           "8",
           "10"
+        ]
+      }
+    ]
+  },
+  "meHeaderCorrection": {
+    "date": "2026-12-11",
+    "baseCommit": "5aaa1c5cad5a12d23077dc6a64c680f19eeef3d5",
+    "decision": "Restore circled profile/header and savings typography to original; preserve the lighter weights elsewhere; change only Followed Shops glyph to a thin shop with heart.",
+    "files": [
+      {
+        "path": "src/screens/Main/mainMeScreen.tsx",
+        "before": "b2b8930e18b54f0513af76a0ad72064b6a7b170e",
+        "after": "ff29cc674b87a6a990fb15b5921c680c0cfa735d",
+        "nonWeightFingerprint": "ff0db1786699eb52",
+        "fontSizes": [
+          "19",
+          "11",
+          "10",
+          "9",
+          "19",
+          "15",
+          "16"
+        ],
+        "weights": [
+          "700",
+          "600",
+          "500",
+          "500",
+          "700",
+          "500",
+          "500",
+          "500"
+        ]
+      },
+      {
+        "path": "src/components/me/MeSavingsCard.tsx",
+        "before": "62d30c756b0fc4d852e23e1ba06e393ca7ab8a8e",
+        "after": "dee4739202b2616caa82141e33421c7fc30a1eef",
+        "nonWeightFingerprint": "3162d042227ab1d7",
+        "fontSizes": [
+          "11",
+          "18",
+          "10",
+          "8"
+        ],
+        "weights": [
+          "600",
+          "800",
+          "700"
+        ]
+      },
+      {
+        "path": "src/components/me/MeQuickLinksRow.tsx",
+        "before": "052ae0b69b564ffdb126e8b9ab2033f2ce1a1e03",
+        "after": "63a9c47018d21619cc7a78efe47416ad75bd1774",
+        "nonWeightFingerprint": "c0bd930cf96e215e",
+        "fontSizes": [
+          "10.5"
+        ],
+        "weights": [
+          "400"
         ]
       }
     ]

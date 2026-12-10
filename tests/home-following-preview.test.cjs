@@ -240,17 +240,27 @@ test('Founder correction: Home, Cart and Me use the same dock with selected colo
  assert.doesNotMatch(me,/function BottomNav|function MessageBadge/);
  assert.doesNotMatch(dock,/\bsupabase\b|\.rpc\(|\.from\(/);
 });
-test('Founder-approved Me typography changes weights only, retaining all font sizes and non-weight source',()=>{
+test('Founder-approved Me typography and Followed Shops glyph preserve all font sizes and authorized source',()=>{
  const fingerprint=source=>{let h=0xcbf29ce484222325n;for(let i=0;i<source.length;i++){h^=BigInt(source.charCodeAt(i));h=BigInt.asUintN(64,h*0x100000001b3n);}return h.toString(16).padStart(16,'0');};
  assert.equal(manifest.meTypographyCorrection.files.length,7);
- for(const expected of manifest.meTypographyCorrection.files){
+ for(const baseline of manifest.meTypographyCorrection.files){
+  const expected=manifest.meHeaderCorrection.files.find(entry=>entry.path===baseline.path)??baseline;
   const source=fs.readFileSync(path.join(root,expected.path),'utf8');
+  assert.deepEqual(expected.fontSizes,baseline.fontSizes);
   assert.equal(fingerprint(source.replace(/(fontWeight:\s*')\d{3}'/g,"$1WEIGHT'")),expected.nonWeightFingerprint,expected.path+' non-weight changes');
   assert.deepEqual([...source.matchAll(/fontSize:\s*([\d.]+)/g)].map(m=>m[1]),expected.fontSizes,expected.path+' size changes');
   assert.deepEqual([...source.matchAll(/fontWeight:\s*'(\d{3})'/g)].map(m=>m[1]),expected.weights,expected.path+' weight changes');
   assert.equal(gitBlob(expected.path),expected.after);
  }
  const me=fs.readFileSync(path.join(root,'src/screens/Main/mainMeScreen.tsx'),'utf8');
- assert.match(me,/name:\{color:INK,fontSize:19,lineHeight:23,fontWeight:'600'/);
- assert.match(me,/compactName:\{flex:1,color:INK,fontSize:19,fontWeight:'600'/);
+ assert.match(me,/name:\{color:INK,fontSize:19,lineHeight:23,fontWeight:'700'/);
+ assert.match(me,/compactName:\{flex:1,color:INK,fontSize:19,fontWeight:'700'/);
+ assert.match(me,/feedAreaText:\{fontSize:16,fontWeight:'500'/);
+ const savings=manifest.meTypographyCorrection.files.find(entry=>entry.path==='src/components/me/MeSavingsCard.tsx');
+ assert.equal(gitBlob(savings.path),savings.before,'Savings card must exactly match pre-typography source');
+ const quickLinks=fs.readFileSync(path.join(root,'src/components/me/MeQuickLinksRow.tsx'),'utf8');
+ assert.match(quickLinks,/function FollowedShopIcon/);assert.match(quickLinks,/strokeWidth=\{1\.35\}/);
+ assert.match(quickLinks,/icon: 'followed-shop' as const, label: 'Followed Shops', onPress: onPressFollowedShops/);
+ assert.match(quickLinks,/<FollowedShopIcon size=\{22\} color="#25232A"\/>/);
+ assert.match(quickLinks,/fontSize:10\.5,lineHeight:13,color:'#1C1C1C',fontWeight:'400'/);
 });
