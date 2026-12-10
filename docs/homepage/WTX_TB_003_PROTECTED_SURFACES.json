@@ -1,7 +1,7 @@
 {
   "package": "WTX-TB-003",
   "baselineCommit": "e5273c255a37553fbbe88ac2dcd830eb25dd7982",
-  "rule": "Previously approved files are pinned byte-for-byte except explicitly authorized integrations. Founder correction 2026-12-11 permits Home dock navigation and scroll reset, retaining original appearance and saved offsets for other channels. Founder correction also permits cart drag surface, caption overflow control and promotion of the existing Top component; no other styling changes. The screenshot-led Favs comment sheet and empty state are explicitly authorized; comment interactions remain local to the preview. Founder-authorized 2026-12-11 dock consistency correction: share the approved Home renderer with Cart and Me; keep Me content and other designs unchanged.",
+  "rule": "Previously approved files are pinned byte-for-byte except explicitly authorized integrations. Founder correction 2026-12-11 permits Home dock navigation and scroll reset, retaining original appearance and saved offsets for other channels. Founder correction also permits cart drag surface, caption overflow control and promotion of the existing Top component; no other styling changes. The screenshot-led Favs comment sheet and empty state are explicitly authorized; comment interactions remain local to the preview. Founder-authorized 2026-12-11 dock consistency correction: share the approved Home renderer with Cart and Me; keep Me content and other designs unchanged. The Home/Me host retains its scoped preview model across these dock destinations, shares the existing unread indicator subscription and mounts only the active body; production release gates are unchanged.",
   "authorizedIntegration": [
     {
       "path": "src/screens/Main/home/discovery/useHomeDesignPreview.ts",
@@ -11,7 +11,7 @@
     {
       "path": "src/screens/Main/mainHomeScreen.tsx",
       "before": "9f83ded647da31639b62c5b3e915b07dac28bbe1",
-      "after": "3a55f70835b3c2ea12d50c357eaa1f4120c6f442"
+      "after": "33f37c90bc16bee99d625de18237d8200e2aeada"
     },
     {
       "path": "src/lib/HomeChannelScrollView.tsx",
@@ -31,12 +31,17 @@
     {
       "path": "src/screens/Main/home/BottomNav.tsx",
       "before": "bfdaf23851a53f2683601f2810140c4ffa58b922",
-      "after": "a8877a749b5199e7fa20be369f24f55fd73ece37"
+      "after": "0f4cecc855a0358ba87115766756fdedd2041aae"
     },
     {
       "path": "src/lib/homeScrollMemory.ts",
       "before": "846eb30fc9bf05b7c084764fc67acc525d14eb28",
       "after": "f853037017825f73804e5803b84830c0046179d8"
+    },
+    {
+      "path": "src/screens/Main/home/discovery/HomePreviewJourney.tsx",
+      "before": "9daf115fabeddde96f22f05aab44fcd3bd088e6e",
+      "after": "a9dfb6f48435b31b55e5f338400d0b461782d728"
     }
   ],
   "protected": {
@@ -68,7 +73,7 @@
     "src/lib/useHomeContent.ts": "3a007fa905d5cce7ef3986e3d4451e71d38f1c3d",
     "src/lib/useHomeSloganStyle.ts": "d85f2f867a326a6e17951c7ceadc5d0b6de254ca",
     "src/lib/wantissHomeContent.ts": "62fed7f8f424ce9ddaf0ffbd665149ba9f4492af",
-    "src/screens/Main/home/BottomNav.tsx": "a8877a749b5199e7fa20be369f24f55fd73ece37",
+    "src/screens/Main/home/BottomNav.tsx": "0f4cecc855a0358ba87115766756fdedd2041aae",
     "src/screens/Main/home/ConnectedMarketEntry.tsx": "bfb0d51d1c9fe2c24e271ed9e33fdee33cc38833",
     "src/screens/Main/home/CyclingText.tsx": "59a3d7c7eb5766bc5d96238ed11703f9fa436a22",
     "src/screens/Main/home/HomeContentContext.ts": "a42e9f7777bd95fe8e166f2116dac8c3317bfadb",
@@ -88,7 +93,7 @@
     "src/screens/Main/home/SearchBar.tsx": "0f6643ab313d9b8f22734e5cf404b1fd96631a95",
     "src/screens/Main/home/TeaserRow.tsx": "003ad55b7315e4d838574936f511d289a0d35155",
     "src/screens/Main/home/discovery/DiscoveryPreviewFeed.tsx": "28ddfa5c1931921d2b9a6173841819d041cb064f",
-    "src/screens/Main/home/discovery/HomePreviewJourney.tsx": "9daf115fabeddde96f22f05aab44fcd3bd088e6e",
+    "src/screens/Main/home/discovery/HomePreviewJourney.tsx": "a9dfb6f48435b31b55e5f338400d0b461782d728",
     "src/screens/Main/home/discovery/PreviewAddressEditor.tsx": "90627a6faad193d2ea5dd483fa1afc168644d971",
     "src/screens/Main/home/discovery/PreviewBookmarkIcon.tsx": "7b192758e57f2b2a77f3247c5d4c38f5db1c9316",
     "src/screens/Main/home/discovery/PreviewBrowseScreens.tsx": "df93b7d568f667dedb683952cc5a67f5ac168aab",
@@ -142,7 +147,7 @@
     "src/screens/Main/home/homeConstants.ts": "7e903b613f1880c93446c4094d854f8caaba62c2",
     "src/screens/Main/home/homeStyles.ts": "f407c48fe53cd9989c00a7be353ace3d1dff2782",
     "src/screens/Main/home/useLoginShoppingMarket.ts": "d71948cb1a36cb31a4519c98f0ef0407f8d30979",
-    "src/screens/Main/mainHomeScreen.tsx": "3a55f70835b3c2ea12d50c357eaa1f4120c6f442",
+    "src/screens/Main/mainHomeScreen.tsx": "33f37c90bc16bee99d625de18237d8200e2aeada",
     "src/screens/Main/home/discovery/PreviewCartDrag.tsx": "1ff81332dbd740bfd5ff9a5b145ed0aaaab827e5",
     "src/screens/Main/home/discovery/PreviewReturnTopButton.tsx": "35cafadcf314825f0af677efe22e2fb1bfdd8b23",
     "src/shared/ui/ReturnToTopButton.tsx": "fa7d26ee7868411eb032142b3232e4a1df530cb2",
@@ -151,7 +156,8 @@
     "src/screens/Main/home/discovery/PreviewFollowingFeed.tsx": "3bfc0ceb82c614b3a9389fbf7236d29861dab584",
     "src/screens/Main/home/discovery/PreviewFollowingActionsSheet.tsx": "88c695b6a2dbf7ca2383adcc8a5c5987326d9a45",
     "src/screens/Main/mainMeScreen.tsx": "7ca89791d6a2f5432ee1f699b11968fb9b1f1e5e",
-    "src/shared/ui/WantissBottomDock.tsx": "990d4e292582877af2ad878af838e2d816d7e013"
+    "src/shared/ui/WantissBottomDock.tsx": "990d4e292582877af2ad878af838e2d816d7e013",
+    "App.tsx": "4f2f59537bd7150d25e090986c47205e4365bf81"
   },
   "founderCorrection": {
     "date": "2026-12-11",
@@ -203,12 +209,12 @@
   "dockCorrection": {
     "date": "2026-12-11",
     "baseCommit": "d4b696eab53bdf9771b5643c43825bd3e0d68372",
-    "decision": "Use exact Home dock styling and thin glyphs on Cart and Me, with magenta selected icon and label.",
+    "decision": "Use exact Home dock styling and thin glyphs on Cart and Me, with magenta selected icon and label. Reuse the same scoped preview model for Home, Cart and Me, and existing Home unread indicators.",
     "files": [
       {
         "path": "src/screens/Main/home/BottomNav.tsx",
         "before": "c0e22ba79afbee273dc018fef00f3c28697a4bd6",
-        "after": "a8877a749b5199e7fa20be369f24f55fd73ece37"
+        "after": "0f4cecc855a0358ba87115766756fdedd2041aae"
       },
       {
         "path": "src/screens/Main/home/discovery/PreviewCartWorkspaceScreen.tsx",
@@ -224,6 +230,21 @@
         "path": "src/shared/ui/WantissBottomDock.tsx",
         "before": null,
         "after": "990d4e292582877af2ad878af838e2d816d7e013"
+      },
+      {
+        "path": "src/screens/Main/mainHomeScreen.tsx",
+        "before": "3a55f70835b3c2ea12d50c357eaa1f4120c6f442",
+        "after": "33f37c90bc16bee99d625de18237d8200e2aeada"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/HomePreviewJourney.tsx",
+        "before": "9daf115fabeddde96f22f05aab44fcd3bd088e6e",
+        "after": "a9dfb6f48435b31b55e5f338400d0b461782d728"
+      },
+      {
+        "path": "App.tsx",
+        "before": "1aaa19ff11cd4c89fe81369d30c85581e21d011b",
+        "after": "4f2f59537bd7150d25e090986c47205e4365bf81"
       }
     ]
   }

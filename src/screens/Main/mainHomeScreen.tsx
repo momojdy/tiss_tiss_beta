@@ -34,20 +34,23 @@ import { HomeChannelScrollView } from '../../lib/HomeChannelScrollView';
 import { HomeCarouselStage } from '../../lib/HomeCarouselStage';
 import { homeScrollScope } from '../../lib/homeScrollMemory';
 import { HomeFeed } from './home/HomeFeed';
-import { BottomNav } from './home/BottomNav';
+import { BottomNav,useHomeDockIndicators } from './home/BottomNav';
+import type {WantissDockActions,WantissDockIndicators} from '../../shared/ui/WantissBottomDock';
 import { DiscoveryPreviewFeed, PreviewHomeTeaser, PreviewHomeBanner } from './home/discovery/DiscoveryPreviewFeed';
 import { HomePreviewJourney, HomePreviewModeBar } from './home/discovery/HomePreviewJourney';
 import { useHomeDesignPreview } from './home/discovery/useHomeDesignPreview';
 import {PreviewFollowingFeed,type PreviewFollowingHandle} from './home/discovery/PreviewFollowingFeed';
 import {PreviewReturnTopButton} from './home/discovery/PreviewReturnTopButton';
 
-export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress:openGoodies,onGoodiesHistoryPress,goodiesEntryOwner,goodiesEntryScope,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onStayzDiscoveryPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,}:{onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesHistoryPress?:()=>void;goodiesEntryOwner?:string;goodiesEntryScope?:string;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onStayzDiscoveryPress?:(id:string)=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void}){const network=useNetInfo();
+export type MeDockProps=WantissDockActions&{previewCartCount:number;dockIndicators:WantissDockIndicators};
+export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress:openGoodies,onGoodiesHistoryPress,goodiesEntryOwner,goodiesEntryScope,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onStayzDiscoveryPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,}:{renderMe?:(props:MeDockProps)=>React.ReactNode;onMainHomePress?:()=>void;onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesHistoryPress?:()=>void;goodiesEntryOwner?:string;goodiesEntryScope?:string;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onStayzDiscoveryPress?:(id:string)=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void}){const network=useNetInfo();
   const offline=network.isConnected===false||network.isInternetReachable===false;
   const home=useHomeContent(loginMarket?.scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined,offline);
   const shortcut=useGoodiesShortcut(goodiesEntryOwner,goodiesEntryScope,offline,openGoodies);
   const onGoodiesPress=()=>{void shortcut.press();};
   const scope=loginMarket?.scope;
   const preview=useHomeDesignPreview(JSON.stringify([scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined]));
+  const dockIndicators=useHomeDockIndicators();
   const [channelSelection,setChannelSelection]=useState<HomeChannelSelection>({scope,channel:DEFAULT_HOME_CHANNEL});
   const order=home.copy.channel_order;
   const channel=effectiveHomeChannel(channelSelection,scope,order);
@@ -92,6 +95,8 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     if(followingActive){followingRef.current?.returnToTop();return;}
     setHomeTopRequest(previous=>previous+1);
   };
+  const returnToMain=()=>{onMainHomePress?.();onHomePress();};
+  const meDock:MeDockProps={onHomePress:returnToMain,onMessagesPress,onShowcasePress:preview.enabled?()=>preview.discover():undefined,onCartPress:preview.enabled?preview.openCart:undefined,previewCartCount:preview.enabled?preview.cartCount:0,dockIndicators};
   const[scrollLocked,setScrollLocked]=useState(false),p=useRef(new Animated.Value(0)).current;
   const [marketEntryOpen,setMarketEntryOpen]=useState(false);
   const [unavailableShortcut,setUnavailableShortcut]=useState<HomeFeatureShortcut|null>(null);
@@ -104,6 +109,7 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     dispatchHomeFeatureShortcut(label,__DEV__,{woulib:onWoulibPress,services:onServicesPress,konsoliss:onKonsolissPress,stayz:onStayzPress,flyz:onFlyzPress,habita:onHabitaPress,rideza:onRidezaPress,frenzies:onFrenziesPress,artsLits:onArtsLitsPress,gatherz:onGatherzPress,glowz:onGlowzPress,prezo:onPrezoPress,bidz:onBidzPress},setUnavailableShortcut,(entry,onOpen)=>{void entryGate.press(entry,onOpen);});
   };
   return <HomeCtx.Provider value={home}>
+    {renderMe?renderMe(meDock):<>
     <View style={{flex:1,backgroundColor:'#fff'}}>
     <StatusBar style="dark"/>
     <MainTabSelector onLocationPress={()=>setMarketEntryOpen(true)} channel={channel} onChannelPress={onChannelPress}/>
@@ -131,7 +137,7 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     {!preview.enabled&&home.eligibility?.popup?<MainPromoPopup/>:null}
     </View>
     <View style={{position:'absolute',left:0,right:0,bottom:18}}>
-    <BottomNav onHomePress={onHomePress} onMePress={onMePress} onMessagesPress={onMessagesPress} onShowcasePress={preview.enabled?()=>preview.discover():undefined} onCartPress={preview.enabled?preview.openCart:undefined} previewCartCount={preview.enabled?preview.cartCount:0}/>
+    <BottomNav indicators={dockIndicators} onHomePress={onHomePress} onMePress={onMePress} onMessagesPress={onMessagesPress} onShowcasePress={preview.enabled?()=>preview.discover():undefined} onCartPress={preview.enabled?preview.openCart:undefined} previewCartCount={preview.enabled?preview.cartCount:0}/>
     </View>
     </View>
     <MarketEntryNotice visible={marketEntryOpen} onClose={()=>setMarketEntryOpen(false)} loginMarket={loginMarket} onMarketConfirmed={onMarketConfirmed} onMarketRetry={onMarketRetry} copy={home.copy}/>
@@ -145,5 +151,6 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
       offline={offline} scope={scope} onClose={()=>setSearch(undefined)} onOpen={onGoodiesDiscoveryPress} onOpenStayz={onStayzDiscoveryPress}/>:null}
     {capture?.scope===searchScope?<HomeSearchCapture mode={capture.mode} marketId={marketId} offline={offline}
       onClose={()=>setCapture(undefined)} onOpen={onGoodiesDiscoveryPress}/>:null}
-    <HomePreviewJourney model={preview} cartHost={{onMessages:onMessagesPress,onMe:onMePress}}/>
+    </>}
+    <HomePreviewJourney model={preview} cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}}/>
     </HomeCtx.Provider>}

@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
-import {WantissBottomDock,type WantissDockTab} from '../../../shared/ui/WantissBottomDock';
+import {WantissBottomDock,type WantissDockTab,type WantissDockActions,type WantissDockIndicators} from '../../../shared/ui/WantissBottomDock';
 import { supabase } from '../../../lib/supabase';
 import { MAGENTA } from './homeConstants';
 import {aggregateIndicator, featureOrigin, originIndicator, originColors, additionalOriginColors, type Feature} from '../../../shared/featurePalette/contract';
 import {usePaletteDocument} from '../../../shared/featurePalette/useFeaturePalette';
 import {useReducedMotion} from '../../../shared/featurePalette/UnreadDot';
 
-export function BottomNav({onHomePress,onMePress,onMessagesPress,onShowcasePress,onCartPress,previewCartCount=0,activeTab='home'}:{onHomePress?:()=>void;onMePress?:()=>void;onMessagesPress?:()=>void;onShowcasePress?:()=>void;onCartPress?:()=>void;previewCartCount?:number;activeTab?:WantissDockTab}){
+// One existing Home unread subscription, shared with Cart and Me; query semantics unchanged.
+export function useHomeDockIndicators():WantissDockIndicators{
   const [messages,setMessages]=useState<{count:number;origins:(Feature|undefined)[]}>({count:0,origins:[]});
   const [notices,setNotices]=useState<(Feature|undefined)[]>([]);
   const [noticeIndex,setNoticeIndex]=useState(0);
@@ -83,5 +84,8 @@ export function BottomNav({onHomePress,onMePress,onMessagesPress,onShowcasePress
   const notice=notices[reducedMotion?0:noticeIndex%notices.length];
   const notificationColor=originIndicator(palette,notice,mode,'unreadNotificationDot',notice?(originColors[notice]??additionalOriginColors[notice]??MAGENTA):MAGENTA);
   const messageColor=aggregateIndicator(palette,messages.origins,mode,'messageIndicator',MAGENTA);
-  return <WantissBottomDock activeTab={activeTab} onHomePress={onHomePress} onMePress={onMePress} onMessagesPress={onMessagesPress} onShowcasePress={onShowcasePress} onCartPress={onCartPress} cartCount={previewCartCount} messageCount={messages.count} messageColor={messageColor} hasNotifications={notices.length>0} notificationColor={notificationColor}/>;
+  return {messageCount:messages.count,messageColor,hasNotifications:notices.length>0,notificationColor};
+}
+export function BottomNav({previewCartCount=0,activeTab='home',indicators,...actions}:WantissDockActions&{previewCartCount?:number;activeTab?:WantissDockTab;indicators?:WantissDockIndicators}){
+  return <WantissBottomDock activeTab={activeTab} cartCount={previewCartCount} {...indicators} {...actions}/>;
 }

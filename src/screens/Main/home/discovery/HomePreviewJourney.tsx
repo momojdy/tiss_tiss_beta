@@ -8,7 +8,7 @@ import { PreviewProductScreen } from './PreviewProductScreen';
 import { PreviewCatalogScreen, PreviewSearchScreen } from './PreviewBrowseScreens';
 import { PreviewStorefrontScreen } from './PreviewStorefrontScreen';
 import { PreviewCheckoutScreen } from './PreviewCommerceScreens';
-import {PreviewCartWorkspaceScreen} from './PreviewCartWorkspaceScreen';
+import {PreviewCartWorkspaceScreen,type HostNavigation} from './PreviewCartWorkspaceScreen';
 import {PreviewCartCheckoutScreen} from './PreviewCartCheckoutScreen';
 import {PreviewCartSearchScreen} from './PreviewCartSearchScreen';
 import {PreviewPurchasePreparation} from './PreviewPurchasePreparation';
@@ -40,7 +40,7 @@ function PreviewToast({ model }: { model: HomeDesignPreviewModel }) {
   return <View pointerEvents="none" style={[s.toast, { top: insets.top + 54 }]}><Text accessibilityLiveRegion="polite" style={s.toastText}>{model.toast}</Text></View>;
 }
 
-type CartHost={onMessages?:()=>void;onMe?:()=>void};
+type CartHost=HostNavigation;
 function Scene({ route, active, model, cartHost }: { route: PreviewRoute; active: boolean; model: HomeDesignPreviewModel; cartHost?:CartHost }) {
   const {registerBack: registerRouteBack} = model;
   const registerBack = useCallback((handler: () => boolean) => registerRouteBack(route.key, handler), [registerRouteBack, route.key]);
