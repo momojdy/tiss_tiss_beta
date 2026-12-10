@@ -100,6 +100,7 @@ export function CustomRangeSheet() {
   const [from, setFrom] = useState(app.range.key === 'custom' ? app.range.from : iso(addDays(new Date(), -13))), [to, setTo] = useState(app.range.key === 'custom' ? app.range.to : iso(new Date()));
   const preset = (k: string) => { const t0 = new Date(); if (k === 'm') { setFrom(iso(new Date(t0.getFullYear(), t0.getMonth(), 1))); setTo(iso(t0)); } else if (k === 'lm') { setFrom(iso(new Date(t0.getFullYear(), t0.getMonth() - 1, 1))); setTo(iso(new Date(t0.getFullYear(), t0.getMonth(), 0))); } else if (k === 'y') { setFrom(iso(new Date(t0.getFullYear(), 0, 1))); setTo(iso(t0)); } else { setFrom(iso(addDays(t0, -13))); setTo(iso(t0)); } };
   const apply = () => {
+    if (!from || !to) { app.toast('Choose both dates'); return; }
     if (from > to) { app.toast('The start date must be before the end date'); return; }
     if (to > iso(new Date())) { app.toast('The end date cannot be in the future'); return; }
     if ((parseISO(to).getTime() - parseISO(from).getTime()) / 864e5 > 730) { app.toast('Ranges are limited to 2 years'); return; }
@@ -108,7 +109,7 @@ export function CustomRangeSheet() {
   return (
     <SheetShell title="Custom range" onClose={app.closeSheet}>
       <Chips items={[{ k: 'm', l: 'This month' }, { k: 'lm', l: 'Last month' }, { k: 'y', l: 'Year to date' }, { k: '14', l: 'Last 14 days' }]} value="" onChange={preset} />
-      <View style={[s.row, { marginTop: 8, alignItems: 'flex-start' }]}><View style={s.g}><Text style={s.label}>From</Text><DateField type="date" value={from} onChange={setFrom} /></View><View style={s.g}><Text style={s.label}>To</Text><DateField type="date" value={to} onChange={setTo} /></View></View>
+      <View style={[s.row, { marginTop: 8, alignItems: 'flex-start' }]}><View style={s.g}><Text style={s.label}>From</Text><DateField type="date" value={from} onChange={setFrom} accessibilityLabel="From date" /></View><View style={s.g}><Text style={s.label}>To</Text><DateField type="date" value={to} onChange={setTo} accessibilityLabel="To date" /></View></View>
       <Btn style={{ marginTop: 16 }} label="Apply range" onPress={apply} />
     </SheetShell>
   );

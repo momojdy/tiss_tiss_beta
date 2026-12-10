@@ -36,6 +36,10 @@ Chromium signed in as one owner with two workspaces. The switcher showed both me
 
 Selecting Français returned to Profile and kept the chosen language through Security and privacy. The Change password sheet showed its mismatch validation and kept Update password disabled. Closing the sheet and then going Back returned to Profile without an Auth write. [Profile evidence](../WP02_BUSINESS_SHEET_ACTIONS_VERIFICATION.json)
 
+### Custom date range
+
+The browser uses date inputs for From and To within the existing sheet. A missing or future date keeps the sheet open with the validation message. Applying a valid pair sends the selected workspace and both dates to the existing dashboard read. Closing restores the previously applied dates when the sheet next opens. [Date range evidence](../WP02_BUSINESS_DATE_RANGE_VERIFICATION.json)
+
 The existing control tests execute the actual dispatcher for every registered key and reject missing and inherited keys. The Goodies API harness checks server-side customer, merchant, staff, and courier scope using real local Auth and PostgreSQL.
 
 At `23c98c9c`, the exported workspace triggered `create_business` before the authenticated membership response. The first gate fix required a membership result before showing setup. The approved onboarding now removes automatic creation from the client. Membership failure presents Retry, and an empty successful response opens the application. [Runtime reconciliation](../RUNTIME_RECONCILIATION.json)

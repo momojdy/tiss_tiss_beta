@@ -111,3 +111,5 @@ The paired Business Space run passed 12 checks. The product-review notification 
 The Business Space census records all 13 sheet keys. The inbox run passed 15 isolated checks, including scoped conversation reads, return to Messages and persistent in-app alerts. [Inbox evidence](docs/production-readiness/WP02_BUSINESS_INBOX_VERIFICATION.json) · [Registered sheets](docs/production-readiness/screens/WTX-APP-MODE-V-3daefcbc0d32.md#registered-sheets)
 
 The next Business Space run passed 17 checks. The workspace switch restored the correct private listing, and Profile recovered from Language and Security with the chosen language. [Sheet actions](docs/production-readiness/WP02_BUSINESS_SHEET_ACTIONS_VERIFICATION.json)
+
+The paired Business Space and Admin replay passed 18 checks. Custom range verified the exact dashboard request and restored applied dates after cancel. Staff approval still opened the same private workspace in both apps. [Date range and paired replay](docs/production-readiness/WP02_BUSINESS_DATE_RANGE_VERIFICATION.json)

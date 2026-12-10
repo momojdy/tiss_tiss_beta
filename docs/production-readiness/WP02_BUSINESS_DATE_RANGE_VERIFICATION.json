@@ -1,0 +1,51 @@
+{
+  "classification": "PASS",
+  "consumerBase": "6c54ffc3",
+  "observedAt": "2026-12-10T12:07:07.821Z",
+  "productionContacted": false,
+  "scope": "Custom range in the actual Business Space Chromium export with isolated GoTrue and PostgreSQL.",
+  "viewport": "390×852",
+  "scenariosPassed": 18,
+  "scenario": {
+    "name": "Business Space Custom range rejects invalid dates and keeps the applied range after cancel",
+    "classification": "PASS"
+  },
+  "verifiedCase": {
+    "name": "business-custom-date-range",
+    "futureRejected": true,
+    "emptyRejected": true,
+    "savedRangeReopened": true,
+    "workspaceReadEmitted": true,
+    "cancelPreservedRange": true
+  },
+  "baseline": {
+    "observation": "The previous web export opened the Custom range sheet but produced no usable browser date input.",
+    "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-custom-range-before.json",
+    "reportSha256": "15ae335601d3d4303cf651d4fb4090afdf34e60d1a4ff5832c5c878b56f5b1ee"
+  },
+  "verified": [
+    "The From and To dates can be entered in Chromium.",
+    "The app keeps the sheet open for a future date or a missing date.",
+    "Applying dates sends the selected workspace and exact range to the existing dashboard read.",
+    "Reopening restores the applied date pair. Closing a changed draft preserves it.",
+    "The run uses the isolated browser fixture. Dashboard result values and native picker gestures have separate acceptance scope."
+  ],
+  "screenshots": {
+    "business-custom-future-date.png": "9fcdbdb4afad446c6d7202a7b181c611fdf6d36a6cb3bd41b0faf96c85afc217",
+    "business-custom-applied-range.png": "6d8d4579fdf994913ee36b6e33436ac6e8531dfd3ba7518189e4f21eeba6c758"
+  },
+  "pairedReplay": {
+    "adminSource": "ae8cc27",
+    "classification": "PASS",
+    "scenariosPassed": 18,
+    "sameApprovedWorkspaceInBothApps": true,
+    "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-custom-range-paired.json",
+    "reportSha256": "1c424e420c6cf974b886aef6951735278e8a1c7ca0f62e7d4223e50f73e913ce",
+    "screenshots": {
+      "business-custom-future-date.png": "162a533a02e54c61c9d97b1d91cb3b97100ea61c5b60335a8f602c176a17515a",
+      "business-custom-applied-range.png": "7a8dfe13043c8618bc3857bec48ba9a47bc2057f7b7bbecd42289fcbb05f8a02"
+    }
+  },
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-custom-range-final.json",
+  "reportSha256": "6b8b03c1efa1de0a563c79a65dd2fb4304298fa84db43723ed7d76022075bd93"
+}

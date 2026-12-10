@@ -627,7 +627,7 @@ export const fmtVal = (type: string, d: Date) => {
   if (type === 'date') return iso(d);
   return `${iso(d)}T${p(d.getHours())}:${p(d.getMinutes())}`;
 };
-export function DateField({ type, value, onChange }: any) {
+export function DateField({ type, value, onChange, accessibilityLabel }: any) {
   const t = useTheme(), s = useS();
   const [show, setShow] = useState<null | 'date' | 'time' | 'datetime'>(null);
   const tmp = useRef<Date | null>(null);
@@ -642,9 +642,18 @@ export function DateField({ type, value, onChange }: any) {
     onChange(fmtVal(type, out));
     if (Platform.OS === 'android') setShow(null);
   };
+  if (Platform.OS === 'web' && type === 'date') {
+    return <View style={s.fld}>{React.createElement('input', {
+      type: 'date',
+      value: value || '',
+      'aria-label': accessibilityLabel,
+      onChange: (event: React.ChangeEvent<HTMLInputElement>) => onChange(event.currentTarget.value),
+      style: { width: '100%', minWidth: 0, color: t.ink, background: 'transparent', border: 0, font: 'inherit', colorScheme: t.bg === DARK.bg ? 'dark' : 'light' },
+    })}</View>;
+  }
   return (
     <View>
-      <Pressable onPress={open} style={[s.fld, { justifyContent: 'center' }]}><Text style={{ color: value ? t.ink : t.mute, fontSize: 14 }}>{displayText(label)}</Text></Pressable>
+      <Pressable onPress={open} accessibilityLabel={accessibilityLabel} style={[s.fld, { justifyContent: 'center' }]}><Text style={{ color: value ? t.ink : t.mute, fontSize: 14 }}>{displayText(label)}</Text></Pressable>
       {show ? <DateTimePicker value={toDate(type, value)} mode={show} is24Hour onChange={pick} display={Platform.OS === 'ios' ? 'spinner' : 'default'} /> : null}
       {show && Platform.OS === 'ios' ? <Btn small kind="soft" label="Done" onPress={() => setShow(null)} style={{ alignSelf: 'flex-end', marginTop: 6 }} /> : null}
     </View>
