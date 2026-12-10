@@ -19,6 +19,13 @@
   "screenshots": {
     "business-registration-approved-application.png": "684737d80e329b25ccf26b91b94d954def02686ab50b7083d3798ffc94c21ed3"
   },
+  "cleanReplay": {
+    "consumerCommit": "1e387d56",
+    "classification": "PASS",
+    "scenariosPassed": 19,
+    "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-registration-main.json",
+    "reportSha256": "338ed93ddd8fef33c0adee04769dcabf6e19ce105beb2c1826d1c4d9bc320d1b"
+  },
   "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-registration.json",
   "reportSha256": "8a993827c06f203fa7adaad2a57e43ca2e85db20402c6e555c20b2c904514b91"
 }

@@ -148,21 +148,33 @@ export function NotificationsPage() {
 /* ---------- search ---------- */
 export function SearchPage() {
   const app = useApp(), s = useS(), t = useTheme();
-  const [qs, setQs] = useState(''), [sc, setSc] = useState('All'), [res, setRes] = useState<any[]>([]), [st, setSt] = useState<'idle' | 'load' | 'err'>('idle'), seq = useRef(0);
+  const { query, scope } = app.searchDraft;
+  const { biz, meta: { feats }, workspaceFeature } = app;
+  const search = query.trim();
+  const key = JSON.stringify([biz.id, workspaceFeature, search]);
+  const [response, setResponse] = useState<{ key: string; rows: any[] | null } | null>(null);
   useEffect(() => {
-    if (qs.trim().length < 2) { setRes([]); setSt('idle'); return; }
-    const n = ++seq.current; setSt('load');
-    const h = setTimeout(async () => { try { const r = await businessSearch(app,qs.trim()); if (n === seq.current) { setRes(r); setSt('idle'); } } catch { if (n === seq.current) setSt('err'); } }, 250);
-    return () => clearTimeout(h);
-  }, [qs, app.biz.id]);
+    if (search.length < 2) return;
+    let active = true;
+    const pending = setTimeout(async () => {
+      try {
+        const rows = await businessSearch({ biz, meta: { feats }, workspaceFeature }, search);
+        if (active) setResponse({ key, rows });
+      } catch {
+        if (active) setResponse({ key, rows: null });
+      }
+    }, 250);
+    return () => { active = false; clearTimeout(pending); };
+  }, [search, key, biz, feats, workspaceFeature]);
   const go = (r: any) => { if(r.page){app.go(r.page,{focus:r.rec_id});return;} if (r.target === 'wallet') app.panel('payouts'); else if (r.target === 'promo') app.go('promotions'); else app.go('feature', { k: r.feature, focus: r.rec_id }); };
-  const L = res.filter(x => sc === 'All' || x.scope === sc);
+  const current = response?.key === key ? response : null;
+  const results = current?.rows?.filter(row => scope === 'All' || row.scope === scope) ?? [];
   return (
     <Pg title="Search" onBack={app.back}>
-      <TextInput autoFocus style={s.fld} value={qs} onChangeText={setQs} placeholder="Listings, orders, customers, payouts" placeholderTextColor={t.mute} returnKeyType="search" />
-      <Chips items={['All', 'Listings', 'Orders', 'Customers', 'Promotions', 'Money']} value={sc} onChange={setSc} />
+      <TextInput autoFocus style={s.fld} value={query} onChangeText={value => app.setSearchDraft({ query: value, scope })} placeholder="Listings, orders, customers, payouts" placeholderTextColor={t.mute} returnKeyType="search" />
+      <Chips items={['All', 'Listings', 'Orders', 'Customers', 'Promotions', 'Money']} value={scope} onChange={(value: string) => app.setSearchDraft({ query, scope: value })} />
       <View style={s.cardFlat}>
-        {st === 'err' ? <Empty icon="wifi-off" title="Search failed" hint="Check your connection and try again." /> : st === 'load' ? <View style={{ padding: 12 }}><Skel h={90} /></View> : qs.trim().length < 2 ? <Empty icon="magnify" title="Search this business" hint="Type at least two letters." /> : L.length ? <Divided>{L.map((r, i) => <Row key={i} onPress={() => go(r)} left={<FIcon k={r.feature} />} title={r.title} sub={r.sub} right={<Icon name="chevron-right" size={18} color={t.mute} />} />)}</Divided> : <Empty icon="magnify-close" title="No matches" hint="Try another word or filter." />}
+        {search.length < 2 ? <Empty icon="magnify" title="Search this business" hint="Type at least two letters." /> : !current ? <View style={{ padding: 12 }}><Skel h={90} /></View> : !current.rows ? <Empty icon="wifi-off" title="Search failed" hint="Check your connection and try again." /> : results.length ? <Divided>{results.map((r, i) => <Row key={i} onPress={() => go(r)} left={<FIcon k={r.feature} />} title={r.title} sub={r.sub} right={<Icon name="chevron-right" size={18} color={t.mute} />} />)}</Divided> : <Empty icon="magnify-close" title="No matches" hint="Try another word or filter." />}
       </View>
     </Pg>
   );

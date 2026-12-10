@@ -101,6 +101,7 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
   const t = useTheme(), ins = useSafeAreaInsets(), s = useS();
   const [bizId, setBizId] = useState<string>(''), [tick, setTick] = useState(0), [range, setRange] = useState<Range>(presetRange('30D'));
   const [stack, setStack] = useState<{ page: string; arg?: any; fromProfile?: boolean }[]>([]);
+  const [searchDraft, setSearchDraft] = useState({ query: '', scope: 'All' });
   const [panel, setPanel] = useState<{ name: string; fromProfile?: boolean } | null>(null), [sheet, setSheet] = useState<{ name: string; arg?: any } | null>(null), [wiz, setWiz] = useState<{ feature: string; id?: string | null } | null>(null);
   const [toastT, setToastT] = useState<string | null>(null), [regDismissed, setRegDismissed] = useState(false), [pref, setPrefS] = useState({ push: true, email: false }), [lang, setLangS] = useState('English');
   const toastTimer = useRef<any>(null), bgAt = useRef(0),prefSaving=useRef(false);
@@ -226,7 +227,7 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
       if (feature === 'stayz' && !canManageStayzProperty(biz)) { toast('Stayz properties can be edited by owners and admins of an unrestricted business.'); return; }
       setWiz({ feature, id });
     },
-    range, setRange: r => setRange(r),
+    range, setRange: r => setRange(r), searchDraft, setSearchDraft,
     selectBiz: id => { if (wiz?.feature === 'stayz') setWiz(null); setBizId(id); AsyncStorage.setItem('bs.biz', id).catch(() => undefined); setStack([]); setPanel(null); setSheet(null); bump(); },
     reloadBiz, onBuyer, onWallet, onSignOut, dark, setDark, lang, setLang: l => { setLangS(l); AsyncStorage.setItem('bs.lang', l).catch(() => undefined); if(goodiesWorkspace)void saveGoodiesVendorLanguage(user.id,l).catch(()=>toast('Language changed on this device, but your account preference could not be saved. Please try again.'));else supabase.from('profiles').upsert({ id: user.id, language: l }).then(() => undefined); },
     pref, setPref: p => {if(prefSaving.current)return;prefSaving.current=true;const previous=pref;setPrefS(p);void saveBusinessPreferences(user.id,p).catch(()=>{setPrefS(previous);toast('Could not save notification preferences. Please try again.');}).finally(()=>{prefSaving.current=false;});},
@@ -257,7 +258,7 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
               <MaterialCommunityIcons name={icon as any} size={22} color={on ? t.blue : t.mute} /><Text style={{ fontSize: 10, fontWeight: '700', color: on ? t.blue : t.mute }}>{label}</Text>
             </Pressable>); })}
         </View>
-        {!overlay ? <SearchHandle onOpen={() => app.go('search')} /> : null}
+        {!overlay ? <SearchHandle onOpen={() => { setSearchDraft({ query: '', scope: 'All' }); app.go('search'); }} /> : null}
         {Page ? <ArgCtx.Provider key={`${user.id}:${biz.id}:${top!.page}:${stack.length}`} value={top!.arg}><Page /></ArgCtx.Provider> : null}
         {panel ? (
           <PanelSheet title={panelTitle} onClose={closePanel}>

@@ -431,6 +431,8 @@ export interface App {
   panel: (p: string | null, fromProfile?: boolean) => void;
   wizard: (feature: string, listingId?: string | null) => void;
   range: Range; setRange: (r: Range) => void;
+  searchDraft: { query: string; scope: string };
+  setSearchDraft: (draft: App['searchDraft']) => void;
   selectBiz: (id: string) => void; reloadBiz: () => Promise<void>;
   onBuyer: () => void; onWallet?: () => void; onSignOut: () => void;
   dark: boolean; setDark: (d: boolean) => void; lang: string; setLang: (l: string) => void;

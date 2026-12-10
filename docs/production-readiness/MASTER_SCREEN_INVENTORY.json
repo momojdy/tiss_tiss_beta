@@ -3,7 +3,7 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "02f6d4d9c5f58c69853e21049c92225879243c5268df3708375696e2076a0ce0",
+    "consumer": "1fb76fdf446d0f1bd057310859b0f2a3a0f4a01cf2e6f8632fe78b9a5473b40e",
     "admin": "930c5442db594274fc34a82dd06a0efd022471739bfbc189147561cf10f84ae2"
   },
   "summaries": {
@@ -982,11 +982,11 @@
     ["WTX-BUSINESS-TABS-V-1cc538793056","consumer","business","business-tabs","dispatch","src/screens/businessSpace/BusinessSpaceScreen.tsx",53,"Listings",[],"TABS","NOT_AUDITED"],
     ["WTX-BUSINESS-TABS-V-77c621e67368","consumer","business","business-tabs","dispatch","src/screens/businessSpace/BusinessSpaceScreen.tsx",53,"Payouts",[],"TABS","NOT_AUDITED"],
     ["WTX-BUSINESS-ONBOARDING-V-d230f428dd9e","consumer","business","business-onboarding","dispatch","src/screens/businessSpace/BusinessSpaceScreen.tsx",95,"first-workspace",["BusinessSpaceOnboarding"],"explicit JSX mount","NOT_AUDITED"],
-    ["WTX-BUSINESS-PANELS-V-fac6fcde0c15","consumer","business","business-panels","dispatch","src/screens/businessSpace/BusinessSpaceScreen.tsx",264,"features",["FeaturesPanel"],"explicit JSX mount","NOT_AUDITED"],
-    ["WTX-BUSINESS-PANELS-V-177558b77c23","consumer","business","business-panels","dispatch","src/screens/businessSpace/BusinessSpaceScreen.tsx",264,"orders",["OrdersPanel"],"explicit JSX mount","NOT_AUDITED"],
-    ["WTX-BUSINESS-PANELS-V-a32ad266881b","consumer","business","business-panels","dispatch","src/screens/businessSpace/BusinessSpaceScreen.tsx",264,"listings",["ListingsPanel"],"explicit JSX mount","NOT_AUDITED"],
-    ["WTX-BUSINESS-PANELS-V-c09ea40528bf","consumer","business","business-panels","dispatch","src/screens/businessSpace/BusinessSpaceScreen.tsx",264,"payouts",["PayoutsPanel"],"explicit JSX mount","NOT_AUDITED"],
-    ["WTX-BUSINESS-WIZARD-V-5d3910f4c80d","consumer","business","business-wizard","dispatch","src/screens/businessSpace/BusinessSpaceScreen.tsx",268,"listing-wizard",["ListingWizard"],"explicit JSX mount","NOT_AUDITED"],
+    ["WTX-BUSINESS-PANELS-V-fac6fcde0c15","consumer","business","business-panels","dispatch","src/screens/businessSpace/BusinessSpaceScreen.tsx",265,"features",["FeaturesPanel"],"explicit JSX mount","NOT_AUDITED"],
+    ["WTX-BUSINESS-PANELS-V-177558b77c23","consumer","business","business-panels","dispatch","src/screens/businessSpace/BusinessSpaceScreen.tsx",265,"orders",["OrdersPanel"],"explicit JSX mount","NOT_AUDITED"],
+    ["WTX-BUSINESS-PANELS-V-a32ad266881b","consumer","business","business-panels","dispatch","src/screens/businessSpace/BusinessSpaceScreen.tsx",265,"listings",["ListingsPanel"],"explicit JSX mount","NOT_AUDITED"],
+    ["WTX-BUSINESS-PANELS-V-c09ea40528bf","consumer","business","business-panels","dispatch","src/screens/businessSpace/BusinessSpaceScreen.tsx",265,"payouts",["PayoutsPanel"],"explicit JSX mount","NOT_AUDITED"],
+    ["WTX-BUSINESS-WIZARD-V-5d3910f4c80d","consumer","business","business-wizard","dispatch","src/screens/businessSpace/BusinessSpaceScreen.tsx",269,"listing-wizard",["ListingWizard"],"explicit JSX mount","NOT_AUDITED"],
     ["WTX-BUSINESS-SHEETS-V-6d7a133d96ae","consumer","business","business-sheets","dispatch","src/screens/businessSpace/BusinessSpaceSheets.tsx",239,"profile",["ProfileSheet"],"map","NOT_AUDITED"],
     ["WTX-BUSINESS-SHEETS-V-daf659375fd0","consumer","business","business-sheets","dispatch","src/screens/businessSpace/BusinessSpaceSheets.tsx",239,"switch",["SwitchSheet"],"map","NOT_AUDITED"],
     ["WTX-BUSINESS-SHEETS-V-15858b28c851","consumer","business","business-sheets","dispatch","src/screens/businessSpace/BusinessSpaceSheets.tsx",239,"addBusiness",["AddBusinessSheet"],"map","NOT_AUDITED"],

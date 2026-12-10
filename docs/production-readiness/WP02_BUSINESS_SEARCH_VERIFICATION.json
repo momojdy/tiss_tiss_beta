@@ -1,0 +1,34 @@
+{
+  "classification": "PASS",
+  "consumerBase": "634908ce",
+  "adminSource": "ae8cc27",
+  "observedAt": "2026-12-10T12:40:50.459Z",
+  "productionContacted": false,
+  "scope": "Business Space Search, the exact Goodies product and order results, and return states in Chromium with isolated Supabase Auth and PostgreSQL.",
+  "viewport": "390×852",
+  "scenariosPassed": 21,
+  "focusedRegressionsPassed": 46,
+  "case": {
+    "name": "business-search-owned-results",
+    "productAndOrderOpened": true,
+    "workspaceScoped": true,
+    "foreignOrderReadDenied": true,
+    "queryAndFilterRestored": true,
+    "returnedToWorkspace": true,
+    "newSearchCleared": true
+  },
+  "baseline": {
+    "observation": "Opening a real Goodies product from Search and pressing Back cleared the query.",
+    "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-search-before.json",
+    "reportSha256": "b4251c7ba7d1064760a7d7aa563a7d5f62271e34b344e6fcb0b50a35af48e062"
+  },
+  "limitations": [
+    "The test verifies the Goodies search results, filters and return. Legacy search and the vendor order page's cash and dispatch controls have separate acceptance scope."
+  ],
+  "screenshots": {
+    "business-search-returned-product.png": "714730a1cc716a28b322e864c7d81931322b01e8adc6cb92ad2e03631c0fcc1b",
+    "business-search-returned-order.png": "ffcc2ab19bf68bda29ab7bb0a98fb3f2a2c5de0abf25df454482a4e989b9bac0"
+  },
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-search-final.json",
+  "reportSha256": "98f2883b1b19ae41dee76ff3b3c05175309a1d3203dfb2d48732ad2a400884f7"
+}

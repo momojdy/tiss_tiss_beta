@@ -265,6 +265,8 @@
     { "candidateId": "WTX-BUSINESS-DISPATCH-V-d0aa837ba087", "kind": "PAGE", "route": "businessInfo", "status": "PARTIAL_WEB", "integratedCases": ["business-info-opening-hours"], "integratedEvidence": "WP02_BUSINESS_OPENING_HOURS_VERIFICATION.json", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#opening-hours" },
     { "candidateId": "WTX-BUSINESS-DISPATCH-V-6b1818e28159", "kind": "PAGE", "route": "registration", "status": "PARTIAL_WEB", "integratedCases": ["business-registration-approved-workspace"], "integratedEvidence": "WP02_BUSINESS_REGISTRATION_VERIFICATION.json", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#first-workspace-onboarding" },
     { "candidateId": "WTX-BUSINESS-DISPATCH-V-91c92b6fa31c", "kind": "PAGE", "route": "goodiesReviews", "status": "PARTIAL_WEB", "integratedCases": ["business-goodies-owned-reviews"], "integratedEvidence": "WP02_BUSINESS_GOODIES_REVIEWS_VERIFICATION.json", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#goodies-reviews" },
+    { "candidateId": "WTX-BUSINESS-DISPATCH-V-970b971dcaad", "kind": "PAGE", "route": "search", "status": "PARTIAL_WEB", "integratedCases": ["business-search-owned-results"], "integratedEvidence": "WP02_BUSINESS_SEARCH_VERIFICATION.json", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#workspace-search" },
+    { "candidateId": "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a", "kind": "PAGE", "route": "goodiesOrders", "status": "PARTIAL_WEB", "integratedCases": ["business-search-owned-results"], "integratedEvidence": "WP02_BUSINESS_SEARCH_VERIFICATION.json", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#workspace-search" },
     {
       "candidateId": "WTX-BUSINESS-DISPATCH-V-c5200807f353",
       "kind": "PAGE",
