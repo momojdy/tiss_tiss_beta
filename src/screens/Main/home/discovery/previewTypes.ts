@@ -30,6 +30,7 @@ export type PreviewProduct = Readonly<{
   isLocal?: boolean;
 }>;
 
+export type PreviewAppliedOffer = 'none' | 'voucher' | 'multi';
 export type PreviewSelection = { options: Record<string, string>; quantity: number; mediaIndex: number };
 export type PreviewCartLine = { key: string; productId: string; options: Record<string, string>; quantity: number; pricing?: 'recording'; availability?: 'available' | 'lowStock' | 'delisted' | 'variantUnavailable' | 'merchantClosed' };
 export type PreviewSort = 'recommended' | 'priceLow' | 'priceHigh' | 'rating';
@@ -41,7 +42,7 @@ export type PreviewRoute =
   | { key: string; type: 'catalog'; title: string; category?: string; query?: string; fromCart?: boolean; sellerId?: string; shopPane?: 'home' | 'catalog' }
   | { key: string; type: 'search'; query: string; fromCart?: boolean }
   | { key: string; type: 'cart' }
-  | { key: string; type: 'purchase'; productId: string; selection: PreviewSelection; intent?: 'cart' | 'buy'; draftKey?: string }
+  | { key: string; type: 'purchase'; productId: string; selection: PreviewSelection; intent?: 'cart' | 'buy'; draftKey?: string; appliedOffer?: PreviewAppliedOffer }
   | { key: string; type: 'checkout'; lines: PreviewCartLine[]; couponIds?: string[] }
   | { key: string; type: 'shopImpression'; sellerId: string }
   | { key: string; type: 'chat'; productId: string; context?: 'product' | 'shop' }
@@ -66,7 +67,7 @@ export type PreviewProductActions = {
   onSaved?: () => void;
   onConfigureCart?: (productId: string, selection: PreviewSelection) => void;
   onAddToCart: (productId: string, selection: PreviewSelection) => void;
-  onBuy: (productId: string, selection: PreviewSelection) => void;
+  onBuy: (productId: string, selection: PreviewSelection, appliedOffer?: PreviewAppliedOffer) => void;
 };
 
 export const PREVIEW_NOTICE = 'Design preview · Sample products';
