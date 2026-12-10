@@ -242,6 +242,36 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, adminRo
             evidence.adminApproval.applicantOpenedWorkspace = true;
           }
           evidence.cases.push({ name: 'first-workspace-approved', documentsUploaded: 3, applicationStatus: 'approved', workspaceCreationRequests: 0, ownerWorkspacesCreated: 1 });
+          const registrationStart = requests.length;
+          await button('LC').tap();
+          await text('Profile').waitFor();
+          const workspaceApplication = page.waitForResponse(response => {
+            const url = new URL(response.url());
+            return url.pathname === '/rest/v1/business_applications' &&
+              url.searchParams.get('or')?.includes(`business_id.eq.${workspaceId}`);
+          });
+          await text('Business registration').tap();
+          const registration = await workspaceApplication;
+          assert.equal(registration.status(), 200);
+          const applications = await registration.json();
+          assert.deepEqual(applications.map(({ id, business_id, status }) => ({ id, businessId: business_id, status })),
+            [{ id: applicationId, businessId: workspaceId, status: 'approved' }]);
+          await text('Application status: Approved').waitFor();
+          for (const name of ['business-licence.pdf', 'tax-id.pdf', 'owner-id.pdf']) {
+            const doc = page.getByText(new RegExp(name.replace('.', '\\.') + '$'));
+            await doc.waitFor();
+            await doc.locator('xpath=../..').getByText('Verified', { exact: true }).waitFor();
+          }
+          assert.equal(await button('Start business application').count(), 0);
+          assert.equal(await button('Upload').count(), 0);
+          await screenshot('business-registration-approved-application');
+          await text('Back').tap();
+          await text('Profile').waitFor();
+          assert.ok(!requests.slice(registrationStart).some(({ path, method }) => method === 'POST' &&
+            [creationPath, '/rest/v1/rpc/submit_business_application', '/rest/v1/rpc/resubmit_business_application'].includes(path)));
+          assert.equal(pg(`select count(*) from public.business_applications a join auth.users u on a.user_id=u.id where u.email='${email}'`), '1');
+          assert.deepEqual(counts().split('|').map(Number), before.split('|').map(Number).map((n, i) => n + (i < 2 ? 1 : 0)));
+          evidence.cases.push({ name: 'business-registration-approved-workspace', documentsVerified: 3, sameApplication: true, returnTarget: 'Profile', additionalApplications: 0, additionalWorkspaces: 0 });
         }
       });
       assert.equal(pg(`
