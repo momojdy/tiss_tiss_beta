@@ -1,0 +1,25 @@
+{
+  "classification": "PASS",
+  "consumerSourceBase": "6a3fd3d0",
+  "observedAt": "2026-12-10T04:44:39.866Z",
+  "environment": "Full Buyer Chromium export with isolated GoTrue, PostgREST and PostgreSQL 17.6. Gatherz ticket records use the existing in-memory demo repository.",
+  "scenariosPassed": 71,
+  "focusedTestsPassed": 8,
+  "productionContacted": false,
+  "paymentProviderUsed": false,
+  "destinations": {
+    "tickets": "WTX-GATHERZ-C-b812d37ea8eb",
+    "ticket": "WTX-GATHERZ-C-a4b6b7fbcbfc",
+    "group": "WTX-GATHERZ-C-b1d7f0940cbd",
+    "demoControls": "WTX-GATHERZ-C-e3e1504bf0b2"
+  },
+  "baseline": "The old export returned from the Block Party Reunion pass to Upcoming and lost the selected Past list.",
+  "cases": {
+    "buyer-gatherz-demo-pass": ["My Tickets opens the seeded VIP pass", "Entry QR opens and closes", "Group Tickets reopens the same pass", "Back restores both origins", "The first demo account saves a synthetic attendee and the second demo account keeps its separate state"],
+    "buyer-gatherz-past-return": ["Past opens the existing checked-in ticket", "Back restores the Past list", "The same past ticket can reopen", "Back restores Wantiss Home"]
+  },
+  "scope": "Account isolation is observed between local Gatherz demo repositories. The unreachable tk selector, missing-ticket fallback and server-owned ticket authorization are recorded separately from executed UI evidence.",
+  "integrationFollowup": "An earlier integrated run passed both Gatherz cases and failed the unrelated Stayz Saved entry after it opened Frenzies. The unchanged export passed the isolated rerun. The Saved collection's async count behavior is under separate investigation.",
+  "screenshots": [{"file": "gatherz-demo-ticket-details-entry.png", "sha256": "3128e46c9e001d50e65fe8caa148103bb62082df8680050e32b96edf159cc77a"}],
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-gatherz-past-integration.json"
+}

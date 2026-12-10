@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { Animated } from 'react-native';
 import { View, Pressable, Text, ScrollView, useWindowDimensions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -7,10 +7,14 @@ import { useLoad } from '../../lib/gatherz/useLoad';
 import { splitAdmissions, type TicketRow } from '../../lib/gatherz/rules';
 import { fonts, useGatherzTheme } from '../../theme/gatherzTheme';
 import { Header, Notice, Page, TicketFront } from '../../components/gatherz/shared';
-export default function GatherzTicketsScreen() {
+export type TicketSection = 'up' | 'transferred' | 'past';
+
+export default function GatherzTicketsScreen({ section: seg, onSectionChange }: {
+  section: TicketSection;
+  onSectionChange: (section: TicketSection) => void;
+}) {
   const { repo, nav, now } = useGatherz(); const { width } = useWindowDimensions(); const t = useGatherzTheme();
   const { data, error, loading, reload } = useLoad(async () => { const [a, e] = await Promise.all([repo.listMyAdmissions(), repo.listEvents()]); return { a, e }; }, [repo]);
-  const [seg, setSeg] = useState<'up' | 'transferred' | 'past'>('up');
   const transfers = useLoad(async () => await repo.listDemoTransfers?.() ?? [], [repo]);
   // Past events are not in listEvents(); load them individually so past tickets still resolve.
   const past = useLoad(async () => (await Promise.all([...new Set((data?.a ?? []).map(x => x.eventId))].map(id => repo.getEvent(id)))).flatMap(x => (x ? [x] : [])), [repo, data]);
@@ -41,7 +45,7 @@ export default function GatherzTicketsScreen() {
       <Header title="Tickets" subtitle="Demo account" />
       <View style={{ marginHorizontal: 20, marginBottom: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 0.5, borderBottomColor: t.line }}>
-          {([{ key: 'up', label: 'Upcoming', count: upcoming.length }, { key: 'transferred', label: 'Transferred', count: transfers.data?.length ?? 0 }, { key: 'past', label: 'Past', count: done.length }] as const).map(item => <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: seg === item.key }} onPress={() => setSeg(item.key)} style={{ flex: 1, alignItems: 'center', paddingVertical: 12, borderBottomWidth: seg === item.key ? 2 : 0, borderBottomColor: t.accent }}><Text numberOfLines={1} style={{ color: seg === item.key ? t.accent : t.mute, fontFamily: fonts.semibold, fontSize: 12 }}>{item.label} · {item.count}</Text></Pressable>)}
+          {([{ key: 'up', label: 'Upcoming', count: upcoming.length }, { key: 'transferred', label: 'Transferred', count: transfers.data?.length ?? 0 }, { key: 'past', label: 'Past', count: done.length }] as const).map(item => <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: seg === item.key }} onPress={() => onSectionChange(item.key)} style={{ flex: 1, alignItems: 'center', paddingVertical: 12, borderBottomWidth: seg === item.key ? 2 : 0, borderBottomColor: t.accent }}><Text numberOfLines={1} style={{ color: seg === item.key ? t.accent : t.mute, fontFamily: fonts.semibold, fontSize: 12 }}>{item.label} · {item.count}</Text></Pressable>)}
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ alignItems: 'center', gap: 18, paddingTop: 14, paddingBottom: 4 }}>
           {([{ label: 'Orders', icon: 'receipt-text-outline', route: 'ords' }, { label: 'Messages', icon: 'message-outline', route: 'msgs' }, { label: 'Claim ticket', icon: 'ticket-confirmation-outline', route: 'claim' }, { label: 'Demo', icon: 'cog-outline', route: 'dc' }] as const).map(item => <Pressable key={item.route} accessibilityRole="button" onPress={() => nav.push(item.route)} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 5 }}><MaterialCommunityIcons name={item.icon} size={17} color={t.accent} /><Text style={{ color: t.text, fontFamily: fonts.semibold, fontSize: 12 }}>{item.label}</Text></Pressable>)}

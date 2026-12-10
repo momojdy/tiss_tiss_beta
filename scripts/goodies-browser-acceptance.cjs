@@ -251,6 +251,63 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    await opened(carousel);
    evidence.screens.push({name:'Woulib Find and Offer',classification:'PASS',verified:['destination selection','vehicle selection','invalid offer disabled','return through Woulib Home']});
   });
+  await scenario('Buyer Gatherz opens the same demo pass from Tickets and its group',async()=>{
+   const carousel=selector('home-category-carousel');
+   const pass='VIP ticket for Rooftop Jazz Night. Exclusive';
+   const credential='GZ-VIP-A1';
+   await settleCarousel(true);
+   await press('Gatherz',carousel);
+   await press('My Tickets');
+   await press(pass);
+   await wait(async()=>(await text()).includes(credential),'Gatherz did not open the selected demo ticket');
+   await press('Show entry QR code');
+   await wait(async()=>(await text()).includes('Close QR'),'Gatherz did not render the entry QR');
+   await press('Close scan mode');
+   await press('Order');
+   await wait(async()=>(await text()).includes('Group Tickets')&&(await text()).includes('Admission reference: a1'),'Gatherz did not show the matching ticket group');
+   await press('View pass');
+   await wait(async()=>(await text()).includes(credential),'The group did not reopen the selected pass');
+   await captureEntry('Gatherz demo ticket details');
+   await press('Back');
+   await wait(async()=>(await text()).includes('Group Tickets'),'Gatherz pass did not return to its group');
+   await fill('input[placeholder="Attendee name"]','Census attendee');
+   await press('Save attendee');
+   await wait(async()=>(await text()).includes('Holder: Census attendee'),'The demo account did not save the attendee');
+   await press('Back');
+   await wait(async()=>(await text()).includes(credential),'Gatherz group did not return to its pass');
+   await press('Back');
+   await wait(async()=>(await text()).includes('Upcoming · 4')&&!(await text()).includes('Ticket Details'),'Gatherz pass did not return to My Tickets');
+   await press('Demo');
+   await press('Jamie');
+   await press('My Tickets');
+   await press(pass);
+   await press('Order');
+   await wait(async()=>(await text()).includes('Group Tickets')&&(await text()).includes('Holder: Not assigned'),'The second demo account did not show its own fixture state');
+   assert.ok(!(await text()).includes('Census attendee'));
+   await press('Back');
+   await press('Back');
+   await press('Back');
+   await opened(carousel);
+   evidence.screens.push({name:'Gatherz demo pass',classification:'PASS',verified:['Tickets entry','entry QR display and close','group pass entry','both back paths','independent demo account state']});
+  });
+  await scenario('Buyer Gatherz restores the Past tickets tab after opening a pass',async()=>{
+   const carousel=selector('home-category-carousel');
+   const pass='General ticket for Block Party Reunion. Checked in';
+   await settleCarousel(true);
+   await press('Gatherz',carousel);
+   await press('My Tickets');
+   await press('Past · 1');
+   await press(pass);
+   await wait(async()=>(await text()).includes('GZ-GEN-A5'),'Gatherz did not open the past ticket');
+   await press('Back');
+   await wait(async()=>(await text()).includes('Block Party Reunion')&&!(await text()).includes('Ticket Details'),'Back did not restore the Past ticket list');
+   await press(pass);
+   await wait(async()=>(await text()).includes('GZ-GEN-A5'),'The restored past ticket did not reopen');
+   await press('Back');
+   await press('Back');
+   await opened(carousel);
+   evidence.screens.push({name:'Gatherz Past ticket state',classification:'PASS',verified:['Past detail','return to the same tab','reopen the restored ticket']});
+  });
   for(const [feature,expanded,root,menu,back] of [
    ['Services',false,'services-home-root','services-quick-menu','services-back'],
    ['Habita',true,'habita-home-root','habita-quick-menu','habita-back'],

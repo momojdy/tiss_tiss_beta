@@ -87,3 +87,5 @@ Wantiss ID now has named entry and Back controls. The 63-check isolated run veri
 Woulib's Find and Offer controls returned to the existing feature Home. Chromium verified destination selection and the disabled publish action for identical pickup and destination. The combined isolated run passed 64 checks. [Woulib evidence](docs/production-readiness/WP02_WOULIB_ROUTE_VERIFICATION.json)
 
 All ten Help and Feedback entries across Services, Habita, Rideza, Bidz and Arts & Lits opened the shared form with the expected feature-specific subject. The combined suite passed 69 isolated checks. The source scanner also reconciled all 40 Gatherz route keys. [Support evidence](docs/production-readiness/WP02_BUYER_SUPPORT_ROUTE_VERIFICATION.json) · [Source reconciliation](docs/production-readiness/WP02_STATIC_ENTRY_RECONCILIATION.md)
+
+Gatherz keeps the Past tickets tab selected when the buyer returns from a ticket detail. The isolated suite passed 71 checks, including both ticket detail entry paths, the QR overlay and independent demo account state. [Ticket evidence](docs/production-readiness/WP02_GATHERZ_TICKET_ROUTE_VERIFICATION.json)

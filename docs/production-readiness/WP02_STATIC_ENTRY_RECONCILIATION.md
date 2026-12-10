@@ -23,7 +23,7 @@ The existing Marketplace `search` key resolves to two different screens. The ded
 
 | Source route keys | Census treatment | Evidence |
 | --- | --- | --- |
-| Gatherz `ticket` and `tk` | One ticket detail destination. Preserve both inputs and the originating route for acceptance. A different ticket ID changes the record only. | Both keys mount `GatherzTicketScreen` with the same parameter. [Entry](../../src/features/gatherz/GatherzStandaloneEntry.tsx) · [Route definitions](../../src/lib/gatherz/navigation.ts) |
+| Gatherz `ticket` and `tk` | One ticket detail destination. The Tickets carousel, receipt and group pass controls dispatch `ticket`. The `tk` branch is retained as a source alias without an identified active caller. | Both keys mount `GatherzTicketScreen` with the same parameter. [Entry](../../src/features/gatherz/GatherzStandaloneEntry.tsx) · [Route definitions](../../src/lib/gatherz/navigation.ts) |
 | Gatherz grouped branches | The standalone host dispatches all 40 keys from its route registry. The grouped `all` and `msgs`, six social-action modes, and four ticket-action modes have their own dispatch IDs. Audit their different tasks through the shared renderers. | The census now expands literal array membership checks and parenthesized route conditions. A key-by-key comparison with `ROUTES` found no missing or duplicate Gatherz dispatch. [Entry](../../src/features/gatherz/GatherzStandaloneEntry.tsx) · [Route definitions](../../src/lib/gatherz/navigation.ts) |
 | Gatherz `cs` and `sc` | Two rendered destinations. Contact support is a form. Case detail is a separate view with open, resolved and missing states. | With an ID, the shared renderer switches to the case view. The current form stores its response in demo state. [Support renderer](../../src/screens/Gatherz/GatherzUtilityScreens.tsx) |
 | Services, Rideza, Bidz, Habita and Arts & Lits Help and Feedback | Ten entry aliases for the shared Help Center form. Record the default subject and feature return for each. Main Settings and Messaging open the same Help Center form and maintain their distinct returns. | Each feature mounts `SettingsDetailScreen` with `screen="help"`. The same renderer also hosts separate language, region and currency, notification, privacy and About destinations. [Buyer host](../../App.tsx) · [Settings details](../../src/screens/Main/mainSettingsDetailScreen.tsx) |
@@ -32,6 +32,17 @@ The existing Marketplace `search` key resolves to two different screens. The ded
 | Goodies `home` and `wantiss` | One Home renderer. Keep both keys and the embedded exit in the route trace. | Both mount `Home` with the same Back handler. `exit` invokes the embedded host callback. [Goodies host](../../src/features/Goodies/GoodiesApp.tsx) |
 | Woulib current host and alternate standalone flow | Count the current feature host and its substates. Keep alternate source out of the current app count. | The Buyer host uses `src/features/woulib/WoulibFlow.tsx`. The alternate wrapper uses the separate `src/screens/woulib/` tree. [Buyer host](../../App.tsx) · [Alternate wrapper](../../src/features/woulib/WoulibStandaloneEntry.tsx) |
 | Buyer Saved `stayzSaved` and `gatherzSaved` | Each is an additional entry to an existing feature collection. Count the Stayz Saved tab and Gatherz Favorites view once each. | Each alias opened the correct collection and restored Buyer Saved in Chromium. [Collection evidence](WP02_BUYER_FEATURE_COLLECTIONS_VERIFICATION.json) |
+
+### Gatherz route classification
+
+| Kind | Route keys | Count |
+| --- | --- | ---: |
+| PAGE | `home`, `explore`, `event`, `tickets`, `ticket`, `buy`, `rv`, `pm`, `ok`, `rc`, `ords`, `all`, `msgs`, `grp`, `favorites`, `moments`, `circles`, `ci`, `org`, `mp`, `mv`, `pst`, `inv`, `rp`, `mem`, `help`, `ha`, `cs`, `sc`, `prefs`, `notif`, `sh`, `send`, `claim`, `rf`, `dl` | 36 |
+| STATE | `pf`, the demo Payment failure and recovery route | 1 |
+| ALIAS | `tk`, a second selector for `ticket` with no identified active caller | 1 |
+| DEV_ONLY | `dc` demo controls and `bs` demo scanner. Both are currently reachable through the local demo workspace. | 2 |
+
+The role, admission condition, event ID and section filters provide variants within these route records. The ticket's enlarged QR is an overlay within `ticket`, with a separate open and close interaction. The 40 route keys exclude the two Consumer host entry aliases and the feature's local overlays. [Route host](../../src/features/gatherz/GatherzStandaloneEntry.tsx) · [Entry QR](../../src/components/gatherz/GatherzPassV2.tsx) · [Demo scanner](../../src/screens/Gatherz/GatherzScannerScreen.tsx)
 
 ### Woulib mounted route group
 
