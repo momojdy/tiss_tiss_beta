@@ -39,7 +39,15 @@ const anchors = {
     'src/screens/Bidz/BidzHomeScreen.tsx': [['bidz-tabs', 'array', 'tabs']],
     'src/screens/Habita/HabitaHomeScreen.tsx': [['habita-sheets', 'branch', 'sheet']],
     'src/features/woulib/WoulibFlow.tsx': [['woulib', 'branch', 'screen']],
-    'src/screens/businessSpace/BusinessSpaceScreen.tsx': [['business-dispatch', 'object', 'PAGES'], ['business-tabs', 'array', 'TABS'], ['business-onboarding', 'mount', 'BusinessSpaceOnboarding', 'first-workspace']],
+    'src/screens/businessSpace/BusinessSpaceScreen.tsx': [
+      ['business-dispatch', 'object', 'PAGES'], ['business-tabs', 'array', 'TABS'],
+      ['business-onboarding', 'mount', 'BusinessSpaceOnboarding', 'first-workspace'],
+      ['business-panels', 'mount', 'FeaturesPanel', 'features'],
+      ['business-panels', 'mount', 'OrdersPanel', 'orders'],
+      ['business-panels', 'mount', 'ListingsPanel', 'listings'],
+      ['business-panels', 'mount', 'PayoutsPanel', 'payouts'],
+      ['business-wizard', 'mount', 'ListingWizard', 'listing-wizard'],
+    ],
     'src/screens/businessSpace/BusinessSpaceSheets.tsx': [['business-sheets', 'object', 'map']],
   },
   admin: {
@@ -57,6 +65,27 @@ const anchors = {
   },
 };
 
+const businessSourceRoles = {
+  'BusinessSpaceStandaloneEntry.tsx': 'account-mode-entry',
+  'BusinessSpaceScreen.tsx': 'known-dispatch-host',
+  'BusinessSpaceHomeScreen.tsx': 'workspace-overview',
+  'BusinessSpaceApplication.tsx': 'onboarding-and-shared-application',
+  'BusinessSpaceAccountScreens.tsx': 'account-pages',
+  'BusinessSpaceActivityScreens.tsx': 'activity-pages',
+  'BusinessSpaceCommunicationScreens.tsx': 'inbox-and-search-pages',
+  'BusinessSpaceMarketplaceScreens.tsx': 'workspace-panels-and-pages',
+  'BusinessSpaceGoodies.tsx': 'goodies-workspace-pages',
+  'BusinessSpaceGoodiesOrders.tsx': 'goodies-orders-page',
+  'BusinessSpaceSheets.tsx': 'known-dispatch-host',
+  'BusinessSpaceGoodiesSettlement.tsx': 'financial-panel-and-sheet-variants',
+  'BusinessSpaceShared.tsx': 'shared-ui-and-listing-wizard',
+  'BusinessSpaceGoodiesFeedback.tsx': 'shared-control-and-error-components',
+  'BusinessSpaceGoodiesLabels.ts': 'label-adapter',
+  'goodiesTemplates.ts': 'builder-template-data',
+  'stayzWorkspaceAccess.ts': 'access-helper',
+  'countries.ts': 'unmounted-country-data',
+};
+
 const inputTags = /^(Pressable|Touchable\w*|Button|TextInput|Switch|Link|Checkbox|Slider|Picker)$/;
 const presentationTags = /^(Modal|BottomSheetModal|BottomSheet|Dialog|Drawer|\w+QuickMenu|\w+SheetHost)$/;
 const callbackNames = /^(onPress(In|Out)?|onLongPress|onTap|onBack|onChange(Text)?|onValueChange|onSubmit(Editing)?|onAccessibilityAction|onAccessibilityTap|onMagicTap|onRequestClose|onDismiss|onCancel|onConfirm|onEndReached|onRefresh|onScroll|onMomentumScrollEnd|onTouch\w*|onResponder\w*|onKeyPress|onOpen\w*|onSwipe\w*|onSelect\w*|onToggle|onFocus|onBlur)$/;
@@ -65,7 +94,7 @@ const navigationReceivers = /^(router|navigation|nav|model|app|A|ctx|stackNav|ro
 const gestureAndLifecycle = /^(Gesture\.(Pan|Tap|LongPress|Pinch|Rotation|Swipe|Fling|Native)|PanResponder\.create|BackHandler\.addEventListener|Linking\.(addEventListener|getInitialURL)|AppState\.addEventListener)$/;
 
 function navigationCall(name) {
-  if (name === 'app.sheet') return true;
+  if (name === 'app.sheet' || name === 'app.panel') return true;
   if (!navigates.test(name)) return false;
   if (/^(push|pop|replace)$/.test(name.split('.').at(-1))) return !name.includes('.') || navigationReceivers.test(name);
   return true;
@@ -118,7 +147,7 @@ function classify(repo, file, hasJsx) {
   }
   if (file.includes('GoodiesCourier')) return ['courier', 'goodies', hasJsx ? 'requires-surface-classification' : 'non-jsx'];
   if (file.startsWith('src/screens/businessSpace/') || file.startsWith('src/features/BusinessSpace/')) {
-    return ['business', 'business-space', hasJsx ? 'requires-surface-classification' : 'non-jsx'];
+    return ['business', 'business-space', businessSourceRoles[path.basename(file)] ?? 'requires-surface-classification'];
   }
   const section = file.match(/^src\/(?:screens|features|navigation|components|lib)\/([^/]+)\//)?.[1];
   const feature = file.includes('/home/discovery/') ? 'marketplace' : section?.toLowerCase() ?? 'shared';
@@ -245,7 +274,7 @@ function collect(root, repo) {
         const call = node.expression.getText(src);
         const kind = gestureAndLifecycle.test(call) ? 'gestureOrLifecycle' : navigationCall(call) ? 'navigation' : null;
         const argument = node.arguments[0];
-        if (kind && call === 'app.sheet' && argument && ts.isConditionalExpression(argument)) {
+        if (kind === 'navigation' && /^(app\.(sheet|go|panel)|nav\.go)$/.test(call) && argument && ts.isConditionalExpression(argument)) {
           const choices = [literal(argument.whenTrue), literal(argument.whenFalse)];
           records.push([kind, lineOf(src, node), call, choices.every(Boolean) ? choices : null]);
         } else if (kind) records.push([kind,lineOf(src,node),call,literal(argument) ?? null]);
@@ -324,12 +353,17 @@ function checkRuntimeEvidence(surfaces) {
   }
 }
 
-function checkBusinessSheetTargets(surfaces, controls) {
-  const keys = new Set(surfaces.filter(row => row[3] === 'business-sheets').map(row => row[7]));
+function checkBusinessTargets(surfaces, controls) {
+  const keys = group => new Set(surfaces.filter(row => row[3] === group).map(row => row[7]));
+  const sheetKeys = keys('business-sheets');
+  const pageKeys = keys('business-dispatch');
+  const panelKeys = keys('business-panels');
+  const dispatchers = new Map([['app.sheet', sheetKeys], ['app.go', pageKeys], ['nav.go', pageKeys], ['app.panel', panelKeys]]);
   for (const [, , role, , , file, line, call, target] of controls) {
-    if (role !== 'business' || call !== 'app.sheet' || target === null) continue;
+    const registered = dispatchers.get(call);
+    if (role !== 'business' || !registered || target === null) continue;
     for (const key of [].concat(target)) {
-      if (!keys.has(key)) throw new Error(`The Business Space sheet target ${key} at ${file}:${line} is missing from SheetHost.`);
+      if (!registered.has(key)) throw new Error(`The Business Space ${call} target ${key} at ${file}:${line} is missing from its host.`);
     }
   }
 }
@@ -348,6 +382,11 @@ output('SOURCE_SURFACE_CLASSIFICATION.json',{...meta,
   columns:['repo','file','role','feature','classification','staticEntryTrace']},[...c.paths.map(x=>['consumer',...x]),...a.paths.map(x=>['admin',...x])]);
 if (checking) {
   checkRuntimeEvidence(surfaces);
-  checkBusinessSheetTargets(surfaces, c.controls);
+  checkBusinessTargets(surfaces, c.controls);
+  for (const [file, role, , classification] of c.paths) {
+    if (role === 'business' && classification === 'requires-surface-classification') {
+      throw new Error(`Classify the Business Space source file ${file} in the workspace trace.`);
+    }
+  }
 }
 console.log(JSON.stringify(summary,null,2));

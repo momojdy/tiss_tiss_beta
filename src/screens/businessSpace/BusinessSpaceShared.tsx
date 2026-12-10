@@ -431,7 +431,7 @@ export interface App {
   panel: (p: string | null, fromProfile?: boolean) => void;
   wizard: (feature: string, listingId?: string | null) => void;
   range: Range; setRange: (r: Range) => void;
-  selectBiz: (id: string) => void; reloadBiz: () => void;
+  selectBiz: (id: string) => void; reloadBiz: () => Promise<void>;
   onBuyer: () => void; onWallet?: () => void; onSignOut: () => void;
   dark: boolean; setDark: (d: boolean) => void; lang: string; setLang: (l: string) => void;
   pref: { push: boolean; email: boolean }; setPref: (p: { push: boolean; email: boolean }) => void;
@@ -642,13 +642,14 @@ export function DateField({ type, value, onChange, accessibilityLabel }: any) {
     onChange(fmtVal(type, out));
     if (Platform.OS === 'android') setShow(null);
   };
-  if (Platform.OS === 'web' && type === 'date') {
-    return <View style={s.fld}>{React.createElement('input', {
-      type: 'date',
+  if (Platform.OS === 'web' && (type === 'date' || type === 'time')) {
+    const compact = type === 'time';
+    return <View style={[s.fld, { justifyContent: 'center' }, compact && { paddingHorizontal: 2 }]}>{React.createElement('input', {
+      type,
       value: value || '',
       'aria-label': accessibilityLabel,
       onChange: (event: React.ChangeEvent<HTMLInputElement>) => onChange(event.currentTarget.value),
-      style: { width: '100%', minWidth: 0, color: t.ink, background: 'transparent', border: 0, font: 'inherit', colorScheme: t.bg === DARK.bg ? 'dark' : 'light' },
+      style: { width: '100%', minWidth: 0, boxSizing: 'border-box', padding: 0, color: t.ink, background: 'transparent', border: 0, font: 'inherit', fontFamily: compact ? 'system-ui, sans-serif' : undefined, fontSize: compact ? 12 : undefined, colorScheme: t.bg === DARK.bg ? 'dark' : 'light' },
     })}</View>;
   }
   return (

@@ -70,7 +70,7 @@ export default function BusinessSpaceScreen({ onSignOut, onSwitchToBuyer, onOpen
 /** Loads the signed-in user and their businesses, then hands over to the workspace. */
 function Gate({ dark, setDark, onSignOut, onBuyer, onWallet,initialGoodiesNotification,onGoodiesNotificationHandled,onGoodiesWorkspaceActive }: any) {
   const t = useTheme(), ins = useSafeAreaInsets();
-  const [user, setUser] = useState<{ id: string; email: string; name: string; businessName: string } | null>(null), [uerr, setUerr] = useState<string | null>(null), [tick, setTick] = useState(0);
+  const [user, setUser] = useState<{ id: string; email: string; name: string; businessName: string } | null>(null), [uerr, setUerr] = useState<string | null>(null);
   useEffect(() => {
     (async () => {
       try {
@@ -87,14 +87,13 @@ function Gate({ dark, setDark, onSignOut, onBuyer, onWallet,initialGoodiesNotifi
     if (!user) return null;
     const rows = await withBusinessRequestTimeout(q<any[]>(supabase.from('business_members').select(`role,businesses(${BIZ_COLS})`).eq('user_id', user.id)), 'Loading your businesses');
     return rows.filter(r => r.businesses).map(r => ({ ...r.businesses, role: r.role })) as Biz[];
-  }, [user?.id, tick]);
-  const reloadBiz = useCallback(() => setTick(x => x + 1), []);
+  }, [user?.id]);
   if (uerr) return <View style={{ flex: 1, backgroundColor: t.bg, padding: 24, paddingTop: ins.top + 40 }}><ErrBox e={uerr} retry={onSignOut} /></View>;
   if (user && mem.e) return <View style={{ flex: 1, backgroundColor: t.bg, padding: 24, paddingTop: ins.top + 40 }}><ErrBox e={mem.e} retry={mem.reload} /></View>;
   const list = mem.d;
   if (!user || !list) return <View style={{ flex: 1, backgroundColor: t.bg, padding: 16, paddingTop: ins.top + 20, gap: 12 }}><Skel h={56} /><Skel h={90} /><Skel h={300} /></View>;
   if (!list.length) return <BusinessSpaceOnboarding key={user.id} userId={user.id} businessName={user.businessName} onRefreshAccess={mem.reload} onBuyer={onBuyer} onSignOut={onSignOut} />;
-  return <Workspace user={user} bizList={list} reloadBiz={reloadBiz} dark={dark} setDark={setDark} onSignOut={onSignOut} onBuyer={onBuyer} onWallet={onWallet} initialGoodiesNotification={initialGoodiesNotification} onGoodiesNotificationHandled={onGoodiesNotificationHandled} onGoodiesWorkspaceActive={onGoodiesWorkspaceActive} />;
+  return <Workspace user={user} bizList={list} reloadBiz={mem.reload} dark={dark} setDark={setDark} onSignOut={onSignOut} onBuyer={onBuyer} onWallet={onWallet} initialGoodiesNotification={initialGoodiesNotification} onGoodiesNotificationHandled={onGoodiesNotificationHandled} onGoodiesWorkspaceActive={onGoodiesWorkspaceActive} />;
 }
 
 /** Everything that needs an active business. */

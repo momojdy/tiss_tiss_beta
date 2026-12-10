@@ -12,6 +12,9 @@ const migrations = [
   '202610240002_business_info_fields.sql',
 ];
 const storeLinkMigration = '20261029140929_goodies_store_chat_and_schedule_canonical.sql';
+const storePublication = '20261101065111_goodies_self_service_restaurant_publication.sql';
+const storeNaming = '20261102210000_goodies_store_public_name_and_thumbnail.sql';
+const vendorPreferencesMigration = '20261106081225_goodies_reviews_preferences_and_store_link.sql';
 const staffFoundation = '20261024000600_wantiss_admin_cms_security_foundation.sql';
 const invitePermission = '20261117155800_goodies_admin_invitation_accepted_server_side.sql';
 const applicationMigrations = [
@@ -87,24 +90,27 @@ function buildSchema({ browser = false, storage = false } = {}) {
   const capturedSchema = browser ? fs.readFileSync(path.join(root, 'supabase/functions/goodies-tests/fixtures/goodies-core.sql'), 'utf8') : '';
   const chatSchema = browser ? readMigration(storeLinkMigration) : '';
   const accountSettings = browser ? readMigration('20261012171655_complete_me_settings_storage_and_security.sql') : '';
-  const vendorPreferences = browser ? readMigration('20261106081225_goodies_reviews_preferences_and_store_link.sql') : '';
+  const vendorPreferences = browser ? readMigration(vendorPreferencesMigration) : '';
   const browserReads = browser ? [
     compatibilitySection('create table if not exists public.business_features', 'create table if not exists public.business_activity'),
     compatibilitySection('create table if not exists public.listings', 'create table if not exists public.feature_orders'),
     section(accountSettings, 'create table if not exists public.user_settings', 'create table if not exists public.user_addresses'),
     section(vendorPreferences, 'create or replace function public.goodies_set_vendor_notification_preferences', '-- Promotions remain server-managed.'),
+    section(chatSchema, 'create table if not exists public.goodies_store_schedules', 'alter table public.goodies_store_schedules enable row level security;'),
+    section(readMigration(storeNaming), 'alter table public.goodies_store_schedules', 'create or replace function public.goodies_save_store_setup'),
+    section(readMigration(storePublication), 'create or replace function public.goodies_sync_store_from_business', 'create or replace function public.goodies_admin_set_merchant_status'),
+    section(vendorPreferences, 'create or replace function public.update_my_business_info', '\ncommit;'),
     ...['goodies_products', 'goodies_builder_configs', 'conversations', 'messages'].map(table => {
       const ddl = capturedSchema.split('\n').find(line => line.startsWith(`create table public."${table}"(`));
       assert.ok(ddl, `Reconcile the captured ${table} definition`);
       return ddl;
     }),
-    // Empty, read-only prerequisites for the host's roster and workspace header.
-    // Financial RPCs, CMS and Realtime are outside this verification.
+    // Supporting read fixtures for the workspace header and linked private schedule.
+    // Finance, public storefront admission, CMS and Realtime are out of scope.
     `
       create table public.goodies_courier_roster (courier_id uuid primary key, is_approved boolean);
       create table public.payout_methods (business_id uuid, created_at timestamptz, status text, last4 text);
       create table public.payout_rules (sort integer);
-      create table public.goodies_store_schedules (business_id uuid, is_live boolean);
       alter table public.listings add column photos text[] not null default '{}';
       alter table public.profiles enable row level security;
       alter table public.conversations enable row level security;
@@ -134,7 +140,8 @@ function buildSchema({ browser = false, storage = false } = {}) {
     bootstrap: [storage ? '' : storagePrerequisites, prerequisites, membershipTables, businessActivity, ...migrations.map(readMigration), createBusiness, storeLink[0], bindings, ...applicationPrerequisites, ...applicationMigrations.map(readMigration), ...browserReads].join('\n'),
     storagePrerequisites,
     migrations: [...migrations, ...applicationMigrations],
-    excerpts: [compatibilityMigration, storeLinkMigration, staffFoundation, invitePermission],
+    excerpts: [compatibilityMigration, storeLinkMigration, staffFoundation, invitePermission,
+      ...(browser ? [storePublication, storeNaming, vendorPreferencesMigration] : [])],
   };
 }
 

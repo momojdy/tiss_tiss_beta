@@ -12,6 +12,39 @@ The Consumer host chooses Business Space after real Auth identifies the account,
 
 The source census records 22 stack keys, five dock controls and 13 sheets. A dock control and a nested page may lead to the same renderer. In particular, Goodies Listings and the Goodies product shortcut open the same workspace-scoped Products page. [Stack dispatch](../../../src/screens/businessSpace/BusinessSpaceScreen.tsx#L187) · [Dock](../../../src/screens/businessSpace/BusinessSpaceScreen.tsx#L273) · [Sheets](../../../src/screens/businessSpace/BusinessSpaceSheets.tsx#L236)
 
+### Workspace route entries
+
+All 22 page keys have a source entry, including calls forwarded by Profile and Goodies Tools. Back pops one workspace page. It restores Profile when the first page was opened from that sheet. The links below identify the entry sources. The runtime register records the browser walks completed to date. [Stack and Back](../../../src/screens/businessSpace/BusinessSpaceScreen.tsx) · [Runtime register](../RUNTIME_RECONCILIATION.json)
+
+| Page key | Entry and condition | Source |
+| --- | --- | --- |
+| `feature` | Workspace Business Tools, Explore, legacy Features, conversation reference, legacy notification and search result. A feature key selects its content. | [Home](../../../src/screens/businessSpace/BusinessSpaceHomeScreen.tsx) · [Inbox and search](../../../src/screens/businessSpace/BusinessSpaceCommunicationScreens.tsx) |
+| `explore` | Empty setup, Explore more ways to sell and the legacy promotions empty-state action before any feature is active. | [Home](../../../src/screens/businessSpace/BusinessSpaceHomeScreen.tsx) · [Promotions](../../../src/screens/businessSpace/BusinessSpaceAccountScreens.tsx) |
+| `charts` | View charts appears when Sales by Feature has rows. | [Home](../../../src/screens/businessSpace/BusinessSpaceHomeScreen.tsx) |
+| `actions` | See all in the action card and the legacy action queue. | [Workspace components](../../../src/screens/businessSpace/BusinessSpaceShared.tsx) |
+| `activity` | See all from Recent activity. | [Home](../../../src/screens/businessSpace/BusinessSpaceHomeScreen.tsx) |
+| `messages` | Workspace header or a feature message shortcut. | [Workspace components](../../../src/screens/businessSpace/BusinessSpaceShared.tsx) · [Feature](../../../src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx) |
+| `conversation` | Messages row or a notification with a conversation reference. The backend authorizes the specific thread. | [Inbox](../../../src/screens/businessSpace/BusinessSpaceCommunicationScreens.tsx) |
+| `notifications` | Workspace header. Opening a notice uses its business and notification type to select a destination. | [Workspace components](../../../src/screens/businessSpace/BusinessSpaceShared.tsx) · [Notification routing](../../../src/screens/businessSpace/BusinessSpaceCommunicationScreens.tsx) |
+| `search` | Workspace search handle, while all workspace overlays are closed. Backend result targets and their Back paths still need an isolated walk. | [Workspace host](../../../src/screens/businessSpace/BusinessSpaceScreen.tsx) · [Search body](../../../src/screens/businessSpace/BusinessSpaceCommunicationScreens.tsx) |
+| `promotions` | Profile, promotion notice or search result. Goodies opens server-managed promotions. Legacy exposes creation when a feature is active. | [Profile](../../../src/screens/businessSpace/BusinessSpaceSheets.tsx) · [Promotions](../../../src/screens/businessSpace/BusinessSpaceAccountScreens.tsx) |
+| `registration` | Profile, workspace status banner, setup checklist or verification notice. This page exists after workspace access. The confirmed-empty onboarding route has a separate ID. | [Profile](../../../src/screens/businessSpace/BusinessSpaceSheets.tsx) · [Registration](../../../src/screens/businessSpace/BusinessSpaceAccountScreens.tsx) |
+| `audit` | Profile → Activity log. | [Profile](../../../src/screens/businessSpace/BusinessSpaceSheets.tsx) |
+| `help` | Profile or a contextual support action from registration and promotions. | [Profile](../../../src/screens/businessSpace/BusinessSpaceSheets.tsx) · [Support actions](../../../src/screens/businessSpace/BusinessSpaceAccountScreens.tsx) |
+| `security` | Profile → Security and privacy. Password and two-step verification use their registered sheets. | [Profile](../../../src/screens/businessSpace/BusinessSpaceSheets.tsx) · [Security](../../../src/screens/businessSpace/BusinessSpaceAccountScreens.tsx) |
+| `businessInfo` | Profile → Business information. The form is scoped to the selected workspace. | [Profile](../../../src/screens/businessSpace/BusinessSpaceSheets.tsx) · [Business information](../../../src/screens/businessSpace/BusinessSpaceAccountScreens.tsx) |
+| `goodiesTools` | Features panel → active Goodies. | [Features panel](../../../src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx) |
+| `goodiesStore` | Goodies Tools → Store setup or the Goodies checklist shortcut. | [Goodies Tools](../../../src/screens/businessSpace/BusinessSpaceGoodies.tsx) · [Checklist](../../../src/screens/businessSpace/BusinessSpaceShared.tsx) |
+| `goodiesProducts` | Listings dock in a Goodies workspace, Tools, checklist, add/edit actions and Goodies product notice. Add and focus parameters select states of the same product host. | [Workspace host](../../../src/screens/businessSpace/BusinessSpaceScreen.tsx) · [Goodies Tools](../../../src/screens/businessSpace/BusinessSpaceGoodies.tsx) |
+| `goodiesBuilder` | Product builder section. An existing configuration ID opens editing. A supported type opens creation. | [Goodies Products and builder](../../../src/screens/businessSpace/BusinessSpaceGoodies.tsx) |
+| `goodiesRequests` | Goodies Tools → Ingredient requests, builder request link, or an authorized Goodies ingredient notice. | [Goodies Tools and builder](../../../src/screens/businessSpace/BusinessSpaceGoodies.tsx) · [Notice mapping](../../../src/features/Goodies/notifications.ts) |
+| `goodiesOrders` | Goodies Tools, the Goodies Orders panel shortcut or an owned order notice. | [Goodies Tools](../../../src/screens/businessSpace/BusinessSpaceGoodies.tsx) · [Orders panel](../../../src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx) · [Notice mapping](../../../src/features/Goodies/notifications.ts) |
+| `goodiesReviews` | Goodies Tools → Reviews. | [Goodies Tools](../../../src/screens/businessSpace/BusinessSpaceGoodies.tsx) |
+
+The source census also records the four dock panel mounts, so a visible dock control and its panel can be reconciled separately. The existing Listings runtime case opens `WTX-BUSINESS-PANELS-V-a32ad266881b`. The listing wizard mount `WTX-BUSINESS-WIZARD-V-5d3910f4c80d` opens from eligible legacy feature and listing actions. Goodies routes to its dedicated Products page and Stayz uses its dedicated property editor. The generic wizard's feature schema, steps and draft/publish variants still need their own classification. [Host](../../../src/screens/businessSpace/BusinessSpaceScreen.tsx) · [Listings](../WP02_BUSINESS_SPACE_LISTINGS_VERIFICATION.json) · [Wizard](../../../src/screens/businessSpace/BusinessSpaceShared.tsx)
+
+The scanner checks 46 literal or two-way page calls, five panel calls and 22 sheet calls against their source hosts. Eight page calls receive a value at runtime. Profile and Goodies Tools forward the choices in their own rows. Workspace notices resolve through the Goodies notification mapper or the guarded legacy `d.page` branch. Search uses `goodiesProducts` and `goodiesOrders` in Goodies and an RPC result in legacy workspaces. The action queue forwards `goodiesOrders` or `goodiesProducts` from its typed cases. The remaining notification, search and action results need runtime verification. [Route guard](../../../scripts/inventory-production-readiness.cjs) · [Notice destinations](../../../src/features/Goodies/notifications.ts) · [Business search](../../../src/services/goodiesWorkspace.ts)
+
 ### Registered sheets
 
 | Key | Entry and return |
@@ -30,6 +63,19 @@ The source census records 22 stack keys, five dock controls and 13 sheets. A doc
 | `password` | Security and privacy Change password row. Close returns to Security and privacy. |
 | `mfa` | Security and privacy Two-step verification row. Close returns to Security and privacy. |
 
+### Source file roles
+
+| Files | Disposition |
+| --- | --- |
+| `BusinessSpaceStandaloneEntry.tsx`, `BusinessSpaceScreen.tsx` | Account-mode entry, membership gate and workspace dispatcher. |
+| `BusinessSpaceHomeScreen.tsx`, `BusinessSpaceApplication.tsx` | Workspace overview and first-workspace onboarding. The application panel is shared with the existing-workspace registration page. |
+| `BusinessSpaceAccountScreens.tsx`, `BusinessSpaceActivityScreens.tsx`, `BusinessSpaceCommunicationScreens.tsx` | Registered account, activity, inbox and search destinations and their local rendering states. |
+| `BusinessSpaceMarketplaceScreens.tsx`, `BusinessSpaceGoodies.tsx`, `BusinessSpaceGoodiesOrders.tsx` | Registered workspace panels and merchant destinations. Their repeated feature, product or order rows provide entry instances. |
+| `BusinessSpaceSheets.tsx`, `BusinessSpaceGoodiesSettlement.tsx` | Sheet dispatcher and financial panel or sheet variants. Goodies and legacy renderers retain their respective conditions. |
+| `BusinessSpaceShared.tsx`, `BusinessSpaceGoodiesFeedback.tsx` | Shared components and wizard mount support. The wizard presents its own steps. Errors and disabled-control wrappers render inside their calling surfaces. |
+| `BusinessSpaceGoodiesLabels.ts`, `goodiesTemplates.ts`, `stayzWorkspaceAccess.ts` | Label adapter, builder template data and Stayz access helper. No independent screen mount. |
+| `countries.ts` | Country data module outside the current entry-import trace. Current Business information uses the country options in `BusinessSpaceShared.tsx`. |
+
 ### Workspace switch and Profile returns
 
 Chromium signed in as one owner with two workspaces. The switcher showed both memberships and excluded the unrelated business. Each workspace showed its own private listing after selection. Opening Add business and closing the empty disabled form made zero creation calls. [Switch evidence](../WP02_BUSINESS_SHEET_ACTIONS_VERIFICATION.json)
@@ -45,6 +91,10 @@ The existing control tests execute the actual dispatcher for every registered ke
 At `23c98c9c`, the exported workspace triggered `create_business` before the authenticated membership response. The first gate fix required a membership result before showing setup. The approved onboarding now removes automatic creation from the client. Membership failure presents Retry, and an empty successful response opens the application. [Runtime reconciliation](../RUNTIME_RECONCILIATION.json)
 
 These browser checks verify rendering and client requests. Native back and gestures and additional vendor screens remain open.
+
+### Opening hours
+
+Profile opens Business information for the selected workspace. Chromium edited Monday's time fields, blocked a missing opening time, and restored the stored hours after Back. Save waited for workspace retrieval before returning to Profile. Reopening immediately displayed the new values. The private Goodies schedule matched the stored workspace hours, and an unrelated owner received the tracked permission denial. [Opening-hours evidence](../WP02_BUSINESS_OPENING_HOURS_VERIFICATION.json)
 
 ### Business product review notification
 

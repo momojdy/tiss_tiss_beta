@@ -113,3 +113,5 @@ The Business Space census records all 13 sheet keys. The inbox run passed 15 iso
 The next Business Space run passed 17 checks. The workspace switch restored the correct private listing, and Profile recovered from Language and Security with the chosen language. [Sheet actions](docs/production-readiness/WP02_BUSINESS_SHEET_ACTIONS_VERIFICATION.json)
 
 The paired Business Space and Admin replay passed 18 checks. Custom range verified the exact dashboard request and restored applied dates after cancel. Staff approval still opened the same private workspace in both apps. [Date range and paired replay](docs/production-readiness/WP02_BUSINESS_DATE_RANGE_VERIFICATION.json)
+
+The next paired run passed 19 checks. It verified Business information validation, draft cancellation, immediate read-back and private schedule sync. The source census now maps the four Business Space panels and the listing wizard mount. [Opening hours](docs/production-readiness/WP02_BUSINESS_OPENING_HOURS_VERIFICATION.json) · [Workspace routes](docs/production-readiness/screens/WTX-APP-MODE-V-3daefcbc0d32.md#workspace-route-entries)

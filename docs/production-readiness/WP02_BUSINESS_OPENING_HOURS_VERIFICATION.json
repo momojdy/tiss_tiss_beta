@@ -1,0 +1,45 @@
+{
+  "classification": "PASS",
+  "consumerBase": "ce69d089",
+  "adminSource": "ae8cc27",
+  "observedAt": "2026-12-10T12:25:28.479Z",
+  "productionContacted": false,
+  "scope": "Business information in the actual Consumer Chromium export with isolated Supabase Auth, PostgREST, Storage and PostgreSQL. The test uses the tracked business-info RPC, tracked store-sync function and a private store fixture.",
+  "viewports": ["390×852", "320×700"],
+  "scenariosPassed": 19,
+  "focusedRegressionsPassed": 40,
+  "case": {
+    "name": "business-info-opening-hours",
+    "invalidBlocked": true,
+    "draftDiscarded": true,
+    "savedOnImmediateReopen": true,
+    "privateScheduleSynced": true,
+    "foreignUpdateDenied": true,
+    "browserBusinessWrites": 1,
+    "pairedApprovalOpenedSameWorkspace": true,
+    "bothTimeInputsVisibleAt320Pixels": true
+  },
+  "baselines": [
+    {
+      "observation": "The date-range export had no Chromium time field for existing Monday hours.",
+      "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-opening-hours-before.json",
+      "reportSha256": "93bc4fdaea9a00104995e511706d9702fc8af3116d38764f310cf062cd0673e4"
+    },
+    {
+      "observation": "After PostgreSQL accepted the new hours, immediately reopening the form still showed the previous opening time.",
+      "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-opening-hours-saved.json",
+      "reportSha256": "89491315c3d39b016662bf53fccbe4b85375c0ed1ac6eab080ebf10ebbfedfe5"
+    }
+  ],
+  "limitations": [
+    "The test verifies the private schedule. Public storefront admission, native picker gestures and application release have separate acceptance scope."
+  ],
+  "screenshots": {
+    "business-info-opening-hour-draft.png": "08ac7f8d56fbca0798bd1ae9354427aa4b036e5ef4d34351c32396df3ccb5dd4",
+    "business-info-stored-opening-hours.png": "6494cc3dfc0640e8c2199e3646476e7637dc68c7254a918c50e79c54b8625afe",
+    "business-info-saved-opening-hours.png": "7e233595966321662678be1aba094c02ca8cf87beb86ee533f2b5628eb538409",
+    "business-info-narrow-opening-hours.png": "fa08fe7ebebac771da1de20571d53682f7e8797fd3ab0ccccfff464fd4a40dcd"
+  },
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-opening-hours-layout.json",
+  "reportSha256": "e01adc2d4522df17ce90369afa4c744120f781b828b0394286f7d38b54b808b0"
+}

@@ -75,6 +75,87 @@ async function verifyBusinessPreferences({ actors, businesses, pg, scenario, sig
       assert.ok(!ui.requests.some(row => row.path === '/auth/v1/user' && ['PUT', 'PATCH'].includes(row.method)));
       evidence.cases.push({ name: 'business-profile-language-and-security', language: 'Français', mismatchBlocked: true, passwordUpdates: 0, returnTarget: 'Profile' });
     }));
+
+  await scenario('Business information validates, cancels and saves opening hours for the owned schedule', async () => {
+    const hours = { Monday: { open: '08:30', close: '17:15', closed: false } };
+    const editedHours = { open: '10:30', close: '19:15', closed: false };
+    const businessId = businesses.foreignBusiness;
+    assert.match(businessId, /^[a-f0-9-]{36}$/i);
+    pg(`update public.businesses set hours='${JSON.stringify(hours)}'::jsonb where id='${businessId}'`);
+    pg(`insert into public.goodies_store_schedules(business_id, store_id, store_name, hours)
+      values ('${businessId}', 'local-hours-store', 'Local hours store', '${JSON.stringify(hours)}'::jsonb)`);
+    const storedHours = () => JSON.parse(pg(`select hours::text from public.businesses where id='${businessId}'`));
+    const updatePath = '/rest/v1/rpc/update_my_business_info';
+
+    await withPage({}, async ui => {
+      await openProfile(ui);
+      const info = ui.text('Business information');
+      await info.tap();
+      await ui.text('Opening hours').waitFor();
+      const monday = ui.text('Monday').locator('xpath=..');
+      const fields = monday.locator('input[type="time"]');
+      if (await fields.count() === 0) await monday.getByText('08:30', { exact: true }).tap();
+      await fields.first().waitFor({ timeout: 4500 });
+      const opens = ui.label('Monday opening time');
+      const closes = ui.label('Monday closing time');
+      const save = ui.button('Save changes');
+      await ui.text('Local hours store').waitFor();
+      assert.equal(await opens.inputValue(), '08:30');
+      assert.equal(await closes.inputValue(), '17:15');
+      await opens.fill('');
+      await save.tap();
+      await ui.text('Enter opening and closing times for Monday').waitFor();
+      await opens.fill('10:30');
+      await closes.fill('19:15');
+      assert.equal(await opens.inputValue(), '10:30');
+      assert.equal(await closes.inputValue(), '19:15');
+      await ui.text('Enter opening and closing times for Monday').waitFor({ state: 'hidden' });
+      await ui.screenshot('business-info-opening-hour-draft');
+
+      await ui.text('Back').tap();
+      await ui.text('Profile').waitFor();
+      await info.tap();
+      await ui.text('Opening hours').waitFor();
+      assert.equal(await opens.inputValue(), '08:30');
+      assert.equal(await closes.inputValue(), '17:15');
+      assert.ok(!ui.requests.some(({ path, method }) => path === updatePath && method === 'POST'));
+      assert.deepEqual(storedHours(), hours);
+      await opens.scrollIntoViewIfNeeded();
+      await ui.screenshot('business-info-stored-opening-hours');
+
+      await opens.fill(editedHours.open);
+      await closes.fill(editedHours.close);
+      const saveResponse = ui.page.waitForResponse(response => new URL(response.url()).pathname === updatePath && response.request().method() === 'POST');
+      await save.tap();
+      const response = await saveResponse;
+      assert.equal(response.status(), 204);
+      const payload = response.request().postDataJSON();
+      assert.equal(payload.p_business, businessId);
+      assert.deepEqual(payload.p_fields.hours.Monday, editedHours);
+      await ui.text('Profile').waitFor();
+      await info.tap();
+      await ui.text('Opening hours').waitFor();
+      assert.equal(await opens.inputValue(), editedHours.open);
+      assert.equal(await closes.inputValue(), editedHours.close);
+      assert.equal(ui.requests.filter(({ path, method }) => path === updatePath && method === 'POST').length, 1);
+      await opens.scrollIntoViewIfNeeded();
+      await ui.screenshot('business-info-saved-opening-hours');
+
+      await ui.page.setViewportSize({ width: 320, height: 700 });
+      await opens.scrollIntoViewIfNeeded();
+      const [openBox, closeBox] = await Promise.all([opens.boundingBox(), closes.boundingBox()]);
+      assert.ok(openBox && closeBox && openBox.width >= 78 && closeBox.width >= 78 && closeBox.x + closeBox.width <= 320);
+      await ui.screenshot('business-info-narrow-opening-hours');
+    });
+    const updated = storedHours();
+    assert.deepEqual(updated.Monday, editedHours);
+    const schedule = JSON.parse(pg(`select json_build_object('hours', hours, 'live', is_live) from public.goodies_store_schedules where business_id='${businessId}'`));
+    assert.deepEqual(schedule, { hours: updated, live: false });
+    const denied = await actors.owner.sdk.rpc('update_my_business_info', { p_business: businessId, p_fields: { hours } });
+    assert.equal(denied.error?.code, '42501');
+    assert.deepEqual(storedHours(), updated);
+    evidence.cases.push({ name: 'business-info-opening-hours', invalidBlocked: true, draftDiscarded: true, savedOnImmediateReopen: true, privateScheduleSynced: true, foreignUpdateDenied: true, businessWrites: 1 });
+  });
 }
 
 module.exports = verifyBusinessPreferences;

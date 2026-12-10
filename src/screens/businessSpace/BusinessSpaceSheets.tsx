@@ -61,7 +61,7 @@ export function AddBusinessSheet() {
   const app = useApp(), a = useAct(), [name, setName] = useState('');
   const create = async () => {
     if (app.bizList.length >= MAX_BUSINESSES) { app.toast(`You can have up to ${MAX_BUSINESSES} businesses`); return; }
-    const ok = await a.run(async () => { const id = await rpc<string>('create_business', { p_name: name.trim() }); app.reloadBiz(); app.selectBiz(id); }, `${name.trim()} added`);
+    const ok = await a.run(async () => { const id = await rpc<string>('create_business', { p_name: name.trim() }); void app.reloadBiz(); app.selectBiz(id); }, `${name.trim()} added`);
     if (ok) app.closeSheet();
   };
   return <SheetShell title="Add business" onClose={app.closeSheet}><Field label="Business name" value={name} onChangeText={setName} placeholder="e.g. Marie's Kitchen" autoFocus /><Btn style={{ marginTop: 16 }} label="Create business" disabled={name.trim().length < 2} busy={a.busy} onPress={create} /></SheetShell>;
@@ -75,7 +75,7 @@ function LegacyDeleteBusinessSheet() {
   const blockers = chk.d?.blockers ?? [];
   const del = async () => {
     const ok = await a.run(async () => { await rpc('delete_business', { p_business: b.id, p_confirm: txt.trim() }); }, 'Business deleted');
-    if (ok) { app.closeSheet(); app.reloadBiz(); if (last) app.onBuyer(); }
+    if (ok) { app.closeSheet(); void app.reloadBiz(); if (last) app.onBuyer(); }
   };
   return (
     <SheetShell title="Delete business" onClose={app.closeSheet}>

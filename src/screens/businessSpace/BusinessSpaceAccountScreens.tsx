@@ -124,6 +124,8 @@ export function SecurityPage() {
 /* ---------- business information ---------- */
 export function BusinessInfoPage() {
   const app = useApp(), s = useS(), t = useTheme(), a = useAct(), b = app.biz;
+  const { width } = useWindowDimensions();
+  const narrowWeb = Platform.OS === 'web' && width < 370;
   const [f, setF] = useState(() => ({ name: b.name, goodies_store_id: b.goodies_store_id ?? '', description: b.description ?? '', phone_country: b.phone_country ?? 'NG', phone: b.phone ?? '', email: b.email ?? '', website: b.website ?? '', address: b.address ?? '', city: b.city ?? '', country: b.country ?? 'NG', delivery_modes: b.delivery_modes ?? [], hours: normalizeBusinessHours(b.hours), logo_url: b.logo_url, accept_scheduled_orders: !!b.accept_scheduled_orders, scheduled_order_start_minutes: Number(b.scheduled_order_start_minutes ?? 60) }));
   const [picker, setPicker] = useState<null | 'phone' | 'country'>(null), [cq, setCq] = useState('');
   const stores = useQ(() => q<any[]>(supabase.from('goodies_store_schedules').select('store_id,store_name,business_name').eq('business_id', b.id).order('store_id')), [b.id]);
@@ -155,7 +157,13 @@ export function BusinessInfoPage() {
     if (f.name.trim().length < 2) { app.toast('Enter your business name'); return; }
     if (f.phone && (f.phone.length < 6 || f.phone.length > 14)) { app.toast('Enter a valid phone number'); return; }
     if (f.email && !/^\S+@\S+\.\S+$/.test(f.email)) { app.toast('Enter a valid email'); return; }
-    a.run(async () => { await q(supabase.rpc('update_my_business_info', { p_business: b.id, p_fields: { ...(f.goodies_store_id !== (b.goodies_store_id ?? '') ? {goodies_store_id: f.goodies_store_id || null} : {}), name: f.name.trim(), description: f.description || null, phone: f.phone || null, phone_country: f.phone_country, email: f.email || null, website: f.website || null, address: f.address || null, city: f.city || null, country: f.country, delivery_modes: f.delivery_modes, hours: f.hours, logo_url: f.logo_url, accept_scheduled_orders: !!f.accept_scheduled_orders, scheduled_order_start_minutes: Math.max(0, Math.min(1440, Number(f.scheduled_order_start_minutes) || 0)) } }) as any); app.reloadBiz(); app.back(); }, 'Business information saved');
+    const missingHours = DAYS.find(day => !f.hours[day].closed && (!f.hours[day].open || !f.hours[day].close));
+    if (missingHours) { app.toast(`Enter opening and closing times for ${missingHours}`); return; }
+    a.run(async () => {
+      await q(supabase.rpc('update_my_business_info', { p_business: b.id, p_fields: { ...(f.goodies_store_id !== (b.goodies_store_id ?? '') ? {goodies_store_id: f.goodies_store_id || null} : {}), name: f.name.trim(), description: f.description || null, phone: f.phone || null, phone_country: f.phone_country, email: f.email || null, website: f.website || null, address: f.address || null, city: f.city || null, country: f.country, delivery_modes: f.delivery_modes, hours: f.hours, logo_url: f.logo_url, accept_scheduled_orders: !!f.accept_scheduled_orders, scheduled_order_start_minutes: Math.max(0, Math.min(1440, Number(f.scheduled_order_start_minutes) || 0)) } }) as any);
+      await app.reloadBiz();
+      app.back();
+    }, 'Business information saved');
   };
   const pc = countryOf(f.phone_country), list = COUNTRIES.filter(c => !cq || `${c.name}${c.dial}${c.code}`.toLowerCase().includes(cq.toLowerCase()));
   const tfield = (k: string, label: string, extra: any = {}) => <Field label={label} value={(f as any)[k]} onChangeText={(v: string) => set(k, v)} {...extra} />;
@@ -201,10 +209,16 @@ export function BusinessInfoPage() {
       <View style={s.card}><Text style={s.title}>Fulfilment</Text><View style={{ marginTop: 10 }}><Wrap multi items={['Delivery', 'Pickup']} value={f.delivery_modes} onChange={(v: string[]) => set('delivery_modes', v)} /></View><View style={[s.row, { marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.line }]}><View style={{ flex: 1, paddingRight: 12 }}><Text style={s.rt}>Accept scheduled orders while closed</Text><Text style={[s.mut, { marginTop: 4 }]}>Customers can place an order for a future opening-time slot. Orders must not be prepared until the scheduled time.</Text></View><Toggle value={!!f.accept_scheduled_orders} onValueChange={(v: boolean) => set('accept_scheduled_orders', v)} /></View>{f.accept_scheduled_orders ? <View style={{ marginTop: 12 }}><Text style={s.label}>Earliest order after opening (minutes)</Text><Text style={[s.mut, { marginBottom: 8 }]}>Example: open at 9:00 AM + 60 minutes means the first selectable order is 10:00 AM.</Text><TextInput style={s.fld} keyboardType="number-pad" value={String(f.scheduled_order_start_minutes)} onChangeText={(v: string) => set('scheduled_order_start_minutes', v.replace(/[^0-9]/g, ''))} placeholder="60 minutes" placeholderTextColor={t.mute} /></View> : null}</View>
         <View style={s.cardFlat}>
           <View style={[s.row, { paddingTop: 14 }]}><Text style={[s.title, { flex: 1 }]}>Opening hours</Text><Pressable onPress={() => { const m = f.hours.Monday; set('hours', Object.fromEntries(DAYS.map(d => [d, { ...m }]))); }}><Text style={s.link}>Copy Monday to all</Text></Pressable></View>
-          <Divided>{DAYS.map(d => { const h = f.hours[d]; const up = (p: any) => set('hours', { ...f.hours, [d]: { ...h, ...p } }); return (
-            <View key={d} style={[s.row, { paddingVertical: 9 }]}>
-              <Text style={[s.rt, { width: 86 }]}>{d}</Text>
-              {h.closed ? <Text style={[s.mut, { flex: 1 }]}>Closed</Text> : <View style={[s.row, { flex: 1, gap: 6 }]}><View style={{ flex: 1 }}><DateField type="time" value={h.open} onChange={(v: string) => up({ open: v })} /></View><Text style={s.mut}>–</Text><View style={{ flex: 1 }}><DateField type="time" value={h.close} onChange={(v: string) => up({ close: v })} /></View></View>}
+          <Divided>{DAYS.map(d => { const h = f.hours[d]; const stacked = narrowWeb && !h.closed; const up = (p: any) => set('hours', { ...f.hours, [d]: { ...h, ...p } }); return (
+            <View key={d} style={[s.row, { paddingVertical: 9 }, stacked && { flexWrap: 'wrap', rowGap: 6 }]}>
+              <Text style={[s.rt, { width: stacked ? '100%' : Platform.OS === 'web' ? 72 : 86 }]}>{d}</Text>
+              {h.closed ? <Text style={[s.mut, { flex: 1 }]}>Closed</Text> : (
+                <View style={[s.row, { flex: 1, gap: 6 }]}>
+                  <View style={{ flex: 1 }}><DateField type="time" value={h.open} accessibilityLabel={`${d} opening time`} onChange={(v: string) => up({ open: v })} /></View>
+                  <Text style={s.mut}>–</Text>
+                  <View style={{ flex: 1 }}><DateField type="time" value={h.close} accessibilityLabel={`${d} closing time`} onChange={(v: string) => up({ close: v })} /></View>
+                </View>
+              )}
               <Toggle value={!h.closed} onValueChange={() => up({ closed: !h.closed })} />
             </View>); })}</Divided>
         </View>
