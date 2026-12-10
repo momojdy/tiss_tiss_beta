@@ -1,0 +1,93 @@
+{
+  "classification": "PASS",
+  "adminExportSource": "70015d4",
+  "consumerBase": "30e3a5da",
+  "observedAt": "2026-12-10T05:20:42.199Z",
+  "scope": "Chromium opens Ingredient requests from the Admin Notifications drawer against isolated GoTrue, PostgREST and PostgreSQL 17.6.",
+  "viewport": "390×852",
+  "scenariosPassed": 29,
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "sourceMigrations": [
+    "20261118033451_goodies_scoped_staff_permissions.sql",
+    "20261118033204_goodies_vendor_builder_and_request_contracts.sql",
+    "20261031120000_goodies_ingredient_request_workflow.sql"
+  ],
+  "fixture": "Synthetic roles and records. The local notification table has an owned-row read and mark-read fixture policy. Ingredient reads use the tracked staff permission and RPC definitions.",
+  "scenarios": [
+    {
+      "name": "Isolated ingredient reads allow the request viewer and deny other roles",
+      "classification": "PASS"
+    },
+    {
+      "name": "Admin request viewer follows its notification to the read-only Ingredient requests route",
+      "classification": "PASS"
+    },
+    {
+      "name": "Admin Ecosystem-only staff cannot bypass the ingredient grant from a notification",
+      "classification": "PASS"
+    }
+  ],
+  "browserCases": [
+    {
+      "name": "ingredient-request-notification-return",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/rest/v1/notifications",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/rest/v1/notifications",
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/rest/v1/rpc/wantiss_admin_list_ingredient_requests_page",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/rest/v1/rpc/wantiss_admin_list_library_ingredients",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/rest/v1/rpc/goodies_get_ingredient_rules",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "ingredient-request-ecosystem-return",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/rest/v1/notifications",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/rest/v1/notifications",
+          "status": 204
+        }
+      ]
+    }
+  ],
+  "verified": [
+    "The request viewer sees the owned request and can return to Analytics. Approve and Save rules are disabled.",
+    "The opened notification is marked read in PostgreSQL. The other staff notification is invisible to this account.",
+    "An Ecosystem-only user opens their own notification, reaches No access, and returns to Ecosystem without an ingredient page RPC.",
+    "The ingredient page RPC rejects ungranted staff and anonymous access."
+  ],
+  "separateAcceptance": "Ingredient approval mutations, notification delivery and installed-device gestures require their own checks.",
+  "screenshots": {
+    "ingredient-request-notification-view.png": "a3c0407beb056dae64ecb07cf767721e23f10a66df8560bec29f2e09344afc74",
+    "ingredient-request-notification-return.png": "cd70577b8052532dfc077ed375f64f0d7aad1b0692b002bb2ad2ecff0001e57e",
+    "ingredient-request-notification-denial.png": "ceb0e3c66b13fb0472bb9d00dbfad82206eff6fb7db46b7534e64c9abef25156",
+    "ingredient-request-ecosystem-return.png": "6caa710cdf78cb013dde1290d5a02abe5bbca398ae2bebc176a700416ffd75d4"
+  },
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-admin-ingredient-final.json",
+  "reportSha256": "067f49c4dd1b533795dad8034934ab91215ce6734d61a00c2f14f38680255e1f"
+}

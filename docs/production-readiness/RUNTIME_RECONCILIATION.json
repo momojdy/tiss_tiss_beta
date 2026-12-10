@@ -207,6 +207,15 @@
       "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#branding-and-identity-runtime-trace"
     },
     {
+      "candidateId": "WTX-ADMIN-HOST-A-134c6631b9f3",
+      "kind": "PAGE",
+      "route": "goodiesRequests",
+      "integratedCases": ["ingredient-request-notification-return", "ingredient-request-ecosystem-return"],
+      "integratedEvidence": "WP02_ADMIN_INGREDIENT_ROUTE_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#ingredient-request-notification-runtime-trace"
+    },
+    {
       "candidateId": "WTX-APP-MODE-V-3daefcbc0d32",
       "kind": "PAGE",
       "route": "vendor",

@@ -7,6 +7,7 @@ const serveCensusExport = require('./serve-census-export.cjs');
 const { installCmsReads, verifyContent } = require('./admin-local-content-browser.cjs');
 const { installRestrictionReads, verifyPeople } = require('./admin-local-people-browser.cjs');
 const { installBranding, verifyBranding } = require('./admin-local-branding-browser.cjs');
+const { installIngredientReads, verifyIngredientRequests } = require('./admin-local-ingredient-requests.cjs');
 
 const appSupabaseOrigin = 'https://ycbirmgppwavorwudlrv.supabase.co';
 const foundation = '20261024000600_wantiss_admin_cms_security_foundation.sql';
@@ -70,6 +71,7 @@ function installStaffPolicies(pg, adminRepo) {
   installStaffReads(pg);
   installCmsReads(pg);
   installRestrictionReads(pg);
+  installIngredientReads(pg);
   if (adminRepo) installBranding(pg, adminRepo);
 }
 
@@ -400,6 +402,7 @@ async function verify({ exportRoot, output, base, anonKey, actors, anonymous, ad
     await verifyContent({ actors, pg, scenario, signIn });
     await verifyPeople({ actors, pg, scenario, signIn, linkedBusiness, otherBusiness, originalName });
     if (adminRepo) await verifyBranding({ actors, anonymous, pg, report, scenario, signIn });
+    await verifyIngredientRequests({ actors, anonymous, pg, scenario, signIn, linkedBusiness });
   } finally {
     await browser?.close();
     server.closeAllConnections();

@@ -972,4 +972,6 @@ The Buyer route walk also verified eight feature returns. Flyz, Woulib and Konso
 
 Maestro signed in through isolated Auth on Android, opened the Admin Stays hub, verified Finance denial for Ecosystem-only staff and returned to Ecosystem. [Android role evidence](docs/production-readiness/WP02_ADMIN_ANDROID_ROLE_VERIFICATION.json)
 
+The Admin shell has isolated runtime traces for all 16 page keys. Chromium verified read-only Ingredient requests access through an owned notification and the return from No access for Ecosystem-only staff. [Ingredient request evidence](docs/production-readiness/WP02_ADMIN_INGREDIENT_ROUTE_VERIFICATION.json)
+
 The Goodies restricted shortcut opens the buyer’s existing order history and now returns directly to Wantiss Home. Chromium verified the owned order and the foreign-account denial through isolated Auth and PostgreSQL. [Goodies history evidence](docs/production-readiness/WP02_GOODIES_HISTORY_VERIFICATION.json)

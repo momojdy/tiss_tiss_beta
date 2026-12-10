@@ -95,3 +95,5 @@ Buyer Saved keeps its feature cards in the same order when the Stayz count arriv
 Prezo's Waitlist and Orders opened distinct empty views. Profile led through Help to the policy page, which showed the unpublished notice and returned through both screens. The isolated suite passed 73 checks. [Prezo evidence](docs/production-readiness/WP02_PREZO_ROUTE_VERIFICATION.json)
 
 The Glowz route walk exercised Explore, Bookings, Favorites and Profile with the existing prototype records. The combined suite passed 74 isolated checks, including the booking and notification return paths. [Glowz evidence](docs/production-readiness/WP02_GLOWZ_ROUTE_VERIFICATION.json)
+
+The Admin Ingredient requests walk completed runtime tracing for all 16 shell page keys. The isolated suite passed 29 checks, including the notification route, its persisted read state, the staff grant boundary and both return paths. [Ingredient requests](docs/production-readiness/WP02_ADMIN_INGREDIENT_ROUTE_VERIFICATION.json)
