@@ -986,12 +986,12 @@ export function GoodiesReviewsPage() {
   const {label,text,money:dollars,locale,canManage,requireManage}=useGoodiesVendorLabels("reviews");
   const app = useApp(), s = useS();
   const [page, setPage] = useState(0);
-  const reviews = useQ(() => q<any[]>(supabase.from('goodies_order_reviews')
-    .select('order_id,target,rating,comment,created_at').eq('business_id',app.biz.id)
-    .order('created_at',{ascending:false}).order('order_id',{ascending:false}).order('target')
+  const reviews = useQ(() => q<{ order_id: string; review_target: 'store' | 'courier'; rating: number; comment: string; created_at: string }[]>(supabase.from('goodies_order_reviews')
+    .select('order_id,review_target,rating,comment,created_at').eq('business_id',app.biz.id)
+    .order('created_at',{ascending:false}).order('order_id',{ascending:false}).order('review_target')
     .range(page*50,page*50+49)), [app.biz.id,app.tick,page]);
   return <Pg title={label("lbl.vendor.reviews.217856565b","Goodies reviews")} onBack={app.back} refreshing={reviews.l} onRefresh={reviews.reload}>
-    {reviews.e ? <ErrBox e={reviews.e} retry={reviews.reload} /> : reviews.l ? <Skel h={140} /> : (reviews.d || []).length ? <View style={s.cardFlat}><Divided>{(reviews.d || []).map(r => <Row key={r.order_id+r.target} title={label("lbl.vendor.reviews.b06bc37417","{value0} / 5 · {value1}",{value0:(r.rating),value1:(r.target==='driver'?text('Delivery'):text('Store'))})} sub={r.comment || label("lbl.vendor.reviews.8e785c90be","No comment")} sub2={new Date(r.created_at).toLocaleDateString(locale==='ht'?'fr-HT':locale)} />)}</Divided></View> : <Empty title={label("lbl.vendor.reviews.e4d2123a31","No reviews yet")} />}
+    {reviews.e ? <ErrBox e={reviews.e} retry={reviews.reload} /> : reviews.l ? <Skel h={140} /> : (reviews.d || []).length ? <View style={s.cardFlat}><Divided>{(reviews.d || []).map(r => <Row key={`${r.order_id}:${r.review_target}`} title={label("lbl.vendor.reviews.b06bc37417","{value0} / 5 · {value1}",{value0:r.rating,value1:r.review_target==='courier'?text('Delivery'):text('Store')})} sub={r.comment || label("lbl.vendor.reviews.8e785c90be","No comment")} sub2={new Date(r.created_at).toLocaleDateString(locale==='ht'?'fr-HT':locale)} />)}</Divided></View> : <Empty title={label("lbl.vendor.reviews.e4d2123a31","No reviews yet")} />}
     <View style={[s.row,{marginTop:12}]}><Btn kind="soft" label={label("lbl.vendor.reviews.81f547195b","Previous page")} disabled={page===0||reviews.l} onPress={()=>setPage(p=>p-1)} /><Btn kind="soft" label={label("lbl.vendor.reviews.4bfc194b68","Next page")} disabled={reviews.l||(reviews.d||[]).length<50} onPress={()=>setPage(p=>p+1)} /></View>
   </Pg>;
 }

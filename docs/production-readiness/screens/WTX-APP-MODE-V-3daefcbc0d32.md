@@ -146,3 +146,7 @@ The paired Admin drawer run reopened Business registration from the approved app
 The mounted browser check used separate signed-in owners and one private synthetic row per workspace. The generic Listings panel displayed the general listing and Close returned to the workspace. The Goodies dock and Goodies Tools displayed the same product. Back returned to the workspace from the dock and to Goodies Tools from its Products row. Each workspace omitted the other workspace's row. The setup chip displayed `1 of 6` after the membership retry. [Listings evidence](../WP02_BUSINESS_SPACE_LISTINGS_VERIFICATION.json)
 
 These cases passed again with the onboarding change. Product creation, listing publication, commerce and native gestures are outside the route check. [WTX-DEC-0007](../BUSINESS_DECISIONS_LOG.md)
+
+### Goodies reviews
+
+Goodies Tools opens the existing Reviews screen. The read uses `review_target` for both stable ordering and the existing Store or Delivery label. Chromium displayed both reviews for the owned order, kept the unrelated workspace's review hidden and returned to Goodies Tools on Back. PostgreSQL also verified the customer's same two review records and denied the unrelated merchant's read. Previous page and Next page were disabled for the two-row fixture. [Review evidence](../WP02_BUSINESS_GOODIES_REVIEWS_VERIFICATION.json)

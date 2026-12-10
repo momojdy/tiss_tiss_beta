@@ -117,3 +117,5 @@ The paired Business Space and Admin replay passed 18 checks. Custom range verifi
 The next paired run passed 19 checks. It verified Business information validation, draft cancellation, immediate read-back and private schedule sync. The source census now maps the four Business Space panels and the listing wizard mount. [Opening hours](docs/production-readiness/WP02_BUSINESS_OPENING_HOURS_VERIFICATION.json) · [Workspace routes](docs/production-readiness/screens/WTX-APP-MODE-V-3daefcbc0d32.md#workspace-route-entries)
 
 The registration replay verified that the approved workspace owner can open the same application and three verified documents from Profile. The isolated legacy Documents read remains a schema dependency. [Registration evidence](docs/production-readiness/WP02_BUSINESS_REGISTRATION_VERIFICATION.json)
+
+Goodies Tools Reviews uses the tracked review column. The isolated browser walk verified the owned store and delivery reviews, foreign exclusion, disabled pagination and return to Goodies Tools. [Review evidence](docs/production-readiness/WP02_BUSINESS_GOODIES_REVIEWS_VERIFICATION.json)

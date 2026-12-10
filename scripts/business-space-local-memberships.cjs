@@ -15,6 +15,9 @@ const storeLinkMigration = '20261029140929_goodies_store_chat_and_schedule_canon
 const storePublication = '20261101065111_goodies_self_service_restaurant_publication.sql';
 const storeNaming = '20261102210000_goodies_store_public_name_and_thumbnail.sql';
 const vendorPreferencesMigration = '20261106081225_goodies_reviews_preferences_and_store_link.sql';
+const accountRestrictions = '20261024112351_server_account_restrictions.sql';
+const merchantRestrictions = '20261101111833_goodies_merchant_restrictions.sql';
+const goodiesStaff = '20261118033451_goodies_scoped_staff_permissions.sql';
 const staffFoundation = '20261024000600_wantiss_admin_cms_security_foundation.sql';
 const invitePermission = '20261117155800_goodies_admin_invitation_accepted_server_side.sql';
 const applicationMigrations = [
@@ -91,6 +94,7 @@ function buildSchema({ browser = false, storage = false } = {}) {
   const chatSchema = browser ? readMigration(storeLinkMigration) : '';
   const accountSettings = browser ? readMigration('20261012171655_complete_me_settings_storage_and_security.sql') : '';
   const vendorPreferences = browser ? readMigration(vendorPreferencesMigration) : '';
+  const capturedLines = capturedSchema.split('\n');
   const browserReads = browser ? [
     compatibilitySection('create table if not exists public.business_features', 'create table if not exists public.business_activity'),
     compatibilitySection('create table if not exists public.listings', 'create table if not exists public.feature_orders'),
@@ -100,11 +104,17 @@ function buildSchema({ browser = false, storage = false } = {}) {
     section(readMigration(storeNaming), 'alter table public.goodies_store_schedules', 'create or replace function public.goodies_save_store_setup'),
     section(readMigration(storePublication), 'create or replace function public.goodies_sync_store_from_business', 'create or replace function public.goodies_admin_set_merchant_status'),
     section(vendorPreferences, 'create or replace function public.update_my_business_info', '\ncommit;'),
-    ...['goodies_products', 'goodies_builder_configs', 'conversations', 'messages'].map(table => {
-      const ddl = capturedSchema.split('\n').find(line => line.startsWith(`create table public."${table}"(`));
+    ...['goodies_products', 'goodies_builder_configs', 'goodies_orders', 'conversations', 'messages'].map(table => {
+      const ddl = capturedLines.find(line => line.startsWith(`create table public."${table}"(`));
       assert.ok(ddl, `Reconcile the captured ${table} definition`);
       return ddl;
     }),
+    ...capturedLines.filter(line => line.startsWith('alter table public."goodies_orders" alter column ')),
+    'alter table public.goodies_orders add primary key (id); create schema if not exists private;',
+    section(readMigration(accountRestrictions), 'create table if not exists public.wantiss_admin_account_restrictions', 'create or replace function public.wantiss_admin_apply_account_restriction'),
+    section(readMigration(merchantRestrictions), 'create or replace function private.goodies_merchant_can_operate', 'create or replace function public.goodies_save_store_setup'),
+    section(readMigration(goodiesStaff), 'create function private.goodies_has_staff_permission', 'do $read_permissions$'),
+    section(vendorPreferences, 'create table if not exists public.goodies_order_reviews', 'create or replace function public.goodies_submit_order_review'),
     // Supporting read fixtures for the workspace header and linked private schedule.
     // Finance, public storefront admission, CMS and Realtime are out of scope.
     `
@@ -141,7 +151,7 @@ function buildSchema({ browser = false, storage = false } = {}) {
     storagePrerequisites,
     migrations: [...migrations, ...applicationMigrations],
     excerpts: [compatibilityMigration, storeLinkMigration, staffFoundation, invitePermission,
-      ...(browser ? [storePublication, storeNaming, vendorPreferencesMigration] : [])],
+      ...(browser ? [storePublication, storeNaming, vendorPreferencesMigration, accountRestrictions, merchantRestrictions, goodiesStaff] : [])],
   };
 }
 

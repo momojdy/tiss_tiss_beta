@@ -994,4 +994,6 @@ Business Space opening hours can be edited in Chromium. The isolated walk verifi
 
 The approved Business Space applicant can reopen the reviewed application and its verified documents from Profile. The paired run verified the same application and workspace and the return to Profile. [Registration evidence](docs/production-readiness/WP02_BUSINESS_REGISTRATION_VERIFICATION.json)
 
+Goodies Tools Reviews reads the canonical store and delivery feedback for the selected private workspace. Chromium verified both review types, the foreign workspace boundary and Back to Goodies Tools. [Review evidence](docs/production-readiness/WP02_BUSINESS_GOODIES_REVIEWS_VERIFICATION.json)
+
 The Goodies restricted shortcut opens the buyer’s existing order history and now returns directly to Wantiss Home. Chromium verified the owned order and the foreign-account denial through isolated Auth and PostgreSQL. [Goodies history evidence](docs/production-readiness/WP02_GOODIES_HISTORY_VERIFICATION.json)

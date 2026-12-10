@@ -1,0 +1,32 @@
+{
+  "classification": "PASS",
+  "consumerBase": "1e387d56",
+  "adminSource": "ae8cc27",
+  "observedAt": "2026-12-10T12:32:26.606Z",
+  "productionContacted": false,
+  "scope": "Goodies Tools Reviews in the Consumer Chromium export with isolated Supabase Auth and PostgreSQL. The paired run also verified first-workspace approval through Tiss Admin and private Storage.",
+  "viewport": "390×852",
+  "scenariosPassed": 20,
+  "focusedRegressionsPassed": 35,
+  "case": {
+    "name": "business-goodies-owned-reviews",
+    "storeAndCourier": true,
+    "customerRead": true,
+    "unrelatedOwnerExcluded": true,
+    "disabledPagination": true,
+    "returnTarget": "Goodies tools"
+  },
+  "baseline": {
+    "observation": "PostgREST returned HTTP 400 and PostgreSQL 42703 because the merchant page selected goodies_order_reviews.target, which is absent from the tracked schema.",
+    "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-reviews-before.json",
+    "reportSha256": "d2548d76123176ffc7fd0263feba9448f194c14175adb00fd93b741c0cdb16bd"
+  },
+  "limitations": [
+    "The local reviews reference synthetic completed orders. Moderation actions, public feedback and native gestures have separate acceptance scope."
+  ],
+  "screenshots": {
+    "business-goodies-owned-reviews.png": "c8710f43e4bbe8bc9de95bc95b785cba61c4aa7fee0ab3d871abacd9efc3151c"
+  },
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-reviews.json",
+  "reportSha256": "325ff9f35c1a81db346a6e3d93d421c419e4a22c9db3f109971a33e35ffbae21"
+}

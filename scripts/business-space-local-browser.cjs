@@ -6,6 +6,7 @@ const { chromium } = require('playwright');
 const serveCensusExport = require('./serve-census-export.cjs');
 const verifyBusinessInbox = require('./business-space-local-inbox.cjs');
 const verifyBusinessPreferences = require('./business-space-local-preferences.cjs');
+const verifyBusinessReviews = require('./business-space-local-reviews.cjs');
 const verifyBusinessSwitch = require('./business-space-local-switch.cjs');
 const verifyBusinessRange = require('./business-space-local-range.cjs');
 
@@ -386,6 +387,7 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, adminRo
       evidence.cases.push({ name: 'business-goodies-product-notice', workspaceScoped: true, recipientScoped: true, sameProduct: true, returnTarget: 'Notifications' });
     });
     await verifyBusinessInbox({ actors, businesses, pg, scenario, signIn, withPage, evidence });
+    await verifyBusinessReviews({ actors, businesses, pg, scenario, signIn, withPage, evidence });
     await verifyBusinessPreferences({ actors, businesses, pg, scenario, signIn, withPage, evidence });
     await verifyBusinessSwitch({ actors, businesses, pg, scenario, signIn, withPage, evidence });
     await verifyBusinessRange({ actors, businesses, scenario, signIn, withPage, evidence });
