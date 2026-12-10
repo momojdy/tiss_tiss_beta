@@ -1100,3 +1100,7 @@ Main appearance regression coverage now includes neutral product surfaces, alter
 ### 2026-12-11 — Main messaging appearance correction
 
 Main Activity hub, Messages and Notifications follow the manual Main appearance, including chat bubbles, inputs and sticker picker. No OS preference selection, feature or Wallet setting changes, backend changes or deployment. Native visual acceptance remains open.
+
+### 2026-12-11 — Favs pull-to-refresh correction
+
+Native RefreshControl is the only refresh indicator. A pending refresh is deduplicated and completion preserves the horizontal shop and filter scroll positions. Feed filters, follows and session are retained. Refresh indicator colors follow Main appearance. Native gesture validation is still required.

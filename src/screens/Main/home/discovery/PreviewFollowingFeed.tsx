@@ -23,10 +23,9 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  const [session,setSession]=useState(createFollowingSession);
  const [filter,setFilter]=useState<FollowingFilter>('all'),[category,setCategory]=useState('All'),[sellerFilter,setSellerFilter]=useState<string>();
  const [overlay,setOverlay]=useState<Overlay|null>(null),[sampleState,setSampleState]=useState<SampleState>('ready');
- const [refreshing,setRefreshing]=useState(false),[pullReady,setPullReady]=useState(false),[reducedMotion,setReducedMotion]=useState(false);
+ const [refreshing,setRefreshing]=useState(false),[reducedMotion,setReducedMotion]=useState(false);
  const [notice,setNotice]=useState(''),[filterVisible,setFilterVisible]=useState(true),[filterHeight,setFilterHeight]=useState(43);
  const body=useRef<FlatList<FollowingPost>>(null),shopRail=useRef<ScrollView>(null),filterRail=useRef<ScrollView>(null);
- const pullThreshold=useRef(false);
  const scroll=useRef(initialFollowingScroll),railY=useRef(86),heightRef=useRef(43),offset=useRef(0);
  const filterPosition=useRef(new Animated.Value(86)).current;
  const refreshTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),noticeTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
@@ -38,7 +37,7 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  useEffect(()=>{setSession(previous=>{const special=previous.special.filter(id=>!id.startsWith('shop:')||model.followedSellerIds.includes(id.slice(5)));return special.length===previous.special.length?previous:{...previous,special};});if(sellerFilter&&!model.followedSellerIds.includes(sellerFilter))setSellerFilter(undefined);},[model.followedSellerIds,sellerFilter]);
  const position=(y:number)=>{
   if(!active||!Number.isFinite(y))return;
-  offset.current=y;const pulled=y< -42;if(pullThreshold.current!==pulled){pullThreshold.current=pulled;setPullReady(pulled);}
+  offset.current=y;
   const previous=scroll.current,next=stepFollowingScroll(previous,y,railY.current,heightRef.current);
   scroll.current=next;if(previous.filterY!==next.filterY)filterPosition.setValue(next.filterY);
   if(previous.filterVisible!==next.filterVisible)setFilterVisible(next.filterVisible);
@@ -62,7 +61,7 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
   if(id==='category'){setOverlay({kind:'categories'});return;}
   setFilter(id);setSellerFilter(undefined);body.current?.scrollToOffset({offset:0,animated:false});position(0);
  };
- const refresh=()=>{if(refreshTimer.current)return;pullThreshold.current=false;setPullReady(false);setRefreshing(true);refreshTimer.current=setTimeout(()=>{refreshTimer.current=undefined;setRefreshing(false);setSampleState('ready');resetRails();},520);};
+ const refresh=()=>{if(!active||refreshTimer.current!==undefined)return;setRefreshing(true);refreshTimer.current=setTimeout(()=>{refreshTimer.current=undefined;setSampleState('ready');setRefreshing(false);},520);};
  const reset=()=>{setFilter('all');setCategory('All');setSellerFilter(undefined);setSampleState('ready');setSession(createFollowingSession());body.current?.scrollToOffset({offset:0,animated:false});position(0);resetRails();};
  const selectedLabel=sellerFilter?shops.find(shop=>shop.sellerId===sellerFilter)?.sellerName:undefined;
  const emptyText=sampleState==='offline'?['You’re offline','Reconnect to see updates. Your sample feed is preserved.']:sampleState==='error'?['Couldn’t load updates','Try again without losing your follows.']:sampleState==='denied'?['Following is unavailable','Sign in with an eligible account when this feature is released.']:sampleState==='unavailable'?['No available publications','Some updates may be withdrawn or no longer available in this market.']:['No updates here','Try another filter or follow a shop to see its updates.'];
@@ -81,7 +80,7 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
    removeClippedSubviews={false} updateCellsBatchingPeriod={50}
    directionalLockEnabled nestedScrollEnabled showsVerticalScrollIndicator={false} scrollEnabled={active} scrollEventThrottle={16}
    onScroll={(event:NativeSyntheticEvent<NativeScrollEvent>)=>position(event.nativeEvent.contentOffset.y)}
-   contentContainerStyle={{paddingBottom:106}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} colors={[colors.accent]}/>}
+   contentContainerStyle={{paddingBottom:106}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} enabled={active} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.surface}/>}
    ListHeaderComponent={<>
     <View onLayout={e=>{if(e.nativeEvent.layout.height>0){const next=e.nativeEvent.layout.y+e.nativeEvent.layout.height;if(railY.current!==next){railY.current=next;position(offset.current);}}}}>
     <ScrollView horizontal ref={shopRail} testID="following-shop-rail" directionalLockEnabled nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={s.shopRail}>
@@ -108,7 +107,6 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
     </Pressable>)}
    </ScrollView>
   </Animated.View>
-  {(pullReady||refreshing)&&active?<View pointerEvents="none" style={s.refreshHint}><Text style={[s.previewText,{color:colors.accent}]}>{refreshing?'Updating sample feed…':'Release to refresh'}</Text></View>:null}
   {notice&&active?<View pointerEvents="none" accessibilityRole="alert" accessibilityLiveRegion="polite" style={s.toast}><Text style={s.toastText}>{notice}</Text></View>:null}
   {active&&overlay?.kind==='actions'&&overlayPost?<PreviewFollowingActionsSheet post={overlayPost} following={isFollowingAuthor(overlayPost,session,model.followedSellerIds)} special={session.special.includes(overlayPost.authorId)} reducedMotion={reducedMotion} onClose={close}
    onFollow={()=>{toggleFollow(overlayPost);close();}} onSpecial={()=>{setSession(previous=>toggleSpecialFollowing(previous,overlayPost));close();toast(session.special.includes(overlayPost.authorId)?'Special follow removed':'Special follow set');}}
@@ -140,7 +138,6 @@ const s=StyleSheet.create({
  previewLine:{paddingHorizontal:13,paddingVertical:4,flexDirection:'row',gap:8,alignItems:'center',justifyContent:'space-between'},
  previewText:{fontFamily:F_INTER,fontSize:9.5,fontWeight:'400',color:colors.muted},
  selectedShop:{flexDirection:'row',gap:4,alignItems:'center',maxWidth:'48%'},
- refreshHint:{position:'absolute',top:3,alignSelf:'center',backgroundColor:'#fff',borderRadius:7,paddingHorizontal:9,paddingVertical:4,zIndex:6},
  toast:{position:'absolute',top:'48%',alignSelf:'center',backgroundColor:'rgba(36,27,34,.86)',borderRadius:9,paddingHorizontal:17,paddingVertical:11,zIndex:8},
  toastText:{fontFamily:F_INTER,fontSize:13,fontWeight:'400',color:'#fff'},
  end:{alignItems:'center',padding:17,gap:11},

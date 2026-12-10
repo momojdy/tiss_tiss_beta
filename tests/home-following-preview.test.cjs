@@ -145,7 +145,10 @@ test('WTX-TB-003 preview-only integration retains real channels, one vertical bo
  assert.match(src,/<FlatList ref=\{body\}/);assert.match(src,/following-vertical-feed/);assert.match(src,/following-shop-rail/);assert.match(src,/following-filter-rail/);
  assert.match(src,/model.openShopProducts\(sellerId\)/);
  assert.match(src,/RefreshControl refreshing=\{refreshing\}/);
- assert.match(src,/Release to refresh/);
+ assert.doesNotMatch(src,/Release to refresh|pullThreshold|setPullReady/);
+ assert.match(src,/progressBackgroundColor=\{colors\.surface\}/);
+ const refresh=src.slice(src.indexOf('const refresh=()=>'),src.indexOf('const reset=()=>'));
+ assert.match(refresh,/refreshTimer\.current!==undefined/);assert.doesNotMatch(refresh,/resetRails|scrollToOffset|setFilter\(|setSession\(/);
  for(const name of ['PreviewFollowingFeed.tsx','PreviewFollowingPost.tsx','PreviewFollowingActionsSheet.tsx','previewFollowingModel.ts'])assert.doesNotMatch(read(base+name),/from ['"][^'"]*(supabase|stripe|wallet|storage)|\bfetch\(|\.rpc\(|\.from\(['"]/i);
 });
 
