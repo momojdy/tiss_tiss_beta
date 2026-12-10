@@ -1,29 +1,17 @@
-import {useEffect,useRef,useState} from 'react';
-import {useColorScheme} from 'react-native';
+import {useEffect,useState} from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-/** Feature-local override; an in-flight storage read cannot overwrite a user toggle. */
+import {useFeatureAppearance} from '../appearance/useAppearance';
+import {isMode,type AppearanceMode} from '../appearance/preferences';
+const featureKeys:Record<string,string>={'bidz.gavel.theme':'bidz','habita.v17.theme':'habita','services-theme-v1':'services','rideza.theme':'rideza','konsoliss.theme':'konsoliss','woulib.theme':'woulib'};
+/** Legacy explicit choices migrate as fallbacks; never follow phone appearance. */
 export function useFeatureTheme(storageKey:string){
- const systemDark=useColorScheme()==='dark';
- const [override,setOverride]=useState<'dark'|'light'|null>(null);
- const [error,setError]=useState<string|null>(null);
- const revision=useRef(0);
- const dark=override===null?systemDark:override==='dark';
+ const [legacy,setLegacy]=useState<AppearanceMode>('light');
+ const [legacyError,setLegacyError]=useState<string|null>(null);
  useEffect(()=>{
-  const request=++revision.current;
-  let active=true;
-  void AsyncStorage.getItem(storageKey).then(value=>{
-   if(active&&request===revision.current&&(value==='dark'||value==='light'))setOverride(value);
-  }).catch(()=>{if(active&&request===revision.current)setError('Theme preference could not be loaded.');});
+  let active=true;void AsyncStorage.getItem(storageKey).then(value=>{if(active&&isMode(value))setLegacy(value);}).catch(()=>{if(active)setLegacyError('Theme preference could not be loaded.');});
   return()=>{active=false;};
  },[storageKey]);
- const toggle=()=>{
-  const request=++revision.current;
-  const next=dark?'light':'dark';
-  setOverride(next);setError(null);
-  void AsyncStorage.setItem(storageKey,next).catch(()=>{
-   if(request===revision.current)setError('Theme preference could not be saved.');
-  });
- };
- return {dark,toggle,error};
+ const feature=featureKeys[storageKey]??storageKey.split(/[.-]/)[0].toLowerCase();
+ const state=useFeatureAppearance(feature,legacy);
+ return {...state,error:state.error??legacyError};
 }

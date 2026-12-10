@@ -3,6 +3,9 @@ import { Alert, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text, View 
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../../lib/supabase';
+import {appearanceStore,useMainAppearance} from '../../shared/appearance/useAppearance';
+import {MAIN_DARK,useMainStyles} from '../../shared/appearance/mainStyles';
+import type {AppearanceMode} from '../../shared/appearance/preferences';
 
 const StatusBarCompat: any = StatusBar;
 
@@ -24,6 +27,12 @@ const SECTIONS = [
 
 export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogOut }: Props) {
   const insets = useSafeAreaInsets();
+  const appearance=useMainAppearance(),styles=useMainStyles(lightStyles);
+  const [appearanceOpen,setAppearanceOpen]=useState(false),[draftMode,setDraftMode]=useState<AppearanceMode>('light'),[applyAll,setApplyAll]=useState(false),[savingAppearance,setSavingAppearance]=useState(false);
+  const openAppearance=()=>{setDraftMode(appearance.mode);setApplyAll(false);setAppearanceOpen(true);if(!appearance.ready)void appearanceStore.hydrate();};
+  const saveAppearance=async()=>{if(savingAppearance||!appearance.ready)return;setSavingAppearance(true);const ok=await appearanceStore.setMain(draftMode,applyAll);setSavingAppearance(false);if(ok)setAppearanceOpen(false);};
+  const closeAppearance=()=>{if(!savingAppearance)setAppearanceOpen(false);};
+  const ink=appearance.dark?MAIN_DARK.ink:INK,muted=appearance.dark?MAIN_DARK.muted:MUTED;
   const [switchModalVisible, setSwitchModalVisible] = useState(false);
   const [vendorIdSuffix, setVendorIdSuffix] = useState<string | null>(null);
 
@@ -58,10 +67,10 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
 
   return (
     <View style={styles.page}>
-      <StatusBarCompat barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBarCompat barStyle={appearance.dark?"light-content":"dark-content"} backgroundColor={appearance.dark?MAIN_DARK.background:"#FFFFFF"} />
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <Pressable onPress={onBack} hitSlop={10} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Back">
-          <Ionicons name="chevron-back" size={24} color={INK} />
+          <Ionicons name="chevron-back" size={24} color={ink} />
         </Pressable>
         <Text style={styles.title}>Settings</Text>
         <View style={styles.headerBalance} />
@@ -78,6 +87,7 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
                   <Ionicons name="chevron-forward" size={16} color="#B8B4BD" />
                 </Pressable>
               ))}
+              {section.title==='PREFERENCES'?<Pressable testID="main-appearance-open" onPress={openAppearance} style={styles.row} accessibilityRole="button" accessibilityLabel={'Appearance, '+(appearance.dark?'Dark':'Light')}><Text style={styles.rowLabel}>Appearance</Text><View style={styles.appearanceValue}><Text style={[styles.rowLabel,{color:muted}]}>{appearance.dark?'Dark':'Light'}</Text><Ionicons name="chevron-forward" size={16} color={muted}/></View></Pressable>:null}
             </View>
           </React.Fragment>
         ))}
@@ -93,6 +103,24 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
           </Pressable>
         </View>
       </ScrollView>
+      <Modal visible={appearanceOpen} transparent animationType="fade" statusBarTranslucent onRequestClose={closeAppearance}>
+        <Pressable style={styles.modalBackdrop} onPress={closeAppearance}>
+          <Pressable style={[styles.switchModal,{marginBottom:Math.max(insets.bottom,12)}]} onPress={()=>undefined}>
+            <View style={styles.modalHandle}/>
+            <View style={styles.modalHeader}><Text style={styles.modalTitle}>Appearance</Text><Pressable accessibilityRole="button" accessibilityLabel="Close appearance" onPress={closeAppearance} hitSlop={10}><Ionicons name="close" size={22} color={ink}/></Pressable></View>
+            <Text style={styles.appearanceHelper}>Choose how Main Wantiss looks. Features keep their own appearance unless you apply this choice to all of them.</Text>
+            <View accessibilityRole="radiogroup" style={styles.appearanceChoices}>
+              {(['light','dark'] as const).map(mode=><Pressable key={mode} testID={'main-appearance-'+mode} accessibilityRole="radio" accessibilityState={{checked:draftMode===mode,disabled:savingAppearance}} disabled={savingAppearance} onPress={()=>setDraftMode(mode)} style={[styles.appearanceOption,draftMode===mode&&{borderColor:appearance.dark?MAIN_DARK.accent:'#BF008E'}]}>
+                <View style={[styles.appearancePreview,{backgroundColor:mode==='dark'?'#221C27':'#FFF7FC',borderColor:mode==='dark'?'#413548':'#E9D8E4'}]}><View style={{width:'72%',height:5,borderRadius:3,backgroundColor:mode==='dark'?'#AD779D':'#D6A9CA'}}/><View style={{width:'100%',height:16,borderRadius:4,backgroundColor:mode==='dark'?'#3C3341':'#FFFFFF'}}/><View style={{width:'100%',height:7,borderRadius:4,backgroundColor:mode==='dark'?'#3C3341':'#F1E2EB'}}/></View>
+                <View style={styles.appearanceValue}><Text style={styles.rowLabel}>{mode==='dark'?'Dark':'Light'}</Text><Ionicons name={draftMode===mode?'checkmark-circle':'ellipse-outline'} size={18} color={draftMode===mode?(appearance.dark?MAIN_DARK.accent:'#BF008E'):muted}/></View>
+              </Pressable>)}
+            </View>
+            <Pressable testID="main-appearance-all-features" disabled={savingAppearance} accessibilityRole="checkbox" accessibilityState={{checked:applyAll,disabled:savingAppearance}} style={styles.appearanceCheck} onPress={()=>setApplyAll(v=>!v)}><View style={[styles.appearanceBox,applyAll&&{backgroundColor:'#BF008E',borderColor:'#BF008E'}]}>{applyAll?<Ionicons name="checkmark" size={15} color="#FFFFFF"/>:null}</View><View style={{flex:1}}><Text style={styles.rowLabel}>Apply to all features</Text><Text style={styles.appearanceHelper}>You can still change each feature separately.</Text></View></Pressable>
+            {appearance.error?<Pressable accessibilityRole="button" onPress={()=>void appearanceStore.hydrate()}><Text style={styles.appearanceError}>{appearance.error}</Text></Pressable>:null}
+            <Pressable testID="main-appearance-save" accessibilityRole="button" accessibilityState={{disabled:savingAppearance||!appearance.ready}} disabled={savingAppearance||!appearance.ready} style={[styles.appearanceSave,(savingAppearance||!appearance.ready)&&{opacity:.5}]} onPress={()=>void saveAppearance()}><Text style={styles.appearanceSaveText}>{savingAppearance?'Saving…':'Apply'}</Text></Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
       <Modal
         visible={switchModalVisible}
         transparent
@@ -106,7 +134,7 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Switch Account</Text>
               <Pressable onPress={() => setSwitchModalVisible(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close switch account window">
-                <Ionicons name="close" size={22} color={INK} />
+                <Ionicons name="close" size={22} color={ink} />
               </Pressable>
             </View>
             <Pressable onPress={() => chooseSwitchDestination('buyer')} style={styles.switchOption} accessibilityRole="button">
@@ -133,7 +161,7 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
   );
 }
 
-const styles = StyleSheet.create({
+const lightStyles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#FFFFFF' },
   header: { minHeight: 58, paddingHorizontal: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#F0EDF0', backgroundColor: '#FFFFFF' },
   backButton: { width: 36, height: 34, alignItems: 'flex-start', justifyContent: 'center' },
@@ -160,4 +188,5 @@ const styles = StyleSheet.create({
   switchOptionSubtitle: { color: MUTED, fontSize: 12, lineHeight: 17 },
   addAccountButton: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#BF008E', alignItems: 'center', justifyContent: 'center' },
   modalDivider: { height: StyleSheet.hairlineWidth, backgroundColor: '#EEEAF0' },
+  appearanceValue:{flexDirection:'row',alignItems:'center',gap:8},appearanceHelper:{color:MUTED,fontSize:12,lineHeight:18},appearanceChoices:{flexDirection:'row',gap:12,marginVertical:14},appearanceOption:{flex:1,borderWidth:1,borderColor:'#EAE5EB',borderRadius:10,padding:10,gap:8},appearancePreview:{height:65,padding:9,borderWidth:1,borderRadius:6,justifyContent:'center',gap:5},appearanceCheck:{flexDirection:'row',alignItems:'flex-start',gap:10,paddingVertical:8},appearanceBox:{height:20,width:20,borderRadius:4,borderWidth:1,borderColor:'#B8B4BD',alignItems:'center',justifyContent:'center',marginTop:1},appearanceSave:{height:44,borderRadius:9,backgroundColor:'#BF008E',alignItems:'center',justifyContent:'center',marginVertical:10},appearanceSaveText:{color:'#FFFFFF',fontSize:14,fontWeight:'500'},appearanceError:{color:'#BE4456',fontSize:12,lineHeight:18,paddingTop:6},
 });
