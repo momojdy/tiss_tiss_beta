@@ -1,0 +1,20 @@
+{
+  "classification": "PASS",
+  "case": "buyer-feature-support-aliases",
+  "consumerSourceBase": "8000eb47",
+  "observedAt": "2026-12-09T20:48:52.166Z",
+  "environment": "Full Buyer Chromium export with isolated GoTrue, PostgREST and PostgreSQL 17.6",
+  "scenariosPassed": 69,
+  "productionContacted": false,
+  "destination": "SettingsDetailScreen with screen=help",
+  "aliases": {
+    "Services": ["WTX-SERVICES-C-df44e5bc07e3", "WTX-SERVICES-C-454328871634"],
+    "Habita": ["WTX-HABITA-C-7612de2aade9", "WTX-HABITA-C-09ad20584656"],
+    "Rideza": ["WTX-RIDEZA-C-af5df713285a", "WTX-RIDEZA-C-82761276e908"],
+    "Bidz": ["WTX-BIDZ-C-8d00ed992450", "WTX-BIDZ-C-56a37d41b17e"],
+    "Arts & Lits": ["WTX-ARTSLITS-C-11bef4a09106", "WTX-ARTSLITS-C-d0c5b16cb2c8"]
+  },
+  "verified": ["Help Center opens with the feature-specific help subject", "Feedback opens the same form with the feature-specific feedback subject", "Both entries restore the originating feature Home", "The feature Home returns to Wantiss Home"],
+  "scope": "The scenarios exercise the feature Home entry controls and return paths. Support submission, nested feature state and General Settings or Messaging origins have separate acceptance scope.",
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-buyer-support-aliases.json"
+}

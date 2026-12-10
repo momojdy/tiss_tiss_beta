@@ -251,6 +251,31 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    await opened(carousel);
    evidence.screens.push({name:'Woulib Find and Offer',classification:'PASS',verified:['destination selection','vehicle selection','invalid offer disabled','return through Woulib Home']});
   });
+  for(const [feature,expanded,root,menu,back] of [
+   ['Services',false,'services-home-root','services-quick-menu','services-back'],
+   ['Habita',true,'habita-home-root','habita-quick-menu','habita-back'],
+   ['Rideza',true,'rideza-home-root','rideza-quick-menu','rideza-back'],
+   ['Bidz',true,'bidz-home-root','bidz-quick-menu','bidz-back'],
+   ['Arts & Lits',true,'arts-lits-home-scroll','arts-lits-floating-quick-menu','Back to Wantiss'],
+  ])await scenario('Buyer '+feature+' Help and Feedback share the form and restore their feature',async()=>{
+   const carousel=selector('home-category-carousel');
+   const subject='input[placeholder="What do you need help with?"]';
+   await settleCarousel(expanded);
+   await press(feature,carousel);
+   await opened(selector(root));
+   for(const [entry,expected] of [['Help Center',feature+' — '],['Feedback',feature+' feedback']]){
+    await press(menu);
+    await press(entry);
+    await opened(subject);
+    assert.equal(await evaluate(`document.querySelector(${JSON.stringify(subject)}).value`),expected);
+    await press('Back');
+    await opened(selector(root));
+    await closed(subject);
+   }
+   await press(back);
+   await opened(carousel);
+   evidence.screens.push({name:feature+' support aliases',classification:'PASS',verified:['Help subject','Feedback subject','both returns to existing feature','return to Buyer Home']});
+  });
   await scenario('Konsoliss Sourcing+ opens a support entry and returns to Konsoliss',async()=>{
    const carousel=selector('home-category-carousel');
    await settleCarousel(false);

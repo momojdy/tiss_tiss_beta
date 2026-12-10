@@ -126,10 +126,17 @@ function destinations(node, src) {
   return [...result].slice(0, 12);
 }
 
-function equalities(condition, target, src) {
+function branchRoutes(condition, target, src) {
+  condition = unwrap(condition);
+  if (ts.isCallExpression(condition) && ts.isPropertyAccessExpression(condition.expression) &&
+      condition.expression.name.text === 'includes' && condition.arguments.length === 1 &&
+      condition.arguments[0].getText(src) === target) {
+    const values = array(condition.expression.expression);
+    return values?.elements.map(literal).filter(value => value !== undefined) ?? [];
+  }
   if (!ts.isBinaryExpression(condition)) return [];
   if ([ts.SyntaxKind.BarBarToken, ts.SyntaxKind.AmpersandAmpersandToken].includes(condition.operatorToken.kind)) {
-    return [...equalities(condition.left,target,src), ...equalities(condition.right,target,src)];
+    return [...branchRoutes(condition.left,target,src), ...branchRoutes(condition.right,target,src)];
   }
   return condition.operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken &&
     condition.left.getText(src) === target && literal(condition.right) !== undefined ? [literal(condition.right)] : [];
@@ -165,7 +172,7 @@ function routesFor(src, specs, emit) {
         const condition = ts.isIfStatement(node) || ts.isConditionalExpression(node) ? node.expression ?? node.condition : render && node.left;
         if (!render || !condition) continue;
         const tags = destinations(render,src);
-        for (const route of equalities(condition, target,src)) if (tags.length || ts.isJsxFragment(unwrap(render))) emit(group,route,here,tags,target);
+        for (const route of branchRoutes(condition, target,src)) if (tags.length || ts.isJsxFragment(unwrap(render))) emit(group,route,here,tags,target);
       } else if ((type === 'object' || type === 'array') && ts.isVariableDeclaration(node) && node.name.getText(src) === target) {
         if (type === 'object' && node.initializer && ts.isObjectLiteralExpression(node.initializer)) {
           for (const prop of node.initializer.properties.filter(ts.isPropertyAssignment)) {
