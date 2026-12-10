@@ -240,11 +240,11 @@ test('Founder correction: Home, Cart and Me use the same dock with selected colo
  assert.doesNotMatch(me,/function BottomNav|function MessageBadge/);
  assert.doesNotMatch(dock,/\bsupabase\b|\.rpc\(|\.from\(/);
 });
-test('Founder-approved Me typography and Followed Shops glyph preserve all font sizes and authorized source',()=>{
+test('Founder-approved Me typography and row glyphs preserve all font sizes and authorized source',()=>{
  const fingerprint=source=>{let h=0xcbf29ce484222325n;for(let i=0;i<source.length;i++){h^=BigInt(source.charCodeAt(i));h=BigInt.asUintN(64,h*0x100000001b3n);}return h.toString(16).padStart(16,'0');};
  assert.equal(manifest.meTypographyCorrection.files.length,7);
  for(const baseline of manifest.meTypographyCorrection.files){
-  const expected=manifest.meHeaderCorrection.files.find(entry=>entry.path===baseline.path)??baseline;
+  const expected=manifest.meActionIconCorrection.files.find(entry=>entry.path===baseline.path)??manifest.meHeaderCorrection.files.find(entry=>entry.path===baseline.path)??baseline;
   const source=fs.readFileSync(path.join(root,expected.path),'utf8');
   assert.deepEqual(expected.fontSizes,baseline.fontSizes);
   assert.equal(fingerprint(source.replace(/(fontWeight:\s*')\d{3}'/g,"$1WEIGHT'")),expected.nonWeightFingerprint,expected.path+' non-weight changes');
@@ -259,8 +259,41 @@ test('Founder-approved Me typography and Followed Shops glyph preserve all font 
  const savings=manifest.meTypographyCorrection.files.find(entry=>entry.path==='src/components/me/MeSavingsCard.tsx');
  assert.equal(gitBlob(savings.path),savings.before,'Savings card must exactly match pre-typography source');
  const quickLinks=fs.readFileSync(path.join(root,'src/components/me/MeQuickLinksRow.tsx'),'utf8');
- assert.match(quickLinks,/function FollowedShopIcon/);assert.match(quickLinks,/strokeWidth=\{1\.35\}/);
- assert.match(quickLinks,/icon: 'followed-shop' as const, label: 'Followed Shops', onPress: onPressFollowedShops/);
- assert.match(quickLinks,/<FollowedShopIcon size=\{22\} color="#25232A"\/>/);
+ assert.match(quickLinks,/icon: 'followed-shops' as const, label: 'Followed Shops', onPress: onPressFollowedShops/);
+ assert.match(quickLinks,/<MeActionIcon name=\{item.icon\} size=\{22\} color="#25232A"\/>/);
  assert.match(quickLinks,/fontSize:10\.5,lineHeight:13,color:'#1C1C1C',fontWeight:'400'/);
+});
+
+
+test('Founder-approved Me action icons use one thin outline renderer, preserve both row layouts and dispatch original callbacks',()=>{
+ const dir='src/components/me/',read=name=>fs.readFileSync(path.join(root,dir+name+'.tsx'),'utf8');
+ const compile=src=>ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText;
+ const dep={'react':react,'react-native':native,'react-native-svg':{__esModule:true,default:'Svg',Path:'Path',Circle:'Circle'},'@expo/vector-icons':{Ionicons:'Ionicons'}};
+ const loadRow=name=>{const mod={exports:{}};new Function('require','module','exports',compile(read(name)))(request=>{assert.ok(request in dep,request);return dep[request];},mod,mod.exports);return mod.exports;};
+ dep['./MeActionIcon']=loadRow('MeActionIcon');
+ const glyph=dep['./MeActionIcon'].MeActionIcon;
+ const specs=[
+  ['MeQuickLinksRow',[['Express','express','onPressExpress'],['Favorites','favorites','onPressFavorites'],['Followed Shops','followed-shops','onPressFollowedShops'],['History','history','onPressBrowsingHistory']]],
+  ['MeOrdersCard',[['To Pay','to-pay','onPressToPay'],['To Ship','to-ship','onPressToShip'],['To Receive','to-receive','onPressToReceive'],['To Review','to-review','onPressToReview'],['Refund / Support','refund-support','onPressRefund']]]
+ ];
+ const paths=new Set();
+ for(const [component,items] of specs){
+  const calls=[],props=Object.fromEntries(items.map(([,name,callback])=>[callback,()=>calls.push(name)]));
+  const view=loadRow(component).default(props),buttons=nodes(view).filter(n=>n.type==='Pressable'&&nodes(n).some(child=>child.type===glyph));
+  assert.equal(buttons.length,items.length);
+  buttons.forEach((button,index)=>{
+   const [label,name]=items[index],icon=nodes(button).find(n=>n.type===glyph),text=nodes(button).find(n=>n.type==='Text');
+   assert.ok(text.children.includes(label));assert.equal(icon.props.name,name);assert.equal(icon.props.size,22);assert.equal(icon.props.color,'#25232A');
+   button.props.onPress();
+   const svg=glyph(icon.props);assert.equal(svg.type,'Svg');assert.equal(svg.props.width,22);assert.equal(svg.props.height,22);assert.equal(svg.props.viewBox,'0 0 24 24');assert.equal(svg.props.strokeWidth,1.25);assert.equal(svg.props.fill,'none');assert.equal(svg.props.stroke,'#25232A');assert.equal(svg.props.strokeLinecap,'round');assert.equal(svg.props.strokeLinejoin,'round');
+   const geometry=nodes(svg).filter(n=>n.type==='Path'||n.type==='Circle');assert.ok(geometry.length);assert.ok(geometry.every(n=>n.props.fill===undefined||n.props.fill==='none'));
+   paths.add(JSON.stringify(geometry.map(n=>n.props)));
+  });
+  assert.deepEqual(calls,items.map(([,name])=>name));
+  const record=manifest.meActionIconCorrection.files.find(x=>x.path===dir+component+'.tsx');
+  const style=read(component).split('const styles=')[1];
+  const fingerprint=source=>{let h=0xcbf29ce484222325n;for(let i=0;i<source.length;i++){h^=BigInt(source.charCodeAt(i));h=BigInt.asUintN(64,h*0x100000001b3n);}return h.toString(16).padStart(16,'0');};
+  assert.equal(fingerprint(style),record.originalStyleFingerprint);assert.equal(gitBlob(record.path),record.after);
+ }
+ assert.equal(paths.size,9,'Each action has a distinct outline glyph');
 });

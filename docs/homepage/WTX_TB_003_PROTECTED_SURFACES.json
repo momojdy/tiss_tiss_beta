@@ -1,7 +1,7 @@
 {
   "package": "WTX-TB-003",
   "baselineCommit": "e5273c255a37553fbbe88ac2dcd830eb25dd7982",
-  "rule": "Previously approved files are pinned byte-for-byte except explicitly authorized integrations. Founder correction 2026-12-11 permits Home dock navigation and scroll reset, retaining original appearance and saved offsets for other channels. Founder correction also permits cart drag surface, caption overflow control and promotion of the existing Top component; no other styling changes. The screenshot-led Favs comment sheet and empty state are explicitly authorized; comment interactions remain local to the preview. Founder-authorized 2026-12-11 dock consistency correction: share the approved Home renderer with Cart and Me; keep Me content and other designs unchanged. The Home/Me host retains its scoped preview model across these dock destinations, shares the existing unread indicator subscription and mounts only the active body; production release gates are unchanged. Founder-approved Me typography correction changes numeric font weights only, retaining all sizes and existing design. Founder screenshot correction restores the original Me profile/savings typography and authorizes only the Followed Shops glyph replacement outside that selection.",
+  "rule": "Previously approved files are pinned byte-for-byte except explicitly authorized integrations. Founder correction 2026-12-11 permits Home dock navigation and scroll reset, retaining original appearance and saved offsets for other channels. Founder correction also permits cart drag surface, caption overflow control and promotion of the existing Top component; no other styling changes. The screenshot-led Favs comment sheet and empty state are explicitly authorized; comment interactions remain local to the preview. Founder-authorized 2026-12-11 dock consistency correction: share the approved Home renderer with Cart and Me; keep Me content and other designs unchanged. The Home/Me host retains its scoped preview model across these dock destinations, shares the existing unread indicator subscription and mounts only the active body; production release gates are unchanged. Founder-approved Me typography correction changes numeric font weights only, retaining all sizes and existing design. Founder screenshot correction restores the original Me profile/savings typography and authorizes only the Followed Shops glyph replacement outside that selection. Founder-authorized Me action icon correction replaces only the nine quick-link/order glyphs with a single thin outline renderer, retaining all prior typography and row layout.",
   "authorizedIntegration": [
     {
       "path": "src/screens/Main/home/discovery/useHomeDesignPreview.ts",
@@ -160,10 +160,11 @@
     "App.tsx": "4f2f59537bd7150d25e090986c47205e4365bf81",
     "src/components/me/MeSavingsCard.tsx": "dee4739202b2616caa82141e33421c7fc30a1eef",
     "src/components/me/MePromoBanner.tsx": "08a11e1ecc81ec30316c7377a2687f8107b80d92",
-    "src/components/me/MeQuickLinksRow.tsx": "63a9c47018d21619cc7a78efe47416ad75bd1774",
-    "src/components/me/MeOrdersCard.tsx": "2caeb420ce3d57f8e37730547bc9b2a74b92b44e",
+    "src/components/me/MeQuickLinksRow.tsx": "7ab3711ab22c12b6b1012ab53cca538fab5d13c8",
+    "src/components/me/MeOrdersCard.tsx": "395888d2fe6772259f6280442d42390d83e5fe00",
     "src/components/me/MeServicesRow.tsx": "54691e5f48aeaf7aa5c021ee9acbfcb96acc4ada",
-    "src/components/me/MeCouponCenter.tsx": "2345fc7188d022543b5307bdda333eb0d4f75530"
+    "src/components/me/MeCouponCenter.tsx": "2345fc7188d022543b5307bdda333eb0d4f75530",
+    "src/components/me/MeActionIcon.tsx": "fa6f9c82fdd9f0af8aa1300cfda473e7029981fc"
   },
   "founderCorrection": {
     "date": "2026-12-11",
@@ -469,6 +470,50 @@
         "weights": [
           "400"
         ]
+      }
+    ]
+  },
+  "meActionIconCorrection": {
+    "date": "2026-12-11",
+    "baseCommit": "c78cecdc792081066922ee3b1488e26eb775473b",
+    "decision": "Replace all nine Me action glyphs with the approved thin 1.25 stroke set; preserve 22px size, color, labels, actions and all styles.",
+    "files": [
+      {
+        "path": "src/components/me/MeQuickLinksRow.tsx",
+        "before": "63a9c47018d21619cc7a78efe47416ad75bd1774",
+        "after": "7ab3711ab22c12b6b1012ab53cca538fab5d13c8",
+        "nonWeightFingerprint": "2ecfac702565232a",
+        "fontSizes": [
+          "10.5"
+        ],
+        "weights": [
+          "400"
+        ],
+        "originalStyleFingerprint": "4ad1d1be3ee621d4"
+      },
+      {
+        "path": "src/components/me/MeOrdersCard.tsx",
+        "before": "2caeb420ce3d57f8e37730547bc9b2a74b92b44e",
+        "after": "395888d2fe6772259f6280442d42390d83e5fe00",
+        "nonWeightFingerprint": "df1e62586f234321",
+        "fontSizes": [
+          "15",
+          "11",
+          "10"
+        ],
+        "weights": [
+          "500",
+          "400"
+        ],
+        "originalStyleFingerprint": "1b054631f7a109ad"
+      },
+      {
+        "path": "src/components/me/MeActionIcon.tsx",
+        "before": null,
+        "after": "fa6f9c82fdd9f0af8aa1300cfda473e7029981fc",
+        "nonWeightFingerprint": "50c316b363c2436c",
+        "fontSizes": [],
+        "weights": []
       }
     ]
   }
