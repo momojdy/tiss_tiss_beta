@@ -201,3 +201,23 @@ test('Founder correction: lifted cart has solid backing and dock finish; caption
  const post=read('src/screens/Main/home/discovery/PreviewFollowingPost.tsx');assert.doesNotMatch(post,/caption.length>78/);assert.match(post,/captionOverflow\?/);assert.match(post,/Read more/);
  assert.match(read('src/shared/ui/ReturnToTopButton.tsx'),/width:42,height:44,borderRadius:9/);
 });
+
+
+test('Founder correction: sample comment count, empty state, replies and likes are scoped to the publication',()=>{
+ const populated=m.FOLLOWING_POSTS.find(row=>row.comments>0),rows=m.followingCommentRows(populated);
+ assert.equal(rows.length,populated.comments);assert.equal(rows[0].text,populated.comment);assert.ok(rows[0].photo);assert.ok(rows[0].purchased);
+ assert.deepEqual(m.followingCommentRows(first),[]);
+ let state=initial();state=m.addFollowingComment(state,first.id,'Nice!');state=m.addFollowingComment(state,first.id,'Reply','local-0');
+ assert.deepEqual(state.comments[first.id],['Nice!','Reply']);
+ assert.equal(m.followingCommentRows(first,state.comments[first.id],state.commentReplies[first.id])[1].replyTo,'You');
+ state=m.toggleFollowingCommentLike(state,first.id,'local-0');assert.deepEqual(state.commentLikes[first.id],['local-0']);
+ assert.equal(m.toggleFollowingCommentLike(state,populated.id,'local-0'),state);
+ state=m.toggleFollowingCommentLike(state,first.id,'local-0');assert.deepEqual(state.commentLikes[first.id],[]);
+ slots=[];cursor=0;
+ const empty=actions.PreviewFollowingComments({post:first,comments:[],onAdd:()=>{},onClose:()=>{},reducedMotion:true});
+ assert.equal(empty.props.title,'Comments (0)');assert.ok(byId(empty,'following-comments-empty'));assert.ok(byId(empty,'following-comment-input'));assert.equal(byId(empty,'following-comment-send'),undefined);
+ slots=[];cursor=0;
+ const calls=[],ready=actions.PreviewFollowingComments({post:populated,comments:[],likedIds:['sample-0'],onLike:id=>calls.push(id),onAdd:()=>{},onClose:()=>{},reducedMotion:true});
+ assert.equal(ready.props.title,'Comments ('+populated.comments+')');assert.ok(byId(ready,'following-comment-row-sample-0'));assert.equal(byId(ready,'following-comment-like-sample-0').props.accessibilityState.selected,true);
+ byId(ready,'following-comment-like-sample-0').props.onPress();assert.deepEqual(calls,['sample-0']);
+});

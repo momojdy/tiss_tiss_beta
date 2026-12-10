@@ -48,10 +48,10 @@ export const FOLLOWING_POSTS:readonly FollowingPost[]=[
 export type FollowingFeedback = 'seen'|'quality'|'author'|'collection';
 export type FollowingSession = {
   creators:string[]; special:string[]; hiddenPosts:string[]; hiddenAuthors:string[]; hiddenCollections:string[];
-  liked:string[]; comments:Record<string,string[]>; visited:string[];
+  liked:string[]; comments:Record<string,string[]>; commentLikes:Record<string,string[]>; commentReplies:Record<string,Record<string,string>>; visited:string[];
 };
 export function createFollowingSession():FollowingSession{
-  return {creators:[],special:[],hiddenPosts:[],hiddenAuthors:[],hiddenCollections:[],liked:[],comments:{},visited:[]};
+  return {creators:[],special:[],hiddenPosts:[],hiddenAuthors:[],hiddenCollections:[],liked:[],comments:{},commentLikes:{},commentReplies:{},visited:[]};
 }
 const toggle=(list:string[],id:string)=>list.includes(id)?list.filter(x=>x!==id):[...list,id];
 const add=(list:string[],id:string)=>list.includes(id)?list:[...list,id];
@@ -72,9 +72,35 @@ export function applyFollowingFeedback(state:FollowingSession,post:FollowingPost
   return {...state,hiddenPosts:add(state.hiddenPosts,post.id)};
 }
 export function likeFollowingPost(state:FollowingSession,id:string):FollowingSession{return {...state,liked:toggle(state.liked,id)};}
-export function addFollowingComment(state:FollowingSession,id:string,value:string):FollowingSession{
+export function addFollowingComment(state:FollowingSession,id:string,value:string,replyTo?:string):FollowingSession{
   const text=value.trim().slice(0,200);if(!text)return state;
-  return {...state,comments:{...state.comments,[id]:[...(state.comments[id]??[]),text]}};
+  const existing=state.comments[id]??[],post=FOLLOWING_POSTS.find(row=>row.id===id);
+  const validReply=replyTo&&post&&followingCommentRows(post,existing,state.commentReplies[id]).some(row=>row.id===replyTo);
+  return {...state,comments:{...state.comments,[id]:[...existing,text]},commentReplies:validReply?{...state.commentReplies,[id]:{...state.commentReplies[id],['local-'+existing.length]:replyTo}}:state.commentReplies};
+}
+export function toggleFollowingCommentLike(state:FollowingSession,postId:string,commentId:string):FollowingSession{
+  const post=FOLLOWING_POSTS.find(row=>row.id===postId);
+  if(!post||!followingCommentRows(post,state.comments[postId]??[],state.commentReplies[postId]).some(row=>row.id===commentId))return state;
+  return {...state,commentLikes:{...state.commentLikes,[postId]:toggle(state.commentLikes[postId]??[],commentId)}};
+}
+export type FollowingCommentRow=Readonly<{
+  id:string;author:string;text:string;date:string;purchased:boolean;variant?:string;
+  photo?:{productId:string;imageIndex:number};replyTo?:string;local?:boolean;
+}>;
+const sampleCommentCopy=['The details look lovely.','I like the color shown here.','Could you show another angle?','This is a useful little find.','The finish looks nice.','Thanks for sharing this.','Would love to see more options.','The photos are helpful.','Adding this to my ideas.'];
+/** Local illustrative rows, not real customer reviews, purchases or uploads. */
+export function followingCommentRows(post:FollowingPost,comments:readonly string[]=[],replyTargets:Readonly<Record<string,string>>={}):FollowingCommentRow[]{
+  const product=followingProducts(post)[0];
+  const rows:FollowingCommentRow[]=Array.from({length:post.comments},(_,index)=>{
+    const purchased=index%3!==2,variant=purchased?product?.options.map(option=>option.values[0]).filter(Boolean).join(' · '):undefined;
+    return {id:'sample-'+index,author:index===0?'Anonymous buyer':'Sample buyer '+String(index+1).padStart(2,'0'),text:index===0&&post.comment?post.comment:sampleCommentCopy[index%sampleCommentCopy.length],date:index<3?'Dec 8':'Dec 7',purchased,variant,
+      photo:index===0&&purchased&&product?.images.length?{productId:product.id,imageIndex:0}:undefined};
+  });
+  comments.forEach((text,index)=>{
+    const id='local-'+index,parent=rows.find(row=>row.id===replyTargets[id]);
+    rows.push({id,author:'You',text,date:'Just now',purchased:false,local:true,replyTo:parent?.author});
+  });
+  return rows;
 }
 export function followingProducts(post:FollowingPost):PreviewProduct[]{
   return post.productIds.map(getPreviewProduct).filter((p):p is PreviewProduct=>!!p);

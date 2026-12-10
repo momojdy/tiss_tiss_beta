@@ -1,21 +1,21 @@
-import React,{useState,type ReactNode} from 'react';
+import React,{useRef,useState,type ReactNode} from 'react';
 import {KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {colors} from './PreviewPrimitives';
+import {colors,PreviewImage} from './PreviewPrimitives';
 import {FollowingAvatar,FollowingIcon} from './PreviewFollowingPost';
-import type {FollowingFeedback,FollowingPost} from './previewFollowingModel';
+import {followingCommentRows,followingProducts,type FollowingFeedback,type FollowingPost} from './previewFollowingModel';
 import type {PreviewProduct} from './previewTypes';
 import {F_INTER} from '../homeConstants';
 
 /** Contextual publication menu, NOT the global Wantiss feature Quick Menu.
  * F0870 / F1255: creator and merchant variants, with no mutation on dismissal. */
-export function FollowingPanel({title,children,onClose,reducedMotion=false,testID}:{title:string;children:ReactNode;onClose:()=>void;reducedMotion?:boolean;testID:string}){
+export function FollowingPanel({title,children,onClose,reducedMotion=false,testID,commentsLayout=false}:{title:string;children:ReactNode;onClose:()=>void;reducedMotion?:boolean;testID:string;commentsLayout?:boolean}){
  const insets=useSafeAreaInsets();
  return <Modal visible transparent animationType={reducedMotion?'none':'slide'} statusBarTranslucent onRequestClose={onClose}>
   <KeyboardAvoidingView style={s.layer} behavior={Platform.OS==='ios'?'padding':undefined}>
    <Pressable accessibilityRole="button" accessibilityLabel="Dismiss sheet" onPress={onClose} style={s.backdrop}/>
-   <View testID={testID} accessibilityViewIsModal style={[s.sheet,{paddingBottom:Math.max(18,insets.bottom+8)}]}>
-    <View style={s.heading}><View style={{width:36}}/><Text accessibilityRole="header" style={s.headingText}>{title}</Text><Pressable accessibilityRole="button" accessibilityLabel="Close" testID={testID+'-close'} onPress={onClose} style={s.close}><FollowingIcon name="close" color={colors.ink} size={20}/></Pressable></View>
+   <View testID={testID} accessibilityViewIsModal style={[s.sheet,commentsLayout&&s.commentsSheet,{paddingBottom:Math.max(commentsLayout?8:18,insets.bottom+8)}]}>
+    <View style={[s.heading,commentsLayout&&s.commentsHeading]}><View style={{width:36}}/><Text accessibilityRole="header" style={[s.headingText,commentsLayout&&s.commentsHeadingText]}>{title}</Text><Pressable accessibilityRole="button" accessibilityLabel="Close" testID={testID+'-close'} onPress={onClose} style={[s.close,commentsLayout&&s.commentsClose]}><FollowingIcon name="close" color={colors.ink} size={commentsLayout?24:20}/></Pressable></View>
     {children}
    </View>
   </KeyboardAvoidingView>
@@ -33,16 +33,42 @@ export function PreviewFollowingActionsSheet({post,following,special,onClose,onS
   </ScrollView>
  </FollowingPanel>;
 }
-export function PreviewFollowingComments({post,comments,onAdd,onClose,reducedMotion}:{post:FollowingPost;comments:readonly string[];onAdd:(value:string)=>void;onClose:()=>void;reducedMotion:boolean}){
- const [draft,setDraft]=useState('');
- return <FollowingPanel title="Comments" onClose={onClose} reducedMotion={reducedMotion} testID="following-comment-sheet">
-  <ScrollView style={{maxHeight:300,minHeight:100}} contentContainerStyle={{padding:16,gap:13}} keyboardShouldPersistTaps="handled">
-   <Text style={s.hint}>Sample publication · {post.comments+comments.length} illustrative comments. No message is sent.</Text>
-   {post.comment?<View style={s.comment}><Text style={s.hint}>Sample buyer</Text><Text style={s.actionText}>{post.comment}</Text></View>:null}
-   {comments.map((value,index)=><View key={index} style={s.comment}><Text style={s.hint}>You · Preview</Text><Text style={s.actionText}>{value}</Text></View>)}
-   {!post.comment&&!comments.length?<Text style={[s.hint,{textAlign:'center',padding:20}]}>No sample comments yet</Text>:null}
+function CommentAvatar({author,index=0,size=37}:{author:string;index?:number;size?:number}){
+ const anonymous=author==='Anonymous buyer',initials=anonymous?'?':author==='You'?'Y':author.replace('Sample buyer ','');
+ return <View accessible={false} style={[s.commentAvatar,{width:size,height:size,borderRadius:size/2,backgroundColor:anonymous?colors.soft:index%2===0?colors.blush:colors.cream}]}>
+  <Text style={[s.avatarInitials,{color:anonymous?colors.muted:colors.accent}]}>{initials}</Text>
+ </View>;
+}
+export function PreviewFollowingComments({post,comments,likedIds=[],replyTargets={},onAdd,onLike,onClose,reducedMotion}:{post:FollowingPost;comments:readonly string[];likedIds?:readonly string[];replyTargets?:Readonly<Record<string,string>>;onAdd:(value:string,replyTo?:string)=>void;onLike?:(id:string)=>void;onClose:()=>void;reducedMotion:boolean}){
+ const [draft,setDraft]=useState(''),[reply,setReply]=useState<{id:string;author:string}|null>(null),[expandedPhoto,setExpandedPhoto]=useState<string|null>(null);
+ const input=useRef<TextInput>(null),list=useRef<ScrollView>(null),scrollAfterSend=useRef(false);
+ const rows=followingCommentRows(post,comments,replyTargets),products=followingProducts(post);
+ const send=()=>{if(!draft.trim())return;scrollAfterSend.current=true;onAdd(draft,reply?.id);setDraft('');setReply(null);};
+ return <FollowingPanel title={'Comments ('+rows.length+')'} onClose={onClose} reducedMotion={reducedMotion} commentsLayout testID="following-comment-sheet">
+  <ScrollView ref={list} testID="following-comment-list" style={s.commentList} contentContainerStyle={[s.commentContent,!rows.length&&s.commentContentEmpty]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} onContentSizeChange={()=>{if(scrollAfterSend.current){scrollAfterSend.current=false;list.current?.scrollToEnd({animated:!reducedMotion});}}}>
+   {!rows.length?<View testID="following-comments-empty" style={s.emptyComments}>
+    <View style={s.emptyIcon}><FollowingIcon name="comment" color={colors.lavender} size={31}/></View>
+    <Text style={s.emptyTitle}>No comments yet</Text><Text style={s.emptyCopy}>Be the first to share your thoughts.</Text>
+   </View>:rows.map((row,index)=>{
+    const product=row.photo?products.find(item=>item.id===row.photo?.productId):undefined,photo=product&&row.photo?product.images[row.photo.imageIndex]:undefined;
+    const liked=likedIds.includes(row.id),large=expandedPhoto===row.id;
+    return <View key={row.id} testID={'following-comment-row-'+row.id} style={s.commentRow}>
+     <CommentAvatar author={row.author} index={index}/>
+     <View style={s.commentBody}>
+      <View style={s.commentIdentity}><Text numberOfLines={1} style={s.commentAuthor}>{row.author}</Text>{row.purchased?<View style={s.purchaseTag}><Text numberOfLines={1} style={s.purchaseText}>Sample purchase{row.variant?' · '+row.variant:''}</Text></View>:null}</View>
+      <Text style={s.commentMessage}>{photo?<Text style={s.commentReference}>@Photo 1 </Text>:null}{row.replyTo?<Text style={s.commentReference}>@{row.replyTo} </Text>:null}{row.text}</Text>
+      {photo?<Pressable accessibilityRole="button" accessibilityLabel={large?'Reduce sample photo':'Enlarge sample photo'} accessibilityState={{expanded:large}} onPress={()=>setExpandedPhoto(large?null:row.id)} style={[s.commentPhoto,large&&s.commentPhotoLarge]}><PreviewImage source={photo} style={{width:'100%',height:'100%'}}/></Pressable>:null}
+      <View style={s.commentMetaRow}><Text style={s.commentMeta}>{row.date}</Text><Pressable testID={'following-comment-reply-'+row.id} accessibilityRole="button" accessibilityLabel={'Reply to '+row.author} onPress={()=>{setReply({id:row.id,author:row.author});input.current?.focus();}} style={s.replyButton}><Text style={[s.commentMeta,{color:colors.muted}]}>Reply</Text></Pressable><View style={{flex:1}}/><Pressable testID={'following-comment-like-'+row.id} accessibilityRole="button" accessibilityLabel={liked?'Unlike comment':'Like comment'} accessibilityState={{selected:liked}} onPress={()=>onLike?.(row.id)} style={s.commentLike}><FollowingIcon name="heart" size={22} color={liked?colors.accent:'#A9A4A9'} filled={liked}/></Pressable></View>
+     </View>
+    </View>;
+   })}
   </ScrollView>
-  <View style={s.composer}><TextInput accessibilityLabel="Write a sample comment" testID="following-comment-input" value={draft} onChangeText={setDraft} placeholder="Write a comment" placeholderTextColor={colors.muted} style={s.input} maxLength={200}/><Pressable testID="following-comment-send" accessibilityRole="button" disabled={!draft.trim()} accessibilityState={{disabled:!draft.trim()}} onPress={()=>{onAdd(draft);setDraft('');}} style={[s.send,!draft.trim()&&{opacity:.35}]}><Text style={s.sendText}>Send</Text></Pressable></View>
+  <View style={s.commentComposer}>
+   {reply?<View style={s.replyContext}><Text numberOfLines={1} style={s.commentMeta}>Replying to {reply.author}</Text><Pressable accessibilityRole="button" accessibilityLabel="Cancel reply" onPress={()=>setReply(null)} style={{padding:5}}><FollowingIcon name="close" size={15}/></Pressable></View>:null}
+   <View style={s.composerRow}><CommentAvatar author="You" size={32}/><TextInput ref={input} accessibilityLabel="Write a sample comment" testID="following-comment-input" value={draft} onChangeText={setDraft} placeholder={reply?'Write a reply…':'Share your thoughts…'} placeholderTextColor="#A29CA2" style={s.commentInput} maxLength={200} returnKeyType="send" onSubmitEditing={send}/>
+    {draft.trim()?<Pressable testID="following-comment-send" accessibilityRole="button" accessibilityLabel="Send sample comment" onPress={send} style={s.commentSend}><Text style={s.commentSendText}>Send</Text></Pressable>:null}
+   </View>
+  </View>
  </FollowingPanel>;
 }
 export function PreviewFollowingCategories({categories,selected,onSelect,onClose,reducedMotion}:{categories:readonly string[];selected:string;onSelect:(value:string)=>void;onClose:()=>void;reducedMotion:boolean}){
@@ -76,10 +102,38 @@ const s=StyleSheet.create({
  reason:{width:'48.6%',minHeight:36,alignItems:'center',justifyContent:'center',backgroundColor:'#F5F2F5',padding:8,borderRadius:5},
  reasonText:{fontFamily:F_INTER,fontSize:12,fontWeight:'400',color:colors.ink,textAlign:'center'},
  hint:{fontFamily:F_INTER,fontSize:11,lineHeight:16,color:colors.muted,fontWeight:'400'},
- comment:{borderBottomWidth:.5,borderColor:colors.line,paddingBottom:10,gap:4},
- composer:{flexDirection:'row',alignItems:'center',paddingHorizontal:12,paddingTop:8,gap:8,borderTopWidth:.5,borderColor:colors.line},
- input:{flex:1,minHeight:42,borderRadius:8,borderWidth:.5,borderColor:colors.line,paddingHorizontal:10,fontFamily:F_INTER,color:colors.ink,fontSize:13},
- send:{paddingHorizontal:16,minHeight:42,justifyContent:'center',backgroundColor:colors.accent,borderRadius:8},
- sendText:{fontFamily:F_INTER,color:'#fff',fontSize:12,fontWeight:'400'},
+ commentsSheet:{height:'68%',maxHeight:'90%',borderTopLeftRadius:11,borderTopRightRadius:11},
+ commentsHeading:{minHeight:52,borderBottomWidth:.5,borderBottomColor:colors.line,paddingHorizontal:16},
+ commentsHeadingText:{fontWeight:'400',fontSize:17},
+ commentsClose:{backgroundColor:'transparent'},
+ commentList:{flex:1,minHeight:0},
+ commentContent:{paddingHorizontal:19,paddingTop:17,paddingBottom:12,gap:16},
+ commentContentEmpty:{flexGrow:1,justifyContent:'center'},
+ emptyComments:{alignItems:'center',gap:8,padding:24},
+ emptyIcon:{width:58,height:58,borderRadius:29,alignItems:'center',justifyContent:'center',backgroundColor:colors.soft,marginBottom:3},
+ emptyTitle:{fontFamily:F_INTER,fontSize:15,color:colors.ink,fontWeight:'400'},
+ emptyCopy:{fontFamily:F_INTER,fontSize:12,color:colors.muted,textAlign:'center',lineHeight:18},
+ commentRow:{flexDirection:'row',gap:9,alignItems:'flex-start'},
+ commentAvatar:{alignItems:'center',justifyContent:'center',overflow:'hidden',borderWidth:.5,borderColor:colors.line},
+ avatarInitials:{fontFamily:F_INTER,fontSize:11,fontWeight:'400'},
+ commentBody:{flex:1,minWidth:0,gap:7},
+ commentIdentity:{flexDirection:'row',alignItems:'center',gap:5,minWidth:0},
+ commentAuthor:{fontFamily:F_INTER,fontSize:12.5,color:'#999399',maxWidth:'45%',flexShrink:1,fontWeight:'400'},
+ purchaseTag:{flexShrink:1,minWidth:0,backgroundColor:colors.soft,borderRadius:3,paddingHorizontal:4,paddingVertical:1},
+ purchaseText:{fontFamily:F_INTER,fontSize:10,color:colors.muted,fontWeight:'400'},
+ commentMessage:{fontFamily:F_INTER,fontSize:14.5,lineHeight:21,color:colors.ink,fontWeight:'400'},
+ commentReference:{color:colors.accent},
+ commentPhoto:{width:104,height:104,borderRadius:7,overflow:'hidden',alignSelf:'flex-start'},
+ commentPhotoLarge:{width:'100%',height:210},
+ commentMetaRow:{flexDirection:'row',alignItems:'center',gap:11,minHeight:29},
+ commentMeta:{fontFamily:F_INTER,fontSize:11.5,color:'#918A94',fontWeight:'400'},
+ replyButton:{minHeight:36,justifyContent:'center',paddingHorizontal:3},
+ commentLike:{minWidth:36,minHeight:36,alignItems:'center',justifyContent:'center'},
+ commentComposer:{paddingHorizontal:15,paddingTop:8,borderTopWidth:.5,borderTopColor:colors.line,backgroundColor:colors.surface},
+ composerRow:{flexDirection:'row',alignItems:'center',gap:8},
+ replyContext:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingLeft:40},
+ commentInput:{flex:1,minHeight:39,borderRadius:20,backgroundColor:'#F6F4F6',paddingHorizontal:14,paddingVertical:8,fontFamily:F_INTER,color:colors.ink,fontSize:13,fontWeight:'400'},
+ commentSend:{minHeight:39,paddingHorizontal:8,justifyContent:'center'},
+ commentSendText:{fontFamily:F_INTER,fontSize:13,color:colors.accent,fontWeight:'400'},
  shopRow:{flexDirection:'row',alignItems:'center',borderBottomWidth:.5,borderColor:colors.line,gap:5},
 });

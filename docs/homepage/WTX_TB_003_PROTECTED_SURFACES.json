@@ -1,7 +1,7 @@
 {
   "package": "WTX-TB-003",
   "baselineCommit": "e5273c255a37553fbbe88ac2dcd830eb25dd7982",
-  "rule": "Previously approved files are pinned byte-for-byte except explicitly authorized integrations. Founder correction 2026-12-11 permits Home dock navigation and scroll reset, retaining original appearance and saved offsets for other channels. Founder correction also permits cart drag surface, caption overflow control and promotion of the existing Top component; no other styling changes.",
+  "rule": "Previously approved files are pinned byte-for-byte except explicitly authorized integrations. Founder correction 2026-12-11 permits Home dock navigation and scroll reset, retaining original appearance and saved offsets for other channels. Founder correction also permits cart drag surface, caption overflow control and promotion of the existing Top component; no other styling changes. The screenshot-led Favs comment sheet and empty state are explicitly authorized; comment interactions remain local to the preview.",
   "authorizedIntegration": [
     {
       "path": "src/screens/Main/home/discovery/useHomeDesignPreview.ts",
@@ -146,12 +146,15 @@
     "src/screens/Main/home/discovery/PreviewCartDrag.tsx": "1ff81332dbd740bfd5ff9a5b145ed0aaaab827e5",
     "src/screens/Main/home/discovery/PreviewReturnTopButton.tsx": "35cafadcf314825f0af677efe22e2fb1bfdd8b23",
     "src/shared/ui/ReturnToTopButton.tsx": "fa7d26ee7868411eb032142b3232e4a1df530cb2",
-    "src/screens/Main/home/discovery/PreviewFollowingPost.tsx": "fe7982061649075597744f7cf4680df6272e57a2"
+    "src/screens/Main/home/discovery/PreviewFollowingPost.tsx": "fe7982061649075597744f7cf4680df6272e57a2",
+    "src/screens/Main/home/discovery/previewFollowingModel.ts": "ed64ade303a9b778486a82ac6a4775338efe86f7",
+    "src/screens/Main/home/discovery/PreviewFollowingFeed.tsx": "3bfc0ceb82c614b3a9389fbf7236d29861dab584",
+    "src/screens/Main/home/discovery/PreviewFollowingActionsSheet.tsx": "88c695b6a2dbf7ca2383adcc8a5c5987326d9a45"
   },
   "founderCorrection": {
     "date": "2026-12-11",
     "baseCommit": "6b14304e4bcb64cc486b240b07d5b46839004b3f",
-    "decision": "Held cart dock-style opaque backing, actual caption overflow and shared Top",
+    "decision": "Held cart dock-style opaque backing, actual caption overflow and shared Top; screenshot-led comments, empty state and session-local reply/like behavior",
     "files": [
       {
         "path": "src/screens/Main/home/discovery/PreviewCartDrag.tsx",
@@ -177,6 +180,21 @@
         "path": "src/screens/Main/home/discovery/PreviewFollowingPost.tsx",
         "before": "afb00c32223310be7b04a8fb299b7e5d63fbb3de",
         "after": "fe7982061649075597744f7cf4680df6272e57a2"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/previewFollowingModel.ts",
+        "before": "f46df4abdfa9f7d472a5677844691a04ba9c4165",
+        "after": "ed64ade303a9b778486a82ac6a4775338efe86f7"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewFollowingFeed.tsx",
+        "before": "85f5b0aa38f17bcd7e40eb6bed9e5c969fd7f505",
+        "after": "3bfc0ceb82c614b3a9389fbf7236d29861dab584"
+      },
+      {
+        "path": "src/screens/Main/home/discovery/PreviewFollowingActionsSheet.tsx",
+        "before": "1a23e855362a09e1d8a71400d0598304449148ff",
+        "after": "88c695b6a2dbf7ca2383adcc8a5c5987326d9a45"
       }
     ]
   }
