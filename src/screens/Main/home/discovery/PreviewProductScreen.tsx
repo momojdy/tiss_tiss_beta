@@ -362,7 +362,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const openOptions = (intent: SelectionIntent) => {
     // WTX-TB-001: purchase routes own their drafts; leave the approved detail
     // layout, gallery and ordinary option-picker unchanged.
-    if (intent === 'buy') { setSheet(null); actions.onBuy(product.id, selectionRef.current); return; }
+    if (intent === 'buy') { setSheet(null); actions.onBuy(product.id, selectionRef.current, discount); return; }
     if (intent === 'add' && actions.onConfigureCart) {
       setSheet(null); actions.onConfigureCart(product.id, selectionRef.current); return;
     }
@@ -370,7 +370,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   };
   const confirmSelection = () => {
     setSheet(null);
-    if (selectionIntent === 'buy') actions.onBuy(product.id, selectionRef.current);
+    if (selectionIntent === 'buy') actions.onBuy(product.id, selectionRef.current, discount);
     else if (selectionIntent === 'add') {
       actions.onAddToCart(product.id, selectionRef.current);
       setNotice('Added to cart');
