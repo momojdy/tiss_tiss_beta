@@ -9,11 +9,15 @@ import { listingPhotoSignature,parseListingScan,readHomeListingLookup,type Listi
 import type { HomeSearchPage } from '../../../lib/homeSearch';
 import { useHome } from './HomeContentContext';
 import { MAGENTA } from './homeConstants';
+import {useMainAppearance} from '../../../shared/appearance/useAppearance';
+import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 
 type Props={mode:'scan'|'photo';marketId?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void};
 
 export function HomeSearchCapture({mode,marketId,offline,onClose,onOpen}:Props){
   const {copy}=useHome();
+  const {dark}=useMainAppearance();
+  const tint=dark?MAIN_DARK.accent:MAGENTA;
   const [permission,requestPermission]=useCameraPermissions();
   const [scanning,setScanning]=useState(false);
   const [busy,setBusy]=useState(false);
@@ -82,12 +86,12 @@ export function HomeSearchCapture({mode,marketId,offline,onClose,onOpen}:Props){
   });
 
   const button=(label:string,onPress:()=>void)=><Pressable accessibilityRole="button" disabled={busy||offline||!marketId}
-    onPress={onPress} style={{padding:12}}><Text style={{color:MAGENTA,fontWeight:'600'}}>{label}</Text></Pressable>;
+    onPress={onPress} style={{padding:12}}><Text style={{color:tint,fontWeight:'600'}}>{label}</Text></Pressable>;
   return <Modal visible animationType="slide" onRequestClose={onClose}>
-    <SafeAreaView style={{flex:1,backgroundColor:'#fff'}}>
-      <Pressable accessibilityRole="button" onPress={onClose} style={{padding:12}}><Text style={{color:MAGENTA}}>Back</Text></Pressable>
-      <Text accessibilityRole="header" style={{fontWeight:'600',fontSize:18,padding:12}}>{mode==='scan'?'Scan a listing code':'Search with a photo'}</Text>
-      {!marketId||offline?<Text style={{padding:12}}>{offline?'Reconnect to search.':'Choose a shopping country to search.'}</Text>:null}
+    <SafeAreaView style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>
+      <Pressable accessibilityRole="button" onPress={onClose} style={{padding:12}}><Text style={{color:tint}}>Back</Text></Pressable>
+      <Text accessibilityRole="header" style={{fontWeight:'600',fontSize:18,padding:12,color:dark?MAIN_DARK.ink:undefined}}>{mode==='scan'?'Scan a listing code':'Search with a photo'}</Text>
+      {!marketId||offline?<Text style={{padding:12,color:dark?MAIN_DARK.ink:undefined}}>{offline?'Reconnect to search.':'Choose a shopping country to search.'}</Text>:null}
       {mode==='scan'?button('Open scanner',()=>void run(async()=>{
         const grant=permission?.granted?permission:await requestPermission();
         if(!alive.current)return;
@@ -97,9 +101,9 @@ export function HomeSearchCapture({mode,marketId,offline,onClose,onOpen}:Props){
       {scanning&&permission?.granted?<CameraView style={{height:260,margin:12}} facing="back"
         barcodeScannerSettings={{barcodeTypes:['qr','ean13','ean8','upc_a','upc_e','code128','code39']}}
         onBarcodeScanned={scan}/>:null}
-      {busy?<ActivityIndicator color={MAGENTA}/>:null}
-      {notice?<Text accessibilityLiveRegion="polite" style={{padding:12,color:'#605567'}}>{notice}</Text>:null}
-      {found?<ScrollView style={{flex:1}}><GoodiesDiscoveryCards entries={found.page.entries} copy={copy}
+      {busy?<ActivityIndicator color={tint}/>:null}
+      {notice?<Text accessibilityLiveRegion="polite" style={{padding:12,color:dark?MAIN_DARK.muted:'#605567'}}>{notice}</Text>:null}
+      {found?<ScrollView style={{flex:1}}><GoodiesDiscoveryCards dark={dark} entries={found.page.entries} copy={copy}
         onOpen={onOpen?entry=>{
           if(performance.now()>=found.deadline)return;
           const intent=makeGoodiesIntent(entry,marketId!,found.page.contextRevision);

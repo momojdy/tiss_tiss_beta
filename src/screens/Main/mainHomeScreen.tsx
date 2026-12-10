@@ -83,13 +83,13 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const activeController=channel==='forYou'&&onGoodiesDiscoveryPress?goodies:channelController;
   const visual=selectHomeVisualState(activeController.resource,{marketStatus:loginMarket?.status,marketId,offline,presentationStatus:home.presentationStatus});
   const goodPage='page' in goodies.resource?goodies.resource.page:undefined;
-  const goodCards=channel==='forYou'&&goodPage&&canShowHomeResults(visual)&&(goodPage.entries.length||goodPage.hasMore)?<GoodiesDiscoveryCards entries={goodPage.entries} copy={home.copy} onOpen={goodies.open} onMore={goodies.loadMore} onRefresh={goodies.refresh} busy={goodies.retryBlocked}/>:undefined;
+  const goodCards=channel==='forYou'&&goodPage&&canShowHomeResults(visual)&&(goodPage.entries.length||goodPage.hasMore)?<GoodiesDiscoveryCards dark={dark} entries={goodPage.entries} copy={home.copy} onOpen={goodies.open} onMore={goodies.loadMore} onRefresh={goodies.refresh} busy={goodies.retryBlocked}/>:undefined;
   const stays=useStayzDiscovery({
     marketId, scope, enabled: channel==='forYou'&&!offline&&!preview.enabled&&!!onStayzDiscoveryPress,
     onOpen: onStayzDiscoveryPress,
   });
   const stayzCards=channel==='forYou'&&!offline&&(stays.page?.entries.length||stays.page?.next||stays.hasPrevious||stays.routeError)
-    ? <StayzDiscoveryCards results={stays} copy={home.copy}/> : undefined;
+    ? <StayzDiscoveryCards dark={dark} results={stays} copy={home.copy}/> : undefined;
   const onChannelPress=(id:HomeChannelId)=>setChannelSelection(previous=>selectHomeChannel(previous,scope,id,order));
   const [homeTopRequest,setHomeTopRequest]=useState(0);
   const onHomePress=()=>{
@@ -123,13 +123,13 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:105}} suspended={followingActive} topRequest={homeTopRequest}>
     <HomeCarouselStage
       carousel={<MainDragCarousel p={p} onDragActive={setScrollLocked} onCategoryPress={onCategoryPress}/>}
-      teaser={preview.enabled?<PreviewHomeTeaser p={p} onProduct={preview.openProduct} onStory={preview.story}/>:home.eligibility?.teaser?<TeaserRow p={p}/>:<HomeNeutralTeaser p={p} copy={home.copy}/>}
+      teaser={preview.enabled?<PreviewHomeTeaser p={p} onProduct={preview.openProduct} onStory={preview.story}/>:home.eligibility?.teaser?<TeaserRow p={p}/>:<HomeNeutralTeaser dark={dark} p={p} copy={home.copy}/>}
     />
     {preview.enabled?<PreviewHomeBanner onStory={preview.story} onCategory={preview.category}/>:home.eligibility?.banner?<View style={{marginHorizontal:6,marginTop:6}}>
     <MainPromoBanner/>
-    </View>:<HomeNeutralBanner copy={home.copy}/>}
+    </View>:<HomeNeutralBanner dark={dark} copy={home.copy}/>}
     {__DEV__?<HomePreviewModeBar model={preview}/>:null}
-    {preview.enabled?<DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>:<HomeFeed channel={channel} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} resource={activeController.resource} onRetryChannel={activeController.retry} onRefreshChannel={activeController.refresh} retryBlocked={activeController.retryBlocked} marketStatus={loginMarket?.status} offline={offline} presentationStatus={home.presentationStatus} onRetryPresentation={home.retryPresentation} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={visibleHomeChannels(order).some(row=>row.id==='forYou')?()=>onChannelPress('forYou'):undefined} additionalResults={stayzCards}>{goodCards}</HomeFeed>}
+    {preview.enabled?<DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>:<HomeFeed channel={channel} dark={dark} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} resource={activeController.resource} onRetryChannel={activeController.retry} onRefreshChannel={activeController.refresh} retryBlocked={activeController.retryBlocked} marketStatus={loginMarket?.status} offline={offline} presentationStatus={home.presentationStatus} onRetryPresentation={home.retryPresentation} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={visibleHomeChannels(order).some(row=>row.id==='forYou')?()=>onChannelPress('forYou'):undefined} additionalResults={stayzCards}>{goodCards}</HomeFeed>}
     </HomeChannelScrollView>
     {followingMounted?<View key={followingScope} testID="following-body-slot" pointerEvents={followingActive?'auto':'none'} accessibilityElementsHidden={!followingActive} importantForAccessibility={followingActive?'auto':'no-hide-descendants'} style={{flex:1,minHeight:0,display:followingActive?'flex':'none'}}>
       <PreviewFollowingFeed ref={followingRef} model={preview} active={followingActive} onDepthChange={setFollowingDeep} onExitPreview={preview.toggleEnabled}/>

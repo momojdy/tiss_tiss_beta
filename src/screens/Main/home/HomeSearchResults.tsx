@@ -10,6 +10,8 @@ import { makeGoodiesIntent,type GoodiesDiscoveryIntent } from '../../../lib/home
 import { readHomeSearch,type HomeSearchPage,type SearchKind } from '../../../lib/homeSearch';
 import { useHome } from './HomeContentContext';
 import { MAGENTA } from './homeConstants';
+import {useMainAppearance} from '../../../shared/appearance/useAppearance';
+import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 
 type Props={query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void};
 type Result={page:HomeSearchPage;until:number;key:string};
@@ -17,6 +19,8 @@ const modes=[['All',undefined],['Products','product'],['Merchants','merchant']] 
 
 export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,onOpenStayz}:Props){
   const {copy}=useHome();
+  const {dark}=useMainAppearance();
+  const tint=dark?MAIN_DARK.accent:MAGENTA;
   const [kind,setKind]=useState<SearchKind>();
   const [revision,setRevision]=useState(0);
   const [result,setResult]=useState<Result>();
@@ -83,33 +87,33 @@ export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,o
     state==='error'?'Search could not load. Try again.':state==='invalid'?'Try a shorter search.':
     state==='ready'&&!current?.page.entries.length&&!current?.page.hasMore?'No eligible results found.':'';
   return <Modal visible onRequestClose={onClose} animationType="slide">
-    <SafeAreaView style={{flex:1,backgroundColor:'#FFF'}}>
+    <SafeAreaView style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#FFF'}}>
       <View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:12,minHeight:48,gap:10}}>
         <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onClose} hitSlop={6}>
-          <MaterialCommunityIcons name="arrow-left" size={24} color={MAGENTA}/>
+          <MaterialCommunityIcons name="arrow-left" size={24} color={tint}/>
         </Pressable>
-        <Text accessibilityRole="header" numberOfLines={1} style={{flex:1,color:'#281A22',fontSize:17,fontWeight:'600'}}>{query}</Text>
+        <Text accessibilityRole="header" numberOfLines={1} style={{flex:1,color:dark?MAIN_DARK.ink:'#281A22',fontSize:17,fontWeight:'600'}}>{query}</Text>
       </View>
       <View style={{flexDirection:'row',gap:10,padding:12}}>
         {modes.map(([label,value])=><Pressable key={label} accessibilityRole="button"
           accessibilityState={{selected:kind===value}} onPress={()=>setKind(value)}
-          style={{borderColor:'#E4DDE1',borderWidth:1,borderRadius:12,padding:8}}>
-          <Text style={{color:kind===value?MAGENTA:'#281A22'}}>{label}</Text>
+          style={{borderColor:dark?MAIN_DARK.line:'#E4DDE1',borderWidth:1,borderRadius:12,padding:8}}>
+          <Text style={{color:kind===value?tint:(dark?MAIN_DARK.ink:'#281A22')}}>{label}</Text>
         </Pressable>)}
       </View>
       <ScrollView contentContainerStyle={{padding:12}}>
-        {state==='loading'&&marketId&&!offline?<ActivityIndicator color={MAGENTA}/>:null}
-        {message&&!showStays?<Text accessibilityLiveRegion="polite" style={{color:'#605567',padding:8}}>{message}</Text>:null}
-        {!offline&&active&&current?<GoodiesDiscoveryCards entries={current.page.entries} copy={copy} busy={paging}
+        {state==='loading'&&marketId&&!offline?<ActivityIndicator color={tint}/>:null}
+        {message&&!showStays?<Text accessibilityLiveRegion="polite" style={{color:dark?MAIN_DARK.muted:'#605567',padding:8}}>{message}</Text>:null}
+        {!offline&&active&&current?<GoodiesDiscoveryCards dark={dark} entries={current.page.entries} copy={copy} busy={paging}
           onMore={current.page.hasMore&&current.page.nextCursor?()=>load(current.page.nextCursor!):undefined}
           onOpen={onOpen?entry=>{
             if(performance.now()>=current.until)return;
             const intent=makeGoodiesIntent(entry,marketId!,current.page.contextRevision);
             if(intent){onClose();onOpen({...intent,surface:'search'});}
           }:undefined}/>:null}
-        {showStays?<StayzDiscoveryCards results={stays} copy={copy}/>:null}
+        {showStays?<StayzDiscoveryCards dark={dark} results={stays} copy={copy}/>:null}
         {marketId&&!offline&&!showStays&&(state==='error'||state==='unavailable'||elapsed)?<Pressable accessibilityRole="button"
-          style={{padding:12}} onPress={retry}><Text style={{color:MAGENTA}}>Retry</Text></Pressable>:null}
+          style={{padding:12}} onPress={retry}><Text style={{color:tint}}>Retry</Text></Pressable>:null}
       </ScrollView>
     </SafeAreaView>
   </Modal>;

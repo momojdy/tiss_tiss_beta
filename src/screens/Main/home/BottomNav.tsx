@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useColorScheme } from 'react-native';
+import {useMainAppearance} from '../../../shared/appearance/useAppearance';
 import {WantissBottomDock,type WantissDockTab,type WantissDockActions,type WantissDockIndicators} from '../../../shared/ui/WantissBottomDock';
 import { supabase } from '../../../lib/supabase';
 import { MAGENTA } from './homeConstants';
@@ -12,7 +12,7 @@ export function useHomeDockIndicators():WantissDockIndicators{
   const [messages,setMessages]=useState<{count:number;origins:(Feature|undefined)[]}>({count:0,origins:[]});
   const [notices,setNotices]=useState<(Feature|undefined)[]>([]);
   const [noticeIndex,setNoticeIndex]=useState(0);
-  const palette=usePaletteDocument(), mode=useColorScheme()==='dark'?'dark':'light';
+  const palette=usePaletteDocument(), mode=useMainAppearance().mode;
   const reducedMotion=useReducedMotion();
   useEffect(()=>{
     let alive=true;

@@ -11,7 +11,7 @@
     {
       "path": "src/screens/Main/mainHomeScreen.tsx",
       "before": "9f83ded647da31639b62c5b3e915b07dac28bbe1",
-      "after": "8254f98444f2497d84689a0756ca584aeb8a37a4"
+      "after": "f8d79abc4c7133cc52d4d95ad89501fe03ce38c4"
     },
     {
       "path": "src/lib/HomeChannelScrollView.tsx",
@@ -31,7 +31,7 @@
     {
       "path": "src/screens/Main/home/BottomNav.tsx",
       "before": "bfdaf23851a53f2683601f2810140c4ffa58b922",
-      "after": "0f4cecc855a0358ba87115766756fdedd2041aae"
+      "after": "41bba5557172a30a28866ce367f08a45d9d4ce1d"
     },
     {
       "path": "src/lib/homeScrollMemory.ts",
@@ -51,7 +51,7 @@
     "src/lib/HomeFeatureShortcutNotice.tsx": "b17e37cec5414abd7ea682b184f3648a98828f41",
     "src/lib/HomeSearchInput.tsx": "66095b06620361be6facfd74af914b82b855d60a",
     "src/lib/HomeSloganCarousel.tsx": "7a1370233376365ee3a718d38f59495dd5466b4b",
-    "src/lib/HomeStateSurface.tsx": "24f447ca2ab2f0f2f8fa5c2df8501c52255dd0d4",
+    "src/lib/HomeStateSurface.tsx": "9af35fa675c08c6a0c47dccc8984a96dff9faffa",
     "src/lib/homeCarouselContract.ts": "4066536b3f4b8707c473aa4adaba7813718ed6d9",
     "src/lib/homeChannelCache.ts": "1b3661dbd1f36a53dcb2e4859ed7207602f37a15",
     "src/lib/homeChannelContent.ts": "9e9c1e008ced8870bfaf210a2f2dc76e9bb3e311",
@@ -73,13 +73,13 @@
     "src/lib/useHomeContent.ts": "3a007fa905d5cce7ef3986e3d4451e71d38f1c3d",
     "src/lib/useHomeSloganStyle.ts": "d85f2f867a326a6e17951c7ceadc5d0b6de254ca",
     "src/lib/wantissHomeContent.ts": "62fed7f8f424ce9ddaf0ffbd665149ba9f4492af",
-    "src/screens/Main/home/BottomNav.tsx": "0f4cecc855a0358ba87115766756fdedd2041aae",
+    "src/screens/Main/home/BottomNav.tsx": "41bba5557172a30a28866ce367f08a45d9d4ce1d",
     "src/screens/Main/home/ConnectedMarketEntry.tsx": "bfb0d51d1c9fe2c24e271ed9e33fdee33cc38833",
     "src/screens/Main/home/CyclingText.tsx": "59a3d7c7eb5766bc5d96238ed11703f9fa436a22",
     "src/screens/Main/home/HomeContentContext.ts": "a42e9f7777bd95fe8e166f2116dac8c3317bfadb",
-    "src/screens/Main/home/HomeFeed.tsx": "26824f6bd0c30ddbfc0c79808a38ea5e7d54b730",
-    "src/screens/Main/home/HomeSearchCapture.tsx": "27a7791e9909e48e263a680c3cf3f8dd9d718475",
-    "src/screens/Main/home/HomeSearchResults.tsx": "6d3c31e18d17d56ae9f6ec559777ea3f153ac22a",
+    "src/screens/Main/home/HomeFeed.tsx": "50748db84d50f5cf9cfed30bd96101f4f9657bef",
+    "src/screens/Main/home/HomeSearchCapture.tsx": "1405d6103cb025ba1809c65b781136640aad6ab1",
+    "src/screens/Main/home/HomeSearchResults.tsx": "40231b74b8bb083c1a4ca48deba511598e350622",
     "src/screens/Main/home/MainDragCarousel.tsx": "50c8807f41f4bb78d913d064196cddc125a3367c",
     "src/screens/Main/home/MainPromoBanner.tsx": "67df1912b23f34c8ac0d1a145e2ea6328038db65",
     "src/screens/Main/home/MainPromoPopup.tsx": "d6c28e45fdf5aa767601d17d4a5aa6cf736dcf8c",
@@ -147,7 +147,7 @@
     "src/screens/Main/home/homeConstants.ts": "7e903b613f1880c93446c4094d854f8caaba62c2",
     "src/screens/Main/home/homeStyles.ts": "f407c48fe53cd9989c00a7be353ace3d1dff2782",
     "src/screens/Main/home/useLoginShoppingMarket.ts": "d71948cb1a36cb31a4519c98f0ef0407f8d30979",
-    "src/screens/Main/mainHomeScreen.tsx": "8254f98444f2497d84689a0756ca584aeb8a37a4",
+    "src/screens/Main/mainHomeScreen.tsx": "f8d79abc4c7133cc52d4d95ad89501fe03ce38c4",
     "src/screens/Main/home/discovery/PreviewCartDrag.tsx": "3d6eda5ac1005488b4a237b4802dd572513bf032",
     "src/screens/Main/home/discovery/PreviewReturnTopButton.tsx": "35cafadcf314825f0af677efe22e2fb1bfdd8b23",
     "src/shared/ui/ReturnToTopButton.tsx": "fa7d26ee7868411eb032142b3232e4a1df530cb2",
@@ -650,7 +650,7 @@
       {
         "path": "src/screens/Main/mainHomeScreen.tsx",
         "before": "33f37c90bc16bee99d625de18237d8200e2aeada",
-        "after": "8254f98444f2497d84689a0756ca584aeb8a37a4"
+        "after": "f8d79abc4c7133cc52d4d95ad89501fe03ce38c4"
       },
       {
         "path": "src/screens/Main/home/MainTabSelector.tsx",
@@ -841,6 +841,41 @@
         "path": "src/screens/Main/home/discovery/PreviewWishlistScreen.tsx",
         "before": "0793ec86f431171b1cde3a596ebecfbe347ec9f0",
         "after": "6f10deb6c9055931ba3adc64d13796cc99e02b1f"
+      },
+      {
+        "path": "src/lib/GoodiesDiscoveryCards.tsx",
+        "before": "08d616c80fcb5bda2aed570fd3b1f2e3746b2209",
+        "after": "97e65cd1867b07ba1904120cda64ac27f4f96ad5"
+      },
+      {
+        "path": "src/lib/StayzDiscoveryCards.tsx",
+        "before": "c43b6153bf43d3ac43b40f691f5772bcf1c68c2f",
+        "after": "3b7009fcced2c8c0b35f68b016255e3d8d79e42b"
+      },
+      {
+        "path": "src/lib/HomeStateSurface.tsx",
+        "before": "24f447ca2ab2f0f2f8fa5c2df8501c52255dd0d4",
+        "after": "9af35fa675c08c6a0c47dccc8984a96dff9faffa"
+      },
+      {
+        "path": "src/screens/Main/home/HomeFeed.tsx",
+        "before": "26824f6bd0c30ddbfc0c79808a38ea5e7d54b730",
+        "after": "50748db84d50f5cf9cfed30bd96101f4f9657bef"
+      },
+      {
+        "path": "src/screens/Main/home/HomeSearchResults.tsx",
+        "before": "6d3c31e18d17d56ae9f6ec559777ea3f153ac22a",
+        "after": "40231b74b8bb083c1a4ca48deba511598e350622"
+      },
+      {
+        "path": "src/screens/Main/home/HomeSearchCapture.tsx",
+        "before": "27a7791e9909e48e263a680c3cf3f8dd9d718475",
+        "after": "1405d6103cb025ba1809c65b781136640aad6ab1"
+      },
+      {
+        "path": "src/screens/Main/home/BottomNav.tsx",
+        "before": "0f4cecc855a0358ba87115766756fdedd2041aae",
+        "after": "41bba5557172a30a28866ce367f08a45d9d4ce1d"
       }
     ]
   },
@@ -858,7 +893,7 @@
       {
         "path": "src/screens/Main/mainHomeScreen.tsx",
         "before": "33f37c90bc16bee99d625de18237d8200e2aeada",
-        "after": "8254f98444f2497d84689a0756ca584aeb8a37a4",
+        "after": "f8d79abc4c7133cc52d4d95ad89501fe03ce38c4",
         "patches": [
           {
             "before": "import React",
@@ -871,6 +906,26 @@
           {
             "before": "<View style={{flex:1,backgroundColor:'#fff'}}>\n    <StatusBar style=\"dark\"/>",
             "after": "<View style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>\n    <StatusBar style={dark?'light':'dark'}/>"
+          },
+          {
+            "before": "<GoodiesDiscoveryCards entries=",
+            "after": "<GoodiesDiscoveryCards dark={dark} entries="
+          },
+          {
+            "before": "<StayzDiscoveryCards results=",
+            "after": "<StayzDiscoveryCards dark={dark} results="
+          },
+          {
+            "before": "<HomeNeutralTeaser p=",
+            "after": "<HomeNeutralTeaser dark={dark} p="
+          },
+          {
+            "before": "<HomeNeutralBanner copy=",
+            "after": "<HomeNeutralBanner dark={dark} copy="
+          },
+          {
+            "before": "<HomeFeed channel={channel}",
+            "after": "<HomeFeed channel={channel} dark={dark}"
           }
         ]
       },
@@ -2108,6 +2163,279 @@
           {
             "before": "export function PreviewWishlistScreen({model,active,initialPane='lists'}:{model:HomeDesignPreviewModel;active:boolean;initialPane?:'lists'|'saved'}){",
             "after": "export function PreviewWishlistScreen({model,active,initialPane='lists'}:{model:HomeDesignPreviewModel;active:boolean;initialPane?:'lists'|'saved'}){\n const {styles:s,colors}=useTheme();"
+          }
+        ]
+      },
+      {
+        "path": "src/lib/GoodiesDiscoveryCards.tsx",
+        "before": "08d616c80fcb5bda2aed570fd3b1f2e3746b2209",
+        "after": "97e65cd1867b07ba1904120cda64ac27f4f96ad5",
+        "patches": [
+          {
+            "before": "{entry,copy,onOpen,disabled}:{entry:ListingEntry;",
+            "after": "{entry,copy,onOpen,disabled,dark=false}:{entry:ListingEntry;dark?:boolean;"
+          },
+          {
+            "before": "{entries,copy,onOpen,onMore,onRefresh,busy}:{entries:",
+            "after": "{entries,copy,onOpen,onMore,onRefresh,busy,dark=false}:{dark?:boolean;entries:"
+          },
+          {
+            "before": "entry={entry} copy={copy} disabled={busy}",
+            "after": "entry={entry} copy={copy} disabled={busy} dark={dark}"
+          },
+          {
+            "before": "backgroundColor:'#fff'",
+            "after": "backgroundColor:dark?'#221C27':'#fff'"
+          },
+          {
+            "before": "borderColor:'#E4DDE1'",
+            "after": "borderColor:dark?'#3C3341':'#E4DDE1'"
+          },
+          {
+            "before": "color:ink",
+            "after": "color:dark?'#F5EFF6':ink"
+          },
+          {
+            "before": "color:'#80556F'",
+            "after": "color:dark?'#F485D2':'#80556F'"
+          },
+          {
+            "before": "color:'#565057'",
+            "after": "color:dark?'#B7ABB9':'#565057'"
+          },
+          {
+            "before": "color:'#BF008E'",
+            "after": "color:dark?'#F485D2':'#BF008E'"
+          }
+        ]
+      },
+      {
+        "path": "src/lib/StayzDiscoveryCards.tsx",
+        "before": "c43b6153bf43d3ac43b40f691f5772bcf1c68c2f",
+        "after": "3b7009fcced2c8c0b35f68b016255e3d8d79e42b",
+        "patches": [
+          {
+            "before": "{ entry, opening, open }: {\n  entry:",
+            "after": "{ entry, opening, open, dark=false }: {\n  dark?: boolean;\n  entry:"
+          },
+          {
+            "before": "{ results, copy }: {\n  results:",
+            "after": "{ results, copy, dark=false }: {\n  dark?: boolean;\n  results:"
+          },
+          {
+            "before": "entry={entry} opening={opening}",
+            "after": "entry={entry} opening={opening} dark={dark}"
+          },
+          {
+            "before": "backgroundColor: '#fff'",
+            "after": "backgroundColor: dark?'#221C27':'#fff'"
+          },
+          {
+            "before": "borderColor: '#E4DDE1'",
+            "after": "borderColor: dark?'#3C3341':'#E4DDE1'"
+          },
+          {
+            "before": "color: '#80556F'",
+            "after": "color: dark?'#F485D2':'#80556F'"
+          },
+          {
+            "before": "color: '#281A22'",
+            "after": "color: dark?'#F5EFF6':'#281A22'"
+          },
+          {
+            "before": "color: '#BF008E'",
+            "after": "color: dark?'#F485D2':'#BF008E'"
+          },
+          {
+            "before": "style={{ padding: 10 }}>{copy.search_unavailable}",
+            "after": "style={{ padding: 10, color:dark?'#B7ABB9':undefined }}>{copy.search_unavailable}"
+          }
+        ]
+      },
+      {
+        "path": "src/lib/HomeStateSurface.tsx",
+        "before": "24f447ca2ab2f0f2f8fa5c2df8501c52255dd0d4",
+        "after": "9af35fa675c08c6a0c47dccc8984a96dff9faffa",
+        "patches": [
+          {
+            "before": "{state,copy,channelLabel,children,action}:{state:",
+            "after": "{state,copy,channelLabel,children,action,dark=false}:{dark?:boolean;state:"
+          },
+          {
+            "before": "{p,copy}:{p:Animated.Value;",
+            "after": "{p,copy,dark=false}:{dark?:boolean;p:Animated.Value;"
+          },
+          {
+            "before": "{copy}:{copy:Record<string,string>}){",
+            "after": "{copy,dark=false}:{copy:Record<string,string>;dark?:boolean}){"
+          },
+          {
+            "before": "color:ink",
+            "after": "color:dark?'#F5EFF6':ink"
+          },
+          {
+            "before": "color:'#80556F'",
+            "after": "color:dark?'#F485D2':'#80556F'"
+          },
+          {
+            "before": "color:'#565057'",
+            "after": "color:dark?'#B7ABB9':'#565057'"
+          },
+          {
+            "before": "backgroundColor:'#FCEFD9'",
+            "after": "backgroundColor:dark?'#3B3021':'#FCEFD9'"
+          },
+          {
+            "before": "backgroundColor:'#F6E4E8'",
+            "after": "backgroundColor:dark?'#392336':'#F6E4E8'"
+          },
+          {
+            "before": "backgroundColor:tile.color",
+            "after": "backgroundColor:dark?(i%2===0?'#2D2533':'#392336'):tile.color"
+          },
+          {
+            "before": "backgroundColor:'rgba(255,255,255,0.94)'",
+            "after": "backgroundColor:dark?'rgba(34,28,39,0.94)':'rgba(255,255,255,0.94)'"
+          },
+          {
+            "before": "backgroundColor:bg",
+            "after": "backgroundColor:dark?(key==='home_neutral_flash'?'#3B3021':'#392336'):bg"
+          },
+          {
+            "before": "backgroundColor:color",
+            "after": "backgroundColor:dark?'#2D2533':color"
+          },
+          {
+            "before": "backgroundColor:'#A789B1'",
+            "after": "backgroundColor:dark?'#392B44':'#A789B1'"
+          },
+          {
+            "before": "backgroundColor:'#fff'",
+            "after": "backgroundColor:dark?'#221C27':'#fff'"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/HomeFeed.tsx",
+        "before": "26824f6bd0c30ddbfc0c79808a38ea5e7d54b730",
+        "after": "50748db84d50f5cf9cfed30bd96101f4f9657bef",
+        "patches": [
+          {
+            "before": "children,additionalResults}:{channel:",
+            "after": "children,additionalResults,dark=false}:{dark?:boolean;channel:"
+          },
+          {
+            "before": "<HomeStateSurface state=",
+            "after": "<HomeStateSurface dark={dark} state="
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/HomeSearchResults.tsx",
+        "before": "6d3c31e18d17d56ae9f6ec559777ea3f153ac22a",
+        "after": "40231b74b8bb083c1a4ca48deba511598e350622",
+        "patches": [
+          {
+            "before": "import { MAGENTA } from './homeConstants';",
+            "after": "import { MAGENTA } from './homeConstants';\nimport {useMainAppearance} from '../../../shared/appearance/useAppearance';\nimport {MAIN_DARK} from '../../../shared/appearance/mainStyles';"
+          },
+          {
+            "before": "const {copy}=useHome();",
+            "after": "const {copy}=useHome();\n  const {dark}=useMainAppearance();\n  const tint=dark?MAIN_DARK.accent:MAGENTA;"
+          },
+          {
+            "before": "backgroundColor:'#FFF'",
+            "after": "backgroundColor:dark?MAIN_DARK.background:'#FFF'"
+          },
+          {
+            "before": "color:MAGENTA",
+            "after": "color:tint"
+          },
+          {
+            "before": "color={MAGENTA}",
+            "after": "color={tint}"
+          },
+          {
+            "before": "color:'#605567'",
+            "after": "color:dark?MAIN_DARK.muted:'#605567'"
+          },
+          {
+            "before": "<GoodiesDiscoveryCards entries=",
+            "after": "<GoodiesDiscoveryCards dark={dark} entries="
+          },
+          {
+            "before": "<StayzDiscoveryCards results=",
+            "after": "<StayzDiscoveryCards dark={dark} results="
+          },
+          {
+            "before": "color:'#281A22'",
+            "after": "color:dark?MAIN_DARK.ink:'#281A22'"
+          },
+          {
+            "before": "color:kind===value?MAGENTA:'#281A22'",
+            "after": "color:kind===value?tint:(dark?MAIN_DARK.ink:'#281A22')"
+          },
+          {
+            "before": "borderColor:'#E4DDE1'",
+            "after": "borderColor:dark?MAIN_DARK.line:'#E4DDE1'"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/HomeSearchCapture.tsx",
+        "before": "27a7791e9909e48e263a680c3cf3f8dd9d718475",
+        "after": "1405d6103cb025ba1809c65b781136640aad6ab1",
+        "patches": [
+          {
+            "before": "import { MAGENTA } from './homeConstants';",
+            "after": "import { MAGENTA } from './homeConstants';\nimport {useMainAppearance} from '../../../shared/appearance/useAppearance';\nimport {MAIN_DARK} from '../../../shared/appearance/mainStyles';"
+          },
+          {
+            "before": "const {copy}=useHome();",
+            "after": "const {copy}=useHome();\n  const {dark}=useMainAppearance();\n  const tint=dark?MAIN_DARK.accent:MAGENTA;"
+          },
+          {
+            "before": "backgroundColor:'#fff'",
+            "after": "backgroundColor:dark?MAIN_DARK.background:'#fff'"
+          },
+          {
+            "before": "color:MAGENTA",
+            "after": "color:tint"
+          },
+          {
+            "before": "color={MAGENTA}",
+            "after": "color={tint}"
+          },
+          {
+            "before": "color:'#605567'",
+            "after": "color:dark?MAIN_DARK.muted:'#605567'"
+          },
+          {
+            "before": "<GoodiesDiscoveryCards entries=",
+            "after": "<GoodiesDiscoveryCards dark={dark} entries="
+          },
+          {
+            "before": "fontWeight:'600',fontSize:18,padding:12",
+            "after": "fontWeight:'600',fontSize:18,padding:12,color:dark?MAIN_DARK.ink:undefined"
+          },
+          {
+            "before": "<Text style={{padding:12}}>",
+            "after": "<Text style={{padding:12,color:dark?MAIN_DARK.ink:undefined}}>"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/BottomNav.tsx",
+        "before": "0f4cecc855a0358ba87115766756fdedd2041aae",
+        "after": "41bba5557172a30a28866ce367f08a45d9d4ce1d",
+        "patches": [
+          {
+            "before": "import { useColorScheme } from 'react-native';",
+            "after": "import {useMainAppearance} from '../../../shared/appearance/useAppearance';"
+          },
+          {
+            "before": "mode=useColorScheme()==='dark'?'dark':'light'",
+            "after": "mode=useMainAppearance().mode"
           }
         ]
       }
