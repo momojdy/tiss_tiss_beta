@@ -41,7 +41,9 @@ test('REGRESSION A07: missing store renders a safe fallback',()=>{
 });
 test('REGRESSION A08: historical orders render without a catalog store',()=>{
  const Orders=extract(root,'src/features/Goodies/screens/Shop.tsx','Orders')({useEffect(){},useTheme:()=>({}),S:{orders:[{id:'OLD-ORDER',backendId:'order-id',sid:'unpublished-store',t0:Date.now(),st:0,total:1}],ot:'active'},STB:{},done:()=>false,label,stageLabels:()=>['Placed'],TP:[],TL:[],setOrdersTab(){},fmtDay:()=>'',money:()=>'$1'});
- assert.doesNotThrow(()=>Orders());
+ const tree=Orders({onBack(){}});
+ assert.match(flatten(tree),/Store not found/);
+ assert.match(flatten(tree),/OLD-ORDER/);
 });
 test('REGRESSION A09: pickup map uses valid coordinates and otherwise shows unavailable state',()=>{
  const PickupLocationMap=extract(root,'src/features/Goodies/screens/Shop.tsx','PickupLocationMap')({label,Platform:{OS:'ios'},coordinate:p=>p?.latitude!=null?p:null});
@@ -56,8 +58,11 @@ test('REGRESSION A12: notification switches persist backend preference before lo
  const S={np:{orders:0,promos:0}};let saves=0;const toggle=extract(root,'src/features/Goodies/actions.ts','togglePref')({preferenceSaving:new Set(),supabase:{rpc:async()=>({error:null})},S,save(){saves++;},emit(){}});await toggle('orders');assert.equal(S.np.orders,1);assert.equal(saves,1);
 });
 test('REGRESSION A13: business storefront selection is included in save',async()=>{
- const requests=[];let pending=Promise.resolve();const f={name:'Synthetic merchant',phone:'',email:'',website:'',description:'',address:'',city:'',country:'HT',delivery_modes:[],hours:{},logo_url:null,accept_scheduled_orders:false,scheduled_order_start_minutes:60,goodies_store_id:'s1'};
- const save=extract(root,'src/screens/businessSpace/BusinessSpaceAccountScreens.tsx','save')({f,b:{id:'synthetic-business'},app:{toast(){},reloadBiz(){},back(){}},a:{run:work=>{pending=work();}},q:async p=>p,supabase:{rpc:async(fn,args)=>{requests.push({fn,args});return {error:null,data:true};}}});
+ const shared='src/screens/businessSpace/BusinessSpaceShared.tsx';
+ const DAYS=extract(root,shared,'DAYS')({});
+ const hours=extract(root,shared,'defaultHours')({DAYS})();
+ const requests=[];let pending=Promise.resolve();const f={name:'Synthetic merchant',phone:'',email:'',website:'',description:'',address:'',city:'',country:'HT',delivery_modes:[],hours,logo_url:null,accept_scheduled_orders:false,scheduled_order_start_minutes:60,goodies_store_id:'s1'};
+ const save=extract(root,'src/screens/businessSpace/BusinessSpaceAccountScreens.tsx','save')({f,DAYS,b:{id:'synthetic-business'},app:{toast(){},reloadBiz(){},back(){}},a:{run:work=>{pending=work();}},q:async p=>p,supabase:{rpc:async(fn,args)=>{requests.push({fn,args});return {error:null,data:true};}}});
  save();await pending;assert.equal(requests[0].fn,'update_my_business_info');assert.equal(requests[0].args.p_fields.goodies_store_id,'s1');
 });
 test('REGRESSION A14: secondary orders render canonical quantities and names',()=>{
