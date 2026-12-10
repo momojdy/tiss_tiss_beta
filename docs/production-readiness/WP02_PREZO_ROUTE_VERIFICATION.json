@@ -1,0 +1,15 @@
+{
+  "classification": "PASS",
+  "case": "buyer-prezo-waitlist-orders-policy",
+  "consumerSourceBase": "4997ca1b",
+  "observedAt": "2026-12-10T05:00:37.987Z",
+  "environment": "Full Buyer Chromium export with isolated GoTrue, PostgREST and PostgreSQL 17.6. Prezo uses its existing unconnected repository.",
+  "scenariosPassed": 73,
+  "productionContacted": false,
+  "paymentProviderUsed": false,
+  "verified": ["Waitlist and Orders render their separate empty views", "Profile shows its unavailable state", "Scrolling Profile exposes Help and policies", "Terms and policies opens the default Policy renderer with the unpublished notice", "Back restores Help, then Profile", "Home and Exit Prezo restore Wantiss Home"],
+  "scope": "The source census maps all 18 typed Prezo route names and both explicit me renderer mounts. The browser verified read and navigation states with the unconnected repository.",
+  "profileControlTopBeforeAndAfterScroll": [751.875, 686.875],
+  "screenshot": {"file": "prezo-policy-unavailable-entry.png", "sha256": "76b96e048cac971f78902aa165ff7002011738ce9ff61028b807e0424ab997a1"},
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-prezo-control.json"
+}

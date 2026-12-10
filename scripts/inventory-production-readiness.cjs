@@ -25,7 +25,12 @@ const anchors = {
     'src/features/Goodies/GoodiesApp.tsx': [['goodies', 'switch', 'r']],
     'src/features/Goodies/screens/Account.tsx': [['goodies-account', 'switch', 'r']],
     'src/features/gatherz/GatherzStandaloneEntry.tsx': [['gatherz', 'branch', 'top.route']],
-    'src/features/prezo/PrezoRouteView.tsx': [['prezo', 'switch', 'route.name']],
+    'src/features/prezo/PrezoRouteView.tsx': [
+      ['prezo', 'switch', 'route.name'],
+      ['prezo', 'mount', 'PrezoPolicyScreen', 'policy'],
+      ['prezo', 'mount', 'PrezoWaitlistScreen', 'me/wl'],
+      ['prezo', 'mount', 'PrezoOrdersScreen', 'me/orders'],
+    ],
     'src/navigation/glowz/GlowzRouteView.tsx': [['glowz-tabs', 'switch', 'tab'], ['glowz', 'switch', 'route.name']],
     'src/components/glowz/sheets/GlowzSheetHost.tsx': [['glowz-sheets', 'switch', 'sheet.kind']],
     'src/screens/ArtsLits/PreviewSheet.tsx': [['arts-lits-sheets', 'branch', 'name']],

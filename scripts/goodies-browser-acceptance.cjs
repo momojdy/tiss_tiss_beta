@@ -173,6 +173,38 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    fs.writeFileSync(path.join(output,file),png,{mode:0o600});
    (evidence.captures??=[]).push({file,sha256:createHash('sha256').update(png).digest('hex')});
   }
+  await scenario('Buyer Prezo opens Waitlist, Orders and policies through the existing routes',async()=>{
+   const carousel=selector('home-category-carousel');
+   const help='input[placeholder="Search help topics"]';
+   await settleCarousel(true);
+   await press('Prezo',carousel);
+   await press('Waitlist');
+   await wait(async()=>(await text()).includes('No waitlist entries'),'Prezo did not open its Waitlist destination');
+   await press('Orders');
+   await wait(async()=>(await text()).includes('No orders yet'),'Prezo did not open its distinct Orders destination');
+   await press('Profile');
+   await wait(async()=>(await text()).includes('Profile unavailable'),'Prezo did not show its unavailable profile state');
+   evidence.prezoProfileScroll=await evaluate(`(()=>{
+    const control=document.querySelector('[aria-label="Help and policies"]');
+    if(!control)return null;
+    const before=control.getBoundingClientRect().top;
+    control.scrollIntoView({block:'center',behavior:'instant'});
+    return {before,after:control.getBoundingClientRect().top};
+   })()`);
+   await press('Help and policies');
+   await opened(help);
+   await press('Terms and policies');
+   await wait(async()=>(await text()).includes('Policy text isn’t available yet'),'Prezo did not open its policy destination');
+   await captureEntry('Prezo policy unavailable');
+   await press('Go back');
+   await opened(help);
+   await press('Go back');
+   await wait(async()=>(await text()).includes('Profile unavailable'),'Prezo Help did not return to Profile');
+   await press('Home');
+   await press('Exit Prezo');
+   await opened(carousel);
+   evidence.screens.push({name:'Prezo tabs and policy',classification:'PASS',verified:['distinct Waitlist and Orders renderers','truthful unavailable profile and policy states','Policy to Help to Profile return','return to Buyer Home']});
+  });
   await scenario('Buyer Saved keeps collection controls in place when the Stayz count arrives',async()=>{
    const carousel=selector('home-category-carousel');
    const stayz='[aria-label="Open Stayz"]';

@@ -17,7 +17,7 @@ The literal-import census flagged 49 files for follow-up. These dispositions acc
 
 ## Historical count reconciliation
 
-The historical 342 combined 293 Consumer pages, 26 Business Space and courier pages and 23 primary Admin pages. It excluded most overlays and Admin modules. Its per-feature totals were estimates and lack a complete list of stable source IDs. The source census covers 402 dispatch declarations and 80 overlay call sites. It includes shared hosts, repeated mounts and nested tabs, so adding those two counters would overcount independent destinations.
+The historical 342 combined 293 Consumer pages, 26 Business Space and courier pages and 23 primary Admin pages. It excluded most overlays and Admin modules. Its per-feature totals were estimates and lack a complete list of stable source IDs. The source census covers 405 dispatch declarations and 80 overlay call sites. It includes shared hosts, repeated mounts and nested tabs, so adding those two counters would overcount independent destinations.
 
 The existing Marketplace `search` key resolves to two different screens. The dedicated cart-origin screen has its own ID, `WTX-MARKETPLACE-C-d2d1942d623c`, with both the entry and return verified in Chromium. Stayz `Tabs` is a container for five children. Admin `inv` and `rfd` share a drawer renderer with different entries. These examples show which records can be joined and which distinct entry variants must remain visible while deduplicating. [Marketplace trace](screens/WTX-MARKETPLACE-C-d2d1942d623c.md) · [Stayz trace](screens/WTX-STAYZ-STACK-C-241f9a53d84b.md)
 
@@ -43,6 +43,17 @@ The existing Marketplace `search` key resolves to two different screens. The ded
 | DEV_ONLY | `dc` demo controls and `bs` demo scanner. Both are currently reachable through the local demo workspace. | 2 |
 
 The role, admission condition, event ID and section filters provide variants within these route records. The ticket's enlarged QR is an overlay within `ticket`, with a separate open and close interaction. The 40 route keys exclude the two Consumer host entry aliases and the feature's local overlays. [Route host](../../src/features/gatherz/GatherzStandaloneEntry.tsx) · [Entry QR](../../src/components/gatherz/GatherzPassV2.tsx) · [Demo scanner](../../src/screens/Gatherz/GatherzScannerScreen.tsx)
+
+### Prezo dispatch and rendered destinations
+
+| Route or mount | Source disposition |
+| --- | --- |
+| `me` · `WTX-PREZO-C-eaeae058686b` | The selector forwards to the Waitlist renderer or the Orders renderer based on `tab`. The selector is a dispatch context. |
+| `me/wl` · `WTX-PREZO-C-c3030e1e9783` | Waitlist page with its own entries, filters and offer actions. |
+| `me/orders` · `WTX-PREZO-C-0115a3439c1d` | Orders page. Active, successful and failed show subsets of the order list. The overview and Saved variants have separate content and need their own rendered checks. |
+| `policy` · `WTX-PREZO-C-7f16e9192ea3` | Default branch of the exhaustive route selector. Help opens Terms. Policy topic choices replace the parameters on the same page. |
+
+The source reconciliation found all 18 `PrezoRoute` discriminants, with two explicit `me` renderer mounts. The Buyer host injects the unconnected repository by default. Its orders, waitlist and policy reads expose empty or unavailable states. [Route type](../../src/types/prezo.ts) · [Route renderer](../../src/features/prezo/PrezoRouteView.tsx) · [Repository](../../src/data/prezo/unconnectedRepository.ts)
 
 ### Woulib mounted route group
 

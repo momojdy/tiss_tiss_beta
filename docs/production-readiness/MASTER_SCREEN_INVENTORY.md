@@ -6,11 +6,11 @@
 
 | Role | Source files | Files containing JSX | Dispatch declarations | JSX overlay call sites |
 | --- | ---: | ---: | ---: | ---: |
-| Consumer | 721 | 454 | 280 | 55 |
+| Consumer | 721 | 454 | 283 | 55 |
 | Business Space | 18 | 14 | 29 | 4 |
 | Goodies courier | 1 | 1 | 1 | 0 |
 | Tiss Admin | 243 | 125 | 92 | 21 |
-| Total | 983 | 594 | 402 | 80 |
+| Total | 983 | 594 | 405 | 80 |
 
 The counters measure source declarations and call sites. Repeated mounts, aliases, tabs declared in two places, and state branches can point to the same destination. Admin includes 76 mirrored CMS representation sources and keeps them separate from the consumer app's route count. The lexical trace identified 934 files on literal entry import chains. The remaining 49 now have dispositions, including the active Metro web map substitute. Unique destinations and their role and state variants still need deduplication before they can replace the historical 342-page estimate. [Static dispositions and baseline](WP02_STATIC_ENTRY_RECONCILIATION.md)
 
@@ -27,6 +27,7 @@ The counters measure source declarations and call sites. Repeated mounts, aliase
 - A conversation notification opened the expected thread and returned through the standalone Messages list to My Activity. Both the standalone Notifications and Messages Back buttons have accessible names. The conversation fixture uses isolated participant policies. [Conversation route evidence](WP02_BUYER_NOTIFICATION_ROUTE_VERIFICATION.json)
 - Buyer Saved opens the existing Stayz Saved and Gatherz Favorites destinations. Their two new host aliases retain separate Return checks and share the existing feature destination counts. [Collection evidence](WP02_BUYER_FEATURE_COLLECTIONS_VERIFICATION.json)
 - Gatherz declares 40 feature route keys and the standalone host records all 40 dispatches. Chromium verified the shared ticket detail, entry QR and return to Past. The `tk` alias has no identified active caller. [Source reconciliation](WP02_STATIC_ENTRY_RECONCILIATION.md#gatherz-route-classification) · [Ticket evidence](WP02_GATHERZ_TICKET_ROUTE_VERIFICATION.json)
+- Prezo declares 18 route names. The census records `policy` at its default mount and the two distinct renderer mounts under `me`. [Source reconciliation](WP02_STATIC_ENTRY_RECONCILIATION.md#prezo-dispatch-and-rendered-destinations)
 - Buyer Me, Wallet Home and Wallet Recent Activity are distinct destinations. All, Money, Points and Transfers are filters within Recent Activity. Chromium verified the owner ledger, foreign denial, the Money and Points states, the retry and both Back actions. [Wallet evidence](WP02_BUYER_WALLET_ACTIVITY_VERIFICATION.json)
 - Buyer Me opens the account's existing Wantiss ID view. Chromium verified the QR render and return using the tracked issuance and resolution functions in isolation. [Wantiss ID evidence](WP02_BUYER_ID_VERIFICATION.json)
 - Tiss Admin registers 16 host entries, 7 authentication views, 12 Content Studio sections, 15 Goodies modules, 9 Konsoliss modules, 10 Potssy modules, 9 People switch cases plus its fallback, and 14 drawer keys. The added Feature Color Palette is a Content Studio section. Drawer keys `inv` and `rfd` share a renderer and require separate entry checks.
