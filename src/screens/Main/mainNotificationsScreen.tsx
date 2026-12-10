@@ -1,7 +1,8 @@
+import {useCommerceTheme} from '../../shared/appearance/commerceStyles';
 import { Icon } from '../../features/Goodies/components/Icon';
 import {CUSTOMER_NOTIFICATION_FILTER} from '../../features/Goodies/notifications';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
 
@@ -33,7 +34,9 @@ const destinationFor = (n: NotificationRow): string | null => {
   return routes[featureKey(n.feature_name)] || null;
 };
 export default function NotificationsScreen({ onBack, onNavigate, embedded = false }: { onBack: () => void; onNavigate: (screen: string, conversationId?: string) => void; embedded?: boolean }) {
-  const palette = usePaletteDocument(), mode = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const {styles:s,colors,dark}=useMessageTheme();
+  const MAGENTA=colors.accent;
+  const palette = usePaletteDocument(), mode = dark ? 'dark' : 'light';
   const featureColor = (value: string | null, field: 'notificationIndicator' | 'unreadNotificationDot') => {
     const origin = featureOrigin(value);
     return originIndicator(palette, origin, mode, field, origin ? originColors[origin] ?? additionalOriginColors[origin] ?? MAGENTA : MAGENTA);
@@ -115,6 +118,8 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
       </ScrollView>}
   </View>;
 }
+const lightMessagingPalette={ink:INK,muted:MUTED,accent:MAGENTA,pink:PINK,surface:'#FFFFFF',background:'#FFFFFF',line:'#EDE5E9'};
+const useMessageTheme=()=>useCommerceTheme(s,lightMessagingPalette);
 const s = StyleSheet.create({
  root:{flex:1,backgroundColor:'#FFF'},header:{height:100,paddingHorizontal:18,paddingTop:0,paddingBottom:12,backgroundColor:PINK,flexDirection:'row',alignItems:'flex-end',borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:'#EDE5E9'},
  back:{width:38,height:38,alignItems:'center',justifyContent:'center',marginRight:8},title:{fontSize:19,fontWeight:'600',color:MAGENTA},subtitle:{fontSize:12,color:MUTED,marginTop:3},markAllButton:{height:38,justifyContent:'center',alignItems:'center',paddingHorizontal:8},markAll:{color:MAGENTA,fontSize:12,fontWeight:'700'},

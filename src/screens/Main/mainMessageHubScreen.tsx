@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../shared/appearance/commerceStyles';
 import {useFeaturePalette} from '../../shared/featurePalette/useFeaturePalette';
 import React, { useState, useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -22,9 +23,11 @@ export default function MessageHubScreen({ initialTab = 'messages', onBack, onMe
   onOpenGoodiesRoute?: (route:string,conversationId:string)=>void;
   inbox?: QuickMenuInbox;
 }) {
-  const palette=useFeaturePalette('general');
-  const active=palette.selectedIndicator??palette.accent;
-  const inactive=palette.unselectedIndicator??palette.secondary;
+  const {styles:s,colors,dark}=useMessageTheme();
+  const MAGENTA=colors.accent;
+  const palette=useFeaturePalette('general',dark);
+  const active=dark?colors.accent:palette.selectedIndicator??palette.accent;
+  const inactive=dark?colors.muted:palette.unselectedIndicator??palette.secondary;
   const [tab, setTab] = useState(initialTab);
   const [detailOpen,setDetailOpen] = useState(false);
   const [actions,setActions] = useState<{contacts:()=>void;search:()=>void;menu:()=>void}|null>(null);
@@ -33,7 +36,7 @@ export default function MessageHubScreen({ initialTab = 'messages', onBack, onMe
     {!(tab==='messages'&&detailOpen)&&<View style={s.header}>
       <Pressable onPress={onBack} hitSlop={12} style={s.back} accessibilityLabel="Back"><Icon name="chevL" size={20} color={MAGENTA}/></Pressable>
       <Text style={[s.title,{flex:1}]}>My Activity</Text>
-      {tab==='messages'&&actions&&<><Pressable accessibilityLabel="Contacts" onPress={actions.contacts} style={s.action}><MaterialCommunityIcons name="card-account-details-outline" size={22} color="#302631"/></Pressable><Pressable accessibilityLabel="Search conversations" onPress={actions.search} style={s.action}><MaterialCommunityIcons name="magnify" size={23} color="#302631"/></Pressable><Pressable accessibilityLabel="Message actions" onPress={actions.menu} style={s.action}><MaterialCommunityIcons name="plus" size={24} color="#302631"/></Pressable></>}
+      {tab==='messages'&&actions&&<><Pressable accessibilityLabel="Contacts" onPress={actions.contacts} style={s.action}><MaterialCommunityIcons name="card-account-details-outline" size={22} color={colors.ink}/></Pressable><Pressable accessibilityLabel="Search conversations" onPress={actions.search} style={s.action}><MaterialCommunityIcons name="magnify" size={23} color={colors.ink}/></Pressable><Pressable accessibilityLabel="Message actions" onPress={actions.menu} style={s.action}><MaterialCommunityIcons name="plus" size={24} color={colors.ink}/></Pressable></>}
     </View>}
     {!(tab==='messages'&&detailOpen)&&<View style={s.tabs} accessibilityRole="tablist">
       <Pressable accessibilityRole="tab" accessibilityState={{selected:tab==='messages'}} onPress={()=>setTab('messages')} style={[s.tab,tab==='messages'&&[s.selected,active?{borderBottomColor:active}:null]]}>
@@ -50,6 +53,8 @@ export default function MessageHubScreen({ initialTab = 'messages', onBack, onMe
     </View>
   </View>;
 }
+const lightMessagingPalette={ink:'#302631',muted:'#827783',accent:MAGENTA};
+const useMessageTheme=()=>useCommerceTheme(s,lightMessagingPalette);
 const s=StyleSheet.create({
   root:{flex:1,backgroundColor:'#FFFFFF'},
   header:{height:100,paddingHorizontal:18,paddingBottom:12,backgroundColor:'#FBE8EF',flexDirection:'row',alignItems:'flex-end',borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:'#EDE5E9'},
