@@ -8,6 +8,7 @@ const { installCmsReads, verifyContent } = require('./admin-local-content-browse
 const { installRestrictionReads, verifyPeople } = require('./admin-local-people-browser.cjs');
 const { installBranding, verifyBranding } = require('./admin-local-branding-browser.cjs');
 const { installIngredientReads, verifyIngredientRequests } = require('./admin-local-ingredient-requests.cjs');
+const { installProductNoticeReads, verifyProductNotice } = require('./admin-local-product-notice.cjs');
 
 const appSupabaseOrigin = 'https://ycbirmgppwavorwudlrv.supabase.co';
 const foundation = '20261024000600_wantiss_admin_cms_security_foundation.sql';
@@ -72,6 +73,7 @@ function installStaffPolicies(pg, adminRepo) {
   installCmsReads(pg);
   installRestrictionReads(pg);
   installIngredientReads(pg);
+  installProductNoticeReads(pg);
   if (adminRepo) installBranding(pg, adminRepo);
 }
 
@@ -432,6 +434,7 @@ async function verify({ exportRoot, output, base, anonKey, actors, anonymous, ad
     }));
     if (adminRepo) await verifyBranding({ actors, anonymous, pg, report, scenario, signIn });
     await verifyIngredientRequests({ actors, anonymous, pg, scenario, signIn, linkedBusiness });
+    await verifyProductNotice({ actors, anonymous, pg, scenario, signIn, linkedBusiness });
   } finally {
     await browser?.close();
     server.closeAllConnections();

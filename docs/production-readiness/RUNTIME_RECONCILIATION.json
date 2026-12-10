@@ -215,6 +215,9 @@
       "status": "PARTIAL_WEB",
       "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#ingredient-request-notification-runtime-trace"
     },
+    {"candidateId": "WTX-GOODIES-ADMIN-MODULES-A-15f5e6ffaef8", "kind": "PAGE", "route": "Overview", "integratedCases": ["dedicated-workspaces"], "integratedEvidence": "WP02_ADMIN_ECOSYSTEM_VERIFICATION.json", "status": "PARTIAL_WEB", "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#ecosystem-and-service-workspace-runtime-trace"},
+    {"candidateId": "WTX-GOODIES-ADMIN-MODULES-A-b97f3b2d2e7e", "kind": "PAGE", "route": "Product review", "integratedCases": ["product-notification-ecosystem-return", "product-notification-analytics-return"], "integratedEvidence": "WP02_ADMIN_PRODUCT_NOTICE_VERIFICATION.json", "status": "PARTIAL_WEB", "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#product-submission-notification-runtime-trace"},
+    {"candidateId": "WTX-GOODIES-ADMIN-MODULES-A-c335c278b1fa", "kind": "PAGE", "route": "Content editor", "integratedCases": ["content-dedicated-editor-aliases", "content-goodies-workspace-denied"], "integratedEvidence": "WP02_ADMIN_DEDICATED_EDITORS_VERIFICATION.json", "status": "PARTIAL_WEB", "trace": "https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#content-studio-editor-runtime-trace"},
     {
       "candidateId": "WTX-APP-MODE-V-3daefcbc0d32",
       "kind": "PAGE",

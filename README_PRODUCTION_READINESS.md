@@ -101,3 +101,5 @@ The Admin Ingredient requests walk completed runtime tracing for all 16 shell pa
 The Goodies Courier walk verified the assigned delivery through acceptance, pickup and completion and an empty list for an unrelated courier. The combined run passed 80 isolated scenarios, and 18 focused courier tests passed. [Courier evidence](docs/production-readiness/WP02_COURIER_ASSIGNMENT_VERIFICATION.json)
 
 The Admin census now records the disposition of all 14 detail drawer keys. The 31-check isolated run confirmed where disconnected People and Finance lists leave no drawer to open and verified the return to the live transaction list. [Drawer reconciliation](docs/production-readiness/WP02_ADMIN_DRAWER_RECONCILIATION.json)
+
+The Admin product-submission notification links directly to the pending Goodies record. The 34-check isolated run verified read-only access, blocked approval and public-catalogue isolation. [Product notices](docs/production-readiness/WP02_ADMIN_PRODUCT_NOTICE_VERIFICATION.json)

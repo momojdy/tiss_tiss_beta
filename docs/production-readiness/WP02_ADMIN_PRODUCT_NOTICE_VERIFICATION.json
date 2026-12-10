@@ -1,0 +1,80 @@
+{
+  "classification": "PASS",
+  "consumerBase": "f229c25c",
+  "adminExportSource": "70015d4",
+  "observedAt": "2026-12-10T05:36:49.747Z",
+  "productionContacted": false,
+  "scope": "Actual Admin Chromium notifications and Product review using isolated GoTrue, PostgREST and PostgreSQL 17.6.",
+  "viewport": "390×852",
+  "scenariosPassed": 34,
+  "scenarios": [
+    {
+      "name": "Goodies product viewer uses the tracked read and cannot publish the pending product",
+      "classification": "PASS"
+    },
+    {
+      "name": "Product submission notification opens the pending record and returns to Ecosystem",
+      "classification": "PASS"
+    },
+    {
+      "name": "A staff notification cannot confer the Product review shell grant",
+      "classification": "PASS"
+    }
+  ],
+  "sourceMigrations": [
+    "20261031210000_goodies_admin_live_workflows_and_product_review.sql",
+    "20261118033451_goodies_scoped_staff_permissions.sql"
+  ],
+  "browserCases": [
+    {
+      "name": "product-notification-ecosystem-return",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/rest/v1/notifications",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/rest/v1/notifications",
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/rest/v1/rpc/goodies_admin_dashboard",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "product-notification-analytics-return",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/rest/v1/notifications",
+          "status": 200
+        },
+        {
+          "method": "PATCH",
+          "path": "/rest/v1/notifications",
+          "status": 204
+        }
+      ]
+    }
+  ],
+  "verified": [
+    "The staff viewer can read the pending product through the tracked Dashboard function.",
+    "An owned notification opens Product review, marks the notice read in PostgreSQL, and returns to Ecosystem.",
+    "Approve and Reject are disabled for the viewer. The direct review RPC also denies the viewer.",
+    "The pending product remains absent from the anonymous catalogue.",
+    "Staff lacking the Ecosystem shell grant can read their own notice but reach No access and return to Analytics without a product dashboard call."
+  ],
+  "screenshots": {
+    "product-notification-pending-read.png": "9d2fd034b568126195df842e2ea2fe5b7de9d9258bce9435eb59362884bd1155",
+    "product-notification-ecosystem-return.png": "6caa710cdf78cb013dde1290d5a02abe5bbca398ae2bebc176a700416ffd75d4",
+    "product-notification-no-access.png": "af0241e02c999f974f0e2a1cf8821b7fe3aa54ad75af172d5dd9b5e005c9de4d",
+    "product-notification-analytics-return.png": "cd70577b8052532dfc077ed375f64f0d7aad1b0692b002bb2ad2ecff0001e57e"
+  },
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-admin-product-notice.json",
+  "reportSha256": "af4d74f06d3ff367731aa92ff3147acb868b1145aa4fc08c3826bc8460741954"
+}
