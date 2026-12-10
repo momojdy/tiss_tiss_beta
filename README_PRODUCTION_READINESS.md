@@ -2,6 +2,10 @@
 
 The production-readiness program covers the consumer app, Business Space, Tiss Admin, and their shared Supabase backend. Source, isolated evidence, and release authorization are tracked per work item.
 
+## Integration checkpoint · 2026-12-10
+
+WP-02 verified Tiss Admin People → Permissions with isolated Auth and PostgreSQL. The selected row opens the exact staff UUID and returns to the filtered directory. The next People route is Customers. The agent work register tracks delivery, integration, testing and the acceptance gates separately. [Permissions evidence](docs/production-readiness/WP02_ADMIN_PERMISSIONS_VERIFICATION.json) · [Agent work register](docs/production-readiness/AGENT_WORK_REGISTER.md) · [Next agent handover](docs/production-readiness/NEXT_AGENT_HANDOVER.md)
+
 ## Addendum 01 · Feature Color Palette
 
 The palette contract uses the existing CMS publication lifecycle for 22 existing consumer and Business Space origins. Tiss Admin Content Studio exposes the Feature Color Palette editor. An authorized editor can save a private draft and a staff member with publishing rights can publish their saved draft. Restoration creates a new publication. Consumer and Business Space use the last validated version on a failed refresh.

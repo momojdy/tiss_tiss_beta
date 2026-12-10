@@ -4,7 +4,7 @@
 
 WP-02 remains the active package. WP-00 preflight is recorded. WP-01 has a source-backed decision register, with remaining original references and feature-level requirements tracked in their owning packages. The source census and verified runtime cases are the current integration baseline. [Work package register](WORK_PACKAGE_REGISTER.md) · [Runtime cases](RUNTIME_RECONCILIATION.json)
 
-The latest combined Consumer run passed 80 isolated scenarios. The latest Admin evidence covers 35 scenarios, including both Goodies notification destinations and three Goodies Hub entries. The 15-check Business Space run includes the exact product notification path, the same private workspace after approval, and the scoped inbox and alert settings. Keep the Android approval result open until the device flow and database read-back pass together. [Courier evidence](WP02_COURIER_ASSIGNMENT_VERIFICATION.json) · [Admin evidence](WP02_ADMIN_GOODIES_HUB_VERIFICATION.json) · [Business Space evidence](WP02_BUSINESS_INBOX_VERIFICATION.json) · [Current handover](NEXT_AGENT_HANDOVER.md)
+The latest combined Consumer run passed 80 isolated scenarios. The paired Admin suite adds the canonical Permissions route, including the exact staff grant, restricted access and return to the filtered list. [Permissions](WP02_ADMIN_PERMISSIONS_VERIFICATION.json) The 15-check Business Space run includes the exact product notification path, the same private workspace after approval, and the scoped inbox and alert settings. Keep the Android approval result open until the device flow and database read-back pass together. [Courier evidence](WP02_COURIER_ASSIGNMENT_VERIFICATION.json) · [Admin evidence](WP02_ADMIN_GOODIES_HUB_VERIFICATION.json) · [Business Space evidence](WP02_BUSINESS_INBOX_VERIFICATION.json) · [Current handover](NEXT_AGENT_HANDOVER.md)
 
 ## Work carried forward
 
@@ -31,7 +31,7 @@ The latest combined Consumer run passed 80 isolated scenarios. The latest Admin 
 | Admin Branding | Admin `8101376` waits for saved branding before edits. Isolated PostgreSQL read-back confirmed the synthetic name, retained image paths and matched the audit actor. Staff settings grants stay separate from brand publication authority. [Branding](WP02_ADMIN_BRANDING_VERIFICATION.json) |
 | Admin dedicated editors | Admin `8e1476d` preserves the Goodies and Konsoliss selections when their workspace editors return to Content Studio. The isolated Goodies denial covers the existing service and Content grant boundary. [Dedicated editors](WP02_ADMIN_DEDICATED_EDITORS_VERIFICATION.json) |
 | Admin Ingredient requests | The notification walk verified the read-only staff grant, owned record and mark-read behavior, denied route and returns to Analytics or Ecosystem. [Ingredient requests](WP02_ADMIN_INGREDIENT_ROUTE_VERIFICATION.json) |
-| Admin detail drawers | Four modules register 14 keys for 13 renderers. The census retains six mounted runtime routes and categorizes signed-in gaps. The opened People and Finance detail lists remain disconnected. [Drawer reconciliation](WP02_ADMIN_DRAWER_RECONCILIATION.json) |
+| Admin detail drawers | Four modules register 14 keys for 13 renderers. Signed-in Permissions opens the existing staff and access drawers. Customers, Requests and the disconnected Finance detail lists remain separate gaps. [Drawer reconciliation](WP02_ADMIN_DRAWER_RECONCILIATION.json) |
 | Admin product submissions | The second live Goodies notification destination opens Product review for the authorized viewer. The browser and scoped RPC both protect approval. The anonymous catalogue excludes the pending product. [Product notices](WP02_ADMIN_PRODUCT_NOTICE_VERIFICATION.json) |
 | Admin Goodies Hub | The Hub reaches the same Product review module as Notifications. Categories and Settings open Content editor and Fees with their existing grants. [Goodies Hub](WP02_ADMIN_GOODIES_HUB_VERIFICATION.json) |
 | Marketplace search | The Consumer preview cart sheet retains its scrolling body, so catalogue picture selection reaches matching results. Chromium distinguished the general and cart routes and verified their respective returns. [Marketplace verification](WP02_MARKETPLACE_SEARCH_VERIFICATION.json) |
@@ -45,6 +45,10 @@ The latest combined Consumer run passed 80 isolated scenarios. The latest Admin 
 | Stayz Admin | The existing draft PR is based on `main` and headed by `3011d6c6`. Its November check runs passed on that revision. Stayz integration belongs to WP-20 and requires paired evidence on the current contract. The draft is outside this checkpoint. [Admin PR #6](https://github.com/momojdy/tiss-admin/pull/6) |
 
 At intake both local worktrees were clean and fetched `main` matched the Finance checkpoint. The shared workspace contained one canonical handover. Work from separate Codex sessions becomes visible here once it is shared in the repositories, a handover or an accessible PR. The fetched Consumer repository had no open PRs at intake.
+
+## Agent contributions
+
+The original assignment artifacts remain pending. The current paired source, local test outcomes and exact-revision CI findings are indexed in the [agent work register](AGENT_WORK_REGISTER.md) and [dependency register](DEPENDENCIES_AND_BLOCKERS.md). Consumer merged the concurrent variant-price repair at `c27a22dc`. Checkout voucher state, Goodies fixture corrections, Admin preview sync and Permissions were handled as separate scoped changes.
 
 ## Integration boundaries
 

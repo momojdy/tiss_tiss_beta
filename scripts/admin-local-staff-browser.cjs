@@ -403,9 +403,9 @@ async function verify({ exportRoot, output, base, anonKey, actors, anonymous, ad
 
     await verifyContent({ actors, pg, scenario, signIn });
     await verifyPeople({ actors, pg, scenario, signIn, linkedBusiness, otherBusiness, originalName });
-    await scenario('People drawer sections expose their current empty state even with live staff grants', () => signIn(superAdmin, 'people-drawer-availability', async (page, requests, capture) => {
+    await scenario('People Requests and Customers expose their current empty states', () => signIn(superAdmin, 'people-drawer-availability', async (page, requests, capture) => {
       await page.getByRole('tab', { name: 'People', exact: true }).tap();
-      for (const [section, empty] of [['Requests', 'No requests are waiting.'], ['Permissions', 'No grants are running.'], ['Customers', 'No customers match.']]) {
+      for (const [section, empty] of [['Requests', 'No requests are waiting.'], ['Customers', 'No customers match.']]) {
         await button(page, 'People section').tap();
         await button(page, section).tap();
         await textAt(page, empty).waitFor();

@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "classification": "PASS",
+  "consumerSource": "8e7e18466c34c60a7f3ac72783271d526de90223",
+  "adminCommit": "ee3eef62cdc78ff6fcb38bc488825a6fd75f955b",
+  "observedAt": "2026-12-10T16:59:00.381Z",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "environment": {
+    "viewport": "390\u00d7852",
+    "database": "PostgreSQL 17.6",
+    "images": {
+      "auth": "supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b",
+      "rest": "postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+      "gateway": "haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb"
+    },
+    "externalBrowserRequestsBlocked": 242
+  },
+  "baseline": {
+    "adminCommit": "ae8cc27db3594fe91d8ef30f1c3ee429a788b31b",
+    "observed": "The signed-in Permissions register did not render the tracked edit grant. The scoped browser assertion timed out.",
+    "reportSha256": "20ff27a78ba307a5fcf4914f4e82e1b0f456f8ac2b606fb6bfb3015651a69da7"
+  },
+  "checks": {
+    "total": 36,
+    "browser": 29,
+    "adminTypeScript": "PASS",
+    "adminAuthAndAccess": 24
+  },
+  "assertions": [
+    "Super Admin sees both duplicate-name staff members with their respective content.manage edit and view grants.",
+    "Each grant row opens the selected UUID and the staff access editor shows only that selected grant level.",
+    "Closing the access editor and staff drawer restores the filtered Permissions list.",
+    "A staff member with People view can use the staff scope but sees neither Permissions nor Requests.",
+    "Opening and returning makes no permission grant or staff mutation request."
+  ],
+  "permissionsRequests": [
+    {
+      "method": "GET",
+      "path": "/rest/v1/wantiss_admin_permission_grants",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rest/v1/wantiss_admin_permission_grants",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rest/v1/wantiss_admin_permission_grants",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rest/v1/wantiss_admin_permission_grants",
+      "status": 200
+    }
+  ],
+  "reportSha256": "d8245fee32922d8a460d3b22c0f17c9761f07311dd8358d67755244bd240359e",
+  "screenshotsSha256": {
+    "people-permissions-canonical-list.png": "3a60c81e8e23be22d5a3e7c259339c4d84b19324f9bea26a71bff5ffebd8a176",
+    "people-permissions-register.png": "c402808002bf4230eb6f07818fb95a55fa24feb76042ddc502f6bc830ccaf901",
+    "people-permissions-selected-editor.png": "a758ae68fc3ab44b0468f71d2ddf5ce9cb5b8e328ced7c63d5efbfd9a2c63e32",
+    "people-permissions-selected-viewer.png": "ab59149da886ba14f0140102e59df6a6e6b9c329c4c11721b9de9e0439f84fda"
+  },
+  "artifacts": {
+    "workspaceReport": "/workspace/.tiss-cloud/resumption-admin-permissions.json",
+    "workspaceScreenshots": "/workspace/.tiss-cloud/resumption-admin-permissions-cases"
+  },
+  "open": [
+    "Installed-device verification for this route",
+    "Durable staff access Requests",
+    "Customers and the remaining drawer reconciliation"
+  ]
+}

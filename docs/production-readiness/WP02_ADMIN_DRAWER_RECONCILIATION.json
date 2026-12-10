@@ -52,7 +52,8 @@
       "file": "src/features/admin/overlays/GrantDrawers.tsx",
       "line": 235,
       "status": "DISCONNECTED",
-      "disposition": "People Permissions uses a cleared local grants store. The Staff drawer separately reads actual account grants."
+      "disposition": "The legacy Grant drawer has no signed-in Permissions caller. The canonical Permissions list opens the existing Staff drawer by account UUID.",
+      "followupEvidence": "WP02_ADMIN_PERMISSIONS_VERIFICATION.json"
     },
     {
       "candidateId": "WTX-ADMIN-DRAWERS-A-3f7db18be9a5",

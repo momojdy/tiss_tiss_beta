@@ -3,8 +3,8 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "cb6297e2c1b33fa08cdf18553e38ea95d1831ecdc00447590f8293467921fe98",
-    "admin": "930c5442db594274fc34a82dd06a0efd022471739bfbc189147561cf10f84ae2"
+    "consumer": "463bc23aeb2f5ec3f275a5c429be860a1bec1753988850241e31e59cb44e4ca6",
+    "admin": "14878ddb49074b966086994b8dce1e69a1e247a31e0999344aaa5dea56bdcb62"
   },
   "summaries": {
     "consumer": {
@@ -279,11 +279,11 @@
         "gestureOrLifecycle": 0
       },
       "consumer/marketplace": {
-        "files": 50,
-        "jsx": 33,
+        "files": 52,
+        "jsx": 34,
         "dispatch": 13,
         "overlay": 5,
-        "control": 770,
+        "control": 780,
         "navigation": 45,
         "gestureOrLifecycle": 10
       },
@@ -537,7 +537,7 @@
         "jsx": 2,
         "dispatch": 0,
         "overlay": 0,
-        "control": 16,
+        "control": 18,
         "navigation": 14,
         "gestureOrLifecycle": 0
       },
@@ -882,7 +882,7 @@
     ["WTX-MARKETPLACE-C-d2d1942d623c","consumer","consumer","marketplace","dispatch","src/screens/Main/home/discovery/HomePreviewJourney.tsx",60,"search/from-cart",["PreviewCartSearchScreen"],"explicit JSX mount","NOT_AUDITED"],
     ["WTX-MARKETPLACE-C-0c4c8ad22267","consumer","consumer","marketplace","overlay","src/screens/Main/home/discovery/HomePreviewJourney.tsx",172,"Modal",[],"JSX candidate","NOT_AUDITED"],
     ["WTX-MARKETPLACE-C-0c4c8ad22267-2","consumer","consumer","marketplace","overlay","src/screens/Main/home/discovery/HomePreviewJourney.tsx",175,"Modal",[],"JSX candidate","NOT_AUDITED"],
-    ["WTX-MARKETPLACE-C-cf1fdc07219c","consumer","consumer","marketplace","overlay","src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx",272,"PreviewChatQuickMenu",[],"JSX candidate","NOT_AUDITED"],
+    ["WTX-MARKETPLACE-C-cf1fdc07219c","consumer","consumer","marketplace","overlay","src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx",281,"PreviewChatQuickMenu",[],"JSX candidate","NOT_AUDITED"],
     ["WTX-MARKETPLACE-C-7cf2cb776e74","consumer","consumer","marketplace","overlay","src/screens/Main/home/discovery/PreviewSellerChatScreen.tsx",475,"PreviewChatQuickMenu",[],"JSX candidate","NOT_AUDITED"],
     ["WTX-MARKETPLACE-C-0d603946e549","consumer","consumer","marketplace","overlay","src/screens/Main/home/discovery/PreviewShopImpressionScreen.tsx",28,"PreviewChatQuickMenu",[],"JSX candidate","NOT_AUDITED"],
     ["WTX-GENERAL-C-1dae6a208ef7","consumer","consumer","general","overlay","src/screens/Main/mainAccountSecurityScreen.tsx",296,"Modal",[],"JSX candidate","NOT_AUDITED"],
@@ -1142,15 +1142,15 @@
     ["WTX-KONSOLISS-ADMIN-MODULES-A-3faecedfbbbc","admin","admin","konsoliss-admin-modules","dispatch","src/features/admin/screens/konsoliss/KonsolissAdminScreen.tsx",15,"Shipment status",[],"MODULES","NOT_AUDITED"],
     ["WTX-KONSOLISS-ADMIN-MODULES-A-3e2f4217eadb","admin","admin","konsoliss-admin-modules","dispatch","src/features/admin/screens/konsoliss/KonsolissAdminScreen.tsx",15,"Issues",[],"MODULES","NOT_AUDITED"],
     ["WTX-KONSOLISS-ADMIN-MODULES-A-c6841f374e82","admin","admin","konsoliss-admin-modules","dispatch","src/features/admin/screens/konsoliss/KonsolissAdminScreen.tsx",15,"Analytics",[],"MODULES","NOT_AUDITED"],
-    ["WTX-ADMIN-PEOPLE-A-9b413deaad79","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",203,"Staff",[],"sub","NOT_AUDITED"],
-    ["WTX-ADMIN-PEOPLE-A-65e6f80bd0ac","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",204,"Requests",["RequestsBody"],"sub","NOT_AUDITED"],
-    ["WTX-ADMIN-PEOPLE-A-c357e3d94c7e","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",205,"Permissions",["PermissionsBody"],"sub","NOT_AUDITED"],
-    ["WTX-ADMIN-PEOPLE-A-d06fc8c0bd6d","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",206,"Accounts",[],"sub","NOT_AUDITED"],
-    ["WTX-ADMIN-PEOPLE-A-db1c30740c77","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",207,"Restrictions",[],"sub","NOT_AUDITED"],
-    ["WTX-ADMIN-PEOPLE-A-3f70ccbab311","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",208,"Customers",[],"sub","NOT_AUDITED"],
-    ["WTX-ADMIN-PEOPLE-A-f5f5f39141da","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",209,"Businesses",[],"sub","NOT_AUDITED"],
-    ["WTX-ADMIN-PEOPLE-A-f76f838a5275","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",210,"Roles",[],"sub","NOT_AUDITED"],
-    ["WTX-ADMIN-PEOPLE-A-dce1169e8df2","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",211,"Invitations",[],"sub","NOT_AUDITED"],
+    ["WTX-ADMIN-PEOPLE-A-9b413deaad79","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",206,"Staff",[],"sub","NOT_AUDITED"],
+    ["WTX-ADMIN-PEOPLE-A-65e6f80bd0ac","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",207,"Requests",["RequestsBody"],"sub","NOT_AUDITED"],
+    ["WTX-ADMIN-PEOPLE-A-bf7abadc35d2","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",208,"Permissions",["LivePermissionsBody","PermissionsBody"],"sub","NOT_AUDITED"],
+    ["WTX-ADMIN-PEOPLE-A-d06fc8c0bd6d","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",209,"Accounts",[],"sub","NOT_AUDITED"],
+    ["WTX-ADMIN-PEOPLE-A-db1c30740c77","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",210,"Restrictions",[],"sub","NOT_AUDITED"],
+    ["WTX-ADMIN-PEOPLE-A-3f70ccbab311","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",211,"Customers",[],"sub","NOT_AUDITED"],
+    ["WTX-ADMIN-PEOPLE-A-f5f5f39141da","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",212,"Businesses",[],"sub","NOT_AUDITED"],
+    ["WTX-ADMIN-PEOPLE-A-f76f838a5275","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",213,"Roles",[],"sub","NOT_AUDITED"],
+    ["WTX-ADMIN-PEOPLE-A-dce1169e8df2","admin","admin","admin-people","dispatch","src/features/admin/screens/people/PeopleScreen.tsx",214,"Invitations",[],"sub","NOT_AUDITED"],
     ["WTX-POTSSY-MODULES-A-42761bf3d31b","admin","admin","potssy-modules","dispatch","src/features/admin/screens/potssy/modules.ts",2,"Overview",[],"POTSSY_MODULES","NOT_AUDITED"],
     ["WTX-POTSSY-MODULES-A-de1ffe04d92e","admin","admin","potssy-modules","dispatch","src/features/admin/screens/potssy/modules.ts",2,"Raffles and lotteries",[],"POTSSY_MODULES","NOT_AUDITED"],
     ["WTX-POTSSY-MODULES-A-df8221a26750","admin","admin","potssy-modules","dispatch","src/features/admin/screens/potssy/modules.ts",2,"Campaign approvals",[],"POTSSY_MODULES","NOT_AUDITED"],

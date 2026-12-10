@@ -3,6 +3,7 @@
   "scope": "WP-02 individual runtime checks in isolated web exports and signed-out and signed-in Android development bundles. The surface denominator is still partial.",
   "evidenceBundle": "wantiss-wp02-runtime-evidence.zip",
   "surfaces": [
+    {"candidateId":"WTX-ADMIN-PEOPLE-A-bf7abadc35d2","kind":"PAGE","route":"people/Permissions","integratedCases":["people-permissions-register","people-viewer-restriction"],"integratedEvidence":"WP02_ADMIN_PERMISSIONS_VERIFICATION.json","status":"PARTIAL_WEB","trace":"https://github.com/momojdy/tiss-admin/blob/main/docs/screen-host-census.md#people-permissions-runtime-trace"},
     {"candidateId":"WTX-SERVICES-C-df44e5bc07e3","kind":"ALIAS","route":"servicesHelp","observedCases":["buyer-feature-support-aliases"],"evidence":"WP02_BUYER_SUPPORT_ROUTE_VERIFICATION.json","status":"PARTIAL_WEB","trace":"WP02_STATIC_ENTRY_RECONCILIATION.md"},
     {"candidateId":"WTX-SERVICES-C-454328871634","kind":"ALIAS","route":"servicesFeedback","observedCases":["buyer-feature-support-aliases"],"evidence":"WP02_BUYER_SUPPORT_ROUTE_VERIFICATION.json","status":"PARTIAL_WEB","trace":"WP02_STATIC_ENTRY_RECONCILIATION.md"},
     {"candidateId":"WTX-HABITA-C-7612de2aade9","kind":"ALIAS","route":"habitaHelp","observedCases":["buyer-feature-support-aliases"],"evidence":"WP02_BUYER_SUPPORT_ROUTE_VERIFICATION.json","status":"PARTIAL_WEB","trace":"WP02_STATIC_ENTRY_RECONCILIATION.md"},

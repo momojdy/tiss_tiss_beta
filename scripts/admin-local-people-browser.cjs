@@ -70,6 +70,36 @@ async function verifyPeople({ actors, pg, scenario, signIn, linkedBusiness, othe
     assert.ok(requests.filter(row => row.path === '/rest/v1/wantiss_admin_permission_grants' && row.status === 200).length >= 3);
   }));
 
+  await scenario('Super Admin reads the canonical Permissions list and opens the selected staff grant', () => signIn(superAdmin, 'people-permissions-register', async (page, requests, capture) => {
+    await page.getByRole('tab', { name: 'People', exact: true }).tap();
+    await button(page, 'People section').tap();
+    await button(page, 'Permissions').tap();
+    await text(page, 'Running grants').first().waitFor();
+    const search = page.getByLabel('Search grants by person, access or file', { exact: true });
+    await search.fill(staffName);
+    const editor = page.getByRole('button').filter({ hasText: /content\.manage · edit/i }).filter({ hasText: staffName });
+    await editor.first().waitFor({ timeout: 8000 });
+    const viewer = page.getByRole('button').filter({ hasText: /content\.manage · view/i }).filter({ hasText: staffName });
+    await viewer.first().waitFor();
+    await capture('people-permissions-canonical-list');
+    for (const [row, selected, other, label] of [
+      [editor, 'edit', 'view', 'editor'],
+      [viewer, 'view', 'edit', 'viewer'],
+    ]) {
+      await row.first().tap();
+      await button(page, 'Edit access').tap();
+      await text(page, `content.manage · ${selected}`).waitFor();
+      assert.equal(await text(page, `content.manage · ${other}`).count(), 0);
+      await capture(`people-permissions-selected-${label}`);
+      await button(page, 'Close').last().tap();
+      await button(page, 'Close').tap();
+      await row.first().waitFor();
+    }
+    assert.ok(requests.some(row => row.path === '/rest/v1/wantiss_admin_permission_grants' && row.status === 200));
+    assert.ok(!requests.some(row => row.path === '/functions/v1/wantiss-admin-staff' ||
+      (row.path === '/rest/v1/wantiss_admin_permission_grants' && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(row.method))));
+  }));
+
   await scenario('People viewer opens the persisted restriction from Accounts and Restrictions with read-only controls', () => signIn(peopleViewer, 'people-viewer-restriction', async (page, requests, capture) => {
     await text(page, 'Census People Viewer').first().waitFor();
     assert.deepEqual(await page.getByRole('tab').allTextContents(), ['People']);
