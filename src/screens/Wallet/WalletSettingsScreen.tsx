@@ -1,3 +1,4 @@
+import {useWalletTheme,walletForeground} from '../../shared/appearance/walletStyles';
 import {useFeatureAppearance} from '../../shared/appearance/useAppearance';
 import {Icon} from '../../features/Goodies/components/Icon';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -1293,6 +1294,7 @@ type Profile = { full_name: string | null; email: string | null; avatar_url: str
 type Wallet = { id: string; balance: number };
 
 function SectionTitle({ title }: { title: string }) {
+  const {styles}=useStyles();
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{title}</Text>
@@ -1318,23 +1320,25 @@ function SettingsRow({
   danger?: boolean;
   right?: React.ReactNode;
 }) {
+  const {styles,dark}=useStyles();
   return (
     <Pressable onPress={onPress} style={styles.row} accessibilityRole="button">
       <View style={[styles.rowIcon, danger && styles.rowIconDanger]}>
         {ionIcon ? (
-          <Ionicons name={ionIcon} size={26} color={danger ? DANGER : TEXT} />
+          <Ionicons name={ionIcon} size={26} color={walletForeground(danger ? DANGER : TEXT,dark)} />
         ) : communityIcon ? (
-          <MaterialCommunityIcons name={communityIcon} size={26} color={danger ? DANGER : TEXT} />
+          <MaterialCommunityIcons name={communityIcon} size={26} color={walletForeground(danger ? DANGER : TEXT,dark)} />
         ) : (
-          <MaterialIcons name={icon} size={26} color={danger ? DANGER : TEXT} />
+          <MaterialIcons name={icon} size={26} color={walletForeground(danger ? DANGER : TEXT,dark)} />
         )}
       </View>
       <Text style={[styles.rowLabel, danger && styles.dangerLabel]}>{label}</Text>
-      {right ?? <MaterialIcons name="keyboard-arrow-right" size={26} color={TEXT} />}
+      {right ?? <MaterialIcons name="keyboard-arrow-right" size={26} color={walletForeground(TEXT,dark)} />}
     </Pressable>
   );
 }
 function PromoBanner() {
+  const {styles}=useStyles();
   return (
     <View style={styles.banner}>
       <View style={styles.bannerCopy}>
@@ -1352,26 +1356,27 @@ function PromoBanner() {
 }
 
 function BottomNav({ onHomePress }: { onHomePress?: () => void }) {
+  const {styles,dark}=useStyles();
   return (
     <View style={styles.navOuter}>
       <View style={styles.walletNav}>
         <Pressable onPress={onHomePress} style={styles.walletNavItem}>
-          <MaterialCommunityIcons name="home-outline" size={29} color={MUTED} />
+          <MaterialCommunityIcons name="home-outline" size={29} color={walletForeground(MUTED,dark)} />
           <Text style={styles.walletNavLabelMuted}>Home</Text>
         </Pressable>
         <Pressable style={styles.walletNavItem}>
-          <MaterialCommunityIcons name="account-group-outline" size={29} color={MUTED} />
+          <MaterialCommunityIcons name="account-group-outline" size={29} color={walletForeground(MUTED,dark)} />
           <Text style={styles.walletNavLabelMuted}>Contacts</Text>
         </Pressable>
         <Pressable style={styles.walletNavItem}>
           <MaterialCommunityIcons name="qrcode-scan" size={48} color={NAV_GREEN} />
         </Pressable>
         <Pressable style={styles.walletNavItem}>
-          <MaterialIcons name="query-stats" size={29} color={MUTED} />
+          <MaterialIcons name="query-stats" size={29} color={walletForeground(MUTED,dark)} />
           <Text style={styles.walletNavLabelMuted}>Insights</Text>
         </Pressable>
         <Pressable style={styles.walletNavItem}>
-          <MaterialCommunityIcons name="cog-outline" size={29} color={TEXT} />
+          <MaterialCommunityIcons name="cog-outline" size={29} color={walletForeground(TEXT,dark)} />
           <Text style={styles.walletNavLabel}>Settings</Text>
           <View style={styles.walletNavIndicator} />
         </Pressable>
@@ -1396,7 +1401,8 @@ export default function WalletSettingsScreen({
   onQRPress,
 }: Props) {
   const {dark:isDark,setMode:changeWalletMode}=useFeatureAppearance('wallet');
-  const setIsDark=(value:boolean)=>{void changeWalletMode(value?'dark':'light');};
+  const {styles,dark}=useStyles();
+  const setIsDark=(value:boolean)=>{void changeWalletMode(value?'dark':'light').then(ok=>{if(!ok)Alert.alert('Appearance','Theme preference could not be saved. Try again.');});};
   const [profile, setProfile] = useState<Profile>({ full_name: null, email: null, avatar_url: null });
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [walletLoading, setWalletLoading] = useState(true);
@@ -1465,7 +1471,7 @@ export default function WalletSettingsScreen({
 
       <View style={styles.header}>
         <Pressable onPress={onBack} style={styles.headerIconButton} accessibilityLabel="Back">
-          <Icon name="chevL" size={20} color={TEXT} />
+          <Icon name="chevL" size={20} color={walletForeground(TEXT,dark)} />
         </Pressable>
         <Text style={styles.headerTitle}>Settings</Text>
         <Pressable onPress={() => setCountryPickerOpen(true)} style={styles.countryHeaderButton} accessibilityLabel="Select country">
@@ -1549,7 +1555,7 @@ export default function WalletSettingsScreen({
       <Modal transparent animationType="fade" visible={walletQrOpen} onRequestClose={() => setWalletQrOpen(false)}>
         <View style={styles.qrScrim}>
           <View style={styles.qrSheet}>
-            <Pressable onPress={() => setWalletQrOpen(false)} style={styles.qrClose}><MaterialIcons name="close" size={22} color={TEXT} /></Pressable>
+            <Pressable onPress={() => setWalletQrOpen(false)} style={styles.qrClose}><MaterialIcons name="close" size={22} color={walletForeground(TEXT,dark)} /></Pressable>
             <Text style={styles.qrTitle}>Your wallet QR</Text>
             
             <View style={styles.qrLargeFrame}>{walletQrToken ? <QRCode value={`wantiss://qr?token=${walletQrToken}`} size={220} color="#438C53" backgroundColor="#FFFFFF" /> : <Text style={styles.qrBody}>Your wallet QR is not available yet.</Text>}</View>
@@ -1562,12 +1568,12 @@ export default function WalletSettingsScreen({
         <View style={styles.countryScrim}>
           <View style={styles.countrySheet}>
             <View style={styles.countrySearchBox}>
-              <MaterialIcons name="search" size={22} color={MUTED} />
+              <MaterialIcons name="search" size={22} color={walletForeground(MUTED,dark)} />
               <TextInput
                 value={countrySearch}
                 onChangeText={setCountrySearch}
                 placeholder="Search country"
-                placeholderTextColor={MUTED}
+                placeholderTextColor={walletForeground(MUTED,dark)}
                 style={styles.countrySearchInput}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -1575,7 +1581,7 @@ export default function WalletSettingsScreen({
               />
               {countrySearch.length > 0 && (
                 <Pressable onPress={() => setCountrySearch('')} hitSlop={8}>
-                  <MaterialIcons name="close" size={20} color={MUTED} />
+                  <MaterialIcons name="close" size={20} color={walletForeground(MUTED,dark)} />
                 </Pressable>
               )}
             </View>
@@ -1590,7 +1596,7 @@ export default function WalletSettingsScreen({
                 <Pressable key={country.code} style={styles.countryOption} onPress={() => changeCountry(country.code)}>
                   <Text style={styles.optionFlag}>{country.flag}</Text>
                   <Text style={styles.countryName}>{country.name}</Text>
-                  {country.code === countryCode && <MaterialIcons name="check" size={22} color={TEXT} />}
+                  {country.code === countryCode && <MaterialIcons name="check" size={22} color={walletForeground(TEXT,dark)} />}
                 </Pressable>
               ))}
             </ScrollView>
@@ -1601,6 +1607,7 @@ export default function WalletSettingsScreen({
   );
 }
 
+const useStyles=()=>useWalletTheme(styles);
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: BACKGROUND },
   header: { width: '100%', height: 100, backgroundColor: BACKGROUND, paddingHorizontal: 10, paddingBottom: 4, justifyContent: 'flex-end', flexDirection: 'row', alignItems: 'flex-end', zIndex: 10, elevation: 10 },

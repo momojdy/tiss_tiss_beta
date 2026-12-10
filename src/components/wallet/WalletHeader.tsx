@@ -1,7 +1,8 @@
+import {useWalletTheme,walletForeground} from '../../shared/appearance/walletStyles';
 import {featureOrigin,originIndicator,contrastInk,type Feature} from '../../shared/featurePalette/contract';
 import {usePaletteDocument} from '../../shared/featurePalette/useFeaturePalette';
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFonts, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
 import { useFonts as useInterFonts, Inter_700Bold } from '@expo-google-fonts/inter';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -18,10 +19,11 @@ type IconName = 'arrow-left' | 'bell-outline' | 'help-circle-outline' | 'qrcode-
 function HeaderIconButton({ icon, onPress, badgeCount = 0, badgeColor = BADGE, label }: {
   icon: IconName; onPress: () => void; badgeCount?: number; badgeColor?: string; label: string;
 }) {
+  const {styles,dark}=useStyles();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={styles.iconButton}>
       <View style={styles.iconStack}>
-        {icon === 'arrow-left' ? <Icon name="chevL" size={20} color={OLIVE} /> : <MaterialCommunityIcons name={icon} size={20} color={OLIVE} />}
+        {icon === 'arrow-left' ? <Icon name="chevL" size={20} color={walletForeground(OLIVE,dark)} /> : <MaterialCommunityIcons name={icon} size={20} color={walletForeground(OLIVE,dark)} />}
         {badgeCount > 0 && (
           <View style={[styles.badge, {backgroundColor: badgeColor}]}>
             <Text style={[styles.badgeText, interLoadedStyle, {color: contrastInk(badgeColor)}]}>{badgeCount >= 100 ? '99+' : String(badgeCount)}</Text>
@@ -37,7 +39,8 @@ const interLoadedStyle = { fontFamily: 'Inter_600SemiBold' as const };
 export default function WalletHeader({ onBack, onNotificationsPress, onHelpPress, onScanPress }: {
   onBack: () => void; onNotificationsPress?: () => void; onHelpPress?: () => void; onScanPress?: () => void;
 }) {
-  const palette=usePaletteDocument(), mode=useColorScheme()==='dark'?'dark':'light';
+  const {styles,dark}=useStyles();
+  const palette=usePaletteDocument(), mode=dark?'dark':'light';
   const [unread, setUnread] = useState<{count:number;origin?:Feature}>({count:0});
   const badgeColor=originIndicator(palette,unread.origin,mode,'notificationIndicator',BADGE);
   const [manropeLoaded] = useFonts({ Manrope_800ExtraBold });
@@ -83,6 +86,7 @@ export default function WalletHeader({ onBack, onNotificationsPress, onHelpPress
   );
 }
 
+const useStyles=()=>useWalletTheme(styles);
 const styles = StyleSheet.create({
   header: { width: '100%', height: 100, backgroundColor: BACKGROUND, paddingHorizontal: 10, paddingBottom: 4, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'flex-end' },
   row: { width: '100%', height: 36, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },

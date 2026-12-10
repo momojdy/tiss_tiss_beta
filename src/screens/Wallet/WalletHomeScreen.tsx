@@ -1,3 +1,5 @@
+import {StatusBar} from 'expo-status-bar';
+import {useWalletTheme,walletForeground} from '../../shared/appearance/walletStyles';
 import React from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import WalletHeader from '../../components/wallet/WalletHeader';
@@ -13,35 +15,38 @@ const MUTED = '#5F6B5A';
 const NAV_GREEN = '#81C56C';
 
 function WalletNavLabel({ children }: { children: string }) {
+  const {styles}=useStyles();
   return <Text style={styles.walletNavLabel}>{children}</Text>;
 }
 
 function WalletNavIndicator() {
+  const {styles}=useStyles();
   return <View style={styles.walletNavIndicator} />;
 }
 
 function WalletBottomNav({ onHomePress, onMePress, onQRPress }: { onHomePress?: () => void; onMePress?: () => void; onQRPress?: () => void }) {
+  const {styles,dark}=useStyles();
   return (
     <View style={styles.navOuter}>
       <View style={styles.walletNav}>
         <Pressable onPress={onHomePress} style={styles.walletNavItem}>
-          <MaterialCommunityIcons name="home-outline" size={23} color={NAV_DARK} />
+          <MaterialCommunityIcons name="home-outline" size={23} color={walletForeground(NAV_DARK,dark)} />
           <WalletNavLabel>Home</WalletNavLabel>
           <WalletNavIndicator />
         </Pressable>
         <Pressable style={styles.walletNavItem}>
-          <MaterialCommunityIcons name="account-group-outline" size={23} color={MUTED} />
+          <MaterialCommunityIcons name="account-group-outline" size={23} color={walletForeground(MUTED,dark)} />
           <Text style={styles.walletNavLabelMuted}>Contacts</Text>
         </Pressable>
         <Pressable onPress={onQRPress} style={styles.walletNavItem}>
           <MaterialCommunityIcons name="qrcode-scan" size={48} color={NAV_GREEN} />
         </Pressable>
         <Pressable style={styles.walletNavItem}>
-          <MaterialIcons name="query-stats" size={23} color={MUTED} />
+          <MaterialIcons name="query-stats" size={23} color={walletForeground(MUTED,dark)} />
           <Text style={styles.walletNavLabelMuted}>Insights</Text>
         </Pressable>
         <Pressable onPress={onMePress} style={styles.walletNavItem}>
-          <MaterialCommunityIcons name="cog-outline" size={23} color={MUTED} />
+          <MaterialCommunityIcons name="cog-outline" size={23} color={walletForeground(MUTED,dark)} />
           <Text style={styles.walletNavLabelMuted}>Settings</Text>
         </Pressable>
       </View>
@@ -67,8 +72,10 @@ export default function WalletHomeScreen({
   onQRPress,
   onRecentActivityPress,
 }: Props) {
+  const {styles,dark}=useStyles();
   return (
     <View style={styles.page}>
+      <StatusBar style={dark?'light':'dark'}/>
       <WalletHeader
         onBack={onBack ?? (() => {})}
         onNotificationsPress={onNotificationsPress}
@@ -91,7 +98,7 @@ export default function WalletHomeScreen({
           ].map(action => (
             <Pressable key={action.label} onPress={'onPress' in action ? action.onPress : undefined} style={styles.actionItem}>
               <View style={styles.actionIcon}>
-                <MaterialCommunityIcons name={action.icon} size={18} color="#1A2517" />
+                <MaterialCommunityIcons name={action.icon} size={18} color={walletForeground('#1A2517',dark)} />
               </View>
               <Text style={styles.actionLabel}>{action.label}</Text>
             </Pressable>
@@ -110,6 +117,7 @@ export default function WalletHomeScreen({
   );
 }
 
+const useStyles=()=>useWalletTheme(styles);
 const styles = StyleSheet.create({
   page: {
     flex: 1,

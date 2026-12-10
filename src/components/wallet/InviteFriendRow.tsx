@@ -1,3 +1,4 @@
+import {useWalletTheme,walletForeground} from '../../shared/appearance/walletStyles';
 import React, { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -46,6 +47,7 @@ type Props = {
 };
 
 export default function InviteFriendRow({ onPress }: Props) {
+  const {styles}=useStyles();
   const ratio = useAspectRatio(IMAGE);
   const imageWidth = ratio ? IMG_H * ratio : 0;
 
@@ -77,6 +79,7 @@ export default function InviteFriendRow({ onPress }: Props) {
   );
 }
 
+const useStyles=()=>useWalletTheme(styles);
 const styles = StyleSheet.create({
   row: {
     width: 'auto',

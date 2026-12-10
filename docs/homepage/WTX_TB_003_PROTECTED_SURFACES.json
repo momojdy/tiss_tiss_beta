@@ -630,7 +630,7 @@
       {
         "path": "src/screens/Wallet/WalletSettingsScreen.tsx",
         "before": "6c4d120ca68e5a10b83c49e86232714361931999",
-        "after": "700145c2d7f9f8ba6740af7f69cd6b255a3e9bad"
+        "after": "e3d0bd838ff088dc4fae9d898903f37ea4449b6e"
       },
       {
         "path": "src/screens/businessSpace/BusinessSpaceScreen.tsx",
@@ -1064,5 +1064,10 @@
         ]
       }
     ]
+  },
+  "walletAppearanceVisual": {
+    "date": "2026-12-11",
+    "baseCommit": "e11765e1a96edaf6b62a31c46779d270e1c271ec",
+    "scope": "Wallet Home and Settings visual themes and five home cards. Preserve branded green balance art and QR quiet zone. Independent wallet preference, no system mode."
   }
 }

@@ -1074,3 +1074,7 @@ The independent Main appearance now drives the Home background and status bar, c
 ### 2026-12-11 — Main Me appearance
 
 Me and all six existing cards/rows now use Main's manual appearance. Dark colors are confined to dark mode; original light gradients, type sizes and weights, icons and geometry are preserved, including the savings amount at 18px/700. Historical source and dark icon guards remain. Discovery/commerce, Wallet surfaces, Flyz, Frenzies and other unthemed screens still require dedicated coverage and native verification. No backend changes or deployment.
+
+### 2026-12-11 — Wallet independent appearance
+
+Wallet Home, Settings, header, points, recent activity, earn-points and invite cards now render the independent `wallet` manual preference, retaining the existing green identity, layout, icons and light-mode styles. The already-dark branded balance card is unchanged; QR artwork retains white quiet zones. Main-only changes do not affect Wallet. Its local theme switch can override a prior all-feature broadcast. Remaining Wallet subpages and native verification are still open. No backend or deployment changes.

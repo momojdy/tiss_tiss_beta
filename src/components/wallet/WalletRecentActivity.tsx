@@ -1,3 +1,4 @@
+import {useWalletTheme,walletForeground} from '../../shared/appearance/walletStyles';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -212,6 +213,7 @@ export default function WalletRecentActivity({
   onOpenActivity,
   onSeeAll,
 }: Props) {
+  const {styles,dark}=useStyles();
   const [selectedFilter, setSelectedFilter] = useState<Filter>('All');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -333,7 +335,7 @@ export default function WalletRecentActivity({
         <View style={styles.stateBox28}>
           <ActivityIndicator
             size="small"
-            color={GREEN}
+            color={walletForeground(GREEN,dark)}
             style={{ transform: [{ scale: 1.1 }] }}
           />
         </View>
@@ -381,7 +383,7 @@ export default function WalletRecentActivity({
                   <MaterialGlyph
                     spec={iconForActivity(activity)}
                     size={20}
-                    color={even ? GREEN : SAGE_TINT}
+                    color={walletForeground(even ? GREEN : SAGE_TINT,dark)}
                   />
                 </View>
 
@@ -406,7 +408,7 @@ export default function WalletRecentActivity({
                   style={[
                     styles.amount,
                     {
-                      color: isDebit(activity) ? OLIVE : GREEN,
+                      color: walletForeground(isDebit(activity) ? OLIVE : GREEN,dark),
                     },
                   ]}
                 >
@@ -423,6 +425,7 @@ export default function WalletRecentActivity({
   );
 }
 
+const useStyles=()=>useWalletTheme(styles);
 const styles = StyleSheet.create({
   root: {
     width: '100%',

@@ -1,3 +1,4 @@
+import {useWalletTheme,walletForeground} from '../../shared/appearance/walletStyles';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { supabase } from '../../lib/supabase';
@@ -57,6 +58,7 @@ export default function WantissPoints({
   height?: number;
   onUsePoints?: () => void;
 }) {
+  const {styles}=useStyles();
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [s, setS] = useState<Summary>(INITIAL);
@@ -179,6 +181,7 @@ export default function WantissPoints({
   );
 }
 
+const useStyles=()=>useWalletTheme(styles);
 const styles = StyleSheet.create({
   card: {
     marginHorizontal: 15,

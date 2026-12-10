@@ -1,3 +1,4 @@
+import {useWalletTheme,walletForeground} from '../../shared/appearance/walletStyles';
 import React, { useState } from 'react';
 import { Image, LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export default function EarnMorePointsCard({ onExplore }: Props) {
+  const {styles,dark}=useStyles();
   const [width, setWidth] = useState(0);
 
   const onLayout = (event: LayoutChangeEvent) => {
@@ -36,7 +38,7 @@ export default function EarnMorePointsCard({ onExplore }: Props) {
         <View style={styles.clip} pointerEvents="box-none">
           <View style={styles.row}>
             <View style={styles.iconWrap}>
-              <MaterialCommunityIcons name="star-four-points" size={40} color={OLIVE} />
+              <MaterialCommunityIcons name="star-four-points" size={40} color={walletForeground(OLIVE,dark)} />
             </View>
 
             <View style={styles.column}>
@@ -72,6 +74,7 @@ export default function EarnMorePointsCard({ onExplore }: Props) {
   );
 }
 
+const useStyles=()=>useWalletTheme(styles);
 const styles = StyleSheet.create({
   card: {
     marginHorizontal: 15,
