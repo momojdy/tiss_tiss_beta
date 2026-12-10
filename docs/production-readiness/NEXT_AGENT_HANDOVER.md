@@ -12,7 +12,7 @@ WP-02 remains active. WP-00 preflight is recorded and WP-01 has a source-backed 
 | WP-05 scoped upgrade | Consumer `57ef0d56` removes the superseded recursive membership policy in the guarded hardening state. Eight isolated cases passed, including a transaction rollback, idempotent reapply, access scope, and existing first-workspace approval. [Migration reconciliation](MIGRATION_AND_SCHEMA_RECONCILIATION.md#wp-05--membership-policy-upgrade-checkpoint) |
 | WP-06 CI and toolchain | Consumer `8e7e1846`, `6348252d` and `93e9a06a` repaired checkout and source fixtures. The `bf756dda` hosted API run passed all 80 cases using the previously verified web artifact. The `53242393` clean SDK lockfile passed local TypeScript, Chromium boot and all three platform JS exports. Hosted Expo Doctor passed on `53242393`. The combined SDK and Wallet QR walk passed 35 local cases. [Dependencies and blockers](DEPENDENCIES_AND_BLOCKERS.md) |
 
-The final Consumer verification exposed a refresh race in the My Activity selector when the unread count changed. The browser runner now uses `activity-notifications-tab`. Take the exact latest [Expo validation](https://github.com/momojdy/tiss_tiss_beta/actions/workflows/expo-validation.yml) result from `main`.
+Consumer `43e60e27` adds `activity-notifications-tab` for the unread-refresh race. The corrected local and hosted API reports both pass 81 cases. Hosted Expo Doctor, TypeScript and build passed on that exact revision. The SDK revision also produced a signed ARM64 development APK. [Hosted evidence](https://github.com/momojdy/tiss_tiss_beta/actions/runs/48606714309) · [APK build](https://github.com/momojdy/tiss_tiss_beta/actions/runs/48604325240)
 
 ## Resume here
 
