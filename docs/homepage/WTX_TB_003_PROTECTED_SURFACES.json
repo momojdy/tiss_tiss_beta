@@ -1,7 +1,7 @@
 {
   "package": "WTX-TB-003",
   "baselineCommit": "e5273c255a37553fbbe88ac2dcd830eb25dd7982",
-  "rule": "Previously approved files are pinned byte-for-byte except explicitly authorized integrations. Founder correction 2026-12-11 permits Home dock navigation and scroll reset, retaining original appearance and saved offsets for other channels. Founder correction also permits cart drag surface, caption overflow control and promotion of the existing Top component; no other styling changes. The screenshot-led Favs comment sheet and empty state are explicitly authorized; comment interactions remain local to the preview. Founder-authorized 2026-12-11 dock consistency correction: share the approved Home renderer with Cart and Me; keep Me content and other designs unchanged. The Home/Me host retains its scoped preview model across these dock destinations, shares the existing unread indicator subscription and mounts only the active body; production release gates are unchanged. Founder-approved Me typography correction changes numeric font weights only, retaining all sizes and existing design. Founder screenshot correction restores the original Me profile/savings typography and authorizes only the Followed Shops glyph replacement outside that selection. Founder-authorized Me action icon correction replaces only the nine quick-link/order glyphs with a single thin outline renderer, retaining all prior typography and row layout.",
+  "rule": "Previously approved files are pinned byte-for-byte except explicitly authorized integrations. Founder correction 2026-12-11 permits Home dock navigation and scroll reset, retaining original appearance and saved offsets for other channels. Founder correction also permits cart drag surface, caption overflow control and promotion of the existing Top component; no other styling changes. The screenshot-led Favs comment sheet and empty state are explicitly authorized; comment interactions remain local to the preview. Founder-authorized 2026-12-11 dock consistency correction: share the approved Home renderer with Cart and Me; keep Me content and other designs unchanged. The Home/Me host retains its scoped preview model across these dock destinations, shares the existing unread indicator subscription and mounts only the active body; production release gates are unchanged. Founder-approved Me typography correction changes numeric font weights only, retaining all sizes and existing design. Founder screenshot correction restores the original Me profile/savings typography and authorizes only the Followed Shops glyph replacement outside that selection. Founder-authorized Me action icon correction replaces only the nine quick-link/order glyphs with a single thin outline renderer, retaining all prior typography and row layout. Founder-authorized Me icon balance correction supersedes only the previous icon geometry: restore original silhouettes except History and Followed Shops, medium 1.45 stroke.",
   "authorizedIntegration": [
     {
       "path": "src/screens/Main/home/discovery/useHomeDesignPreview.ts",
@@ -164,7 +164,7 @@
     "src/components/me/MeOrdersCard.tsx": "395888d2fe6772259f6280442d42390d83e5fe00",
     "src/components/me/MeServicesRow.tsx": "54691e5f48aeaf7aa5c021ee9acbfcb96acc4ada",
     "src/components/me/MeCouponCenter.tsx": "2345fc7188d022543b5307bdda333eb0d4f75530",
-    "src/components/me/MeActionIcon.tsx": "fa6f9c82fdd9f0af8aa1300cfda473e7029981fc"
+    "src/components/me/MeActionIcon.tsx": "945b5f313ed160c4da772fb7561dd09b291dd244"
   },
   "founderCorrection": {
     "date": "2026-12-11",
@@ -516,5 +516,16 @@
         "weights": []
       }
     ]
+  },
+  "meIconBalanceCorrection": {
+    "date": "2026-12-11",
+    "baseCommit": "131768a1d7a7e5735842b8ba44bb4b9eef40a2a7",
+    "path": "src/components/me/MeActionIcon.tsx",
+    "before": "fa6f9c82fdd9f0af8aa1300cfda473e7029981fc",
+    "after": "945b5f313ed160c4da772fb7561dd09b291dd244",
+    "decision": "Restore seven original icon concepts, retain exact new History geometry, new shop/check glyph, medium 1.45 stroke. No other UI changes.",
+    "originalIconSourceCommit": "f8ba94af00a7ad3620e23759a3443c31362e558b",
+    "ioniconsSource": "https://github.com/ionic-team/ionicons/tree/v7.4.0/src/svg",
+    "stroke": 1.45
   }
 }

@@ -265,10 +265,10 @@ test('Founder-approved Me typography and row glyphs preserve all font sizes and 
 });
 
 
-test('Founder-approved Me action icons use one thin outline renderer, preserve both row layouts and dispatch original callbacks',()=>{
+test('Founder-approved original Me silhouettes use balanced outlines, preserve both row layouts and dispatch original callbacks',()=>{
  const dir='src/components/me/',read=name=>fs.readFileSync(path.join(root,dir+name+'.tsx'),'utf8');
  const compile=src=>ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText;
- const dep={'react':react,'react-native':native,'react-native-svg':{__esModule:true,default:'Svg',Path:'Path',Circle:'Circle'},'@expo/vector-icons':{Ionicons:'Ionicons'}};
+ const dep={'react':react,'react-native':native,'react-native-svg':{__esModule:true,default:'Svg',Path:'Path',Circle:'Circle',G:'G',Rect:'Rect'},'@expo/vector-icons':{Ionicons:'Ionicons'}};
  const loadRow=name=>{const mod={exports:{}};new Function('require','module','exports',compile(read(name)))(request=>{assert.ok(request in dep,request);return dep[request];},mod,mod.exports);return mod.exports;};
  dep['./MeActionIcon']=loadRow('MeActionIcon');
  const glyph=dep['./MeActionIcon'].MeActionIcon;
@@ -285,8 +285,12 @@ test('Founder-approved Me action icons use one thin outline renderer, preserve b
    const [label,name]=items[index],icon=nodes(button).find(n=>n.type===glyph),text=nodes(button).find(n=>n.type==='Text');
    assert.ok(text.children.includes(label));assert.equal(icon.props.name,name);assert.equal(icon.props.size,22);assert.equal(icon.props.color,'#25232A');
    button.props.onPress();
-   const svg=glyph(icon.props);assert.equal(svg.type,'Svg');assert.equal(svg.props.width,22);assert.equal(svg.props.height,22);assert.equal(svg.props.viewBox,'0 0 24 24');assert.equal(svg.props.strokeWidth,1.25);assert.equal(svg.props.fill,'none');assert.equal(svg.props.stroke,'#25232A');assert.equal(svg.props.strokeLinecap,'round');assert.equal(svg.props.strokeLinejoin,'round');
-   const geometry=nodes(svg).filter(n=>n.type==='Path'||n.type==='Circle');assert.ok(geometry.length);assert.ok(geometry.every(n=>n.props.fill===undefined||n.props.fill==='none'));
+   const svg=glyph(icon.props);assert.equal(svg.type,'Svg');assert.equal(svg.props.width,22);assert.equal(svg.props.height,22);assert.equal(svg.props.viewBox,'0 0 24 24');assert.equal(svg.props.strokeWidth,1.45);assert.equal(svg.props.fill,'none');assert.equal(svg.props.stroke,'#25232A');assert.equal(svg.props.strokeLinecap,'round');assert.equal(svg.props.strokeLinejoin,'round');
+   const geometry=nodes(svg).filter(n=>['Path','Circle','Rect'].includes(n.type));assert.ok(geometry.length);
+   const dots=geometry.filter(n=>n.props.fill!==undefined&&n.props.fill!=='none');
+   assert.equal(dots.length,name==='to-pay'?1:name==='to-review'?3:0);
+   assert.ok(dots.every(n=>n.type==='Circle'&&n.props.r===26&&n.props.stroke==='none'&&n.props.fill==='#25232A'));
+   for(const group of nodes(svg).filter(n=>n.type==='G'))assert.ok(Math.abs(group.props.scale*group.props.strokeWidth-1.45)<1e-8,'Original SVG coordinate system has the same effective stroke');
    paths.add(JSON.stringify(geometry.map(n=>n.props)));
   });
   assert.deepEqual(calls,items.map(([,name])=>name));
@@ -296,4 +300,14 @@ test('Founder-approved Me action icons use one thin outline renderer, preserve b
   assert.equal(fingerprint(style),record.originalStyleFingerprint);assert.equal(gitBlob(record.path),record.after);
  }
  assert.equal(paths.size,9,'Each action has a distinct outline glyph');
+ const shape=name=>nodes(glyph({name})).filter(n=>n.type==='Path').map(n=>n.props.d).join(' ');
+ assert.match(shape('express'),/M3 17\.1101V6\.88992/);
+ assert.match(shape('favorites'),/M480,208H308L256,48/);
+ assert.match(shape('to-ship'),/M448,341\.37V170\.61/);
+ assert.match(shape('to-review'),/M87\.48,380/);
+ assert.match(shape('refund-support'),/M288,193/);
+ assert.match(shape('to-receive'),/M6\.65 5\.25h10\.3/);
+ assert.match(shape('followed-shops'),/m13\.5 15\.4 1\.5 1\.5 3-3\.2/);
+ assert.equal(shape('history'),'M3.2 9.3A9.1 9.1 0 1 1 4.1 17M3.2 3.7v5.6h5.6M12 7.1v5.3l3.3 2.2');
+ assert.equal(gitBlob(dir+'MeActionIcon.tsx'),manifest.meIconBalanceCorrection.after);
 });
