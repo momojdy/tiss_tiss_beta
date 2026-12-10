@@ -1,9 +1,11 @@
+import {useMainAppearance} from '../appearance/useAppearance';
+import {MAIN_DARK,useMainStyles} from '../appearance/mainStyles';
 import React,{useState} from 'react';
 import {Image,Pressable,Text,View} from 'react-native';
 import Svg,{Path,Circle} from 'react-native-svg';
 import {useHome} from '../../screens/Main/home/HomeContentContext';
 import {BASE,MAGENTA} from '../../screens/Main/home/homeConstants';
-import {s} from '../../screens/Main/home/homeStyles';
+import {s as lightStyles} from '../../screens/Main/home/homeStyles';
 import {contrastInk} from '../featurePalette/contract';
 import {UnreadDot} from '../featurePalette/UnreadDot';
 
@@ -20,10 +22,10 @@ function HomeNavIcon({name,color=NAV_MUTED}:{color?:string;name:'television-play
  </Svg>;
 }
 
-function NavLabel({children,style}:{children:string;style?:object}){return <Text style={[s.navLabel,style]}>{children}
+function NavLabel({children,style}:{children:string;style?:object}){const s=useMainStyles(lightStyles);return <Text style={[s.navLabel,style]}>{children}
     </Text>}
 
-function MessageBadge({count,color}:{count:number;color?:string}){if(count<=0)return null;
+function MessageBadge({count,color}:{count:number;color?:string}){const s=useMainStyles(lightStyles);if(count<=0)return null;
   const label=count>99?'99+':String(count);
   return <View style={[s.messageBadge,color?{backgroundColor:color}:null]}>
     <Text style={[s.messageBadgeText,color?{color:contrastInk(color)}:null]}>{label}
@@ -32,11 +34,11 @@ function MessageBadge({count,color}:{count:number;color?:string}){if(count<=0)re
 
 /** One visual contract for the three main buyer docks. Screen owns navigation and placement; no data reads here. */
 export function WantissBottomDock({activeTab='home',onHomePress,onShowcasePress,onMessagesPress,onCartPress,onMePress,cartCount=0,messageCount=0,messageColor,notificationColor=MAGENTA,hasNotifications=false}:{activeTab?:WantissDockTab;cartCount?:number}&WantissDockActions&WantissDockIndicators){
- const {copy:h,images:im}=useHome();
+ const {copy:h,images:im}=useHome();const {dark}=useMainAppearance();const s=useMainStyles(lightStyles);
  const uri=im.logo_asset_key||WANTISS_LOGO;
  const [failedLogo,setFailedLogo]=useState<string>();
- const color=(tab:WantissDockTab)=>activeTab===tab?MAGENTA:NAV_MUTED;
- const labelStyle=(tab:WantissDockTab)=>activeTab===tab?{color:MAGENTA}:undefined;
+ const color=(tab:WantissDockTab)=>activeTab===tab?(dark?MAIN_DARK.accent:MAGENTA):(dark?MAIN_DARK.muted:NAV_MUTED);
+ const labelStyle=(tab:WantissDockTab)=>activeTab===tab?{color:dark?MAIN_DARK.accent:MAGENTA}:undefined;
  const state=(tab:WantissDockTab,action?:()=>void)=>({selected:activeTab===tab,disabled:activeTab!==tab&&!action});
  return <View style={{paddingHorizontal:14}} pointerEvents="box-none">
   <View style={s.nav} testID="wantiss-bottom-dock">

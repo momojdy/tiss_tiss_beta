@@ -1,3 +1,5 @@
+import {useMainAppearance} from '../../../shared/appearance/useAppearance';
+import {MAIN_DARK,useMainStyles} from '../../../shared/appearance/mainStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -5,7 +7,7 @@ import { useHome } from './HomeContentContext';
 import { MAGENTA } from './homeConstants';
 import { useHomeSloganStyle } from '../../../lib/useHomeSloganStyle';
 import { HomeSloganCarousel } from '../../../lib/HomeSloganCarousel';
-import { s } from './homeStyles';
+import { s as lightStyles } from './homeStyles';
 import { HomeSearchInput } from '../../../lib/HomeSearchInput';
 import { readHomeSearch, validHomeSearchQuery } from '../../../lib/homeSearch';
 import { goodiesDiscoveryRpc } from '../../../lib/goodiesDiscoveryRpc';
@@ -22,7 +24,7 @@ type Props = {
 
 export function SearchBar({onSearch,marketId,history=[],trending=[],onClearHistory,onScan,onCamera}:Props={}) {
   const {copy:h}=useHome();
-  const sloganStyle=useHomeSloganStyle();
+  const sloganStyle=useHomeSloganStyle();const {dark}=useMainAppearance();const s=useMainStyles(lightStyles);
   const [query,setQuery]=useState('');
   const [focused,setFocused]=useState(false);
   const blur=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
@@ -64,18 +66,18 @@ export function SearchBar({onSearch,marketId,history=[],trending=[],onClearHisto
   const showTrending=focused&&!query.trim()&&trendItems.length>0;
   const choices=(values:readonly string[],label:string)=><View accessibilityLabel={label}>
     {values.map(value=><Pressable key={value} accessibilityRole="button" onPress={()=>submit(value)}
-      style={{paddingHorizontal:8,paddingVertical:10}}><Text style={{color:'#2A1824'}} numberOfLines={1}>{value}</Text></Pressable>)}
+      style={{paddingHorizontal:8,paddingVertical:10}}><Text style={{color:dark?MAIN_DARK.ink:'#2A1824'}} numberOfLines={1}>{value}</Text></Pressable>)}
   </View>;
   return <View>
     <HomeSearchInput copy={h} onSearch={onSearch?submit:undefined} onQueryChange={setQuery}
       onFocusChange={focusChanged} onScan={onScan} onCamera={onCamera}
-      slogan={<HomeSloganCarousel slogans={[h.slogan_2,h.slogan_3,h.slogan_1]} sloganStyle={sloganStyle}/>}
+      slogan={<HomeSloganCarousel slogans={[h.slogan_2,h.slogan_3,h.slogan_1]} sloganStyle={dark?{...sloganStyle,color:MAIN_DARK.ink}:sloganStyle}/>}
       scan={<MaterialCommunityIcons name="line-scan" size={30} color={MAGENTA}/>}
       camera={<MaterialCommunityIcons name="camera-outline" size={25} color="rgba(136,136,142,0.635)"/>}
       barStyle={s.search} inputStyle={[s.searchInput,{fontStyle:'normal'}]} buttonStyle={s.searchBtn} buttonTextStyle={s.searchBtnText}/>
     {!!items.length&&choices(items,'Search suggestions')}
-    {showRecent?<View><Text style={{color:MAGENTA,padding:8}}>Recent searches</Text>{choices(history,'Recent searches')}
-      <Pressable accessibilityRole="button" onPress={onClearHistory} style={{padding:8}}><Text style={{color:MAGENTA}}>Clear history</Text></Pressable></View>:null}
-    {showTrending?<View><Text style={{color:MAGENTA,padding:8}}>Trending searches</Text>{choices(trendItems,'Trending searches')}</View>:null}
+    {showRecent?<View><Text style={{color:dark?MAIN_DARK.accent:MAGENTA,padding:8}}>Recent searches</Text>{choices(history,'Recent searches')}
+      <Pressable accessibilityRole="button" onPress={onClearHistory} style={{padding:8}}><Text style={{color:dark?MAIN_DARK.accent:MAGENTA}}>Clear history</Text></Pressable></View>:null}
+    {showTrending?<View><Text style={{color:dark?MAIN_DARK.accent:MAGENTA,padding:8}}>Trending searches</Text>{choices(trendItems,'Trending searches')}</View>:null}
   </View>;
 }

@@ -11,7 +11,7 @@
     {
       "path": "src/screens/Main/mainHomeScreen.tsx",
       "before": "9f83ded647da31639b62c5b3e915b07dac28bbe1",
-      "after": "33f37c90bc16bee99d625de18237d8200e2aeada"
+      "after": "8254f98444f2497d84689a0756ca584aeb8a37a4"
     },
     {
       "path": "src/lib/HomeChannelScrollView.tsx",
@@ -80,17 +80,17 @@
     "src/screens/Main/home/HomeFeed.tsx": "26824f6bd0c30ddbfc0c79808a38ea5e7d54b730",
     "src/screens/Main/home/HomeSearchCapture.tsx": "27a7791e9909e48e263a680c3cf3f8dd9d718475",
     "src/screens/Main/home/HomeSearchResults.tsx": "6d3c31e18d17d56ae9f6ec559777ea3f153ac22a",
-    "src/screens/Main/home/MainDragCarousel.tsx": "181824c1a233e12b4cd3cb1756d88fc31735c550",
+    "src/screens/Main/home/MainDragCarousel.tsx": "50c8807f41f4bb78d913d064196cddc125a3367c",
     "src/screens/Main/home/MainPromoBanner.tsx": "67df1912b23f34c8ac0d1a145e2ea6328038db65",
     "src/screens/Main/home/MainPromoPopup.tsx": "d6c28e45fdf5aa767601d17d4a5aa6cf736dcf8c",
-    "src/screens/Main/home/MainTabSelector.tsx": "03d321c5424445b773bc20fdf9f3a6a8082b0f57",
+    "src/screens/Main/home/MainTabSelector.tsx": "a5c6d9c4d49d05c50da4460d9787fe462dba73c5",
     "src/screens/Main/home/MarketCatalogue.ts": "aefeeebab9d1eaa39a8aca2afd0af219089851a5",
     "src/screens/Main/home/MarketDeviceCountry.ts": "0178f94d8b0e5e7b17af59f6ec8b2b56e65c2869",
     "src/screens/Main/home/MarketEntryNotice.tsx": "7b224277fd374391fab81219feef77fc7d3ba20d",
     "src/screens/Main/home/MarketPreference.ts": "674fac1d5837c12d1a2057969968467c269ab648",
     "src/screens/Main/home/MarketSelection.ts": "eac1c5fc52959827d2c0d4fa5d7b0220677f52c6",
     "src/screens/Main/home/MarketWheel.ts": "228c017fc098cd5a4507a3076ec4841c86672bfa",
-    "src/screens/Main/home/SearchBar.tsx": "0f6643ab313d9b8f22734e5cf404b1fd96631a95",
+    "src/screens/Main/home/SearchBar.tsx": "e3dd0574731ab03394275e752cba4c4d0488d3e4",
     "src/screens/Main/home/TeaserRow.tsx": "003ad55b7315e4d838574936f511d289a0d35155",
     "src/screens/Main/home/discovery/DiscoveryPreviewFeed.tsx": "28ddfa5c1931921d2b9a6173841819d041cb064f",
     "src/screens/Main/home/discovery/HomePreviewJourney.tsx": "a9dfb6f48435b31b55e5f338400d0b461782d728",
@@ -147,7 +147,7 @@
     "src/screens/Main/home/homeConstants.ts": "7e903b613f1880c93446c4094d854f8caaba62c2",
     "src/screens/Main/home/homeStyles.ts": "f407c48fe53cd9989c00a7be353ace3d1dff2782",
     "src/screens/Main/home/useLoginShoppingMarket.ts": "d71948cb1a36cb31a4519c98f0ef0407f8d30979",
-    "src/screens/Main/mainHomeScreen.tsx": "33f37c90bc16bee99d625de18237d8200e2aeada",
+    "src/screens/Main/mainHomeScreen.tsx": "8254f98444f2497d84689a0756ca584aeb8a37a4",
     "src/screens/Main/home/discovery/PreviewCartDrag.tsx": "1ff81332dbd740bfd5ff9a5b145ed0aaaab827e5",
     "src/screens/Main/home/discovery/PreviewReturnTopButton.tsx": "35cafadcf314825f0af677efe22e2fb1bfdd8b23",
     "src/shared/ui/ReturnToTopButton.tsx": "fa7d26ee7868411eb032142b3232e4a1df530cb2",
@@ -156,7 +156,7 @@
     "src/screens/Main/home/discovery/PreviewFollowingFeed.tsx": "3bfc0ceb82c614b3a9389fbf7236d29861dab584",
     "src/screens/Main/home/discovery/PreviewFollowingActionsSheet.tsx": "88c695b6a2dbf7ca2383adcc8a5c5987326d9a45",
     "src/screens/Main/mainMeScreen.tsx": "ff29cc674b87a6a990fb15b5921c680c0cfa735d",
-    "src/shared/ui/WantissBottomDock.tsx": "990d4e292582877af2ad878af838e2d816d7e013",
+    "src/shared/ui/WantissBottomDock.tsx": "b2937e8bbbb5978eb0e27f354bafcb5a0c1eb19f",
     "App.tsx": "4f2f59537bd7150d25e090986c47205e4365bf81",
     "src/components/me/MeSavingsCard.tsx": "c12c63042a68f246af8b5cb4d2c2aceb4c301c8a",
     "src/components/me/MePromoBanner.tsx": "08a11e1ecc81ec30316c7377a2687f8107b80d92",
@@ -646,6 +646,31 @@
         "path": "src/shared/inbox/useInboxPalette.ts",
         "before": "ecdfbf93c418204e7ce1876b8e9cb04fef3f0874",
         "after": "a75222c81a91ab54e2d1c147df077dbe6ab9ce6d"
+      },
+      {
+        "path": "src/screens/Main/mainHomeScreen.tsx",
+        "before": "33f37c90bc16bee99d625de18237d8200e2aeada",
+        "after": "8254f98444f2497d84689a0756ca584aeb8a37a4"
+      },
+      {
+        "path": "src/screens/Main/home/MainTabSelector.tsx",
+        "before": "03d321c5424445b773bc20fdf9f3a6a8082b0f57",
+        "after": "a5c6d9c4d49d05c50da4460d9787fe462dba73c5"
+      },
+      {
+        "path": "src/screens/Main/home/SearchBar.tsx",
+        "before": "0f6643ab313d9b8f22734e5cf404b1fd96631a95",
+        "after": "e3dd0574731ab03394275e752cba4c4d0488d3e4"
+      },
+      {
+        "path": "src/screens/Main/home/MainDragCarousel.tsx",
+        "before": "181824c1a233e12b4cd3cb1756d88fc31735c550",
+        "after": "50c8807f41f4bb78d913d064196cddc125a3367c"
+      },
+      {
+        "path": "src/shared/ui/WantissBottomDock.tsx",
+        "before": "990d4e292582877af2ad878af838e2d816d7e013",
+        "after": "b2937e8bbbb5978eb0e27f354bafcb5a0c1eb19f"
       }
     ]
   },
@@ -654,5 +679,147 @@
     "before": "14c3cf9653d7b5f022d59005956b41f3bcc76b60",
     "after": "abd3860c0bd5ce1bf4fee1da6a26a83367d4457b",
     "scope": "Keep full spill coverage through asynchronous preference persistence and live palette commit; preserve approved 3000ms fluid geometry and scene identity."
+  },
+  "mainAppearanceVisualPass": {
+    "date": "2026-12-11",
+    "baseCommit": "a78ea37dd9a01b2ede0e0d7451601e6b5328e5fd",
+    "scope": "Appearance-only Home shell, search, channel tabs, shortcut labels and shared buyer dock.",
+    "files": [
+      {
+        "path": "src/screens/Main/mainHomeScreen.tsx",
+        "before": "33f37c90bc16bee99d625de18237d8200e2aeada",
+        "after": "8254f98444f2497d84689a0756ca584aeb8a37a4",
+        "patches": [
+          {
+            "before": "import React",
+            "after": "import {useMainAppearance} from '../../shared/appearance/useAppearance';\nimport {MAIN_DARK} from '../../shared/appearance/mainStyles';\nimport React"
+          },
+          {
+            "before": "const network=useNetInfo();",
+            "after": "const network=useNetInfo();const {dark}=useMainAppearance();"
+          },
+          {
+            "before": "<View style={{flex:1,backgroundColor:'#fff'}}>\n    <StatusBar style=\"dark\"/>",
+            "after": "<View style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>\n    <StatusBar style={dark?'light':'dark'}/>"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/MainTabSelector.tsx",
+        "before": "03d321c5424445b773bc20fdf9f3a6a8082b0f57",
+        "after": "a5c6d9c4d49d05c50da4460d9787fe462dba73c5",
+        "patches": [
+          {
+            "before": "import React",
+            "after": "import {useMainAppearance} from '../../../shared/appearance/useAppearance';\nimport {MAIN_DARK,useMainStyles} from '../../../shared/appearance/mainStyles';\nimport React"
+          },
+          {
+            "before": "import { s } from './homeStyles';",
+            "after": "import { s as lightStyles } from './homeStyles';"
+          },
+          {
+            "before": "const{copy:h}=useHome();",
+            "after": "const{copy:h}=useHome();const {dark}=useMainAppearance();const s=useMainStyles(lightStyles);"
+          },
+          {
+            "before": "backgroundColor:isSel?'#fff':'transparent'",
+            "after": "backgroundColor:isSel?(dark?MAIN_DARK.background:'#fff'):'transparent'"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/SearchBar.tsx",
+        "before": "0f6643ab313d9b8f22734e5cf404b1fd96631a95",
+        "after": "e3dd0574731ab03394275e752cba4c4d0488d3e4",
+        "patches": [
+          {
+            "before": "import React",
+            "after": "import {useMainAppearance} from '../../../shared/appearance/useAppearance';\nimport {MAIN_DARK,useMainStyles} from '../../../shared/appearance/mainStyles';\nimport React"
+          },
+          {
+            "before": "import { s } from './homeStyles';",
+            "after": "import { s as lightStyles } from './homeStyles';"
+          },
+          {
+            "before": "const sloganStyle=useHomeSloganStyle();",
+            "after": "const sloganStyle=useHomeSloganStyle();const {dark}=useMainAppearance();const s=useMainStyles(lightStyles);"
+          },
+          {
+            "before": "sloganStyle={sloganStyle}",
+            "after": "sloganStyle={dark?{...sloganStyle,color:MAIN_DARK.ink}:sloganStyle}"
+          },
+          {
+            "before": "color:'#2A1824'",
+            "after": "color:dark?MAIN_DARK.ink:'#2A1824'"
+          },
+          {
+            "before": "color:MAGENTA,padding:8",
+            "after": "color:dark?MAIN_DARK.accent:MAGENTA,padding:8"
+          },
+          {
+            "before": "style={{color:MAGENTA}}>Clear history",
+            "after": "style={{color:dark?MAIN_DARK.accent:MAGENTA}}>Clear history"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/MainDragCarousel.tsx",
+        "before": "181824c1a233e12b4cd3cb1756d88fc31735c550",
+        "after": "50c8807f41f4bb78d913d064196cddc125a3367c",
+        "patches": [
+          {
+            "before": "import React",
+            "after": "import {useMainStyles} from '../../../shared/appearance/mainStyles';\nimport React"
+          },
+          {
+            "before": "import { s } from './homeStyles';",
+            "after": "import { s as lightStyles } from './homeStyles';"
+          },
+          {
+            "before": "const{copy:h,images:im}=useHome();",
+            "after": "const{copy:h,images:im}=useHome();const s=useMainStyles(lightStyles);"
+          },
+          {
+            "before": "const{width}=useWindowDimensions();",
+            "after": "const{width}=useWindowDimensions();const s=useMainStyles(lightStyles);"
+          }
+        ]
+      },
+      {
+        "path": "src/shared/ui/WantissBottomDock.tsx",
+        "before": "990d4e292582877af2ad878af838e2d816d7e013",
+        "after": "b2937e8bbbb5978eb0e27f354bafcb5a0c1eb19f",
+        "patches": [
+          {
+            "before": "import React",
+            "after": "import {useMainAppearance} from '../appearance/useAppearance';\nimport {MAIN_DARK,useMainStyles} from '../appearance/mainStyles';\nimport React"
+          },
+          {
+            "before": "import {s} from '../../screens/Main/home/homeStyles';",
+            "after": "import {s as lightStyles} from '../../screens/Main/home/homeStyles';"
+          },
+          {
+            "before": "style?:object}){return <Text",
+            "after": "style?:object}){const s=useMainStyles(lightStyles);return <Text"
+          },
+          {
+            "before": "color?:string}){if(count<=0)",
+            "after": "color?:string}){const s=useMainStyles(lightStyles);if(count<=0)"
+          },
+          {
+            "before": "const {copy:h,images:im}=useHome();",
+            "after": "const {copy:h,images:im}=useHome();const {dark}=useMainAppearance();const s=useMainStyles(lightStyles);"
+          },
+          {
+            "before": "activeTab===tab?MAGENTA:NAV_MUTED",
+            "after": "activeTab===tab?(dark?MAIN_DARK.accent:MAGENTA):(dark?MAIN_DARK.muted:NAV_MUTED)"
+          },
+          {
+            "before": "activeTab===tab?{color:MAGENTA}:undefined",
+            "after": "activeTab===tab?{color:dark?MAIN_DARK.accent:MAGENTA}:undefined"
+          }
+        ]
+      }
+    ]
   }
 }

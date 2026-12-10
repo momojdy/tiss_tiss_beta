@@ -1066,3 +1066,7 @@ The shared manual preference now drives the existing theme controls in Services,
 ### 2026-12-11 — Arts & Lits theme handoff
 
 The existing three-second fluid spill is unchanged. Its completed mask stays mounted while the independent manual appearance write is pending, then through a painted frame of the authoritative live palette. The underlying scroll tree is preserved. Duplicate completion/taps are guarded; reduced motion skips the spill and failed persistence reports an error without claiming success. Native visual confirmation remains required. No backend or deployment changes.
+
+### 2026-12-11 — Main appearance shell
+
+The independent Main appearance now drives the Home background and status bar, channel tabs, search, feature shortcut labels and the shared Home/Cart/Me dock. Approved light styles and original icon geometry remain unchanged. Full page-body coverage is still open. The protected-source manifest records reversible appearance-only changes. No backend or deployment changes.

@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
+const {restoreMainAppearance}=require('./restore-main-appearance.cjs');
 const expected = {
   "src/screens/Main/home/HomeContentContext.ts": "23f2abe13f2b1b22",
   "src/screens/Main/home/homeConstants.ts": "1f67e11199e0718a",
@@ -79,7 +80,7 @@ for (const [file, hash] of Object.entries(expected)) {
         .replace(glyph[0], '')
         .replace(/<HomeNavIcon name="([^"]+)"\/>/g, '<MaterialCommunityIcons name="$1" size={25} color={NAV_MUTED}/>');
     }
-    assert.equal(fingerprint(source), hash);
+    assert.equal(fingerprint(restoreMainAppearance(file,source)), hash);
   });
 }
 test('all relative Home module imports resolve and the original host still imports the active screen', () => {

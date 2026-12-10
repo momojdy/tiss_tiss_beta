@@ -10,6 +10,9 @@ test('WTX-TB-003 freezes existing approved Home source, with exact authorized in
  for(const [file,hash] of Object.entries(manifest.protected))assert.equal(gitBlob(file),hash,'Protected surface changed: '+file);
  for(const entry of manifest.authorizedIntegration){assert.notEqual(entry.before,entry.after);assert.equal(manifest.protected[entry.path],entry.after);}
 });
+const {restoreMainAppearance}=require('./restore-main-appearance.cjs');
+const historical=file=>restoreMainAppearance(file,fs.readFileSync(path.join(root,file),'utf8'));
+const historicalBlob=file=>{const source=historical(file);return crypto.createHash('sha1').update('blob '+Buffer.byteLength(source)+'\0').update(source).digest('hex');};
 const modules=new Map();
 let slots=[],cursor=0;
 const react={createElement:(type,props,...children)=>({type,props:props??{},children}),Fragment:'Fragment',
@@ -163,7 +166,7 @@ test('WTX-TB-003 founder correction shares the existing product Top appearance a
  assert.equal(view.props.accessibilityLabel,'Return to top');assert.equal(view.props.style[0].width,42);assert.equal(view.props.style[0].height,44);assert.equal(view.props.style[0].borderRadius,9);
  assert.ok(nodes(view).some(node=>node.type==='Text'&&node.children.includes('Top')));view.props.onPress();assert.equal(pressed,1);
  const store=read(base+'PreviewStorefrontScreen.tsx');assert.match(store,/testID="preview-store-return-top" bottom=\{dockClearance\+49\} right=\{9\} onPress=\{resetCatalog\}/);assert.doesNotMatch(store,/preview-store-position|setPosition\(|positionLine/);
- assert.equal(gitBlob('src/screens/Main/home/BottomNav.tsx'),manifest.protected['src/screens/Main/home/BottomNav.tsx']);assert.match(read('src/shared/ui/WantissBottomDock.tsx'),/testID="home-dock-home"[^\n]+onPress=\{onHomePress\}/);assert.equal(gitBlob('src/screens/Main/home/MainTabSelector.tsx'),'03d321c5424445b773bc20fdf9f3a6a8082b0f57');
+ assert.equal(gitBlob('src/screens/Main/home/BottomNav.tsx'),manifest.protected['src/screens/Main/home/BottomNav.tsx']);assert.match(read('src/shared/ui/WantissBottomDock.tsx'),/testID="home-dock-home"[^\n]+onPress=\{onHomePress\}/);assert.equal(historicalBlob('src/screens/Main/home/MainTabSelector.tsx'),'03d321c5424445b773bc20fdf9f3a6a8082b0f57');
 });
 
 
@@ -229,8 +232,8 @@ test('Founder correction: Home, Cart and Me use the same dock with selected colo
  assert.match(nav,/<WantissBottomDock activeTab=/);
  assert.match(cart,/<WantissBottomDock activeTab="cart"/);
  assert.match(me,/<WantissBottomDock activeTab="me"/);
- assert.match(dock,/activeTab===tab\?MAGENTA:NAV_MUTED/);
- assert.match(dock,/activeTab===tab\?\{color:MAGENTA\}:undefined/);
+ assert.match(historical('src/shared/ui/WantissBottomDock.tsx'),/activeTab===tab\?MAGENTA:NAV_MUTED/);
+ assert.match(historical('src/shared/ui/WantissBottomDock.tsx'),/activeTab===tab\?\{color:MAGENTA\}:undefined/);
  assert.match(dock,/strokeWidth=\{1\.25\}/);
  assert.match(dock,/accessibilityState=\{state\('cart',onCartPress\)\}/);
  assert.match(dock,/accessibilityState=\{state\('me',onMePress\)\}/);

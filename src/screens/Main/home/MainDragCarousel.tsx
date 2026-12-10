@@ -1,3 +1,4 @@
+import {useMainStyles} from '../../../shared/appearance/mainStyles';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { carouselEntries, carouselFlags, CAROUSEL_SETTLE_MS, type CategoryBrand } from '../../../lib/homeCarouselContract';
@@ -6,16 +7,16 @@ import { useHomeCarouselGesture } from '../../../lib/useHomeCarouselGesture';
 import { homeCategorySlug } from '../../../lib/wantissHomeContent';
 import { useHome } from './HomeContentContext';
 import { MAGENTA, COLUMNS, ROW_H, INDICATOR_H, COLLAPSED_H, EXPANDED_CONTENT_H, EXPANDED_H, EASE_OUT_CUBIC } from './homeConstants';
-import { s } from './homeStyles';
+import { s as lightStyles } from './homeStyles';
 
-function CategoryItem({item,width,onPress}:{item:CategoryBrand;width:number;onPress?:()=>void}){const{copy:h,images:im}=useHome();
+function CategoryItem({item,width,onPress}:{item:CategoryBrand;width:number;onPress?:()=>void}){const{copy:h,images:im}=useHome();const s=useMainStyles(lightStyles);
   const slug=homeCategorySlug(item.label);
   return <Pressable accessibilityRole="button" accessibilityLabel={h['cat_'+slug]||item.label} onPress={onPress} style={{width,height:ROW_H,alignItems:'center',paddingTop:5}}>
     <HomeCategoryIcon item={item} override={im['cat_'+slug+'_asset_key']}/>
     <Text numberOfLines={1} style={s.catLabel}>{h['cat_'+slug]||item.label}</Text>
   </Pressable>}
 
-export function MainDragCarousel({p,onDragActive,onCategoryPress}:{p:Animated.Value;onDragActive:(v:boolean)=>void;onCategoryPress?:(label:string)=>void}){const{width}=useWindowDimensions();
+export function MainDragCarousel({p,onDragActive,onCategoryPress}:{p:Animated.Value;onDragActive:(v:boolean)=>void;onCategoryPress?:(label:string)=>void}){const{width}=useWindowDimensions();const s=useMainStyles(lightStyles);
   const ew=width/COLUMNS,pv=useRef(0),dragCb=useRef(onDragActive);
   dragCb.current=onDragActive;
   const[flags,setFlags]=useState({zoneFull:false,collapsedOn:true,expandedOn:false});
