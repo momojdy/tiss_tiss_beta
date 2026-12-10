@@ -1,3 +1,5 @@
+import {useMainAppearance} from '../../shared/appearance/useAppearance';
+import {useMainStyles} from '../../shared/appearance/mainStyles';
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -22,7 +24,7 @@ function format(ms: number): string {
   return `${h}:${m}:${s}`;
 }
 
-export default function MePromoBanner({ onPressClaim }: Props) {
+export default function MePromoBanner({ onPressClaim }: Props) {const {dark}=useMainAppearance();const styles = useMeStyles();
   const [remaining, setRemaining] = useState(msUntilMidnight());
 
   useEffect(() => {
@@ -32,7 +34,7 @@ export default function MePromoBanner({ onPressClaim }: Props) {
 
   return (
     <LinearGradient
-      colors={['#F9D5E8', '#FCE3F0']}
+      colors={dark?['#392336','#302432']:['#F9D5E8', '#FCE3F0']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 0 }}
       style={styles.banner}
@@ -55,6 +57,7 @@ export default function MePromoBanner({ onPressClaim }: Props) {
   );
 }
 
+const useMeStyles=()=>useMainStyles(styles);
 const styles = StyleSheet.create({
   banner: {
     flexDirection: 'row',

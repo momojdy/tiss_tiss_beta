@@ -1,3 +1,5 @@
+import {useMainAppearance} from '../../shared/appearance/useAppearance';
+import {useMainStyles} from '../../shared/appearance/mainStyles';
 import React from 'react';
 
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -14,10 +16,10 @@ type Props = {
 export default function MeCouponCenterBanner({
   onPressCouponCenter,
   onPressClaim,
-}: Props) {
+}: Props) {const {dark}=useMainAppearance();const styles = useMeStyles();
   return (
     <LinearGradient
-      colors={['#FCE8F2', '#FDF0F6']}
+      colors={dark?['#392336','#302432']:['#FCE8F2', '#FDF0F6']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 0 }}
       style={styles.banner}
@@ -46,6 +48,7 @@ export default function MeCouponCenterBanner({
   );
 }
 
+const useMeStyles=()=>useMainStyles(styles);
 const styles = StyleSheet.create({
   banner: {
     flexDirection: 'row',

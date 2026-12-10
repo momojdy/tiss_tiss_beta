@@ -16,7 +16,7 @@ export function mainDarkColor(value:unknown,field:string):unknown{
    if(high<100)return MAIN_DARK.ink;
    if(high-low<55&&high<190)return MAIN_DARK.muted;
   }
-  if(color==='#bf008e')return MAIN_DARK.accent;
+  if(['#bf008e','#c2007a'].includes(color))return MAIN_DARK.accent;
   return value;
  }
  if(field==='backgroundColor'||field==='borderColor'||/^border.*Color$/.test(field)){

@@ -1,3 +1,5 @@
+import {useMainAppearance} from '../../shared/appearance/useAppearance';
+import {MAIN_DARK,useMainStyles} from '../../shared/appearance/mainStyles';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -19,8 +21,9 @@ const MUTED = '#73728A';
 const DEFAULT_AVATAR = 'https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/MainDefaultAvatar.PNG';
 
 type Props = { onHomePress?:()=>void; onShowcasePress?:()=>void; onMessagesPress?:()=>void; onCartPress?:()=>void; dockIndicators?:WantissDockIndicators; previewCartCount?:number; onBusinessSpacePress?:()=>void; onAvatarPress?:()=>void; onNamePress?:()=>void; onQRPress?:()=>void; onMembershipPress?:()=>void; onMemberCenterPress?:()=>void; onAddressPress?:()=>void; onWalletPress?:()=>void; onSettingsPress?:()=>void; onPromoPress?:()=>void };
-function ActionItem({label,icon,onPress}:{label:string;icon:React.ReactNode;onPress?:()=>void}){return <Pressable onPress={onPress} hitSlop={8} style={styles.action}><View style={styles.actionIcon}>{icon}</View><Text style={styles.actionLabel} numberOfLines={1}>{label}</Text></Pressable>}
-function FeedTab({label,active,onPress}:{label:string;active:boolean;onPress:()=>void}){return <Pressable onPress={onPress} style={styles.feedTabPressable}><Text style={[styles.feedTab,active&&styles.feedTabActive]}>{label}</Text><View style={[styles.feedTabDivider,active&&styles.feedTabDividerActive]}/></Pressable>}
+const useMeStyles=()=>useMainStyles(styles);
+function ActionItem({label,icon,onPress}:{label:string;icon:React.ReactNode;onPress?:()=>void}){const styles = useMeStyles();return <Pressable onPress={onPress} hitSlop={8} style={styles.action}><View style={styles.actionIcon}>{icon}</View><Text style={styles.actionLabel} numberOfLines={1}>{label}</Text></Pressable>}
+function FeedTab({label,active,onPress}:{label:string;active:boolean;onPress:()=>void}){const styles = useMeStyles();return <Pressable onPress={onPress} style={styles.feedTabPressable}><Text style={[styles.feedTab,active&&styles.feedTabActive]}>{label}</Text><View style={[styles.feedTabDivider,active&&styles.feedTabDividerActive]}/></Pressable>}
 
 const FEED_TABS=[
   {key:'forYou',label:'For You'},
@@ -28,12 +31,12 @@ const FEED_TABS=[
   {key:'reviews',label:'My Reviews'},
 ] as const;
 
-function FeedTabs({activeTab,onChange}:{activeTab:'forYou'|'favorites'|'reviews';onChange:(tab:'forYou'|'favorites'|'reviews')=>void}){return <View style={styles.feedTabs}>{FEED_TABS.map(tab=><FeedTab key={tab.key} label={tab.label} active={activeTab===tab.key} onPress={()=>onChange(tab.key)}/>)}</View>}
+function FeedTabs({activeTab,onChange}:{activeTab:'forYou'|'favorites'|'reviews';onChange:(tab:'forYou'|'favorites'|'reviews')=>void}){const styles = useMeStyles();return <View style={styles.feedTabs}>{FEED_TABS.map(tab=><FeedTab key={tab.key} label={tab.label} active={activeTab===tab.key} onPress={()=>onChange(tab.key)}/>)}</View>}
 
 function feedTitle(tab:'forYou'|'favorites'|'reviews'){if(tab==='favorites')return 'My Favorites';if(tab==='reviews')return 'My Reviews';return 'For You'}
 
 function MeContent({onHomePress,onShowcasePress,onMessagesPress,onCartPress,dockIndicators,previewCartCount,onBusinessSpacePress,onAvatarPress,onNamePress,onQRPress,onMembershipPress,onMemberCenterPress,onAddressPress,onWalletPress,onSettingsPress,onPromoPress}:Props){
-  const insets=useSafeAreaInsets();
+  const insets=useSafeAreaInsets();const {dark}=useMainAppearance();const styles = useMeStyles();const ink=dark?MAIN_DARK.ink:INK,muted=dark?MAIN_DARK.muted:MUTED;
   const [fullName,setFullName]=useState('');
   const [isFeedMode,setIsFeedMode]=useState(false);
   const [activeTab,setActiveTab]=useState<'forYou'|'favorites'|'reviews'>('forYou');
@@ -65,18 +68,18 @@ function MeContent({onHomePress,onShowcasePress,onMessagesPress,onCartPress,dock
   };
 
   return <View style={styles.page}>
-    <StatusBar style="dark"/>
-    <LinearGradient colors={['#FCE4F1','#FCE4F1','#FDF0F6','#FFFFFF']} locations={[0,.48,.76,1]} style={styles.gradient} pointerEvents="none"/>
+    <StatusBar style={dark?'light':'dark'}/>
+    <LinearGradient colors={dark?['#392336','#392336','#291E2B',MAIN_DARK.surface]:['#FCE4F1','#FCE4F1','#FDF0F6','#FFFFFF']} locations={[0,.48,.76,1]} style={styles.gradient} pointerEvents="none"/>
 
     {isFeedMode ? (
       <View style={styles.feedMode}>
-        <LinearGradient colors={['#F8D5E8','#F7D8EA','#FBE8F2','#FFFFFF']} locations={[0,.55,.80,1]} style={[styles.compactHeader,{paddingTop:insets.top+14}]}><Pressable onPress={()=>setIsFeedMode(false)} style={styles.compactHeaderPressable}>
+        <LinearGradient colors={dark?['#392336','#392336','#291E2B',MAIN_DARK.surface]:['#F8D5E8','#F7D8EA','#FBE8F2','#FFFFFF']} locations={[0,.55,.80,1]} style={[styles.compactHeader,{paddingTop:insets.top+14}]}><Pressable onPress={()=>setIsFeedMode(false)} style={styles.compactHeaderPressable}>
           <Text style={styles.compactName} numberOfLines={1}>{fullName}</Text>
-          <Ionicons name="chevron-down" size={18} color={INK}/>
+          <Ionicons name="chevron-down" size={18} color={ink}/>
           <View style={styles.compactActions}>
-            <ActionItem label="Address" icon={<Ionicons name="location-outline" size={18} color={INK}/>} onPress={onAddressPress}/>
-            <ActionItem label="Wallet" icon={<Ionicons name="wallet-outline" size={18} color={INK}/>} onPress={onWalletPress}/>
-            <ActionItem label="Settings" icon={<Ionicons name="settings-outline" size={18} color={INK}/>} onPress={onSettingsPress}/>
+            <ActionItem label="Address" icon={<Ionicons name="location-outline" size={18} color={ink}/>} onPress={onAddressPress}/>
+            <ActionItem label="Wallet" icon={<Ionicons name="wallet-outline" size={18} color={ink}/>} onPress={onWalletPress}/>
+            <ActionItem label="Settings" icon={<Ionicons name="settings-outline" size={18} color={ink}/>} onPress={onSettingsPress}/>
           </View>
         </Pressable></LinearGradient>
 
@@ -101,7 +104,7 @@ function MeContent({onHomePress,onShowcasePress,onMessagesPress,onCartPress,dock
                 <Text style={styles.name} numberOfLines={1}>{fullName}</Text>
               </Pressable>
               <Pressable accessibilityRole="button" accessibilityLabel="My Wantiss ID" onPress={onQRPress} hitSlop={10} style={styles.qrButton}>
-                <Ionicons name="qr-code-outline" size={18} color={MUTED}/>
+                <Ionicons name="qr-code-outline" size={18} color={muted}/>
               </Pressable>
             </View>
 
@@ -113,15 +116,15 @@ function MeContent({onHomePress,onShowcasePress,onMessagesPress,onCartPress,dock
               <Pressable onPress={onMemberCenterPress} hitSlop={6} style={styles.memberCenter}>
                 <MaterialCommunityIcons name="card-account-details-outline" size={14} color={MAGENTA}/>
                 <Text style={styles.memberCenterText} numberOfLines={1}>Member</Text>
-                <Ionicons name="chevron-forward" size={12} color={INK}/>
+                <Ionicons name="chevron-forward" size={12} color={ink}/>
               </Pressable>
             </View>
           </View>
 
           <View style={styles.actions}>
-            <ActionItem label="Address" icon={<Ionicons name="location-outline" size={18} color={INK}/>} onPress={onAddressPress}/>
-            <ActionItem label="Wallet" icon={<Ionicons name="wallet-outline" size={18} color={INK}/>} onPress={onWalletPress}/>
-            <ActionItem label="Settings" icon={<Ionicons name="settings-outline" size={18} color={INK}/>} onPress={onSettingsPress}/>
+            <ActionItem label="Address" icon={<Ionicons name="location-outline" size={18} color={ink}/>} onPress={onAddressPress}/>
+            <ActionItem label="Wallet" icon={<Ionicons name="wallet-outline" size={18} color={ink}/>} onPress={onWalletPress}/>
+            <ActionItem label="Settings" icon={<Ionicons name="settings-outline" size={18} color={ink}/>} onPress={onSettingsPress}/>
           </View>
         </View>
 

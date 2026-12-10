@@ -1,3 +1,5 @@
+import {useMainAppearance} from '../../shared/appearance/useAppearance';
+import {MAIN_DARK,useMainStyles} from '../../shared/appearance/mainStyles';
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,27 +11,28 @@ const REDEEM_CARD_ASSET = 'https://raw.githubusercontent.com/momojdy/tiss_icons_
 
 type Props = { totalSavings?: number; onPressSavings?: () => void; onPressMemberCenter?: () => void; onPressRedeemCard?: () => void };
 
-export default function MeSavingsCard({ totalSavings = 0, onPressSavings, onPressMemberCenter, onPressRedeemCard }: Props) {
+export default function MeSavingsCard({ totalSavings = 0, onPressSavings, onPressMemberCenter, onPressRedeemCard }: Props) {const {dark}=useMainAppearance();const styles = useMeStyles();
   return (
-    <LinearGradient colors={['#FFDDEC', '#FCE8F2', '#FFF3F9']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.card}>
+    <LinearGradient colors={dark?['#392336','#302432','#29212E']:['#FFDDEC', '#FCE8F2', '#FFF3F9']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.card}>
       <Pressable style={styles.left} onPress={onPressSavings}>
         <Image source={{ uri: PIGGY_ASSET }} style={styles.piggy} resizeMode="contain" />
-        <View style={styles.leftText}><Text style={styles.label}>Total Savings</Text><View style={styles.amountRow}><Text style={styles.amount}>${totalSavings.toFixed(2)}</Text><Ionicons name="chevron-forward" size={13} color="#222" style={styles.amountChevron} /></View></View>
+        <View style={styles.leftText}><Text style={styles.label}>Total Savings</Text><View style={styles.amountRow}><Text style={styles.amount}>${totalSavings.toFixed(2)}</Text><Ionicons name="chevron-forward" size={13} color={dark?MAIN_DARK.ink:'#222'} style={styles.amountChevron} /></View></View>
       </Pressable>
       <View style={styles.divider} />
       <Pressable style={styles.mid} onPress={onPressMemberCenter}>
         <Image source={{ uri: MEMBER_CENTER_ASSET }} style={styles.memberAsset} resizeMode="contain" />
-        <View style={styles.textOverlay}><Text style={styles.title}>Member Center</Text><View style={styles.subRow}><Text style={styles.sub} numberOfLines={1}>Exclusive Benefits & Rewards</Text><Ionicons name="chevron-forward" size={9} color="#555" /></View></View>
+        <View style={styles.textOverlay}><Text style={styles.title}>Member Center</Text><View style={styles.subRow}><Text style={styles.sub} numberOfLines={1}>Exclusive Benefits & Rewards</Text><Ionicons name="chevron-forward" size={9} color={dark?MAIN_DARK.ink:'#555'} /></View></View>
       </Pressable>
       <View style={styles.divider} />
       <Pressable style={styles.right} onPress={onPressRedeemCard}>
         <Image source={{ uri: REDEEM_CARD_ASSET }} style={styles.redeemAsset} resizeMode="contain" />
-        <View style={styles.textOverlay}><Text style={styles.title}>Redeem Card</Text><View style={styles.subRow}><Text style={styles.sub} numberOfLines={1}>Get Your Rewards</Text><Ionicons name="chevron-forward" size={9} color="#555" style={styles.rightChevron} /></View></View>
+        <View style={styles.textOverlay}><Text style={styles.title}>Redeem Card</Text><View style={styles.subRow}><Text style={styles.sub} numberOfLines={1}>Get Your Rewards</Text><Ionicons name="chevron-forward" size={9} color={dark?MAIN_DARK.ink:'#555'} style={styles.rightChevron} /></View></View>
       </Pressable>
     </LinearGradient>
   );
 }
 
+const useMeStyles=()=>useMainStyles(styles);
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', height: 74, marginHorizontal: 12, paddingTop: 10, borderRadius: 14, overflow: 'hidden', shadowColor: '#E91E8C', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   left: { width: 150, flexDirection: 'row', alignItems: 'center', paddingLeft: 8 },
