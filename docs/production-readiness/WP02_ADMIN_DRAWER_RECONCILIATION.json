@@ -1,0 +1,169 @@
+{
+  "classification": "PASS",
+  "consumerBase": "1c3c0a80",
+  "adminBase": "0109541",
+  "adminExportSource": "70015d4",
+  "observedAt": "2026-12-10T05:31:14.048Z",
+  "scenariosPassed": 31,
+  "productionContacted": false,
+  "viewport": "390×852",
+  "scope": "Source disposition of the registered Admin detail drawers and signed-in Chromium checks of their People and Finance origins against isolated GoTrue, PostgREST and PostgreSQL.",
+  "registrations": [
+    {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-26a9d04b2eae",
+      "key": "app",
+      "renderer": "ApplicationDrawer",
+      "file": "src/features/admin/overlays/ApplicationDrawers.tsx",
+      "line": 259,
+      "status": "MOUNTED_WEB",
+      "disposition": "Operations and other application row entries. Close to source or open the linked business."
+    },
+    {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-5fa490e9d48d",
+      "key": "doc",
+      "renderer": "DocumentDrawer",
+      "file": "src/features/admin/overlays/ApplicationDrawers.tsx",
+      "line": 260,
+      "status": "DORMANT",
+      "disposition": "Only the existing prototype document drawer reopens this key. The signed-in application viewer uses the signed file URL."
+    },
+    {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-03dece401621",
+      "key": "case",
+      "renderer": "CaseDrawer",
+      "file": "src/features/admin/overlays/ApplicationDrawers.tsx",
+      "line": 261,
+      "status": "MISSING_ENTRY",
+      "disposition": "The service workspace expects a matching service name. The shared snapshot assigns Support, which has no service workspace. Overview forwards to the Operations application list."
+    },
+    {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-ffc38ac1a69a",
+      "key": "req",
+      "renderer": "RequestDrawer",
+      "file": "src/features/admin/overlays/GrantDrawers.tsx",
+      "line": 234,
+      "status": "DISCONNECTED",
+      "disposition": "People Requests uses the local request store cleared at sign-in. The signed-in access request directs staff to a Super Admin."
+    },
+    {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-a74290545aff",
+      "key": "grant",
+      "renderer": "GrantDrawer",
+      "file": "src/features/admin/overlays/GrantDrawers.tsx",
+      "line": 235,
+      "status": "DISCONNECTED",
+      "disposition": "People Permissions uses a cleared local grants store. The Staff drawer separately reads actual account grants."
+    },
+    {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-3f7db18be9a5",
+      "key": "staff",
+      "renderer": "StaffDrawer",
+      "file": "src/features/admin/overlays/PeopleDrawers.tsx",
+      "line": 426,
+      "status": "MOUNTED_WEB",
+      "disposition": "People staff rows and access matrix open a staff UUID and return to People."
+    },
+    {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-c2f8ca75c10d",
+      "key": "acc",
+      "renderer": "AccountDrawer",
+      "file": "src/features/admin/overlays/PeopleDrawers.tsx",
+      "line": 427,
+      "status": "MOUNTED_WEB",
+      "disposition": "Accounts and Restrictions open the persisted account and return to People."
+    },
+    {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-d0471581b5ff",
+      "key": "cust",
+      "renderer": "CustomerDrawer",
+      "file": "src/features/admin/overlays/PeopleDrawers.tsx",
+      "line": 428,
+      "status": "DISCONNECTED",
+      "disposition": "People Customers and global search use the empty prototype list. Signed-in account records are read into Accounts."
+    },
+    {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-41c159662dfd",
+      "key": "aud",
+      "renderer": "AuditDrawer",
+      "file": "src/features/admin/overlays/PeopleDrawers.tsx",
+      "line": 429,
+      "status": "MOUNTED_WEB",
+      "disposition": "People Audit log opens a persisted event and returns to the list."
+    },
+    {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-08db27f289e0",
+      "key": "inv",
+      "renderer": "TransactionDrawer",
+      "file": "src/features/admin/overlays/TransactionDrawers.tsx",
+      "line": 143,
+      "status": "MOUNTED_WEB",
+      "disposition": "Finance Transactions opens the selected transaction and supports an authorized service return."
+    },
+    {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-4ac095404ea8",
+      "key": "stl",
+      "renderer": "SettlementDrawer",
+      "file": "src/features/admin/overlays/TransactionDrawers.tsx",
+      "line": 144,
+      "status": "DISCONNECTED",
+      "disposition": "Finance Settlements uses a cleared prototype list. Goodies settlement is a separate live module."
+    },
+    {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-5473e245ed3d",
+      "key": "pay",
+      "renderer": "PayoutDrawer",
+      "file": "src/features/admin/overlays/TransactionDrawers.tsx",
+      "line": 145,
+      "status": "DISCONNECTED",
+      "disposition": "Finance Payouts uses a cleared prototype list. The local approval control has no provider transport."
+    },
+    {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-52753ffee236",
+      "key": "rec",
+      "renderer": "ReconciliationDrawer",
+      "file": "src/features/admin/overlays/TransactionDrawers.tsx",
+      "line": 146,
+      "status": "DISCONNECTED",
+      "disposition": "Finance Reconciliation uses a cleared prototype list. The drawer resolution changes in-memory state."
+    },
+    {
+      "candidateId": "WTX-ADMIN-DRAWERS-A-3f4d9578a55d",
+      "key": "rfd",
+      "renderer": "TransactionDrawer",
+      "file": "src/features/admin/overlays/TransactionDrawers.tsx",
+      "line": 147,
+      "status": "MOUNTED_WEB",
+      "disposition": "Finance Refunds opens the same transaction renderer as inv and closes to Refunds."
+    }
+  ],
+  "unresolvedDispatches": [
+    {
+      "key": "ban",
+      "disposition": "Four dormant call sites from service hub, two workspace branches and global search. The live banner array is empty and the drawer factory is absent."
+    },
+    {
+      "key": "gp",
+      "disposition": "Sample notification metadata references an absent factory. Signed-in shell hydration clears the sample notices."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "People drawer sections expose their current empty state even with live staff grants",
+      "classification": "PASS"
+    },
+    {
+      "name": "Finance-only staff can open the relevant sections and return to the real transaction list",
+      "classification": "PASS"
+    }
+  ],
+  "screenshots": {
+    "people-drawer-requests.png": "6f76bb9222f8fb9e959afa50265ce8d85e10e81ed540ecb50061abaf6ae90cab",
+    "people-drawer-permissions.png": "62627874d760a6c4572cfa2d3d10fffc4744af6ec975de4b358cfdf4586ec88d",
+    "people-drawer-customers.png": "484bb199bd4b8f363f7439e616be89d63c2f31da29b9c3c764b4a894e93421b6",
+    "finance-drawer-settlements.png": "8167581f67a84effe75c71a2bd9919f79e1ba985b0411c581c660ecea2c4ff85",
+    "finance-drawer-payouts.png": "fc7385061954221caac89e92636fc4b94cb6dcfef08fde944194abf0cdd0f7fa",
+    "finance-drawer-reconciliation.png": "40fcb9e3fd0e70d71b4d86eea03d733eaca7b1ddb0ae415ba2d6d8f1e64ae1af"
+  },
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-admin-drawer.json",
+  "reportSha256": "922b77c9571e392bb590452a74f6d9f47e9652f0e8eb2d67ec3ab88ee266deda"
+}

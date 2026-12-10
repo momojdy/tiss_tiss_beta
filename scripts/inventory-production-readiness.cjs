@@ -299,6 +299,23 @@ function checkRuntimeEvidence(surfaces) {
       }
     }
   }
+  const drawers = JSON.parse(readFileSync(path.join(register, 'WP02_ADMIN_DRAWER_RECONCILIATION.json'), 'utf8'));
+  const registrations = new Map(surfaces.filter(row => row[1] === 'admin' && row[3] === 'admin-drawers')
+    .map(([id, , , , , file, line, key, [renderer]]) => [key, {id, file, line, renderer}]));
+  const remainingKeys = new Set(registrations.keys());
+  for (const {candidateId, key, renderer, file, line, status} of drawers.registrations) {
+    const source = registrations.get(key);
+    if (!remainingKeys.delete(key) || source.id !== candidateId || source.renderer !== renderer || source.file !== file || source.line !== line) {
+      throw new Error(`Reconcile the Admin ${key} drawer disposition with its source registration.`);
+    }
+    if ((status === 'MOUNTED_WEB') !== seen.has(candidateId)) {
+      throw new Error(`Reconcile runtime evidence for the Admin ${key} drawer.`);
+    }
+  }
+  if (remainingKeys.size) throw new Error(`Classify the remaining Admin drawer keys: ${[...remainingKeys].join(', ')}.`);
+  for (const {key} of drawers.unresolvedDispatches) {
+    if (registrations.has(key)) throw new Error(`The Admin ${key} dispatch now has a drawer factory.`);
+  }
 }
 
 const c = collect(consumer,'consumer');

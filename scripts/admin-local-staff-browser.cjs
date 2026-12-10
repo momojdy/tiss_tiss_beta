@@ -401,6 +401,35 @@ async function verify({ exportRoot, output, base, anonKey, actors, anonymous, ad
 
     await verifyContent({ actors, pg, scenario, signIn });
     await verifyPeople({ actors, pg, scenario, signIn, linkedBusiness, otherBusiness, originalName });
+    await scenario('People drawer sections expose their current empty state even with live staff grants', () => signIn(superAdmin, 'people-drawer-availability', async (page, requests, capture) => {
+      await page.getByRole('tab', { name: 'People', exact: true }).tap();
+      for (const [section, empty] of [['Requests', 'No requests are waiting.'], ['Permissions', 'No grants are running.'], ['Customers', 'No customers match.']]) {
+        await button(page, 'People section').tap();
+        await button(page, section).tap();
+        await textAt(page, empty).waitFor();
+        assert.equal(await button(page, 'Close').count(), 0);
+        await capture(`people-drawer-${section.toLowerCase()}`);
+      }
+      assert.ok(requests.some(row => row.path === '/rest/v1/wantiss_admin_permission_grants' && row.status === 200));
+      assert.ok(requests.some(row => row.path === snapshotPath && row.domain === 'people' && row.status === 200));
+    }));
+
+    await scenario('Finance-only staff can open the relevant sections and return to the real transaction list', () => signIn(financeStaff, 'finance-drawer-availability', async (page, requests, capture) => {
+      await textAt(page, 'Money & Transactions').waitFor();
+      for (const [section, title] of [['Settlements', 'Settlements'], ['Payouts', 'Payouts'], ['Reconciliation', 'Reconciliation exceptions']]) {
+        await button(page, 'Financial area').tap();
+        await button(page, section).tap();
+        const heading = textAt(page, title).last();
+        await heading.waitFor();
+        const rows = await heading.evaluate(element => element.parentElement?.parentElement?.querySelectorAll('[role="button"]').length);
+        assert.equal(rows, 0);
+        await capture(`finance-drawer-${section.toLowerCase()}`);
+      }
+      await button(page, 'Financial area').tap();
+      await button(page, 'Transactions').tap();
+      await textAt(page, serviceTransaction).waitFor();
+      assert.ok(requests.some(row => row.path === snapshotPath && row.domain === 'finance' && row.status === 200));
+    }));
     if (adminRepo) await verifyBranding({ actors, anonymous, pg, report, scenario, signIn });
     await verifyIngredientRequests({ actors, anonymous, pg, scenario, signIn, linkedBusiness });
   } finally {
