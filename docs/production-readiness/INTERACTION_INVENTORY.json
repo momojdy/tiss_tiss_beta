@@ -3,7 +3,7 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "42f1e986169746c008fcca1b7343fd788b4c7b2a28cc449da5ca81cae901f6ee",
+    "consumer": "8ec0c464d4d08a974bf73e4f64356602638ef2ff4efd40568c8e7b625e6dc8fd",
     "admin": "aeba2623b880e189e6dac4dd9d751d3b4381d4ce103b7001538fecc2c3ee6bfc"
   },
   "columns": [
@@ -2996,7 +2996,7 @@
     ["WTX-GENERAL-C-19803650afe6","consumer","consumer","general","control","src/screens/Main/mainMessageHubScreen.tsx",36,"Pressable",["onPress"],[["accessibilityLabel","\"Search conversations\""]]],
     ["WTX-GENERAL-C-609753224523","consumer","consumer","general","control","src/screens/Main/mainMessageHubScreen.tsx",36,"Pressable",["onPress"],[["accessibilityLabel","\"Message actions\""]]],
     ["WTX-GENERAL-C-d11c7be1d532","consumer","consumer","general","control","src/screens/Main/mainMessageHubScreen.tsx",39,"Pressable",["onPress"],[["accessibilityRole","\"tab\""]]],
-    ["WTX-GENERAL-C-d11c7be1d532-2","consumer","consumer","general","control","src/screens/Main/mainMessageHubScreen.tsx",42,"Pressable",["onPress"],[["accessibilityRole","\"tab\""]]],
+    ["WTX-GENERAL-C-06e201b74bbe","consumer","consumer","general","control","src/screens/Main/mainMessageHubScreen.tsx",42,"Pressable",["onPress"],[["testID","\"activity-notifications-tab\""],["accessibilityRole","\"tab\""]]],
     ["WTX-GENERAL-C-38f5e83748ad","consumer","consumer","general","control","src/screens/Main/mainMessageHubScreen.tsx",48,"MessagesScreen",["onOpenShop","onOpenHelpPay","onOpenGoodiesRoute","onBack"],[]],
     ["WTX-GENERAL-C-819a607c5bd9","consumer","consumer","general","control","src/screens/Main/mainMessageHubScreen.tsx",49,"NotificationsScreen",["onBack"],[]],
     ["WTX-GENERAL-C-ff29d7112f9a","consumer","consumer","general","control","src/screens/Main/mainMessagesScreen.tsx",41,"Pressable",["onPress"],[["accessibilityRole","\"link\""]]],

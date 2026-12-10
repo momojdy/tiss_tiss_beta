@@ -12,6 +12,8 @@ WP-02 remains active. WP-00 preflight is recorded and WP-01 has a source-backed 
 | WP-05 scoped upgrade | Consumer `57ef0d56` removes the superseded recursive membership policy in the guarded hardening state. Eight isolated cases passed, including a transaction rollback, idempotent reapply, access scope, and existing first-workspace approval. [Migration reconciliation](MIGRATION_AND_SCHEMA_RECONCILIATION.md#wp-05--membership-policy-upgrade-checkpoint) |
 | WP-06 CI and toolchain | Consumer `8e7e1846`, `6348252d` and `93e9a06a` repaired checkout and source fixtures. The `bf756dda` hosted API run passed all 80 cases using the previously verified web artifact. The `53242393` clean SDK lockfile passed local TypeScript, Chromium boot and all three platform JS exports. Hosted Expo Doctor passed on `53242393`. The combined SDK and Wallet QR walk passed 35 local cases. [Dependencies and blockers](DEPENDENCIES_AND_BLOCKERS.md) |
 
+The final Consumer verification exposed a refresh race in the My Activity selector when the unread count changed. The browser runner now uses `activity-notifications-tab`. Take the exact latest [Expo validation](https://github.com/momojdy/tiss_tiss_beta/actions/workflows/expo-validation.yml) result from `main`.
+
 ## Resume here
 
 1. Continue the remaining signed-in Admin drawer census. The generic Finance Settlements, Payouts and Reconciliation keys use cleared prototype stores. Use the Agent 1 and Agent 5 contracts once recovered. The existing dedicated Goodies Settlement queue has its own scope. People Requests uses the existing fallback pending durable staff approval requirements. [Open surfaces](MISSING_AND_DEFERRED_SURFACES.md)

@@ -39,7 +39,7 @@ export default function MessageHubScreen({ initialTab = 'messages', onBack, onMe
       <Pressable accessibilityRole="tab" accessibilityState={{selected:tab==='messages'}} onPress={()=>setTab('messages')} style={[s.tab,tab==='messages'&&[s.selected,active?{borderBottomColor:active}:null]]}>
         <Text style={[s.tabText,tab==='messages'&&s.selectedText,{color:tab==='messages'?(active??MAGENTA):(inactive??'#827783')}]}>Messages{unreadMessages>0?' ('+(unreadMessages>99?'99+':unreadMessages)+')':''}</Text>
       </Pressable>
-      <Pressable accessibilityRole="tab" accessibilityState={{selected:tab==='notifications'}} onPress={()=>setTab('notifications')} style={[s.tab,tab==='notifications'&&[s.selected,active?{borderBottomColor:active}:null]]}>
+      <Pressable testID="activity-notifications-tab" accessibilityRole="tab" accessibilityState={{selected:tab==='notifications'}} onPress={()=>setTab('notifications')} style={[s.tab,tab==='notifications'&&[s.selected,active?{borderBottomColor:active}:null]]}>
         <Text style={[s.tabText,tab==='notifications'&&s.selectedText,{color:tab==='notifications'?(active??MAGENTA):(inactive??'#827783')}]}>Notifications{unreadNotifications>0?' ('+(unreadNotifications>99?'99+':unreadNotifications)+')':''}</Text>
       </Pressable>
     </View>}

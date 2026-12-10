@@ -625,9 +625,7 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    await press('Messages');
    await closed(carousel);
    await wait(async()=>(await text()).includes('My Activity'),'My Activity did not open from Buyer Home');
-   const notificationTab=await evaluate(`Array.from(document.querySelectorAll('[role="tab"]')).map(tab=>tab.innerText.trim()).find(label=>label.startsWith('Notifications'))`);
-   assert.ok(notificationTab);
-   await press(notificationTab);
+   await press('activity-notifications-tab');
    await wait(async()=>(await text()).includes(title),'Expected the owned notification in My Activity');
    assert.ok(!(await text()).includes(foreignTitle));
    await press(title);
@@ -726,9 +724,7 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    await wait(async()=>(await text()).includes('My Activity'),'My Activity did not open for the conversation check');
    await wait(async()=>(await text()).includes(ownedTitle),'Owned conversation row did not load');
    assert.ok(!(await text()).includes(foreignTitle));
-   const notificationTab=await evaluate(`Array.from(document.querySelectorAll('[role="tab"]')).map(tab=>tab.innerText.trim()).find(label=>label.startsWith('Notifications'))`);
-   assert.ok(notificationTab);
-   await press(notificationTab);
+   await press('activity-notifications-tab');
    await press(noticeTitle);
    await wait(async()=>(await text()).includes(body)&&!(await text()).includes('Synthetic foreign message'),'The notification did not open its conversation');
    await captureEntry('Buyer conversation notification');
