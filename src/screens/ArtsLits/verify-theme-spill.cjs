@@ -176,3 +176,13 @@ const laterReveal=flattenElements(later).find(n=>n.type==='SpillReveal');
 assert.equal(reveal.props.maskId,laterReveal.props.maskId,'Keep one clip instance while its path changes');
 assert.equal(laterReveal.props.children.props.children.props.children,reveal.props.children.props.children.props.children,'Keep prepared card content stable');
 console.log('Approved fluid frames preserved exactly; card content and clip identity stay stable.');
+
+ // Regression: do not uncover the old live palette while AsyncStorage saves.
+ const handoffSource=fs.readFileSync(path.join(__dirname,'ArtsLitsHomeScreen.tsx'),'utf8');
+ assert.match(handoffSource,/if\(spillSaving\.current\)return;/);
+ assert.match(handoffSource,/appearance\.setMode\(mode\)\.then\(ok=>\{if\(spillMounted\.current\)setSpillSaved\(ok\)/);
+ assert.match(handoffSource,/useLayoutEffect\(\(\)=>\{\s*if\(!spillTarget\|\|spillSaved===null\)return;/);
+ assert.match(handoffSource,/const frame=requestAnimationFrame\(\(\)=>\{\s*nextFrame=requestAnimationFrame\(\(\)=>\{/);
+ assert.match(handoffSource,/onDone=\{\(\)=>finishTheme\(spillTarget\)\}/);
+ assert.doesNotMatch(handoffSource,/finishTheme\(spillTarget\);setSpillTarget\(null\)/);
+ console.log('Theme spill: saved palette handoff keeps the full mask through live paint.');

@@ -620,7 +620,7 @@
       {
         "path": "src/screens/ArtsLits/ArtsLitsHomeScreen.tsx",
         "before": "f23de83a7ae5cbe1911d8b853fdc7a89c79a03a1",
-        "after": "14c3cf9653d7b5f022d59005956b41f3bcc76b60"
+        "after": "abd3860c0bd5ce1bf4fee1da6a26a83367d4457b"
       },
       {
         "path": "src/screens/Stayz/stayzSettingsContext.tsx",
@@ -648,5 +648,11 @@
         "after": "a75222c81a91ab54e2d1c147df077dbe6ab9ce6d"
       }
     ]
+  },
+  "artsLitsSpillHandoff": {
+    "date": "2026-12-11",
+    "before": "14c3cf9653d7b5f022d59005956b41f3bcc76b60",
+    "after": "abd3860c0bd5ce1bf4fee1da6a26a83367d4457b",
+    "scope": "Keep full spill coverage through asynchronous preference persistence and live palette commit; preserve approved 3000ms fluid geometry and scene identity."
   }
 }

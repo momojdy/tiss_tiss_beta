@@ -1062,3 +1062,7 @@ Me → Settings → Appearance provides Light and Dark choices, with Apply to al
 ### 2026-12-11 — Independent feature appearance adapters
 
 The shared manual preference now drives the existing theme controls in Services, Bidz, Habita, Rideza, Konsoliss, Stayz, Gatherz, Woulib, Prezo, Glowz, Goodies, Arts & Lits and Business Space. Wallet settings use an independent manual preference too; its visual surfaces still require the appearance layer. Existing explicitly saved feature preferences are fallbacks until an all-feature broadcast or a new manual override. Prezo's server-loaded legacy theme cannot override a local choice or broadcast. Phone scheme defaults are removed from these theme entry points and shared palette selection. Arts & Lits retains its theme transition; no backend calls or schemas are added. Visual validation remains required.
+
+### 2026-12-11 — Arts & Lits theme handoff
+
+The existing three-second fluid spill is unchanged. Its completed mask stays mounted while the independent manual appearance write is pending, then through a painted frame of the authoritative live palette. The underlying scroll tree is preserved. Duplicate completion/taps are guarded; reduced motion skips the spill and failed persistence reports an error without claiming success. Native visual confirmation remains required. No backend or deployment changes.

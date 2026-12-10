@@ -235,3 +235,7 @@ B27 follow-up: personalization uses the restored session-interest snapshot, so s
 ## Feature color palette
 
 Tiss Admin can publish the feature’s supported message, notification and Quick Menu colors through the shared CMS. Existing styles provide the defaults. The [design and component registers](../../../README_PRODUCTION_READINESS.md#addendum-01--feature-color-palette) list the applicable surfaces.
+
+### 2026-12-11 — Arts & Lits theme handoff
+
+The existing three-second fluid spill is unchanged. Its completed mask stays mounted while the independent manual appearance write is pending, then through a painted frame of the authoritative live palette. The underlying scroll tree is preserved. Duplicate completion/taps are guarded; reduced motion skips the spill and failed persistence reports an error without claiming success. Native visual confirmation remains required. No backend or deployment changes.

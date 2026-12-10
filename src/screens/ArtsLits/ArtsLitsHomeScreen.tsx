@@ -1,6 +1,6 @@
 import {useFeatureAppearance} from '../../shared/appearance/useAppearance';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, BackHandler, Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, Alert, BackHandler, Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { museumHeroXml } from './museumHeroXml';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -44,7 +44,6 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox}:{onB
   const posterOffsets=exhibitions.map((_,i)=>Math.min(posterMaxOffset,Math.max(0,inset+i*(posterWidth+12)+(posterWidth-screenWidth)/2)));
   const [prefs,setPrefs]=useState(initialPreferences), [loaded,setLoaded]=useState(false);
   const appearance=useFeatureAppearance('artslits',prefs.theme);
-  const finishTheme=(mode:PreviewPreferences['theme'])=>{void appearance.setMode(mode);};
   const [profile,setProfile]=useState<Profile>('returning'),[connection,setConnection]=useState<Connection>('live'),[connected,setConnected]=useState<boolean|null>(null),[language,setLanguage]=useState<Language>('normal'),[sponsorScenario,setSponsorScenario]=useState<SponsorScenario>('active');
   const sponsor=sponsorScenario!=='inactive',setSponsor=(v:boolean)=>setSponsorScenario(v?'active':'inactive');
   const [dockHeight,setDockHeight]=useState(65);
@@ -65,6 +64,32 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox}:{onB
   const [spillTarget,setSpillTarget]=useState<PreviewPreferences['theme']|null>(null);
   const spillProgress=useSpillClock();
   const spillStartedAt=useRef(0);
+  const spillBusy=useRef(false),spillSaving=useRef(false),spillMounted=useRef(true);
+  const [spillSaved,setSpillSaved]=useState<boolean|null>(null);
+  useEffect(()=>{spillMounted.current=true;return()=>{spillMounted.current=false;};},[]);
+  // Full fluid coverage must outlive the asynchronous preference write.
+  // The live scene is the only interactive scene; never remount it to switch palettes.
+  const finishTheme=useCallback((mode:PreviewPreferences['theme'])=>{
+    if(spillSaving.current)return;
+    spillSaving.current=true;
+    void appearance.setMode(mode).then(ok=>{if(spillMounted.current)setSpillSaved(ok);},()=>{if(spillMounted.current)setSpillSaved(false);});
+  },[appearance.setMode]);
+  useLayoutEffect(()=>{
+    if(!spillTarget||spillSaved===null)return;
+    // The store publishes before resolving its write. Wait through a paint
+    // of the authoritative live palette, keeping the completed mask above it.
+    let nextFrame=0;
+    const frame=requestAnimationFrame(()=>{
+      nextFrame=requestAnimationFrame(()=>{
+        spillSaving.current=false;
+        spillBusy.current=false;
+        setSpillTarget(null);
+        setSpillSaved(null);
+        if(!spillSaved)Alert.alert('Appearance','Theme preference could not be saved. Try again.');
+      });
+    });
+    return()=>{cancelAnimationFrame(frame);cancelAnimationFrame(nextFrame);};
+  },[spillTarget,spillSaved,appearance.mode]);
   const viewportHeight=useRef(windowHeight);
   const scroll=useRef<ScrollView>(null); const sectionOffsets=useRef(new Map<string,number>()); const pendingJump=useRef<string|null>(null); const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const p=palettes[appearance.mode], active=stack[stack.length-1], shown=sectionVisibility(profile,sponsor,prefs.following.length), network=effectiveConnection(connection,connected), products=visibleProducts(category,limit);
@@ -79,7 +104,7 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox}:{onB
   useEffect(()=>NetInfo.addEventListener(s=>setConnected(s.isConnected===false||s.isInternetReachable===false?false:s.isConnected)),[]);
   useEffect(()=>{let alive=true;AccessibilityInfo.isReduceMotionEnabled().then(v=>{if(alive)setReducedMotion(v)}).catch(()=>{});const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReducedMotion);return()=>{alive=false;sub.remove()};},[]);
   useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',()=>{if(spillTarget)return true;if(menuVisible)setMenuVisible(false);else if(stack.length)back();else onBack();return true});return()=>sub.remove()},[spillTarget,menuVisible,stack.length,onBack]);
-  useEffect(()=>{if(reducedMotion&&spillTarget){finishTheme(spillTarget);setSpillTarget(null);}},[reducedMotion,spillTarget]);
+  useEffect(()=>{if(reducedMotion&&spillTarget)finishTheme(spillTarget);},[reducedMotion,spillTarget,finishTheme]);
   const head=(title:string,action?:string,target?:string,aside?:string)=><SectionHead p={p} title={title} action={action} onPress={target?()=>open(target):undefined} aside={aside} small={small} language={language}/>;
   const suffix=language==='long'?' — collection internationale':'';
   const marketReady=network==='ready'||network==='offline';
@@ -187,10 +212,10 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox}:{onB
   const previousEyeWidth=Math.max(96,Math.min(122,screenWidth*.29));
   const homeGap=small?8:10;
   const homeSlotWidth=(screenWidth-30-previousEyeWidth)/4+homeGap;
-  const quickMenuAction=(action:QuickMenuAction)=>{setMenuVisible(false);if(action==='dark'){if(spillTarget)return;const next=dark?'light':'dark';if(reducedMotion)finishTheme(next);else{spillStartedAt.current=performance.now();spillProgress.set(0);setSpillTarget(next);}}else if(action==='saved'){if(active!=='Saved')open('Saved');}else if(action==='orders'){if(active!=='My Orders')open('My Orders');}else onUniversalAction(action);};
-  const wave:LiveWave|null=spillTarget?{from:p,to:palettes[spillTarget],progress:0,clock:spillProgress,width:screenWidth,height:Math.max(1,viewportHeight.current||windowHeight)}:null;
+  const quickMenuAction=(action:QuickMenuAction)=>{setMenuVisible(false);if(action==='dark'){if(spillTarget||spillBusy.current)return;spillBusy.current=true;const next=dark?'light':'dark';spillStartedAt.current=performance.now();spillProgress.set(0);setSpillTarget(next);}else if(action==='saved'){if(active!=='Saved')open('Saved');}else if(action==='orders'){if(active!=='My Orders')open('My Orders');}else onUniversalAction(action);};
+  const wave:LiveWave|null=spillTarget&&!reducedMotion?{from:p,to:palettes[spillTarget],progress:0,clock:spillProgress,width:screenWidth,height:Math.max(1,viewportHeight.current||windowHeight)}:null;
   const surfaceWave:LiveWave|null=wave??(menuVisible?{from:p,to:palettes[dark?'light':'dark'],progress:0,clock:spillProgress,width:screenWidth,height:Math.max(1,viewportHeight.current||windowHeight)}:null);
-  const spillClock=spillTarget?<ThemeSpill startedAt={spillStartedAt.current} clock={spillProgress} onDone={()=>{finishTheme(spillTarget);setSpillTarget(null);}}/>:null;
+  const spillClock=spillTarget&&!reducedMotion?<ThemeSpill startedAt={spillStartedAt.current} clock={spillProgress} onDone={()=>finishTheme(spillTarget)}/>:null;
   const topPadding=Math.max(0,insets.top-19);
   const paperOuter=wave?mixColor(p.outer,wave.to.outer,wave.progress):p.outer;
   const quickMenuProps={visible:menuVisible,close:()=>setMenuVisible(false),p,dark,reducedMotion,inbox,onAction:quickMenuAction};
