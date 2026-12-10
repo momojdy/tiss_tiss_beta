@@ -12,8 +12,8 @@ const adminRepo=args.includes('--admin-repo')?fs.realpathSync(value('--admin-rep
 const adminAndroid=args.includes('--admin-android-serial')?value('--admin-android-serial'):undefined;
 const approvalBrowser=args.includes('--approval-admin-root');
 const discoveryFixture=args.includes('--buyer-discovery-fixture');
-assert.ok(!approvalBrowser || (businessSpaceOnly && useStorage && args.includes('--browser-root') && !adminBrowser),
 const courierFixture=args.includes('--courier-browser-fixture');
+assert.ok(!approvalBrowser || (businessSpaceOnly && useStorage && args.includes('--browser-root') && !adminBrowser),
  'The paired approval check requires both web exports and isolated Business Space Storage.');
 assert.ok(!approvalBrowser || (value('--approval-admin-root') && !value('--approval-admin-root').startsWith('--')), 'Provide the Admin web export path.');
 assert.ok(!adminBrowser || (!businessSpaceOnly && !useStorage && !useStripe && !args.includes('--deno-bin') && !args.includes('--browser-root')),
@@ -27,12 +27,12 @@ assert.ok(!args.includes('--browser-evidence') || adminBrowser || args.includes(
  'Use --browser-evidence with a browser export.');
 assert.ok(!discoveryFixture || (!businessSpaceOnly && args.includes('--browser-root')),
  'The Buyer discovery fixture requires the full isolated Buyer export.');
+assert.ok(!courierFixture || (!businessSpaceOnly && args.includes('--browser-root')),
+ 'The Courier assignment fixture requires the full isolated Consumer export.');
 assert.ok(!useStripe||args.includes('--deno-bin'),'Stripe sandbox checks require the real local Edge runtime.');
 assert.ok(args.includes('--native-bin'),'Provide the existing local PostgreSQL 17.6 native bin directory.');
 assert.ok(!args.some(arg=>/^(?:postgres(?:ql)?|https?):\/\//i.test(arg)),'Hosted URLs are not accepted.');
 const nativeBin=fs.realpathSync(value('--native-bin')),state=fs.mkdtempSync(path.join(os.tmpdir(),'wantiss-goodies-postgres-'));
-assert.ok(!courierFixture || (!businessSpaceOnly && args.includes('--browser-root')),
- 'The Courier assignment fixture requires the full isolated Consumer export.');
 fs.chmodSync(state,0o700);const socket=path.join(state,'socket');fs.mkdirSync(socket);fs.chmodSync(socket,0o777);
 const suffix=crypto.randomBytes(6).toString('hex'),network='wantiss-goodies-local-'+suffix;
 const containers=[],env={...process.env,LD_LIBRARY_PATH:path.resolve(nativeBin,'../lib'),LANG:'C.UTF-8',LC_ALL:'C.UTF-8',TZ:'UTC'};

@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const serveCensusExport = require('./serve-census-export.cjs');
+const verifyBusinessInbox = require('./business-space-local-inbox.cjs');
+const verifyBusinessPreferences = require('./business-space-local-preferences.cjs');
 
 const appSupabaseOrigin = 'https://ycbirmgppwavorwudlrv.supabase.co';
 const membershipPath = '/rest/v1/business_members';
@@ -299,16 +301,6 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, adminRo
       });
       evidence.cases.push({ name: 'goodies-products-alias', dockReturnTarget: 'workspace', toolsReturnTarget: 'Goodies tools' });
     });
-  } finally {
-    await browser?.close();
-    server.closeAllConnections();
-    await new Promise(resolve => server.close(resolve));
-    if (adminServer?.listening) {
-      adminServer.closeAllConnections();
-      await new Promise(resolve => adminServer.close(resolve));
-    }
-  }
-
     await scenario('Business Space notifications respect workspace scope and open the linked Goodies product', async () => {
       const noticeId = '70000000-0000-4000-8000-000000000011';
       const foreignNoticeId = '70000000-0000-4000-8000-000000000012';
@@ -361,4 +353,15 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, adminRo
       });
       evidence.cases.push({ name: 'business-goodies-product-notice', workspaceScoped: true, recipientScoped: true, sameProduct: true, returnTarget: 'Notifications' });
     });
+    await verifyBusinessInbox({ actors, businesses, pg, scenario, signIn, withPage, evidence });
+    await verifyBusinessPreferences({ actors, businesses, pg, scenario, signIn, withPage, evidence });
+  } finally {
+    await browser?.close();
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+    if (adminServer?.listening) {
+      adminServer.closeAllConnections();
+      await new Promise(resolve => adminServer.close(resolve));
+    }
+  }
 };

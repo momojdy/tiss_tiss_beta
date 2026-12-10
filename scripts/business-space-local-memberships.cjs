@@ -84,12 +84,17 @@ function buildSchema({ browser = false, storage = false } = {}) {
       alter table storage.objects enable row level security;
     `,
   ];
+  const capturedSchema = browser ? fs.readFileSync(path.join(root, 'supabase/functions/goodies-tests/fixtures/goodies-core.sql'), 'utf8') : '';
+  const chatSchema = browser ? readMigration(storeLinkMigration) : '';
+  const accountSettings = browser ? readMigration('20261012171655_complete_me_settings_storage_and_security.sql') : '';
+  const vendorPreferences = browser ? readMigration('20261106081225_goodies_reviews_preferences_and_store_link.sql') : '';
   const browserReads = browser ? [
     compatibilitySection('create table if not exists public.business_features', 'create table if not exists public.business_activity'),
     compatibilitySection('create table if not exists public.listings', 'create table if not exists public.feature_orders'),
-    ...['goodies_products', 'goodies_builder_configs'].map(table => {
-      const capture = fs.readFileSync(path.join(root, 'supabase/functions/goodies-tests/fixtures/goodies-core.sql'), 'utf8');
-      const ddl = capture.split('\n').find(line => line.startsWith(`create table public."${table}"(`));
+    section(accountSettings, 'create table if not exists public.user_settings', 'create table if not exists public.user_addresses'),
+    section(vendorPreferences, 'create or replace function public.goodies_set_vendor_notification_preferences', '-- Promotions remain server-managed.'),
+    ...['goodies_products', 'goodies_builder_configs', 'conversations', 'messages'].map(table => {
+      const ddl = capturedSchema.split('\n').find(line => line.startsWith(`create table public."${table}"(`));
       assert.ok(ddl, `Reconcile the captured ${table} definition`);
       return ddl;
     }),
@@ -97,12 +102,13 @@ function buildSchema({ browser = false, storage = false } = {}) {
     // Financial RPCs, CMS and Realtime are outside this verification.
     `
       create table public.goodies_courier_roster (courier_id uuid primary key, is_approved boolean);
-      create table public.conversations (business_id uuid, unread_business integer, feature text);
       create table public.payout_methods (business_id uuid, created_at timestamptz, status text, last4 text);
       create table public.payout_rules (sort integer);
       create table public.goodies_store_schedules (business_id uuid, is_live boolean);
       alter table public.listings add column photos text[] not null default '{}';
       alter table public.profiles enable row level security;
+      alter table public.conversations enable row level security;
+      alter table public.messages enable row level security;
       create policy census_profile_read on public.profiles for select to authenticated using (id = auth.uid());
       alter table public.goodies_courier_roster enable row level security;
       create policy census_courier_read on public.goodies_courier_roster for select to authenticated using (courier_id = auth.uid());
@@ -111,10 +117,13 @@ function buildSchema({ browser = false, storage = false } = {}) {
       create policy census_notification_mark_read on public.notifications for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
       grant select on public.profiles, public.goodies_courier_roster, public.notifications to authenticated;
       grant update (read) on public.notifications to authenticated;
-      grant select on public.business_features, public.listings, public.conversations, public.payout_methods, public.payout_rules,
+      grant select on public.user_settings to authenticated;
+      grant select on public.business_features, public.listings, public.conversations, public.messages, public.payout_methods, public.payout_rules,
         public.goodies_products, public.goodies_builder_configs, public.goodies_store_schedules to authenticated;
     `,
-    ...['business_features', 'listings', 'conversations', 'payout_methods', 'goodies_products', 'goodies_builder_configs', 'goodies_store_schedules'].map(table => `
+    section(chatSchema, 'create policy "Conversation participants and business members can read conversations"', 'drop policy if exists "Users can create conversations they participate in"'),
+    section(chatSchema, 'create policy "Conversation participants and business members can read messages"', 'drop policy if exists "Participants can send messages"'),
+    ...['business_features', 'listings', 'payout_methods', 'goodies_products', 'goodies_builder_configs', 'goodies_store_schedules'].map(table => `
       alter table public.${table} enable row level security;
       create policy census_business_read on public.${table} for select to authenticated using (
         business_id in (select business_id from public.business_members where user_id = auth.uid())
