@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   amount: {
     fontSize: 16,
     lineHeight: 21,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#C2007A',
   },
   offerText: { marginLeft: 9, flexShrink: 1 },
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     marginRight: 0,
   },

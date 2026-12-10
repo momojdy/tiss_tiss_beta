@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   text: { fontSize: 11, color: '#2A2A2A' },
   timer: { fontSize: 10, color: '#8A6F7D', marginTop: 2 },
   timerValue: {
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#C2007A',
     fontVariant: ['tabular-nums'],
   },
@@ -83,5 +83,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buttonText: { color: '#fff', fontSize: 10, fontWeight: '700' },
+  buttonText: { color: '#fff', fontSize: 10, fontWeight: '500' },
 });

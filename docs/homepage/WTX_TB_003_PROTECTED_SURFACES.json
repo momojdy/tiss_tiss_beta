@@ -1,7 +1,7 @@
 {
   "package": "WTX-TB-003",
   "baselineCommit": "e5273c255a37553fbbe88ac2dcd830eb25dd7982",
-  "rule": "Previously approved files are pinned byte-for-byte except explicitly authorized integrations. Founder correction 2026-12-11 permits Home dock navigation and scroll reset, retaining original appearance and saved offsets for other channels. Founder correction also permits cart drag surface, caption overflow control and promotion of the existing Top component; no other styling changes. The screenshot-led Favs comment sheet and empty state are explicitly authorized; comment interactions remain local to the preview. Founder-authorized 2026-12-11 dock consistency correction: share the approved Home renderer with Cart and Me; keep Me content and other designs unchanged. The Home/Me host retains its scoped preview model across these dock destinations, shares the existing unread indicator subscription and mounts only the active body; production release gates are unchanged.",
+  "rule": "Previously approved files are pinned byte-for-byte except explicitly authorized integrations. Founder correction 2026-12-11 permits Home dock navigation and scroll reset, retaining original appearance and saved offsets for other channels. Founder correction also permits cart drag surface, caption overflow control and promotion of the existing Top component; no other styling changes. The screenshot-led Favs comment sheet and empty state are explicitly authorized; comment interactions remain local to the preview. Founder-authorized 2026-12-11 dock consistency correction: share the approved Home renderer with Cart and Me; keep Me content and other designs unchanged. The Home/Me host retains its scoped preview model across these dock destinations, shares the existing unread indicator subscription and mounts only the active body; production release gates are unchanged. Founder-approved Me typography correction changes numeric font weights only, retaining all sizes and existing design.",
   "authorizedIntegration": [
     {
       "path": "src/screens/Main/home/discovery/useHomeDesignPreview.ts",
@@ -155,9 +155,15 @@
     "src/screens/Main/home/discovery/previewFollowingModel.ts": "ed64ade303a9b778486a82ac6a4775338efe86f7",
     "src/screens/Main/home/discovery/PreviewFollowingFeed.tsx": "3bfc0ceb82c614b3a9389fbf7236d29861dab584",
     "src/screens/Main/home/discovery/PreviewFollowingActionsSheet.tsx": "88c695b6a2dbf7ca2383adcc8a5c5987326d9a45",
-    "src/screens/Main/mainMeScreen.tsx": "7ca89791d6a2f5432ee1f699b11968fb9b1f1e5e",
+    "src/screens/Main/mainMeScreen.tsx": "b2b8930e18b54f0513af76a0ad72064b6a7b170e",
     "src/shared/ui/WantissBottomDock.tsx": "990d4e292582877af2ad878af838e2d816d7e013",
-    "App.tsx": "4f2f59537bd7150d25e090986c47205e4365bf81"
+    "App.tsx": "4f2f59537bd7150d25e090986c47205e4365bf81",
+    "src/components/me/MeSavingsCard.tsx": "62d30c756b0fc4d852e23e1ba06e393ca7ab8a8e",
+    "src/components/me/MePromoBanner.tsx": "08a11e1ecc81ec30316c7377a2687f8107b80d92",
+    "src/components/me/MeQuickLinksRow.tsx": "052ae0b69b564ffdb126e8b9ab2033f2ce1a1e03",
+    "src/components/me/MeOrdersCard.tsx": "2caeb420ce3d57f8e37730547bc9b2a74b92b44e",
+    "src/components/me/MeServicesRow.tsx": "54691e5f48aeaf7aa5c021ee9acbfcb96acc4ada",
+    "src/components/me/MeCouponCenter.tsx": "2345fc7188d022543b5307bdda333eb0d4f75530"
   },
   "founderCorrection": {
     "date": "2026-12-11",
@@ -245,6 +251,163 @@
         "path": "App.tsx",
         "before": "1aaa19ff11cd4c89fe81369d30c85581e21d011b",
         "after": "4f2f59537bd7150d25e090986c47205e4365bf81"
+      }
+    ]
+  },
+  "meTypographyCorrection": {
+    "date": "2026-12-11",
+    "baseCommit": "f8ba94af00a7ad3620e23759a3443c31362e558b",
+    "decision": "Profile name and compact name 19px/600; reduce heavy weights; all existing sizes and non-weight source unchanged.",
+    "files": [
+      {
+        "path": "src/screens/Main/mainMeScreen.tsx",
+        "before": "7ca89791d6a2f5432ee1f699b11968fb9b1f1e5e",
+        "after": "b2b8930e18b54f0513af76a0ad72064b6a7b170e",
+        "nonWeightFingerprint": "ff0db1786699eb52",
+        "beforeWeights": [
+          "700",
+          "600",
+          "500",
+          "500",
+          "700",
+          "500",
+          "500",
+          "600"
+        ],
+        "weights": [
+          "600",
+          "500",
+          "400",
+          "400",
+          "600",
+          "500",
+          "500",
+          "500"
+        ],
+        "fontSizes": [
+          "19",
+          "11",
+          "10",
+          "9",
+          "19",
+          "15",
+          "16"
+        ]
+      },
+      {
+        "path": "src/components/me/MeSavingsCard.tsx",
+        "before": "dee4739202b2616caa82141e33421c7fc30a1eef",
+        "after": "62d30c756b0fc4d852e23e1ba06e393ca7ab8a8e",
+        "nonWeightFingerprint": "3162d042227ab1d7",
+        "beforeWeights": [
+          "600",
+          "800",
+          "700"
+        ],
+        "weights": [
+          "500",
+          "500",
+          "500"
+        ],
+        "fontSizes": [
+          "11",
+          "18",
+          "10",
+          "8"
+        ]
+      },
+      {
+        "path": "src/components/me/MePromoBanner.tsx",
+        "before": "c6eb37cff1c821a58f0b17fde623b00690f3a71a",
+        "after": "08a11e1ecc81ec30316c7377a2687f8107b80d92",
+        "nonWeightFingerprint": "27c1dd2ac045464f",
+        "beforeWeights": [
+          "700",
+          "700"
+        ],
+        "weights": [
+          "500",
+          "500"
+        ],
+        "fontSizes": [
+          "11",
+          "10",
+          "10"
+        ]
+      },
+      {
+        "path": "src/components/me/MeQuickLinksRow.tsx",
+        "before": "1a9dd354ed1b3a6600042a8d29882ab214876cfe",
+        "after": "052ae0b69b564ffdb126e8b9ab2033f2ce1a1e03",
+        "nonWeightFingerprint": "15e72597a0ee6580",
+        "beforeWeights": [
+          "500"
+        ],
+        "weights": [
+          "400"
+        ],
+        "fontSizes": [
+          "10.5"
+        ]
+      },
+      {
+        "path": "src/components/me/MeOrdersCard.tsx",
+        "before": "34d0f94bd3091410dd981f3de92859d30692040b",
+        "after": "2caeb420ce3d57f8e37730547bc9b2a74b92b44e",
+        "nonWeightFingerprint": "888456126b50b4e1",
+        "beforeWeights": [
+          "600",
+          "500"
+        ],
+        "weights": [
+          "500",
+          "400"
+        ],
+        "fontSizes": [
+          "15",
+          "11",
+          "10"
+        ]
+      },
+      {
+        "path": "src/components/me/MeServicesRow.tsx",
+        "before": "3c7701db17970c7495224cf84e1286779513a088",
+        "after": "54691e5f48aeaf7aa5c021ee9acbfcb96acc4ada",
+        "nonWeightFingerprint": "a571fdd0248e12a9",
+        "beforeWeights": [
+          "500"
+        ],
+        "weights": [
+          "400"
+        ],
+        "fontSizes": [
+          "10"
+        ]
+      },
+      {
+        "path": "src/components/me/MeCouponCenter.tsx",
+        "before": "6889a5b332d8af7765305aeba0ac58b6d1e0a528",
+        "after": "2345fc7188d022543b5307bdda333eb0d4f75530",
+        "nonWeightFingerprint": "26308aeeaa01de12",
+        "beforeWeights": [
+          "500",
+          "700",
+          "500",
+          "700"
+        ],
+        "weights": [
+          "500",
+          "500",
+          "500",
+          "500"
+        ],
+        "fontSizes": [
+          "11",
+          "16",
+          "10",
+          "8",
+          "10"
+        ]
       }
     ]
   }
