@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getPreviewProduct, PREVIEW_PRODUCTS, selectPreviewProducts } from './previewCatalog';
 import { addPreviewCartLine, changePreviewQuantity, normalizePreviewSelection, rememberPreviewQuery, togglePreviewFavorite, previewCartKey } from './previewState';
-import { initialPreviewSelection, type PreviewCartLine, type PreviewRoute, type PreviewSelection, type PreviewFeedFilters } from './previewTypes';
+import { initialPreviewSelection, type PreviewCartLine, type PreviewRoute, type PreviewSelection, type PreviewFeedFilters, type PreviewAppliedOffer } from './previewTypes';
 import {getPreviewGroupOffer, type PreviewGroupJoin} from './previewWalletGroupPolicy';
 import {DEMO_DELIVERY, chooseDemoDelivery, deliveryForDemoProduct, canConfirmDemoDelivery, type DemoDelivery} from './previewProductDisclosureModel';
 
@@ -218,9 +218,9 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __D
     setRoutes(previous => previous.slice(0,-1));
     setToast('Added to your preview cart');
   }, []);
-  const buy = useCallback((id: string, selection: PreviewSelection) => {
+  const buy = useCallback((id: string, selection: PreviewSelection, appliedOffer: PreviewAppliedOffer = 'none') => {
     const product = getPreviewProduct(id);
-    if (product) push({ type: 'purchase', productId: id, selection: normalizePreviewSelection(product, {...selection, quantity:1}), intent: 'buy' });
+    if (product) push({ type: 'purchase', productId: id, selection: normalizePreviewSelection(product, {...selection, quantity:1}), intent: 'buy', appliedOffer });
   }, [push]);
   const confirmPurchase = useCallback((id: string, selected: PreviewSelection) => {
     const product = getPreviewProduct(id);
