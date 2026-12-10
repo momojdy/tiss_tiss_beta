@@ -27,6 +27,14 @@ Business registration has a separate legacy Documents panel that calls `feature_
 
 The shared listing wizard calls `create_draft`, `set_draft_stock` and `publish_listing` on its legacy save path. The tracked migrations and captured SQL checked for WP-02 lacked definitions for those RPCs. WP-05 must reconcile their owner checks, idempotency and feature publication gates. The Stayz property draft path uses its separate RPCs. [Listing wizard trace](screens/WTX-APP-MODE-V-3daefcbc0d32.md#listing-wizard)
 
+## WP-05 · Membership policy upgrade checkpoint
+
+`20261210173000_retire_superseded_business_members_policy.sql` removes the historical `business_members_owner_manage` policy when the later authenticated read policy is present and authenticated membership writes are already disallowed. The migration uses the tracked hardening model. It does not modify the historical files or the staff approval function.
+
+The disposable PostgreSQL 17.6 run installed the original policy excerpt over the tracked hardening baseline. The actual application projection returned `42P17`. A transactional application followed by `ROLLBACK` restored the failure. A committed application corrected it, and a second application succeeded. Real GoTrue and PostgREST verified the owned projection, foreign and empty reads, denied member insert and anonymous access, plus the existing first-workspace approval. All eight scenarios passed on 2026-12-10. Report SHA-256 `a25c622a48b44c12b5e9279dace1055baeec1b67b0eba5658b750ae96f90f40f` at `/workspace/.tiss-cloud/resumption-membership-upgrade.json`.
+
+Run `node scripts/test-goodies-local-api.cjs --business-space-only --native-bin <postgres-bin> --report <report-file>` using the existing local tools. This is a targeted isolated upgrade from tracked excerpts. Full historical replay and the wider object comparison remain open pending the original reconstruction artifacts. Acceptance of a reconstructed baseline would require founder approval if historical recovery fails.
+
 ## Buyer conversation RPC
 
 The Buyer Messages screen calls `wantiss_secure_messages(uuid)`. Its definition was absent from the tracked SQL checked for WP-02. The Browser route test substitutes a read-only function and applies participant policies in disposable PostgreSQL. WP-05 should reconcile the canonical function, its grants, participant checks and migration provenance before certifying production messaging. [Conversation route evidence](WP02_BUYER_NOTIFICATION_ROUTE_VERIFICATION.json)

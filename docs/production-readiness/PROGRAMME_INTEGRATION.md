@@ -50,6 +50,8 @@ At intake both local worktrees were clean and fetched `main` matched the Finance
 
 The original assignment artifacts remain pending. The current paired source, local test outcomes and exact-revision CI findings are indexed in the [agent work register](AGENT_WORK_REGISTER.md) and [dependency register](DEPENDENCIES_AND_BLOCKERS.md). Consumer merged the concurrent variant-price repair at `c27a22dc`. Checkout voucher state, Goodies fixture corrections, Admin preview sync and Permissions were handled as separate scoped changes.
 
+The WP-05 membership policy cleanup uses the exact earlier policy and later hardening definitions. Eight isolated cases passed, including a rollback of the forward migration and denial of direct client writes. [Schema reconciliation](MIGRATION_AND_SCHEMA_RECONCILIATION.md#wp-05--membership-policy-upgrade-checkpoint)
+
 ## Integration boundaries
 
 Keep current package evidence paired by commit and environment. Accept a cross-role flow only when the same canonical records are read back under the relevant roles. Keep isolated browser and installed-device evidence distinct. The existing release gates, Finance policy dependencies and downstream feature decisions remain recorded in their owning packages. [Business decisions](BUSINESS_DECISIONS_LOG.md) · [Dependencies](DEPENDENCIES_AND_BLOCKERS.md) · [Current handover](NEXT_AGENT_HANDOVER.md)

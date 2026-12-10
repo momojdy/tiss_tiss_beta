@@ -12,6 +12,7 @@
 
 - Refreshed both main branches and preserved the native and Customers work in progress. The concurrent variant-price fix is Consumer `c27a22dc`. The overlapping local patch is preserved in a named stash. Consumer `8e7e1846` restores checkout voucher scope and the Goodies source-validation harness. Admin `e69a6ef` synchronizes the Konsoliss Back label. Admin `ee3eef6` connects canonical Permissions. [Contributions](AGENT_WORK_REGISTER.md) · [CI evidence](DEPENDENCIES_AND_BLOCKERS.md)
 - The previously failing Permissions baseline used the exact Admin `ae8cc27` export. The corrected walk uses real local Auth and PostgreSQL and checks duplicate staff names, selected grants, scope and return. [Permissions evidence](WP02_ADMIN_PERMISSIONS_VERIFICATION.json)
+- The separate WP-05 membership policy migration passed eight Auth/PostgREST/PostgreSQL scenarios. The run reproduced `42P17` with the original owner policy, checked rollback, reapplied twice and verified role scope and the existing approval path. [Scoped upgrade evidence](MIGRATION_AND_SCHEMA_RECONCILIATION.md#wp-05--membership-policy-upgrade-checkpoint)
 - The missing Agents 1, 3, 4 and 5 deliverables were requested together. Keep their source and test attribution open until the originals are accessible. Historical WP-05 replay and approval of any alternate baseline remain separate gates.
 
 ## Verified work

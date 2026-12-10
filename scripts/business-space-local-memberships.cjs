@@ -4,6 +4,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const compatibilityMigration = '202610100001_business_space_compatibility.sql';
+const membershipPolicyMigration = '20261210173000_retire_superseded_business_members_policy.sql';
 const migrations = [
   '20261010101709_business_access_and_auth_hardening.sql',
   '20261010104513_separate_account_modes.sql',
@@ -217,6 +218,24 @@ async function verifyMemberships({ actors, anonymous, pg, scenario, storage }) {
   const ownerBusiness = seedBusiness(owner, ownerName);
   const foreignBusiness = seedBusiness(foreignOwner, foreignName);
   assert.notEqual(ownerBusiness, foreignBusiness);
+
+  await scenario('A transactional upgrade removes the superseded membership policy and preserves client read-only grants', async () => {
+    const legacy = readMigration(compatibilityMigration).match(/create policy business_members_owner_manage[\s\S]*?;(?=\s*\n\s*drop policy)/)?.[0];
+    assert.ok(legacy, 'Load the actual historical owner management policy');
+    pg(legacy);
+    assert.equal((await membership(owner)).error?.code, '42P17');
+    const migration = readMigration(membershipPolicyMigration);
+    pg(`begin; ${migration} rollback;`);
+    assert.equal((await membership(owner)).error?.code, '42P17');
+    pg(migration);
+    pg(migration);
+    assert.equal(data(await membership(owner))[0]?.businesses.id, ownerBusiness);
+    assert.deepEqual(data(await membership(owner, foreignOwner.id)), []);
+    assert.deepEqual(data(await membership(eligibleEmpty)), []);
+    assert.equal((await owner.sdk.from('business_members').insert({
+      business_id: ownerBusiness, user_id: eligibleEmpty.id, role: 'owner',
+    })).error?.code, '42501');
+  });
 
   await scenario('Owned membership returns one owner row with the app’s business projection', async () => {
     const rows = data(await membership(owner));
