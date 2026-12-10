@@ -10,7 +10,7 @@ function harness({pauseCache=false}={}){
   switchGoodiesAccount:id=>{S.accountId=id;},ownedCache:(raw,id)=>raw?.ownerId===id?raw.data:null,
   WDEF:()=>({pf:{n:'',ph:''},addr:[],gc:[],cc:'w',as:0}),GDEF:()=>({cart:{sid:null,lines:[]},orders:[]}),
   AsyncStorage:{getItem:async key=>{if(key==='profile')return JSON.stringify({ownerId:'current-account',data:{pf:{n:'Owned profile',ph:'2025550100'}}});if(key==='cart')return pauseCache?cache:JSON.stringify({ownerId:'current-account',data:{cart:{sid:'owned-store',lines:[]}}});return null;}},
-  recoverShoppingSnapshots:()=>events.push('owned-snapshots'),refreshLiveSchedules:()=>{events.push('remote-catalog');return catalog;},refreshGoodiesAccess:async()=>{},refreshUserAddresses:async()=>{},refreshGoodiesContactNumbers:async()=>{},
+  restoreGoodiesAppearance:async()=>{},recoverShoppingSnapshots:()=>events.push('owned-snapshots'),refreshLiveSchedules:()=>{events.push('remote-catalog');return catalog;},refreshGoodiesAccess:async()=>{},refreshUserAddresses:async()=>{},refreshGoodiesContactNumbers:async()=>{},
   wantissLocale:value=>value,zoneOf:()=>0,defAddr:()=>null,applyZone:()=>{},emit:()=>{}};
  vm.runInNewContext(compile(load+'\nmodule.exports=load;'),context);
  return {S,events,load:module.exports,finishCatalog,finishCache};

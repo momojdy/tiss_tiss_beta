@@ -1094,3 +1094,5 @@ Cart workspace, checkout, cart search and overlays, shared cart controls, purcha
 ### 2026-12-11 — Main product subpages and overlays
 
 Main appearance now drives product detail sections, reviews and buyer community, group-buy presentation, addresses, storefront overlays, wishlist and lifted cart rows. Existing data and navigation behavior is unchanged. Actual Wallet remains an independent feature. Native visual and full regression acceptance remain open.
+
+Main appearance regression coverage now includes neutral product surfaces, alternating tile backgrounds, readable ink, original action colors and independent feature preferences. Historical design-lock tests reverse only the recorded appearance patches; existing Goodies hydration and Main tab harnesses supply the new dependencies. CI/native acceptance must be confirmed independently.

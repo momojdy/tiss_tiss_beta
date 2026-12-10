@@ -3285,7 +3285,7 @@ test('WTX-TB-001/WTX-TB-002 cart routes, interaction surfaces and direct purchas
  assert.match(controls,/header:\{height:100/);
  assert.match(controls,/sheetFooter:\{flexShrink:0/);
  assert.doesNotMatch(screen+checkout+overlays,/Design preview|Secure checkout preview|Buyer protection preview|>Preview only|Add something extra/);
- const bytes=fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'));
+ const bytes=Buffer.from(restoreMainAppearance('src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx',fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'),'utf8')));
  assert.equal(require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),'de285d10e32f5fc543667966e7b77ad1cb97b17d');
 });
 
@@ -3343,6 +3343,7 @@ test('WTX-TB-001/WTX-TB-002 purchase render evaluates all non-visual variant pri
  react.default=react;
  const native=new Proxy({StyleSheet:{create:value=>value,absoluteFill:{}},Platform:{OS:'ios'}},{get:(obj,key)=>key in obj?obj[key]:String(key)});
  const stubs={
+  '../../../../shared/appearance/commerceStyles':{useCommerceTheme:(styles,colors)=>({styles,colors,dark:false})},
   react,'react-native':native,'react-native-svg':{default:'Svg',Path:'Path'},
   'expo-font':{useFonts:()=>[true]},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})},
   './PreviewAddressEditor':{PreviewAddressEditor:'AddressEditor'},

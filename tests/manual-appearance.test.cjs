@@ -33,3 +33,24 @@ test('Failed persistence does not pretend a preference was saved',async()=>{
  const store=createAppearanceStore({getItem:async()=>null,setItem:async()=>{throw Error('disk');}});await store.hydrate();
  assert.equal(await store.setMain('dark',true),false);assert.equal(store.getSnapshot().preferences.main,'light');assert.ok(store.getSnapshot().error);
 });
+
+
+test('Main commerce surfaces switch together without touching feature choices or light design',()=>{
+ const loadStyle=(file,req)=>{const m={exports:{}};new Function('require','module','exports',ts.transpileModule(fs.readFileSync(path.join(root,'src/shared/appearance',file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(req,m,m.exports);return m.exports;};
+ const react={useMemo:f=>f()},appearance={useMainAppearance:()=>({dark:true})};
+ const main=loadStyle('mainStyles.ts',n=>n==='react'?react:n==='./useAppearance'?appearance:assert.fail(n));
+ const commerce=loadStyle('commerceStyles.ts',n=>n==='react'?react:n==='./useAppearance'?appearance:n==='./mainStyles'?main:assert.fail(n));
+ const light={page:{flex:1,backgroundColor:'#fff'},card:{backgroundColor:'#FBEAF0',borderRadius:11,padding:10},alternate:{backgroundColor:'#FCEFD9'},label:{color:'#605567'},product:{backgroundColor:'#FFFFFF'},divider:{backgroundColor:'#F0F2F3'},dock:{backgroundColor:'rgba(255,255,255,0.97)'},buy:{backgroundColor:'#BF008E',color:'#fff'}};
+ const dark=commerce.commerceStyles(light,true);
+ assert.equal(commerce.commerceStyles(light,false),light);
+ assert.equal(dark.page.backgroundColor,main.MAIN_DARK.surface);
+ assert.equal(dark.product.backgroundColor,main.MAIN_DARK.surface);
+ assert.equal(dark.card.backgroundColor,main.MAIN_DARK.pink);
+ assert.equal(dark.alternate.backgroundColor,commerce.COMMERCE_DARK.amber);
+ assert.notEqual(dark.card.backgroundColor,dark.alternate.backgroundColor);
+ assert.equal(dark.label.color,main.MAIN_DARK.muted);
+ assert.equal(dark.card.padding,10);assert.equal(dark.card.borderRadius,11);
+ assert.equal(dark.buy.backgroundColor,'#BF008E');assert.equal(dark.buy.color,'#fff');
+ assert.notEqual(dark.divider.backgroundColor,'#F0F2F3');assert.notEqual(dark.dock.backgroundColor,light.dock.backgroundColor);
+ const p=setMainMode(initialAppearance,'dark',false);assert.equal(featureMode(p,'wallet'),'light');assert.equal(featureMode(p,'arts-lits'),'light');
+});
