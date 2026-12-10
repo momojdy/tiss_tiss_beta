@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import {productVoucherQuote,productVoucherGroup,type PreviewVoucherChoice} from './previewVoucherModel';
 import {VoucherChoices} from './PreviewVoucherSheet';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
@@ -20,13 +21,16 @@ type Page = 'main' | 'manage' | 'address' | 'photo' | 'comments' | 'questions';
 type QuickReviewFilter = PreviewReviewFilter | 'Follow-up reviews';
 const QUICK_REVIEW_FILTERS: readonly QuickReviewFilter[] = ['All','With photos','Follow-up reviews','Positive','Mixed',...REVIEW_FILTERS.filter(value=>!['All','With photos','Positive','Mixed'].includes(value))];
 const reviewFilterLabel=(value:QuickReviewFilter)=>value==='With photos'?'Photos / videos':value==='Positive'?'4 stars and above':value==='Mixed'?'3 stars and below':value;
-function C({style, ...props}: TextProps) {return <Text {...props} maxFontSizeMultiplier={1.5} style={[s.copy, style]}/>;}
+function C({style, ...props}: TextProps) {
+ const {styles:s}=useTheme();return <Text {...props} maxFontSizeMultiplier={1.5} style={[s.copy, style]}/>;}
 function Action({label, onPress, icon, tint, testID}: {label: string; onPress: () => void; icon?: React.ComponentProps<typeof Feather>['name']; tint?: boolean; testID?: string}) {
+ const {styles:s,colors}=useTheme();
   return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({pressed}) => [s.action, pressed && s.pressed]}>
     {icon ? <Feather name={icon} size={16} color={tint ? colors.accent : colors.muted}/> : null}<C style={tint ? s.accent : s.small}>{label}</C>
   </Pressable>;
 }
 function Primary({label, onPress, disabled, testID}: {label: string; onPress: () => void; disabled?: boolean; testID?: string}) {
+ const {styles:s}=useTheme();
   return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{disabled: !!disabled}} disabled={disabled} onPress={onPress} style={({pressed}) => [s.primary, (disabled || pressed) && s.pressed]}><C style={s.primaryText}>{label}</C></Pressable>;
 }
 const money = (cents: number) => formatPreviewPrice(cents / 100);
@@ -41,6 +45,7 @@ export function PreviewProductDisclosureSheet({kind, product, selection, voucher
   renderDock: (perform: (action: () => void) => void) => React.ReactNode;
   onCommunityAdd?:()=>void; onCommunityBuy?:()=>void; onCommunityNavigate?:(action:CommunityMenuAction)=>boolean; active?:boolean;
 }) {
+ const {styles:s,colors}=useTheme();
   const reviews = useMemo(()=>getPreviewReviews(product),[product]);
   const summary = useMemo(()=>reviewSummary(reviews),[reviews]);
   const startPhoto = kind==='reviews'&&initialReviewPhoto&&reviews.some(row=>row.id===initialReviewPhoto.reviewId&&row.photos.includes(initialReviewPhoto.photo))?initialReviewPhoto:null;
@@ -366,6 +371,7 @@ export function PreviewProductDisclosureSheet({kind, product, selection, voucher
     {communityOpen?<PreviewBuyerCommunity product={product} questions={reviewState.questions} onAsk={text=>onReviewState(current=>({...current,questions:[...current.questions,text]}))} activity={reviewState.communityActivity} onActivityChange={value=>onReviewState(current=>({...current,communityActivity:value}))} initialQuestion={kind==='questions'?initialQuestion:''} onClose={closeCommunity} registerBack={registerCommunityBack} onAdd={()=>{if(onCommunityAdd)dismiss(onCommunityAdd);}} onBuy={()=>{if(onCommunityBuy)dismiss(onCommunityBuy);}} onNavigate={action=>onCommunityNavigate?.(action)??false} onContactShop={onContactShop} reducedMotion={reducedMotion||!active}/>:null}
   </View>;
 }
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({
   // React Native 0.85 removed absoluteFillObject. Explicit edges are essential:
   // without them the overlay is laid out BELOW the flex product page.

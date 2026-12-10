@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React, {useState} from 'react';
 import {Image, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import Svg, {Path} from 'react-native-svg';
@@ -7,11 +8,13 @@ import {compactPreviewAttributes, previewHighlights, type PreviewReview} from '.
 import {disclosureQuote, type DemoDiscount} from './previewProductDisclosureModel';
 
 function Arrow({down=false}: {down?:boolean}) {
+ const {colors}=useTheme();
   return <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={colors.muted} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden>
     <Path d={down?'m5 9 7 7 7-7':'m9 5 7 7-7 7'}/>
   </Svg>;
 }
 export function PreviewProductAttributes({product,onOpen}: {product:PreviewProduct;onOpen:()=>void}) {
+ const {styles:s,colors}=useTheme();
   const attributes=compactPreviewAttributes(product);
   if (!attributes.length) return null;
   return <Pressable testID="preview-product-attribute-summary" accessibilityRole="button" accessibilityLabel="View all product attributes" onPress={onOpen} style={s.attributeRow}>
@@ -21,6 +24,7 @@ export function PreviewProductAttributes({product,onOpen}: {product:PreviewProdu
   </Pressable>;
 }
 export function PreviewProductHighlights({product,onOpen}: {product:PreviewProduct;onOpen:()=>void}) {
+ const {styles:s}=useTheme();
   const body=previewHighlights(product);
   if (!body) return null;
   return <View testID="preview-product-highlights" style={s.highlights}>
@@ -29,6 +33,7 @@ export function PreviewProductHighlights({product,onOpen}: {product:PreviewProdu
   </View>;
 }
 export function PreviewReviewPreviews({product,reviews,onPhoto}: {product:PreviewProduct;reviews:readonly PreviewReview[];onPhoto:(reviewId:string,photo:number)=>void}) {
+ const {styles:s,colors}=useTheme();
   if (!reviews.length) return <Text style={[s.small,{paddingVertical:8}]}>No customer ratings yet.</Text>;
   return <View testID="preview-product-review-previews">{reviews.slice(0,2).map(row=><View key={row.id} style={s.review}>
     <View style={s.reviewAvatar}><Svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke={colors.accent} strokeWidth={1.35} strokeLinecap="round"><Path d="M8 8a4 4 0 1 0 8 0 4 4 0 0 0-8 0M4 21v-2a8 8 0 0 1 16 0v2"/></Svg></View>
@@ -37,12 +42,14 @@ export function PreviewReviewPreviews({product,reviews,onPhoto}: {product:Previe
   </View>)}</View>;
 }
 export function PreviewSuggestedQuestions({questions,onAsk}: {questions:readonly string[];onAsk:(text:string)=>void}) {
+ const {styles:s}=useTheme();
   return <ScrollView testID="preview-suggested-questions" horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.questions}>
     {questions.map((question,index)=><Pressable key={question} testID={'preview-suggested-question-'+index} accessibilityRole="button" accessibilityLabel={'Ask: '+question} onPress={()=>onAsk(question)} style={s.question}><Text style={s.small}>{question}</Text><Text style={s.link}>Ask</Text></Pressable>)}
   </ScrollView>;
 }
 /** Dedicated descriptions win; gallery images are only the offline fallback. Keep original aspect ratios. */
 export function PreviewProductDetailImages({product}: {product:PreviewProduct}) {
+ const {styles:s}=useTheme();
   const sources=product.detailImages?.length?product.detailImages:product.images;
   const images=Array.from(new Map(sources.map(source=>[JSON.stringify(source),source])).values());
   return <View testID="preview-product-detail-images" style={s.detailImages}>{images.map((source,index)=>{
@@ -52,6 +59,7 @@ export function PreviewProductDetailImages({product}: {product:PreviewProduct}) 
   })}</View>;
 }
 export function PreviewPriceExplanation({product,quantity,discount,onOffers}: {product:PreviewProduct;quantity:number;discount:DemoDiscount;onOffers:()=>void}) {
+ const {styles:s}=useTheme();
   const [expanded,setExpanded]=useState(false);
   const quote=disclosureQuote(product.price,product.originalPrice,quantity,discount);
   return <View testID="preview-product-price-explanation" style={s.priceExplanation}>
@@ -66,6 +74,7 @@ export function PreviewPriceExplanation({product,quantity,discount,onOffers}: {p
     </View>:null}
   </View>;
 }
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({
   grow:{flex:1,minWidth:0},value:{color:colors.ink,fontSize:12,lineHeight:17,fontWeight:'500'},small:{color:colors.muted,fontSize:11,lineHeight:16},copy:{color:colors.ink,fontSize:12,lineHeight:18},accent:{color:colors.accent,fontSize:12,fontWeight:'500'},link:{color:colors.accent,fontSize:11,lineHeight:17,fontWeight:'500'},
   attributeRow:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:16,paddingVertical:9,borderTopWidth:StyleSheet.hairlineWidth,borderColor:colors.line},

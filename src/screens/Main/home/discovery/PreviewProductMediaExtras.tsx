@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React,{useEffect,useState} from 'react';
 import {AppState,Pressable,StyleSheet,Text,View} from 'react-native';
 import {Feather} from '@expo/vector-icons';
@@ -14,6 +15,7 @@ function useForeground(){
 
 /** No actual video source exists. The player demonstrably plays sample photos. */
 export function PreviewProductMotion({product,start,onPhoto}:{product:PreviewProduct;start:number;onPhoto:(index:number)=>void}){
+ const {styles:s,colors}=useTheme();
  const count=product.images.length;
  const [frame,setFrame]=useState(()=>Math.max(0,Math.min(count-1,start)));
  const [playing,setPlaying]=useState(false);
@@ -37,6 +39,7 @@ export function PreviewProductMotion({product,start,onPhoto}:{product:PreviewPro
  </View>;
 }
 export function PreviewTryOnDesign({product,selection,onChoose}:{product:PreviewProduct;selection:PreviewSelection;onChoose:(id:string,value:string)=>void}){
+ const {styles:s}=useTheme();
  const size=getPreviewGarmentSizeOption(product);
  const choices=size?[size]:product.options.slice(0,1);
  const [draft,setDraft]=useState(()=>({...selection.options}));
@@ -49,6 +52,7 @@ export function PreviewTryOnDesign({product,selection,onChoose}:{product:Preview
  </View>;
 }
 export function PreviewProductCampaign({product,active,onOffer}:{product:PreviewProduct;active:boolean;onOffer:()=>void}){
+ const {styles:s,colors}=useTheme();
  const [end]=useState(()=>previewCampaignEnd(product,Date.now()));
  const [remaining,setRemaining]=useState(()=>storeCampaignSeconds(end??0,Date.now()));
  const foreground=useForeground();
@@ -61,9 +65,11 @@ export function PreviewProductCampaign({product,active,onOffer}:{product:Preview
  return <Pressable testID="preview-product-campaign" accessibilityRole="button" accessibilityLabel="View sample campaign offer" onPress={onOffer} style={s.campaign}><Feather name="clock" color={colors.accent} size={12}/><Text numberOfLines={1} style={s.campaignText}>{remaining>0?'Sample offer ends in '+storeCampaignLabel(remaining):'Sample campaign ended'}</Text><Feather name="chevron-right" color={colors.accent} size={12}/></Pressable>;
 }
 export function PreviewPopularity({product}:{product:PreviewProduct}){
+ const {styles:s}=useTheme();
  const repeats=previewRepeatPicks(product);
  return repeats>0?<Text testID="preview-product-repeat-picks" numberOfLines={1} style={s.popularity}>{repeats.toLocaleString('en-PH')} sample repeat picks</Text>:null;
 }
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({
  content:{gap:10},media:{aspectRatio:1.4,backgroundColor:colors.soft,borderRadius:6,overflow:'hidden'},image:{width:'100%',height:'100%'},
  mediaLabel:{position:'absolute',top:8,left:8,paddingHorizontal:7,paddingVertical:4,backgroundColor:'rgba(35,23,33,.65)',borderRadius:4,fontSize:9,color:'#fff'},

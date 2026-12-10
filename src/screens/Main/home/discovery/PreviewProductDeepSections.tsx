@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React, {useMemo, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
@@ -52,6 +53,7 @@ export function PreviewShopRecommendations({sellerName, items, width, onProduct,
   onShop: () => void;
   onGroupBuy?: (id:string)=>void;
 }) {
+ const {styles,colors}=useTheme();
   const [tab, setTab] = useState<ShopTab>('featured');
   const listings = useMemo(() => {
     const next = tab==='group'?items.filter(item=>getPreviewGroupOffer(item)):tab==='new'?items.filter(item=>item.isNew):[...items];
@@ -105,6 +107,7 @@ export function PreviewSizeAssistant({product, option, selectedSize, onChooseSiz
   selectedSize: string;
   onChooseSize: (size: string) => void;
 }) {
+ const {styles,colors}=useTheme();
   // An editable example profile. No private user measurements are read or saved.
   const [height, setHeight] = useState('168');
   const [weight, setWeight] = useState('79');
@@ -213,6 +216,7 @@ export function PreviewSizeAssistant({product, option, selectedSize, onChooseSiz
   </View>;
 }
 
+const useTheme=()=>useCommerceTheme(styles,colors);
 const styles = StyleSheet.create({
   recommendations: {backgroundColor: colors.surface, ...PRODUCT_SECTION_BORDER,
     paddingTop: 0, paddingHorizontal: 16, paddingBottom: 14},

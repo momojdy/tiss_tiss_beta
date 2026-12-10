@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {Animated,AppState,PanResponder,Platform,ScrollView,StyleSheet,View,type LayoutChangeEvent,type NativeScrollEvent,type NativeSyntheticEvent} from 'react-native';
 import {CartIcon} from './PreviewCartControls';
@@ -118,11 +119,13 @@ type Controller=ReturnType<typeof usePreviewCartDrag>;
 
 /** The dock finish sits over a solid backing so overlapping rows never show through. */
 export function CartDragBackdrop({drag,kind,id}:{drag:Controller;kind:Kind;id:string}){
+ const {styles:s}=useTheme();
  if(drag.held!==keyFor(kind,id))return null;
  return <View testID={'preview-cart-drag-surface-'+kind+'-'+id} pointerEvents="none" accessible={false} style={s.liftedSurface}/>;
 }
 
 export function CartDragHandle({drag,kind,id,merchant,label}:{drag:Controller;kind:Kind;id:string;merchant:string;label:string}){
+ const {styles:s,colors}=useTheme();
  const latest=useRef({drag,kind,id,merchant});latest.current={drag,kind,id,merchant};
  const responder=useMemo(()=>PanResponder.create({
   onStartShouldSetPanResponder:()=>latest.current.drag.candidates(latest.current).length>1,
@@ -144,4 +147,5 @@ export function CartDragHandle({drag,kind,id,merchant,label}:{drag:Controller;ki
   <CartIcon name="grip" size={kind==='merchant'?16:15} color={drag.held===keyFor(kind,id)?colors.accent:colors.ink}/>
  </View>;
 }
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({liftedSurface:{...StyleSheet.absoluteFill,backgroundColor:'rgba(255,255,255,0.88)',borderWidth:1,borderColor:'rgba(255,255,255,0.55)',borderRadius:9},handle:{width:36,minHeight:38,alignItems:'center',justifyContent:'center',...(Platform.OS==='web'?{touchAction:'none' as const}:{})}});

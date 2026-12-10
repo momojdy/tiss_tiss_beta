@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Animated, Easing, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions} from 'react-native';
 import {Feather} from '@expo/vector-icons';
@@ -23,19 +24,24 @@ const HEADER_ICON_PATHS = {
   user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
 } as const;
 function IconButton({name,label,onPress,testID}:{name:keyof typeof HEADER_ICON_PATHS;label:string;onPress:()=>void;testID?:string}) {
+ const {styles:s,colors}=useTheme();
   return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={5} style={name==='chevron-left'?s.headerBack:name==='x'?s.icon:s.headerAction}><Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors.ink} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" accessible={false}><Path d={HEADER_ICON_PATHS[name]}/></Svg></Pressable>;
 }
 function TextButton({label,onPress,testID,accent=false}:{label:string;onPress:()=>void;testID?:string;accent?:boolean}) {
+ const {styles:s}=useTheme();
   return <Pressable testID={testID} accessibilityRole="button" onPress={onPress} style={[s.textButton,accent&&s.tinted]}><Text style={[s.small,accent&&s.accent]}>{label}</Text></Pressable>;
 }
 function Header({title,onBack,right,titleContent}:{title?:string;onBack:()=>void;right?:React.ReactNode;titleContent?:React.ReactNode}) {
+ const {styles:s}=useTheme();
   return <View testID="preview-community-page-header" style={s.header}><IconButton name="chevron-left" label="Back" onPress={onBack}/>{titleContent??<Text numberOfLines={1} accessibilityRole="header" style={[s.headerTitle,s.grow]}>{title}</Text>}{right}</View>;
 }
 function Dots({onPress,unread=false}:{onPress:()=>void;unread?:boolean}) {
+ const {styles:s,colors}=useTheme();
   return <Pressable accessibilityRole="button" accessibilityLabel={unread?'More options, one sample unread message':'More options'} testID="preview-community-overflow" onPress={onPress} style={s.dots}>{QUICK_MENU_DOT_SIZES.map(size=><View key={size} style={{width:size,height:size,borderRadius:size/2,backgroundColor:colors.ink}}/>)}{unread?<View pointerEvents="none" style={s.unread}><Text style={s.whiteSmall}>1</Text></View>:null}</Pressable>;
 }
 /** 13.5–19.9s: nested filter sheet; horizontal review rail remains mounted. */
 export function PreviewAdvancedReviewFilters({product,rows,committed,onApply,onClose,bottomInset}:{product:PreviewProduct;rows:readonly PreviewReview[];committed:ReviewFacets;onApply:(value:ReviewFacets)=>void;onClose:()=>void;bottomInset:number}) {
+ const {styles:s}=useTheme();
   const groups=reviewFacetGroups(product);
   const [draft,setDraft]=useState<ReviewFacets>(committed);
   const [active,setActive]=useState(COMMON);
@@ -59,6 +65,7 @@ export function PreviewAdvancedReviewFilters({product,rows,committed,onApply,onC
 }
 /** 27–30s: contextual report sheet; reason selection is proposed preview behavior. */
 export function PreviewReviewReport({review,onClose,bottomInset}:{review:PreviewReview;onClose:()=>void;bottomInset:number}) {
+ const {styles:s,colors}=useTheme();
   const [report,setReport]=useState(false);
   const [reason,setReason]=useState('');
   const [done,setDone]=useState(false);
@@ -90,7 +97,8 @@ const COMMUNITY_MENU_PATHS:Record<string,string>={
  'alert-triangle':'M12 3 2 21h20zM12 9v5M12 17h.1',
  'shopping-bag':'M5 7h14l1 14H4zM9 9V6a3 3 0 0 1 6 0v3',
 };
-function CommunityMenuIcon({name,size=19,color=colors.ink}:{name:string;size?:number;color?:string}){
+function CommunityMenuIcon({name,size=19,color}:{name:string;size?:number;color?:string}){
+ const {colors}=useTheme();color=color??colors.ink;
  return <Svg width={size} height={size} viewBox="0 0 24 24" stroke={color} strokeWidth={1.25} fill="none" strokeLinecap="round" strokeLinejoin="round" accessible={false}><Path d={COMMUNITY_MENU_PATHS[name]}/></Svg>;
 }
 type Question={id:string;question:string;answer:string;author?:'buyer'|'merchant'};
@@ -99,6 +107,7 @@ function sampleQuestions(product:PreviewProduct):Question[] {
 }
 /** 35–64s: full-screen Q&A stack, with its parent review scroll kept mounted by the host. */
 export function PreviewBuyerCommunity({product,questions,onAsk,initialQuestion,onClose,registerBack,onAdd,onBuy,onNavigate,onContactShop,reducedMotion,activity,onActivityChange}:{product:PreviewProduct;questions:readonly string[];onAsk:(text:string)=>void;initialQuestion:string;onClose:()=>void;registerBack:(handler:(()=>boolean)|null)=>void;onAdd:()=>void;onBuy:()=>void;onNavigate:(action:CommunityMenuAction)=>boolean;onContactShop?:()=>void;reducedMotion:boolean;activity?:CommunityActivity;onActivityChange?:(value:CommunityActivity)=>void}) {
+ const {styles:s,colors}=useTheme();
   const insets=useSafeAreaInsets();
   const {width}=useWindowDimensions();
   const entry=useRef(new Animated.Value(reducedMotion?0:1)).current;
@@ -204,6 +213,7 @@ export function PreviewBuyerCommunity({product,questions,onAsk,initialQuestion,o
     {menu?<View style={s.layer} accessibilityViewIsModal testID="preview-community-menu"><Pressable style={s.backdrop} accessibilityRole="button" accessibilityLabel="Dismiss menu" onPress={()=>{setMenuInfo(null);setMenu(false);}}/><View style={[s.sheet,{padding:12,paddingBottom:Math.max(insets.bottom,12)}]}>{menuInfo?<><Text style={s.heading}>{menuInfo}</Text><Text style={s.notice}>This destination is represented for design only. No live account operation is connected.</Text>{menuInfo==='Messages'?<Pressable accessibilityRole="button" onPress={()=>{if(onNavigate('Messages')){setMenuInfo(null);setMenu(false);}}} style={[s.listRow,{paddingHorizontal:12}]}><Feather name="message-circle" size={18} color={colors.accent}/><Text style={[s.copy,s.grow]}>{product.sellerName} · Sample conversation</Text><Feather name="chevron-right" size={17} color={colors.muted}/></Pressable>:null}<TextButton label="Back to shortcuts" onPress={()=>setMenuInfo(null)}/></>:<>{[MENU.slice(0,5),MENU.slice(5,10)].map((items,index)=><View key={index} style={s.menuRow}>{items.map(([label,icon])=><Pressable key={label} testID={'preview-community-menu-'+label} accessibilityRole="button" onPress={()=>navigate(label)} style={s.shortcut}><View style={s.shortcutIcon}><CommunityMenuIcon name={icon}/>{label==='Messages'?<View style={s.unread}><Text style={s.whiteSmall}>1</Text></View>:null}</View><Text numberOfLines={2} style={[s.small,{textAlign:'center'}]}>{label}</Text></Pressable>)}</View>)}</>}<Pressable accessibilityRole="button" onPress={()=>{setMenuInfo(null);setMenu(false);}} style={[s.cta,s.neutral,{flex:0,marginTop:18}]}><Text style={s.copy}>Cancel</Text></Pressable></View></View>:null}
   </Animated.View>;
 }
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({
   layer:{position:'absolute',top:0,left:0,right:0,bottom:0,zIndex:60,elevation:16,justifyContent:'flex-end'},backdrop:{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'rgba(33,19,30,0.46)'},
   sheet:{backgroundColor:colors.surface,borderTopLeftRadius:9,borderTopRightRadius:9,overflow:'hidden'},full:{position:'absolute',top:0,left:0,right:0,bottom:0,zIndex:70,elevation:18,backgroundColor:colors.surface},grow:{flex:1,minWidth:0,minHeight:0},

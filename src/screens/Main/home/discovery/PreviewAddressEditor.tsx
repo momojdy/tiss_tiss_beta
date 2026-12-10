@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React, {useEffect, useRef, useState} from 'react';
 import {Keyboard, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type GestureResponderEvent} from 'react-native';
 import {Feather} from '@expo/vector-icons';
@@ -32,6 +33,7 @@ export function PreviewAddressEditor({address,onChange,isDefault,onDefaultChange
   address:DemoAddress; onChange:(address:DemoAddress)=>void;
   isDefault:boolean; onDefaultChange:(value:boolean)=>void;
 }) {
+ const {styles:s,colors}=useTheme();
   const [query,setQuery]=useState('');
   const [searching,setSearching]=useState(false);
   const [pasteNote,setPasteNote]=useState('');
@@ -195,6 +197,7 @@ export function PreviewAddressEditor({address,onChange,isDefault,onDefaultChange
     </ScrollView>
   </View>;
 }
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({
   editor:{flex:1,minHeight:0},mapSection:{paddingHorizontal:14,paddingTop:3},map:{backgroundColor:'#F0F3F4',borderRadius:5,overflow:'hidden'},
   pin:{position:'absolute',width:24,height:30},mapHandle:{height:26,alignItems:'center',justifyContent:'center',gap:1},grip:{width:30,height:3,backgroundColor:'#CFCBD1',borderRadius:2},

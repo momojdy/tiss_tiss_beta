@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {AccessibilityInfo, AppState, Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
@@ -54,6 +55,7 @@ const DEMO_AVATAR_PHOTOS = [
 ] as const;
 
 function PreviewGroupAvatar({groupIndex, personIndex, photoIndex}: {groupIndex: number; personIndex: number; photoIndex: number}) {
+ const {styles:s}=useTheme();
   const photo = DEMO_AVATAR_PHOTOS[Math.max(0,photoIndex) % DEMO_AVATAR_PHOTOS.length];
   return <View testID={'preview-wallet-group-avatar-' + groupIndex + '-' + personIndex}
     style={[s.avatar, personIndex > 0 && s.avatarOverlap]}>
@@ -63,6 +65,7 @@ function PreviewGroupAvatar({groupIndex, personIndex, photoIndex}: {groupIndex: 
 
 /** Single clipped line with a measured, short fade; no vertical stacking. */
 function GroupParticipantNames({names}: {names: readonly string[]}) {
+ const {styles:s,colors}=useTheme();
   const label = names.join(', ');
   const [available, setAvailable] = useState(0);
   const [natural, setNatural] = useState(0);
@@ -94,6 +97,7 @@ export function PreviewWalletGroupSection({product, offer, active, joinedGroupId
   joinedGroupIds: readonly string[]; onSelect: (group: PreviewGroupSession) => void;
   onLayout?: (event: LayoutChangeEvent) => void;
 }) {
+ const {styles:s,colors}=useTheme();
   const groups = getPreviewGroupSessions(product.id);
   const [now, setNow] = useState(() => Date.now());
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -214,6 +218,7 @@ export function PreviewWalletGroupJoinOverlay({product, offer, group, joined, co
   joined: boolean; commitmentsUsdCents: number; onClose: () => void;
   onPreviewJoin: (join: PreviewGroupJoin) => void;
 }) {
+ const {styles:s,colors}=useTheme();
   const insets = useSafeAreaInsets();
   const [wallet, setWallet] = useState<WalletReading>({status: 'loading'});
   const [now, setNow] = useState(() => Date.now());
@@ -306,6 +311,7 @@ export function PreviewWalletGroupJoinOverlay({product, offer, group, joined, co
   </View>;
 }
 
+const useTheme=()=>useCommerceTheme(s,colors);
 const s = StyleSheet.create({
   section: {marginHorizontal: 16, marginVertical: 6, paddingVertical: 4,
     backgroundColor: colors.surface},

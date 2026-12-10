@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React,{useState,useCallback} from 'react';
 import {Pressable,ScrollView,StyleSheet,Switch,Text,TextInput,View} from 'react-native';
 import {Feather} from '@expo/vector-icons';
@@ -15,19 +16,23 @@ const STATUS:Record<WishGift['status'],string>={reserved:'Reserved',granted:'Wis
 const VISIBILITY:Record<WishVisibility,string>={private:'Private',unlisted:'Unlisted',public:'Public'};
 type IconName=React.ComponentProps<typeof Feather>['name'];
 function Button({label,onPress,primary=false,disabled=false,id,icon}:{label:string;onPress:()=>void;primary?:boolean;disabled?:boolean;id?:string;icon?:IconName}){
+ const {styles:s,colors}=useTheme();
  return <Pressable testID={id} accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={[s.button,primary&&s.primary,disabled&&{opacity:.4}]}>
   {icon?<Feather name={icon} size={15} color={primary?'#fff':colors.accent}/>:null}<Text style={[s.buttonText,primary&&s.white]}>{label}</Text>
  </Pressable>;
 }
 function Choice({label,selected,onPress}:{label:string;selected:boolean;onPress:()=>void}){
+ const {styles:s,colors}=useTheme();
  return <Pressable accessibilityRole="radio" accessibilityState={{checked:selected}} onPress={onPress} style={[s.choice,selected&&s.chosen]}><Text style={[s.copy,selected&&{color:colors.accent}]}>{label}</Text></Pressable>;
 }
 function Toggle({label,value,onChange,detail}:{label:string;value:boolean;onChange:(value:boolean)=>void;detail?:string}){
+ const {styles:s,colors}=useTheme();
  return <View style={s.setting}><View style={s.flex}><Text style={s.title}>{label}</Text>{detail?<Text style={s.note}>{detail}</Text>:null}</View><Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{true:colors.accent,false:colors.line}}/></View>;
 }
 /** Compact profile recognition: two distinct thin gift-arrow symbols, numbers only.
  * Text is available on tap and to assistive technology, not crowded into the profile. */
 export function WishRecognitionIcons({received,granted,showReceived=true,showGranted=true,onExplain}:{received:number;granted:number;showReceived?:boolean;showGranted?:boolean;onExplain:()=>void}){
+ const {styles:s,colors}=useTheme();
  return <View style={s.recognition} testID="preview-wish-recognition">
   {([{kind:'received',value:received,show:showReceived,color:colors.accent,label:'Wishes came true'},{kind:'granted',value:granted,show:showGranted,color:'#A47B2B',label:'Wishes granted'}] as const).filter(item=>item.show).map(item=>
    <Pressable key={item.kind} testID={'preview-wish-'+item.kind+'-count'} accessibilityRole="button" accessibilityLabel={item.label+': '+item.value} accessibilityHint="Explain this recognition" onPress={onExplain} style={s.recognitionItem}>
@@ -39,11 +44,13 @@ export function WishRecognitionIcons({received,granted,showReceived=true,showGra
  </View>;
 }
 function ProductSummary({id,selection}:{id:string;selection?:string}){
+ const {styles:s}=useTheme();
  const product=getPreviewProduct(id);
  if(!product)return <Text style={s.note}>Product unavailable</Text>;
  return <View style={s.product}><PreviewImage source={product.images[0]} style={s.photo} showSkeleton/><View style={s.flex}><Text numberOfLines={2} style={s.title}>{product.title}</Text>{selection?<Text style={s.note} numberOfLines={2}>{selection}</Text>:null}<Text style={s.price}>{formatPreviewPrice(product.price)}</Text></View></View>;
 }
 export function PreviewWishlistScreen({model,active,initialPane='lists'}:{model:HomeDesignPreviewModel;active:boolean;initialPane?:'lists'|'saved'}){
+ const {styles:s,colors}=useTheme();
  const {wishSession:session,wishContext:context,updateWishes:update}=model;
  const insets=useSafeAreaInsets();
  const [stack,setStack]=useState<Pane[]>([initialPane]);
@@ -199,6 +206,7 @@ export function PreviewWishlistScreen({model,active,initialPane='lists'}:{model:
   </ScrollView>
  </View>;
 }
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({
  screen:{flex:1,backgroundColor:colors.surface},header:{minHeight:48,flexDirection:'row',alignItems:'center',borderBottomWidth:.5,borderColor:colors.line},headerButton:{width:46,alignItems:'center',justifyContent:'center',height:44},headerTitle:{flex:1,textAlign:'center',fontSize:15,fontFamily:'Inter_400Regular',fontWeight:'400',color:colors.ink},
  content:{padding:14,gap:12},notice:{fontSize:10,color:colors.muted,backgroundColor:colors.soft,padding:9,borderRadius:5,fontFamily:'Inter_400Regular',fontWeight:'400'},error:{fontSize:12,color:colors.danger,fontFamily:'Inter_400Regular',fontWeight:'400'},title:{fontSize:13,fontFamily:'Inter_400Regular',fontWeight:'400',color:colors.ink},sectionTitle:{fontSize:15,fontFamily:'Inter_400Regular',fontWeight:'400',color:colors.ink},copy:{fontSize:12,color:colors.ink,lineHeight:18,fontFamily:'Inter_400Regular',fontWeight:'400'},note:{fontSize:11,color:colors.muted,lineHeight:16,fontFamily:'Inter_400Regular',fontWeight:'400'},price:{fontSize:16,color:colors.accent,fontFamily:'Inter_400Regular',fontWeight:'400'},status:{fontSize:12,color:colors.green,fontFamily:'Inter_400Regular',fontWeight:'400'},flex:{flex:1,minWidth:0,gap:3},

@@ -1,3 +1,4 @@
+import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React,{useRef,useState} from 'react';
 import {KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import {Feather} from '@expo/vector-icons';
@@ -10,11 +11,13 @@ export type StoreUtility='account'|'orders'|'share'|'support'|'feedback'|'report
 export type StoreViewState='ready'|'loading'|'error'|'empty'|'offline';
 const LABELS:Record<StoreUtility,string>={account:'My Wantiss',orders:'My orders',share:'Share shop',support:'Customer service',feedback:'Feedback',report:'Report shop',states:'Preview states'};
 function Action({label,onPress,primary=false,disabled=false,testID}:{label:string;onPress:()=>void;primary?:boolean;disabled?:boolean;testID?:string}){
+ const {styles:s,colors}=useTheme();
  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={[s.action,primary&&s.primary,disabled&&{opacity:.45}]}>
   <Text style={[s.actionText,primary&&s.primaryText]}>{label}</Text>{!primary?<Feather name="chevron-right" size={16} color={colors.muted}/>:null}
  </Pressable>;
 }
 function Layer({title,bottom,onClose,children}:{title:string;bottom:number;onClose:()=>void;children:React.ReactNode}){
+ const {styles:s,colors}=useTheme();
  const {height}=useWindowDimensions();
  return <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={s.layer} accessibilityViewIsModal>
   <Pressable accessibilityRole="button" accessibilityLabel={'Dismiss '+title} onPress={onClose} style={s.scrim}/>
@@ -26,6 +29,7 @@ function Layer({title,bottom,onClose,children}:{title:string;bottom:number;onClo
  </KeyboardAvoidingView>;
 }
 export function PreviewStoreQuickOptions({product,initial,bottom,onClose,onAdd}:{product:PreviewProduct;initial?:PreviewSelection;bottom:number;onClose:()=>void;onAdd:(selection:PreviewSelection)=>void}){
+ const {styles:s,colors}=useTheme();
  const [selection,setSelection]=useState(()=>normalizePreviewSelection(product,initial??initialPreviewSelection(product)));
  const committed=useRef(false);
  return <Layer title="Choose options" bottom={bottom} onClose={onClose}>
@@ -46,6 +50,7 @@ export function PreviewStoreQuickOptions({product,initial,bottom,onClose,onAdd}:
 export function PreviewStoreUtilitySheet({utility,seller,bottom,following,cartCount,savedCount,recentCount,onClose,onUtility,onMessage,onSaved,onRecent,onCart,onFollow,onState}:{
  utility:StoreUtility;seller:string;bottom:number;following:boolean;cartCount:number;savedCount:number;recentCount:number;onClose:()=>void;onUtility:(value:StoreUtility)=>void;onMessage:()=>void;onSaved:()=>void;onRecent:()=>void;onCart:()=>void;onFollow:()=>void;onState:(value:StoreViewState)=>void;
 }){
+ const {styles:s,colors}=useTheme();
  const [draft,setDraft]=useState(''),[reason,setReason]=useState(''),[result,setResult]=useState(''),[topic,setTopic]=useState(''),[copying,setCopying]=useState(false),[sent,setSent]=useState(false);
  const topics:Record<string,string>={'Delivery and returns':'Open a product to view delivery options and sample guarantees.','Payment and orders':'Your cart is local to this preview. No payment or real order is made.','Account and safety':'This demo does not access account records. You can explore the shop report form.'};
  return <Layer title={LABELS[utility]} bottom={bottom} onClose={onClose}>
@@ -65,10 +70,12 @@ export function PreviewStoreUtilitySheet({utility,seller,bottom,following,cartCo
  </Layer>;
 }
 export function PreviewStoreState({state,grid,onRetry}:{state:Exclude<StoreViewState,'ready'>;grid:boolean;onRetry:()=>void}){
+ const {styles:s,colors}=useTheme();
  if(state==='loading')return <View style={s.state} accessibilityLabel="Loading sample products" testID="preview-store-loading"><ScrollView><View style={[s.skeletons,grid&&s.skeletonGrid]}>{[0,1,2,3].map(i=><View key={i} style={[s.skeletonRow,grid&&s.skeletonTile]}><View style={[s.skeletonImage,grid&&{width:'100%'}]}/><View style={s.skeletonCopy}><View style={s.line}/><View style={[s.line,{width:'65%'}]}/><View style={[s.line,{width:'35%',marginTop:16}]}/></View></View>)}</View><Action label="Finish preview loading" onPress={onRetry}/></ScrollView></View>;
  const failed=state==='error'||state==='offline';
  return <View style={s.state} testID={'preview-store-state-'+state}><View style={s.empty}><Feather name={failed?'wifi-off':'shopping-bag'} size={34} color={colors.muted}/><Text style={s.title}>{state==='offline'?'You are offline':failed?'Unable to load this shop':'No products to show'}</Text><Text style={s.copy}>{failed?'Simulated connection state. Try again to restore the sample catalogue.':'This is the sample empty state.'}</Text></View><Action label={failed?'Try again':'View sample products'} primary onPress={onRetry}/></View>;
 }
+const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({
  layer:{...StyleSheet.absoluteFill,zIndex:8,justifyContent:'flex-end'},scrim:{...StyleSheet.absoluteFill,backgroundColor:'#00000066'},
  sheet:{backgroundColor:colors.surface,borderTopLeftRadius:18,borderTopRightRadius:18,paddingHorizontal:15,paddingTop:9},handle:{alignSelf:'center',height:3,width:32,borderRadius:2,backgroundColor:colors.line,marginBottom:9},

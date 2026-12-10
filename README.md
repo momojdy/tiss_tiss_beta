@@ -1090,3 +1090,7 @@ The Main appearance also controls the Favs publication feed, following cards and
 ### 2026-12-11 — Main cart and checkout appearance
 
 Cart workspace, checkout, cart search and overlays, shared cart controls, purchase preparation and voucher choices now use Main's manual appearance palette. No payment, cart, navigation or feature/Wallet behavior changes. The original light source is preserved in reversible appearance-only records. Native visual confirmation remains open.
+
+### 2026-12-11 — Main product subpages and overlays
+
+Main appearance now drives product detail sections, reviews and buyer community, group-buy presentation, addresses, storefront overlays, wishlist and lifted cart rows. Existing data and navigation behavior is unchanged. Actual Wallet remains an independent feature. Native visual and full regression acceptance remain open.
