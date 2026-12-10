@@ -1,6 +1,7 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {loadLocalStripeEdge}=require('./fixtures/local-stripe-edge.cjs');
 function harness(signedIn=true){
- const calls={customer:[],setup:[],serverReads:0,serverWrites:0};let mapping,handler;
+ const calls={customer:[],setup:[],serverReads:0,serverWrites:0};let mapping;
  const actor='authenticated-owner';
  const auth={auth:{getUser:async()=>({data:{user:signedIn?{id:actor}:null},error:null})},from(){throw Error('Authenticated clients cannot write Stripe customer bindings');}};
  class Query{
@@ -13,8 +14,11 @@ function harness(signedIn=true){
   customers={create:async args=>{calls.customer.push(args);return {id:'cus_server_created'};}};
   setupIntents={create:async args=>{calls.setup.push(args);return {id:'seti_synthetic',client_secret:'seti_synthetic_secret_synthetic'};}};
  }
- const module={exports:{}},source=ts.transpileModule(fs.readFileSync('supabase/functions/create-card-setup-intent/index.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
- vm.runInNewContext(source,{module,exports:module.exports,require:name=>name==='npm:stripe@18.5.0'?Stripe:{createClient:(_url,key,options)=>options?.global?auth:{from:table=>{assert.equal(key,'synthetic-server-key');assert.equal(table,'stripe_customers');return new Query();}}},Deno:{env:{get:name=>name==='SUPABASE_URL'?'http://local-synthetic.invalid':name==='SUPABASE_SERVICE_ROLE_KEY'?'synthetic-server-key':'synthetic-public'},serve:callback=>{handler=callback;}},Request,Response,Error,console:{error(){}}});
+ const handler=loadLocalStripeEdge('create-card-setup-intent',{
+  Stripe,
+  createClient:(_url,key,options)=>options?.global?auth:{from:table=>{assert.equal(key,'synthetic-server-key');assert.equal(table,'stripe_customers');return new Query();}},
+  env:{SUPABASE_URL:'http://local-synthetic.invalid',SUPABASE_ANON_KEY:'synthetic-public',SUPABASE_SERVICE_ROLE_KEY:'synthetic-server-key',STRIPE_SECRET_KEY:'synthetic-only',STRIPE_PUBLISHABLE_KEY:'synthetic-public'},
+ });
  const invoke=()=>handler(new Request('http://local-synthetic.invalid',{method:'POST',headers:{Authorization:'Bearer synthetic-only','Content-Type':'application/json'},body:JSON.stringify({user_id:'forged-other-owner',stripe_customer_id:'cus_forged'})}));
  return {invoke,calls};
 }

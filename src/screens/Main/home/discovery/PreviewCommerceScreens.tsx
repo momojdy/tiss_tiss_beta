@@ -71,10 +71,7 @@ type PreviewCartScreenProps = {
 export function PreviewCartScreen({ lines, onQuantity, onRemove, onCheckout, onProduct, onBack }: PreviewCartScreenProps) {
   const insets = useSafeAreaInsets();
   const resolved = useMemo(() => resolveLines(lines), [lines]);
-  const voucherGroups=cartVoucherGroups(lines);
-  const quote=cartQuote(lines,[],undefined,{},voucherChoice);
-  const subtotal=quote.net/100;
-  const [voucherOpen,setVoucherOpen]=useState(false);
+  const subtotal = subtotalFor(resolved);
   const quantity = resolved.reduce((total, entry) => total + entry.quantity, 0);
 
   return (
@@ -187,7 +184,10 @@ const fromDemoAddress = (row: DemoAddress): PreviewAddress => ({name:row.name, p
 export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onFinish, voucherChoice, onVoucherChoice }: PreviewCheckoutScreenProps) {
   const insets = useSafeAreaInsets();
   const resolved = useMemo(() => resolveLines(lines), [lines]);
-  const subtotal = subtotalFor(resolved);
+  const voucherGroups = cartVoucherGroups(lines);
+  const quote = cartQuote(lines, [], undefined, {}, voucherChoice);
+  const subtotal = quote.net / 100;
+  const [voucherOpen, setVoucherOpen] = useState(false);
   const quantity = resolved.reduce((total, entry) => total + entry.quantity, 0);
   const [address, setAddress] = useState<PreviewAddress | null>(() => {
     const row = chosenDemoAddress(delivery); return row ? fromDemoAddress(row) : null;

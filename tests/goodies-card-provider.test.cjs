@@ -1,4 +1,5 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {loadLocalStripeEdge}=require('./fixtures/local-stripe-edge.cjs');
 function harness(){
  const calls={create:[],capture:[],rpc:[]},order={id:'order-synthetic',customer_id:'customer-synthetic',total:11,status:'placed',payment_status:'pending',payment_provider_ref:null,payment_method:'card'};
  const metadata={wantiss_user_id:order.customer_id,wantiss_purpose:'goodies_order',goodies_order_id:order.id};
@@ -22,9 +23,11 @@ function harness(){
   then(resolve,reject){return Promise.resolve({error:null,data:null}).then(resolve,reject);}
  }
  const auth={auth:{getUser:async()=>({error:null,data:{user:{id:order.customer_id}}})},rpc:async(name,args)=>{calls.rpc.push({name,args});return name==='get_my_goodies_access_status'?{error:null,data:[{status:'active'}]}:{error:null,data:[{id:order.id,order_code:'GOODIES-SYNTHETIC',status:order.status}]};}};
- let handler;
- const module={exports:{}},source=ts.transpileModule(fs.readFileSync('supabase/functions/place-goodies-card-order/index.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
- vm.runInNewContext(source,{module,exports:module.exports,require:name=>name==='npm:stripe@18.5.0'?Stripe:{createClient:(_url,_key,options)=>options?.global?auth:{from:table=>new Query(table)}},Deno:{env:{get:name=>name==='SUPABASE_URL'?'http://local-synthetic.invalid':'synthetic-only'},serve:callback=>{handler=callback;}},Request,Response,Error,console:{error(){}}});
+ const handler=loadLocalStripeEdge('place-goodies-card-order',{
+  Stripe,
+  createClient:(_url,_key,options)=>options?.global?auth:{from:table=>new Query(table)},
+  env:{SUPABASE_URL:'http://local-synthetic.invalid',SUPABASE_ANON_KEY:'synthetic-public',SUPABASE_SERVICE_ROLE_KEY:'synthetic-server-key',STRIPE_SECRET_KEY:'synthetic-only',STRIPE_PUBLISHABLE_KEY:'synthetic-public'},
+ });
  const invoke=()=>handler(new Request('http://local-synthetic.invalid',{method:'POST',headers:{Authorization:'Bearer synthetic-only','Content-Type':'application/json'},body:JSON.stringify({action:'start',idempotency_key:'same-checkout-key',payment_method_id:'saved-card-synthetic',order:{p_total:0.01,p_subtotal:0.01}})}));
  return {invoke,calls,order};
 }
