@@ -43,6 +43,28 @@ const report={scope:'isolated original Home composition and actual Following / s
     const restoredGeometry=await id('home-carousel-stage').boundingBox();assert.ok(Math.abs(restoredGeometry.width-geometry.width)<1&&Math.abs(restoredGeometry.height-geometry.height)<1);
     report.viewports.push({width,cycle:cycle+1,originalImages:original,followingImages:photoCount,restoredImages:restored,homeOffset,followingHeight:rect.height});
    }
+   // Validate comments through the real feed and the isolated Home composition.
+   await id('home-channel-favs').tap();await following.waitFor();
+   await following.evaluate(el=>{el.scrollTop=0;});await page.waitForTimeout(300);
+   await id('following-comments-corner').tap();await id('following-comment-sheet').waitFor();
+   await id('following-comments-empty').waitFor();assert.match(await id('following-comment-sheet').innerText(),/Comments \(0\)/);
+   await page.screenshot({path:path.join(out,'comments-empty-'+width+'.png')});
+   await id('following-comment-input').fill('A lovely idea');await id('following-comment-send').tap();
+   await id('following-comment-row-local-0').waitFor();
+   await id('following-comment-like-local-0').tap();
+   await id('following-comment-reply-local-0').tap();await id('following-comment-input').fill('A sample reply');await id('following-comment-send').tap();
+   await id('following-comment-row-local-1').waitFor();
+   await id('following-comment-sheet-close').tap();await id('following-comment-sheet').waitFor({state:'detached'});
+   await id('following-comments-corner').tap();await id('following-comment-row-local-1').waitFor();assert.match(await id('following-comment-sheet').innerText(),/Comments \(2\)/);
+   await id('following-comment-sheet-close').tap();await id('following-comment-sheet').waitFor({state:'detached'});
+   await following.evaluate(el=>{el.scrollTop=600;});await page.waitForTimeout(350);
+   await id('following-comments-seasonal-style').tap();await id('following-comment-row-sample-0').waitFor();
+   assert.match(await id('following-comment-sheet').innerText(),/Comments \(9\)/);
+   await page.screenshot({path:path.join(out,'comments-populated-'+width+'.png')});
+   await id('following-comment-sheet-close').tap();await id('following-comment-sheet').waitFor({state:'detached'});
+   await id('fixture-home-dock').tap();await body.waitFor();await following.waitFor({state:'hidden'});
+   await page.waitForFunction(offset=>Math.abs(document.querySelector('[data-testid="home-channel-body"]')?.scrollTop-offset)<20,homeOffset,{timeout:10000});
+   await id('fixture-home-dock').tap();await page.waitForFunction(()=>document.querySelector('[data-testid="home-channel-body"]')?.scrollTop<10);
    await page.screenshot({path:path.join(out,'home-restored-'+width+'.png')});
    // Exercise real responders in the existing cart, not a separate reorder screen.
    await page.getByRole('button',{name:'Preview cart',exact:true}).tap();
@@ -61,7 +83,9 @@ const report={scope:'isolated original Home composition and actual Following / s
    const start=await handle.boundingBox(),target=await items.nth(1).boundingBox();
    assert.ok(start&&target);
    await page.mouse.move(start.x+start.width/2,start.y+start.height/2);
-   await page.mouse.down();await page.mouse.move(start.x+start.width/2,target.y+target.height*.85,{steps:14});await page.mouse.up();
+   await page.mouse.down();await page.mouse.move(start.x+start.width/2,target.y+target.height*.85,{steps:14});
+   const lifted=page.locator('[data-testid^="preview-cart-drag-surface-item-"]');await lifted.waitFor();assert.equal(await lifted.count(),1);await page.screenshot({path:path.join(out,'cart-held-'+width+'.png')});
+   await page.mouse.up();await lifted.waitFor({state:'detached'});
    await page.waitForFunction(({group,first})=>document.querySelector('[data-testid="'+group+'"] [data-testid^="preview-cart-item-"]')?.getAttribute('data-testid')!==first,{group:beforeGroups[0],first:beforeItems[0]},{timeout:10000});
    const afterItems=await keys(merchants.first().locator('[data-testid^="preview-cart-item-"]'));
    assert.deepEqual([...afterItems].sort(),[...beforeItems].sort());
