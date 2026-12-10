@@ -998,4 +998,6 @@ Goodies Tools Reviews reads the canonical store and delivery feedback for the se
 
 Business Space Search keeps the query and filter after viewing an owned Goodies product or order. The isolated walk verified the selected records, foreign order denial, and a fresh query when reopening Search from the workspace. [Search evidence](docs/production-readiness/WP02_BUSINESS_SEARCH_VERIFICATION.json)
 
+Goodies Store setup restored the private store name and address after cancel. The paired run verified foreign-account exclusion and zero save or publication calls. [Store setup evidence](docs/production-readiness/WP02_BUSINESS_GOODIES_STORE_VERIFICATION.json)
+
 The Goodies restricted shortcut opens the buyer’s existing order history and now returns directly to Wantiss Home. Chromium verified the owned order and the foreign-account denial through isolated Auth and PostgreSQL. [Goodies history evidence](docs/production-readiness/WP02_GOODIES_HISTORY_VERIFICATION.json)

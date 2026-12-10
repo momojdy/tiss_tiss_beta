@@ -121,3 +121,5 @@ The registration replay verified that the approved workspace owner can open the 
 Goodies Tools Reviews uses the tracked review column. The isolated browser walk verified the owned store and delivery reviews, foreign exclusion, disabled pagination and return to Goodies Tools. [Review evidence](docs/production-readiness/WP02_BUSINESS_GOODIES_REVIEWS_VERIFICATION.json)
 
 Business Space Search restores the query and filter after product and order navigation. The isolated test checked the selected workspace on both reads, the foreign order policy and a fresh search after exit. [Search evidence](docs/production-readiness/WP02_BUSINESS_SEARCH_VERIFICATION.json)
+
+The 22-check paired run added the Goodies Store setup route. It verified owned private data, foreign exclusion, draft cancellation and return to Goodies Tools. [Store setup evidence](docs/production-readiness/WP02_BUSINESS_GOODIES_STORE_VERIFICATION.json)

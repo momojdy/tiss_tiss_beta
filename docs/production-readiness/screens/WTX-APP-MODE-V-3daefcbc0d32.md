@@ -151,6 +151,10 @@ These cases passed again with the onboarding change. Product creation, listing p
 
 Goodies Tools opens the existing Reviews screen. The read uses `review_target` for both stable ordering and the existing Store or Delivery label. Chromium displayed both reviews for the owned order, kept the unrelated workspace's review hidden and returned to Goodies Tools on Back. PostgreSQL also verified the customer's same two review records and denied the unrelated merchant's read. Previous page and Next page were disabled for the two-row fixture. [Review evidence](../WP02_BUSINESS_GOODIES_REVIEWS_VERIFICATION.json)
 
+### Goodies Store setup
+
+Goodies Tools opens Store setup for the selected workspace. The stored private name and address loaded under the captured member read policy. Chromium changed both fields and went Back. The second visit restored both stored values and PostgreSQL confirmed the store remained private. The unrelated owner received zero rows. [Store setup evidence](../WP02_BUSINESS_GOODIES_STORE_VERIFICATION.json)
+
 ### Workspace Search
 
 Chromium opened the existing Search handle with its two-tap gesture. The product result opened the exact private product and Back restored the original query. A second query matched a product and an order. Orders kept only the order, opened the exact result and restored the filter on return. Both reads carried the selected workspace ID. The isolated database denied the foreign merchant's order read. Back exited to the workspace, where a new entry opened Search with an empty query. [Search evidence](../WP02_BUSINESS_SEARCH_VERIFICATION.json)

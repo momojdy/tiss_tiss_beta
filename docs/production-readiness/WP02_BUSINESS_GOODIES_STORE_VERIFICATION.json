@@ -1,0 +1,27 @@
+{
+  "classification": "PASS",
+  "consumerSource": "b22a54ec",
+  "adminSource": "ae8cc27",
+  "observedAt": "2026-12-10T12:42:44.783Z",
+  "productionContacted": false,
+  "scope": "Goodies Tools Store setup in the Consumer Chromium export with the captured private Goodies schedule policy and tracked store projection on isolated Supabase Auth and PostgreSQL.",
+  "viewport": "390×852",
+  "scenariosPassed": 22,
+  "case": {
+    "name": "business-goodies-private-store-setup",
+    "workspaceScoped": true,
+    "storedDraftRestored": true,
+    "unpublishedPreserved": true,
+    "storeWrites": 0,
+    "returnTarget": "Goodies tools"
+  },
+  "limitations": [
+    "The route check covers the stored name and address, access scope and draft cancellation. Save, media, geolocation, publication and consumer storefront admission have separate acceptance scope."
+  ],
+  "screenshots": {
+    "business-goodies-store-draft.png": "d4e75abd413b2320f32091aa7f98a1cbd07469b6ebfc7d0a92a6065fff0e7d97",
+    "business-goodies-store-restored.png": "df62e3d9cba8e56058a14a65ff4dd2c3bda592760cdce9838bb1347a4130144b"
+  },
+  "reportWorkspacePath": "/workspace/.tiss-cloud/wp02-business-store.json",
+  "reportSha256": "029eb062360e3732d813b584c14050a524b6f1d856b645cd70e23902381357d3"
+}

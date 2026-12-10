@@ -18,6 +18,15 @@ const vendorPreferencesMigration = '20261106081225_goodies_reviews_preferences_a
 const accountRestrictions = '20261024112351_server_account_restrictions.sql';
 const merchantRestrictions = '20261101111833_goodies_merchant_restrictions.sql';
 const goodiesStaff = '20261118033451_goodies_scoped_staff_permissions.sql';
+const storeProjectionMigrations = [
+  '20261024140000_goodies_catalog.sql',
+  '20261031190000_goodies_geoapify_delivery_pricing_foundation.sql',
+  '20261031200000_goodies_courier_dispatch_live_tracking_and_cod_policy.sql',
+  '20261102100000_goodies_merchant_self_service_and_ingredient_notifications.sql',
+  '20261102180000_goodies_schedule_minimum_clock_time.sql',
+  '20261102195000_goodies_schedule_timezone_and_server_minimum_time.sql',
+  '20261103130947_goodies_stable_public_assets_and_store_geocoding.sql',
+];
 const staffFoundation = '20261024000600_wantiss_admin_cms_security_foundation.sql';
 const invitePermission = '20261117155800_goodies_admin_invitation_accepted_server_side.sql';
 const applicationMigrations = [
@@ -95,6 +104,8 @@ function buildSchema({ browser = false, storage = false } = {}) {
   const accountSettings = browser ? readMigration('20261012171655_complete_me_settings_storage_and_security.sql') : '';
   const vendorPreferences = browser ? readMigration(vendorPreferencesMigration) : '';
   const capturedLines = capturedSchema.split('\n');
+  const scheduleReadPolicy = capturedSchema.match(/create policy "Business members can view their Goodies schedules"[^;]+;/)?.[0];
+  if (browser) assert.ok(scheduleReadPolicy, 'Use the captured private Goodies schedule read policy');
   const browserReads = browser ? [
     compatibilitySection('create table if not exists public.business_features', 'create table if not exists public.business_activity'),
     compatibilitySection('create table if not exists public.listings', 'create table if not exists public.feature_orders'),
@@ -102,6 +113,11 @@ function buildSchema({ browser = false, storage = false } = {}) {
     section(vendorPreferences, 'create or replace function public.goodies_set_vendor_notification_preferences', '-- Promotions remain server-managed.'),
     section(chatSchema, 'create table if not exists public.goodies_store_schedules', 'alter table public.goodies_store_schedules enable row level security;'),
     section(readMigration(storeNaming), 'alter table public.goodies_store_schedules', 'create or replace function public.goodies_save_store_setup'),
+    ...storeProjectionMigrations.map(file => {
+      const alter = readMigration(file).match(/alter table public\.goodies_store_schedules\s+add column[^;]+;/)?.[0];
+      assert.ok(alter, `Reconcile the Goodies store projection in ${file}`);
+      return alter;
+    }),
     section(readMigration(storePublication), 'create or replace function public.goodies_sync_store_from_business', 'create or replace function public.goodies_admin_set_merchant_status'),
     section(vendorPreferences, 'create or replace function public.update_my_business_info', '\ncommit;'),
     ...['goodies_products', 'goodies_builder_configs', 'goodies_orders', 'conversations', 'messages'].map(table => {
@@ -139,7 +155,9 @@ function buildSchema({ browser = false, storage = false } = {}) {
     `,
     section(chatSchema, 'create policy "Conversation participants and business members can read conversations"', 'drop policy if exists "Users can create conversations they participate in"'),
     section(chatSchema, 'create policy "Conversation participants and business members can read messages"', 'drop policy if exists "Participants can send messages"'),
-    ...['business_features', 'listings', 'payout_methods', 'goodies_products', 'goodies_builder_configs', 'goodies_store_schedules'].map(table => `
+    'alter table public.goodies_store_schedules enable row level security;',
+    scheduleReadPolicy,
+    ...['business_features', 'listings', 'payout_methods', 'goodies_products', 'goodies_builder_configs'].map(table => `
       alter table public.${table} enable row level security;
       create policy census_business_read on public.${table} for select to authenticated using (
         business_id in (select business_id from public.business_members where user_id = auth.uid())
@@ -151,7 +169,7 @@ function buildSchema({ browser = false, storage = false } = {}) {
     storagePrerequisites,
     migrations: [...migrations, ...applicationMigrations],
     excerpts: [compatibilityMigration, storeLinkMigration, staffFoundation, invitePermission,
-      ...(browser ? [storePublication, storeNaming, vendorPreferencesMigration, accountRestrictions, merchantRestrictions, goodiesStaff] : [])],
+      ...(browser ? [storePublication, storeNaming, vendorPreferencesMigration, accountRestrictions, merchantRestrictions, goodiesStaff, ...storeProjectionMigrations] : [])],
   };
 }
 
