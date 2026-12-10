@@ -3,11 +3,14 @@ import {ScrollView,type ScrollViewProps} from 'react-native';
 import {createHomeScrollActivation,createHomeScrollMemory,type HomeScrollMemory} from './homeScrollMemory';
 import type {HomeChannelId} from './homeChannelSelection';
 
-type Props=Pick<ScrollViewProps,'scrollEnabled'|'showsVerticalScrollIndicator'|'contentContainerStyle'> & {scope:string;channel:HomeChannelId;children:ReactNode};
+type Props=Pick<ScrollViewProps,'scrollEnabled'|'showsVerticalScrollIndicator'|'contentContainerStyle'> & {scope:string;channel:HomeChannelId;children:ReactNode;suspended?:boolean};
 /** Only the vertical body remounts, isolating native momentum from an outgoing channel. Header and bottom navigation remain mounted. */
-export function HomeChannelScrollView({scope,channel,children,...props}:Props){
+export function HomeChannelScrollView({scope,channel,children,suspended=false,...props}:Props){
   const memory=useRef<HomeScrollMemory|null>(null);
   if(!memory.current)memory.current=createHomeScrollMemory();
+  // No hidden image-heavy native scroll tree. Keep only the scope/channel
+  // offset memory, and restore the exact original body on return.
+  if(suspended)return null;
   return <ScrollBody key={JSON.stringify([scope,channel])} memory={memory.current} scope={scope} channel={channel} {...props}>{children}</ScrollBody>;
 }
 function ScrollBody({scope,channel,memory,children,...props}:Props & {memory:HomeScrollMemory}){

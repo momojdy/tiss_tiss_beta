@@ -1,6 +1,6 @@
 /** Wantiss Home — composition and existing host callbacks. */
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Animated, Modal, StyleSheet, View } from 'react-native';
+import { Animated, Modal, View } from 'react-native';
 import { useGoodiesShortcut } from '../../lib/useGoodiesShortcut';
 import { useHomeFeatureEntry } from '../../lib/useHomeFeatureEntry';
 import { GoodiesShortcutNotice } from '../../lib/GoodiesShortcutNotice';
@@ -48,7 +48,8 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
   const scope=loginMarket?.scope;
   const preview=useHomeDesignPreview(JSON.stringify([scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined]));
   // A local preview-only tab: do not expand the persisted seven-channel CMS or
-  // discovery protocol. Both scroll bodies remain mounted for exact back context.
+  // discovery protocol. Suspend the original scroll body while Following is
+  // visible; its session memory survives and restores its previous offset.
   const followingScope=JSON.stringify([scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined]);
   const [followingSelection,setFollowingSelection]=useState<{scope:string;active:boolean}>();
   const [followingDeep,setFollowingDeep]=useState(false);
@@ -102,9 +103,7 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
       history={preview.enabled?undefined:history} onClearHistory={clear}
       onScan={()=>setCapture({scope:searchScope,mode:'scan'})} onCamera={()=>setCapture({scope:searchScope,mode:'photo'})}/>
     </View>
-    <View style={{flex:1}}>
-    <View style={{flex:1}} pointerEvents={followingActive?'none':'auto'} accessibilityElementsHidden={followingActive} importantForAccessibility={followingActive?'no-hide-descendants':'auto'}>
-    <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:105}}>
+    <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:105}} suspended={followingActive}>
     <HomeCarouselStage
       carousel={<MainDragCarousel p={p} onDragActive={setScrollLocked} onCategoryPress={onCategoryPress}/>}
       teaser={preview.enabled?<PreviewHomeTeaser p={p} onProduct={preview.openProduct} onStory={preview.story}/>:home.eligibility?.teaser?<TeaserRow p={p}/>:<HomeNeutralTeaser p={p} copy={home.copy}/>}
@@ -115,11 +114,9 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
     {__DEV__?<HomePreviewModeBar model={preview}/>:null}
     {preview.enabled?<DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>:<HomeFeed channel={channel} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} resource={activeController.resource} onRetryChannel={activeController.retry} onRefreshChannel={activeController.refresh} retryBlocked={activeController.retryBlocked} marketStatus={loginMarket?.status} offline={offline} presentationStatus={home.presentationStatus} onRetryPresentation={home.retryPresentation} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={visibleHomeChannels(order).some(row=>row.id==='forYou')?()=>onChannelPress('forYou'):undefined} additionalResults={stayzCards}>{goodCards}</HomeFeed>}
     </HomeChannelScrollView>
-    </View>
-    {followingMounted?<View key={followingScope} pointerEvents={followingActive?'auto':'none'} accessibilityElementsHidden={!followingActive} importantForAccessibility={followingActive?'auto':'no-hide-descendants'} style={[StyleSheet.absoluteFillObject,{opacity:followingActive?1:0}]}>
+    {followingMounted?<View key={followingScope} testID="following-body-slot" pointerEvents={followingActive?'auto':'none'} accessibilityElementsHidden={!followingActive} importantForAccessibility={followingActive?'auto':'no-hide-descendants'} style={{flex:1,minHeight:0,display:followingActive?'flex':'none'}}>
       <PreviewFollowingFeed ref={followingRef} model={preview} active={followingActive} onDepthChange={setFollowingDeep} onExitPreview={()=>{setFollowingSelection(undefined);preview.toggleEnabled();}}/>
     </View>:null}
-    </View>
     <View pointerEvents="box-none" style={{position:'absolute',left:8,right:23,bottom:102,height:40}}>
     {!preview.enabled&&home.eligibility?.popup?<MainPromoPopup/>:null}
     </View>
@@ -138,5 +135,5 @@ export default function HomeScreen({onMePress,onFrenziesPress,onFlyzPress,onKons
       offline={offline} scope={scope} onClose={()=>setSearch(undefined)} onOpen={onGoodiesDiscoveryPress} onOpenStayz={onStayzDiscoveryPress}/>:null}
     {capture?.scope===searchScope?<HomeSearchCapture mode={capture.mode} marketId={marketId} offline={offline}
       onClose={()=>setCapture(undefined)} onOpen={onGoodiesDiscoveryPress}/>:null}
-    {followingActive?<HomePreviewJourney model={preview} cartHost={{onMessages:onMessagesPress,onMe:onMePress}} followingEntry/>:<HomePreviewJourney model={preview} cartHost={{onMessages:onMessagesPress,onMe:onMePress}}/>}
+    <HomePreviewJourney model={preview} cartHost={{onMessages:onMessagesPress,onMe:onMePress}}/>
     </HomeCtx.Provider>}

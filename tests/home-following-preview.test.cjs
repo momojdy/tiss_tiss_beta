@@ -16,7 +16,7 @@ const react={createElement:(type,props,...children)=>({type,props:props??{},chil
  useState:initial=>{const i=cursor++;if(!(i in slots))slots[i]=typeof initial==='function'?initial():initial;return [slots[i],next=>{slots[i]=typeof next==='function'?next(slots[i]):next;}]},
  useRef:initial=>{const i=cursor++;if(!(i in slots))slots[i]={current:initial};return slots[i];},
  useMemo:factory=>factory(),useEffect:()=>{},useCallback:fn=>fn,useImperativeHandle:()=>{},forwardRef:fn=>fn};
-const native={View:'View',Text:'Text',TextInput:'TextInput',Pressable:'Pressable',ScrollView:'ScrollView',RefreshControl:'RefreshControl',Modal:'Modal',KeyboardAvoidingView:'KeyboardAvoidingView',Platform:{OS:'ios'},StyleSheet:{create:x=>x,absoluteFillObject:{}},Animated:{View:'Animated.View',Value:class{constructor(value){this.value=value;}setValue(v){this.value=v;}}},useWindowDimensions:()=>({width:390,height:844})};
+const native={View:'View',Text:'Text',TextInput:'TextInput',Pressable:'Pressable',ScrollView:'ScrollView',FlatList:'FlatList',RefreshControl:'RefreshControl',Modal:'Modal',KeyboardAvoidingView:'KeyboardAvoidingView',Platform:{OS:'ios'},StyleSheet:{create:x=>x,absoluteFill:{}},Animated:{View:'Animated.View',Value:class{constructor(value){this.value=value;}setValue(v){this.value=v;}}},useWindowDimensions:()=>({width:390,height:844})};
 const primitives={colors:{accent:'#BF008E',ink:'#211923',muted:'#605567',bg:'#fff',surface:'#fff',blush:'#FBE8EF',soft:'#F6F0F3',line:'#EDE5E9',gold:'#DAAE67',red:'#BE4456'},PreviewImage:'Image',PreviewEmpty:'Empty'};
 const h=react.createElement;
 function load(name){
@@ -91,7 +91,9 @@ test('WTX-TB-003 scroll direction hysteresis reproduces collapse, reverse reveal
  scroll=m.stepFollowingScroll(scroll,-50,86,43);assert.equal(scroll.filterY,136);assert.equal(scroll.deep,false);
  scroll=m.stepFollowingScroll(scroll,0,86,43);assert.equal(scroll.filterY,86);
 });
-const nodes=e=>Array.isArray(e)?e.flatMap(nodes):e&&typeof e==='object'?[e,...nodes(e.children)]:[];
+// Model the FlatList contract explicitly: inspect its data separately, and
+// render selected rows via the same renderItem function used by the native list.
+const nodes=e=>Array.isArray(e)?e.flatMap(nodes):e&&typeof e==='object'?[e,...nodes(e.children),...(e.type==='FlatList'?nodes(e.props.ListHeaderComponent):[])]:[];
 const byId=(e,id)=>nodes(e).find(n=>n.props?.testID===id);
 const postModule=load('PreviewFollowingPost'),actions=load('PreviewFollowingActionsSheet'),feed=load('PreviewFollowingFeed');
 test('WTX-TB-003 actual creator and shop menu layouts expose distinct controls and do not mutate on close',()=>{
@@ -110,7 +112,7 @@ test('WTX-TB-003 actual feed callbacks retain post identity, route to existing s
  slots=[];cursor=0;const calls=[];let followed=[...sellers];
  const model={get followedSellerIds(){return followed;},recentProductIds:[],setSellerFollowing:(id,value)=>{followed=value?[...new Set([...followed,id])]:followed.filter(x=>x!==id);},openShopProducts:id=>calls.push(['shop',id]),openProduct:id=>calls.push(['product',id]),openLive:id=>calls.push(['live',id])};
  const render=()=>{cursor=0;return feed.PreviewFollowingFeed({model,active:true,onDepthChange:()=>{},onExitPreview:()=>{}},null);};
- const posts=view=>nodes(view).filter(n=>n.type===postModule.PreviewFollowingPost);
+ const posts=view=>{const list=byId(view,'following-vertical-feed');assert.equal(list.type,'FlatList');assert.equal(list.props.initialNumToRender,2);assert.equal(list.props.maxToRenderPerBatch,2);assert.equal(list.props.windowSize,5);return list.props.data.map((item,index)=>list.props.renderItem({item,index}));};
  let view=render();assert.ok(byId(view,'following-shop-rail'));assert.ok(byId(view,'following-filter-rail'));assert.equal(posts(view).length,15);
  const post=posts(view)[0];assert.equal(post.props.post.id,first.id);
  post.props.onFollow();view=render();assert.equal(posts(view)[0].props.following,true);
@@ -126,16 +128,25 @@ test('WTX-TB-003 preview-only integration retains real channels, one vertical bo
  const read=p=>fs.readFileSync(path.join(root,p),'utf8'),base='src/screens/Main/home/discovery/';
  const home=read('src/screens/Main/mainHomeScreen.tsx'),tabs=read('src/screens/Main/home/MainTabSelector.tsx'),nav=read('src/screens/Main/home/BottomNav.tsx'),journey=read(base+'HomePreviewJourney.tsx');
  assert.match(home,/onFollowingPress=\{preview.enabled\?openFollowing:undefined\}/);
- assert.match(home,/followingMounted\?<View key=\{followingScope\}/);
+ assert.match(home,/followingMounted\?<View key=\{followingScope\}/);assert.match(home,/suspended=\{followingActive\}/);assert.match(home,/display:followingActive\?'flex':'none'/);
  assert.match(home,/onHomePress=\{followingActive\?/);assert.match(nav,/following-home-dock/);
  assert.match(tabs,/home-channel-following/);
- assert.match(journey,/followingEntry\?<FollowingJourneyModal/);assert.match(journey,/translateX:x/);
+ assert.doesNotMatch(journey,/FollowingJourneyModal|followingEntry/);assert.match(journey,/presentationStyle="fullScreen"/);
  assert.match(journey,/initialPane=\{route.shopPane\}/);
  assert.doesNotMatch(read('src/lib/homeChannelSelection.ts'),/following-preview/);
  const src=read(base+'PreviewFollowingFeed.tsx');
- assert.match(src,/following-vertical-feed/);assert.match(src,/following-shop-rail/);assert.match(src,/following-filter-rail/);
+ assert.match(src,/<FlatList ref=\{body\}/);assert.match(src,/following-vertical-feed/);assert.match(src,/following-shop-rail/);assert.match(src,/following-filter-rail/);
  assert.match(src,/model.openShopProducts\(sellerId\)/);
  assert.match(src,/RefreshControl refreshing=\{refreshing\}/);
  assert.match(src,/Release to refresh/);
  for(const name of ['PreviewFollowingFeed.tsx','PreviewFollowingPost.tsx','PreviewFollowingActionsSheet.tsx','previewFollowingModel.ts'])assert.doesNotMatch(read(base+name),/from ['"][^'"]*(supabase|stripe|wallet|storage)|\bfetch\(|\.rpc\(|\.from\(['"]/i);
+});
+
+
+test('WTX-TB-003 hotfix rejects unsupported React Native absolute-fill property and restores the original journey',()=>{
+ const base='src/screens/Main/home/discovery/';
+ for(const file of ['src/screens/Main/mainHomeScreen.tsx','src/screens/Main/home/BottomNav.tsx',base+'PreviewFollowingActionsSheet.tsx',base+'PreviewFollowingFeed.tsx'])assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'),/StyleSheet\.absoluteFillObject/);
+ assert.equal(gitBlob(base+'HomePreviewJourney.tsx'),'9daf115fabeddde96f22f05aab44fcd3bd088e6e');
+ const body=fs.readFileSync(path.join(root,'src/lib/HomeChannelScrollView.tsx'),'utf8');assert.match(body,/if\(suspended\)return null;/);
+ const src=fs.readFileSync(path.join(root,base+'PreviewFollowingPost.tsx'),'utf8');assert.match(src,/width:portraitWidth,height:portraitHeight/);
 });

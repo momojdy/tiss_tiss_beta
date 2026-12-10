@@ -24,8 +24,8 @@ function FollowingHomeGlyph({source,returnToTop,reducedMotion}:{source:string;re
  const progress=useRef(new Animated.Value(returnToTop?1:0)).current;
  useEffect(()=>{if(reducedMotion){progress.setValue(returnToTop?1:0);return;}const animation=Animated.timing(progress,{toValue:returnToTop?1:0,duration:200,useNativeDriver:true});animation.start();return()=>animation.stop();},[progress,returnToTop,reducedMotion]);
  return <View style={s.homeCircle}>
-  <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject,{alignItems:'center',justifyContent:'center',opacity:progress.interpolate({inputRange:[0,1],outputRange:[1,0]})}]}><Image source={{uri:source}} style={s.homeLogo} resizeMode="contain"/></Animated.View>
-  <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject,{alignItems:'center',justifyContent:'center',opacity:progress}]}>
+  <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill,{alignItems:'center',justifyContent:'center',opacity:progress.interpolate({inputRange:[0,1],outputRange:[1,0]})}]}><Image source={{uri:source}} style={s.homeLogo} resizeMode="contain"/></Animated.View>
+  <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill,{alignItems:'center',justifyContent:'center',opacity:progress}]}>
    <Svg width={29} height={29} viewBox="0 0 24 24" fill="none" stroke={MAGENTA} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
     <Path d="M12 3c3 2.5 4.6 6 4.6 10.4L12 17.8l-4.6-4.4C7.4 9 9 5.5 12 3zM7.5 11 4 14.5v3l5-1.5m7.5-5 3.5 3.5v3l-5-1.5M10 19l-1 3m3-3v3m2-3 1 3"/><Circle cx={12} cy={10} r={1.7}/>
    </Svg>

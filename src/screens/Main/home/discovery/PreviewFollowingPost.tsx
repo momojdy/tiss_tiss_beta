@@ -32,7 +32,7 @@ type Props={post:FollowingPost;following:boolean;special:boolean;liked:boolean;c
 export function PreviewFollowingPost({post,following,special,liked,commentCount,lastComment,showLive=false,onFollow,onMore,onLike,onComments,onShop,onProduct,onLive}:Props){
  const {width}=useWindowDimensions();
  const items=followingProducts(post),first=items[0],liveProduct=items.find(item=>!!item.live);
- const bodyWidth=Math.max(160,width-77),portraitWidth=Math.min(bodyWidth,Math.round(bodyWidth*.75));
+ const bodyWidth=Math.max(160,width-77),portraitWidth=Math.min(bodyWidth,Math.round(bodyWidth*.75)),portraitHeight=Math.round(portraitWidth*4/3);
  const [page,setPage]=useState(0),[expanded,setExpanded]=useState(false);
  const media=first?.images.slice(0,2)??[];
  const merchant=post.kind==='merchant';
@@ -58,9 +58,9 @@ export function PreviewFollowingPost({post,following,special,liked,commentCount,
   <View style={s.body}>
    <Text style={s.caption} numberOfLines={expanded?undefined:2}>{post.caption}</Text>
    {post.caption.length>78?<Pressable testID={'following-expand-'+post.id} accessibilityRole="button" accessibilityState={{expanded}} onPress={()=>setExpanded(v=>!v)} style={{alignSelf:'flex-end',paddingVertical:3}}><Text style={s.meta}>{expanded?'Less':'Expand'}</Text></Pressable>:null}
-   {post.layout==='portrait'?<View style={{width:portraitWidth,borderRadius:6,overflow:'hidden'}}>
-    <ScrollView horizontal pagingEnabled directionalLockEnabled nestedScrollEnabled showsHorizontalScrollIndicator={false} testID={'following-media-'+post.id} onMomentumScrollEnd={(e:NativeSyntheticEvent<NativeScrollEvent>)=>setPage(Math.max(0,Math.min(media.length-1,Math.round(e.nativeEvent.contentOffset.x/portraitWidth))))}>
-     {media.map((source,index)=><Pressable key={index} accessibilityRole="button" accessibilityLabel={'Open '+first.title+', image '+(index+1)} onPress={()=>onProduct(first.id)} style={{width:portraitWidth,aspectRatio:3/4}}><PreviewImage source={source} style={{width:'100%',height:'100%'}} showSkeleton/></Pressable>)}
+   {post.layout==='portrait'?<View style={{width:portraitWidth,height:portraitHeight,borderRadius:6,overflow:'hidden'}}>
+    <ScrollView style={{width:portraitWidth,height:portraitHeight,flexGrow:0}} horizontal pagingEnabled directionalLockEnabled nestedScrollEnabled showsHorizontalScrollIndicator={false} testID={'following-media-'+post.id} onMomentumScrollEnd={(e:NativeSyntheticEvent<NativeScrollEvent>)=>setPage(Math.max(0,Math.min(media.length-1,Math.round(e.nativeEvent.contentOffset.x/portraitWidth))))}>
+     {media.map((source,index)=><Pressable key={index} accessibilityRole="button" accessibilityLabel={'Open '+first.title+', image '+(index+1)} onPress={()=>onProduct(first.id)} style={{width:portraitWidth,height:portraitHeight}}><PreviewImage source={source} style={{width:portraitWidth,height:portraitHeight}} showSkeleton/></Pressable>)}
     </ScrollView>
     {media.length>1?<View pointerEvents="box-none" style={s.dots}>{media.map((_,index)=><View key={index} style={[s.dot,index===page&&s.activeDot]}/>)}</View>:null}
    </View>:<View style={[s.grid,{width:bodyWidth}]}>

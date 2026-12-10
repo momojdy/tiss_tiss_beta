@@ -65,7 +65,7 @@ export function PreviewFollowedShops({shops,onClose,onChoose,onUnfollow,reducedM
 }
 const s=StyleSheet.create({
  layer:{flex:1,justifyContent:'flex-end'},
- backdrop:{...StyleSheet.absoluteFillObject,backgroundColor:'rgba(20,15,20,.52)'},
+ backdrop:{...StyleSheet.absoluteFill,backgroundColor:'rgba(20,15,20,.52)'},
  sheet:{backgroundColor:colors.surface,borderTopLeftRadius:14,borderTopRightRadius:14,maxHeight:'85%'},
  heading:{minHeight:52,flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:12},
  headingText:{fontFamily:F_INTER,fontSize:16,fontWeight:'500',color:colors.ink},

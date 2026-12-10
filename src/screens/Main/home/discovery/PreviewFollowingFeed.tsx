@@ -1,5 +1,5 @@
 import React,{forwardRef,useEffect,useImperativeHandle,useMemo,useRef,useState} from 'react';
-import {AccessibilityInfo,Animated,Pressable,RefreshControl,ScrollView,StyleSheet,Text,View,type NativeScrollEvent,type NativeSyntheticEvent} from 'react-native';
+import {AccessibilityInfo,Animated,FlatList,Pressable,RefreshControl,ScrollView,StyleSheet,Text,View,type NativeScrollEvent,type NativeSyntheticEvent} from 'react-native';
 import type {HomeDesignPreviewModel} from './useHomeDesignPreview';
 import {PREVIEW_CATEGORIES,selectPreviewProducts} from './previewCatalog';
 import {colors,PreviewEmpty} from './PreviewPrimitives';
@@ -22,7 +22,8 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  const [overlay,setOverlay]=useState<Overlay|null>(null),[sampleState,setSampleState]=useState<SampleState>('ready');
  const [refreshing,setRefreshing]=useState(false),[pullReady,setPullReady]=useState(false),[reducedMotion,setReducedMotion]=useState(false);
  const [notice,setNotice]=useState(''),[filterVisible,setFilterVisible]=useState(true),[filterHeight,setFilterHeight]=useState(43);
- const body=useRef<ScrollView>(null),shopRail=useRef<ScrollView>(null),filterRail=useRef<ScrollView>(null);
+ const body=useRef<FlatList<FollowingPost>>(null),shopRail=useRef<ScrollView>(null),filterRail=useRef<ScrollView>(null);
+ const pullThreshold=useRef(false);
  const scroll=useRef(initialFollowingScroll),railY=useRef(86),heightRef=useRef(43),offset=useRef(0);
  const filterPosition=useRef(new Animated.Value(86)).current;
  const refreshTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),noticeTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
@@ -33,13 +34,15 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  useEffect(()=>{if(!active){setOverlay(null);setNotice('');}else onDepthChange(scroll.current.deep);},[active,onDepthChange]);
  useEffect(()=>{setSession(previous=>{const special=previous.special.filter(id=>!id.startsWith('shop:')||model.followedSellerIds.includes(id.slice(5)));return special.length===previous.special.length?previous:{...previous,special};});if(sellerFilter&&!model.followedSellerIds.includes(sellerFilter))setSellerFilter(undefined);},[model.followedSellerIds,sellerFilter]);
  const position=(y:number)=>{
-  offset.current=y;setPullReady(previous=>previous===(y< -42)?previous:y< -42);const previous=scroll.current,next=stepFollowingScroll(previous,y,railY.current,heightRef.current);
-  scroll.current=next;filterPosition.setValue(next.filterY);
+  if(!active||!Number.isFinite(y))return;
+  offset.current=y;const pulled=y< -42;if(pullThreshold.current!==pulled){pullThreshold.current=pulled;setPullReady(pulled);}
+  const previous=scroll.current,next=stepFollowingScroll(previous,y,railY.current,heightRef.current);
+  scroll.current=next;if(previous.filterY!==next.filterY)filterPosition.setValue(next.filterY);
   if(previous.filterVisible!==next.filterVisible)setFilterVisible(next.filterVisible);
   if(previous.deep!==next.deep&&active)onDepthChange(next.deep);
  };
  const resetRails=()=>{shopRail.current?.scrollTo({x:0,animated:false});filterRail.current?.scrollTo({x:0,animated:false});};
- const returnToTop=()=>{resetRails();body.current?.scrollTo({y:0,animated:!reducedMotion});if(reducedMotion)position(0);};
+ const returnToTop=()=>{resetRails();body.current?.scrollToOffset({offset:0,animated:!reducedMotion});if(reducedMotion)position(0);};
  useImperativeHandle(ref,()=>({returnToTop}));
  const toast=(message:string)=>{clearTimeout(noticeTimer.current);setNotice(message);noticeTimer.current=setTimeout(()=>setNotice(''),1750);};
  const close=()=>setOverlay(null);
@@ -54,10 +57,10 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  };
  const chooseFilter=(id:FollowingFilter)=>{
   if(id==='category'){setOverlay({kind:'categories'});return;}
-  setFilter(id);setSellerFilter(undefined);body.current?.scrollTo({y:0,animated:false});position(0);
+  setFilter(id);setSellerFilter(undefined);body.current?.scrollToOffset({offset:0,animated:false});position(0);
  };
- const refresh=()=>{if(refreshTimer.current)return;setPullReady(false);setRefreshing(true);refreshTimer.current=setTimeout(()=>{refreshTimer.current=undefined;setRefreshing(false);setSampleState('ready');resetRails();},520);};
- const reset=()=>{setFilter('all');setCategory('All');setSellerFilter(undefined);setSampleState('ready');setSession(createFollowingSession());body.current?.scrollTo({y:0,animated:false});position(0);resetRails();};
+ const refresh=()=>{if(refreshTimer.current)return;pullThreshold.current=false;setPullReady(false);setRefreshing(true);refreshTimer.current=setTimeout(()=>{refreshTimer.current=undefined;setRefreshing(false);setSampleState('ready');resetRails();},520);};
+ const reset=()=>{setFilter('all');setCategory('All');setSellerFilter(undefined);setSampleState('ready');setSession(createFollowingSession());body.current?.scrollToOffset({offset:0,animated:false});position(0);resetRails();};
  const selectedLabel=sellerFilter?shops.find(shop=>shop.sellerId===sellerFilter)?.sellerName:undefined;
  const emptyText=sampleState==='offline'?['You’re offline','Reconnect to see updates. Your sample feed is preserved.']:sampleState==='error'?['Couldn’t load updates','Try again without losing your follows.']:sampleState==='denied'?['Following is unavailable','Sign in with an eligible account when this feature is released.']:sampleState==='unavailable'?['No available publications','Some updates may be withdrawn or no longer available in this market.']:['No updates here','Try another filter or follow a shop to see its updates.'];
  const railShop=(shop:ReturnType<typeof followingShops>[number])=>{
@@ -67,11 +70,17 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
    <Text numberOfLines={1} style={s.railLabel}>{shop.sellerName}</Text>
   </Pressable>;
  };
+ // Only visible rows are mounted. The old ScrollView eagerly decoded every
+ // publication image while the original Home image tree was still mounted.
  return <View style={s.root} testID="following-preview">
-  <ScrollView ref={body} testID="following-vertical-feed" directionalLockEnabled nestedScrollEnabled showsVerticalScrollIndicator={false} scrollEventThrottle={16}
+  <FlatList ref={body} style={s.list} testID="following-vertical-feed" data={sampleState==='ready'?posts:[]}
+   keyExtractor={post=>post.id} initialNumToRender={2} maxToRenderPerBatch={2} windowSize={5}
+   removeClippedSubviews={false} updateCellsBatchingPeriod={50}
+   directionalLockEnabled nestedScrollEnabled showsVerticalScrollIndicator={false} scrollEnabled={active} scrollEventThrottle={16}
    onScroll={(event:NativeSyntheticEvent<NativeScrollEvent>)=>position(event.nativeEvent.contentOffset.y)}
-   contentContainerStyle={{paddingBottom:106}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} colors={[colors.accent]}/>}>
-   <View onLayout={e=>{if(e.nativeEvent.layout.height>0){railY.current=e.nativeEvent.layout.y+e.nativeEvent.layout.height;position(offset.current);}}}>
+   contentContainerStyle={{paddingBottom:106}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} colors={[colors.accent]}/>}
+   ListHeaderComponent={<>
+    <View onLayout={e=>{if(e.nativeEvent.layout.height>0){const next=e.nativeEvent.layout.y+e.nativeEvent.layout.height;if(railY.current!==next){railY.current=next;position(offset.current);}}}}>
     <ScrollView horizontal ref={shopRail} testID="following-shop-rail" directionalLockEnabled nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={s.shopRail}>
      <Pressable testID="following-shops" accessibilityRole="button" accessibilityLabel="Followed shops" onPress={()=>setOverlay({kind:'shops'})} style={s.railItem}><View style={s.shortcut}><FollowingIcon name="shop" color="#fff" size={24}/></View><Text numberOfLines={1} style={s.railLabel}>Followed shops</Text></Pressable>
      <Pressable testID="following-rewards" accessibilityRole="button" accessibilityLabel="Rewards preview" onPress={()=>setOverlay({kind:'rewards'})} style={s.railItem}><View style={[s.shortcut,{backgroundColor:colors.gold}]}><FollowingIcon name="gift" color="#fff" size={24}/></View><Text numberOfLines={1} style={s.railLabel}>Rewards</Text></Pressable>
@@ -80,12 +89,14 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
    </View>
    <View style={{height:filterHeight}}/>
    <View style={s.previewLine}><Pressable accessibilityRole="button" accessibilityLabel="Sample publication preview states" onPress={()=>setOverlay({kind:'states'})}><Text style={s.previewText}>Design preview · Sample publications</Text></Pressable>{selectedLabel?<Pressable accessibilityRole="button" onPress={()=>{setSellerFilter(undefined);setFilter('all');}} style={s.selectedShop}><Text numberOfLines={1} style={[s.previewText,{color:colors.accent}]}>{selectedLabel}</Text><FollowingIcon name="close" size={12}/></Pressable>:null}</View>
-   {sampleState==='loading'?<View style={{padding:16,gap:12}}>{[0,1].map(n=><View key={n} style={{gap:9}}><View style={{height:36,width:'62%',backgroundColor:colors.soft,borderRadius:6}}/><View style={{height:12,width:'82%',backgroundColor:colors.soft,borderRadius:4}}/><View style={{height:215,marginLeft:42,backgroundColor:colors.soft,borderRadius:6}}/></View>)}</View>:sampleState!=='ready'||!posts.length?<PreviewEmpty title={emptyText[0]} message={emptyText[1]} actionLabel={sampleState==='ready'?'See all updates':'Try again'} onAction={()=>{setSampleState('ready');setFilter('all');setSellerFilter(undefined);}}/>:posts.map(post=><PreviewFollowingPost key={post.id} post={post} following={isFollowingAuthor(post,session,model.followedSellerIds)} special={isFollowingAuthor(post,session,model.followedSellerIds)&&session.special.includes(post.authorId)}
+   </>}
+   ListEmptyComponent={sampleState==='loading'?<View style={{padding:16,gap:12}}>{[0,1].map(n=><View key={n} style={{gap:9}}><View style={{height:36,width:'62%',backgroundColor:colors.soft,borderRadius:6}}/><View style={{height:12,width:'82%',backgroundColor:colors.soft,borderRadius:4}}/><View style={{height:215,marginLeft:42,backgroundColor:colors.soft,borderRadius:6}}/></View>)}</View>:<PreviewEmpty title={emptyText[0]} message={emptyText[1]} actionLabel={sampleState==='ready'?'See all updates':'Try again'} onAction={()=>{setSampleState('ready');setFilter('all');setSellerFilter(undefined);}}/>}
+   renderItem={({item:post})=><PreviewFollowingPost post={post} following={isFollowingAuthor(post,session,model.followedSellerIds)} special={isFollowingAuthor(post,session,model.followedSellerIds)&&session.special.includes(post.authorId)}
     showLive={filter==='live'} liked={session.liked.includes(post.id)} commentCount={post.comments+(session.comments[post.id]?.length??0)} lastComment={session.comments[post.id]?.at(-1)}
     onFollow={()=>toggleFollow(post)} onMore={()=>setOverlay({kind:'actions',postId:post.id})} onLike={()=>setSession(previous=>likeFollowingPost(previous,post.id))}
-    onComments={()=>setOverlay({kind:'comments',postId:post.id})} onShop={()=>goShop(post.sellerId)} onProduct={model.openProduct} onLive={model.openLive}/>)}
-   <View style={s.end}><Text style={s.previewText}>You’re up to date with this sample feed.</Text><View style={{flexDirection:'row',gap:14,flexWrap:'wrap',justifyContent:'center'}}><Pressable accessibilityRole="button" onPress={()=>setOverlay({kind:'states'})}><Text style={s.link}>Preview states</Text></Pressable><Pressable accessibilityRole="button" onPress={reset}><Text style={s.link}>Reset feed</Text></Pressable><Pressable accessibilityRole="button" onPress={onExitPreview}><Text style={s.link}>Exit preview</Text></Pressable></View></View>
-  </ScrollView>
+    onComments={()=>setOverlay({kind:'comments',postId:post.id})} onShop={()=>goShop(post.sellerId)} onProduct={model.openProduct} onLive={model.openLive}/>}
+   ListFooterComponent={<View style={s.end}><Text style={s.previewText}>You’re up to date with this sample feed.</Text><View style={{flexDirection:'row',gap:14,flexWrap:'wrap',justifyContent:'center'}}><Pressable accessibilityRole="button" onPress={()=>setOverlay({kind:'states'})}><Text style={s.link}>Preview states</Text></Pressable><Pressable accessibilityRole="button" onPress={reset}><Text style={s.link}>Reset feed</Text></Pressable><Pressable accessibilityRole="button" onPress={onExitPreview}><Text style={s.link}>Exit preview</Text></Pressable></View></View>}
+  />
   <Animated.View pointerEvents={filterVisible?'auto':'none'} accessibilityElementsHidden={!filterVisible} importantForAccessibility={filterVisible?'auto':'no-hide-descendants'} onLayout={event=>{const h=Math.max(43,event.nativeEvent.layout.height);if(h!==heightRef.current){heightRef.current=h;setFilterHeight(h);position(offset.current);}}} style={[s.filterLayer,{transform:[{translateY:filterPosition}]}]}>
    <ScrollView horizontal ref={filterRail} testID="following-filter-rail" directionalLockEnabled nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={s.filterRail}>
     {FOLLOWING_FILTERS.map(item=><Pressable key={item.id} testID={'following-filter-'+item.id} accessibilityRole="button" accessibilityState={{selected:filter===item.id}} accessibilityLabel={item.label} onPress={()=>chooseFilter(item.id)} style={[s.filter,filter===item.id&&s.selectedFilter]}>
@@ -99,14 +110,15 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
    onFollow={()=>{toggleFollow(overlayPost);close();}} onSpecial={()=>{setSession(previous=>toggleSpecialFollowing(previous,overlayPost));close();toast(session.special.includes(overlayPost.authorId)?'Special follow removed':'Special follow set');}}
    onFeedback={reason=>{setSession(previous=>applyFollowingFeedback(previous,overlayPost,reason));close();toast('We’ll show fewer updates like this');}}/>:null}
   {active&&overlay?.kind==='comments'&&overlayPost?<PreviewFollowingComments key={overlayPost.id} post={overlayPost} comments={session.comments[overlayPost.id]??[]} onAdd={value=>setSession(previous=>addFollowingComment(previous,overlayPost.id,value))} onClose={close} reducedMotion={reducedMotion}/>:null}
-  {active&&overlay?.kind==='categories'?<PreviewFollowingCategories categories={PREVIEW_CATEGORIES} selected={category} onSelect={value=>{setCategory(value);setFilter('category');setSellerFilter(undefined);close();body.current?.scrollTo({y:0,animated:false});position(0);}} onClose={close} reducedMotion={reducedMotion}/>:null}
-  {active&&overlay?.kind==='shops'?<PreviewFollowedShops shops={shops} onChoose={id=>{setSellerFilter(id);setFilter('all');close();body.current?.scrollTo({y:0,animated:false});position(0);}} onUnfollow={id=>{model.setSellerFollowing(id,false);setSession(previous=>({...previous,special:previous.special.filter(key=>key!=='shop:'+id)}));if(sellerFilter===id)setSellerFilter(undefined);}} onClose={close} reducedMotion={reducedMotion}/>:null}
+  {active&&overlay?.kind==='categories'?<PreviewFollowingCategories categories={PREVIEW_CATEGORIES} selected={category} onSelect={value=>{setCategory(value);setFilter('category');setSellerFilter(undefined);close();body.current?.scrollToOffset({offset:0,animated:false});position(0);}} onClose={close} reducedMotion={reducedMotion}/>:null}
+  {active&&overlay?.kind==='shops'?<PreviewFollowedShops shops={shops} onChoose={id=>{setSellerFilter(id);setFilter('all');close();body.current?.scrollToOffset({offset:0,animated:false});position(0);}} onUnfollow={id=>{model.setSellerFollowing(id,false);setSession(previous=>({...previous,special:previous.special.filter(key=>key!=='shop:'+id)}));if(sellerFilter===id)setSellerFilter(undefined);}} onClose={close} reducedMotion={reducedMotion}/>:null}
   {active&&overlay?.kind==='rewards'?<FollowingPanel title="Rewards" onClose={close} reducedMotion={reducedMotion} testID="following-rewards-sheet"><Text style={s.info}>This is a design placeholder. No coins, rewards or wallet credits are issued.</Text></FollowingPanel>:null}
-  {active&&overlay?.kind==='states'?<FollowingPanel title="Preview states" onClose={close} reducedMotion={reducedMotion} testID="following-states-sheet">{sampleStates.map(value=><Pressable key={value} accessibilityRole="button" accessibilityState={{selected:value===sampleState}} onPress={()=>{setSampleState(value);close();body.current?.scrollTo({y:0,animated:false});position(0);}} style={s.state}><Text style={[s.filterText,value===sampleState&&{color:colors.accent}]}>{value[0].toUpperCase()+value.slice(1)}</Text></Pressable>)}</FollowingPanel>:null}
+  {active&&overlay?.kind==='states'?<FollowingPanel title="Preview states" onClose={close} reducedMotion={reducedMotion} testID="following-states-sheet">{sampleStates.map(value=><Pressable key={value} accessibilityRole="button" accessibilityState={{selected:value===sampleState}} onPress={()=>{setSampleState(value);close();body.current?.scrollToOffset({offset:0,animated:false});position(0);}} style={s.state}><Text style={[s.filterText,value===sampleState&&{color:colors.accent}]}>{value[0].toUpperCase()+value.slice(1)}</Text></Pressable>)}</FollowingPanel>:null}
  </View>;
 });
 const s=StyleSheet.create({
- root:{flex:1,backgroundColor:'#fff',overflow:'hidden'},
+ root:{flex:1,minHeight:0,backgroundColor:'#fff',overflow:'hidden'},
+ list:{flex:1,minHeight:0},
  shopRail:{paddingHorizontal:12,paddingTop:10,paddingBottom:13,gap:7,alignItems:'flex-start'},
  railItem:{width:65,alignItems:'center',gap:7},
  avatarWrap:{width:49,height:48,alignItems:'center',justifyContent:'flex-start'},

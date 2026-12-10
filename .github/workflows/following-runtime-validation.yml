@@ -1,0 +1,43 @@
+name: Following runtime and Home image regression
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/screens/Main/**'
+      - 'src/lib/HomeChannelScrollView.tsx'
+      - 'src/assets/home-preview/**'
+      - 'tests/fixtures/following-runtime-entry.tsx.txt'
+      - 'scripts/check-following-runtime-browser.cjs'
+      - '.github/workflows/following-runtime-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: Export isolated actual Home and Following
+        run: |
+          cp tests/fixtures/following-runtime-entry.tsx.txt following-runtime-fixture.tsx
+          printf "import './following-runtime-fixture';\n" > index.ts
+          npx expo export --platform web --output-dir /tmp/following-runtime-export
+      - run: npm install --prefix /tmp/following-browser --no-save --no-package-lock playwright@1.51.1
+      - name: Open Following and return to populated Home
+        env:
+          NODE_PATH: /tmp/following-browser/node_modules
+        run: node scripts/check-following-runtime-browser.cjs /tmp/following-runtime-export /tmp/following-runtime-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: following-runtime-evidence-${{ github.sha }}
+          path: /tmp/following-runtime-evidence
+          if-no-files-found: warn
