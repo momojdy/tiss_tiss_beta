@@ -5,7 +5,6 @@ import {supabase} from '../../lib/supabase';
 import {decodeStickerMessage,parseStickerCatalogue,stickerAssetUrl,visibleStickerPacks,type StickerPack,type StickerItem} from './stickerCatalogue';
 
 const base=process.env.EXPO_PUBLIC_SUPABASE_URL||'';
-const accent='#BF008E';
 type Personal={recent:string[];favorites:string[]};
 const emptyPersonal:Personal={recent:[],favorites:[]};
 const cacheKey='wantiss.stickers.catalogue.v1';

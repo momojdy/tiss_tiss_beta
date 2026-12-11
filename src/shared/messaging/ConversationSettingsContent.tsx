@@ -1,7 +1,7 @@
 import React,{useState,type ReactNode} from 'react';
 import {Image,Pressable,ScrollView,StyleSheet,Text,View,type ImageSourcePropType} from 'react-native';
 import Svg,{Path} from 'react-native-svg';
-import {conversationPalette as p,darkConversationPalette} from './ConversationVisuals';
+import {conversationPalette,conversationPalette as p,darkConversationPalette} from './ConversationVisuals';
 import type {SharedMediaKind,ConversationMediaItem} from './conversationSharing';
 
 const paths={product:'M5 8h14l2 12H3zM8 9V6a4 4 0 0 1 8 0v3',media:'M3 5h15v14H3zM6 16l4-5 3 3 2-2 3 3M12 9h.1M7 2h14v14',pin:'m9 3 12 12-3 1-4-2-4 4-4-4 4-4-2-4zM8 16l-5 5',mute:'M18 8a6 6 0 0 0-10-4M6 8c0 7-3 8-3 9h14M10 21h4M3 3l18 18',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9ZM10 21h4',chevron:'m9 6 6 6-6 6',search:'M19 19l-4-4M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z',video:'M3 5h13v14H3zM16 10l5-3v10l-5-3',file:'M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h8',link:'M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2'} as const;

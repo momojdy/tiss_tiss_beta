@@ -42,3 +42,31 @@ test('native product photos use a measured frame and in-flow 10dp backing rather
  assert.match(s,/nativeBackedTileImage:\{flex:1,alignSelf:'stretch',borderRadius:7\}/);
  assert.match(s,/source=\{useFallback \? fallbackImage : source\}/);
 });
+
+test('Main conversation has distinct dark canvas, bubble, composer and input roles; light stays identical',()=>{
+ const source=read('src/shared/messaging/ConversationVisuals.tsx');
+ const m={exports:{}};
+ const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}}).outputText;
+ new Function('require','module','exports',compiled)(name=>name==='react-native'?{StyleSheet:{create:x=>x},View:'View',Text:'Text'}:{createElement:()=>null},m,m.exports);
+ const {conversationStylesFor,conversationVisuals,darkConversationPalette:p}=m.exports;
+ assert.equal(conversationStylesFor(false),conversationVisuals);
+ const d=conversationStylesFor(true);
+ assert.equal(d.canvas.backgroundColor,p.canvas);
+ assert.equal(d.bubble.backgroundColor,p.incoming);
+ assert.equal(d.ownBubble.backgroundColor,p.outgoing);
+ assert.equal(d.composer.backgroundColor,p.composer);
+ assert.equal(d.inputWrap.backgroundColor,p.input);
+ assert.equal(new Set([p.canvas,p.incoming,p.outgoing,p.composer,p.input]).size,5);
+ assert.equal(d.input.color,p.ink);
+ assert.equal(d.bubble.borderRadius,conversationVisuals.bubble.borderRadius);
+ assert.equal(d.bubble.paddingHorizontal,conversationVisuals.bubble.paddingHorizontal);
+});
+test('Main live conversation explicitly opts shared header and panels into its own appearance',()=>{
+ const screen=read('src/screens/Main/mainMessagesScreen.tsx');
+ for(const component of ['ChatHeader','ConversationGallery','ConversationPresence','ConversationContactPicker','VoiceComposer','EmojiComposer','WantissStickerPicker','PreviewChatQuickMenu'])assert.ok(screen.includes('<'+component+' dark={dark}'),component);
+ assert.ok(screen.includes("StatusBar style={dark?'light':'dark'}"));
+ assert.ok(screen.includes('conversationStylesFor(dark)'));
+ const header=read('src/screens/Main/home/discovery/PreviewSellerChatSettings.tsx');
+ assert.ok(header.includes('darkConversationPalette.header'));
+ assert.ok(header.includes('backgroundColor:dark?darkConversationPalette.ink'));
+});
