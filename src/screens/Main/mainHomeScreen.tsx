@@ -40,7 +40,7 @@ import { BottomNav,useHomeDockIndicators } from './home/BottomNav';
 import type {WantissDockActions,WantissDockIndicators} from '../../shared/ui/WantissBottomDock';
 import { DiscoveryPreviewFeed, PreviewHomeTeaser, PreviewHomeBanner } from './home/discovery/DiscoveryPreviewFeed';
 import { HomePreviewJourney, HomePreviewModeBar } from './home/discovery/HomePreviewJourney';
-import { useHomeDesignPreview } from './home/discovery/useHomeDesignPreview';
+import { homeDesignPreviewAvailable, useHomeDesignPreview } from './home/discovery/useHomeDesignPreview';
 import {PreviewFollowingFeed,type PreviewFollowingHandle} from './home/discovery/PreviewFollowingFeed';
 import {PreviewReturnTopButton} from './home/discovery/PreviewReturnTopButton';
 
@@ -120,6 +120,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
       history={preview.enabled?undefined:history} onClearHistory={clear}
       onScan={()=>setCapture({scope:searchScope,mode:'scan'})} onCamera={()=>setCapture({scope:searchScope,mode:'photo'})}/>
     </View>
+    {homeDesignPreviewAvailable()&&!preview.enabled?<HomePreviewModeBar model={preview}/>:null}
     <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:105}} suspended={followingActive} topRequest={homeTopRequest}>
     <HomeCarouselStage
       carousel={<MainDragCarousel p={p} onDragActive={setScrollLocked} onCategoryPress={onCategoryPress}/>}
@@ -128,7 +129,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     {preview.enabled?<PreviewHomeBanner onStory={preview.story} onCategory={preview.category}/>:home.eligibility?.banner?<View style={{marginHorizontal:6,marginTop:6}}>
     <MainPromoBanner/>
     </View>:<HomeNeutralBanner dark={dark} copy={home.copy}/>}
-    {__DEV__?<HomePreviewModeBar model={preview}/>:null}
+    {homeDesignPreviewAvailable()&&preview.enabled?<HomePreviewModeBar model={preview}/>:null}
     {preview.enabled?<DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>:<HomeFeed channel={channel} dark={dark} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} resource={activeController.resource} onRetryChannel={activeController.retry} onRefreshChannel={activeController.refresh} retryBlocked={activeController.retryBlocked} marketStatus={loginMarket?.status} offline={offline} presentationStatus={home.presentationStatus} onRetryPresentation={home.retryPresentation} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={visibleHomeChannels(order).some(row=>row.id==='forYou')?()=>onChannelPress('forYou'):undefined} additionalResults={stayzCards}>{goodCards}</HomeFeed>}
     </HomeChannelScrollView>
     {followingMounted?<View key={followingScope} testID="following-body-slot" pointerEvents={followingActive?'auto':'none'} accessibilityElementsHidden={!followingActive} importantForAccessibility={followingActive?'auto':'no-hide-descendants'} style={{flex:1,minHeight:0,display:followingActive?'flex':'none'}}>

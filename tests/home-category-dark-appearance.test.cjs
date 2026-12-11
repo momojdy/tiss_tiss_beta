@@ -1,58 +1,33 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {REVISION,NAMES,gradient,maskFor}=require('../scripts/home-category-gradient-mask.cjs');
-const masks=require('../src/lib/homeCategoryGradientMasks.json');
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
 const root=path.resolve(__dirname,'..');
-const icon=fs.readFileSync(path.join(root,'src/lib/HomeCategoryIcon.tsx'),'utf8');
-const contract=fs.readFileSync(path.join(root,'src/lib/homeCarouselContract.ts'),'utf8');
-function covered(path,x,y){
- for(const m of path.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)h-(\d+)z/g)){
-  const [left,top,w,h]=m.slice(1,5).map(Number);
-  if(x>=left&&x<left+w&&y>=top&&y<top+h)return true;
- }
- return false;
-}
-test('Main category masks cover the exact 20 pinned assets, with More intentionally untouched',()=>{
- assert.equal(masks.revision,REVISION);
- assert.equal(masks.viewBox,500);
- assert.deepEqual(Object.keys(masks.icons),NAMES);
- assert.deepEqual([...contract.matchAll(/file:'([^']+)'/g)].map(m=>m[1]),NAMES);
- for(const name of NAMES){
-  const {path,edge}=masks.icons[name];
-  if(name==='More.PNG'){assert.equal(path,'');assert.equal(edge,'');continue;}
-  assert.ok(path.length>0,name);
-  for(const d of [path,edge]){
-   const chunks=[...d.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)h-(\d+)z/g)];
-   assert.equal(chunks.map(m=>m[0]).join(''),d);
-   for(const m of chunks){
-    const [x,y,w,h,back]=m.slice(1).map(Number);
-    assert.ok(w>0&&h>0&&w===back&&x+w<=500&&y+h<=500,name);
-   }
-  }
- }
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+function load(p){const m={exports:{}};new Function('module','exports',ts.transpileModule(read(p),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(m,m.exports);return m.exports;}
+const {CATEGORY_BRANDS,categoryThemeIconSources}=load('src/lib/homeCarouselContract.ts');
+const cms=load('src/lib/wantissHomeContent.ts');
+test('all 20 category assets resolve independently through the published CMS contract',()=>{
+ const payload={},assets=[];
+ for(const b of CATEGORY_BRANDS){const k='cat_'+cms.homeCategorySlug(b.label);payload[k+'_asset_key']=k+'-light';payload[k+'_dark_asset_key']=k+'-dark';for(const theme of ['light','dark'])assets.push({asset_key:k+'-'+theme,url:'https://example.test/'+k+'-'+theme});}
+ const copy=cms.mergeHomeCopy(payload),images=cms.resolveHomeImages(copy,assets);
+ for(const b of CATEGORY_BRANDS){const k='cat_'+cms.homeCategorySlug(b.label),l=images[k+'_asset_key'],d=images[k+'_dark_asset_key'];assert.ok(l&&d);assert.deepEqual(categoryThemeIconSources(l,d,'original',false),[l,'original']);assert.deepEqual(categoryThemeIconSources(l,d,'original',true),[d,l,'original']);assert.deepEqual(categoryThemeIconSources(l,undefined,'original',true),[l,'original']);assert.deepEqual(categoryThemeIconSources(undefined,d,'original',true),[d,'original']);assert.equal(cms.mergeHomeCopy({})[k+'_dark_asset_key'],'');}
 });
-test('the pixel matcher leaves a contrasting illustration and transparent exterior untouched',()=>{
- const data=new Uint8Array(500*500*4);
- for(let y=0;y<500;y++)for(let x=0;x<500;x++){
-  if((x-279)**2+(y-228)**2>207**2)continue;
-  const c=x>240&&x<320&&y>150&&y<300?[14,78,125]:gradient(x);
-  data.set([...c,255],(y*500+x)*4);
- }
- const result=maskFor(data,'Goodies.PNG');
- assert.ok(result.pixels>50000);
- assert.ok(covered(result.path,180,228));
- assert.ok(!covered(result.path,280,228));
- assert.ok(!covered(result.path,0,0));
- assert.equal(maskFor(data,'More.PNG').path,'');
- assert.deepEqual(gradient(69,[23,19,27]),[76,73,79]);
- assert.deepEqual(gradient(279,[23,19,27]),[53,50,56]);
- assert.deepEqual(gradient(489,[23,19,27]),[68,46,71]);
-});
-test('only Main dark mode and the successfully loaded exact original URI apply the overlay',()=>{
- assert.match(icon,/const \{dark\}=useMainAppearance\(\)/);
- assert.match(icon,/dark&&loaded&&uri===pinnedBase\+item\.file\?masks\.icons\[item\.file\]:undefined/);
- assert.match(icon,/categoryIconSources\(override===CAROUSEL_BASE\+item\.file\?original:override,original\)/);
- assert.match(icon,/\{mask\?\.path\?<Svg pointerEvents="none" width=\{52\} height=\{52\}/);
+test('the actual category renderer uses authored image variants with no automatic tint or mask',()=>{
+ const icon=read('src/lib/HomeCategoryIcon.tsx'),carousel=read('src/screens/Main/home/MainDragCarousel.tsx');
+ assert.match(icon,/categoryThemeIconSources\(override,darkOverride,CAROUSEL_BASE\+item.file,dark\)/);
+ assert.match(carousel,/darkOverride=\{im\['cat_'\+slug\+'_dark_asset_key'\]\} dark=\{dark\}/);
+ assert.doesNotMatch(icon,/homeCategoryGradientMasks|react-native-svg|tintColor/);
  assert.match(icon,/width:52,height:52,borderRadius:26/);
- assert.doesNotMatch(icon,/useColorScheme|tintColor|fetch\(/);
+});
+test('sample listings default to internal design builds and remain off in production',()=>{
+ const hook=read('src/screens/Main/home/discovery/useHomeDesignPreview.ts');
+ const expr=hook.match(/export const homeDesignPreviewAvailable=\(\)=> ([^;]+);/)[1];
+ const eligible=new Function('__DEV__','process','return '+expr);
+ assert.equal(eligible(true,{env:{}}),true);assert.equal(eligible(false,{env:{EXPO_PUBLIC_WANTISS_DESIGN_PREVIEW:'1'}}),true);assert.equal(eligible(false,{env:{EXPO_PUBLIC_WANTISS_DESIGN_PREVIEW:'0'}}),false);assert.equal(eligible(false,{env:{}}),false);
+ const profiles=JSON.parse(read('eas.json')).build;
+ assert.equal(profiles.production.env.EXPO_PUBLIC_WANTISS_DESIGN_PREVIEW,'0');
+ assert.equal(profiles['design-preview'].distribution,'internal');
+ assert.equal(profiles['design-preview'].env.EXPO_PUBLIC_WANTISS_DESIGN_PREVIEW,'1');
+ const home=read('src/screens/Main/mainHomeScreen.tsx');
+ assert.match(home,/homeDesignPreviewAvailable\(\)&&!preview.enabled\?<HomePreviewModeBar/);
+ assert.match(home,/preview.enabled\?<DiscoveryPreviewFeed/);
 });

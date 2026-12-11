@@ -19,8 +19,10 @@ import {reorderCartLines} from './previewCartReorder';
 type WithoutKey<T> = T extends unknown ? Omit<T, 'key'> : never;
 type NewRoute = WithoutKey<PreviewRoute>;
 
+/** Only development sessions or explicitly configured internal preview builds get sample listings by default. */
+export const homeDesignPreviewAvailable=()=> (typeof __DEV__ !== 'undefined' && __DEV__) || process.env.EXPO_PUBLIC_WANTISS_DESIGN_PREVIEW==='1';
 /** Explicit founder-authorized local design mode. No source IDs, storage, network or commerce mutations. */
-export function useHomeDesignPreview(scope?: string, initialEnabled = typeof __DEV__ !== 'undefined' && __DEV__) {
+export function useHomeDesignPreview(scope?: string, initialEnabled = homeDesignPreviewAvailable()) {
   const shopMessaging=usePreviewShopMessaging();
   const [enabled, setEnabled] = useState(initialEnabled);
   const [routes, setRoutes] = useState<PreviewRoute[]>([]);

@@ -1,3 +1,4 @@
+import {useMainAppearance} from '../../../shared/appearance/useAppearance';
 import {useMainStyles} from '../../../shared/appearance/mainStyles';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, Text, View, useWindowDimensions } from 'react-native';
@@ -10,9 +11,9 @@ import { MAGENTA, COLUMNS, ROW_H, INDICATOR_H, COLLAPSED_H, EXPANDED_CONTENT_H, 
 import { s as lightStyles } from './homeStyles';
 
 function CategoryItem({item,width,onPress}:{item:CategoryBrand;width:number;onPress?:()=>void}){const{copy:h,images:im}=useHome();const s=useMainStyles(lightStyles);
-  const slug=homeCategorySlug(item.label);
+  const slug=homeCategorySlug(item.label);const {dark}=useMainAppearance();
   return <Pressable accessibilityRole="button" accessibilityLabel={h['cat_'+slug]||item.label} onPress={onPress} style={{width,height:ROW_H,alignItems:'center',paddingTop:5}}>
-    <HomeCategoryIcon item={item} override={im['cat_'+slug+'_asset_key']}/>
+    <HomeCategoryIcon item={item} override={im['cat_'+slug+'_asset_key']} darkOverride={im['cat_'+slug+'_dark_asset_key']} dark={dark}/>
     <Text numberOfLines={1} style={s.catLabel}>{h['cat_'+slug]||item.label}</Text>
   </Pressable>}
 

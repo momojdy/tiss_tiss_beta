@@ -6,12 +6,12 @@
     {
       "path": "src/screens/Main/home/discovery/useHomeDesignPreview.ts",
       "before": "44567277feb6e9ea5de5cced790e0ff800e79439",
-      "after": "ae29ac9018e4d984e3f42fb40fd7a0e794c8a43e"
+      "after": "e5195696c8a8ba1d82b1efab585df9737da397ba"
     },
     {
       "path": "src/screens/Main/mainHomeScreen.tsx",
       "before": "9f83ded647da31639b62c5b3e915b07dac28bbe1",
-      "after": "f8d79abc4c7133cc52d4d95ad89501fe03ce38c4"
+      "after": "fc90f64d54554ae0f0c8d63311c451504b45506c"
     },
     {
       "path": "src/lib/HomeChannelScrollView.tsx",
@@ -46,13 +46,13 @@
   ],
   "protected": {
     "src/lib/HomeCarouselStage.tsx": "8a06b3fc8005bd1d8b6bc2d2b72a1ecd8074bc8d",
-    "src/lib/HomeCategoryIcon.tsx": "cf6935e580ab6ed296a6ae2a7052e665cb33557d",
+    "src/lib/HomeCategoryIcon.tsx": "0aa179c45d7714276dfd1ec406e62747958c0b9c",
     "src/lib/HomeChannelScrollView.tsx": "7e9995c248ab03d9a59189b6d95e3c11f83d0119",
     "src/lib/HomeFeatureShortcutNotice.tsx": "b17e37cec5414abd7ea682b184f3648a98828f41",
     "src/lib/HomeSearchInput.tsx": "66095b06620361be6facfd74af914b82b855d60a",
     "src/lib/HomeSloganCarousel.tsx": "7a1370233376365ee3a718d38f59495dd5466b4b",
     "src/lib/HomeStateSurface.tsx": "9af35fa675c08c6a0c47dccc8984a96dff9faffa",
-    "src/lib/homeCarouselContract.ts": "4066536b3f4b8707c473aa4adaba7813718ed6d9",
+    "src/lib/homeCarouselContract.ts": "22296776d877ac3f5b27f3758a9447431d78fbd7",
     "src/lib/homeChannelCache.ts": "1b3661dbd1f36a53dcb2e4859ed7207602f37a15",
     "src/lib/homeChannelContent.ts": "9e9c1e008ced8870bfaf210a2f2dc76e9bb3e311",
     "src/lib/homeChannelContract.ts": "2ad902b47663f4fcb1308c99d1ac7215121bacc8",
@@ -72,7 +72,7 @@
     "src/lib/useChannelContent.ts": "744454202ea791bd9d5f3d7b9e5cb96843afdeb7",
     "src/lib/useHomeContent.ts": "3a007fa905d5cce7ef3986e3d4451e71d38f1c3d",
     "src/lib/useHomeSloganStyle.ts": "d85f2f867a326a6e17951c7ceadc5d0b6de254ca",
-    "src/lib/wantissHomeContent.ts": "62fed7f8f424ce9ddaf0ffbd665149ba9f4492af",
+    "src/lib/wantissHomeContent.ts": "a060693aabe64632d850cedb1afe0398ff79612c",
     "src/screens/Main/home/BottomNav.tsx": "41bba5557172a30a28866ce367f08a45d9d4ce1d",
     "src/screens/Main/home/ConnectedMarketEntry.tsx": "bfb0d51d1c9fe2c24e271ed9e33fdee33cc38833",
     "src/screens/Main/home/CyclingText.tsx": "59a3d7c7eb5766bc5d96238ed11703f9fa436a22",
@@ -80,7 +80,7 @@
     "src/screens/Main/home/HomeFeed.tsx": "50748db84d50f5cf9cfed30bd96101f4f9657bef",
     "src/screens/Main/home/HomeSearchCapture.tsx": "1405d6103cb025ba1809c65b781136640aad6ab1",
     "src/screens/Main/home/HomeSearchResults.tsx": "40231b74b8bb083c1a4ca48deba511598e350622",
-    "src/screens/Main/home/MainDragCarousel.tsx": "50c8807f41f4bb78d913d064196cddc125a3367c",
+    "src/screens/Main/home/MainDragCarousel.tsx": "90d94262550721a6099cb3fc1492ee3121dbd34a",
     "src/screens/Main/home/MainPromoBanner.tsx": "67df1912b23f34c8ac0d1a145e2ea6328038db65",
     "src/screens/Main/home/MainPromoPopup.tsx": "d6c28e45fdf5aa767601d17d4a5aa6cf736dcf8c",
     "src/screens/Main/home/MainTabSelector.tsx": "a5c6d9c4d49d05c50da4460d9787fe462dba73c5",
@@ -143,11 +143,11 @@
     "src/screens/Main/home/discovery/previewVoucherModel.ts": "40667df3e7212a858b2b43bab0c8b8cb9b5c6bb8",
     "src/screens/Main/home/discovery/previewWalletGroupPolicy.ts": "ba16a0cbef17667aa5dcecceffa087641c850292",
     "src/screens/Main/home/discovery/previewWishlistModel.ts": "7427451fb62992c9ac5865e36b9ad19780925bf2",
-    "src/screens/Main/home/discovery/useHomeDesignPreview.ts": "ae29ac9018e4d984e3f42fb40fd7a0e794c8a43e",
+    "src/screens/Main/home/discovery/useHomeDesignPreview.ts": "e5195696c8a8ba1d82b1efab585df9737da397ba",
     "src/screens/Main/home/homeConstants.ts": "7e903b613f1880c93446c4094d854f8caaba62c2",
     "src/screens/Main/home/homeStyles.ts": "f407c48fe53cd9989c00a7be353ace3d1dff2782",
     "src/screens/Main/home/useLoginShoppingMarket.ts": "d71948cb1a36cb31a4519c98f0ef0407f8d30979",
-    "src/screens/Main/mainHomeScreen.tsx": "f8d79abc4c7133cc52d4d95ad89501fe03ce38c4",
+    "src/screens/Main/mainHomeScreen.tsx": "fc90f64d54554ae0f0c8d63311c451504b45506c",
     "src/screens/Main/home/discovery/PreviewCartDrag.tsx": "3d6eda5ac1005488b4a237b4802dd572513bf032",
     "src/screens/Main/home/discovery/PreviewReturnTopButton.tsx": "35cafadcf314825f0af677efe22e2fb1bfdd8b23",
     "src/shared/ui/ReturnToTopButton.tsx": "fa7d26ee7868411eb032142b3232e4a1df530cb2",
@@ -888,12 +888,12 @@
   "mainAppearanceVisualPass": {
     "date": "2026-12-11",
     "baseCommit": "a78ea37dd9a01b2ede0e0d7451601e6b5328e5fd",
-    "scope": "Appearance-only Home shell, search, channel tabs, shortcut labels and shared buyer dock. Me and its six cards/rows. Main shopping feed, alternating product cards, product page, purchase sheets and commerce route host. Favs publication feed, comments/actions, search/catalog and storefront. Main cart, checkout, shopping voucher and purchase configuration. Product sections, reviews, group offers, address editor, drag surface, storefront overlays and wishlist. Founder-authorized Favs native refresh correction. Founder-authorized pixel-matched category PNG dark overlays (only audited revision, original geometry retained).",
+    "scope": "Appearance-only Home shell, search, channel tabs, shortcut labels and shared buyer dock. Me and its six cards/rows. Main shopping feed, alternating product cards, product page, purchase sheets and commerce route host. Favs publication feed, comments/actions, search/catalog and storefront. Main cart, checkout, shopping voucher and purchase configuration. Product sections, reviews, group offers, address editor, drag surface, storefront overlays and wishlist. Founder-authorized Favs native refresh correction. Founder-authorized pixel-matched category PNG dark overlays (only audited revision, original geometry retained). Founder supersedes pixel recoloring with separate published light/dark artwork and internal design-preview availability.",
     "files": [
       {
         "path": "src/screens/Main/mainHomeScreen.tsx",
         "before": "33f37c90bc16bee99d625de18237d8200e2aeada",
-        "after": "f8d79abc4c7133cc52d4d95ad89501fe03ce38c4",
+        "after": "fc90f64d54554ae0f0c8d63311c451504b45506c",
         "patches": [
           {
             "before": "import React",
@@ -926,6 +926,18 @@
           {
             "before": "<HomeFeed channel={channel}",
             "after": "<HomeFeed channel={channel} dark={dark}"
+          },
+          {
+            "before": "import { useHomeDesignPreview }",
+            "after": "import { homeDesignPreviewAvailable, useHomeDesignPreview }"
+          },
+          {
+            "before": "    <HomeChannelScrollView scope=",
+            "after": "    {homeDesignPreviewAvailable()&&!preview.enabled?<HomePreviewModeBar model={preview}/>:null}\n    <HomeChannelScrollView scope="
+          },
+          {
+            "before": "{__DEV__?<HomePreviewModeBar model={preview}/>:null}",
+            "after": "{homeDesignPreviewAvailable()&&preview.enabled?<HomePreviewModeBar model={preview}/>:null}"
           }
         ]
       },
@@ -990,7 +1002,7 @@
       {
         "path": "src/screens/Main/home/MainDragCarousel.tsx",
         "before": "181824c1a233e12b4cd3cb1756d88fc31735c550",
-        "after": "50c8807f41f4bb78d913d064196cddc125a3367c",
+        "after": "90d94262550721a6099cb3fc1492ee3121dbd34a",
         "patches": [
           {
             "before": "import React",
@@ -1007,6 +1019,18 @@
           {
             "before": "const{width}=useWindowDimensions();",
             "after": "const{width}=useWindowDimensions();const s=useMainStyles(lightStyles);"
+          },
+          {
+            "before": "import {useMainStyles}",
+            "after": "import {useMainAppearance} from '../../../shared/appearance/useAppearance';\nimport {useMainStyles}"
+          },
+          {
+            "before": "const slug=homeCategorySlug(item.label);",
+            "after": "const slug=homeCategorySlug(item.label);const {dark}=useMainAppearance();"
+          },
+          {
+            "before": "<HomeCategoryIcon item={item} override={im['cat_'+slug+'_asset_key']}/>",
+            "after": "<HomeCategoryIcon item={item} override={im['cat_'+slug+'_asset_key']} darkOverride={im['cat_'+slug+'_dark_asset_key']} dark={dark}/>"
           }
         ]
       },
@@ -2447,11 +2471,44 @@
       {
         "path": "src/lib/HomeCategoryIcon.tsx",
         "before": "b4d7a47b40c95cf931d30e9daba21383f210d347",
-        "after": "cf6935e580ab6ed296a6ae2a7052e665cb33557d",
+        "after": "0aa179c45d7714276dfd1ec406e62747958c0b9c",
         "patches": [
           {
             "before": "import React,{useState} from 'react';\nimport {Image,StyleSheet,View} from 'react-native';\nimport {MaterialIcons} from '@expo/vector-icons';\nimport {CAROUSEL_BASE,categoryIconSources,type CategoryBrand} from './homeCarouselContract';\n\n/** Remount only the artwork when CMS source changes; failures fall back to the original asset, then glyph.\n * The fixed tile identity, dimensions and callback stay independent of CMS labels and URLs.\n */\nexport function HomeCategoryIcon({item,override}:{item:CategoryBrand;override?:string}){\n const sources=categoryIconSources(override,CAROUSEL_BASE+item.file);\n return <IconAttempt key={JSON.stringify(sources)} item={item} sources={sources}/>;\n}\nfunction IconAttempt({item,sources}:{item:CategoryBrand;sources:string[]}){\n const [{index,loaded},setAttempt]=useState({index:0,loaded:false});\n const uri=sources[index];\n return <View style={styles.circle}>\n  {(!loaded||!uri)&&<MaterialIcons name={item.icon} size={28} color=\"rgba(0,0,0,0.87)\"/>}\n  {!!uri&&<Image key={uri} source={{uri}} style={[StyleSheet.absoluteFill,{borderRadius:26,opacity:loaded?1:0}]} resizeMode=\"cover\" onLoad={()=>setAttempt(current=>current.index===index?{index,loaded:true}:current)} onError={()=>setAttempt(current=>current.index===index?{index:index+1,loaded:false}:current)}/>}\n </View>;\n}\nconst styles=StyleSheet.create({circle:{width:52,height:52,borderRadius:26,alignItems:'center',justifyContent:'center',overflow:'hidden'}});\n",
-            "after": "import React,{useId,useState} from 'react';\nimport {Image,StyleSheet,View} from 'react-native';\nimport {MaterialIcons} from '@expo/vector-icons';\nimport Svg,{Defs,LinearGradient,Path,Stop} from 'react-native-svg';\nimport {useMainAppearance} from '../shared/appearance/useAppearance';\nimport {MAIN_DARK} from '../shared/appearance/mainStyles';\nimport {CAROUSEL_BASE,categoryIconSources,type CategoryBrand} from './homeCarouselContract';\n\ntype GradientMask={path:string;edge:string};\nconst masks=require('./homeCategoryGradientMasks.json') as {revision:string;viewBox:number;icons:Record<string,GradientMask>};\nconst pinnedBase='https://raw.githubusercontent.com/momojdy/tiss_icons_assets/'+masks.revision+'/';\nconst stops=['#fffffe','#9b9b9b','#db87db'] as const;\nconst opacity=.23;\nfunction compositeStop(hex:string){\n const channel=(i:number)=>Math.round(parseInt(hex.slice(i,i+2),16)*opacity+parseInt(MAIN_DARK.background.slice(i,i+2),16)*(1-opacity)).toString(16).padStart(2,'0');\n return '#'+channel(1)+channel(3)+channel(5);\n}\nconst darkStops=stops.map(compositeStop);\n\n/** Remount only the artwork when CMS source changes; failures fall back to the original asset, then glyph.\n * The fixed tile identity, dimensions and callback stay independent of CMS labels and URLs.\n * Masks are valid only for the exact audited PNG revision. CMS custom artwork remains untouched.\n */\nexport function HomeCategoryIcon({item,override}:{item:CategoryBrand;override?:string}){\n const original=pinnedBase+item.file;\n const sources=categoryIconSources(override===CAROUSEL_BASE+item.file?original:override,original);\n return <IconAttempt key={JSON.stringify(sources)} item={item} sources={sources}/>;\n}\nfunction IconAttempt({item,sources}:{item:CategoryBrand;sources:string[]}){\n const {dark}=useMainAppearance();\n const [{index,loaded},setAttempt]=useState({index:0,loaded:false});\n const uri=sources[index];\n const mask=dark&&loaded&&uri===pinnedBase+item.file?masks.icons[item.file]:undefined;\n const gradientId='categoryGradient'+useId().replace(/[^a-zA-Z0-9]/g,'');\n return <View style={styles.circle}>\n  {(!loaded||!uri)&&<MaterialIcons name={item.icon} size={28} color={dark?MAIN_DARK.ink:\"rgba(0,0,0,0.87)\"}/>}\n  {!!uri&&<Image key={uri} source={{uri}} style={[StyleSheet.absoluteFill,{borderRadius:26,opacity:loaded?1:0}]} resizeMode=\"cover\" onLoad={()=>setAttempt(current=>current.index===index?{index,loaded:true}:current)} onError={()=>setAttempt(current=>current.index===index?{index:index+1,loaded:false}:current)}/>}\n  {mask?.path?<Svg pointerEvents=\"none\" width={52} height={52} viewBox={'0 0 '+masks.viewBox+' '+masks.viewBox} style={StyleSheet.absoluteFill}>\n   <Defs><LinearGradient id={gradientId} x1={69} y1={0} x2={489} y2={0} gradientUnits=\"userSpaceOnUse\">\n    {darkStops.map((color,i)=><Stop key={i} offset={i/2} stopColor={color}/>)}\n   </LinearGradient></Defs>\n   {mask.edge?<Path d={mask.edge} fill={'url(#'+gradientId+')'} opacity={.5}/>:null}\n   <Path d={mask.path} fill={'url(#'+gradientId+')'}/>\n  </Svg>:null}\n </View>;\n}\nconst styles=StyleSheet.create({circle:{width:52,height:52,borderRadius:26,alignItems:'center',justifyContent:'center',overflow:'hidden'}});\n"
+            "after": "import React,{useState} from 'react';\nimport {Image,StyleSheet,View} from 'react-native';\nimport {MaterialIcons} from '@expo/vector-icons';\nimport {CAROUSEL_BASE,categoryThemeIconSources,type CategoryBrand} from './homeCarouselContract';\n\n/** Remount only the artwork when CMS source changes; failures fall back to the original asset, then glyph.\n * The fixed tile identity, dimensions and callback stay independent of CMS labels and URLs.\n */\nexport function HomeCategoryIcon({item,override,darkOverride,dark=false}:{item:CategoryBrand;override?:string;darkOverride?:string;dark?:boolean}){\n const sources=categoryThemeIconSources(override,darkOverride,CAROUSEL_BASE+item.file,dark);\n return <IconAttempt key={JSON.stringify(sources)} item={item} sources={sources} dark={dark}/>;\n}\nfunction IconAttempt({item,sources,dark}:{item:CategoryBrand;sources:string[];dark:boolean}){\n const [{index,loaded},setAttempt]=useState({index:0,loaded:false});\n const uri=sources[index];\n return <View style={styles.circle}>\n  {(!loaded||!uri)&&<MaterialIcons name={item.icon} size={28} color={dark?\"#F5EFF6\":\"rgba(0,0,0,0.87)\"}/>}\n  {!!uri&&<Image key={uri} source={{uri}} style={[StyleSheet.absoluteFill,{borderRadius:26,opacity:loaded?1:0}]} resizeMode=\"cover\" onLoad={()=>setAttempt(current=>current.index===index?{index,loaded:true}:current)} onError={()=>setAttempt(current=>current.index===index?{index:index+1,loaded:false}:current)}/>}\n </View>;\n}\nconst styles=StyleSheet.create({circle:{width:52,height:52,borderRadius:26,alignItems:'center',justifyContent:'center',overflow:'hidden'}});\n"
+          }
+        ]
+      },
+      {
+        "path": "src/lib/wantissHomeContent.ts",
+        "before": "62fed7f8f424ce9ddaf0ffbd665149ba9f4492af",
+        "after": "a060693aabe64632d850cedb1afe0398ff79612c",
+        "patches": [
+          {
+            "before": "  DEFAULT_HOME_COPY['cat_' + homeCategorySlug(label) + '_asset_key'] = '';",
+            "after": "  DEFAULT_HOME_COPY['cat_' + homeCategorySlug(label) + '_asset_key'] = '';\n  DEFAULT_HOME_COPY['cat_' + homeCategorySlug(label) + '_dark_asset_key'] = '';"
+          }
+        ]
+      },
+      {
+        "path": "src/lib/homeCarouselContract.ts",
+        "before": "4066536b3f4b8707c473aa4adaba7813718ed6d9",
+        "after": "22296776d877ac3f5b27f3758a9447431d78fbd7",
+        "patches": [
+          {
+            "before": "\n}\n",
+            "after": "\n}\n\n/** The published light asset remains the backward-compatible fallback in either mode. */\nexport function categoryThemeIconSources(light:unknown,dark:unknown,original:string,isDark:boolean):string[]{\n const sources=categoryIconSources(light,original);\n return isDark&&typeof dark==='string'&&dark.trim()&&!sources.includes(dark)?[dark,...sources]:sources;\n}\n"
+          }
+        ]
+      },
+      {
+        "path": "src/screens/Main/home/discovery/useHomeDesignPreview.ts",
+        "before": "ae29ac9018e4d984e3f42fb40fd7a0e794c8a43e",
+        "after": "e5195696c8a8ba1d82b1efab585df9737da397ba",
+        "patches": [
+          {
+            "before": "/** Explicit founder-authorized local design mode. No source IDs, storage, network or commerce mutations. */\nexport function useHomeDesignPreview(scope?: string, initialEnabled = typeof __DEV__ !== 'undefined' && __DEV__) {",
+            "after": "/** Only development sessions or explicitly configured internal preview builds get sample listings by default. */\nexport const homeDesignPreviewAvailable=()=> (typeof __DEV__ !== 'undefined' && __DEV__) || process.env.EXPO_PUBLIC_WANTISS_DESIGN_PREVIEW==='1';\n/** Explicit founder-authorized local design mode. No source IDs, storage, network or commerce mutations. */\nexport function useHomeDesignPreview(scope?: string, initialEnabled = homeDesignPreviewAvailable()) {"
           }
         ]
       }

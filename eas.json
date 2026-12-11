@@ -9,7 +9,8 @@
         "EXPO_PUBLIC_SENTRY_ENVIRONMENT": "production",
         "EXPO_PUBLIC_GOODIES_SHARED_PAYMENTS_RELEASED": "true",
         "EXPO_PUBLIC_SUPABASE_URL": "https://ycbirmgppwavorwudlrv.supabase.co",
-        "EXPO_PUBLIC_KONSOLISS_DEMO": "0"
+        "EXPO_PUBLIC_KONSOLISS_DEMO": "0",
+        "EXPO_PUBLIC_WANTISS_DESIGN_PREVIEW": "0"
       },
       "android": {
         "buildType": "app-bundle"
@@ -27,7 +28,8 @@
         "EXPO_PUBLIC_SENTRY_ENVIRONMENT": "development",
         "EXPO_PUBLIC_GOODIES_SHARED_PAYMENTS_RELEASED": "true",
         "EXPO_PUBLIC_SUPABASE_URL": "https://ycbirmgppwavorwudlrv.supabase.co",
-        "EXPO_PUBLIC_KONSOLISS_DEMO": "1"
+        "EXPO_PUBLIC_KONSOLISS_DEMO": "1",
+        "EXPO_PUBLIC_WANTISS_DESIGN_PREVIEW": "1"
       },
       "android": {
         "buildType": "apk"
@@ -37,6 +39,22 @@
       "extends": "development",
       "ios": {
         "simulator": true
+      }
+    },
+    "design-preview": {
+      "extends": "development",
+      "developmentClient": false,
+      "distribution": "internal",
+      "env": {
+        "APP_VARIANT": "development",
+        "EXPO_PUBLIC_SENTRY_ENVIRONMENT": "development",
+        "EXPO_PUBLIC_GOODIES_SHARED_PAYMENTS_RELEASED": "true",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://ycbirmgppwavorwudlrv.supabase.co",
+        "EXPO_PUBLIC_KONSOLISS_DEMO": "1",
+        "EXPO_PUBLIC_WANTISS_DESIGN_PREVIEW": "1"
+      },
+      "ios": {
+        "simulator": false
       }
     }
   }
