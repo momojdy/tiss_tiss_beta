@@ -5,14 +5,15 @@ import {ACCENT,Pill,type Palette} from './profilePrimitives';
 
 export type BodyAvatar={skin:string;hair:string;build:'Slim'|'Regular'|'Broad';height:150|165|180|195;hairStyle:'Short'|'Long'|'Bald'};
 export const DEFAULT_BODY:BodyAvatar={skin:'#C18B69',hair:'#392A29',build:'Regular',height:165,hairStyle:'Short'};
+import type {HomeDesignPreviewModel} from '../home/discovery/useHomeDesignPreview';
 type Recognition={received:number;granted:number};
-type State={avatar:BodyAvatar|null;saveAvatar:(value:BodyAvatar)=>void;recognition:Recognition};
+type State={avatar:BodyAvatar|null;saveAvatar:(value:BodyAvatar)=>void;recognition:Recognition;wishModel?:HomeDesignPreviewModel};
 const fallback:State={avatar:null,saveAvatar:()=>{},recognition:{received:0,granted:0}};
 const Context=createContext<State>(fallback);
 /** Home-scoped, entirely local design state. Never uploads a body or changes account data. */
-export function ProfilePreviewProvider({scope,recognition,children}:{scope:string;recognition:Recognition;children:React.ReactNode}){
+export function ProfilePreviewProvider({scope,recognition,wishModel,children}:{scope:string;recognition:Recognition;wishModel:HomeDesignPreviewModel;children:React.ReactNode}){
  const [saved,setSaved]=useState<{scope:string;avatar:BodyAvatar}|null>(null);
- return <Context.Provider value={{avatar:saved?.scope===scope?saved.avatar:null,saveAvatar:avatar=>setSaved({scope,avatar}),recognition}}>{children}</Context.Provider>;
+ return <Context.Provider value={{avatar:saved?.scope===scope?saved.avatar:null,saveAvatar:avatar=>setSaved({scope,avatar}),recognition,wishModel}}>{children}</Context.Provider>;
 }
 export function useProfilePreview(){return useContext(Context);}
 export function BodyFigure({avatar=DEFAULT_BODY,width=132,height=250,top='#E8DBE5'}:{avatar?:BodyAvatar;width?:number;height?:number;top?:string}){

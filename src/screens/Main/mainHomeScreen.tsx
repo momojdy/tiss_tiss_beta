@@ -115,7 +115,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     shortcut.close();
     dispatchHomeFeatureShortcut(label,__DEV__,{woulib:onWoulibPress,services:onServicesPress,konsoliss:onKonsolissPress,stayz:onStayzPress,flyz:onFlyzPress,habita:onHabitaPress,rideza:onRidezaPress,frenzies:onFrenziesPress,artsLits:onArtsLitsPress,gatherz:onGatherzPress,glowz:onGlowzPress,prezo:onPrezoPress,bidz:onBidzPress},setUnavailableShortcut,(entry,onOpen)=>{void entryGate.press(entry,onOpen);});
   };
-  return <HomeCtx.Provider value={home}><ProfilePreviewProvider scope={JSON.stringify([scope,goodiesEntryScope])} recognition={wishRecognition(preview.wishSession,WISH_ME)}>
+  return <HomeCtx.Provider value={home}><ProfilePreviewProvider scope={JSON.stringify([scope,goodiesEntryScope])} recognition={wishRecognition(preview.wishSession,WISH_ME)} wishModel={preview}>
     {renderMe?renderMe(meDock):<>
     <View style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>
     <StatusBar style={dark?'light':'dark'}/>

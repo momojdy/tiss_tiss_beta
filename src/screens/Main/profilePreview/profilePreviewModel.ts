@@ -28,7 +28,7 @@ export type Privacy={membership:'Public'|'Private';moments:'Public'|'Friends onl
 export const PRIVACY:Privacy={membership:'Private',moments:'Friends only',works:'Everyone',liked:'Everyone',highlights:true,reviewEntry:false,messages:'Off',relationships:false,activity:true,direct:true,recommended:true};
 export type Identity={nickname:string;bio:string;gender:string;signature:string;birthday:string};
 export const IDENTITY:Identity={nickname:'Wantiss member',bio:'',gender:'Not specified',signature:'',birthday:''};
-export type Route={id:string;page:'private'|'social'|'edit'|'privacy'|'media'|'compose'|'record'|'detail'|'creator'|'bodyAvatar'|'utility';title?:string;record?:RecordKey;post?:string};
+export type Route={id:string;page:'private'|'social'|'edit'|'privacy'|'media'|'compose'|'record'|'detail'|'creator'|'bodyAvatar'|'utility';title?:string;record?:RecordKey;post?:string;giftDirection?:'All'|'Received'|'Granted'};
 export const ROOT:Route={id:'private',page:'private'};
 export function filterMedia(items:Media[],filter:Filter){return items.filter(x=>filter==='All'||(filter==='Videos'&&x.kind==='video')||(filter==='Photos'&&x.kind==='photo')||(filter==='Live Photos'&&x.kind==='live'));}
 export function filterPosts(items:Post[],tab:Tab,privateOnly=false){return items.filter(p=>tab==='Works'?p.id.startsWith('work-')&&(!privateOnly||p.private):tab==='Liked'?p.liked:tab==='Collections'?p.saved:p.reacted);}

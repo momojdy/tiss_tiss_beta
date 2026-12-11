@@ -3474,3 +3474,19 @@ test('homepage arrivals header provides the shared three-dot quick menu next to 
  assert.ok(page.includes('<PreviewChatQuickMenu page={menu} dark={dark}'));
  assert.ok(page.includes('if(menu){setMenu(null);return true;}'));
 });
+
+
+test('WTX-TB-004C public wish discovery is reciprocal and friend-only by default',()=>{
+ const w=load('previewWishlistModel'),p=products[0],ctx={favorites:[p.id],names:['Birthday'],memberships:{[p.id]:['Birthday']}};
+ let session=w.createWishSession();const act=a=>session=w.updateWishSession(session,ctx,a);const id=w.ownWishListId('Birthday');
+ act({type:'settings',listId:id,patch:{visibility:'public',gifting:true}});act({type:'privacy',patch:{acceptGifts:true,market:'PH'}});
+ const own=()=>w.wishLists(session,ctx).find(l=>l.id===id);const publicList=()=>w.wishLists(session,ctx).find(l=>l.owner===w.WISH_PUBLIC);
+ assert.equal(session.privacy.publicDiscovery,false);assert.equal(w.canViewWishList(session,own(),w.WISH_PEER),true);assert.equal(w.canViewWishList(session,own(),w.WISH_PUBLIC),false);assert.equal(w.canViewWishList(session,publicList(),w.WISH_ME),false);
+ assert.ok(w.discoverWishes(session,ctx,w.WISH_ME,100).every(v=>v.friend));assert.ok(w.wishAvailability(session,own(),p.id,w.WISH_PUBLIC,100));
+ act({type:'privacy',patch:{publicDiscovery:true}});assert.equal(w.canViewWishList(session,own(),w.WISH_PUBLIC),true);assert.equal(w.canViewWishList(session,publicList(),w.WISH_ME),true);
+ const discovered=w.discoverWishes(session,ctx,w.WISH_ME,100);assert.ok(discovered.some(v=>!v.friend));assert.ok(discovered.length<=6);assert.ok(discovered.every(v=>v.list.settings.visibility==='public'&&v.list.owner!==w.WISH_ME));
+ act({type:'begin',listId:id,productId:p.id,actor:w.WISH_PUBLIC,now:100});const giftId=session.gifts.at(-1).id;
+ act({type:'privacy',patch:{publicDiscovery:false}});assert.equal(w.canViewWishList(session,own(),w.WISH_PUBLIC),false);act({type:'pay',giftId,actor:w.WISH_PUBLIC,anonymous:false,message:'',now:101});assert.equal(session.gifts.at(-1).status,'cancelled');
+ assert.equal(w.filterGiftHistory(session,w.WISH_ME,'Received','Closed').length,1);assert.equal(w.filterGiftHistory(session,w.WISH_ME,'Granted','Closed').length,0);assert.equal(w.filterGiftHistory(session,w.WISH_ME,'Received','Delivered').length,0);
+ act({type:'privacy',patch:{blockPeer:true}});assert.equal(w.discoverWishes(session,ctx,w.WISH_ME,102).length,0);
+});

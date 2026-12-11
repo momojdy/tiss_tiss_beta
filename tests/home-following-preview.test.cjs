@@ -349,3 +349,8 @@ test('WTX-TB-004B uses glass surfaces and shared wishlist/preview avatar without
  const read=p=>fs.readFileSync(path.join(root,p),'utf8');const p=read('src/screens/Main/profilePreview/ProfilePages.tsx'),t=read('src/screens/Main/profilePreview/ProfileTools.tsx'),h=read('src/screens/Main/mainHomeScreen.tsx'),x=read('src/screens/Main/home/discovery/PreviewProductMediaExtras.tsx'),a=read('src/screens/Main/profilePreview/ProfilePreviewContext.tsx');
  assert.equal(gitBlob('src/screens/Main/mainMeScreen.tsx'),'66acffdc393495546c8981b6ea3992a66d293179');assert.ok(p.includes('rgba(255,255,255,0.48)'));assert.ok(p.includes('WishRecognitionIcons {...recognition}'));assert.ok(p.includes('profile-crisp-highlights'));assert.doesNotMatch(p,/opacity:motion.interpolate/);assert.ok(h.includes('recognition={wishRecognition(preview.wishSession,WISH_ME)}'));assert.ok(x.includes('useProfilePreview()'));assert.ok(a.includes('Head to toe avatar illustration'));assert.ok(t.includes("radio('membership',['Public','Private'])"));assert.ok(t.includes("radio('moments',['Public','Friends only','Private'])"));
 });
+
+test('WTX-TB-004C profile badges enter shared gift activity and privacy',()=>{
+ const read=p=>fs.readFileSync(path.join(root,p),'utf8');const p=read('src/screens/Main/profilePreview/ProfilePages.tsx'),e=read('src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx'),t=read('src/screens/Main/profilePreview/ProfileTools.tsx');
+ assert.equal(gitBlob('src/screens/Main/mainMeScreen.tsx'),'66acffdc393495546c8981b6ea3992a66d293179');assert.ok(p.includes("giftDirection:kind==='received'?'Received':'Granted'"));assert.ok(e.includes('initialPane="history"'));assert.ok(t.includes('patch:{publicDiscovery:value}'));
+});
