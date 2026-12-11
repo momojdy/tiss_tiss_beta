@@ -421,3 +421,16 @@ test('WTX-TB-005C all six tiers are visible and native pager tracks selected tie
  assert.ok(ui.includes("onSelect={which==='overview'?selectTier:setCatalogTier}"));
  assert.doesNotMatch(ui,/PanResponder/);
 });
+
+test('WTX-TB-005D membership overview renders for every selected tier without unbound identifiers',()=>{
+ const dir='src/screens/Main/profilePreview/membership/',read=p=>fs.readFileSync(path.join(root,p),'utf8');
+ const compile=(file,load)=>{const mod={exports:{}};const result=ts.transpileModule(read(dir+file),{fileName:file,reportDiagnostics:true,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}});assert.deepEqual((result.diagnostics??[]).filter(d=>d.category===ts.DiagnosticCategory.Error),[]);new Function('require','module','exports',result.outputText)(load,mod,mod.exports);return mod.exports;};
+ const model=compile('membershipPreviewModel.ts',()=>{throw Error('Unexpected model import');});
+ let stateIndex=0,selected='silver';
+ const react={createElement:(type,props,...children)=>({type,props,children}),useState:initial=>[stateIndex++===0?selected:initial,()=>{}],useRef:current=>({current}),useCallback:fn=>fn,useEffect:()=>{}};
+ const native={Animated:{Value:class{constructor(v){this.value=v;}},View:'AnimatedView'},StyleSheet:{create:x=>x,absoluteFill:{},hairlineWidth:1},Pressable:'Pressable',ScrollView:'ScrollView',Switch:'Switch',Text:'Text',View:'View',useWindowDimensions:()=>({width:390,height:844})};
+ const modules={'react':react,'react-native':native,'expo-linear-gradient':{LinearGradient:'LinearGradient'},'expo-status-bar':{StatusBar:'StatusBar'},'react-native-svg':{},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34,left:0,right:0})},'../profilePrimitives':{Glyph:'Glyph',Header:'Header',Row:'Row',Empty:'Empty'},'./membershipPreviewModel':model};
+ const {MembershipPreview}=compile('MembershipPreview.tsx',name=>{assert.ok(Object.hasOwn(modules,name),'Unexpected import '+name);return modules[name];});
+ const c={bg:'#fff',surface:'#fff',raised:'#eee',ink:'#222',muted:'#666',line:'#ddd',pink:'#fce4f1',accent:'#bf008e'};
+ for(const tier of model.TIERS){selected=tier.id;stateIndex=0;assert.doesNotThrow(()=>MembershipPreview({c,dark:false,active:true,reduce:false,back:()=>{},registerBack:()=>()=>{},membershipVisibility:'Private',setMembershipVisibility:()=>{}}),tier.name);}
+});
