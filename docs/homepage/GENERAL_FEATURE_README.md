@@ -767,3 +767,7 @@ Founder correction: reference recording governs behavior, not distinctive visual
 ### 2026-12-11 — WTX-TB-005D membership render correction
 
 The native six-tier pager remains intact. The selected-tier benefits heading now derives its comparison in MembershipPreview scope, separately from the per-card comparison, eliminating the reported unbound `below` reference on Bronze, Gold, Platinum and Diamond. Added a mocked render regression covering all six selected tiers. No styling, navigation, backend or other protected screen changes. Native verification and execution of the full regression suite remain pending.
+
+### 2026-12-11 — WTX-TB-005E material-led membership design
+
+Silver now uses silver/steel gradients and a material-matched embossed W and progress track, without pink or lavender on the pass. Other tiers use copper, champagne gold, cool platinum, ice-blue diamond and graphite Black Diamond. All six compact material swatches and names sit below the pass rather than in the header. The native six-card carousel, benefit fixtures, navigation and selected-tier render fix remain intact. No backend or unrelated UI changes. Native visual acceptance and full regression execution pending.
