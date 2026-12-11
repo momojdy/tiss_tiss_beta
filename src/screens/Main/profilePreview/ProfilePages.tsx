@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Animated,Easing,Image,PanResponder,Pressable,ScrollView,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
+import Svg,{Path,Polygon,Defs,LinearGradient as SvgGradient,Stop} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 import {Avatar,Empty,Glyph,IconButton,Pill,photos,s,ACCENT,type Palette} from './profilePrimitives';
@@ -18,14 +19,46 @@ function FloatingGiftAvatar({c,recognition,go,reduce,active}:{c:Palette;recognit
  <Animated.View testID="profile-gift-bubble-granted" style={{position:'absolute',left:58,top:24,zIndex:3,transform:[{translateY:drift.interpolate({inputRange:[0,1],outputRange:[-2,2]})}]}}><WishRecognitionIcons {...recognition} bubble showReceived={false} onExplain={openGift}/></Animated.View>
  </View>;
 }
+/** Decorative, unearned achievement previews; no new achievement state or tier claims. */
+const achievementPreviewGlyphs=['award','gift','heart','sparkle','book','users'];
+function JourneyMedallion({name,dark,c}:{name:string;dark:boolean;c:Palette}){
+ return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{width:24,height:27,alignItems:'center',justifyContent:'center'}}>
+  <Svg width={24} height={27} viewBox="0 0 24 27" style={StyleSheet.absoluteFill}>
+   <Defs><SvgGradient id="medallionMetal" x1="0%" y1="0%" x2="100%" y2="100%"><Stop offset="0" stopColor={dark?'#77707E':'#F8F6FA'}/><Stop offset=".48" stopColor={dark?'#504957':'#C6C0CA'}/><Stop offset="1" stopColor={dark?'#89818E':'#E8E4EB'}/></SvgGradient></Defs>
+   <Polygon points="12,1 22,7 22,20 12,26 2,20 2,7" fill="url(#medallionMetal)" stroke={dark?'#8B8190':'#D0C9D4'} strokeWidth=".6"/>
+   <Path d="M12 1 17 9 22 7M2 7 7 9 12 1M2 20 7 18 12 26M22 20 17 18 12 26M7 9h10v9H7z" fill="none" stroke={dark?'#C0B7C6':'#FFFFFF'} strokeOpacity=".42" strokeWidth=".65"/>
+  </Svg><Glyph name={name} color={dark?c.ink:'#716B78'} size={13}/>
+ </View>;
+}
 export function PrivatePage({c,dark,identity,mask,setMask,values,go,back,reduce,active}:Common&{mask:boolean;setMask:(v:boolean)=>void;values:Partial<Record<RecordKey,string>>;reduce:boolean;active:boolean}){
  const insets=useSafeAreaInsets();const [collapsed,setCollapsed]=useState(false);const {avatar,recognition}=useProfilePreview();const glass={backgroundColor:dark?'rgba(45,37,51,0.62)':'rgba(255,255,255,0.48)',borderColor:dark?'rgba(255,255,255,0.09)':'rgba(255,255,255,0.76)',borderWidth:0.7};
  const open=(id:string,title:string)=>go({id,page:'utility',title});
  return <View style={{flex:1,backgroundColor:c.bg}}><LinearGradient pointerEvents="none" colors={dark?[MAIN_DARK.pink,MAIN_DARK.raised,MAIN_DARK.background]:['#F4D5E7','#F9E8D8','#EDE3EF']} locations={[0,.32,1]} style={StyleSheet.absoluteFill}/><ScrollView testID="profile-private-scroll" showsVerticalScrollIndicator={false} onScroll={e=>setCollapsed(e.nativeEvent.contentOffset.y>135)} scrollEventThrottle={32} contentContainerStyle={{paddingBottom:insets.bottom+24}}>
  <View style={{paddingTop:insets.top+43,paddingHorizontal:10,paddingBottom:8}}>
  <View style={{flexDirection:'row',alignItems:'center',gap:7,paddingTop:20,paddingBottom:8}}><FloatingGiftAvatar c={c} recognition={recognition} go={go} reduce={reduce} active={active&&!collapsed}/><View style={{flex:1}}><Text style={{fontSize:18,fontWeight:'600',color:c.ink}} numberOfLines={1}>{identity.nickname}</Text><Pressable onPress={()=>open('qr','My Wantiss QR')} style={s.inline}><Text style={{color:c.muted,fontSize:10}}>Wantiss ID · Preview</Text><Glyph name="qr" color={c.muted} size={13}/></Pressable><View style={[s.inline,{gap:13,marginTop:7}]}>{[['18','Following'],['0','Followers'],['5','Friends']].map(([n,t])=><Pressable key={t} onPress={()=>open(t,t)}><Text style={{fontSize:15,color:c.ink,fontWeight:'600'}}>{n}</Text><Text style={{fontSize:10,color:c.muted}}>{t}</Text></Pressable>)}</View></View><Pill c={c} label="Edit profile" onPress={()=>go({id:'edit',page:'edit'})}/></View>
- <Pressable onPress={()=>open('membership','Membership center')} style={[s.panel,glass]}><View style={s.inline}><Text style={[s.section,{color:c.ink}]}>Membership</Text><Text style={{fontSize:12,color:c.accent,flex:1}}>Growth 469</Text><Text style={{fontSize:11,color:c.muted}}>Benefits ›</Text></View><View style={{height:4,borderRadius:3,marginTop:9,backgroundColor:c.raised}}><View style={{width:'47%',height:4,backgroundColor:c.accent,borderRadius:3}}/></View><Text style={{fontSize:10,color:c.muted,textAlign:'right'}}>1000</Text></Pressable>
- <View style={[s.panel,glass,{marginTop:7}]}><View style={s.inline}><Text style={[s.section,{color:c.ink}]}>Wantiss journey</Text><Text style={{fontSize:10,color:c.muted}}>Sample metrics</Text></View><View style={{flexDirection:'row',marginVertical:10}}>{[['3350','Days with us'],['₱204','Total saved'],['₱0.00','Year savings'],['₱0.00','Month spend']].map(([value,label])=><Pressable key={label} onPress={()=>open(label,label)} style={{flex:1}}><Text style={{color:c.ink,fontSize:16,fontWeight:'600'}}>{value}</Text><Text style={{color:c.muted,fontSize:10}}>{label}</Text></Pressable>)}</View><Pressable onPress={()=>open('achievements','Achievements')} style={s.inline}><View style={{flex:1}}><Text style={{fontSize:12,color:c.ink}}>Achievements</Text><Text style={{fontSize:15,color:c.muted}}>0 / 75</Text></View>{[0,1,2,3,4,5].map(i=><Glyph key={i} name="award" color={c.muted} size={21}/>)}<Glyph name="next" color={c.muted} size={14}/></Pressable></View>
+  <Pressable testID="profile-membership-card" accessibilityRole="button" accessibilityLabel="Membership, growth 469 out of 1000, benefits" onPress={()=>open('membership','Membership center')} style={[s.panel,glass,{paddingHorizontal:11,paddingVertical:10,overflow:'hidden',flexDirection:'row',alignItems:'center',gap:10}]}>
+   <LinearGradient pointerEvents="none" colors={dark?['rgba(202,151,189,0.06)','rgba(255,255,255,0.01)']:['rgba(255,255,255,0.18)','rgba(255,255,255,0.02)']} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFill}/>
+   <View style={{paddingRight:10,borderRightWidth:StyleSheet.hairlineWidth,borderRightColor:dark?'rgba(255,255,255,0.15)':'rgba(130,120,135,0.22)',gap:5}}>
+    <Text style={{fontSize:12,fontWeight:'500',color:c.ink}}>Membership</Text>
+    <View style={{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:3,paddingHorizontal:5,paddingVertical:2,borderRadius:4,backgroundColor:dark?'rgba(161,145,172,0.22)':'rgba(130,115,151,0.14)'}}><Text style={{fontSize:10,fontWeight:'500',color:dark?c.ink:'#65576F'}}>Member</Text><Glyph name="next" color={c.muted} size={10}/></View>
+   </View>
+   <View style={{flex:1,minWidth:0,gap:7}}>
+    <Text numberOfLines={1} style={{color:c.accent,fontSize:12,fontWeight:'500'}}>Growth <Text style={{fontSize:15,fontWeight:'600'}}>469</Text></Text>
+    <View style={{flexDirection:'row',alignItems:'center',gap:5}}><View style={{flex:1,height:7,borderRadius:5,overflow:'hidden',borderWidth:StyleSheet.hairlineWidth,borderColor:dark?'rgba(255,255,255,0.13)':'rgba(255,255,255,0.9)',backgroundColor:dark?'rgba(255,255,255,0.08)':'rgba(255,255,255,0.48)'}}><LinearGradient colors={[c.accent,dark?'#ED9DC9':'#E769B8']} start={{x:0,y:0}} end={{x:1,y:0}} style={{width:'46.9%',height:'100%',borderRadius:5}}/></View><Text style={{color:c.accent,fontSize:10,fontWeight:'500',fontVariant:['tabular-nums']}}>1000</Text></View>
+   </View>
+   <View style={{flexDirection:'row',alignItems:'center',gap:2}}><Text style={{fontSize:10,color:c.muted}}>Benefits</Text><Glyph name="next" color={c.muted} size={12}/></View>
+  </Pressable>
+  <View testID="profile-journey-card" style={[s.panel,glass,{marginTop:10,paddingHorizontal:11,paddingVertical:12,overflow:'hidden'}]}>
+   <LinearGradient pointerEvents="none" colors={dark?['rgba(255,255,255,0.035)','rgba(199,167,208,0.025)']:['rgba(255,255,255,0.32)','rgba(255,255,255,0.08)']} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFill}/>
+   <View style={[s.inline,{gap:8}]}><Text style={{fontSize:14,fontWeight:'500',color:c.ink}}>Wantiss journey</Text><Text style={{fontSize:10,color:c.muted}}>Sample metrics</Text></View>
+   <View style={{flexDirection:'row',marginTop:13,marginBottom:15}}>
+    {[['3350','Days with us'],['₱204','Total saved'],['₱0.00','Year savings'],['₱0.00','Month spend']].map(([value,label])=><Pressable key={label} accessibilityRole="button" accessibilityLabel={label+': '+value} onPress={()=>open(label,label)} style={{flex:1,minWidth:0,alignItems:'center',gap:4}}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{color:c.ink,fontSize:16,fontWeight:'600',fontVariant:['tabular-nums']}}>{value.startsWith('₱')?<><Text style={{fontSize:11,fontWeight:'400'}}>₱</Text>{value.slice(1)}</>:value}</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={{color:c.muted,fontSize:10,textAlign:'center'}}>{label}</Text></Pressable>)}
+   </View>
+   <Pressable testID="profile-achievements-preview" accessibilityRole="button" accessibilityLabel="Achievements, 0 of 75" onPress={()=>open('achievements','Achievements')} style={{flexDirection:'row',alignItems:'flex-end',gap:6}}>
+    <View style={{gap:3}}><Text style={{fontSize:12,color:c.ink,fontWeight:'500'}}>Achievements</Text><Text style={{fontSize:16,color:c.ink,fontWeight:'600',textAlign:'center'}}>0<Text style={{fontSize:12,color:c.muted,fontWeight:'400'}}> / 75</Text></Text></View>
+    <View style={{flex:1,minWidth:0,flexDirection:'row',alignItems:'center',justifyContent:'space-evenly'}}>{achievementPreviewGlyphs.map(name=><JourneyMedallion key={name} name={name} c={c} dark={dark}/>)}</View><View style={{height:27,justifyContent:'center'}}><Glyph name="next" color={c.muted} size={12}/></View>
+   </Pressable>
+  </View>
  </View>
  <View style={[s.panel,glass,{marginHorizontal:10,paddingVertical:0}]}><View style={[s.inline,{height:40}]}><Text style={[s.section,{color:c.ink,flex:1}]}>My records</Text><IconButton name={mask?'hide':'eye'} label={mask?'Show personal records':'Hide personal records'} onPress={()=>setMask(!mask)} c={c} size={18}/></View></View>
  <Pressable testID="profile-body-avatar-entry" accessibilityRole="button" onPress={()=>go({id:'body-avatar',page:'bodyAvatar'})} style={[s.panel,glass,{marginHorizontal:10,marginTop:7}]}><View style={s.inline}><Glyph name="users" color={c.muted} size={16}/><Text style={{color:c.ink,fontSize:13,flex:1,fontWeight:'500'}}>My preview avatar</Text><Glyph name="next" color={c.muted} size={14}/></View><View style={[s.inline,{marginTop:6}]}><BodyFigure avatar={avatar??undefined} width={52} height={90}/><View style={{flex:1}}><Text style={{fontSize:13,color:c.ink,fontWeight:'500'}}>Your head-to-toe avatar</Text><Text style={{fontSize:11,color:c.muted,marginTop:3}}>{avatar?'Ready for product preview':'Create a body avatar for product previews'}</Text></View><Text style={{color:c.accent,fontSize:12}}>{avatar?'Edit':'Create'} ›</Text></View></Pressable>
