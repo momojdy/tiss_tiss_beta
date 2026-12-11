@@ -49,13 +49,13 @@ export function membershipMaterialFor(tier:TierId):MaterialTheme{
  return circleThemes[tier]??circleThemes.silver;
 }
 function CircleEmblem({tier,size=104,dark}:{tier:TierId;size?:number;dark:boolean}){
- const t=membershipMaterialFor(tier);const id='wantiss-orbit-'+tier;
+ const t=membershipMaterialFor(tier);const id='wantiss-orbit-'+tier;const isBasic=tier==='basic';
  return <Svg width={size} height={size} viewBox="0 0 112 112" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-  <Defs><Metal id={id} x1="0%" y1="0%" x2="100%" y2="100%"><Stop offset="0" stopColor="#FFFFFF" stopOpacity=".92"/><Stop offset=".38" stopColor={t.glow}/><Stop offset=".75" stopColor={t.edge}/><Stop offset="1" stopColor={t.glow}/></Metal></Defs>
+  <Defs><Metal id={id} x1="0%" y1="0%" x2="100%" y2="100%"><Stop offset="0" stopColor="#FFFFFF" stopOpacity=".92"/><Stop offset=".38" stopColor={t.glow}/><Stop offset=".75" stopColor={isBasic?(dark?'#8054A0':'#D58BC7'):t.edge}/><Stop offset="1" stopColor={isBasic?'#FFF1D9':t.glow}/></Metal></Defs>
   <Ellipse cx="56" cy="56" rx="49" ry="49" fill={t.glow} opacity=".18"/>
   <Ellipse cx="56" cy="56" rx="44" ry="44" stroke={dark?'#FFFFFF65':'#FFFFFF'} strokeWidth="1.4" fill={dark?'#FFFFFF0D':'#FFFFFF55'}/>
   <Ellipse cx="56" cy="56" rx="39" ry="22" transform="rotate(-33 56 56)" fill="none" stroke={'url(#'+id+')'} strokeWidth="2.5"/>
-  <Ellipse cx="56" cy="56" rx="39" ry="22" transform="rotate(33 56 56)" fill="none" stroke={dark?t.glow:'#FFFFFF'} strokeWidth="1.2" opacity=".85"/>
+  <Ellipse cx="56" cy="56" rx="39" ry="22" transform="rotate(33 56 56)" fill="none" stroke={dark?(isBasic?'#E3C5F0':t.glow):'#FFFFFF'} strokeWidth="1.2" opacity=".85"/>
   <Path d="M29 43Q35 40 39 49L46 66 56 46 66 66 74 47Q78 40 84 43L72 75Q69 81 64 74L56 59 48 74Q43 81 40 75Z" fill={'url(#'+id+')'} stroke={dark?'#FFFFFF70':'#FFFFFF'} strokeWidth="1"/>
   <Path d="M22 37Q33 18 54 17" stroke="#FFFFFF" strokeOpacity=".85" strokeWidth="2.2" strokeLinecap="round" fill="none"/>
   <Ellipse cx="87" cy="30" rx="4" ry="4" fill="#FFFFFF" opacity=".95"/>
