@@ -404,12 +404,12 @@ test('WTX-TB-005 recording membership preview, tier eligibility and protected ho
 
 test('WTX-TB-005B original Wantiss membership visual identity preserves interactions',()=>{
  const file='src/screens/Main/profilePreview/membership/MembershipPreview.tsx',ui=fs.readFileSync(path.join(root,file),'utf8');
- assert.ok(ui.includes('wantiss-membership-glass-card'));assert.ok(ui.includes('CircleEmblem'));assert.ok(ui.includes('>Wantiss</Text>'));assert.doesNotMatch(ui,/function Mascot\(/);
+ assert.ok(ui.includes('wantiss-membership-glass-card'));assert.ok(ui.includes('CircleEmblem'));assert.ok(ui.includes('WANTISS · MEMBERSHIP'));assert.doesNotMatch(ui,/function Mascot\(/);
  assert.ok(ui.includes('width:\'25%\''));assert.ok(ui.includes("circleThemes[catalogTier].night"));assert.ok(ui.includes('offerOffsets.current[category]'));assert.ok(ui.includes("setCatalogTier(tier);setPage('benefits')"));
  assert.equal(gitBlob('src/screens/Main/profilePreview/ProfilePages.tsx'),'06638a08cdad13700646c018f1e31f766c26b2b5');
 });
 
-test('WTX-TB-005C all six tiers are visible and native pager tracks selected tier',()=>{
+test('WTX-TB-005C all six tiers are reachable and native pager tracks selected tier',()=>{
  const ui=fs.readFileSync(path.join(root,'src/screens/Main/profilePreview/membership/MembershipPreview.tsx'),'utf8');
  assert.ok(ui.includes('testID="membership-tier-selector"'));
  assert.ok(ui.includes('TIERS.map(t=><Pressable'));
@@ -418,7 +418,7 @@ test('WTX-TB-005C all six tiers are visible and native pager tracks selected tie
  assert.ok(ui.includes('onMomentumScrollEnd'));
  assert.ok(ui.includes('onScroll={syncPager}'));
  assert.ok(ui.includes('tierIndex(value)*pagerWidth'));
- assert.ok(ui.includes('tier={tier} onSelect={selectTier}'));assert.ok(ui.includes('tier={catalogTier} onSelect={setCatalogTier}'));
+ assert.ok(ui.includes('<TierScrollIndicator tier={tier} onSelect={selectTier}'));assert.ok(ui.includes('tier={catalogTier} onSelect={setCatalogTier}'));
  assert.doesNotMatch(ui,/PanResponder/);
 });
 
@@ -432,16 +432,16 @@ test('WTX-TB-005D membership overview renders for every selected tier without un
  const modules={'react':react,'react-native':native,'expo-linear-gradient':{LinearGradient:'LinearGradient'},'expo-status-bar':{StatusBar:'StatusBar'},'react-native-svg':{},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34,left:0,right:0})},'../profilePrimitives':{Glyph:'Glyph',Header:'Header',Row:'Row',Empty:'Empty'},'./membershipPreviewModel':model};
  const {MembershipPreview}=compile('MembershipPreview.tsx',name=>{assert.ok(Object.hasOwn(modules,name),'Unexpected import '+name);return modules[name];});
  const c={bg:'#fff',surface:'#fff',raised:'#eee',ink:'#222',muted:'#666',line:'#ddd',pink:'#fce4f1',accent:'#bf008e'};
- for(const tier of model.TIERS){selected=tier.id;stateIndex=0;assert.doesNotThrow(()=>MembershipPreview({c,dark:false,active:true,reduce:false,back:()=>{},registerBack:()=>()=>{},membershipVisibility:'Private',setMembershipVisibility:()=>{}}),tier.name);}
+ for(const tier of model.TIERS){for(const dark of [false,true]){selected=tier.id;stateIndex=0;assert.doesNotThrow(()=>MembershipPreview({c,dark,active:true,reduce:false,back:()=>{},registerBack:()=>()=>{},membershipVisibility:'Private',setMembershipVisibility:()=>{}}),tier.name+' dark='+dark);}}
 });
 
 
-test('WTX-TB-005E metallic material passes and tier index below card',()=>{
+test('WTX-TB-005F original card layout and material scroll indicator',()=>{
  const ui=fs.readFileSync(path.join(root,'src/screens/Main/profilePreview/membership/MembershipPreview.tsx'),'utf8');
- assert.ok(ui.includes("silver:{light:['#BCC0C4','#F5F6F7','#A8ADB1'],night:['#44484C','#777C80','#373B3F']"));
+ assert.ok(ui.includes("silver:{light:['#A7A7A7','#E8E8E8','#929292'],night:['#353535','#686868','#292929']"));
  assert.ok(ui.includes("const ink=dark?theme.nightInk:theme.lightInk"));
- assert.ok(ui.includes("TIERS.map(t=>renderHero(t.id))}</ScrollView></View><TierRail tier={tier}"));
+ assert.ok(ui.includes("TIERS.map(t=>renderHero(t.id))}</ScrollView></View><TierScrollIndicator tier={tier}"));
  assert.ok(ui.includes('tier={catalogTier} onSelect={setCatalogTier}'));
  assert.ok(ui.includes('selectedTierBelowCurrent?'));
- assert.doesNotMatch(ui,/#D58BC7|#8054A0|WANTISS · MEMBERSHIP/);
+ assert.ok(ui.includes('WANTISS · MEMBERSHIP'));assert.ok(ui.includes('wantiss-orbit-'));assert.ok(ui.includes('backgroundColor:dark?theme.glow:theme.tone'));assert.ok(ui.includes('left:(index*step'));assert.ok(ui.includes('accessibilityRole="adjustable"'));assert.doesNotMatch(ui,/#D58BC7|#8054A0|<TierRail tier=\{tier\}/);
 });
