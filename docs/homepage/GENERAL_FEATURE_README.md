@@ -737,3 +737,7 @@ Founder screenshot IMG_9236: replace the private profile's inline recognition ro
 ### 2026-12-11 — WTX-TB-004E minimal floating gift icons
 
 Private avatar recognition now uses 15-point thin gift icons with small 9-point counts, no visible background, circle, border or shadow. Existing gentle opposite drift, reduced-motion handling and filtered Gift Activity navigation remain; invisible touch padding is retained. Other recognition placements and Me remain unchanged. No backend or deployment changes. Native visual verification pending.
+
+### 2026-12-11 — WTX-TB-004F tiny floating soap bubbles
+
+Private avatar gift recognition uses a 30-point translucent SVG radial-gradient sphere with a light iridescent rim and reflection glints, rather than a white fill or heavy shadow. The thin gift-arrow symbol and small count sit inside; the count aligns beneath the arrow. Theme-aware transparency, original opposite drift, reduced-motion handling, invisible hit area and filtered Gift Activity navigation remain. Other profile and Me surfaces, backend and deployment unchanged. Native visual verification pending.

@@ -2,7 +2,7 @@ import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React,{useState,useCallback} from 'react';
 import {Pressable,ScrollView,StyleSheet,Switch,Text,TextInput,View} from 'react-native';
 import {Feather} from '@expo/vector-icons';
-import Svg,{Path} from 'react-native-svg';
+import Svg,{Path,Circle,Defs,RadialGradient,LinearGradient,Stop} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {colors,PreviewImage} from './PreviewPrimitives';
 import {getPreviewProduct} from './previewCatalog';
@@ -29,17 +29,34 @@ function Toggle({label,value,onChange,detail}:{label:string;value:boolean;onChan
  const {styles:s,colors}=useTheme();
  return <View style={s.setting}><View style={s.flex}><Text style={s.title}>{label}</Text>{detail?<Text style={s.note}>{detail}</Text>:null}</View><Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{true:colors.accent,false:colors.line}}/></View>;
 }
+/** A miniature translucent soap bubble, not an opaque badge or solid card. */
+function WishBubbleGlass({tint,dark}:{tint:string;dark:boolean}){
+ return <View pointerEvents="none" style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Svg width={30} height={30} viewBox="0 0 30 30">
+  <Defs>
+   <RadialGradient id="wishBubbleBody" cx="37%" cy="30%" rx="75%" ry="75%">
+    <Stop offset="0" stopColor="#FFFFFF" stopOpacity={dark?.16:.38}/><Stop offset=".57" stopColor={tint} stopOpacity={dark?.04:.035}/><Stop offset="1" stopColor={tint} stopOpacity={dark?.22:.16}/>
+   </RadialGradient>
+   <LinearGradient id="wishBubbleRim" x1="0" y1="0" x2="1" y2="1">
+    <Stop offset="0" stopColor="#FFFFFF" stopOpacity={dark?.72:.95}/><Stop offset=".44" stopColor={tint} stopOpacity=".28"/><Stop offset=".75" stopColor="#C6B5EC" stopOpacity=".65"/><Stop offset="1" stopColor="#F6D7A8" stopOpacity=".65"/>
+   </LinearGradient>
+  </Defs>
+  <Circle cx="15" cy="15" r="14.1" fill="url(#wishBubbleBody)" stroke="url(#wishBubbleRim)" strokeWidth=".85"/>
+  <Path d="M4.5 12Q5.7 6.3 11.2 4.8" fill="none" stroke="#FFFFFF" strokeOpacity={dark?.68:.92} strokeWidth="1.3" strokeLinecap="round"/>
+  <Path d="M18.7 26Q23.5 24.6 25.4 20.7" fill="none" stroke="#F7D8B5" strokeOpacity=".65" strokeWidth=".8" strokeLinecap="round"/>
+ </Svg></View>;
+}
 /** Compact profile recognition: two distinct thin gift-arrow symbols, numbers only.
  * Text is available on tap and to assistive technology, not crowded into the profile. */
 export function WishRecognitionIcons({received,granted,showReceived=true,showGranted=true,bubble=false,onExplain}:{received:number;granted:number;showReceived?:boolean;showGranted?:boolean;bubble?:boolean;onExplain:(kind?:'received'|'granted')=>void}){
- const {styles:s,colors}=useTheme();
+ const {styles:s,colors,dark}=useTheme();
  return <View style={s.recognition} testID="preview-wish-recognition">
   {([{kind:'received',value:received,show:showReceived,color:colors.accent,label:'Wishes came true'},{kind:'granted',value:granted,show:showGranted,color:'#A47B2B',label:'Wishes granted'}] as const).filter(item=>item.show).map(item=>
-   <Pressable key={item.kind} testID={'preview-wish-'+item.kind+'-count'} accessibilityRole="button" accessibilityLabel={item.label+': '+item.value} accessibilityHint="Open gift activity" onPress={()=>onExplain(item.kind)} style={[s.recognitionItem,bubble&&{minHeight:22,paddingHorizontal:0,flexDirection:'row',justifyContent:'center',gap:2,backgroundColor:'transparent'}]} hitSlop={bubble?8:0}>
-    <Svg width={bubble?15:20} height={bubble?15:20} viewBox="0 0 24 24" stroke={item.color} strokeWidth={1.35} fill="none" strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+   <Pressable key={item.kind} testID={'preview-wish-'+item.kind+'-count'} accessibilityRole="button" accessibilityLabel={item.label+': '+item.value} accessibilityHint="Open gift activity" onPress={()=>onExplain(item.kind)} style={[s.recognitionItem,bubble&&{width:30,height:30,minHeight:30,paddingHorizontal:0,justifyContent:'center',backgroundColor:'transparent'}]} hitSlop={bubble?8:0}>
+    {bubble?<WishBubbleGlass tint={item.color} dark={dark}/>:null}
+    <Svg style={bubble?{position:'absolute',left:3,top:4}:undefined} width={bubble?18:20} height={bubble?18:20} viewBox="0 0 24 24" stroke={item.color} strokeWidth={1.35} fill="none" strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
      <Path d="M3 11h12v4H3zM4 15v7h10v-7M9 11v11M9 11C1 11 3 4 6 7l3 4c8 0 6-7 3-4l-3 4"/>
      {item.kind==='received'?<Path d="M19 2v10m-3-3 3 3 3-3"/>:<Path d="M19 12V2m-3 3 3-3 3 3"/>}
-    </Svg><Text numberOfLines={1} adjustsFontSizeToFit={bubble} minimumFontScale={0.65} style={[s.recognitionNumber,{color:item.color},bubble&&{fontSize:9,lineHeight:12,maxWidth:24}]}>{item.value.toLocaleString()}</Text>
+    </Svg><Text numberOfLines={1} adjustsFontSizeToFit={bubble} minimumFontScale={0.65} style={[s.recognitionNumber,{color:item.color},bubble&&{position:'absolute',left:12,top:15,width:12,textAlign:'center',fontSize:8,lineHeight:10}]}>{item.value.toLocaleString()}</Text>
    </Pressable>)}
  </View>;
 }

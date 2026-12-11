@@ -8,14 +8,14 @@ import {RECORDS,TABS,filterPosts,toggleSelection,type Identity,type Privacy,type
 import {WishRecognitionIcons} from '../home/discovery/PreviewWishlistScreen';
 import {BodyFigure,useProfilePreview} from './ProfilePreviewContext';
 type Common={c:Palette;dark:boolean;identity:Identity;go:(r:Route)=>void;back:()=>void};
-/** Small background-free gift icons anchored to the avatar, with a slow opposing vertical drift. */
+/** Tiny translucent gift bubbles anchored to the avatar, with a slow opposing vertical drift. */
 function FloatingGiftAvatar({c,recognition,go,reduce,active}:{c:Palette;recognition:{received:number;granted:number};go:(r:Route)=>void;reduce:boolean;active:boolean}){
  const drift=useRef(new Animated.Value(0)).current;
  useEffect(()=>{drift.setValue(0);if(reduce||!active)return;const timing=(toValue:number)=>Animated.timing(drift,{toValue,duration:1700,easing:Easing.inOut(Easing.sin),useNativeDriver:true,isInteraction:false});const loop=Animated.loop(Animated.sequence([timing(1),timing(0)]));loop.start();return()=>{loop.stop();drift.setValue(0);};},[drift,reduce,active]);
  const openGift=(kind?:'received'|'granted')=>go({id:'wish-recognition',page:'utility',title:'Gift activity',giftDirection:kind==='received'?'Received':'Granted'});
- return <View testID="profile-avatar-gift-bubbles" style={{width:84,height:72,position:'relative',overflow:'visible'}}><Avatar c={c} size={72}/>
+ return <View testID="profile-avatar-gift-bubbles" style={{width:88,height:72,position:'relative',overflow:'visible'}}><Avatar c={c} size={72}/>
  <Animated.View testID="profile-gift-bubble-received" style={{position:'absolute',left:42,top:-12,zIndex:2,transform:[{translateY:drift.interpolate({inputRange:[0,1],outputRange:[0,-3]})}]}}><WishRecognitionIcons {...recognition} bubble showGranted={false} onExplain={openGift}/></Animated.View>
- <Animated.View testID="profile-gift-bubble-granted" style={{position:'absolute',left:61,top:22,zIndex:3,transform:[{translateY:drift.interpolate({inputRange:[0,1],outputRange:[-2,2]})}]}}><WishRecognitionIcons {...recognition} bubble showReceived={false} onExplain={openGift}/></Animated.View>
+ <Animated.View testID="profile-gift-bubble-granted" style={{position:'absolute',left:58,top:24,zIndex:3,transform:[{translateY:drift.interpolate({inputRange:[0,1],outputRange:[-2,2]})}]}}><WishRecognitionIcons {...recognition} bubble showReceived={false} onExplain={openGift}/></Animated.View>
  </View>;
 }
 export function PrivatePage({c,dark,identity,mask,setMask,values,go,back,reduce,active}:Common&{mask:boolean;setMask:(v:boolean)=>void;values:Partial<Record<RecordKey,string>>;reduce:boolean;active:boolean}){
