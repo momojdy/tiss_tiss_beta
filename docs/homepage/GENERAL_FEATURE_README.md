@@ -745,3 +745,7 @@ Private avatar gift recognition uses a 30-point translucent SVG radial-gradient 
 ### 2026-12-11 — WTX-TB-004G centered gift recognition
 
 The existing 30-point translucent avatar bubbles retain their animation, colors, glints and Gift Activity routing. The 18-point gift/arrow glyph is centered horizontally and the count is aligned directly below the arrow. The social profile leading into Creator Center now places both recognition badges in the same row as followers, following and likes, using 14-point thin icons and 10-point counts. Other recognition placements and the locked main Me screen remain unchanged. Updated regression assertions and protected-surface hashes; native visual verification pending. No backend or deployment changes.
+
+### 2026-12-11 — WTX-TB-004H membership and journey visual refinement
+
+The private profile membership card now uses a compact split layout, a neutral illustrative Member chip and a glass progress track with its target alongside. The journey card uses centered metric columns, lighter headings, compact currency typography and six distinct muted faceted achievement previews. All sample values, routes, the surrounding profile, recognition bubbles, light/dark appearance and original Me remain unchanged. The chip and medallions do not represent new earned tiers or achievements. Updated source regression assertions and protected-surface hash; native visual verification pending. No backend changes or deployment.
