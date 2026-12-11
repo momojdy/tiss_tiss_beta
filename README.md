@@ -1207,3 +1207,7 @@ The native six-tier pager remains intact. The selected-tier benefits heading now
 ### 2026-12-11 — WTX-TB-005E material-led membership design
 
 Silver now uses monochrome silver/steel gradients, material-matched embossed W and progress track, with no pink or lavender on the pass. Other tiers use copper, champagne gold, cool platinum, ice-blue diamond and graphite Black Diamond finishes. Replaced the top tier chips with six compact material swatches and labels below the pass, moved tier names lower in the card, and kept the neutral page header. The original native six-card carousel, tier selection, catalog, benefit fixtures and previously fixed selected-tier comparison remain intact. Protected source hashes and regression assertions updated. Design-only; no backend or unrelated UI changes. Native visual acceptance and full regression execution pending.
+
+### 2026-12-11 — WTX-TB-005F original membership layout and material scroll indicator
+
+Restored the pre-005E ribbon/orbit card composition and tier-name placement, with material-specific colors and completely achromatic silver. A slim six-position tier-colored scroll thumb replaces overview swatches; native paging and accessible increment/decrement selection remain. The all-benefits catalog selector, preview data, navigation and selected-tier render correction are preserved. Design-only; no backend or deployment. Regression assertions updated; native visual acceptance and full regression execution pending.
