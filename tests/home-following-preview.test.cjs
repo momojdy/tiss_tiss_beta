@@ -370,3 +370,8 @@ test('WTX-TB-004H compact membership and glass journey cards retain preview acti
  const p=fs.readFileSync(path.join(root,'src/screens/Main/profilePreview/ProfilePages.tsx'),'utf8');
  assert.ok(p.includes('testID="profile-membership-card"'));assert.ok(p.includes("open('membership','Membership center')"));assert.ok(p.includes('borderRightWidth:StyleSheet.hairlineWidth'));assert.ok(p.includes("width:'46.9%'"));assert.ok(p.includes('testID="profile-journey-card"'));assert.ok(p.includes('Sample metrics'));assert.ok(p.includes("open(label,label)"));assert.ok(p.includes("open('achievements','Achievements')"));assert.ok(p.includes('achievementPreviewGlyphs.map'));assert.ok(p.includes('Achievements, 0 of 75'));assert.ok(p.includes('profile-social-stats-with-gifts'));assert.ok(p.includes('profile-avatar-gift-bubbles'));
 });
+
+test('WTX-TB-004I wish discovery uses two balanced columns and thin settings icon',()=>{
+ const w=fs.readFileSync(path.join(root,'src/screens/Main/home/discovery/PreviewWishlistScreen.tsx'),'utf8');
+ assert.ok(w.includes('testID="wish-discovery-masonry"'));assert.ok(w.includes('columns:[typeof wishes,typeof wishes]=[[],[]]'));assert.ok(w.includes('heights[0]<=heights[1]'));assert.ok(w.includes('aspectRatio:product.imageRatio'));assert.ok(w.includes('wishes={discovered} onOpen={item=>openList(item,WISH_ME)}'));assert.ok(w.includes('testID="wish-discovery-settings"'));assert.ok(w.includes('strokeWidth={1.25}'));assert.ok(w.includes('history.map(gift=>'));assert.ok(w.includes('discoverWishes(session,context,WISH_ME,Date.now())'));
+});
