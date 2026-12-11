@@ -1,7 +1,8 @@
 /** WTX-TB-005 — isolated, non-commercial design fixtures from WTX-FA-001.
  * Browsing a tier never changes account membership. No server, Wallet or payment operations. */
 export const TIERS=[
- {id:'bronze',name:'Bronze',threshold:0,colors:['#8D6453','#BA947A','#735042'],metal:['#F8DEC1','#C68E65','#764D40']},
+ {id:'basic',name:'Basic',threshold:0,colors:['#67419B','#A17BD5','#51327C'],metal:['#E9D9FF','#B995E8','#7650A7']},
+ {id:'bronze',name:'Bronze',threshold:100,colors:['#8D6453','#BA947A','#735042'],metal:['#F8DEC1','#C68E65','#764D40']},
  {id:'silver',name:'Silver',threshold:300,colors:['#4D586C','#747F95','#394354'],metal:['#F8FAFF','#BBC6D9','#6B768A']},
  {id:'gold',name:'Gold',threshold:600,colors:['#84572F','#B98A48','#77502E'],metal:['#FFF1BE','#E9B650','#9D662B']},
  {id:'platinum',name:'Platinum',threshold:1000,colors:['#424044','#666268','#2D2A31'],metal:['#FFF7EB','#DFC2AA','#8C817D']},
@@ -57,7 +58,7 @@ export const TASKS=[
  {id:'photo-answer',title:'Answer with an image',description:'Add a useful image to a product answer',reward:2,max:2}
 ] as const;
 export function tierIndex(id:TierId){return TIERS.findIndex(t=>t.id===id);}
-export function tierById(id:TierId){return TIERS[tierIndex(id)]??TIERS[1];}
+export function tierById(id:TierId){return TIERS[tierIndex(id)]??TIERS[tierIndex(CURRENT_TIER)];}
 export function canPreviewBenefit(tier:TierId,benefit:Benefit){return tierIndex(tier)>=tierIndex(benefit.minimum);}
 export function benefitCount(tier:TierId){return BENEFITS.filter(b=>canPreviewBenefit(tier,b)).length;}
 export function visibleOffers(category:Category){return OFFERS.filter(b=>canPreviewBenefit(CURRENT_TIER,b)&&(category==='Featured'?b.featured:b.group===category));}
