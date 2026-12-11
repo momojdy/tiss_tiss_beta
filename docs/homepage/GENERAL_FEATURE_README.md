@@ -775,3 +775,7 @@ Silver now uses silver/steel gradients and a material-matched embossed W and pro
 ### 2026-12-11 — WTX-TB-005F original membership layout and material scroll indicator
 
 Restored the pre-005E ribbon/orbit card composition and tier-name placement, with material-specific colors and completely achromatic silver. A slim six-position tier-colored scroll thumb replaces overview swatches; native paging and accessible increment/decrement selection remain. The all-benefits catalog selector, preview data, navigation and selected-tier render correction are preserved. Design-only; no backend or deployment. Regression assertions updated; native visual acceptance and full regression execution pending.
+
+### 2026-12-11 — WTX-TB-005G/H compact cards and Basic tier
+
+Membership cards retain the original composition with vertical padding 11, section gap 8 and emblem size 94. Added purple Basic before Bronze in the seven-tier native pager and catalog, with a purple scroll thumb in both themes. Basic starts at 0 sample points, Bronze uses a provisional 100-point threshold, and Basic has no paid-tier benefit fixtures assigned pending business approval. Existing Silver preview (469 points), other tier thresholds and benefits remain unchanged. No backend or deployment. Native visual acceptance and full regression execution pending.
