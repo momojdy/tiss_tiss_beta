@@ -177,7 +177,7 @@
     "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": "e948727113bf84e9c19c12fb260e96c783f9aa84",
     "src/screens/Main/profilePreview/ProfilePreviewContext.tsx": "582d82ed228242f9c0fe63fa1bc4df07ed2775d4",
     "src/screens/Main/profilePreview/membership/membershipPreviewModel.ts": "b18f5299b8c6399e244997f01d1e4fd5f87c9d0f",
-    "src/screens/Main/profilePreview/membership/MembershipPreview.tsx": "3ccdf3f873eed5346bb48ff47ed3e49059468687",
+    "src/screens/Main/profilePreview/membership/MembershipPreview.tsx": "964217c84ac3671229c7ed173797423a4f409b92",
     "src/screens/Main/profilePreview/membership/WardrobeImportPreview.tsx": "a24903944c5faa0575dd1fc51bdf0778cc252337"
   },
   "founderCorrection": {
@@ -2931,7 +2931,7 @@
       },
       {
         "path": "src/screens/Main/profilePreview/membership/MembershipPreview.tsx",
-        "sha": "3ccdf3f873eed5346bb48ff47ed3e49059468687"
+        "sha": "964217c84ac3671229c7ed173797423a4f409b92"
       },
       {
         "path": "src/screens/Main/profilePreview/membership/WardrobeImportPreview.tsx",
@@ -2986,6 +2986,16 @@
         "path": "src/screens/Main/profilePreview/membership/MembershipPreview.tsx",
         "before": "79a6bd6046047aaa12658e37e9e84a95d23ff663",
         "after": "3ccdf3f873eed5346bb48ff47ed3e49059468687"
+      }
+    ]
+  },
+  "membershipMaterial005G": {
+    "scope": "Founder-authorized slight membership card height reduction: vertical padding, internal gaps and emblem size only; material palette, horizontal width, typography, indicator and navigation preserved.",
+    "files": [
+      {
+        "path": "src/screens/Main/profilePreview/membership/MembershipPreview.tsx",
+        "before": "3ccdf3f873eed5346bb48ff47ed3e49059468687",
+        "after": "964217c84ac3671229c7ed173797423a4f409b92"
       }
     ]
   }
