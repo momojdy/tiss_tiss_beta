@@ -65,3 +65,11 @@ export function offerColumns(category:Category){const offers=visibleOffers(categ
 export function nextTier(tier:TierId,delta:number){return TIERS[Math.max(0,Math.min(TIERS.length-1,tierIndex(tier)+delta))].id;}
 export function claimPreview(ids:readonly string[],id:string){return ids.includes(id)||!OFFERS.some(b=>b.id===id&&canPreviewBenefit(CURRENT_TIER,b))?ids:[...ids,id];}
 export function progressFor(tier:TierId){const next=TIERS[tierIndex(tier)+1];return next?Math.min(1,SAMPLE_GROWTH/next.threshold):1;}
+
+/** Tier-specific illustrative terms; same count need not mean identical privileges. */
+export function benefitTerms(tier:TierId,b:Benefit){
+ if(b.id==='late'&&tierIndex(tier)>=tierIndex('diamond'))return 'Priority late checkout';
+ if(b.id==='upgrade'&&tierIndex(tier)>=tierIndex('diamond'))return 'Priority room upgrade';
+ if(b.id==='travel-points'&&tier==='black')return 'Premium booking benefits';
+ return b.terms;
+}
