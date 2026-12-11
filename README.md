@@ -1141,3 +1141,7 @@ Added the shared ascending three-dot design beside the cart on the standalone Ho
 ### 2026-12-11 — Main Favs return-to-top appearance
 
 The shared Main Top button follows the manual Main appearance in Favs and storefront: dark surface, subtle outline and light arrow/label. Its original light-mode colors, 42 × 44 shape, 1.4-point arrow stroke, position, and scroll callbacks are preserved. No feature or Wallet setting, backend or deployment changes. Native visual acceptance remains pending.
+
+### 2026-12-11 — Home search scroll-under gutters
+
+The Main Home search header is a transparent overlay over the regular channel scroll viewport. A measured header-height top inset preserves the original first-item position while the feed scrolls behind the 12-point side gutters and rounded corners. The search field and suggestions retain an opaque theme surface and existing controls, dimensions and gold outline. The independent Favs rail and refresh layout remains unchanged. No backend or deployment changes; native visual acceptance pending.

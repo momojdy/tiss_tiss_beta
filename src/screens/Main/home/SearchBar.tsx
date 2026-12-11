@@ -74,10 +74,12 @@ export function SearchBar({onSearch,marketId,history=[],trending=[],onClearHisto
       slogan={<HomeSloganCarousel slogans={[h.slogan_2,h.slogan_3,h.slogan_1]} sloganStyle={dark?{...sloganStyle,color:MAIN_DARK.ink}:sloganStyle}/>}
       scan={<MaterialCommunityIcons name="line-scan" size={30} color={MAGENTA}/>}
       camera={<MaterialCommunityIcons name="camera-outline" size={25} color="rgba(136,136,142,0.635)"/>}
-      barStyle={s.search} inputStyle={[s.searchInput,{fontStyle:'normal'}]} buttonStyle={s.searchBtn} buttonTextStyle={s.searchBtnText}/>
+      barStyle={[s.search,{backgroundColor:dark?MAIN_DARK.background:'#fff'}]} inputStyle={[s.searchInput,{fontStyle:'normal'}]} buttonStyle={s.searchBtn} buttonTextStyle={s.searchBtnText}/>
+    {items.length>0||showRecent||showTrending?<View style={{backgroundColor:dark?MAIN_DARK.background:'#fff',borderBottomLeftRadius:10,borderBottomRightRadius:10}}>
     {!!items.length&&choices(items,'Search suggestions')}
     {showRecent?<View><Text style={{color:dark?MAIN_DARK.accent:MAGENTA,padding:8}}>Recent searches</Text>{choices(history,'Recent searches')}
       <Pressable accessibilityRole="button" onPress={onClearHistory} style={{padding:8}}><Text style={{color:dark?MAIN_DARK.accent:MAGENTA}}>Clear history</Text></Pressable></View>:null}
     {showTrending?<View><Text style={{color:dark?MAIN_DARK.accent:MAGENTA,padding:8}}>Trending searches</Text>{choices(trendItems,'Trending searches')}</View>:null}
+    </View>:null}
   </View>;
 }

@@ -346,3 +346,18 @@ test('Wantiss is the first search slogan without changing stored CMS fields',()=
 // WTX-TB-003: run the exact protected-source and Following render/model contract in the existing CI entry.
 require('./home-following-preview.test.cjs');
 require('./home-category-dark-appearance.test.cjs');
+
+
+test('Home search overlay exposes scrolling content at its side gutters without changing the search controls',()=>{
+ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+ const home=read('src/screens/Main/mainHomeScreen.tsx'),search=read('src/screens/Main/home/SearchBar.tsx');
+ assert.match(home,/const searchOverlap=followingActive\?0:searchHeaderHeight/);
+ assert.ok(home.includes('onLayout={event=>setSearchHeaderHeight(event.nativeEvent.layout.height)}'));
+ assert.ok(home.includes('style={{paddingTop:8,zIndex:2}}'));
+ assert.ok(home.includes('pointerEvents="box-none" style={{marginHorizontal:12}}'));
+ assert.ok(home.includes('marginTop:-searchOverlap'));
+ assert.ok(home.includes('contentContainerStyle={{paddingTop:searchOverlap,paddingBottom:105}}'));
+ assert.ok(search.includes("barStyle={[s.search,{backgroundColor:dark?MAIN_DARK.background:'#fff'}]}"));
+ assert.ok(search.includes("borderBottomLeftRadius:10,borderBottomRightRadius:10"));
+ assert.match(search,/onFocusChange=\{focusChanged\} onScan=\{onScan\} onCamera=\{onCamera\}/);
+});
