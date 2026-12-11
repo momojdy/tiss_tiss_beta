@@ -126,7 +126,7 @@
     "src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx": "7932ebaf7240c075317b06d594c82a32e38a61e3",
     "src/screens/Main/home/discovery/PreviewVoucherSheet.tsx": "223df469ffe1e4419a27ec60e03e4821841b63d8",
     "src/screens/Main/home/discovery/PreviewWalletGroupBuy.tsx": "2440f5967d465691d821fb03852bf089a35cb3d9",
-    "src/screens/Main/home/discovery/PreviewWishlistScreen.tsx": "3f93e6e7fdccac501f744b406bbf532bee3ea77b",
+    "src/screens/Main/home/discovery/PreviewWishlistScreen.tsx": "2fb095d391be3b13cac191a9f6b663cad95e9eba",
     "src/screens/Main/home/discovery/previewAddressMapModel.ts": "bbdb495e1040b9dfb6e25e3d3057190e2d68e5b9",
     "src/screens/Main/home/discovery/previewCartModel.ts": "a9a6cadf47896e75098fbeebeb10d3e00ceae8dc",
     "src/screens/Main/home/discovery/previewCatalog.ts": "87b58dcf3f73dc1d7308ac7e1115d8c3dff62802",
@@ -2894,6 +2894,16 @@
         "path": "src/screens/Main/profilePreview/ProfilePages.tsx",
         "before": "c56292acf8ce94eb94eb789cdc0f9f9d6428eeef",
         "after": "06638a08cdad13700646c018f1e31f766c26b2b5"
+      }
+    ]
+  },
+  "wishMasonry004I": {
+    "scope": "Founder-authorized two-column masonry on Gift Activity wish discovery and thin settings glyph; preserve bounded friend/public discovery, existing history and all other wishlist surfaces.",
+    "files": [
+      {
+        "path": "src/screens/Main/home/discovery/PreviewWishlistScreen.tsx",
+        "before": "3f93e6e7fdccac501f744b406bbf532bee3ea77b",
+        "after": "2fb095d391be3b13cac191a9f6b663cad95e9eba"
       }
     ]
   }
