@@ -90,7 +90,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   });
   const stayzCards=channel==='forYou'&&!offline&&(stays.page?.entries.length||stays.page?.next||stays.hasPrevious||stays.routeError)
     ? <StayzDiscoveryCards dark={dark} results={stays} copy={home.copy}/> : undefined;
-  const onChannelPress=(id:HomeChannelId)=>setChannelSelection(previous=>selectHomeChannel(previous,scope,id,order));
+  const onChannelPress=(id:HomeChannelId)=>{if(id==='newArrivals'&&preview.enabled&&visibleHomeChannels(order).some(row=>row.id===id)){preview.openHomeArrivals();return;}setChannelSelection(previous=>selectHomeChannel(previous,scope,id,order));};
   const [homeTopRequest,setHomeTopRequest]=useState(0);
   const onHomePress=()=>{
     if(channel!==DEFAULT_HOME_CHANNEL&&visibleHomeChannels(order).some(row=>row.id===DEFAULT_HOME_CHANNEL)){onChannelPress(DEFAULT_HOME_CHANNEL);return;}

@@ -7,7 +7,7 @@ import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, PreviewEmpty, PreviewImage } from './PreviewPrimitives';
 import {PreviewReturnTopButton} from './PreviewReturnTopButton';
-import { selectPreviewProducts, selectPreviewStoreProducts } from './previewCatalog';
+import { PREVIEW_PRODUCTS, selectPreviewProducts, selectPreviewStoreProducts } from './previewCatalog';
 import {previewShopCredibility} from './previewProductEnrichment';
 import {PreviewStoreQuickOptions,PreviewStoreUtilitySheet,PreviewStoreState,type StoreUtility,type StoreViewState} from './PreviewStorefrontOverlays';
 import { formatPreviewPrice, type PreviewSelection } from './previewTypes';
@@ -16,8 +16,8 @@ import { arrivalsOn, buildStoreItems, categoryAtScrollPosition, createCategoryRa
   storeMerchandising, storeSearchHints, type StoreFilter, type StoreItem, type StoreSort } from './previewStorefrontModel';
 
 type Props = {
-  sellerId: string; initialPane?: 'home' | 'catalog' | 'arrivals'; favorites: readonly string[]; following: boolean; cartCount: number;
-  active?: boolean; onNewArrivals?: (sellerId:string)=>void;
+  sellerId: string; initialPane?: 'home' | 'catalog'; favorites: readonly string[]; following: boolean; cartCount: number;
+  active?: boolean;
   onBack: () => void; onProduct: (id: string) => void; onToggleFavorite: (id: string) => void;
   onToggleFollow: () => void; onCart: () => void; onMessage: (sellerId: string) => void; onExitHome: () => void;
   onAddToCart: (id: string, selection: PreviewSelection) => void; selectionFor?: (id: string) => PreviewSelection | undefined;
@@ -112,14 +112,13 @@ function ProductGrid({items, arrivals = false, favorites, onOpen, onSave, onQuic
 
 /** Seller-scoped design scene. No source, network, persistence or production commerce calls. */
 export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', active = true, favorites, following, cartCount, onBack, onProduct,
-  onToggleFavorite, onToggleFollow, onCart, onMessage, onExitHome, onAddToCart, selectionFor, onNewArrivals}: Props) {
+  onToggleFavorite, onToggleFollow, onCart, onMessage, onExitHome, onAddToCart, selectionFor}: Props) {
  const {styles:s,colors}=useTheme();
   const insets = useSafeAreaInsets();
   const {fontScale} = useWindowDimensions();
   const calendarStripHeight = CALENDAR_STRIP_HEIGHT + Math.ceil(Math.max(0, fontScale - 1) * 42);
   const dockBottom = Math.max(insets.bottom, 8) + 6;
-  const standaloneArrivals=initialPane==='arrivals';
-  const dockClearance = standaloneArrivals?Math.max(insets.bottom,12)+8:DOCK_HEIGHT + dockBottom + 8;
+  const dockClearance = DOCK_HEIGHT + dockBottom + 8;
   const [anchor] = useState(() => new Date());
   const items = useMemo(() => buildStoreItems(selectPreviewStoreProducts(sellerId), sellerId, anchor), [sellerId, anchor]);
   const seller = items[0]?.product.sellerName ?? 'Shop';
@@ -211,7 +210,6 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
     flushCategoryTap();
   };
   const choosePane = (value: Pane) => {
-    if(value==='arrivals'&&!standaloneArrivals&&onNewArrivals){onNewArrivals(sellerId);return;}
     if (activePane.current === value) {setNotice(''); return;}
     if (activePane.current === 'categories') releaseCategoryTarget(positions.current.categories, true);
     activePane.current = value;
@@ -256,7 +254,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
     updateChrome(0);
   };
   const chooseSort = (value: StoreSort) => {setSort(value); resetCatalog();};
-  const chooseFilter = (value: StoreFilter) => {if(value==='new'&&onNewArrivals&&!standaloneArrivals){onNewArrivals(sellerId);return;}setCollection(''); setFilter(value); setViewState('ready'); choosePane('catalog'); resetCatalog();};
+  const chooseFilter = (value: StoreFilter) => {setCollection(''); setFilter(value); setViewState('ready'); choosePane('catalog'); resetCatalog();};
   const openCollection=(title:string)=>{setCollection(title);setFilter('all');setViewState('ready');choosePane('catalog');resetCatalog();};
   const search = (value: string) => {
     const trimmed = value.trim().slice(0, 120);
@@ -317,9 +315,8 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
     {name: 'flag', label: 'Report', action: () => setUtility('report')},
     {name:'layers',label:'Preview states',action:()=>setUtility('states')},
   ];
-  return <View style={s.screen} testID={standaloneArrivals?"preview-new-arrivals-screen":"preview-storefront-screen"}>
-    <View pointerEvents="none" testID="preview-store-safe-area" style={{height:insets.top,backgroundColor:standaloneArrivals?s.arrivalsHeader.backgroundColor:s.top.backgroundColor}}/>
-    {standaloneArrivals?<View style={s.arrivalsHeader} testID="preview-new-arrivals-page"><ShopIcon name="chevron-left" label="Back" onPress={closeOrBack} testID="preview-new-arrivals-back"/><View style={s.flex}><Text style={s.arrivalsHeading}>New arrivals</Text><Text numberOfLines={1} style={s.meta}>{seller}</Text></View><ShopIcon name="shopping-cart" label="Open cart" onPress={onCart}/></View>:<>
+  return <View style={s.screen} testID="preview-storefront-screen">
+    <View pointerEvents="none" testID="preview-store-safe-area" style={{height:insets.top,backgroundColor:s.top.backgroundColor}}/>
     <View style={s.top} testID="preview-store-header" accessibilityElementsHidden={blocked} importantForAccessibility={blocked?'no-hide-descendants':'auto'}>
       <ShopIcon name="chevron-left" label="Back" onPress={closeOrBack} testID="preview-store-back"/>
       {showCompact ? <ShopMark compact name={seller}/> : null}
@@ -347,7 +344,6 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
           <View key={label} style={s.trustLabel}><Feather name={i === 0 ? 'shield' : i === 1 ? 'shopping-bag' : i === 2 ? 'star' : 'truck'} size={11} color={i === 0 ? colors.gold : colors.accent}/><Text style={s.trustText}>{label}</Text></View>)}
       </ScrollView>
     </Animated.View> : null}
-    </>}
     {(pane === 'catalog' || pane === 'categories') ? <View style={s.innerTabs} testID="preview-store-inner-tabs">
       {([{key: 'catalog', label: 'Products'}, {key: 'categories', label: 'Categories'}] as const).map(tab =>
         <Pressable key={tab.key} accessibilityRole="tab" accessibilityState={{selected: pane === tab.key}} testID={'preview-store-tab-' + tab.key}
@@ -451,7 +447,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
       {viewState==='ready' && (pane === 'catalog' || pane === 'categories') && showCompact ? <Pressable accessibilityRole="button" accessibilityLabel="Open preview cart" testID="preview-store-floating-cart"
         onPress={onCart} style={[s.floatingCart, {bottom: dockClearance}]}><Feather name="shopping-cart" color="#fff" size={19}/>{cartCount ? <Text style={s.cartCount}>{Math.min(cartCount, 99)}</Text> : null}</Pressable> : null}
     </View>
-    {!standaloneArrivals&&<View pointerEvents="box-none" style={[s.dock, {bottom: dockBottom}]} accessibilityElementsHidden={blocked}
+    <View pointerEvents="box-none" style={[s.dock, {bottom: dockBottom}]} accessibilityElementsHidden={blocked}
       importantForAccessibility={blocked ? 'no-hide-descendants' : 'auto'}>
       <Pressable accessibilityRole="tab" accessibilityLabel="Shop home" accessibilityState={{selected: pane === 'home'}}
         testID="preview-store-dock-home" onPress={() => choosePane('home')}
@@ -476,7 +472,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
           </React.Fragment>;
         })}
       </View>
-    </View>}
+    </View>
     {menu ? <View style={s.overlay} accessibilityViewIsModal testID="preview-store-menu-sheet">
       <Pressable accessibilityRole="button" accessibilityLabel="Close shop menu" onPress={() => setMenu(false)} style={s.scrim}/>
       <View style={[s.sheet, {paddingBottom: Math.max(insets.bottom, 12)}]}>
@@ -495,11 +491,46 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
   </View>;
 }
 
+/** Marketplace-wide calendar using only the existing Home sample catalog. */
+export function PreviewHomeArrivalsScreen({favorites,onBack,onProduct,onToggleFavorite,onCart,onAddToCart,selectionFor,active=true}:Pick<Props,'favorites'|'onBack'|'onProduct'|'onToggleFavorite'|'onCart'|'onAddToCart'|'selectionFor'|'active'>){
+ const {styles:s}=useTheme();
+ const insets=useSafeAreaInsets();
+ const {fontScale}=useWindowDimensions();
+ const [anchor]=useState(()=>new Date());
+ const days=useMemo(()=>storeDays(anchor),[anchor]);
+ const [selectedDay,setSelectedDay]=useState(days[0]);
+ const [quickId,setQuickId]=useState<string|null>(null);
+ const items=useMemo(()=>[...new Set(PREVIEW_PRODUCTS.map(p=>p.sellerId))].flatMap(sellerId=>buildStoreItems(PREVIEW_PRODUCTS,sellerId,anchor)).filter(item=>item.product.isNew),[anchor]);
+ const dayProducts=useMemo(()=>arrivalsOn(items,selectedDay),[items,selectedDay]);
+ const quickProduct=items.find(item=>item.product.id===quickId)?.product;
+ const selectDay=(day:string)=>setSelectedDay(previous=>selectArrivalDay(previous,day,days));
+ const back=useCallback(()=>{if(quickId){setQuickId(null);return true;}return false;},[quickId]);
+ usePreviewOverlayBack(back);
+ const calendarStripHeight=CALENDAR_STRIP_HEIGHT+Math.ceil(Math.max(0,fontScale-1)*42);
+ return <View testID="preview-home-arrivals-screen" style={s.screen}>
+  <View pointerEvents="none" testID="preview-home-arrivals-safe-area" style={{height:insets.top,backgroundColor:s.homeArrivalsHeader.backgroundColor}}/>
+  <View style={s.homeArrivalsHeader}><ShopIcon name="chevron-left" label="Back" testID="preview-home-arrivals-back" onPress={()=>{if(!back())onBack();}}/><Text accessibilityRole="header" style={s.homeArrivalsTitle}>New arrivals</Text><ShopIcon name="shopping-cart" label="Open cart" onPress={onCart}/></View>
+  <View style={s.body}>
+   <View style={s.calendar}>
+    <Text style={s.calendarTitle}>New arrivals calendar</Text>
+    <ScrollView horizontal style={[s.calendarStrip,{height:calendarStripHeight}]} testID="preview-home-arrival-calendar" showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" alwaysBounceHorizontal={false} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} contentContainerStyle={s.days}>
+     {days.map(day=><Pressable key={day} testID={'preview-home-arrival-date-'+day} accessibilityRole="button" accessibilityLabel={dayLabel(day)} accessibilityState={{selected:selectedDay===day}} onPress={()=>selectDay(day)} style={[s.day,selectedDay===day&&s.dayActive]}><Text style={[s.daySmall,selectedDay===day&&s.selectedText]}>{arrivalsOn(items,day).length?arrivalsOn(items,day).length+' new':'—'}</Text><Text style={[s.dayText,selectedDay===day&&s.selectedText]}>{dayLabel(day)}</Text></Pressable>)}
+    </ScrollView>
+   </View>
+   <ScrollView key={'home-arrivals-'+selectedDay} testID="preview-home-arrivals-grid" style={s.flex} showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} alwaysBounceVertical={false} overScrollMode="never" removeClippedSubviews={false} contentContainerStyle={[s.catalogContent,{paddingBottom:Math.max(insets.bottom,12)+8}]}>
+    <Text style={s.arrivalDate}>{dayLabel(selectedDay)}</Text>
+    {dayProducts.length?<ProductGrid items={dayProducts} arrivals favorites={favorites} onOpen={onProduct} onSave={onToggleFavorite} onQuick={setQuickId}/>:<PreviewEmpty title="No new finds on this date" message="Choose another day to explore new sample products." actionLabel="See latest arrivals" onAction={()=>selectDay(days.find(day=>arrivalsOn(items,day).length>0)??days[0])}/>}
+   </ScrollView>
+  </View>
+  {quickId&&quickProduct&&active?<PreviewStoreQuickOptions key={quickId} product={quickProduct} initial={selectionFor?.(quickId)} bottom={insets.bottom} onClose={()=>setQuickId(null)} onAdd={selection=>{onAddToCart(quickId,selection);setQuickId(null);}}/>:null}
+ </View>;
+}
+
 const useTheme=()=>useCommerceTheme(s,colors);
 const s = StyleSheet.create({
   screen: {flex: 1, backgroundColor: colors.background}, flex: {flex: 1, minWidth: 0},
-  arrivalsHeader:{height:TOP_HEIGHT,flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:3,backgroundColor:'#FFFFFF'},
-  arrivalsHeading:{fontSize:15,fontWeight:'500',color:colors.ink},
+  homeArrivalsHeader:{height:TOP_HEIGHT,flexDirection:'row',alignItems:'center',paddingHorizontal:3,backgroundColor:colors.surface},
+  homeArrivalsTitle:{flex:1,textAlign:'center',fontSize:15,fontWeight:'500',color:colors.ink},
   top: {height: TOP_HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 3, gap: 3, backgroundColor: '#FFF8FC'},
   iconButton: {width: 36, minHeight: 40, alignItems: 'center', justifyContent: 'center'},
   search: {flex: 1, minWidth: 0, height: 32, borderRadius: 18, backgroundColor: colors.soft, flexDirection: 'row', alignItems: 'center', paddingLeft: 11},
