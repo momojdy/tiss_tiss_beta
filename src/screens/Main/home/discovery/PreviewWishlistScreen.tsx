@@ -35,11 +35,11 @@ export function WishRecognitionIcons({received,granted,showReceived=true,showGra
  const {styles:s,colors}=useTheme();
  return <View style={s.recognition} testID="preview-wish-recognition">
   {([{kind:'received',value:received,show:showReceived,color:colors.accent,label:'Wishes came true'},{kind:'granted',value:granted,show:showGranted,color:'#A47B2B',label:'Wishes granted'}] as const).filter(item=>item.show).map(item=>
-   <Pressable key={item.kind} testID={'preview-wish-'+item.kind+'-count'} accessibilityRole="button" accessibilityLabel={item.label+': '+item.value} accessibilityHint="Open gift activity" onPress={()=>onExplain(item.kind)} style={[s.recognitionItem,bubble&&{width:36,height:36,minHeight:36,borderRadius:18,paddingHorizontal:0,flexDirection:'column',justifyContent:'center',gap:0,backgroundColor:colors.surface,borderColor:item.color,borderWidth:0.65,shadowColor:item.color,shadowOpacity:0.12,shadowOffset:{width:0,height:2},shadowRadius:4,elevation:2}]} hitSlop={bubble?3:0}>
-    <Svg width={bubble?17:20} height={bubble?17:20} viewBox="0 0 24 24" stroke={item.color} strokeWidth={1.35} fill="none" strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+   <Pressable key={item.kind} testID={'preview-wish-'+item.kind+'-count'} accessibilityRole="button" accessibilityLabel={item.label+': '+item.value} accessibilityHint="Open gift activity" onPress={()=>onExplain(item.kind)} style={[s.recognitionItem,bubble&&{minHeight:22,paddingHorizontal:0,flexDirection:'row',justifyContent:'center',gap:2,backgroundColor:'transparent'}]} hitSlop={bubble?8:0}>
+    <Svg width={bubble?15:20} height={bubble?15:20} viewBox="0 0 24 24" stroke={item.color} strokeWidth={1.35} fill="none" strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
      <Path d="M3 11h12v4H3zM4 15v7h10v-7M9 11v11M9 11C1 11 3 4 6 7l3 4c8 0 6-7 3-4l-3 4"/>
      {item.kind==='received'?<Path d="M19 2v10m-3-3 3 3 3-3"/>:<Path d="M19 12V2m-3 3 3-3 3 3"/>}
-    </Svg><Text numberOfLines={1} adjustsFontSizeToFit={bubble} minimumFontScale={0.65} style={[s.recognitionNumber,{color:item.color},bubble&&{fontSize:10,lineHeight:12,maxWidth:30}]}>{item.value.toLocaleString()}</Text>
+    </Svg><Text numberOfLines={1} adjustsFontSizeToFit={bubble} minimumFontScale={0.65} style={[s.recognitionNumber,{color:item.color},bubble&&{fontSize:9,lineHeight:12,maxWidth:24}]}>{item.value.toLocaleString()}</Text>
    </Pressable>)}
  </View>;
 }

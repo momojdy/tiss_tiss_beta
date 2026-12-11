@@ -733,3 +733,7 @@ Profile gift arrows now enter the shared local Gift activity screen with Receive
 ### 2026-12-11 — WTX-TB-004D animated avatar gift bubbles
 
 Founder screenshot IMG_9236: replace the private profile's inline recognition row with two small round icon/count bubbles anchored above and at the upper-right side of its existing portrait. A slow opposing 3.4-second vertical drift uses the native animation driver and stops on hidden/collapsed routes, open overlays or reduced-motion mode. The original thin pink received and gold granted gift-arrow artwork, counts, independent filtered Gift activity destinations and shared reciprocal discovery policy remain unchanged. Existing inline recognition elsewhere (including social profile), Me, backend and deployment are untouched. Native visual acceptance pending.
+
+### 2026-12-11 — WTX-TB-004E minimal floating gift icons
+
+Private avatar recognition now uses 15-point thin gift icons with small 9-point counts, no visible background, circle, border or shadow. Existing gentle opposite drift, reduced-motion handling and filtered Gift Activity navigation remain; invisible touch padding is retained. Other recognition placements and Me remain unchanged. No backend or deployment changes. Native visual verification pending.
