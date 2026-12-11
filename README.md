@@ -1134,3 +1134,6 @@ The storefront New dock and New Arrivals collection/filter, plus the product-det
 
 ### 2026-12-11 — Correction: homepage New Arrivals only
 Supersedes the prior seller-route entry. Shop New stays in its original local calendar pane and the PDP New recommendation tab filters in place. Home's New Arrivals tab opens a separate marketplace calendar in internal design preview; this uses the existing base sample catalog's new products and existing per-seller simulated release dates, not storefront-only editions or production data. Date counts, two-column layout, quick add, empty states and back navigation are retained. The live channel retains its existing backend/publication contract; no live calendar dates are invented. The confirmed shop safe-area fill and calendar accent underline fixes remain. Native acceptance pending. No deployment or database changes.
+
+### 2026-12-11 — Homepage New Arrivals quick menu
+Added the shared ascending three-dot design beside the cart on the standalone Home arrivals header, with the existing Wantiss preview quick menu, theme colors and back handling. Home, Saved and sample seller chat route through the existing preview controller; other account actions remain design-only. Shop New and product recommendation tabs are untouched. No deployment.

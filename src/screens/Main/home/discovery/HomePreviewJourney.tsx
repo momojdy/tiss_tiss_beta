@@ -61,7 +61,7 @@ function Scene({ route, active, model, cartHost }: { route: PreviewRoute; active
         voucherChoice={model.voucherChoice} onVoucherChoice={model.setVoucherChoice} initialFocus={route.initialFocus} actions={{...actions,onShopImpression:model.openShopImpression}} active={active} />;
       break;
     }
-    case 'homeArrivals': content=<PreviewHomeArrivalsScreen active={active} favorites={model.favorites} onBack={model.pop} onProduct={model.openProduct} onToggleFavorite={model.toggleFavorite} onCart={model.openCart} onAddToCart={model.add} selectionFor={model.selectionFor}/>;break;
+    case 'homeArrivals': content=<PreviewHomeArrivalsScreen onHome={model.close} onSaved={model.openSavedProducts} onSeller={model.openShopChat} session={model.chatSession} active={active} favorites={model.favorites} onBack={model.pop} onProduct={model.openProduct} onToggleFavorite={model.toggleFavorite} onCart={model.openCart} onAddToCart={model.add} selectionFor={model.selectionFor}/>;break;
     case 'search': content = route.fromCart ? <PreviewCartSearchScreen history={model.history} onSearch={model.searchResults} onBack={model.pop}/> : <PreviewSearchScreen initialQuery={route.query} history={model.history} onSearch={model.searchResults} onBack={model.pop} />; break;
     case 'catalog': content = route.sellerId ? <PreviewStorefrontScreen sellerId={route.sellerId} initialPane={route.shopPane} active={active} favorites={model.favorites}
       following={model.followedSellerIds.includes(route.sellerId)} onToggleFollow={() => model.toggleFollow(route.sellerId!)}

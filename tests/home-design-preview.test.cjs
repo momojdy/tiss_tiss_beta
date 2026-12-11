@@ -3465,3 +3465,12 @@ test('only Home New Arrivals opens the standalone marketplace calendar',()=>{
  assert.ok(store.includes('height:insets.top,backgroundColor:s.homeArrivalsHeader.backgroundColor'));
  assert.ok(store.includes('PREVIEW_PRODUCTS,sellerId,anchor'));
 });
+
+test('homepage arrivals header provides the shared three-dot quick menu next to cart',()=>{
+ const store=fs.readFileSync(path.join(directory,'PreviewStorefrontScreen.tsx'),'utf8');
+ const page=store.slice(store.indexOf('export function PreviewHomeArrivalsScreen'));
+ assert.match(page,/label="Open cart" onPress=\{onCart\}\/><Pressable testID="preview-home-arrivals-more"/);
+ assert.ok(page.includes('QUICK_MENU_DOT_SIZES.map'));
+ assert.ok(page.includes('<PreviewChatQuickMenu page={menu} dark={dark}'));
+ assert.ok(page.includes('if(menu){setMenu(null);return true;}'));
+});

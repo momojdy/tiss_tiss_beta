@@ -1,3 +1,6 @@
+import {QUICK_MENU_DOT_SIZES} from '../../../../shared/quickMenu/FloatingQuickMenuButton';
+import {PreviewChatQuickMenu,type ChatQuickMenuPage} from './PreviewChatQuickMenu';
+import type {PreviewChatSession} from './previewSellerChatModel';
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions,
@@ -492,8 +495,9 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
 }
 
 /** Marketplace-wide calendar using only the existing Home sample catalog. */
-export function PreviewHomeArrivalsScreen({favorites,onBack,onProduct,onToggleFavorite,onCart,onAddToCart,selectionFor,active=true}:Pick<Props,'favorites'|'onBack'|'onProduct'|'onToggleFavorite'|'onCart'|'onAddToCart'|'selectionFor'|'active'>){
- const {styles:s}=useTheme();
+export function PreviewHomeArrivalsScreen({favorites,onBack,onProduct,onToggleFavorite,onCart,onAddToCart,selectionFor,active=true,onHome,onSaved,onSeller,session}:Pick<Props,'favorites'|'onBack'|'onProduct'|'onToggleFavorite'|'onCart'|'onAddToCart'|'selectionFor'|'active'>&{onHome:()=>void;onSaved:()=>void;onSeller:(id:string)=>void;session:PreviewChatSession}){
+ const {styles:s,colors,dark}=useTheme();
+ const [menu,setMenu]=useState<ChatQuickMenuPage|null>(null);
  const insets=useSafeAreaInsets();
  const {fontScale}=useWindowDimensions();
  const [anchor]=useState(()=>new Date());
@@ -504,12 +508,12 @@ export function PreviewHomeArrivalsScreen({favorites,onBack,onProduct,onToggleFa
  const dayProducts=useMemo(()=>arrivalsOn(items,selectedDay),[items,selectedDay]);
  const quickProduct=items.find(item=>item.product.id===quickId)?.product;
  const selectDay=(day:string)=>setSelectedDay(previous=>selectArrivalDay(previous,day,days));
- const back=useCallback(()=>{if(quickId){setQuickId(null);return true;}return false;},[quickId]);
+ const back=useCallback(()=>{if(menu){setMenu(null);return true;}if(quickId){setQuickId(null);return true;}return false;},[quickId,menu]);
  usePreviewOverlayBack(back);
  const calendarStripHeight=CALENDAR_STRIP_HEIGHT+Math.ceil(Math.max(0,fontScale-1)*42);
  return <View testID="preview-home-arrivals-screen" style={s.screen}>
   <View pointerEvents="none" testID="preview-home-arrivals-safe-area" style={{height:insets.top,backgroundColor:s.homeArrivalsHeader.backgroundColor}}/>
-  <View style={s.homeArrivalsHeader}><ShopIcon name="chevron-left" label="Back" testID="preview-home-arrivals-back" onPress={()=>{if(!back())onBack();}}/><Text accessibilityRole="header" style={s.homeArrivalsTitle}>New arrivals</Text><ShopIcon name="shopping-cart" label="Open cart" onPress={onCart}/></View>
+  <View style={s.homeArrivalsHeader}><ShopIcon name="chevron-left" label="Back" testID="preview-home-arrivals-back" onPress={()=>{if(!back())onBack();}}/><Text accessibilityRole="header" style={s.homeArrivalsTitle}>New arrivals</Text><ShopIcon name="shopping-cart" label="Open cart" onPress={onCart}/><Pressable testID="preview-home-arrivals-more" accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu" onPress={()=>setMenu('menu')} style={s.homeArrivalsMore}>{QUICK_MENU_DOT_SIZES.map(size=><View key={size} pointerEvents="none" style={{width:size,height:size,borderRadius:size/2,backgroundColor:colors.ink}}/>)}</Pressable></View>
   <View style={s.body}>
    <View style={s.calendar}>
     <Text style={s.calendarTitle}>New arrivals calendar</Text>
@@ -522,6 +526,7 @@ export function PreviewHomeArrivalsScreen({favorites,onBack,onProduct,onToggleFa
     {dayProducts.length?<ProductGrid items={dayProducts} arrivals favorites={favorites} onOpen={onProduct} onSave={onToggleFavorite} onQuick={setQuickId}/>:<PreviewEmpty title="No new finds on this date" message="Choose another day to explore new sample products." actionLabel="See latest arrivals" onAction={()=>selectDay(days.find(day=>arrivalsOn(items,day).length>0)??days[0])}/>}
    </ScrollView>
   </View>
+  {menu&&active?<PreviewChatQuickMenu page={menu} dark={dark} session={session} sellerId={items[0]?.product.sellerId} reducedMotion={false} testID="preview-home-arrivals-quick-menu" onClose={()=>setMenu(null)} onBack={()=>setMenu('menu')} onSeller={id=>{setMenu(null);onSeller(id);}} onAction={action=>{if(action==='home'){setMenu(null);onHome();}else if(action==='saved'){setMenu(null);onSaved();}else setMenu(action);}}/>:null}
   {quickId&&quickProduct&&active?<PreviewStoreQuickOptions key={quickId} product={quickProduct} initial={selectionFor?.(quickId)} bottom={insets.bottom} onClose={()=>setQuickId(null)} onAdd={selection=>{onAddToCart(quickId,selection);setQuickId(null);}}/>:null}
  </View>;
 }
@@ -530,6 +535,7 @@ const useTheme=()=>useCommerceTheme(s,colors);
 const s = StyleSheet.create({
   screen: {flex: 1, backgroundColor: colors.background}, flex: {flex: 1, minWidth: 0},
   homeArrivalsHeader:{height:TOP_HEIGHT,flexDirection:'row',alignItems:'center',paddingHorizontal:3,backgroundColor:colors.surface},
+  homeArrivalsMore:{width:42,height:36,borderRadius:18,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3},
   homeArrivalsTitle:{flex:1,textAlign:'center',fontSize:15,fontWeight:'500',color:colors.ink},
   top: {height: TOP_HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 3, gap: 3, backgroundColor: '#FFF8FC'},
   iconButton: {width: 36, minHeight: 40, alignItems: 'center', justifyContent: 'center'},
