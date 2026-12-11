@@ -1122,3 +1122,6 @@ Live Main messages use a role-based chat palette: canvas #17131B, header/compose
 
 ### 2026-12-11 — Compact Messages and Notifications header
 Founder requested removal of My Activity. The hub now has one 100dp header with back, Messages and Notifications tabs, unread counts, and the three existing Contacts / Search / Message actions on the Messages tab. Notifications retains its original tab-specific behavior (message actions hidden). Existing conversation and subpage header navigation is unchanged. Active tab underline, manual Main theme, and accessibility labels remain. Also widened the inferred conversation style return type to resolve the previous TypeScript literal-color mismatch. No deployment or backend changes.
+
+### 2026-12-11 — Main messaging thin-stroke icons
+The compact Messages/Notifications header and its standalone messaging subheaders use the same 1.25 stroke SVG outlines for back, contact card, search and plus. Notification bell outlines use the same stroke. Existing sizes, button hit areas, colors, tab layout and callbacks are unchanged. This is a visual-only correction; no feature preferences, backend, or deployment changes.

@@ -2,8 +2,7 @@ import {useCommerceTheme} from '../../shared/appearance/commerceStyles';
 import {useFeaturePalette} from '../../shared/featurePalette/useFeaturePalette';
 import React, { useState, useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Icon } from '../../features/Goodies/components/Icon';
+import {MessageHeaderIcon} from '../../shared/messaging/MessageHeaderIcon';
 import MessagesScreen from './mainMessagesScreen';
 import NotificationsScreen from './mainNotificationsScreen';
 import type {QuickMenuAction,QuickMenuInbox} from '../../shared/quickMenu/menuContract';
@@ -34,7 +33,7 @@ export default function MessageHubScreen({ initialTab = 'messages', onBack, onMe
   const receiveActions = useCallback((next:{contacts:()=>void;search:()=>void;menu:()=>void})=>setActions(next),[]);
   return <View style={s.root}>
     {!(tab==='messages'&&detailOpen)&&<View style={s.header} testID="activity-compact-header">
-      <Pressable onPress={onBack} hitSlop={6} style={s.back} accessibilityRole="button" accessibilityLabel="Back"><Icon name="chevL" size={20} color={colors.ink}/></Pressable>
+      <Pressable onPress={onBack} hitSlop={6} style={s.back} accessibilityRole="button" accessibilityLabel="Back"><MessageHeaderIcon name="back" size={20} color={colors.ink}/></Pressable>
       <View style={s.tabs} accessibilityRole="tablist">
         <Pressable testID="activity-messages-tab" accessibilityRole="tab" accessibilityLabel={'Messages'+(unreadMessages>0?', '+unreadMessages+' unread':'')} accessibilityState={{selected:tab==='messages'}} onPress={()=>setTab('messages')} style={[s.tab,tab==='messages'&&[s.selected,active?{borderBottomColor:active}:null]]}>
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[s.tabText,tab==='messages'&&s.selectedText,{color:tab==='messages'?(active??MAGENTA):(inactive??'#827783')}]}>Messages</Text>
@@ -46,9 +45,9 @@ export default function MessageHubScreen({ initialTab = 'messages', onBack, onMe
         </Pressable>
       </View>
       {tab==='messages'&&<View style={s.actions}>
-        <Pressable testID="activity-contacts" accessibilityRole="button" accessibilityLabel="Contacts" disabled={!actions} onPress={actions?.contacts} style={s.action}><MaterialCommunityIcons name="card-account-details-outline" size={22} color={colors.ink}/></Pressable>
-        <Pressable testID="activity-search" accessibilityRole="button" accessibilityLabel="Search conversations" disabled={!actions} onPress={actions?.search} style={s.action}><MaterialCommunityIcons name="magnify" size={23} color={colors.ink}/></Pressable>
-        <Pressable testID="activity-actions" accessibilityRole="button" accessibilityLabel="Message actions" disabled={!actions} onPress={actions?.menu} style={s.action}><MaterialCommunityIcons name="plus" size={24} color={colors.ink}/></Pressable>
+        <Pressable testID="activity-contacts" accessibilityRole="button" accessibilityLabel="Contacts" disabled={!actions} onPress={actions?.contacts} style={s.action}><MessageHeaderIcon name="contacts" size={22} color={colors.ink}/></Pressable>
+        <Pressable testID="activity-search" accessibilityRole="button" accessibilityLabel="Search conversations" disabled={!actions} onPress={actions?.search} style={s.action}><MessageHeaderIcon name="search" size={23} color={colors.ink}/></Pressable>
+        <Pressable testID="activity-actions" accessibilityRole="button" accessibilityLabel="Message actions" disabled={!actions} onPress={actions?.menu} style={s.action}><MessageHeaderIcon name="plus" size={24} color={colors.ink}/></Pressable>
       </View>}
     </View>}
     <View style={s.content}>

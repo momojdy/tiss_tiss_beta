@@ -1,5 +1,5 @@
 import {useCommerceTheme} from '../../shared/appearance/commerceStyles';
-import { Icon } from '../../features/Goodies/components/Icon';
+import {MessageHeaderIcon} from '../../shared/messaging/MessageHeaderIcon';
 import {CUSTOMER_NOTIFICATION_FILTER} from '../../features/Goodies/notifications';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -98,7 +98,7 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
   };
   return <View style={s.root}>
     {!embedded && <View style={s.header}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} hitSlop={12} style={s.back}><Icon name="chevL" size={20} color={MAGENTA} /></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} hitSlop={12} style={s.back}><MessageHeaderIcon name="back" size={20} color={MAGENTA} /></Pressable>
       <View style={{ flex: 1, height: 38, justifyContent: "center" }}><Text style={s.title}>Notifications</Text></View>
       {unread > 0 && <Pressable onPress={markAll} style={s.markAllButton} hitSlop={8}><Text style={s.markAll}>Read all</Text></Pressable>}
     </View>}
@@ -106,9 +106,9 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
     {loading ? <View style={s.center}><ActivityIndicator color={MAGENTA}/><Text style={s.emptyText}>Loading your notifications…</Text></View> :
       error ? <View style={s.center}><MaterialCommunityIcons name="alert-circle-outline" size={32} color={MAGENTA}/><Text style={s.emptyText}>{error}</Text><Pressable onPress={() => { setLoading(true); void load(); }} style={s.retry}><Text style={s.retryText}>Try again</Text></Pressable></View> :
       <ScrollView contentContainerStyle={s.list}>
-        {items.length === 0 ? <View style={s.center}><View style={s.emptyIcon}><MaterialCommunityIcons name="bell-outline" size={30} color={MAGENTA}/></View><Text style={s.emptyTitle}>Nothing new yet</Text><Text style={s.emptyText}>Updates from your Wantiss features will appear here.</Text></View> :
+        {items.length === 0 ? <View style={s.center}><View style={s.emptyIcon}><MessageHeaderIcon name="bell" size={30} color={MAGENTA}/></View><Text style={s.emptyTitle}>Nothing new yet</Text><Text style={s.emptyText}>Updates from your Wantiss features will appear here.</Text></View> :
           items.map(n => <Pressable key={n.id} onPress={() => void markRead(n)} style={[s.card, !n.read && s.unreadCard]}>
-            <View style={[s.featureIcon, { backgroundColor: featureColor(n.feature_name, 'notificationIndicator') + '1B' }]}><MaterialCommunityIcons name="bell-outline" size={21} color={featureColor(n.feature_name, 'notificationIndicator')}/></View>
+            <View style={[s.featureIcon, { backgroundColor: featureColor(n.feature_name, 'notificationIndicator') + '1B' }]}><MessageHeaderIcon name="bell" size={21} color={featureColor(n.feature_name, 'notificationIndicator')}/></View>
             <View style={{ flex: 1 }}><View style={s.cardTitleRow}><Text style={s.cardTitle}>{n.title || 'Wantiss update'}</Text>{!n.read && <UnreadDot style={s.unreadDot} color={featureColor(n.feature_name, 'unreadNotificationDot')} label="Unread"/>}</View>
               {!!n.body && <Text style={s.body}>{n.body}</Text>}
               <Text style={s.meta}>{(n.feature_name || 'Wantiss').replace(/^./, c => c.toUpperCase())} · {new Date(n.created_at).toLocaleString()}</Text>

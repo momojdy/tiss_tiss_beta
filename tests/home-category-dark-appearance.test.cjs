@@ -83,3 +83,14 @@ test('activity hub combines tabs and actions into one header without losing navi
  assert.ok(hub.includes('onPress={onBack}'));
  assert.ok(hub.includes('useMessageTheme()'));
 });
+
+test('Main message headers use consistent thin SVG outlines without changing action callbacks',()=>{
+ const icon=read('src/shared/messaging/MessageHeaderIcon.tsx');
+ assert.match(icon,/strokeWidth=\{1\.25\}/);
+ assert.match(icon,/fill="none"/);
+ const hub=read('src/screens/Main/mainMessageHubScreen.tsx');
+ const messages=read('src/screens/Main/mainMessagesScreen.tsx');
+ for(const name of ['back','contacts','search','plus'])for(const source of [hub,messages])assert.ok(source.includes('<MessageHeaderIcon name="'+name+'"'),name);
+ assert.doesNotMatch(hub,/MaterialCommunityIcons/);
+ assert.ok(read('src/screens/Main/mainNotificationsScreen.tsx').includes('<MessageHeaderIcon name="bell"'));
+});
