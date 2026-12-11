@@ -1215,3 +1215,7 @@ Restored the pre-005E ribbon/orbit card composition and tier-name placement, wit
 ### 2026-12-11 — WTX-TB-005G compact membership cards
 
 Reduced hero-card vertical padding from 14 to 11, section gaps from 11 to 8 and the emblem from 104 to 94. The original composition, typography, width, material colors, tier scroll indicator and navigation remain unchanged. Source-only refinement; native visual verification pending.
+
+### 2026-12-11 — WTX-TB-005G/H compact cards and Basic tier
+
+Membership cards retain the original composition with vertical padding 11, section gap 8 and emblem size 94. Added purple Basic before Bronze in the seven-tier native pager and catalog, with a purple scroll thumb in both themes. Basic starts at 0 sample points, Bronze uses a provisional 100-point threshold, and Basic has no paid-tier benefit fixtures assigned pending business approval. Existing Silver preview (469 points), other tier thresholds and benefits remain unchanged. No backend or deployment. Native visual acceptance and full regression execution pending.
