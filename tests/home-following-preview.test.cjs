@@ -418,7 +418,7 @@ test('WTX-TB-005C all six tiers are visible and native pager tracks selected tie
  assert.ok(ui.includes('onMomentumScrollEnd'));
  assert.ok(ui.includes('onScroll={syncPager}'));
  assert.ok(ui.includes('tierIndex(value)*pagerWidth'));
- assert.ok(ui.includes("onSelect={which==='overview'?selectTier:setCatalogTier}"));
+ assert.ok(ui.includes('tier={tier} onSelect={selectTier}'));assert.ok(ui.includes('tier={catalogTier} onSelect={setCatalogTier}'));
  assert.doesNotMatch(ui,/PanResponder/);
 });
 
@@ -433,4 +433,15 @@ test('WTX-TB-005D membership overview renders for every selected tier without un
  const {MembershipPreview}=compile('MembershipPreview.tsx',name=>{assert.ok(Object.hasOwn(modules,name),'Unexpected import '+name);return modules[name];});
  const c={bg:'#fff',surface:'#fff',raised:'#eee',ink:'#222',muted:'#666',line:'#ddd',pink:'#fce4f1',accent:'#bf008e'};
  for(const tier of model.TIERS){selected=tier.id;stateIndex=0;assert.doesNotThrow(()=>MembershipPreview({c,dark:false,active:true,reduce:false,back:()=>{},registerBack:()=>()=>{},membershipVisibility:'Private',setMembershipVisibility:()=>{}}),tier.name);}
+});
+
+
+test('WTX-TB-005E metallic material passes and tier index below card',()=>{
+ const ui=fs.readFileSync(path.join(root,'src/screens/Main/profilePreview/membership/MembershipPreview.tsx'),'utf8');
+ assert.ok(ui.includes("silver:{light:['#BCC0C4','#F5F6F7','#A8ADB1'],night:['#44484C','#777C80','#373B3F']"));
+ assert.ok(ui.includes("const ink=dark?theme.nightInk:theme.lightInk"));
+ assert.ok(ui.includes("TIERS.map(t=>renderHero(t.id))}</ScrollView></View><TierRail tier={tier}"));
+ assert.ok(ui.includes('tier={catalogTier} onSelect={setCatalogTier}'));
+ assert.ok(ui.includes('selectedTierBelowCurrent?'));
+ assert.doesNotMatch(ui,/#D58BC7|#8054A0|WANTISS · MEMBERSHIP/);
 });
