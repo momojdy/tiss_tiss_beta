@@ -382,10 +382,10 @@ test('WTX-TB-005 recording membership preview, tier eligibility and protected ho
  const mod={exports:{}};new Function('module','exports',ts.transpileModule(model,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(mod,mod.exports);
  const m=mod.exports;
  assert.equal(m.CURRENT_TIER,'silver');assert.equal(m.SAMPLE_GROWTH,469);
- assert.deepEqual(m.TIERS.map(t=>t.id),['bronze','silver','gold','platinum','diamond','black']);
- assert.deepEqual(m.TIERS.map(t=>m.benefitCount(t.id)),[12,14,15,16,16,19]);
+ assert.deepEqual(m.TIERS.map(t=>t.id),['basic','bronze','silver','gold','platinum','diamond','black']);
+ assert.deepEqual(m.TIERS.map(t=>m.benefitCount(t.id)),[0,12,14,15,16,16,19]);
  assert.equal(m.progressFor('silver'),469/600);
- assert.equal(m.nextTier('bronze',-1),'bronze');assert.equal(m.nextTier('black',1),'black');
+ assert.equal(m.nextTier('basic',-1),'basic');assert.equal(m.nextTier('basic',1),'bronze');assert.equal(m.nextTier('bronze',-1),'basic');assert.equal(m.nextTier('black',1),'black');
  assert.equal(m.nextTier('silver',1),'gold');assert.equal(m.nextTier('silver',-1),'bronze');
  assert.equal(new Set(m.BENEFITS.map(b=>b.id)).size,m.BENEFITS.length);
  assert.equal(new Set(m.OFFERS.map(b=>b.id)).size,m.OFFERS.length);
@@ -409,7 +409,7 @@ test('WTX-TB-005B original Wantiss membership visual identity preserves interact
  assert.equal(gitBlob('src/screens/Main/profilePreview/ProfilePages.tsx'),'06638a08cdad13700646c018f1e31f766c26b2b5');
 });
 
-test('WTX-TB-005C all six tiers are reachable and native pager tracks selected tier',()=>{
+test('WTX-TB-005C all seven tiers are reachable and native pager tracks selected tier',()=>{
  const ui=fs.readFileSync(path.join(root,'src/screens/Main/profilePreview/membership/MembershipPreview.tsx'),'utf8');
  assert.ok(ui.includes('testID="membership-tier-selector"'));
  assert.ok(ui.includes('TIERS.map(t=><Pressable'));
@@ -444,4 +444,10 @@ test('WTX-TB-005F original card layout and material scroll indicator',()=>{
  assert.ok(ui.includes('tier={catalogTier} onSelect={setCatalogTier}'));
  assert.ok(ui.includes('selectedTierBelowCurrent?'));
  assert.ok(ui.includes('WANTISS · MEMBERSHIP'));assert.ok(ui.includes('wantiss-orbit-'));assert.ok(ui.includes('backgroundColor:dark?theme.glow:theme.tone'));assert.ok(ui.includes('left:(index*step'));assert.ok(ui.includes('accessibilityRole="adjustable"'));assert.doesNotMatch(ui,/#D58BC7|#8054A0|<TierRail tier=\{tier\}/);
+});
+
+
+test('WTX-TB-005H purple Basic tier preserves compact cards and dynamic pager',()=>{
+ const ui=fs.readFileSync(path.join(root,'src/screens/Main/profilePreview/membership/MembershipPreview.tsx'),'utf8');
+ assert.ok(ui.includes("basic:{light:['#A581D2','#E0CCF6','#936CC5']"));assert.ok(ui.includes('step=100/TIERS.length'));assert.ok(ui.includes("if(tier==='basic')return"));assert.ok(ui.includes('paddingHorizontal:14,paddingVertical:11,gap:8'));assert.ok(ui.includes('size={94}'));
 });
