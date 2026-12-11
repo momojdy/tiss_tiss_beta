@@ -325,6 +325,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     if (buyerScreen !== 'goodies' && goodiesReturnScreen !== 'home') setGoodiesReturnScreen('home');
   }, [buyerScreen,goodiesReturnScreen]);
   const [chatHelp,setChatHelp]=useState<'help'|'feedback'|null>(null);
+  const [settingsFeedback,setSettingsFeedback]=useState(false);
   const [chatPayReturn,setChatPayReturn]=useState(false);
   const inbox = useUnreadSummary();
   const unreadNotificationsCount = inbox.notifications;
@@ -574,7 +575,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'walletBankCards') return <WalletBankCardsScreen onBack={() => setBuyerScreen('walletPaymentMethods')} onAddCardPress={() => setBuyerScreen('walletAddNewCard')} />;
       if (buyerScreen === 'walletPersonalInfo') return <WalletPersonalInfoScreen onBack={() => setBuyerScreen('walletSettings')} />;
       if (buyerScreen === 'walletPaymentMethods') return <WalletPaymentMethodsScreen onBack={() => setBuyerScreen('walletSettings')} onBankCardPress={() => setBuyerScreen('walletBankCards')} />;
-      if (buyerScreen === 'universalActivity') return <UniversalActivityScreen onBack={() => { setBuyerScreen(quickMenuReturnScreen === 'messages' ? 'messages' : quickMenuReturnScreen === 'goodies' ? 'goodies' : quickMenuReturnScreen === 'konsoliss' ? 'konsoliss' : quickMenuReturnScreen === 'artsLits' ? 'artsLits' : quickMenuReturnScreen === 'habita' ? 'habita' : quickMenuReturnScreen === 'bidz' ? 'bidz' : quickMenuReturnScreen === 'services' ? 'services' : quickMenuReturnScreen === 'rideza' ? 'rideza' : 'gatherz'); setQuickMenuReturnScreen('me'); }} onNavigate={(destination) => { if (destination === 'wallet') setBuyerScreen('wallet'); else if (destination === 'gatherz') setBuyerScreen('gatherz'); else if (destination === 'business') void handleOpenBusinessSpace(); else if (destination === 'goodies') setBuyerScreen('goodies'); else if (destination === 'flyz') setBuyerScreen('flyz'); }} />;
+      if (buyerScreen === 'universalActivity') return <UniversalActivityScreen onBack={() => { setBuyerScreen(quickMenuReturnScreen === 'settings' ? 'settings' : quickMenuReturnScreen === 'messages' ? 'messages' : quickMenuReturnScreen === 'goodies' ? 'goodies' : quickMenuReturnScreen === 'konsoliss' ? 'konsoliss' : quickMenuReturnScreen === 'artsLits' ? 'artsLits' : quickMenuReturnScreen === 'habita' ? 'habita' : quickMenuReturnScreen === 'bidz' ? 'bidz' : quickMenuReturnScreen === 'services' ? 'services' : quickMenuReturnScreen === 'rideza' ? 'rideza' : 'gatherz'); setQuickMenuReturnScreen('me'); }} onNavigate={(destination) => { if (destination === 'wallet') setBuyerScreen('wallet'); else if (destination === 'gatherz') setBuyerScreen('gatherz'); else if (destination === 'business') void handleOpenBusinessSpace(); else if (destination === 'goodies') setBuyerScreen('goodies'); else if (destination === 'flyz') setBuyerScreen('flyz'); }} />;
       if (buyerScreen === 'walletRecentActivity') return <WalletRecentActivityScreen onBack={() => setBuyerScreen('wallet')} />;
       if (buyerScreen === 'walletHistory') return <WalletHistoryScreen onBack={() => setBuyerScreen('walletSettings')} />;
       if (buyerScreen === 'walletSettings') return <WalletSettingsScreen onBack={() => setBuyerScreen('wallet')} onHomePress={() => setBuyerScreen('home')} onNotificationsPress={() => setBuyerScreen('walletNotifications')} onNotificationsSettingsPress={() => setBuyerScreen('walletNotificationSettings')} onPersonalInfoPress={() => setBuyerScreen('walletPersonalInfo')} onPaymentMethodsPress={() => setBuyerScreen('walletPaymentMethods')} onHistoryPress={() => setBuyerScreen('walletHistory')} onQRPress={(token) => { setWalletQrReturnScreen('walletSettings'); setWalletQrDisplayToken(token ?? null); setQrLaunchToken(null); setQrAutoScan(false); setQrKind('wallet_receive'); setBuyerScreen('qrIdentity'); }} />
@@ -582,6 +583,16 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'walletNotifications') return <WalletNotificationsScreen onBack={() => setBuyerScreen('wallet')} onAcceptRequest={async (requestId: string) => { const { error } = await supabase.rpc('accept_money_request', { p_request_id: requestId }); if (error) Alert.alert('Could not accept request', error.message); else Alert.alert('Money request accepted', 'The request was paid from your wallet.'); }} />;
       if (buyerScreen === 'wallet') return <WalletHomeScreen onRecentActivityPress={() => setBuyerScreen('walletRecentActivity')} onBack={() => { setBuyerScreen(quickMenuReturnScreen); setQuickMenuReturnScreen('me'); }} onHomePress={() => setBuyerScreen('home')} onMePress={() => setBuyerScreen('walletSettings')} onNotificationsPress={() => setBuyerScreen('walletNotifications')} onQRPress={() => { setWalletQrReturnScreen('wallet'); setQrLaunchToken(null); setWalletQrDisplayToken(null); setQrAutoScan(true); setQrKind('wallet_receive'); setBuyerScreen('qrIdentity'); }} />;
       if (buyerScreen === 'settings') return <SettingsScreen
+        inbox={inbox}
+        onQuickMenuAction={action=>{
+          if(action==='home')setBuyerScreen('home');
+          else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('settings');setBuyerScreen(action);}
+          else if(action==='wallet'||action==='activity'){setQuickMenuReturnScreen('settings');setBuyerScreen(action==='wallet'?'wallet':'universalActivity');}
+          else if(action==='saved'){setSavedReturnScreen('settings');setBuyerScreen('saved');}
+          else if(action==='orders'){setGoodiesReturnScreen('settings');setGoodiesDiscoveryIntent(undefined);setGoodiesInitialRoute('orders');setBuyerScreen('goodies');}
+          else if(action==='help'||action==='feedback'){setChatHelp(null);setSettingsFeedback(action==='feedback');setSettingsDetail('help');setBuyerScreen('settingsDetail');}
+          else if(action==='business')void handleOpenBusinessSpace('settings');
+        }}
         onBack={() => setBuyerScreen('me')}
         onOpen={(target) => {
           if (target === 'accountSecurity') setBuyerScreen('accountSecurity');
@@ -619,7 +630,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'accountSecurity') return <AccountSecurityScreen onBack={() => setBuyerScreen('settings')} />;
       if (buyerScreen === 'addresses') return <AddressesScreen onBack={() => setBuyerScreen('settings')} />;
       if (buyerScreen === 'personalInformation') return <PersonalInformationScreen onBack={() => setBuyerScreen('settings')} />;
-      if (buyerScreen === 'settingsDetail') return <SettingsDetailScreen shopMessaging={shopMessagingScope?shopMessaging:undefined} screen={chatHelp?'help':settingsDetail} initialSubject={chatHelp==='feedback'?'Messaging feedback':chatHelp==='help'?'Messaging — ':undefined} onBack={() => {setBuyerScreen(chatHelp?'messages':'settings');setChatHelp(null);}} />;
+      if (buyerScreen === 'settingsDetail') return <SettingsDetailScreen shopMessaging={shopMessagingScope?shopMessaging:undefined} screen={chatHelp?'help':settingsDetail} initialSubject={chatHelp==='feedback'?'Messaging feedback':chatHelp==='help'?'Messaging — ':settingsFeedback?'Wantiss feedback':undefined} onBack={() => {setBuyerScreen(chatHelp?'messages':'settings');setChatHelp(null);setSettingsFeedback(false);}} />;
       // Home and Me share one scoped preview owner. Only the active body is mounted.
       const renderMe=buyerScreen==='me'?(dock:MeDockProps)=>{const MeScreen=require('./src/screens/Main/mainMeScreen').default;return <MeScreen {...dock} onQRPress={()=>{setQrLaunchToken(null);setQrAutoScan(false);setQrKind('buyer_identity');setBuyerScreen('qrIdentity');}} onWalletPress={()=>setBuyerScreen('wallet')} onSettingsPress={()=>setBuyerScreen('settings')} onBusinessSpacePress={()=>handleOpenBusinessSpace()}/>;}:undefined;
       const HomeScreen = require('./src/screens/Main/mainHomeScreen').default;

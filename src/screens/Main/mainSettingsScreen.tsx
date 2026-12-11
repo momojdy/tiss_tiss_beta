@@ -7,6 +7,10 @@ import {appearanceStore,useMainAppearance} from '../../shared/appearance/useAppe
 import {MAIN_DARK,useMainStyles} from '../../shared/appearance/mainStyles';
 import type {AppearanceMode} from '../../shared/appearance/preferences';
 
+import {QUICK_MENU_DOT_SIZES} from '../../shared/quickMenu/FloatingQuickMenuButton';
+import type {QuickMenuAction,QuickMenuInbox} from '../../shared/quickMenu/menuContract';
+import {PreviewChatQuickMenu} from './home/discovery/PreviewChatQuickMenu';
+
 const StatusBarCompat: any = StatusBar;
 
 type Props = {
@@ -14,6 +18,8 @@ type Props = {
   onOpen: (screen: 'accountSecurity' | 'personalInformation' | 'addresses' | 'language' | 'regionCurrency' | 'notifications' | 'privacy' | 'help' | 'about') => void;
   onSwitchAccount: (destination: 'vendor' | 'buyer') => void;
   onLogOut: () => void;
+  inbox?: QuickMenuInbox;
+  onQuickMenuAction: (action: Exclude<QuickMenuAction,'dark'>) => void;
 };
 
 const INK = '#1E1B3A';
@@ -25,7 +31,7 @@ const SECTIONS = [
   { title: 'PRIVACY & SUPPORT', rows: [{ label: 'Privacy & Permissions', screen: 'privacy' }, { label: 'Help Center', screen: 'help' }, { label: 'About Wantiss', screen: 'about' }] },
 ] as const;
 
-export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogOut }: Props) {
+export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogOut, inbox, onQuickMenuAction }: Props) {
   const insets = useSafeAreaInsets();
   const appearance=useMainAppearance(),styles=useMainStyles(lightStyles);
   const [appearanceOpen,setAppearanceOpen]=useState(false),[draftMode,setDraftMode]=useState<AppearanceMode>('light'),[applyAll,setApplyAll]=useState(false),[savingAppearance,setSavingAppearance]=useState(false);
@@ -33,6 +39,7 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
   const saveAppearance=async()=>{if(savingAppearance||!appearance.ready)return;setSavingAppearance(true);const ok=await appearanceStore.setMain(draftMode,applyAll);setSavingAppearance(false);if(ok)setAppearanceOpen(false);};
   const closeAppearance=()=>{if(!savingAppearance)setAppearanceOpen(false);};
   const ink=appearance.dark?MAIN_DARK.ink:INK,muted=appearance.dark?MAIN_DARK.muted:MUTED;
+  const [quickMenuOpen,setQuickMenuOpen]=useState(false);
   const [switchModalVisible, setSwitchModalVisible] = useState(false);
   const [vendorIdSuffix, setVendorIdSuffix] = useState<string | null>(null);
 
@@ -73,7 +80,9 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
           <Ionicons name="chevron-back" size={24} color={ink} />
         </Pressable>
         <Text style={styles.title}>Settings</Text>
-        <View style={styles.headerBalance} />
+        <Pressable testID="main-settings-quick-menu" accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu" onPress={()=>setQuickMenuOpen(true)} style={styles.headerBalance}>
+          {QUICK_MENU_DOT_SIZES.map(size=><View key={size} pointerEvents="none" style={{width:size,height:size,borderRadius:size/2,backgroundColor:ink}}/>)}
+        </Pressable>
       </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {SECTIONS.map((section, index) => (
@@ -103,6 +112,9 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
           </Pressable>
         </View>
       </ScrollView>
+      <Modal visible={quickMenuOpen} transparent animationType="none" statusBarTranslucent onRequestClose={()=>setQuickMenuOpen(false)}>
+        {quickMenuOpen?<PreviewChatQuickMenu page="menu" dark={appearance.dark} inbox={inbox} reducedMotion={false} testID="main-settings-quick-menu-sheet" onClose={()=>setQuickMenuOpen(false)} onAction={action=>{setQuickMenuOpen(false);if(action==='dark')openAppearance();else onQuickMenuAction(action);}}/>:null}
+      </Modal>
       <Modal visible={appearanceOpen} transparent animationType="fade" statusBarTranslucent onRequestClose={closeAppearance}>
         <Pressable style={styles.modalBackdrop} onPress={closeAppearance}>
           <Pressable style={[styles.switchModal,{marginBottom:Math.max(insets.bottom,12)}]} onPress={()=>undefined}>
@@ -166,7 +178,7 @@ const lightStyles = StyleSheet.create({
   header: { minHeight: 58, paddingHorizontal: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#F0EDF0', backgroundColor: '#FFFFFF' },
   backButton: { width: 36, height: 34, alignItems: 'flex-start', justifyContent: 'center' },
   title: { flex: 1, textAlign: 'center', color: INK, fontSize: 21, lineHeight: 27, fontWeight: '700', letterSpacing: -0.25 },
-  headerBalance: { width: 36 },
+  headerBalance: { width: 36, height:34, flexDirection:'row', alignItems:'center', justifyContent:'center', gap:3 },
   content: { paddingBottom: 28 },
   section: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 8, backgroundColor: '#FFFFFF' },
   sectionTitle: { color: MUTED, fontSize: 11, lineHeight: 15, fontWeight: '600', letterSpacing: 0.45, marginBottom: 4 },

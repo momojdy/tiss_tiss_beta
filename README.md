@@ -1145,3 +1145,7 @@ The shared Main Top button follows the manual Main appearance in Favs and storef
 ### 2026-12-11 — Home search scroll-under gutters
 
 The Main Home search header is a transparent overlay over the regular channel scroll viewport. A measured header-height top inset preserves the original first-item position while the feed scrolls behind the 12-point side gutters and rounded corners. The search field and suggestions retain an opaque theme surface and existing controls, dimensions and gold outline. The independent Favs rail and refresh layout remains unchanged. No backend or deployment changes; native visual acceptance pending.
+
+### 2026-12-11 — Main Settings quick menu
+
+Settings now includes the canonical ascending three-dot trigger in its existing right header slot. The shared Wantiss menu uses the Main appearance and existing unread summary; its shortcuts route through the current host, and Dark Mode opens the existing Appearance sheet. Existing settings rows, title position and feature appearance independence are unchanged. No backend changes or deployment. Native visual acceptance pending.

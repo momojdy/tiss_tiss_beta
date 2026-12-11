@@ -54,3 +54,16 @@ test('Main commerce surfaces switch together without touching feature choices or
  assert.notEqual(dark.divider.backgroundColor,'#F0F2F3');assert.notEqual(dark.dock.backgroundColor,light.dock.backgroundColor);
  const p=setMainMode(initialAppearance,'dark',false);assert.equal(featureMode(p,'wallet'),'light');assert.equal(featureMode(p,'arts-lits'),'light');
 });
+
+
+test('Main Settings uses the existing Wantiss quick menu and local appearance control',()=>{
+ const settings=fs.readFileSync(path.join(root,'src/screens/Main/mainSettingsScreen.tsx'),'utf8'),app=fs.readFileSync(path.join(root,'App.tsx'),'utf8');
+ assert.ok(settings.includes('testID="main-settings-quick-menu"'));
+ assert.ok(settings.includes('QUICK_MENU_DOT_SIZES.map'));
+ assert.ok(settings.includes('<PreviewChatQuickMenu page="menu" dark={appearance.dark} inbox={inbox}'));
+ assert.ok(settings.includes("if(action==='dark')openAppearance();else onQuickMenuAction(action)"));
+ assert.ok(settings.includes('onRequestClose={()=>setQuickMenuOpen(false)}'));
+ assert.ok(app.includes("setInboxReturnScreen('settings');setBuyerScreen(action)"));
+ assert.ok(app.includes("setQuickMenuReturnScreen('settings')"));
+ assert.ok(app.includes("setSavedReturnScreen('settings')"));
+});

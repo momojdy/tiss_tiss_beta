@@ -157,7 +157,7 @@
     "src/screens/Main/home/discovery/PreviewFollowingActionsSheet.tsx": "c1a67756b6d0cd7a28f7fe7f1e0b2ec81944f135",
     "src/screens/Main/mainMeScreen.tsx": "66acffdc393495546c8981b6ea3992a66d293179",
     "src/shared/ui/WantissBottomDock.tsx": "b2937e8bbbb5978eb0e27f354bafcb5a0c1eb19f",
-    "App.tsx": "4f2f59537bd7150d25e090986c47205e4365bf81",
+    "App.tsx": "bf9d4e0dad4f65314baa9c56a51b331ffa5777bb",
     "src/components/me/MeSavingsCard.tsx": "c06775f46eae003e4a9873e23f62f475541cb0fc",
     "src/components/me/MePromoBanner.tsx": "01adec9d5c739f468e3851b7459599ddd5623239",
     "src/components/me/MeQuickLinksRow.tsx": "0e3850246da713d743cf2484f3964e71e01ae164",
@@ -165,7 +165,7 @@
     "src/components/me/MeServicesRow.tsx": "8ad474176eae69e8ae225e8c7b8b4e6ddee2e12e",
     "src/components/me/MeCouponCenter.tsx": "8cb92b307e2991835ef4457e0017e49c40ad3048",
     "src/components/me/MeActionIcon.tsx": "945b5f313ed160c4da772fb7561dd09b291dd244",
-    "src/screens/Main/mainSettingsScreen.tsx": "7f13747991f22c022ebb29b9094fae074f26eb18",
+    "src/screens/Main/mainSettingsScreen.tsx": "fe764f0688e11df9085d119d77547b063a4e3029",
     "src/shared/quickMenu/useFeatureTheme.ts": "2333743c6b84245ed1752f154f46e146cb7ccf24",
     "src/shared/appearance/preferences.ts": "f22fa1ed217b4133e54fd57ecd86e9d0a24f1400",
     "src/shared/appearance/useAppearance.ts": "2ef2cf894f24c6d842b99730a5d717010068a054",
@@ -256,7 +256,7 @@
       {
         "path": "App.tsx",
         "before": "1aaa19ff11cd4c89fe81369d30c85581e21d011b",
-        "after": "4f2f59537bd7150d25e090986c47205e4365bf81"
+        "after": "bf9d4e0dad4f65314baa9c56a51b331ffa5777bb"
       }
     ]
   },
@@ -565,7 +565,7 @@
       {
         "path": "src/screens/Main/mainSettingsScreen.tsx",
         "before": null,
-        "after": "7f13747991f22c022ebb29b9094fae074f26eb18"
+        "after": "fe764f0688e11df9085d119d77547b063a4e3029"
       },
       {
         "path": "src/shared/quickMenu/useFeatureTheme.ts",
@@ -2609,5 +2609,21 @@
     "date": "2026-12-11",
     "baseCommit": "e11765e1a96edaf6b62a31c46779d270e1c271ec",
     "scope": "Wallet Home and Settings visual themes and five home cards. Preserve branded green balance art and QR quiet zone. Independent wallet preference, no system mode."
+  },
+  "settingsQuickMenuCorrection": {
+    "date": "2026-12-11",
+    "scope": "Founder-authorized Main Settings header three dots and existing universal menu navigation. Preserve all settings rows, layout, appearance and feature independence.",
+    "files": [
+      {
+        "path": "src/screens/Main/mainSettingsScreen.tsx",
+        "before": "7f13747991f22c022ebb29b9094fae074f26eb18",
+        "after": "fe764f0688e11df9085d119d77547b063a4e3029"
+      },
+      {
+        "path": "App.tsx",
+        "before": "4f2f59537bd7150d25e090986c47205e4365bf81",
+        "after": "bf9d4e0dad4f65314baa9c56a51b331ffa5777bb"
+      }
+    ]
   }
 }
