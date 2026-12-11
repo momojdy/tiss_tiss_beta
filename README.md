@@ -1125,3 +1125,6 @@ Founder requested removal of My Activity. The hub now has one 100dp header with 
 
 ### 2026-12-11 — Main messaging thin-stroke icons
 The compact Messages/Notifications header and its standalone messaging subheaders use the same 1.25 stroke SVG outlines for back, contact card, search and plus. Notification bell outlines use the same stroke. Existing sizes, button hit areas, colors, tab layout and callbacks are unchanged. This is a visual-only correction; no feature preferences, backend, or deployment changes.
+
+### 2026-12-11 — Soft grouped messaging actions
+The three existing Contacts, Search and Add actions share a single compact rounded background: light #F6F0F3, dark #302838, 12dp corner radius and 34dp visible height. The decorative background does not intercept touches; all 32×46dp button frames, 1.25-stroke icons, tab positions and action callbacks remain unchanged. No border or shadow; back arrow remains outside. No backend or deployment changes.

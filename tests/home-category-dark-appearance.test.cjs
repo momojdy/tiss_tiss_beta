@@ -94,3 +94,12 @@ test('Main message headers use consistent thin SVG outlines without changing act
  assert.doesNotMatch(hub,/MaterialCommunityIcons/);
  assert.ok(read('src/screens/Main/mainNotificationsScreen.tsx').includes('<MessageHeaderIcon name="bell"'));
 });
+
+test('Main message actions share one decorative soft pill without changing tap frames',()=>{
+ const hub=read('src/screens/Main/mainMessageHubScreen.tsx');
+ assert.equal((hub.match(/pointerEvents="none" style=\{\[s.actionPill/g)||[]).length,1);
+ assert.ok(hub.includes("backgroundColor:dark?'#302838':'#F6F0F3'"));
+ assert.ok(hub.includes("actionPill:{position:'absolute',top:6,bottom:6,left:0,right:0,borderRadius:12}"));
+ assert.ok(hub.includes("action:{width:32,height:46"));
+ for(const key of ['contacts','search','menu'])assert.ok(hub.includes('onPress={actions?.'+key+'}'));
+});

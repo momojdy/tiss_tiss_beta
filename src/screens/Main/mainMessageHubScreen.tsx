@@ -45,6 +45,7 @@ export default function MessageHubScreen({ initialTab = 'messages', onBack, onMe
         </Pressable>
       </View>
       {tab==='messages'&&<View style={s.actions}>
+        <View pointerEvents="none" style={[s.actionPill,{backgroundColor:dark?'#302838':'#F6F0F3'}]}/>
         <Pressable testID="activity-contacts" accessibilityRole="button" accessibilityLabel="Contacts" disabled={!actions} onPress={actions?.contacts} style={s.action}><MessageHeaderIcon name="contacts" size={22} color={colors.ink}/></Pressable>
         <Pressable testID="activity-search" accessibilityRole="button" accessibilityLabel="Search conversations" disabled={!actions} onPress={actions?.search} style={s.action}><MessageHeaderIcon name="search" size={23} color={colors.ink}/></Pressable>
         <Pressable testID="activity-actions" accessibilityRole="button" accessibilityLabel="Message actions" disabled={!actions} onPress={actions?.menu} style={s.action}><MessageHeaderIcon name="plus" size={24} color={colors.ink}/></Pressable>
@@ -69,7 +70,8 @@ const s=StyleSheet.create({
   tabText:{flexShrink:1,fontSize:14,fontWeight:'500',color:'#827783'},
   selectedText:{color:MAGENTA,fontWeight:'600'},
   unread:{fontSize:9,fontWeight:'500'},
-  actions:{flexDirection:'row',alignItems:'center'},
+  actions:{flexDirection:'row',alignItems:'center',position:'relative'},
+  actionPill:{position:'absolute',top:6,bottom:6,left:0,right:0,borderRadius:12},
   action:{width:32,height:46,alignItems:'center',justifyContent:'center'},
   content:{flex:1}
 });
