@@ -14,7 +14,7 @@ const {restoreMainAppearance}=require('./restore-main-appearance.cjs');
 const historical=file=>restoreMainAppearance(file,fs.readFileSync(path.join(root,file),'utf8'));
 const historicalBlob=file=>{const source=historical(file);return crypto.createHash('sha1').update('blob '+Buffer.byteLength(source)+'\0').update(source).digest('hex');};
 const modules=new Map();
-let slots=[],cursor=0;
+let slots=[],cursor=0,returnTopDark=false;
 const react={createElement:(type,props,...children)=>({type,props:props??{},children}),Fragment:'Fragment',
  useState:initial=>{const i=cursor++;if(!(i in slots))slots[i]=typeof initial==='function'?initial():initial;return [slots[i],next=>{slots[i]=typeof next==='function'?next(slots[i]):next;}]},
  useRef:initial=>{const i=cursor++;if(!(i in slots))slots[i]={current:initial};return slots[i];},
@@ -31,6 +31,7 @@ function load(name){
  new Function('require','module','exports','setTimeout','clearTimeout',compiled.outputText)(request=>{
   if(request==='react')return react;
   if(request==='react-native')return native;
+  if(request==='../appearance/useAppearance')return {useMainAppearance:()=>({dark:returnTopDark})};
   if(request==='react-native-svg')return {default:'Svg',Path:'Path',Circle:'Circle',Defs:'Defs',LinearGradient:'LinearGradient',Stop:'Stop',__esModule:true};
   if(request==='react-native-safe-area-context')return {useSafeAreaInsets:()=>({top:0,bottom:20,left:0,right:0})};
   if(request==='../homeConstants')return {F_INTER:'System',GOLD:'#DAAE67',LAVENDER:'#A789B1'};
@@ -169,6 +170,10 @@ test('WTX-TB-003 founder correction shares the existing product Top appearance a
  let pressed=0;const view=component({testID:'top-check',bottom:101,onPress:()=>pressed++});
  assert.equal(view.props.accessibilityLabel,'Return to top');assert.equal(view.props.style[0].width,42);assert.equal(view.props.style[0].height,44);assert.equal(view.props.style[0].borderRadius,9);
  assert.ok(nodes(view).some(node=>node.type==='Text'&&node.children.includes('Top')));view.props.onPress();assert.equal(pressed,1);
+ const arrow=tree=>nodes(tree).find(node=>node.props?.strokeWidth===1.4);
+ const label=tree=>nodes(tree).find(node=>node.type==='Text');
+ assert.equal(view.props.style[0].backgroundColor,'rgba(255,255,255,0.97)');assert.equal(arrow(view).props.stroke,'rgba(0,0,0,0.87)');
+ try{ returnTopDark=true;const darkView=component({testID:'top-dark',bottom:101,onPress:()=>pressed++});assert.deepEqual(darkView.props.style[2],{backgroundColor:'#221C27',borderColor:'#3C3341'});assert.equal(arrow(darkView).props.stroke,'#F5EFF6');assert.equal(label(darkView).props.style[1].color,'#B7ABB9');assert.deepEqual(darkView.props.style[0],view.props.style[0]);darkView.props.onPress();assert.equal(pressed,2); }finally{returnTopDark=false;}
  const store=read(base+'PreviewStorefrontScreen.tsx');assert.match(store,/testID="preview-store-return-top" bottom=\{dockClearance\+49\} right=\{9\} onPress=\{resetCatalog\}/);assert.doesNotMatch(store,/preview-store-position|setPosition\(|positionLine/);
  assert.equal(gitBlob('src/screens/Main/home/BottomNav.tsx'),manifest.protected['src/screens/Main/home/BottomNav.tsx']);assert.match(read('src/shared/ui/WantissBottomDock.tsx'),/testID="home-dock-home"[^\n]+onPress=\{onHomePress\}/);assert.equal(historicalBlob('src/screens/Main/home/MainTabSelector.tsx'),'03d321c5424445b773bc20fdf9f3a6a8082b0f57');
 });

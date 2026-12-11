@@ -1137,3 +1137,7 @@ Supersedes the prior seller-route entry. Shop New stays in its original local ca
 
 ### 2026-12-11 — Homepage New Arrivals quick menu
 Added the shared ascending three-dot design beside the cart on the standalone Home arrivals header, with the existing Wantiss preview quick menu, theme colors and back handling. Home, Saved and sample seller chat route through the existing preview controller; other account actions remain design-only. Shop New and product recommendation tabs are untouched. No deployment.
+
+### 2026-12-11 — Main Favs return-to-top appearance
+
+The shared Main Top button follows the manual Main appearance in Favs and storefront: dark surface, subtle outline and light arrow/label. Its original light-mode colors, 42 × 44 shape, 1.4-point arrow stroke, position, and scroll callbacks are preserved. No feature or Wallet setting, backend or deployment changes. Native visual acceptance remains pending.
