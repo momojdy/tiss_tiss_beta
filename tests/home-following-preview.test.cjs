@@ -408,3 +408,16 @@ test('WTX-TB-005B original Wantiss membership visual identity preserves interact
  assert.ok(ui.includes('width:\'25%\''));assert.ok(ui.includes("circleThemes[catalogTier].night"));assert.ok(ui.includes('offerOffsets.current[category]'));assert.ok(ui.includes("setCatalogTier(tier);setPage('benefits')"));
  assert.equal(gitBlob('src/screens/Main/profilePreview/ProfilePages.tsx'),'06638a08cdad13700646c018f1e31f766c26b2b5');
 });
+
+test('WTX-TB-005C all six tiers are visible and native pager tracks selected tier',()=>{
+ const ui=fs.readFileSync(path.join(root,'src/screens/Main/profilePreview/membership/MembershipPreview.tsx'),'utf8');
+ assert.ok(ui.includes('testID="membership-tier-selector"'));
+ assert.ok(ui.includes('TIERS.map(t=><Pressable'));
+ assert.ok(ui.includes('testID="membership-tier-pager" horizontal pagingEnabled'));
+ assert.ok(ui.includes('TIERS.map(t=>renderHero(t.id))'));
+ assert.ok(ui.includes('onMomentumScrollEnd'));
+ assert.ok(ui.includes('onScroll={syncPager}'));
+ assert.ok(ui.includes('tierIndex(value)*pagerWidth'));
+ assert.ok(ui.includes("onSelect={which==='overview'?selectTier:setCatalogTier}"));
+ assert.doesNotMatch(ui,/PanResponder/);
+});
