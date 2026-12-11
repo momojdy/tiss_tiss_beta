@@ -44,6 +44,8 @@ import { homeDesignPreviewAvailable, useHomeDesignPreview } from './home/discove
 import {PreviewFollowingFeed,type PreviewFollowingHandle} from './home/discovery/PreviewFollowingFeed';
 import {PreviewReturnTopButton} from './home/discovery/PreviewReturnTopButton';
 
+import {ProfilePreviewProvider} from './profilePreview/ProfilePreviewContext';
+import {wishRecognition,WISH_ME} from './home/discovery/previewWishlistModel';
 export type MeDockProps=WantissDockActions&{previewCartCount:number;dockIndicators:WantissDockIndicators};
 export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenziesPress,onFlyzPress,onKonsolissPress,onGoodiesPress:openGoodies,onGoodiesHistoryPress,goodiesEntryOwner,goodiesEntryScope,onGoodiesDiscoveryPress,onWoulibPress,onStayzPress,onStayzDiscoveryPress,onMessagesPress,onGlowzPress,onPrezoPress,onGatherzPress,onArtsLitsPress,onHabitaPress,onBidzPress,onServicesPress,onRidezaPress,loginMarket,onMarketConfirmed,onMarketRetry,}:{renderMe?:(props:MeDockProps)=>React.ReactNode;onMainHomePress?:()=>void;onMePress?:()=>void;onFrenziesPress?:()=>void;onFlyzPress?:()=>void;onKonsolissPress?:()=>void;onGoodiesPress?:()=>void;onGoodiesHistoryPress?:()=>void;goodiesEntryOwner?:string;goodiesEntryScope?:string;onGoodiesDiscoveryPress?:(intent:GoodiesDiscoveryIntent)=>void;onWoulibPress?:()=>void;onStayzPress?:()=>void;onStayzDiscoveryPress?:(id:string)=>void;onMessagesPress?:()=>void;onGlowzPress?:()=>void;onPrezoPress?:()=>void;onGatherzPress?:()=>void;onArtsLitsPress?:()=>void;onHabitaPress?:()=>void;onBidzPress?:()=>void;onServicesPress?:()=>void;onRidezaPress?:()=>void;loginMarket?:LoginMarketContext;onMarketConfirmed?:(marketId:string,signal:AbortSignal)=>void|Promise<void>;onMarketRetry?:()=>void}){const network=useNetInfo();const {dark}=useMainAppearance();
   const offline=network.isConnected===false||network.isInternetReachable===false;
@@ -113,7 +115,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     shortcut.close();
     dispatchHomeFeatureShortcut(label,__DEV__,{woulib:onWoulibPress,services:onServicesPress,konsoliss:onKonsolissPress,stayz:onStayzPress,flyz:onFlyzPress,habita:onHabitaPress,rideza:onRidezaPress,frenzies:onFrenziesPress,artsLits:onArtsLitsPress,gatherz:onGatherzPress,glowz:onGlowzPress,prezo:onPrezoPress,bidz:onBidzPress},setUnavailableShortcut,(entry,onOpen)=>{void entryGate.press(entry,onOpen);});
   };
-  return <HomeCtx.Provider value={home}>
+  return <HomeCtx.Provider value={home}><ProfilePreviewProvider scope={JSON.stringify([scope,goodiesEntryScope])} recognition={wishRecognition(preview.wishSession,WISH_ME)}>
     {renderMe?renderMe(meDock):<>
     <View style={{flex:1,backgroundColor:dark?MAIN_DARK.background:'#fff'}}>
     <StatusBar style={dark?'light':'dark'}/>
@@ -163,4 +165,4 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
       onClose={()=>setCapture(undefined)} onOpen={onGoodiesDiscoveryPress}/>:null}
     </>}
     <HomePreviewJourney model={preview} cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}}/>
-    </HomeCtx.Provider>}
+    </ProfilePreviewProvider></HomeCtx.Provider>}

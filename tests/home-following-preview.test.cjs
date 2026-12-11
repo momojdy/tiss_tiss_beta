@@ -344,3 +344,8 @@ test('WTX-TB-004 locked Me and separate local profile journey',()=>{
  const rootRoute=[p.ROOT],social=p.pushRoute(rootRoute,{id:'social',page:'social'}),media=p.pushRoute(social,{id:'media',page:'media'});assert.deepEqual(p.popRoute(media),social);assert.equal(p.pushRoute(social,social[1]),social);
  assert.deepEqual(p.toggleSelection(['a'],'a'),[]);assert.deepEqual(p.toggleSelection([],'b'),['b']);
 });
+
+test('WTX-TB-004B uses glass surfaces and shared wishlist/preview avatar without changing Me',()=>{
+ const read=p=>fs.readFileSync(path.join(root,p),'utf8');const p=read('src/screens/Main/profilePreview/ProfilePages.tsx'),t=read('src/screens/Main/profilePreview/ProfileTools.tsx'),h=read('src/screens/Main/mainHomeScreen.tsx'),x=read('src/screens/Main/home/discovery/PreviewProductMediaExtras.tsx'),a=read('src/screens/Main/profilePreview/ProfilePreviewContext.tsx');
+ assert.equal(gitBlob('src/screens/Main/mainMeScreen.tsx'),'66acffdc393495546c8981b6ea3992a66d293179');assert.ok(p.includes('rgba(255,255,255,0.48)'));assert.ok(p.includes('WishRecognitionIcons {...recognition}'));assert.ok(p.includes('profile-crisp-highlights'));assert.doesNotMatch(p,/opacity:motion.interpolate/);assert.ok(h.includes('recognition={wishRecognition(preview.wishSession,WISH_ME)}'));assert.ok(x.includes('useProfilePreview()'));assert.ok(a.includes('Head to toe avatar illustration'));assert.ok(t.includes("radio('membership',['Public','Private'])"));assert.ok(t.includes("radio('moments',['Public','Friends only','Private'])"));
+});

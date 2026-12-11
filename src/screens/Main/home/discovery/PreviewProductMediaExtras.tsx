@@ -5,6 +5,9 @@ import {Feather} from '@expo/vector-icons';
 import {colors,PreviewImage} from './PreviewPrimitives';
 import {getPreviewGarmentSizeOption} from './PreviewProductDeepSections';
 import {previewCampaignEnd,previewRepeatPicks,storeCampaignSeconds,storeCampaignLabel} from './previewStorefrontModel';
+import {BodyFigure,BodyAvatarEditor,useProfilePreview} from '../../profilePreview/ProfilePreviewContext';
+import {palette} from '../../profilePreview/profilePrimitives';
+import {useMainAppearance} from '../../../../shared/appearance/useAppearance';
 import type {PreviewProduct,PreviewSelection} from './previewTypes';
 
 function useForeground(){
@@ -43,10 +46,11 @@ export function PreviewTryOnDesign({product,selection,onChoose}:{product:Preview
  const size=getPreviewGarmentSizeOption(product);
  const choices=size?[size]:product.options.slice(0,1);
  const [draft,setDraft]=useState(()=>({...selection.options}));
+ const {avatar,saveAvatar}=useProfilePreview();const {dark}=useMainAppearance();const c=palette(dark);const [editingAvatar,setEditingAvatar]=useState(false);
  return <View testID="preview-product-try-on" style={s.content}>
-  <PreviewImage source={product.images[selection.mediaIndex]??product.images[0]} style={s.fitImage} contentFit="contain" showSkeleton/>
+  {editingAvatar?<BodyAvatarEditor c={c} initial={avatar} onSave={value=>{saveAvatar(value);setEditingAvatar(false);}}/>:<><View style={{flexDirection:'row',alignItems:'center',gap:10,backgroundColor:c.pink,borderRadius:8,padding:10}}><BodyFigure avatar={avatar??undefined} width={112} height={214}/><View style={{flex:1}}><PreviewImage source={product.images[selection.mediaIndex]??product.images[0]} style={s.fitImage} contentFit="contain" showSkeleton/><Text style={s.note}>{avatar?'Your saved preview avatar':'Sample body avatar'}</Text></View></View><Pressable accessibilityRole="button" onPress={()=>setEditingAvatar(true)} style={s.primary}><Text style={s.primaryText}>{avatar?'Edit my avatar':'Create my avatar'}</Text></Pressable></> }
   <Text style={s.title}>Explore the look</Text>
-  <Text style={s.note}>Design preview using sample product photos. No virtual fitting, camera or personal image processing is connected.</Text>
+  <Text style={s.note}>Design preview: your avatar and the selected product are shown together. No virtual fitting, camera or personal image processing is connected.</Text>
   {choices.map(option=><View key={option.id} style={s.content}><Text style={s.title}>{option.label}</Text><View style={s.choices}>{option.values.map(value=><Pressable key={value} accessibilityRole="radio" accessibilityState={{checked:draft[option.id]===value}} accessibilityLabel={option.label+': '+value} onPress={()=>setDraft(previous=>({...previous,[option.id]:value}))} style={[s.choice,draft[option.id]===value&&s.selectedChoice]}><Text style={s.copy}>{value}</Text></Pressable>)}</View></View>)}
   {choices[0]?.values.length?<Pressable accessibilityRole="button" onPress={()=>onChoose(choices[0].id,draft[choices[0].id]??choices[0].values[0])} style={s.primary}><Text style={s.primaryText}>Keep this option</Text></Pressable>:null}
  </View>;
