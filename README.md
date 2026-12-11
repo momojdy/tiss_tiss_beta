@@ -1211,3 +1211,7 @@ Silver now uses monochrome silver/steel gradients, material-matched embossed W a
 ### 2026-12-11 — WTX-TB-005F original membership layout and material scroll indicator
 
 Restored the pre-005E ribbon/orbit card composition and tier-name placement, with material-specific colors and completely achromatic silver. A slim six-position tier-colored scroll thumb replaces overview swatches; native paging and accessible increment/decrement selection remain. The all-benefits catalog selector, preview data, navigation and selected-tier render correction are preserved. Design-only; no backend or deployment. Regression assertions updated; native visual acceptance and full regression execution pending.
+
+### 2026-12-11 — WTX-TB-005G compact membership cards
+
+Reduced hero-card vertical padding from 14 to 11, section gaps from 11 to 8 and the emblem from 104 to 94. The original composition, typography, width, material colors, tier scroll indicator and navigation remain unchanged. Source-only refinement; native visual verification pending.
