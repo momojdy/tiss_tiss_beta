@@ -177,7 +177,7 @@
     "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": "e948727113bf84e9c19c12fb260e96c783f9aa84",
     "src/screens/Main/profilePreview/ProfilePreviewContext.tsx": "582d82ed228242f9c0fe63fa1bc4df07ed2775d4",
     "src/screens/Main/profilePreview/membership/membershipPreviewModel.ts": "b18f5299b8c6399e244997f01d1e4fd5f87c9d0f",
-    "src/screens/Main/profilePreview/membership/MembershipPreview.tsx": "198ab8aa8ac816f66592f38f1552bf4e47bf5799",
+    "src/screens/Main/profilePreview/membership/MembershipPreview.tsx": "3c45085cecb2b24bc3b837fbee89304e5b15a499",
     "src/screens/Main/profilePreview/membership/WardrobeImportPreview.tsx": "a24903944c5faa0575dd1fc51bdf0778cc252337"
   },
   "founderCorrection": {
@@ -2931,7 +2931,7 @@
       },
       {
         "path": "src/screens/Main/profilePreview/membership/MembershipPreview.tsx",
-        "sha": "198ab8aa8ac816f66592f38f1552bf4e47bf5799"
+        "sha": "3c45085cecb2b24bc3b837fbee89304e5b15a499"
       },
       {
         "path": "src/screens/Main/profilePreview/membership/WardrobeImportPreview.tsx",
@@ -2946,6 +2946,16 @@
         "path": "src/screens/Main/profilePreview/membership/MembershipPreview.tsx",
         "before": "29e06484df687727ba6d6d551c64c02c03f1337e",
         "after": "198ab8aa8ac816f66592f38f1552bf4e47bf5799"
+      }
+    ]
+  },
+  "membershipTierPaging005C": {
+    "scope": "Founder correction: replace competing hero pan responder with native horizontal paging, synchronize tier state, expose all six direct tier tabs; preserve glass card artwork, benefit data, routes and unrelated surfaces.",
+    "files": [
+      {
+        "path": "src/screens/Main/profilePreview/membership/MembershipPreview.tsx",
+        "before": "198ab8aa8ac816f66592f38f1552bf4e47bf5799",
+        "after": "3c45085cecb2b24bc3b837fbee89304e5b15a499"
       }
     ]
   }
