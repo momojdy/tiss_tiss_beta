@@ -29,7 +29,7 @@ export const conversationVisuals=StyleSheet.create({
 const s=StyleSheet.create({presence:{flexDirection:'row',alignItems:'center',gap:4,minWidth:0,flexShrink:1},dot:{width:6,height:6,borderRadius:3,backgroundColor:'#22C55E',flexShrink:0},label:{fontSize:10,lineHeight:15,color:conversationPalette.muted,flexShrink:1,fontWeight:'400'},online:{color:conversationPalette.online}});
 
 // Explicit roles prevent the canvas and outgoing bubble mapping to the same pink token.
-export function conversationStylesFor(dark:boolean):typeof conversationVisuals{
+export function conversationStylesFor(dark:boolean){
  if(!dark)return conversationVisuals;
  const p=darkConversationPalette;
  return {...conversationVisuals,canvas:{...conversationVisuals.canvas,backgroundColor:p.canvas},bubble:{...conversationVisuals.bubble,backgroundColor:p.incoming},ownBubble:{...conversationVisuals.ownBubble,backgroundColor:p.outgoing},composer:{...conversationVisuals.composer,backgroundColor:p.composer},inputWrap:{...conversationVisuals.inputWrap,backgroundColor:p.input},input:{...conversationVisuals.input,color:p.ink},avatar:{...conversationVisuals.avatar,backgroundColor:p.incoming},sender:{...conversationVisuals.sender,color:p.muted},timestamp:{...conversationVisuals.timestamp,color:p.muted},text:{...conversationVisuals.text,color:p.ink}};

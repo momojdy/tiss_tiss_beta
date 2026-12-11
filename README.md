@@ -1119,3 +1119,6 @@ The previous separate-artwork entry is superseded only in its fallback behavior.
 
 ### 2026-12-11 — Main conversation dark-mode correction
 Live Main messages use a role-based chat palette: canvas #17131B, header/composer #221C27, incoming #2D2533, outgoing #50324D, input #302838, text #F5EFF6. The status bar, header, search/media pages, contact card/picker, voice/emoji/sticker panel and quick menu use explicit Main dark appearance. Shared components default to their existing light rendering unless the caller opts in. No changes to chat geometry, data, feature settings, category artwork or preview products. Native visual acceptance remains pending.
+
+### 2026-12-11 — Compact Messages and Notifications header
+Founder requested removal of My Activity. The hub now has one 100dp header with back, Messages and Notifications tabs, unread counts, and the three existing Contacts / Search / Message actions on the Messages tab. Notifications retains its original tab-specific behavior (message actions hidden). Existing conversation and subpage header navigation is unchanged. Active tab underline, manual Main theme, and accessibility labels remain. Also widened the inferred conversation style return type to resolve the previous TypeScript literal-color mismatch. No deployment or backend changes.

@@ -70,3 +70,16 @@ test('Main live conversation explicitly opts shared header and panels into its o
  assert.ok(header.includes('darkConversationPalette.header'));
  assert.ok(header.includes('backgroundColor:dark?darkConversationPalette.ink'));
 });
+
+test('activity hub combines tabs and actions into one header without losing navigation',()=>{
+ const hub=read('src/screens/Main/mainMessageHubScreen.tsx');
+ assert.doesNotMatch(hub,/My Activity/);
+ assert.equal((hub.match(/testID="activity-compact-header"/g)||[]).length,1);
+ for(const id of ['activity-messages-tab','activity-notifications-tab','activity-contacts','activity-search','activity-actions'])assert.ok(hub.includes('testID="'+id+'"'),id);
+ for(const callback of ['contacts','search','menu'])assert.ok(hub.includes('onPress={actions?.'+callback+'}'),callback);
+ assert.ok(hub.includes("!(tab==='messages'&&detailOpen)"));
+ assert.ok(hub.includes("tab==='messages'&&<View style={s.actions}"));
+ assert.ok(hub.includes('header:{height:100'));
+ assert.ok(hub.includes('onPress={onBack}'));
+ assert.ok(hub.includes('useMessageTheme()'));
+});

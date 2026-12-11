@@ -33,18 +33,23 @@ export default function MessageHubScreen({ initialTab = 'messages', onBack, onMe
   const [actions,setActions] = useState<{contacts:()=>void;search:()=>void;menu:()=>void}|null>(null);
   const receiveActions = useCallback((next:{contacts:()=>void;search:()=>void;menu:()=>void})=>setActions(next),[]);
   return <View style={s.root}>
-    {!(tab==='messages'&&detailOpen)&&<View style={s.header}>
-      <Pressable onPress={onBack} hitSlop={12} style={s.back} accessibilityLabel="Back"><Icon name="chevL" size={20} color={MAGENTA}/></Pressable>
-      <Text style={[s.title,{flex:1}]}>My Activity</Text>
-      {tab==='messages'&&actions&&<><Pressable accessibilityLabel="Contacts" onPress={actions.contacts} style={s.action}><MaterialCommunityIcons name="card-account-details-outline" size={22} color={colors.ink}/></Pressable><Pressable accessibilityLabel="Search conversations" onPress={actions.search} style={s.action}><MaterialCommunityIcons name="magnify" size={23} color={colors.ink}/></Pressable><Pressable accessibilityLabel="Message actions" onPress={actions.menu} style={s.action}><MaterialCommunityIcons name="plus" size={24} color={colors.ink}/></Pressable></>}
-    </View>}
-    {!(tab==='messages'&&detailOpen)&&<View style={s.tabs} accessibilityRole="tablist">
-      <Pressable accessibilityRole="tab" accessibilityState={{selected:tab==='messages'}} onPress={()=>setTab('messages')} style={[s.tab,tab==='messages'&&[s.selected,active?{borderBottomColor:active}:null]]}>
-        <Text style={[s.tabText,tab==='messages'&&s.selectedText,{color:tab==='messages'?(active??MAGENTA):(inactive??'#827783')}]}>Messages{unreadMessages>0?' ('+(unreadMessages>99?'99+':unreadMessages)+')':''}</Text>
-      </Pressable>
-      <Pressable testID="activity-notifications-tab" accessibilityRole="tab" accessibilityState={{selected:tab==='notifications'}} onPress={()=>setTab('notifications')} style={[s.tab,tab==='notifications'&&[s.selected,active?{borderBottomColor:active}:null]]}>
-        <Text style={[s.tabText,tab==='notifications'&&s.selectedText,{color:tab==='notifications'?(active??MAGENTA):(inactive??'#827783')}]}>Notifications{unreadNotifications>0?' ('+(unreadNotifications>99?'99+':unreadNotifications)+')':''}</Text>
-      </Pressable>
+    {!(tab==='messages'&&detailOpen)&&<View style={s.header} testID="activity-compact-header">
+      <Pressable onPress={onBack} hitSlop={6} style={s.back} accessibilityRole="button" accessibilityLabel="Back"><Icon name="chevL" size={20} color={colors.ink}/></Pressable>
+      <View style={s.tabs} accessibilityRole="tablist">
+        <Pressable testID="activity-messages-tab" accessibilityRole="tab" accessibilityLabel={'Messages'+(unreadMessages>0?', '+unreadMessages+' unread':'')} accessibilityState={{selected:tab==='messages'}} onPress={()=>setTab('messages')} style={[s.tab,tab==='messages'&&[s.selected,active?{borderBottomColor:active}:null]]}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[s.tabText,tab==='messages'&&s.selectedText,{color:tab==='messages'?(active??MAGENTA):(inactive??'#827783')}]}>Messages</Text>
+          {unreadMessages>0?<Text style={[s.unread,{color:active??MAGENTA}]}>{unreadMessages>99?'99+':unreadMessages}</Text>:null}
+        </Pressable>
+        <Pressable testID="activity-notifications-tab" accessibilityRole="tab" accessibilityLabel={'Notifications'+(unreadNotifications>0?', '+unreadNotifications+' unread':'')} accessibilityState={{selected:tab==='notifications'}} onPress={()=>{setActions(null);setTab('notifications');}} style={[s.tab,tab==='notifications'&&[s.selected,active?{borderBottomColor:active}:null]]}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[s.tabText,tab==='notifications'&&s.selectedText,{color:tab==='notifications'?(active??MAGENTA):(inactive??'#827783')}]}>Notifications</Text>
+          {unreadNotifications>0?<Text style={[s.unread,{color:active??MAGENTA}]}>{unreadNotifications>99?'99+':unreadNotifications}</Text>:null}
+        </Pressable>
+      </View>
+      {tab==='messages'&&<View style={s.actions}>
+        <Pressable testID="activity-contacts" accessibilityRole="button" accessibilityLabel="Contacts" disabled={!actions} onPress={actions?.contacts} style={s.action}><MaterialCommunityIcons name="card-account-details-outline" size={22} color={colors.ink}/></Pressable>
+        <Pressable testID="activity-search" accessibilityRole="button" accessibilityLabel="Search conversations" disabled={!actions} onPress={actions?.search} style={s.action}><MaterialCommunityIcons name="magnify" size={23} color={colors.ink}/></Pressable>
+        <Pressable testID="activity-actions" accessibilityRole="button" accessibilityLabel="Message actions" disabled={!actions} onPress={actions?.menu} style={s.action}><MaterialCommunityIcons name="plus" size={24} color={colors.ink}/></Pressable>
+      </View>}
     </View>}
     <View style={s.content}>
       {tab==='messages'
@@ -57,14 +62,15 @@ const lightMessagingPalette={ink:'#302631',muted:'#827783',accent:MAGENTA};
 const useMessageTheme=()=>useCommerceTheme(s,lightMessagingPalette);
 const s=StyleSheet.create({
   root:{flex:1,backgroundColor:'#FFFFFF'},
-  header:{height:100,paddingHorizontal:18,paddingBottom:12,backgroundColor:'#FBE8EF',flexDirection:'row',alignItems:'flex-end',borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:'#EDE5E9'},
-  back:{width:38,height:38,alignItems:'center',justifyContent:'center',marginRight:8},
-  title:{fontSize:19,fontWeight:'600',color:MAGENTA,marginBottom:6},
-  tabs:{flexDirection:'row',backgroundColor:'#FFFFFF',borderBottomWidth:1,borderBottomColor:'#F0E8ED',paddingHorizontal:16},
-  tab:{flex:1,alignItems:'center',justifyContent:'center',paddingVertical:15,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:'transparent'},
+  header:{height:100,paddingHorizontal:8,paddingBottom:0,backgroundColor:'#FFFFFF',flexDirection:'row',alignItems:'flex-end',borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:'#EDE5E9',gap:3},
+  back:{width:32,height:46,alignItems:'center',justifyContent:'center'},
+  tabs:{flex:1,minWidth:0,flexDirection:'row',alignItems:'stretch',gap:2},
+  tab:{flex:1,minWidth:0,height:46,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:2,borderBottomWidth:2,borderBottomColor:'transparent'},
   selected:{borderBottomColor:MAGENTA},
-  tabText:{fontSize:14,fontWeight:'500',color:'#827783'},
-  selectedText:{color:MAGENTA,fontWeight:'700'},
-  action:{width:38,height:38,alignItems:'center',justifyContent:'center'},
+  tabText:{flexShrink:1,fontSize:14,fontWeight:'500',color:'#827783'},
+  selectedText:{color:MAGENTA,fontWeight:'600'},
+  unread:{fontSize:9,fontWeight:'500'},
+  actions:{flexDirection:'row',alignItems:'center'},
+  action:{width:32,height:46,alignItems:'center',justifyContent:'center'},
   content:{flex:1}
 });
