@@ -365,3 +365,8 @@ test('WTX-TB-004D gift bubbles float around the private avatar, respecting motio
   const read=p=>fs.readFileSync(path.join(root,p),'utf8');const p=read('src/screens/Main/profilePreview/ProfilePages.tsx'),w=read('src/screens/Main/home/discovery/PreviewWishlistScreen.tsx');
   assert.ok(w.includes("position:'absolute',left:6,top:4"));assert.equal(6+18/2,30/2);assert.equal(14.25+12/2,6+19*18/24);assert.ok(w.includes('compact&&!bubble&&{fontSize:10,lineHeight:13}'));assert.match(p,/testID="profile-social-stats-with-gifts"[^\n]*0 followers · 18 following · 0 likes<\/Text><WishRecognitionIcons \{\.\.\.recognition\} compact/);assert.ok(p.includes('bubble showGranted={false}'));assert.ok(p.includes('bubble showReceived={false}'));
  });
+
+test('WTX-TB-004H compact membership and glass journey cards retain preview actions',()=>{
+ const p=fs.readFileSync(path.join(root,'src/screens/Main/profilePreview/ProfilePages.tsx'),'utf8');
+ assert.ok(p.includes('testID="profile-membership-card"'));assert.ok(p.includes("open('membership','Membership center')"));assert.ok(p.includes('borderRightWidth:StyleSheet.hairlineWidth'));assert.ok(p.includes("width:'46.9%'"));assert.ok(p.includes('testID="profile-journey-card"'));assert.ok(p.includes('Sample metrics'));assert.ok(p.includes("open(label,label)"));assert.ok(p.includes("open('achievements','Achievements')"));assert.ok(p.includes('achievementPreviewGlyphs.map'));assert.ok(p.includes('Achievements, 0 of 75'));assert.ok(p.includes('profile-social-stats-with-gifts'));assert.ok(p.includes('profile-avatar-gift-bubbles'));
+});
