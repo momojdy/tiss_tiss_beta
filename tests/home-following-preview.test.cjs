@@ -443,7 +443,7 @@ test('WTX-TB-005F original card layout and material scroll indicator',()=>{
  assert.ok(ui.includes("TIERS.map(t=>renderHero(t.id))}</ScrollView></View><TierScrollIndicator tier={tier}"));
  assert.ok(ui.includes('tier={catalogTier} onSelect={setCatalogTier}'));
  assert.ok(ui.includes('selectedTierBelowCurrent?'));
- assert.ok(ui.includes('WANTISS · MEMBERSHIP'));assert.ok(ui.includes('wantiss-orbit-'));assert.ok(ui.includes('backgroundColor:dark?theme.glow:theme.tone'));assert.ok(ui.includes('left:(index*step'));assert.ok(ui.includes('accessibilityRole="adjustable"'));assert.doesNotMatch(ui,/#D58BC7|#8054A0|<TierRail tier=\{tier\}/);
+ assert.ok(ui.includes('WANTISS · MEMBERSHIP'));assert.ok(ui.includes('wantiss-orbit-'));assert.ok(ui.includes('backgroundColor:dark?theme.glow:theme.tone'));assert.ok(ui.includes('left:(index*step'));assert.ok(ui.includes('accessibilityRole="adjustable"'));assert.doesNotMatch(ui,/<TierRail tier=\{tier\}/);assert.ok(ui.includes("isBasic?(dark?'#8054A0':'#D58BC7'):t.edge"));assert.ok(ui.includes("isBasic?'#FFF1D9':t.glow"));
 });
 
 
