@@ -47,16 +47,16 @@ function WishBubbleGlass({tint,dark}:{tint:string;dark:boolean}){
 }
 /** Compact profile recognition: two distinct thin gift-arrow symbols, numbers only.
  * Text is available on tap and to assistive technology, not crowded into the profile. */
-export function WishRecognitionIcons({received,granted,showReceived=true,showGranted=true,bubble=false,onExplain}:{received:number;granted:number;showReceived?:boolean;showGranted?:boolean;bubble?:boolean;onExplain:(kind?:'received'|'granted')=>void}){
+export function WishRecognitionIcons({received,granted,showReceived=true,showGranted=true,bubble=false,compact=false,onExplain}:{received:number;granted:number;showReceived?:boolean;showGranted?:boolean;bubble?:boolean;compact?:boolean;onExplain:(kind?:'received'|'granted')=>void}){
  const {styles:s,colors,dark}=useTheme();
- return <View style={s.recognition} testID="preview-wish-recognition">
+ return <View style={[s.recognition,compact&&!bubble&&{gap:4,flexShrink:0}]} testID="preview-wish-recognition">
   {([{kind:'received',value:received,show:showReceived,color:colors.accent,label:'Wishes came true'},{kind:'granted',value:granted,show:showGranted,color:'#A47B2B',label:'Wishes granted'}] as const).filter(item=>item.show).map(item=>
-   <Pressable key={item.kind} testID={'preview-wish-'+item.kind+'-count'} accessibilityRole="button" accessibilityLabel={item.label+': '+item.value} accessibilityHint="Open gift activity" onPress={()=>onExplain(item.kind)} style={[s.recognitionItem,bubble&&{width:30,height:30,minHeight:30,paddingHorizontal:0,justifyContent:'center',backgroundColor:'transparent'}]} hitSlop={bubble?8:0}>
+   <Pressable key={item.kind} testID={'preview-wish-'+item.kind+'-count'} accessibilityRole="button" accessibilityLabel={item.label+': '+item.value} accessibilityHint="Open gift activity" onPress={()=>onExplain(item.kind)} style={[s.recognitionItem,compact&&!bubble&&{minHeight:28,gap:2,paddingHorizontal:0},bubble&&{width:30,height:30,minHeight:30,paddingHorizontal:0,justifyContent:'center',backgroundColor:'transparent'}]} hitSlop={bubble?8:compact?4:0}>
     {bubble?<WishBubbleGlass tint={item.color} dark={dark}/>:null}
-    <Svg style={bubble?{position:'absolute',left:3,top:4}:undefined} width={bubble?18:20} height={bubble?18:20} viewBox="0 0 24 24" stroke={item.color} strokeWidth={1.35} fill="none" strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Svg style={bubble?{position:'absolute',left:6,top:4}:undefined} width={bubble?18:compact?14:20} height={bubble?18:compact?14:20} viewBox="0 0 24 24" stroke={item.color} strokeWidth={1.35} fill="none" strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
      <Path d="M3 11h12v4H3zM4 15v7h10v-7M9 11v11M9 11C1 11 3 4 6 7l3 4c8 0 6-7 3-4l-3 4"/>
      {item.kind==='received'?<Path d="M19 2v10m-3-3 3 3 3-3"/>:<Path d="M19 12V2m-3 3 3-3 3 3"/>}
-    </Svg><Text numberOfLines={1} adjustsFontSizeToFit={bubble} minimumFontScale={0.65} style={[s.recognitionNumber,{color:item.color},bubble&&{position:'absolute',left:12,top:15,width:12,textAlign:'center',fontSize:8,lineHeight:10}]}>{item.value.toLocaleString()}</Text>
+    </Svg><Text numberOfLines={1} adjustsFontSizeToFit={bubble} minimumFontScale={0.65} style={[s.recognitionNumber,{color:item.color},compact&&!bubble&&{fontSize:10,lineHeight:13},bubble&&{position:'absolute',left:14.25,top:14,width:12,textAlign:'center',fontSize:8,lineHeight:10,includeFontPadding:false}]}>{item.value.toLocaleString()}</Text>
    </Pressable>)}
  </View>;
 }
