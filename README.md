@@ -1185,3 +1185,7 @@ The existing 30-point translucent avatar bubbles retain their animation, colors,
 ### 2026-12-11 — WTX-TB-004H membership and journey visual refinement
 
 The private profile membership card now uses a compact split layout, a neutral illustrative Member chip and a glass progress track with its target alongside. The journey card uses centered metric columns, lighter headings, compact currency typography and six distinct muted faceted achievement previews. All sample values, routes, the surrounding profile, recognition bubbles, light/dark appearance and original Me remain unchanged. The chip and medallions do not represent new earned tiers or achievements. Updated source regression assertions and protected-surface hash; native visual verification pending. No backend changes or deployment.
+
+### 2026-12-11 — WTX-TB-004I Gift Activity wish masonry
+
+The Wishes you can grant section now displays two independent columns of full-width product images using catalog aspect ratios and shortest-estimated-column balancing. Each compact card retains the owner, friend/public label, title, price and View wish navigation. The privacy settings gear is a thin 1.25-point SVG stroke. Gift history, filters, bounded friend/public discovery and reciprocal privacy remain unchanged. Regression assertions and protected-surface hash updated; native visual verification pending. No backend or deployment changes.
