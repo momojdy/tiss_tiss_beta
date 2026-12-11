@@ -36,7 +36,7 @@ function Icon({name,color,size=22}:{name:string;color:string;size?:number}){
 // Original material-led Wantiss passes. Silver has an entirely achromatic finish.
 type MaterialTheme={light:readonly [string,string,string];night:readonly [string,string,string];tone:string;glow:string;edge:string;lightInk:string;nightInk:string;lightMuted:string;nightMuted:string};
 const circleThemes:Record<TierId,MaterialTheme>={
- basic:{light:['#A581D2','#E0CCF6','#936CC5'],night:['#493065','#75539A','#38234F'],tone:'#7544A9',glow:'#CAA8F3',edge:'#9D78CB',lightInk:'#33204D',nightInk:'#F8F0FF',lightMuted:'#4F356C',nightMuted:'#E5D1FA'},
+ basic:{light:['#FFF5FB','#EDE6F7','#E4ECFA'],night:['#33283C','#3A304B','#292E42'],tone:'#875DAB',glow:'#C5A4E8',edge:'#B49BD2',lightInk:'#33204D',nightInk:'#F8F0FF',lightMuted:'#594469',nightMuted:'#E5D1FA'},
  bronze:{light:['#C18A64','#EFC7A5','#A87552'],night:['#674738','#805F4B','#493027'],tone:'#895844',glow:'#D3AB90',edge:'#A87961',lightInk:'#38251D',nightInk:'#FFF3E9',lightMuted:'#664A3E',nightMuted:'#E2C3AF'},
  silver:{light:['#A7A7A7','#E8E8E8','#929292'],night:['#353535','#686868','#292929'],tone:'#606060',glow:'#D5D5D5',edge:'#858585',lightInk:'#202020',nightInk:'#F7F7F7',lightMuted:'#353535',nightMuted:'#E8E8E8'},
  gold:{light:['#BE9748','#F6E1A0','#B28B3C'],night:['#65502C','#96783F','#49371B'],tone:'#896827',glow:'#E8CC86',edge:'#B5914C',lightInk:'#392D14',nightInk:'#FFF5D8',lightMuted:'#675124',nightMuted:'#F2DDA5'},
