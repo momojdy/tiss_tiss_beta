@@ -1,6 +1,6 @@
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React, {useState, type ReactNode} from 'react';
-import {Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType, type ImageStyle, type StyleProp, type ViewStyle} from 'react-native';
+import {Image, Platform, Pressable, StyleSheet, Text, View, type ImageSourcePropType, type ImageStyle, type StyleProp, type ViewStyle} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {formatPreviewPrice, getPreviewHomeOffer, type PreviewProduct} from './previewTypes';
@@ -30,14 +30,18 @@ export function PreviewImage({source, style, contentFit = 'cover', testID, acces
   const useFallback = failed === key;
   const [loaded, setLoaded] = useState<string | null>(null);
   const pending = showSkeleton && !useFallback && loaded !== key;
+  const [frame,setFrame]=useState<{width:number;height:number}|null>(null);
+  // Native images receive measured numeric dimensions, not a competing combination
+  // of absolute edges and percentage sizing. Keep the existing web layout intact.
+  const nativeFrame=Platform.OS!=='web'&&frame&&frame.width>0&&frame.height>0?frame:null;
   // Bundled RN Web images inject their intrinsic dimensions. A View owns layout
   // so aspect-ratio, flex and absolute-fill callers cannot inherit that height.
-  return <View testID={testID} style={[styles.image, style as StyleProp<ViewStyle>]}>
+  return <View testID={testID} style={[styles.image, style as StyleProp<ViewStyle>]} onLayout={Platform.OS==='web'?undefined:event=>{const {width,height}=event.nativeEvent.layout;setFrame(previous=>previous?.width===width&&previous?.height===height?previous:{width,height});}}>
     <Image key={key+(useFallback?':fallback':'')} source={useFallback ? fallbackImage : source}
       resizeMode={useFallback ? 'contain' : contentFit}
       accessibilityLabel={accessibilityLabel} accessible={!!accessibilityLabel}
       accessibilityIgnoresInvertColors
-      onLoadEnd={() => setLoaded(key)} onError={() => {setFailed(key);setLoaded(key);}} style={[StyleSheet.absoluteFill, {width: '100%', height: '100%'}]} />
+      onLoadEnd={() => setLoaded(key)} onError={() => {setFailed(key);setLoaded(key);}} style={Platform.OS==='web'?[StyleSheet.absoluteFill, {width: '100%', height: '100%'}]:{position:'absolute',top:0,left:0,width:nativeFrame?.width??'100%',height:nativeFrame?.height??'100%'}} />
     {pending?<View testID="preview-image-skeleton" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill,styles.imageSkeleton]}/>:null}
   </View>;
 }
@@ -57,8 +61,8 @@ export function PreviewProductTile({product, onPress, onDiscover, saved = false,
   return <View style={[styles.tile, width === undefined ? undefined : {width}, cardBackgroundColor && {backgroundColor: dark ? (cardBackgroundColor==='#FCEFD9' ? colors.cream : colors.pink) : cardBackgroundColor, borderRadius: 11}]}>
     <Pressable accessibilityRole="button" accessibilityLabel={`${product.title}, ${formatPreviewPrice(product.price)}, ${product.sellerName}`}
       testID={`preview-product-${product.id}`} onPress={onPress} style={({pressed}) => ({opacity: pressed ? 0.82 : 1})}>
-      <View style={[styles.imageWrap, {backgroundColor: dark && cardBackgroundColor ? (cardBackgroundColor==='#FCEFD9' ? colors.cream : colors.pink) : cardBackgroundColor ?? product.color}, cardBackgroundColor && {aspectRatio: product.imageRatio}]}>
-        <PreviewImage source={product.images[Math.min(sampleMediaIndex, product.images.length-1)] ?? product.images[0]} style={cardBackgroundColor ? styles.backedTileImage : {width: '100%', aspectRatio: product.imageRatio}} showSkeleton={showSkeleton} />
+      <View style={[styles.imageWrap, {backgroundColor: dark && cardBackgroundColor ? (cardBackgroundColor==='#FCEFD9' ? colors.cream : colors.pink) : cardBackgroundColor ?? product.color}, cardBackgroundColor && {aspectRatio: product.imageRatio}, cardBackgroundColor && Platform.OS!=='web' && styles.nativeBackedTile]}>
+        <PreviewImage source={product.images[Math.min(sampleMediaIndex, product.images.length-1)] ?? product.images[0]} style={cardBackgroundColor ? (Platform.OS==='web'?styles.backedTileImage:styles.nativeBackedTileImage) : {width: '100%', aspectRatio: product.imageRatio}} showSkeleton={showSkeleton} />
         {product.live ? <View style={[styles.liveBadge, cardBackgroundColor && styles.insetMediaBadge]}><View style={styles.liveDot}/><Text style={styles.liveText}>SHOWCASE</Text></View>
           : product.isNew ? <View style={[styles.newBadge, cardBackgroundColor && styles.insetMediaBadge]}><Text style={styles.newText}>JUST IN</Text></View> : null}
       </View>
@@ -141,6 +145,8 @@ const styles = StyleSheet.create({
   tile: {marginBottom: 15, minWidth: 0},
   imageWrap: {borderRadius: 11, overflow: 'hidden'},
   backedTileImage: {position: 'absolute', top: 10, bottom: 10, left: 10, right: 10, borderRadius: 7},
+  nativeBackedTile:{width:'100%',padding:10},
+  nativeBackedTileImage:{flex:1,alignSelf:'stretch',borderRadius:7},
   tileBody: {paddingTop: 8, paddingHorizontal: 1, gap: 4},
   backedTileBody: {paddingTop: 6, paddingHorizontal: 10, paddingBottom: 8, gap: 4},
   compactTitle: {fontSize: 12, lineHeight: 16, color: colors.ink, fontWeight: '500'},
