@@ -354,3 +354,9 @@ test('WTX-TB-004C profile badges enter shared gift activity and privacy',()=>{
  const read=p=>fs.readFileSync(path.join(root,p),'utf8');const p=read('src/screens/Main/profilePreview/ProfilePages.tsx'),e=read('src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx'),t=read('src/screens/Main/profilePreview/ProfileTools.tsx');
  assert.equal(gitBlob('src/screens/Main/mainMeScreen.tsx'),'66acffdc393495546c8981b6ea3992a66d293179');assert.ok(p.includes("giftDirection:kind==='received'?'Received':'Granted'"));assert.ok(e.includes('initialPane="history"'));assert.ok(t.includes('patch:{publicDiscovery:value}'));
 });
+
+
+test('WTX-TB-004D gift bubbles float around the private avatar, respecting motion and existing gift history',()=>{
+ const read=p=>fs.readFileSync(path.join(root,p),'utf8');const p=read('src/screens/Main/profilePreview/ProfilePages.tsx'),w=read('src/screens/Main/home/discovery/PreviewWishlistScreen.tsx'),e=read('src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx');
+ assert.ok(p.includes('profile-avatar-gift-bubbles'));assert.ok(p.includes('profile-gift-bubble-received'));assert.ok(p.includes('profile-gift-bubble-granted'));assert.ok(p.includes('left:42,top:-14'));assert.ok(p.includes('left:58,top:26'));assert.ok(p.includes('if(reduce||!active)return'));assert.ok(p.includes('useNativeDriver:true,isInteraction:false'));assert.ok(p.includes('loop.stop()'));assert.ok(p.includes('active={active&&!collapsed}'));assert.ok(e.includes('active={r===current&&!sheet&&!menu}'));assert.ok(w.includes('borderRadius:18'));assert.ok(w.includes('onPress={()=>onExplain(item.kind)}'));assert.ok(p.includes('bubble showGranted={false}'));assert.ok(p.includes('bubble showReceived={false}'));assert.doesNotMatch(p,/paddingLeft:79,marginTop:-4/);assert.equal(gitBlob('src/screens/Main/mainMeScreen.tsx'),'66acffdc393495546c8981b6ea3992a66d293179');
+});

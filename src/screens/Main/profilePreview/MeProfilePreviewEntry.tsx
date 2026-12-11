@@ -24,7 +24,7 @@ function Journey({onClose,onHome}:{onClose:()=>void;onHome?:()=>void}){
  const publish=(caption:string,priv:boolean)=>{if(!media.length)return;const photo=MEDIA.find(m=>m.id===media[0])?.photo??0;setPosts(p=>[{id:'work-'+(++nextId.current),photo,title:caption.trim()||'My new work',private:priv,liked:false,saved:false,reacted:false},...p]);setMedia([]);setTab('Works');setPrivateOnly(false);setStack(p=>p.filter(r=>r.page!=='media'&&r.page!=='compose'&&r.page!=='creator'));};
  const render=(r:Route)=>{
  switch(r.page){
- case 'private':return <PrivatePage c={c} dark={dark} identity={identity} mask={mask} setMask={setMask} values={values} go={go} back={back}/>;
+ case 'private':return <PrivatePage c={c} dark={dark} identity={identity} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu}/>;
  case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={posts} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} reduce={reduce} active={r===current}/>;
  case 'privacy':return <PrivacyPage c={c} prefs={prefs} setPrefs={setPrefs} back={back} more={()=>go({id:'more-privacy',page:'utility',title:'More privacy settings'})}/>;
  case 'media':return <MediaPage back={back} selected={media} setSelected={setMedia} onNext={()=>go({id:'compose',page:'compose'})}/>;

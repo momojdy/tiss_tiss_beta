@@ -31,15 +31,15 @@ function Toggle({label,value,onChange,detail}:{label:string;value:boolean;onChan
 }
 /** Compact profile recognition: two distinct thin gift-arrow symbols, numbers only.
  * Text is available on tap and to assistive technology, not crowded into the profile. */
-export function WishRecognitionIcons({received,granted,showReceived=true,showGranted=true,onExplain}:{received:number;granted:number;showReceived?:boolean;showGranted?:boolean;onExplain:(kind?:'received'|'granted')=>void}){
+export function WishRecognitionIcons({received,granted,showReceived=true,showGranted=true,bubble=false,onExplain}:{received:number;granted:number;showReceived?:boolean;showGranted?:boolean;bubble?:boolean;onExplain:(kind?:'received'|'granted')=>void}){
  const {styles:s,colors}=useTheme();
  return <View style={s.recognition} testID="preview-wish-recognition">
   {([{kind:'received',value:received,show:showReceived,color:colors.accent,label:'Wishes came true'},{kind:'granted',value:granted,show:showGranted,color:'#A47B2B',label:'Wishes granted'}] as const).filter(item=>item.show).map(item=>
-   <Pressable key={item.kind} testID={'preview-wish-'+item.kind+'-count'} accessibilityRole="button" accessibilityLabel={item.label+': '+item.value} accessibilityHint="Open gift activity" onPress={()=>onExplain(item.kind)} style={s.recognitionItem}>
-    <Svg width={20} height={20} viewBox="0 0 24 24" stroke={item.color} strokeWidth={1.35} fill="none" strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+   <Pressable key={item.kind} testID={'preview-wish-'+item.kind+'-count'} accessibilityRole="button" accessibilityLabel={item.label+': '+item.value} accessibilityHint="Open gift activity" onPress={()=>onExplain(item.kind)} style={[s.recognitionItem,bubble&&{width:36,height:36,minHeight:36,borderRadius:18,paddingHorizontal:0,flexDirection:'column',justifyContent:'center',gap:0,backgroundColor:colors.surface,borderColor:item.color,borderWidth:0.65,shadowColor:item.color,shadowOpacity:0.12,shadowOffset:{width:0,height:2},shadowRadius:4,elevation:2}]} hitSlop={bubble?3:0}>
+    <Svg width={bubble?17:20} height={bubble?17:20} viewBox="0 0 24 24" stroke={item.color} strokeWidth={1.35} fill="none" strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
      <Path d="M3 11h12v4H3zM4 15v7h10v-7M9 11v11M9 11C1 11 3 4 6 7l3 4c8 0 6-7 3-4l-3 4"/>
      {item.kind==='received'?<Path d="M19 2v10m-3-3 3 3 3-3"/>:<Path d="M19 12V2m-3 3 3-3 3 3"/>}
-    </Svg><Text style={[s.recognitionNumber,{color:item.color}]}>{item.value.toLocaleString()}</Text>
+    </Svg><Text numberOfLines={1} adjustsFontSizeToFit={bubble} minimumFontScale={0.65} style={[s.recognitionNumber,{color:item.color},bubble&&{fontSize:10,lineHeight:12,maxWidth:30}]}>{item.value.toLocaleString()}</Text>
    </Pressable>)}
  </View>;
 }
