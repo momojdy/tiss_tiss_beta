@@ -46,7 +46,7 @@
   ],
   "protected": {
     "src/lib/HomeCarouselStage.tsx": "8a06b3fc8005bd1d8b6bc2d2b72a1ecd8074bc8d",
-    "src/lib/HomeCategoryIcon.tsx": "b4d7a47b40c95cf931d30e9daba21383f210d347",
+    "src/lib/HomeCategoryIcon.tsx": "cf6935e580ab6ed296a6ae2a7052e665cb33557d",
     "src/lib/HomeChannelScrollView.tsx": "7e9995c248ab03d9a59189b6d95e3c11f83d0119",
     "src/lib/HomeFeatureShortcutNotice.tsx": "b17e37cec5414abd7ea682b184f3648a98828f41",
     "src/lib/HomeSearchInput.tsx": "66095b06620361be6facfd74af914b82b855d60a",
@@ -888,7 +888,7 @@
   "mainAppearanceVisualPass": {
     "date": "2026-12-11",
     "baseCommit": "a78ea37dd9a01b2ede0e0d7451601e6b5328e5fd",
-    "scope": "Appearance-only Home shell, search, channel tabs, shortcut labels and shared buyer dock. Me and its six cards/rows. Main shopping feed, alternating product cards, product page, purchase sheets and commerce route host. Favs publication feed, comments/actions, search/catalog and storefront. Main cart, checkout, shopping voucher and purchase configuration. Product sections, reviews, group offers, address editor, drag surface, storefront overlays and wishlist. Founder-authorized Favs native refresh correction.",
+    "scope": "Appearance-only Home shell, search, channel tabs, shortcut labels and shared buyer dock. Me and its six cards/rows. Main shopping feed, alternating product cards, product page, purchase sheets and commerce route host. Favs publication feed, comments/actions, search/catalog and storefront. Main cart, checkout, shopping voucher and purchase configuration. Product sections, reviews, group offers, address editor, drag surface, storefront overlays and wishlist. Founder-authorized Favs native refresh correction. Founder-authorized pixel-matched category PNG dark overlays (only audited revision, original geometry retained).",
     "files": [
       {
         "path": "src/screens/Main/mainHomeScreen.tsx",
@@ -2441,6 +2441,17 @@
           {
             "before": "mode=useColorScheme()==='dark'?'dark':'light'",
             "after": "mode=useMainAppearance().mode"
+          }
+        ]
+      },
+      {
+        "path": "src/lib/HomeCategoryIcon.tsx",
+        "before": "b4d7a47b40c95cf931d30e9daba21383f210d347",
+        "after": "cf6935e580ab6ed296a6ae2a7052e665cb33557d",
+        "patches": [
+          {
+            "before": "import React,{useState} from 'react';\nimport {Image,StyleSheet,View} from 'react-native';\nimport {MaterialIcons} from '@expo/vector-icons';\nimport {CAROUSEL_BASE,categoryIconSources,type CategoryBrand} from './homeCarouselContract';\n\n/** Remount only the artwork when CMS source changes; failures fall back to the original asset, then glyph.\n * The fixed tile identity, dimensions and callback stay independent of CMS labels and URLs.\n */\nexport function HomeCategoryIcon({item,override}:{item:CategoryBrand;override?:string}){\n const sources=categoryIconSources(override,CAROUSEL_BASE+item.file);\n return <IconAttempt key={JSON.stringify(sources)} item={item} sources={sources}/>;\n}\nfunction IconAttempt({item,sources}:{item:CategoryBrand;sources:string[]}){\n const [{index,loaded},setAttempt]=useState({index:0,loaded:false});\n const uri=sources[index];\n return <View style={styles.circle}>\n  {(!loaded||!uri)&&<MaterialIcons name={item.icon} size={28} color=\"rgba(0,0,0,0.87)\"/>}\n  {!!uri&&<Image key={uri} source={{uri}} style={[StyleSheet.absoluteFill,{borderRadius:26,opacity:loaded?1:0}]} resizeMode=\"cover\" onLoad={()=>setAttempt(current=>current.index===index?{index,loaded:true}:current)} onError={()=>setAttempt(current=>current.index===index?{index:index+1,loaded:false}:current)}/>}\n </View>;\n}\nconst styles=StyleSheet.create({circle:{width:52,height:52,borderRadius:26,alignItems:'center',justifyContent:'center',overflow:'hidden'}});\n",
+            "after": "import React,{useId,useState} from 'react';\nimport {Image,StyleSheet,View} from 'react-native';\nimport {MaterialIcons} from '@expo/vector-icons';\nimport Svg,{Defs,LinearGradient,Path,Stop} from 'react-native-svg';\nimport {useMainAppearance} from '../shared/appearance/useAppearance';\nimport {MAIN_DARK} from '../shared/appearance/mainStyles';\nimport {CAROUSEL_BASE,categoryIconSources,type CategoryBrand} from './homeCarouselContract';\n\ntype GradientMask={path:string;edge:string};\nconst masks=require('./homeCategoryGradientMasks.json') as {revision:string;viewBox:number;icons:Record<string,GradientMask>};\nconst pinnedBase='https://raw.githubusercontent.com/momojdy/tiss_icons_assets/'+masks.revision+'/';\nconst stops=['#fffffe','#9b9b9b','#db87db'] as const;\nconst opacity=.23;\nfunction compositeStop(hex:string){\n const channel=(i:number)=>Math.round(parseInt(hex.slice(i,i+2),16)*opacity+parseInt(MAIN_DARK.background.slice(i,i+2),16)*(1-opacity)).toString(16).padStart(2,'0');\n return '#'+channel(1)+channel(3)+channel(5);\n}\nconst darkStops=stops.map(compositeStop);\n\n/** Remount only the artwork when CMS source changes; failures fall back to the original asset, then glyph.\n * The fixed tile identity, dimensions and callback stay independent of CMS labels and URLs.\n * Masks are valid only for the exact audited PNG revision. CMS custom artwork remains untouched.\n */\nexport function HomeCategoryIcon({item,override}:{item:CategoryBrand;override?:string}){\n const original=pinnedBase+item.file;\n const sources=categoryIconSources(override===CAROUSEL_BASE+item.file?original:override,original);\n return <IconAttempt key={JSON.stringify(sources)} item={item} sources={sources}/>;\n}\nfunction IconAttempt({item,sources}:{item:CategoryBrand;sources:string[]}){\n const {dark}=useMainAppearance();\n const [{index,loaded},setAttempt]=useState({index:0,loaded:false});\n const uri=sources[index];\n const mask=dark&&loaded&&uri===pinnedBase+item.file?masks.icons[item.file]:undefined;\n const gradientId='categoryGradient'+useId().replace(/[^a-zA-Z0-9]/g,'');\n return <View style={styles.circle}>\n  {(!loaded||!uri)&&<MaterialIcons name={item.icon} size={28} color={dark?MAIN_DARK.ink:\"rgba(0,0,0,0.87)\"}/>}\n  {!!uri&&<Image key={uri} source={{uri}} style={[StyleSheet.absoluteFill,{borderRadius:26,opacity:loaded?1:0}]} resizeMode=\"cover\" onLoad={()=>setAttempt(current=>current.index===index?{index,loaded:true}:current)} onError={()=>setAttempt(current=>current.index===index?{index:index+1,loaded:false}:current)}/>}\n  {mask?.path?<Svg pointerEvents=\"none\" width={52} height={52} viewBox={'0 0 '+masks.viewBox+' '+masks.viewBox} style={StyleSheet.absoluteFill}>\n   <Defs><LinearGradient id={gradientId} x1={69} y1={0} x2={489} y2={0} gradientUnits=\"userSpaceOnUse\">\n    {darkStops.map((color,i)=><Stop key={i} offset={i/2} stopColor={color}/>)}\n   </LinearGradient></Defs>\n   {mask.edge?<Path d={mask.edge} fill={'url(#'+gradientId+')'} opacity={.5}/>:null}\n   <Path d={mask.path} fill={'url(#'+gradientId+')'}/>\n  </Svg>:null}\n </View>;\n}\nconst styles=StyleSheet.create({circle:{width:52,height:52,borderRadius:26,alignItems:'center',justifyContent:'center',overflow:'hidden'}});\n"
           }
         ]
       }

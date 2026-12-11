@@ -345,3 +345,4 @@ test('Wantiss is the first search slogan without changing stored CMS fields',()=
 
 // WTX-TB-003: run the exact protected-source and Following render/model contract in the existing CI entry.
 require('./home-following-preview.test.cjs');
+require('./home-category-dark-appearance.test.cjs');
