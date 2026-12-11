@@ -66,6 +66,19 @@ function ProductSummary({id,selection}:{id:string;selection?:string}){
  if(!product)return <Text style={s.note}>Product unavailable</Text>;
  return <View style={s.product}><PreviewImage source={product.images[0]} style={s.photo} showSkeleton/><View style={s.flex}><Text numberOfLines={2} style={s.title}>{product.title}</Text>{selection?<Text style={s.note} numberOfLines={2}>{selection}</Text>:null}<Text style={s.price}>{formatPreviewPrice(product.price)}</Text></View></View>;
 }
+/** Balance the bounded discovery list using the same image-ratio estimate as the Home masonry feed. */
+function WishDiscoveryMasonry({wishes,onOpen}:{wishes:ReturnType<typeof discoverWishes>;onOpen:(list:WishList)=>void}){
+ const {styles:s,colors}=useTheme();
+ const columns:[typeof wishes,typeof wishes]=[[],[]];const heights=[0,0];
+ for(const wish of wishes){const column=heights[0]<=heights[1]?0:1;columns[column].push(wish);heights[column]+=1/(getPreviewProduct(wish.productId)?.imageRatio??1)+.76;}
+ return <View testID="wish-discovery-masonry" style={s.wishMasonry}>{columns.map((column,index)=><View key={index} style={s.wishColumn}>{column.map(({list,productId,friend})=>{
+  const product=getPreviewProduct(productId);
+  return <Pressable key={list.owner+':'+productId} testID={'wish-discovery-card-'+list.owner+'-'+productId} accessibilityRole="button" accessibilityLabel={wishPersonName(list.owner)+', '+(friend?'Friend':'Public wish')+', '+(product?.title??'Product unavailable')+', View wish'} onPress={()=>onOpen(list)} style={s.wishCard}>
+   {product?<PreviewImage source={product.images[0]} style={{width:'100%',aspectRatio:product.imageRatio}} showSkeleton/>:null}
+   <View style={s.wishCardBody}><Text numberOfLines={1} style={s.note}>{wishPersonName(list.owner)} · {friend?'Friend':'Public wish'}</Text><Text numberOfLines={2} style={s.title}>{product?.title??'Product unavailable'}</Text>{product?<Text style={s.price}>{formatPreviewPrice(product.price)}</Text>:null}<View style={s.wishCardAction}><Text style={s.wishActionText}>View wish</Text><Svg width={12} height={12} viewBox="0 0 24 24"><Path d="m9 5 7 7-7 7" stroke={colors.accent} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" fill="none"/></Svg></View></View>
+  </Pressable>;
+ })}</View>)}</View>;
+}
 export function PreviewWishlistScreen({model,active,initialPane='lists',initialDirection='All',onExit}:{model:HomeDesignPreviewModel;active:boolean;initialPane?:'lists'|'saved'|'history';initialDirection?:GiftDirection;onExit?:()=>void}){
  const {styles:s,colors}=useTheme();
  const {wishSession:session,wishContext:context,updateWishes:update}=model;
@@ -224,10 +237,10 @@ export function PreviewWishlistScreen({model,active,initialPane='lists',initialD
      {['granted','shipping'].includes(gift.status)?<><Text style={s.note}>Development-only fulfillment controls</Text><Button label={gift.status==='granted'?'Simulate dispatch':'Simulate verified delivery'} primary onPress={()=>update({type:'simulate',giftId:gift.id,actor:gift.giver})}/><Button label="Simulate recipient declining gift" onPress={()=>update({type:'reject',giftId:gift.id,actor:gift.owner})}/></>:null}
      {['granted','shipping','delivered'].includes(gift.status)?<Button label="Simulate refund to payer" onPress={()=>update({type:'refund',giftId:gift.id,actor:gift.giver})}/>:null}
     </View>)}
-    <View style={s.row}><Text style={[s.sectionTitle,s.flex]}>Wishes you can grant</Text><Pressable accessibilityRole="button" accessibilityLabel="Wish discovery privacy" onPress={()=>push('privacy')}><Feather name="settings" size={20} color={colors.muted}/></Pressable></View>
+    <View style={s.row}><Text style={[s.sectionTitle,s.flex]}>Wishes you can grant</Text><Pressable testID="wish-discovery-settings" accessibilityRole="button" accessibilityLabel="Wish discovery privacy" onPress={()=>push('privacy')} hitSlop={8} style={s.wishSettings}><Svg width={20} height={20} viewBox="0 0 24 24" stroke={colors.muted} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" fill="none"><Circle cx={12} cy={12} r={3}/><Path d="M10 2h4l.6 2.6 1.5.9 2.6-.8 2 3.5-2 1.8v1.8l2 1.8-2 3.5-2.6-.8-1.5.9L14 20h-4l-.6-2.8-1.5-.9-2.6.8-2-3.5 2-1.8V10l-2-1.8 2-3.5 2.6.8 1.5-.9z" transform="translate(0 1)"/></Svg></Pressable></View>
     <Text style={s.note}>{session.privacy.publicDiscovery?'A small selection from friends and opted-in members.':'A small selection from friends only. Enable public wish discovery in privacy settings to see more.'}</Text>
     {!discovered.length?<Text style={s.note}>No eligible wishes to grant right now.</Text>:null}
-    {discovered.map(({list:item,productId,friend})=><View key={item.owner+':'+productId} style={s.item}><Text style={s.note}>{wishPersonName(item.owner)} · {friend?'Friend':'Public wish'}</Text><ProductSummary id={productId}/><Button label="View wish" icon="gift" onPress={()=>openList(item,WISH_ME)}/></View>)}
+    {discovered.length?<WishDiscoveryMasonry wishes={discovered} onOpen={item=>openList(item,WISH_ME)}/>:null}
    </>:null}
   </ScrollView>
  </View>;
@@ -240,5 +253,6 @@ const s=StyleSheet.create({
  button:{minHeight:40,paddingHorizontal:12,paddingVertical:8,borderRadius:8,borderWidth:.5,borderColor:colors.line,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:7},buttonText:{fontSize:12,color:colors.ink,fontFamily:'Inter_400Regular',fontWeight:'400',textAlign:'center',flexShrink:1},primary:{backgroundColor:colors.accent,borderColor:colors.accent},white:{color:'#fff'},choices:{flexDirection:'row',flexWrap:'wrap',gap:6},choice:{paddingHorizontal:10,paddingVertical:9,borderRadius:6,borderWidth:.5,borderColor:colors.line},chosen:{borderColor:colors.accent,backgroundColor:colors.blush},
  input:{minHeight:42,borderWidth:.5,borderColor:colors.line,borderRadius:7,padding:11,color:colors.ink,fontSize:13,fontFamily:'Inter_400Regular',fontWeight:'400'},code:{fontSize:11,color:colors.accent,backgroundColor:colors.soft,padding:10,fontFamily:'Inter_400Regular',fontWeight:'400'},setting:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingVertical:5},
  profile:{alignItems:'center',gap:7,paddingVertical:14},avatar:{width:66,height:66,borderRadius:33,backgroundColor:colors.blush,alignItems:'center',justifyContent:'center'},initial:{fontSize:24,fontFamily:'Inter_400Regular',fontWeight:'400',color:colors.accent},profileName:{fontSize:18,fontFamily:'Inter_400Regular',fontWeight:'400',color:colors.ink},
+ wishMasonry:{flexDirection:'row',alignItems:'flex-start',gap:8},wishColumn:{flex:1,minWidth:0,gap:8},wishCard:{borderRadius:9,borderWidth:StyleSheet.hairlineWidth,borderColor:colors.line,backgroundColor:colors.surface,overflow:'hidden'},wishCardBody:{padding:8,gap:4},wishCardAction:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingTop:3},wishActionText:{fontSize:11,color:colors.accent,fontFamily:'Inter_400Regular',fontWeight:'400'},wishSettings:{width:32,height:32,alignItems:'center',justifyContent:'center'},
  recognition:{flexDirection:'row',alignItems:'center',gap:11},recognitionItem:{minHeight:36,flexDirection:'row',alignItems:'center',gap:4,paddingHorizontal:4},recognitionNumber:{fontSize:14,fontFamily:'Inter_400Regular',fontWeight:'400',fontVariant:['tabular-nums']},
 });
