@@ -404,7 +404,7 @@ test('WTX-TB-005 recording membership preview, tier eligibility and protected ho
 
 test('WTX-TB-005B original Wantiss membership visual identity preserves interactions',()=>{
  const file='src/screens/Main/profilePreview/membership/MembershipPreview.tsx',ui=fs.readFileSync(path.join(root,file),'utf8');
- assert.ok(ui.includes('wantiss-membership-glass-card'));assert.ok(ui.includes('CircleEmblem'));assert.ok(ui.includes('WANTISS · MEMBERSHIP'));assert.doesNotMatch(ui,/function Mascot\(/);
+ assert.ok(ui.includes('wantiss-membership-glass-card'));assert.ok(ui.includes('CircleEmblem'));assert.ok(ui.includes('>Wantiss</Text>'));assert.doesNotMatch(ui,/function Mascot\(/);
  assert.ok(ui.includes('width:\'25%\''));assert.ok(ui.includes("circleThemes[catalogTier].night"));assert.ok(ui.includes('offerOffsets.current[category]'));assert.ok(ui.includes("setCatalogTier(tier);setPage('benefits')"));
  assert.equal(gitBlob('src/screens/Main/profilePreview/ProfilePages.tsx'),'06638a08cdad13700646c018f1e31f766c26b2b5');
 });
