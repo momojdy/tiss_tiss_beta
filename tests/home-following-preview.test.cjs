@@ -375,3 +375,29 @@ test('WTX-TB-004I wish discovery uses two balanced columns and thin settings ico
  const w=fs.readFileSync(path.join(root,'src/screens/Main/home/discovery/PreviewWishlistScreen.tsx'),'utf8');
  assert.ok(w.includes('testID="wish-discovery-masonry"'));assert.ok(w.includes('columns:[typeof wishes,typeof wishes]=[[],[]]'));assert.ok(w.includes('heights[0]<=heights[1]'));assert.ok(w.includes('aspectRatio:product.imageRatio'));assert.ok(w.includes('wishes={discovered} onOpen={item=>openList(item,WISH_ME)}'));assert.ok(w.includes('testID="wish-discovery-settings"'));assert.ok(w.includes('strokeWidth={1.25}'));assert.ok(w.includes('history.map(gift=>'));assert.ok(w.includes('discoverWishes(session,context,WISH_ME,Date.now())'));
 });
+
+test('WTX-TB-005 recording membership preview, tier eligibility and protected host integration',()=>{
+ const dir='src/screens/Main/profilePreview/membership/',read=p=>fs.readFileSync(path.join(root,p),'utf8');
+ const model=read(dir+'membershipPreviewModel.ts'),ui=read(dir+'MembershipPreview.tsx'),media=read(dir+'WardrobeImportPreview.tsx'),host=read('src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx'),app=read('App.tsx');
+ const mod={exports:{}};new Function('module','exports',ts.transpileModule(model,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(mod,mod.exports);
+ const m=mod.exports;
+ assert.equal(m.CURRENT_TIER,'silver');assert.equal(m.SAMPLE_GROWTH,469);
+ assert.deepEqual(m.TIERS.map(t=>t.id),['bronze','silver','gold','platinum','diamond','black']);
+ assert.deepEqual(m.TIERS.map(t=>m.benefitCount(t.id)),[12,14,15,16,16,19]);
+ assert.equal(m.progressFor('silver'),469/600);
+ assert.equal(m.nextTier('bronze',-1),'bronze');assert.equal(m.nextTier('black',1),'black');
+ assert.equal(m.nextTier('silver',1),'gold');assert.equal(m.nextTier('silver',-1),'bronze');
+ assert.equal(new Set(m.BENEFITS.map(b=>b.id)).size,m.BENEFITS.length);
+ assert.equal(new Set(m.OFFERS.map(b=>b.id)).size,m.OFFERS.length);
+ for(const cat of m.CATEGORIES){const cols=m.offerColumns(cat);assert.ok(cols.length);assert.ok(cols.every(col=>col.length<=(cat==='Shopping'?1:2)));assert.deepEqual(cols.flat(),m.visibleOffers(cat));}
+ const b=m.BENEFITS.find(b=>b.id==='late');assert.notEqual(m.benefitTerms('platinum',b),m.benefitTerms('diamond',b));
+ const claim=m.claimPreview([],m.OFFERS[0].id);assert.equal(claim.length,1);assert.equal(m.claimPreview(claim,claim[0]),claim);assert.equal(m.claimPreview(claim,'unknown'),claim);
+ assert.ok(ui.includes('offerOffsets.current[category]'));assert.ok(ui.includes("setCatalogTier(tier);setPage('benefits')"));assert.ok(ui.includes("if(menu){setMenu(false);return true;}"));
+ assert.ok(ui.includes('if(reduce||!active||!direction)'));assert.ok(ui.includes('membership-all-benefits-scroll'));assert.ok(ui.includes('membership-overflow'));
+ assert.ok(host.includes("if(current.id==='membership'&&membershipBack.current?.())return;"));assert.ok(host.includes("if(route.page==='record'&&route.record==='wardrobe')"));assert.ok(media.includes('wardrobe-source-sheet'));
+ assert.ok(app.includes('onMembershipPress={openMembership} onMemberCenterPress={openMembership}'));
+ assert.equal(gitBlob('src/screens/Main/mainMeScreen.tsx'),'66acffdc393495546c8981b6ea3992a66d293179');
+ assert.equal(gitBlob('src/screens/Main/profilePreview/ProfilePages.tsx'),'06638a08cdad13700646c018f1e31f766c26b2b5');
+ assert.equal(gitBlob('src/screens/Main/home/discovery/PreviewWishlistScreen.tsx'),'2fb095d391be3b13cac191a9f6b663cad95e9eba');
+ assert.doesNotMatch([model,ui,media].join('\n'),/supabase|\.rpc\(|\.upload\(|fetch\(/i);
+});
