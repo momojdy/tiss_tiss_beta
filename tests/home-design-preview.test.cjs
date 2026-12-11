@@ -3450,17 +3450,18 @@ test('Cart drag geometry supports unequal row sizes, distant insertion, edge scr
 });
 
 
-test('New Arrivals is a dedicated seller route from storefront and product details with continuous header fill',()=>{
+test('only Home New Arrivals opens the standalone marketplace calendar',()=>{
  const read=name=>fs.readFileSync(path.join(directory,name),'utf8');
- const controller=read('useHomeDesignPreview.ts'),journey=read('HomePreviewJourney.tsx'),store=read('PreviewStorefrontScreen.tsx'),pdp=read('PreviewProductScreen.tsx'),deep=read('PreviewProductDeepSections.tsx');
- assert.ok(controller.includes("shopPane:'arrivals'"));
- assert.ok(journey.includes('onNewArrivals={model.openShopArrivals}'));
- assert.ok(store.includes("if(value==='arrivals'&&!standaloneArrivals&&onNewArrivals){onNewArrivals(sellerId);return;}"));
- assert.ok(store.includes("standaloneArrivals=initialPane==='arrivals'"));
- assert.ok(store.includes('testID="preview-new-arrivals-page"'));
- assert.ok(store.includes('!standaloneArrivals&&<View pointerEvents="box-none"'));
- assert.ok(store.includes('height:insets.top,backgroundColor:standaloneArrivals?s.arrivalsHeader.backgroundColor:s.top.backgroundColor'));
- assert.ok(store.includes('dayActive: {borderBottomColor: colors.accent}'));
- assert.ok(pdp.includes('onNewArrivals={actions.onShopArrivals?'));
- assert.ok(deep.includes("if(item.id==='new'&&onNewArrivals)onNewArrivals()"));
+ const controller=read('useHomeDesignPreview.ts'),journey=read('HomePreviewJourney.tsx'),store=read('PreviewStorefrontScreen.tsx'),deep=read('PreviewProductDeepSections.tsx');
+ const home=fs.readFileSync(path.join(root,'src/screens/Main/mainHomeScreen.tsx'),'utf8');
+ assert.ok(controller.includes("push({type:'homeArrivals'})"));
+ assert.ok(journey.includes("case 'homeArrivals': content=<PreviewHomeArrivalsScreen"));
+ assert.ok(home.includes("id==='newArrivals'&&preview.enabled"));
+ assert.ok(home.includes('preview.openHomeArrivals()'));
+ assert.ok(store.includes("tab.key === 'message' ? openMessage() : choosePane(tab.key)"));
+ assert.ok(deep.includes('onPress={() => setTab(item.id)}'));
+ assert.doesNotMatch(journey+controller+deep,/openShopArrivals|onShopArrivals|onNewArrivals/);
+ assert.ok(store.includes('height:insets.top,backgroundColor:s.top.backgroundColor'));
+ assert.ok(store.includes('height:insets.top,backgroundColor:s.homeArrivalsHeader.backgroundColor'));
+ assert.ok(store.includes('PREVIEW_PRODUCTS,sellerId,anchor'));
 });
