@@ -405,7 +405,7 @@ test('WTX-TB-005 recording membership preview, tier eligibility and protected ho
 test('WTX-TB-005B original Wantiss membership visual identity preserves interactions',()=>{
  const file='src/screens/Main/profilePreview/membership/MembershipPreview.tsx',ui=fs.readFileSync(path.join(root,file),'utf8');
  assert.ok(ui.includes('wantiss-membership-glass-card'));assert.ok(ui.includes('CircleEmblem'));assert.ok(ui.includes('WANTISS · MEMBERSHIP'));assert.doesNotMatch(ui,/function Mascot\(/);
- assert.ok(ui.includes('width:\'25%\''));assert.ok(ui.includes("circleThemes[catalogTier].night"));assert.ok(ui.includes('offerOffsets.current[category]'));assert.ok(ui.includes("setCatalogTier(tier);setPage('benefits')"));
+ assert.ok(ui.includes('width:\'25%\''));assert.ok(ui.includes("membershipMaterialFor(catalogTier).night"));assert.ok(ui.includes('offerOffsets.current[category]'));assert.ok(ui.includes("setCatalogTier(tier);setPage('benefits')"));
  assert.equal(gitBlob('src/screens/Main/profilePreview/ProfilePages.tsx'),'06638a08cdad13700646c018f1e31f766c26b2b5');
 });
 
@@ -449,5 +449,5 @@ test('WTX-TB-005F original card layout and material scroll indicator',()=>{
 
 test('WTX-TB-005H purple Basic tier preserves compact cards and dynamic pager',()=>{
  const ui=fs.readFileSync(path.join(root,'src/screens/Main/profilePreview/membership/MembershipPreview.tsx'),'utf8');
- assert.ok(ui.includes("basic:{light:['#A581D2','#E0CCF6','#936CC5']"));assert.ok(ui.includes('step=100/TIERS.length'));assert.ok(ui.includes("if(tier==='basic')return"));assert.ok(ui.includes('paddingHorizontal:14,paddingVertical:11,gap:8'));assert.ok(ui.includes('size={94}'));
+ assert.ok(ui.includes("basic:{light:['#FFF5FB','#EDE6F7','#E4ECFA']"));assert.ok(ui.includes('step=100/TIERS.length'));assert.ok(ui.includes('return circleThemes[tier]??circleThemes.silver'));assert.ok(ui.includes("if(tier==='basic')return"));assert.ok(ui.includes('paddingHorizontal:14,paddingVertical:11,gap:8'));assert.ok(ui.includes('size={94}'));
 });
