@@ -22,7 +22,8 @@ export function StickerMessage({body}:{body:string}){
 }
 export function stickerMessagePreview(body:string){return decodeStickerMessage(body)?'Sticker':body;}
 
-export function WantissStickerPicker({owner,disabled,onSend,renderEmoji,onKeyboard,ink='#302631',surface='#FFFFFF',muted='#827783'}:{owner:string;disabled:boolean;onSend:(assetKey:string)=>Promise<boolean>;renderEmoji?:()=>ReactNode;onKeyboard?:()=>void;ink?:string;surface?:string;muted?:string}){
+export function WantissStickerPicker({owner,disabled,onSend,renderEmoji,onKeyboard,ink='#302631',surface='#FFFFFF',muted='#827783',dark=false}:{dark?:boolean;owner:string;disabled:boolean;onSend:(assetKey:string)=>Promise<boolean>;renderEmoji?:()=>ReactNode;onKeyboard?:()=>void;ink?:string;surface?:string;muted?:string}){
+ const accent=dark?'#F485D2':'#BF008E';
  const {width,height}=useWindowDimensions();
  const [packs,setPacks]=useState<StickerPack[]>([]);
  const [tab,setTab]=useState(renderEmoji?'unicode':'');
@@ -68,7 +69,7 @@ export function WantissStickerPicker({owner,disabled,onSend,renderEmoji,onKeyboa
  const columns=selected?.columns||5;const cell=Math.min(76,Math.floor((width-30)/columns));
  const panelHeight=Math.max(130,Math.min(245,height*.29));
  const isUnicode=tab==='unicode'&&!!renderEmoji;
- const tabStyle=(active:boolean)=>({minWidth:54,height:42,alignItems:'center' as const,justifyContent:'center' as const,paddingHorizontal:8,borderRadius:5,backgroundColor:active?'#F5E4EF':'transparent'});
+ const tabStyle=(active:boolean)=>({minWidth:54,height:42,alignItems:'center' as const,justifyContent:'center' as const,paddingHorizontal:8,borderRadius:5,backgroundColor:active?(dark?'#50324D':'#F5E4EF'):'transparent'});
  return <View style={{backgroundColor:surface}} testID="wantiss-sticker-picker">
   {isUnicode?renderEmoji?.():<View style={{height:panelHeight}}>
    <View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:10,gap:14,minHeight:29}}>
@@ -77,7 +78,7 @@ export function WantissStickerPicker({owner,disabled,onSend,renderEmoji,onKeyboa
    </View>
    {selected&&list.length?<FlatList key={selected.id+'-'+columns+'-'+filter} data={list} numColumns={columns} keyExtractor={i=>i.id} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingHorizontal:5,paddingBottom:6}} renderItem={({item})=><Pressable accessibilityRole="button" accessibilityLabel={'Send '+item.label} accessibilityHint="Hold to add or remove favorite" disabled={disabled||pending||status!=='ready'} onPress={()=>void send(item)} onLongPress={()=>favorite(item)} style={{flex:0,width:(100/columns)+'%' as `${number}%`,height:cell+7,alignItems:'center',justifyContent:'center',opacity:status==='error'?.65:1}}><StickerArtwork assetKey={item.assetKey} label={item.label} size={cell}/></Pressable>}/>:<View style={{flex:1,justifyContent:'center',alignItems:'center',padding:16}}><Text style={{fontSize:12,color:muted,textAlign:'center'}}>{status==='loading'?'Loading sticker collections…':status==='error'?'Stickers could not be loaded. Try again.':filter==='all'?'No published stickers yet.':filter==='favorites'?'Hold a sticker to add it to Favorites.':'Your recently sent stickers will appear here.'}</Text></View>}
   </View>}
-  <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{flexGrow:0,borderTopWidth:.5,borderColor:'#E9E1E7'}} contentContainerStyle={{alignItems:'center',paddingHorizontal:6,gap:3}}>
+  <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{flexGrow:0,borderTopWidth:.5,borderColor:dark?'#3C3341':'#E9E1E7'}} contentContainerStyle={{alignItems:'center',paddingHorizontal:6,gap:3}}>
    {renderEmoji?<Pressable accessibilityRole="tab" accessibilityLabel="Standard emojis" accessibilityState={{selected:isUnicode}} style={tabStyle(isUnicode)} onPress={()=>setTab('unicode')}><Text style={{fontSize:12,color:ink}}>Emoji</Text></Pressable>:null}
    {packs.map(p=><Pressable key={p.id} accessibilityRole="tab" accessibilityLabel={p.label} accessibilityState={{selected:!isUnicode&&selected?.id===p.id}} style={tabStyle(!isUnicode&&selected?.id===p.id)} onPress={()=>{setTab(p.id);setFilter('all');}}><StickerArtwork assetKey={p.iconKey||p.items[0].assetKey} label={p.label} size={31}/></Pressable>)}
    {status==='error'?<Pressable accessibilityRole="button" onPress={()=>setRevision(v=>v+1)} style={tabStyle(false)}><Text style={{fontSize:11,color:accent}}>Retry</Text></Pressable>:null}

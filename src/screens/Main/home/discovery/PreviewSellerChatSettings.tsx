@@ -4,6 +4,7 @@ import {Feather, Ionicons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {QUICK_MENU_DOT_SIZES} from '../../../../shared/quickMenu/FloatingQuickMenuButton';
 import QRCode from 'react-native-qrcode-svg';
+import {darkConversationPalette} from '../../../../shared/messaging/ConversationVisuals';
 import {ConversationGallery,type GalleryItem} from '../../../../shared/messaging/ConversationSettingsContent';
 import {conversationLinks} from '../../../../shared/messaging/conversationSharing';
 import {ConversationPresence} from '../../../../shared/messaging/ConversationVisuals';
@@ -25,18 +26,18 @@ export function ChatIcon({name, label, onPress, testID, color = colors.ink}: {
     <Feather name={name} size={20} color={color}/>
   </Pressable>;
 }
-export function ChatHeader({title, onBack, children, subtitle, onTitlePress, onQuickMenu, leading, titleAccessibilityLabel}: {title: string; onBack: () => void; children?: ReactNode; subtitle?: ReactNode; onTitlePress?:()=>void; onQuickMenu?:()=>void; leading?:ReactNode; titleAccessibilityLabel?:string}) {
+export function ChatHeader({title, onBack, children, subtitle, onTitlePress, onQuickMenu, leading, titleAccessibilityLabel, dark=false}: {dark?:boolean;title: string; onBack: () => void; children?: ReactNode; subtitle?: ReactNode; onTitlePress?:()=>void; onQuickMenu?:()=>void; leading?:ReactNode; titleAccessibilityLabel?:string}) {
   const insets = useSafeAreaInsets();
-  return <View style={[s.header,{paddingTop:insets.top}]}>
+  return <View style={[s.header,{paddingTop:insets.top},dark&&{backgroundColor:darkConversationPalette.header}]}>
     <View style={s.headerRow}>
-      <ChatIcon name="chevron-left" label="Go back" onPress={onBack} testID="preview-chat-back"/>
+      <ChatIcon name="chevron-left" label="Go back" onPress={onBack} testID="preview-chat-back" color={dark?darkConversationPalette.ink:undefined}/>
       <View style={[s.grow,s.identity]}>{leading&&onTitlePress?<Pressable accessibilityRole="button" accessibilityLabel={titleAccessibilityLabel??('Visit '+title+' shop')} onPress={onTitlePress}>{leading}</Pressable>:leading}<View style={s.grow}>
-        {onTitlePress?<Pressable testID="preview-chat-open-shop" accessibilityRole="button" accessibilityLabel={titleAccessibilityLabel??('Visit '+title+' shop')} onPress={onTitlePress}><Text numberOfLines={1} style={s.headerTitle}>{title}</Text></Pressable>:<Text numberOfLines={1} accessibilityRole="header" style={s.headerTitle}>{title}</Text>}
+        {onTitlePress?<Pressable testID="preview-chat-open-shop" accessibilityRole="button" accessibilityLabel={titleAccessibilityLabel??('Visit '+title+' shop')} onPress={onTitlePress}><Text numberOfLines={1} style={[s.headerTitle,dark&&{color:darkConversationPalette.ink}]}>{title}</Text></Pressable>:<Text numberOfLines={1} accessibilityRole="header" style={[s.headerTitle,dark&&{color:darkConversationPalette.ink}]}>{title}</Text>}
         {subtitle}
       </View></View>
       {children}
       {onQuickMenu?<Pressable testID="preview-chat-quick-menu" accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu" onPress={onQuickMenu} hitSlop={3} style={s.headerDots}>
-        {QUICK_MENU_DOT_SIZES.map(size => <View key={size} pointerEvents="none" accessible={false} style={{width:size,height:size,borderRadius:size/2,backgroundColor:'#000'}}/>)}
+        {QUICK_MENU_DOT_SIZES.map(size => <View key={size} pointerEvents="none" accessible={false} style={{width:size,height:size,borderRadius:size/2,backgroundColor:dark?darkConversationPalette.ink:'#000'}}/>)}
       </Pressable>:null}
     </View>
   </View>;
