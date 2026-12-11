@@ -54,5 +54,6 @@ export function createAppearanceStore(storage:AppearanceStorage){
  };
  return {getSnapshot:()=>snapshot,subscribe:(listener:()=>void)=>{listeners.add(listener);return()=>{listeners.delete(listener);};},hydrate,
   setMain:(mode:AppearanceMode,all=false)=>change(p=>setMainMode(p,mode,all)),
+  toggleMain:()=>change(p=>setMainMode(p,p.main==='dark'?'light':'dark',false)),
   setFeature:(key:string,mode:AppearanceMode)=>change(p=>setFeatureMode(p,key,mode))};
 }

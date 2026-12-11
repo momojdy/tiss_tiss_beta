@@ -1,5 +1,6 @@
 import React, {useEffect,useRef,useState} from 'react';
-import {Animated,Image,Pressable,ScrollView,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
+import {toggleMainAppearance,useMainAppearance} from '../../../../shared/appearance/useAppearance';
+import {Alert,Animated,Image,Pressable,ScrollView,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ThinMenuIcon} from '../../../../shared/quickMenu/ThinMenuIcon';
 import {primaryQuickActions,secondaryQuickActions,type QuickMenuAction,type QuickMenuInbox} from '../../../../shared/quickMenu/menuContract';
@@ -14,10 +15,20 @@ const logo='https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/hea
 
 /** The canonical Wantiss popup, in the existing preview Modal's active layer.
  * Never read live inbox, Wallet, account or payment data from this design. */
-export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onAction,onSeller,onBack,onClose,inbox,feature='marketplace',testID='preview-chat-quick-menu-sheet',dark=false}:{dark?:boolean;
+export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onAction,onSeller,onBack,onClose,inbox,feature='marketplace',testID='preview-chat-quick-menu-sheet',dark:darkOverride}:{dark?:boolean;
   page:ChatQuickMenuPage;feature?:string|null;session?:PreviewChatSession;sellerId?:string;reducedMotion:boolean;inbox?:QuickMenuInbox;testID?:string;
   onAction:(action:QuickMenuAction)=>void;onSeller?:(id:string)=>void;onBack?:()=>void;onClose:()=>void;
 }){
+  const mainAppearance=useMainAppearance();
+  const dark=mainAppearance.ready?mainAppearance.dark:darkOverride??mainAppearance.dark;
+  const changingAppearance=useRef(false);
+  const activateAction=async(key:QuickMenuAction)=>{
+    if(key!=='dark'){onAction(key);return;}
+    if(changingAppearance.current)return;
+    changingAppearance.current=true;
+    try{const ok=await toggleMainAppearance();if(ok)onClose();else Alert.alert('Appearance','Could not change appearance. Please try again.');}
+    finally{changingAppearance.current=false;}
+  };
   const palette=useFeaturePalette(feature);
   const menuInk=dark?'#F5EFF6':palette.menuText;
   const menuIcon=dark?'#F5EFF6':palette.menuIcon??colors.accent;
@@ -33,11 +44,11 @@ export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onActi
   const selected=actions.find(item=>item[0]===page);
   const ids=session&&sellerId?[...new Set([sellerId,...Object.keys(session.threads)])]:[];
   const tile=([key,label,icon]:readonly [QuickMenuAction,string,string],primary:boolean)=>
-    <Pressable key={key} testID={'preview-chat-quick-'+key} accessibilityRole="button" accessibilityLabel={label}
-      onPress={()=>onAction(key)} style={[s.tile,{width:primary?'20%':76}]}>
+    <Pressable key={key} testID={'preview-chat-quick-'+key} accessibilityRole="button" accessibilityLabel={key==='dark'&&dark?'Light Mode':label}
+      onPress={()=>void activateAction(key)} style={[s.tile,{width:primary?'20%':76}]}>
       {key==='home'?<View style={s.logo}>
         {logoFailed?<Text style={s.logoFallback}>W</Text>:<Image source={{uri:logo}} onError={()=>setLogoFailed(true)} style={s.logoImage} resizeMode="contain" accessible={false}/>}
-      </View>:<><ThinMenuIcon name={icon} color={menuIcon}/><Text style={[s.label,menuInk?{color:menuInk}:null]}>{label}</Text></>}
+      </View>:<><ThinMenuIcon name={key==='dark'&&dark?'sun':icon} color={menuIcon}/><Text style={[s.label,menuInk?{color:menuInk}:null]}>{key==='dark'&&dark?'Light Mode':label}</Text></>}
       {inbox?.status==='ready'&&(key==='messages'||key==='notifications')&&inbox[key]>0?<View style={[s.count,{backgroundColor:key==='messages'?inbox.messageColor:inbox.notificationColor}]}><Text style={[s.countText,{color:contrastInk(key==='messages'?inbox.messageColor:inbox.notificationColor)}]}>{inbox[key]>99?'99+':inbox[key]}</Text></View>:null}
     </Pressable>;
   const unreadIds=ids.filter(id=>session&&getPreviewChatThread(session,id).unread>0);
@@ -68,7 +79,7 @@ export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onActi
                   <Text style={[s.hint,dark&&{color:'#B7ABB9'}]}>{thread.unread?thread.unread+' new sample messages':'Sample conversation'}</Text></View>
               </Pressable>;
             }):<Text style={[s.hint,dark&&{color:'#B7ABB9'}]}>No new sample notifications.</Text>}
-          </>:<Text style={[s.hint,dark&&{color:'#B7ABB9'}]}>{page==='dark'?'Appearance remains unchanged in this design preview.':'This destination is represented for design only. No live account operation is connected.'}</Text>}
+          </>:<Text style={[s.hint,dark&&{color:'#B7ABB9'}]}>{page==='dark'?'Use the appearance shortcut to switch Main Wantiss between light and dark mode.':'This destination is represented for design only. No live account operation is connected.'}</Text>}
           <Pressable accessibilityRole="button" accessibilityLabel="Back to quick menu" onPress={onBack} style={s.back}><Text style={[s.cancelText,menuInk?{color:menuInk}:null]}>Back to shortcuts</Text></Pressable>
         </View>}
         <Pressable accessibilityRole="button" accessibilityLabel="Cancel" onPress={onClose} style={[s.cancel,dark&&{backgroundColor:'#302838',borderColor:'#3C3341'}]}><Text style={[s.cancelText,menuInk?{color:menuInk}:null]}>Cancel</Text></Pressable>

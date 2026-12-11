@@ -1149,3 +1149,7 @@ The Main Home search header is a transparent overlay over the regular channel sc
 ### 2026-12-11 — Main Settings quick menu
 
 Settings now includes the canonical ascending three-dot trigger in its existing right header slot. The shared Wantiss menu uses the Main appearance and existing unread summary; its shortcuts route through the current host, and Dark Mode opens the existing Appearance sheet. Existing settings rows, title position and feature appearance independence are unchanged. No backend changes or deployment. Native visual acceptance pending.
+
+### 2026-12-11 — Main Quick Menu appearance toggle
+
+The canonical Main quick menu now toggles the persisted Main appearance directly in both directions and closes on successful save. The menu presents Light Mode when Main is dark. Main shopping preview, arrivals, Settings and conversation menus share this behavior rather than opening a placeholder. Feature and Wallet choices are never broadcast by the quick toggle; applying to all remains exclusive to the existing Settings Appearance confirmation. Native verification pending; no deployment or backend changes.

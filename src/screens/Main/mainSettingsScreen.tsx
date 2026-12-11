@@ -113,7 +113,7 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
         </View>
       </ScrollView>
       <Modal visible={quickMenuOpen} transparent animationType="none" statusBarTranslucent onRequestClose={()=>setQuickMenuOpen(false)}>
-        {quickMenuOpen?<PreviewChatQuickMenu page="menu" dark={appearance.dark} inbox={inbox} reducedMotion={false} testID="main-settings-quick-menu-sheet" onClose={()=>setQuickMenuOpen(false)} onAction={action=>{setQuickMenuOpen(false);if(action==='dark')openAppearance();else onQuickMenuAction(action);}}/>:null}
+        {quickMenuOpen?<PreviewChatQuickMenu page="menu" dark={appearance.dark} inbox={inbox} reducedMotion={false} testID="main-settings-quick-menu-sheet" onClose={()=>setQuickMenuOpen(false)} onAction={action=>{setQuickMenuOpen(false);if(action!=='dark')onQuickMenuAction(action);}}/>:null}
       </Modal>
       <Modal visible={appearanceOpen} transparent animationType="fade" statusBarTranslucent onRequestClose={closeAppearance}>
         <Pressable style={styles.modalBackdrop} onPress={closeAppearance}>

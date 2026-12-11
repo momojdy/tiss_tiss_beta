@@ -2,6 +2,8 @@ import {useCallback,useEffect,useSyncExternalStore} from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {createAppearanceStore,featureMode,type AppearanceMode} from './preferences';
 export const appearanceStore=createAppearanceStore(AsyncStorage);
+/** Main quick menus switch only Main, after hydration, using the ordered preference queue. */
+export const toggleMainAppearance=()=>appearanceStore.toggleMain();
 export function useAppearance(){
  const snapshot=useSyncExternalStore(appearanceStore.subscribe,appearanceStore.getSnapshot,appearanceStore.getSnapshot);
  useEffect(()=>{void appearanceStore.hydrate();},[]);

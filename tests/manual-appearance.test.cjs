@@ -61,9 +61,28 @@ test('Main Settings uses the existing Wantiss quick menu and local appearance co
  assert.ok(settings.includes('testID="main-settings-quick-menu"'));
  assert.ok(settings.includes('QUICK_MENU_DOT_SIZES.map'));
  assert.ok(settings.includes('<PreviewChatQuickMenu page="menu" dark={appearance.dark} inbox={inbox}'));
- assert.ok(settings.includes("if(action==='dark')openAppearance();else onQuickMenuAction(action)"));
+ assert.ok(settings.includes("if(action!=='dark')onQuickMenuAction(action)"));
  assert.ok(settings.includes('onRequestClose={()=>setQuickMenuOpen(false)}'));
  assert.ok(app.includes("setInboxReturnScreen('settings');setBuyerScreen(action)"));
  assert.ok(app.includes("setQuickMenuReturnScreen('settings')"));
  assert.ok(app.includes("setSavedReturnScreen('settings')"));
+});
+
+
+test('Main quick menu toggles persisted Main only, including queued taps and restart',async()=>{
+ let raw=JSON.stringify(setFeatureMode(setMainMode(initialAppearance,'light',true),'stayz','dark'));
+ const storage={getItem:async()=>raw,setItem:async(_key,value)=>{raw=value;}};
+ const store=createAppearanceStore(storage);
+ assert.equal(await store.toggleMain(),true);assert.equal(store.getSnapshot().preferences.main,'dark');
+ assert.equal(featureMode(store.getSnapshot().preferences,'goodies'),'light');assert.equal(featureMode(store.getSnapshot().preferences,'stayz'),'dark');
+ const restarted=createAppearanceStore(storage);await restarted.hydrate();assert.equal(restarted.getSnapshot().preferences.main,'dark');
+ assert.deepEqual(await Promise.all([restarted.toggleMain(),restarted.toggleMain()]),[true,true]);assert.equal(restarted.getSnapshot().preferences.main,'dark');
+ assert.equal(await restarted.toggleMain(),true);assert.equal(restarted.getSnapshot().preferences.main,'light');assert.equal(featureMode(restarted.getSnapshot().preferences,'stayz'),'dark');
+});
+test('Main menu handles appearance directly, instead of handing it to sample or chat routes',()=>{
+ const menu=fs.readFileSync(path.join(root,'src/screens/Main/home/discovery/PreviewChatQuickMenu.tsx'),'utf8'),app=fs.readFileSync(path.join(root,'App.tsx'),'utf8');
+ assert.ok(menu.includes("if(key!=='dark'){onAction(key);return;}"));
+ assert.ok(menu.includes('await toggleMainAppearance();if(ok)onClose()'));
+ assert.ok(menu.includes("key==='dark'&&dark?'Light Mode':label"));
+ assert.doesNotMatch(app,/Dark mode is not connected to main messaging yet/);
 });

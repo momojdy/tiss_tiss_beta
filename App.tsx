@@ -4,6 +4,7 @@ import { createAuthLinkConsumer } from './src/auth/authLinks';
 import { INTERNAL_GOODIES_PREVIEW_MODE, createPreviewModeTransport, synchronizePreviewMode, INTERNAL_GOODIES_PREVIEW_CHALLENGE, provePreviewSession } from './src/auth/goodiesPreviewMode';
 import {useUnreadSummary} from './src/shared/inbox/useUnreadSummary';
 import type {QuickMenuAction} from './src/shared/quickMenu/menuContract';
+import {toggleMainAppearance} from './src/shared/appearance/useAppearance';
 import { useLoginShoppingMarket } from './src/screens/Main/home/useLoginShoppingMarket';
 import type {MeDockProps} from './src/screens/Main/mainHomeScreen';
 import {PreviewShopMessagingContext} from './src/screens/Main/home/discovery/PreviewShopMessagingContext';
@@ -425,7 +426,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         rememberChat(conversationId);setGoodiesReturnScreen('messages');setGoodiesDiscoveryIntent(undefined);setGoodiesInitialRoute(route);setBuyerScreen('goodies');
       };
       const chatUniversalAction=(action:QuickMenuAction,conversationId:string)=>{
-        if(action==='dark'){Alert.alert('Appearance','Dark mode is not connected to main messaging yet.');return;}
+        if(action==='dark'){void toggleMainAppearance().then(ok=>{if(!ok)Alert.alert('Appearance','Could not change appearance. Please try again.');});return;}
         if(action==='home'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setBuyerScreen('home');return;}
         rememberChat(conversationId);
         if(action==='notifications'){setInboxReturnScreen('messages');setBuyerScreen('notifications');}
