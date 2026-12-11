@@ -623,7 +623,7 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
             </View>
           </View>
           <PreviewShopRecommendations sellerName={product.sellerName} items={shopListings}
-            width={width} onProduct={actions.onProduct} onShop={visitShopProducts} onGroupBuy={actions.onGroupProduct}/>
+            width={width} onProduct={actions.onProduct} onShop={visitShopProducts} onNewArrivals={actions.onShopArrivals?()=>actions.onShopArrivals?.(product.sellerId):undefined} onGroupBuy={actions.onGroupProduct}/>
           {garmentSizeOption ? <View onLayout={event => recordSection('size', event)}>
             <PreviewSizeAssistant product={product} option={garmentSizeOption}
               selectedSize={selection.options[garmentSizeOption.id] || garmentSizeOption.values[0]}

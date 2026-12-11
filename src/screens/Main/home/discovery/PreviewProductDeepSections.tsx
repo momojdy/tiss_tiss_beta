@@ -45,12 +45,13 @@ export function previewExampleSize(values: readonly string[], height: number, we
     Math.abs(SIZE_ORDER.indexOf(best.toUpperCase()) - targetIndex) ? value : best, order[0]);
 }
 
-export function PreviewShopRecommendations({sellerName, items, width, onProduct, onShop, onGroupBuy}: {
+export function PreviewShopRecommendations({sellerName, items, width, onProduct, onShop, onGroupBuy,onNewArrivals}: {
   sellerName: string;
   items: readonly PreviewProduct[];
   width: number;
   onProduct: (id: string) => void;
   onShop: () => void;
+  onNewArrivals?:()=>void;
   onGroupBuy?: (id:string)=>void;
 }) {
  const {styles,colors}=useTheme();
@@ -69,13 +70,13 @@ export function PreviewShopRecommendations({sellerName, items, width, onProduct,
         accessibilityLabel="Sort shop products">
         {TABS.map(item => <Pressable key={item.id} testID={'preview-shop-tab-' + item.id}
           accessibilityRole="tab" accessibilityState={{selected: tab === item.id}}
-          onPress={() => setTab(item.id)} style={styles.tab}>
+          onPress={() => {if(item.id==='new'&&onNewArrivals)onNewArrivals();else setTab(item.id);}} style={styles.tab}>
           <Text style={[styles.tabText, tab === item.id && styles.tabActive]}>{item.label}</Text>
           {tab === item.id ? <View style={styles.tabLine}/> : null}
         </Pressable>)}
       </ScrollView>
       <Pressable testID="preview-shop-recommendations-all" accessibilityRole="button"
-        accessibilityLabel={'Browse ' + sellerName + ' shop'} onPress={onShop} style={styles.shopTabMore}>
+        accessibilityLabel={'Browse ' + sellerName + ' shop'} onPress={tab==='new'&&onNewArrivals?onNewArrivals:onShop} style={styles.shopTabMore}>
         <Svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke={colors.muted} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><Path d="m9 5 7 7-7 7"/></Svg>
       </Pressable>
     </View>

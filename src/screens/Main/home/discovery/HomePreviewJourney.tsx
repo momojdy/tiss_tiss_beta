@@ -48,7 +48,7 @@ function Scene({ route, active, model, cartHost }: { route: PreviewRoute; active
   const {styles: s}=useTheme();
   const {registerBack: registerRouteBack} = model;
   const registerBack = useCallback((handler: () => boolean) => registerRouteBack(route.key, handler), [registerRouteBack, route.key]);
-  const actions = { onBack: model.pop, onSearch: model.search, onProduct: model.openProduct, onShop: model.openShop, onShopProducts: model.openShopProducts, onGroupProduct: model.openGroupProduct, onCompareOffers: model.compareOffers, onMessage: model.openChat, onExitHome: model.close, onLive: model.openLive, onToggleFavorite: model.toggleFavorite, onCart: model.openCart, onSaved: model.openSavedProducts, onConfigureCart: model.configureCart, onAddToCart: model.add, onBuy: model.buy };
+  const actions = { onBack: model.pop, onSearch: model.search, onProduct: model.openProduct, onShop: model.openShop, onShopProducts: model.openShopProducts, onShopArrivals: model.openShopArrivals, onGroupProduct: model.openGroupProduct, onCompareOffers: model.compareOffers, onMessage: model.openChat, onExitHome: model.close, onLive: model.openLive, onToggleFavorite: model.toggleFavorite, onCart: model.openCart, onSaved: model.openSavedProducts, onConfigureCart: model.configureCart, onAddToCart: model.add, onBuy: model.buy };
   let content: React.ReactNode = null;
   switch (route.type) {
     case 'product': {
@@ -62,7 +62,7 @@ function Scene({ route, active, model, cartHost }: { route: PreviewRoute; active
       break;
     }
     case 'search': content = route.fromCart ? <PreviewCartSearchScreen history={model.history} onSearch={model.searchResults} onBack={model.pop}/> : <PreviewSearchScreen initialQuery={route.query} history={model.history} onSearch={model.searchResults} onBack={model.pop} />; break;
-    case 'catalog': content = route.sellerId ? <PreviewStorefrontScreen sellerId={route.sellerId} initialPane={route.shopPane} active={active} favorites={model.favorites}
+    case 'catalog': content = route.sellerId ? <PreviewStorefrontScreen sellerId={route.sellerId} initialPane={route.shopPane} onNewArrivals={model.openShopArrivals} active={active} favorites={model.favorites}
       following={model.followedSellerIds.includes(route.sellerId)} onToggleFollow={() => model.toggleFollow(route.sellerId!)}
       cartCount={model.cartCount} onBack={model.pop} onProduct={model.openProduct} onToggleFavorite={model.toggleFavorite}
       onCart={model.openCart} onMessage={model.openShopChat} onExitHome={model.close} onAddToCart={model.add} selectionFor={model.selectionFor} />

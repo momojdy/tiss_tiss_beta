@@ -3448,3 +3448,19 @@ test('Cart drag geometry supports unequal row sizes, distant insertion, edge scr
  assert.match(drag,/onPanResponderTerminate/);assert.match(drag,/onPanResponderRelease/);assert.match(drag,/scrollTo\(\{y:target,animated:false\}\)/);
  assert.match(drag,/onAccessibilityAction/);
 });
+
+
+test('New Arrivals is a dedicated seller route from storefront and product details with continuous header fill',()=>{
+ const read=name=>fs.readFileSync(path.join(directory,name),'utf8');
+ const controller=read('useHomeDesignPreview.ts'),journey=read('HomePreviewJourney.tsx'),store=read('PreviewStorefrontScreen.tsx'),pdp=read('PreviewProductScreen.tsx'),deep=read('PreviewProductDeepSections.tsx');
+ assert.ok(controller.includes("shopPane:'arrivals'"));
+ assert.ok(journey.includes('onNewArrivals={model.openShopArrivals}'));
+ assert.ok(store.includes("if(value==='arrivals'&&!standaloneArrivals&&onNewArrivals){onNewArrivals(sellerId);return;}"));
+ assert.ok(store.includes("standaloneArrivals=initialPane==='arrivals'"));
+ assert.ok(store.includes('testID="preview-new-arrivals-page"'));
+ assert.ok(store.includes('!standaloneArrivals&&<View pointerEvents="box-none"'));
+ assert.ok(store.includes('height:insets.top,backgroundColor:standaloneArrivals?s.arrivalsHeader.backgroundColor:s.top.backgroundColor'));
+ assert.ok(store.includes('dayActive: {borderBottomColor: colors.accent}'));
+ assert.ok(pdp.includes('onNewArrivals={actions.onShopArrivals?'));
+ assert.ok(deep.includes("if(item.id==='new'&&onNewArrivals)onNewArrivals()"));
+});

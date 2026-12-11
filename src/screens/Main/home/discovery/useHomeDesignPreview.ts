@@ -127,6 +127,10 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = homeDesign
     const product = selectPreviewProducts({sellerId})[0];
     if (product) push({type:'catalog',title:product.sellerName,sellerId,shopPane:'catalog'});
   },[push]);
+  const openShopArrivals = useCallback((sellerId:string)=>{
+    const product=selectPreviewProducts({sellerId})[0];
+    if(product)push({type:'catalog',title:product.sellerName,sellerId,shopPane:'arrivals'});
+  },[push]);
   const search = useCallback((query = '') => { push({ type: 'search', query }); }, [push]);
   const searchResults = useCallback((query: string) => {
     const trimmed = query.trim().slice(0, 120);
@@ -309,7 +313,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = homeDesign
       return product ? deliveryForDemoProduct(addressBook, product, pickupSelections[id]) : chooseDemoDelivery(addressBook);
     },
     previewCommitmentsUsdCents: joinedGroups.reduce((sum, join) => sum + join.requiredUsdCents, 0), previewJoinGroup, history, recentProductIds, feedFilters, setFeedFilters, toast, setToast, selections, pop, back, close, registerBack,
-    openProduct, openGroupProduct, discover, compareOffers, openShop, openShopProducts, openShopImpression, search, searchResults, category, openLive, openCart, openChat, openShopChat, story, toggleFavorite, toggleFollow, select, add, buy,
+    openProduct, openGroupProduct, discover, compareOffers, openShop, openShopProducts, openShopArrivals, openShopImpression, search, searchResults, category, openLive, openCart, openChat, openShopChat, story, toggleFavorite, toggleFollow, select, add, buy,
     cartWorkspace, updateCartWorkspace, voucherChoice, setVoucherChoice, loadCartExamples, editCartLine, removeCartLines, moveCartToSaved, moveCartItem, reorderCartItem, openCartSearch, cartAddress:chooseDemoDelivery(addressBook), updateCartAddress, finishCartCheckout,
     configureCart, rememberCartDraft, commitConfiguredCart, confirmPurchase, checkout, quantity, remove, finish, cartCount: cart.reduce((total, line) => total + line.quantity, 0),
     selectionFor: (id: string, routeKey?: string) => {
