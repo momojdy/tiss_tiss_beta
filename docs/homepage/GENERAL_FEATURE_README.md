@@ -741,3 +741,7 @@ Private avatar recognition now uses 15-point thin gift icons with small 9-point 
 ### 2026-12-11 — WTX-TB-004F tiny floating soap bubbles
 
 Private avatar gift recognition uses a 30-point translucent SVG radial-gradient sphere with a light iridescent rim and reflection glints, rather than a white fill or heavy shadow. The thin gift-arrow symbol and small count sit inside; the count aligns beneath the arrow. Theme-aware transparency, original opposite drift, reduced-motion handling, invisible hit area and filtered Gift Activity navigation remain. Other profile and Me surfaces, backend and deployment unchanged. Native visual verification pending.
+
+### 2026-12-11 — WTX-TB-004G centered gift recognition
+
+The existing 30-point translucent avatar bubbles retain their animation, colors, glints and Gift Activity routing. The 18-point gift/arrow glyph is centered horizontally and the count is aligned directly below the arrow. The social profile leading into Creator Center now places both recognition badges in the same row as followers, following and likes, using 14-point thin icons and 10-point counts. Other recognition placements and the locked main Me screen remain unchanged. Updated regression assertions and protected-surface hashes; native visual verification pending. No backend or deployment changes.
