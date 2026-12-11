@@ -172,7 +172,7 @@
     "src/shared/appearance/mainStyles.ts": "d743a692db9b92b18295c320b24383f1214f6c45",
     "src/screens/Main/profilePreview/profilePreviewModel.ts": "453c647cd331f4649067ace6a4b0d8eb187d9c11",
     "src/screens/Main/profilePreview/profilePrimitives.tsx": "2106c1af03906758d8a6ec7a74b1213090433f57",
-    "src/screens/Main/profilePreview/ProfilePages.tsx": "c56292acf8ce94eb94eb789cdc0f9f9d6428eeef",
+    "src/screens/Main/profilePreview/ProfilePages.tsx": "06638a08cdad13700646c018f1e31f766c26b2b5",
     "src/screens/Main/profilePreview/ProfileTools.tsx": "fa1156a378e6e14b71968ec1bfd7a82ed98c086d",
     "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": "176b1bb390a9f2d4a1b73689abfd7695e11b6f5f",
     "src/screens/Main/profilePreview/ProfilePreviewContext.tsx": "582d82ed228242f9c0fe63fa1bc4df07ed2775d4"
@@ -2884,6 +2884,16 @@
         "path": "src/screens/Main/profilePreview/ProfilePages.tsx",
         "before": "102c9386189f5d7340abf4493fc386ae65122f31",
         "after": "c56292acf8ce94eb94eb789cdc0f9f9d6428eeef"
+      }
+    ]
+  },
+  "profileCards004H": {
+    "scope": "Founder-authorized membership and journey card visual refinement only. Preserve existing values, routes, gift recognition, background, records and locked Me. Member and medallions are illustrative, not authoritative tier or achievement data.",
+    "files": [
+      {
+        "path": "src/screens/Main/profilePreview/ProfilePages.tsx",
+        "before": "c56292acf8ce94eb94eb789cdc0f9f9d6428eeef",
+        "after": "06638a08cdad13700646c018f1e31f766c26b2b5"
       }
     ]
   }
