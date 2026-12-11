@@ -328,3 +328,19 @@ test('Founder-approved original Me silhouettes use balanced outlines, preserve b
  assert.equal(shape('history'),'M3.2 9.3A9.1 9.1 0 1 1 4.1 17M3.2 3.7v5.6h5.6M12 7.1v5.3l3.3 2.2');
  assert.equal(gitBlob(dir+'MeActionIcon.tsx'),manifest.meIconBalanceCorrection.after);
 });
+
+test('WTX-TB-004 locked Me and separate local profile journey',()=>{
+ const readFile=p=>fs.readFileSync(path.join(root,p),'utf8');
+ assert.equal(gitBlob('src/screens/Main/mainMeScreen.tsx'),'66acffdc393495546c8981b6ea3992a66d293179');
+ const host=readFile('App.tsx'),entry=readFile('src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx'),pages=readFile('src/screens/Main/profilePreview/ProfilePages.tsx'),tools=readFile('src/screens/Main/profilePreview/ProfileTools.tsx');
+ assert.match(host,/onAvatarPress=\{open\} onNamePress=\{open\}/);
+ assert.ok(entry.includes('PreviewChatQuickMenu'));assert.ok(entry.includes('onRequestClose={()=>backRef.current()}'));
+ assert.ok(pages.includes('stickyHeaderIndices={[1]}'));assert.ok(pages.includes('onMoveShouldSetPanResponder'));
+ assert.doesNotMatch([entry,pages,tools].join('\n'),/supabase|\.rpc\(|\.upload\(/i);
+ const mod={exports:{}};new Function('module','exports',ts.transpileModule(readFile('src/screens/Main/profilePreview/profilePreviewModel.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(mod,mod.exports);
+ const p=mod.exports;assert.equal(p.RECORDS.length,11);assert.deepEqual(p.TABS,['Works','Liked','Collections','Reactions']);
+ assert.equal(p.filterPosts(p.POSTS,'Works').length,0);assert.equal(p.filterPosts(p.POSTS,'Liked').length,2);assert.equal(p.filterPosts(p.POSTS,'Reactions').length,2);assert.equal(p.filterPosts(p.POSTS,'Collections').length,0);
+ for(const [filter,kind] of [['Videos','video'],['Photos','photo'],['Live Photos','live']]){const items=p.filterMedia(p.MEDIA,filter);assert.ok(items.length>0);assert.ok(items.every(x=>x.kind===kind));}
+ const rootRoute=[p.ROOT],social=p.pushRoute(rootRoute,{id:'social',page:'social'}),media=p.pushRoute(social,{id:'media',page:'media'});assert.deepEqual(p.popRoute(media),social);assert.equal(p.pushRoute(social,social[1]),social);
+ assert.deepEqual(p.toggleSelection(['a'],'a'),[]);assert.deepEqual(p.toggleSelection([],'b'),['b']);
+});

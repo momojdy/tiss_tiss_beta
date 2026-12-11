@@ -157,7 +157,7 @@
     "src/screens/Main/home/discovery/PreviewFollowingActionsSheet.tsx": "c1a67756b6d0cd7a28f7fe7f1e0b2ec81944f135",
     "src/screens/Main/mainMeScreen.tsx": "66acffdc393495546c8981b6ea3992a66d293179",
     "src/shared/ui/WantissBottomDock.tsx": "b2937e8bbbb5978eb0e27f354bafcb5a0c1eb19f",
-    "App.tsx": "0b785d0e3e19c428efaaacb3779164be67fa1184",
+    "App.tsx": "24488f87e578ea26014e279be8ad0bd61dbe1b17",
     "src/components/me/MeSavingsCard.tsx": "c06775f46eae003e4a9873e23f62f475541cb0fc",
     "src/components/me/MePromoBanner.tsx": "01adec9d5c739f468e3851b7459599ddd5623239",
     "src/components/me/MeQuickLinksRow.tsx": "0e3850246da713d743cf2484f3964e71e01ae164",
@@ -169,7 +169,12 @@
     "src/shared/quickMenu/useFeatureTheme.ts": "2333743c6b84245ed1752f154f46e146cb7ccf24",
     "src/shared/appearance/preferences.ts": "53625b663d86bca136535dea848368304833ef5a",
     "src/shared/appearance/useAppearance.ts": "706ca2ccdb0ac0c485bcae61400a40cf43a92a03",
-    "src/shared/appearance/mainStyles.ts": "d743a692db9b92b18295c320b24383f1214f6c45"
+    "src/shared/appearance/mainStyles.ts": "d743a692db9b92b18295c320b24383f1214f6c45",
+    "src/screens/Main/profilePreview/profilePreviewModel.ts": "3385cdb83f8d5e53553827b2f17d7ee15343f00b",
+    "src/screens/Main/profilePreview/profilePrimitives.tsx": "b8367e87dfcf08c7e3191f2ba0af9092d2f28720",
+    "src/screens/Main/profilePreview/ProfilePages.tsx": "91397ed8949e12b14d24d688d275a08e352c1a8c",
+    "src/screens/Main/profilePreview/ProfileTools.tsx": "92946a6646f6c90ab21da3b27f37565f5dc4bafd",
+    "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": "a09c86732e5a00397a4badb6fac4a35e8bdbe096"
   },
   "founderCorrection": {
     "date": "2026-12-11",
@@ -256,7 +261,7 @@
       {
         "path": "App.tsx",
         "before": "1aaa19ff11cd4c89fe81369d30c85581e21d011b",
-        "after": "0b785d0e3e19c428efaaacb3779164be67fa1184"
+        "after": "24488f87e578ea26014e279be8ad0bd61dbe1b17"
       }
     ]
   },
@@ -2626,7 +2631,7 @@
       {
         "path": "App.tsx",
         "before": "4f2f59537bd7150d25e090986c47205e4365bf81",
-        "after": "0b785d0e3e19c428efaaacb3779164be67fa1184"
+        "after": "24488f87e578ea26014e279be8ad0bd61dbe1b17"
       }
     ]
   },
@@ -2657,7 +2662,44 @@
       {
         "path": "App.tsx",
         "before": "bf9d4e0dad4f65314baa9c56a51b331ffa5777bb",
-        "after": "0b785d0e3e19c428efaaacb3779164be67fa1184"
+        "after": "24488f87e578ea26014e279be8ad0bd61dbe1b17"
+      }
+    ]
+  },
+  "profilePreview004": {
+    "scope": "Founder-authorized design-only profile overlay. Me and existing approved page source unchanged. Only existing avatar/name callbacks in App host and isolated new files.",
+    "sourceVideo": "ScreenRecording_12-11-2026 15-47-38_1.mp4",
+    "meLock": "66acffdc393495546c8981b6ea3992a66d293179",
+    "files": [
+      {
+        "path": "App.tsx",
+        "before": "0b785d0e3e19c428efaaacb3779164be67fa1184",
+        "after": "24488f87e578ea26014e279be8ad0bd61dbe1b17"
+      },
+      {
+        "path": "src/screens/Main/profilePreview/profilePreviewModel.ts",
+        "before": null,
+        "after": "3385cdb83f8d5e53553827b2f17d7ee15343f00b"
+      },
+      {
+        "path": "src/screens/Main/profilePreview/profilePrimitives.tsx",
+        "before": null,
+        "after": "b8367e87dfcf08c7e3191f2ba0af9092d2f28720"
+      },
+      {
+        "path": "src/screens/Main/profilePreview/ProfilePages.tsx",
+        "before": null,
+        "after": "91397ed8949e12b14d24d688d275a08e352c1a8c"
+      },
+      {
+        "path": "src/screens/Main/profilePreview/ProfileTools.tsx",
+        "before": null,
+        "after": "92946a6646f6c90ab21da3b27f37565f5dc4bafd"
+      },
+      {
+        "path": "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx",
+        "before": null,
+        "after": "a09c86732e5a00397a4badb6fac4a35e8bdbe096"
       }
     ]
   }

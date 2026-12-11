@@ -1,0 +1,48 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {AccessibilityInfo,Image,Modal,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
+import {SafeAreaProvider,useSafeAreaInsets} from 'react-native-safe-area-context';
+import {StatusBar} from 'expo-status-bar';
+import {useMainAppearance} from '../../../shared/appearance/useAppearance';
+import {PreviewChatQuickMenu,type ChatQuickMenuPage} from '../home/discovery/PreviewChatQuickMenu';
+import {PrivatePage,SocialPage} from './ProfilePages';
+import {PrivacyPage,MediaPage,EditPage,RecordPage,ComposePage} from './ProfileTools';
+import {ACCENT,Empty,Header,Pill,Row,photos,palette,s} from './profilePrimitives';
+import {IDENTITY,PRIVACY,POSTS,MEDIA,ROOT,filterPosts,pushRoute,popRoute,type Identity,type Privacy,type Post,type Tab,type Route,type RecordKey} from './profilePreviewModel';
+
+function Journey({onClose,onHome}:{onClose:()=>void;onHome?:()=>void}){
+ const {dark}=useMainAppearance();const c=palette(dark);const insets=useSafeAreaInsets();
+ const [stack,setStack]=useState<Route[]>([ROOT]);const [identity,setIdentity]=useState<Identity>(IDENTITY);const [prefs,setPrefs]=useState<Privacy>(PRIVACY);const [mask,setMask]=useState(false);const [values,setValues]=useState<Partial<Record<RecordKey,string>>>({});const [posts,setPosts]=useState<Post[]>(POSTS);const [tab,setTab]=useState<Tab>('Works');const [privateOnly,setPrivateOnly]=useState(false);const [batch,setBatch]=useState(false);const [selected,setSelected]=useState<string[]>([]);const [media,setMedia]=useState<string[]>([]);const [sheet,setSheet]=useState<'manage'|'share'|'delete'|null>(null);const [menu,setMenu]=useState<ChatQuickMenuPage|null>(null);const [reduce,setReduce]=useState(false);const nextId=useRef(0);
+ useEffect(()=>{let active=true;void AccessibilityInfo.isReduceMotionEnabled().then(v=>{if(active)setReduce(v)});const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReduce);return()=>{active=false;sub.remove();};},[]);
+ const current=stack[stack.length-1];
+ const go=(route:Route)=>setStack(prev=>pushRoute(prev,route));
+ const back=()=>{if(menu){setMenu(null);return;}if(sheet){setSheet(null);return;}if(stack.length===1){onClose();return;}if(current.page==='media')setMedia([]);setStack(prev=>popRoute(prev));};
+ const publish=(caption:string,priv:boolean)=>{if(!media.length)return;const photo=MEDIA.find(m=>m.id===media[0])?.photo??0;setPosts(p=>[{id:'work-'+(++nextId.current),photo,title:caption.trim()||'My new work',private:priv,liked:false,saved:false,reacted:false},...p]);setMedia([]);setTab('Works');setPrivateOnly(false);setStack(p=>p.filter(r=>r.page!=='media'&&r.page!=='compose'&&r.page!=='creator'));};
+ const render=(r:Route)=>{
+ switch(r.page){
+ case 'private':return <PrivatePage c={c} dark={dark} identity={identity} mask={mask} setMask={setMask} values={values} go={go} back={back}/>;
+ case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={posts} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} reduce={reduce} active={r===current}/>;
+ case 'privacy':return <PrivacyPage c={c} prefs={prefs} setPrefs={setPrefs} back={back} more={()=>go({id:'more-privacy',page:'utility',title:'More privacy settings'})}/>;
+ case 'media':return <MediaPage back={back} selected={media} setSelected={setMedia} onNext={()=>go({id:'compose',page:'compose'})}/>;
+ case 'compose':return <ComposePage c={c} selected={media} back={back} publish={publish}/>;
+ case 'edit':return <EditPage c={c} identity={identity} setIdentity={setIdentity} back={back} menu={()=>setMenu('menu')} go={go}/>;
+ case 'record':return <RecordPage route={r} c={c} values={values} save={(key,value)=>setValues(p=>({...p,[key]:value}))} back={back}/>;
+ case 'detail':{const post=posts.find(p=>p.id===r.post);return <View style={{flex:1,backgroundColor:c.surface}}><Header title="Work" c={c} back={back}/>{post?<ScrollView><Image source={photos[post.photo]} style={{width:'100%',aspectRatio:1}}/><Text style={{fontSize:16,color:c.ink,padding:14}}>{post.title}</Text><View style={{flexDirection:'row',gap:10,padding:14}}>{(['liked','saved','reacted'] as const).map(key=><Pill key={key} c={c} label={key==='liked'?'Like':key==='saved'?'Collect':'React'} selected={post[key]} onPress={()=>setPosts(p=>p.map(x=>x.id===post.id?{...x,[key]:!x[key]}:x))}/>)}</View></ScrollView>:<Empty c={c}/>}</View>;}
+ case 'creator':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="Creator center" c={c} back={back}/><Row c={c} label="Create a work" onPress={()=>go({id:'media',page:'media'})}/><Row c={c} label="My works" value={String(filterPosts(posts,'Works').length)} onPress={()=>{setTab('Works');back();}}/><Empty c={c} text="Sample creator workspace"/></View>;
+ default:return <View style={{flex:1,backgroundColor:c.bg}}><Header title={r.title} c={c} back={back}/><Empty c={c} text="Design preview · destination not connected"/></View>;
+ }};
+ return <View style={{flex:1,backgroundColor:c.bg}}><StatusBar style={current.page==='media'||dark?'light':'dark'}/>{stack.map(r=><View key={r.id} accessibilityElementsHidden={r!==current} importantForAccessibility={r===current?'auto':'no-hide-descendants'} pointerEvents={r===current?'auto':'none'} style={[StyleSheet.absoluteFill,r!==current&&{display:'none'}]}>{render(r)}</View>)}
+ {batch&&current.page==='social'&&selected.length>0?<View style={{position:'absolute',left:12,right:75,bottom:insets.bottom+20}}><Pressable onPress={()=>setSheet('delete')} style={[s.primary,{backgroundColor:ACCENT}]}><Text style={{color:'#FFF'}}>Delete selected ({selected.length})</Text></Pressable></View>:null}
+ {sheet?<View style={s.overlay} accessibilityViewIsModal><Pressable style={StyleSheet.absoluteFill} onPress={()=>setSheet(null)} accessibilityLabel="Dismiss sheet"/><View style={[s.sheet,{backgroundColor:c.surface,paddingBottom:insets.bottom+14}]}>{sheet==='manage'?<><Row c={c} label={privateOnly?'Show all works':'View private works only'} onPress={()=>{setPrivateOnly(!privateOnly);setSheet(null);}}/><Row c={c} label="Batch management" onPress={()=>{setBatch(true);setSheet(null);}}/></>:sheet==='delete'?<><Text style={{color:c.ink,fontSize:15}}>Delete selected sample works?</Text><Row c={c} label="Confirm delete" onPress={()=>{setPosts(p=>p.filter(x=>!selected.includes(x.id)));setSelected([]);setBatch(false);setSheet(null);}}/></>:<><Text style={{color:c.ink,fontSize:15}}>Share profile</Text><Row c={c} label="Copy preview link" onPress={()=>setSheet(null)}/><Text style={{color:c.muted,fontSize:11}}>No real link is shared.</Text></>}<Pressable onPress={()=>setSheet(null)} style={{alignItems:'center',padding:15}}><Text style={{color:c.accent,fontSize:14}}>Cancel</Text></Pressable></View></View>:null}
+ {menu?<PreviewChatQuickMenu page={menu} dark={dark} reducedMotion={reduce} onClose={()=>setMenu(null)} onBack={()=>setMenu('menu')} onAction={key=>{if(key==='home'){setMenu(null);onClose();onHome?.();}else setMenu(key);}}/>:null}
+ {/* Native Back is intercepted by the enclosing modal through this ref-free callback. */}
+ <BackBridge onBack={back}/>
+ </View>;
+}
+const BackContext=React.createContext<(fn:()=>void)=>void>(()=>{});
+function BackBridge({onBack}:{onBack:()=>void}){const register=React.useContext(BackContext);useEffect(()=>{register(onBack);},[register,onBack]);return null;}
+/** Separate preview over the existing mounted Me tree. No Me layout or account edits. */
+export default function MeProfilePreviewEntry({children,onHome}:{children:(open:()=>void)=>React.ReactNode;onHome?:()=>void}){
+ const [open,setOpen]=useState(false);const close=()=>setOpen(false);const backRef=useRef<()=>void>(close);
+ const register=React.useCallback((fn:()=>void)=>{backRef.current=fn;},[]);
+ return <View style={{flex:1}}>{children(()=>{backRef.current=close;setOpen(true);})}{open?<Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={()=>backRef.current()}><SafeAreaProvider><BackContext.Provider value={register}><Journey onClose={close} onHome={onHome}/></BackContext.Provider></SafeAreaProvider></Modal>:null}</View>;
+}
