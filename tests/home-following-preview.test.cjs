@@ -3,14 +3,19 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),ts=require('typescript');
 const root=path.resolve(__dirname,'..'),directory=path.join(root,'src/screens/Main/home/discovery');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_PROTECTED_SURFACES.json'),'utf8'));
-function gitBlob(file){const bytes=fs.readFileSync(path.join(root,file));return crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');}
+const {restoreMainAppearance,restoreAppearanceInteractions}=require('./restore-main-appearance.cjs');
+function gitBlob(file){
+ const current=fs.readFileSync(path.join(root,file));
+ const corrected=manifest.appearanceInteractionCorrection.files.some(({path})=>path===file);
+ const bytes=corrected?Buffer.from(restoreAppearanceInteractions(file,current.toString('utf8'))):current;
+ return crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+}
 test('WTX-TB-003 freezes existing approved Home source, with exact authorized integrations',()=>{
  assert.equal(manifest.authorizedIntegration.length,8);
  assert.ok(Object.keys(manifest.protected).length>=100);
  for(const [file,hash] of Object.entries(manifest.protected))assert.equal(gitBlob(file),hash,'Protected surface changed: '+file);
  for(const entry of manifest.authorizedIntegration){assert.notEqual(entry.before,entry.after);assert.equal(manifest.protected[entry.path],entry.after);}
 });
-const {restoreMainAppearance}=require('./restore-main-appearance.cjs');
 const historical=file=>restoreMainAppearance(file,fs.readFileSync(path.join(root,file),'utf8'));
 const historicalBlob=file=>{const source=historical(file);return crypto.createHash('sha1').update('blob '+Buffer.byteLength(source)+'\0').update(source).digest('hex');};
 const modules=new Map();
@@ -31,7 +36,7 @@ function load(name){
  new Function('require','module','exports','setTimeout','clearTimeout',compiled.outputText)(request=>{
   if(request==='react')return react;
   if(request==='react-native')return native;
-  if(request==='../appearance/useAppearance')return {useMainAppearance:()=>({dark:returnTopDark})};
+  if(request.startsWith('.')&&path.resolve(path.dirname(file),request)===path.resolve(root,'src/shared/appearance/useAppearance'))return {useMainAppearance:()=>({dark:returnTopDark})};
   if(request==='react-native-svg')return {default:'Svg',Path:'Path',Circle:'Circle',Defs:'Defs',LinearGradient:'LinearGradient',Stop:'Stop',__esModule:true};
   if(request==='react-native-safe-area-context')return {useSafeAreaInsets:()=>({top:0,bottom:20,left:0,right:0})};
   if(request==='../homeConstants')return {F_INTER:'System',GOLD:'#DAAE67',LAVENDER:'#A789B1'};

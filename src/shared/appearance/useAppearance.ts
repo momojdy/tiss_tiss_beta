@@ -16,6 +16,6 @@ export function useMainAppearance(){
 export function useFeatureAppearance(feature:string,legacy:AppearanceMode='light'){
  const state=useAppearance(),mode=featureMode(state.preferences,feature,legacy);
  const setMode=useCallback((next:AppearanceMode)=>appearanceStore.setFeature(feature,next),[feature]);
- const toggle=useCallback(()=>appearanceStore.setFeature(feature,mode==='dark'?'light':'dark'),[feature,mode]);
+ const toggle=useCallback(()=>appearanceStore.toggleFeature(feature,legacy),[feature,legacy]);
  return {...state,mode,dark:mode==='dark',setMode,toggle};
 }

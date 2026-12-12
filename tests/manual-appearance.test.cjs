@@ -86,3 +86,24 @@ test('Main menu handles appearance directly, instead of handing it to sample or 
  assert.ok(menu.includes("key==='dark'&&dark?'Light Mode':label"));
  assert.doesNotMatch(app,/Dark mode is not connected to main messaging yet/);
 });
+
+test('two feature toggles from the same render apply in order and preserve Main and other features',async()=>{
+ const initial=setFeatureMode(setMainMode(initialAppearance,'dark',false),'stayz','dark');
+ let raw=JSON.stringify(initial);
+ const writes=[];
+ const storage={getItem:async()=>raw,setItem:async(_key,value)=>{raw=value;writes.push(featureMode(decodeAppearance(raw),'services','dark'));}};
+ const hooks={useCallback:fn=>fn,useEffect(){},useSyncExternalStore:(_subscribe,read)=>read()};
+ const hookModule={exports:{}};
+ const source=fs.readFileSync(path.join(root,'src/shared/appearance/useAppearance.ts'),'utf8');
+ const ports={'react':hooks,'@react-native-async-storage/async-storage':{default:storage},'./preferences':mod.exports};
+ new Function('require','module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:false}}).outputText)(name=>ports[name],hookModule,hookModule.exports);
+ const {appearanceStore,useFeatureAppearance}=hookModule.exports;
+ await appearanceStore.hydrate();
+ const {toggle}=useFeatureAppearance('services','dark');
+ assert.deepEqual(await Promise.all([toggle(),toggle()]),[true,true]);
+ assert.deepEqual(writes,['light','dark']);
+ const result=decodeAppearance(raw);
+ assert.equal(result.main,'dark');
+ assert.equal(featureMode(result,'stayz'),'dark');
+ assert.equal(featureMode(result,'goodies'),'light');
+});
