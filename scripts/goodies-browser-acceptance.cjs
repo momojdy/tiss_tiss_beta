@@ -8,6 +8,7 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
  assert.equal(new URL(base).hostname,'127.0.0.1','UI checks require the self-created local backend');
  const productionOrigin='https://ycbirmgppwavorwudlrv.supabase.co';
  const evidence=report.browser={classification:'NOT VERIFIED',scope:'Real exported web customer UI against synthetic local APIs; not installed/native acceptance',blockedExternalRequests:0,localBackendRequests:0,uncaughtErrors:[],failedBackendRequests:[],browserErrors:[],screens:[]};
+ const walletGroup=process.env.WANTISS_BROWSER_CENSUS==='wallet-group',requests=[];
  if(discovery) evidence.discoveryFixture={scope:'Synthetic discovery RPC replies after local Auth. The product catalogue and market tables are real isolated services.',requests:discovery.requests};
  let server,denyProxy,browser,connection,sessionId,origin,savedCountGate;const pending=new Map();let sequence=0;
  const delay=ms=>new Promise(r=>setTimeout(r,ms));
@@ -74,7 +75,9 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
     for(const key of Object.keys(headers))if(key.toLowerCase()==='authorization'&&headers[key].startsWith('Bearer sb_publishable_'))headers[key]='Bearer '+anonKey;
     let response;
     if(p.request.method==='OPTIONS')response=new Response(null,{status:204});
+    else if(walletGroup&&u.pathname.startsWith('/rest/v1/')&&!['GET','HEAD'].includes(p.request.method))response=new Response(null,{status:405});
     else response=await discovery?.respond({url:u,method:p.request.method,headers,body:p.request.postData})??await fetch(base+u.pathname+u.search,{method:p.request.method,headers,...(['GET','HEAD'].includes(p.request.method)?{}:{body:p.request.postData}),redirect:'error',signal:AbortSignal.timeout(15000)});
+    if(walletGroup)requests.push({method:p.request.method,path:u.pathname,status:response.status});
     if(response.status>=400)evidence.failedBackendRequests.push({method:p.request.method,path:u.pathname,status:response.status});
     const bytes=Buffer.from(await response.arrayBuffer()),responseHeaders=[...response.headers].filter(([k])=>!['content-encoding','content-length','access-control-allow-origin','access-control-allow-headers','access-control-allow-methods'].includes(k)).map(([name,value])=>({name,value}));
     if(p.request.method==='OPTIONS')responseHeaders.push({name:'access-control-allow-methods',value:'GET, HEAD, POST, PATCH, OPTIONS'});
@@ -88,6 +91,7 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
   // Match the isolated gesture acceptance environment: a mobile touch device from first page load.
   // Do not toggle device emulation between route transitions; RN Web responder state must see one consistent input modality.
   await cdp('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+  if(walletGroup)await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   const signInVisible=()=>visible('input[type=password]');
   async function signIn(actor){
    await wait(signInVisible,'Sign-in page did not mount');
@@ -96,6 +100,12 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    await press('Sign in');
   }
   await cdp('Page.navigate',{url:origin});
+  if(walletGroup){
+   evidence.scope='Isolated Wallet group Expo entry using the app UI and signed-in synthetic Wallet and exchange rates';
+   await require('./goodies-browser-wallet-group.cjs')({actors,pg,scenario,signIn,press,selector,visible,present,scopeText,evaluate,wait,captureEntry,evidence,requests});
+   evidence.classification='PASS';
+   return;
+  }
   await scenario('Buyer-only account cannot enter Business Space through the exported sign-in form',async()=>{
    await wait(signInVisible,'Sign-in page did not mount');
    await press('B&P 2P');

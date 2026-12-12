@@ -27,6 +27,8 @@ Business registration has a separate legacy Documents panel that calls `feature_
 
 The shared listing wizard calls `create_draft`, `set_draft_stock` and `publish_listing` on its legacy save path. The tracked migrations and captured SQL checked for WP-02 lacked definitions for those RPCs. WP-05 must reconcile their owner checks, idempotency and feature publication gates. The Stayz property draft path uses its separate RPCs. [Listing wizard trace](screens/WTX-APP-MODE-V-3daefcbc0d32.md#listing-wizard)
 
+The legacy Promotions composer reads and inserts into `public.promotions` and calls `set_promotion_status` for Pause and Resume. The isolated reconstruction returned a real 404 on the legacy read, and the tracked migrations reviewed for this check supplied no definition for the relation or RPC. The draft and cancellation work through the existing UI. Reconcile the submission, review and status contracts in WP-05 and WP-08. The Goodies view uses its verified read-only projection. [Promotions evidence](WP02_BUSINESS_PROMOTIONS_VERIFICATION.json)
+
 ## WP-05 · Membership policy upgrade checkpoint
 
 `20261210173000_retire_superseded_business_members_policy.sql` removes the historical `business_members_owner_manage` policy when the later authenticated read policy is present and authenticated membership writes are already disallowed. The migration uses the tracked hardening model and the verification exercises the existing staff approval function.

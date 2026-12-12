@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "consumerWebCommit": "5562cd7e8e1c2541e3e62dfdcfb8ae847601c91a",
+  "browserRunner": "scripts/business-space-local-promotions.cjs",
+  "scope": "Actual signed-in Business Space Expo web routes against isolated Auth, PostgREST and PostgreSQL. The Goodies projection and promotion table use the tracked migration definitions and synthetic offers.",
+  "cases": [
+    {
+      "id": "business-goodies-promotion-scope",
+      "result": "PASS",
+      "verified": ["owned active and expired offers render with the correct state", "other store offer hidden", "foreign projection and direct table reads denied", "Back restores Profile"]
+    },
+    {
+      "id": "business-legacy-promotion-draft",
+      "result": "PASS",
+      "verified": ["empty title and discount over 90 disable Submit for review", "valid draft enables the control", "Close discards title and restores the initial discount", "Back restores Profile", "no write request"],
+      "boundary": "The isolated schema lacks the legacy public.promotions relation. Its real REST read returned 404. Submission and subsequent review remain open."
+    }
+  ],
+  "reportSha256": "3683d27b0b3b26a781637a394c21b23ff37052fd1643bd2cfd86ca6ba4823734",
+  "screenshots": {
+    "business-goodies-promotions.png": "fd2942d60523a15850c6a0ac8fdabde0d84b53514c29737f491e4cd234fa6484",
+    "business-legacy-promotion-draft.png": "60ebf5bfeb0778aec3ee34038a7d4b2079d12e3f4e2c411d4ad0f57e884eb3f6"
+  },
+  "archive": "wantiss-agent2-dec12-wallet-promotions.tar.gz"
+}

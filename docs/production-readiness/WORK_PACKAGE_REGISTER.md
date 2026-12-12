@@ -2,7 +2,7 @@
 
 The package names and order follow the founder’s master prompt. The registers below record first evidence and open exit gates. The static source counts remain a candidate inventory. The [agent work register](AGENT_WORK_REGISTER.md) tracks exact deliveries and acceptance dependencies. Existing feature tests and draft release artifacts carry their original scopes.
 
-December 12 current scope for WP-02 includes 66 stable surfaces from 80 source candidates and 153 runtime reconciliation records. Following adds scoped hosted Chromium evidence. Remaining Admin drawers are reserved to Agent 5. WP-09 has a verified appearance write queue. Isolated Auth and browser verification covered Business Space Profile appearance and Main independence. WP-12 and WP-18 have scoped Wishlist privacy and gifting preview checks. WP-16 and WP-17 have scoped product media, voucher, checkout and signed-out group-buy checks. WP-05 historical replay and WP-06 paired Admin CI and native evidence remain open. [Current checkpoint](NEXT_AGENT_HANDOVER.md)
+December 12 current scope for WP-02 includes 68 stable surfaces from 82 source candidates and 155 runtime reconciliation records. Following adds scoped hosted Chromium evidence. Remaining Admin drawers are reserved to Agent 5. WP-09 has a verified appearance write queue. Isolated Auth and browser verification covered Business Space Profile appearance and Main independence. WP-12 and WP-18 have scoped Wishlist privacy and gifting preview checks. WP-16 and WP-17 have scoped product media, voucher, checkout and signed-in and signed-out group-buy preview checks. WP-05 historical replay and WP-06 paired Admin CI and native evidence remain open. [Current checkpoint](NEXT_AGENT_HANDOVER.md)
 
 | Package | Scope | Current evidence and exit gate |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ December 12 current scope for WP-02 includes 66 stable surfaces from 80 source c
 | WP-14 | Wallet and financial foundation | Selected Goodies financial invariants pass isolated PostgreSQL. The universal Wallet audit remains open. |
 | WP-15 | Business Space and Admin foundation | Host entries and the workspace dock mapped. Signed-in Business Space and Admin shell acceptance remains open. [Business Space trace](screens/WTX-APP-MODE-V-3daefcbc0d32.md) |
 | WP-16 | Marketplace product, shop, review and media | Storefront browser regression passes. Complete the full audit and investigate the historical preview-suite failures. [Dependencies](DEPENDENCIES_AND_BLOCKERS.md) |
-| WP-17 | Cart, purchase, checkout and group buy | Cart-origin Search has isolated browser evidence. The other approved purchase and settlement paths remain open. [Cart Search trace](screens/WTX-MARKETPLACE-C-d2d1942d623c.md) |
+| WP-17 | Cart, purchase, checkout and group buy | Cart-origin Search and the signed-in Wallet-only group preview have isolated browser evidence. The group test rejects expired FX and confirm-time insufficient funds. Settlement acceptance remains open. [Cart Search trace](screens/WTX-MARKETPLACE-C-d2d1942d623c.md) |
 | WP-18 | Wishlists, gifting and recognition | Awaiting the complete audit. |
 | WP-19 | Goodies | Significant isolated role, SQL, CMS and browser evidence. Full installed, provider and cross-pillar acceptance remains open. [Goodies candidate evidence](../goodies/content-acceptance-release/README.md) |
 | WP-20 | Stayz | Stack, nested tabs and Filters identified. Cancellation and payout decision evidence and the full audit remain open. |

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "consumerWebCommit": "5562cd7e8e1c2541e3e62dfdcfb8ae847601c91a",
+  "entryFixture": "tests/fixtures/wallet-group-runtime-entry.tsx.txt",
+  "browserRunner": "scripts/goodies-browser-wallet-group.cjs",
+  "scope": "Actual Marketplace product and Wallet group preview in mobile-width Chromium, using isolated Auth, PostgreSQL and PostgREST. The wallet owner policy and rate rows are local fixtures.",
+  "case": "group-wallet-signed-in",
+  "result": "PASS",
+  "verified": [
+    "An unrelated authenticated user cannot read the owner's Wallet balance",
+    "An expired rate blocks Join and Retry reads the new valid USD to PHP rate",
+    "A low balance blocks Join and an eligible balance displays the correct USD requirement",
+    "A balance reduced after opening the overlay blocks confirmation and keeps the group unjoined",
+    "A successful preview records US$3.99 as a local commitment and returns to the same product",
+    "The browser made no database write requests and the wallet balance and ledger count were unchanged by the join"
+  ],
+  "reportSha256": "7daf5a00cd7685a4a8c9cf9338fa8c9ca79a293161ee889a0d63c9d96ba1cce2",
+  "screenshots": {
+    "wallet-group-expired-rate-entry.png": "c99df0b87ba986f31e65d212e196529ffe4365257868642808c36c956cc31a3b",
+    "wallet-group-confirm-time-denial-entry.png": "17df428946f8833fcdff18eadf0ac9a97f46deaab8fa9718b1c677d8f71d6217",
+    "wallet-group-preview-commitment-entry.png": "5ceb585853e65ae082fe65442941507706fbc151d77387a57e9d2fe076259d25"
+  },
+  "archive": "wantiss-agent2-dec12-wallet-promotions.tar.gz",
+  "remaining": ["Canonical Wallet and FX authorization history", "Installed-device interaction", "Real group funding and settlement acceptance"]
+}

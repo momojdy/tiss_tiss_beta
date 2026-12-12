@@ -128,6 +128,11 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, adminRo
       await button('Sign in').tap();
     }
 
+    if (process.env.WANTISS_BROWSER_CENSUS === 'business-promotions') {
+      await require('./business-space-local-promotions.cjs')({ actors, businesses, pg, scenario, signIn, withPage, evidence });
+      return;
+    }
+
     const counts = () => pg('select (select count(*) from public.businesses) as businesses, (select count(*) from public.business_members) as members, (select count(*) from public.business_activity) as activity');
     await scenario('Business Space browser owner retry reaches the existing local workspace with zero creation calls', async () => {
       const before = counts();

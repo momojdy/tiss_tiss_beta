@@ -8,6 +8,8 @@ The appearance write queue and exact historical protection checks are integrated
 
 The isolated Buyer walks also caught and repaired a native-only product image metadata call in the web build. Consumer `b7c098df` verifies the same intrinsic image ratio and direct voucher transitions. Expo patch alignment `f20d7df1` passed a locked clean install, Doctor 20 of 20 and the fresh fixture export. [Preview evidence](WP02_PREVIEW_FOUNDATIONS_VERIFICATION.json) · [CI gates](DEPENDENCIES_AND_BLOCKERS.md)
 
+The signed-in Wallet preview and Business Space Promotions now have separate real local API evidence. Preview Join writes no Wallet or ledger row. The Goodies promotion view applies the tracked owner scope, and the legacy draft and Back behavior passed. Legacy promotion persistence remains a schema dependency. [Wallet evidence](WP02_WALLET_GROUP_VERIFICATION.json) · [Promotions evidence](WP02_BUSINESS_PROMOTIONS_VERIFICATION.json)
+
 ## Current package
 
 WP-02 remains the active package. WP-00 preflight is recorded. WP-01 has a source-backed decision register, with remaining original references and feature-level requirements tracked in their owning packages. The source census and verified runtime cases are the current integration baseline. [Work package register](WORK_PACKAGE_REGISTER.md) · [Runtime cases](RUNTIME_RECONCILIATION.json)

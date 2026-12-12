@@ -1,0 +1,36 @@
+// Isolated entry for the Wallet group browser check. The product journey and Auth client are the app's own.
+import React, {useState} from 'react';
+import {Pressable, Text, TextInput, View} from 'react-native';
+import {registerRootComponent} from 'expo';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {supabase} from './src/lib/supabase';
+import {HomePreviewJourney} from './src/screens/Main/home/discovery/HomePreviewJourney';
+import {useHomeDesignPreview} from './src/screens/Main/home/discovery/useHomeDesignPreview';
+
+function WalletGroupFixture() {
+  const model = useHomeDesignPreview('isolated-wallet-group', true);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [signedIn, setSignedIn] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const signIn = async () => {
+    const {error} = await supabase.auth.signInWithPassword({email, password});
+    setFailed(Boolean(error));
+    setSignedIn(!error);
+  };
+
+  return <View testID="isolated-wallet-group-fixture" style={{flex: 1}}>
+    {signedIn ? <Pressable accessibilityRole="button" onPress={() => model.openProduct('preview-013')}>
+      <Text>Open sample mug</Text>
+    </Pressable> : <>
+      <TextInput placeholder="Email" autoCapitalize="none" value={email} onChangeText={setEmail}/>
+      <TextInput placeholder="Password" secureTextEntry value={password} onChangeText={setPassword}/>
+      <Pressable accessibilityRole="button" onPress={() => void signIn()}><Text>Sign in</Text></Pressable>
+      {failed ? <Text>Fixture sign-in failed</Text> : null}
+    </>}
+    <HomePreviewJourney model={model}/>
+  </View>;
+}
+
+registerRootComponent(() => <SafeAreaProvider><WalletGroupFixture/></SafeAreaProvider>);

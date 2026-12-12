@@ -8,6 +8,7 @@ const useStorage=args.includes('--storage');
 const useStripe=args.includes('--stripe-sandbox');
 const businessSpaceOnly=args.includes('--business-space-only');
 const adminBrowser=args.includes('--admin-browser-root');
+const walletGroup=process.env.WANTISS_BROWSER_CENSUS==='wallet-group';
 const adminRepo=args.includes('--admin-repo')?fs.realpathSync(value('--admin-repo')):undefined;
 const adminAndroid=args.includes('--admin-android-serial')?value('--admin-android-serial'):undefined;
 const approvalBrowser=args.includes('--approval-admin-root');
@@ -30,6 +31,7 @@ assert.ok(!discoveryFixture || (!businessSpaceOnly && args.includes('--browser-r
 assert.ok(!courierFixture || (!businessSpaceOnly && args.includes('--browser-root')),
  'The Courier assignment fixture requires the full isolated Consumer export.');
 assert.ok(!useStripe||args.includes('--deno-bin'),'Stripe sandbox checks require the real local Edge runtime.');
+assert.ok(!walletGroup||(args.includes('--browser-root')&&!businessSpaceOnly&&!adminBrowser&&!useStripe),'Wallet group verification requires its dedicated isolated browser export.');
 assert.ok(args.includes('--native-bin'),'Provide the existing local PostgreSQL 17.6 native bin directory.');
 assert.ok(!args.some(arg=>/^(?:postgres(?:ql)?|https?):\/\//i.test(arg)),'Hosted URLs are not accepted.');
 const nativeBin=fs.realpathSync(value('--native-bin')),state=fs.mkdtempSync(path.join(os.tmpdir(),'wantiss-goodies-postgres-'));
@@ -181,6 +183,17 @@ async function main(){
   privateValues.push(password,signed.data.session.access_token,signed.data.session.refresh_token);
  }
  report.actorRoles=Object.keys(actors);
+ if(walletGroup){
+  const {customer,otherCustomer}=actors;
+  for(const actor of [customer,otherCustomer]){
+   assert.match(actor.id,/^[\da-f-]{36}$/i);
+   pg(`insert into public.profiles(id,full_name) values('${actor.id}','Synthetic Wallet group account');
+       insert into public.wallets(user_id,balance) values('${actor.id}',100);`);
+  }
+  const output=args.includes('--browser-evidence')?value('--browser-evidence'):undefined;
+  await require('./goodies-browser-acceptance.cjs')({exportRoot:value('--browser-root'),actors,base,anonKey,pg,scenario,report,redact,output});
+  return;
+ }
  if(adminStaff){
   const output=args.includes('--browser-evidence')?value('--browser-evidence'):path.join(state,'admin-browser-evidence');
   await adminStaff.verify({exportRoot:value('--admin-browser-root'),output,base,anonKey,actors,anonymous,adminRepo,pg,scenario,report});

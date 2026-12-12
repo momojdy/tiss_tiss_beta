@@ -2,6 +2,8 @@
 
 ## Coordination · 2026-12-12
 
+Agent 2 verified the signed-in Wallet group and Business Space Promotions browser cases at Consumer `5562cd7e` against synthetic records. The original specialist deliveries are still pending transfer. Agent 5 retains Admin and merchant implementation ownership. The legacy promotion relation and status RPC require the Agent 1 and Agent 5 contracts before submission can be accepted. [Handover](NEXT_AGENT_HANDOVER.md)
+
 Fetched Consumer `1dba10bc22a31dcd66c38bcc1d69f2c9cfc9c03e` and Admin `06849d0079748351d152fab91fc8c88d1dedc217` on `main`. These revisions include 152 Consumer and five Admin commits since the previous independent audit. Existing local native and Business Space drafts are still present. No specialist archive was found in the shared intake folders.
 
 | Owner | Exclusive authoring reservation | Active dependency and delivery status |
