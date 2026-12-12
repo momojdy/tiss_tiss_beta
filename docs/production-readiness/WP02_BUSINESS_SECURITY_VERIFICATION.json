@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "consumerBase": "ac4f8d643edfc428633e8e0b9c6c3c746291f31d",
+  "verifiedAppBlobs": {
+    "src/screens/businessSpace/BusinessSpaceSheets.tsx": "3c05b20425003d043183b6c3e458746af7bfda74",
+    "src/screens/businessSpace/BusinessSpaceShared.tsx": "1e2259e6ceaee29a9a8b069a1160e14a91d7663f"
+  },
+  "runner": "scripts/business-space-local-security.cjs",
+  "scope": "Actual Business Space Expo web export with isolated Auth, PostgreSQL, PostgREST and synthetic accounts. The support-request table and owner policies use the tracked migration.",
+  "baseline": {
+    "result": "FAIL",
+    "observation": "Closing enrollment left one unverified Auth factor attached to the synthetic owner.",
+    "reportSha256": "922aa7e8138b3993fd3e4ac48591c270e01dcb25c0635c08002c472b6244a731"
+  },
+  "cases": [
+    {"id":"business-mfa-enrollment-lifecycle","result":"PASS","verified":["Close removes the unverified factor","late enrollment result after Close is cleaned up","code accepts digits only","verified factor survives the sheet closing","Delete account renders its intended styled label","Back restores Profile"]},
+    {"id":"business-private-data-export-request","result":"PASS","verified":["one open support request with the selected workspace ID","request owner can read the row","unrelated owner sees zero rows","confirmation states that Support will review the request","Back restores Profile"]}
+  ],
+  "reportSha256": "0ff0ac73bd3da1c89538afaf8d7771a8fa5d398f4858581d5d70e2361dfc7f5d",
+  "screenshots": {
+    "business-mfa-after-verification.png": "878e041ef7ee2c9b1fabf03901c0c301ebfb8dcec28ea862ece783e6040f64a8"
+  },
+  "evidenceArchive": "wantiss-agent2-dec12-business-security.tar.gz",
+  "remaining": ["Installed-device interaction", "Turning off a verified factor and other-device sign-out", "Admin handling and fulfilment of an export request", "Deletion request and review"]
+}

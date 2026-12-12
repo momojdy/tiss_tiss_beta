@@ -11,6 +11,8 @@
 | Exact Consumer application revision | Consumer `f612c25d996d2f734c30800cfca604efeea55635` passed hosted Expo validation, including Doctor, export and the isolated 81-case API run. The retained API report has SHA-256 `fb36e0649cc6eb418ca56c862ca587d36c508b05088551a17270d08f89dee8fb`. Home extraction, purchase, Storefront and Following also passed. [Expo validation](https://github.com/momojdy/tiss_tiss_beta/actions/runs/48939335440) |
 | Expo SDK patch alignment | Hosted Expo validation at `86f6fffb` passed the export and reported Expo Camera, Dev Client and File System patch mismatches. Consumer `f20d7df1` updates the three packages and Dev Client’s required Launcher. A fresh lock install and Expo Doctor 1.21.9 passed 20 of 20 checks. The fresh isolated web export also passed the cart and purchase voucher walks. [Hosted baseline](https://github.com/momojdy/tiss_tiss_beta/actions/runs/48938681375) |
 
+The Wallet and Promotions checkpoint on Consumer `ac4f8d64` passed hosted Expo validation and all 81 isolated API cases. Admin `bfbbfdc` still fails the homepage country-entry preview parity step. [Consumer CI](https://github.com/momojdy/tiss_tiss_beta/actions/runs/48942069519) · [Admin CI](https://github.com/momojdy/tiss-admin/actions/runs/48942068966)
+
 ## 2026-12-09 · Programme starting checkpoint
 
 | Boundary | Observed evidence |

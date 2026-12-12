@@ -10,6 +10,8 @@ The isolated Buyer walks also caught and repaired a native-only product image me
 
 The signed-in Wallet preview and Business Space Promotions now have separate real local API evidence. Preview Join writes no Wallet or ledger row. The Goodies promotion view applies the tracked owner scope, and the legacy draft and Back behavior passed. Legacy promotion persistence remains a schema dependency. [Wallet evidence](WP02_WALLET_GROUP_VERIFICATION.json) · [Promotions evidence](WP02_BUSINESS_PROMOTIONS_VERIFICATION.json)
 
+Business Space Security now removes abandoned TOTP enrollments while preserving a verified factor. The isolated browser also recorded a private, open data-export request under the exact workspace. [Security evidence](WP02_BUSINESS_SECURITY_VERIFICATION.json)
+
 ## Current package
 
 WP-02 remains the active package. WP-00 preflight is recorded. WP-01 has a source-backed decision register, with remaining original references and feature-level requirements tracked in their owning packages. The source census and verified runtime cases are the current integration baseline. [Work package register](WORK_PACKAGE_REGISTER.md) · [Runtime cases](RUNTIME_RECONCILIATION.json)

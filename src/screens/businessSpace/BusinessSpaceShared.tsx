@@ -522,7 +522,7 @@ export function FIcon({ k, size = 36, indicatorColor }: {k:string;size?:number;i
 }
 export function Row({ left, title, sub, sub2, right, onPress, last }: any) {
   const s = useS();
-  const body = <View style={[s.ar, !last && null]}>{left}<View style={s.g}><Text style={s.rt}>{displayText(title)}</Text>{sub ? <Text style={s.sub}>{displayText(sub)}</Text> : null}{sub2 ? <Text style={s.sub}>{displayText(sub2)}</Text> : null}</View>{right}</View>;
+  const body = <View style={[s.ar, !last && null]}>{left}<View style={s.g}><Text style={s.rt}>{React.isValidElement(title) ? title : displayText(title)}</Text>{sub ? <Text style={s.sub}>{displayText(sub)}</Text> : null}{sub2 ? <Text style={s.sub}>{displayText(sub2)}</Text> : null}</View>{right}</View>;
   return onPress ? <Pressable onPress={onPress}>{body}</Pressable> : body;
 }
 export const Divided = ({ children }: any) => { const s = useS(); const a = React.Children.toArray(children).filter(Boolean); return <>{a.map((c, i) => <View key={i} style={i ? s.div : undefined}>{c}</View>)}</>; };

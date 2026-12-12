@@ -17,6 +17,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import * as Notifications from 'expo-notifications';
 import * as WebBrowser from 'expo-web-browser';
+import type {AuthMFAEnrollTOTPResponse} from '@supabase/supabase-js';
 import { supabase } from '../../lib/supabase';
 
 import { Feature, FX, FM, LIGHT, useTheme, useS, money, iso, parseISO, addDays, initials, errText, uuid, PayRule, STATUS_UI, MAX_BUSINESSES, LANGUAGES, customRange, rpc, useQ, useApp, ArgCtx, useArg, useAct, Icon, Btn, Chips, Toggle, Field, Skel, ErrBox, Avatar, Row, Divided, SheetShell, DateField, Wrap, q } from "./BusinessSpaceShared";
@@ -211,15 +212,66 @@ export function PasswordSheet() {
     </SheetShell>
   );
 }
+type PendingTotp = {
+  factor: NonNullable<AuthMFAEnrollTOTPResponse['data']>;
+  verified: boolean;
+  verification?: Promise<boolean>;
+};
+
+async function discardPendingTotp(pending: PendingTotp) {
+  // Wait for verification in flight to preserve confirmed factors.
+  await pending.verification;
+  if (pending.verified) return;
+  const { data } = await supabase.auth.mfa.listFactors();
+  if (data?.all.some(factor => factor.id === pending.factor.id && factor.status === 'unverified')) {
+    await supabase.auth.mfa.unenroll({ factorId: pending.factor.id });
+  }
+}
+
 export function MfaSheet() {
   const app = useApp(), s = useS(), t = useTheme(), a = useAct();
-  const [f, setF] = useState<any>(null), [code, setCode] = useState(''), [err, setErr] = useState('');
-  useEffect(() => { (async () => { const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp' }); if (error) setErr('Could not set up two-step verification. Please try again.'); else setF(data); })(); }, []);
+  const [f, setF] = useState<PendingTotp['factor'] | null>(null), [code, setCode] = useState(''), [err, setErr] = useState('');
+  const activeEnrollment = useRef<PendingTotp | null>(null);
+  useEffect(() => {
+    let open = true;
+    const enrollment = supabase.auth.mfa.enroll({ factorType: 'totp' }).then(({ data, error }) => {
+      if (error || !data) {
+        if (open) setErr('Could not set up two-step verification. Please try again.');
+        return null;
+      }
+      const pending: PendingTotp = { factor: data, verified: false };
+      if (open) {
+        activeEnrollment.current = pending;
+        setF(data);
+      }
+      return pending;
+    }).catch(() => {
+      if (open) setErr('Could not set up two-step verification. Please try again.');
+      return null;
+    });
+    return () => {
+      open = false;
+      activeEnrollment.current = null;
+      void enrollment.then(pending => pending && discardPendingTotp(pending)).catch(() => undefined);
+    };
+  }, []);
   const xml = f?.totp?.qr_code ? (String(f.totp.qr_code).startsWith('data:') ? decodeURIComponent(String(f.totp.qr_code).split(',')[1]) : f.totp.qr_code) : null;
-  const verify = () => a.run(async () => {
-    const ch = await supabase.auth.mfa.challenge({ factorId: f.id }); if (ch.error) throw ch.error;
-    const v = await supabase.auth.mfa.verify({ factorId: f.id, challengeId: ch.data.id, code }); if (v.error) throw v.error;
-  }, 'Two-step verification on').then(ok => { if (ok) app.closeSheet(); });
+  const verify = async () => {
+    const pending = activeEnrollment.current;
+    if (!pending || pending.verification || code.length !== 6) return;
+    const factorId = pending.factor.id;
+    const verification = a.run(async () => {
+      const challenge = await supabase.auth.mfa.challenge({ factorId });
+      if (challenge.error) throw challenge.error;
+      const result = await supabase.auth.mfa.verify({ factorId, challengeId: challenge.data.id, code });
+      if (result.error) throw result.error;
+      pending.verified = true;
+    }, 'Two-step verification on');
+    pending.verification = verification;
+    const confirmed = await verification;
+    pending.verification = undefined;
+    if (confirmed && activeEnrollment.current === pending) app.closeSheet();
+  };
   return (
     <SheetShell title="Two-step verification" onClose={app.closeSheet}>
       {err ? <Text style={{ color: t.badFg }}>{err}</Text> : !f ? <Skel h={160} /> : (
@@ -227,7 +279,7 @@ export function MfaSheet() {
           <Text style={[s.mut, { alignSelf: 'flex-start' }]}>Scan with an authenticator app, or enter the key.</Text>
           {xml ? <SvgXml xml={xml} width={170} height={170} /> : null}
           <Text selectable style={{ color: t.ink, fontWeight: '700', letterSpacing: 1 }}>{f.totp.secret}</Text>
-          <Field style={{ width: 200, textAlign: 'center', letterSpacing: 4 }} keyboardType="number-pad" maxLength={6} value={code} onChangeText={setCode} placeholder="6-digit code" />
+          <Field style={{ width: 200, textAlign: 'center', letterSpacing: 4 }} keyboardType="number-pad" maxLength={6} value={code} onChangeText={(value: string) => setCode(value.replace(/\D/g, ''))} placeholder="6-digit code" />
           <Btn style={{ alignSelf: 'stretch' }} label="Turn on" busy={a.busy} disabled={code.length !== 6} onPress={verify} />
         </View>
       )}

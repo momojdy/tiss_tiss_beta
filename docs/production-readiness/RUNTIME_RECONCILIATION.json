@@ -3,6 +3,8 @@
   "scope": "WP-02 individual runtime checks in isolated web exports and signed-out and signed-in Android development bundles. The surface denominator is still partial.",
   "evidenceBundle": "wantiss-wp02-runtime-evidence.zip",
   "canonicalRoutes": [
+    {"id":"WTX-SURFACE-BUSINESS-SECURITY","kind":"page","candidateIds":["WTX-BUSINESS-DISPATCH-V-88a762976370"],"notes":"The Profile security page hosts password, MFA and data requests."},
+    {"id":"WTX-SURFACE-BUSINESS-MFA","kind":"overlay","candidateIds":["WTX-BUSINESS-SHEETS-V-1b26c4d0b200"],"notes":"The existing sheet owns enrollment, validation and the return to Security."},
     {"id":"WTX-SURFACE-BUSINESS-PROMOTIONS","kind":"page","candidateIds":["WTX-BUSINESS-DISPATCH-V-f734a28be402"],"notes":"The existing route chooses the scoped Goodies view or the legacy vendor list. Both return to Profile."},
     {"id":"WTX-SURFACE-BUSINESS-PROMOTION-COMPOSER","kind":"overlay","candidateIds":["WTX-BUSINESS-SHEETS-V-a7ba5aef2705"],"notes":"The legacy composer validates a draft and returns to Promotions. Submission depends on the legacy promotion contract."},
     {"id":"WTX-SURFACE-PRODUCT-VARIANT-VOUCHERS","kind":"embedded-panel","candidateIds":["WTX-PRODUCT-VARIANT-VOUCHERS-C-9b7b4ffbd8a3"],"controls":["preview-variant-vouchers"],"notes":"Inline choice in the product variant dialog carries into direct purchase."},
@@ -73,6 +75,7 @@
     {"id":"WTX-SURFACE-MAIN-APPEARANCE","kind":"overlay","candidateIds":["WTX-APPEARANCE-C-d663f33ff5b3"],"controls":["main-appearance-open","main-appearance-all-features","main-appearance-save"],"notes":"Light, dark, broadcast, saving and error are states of one settings dialog. Independent feature preferences are a separate scope."}
   ],
   "surfaces": [
+    {"candidateId":"WTX-BUSINESS-SHEETS-V-1b26c4d0b200","kind":"OVERLAY","route":"mfa","observedCases":["business-mfa-enrollment-lifecycle"],"evidence":"WP02_BUSINESS_SECURITY_VERIFICATION.json","status":"PARTIAL_WEB"},
     {"candidateId":"WTX-BUSINESS-DISPATCH-V-f734a28be402","kind":"PAGE","route":"promotions","observedCases":["business-goodies-promotion-scope","business-legacy-promotion-draft"],"evidence":"WP02_BUSINESS_PROMOTIONS_VERIFICATION.json","status":"PARTIAL_WEB"},
     {"candidateId":"WTX-BUSINESS-SHEETS-V-a7ba5aef2705","kind":"OVERLAY","route":"promo","observedCases":["business-legacy-promotion-draft"],"evidence":"WP02_BUSINESS_PROMOTIONS_VERIFICATION.json","evidenceScope":"Client validation, Close and Back. The legacy relation is missing from the isolated reconstruction.","status":"PARTIAL_WEB"},
     {"candidateId":"WTX-PRODUCT-VARIANT-VOUCHERS-C-9b7b4ffbd8a3","kind":"EMBEDDED_PANEL","route":"product/variant-vouchers","observedCases":["product-variant-voucher-purchase-return"],"evidence":"WP02_PREVIEW_FOUNDATIONS_VERIFICATION.json","status":"PARTIAL_WEB"},
@@ -383,7 +386,7 @@
     {"candidateId": "WTX-BUSINESS-SHEETS-V-63b944f5c899", "kind": "OVERLAY", "route": "language", "integratedCases": ["business-profile-language-and-security"], "integratedEvidence": "WP02_BUSINESS_SHEET_ACTIONS_VERIFICATION.json", "status": "PARTIAL_WEB", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#workspace-switch-and-profile-returns"},
     {"candidateId": "WTX-BUSINESS-SHEETS-V-ff8ff5ace558", "kind": "OVERLAY", "route": "password", "integratedCases": ["business-profile-language-and-security"], "integratedEvidence": "WP02_BUSINESS_SHEET_ACTIONS_VERIFICATION.json", "status": "PARTIAL_WEB", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#workspace-switch-and-profile-returns"},
     {"candidateId": "WTX-BUSINESS-SHEETS-V-d8d0d8306711", "kind": "OVERLAY", "route": "custom", "integratedCases": ["business-custom-date-range"], "integratedEvidence": "WP02_BUSINESS_DATE_RANGE_VERIFICATION.json", "status": "PARTIAL_WEB", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#custom-date-range"},
-    {"candidateId": "WTX-BUSINESS-DISPATCH-V-88a762976370", "kind": "PAGE", "route": "security", "integratedCases": ["business-profile-language-and-security"], "integratedEvidence": "WP02_BUSINESS_SHEET_ACTIONS_VERIFICATION.json", "status": "PARTIAL_WEB", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#workspace-switch-and-profile-returns"},
+    {"candidateId": "WTX-BUSINESS-DISPATCH-V-88a762976370", "kind": "PAGE", "route": "security", "integratedCases": ["business-profile-language-and-security"], "integratedEvidence": "WP02_BUSINESS_SHEET_ACTIONS_VERIFICATION.json", "observedCases": ["business-mfa-enrollment-lifecycle", "business-private-data-export-request"], "evidence": "WP02_BUSINESS_SECURITY_VERIFICATION.json", "status": "PARTIAL_WEB", "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#workspace-switch-and-profile-returns"},
     {
       "candidateId": "WTX-CONSUMER-AUTH-C-b7afa87d5047",
       "kind": "PAGE",
