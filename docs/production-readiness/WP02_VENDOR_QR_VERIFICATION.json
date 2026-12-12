@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "consumerWebCommit": "de1453a3115c542bd4fa62d0694912b656bcfaf6",
+  "runner": "scripts/business-space-local-vendor-qr.cjs",
+  "scope": "Actual Business information route in isolated Chromium with GoTrue, PostgreSQL and PostgREST. The issuer and resolver are tracked migration bodies. A minimal test table supplies the missing historical QR schema.",
+  "cases": [
+    {"id":"business-vendor-qr-rotation","result":"PASS","verified":["owned live workspace displays its permanent Vendor ID and QR","token stored as a hash","anonymous resolution exposes the scoped public shop fields","a second issuance revokes the previous token","unrelated owner cannot issue the QR","Back restores Profile"]},
+    {"id":"business-vendor-qr-workspace-guards","result":"PASS","verified":["restricted and unpublished workspaces send zero issuance requests from the browser","a previously issued token loses public resolution when the workspace is restricted","Back restores Profile"]}
+  ],
+  "reportSha256": "e3211c2529467259b1e8996660bd17b8468fd6fc4211765527fc34eaa7a9155e",
+  "buyerAndWalletRegression": {"scenariosPassed":35,"reportSha256":"bac3ad67248a5ec76788a10f7b215f59569a0662a4b2355ca1d72a2d45790f51"},
+  "evidenceArchive": "wantiss-agent2-dec12-vendor-qr.tar.gz",
+  "open": ["Historical QR table provenance", "Server-side issue eligibility for unpublished and restricted owners", "Physical scanner navigation and native layout"]
+}
