@@ -496,7 +496,7 @@
     ["consumer","src/screens/Main/home/discovery/PreviewProductDisclosureSheet.tsx","consumer","marketplace","known-dispatch-host","entry-import-chain"],
     ["consumer","src/screens/Main/home/discovery/PreviewProductEnrichedSections.tsx","consumer","marketplace","requires-surface-classification","entry-import-chain"],
     ["consumer","src/screens/Main/home/discovery/PreviewProductMediaExtras.tsx","consumer","marketplace","requires-surface-classification","entry-import-chain"],
-    ["consumer","src/screens/Main/home/discovery/PreviewProductScreen.tsx","consumer","marketplace","requires-surface-classification","entry-import-chain"],
+    ["consumer","src/screens/Main/home/discovery/PreviewProductScreen.tsx","consumer","marketplace","known-dispatch-host","entry-import-chain"],
     ["consumer","src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx","consumer","marketplace","known-dispatch-host","entry-import-chain"],
     ["consumer","src/screens/Main/home/discovery/PreviewReturnTopButton.tsx","consumer","marketplace","non-jsx","entry-import-chain"],
     ["consumer","src/screens/Main/home/discovery/PreviewReviewCommunity.tsx","consumer","marketplace","requires-surface-classification","entry-import-chain"],

@@ -24,6 +24,10 @@ const anchors = {
     'src/screens/Main/home/discovery/PreviewFollowingFeed.tsx': [['following-panels', 'branch', 'overlay?.kind']],
     'src/screens/Main/home/discovery/PreviewWishlistScreen.tsx': [['wishlist-panes', 'branch', 'pane']],
     'src/screens/Main/home/discovery/PreviewVoucherSheet.tsx': [['voucher-selector', 'mount', 'CartSheet', 'confirmable-selector']],
+    'src/screens/Main/home/discovery/PreviewProductScreen.tsx': [
+      ['product-variant-vouchers', 'mount', 'VoucherChoices', 'product/variant-vouchers'],
+      ['wallet-group-join', 'mount', 'PreviewWalletGroupJoinOverlay', 'wallet-group/join'],
+    ],
     'src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx': [['purchase-preparation', 'branch', 'page']],
     'src/screens/Main/home/discovery/PreviewCartCheckoutScreen.tsx': [['cart-checkout-panels', 'branch', 'panel?.type']],
     'src/screens/Main/home/discovery/PreviewProductDisclosureSheet.tsx': [['product-disclosures', 'branch', 'kind']],

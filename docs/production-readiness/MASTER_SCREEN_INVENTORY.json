@@ -314,6 +314,24 @@
         "navigation": 0,
         "gestureOrLifecycle": 0
       },
+      "consumer/wallet-group-join": {
+        "files": 0,
+        "jsx": 0,
+        "dispatch": 1,
+        "overlay": 0,
+        "control": 0,
+        "navigation": 0,
+        "gestureOrLifecycle": 0
+      },
+      "consumer/product-variant-vouchers": {
+        "files": 0,
+        "jsx": 0,
+        "dispatch": 1,
+        "overlay": 0,
+        "control": 0,
+        "navigation": 0,
+        "gestureOrLifecycle": 0
+      },
       "consumer/purchase-preparation": {
         "files": 0,
         "jsx": 0,
@@ -1000,6 +1018,8 @@
     ["WTX-PRODUCT-DISCLOSURES-C-9f67dae657db","consumer","consumer","product-disclosures","dispatch","src/screens/Main/home/discovery/PreviewProductDisclosureSheet.tsx",356,"reviews",["View","Pressable","C","Feather"],"kind","NOT_AUDITED"],
     ["WTX-PRODUCT-DISCLOSURES-C-4e89b82b3e8d","consumer","consumer","product-disclosures","dispatch","src/screens/Main/home/discovery/PreviewProductDisclosureSheet.tsx",362,"delivery",["Primary"],"kind","NOT_AUDITED"],
     ["WTX-PRODUCT-DISCLOSURES-C-db813513223a","consumer","consumer","product-disclosures","dispatch","src/screens/Main/home/discovery/PreviewProductDisclosureSheet.tsx",363,"shopFeedback",["Primary"],"kind","NOT_AUDITED"],
+    ["WTX-WALLET-GROUP-JOIN-C-7c25b8437f6a","consumer","consumer","wallet-group-join","dispatch","src/screens/Main/home/discovery/PreviewProductScreen.tsx",721,"wallet-group/join",["PreviewWalletGroupJoinOverlay"],"explicit JSX mount","NOT_AUDITED"],
+    ["WTX-PRODUCT-VARIANT-VOUCHERS-C-9b7b4ffbd8a3","consumer","consumer","product-variant-vouchers","dispatch","src/screens/Main/home/discovery/PreviewProductScreen.tsx",813,"product/variant-vouchers",["VoucherChoices"],"explicit JSX mount","NOT_AUDITED"],
     ["WTX-PURCHASE-PREPARATION-C-e096b8013832","consumer","consumer","purchase-preparation","dispatch","src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx",264,"addresses",["ScrollView","View","Pressable","Check","Copy","Icon"],"page","NOT_AUDITED"],
     ["WTX-PURCHASE-PREPARATION-C-1c3c9d0933f5","consumer","consumer","purchase-preparation","dispatch","src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx",270,"editor",["View","PreviewAddressEditor","Button"],"page","NOT_AUDITED"],
     ["WTX-PURCHASE-PREPARATION-C-a3dc200539bf","consumer","consumer","purchase-preparation","dispatch","src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx",271,"remarks",["ScrollView","View","Icon","Copy","TextInput","Button"],"page","NOT_AUDITED"],

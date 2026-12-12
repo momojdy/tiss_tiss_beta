@@ -6,15 +6,15 @@
 
 | Role | Source files | Files containing JSX | Dispatch declarations | JSX overlay call sites |
 | --- | ---: | ---: | ---: | ---: |
-| Consumer | 749 | 471 | 359 | 62 |
+| Consumer | 749 | 471 | 361 | 62 |
 | Business Space | 18 | 14 | 103 | 4 |
 | Goodies courier | 1 | 1 | 1 | 0 |
 | Tiss Admin | 243 | 125 | 92 | 21 |
-| Total | 1,011 | 611 | 555 | 87 |
+| Total | 1,011 | 611 | 557 | 87 |
 
 The counters measure source declarations and call sites. Repeated mounts, aliases, tabs declared in two places, and state branches can point to the same destination. Admin includes 76 mirrored CMS representation sources and keeps them separate from the consumer app's route count. The source classification records which files are on literal entry import chains and the known alternate mounts, including the Metro web map substitute. Unique destinations and their role and state variants still need deduplication before they can replace the historical 342-page estimate. [Static dispositions and baseline](WP02_STATIC_ENTRY_RECONCILIATION.md)
 
-The [canonical route map](RUNTIME_RECONCILIATION.json) groups 78 scoped declarations into 64 stable surface IDs. Hidden Following instances share one embedded panel. Gift history reached through Me and Wishlists shares one destination. Membership reached from Me or profile shares one overview. Vouchers reached through variant and cart flows use the same selector. Its product disclosure and purchase panel have their own entry and return behavior. The Business Space Profile switch belongs to the existing sheet. The 151 runtime records retain their own revision and scenario scope. Following comments and scroll restoration were observed on isolated Expo web. Other newly mapped panels require their own runtime evidence. [Following browser run](https://github.com/momojdy/tiss_tiss_beta/actions/runs/48797768245)
+The [canonical route map](RUNTIME_RECONCILIATION.json) groups 80 scoped declarations into 66 stable surface IDs. Hidden Following instances share one embedded panel. Gift history reached through Me and Wishlists shares one destination. Membership reached from Me or profile shares one overview. The variant and cart routes share voucher choices. Cart confirmation, the inline variant panel and the direct purchase pane retain separate entry and return behavior. Its product disclosure and purchase panel have their own entry and return behavior. The Business Space Profile switch belongs to the existing sheet. Scoped Chromium and isolated Auth verified independent appearance and reopening after explicit sign-in. The 153 runtime records retain their own revision and scenario scope. Following comments and scroll restoration were observed on isolated Expo web. Other newly mapped panels require their own runtime evidence. [Following browser run](https://github.com/momojdy/tiss_tiss_beta/actions/runs/48797768245)
 
 ### Source cross-checks
 

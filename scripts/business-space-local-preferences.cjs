@@ -21,6 +21,28 @@ async function verifyBusinessPreferences({ actors, businesses, pg, scenario, sig
     return label => text(label).locator('xpath=../..').getByRole('switch');
   };
 
+  await scenario('Business Space appearance remains independent and persists on reload', () =>
+    withPage({}, async ui => {
+      const toggles = await openProfile(ui);
+      const dark = toggles('Dark mode');
+      assert.equal(await dark.isChecked(), false);
+      await dark.tap();
+      await ui.page.waitForFunction(() => JSON.parse(localStorage.getItem('wantiss.manual-appearance.v1') || '{}').features?.business === 'dark');
+      assert.equal(await dark.isChecked(), true);
+      const stored = await ui.page.evaluate(() => JSON.parse(localStorage.getItem('wantiss.manual-appearance.v1')));
+      assert.deepEqual(stored, { version: 1, main: 'light', allFeatures: null, features: { business: 'dark' } });
+      await ui.screenshot('business-profile-dark');
+      await ui.page.reload();
+      await ui.button('Sign in').waitFor();
+      const afterReload = await openProfile(ui);
+      assert.equal(await afterReload('Dark mode').isChecked(), true);
+      await dark.tap();
+      await ui.page.waitForFunction(() => JSON.parse(localStorage.getItem('wantiss.manual-appearance.v1') || '{}').features?.business === 'light');
+      assert.equal(await dark.isChecked(), false);
+      assert.ok(!ui.requests.some(({ path, method }) => path.startsWith('/rest/v1/') && ['POST','PUT','PATCH','DELETE'].includes(method) && !path.includes('/rpc/')));
+      evidence.cases.push({ name: 'business-profile-independent-appearance', reloadVerified: true, mainMode: 'light', restoredBusinessMode: 'light' });
+    }));
+
   await scenario('Business Space saves its in-app alert preference and retains the existing buyer and Wallet settings', async () => {
     const foreign = await owner.sdk.from('user_settings').select('notification_preferences').eq('user_id', foreignOwner.id);
     assert.equal(foreign.error, null, foreign.error?.message);

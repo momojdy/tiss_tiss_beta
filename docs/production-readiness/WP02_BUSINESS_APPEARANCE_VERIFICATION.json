@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "consumerWebCommit": "d296bcc80f54cfdd6292651e0e0e0512217b2afe",
+  "harnessBaseCommit": "f612c25d996d2f734c30800cfca604efeea55635",
+  "sourceScopeVerifiedUnchanged": ["App.tsx", "src/screens/businessSpace", "src/shared/appearance"],
+  "scope": "Chromium using the actual Business Space export, isolated Supabase Auth and PostgreSQL, and synthetic workspace fixtures. The browser explicitly signs into B&P 2P again after reload.",
+  "scenario": "business-profile-independent-appearance",
+  "result": "PASS",
+  "verified": ["owned workspace opens Profile", "Dark mode saves only the Business Space preference", "Main stays light", "explicit Business Space sign-in after reload restores dark mode", "light mode can be restored", "preference is local"],
+  "reportSha256": "8286f594265621d47355656327ebfc78bf90c186d46e5e8cc15f3efa78f657a9",
+  "evidenceArchive": "wantiss-agent2-dec12-integration.tar.gz"
+}
