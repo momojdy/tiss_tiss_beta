@@ -3054,6 +3054,26 @@
       }
     ]
   },
+  "productDetailAssetCompatibility": {
+    "scope": "Use the Metro asset registry for product detail image dimensions on web and native. Preserve the historical image geometry and protected source baseline.",
+    "files": [
+      {
+        "path": "src/screens/Main/home/discovery/PreviewProductEnrichedSections.tsx",
+        "before": "bfeea419225415b23c138e0b87dcdff00c36a032",
+        "after": "135bbfb3cafe8d49c5e6ef378a93a59103bfbda7",
+        "patches": [
+          {
+            "before": "import {Image, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';",
+            "after": "import {AssetRegistry, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';"
+          },
+          {
+            "before": "    const asset=Image.resolveAssetSource(source);\n    const ratio=asset&&asset.width>0&&asset.height>0?asset.width/asset.height:product.imageRatio>0?product.imageRatio:1;\n",
+            "after": "    // Read the same Metro dimensions on native and web.\n    const asset=typeof source==='number'?AssetRegistry.getAssetByID(source):Array.isArray(source)?source[0]:source;\n    const width=asset?.width??0;\n    const height=asset?.height??0;\n    const ratio=width>0&&height>0?width/height:product.imageRatio>0?product.imageRatio:1;\n"
+          }
+        ]
+      }
+    ]
+  },
   "appearanceInteractionCorrection": {
     "scope": "Ordered independent feature toggles. Reverse only the reviewed queue and hook changes to verify the historical source lock.",
     "files": [

@@ -2045,7 +2045,8 @@ test('full-width details, return top and loading surfaces preserve layout withou
   const primitives=fs.readFileSync(path.join(directory,'PreviewPrimitives.tsx'),'utf8');
   const sheet=fs.readFileSync(path.join(directory,'PreviewProductDisclosureSheet.tsx'),'utf8');
   assert.match(sections,/product\.detailImages\?\.length\?product\.detailImages:product\.images/);
-  assert.match(sections,/Image\.resolveAssetSource\(source\)/);
+  assert.match(sections,/AssetRegistry\.getAssetByID\(source\)/);
+  assert.match(sections,/width>0&&height>0\?width\/height:product\.imageRatio>0\?product\.imageRatio:1/);
   assert.match(sections,/width:'100%',aspectRatio:ratio/);
   assert.match(sections,/detailImages:\{marginHorizontal:-16/);
   assert.doesNotMatch(pdp, /<PreviewPriceExplanation|preview-product-price-explanation/);

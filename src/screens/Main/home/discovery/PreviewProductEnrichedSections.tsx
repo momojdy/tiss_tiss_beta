@@ -1,6 +1,6 @@
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import React, {useState} from 'react';
-import {Image, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {AssetRegistry, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import Svg, {Path} from 'react-native-svg';
 import {colors, PreviewImage} from './PreviewPrimitives';
 import {formatPreviewPrice, type PreviewProduct} from './previewTypes';
@@ -53,8 +53,11 @@ export function PreviewProductDetailImages({product}: {product:PreviewProduct}) 
   const sources=product.detailImages?.length?product.detailImages:product.images;
   const images=Array.from(new Map(sources.map(source=>[JSON.stringify(source),source])).values());
   return <View testID="preview-product-detail-images" style={s.detailImages}>{images.map((source,index)=>{
-    const asset=Image.resolveAssetSource(source);
-    const ratio=asset&&asset.width>0&&asset.height>0?asset.width/asset.height:product.imageRatio>0?product.imageRatio:1;
+    // Read the same Metro dimensions on native and web.
+    const asset=typeof source==='number'?AssetRegistry.getAssetByID(source):Array.isArray(source)?source[0]:source;
+    const width=asset?.width??0;
+    const height=asset?.height??0;
+    const ratio=width>0&&height>0?width/height:product.imageRatio>0?product.imageRatio:1;
     return <PreviewImage key={index} testID={'preview-product-detail-image-'+index} source={source} contentFit="contain" style={{width:'100%',aspectRatio:ratio}} showSkeleton/>;
   })}</View>;
 }

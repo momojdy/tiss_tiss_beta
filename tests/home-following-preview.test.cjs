@@ -3,11 +3,10 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),ts=require('typescript');
 const root=path.resolve(__dirname,'..'),directory=path.join(root,'src/screens/Main/home/discovery');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_PROTECTED_SURFACES.json'),'utf8'));
-const {restoreMainAppearance,restoreAppearanceInteractions}=require('./restore-main-appearance.cjs');
+const {restoreMainAppearance,restoreProtectedSurface}=require('./restore-main-appearance.cjs');
 function gitBlob(file){
- const current=fs.readFileSync(path.join(root,file));
- const corrected=manifest.appearanceInteractionCorrection.files.some(({path})=>path===file);
- const bytes=corrected?Buffer.from(restoreAppearanceInteractions(file,current.toString('utf8'))):current;
+ const current=fs.readFileSync(path.join(root,file),'utf8');
+ const bytes=Buffer.from(restoreProtectedSurface(file,current));
  return crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
 }
 test('WTX-TB-003 freezes existing approved Home source, with exact authorized integrations',()=>{

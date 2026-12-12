@@ -12,12 +12,14 @@ function reverseCorrection(file,source,section){
  assert.equal(blob(source),record.before,'Preserve the prior exact source: '+file);
  return source;
 }
-function restoreAppearanceInteractions(file,source){
+function restoreProtectedSurface(file,source){
+ source=reverseCorrection(file,source,manifest.productDetailAssetCompatibility);
  return reverseCorrection(file,source,manifest.appearanceInteractionCorrection);
 }
 function restoreMainAppearance(file,source){
  const record=manifest.mainAppearanceVisualPass?.files.find(x=>x.path===file);
  if(!record)return source;
+ source=reverseCorrection(file,source,manifest.productDetailAssetCompatibility);
  source=reverseCorrection(file,source,manifest.wishMasonry004I);
  source=reverseCorrection(file,source,manifest.wishAlignment004G);
  assert.equal(blob(source),record.after,'Appearance-only approved source: '+file);
@@ -25,4 +27,4 @@ function restoreMainAppearance(file,source){
  assert.equal(blob(source),record.before,'Preserve pre-appearance source: '+file);
  return source;
 }
-module.exports={restoreMainAppearance,restoreAppearanceInteractions};
+module.exports={restoreMainAppearance,restoreProtectedSurface};
