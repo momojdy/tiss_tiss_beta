@@ -2,6 +2,8 @@
 
 The package names and order follow the founder’s master prompt. The registers below record first evidence and open exit gates. The static source counts remain a candidate inventory. The [agent work register](AGENT_WORK_REGISTER.md) tracks exact deliveries and acceptance dependencies. Existing feature tests and draft release artifacts carry their original scopes.
 
+December 12 current scope for WP-02 includes 64 stable surfaces from 78 source candidates and 148 runtime reconciliation records. Following adds scoped hosted Chromium evidence. Remaining Admin drawers are reserved to Agent 5. WP-09 has a verified appearance write queue. WP-12 and WP-18 have scoped Wishlist privacy and gifting preview checks. WP-16 and WP-17 have scoped voucher and checkout quote checks. WP-05 historical replay and WP-06 paired Admin CI and native evidence remain open. [Current checkpoint](NEXT_AGENT_HANDOVER.md)
+
 | Package | Scope | Current evidence and exit gate |
 | --- | --- | --- |
 | WP-00 | Workspace and safety preflight | Recorded. Refreshed the paired `main` and exact-revision CI baselines. [Dependencies](DEPENDENCIES_AND_BLOCKERS.md) |

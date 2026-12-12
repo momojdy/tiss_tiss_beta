@@ -1,5 +1,31 @@
 # Agent work register
 
+## Coordination · 2026-12-12
+
+Fetched Consumer `1dba10bc22a31dcd66c38bcc1d69f2c9cfc9c03e` and Admin `06849d0079748351d152fab91fc8c88d1dedc217` on `main`. These revisions include 152 Consumer and five Admin commits since the previous independent audit. Existing local native and Business Space drafts are still present. No specialist archive was found in the shared intake folders.
+
+| Owner | Exclusive authoring reservation | Active dependency and delivery status |
+| --- | --- | --- |
+| Agent 1 | Canonical shared schema and migration files in both repositories. Reserve the exact versions and paths before authoring. | WP-05 archive remains blocked on retrieval. Agent 5 supplies merchant and Admin contract requirements. Agent 4 verifies isolated upgrade, rollback and role access. |
+| Agent 2 | Both READMEs and production-readiness READMEs, shared registers, `scripts/inventory-production-readiness.cjs`, Consumer route reconciliation, `src/shared/appearance/{preferences,useAppearance}.ts` and `tests/manual-appearance.test.cjs` for the queued-toggle regression. | Owns intake, reviewed patch application and commits to `main`. Continue Buyer and Business Space host reconciliation using existing evidence. |
+| Agent 3 | Founder-approved visual reference mapping and protected-surface evidence. Reserve any Consumer visual source paths with Agent 2 before editing. | WP-03 archive remains blocked on retrieval. Review the Main Home and purchase lock differences against approved recordings before Agent 4 changes assertions. |
+| Agent 4 | CI workflows and shared test harnesses. Reserve files already in the lead's uncommitted native fixture set before changing them. | WP-06 archive remains blocked on retrieval. Own the exact-revision local API, Home extraction and purchase-guard failure investigation, with visual approval evidence from Agent 3. |
+| Agent 5 | Admin implementation candidates, merchant routes and vendor/CMS contract candidates. Reserve paired Home preview source paths with Agent 3. | WP-04/WP-08 archive remains blocked on retrieval. Own the remaining signed-in drawer investigation and Admin country-entry parity correction. Agent 2 consumes the route and test evidence in the central census. |
+
+Deliver an incremental downloadable archive or accessible shared artifact with `AGENT_HANDOVER.md`, both base SHAs, patches, applicable migrations, exact commands, actual logs, applicable screenshots, dependencies, blockers and file checksums. Agent 2 records **received** after retrieving and checking the files, then **reviewed**, **integrated**, **tested** and **accepted** as each gate is satisfied. Use **blocked** with the exact access or dependency issue. Assignment completion is tracked separately. Use isolated copies, and reserve overlapping paths before editing.
+
+Integration order is Agent 1's applicable contracts, Agent 4's isolated proof with the approved Agent 3 visual evidence, then Agent 5's dependent routes and paired Admin/Consumer checks. Agent 2 can integrate independent source-census and appearance changes before those deliveries. The current temporary CI and lock reviews are read-only and preserve the specialists' reservations. Agent 2 reserves the reviewed Consumer guard changes in `tests/home-following-preview.test.cjs`, `tests/restore-main-appearance.cjs` and the matching exact manifest entries, plus the two inbox scenario selectors in `scripts/goodies-browser-acceptance.cjs`. Agent 4 retains the other runner and workflow paths.
+
+### Retrieved and verified deliveries
+
+| Delivery | Bases and disposition | Pending |
+| --- | --- | --- |
+| December 12 CI readback | Consumer `1dba10bc`, Admin `06849d0`. Received and reviewed. Archive and file checksums verified. The isolated Admin parity probe reproduced 193 passes and six failures. Archive `wantiss-dec12-ci-readback-1dba10bc-06849d0.tar.gz`, SHA-256 `c3685733422c49b6c7cddd1a238bb74aa578ad5a08be458f9de24064ae570fea`. | Agent 5 supplies exact-base Admin preview candidates. Agent 3 validates the visual changes. |
+| December 12 Consumer lock readback | Consumer `1dba10bc`, paired Admin `06849d0`. Received and reviewed. Archive and file checksums verified. Consumer `685e0087` integrates the reviewed lock and hook fixes. The local Home and purchase suites passed 285 and 20 tests respectively. Archive `wantiss-dec12-consumer-lock-readback.tar.gz`, SHA-256 `788d1cee0d168aa88c831f388eefb10c3284604a4510a0da24d5fa43121415dd`. | Hosted exact-tip verification remains a separate gate. |
+| Agent 2 December 12 increment | Own main integration. Integrated appearance, inbox and voucher verification. The isolated Consumer API and browser suite passed 81 of 81. Four local Chromium preview walks and the static census passed. Existing Following browser report retrieved at `efe3c433` alongside 18 screenshots. [Evidence and next actions](NEXT_AGENT_HANDOVER.md) | Full WP-02 runtime denominator, native and paired acceptance remain open. |
+
+The readbacks are scoped reviewer deliveries. Specialist intake still needs Agent 1's schema reconstruction, SQL patches and logs, Agent 3's design/reference map and captures, Agent 4's reusable harness patches and outstanding WP-05 logs, and Agent 5's four-pillar dependency and CMS matrices with implementation candidates. Each delivery needs its own exact base and verified checksum. File reservations cover the lead's inbox tab accessibility and affected local acceptance assertions, and the scoped voucher assertion for the existing `5fd1a112` contract.
+
 ## Integration checkpoint · 2026-12-10
 
 The checkpoint started from the independently audited Consumer `513c2bfc084f0e5fad3a3b4b2732ed044110bcf0` and Admin `ae8cc27db3594fe91d8ef30f1c3ee429a788b31b`. Consumer advanced to `c27a22dc0606caa197c44af9cb6cd133c4956d9a`. Its most recent change already supplies the non-visual variant price fix and a render test. Admin's Konsoliss preview sync is `e69a6efb167624f4ef49ad9441ea21836a1da335`, followed by the Permissions implementation at `ee3eef62cdc78ff6fcb38bc488825a6fd75f955b`.

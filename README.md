@@ -11,6 +11,10 @@ npx expo start
 
 Use the Expo QR code with Expo Go or run a platform-specific development build. For a web preview, use `npx expo start --web`.
 
+## Production-readiness integration · 2026-12-12
+
+This Consumer checkpoint fixes rapid feature appearance toggles and reconciles Following, Me and profile, membership, Shopping vouchers and Wishlist routes. Marketplace and membership verification covers preview behavior. See the paired source revisions, isolated evidence and open gates in the [production-readiness README](README_PRODUCTION_READINESS.md).
+
 ## App entry points
 
 - `index.ts` registers `App.tsx` with Expo.

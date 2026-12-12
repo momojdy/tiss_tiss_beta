@@ -1,5 +1,11 @@
 # Wantiss programme integration
 
+## 2026-12-12 · Paired intake and Consumer integration
+
+The refreshed main pair is Consumer `1dba10bc` and Admin `06849d0`. WP-02 remains active. The canonical route map covers Following, Wishlist, profiles, membership, vouchers, purchase panels and manual appearance. The Business Space Profile switch stays on its existing sheet. Following browser evidence is mapped to the feed and comments only. Agent 5 retains remaining Admin and merchant work. Agent 2 integrates the paired evidence after review. [Canonical and runtime routes](RUNTIME_RECONCILIATION.json) · [Specialist reservations](AGENT_WORK_REGISTER.md)
+
+The appearance write queue and exact historical protection checks are integrated in Consumer `685e0087`. The scoped voucher test checks the current sample selection and eligibility contract from `5fd1a112`. Pricing, entitlements and paid membership rules still require founder approval. [Current verification and next task](NEXT_AGENT_HANDOVER.md)
+
 ## Current package
 
 WP-02 remains the active package. WP-00 preflight is recorded. WP-01 has a source-backed decision register, with remaining original references and feature-level requirements tracked in their owning packages. The source census and verified runtime cases are the current integration baseline. [Work package register](WORK_PACKAGE_REGISTER.md) · [Runtime cases](RUNTIME_RECONCILIATION.json)

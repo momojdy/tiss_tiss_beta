@@ -2,6 +2,10 @@
 
 The production-readiness program covers the consumer app, Business Space, Tiss Admin, and their shared Supabase backend. Source, isolated evidence, and release authorization are tracked per work item.
 
+## Integration checkpoint · 2026-12-12
+
+WP-02 now maps 64 scoped Buyer and Business Space surfaces, including Following, Wishlist privacy and gifting, profile and membership, vouchers and appearance. The 78 source candidates map to stable IDs. Following has scoped hosted Chromium evidence at `efe3c433`. Local Chromium also verified the two membership entries, Wishlist privacy transitions and checkout voucher cancellation, confirmation and return. The updated compact inbox passed the 81-case isolated API and browser run. Native and live-data acceptance remain open. Consumer `685e0087` serializes feature appearance writes and verifies the two intervening founder-approved Wishlist corrections against the original purchase lock. The [screen inventory](docs/production-readiness/MASTER_SCREEN_INVENTORY.md) and [current handover](docs/production-readiness/NEXT_AGENT_HANDOVER.md) track test scope and dependencies.
+
 ## Integration checkpoint · 2026-12-10
 
 WP-02 verified Tiss Admin People → Permissions with isolated Auth and PostgreSQL. The selected row opens the exact staff UUID and returns to the filtered directory. The Customers drawer passed the exact customer lookup and the separate restriction-access check. [Customers evidence](docs/production-readiness/WP02_ADMIN_CUSTOMERS_VERIFICATION.json) Wallet QR Back restores Wallet Settings and then Wallet and Me. [Wallet QR evidence](docs/production-readiness/WP02_WALLET_RECEIVING_QR_VERIFICATION.json) The agent work register tracks delivery, integration, testing and the acceptance gates separately. [Permissions evidence](docs/production-readiness/WP02_ADMIN_PERMISSIONS_VERIFICATION.json) · [Agent work register](docs/production-readiness/AGENT_WORK_REGISTER.md) · [Next agent handover](docs/production-readiness/NEXT_AGENT_HANDOVER.md)

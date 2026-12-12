@@ -1,5 +1,14 @@
 # Dependencies and blockers
 
+## 2026-12-12 · Paired CI
+
+| Gate | Source and result |
+| --- | --- |
+| Consumer local API | `1dba10bc` failed the old My Activity heading check after the approved compact inbox replaced it. Consumer `d296bcc8` exposes selected tab state and verifies the owned record and return. The isolated replay passed 81 of 81, including database restore. [Hosted baseline](https://github.com/momojdy/tiss_tiss_beta/actions/runs/48797917914) |
+| Consumer Home extraction | `1dba10bc` failed 1 of 285 because the isolated test loader lacked the shared appearance hook. The corrected workflow command passed 285 locally at `685e0087`. [Hosted baseline](https://github.com/momojdy/tiss_tiss_beta/actions/runs/48797918029) |
+| Consumer purchase and locks | `1dba10bc` failed 1 of 20 at a stale guard for two approved Wishlist corrections. The corrected runner passed 20 locally at `685e0087`, checking the exact inverse patches and original hashes. [Hosted baseline](https://github.com/momojdy/tiss_tiss_beta/actions/runs/48797917835) |
+| Admin homepage country-entry preview | On the audit pair, the repeated test passed 193 of 199 cases. Agent 5 owns the preview mirrors and Agent 3 validates the actual founder-approved differences. Agent 4 owns shared test assertions. The same step failed on docs-only Admin `573bfb4`. [Exact-tip Admin CI](https://github.com/momojdy/tiss-admin/actions/runs/48938392839) · [Hosted baseline](https://github.com/momojdy/tiss-admin/actions/runs/48724692002) |
+
 ## 2026-12-09 · Programme starting checkpoint
 
 | Boundary | Observed evidence |
