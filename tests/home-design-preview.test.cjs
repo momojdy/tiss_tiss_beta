@@ -955,7 +955,7 @@ test('visual rail never selects sizes, including generic choice IDs', () => {
   ]})?.label, 'Finish', 'Size synonyms must not override other visual options');
 });
 
-test('compact product intro places voucher with price on the left, not as a send-gift control', () => {
+test('compact product intro places the preview voucher below the price', () => {
   const source = fs.readFileSync(path.join(directory, 'PreviewProductScreen.tsx'), 'utf8');
   const intro = source.split('<View style={styles.productIntro}>')[1]?.split('<View style={styles.fineDivider} />')[0];
   assert.ok(intro, 'Product intro is present');
@@ -979,7 +979,9 @@ test('compact product intro places voucher with price on the left, not as a send
   assert.match(source, /isDisclosure\(sheet\) \? <PreviewProductDisclosureSheet/);
   const disclosure = fs.readFileSync(path.join(directory, 'PreviewProductDisclosureSheet.tsx'), 'utf8');
   assert.match(disclosure, /kind==='coupon'/);
-  assert.match(disclosure, /Offers are estimates and are not applied at checkout/);
+  assert.match(disclosure, /Estimated price after benefits/);
+  assert.match(disclosure, /<VoucherChoices groups=\{\[productVoucherGroup\(product,\[selection\]\)\]\} value=\{voucherChoice\} onChange=\{onVoucherChoice\}/);
+  assert.match(disclosure, /Sample vouchers are carried into the purchase preview and rechecked when your selection changes/);
   assert.doesNotMatch(source, /styles\.couponRow|A little extra from the shop/);
   assert.doesNotMatch(source, /tagRail:|samplePill:|metaRow:/);
 });
