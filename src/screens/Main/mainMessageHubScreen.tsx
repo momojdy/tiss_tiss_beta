@@ -35,11 +35,11 @@ export default function MessageHubScreen({ initialTab = 'messages', onBack, onMe
     {!(tab==='messages'&&detailOpen)&&<View style={s.header} testID="activity-compact-header">
       <Pressable onPress={onBack} hitSlop={6} style={s.back} accessibilityRole="button" accessibilityLabel="Back"><MessageHeaderIcon name="back" size={20} color={colors.ink}/></Pressable>
       <View style={s.tabs} accessibilityRole="tablist">
-        <Pressable testID="activity-messages-tab" accessibilityRole="tab" accessibilityLabel={'Messages'+(unreadMessages>0?', '+unreadMessages+' unread':'')} accessibilityState={{selected:tab==='messages'}} onPress={()=>setTab('messages')} style={[s.tab,tab==='messages'&&[s.selected,active?{borderBottomColor:active}:null]]}>
+        <Pressable testID="activity-messages-tab" accessibilityRole="tab" accessibilityLabel={'Messages'+(unreadMessages>0?', '+unreadMessages+' unread':'')} aria-selected={tab==='messages'} accessibilityState={{selected:tab==='messages'}} onPress={()=>setTab('messages')} style={[s.tab,tab==='messages'&&[s.selected,active?{borderBottomColor:active}:null]]}>
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[s.tabText,tab==='messages'&&s.selectedText,{color:tab==='messages'?(active??MAGENTA):(inactive??'#827783')}]}>Messages</Text>
           {unreadMessages>0?<Text style={[s.unread,{color:active??MAGENTA}]}>{unreadMessages>99?'99+':unreadMessages}</Text>:null}
         </Pressable>
-        <Pressable testID="activity-notifications-tab" accessibilityRole="tab" accessibilityLabel={'Notifications'+(unreadNotifications>0?', '+unreadNotifications+' unread':'')} accessibilityState={{selected:tab==='notifications'}} onPress={()=>{setActions(null);setTab('notifications');}} style={[s.tab,tab==='notifications'&&[s.selected,active?{borderBottomColor:active}:null]]}>
+        <Pressable testID="activity-notifications-tab" accessibilityRole="tab" accessibilityLabel={'Notifications'+(unreadNotifications>0?', '+unreadNotifications+' unread':'')} aria-selected={tab==='notifications'} accessibilityState={{selected:tab==='notifications'}} onPress={()=>{setActions(null);setTab('notifications');}} style={[s.tab,tab==='notifications'&&[s.selected,active?{borderBottomColor:active}:null]]}>
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[s.tabText,tab==='notifications'&&s.selectedText,{color:tab==='notifications'?(active??MAGENTA):(inactive??'#827783')}]}>Notifications</Text>
           {unreadNotifications>0?<Text style={[s.unread,{color:active??MAGENTA}]}>{unreadNotifications>99?'99+':unreadNotifications}</Text>:null}
         </Pressable>
