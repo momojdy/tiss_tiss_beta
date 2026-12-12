@@ -20,6 +20,20 @@ const anchors = {
       ['consumer-auth', 'mount', 'AuthScreen', 'auth'],
     ],
     'src/screens/Main/home/discovery/HomePreviewJourney.tsx': [['marketplace', 'switch', 'route.type'], ['marketplace', 'mount', 'PreviewCartSearchScreen', 'search/from-cart']],
+    'src/screens/Main/mainHomeScreen.tsx': [['following', 'mount', 'PreviewFollowingFeed', 'home/following']],
+    'src/screens/Main/home/discovery/PreviewFollowingFeed.tsx': [['following-panels', 'branch', 'overlay?.kind']],
+    'src/screens/Main/home/discovery/PreviewWishlistScreen.tsx': [['wishlist-panes', 'branch', 'pane']],
+    'src/screens/Main/home/discovery/PreviewVoucherSheet.tsx': [['voucher-selector', 'mount', 'CartSheet', 'confirmable-selector']],
+    'src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx': [['purchase-preparation', 'branch', 'page']],
+    'src/screens/Main/home/discovery/PreviewCartCheckoutScreen.tsx': [['cart-checkout-panels', 'branch', 'panel?.type']],
+    'src/screens/Main/home/discovery/PreviewProductDisclosureSheet.tsx': [['product-disclosures', 'branch', 'kind']],
+    'src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx': [
+      ['profile-preview', 'switch', 'r.page'], ['profile-preview', 'branch', 'r.id'],
+    ],
+    'src/screens/Main/profilePreview/membership/MembershipPreview.tsx': [
+      ['membership-preview', 'branch', 'page'], ['membership-preview', 'literal-prop', 'testID', 'overview', 'membership-overview-scroll'],
+    ],
+    'src/screens/Main/mainSettingsScreen.tsx': [['appearance', 'literal-prop', 'visible', 'main-settings', '{appearanceOpen}']],
     'src/screens/Stayz/stayzRootNavigator.tsx': [['stayz-stack', 'navigation']],
     'src/screens/Stayz/stayzTabNavigator.tsx': [['stayz-tabs', 'navigation']],
     'src/features/Goodies/GoodiesApp.tsx': [['goodies', 'switch', 'r']],
@@ -185,10 +199,14 @@ function unwrap(node) {
 
 function routesFor(src, specs, emit) {
   walk(src, node => {
-    for (const [group, type, target, mountName] of specs) {
+    for (const [group, type, target, mountName, propValue] of specs) {
       const here = lineOf(src, node);
       if (type === 'mount' && open(node) && node.tagName.getText(src) === target) {
         emit(group,mountName,here,[target],'explicit JSX mount');
+      } else if (type === 'literal-prop' && open(node)) {
+        const prop = node.attributes.properties.find(attr => ts.isJsxAttribute(attr) && attr.name.getText(src) === target);
+        const value = literal(prop?.initializer) ?? prop?.initializer?.getText(src);
+        if (value === propValue) emit(group,mountName,here,[node.tagName.getText(src)],target);
       } else if (type === 'assignment' && ts.isBinaryExpression(node) &&
         node.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isPropertyAccessExpression(node.left) &&
         node.left.expression.getText(src) === target) {
@@ -332,7 +350,7 @@ function output(file, meta, rows) {
   } else writeFileSync(destination,data);
 }
 
-function checkRuntimeEvidence(surfaces) {
+function checkRuntimeEvidence(surfaces, controls) {
   const runtime = JSON.parse(readFileSync(path.join(register, 'RUNTIME_RECONCILIATION.json'), 'utf8'));
   const sourceIds = new Set(surfaces.map(([id]) => id));
   const seen = new Set();
@@ -345,6 +363,25 @@ function checkRuntimeEvidence(surfaces) {
       if (/evidence$/i.test(field) && !/^https?:\/\//.test(evidence) && !existsSync(path.join(register, evidence))) {
         throw new Error(`Runtime source ID ${candidateId} refers to missing evidence ${evidence}.`);
       }
+    }
+  }
+  const canonicalIds = new Set();
+  const reconciledCandidates = new Set();
+  const controlSourceIds = new Set(controls.filter(row => row[4] === 'control').map(([id]) => id));
+  const controlTestIds = new Set(controls.filter(row => row[4] === 'control').flatMap(row =>
+    row[9].filter(([prop]) => prop === 'testID').map(([, value]) => /^['"]([^'"]+)['"]$/.exec(value)?.[1])));
+  for (const {id, candidateIds, controls: testIds = [], controlCandidateIds = []} of runtime.canonicalRoutes ?? []) {
+    if (canonicalIds.has(id) || !candidateIds.length) throw new Error(`Invalid canonical route ${id}.`);
+    canonicalIds.add(id);
+    for (const candidate of candidateIds) {
+      if (!sourceIds.has(candidate) || reconciledCandidates.has(candidate)) throw new Error(`Reconcile ${id} source candidate ${candidate}.`);
+      reconciledCandidates.add(candidate);
+    }
+    for (const testId of testIds) {
+      if (!controlTestIds.has(testId)) throw new Error(`Canonical route ${id} refers to missing control ${testId}.`);
+    }
+    for (const controlId of controlCandidateIds) {
+      if (!controlSourceIds.has(controlId)) throw new Error(`Canonical route ${id} refers to missing control candidate ${controlId}.`);
     }
   }
   const drawers = JSON.parse(readFileSync(path.join(register, 'WP02_ADMIN_DRAWER_RECONCILIATION.json'), 'utf8'));
@@ -394,7 +431,7 @@ output('INTERACTION_INVENTORY.json',{...meta,
 output('SOURCE_SURFACE_CLASSIFICATION.json',{...meta,
   columns:['repo','file','role','feature','classification','staticEntryTrace']},[...c.paths.map(x=>['consumer',...x]),...a.paths.map(x=>['admin',...x])]);
 if (checking) {
-  checkRuntimeEvidence(surfaces);
+  checkRuntimeEvidence(surfaces, [...c.controls, ...a.controls]);
   checkBusinessTargets(surfaces, c.controls);
   for (const [file, role, , classification] of c.paths) {
     if (role === 'business' && classification === 'requires-surface-classification') {

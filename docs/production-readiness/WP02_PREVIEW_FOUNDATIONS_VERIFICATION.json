@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "consumerCommit": "d296bcc80f54cfdd6292651e0e0e0512217b2afe",
+  "adminAuditCommit": "06849d0079748351d152fab91fc8c88d1dedc217",
+  "scope": "Local Expo web with actual preview renderers, isolated fixtures and external requests blocked. Fixture buttons supply the app's entry callbacks.",
+  "browser": "Chromium 156.0.8078.79, mobile touch viewport 390 x 844",
+  "cases": [
+    {"id":"membership-direct-entry-rules-return","result":"PASS","verified":["membership overview","Basic in all benefits","rules","return to fixture origin"]},
+    {"id":"membership-profile-entry-benefits-return","result":"PASS","verified":["profile membership card","Gold benefits catalogue","Back to overview","Back to the originating profile"]},
+    {"id":"wishlist-private-public-revoke","result":"PASS","verified":["private default","visitor cannot see private list","owner selects Public","sample gift giver sees published list","owner revokes publication","visitor cannot see revoked list"]},
+    {"id":"checkout-voucher-draft-confirm-return","result":"PASS","verified":["cancel discards draft","checkout and selector both show PHP 190","checkout displays PHP 140 shop and PHP 50 Wantiss vouchers","confirmed selection restores on reopen","Back returns to the populated cart"]}
+  ],
+  "reportSha256": {
+    "profileAndWishlist":"e3289979287b491351244a86d6c51426a083684edd8c78d9fa12e98163e484b6",
+    "cartVouchers":"b8b544767cf0e2d451b2baaa779c2726a5b7bb671518683578c380dfe46d8816"
+  },
+  "evidenceArchive":"wantiss-agent2-dec12-integration.tar.gz",
+  "remaining":["Installed-device gestures and layout","Real authenticated profile transitions","Direct purchase voucher sheet and ineligible cart fixtures","Wishlist public and gifting backend contracts","Commercial membership rules"]
+}
