@@ -6,6 +6,8 @@ The refreshed main pair is Consumer `1dba10bc` and Admin `06849d0`. WP-02 remain
 
 The appearance write queue and exact historical protection checks are integrated in Consumer `685e0087`. The scoped voucher test checks the current sample selection and eligibility contract from `5fd1a112`. Pricing, entitlements and paid membership rules still require founder approval. [Current verification and next task](NEXT_AGENT_HANDOVER.md)
 
+The isolated Buyer walks also caught and repaired a native-only product image metadata call in the web build. Consumer `b7c098df` verifies the same intrinsic image ratio and direct voucher transitions. Expo patch alignment `f20d7df1` passed a locked clean install, Doctor 20 of 20 and the fresh fixture export. [Preview evidence](WP02_PREVIEW_FOUNDATIONS_VERIFICATION.json) · [CI gates](DEPENDENCIES_AND_BLOCKERS.md)
+
 ## Current package
 
 WP-02 remains the active package. WP-00 preflight is recorded. WP-01 has a source-backed decision register, with remaining original references and feature-level requirements tracked in their owning packages. The source census and verified runtime cases are the current integration baseline. [Work package register](WORK_PACKAGE_REGISTER.md) · [Runtime cases](RUNTIME_RECONCILIATION.json)

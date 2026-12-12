@@ -3,7 +3,7 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "07b51cd5d6d6d964e393ecfd641005adfb368b0f713748d4298b7a97cbc38284",
+    "consumer": "672ce8f21df59da74d727121492136c810be39086010a1f6c0b11c8a2b33acd1",
     "admin": "88a2082d21f83a5ff187b1b7c1b1e4ed8b6110bab1eb38b9a1fcf35b4e654ca2"
   },
   "columns": [
@@ -2507,8 +2507,8 @@
     ["WTX-MARKETPLACE-C-50e0a710b8a9","consumer","consumer","marketplace","control","src/screens/Main/home/discovery/PreviewProductEnrichedSections.tsx",32,"Pressable",["onPress"],[["testID","\"preview-product-highlights-more\""],["accessibilityRole","\"button\""],["accessibilityLabel","\"Learn more about this product\""]]],
     ["WTX-MARKETPLACE-C-338e7a7cb25a","consumer","consumer","marketplace","control","src/screens/Main/home/discovery/PreviewProductEnrichedSections.tsx",41,"Pressable",["onPress"],[["testID","{'preview-review-preview-photo-'+row.id}"],["accessibilityRole","\"button\""],["accessibilityLabel","{'Open review photo from '+row.name}"]]],
     ["WTX-MARKETPLACE-C-e8b8a561ac9a","consumer","consumer","marketplace","control","src/screens/Main/home/discovery/PreviewProductEnrichedSections.tsx",47,"Pressable",["onPress"],[["testID","{'preview-suggested-question-'+index}"],["accessibilityRole","\"button\""],["accessibilityLabel","{'Ask: '+question}"]]],
-    ["WTX-MARKETPLACE-C-bdae153970c0","consumer","consumer","marketplace","control","src/screens/Main/home/discovery/PreviewProductEnrichedSections.tsx",66,"Pressable",["onPress"],[["accessibilityRole","\"button\""]]],
-    ["WTX-MARKETPLACE-C-f70897a83d19","consumer","consumer","marketplace","control","src/screens/Main/home/discovery/PreviewProductEnrichedSections.tsx",73,"Pressable",["onPress"],[["testID","\"preview-price-explanation-offers\""],["accessibilityRole","\"button\""]]],
+    ["WTX-MARKETPLACE-C-bdae153970c0","consumer","consumer","marketplace","control","src/screens/Main/home/discovery/PreviewProductEnrichedSections.tsx",69,"Pressable",["onPress"],[["accessibilityRole","\"button\""]]],
+    ["WTX-MARKETPLACE-C-f70897a83d19","consumer","consumer","marketplace","control","src/screens/Main/home/discovery/PreviewProductEnrichedSections.tsx",76,"Pressable",["onPress"],[["testID","\"preview-price-explanation-offers\""],["accessibilityRole","\"button\""]]],
     ["WTX-MARKETPLACE-C-5a5fa8db906f","consumer","consumer","marketplace","gestureOrLifecycle","src/screens/Main/home/discovery/PreviewProductMediaExtras.tsx",15,"AppState.addEventListener","change"],
     ["WTX-MARKETPLACE-C-1b44fa113f7a","consumer","consumer","marketplace","control","src/screens/Main/home/discovery/PreviewProductMediaExtras.tsx",36,"Pressable",["onPress"],[["testID","\"preview-motion-play\""],["accessibilityRole","\"button\""],["accessibilityLabel","{playing?'Pause photo preview':'Play photo preview'}"]]],
     ["WTX-MARKETPLACE-C-e6a935fb8605","consumer","consumer","marketplace","control","src/screens/Main/home/discovery/PreviewProductMediaExtras.tsx",37,"Pressable",["onPress"],[["accessibilityRole","\"button\""],["accessibilityLabel","{'Show photo '+(index+1)}"]]],

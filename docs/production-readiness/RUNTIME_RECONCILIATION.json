@@ -69,6 +69,9 @@
     {"id":"WTX-SURFACE-MAIN-APPEARANCE","kind":"overlay","candidateIds":["WTX-APPEARANCE-C-d663f33ff5b3"],"controls":["main-appearance-open","main-appearance-all-features","main-appearance-save"],"notes":"Light, dark, broadcast, saving and error are states of one settings dialog. Independent feature preferences are a separate scope."}
   ],
   "surfaces": [
+    {"candidateId":"WTX-MARKETPLACE-C-1e0b1a3e2687","kind":"PAGE","route":"marketplace/product","observedCases":["marketplace-product-detail-image","product-variant-voucher-purchase-return"],"evidence":"WP02_PREVIEW_FOUNDATIONS_VERIFICATION.json","status":"PARTIAL_WEB"},
+    {"candidateId":"WTX-MARKETPLACE-C-9c31fe7ee94d","kind":"PAGE","route":"marketplace/purchase","observedCases":["product-variant-voucher-purchase-return"],"evidence":"WP02_PREVIEW_FOUNDATIONS_VERIFICATION.json","status":"PARTIAL_WEB"},
+    {"candidateId":"WTX-PURCHASE-PREPARATION-C-a5bfd4ea9475","kind":"OVERLAY","route":"purchase/vouchers","observedCases":["product-variant-voucher-purchase-return"],"evidence":"WP02_PREVIEW_FOUNDATIONS_VERIFICATION.json","status":"PARTIAL_WEB"},
     {"candidateId":"WTX-VOUCHER-SELECTOR-C-53b26287a6a6","kind":"OVERLAY","route":"cart-checkout/voucher-selector","observedCases":["checkout-voucher-draft-confirm-return"],"evidence":"WP02_PREVIEW_FOUNDATIONS_VERIFICATION.json","evidenceScope":"Shared selector verified from cart checkout. Legacy and variant origins remain open.","status":"PARTIAL_WEB"},
     {"candidateId":"WTX-CART-CHECKOUT-PANELS-C-fb2a67efb910","kind":"OVERLAY","route":"cart-checkout/vouchers","observedCases":["checkout-voucher-draft-confirm-return"],"evidence":"WP02_PREVIEW_FOUNDATIONS_VERIFICATION.json","status":"PARTIAL_WEB"},
     {"candidateId":"WTX-PROFILE-PREVIEW-C-30dda8d14844","kind":"PAGE","route":"profile/private","observedCases":["membership-profile-entry-benefits-return"],"evidence":"WP02_PREVIEW_FOUNDATIONS_VERIFICATION.json","status":"PARTIAL_WEB"},
