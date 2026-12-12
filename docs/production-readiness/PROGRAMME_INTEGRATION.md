@@ -10,7 +10,7 @@ The isolated Buyer walks also caught and repaired a native-only product image me
 
 The signed-in Wallet preview and Business Space Promotions now have separate real local API evidence. Preview Join writes no Wallet or ledger row. The Goodies promotion view applies the tracked owner scope, and the legacy draft and Back behavior passed. Legacy promotion persistence remains a schema dependency. [Wallet evidence](WP02_WALLET_GROUP_VERIFICATION.json) · [Promotions evidence](WP02_BUSINESS_PROMOTIONS_VERIFICATION.json)
 
-Business Space Security now removes abandoned TOTP enrollments while preserving a verified factor. The isolated browser also recorded a private, open data-export request under the exact workspace. [Security evidence](WP02_BUSINESS_SECURITY_VERIFICATION.json)
+Business Space Security now removes abandoned TOTP enrollments while preserving a verified factor. The web confirmation paths preserve cancelled actions and apply accepted MFA and other-session changes in isolated Auth. The isolated browser also recorded a private, open data-export request under the exact workspace. [Security evidence](WP02_BUSINESS_SECURITY_VERIFICATION.json)
 
 ## Current package
 

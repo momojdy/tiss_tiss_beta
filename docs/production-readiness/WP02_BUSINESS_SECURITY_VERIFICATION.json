@@ -5,6 +5,8 @@
     "src/screens/businessSpace/BusinessSpaceSheets.tsx": "3c05b20425003d043183b6c3e458746af7bfda74",
     "src/screens/businessSpace/BusinessSpaceShared.tsx": "1e2259e6ceaee29a9a8b069a1160e14a91d7663f"
   },
+  "webConfirmationBase": "26809d97486a619be8fa1e53e18b4166cf003368",
+  "webConfirmationAppBlob": "01f1988e077a3548b9d92211989f41314c115669",
   "runner": "scripts/business-space-local-security.cjs",
   "scope": "Actual Business Space Expo web export with isolated Auth, PostgreSQL, PostgREST and synthetic accounts. The support-request table and owner policies use the tracked migration.",
   "baseline": {
@@ -14,12 +16,17 @@
   },
   "cases": [
     {"id":"business-mfa-enrollment-lifecycle","result":"PASS","verified":["Close removes the unverified factor","late enrollment result after Close is cleaned up","code accepts digits only","verified factor survives the sheet closing","Delete account renders its intended styled label","Back restores Profile"]},
-    {"id":"business-private-data-export-request","result":"PASS","verified":["one open support request with the selected workspace ID","request owner can read the row","unrelated owner sees zero rows","confirmation states that Support will review the request","Back restores Profile"]}
+    {"id":"business-private-data-export-request","result":"PASS","verified":["one open support request with the selected workspace ID","request owner can read the row","unrelated owner sees zero rows","confirmation states that Support will review the request","Back restores Profile"]},
+    {"id":"business-security-web-confirmations","result":"PASS","verified":["cancelling other-device sign-out preserves the other session","confirmed sign-out revokes the other session and leaves the active browser signed in","cancelling MFA disable preserves the factor","confirmed disable removes the factor","cancelling Delete account sends zero support writes"]}
   ],
   "reportSha256": "0ff0ac73bd3da1c89538afaf8d7771a8fa5d398f4858581d5d70e2361dfc7f5d",
   "screenshots": {
     "business-mfa-after-verification.png": "878e041ef7ee2c9b1fabf03901c0c301ebfb8dcec28ea862ece783e6040f64a8"
   },
+  "webConfirmationBaselineSha256": "83cd06936ef47583a42587ad1a727a3cc15efa677e43fb48f3185982d484e575",
+  "webConfirmationReportSha256": "133b13eb1c4a19ac916e0891879238c60c8d346a5e0f09eef118adc6daaceab3",
+  "webConfirmationScreenshotSha256": "0ec6518e08bd475e083a1256418ed8bbee283f61156476267816ec962d1a31c7",
+  "webConfirmationArchive": "wantiss-agent2-dec12-security-confirmations.tar.gz",
   "evidenceArchive": "wantiss-agent2-dec12-business-security.tar.gz",
-  "remaining": ["Installed-device interaction", "Turning off a verified factor and other-device sign-out", "Admin handling and fulfilment of an export request", "Deletion request and review"]
+  "remaining": ["Installed-device interaction", "Admin handling and fulfilment of an export request", "Deletion request and review"]
 }

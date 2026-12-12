@@ -18,6 +18,17 @@ function currentTotp(secret) {
   return String((digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
 
+async function answerConfirmation(page, open, title, accept) {
+  const answer = page.waitForEvent('dialog').then(async dialog => {
+    const message = dialog.message();
+    if (accept) await dialog.accept();
+    else await dialog.dismiss();
+    assert.equal(dialog.type(), 'confirm');
+    assert.equal(message.split('\n')[0], title);
+  });
+  await Promise.all([open(), answer]);
+}
+
 module.exports = async function verifyBusinessSecurity({ actors, businesses, pg, scenario, signIn, withPage, evidence }) {
   const { owner, foreignOwner } = actors;
   for (const actor of [owner, foreignOwner]) assert.match(actor.id, /^[a-f0-9-]{36}$/i);
@@ -99,9 +110,45 @@ module.exports = async function verifyBusinessSecurity({ actors, businesses, pg,
       assert.equal(factors(), 'verified');
       await ui.text('Delete account').waitFor();
       await ui.screenshot('business-mfa-after-verification');
+
+      const otherDeviceLogin = await owner.sdk.auth.signInWithPassword({email: owner.email, password: owner.password});
+      assert.equal(otherDeviceLogin.error, null, 'Created a separate synthetic session after MFA enrollment');
+      const otherDevice = () => ui.text('Sign out of other devices').tap();
+      const logoutPath = '/auth/v1/logout';
+      const logoutCount = () => ui.requests.filter(request => request.path === logoutPath).length;
+      const beforeLogout = logoutCount();
+      await answerConfirmation(ui.page, otherDevice, 'Sign out everywhere else?', false);
+      assert.equal(logoutCount(), beforeLogout);
+      const previousSession = await owner.sdk.auth.refreshSession();
+      assert.equal(previousSession.error, null, 'The synthetic other session survives cancellation');
+      assert.equal(previousSession.data.user?.id, owner.id);
+      const logout = ui.page.waitForResponse(response => {
+        const url = new URL(response.url());
+        return url.pathname === logoutPath && url.searchParams.get('scope') === 'others';
+      });
+      await answerConfirmation(ui.page, otherDevice, 'Sign out everywhere else?', true);
+      assert.ok((await logout).ok());
+      await ui.text('Other devices signed out').waitFor();
+      const revoked = await owner.sdk.auth.refreshSession();
+      assert.ok(revoked.error, 'The synthetic other session cannot refresh after sign-out');
+
+      await answerConfirmation(ui.page, () => ui.text('Delete account').tap(), 'Delete your account?', false);
+      assert.ok(!ui.requests.some(request => request.path === '/rest/v1/settings_support_requests' && request.method === 'POST'));
+      await answerConfirmation(ui.page, () => start.tap(), 'Turn off two-step verification?', false);
+      assert.ok(await start.isChecked());
+      assert.equal(factors(), 'verified');
+      const disabled = removalResponse(ui.page);
+      await answerConfirmation(ui.page, () => start.tap(), 'Turn off two-step verification?', true);
+      assert.equal((await disabled).status(), 200);
+      await ui.text('Add a second check when you sign in').waitFor();
+      assert.equal(factors(), '');
+      assert.equal(await start.isChecked(), false);
+      await ui.screenshot('business-security-after-confirmations');
+
       await ui.text('Back').tap();
       await ui.text('Profile').waitFor();
       evidence.cases.push({name: 'business-mfa-enrollment-lifecycle', abandonedRemoved: true, lateEnrollmentRemoved: true, verifiedPreserved: true, digitsOnly: true, deleteAccountLabelRendered: true, returnTarget: 'Profile'});
+      evidence.cases.push({name: 'business-security-web-confirmations', cancellationPreserved: true, otherSessionRevoked: true, factorDisabledOnConfirm: true, deleteRequestCancelled: true, returnTarget: 'Profile'});
     }));
 
   pg(fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261012172018_add_settings_support_requests.sql'), 'utf8'));

@@ -100,6 +100,14 @@ export function HelpPage() {
   const mail = (c: string) => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`${c} · ${app.biz.name}`)}&body=${encodeURIComponent(`\n\nBusiness reference: ${app.biz.id}`)}`).catch(() => app.toast('No email app found'));
   return <Pg title="Help and support" onBack={app.back}><View style={s.cardFlat}><Divided>{cats.map(c => <Row key={c} title={c} sub="Opens an email with your business reference" onPress={() => mail(c)} right={<Icon name="chevron-right" size={18} color={t.mute} />} />)}</Divided></View></Pg>;
 }
+function confirmSecurityAction(title: string, message: string | undefined, cancel: string, confirm: {text: string; style?: 'destructive'; onPress: () => void}) {
+  if (Platform.OS === 'web') {
+    if (window.confirm(message ? `${title}\n\n${message}` : title)) confirm.onPress();
+    return;
+  }
+  Alert.alert(title, message, [{ text: cancel, style: 'cancel' }, confirm]);
+}
+
 export function SecurityPage() {
   const app = useApp(), s = useS(), t = useTheme(), a = useAct();
   const f = useQ(async () => { const { data, error } = await supabase.auth.mfa.listFactors(); if (error) throw error; return (data?.totp ?? []).filter((x: any) => x.status === 'verified'); }, [app.tick]);
@@ -109,13 +117,32 @@ export function SecurityPage() {
       {f.e?<ErrBox e={f.e} retry={f.reload}/>:null}
       <View style={s.cardFlat}><Divided>
         <Row title="Change password" onPress={() => app.sheet('password')} right={<Icon name="chevron-right" size={18} color={t.mute} />} />
-        <Row title="Two-step verification" sub={f.l && !f.d ? 'Checking…' : factor ? 'On · authenticator app' : 'Add a second check when you sign in'} right={<Toggle disabled={!!f.e||f.l} value={!!factor} onValueChange={(v: boolean) => { if (v) app.sheet('mfa'); else if (factor) Alert.alert('Turn off two-step verification?', undefined, [{ text: 'Keep on', style: 'cancel' }, { text: 'Turn off', style: 'destructive', onPress: () => a.run(async () => { const { error } = await supabase.auth.mfa.unenroll({ factorId: factor.id }); if (error) throw error; f.reload(); }, 'Two-step verification off') }]); }} />} />
-        <Row title="Sign out of other devices" onPress={() => Alert.alert('Sign out everywhere else?', 'Other devices will need to sign in again.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', onPress: () => a.run(async () => { const { error } = await supabase.auth.signOut({ scope: 'others' }); if (error) throw error; }, 'Other devices signed out') }])} right={<Icon name="chevron-right" size={18} color={t.mute} />} />
+        <Row title="Two-step verification" sub={f.l && !f.d ? 'Checking…' : factor ? 'On · authenticator app' : 'Add a second check when you sign in'} right={<Toggle disabled={!!f.e || f.l} value={!!factor} onValueChange={(v: boolean) => {
+          if (v) app.sheet('mfa');
+          else if (factor) confirmSecurityAction('Turn off two-step verification?', undefined, 'Keep on', {
+            text: 'Turn off', style: 'destructive',
+            onPress: () => a.run(async () => {
+              const { error } = await supabase.auth.mfa.unenroll({ factorId: factor.id });
+              if (error) throw error;
+              f.reload();
+            }, 'Two-step verification off'),
+          });
+        }} />} />
+        <Row title="Sign out of other devices" onPress={() => confirmSecurityAction('Sign out everywhere else?', 'Other devices will need to sign in again.', 'Cancel', {
+          text: 'Sign out',
+          onPress: () => a.run(async () => {
+            const { error } = await supabase.auth.signOut({ scope: 'others' });
+            if (error) throw error;
+          }, 'Other devices signed out'),
+        })} right={<Icon name="chevron-right" size={18} color={t.mute} />} />
       </Divided></View>
       <Section title="Your data" />
       <View style={s.cardFlat}><Divided>
         <Row title="Download my data" sub="A copy of your account and business data" onPress={() => a.run(() => requestBusinessData(app,'export'), 'Data export request received. Support will review your request.')} right={<Icon name="chevron-right" size={18} color={t.mute} />} />
-        <Row title={<Text style={{ color: t.badFg, fontWeight: '700' }}>Delete account</Text>} sub="Available once your orders and balances are settled" onPress={() => Alert.alert('Delete your account?', 'This cannot be undone.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Request deletion', style: 'destructive', onPress: () => a.run(() => requestBusinessData(app,'delete'), 'Deletion request received. Support will review your settled orders and balances.') }])} right={<Icon name="chevron-right" size={18} color={t.mute} />} />
+        <Row title={<Text style={{ color: t.badFg, fontWeight: '700' }}>Delete account</Text>} sub="Available once your orders and balances are settled" onPress={() => confirmSecurityAction('Delete your account?', 'This cannot be undone.', 'Cancel', {
+          text: 'Request deletion', style: 'destructive',
+          onPress: () => a.run(() => requestBusinessData(app, 'delete'), 'Deletion request received. Support will review your settled orders and balances.'),
+        })} right={<Icon name="chevron-right" size={18} color={t.mute} />} />
       </Divided></View>
     </Pg>
   );

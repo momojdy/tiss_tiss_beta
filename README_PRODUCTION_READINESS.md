@@ -8,7 +8,7 @@ WP-02 now maps 70 scoped Buyer and Business Space surfaces, including Following,
 
 The signed-in Wallet-only preview now has real isolated Auth, balance and exchange-rate evidence, including a balance change during confirmation. Business Space verified the scoped Goodies promotion list and closing the legacy composer without submitting. Legacy promotion submission requires its canonical backend contract. [Wallet evidence](docs/production-readiness/WP02_WALLET_GROUP_VERIFICATION.json) · [Promotions evidence](docs/production-readiness/WP02_BUSINESS_PROMOTIONS_VERIFICATION.json)
 
-Business Space Security now clears unverified TOTP factors on Close and preserves accepted enrollment. The data-export action creates a private support request for the current workspace. Full export fulfilment remains an Admin workflow. [Security evidence](docs/production-readiness/WP02_BUSINESS_SECURITY_VERIFICATION.json)
+Business Space Security now clears unverified TOTP factors on Close and preserves accepted enrollment. Web confirmation now preserves a cancelled security action and applies accepted MFA or other-session changes. The data-export action creates a private support request for the current workspace. Full export fulfilment remains an Admin workflow. [Security evidence](docs/production-readiness/WP02_BUSINESS_SECURITY_VERIFICATION.json)
 
 ## Integration checkpoint · 2026-12-10
 
