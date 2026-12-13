@@ -12,6 +12,7 @@ const listeners=new Set<()=>void>();
 const publish=(next:Snapshot)=>{state=next;listeners.forEach(fn=>fn());};
 const subscribe=(fn:()=>void)=>{listeners.add(fn);return()=>{listeners.delete(fn);};};
 const getSnapshot=()=>state;
+export const wantissLanguageStore={subscribe,getSnapshot};
 const cacheKey=(owner:string)=>'wantiss.language.v1:'+owner;
 const cache=(owner:string,locale:WantissLocale)=>AsyncStorage.setItem(cacheKey(owner),locale).catch(()=>undefined);
 
@@ -58,8 +59,8 @@ export async function saveWantissLanguage(value:unknown,expectedOwner?:string):P
  if(error)throw error;
  if(!user|| (expectedOwner&&expectedOwner!==user.id))throw Error('Please sign in again.');
  const owner=user.id;
- if(state.owner!==owner)await hydrate(owner);
- if(state.owner!==owner||state.saving)throw Error('Please try again.');
+ if(state.owner!==owner)throw Error('Please sign in again.');
+ if(state.saving)throw Error('Please try again.');
  const previous=state.locale, request=++revision;
  publish({owner,locale,ready:true,saving:true});
  try{
