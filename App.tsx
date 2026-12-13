@@ -1,3 +1,4 @@
+import {useWantissLanguageBootstrap} from './src/lib/wantissLanguage';
 import { signInWithGoogle } from './src/auth/googleSignIn';
 import * as WebBrowser from 'expo-web-browser';
 import { createAuthLinkConsumer } from './src/auth/authLinks';
@@ -137,6 +138,7 @@ function ChallengePlaceholder({ count, onPress, onDismiss }: { count: number; on
 }
 
 function AppContent({ registerChallengePress, registerChallengeDismiss, registerAuthenticated, registerVendorMode, registerBuyerScreen }: { registerChallengePress: (fn: () => void) => void; registerChallengeDismiss: (fn: () => void) => void; registerAuthenticated: (value: boolean) => void; registerVendorMode: (value: boolean) => void; registerBuyerScreen: (value: BuyerScreen) => void }) {
+  useWantissLanguageBootstrap();
   const [fontsLoaded] = useFonts({ Manrope_800ExtraBold: require('@expo-google-fonts/manrope/800ExtraBold/Manrope_800ExtraBold.ttf'), Inter_400Regular: require('@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf'), Inter_600SemiBold: require('@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf'), Inter_700Bold: require('@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf') });
   const [screen, setScreen] = useState<Screen>('auth');
   const [authenticated, setAuthenticated] = useState(false);
