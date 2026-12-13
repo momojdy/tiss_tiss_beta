@@ -1,3 +1,4 @@
+import {useWantissLanguage} from '../../lib/wantissLanguage';
 import React, { useEffect, useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -32,6 +33,7 @@ const SECTIONS = [
 ] as const;
 
 export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogOut, inbox, onQuickMenuAction }: Props) {
+  const {t}=useWantissLanguage();
   const insets = useSafeAreaInsets();
   const appearance=useMainAppearance(),styles=useMainStyles(lightStyles);
   const [appearanceOpen,setAppearanceOpen]=useState(false),[draftMode,setDraftMode]=useState<AppearanceMode>('light'),[applyAll,setApplyAll]=useState(false),[savingAppearance,setSavingAppearance]=useState(false);
@@ -79,7 +81,7 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
         <Pressable onPress={onBack} hitSlop={10} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Back">
           <Ionicons name="chevron-back" size={24} color={ink} />
         </Pressable>
-        <Text style={styles.title}>Settings</Text>
+        <Text style={styles.title}>{t("Settings")}</Text>
         <Pressable testID="main-settings-quick-menu" accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu" onPress={()=>setQuickMenuOpen(true)} style={styles.headerBalance}>
           {QUICK_MENU_DOT_SIZES.map(size=><View key={size} pointerEvents="none" style={{width:size,height:size,borderRadius:size/2,backgroundColor:ink}}/>)}
         </Pressable>
@@ -89,25 +91,25 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
           <React.Fragment key={section.title}>
             {index > 0 && <View style={styles.sectionStripe} />}
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>{section.title}</Text>
+              <Text style={styles.sectionTitle}>{t(section.title)}</Text>
               {section.rows.map((row, rowIndex) => (
                 <Pressable key={row.label} onPress={() => onOpen(row.screen)} style={[styles.row, rowIndex < section.rows.length - 1 && styles.rowDivider]} accessibilityRole="button">
-                  <Text style={styles.rowLabel}>{row.label}</Text>
+                  <Text style={styles.rowLabel}>{t(row.label)}</Text>
                   <Ionicons name="chevron-forward" size={16} color="#B8B4BD" />
                 </Pressable>
               ))}
-              {section.title==='PREFERENCES'?<Pressable testID="main-appearance-open" onPress={openAppearance} style={styles.row} accessibilityRole="button" accessibilityLabel={'Appearance, '+(appearance.dark?'Dark':'Light')}><Text style={styles.rowLabel}>Appearance</Text><View style={styles.appearanceValue}><Text style={[styles.rowLabel,{color:muted}]}>{appearance.dark?'Dark':'Light'}</Text><Ionicons name="chevron-forward" size={16} color={muted}/></View></Pressable>:null}
+              {section.title==='PREFERENCES'?<Pressable testID="main-appearance-open" onPress={openAppearance} style={styles.row} accessibilityRole="button" accessibilityLabel={'Appearance, '+(appearance.dark?'Dark':'Light')}><Text style={styles.rowLabel}>{t("Appearance")}</Text><View style={styles.appearanceValue}><Text style={[styles.rowLabel,{color:muted}]}>{t(appearance.dark?'Dark':'Light')}</Text><Ionicons name="chevron-forward" size={16} color={muted}/></View></Pressable>:null}
             </View>
           </React.Fragment>
         ))}
         <View style={styles.sectionStripe} />
         <View style={styles.accountActions}>
           <Pressable onPress={() => setSwitchModalVisible(true)} style={[styles.actionRow, styles.rowDivider]} accessibilityRole="button">
-            <Text style={styles.rowLabel}>Switch Account</Text>
+            <Text style={styles.rowLabel}>{t("Switch Account")}</Text>
             <Ionicons name="chevron-forward" size={16} color="#B8B4BD" />
           </Pressable>
-          <Pressable onPress={() => Alert.alert('Log out', 'Are you sure you want to log out of Wantiss?', [{ text: 'Cancel', style: 'cancel' }, { text: 'Log Out', style: 'destructive', onPress: onLogOut }])} style={styles.actionRow} accessibilityRole="button">
-            <Text style={styles.logoutLabel}>Log Out</Text>
+          <Pressable onPress={() => Alert.alert(t('Log out'), t('Are you sure you want to log out of Wantiss?'), [{ text: t('Cancel'), style: 'cancel' }, { text: t('Log Out'), style: 'destructive', onPress: onLogOut }])} style={styles.actionRow} accessibilityRole="button">
+            <Text style={styles.logoutLabel}>{t("Log Out")}</Text>
             <Ionicons name="chevron-forward" size={16} color="#B8B4BD" />
           </Pressable>
         </View>
@@ -119,17 +121,17 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
         <Pressable style={styles.modalBackdrop} onPress={closeAppearance}>
           <Pressable style={[styles.switchModal,{marginBottom:Math.max(insets.bottom,12)}]} onPress={()=>undefined}>
             <View style={styles.modalHandle}/>
-            <View style={styles.modalHeader}><Text style={styles.modalTitle}>Appearance</Text><Pressable accessibilityRole="button" accessibilityLabel="Close appearance" onPress={closeAppearance} hitSlop={10}><Ionicons name="close" size={22} color={ink}/></Pressable></View>
-            <Text style={styles.appearanceHelper}>Choose how Main Wantiss looks. Features keep their own appearance unless you apply this choice to all of them.</Text>
+            <View style={styles.modalHeader}><Text style={styles.modalTitle}>{t("Appearance")}</Text><Pressable accessibilityRole="button" accessibilityLabel="Close appearance" onPress={closeAppearance} hitSlop={10}><Ionicons name="close" size={22} color={ink}/></Pressable></View>
+            <Text style={styles.appearanceHelper}>{t("Choose how Main Wantiss looks. Features keep their own appearance unless you apply this choice to all of them.")}</Text>
             <View accessibilityRole="radiogroup" style={styles.appearanceChoices}>
               {(['light','dark'] as const).map(mode=><Pressable key={mode} testID={'main-appearance-'+mode} accessibilityRole="radio" accessibilityState={{checked:draftMode===mode,disabled:savingAppearance}} disabled={savingAppearance} onPress={()=>setDraftMode(mode)} style={[styles.appearanceOption,draftMode===mode&&{borderColor:appearance.dark?MAIN_DARK.accent:'#BF008E'}]}>
                 <View style={[styles.appearancePreview,{backgroundColor:mode==='dark'?'#221C27':'#FFF7FC',borderColor:mode==='dark'?'#413548':'#E9D8E4'}]}><View style={{width:'72%',height:5,borderRadius:3,backgroundColor:mode==='dark'?'#AD779D':'#D6A9CA'}}/><View style={{width:'100%',height:16,borderRadius:4,backgroundColor:mode==='dark'?'#3C3341':'#FFFFFF'}}/><View style={{width:'100%',height:7,borderRadius:4,backgroundColor:mode==='dark'?'#3C3341':'#F1E2EB'}}/></View>
-                <View style={styles.appearanceValue}><Text style={styles.rowLabel}>{mode==='dark'?'Dark':'Light'}</Text><Ionicons name={draftMode===mode?'checkmark-circle':'ellipse-outline'} size={18} color={draftMode===mode?(appearance.dark?MAIN_DARK.accent:'#BF008E'):muted}/></View>
+                <View style={styles.appearanceValue}><Text style={styles.rowLabel}>{t(mode==='dark'?'Dark':'Light')}</Text><Ionicons name={draftMode===mode?'checkmark-circle':'ellipse-outline'} size={18} color={draftMode===mode?(appearance.dark?MAIN_DARK.accent:'#BF008E'):muted}/></View>
               </Pressable>)}
             </View>
-            <Pressable testID="main-appearance-all-features" disabled={savingAppearance} accessibilityRole="checkbox" accessibilityState={{checked:applyAll,disabled:savingAppearance}} style={styles.appearanceCheck} onPress={()=>setApplyAll(v=>!v)}><View style={[styles.appearanceBox,applyAll&&{backgroundColor:'#BF008E',borderColor:'#BF008E'}]}>{applyAll?<Ionicons name="checkmark" size={15} color="#FFFFFF"/>:null}</View><View style={{flex:1}}><Text style={styles.rowLabel}>Apply to all features</Text><Text style={styles.appearanceHelper}>You can still change each feature separately.</Text></View></Pressable>
+            <Pressable testID="main-appearance-all-features" disabled={savingAppearance} accessibilityRole="checkbox" accessibilityState={{checked:applyAll,disabled:savingAppearance}} style={styles.appearanceCheck} onPress={()=>setApplyAll(v=>!v)}><View style={[styles.appearanceBox,applyAll&&{backgroundColor:'#BF008E',borderColor:'#BF008E'}]}>{applyAll?<Ionicons name="checkmark" size={15} color="#FFFFFF"/>:null}</View><View style={{flex:1}}><Text style={styles.rowLabel}>{t("Apply to all features")}</Text><Text style={styles.appearanceHelper}>{t("You can still change each feature separately.")}</Text></View></Pressable>
             {appearance.error?<Pressable accessibilityRole="button" onPress={()=>void appearanceStore.hydrate()}><Text style={styles.appearanceError}>{appearance.error}</Text></Pressable>:null}
-            <Pressable testID="main-appearance-save" accessibilityRole="button" accessibilityState={{disabled:savingAppearance||!appearance.ready}} disabled={savingAppearance||!appearance.ready} style={[styles.appearanceSave,(savingAppearance||!appearance.ready)&&{opacity:.5}]} onPress={()=>void saveAppearance()}><Text style={styles.appearanceSaveText}>{savingAppearance?'Saving…':'Apply'}</Text></Pressable>
+            <Pressable testID="main-appearance-save" accessibilityRole="button" accessibilityState={{disabled:savingAppearance||!appearance.ready}} disabled={savingAppearance||!appearance.ready} style={[styles.appearanceSave,(savingAppearance||!appearance.ready)&&{opacity:.5}]} onPress={()=>void saveAppearance()}><Text style={styles.appearanceSaveText}>{t(savingAppearance?'Saving…':'Apply')}</Text></Pressable>
           </Pressable>
         </Pressable>
       </Modal>
@@ -144,15 +146,15 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
           <Pressable style={[styles.switchModal, { marginBottom: Math.max(insets.bottom, 12) }]} onPress={() => undefined}>
             <View style={styles.modalHandle} />
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Switch Account</Text>
+              <Text style={styles.modalTitle}>{t("Switch Account")}</Text>
               <Pressable onPress={() => setSwitchModalVisible(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close switch account window">
                 <Ionicons name="close" size={22} color={ink} />
               </Pressable>
             </View>
             <Pressable onPress={() => chooseSwitchDestination('buyer')} style={styles.switchOption} accessibilityRole="button">
               <View style={styles.switchOptionText}>
-                <Text style={styles.switchOptionTitle}>Other buyer account</Text>
-                <Text style={styles.switchOptionSubtitle}>Sign in with another buyer account</Text>
+                <Text style={styles.switchOptionTitle}>{t("Other buyer account")}</Text>
+                <Text style={styles.switchOptionSubtitle}>{t("Sign in with another buyer account")}</Text>
               </View>
               <View style={styles.addAccountButton}>
                 <Ionicons name="add" size={23} color="#FFFFFF" />
@@ -161,8 +163,8 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
             <View style={styles.modalDivider} />
             <Pressable onPress={() => chooseSwitchDestination('vendor')} style={styles.switchOption} accessibilityRole="button">
               <View style={styles.switchOptionText}>
-                <Text style={styles.switchOptionTitle}>Business Space</Text>
-                <Text style={styles.switchOptionSubtitle}>{vendorIdSuffix ? `Vendor ID · ${vendorIdSuffix}` : 'Vendor dashboard for this email'}</Text>
+                <Text style={styles.switchOptionTitle}>{t("Business Space")}</Text>
+                <Text style={styles.switchOptionSubtitle}>{vendorIdSuffix ? `Vendor ID · ${vendorIdSuffix}` : t('Vendor dashboard for this email')}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color="#B8B4BD" />
             </Pressable>
