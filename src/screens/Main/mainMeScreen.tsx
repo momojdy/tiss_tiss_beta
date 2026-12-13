@@ -1,3 +1,4 @@
+import {useWantissLanguage} from '../../lib/wantissLanguage';
 import {useMainAppearance} from '../../shared/appearance/useAppearance';
 import {MAIN_DARK,useMainStyles} from '../../shared/appearance/mainStyles';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -22,8 +23,8 @@ const DEFAULT_AVATAR = 'https://raw.githubusercontent.com/momojdy/tiss_icons_ass
 
 type Props = { onHomePress?:()=>void; onShowcasePress?:()=>void; onMessagesPress?:()=>void; onCartPress?:()=>void; dockIndicators?:WantissDockIndicators; previewCartCount?:number; onBusinessSpacePress?:()=>void; onAvatarPress?:()=>void; onNamePress?:()=>void; onQRPress?:()=>void; onMembershipPress?:()=>void; onMemberCenterPress?:()=>void; onAddressPress?:()=>void; onWalletPress?:()=>void; onSettingsPress?:()=>void; onPromoPress?:()=>void };
 const useMeStyles=()=>useMainStyles(styles);
-function ActionItem({label,icon,onPress}:{label:string;icon:React.ReactNode;onPress?:()=>void}){const styles = useMeStyles();return <Pressable onPress={onPress} hitSlop={8} style={styles.action}><View style={styles.actionIcon}>{icon}</View><Text style={styles.actionLabel} numberOfLines={1}>{label}</Text></Pressable>}
-function FeedTab({label,active,onPress}:{label:string;active:boolean;onPress:()=>void}){const styles = useMeStyles();return <Pressable onPress={onPress} style={styles.feedTabPressable}><Text style={[styles.feedTab,active&&styles.feedTabActive]}>{label}</Text><View style={[styles.feedTabDivider,active&&styles.feedTabDividerActive]}/></Pressable>}
+function ActionItem({label,icon,onPress}:{label:string;icon:React.ReactNode;onPress?:()=>void}){const {t}=useWantissLanguage();const styles = useMeStyles();return <Pressable onPress={onPress} hitSlop={8} style={styles.action}><View style={styles.actionIcon}>{icon}</View><Text style={styles.actionLabel} numberOfLines={1}>{t(label)}</Text></Pressable>}
+function FeedTab({label,active,onPress}:{label:string;active:boolean;onPress:()=>void}){const {t}=useWantissLanguage();const styles = useMeStyles();return <Pressable onPress={onPress} style={styles.feedTabPressable}><Text style={[styles.feedTab,active&&styles.feedTabActive]}>{t(label)}</Text><View style={[styles.feedTabDivider,active&&styles.feedTabDividerActive]}/></Pressable>}
 
 const FEED_TABS=[
   {key:'forYou',label:'For You'},
