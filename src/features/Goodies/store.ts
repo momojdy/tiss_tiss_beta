@@ -1,3 +1,4 @@
+import {saveWantissLanguage,wantissLanguageStore} from '../../lib/wantissLanguage';
 import {appearanceStore} from '../../shared/appearance/useAppearance';
 import {featureMode,isMode,type AppearanceMode} from '../../shared/appearance/preferences';
 import {recoverShoppingSnapshots} from './cacheRecovery';
@@ -11,7 +12,7 @@ import {STAGES_DELIVERY, STAGES_PICKUP} from './data/orderStages';
 import {friendlyError} from './friendlyError';
 import {roadDistanceKm} from './deliveryDistance';
 import {ownedCache, cacheEnvelope} from './accountCache';
-import {wantissLocale, WANTISS_LANGUAGES} from '../../lib/locales';
+import {wantissLocale} from '../../lib/locales';
 export const KEY = 'goodies-live-v4';
 export const WKEY = 'goodies-live-profile-v2';
 
@@ -86,6 +87,8 @@ let legacyGoodiesTheme:AppearanceMode='light';
 function applyGoodiesAppearance(){const next=featureMode(appearanceStore.getSnapshot().preferences,'goodies',legacyGoodiesTheme);if(S.theme!==next){S.theme=next;emit();}}
 async function restoreGoodiesAppearance(){try{const raw=await AsyncStorage.getItem('goodies-theme');if(isMode(raw))legacyGoodiesTheme=raw;}catch{}await appearanceStore.hydrate();applyGoodiesAppearance();}
 appearanceStore.subscribe(applyGoodiesAppearance);
+function applyAccountLanguage(){const current=wantissLanguageStore.getSnapshot();if(current.ready&&current.owner===S.accountId&&S.lang!==current.locale){S.lang=current.locale;emit();}}
+wantissLanguageStore.subscribe(applyAccountLanguage);
 export function useGoodies() {return useSyncExternalStore(cb => {subs.add(cb); return () => {subs.delete(cb);};}, () => ver);}
 
 /* ---------- ui bridge (toast / sheet) ---------- */
@@ -371,7 +374,7 @@ export async function load(onHydrated?: HydratedCallback) {
   } catch (e) {}
   if (S.accountId !== ownerId) return;
   await restoreGoodiesAppearance();
-  try {const language = await AsyncStorage.getItem('goodies-lang'); if (language) S.lang = wantissLocale(language);} catch {}
+  S.lang='en';applyAccountLanguage();
   if (S.accountId !== ownerId) return;
   recoverShoppingSnapshots(S, IT, STB, placeholderStore);
   S.catalogLoading = true;
@@ -415,7 +418,7 @@ export async function load(onHydrated?: HydratedCallback) {
     }
   }
   await restoreGoodiesAppearance();
-  try {const l = await AsyncStorage.getItem('goodies-lang'); if (l && !accountLanguageLoaded) S.lang = wantissLocale(l);} catch (e) {}
+  if(!accountLanguageLoaded)applyAccountLanguage();
   /* Refresh availability without using a transient catalog outage to delete owned snapshots. */
   await refreshLiveSchedules();
   if (S.accountId !== ownerId) return;
@@ -427,7 +430,7 @@ export async function load(onHydrated?: HydratedCallback) {
   S.gc = S.gc.filter((c: any) => c && c.id && c.ph);
   if (S.cc !== 'w' && !S.gc.some((c: any) => c.id === S.cc)) S.cc = 'w';
   if (!S.addr.some((a: Address) => a.id === S.as)) S.as = defAddr()?.id ?? 0;
-  applyZone(); S.ready = true; emit();
+  applyAccountLanguage();applyZone(); S.ready = true; emit();
 }
 export function save(): Promise<void> {
   try {
@@ -472,12 +475,10 @@ export async function completeGoodiesCheckoutAttempt(orderId: string): Promise<v
 }
 export const setTheme = (t: 'light' | 'dark') => {void appearanceStore.setFeature('goodies',t).then(ok=>{if(ok)applyGoodiesAppearance();else toast('Theme preference could not be saved. Try again.');});};
 export const setLang = async (l: string) => {
-  const locale=wantissLocale(l), owner=S.accountId;
-  S.lang=locale;emit();await AsyncStorage.setItem('goodies-lang',locale);
-  if (!owner) return;
-  const language=WANTISS_LANGUAGES.find(entry=>entry.code===locale)!.label;
-  const {error}=await supabase.from('user_settings').upsert({user_id:owner,language,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-  if(error && S.accountId===owner)toast(label('lbl.languageSyncFailed','Language changed on this device, but your account preference could not be saved. Please retry in Wantiss Settings.'));
+  const owner=S.accountId;
+  if(!owner)return;
+  try{await saveWantissLanguage(l,owner);applyAccountLanguage();}
+  catch{if(S.accountId===owner)toast(label('lbl.languageSyncFailed','Language preference could not be saved. Please try again in Wantiss Settings.'));}
 };
 
 /* ---------- derived ---------- */
