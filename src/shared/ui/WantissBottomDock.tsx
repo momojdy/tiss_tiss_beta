@@ -1,3 +1,4 @@
+import {useWantissLanguage} from '../../lib/wantissLanguage';
 import {useMainAppearance} from '../appearance/useAppearance';
 import {MAIN_DARK,useMainStyles} from '../appearance/mainStyles';
 import React,{useState} from 'react';
@@ -34,7 +35,7 @@ function MessageBadge({count,color}:{count:number;color?:string}){const s=useMai
 
 /** One visual contract for the three main buyer docks. Screen owns navigation and placement; no data reads here. */
 export function WantissBottomDock({activeTab='home',onHomePress,onShowcasePress,onMessagesPress,onCartPress,onMePress,cartCount=0,messageCount=0,messageColor,notificationColor=MAGENTA,hasNotifications=false}:{activeTab?:WantissDockTab;cartCount?:number}&WantissDockActions&WantissDockIndicators){
- const {copy:h,images:im}=useHome();const {dark}=useMainAppearance();const s=useMainStyles(lightStyles);
+ const {t}=useWantissLanguage();const {copy:h,images:im}=useHome();const {dark}=useMainAppearance();const s=useMainStyles(lightStyles);
  const uri=im.logo_asset_key||WANTISS_LOGO;
  const [failedLogo,setFailedLogo]=useState<string>();
  const color=(tab:WantissDockTab)=>activeTab===tab?(dark?MAIN_DARK.accent:MAGENTA):(dark?MAIN_DARK.muted:NAV_MUTED);
@@ -42,7 +43,7 @@ export function WantissBottomDock({activeTab='home',onHomePress,onShowcasePress,
  const state=(tab:WantissDockTab,action?:()=>void)=>({selected:activeTab===tab,disabled:activeTab!==tab&&!action});
  return <View style={{paddingHorizontal:14}} pointerEvents="box-none">
   <View style={s.nav} testID="wantiss-bottom-dock">
-    <Pressable testID="home-dock-home" accessibilityRole="button" accessibilityLabel="Home" accessibilityState={state('home',onHomePress)} disabled={state('home',onHomePress).disabled} onPress={onHomePress} style={s.homeButton}>
+    <Pressable testID="home-dock-home" accessibilityRole="button" accessibilityLabel={t('Home')} accessibilityState={state('home',onHomePress)} disabled={state('home',onHomePress).disabled} onPress={onHomePress} style={s.homeButton}>
       <View style={s.homeCircle}>
        <Image source={failedLogo===uri?require('../../assets/icon.png'):{uri}} onError={()=>setFailedLogo(uri)} style={s.homeLogo} resizeMode="contain"/>
       </View>
