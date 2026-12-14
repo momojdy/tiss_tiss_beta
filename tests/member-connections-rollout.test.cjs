@@ -267,3 +267,29 @@ test('the profile reads scoped wish totals without treating missing or hidden va
   response=missing;
   await assert.rejects(exports.readWishRecognition(peer),error=>error===missing.error);
 });
+
+test('profile display names use the nickname-aware RPC with a rollout fallback', async()=>{
+  const calls=[];
+  const nameRow={id:peer,full_name:'Nickname',wantiss_number:'987654'};
+  const api=apiFor(async name=>{
+    calls.push(name);
+    return success([nameRow]);
+  });
+  assert.deepEqual((await api.readMessageDisplayProfiles()).data,[nameRow]);
+  assert.deepEqual(calls,['wantiss_message_display_profiles']);
+
+  const legacyCalls=[];
+  const legacy=apiFor(async name=>{
+    legacyCalls.push(name);
+    return name==='wantiss_message_display_profiles'?missing:success([{...nameRow,full_name:'Personal Name'}]);
+  });
+  assert.equal((await legacy.readMessageDisplayProfiles()).data[0].full_name,'Personal Name');
+  assert.deepEqual(legacyCalls,['wantiss_message_display_profiles','wantiss_message_contact_profiles']);
+
+  const denied={code:'42501'};
+  const privateProfile=apiFor(async name=>{
+    assert.equal(name,'wantiss_message_display_profiles');
+    return {error:denied};
+  });
+  assert.equal((await privateProfile.readMessageDisplayProfiles()).error,denied);
+});

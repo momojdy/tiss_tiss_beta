@@ -37,6 +37,12 @@ type ConnectionsPage = {people: ConnectionPerson[]; counts: ConnectionCounts | n
 const missingFunction = (error: {code?: string}) => error.code === 'PGRST202' || error.code === '42883';
 export class ConnectionsBackendPending extends Error {}
 
+export async function readMessageDisplayProfiles() {
+  const result = await supabase.rpc('wantiss_message_display_profiles');
+  if (result.error && missingFunction(result.error)) return supabase.rpc('wantiss_message_contact_profiles');
+  return result;
+}
+
 export async function currentConnectionViewer() {
   const {data, error} = await supabase.auth.getUser();
   if (error) throw error;
@@ -56,7 +62,7 @@ export async function readConnections(kind: ConnectionTab | 'person', offset = 0
   if (!missingFunction(error)) throw error;
 
   if (kind === 'person') {
-    const {data: contacts, error: contactError} = await supabase.rpc('wantiss_message_contact_profiles');
+    const {data: contacts, error: contactError} = await readMessageDisplayProfiles();
     if (contactError) throw contactError;
     const contact = (contacts ?? []).find((row: {id:string}) => row.id === person);
     return {people: contact ? [{...legacyPerson(contact.id, contact.full_name, contact.avatar_url), wantiss_number: contact.wantiss_number}] : [], counts: null, hasMore: false};
@@ -142,7 +148,7 @@ export async function readConnectionNotifications(offset?: number) {
     .eq('user_id', viewer).is('vendor_id', null).or(connectionNotificationFilter).order('created_at', {ascending:false})
     .order('id').range(offset,offset+connectionPageSize-1)]);
   if (count.error || page.error) throw count.error || page.error;
-  const {data: contacts} = await supabase.rpc('wantiss_message_contact_profiles');
+  const {data: contacts} = await readMessageDisplayProfiles();
   const names = new Map<string, string>((contacts ?? []).map((row: {id:string; full_name:string}) => [row.id,row.full_name]));
   const items = (page.data ?? []).map(row => {
     const sender = row.metadata?.sender_id;
