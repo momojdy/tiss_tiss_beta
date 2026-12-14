@@ -113,6 +113,54 @@ test('a Following row opens the existing profile from the identity and has indep
   assert.doesNotMatch(journey,/connectionFeed|connectionMoments|FlyzMomentsScreen/);
 
   const messages = readFileSync(path.join(path.dirname(source), '../mainMessagesScreen.tsx'),'utf8');
-  assert.match(messages,/wantiss_get_person_moments/);
+  assert.match(messages,/readContactMoments/);
   assert.doesNotMatch(messages,/member-profile-flyz-moments|onOpenMemberMoments/);
+});
+
+test('contact Moments use the member-scoped query, stable paging, and private image signing', async () => {
+  const momentsSource = path.join(path.dirname(source), 'contactMoments.ts');
+  const code = ts.transpileModule(readFileSync(momentsSource,'utf8'),{
+    compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},
+  }).outputText;
+  const timestamp = '2026-12-13T09:00:00.000000+00:00';
+  const rows = Array.from({length:7},(_,i)=>({
+    id:'00000000-0000-4000-8000-00000000000'+(9-i),
+    body:'Moment '+i, media_path:i<2?'person-'+i+'.jpg':null, created_at:timestamp,
+  }));
+  const calls = [];
+  const query = {
+    select:(fields,options)=>{calls.push(['select',fields,options]);return query;},
+    eq:(...args)=>{calls.push(['eq',...args]);return query;},
+    order:(...args)=>{calls.push(['order',...args]);return query;},
+    limit:(size)=>{calls.push(['limit',size]);return query;},
+    or:(filter)=>{calls.push(['or',filter]);return query;},
+    then:(resolve)=>resolve({data:calls.some(call=>call[0]==='or')?rows.slice(5):rows.slice(0,6),
+      error:null,count:rows.length}),
+  };
+  const exports = {};
+  new Function('require','exports',code)(()=>({supabase:{
+    from:table=>{assert.equal(table,'wantiss_moments');return query;},
+    storage:{from:bucket=>{
+      assert.equal(bucket,'wantiss-moments');
+      return {createSignedUrls:async(paths,expiry)=>{
+        calls.push(['sign',paths,expiry]);
+        return {data:[{path:'person-0.jpg',signedUrl:'https://example.invalid/signed'},
+          {path:'person-1.jpg',error:'No access'}]};
+      }};
+    }},
+  }}),exports);
+  const preview=await exports.readContactMoments(peer,exports.contactMomentPreviewLimit,undefined,true);
+  assert.equal(preview.items.length,5);
+  assert.equal(preview.total,7);
+  assert.deepEqual(preview.next,{id:rows[4].id,created_at:timestamp});
+  assert.deepEqual(calls.slice(1),[
+    ['eq','user_id',peer],['order','created_at',{ascending:false}],['order','id',{ascending:false}],
+    ['limit',6],['sign',['person-0.jpg','person-1.jpg'],120],
+  ]);
+  assert.equal(preview.items[0].image_url,'https://example.invalid/signed');
+  assert.equal(preview.items[1].image_url,null);
+  const page=await exports.readContactMoments(peer,exports.contactMomentPageSize,preview.next);
+  assert.match(calls.find(call=>call[0]==='or')[1],new RegExp('id.lt.'+rows[4].id));
+  assert.deepEqual(page.items.map(post=>post.id),rows.slice(5).map(post=>post.id));
+  assert.equal(page.next,null);
 });

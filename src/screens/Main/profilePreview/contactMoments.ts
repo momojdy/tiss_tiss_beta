@@ -1,0 +1,41 @@
+import {supabase} from '../../../lib/supabase';
+
+export type ContactMoment = {id:string; body:string; image_url:string|null};
+export type MomentCursor = {created_at:string; id:string};
+type MomentRow = MomentCursor & {body:string; media_path:string|null};
+
+export const contactMomentPreviewLimit = 5;
+export const contactMomentPageSize = 20;
+
+export async function readContactMoments(personId:string, limit:number, cursor?:MomentCursor, count=false) {
+  // The table and private bucket both enforce the member's Moments visibility.
+  let query = supabase.from('wantiss_moments')
+    .select('id,body,media_path,created_at', {count:count?'exact':undefined})
+    .eq('user_id',personId)
+    .order('created_at',{ascending:false})
+    .order('id',{ascending:false})
+    .limit(limit+1);
+  if(cursor){
+    query = query.or('created_at.lt.'+cursor.created_at+
+      ',and(created_at.eq.'+cursor.created_at+',id.lt.'+cursor.id+')');
+  }
+  const {data,error,count:total} = await query;
+  if(error)throw error;
+
+  const rows:MomentRow[] = data??[];
+  const page = rows.slice(0,limit);
+  const paths = [...new Set(page.flatMap(row=>row.media_path?[row.media_path]:[]))];
+  const urls = new Map<string,string>();
+  if(paths.length){
+    const {data:links} = await supabase.storage.from('wantiss-moments').createSignedUrls(paths,120);
+    for(const link of links??[]){
+      if(link.path&&link.signedUrl&&!link.error)urls.set(link.path,link.signedUrl);
+    }
+  }
+  const last = page.at(-1);
+  return {
+    items:page.map(({id,body,media_path}):ContactMoment=>({id,body,image_url:media_path?urls.get(media_path)??null:null})),
+    total,
+    next:rows.length>limit&&last?{id:last.id,created_at:last.created_at}:null,
+  };
+}

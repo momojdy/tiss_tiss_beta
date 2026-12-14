@@ -28,6 +28,8 @@ import {ConversationGallery,ConversationThinIcon,type GalleryItem} from '../../s
 import {canShareConversationText,conversationLinks,isWantissLink,scopedConversationMessages,WANTISS_LINK_NOTICE} from '../../shared/messaging/conversationSharing';
 import {PreviewChatQuickMenu} from './home/discovery/PreviewChatQuickMenu';
 import {homeDesignPreviewAvailable} from './home/discovery/useHomeDesignPreview';
+import Svg, {Path} from 'react-native-svg';
+import {contactMomentPageSize,contactMomentPreviewLimit,readContactMoments,type ContactMoment,type MomentCursor} from './profilePreview/contactMoments';
 import type {QuickMenuAction,QuickMenuInbox} from '../../shared/quickMenu/menuContract';
 import {groupInviteCodeFromLink} from '../../features/Goodies/groupInviteLinks';
 import {WantissStickerPicker,StickerMessage,stickerMessagePreview} from '../../shared/messaging/WantissStickerPicker';
@@ -77,12 +79,26 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
   return originIndicator(palette,origin,mode,'messageIndicator',origin?(originColors[origin]??additionalOriginColors[origin]??MAGENTA):MAGENTA);
  };
  const conversationAccent=(feature:unknown)=>{const colors=featurePalette(palette,feature,mode);return colors.messageIndicator??colors.primary??MAGENTA;};
- const [panel,setPanel]=useState<'inbox'|'contacts'|'addFriend'|'friendRequests'|'person'|'settings'|'group'|'marketing'|'sampleContact'>(connectionProfileId?'person':'inbox');const [requestTab,setRequestTab]=useState<'received'|'sent'>('received');const [friendships,setFriendships]=useState<Array<{id:string;requester_id:string;recipient_id:string;status:string}>>([]);const [personMoments,setPersonMoments]=useState<Array<{id:string;body:string;image_url:string|null;media_path?:string|null;created_at:string}>>([]);const [isFollowing,setIsFollowing]=useState(false);const [followCounts,setFollowCounts]=useState({followers:0,following:0});const [contactPrivacy,setContactPrivacy]=useState({hide_my_moments:false,hide_their_moments:false});const [momentDraft,setMomentDraft]=useState('');const [momentPhoto,setMomentPhoto]=useState<{uri:string;mimeType:string}|null>(null);const [profileBusy,setProfileBusy]=useState(false);const [scannedFriendId,setScannedFriendId]=useState<string|null>(null);const [suggestedPeople,setSuggestedPeople]=useState<Array<{id:string;name:string;avatar:string|null;number:string|null}>>([]);const [personPreview,setPersonPreview]=useState<{id:string;name:string;avatar:string|null;number:string|null;bio:string|null;status:string;membershipTier?:string|null;requestId?:string|null;isRequester?:boolean}|null>(null);const [contactProfiles,setContactProfiles]=useState<Record<string,{full_name:string|null;avatar_url:string|null;wantiss_number:string|null}>>({});const [scannerOpen,setScannerOpen]=useState(false);const [scanBusy,setScanBusy]=useState(false);const scanLock=useRef(false);const [cameraPermission,requestCameraPermission]=useCameraPermissions();const [groupConversationId,setGroupConversationId]=useState<string|undefined>(undefined);const [friendQuery,setFriendQuery]=useState('');const [emailMatch,setEmailMatch]=useState<{id:string;name:string;avatar:string|null}|null>(null);const [emailSearching,setEmailSearching]=useState(false);const [friendError,setFriendError]=useState('');const [acceptedFriendId,setAcceptedFriendId]=useState<string|null>(null);const [messagePreferences,setMessagePreferences]=useState({allow_message_requests:true,allow_group_invites:true,allow_marketing_messages:true});const [quickMenuOpen,setQuickMenuOpen]=useState(false);const [searchOpen,setSearchOpen]=useState(false);const [searchQuery,setSearchQuery]=useState('');const [searchScope,setSearchScope]=useState<'All'|'Stores'|'Groups'|'Contacts'|'History'>('All');
+ const [panel,setPanel]=useState<'inbox'|'contacts'|'addFriend'|'friendRequests'|'person'|'settings'|'group'|'marketing'|'sampleContact'|'sampleMoments'|'personMoments'>(connectionProfileId?'person':'inbox');const [requestTab,setRequestTab]=useState<'received'|'sent'>('received');const [friendships,setFriendships]=useState<Array<{id:string;requester_id:string;recipient_id:string;status:string}>>([]);const [isFollowing,setIsFollowing]=useState(false);const [followCounts,setFollowCounts]=useState({followers:0,following:0});const [contactPrivacy,setContactPrivacy]=useState({hide_my_moments:false,hide_their_moments:false});const [momentDraft,setMomentDraft]=useState('');const [momentPhoto,setMomentPhoto]=useState<{uri:string;mimeType:string}|null>(null);const [profileBusy,setProfileBusy]=useState(false);const [scannedFriendId,setScannedFriendId]=useState<string|null>(null);const [suggestedPeople,setSuggestedPeople]=useState<Array<{id:string;name:string;avatar:string|null;number:string|null}>>([]);const [personPreview,setPersonPreview]=useState<{id:string;name:string;avatar:string|null;number:string|null;bio:string|null;status:string;membershipTier?:string|null;requestId?:string|null;isRequester?:boolean}|null>(null);const [contactProfiles,setContactProfiles]=useState<Record<string,{full_name:string|null;avatar_url:string|null;wantiss_number:string|null}>>({});const [scannerOpen,setScannerOpen]=useState(false);const [scanBusy,setScanBusy]=useState(false);const scanLock=useRef(false);const [cameraPermission,requestCameraPermission]=useCameraPermissions();const [groupConversationId,setGroupConversationId]=useState<string|undefined>(undefined);const [friendQuery,setFriendQuery]=useState('');const [emailMatch,setEmailMatch]=useState<{id:string;name:string;avatar:string|null}|null>(null);const [emailSearching,setEmailSearching]=useState(false);const [friendError,setFriendError]=useState('');const [acceptedFriendId,setAcceptedFriendId]=useState<string|null>(null);const [messagePreferences,setMessagePreferences]=useState({allow_message_requests:true,allow_group_invites:true,allow_marketing_messages:true});const [quickMenuOpen,setQuickMenuOpen]=useState(false);const [searchOpen,setSearchOpen]=useState(false);const [searchQuery,setSearchQuery]=useState('');const [searchScope,setSearchScope]=useState<'All'|'Stores'|'Groups'|'Contacts'|'History'>('All');
  const [searchResults,setSearchResults]=useState<Array<{id:string;label:string;detail:string;conversationId?:string}>>([]);const [currentUserId,setCurrentUserId]=useState('');const [items,setItems]=useState<Conversation[]>([]),[unread,setUnread]=useState<Record<string,number>>({}),[storeCovers,setStoreCovers]=useState<Record<string,string>>({}),[loading,setLoading]=useState(true),[error,setError]=useState(''),[activeConversation,setActiveConversation]=useState<Conversation|null>(null),[messages,setMessages]=useState<Message[]>([]),[draft,setDraft]=useState(''),[sending,setSending]=useState(false),[lastMessages,setLastMessages]=useState<Record<string,Message>>({}),[drafts,setDrafts]=useState<Record<string,string>>({});
  const waitingForConnectionSession=loading&&!currentUserId;
  const [connectionProfileLoading,setConnectionProfileLoading]=useState(!!connectionProfileId);
  const [connectionProfileAttempt,setConnectionProfileAttempt]=useState(0);
  const connectionActionInProgress=useRef(false);
+ const profileMomentOwner=panel==='person'||panel==='personMoments'?personPreview?.id:undefined;
+ const [momentPreview,setMomentPreview]=useState<{owner:string;viewer:string;items:ContactMoment[];total:number|null;loading:boolean;failed:boolean}>();
+ const [momentPreviewRevision,refreshMomentPreview]=useState(0);
+ const currentMomentPreview=momentPreview?.owner===profileMomentOwner&&momentPreview?.viewer===currentUserId?momentPreview:undefined;
+ useEffect(()=>{
+  if(!profileMomentOwner||!currentUserId)return;
+  let active=true;
+  setMomentPreview({owner:profileMomentOwner,viewer:currentUserId,items:[],total:null,loading:true,failed:false});
+  void readContactMoments(profileMomentOwner,contactMomentPreviewLimit,undefined,true)
+   .then(({items,total})=>{if(active)setMomentPreview({owner:profileMomentOwner,viewer:currentUserId,items,total,loading:false,failed:false});})
+   .catch(()=>{if(active)setMomentPreview({owner:profileMomentOwner,viewer:currentUserId,items:[],total:null,loading:false,failed:true});});
+  return()=>{active=false;};
+ },[profileMomentOwner,currentUserId,momentPreviewRevision]);
+
  const openPanel=async(next:'inbox'|'contacts'|'addFriend'|'friendRequests'|'person'|'settings'|'group'|'marketing')=>{setPanel(next);setQuickMenuOpen(false);setSearchOpen(false);setFriendError('');if(next==='contacts'||next==='addFriend'||next==='friendRequests'){const {data,error}=await supabase.from('user_friendships').select('id,requester_id,recipient_id,status').order('created_at',{ascending:false});if(error)setFriendError(error.message);else {setFriendships(data||[]);const ids=Array.from(new Set((data||[]).flatMap(f=>[f.requester_id,f.recipient_id])));if(ids.length){const {data:profiles}=await supabase.rpc('wantiss_message_contact_profiles');setContactProfiles(Object.fromEntries((profiles||[]).map((p:any)=>[p.id,{full_name:p.full_name,avatar_url:p.avatar_url,wantiss_number:p.wantiss_number}])));}else setContactProfiles({});}}if(next==='addFriend'){const {data:suggestions}=await supabase.rpc('wantiss_suggest_message_friends');if(Array.isArray(suggestions))setSuggestedPeople(suggestions.map((p:any)=>({id:p.id,name:p.name||'Wantiss member',avatar:p.avatar||null,number:p.number||null})));}if(next==='settings'){const {data}=await supabase.from('message_preferences').select('allow_message_requests,allow_group_invites,allow_marketing_messages').maybeSingle();if(data)setMessagePreferences(data);}};
  useEffect(()=>{const email=friendQuery.trim().toLowerCase();if(panel!=='addFriend'||!email.includes('@')||!/^\S+@\S+\.\S+$/.test(email)){setEmailMatch(null);setEmailSearching(false);return;}let cancelled=false;setEmailMatch(null);setEmailSearching(true);const timer=setTimeout(()=>{void (async()=>{const {data,error}=await supabase.rpc('wantiss_find_friend_by_email',{p_email:email});if(!cancelled){setEmailMatch(!error&&data?.[0]?{id:data[0].id,name:data[0].full_name||'Wantiss member',avatar:data[0].avatar_url||null}:null);setEmailSearching(false);}})();},350);return()=>{cancelled=true;clearTimeout(timer);};},[friendQuery,panel]);
  const requestFriend=async(profileId?:string)=>{
@@ -125,19 +141,13 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
  const cancelFriendRequest=async()=>{if(!personPreview?.requestId||!personPreview.isRequester)return;const {error}=await supabase.from('user_friendships').delete().eq('id',personPreview.requestId).eq('requester_id',currentUserId).eq('status','pending');if(error){setFriendError(error.message);return;}setPersonPreview(p=>p?{...p,status:'none',requestId:null,isRequester:false}:p);setFriendError('Request cancelled.');};
  const deletePendingRequest=async(id:string)=>{const {data,error}=await supabase.from('user_friendships').delete().eq('id',id).eq('requester_id',currentUserId).eq('status','pending').select('id').maybeSingle();if(error){setFriendError(error.message);return;}if(!data){setFriendError('This request is no longer pending.');await openPanel('addFriend');return;}setFriendships(prev=>prev.filter(f=>f.id!==id));setFriendError('Friend request deleted.');setPersonPreview(prev=>prev?.requestId===id?{...prev,status:'none',requestId:null,isRequester:false}:prev);};
  const loadPersonExtras=useCallback(async(id:string)=>{
-  const [{data:moments,error:momentError},{data:follow},{data:privacy},{count:followers},{count:following}]=await Promise.all([
-   supabase.rpc('wantiss_get_person_moments',{p_user_id:id}),
+  const [{data:follow},{data:privacy},{count:followers},{count:following}]=await Promise.all([
    supabase.from('wantiss_follows').select('follower_id').eq('follower_id',currentUserId).eq('followed_id',id).maybeSingle(),
    supabase.from('wantiss_contact_visibility').select('hide_my_moments,hide_their_moments').eq('owner_id',currentUserId).eq('contact_id',id).maybeSingle(),
    supabase.from('wantiss_follows').select('follower_id',{count:'exact',head:true}).eq('followed_id',id),
    supabase.from('wantiss_follows').select('followed_id',{count:'exact',head:true}).eq('follower_id',id),
   ]);
-  const signed=await Promise.all((momentError?[]:moments||[]).map(async(m:any)=>{
-   if(!m.media_path)return m;
-   const {data}=await supabase.storage.from('wantiss-moments').createSignedUrl(m.media_path,120);
-   return {...m,image_url:data?.signedUrl||null};
-  }));
-  setPersonMoments(signed);setIsFollowing(!!follow);setFollowCounts({followers:followers||0,following:following||0});
+  setIsFollowing(!!follow);setFollowCounts({followers:followers||0,following:following||0});
   setContactPrivacy({hide_my_moments:!!privacy?.hide_my_moments,hide_their_moments:!!privacy?.hide_their_moments});
  },[currentUserId]);
  useEffect(()=>{
@@ -190,9 +200,9 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
   }
  };
  const toggleFollow=async()=>{if(!personPreview||profileBusy)return;if(connectionProfileId){await actOnConnection(isFollowing?'unfollow':'follow');return;}setProfileBusy(true);const {error}=isFollowing?await supabase.from('wantiss_follows').delete().eq('follower_id',currentUserId).eq('followed_id',personPreview.id):await supabase.from('wantiss_follows').insert({follower_id:currentUserId,followed_id:personPreview.id});setProfileBusy(false);if(error)setFriendError(error.message);else {setIsFollowing(!isFollowing);void loadPersonExtras(personPreview.id);}};
- const changeContactPrivacy=async(key:'hide_my_moments'|'hide_their_moments')=>{if(!personPreview||profileBusy)return;setProfileBusy(true);const next={...contactPrivacy,[key]:!contactPrivacy[key]};const {error}=await supabase.from('wantiss_contact_visibility').upsert({owner_id:currentUserId,contact_id:personPreview.id,...next,updated_at:new Date().toISOString()},{onConflict:'owner_id,contact_id'});setProfileBusy(false);if(error){setFriendError(error.message);return;}setContactPrivacy(next);void loadPersonExtras(personPreview.id);};
+ const changeContactPrivacy=async(key:'hide_my_moments'|'hide_their_moments')=>{if(!personPreview||profileBusy)return;setProfileBusy(true);const next={...contactPrivacy,[key]:!contactPrivacy[key]};const {error}=await supabase.from('wantiss_contact_visibility').upsert({owner_id:currentUserId,contact_id:personPreview.id,...next,updated_at:new Date().toISOString()},{onConflict:'owner_id,contact_id'});setProfileBusy(false);if(error){setFriendError(error.message);return;}setContactPrivacy(next);refreshMomentPreview(revision=>revision+1);void loadPersonExtras(personPreview.id);};
  const chooseMomentPhoto=async()=>{const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:false,quality:0.8});if(result.canceled||!result.assets[0])return;const asset=result.assets[0];if(asset.fileSize&&asset.fileSize>10*1024*1024){setFriendError('Choose a photo smaller than 10 MB.');return;}setMomentPhoto({uri:asset.uri,mimeType:asset.mimeType==='image/png'?'image/png':asset.mimeType==='image/webp'?'image/webp':'image/jpeg'});};
- const publishMoment=async()=>{if(!currentUserId||(!momentDraft.trim()&&!momentPhoto)||profileBusy)return;setProfileBusy(true);setFriendError('');let mediaPath:string|null=null;try{if(momentPhoto){const file=new ExpoFile(momentPhoto.uri);const bytes=await file.arrayBuffer();if(bytes.byteLength>10*1024*1024)throw new Error('Photo must be smaller than 10 MB.');mediaPath=`${currentUserId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${momentPhoto.mimeType==='image/png'?'png':momentPhoto.mimeType==='image/webp'?'webp':'jpg'}`;const {error:uploadError}=await supabase.storage.from('wantiss-moments').upload(mediaPath,bytes,{contentType:momentPhoto.mimeType,upsert:false});if(uploadError)throw uploadError;}const {error}=await supabase.from('wantiss_moments').insert({user_id:currentUserId,body:momentDraft.trim(),media_path:mediaPath});if(error)throw error;setMomentDraft('');setMomentPhoto(null);void loadPersonExtras(currentUserId);}catch(e){if(mediaPath)void supabase.storage.from('wantiss-moments').remove([mediaPath]);setFriendError(e instanceof Error?e.message:'Unable to publish Moment.');}finally{setProfileBusy(false);}};
+ const publishMoment=async()=>{if(!currentUserId||(!momentDraft.trim()&&!momentPhoto)||profileBusy)return;setProfileBusy(true);setFriendError('');let mediaPath:string|null=null;try{if(momentPhoto){const file=new ExpoFile(momentPhoto.uri);const bytes=await file.arrayBuffer();if(bytes.byteLength>10*1024*1024)throw new Error('Photo must be smaller than 10 MB.');mediaPath=`${currentUserId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${momentPhoto.mimeType==='image/png'?'png':momentPhoto.mimeType==='image/webp'?'webp':'jpg'}`;const {error:uploadError}=await supabase.storage.from('wantiss-moments').upload(mediaPath,bytes,{contentType:momentPhoto.mimeType,upsert:false});if(uploadError)throw uploadError;}const {error}=await supabase.from('wantiss_moments').insert({user_id:currentUserId,body:momentDraft.trim(),media_path:mediaPath});if(error)throw error;setMomentDraft('');setMomentPhoto(null);refreshMomentPreview(revision=>revision+1);}catch(e){if(mediaPath)void supabase.storage.from('wantiss-moments').remove([mediaPath]);setFriendError(e instanceof Error?e.message:'Unable to publish Moment.');}finally{setProfileBusy(false);}};
  const messageFriend=async(id:string)=>{if(!currentUserId)return;const {data:relations,error:relationError}=await supabase.from('user_friendships').select('id').eq('status','accepted').or(`and(requester_id.eq.${currentUserId},recipient_id.eq.${id}),and(requester_id.eq.${id},recipient_id.eq.${currentUserId})`).limit(1);if(relationError||!relations?.length){setFriendError('You must be friends before messaging.');return;}const {data:existing,error:existingError}=await supabase.from('conversations').select('id,title,participant_ids,updated_at,feature,ref_id,business_id,customer_id').eq('feature','friends').contains('participant_ids',[currentUserId,id]).limit(1).maybeSingle();if(existingError){setFriendError(existingError.message);return;}let conversation=existing as Conversation|null;if(!conversation){const {data:created,error}=await supabase.from('conversations').insert({participant_ids:[currentUserId,id],customer_id:currentUserId,feature:'friends',status:'active',title:friendDisplayName(id)}).select('id,title,participant_ids,updated_at,feature,ref_id,business_id,customer_id').single();if(error){setFriendError(error.message);return;}conversation=created as Conversation;}setPanel('inbox');await openConversation(conversation);};
  const friendDisplayName=(id:string)=>{const p=contactProfiles[id];return p?.full_name?.trim()||p?.wantiss_number?.trim()||'Wantiss member';};
  const conversationDisplayName=(c:Conversation)=>{if(c.feature!=='friends')return c.title||'Wantiss conversation';const peer=c.participant_ids?.find(id=>id!==currentUserId);return peer?friendDisplayName(peer):(c.title||'Wantiss conversation');};
@@ -514,6 +524,8 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
   profileReturn.current=activeConversation;activeRef.current=null;setActiveConversation(null);void viewContact(id,status,shared);
  };
  const backFromPanel=()=>{
+  if(panel==='personMoments'){setPanel('person');refreshMomentPreview(revision=>revision+1);return;}
+  if(panel==='sampleMoments'){setPanel('sampleContact');return;}
   if(panel==='person'&&profileReturn.current){const previous=profileReturn.current;profileReturn.current=null;setPanel('inbox');void openConversation(previous);}
   else if(connectionProfileId)onBack();
   else if(panel==='sampleContact')setPanel('contacts');
@@ -522,16 +534,17 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
   else onBack();
  };
  useEffect(()=>{
-  if(panel!=='sampleContact')return;
+  if(panel!=='sampleContact'&&panel!=='sampleMoments'&&(panel!=='personMoments'||registerConnectionBack))return;
   const subscription=BackHandler.addEventListener('hardwareBackPress',()=>{
-   setPanel('contacts');
+   if(panel==='personMoments'){setPanel('person');refreshMomentPreview(revision=>revision+1);}
+   else setPanel(panel==='sampleMoments'?'sampleContact':'contacts');
    return true;
   });
   return()=>subscription.remove();
- },[panel]);
+ },[panel,registerConnectionBack]);
  useEffect(()=>registerConnectionBack?.(()=>{
   if(activeConversation){closeConversation();return true;}
-  if(panel==='person'&&profileReturn.current){backFromPanel();return true;}
+  if(panel==='personMoments'||(panel==='person'&&profileReturn.current)){backFromPanel();return true;}
   return false;
  }));
  return <KeyboardAvoidingView style={[s.root,dark&&{backgroundColor:darkConversationPalette.canvas}]} behavior={Platform.OS==='ios'?'padding':'height'} keyboardVerticalOffset={0}>
@@ -542,15 +555,24 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
   onTitlePress={peerId?()=>openChatProfile(peerId,'accepted'):activeConversation.feature==='goodies'&&activeConversation.ref_id?()=>openWantissLink('wantiss://goodies/store/'+activeConversation.ref_id):undefined} onQuickMenu={()=>{Keyboard.dismiss();setConversationSettingsOpen(false);setChatQuickMenu(true);}}>
   <Pressable accessibilityRole="button" accessibilityLabel="Search this conversation" testID="main-chat-search" onPress={()=>openConversationPage('search')} style={conversationVisuals.iconButton}><ConversationThinIcon name="search" color={INK} size={22}/></Pressable>
   <Pressable accessibilityRole="button" accessibilityLabel="Conversation settings" testID="main-chat-settings" onPress={()=>{Keyboard.dismiss();setConversationSettingsOpen(true);}} style={conversationVisuals.iconButton}><ComposerIcon color={INK} name="settings"/></Pressable>
-  </ChatHeader>:(!embedded||panel!=='inbox'||searchOpen)&&<View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={backFromPanel} style={s.back} hitSlop={12}><MessageHeaderIcon name="back" size={20} color={MAGENTA}/></Pressable><View style={{flex:1,height:38,justifyContent:'center'}}><Text style={s.title}>{panel==='inbox'?'Messages':panel==='contacts'?'Contacts':panel==='addFriend'?'Add friend':panel==='friendRequests'?'Friend requests':(panel==='person'||panel==='sampleContact')?'Profile':panel==='group'?'Groups':panel==='marketing'?'Marketing messages':'Message settings'}</Text></View>{panel==='inbox'?<><Pressable accessibilityLabel="Contacts" onPress={()=>void openPanel('contacts')} style={s.headerAction}><MessageHeaderIcon name="contacts" size={21} color={INK}/></Pressable><Pressable accessibilityLabel="Search conversations" onPress={()=>{setSearchOpen(v=>!v);setQuickMenuOpen(false);}} style={s.headerAction}><MessageHeaderIcon name="search" size={21} color={INK}/></Pressable><Pressable accessibilityLabel="Message actions" onPress={()=>{setQuickMenuOpen(v=>!v);setSearchOpen(false);}} style={s.headerAction}><MessageHeaderIcon name="plus" size={23} color={INK}/></Pressable></>:null}</View>}
+  </ChatHeader>:(!embedded||panel!=='inbox'||searchOpen)&&<View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={backFromPanel} style={s.back} hitSlop={12}><MessageHeaderIcon name="back" size={20} color={MAGENTA}/></Pressable><View style={{flex:1,height:38,justifyContent:'center'}}><Text style={s.title}>{panel==='inbox'?'Messages':panel==='contacts'?'Contacts':panel==='addFriend'?'Add friend':panel==='friendRequests'?'Friend requests':(panel==='person'||panel==='sampleContact'||panel==='personMoments'||panel==='sampleMoments')?'Profile':panel==='group'?'Groups':panel==='marketing'?'Marketing messages':'Message settings'}</Text></View>{panel==='inbox'?<><Pressable accessibilityLabel="Contacts" onPress={()=>void openPanel('contacts')} style={s.headerAction}><MessageHeaderIcon name="contacts" size={21} color={INK}/></Pressable><Pressable accessibilityLabel="Search conversations" onPress={()=>{setSearchOpen(v=>!v);setQuickMenuOpen(false);}} style={s.headerAction}><MessageHeaderIcon name="search" size={21} color={INK}/></Pressable><Pressable accessibilityLabel="Message actions" onPress={()=>{setQuickMenuOpen(v=>!v);setSearchOpen(false);}} style={s.headerAction}><MessageHeaderIcon name="plus" size={23} color={INK}/></Pressable></>:null}</View>}
  {!activeConversation&&searchOpen?<View style={s.searchPanel}><TextInput keyboardAppearance={dark?'dark':'light'} autoFocus value={searchQuery} onChangeText={setSearchQuery} placeholder="Search conversations" placeholderTextColor={MUTED} style={s.searchInput}/><View style={s.scopeRow}>{(['All','Stores','Groups','Contacts','History'] as const).map(scope=><Pressable key={scope} onPress={()=>setSearchScope(scope)} style={[s.scopeItem,searchScope===scope&&s.scopeActive]}><Text style={[s.scopeText,searchScope===scope&&{color:MAGENTA}]}>{scope}</Text></Pressable>)}</View></View>:null}
  {!activeConversation&&quickMenuOpen?<><Pressable style={s.menuBackdrop} onPress={()=>setQuickMenuOpen(false)} accessibilityLabel="Close message actions"/><View style={s.quickMenu}><Pressable onPress={()=>{setQuickMenuOpen(false);setSearchOpen(true);setSearchScope('All');}} style={s.menuItem}><Text style={s.menuText}>Search conversations</Text></Pressable><Pressable onPress={()=>void openPanel('addFriend')} style={s.menuItem}><Text style={s.menuText}>Add friend</Text></Pressable><Pressable onPress={()=>void openPanel('contacts')} style={s.menuItem}><Text style={s.menuText}>Contacts</Text></Pressable><Pressable onPress={()=>{setGroupConversationId(undefined);void openPanel('group');}} style={s.menuItem}><Text style={s.menuText}>Start group chat</Text></Pressable><Pressable onPress={()=>void openPanel('marketing')} style={s.menuItem}><Text style={s.menuText}>Marketing messages</Text></Pressable><Pressable onPress={()=>void openPanel('settings')} style={s.menuItem}><Text style={s.menuText}>Message settings</Text></Pressable></View></>:null}
  {!activeConversation&&panel==='inbox'&&searchOpen&&searchQuery.trim()&&searchResults.length?<ScrollView style={{maxHeight:220}} contentContainerStyle={{paddingHorizontal:16}}>{searchResults.map(result=><Pressable key={result.id} style={s.simpleRow} onPress={()=>{if(result.conversationId){const c=items.find(x=>x.id===result.conversationId);if(c)void openConversation(c);}else void openPanel('contacts');}}><View style={{flex:1}}><Text style={s.conversationTitle} numberOfLines={1}>{result.label}</Text><Text style={s.preview}>{result.detail}</Text></View></Pressable>)}</ScrollView>:null}
- {panel==='sampleContact'?<SampleContactProfile/>:panel==='person'&&personPreview?<ScrollView testID="member-person-profile" contentContainerStyle={s.personPage}><View style={s.personHero}><Image source={{uri:personPreview.avatar||DEFAULT_AVATAR}} style={s.personAvatar}/><View style={{flex:1,gap:5}}><Text style={s.personName}>{personPreview.name}</Text>{personPreview.number?<Text style={s.personSub}>Wantiss ID · {personPreview.number}</Text>:null}{personPreview.membershipTier?<Text style={s.personSub}>Membership · {personPreview.membershipTier}</Text>:null}</View>{personPreview.id!==currentUserId?<Pressable onPress={()=>void toggleFollow()} accessibilityRole="button" accessibilityLabel={isFollowing?t('Unfollow'):t('Follow')} disabled={profileBusy||connectionProfileLoading} style={s.profileFollow}><MaterialCommunityIcons name={isFollowing?'check':'plus'} size={14} color={MAGENTA}/><Text style={s.followText}>{isFollowing?'Following':'Follow'}</Text></Pressable>:null}</View><View style={s.profileStats}><Text style={s.profileStat}><Text style={s.profileStatNumber}>{followCounts.followers}</Text> followers</Text><Text style={s.profileStat}><Text style={s.profileStatNumber}>{followCounts.following}</Text> following</Text><Text style={s.profileStat}><Text style={s.profileStatNumber}>{personMoments.length}</Text> moments</Text></View>{personPreview.status==='accepted'?<Pressable style={s.profileMessageLink} onPress={()=>void messageFriend(personPreview.id)}><Text style={s.profileMessageLinkText}>Message</Text></Pressable>:null}<View style={s.personSection}><Text style={s.personLabel}>About</Text><Text style={s.personValue}>{personPreview.bio||'No bio added yet'}</Text></View><View style={s.personSection}><Text style={s.personLabel}>Connection</Text><Text style={s.personValue}>{personPreview.status==='accepted'?'Friends':personPreview.status==='pending'?'Request pending':'Not connected yet'}</Text></View><View style={[s.personSection,s.momentsSection]}><Text style={s.momentsHeading}>Moments</Text>{personPreview.id===currentUserId?<><TextInput keyboardAppearance={dark?'dark':'light'} value={momentDraft} onChangeText={setMomentDraft} multiline maxLength={2000} placeholder="Share a moment…" style={s.momentInput}/><Pressable onPress={()=>void chooseMomentPhoto()} style={s.followButton}><MaterialCommunityIcons name="image-outline" size={17} color={MAGENTA}/><Text style={s.followText}>{momentPhoto?"Change photo":"Add photo"}</Text></Pressable>{momentPhoto?<Image source={{uri:momentPhoto.uri}} style={s.momentImage}/>:null}<Pressable disabled={(!momentDraft.trim()&&!momentPhoto)||profileBusy} onPress={()=>void publishMoment()} style={s.followButton}><Text style={s.followText}>Publish moment</Text></Pressable></>:null}{personMoments.length?<PersonMomentsGrid moments={personMoments} styles={s}/>:<Text style={s.personSub}>No visible moments yet</Text>}</View>{personPreview.status==='accepted'?<View style={s.personSection}><Text style={s.personLabel}>Contact privacy</Text>{([['hide_my_moments','Hide my Moments from this person'],['hide_their_moments','Hide this person’s Moments']] as const).map(([key,label])=><Pressable key={key} style={s.privacyRow} disabled={profileBusy} onPress={()=>void changeContactPrivacy(key)}><Text style={s.personValue}>{label}</Text><SmoothPrivacySwitch value={contactPrivacy[key]}/></Pressable>)}</View>:null}{personPreview.id!==currentUserId&&personPreview.status!=='accepted'&&personPreview.status!=='pending'?<Pressable style={s.personPrimary} disabled={profileBusy} onPress={()=>void (connectionProfileId?actOnConnection('request'):requestFriend(personPreview.id))}><Text style={s.personPrimaryText}>Send friend request</Text></Pressable>:null}{personPreview.status==='pending'?<><Text style={s.personHint}>{personPreview.isRequester?'Request sent':'Friend request received'}</Text>{personPreview.isRequester&&(personPreview.requestId||connectionProfileId)?<Pressable disabled={profileBusy} onPress={()=>void (connectionProfileId?actOnConnection('cancel'):cancelFriendRequest())} style={s.cancelRequest}><Text style={s.cancelRequestText}>Delete request</Text></Pressable>:null}
+ {panel==='sampleContact'||panel==='sampleMoments'?<SampleContactProfile key={panel} showFeed={panel==='sampleMoments'} onOpenFeed={()=>setPanel('sampleMoments')}/>
+ : (panel==='person'||panel==='personMoments')&&personPreview?<ScrollView key={panel}
+  testID={panel==='personMoments'?'member-person-moments':'member-person-profile'} contentContainerStyle={s.personPage}><View style={s.personHero}><Image source={{uri:personPreview.avatar||DEFAULT_AVATAR}} style={s.personAvatar}/><View style={{flex:1,gap:5}}><Text style={s.personName}>{personPreview.name}</Text>{personPreview.number?<Text style={s.personSub}>Wantiss ID · {personPreview.number}</Text>:null}{personPreview.membershipTier?<Text style={s.personSub}>Membership · {personPreview.membershipTier}</Text>:null}</View>{personPreview.id!==currentUserId?<Pressable onPress={()=>void toggleFollow()} accessibilityRole="button" accessibilityLabel={isFollowing?t('Unfollow'):t('Follow')} disabled={profileBusy||connectionProfileLoading} style={s.profileFollow}><MaterialCommunityIcons name={isFollowing?'check':'plus'} size={14} color={MAGENTA}/><Text style={s.followText}>{isFollowing?'Following':'Follow'}</Text></Pressable>:null}</View><View style={s.profileStats}><Text style={s.profileStat}><Text style={s.profileStatNumber}>{followCounts.followers}</Text> followers</Text><Text style={s.profileStat}><Text style={s.profileStatNumber}>{followCounts.following}</Text> following</Text>{currentMomentPreview?.total!=null?<Text style={s.profileStat}><Text style={s.profileStatNumber}>{currentMomentPreview.total}</Text> moments</Text>:null}</View>
+ <ContactWishRecognition/>
+ {panel==='personMoments'?<ContactMomentsFeed key={currentUserId+':'+personPreview.id} personId={personPreview.id}/>:<>{personPreview.status==='accepted'?<Pressable style={s.profileMessageLink} onPress={()=>void messageFriend(personPreview.id)}><Text style={s.profileMessageLinkText}>Message</Text></Pressable>:null}<View style={s.personSection}><Text style={s.personLabel}>About</Text><Text style={s.personValue}>{personPreview.bio||'No bio added yet'}</Text></View><View style={s.personSection}><Text style={s.personLabel}>Connection</Text><Text style={s.personValue}>{personPreview.status==='accepted'?'Friends':personPreview.status==='pending'?'Request pending':'Not connected yet'}</Text></View><View style={[s.personSection,s.momentsSection]}>{personPreview.id===currentUserId?<><TextInput keyboardAppearance={dark?'dark':'light'} value={momentDraft} onChangeText={setMomentDraft} multiline maxLength={2000} placeholder="Share a moment…" style={s.momentInput}/><Pressable onPress={()=>void chooseMomentPhoto()} style={s.followButton}><MaterialCommunityIcons name="image-outline" size={17} color={MAGENTA}/><Text style={s.followText}>{momentPhoto?"Change photo":"Add photo"}</Text></Pressable>{momentPhoto?<Image source={{uri:momentPhoto.uri}} style={s.momentImage}/>:null}<Pressable disabled={(!momentDraft.trim()&&!momentPhoto)||profileBusy} onPress={()=>void publishMoment()} style={s.followButton}><Text style={s.followText}>Publish moment</Text></Pressable></>:null}{currentMomentPreview?.items.length?<ContactMomentsPreview moments={currentMomentPreview.items} onOpen={()=>setPanel('personMoments')}/>
+ :<><Text style={s.momentsHeading}>{t('Moments')}</Text>
+   {currentMomentPreview?.failed?<Pressable accessibilityRole="button" onPress={()=>refreshMomentPreview(revision=>revision+1)} style={s.profileMessageLink}>
+    <Text style={s.profileMessageLinkText}>{t('Try again')}</Text>
+   </Pressable>:(!currentMomentPreview||currentMomentPreview.loading)?<ActivityIndicator color={MAGENTA}/>:<Text style={s.personSub}>{t('No visible moments yet')}</Text>}
+ </>}</View>{personPreview.status==='accepted'?<View style={s.personSection}><Text style={s.personLabel}>Contact privacy</Text>{([['hide_my_moments','Hide my Moments from this person'],['hide_their_moments','Hide this person’s Moments']] as const).map(([key,label])=><Pressable key={key} style={s.privacyRow} disabled={profileBusy} onPress={()=>void changeContactPrivacy(key)}><Text style={s.personValue}>{label}</Text><SmoothPrivacySwitch value={contactPrivacy[key]}/></Pressable>)}</View>:null}{personPreview.id!==currentUserId&&personPreview.status!=='accepted'&&personPreview.status!=='pending'?<Pressable style={s.personPrimary} disabled={profileBusy} onPress={()=>void (connectionProfileId?actOnConnection('request'):requestFriend(personPreview.id))}><Text style={s.personPrimaryText}>Send friend request</Text></Pressable>:null}{personPreview.status==='pending'?<><Text style={s.personHint}>{personPreview.isRequester?'Request sent':'Friend request received'}</Text>{personPreview.isRequester&&(personPreview.requestId||connectionProfileId)?<Pressable disabled={profileBusy} onPress={()=>void (connectionProfileId?actOnConnection('cancel'):cancelFriendRequest())} style={s.cancelRequest}><Text style={s.cancelRequestText}>Delete request</Text></Pressable>:null}
  {connectionProfileId&&!personPreview.isRequester?<View style={{flexDirection:'row',gap:12,flexWrap:'wrap'}}>
   <Pressable accessibilityRole="button" disabled={profileBusy} onPress={()=>void actOnConnection('accept')} style={s.requestAccept}><Text style={s.requestAcceptText}>{t('Accept')}</Text></Pressable>
   <Pressable accessibilityRole="button" disabled={profileBusy} onPress={()=>void actOnConnection('decline')} style={s.requestSecondary}><Text style={s.requestSecondaryText}>{t('Decline')}</Text></Pressable>
- </View>:null}</>:null}{friendError?<Text accessibilityLiveRegion="polite" style={s.personHint}>{connectionProfileId?t(friendError):friendError}</Text>:null}</ScrollView> :panel==='person'&&connectionProfileId?<View style={s.personPage}>
+ </View>:null}</>:null}{friendError?<Text accessibilityLiveRegion="polite" style={s.personHint}>{connectionProfileId?t(friendError):friendError}</Text>:null}</>}</ScrollView> :panel==='person'&&connectionProfileId?<View style={s.personPage}>
   {connectionProfileLoading?<ActivityIndicator color={MAGENTA}/>:<>
    <Text style={s.personValue}>{t('This profile is unavailable.')}</Text>
    <Pressable accessibilityRole="button" style={s.profileMessageLink} onPress={()=>{setConnectionProfileLoading(true);setConnectionProfileAttempt(x=>x+1);}}>
@@ -602,31 +624,105 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
 }
 const lightMessagingPalette={ink:INK,muted:MUTED,accent:MAGENTA,pink:PINK,surface:'#FFFFFF',background:'#FFFFFF',line:'#EDE5E9'};
 const useMessageTheme=()=>useCommerceTheme(s,lightMessagingPalette);
-type ProfileMoment = {id:string;body:string;image_url:string|null};
-
-function PersonMomentsGrid({moments,styles:s}:{moments:readonly ProfileMoment[];styles:ReturnType<typeof useMessageTheme>['styles']}) {
+function PersonMomentsGrid({moments,styles:s}:{moments:readonly ContactMoment[];styles:ReturnType<typeof useMessageTheme>['styles']}) {
  return <View style={s.momentsGrid}>
   {[0,1].map(column=><View key={column} style={s.momentsColumn}>
    {moments.filter((_,index)=>index%2===column).map((moment,index)=><View key={moment.id} style={s.momentsTile}>
     {moment.image_url?<Image source={{uri:moment.image_url}}
      style={[s.momentsTileImage,{height:column===0?(index%2===0?220:150):(index%2===0?155:230)}]}/>:null}
-    {!!moment.body?.trim()&&<Text style={s.momentsTileText} numberOfLines={4}>{moment.body}</Text>}
+    {!!moment.body?.trim()&&<Text style={s.momentsTileText}>{moment.body}</Text>}
    </View>)}
   </View>)}
  </View>;
 }
 
-const SAMPLE_CONTACT_MOMENTS:readonly ProfileMoment[]=[
+function ContactMomentsPreview({moments,onOpen}:{moments:readonly ContactMoment[];onOpen:()=>void}) {
+ const {styles:s,colors}=useMessageTheme();
+ const {t}=useWantissLanguage();
+ return <Pressable accessibilityRole="button" accessibilityLabel={t('View all Moments')}
+  onPress={onOpen} testID="contact-moments-preview" style={({pressed})=>[s.momentPreviewRow,pressed&&{opacity:0.7}]}>
+  <View style={s.momentPreviewHeading}>
+   <Text style={s.momentPreviewTitle}>{t('Moments')}</Text>
+   <MaterialCommunityIcons name="chevron-right" color={colors.accent} size={20}/>
+  </View>
+  <View style={s.momentPreviewStrip} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+   {moments.slice(0,contactMomentPreviewLimit).map(moment=><View key={moment.id} style={s.momentPreviewTile}>
+    {moment.image_url?<Image source={{uri:moment.image_url}} style={StyleSheet.absoluteFill}/>
+     :moment.body?.trim()?<Text style={s.momentPreviewExcerpt} numberOfLines={2}>{moment.body.trim()}</Text>
+     :<MaterialCommunityIcons name="image-outline" size={18} color={colors.muted}/>}
+   </View>)}
+  </View>
+ </Pressable>;
+}
+
+function ContactMomentsFeed({personId}:{personId:string}) {
+ const {styles:s,colors}=useMessageTheme();
+ const {t}=useWantissLanguage();
+ const [items,setItems]=useState<ContactMoment[]>([]);
+ const [next,setNext]=useState<MomentCursor|null>(null);
+ const [loading,setLoading]=useState(true);
+ const [failed,setFailed]=useState(false);
+ const version=useRef(0);
+ const pending=useRef(false);
+ const load=useCallback(async(cursor?:MomentCursor)=>{
+  if(pending.current)return;
+  pending.current=true;
+  const request=++version.current;
+  setLoading(true);setFailed(false);
+  try{
+   const page=await readContactMoments(personId,contactMomentPageSize,cursor);
+   if(request!==version.current)return;
+   setItems(previous=>cursor?[...previous,...page.items]:page.items);
+   setNext(page.next);
+  }catch{
+   if(request===version.current)setFailed(true);
+  }finally{
+   if(request===version.current){pending.current=false;setLoading(false);}
+  }
+ },[personId]);
+ useEffect(()=>{
+  void load();
+  return()=>{version.current+=1;pending.current=false;};
+ },[load]);
+ return <View style={[s.personSection,s.momentsSection]} testID="contact-moments-feed">
+  <Text style={s.momentsHeading}>{t('Moments')}</Text>
+  {items.length?<PersonMomentsGrid moments={items} styles={s}/>:!loading&&!failed?<Text style={s.personSub}>{t('No visible moments yet')}</Text>:null}
+  {loading?<ActivityIndicator color={colors.accent}/>:failed||next?
+   <Pressable accessibilityRole="button" onPress={()=>void load(next??undefined)} style={s.profileMessageLink}>
+    <Text style={s.profileMessageLinkText}>{t(failed?'Try again':'Load more')}</Text>
+   </Pressable>:null}
+ </View>;
+}
+
+function ContactWishRecognition({counts}:{counts?:{received:number;granted:number}}) {
+ const {styles:s,colors}=useMessageTheme();
+ const {locale,t}=useWantissLanguage();
+ return <View style={s.contactRecognition} testID="contact-wish-recognition">
+  {([{kind:'granted',label:'Wishes granted'},{kind:'received',label:'Wishes came true'}] as const).map(({kind,label})=>
+   <View key={kind} style={s.contactRecognitionItem} testID={'contact-wish-'+kind}>
+    <Svg width={19} height={19} viewBox="0 0 24 24" stroke={colors.accent} strokeWidth={1.35}
+     fill="none" strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+     <Path d="M3 11h12v4H3zM4 15v7h10v-7M9 11v11M9 11C1 11 3 4 6 7l3 4c8 0 6-7 3-4l-3 4"/>
+     <Path d={kind==='received'?'M19 2v10m-3-3 3 3 3-3':'M19 12V2m-3 3 3-3 3 3'}/>
+    </Svg>
+    <Text style={s.contactRecognitionLabel}>{t(label)}{counts?' · '+counts[kind].toLocaleString(locale):''}</Text>
+   </View>)}
+ </View>;
+}
+
+const SAMPLE_CONTACT_MOMENTS:readonly ContactMoment[]=[
  {id:'sample-moment-1',body:'Weekend finds and little things worth sharing ✨',image_url:'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700'},
  {id:'sample-moment-2',body:'A few favorites from today 💜',image_url:'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=700'},
  {id:'sample-moment-3',body:'Coffee and good company.',image_url:'https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=700'},
  {id:'sample-moment-4',body:'Moments to remember.',image_url:'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=700'},
+ {id:'sample-moment-5',body:'Took the scenic route today.',image_url:'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=700'},
+ {id:'sample-moment-6',body:'A quiet afternoon outdoors.',image_url:'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?w=700'},
 ];
 
-function SampleContactProfile() {
+function SampleContactProfile({showFeed,onOpenFeed}:{showFeed:boolean;onOpenFeed:()=>void}) {
  const {styles:s}=useMessageTheme();
  const {t}=useWantissLanguage();
- return <ScrollView testID="sample-contact-profile" contentContainerStyle={s.personPage}>
+ return <ScrollView testID={showFeed?"sample-contact-moments":"sample-contact-profile"} contentContainerStyle={s.personPage}>
   <View style={s.personHero}>
    <Image source={{uri:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300'}} style={s.personAvatar}/>
    <View style={{flex:1,gap:5}}>
@@ -639,7 +735,12 @@ function SampleContactProfile() {
    <Text style={s.profileStat}><Text style={s.profileStatNumber}>86</Text> following</Text>
    <Text style={s.profileStat}><Text style={s.profileStatNumber}>{SAMPLE_CONTACT_MOMENTS.length}</Text> moments</Text>
   </View>
+  <ContactWishRecognition counts={{granted:12,received:8}}/>
   <Text style={s.sampleDisclaimer}>{t('Sample profile · Layout preview only')}</Text>
+  {showFeed?<View style={[s.personSection,s.momentsSection]}>
+   <Text style={s.momentsHeading}>{t('Moments')}</Text>
+   <PersonMomentsGrid moments={SAMPLE_CONTACT_MOMENTS} styles={s}/>
+  </View>:<>
   <View style={s.personSection}>
    <Text style={s.personLabel}>{t('About')}</Text>
    <Text style={s.personValue}>Collecting beautiful moments, everyday discoveries and favorite places.</Text>
@@ -649,13 +750,22 @@ function SampleContactProfile() {
    <Text style={s.personValue}>{t('Not connected yet')}</Text>
   </View>
   <View style={[s.personSection,s.momentsSection]}>
-   <Text style={s.momentsHeading}>{t('Moments')}</Text>
-   <PersonMomentsGrid moments={SAMPLE_CONTACT_MOMENTS} styles={s}/>
-  </View>
+   <ContactMomentsPreview moments={SAMPLE_CONTACT_MOMENTS} onOpen={onOpenFeed}/>
+  </View></>}
  </ScrollView>;
 }
 
 const s=StyleSheet.create({
+ momentPreviewRow:{gap:8,paddingVertical:4},
+ momentPreviewHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:36},
+ momentPreviewTitle:{fontSize:18,fontWeight:'600',color:INK},
+ momentPreviewStrip:{flexDirection:'row',gap:6},
+ momentPreviewTile:{width:'18%',aspectRatio:1,borderRadius:8,overflow:'hidden',backgroundColor:'#F4EEF2',justifyContent:'center',alignItems:'center'},
+ momentPreviewExcerpt:{fontSize:10,color:INK,paddingHorizontal:4},
+ contactRecognition:{flexDirection:'row',flexWrap:'wrap',gap:14,marginBottom:12},
+ contactRecognitionItem:{flexDirection:'row',alignItems:'center',gap:5},
+ contactRecognitionLabel:{fontSize:12,color:MUTED},
+
  sampleProfileEntry:{flexDirection:'row',alignItems:'center',gap:10,padding:14,marginTop:8,backgroundColor:'#FBF5FA',borderRadius:12},
  sampleProfileText:{flex:1,color:MAGENTA,fontSize:13},
  sampleDisclaimer:{textAlign:'center',color:MUTED,fontSize:11,marginVertical:8},
