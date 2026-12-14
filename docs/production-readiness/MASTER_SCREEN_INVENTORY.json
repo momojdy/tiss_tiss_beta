@@ -3,7 +3,7 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "7da579497d433da4d5a741380163317530db9e812e4b96c15c55f917d2c7cef4",
+    "consumer": "dc100823fa979a8f555c0c7aa86b406272a4bd5d9449f64c830590857cce0952",
     "admin": "88a2082d21f83a5ff187b1b7c1b1e4ed8b6110bab1eb38b9a1fcf35b4e654ca2"
   },
   "summaries": {
@@ -1054,11 +1054,11 @@
     ["WTX-GENERAL-C-b50e9aa5d1ad-2","consumer","consumer","general","overlay","src/screens/Main/mainHomeScreen.tsx",159,"Modal",[],"JSX candidate","NOT_AUDITED"],
     ["WTX-GENERAL-C-e4ccbca49213","consumer","consumer","general","overlay","src/screens/Main/mainMessagesScreen.tsx",494,"PreviewChatQuickMenu",[],"JSX candidate","NOT_AUDITED"],
     ["WTX-GENERAL-C-714d466112d0","consumer","consumer","general","overlay","src/screens/Main/mainPersonalInformationScreen.tsx",19,"Modal",[],"JSX candidate","NOT_AUDITED"],
-    ["WTX-APPEARANCE-C-d663f33ff5b3","consumer","consumer","appearance","dispatch","src/screens/Main/mainSettingsScreen.tsx",120,"main-settings",["Modal"],"visible","NOT_AUDITED"],
-    ["WTX-GENERAL-C-fcdd715b5011","consumer","consumer","general","overlay","src/screens/Main/mainSettingsScreen.tsx",117,"Modal",[],"JSX candidate","NOT_AUDITED"],
-    ["WTX-GENERAL-C-8cf23139a7c7","consumer","consumer","general","overlay","src/screens/Main/mainSettingsScreen.tsx",118,"PreviewChatQuickMenu",[],"JSX candidate","NOT_AUDITED"],
-    ["WTX-GENERAL-C-fcdd715b5011-2","consumer","consumer","general","overlay","src/screens/Main/mainSettingsScreen.tsx",120,"Modal",[],"JSX candidate","NOT_AUDITED"],
-    ["WTX-GENERAL-C-fcdd715b5011-3","consumer","consumer","general","overlay","src/screens/Main/mainSettingsScreen.tsx",138,"Modal",[],"JSX candidate","NOT_AUDITED"],
+    ["WTX-APPEARANCE-C-d663f33ff5b3","consumer","consumer","appearance","dispatch","src/screens/Main/mainSettingsScreen.tsx",133,"main-settings",["Modal"],"visible","NOT_AUDITED"],
+    ["WTX-GENERAL-C-fcdd715b5011","consumer","consumer","general","overlay","src/screens/Main/mainSettingsScreen.tsx",130,"Modal",[],"JSX candidate","NOT_AUDITED"],
+    ["WTX-GENERAL-C-8cf23139a7c7","consumer","consumer","general","overlay","src/screens/Main/mainSettingsScreen.tsx",131,"PreviewChatQuickMenu",[],"JSX candidate","NOT_AUDITED"],
+    ["WTX-GENERAL-C-fcdd715b5011-2","consumer","consumer","general","overlay","src/screens/Main/mainSettingsScreen.tsx",133,"Modal",[],"JSX candidate","NOT_AUDITED"],
+    ["WTX-GENERAL-C-fcdd715b5011-3","consumer","consumer","general","overlay","src/screens/Main/mainSettingsScreen.tsx",151,"Modal",[],"JSX candidate","NOT_AUDITED"],
     ["WTX-PROFILE-PREVIEW-C-30dda8d14844","consumer","consumer","profile-preview","dispatch","src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx",33,"private",["PrivatePage"],"r.page","NOT_AUDITED"],
     ["WTX-PROFILE-PREVIEW-C-351a6ef40fd6","consumer","consumer","profile-preview","dispatch","src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx",34,"social",["SocialPage"],"r.page","NOT_AUDITED"],
     ["WTX-PROFILE-PREVIEW-C-f96429bb095d","consumer","consumer","profile-preview","dispatch","src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx",35,"privacy",["PrivacyPage"],"r.page","NOT_AUDITED"],

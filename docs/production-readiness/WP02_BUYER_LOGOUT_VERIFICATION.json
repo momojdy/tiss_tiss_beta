@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "consumerBase": "9f1c0d4474e76572b0c85a9ebb91eda5c61f9b56",
+  "adminBase": "f6ef6e3b7170a9a11f0dc8fb39b664fb688f404e",
+  "testedConsumerSourceBlob": "6aaa45e7dce0c203b0ab51521fc4ba496bab05e3",
+  "runner": "scripts/buyer-local-logout.cjs",
+  "scope": "Buyer Me and Settings in an actual Expo web export using Chromium with synthetic local GoTrue, PostgreSQL and PostgREST.",
+  "cases": [
+    {"id":"buyer-settings-logout","result":"PASS","verified":["French confirmation opens on web","Cancel preserves Settings and sends zero logout requests","confirm returns to Buyer sign-in after one 204 Auth logout","the app clears its saved session and the original refresh token is rejected","a second account shows its English settings and both stored language values remain unchanged"]}
+  ],
+  "baselineReportSha256": "54e3ac78a1249c6ac707b3b32c14d75f4a0343bbcf6a495b6637cd47e369dad5",
+  "reportSha256": "878c1252b22aeb893506ae439c938aabe1e15ee59f139034da5e7c5b7c8f2836",
+  "evidenceArchive": "wantiss-agent2-dec14-buyer-logout.tar.gz",
+  "open": ["Installed mobile confirmation and screen reader behavior"]
+}

@@ -3,6 +3,7 @@
   "scope": "WP-02 individual runtime checks in isolated web exports and signed-out and signed-in Android development bundles. The surface denominator is still partial.",
   "evidenceBundle": "wantiss-wp02-runtime-evidence.zip",
   "canonicalRoutes": [
+    {"id":"WTX-SURFACE-BUYER-SETTINGS","kind":"page","candidateIds":["WTX-GENERAL-C-9dd9f2b9a73a"],"controls":["main-settings-logout"],"notes":"Opening or cancelling the Log Out confirmation stays in Settings. Confirming returns to Buyer sign-in."},
     {"id":"WTX-SURFACE-BUSINESS-INFORMATION","kind":"page","candidateIds":["WTX-BUSINESS-DISPATCH-V-d0aa837ba087"],"controls":["business-information-phone-country","business-information-country","business-information-country-close","business-information-country-search"],"notes":"The Shop QR and Vendor ID card shares Business information and its Profile return. Location and calling code share one picker with separate selections."},
     {"id":"WTX-SURFACE-BUSINESS-SECURITY","kind":"page","candidateIds":["WTX-BUSINESS-DISPATCH-V-88a762976370"],"notes":"The Profile security page hosts password, MFA and data requests."},
     {"id":"WTX-SURFACE-BUSINESS-PASSWORD","kind":"overlay","candidateIds":["WTX-BUSINESS-SHEETS-V-ff8ff5ace558"],"controlCandidateIds":["WTX-BUSINESS-SPACE-V-39a1f162b341","WTX-BUSINESS-SPACE-V-ac5268a7290b","WTX-BUSINESS-SPACE-V-1e04f4496b5e"],"notes":"The Change password sheet returns to Security and privacy. Back continues to Profile."},
@@ -77,6 +78,7 @@
     {"id":"WTX-SURFACE-MAIN-APPEARANCE","kind":"overlay","candidateIds":["WTX-APPEARANCE-C-d663f33ff5b3"],"controls":["main-appearance-open","main-appearance-all-features","main-appearance-save"],"notes":"Light, dark, broadcast, saving and error are states of one settings dialog. Independent feature preferences are a separate scope."}
   ],
   "surfaces": [
+    {"candidateId":"WTX-GENERAL-C-9dd9f2b9a73a","kind":"PAGE","route":"settings","observedCases":["buyer-settings-logout"],"evidence":"WP02_BUYER_LOGOUT_VERIFICATION.json","status":"PARTIAL_WEB"},
     {"candidateId":"WTX-BUSINESS-SHEETS-V-1b26c4d0b200","kind":"OVERLAY","route":"mfa","observedCases":["business-mfa-enrollment-lifecycle"],"evidence":"WP02_BUSINESS_SECURITY_VERIFICATION.json","status":"PARTIAL_WEB"},
     {"candidateId":"WTX-BUSINESS-DISPATCH-V-f734a28be402","kind":"PAGE","route":"promotions","observedCases":["business-goodies-promotion-scope","business-legacy-promotion-draft"],"evidence":"WP02_BUSINESS_PROMOTIONS_VERIFICATION.json","status":"PARTIAL_WEB"},
     {"candidateId":"WTX-BUSINESS-SHEETS-V-a7ba5aef2705","kind":"OVERLAY","route":"promo","observedCases":["business-legacy-promotion-draft"],"evidence":"WP02_BUSINESS_PROMOTIONS_VERIFICATION.json","evidenceScope":"Client validation, Close and Back. The legacy relation is missing from the isolated reconstruction.","status":"PARTIAL_WEB"},

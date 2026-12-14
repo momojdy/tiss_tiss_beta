@@ -1,6 +1,6 @@
 import {useWantissLanguage} from '../../lib/wantissLanguage';
 import React, { useEffect, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Alert, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../../lib/supabase';
@@ -74,6 +74,19 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
     onSwitchAccount(destination);
   };
 
+  const confirmLogOut = () => {
+    const title = t('Log out');
+    const message = t('Are you sure you want to log out of Wantiss?');
+    if (Platform.OS === 'web') {
+      if (window.confirm(`${title}\n\n${message}`)) onLogOut();
+      return;
+    }
+    Alert.alert(title, message, [
+      { text: t('Cancel'), style: 'cancel' },
+      { text: t('Log Out'), style: 'destructive', onPress: onLogOut },
+    ]);
+  };
+
   return (
     <View style={styles.page}>
       <StatusBarCompat barStyle={appearance.dark?"light-content":"dark-content"} backgroundColor={appearance.dark?MAIN_DARK.background:"#FFFFFF"} />
@@ -108,7 +121,7 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
             <Text style={styles.rowLabel}>{t("Switch Account")}</Text>
             <Ionicons name="chevron-forward" size={16} color="#B8B4BD" />
           </Pressable>
-          <Pressable onPress={() => Alert.alert(t('Log out'), t('Are you sure you want to log out of Wantiss?'), [{ text: t('Cancel'), style: 'cancel' }, { text: t('Log Out'), style: 'destructive', onPress: onLogOut }])} style={styles.actionRow} accessibilityRole="button">
+          <Pressable testID="main-settings-logout" onPress={confirmLogOut} style={styles.actionRow} accessibilityRole="button" accessibilityLabel={t('Log Out')}>
             <Text style={styles.logoutLabel}>{t("Log Out")}</Text>
             <Ionicons name="chevron-forward" size={16} color="#B8B4BD" />
           </Pressable>
