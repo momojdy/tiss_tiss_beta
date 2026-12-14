@@ -30,3 +30,43 @@ test('signature renderer only accepts bounded move and line paths', () => {
   assert.equal(validSignature('<svg onload="x">'), false);
   assert.equal(validSignature('M1 1' + ' L2 2'.repeat(1300)), false);
 });
+
+test('the signature orientation requests restore portrait in order during a quick exit and reopen', async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const ts = require('typescript');
+  const file = path.join(__dirname, '../src/screens/Main/profilePreview/useSignatureOrientation.native.ts');
+  const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS },
+  }).outputText;
+  const calls = [];
+  let close;
+  let completeLandscape;
+  const modules = {
+    react: { useEffect(effect) { close = effect(); } },
+    'expo-screen-orientation': {
+      OrientationLock: { LANDSCAPE: 'landscape', PORTRAIT_UP: 'portrait' },
+      lockAsync(mode) {
+        calls.push(mode);
+        if (calls.length === 1) return new Promise(resolve => { completeLandscape = resolve; });
+        return Promise.resolve();
+      },
+    },
+  };
+  const exported = {};
+  new Function('exports', 'require', code)(exported, name => modules[name]);
+
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+  exported.useSignatureOrientation(false);
+  await flush();
+  assert.deepEqual(calls, []);
+  exported.useSignatureOrientation(true);
+  await flush();
+  close();
+  exported.useSignatureOrientation(true);
+  close();
+  assert.deepEqual(calls, ['landscape']);
+  completeLandscape();
+  await flush();
+  assert.deepEqual(calls, ['landscape', 'portrait', 'landscape', 'portrait']);
+});

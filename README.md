@@ -11,6 +11,12 @@ npx expo start
 
 Use the Expo QR code with Expo Go or run a platform-specific development build. For a web preview, use `npx expo start --web`.
 
+## Wantiss Member · landscape signatures and gender badges
+
+- On iOS and Android, opening Personal signature requests landscape to give the drawing pad more room. Saving or going back restores upright portrait. The pad and its controls also fit the available space when the device declines rotation.
+- The gender icon sits next to the name in member, contact and QR profiles. It keeps an accessibility label and follows the existing visibility choice.
+- The iPad configuration requests full-screen mode for rotation support. A new native build is required. Browser checks covered drawing and saving in a short landscape viewport. Automatic rotation and return to portrait still need device verification.
+
 ## Wantiss Member · Advanced Profile
 
 - The signature drawing pad stays in place while you draw. Undo, Clear and Save keep the same drawing and creator-mark behavior.

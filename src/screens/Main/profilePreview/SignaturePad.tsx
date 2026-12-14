@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Platform, View, type GestureResponderEvent, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 import { SIGNATURE_LIMIT } from '../../../shared/member/memberIdentity';
 import { SignatureDrawing } from '../../../shared/member/CreatorSignature';
-import { Pill, type Palette } from './profilePrimitives';
+import type { Palette } from './profilePrimitives';
 
 export function SignaturePad({ value, change, c, disabled }: {
   value: string; change: (path: string) => void; c: Palette; disabled: boolean;
@@ -11,6 +11,12 @@ export function SignaturePad({ value, change, c, disabled }: {
   const stroke = useRef('');
   const lastPoint = useRef('');
   const [active, setActive] = useState('');
+  const [canvasWidth, setCanvasWidth] = useState(0);
+
+  function fit(event: LayoutChangeEvent) {
+    const { width, height } = event.nativeEvent.layout;
+    setCanvasWidth(Math.min(width, height * 2.5));
+  }
 
   function point({ nativeEvent }: GestureResponderEvent) {
     const { width, height } = size.current;
@@ -49,7 +55,7 @@ export function SignaturePad({ value, change, c, disabled }: {
     size.current = event.nativeEvent.layout;
   }
 
-  return <>
+  return <View onLayout={fit} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
     <View
       testID="member-signature-pad"
       accessibilityLabel="Draw your creator signature"
@@ -61,7 +67,7 @@ export function SignaturePad({ value, change, c, disabled }: {
       onResponderRelease={finish}
       onResponderTerminate={finish}
       style={[
-        { width: '100%', aspectRatio: 2.5, borderWidth: 1, borderRadius: 10, borderColor: c.line, backgroundColor: c.surface },
+        { width: canvasWidth, aspectRatio: 2.5, borderWidth: 1, borderRadius: 10, borderColor: c.line, backgroundColor: c.surface },
         Platform.OS === 'web' ? { touchAction: 'none' } as ViewStyle : null,
       ]}
     >
@@ -69,9 +75,5 @@ export function SignaturePad({ value, change, c, disabled }: {
         <SignatureDrawing path={[value, active].filter(Boolean).join(' ')} color={c.ink} />
       </View>
     </View>
-    {!disabled && value ? <View style={{ flexDirection: 'row', gap: 8 }}>
-      <Pill c={c} label="Undo stroke" onPress={() => change(value.slice(0, Math.max(0, value.lastIndexOf(' M'))))} />
-      <Pill c={c} label="Clear drawing" onPress={() => change('')} />
-    </View> : null}
-  </>;
+  </View>;
 }

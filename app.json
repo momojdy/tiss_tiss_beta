@@ -15,7 +15,18 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
+      "requireFullScreen": true,
       "infoPlist": {
+        "UISupportedInterfaceOrientations": [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight"
+        ],
+        "UISupportedInterfaceOrientations~ipad": [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight"
+        ],
         "NSLocationWhenInUseUsageDescription": "Wantiss can suggest your shopping country when you use location, find nearby places and share live location during active Goodies deliveries."
       }
     },
@@ -43,6 +54,7 @@
       ["@sentry/react-native/expo", { "organization": "wantiss", "project": "wantiss-consumer" }],
       "expo-asset",
       ["expo-navigation-bar", { "enforceContrast": false, "style": "dark" }],
+      ["expo-screen-orientation", { "initialOrientation": "PORTRAIT_UP" }],
       [
         "@stripe/stripe-react-native",
         {

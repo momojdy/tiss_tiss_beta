@@ -8,6 +8,7 @@ import { GenderBadge } from '../../../shared/member/GenderBadge';
 import { formatBirthdayInput, initialGenderChoice, validBirthday, validSignature, type GenderChoice } from '../../../shared/member/memberIdentity';
 import { BirthdayWheel } from './BirthdayWheel';
 import { SignaturePad } from './SignaturePad';
+import { useSignatureOrientation } from './useSignatureOrientation';
 
 const genderChoices = [
   { key: 'male', label: 'Male' },
@@ -62,7 +63,7 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
   c: Palette; dark: boolean; field: keyof Identity; account: MemberAccount;
   lock: RefObject<boolean>; save: (field: keyof Identity, value: string, options?: MemberFieldOptions) => Promise<void>; back: () => void;
 }) {
-  const { bottom } = useSafeAreaInsets();
+  const { bottom, left, right } = useSafeAreaInsets();
   const { label, limit } = fields.find(option => option.key === field)!;
   const initial = account.identity?.[field] ?? '';
   const [draft, setDraft] = useState(field === 'signature' ? account.signatureInk ?? '' : field === 'gender' && initialGenderChoice(initial, account.genderChoice) !== 'other' ? '' : initial);
@@ -75,6 +76,7 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
   const birthday = field === 'birthday';
   const gender = field === 'gender';
   const signature = field === 'signature';
+  useSignatureOrientation(signature);
   const genderLabel = choice === 'male' ? 'Male' : choice === 'female' ? 'Female' : choice === 'other' ? draft.trim() : '';
 
   function change(value: string) {
@@ -118,16 +120,41 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
     back();
   }
 
+  const saveButton = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ busy: saving, disabled: saving }}
+      disabled={saving}
+      onPress={() => void submit()}
+      style={[s.primary, { backgroundColor: ACCENT, opacity: saving ? 0.65 : 1 }]}
+    >
+      <Text style={{ color: '#FFF', fontWeight: '600' }}>{saving ? 'Saving…' : 'Save'}</Text>
+    </Pressable>
+  );
+
+  if (signature) {
+    return <View style={[styles.page, { backgroundColor: c.bg, paddingLeft: left, paddingRight: right }]}>
+      <Header title={label} c={c} back={back} />
+      <View style={[styles.drawing, { paddingBottom: bottom + 10 }]} testID="member-signature-workspace">
+        <SignaturePad c={c} value={draft} change={change} disabled={saving} />
+        {error ? <Text accessibilityRole="alert" style={{ color: c.ink }}>{error}</Text> : null}
+        <View style={styles.signatureActions}>
+          {!!draft && !saving ? <>
+            <Pill c={c} label="Undo stroke" onPress={() => change(draft.slice(0, Math.max(0, draft.lastIndexOf(' M'))))} />
+            <Pill c={c} label="Clear drawing" onPress={() => change('')} />
+          </> : null}
+          <View style={styles.signatureSave}>{saveButton}</View>
+        </View>
+      </View>
+    </View>;
+  }
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={[styles.page, { backgroundColor: c.bg }]}
     >
       <Header title={label} c={c} back={back} />
-      {signature ? <View style={styles.drawing} testID="member-signature-workspace">
-        <Text style={{ color: c.muted }}>Draw a creator mark you can add to individual creations.</Text>
-        <SignaturePad c={c} value={draft} change={change} disabled={saving} />
-      </View> : null}
       <ScrollView
         nestedScrollEnabled={birthday}
         keyboardShouldPersistTaps="handled"
@@ -152,7 +179,7 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
               disabled={saving || !genderLabel} trackColor={{ true: ACCENT, false: c.line }} />
           </View>
           {!!choice && !saving ? <Pill c={c} label="Clear gender" onPress={() => { setChoice(null); setShowGender(false); change(''); }} /> : null}
-        </> : signature ? null : <>
+        </> : <>
           <TextInput
             autoFocus={!birthday}
             accessibilityLabel={label}
@@ -179,15 +206,7 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
           </> : null}
         </>}
         {error ? <Text accessibilityRole="alert" style={{ color: c.ink }}>{error}</Text> : null}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ busy: saving, disabled: saving }}
-          disabled={saving}
-          onPress={() => void submit()}
-          style={[s.primary, { backgroundColor: ACCENT, opacity: saving ? 0.65 : 1 }]}
-        >
-          <Text style={{ color: '#FFF', fontWeight: '600' }}>{saving ? 'Saving…' : 'Save'}</Text>
-        </Pressable>
+        {saveButton}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -199,7 +218,9 @@ const styles = StyleSheet.create({
   photoButton: { alignItems: 'center', gap: 10 },
   loadState: { alignItems: 'center', gap: 8, padding: 12 },
   field: { padding: 14, gap: 12 },
-  drawing: { paddingHorizontal: 14, paddingTop: 14, gap: 12 },
+  drawing: { flex: 1, paddingHorizontal: 14, paddingTop: 8, gap: 8 },
+  signatureActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 8 },
+  signatureSave: { minWidth: 88 },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   setting: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   multiline: { minHeight: 104, textAlignVertical: 'top' },

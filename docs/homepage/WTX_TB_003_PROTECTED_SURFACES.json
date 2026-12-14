@@ -3101,6 +3101,25 @@
       }
     ]
   },
+  "memberSignatureLandscape": {
+    "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+      "before": "7922e15160234018047b9f36659879eb4d492e50",
+      "after": "dcfcdf9f0264fbf90d3b0090fde9454a4532d543",
+      "reverseEdits": [
+        [15121,49,""]
+      ]
+    },
+    "src/screens/Main/profilePreview/ProfilePages.tsx": {
+      "before": "bee2cf8db18321696a3881580b24edfaa013ad66",
+      "after": "af2928c36f1bebc619ecb77a6f914a49886e48de",
+      "reverseEdits": [
+        [6316,13,""],
+        [14311,34,""],
+        [14362,6,""],
+        [14444,103,""]
+      ]
+    }
+  },
   "memberAdvancedProfile": {
     "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
       "before": "7229c5c13a1f230770a1778e11f0be51e7e20ac5",
