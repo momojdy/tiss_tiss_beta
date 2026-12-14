@@ -3,37 +3,46 @@ import { ActivityIndicator, AppState, Image, Pressable, ScrollView, StyleSheet, 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMainAppearance } from '../../../shared/appearance/useAppearance';
 import { palette, Pill, type Palette } from './profilePrimitives';
+import { GoodiesWishlist } from './GoodiesWishlist';
+import { useWantissLanguage } from '../../../lib/wantissLanguage';
 import {
   PROFILE_WISH_PAGE_SIZE, readGiftAudience, readProfileGifts, readProfileWishlist,
   setGiftAudience, setProfileGiftShared, setProfileWishShared, type GiftDirection,
 } from './profileWishes';
 
-export function ProfileWishesScreen({ person, name, owner, pane, direction, onDirection, onWishlist }: {
-  person: string; name: string; owner: boolean; pane: 'activity' | 'wishlist';
+export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direction, onDirection, onWishlist }: {
+  person: string; viewerId: string; name: string; owner: boolean; pane: 'activity' | 'wishlist';
   direction: GiftDirection; onDirection: (direction: GiftDirection) => void;
-  onWishlist: () => void;
+  onWishlist?: () => void;
 }) {
   const { dark } = useMainAppearance();
   const c = palette(dark);
   const { bottom } = useSafeAreaInsets();
+  const { t } = useWantissLanguage();
 
-  return <ScrollView testID="profile-wishes-page" style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={[styles.content, { paddingBottom: bottom + 20 }]}>
+  return <ScrollView keyboardShouldPersistTaps="handled" testID="profile-wishes-page" style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={[styles.content, { paddingBottom: bottom + 20 }]}>
     {pane === 'wishlist' ? <>
-      <Text style={[styles.title, { color: c.ink }]}>{owner ? 'My wishlist' : name + '’s wishlist'}</Text>
+      <Text style={[styles.title, { color: c.ink }]}>{owner ? t('My wishlist') : t('{name}’s wishlist').replace('{name}', () => name)}</Text>
       {owner ? <Text style={{ color: c.muted }}>Choose which saved products to show on your wishlist.</Text> : null}
       <WishlistItems key={person} person={person} owner={owner} c={c} />
+      {viewerId ? <>
+        <Text style={[styles.title, { color: c.ink }]}>{t('Goodies wishes')}</Text>
+        <GoodiesWishlist key={person + ':' + viewerId} personId={person} viewerId={viewerId} />
+      </> : null}
     </> : <>
-      <Pill c={c} label="My wishlist" onPress={onWishlist} />
+      {onWishlist ? <Pill c={c} label={t('My wishlist')} onPress={onWishlist} /> : null}
       <GiftAudience person={person} c={c} />
     </>}
     {pane === 'activity' || !owner ? <>
-      <Text style={[styles.title, { color: c.ink }]}>{owner ? 'Gift activity' : 'Shared gifts'}</Text>
+      <Text style={[styles.title, { color: c.ink }]}>{t(owner ? 'Gift activity' : 'Shared gifts')}</Text>
       <View style={styles.tabs} accessibilityRole="tablist">
         {(['received', 'granted'] as const).map(kind => <Pressable key={kind} accessibilityRole="tab" aria-selected={direction === kind}
           onPress={() => onDirection(kind)} style={[styles.tab, { backgroundColor: direction === kind ? c.pink : c.surface }]}>
-          <Text style={{ color: c.ink }}>{kind === 'received' ? 'Received' : 'Granted'}</Text>
+          <Text style={{ color: c.ink }}>{t(kind === 'received' ? 'Received' : 'Granted')}</Text>
         </Pressable>)}
       </View>
+      {owner && viewerId ? <GoodiesWishlist key={viewerId + ':' + direction} personId={person} viewerId={viewerId}
+        direction={direction === 'received' ? 'Received' : 'Granted'} /> : null}
       <GiftItems key={person + ':' + direction} person={person} direction={direction} owner={owner} c={c} />
     </> : null}
   </ScrollView>;

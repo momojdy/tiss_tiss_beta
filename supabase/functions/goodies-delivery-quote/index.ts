@@ -195,19 +195,37 @@ serveWithSentry('goodies-delivery-quote', async (req: Request) => {
     if (authError || !auth.user) return reply({ error: "Your session has expired. Please sign in again." }, 401);
 
     const body = await req.json();
-    const address: AddressInput | null = body.address && typeof body.address === "object" ? body.address : null;
+    const giftRequested = !!body && Object.prototype.hasOwnProperty.call(body, "wish_item_id");
+    const wishItemId = typeof body.wish_item_id === "string" &&
+      /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(body.wish_item_id) ? body.wish_item_id : null;
+    if (giftRequested && !wishItemId) return reply({ error: "Choose a valid wishlist item." }, 400);
+
+    const service: any = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    let gift: { address: AddressInput; store_id: string } | null = null;
+    if (wishItemId) {
+      const access = await authClient.rpc("get_my_goodies_access_status").maybeSingle();
+      if (access.error || access.data?.status !== "active") {
+        return reply({ error: "Goodies access is required." }, 403);
+      }
+      const { data, error } = await service.rpc("wantiss_prepare_goodies_wish_delivery", {
+        p_buyer: auth.user.id, p_wish: wishItemId,
+      }).maybeSingle();
+      if (error || !data) return reply({ error: "This wish is unavailable for delivery." }, 404);
+      gift = data;
+    }
+    const address: AddressInput | null = gift?.address ??
+      (body.address && typeof body.address === "object" ? body.address : null);
     if (!address || typeof address.t !== "string" || !address.t.trim()) {
       return reply({ error: "A complete delivery address is required." }, 400);
     }
-    const distanceOnly = body.distance_only === true;
-    const rawIds = Array.isArray(body.store_ids) ? body.store_ids : [body.store_id];
-    const storeIds = [...new Set(rawIds.map((value: unknown) => String(value || "").trim()).filter(Boolean))];
+    const distanceOnly = !gift && body.distance_only === true;
+    const rawIds = gift ? [gift.store_id] : Array.isArray(body.store_ids) ? body.store_ids : [body.store_id];
+    const storeIds = [...new Set<string>(rawIds.map((value: unknown) => String(value || "").trim()).filter(Boolean))];
     const limit = 8;
     if (!storeIds.length || storeIds.length > limit) {
       return reply({ error: `Choose between one and ${limit} stores.` }, 400);
     }
 
-    const service: any = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const {data: eligibleStores, error: admissionError} = await service.rpc("goodies_delivery_eligible_stores", {p_store_ids: storeIds});
     if (admissionError) throw admissionError;
     if (!Array.isArray(eligibleStores) || eligibleStores.length !== storeIds.length) {
@@ -225,7 +243,7 @@ serveWithSentry('goodies-delivery-quote', async (req: Request) => {
     const suppliedPoint = validPoint(address.latitude, address.longitude)
       ? {lat: Number(address.latitude), lon: Number(address.longitude)} : null;
     if (suppliedPoint && distanceBetweenMeters(verifiedAddress, suppliedPoint) > 2000) {
-      return reply({
+      return reply(gift ? { error: "Gift delivery is unavailable for this wish." } : {
         error: "The delivery pin does not match this address. Update the street and city or choose a corrected pin.",
       }, 422);
     }
@@ -263,12 +281,14 @@ serveWithSentry('goodies-delivery-quote', async (req: Request) => {
         ({ store_id, distance_m, distance_km, outside_delivery_area, error })),
     });
     const routeFailure = routeResults.find(route => route.error);
-    if (routeFailure) return reply({ error: routeFailure.error, store_id: routeFailure.store_id }, 422);
+    if (routeFailure) return reply(gift ? { error: "Gift delivery is unavailable for this wish." }
+      : { error: routeFailure.error, store_id: routeFailure.store_id }, 422);
     const routes = (routeResults as unknown as Array<{
       store_id: string; distance_m: number; distance_km: number; base_fee: number;
       outside_delivery_area: boolean; origin: Point; destination: Point; geometry: unknown; error: null;
     }>).sort((a, b) => storeIds.indexOf(a.store_id) - storeIds.indexOf(b.store_id));
     const outside = routes.find(route => route.outside_delivery_area);
+    if (outside && gift) return reply({ error: "Gift delivery is unavailable for this wish." }, 422);
     if (outside) return reply({
       error: "This address is outside a participating store's delivery area.",
       outside_delivery_area: true, store_id: outside.store_id, distance_km: outside.distance_km,
@@ -302,6 +322,13 @@ serveWithSentry('goodies-delivery-quote', async (req: Request) => {
     const { data: quotes, error: quoteError } = await service.from("goodies_delivery_quotes")
       .insert(inserts).select("id,store_id,fee,expires_at");
     if (quoteError) throw quoteError;
+    if (gift) {
+      const { data, error } = await service.rpc("wantiss_issue_goodies_wish_quote", {
+        p_buyer: auth.user.id, p_wish: wishItemId, p_delivery_quote: quotes[0].id,
+      }).maybeSingle();
+      if (error || !data) return reply({ error: "This wish changed. Request a new gift quote." }, 409);
+      return reply(data);
+    }
     return reply({
       quote_id: quotes.length === 1 ? quotes[0].id : undefined,
       fee: quotes.length === 1 ? deliveryTotal : undefined,
@@ -315,7 +342,7 @@ serveWithSentry('goodies-delivery-quote', async (req: Request) => {
       delivery_fee: deliveryTotal, surcharge_enabled: surchargeEnabled, expires_in_seconds: 300,
     });
   } catch (error) {
-    console.error("goodies-delivery-quote:", error);
+    console.error("goodies-delivery-quote: calculation failed");
     return reply({ error: "Could not calculate delivery. Check the address and try again." }, 400);
   }
 });

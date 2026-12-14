@@ -6,20 +6,22 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {GenderBadge} from '../../../shared/member/GenderBadge';
 import {CreatorSignature} from '../../../shared/member/CreatorSignature';
 import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
-import {Avatar,Empty,Glyph,IconButton,Pill,photos,s,ACCENT,type Palette} from './profilePrimitives';
+import {Avatar,Empty,Glyph,IconButton,Pill,Row,photos,s,ACCENT,type Palette} from './profilePrimitives';
 import {RECORDS,TABS,filterPosts,toggleSelection,type Identity,type Privacy,type Post,type Tab,type Route,type RecordKey,type MemberConnectionKind} from './profilePreviewModel';
 import {WishRecognitionIcons} from '../home/discovery/PreviewWishlistScreen';
 import type {MemberAccount} from './useMemberAccount';
 import {BodyFigure,useProfilePreview} from './ProfilePreviewContext';
+import {readWishRecognition,type WishRecognitionCounts} from './wishRecognition';
+import {useWantissLanguage} from '../../../lib/wantissLanguage';
 type Common={c:Palette;dark:boolean;identity:Identity;go:(r:Route)=>void;back:()=>void};
 /** Tiny translucent gift bubbles anchored to the avatar, with a slow opposing vertical drift. */
-function FloatingGiftAvatar({c,recognition,go,reduce,active,avatarUrl,onPhotoPress}:{avatarUrl?:string|null;onPhotoPress?:()=>void;c:Palette;recognition:{received:number;granted:number};go:(r:Route)=>void;reduce:boolean;active:boolean}){
+function FloatingGiftAvatar({c,recognition,go,reduce,active,avatarUrl,onPhotoPress}:{avatarUrl?:string|null;onPhotoPress?:()=>void;c:Palette;recognition:WishRecognitionCounts|null;go:(r:Route)=>void;reduce:boolean;active:boolean}){
  const drift=useRef(new Animated.Value(0)).current;
  useEffect(()=>{drift.setValue(0);if(reduce||!active)return;const timing=(toValue:number)=>Animated.timing(drift,{toValue,duration:1700,easing:Easing.inOut(Easing.sin),useNativeDriver:true,isInteraction:false});const loop=Animated.loop(Animated.sequence([timing(1),timing(0)]));loop.start();return()=>{loop.stop();drift.setValue(0);};},[drift,reduce,active]);
  const openGift=(kind?:'received'|'granted')=>go({id:'wish-recognition',page:'utility',title:'Gift activity',giftDirection:kind==='received'?'Received':'Granted'});
  return <View testID="profile-avatar-gift-bubbles" style={{width:88,height:72,position:'relative',overflow:'visible'}}>{onPhotoPress?<Pressable testID="member-profile-photo" accessibilityRole="button" accessibilityLabel="Profile photo options" onPress={onPhotoPress}><Avatar key={avatarUrl??''} c={c} size={72} uri={avatarUrl}/></Pressable>:<Avatar key={avatarUrl??''} c={c} size={72} uri={avatarUrl}/>}
- <Animated.View testID="profile-gift-bubble-received" style={{position:'absolute',left:42,top:-12,zIndex:2,transform:[{translateY:drift.interpolate({inputRange:[0,1],outputRange:[0,-3]})}]}}><WishRecognitionIcons {...recognition} bubble showGranted={false} onExplain={openGift}/></Animated.View>
- <Animated.View testID="profile-gift-bubble-granted" style={{position:'absolute',left:58,top:24,zIndex:3,transform:[{translateY:drift.interpolate({inputRange:[0,1],outputRange:[-2,2]})}]}}><WishRecognitionIcons {...recognition} bubble showReceived={false} onExplain={openGift}/></Animated.View>
+ {recognition?.received!=null&&<Animated.View testID="profile-gift-bubble-received" style={{position:'absolute',left:42,top:-12,zIndex:2,transform:[{translateY:drift.interpolate({inputRange:[0,1],outputRange:[0,-3]})}]}}><WishRecognitionIcons received={recognition.received} granted={0} bubble showGranted={false} onExplain={openGift}/></Animated.View>}
+ {recognition?.granted!=null&&<Animated.View testID="profile-gift-bubble-granted" style={{position:'absolute',left:58,top:24,zIndex:3,transform:[{translateY:drift.interpolate({inputRange:[0,1],outputRange:[-2,2]})}]}}><WishRecognitionIcons received={0} granted={recognition.granted} bubble showReceived={false} onExplain={openGift}/></Animated.View>}
  </View>;
 }
 /** Decorative, unearned achievement previews; no new achievement state or tier claims. */
@@ -33,9 +35,18 @@ function JourneyMedallion({name,dark,c}:{name:string;dark:boolean;c:Palette}){
   </Svg><Glyph name={name} color={dark?c.ink:'#716B78'} size={13}/>
  </View>;
 }
-export function PrivatePage({c,dark,identity,mask,setMask,values,go,back,reduce,active,liveAccount,account,retryAccount,onPhotoPress}:Common&{onPhotoPress?:()=>void;liveAccount:boolean;account?:MemberAccount;retryAccount:()=>void;mask:boolean;setMask:(v:boolean)=>void;values:Partial<Record<RecordKey,string>>;reduce:boolean;active:boolean}){
+export function PrivatePage({c,dark,identity,mask,setMask,values,go,back,reduce,active,liveAccount,account,retryAccount,onPhotoPress,owner}:Common&{onPhotoPress?:()=>void;liveAccount:boolean;owner?:string;account?:MemberAccount;retryAccount:()=>void;mask:boolean;setMask:(v:boolean)=>void;values:Partial<Record<RecordKey,string>>;reduce:boolean;active:boolean}){
  const insets=useSafeAreaInsets();const [collapsed,setCollapsed]=useState(false);const {avatar,recognition}=useProfilePreview();const glass={backgroundColor:dark?'rgba(45,37,51,0.62)':'rgba(255,255,255,0.48)',borderColor:dark?'rgba(255,255,255,0.09)':'rgba(255,255,255,0.76)',borderWidth:0.7};
  const open=(id:string,title:string)=>go({id,page:'utility',title});
+ const {t}=useWantissLanguage();
+ const [liveRecognition,setLiveRecognition]=useState<{owner:string;counts:WishRecognitionCounts|null}>();
+ useEffect(()=>{
+  if(!liveAccount||!owner||!active)return;
+  let current=true;
+  void readWishRecognition(owner).then(counts=>{if(current)setLiveRecognition({owner,counts});}).catch(()=>{});
+  return()=>{current=false;};
+ },[active,liveAccount,owner]);
+ const privateRecognition=liveAccount?(liveRecognition?.owner===owner?liveRecognition?.counts??null:null):recognition;
  const name=identity.nickname;
  const wantissId=liveAccount?(account?.wantissNumber?'Wantiss ID · '+account.wantissNumber:'My Wantiss QR'):'Wantiss ID';
  const counts: [string|number,string,MemberConnectionKind][]=[
@@ -46,7 +57,7 @@ export function PrivatePage({c,dark,identity,mask,setMask,values,go,back,reduce,
 
  return <View style={{flex:1,backgroundColor:c.bg}}><LinearGradient pointerEvents="none" colors={dark?[MAIN_DARK.pink,MAIN_DARK.raised,MAIN_DARK.background]:['#F4D5E7','#F9E8D8','#EDE3EF']} locations={[0,.32,1]} style={StyleSheet.absoluteFill}/><ScrollView testID="profile-private-scroll" showsVerticalScrollIndicator={false} onScroll={e=>setCollapsed(e.nativeEvent.contentOffset.y>135)} scrollEventThrottle={32} contentContainerStyle={{paddingBottom:insets.bottom+24}}>
  <View style={{paddingTop:insets.top+43,paddingHorizontal:10,paddingBottom:8}}>
- <View style={{flexDirection:'row',alignItems:'center',gap:7,paddingTop:20,paddingBottom:8}}><FloatingGiftAvatar c={c} recognition={recognition} go={go} reduce={reduce} active={active&&!collapsed} avatarUrl={account?.avatarUrl} onPhotoPress={onPhotoPress}/><View style={{flex:1}}><View style={{flexDirection:'row',alignItems:'center',gap:5}}><Text style={{fontSize:18,fontWeight:'600',color:c.ink,flexShrink:1}} numberOfLines={1}>{name}</Text><GenderBadge label={account?.identity?.gender} choice={account?.genderChoice} color={c.accent}/></View><Pressable accessibilityRole="button" accessibilityLabel={wantissId} onPress={()=>open('qr','My Wantiss QR')} style={s.inline}><Text style={{color:c.muted,fontSize:10}}>{wantissId}</Text><Glyph name="qr" color={c.muted} size={13}/></Pressable><View style={[s.inline,{gap:13,marginTop:7}]}>{counts.map(([n,t,connection])=><Pressable key={t} accessibilityRole="button" accessibilityLabel={t + ": " + n} onPress={()=>go({id:'connections',page:'connections',connection})}><Text style={{fontSize:15,color:c.ink,fontWeight:'600'}}>{n}</Text><Text style={{fontSize:10,color:c.muted}}>{t}</Text></Pressable>)}</View></View><Pill c={c} label="Edit profile" onPress={()=>go({id:'edit',page:'edit'})}/></View>
+ <View style={{flexDirection:'row',alignItems:'center',gap:7,paddingTop:20,paddingBottom:8}}><FloatingGiftAvatar c={c} recognition={privateRecognition} go={go} reduce={reduce} active={active&&!collapsed} avatarUrl={account?.avatarUrl} onPhotoPress={onPhotoPress}/><View style={{flex:1}}><View style={{flexDirection:'row',alignItems:'center',gap:5}}><Text style={{fontSize:18,fontWeight:'600',color:c.ink,flexShrink:1}} numberOfLines={1}>{name}</Text><GenderBadge label={account?.identity?.gender} choice={account?.genderChoice} color={c.accent}/></View><Pressable accessibilityRole="button" accessibilityLabel={wantissId} onPress={()=>open('qr','My Wantiss QR')} style={s.inline}><Text style={{color:c.muted,fontSize:10}}>{wantissId}</Text><Glyph name="qr" color={c.muted} size={13}/></Pressable><View style={[s.inline,{gap:13,marginTop:7}]}>{counts.map(([n,t,connection])=><Pressable key={t} accessibilityRole="button" accessibilityLabel={t + ": " + n} onPress={()=>go({id:'connections',page:'connections',connection})}><Text style={{fontSize:15,color:c.ink,fontWeight:'600'}}>{n}</Text><Text style={{fontSize:10,color:c.muted}}>{t}</Text></Pressable>)}</View></View><Pill c={c} label="Edit profile" onPress={()=>go({id:'edit',page:'edit'})}/></View>
   {account?.unavailable?<Pressable accessibilityRole="button" onPress={retryAccount} style={{alignSelf:'flex-start',paddingVertical:6}}><Text style={{color:c.accent,fontSize:12}}>Retry member details</Text></Pressable>:null}
   <Pressable testID="profile-membership-card" accessibilityRole="button" accessibilityLabel="Membership, growth 469 out of 1000, benefits" onPress={()=>open('membership','Membership center')} style={[s.panel,glass,{paddingHorizontal:11,paddingVertical:10,overflow:'hidden',flexDirection:'row',alignItems:'center',gap:10}]}>
    <LinearGradient pointerEvents="none" colors={dark?['rgba(202,151,189,0.06)','rgba(255,255,255,0.01)']:['rgba(255,255,255,0.18)','rgba(255,255,255,0.02)']} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFill}/>
@@ -73,6 +84,7 @@ export function PrivatePage({c,dark,identity,mask,setMask,values,go,back,reduce,
   </View>
  </View>
  <View style={[s.panel,glass,{marginHorizontal:10,paddingVertical:0}]}><View style={[s.inline,{height:40}]}><Text style={[s.section,{color:c.ink,flex:1}]}>My records</Text><IconButton name={mask?'hide':'eye'} label={mask?'Show personal records':'Hide personal records'} onPress={()=>setMask(!mask)} c={c} size={18}/></View></View>
+ {liveAccount?<View style={[s.panel,glass,{marginHorizontal:10,marginTop:7}]}><Row c={c} label={t('Wishlist')} onPress={()=>open('goodies-wishlist','Wishlist')}/></View>:null}
  <Pressable testID="profile-body-avatar-entry" accessibilityRole="button" onPress={()=>go({id:'body-avatar',page:'bodyAvatar'})} style={[s.panel,glass,{marginHorizontal:10,marginTop:7}]}><View style={s.inline}><Glyph name="users" color={c.muted} size={16}/><Text style={{color:c.ink,fontSize:13,flex:1,fontWeight:'500'}}>My avatar</Text><Glyph name="next" color={c.muted} size={14}/></View><View style={[s.inline,{marginTop:6}]}><BodyFigure avatar={avatar??undefined} width={52} height={90}/><View style={{flex:1}}><Text style={{fontSize:13,color:c.ink,fontWeight:'500'}}>Your head-to-toe avatar</Text><Text style={{fontSize:11,color:c.muted,marginTop:3}}>{avatar?'Ready to try on products':'Create a body avatar for product previews'}</Text></View><Text style={{color:c.accent,fontSize:12}}>{avatar?'Edit':'Create'} ›</Text></View></Pressable>
  {RECORDS.map(([key,title,description,value,action,icon])=><Pressable key={key} accessibilityRole="button" accessibilityLabel={title} onPress={()=>go({id:'record-'+key,page:'record',record:key,title})} style={[s.panel,glass,{marginHorizontal:10,marginTop:7}]}><View style={s.inline}><Glyph name={icon} color={c.muted} size={16}/><Text style={{color:c.ink,fontSize:13,flex:1,fontWeight:'500'}}>{title}</Text><Glyph name="next" color={c.muted} size={14}/></View><View style={[s.inline,{marginTop:8,minHeight:35}]}>{key==='wardrobe'?<View style={{flexDirection:'row',gap:3}}>{[0,1,9].map(i=><Image key={i} source={photos[i]} style={{width:36,height:45,borderRadius:4}}/>)}</View>:null}<View style={{flex:1}}><Text style={{fontSize:13,fontWeight:'500',color:c.ink}}>{description}</Text>{(values[key]??value)?<Text style={{fontSize:12,color:c.muted,marginTop:4}}>{mask?'••••••':values[key]??value}</Text>:null}</View><Text style={{fontSize:12,color:c.accent}}>{action} ›</Text></View></Pressable>)}
  </ScrollView>

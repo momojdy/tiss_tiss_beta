@@ -3428,6 +3428,54 @@
       ]
     }
   },
+  "goodiesWishProfile": {
+    "src/screens/Main/profilePreview/ProfilePages.tsx": {
+      "before": "af2928c36f1bebc619ecb77a6f914a49886e48de",
+      "after": "a0d17e336b54b1eab1ac31a46d5253f6b3b3ccee",
+      "reverseEdits": [
+        [
+          595,
+          105,
+          "import {Avatar,Empty,Glyph,IconButton,Pill,photos,s,ACCENT,type Palette} from './profilePrimitives';\n"
+        ],
+        [
+          1081,
+          147,
+          ""
+        ],
+        [
+          1415,
+          232,
+          "function FloatingGiftAvatar({c,recognition,go,reduce,active,avatarUrl,onPhotoPress}:{avatarUrl?:string|null;onPhotoPress?:()=>void;c:Palette;recognition:{received:number;granted:number};go:(r:Route)=>void;reduce:boolean;active:boolean}){\n"
+        ],
+        [
+          2628,
+          705,
+          " <Animated.View testID=\"profile-gift-bubble-received\" style={{position:'absolute',left:42,top:-12,zIndex:2,transform:[{translateY:drift.interpolate({inputRange:[0,1],outputRange:[0,-3]})}]}}><WishRecognitionIcons {...recognition} bubble showGranted={false} onExplain={openGift}/></Animated.View>\n <Animated.View testID=\"profile-gift-bubble-granted\" style={{position:'absolute',left:58,top:24,zIndex:3,transform:[{translateY:drift.interpolate({inputRange:[0,1],outputRange:[-2,2]})}]}}><WishRecognitionIcons {...recognition} bubble showReceived={false} onExplain={openGift}/></Animated.View>\n"
+        ],
+        [
+          4498,
+          363,
+          "export function PrivatePage({c,dark,identity,mask,setMask,values,go,back,reduce,active,liveAccount,account,retryAccount,onPhotoPress}:Common&{onPhotoPress?:()=>void;liveAccount:boolean;account?:MemberAccount;retryAccount:()=>void;mask:boolean;setMask:(v:boolean)=>void;values:Partial<Record<RecordKey,string>>;reduce:boolean;active:boolean}){\n"
+        ],
+        [
+          5224,
+          512,
+          ""
+        ],
+        [
+          6711,
+          1252,
+          " <View style={{flexDirection:'row',alignItems:'center',gap:7,paddingTop:20,paddingBottom:8}}><FloatingGiftAvatar c={c} recognition={recognition} go={go} reduce={reduce} active={active&&!collapsed} avatarUrl={account?.avatarUrl} onPhotoPress={onPhotoPress}/><View style={{flex:1}}><View style={{flexDirection:'row',alignItems:'center',gap:5}}><Text style={{fontSize:18,fontWeight:'600',color:c.ink,flexShrink:1}} numberOfLines={1}>{name}</Text><GenderBadge label={account?.identity?.gender} choice={account?.genderChoice} color={c.accent}/></View><Pressable accessibilityRole=\"button\" accessibilityLabel={wantissId} onPress={()=>open('qr','My Wantiss QR')} style={s.inline}><Text style={{color:c.muted,fontSize:10}}>{wantissId}</Text><Glyph name=\"qr\" color={c.muted} size={13}/></Pressable><View style={[s.inline,{gap:13,marginTop:7}]}>{counts.map(([n,t,connection])=><Pressable key={t} accessibilityRole=\"button\" accessibilityLabel={t + \": \" + n} onPress={()=>go({id:'connections',page:'connections',connection})}><Text style={{fontSize:15,color:c.ink,fontWeight:'600'}}>{n}</Text><Text style={{fontSize:10,color:c.muted}}>{t}</Text></Pressable>)}</View></View><Pill c={c} label=\"Edit profile\" onPress={()=>go({id:'edit',page:'edit'})}/></View>\n"
+        ],
+        [
+          12769,
+          176,
+          ""
+        ]
+      ]
+    }
+  },
   "consumerCopyCleanup": {
     "src/lib/HomeFeatureShortcutNotice.tsx": {
       "before": "b17e37cec5414abd7ea682b184f3648a98828f41",

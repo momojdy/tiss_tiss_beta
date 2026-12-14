@@ -17,6 +17,9 @@ import AccountSecurityScreen from '../mainAccountSecurityScreen';
 import {MemberPhotoSheet} from './MemberPhotoSheet';
 import QRIdentityScreen from '../mainQRIdentityScreen';
 import ProfilePrivacyScreen from '../mainProfilePrivacyScreen';
+import {ProfileWishesScreen} from './ProfileWishesScreen';
+import type {GiftDirection} from './profileWishes';
+import {useWantissLanguage} from '../../../lib/wantissLanguage';
 
 type MemberQrNavigation=Pick<React.ComponentProps<typeof QRIdentityScreen>,
  'onOpenBuyer'|'onOpenShop'|'onOpenWallet'|'onOpenHelpPay'>;
@@ -34,6 +37,8 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  memberUserId?:string;memberQrNavigation?:MemberQrNavigation;
 }){
  const {account,retry,updatePhoto,saveIdentityField}=useMemberAccount(initialMembership?undefined:memberUserId);
+ const {t}=useWantissLanguage();
+ const [giftDirection,setGiftDirection]=useState<GiftDirection>('received');
  const {dark}=useMainAppearance();const {avatar,saveAvatar,wishModel}=useProfilePreview();const c=palette(dark);const insets=useSafeAreaInsets();
  const [stack,setStack]=useState<Route[]>([initialMembership?MEMBERSHIP_ROUTE:ROOT]);const [prefs,setPrefs]=useState<Privacy>(PRIVACY);const [mask,setMask]=useState(false);const [values,setValues]=useState<Partial<Record<RecordKey,string>>>({});const [posts,setPosts]=useState<Post[]>(POSTS);const [tab,setTab]=useState<Tab>('Works');const [privateOnly,setPrivateOnly]=useState(false);const [batch,setBatch]=useState(false);const [selected,setSelected]=useState<string[]>([]);const [media,setMedia]=useState<string[]>([]);const [sheet,setSheet]=useState<'manage'|'share'|'delete'|'wardrobe'|'photo'|null>(null);const [menu,setMenu]=useState<ChatQuickMenuPage|null>(null);const [reduce,setReduce]=useState(false);const nextId=useRef(0);const photoLock=useRef(false);const editLock=useRef(false);
  useEffect(()=>{let active=true;void AccessibilityInfo.isReduceMotionEnabled().then(v=>{if(active)setReduce(v)});const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReduce);return()=>{active=false;sub.remove();};},[]);
@@ -48,7 +53,11 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const sizeBack=useRef<(()=>boolean)|null>(null);
  const registerSizeBack=React.useCallback((handler:()=>boolean)=>{sizeBack.current=handler;return()=>{if(sizeBack.current===handler)sizeBack.current=null;};},[]);
  const current=stack[stack.length-1];
- const go=(route:Route)=>{if(route.page==='record'&&route.record==='wardrobe'){setSheet('wardrobe');return;}setStack(prev=>pushRoute(prev,route));};
+ const go=(route:Route)=>{
+  if(route.page==='record'&&route.record==='wardrobe'){setSheet('wardrobe');return;}
+  if(route.id==='wish-recognition')setGiftDirection(route.giftDirection==='Granted'?'granted':'received');
+  setStack(prev=>pushRoute(prev,route));
+ };
  const back=()=>{if(current.page==='editField'&&editLock.current)return;if(menu){setMenu(null);return;}if(sheet){if(sheet!=='photo'||!photoLock.current)setSheet(null);return;}if(current.id==='wish-recognition'&&giftBack.current?.())return;if(current.id==='membership'&&membershipBack.current?.())return;if(current.page==='record'&&current.record==='sizes'&&sizeBack.current?.())return;if((current.page==='connectionPerson'||current.id==='advanced-profile')&&connectionBack.current?.())return;if(stack.length===1){onClose();return;}if(current.page==='media')setMedia([]);setStack(prev=>popRoute(prev));};
  const publish=(caption:string,priv:boolean,signature?:string)=>{if(!media.length)return;const photo=MEDIA.find(m=>m.id===media[0])?.photo??0;setPosts(p=>[{id:'work-'+(++nextId.current),photo,title:caption.trim()||'My new work',private:priv,signature,liked:false,saved:false,reacted:false},...p]);setMedia([]);setTab('Works');setPrivateOnly(false);setStack(p=>p.filter(r=>r.page!=='media'&&r.page!=='compose'&&r.page!=='creator'));};
  const identity=memberUserId?{
@@ -58,7 +67,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const openPhoto=memberUserId&&account?.identity?()=>setSheet('photo'):undefined;
  const render=(r:Route)=>{
  switch(r.page){
- case 'private':return <PrivatePage c={c} dark={dark} identity={identity} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu} liveAccount={!!memberUserId} account={account} retryAccount={retry} onPhotoPress={openPhoto}/>;
+ case 'private':return <PrivatePage c={c} dark={dark} identity={identity} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu} liveAccount={!!memberUserId} owner={memberUserId} account={account} retryAccount={retry} onPhotoPress={openPhoto}/>;
  case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={posts} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} reduce={reduce} active={r===current}/>;
  case 'privacy':return <PrivacyPage c={c} prefs={prefs} setPrefs={setPrefs} back={back} more={()=>go({id:'more-privacy',page:'utility',title:'More privacy settings'})}/>;
  case 'media':return <MediaPage back={back} selected={media} setSelected={setMedia} onNext={()=>go({id:'compose',page:'compose'})}/>;
@@ -90,6 +99,12 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  if(memberUserId&&r.id==='more-privacy')return <ProfilePrivacyScreen onBack={back}/>;
  if(r.id==='membership')return <MembershipPreview c={c} dark={dark} active={r===current&&!sheet&&!menu} reduce={reduce} back={back} registerBack={registerMembershipBack} membershipVisibility={prefs.membership} setMembershipVisibility={value=>setPrefs(prev=>({...prev,membership:value}))}/>;
  if(r.id==='wardrobe-media')return <WardrobeMediaPreview c={c} mode={wardrobeMode} back={back} save={count=>{setValues(prev=>({...prev,wardrobe:count+' photo'+(count===1?'':'s')}));back();}} edit={()=>setStack(prev=>pushRoute(prev,{id:'record-wardrobe',page:'record',record:'wardrobe',title:'My wardrobe'}))}/>;
+ if(memberUserId&&(r.id==='goodies-wishlist'||r.id==='wish-recognition'))return <View style={{flex:1,backgroundColor:c.bg}}>
+  <Header title={t(r.id==='wish-recognition'?'Gift activity':'Wishlist')} c={c} back={back}/>
+  <ProfileWishesScreen person={memberUserId} viewerId={memberUserId} name={identity.nickname} owner
+   pane={r.id==='wish-recognition'?'activity':'wishlist'} direction={giftDirection} onDirection={setGiftDirection}
+   onWishlist={()=>go({id:'goodies-wishlist',page:'utility',title:'Wishlist'})}/>
+ </View>;
  if(r.id==='wish-recognition'&&wishModel)return <PreviewBackProvider register={registerGiftBack}><PreviewWishlistScreen model={wishModel} active={r===current} initialPane="history" initialDirection={r.giftDirection??'All'} onExit={()=>setStack(prev=>popRoute(prev))}/></PreviewBackProvider>;
  return <View style={{flex:1,backgroundColor:c.bg}}><Header title={r.title} c={c} back={back}/><Empty c={c} text="This option is unavailable."/></View>;
  }};
