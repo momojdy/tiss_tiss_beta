@@ -8,6 +8,13 @@ import {PreviewWishlistScreen} from '../home/discovery/PreviewWishlistScreen';
 import {PreviewBackProvider} from '../home/discovery/PreviewNavigationContext';
 import {BodyAvatarEditor,useProfilePreview} from './ProfilePreviewContext';
 import {PrivatePage,SocialPage} from './ProfilePages';
+import {useMemberAccount} from './useMemberAccount';
+import QRIdentityScreen from '../mainQRIdentityScreen';
+import ProfilePrivacyScreen from '../mainProfilePrivacyScreen';
+
+type MemberQrNavigation=Pick<React.ComponentProps<typeof QRIdentityScreen>,
+ 'onOpenBuyer'|'onOpenShop'|'onOpenWallet'|'onOpenHelpPay'>;
+
 import {MembershipPreview} from './membership/MembershipPreview';
 import {WardrobeSourceSheet,WardrobeMediaPreview,type WardrobeMode} from './membership/WardrobeImportPreview';
 import {PrivacyPage,MediaPage,EditPage,RecordPage,ComposePage} from './ProfileTools';
@@ -15,7 +22,11 @@ import {ACCENT,Empty,Header,Pill,Row,photos,palette,s} from './profilePrimitives
 import {IDENTITY,PRIVACY,POSTS,MEDIA,ROOT,filterPosts,pushRoute,popRoute,type Identity,type Privacy,type Post,type Tab,type Route,type RecordKey} from './profilePreviewModel';
 
 const MEMBERSHIP_ROUTE:Route={id:'membership',page:'utility',title:'Membership center'};
-function Journey({onClose,onHome,initialMembership=false}:{onClose:()=>void;onHome?:()=>void;initialMembership?:boolean}){
+function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNavigation}:{
+ onClose:()=>void;onHome?:()=>void;initialMembership?:boolean;
+ memberUserId?:string;memberQrNavigation?:MemberQrNavigation;
+}){
+ const {account,retry}=useMemberAccount(initialMembership?undefined:memberUserId);
  const {dark}=useMainAppearance();const {avatar,saveAvatar,wishModel}=useProfilePreview();const c=palette(dark);const insets=useSafeAreaInsets();
  const [stack,setStack]=useState<Route[]>([initialMembership?MEMBERSHIP_ROUTE:ROOT]);const [identity,setIdentity]=useState<Identity>(IDENTITY);const [prefs,setPrefs]=useState<Privacy>(PRIVACY);const [mask,setMask]=useState(false);const [values,setValues]=useState<Partial<Record<RecordKey,string>>>({});const [posts,setPosts]=useState<Post[]>(POSTS);const [tab,setTab]=useState<Tab>('Works');const [privateOnly,setPrivateOnly]=useState(false);const [batch,setBatch]=useState(false);const [selected,setSelected]=useState<string[]>([]);const [media,setMedia]=useState<string[]>([]);const [sheet,setSheet]=useState<'manage'|'share'|'delete'|'wardrobe'|null>(null);const [menu,setMenu]=useState<ChatQuickMenuPage|null>(null);const [reduce,setReduce]=useState(false);const nextId=useRef(0);
  useEffect(()=>{let active=true;void AccessibilityInfo.isReduceMotionEnabled().then(v=>{if(active)setReduce(v)});const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReduce);return()=>{active=false;sub.remove();};},[]);
@@ -30,7 +41,7 @@ function Journey({onClose,onHome,initialMembership=false}:{onClose:()=>void;onHo
  const publish=(caption:string,priv:boolean)=>{if(!media.length)return;const photo=MEDIA.find(m=>m.id===media[0])?.photo??0;setPosts(p=>[{id:'work-'+(++nextId.current),photo,title:caption.trim()||'My new work',private:priv,liked:false,saved:false,reacted:false},...p]);setMedia([]);setTab('Works');setPrivateOnly(false);setStack(p=>p.filter(r=>r.page!=='media'&&r.page!=='compose'&&r.page!=='creator'));};
  const render=(r:Route)=>{
  switch(r.page){
- case 'private':return <PrivatePage c={c} dark={dark} identity={identity} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu}/>;
+ case 'private':return <PrivatePage c={c} dark={dark} identity={identity} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu} liveAccount={!!memberUserId} account={account} retryAccount={retry}/>;
  case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={posts} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} reduce={reduce} active={r===current}/>;
  case 'privacy':return <PrivacyPage c={c} prefs={prefs} setPrefs={setPrefs} back={back} more={()=>go({id:'more-privacy',page:'utility',title:'More privacy settings'})}/>;
  case 'media':return <MediaPage back={back} selected={media} setSelected={setMedia} onNext={()=>go({id:'compose',page:'compose'})}/>;
@@ -40,7 +51,10 @@ function Journey({onClose,onHome,initialMembership=false}:{onClose:()=>void;onHo
  case 'detail':{const post=posts.find(p=>p.id===r.post);return <View style={{flex:1,backgroundColor:c.surface}}><Header title="Work" c={c} back={back}/>{post?<ScrollView><Image source={photos[post.photo]} style={{width:'100%',aspectRatio:1}}/><Text style={{fontSize:16,color:c.ink,padding:14}}>{post.title}</Text><View style={{flexDirection:'row',gap:10,padding:14}}>{(['liked','saved','reacted'] as const).map(key=><Pill key={key} c={c} label={key==='liked'?'Like':key==='saved'?'Collect':'React'} selected={post[key]} onPress={()=>setPosts(p=>p.map(x=>x.id===post.id?{...x,[key]:!x[key]}:x))}/>)}</View></ScrollView>:<Empty c={c}/>}</View>;}
  case 'bodyAvatar':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="My preview avatar" c={c} back={back}/><ScrollView contentContainerStyle={{padding:14,paddingBottom:insets.bottom+20}}><BodyAvatarEditor c={c} initial={avatar} onSave={value=>{saveAvatar(value);back();}}/></ScrollView></View>;
  case 'creator':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="Creator center" c={c} back={back}/><Row c={c} label="Create a work" onPress={()=>go({id:'media',page:'media'})}/><Row c={c} label="My works" value={String(filterPosts(posts,'Works').length)} onPress={()=>{setTab('Works');back();}}/><Empty c={c} text="Sample creator workspace"/></View>;
- default:if(r.id==='membership')return <MembershipPreview c={c} dark={dark} active={r===current&&!sheet&&!menu} reduce={reduce} back={back} registerBack={registerMembershipBack} membershipVisibility={prefs.membership} setMembershipVisibility={value=>setPrefs(prev=>({...prev,membership:value}))}/>;
+ default:
+ if(memberUserId&&memberQrNavigation&&r.id==='qr')return <QRIdentityScreen {...memberQrNavigation} kind="buyer_identity" onBack={back} onPrivacyPress={()=>go({id:'more-privacy',page:'utility',title:'Permissions & Privacy'})}/>;
+ if(memberUserId&&r.id==='more-privacy')return <ProfilePrivacyScreen onBack={back}/>;
+ if(r.id==='membership')return <MembershipPreview c={c} dark={dark} active={r===current&&!sheet&&!menu} reduce={reduce} back={back} registerBack={registerMembershipBack} membershipVisibility={prefs.membership} setMembershipVisibility={value=>setPrefs(prev=>({...prev,membership:value}))}/>;
  if(r.id==='wardrobe-media')return <WardrobeMediaPreview c={c} mode={wardrobeMode} back={back} save={count=>{setValues(prev=>({...prev,wardrobe:count+' sample photo'+(count===1?'':'s')}));back();}} edit={()=>setStack(prev=>pushRoute(prev,{id:'record-wardrobe',page:'record',record:'wardrobe',title:'My wardrobe'}))}/>;
  if(r.id==='wish-recognition'&&wishModel)return <PreviewBackProvider register={registerGiftBack}><PreviewWishlistScreen model={wishModel} active={r===current} initialPane="history" initialDirection={r.giftDirection??'All'} onExit={()=>setStack(prev=>popRoute(prev))}/></PreviewBackProvider>;
  return <View style={{flex:1,backgroundColor:c.bg}}><Header title={r.title} c={c} back={back}/><Empty c={c} text="Design preview · destination not connected"/></View>;
@@ -56,8 +70,11 @@ function Journey({onClose,onHome,initialMembership=false}:{onClose:()=>void;onHo
 const BackContext=React.createContext<(fn:()=>void)=>void>(()=>{});
 function BackBridge({onBack}:{onBack:()=>void}){const register=React.useContext(BackContext);useEffect(()=>{register(onBack);},[register,onBack]);return null;}
 /** Separate preview over the existing mounted Me tree. No Me layout or account edits. */
-export default function MeProfilePreviewEntry({children,onHome}:{children:(open:()=>void,openMembership:()=>void)=>React.ReactNode;onHome?:()=>void}){
+export default function MeProfilePreviewEntry({children,onHome,memberUserId,memberQrNavigation}:{
+ children:(open:()=>void,openMembership:()=>void)=>React.ReactNode;onHome?:()=>void;
+ memberUserId?:string;memberQrNavigation?:MemberQrNavigation;
+}){
  const [open,setOpen]=useState(false);const [initialMembership,setInitialMembership]=useState(false);const close=()=>setOpen(false);const backRef=useRef<()=>void>(close);
  const register=React.useCallback((fn:()=>void)=>{backRef.current=fn;},[]);
- return <View style={{flex:1}}>{children(()=>{backRef.current=close;setInitialMembership(false);setOpen(true);},()=>{backRef.current=close;setInitialMembership(true);setOpen(true);})}{open?<Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={()=>backRef.current()}><SafeAreaProvider><BackContext.Provider value={register}><Journey onClose={close} onHome={onHome} initialMembership={initialMembership}/></BackContext.Provider></SafeAreaProvider></Modal>:null}</View>;
+ return <View style={{flex:1}}>{children(()=>{backRef.current=close;setInitialMembership(false);setOpen(true);},()=>{backRef.current=close;setInitialMembership(true);setOpen(true);})}{open?<Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={()=>backRef.current()}><SafeAreaProvider><BackContext.Provider value={register}><Journey onClose={close} onHome={onHome} initialMembership={initialMembership} memberUserId={memberUserId} memberQrNavigation={memberQrNavigation}/></BackContext.Provider></SafeAreaProvider></Modal>:null}</View>;
 }
