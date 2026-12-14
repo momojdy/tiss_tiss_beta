@@ -1,9 +1,10 @@
 import { useState, type RefObject } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ACCENT, Avatar, Dots, Header, Pill, Row, s, type Palette } from './profilePrimitives';
+import { ACCENT, Avatar, Dots, Glyph, Header, Pill, Row, s, type Palette } from './profilePrimitives';
 import type { Identity } from './profilePreviewModel';
 import type { MemberAccount, MemberFieldOptions } from './useMemberAccount';
+import { SignatureDrawing } from '../../../shared/member/CreatorSignature';
 import { GenderBadge } from '../../../shared/member/GenderBadge';
 import { formatBirthdayInput, initialGenderChoice, validBirthday, validSignature, type GenderChoice } from '../../../shared/member/memberIdentity';
 import { BirthdayWheel } from './BirthdayWheel';
@@ -44,7 +45,18 @@ export function MemberProfileEditor({ c, account, back, menu, edit, photo, openA
         </View>
         {openAccount ? <Row label="Wantiss account" value={account?.wantissNumber ?? undefined} c={c} onPress={openAccount} /> : null}
         {account?.identity ? fields.map(({ key, label }) =>
-          <Row key={key} label={label} value={key === 'signature' ? (account.signatureInk ? 'Drawn' : 'Draw a signature') : (account.identity?.[key] || 'Add')} c={c} onPress={() => edit(key)} />
+          key === 'signature' && account.signatureInk && validSignature(account.signatureInk) ? (
+            <Pressable key={key} accessibilityRole="button" accessibilityLabel={label}
+              onPress={() => edit(key)} style={[s.row, { backgroundColor: c.surface, borderBottomColor: c.line }]}>
+              <Text style={{ fontSize: 14, color: c.ink, flex: 1 }}>{label}</Text>
+              <View pointerEvents="none" testID="profile-signature-preview" style={styles.signaturePreview}>
+                <SignatureDrawing color={c.ink} path={account.signatureInk} strokeWidth={14} />
+              </View>
+              <Glyph name="next" size={15} color={c.muted} />
+            </Pressable>
+          ) : (
+            <Row key={key} label={label} value={key === 'signature' ? 'Draw a signature' : (account.identity?.[key] || 'Add')} c={c} onPress={() => edit(key)} />
+          )
         ) : (
           <View style={styles.loadState}>
             {retry && !account ? <ActivityIndicator accessibilityLabel="Loading profile" color={c.accent} /> : <>
@@ -218,6 +230,7 @@ const styles = StyleSheet.create({
   photoButton: { alignItems: 'center', gap: 10 },
   loadState: { alignItems: 'center', gap: 8, padding: 12 },
   field: { padding: 14, gap: 12 },
+  signaturePreview: { width: 106, aspectRatio: 2.5 },
   drawing: { flex: 1, paddingHorizontal: 14, paddingTop: 8, gap: 8 },
   signatureActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 8 },
   signatureSave: { minWidth: 88 },

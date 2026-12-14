@@ -6,24 +6,26 @@ import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
 
 type Product={product_id:string;store_id:string;name:string;photo_url:string|null;price:number};
 type Wish=Product & {id:string;shared:boolean;address_id:string|null};
-type Address={id:string;city:string|null;street_address:string;is_default:boolean};
 type Gift={id:string;order_code:string;name:string;total:number;status:string;recognition_status:string;can_confirm:boolean;recipient:boolean};
 type Quote={quote_id:string;subtotal:number;delivery_fee:number;service_fee:number;total:number;expires_at:string};
-type GiftDirection='Received'|'Granted';
+type GiftDirection='All'|'Received'|'Granted';
+export type GiftStatusFilter='All statuses'|'In progress'|'Delivered'|'Closed';
 
-export function GoodiesWishlist({personId,viewerId,direction}:{personId:string;viewerId:string;direction?:GiftDirection}){
+export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All statuses',onDeliveredGifts,addressId}:{
+ personId:string;viewerId:string;direction?:GiftDirection;statusFilter?:GiftStatusFilter;
+ onDeliveredGifts?:(ids:string[])=>void;addressId?:string;
+}){
  const {styles:s,colors,dark}=useCommerceTheme(lightStyles,{ink:'#1E1B3A',muted:'#827783',accent:'#BF008E',background:'#FFFFFF'});
  const {locale,t}=useWantissLanguage();
  const own=personId===viewerId;
  const [wishes,setWishes]=useState<Wish[]>([]);
  const [products,setProducts]=useState<Product[]>([]);
  const [catalogError,setCatalogError]=useState(false);
- const [addresses,setAddresses]=useState<Address[]>([]);
  const [gifts,setGifts]=useState<Gift[]>([]);
- const [addressId,setAddressId]=useState<string>();
  const [search,setSearch]=useState('');
  const [quote,setQuote]=useState<{wish:Wish;amounts:Quote}>();
  const [loading,setLoading]=useState(true);
+ const [unavailable,setUnavailable]=useState(false);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
  const [notice,setNotice]=useState('');
@@ -34,29 +36,45 @@ export function GoodiesWishlist({personId,viewerId,direction}:{personId:string;v
   setLoading(true);
   setRevision(value=>value+1);
  };
- const visibleGifts=direction?gifts.filter(gift=>gift.recipient===(direction==='Received')):gifts;
+ const visibleGifts=gifts.filter(gift=>{
+  if(direction&&direction!=='All'&&gift.recipient!==(direction==='Received'))return false;
+  if(statusFilter==='All statuses')return true;
+  if(gift.recognition_status==='delivered')return statusFilter==='Delivered';
+  if(gift.recognition_status==='pending')return statusFilter==='In progress';
+  return statusFilter==='Closed';
+ });
  useEffect(()=>{
   let active=true;
   void (async()=>{
    try{
-    const [items,locations,activity]=await Promise.all([
+    const [items,activity]=await Promise.all([
      direction?null:supabase.rpc('wantiss_read_goodies_wishes',{p_owner:personId}),
-     own&&!direction?supabase.from('user_addresses').select('id,city,street_address,is_default').eq('user_id',viewerId).order('is_default',{ascending:false}):null,
      own?supabase.rpc('wantiss_goodies_wish_activity'):null,
     ]);
-    if(items?.error||locations?.error||activity?.error)throw items?.error??locations?.error??activity?.error;
+    const failure=items?.error??activity?.error;
+    if(failure){
+     if(active&&['PGRST202','42883'].includes(failure.code)){
+      setUnavailable(true);
+      onDeliveredGifts?.([]);
+      return;
+     }
+     throw failure;
+    }
     if(!active)return;
+    setUnavailable(false);
     setWishes((items?.data??[]) as Wish[]);
-    setGifts((activity?.data??[]) as Gift[]);
-    const saved=(locations?.data??[]) as Address[];
-    setAddresses(saved);
-    setAddressId(previous=>saved.some(address=>address.id===previous)?previous:saved[0]?.id);
+    const history=(activity?.data??[]) as Gift[];
+    setGifts(history);
+    onDeliveredGifts?.(history.filter(gift=>gift.recognition_status==='delivered').map(gift=>gift.id));
    }catch{
-    if(active)setError('Could not load this Wishlist.');
+    if(active){
+     setError(direction?'Could not load Gift activity.':'Could not load this Wishlist.');
+     onDeliveredGifts?.([]);
+    }
    }finally{if(active)setLoading(false);}
   })();
   return()=>{active=false;};
- },[direction,own,personId,revision,viewerId]);
+ },[direction,onDeliveredGifts,own,personId,revision,viewerId]);
  useEffect(()=>{
   if(!own||direction)return;
   let active=true;
@@ -66,7 +84,7 @@ export function GoodiesWishlist({personId,viewerId,direction}:{personId:string;v
    setProducts((data??[]) as Product[]);
   });},220);
   return()=>{active=false;clearTimeout(timer);};
- },[direction,own,search,revision]);
+ },[direction,own,search,revision,unavailable]);
 
  const act=async(work:()=>Promise<void>)=>{
   if(action.current)return;
@@ -114,6 +132,8 @@ export function GoodiesWishlist({personId,viewerId,direction}:{personId:string;v
   setNotice('Receipt confirmed.');refresh();
  });
 
+ if(unavailable)return null;
+
  return <View testID="goodies-wishlist" style={s.content}>
   {error?<View style={s.section}><Text accessibilityRole="alert" style={s.copy}>{t(error)}</Text>
    <Pressable accessibilityRole="button" onPress={()=>{setError('');refresh();}} style={s.action}><Text style={s.actionLabel}>{t('Try again')}</Text></Pressable>
@@ -132,15 +152,14 @@ export function GoodiesWishlist({personId,viewerId,direction}:{personId:string;v
     <View style={s.flex}><Text style={s.copy}>{wish.name}</Text><Text style={s.muted}>{money(wish.price)}</Text></View>
     <Pressable accessibilityRole="button" disabled={busy||!!quote} onPress={()=>void (own?shareWish(wish):getPrice(wish))}
      style={[s.action,(busy||quote)&&s.disabled]}><Text style={s.actionLabel}>{t(own?(wish.shared?'Keep private':'Share wish'):'Get gift price')}</Text></Pressable>
+    {own&&addressId&&addressId!==wish.address_id?<Pressable accessibilityRole="button" disabled={busy}
+     onPress={()=>void saveWish(wish,addressId,wish.shared)} style={[s.action,busy&&s.disabled]}>
+      <Text style={s.actionLabel}>{t('Use wishlist address')}</Text>
+    </Pressable>:null}
    </View>))}
    {own&&!direction?<View style={s.section}>
     <Text style={s.heading}>{t('Add a wish')}</Text>
-    <Text style={s.muted}>{t('Choose a saved delivery address. Gift buyers only see the price and order status.')}</Text>
-    {addresses.length?addresses.map(address=><Pressable key={address.id} accessibilityRole="radio"
-     accessibilityState={{checked:address.id===addressId}} onPress={()=>setAddressId(address.id)} style={s.line}>
-     <Text style={s.copy}>{address.street_address}{address.city?', '+address.city:''}</Text>
-     <Text style={s.actionLabel}>{address.id===addressId?'✓':''}</Text>
-    </Pressable>):<Text style={s.copy}>{t('Add a delivery address in Settings before sharing a wish.')}</Text>}
+    <Text style={s.muted}>{t(addressId?'New wishes use the delivery address selected in Wishlist settings.':'Choose a delivery address in Wishlist settings before adding a wish.')}</Text>
     <TextInput value={search} onChangeText={setSearch} accessibilityLabel={t('Search Goodies products')} placeholder={t('Search Goodies products')}
      keyboardAppearance={dark?'dark':'light'} placeholderTextColor={colors.muted} style={s.input}/>
     {products.length?products.map(product=><View key={product.product_id+':'+product.store_id} style={s.line}>

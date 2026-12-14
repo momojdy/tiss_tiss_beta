@@ -24,6 +24,7 @@ function reverseEdits(file,source,record,label){
  return restored;
 }
 function restoreConsumerCopy(file,source){
+ source=reverseEdits(file,source,manifest.memberGiftActivityRefinements?.[file],'Approved profile and Gift Activity refinements');
  source=reverseEdits(file,source,manifest.goodiesWishProfile?.[file],'Approved Goodies wishlist profile source');
  source=reverseEdits(file,source,manifest.memberSignatureLandscape?.[file],'Approved landscape signature source');
  source=reverseEdits(file,source,manifest.memberAdvancedProfile?.[file],'Approved advanced member profile source');

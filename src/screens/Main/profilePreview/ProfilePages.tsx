@@ -6,13 +6,12 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {GenderBadge} from '../../../shared/member/GenderBadge';
 import {CreatorSignature} from '../../../shared/member/CreatorSignature';
 import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
-import {Avatar,Empty,Glyph,IconButton,Pill,Row,photos,s,ACCENT,type Palette} from './profilePrimitives';
+import {Avatar,Empty,Glyph,IconButton,Pill,photos,s,ACCENT,type Palette} from './profilePrimitives';
 import {RECORDS,TABS,filterPosts,toggleSelection,type Identity,type Privacy,type Post,type Tab,type Route,type RecordKey,type MemberConnectionKind} from './profilePreviewModel';
 import {WishRecognitionIcons} from '../home/discovery/PreviewWishlistScreen';
 import type {MemberAccount} from './useMemberAccount';
 import {BodyFigure,useProfilePreview} from './ProfilePreviewContext';
 import {readWishRecognition,type WishRecognitionCounts} from './wishRecognition';
-import {useWantissLanguage} from '../../../lib/wantissLanguage';
 type Common={c:Palette;dark:boolean;identity:Identity;go:(r:Route)=>void;back:()=>void};
 /** Tiny translucent gift bubbles anchored to the avatar, with a slow opposing vertical drift. */
 function FloatingGiftAvatar({c,recognition,go,reduce,active,avatarUrl,onPhotoPress}:{avatarUrl?:string|null;onPhotoPress?:()=>void;c:Palette;recognition:WishRecognitionCounts|null;go:(r:Route)=>void;reduce:boolean;active:boolean}){
@@ -38,7 +37,6 @@ function JourneyMedallion({name,dark,c}:{name:string;dark:boolean;c:Palette}){
 export function PrivatePage({c,dark,identity,mask,setMask,values,go,back,reduce,active,liveAccount,account,retryAccount,onPhotoPress,owner}:Common&{onPhotoPress?:()=>void;liveAccount:boolean;owner?:string;account?:MemberAccount;retryAccount:()=>void;mask:boolean;setMask:(v:boolean)=>void;values:Partial<Record<RecordKey,string>>;reduce:boolean;active:boolean}){
  const insets=useSafeAreaInsets();const [collapsed,setCollapsed]=useState(false);const {avatar,recognition}=useProfilePreview();const glass={backgroundColor:dark?'rgba(45,37,51,0.62)':'rgba(255,255,255,0.48)',borderColor:dark?'rgba(255,255,255,0.09)':'rgba(255,255,255,0.76)',borderWidth:0.7};
  const open=(id:string,title:string)=>go({id,page:'utility',title});
- const {t}=useWantissLanguage();
  const [liveRecognition,setLiveRecognition]=useState<{owner:string;counts:WishRecognitionCounts|null}>();
  useEffect(()=>{
   if(!liveAccount||!owner||!active)return;
@@ -84,7 +82,6 @@ export function PrivatePage({c,dark,identity,mask,setMask,values,go,back,reduce,
   </View>
  </View>
  <View style={[s.panel,glass,{marginHorizontal:10,paddingVertical:0}]}><View style={[s.inline,{height:40}]}><Text style={[s.section,{color:c.ink,flex:1}]}>My records</Text><IconButton name={mask?'hide':'eye'} label={mask?'Show personal records':'Hide personal records'} onPress={()=>setMask(!mask)} c={c} size={18}/></View></View>
- {liveAccount?<View style={[s.panel,glass,{marginHorizontal:10,marginTop:7}]}><Row c={c} label={t('Wishlist')} onPress={()=>open('goodies-wishlist','Wishlist')}/></View>:null}
  <Pressable testID="profile-body-avatar-entry" accessibilityRole="button" onPress={()=>go({id:'body-avatar',page:'bodyAvatar'})} style={[s.panel,glass,{marginHorizontal:10,marginTop:7}]}><View style={s.inline}><Glyph name="users" color={c.muted} size={16}/><Text style={{color:c.ink,fontSize:13,flex:1,fontWeight:'500'}}>My avatar</Text><Glyph name="next" color={c.muted} size={14}/></View><View style={[s.inline,{marginTop:6}]}><BodyFigure avatar={avatar??undefined} width={52} height={90}/><View style={{flex:1}}><Text style={{fontSize:13,color:c.ink,fontWeight:'500'}}>Your head-to-toe avatar</Text><Text style={{fontSize:11,color:c.muted,marginTop:3}}>{avatar?'Ready to try on products':'Create a body avatar for product previews'}</Text></View><Text style={{color:c.accent,fontSize:12}}>{avatar?'Edit':'Create'} ›</Text></View></Pressable>
  {RECORDS.map(([key,title,description,value,action,icon])=><Pressable key={key} accessibilityRole="button" accessibilityLabel={title} onPress={()=>go({id:'record-'+key,page:'record',record:key,title})} style={[s.panel,glass,{marginHorizontal:10,marginTop:7}]}><View style={s.inline}><Glyph name={icon} color={c.muted} size={16}/><Text style={{color:c.ink,fontSize:13,flex:1,fontWeight:'500'}}>{title}</Text><Glyph name="next" color={c.muted} size={14}/></View><View style={[s.inline,{marginTop:8,minHeight:35}]}>{key==='wardrobe'?<View style={{flexDirection:'row',gap:3}}>{[0,1,9].map(i=><Image key={i} source={photos[i]} style={{width:36,height:45,borderRadius:4}}/>)}</View>:null}<View style={{flex:1}}><Text style={{fontSize:13,fontWeight:'500',color:c.ink}}>{description}</Text>{(values[key]??value)?<Text style={{fontSize:12,color:c.muted,marginTop:4}}>{mask?'••••••':values[key]??value}</Text>:null}</View><Text style={{fontSize:12,color:c.accent}}>{action} ›</Text></View></Pressable>)}
  </ScrollView>

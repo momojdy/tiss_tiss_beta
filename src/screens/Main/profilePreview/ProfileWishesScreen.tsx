@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Image, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMainAppearance } from '../../../shared/appearance/useAppearance';
 import { palette, Pill, type Palette } from './profilePrimitives';
-import { GoodiesWishlist } from './GoodiesWishlist';
+import { WishRecognitionIcons } from '../home/discovery/PreviewWishlistScreen';
+import { readWishRecognition, type WishRecognitionCounts } from './wishRecognition';
+import { GoodiesWishlist, type GiftStatusFilter } from './GoodiesWishlist';
+import AddressesScreen from '../mainAddressesScreen';
+import { WishlistAddressSettings } from './WishlistAddressSettings';
+import { readWishlistDelivery, selectWishlistDelivery, type WishlistDelivery } from './wishlistDelivery';
 import { useWantissLanguage } from '../../../lib/wantissLanguage';
 import {
   PROFILE_WISH_PAGE_SIZE, readGiftAudience, readProfileGifts, readProfileWishlist,
@@ -20,32 +26,135 @@ export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direc
   const { bottom } = useSafeAreaInsets();
   const { t } = useWantissLanguage();
 
+  const [settings, setSettings] = useState(false);
+  const [addressBook, setAddressBook] = useState(false);
+  const [addressSaveNotice, setAddressSaveNotice] = useState('');
+  const [delivery, setDelivery] = useState<WishlistDelivery>();
+  const [deliveryFailed, setDeliveryFailed] = useState(false);
+  const [deliveryRevision, setDeliveryRevision] = useState(0);
+
+  useEffect(() => {
+    if (!owner || person !== viewerId || pane !== 'wishlist' || addressBook) return;
+    let active = true;
+    setDeliveryFailed(false);
+    void readWishlistDelivery(person).then(result => {
+      if (active) setDelivery(result);
+    }).catch(() => {
+      if (active) setDeliveryFailed(true);
+    });
+    return () => { active = false; };
+  }, [owner, person, viewerId, pane, addressBook, deliveryRevision]);
+
+  if (owner && person === viewerId && pane === 'wishlist' && addressBook) {
+    const close = () => setAddressBook(false);
+    return <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Pressable accessibilityRole="button" onPress={close} style={{ padding: 16, minHeight: 44 }}>
+        <Text style={{ color: c.accent }}>Back to Wishlist settings</Text>
+      </Pressable>
+      <AddressesScreen embedded initialAdd onBack={close} onAddressSaved={id => {
+        void selectWishlistDelivery(person, id).catch(() => setAddressSaveNotice('Address added. Choose it below to use it for your wishlist.'))
+          .finally(close);
+      }} />
+    </View>;
+  }
+
   return <ScrollView keyboardShouldPersistTaps="handled" testID="profile-wishes-page" style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={[styles.content, { paddingBottom: bottom + 20 }]}>
-    {pane === 'wishlist' ? <>
-      <Text style={[styles.title, { color: c.ink }]}>{owner ? t('My wishlist') : t('{name}’s wishlist').replace('{name}', () => name)}</Text>
+    {pane === 'activity' && owner ? (
+      <OwnerGiftActivity key={person + ':' + viewerId} person={person} viewerId={viewerId} direction={direction} onDirection={onDirection} onWishlist={onWishlist} c={c} />
+    ) : <>
+      <View style={styles.row}>
+        <Text style={[styles.title, styles.fill, { color: c.ink }]}>{owner ? t('My wishlist') : t('{name}’s wishlist').replace('{name}', () => name)}</Text>
+        {owner && person === viewerId ? <Pressable accessibilityRole="button"
+          accessibilityLabel={settings ? 'Close Wishlist settings' : 'Wishlist settings'} aria-expanded={settings}
+          onPress={() => setSettings(value => !value)} style={styles.settingsButton} testID="wishlist-settings">
+          <MaterialCommunityIcons name="tune-variant" size={22} color={c.accent} />
+        </Pressable> : null}
+      </View>
+      {settings && owner && person === viewerId && addressSaveNotice ? <Text accessibilityLiveRegion="polite" style={{ color: c.ink }}>{addressSaveNotice}</Text> : null}
+      {settings && owner && person === viewerId ? <WishlistAddressSettings owner={person} c={c} delivery={delivery} failed={deliveryFailed}
+        retry={() => setDeliveryRevision(value => value + 1)} onAdd={() => { setAddressSaveNotice(''); setAddressBook(true); }}
+        onChange={selectedId => { setAddressSaveNotice(''); setDelivery(current => current ? { ...current, selectedId } : current); }} /> : null}
       {owner ? <Text style={{ color: c.muted }}>Choose which saved products to show on your wishlist.</Text> : null}
       <WishlistItems key={person} person={person} owner={owner} c={c} />
       {viewerId ? <>
         <Text style={[styles.title, { color: c.ink }]}>{t('Goodies wishes')}</Text>
-        <GoodiesWishlist key={person + ':' + viewerId} personId={person} viewerId={viewerId} />
+        <GoodiesWishlist key={person + ':' + viewerId} personId={person} viewerId={viewerId} addressId={owner ? delivery?.selectedId : undefined} />
       </> : null}
-    </> : <>
-      {onWishlist ? <Pill c={c} label={t('My wishlist')} onPress={onWishlist} /> : null}
-      <GiftAudience person={person} c={c} />
+      {!owner ? <>
+        <Text style={[styles.title, { color: c.ink }]}>{t('Shared gifts')}</Text>
+        <ActivityChoices options={['received', 'granted']} current={direction} onChange={onDirection} c={c}
+          label={value => t(value === 'received' ? 'Received' : 'Granted')} />
+        <GiftItems key={person + ':' + direction} person={person} direction={direction} owner={false} c={c} />
+      </> : null}
     </>}
-    {pane === 'activity' || !owner ? <>
-      <Text style={[styles.title, { color: c.ink }]}>{t(owner ? 'Gift activity' : 'Shared gifts')}</Text>
-      <View style={styles.tabs} accessibilityRole="tablist">
-        {(['received', 'granted'] as const).map(kind => <Pressable key={kind} accessibilityRole="tab" aria-selected={direction === kind}
-          onPress={() => onDirection(kind)} style={[styles.tab, { backgroundColor: direction === kind ? c.pink : c.surface }]}>
-          <Text style={{ color: c.ink }}>{t(kind === 'received' ? 'Received' : 'Granted')}</Text>
-        </Pressable>)}
-      </View>
-      {owner && viewerId ? <GoodiesWishlist key={viewerId + ':' + direction} personId={person} viewerId={viewerId}
-        direction={direction === 'received' ? 'Received' : 'Granted'} /> : null}
-      <GiftItems key={person + ':' + direction} person={person} direction={direction} owner={owner} c={c} />
-    </> : null}
   </ScrollView>;
+}
+
+type ActivityDirection = 'All' | 'Received' | 'Granted';
+const activityDirections: readonly ActivityDirection[] = ['All', 'Received', 'Granted'];
+const activityStatuses: readonly GiftStatusFilter[] = ['All statuses', 'In progress', 'Delivered', 'Closed'];
+
+function ActivityChoices<Value extends string>({ options, current, onChange, c, label }: {
+  options: readonly Value[]; current: Value; onChange: (value: Value) => void; c: Palette; label: (value: Value) => string;
+}) {
+  return <View style={styles.tabs} accessibilityRole="tablist">
+    {options.map(option => <Pressable key={option} accessibilityRole="tab" aria-selected={option === current} onPress={() => onChange(option)}
+      style={[styles.tab, { borderColor: option === current ? c.accent : c.line, backgroundColor: option === current ? c.pink : c.surface }]}>
+      <Text style={[styles.tabLabel, { color: option === current ? c.accent : c.ink }]}>{label(option)}</Text>
+    </Pressable>)}
+  </View>;
+}
+
+function OwnerGiftActivity({ person, viewerId, direction, onDirection, onWishlist, c }: {
+  person: string; viewerId: string; direction: GiftDirection; onDirection: (direction: GiftDirection) => void;
+  onWishlist?: () => void; c: Palette;
+}) {
+  const { t } = useWantissLanguage();
+  const [filter, setFilter] = useState<ActivityDirection>(direction === 'received' ? 'Received' : 'Granted');
+  const [status, setStatus] = useState<GiftStatusFilter>('All statuses');
+  const [settings, setSettings] = useState(false);
+  const [recognition, setRecognition] = useState<WishRecognitionCounts | null>(null);
+  const [deliveredGoodies, setDeliveredGoodies] = useState<string[]>();
+
+  useEffect(() => {
+    let active = true;
+    void readWishRecognition(person).then(counts => { if (active) setRecognition(counts); }).catch(() => {});
+    return () => { active = false; };
+  }, [person]);
+
+  function changeDirection(next: ActivityDirection) {
+    setFilter(next);
+    if (next !== 'All') onDirection(next === 'Received' ? 'received' : 'granted');
+  }
+
+  const visibleDirections: readonly GiftDirection[] = filter === 'All' ? ['received', 'granted'] : [filter === 'Received' ? 'received' : 'granted'];
+
+  return <>
+    <View style={styles.row}>
+      <Text style={[styles.title, styles.fill, { color: c.ink }]}>{t('My recognition')}</Text>
+      {recognition ? <WishRecognitionIcons received={recognition.received ?? 0} granted={recognition.granted ?? 0}
+        showReceived={recognition.received != null} showGranted={recognition.granted != null}
+        onExplain={kind => { setSettings(false); changeDirection(kind === 'granted' ? 'Granted' : 'Received'); }} /> : null}
+      <Pressable accessibilityRole="button" accessibilityLabel={settings ? 'Close Gift Activity settings' : 'Gift Activity settings'}
+        aria-expanded={settings} onPress={() => setSettings(value => !value)} style={styles.settingsButton} testID="gift-activity-settings">
+        <MaterialCommunityIcons name="tune-variant" size={22} color={c.accent} />
+      </Pressable>
+    </View>
+    {settings ? <>
+      <GiftAudience person={person} c={c} />
+      <ActivityChoices options={activityDirections} current={filter} onChange={changeDirection} c={c} label={t} />
+      {visibleDirections.map(kind => <GiftItems key={person + ':settings:' + kind} person={person} direction={kind} owner manage c={c} />)}
+      {onWishlist ? <Pill c={c} label={t('My wishlist')} onPress={onWishlist} /> : null}
+    </> : <>
+      <ActivityChoices options={activityDirections} current={filter} onChange={changeDirection} c={c} label={t} />
+      <ActivityChoices options={activityStatuses} current={status} onChange={setStatus} c={c} label={t} />
+      {viewerId ? <GoodiesWishlist personId={person} viewerId={viewerId} direction={filter} statusFilter={status}
+        onDeliveredGifts={setDeliveredGoodies} /> : null}
+      {(!viewerId || deliveredGoodies) && (status === 'All statuses' || status === 'Delivered') ?
+        visibleDirections.map(kind => <GiftItems key={person + ':activity:' + kind} person={person}
+          direction={kind} owner excluded={deliveredGoodies} c={c} />) : null}
+    </>}
+  </>;
 }
 
 function GiftAudience({ person, c }: { person: string; c: Palette }) {
@@ -181,17 +290,22 @@ function WishlistItems({ person, owner, c }: { person: string; owner: boolean; c
   </View>;
 }
 
-function GiftItems({ person, direction, owner, c }: { person: string; direction: GiftDirection; owner: boolean; c: Palette }) {
+function GiftItems({ person, direction, owner, c, manage = false, excluded }: {
+  person: string; direction: GiftDirection; owner: boolean; c: Palette; manage?: boolean; excluded?: readonly string[];
+}) {
   const get = useCallback((offset: number) => readProfileGifts(person, direction, offset), [person, direction]);
   const page = useWishPage(get, setProfileGiftShared);
+  const visible = excluded ? page.items.filter(item => !excluded.includes(item.row_key)) : page.items;
+  if (owner && !manage && !visible.length && !page.loading && !page.error && !page.hasMore) return null;
   return <View style={styles.items} testID="profile-gift-activity-items">
-    {page.items.map(item => <View key={item.row_key} style={[styles.row, styles.section, { backgroundColor: c.surface }]}>
+    {manage ? <Text style={[styles.title, { color: c.ink }]}>{direction === 'received' ? 'Received' : 'Granted'}</Text> : null}
+    {visible.map(item => <View key={item.row_key} style={[styles.row, styles.section, { backgroundColor: c.surface }]}>
       <View style={styles.fill}>
         <Text style={{ color: c.ink }}>{item.product_title ?? 'Delivered gift'}</Text>
         {owner && item.delivered_at ? <Text style={{ color: c.muted }}>{new Date(item.delivered_at).toLocaleDateString()}</Text> : null}
         {owner && !item.product_title ? <Text style={{ color: c.muted }}>Product details unavailable.</Text> : null}
       </View>
-      {owner && item.product_title ? <Switch accessibilityLabel={'Share gift ' + item.product_title} value={item.shared} disabled={page.saving}
+      {manage && item.product_title ? <Switch accessibilityLabel={'Share gift ' + item.product_title} value={item.shared} disabled={page.saving}
         onValueChange={value => void page.change(item.row_key, value)} /> : null}
     </View>)}
     <PageStatus c={c} {...page} empty={owner ? 'No delivered gifts in this activity yet.' : 'No gifts shared in this activity.'} />
@@ -215,7 +329,9 @@ const styles = StyleSheet.create({
   section: { borderRadius: 9, padding: 10, gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 44 },
   fill: { flex: 1, minWidth: 0, gap: 3 },
-  tabs: { flexDirection: 'row', gap: 8 },
-  tab: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 16 },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  tab: { paddingHorizontal: 10, paddingVertical: 7, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, minHeight: 36, justifyContent: 'center' },
+  tabLabel: { fontFamily: 'Inter_400Regular', fontSize: 12, fontWeight: '400' },
+  settingsButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   image: { width: 42, height: 42, borderRadius: 6 },
 });

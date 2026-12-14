@@ -38,6 +38,12 @@ Gift item permissions are separate. Both activity controls and the relevant per-
 
 After recording the trusted delivery event, the fulfillment service can call `wantiss_record_wish_gift_product(p_gift, p_product)` with service-role credentials to attach an immutable catalog title. The product must exist in the live catalog. Only a delivered gift with that snapshot can be shared. Earlier events without product data still count. The wishlist surfaces do not introduce a payment or checkout flow.
 
+## Wishlist delivery address
+
+The owner can select a delivery address in Wishlist settings or add a new one through the app's shared address book. Supabase stores the selected address ID on the owner-only permissions row and validates ownership. The selected address is used for new Goodies wishes. An existing wish can adopt that address individually. A checkout quote for an earlier address must be refreshed.
+
+Wishlist visitors never read the owner's address book or preference. The Goodies wish response includes an address ID only for the owner. The delivery quote worker resolves addresses with server credentials. The buyer receives pricing and order status.
+
 ## Production architecture for wishlist checkout and fulfillment
 
 Reuse existing authenticated profile, Saved/favorites, collection, checkout, order, fulfillment, address, Wallet/payment, moderation and regional authorization services after auditing their actual contracts. Do not assume a new table or payment system is required.

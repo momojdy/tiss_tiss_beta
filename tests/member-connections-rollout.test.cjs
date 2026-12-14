@@ -159,6 +159,8 @@ test('contact Moments use the member-scoped query, stable paging, and private im
   ]);
   assert.equal(preview.items[0].image_url,'https://example.invalid/signed');
   assert.equal(preview.items[1].image_url,null);
+  assert.equal(preview.items[1].has_photo,true);
+  assert.equal(preview.items[2].has_photo,undefined);
   const page=await exports.readContactMoments(peer,exports.contactMomentPageSize,preview.next);
   assert.match(calls.find(call=>call[0]==='or')[1],new RegExp('id.lt.'+rows[4].id));
   assert.deepEqual(page.items.map(post=>post.id),rows.slice(5).map(post=>post.id));
@@ -175,7 +177,7 @@ test('contact stats show real counts below the icons and activate the matching g
   const react = {createElement:(type,props,...children)=>({type,props,children})};
   const {ContactMomentsPreview,ContactWishRecognition} = new Function('React',`
     const View='View', Pressable='Pressable', Text='Text', Image='Image', Svg='Svg', Path='Path';
-    const MaterialCommunityIcons='Icon', CreatorSignature='Signature', StyleSheet={};
+    const MaterialCommunityIcons='Icon', CreatorSignature='Signature', TextMomentBubble='Bubble', StyleSheet={};
     const useMessageTheme=()=>({styles:{},colors:{}});
     const useWantissLanguage=()=>({t:text=>text});
     const contactMomentPreviewLimit=5;
@@ -199,6 +201,13 @@ test('contact stats show real counts below the icons and activate the matching g
   const tiles=preview.children[1].children[0];
   assert.equal(tiles.length,5);
   assert.ok(tiles.every(tile=>tile.children[0].type==='Image'));
+  const textTiles=ContactMomentsPreview({moments:[
+    {id:'text',body:'Text update',image_url:null},
+    {id:'photo',body:'Unavailable photo caption',image_url:null,has_photo:true},
+  ],onOpen:()=>{}}).children[1].children[0];
+  assert.equal(textTiles[0].children[0].type,'Bubble');
+  assert.equal(textTiles[0].children[0].props.compact,true);
+  assert.equal(textTiles[1].children[0].type,'Text');
   preview.props.onPress();
   assert.equal(opened,true);
   assert.match(messages,/onOpen=\{\(\)=>setPanel\('personMoments'\)\}/);

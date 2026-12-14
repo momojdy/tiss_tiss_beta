@@ -1,6 +1,6 @@
 import {supabase} from '../../../lib/supabase';
 
-export type ContactMoment = {id:string; body:string; image_url:string|null; creator_signature?:string|null};
+export type ContactMoment = {id:string; body:string; image_url:string|null; has_photo?:boolean; creator_signature?:string|null};
 export type MomentCursor = {created_at:string; id:string};
 type MomentRow = MomentCursor & {body:string; media_path:string|null; creator_signature?:string|null};
 
@@ -34,7 +34,7 @@ export async function readContactMoments(personId:string, limit:number, cursor?:
   }
   const last = page.at(-1);
   return {
-    items:page.map(({id,body,media_path,creator_signature}):ContactMoment=>({id,body,image_url:media_path?urls.get(media_path)??null:null,...(creator_signature?{creator_signature}:{})})),
+    items:page.map(({id,body,media_path,creator_signature}):ContactMoment=>({id,body,image_url:media_path?urls.get(media_path)??null:null,...(media_path?{has_photo:true}:{}),...(creator_signature?{creator_signature}:{})})),
     total,
     next:rows.length>limit&&last?{id:last.id,created_at:last.created_at}:null,
   };

@@ -11,6 +11,12 @@ npx expo start
 
 Use the Expo QR code with Expo Go or run a platform-specific development build. For a web preview, use `npx expo start --web`.
 
+## Wantiss Member · Gift Activity and profile details
+
+- Gift Activity uses the recognition summary and the original direction and status filters with live gifts. Open the slider to manage gift sharing and reach your own wishlist. Visitors can still open a member's wishlist from the gift arrows. Profile counts sit below the arrow side of each icon.
+- Wishlist settings can select an address from the shared address book or add a new one. The chosen address is used for new Goodies wishes. A gift buyer only receives pricing and order status from the gifting APIs.
+- Edit Profile shows the saved signature itself. Text-only Moments appear in animated bubbles both in the profile preview and in the full Moments feed. The bubble stays still when Reduce Motion is on.
+
 ## Wantiss Member · wishlist and Gift Activity privacy
 
 - Verified received and granted counts appear under the profile arrows. Both counts are public by default when the member has no saved choice. Existing count privacy choices are preserved.
@@ -896,7 +902,7 @@ All 20 work packages have a recorded disposition. The restricted Goodies pilot c
 
 ## Wishlists & wish granting
 
-The Goodies integration on `main` adds Wishlist to the member profile. Members can save an eligible real Goodies product, select their own delivery address, and share each wish. Gift buyers see a price breakdown, can pay with Wantiss Wallet, and can follow the order in their own Gift activity. Their view keeps the address, phone, route and delivery evidence private. Verified courier delivery or a private vendor delivery proof plus recipient confirmation updates the wish counts. Refunds and open disputes remove the gift from the counts.
+The Goodies integration on `main` opens Wishlist from the gift controls on a member profile. Members can save an eligible real Goodies product, select their own delivery address, and share each wish. Gift buyers see a price breakdown, can pay with Wantiss Wallet, and can follow the order in their own Gift activity. Their view keeps the address, phone, route and delivery evidence private. Verified courier delivery or a private vendor delivery proof plus recipient confirmation updates the wish counts. Refunds and open disputes remove the gift from the counts.
 
 The nickname migration is live. The Goodies migration `20261214122658`, delivery quote Edge Function changes, and app release still need separate rollout approval. The isolated database scenario checks wallet payment and retries, delivery data permissions, courier delivery, recipient confirmation, and a refund to the original payer. The app copy covers English, French, Haitian Creole, Spanish and Simplified Chinese. Native and staging tests with a real eligible store and routing provider are pending. The live catalog had zero eligible products during verification. [Wishlist design and rollout details](docs/homepage/WISHLISTS_README.md)
 

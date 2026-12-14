@@ -3428,6 +3428,18 @@
       ]
     }
   },
+  "memberGiftActivityRefinements": {
+    "src/screens/Main/profilePreview/ProfilePages.tsx": {
+      "before": "a0d17e336b54b1eab1ac31a46d5253f6b3b3ccee",
+      "after": "89c01f18c74df26e4fde8407cdc8ce49ec48e0a9",
+      "reverseEdits": [
+        [638,0,"Row,"],
+        [1156,0,"';\nimport {useWantissLanguage} from '../../../lib/wantissLanguage"],
+        [5152,0,");\n const {t}=useWantissLanguage("],
+        [12666,0,"\n {liveAccount?<View style={[s.panel,glass,{marginHorizontal:10,marginTop:7}]}><Row c={c} label={t('Wishlist')} onPress={()=>open('goodies-wishlist','Wishlist')}/></View>:null}"]
+      ]
+    }
+  },
   "goodiesWishProfile": {
     "src/screens/Main/profilePreview/ProfilePages.tsx": {
       "before": "af2928c36f1bebc619ecb77a6f914a49886e48de",

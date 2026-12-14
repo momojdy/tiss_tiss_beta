@@ -2,10 +2,10 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { validSignature } from './memberIdentity';
 
-export function SignatureDrawing({ path, color }: { path: string; color: string }) {
+export function SignatureDrawing({ path, color, strokeWidth = 8 }: { path: string; color: string; strokeWidth?: number }) {
   return (
     <Svg width="100%" height="100%" viewBox="0 0 1000 400">
-      <Path d={path} fill="none" stroke={color} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d={path} fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }
