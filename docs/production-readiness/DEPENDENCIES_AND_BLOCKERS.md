@@ -1,5 +1,14 @@
 # Dependencies and blockers
 
+## 2026-12-14 · Paired CI and archive access
+
+| Gate | Exact revision and reproduced scope |
+| --- | --- |
+| Consumer Expo validation | `611a25d382f7a9b31853327e028ea5ef0162e98d` failed the combined Goodies CMS coverage step and skipped the local API job. The local coverage command passed for 1,921 fields and 34 routes. The subsequent Goodies hydration test failed when its extracted test scope could not resolve `applyAccountLanguage`. Edge Functions and settlement concurrency passed in the hosted run. Agent 4 owns the runner. [Expo validation](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49075029268) |
+| Consumer Home extraction | At the same revision, the local workflow command passed 272 of 285 cases. Five hook cases could not load `wantissLanguage`. Eight source and lock assertions flagged the updated Home, dock or Me implementation. Confirm exact approved language changes and verify host behavior with Agents 3 and 4 before revising the guards. [Home CI](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49075029261) |
+| Admin country-entry preview | `f6b3a3d108e265c110b74eddc316f6109b4ca9a3` still fails Main homepage country-entry preview parity. Agent 5 retains implementation ownership. [Admin CI](https://github.com/momojdy/tiss-admin/actions/runs/48944031925) |
+| Specialist artifacts and Page update | The shared Page redirects to sign-in in Cloud Chrome. This session exposes neither a Space nor a Pages connector. The exact four deliveries were requested together. [Intake register](AGENT_WORK_REGISTER.md) |
+
 ## 2026-12-12 · Paired CI
 
 | Gate | Source and result |

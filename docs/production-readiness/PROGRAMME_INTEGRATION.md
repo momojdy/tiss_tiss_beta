@@ -1,5 +1,9 @@
 # Wantiss programme integration
 
+## 2026-12-14 · Refreshed language baseline and intake
+
+Consumer `611a25d382f7a9b31853327e028ea5ef0162e98d` includes the newer five-language account preference and runtime synchronization. Admin remains at `f6b3a3d108e265c110b74eddc316f6109b4ca9a3`. Agent 2 owns the scoped picker changes and paired documentation. Agents 3 and 4 coordinate the failed language-related Home and Goodies checks. Agent 5 owns the country-entry preview and remaining signed-in drawers. The shared Page requires sign-in. Its specialist archives await transfer. [Ownership and receipt](AGENT_WORK_REGISTER.md) · [Exact CI evidence](DEPENDENCIES_AND_BLOCKERS.md)
+
 ## 2026-12-12 · Paired intake and Consumer integration
 
 The refreshed main pair is Consumer `1dba10bc` and Admin `06849d0`. WP-02 remains active. The canonical route map covers Following, Wishlist, profiles, membership, vouchers, purchase panels and manual appearance. The Business Space Profile switch stays on its existing sheet. Following browser evidence is mapped to the feed and comments only. Agent 5 retains remaining Admin and merchant work. Agent 2 integrates the paired evidence after review. [Canonical and runtime routes](RUNTIME_RECONCILIATION.json) · [Specialist reservations](AGENT_WORK_REGISTER.md)

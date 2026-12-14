@@ -3,7 +3,7 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "514e6e4d0a715765b036a9c9dca156d7b87e0f965af9512ead3d7e90701459eb",
+    "consumer": "7da579497d433da4d5a741380163317530db9e812e4b96c15c55f917d2c7cef4",
     "admin": "88a2082d21f83a5ff187b1b7c1b1e4ed8b6110bab1eb38b9a1fcf35b4e654ca2"
   },
   "columns": [
@@ -293,6 +293,7 @@
     ["consumer","src/lib/homeStatePresentation.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/lib/homeStayzDiscovery.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/lib/locales.ts","consumer","shared","non-jsx","entry-import-chain"],
+    ["consumer","src/lib/mainLanguageCopy.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/lib/prezo/campaignFacts.ts","consumer","prezo","non-jsx","entry-import-chain"],
     ["consumer","src/lib/prezo/campaignFilters.ts","consumer","prezo","non-jsx","entry-import-chain"],
     ["consumer","src/lib/prezo/campaignRules.ts","consumer","prezo","non-jsx","entry-import-chain"],
@@ -314,6 +315,7 @@
     ["consumer","src/lib/useStayzDiscovery.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/lib/wantissCms.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/lib/wantissHomeContent.ts","consumer","shared","non-jsx","entry-import-chain"],
+    ["consumer","src/lib/wantissLanguage.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/navigation/glowz/GlowzNavigationContext.tsx","consumer","glowz","requires-surface-classification","entry-import-chain"],
     ["consumer","src/navigation/glowz/GlowzNavigationTypes.ts","consumer","glowz","non-jsx","entry-import-chain"],
     ["consumer","src/navigation/glowz/GlowzNavigator.tsx","consumer","glowz","requires-surface-classification","entry-import-chain"],

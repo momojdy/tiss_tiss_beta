@@ -11,7 +11,9 @@ npx expo start
 
 Use the Expo QR code with Expo Go or run a platform-specific development build. For a web preview, use `npx expo start --web`.
 
-## Production-readiness integration · 2026-12-12
+## Production-readiness integration · 2026-12-14
+
+Business information now accepts calling-code and country search and restores focus when a picker closes on web. The isolated acceptance walk verified that Back returns to Profile and reopening reads the stored contact details. [Programme evidence and open gates](README_PRODUCTION_READINESS.md)
 
 This Consumer checkpoint fixes rapid feature appearance toggles and reconciles Following, Me and profile, membership, Shopping vouchers and Wishlist routes. The Marketplace product preview opens in Expo web with its original image proportions. Isolated browser checks also verified the signed-in Wallet group preview and Business Space Promotions. The preview join left the Wallet and ledger unchanged. Business Space also clears abandoned two-step verification, confirms security actions on web and records private workspace data-export requests. The isolated Vendor QR check verified rotation and the publication guards. See the paired source revisions, isolated evidence and open gates in the [production-readiness README](README_PRODUCTION_READINESS.md).
 

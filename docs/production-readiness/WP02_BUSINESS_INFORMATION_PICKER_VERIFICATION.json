@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "consumerBase": "611a25d382f7a9b31853327e028ea5ef0162e98d",
+  "adminBase": "f6b3a3d108e265c110b74eddc316f6109b4ca9a3",
+  "testedConsumerSourceBlob": "29d2897fb5df9d28e206e68f49589ea74d94644d",
+  "runner": "scripts/business-space-local-information-pickers.cjs",
+  "scope": "Actual Expo web export with isolated Chromium, GoTrue, PostgreSQL and PostgREST. Eight fixture checks and the signed-in interaction case passed. Production was never contacted.",
+  "cases": [
+    {"id":"business-information-pickers","result":"PASS","verified":["search accepts a trimmed +63 calling code and a case-insensitive country name","unmatched search shows an empty state","Escape and Close reset search and restore focus to the originating control","location and calling-code drafts remain independent","Back returns to Profile and reopening reads the stored values","zero update requests and unchanged contact row"]}
+  ],
+  "reportSha256": "ecff4bf996197609bd8bf980fc7665a2365484671584c056199586c3c6be7a2a",
+  "evidenceArchive": "wantiss-agent2-dec14-picker.tar.gz",
+  "open": ["Installed mobile Back and screen reader behavior", "Contact save flow outside this cancellation and return check"]
+}

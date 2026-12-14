@@ -16,6 +16,8 @@ The counters measure source declarations and call sites. Repeated mounts, aliase
 
 The [canonical route map](RUNTIME_RECONCILIATION.json) groups 85 scoped declarations into 71 stable surface IDs. Hidden Following instances share one embedded panel. Gift history reached through Me and Wishlists shares one destination. Membership reached from Me or profile shares one overview. The variant and cart routes share voucher choices. Cart confirmation, the inline variant panel and the direct purchase pane retain separate entry and return behavior. Its product disclosure and purchase panel have their own entry and return behavior. The Business Space Profile switch belongs to the existing sheet. Scoped Chromium and isolated Auth verified independent appearance and reopening after explicit sign-in. The 156 runtime records retain their own revision and scenario scope. Following comments and scroll restoration were observed on isolated Expo web. Other newly mapped panels require their own runtime evidence. [Following browser run](https://github.com/momojdy/tiss_tiss_beta/actions/runs/48797768245)
 
+The December 14 paired scanner records 557 dispatch declarations and 87 overlay sites. Business information's two picker modes share one overlay and retain four stable controls under the existing page. The authenticated browser check verifies search and the draft's return without a contact update. [Picker evidence](WP02_BUSINESS_INFORMATION_PICKER_VERIFICATION.json)
+
 ### Source cross-checks
 
 - Consumer Home is the fallback buyer route in [App.tsx](../../App.tsx). Business Space and Goodies courier are separate account-mode routes in that host.

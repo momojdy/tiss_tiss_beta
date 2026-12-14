@@ -1,5 +1,21 @@
 # Agent work register
 
+## Coordination · 2026-12-14
+
+Integration bases are Consumer `611a25d382f7a9b31853327e028ea5ef0162e98d` and Admin `f6b3a3d108e265c110b74eddc316f6109b4ca9a3`. The existing reservations below still apply. Agent 2 reserves Consumer `BusinessSpaceAccountScreens.tsx`, `business-space-local-information-pickers.cjs`, and its five-line dispatcher entry in `business-space-local-browser.cjs` for the picker checkpoint. Agent 4 retains CI and the remaining shared runner, and Agent 5 retains Admin and CMS implementation ownership. Agent 3 verifies the language-related protected-surface changes prior to any new baseline. Agent 1 owns shared migrations and coordinates required contracts with Agent 5.
+
+The shared WANTISS Page redirects to sign-in in Cloud Chrome, and the session has no Pages connector. A single transfer request covers the deliveries below. The Agent 2 Page section waits for authenticated write access. The checked-in register is current. [Shared handover Page](https://chatgpt.com/space/page_ea80ca6382608191b84022caecefb5d3)
+
+| Agent | Delivery reported on the shared Page | Receipt, review and verification |
+| --- | --- | --- |
+| 1 | Encoded backend ZIP and declared ZIP SHA-256. | Blocked on retrieval. Base revisions, patch contents and internal checksums await the archive. |
+| 3 | Compact visual handover ZIP and pinned artwork ZIP. | Blocked on retrieval. Reported references still need pairing with current screens and platform evidence. |
+| 4 | Connector-readable QA packet and downloadable evidence archives. | Blocked on retrieval. Exact-revision CI failures reproduced independently. No new shared harness patch has been reviewed or integrated. |
+| 5 | Encoded Admin and CMS ZIP and declared ZIP SHA-256. | Blocked on retrieval. Base revisions, patch contents and internal checksums await the archive. |
+| 2 | Business information picker fixes, stable control IDs and isolated evidence at the exact bases above. | Integrated with this register update. Nine staged User/Auth and browser scenarios, Expo web export, TypeScript, lint and paired census passed. WP-02 stays open for native and remaining routes. [Picker evidence](WP02_BUSINESS_INFORMATION_PICKER_VERIFICATION.json) |
+
+Review the independent QA infrastructure first, then backend contracts before dependent Consumer wiring, followed by Admin and CMS candidates and the approved visual evidence. Existing December 12 Home, purchase and compact inbox commits are already integrated. Check each older patch against the new account-scoped five-language source before applying it.
+
 ## Coordination · 2026-12-12
 
 Agent 2 verified the signed-in Wallet group and Business Space Promotions browser cases at Consumer `5562cd7e` against synthetic records. The original specialist deliveries are still pending transfer. Agent 5 retains Admin and merchant implementation ownership. The legacy promotion relation and status RPC require the Agent 1 and Agent 5 contracts before submission can be accepted. [Handover](NEXT_AGENT_HANDOVER.md)

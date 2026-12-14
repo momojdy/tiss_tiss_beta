@@ -155,6 +155,33 @@ export function BusinessInfoPage() {
   const narrowWeb = Platform.OS === 'web' && width < 370;
   const [f, setF] = useState(() => ({ name: b.name, goodies_store_id: b.goodies_store_id ?? '', description: b.description ?? '', phone_country: b.phone_country ?? 'NG', phone: b.phone ?? '', email: b.email ?? '', website: b.website ?? '', address: b.address ?? '', city: b.city ?? '', country: b.country ?? 'NG', delivery_modes: b.delivery_modes ?? [], hours: normalizeBusinessHours(b.hours), logo_url: b.logo_url, accept_scheduled_orders: !!b.accept_scheduled_orders, scheduled_order_start_minutes: Number(b.scheduled_order_start_minutes ?? 60) }));
   const [picker, setPicker] = useState<null | 'phone' | 'country'>(null), [cq, setCq] = useState('');
+  const phoneTrigger = useRef<View>(null);
+  const countryTrigger = useRef<View>(null);
+  const closePicker = useCallback(() => {
+    const trigger = picker === 'phone' ? phoneTrigger : countryTrigger;
+    setPicker(null);
+    setCq('');
+    if (Platform.OS === 'web') requestAnimationFrame(() => trigger.current?.focus());
+  }, [picker]);
+  useEffect(() => {
+    if (!picker) return;
+    if (Platform.OS === 'web') {
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        event.stopPropagation();
+        closePicker();
+      };
+      // React Native Web TextInput stops key events before they bubble.
+      document.addEventListener('keydown', onKeyDown, true);
+      return () => document.removeEventListener('keydown', onKeyDown, true);
+    }
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      closePicker();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [picker, closePicker]);
   const stores = useQ(() => q<any[]>(supabase.from('goodies_store_schedules').select('store_id,store_name,business_name').eq('business_id', b.id).order('store_id')), [b.id]);
   const [vendorQr, setVendorQr] = useState<any>(null);
   useEffect(() => {
@@ -192,7 +219,12 @@ export function BusinessInfoPage() {
       app.back();
     }, 'Business information saved');
   };
-  const pc = countryOf(f.phone_country), list = COUNTRIES.filter(c => !cq || `${c.name}${c.dial}${c.code}`.toLowerCase().includes(cq.toLowerCase()));
+  const pc = countryOf(f.phone_country);
+  const country = countryOf(f.country);
+  const pickerTitle = picker === 'phone' ? 'Country code' : 'Country';
+  const query = cq.trim().toLowerCase();
+  const list = COUNTRIES.filter(({ name, dial, code }) =>
+    name.toLowerCase().includes(query) || code.toLowerCase().includes(query) || `+${dial}`.includes(query));
   const tfield = (k: string, label: string, extra: any = {}) => <Field label={label} value={(f as any)[k]} onChangeText={(v: string) => set(k, v)} {...extra} />;
   return (
     <>
@@ -220,7 +252,7 @@ export function BusinessInfoPage() {
           <Field label="Description" multiline value={f.description} onChangeText={(v: string) => set('description', v)} style={{ height: 90, paddingTop: 12, textAlignVertical: 'top' }} />
           <Text style={s.label}>Phone number</Text>
           <View style={[s.row, { gap: 8 }]}>
-            <Pressable onPress={() => setPicker('phone')} style={[s.fld, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}><Text style={{ fontSize: 20 }}>{flagOf(pc.code)}</Text><Text style={{ color: t.ink, fontWeight: '700' }}>+{pc.dial}</Text><Icon name="chevron-down" size={14} color={t.mute} /></Pressable>
+            <Pressable ref={phoneTrigger} testID="business-information-phone-country" accessibilityRole="button" accessibilityLabel={`Country code, ${pc.name} +${pc.dial}`} onPress={() => setPicker('phone')} style={[s.fld, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}><Text style={{ fontSize: 20 }}>{flagOf(pc.code)}</Text><Text style={{ color: t.ink, fontWeight: '700' }}>+{pc.dial}</Text><Icon name="chevron-down" size={14} color={t.mute} /></Pressable>
             <TextInput style={[s.fld, { flex: 1 }]} keyboardType="phone-pad" value={f.phone} placeholder="Phone number" placeholderTextColor={t.mute} onChangeText={v => set('phone', v.replace(/[^0-9]/g, ''))} />
           </View>
           {tfield('email', 'Business email', { keyboardType: 'email-address', autoCapitalize: 'none' })}
@@ -230,7 +262,7 @@ export function BusinessInfoPage() {
           <Text style={s.title}>Location</Text>
           {tfield('address', 'Street address')}{tfield('city', 'City')}
           <Text style={s.label}>Country</Text>
-          <Pressable onPress={() => setPicker('country')} style={[s.fld, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}><Text style={{ fontSize: 20 }}>{flagOf(countryOf(f.country).code)}</Text><Text style={{ color: t.ink, flex: 1 }}>{countryOf(f.country).name}</Text><Icon name="chevron-down" size={14} color={t.mute} /></Pressable>
+          <Pressable ref={countryTrigger} testID="business-information-country" accessibilityRole="button" accessibilityLabel={`Country, ${country.name}`} onPress={() => setPicker('country')} style={[s.fld, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}><Text style={{ fontSize: 20 }}>{flagOf(country.code)}</Text><Text style={{ color: t.ink, flex: 1 }}>{country.name}</Text><Icon name="chevron-down" size={14} color={t.mute} /></Pressable>
         </View>
         <View style={s.card}><Text style={s.title}>Wantiss Goodies store link</Text><Text style={[s.mut, { marginTop: 4, marginBottom: 10 }]}>Choose which Goodies storefront uses this business's opening hours and scheduled-order settings.</Text>{stores.l ? <Loading /> : stores.e ? <ErrBox e={stores.e} retry={stores.reload} /> : null}<View style={{ gap: 8 }}>{[{id:'',n:'Not linked to Goodies'},...(stores.d || []).map((x: any)=>({id:x.store_id,n:x.store_name || x.business_name || b.name}))].map((x: any)=><Pressable key={x.id || 'none'} onPress={()=>set('goodies_store_id',x.id)} style={[s.row,{padding:10,borderRadius:10,borderWidth:1,borderColor:f.goodies_store_id===x.id?t.blue:t.line,backgroundColor:f.goodies_store_id===x.id?t.soft:'transparent'}]}><Text style={{color:t.ink,flex:1,fontWeight:f.goodies_store_id===x.id?'700':'500'}}>{x.n}</Text>{f.goodies_store_id===x.id?<Icon name="check-circle" size={18} color={t.blue}/>:null}</Pressable>)}</View></View>
       <View style={s.card}><Text style={s.title}>Fulfilment</Text><View style={{ marginTop: 10 }}><Wrap multi items={['Delivery', 'Pickup']} value={f.delivery_modes} onChange={(v: string[]) => set('delivery_modes', v)} /></View><View style={[s.row, { marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.line }]}><View style={{ flex: 1, paddingRight: 12 }}><Text style={s.rt}>Accept scheduled orders while closed</Text><Text style={[s.mut, { marginTop: 4 }]}>Customers can place an order for a future opening-time slot. Orders must not be prepared until the scheduled time.</Text></View><Toggle value={!!f.accept_scheduled_orders} onValueChange={(v: boolean) => set('accept_scheduled_orders', v)} /></View>{f.accept_scheduled_orders ? <View style={{ marginTop: 12 }}><Text style={s.label}>Earliest order after opening (minutes)</Text><Text style={[s.mut, { marginBottom: 8 }]}>Example: open at 9:00 AM + 60 minutes means the first selectable order is 10:00 AM.</Text><TextInput style={s.fld} keyboardType="number-pad" value={String(f.scheduled_order_start_minutes)} onChangeText={(v: string) => set('scheduled_order_start_minutes', v.replace(/[^0-9]/g, ''))} placeholder="60 minutes" placeholderTextColor={t.mute} /></View> : null}</View>
@@ -253,12 +285,21 @@ export function BusinessInfoPage() {
         <Btn kind="danger" label="Delete business" onPress={() => app.sheet('delete')} />
       </Pg>
       {picker ? (
-        <View style={{ ...StyleSheet.absoluteFill, zIndex: 35, backgroundColor: t.bg, paddingTop: 60 }}>
+        <View role="dialog" accessibilityLabel={pickerTitle} accessibilityViewIsModal aria-modal onAccessibilityEscape={closePicker} style={{ ...StyleSheet.absoluteFill, zIndex: 35, backgroundColor: t.bg, paddingTop: 60 }}>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
           <View style={{ paddingHorizontal: 16, gap: 10, flex: 1 }}>
-            <View style={s.row}><Text style={[s.h1, { flex: 1, fontSize: 20 }]}>{picker === 'phone' ? 'Country code' : 'Country'}</Text><Pressable onPress={() => { setPicker(null); setCq(''); }}><Icon name="close" size={24} /></Pressable></View>
-            <TextInput style={s.fld} value={cq} onChangeText={setCq} placeholder="Search" placeholderTextColor={t.mute} autoFocus />
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>{list.map(c => <Pressable key={c.code} onPress={() => { set(picker === 'phone' ? 'phone_country' : 'country', c.code); setPicker(null); setCq(''); }} style={[s.ar, s.div]}><Text style={{ fontSize: 22 }}>{flagOf(c.code)}</Text><Text style={[s.rt, { flex: 1 }]}>{c.name}</Text>{picker === 'phone' ? <Text style={s.mut}>+{c.dial}</Text> : null}</Pressable>)}</ScrollView>
+            <View style={s.row}>
+              <Text style={[s.h1, { flex: 1, fontSize: 20 }]}>{pickerTitle}</Text>
+              <Pressable testID="business-information-country-close" accessibilityRole="button" accessibilityLabel="Close country picker" hitSlop={8} onPress={closePicker}><Icon name="close" size={24} /></Pressable>
+            </View>
+            <TextInput testID="business-information-country-search" accessibilityLabel={`Search ${pickerTitle.toLowerCase()}`} style={s.fld} value={cq} onChangeText={setCq} placeholder="Search" placeholderTextColor={t.mute} autoFocus />
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
+              {list.length === 0 ? <Text accessibilityLiveRegion="polite" style={s.mut}>No countries found.</Text> : null}
+              {list.map(c => <Pressable key={c.code} accessibilityRole="button" accessibilityLabel={picker === 'phone' ? `${c.name} +${c.dial}` : c.name} onPress={() => {
+                set(picker === 'phone' ? 'phone_country' : 'country', c.code);
+                closePicker();
+              }} style={[s.ar, s.div]}><Text style={{ fontSize: 22 }}>{flagOf(c.code)}</Text><Text style={[s.rt, { flex: 1 }]}>{c.name}</Text>{picker === 'phone' ? <Text style={s.mut}>+{c.dial}</Text> : null}</Pressable>)}
+            </ScrollView>
           </View>
           </KeyboardAvoidingView>
         </View>
