@@ -15,6 +15,7 @@ type NotificationRow = {
   feature_name: string | null; notification_type?: string | null; destination?: string | null;
   metadata?: Record<string, unknown> | null; created_at: string;
 };
+const MAIN_NOTIFICATION_FILTER = `and(${CUSTOMER_NOTIFICATION_FILTER},or(notification_type.is.null,notification_type.neq.connection_follow))`;
 const PINK = '#FBE8EF', MAGENTA = '#BF008E', INK = '#302631', MUTED = '#827783';
 const featureKey = (value?: string | null) => (value || 'general').trim().toLowerCase();
 const destinationFor = (n: NotificationRow): string | null => {
@@ -49,7 +50,7 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
     if (!auth.user) { setItems([]); setLoading(false); setError('Sign in to view your notifications.'); return; }
     const { data, error: queryError } = await supabase.from('notifications')
       .select('id,title,body,read,feature_name,notification_type,destination,metadata,created_at')
-      .eq('user_id', auth.user.id).or(CUSTOMER_NOTIFICATION_FILTER).order('created_at', { ascending: false }).limit(100);
+      .eq('user_id', auth.user.id).or(MAIN_NOTIFICATION_FILTER).order('created_at', { ascending: false }).limit(100);
     if (queryError) setError(queryError.message);
     else {
       const rows = (data || []) as NotificationRow[];
@@ -92,7 +93,7 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
   const markAll = async () => {
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user || unread === 0) return;
-    const { error: updateError } = await supabase.from('notifications').update({ read: true, updated_at: new Date().toISOString() }).eq('user_id', auth.user.id).eq('read', false).or(CUSTOMER_NOTIFICATION_FILTER);
+    const { error: updateError } = await supabase.from('notifications').update({ read: true, updated_at: new Date().toISOString() }).eq('user_id', auth.user.id).eq('read', false).or(MAIN_NOTIFICATION_FILTER);
     if (updateError) setError(updateError.message);
     else setItems(prev => prev.map(n => ({ ...n, read: true })));
   };

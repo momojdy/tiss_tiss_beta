@@ -9,7 +9,7 @@ import {PreviewBackProvider} from '../home/discovery/PreviewNavigationContext';
 import {BodyAvatarEditor,useProfilePreview} from './ProfilePreviewContext';
 import {PrivatePage,SocialPage} from './ProfilePages';
 import {useMemberAccount} from './useMemberAccount';
-import {MemberConnectionsScreen} from './MemberConnectionsScreen';
+import ConnectionsScreen, {ConnectionProfile} from './MemberConnectionsScreen';
 import {MemberProfileEditor,MemberProfileField} from './MemberProfileEditor';
 import AccountSecurityScreen from '../mainAccountSecurityScreen';
 import {MemberPhotoSheet} from './MemberPhotoSheet';
@@ -61,7 +61,14 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
   openAccount={memberUserId?()=>go({id:'member-account',page:'utility'}):undefined}
   openQr={memberUserId&&memberQrNavigation?()=>go({id:'qr',page:'utility'}):undefined}/>;
  case 'editField':return r.field&&account?.identity?<MemberProfileField c={c} dark={dark} field={r.field} initialValue={account.identity[r.field]} lock={editLock} save={saveIdentityField} back={back}/>:null;
- case 'connections':return <MemberConnectionsScreen initialKind={r.connection??'following'} userId={memberUserId} c={c} back={back}/>;
+ case 'connections':
+ case 'connectionNotices':
+ case 'connectionFeed':return <ConnectionsScreen c={c} initialTab={r.connection??'following'} active={r===current} onBack={back}
+  mode={r.page==='connectionNotices'?'notices':r.page==='connectionFeed'?'feed':'people'}
+  onOpenPerson={(personId,person)=>go({id:'connection-person-'+personId,page:'connectionPerson',personId,person})}
+  onOpenNotifications={()=>go({id:'connection-notices',page:'connectionNotices'})}
+  onOpenFeed={()=>go({id:'connection-feed',page:'connectionFeed'})}/>;
+ case 'connectionPerson':return r.personId?<ConnectionProfile c={c} personId={r.personId} initialPerson={r.person} onBack={back}/>:null;
  case 'record':return <RecordPage route={r} c={c} values={values} save={(key,value)=>setValues(p=>({...p,[key]:value}))} back={back}/>;
  case 'detail':{const post=posts.find(p=>p.id===r.post);return <View style={{flex:1,backgroundColor:c.surface}}><Header title="Work" c={c} back={back}/>{post?<ScrollView><Image source={photos[post.photo]} style={{width:'100%',aspectRatio:1}}/><Text style={{fontSize:16,color:c.ink,padding:14}}>{post.title}</Text><View style={{flexDirection:'row',gap:10,padding:14}}>{(['liked','saved','reacted'] as const).map(key=><Pill key={key} c={c} label={key==='liked'?'Like':key==='saved'?'Collect':'React'} selected={post[key]} onPress={()=>setPosts(p=>p.map(x=>x.id===post.id?{...x,[key]:!x[key]}:x))}/>)}</View></ScrollView>:<Empty c={c}/>}</View>;}
  case 'bodyAvatar':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="My avatar" c={c} back={back}/><ScrollView contentContainerStyle={{padding:14,paddingBottom:insets.bottom+20}}><BodyAvatarEditor c={c} initial={avatar} onSave={value=>{saveAvatar(value);back();}}/></ScrollView></View>;

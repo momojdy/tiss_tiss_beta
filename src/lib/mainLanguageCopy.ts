@@ -567,7 +567,32 @@ const rows: readonly (readonly [string,string,string,string,string])[] = [
     "Rechèch popilè",
     "Búsquedas populares",
     "热门搜索"
-  ]
+  ],
+  ["Load more", "Charger la suite", "Chaje plis rezilta", "Cargar más resultados", "加载更多"],
+  ["Accept", "Accepter", "Aksepte", "Aceptar", "接受"],
+  ["Add friend", "Ajouter un ami", "Ajoute yon zanmi", "Agregar amigo", "添加好友"],
+  ["Decline", "Refuser", "Refize", "Rechazar", "拒绝"],
+  ["Follow", "S’abonner", "Swiv", "Seguir", "关注"],
+  ["Following", "Abonnements", "Moun w ap swiv", "Cuentas seguidas", "关注"],
+  ["Friends", "Amis", "Zanmi", "Amigos", "好友"],
+  ["Request sent", "Demande envoyée", "Demann lan voye", "Solicitud enviada", "请求已发送"],
+  ["Wantiss member", "Membre de Wantiss", "Manm Wantiss", "Miembro de Wantiss", "Wantiss 会员"],
+  ["Wantiss profile", "Profil Wantiss", "Pwofil Wantiss", "Perfil de Wantiss", "Wantiss 个人主页"],
+  ["{name} accepted your friend request.", "{name} a accepté votre demande d'ami.", "{name} aksepte demann zanmi ou an.", "{name} aceptó su solicitud de amigo.", "{name} 接受了你的好友申请。"],
+  ["Unfollow", "Se désabonner", "Sispann swiv", "Dejar de seguir", "取消关注"],
+  ["Followers", "Abonnés", "Moun k ap swiv ou", "Seguidores", "粉丝"],
+  ["Connections", "Relations", "Koneksyon", "Conexiones", "社交关系"],
+  ["Following feed", "Fil des abonnements", "Piblikasyon moun w ap swiv", "Publicaciones de cuentas seguidas", "关注动态"],
+  ["Connection notifications", "Notifications de relations", "Notifikasyon sou koneksyon", "Notificaciones de conexiones", "社交通知"],
+  ["Connection notifications, {count} unread", "Notifications de relations, {count} non lues", "Notifikasyon sou koneksyon, {count} ou poko li", "Notificaciones de conexiones, {count} sin leer", "社交通知，{count} 条未读"],
+  ["Could not update connections.", "Impossible d’actualiser les relations.", "Nou pa t ka mete koneksyon yo ajou.", "No se pudieron actualizar las conexiones.", "无法更新社交关系。"],
+  ["{name} started following you.", "{name} s’est abonné à votre profil.", "{name} kòmanse swiv ou.", "{name} empezó a seguirte.", "{name} 开始关注你了。"],
+  ["{name} sent you a friend request.", "{name} vous a envoyé une demande d’ajout.", "{name} voye yon demann zanmi ba ou.", "{name} te envió una solicitud de amistad.", "{name} 向你发送了好友申请。"],
+  ["No connection notifications yet.", "Aucune notification de relations pour le moment.", "Poko gen notifikasyon sou koneksyon.", "Aún no hay notificaciones de conexiones.", "暂无社交通知。"],
+  ["No moments from people you follow yet.", "Aucun moment des personnes que vous suivez pour l’instant.", "Moun w ap swiv yo poko gen moman ki parèt isit la.", "Aún no hay momentos de las personas que sigues.", "你关注的人暂无动态。"],
+  ["No people in this list yet.", "Personne dans cette liste pour le moment.", "Poko gen pèsonn nan lis sa a.", "Aún no hay nadie en esta lista.", "此列表中暂无用户。"],
+  ["This profile is unavailable.", "Ce profil est indisponible.", "Pwofil sa a pa disponib.", "Este perfil no está disponible.", "此个人主页暂不可用。"],
+  ["This action needs a server update.","Cette action nécessite une mise à jour du serveur.","Aksyon sa a bezwen yon mizajou sou sèvè a.","Esta acción requiere una actualización del servidor.","此操作需要更新服务器。"],
 ];
 const copy = new Map(rows.map(row=>[row[0],row] as const));
 const indexes: Record<WantissLocale,0|1|2|3|4>={en:0,fr:1,ht:2,es:3,'zh-Hans':4};

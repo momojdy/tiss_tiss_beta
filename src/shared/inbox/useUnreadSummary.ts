@@ -19,7 +19,7 @@ async function readSummary(userId:string):Promise<UnreadSummary> {
     collectPages<{id:string;feature_name:string|null}>(async after=>{
       let query=supabase.from('notifications').select('id,feature_name').eq('user_id',userId).eq('read',false)
         .or('vendor_id.is.null,notification_type.in.(friend_request,friend_accepted)')
-        .or('notification_type.is.null,notification_type.not.in.(store_message,goodies_ingredient_request)')
+        .or('notification_type.is.null,notification_type.not.in.(store_message,goodies_ingredient_request,connection_follow)')
         .order('id').limit(250);
       if(after)query=query.gt('id',after);
       return await query;

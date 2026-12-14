@@ -1,3 +1,4 @@
+import type {ConnectionPerson} from './connections';
 /** WTX-TB-004 — isolated design fixtures, never sent to live APIs. */
 export const TABS=['Works','Liked','Collections','Reactions'] as const;
 export type Tab=typeof TABS[number];
@@ -29,7 +30,7 @@ export const PRIVACY:Privacy={membership:'Private',moments:'Friends only',works:
 export type Identity={nickname:string;bio:string;gender:string;signature:string;birthday:string};
 export const IDENTITY:Identity={nickname:'Wantiss member',bio:'',gender:'Not specified',signature:'',birthday:''};
 export type MemberConnectionKind='following'|'followers'|'friends';
-export type Route={id:string;page:'private'|'social'|'edit'|'privacy'|'media'|'compose'|'record'|'detail'|'creator'|'bodyAvatar'|'utility'|'connections'|'editField';connection?:MemberConnectionKind;field?:keyof Identity;title?:string;record?:RecordKey;post?:string;giftDirection?:'All'|'Received'|'Granted'};
+export type Route={id:string;page:'private'|'social'|'edit'|'privacy'|'media'|'compose'|'record'|'detail'|'creator'|'bodyAvatar'|'utility'|'connections'|'editField'|'connectionPerson'|'connectionFeed'|'connectionNotices';personId?:string;person?:ConnectionPerson;connection?:MemberConnectionKind;field?:keyof Identity;title?:string;record?:RecordKey;post?:string;giftDirection?:'All'|'Received'|'Granted'};
 export const ROOT:Route={id:'private',page:'private'};
 export function filterMedia(items:Media[],filter:Filter){return items.filter(x=>filter==='All'||(filter==='Videos'&&x.kind==='video')||(filter==='Photos'&&x.kind==='photo')||(filter==='Live Photos'&&x.kind==='live'));}
 export function filterPosts(items:Post[],tab:Tab,privateOnly=false){return items.filter(p=>tab==='Works'?p.id.startsWith('work-')&&(!privateOnly||p.private):tab==='Liked'?p.liked:tab==='Collections'?p.saved:p.reacted);}
