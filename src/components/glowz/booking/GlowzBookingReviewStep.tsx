@@ -85,7 +85,7 @@ export function GlowzBookingReviewStep({ draft: b, provider: p, flow }: { draft:
         <GlowzText kind="small" weight={600}>Cancellation policy</GlowzText>
         <GlowzText kind="small">Free cancellation until 24 hours before. Late cancellation: 50% fee. No-show: full price. Price and policy are saved with your booking.</GlowzText>
       </GlowzCard>
-      <GlowzText kind="small" muted>Prototype: no payment is taken and nothing is sent to the provider.</GlowzText>
+      <GlowzText kind="small" muted>Payment and booking requests are unavailable.</GlowzText>
       <GlowzHoldTimer until={b.hold} paused={b.processing} onExpire={flow.expireHold} />
     </View>
   );

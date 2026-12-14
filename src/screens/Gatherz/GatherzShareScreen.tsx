@@ -19,8 +19,8 @@ export default function GatherzShareScreen({ id }: { id: string }) {
  <Text selectable style={{ color:t.mute, marginTop:18 }}>{link}</Text>
  {btn('Copy event link', () => { void Clipboard.setStringAsync(link); setSent(true); })}
  {btn('Share event', () => { void Share.share({ message:event.title + '\\n' + link }); })}
- {btn('Send in Wantiss Messages (demo)', () => { setSent(true); nav.push('msgs'); })}
- {sent ? <Notice title="Ready to share" body="The demo link is available. No real Wantiss message was delivered." /> : null}
+ {btn('Open Wantiss Messages', () => { setSent(true); nav.push('msgs'); })}
+ {sent ? <Notice title="Ready to share" body="Link available. No message was sent." /> : null}
  <Notice title="Your QR stays private" body="Sharing an event never includes your ticket QR or transfers ownership." />
  </> : <Notice title="Event not found" action="Go back" onAction={nav.back} />}
  </View></Page>;

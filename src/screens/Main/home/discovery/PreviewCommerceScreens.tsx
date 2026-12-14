@@ -56,10 +56,6 @@ function validateAddress(address: PreviewAddress): AddressErrors {
   return errors;
 }
 
-function Notice({ children = 'Design preview · Sample products & prices' }: { children?: React.ReactNode }) {
- const {styles:s}=useTheme();
-  return <Text style={s.notice}>{children}</Text>;
-}
 
 type PreviewCartScreenProps = {
   lines: readonly PreviewCartLine[];
@@ -85,7 +81,6 @@ export function PreviewCartScreen({ lines, onQuantity, onRemove, onCheckout, onP
       {resolved.length ? (
         <>
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.cartContent}>
-            <Notice />
             {resolved.map(({ line, product, quantity: itemQuantity }) => (
               <View key={line.key} style={s.cartRow}>
                 <Pressable
@@ -139,31 +134,26 @@ export function PreviewCartScreen({ lines, onQuantity, onRemove, onCheckout, onP
                 </View>
               </View>
             ))}
-            <View style={s.cartAside}>
-              <Feather name="shopping-bag" size={17} color={colors.accent} />
-              <Text style={s.asideText}>Your selections stay in this preview session.</Text>
-            </View>
           </ScrollView>
           <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}>
             <View style={s.totalRow}>
               <View>
-                <Text style={s.totalLabel}>Sample subtotal</Text>
+                <Text style={s.totalLabel}>Subtotal</Text>
                 <Text style={s.totalDetail}>{quantity} {quantity === 1 ? 'item' : 'items'}</Text>
               </View>
               <Text style={s.totalValue} accessibilityLiveRegion="polite">{formatPreviewPrice(subtotal)}</Text>
             </View>
             <Pressable testID="preview-cart-checkout" accessibilityRole="button" onPress={onCheckout} style={s.primaryButton}>
-              <Text style={s.primaryButtonText}>Preview checkout</Text>
+              <Text style={s.primaryButtonText}>Checkout</Text>
               <Feather name="arrow-right" size={18} color="#FFFFFF" />
             </Pressable>
           </View>
         </>
       ) : (
         <View style={s.emptyState}>
-          <Notice />
           <PreviewEmpty
             title="Make room for a good find"
-            message="Choose a sample product and add it to your preview cart."
+            message="Add products to your cart as you shop."
             onAction={onBack}
             actionLabel="Keep exploring"
           />
@@ -264,7 +254,7 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
           <Text accessibilityRole="header" style={s.successTitle}>That’s the journey.</Text>
           <Text style={s.successMessage}>You explored the checkout design with {quantity} sample {quantity === 1 ? 'item' : 'items'}.</Text>
           <View style={s.successSummary}>
-            <Text style={s.totalLabel}>Sample subtotal</Text>
+            <Text style={s.totalLabel}>Subtotal</Text>
             <Text style={s.totalValue}>{formatPreviewPrice(subtotal)}</Text>
           </View>
           <Text style={s.successReassurance}>No order was placed and no payment was taken.</Text>
@@ -282,23 +272,22 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
   return (
     <View style={s.screen} testID="preview-checkout-screen">
       <View style={s.screen} aria-hidden={addressOpen||voucherOpen} accessibilityElementsHidden={addressOpen||voucherOpen} importantForAccessibility={addressOpen||voucherOpen ? 'no-hide-descendants' : 'auto'}>
-        <PreviewHeader title="Checkout preview" onBack={onBack} />
+        <PreviewHeader title="Checkout" onBack={onBack} />
         {resolved.length ? (
           <>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.checkoutContent}>
-              <Notice>Design preview · No order or payment</Notice>
               <Text style={s.sectionTitle}>Delivery address</Text>
               <Pressable
                 testID="preview-address-open"
                 accessibilityRole="button"
-                accessibilityLabel={address ? 'Edit preview delivery address' : 'Add a sample delivery address'}
+                accessibilityLabel={address ? 'Edit delivery address' : 'Add a delivery address'}
                 onPress={() => setAddressOpen(true)}
                 style={s.addressSummary}
               >
                 <View style={s.addressIcon}><Feather name="map-pin" size={20} color={colors.accent} /></View>
                 <View style={s.flex}>
-                  <Text style={s.addressName}>{address?.name ?? 'Add a sample address'}</Text>
-                  <Text style={s.addressText}>{address ? `${address.line}\n${address.city}` : 'Try the delivery details form.'}</Text>
+                  <Text style={s.addressName}>{address?.name ?? 'Add an address'}</Text>
+                  <Text style={s.addressText}>{address ? `${address.line}\n${address.city}` : ''}</Text>
                   {address && <Text style={s.addressText}>{address.phone}</Text>}
                 </View>
                 <Feather name={address ? 'edit-2' : 'plus'} size={18} color={colors.ink} />
@@ -328,22 +317,22 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
               <View style={s.summaryRow}><Text style={s.summaryLabel}>Delivery</Text><Text style={s.summaryMuted}>Not calculated</Text></View>
               <View style={s.checkoutNote}>
                 <Feather name="info" size={16} color={colors.muted} />
-                <Text style={s.checkoutNoteText}>Prices are samples. Delivery, payment, and order processing are not connected in this preview.</Text>
+                <Text style={s.checkoutNoteText}>Ordering and payment are unavailable.</Text>
               </View>
             </ScrollView>
             <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}>
               <View style={s.totalRow}>
-                <Text style={s.totalLabel}>Sample subtotal</Text>
+                <Text style={s.totalLabel}>Subtotal</Text>
                 <Text style={s.totalValue}>{formatPreviewPrice(subtotal)}</Text>
               </View>
               <Pressable testID="preview-checkout-finish" accessibilityRole="button" onPress={finish} style={s.primaryButton}>
-                <Text style={s.primaryButtonText}>Finish preview</Text>
+                <Text style={s.primaryButtonText}>Done</Text>
                 <Feather name="check" size={18} color="#FFFFFF" />
               </Pressable>
             </View>
           </>
         ) : (
-          <PreviewEmpty title="Nothing to preview yet" message="Add a sample product to try the checkout design." onAction={onBack} actionLabel="Go back" />
+          <PreviewEmpty title="Nothing to preview yet" message="Add products to continue." onAction={onBack} actionLabel="Go back" />
         )}
       </View>
       {voucherOpen?<PreviewVoucherSheet groups={voucherGroups} value={voucherChoice} onApply={value=>{onVoucherChoice(value);setVoucherOpen(false);}} onClose={()=>setVoucherOpen(false)}/>:null}
@@ -359,10 +348,10 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
               </Pressable>
             </View>
             <ScrollView ref={addressScroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={s.addressForm}>
-              <Text style={s.formHelp}>Choose an existing sample address or edit below. This session is not saved to your account.</Text>
+              <Text style={s.formHelp}>Choose an address or enter a new one.</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.addressSuggestions}>
                 {visibleDemoAddresses(delivery).map(row => <Pressable key={row.id} testID={'preview-checkout-saved-address-'+row.id}
-                  accessibilityRole="button" accessibilityLabel={'Use sample address in '+row.region}
+                  accessibilityRole="button" accessibilityLabel={'Use address in '+row.region}
                   onPress={() => {const selected=selectDemoAddress(delivery,row.id);onDelivery(selected);setAddress(fromDemoAddress(row));setDraft(fromDemoAddress(row));setErrors({});closeAddress();}}
                   style={s.addressSuggestion}><Feather name="map-pin" size={13} color={colors.accent}/><Text numberOfLines={1} style={s.sampleButtonText}>{row.region}</Text></Pressable>)}
               </ScrollView>
@@ -373,7 +362,7 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
                 style={s.sampleButton}
               >
                 <Feather name="zap" size={14} color={colors.accent} />
-                <Text style={s.sampleButtonText}>Use sample details</Text>
+                <Text style={s.sampleButtonText}>Use saved address</Text>
               </Pressable>
               <Text style={s.fieldLabel}>Full name</Text>
               <TextInput
@@ -461,7 +450,6 @@ const useTheme=()=>useCommerceTheme(s,colors);
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
   flex: { flex: 1, minWidth: 0 },
-  notice: { fontSize: 10, color: colors.muted, lineHeight: 16, paddingVertical: 12 },
   headerCount: { minWidth: 26, height: 26, borderRadius: 13, overflow: 'hidden', textAlign: 'center', lineHeight: 26, paddingHorizontal: 6, backgroundColor: colors.blush, color: colors.accent, fontSize: 11, fontWeight: '600' },
   cartContent: { paddingHorizontal: 16, paddingBottom: 20 },
   cartRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 18, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
@@ -477,8 +465,6 @@ const s = StyleSheet.create({
   stepperButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   quantity: { minWidth: 23, textAlign: 'center', fontSize: 12, color: colors.ink, fontWeight: '600' },
   removeButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  cartAside: { flexDirection: 'row', gap: 10, alignItems: 'center', paddingTop: 24, paddingBottom: 7 },
-  asideText: { flex: 1, fontSize: 11, lineHeight: 17, color: colors.muted },
   footer: { paddingHorizontal: 18, paddingTop: 15, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, backgroundColor: colors.surface, gap: 15 },
   totalRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   totalLabel: { fontSize: 12, color: colors.ink },

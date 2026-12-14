@@ -13,7 +13,7 @@ import {getPreviewChatThread,type PreviewChatSession} from './previewSellerChatM
 export type ChatQuickMenuPage='menu'|QuickMenuAction;
 const logo='https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/WantisslogoOuterless.PNG';
 
-/** The canonical Wantiss popup, in the existing preview Modal's active layer.
+/** Mount in the active modal so notifications stay above the conversation.
  * Never read live inbox, Wallet, account or payment data from this design. */
 export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onAction,onSeller,onBack,onClose,inbox,feature='marketplace',testID='preview-chat-quick-menu-sheet',dark:darkOverride}:{dark?:boolean;
   page:ChatQuickMenuPage;feature?:string|null;session?:PreviewChatSession;sellerId?:string;reducedMotion:boolean;inbox?:QuickMenuInbox;testID?:string;
@@ -67,7 +67,6 @@ export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onActi
         </>:<View style={s.detail}>
           <Text accessibilityRole="header" style={s.title}>{selected?.[1]}</Text>
           {page==='messages'||page==='notifications'?<>
-            <Text style={[s.hint,dark&&{color:'#B7ABB9'}]}>Design preview · Sample conversations only</Text>
             {list.length?list.map(id=>{
               const item=selectPreviewProducts({sellerId:id})[0];
               if(!item||!session)return null;
@@ -76,9 +75,9 @@ export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onActi
                 onPress={()=>onSeller?.(id)} style={s.seller}>
                 <ThinMenuIcon name="message-circle" color={menuIcon}/>
                 <View style={s.grow}><Text numberOfLines={1} style={s.sellerName}>{item.sellerName}</Text>
-                  <Text style={[s.hint,dark&&{color:'#B7ABB9'}]}>{thread.unread?thread.unread+' new sample messages':'Sample conversation'}</Text></View>
+                  <Text style={[s.hint,dark&&{color:'#B7ABB9'}]}>{thread.unread?thread.unread+' new messages':'Conversation'}</Text></View>
               </Pressable>;
-            }):<Text style={[s.hint,dark&&{color:'#B7ABB9'}]}>No new sample notifications.</Text>}
+            }):<Text style={[s.hint,dark&&{color:'#B7ABB9'}]}>No new notifications.</Text>}
           </>:<Text style={[s.hint,dark&&{color:'#B7ABB9'}]}>{page==='dark'?'Use the appearance shortcut to switch Main Wantiss between light and dark mode.':'This destination is represented for design only. No live account operation is connected.'}</Text>}
           <Pressable accessibilityRole="button" accessibilityLabel="Back to quick menu" onPress={onBack} style={s.back}><Text style={[s.cancelText,menuInk?{color:menuInk}:null]}>Back to shortcuts</Text></Pressable>
         </View>}

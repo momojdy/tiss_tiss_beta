@@ -8,7 +8,6 @@ import { categoryIcon } from '../../../util/Glowz/catalog';
 import { GlowzArt } from '../GlowzArt';
 import { GlowzText } from '../GlowzText';
 
-/** 3x3 sample portfolio. Tiles open a larger view. */
 export function GlowzProviderPortfolioTab({ provider: p }: { provider: Provider }) {
   const { openSheet } = useGlowzSheet();
   const g = useGutter();

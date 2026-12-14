@@ -1,4 +1,3 @@
-/** Frontend-only Gatherz social demo data; mirrors the v8.1 Discover/My tabs. */
 export interface DemoCircle { id: string; name: string; category: string; members: number; private: boolean; closed: boolean }
 export interface DemoMoment { id: string; eventId: string; caption: string; owner: string; official: boolean; public: boolean; uri?: string }
 export const demoCircles: DemoCircle[] = [

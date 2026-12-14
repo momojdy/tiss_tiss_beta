@@ -48,7 +48,7 @@ export function GlowzMapView({ providers, selectedId, onSelect }: { providers: P
       {providers.map((p) => (
         <Pin key={p.id} provider={p} selected={p.id === selectedId} onPress={() => onSelect(p.id)} left={`${12 + (hash(p.id) % 72)}%`} top={`${22 + (hash(p.id + 'y') % 60)}%`} />
       ))}
-      <GlowzText kind="small" muted style={{ position: 'absolute', left: 10, bottom: 8, right: 10 }}>Sample map. Home-service pros show a service area, not an address.</GlowzText>
+      <GlowzText kind="small" muted style={{ position: 'absolute', left: 10, bottom: 8, right: 10 }}>Home-service providers show their service area.</GlowzText>
     </View>
   );
 }

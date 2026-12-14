@@ -43,12 +43,12 @@ export function ChatHeader({title, onBack, children, subtitle, onTitlePress, onQ
   </View>;
 }
 export function ChatMerchantMark({name, size = 38}: {name: string; size?: number}) {
-  return <View accessible accessibilityLabel={name + ' sample shop'} style={[s.mark,{width:size,height:size,borderRadius:size >= 60 ? size/2 : 6}]}>
+  return <View accessible accessibilityLabel={name + ' shop'} style={[s.mark,{width:size,height:size,borderRadius:size >= 60 ? size/2 : 6}]}>
     <Text numberOfLines={1} style={[s.markText,{fontSize:size * 0.36}]}>{name.slice(0,1).toUpperCase()}</Text>
   </View>;
 }
 export function ChatStars({rating, size=12, showNumber=true, compact=false}: {rating:number; size?:number; showNumber?:boolean; compact?:boolean}) {
-  return <View style={s.stars} accessible accessibilityLabel={rating.toFixed(1)+' out of 5, sample rating'}>
+  return <View style={s.stars} accessible accessibilityLabel={rating.toFixed(1)+' out of 5'}>
     {compact?<Ionicons name="star" color={colors.accent} size={size}/>: [1,2,3,4,5].map(n=><Ionicons key={n} name={rating>=n?'star':rating>=n-.5?'star-half':'star-outline'} color={colors.accent} size={size}/>)}
     {showNumber?<Text numberOfLines={1} style={s.ratingText}>{rating.toFixed(1)}</Text>:null}
   </View>;
@@ -83,7 +83,7 @@ function Empty({title,message,icon='inbox'}:{title:string;message:string;icon?:I
 const pages: Record<ChatPage,string> = {
   impression:'Shop impression', card:'Shop business card', media:'Shared media', sharedProducts:'Shared products', search:'Search chat history', credentials:'Shop qualifications', share:'Share shop information',
   benefits:'Shopping protections',
-  states:'Preview states',
+  states:'Display options',
 };
 export function merchantChatRating(product:PreviewProduct):number {
   const items=selectPreviewProducts({sellerId:product.sellerId});
@@ -101,7 +101,7 @@ export function PreviewChatSubscreen({page, product, session, following, onBack,
   const credibility=useMemo(()=>previewShopCredibility(product.sellerId,own,following),[product.sellerId,own,following]);
   const rating=merchantChatRating(product);
   const [query,setQuery]=useState('');
-  const messageName=(message:typeof thread.messages[number])=>message.kind==='product'?getPreviewProduct(message.productId)?.title??'Sample product':message.text;
+  const messageName=(message:typeof thread.messages[number])=>message.kind==='product'?getPreviewProduct(message.productId)?.title??'Product unavailable':message.text;
   const media=useMemo(()=>thread.messages.flatMap((message):GalleryItem[]=>{
     if(message.kind==='recalled')return [];
     const messageId=String(message.id);
@@ -114,8 +114,8 @@ export function PreviewChatSubscreen({page, product, session, following, onBack,
   switch(page){
     case 'impression':
       content=<><Section>
-        <View style={s.merchantRow}><ChatMerchantMark name={product.sellerName} size={64}/><View style={s.grow}><Text style={s.merchantName}>{product.sellerName}</Text><Text style={s.smallBadge}>SAMPLE SHOP</Text><Text style={s.description}>{credibility.followers.toLocaleString('en-PH')} followers · Sample data</Text></View></View>
-        <View style={s.experience}><View style={s.grow}><View style={s.inline}><Text style={s.accent}>Overall experience</Text><ChatStars rating={rating}/></View><Text style={s.description}>All values are illustrative.</Text></View></View>
+        <View style={s.merchantRow}><ChatMerchantMark name={product.sellerName} size={64}/><View style={s.grow}><Text style={s.merchantName}>{product.sellerName}</Text><Text style={s.description}>{credibility.followers.toLocaleString('en-PH')} followers</Text></View></View>
+        <View style={s.experience}><View style={s.grow}><View style={s.inline}><Text style={s.accent}>Overall experience</Text><ChatStars rating={rating}/></View></View></View>
       </Section><Section>
         {[{name:'Item quality',value:rating},{name:'Delivery',value:4.8},{name:'Service',value:4.5}].map(metric=><View key={metric.name} style={s.metric}><Text numberOfLines={2} style={s.metricLabel}>{metric.name}</Text><View style={s.track}><View style={[s.fill,{width:`${Math.min(100,metric.value*20)}%`}]}/></View><Text style={s.metricValue}>{metric.value.toFixed(1)}</Text><Text style={s.accent}>{metric.value>=4.8?'High':'Medium'}</Text></View>)}
       </Section><Caption>Basic information</Caption><View style={s.basic}>
@@ -126,23 +126,23 @@ export function PreviewChatSubscreen({page, product, session, following, onBack,
       </View></>;break;
     case 'card':
       content=<View style={s.cardPage}><View style={s.cardBand}/><View style={s.cardIdentity}><ChatMerchantMark name={product.sellerName} size={96}/><Text style={s.cardName}>{product.sellerName}</Text></View>
-        <View style={s.qr}><QRCode value={'wantiss-preview:shop:'+encodeURIComponent(product.sellerId)} size={156} color={colors.accent} backgroundColor="#FFFFFF"/></View><Text style={s.description}>Sample shop code · Not a live link</Text></View>;break;
+        <View style={s.qr}><QRCode value={'wantiss-preview:shop:'+encodeURIComponent(product.sellerId)} size={156} color={colors.accent} backgroundColor="#FFFFFF"/></View><Text style={s.description}>Public link unavailable</Text></View>;break;
     case 'media': case 'sharedProducts':
       content=<ConversationGallery items={media} products={page==='sharedProducts'} preview onSelect={item=>{if(item.kind==='product'&&item.reference)onProduct(item.reference);else onJump(Number(item.messageId));}}/>;break;
     case 'search':{
       const matches=query.trim()?thread.messages.filter(message=>messageName(message).toLowerCase().includes(query.trim().toLowerCase())):[];
       content=<><View style={s.search}><Feather name="search" size={17} color={colors.muted}/><TextInput accessibilityLabel="Search chat history" testID="preview-chat-history-query" autoCapitalize="none" value={query} onChangeText={setQuery} placeholder="Search this conversation" autoFocus placeholderTextColor={colors.muted} style={s.searchInput}/></View>
-        {matches.length?<Section>{matches.map(message=><Row key={message.id} title={messageName(message)} description={message.from==='seller'?product.sellerName:'You'} onPress={()=>onJump(message.id)}/>)}</Section>:<Empty title={query.trim()?'No matching messages':'Search this conversation'} message={query.trim()?'Try another word.':'Find sample messages and shared products.'} icon="search"/>}</>;break;
+        {matches.length?<Section>{matches.map(message=><Row key={message.id} title={messageName(message)} description={message.from==='seller'?product.sellerName:'You'} onPress={()=>onJump(message.id)}/>)}</Section>:<Empty title={query.trim()?'No matching messages':'Search this conversation'} message={query.trim()?'Try another word.':'Find messages and shared products.'} icon="search"/>}</>;break;
     }
     case 'states':
       content=<><Caption>Development-only visual checks for this conversation</Caption><Section>{(['ready','loading','empty','error','offline'] as const).map(state=><Row key={state} title={state[0].toUpperCase()+state.slice(1)} onPress={()=>onState(state)}/>)}</Section></>;break;
     default:{
       const info:Partial<Record<ChatPage,{title:string;body:string;icon:IconName}>>={
-        credentials:{title:'Sample qualifications',body:'This merchant is fictional. No business license, certification or verified status is asserted.',icon:'shield'},
-        share:{title:'Share shop information',body:'Sharing and external links are not connected in this local design.',icon:'share-2'},
+        credentials:{title:'Qualifications',body:'This merchant is fictional. No business license, certification or verified status is asserted.',icon:'shield'},
+        share:{title:'Share shop information',body:'Public shop links are unavailable.',icon:'share-2'},
         benefits:{title:'Shopping protection',body:'Illustrative service and return details. Actual protections will be defined by each Wantiss feature.',icon:'shield'},
       };
-      const item=info[page]??{title:pages[page],body:'Design preview only.',icon:'info' as const};
+      const item=info[page]??{title:pages[page],body:'This option is unavailable.',icon:'info' as const};
       content=<Empty title={item.title} message={item.body} icon={item.icon}/>;break;
     }
   }

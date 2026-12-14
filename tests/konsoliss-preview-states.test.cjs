@@ -20,7 +20,7 @@ test('every required scenario exists once, grouped A-D, and every fixture obeys 
 test('top-left arithmetic: headline is (loaded + inbound) / purchased, never loaded-only',()=>{
  const p=S.previewProgress(byCode('C2'));
  assert.equal(p.loadedCbm,0.3);assert.equal(p.inboundCbm,0.1);assert.equal(p.allocatedCbm,0.4);assert.equal(p.reservedCbm,0.5);assert.equal(p.loadedPercent,80);
- const app=harness();app.click(app.find('Preview Konsoliss demo states')[0]);app.click(app.find('Open demo scenario list')[0]);app.click(app.find('Show demo state C2')[0]);
+ const app=harness();app.click(app.find('Explore shipment scenarios')[0]);app.click(app.find('Choose a shipment scenario')[0]);app.click(app.find('Show scenario C2')[0]);
  const text=app.text();
  assert.match(text,/0\.4 \/ 0\.5 CBM/);assert.doesNotMatch(text,/0\.3 \/ 0\.5 CBM/);
  assert.match(text,/Loaded 0\.3.*Inbound 0\.1/);
@@ -68,10 +68,10 @@ test('unassigned or containerless customers never inherit a physical container',
 });
 
 test('selector reaches every scenario and any scenario can be selected repeatedly or switched to any other',()=>{
- const app=harness();app.click(app.find('Preview Konsoliss demo states')[0]);
- const pick=code=>{app.click(app.find('Open demo scenario list')[0]);app.click(app.find('Show demo state '+code)[0]);};
- for(const code of CODES){pick(code);assert.ok(app.text().includes('DEMO ONLY · '+byCode(code).title),code);}
- for(const [a,b] of [['A1','C4'],['C4','D6'],['D6','B3'],['C7','A2'],['D6b','C6'],['C6','C6'],['D4','A1']]){pick(a);pick(b);assert.ok(app.text().includes('DEMO ONLY · '+byCode(b).title),a+'>'+b);}
+ const app=harness();app.click(app.find('Explore shipment scenarios')[0]);
+ const pick=code=>{app.click(app.find('Choose a shipment scenario')[0]);app.click(app.find('Show scenario '+code)[0]);};
+ for(const code of CODES){pick(code);assert.ok(app.text().includes(code+' · '+byCode(code).title),code);}
+ for(const [a,b] of [['A1','C4'],['C4','D6'],['D6','B3'],['C7','A2'],['D6b','C6'],['C6','C6'],['D4','A1']]){pick(a);pick(b);assert.ok(app.text().includes(b+' · '+byCode(b).title),a+'>'+b);}
  const html=code=>{pick(code);return app.webviews()[0]?.props.source.html;};
  assert.match(html('A1'),/data-empty="true"/);
  assert.match(html('A2'),/data-preview="true"[\s\S]*data-sent="0"/);
@@ -88,24 +88,24 @@ test('previous/next wrap, replay remounts the canvas, autoplay advances then sto
  assert.equal(S.stepPreviewIndex(0,-1),S.PREVIEW_SCENARIO_COUNT-1);assert.equal(S.stepPreviewIndex(S.PREVIEW_SCENARIO_COUNT-1,1),0);
  assert.equal(S.nextAutoplayIndex(0),1);assert.equal(S.nextAutoplayIndex(S.PREVIEW_SCENARIO_COUNT-1),null,'never snaps back to empty');
  assert.equal(S.autoplayDelayMs(0),9000);assert.equal(S.autoplayDelayMs(5),7000);
- const app=harness();app.click(app.find('Preview Konsoliss demo states')[0]);
- assert.match(app.text(),/A1 · New customer/);app.click(app.find('Next demo state')[0]);assert.match(app.text(),/A2 · Purchased/);
- app.click(app.find('Previous demo state')[0]);app.click(app.find('Previous demo state')[0]);assert.match(app.text(),/D6b · Data still loading/);
- app.click(app.find('Next demo state')[0]);assert.match(app.text(),/A1 · New customer/);
- app.click(app.find('Next demo state')[0]);const before=app.webviews()[0].props.key;app.click(app.find('Replay demo state')[0]);assert.notEqual(app.webviews()[0].props.key,before);
+ const app=harness();app.click(app.find('Explore shipment scenarios')[0]);
+ assert.match(app.text(),/A1 · New customer/);app.click(app.find('Next scenario')[0]);assert.match(app.text(),/A2 · Purchased/);
+ app.click(app.find('Previous scenario')[0]);app.click(app.find('Previous scenario')[0]);assert.match(app.text(),/D6b · Data still loading/);
+ app.click(app.find('Next scenario')[0]);assert.match(app.text(),/A1 · New customer/);
+ app.click(app.find('Next scenario')[0]);const before=app.webviews()[0].props.key;app.click(app.find('Replay scenario')[0]);assert.notEqual(app.webviews()[0].props.key,before);
  assert.match(app.text(),/A2 · Purchased/,'replay keeps the selected state');
- assert.ok(app.find('Play all demo states').length);app.click(app.find('Play all demo states')[0]);assert.ok(app.find('Pause demo tour').length);app.click(app.find('Pause demo tour')[0]);assert.ok(app.find('Play all demo states').length);
+ assert.ok(app.find('Play all scenarios').length);app.click(app.find('Play all scenarios')[0]);assert.ok(app.find('Pause scenario playback').length);app.click(app.find('Pause scenario playback')[0]);assert.ok(app.find('Play all scenarios').length);
 });
 
 test('exiting preview restores genuine account data and demo carries no real actions',()=>{
  const app=harness();const original=app.text();
- app.click(app.find('Preview Konsoliss demo states')[0]);app.click(app.find('Open demo scenario list')[0]);app.click(app.find('Show demo state C4')[0]);
- assert.match(app.text(),/DEMO ONLY/);
+ app.click(app.find('Explore shipment scenarios')[0]);app.click(app.find('Choose a shipment scenario')[0]);app.click(app.find('Show scenario C4')[0]);
+ assert.ok(app.find('Return to live data').length);
  app.click(app.find('Return to live data')[0]);
- assert.doesNotMatch(app.text(),/DEMO ONLY/);assert.ok(app.text().includes('Loaded 0.5'));assert.ok(original.includes('Loaded 0.5'));
+ assert.equal(app.find('Return to live data').length,0);assert.ok(app.text().includes('Loaded 0.5'));assert.ok(original.includes('Loaded 0.5'));
  assert.match(app.webviews()[0].props.source.html,/data-loaded="51.7"/);assert.match(app.webviews()[0].props.source.html,/data-demo="false"/);
  // Book Space is inert while the demo is on, so no support/checkout request can be created from fixtures.
- app.click(app.find('Preview Konsoliss demo states')[0]);
+ app.click(app.find('Explore shipment scenarios')[0]);
  const book=app.buttons(copy['home.book.title']+copy['home.book.subtitle'])[0];assert.ok(book,'Book Space card found');app.click(book);
  assert.equal(app.find('Konsoliss booking screen test boundary').length,0,'Book sheet does not open during demo');
  app.click(app.find('Return to live data')[0]);app.click(app.buttons(copy['home.book.title']+copy['home.book.subtitle'])[0]);

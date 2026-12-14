@@ -6,14 +6,14 @@ import { useGatherzActivity, type ActivityCategory } from '../../features/gather
 import { fonts, radius, useGatherzTheme } from '../../theme/gatherzTheme';
 
 const articles = [
-  ['Buying tickets', 'Pick a tier or group package, review the total and fees, then pay with your Wantiss Wallet. In this demo no money moves.'],
+  ['Buying tickets', 'Pick a tier or group package and review the total and fees. Payment is unavailable.'],
   ['Sending a ticket', 'Open a ticket and tap Send ticket. Pick a Wantiss contact or create a claim link. Your copy stays locked until the recipient accepts. Then it stops working and they get a new one.'],
-  ['Downloading tickets', 'The demo supports sharing reference details, not exporting a valid ticket image. Use Transfer ticket for a demo handoff.'],
+  ['Downloading tickets', 'Share the ticket reference or use Transfer ticket to give it to someone.'],
   ['QR check-in', 'Show your QR at the door. Each admission admits one person once.'],
   ['Refunds', 'Organizers set refund rules, shown before checkout. Open a ticket and tap Refund when eligible.'],
   ['Moments', 'After you check in you can share up to 3 photos per event. Photos only. Keep them private or delete them anytime.'],
   ['Circles', 'Join public circles, request to join private ones, and report posts or members from the button next to them.'],
-  ['Event changes', 'Demo event changes can be simulated from Help. They do not change schedules or issue refunds.'],
+  ['Event changes', 'Check with the organizer for schedule changes and refunds.'],
 ] as const;
 type Case = { id: string; topic: string; message: string; resolved: boolean; created: string };
 const supportCases: Case[] = [];
@@ -51,13 +51,13 @@ export function GatherzHelpArticleScreen({ id }: { id: string }) {
 export function GatherzSupportScreen({ id }: { id?: string }) {
   const { nav } = useGatherz(); const t = useGatherzTheme(); const [topic, setTopic] = useState(''); const [message, setMessage] = useState(''); const [error, setError] = useState('');
   const existing = supportCases.find(c => c.id === id);
-  if (id) return <Page><Header title={'Case ' + id} onBack={nav.back} />{existing ? <><Notice title={existing.topic + ' · ' + (existing.resolved ? 'Resolved' : 'Open')} body={existing.message + '\nReceived ' + existing.created + '. We reply in Wantiss Messages. This is a demo request.'} />{!existing.resolved ? <Action title="Mark as resolved" onPress={() => { existing.resolved = true; nav.back(); }} /> : null}</> : <Notice title="Case not found" />}</Page>;
+  if (id) return <Page><Header title={'Case ' + id} onBack={nav.back} />{existing ? <><Notice title={existing.topic + ' · ' + (existing.resolved ? 'Resolved' : 'Open')} body={existing.message + '\nReceived ' + existing.created + '. Saved on this device.'} />{!existing.resolved ? <Action title="Mark as resolved" onPress={() => { existing.resolved = true; nav.back(); }} /> : null}</> : <Notice title="Case not found" />}</Page>;
   return <Page><Header title="Contact support" onBack={nav.back} /><Text style={{ color: t.mute, marginHorizontal: 20 }}>Topic</Text>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 20, gap: 8, marginTop: 12 }}>{['Tickets','Payments','Transfers','Moments','Circles','Other'].map(x => <Pressable key={x} accessibilityRole="button" onPress={() => setTopic(x)} style={{ borderWidth: 0.5, borderColor: topic === x ? t.accent : t.line, borderRadius: 99, padding: 11, backgroundColor: topic === x ? t.soft : t.card }}><Text style={{ color: t.text }}>{x}</Text></Pressable>)}</View>
     <TextInput multiline value={message} onChangeText={setMessage} placeholder="Describe what happened (10+ characters)" placeholderTextColor={t.mute} style={{ margin: 20, minHeight: 125, padding: 14, textAlignVertical: 'top', color: t.text, borderWidth: 0.5, borderColor: t.line, borderRadius: radius.card, backgroundColor: t.card }} />
     {error ? <Notice title="Check your request" body={error} /> : null}
     <Action title="Send request" onPress={() => { if (!topic) return setError('Choose a topic.'); if (message.trim().length < 10) return setError('Add at least 10 characters so we can help.'); const id = 'C-' + (1001 + supportCases.length); supportCases.unshift({ id, topic, message: message.trim(), resolved: false, created: new Date().toLocaleString() }); nav.push('sc', id); }} />
-    <Notice body="Demo only. No support request is sent to Wantiss." />
+    <Notice body="Support requests stay on this device." />
   </Page>;
 }
 export function GatherzPreferencesScreen() {
@@ -76,7 +76,7 @@ export function GatherzPreferencesScreen() {
     <Text style={{ marginHorizontal: 20, marginTop: 20 }}>Moments default visibility</Text>
     {(['Public','Private'] as const).map(x => <Action key={x} title={x} selected={p.visibility === x} onPress={() => update({ visibility: x })} />)}
     <Action title={'Reduce motion: ' + (p.reducedMotion ? 'on' : 'off')} onPress={() => update({ reducedMotion: !p.reducedMotion })} selected={p.reducedMotion} />
-    <Notice body="Discovery area is a demo preference, not your live location. Reduce motion applies to supported Gatherz animations." />
+    <Notice body="Reduce motion applies to supported Gatherz animations." />
   </Page>;
 }
 export function GatherzNotificationsScreen() {
@@ -93,6 +93,6 @@ export function GatherzNotificationsScreen() {
       </Pressable>
       <Pressable accessibilityRole="button" onPress={() => markRead(n.id)} style={{ marginTop: 10 }}><Text style={{ color: t.accent, fontFamily: fonts.semibold }}>{n.read ? 'Read' : 'Mark read'}</Text></Pressable>
     </View>)}
-    {!shown.length ? <Notice title="No notifications in this filter" body="Activity from demo actions will appear here." /> : null}
+    {!shown.length ? <Notice title="No notifications in this filter" /> : null}
   </Page>;
 }

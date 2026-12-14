@@ -24,12 +24,12 @@ const tx = (size: number, family: string, color: string = colors.textPrimary) =>
 function BalanceCard({ balance, onAdd }: { balance: number; onAdd: () => void }) {
   return <View style={s.balanceCard}>
     <View style={s.balanceTop}>
-      <View><Text style={tx(12, fonts.medium, colors.textSecondary)}>Demo balance</Text><Text style={[tx(29, fonts.bold), { marginTop: 5 }]}>{balance.toFixed(2)}</Text></View>
+      <View><Text style={tx(12, fonts.medium, colors.textSecondary)}>Practice balance</Text><Text style={[tx(29, fonts.bold), { marginTop: 5 }]}>{balance.toFixed(2)}</Text></View>
       <View style={s.demoCoin}><MaterialCommunityIcons name="gamepad-variant-outline" size={23} color={colors.textPrimary} /></View>
     </View>
     <View style={s.balanceBottom}>
       <Text style={[tx(11, fonts.regular, colors.textSecondary), { flex: 1, paddingRight: 10 }]}>Virtual funds only</Text>
-      <Pressable onPress={onAdd} style={s.addFunds}><Text style={tx(11, fonts.bold)}>Add demo funds</Text></Pressable>
+      <Pressable onPress={onAdd} style={s.addFunds}><Text style={tx(11, fonts.bold)}>Add practice credits</Text></Pressable>
     </View>
   </View>;
 }
@@ -77,27 +77,27 @@ export default function FrenziesDemoScreen({ onBack, onViewOnlinePlayers, onPlay
   const selected = useMemo(() => GAMES.find(g => g.id === selectedGame) ?? GAMES[0], [selectedGame]);
   const addFunds = () => {
     setBalance(v => Math.min(v + 10, 1000));
-    setNotice(balance >= 1000 ? 'Demo balance is capped at 1000.' : 'Demo funds added. These funds have no real value.');
+    setNotice(balance >= 1000 ? 'Practice balance is capped at 1000.' : 'Practice credits added.');
   };
   const playComputer = () => { if (selectedGame === 'rps') onPlayRps?.(); else setNotice('Starting ' + selected.title + ' against the computer.'); };
-  const challengePlayer = (name: string) => setNotice('Demo challenge sent to ' + name + '.');
+  const challengePlayer = (name: string) => setNotice('Practice challenge selected for ' + name + '.');
 
   return <View style={s.safe}>
     <FrenziesHeader title="Frenzies" onBack={onBack} demo showPoints={false} />
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
-      <View style={s.intro}><Text style={tx(25, fonts.bold)}>Practice your game.</Text><Text style={[tx(13, fonts.regular, colors.textSecondary), { marginTop: 6, lineHeight: 19 }]}>Practice with virtual demo funds. Challenge the AI or another demo player. Replenish your virtual assets anytime.</Text></View>
+      <View style={s.intro}><Text style={tx(25, fonts.bold)}>Practice your game.</Text><Text style={[tx(13, fonts.regular, colors.textSecondary), { marginTop: 6, lineHeight: 19 }]}>Pick a game and practice with virtual credits.</Text></View>
       <BalanceCard balance={balance} onAdd={addFunds} />
       <Text style={[tx(17, fonts.bold), { marginTop: 22 }]}>How do you want to play?</Text>
       <View style={{ marginTop: 12, gap: 10 }}>
         <ModeCard highlighted icon={<MaterialCommunityIcons name="robot-outline" size={24} color={colors.textPrimary} />} title="Play Computer" subtitle="Practice solo against the AI. No other player needed." button="Play" onPress={playComputer} />
-        <ModeCard icon={<MaterialCommunityIcons name="account-group-outline" size={24} color={colors.textPrimary} />} title="Challenge Demo Players" subtitle="Play other people using demo funds. No real money is involved." button="Find players" onPress={() => setNotice('Showing online demo players.')} />
+        <ModeCard icon={<MaterialCommunityIcons name="account-group-outline" size={24} color={colors.textPrimary} />} title="Practice opponents" subtitle="Choose an opponent for a practice match." button="Find players" onPress={() => setNotice('Showing practice opponents.')} />
       </View>
       <View style={s.sectionHeader}><Text style={tx(17, fonts.bold)}>Choose a game</Text><Text style={tx(11, fonts.regular, colors.textSecondary)}>Selected: {selected.title}</Text></View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: 18 }}>{GAMES.map(game => <GameCard key={game.id} game={game} selected={game.id === selectedGame} onPress={() => setSelectedGame(game.id)} />)}</ScrollView>
-      <View style={s.playersHeader}><View><Text style={tx(17, fonts.bold)}>Demo players online</Text><Text style={[tx(11, fonts.regular, colors.textSecondary), { marginTop: 3 }]}>Challenge someone. Sharpen your skills.</Text></View><Pressable onPress={() => onViewOnlinePlayers?.()} style={s.onlineCount}><View style={s.onlineDot} /><Text style={tx(10, fonts.bold)}>3 online</Text><MaterialIcons name="chevron-right" size={16} color={colors.textSecondary} /></Pressable></View>
+      <View style={s.playersHeader}><View><Text style={tx(17, fonts.bold)}>Practice opponents</Text><Text style={[tx(11, fonts.regular, colors.textSecondary), { marginTop: 3 }]}>Challenge someone. Sharpen your skills.</Text></View><Pressable onPress={() => onViewOnlinePlayers?.()} style={s.onlineCount}><View style={s.onlineDot} /><Text style={tx(10, fonts.bold)}>3 online</Text><MaterialIcons name="chevron-right" size={16} color={colors.textSecondary} /></Pressable></View>
       <ScrollView style={s.playersCard} contentContainerStyle={{ flexGrow: 1 }} nestedScrollEnabled showsVerticalScrollIndicator={false}>{DEMO_PLAYERS.map((player, i) => <React.Fragment key={player.id}><PlayerRow player={player} onChallenge={() => challengePlayer(player.name)} />{i < DEMO_PLAYERS.length - 1 && <View style={s.divider} />}</React.Fragment>)}</ScrollView>
       {notice && <Pressable onPress={() => setNotice(null)} style={s.notice}><MaterialCommunityIcons name="information-outline" size={17} color={colors.textPrimary} /><Text style={[tx(11, fonts.medium), { flex: 1, marginLeft: 7 }]}>{notice}</Text><MaterialIcons name="close" size={16} color={colors.textSecondary} /></Pressable>}
-      <View style={s.disclaimer}><MaterialCommunityIcons name="shield-check-outline" size={18} color={colors.textSecondary} /><Text style={[tx(10.5, fonts.regular, colors.textSecondary), { flex: 1, marginLeft: 8, lineHeight: 15 }]}>Demo funds are virtual only. They are separate from your Wantiss Wallet, cannot be withdrawn, and can never be converted into real funds.</Text></View>
+      <View style={s.disclaimer}><MaterialCommunityIcons name="shield-check-outline" size={18} color={colors.textSecondary} /><Text style={[tx(10.5, fonts.regular, colors.textSecondary), { flex: 1, marginLeft: 8, lineHeight: 15 }]}>Practice credits have no cash value.</Text></View>
     </ScrollView>
   </View>;
 }

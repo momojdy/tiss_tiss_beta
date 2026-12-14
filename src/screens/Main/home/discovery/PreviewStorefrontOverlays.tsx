@@ -9,7 +9,7 @@ import {normalizePreviewSelection} from './previewState';
 
 export type StoreUtility='account'|'orders'|'share'|'support'|'feedback'|'report'|'states';
 export type StoreViewState='ready'|'loading'|'error'|'empty'|'offline';
-const LABELS:Record<StoreUtility,string>={account:'My Wantiss',orders:'My orders',share:'Share shop',support:'Customer service',feedback:'Feedback',report:'Report shop',states:'Preview states'};
+const LABELS:Record<StoreUtility,string>={account:'My Wantiss',orders:'My orders',share:'Share shop',support:'Customer service',feedback:'Feedback',report:'Report shop',states:'Display options'};
 function Action({label,onPress,primary=false,disabled=false,testID}:{label:string;onPress:()=>void;primary?:boolean;disabled?:boolean;testID?:string}){
  const {styles:s,colors}=useTheme();
  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={[s.action,primary&&s.primary,disabled&&{opacity:.45}]}>
@@ -44,7 +44,6 @@ export function PreviewStoreQuickOptions({product,initial,bottom,onClose,onAdd}:
   </View></View>
   <View style={s.quantity}><Text style={s.copy}>Item total</Text><Text style={s.price}>{formatPreviewPrice(product.price*selection.quantity)}</Text></View>
   <Action testID="preview-store-quick-add" label="Add to cart" primary onPress={()=>{if(committed.current)return;committed.current=true;onAdd(normalizePreviewSelection(product,selection));}}/>
-  <Text style={s.note}>Design preview · No purchase is placed.</Text>
  </Layer>;
 }
 export function PreviewStoreUtilitySheet({utility,seller,bottom,following,cartCount,savedCount,recentCount,onClose,onUtility,onMessage,onSaved,onRecent,onCart,onFollow,onState}:{
@@ -52,18 +51,17 @@ export function PreviewStoreUtilitySheet({utility,seller,bottom,following,cartCo
 }){
  const {styles:s,colors}=useTheme();
  const [draft,setDraft]=useState(''),[reason,setReason]=useState(''),[result,setResult]=useState(''),[topic,setTopic]=useState(''),[copying,setCopying]=useState(false),[sent,setSent]=useState(false);
- const topics:Record<string,string>={'Delivery and returns':'Open a product to view delivery options and sample guarantees.','Payment and orders':'Your cart is local to this preview. No payment or real order is made.','Account and safety':'This demo does not access account records. You can explore the shop report form.'};
+ const topics:Record<string,string>={'Delivery and returns':'Open a product to view delivery and return information.','Payment and orders':'Ordering and payment are unavailable.','Account and safety':'Choose a reason to save a report.'};
  return <Layer title={LABELS[utility]} bottom={bottom} onClose={onClose}>
-  <Text style={s.note}>{seller} · Design preview</Text>
   {utility==='account'?<><Action label={'Saved at this shop ('+savedCount+')'} onPress={onSaved}/><Action label={'Recently viewed ('+recentCount+')'} onPress={onRecent}/><Action label={'Cart ('+cartCount+')'} onPress={onCart}/><Action label="My orders" onPress={()=>onUtility('orders')}/><Action label={following?'Unfollow shop':'Follow shop'} onPress={onFollow}/></>:null}
-  {utility==='orders'?<><View style={s.empty}><Feather name="package" size={34} color={colors.muted}/><Text style={s.title}>No sample orders</Text><Text style={s.copy}>Preview shopping never places a real order.</Text></View><Action label="View preview cart" primary onPress={onCart}/></>:null}
-  {utility==='share'?<><View style={s.group}><Text style={s.title}>{seller}</Text><Text style={s.copy}>Explore this sample shop in Wantiss.</Text><Text style={s.note}>No public shop link exists in this preview.</Text></View>
-   <Action label={copying?'Copying…':'Copy sample share text'} primary disabled={copying} onPress={async()=>{setCopying(true);try{const ok=await Clipboard.setStringAsync(seller+' · Wantiss sample storefront (design preview)');setResult(ok?'Sample text copied.':'Could not copy. Please try again.');}catch{setResult('Could not copy. Please try again.');}finally{setCopying(false);}}}/></>:null}
+  {utility==='orders'?<><View style={s.empty}><Feather name="package" size={34} color={colors.muted}/><Text style={s.title}>No orders</Text><Text style={s.copy}>Ordering is unavailable.</Text></View><Action label="View cart" primary onPress={onCart}/></>:null}
+  {utility==='share'?<><View style={s.group}><Text style={s.title}>{seller}</Text><Text style={s.copy}>Explore this shop in Wantiss.</Text><Text style={s.note}>Public link unavailable.</Text></View>
+   <Action label={copying?'Copying…':'Copy shop name'} primary disabled={copying} onPress={async()=>{setCopying(true);try{const ok=await Clipboard.setStringAsync(seller+' · Wantiss');setResult(ok?'Shop name copied.':'Could not copy. Please try again.');}catch{setResult('Could not copy. Please try again.');}finally{setCopying(false);}}}/></>:null}
   {utility==='support'?<>{Object.keys(topics).map(label=><Action key={label} label={label} onPress={()=>setTopic(label)}/>)}{topic?<Text style={s.copy}>{topics[topic]}</Text>:null}<Action label="Message this shop" primary onPress={onMessage}/></>:null}
-  {utility==='feedback'||utility==='report'?(sent?<View style={s.empty}><Feather name="check-circle" size={30} color={colors.accent}/><Text style={s.title}>Preview complete</Text><Text style={s.copy}>Nothing was sent or stored.</Text><Action label="Done" onPress={onClose}/></View>:<>
+  {utility==='feedback'||utility==='report'?(sent?<View style={s.empty}><Feather name="check-circle" size={30} color={colors.accent}/><Text style={s.title}>Done</Text><Text style={s.copy}>Nothing was sent or stored.</Text><Action label="Done" onPress={onClose}/></View>:<>
    {utility==='report'?<><Text style={s.title}>Reason</Text><View style={s.choices}>{['Misleading information','Inappropriate listing','Other'].map(value=><Pressable key={value} accessibilityRole="radio" accessibilityState={{checked:reason===value}} onPress={()=>setReason(value)} style={[s.choice,reason===value&&s.choiceSelected]}><Text style={s.copy}>{value}</Text></Pressable>)}</View></>:null}
    <TextInput multiline accessibilityLabel="Details" placeholder="Describe the issue…" placeholderTextColor={colors.muted} value={draft} maxLength={400} onChangeText={setDraft} style={s.input}/>
-   <Action label="Submit preview" primary disabled={!draft.trim()||(utility==='report'&&!reason)} onPress={()=>setSent(true)}/>
+   <Action label="Save report" primary disabled={!draft.trim()||(utility==='report'&&!reason)} onPress={()=>setSent(true)}/>
   </>):null}
   {utility==='states'?<>{([{value:'loading',label:'Loading'},{value:'empty',label:'Empty catalogue'},{value:'error',label:'Unable to load'},{value:'offline',label:'Offline'},{value:'ready',label:'Normal catalogue'}] as const).map(option=><Action key={option.value} label={option.label} onPress={()=>onState(option.value)}/>)}</>:null}
   {!!result?<Text accessibilityLiveRegion="polite" style={s.copy}>{result}</Text>:null}
@@ -71,9 +69,9 @@ export function PreviewStoreUtilitySheet({utility,seller,bottom,following,cartCo
 }
 export function PreviewStoreState({state,grid,onRetry}:{state:Exclude<StoreViewState,'ready'>;grid:boolean;onRetry:()=>void}){
  const {styles:s,colors}=useTheme();
- if(state==='loading')return <View style={s.state} accessibilityLabel="Loading sample products" testID="preview-store-loading"><ScrollView><View style={[s.skeletons,grid&&s.skeletonGrid]}>{[0,1,2,3].map(i=><View key={i} style={[s.skeletonRow,grid&&s.skeletonTile]}><View style={[s.skeletonImage,grid&&{width:'100%'}]}/><View style={s.skeletonCopy}><View style={s.line}/><View style={[s.line,{width:'65%'}]}/><View style={[s.line,{width:'35%',marginTop:16}]}/></View></View>)}</View><Action label="Finish preview loading" onPress={onRetry}/></ScrollView></View>;
+ if(state==='loading')return <View style={s.state} accessibilityLabel="Loading products" testID="preview-store-loading"><ScrollView><View style={[s.skeletons,grid&&s.skeletonGrid]}>{[0,1,2,3].map(i=><View key={i} style={[s.skeletonRow,grid&&s.skeletonTile]}><View style={[s.skeletonImage,grid&&{width:'100%'}]}/><View style={s.skeletonCopy}><View style={s.line}/><View style={[s.line,{width:'65%'}]}/><View style={[s.line,{width:'35%',marginTop:16}]}/></View></View>)}</View><Action label="Load products" onPress={onRetry}/></ScrollView></View>;
  const failed=state==='error'||state==='offline';
- return <View style={s.state} testID={'preview-store-state-'+state}><View style={s.empty}><Feather name={failed?'wifi-off':'shopping-bag'} size={34} color={colors.muted}/><Text style={s.title}>{state==='offline'?'You are offline':failed?'Unable to load this shop':'No products to show'}</Text><Text style={s.copy}>{failed?'Simulated connection state. Try again to restore the sample catalogue.':'This is the sample empty state.'}</Text></View><Action label={failed?'Try again':'View sample products'} primary onPress={onRetry}/></View>;
+ return <View style={s.state} testID={'preview-store-state-'+state}><View style={s.empty}><Feather name={failed?'wifi-off':'shopping-bag'} size={34} color={colors.muted}/><Text style={s.title}>{state==='offline'?'You are offline':failed?'Unable to load this shop':'No products to show'}</Text></View><Action label={failed?'Try again':'View products'} primary onPress={onRetry}/></View>;
 }
 const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({

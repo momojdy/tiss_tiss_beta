@@ -142,7 +142,7 @@ export function PreviewCartWorkspaceScreen({model,host}:{model:HomeDesignPreview
      </Animated.View>;
     })}
     {!rows.length?<CartEmpty title="Your cart is empty" detail="Find something you love." action={()=>model.close()} label="Keep exploring"/>:!filtered.length?<CartEmpty title="No matching items" detail="Try another category or filter." action={()=>{setQuick('all');setActiveGroup(null);setFilter(emptyCartFilter());}} label="Clear filters"/>:null}
-    {!rows.length?<View style={{alignSelf:'center',marginBottom:20}}><CartAction label="Add sample items" accent onPress={model.loadCartExamples}/></View>:null}
+    {!rows.length?<View style={{alignSelf:'center',marginBottom:20}}><CartAction label="Add example items" accent onPress={model.loadCartExamples}/></View>:null}
     {rows.length>0?<View style={s.recommendations}><CartText style={{fontSize:13}}>You may also like</CartText><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:9}}>{cartAgainProducts().filter(product=>!rows.some(row=>row.product.id===product.id)).slice(0,6).map(product=>productTile(product,()=>model.openProduct(product.id)))}</ScrollView></View>:null}
    </ScrollView>
    </View>

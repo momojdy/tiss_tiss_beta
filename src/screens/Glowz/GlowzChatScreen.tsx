@@ -56,11 +56,11 @@ export function GlowzChatScreen({ providerId }: { providerId: string }) {
                 alignSelf: m.me ? 'flex-end' : 'flex-start', backgroundColor: m.me ? c.accent : c.surface, borderColor: m.me ? c.accent : c.line,
               }}
             >
-              {m.auto ? <GlowzText kind="tiny" muted style={{ marginBottom: 2 }}>Sample auto-reply</GlowzText> : null}
+              {m.auto ? <GlowzText kind="tiny" muted style={{ marginBottom: 2 }}>Automatic reply</GlowzText> : null}
               <GlowzText color={m.me ? c.accentInk : c.ink}>{m.t}</GlowzText>
             </View>
           ))}
-          <GlowzText kind="small" muted center>Replies here are automatic samples. Keep payments inside Glowz. Never send card details or pay a provider outside the app.</GlowzText>
+          <GlowzText kind="small" muted center>Keep payments inside Glowz. Never send card details or pay a provider outside the app.</GlowzText>
         </View>
       </GlowzScreen>
     </KeyboardAvoidingView>

@@ -86,7 +86,6 @@ export function GlowzBookingDateTimeStep({ draft, provider: p, flow, bookings, o
           <GlowzButton small variant={onList ? 'ghost' : 'soft'} label={onList ? 'Leave waitlist' : 'Join waitlist'} onPress={flow.toggleWaitlist} />
         </GlowzCard>
       )}
-      <GlowzText kind="small" muted>Sample clock set to 10:00 so today always has slots.</GlowzText>
     </View>
   );
 }

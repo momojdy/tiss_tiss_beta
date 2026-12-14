@@ -1,4 +1,3 @@
-/** Demo clock. The prototype pretends it is 10:00 so today always has bookable slots. */
 export const DEMO_MIN = 10 * 60;
 
 export function startOfDay(d: Date): Date {

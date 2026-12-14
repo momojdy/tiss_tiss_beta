@@ -56,7 +56,7 @@ export function useProfileSettings() {
         const index = cur && cur.kind === 'tone' ? (cur.index + 1) % 4 : 0;
         return { ...s, [key]: { kind: 'tone', index } };
       });
-      toast('Demo picture changed. Connect a photo picker to use your own.');
+      toast('Profile picture updated on this device.');
     },
     [host, toast, update],
   );
@@ -83,7 +83,7 @@ export function useProfileSettings() {
     }
     update((s) => ({ ...createInitialState(), theme: s.theme }));
     nav.goRoot('home');
-    toast('Demo data reset');
+    toast('Local data reset');
   }, [host, nav, toast, update]);
 
   return { profile: state.profile, theme: state.theme, prefs: state.prefs, setTheme, togglePref, saveProfile, changePicture, copyReferral, clearRecent, resetDemo };

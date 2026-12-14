@@ -16,7 +16,7 @@ export function GlowzPhotoSheet({ providerId, index }: { providerId: string; ind
   return (
     <GlowzSheet title={p.name} onClose={closeSheet}>
       <GlowzArt h={PORTFOLIO_HUES[index]} icon={categoryIcon(p.cats[index % p.cats.length])} style={{ width: '100%', aspectRatio: 1, borderRadius: 16 }} />
-      <GlowzText kind="small" muted>Sample portfolio illustration {index + 1} of 9. Real photos will appear here when providers upload them.</GlowzText>
+      <GlowzText kind="small" muted>{index + 1} of 9</GlowzText>
       <GlowzButton label={`Book ${p.name}`} onPress={() => { closeSheet(); flow.start(p.id, null); }} />
     </GlowzSheet>
   );

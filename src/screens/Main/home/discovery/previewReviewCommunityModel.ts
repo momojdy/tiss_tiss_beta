@@ -69,11 +69,11 @@ export const PERSONAL_REVIEW_EMPTY={
   'Reviewed':'No completed reviews yet',
 } as const;
 export const COMMUNITY_POLICY_SECTIONS = [
- ['Overview','Wantiss intends buyer questions to help people make informed decisions about products and services. Buyers and merchants should participate honestly and respectfully. This document is a design preview, not an effective policy.'],
+ ['Overview','Wantiss intends buyer questions to help people make informed decisions about products and services. Buyers and merchants should participate honestly and respectfully.'],
  ['What we encourage','1. Respect different experiences, opinions and preferences.\n2. Share relevant, honest and useful shopping questions and firsthand experiences.\n3. Use helpful feedback and comments constructively.\n4. Report inappropriate or misleading answers.\n5. Protect yourself from scams and do not disclose private order or payment information.\n6. Recognize useful contributions without rewarding favourable opinions.'],
  ['What we discourage','1. Unrelated questions, answers or comments.\n2. Unsupported claims, especially health or safety claims.\n3. Exaggerated descriptions and manipulated product photos.\n4. Malicious attacks, harassment and unfair competition.\n5. Repeated or low-value promotional content.'],
  ['Prohibited content','1. Unlawful, fraudulent, threatening or discriminatory material.\n2. Sexual exploitation, harassment or harmful material.\n3. Personal data, impersonation and misleading commercial activity.\n4. Dangerous conduct, instructions for harm or illegal transactions.\n5. Content that endangers children, exploits minors or exposes their private information.'],
- ['Participation and moderation','Purchaser and merchant answers are distinguished. Merchant replies must not be presented as verified buyer experiences. Reporting, moderation and any appeal process require approved production rules. No real community action occurs in this preview.'],
+ ['Participation and moderation','Purchaser and merchant answers are distinguished. Merchant replies must not be presented as verified buyer experiences.'],
 ] as const;
 export const REVIEW_POLICY_SECTIONS = [
  ['Review principles','Reviews should reflect a genuine experience of the relevant product or service. Feedback should be lawful, objective and useful to other shoppers.'],
@@ -81,8 +81,8 @@ export const REVIEW_POLICY_SECTIONS = [
  ['Review content','Describe product quality, use, seller service or delivery where relevant. Do not publish unrelated advertising, personal attacks, copied material, misleading claims or inappropriate media.'],
  ['Privacy','Public reviews must not expose private order details, addresses or personal contact information. Review visibility and privacy controls require a separately approved production policy.'],
  ['Policy violations','Content may be subject to an independent moderation process under approved rules. Seller disagreement alone must not determine review visibility.'],
- ['Reporting','Use the review reporting action to flag inappropriate or misleading content. This preview does not submit a report or change any real review.'],
+ ['Reporting','Use the review reporting action to flag inappropriate or misleading content. Reports stay on this device.'],
  ['Special cases','Rules and eligibility may differ across Wantiss features and markets. Final policies, effective dates and any exceptions must be approved before launch.'],
- ['Review rewards — preview information','The reference recording includes an optional rewards programme. Wantiss has not approved any review reward, payment, daily limit or eligibility period.'],
- ['Reward eligibility and integrity','If a reward programme is later approved, its benefits, limits, qualifying content, anti-abuse checks and effective period must be disclosed. Positive ratings must never be required for a reward. No reward can be earned in this design preview.'],
+ ['Review rewards','The reference recording includes an optional rewards programme. Wantiss has not approved any review reward, payment, daily limit or eligibility period.'],
+ ['Reward eligibility and integrity','If a reward programme is later approved, its benefits, limits, qualifying content, anti-abuse checks and effective period must be disclosed. Positive ratings must never be required for a reward.'],
 ] as const;

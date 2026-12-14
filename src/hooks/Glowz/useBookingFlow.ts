@@ -89,7 +89,7 @@ export function useBookingFlow() {
     const k = d.pid + '|' + d.date.getTime();
     const had = stateRef.current.wl.includes(k);
     update((s) => ({ ...s, wl: had ? s.wl.filter((x) => x !== k) : [...s.wl, k] }));
-    toast(had ? 'Removed from the waitlist' : 'You are on the waitlist (sample)');
+    toast(had ? 'Removed from the waitlist' : 'Added to your waitlist');
   }, [toast, update]);
 
   const finishReschedule = useCallback(
@@ -149,7 +149,7 @@ export function useBookingFlow() {
         addr: draftNow.addr,
         status: instant ? 'confirmed' : 'pending',
         total: totals.total,
-        paid: totals.venue ? `${draftNow.pay} · nothing charged (demo)` : draftNow.dep ? `Demo deposit ${peso(totals.now)} · nothing charged` : 'Demo payment · nothing charged',
+        paid: totals.venue ? `${draftNow.pay} · Nothing charged` : draftNow.dep ? `Deposit ${peso(totals.now)} · nothing charged` : 'No payment taken',
         policy: POLICY,
       };
       update((s) => {

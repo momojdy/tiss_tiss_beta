@@ -65,7 +65,7 @@ export default function GatherzHomeScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingRight: 20 }}><SectionTitle title="Friends' Plans" /><Pressable accessibilityRole="button" onPress={() => nav.tab('circles')}><Text style={{ color: t.accent, fontFamily: fonts.semibold }}>Find your circle</Text></Pressable></View>
         <View style={{ marginHorizontal: 20, padding: 16, borderWidth: 0.5, borderColor: t.line, borderRadius: radius.card, backgroundColor: t.card }}>
           <Text style={{ color: t.text, fontFamily: fonts.semibold }}>Make plans together</Text>
-          <Text style={{ color: t.mute, marginTop: 6 }}>Join a circle to discover events with friends. Friends' activity is not connected in this demo.</Text>
+          <Text style={{ color: t.mute, marginTop: 6 }}>Join a circle to discover events with friends.</Text>
           <Pressable accessibilityRole="button" onPress={() => nav.tab('circles')} style={{ marginTop: 10 }}><Text style={{ color: t.accent, fontFamily: fonts.semibold }}>Explore circles ›</Text></Pressable>
         </View>
       </> : null}

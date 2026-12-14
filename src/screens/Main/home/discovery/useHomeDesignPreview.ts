@@ -172,7 +172,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = homeDesign
     setFavoriteCollections(previous => ({...previous, [pendingFavorite]: [...new Set([...(previous[pendingFavorite] ?? []), chosen])]}));
     setCollectionNames(previous => previous.includes(chosen) ? previous : [...previous, chosen]);
     setPendingFavorite(null);
-    setToast('Saved to ' + chosen + ' · Preview only');
+    setToast('Saved to ' + chosen);
   }, [pendingFavorite, favorites,routes,selections,updateWishes]);
   // WTX-TB-003: seed existing local merchant identities only when the user
   // explicitly enters Following. Never reset a deliberate follow/unfollow.
@@ -217,13 +217,13 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = homeDesign
     const next = [...joinedGroupRef.current, join];
     joinedGroupRef.current = next;
     setJoinedGroups(next);
-    setToast('Joined a sample group · No Wallet charge');
+    setToast('Joined group · No Wallet charge');
   }, []);
   const add = useCallback((id: string, selection: PreviewSelection) => {
     const product = getPreviewProduct(id);
     if (!product) return;
     setCart(previous => addPreviewCartLine(previous, product, selection));
-    setToast('Added to your preview cart');
+    setToast('Added to your cart');
   }, []);
   const configureCart = useCallback((id: string, selection: PreviewSelection) => {
     const product = getPreviewProduct(id);
@@ -240,7 +240,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = homeDesign
     if (!product) return;
     setCart(previous => addPreviewCartLine(previous, product, selected, 'recording'));
     setRoutes(previous => previous.slice(0,-1));
-    setToast('Added to your preview cart');
+    setToast('Added to your cart');
   }, []);
   const buy = useCallback((id: string, selection: PreviewSelection, appliedOffer: PreviewAppliedOffer = 'none') => {
     const product = getPreviewProduct(id);
@@ -301,7 +301,7 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = homeDesign
   const finishCartCheckout=useCallback(()=>{setRoutes(previous=>previous.slice(0,-1));},[]);
   const quantity = useCallback((key: string, value: number) => setCart(previous => changePreviewQuantity(previous, key, value)), []);
   const remove = useCallback((key: string) => removeCartLines([key]), [removeCartLines]);
-  const finish = useCallback(() => { setRoutes([]); setToast('Preview complete · No order was placed'); }, []);
+  const finish = useCallback(() => { setRoutes([]); setToast('No order was placed'); }, []);
   const toggleEnabled = useCallback(() => { cartPurchaseDrafts.current = {}; close(); if(dispatch)dispatch({type:'reset'});else setChatSession(createPreviewChatSession()); setWishSession(createWishSession()); setRecentProductIds([]); setPendingFavorite(null); setEnabled(value => !value); }, [close, dispatch]);
 
   return { enabled, toggleEnabled, routes, wishSession,wishContext,updateWishes,openWishlists,openSavedProducts,createWishCollection,addWishMember,removeWishMember,chatSession, updateChat, updateChatGlobal, favorites, favoriteCollections, pendingFavorite, collectionNames, assignFavoriteCollection, dismissFavoriteChooser, followedSellerIds, prepareFollowing, setSellerFollowing, cart, joinedGroups,

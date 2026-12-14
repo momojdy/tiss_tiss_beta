@@ -51,7 +51,6 @@ export function wishLists(session:WishSession,context:WishContext):WishList[]{
   {id:'peer:home',owner:WISH_PEER,name:'Home essentials',settings:{visibility:'unlisted',description:'A quiet collection for my home.',gifting:true},productIds:PREVIEW_PRODUCTS.slice(12,15).map(p=>p.id)},
  {id:'public:everyday',owner:WISH_PUBLIC,name:'Everyday wishes',settings:{visibility:'public',description:'A few things on my wishlist.',gifting:true},productIds:PREVIEW_PRODUCTS.slice(15,18).map(p=>p.id)}];
 }
-/** Only the fictional Sophie relationship is a confirmed friendship in this preview. */
 export function wishFriends(a:WishPerson,b:WishPerson){return (a===WISH_ME&&b===WISH_PEER)||(a===WISH_PEER&&b===WISH_ME);}
 export function canDiscoverWishOwner(session:WishSession,owner:WishPerson,viewer:WishPerson){if(owner===viewer)return true;if(session.privacy.blockPeer&&(owner===WISH_PEER||viewer===WISH_PEER))return false;return wishFriends(owner,viewer)||(wishlistPrivacy(session,owner).publicDiscovery===true&&wishlistPrivacy(session,viewer).publicDiscovery===true);}
 export function canViewWishList(session:WishSession,list:WishList,actor:WishPerson,code?:string):boolean{
@@ -75,7 +74,7 @@ export function wishAvailability(session:WishSession,list:WishList,productId:str
  if(!list.settings.gifting||list.settings.visibility==='private')return 'Gifting is disabled.';
  const privacy=wishlistPrivacy(session,list.owner);
  if(!privacy.acceptGifts)return 'This member is not accepting gifts.';
- if(privacy.market!=='PH')return 'No eligible sample delivery destination. This preview uses Philippine listings.';
+ if(privacy.market!=='PH')return 'No eligible delivery destination. Choose the Philippines.';
  const product=getPreviewProduct(productId);
  if(!list.productIds.includes(productId)||!product||product.currency!=='PHP'||!Number.isFinite(product.price)||product.price<=0||!wishSelection(session,list,productId))return 'This wish is unavailable.';
  if(session.gifts.some(gift=>gift.id!==excludeGift&&gift.owner===list.owner&&gift.productId===productId&&activeGift(gift,now)))return 'This wish is already reserved or granted.';
@@ -143,15 +142,15 @@ export function updateWishSession(previous:WishSession,context:WishContext,actio
   const reason=list?wishAvailability(session,list,gift.productId,action.actor,action.now,action.unlistedCode,gift.id):'Wishlist unavailable.';
   const product=getPreviewProduct(gift.productId);
   if(reason||!list||product?.price!==gift.price||wishlistPrivacy(session,gift.owner).market!==gift.market)return change({status:'cancelled'},reason??'Gift details changed. Please try again.');
-  return change({status:'granted',anonymous:action.anonymous,message:wishlistPrivacy(session,gift.owner).allowMessages?action.message.trim().slice(0,200):''},'Wish granted in preview. No payment or order was created.');
+  return change({status:'granted',anonymous:action.anonymous,message:wishlistPrivacy(session,gift.owner).allowMessages?action.message.trim().slice(0,200):''},'Gift selection saved. No order was placed.');
  }
  if(action.type==='cancel'&&gift.giver===action.actor&&gift.status==='reserved')return change({status:'cancelled'});
- if(action.type==='reject'&&gift.owner===action.actor&&['granted','shipping'].includes(gift.status))return change({status:'rejected'},'Sample gift rejected. Refund would return to the payer.');
- if(action.type==='refund'&&gift.giver===action.actor&&['granted','shipping','delivered'].includes(gift.status))return change({status:'refunded'},'Sample refund to the original payer.');
+ if(action.type==='reject'&&gift.owner===action.actor&&['granted','shipping'].includes(gift.status))return change({status:'rejected'},'Gift declined. No payment to refund.');
+ if(action.type==='refund'&&gift.giver===action.actor&&['granted','shipping','delivered'].includes(gift.status))return change({status:'refunded'},'Refund state updated. No payment was processed.');
  // Explicit demo-only fulfillment controls, never a customer-authored delivery proof in production.
  if(action.type==='simulate'&&gift.giver===action.actor){
   if(gift.status==='granted')return change({status:'shipping'});
-  if(gift.status==='shipping')return change({status:'delivered'},'Wish came true! Sample delivery confirmed.');
+  if(gift.status==='shipping')return change({status:'delivered'},'Delivery status updated.');
  }
  return fail('This action is not available in the current gift state.');
 }

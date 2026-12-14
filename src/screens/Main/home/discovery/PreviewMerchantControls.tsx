@@ -27,20 +27,20 @@ export function PreviewMerchantHeader({product, context, following, cartCount, o
       <MaterialCommunityIcons name="chevron-left" color="#fff" size={26}/>
     </Pressable>
     <Pressable testID="preview-merchant-profile" accessibilityRole="button"
-      accessibilityLabel={`Visit ${product.sellerName} sample shop. ${context}`}
+      accessibilityLabel={`Visit ${product.sellerName} shop. ${context}`}
       onPress={onShop} style={s.identity}>
       <View style={s.avatar}><Text style={s.avatarText}>{product.sellerName.slice(0, 1)}</Text></View>
       <Text numberOfLines={1} style={s.sellerName}>{product.sellerName}</Text>
     </Pressable>
     <Pressable testID="preview-merchant-follow" accessibilityRole="button"
-      accessibilityLabel={`${following ? 'Unfollow' : 'Follow'} ${product.sellerName} (preview)`}
+      accessibilityLabel={`${following ? 'Unfollow' : 'Follow'} ${product.sellerName}`}
       aria-pressed={following} accessibilityState={{selected: following}} onPress={onFollow}
       style={[s.followButton, following && s.following]}>
       <Text style={s.followText}>{following ? 'Following' : '+ Follow'}</Text>
     </Pressable>
     <View style={s.headerSpacer}/>
     <Pressable testID="preview-discovery-cart" accessibilityRole="button"
-      accessibilityLabel={`Preview cart, ${cartCount} items`} onPress={onCart} style={s.headerIcon}>
+      accessibilityLabel={`Cart, ${cartCount} items`} onPress={onCart} style={s.headerIcon}>
       <MaterialCommunityIcons name="cart-outline" color="#fff" size={24}/>
       {cartCount > 0 ? <View style={s.count}><Text style={s.countText}>{cartCount > 99 ? '99+' : cartCount}</Text></View> : null}
     </Pressable>
@@ -80,28 +80,28 @@ export function PreviewMerchantMenu({section, product, kind, following, saved,
     <Text numberOfLines={2} style={s.shareLabel}>{label}</Text>
   </Pressable>;
   const recipient = (label: string) => <Pressable key={label} accessibilityRole="button"
-    accessibilityLabel={`Share to ${label} (preview)`}
+    accessibilityLabel={`Share to ${label}`}
     onPress={() => onSection('share')} style={s.shareShortcut}>
     <View style={s.sampleAvatar}><Text style={s.sampleInitial}>{label.slice(-1)}</Text></View>
     <Text numberOfLines={1} style={s.shareLabel}>{label}</Text>
   </Pressable>;
   const info: Record<Exclude<MerchantMenuSection, 'options' | 'expanded' | null>, {title: string; description: string}> = {
     why: {title: 'Why this item?', description: kind === 'seller'
-      ? 'This is a manually created demo seller listing; no SKU matching backend is connected.'
-      : 'Recommendations use local sample categories, not a production ranking engine.'},
-    share: {title: 'Share preview', description: 'No link or product has been sent to another account. Sharing is a design preview.'},
-    poster: {title: 'Save picture', description: 'Exporting a product image is not connected. No image was saved.'},
-    account: {title: 'Account', description: 'Account navigation is not part of this sample preview.'},
-    orders: {title: 'Orders', description: 'No real orders are accessed here.'},
-    history: {title: 'Browsing history', description: 'This preview does not store permanent browsing history.'},
-    saved: {title: 'Saved products', description: 'Use the bookmark beneath the product to save it to the local preview.'},
-    support: {title: 'Customer service', description: 'Official customer service is not connected. The Message action opens demo seller chat.'},
+      ? 'Contact the shop with product questions.'
+      : 'Explore more products in this category.'},
+    share: {title: 'Share', description: 'No link or product has been sent to another account.'},
+    poster: {title: 'Save picture', description: 'Image export is unavailable.'},
+    account: {title: 'Account', description: 'Account unavailable.'},
+    orders: {title: 'Orders', description: 'Order history unavailable.'},
+    history: {title: 'Browsing history', description: 'Browsing history is unavailable.'},
+    saved: {title: 'Saved products', description: 'Use the bookmark beneath the product to save it.'},
+    support: {title: 'Customer service', description: 'For questions about a product, message the shop.'},
     feedback: {title: 'Feedback', description: 'Nothing has been submitted.'},
     report: {title: 'Report', description: 'No moderation report has been submitted.'},
-    audio: {title: 'Sound', description: 'Sample product images contain no sound.'},
-    notifications: {title: 'Notifications', description: 'No live notifications are available in preview.'},
+    audio: {title: 'Sound', description: 'This gallery has no audio.'},
+    notifications: {title: 'Notifications', description: 'No notifications yet.'},
     wallet: {title: 'Wallet', description: 'Payment account data is not accessed.'},
-    business: {title: 'Business space', description: 'This preview is limited to consumer shopping.'},
+    business: {title: 'Business space', description: 'Seller tools are unavailable here.'},
     dark: {title: 'Appearance', description: 'Existing Wantiss appearance is preserved.'},
   };
   const information = section !== 'options' && section !== 'expanded' ? info[section] : null;
@@ -120,14 +120,14 @@ export function PreviewMerchantMenu({section, product, kind, following, saved,
         </ScrollView>
         <View style={s.separator}/>
         <View style={s.friendTitle}><Text style={s.sectionTitle}>Share with friends</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Show more sample contacts"
+          <Pressable accessibilityRole="button" accessibilityLabel="Show more contacts"
             onPress={() => setExpandedContacts(!expandedContacts)}>
             <Text style={s.moreContacts}>{expandedContacts ? 'Less' : 'Add friends  ›'}</Text>
           </Pressable>
         </View>
         <ScrollView style={s.contactsScroll} showsVerticalScrollIndicator={false}>
           {(expandedContacts ? [...recipients, 'Sample F', 'Sample G'] : recipients.slice(0, 3)).map(name =>
-            <Pressable key={name} accessibilityRole="button" accessibilityLabel={`Share with ${name} (preview)`}
+            <Pressable key={name} accessibilityRole="button" accessibilityLabel={`Share with ${name}`}
               onPress={() => onSection('share')} style={s.friendEntry}>
               <View style={s.smallAvatar}><Text style={s.sampleInitial}>{name.slice(-1)}</Text></View>
               <Text style={s.friendName}>{name}</Text>

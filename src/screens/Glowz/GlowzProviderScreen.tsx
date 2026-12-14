@@ -61,7 +61,7 @@ export function GlowzProviderScreen({ id, tab = 'svc' }: { id: string; tab?: Pro
   const share = () => {
     const url = 'glowz.wantiss.app/' + p.id;
     if (host.shareLink) void Promise.resolve(host.shareLink(url));
-    else if (host.copyToClipboard) { void Promise.resolve(host.copyToClipboard(url)); toast('Profile link copied (sample)'); }
+    else if (host.copyToClipboard) { void Promise.resolve(host.copyToClipboard(url)); toast('Profile link copied'); }
     else toast(url);
   };
 

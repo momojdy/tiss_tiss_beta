@@ -32,7 +32,7 @@ export function GlowzBookingDoneScreen({ bookingRef }: { bookingRef: string }) {
           <GlowzIcon name="check" size={44} color={ok ? c.ok : c.warn} />
         </View>
         <GlowzText kind="display" size={26} accessibilityRole="header">{ok ? 'You are booked' : 'Request sent'}</GlowzText>
-        <GlowzText muted center>{ok ? 'This provider confirms instantly.' : 'The professional has up to 12 hours to accept. This is a sample request.'}</GlowzText>
+        <GlowzText muted center>{ok ? 'This provider confirms instantly.' : 'The professional has up to 12 hours to accept.'}</GlowzText>
         <GlowzCard gap={6} style={{ alignSelf: 'stretch' }}>
           <GlowzText kind="tiny" muted>Booking reference</GlowzText>
           <GlowzText kind="display" weight={700} size={24}>{bk.ref}</GlowzText>
@@ -41,7 +41,7 @@ export function GlowzBookingDoneScreen({ bookingRef }: { bookingRef: string }) {
           <GlowzText kind="small" muted>{p.name} · {bk.staff}</GlowzText>
           <GlowzText kind="small">{bk.paid}</GlowzText>
         </GlowzCard>
-        <GlowzText kind="small" muted center>Sample booking. Nothing was charged and no provider was contacted.</GlowzText>
+        <GlowzText kind="small" muted center>No payment was taken. The provider was not contacted.</GlowzText>
         <GlowzButton label="View booking" onPress={() => flow.viewBooking(bk.ref)} />
         <GlowzButton variant="ghost" label="Back to home" onPress={cmd.goHome} />
       </View>

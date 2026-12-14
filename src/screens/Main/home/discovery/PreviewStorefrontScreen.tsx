@@ -88,7 +88,7 @@ function ShopProduct({item, grid = false, arrivals = false, category = false, sa
           <View style={s.priceLine}><Text style={s.price}>{formatPreviewPrice(p.price)}</Text>
             {!arrivals && p.originalPrice ? <Text numberOfLines={1} style={s.strike}>{formatPreviewPrice(p.originalPrice)}</Text> : null}
           </View>
-          {!arrivals ? <Text numberOfLines={1} style={s.meta}>{item.sold.toLocaleString('en')} sample picks · {p.rating.toFixed(1)}</Text> : null}
+          {!arrivals ? <Text numberOfLines={1} style={s.meta}>{item.sold.toLocaleString('en')} products · {p.rating.toFixed(1)}</Text> : null}
         </View>
       </View>
     </Pressable>
@@ -293,7 +293,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
       importantForAccessibility={pane === key && !blocked && viewState==='ready' ? 'auto' : 'no-hide-descendants'}
       style={[StyleSheet.absoluteFill, {opacity: pane === key ? 1 : 0}]}>{child}</View> : null;
   const openMessage = () => {
-    if (!items.length) {setNotice('No sample seller conversation available.'); return;}
+    if (!items.length) {setNotice('No conversation yet.'); return;}
     setNotice('');setUnread(0);setUtility(null);
     onMessage(sellerId);
   };
@@ -316,7 +316,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
     {name: 'help-circle', label: 'Customer service', action: () => setUtility('support')},
     {name: 'edit-3', label: 'Feedback', action: () => setUtility('feedback')},
     {name: 'flag', label: 'Report', action: () => setUtility('report')},
-    {name:'layers',label:'Preview states',action:()=>setUtility('states')},
+    {name:'layers',label:'Display options',action:()=>setUtility('states')},
   ];
   return <View style={s.screen} testID="preview-storefront-screen">
     <View pointerEvents="none" testID="preview-store-safe-area" style={{height:insets.top,backgroundColor:s.top.backgroundColor}}/>
@@ -343,7 +343,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
         </View>{!compact ? follow : null}
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.trust} contentContainerStyle={s.trustContent}>
-        {[...credibility.badges, originalListings.reduce((total,item)=>total+item.reviewCount,0).toLocaleString('en-PH')+' sample reviews', items.length+' sample finds','Design preview'].map((label, i) =>
+        {[...credibility.badges, originalListings.reduce((total,item)=>total+item.reviewCount,0).toLocaleString('en-PH')+' reviews', items.length+' products'].map((label, i) =>
           <View key={label} style={s.trustLabel}><Feather name={i === 0 ? 'shield' : i === 1 ? 'shopping-bag' : i === 2 ? 'star' : 'truck'} size={11} color={i === 0 ? colors.gold : colors.accent}/><Text style={s.trustText}>{label}</Text></View>)}
       </ScrollView>
     </Animated.View> : null}
@@ -433,21 +433,21 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
           contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]}>
           <Text style={s.arrivalDate}>{dayLabel(selectedDay)}</Text>
           {dayProducts.length ? <ProductGrid items={dayProducts} arrivals favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite} onQuick={setQuickId}/> :
-            <PreviewEmpty title="No new finds on this date" message="Choose another day to explore this sample shop’s releases." actionLabel="See latest arrivals" onAction={() => selectDay(days[0])}/>}
+            <PreviewEmpty title="No new finds on this date" message="Choose another day to explore this shop’s releases." actionLabel="See latest arrivals" onAction={() => selectDay(days[0])}/>}
         </ScrollView>
       </View>)}
       {renderPane('home', <ScrollView ref={homeRef} showsVerticalScrollIndicator={false} onScroll={event => move('home', event)} scrollEventThrottle={16}
         contentContainerStyle={[s.catalogContent, {paddingBottom: dockClearance}]} testID="preview-store-home">
         {items[0] ? <Pressable accessibilityRole="button" onPress={() => choosePane('catalog')} style={s.homeHero}>
           <PreviewImage source={items[0].product.images[0]} style={s.homeHeroImage}/><View style={s.homeHeroCopy}>
-            <Text style={s.homeTitle}>{seller}</Text><Text style={s.meta}>Explore our sample collection</Text><Text style={s.selectedText}>Shop all →</Text></View>
+            <Text style={s.homeTitle}>{seller}</Text><Text style={s.meta}>Explore our collection</Text><Text style={s.selectedText}>Shop all →</Text></View>
         </Pressable> : null}
         <View style={s.sectionTitle}><Text style={s.calendarTitle}>Shop picks</Text><Pressable onPress={() => choosePane('catalog')} accessibilityRole="button"><Text style={s.selectedText}>View all</Text></Pressable></View>
         <ProductGrid items={items} favorites={favorites} onOpen={openProduct} onSave={onToggleFavorite}/>
       </ScrollView>)}
       {active && pane==='catalog' && showCompact && catalog.length>0 && viewState==='ready' && !blocked?<PreviewReturnTopButton testID="preview-store-return-top" bottom={dockClearance+49} right={9} onPress={resetCatalog}/>:null}
       {viewState!=='ready'?<PreviewStoreState state={viewState} grid={pane==='arrivals'||grid} onRetry={()=>setViewState('ready')}/>:null}
-      {viewState==='ready' && (pane === 'catalog' || pane === 'categories') && showCompact ? <Pressable accessibilityRole="button" accessibilityLabel="Open preview cart" testID="preview-store-floating-cart"
+      {viewState==='ready' && (pane === 'catalog' || pane === 'categories') && showCompact ? <Pressable accessibilityRole="button" accessibilityLabel="Open cart" testID="preview-store-floating-cart"
         onPress={onCart} style={[s.floatingCart, {bottom: dockClearance}]}><Feather name="shopping-cart" color="#fff" size={19}/>{cartCount ? <Text style={s.cartCount}>{Math.min(cartCount, 99)}</Text> : null}</Pressable> : null}
     </View>
     <View pointerEvents="box-none" style={[s.dock, {bottom: dockBottom}]} accessibilityElementsHidden={blocked}
@@ -470,7 +470,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
               style={({pressed}) => [s.dockItem, pressed && s.dockPressed]}>
               <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.8}
                 style={[s.dockText, selected && s.selectedText]}>{tab.label}</Text>
-              {tab.key==='message'&&unread>0?<View style={s.unreadDot} accessibilityLabel={unread+' sample unread message'}/>:null}
+              {tab.key==='message'&&unread>0?<View style={s.unreadDot} accessibilityLabel={unread+' unread message'}/>:null}
             </Pressable>
           </React.Fragment>;
         })}
@@ -494,7 +494,6 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
   </View>;
 }
 
-/** Marketplace-wide calendar using only the existing Home sample catalog. */
 export function PreviewHomeArrivalsScreen({favorites,onBack,onProduct,onToggleFavorite,onCart,onAddToCart,selectionFor,active=true,onHome,onSaved,onSeller,session}:Pick<Props,'favorites'|'onBack'|'onProduct'|'onToggleFavorite'|'onCart'|'onAddToCart'|'selectionFor'|'active'>&{onHome:()=>void;onSaved:()=>void;onSeller:(id:string)=>void;session:PreviewChatSession}){
  const {styles:s,colors,dark}=useTheme();
  const [menu,setMenu]=useState<ChatQuickMenuPage|null>(null);
@@ -523,7 +522,7 @@ export function PreviewHomeArrivalsScreen({favorites,onBack,onProduct,onToggleFa
    </View>
    <ScrollView key={'home-arrivals-'+selectedDay} testID="preview-home-arrivals-grid" style={s.flex} showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} alwaysBounceVertical={false} overScrollMode="never" removeClippedSubviews={false} contentContainerStyle={[s.catalogContent,{paddingBottom:Math.max(insets.bottom,12)+8}]}>
     <Text style={s.arrivalDate}>{dayLabel(selectedDay)}</Text>
-    {dayProducts.length?<ProductGrid items={dayProducts} arrivals favorites={favorites} onOpen={onProduct} onSave={onToggleFavorite} onQuick={setQuickId}/>:<PreviewEmpty title="No new finds on this date" message="Choose another day to explore new sample products." actionLabel="See latest arrivals" onAction={()=>selectDay(days.find(day=>arrivalsOn(items,day).length>0)??days[0])}/>}
+    {dayProducts.length?<ProductGrid items={dayProducts} arrivals favorites={favorites} onOpen={onProduct} onSave={onToggleFavorite} onQuick={setQuickId}/>:<PreviewEmpty title="No new finds on this date" message="Choose another day to explore new products." actionLabel="See latest arrivals" onAction={()=>selectDay(days.find(day=>arrivalsOn(items,day).length>0)??days[0])}/>}
    </ScrollView>
   </View>
   {menu&&active?<PreviewChatQuickMenu page={menu} dark={dark} session={session} sellerId={items[0]?.product.sellerId} reducedMotion={false} testID="preview-home-arrivals-quick-menu" onClose={()=>setMenu(null)} onBack={()=>setMenu('menu')} onSeller={id=>{setMenu(null);onSeller(id);}} onAction={action=>{if(action==='home'){setMenu(null);onHome();}else if(action==='saved'){setMenu(null);onSaved();}else setMenu(action);}}/>:null}

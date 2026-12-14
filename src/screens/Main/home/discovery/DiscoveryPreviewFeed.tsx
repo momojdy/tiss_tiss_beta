@@ -84,10 +84,10 @@ export function DiscoveryPreviewFeed({channel, favorites, onDiscover, onShowcase
         <Text accessibilityRole="header" style={styles.heading}>{channelTitles[channel]}</Text>
         <Text style={styles.subheading}>{products.length} sample {products.length === 1 ? 'find' : 'finds'}{channel === 'live' ? ' · live-room previews' : ''}</Text>
       </View>
-      <Pressable onPress={() => onSearch()} accessibilityRole="button" accessibilityLabel="Search the sample collection" style={styles.iconButton}>
+      <Pressable onPress={() => onSearch()} accessibilityRole="button" accessibilityLabel="Search products" style={styles.iconButton}>
         <MaterialCommunityIcons name="magnify" size={23} color={colors.accent}/>
       </Pressable>
-      <Pressable onPress={onCart} accessibilityRole="button" accessibilityLabel={`Open preview cart, ${cartCount} items`} style={styles.iconButton}>
+      <Pressable onPress={onCart} accessibilityRole="button" accessibilityLabel={`Open cart, ${cartCount} items`} style={styles.iconButton}>
         <MaterialCommunityIcons name="cart-outline" size={22} color={colors.accent}/>
         {cartCount > 0 ? <View style={styles.cartBadge}><Text style={styles.cartBadgeText}>{cartCount > 99 ? '99+' : cartCount}</Text></View> : null}
       </Pressable>
@@ -137,7 +137,7 @@ export function DiscoveryPreviewFeed({channel, favorites, onDiscover, onShowcase
           </View>)}
         </View>)}
       </View>
-      <Text style={styles.endNote}>You’ve reached the end of this sample collection.</Text>
+      <Text style={styles.endNote}>You’ve reached the end of this collection.</Text>
     </> : <PreviewEmpty title={channel === 'favs' && favorites.length === 0 ? 'Keep your favorite finds close' : 'No finds in this selection'}
       message={channel === 'favs' && favorites.length === 0 ? 'Save a product while you explore. Your saved items will appear here.' : 'Try another category or explore the full collection.'}
       onAction={() => filter.category !== 'All' ? update({category: 'All'}) : onCategory('All')} actionLabel={filter.category !== 'All' ? 'Clear category' : 'Explore all finds'}/>}
@@ -168,10 +168,10 @@ export function PreviewHomeTeaser({p, onProduct}: {p: Animated.Value; onProduct:
       </View></View>
       <View style={{flex: 1}}><View style={[homeStyles.teaserCard, {backgroundColor: dark ? colors.cream : '#FCEFD9'}]}>
         <View style={styles.teaserLabel}><MaterialCommunityIcons name="clock" size={14} color={colors.ink}/><Text style={styles.teaserHeading}>{copy.flash_label || 'Flash deals'}</Text></View>
-        <Pressable onPress={() => onProduct(deal.id)} accessibilityRole="button" accessibilityLabel={`Open sample flash deal, ${deal.title}`} style={styles.teaserPhoto}>
+        <Pressable onPress={() => onProduct(deal.id)} accessibilityRole="button" accessibilityLabel={`Open flash deal, ${deal.title}`} style={styles.teaserPhoto}>
           <PreviewImage source={deal.images[0]} style={{flex: 1, width: '100%'}}/>
         </Pressable>
-        <Text numberOfLines={1} style={styles.teaserCaption}>Sample price {formatPreviewPrice(deal.price)}</Text>
+        <Text numberOfLines={1} style={styles.teaserCaption}>{formatPreviewPrice(deal.price)}</Text>
       </View></View>
     </View>
   </Animated.View>;

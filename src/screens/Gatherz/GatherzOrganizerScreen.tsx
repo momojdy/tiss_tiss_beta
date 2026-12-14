@@ -24,7 +24,7 @@ export default function GatherzOrganizerScreen({ id }: { id: string }) {
       <View style={{ marginHorizontal: 20, padding: 18, backgroundColor: t.card, borderColor: t.line, borderWidth: 0.5, borderRadius: radius.card }}>
         <Text style={{ color: t.text, fontFamily: fonts.bold, fontSize: 24 }}>{data.name}</Text>
         <Text style={{ color: t.mute, fontFamily: fonts.regular, marginTop: 8 }}>{id === 'Skyline Collective' ? 'Live music, nightlife and city experiences.' : id === 'Riverside Events' ? 'Food festivals and community gatherings.' : id === 'Maison Arts' ? 'Art, culture and creative experiences.' : 'Discover upcoming experiences from this organizer.'}</Text>
-        <Text style={{ color: t.mute, fontFamily: fonts.regular, marginTop: 8 }}>{data.events.length} upcoming {data.events.length === 1 ? 'event' : 'events'} in the demo catalog</Text>
+        <Text style={{ color: t.mute, fontFamily: fonts.regular, marginTop: 8 }}>{data.events.length} upcoming {data.events.length === 1 ? 'event' : 'events'}</Text>
         <Pressable accessibilityRole="button" accessibilityState={{ selected: followed }} onPress={() => community.toggleSavedOrganizer(id)} style={{ marginTop: 14, borderRadius: 99, borderWidth: 0.5, borderColor: t.accent, backgroundColor: followed ? t.soft : t.accent, padding: 12, alignItems: 'center' }}>
           <Text style={{ color: followed ? t.accent : t.onAccent, fontFamily: fonts.bold }}>{followed ? 'Following ✓' : 'Follow organizer'}</Text>
         </Pressable>
@@ -35,7 +35,7 @@ export default function GatherzOrganizerScreen({ id }: { id: string }) {
         <Text style={{ color: t.text, fontFamily: fonts.bold }}>{e.title}</Text>
         <Text style={{ color: t.mute, fontFamily: fonts.regular, marginTop: 6 }}>{e.venue} · {e.area}</Text>
       </Pressable>)}
-      {!data.events.length ? <Notice title="No upcoming events" body="This organizer has no upcoming events in the demo catalog." /> : null}
+      {!data.events.length ? <Notice title="No upcoming events" body="This organizer has no upcoming events." /> : null}
     </> : null}
   </Page>;
 }

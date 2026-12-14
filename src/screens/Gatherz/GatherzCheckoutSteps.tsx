@@ -23,14 +23,14 @@ function Summary({ id }: { id: string }) {
   <Text style={{ color: t.text }}>Subtotal: ${totals.subtotal.toFixed(2)}</Text>
   {totals.discount > 0 ? <Text style={{ color: t.text }}>Promo GATHER10: −${totals.discount.toFixed(2)}</Text> : null}
   <Text style={{ color: t.text }}>Service fee (4%): ${totals.fee.toFixed(2)}</Text>
-  <Text style={{ color: t.mute }}>Taxes: none (demo)</Text>
+  <Text style={{ color: t.mute }}>Taxes: none</Text>
   <Text style={{ color: t.text, fontFamily: fonts.bold, fontSize: 21 }}>Total: ${totals.total.toFixed(2)}</Text>
  </View>;
 }
 export function GatherzReviewScreen({ id }: { id: string }) {
  const { nav } = useGatherz(); const { checkout } = useGatherzCheckout();
  return <Page><Header title="Review order" onBack={nav.back} /><SectionTitle title="Your order" /><Summary id={id} />
- <Notice body="This is a demo. No real payment will be collected and tickets cannot be used for admission." />
+ <Notice body="No payment will be taken. Tickets cannot be used for admission." />
  <Button label="Choose payment method" disabled={checkout.eventId !== id} onPress={() => nav.push('pm', id)} /></Page>;
 }
 export function GatherzPaymentScreen({ id }: { id: string }) {
@@ -42,14 +42,14 @@ export function GatherzPaymentScreen({ id }: { id: string }) {
  const pay = async () => {
   if (locked.current || !repo.placeDemoOrder || !tier || checkout.eventId !== id || checkout.orderId) return;
   locked.current = true; setBusy(true);
-  try { await new Promise(resolve => setTimeout(resolve, 900)); if (checkout.paymentMethod === 'wallet' && total > 250) { update({ failure: 'Insufficient demo wallet balance ($250). Choose demo card or a smaller order.' }); nav.push('pf', id); return; } const order = await repo.placeDemoOrder(id, tier.name, checkout.quantity); update({ orderId: order.id, failure: '' }); activity.notify('tickets', 'Order confirmed', 'Your demo order is ready.', 'rc', order.id); nav.push('ok', order.id); }
+  try { await new Promise(resolve => setTimeout(resolve, 900)); if (checkout.paymentMethod === 'wallet' && total > 250) { update({ failure: 'Insufficient wallet balance ($250). Choose a card or a smaller order.' }); nav.push('pf', id); return; } const order = await repo.placeDemoOrder(id, tier.name, checkout.quantity); update({ orderId: order.id, failure: '' }); activity.notify('tickets', 'Tickets ready', 'Your demo order is ready.', 'rc', order.id); nav.push('ok', order.id); }
   catch { update({ failure: 'Demo payment failed or tickets are no longer available. Please review your order and try again.' }); nav.push('pf', id); }
   finally { setBusy(false); }
  };
  return <Page><Header title="Payment" onBack={busy ? undefined : nav.back} /><SectionTitle title="Choose payment method" />
  {(['wallet','card'] as const).map(method => <Pressable key={method} accessibilityRole="radio" accessibilityState={{ checked: checkout.paymentMethod === method }} onPress={() => update({ paymentMethod: method })} style={{ marginHorizontal: 20, marginBottom: 10, padding: 18, borderWidth: 0.5, borderColor: checkout.paymentMethod === method ? t.accent : t.line, backgroundColor: t.card, borderRadius: radius.card }}><Text style={{ color: t.text, fontFamily: fonts.semibold }}>{method === 'wallet' ? 'Wantiss Wallet · $250 demo balance' : 'Demo card ···· 4242'}</Text></Pressable>)}
  <SectionTitle title="Order summary" /><Summary id={id} />
- <Button label={busy ? 'Processing…' : 'Pay $' + total.toFixed(2) + ' (demo)'} disabled={busy || !tier || checkout.eventId !== id || !!checkout.orderId} onPress={pay} />
+ <Button label={busy ? 'Processing…' : 'Continue · $' + total.toFixed(2)} disabled={busy || !tier || checkout.eventId !== id || !!checkout.orderId} onPress={pay} />
  {busy ? <ActivityIndicator color={t.accent} /> : null}
  <Button label="Cancel payment" disabled={busy} onPress={nav.back} /></Page>;
 }
@@ -60,7 +60,7 @@ export function GatherzPaymentFailedScreen({ id }: { id: string }) {
 }
 export function GatherzConfirmationScreen({ id }: { id: string }) {
  const { nav, repo } = useGatherz(); const { data: order } = useLoad(async () => (await repo.listOrders?.() ?? []).find(o => o.id === id), [repo, id]);
- return <Page><Header title="Order confirmed" onBack={() => nav.tab("tickets")} /><Notice title="Your tickets are ready" body={order ? order.admissions + ' demo admissions have been added to your tickets.' : 'Your demo order is confirmed.'} />
+ return <Page><Header title="Tickets ready" onBack={() => nav.tab("tickets")} /><Notice title="Your tickets are ready" body={order ? order.admissions + ' tickets added.' : 'Your tickets were added.'} />
  <Button label="View my tickets" onPress={() => nav.tab('tickets')} /><Button label="View receipt" onPress={() => nav.push('rc', id)} />
  {order && order.admissions > 1 ? <Button label="Open group manager" onPress={() => nav.push('grp', id)} /> : null}</Page>;
 }

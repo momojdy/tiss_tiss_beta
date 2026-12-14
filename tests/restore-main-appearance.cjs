@@ -12,11 +12,25 @@ function reverseCorrection(file,source,section){
  assert.equal(blob(source),record.before,'Preserve the prior exact source: '+file);
  return source;
 }
+function restoreConsumerCopy(file,source){
+ const record=manifest.consumerCopyCleanup?.[file];
+ if(!record)return source;
+ assert.equal(blob(source),record.after,'Approved consumer copy source: '+file);
+ let bytes=Buffer.from(source);
+ for(const [offset,length,previous] of [...record.reverseEdits].reverse()){
+  bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(previous),bytes.subarray(offset+length)]);
+ }
+ const restored=bytes.toString('utf8');
+ assert.equal(blob(restored),record.before,'Preserve source before consumer copy cleanup: '+file);
+ return restored;
+}
 function restoreProtectedSurface(file,source){
+ source=restoreConsumerCopy(file,source);
  source=reverseCorrection(file,source,manifest.productDetailAssetCompatibility);
  return reverseCorrection(file,source,manifest.appearanceInteractionCorrection);
 }
 function restoreMainAppearance(file,source){
+ source=restoreConsumerCopy(file,source);
  const record=manifest.mainAppearanceVisualPass?.files.find(x=>x.path===file);
  if(!record)return source;
  source=reverseCorrection(file,source,manifest.productDetailAssetCompatibility);

@@ -23,7 +23,7 @@ export function VerifiedName({record,p,isDark,onTrust,onName,size=12.5,weight=50
  return <View testID={'services-name-'+record.id} style={[row,{gap:3,minWidth:0,flexShrink:1}]}>
  {onName?<Pressable accessibilityRole="button" onPress={onName} style={{minWidth:0,flexShrink:1}}>{name}</Pressable>:<View style={{minWidth:0,flexShrink:1}}>{name}</View>}
  {!!record.trust?.length&&<View testID={'services-inline-trust-'+record.id} style={[row,{gap:2,flexShrink:0}]}>
- {record.trust.map(t=><Pressable key={t} accessibilityRole="button" accessibilityLabel={t+' verified — sample verification'} onPress={()=>onTrust(t)} hitSlop={{top:7,bottom:7,left:0,right:0}} style={{width:17,height:17,borderRadius:4,borderWidth:.5,borderColor:isDark?'#396354':'#C7E6D7',backgroundColor:isDark?'#223C35':'#EAF7F1',alignItems:'center',justifyContent:'center'}}><I name={t} size={12} color={isDark?'#A7E6C9':'#21664E'}/></Pressable>)}
+ {record.trust.map(t=><Pressable key={t} accessibilityRole="button" accessibilityLabel={t+' verification details'} onPress={()=>onTrust(t)} hitSlop={{top:7,bottom:7,left:0,right:0}} style={{width:17,height:17,borderRadius:4,borderWidth:.5,borderColor:isDark?'#396354':'#C7E6D7',backgroundColor:isDark?'#223C35':'#EAF7F1',alignItems:'center',justifyContent:'center'}}><I name={t} size={12} color={isDark?'#A7E6C9':'#21664E'}/></Pressable>)}
  </View>}
  </View>;
 }

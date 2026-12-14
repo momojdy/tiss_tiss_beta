@@ -82,16 +82,16 @@ export function PreviewFollowingPost({post,following,special,liked,commentCount,
     </Pressable>)}
    </View>}
    {post.layout==='portrait'?<View style={s.miniRow}>{items.slice(0,2).map(mini)}</View>:null}
-   {post.offer?<Pressable testID={'following-offer-'+post.id} accessibilityRole="button" accessibilityLabel={'View sample offers from '+post.authorName} onPress={onShop} style={s.offer}>
-    <View style={s.offerIcon}><FollowingIcon name="gift" size={17} color={colors.accent}/></View><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={s.offerTitle}>{getPreviewHomeOffer(first).label}</Text><Text style={s.meta}>Sample shop promotion</Text></View><Text style={s.offerLink}>View offers</Text>
+   {post.offer?<Pressable testID={'following-offer-'+post.id} accessibilityRole="button" accessibilityLabel={'View offers from '+post.authorName} onPress={onShop} style={s.offer}>
+    <View style={s.offerIcon}><FollowingIcon name="gift" size={17} color={colors.accent}/></View><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={s.offerTitle}>{getPreviewHomeOffer(first).label}</Text><Text style={s.meta}>Shop promotion</Text></View><Text style={s.offerLink}>View offers</Text>
    </Pressable>:null}
-   {liveProduct&&(post.activity||showLive)?<Pressable accessibilityRole="button" accessibilityLabel={'Open sample live room for '+liveProduct.sellerName} onPress={()=>onLive(liveProduct.id)} style={s.live}><FollowingIcon name="play" size={13} color={colors.accent}/><Text style={s.meta}>Live preview</Text></Pressable>:null}
+   {liveProduct&&(post.activity||showLive)?<Pressable accessibilityRole="button" accessibilityLabel={'Open live room for '+liveProduct.sellerName} onPress={()=>onLive(liveProduct.id)} style={s.live}><FollowingIcon name="play" size={13} color={colors.accent}/><Text style={s.meta}>Live preview</Text></Pressable>:null}
    <View style={s.engagement}>
-    <View accessible accessibilityLabel={'Sample views '+post.views} style={s.metric}><FollowingIcon name="eye" size={18}/><Text style={s.meta}>{post.views}</Text></View><View style={{flex:1}}/>
+    <View accessible accessibilityLabel={'Views '+post.views} style={s.metric}><FollowingIcon name="eye" size={18}/><Text style={s.meta}>{post.views}</Text></View><View style={{flex:1}}/>
     <Pressable testID={'following-like-'+post.id} accessibilityRole="button" accessibilityLabel={liked?'Unlike publication':'Like publication'} accessibilityState={{selected:liked}} onPress={onLike} style={s.metricButton}><FollowingIcon name="heart" size={20} color={liked?colors.accent:colors.muted} filled={liked}/>{liked?<Text style={s.meta}>1</Text>:null}</Pressable>
-    <Pressable testID={'following-comments-'+post.id} accessibilityRole="button" accessibilityLabel={'View '+commentCount+' sample comments'} onPress={onComments} style={s.metricButton}><FollowingIcon name="comment" size={20}/>{commentCount>0?<Text style={s.meta}>{commentCount}</Text>:null}</Pressable>
+    <Pressable testID={'following-comments-'+post.id} accessibilityRole="button" accessibilityLabel={'View '+commentCount+' comments'} onPress={onComments} style={s.metricButton}><FollowingIcon name="comment" size={20}/>{commentCount>0?<Text style={s.meta}>{commentCount}</Text>:null}</Pressable>
    </View>
-   {post.comment||lastComment?<Pressable testID={'following-all-comments-'+post.id} accessibilityRole="button" onPress={onComments} style={s.commentPreview}><Text numberOfLines={2} style={s.commentText}><Text style={s.meta}>{lastComment?'You':'Sample buyer · Purchased (demo)'} · </Text>{lastComment??post.comment}</Text><Text style={s.commentLink}>View all {commentCount} comments</Text></Pressable>:null}
+   {post.comment||lastComment?<Pressable testID={'following-all-comments-'+post.id} accessibilityRole="button" onPress={onComments} style={s.commentPreview}><Text numberOfLines={2} style={s.commentText}><Text style={s.meta}>{lastComment?'You':'Buyer · Purchased'} · </Text>{lastComment??post.comment}</Text><Text style={s.commentLink}>View all {commentCount} comments</Text></Pressable>:null}
   </View>
  </View>;
 }

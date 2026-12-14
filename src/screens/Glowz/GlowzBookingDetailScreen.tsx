@@ -65,7 +65,7 @@ export function GlowzBookingDetailScreen({ bookingRef }: { bookingRef: string })
           <GlowzCard gap={8} style={{ alignItems: 'center' }}>
             <GlowzText weight={600}>Check-in code</GlowzText>
             <GlowzQRCode seed={b.ref} />
-            <GlowzText kind="small" muted center>Demo code for this prototype. It is not a real check-in credential.</GlowzText>
+            <GlowzText kind="small" muted center>Check-in unavailable.</GlowzText>
           </GlowzCard>
         ) : null}
         <Pressable onPress={() => cmd.openProvider(p.id)} accessibilityRole="button" accessibilityLabel={`Open ${p.name}`}>
@@ -87,13 +87,12 @@ export function GlowzBookingDetailScreen({ bookingRef }: { bookingRef: string })
         <GlowzCard gap={4}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <GlowzText weight={600}>Payment</GlowzText>
-            <GlowzBadge tone="mute" label="Demo" />
           </View>
           <GlowzText>{b.paid}</GlowzText>
         </GlowzCard>
         {b.review ? (
           <GlowzCard gap={4}>
-            <GlowzText weight={600}>Your review (sample, saved on this device)</GlowzText>
+            <GlowzText weight={600}>Your review</GlowzText>
             <GlowzStarRow value={b.review.s} />
             {b.review.t ? <GlowzText kind="small">{b.review.t}</GlowzText> : null}
           </GlowzCard>

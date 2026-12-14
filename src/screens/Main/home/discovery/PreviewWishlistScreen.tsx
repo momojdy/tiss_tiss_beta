@@ -116,7 +116,7 @@ export function PreviewWishlistScreen({model,active,initialPane='lists',initialD
  },[pane,reserved,stack.length,update]);
  usePreviewOverlayBack(useCallback(()=>active&&back(),[active,back]));
  const openList=(item:WishList,viewer:WishPerson,providedCode?:string)=>{
-  if(!canViewWishList(session,item,viewer,providedCode)){setError('This wishlist is private, unavailable, or the preview code is incorrect.');return;}
+  if(!canViewWishList(session,item,viewer,providedCode)){setError('This wishlist is private, unavailable, or the sharing code is incorrect.');return;}
   setListId(item.id);setActor(viewer);setAccessCode(providedCode);setOptionId('');push('list');
  };
  const edit=(item?:WishList)=>{
@@ -148,27 +148,26 @@ export function PreviewWishlistScreen({model,active,initialPane='lists',initialD
  return <View testID="preview-wishlist-screen" style={[s.screen,{paddingTop:insets.top}]}>
   <View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={10} onPress={()=>{if(!back())(onExit??model.pop)();}} style={s.headerButton}><Feather name="chevron-left" size={24} color={colors.ink}/></Pressable><Text style={s.headerTitle} numberOfLines={1}>{title}</Text><View style={s.headerButton}/></View>
   <ScrollView key={pane+':'+listId+':'+person} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.content,{paddingBottom:Math.max(24,insets.bottom+18)}]} showsVerticalScrollIndicator={false}>
-   <Text style={s.notice}>Design preview · No real publishing, payment or delivery</Text>
    {!!error?<Text accessibilityRole="alert" style={s.error}>{error}</Text>:null}
    {!!session.notice?<Text accessibilityLiveRegion="polite" style={s.note}>{session.notice}</Text>:null}
    {pane==='lists'?<>
     <View style={s.row}><Text style={s.sectionTitle}>My wishlists</Text><Pressable accessibilityRole="button" accessibilityLabel="Create wishlist" onPress={()=>edit()}><Feather name="plus" size={23} color={colors.accent}/></Pressable></View>
     {viewLists(WISH_ME,WISH_ME).map(item=>collectionRow(item,WISH_ME))}
     <Button label={'All saved products ('+context.favorites.length+')'} icon="heart" onPress={()=>{setAddTarget('');push('saved');}}/>
-    <Button label="My profile preview" icon="user" onPress={()=>profile(WISH_ME,WISH_ME)}/>
+    <Button label="My profile" icon="user" onPress={()=>profile(WISH_ME,WISH_ME)}/>
     <Button label="Gifting & privacy" icon="lock" onPress={()=>push('privacy')}/>
     <Button label="Gift activity" icon="gift" onPress={()=>push('history')}/>
     <Text style={s.sectionTitle}>{session.privacy.publicDiscovery?'Friends & public wishlists':'Friends’ wishlists'}</Text>
     {viewLists(WISH_PEER,WISH_ME).map(item=>collectionRow(item,WISH_ME))}{viewLists(WISH_PUBLIC,WISH_ME).map(item=>collectionRow(item,WISH_ME))}
-    {canDiscoverWishOwner(session,WISH_PEER,WISH_ME)?<Button label="View Sophie's sample profile" icon="user" onPress={()=>profile(WISH_PEER,WISH_ME)}/>:null}{canDiscoverWishOwner(session,WISH_PUBLIC,WISH_ME)?<Button label="View Alex's sample profile" icon="user" onPress={()=>profile(WISH_PUBLIC,WISH_ME)}/>:null}
+    {canDiscoverWishOwner(session,WISH_PEER,WISH_ME)?<Button label="View Sophie's profile" icon="user" onPress={()=>profile(WISH_PEER,WISH_ME)}/>:null}{canDiscoverWishOwner(session,WISH_PUBLIC,WISH_ME)?<Button label="View Alex's profile" icon="user" onPress={()=>profile(WISH_PUBLIC,WISH_ME)}/>:null}
     <Text style={s.sectionTitle}>Open an unlisted wishlist</Text>
-    <TextInput value={code} onChangeText={setCode} accessibilityLabel="Unlisted preview code" autoCapitalize="none" autoCorrect={false} placeholder="Paste a preview code" placeholderTextColor={colors.muted} style={s.input}/>
-    <Button label="Open wishlist" disabled={!code.trim()} onPress={()=>{const item=lists.find(value=>wishCode(value.id)===code.trim());if(item)openList(item,WISH_ME,code.trim());else setError('Invalid or revoked preview code.');}}/>
-    <Button label="Use Sophie's sample code" onPress={()=>setCode(wishCode('peer:home'))}/>
+    <TextInput value={code} onChangeText={setCode} accessibilityLabel="Unlisted sharing code" autoCapitalize="none" autoCorrect={false} placeholder="Paste a sharing code" placeholderTextColor={colors.muted} style={s.input}/>
+    <Button label="Open wishlist" disabled={!code.trim()} onPress={()=>{const item=lists.find(value=>wishCode(value.id)===code.trim());if(item)openList(item,WISH_ME,code.trim());else setError('Invalid or revoked sharing code.');}}/>
+    <Button label="Use Sophie's code" onPress={()=>setCode(wishCode('peer:home'))}/>
    </>:null}
-   {pane==='profile'&&profileBlocked?<><Text style={s.note}>This sample profile is unavailable to this viewer.</Text>{person===WISH_ME?<Button label="Return to owner view" onPress={()=>setActor(WISH_ME)}/>:null}</>:null}
+   {pane==='profile'&&profileBlocked?<><Text style={s.note}>This profile is unavailable.</Text>{person===WISH_ME?<Button label="Return to owner view" onPress={()=>setActor(WISH_ME)}/>:null}</>:null}
    {pane==='profile'&&!profileBlocked?<>
-    <View style={s.profile}><View style={s.avatar}><Text style={s.initial}>{person===WISH_ME?'W':person===WISH_PEER?'SM':'AR'}</Text></View><Text style={s.profileName}>{wishPersonName(person)}</Text><Text style={s.note}>{actor===person?'Owner view':'Public profile preview'}</Text>
+    <View style={s.profile}><View style={s.avatar}><Text style={s.initial}>{person===WISH_ME?'W':person===WISH_PEER?'SM':'AR'}</Text></View><Text style={s.profileName}>{wishPersonName(person)}</Text><Text style={s.note}>{actor===person?'Owner view':'Public profile'}</Text>
      <WishRecognitionIcons {...recognition} showReceived={actor===person||privacy.showReceived} showGranted={actor===person||privacy.showGranted} onExplain={kind=>{if(actor===person&&person===WISH_ME){setDirection(kind==='received'?'Received':'Granted');push('history');}else push('legend');}}/>
      {person===WISH_ME?<Button label={actor===WISH_ME?'Preview as visitor':'Return to owner view'} onPress={()=>setActor(actor===WISH_ME?WISH_PEER:WISH_ME)}/>:null}
     </View>
@@ -176,19 +175,18 @@ export function PreviewWishlistScreen({model,active,initialPane='lists',initialD
     {!viewLists(person,actor).length?<Text style={s.note}>No visible wishlists yet.</Text>:null}
     {actor===person&&person===WISH_ME?<Button label="Gifting & privacy" onPress={()=>push('privacy')}/>:null}
     {person===WISH_ME?<Button label="Preview as non-friend" onPress={()=>setActor(WISH_PUBLIC)}/>:null}
-    {person===WISH_ME&&actor===WISH_PEER?<Text style={s.note}>Visitor view uses a fictional gift giver. You can test a gift to your own published wishlist without any real purchase.</Text>:null}
    </>:null}
    {pane==='legend'?<><Text style={s.title}>Wishes came true</Text><Text style={s.copy}>Gifts received and successfully delivered. Cancelled or refunded gifts do not count.</Text><Text style={s.title}>Wishes granted</Text><Text style={s.copy}>Gifts you bought for someone else that were successfully delivered. Self-purchases do not count.</Text><Text style={s.note}>Recognition is optional on public profiles. No ranking or competition.</Text></>:null}
    {pane==='edit'?<>
     <Text style={s.title}>Title</Text><TextInput accessibilityLabel="Wishlist title" value={name} onChangeText={setName} editable={!addTarget} maxLength={40} placeholder="Birthday wishes" placeholderTextColor={colors.muted} style={s.input}/>
     <Text style={s.title}>Description</Text><TextInput accessibilityLabel="Wishlist description" value={description} onChangeText={setDescription} maxLength={200} multiline placeholder="Optional" placeholderTextColor={colors.muted} style={[s.input,{minHeight:72,textAlignVertical:'top'}]}/>
     <Text style={s.title}>Visibility</Text><View style={s.choices}>{(['private','unlisted','public'] as const).map(value=><Choice key={value} label={VISIBILITY[value]} selected={visibility===value} onPress={()=>{setVisibility(value);if(value==='private')setGiftEnabled(false);}}/>)}</View>
-    <Text style={s.note}>{visibility==='private'?'Only you can see it.':visibility==='unlisted'?'Only people with the preview code can view it.':'Visible to friends; non-friends only if both members enable public wish discovery.'}</Text>
+    <Text style={s.note}>{visibility==='private'?'Only you can see it.':visibility==='unlisted'?'Only people with the sharing code can view it.':'Visible to friends; non-friends only if both members enable public wish discovery.'}</Text>
     {visibility!=='private'?<Toggle label="Allow people to grant wishes" detail="Recipient must also enable gifts and select an eligible delivery market." value={giftEnabled} onChange={setGiftEnabled}/>:null}
     <Button id="preview-wishlist-confirm" label="Save wishlist" primary disabled={!name.trim()} onPress={saveEdit}/>
    </>:null}
    {pane==='privacy'?<>
-    <Text style={s.title}>Recipient delivery market</Text><Text style={s.note}>Choose a fictional destination. No street address or telephone number is collected or shown. Only PH has eligible sample products.</Text>
+    <Text style={s.title}>Recipient delivery market</Text><Text style={s.note}>Eligible products ship to the Philippines.</Text>
     <View style={s.choices}>{([['none','Not selected'],['PH','Philippines'],['HT','Haiti'],['DO','Dominican Republic'],['US','USA'],['CA','Canada']] as const).map(([value,label])=><Choice key={value} label={label} selected={session.privacy.market===value} onPress={()=>update({type:'privacy',patch:{market:value as WishMarket}})}/>)}</View>
     <Toggle label="Public wish discovery" detail="Off: only friends can see your shared wishes and you only see friends’ wishes. On: discover and share eligible public wishes with other opted-in members." value={session.privacy.publicDiscovery} onChange={value=>update({type:'privacy',patch:{publicDiscovery:value}})}/>
     <Toggle label="Accept wishlist gifts" value={session.privacy.acceptGifts} onChange={value=>update({type:'privacy',patch:{acceptGifts:value}})}/>
@@ -196,7 +194,7 @@ export function PreviewWishlistScreen({model,active,initialPane='lists',initialD
     <Toggle label="Show received recognition" value={session.privacy.showReceived} onChange={value=>update({type:'privacy',patch:{showReceived:value}})}/>
     <Toggle label="Show granted recognition" value={session.privacy.showGranted} onChange={value=>update({type:'privacy',patch:{showGranted:value}})}/>
     <Toggle label="Show fulfilled wishes to visitors" value={session.privacy.showHistory} onChange={value=>update({type:'privacy',patch:{showHistory:value}})}/>
-    <Toggle label="Block sample member" detail="Prevents this fictional member from viewing your lists or granting new gifts." value={session.privacy.blockPeer} onChange={value=>update({type:'privacy',patch:{blockPeer:value}})}/>
+    <Toggle label="Block member" detail="Prevents this member from viewing your lists or granting new gifts." value={session.privacy.blockPeer} onChange={value=>update({type:'privacy',patch:{blockPeer:value}})}/>
    </>:null}
    {pane==='saved'?<>
     {!context.favorites.length?<Text style={s.note}>No products saved. Save something from the marketplace first.</Text>:null}
@@ -208,7 +206,7 @@ export function PreviewWishlistScreen({model,active,initialPane='lists',initialD
    {pane==='list'&&list&&canViewWishList(session,list,actor,accessCode)?<>
     <Text style={s.note}>{wishPersonName(list.owner)} · {VISIBILITY[list.settings.visibility]}</Text>{list.settings.description?<Text style={s.copy}>{list.settings.description}</Text>:null}
     {actor===list.owner?<><View style={s.choices}><Button label="Settings" icon="settings" onPress={()=>edit(list)}/><Button label="Add saved products" icon="plus" onPress={()=>push('saved')}/></View>
-     {list.settings.visibility!=='private'?<><Text style={s.note}>Preview sharing code (not a live link)</Text><Text selectable style={s.code}>{wishCode(list.id)}</Text><Button label="View as sample gift giver" onPress={()=>{setActor(WISH_PEER);setAccessCode(list.settings.visibility==='unlisted'?wishCode(list.id):undefined);}}/></>:null}
+     {list.settings.visibility!=='private'?<><Text style={s.note}>Sharing code</Text><Text selectable style={s.code}>{wishCode(list.id)}</Text><Button label="View as gift giver" onPress={()=>{setActor(WISH_PEER);setAccessCode(list.settings.visibility==='unlisted'?wishCode(list.id):undefined);}}/></>:null}
     </>:list.owner===WISH_ME?<Button label="Return to owner view" onPress={()=>setActor(WISH_ME)}/>:null}
     {!list.productIds.length?<Text style={s.note}>This wishlist is empty. Add products from your saved finds.</Text>:null}
     {list.productIds.map(id=>{
@@ -224,16 +222,16 @@ export function PreviewWishlistScreen({model,active,initialPane='lists',initialD
    </>:null}
    {pane==='list'&&(!list||!canViewWishList(session,list,actor,accessCode))?<><Text style={s.note}>This wishlist is no longer available to this viewer.</Text><Button label="Return to owner view" onPress={()=>setActor(WISH_ME)}/></>:null}
    {pane==='checkout'?reserved?<><ProductSummary id={reserved.productId} selection={Object.values(reserved.selection.options).join(' · ')}/><View style={s.setting}><Text style={s.title}>Gift recipient</Text><Text style={s.copy}>{wishPersonName(reserved.owner)}</Text></View>
-    <Text style={s.note}>Delivery to recipient's private sample address · Philippines. Exact location and contact details are hidden.</Text><View style={s.setting}><Text style={s.copy}>Product</Text><Text style={s.copy}>{formatPreviewPrice(reserved.price)}</Text></View><View style={s.setting}><Text style={s.copy}>Sample shipping</Text><Text style={s.copy}>{formatPreviewPrice(reserved.shipping)}</Text></View><View style={s.setting}><Text style={s.title}>Total</Text><Text style={s.price}>{formatPreviewPrice(reserved.price+reserved.shipping)}</Text></View>
+    <Text style={s.note}>Delivery to recipient’s private address · Philippines. Exact location and contact details are hidden.</Text><View style={s.setting}><Text style={s.copy}>Product</Text><Text style={s.copy}>{formatPreviewPrice(reserved.price)}</Text></View><View style={s.setting}><Text style={s.copy}>Shipping estimate</Text><Text style={s.copy}>{formatPreviewPrice(reserved.shipping)}</Text></View><View style={s.setting}><Text style={s.title}>Total</Text><Text style={s.price}>{formatPreviewPrice(reserved.price+reserved.shipping)}</Text></View>
     <Text style={s.status}>{STATUS[reserved.status]}</Text>
-    {reserved.status==='reserved'?<><Toggle label="Send anonymously" value={anonymous} onChange={setAnonymous}/>{wishlistPrivacy(session,reserved.owner).allowMessages?<TextInput value={message} onChangeText={setMessage} maxLength={200} multiline accessibilityLabel="Gift message" placeholder="Optional personal message" placeholderTextColor={colors.muted} style={s.input}/>:null}<Text style={s.note}>Reserved for five minutes. No card or Wallet funds will be used.</Text><Button id="preview-wish-pay" primary label="Confirm sample gift" onPress={()=>update({type:'pay',giftId:reserved.id,actor:reserved.giver,anonymous,message,unlistedCode:accessCode,now:Date.now()})}/><Button label="Cancel reservation" onPress={()=>update({type:'cancel',giftId:reserved.id,actor:reserved.giver})}/></>:<><Button label="View gift activity" primary onPress={()=>push('history')}/><Button label="Return to wishlist" onPress={()=>back()}/></>}
+    {reserved.status==='reserved'?<><Toggle label="Send anonymously" value={anonymous} onChange={setAnonymous}/>{wishlistPrivacy(session,reserved.owner).allowMessages?<TextInput value={message} onChangeText={setMessage} maxLength={200} multiline accessibilityLabel="Gift message" placeholder="Optional personal message" placeholderTextColor={colors.muted} style={s.input}/>:null}<Text style={s.note}>Reserved for five minutes. No card or Wallet funds will be used.</Text><Button id="preview-wish-pay" primary label="Save gift selection" onPress={()=>update({type:'pay',giftId:reserved.id,actor:reserved.giver,anonymous,message,unlistedCode:accessCode,now:Date.now()})}/><Button label="Cancel reservation" onPress={()=>update({type:'cancel',giftId:reserved.id,actor:reserved.giver})}/></>:<><Button label="View gift activity" primary onPress={()=>push('history')}/><Button label="Return to wishlist" onPress={()=>back()}/></>}
    </>:<Text style={s.note}>Reservation unavailable. Return to the wishlist and try again.</Text>:null}
    {pane==='history'?<>
     <View style={s.row}><Text style={s.sectionTitle}>My recognition</Text><WishRecognitionIcons {...wishRecognition(session,WISH_ME)} onExplain={kind=>setDirection(kind==='received'?'Received':'Granted')}/></View>
     <View style={s.choices}>{(['All','Received','Granted'] as const).map(value=><Choice key={value} label={value} selected={direction===value} onPress={()=>setDirection(value)}/>)}</View><View style={s.choices}>{(['All statuses','In progress','Delivered','Closed'] as const).map(value=><Choice key={value} label={value} selected={statusFilter===value} onPress={()=>setStatusFilter(value)}/>)}</View>
     {!history.length?<Text style={s.note}>No gifts match these filters.</Text>:null}
     {history.map(gift=><View key={gift.id} style={s.item}><ProductSummary id={gift.productId} selection={Object.values(gift.selection.options).join(' · ')}/><Text style={s.note}>{gift.owner===WISH_ME?'Received from '+(gift.anonymous?'Anonymous':wishPersonName(gift.giver)):'Gift to '+wishPersonName(gift.owner)}</Text><Text style={s.status}>{STATUS[gift.status]}</Text>{!!gift.message?<Text style={s.copy}>{gift.message}</Text>:null}
-     {gift.status==='reserved'?<Button label="Cancel sample reservation" onPress={()=>update({type:'cancel',giftId:gift.id,actor:gift.giver})}/>:null}
+     {gift.status==='reserved'?<Button label="Cancel reservation" onPress={()=>update({type:'cancel',giftId:gift.id,actor:gift.giver})}/>:null}
      {['granted','shipping'].includes(gift.status)?<><Text style={s.note}>Development-only fulfillment controls</Text><Button label={gift.status==='granted'?'Simulate dispatch':'Simulate verified delivery'} primary onPress={()=>update({type:'simulate',giftId:gift.id,actor:gift.giver})}/><Button label="Simulate recipient declining gift" onPress={()=>update({type:'reject',giftId:gift.id,actor:gift.owner})}/></>:null}
      {['granted','shipping','delivered'].includes(gift.status)?<Button label="Simulate refund to payer" onPress={()=>update({type:'refund',giftId:gift.id,actor:gift.giver})}/>:null}
     </View>)}

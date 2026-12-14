@@ -290,14 +290,14 @@ export function PreviewLiveScreen({ productId, onBack, onProduct }: { productId:
   return <View style={[s.liveScreen, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 10) }]} testID="preview-live-screen">
     <View style={s.liveTop}>
       <View style={s.hostAvatar}><MaterialCommunityIcons name="storefront-outline" size={22} color="#F7DFB5" /></View>
-      <View style={{ flex: 1 }}><Text style={s.liveHost}>{origin.live?.host ?? origin.sellerName}</Text><Text style={s.liveSub}>Live shopping · design preview</Text></View>
+      <View style={{ flex: 1 }}><Text style={s.liveHost}>{origin.live?.host ?? origin.sellerName}</Text><Text style={s.liveSub}>Live shopping</Text></View>
       <Pressable testID="preview-live-close" accessibilityRole="button" accessibilityLabel="Return to previous screen" onPress={onBack} style={s.liveCircle}><MaterialCommunityIcons name="close" size={24} color="#fff" /></Pressable>
     </View>
     <View style={s.liveStage}>
       <PreviewImage source={origin.live?.poster ?? origin.images[0]} contentFit="cover" style={StyleSheet.absoluteFill} />
       <View style={s.posterShade} />
       <View style={s.livePreviewBadge}><View style={s.statusDot} /><Text style={s.whiteSmall}>LIVE PREVIEW</Text></View>
-      <View style={s.liveCaption}><Text style={s.liveHeadline}>{origin.live?.title ?? 'A closer look at your favourites'}</Text><Text style={s.liveSub}>Sample presentation · no broadcast connected</Text></View>
+      <View style={s.liveCaption}><Text style={s.liveHeadline}>{origin.live?.title ?? 'A closer look at your favourites'}</Text><Text style={s.liveSub}>Broadcast unavailable</Text></View>
       <View style={s.liveTools}>
         <Pressable accessibilityRole="button" accessibilityLabel={muted ? 'Preview audio control: muted' : 'Preview audio control: unmuted'} onPress={() => setMuted(value => !value)} style={s.liveCircle}><MaterialCommunityIcons name={muted ? 'volume-off' : 'volume-high'} size={24} color="#fff" /></Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={liked ? 'Remove preview like' : 'Like preview'} onPress={() => setLiked(value => !value)} style={s.liveCircle}><MaterialCommunityIcons name={liked ? 'heart' : 'heart-outline'} size={25} color={liked ? '#FF83C8' : '#fff'} /></Pressable>
@@ -319,8 +319,8 @@ export function PreviewLiveScreen({ productId, onBack, onProduct }: { productId:
 
 const STORIES: Record<string, { eyebrow: string; title: string; body: string[]; category?: string }> = {
   everyday: { eyebrow: 'THE WANTISS EDIT', title: 'Small things. A little more joy.', body: ['Make room for the objects that make your day feel like yours. A favourite cup, a soft texture, an everyday tool that simply works.', 'This sample editorial shows how original General Content can sit alongside a considered selection of products. Each featured item keeps its own product page and shopping context.'] },
-  home: { eyebrow: 'AT HOME', title: 'Find your softer side.', body: ['Natural textures, warm light and a few thoughtful details. A room does not need to be full to feel complete.', 'Explore this sample edit, open an item and come back to continue reading.'], category: 'Home' },
-  local: { eyebrow: 'LOCAL STORIES', title: 'Meet the makers around you.', body: ['Behind an everyday favourite is someone with a story to tell. This sample story leaves room for the person, the process and the place.', 'Regional publishing and actual vendor information will connect in a later backend phase. This is an editorial design preview.'] },
+  home: { eyebrow: 'AT HOME', title: 'Find your softer side.', body: ['Natural textures, warm light and a few thoughtful details. A room does not need to be full to feel complete.', 'Tap a featured item for details.'], category: 'Home' },
+  local: { eyebrow: 'LOCAL STORIES', title: 'Meet the makers around you.', body: ['Behind an everyday favourite is someone with a story to tell. Meet the people and places behind the things you love.'] },
 };
 
 export function PreviewStoryScreen({ storyId, onBack, onProduct }: { storyId: string; onBack: () => void; onProduct: (id: string) => void }) {

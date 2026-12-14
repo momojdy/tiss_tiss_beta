@@ -153,7 +153,7 @@ export function storeMerchandising(item: StoreItem): string[] {
   if (item.sold >= 500) tags.push('Bestseller');
   if (product.isNew) tags.push('New arrival');
   if (product.isLocal) tags.push('Local delivery');
-  if (product.price > 0) tags.push(formatPreviewPrice(Math.min(50, product.price)) + ' demo voucher');
+  if (product.price > 0) tags.push(formatPreviewPrice(Math.min(50, product.price)) + ' voucher');
   if (product.id.endsWith('-store-edition')) tags.push('Shop edition');
   return tags;
 }

@@ -28,7 +28,7 @@ export default function FrenziesHeader({ points, onBack, title = 'Frenzies', dem
       </Pressable>
       <View style={styles.center}>
         <Text style={styles.title}>{title}</Text>
-        {demo && <View style={styles.demoPill}><View style={styles.demoDot} /><Text style={styles.demoText}>DEMO</Text></View>}
+        {demo && <View style={styles.demoPill}><View style={styles.demoDot} /><Text style={styles.demoText}>PRACTICE</Text></View>}
       </View>
       {showPoints && <View style={styles.pointsPill}>
         <MaterialCommunityIcons name="lightning-bolt" size={17} color={colors.header.bolt} />

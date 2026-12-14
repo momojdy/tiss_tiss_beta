@@ -70,11 +70,10 @@ export function GlowzProfileScreen() {
           </View>
           <View style={{ flex: 1, paddingTop: 6, minWidth: 0 }}>
             <GlowzText kind="display" size={32} numberOfLines={1} accessibilityRole="header">{s.profile.name}</GlowzText>
-            <GlowzText kind="small" muted numberOfLines={1}>Demo profile · {state.area}</GlowzText>
+            <GlowzText kind="small" muted numberOfLines={1}>{state.area}</GlowzText>
           </View>
           <GlowzButton small variant="ghost" label="Edit" onPress={() => openSheet({ kind: 'editProfile' })} style={{ marginBottom: 6 }} />
         </View>
-        <GlowzText kind="small" muted>Sign-in and account security are handled by Wantiss and are not part of this prototype.</GlowzText>
 
         <GlowzCard tone="sage" row>
           <GlowzIcon name="gift" size={26} color={c.sageInk} />
@@ -96,7 +95,6 @@ export function GlowzProfileScreen() {
           <GlowzToggleRow title="Appointment reminders" subtitle="24 hours and 2 hours before" value={s.prefs.reminders} onToggle={() => s.togglePref('reminders')} />
           <GlowzToggleRow title="Updates from professionals you follow" value={s.prefs.follow} onToggle={() => s.togglePref('follow')} />
           <GlowzToggleRow title="Offers and promotions" subtitle="Separate from booking alerts" value={s.prefs.promo} onToggle={() => s.togglePref('promo')} />
-          <GlowzText kind="small" muted>Demo settings. This prototype never sends real notifications.</GlowzText>
         </View>
 
         <GlowzToggleRow title="Dark mode" subtitle="Use a darker appearance throughout Glowz" value={s.theme === 'dark'} onToggle={() => s.setTheme(s.theme === 'dark' ? 'light' : 'dark')} />
@@ -115,9 +113,8 @@ export function GlowzProfileScreen() {
 
         <View style={{ alignItems: 'center', gap: 8, paddingBottom: 12 }}>
           <Pressable onPress={() => void s.resetDemo()} accessibilityRole="button" style={{ padding: 6 }}>
-            <GlowzText kind="small" muted style={{ textDecorationLine: 'underline' }}>Reset demo data</GlowzText>
+            <GlowzText kind="small" muted style={{ textDecorationLine: 'underline' }}>Reset local data</GlowzText>
           </Pressable>
-          <GlowzText kind="small" muted center>Glowz prototype · sample data saved on this device only</GlowzText>
         </View>
       </View>
     </GlowzScreen>

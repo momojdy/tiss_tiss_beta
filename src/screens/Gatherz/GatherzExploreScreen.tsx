@@ -43,7 +43,7 @@ export default function GatherzExploreScreen() {
         {filterLabel('Price')}{choose(['All','Free','Paid'], price, setPrice)}
         {filterLabel('Area')}{choose(['Anywhere','Makati','BGC','Pasig'], area, setArea)}
         {filterLabel('Sort by')}{choose(['Soonest','Price','Popular'], sort, setSort)}
-        <Pressable accessibilityRole="button" onPress={() => setLocationMessage('Location-based results are unavailable in this demo. Choose an area above.')} style={{ marginHorizontal: 20, marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 8 }}><MaterialCommunityIcons name="crosshairs-gps" size={18} color={t.accent} /><Text style={{ color: t.accent, fontSize: 13 }}>Use my location</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={() => setLocationMessage('Location unavailable. Choose an area above.')} style={{ marginHorizontal: 20, marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 8 }}><MaterialCommunityIcons name="crosshairs-gps" size={18} color={t.accent} /><Text style={{ color: t.accent, fontSize: 13 }}>Use my location</Text></Pressable>
         {locationMessage ? <Notice body={locationMessage} /> : null}
         <Pressable accessibilityRole="button" onPress={() => setFiltersOpen(false)} style={{ marginHorizontal: 20, marginTop: 6, backgroundColor: t.accent, borderRadius: 999, padding: 12, alignItems: 'center' }}><Text style={{ color: t.onAccent, fontFamily: fonts.semibold }}>Show {list.length} results</Text></Pressable>
       </View> : null}
@@ -51,7 +51,7 @@ export default function GatherzExploreScreen() {
       {loading ? <Notice loading body="Loading events…" /> : null}
       {error ? <Notice title="Search failed" body="Please try again." action="Try again" onAction={reload} /> : null}
       {!loading && !error && !list.length ? <Notice title="No events match" body={q ? `Nothing found for “${q}”.` : 'Nothing in this category yet.'} action="Reset filters" onAction={reset} /> : null}
-      {view === 'Map' ? <Notice title="Demo map" body="Map tiles are not available in this offline demo. Select an event pin below to open its details." /> : null}
+      {view === 'Map' ? <Notice title="Map unavailable" body="Select an event pin to open its details." /> : null}
       <View style={{ paddingHorizontal: 20, gap: 12 }}>{list.map(e => view === 'Map' ? <Pressable key={e.id} accessibilityRole="button" onPress={() => nav.push('event', e.id)} style={{ padding: 15, borderWidth: 0.5, borderColor: t.line, borderRadius: radius.card, backgroundColor: t.card }}><Text style={{ color: t.text }}>📍 {e.title}</Text><Text style={{ color: t.mute }}>{e.area} · {e.venue}</Text></Pressable> : <EventCard key={e.id} event={e} onPress={() => nav.push('event', e.id)} />)}</View>
     </Page>
   );

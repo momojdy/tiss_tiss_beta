@@ -17,7 +17,6 @@ export function GlowzHoldTimer({ until, paused, onExpire }: { until: number; pau
   }, [until, paused, onExpire]);
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-      <GlowzText kind="small" muted>Sample slot hold (nothing is reserved)</GlowzText>
       <GlowzText kind="small" weight={600} price accessibilityLabel={`Hold time left ${fmtCountdown(secs)}`}>{fmtCountdown(secs)}</GlowzText>
     </View>
   );

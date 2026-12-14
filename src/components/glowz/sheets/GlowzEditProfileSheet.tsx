@@ -29,7 +29,7 @@ export function GlowzEditProfileSheet() {
         <GlowzTextField value={phone} onChangeText={setPhone} maxLength={20} keyboardType="phone-pad" placeholder="+63 917 123 4567" accessibilityLabel="Mobile number" />
         {err.phone ? <GlowzText kind="small" weight={500} color={c.bad}>{err.phone}</GlowzText> : null}
       </View>
-      <GlowzText kind="small" muted>Demo profile. {savedNote()} Nothing is sent to Glowz or Wantiss.</GlowzText>
+      <GlowzText kind="small" muted>{savedNote()}</GlowzText>
       <GlowzButton label="Save" onPress={() => setErr(saveProfile(name, phone))} />
     </GlowzSheet>
   );

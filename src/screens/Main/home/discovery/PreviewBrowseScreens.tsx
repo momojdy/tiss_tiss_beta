@@ -79,7 +79,7 @@ export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack }:
             onSubmitEditing={() => submit(query)}
             placeholder="Find something you’ll love"
             placeholderTextColor={colors.muted}
-            accessibilityLabel="Search sample products"
+            accessibilityLabel="Search products"
             autoFocus
             autoCorrect={false}
             returnKeyType="search"
@@ -102,7 +102,6 @@ export function PreviewSearchScreen({ initialQuery, history, onSearch, onBack }:
           <Feather name="arrow-right" size={20} color="#FFFFFF" />
         </Pressable>
       </View>
-      <Text style={s.searchNotice}>Design preview · Explore sample finds</Text>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -208,7 +207,7 @@ export function PreviewCatalogScreen({ title, category, query, sellerId, favorit
           <View style={s.storeAvatar}><Text style={s.storeInitial}>{sellerProducts[0].sellerName.slice(0, 1)}</Text></View>
           <View style={s.flex}>
             <Text style={s.storeName}>{sellerProducts[0].sellerName}</Text>
-            <Text style={s.resultDetail}>{sellerProducts.length} sample finds · Store preview</Text>
+            <Text style={s.resultDetail}>{sellerProducts.length} products</Text>
           </View>
           <Feather name="shopping-bag" size={21} color={colors.accent} />
         </View>
@@ -270,7 +269,6 @@ export function PreviewCatalogScreen({ title, category, query, sellerId, favorit
         columnWrapperStyle={s.gridRow}
         contentContainerStyle={[s.grid, { paddingBottom: Math.max(insets.bottom, 18) }]}
         showsVerticalScrollIndicator={false}
-        ListHeaderComponent={fromCart?null:<Text style={s.catalogNotice}>Design preview · Sample products & prices</Text>}
         ListEmptyComponent={(
           <PreviewEmpty
             title="No finds here yet"
@@ -304,7 +302,6 @@ const s = StyleSheet.create({
   searchInput: { flex: 1, minWidth: 0, fontSize: 13, color: colors.ink, paddingVertical: 10, paddingRight: 4 },
   clearButton: { width: 32, height: 40, alignItems: 'center', justifyContent: 'center' },
   searchSubmit: { width: 42, height: 44, borderRadius: 13, backgroundColor: colors.accent, justifyContent: 'center', alignItems: 'center', marginRight: 4 },
-  searchNotice: { fontSize: 10, letterSpacing: 0.2, color: colors.muted, paddingHorizontal: 18, paddingTop: 3, paddingBottom: 16 },
   searchContent: { paddingHorizontal: 18, flexGrow: 1 },
   searchSection: { marginBottom: 28 },
   sectionHeading: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
@@ -345,5 +342,4 @@ const s = StyleSheet.create({
   grid: { paddingHorizontal: 12, flexGrow: 1 },
   gridRow: { gap: 10, alignItems: 'flex-start' },
   gridCell: { flex: 1, maxWidth: '50%', minWidth: 0, marginBottom: 3 },
-  catalogNotice: { fontSize: 10, color: colors.muted, paddingHorizontal: 3, paddingTop: 1, paddingBottom: 13 },
 });

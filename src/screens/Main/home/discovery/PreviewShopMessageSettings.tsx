@@ -34,8 +34,7 @@ export function PreviewShopMessageSettings({bridge,onBack}:{bridge?:PreviewShopM
  return <View style={s.screen} testID={'shop-message-settings-'+page}>
   <View style={[s.header,{paddingTop:insets.top}]}><Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={back} style={s.back}><Chevron back/></Pressable><Text numberOfLines={1} style={s.title}>{title}</Text><View style={s.back}/></View>
   <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:Math.max(insets.bottom,16)+12}}>
-   <Text style={s.note}>Design preview · Local preferences only</Text>
-   {!session?empty('Select a shopping market to manage sample shop messages.'):page==='main'?<>
+   {!session?empty('Select a shopping market to manage shop messages.'):page==='main'?<>
     <View style={s.section}>
      <Toggle title="Receive in Wantiss" description="In-app shop message alerts" value={session.receiveInApp} onChange={value=>toggleGlobal('receiveInApp',value)} testID="shop-messages-receive"/>
      <Row title="Customer-service replies" description="Replies stay available in your conversations."/>
@@ -49,7 +48,7 @@ export function PreviewShopMessageSettings({bridge,onBack}:{bridge?:PreviewShopM
     <View style={s.section}><Row title="Shop blacklist" value={String(sellers.filter(shop=>blocked.includes(shop.id)).length)} onPress={()=>setPage('blacklist')} testID="shop-messages-blacklist"/></View>
    </>:page==='blacklist'?<View style={s.section}>{sellers.filter(shop=>blocked.includes(shop.id)).length?sellers.filter(shop=>blocked.includes(shop.id)).map(shop=><View key={shop.id} style={s.row}><View style={s.copy}><Text style={s.label}>{shop.name}</Text></View><Pressable accessibilityRole="button" accessibilityLabel={'Remove '+shop.name+' from blacklist'} testID={'shop-messages-unblock-'+shop.id} onPress={()=>{if(getPreviewChatThread(session,shop.id).blocked)bridge?.dispatch({type:'seller',sellerId:shop.id,action:{type:'toggle',key:'blocked'}});}} hitSlop={6}><Text style={s.action}>Remove</Text></Pressable></View>):empty('No shops in your blacklist.')}</View>:<View style={s.section}>
     {!session.receiveInApp||!session[page]?<Text style={s.note}>Alerts are paused globally. Individual preferences are retained.</Text>:null}
-    {sellers.length?sellers.map(shop=><Toggle key={shop.id} title={shop.name} description={getPreviewChatThread(session,shop.id).blocked?'Blacklisted':previewCategoryEnabled(session,shop.id,page)?'Alerts enabled':'Alerts paused'} value={getPreviewChatThread(session,shop.id)[page]} onChange={value=>toggleSeller(shop.id,page,value)} testID={'shop-messages-'+page+'-'+shop.id}/>):empty('Shops will appear after you start a sample conversation.')}
+    {sellers.length?sellers.map(shop=><Toggle key={shop.id} title={shop.name} description={getPreviewChatThread(session,shop.id).blocked?'Blacklisted':previewCategoryEnabled(session,shop.id,page)?'Alerts enabled':'Alerts paused'} value={getPreviewChatThread(session,shop.id)[page]} onChange={value=>toggleSeller(shop.id,page,value)} testID={'shop-messages-'+page+'-'+shop.id}/>):empty('Shops will appear after you start a conversation.')}
    </View>}
   </ScrollView>
  </View>;

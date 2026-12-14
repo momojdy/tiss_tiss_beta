@@ -154,12 +154,12 @@ export const museums = [
   [
     "The Ceramics Hall",
     "ceramics",
-    "Material and craft · sample institution"
+    "Material and craft"
   ],
   [
     "Northern Lights Gallery",
     "gallery",
-    "Contemporary art · sample institution"
+    "Contemporary art"
   ]
 ] as const;
 
@@ -199,7 +199,7 @@ export const catalog = [
     "Jane Eyre — clothbound edition",
     "Books",
     "books",
-    "Physical book · sample edition",
+    "Physical book",
     24,
     1.2
   ],
@@ -208,7 +208,7 @@ export const catalog = [
     "Studio stoneware vessel",
     "Ceramics",
     "ceramics",
-    "Handmade object · sample",
+    "Handmade object",
     65,
     1.1
   ],
@@ -226,7 +226,7 @@ export const catalog = [
     "Classical study — decorative bust",
     "Sculpture",
     "sculpture",
-    "Decorative sculpture · sample",
+    "Decorative sculpture",
     115,
     1.25
   ],
@@ -235,7 +235,7 @@ export const catalog = [
     "Mountain stillness",
     "Photography",
     "photo",
-    "Photographic print · sample",
+    "Photographic print",
     44,
     0.85
   ],
@@ -244,7 +244,7 @@ export const catalog = [
     "The Secret Garden — paperback",
     "Books",
     "books",
-    "Physical book · sample edition",
+    "Physical book",
     18,
     1.15
   ],
@@ -262,7 +262,7 @@ export const catalog = [
     "Persuasion — reading edition",
     "Books",
     "books",
-    "Physical book · sample edition",
+    "Physical book",
     22,
     1.1
   ],
@@ -271,7 +271,7 @@ export const catalog = [
     "Gallery study — framed print",
     "Prints",
     "gallery",
-    "Decorative print · sample",
+    "Decorative print",
     49,
     1.2
   ],
@@ -289,7 +289,7 @@ export const catalog = [
     "Alpine reflections",
     "Photography",
     "photo",
-    "Photographic print · sample",
+    "Photographic print",
     58,
     0.9
   ]

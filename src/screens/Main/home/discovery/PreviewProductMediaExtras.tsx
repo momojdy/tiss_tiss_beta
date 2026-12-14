@@ -16,7 +16,6 @@ function useForeground(){
  return foreground;
 }
 
-/** No actual video source exists. The player demonstrably plays sample photos. */
 export function PreviewProductMotion({product,start,onPhoto}:{product:PreviewProduct;start:number;onPhoto:(index:number)=>void}){
  const {styles:s,colors}=useTheme();
  const count=product.images.length;
@@ -30,14 +29,14 @@ export function PreviewProductMotion({product,start,onPhoto}:{product:PreviewPro
  },[playing,foreground,count]);
  return <View style={s.content} testID="preview-product-motion-player">
   <View style={s.media}><PreviewImage source={product.images[frame]??product.images[0]} style={s.image} contentFit="contain" showSkeleton/>
-   <Text style={s.mediaLabel}>PHOTO MOTION PREVIEW</Text>
+   <Text style={s.mediaLabel}>MOTION PHOTOS</Text>
   </View>
   <View style={s.controls}>
    <Pressable testID="preview-motion-play" accessibilityRole="button" accessibilityLabel={playing?'Pause photo preview':'Play photo preview'} disabled={count<2} onPress={()=>setPlaying(value=>!value)} style={s.control}><Feather name={playing?'pause':'play'} size={20} color={colors.ink}/></Pressable>
    <View style={s.timeline}>{product.images.map((_source,index)=><Pressable key={index} accessibilityRole="button" accessibilityLabel={'Show photo '+(index+1)} accessibilityState={{selected:frame===index}} onPress={()=>{setPlaying(false);setFrame(index);}} style={s.timelineTouch}><View style={[s.progress,frame===index&&s.selectedProgress]}/></Pressable>)}</View>
-   <View accessible accessibilityLabel="Silent photo preview; no audio available" style={s.control}><Feather name="volume-x" size={19} color={colors.muted}/></View>
+   <View accessible accessibilityLabel="No audio available" style={s.control}><Feather name="volume-x" size={19} color={colors.muted}/></View>
   </View>
-  <Text style={s.note}>{frame+1} / {count} · Silent sequence of existing sample photos. No actual video or audio track is available.</Text>
+  <Text style={s.note}>{frame+1} / {count}</Text>
   <Pressable accessibilityRole="button" onPress={()=>onPhoto(frame)} style={s.primary}><Text style={s.primaryText}>View this photo</Text></Pressable>
  </View>;
 }
@@ -48,9 +47,8 @@ export function PreviewTryOnDesign({product,selection,onChoose}:{product:Preview
  const [draft,setDraft]=useState(()=>({...selection.options}));
  const {avatar,saveAvatar}=useProfilePreview();const {dark}=useMainAppearance();const c=palette(dark);const [editingAvatar,setEditingAvatar]=useState(false);
  return <View testID="preview-product-try-on" style={s.content}>
-  {editingAvatar?<BodyAvatarEditor c={c} initial={avatar} onSave={value=>{saveAvatar(value);setEditingAvatar(false);}}/>:<><View style={{flexDirection:'row',alignItems:'center',gap:10,backgroundColor:c.pink,borderRadius:8,padding:10}}><BodyFigure avatar={avatar??undefined} width={112} height={214}/><View style={{flex:1}}><PreviewImage source={product.images[selection.mediaIndex]??product.images[0]} style={s.fitImage} contentFit="contain" showSkeleton/><Text style={s.note}>{avatar?'Your saved preview avatar':'Sample body avatar'}</Text></View></View><Pressable accessibilityRole="button" onPress={()=>setEditingAvatar(true)} style={s.primary}><Text style={s.primaryText}>{avatar?'Edit my avatar':'Create my avatar'}</Text></Pressable></> }
+  {editingAvatar?<BodyAvatarEditor c={c} initial={avatar} onSave={value=>{saveAvatar(value);setEditingAvatar(false);}}/>:<><View style={{flexDirection:'row',alignItems:'center',gap:10,backgroundColor:c.pink,borderRadius:8,padding:10}}><BodyFigure avatar={avatar??undefined} width={112} height={214}/><View style={{flex:1}}><PreviewImage source={product.images[selection.mediaIndex]??product.images[0]} style={s.fitImage} contentFit="contain" showSkeleton/><Text style={s.note}>{avatar?'Your avatar':'Body avatar'}</Text></View></View><Pressable accessibilityRole="button" onPress={()=>setEditingAvatar(true)} style={s.primary}><Text style={s.primaryText}>{avatar?'Edit my avatar':'Create my avatar'}</Text></Pressable></> }
   <Text style={s.title}>Explore the look</Text>
-  <Text style={s.note}>Design preview: your avatar and the selected product are shown together. No virtual fitting, camera or personal image processing is connected.</Text>
   {choices.map(option=><View key={option.id} style={s.content}><Text style={s.title}>{option.label}</Text><View style={s.choices}>{option.values.map(value=><Pressable key={value} accessibilityRole="radio" accessibilityState={{checked:draft[option.id]===value}} accessibilityLabel={option.label+': '+value} onPress={()=>setDraft(previous=>({...previous,[option.id]:value}))} style={[s.choice,draft[option.id]===value&&s.selectedChoice]}><Text style={s.copy}>{value}</Text></Pressable>)}</View></View>)}
   {choices[0]?.values.length?<Pressable accessibilityRole="button" onPress={()=>onChoose(choices[0].id,draft[choices[0].id]??choices[0].values[0])} style={s.primary}><Text style={s.primaryText}>Keep this option</Text></Pressable>:null}
  </View>;
@@ -66,12 +64,12 @@ export function PreviewProductCampaign({product,active,onOffer}:{product:Preview
   update();const timer=setInterval(update,1000);return ()=>clearInterval(timer);
  },[end,active,foreground]);
  if(end===null)return null;
- return <Pressable testID="preview-product-campaign" accessibilityRole="button" accessibilityLabel="View sample campaign offer" onPress={onOffer} style={s.campaign}><Feather name="clock" color={colors.accent} size={12}/><Text numberOfLines={1} style={s.campaignText}>{remaining>0?'Sample offer ends in '+storeCampaignLabel(remaining):'Sample campaign ended'}</Text><Feather name="chevron-right" color={colors.accent} size={12}/></Pressable>;
+ return <Pressable testID="preview-product-campaign" accessibilityRole="button" accessibilityLabel="View campaign offer" onPress={onOffer} style={s.campaign}><Feather name="clock" color={colors.accent} size={12}/><Text numberOfLines={1} style={s.campaignText}>{remaining>0?'Offer ends in '+storeCampaignLabel(remaining):'Campaign ended'}</Text><Feather name="chevron-right" color={colors.accent} size={12}/></Pressable>;
 }
 export function PreviewPopularity({product}:{product:PreviewProduct}){
  const {styles:s}=useTheme();
  const repeats=previewRepeatPicks(product);
- return repeats>0?<Text testID="preview-product-repeat-picks" numberOfLines={1} style={s.popularity}>{repeats.toLocaleString('en-PH')} sample repeat picks</Text>:null;
+ return repeats>0?<Text testID="preview-product-repeat-picks" numberOfLines={1} style={s.popularity}>{repeats.toLocaleString('en-PH')} items</Text>:null;
 }
 const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({

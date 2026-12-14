@@ -68,7 +68,7 @@ function ProductMessage({product,selection,onProduct,onBenefits,onChoose,onBuy}:
       </View>
     </Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel="Shopping protections" onPress={onBenefits} style={s.benefitRow}>
-      <Text numberOfLines={1} style={s.benefits}>Sample protection · Returns · Service</Text><Feather name="chevron-right" size={15} color={colors.muted}/>
+      <Text numberOfLines={1} style={s.benefits}>Returns · Service</Text><Feather name="chevron-right" size={15} color={colors.muted}/>
     </Pressable>
     <View style={s.productActions}>
       <Pressable testID="preview-chat-choose-options" accessibilityRole="button" onPress={onChoose} style={[s.productAction,s.secondary]}><Text style={s.secondaryText}>Choose options</Text></Pressable>
@@ -318,7 +318,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
     const normalized=normalizePreviewSelection(item,selection);
     setOptionSheet(null);onSelect?.(item.id,normalized);
     if(intent==='buy'){if(onBuy)onBuy(item.id,normalized);else onProduct(item.id);}
-    else if(intent!=='share')setNotice('Sample selection updated');
+    else if(intent!=='share')setNotice('Selection updated');
   };
   const openQuickMenu=()=>{closeInputs();setSettingsMenu(false);setQuickMenu('menu');};
   const activateQuickAction=(key:QuickMenuAction)=>{
@@ -348,7 +348,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
     ownAction({type:'requestShopRating',now:Date.now()});jumpLatest();
   };
   const ratingOffset=useRef<number|null>(null);
-  const stateMessage=viewState==='offline'?'You are viewing an offline design state.':viewState==='error'?'Sample conversation could not load.':'No messages in this sample state.';
+  const stateMessage=viewState==='offline'?'You are offline.':viewState==='error'?'Could not load the conversation.':'No messages yet.';
 
   return <View style={s.screen} testID="preview-seller-chat-screen">
     <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':'height'} style={s.screen}
@@ -369,7 +369,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
           </Svg>
         </Pressable>
       </ChatHeader>
-      <Text style={s.demo}>{context === 'shop' ? 'SHOP SUPPORT' : 'PRODUCT INQUIRY'} · Design preview</Text>
+      <Text style={s.demo}>{context === 'shop' ? 'SHOP SUPPORT' : 'PRODUCT INQUIRY'}</Text>
       <View style={s.timeline}>
         {viewState==='ready'?<ScrollView ref={scroll} style={s.timeline} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
           contentContainerStyle={s.messageContent} onScrollBeginDrag={()=>{userScrolling.current=true;scrollPending.current=false;}}
@@ -390,8 +390,8 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
                 {item?<Pressable onLongPress={()=>setMessageMenu(message)} delayLongPress={350} accessibilityLabel={'Shared '+item.title}><ProductMessage product={item} selection={message.kind==='product'?(message.selection??currentSelection(item)):currentSelection(item)}
                   onProduct={()=>{closeInputs();onProduct(item.id);}} onBenefits={()=>openPage('benefits')}
                   onChoose={()=>openOptions(item,'choose')} onBuy={()=>openOptions(item,'buy')}/></Pressable>
-                  :message.kind==='contact'?<Pressable accessibilityLabel={message.contact.name+' sample Wantiss contact card'} onPress={()=>setNotice('Sample contact · No live account opened')} onLongPress={()=>setMessageMenu(message)} style={[s.bubble,{minWidth:160}]}><ContactCard contact={message.contact}/></Pressable>:<Pressable onLongPress={()=>setMessageMenu(message)} delayLongPress={350} style={[s.bubble,mine&&s.ownBubble]}>{message.kind==='sample'?<Feather name="paperclip" size={14} color={colors.accent}/>:null}{message.kind==='sample'&&message.media?.source?<PreviewImage source={message.media.source} style={{width:100,height:100,borderRadius:5}}/>:null}<Text style={s.bubbleText}>{message.kind==='product'?'Sample product unavailable':message.text}</Text></Pressable>}
-                {mine?<Text style={s.readLabel}>{thread.replyStage>0?'Read · Sample':'Sent · Sample'}</Text>:null}
+                  :message.kind==='contact'?<Pressable accessibilityLabel={message.contact.name+' Wantiss contact card'} onPress={()=>setNotice('Contact profile unavailable.')} onLongPress={()=>setMessageMenu(message)} style={[s.bubble,{minWidth:160}]}><ContactCard contact={message.contact}/></Pressable>:<Pressable onLongPress={()=>setMessageMenu(message)} delayLongPress={350} style={[s.bubble,mine&&s.ownBubble]}>{message.kind==='sample'?<Feather name="paperclip" size={14} color={colors.accent}/>:null}{message.kind==='sample'&&message.media?.source?<PreviewImage source={message.media.source} style={{width:100,height:100,borderRadius:5}}/>:null}<Text style={s.bubbleText}>{message.kind==='product'?'Product unavailable':message.text}</Text></Pressable>}
+                {mine?<Text style={s.readLabel}>{thread.replyStage>0?'Read':'Sent'}</Text>:null}
               </View>
               {mine?<View style={s.buyerAvatar}><Feather name="user" size={19} color={colors.muted}/></View>:null}
             </View>}
@@ -400,14 +400,14 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
               <InlineShopRating rating={thread.shopRating} disabled={thread.blocked} onRate={value=>ownAction({type:'rateShop',value})}/>
             </View>:null}</React.Fragment>;
           })}
-          {thread.blocked?<Text style={s.blockNotice}>This shop is blocked in this preview. Remove it from the blacklist in conversation settings to continue.</Text>:null}
+          {thread.blocked?<Text style={s.blockNotice}>This shop is blocked. Remove it from the blacklist in conversation settings to continue.</Text>:null}
         </ScrollView>:<View style={s.state}>
-          {viewState==='loading'?<><ActivityIndicator color={colors.accent}/><Text style={s.stateText}>Loading sample conversation…</Text></>:<>
+          {viewState==='loading'?<><ActivityIndicator color={colors.accent}/><Text style={s.stateText}>Loading conversation…</Text></>:<>
             <Feather name={viewState==='offline'?'wifi-off':viewState==='error'?'alert-circle':'message-circle'} size={34} color={colors.accent}/>
             <Text style={s.stateText}>{stateMessage}</Text></>}
-          <Pressable accessibilityRole="button" onPress={()=>setViewState('ready')} style={s.retry}><Text style={s.secondaryText}>{viewState==='loading'?'Show sample':'Return to conversation'}</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={()=>setViewState('ready')} style={s.retry}><Text style={s.secondaryText}>{viewState==='loading'?'Load messages':'Return to conversation'}</Text></Pressable>
         </View>}
-        {thread.unread>0&&viewState==='ready'&&!panel&&!keyboardOpen&&!surface?<Pressable testID="preview-chat-new-messages" accessibilityRole="button" accessibilityLabel={thread.unread+' new sample messages'}
+        {thread.unread>0&&viewState==='ready'&&!panel&&!keyboardOpen&&!surface?<Pressable testID="preview-chat-new-messages" accessibilityRole="button" accessibilityLabel={thread.unread+' new messages'}
           onPress={jumpLatest} style={s.unread}><Feather name="chevrons-down" size={20} color={colors.accent}/><Text style={s.unreadText}>{thread.unread} new message{thread.unread===1?'':'s'}</Text></Pressable>:null}
       </View>
       {notice?<Text style={s.notice} accessibilityLiveRegion="polite">{notice}</Text>:null}
@@ -434,15 +434,15 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
           onChangeText={value=>ownAction({type:'draft',value})} multiline maxLength={400} onFocus={()=>{setPanel(false);setSurface(null);setKeyboardOpen(true);}} onBlur={()=>setKeyboardOpen(false)}/>
           <Pressable testID="preview-chat-emoji-toggle" accessibilityRole="button" accessibilityLabel={surface==='emoji'?'Switch to keyboard':'Emoji'} onPress={()=>toggleSurface('emoji')} style={s.inputAction}><ComposerIcon name={surface==='emoji'?'keyboard':'smile'} size={21}/></Pressable>
         </View>
-        {thread.draft.trim()&&canCompose&&surface!=='emoji'?<Pressable testID="preview-chat-send" accessibilityRole="button" accessibilityLabel="Preview sending message" onPress={sendText} style={s.iconButton}><ComposerIcon name="send" size={21} color={colors.accent}/></Pressable>:null}
-        <Pressable accessibilityRole="button" accessibilityLabel="Select sample products" testID="preview-chat-product-picker" onPress={()=>{if(canCompose)openAttachment('products');}} style={s.iconButton}><ComposerIcon name="shopping-bag" size={22}/></Pressable>
+        {thread.draft.trim()&&canCompose&&surface!=='emoji'?<Pressable testID="preview-chat-send" accessibilityRole="button" accessibilityLabel="Send message" onPress={sendText} style={s.iconButton}><ComposerIcon name="send" size={21} color={colors.accent}/></Pressable>:null}
+        <Pressable accessibilityRole="button" accessibilityLabel="Select products" testID="preview-chat-product-picker" onPress={()=>{if(canCompose)openAttachment('products');}} style={s.iconButton}><ComposerIcon name="shopping-bag" size={22}/></Pressable>
         <Pressable testID="preview-chat-more" accessibilityRole="button" accessibilityLabel={panel?'Close additional actions':'More communication actions'} accessibilityState={{expanded:panel}}
           onPress={()=>{if(!canCompose)return;hideKeyboard();setSurface(null);if(!panel)setPanelPage(0);setPanel(value=>!value);}} style={s.iconButton}><ComposerIcon name={panel?'x-circle':'plus-circle'} size={23}/></Pressable>
       </View>
       {surface==='voice'?<View style={{paddingBottom:Math.max(8,insets.bottom)}}><VoiceComposer disabled={!canCompose} onText={text=>ownAction({type:'draft',value:(thread.draft+' '+text).trim()})} onVoice={sendSample}/></View>:null}
       {surface==='emoji'?<View style={{paddingBottom:Math.max(8,insets.bottom)}}><EmojiComposer tab={emojiTab} onTab={setEmojiTab} draft={thread.draft} recent={recentEmojis} favorites={favoriteEmojis} disabled={!canCompose}
         onEmoji={emoji=>{ownAction({type:'draft',value:thread.draft+emoji});setRecentEmojis(previous=>[emoji,...previous.filter(value=>value!==emoji)].slice(0,8));}}
-        onBackspace={()=>ownAction({type:'draft',value:Array.from(thread.draft).slice(0,-1).join('')})} onSend={sendText} onSticker={emoji=>sendSample('Sample sticker · '+emoji)} onOpen={openAttachment}/></View>:null}
+        onBackspace={()=>ownAction({type:'draft',value:Array.from(thread.draft).slice(0,-1).join('')})} onSend={sendText} onSticker={emoji=>sendSample(emoji)} onOpen={openAttachment}/></View>:null}
       {panel?<View style={{paddingBottom:Math.max(8,insets.bottom)}}><ComposerActionPanel onOpen={openAttachment} page={panelPage} onPage={setPanelPage}/></View>:null}
     </KeyboardAvoidingView>
     {layers.map((layer,index)=><ChatLayer key={layer.id} layer={layer} active={index===layers.length-1&&!dialog&&!optionSheet&&!quickMenu&&!attachments.length&&!messageMenu} closing={closing===layer.id} onExited={exitLayer} reducedMotion={reducedMotion}>
@@ -465,8 +465,8 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
       </View>
     </View>:null}
     {banner&&top&&!dialog&&!optionSheet&&!quickMenu&&active?<View style={[s.banner,{top:insets.top+52}]}><ChatMerchantMark name={product.sellerName} size={40}/>
-      <View style={s.bannerCopy}><Text numberOfLines={1} style={s.productTitle}>{product.sellerName} · Sample</Text><Text numberOfLines={2} style={s.bubbleText}>{banner}</Text></View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Reply to sample notification" onPress={()=>{returnToThread();jumpLatest();}} style={s.retry}><Text style={s.secondaryText}>Reply</Text></Pressable>
+      <View style={s.bannerCopy}><Text numberOfLines={1} style={s.productTitle}>{product.sellerName}</Text><Text numberOfLines={2} style={s.bubbleText}>{banner}</Text></View>
+      <Pressable accessibilityRole="button" accessibilityLabel="Reply to notification" onPress={()=>{returnToThread();jumpLatest();}} style={s.retry}><Text style={s.secondaryText}>Reply</Text></Pressable>
     </View>:null}
     {settingsMenu&&active?<ConversationSettingsDropdown shop pinned={thread.pinned} muted={thread.muted} blocked={thread.blocked}
       onClose={()=>setSettingsMenu(false)} onProducts={()=>openPage('sharedProducts')} onMedia={()=>openPage('media')}
@@ -478,7 +478,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
       <Pressable accessibilityRole="button" accessibilityLabel="Dismiss dialog" style={StyleSheet.absoluteFill} onPress={dismissDialog}/>
       <View style={s.dialog}>
         <Text accessibilityRole="header" style={[s.dialogTitle,{fontWeight:'500'}]}>{dialog==='blacklist'?'Add to blacklist?':'Clear chat history?'}</Text>
-        <Text style={s.dialogText}>{dialog==='blacklist'?'This shop will be blocked in this design preview. You can remove it from the blacklist at any time.':'This clears the local sample thread. No real conversation or account data is affected.'}</Text>
+        <Text style={s.dialogText}>{dialog==='blacklist'?'You can unblock this shop at any time in conversation settings.':'Messages in this conversation will be cleared from this device.'}</Text>
         <View style={s.productActions}><Pressable accessibilityRole="button" style={[s.productAction,s.secondary]} onPress={dismissDialog}><Text style={s.secondaryText}>Cancel</Text></Pressable><Pressable testID={dialog==='blacklist'?'preview-chat-confirm-blacklist':'preview-chat-confirm-clear'} accessibilityRole="button" style={[s.productAction,s.primary]} onPress={()=>{if(dialog==='blacklist')ownAction({type:'toggle',key:'blocked'});else ownAction({type:'clear'});setDialog(null);}}><Text style={s.primaryText}>{dialog==='blacklist'?'Add':'Clear'}</Text></Pressable></View>
       </View>
     </View>:null}
@@ -497,7 +497,7 @@ export function PreviewSellerChatScreen({product,context='product',active=true,f
             <Text style={s.optionLabel}>{optionSheet.selection.quantity}</Text><ChatIcon name="plus" label="Increase quantity" onPress={()=>setOptionSheet(previous=>previous?{...previous,selection:{...previous.selection,quantity:Math.min(99,previous.selection.quantity+1)}}:null)}/>
           </View></View>
         </ScrollView>
-        <Pressable testID="preview-chat-confirm-options" accessibilityRole="button" onPress={applyOptions} style={[s.dialogButton,s.primary]}><Text style={s.primaryText}>{optionSheet.intent==='buy'?'Continue to purchase preview':'Keep selection'}</Text></Pressable>
+        <Pressable testID="preview-chat-confirm-options" accessibilityRole="button" onPress={applyOptions} style={[s.dialogButton,s.primary]}><Text style={s.primaryText}>{optionSheet.intent==='buy'?'Continue to checkout':'Keep selection'}</Text></Pressable>
       </View>
     </View>:null}
   </View>;

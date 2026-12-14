@@ -21,7 +21,7 @@ export default function GatherzTicketActionsScreen({ id, action }: { id: string;
       if (action === 'send') {
         if (!repo.createDemoTransfer) throw new Error('Transfer unavailable');
         const transfer = await repo.createDemoTransfer(id, recipient);
-        setToken(transfer.token); setMessage('Transfer pending. Share the claim link with the recipient.'); activity.notify('transfers', 'Transfer pending', 'A demo transfer is awaiting acceptance.', 'ticket', id);
+        setToken(transfer.token); setMessage('Transfer pending. Share the claim link with the recipient.'); activity.notify('transfers', 'Transfer pending', 'A transfer is awaiting acceptance.', 'ticket', id);
       } else if (action === 'claim') {
         if (!repo.claimDemoTransfer) throw new Error('Claim unavailable');
         await repo.claimDemoTransfer(token.trim()); setClaimStatus('accepted'); setMessage('Demo ticket accepted. The original credential was revoked.');
@@ -38,7 +38,7 @@ export default function GatherzTicketActionsScreen({ id, action }: { id: string;
     <View style={{ marginHorizontal: 20, gap: 8 }}>
       {loading ? <Notice loading body="Loading admission…" /> : null}
       {error ? <Notice title="Could not load ticket" body="Please try again." action="Retry" onAction={reload} /> : null}
-      {!loading && !ticket && action !== 'claim' ? <Notice title="Ticket unavailable" body="Admission not found in this demo session." /> : null}
+      {!loading && !ticket && action !== 'claim' ? <Notice title="Ticket unavailable" body="Ticket not found." /> : null}
       {ticket ? <Text style={{ color: t.text, fontFamily: fonts.semibold }}>{ticket.tier.toUpperCase()} · {ticket.id} · {ticket.status.replace('_',' ')}</Text> : null}
       {action === 'send' && ticket?.status === 'valid' ? <>
         <Text style={{ color: t.mute }}>Send to a Wantiss contact or someone without Wantiss</Text>
@@ -46,28 +46,27 @@ export default function GatherzTicketActionsScreen({ id, action }: { id: string;
         {btn('Someone without Wantiss · claim link' + (recipientMode === 'link' ? ' ✓' : ''), () => setRecipientMode('link'))}
         <TextInput value={recipient} onChangeText={setRecipient} placeholder="Recipient" placeholderTextColor={t.mute} style={{ color: t.text, backgroundColor: t.card, borderColor: t.line, borderWidth: 0.5, borderRadius: radius.card, padding: 14 }} />
         <Notice body="Transfers close two hours before the event. The QR stays hidden until accepted." />
-        {btn(recipientMode === 'link' ? 'Create claim link' : 'Send demo transfer', run, busy || !recipient.trim())}
+        {btn(recipientMode === 'link' ? 'Create claim link' : 'Create transfer', run, busy || !recipient.trim())}
       </> : null}
       {action === 'send' && ticket?.status === 'pending_transfer' ? btn('Cancel pending transfer', async () => { try { await repo.cancelDemoTransfer?.(id); setMessage('Transfer canceled'); reload(); } catch (e) { setMessage('Could not cancel this transfer. Please try again.'); } }) : null}
       {action === 'claim' ? <>
-        <Notice title={claimTransfer?.status === 'claimed' ? 'Already claimed' : claimTransfer?.status === 'canceled' ? 'Link revoked' : 'Ticket invitation'} body={claimTransfer ? 'Sent to ' + claimTransfer.recipient + ' · ' + claimTransfer.status : 'Open a demo claim link or enter its code. Invalid and expired links cannot be accepted.'} />
+        <Notice title={claimTransfer?.status === 'claimed' ? 'Already claimed' : claimTransfer?.status === 'canceled' ? 'Link revoked' : 'Ticket invitation'} body={claimTransfer ? 'Sent to ' + claimTransfer.recipient + ' · ' + claimTransfer.status : 'Open a claim link or enter its code. Invalid and expired links cannot be accepted.'} />
         <Text style={{ color: t.mute }}>Demo claim link or code</Text>
         <TextInput value={token} onChangeText={setToken} autoCapitalize="none" placeholder="DEMO-…" placeholderTextColor={t.mute} style={{ color: t.text, backgroundColor: t.card, borderColor: t.line, borderWidth: 0.5, borderRadius: radius.card, padding: 14 }} />
-        {btn('Open in Wantiss (demo)', () => setClaimStatus('open'))}
+        {btn('Open in Wantiss', () => setClaimStatus('open'))}
         {btn('I do not have the app', () => setClaimStatus('install'))}
         {claimStatus === 'install' ? <Notice title="Install Wantiss and sign up" body="After creating an account, return to this claim link to resume." action="Resume claim" onAction={() => setClaimStatus('open')} /> : null}
         {btn('Accept ticket', run, busy || !token.trim() || claimTransfer?.status !== 'pending')}
         {claimStatus === 'accepted' ? btn('View my tickets', () => nav.tab('tickets')) : null}
       </> : null}
-      {action === 'rf' && ticket?.status === 'valid' ? btn('Confirm demo refund', () => Alert.alert('Refund demo admission?', 'This revokes the demo credential. No money will be returned.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Confirm', style: 'destructive', onPress: run }]), busy) : null}
+      {action === 'rf' && ticket?.status === 'valid' ? btn('Cancel ticket', () => Alert.alert('Cancel ticket?', 'This revokes the ticket. No refund will be issued.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Confirm', style: 'destructive', onPress: run }]), busy) : null}
       {action === 'dl' && ticket ? <>
-        <Notice title="Share demo pass details" body="Share the event and demo admission reference. This does not transfer ownership or create a valid ticket. For a safe handoff use Transfer ticket." />
-        {btn('Share demo details', () => { Share.share({ message: 'Gatherz DEMO admission: ' + ticket.id + '\\nReference: ' + ticket.credentialCode + '\\nNOT VALID FOR ENTRY. Sharing does not transfer ownership.' }); })}
+        <Notice title="Share pass details" body="To give the ticket to someone, use Transfer ticket." />
+        {btn('Share details', () => { Share.share({ message: 'Gatherz DEMO admission: ' + ticket.id + '\\nReference: ' + ticket.credentialCode + '\\nNOT VALID FOR ENTRY. Sharing does not transfer ownership.' }); })}
         {btn('Transfer ticket instead', () => nav.push('send', ticket.id), ticket.status !== 'valid')}
       </> : null}
-      {token && action === 'send' ? btn('Share demo claim link', () => { Share.share({ message: 'Gatherz DEMO claim link: https://gatherz.link/claim/' + encodeURIComponent(token) + '. This is not a valid ticket.' }); }) : null}
+      {token && action === 'send' ? btn('Share claim link', () => { Share.share({ message: 'Gatherz DEMO claim link: https://gatherz.link/claim/' + encodeURIComponent(token) + '. This is not a valid ticket.' }); }) : null}
       {message ? <Notice title="Demo status" body={message} /> : null}
-      <Text style={{ color: t.mute, fontSize: 12, marginTop: 18 }}>All actions are local demo simulations. No messages, payments, or real tickets are issued.</Text>
     </View>
   </Page>;
 }

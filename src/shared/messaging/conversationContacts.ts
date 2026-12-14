@@ -8,7 +8,6 @@ export function acceptedFriendIds(relations:readonly FriendshipRelation[],userId
    .map(f=>f.requester_id===userId?f.recipient_id:f.requester_id).filter(id=>!!id&&id!==userId))];
 }
 
-/** Fictional accepted friendships for the isolated General design preview. */
 export const SAMPLE_WANTISS_FRIENDS:readonly ConversationContact[]=[
  {id:'preview-friend-mika',name:'Mika'},
  {id:'preview-friend-alex',name:'Alex'},

@@ -233,7 +233,7 @@ export default function FrenziesRpsGameScreen({ onBack }: { onBack?: () => void 
       <FrenziesHeader title="Frenzies" onBack={onBack} showPoints={false} demo />
       <View style={s.content}>
         <View style={s.topRow}>
-          <Text style={[s.demoLabel]}>DEMO MATCH</Text>
+          <Text style={[s.demoLabel]}>PRACTICE MATCH</Text>
           <View style={s.virtualPill}><MaterialCommunityIcons name="gamepad-variant-outline" size={14} color={colors.textPrimary} /><Text style={s.virtualText}>Virtual only</Text></View>
         </View>
 
@@ -263,7 +263,7 @@ export default function FrenziesRpsGameScreen({ onBack }: { onBack?: () => void 
           ))}
         </View>
 
-        <View style={s.note}><MaterialCommunityIcons name="clock-outline" size={16} color={colors.textSecondary} /><Text style={s.noteText}>You have 90 seconds to choose. The computer always makes a move; if you time out, you lose by forfeit. Demo money is virtual only.</Text></View>
+        <View style={s.note}><MaterialCommunityIcons name="clock-outline" size={16} color={colors.textSecondary} /><Text style={s.noteText}>You have 90 seconds to choose. The computer always makes a move; if you time out, you lose by forfeit.</Text></View>
       </View>
 
       {showOutcome && (
@@ -278,7 +278,7 @@ export default function FrenziesRpsGameScreen({ onBack }: { onBack?: () => void 
               <View style={s.resultMove}><Text style={s.resultLabel}>COMPUTER</Text>{opponent && <HandArt move={opponent} width={52} height={62} />}<Text style={s.resultName}>{labelOf(opponent)}</Text></View>
             </View>
             <Pressable onPress={reset} style={s.primary}><Text style={s.primaryText}>Play again</Text></Pressable>
-            <Pressable onPress={onBack} style={s.secondary}><Text style={s.secondaryText}>Back to demo</Text></Pressable>
+            <Pressable onPress={onBack} style={s.secondary}><Text style={s.secondaryText}>Back to practice</Text></Pressable>
           </View>
         </View>
       )}

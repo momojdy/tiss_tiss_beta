@@ -91,9 +91,9 @@ test('demo selector is preview-only; real data hooks never query a demo containe
  assert.match(source,/const containerOccupancy=isDemo\?/);
  assert.match(source,/const progress=displayLoadState.kind==='recorded'/);
  assert.match(source,/pointerEvents=\{isDemo\?'none':'auto'\}/);
- const app=harness();app.click(app.find('Preview Konsoliss demo states')[0]);
- assert.match(app.text(),/DEMO ONLY · New customer/);assert.match(app.webviews()[0].props.source.html,/data-empty="true"/);
- app.click(app.find('Return to live data')[0]);assert.doesNotMatch(app.text(),/DEMO ONLY/);assert.ok(app.text().includes('Loaded 0.5'));
+ const app=harness();app.click(app.find('Explore shipment scenarios')[0]);
+ assert.match(app.text(),/A1 · New customer/);assert.match(app.webviews()[0].props.source.html,/data-empty="true"/);
+ app.click(app.find('Return to live data')[0]);assert.equal(app.find('Return to live data').length,0);assert.ok(app.text().includes('Loaded 0.5'));
 });
 
 test('live container input contains verified inbound, not a demo or guessed value',()=>{

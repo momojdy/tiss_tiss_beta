@@ -63,13 +63,13 @@ export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress }: Props) {
           </View>
           <View style={s.modeCopy}>
             <View style={s.modeNameRow}>
-              <Text style={tx(16, fonts.bold)}>Demo Mode</Text>
+              <Text style={tx(16, fonts.bold)}>Practice</Text>
               <View style={s.recommended}><Text style={tx(9, fonts.bold)}>PRACTICE</Text></View>
             </View>
             <Text style={[tx(11.5, fonts.regular, colors.textSecondary), s.modeDescription]}>
-              Practice with virtual demo funds. Challenge the AI or another demo player.
+              Play practice matches with virtual credits.
             </Text>
-            <Text style={[tx(11, fonts.semibold, colors.textPrimary), { marginTop: 7 }]}>Replenish your virtual assets anytime.</Text>
+            <Text style={[tx(11, fonts.semibold, colors.textPrimary), { marginTop: 7 }]}>Refill your practice credits anytime.</Text>
           </View>
           {mode === 'demo' && <View style={s.check}><MaterialIcons name="check" size={15} color={colors.textPrimary} /></View>}
         </Pressable>
@@ -106,9 +106,9 @@ export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress }: Props) {
           <View style={s.demoInfo}>
             <View style={s.infoIcon}><MaterialCommunityIcons name="shield-check-outline" size={19} color={colors.textPrimary} /></View>
             <View style={{ flex: 1 }}>
-              <Text style={tx(13, fonts.bold)}>Demo funds are separate</Text>
+              <Text style={tx(13, fonts.bold)}>Practice credits</Text>
               <Text style={[tx(11, fonts.regular, colors.textSecondary), { marginTop: 4, lineHeight: 16 }]}>
-                Your demo balance lives only in Demo Mode. It is not your Wantiss Wallet and has no cash value.
+                Practice credits have no cash value.
               </Text>
             </View>
           </View>
@@ -133,14 +133,14 @@ export default function FrenziesRpsLobbyScreen({ onBack, onDemoPress }: Props) {
 
         <Pressable style={s.continueButton} onPress={mode === 'demo' ? onDemoPress : undefined}>
           <Text style={tx(15, fonts.bold, colors.white)}>
-            {mode === 'demo' ? 'Continue to Demo' : mode === 'live' ? 'Find a Challenge' : 'View Tournaments'}
+            {mode === 'demo' ? 'Start practice' : mode === 'live' ? 'Find a Challenge' : 'View Tournaments'}
           </Text>
           <MaterialIcons name="arrow-forward" size={19} color={colors.white} />
         </Pressable>
 
         <Text style={s.footerNote}>
           {mode === 'demo'
-            ? 'Practice with virtual funds against the computer or other demo players.'
+            ? 'Choose a game or opponent to start.'
             : mode === 'live'
               ? 'Real-money play uses your Wantiss Wallet.'
               : 'Tournament entry is paid and the tournament starts when scheduled.'}

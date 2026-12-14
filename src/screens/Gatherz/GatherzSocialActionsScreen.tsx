@@ -42,7 +42,7 @@ export default function GatherzSocialActionsScreen({ mode, id }: { mode: Mode; i
   };
   return <Page><Header title={title} onBack={nav.back} /><View style={{ marginHorizontal: 20, gap: 10 }}>
     {mode === 'mp' ? eligible ? <>
-      <Notice title={'Photos: ' + count + '/3'} body="Only checked-in attendees may add photos. Images stay on this device during the demo session." />
+      <Notice title={'Photos: ' + count + '/3'} body="Only checked-in attendees may add photos." />
       {count < 3 ? <>{uri ? <Image source={{ uri }} style={{ width: '100%', height: 220, borderRadius: radius.card }} /> : null}
         {photoSize ? <Text style={{ color: t.mute }}>{photoSize}</Text> : null}
         {uploadError ? <Notice title="Photo error" body={uploadError} action="Try again" onAction={pick} /> : null}
@@ -78,19 +78,19 @@ export default function GatherzSocialActionsScreen({ mode, id }: { mode: Mode; i
             <Pressable accessibilityRole="button" onPress={() => c.respondInvitation(i.id, false)} style={{ padding: 12, borderRadius: 999, borderWidth: 0.5, borderColor: t.line }}><Text style={{ color: t.text }}>Decline</Text></Pressable>
           </View> : null}
         </View>;
-      }) : <Notice title="No circle invitations" body="Incoming invitations will appear here in this demo." />}
+      }) : <Notice title="No circle invitations" />}
     </> : null}
     {mode === 'mem' ? circle ? <>
       <Notice title={circle.name} body={circle.members + ' members · Demo member directory'} />
       <Notice title="Circle organizer" body="Host · Demo profile" />
-      {joined ? <Notice title="You" body="Member · Current demo user" /> : null}
+      {joined ? <Notice title="You" body="Member" /> : null}
       {button('Report member', () => nav.push('rp', 'member:host-' + id))}
     </> : <Notice title="Circle not found" /> : null}
     {mode === 'rp' ? <>
-      <Notice title="Report content" body="Choose a reason and submit your report. Reports are stored in this demo session and are not sent to moderators." />
+      <Notice title="Report content" body="Choose a reason. Reports stay on this device." />
       {['Spam', 'Harassment', 'Inappropriate content', 'Scam or fraud', 'Safety concern', 'Other'].map(reason => <Pressable key={reason} accessibilityRole="radio" accessibilityState={{ checked: reportReason === reason }} onPress={() => setReportReason(reason)} style={{ borderWidth: 0.5, borderColor: reportReason === reason ? t.accent : t.line, backgroundColor: t.card, borderRadius: radius.card, padding: 14 }}><Text style={{ color: t.text }}>{reportReason === reason ? '◉ ' : '○ '}{reason}</Text></Pressable>)}
       <TextInput multiline value={reportDetails} onChangeText={setReportDetails} placeholder="Additional details (optional)" placeholderTextColor={t.mute} style={{ minHeight: 76, color: t.text, padding: 14, backgroundColor: t.card, borderWidth: 0.5, borderColor: t.line, borderRadius: radius.card }} />
-      {button('Submit report', () => { const [type, ...rest] = id.split(':'); if (!['post','member','moment','event','organizer','circle'].includes(type) || !rest.join(':')) { setNotice('This report target is unavailable.'); return; } c.report(type as 'post' | 'member' | 'moment' | 'event' | 'organizer' | 'circle', rest.join(':'), reportReason + (reportDetails.trim() ? ': ' + reportDetails.trim() : '')); setNotice('Report recorded in this demo session.'); }, !reportReason)}
+      {button('Submit report', () => { const [type, ...rest] = id.split(':'); if (!['post','member','moment','event','organizer','circle'].includes(type) || !rest.join(':')) { setNotice('This report target is unavailable.'); return; } c.report(type as 'post' | 'member' | 'moment' | 'event' | 'organizer' | 'circle', rest.join(':'), reportReason + (reportDetails.trim() ? ': ' + reportDetails.trim() : '')); setNotice('Report saved on this device.'); }, !reportReason)}
     </> : null}
     {notice ? <Notice title="Status" body={notice} /> : null}
   </View></Page>;

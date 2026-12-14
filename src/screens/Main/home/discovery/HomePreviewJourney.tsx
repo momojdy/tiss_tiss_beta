@@ -4,7 +4,7 @@ import { AccessibilityInfo, KeyboardAvoidingView, Modal, Platform, Pressable, Sc
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Svg, {Path} from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PREVIEW_PRODUCTS, getPreviewProduct, selectPreviewProducts } from './previewCatalog';
+import { getPreviewProduct, selectPreviewProducts } from './previewCatalog';
 import { PreviewProductScreen } from './PreviewProductScreen';
 import { PreviewCatalogScreen, PreviewSearchScreen } from './PreviewBrowseScreens';
 import { PreviewStorefrontScreen, PreviewHomeArrivalsScreen } from './PreviewStorefrontScreen';
@@ -24,9 +24,8 @@ import type { HomeDesignPreviewModel } from './useHomeDesignPreview';
 export function HomePreviewModeBar({ model }: { model: HomeDesignPreviewModel }) {
   const {styles: s}=useTheme();
   return <View style={s.mode} testID="home-preview-mode">
-    <View style={s.modeLabel}><MaterialCommunityIcons name="palette-outline" size={13} color="#9C3888" /><Text style={s.modeText}>{model.enabled ? `Design preview · ${PREVIEW_PRODUCTS.length} sample products` : 'Explore the new shopping flow'}</Text></View>
-    {model.enabled?<Pressable accessibilityRole="button" accessibilityLabel="Open preview wishlists" testID="home-preview-wishlists" onPress={model.openWishlists} hitSlop={5} style={s.modeToggle}><MaterialCommunityIcons name="gift-outline" size={17} color="#BF008E"/></Pressable>:null}
-    <Pressable accessibilityRole="button" testID="home-preview-toggle" onPress={model.toggleEnabled} hitSlop={6} style={s.modeToggle}><Text style={s.modeAction}>{model.enabled ? 'Exit preview' : 'Open preview'}</Text></Pressable>
+    {model.enabled?<Pressable accessibilityRole="button" accessibilityLabel="Open wishlists" testID="home-preview-wishlists" onPress={model.openWishlists} hitSlop={5} style={s.modeToggle}><MaterialCommunityIcons name="gift-outline" size={17} color="#BF008E"/></Pressable>:null}
+    <Pressable accessibilityRole="button" testID="home-preview-toggle" onPress={model.toggleEnabled} hitSlop={6} style={s.modeToggle}><Text style={s.modeAction}>{model.enabled ? 'Exit shopping' : 'Explore shopping'}</Text></Pressable>
   </View>;
 }
 
@@ -213,8 +212,7 @@ const s = StyleSheet.create({
   collectionCreateLabelDisabled:{color:'#806A7A'},
 
   mode: { minHeight: 28, marginHorizontal: 13, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 6 },
-  modeLabel: { flexDirection: 'row', gap: 5, alignItems: 'center', flexShrink: 1 },
-  modeText: { color: '#8A6B81', fontSize: 10, flexShrink: 1 }, modeToggle: { minHeight: 32, justifyContent: 'center', paddingLeft: 5 },
+  modeToggle: { minHeight: 32, justifyContent: 'center', paddingLeft: 5 },
   modeAction: { color: '#9C3888', fontSize: 10, fontWeight: '600' },
   toast: { position: 'absolute', left: 24, right: 24, alignItems: 'center', zIndex: 100, pointerEvents: 'none' },
   toastText: { backgroundColor: '#352638ED', color: '#fff', fontSize: 12, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 11, overflow: 'hidden' },

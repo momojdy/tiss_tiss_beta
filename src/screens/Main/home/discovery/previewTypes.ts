@@ -71,7 +71,6 @@ export type PreviewProductActions = {
   onBuy: (productId: string, selection: PreviewSelection, appliedOffer?: PreviewAppliedOffer) => void;
 };
 
-export const PREVIEW_NOTICE = 'Design preview · Sample products';
 export const PREVIEW_ACCENT = '#BF008E';
 
 /** Only image/appearance choices belong in the compact left gallery rail.
@@ -95,10 +94,10 @@ export function formatPreviewPrice(value: number): string {
  */
 export function getPreviewHomeOffer(product: PreviewProduct): {kind: 'deal' | 'voucher'; label: string} {
   if (product.originalPrice !== undefined && product.originalPrice > product.price) {
-    return {kind: 'deal', label: `Demo deal · Save ${formatPreviewPrice(product.originalPrice - product.price)}`};
+    return {kind: 'deal', label: `Save ${formatPreviewPrice(product.originalPrice - product.price)}`};
   }
   const demoVoucherValue = product.price >= 1000 ? 100 : product.price >= 300 ? 50 : 20;
-  return {kind: 'voucher', label: `Voucher ${formatPreviewPrice(demoVoucherValue)} · demo`};
+  return {kind: 'voucher', label: `Voucher ${formatPreviewPrice(demoVoucherValue)} estimate`};
 }
 
 export function initialPreviewSelection(product: PreviewProduct): PreviewSelection {

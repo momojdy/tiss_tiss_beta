@@ -22,7 +22,7 @@ export default function GatherzCheckoutScreen({ id }: { id: string }) {
   const totals = checkoutTotals(selected.price, qty, checkout.eventId === id ? checkout.promo : '');
   const submit = () => { if (!allowed) return; update({ eventId: id, tierName: selected.name, quantity: qty, orderId: '', failure: '' }); nav.push('rv', id); };
   return <Page>
-    <Header title="Checkout" subtitle="Demo mode · no payment collected" onBack={nav.back} />
+    <Header title="Checkout" onBack={nav.back} />
     <SectionTitle title={event.title} />
     <Text style={{ color: t.mute, marginHorizontal: 20, fontFamily: fonts.regular }}>{formatWhen(event, Date.now())} · {event.venue} · {event.area}</Text>
     <SectionTitle title="Choose admission" />
@@ -51,9 +51,9 @@ export default function GatherzCheckoutScreen({ id }: { id: string }) {
       <Text style={{ fontFamily: fonts.regular, color: t.mute, marginTop: 8 }}>Subtotal: ${totals.subtotal.toFixed(2)}</Text>
       {totals.discount > 0 ? <Text style={{ fontFamily: fonts.regular, color: t.mute, marginTop: 4 }}>Promo discount: −${totals.discount.toFixed(2)}</Text> : null}
       <Text style={{ fontFamily: fonts.regular, color: t.mute, marginTop: 4 }}>Service fee (4%): ${totals.fee.toFixed(2)}</Text>
-      <Text style={{ fontFamily: fonts.regular, color: t.mute, marginTop: 4 }}>Taxes: none (demo)</Text>
+      <Text style={{ fontFamily: fonts.regular, color: t.mute, marginTop: 4 }}>Taxes: none</Text>
       <Text style={{ fontFamily: fonts.bold, color: t.text, fontSize: 22, marginTop: 8 }}>Total: ${totals.total.toFixed(2)}</Text>
-      <Text style={{ fontFamily: fonts.regular, color: t.mute, marginTop: 8 }}>This is a local demo. No money is charged and these tickets cannot be used for entry.</Text>
+      <Text style={{ fontFamily: fonts.regular, color: t.mute, marginTop: 8 }}>Tickets cannot be used for admission.</Text>
     </View>
     <SectionTitle title="Admission policies" />
     <Notice title={admissionText(policyOf(event))} body={'Transfers close ' + policyOf(event).transferCutoffHours + ' hours before the event. Refund requests close ' + policyOf(event).refundCutoffHours + ' hours before the event. Demo credentials do not grant entry.'} />

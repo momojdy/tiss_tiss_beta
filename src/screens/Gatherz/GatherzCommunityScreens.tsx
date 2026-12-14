@@ -105,7 +105,6 @@ export function GatherzMomentsScreen() {
       </View>)}
     </View>
     {!shown.length ? <Notice title="No moments yet" body="Photos from checked-in attendees will appear here." /> : null}
-    <Notice title="Demo only" body="Photos and check-ins are simulated locally and are not published to Wantiss." />
   </Page>;
 }
 

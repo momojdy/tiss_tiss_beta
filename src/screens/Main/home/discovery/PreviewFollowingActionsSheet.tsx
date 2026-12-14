@@ -60,9 +60,9 @@ export function PreviewFollowingComments({post,comments,likedIds=[],replyTargets
     return <View key={row.id} testID={'following-comment-row-'+row.id} style={s.commentRow}>
      <CommentAvatar author={row.author} index={index}/>
      <View style={s.commentBody}>
-      <View style={s.commentIdentity}><Text numberOfLines={1} style={s.commentAuthor}>{row.author}</Text>{row.purchased?<View style={s.purchaseTag}><Text numberOfLines={1} style={s.purchaseText}>Sample purchase{row.variant?' · '+row.variant:''}</Text></View>:null}</View>
+      <View style={s.commentIdentity}><Text numberOfLines={1} style={s.commentAuthor}>{row.author}</Text>{row.purchased?<View style={s.purchaseTag}><Text numberOfLines={1} style={s.purchaseText}>Purchased{row.variant?' · '+row.variant:''}</Text></View>:null}</View>
       <Text style={s.commentMessage}>{photo?<Text style={s.commentReference}>@Photo 1 </Text>:null}{row.replyTo?<Text style={s.commentReference}>@{row.replyTo} </Text>:null}{row.text}</Text>
-      {photo?<Pressable accessibilityRole="button" accessibilityLabel={large?'Reduce sample photo':'Enlarge sample photo'} accessibilityState={{expanded:large}} onPress={()=>setExpandedPhoto(large?null:row.id)} style={[s.commentPhoto,large&&s.commentPhotoLarge]}><PreviewImage source={photo} style={{width:'100%',height:'100%'}}/></Pressable>:null}
+      {photo?<Pressable accessibilityRole="button" accessibilityLabel={large?'Reduce photo':'Enlarge photo'} accessibilityState={{expanded:large}} onPress={()=>setExpandedPhoto(large?null:row.id)} style={[s.commentPhoto,large&&s.commentPhotoLarge]}><PreviewImage source={photo} style={{width:'100%',height:'100%'}}/></Pressable>:null}
       <View style={s.commentMetaRow}><Text style={s.commentMeta}>{row.date}</Text><Pressable testID={'following-comment-reply-'+row.id} accessibilityRole="button" accessibilityLabel={'Reply to '+row.author} onPress={()=>{setReply({id:row.id,author:row.author});input.current?.focus();}} style={s.replyButton}><Text style={[s.commentMeta,{color:colors.muted}]}>Reply</Text></Pressable><View style={{flex:1}}/><Pressable testID={'following-comment-like-'+row.id} accessibilityRole="button" accessibilityLabel={liked?'Unlike comment':'Like comment'} accessibilityState={{selected:liked}} onPress={()=>onLike?.(row.id)} style={s.commentLike}><FollowingIcon name="heart" size={22} color={liked?colors.accent:'#A9A4A9'} filled={liked}/></Pressable></View>
      </View>
     </View>;
@@ -70,8 +70,8 @@ export function PreviewFollowingComments({post,comments,likedIds=[],replyTargets
   </ScrollView>
   <View style={s.commentComposer}>
    {reply?<View style={s.replyContext}><Text numberOfLines={1} style={s.commentMeta}>Replying to {reply.author}</Text><Pressable accessibilityRole="button" accessibilityLabel="Cancel reply" onPress={()=>setReply(null)} style={{padding:5}}><FollowingIcon name="close" size={15}/></Pressable></View>:null}
-   <View style={s.composerRow}><CommentAvatar author="You" size={32}/><TextInput ref={input} accessibilityLabel="Write a sample comment" testID="following-comment-input" value={draft} onChangeText={setDraft} placeholder={reply?'Write a reply…':'Share your thoughts…'} placeholderTextColor="#A29CA2" style={s.commentInput} maxLength={200} returnKeyType="send" onSubmitEditing={send}/>
-    {draft.trim()?<Pressable testID="following-comment-send" accessibilityRole="button" accessibilityLabel="Send sample comment" onPress={send} style={s.commentSend}><Text style={s.commentSendText}>Send</Text></Pressable>:null}
+   <View style={s.composerRow}><CommentAvatar author="You" size={32}/><TextInput ref={input} accessibilityLabel="Write a comment" testID="following-comment-input" value={draft} onChangeText={setDraft} placeholder={reply?'Write a reply…':'Share your thoughts…'} placeholderTextColor="#A29CA2" style={s.commentInput} maxLength={200} returnKeyType="send" onSubmitEditing={send}/>
+    {draft.trim()?<Pressable testID="following-comment-send" accessibilityRole="button" accessibilityLabel="Send comment" onPress={send} style={s.commentSend}><Text style={s.commentSendText}>Send</Text></Pressable>:null}
    </View>
   </View>
  </FollowingPanel>;

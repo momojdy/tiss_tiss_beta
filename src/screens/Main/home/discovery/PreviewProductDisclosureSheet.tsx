@@ -254,7 +254,7 @@ export function PreviewProductDisclosureSheet({kind, product, selection, voucher
         {kind === 'reviews' && page === 'main' ? <View style={s.summary}>
           <View style={s.row}><C style={s.medium}>{summary.count?summary.rating.toFixed(1)+' / 5':'No ratings yet'}</C><C style={s.small}>{summary.count} ratings</C></View>
           <View style={s.filterLine}><ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.reviewFilterRail} style={s.grow}>{QUICK_REVIEW_FILTERS.map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{selected:filter===value}} testID={'preview-review-filter-' + value} onPress={() => {setFilter(value);resetReviewResults();}} style={[s.filter,filter===value&&s.selected]}><C style={filter===value?s.accent:s.small}>{reviewFilterLabel(value)} {filterCounts[value]}</C></Pressable>)}</ScrollView><Pressable testID="preview-review-open-all-filters" accessibilityRole="button" accessibilityLabel={activeFacetCount?`All review filters, ${activeFacetCount} selected`:'All review filters'} onPress={()=>setFiltersOpen(true)} hitSlop={5} style={s.filterTrigger}><Svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke={activeFacetCount?colors.accent:colors.ink} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><Path d="M4 5h16l-6 7v6l-4 2v-8z"/></Svg></Pressable></View>
-          <View style={s.row}><C style={[s.small,s.grow]}>{ordered.length} matching ratings · Sample reviews</C><Action testID="preview-review-sort" icon="sliders" label={latest?'Latest':'Helpful'} onPress={() => {setSortFeedback(latest?'Default ordering':'Sorted by latest');setLatest(value=>!value);resetReviewResults();}}/></View>
+          <View style={s.row}><C style={[s.small,s.grow]}>{ordered.length} matching ratings</C><Action testID="preview-review-sort" icon="sliders" label={latest?'Latest':'Helpful'} onPress={() => {setSortFeedback(latest?'Default ordering':'Sorted by latest');setLatest(value=>!value);resetReviewResults();}}/></View>
         </View> : null}
         {page==='address'&&edit?<PreviewAddressEditor address={edit} onChange={setEdit} isDefault={editDefault} onDefaultChange={setEditDefault}/>:<View style={s.scroll}><ScrollView key={page} ref={kind==='reviews'&&page==='main'?reviewScrollRef:undefined} contentOffset={pageOffset} onScroll={event => {const e=event.nativeEvent;scrollOffsets.current[page]=e.contentOffset.y;if(kind==='reviews'&&page==='main'){const near=e.contentOffset.y>20&&e.contentSize.height-e.contentOffset.y-e.layoutMeasurement.height<190;setNearReviewEnd(previous=>previous===near?previous:near);if(!near)setQuestionDismissed(false);}}} scrollEventThrottle={64} testID={'preview-disclosure-scroll-' + page} nestedScrollEnabled directionalLockEnabled showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.scroll} contentContainerStyle={[page==='main'&&kind==='reviews'?[s.flat,{paddingBottom:60}]:addressList&&kind==='delivery'?s.flat:s.body, dock&&{paddingBottom:purchaseDockHeight+(kind==='reviews'?60:14)}]}>
           {page==='main'&&kind==='coupon'? <>
@@ -272,7 +272,6 @@ export function PreviewProductDisclosureSheet({kind, product, selection, voucher
              <View style={s.row}><C style={s.medium}>Items after discounts</C><C style={s.accent}>{money(quote.estimate)}</C></View></View>
              <View style={s.insetDivider}/><C testID="preview-price-available" style={s.heading}>Available offers</C>
              <VoucherChoices groups={[productVoucherGroup(product,[selection])]} value={voucherChoice} onChange={onVoucherChoice}/>
-             <C style={s.foot}>Sample vouchers are carried into the purchase preview and rechecked when your selection changes.</C>
           </>:null}
           {kind==='delivery'&&addressList? <>
             {collecting ? pickupPoints.map(point=><Pressable key={point.id} testID={'preview-pickup-point-'+point.id} accessibilityRole="radio" accessibilityState={{checked:pickup?.id===point.id}}
@@ -332,7 +331,7 @@ export function PreviewProductDisclosureSheet({kind, product, selection, voucher
                 onPress={()=>setReviewContentScore(value)} style={s.reviewSurveyStar}>
                 <Feather name="star" size={19} color={value<=(reviewContentScore??0)?colors.gold:colors.muted}/>
               </Pressable>)}</View>
-              {reviewContentScore!==null?<C accessibilityLiveRegion="polite" style={s.small}>Sample feedback selected · Not sent</C>:null}
+              {reviewContentScore!==null?<C accessibilityLiveRegion="polite" style={s.small}>Feedback selected</C>:null}
             </View> : null}
             <View style={s.summary}><C style={s.heading}>Still have a question?</C><C style={s.small}>Ask about this item.</C><Action testID="preview-review-ask-buyers" icon="message-circle" label="Ask buyers" tint onPress={openCommunity}/>{notice?<C accessibilityLiveRegion="polite" style={s.small}>{notice}</C>:null}</View>
           </>:null}

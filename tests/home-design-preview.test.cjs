@@ -290,12 +290,12 @@ test('Home tile supports both a primary tap and a separately accessible seller c
   assert.ok(textValues.some(value => value.includes('picks')), 'Sales context remains on the price row');
 });
 
-test('all 48 Home promo labels are demo-only and never change the sample catalog price', () => {
+test('all 48 Home promo labels omit fixture wording and never change the sample catalog price', () => {
   const before = products.map(product => product.price);
   const offers = products.map(product => types.getPreviewHomeOffer(product));
   assert.equal(offers.length, 48);
   assert.ok(offers.every(offer => offer.kind === 'deal' || offer.kind === 'voucher'));
-  assert.ok(offers.every(offer => /demo/i.test(offer.label)));
+  assert.ok(offers.every(offer => !/demo|design preview/i.test(offer.label)));
   assert.ok(offers.some(offer => offer.kind === 'deal'));
   assert.ok(offers.some(offer => offer.kind === 'voucher'));
   for (const [index, product] of products.entries()) {
@@ -310,7 +310,7 @@ test('all 48 Home promo labels are demo-only and never change the sample catalog
   }
   const typesSource = fs.readFileSync(path.join(directory, 'previewTypes.ts'), 'utf8');
   const catalogSource = fs.readFileSync(path.join(directory, 'previewCatalog.ts'), 'utf8');
-  assert.match(typesSource, /Voucher .*demo/);
+  assert.match(typesSource, /Voucher .*estimate/);
   assert.doesNotMatch(catalogSource, /getPreviewHomeOffer/);
 });
 
@@ -405,7 +405,7 @@ test('Home taps open scoped seller offers while the bottom tab keeps the global 
   assert.match(media, /snapToInterval=\{panorama\.entryHeight\}/);
   assert.match(media, /onEndReached=\{extendFeed\}/);
   assert.doesNotMatch(media, /style=\{s\.offerRail\}|style=\{s\.hintRow\}/);
-  assert.match(source('src/screens/Main/home/discovery/PreviewMerchantControls.tsx'), /Visit \$\{product\.sellerName\} sample shop/);
+  assert.match(source('src/screens/Main/home/discovery/PreviewMerchantControls.tsx'), /Visit \$\{product\.sellerName\} shop/);
   assert.doesNotMatch(pdp, /testID="preview-compare-sellers"|Other sellers · compare offers|Different merchants · from/);
   assert.match(pdp, /accessibilityLabel="View delivery and shipping details"/);
   assert.doesNotMatch(media, /Similar product|Similar products/);
@@ -981,7 +981,7 @@ test('compact product intro places the preview voucher below the price', () => {
   assert.match(disclosure, /kind==='coupon'/);
   assert.match(disclosure, /Estimated price after benefits/);
   assert.match(disclosure, /<VoucherChoices groups=\{\[productVoucherGroup\(product,\[selection\]\)\]\} value=\{voucherChoice\} onChange=\{onVoucherChoice\}/);
-  assert.match(disclosure, /Sample vouchers are carried into the purchase preview and rechecked when your selection changes/);
+  assert.doesNotMatch(disclosure, /Sample vouchers|purchase preview/);
   assert.doesNotMatch(source, /styles\.couponRow|A little extra from the shop/);
   assert.doesNotMatch(source, /tagRail:|samplePill:|metaRow:/);
 });
@@ -2059,7 +2059,7 @@ test('full-width details, return top and loading surfaces preserve layout withou
   assert.match(sheet,/testID="preview-price-applied"/);
   assert.match(sheet,/testID="preview-price-available"/);
   assert.match(sheet,/<VoucherChoices groups=/);
-  assert.match(sheet,/Sample vouchers are carried into the purchase preview/);
+  assert.doesNotMatch(sheet,/Sample vouchers/);
   assert.match(pdp,/quote\.applied>0\?'applied':'available'/);
 });
 
@@ -2184,7 +2184,7 @@ test('Buy Now opens a preview-only contextual purchase sheet and shares sample a
   assert.match(sheet, /testID="preview-purchase-address-open"/);
   assert.match(sheet, /testID="preview-purchase-accessory"/);
   assert.match(sheet, /testID=\{'preview-purchase-payment-'/);
-  assert.match(sheet, /No payment or order is created/);
+  assert.match(sheet, /Ordering and payment are unavailable/);
   assert.match(checkout, /delivery: DemoDelivery/);
   assert.match(checkout, /visibleDemoAddresses\(delivery\)/);
   assert.match(journey, /delivery=\{model\.deliveryFor\(route\.lines\[0\]/);
@@ -2193,7 +2193,7 @@ test('review-content survey is separate from product stars and is not submitted'
   const review = fs.readFileSync(path.join(directory, 'PreviewProductDisclosureSheet.tsx'), 'utf8');
   assert.match(review, /testID="preview-review-content-survey"/);
   assert.match(review, /Rate the information, not the product/);
-  assert.match(review, /Sample feedback selected · Not sent/);
+  assert.match(review, /Feedback selected/);
   assert.match(review, /reviewSurveyDismissed/);
 });
 test('one featured home tile advances images with foreground and reduced-motion guards', () => {
@@ -2231,9 +2231,9 @@ test('D8 media and sample campaign preserve pricing and existing product design'
  assert.match(pdp,/<PreviewPopularity product=\{product\}/);
  assert.match(pdp,/goToImage\(index,false\)/);
  assert.match(media,/clearInterval\(timer\)/);
- assert.match(media,/PHOTO MOTION PREVIEW/);
- assert.match(media,/No actual video or audio track is available/);
- assert.match(media,/No virtual fitting, camera or personal image processing is connected/);
+ assert.match(media,/MOTION PHOTOS/);
+ assert.match(media,/No audio available/);
+ assert.doesNotMatch(media,/Design preview|sample photos/);
  assert.doesNotMatch(pdp,/<PreviewPriceExplanation|<PreviewProductAttributes/);
  assert.doesNotMatch(media,/supabase|fetch\(|AsyncStorage/);
 });
@@ -2427,7 +2427,7 @@ test('preview wishlist integrates the existing collection save state and resets 
  model=host.render('account-b:HT');assert.equal(model.wishSession.gifts.length,0);assert.deepEqual(model.wishSession.settings,{});assert.equal(model.favorites.length,0);
  const ui=fs.readFileSync(path.join(directory,'PreviewWishlistScreen.tsx'),'utf8');
  assert.match(ui,/export function WishRecognitionIcons/);assert.match(ui,/accessibilityLabel=\{item\.label\+': '\+item\.value\}/);
- assert.match(ui,/No real publishing, payment or delivery/);
+ assert.doesNotMatch(ui,/Design preview|No real publishing/);
  assert.match(ui,/Simulate verified delivery/);
  assert.doesNotMatch(ui,/supabase|fetch\(|AsyncStorage/);
 });
@@ -2852,7 +2852,7 @@ test('shop message management is accessible in Me Notifications only and stays d
  for(const id of ['shop-messages-receive','shop-messages-orders','shop-messages-marketing','shop-messages-manage-orders','shop-messages-manage-marketing','shop-messages-blacklist'])assert.ok(screen.includes(id),id);
  assert.match(screen,/previewCategoryEnabled/);
  assert.match(screen,/previewBlockedSellers/);
- assert.match(screen,/Design preview · Local preferences only/);
+ assert.doesNotMatch(screen,/Design preview|Local preferences only/);
  assert.doesNotMatch(screen,/\bsupabase\s*\.|\bAsyncStorage\b|\bfetch\s*\(/);
  assert.doesNotMatch(chat+settings,/shop-messages-manage|preview-chat-global-orders|preview-chat-global-marketing|Manage all shop customer-service messages/);
  assert.match(app,/<PreviewShopMessagingContext.Provider value=\{shopMessagingScope\?shopMessaging:undefined\}><HomeScreen/);
@@ -3298,7 +3298,7 @@ test('WTX-TB-001/WTX-TB-002 cart search and comparison sources respect recording
  const search=read('PreviewCartSearchScreen.tsx'),browse=read('PreviewBrowseScreens.tsx'),journey=read('HomePreviewJourney.tsx'),compare=read('PreviewCartOverlays.tsx');
  assert.match(journey,/route\.fromCart \? <PreviewCartSearchScreen/);
  assert.match(journey,/: <PreviewSearchScreen initialQuery=/);
- assert.match(browse,/ListHeaderComponent=\{fromCart\?null:/);
+ assert.doesNotMatch(browse,/Design preview|Sample products & prices/);
  for(const id of ['preview-cart-search-input','preview-cart-picture-search','preview-cart-voice-search'])assert.ok(search.includes(id),id);
  assert.match(search,/Keyboard\.dismiss\(\);setMode\('picture'\)/);
  assert.match(search,/onPress=\{\(\)=>submit\(product\.category\)\}/);
