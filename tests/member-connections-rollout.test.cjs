@@ -164,3 +164,38 @@ test('contact Moments use the member-scoped query, stable paging, and private im
   assert.deepEqual(page.items.map(post=>post.id),rows.slice(5).map(post=>post.id));
   assert.equal(page.next,null);
 });
+
+test('the contact stats have icon-only wishes and the real Moment strip opens the feed',()=>{
+  const messages = readFileSync(path.join(path.dirname(source),'../mainMessagesScreen.tsx'),'utf8');
+  const strip = messages.slice(messages.indexOf('function ContactMomentsPreview('),messages.indexOf('function ContactMomentsFeed('));
+  const wishes = messages.slice(messages.indexOf('function ContactWishRecognition('),messages.indexOf('const s=StyleSheet.create'));
+  const compiled = ts.transpileModule(strip+wishes,{
+    compilerOptions:{jsx:ts.JsxEmit.React,target:ts.ScriptTarget.ES2022},
+  }).outputText;
+  const react = {createElement:(type,props,...children)=>({type,props,children})};
+  const {ContactMomentsPreview,ContactWishRecognition} = new Function('React',`
+    const View='View', Pressable='Pressable', Text='Text', Image='Image', Svg='Svg', Path='Path';
+    const MaterialCommunityIcons='Icon', CreatorSignature='Signature', StyleSheet={};
+    const useMessageTheme=()=>({styles:{},colors:{}});
+    const useWantissLanguage=()=>({t:text=>text});
+    const contactMomentPreviewLimit=5;
+    ${compiled}
+    return {ContactMomentsPreview,ContactWishRecognition};
+  `)(react);
+  const icons=ContactWishRecognition().children[0];
+  assert.deepEqual(icons.map(icon=>icon.props.accessibilityLabel),['Wishes granted','Wishes came true']);
+  assert.deepEqual(icons.map(icon=>icon.children.map(child=>child.type)),[['Svg'],['Svg']]);
+  assert.match(messages,/testID="contact-profile-stats">[\s\S]*?<ContactWishRecognition\/>\s*<\/View>/);
+
+  let opened=false;
+  const moments=Array.from({length:6},(_,i)=>({id:String(i),image_url:'https://example.invalid/moment-'+i,body:''}));
+  const preview=ContactMomentsPreview({moments,onOpen:()=>{opened=true;}});
+  const tiles=preview.children[1].children[0];
+  assert.equal(tiles.length,5);
+  assert.ok(tiles.every(tile=>tile.children[0].type==='Image'));
+  preview.props.onPress();
+  assert.equal(opened,true);
+  assert.match(messages,/onOpen=\{\(\)=>setPanel\('personMoments'\)\}/);
+  assert.match(messages,/<ContactMomentsFeed[^>]+personId=\{personPreview\.id\}/);
+  assert.doesNotMatch(messages,/SAMPLE_CONTACT_MOMENTS|preview-contact-with-moments|SampleContactProfile/);
+});

@@ -589,8 +589,6 @@ const rows: readonly (readonly [string,string,string,string,string])[] = [
   ["No visible moments yet", "Aucun Moment visible pour le moment", "Poko gen Moman ki vizib", "Aún no hay Momentos visibles", "暂无可见动态"],
   ["Wishes granted", "Vœux exaucés pour d’autres", "Swè reyalize pou lòt moun", "Deseos concedidos", "为他人实现的心愿"],
   ["Wishes came true", "Vœux réalisés", "Swè ki reyalize", "Deseos cumplidos", "实现的心愿"],
-  ["Preview a contact with Moments", "Aperçu d’un contact avec des Moments", "Gade yon egzanp kontak ki gen Moman", "Vista previa de un contacto con Momentos", "预览带有动态的联系人"],
-  ["Sample profile · Layout preview only", "Profil d’exemple · Aperçu de la mise en page", "Pwofil egzanp · Pou gade prezantasyon an sèlman", "Perfil de ejemplo · Vista previa del diseño", "示例个人主页 · 仅预览布局"],
   ["Connections", "Relations", "Koneksyon", "Conexiones", "社交关系"],
   ["Connection notifications", "Notifications de relations", "Notifikasyon sou koneksyon", "Notificaciones de conexiones", "社交通知"],
   ["Connection notifications, {count} unread", "Notifications de relations, {count} non lues", "Notifikasyon sou koneksyon, {count} ou poko li", "Notificaciones de conexiones, {count} sin leer", "社交通知，{count} 条未读"],
