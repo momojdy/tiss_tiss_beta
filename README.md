@@ -15,15 +15,15 @@ Use the Expo QR code with Expo Go or run a platform-specific development build. 
 
 - Gift Activity includes **Wishes you can grant**. Eligible public Goodies wishes from other members open the delivery quote and Wantiss Wallet checkout. The list and quote keep the recipient’s delivery address private.
 - **Show** and **Hide** are available on your saved wishlist items, Goodies wishes and verified granted gifts with product details. Shared gift details still require both activity visibility settings to be public. Pending gifts stay private.
-- Sample cards appear when these sections are empty. Their previews and visibility buttons are local and temporary.
+- **My wishlist** always shows two illustrated samples at the top, including when you have real wishes. Try **Add to wishlist** on the plant, and use **Show** or **Hide** on either added sample. Sample changes reset when you leave the page.
 - Live discovery requires the pending Goodies gifting migration and quote Edge Function, followed by the discovery migration. The consumer Supabase project did not yet have the Goodies gifting functions when checked.
 - Mobile-width web checks used fixture data for gift quotes, visibility, and profile rendering. The discovery query was verified in an isolated database. Device rendering and live wallet checkout still need verification.
 
 ## Wantiss Member · Gift Activity and profile details
 
-- Gift Activity uses the recognition summary and the original direction and status filters with live gifts. Open the slider to manage gift sharing and reach your own wishlist. The profile’s gift badges use glass bubbles, with each count beside the gift and directly under its arrow. Owners open Gift Activity and visitors open the member’s wishlist.
+- Gift Activity uses the recognition summary and the original direction and status filters with live gifts. Open the slider to manage gift sharing and reach your own wishlist. Profile gift icons show each count beside the gift and directly under its arrow. Only the gift icons floating over the Wantiss Member avatar use bubbles, and they show a plus sign. Owners open Gift Activity and visitors open the member’s wishlist.
 - Wishlist settings can select an address from the shared address book or add a new one. The chosen address is used for new Goodies wishes. A gift buyer only receives pricing and order status from the gifting APIs.
-- Edit Profile fits the full signature next to the chevron, including strokes drawn at the edge of the pad. Text-only Moments appear in rounded, animated bubbles in both the profile preview and the full Moments feed. The bubble stays still when Reduce Motion is on.
+- Edit Profile fits the full signature next to the chevron, including strokes drawn at the edge of the pad. Text-only Moments use Wantiss magenta text and a translucent, unfilled bubble outline in both the profile preview and the full Moments feed. The bubble stays still when Reduce Motion is on. Mobile-width browser checks covered both themes, numbered profile icons, plus signs over the avatar, unfilled Moment bubbles, and the sample Add, Show and Hide actions alongside existing wishlist items.
 
 ## Wantiss Member · wishlist and Gift Activity privacy
 

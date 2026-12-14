@@ -32,7 +32,7 @@ import {ConversationGallery,ConversationThinIcon,type GalleryItem} from '../../s
 import {canShareConversationText,conversationLinks,isWantissLink,scopedConversationMessages,WANTISS_LINK_NOTICE} from '../../shared/messaging/conversationSharing';
 import {PreviewChatQuickMenu,type ChatQuickMenuPage} from './home/discovery/PreviewChatQuickMenu';
 import {QUICK_MENU_DOT_SIZES} from '../../shared/quickMenu/FloatingQuickMenuButton';
-import { WishRecognitionBubble } from '../../shared/member/WishRecognitionBubble';
+import { WishRecognitionMark } from '../../shared/member/WishRecognitionMark';
 import {contactMomentPageSize,contactMomentPreviewLimit,deleteContactMoment,readContactMoments,type ContactMoment,type MomentCursor} from './profilePreview/contactMoments';
 import {TextMomentBubble} from './profilePreview/TextMomentBubble';
 import {ProfileWishesScreen} from './profilePreview/ProfileWishesScreen';
@@ -788,15 +788,15 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
 const lightMessagingPalette={ink:INK,muted:MUTED,accent:MAGENTA,pink:PINK,surface:'#FFFFFF',background:'#FFFFFF',line:'#EDE5E9'};
 const useMessageTheme=()=>useCommerceTheme(s,lightMessagingPalette);
 function PersonMomentsGrid({moments,styles:s,actions}:{moments:readonly ContactMoment[];styles:ReturnType<typeof useMessageTheme>['styles'];actions?:(id:string)=>React.ReactNode}) {
- const {colors}=useMessageTheme();
+ const {colors,dark}=useMessageTheme();
  return <View style={s.momentsGrid}>
   {[0,1].map(column=><View key={column} style={s.momentsColumn}>
-   {moments.filter((_,index)=>index%2===column).map((moment,index)=><View key={moment.id} style={s.momentsTile}>
+   {moments.filter((_,index)=>index%2===column).map((moment,index)=><View key={moment.id} style={[s.momentsTile,!moment.has_photo&&!moment.image_url&&s.textMomentTile]}>
     {moment.image_url?<View><Image source={{uri:moment.image_url}}
      style={[s.momentsTileImage,{height:column===0?(index%2===0?220:150):(index%2===0?155:230)}]}/><CreatorSignature path={moment.creator_signature}/></View>:null}
     {!!moment.body?.trim()&&(
      moment.has_photo||moment.image_url?<Text style={s.momentsTileText}>{moment.body}</Text>
-      :<TextMomentBubble body={moment.body} background={colors.pink} ink={colors.ink}/>
+      :<TextMomentBubble body={moment.body} tint={colors.accent} dark={dark}/>
     )}
     {!moment.image_url&&moment.creator_signature?<View style={{height:45}}><CreatorSignature path={moment.creator_signature}/></View>:null}
     {actions?.(moment.id)}
@@ -806,7 +806,7 @@ function PersonMomentsGrid({moments,styles:s,actions}:{moments:readonly ContactM
 }
 
 function ContactMomentsPreview({moments,onOpen}:{moments:readonly ContactMoment[];onOpen:()=>void}) {
- const {styles:s,colors}=useMessageTheme();
+ const {styles:s,colors,dark}=useMessageTheme();
  const {t}=useWantissLanguage();
  return <Pressable accessibilityRole="button" accessibilityLabel={t('View all Moments')}
   onPress={onOpen} testID="contact-moments-preview" style={({pressed})=>[s.momentPreviewRow,pressed&&{opacity:0.7}]}>
@@ -815,10 +815,10 @@ function ContactMomentsPreview({moments,onOpen}:{moments:readonly ContactMoment[
    <MaterialCommunityIcons name="chevron-right" color={colors.accent} size={20}/>
   </View>
   <View style={s.momentPreviewStrip} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-   {moments.slice(0,contactMomentPreviewLimit).map(moment=><View key={moment.id} style={s.momentPreviewTile}>
+   {moments.slice(0,contactMomentPreviewLimit).map(moment=><View key={moment.id} style={[s.momentPreviewTile,!moment.has_photo&&!moment.image_url&&s.textMomentTile]}>
     {moment.image_url?<Image source={{uri:moment.image_url}} style={StyleSheet.absoluteFill}/>
      :moment.body?.trim()?(moment.has_photo?<Text style={s.momentPreviewExcerpt} numberOfLines={2}>{moment.body.trim()}</Text>
-       :<TextMomentBubble compact body={moment.body.trim()} background={colors.pink} ink={colors.ink}/>)
+       :<TextMomentBubble compact body={moment.body.trim()} tint={colors.accent} dark={dark}/>)
      :<MaterialCommunityIcons name="image-outline" size={18} color={colors.muted}/>}
     <CreatorSignature path={moment.creator_signature}/>
    </View>)}
@@ -913,7 +913,7 @@ function ContactWishRecognition({counts,onOpen}:{counts:WishRecognitionCounts|nu
     accessibilityLabel={count===undefined?t(label):t(label)+', '+count}
     onPress={()=>onOpen(kind)}
     style={s.contactRecognitionItem} testID={'contact-wish-'+kind}>
-    <WishRecognitionBubble kind={kind} count={count??'—'} tint={tint} dark={dark}/>
+    <WishRecognitionMark kind={kind} count={count} tint={tint} dark={dark}/>
    </Pressable>;
   })}
  </View>;
@@ -925,8 +925,9 @@ const s=StyleSheet.create({
  momentPreviewTitle:{fontSize:18,fontWeight:'600',color:INK},
  momentPreviewStrip:{flexDirection:'row',gap:6},
  momentPreviewTile:{flex:1,maxWidth:'20%',aspectRatio:1,borderRadius:8,overflow:'hidden',backgroundColor:'#F4EEF2',justifyContent:'center',alignItems:'center'},
+ textMomentTile:{backgroundColor:'transparent'},
  momentPreviewExcerpt:{fontSize:10,color:INK,paddingHorizontal:4},
- contactRecognition:{flexDirection:'row',alignItems:'center',gap:5,flexShrink:0},
+ contactRecognition:{flexDirection:'row',alignItems:'center',flexShrink:0},
  contactRecognitionItem:{alignItems:'center',justifyContent:'center',minHeight:44,minWidth:44},
  profileStatCounts:{flex:1,flexDirection:'row',flexWrap:'wrap',alignItems:'baseline',columnGap:14,rowGap:4},
 

@@ -3,7 +3,7 @@ import React,{useState,useCallback} from 'react';
 import {Pressable,ScrollView,StyleSheet,Switch,Text,TextInput,View} from 'react-native';
 import {Feather} from '@expo/vector-icons';
 import Svg,{Circle,Path} from 'react-native-svg';
-import {WishRecognitionBubble} from '../../../../shared/member/WishRecognitionBubble';
+import {WishRecognitionMark} from '../../../../shared/member/WishRecognitionMark';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {colors,PreviewImage} from './PreviewPrimitives';
 import {getPreviewProduct} from './previewCatalog';
@@ -34,8 +34,8 @@ export function WishRecognitionIcons({received,granted,showReceived=true,showGra
  const {styles:s,colors,dark}=useTheme();
  return <View style={[s.recognition,compact&&!bubble&&{gap:4,flexShrink:0}]} testID="preview-wish-recognition">
   {([{kind:'received',value:received,show:showReceived,color:colors.accent,label:'Wishes came true'},{kind:'granted',value:granted,show:showGranted,color:'#A47B2B',label:'Wishes granted'}] as const).filter(item=>item.show).map(item=>
-   <Pressable key={item.kind} testID={'preview-wish-'+item.kind+'-count'} accessibilityRole="button" accessibilityLabel={item.label+': '+item.value} accessibilityHint="Open gift activity" onPress={()=>onExplain(item.kind)} style={[s.recognitionItem,compact&&!bubble&&{minHeight:28,gap:2,paddingHorizontal:0},bubble&&{width:30,height:30,minHeight:30,paddingHorizontal:0,justifyContent:'center',backgroundColor:'transparent'}]} hitSlop={bubble?8:compact?4:0}>
-    {bubble?<WishRecognitionBubble kind={item.kind} count={item.value.toLocaleString()} tint={item.color} dark={dark} size={30}/>:<>
+   <Pressable key={item.kind} testID={'preview-wish-'+item.kind+'-count'} accessibilityRole="button" accessibilityLabel={bubble?item.label:item.label+': '+item.value} accessibilityHint="Open gift activity" onPress={()=>onExplain(item.kind)} style={[s.recognitionItem,compact&&!bubble&&{minHeight:28,gap:2,paddingHorizontal:0},bubble&&{width:30,height:30,minHeight:30,paddingHorizontal:0,justifyContent:'center',backgroundColor:'transparent'}]} hitSlop={bubble?8:compact?4:0}>
+    {bubble?<WishRecognitionMark kind={item.kind} tint={item.color} dark={dark} floating/>:<>
     <Svg width={compact?14:20} height={compact?14:20} viewBox="0 0 24 24" stroke={item.color} strokeWidth={1.35} fill="none" strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
      <Path d="M3 11h12v4H3zM4 15v7h10v-7M9 11v11M9 11C1 11 3 4 6 7l3 4c8 0 6-7 3-4l-3 4"/>
      {item.kind==='received'?<Path d="M19 2v10m-3-3 3 3 3-3"/>:<Path d="M19 12V2m-3 3 3-3 3 3"/>}

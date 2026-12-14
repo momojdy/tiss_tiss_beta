@@ -7,7 +7,7 @@ import { palette, Pill, type Palette } from './profilePrimitives';
 import { WishRecognitionIcons } from '../home/discovery/PreviewWishlistScreen';
 import { readWishRecognition, type WishRecognitionCounts } from './wishRecognition';
 import { GoodiesWishlist, type DeliveredGoodiesGift, type GiftStatusFilter } from './GoodiesWishlist';
-import { WishReviewCards, WishVisibilityButton } from './WishReviewCards';
+import { WishlistReviewCards, WishReviewCards, WishVisibilityButton } from './WishReviewCards';
 import AddressesScreen from '../mainAddressesScreen';
 import { WishlistAddressSettings } from './WishlistAddressSettings';
 import { readWishlistDelivery, selectWishlistDelivery, type WishlistDelivery } from './wishlistDelivery';
@@ -75,6 +75,7 @@ export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direc
       {settings && owner && person === viewerId ? <WishlistAddressSettings owner={person} c={c} delivery={delivery} failed={deliveryFailed}
         retry={() => setDeliveryRevision(value => value + 1)} onAdd={() => { setAddressSaveNotice(''); setAddressBook(true); }}
         onChange={selectedId => { setAddressSaveNotice(''); setDelivery(current => current ? { ...current, selectedId } : current); }} /> : null}
+      {owner ? <WishlistReviewCards key={'samples:' + person} c={c} /> : null}
       {owner ? <Text style={{ color: c.muted }}>Choose which saved products to show on your wishlist.</Text> : null}
       <WishlistItems key={person} person={person} owner={owner} c={c} />
       {viewerId ? <>
@@ -288,7 +289,6 @@ function WishlistItems({ person, owner, c }: { person: string; owner: boolean; c
   const { t } = useWantissLanguage();
   const get = useCallback((offset: number) => readProfileWishlist(person, offset), [person]);
   const page = useWishPage(get, setProfileWishShared);
-  if (owner && !page.items.length && !page.loading && !page.error) return <WishReviewCards c={c} kind="wishlist" />;
   return <View style={styles.items} testID="public-wishlist-items">
     {page.items.map(item => <View key={item.row_key} style={[styles.row, styles.section, { backgroundColor: c.surface }]}>
       {item.image_url ? <Image source={{ uri: item.image_url }} style={styles.image} /> : null}
