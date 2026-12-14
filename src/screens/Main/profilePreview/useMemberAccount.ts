@@ -11,7 +11,7 @@ const PROFILE_COLUMNS = {
   birthday: 'profile_birth_date',
 } as const;
 
-export type MemberFieldOptions = { choice: GenderChoice | null; public: boolean };
+export type MemberFieldOptions = { choice?: GenderChoice | null; public: boolean };
 
 export type MemberAccount = {
   name: string | null;
@@ -20,6 +20,7 @@ export type MemberAccount = {
   identity: Identity | null;
   genderChoice: GenderChoice | null;
   genderPublic: boolean;
+  birthdayPublic: boolean;
   signatureInk: string | null;
   following: number | null;
   followers: number | null;
@@ -43,7 +44,7 @@ export function useMemberAccount(userId?: string) {
         if (error || auth.user?.id !== owner) throw new Error('Member session unavailable');
 
         const [profile, following, followers, friends] = await Promise.all([
-          supabase.from('profiles').select('full_name,wantiss_number,avatar_url,profile_nickname,profile_bio,profile_gender,profile_gender_choice,profile_gender_shared_label,profile_signature,profile_signature_ink,profile_birth_date')
+          supabase.from('profiles').select('full_name,wantiss_number,avatar_url,profile_nickname,profile_bio,profile_gender,profile_gender_choice,profile_gender_shared_label,profile_signature,profile_signature_ink,profile_birth_date,profile_birthday_shared_date')
             .eq('id', owner).abortSignal(signal).maybeSingle(),
           supabase.from('wantiss_follows').select('followed_id', { count: 'exact', head: true })
             .eq('follower_id', owner).abortSignal(signal),
@@ -68,6 +69,7 @@ export function useMemberAccount(userId?: string) {
           } : null,
           genderChoice: profile.data?.profile_gender_choice ?? null,
           genderPublic: !!profile.data?.profile_gender && profile.data.profile_gender_shared_label === profile.data.profile_gender,
+          birthdayPublic: !!profile.data?.profile_birth_date && profile.data.profile_birth_date === profile.data.profile_birthday_shared_date,
           signatureInk: profile.data?.profile_signature_ink ?? null,
           following: following.error ? null : following.count,
           followers: followers.error ? null : followers.count,
@@ -76,7 +78,7 @@ export function useMemberAccount(userId?: string) {
         }});
       } catch {
         if (!signal.aborted) setResult({ userId: owner, account: {
-          name: null, wantissNumber: null, avatarUrl: null, identity: null, genderChoice: null, genderPublic: false, signatureInk: null, following: null,
+          name: null, wantissNumber: null, avatarUrl: null, identity: null, genderChoice: null, genderPublic: false, birthdayPublic: false, signatureInk: null, following: null,
           followers: null, friends: null, unavailable: true,
         }});
       }
@@ -97,8 +99,8 @@ export function useMemberAccount(userId?: string) {
       const column = PROFILE_COLUMNS[field];
       const storedValue = value || null;
       const visibility = field === 'gender' && options
-        ? { profile_gender_choice: options.choice, profile_gender_shared_label: options.public ? storedValue : null }
-        : {};
+        ? { profile_gender_choice: options.choice ?? null, profile_gender_shared_label: options.public ? storedValue : null }
+        : field === 'birthday' && options ? { profile_birthday_shared_date: options.public ? storedValue : null } : {};
       const { data, error } = await supabase.from('profiles')
         .update({ [column]: storedValue, ...visibility }).eq('id', userId).select(column).maybeSingle()
         .overrideTypes<Partial<Record<typeof column, string | null>>, { merge: false }>();
@@ -108,7 +110,8 @@ export function useMemberAccount(userId?: string) {
       setResult(previous => previous?.userId === userId && previous.account.identity
         ? { ...previous, account: {
           ...previous.account,
-          ...(field === 'gender' && options ? { genderChoice: options.choice, genderPublic: options.public } : {}),
+          ...(field === 'gender' && options ? { genderChoice: options.choice ?? null, genderPublic: options.public } : {}),
+          ...(field === 'birthday' && options ? { birthdayPublic: options.public } : {}),
           ...(field === 'signature' ? { signatureInk: storedValue } : { identity: { ...previous.account.identity, [field]: value } }),
         } }
         : previous);

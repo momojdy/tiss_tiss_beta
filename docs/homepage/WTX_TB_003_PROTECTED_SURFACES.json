@@ -3101,6 +3101,22 @@
       }
     ]
   },
+  "memberAdvancedProfile": {
+    "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+      "before": "7229c5c13a1f230770a1778e11f0be51e7e20ac5",
+      "after": "7922e15160234018047b9f36659879eb4d492e50",
+      "reverseEdits": [
+        [4816,1,""],
+        [4850,34,""],
+        [7165,9,"Q"],
+        [7175,5,""],
+        [7194,0,"&&memberQrNavigation"],
+        [7207,10,"q"],
+        [7218,5,""],
+        [9581,349,""]
+      ]
+    }
+  },
   "memberCreatorProfile": {
     "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
       "before": "4963744232e8db81753af7e3d9b151854740813d",

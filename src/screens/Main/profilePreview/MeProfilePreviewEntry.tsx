@@ -45,7 +45,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const registerConnectionBack=React.useCallback((handler:()=>boolean)=>{connectionBack.current=handler;return()=>{if(connectionBack.current===handler)connectionBack.current=null;};},[]);
  const current=stack[stack.length-1];
  const go=(route:Route)=>{if(route.page==='record'&&route.record==='wardrobe'){setSheet('wardrobe');return;}setStack(prev=>pushRoute(prev,route));};
- const back=()=>{if(current.page==='editField'&&editLock.current)return;if(menu){setMenu(null);return;}if(sheet){if(sheet!=='photo'||!photoLock.current)setSheet(null);return;}if(current.id==='wish-recognition'&&giftBack.current?.())return;if(current.id==='membership'&&membershipBack.current?.())return;if(current.page==='connectionPerson'&&connectionBack.current?.())return;if(stack.length===1){onClose();return;}if(current.page==='media')setMedia([]);setStack(prev=>popRoute(prev));};
+ const back=()=>{if(current.page==='editField'&&editLock.current)return;if(menu){setMenu(null);return;}if(sheet){if(sheet!=='photo'||!photoLock.current)setSheet(null);return;}if(current.id==='wish-recognition'&&giftBack.current?.())return;if(current.id==='membership'&&membershipBack.current?.())return;if((current.page==='connectionPerson'||current.id==='advanced-profile')&&connectionBack.current?.())return;if(stack.length===1){onClose();return;}if(current.page==='media')setMedia([]);setStack(prev=>popRoute(prev));};
  const publish=(caption:string,priv:boolean,signature?:string)=>{if(!media.length)return;const photo=MEDIA.find(m=>m.id===media[0])?.photo??0;setPosts(p=>[{id:'work-'+(++nextId.current),photo,title:caption.trim()||'My new work',private:priv,signature,liked:false,saved:false,reacted:false},...p]);setMedia([]);setTab('Works');setPrivateOnly(false);setStack(p=>p.filter(r=>r.page!=='media'&&r.page!=='compose'&&r.page!=='creator'));};
  const identity=memberUserId?{
   ...(account?.identity??IDENTITY),
@@ -63,7 +63,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
   photo={openPhoto} retry={memberUserId?retry:undefined}
   edit={field=>go({id:'edit-'+field,page:'editField',field})}
   openAccount={memberUserId?()=>go({id:'member-account',page:'utility'}):undefined}
-  openQr={memberUserId&&memberQrNavigation?()=>go({id:'qr',page:'utility'}):undefined}/>;
+  openAdvancedProfile={memberUserId?()=>go({id:'advanced-profile',page:'utility'}):undefined}/>;
  case 'editField':return r.field&&account?.identity?<MemberProfileField c={c} dark={dark} field={r.field} account={account} lock={editLock} save={saveIdentityField} back={back}/>:null;
  case 'connections':
  case 'connectionNotices':return <ConnectionsScreen c={c} initialTab={r.connection??'following'} active={r===current} onBack={back}
@@ -77,6 +77,10 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  case 'bodyAvatar':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="My avatar" c={c} back={back}/><ScrollView contentContainerStyle={{padding:14,paddingBottom:insets.bottom+20}}><BodyAvatarEditor c={c} initial={avatar} onSave={value=>{saveAvatar(value);back();}}/></ScrollView></View>;
  case 'creator':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="Creator center" c={c} back={back}/><Row c={c} label="Create a work" onPress={()=>go({id:'media',page:'media'})}/><Row c={c} label="My works" value={String(filterPosts(posts,'Works').length)} onPress={()=>{setTab('Works');back();}}/><Empty c={c} text="Creator workspace"/></View>;
  default:
+ if(memberUserId&&r.id==='advanced-profile')return <MessagesScreen
+  onBack={back} connectionProfileId={memberUserId} registerConnectionBack={registerConnectionBack}
+  onOpenProfileQr={memberQrNavigation?()=>go({id:'qr',page:'utility'}):undefined}
+  onOpenProfilePrivacy={()=>go({id:'more-privacy',page:'utility',title:'Permissions & Privacy'})}/>;
  if(memberUserId&&r.id==='member-account')return <AccountSecurityScreen onBack={back} backLabel="Back to Edit profile"/>;
  if(memberUserId&&memberQrNavigation&&r.id==='qr')return <QRIdentityScreen {...memberQrNavigation} kind="buyer_identity" onBack={back} onPrivacyPress={()=>go({id:'more-privacy',page:'utility',title:'Permissions & Privacy'})}/>;
  if(memberUserId&&r.id==='more-privacy')return <ProfilePrivacyScreen onBack={back}/>;

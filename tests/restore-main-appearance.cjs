@@ -24,6 +24,7 @@ function reverseEdits(file,source,record,label){
  return restored;
 }
 function restoreConsumerCopy(file,source){
+ source=reverseEdits(file,source,manifest.memberAdvancedProfile?.[file],'Approved advanced member profile source');
  source=reverseEdits(file,source,manifest.memberCreatorProfile?.[file],'Approved member creator profile source');
  source=reverseEdits(file,source,manifest.wantissMemberIntegration?.[file],'Approved Wantiss member source');
  return reverseEdits(file,source,manifest.consumerCopyCleanup?.[file],'Approved consumer copy source');

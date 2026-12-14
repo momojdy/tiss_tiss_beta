@@ -23,10 +23,10 @@ const fields = [
   { key: 'birthday', label: 'Birthday', limit: 10 },
 ] as const;
 
-export function MemberProfileEditor({ c, account, back, menu, edit, photo, openAccount, openQr, retry }: {
+export function MemberProfileEditor({ c, account, back, menu, edit, photo, openAccount, openAdvancedProfile, retry }: {
   c: Palette; account?: MemberAccount; back: () => void; menu: () => void;
   edit: (field: keyof Identity) => void; photo?: () => void; openAccount?: () => void;
-  openQr?: () => void; retry?: () => void;
+  openAdvancedProfile?: () => void; retry?: () => void;
 }) {
   const { bottom } = useSafeAreaInsets();
   return (
@@ -52,7 +52,7 @@ export function MemberProfileEditor({ c, account, back, menu, edit, photo, openA
             </>}
           </View>
         )}
-        {openQr ? <Row label="My QR code" c={c} onPress={openQr} /> : null}
+        {openAdvancedProfile ? <Row label="Advanced profile" c={c} onPress={openAdvancedProfile} /> : null}
       </ScrollView>
     </View>
   );
@@ -68,6 +68,7 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
   const [draft, setDraft] = useState(field === 'signature' ? account.signatureInk ?? '' : field === 'gender' && initialGenderChoice(initial, account.genderChoice) !== 'other' ? '' : initial);
   const [choice, setChoice] = useState(() => initialGenderChoice(initial, account.genderChoice));
   const [showGender, setShowGender] = useState(account.genderPublic);
+  const [showBirthday, setShowBirthday] = useState(account.birthdayPublic);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
   const multiline = field === 'bio';
@@ -105,7 +106,7 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
     setSaving(true);
     setError(undefined);
     try {
-      await save(field, value, gender ? { choice, public: !!value && showGender } : undefined);
+      await save(field, value, gender ? { choice, public: !!value && showGender } : birthday ? { public: !!value && showBirthday } : undefined);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Your change could not be saved. Please try again.');
       return;
@@ -123,7 +124,12 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
       style={[styles.page, { backgroundColor: c.bg }]}
     >
       <Header title={label} c={c} back={back} />
+      {signature ? <View style={styles.drawing} testID="member-signature-workspace">
+        <Text style={{ color: c.muted }}>Draw a creator mark you can add to individual creations.</Text>
+        <SignaturePad c={c} value={draft} change={change} disabled={saving} />
+      </View> : null}
       <ScrollView
+        nestedScrollEnabled={birthday}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
         contentContainerStyle={[styles.field, { paddingBottom: bottom + 16 }]}
@@ -146,10 +152,7 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
               disabled={saving || !genderLabel} trackColor={{ true: ACCENT, false: c.line }} />
           </View>
           {!!choice && !saving ? <Pill c={c} label="Clear gender" onPress={() => { setChoice(null); setShowGender(false); change(''); }} /> : null}
-        </> : signature ? <>
-          <Text style={{ color: c.muted }}>Draw a creator mark you can add to individual creations.</Text>
-          <SignaturePad c={c} value={draft} change={change} disabled={saving} />
-        </> : <>
+        </> : signature ? null : <>
           <TextInput
             autoFocus={!birthday}
             accessibilityLabel={label}
@@ -165,7 +168,15 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
             onChangeText={value => change(birthday ? formatBirthdayInput(value, draft) : value)}
             style={[s.input, multiline && styles.multiline, { backgroundColor: c.surface, borderColor: c.line, color: c.ink }]}
           />
-          {birthday ? <BirthdayWheel c={c} dark={dark} value={draft} disabled={saving} onChange={change} /> : null}
+          {birthday ? <>
+            <BirthdayWheel c={c} dark={dark} value={draft} disabled={saving} onChange={value => { Keyboard.dismiss(); change(value); }} />
+            <View style={styles.setting}>
+              <Text style={{ color: c.ink, flex: 1 }}>Show birthday month and day</Text>
+              <Switch accessibilityLabel="Show birthday month and day" value={showBirthday && validBirthday(draft)}
+                onValueChange={setShowBirthday} disabled={saving || !validBirthday(draft)} trackColor={{ true: ACCENT, false: c.line }} />
+            </View>
+            <Text style={{ color: c.muted }}>Your birth year stays private.</Text>
+          </> : null}
         </>}
         {error ? <Text accessibilityRole="alert" style={{ color: c.ink }}>{error}</Text> : null}
         <Pressable
@@ -177,7 +188,6 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
         >
           <Text style={{ color: '#FFF', fontWeight: '600' }}>{saving ? 'Saving…' : 'Save'}</Text>
         </Pressable>
-        {birthday ? <Text style={{ color: c.muted }}>Only you can see your birthday.</Text> : null}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -189,6 +199,7 @@ const styles = StyleSheet.create({
   photoButton: { alignItems: 'center', gap: 10 },
   loadState: { alignItems: 'center', gap: 8, padding: 12 },
   field: { padding: 14, gap: 12 },
+  drawing: { paddingHorizontal: 14, paddingTop: 14, gap: 12 },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   setting: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   multiline: { minHeight: 104, textAlignVertical: 'top' },

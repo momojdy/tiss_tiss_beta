@@ -11,10 +11,17 @@ npx expo start
 
 Use the Expo QR code with Expo Go or run a platform-specific development build. For a web preview, use `npx expo start --web`.
 
+## Wantiss Member · Advanced Profile
+
+- The signature drawing pad stays in place while you draw. Undo, Clear and Save keep the same drawing and creator-mark behavior.
+- Edit Birthday shows the date wheel below the manual field. Sharing starts off. Members who opt in display the month and day on eligible contact and QR profiles. The year stays owner-only.
+- **Advanced profile** opens the same profile layout used for contacts. The signed-in owner can publish text or photo Moments, add their creator mark, and confirm deletion from the full Moments list. The app uses the existing Moments and Storage ownership rules. The owner can also open Moments privacy and their Wantiss QR from this page.
+- Native touch and date-wheel behavior should be verified on a device. Browser checks cover the shared profile flow.
+
 ## Wantiss Member · gender, birthday and creator signature
 
 - Gender offers **Male**, **Female** and **Other** with self-description. The profile recognizes common labels such as trans man, trans girl and non-binary. Public display starts off. Turning it on shares the selected label and symbol through the public Wantiss profile reached from QR and through eligible Contacts and Connections profiles.
-- Birthday is private. Use the native date wheel on iOS or Android, the date selectors on web, or type digits to insert the hyphens in `YYYY-MM-DD` automatically.
+- Birthday is private by default. Use the date wheel or type digits to insert the hyphens in `YYYY-MM-DD` automatically.
 - Personal signature saves a private drawing. Undo and Clear let you edit the drawing before saving. **Add creator signature** is an opt-in on each Contact or Flyz Moment and in the member Works preview. Published Moments retain the selected drawing, use the Moment's audience settings, and display it in Wantiss. Member Works uses the existing local preview.
 
 The gender sharing and signature migrations are live. Native date-wheel and drawing gestures still need on-device verification.

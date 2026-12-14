@@ -39,3 +39,23 @@ export async function readContactMoments(personId:string, limit:number, cursor?:
     next:rows.length>limit&&last?{id:last.id,created_at:last.created_at}:null,
   };
 }
+
+
+// Delete the confirmed owner row before removing its private media object.
+export async function deleteContactMoment(momentId: string, owner: string) {
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+  if (authError || auth.user?.id !== owner) throw new Error('Sign in again to delete this Moment.');
+
+  const { data, error } = await supabase.from('wantiss_moments')
+    .delete().eq('id', momentId).eq('user_id', owner).select('media_path').maybeSingle();
+  if (error) throw new Error('This Moment could not be deleted. Please try again.');
+
+  const path = data?.media_path;
+  if (typeof path !== 'string' || !path.startsWith(owner + '/')) return true;
+  try {
+    const { error: storageError } = await supabase.storage.from('wantiss-moments').remove([path]);
+    return !storageError;
+  } catch {
+    return false;
+  }
+}

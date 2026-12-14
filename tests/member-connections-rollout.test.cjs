@@ -199,3 +199,47 @@ test('the contact stats have icon-only wishes and the real Moment strip opens th
   assert.match(messages,/<ContactMomentsFeed[^>]+personId=\{personPreview\.id\}/);
   assert.doesNotMatch(messages,/SAMPLE_CONTACT_MOMENTS|preview-contact-with-moments|SampleContactProfile/);
 });
+
+test('advanced profile Moment deletion verifies the session and only cleans up its confirmed owner path', async () => {
+  const momentsSource = path.join(path.dirname(source), 'contactMoments.ts');
+  const code = ts.transpileModule(readFileSync(momentsSource, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const events = [];
+  let viewer = 'author';
+  let deleted = { media_path: 'author/moment.jpg' };
+  let cleanupError = null;
+  const query = {
+    delete() { events.push('delete'); return this; },
+    eq(column, value) { events.push([column, value]); return this; },
+    select(column) { events.push(['return', column]); return this; },
+    async maybeSingle() { return { data: deleted }; },
+  };
+  const supabase = {
+    auth: { async getUser() { return { data: { user: { id: viewer } } }; } },
+    from(table) { assert.equal(table, 'wantiss_moments'); return query; },
+    storage: { from(bucket) {
+      assert.equal(bucket, 'wantiss-moments');
+      return { async remove(paths) { events.push(['remove', ...paths]); return { error: cleanupError }; } };
+    } },
+  };
+  const exported = {};
+  new Function('exports', 'require', code)(exported, () => ({ supabase }));
+  const { deleteContactMoment } = exported;
+
+  viewer = 'another-member';
+  await assert.rejects(deleteContactMoment('moment-id', 'author'), /Sign in again/);
+  assert.deepEqual(events, []);
+  viewer = 'author';
+  assert.equal(await deleteContactMoment('moment-id', 'author'), true);
+  assert.deepEqual(events, ['delete', ['id', 'moment-id'], ['user_id', 'author'], ['return', 'media_path'], ['remove', 'author/moment.jpg']]);
+
+  events.length = 0;
+  deleted = null;
+  assert.equal(await deleteContactMoment('missing', 'author'), true);
+  assert.equal(events.some(event => event[0] === 'remove'), false);
+
+  deleted = { media_path: 'author/moment.jpg' };
+  cleanupError = new Error('Storage unavailable');
+  assert.equal(await deleteContactMoment('moment-id', 'author'), false);
+});
