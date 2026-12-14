@@ -401,7 +401,7 @@ test('WTX-TB-005 recording membership preview, tier eligibility and protected ho
  assert.ok(host.includes("if(current.id==='membership'&&membershipBack.current?.())return;"));assert.ok(host.includes("if(route.page==='record'&&route.record==='wardrobe')"));assert.ok(media.includes('wardrobe-source-sheet'));
  assert.ok(app.includes('onMembershipPress={openMembership} onMemberCenterPress={openMembership}'));
  assert.equal(gitBlob('src/screens/Main/mainMeScreen.tsx'),'66acffdc393495546c8981b6ea3992a66d293179');
- assert.equal(gitBlob('src/screens/Main/profilePreview/ProfilePages.tsx'),'601bf71d82d6aec6448fb846adf4faa3b543a111');
+ assert.equal(gitBlob('src/screens/Main/profilePreview/ProfilePages.tsx'),'99d5cb833232a99d29ccabcaf7e9e1dab8ca68af');
  assert.equal(gitBlob('src/screens/Main/home/discovery/PreviewWishlistScreen.tsx'),'2fb095d391be3b13cac191a9f6b663cad95e9eba');
  assert.doesNotMatch([model,ui,media].join('\n'),/supabase|\.rpc\(|\.upload\(|fetch\(/i);
 });
@@ -410,7 +410,7 @@ test('WTX-TB-005B original Wantiss membership visual identity preserves interact
  const file='src/screens/Main/profilePreview/membership/MembershipPreview.tsx',ui=fs.readFileSync(path.join(root,file),'utf8');
  assert.ok(ui.includes('wantiss-membership-glass-card'));assert.ok(ui.includes('CircleEmblem'));assert.ok(ui.includes('WANTISS · MEMBERSHIP'));assert.doesNotMatch(ui,/function Mascot\(/);
  assert.ok(ui.includes('width:\'25%\''));assert.ok(ui.includes("membershipMaterialFor(catalogTier).night"));assert.ok(ui.includes('offerOffsets.current[category]'));assert.ok(ui.includes("setCatalogTier(tier);setPage('benefits')"));
- assert.equal(gitBlob('src/screens/Main/profilePreview/ProfilePages.tsx'),'601bf71d82d6aec6448fb846adf4faa3b543a111');
+ assert.equal(gitBlob('src/screens/Main/profilePreview/ProfilePages.tsx'),'99d5cb833232a99d29ccabcaf7e9e1dab8ca68af');
 });
 
 test('WTX-TB-005C all seven tiers are reachable and native pager tracks selected tier',()=>{

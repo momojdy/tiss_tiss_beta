@@ -1427,7 +1427,7 @@ export default function WalletSettingsScreen({
       setProfile({
         full_name: profileRow?.full_name ?? user.user_metadata?.full_name ?? null,
         email: profileRow?.email ?? user.email ?? null,
-        avatar_url: profileRow?.avatar_url ?? user.user_metadata?.avatar_url ?? null,
+        avatar_url: profileRow ? profileRow.avatar_url : user.user_metadata?.avatar_url ?? null,
       });
 
       setWallet(walletRow ? { id: String(walletRow.id), balance: Number(walletRow.balance ?? 0) } : null);

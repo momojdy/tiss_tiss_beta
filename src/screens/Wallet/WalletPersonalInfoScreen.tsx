@@ -50,7 +50,7 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
         const phone = profile?.phone_number ?? user.user_metadata?.phone_number ?? '';
         const storedCode = user.user_metadata?.phone_country_code ?? '+63';
         const storedIso = user.user_metadata?.phone_country_iso ?? 'PH';
-        const avatar = profile?.avatar_url ?? user.user_metadata?.avatar_url ?? null;
+        const avatar = profile ? profile.avatar_url : user.user_metadata?.avatar_url ?? null;
         const userEmail = profile?.email ?? user.email ?? '';
         if (active) {
           setFullName(name); setInitialName(name);

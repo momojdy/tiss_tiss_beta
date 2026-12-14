@@ -63,5 +63,11 @@ export function useMemberAccount(userId?: string) {
   return {
     account: result?.userId === userId ? result?.account : undefined,
     retry: () => setAttempt(value => value + 1),
+    updatePhoto: (avatarUrl: string | null) => {
+      setResult(previous => previous && previous.userId === userId
+        ? { ...previous, account: { ...previous.account, avatarUrl } }
+        : previous);
+      setAttempt(value => value + 1);
+    },
   };
 }
