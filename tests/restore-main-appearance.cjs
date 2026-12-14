@@ -12,17 +12,20 @@ function reverseCorrection(file,source,section){
  assert.equal(blob(source),record.before,'Preserve the prior exact source: '+file);
  return source;
 }
-function restoreConsumerCopy(file,source){
- const record=manifest.consumerCopyCleanup?.[file];
+function reverseEdits(file,source,record,label){
  if(!record)return source;
- assert.equal(blob(source),record.after,'Approved consumer copy source: '+file);
+ assert.equal(blob(source),record.after,label+': '+file);
  let bytes=Buffer.from(source);
  for(const [offset,length,previous] of [...record.reverseEdits].reverse()){
   bytes=Buffer.concat([bytes.subarray(0,offset),Buffer.from(previous),bytes.subarray(offset+length)]);
  }
  const restored=bytes.toString('utf8');
- assert.equal(blob(restored),record.before,'Preserve source before consumer copy cleanup: '+file);
+ assert.equal(blob(restored),record.before,'Preserve prior source: '+file);
  return restored;
+}
+function restoreConsumerCopy(file,source){
+ source=reverseEdits(file,source,manifest.wantissMemberIntegration?.[file],'Approved Wantiss member source');
+ return reverseEdits(file,source,manifest.consumerCopyCleanup?.[file],'Approved consumer copy source');
 }
 function restoreProtectedSurface(file,source){
  source=restoreConsumerCopy(file,source);

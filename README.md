@@ -11,6 +11,17 @@ npx expo start
 
 Use the Expo QR code with Expo Go or run a platform-specific development build. For a web preview, use `npx expo start --web`.
 
+## Wantiss Member · safe area, connections and Edit Profile
+
+- Android paints the system navigation inset with the Main appearance and uses contrasting system buttons. Member screens draw their own backgrounds behind the system bars. The Android configuration changes require a new native build.
+- Following, Followers and Friends open a single **Connections** page on the tapped tab. Switch tabs in place or go back once to return to the member page. Lists use the signed-in member's Supabase connections.
+- **Edit profile** connects the photo action, Account & Security and the Wantiss QR. Nickname, self-introduction, gender, personal signature and birthday save separately on the owner's Supabase profile. A blank Save clears an optional field. The new nickname is used on the member journey and the account's full name stays in its existing field. Gender and birthday are owner-only. Birthday uses `YYYY-MM-DD`.
+- Each text field opens a scrollable editor. iOS adjusts the editor for the keyboard and Android resizes the modal. Save returns to Edit Profile after the server confirms the write. A failed save keeps the draft available for retry.
+
+Browser verification covered the tab entry points, Back, all five field saves, retry, readback, and the photo, account and QR destinations. The native keyboard and Android system-bar appearance still need device verification.
+
+Keep this README current in the same commit as each app or backend change.
+
 ## Production-readiness integration · 2026-12-14
 
 Business information now accepts calling-code and country search and restores focus when a picker closes on web. The isolated acceptance walk verified that Back returns to Profile and reopening reads the stored contact details. [Programme evidence and open gates](README_PRODUCTION_READINESS.md)

@@ -5,13 +5,15 @@ import { createAuthLinkConsumer } from './src/auth/authLinks';
 import { INTERNAL_GOODIES_PREVIEW_MODE, createPreviewModeTransport, synchronizePreviewMode, INTERNAL_GOODIES_PREVIEW_CHALLENGE, provePreviewSession } from './src/auth/goodiesPreviewMode';
 import {useUnreadSummary} from './src/shared/inbox/useUnreadSummary';
 import type {QuickMenuAction} from './src/shared/quickMenu/menuContract';
-import {toggleMainAppearance} from './src/shared/appearance/useAppearance';
+import {toggleMainAppearance,useMainAppearance} from './src/shared/appearance/useAppearance';
+import { MAIN_DARK } from './src/shared/appearance/mainStyles';
 import { useLoginShoppingMarket } from './src/screens/Main/home/useLoginShoppingMarket';
 import type {MeDockProps} from './src/screens/Main/mainHomeScreen';
 import {PreviewShopMessagingContext} from './src/screens/Main/home/discovery/PreviewShopMessagingContext';
 import {createScopedPreviewShopMessaging,effectivePreviewShopMessaging,reduceScopedPreviewShopMessaging,type PreviewShopMessagingAction,type PreviewShopMessagingBridge} from './src/screens/Main/home/discovery/previewShopNotificationPreferences';
 import React, { useEffect, useLayoutEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useFonts } from 'expo-font';
+import { NavigationBar } from 'expo-navigation-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, AppState, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -721,9 +723,15 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   }} />;
 }
 
-function AndroidNavigationSafeArea({ children }: { children: React.ReactNode }) {
+function AndroidNavigationSafeArea({ children, authenticated }: { children: React.ReactNode; authenticated: boolean }) {
   const { bottom } = useSafeAreaInsets();
-  return <View style={{ flex: 1, paddingBottom: Platform.OS === 'android' ? bottom : 0 }}>{children}</View>;
+  const { dark } = useMainAppearance();
+  const darkNavigation = authenticated && dark;
+  const isAndroid = Platform.OS === 'android';
+  useEffect(() => {
+    if (isAndroid) NavigationBar.setStyle(darkNavigation ? 'light' : 'dark');
+  }, [darkNavigation, isAndroid]);
+  return <View style={{ flex: 1, backgroundColor: darkNavigation ? MAIN_DARK.background : '#FFFFFF', paddingBottom: isAndroid ? bottom : 0 }}>{children}</View>;
 }
 
 // The global challenge banner uses static DEMO_CHALLENGES, not authenticated notifications.
@@ -742,5 +750,5 @@ export default function App() {
   const registerChallengeDismiss = React.useCallback((fn: () => void) => { challengeDismiss.current = fn; }, []);
   const [buyerScreen, setBuyerScreen] = useState<BuyerScreen>('home');
   const registerBuyerScreen = React.useCallback((value: BuyerScreen) => { setBuyerScreen(value); }, []);
-  return <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><AndroidNavigationSafeArea><AppContent registerChallengePress={registerChallengePress} registerChallengeDismiss={registerChallengeDismiss} registerAuthenticated={registerAuthenticated} registerVendorMode={registerVendorMode} registerBuyerScreen={registerBuyerScreen} />{GLOBAL_DEMO_CHALLENGE_PREVIEW && isAuthenticated && !isVendorMode && showChallenge && buyerScreen !== 'frenziesChallengeStatus' && buyerScreen !== 'frenziesChallengeReady' && <ChallengePlaceholder count={DEMO_CHALLENGES.length} onPress={() => challengePress.current()} onDismiss={() => { setShowChallenge(false); challengeDismiss.current(); }} />}</AndroidNavigationSafeArea></SafeAreaProvider></GestureHandlerRootView>;
+  return <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><AndroidNavigationSafeArea authenticated={isAuthenticated}><AppContent registerChallengePress={registerChallengePress} registerChallengeDismiss={registerChallengeDismiss} registerAuthenticated={registerAuthenticated} registerVendorMode={registerVendorMode} registerBuyerScreen={registerBuyerScreen} />{GLOBAL_DEMO_CHALLENGE_PREVIEW && isAuthenticated && !isVendorMode && showChallenge && buyerScreen !== 'frenziesChallengeStatus' && buyerScreen !== 'frenziesChallengeReady' && <ChallengePlaceholder count={DEMO_CHALLENGES.length} onPress={() => challengePress.current()} onDismiss={() => { setShowChallenge(false); challengeDismiss.current(); }} />}</AndroidNavigationSafeArea></SafeAreaProvider></GestureHandlerRootView>;
 }

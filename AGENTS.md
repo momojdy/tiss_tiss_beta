@@ -43,3 +43,5 @@ Docs: https://docs.expo.dev/eas/index.md
 ## Repository workflow
 
 The user requires work directly on `main`. Do not create or use development branches or open new pull requests. Commit verified changes to `main` and synchronize with the remote without force-pushing or bypassing repository protections. Merge existing task-related pull requests when their work is complete and verified.
+
+Update the root README.md with every change. Describe what changed and record any verification limitations in the same commit.

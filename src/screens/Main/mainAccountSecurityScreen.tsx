@@ -11,7 +11,7 @@ import { useMainAppearance } from '../../shared/appearance/useAppearance';
 
 const StatusBarCompat: any = StatusBar;
 
-type Props = { onBack: () => void };
+type Props = { onBack: () => void; backLabel?: string };
 type Action = 'password' | 'email' | 'phone' | 'verification' | 'devices' | 'linked' | 'account' | 'delete' | null;
 
 const INK = '#1E1B3A';
@@ -30,7 +30,7 @@ const SECTIONS = [
   { title: 'ACCOUNT MANAGEMENT', rows: [{ label: 'Deactivate or Delete Account', action: 'delete' as Action }] },
 ];
 
-export default function AccountSecurityScreen({ onBack }: Props) {
+export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Settings' }: Props) {
   const insets = useSafeAreaInsets();
   const { dark } = useMainAppearance();
   const styles = useMainStyles(lightStyles);
@@ -296,13 +296,13 @@ export default function AccountSecurityScreen({ onBack }: Props) {
     <View style={styles.page}>
       <StatusBarCompat barStyle={dark ? 'light-content' : 'dark-content'} backgroundColor={dark ? MAIN_DARK.surface : '#FFFFFF'} />
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <Pressable onPress={onBack} hitSlop={10} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Back to Settings">
+        <Pressable onPress={onBack} hitSlop={10} style={styles.backButton} accessibilityRole="button" accessibilityLabel={backLabel}>
           <Ionicons name="chevron-back" size={24} color={ink} />
         </Pressable>
         <Text style={styles.title}>Account & Security</Text>
         <View style={styles.headerBalance} />
       </View>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 28) }}>
         {SECTIONS.map((section, index) => (
           <React.Fragment key={section.title}>
             {index > 0 && <View style={styles.sectionStripe} />}
@@ -422,7 +422,6 @@ const lightStyles = StyleSheet.create({
   backButton: { width: 36, height: 34, alignItems: 'flex-start', justifyContent: 'center' },
   title: { flex: 1, textAlign: 'center', color: INK, fontSize: 20, lineHeight: 27, fontWeight: '700', letterSpacing: -0.25 },
   headerBalance: { width: 36 },
-  content: { paddingBottom: 28 },
   section: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 8, backgroundColor: '#FFFFFF' },
   sectionTitle: { color: MUTED, fontSize: 11, lineHeight: 15, fontWeight: '600', letterSpacing: 0.45, marginBottom: 4 },
   row: { minHeight: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

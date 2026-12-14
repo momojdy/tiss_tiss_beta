@@ -3101,6 +3101,113 @@
       }
     ]
   },
+  "wantissMemberIntegration": {
+    "App.tsx": {
+      "before": "393cd5778b13a04a7cd842c39557733791cb8d71",
+      "after": "7c2ae27787b539a936908f59e39008ccec1f044a",
+      "reverseEdits": [
+        [587,18,""],
+        [668,64,""],
+        [1379,53,""],
+        [72738,15,""],
+        [72784,24,""],
+        [72856,268,""],
+        [73157,68,""],
+        [73240,3,"Platform.OS === 'a"],
+        [73249,0,"'"],
+        [74663,32,""]
+      ]
+    },
+    "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+      "before": "89d1128151edf59192a3b063f83621adf6b9b16e",
+      "after": "696e2a64d5270501a2ef785cbd05a51f0e28eccd",
+      "reverseEdits": [
+        [92,9,""],
+        [878,144,""],
+        [1536,0,"Page,Edit"],
+        [1743,0,",type Identity"],
+        [2177,18,""],
+        [2486,0,");const [identity,setIdentity]=useState<Identity>(IDENTITY"],
+        [3168,29,""],
+        [4166,55,""],
+        [4970,235,""],
+        [5523,2,"m"],
+        [5526,0,"mberUserId&&accou"],
+        [5527,1,"t?()=>setSheet('p"],
+        [5532,0,"'):undefined"],
+        [6343,13,""],
+        [6360,2,"Page"],
+        [6369,5,"ide"],
+        [6376,0,"ity"],
+        [6378,5,"ide"],
+        [6385,0,"ity} setIdentity={setIdentity"],
+        [6425,1,""],
+        [6427,5,"g"],
+        [6435,63,""],
+        [6500,214,""],
+        [6719,343,""],
+        [8521,0,"r.id==='following'||r.id==='followers'||r.id==='friends')return <MemberConnectionsScreen key={r.id} kind={r.id} userId={"],
+        [8533,32,"}"],
+        [8566,2,""],
+        [8569,0,"={"],
+        [8570,18,"}"],
+        [8589,3,"b"],
+        [8602,33,""],
+        [12864,2,"S"],
+        [12868,2,"ara"],
+        [12871,1,""],
+        [12874,5,"p"],
+        [12880,6,""],
+        [12887,1,"view"],
+        [12907,0,"mounted "],
+        [12911,0,"ree. No Me l"],
+        [12912,1,"yout or account edits"],
+        [13167,35,""],
+        [13706,98,""],
+        [13860,50,""]
+      ]
+    },
+    "src/screens/Main/profilePreview/ProfilePages.tsx": {
+      "before": "4b1f82307239005193b3dd8b5feb26722939d8db",
+      "after": "3d50c150d36344d8b442668089dff8a98974c2ee",
+      "reverseEdits": [
+        [678,26,""],
+        [4819,0,"liveAccount?account?.name||'Wantiss member':"],
+        [4997,21,""],
+        [5022,5,""],
+        [5039,0,"[\n  ["],
+        [5064,3,""],
+        [5079,12,""],
+        [5093,3,""],
+        [5097,12,""],
+        [5134,2,""],
+        [5148,12,""],
+        [5162,3,""],
+        [5166,12,""],
+        [5201,2,""],
+        [5206,10,""],
+        [5228,0,":[['18','Following'],['0','Followers'],['5','Friends']]"],
+        [6456,11,""],
+        [6564,1,""],
+        [6566,19,""],
+        [6586,2,""],
+        [6589,4,""],
+        [6594,3,"("],
+        [6598,12,"."],
+        [6611,1,""],
+        [6613,2,"LowerCase(),t"]
+      ]
+    },
+    "src/screens/Main/profilePreview/ProfileTools.tsx": {
+      "before": "95303a2ce4e3f7972ab6e578e6f6362ee4258035",
+      "after": "a6510e6c014935eacf1330597a2799e2eccad6fd",
+      "reverseEdits": [
+        [222,0,",Avatar,Dots,Empty"],
+        [366,0,"Identity,type "],
+        [7548,0,"export function EditPage({c,identity,setIdentity,back,menu,go}:{c:Palette;identity:Identity;setIdentity:React.Dispatch<React.SetStateAction<Identity>>;back:()=>void;menu:()=>void;go:(r:Route)=>void}){\n const [field,setField]=useState<keyof Identity|null>(null);const [draft,setDraft]=useState('');const fields:[keyof Identity,string][]=[['nickname','Nickname'],['bio','Self-introduction'],['gender','Gender'],['signature','Personal signature'],['birthday','Birthday']];return <View style={{flex:1,backgroundColor:c.bg}}><Header title=\"Personal information\" center c={c} back={back}><Dots c={c} onPress={menu}/></Header><ScrollView keyboardShouldPersistTaps=\"handled\"><View style={{backgroundColor:c.surface,alignItems:'center',paddingVertical:25,gap:12}}><Avatar c={c} size={104}/><Pressable onPress={()=>go({id:'avatar',page:'utility',title:'Change avatar and accessory'})}><Text style={{color:c.accent,fontSize:13}}>Change avatar and accessory</Text></Pressable></View><Row label=\"Wantiss account\" value=\"Wantiss ID\" c={c} onPress={()=>go({id:'account',page:'utility',title:'Wantiss account'})}/>{fields.map(([key,label])=><Row key={key} c={c} label={label} value={identity[key]||'Add'} onPress={()=>{setField(key);setDraft(identity[key]);}}/>)}<Row c={c} label=\"My QR code\" onPress={()=>go({id:'qr',page:'utility',title:'My Wantiss QR'})}/></ScrollView>{field?<View style={s.overlay}><Pressable style={{position:'absolute',top:0,left:0,right:0,bottom:0}} onPress={()=>setField(null)} accessibilityLabel=\"Cancel edit\"/><View style={[s.sheet,{backgroundColor:c.surface}]}><Text style={[s.section,{color:c.ink}]}>{fields.find(x=>x[0]===field)?.[1]}</Text><TextInput value={draft} onChangeText={setDraft} style={[s.input,{color:c.ink,borderColor:c.line}]} placeholderTextColor={c.muted} maxLength={field==='bio'?160:60}/><Pressable style={[s.primary,{backgroundColor:ACCENT}]} onPress={()=>{setIdentity(p=>({...p,[field]:draft.trim()}));setField(null);}}><Text style={{color:'#FFF'}}>Save</Text></Pressable></View></View>:null}</View>;\n}\n"]
+      ]
+    }
+  },
   "consumerCopyCleanup": {
     "src/lib/HomeFeatureShortcutNotice.tsx": {
       "before": "b17e37cec5414abd7ea682b184f3648a98828f41",

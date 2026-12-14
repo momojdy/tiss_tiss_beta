@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../../../lib/supabase';
 import { Avatar, Header, Pill, type Palette } from './profilePrimitives';
+import type { MemberConnectionKind } from './profilePreviewModel';
 
-export type MemberConnectionKind = 'following' | 'followers' | 'friends';
+const categories = ['following', 'followers', 'friends'] as const;
 
 const copy = {
   following: { title: 'Following', empty: 'You aren’t following anyone yet.' },
@@ -15,9 +16,34 @@ const copy = {
 type Connection = { member_id: string; display_name: string; avatar_url: string | null; connected_at: string };
 const PAGE_SIZE = 30;
 
-export function MemberConnectionsScreen({ kind, userId, c, back }: {
-  kind: MemberConnectionKind; userId?: string; c: Palette; back: () => void;
+export function MemberConnectionsScreen({ initialKind, userId, c, back }: {
+  initialKind: MemberConnectionKind; userId?: string; c: Palette; back: () => void;
 }) {
+  const [kind, setKind] = useState(initialKind);
+  return (
+    <View testID="member-connections" style={[styles.page, { backgroundColor: c.bg }]}>
+      <Header title="Connections" c={c} back={back} />
+      <View accessibilityRole="tablist" style={[styles.tabs, { backgroundColor: c.surface }]}>
+        {categories.map(category => (
+          <Pressable
+            key={category}
+            accessibilityRole="tab"
+            aria-selected={kind === category}
+            onPress={() => setKind(category)}
+            style={[styles.tab, { borderBottomColor: kind === category ? c.accent : c.line }]}
+          >
+            <Text style={[styles.name, { flex: 0, color: kind === category ? c.accent : c.ink }]}>
+              {copy[category].title}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+      <ConnectionList key={kind} kind={kind} userId={userId} c={c} />
+    </View>
+  );
+}
+
+function ConnectionList({ kind, userId, c }: { kind: MemberConnectionKind; userId?: string; c: Palette }) {
   const insets = useSafeAreaInsets();
   const [rows, setRows] = useState<Connection[]>([]);
   const [loading, setLoading] = useState(!!userId);
@@ -71,9 +97,8 @@ export function MemberConnectionsScreen({ kind, userId, c, back }: {
     : null;
 
   return (
-    <View testID={'member-connections-' + kind} style={[styles.page, { backgroundColor: c.bg, paddingTop: insets.top }]}>
-      <Header title={copy[kind].title} c={c} back={back} />
-      <FlatList
+    <FlatList
+        testID={'member-connections-' + kind}
         data={rows}
         keyExtractor={row => row.member_id}
         contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
@@ -90,13 +115,14 @@ export function MemberConnectionsScreen({ kind, userId, c, back }: {
             {listAction}
           </View> : null
         }
-      />
-    </View>
+    />
   );
 }
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
+  tabs: { flexDirection: 'row' },
+  tab: { flex: 1, minHeight: 46, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2 },
   row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', padding: 12, gap: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   name: { flex: 1, fontSize: 15, fontWeight: '500' },
   footer: { alignItems: 'center', paddingVertical: 14, gap: 8 },

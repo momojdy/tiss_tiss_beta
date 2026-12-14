@@ -5,7 +5,7 @@ import Svg,{Path,Polygon,Defs,LinearGradient as SvgGradient,Stop} from 'react-na
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 import {Avatar,Empty,Glyph,IconButton,Pill,photos,s,ACCENT,type Palette} from './profilePrimitives';
-import {RECORDS,TABS,filterPosts,toggleSelection,type Identity,type Privacy,type Post,type Tab,type Route,type RecordKey} from './profilePreviewModel';
+import {RECORDS,TABS,filterPosts,toggleSelection,type Identity,type Privacy,type Post,type Tab,type Route,type RecordKey,type MemberConnectionKind} from './profilePreviewModel';
 import {WishRecognitionIcons} from '../home/discovery/PreviewWishlistScreen';
 import type {MemberAccount} from './useMemberAccount';
 import {BodyFigure,useProfilePreview} from './ProfilePreviewContext';
@@ -34,15 +34,17 @@ function JourneyMedallion({name,dark,c}:{name:string;dark:boolean;c:Palette}){
 export function PrivatePage({c,dark,identity,mask,setMask,values,go,back,reduce,active,liveAccount,account,retryAccount,onPhotoPress}:Common&{onPhotoPress?:()=>void;liveAccount:boolean;account?:MemberAccount;retryAccount:()=>void;mask:boolean;setMask:(v:boolean)=>void;values:Partial<Record<RecordKey,string>>;reduce:boolean;active:boolean}){
  const insets=useSafeAreaInsets();const [collapsed,setCollapsed]=useState(false);const {avatar,recognition}=useProfilePreview();const glass={backgroundColor:dark?'rgba(45,37,51,0.62)':'rgba(255,255,255,0.48)',borderColor:dark?'rgba(255,255,255,0.09)':'rgba(255,255,255,0.76)',borderWidth:0.7};
  const open=(id:string,title:string)=>go({id,page:'utility',title});
- const name=liveAccount?account?.name||'Wantiss member':identity.nickname;
+ const name=identity.nickname;
  const wantissId=liveAccount?(account?.wantissNumber?'Wantiss ID · '+account.wantissNumber:'My Wantiss QR'):'Wantiss ID';
- const counts: [string|number,string][]=liveAccount?[
-  [account?.following??'—','Following'],[account?.followers??'—','Followers'],[account?.friends??'—','Friends'],
- ]:[['18','Following'],['0','Followers'],['5','Friends']];
+ const counts: [string|number,string,MemberConnectionKind][]=[
+  [liveAccount?account?.following??'—':18,'Following','following'],
+  [liveAccount?account?.followers??'—':0,'Followers','followers'],
+  [liveAccount?account?.friends??'—':5,'Friends','friends'],
+ ];
 
  return <View style={{flex:1,backgroundColor:c.bg}}><LinearGradient pointerEvents="none" colors={dark?[MAIN_DARK.pink,MAIN_DARK.raised,MAIN_DARK.background]:['#F4D5E7','#F9E8D8','#EDE3EF']} locations={[0,.32,1]} style={StyleSheet.absoluteFill}/><ScrollView testID="profile-private-scroll" showsVerticalScrollIndicator={false} onScroll={e=>setCollapsed(e.nativeEvent.contentOffset.y>135)} scrollEventThrottle={32} contentContainerStyle={{paddingBottom:insets.bottom+24}}>
  <View style={{paddingTop:insets.top+43,paddingHorizontal:10,paddingBottom:8}}>
- <View style={{flexDirection:'row',alignItems:'center',gap:7,paddingTop:20,paddingBottom:8}}><FloatingGiftAvatar c={c} recognition={recognition} go={go} reduce={reduce} active={active&&!collapsed} avatarUrl={account?.avatarUrl} onPhotoPress={onPhotoPress}/><View style={{flex:1}}><Text style={{fontSize:18,fontWeight:'600',color:c.ink}} numberOfLines={1}>{name}</Text><Pressable accessibilityRole="button" accessibilityLabel={wantissId} onPress={()=>open('qr','My Wantiss QR')} style={s.inline}><Text style={{color:c.muted,fontSize:10}}>{wantissId}</Text><Glyph name="qr" color={c.muted} size={13}/></Pressable><View style={[s.inline,{gap:13,marginTop:7}]}>{counts.map(([n,t])=><Pressable key={t} accessibilityRole="button" accessibilityLabel={t + ": " + n} onPress={()=>open(t.toLowerCase(),t)}><Text style={{fontSize:15,color:c.ink,fontWeight:'600'}}>{n}</Text><Text style={{fontSize:10,color:c.muted}}>{t}</Text></Pressable>)}</View></View><Pill c={c} label="Edit profile" onPress={()=>go({id:'edit',page:'edit'})}/></View>
+ <View style={{flexDirection:'row',alignItems:'center',gap:7,paddingTop:20,paddingBottom:8}}><FloatingGiftAvatar c={c} recognition={recognition} go={go} reduce={reduce} active={active&&!collapsed} avatarUrl={account?.avatarUrl} onPhotoPress={onPhotoPress}/><View style={{flex:1}}><Text style={{fontSize:18,fontWeight:'600',color:c.ink}} numberOfLines={1}>{name}</Text><Pressable accessibilityRole="button" accessibilityLabel={wantissId} onPress={()=>open('qr','My Wantiss QR')} style={s.inline}><Text style={{color:c.muted,fontSize:10}}>{wantissId}</Text><Glyph name="qr" color={c.muted} size={13}/></Pressable><View style={[s.inline,{gap:13,marginTop:7}]}>{counts.map(([n,t,connection])=><Pressable key={t} accessibilityRole="button" accessibilityLabel={t + ": " + n} onPress={()=>go({id:'connections',page:'connections',connection})}><Text style={{fontSize:15,color:c.ink,fontWeight:'600'}}>{n}</Text><Text style={{fontSize:10,color:c.muted}}>{t}</Text></Pressable>)}</View></View><Pill c={c} label="Edit profile" onPress={()=>go({id:'edit',page:'edit'})}/></View>
   {account?.unavailable?<Pressable accessibilityRole="button" onPress={retryAccount} style={{alignSelf:'flex-start',paddingVertical:6}}><Text style={{color:c.accent,fontSize:12}}>Retry member details</Text></Pressable>:null}
   <Pressable testID="profile-membership-card" accessibilityRole="button" accessibilityLabel="Membership, growth 469 out of 1000, benefits" onPress={()=>open('membership','Membership center')} style={[s.panel,glass,{paddingHorizontal:11,paddingVertical:10,overflow:'hidden',flexDirection:'row',alignItems:'center',gap:10}]}>
    <LinearGradient pointerEvents="none" colors={dark?['rgba(202,151,189,0.06)','rgba(255,255,255,0.01)']:['rgba(255,255,255,0.18)','rgba(255,255,255,0.02)']} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFill}/>
