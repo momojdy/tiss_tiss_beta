@@ -129,7 +129,7 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, adminRo
     }
 
     if (process.env.WANTISS_BROWSER_CENSUS === 'buyer-region-preference') {
-      await require('./buyer-local-region-preference.cjs')({ actors, pg, scenario, withPage, evidence });
+      await require('./buyer-local-region-preference.cjs')({ actors, base, anonKey, pg, scenario, withPage, evidence });
       return;
     }
 

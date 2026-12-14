@@ -26,7 +26,9 @@ The Account & Security page and Login Devices sheet now use the manual Main pale
 
 Buyer Help Center passed the no-write validation walk, keyboard return and retry after a rejected submission. Isolated PostgreSQL confirmed one open request for the caller and excluded it from a separate Buyer account. Admin processing remains a separate check. [Help Center evidence](docs/production-readiness/WP02_BUYER_HELP_CENTER_VERIFICATION.json)
 
-The Region preference check covered a real rejected write, scoped retry, first save and keyboard return. The existing currency success path retained a region changed from another session. Currency failure across both records and installed mobile remain separate checks. [Region evidence](docs/production-readiness/WP02_BUYER_REGION_PREFERENCE_VERIFICATION.json)
+The Region preference check covered a real rejected write, scoped retry, first save and keyboard return. The existing currency success path retained a region changed from another session. The initial Region checkpoint recorded the separate currency failure. [Region evidence](docs/production-readiness/WP02_BUYER_REGION_PREFERENCE_VERIFICATION.json)
+
+The new currency routine updates both account records together. Local verification covered both permission denial paths, rollback, account isolation, concurrent updates, migration removal and reinstallation, and About keyboard return. The hosted rollout and installed checks retain their separate gates. [Currency and About evidence](docs/production-readiness/WP02_BUYER_CURRENCY_ATOMIC_VERIFICATION.json)
 
 ## Integration checkpoint · 2026-12-12
 

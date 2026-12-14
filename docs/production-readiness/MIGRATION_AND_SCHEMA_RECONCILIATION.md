@@ -1,5 +1,9 @@
 # Migration and schema reconciliation
 
+## Buyer currency preference · isolated verification
+
+Agent 2 reserves Consumer `20261214070000` and the matching Settings Detail caller for the scoped currency save. The version was free in both refreshed source trees. Agent 1 retains historical schema reconciliation and adjacent migration review. The integrated security-invoker routine preserves the existing account policies. Isolated PostgreSQL and PostgREST verified owner writes, signed-out denial, invalid currency rejection, profile policy denial, rollback after settings denial, concurrent saves, and routine removal and reinstallation. For an isolated schema rollback, remove `public.set_my_currency_preference(text)` and return to the paired pre-migration client. Existing preference rows are preserved. Hosted permissions and rollout remain open. [Currency evidence](WP02_BUYER_CURRENCY_ATOMIC_VERIFICATION.json)
+
 ## WP-00 read-only baseline · 2026-12-09
 
 The Consumer and Tiss Admin client configuration refers to the same Wantiss Supabase project. The connected project's read-only migration ledger returned 494 versions. The latest ledger version by timestamp is `20261206160838`. Addendum 01 version `20261209060000` is absent from that ledger.

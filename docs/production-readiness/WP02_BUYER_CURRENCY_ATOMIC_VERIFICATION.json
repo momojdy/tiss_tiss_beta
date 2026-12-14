@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "consumerBase": "8fc9f5cb445598e14d50e5322f4b984b944f42c9",
+  "adminBase": "96d6e48b394e0119387fd7e6caba2429bc33f0d2",
+  "testedConsumerSourceBlob": "e058a67f4bc71a091402421d2e14736e01bc4271",
+  "migration": "supabase/migrations/20261214070000_set_my_currency_preference.sql",
+  "migrationSha256": "bd74c1330b0c342713e96dea8799ab6eafcf8ae10199ab898d9d3a555f6bf778",
+  "runner": "scripts/buyer-local-region-preference.cjs",
+  "surfaceId": "WTX-SURFACE-BUYER-SETTINGS-DETAIL",
+  "controlCandidateIds": [
+    "WTX-GENERAL-C-b024d55f2511-2",
+    "WTX-GENERAL-C-7fdf13c8b482"
+  ],
+  "scope": "Buyer currency save and Settings About in Chromium, Expo web, disposable PostgreSQL, GoTrue and PostgREST. The tests modeled owner-only profile update permission, then removed it in isolation to test denial.",
+  "baseline": {
+    "evidence": "WP02_BUYER_REGION_PREFERENCE_VERIFICATION.json",
+    "detail": "A filtered profile update returned success while the underlying settings and profile currencies diverged."
+  },
+  "verified": {
+    "scenariosPassed": 17,
+    "reportSha256": "b6f7f81f36996297293adaf7753e724d19d41ab489cb9bccb8761f45bd15bd50",
+    "cases": [
+      {
+        "name": "buyer-region-save-retry",
+        "rejectedChoicePreserved": true,
+        "retryScopedToRegion": true,
+        "concurrentPreferencesPreserved": true,
+        "keyboardReturnAndReopen": true
+      },
+      {
+        "name": "buyer-region-first-save",
+        "rowCreated": true,
+        "legacyCurrencyPreserved": true
+      },
+      {
+        "name": "buyer-currency-save-region-preserved",
+        "settingsAndProfileUpdated": true,
+        "concurrentRegionPreserved": true
+      },
+      {
+        "name": "buyer-currency-save-retry",
+        "deniedProfilePreservedBothValues": true,
+        "retryReconciledBothValues": true
+      },
+      {
+        "name": "buyer-currency-transaction-rollback",
+        "settingsWriteDenied": true,
+        "profileRolledBack": true
+      },
+      {
+        "name": "buyer-currency-rpc-scope",
+        "anonymousDenied": true,
+        "unsupportedDenied": true,
+        "firstSaveOwned": true,
+        "otherAccountPreserved": true
+      },
+      {
+        "name": "buyer-currency-concurrent",
+        "bothCommitsSucceeded": true,
+        "currenciesAgree": true,
+        "unrelatedPreferencesPreserved": true
+      },
+      {
+        "name": "buyer-settings-about",
+        "versionShown": true,
+        "supportShown": true,
+        "keyboardReturnedToSettings": true,
+        "writes": 0
+      },
+      {
+        "name": "buyer-currency-migration-roundtrip",
+        "droppedAndReinstalled": true,
+        "storedPreferencesPreserved": true
+      }
+    ]
+  },
+  "notificationsSaveRegression": {
+    "scenariosPassed": 10,
+    "reportSha256": "daaacfb2ce168c9cef444c5e6d65f6d69cdf636701a59ae6dc095cebedfdd044"
+  },
+  "screenshotSha256": {
+    "buyer-about.png": "f1b9ca8de704349e72b98984a4615a37d1fea54399702415f0de94eb63ad5140",
+    "buyer-currency-rejected.png": "771e73866aada5a7375380ea7a094ab7099b0ee54fddfa85ae4550af637e0268",
+    "buyer-region-rejected.png": "41dc1bbc97005132f342a06e5b6608320f7dd9c47bd1e1059593eff52cfe1b0a"
+  },
+  "checks": [
+    "Expo web export",
+    "TypeScript",
+    "configured lint",
+    "10 manual appearance tests",
+    "322 unique migration versions",
+    "paired static census"
+  ],
+  "evidenceArchive": "wantiss-agent2-dec14-currency-atomic.tar.gz",
+  "open": [
+    "Installed mobile and screen reader verification",
+    "Hosted effective permissions and separately authorized migration rollout",
+    "WP-05 historical replay and wider shared schema comparison"
+  ]
+}

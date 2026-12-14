@@ -45,6 +45,7 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
  const [saved,setSaved]=useState(false);
  const [failedNotification,setFailedNotification]=useState<NotificationChange|null>(null);
  const [failedRegion,setFailedRegion]=useState<string|null>(null);
+ const [failedCurrency,setFailedCurrency]=useState<string|null>(null);
  const {locale,t,owner,ready,saving:languageSaving}=useWantissLanguage();
  const [region,setRegion]=useState('Haiti');
  const [currency,setCurrency]=useState('USD');
@@ -91,14 +92,22 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
   void load();
   return()=>{loadRequest.current++;settingsUser.current=null;};
  },[load]);
- const persist=async(next?:{currency?:string;privacy?:typeof privacy})=>{
-  if(loadState!=='ready')return;
+ const persistPrivacy=async(next:typeof privacy)=>{
+  const userId=settingsUser.current;
+  if(!userId||loadState!=='ready')return;
   setSaving(true);setSaved(false);
   try {
-   const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error('Please sign in again.');
-   const row={user_id:user.id,currency:next?.currency??currency,notification_preferences:notifications,privacy_preferences:next?.privacy??privacy,updated_at:new Date().toISOString()};
-   const {error}=await supabase.from('user_settings').upsert(row,{onConflict:'user_id'});if(error)throw error;
-   if(next?.currency){const {error:currencyError}=await supabase.from('profiles').update({preferred_currency:next.currency}).eq('id',user.id);if(currencyError)throw currencyError;}
+   const {data:{user},error:userError}=await supabase.auth.getUser();
+   if(userError||user?.id!==userId)throw new Error('Please sign in again.');
+   if(settingsUser.current!==userId)return;
+   const patch={privacy_preferences:next,updated_at:new Date().toISOString()};
+   const {data:updated,error:updateError}=await supabase.from('user_settings').update(patch).eq('user_id',userId).select('user_id').maybeSingle();
+   if(updateError)throw updateError;
+   if(settingsUser.current!==userId)return;
+   if(!updated){
+    const {data:created,error:createError}=await supabase.from('user_settings').upsert({...patch,user_id:userId,currency},{onConflict:'user_id',ignoreDuplicates:true}).select('user_id').maybeSingle();
+    if(createError||!created)throw new Error('Could not save settings');
+   }
    setSaved(true);
   } catch(e){Alert.alert(t('Could not save settings'),e instanceof Error?e.message:'Please try again.');}
   finally{setSaving(false);}
@@ -109,7 +118,7 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
   if(!userId||loadState!=='ready'||saving||preferenceWrite.current||nextRegion===region)return;
   const isCurrent=()=>settingsUser.current===userId;
   preferenceWrite.current=true;
-  setSaving(true);setSaved(false);setFailedRegion(null);
+  setSaving(true);setSaved(false);setFailedRegion(null);setFailedCurrency(null);
   try{
    const {data:{user},error:userError}=await supabase.auth.getUser();
    if(userError||user?.id!==userId)throw new Error('Please sign in again.');
@@ -125,6 +134,26 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
    if(isCurrent()){setRegion(nextRegion);setSaved(true);}
   }catch{
    if(isCurrent())setFailedRegion(nextRegion);
+  }finally{
+   preferenceWrite.current=false;
+   if(isCurrent())setSaving(false);
+  }
+ };
+ const saveCurrency=async(nextCurrency:string)=>{
+  const userId=settingsUser.current;
+  if(!userId||loadState!=='ready'||saving||preferenceWrite.current)return;
+  const isCurrent=()=>settingsUser.current===userId;
+  preferenceWrite.current=true;
+  setSaving(true);setSaved(false);setFailedRegion(null);setFailedCurrency(null);
+  try{
+   const {data:{user},error:userError}=await supabase.auth.getUser();
+   if(userError||user?.id!==userId)throw new Error('Please sign in again.');
+   if(!isCurrent())return;
+   const {data,error}=await supabase.rpc('set_my_currency_preference',{p_currency:nextCurrency});
+   if(error||data!==nextCurrency)throw new Error('Could not save settings');
+   if(isCurrent()){setCurrency(data);setSaved(true);}
+  }catch{
+   if(isCurrent())setFailedCurrency(nextCurrency);
   }finally{
    preferenceWrite.current=false;
    if(isCurrent())setSaving(false);
@@ -159,7 +188,7 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
    if(isCurrent())setSaving(false);
   }
  };
- const togglePrivacy=(key:keyof typeof privacy,value:boolean)=>{const next={...privacy,[key]:value};setPrivacy(next);void persist({privacy:next});};
+ const togglePrivacy=(key:keyof typeof privacy,value:boolean)=>{const next={...privacy,[key]:value};setPrivacy(next);void persistPrivacy(next);};
  const sendSupport=async()=>{
   if(supportWrite.current)return;
   const requestSubject=subject.trim(), requestMessage=message.trim();
@@ -196,7 +225,8 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
   {failedRegion&&<View style={{marginTop:12}}><Text accessibilityRole="alert" style={styles.helper}>{t('Could not save settings')}</Text><Pressable testID="main-settings-region-save-retry" accessibilityRole="button" disabled={saving} onPress={()=>void saveRegion(failedRegion)} style={styles.outlineButton}><Text style={styles.outlineText}>{t('Retry')}</Text></Pressable></View>}
   <View style={styles.sectionStripe}/>
   <Text style={styles.fieldLabel}>{t('Preferred currency')}</Text>
-  {CURRENCIES.map(item=><Pressable key={item} disabled={saving} onPress={()=>{setCurrency(item);void persist({currency:item});}} style={styles.choice}><View><Text style={styles.label}>{item}</Text><Text style={styles.subLabel}>{item==='USD'?'US Dollar':item==='HTG'?'Haitian Gourde':'Dominican Peso'}</Text></View><Ionicons name={currency===item?'radio-button-on':'radio-button-off'} size={21} color={currency===item?ink:unselected}/></Pressable>)}
+  {CURRENCIES.map(item=><Pressable key={item} accessibilityRole="radio" accessibilityLabel={item} aria-checked={currency===item} accessibilityState={{checked:currency===item}} disabled={saving} onPress={()=>void saveCurrency(item)} style={styles.choice}><View><Text style={styles.label}>{item}</Text><Text style={styles.subLabel}>{item==='USD'?'US Dollar':item==='HTG'?'Haitian Gourde':'Dominican Peso'}</Text></View><Ionicons name={currency===item?'radio-button-on':'radio-button-off'} size={21} color={currency===item?ink:unselected}/></Pressable>)}
+  {failedCurrency&&<View style={{marginTop:12}}><Text accessibilityRole="alert" style={styles.helper}>{t('Could not save settings')}</Text><Pressable testID="main-settings-currency-save-retry" accessibilityRole="button" disabled={saving} onPress={()=>void saveCurrency(failedCurrency)} style={styles.outlineButton}><Text style={styles.outlineText}>{t('Retry')}</Text></Pressable></View>}
  </>}
  {screen==='notifications'&&<><Text style={styles.intro}>{t("Notification preferences")}</Text><Text style={styles.helper}>{t("Choose which Wantiss updates you would like to receive. Account and security notices may still be sent when necessary.")}</Text><View style={styles.permissionCard}><View style={styles.permissionCopy}><Text style={styles.label}>{t("Device notifications")}</Text><Text style={styles.subLabel}>{deviceNotifications==='granted'?'Allowed on this device':deviceNotifications==='denied'?'Blocked in device settings':deviceNotifications==='unsupported'?'Status unavailable on this device':'Permission has not been granted yet'}</Text></View><Pressable onPress={()=>{void(async()=>{try{if(deviceNotifications==='undetermined'){const permission=await Notifications.requestPermissionsAsync();setDeviceNotifications(permission.granted?'granted':permission.status==='denied'?'denied':'undetermined');if(permission.granted)return;}await Linking.openSettings();}catch{Alert.alert('Device settings unavailable','Open your device settings to manage Wantiss notification permissions.');}})();}} style={styles.permissionButton}><Text style={styles.permissionButtonText}>{deviceNotifications==='undetermined'?'Enable':'Manage'}</Text></Pressable></View>{([{key:'orders',title:'Orders and deliveries',desc:'Order updates, dispatch and delivery status'},{key:'promotions',title:'Offers and promotions',desc:'Deals, recommendations and special offers'},{key:'account',title:'Account and security',desc:'Sign-in, verification and important account activity'},{key:'wallet',title:'Wallet activity',desc:'Wallet balances and payment activity'}] as const).map(item=><View key={item.key} style={styles.toggleRow}><View style={styles.toggleCopy}><Text style={styles.label}>{item.title}</Text><Text style={styles.subLabel}>{item.desc}</Text></View><Switch value={notifications[item.key]} disabled={saving} onValueChange={value=>void saveNotification({key:item.key,value})} trackColor={{false:'#D8D4DB',true:'#D6A6C4'}} thumbColor={notifications[item.key]?INK:'#FFFFFF'}/></View>)}<Pressable testID="settings-shop-messages" accessibilityRole="button" accessibilityLabel="Shop messages" onPress={()=>setShopMessagesOpen(true)} style={styles.toggleRow}><View style={styles.toggleCopy}><Text style={styles.label}>{t("Shop messages")}</Text><Text style={styles.subLabel}>{t("Customer-service, order and marketing alerts")}</Text></View><Ionicons name="chevron-forward-outline" color={muted} size={18}/></Pressable></>}
  {screen==='privacy'&&<><Text style={styles.intro}>{t("Privacy & permissions")}</Text><Text style={styles.helper}>{t("Control optional data use. These settings are stored with your account.")}</Text><View style={styles.toggleRow}><View style={styles.toggleCopy}><Text style={styles.label}>{t("Personalized experience")}</Text><Text style={styles.subLabel}>{t("Use activity to personalize recommendations and content.")}</Text></View><Switch value={privacy.personalization} onValueChange={value=>togglePrivacy('personalization',value)} trackColor={{false:'#D8D4DB',true:'#D6A6C4'}} thumbColor={privacy.personalization?INK:'#FFFFFF'}/></View><View style={styles.toggleRow}><View style={styles.toggleCopy}><Text style={styles.label}>{t("Optional analytics")}</Text><Text style={styles.subLabel}>{t("Allow usage analytics to help improve Wantiss.")}</Text></View><Switch value={privacy.analytics} onValueChange={value=>togglePrivacy('analytics',value)} trackColor={{false:'#D8D4DB',true:'#D6A6C4'}} thumbColor={privacy.analytics?INK:'#FFFFFF'}/></View><View style={styles.sectionStripe}/><Text style={styles.fieldLabel}>{t("Device permissions")}</Text><Text style={styles.helper}>{t("Device permissions such as notifications are controlled by your phone. You can review or change them in your device settings.")}</Text><Pressable style={styles.outlineButton} onPress={()=>{void Linking.openSettings().catch(()=>Alert.alert('Device settings unavailable','Open your device settings to manage Wantiss permissions.'));}}><Text style={styles.outlineText}>{t("Open device settings")}</Text></Pressable><Text style={styles.fieldLabel}>{t("Account data")}</Text><Text style={styles.helper}>{t("You can review or update personal information and saved addresses from Settings. To request a copy of your data or account deletion, contact Wantiss through Help Center.")}</Text><Pressable style={styles.outlineButton} onPress={()=>Alert.alert('Privacy support','Use Help Center to submit a privacy request. Include the account email so the team can verify your request.')}><Text style={styles.outlineText}>{t("Contact privacy support")}</Text></Pressable></>}

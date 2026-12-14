@@ -37,6 +37,8 @@ Buyer Help Center now displays missing fields, rejected requests and confirmed s
 
 Buyer Region keeps the saved selection if a write fails. Retry saves only Region, and the first save retains the legacy profile currency. Chromium also verified the existing currency save preserves a concurrent region change. [Region evidence](docs/production-readiness/WP02_BUYER_REGION_PREFERENCE_VERIFICATION.json)
 
+Buyer currency now saves both account records in one database transaction. Isolated Chromium and PostgreSQL verified denial, retry and simultaneous saves. About displayed the current version and returned to Settings without a preference write. [Currency and About evidence](docs/production-readiness/WP02_BUYER_CURRENCY_ATOMIC_VERIFICATION.json)
+
 This Consumer checkpoint fixes rapid feature appearance toggles and reconciles Following, Me and profile, membership, Shopping vouchers and Wishlist routes. The Marketplace product preview opens in Expo web with its original image proportions. Isolated browser checks also verified the signed-in Wallet group preview and Business Space Promotions. The preview join left the Wallet and ledger unchanged. Business Space also clears abandoned two-step verification, confirms security actions on web and records private workspace data-export requests. The isolated Vendor QR check verified rotation and the publication guards. See the paired source revisions, isolated evidence and open gates in the [production-readiness README](README_PRODUCTION_READINESS.md).
 
 ## App entry points
