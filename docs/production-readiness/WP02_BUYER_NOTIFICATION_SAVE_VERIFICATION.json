@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "consumerBase": "f8850ba744df4838d90d9ae2833bf06b86f8cd72",
+  "adminBase": "6c96b92b2d971c3ccb5d61e1fe112dd8afe1495c",
+  "testedConsumerSourceBlob": "410df7bd94be97b07ce06cac0a6313cf53a82013",
+  "runner": "scripts/buyer-local-notification-save.cjs",
+  "scope": "Buyer Notifications in Expo web with Chromium and disposable GoTrue, PostgreSQL and PostgREST. The fixture uses the tracked account settings policies and grants write access only inside the isolated database.",
+  "cases": [
+    {"id":"buyer-notification-preference-save-retry","result":"PASS","verified":["a rejected write keeps the stored switch value and shows Retry","a competing update after the read blocks the stale write","retry uses the latest stored preferences and applies the intended change once","the concurrent notification, region and privacy values are preserved"]},
+    {"id":"buyer-notification-first-save","result":"PASS","verified":["the first notification change creates a missing settings row","unselected notification defaults and the existing profile currency are preserved"]}
+  ],
+  "baselineReportSha256": "d0b0d0505b469286b28129289022283610658a1e7251c6efb0392ae6c4909f5a",
+  "reportSha256": "9b97a353f1e24b907818001ef8eecf5fbef2942a1e141fec0ccd10c7c06e3daf",
+  "readRetryRegression": {"scenariosPassed":9,"reportSha256":"e91eb8df1a72ea5128258d70494407b07ed8c632cc24d390bc4ccf0f1fdb571d"},
+  "evidenceArchive": "wantiss-agent2-dec14-notification-save.tar.gz",
+  "open": ["Installed mobile save, retry and screen reader behavior"]
+}

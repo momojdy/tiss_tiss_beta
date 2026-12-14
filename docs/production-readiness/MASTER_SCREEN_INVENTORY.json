@@ -3,7 +3,7 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "dad36fca983f0bd295920ef58a543a69b2964fafee577fdda3cecb2fb624ec82",
+    "consumer": "9262e61979f9684c6a31061b11a22f6c95beb143ba03d651d9c756fced68a1ca",
     "admin": "88a2082d21f83a5ff187b1b7c1b1e4ed8b6110bab1eb38b9a1fcf35b4e654ca2"
   },
   "summaries": {
@@ -40,7 +40,7 @@
         "jsx": 44,
         "dispatch": 17,
         "overlay": 16,
-        "control": 426,
+        "control": 427,
         "navigation": 23,
         "gestureOrLifecycle": 3
       },
