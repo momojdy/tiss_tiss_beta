@@ -18,7 +18,13 @@ Use the bundled Inter Regular face (400 weight), compact text hierarchy, 1.25 dp
 - Gift activity demonstrates Reserved → Granted → On its way → Came true; explicit cancel, decline and simulated refund paths. Only delivered, non-self gifts count, once each. Refund reverses recognition. Simulation controls are not evidence of delivery and must not ship as production customer controls.
 - Session memory only; account/market scope resets preview data. No publication, real shares, personal details, network, persistent storage, money, external messages or fulfillment. The profile design is a local preview, not live integration.
 
-## Production architecture contract (future work, not authorized for implementation now)
+## Supabase profile recognition
+
+The recognition migration and profile client implement the two counts. Apply the migration with rollout approval. Each member can share either count independently under **Permissions & Privacy**. Visitors see only opted-in counts, and blocked relationships receive neither count. The account owner can see both totals.
+
+The live fulfillment service must call `wantiss_record_wish_fulfillment` with its service-role credentials after a real wishlist gift changes state. Use one stable gift UUID, immutable giver and recipient IDs, and a strictly increasing event version from the source. Supply a verified delivery timestamp and an opaque fulfillment reference when reporting `delivered`. Report unresolved disputes and terminal disqualifications as newer states. The endpoint ignores identical and older deliveries and rejects conflicting reuse of an event version. Regular shopping orders and preview activity have no ingestion path into this projection. Production wishlist checkout and the fulfillment producer are pending.
+
+## Production architecture for wishlist checkout and fulfillment
 
 Reuse existing authenticated profile, Saved/favorites, collection, checkout, order, fulfillment, address, Wallet/payment, moderation and regional authorization services after auditing their actual contracts. Do not assume a new table or payment system is required.
 

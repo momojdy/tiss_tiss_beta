@@ -165,7 +165,7 @@ test('contact Moments use the member-scoped query, stable paging, and private im
   assert.equal(page.next,null);
 });
 
-test('the contact stats have icon-only wishes and the real Moment strip opens the feed',()=>{
+test('contact stats show a real wish count beside its icon and keep hidden counts blank',()=>{
   const messages = readFileSync(path.join(path.dirname(source),'../mainMessagesScreen.tsx'),'utf8');
   const strip = messages.slice(messages.indexOf('function ContactMomentsPreview('),messages.indexOf('function ContactMomentsFeed('));
   const wishes = messages.slice(messages.indexOf('function ContactWishRecognition('),messages.indexOf('const s=StyleSheet.create'));
@@ -182,10 +182,11 @@ test('the contact stats have icon-only wishes and the real Moment strip opens th
     ${compiled}
     return {ContactMomentsPreview,ContactWishRecognition};
   `)(react);
-  const icons=ContactWishRecognition().children[0];
-  assert.deepEqual(icons.map(icon=>icon.props.accessibilityLabel),['Wishes granted','Wishes came true']);
-  assert.deepEqual(icons.map(icon=>icon.children.map(child=>child.type)),[['Svg'],['Svg']]);
-  assert.match(messages,/testID="contact-profile-stats">[\s\S]*?<ContactWishRecognition\/>\s*<\/View>/);
+  const icons=ContactWishRecognition({counts:{granted:0,received:null}}).children[0];
+  assert.deepEqual(icons.map(icon=>icon.props.accessibilityLabel),['Wishes granted, 0','Wishes came true']);
+  assert.deepEqual(icons.map(icon=>icon.children.filter(Boolean).map(child=>child.type)),[['Svg','Text'],['Svg']]);
+  assert.equal(icons[0].children[1].children[0],'0');
+  assert.match(messages,/testID="contact-profile-stats">[\s\S]*?<ContactWishRecognition counts=\{currentWishCounts\}\/>\s*<\/View>/);
 
   let opened=false;
   const moments=Array.from({length:6},(_,i)=>({id:String(i),image_url:'https://example.invalid/moment-'+i,body:''}));
@@ -242,4 +243,27 @@ test('advanced profile Moment deletion verifies the session and only cleans up i
   deleted = { media_path: 'author/moment.jpg' };
   cleanupError = new Error('Storage unavailable');
   assert.equal(await deleteContactMoment('moment-id', 'author'), false);
+});
+
+test('the profile reads scoped wish totals without treating missing or hidden values as zero', async()=>{
+  const filename=path.join(path.dirname(source),'wishRecognition.ts');
+  const code=ts.transpileModule(readFileSync(filename,'utf8'),{
+    compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},
+  }).outputText;
+  const exports={};
+  let response=success({granted:'5',received:null});
+  new Function('require','exports',code)(()=>({supabase:{
+    rpc(name,params){
+      assert.equal(name,'wantiss_wish_recognition_counts');
+      assert.deepEqual(params,{p_person:peer});
+      return {maybeSingle:async()=>response};
+    },
+  }}),exports);
+  assert.deepEqual(await exports.readWishRecognition(peer),{granted:5,received:null});
+  response=success({granted:0,received:3});
+  assert.deepEqual(await exports.readWishRecognition(peer),{granted:0,received:3});
+  response=success(null);
+  assert.equal(await exports.readWishRecognition(peer),null);
+  response=missing;
+  await assert.rejects(exports.readWishRecognition(peer),error=>error===missing.error);
 });
