@@ -43,12 +43,19 @@ export default function AccountSecurityScreen({ onBack }: Props) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [newEmail, setNewEmail] = useState('');
   const [newPhone, setNewPhone] = useState('');
-  const [phoneCountryIso, setPhoneCountryIso] = useState('HT');
+  const [savedPhoneCountryIso, setSavedPhoneCountryIso] = useState('HT');
+  const [draftPhoneCountryIso, setDraftPhoneCountryIso] = useState<string | null>(null);
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
   const [countrySearch, setCountrySearch] = useState('');
   const [phoneTarget, setPhoneTarget] = useState('');
   const [phoneOtp, setPhoneOtp] = useState('');
   const [phoneOtpRequested, setPhoneOtpRequested] = useState(false);
+  const phoneCountryIso = draftPhoneCountryIso ?? savedPhoneCountryIso;
+  const phoneCountry = COUNTRIES.find(country => country.code === phoneCountryIso);
+  const countryQuery = countrySearch.trim().toLowerCase();
+  const dialQuery = countryQuery.startsWith('+') ? countryQuery : `+${countryQuery}`;
+  const countryOptions = COUNTRIES.filter(country => country.name.toLowerCase().includes(countryQuery)
+    || country.code.toLowerCase() === countryQuery || dialCode(country.code).startsWith(dialQuery));
 
   const loadAccount = useCallback(async () => {
     setLoading(true);
@@ -66,7 +73,7 @@ export default function AccountSecurityScreen({ onBack }: Props) {
       const storedPhone = profile?.phone_number ?? user.phone ?? user.user_metadata?.phone_number ?? '';
       const detectedCountry = Object.keys(DIAL_CODES).filter(candidate => Boolean(DIAL_CODES[candidate]) && storedPhone.startsWith(DIAL_CODES[candidate])).sort((left, right) => DIAL_CODES[right].length - DIAL_CODES[left].length)[0] ?? 'HT';
       setPhone(storedPhone);
-      setPhoneCountryIso(String(user.user_metadata?.phone_country_iso ?? detectedCountry));
+      setSavedPhoneCountryIso(String(user.user_metadata?.phone_country_iso ?? detectedCountry));
       setEmailVerified(Boolean(user.email_confirmed_at));
       setPhoneVerified(Boolean(user.phone_confirmed_at));
       setIdentities((user.identities ?? []).filter(identity => Boolean(identity.provider)));
@@ -79,6 +86,11 @@ export default function AccountSecurityScreen({ onBack }: Props) {
 
   useEffect(() => { void loadAccount(); }, [loadAccount]);
 
+  const closeCountryPicker = () => {
+    setCountryPickerOpen(false);
+    setCountrySearch('');
+  };
+
   const closeModal = (force = false) => {
     if (saving && !force) return;
     setAction(null);
@@ -87,8 +99,8 @@ export default function AccountSecurityScreen({ onBack }: Props) {
     setNewEmail('');
     setNewPhone('');
     setPhoneTarget('');
-    setCountryPickerOpen(false);
-    setCountrySearch('');
+    setDraftPhoneCountryIso(null);
+    closeCountryPicker();
     setPhoneOtp('');
     setPhoneOtpRequested(false);
   };
@@ -329,7 +341,12 @@ export default function AccountSecurityScreen({ onBack }: Props) {
 
               {action === 'phone' && <>
                 <Text style={styles.helper}>Current phone: {phone || 'Not set'}{phoneVerified ? ' · verified' : ' · not verified'}. Choose your country and enter your number.</Text>
-                <View style={styles.phoneRow}><Pressable disabled={phoneOtpRequested} onPress={() => setCountryPickerOpen(true)} style={styles.countryCodeButton}><Text style={styles.countryCodeText}>{COUNTRIES.find(c => c.code === phoneCountryIso)?.flag ?? '🌐'} {dialCode(phoneCountryIso)} ▾</Text></Pressable><TextInput value={newPhone} onChangeText={setNewPhone} placeholder="Phone number" placeholderTextColor="#A6A1AB" keyboardType="phone-pad" style={[styles.input, styles.phoneInput]} editable={!phoneOtpRequested} /></View>
+                <View style={styles.phoneRow}>
+                  <Pressable testID="main-security-phone-country" accessibilityRole="button" accessibilityLabel={`Phone country code, ${phoneCountry?.name ?? phoneCountryIso} ${dialCode(phoneCountryIso)}`.trim()} disabled={phoneOtpRequested} onPress={() => setCountryPickerOpen(true)} style={styles.countryCodeButton}>
+                    <Text style={styles.countryCodeText}>{phoneCountry?.flag ?? '🌐'} {dialCode(phoneCountryIso)} ▾</Text>
+                  </Pressable>
+                  <TextInput value={newPhone} onChangeText={setNewPhone} placeholder="Phone number" placeholderTextColor="#A6A1AB" keyboardType="phone-pad" style={[styles.input, styles.phoneInput]} editable={!phoneOtpRequested} />
+                </View>
                 {phoneOtpRequested && <TextInput value={phoneOtp} onChangeText={setPhoneOtp} placeholder="6-digit SMS code" placeholderTextColor="#A6A1AB" keyboardType="number-pad" maxLength={6} style={styles.input} />}
                 <Pressable disabled={saving} onPress={phoneOtpRequested ? verifyPhoneChange : requestPhoneChange} style={[styles.primaryButton, saving && styles.disabledButton]}><Text style={styles.primaryButtonText}>{saving ? 'Please wait…' : phoneOtpRequested ? 'Verify phone number' : 'Send verification code'}</Text></Pressable>
               </>}
@@ -365,7 +382,28 @@ export default function AccountSecurityScreen({ onBack }: Props) {
           </KeyboardAvoidingView>
         </View>
       </Modal>
-      <Modal visible={countryPickerOpen} transparent animationType="slide" onRequestClose={() => setCountryPickerOpen(false)}><View style={styles.modalBackdrop}><Pressable style={StyleSheet.absoluteFill} onPress={() => setCountryPickerOpen(false)} /><View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 18), maxHeight: '72%' }]}><View style={styles.sheetHandle} /><View style={styles.sheetHeader}><Text style={styles.sheetTitle}>Choose country code</Text><Pressable onPress={() => setCountryPickerOpen(false)}><Ionicons name="close" size={22} color={MUTED} /></Pressable></View><TextInput value={countrySearch} onChangeText={setCountrySearch} placeholder="Search country" placeholderTextColor="#A6A1AB" style={styles.input} /><ScrollView keyboardShouldPersistTaps="handled">{COUNTRIES.filter(c => c.name.toLowerCase().includes(countrySearch.trim().toLowerCase())).map(c => <Pressable key={c.code} onPress={() => { setPhoneCountryIso(c.code); setCountryPickerOpen(false); setCountrySearch(''); }} style={styles.countryOption}><Text style={styles.countryOptionName}>{c.flag}  {c.name}</Text><Text style={styles.countryOptionCode}>{dialCode(c.code)}</Text></Pressable>)}</ScrollView></View></View></Modal>
+      <Modal visible={countryPickerOpen} transparent animationType="slide" onRequestClose={closeCountryPicker}>
+        <View style={styles.modalBackdrop}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={closeCountryPicker} />
+          <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 18), maxHeight: '72%' }]}>
+            <View style={styles.sheetHandle} />
+            <View style={styles.sheetHeader}>
+              <Text style={styles.sheetTitle}>Choose country code</Text>
+              <Pressable testID="main-security-phone-country-close" accessibilityRole="button" accessibilityLabel="Close phone country picker" onPress={closeCountryPicker}><Ionicons name="close" size={22} color={MUTED} /></Pressable>
+            </View>
+            <TextInput testID="main-security-phone-country-search" accessibilityLabel="Search country name or calling code" value={countrySearch} onChangeText={setCountrySearch} placeholder="Search country" placeholderTextColor="#A6A1AB" style={styles.input} />
+            <ScrollView keyboardShouldPersistTaps="handled">
+              {countryOptions.length === 0 ? <Text accessibilityLiveRegion="polite" style={styles.helper}>No countries found.</Text> : null}
+              {countryOptions.map(country => (
+                <Pressable key={country.code} accessibilityRole="button" accessibilityLabel={`${country.name} ${dialCode(country.code)}`.trim()} onPress={() => { setDraftPhoneCountryIso(country.code); closeCountryPicker(); }} style={styles.countryOption}>
+                  <Text style={styles.countryOptionName}>{country.flag}  {country.name}</Text>
+                  <Text style={styles.countryOptionCode}>{dialCode(country.code)}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }

@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "consumerSourceBase": "bf0e5690d7708fffdd32a15b25169861e27fb595",
+  "adminBase": "ad346305db8395fcb219e279d003d597a19b2d8b",
+  "testedConsumerSourceBlob": "f6804c24138f429f05c99018d322108820b7fa0f",
+  "runner": "scripts/buyer-local-phone-country.cjs",
+  "scope": "Buyer Phone Number and its country sheet in Expo web, with isolated Chromium, local GoTrue, PostgREST and PostgreSQL.",
+  "cases": [
+    {"id":"buyer-phone-country-picker","result":"PASS","verified":["name, ISO code and a trimmed +63 query find matching countries","an unmatched query displays the empty state","Escape and Close clear the search and preserve the open phone draft","selecting a different code keeps the typed digits","closing the phone form clears unsaved digits and restores the stored country on reopening","Back reloads Settings and the contact data remains identical with zero SMS or contact update requests"]}
+  ],
+  "baselineReportSha256": "316d11aefba7c493470a379025e9a7245d4dec07d7505799282e7ade7a7c6131",
+  "reportSha256": "500912cfd482f1da28591f964327ea7fabda059801582c23a3b041f159eed413",
+  "evidenceArchive": "wantiss-agent2-dec14-buyer-phone-country.tar.gz",
+  "open": ["Installed mobile sheet and screen reader behavior", "SMS delivery and phone confirmation"]
+}
