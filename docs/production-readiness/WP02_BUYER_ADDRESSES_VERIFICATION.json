@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "consumerBase": "0f94b7d3151faa394e4eb159c19c0fb5b9059e05",
+  "adminBase": "16f5e5520412b88274cb3f2e345b2fc7be572da0",
+  "testedConsumerSourceBlob": "96ecd483438d9ef0c8f1b861e150825f35b5f2b7",
+  "runner": "scripts/buyer-local-addresses.cjs",
+  "scope": "Buyer Addresses in Expo web and Chromium using disposable GoTrue, PostgreSQL and PostgREST with tracked address policies, default and deletion RPCs, and Goodies contact schema.",
+  "surfaceIds": [
+    "WTX-SURFACE-BUYER-ADDRESSES",
+    "WTX-SURFACE-BUYER-ADDRESS-FORM"
+  ],
+  "controlCandidateIds": [
+    "WTX-GENERAL-C-c879ad310399",
+    "WTX-GENERAL-C-4ea160191164",
+    "WTX-GENERAL-C-227405e18d53"
+  ],
+  "baseline": {
+    "classification": "FAIL",
+    "detail": "Submitting required fields empty showed no visible feedback in Chromium.",
+    "reportSha256": "5fc7ec3252781ed6865bad327382240bbfc21d81e68f4d7a906e9246c53bbfdf"
+  },
+  "verified": {
+    "scenariosPassed": 11,
+    "reportSha256": "0cd83d572e560c606f40c9e011c52a700659c5b47bb950d0b65e9e17bac5f9b5",
+    "cases": [
+      {
+        "name": "buyer-address-first-default",
+        "emptyIsolated": true,
+        "discardedDraft": true,
+        "defaultFailureShown": true,
+        "retryReusedAddress": true,
+        "ownedDefault": true,
+        "foreignExcluded": true
+      },
+      {
+        "name": "buyer-address-validation-and-return",
+        "invalidWriteCount": 0,
+        "keyboardReturnToSettings": true
+      },
+      {
+        "name": "buyer-address-delete-and-promote",
+        "cancelPreservedBoth": true,
+        "nextDefaultPromoted": true,
+        "foreignDeleteDenied": true
+      }
+    ]
+  },
+  "screenshotSha256": {
+    "buyer-addresses-next-default.png": "4330700100aed530b2bff42a662a91408e69ba9e5f279acdb695d3fb91fe1c83",
+    "buyer-addresses-validation.png": "7fd15b5b0974d99db24cb0b7ca2a8d48b9477515de7e895def27c198d78672a0"
+  },
+  "checks": [
+    "Expo web export",
+    "TypeScript",
+    "configured lint",
+    "10 manual appearance tests",
+    "paired static census"
+  ],
+  "evidenceArchive": "wantiss-agent2-dec14-buyer-addresses.tar.gz",
+  "open": [
+    "Installed native address editing and permission prompts",
+    "Location and reverse geocoding",
+    "Address selection at checkout is covered separately"
+  ]
+}

@@ -24,6 +24,8 @@ Buyer Region reports a rejected write and keeps its stored selection. The verifi
 
 Buyer currency preferences now use the single owner-scoped routine recorded in the migration register. The local check confirmed both values remain aligned after concurrent saves and that a failed second write rolls back the first. Buyer About shares the existing Settings Detail destination. [Currency and About evidence](WP02_BUYER_CURRENCY_ATOMIC_VERIFICATION.json)
 
+Buyer Addresses and its editor have separate stable IDs. The isolated test reuses the tracked owner policies and serialized default and deletion routines. It verified recovery after a denied default assignment and confirmed default promotion on deletion. [Address evidence](WP02_BUYER_ADDRESSES_VERIFICATION.json)
+
 ## 2026-12-12 · Paired intake and Consumer integration
 
 The refreshed main pair is Consumer `1dba10bc` and Admin `06849d0`. WP-02 remains active. The canonical route map covers Following, Wishlist, profiles, membership, vouchers, purchase panels and manual appearance. The Business Space Profile switch stays on its existing sheet. Following browser evidence is mapped to the feed and comments only. Agent 5 retains remaining Admin and merchant work. Agent 2 integrates the paired evidence after review. [Canonical and runtime routes](RUNTIME_RECONCILIATION.json) · [Specialist reservations](AGENT_WORK_REGISTER.md)
