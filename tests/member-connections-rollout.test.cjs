@@ -110,6 +110,9 @@ test('a Following row opens the existing profile from the identity and has indep
 
   const journey = readFileSync(path.join(path.dirname(source), 'MeProfilePreviewEntry.tsx'),'utf8');
   assert.match(journey,/case 'connectionPerson':[^\n]*<MessagesScreen [^\n]*connectionProfileId=\{r\.personId\}/);
-  assert.match(journey,/case 'connectionMoments':[^\n]*<FlyzMomentsScreen [^\n]*profileUserId=\{r\.personId\}/);
-  assert.doesNotMatch(journey,/connectionFeed/);
+  assert.doesNotMatch(journey,/connectionFeed|connectionMoments|FlyzMomentsScreen/);
+
+  const messages = readFileSync(path.join(path.dirname(source), '../mainMessagesScreen.tsx'),'utf8');
+  assert.match(messages,/wantiss_get_person_moments/);
+  assert.doesNotMatch(messages,/member-profile-flyz-moments|onOpenMemberMoments/);
 });

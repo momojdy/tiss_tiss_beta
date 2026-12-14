@@ -573,7 +573,6 @@ const rows: readonly (readonly [string,string,string,string,string])[] = [
   ["Accept friend request", "Accepter la demande d’ami", "Aksepte demann zanmi an", "Aceptar solicitud de amistad", "接受好友申请"],
   ["Friend request received", "Demande d’ami reçue", "Ou resevwa yon demann zanmi", "Solicitud de amistad recibida", "收到好友申请"],
   ["Opens this person’s profile", "Ouvre le profil de cette personne", "Ouvri pwofil moun sa a", "Abre el perfil de esta persona", "打开此人的个人主页"],
-  ["Flyz Moments", "Moments Flyz", "Moman Flyz", "Momentos de Flyz", "Flyz 动态"],
   ["Add friend", "Ajouter un ami", "Ajoute yon zanmi", "Agregar amigo", "添加好友"],
   ["Decline", "Refuser", "Refize", "Rechazar", "拒绝"],
   ["Follow", "S’abonner", "Swiv", "Seguir", "关注"],

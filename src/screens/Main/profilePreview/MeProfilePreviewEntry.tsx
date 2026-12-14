@@ -11,7 +11,6 @@ import {PrivatePage,SocialPage} from './ProfilePages';
 import {useMemberAccount} from './useMemberAccount';
 import ConnectionsScreen from './MemberConnectionsScreen';
 import MessagesScreen from '../mainMessagesScreen';
-import FlyzMomentsScreen from '../../Flyz/FlyzMomentsScreen';
 import {MemberProfileEditor,MemberProfileField} from './MemberProfileEditor';
 import AccountSecurityScreen from '../mainAccountSecurityScreen';
 import {MemberPhotoSheet} from './MemberPhotoSheet';
@@ -71,9 +70,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
   onOpenPerson={(personId,person)=>go({id:'connection-person-'+personId,page:'connectionPerson',personId,person})}
   onOpenNotifications={()=>go({id:'connection-notices',page:'connectionNotices'})}/>;
  case 'connectionPerson':return r.personId?<MessagesScreen onBack={back} connectionProfileId={r.personId} connectionProfileSeed={r.person}
-  registerConnectionBack={registerConnectionBack}
-  onOpenMemberMoments={(personId,personName)=>go({id:'connection-moments-'+personId,page:'connectionMoments',personId,personName})}/>:null;
- case 'connectionMoments':return r.personId?<FlyzMomentsScreen onBack={back} profileUserId={r.personId} profileName={r.personName}/>:null;
+  registerConnectionBack={registerConnectionBack}/>:null;
  case 'record':return <RecordPage route={r} c={c} values={values} save={(key,value)=>setValues(p=>({...p,[key]:value}))} back={back}/>;
  case 'detail':{const post=posts.find(p=>p.id===r.post);return <View style={{flex:1,backgroundColor:c.surface}}><Header title="Work" c={c} back={back}/>{post?<ScrollView><Image source={photos[post.photo]} style={{width:'100%',aspectRatio:1}}/><Text style={{fontSize:16,color:c.ink,padding:14}}>{post.title}</Text><View style={{flexDirection:'row',gap:10,padding:14}}>{(['liked','saved','reacted'] as const).map(key=><Pill key={key} c={c} label={key==='liked'?'Like':key==='saved'?'Collect':'React'} selected={post[key]} onPress={()=>setPosts(p=>p.map(x=>x.id===post.id?{...x,[key]:!x[key]}:x))}/>)}</View></ScrollView>:<Empty c={c}/>}</View>;}
  case 'bodyAvatar':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="My avatar" c={c} back={back}/><ScrollView contentContainerStyle={{padding:14,paddingBottom:insets.bottom+20}}><BodyAvatarEditor c={c} initial={avatar} onSave={value=>{saveAvatar(value);back();}}/></ScrollView></View>;
