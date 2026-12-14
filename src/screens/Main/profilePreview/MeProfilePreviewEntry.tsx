@@ -9,7 +9,9 @@ import {PreviewBackProvider} from '../home/discovery/PreviewNavigationContext';
 import {BodyAvatarEditor,useProfilePreview} from './ProfilePreviewContext';
 import {PrivatePage,SocialPage} from './ProfilePages';
 import {useMemberAccount} from './useMemberAccount';
-import ConnectionsScreen, {ConnectionProfile} from './MemberConnectionsScreen';
+import ConnectionsScreen from './MemberConnectionsScreen';
+import MessagesScreen from '../mainMessagesScreen';
+import FlyzMomentsScreen from '../../Flyz/FlyzMomentsScreen';
 import {MemberProfileEditor,MemberProfileField} from './MemberProfileEditor';
 import AccountSecurityScreen from '../mainAccountSecurityScreen';
 import {MemberPhotoSheet} from './MemberPhotoSheet';
@@ -39,9 +41,11 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const registerMembershipBack=React.useCallback((handler:()=>boolean)=>{membershipBack.current=handler;return()=>{if(membershipBack.current===handler)membershipBack.current=null;};},[]);
  const giftBack=useRef<(()=>boolean)|null>(null);
  const registerGiftBack=React.useCallback((handler:()=>boolean)=>{giftBack.current=handler;return()=>{if(giftBack.current===handler)giftBack.current=null;};},[]);
+ const connectionBack=useRef<(()=>boolean)|null>(null);
+ const registerConnectionBack=React.useCallback((handler:()=>boolean)=>{connectionBack.current=handler;return()=>{if(connectionBack.current===handler)connectionBack.current=null;};},[]);
  const current=stack[stack.length-1];
  const go=(route:Route)=>{if(route.page==='record'&&route.record==='wardrobe'){setSheet('wardrobe');return;}setStack(prev=>pushRoute(prev,route));};
- const back=()=>{if(current.page==='editField'&&editLock.current)return;if(menu){setMenu(null);return;}if(sheet){if(sheet!=='photo'||!photoLock.current)setSheet(null);return;}if(current.id==='wish-recognition'&&giftBack.current?.())return;if(current.id==='membership'&&membershipBack.current?.())return;if(stack.length===1){onClose();return;}if(current.page==='media')setMedia([]);setStack(prev=>popRoute(prev));};
+ const back=()=>{if(current.page==='editField'&&editLock.current)return;if(menu){setMenu(null);return;}if(sheet){if(sheet!=='photo'||!photoLock.current)setSheet(null);return;}if(current.id==='wish-recognition'&&giftBack.current?.())return;if(current.id==='membership'&&membershipBack.current?.())return;if(current.page==='connectionPerson'&&connectionBack.current?.())return;if(stack.length===1){onClose();return;}if(current.page==='media')setMedia([]);setStack(prev=>popRoute(prev));};
  const publish=(caption:string,priv:boolean)=>{if(!media.length)return;const photo=MEDIA.find(m=>m.id===media[0])?.photo??0;setPosts(p=>[{id:'work-'+(++nextId.current),photo,title:caption.trim()||'My new work',private:priv,liked:false,saved:false,reacted:false},...p]);setMedia([]);setTab('Works');setPrivateOnly(false);setStack(p=>p.filter(r=>r.page!=='media'&&r.page!=='compose'&&r.page!=='creator'));};
  const identity=memberUserId?{
   ...(account?.identity??IDENTITY),
@@ -62,13 +66,14 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
   openQr={memberUserId&&memberQrNavigation?()=>go({id:'qr',page:'utility'}):undefined}/>;
  case 'editField':return r.field&&account?.identity?<MemberProfileField c={c} dark={dark} field={r.field} initialValue={account.identity[r.field]} lock={editLock} save={saveIdentityField} back={back}/>:null;
  case 'connections':
- case 'connectionNotices':
- case 'connectionFeed':return <ConnectionsScreen c={c} initialTab={r.connection??'following'} active={r===current} onBack={back}
-  mode={r.page==='connectionNotices'?'notices':r.page==='connectionFeed'?'feed':'people'}
+ case 'connectionNotices':return <ConnectionsScreen c={c} initialTab={r.connection??'following'} active={r===current} onBack={back}
+  mode={r.page==='connectionNotices'?'notices':'people'}
   onOpenPerson={(personId,person)=>go({id:'connection-person-'+personId,page:'connectionPerson',personId,person})}
-  onOpenNotifications={()=>go({id:'connection-notices',page:'connectionNotices'})}
-  onOpenFeed={()=>go({id:'connection-feed',page:'connectionFeed'})}/>;
- case 'connectionPerson':return r.personId?<ConnectionProfile c={c} personId={r.personId} initialPerson={r.person} onBack={back}/>:null;
+  onOpenNotifications={()=>go({id:'connection-notices',page:'connectionNotices'})}/>;
+ case 'connectionPerson':return r.personId?<MessagesScreen onBack={back} connectionProfileId={r.personId} connectionProfileSeed={r.person}
+  registerConnectionBack={registerConnectionBack}
+  onOpenMemberMoments={(personId,personName)=>go({id:'connection-moments-'+personId,page:'connectionMoments',personId,personName})}/>:null;
+ case 'connectionMoments':return r.personId?<FlyzMomentsScreen onBack={back} profileUserId={r.personId} profileName={r.personName}/>:null;
  case 'record':return <RecordPage route={r} c={c} values={values} save={(key,value)=>setValues(p=>({...p,[key]:value}))} back={back}/>;
  case 'detail':{const post=posts.find(p=>p.id===r.post);return <View style={{flex:1,backgroundColor:c.surface}}><Header title="Work" c={c} back={back}/>{post?<ScrollView><Image source={photos[post.photo]} style={{width:'100%',aspectRatio:1}}/><Text style={{fontSize:16,color:c.ink,padding:14}}>{post.title}</Text><View style={{flexDirection:'row',gap:10,padding:14}}>{(['liked','saved','reacted'] as const).map(key=><Pill key={key} c={c} label={key==='liked'?'Like':key==='saved'?'Collect':'React'} selected={post[key]} onPress={()=>setPosts(p=>p.map(x=>x.id===post.id?{...x,[key]:!x[key]}:x))}/>)}</View></ScrollView>:<Empty c={c}/>}</View>;}
  case 'bodyAvatar':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="My avatar" c={c} back={back}/><ScrollView contentContainerStyle={{padding:14,paddingBottom:insets.bottom+20}}><BodyAvatarEditor c={c} initial={avatar} onSave={value=>{saveAvatar(value);back();}}/></ScrollView></View>;

@@ -70,3 +70,46 @@ test('only a missing RPC uses the current backend, while other errors stay visib
   });
   await assert.rejects(api.readConnections('followers'), error=>error===unavailable);
 });
+
+test('a Following row opens the existing profile from the identity and has independent actions on the right', async () => {
+  const code = ts.transpileModule(readFileSync(path.join(path.dirname(source), 'MemberConnectionsScreen.tsx'), 'utf8'), {
+    compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React,esModuleInterop:true},
+  }).outputText;
+  const person = {id:peer,name:'Tess',avatar_url:'https://example.invalid/tess.png',friendship:'none',following:true};
+  const state = ['following', [{kind:'person',item:person}]];
+  const react = {
+    createElement:(type, props, ...children) => ({type,props:props ?? {},children}),
+    useCallback:fn=>fn, useEffect:()=>{}, useRef:current=>({current}), useState:initial=>[state.length ? state.shift() : initial,()=>{}],
+  };
+  const actions = [];
+  const imports = {
+    react,
+    'react-native':{FlatList:'FlatList',Pressable:'Pressable',Text:'Text',View:'View',StyleSheet:{create:styles=>styles,hairlineWidth:1}},
+    'react-native-safe-area-context':{useSafeAreaInsets:()=>({bottom:0})},
+    '../../../lib/wantissLanguage':{useWantissLanguage:()=>({locale:'en',t:text=>text})},
+    './connections':{connectionTabs:['followers','following','friends'],changeConnection:async(id,action)=>actions.push([id,action]),readConnections:async()=>({people:[],counts:null})},
+    './profilePrimitives':{Avatar:'Avatar',Empty:'Empty',Glyph:'Glyph',Header:'Header'},
+  };
+  const exports = {};
+  new Function('require','exports',code)(name=>imports[name],exports);
+  const children = exports.default({c:{},initialTab:'following',active:true,onOpenPerson:(...args)=>actions.push(args)}).children;
+  assert.equal(children.filter(child=>child && child.type === 'Pressable').length,0);
+  const list = children.find(child=>child?.type === 'FlatList');
+  assert.equal(list.props.testID,'member-connections-following');
+  const row = list.props.renderItem({item:list.props.data[0]});
+  const {children: [identity, addFriend, follow],props} = row.type(row.props);
+  assert.equal(props.style[0].flexDirection,'row');
+  assert.equal(identity.children[0].props.uri,person.avatar_url);
+  assert.equal(identity.props.accessibilityLabel,person.name);
+  assert.equal(identity.children[1].children[0].children[0],person.name);
+  assert.equal(addFriend.props.accessibilityLabel,'Add friend');
+  assert.equal(follow.props.accessibilityLabel,'Unfollow');
+  identity.props.onPress();
+  follow.props.onPress();
+  assert.deepEqual(actions,[[peer,person],[peer,'unfollow']]);
+
+  const journey = readFileSync(path.join(path.dirname(source), 'MeProfilePreviewEntry.tsx'),'utf8');
+  assert.match(journey,/case 'connectionPerson':[^\n]*<MessagesScreen [^\n]*connectionProfileId=\{r\.personId\}/);
+  assert.match(journey,/case 'connectionMoments':[^\n]*<FlyzMomentsScreen [^\n]*profileUserId=\{r\.personId\}/);
+  assert.doesNotMatch(journey,/connectionFeed/);
+});

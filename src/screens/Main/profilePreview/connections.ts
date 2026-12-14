@@ -25,16 +25,6 @@ export type ConnectionNotice = {
   read: boolean;
   created_at: string;
 };
-export type ConnectionMoment = {
-  id: string;
-  author_id: string;
-  author_name: string | null;
-  body: string | null;
-  imageUrl?: string | null;
-  media_path: string | null;
-  created_at: string;
-};
-
 export const connectionPageSize = 40;
 export const connectionNotificationFilter =
   'and(feature_name.eq.messages,notification_type.in.(friend_request,friend_accepted)),and(feature_name.eq.connections,notification_type.eq.connection_follow)';
@@ -69,7 +59,7 @@ export async function readConnections(kind: ConnectionTab | 'person', offset = 0
     const {data: contacts, error: contactError} = await supabase.rpc('wantiss_message_contact_profiles');
     if (contactError) throw contactError;
     const contact = (contacts ?? []).find((row: {id:string}) => row.id === person);
-    return {people: contact ? [legacyPerson(contact.id, contact.full_name, contact.avatar_url)] : [], counts: null, hasMore: false};
+    return {people: contact ? [{...legacyPerson(contact.id, contact.full_name, contact.avatar_url), wantiss_number: contact.wantiss_number}] : [], counts: null, hasMore: false};
   }
 
   const viewer = await currentConnectionViewer();
@@ -171,17 +161,6 @@ export async function markConnectionNotification(id: string) {
     .update({read: true, updated_at: new Date().toISOString()})
     .eq('id', id).eq('user_id', auth.user.id).is('vendor_id', null).or(connectionNotificationFilter);
   if (error) throw error;
-}
-
-export async function readFollowingMoments(offset: number) {
-  const {data, error} = await supabase.rpc('wantiss_connections_feed', {p_offset: offset});
-  if (error && missingFunction(error)) throw new ConnectionsBackendPending();
-  if (error) throw error;
-  return Promise.all(((data ?? []) as ConnectionMoment[]).map(async row => {
-    if (!row.media_path) return row;
-    const {data: image} = await supabase.storage.from('wantiss-moments').createSignedUrl(row.media_path, 120);
-    return {...row, imageUrl: image?.signedUrl};
-  }));
 }
 
 function friendshipState(relationships: {status:string; requester_id:string}[], viewer: string): ConnectionPerson['friendship'] {

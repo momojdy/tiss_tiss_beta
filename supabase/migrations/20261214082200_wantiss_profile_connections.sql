@@ -161,26 +161,6 @@ $$;
 revoke all on function public.wantiss_connections(text, uuid, integer) from public, anon;
 grant execute on function public.wantiss_connections(text, uuid, integer) to authenticated;
 
--- Following controls feed delivery. The existing Moments read also enforces
--- public/friends-only visibility and each participant's hide settings.
-create function public.wantiss_connections_feed(p_offset integer default 0)
-returns table (id uuid, author_id uuid, author_name text, body text, media_path text, created_at timestamptz)
-language sql stable security definer set search_path = '' as $$
-  select m.id, f.followed_id, coalesce(nullif(btrim(p.profile_nickname), ''), nullif(btrim(p.full_name), '')),
-    m.body, m.media_path, m.created_at
-  from public.wantiss_follows f
-  join public.profiles p on p.id = f.followed_id
-  cross join lateral public.wantiss_get_person_moments(f.followed_id) m
-  where f.follower_id = auth.uid()
-    and not exists (select 1 from public.user_friendships b where b.status = 'blocked'
-      and ((b.requester_id = f.follower_id and b.recipient_id = f.followed_id)
-        or (b.recipient_id = f.follower_id and b.requester_id = f.followed_id)))
-  order by m.created_at desc, m.id
-  limit 40 offset greatest(coalesce(p_offset, 0), 0);
-$$;
-revoke all on function public.wantiss_connections_feed(integer) from public, anon;
-grant execute on function public.wantiss_connections_feed(integer) to authenticated;
-
 create function public.wantiss_connection_notifications(p_offset integer default 0, p_include_items boolean default true)
 returns jsonb
 language sql stable security definer set search_path = '' as $$
