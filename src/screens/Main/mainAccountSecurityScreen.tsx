@@ -6,6 +6,8 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { supabase } from '../../lib/supabase';
 import { COUNTRIES } from '../../data/countries';
+import { MAIN_DARK, useMainStyles } from '../../shared/appearance/mainStyles';
+import { useMainAppearance } from '../../shared/appearance/useAppearance';
 
 const StatusBarCompat: any = StatusBar;
 
@@ -30,6 +32,12 @@ const SECTIONS = [
 
 export default function AccountSecurityScreen({ onBack }: Props) {
   const insets = useSafeAreaInsets();
+  const { dark } = useMainAppearance();
+  const styles = useMainStyles(lightStyles);
+  const ink = dark ? MAIN_DARK.ink : INK;
+  const muted = dark ? MAIN_DARK.muted : MUTED;
+  const chevron = dark ? MAIN_DARK.muted : '#B8B4BD';
+  const placeholder = dark ? MAIN_DARK.muted : '#A6A1AB';
   const [action, setAction] = useState<Action>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -286,10 +294,10 @@ export default function AccountSecurityScreen({ onBack }: Props) {
 
   return (
     <View style={styles.page}>
-      <StatusBarCompat barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBarCompat barStyle={dark ? 'light-content' : 'dark-content'} backgroundColor={dark ? MAIN_DARK.surface : '#FFFFFF'} />
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <Pressable onPress={onBack} hitSlop={10} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Back to Settings">
-          <Ionicons name="chevron-back" size={24} color={INK} />
+          <Ionicons name="chevron-back" size={24} color={ink} />
         </Pressable>
         <Text style={styles.title}>Account & Security</Text>
         <View style={styles.headerBalance} />
@@ -306,7 +314,7 @@ export default function AccountSecurityScreen({ onBack }: Props) {
                     <Text style={styles.rowLabel}>{row.label}</Text>
                     {row.label !== 'Deactivate or Delete Account' && <Text style={styles.rowValue} numberOfLines={1}>{rowValue(row.label)}</Text>}
                   </View>
-                  <Ionicons name="chevron-forward" size={16} color="#B8B4BD" />
+                  <Ionicons name="chevron-forward" size={16} color={chevron} />
                 </Pressable>
               ))}
             </View>
@@ -323,19 +331,19 @@ export default function AccountSecurityScreen({ onBack }: Props) {
               <View style={styles.sheetHandle} />
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>{action === 'password' ? 'Change password' : action === 'email' ? 'Email address' : action === 'phone' ? 'Phone number' : action === 'verification' ? 'Account verification' : action === 'devices' ? 'Login devices' : action === 'linked' ? 'Linked accounts' : action === 'delete' ? 'Account deletion' : 'Account details'}</Text>
-                <Pressable onPress={() => closeModal()} hitSlop={10} disabled={saving} accessibilityRole="button" accessibilityLabel="Close account security sheet"><Ionicons name="close" size={22} color={MUTED} /></Pressable>
+                <Pressable onPress={() => closeModal()} hitSlop={10} disabled={saving} accessibilityRole="button" accessibilityLabel="Close account security sheet"><Ionicons name="close" size={22} color={muted} /></Pressable>
               </View>
 
               {action === 'password' && <>
                 <Text style={styles.helper}>Use at least 8 characters. A strong, unique password helps protect your account.</Text>
-                <TextInput value={newPassword} onChangeText={setNewPassword} placeholder="New password" placeholderTextColor="#A6A1AB" secureTextEntry autoCapitalize="none" style={styles.input} />
-                <TextInput value={confirmPassword} onChangeText={setConfirmPassword} placeholder="Confirm new password" placeholderTextColor="#A6A1AB" secureTextEntry autoCapitalize="none" style={styles.input} />
+                <TextInput value={newPassword} onChangeText={setNewPassword} placeholder="New password" placeholderTextColor={placeholder} secureTextEntry autoCapitalize="none" style={styles.input} />
+                <TextInput value={confirmPassword} onChangeText={setConfirmPassword} placeholder="Confirm new password" placeholderTextColor={placeholder} secureTextEntry autoCapitalize="none" style={styles.input} />
                 <Pressable disabled={saving} onPress={savePassword} style={[styles.primaryButton, saving && styles.disabledButton]}><Text style={styles.primaryButtonText}>{saving ? 'Updating…' : 'Update password'}</Text></Pressable>
               </>}
 
               {action === 'email' && <>
                 <Text style={styles.helper}>Current email: {email || 'Not set'}{emailVerified ? ' · verified' : ' · not verified'}</Text>
-                <TextInput value={newEmail} onChangeText={setNewEmail} placeholder="New email address" placeholderTextColor="#A6A1AB" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={styles.input} />
+                <TextInput value={newEmail} onChangeText={setNewEmail} placeholder="New email address" placeholderTextColor={placeholder} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} style={styles.input} />
                 <Pressable disabled={saving} onPress={saveEmail} style={[styles.primaryButton, saving && styles.disabledButton]}><Text style={styles.primaryButtonText}>{saving ? 'Sending…' : 'Send confirmation link'}</Text></Pressable>
               </>}
 
@@ -345,14 +353,14 @@ export default function AccountSecurityScreen({ onBack }: Props) {
                   <Pressable testID="main-security-phone-country" accessibilityRole="button" accessibilityLabel={`Phone country code, ${phoneCountry?.name ?? phoneCountryIso} ${dialCode(phoneCountryIso)}`.trim()} disabled={phoneOtpRequested} onPress={() => setCountryPickerOpen(true)} style={styles.countryCodeButton}>
                     <Text style={styles.countryCodeText}>{phoneCountry?.flag ?? '🌐'} {dialCode(phoneCountryIso)} ▾</Text>
                   </Pressable>
-                  <TextInput value={newPhone} onChangeText={setNewPhone} placeholder="Phone number" placeholderTextColor="#A6A1AB" keyboardType="phone-pad" style={[styles.input, styles.phoneInput]} editable={!phoneOtpRequested} />
+                  <TextInput value={newPhone} onChangeText={setNewPhone} placeholder="Phone number" placeholderTextColor={placeholder} keyboardType="phone-pad" style={[styles.input, styles.phoneInput]} editable={!phoneOtpRequested} />
                 </View>
-                {phoneOtpRequested && <TextInput value={phoneOtp} onChangeText={setPhoneOtp} placeholder="6-digit SMS code" placeholderTextColor="#A6A1AB" keyboardType="number-pad" maxLength={6} style={styles.input} />}
+                {phoneOtpRequested && <TextInput value={phoneOtp} onChangeText={setPhoneOtp} placeholder="6-digit SMS code" placeholderTextColor={placeholder} keyboardType="number-pad" maxLength={6} style={styles.input} />}
                 <Pressable disabled={saving} onPress={phoneOtpRequested ? verifyPhoneChange : requestPhoneChange} style={[styles.primaryButton, saving && styles.disabledButton]}><Text style={styles.primaryButtonText}>{saving ? 'Please wait…' : phoneOtpRequested ? 'Verify phone number' : 'Send verification code'}</Text></Pressable>
               </>}
 
               {action === 'verification' && <>
-                <View style={styles.verificationInfo}><View style={styles.verificationRow}><Text style={styles.verificationLabel}>Email address</Text><Text style={styles.verificationValue}>{email || 'Not set'}</Text><Text style={[styles.statusPill, emailVerified ? styles.verified : styles.unverified]}>{emailVerified ? 'Verified' : 'Not verified'}</Text></View><View style={styles.verificationRow}><Text style={styles.verificationLabel}>Phone number</Text><Text style={styles.verificationValue}>{phone || 'Not set'}</Text><Text style={[styles.statusPill, phoneVerified ? styles.verified : styles.unverified]}>{phoneVerified ? 'Verified' : 'Not verified'}</Text></View></View>
+                <View style={styles.verificationInfo}><View style={styles.verificationRow}><Text style={styles.verificationLabel}>Email address</Text><Text style={styles.verificationValue}>{email || 'Not set'}</Text><Text style={[styles.statusPill, emailVerified ? lightStyles.verified : lightStyles.unverified]}>{emailVerified ? 'Verified' : 'Not verified'}</Text></View><View style={styles.verificationRow}><Text style={styles.verificationLabel}>Phone number</Text><Text style={styles.verificationValue}>{phone || 'Not set'}</Text><Text style={[styles.statusPill, phoneVerified ? lightStyles.verified : lightStyles.unverified]}>{phoneVerified ? 'Verified' : 'Not verified'}</Text></View></View>
                 {!emailVerified && email.length > 0 && <Pressable disabled={saving} onPress={async () => { setSaving(true); try { const { data: quota, error: quotaError } = await supabase.rpc('request_account_security_action', { p_request_type: 'email_verification' }); if (quotaError) throw quotaError; if (quota?.allowed !== true) throw new Error('You have reached the limit of 5 email verification requests in 24 hours. Please try again later.'); const { error } = await supabase.auth.resend({ type: 'signup', email }); if (error) throw error; Alert.alert('Verification email sent', 'Check your inbox and spam folder.'); } catch (error) { Alert.alert('Could not send email', error instanceof Error ? error.message : 'Please try again.'); } finally { setSaving(false); } }} style={[styles.primaryButton, saving && styles.disabledButton]}><Text style={styles.primaryButtonText}>{saving ? 'Sending…' : 'Resend verification email'}</Text></Pressable>}
                 {!phoneVerified && <Pressable onPress={() => setAction('phone')} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>Verify phone number</Text></Pressable>}
               </>}
@@ -389,9 +397,9 @@ export default function AccountSecurityScreen({ onBack }: Props) {
             <View style={styles.sheetHandle} />
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>Choose country code</Text>
-              <Pressable testID="main-security-phone-country-close" accessibilityRole="button" accessibilityLabel="Close phone country picker" onPress={closeCountryPicker}><Ionicons name="close" size={22} color={MUTED} /></Pressable>
+              <Pressable testID="main-security-phone-country-close" accessibilityRole="button" accessibilityLabel="Close phone country picker" onPress={closeCountryPicker}><Ionicons name="close" size={22} color={muted} /></Pressable>
             </View>
-            <TextInput testID="main-security-phone-country-search" accessibilityLabel="Search country name or calling code" value={countrySearch} onChangeText={setCountrySearch} placeholder="Search country" placeholderTextColor="#A6A1AB" style={styles.input} />
+            <TextInput testID="main-security-phone-country-search" accessibilityLabel="Search country name or calling code" value={countrySearch} onChangeText={setCountrySearch} placeholder="Search country" placeholderTextColor={placeholder} style={styles.input} />
             <ScrollView keyboardShouldPersistTaps="handled">
               {countryOptions.length === 0 ? <Text accessibilityLiveRegion="polite" style={styles.helper}>No countries found.</Text> : null}
               {countryOptions.map(country => (
@@ -408,7 +416,7 @@ export default function AccountSecurityScreen({ onBack }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const lightStyles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#FFFFFF' },
   header: { minHeight: 58, paddingHorizontal: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#F0EDF0', backgroundColor: '#FFFFFF' },
   backButton: { width: 36, height: 34, alignItems: 'flex-start', justifyContent: 'center' },

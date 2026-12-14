@@ -128,6 +128,11 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, adminRo
       await button('Sign in').tap();
     }
 
+    if (process.env.WANTISS_BROWSER_CENSUS === 'buyer-login-devices-appearance') {
+      await require('./buyer-local-login-devices-appearance.cjs')({ actors, pg, scenario, withPage, evidence });
+      return;
+    }
+
     if (process.env.WANTISS_BROWSER_CENSUS === 'buyer-notification-save') {
       await require('./buyer-local-notification-save.cjs')({ actors, pg, scenario, withPage, evidence });
       return;

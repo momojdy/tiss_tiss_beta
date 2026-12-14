@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "consumerBase": "6d3d23e256906574a538c2e0d2ea10e19d007b3f",
+  "adminBase": "bb63545aa27109e2df7d559ba1af4700f51671d9",
+  "testedConsumerSourceBlob": "ca3546f02b2deb87fadffb01fdd73c08bc77ae27",
+  "runner": "scripts/buyer-local-login-devices-appearance.cjs",
+  "scope": "Buyer Account & Security and Login Devices in Chromium on the Expo web bundle with disposable GoTrue, PostgreSQL and PostgREST.",
+  "case": "buyer-login-devices-appearance",
+  "viewport": {
+    "width": 320,
+    "height": 740
+  },
+  "baseline": {
+    "classification": "FAIL",
+    "detail": "The page, header and sheet remained white with Main set to dark.",
+    "reportSha256": "6b7ac665c0bdc41322bdac8586ff7fbb76beefa51bd598bec8d39321ac60a6d5"
+  },
+  "verified": {
+    "scenariosPassed": 9,
+    "reportSha256": "47c201c4c233c45881ba94cd0a25e2c69597446dbcc0227526d0ad77975e2bd1",
+    "manualDarkPalette": true,
+    "lightPixelDifferenceExcludingFixtureIdentity": 0,
+    "restoredLightPixelDifference": 0,
+    "keyboardReturnToSettings": true,
+    "logoutRequests": 0
+  },
+  "sessionRevocationRegression": {
+    "scenariosPassed": 9,
+    "reportSha256": "43bd5bcb39d1940a713d354c3624e48f5c23db4d062dbde4e7e8e894b022ff9d"
+  },
+  "screenshotSha256": {
+    "buyer-login-devices-dark.png": "df84e2c0170a3ed7ac21ba20194606a5357f0fe2cfd53db58cddf09d3fffb243",
+    "buyer-login-devices-light.png": "4aa1a6b3047e0fa278749763d8c7cfe3e9b8be462d18029a548a7c45bb5affee",
+    "buyer-login-devices-restored-light.png": "4aa1a6b3047e0fa278749763d8c7cfe3e9b8be462d18029a548a7c45bb5affee"
+  },
+  "checks": [
+    "Expo web export",
+    "TypeScript",
+    "configured lint",
+    "10 manual appearance tests"
+  ],
+  "evidenceArchive": "wantiss-agent2-dec14-login-devices-appearance.tar.gz",
+  "open": [
+    "Installed native verification of the status bar and sheet",
+    "Account & Security translation review"
+  ]
+}
