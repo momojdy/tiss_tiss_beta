@@ -181,23 +181,33 @@ export default function AccountSecurityScreen({ onBack }: Props) {
 
   const openRow = (next: Action) => { setAction(next); };
 
-  const signOutOtherDevices = async () => {
-    Alert.alert('Sign out other devices?', 'This will end your other active sessions. This device will stay signed in.', [
+  const signOutOtherDevices = () => {
+    if (saving) return;
+    const title = 'Sign out other devices?';
+    const message = 'This will end your other active sessions. This device will stay signed in.';
+    const showResult = (resultTitle: string, resultMessage: string) => {
+      if (Platform.OS === 'web') window.alert(`${resultTitle}\n\n${resultMessage}`);
+      else Alert.alert(resultTitle, resultMessage);
+    };
+    const revokeOtherSessions = async () => {
+      setSaving(true);
+      try {
+        const { error } = await supabase.auth.signOut({ scope: 'others' });
+        if (error) throw error;
+        showResult('Done', 'Other sessions have been signed out where supported by your authentication provider.');
+      } catch (error) {
+        showResult('Could not sign out other devices', error instanceof Error ? error.message : 'Please try again.');
+      } finally {
+        setSaving(false);
+      }
+    };
+    if (Platform.OS === 'web') {
+      if (window.confirm(`${title}\n\n${message}`)) void revokeOtherSessions();
+      return;
+    }
+    Alert.alert(title, message, [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign out other devices', style: 'destructive', onPress: () => {
-        void (async () => {
-          setSaving(true);
-          try {
-            const { error } = await supabase.auth.signOut({ scope: 'others' });
-            if (error) throw error;
-            Alert.alert('Done', 'Other sessions have been signed out where supported by your authentication provider.');
-          } catch (error) {
-            Alert.alert('Could not sign out other devices', error instanceof Error ? error.message : 'Please try again.');
-          } finally {
-            setSaving(false);
-          }
-        })();
-      } },
+      { text: 'Sign out other devices', style: 'destructive', onPress: () => void revokeOtherSessions() },
     ]);
   };
 
@@ -301,7 +311,7 @@ export default function AccountSecurityScreen({ onBack }: Props) {
               <View style={styles.sheetHandle} />
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>{action === 'password' ? 'Change password' : action === 'email' ? 'Email address' : action === 'phone' ? 'Phone number' : action === 'verification' ? 'Account verification' : action === 'devices' ? 'Login devices' : action === 'linked' ? 'Linked accounts' : action === 'delete' ? 'Account deletion' : 'Account details'}</Text>
-                <Pressable onPress={() => closeModal()} hitSlop={10}><Ionicons name="close" size={22} color={MUTED} /></Pressable>
+                <Pressable onPress={() => closeModal()} hitSlop={10} disabled={saving} accessibilityRole="button" accessibilityLabel="Close account security sheet"><Ionicons name="close" size={22} color={MUTED} /></Pressable>
               </View>
 
               {action === 'password' && <>
@@ -332,7 +342,7 @@ export default function AccountSecurityScreen({ onBack }: Props) {
 
               {action === 'devices' && <>
                 <Text style={styles.helper}>For security, this action signs out your other active sessions where supported. Your current device remains signed in.</Text>
-                <Pressable onPress={signOutOtherDevices} style={styles.primaryButton}><Text style={styles.primaryButtonText}>Sign out other devices</Text></Pressable>
+                <Pressable testID="main-security-other-sessions" onPress={signOutOtherDevices} disabled={saving} accessibilityRole="button" style={[styles.primaryButton, saving && styles.disabledButton]}><Text style={styles.primaryButtonText}>Sign out other devices</Text></Pressable>
               </>}
 
               {action === 'linked' && <>

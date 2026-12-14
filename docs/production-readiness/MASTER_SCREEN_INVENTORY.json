@@ -3,7 +3,7 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "f67e4f3af6a6fed48c97fc15fc5b27258a78e0ac67d11e2f8ca1ed02db70bafc",
+    "consumer": "e7b297d444c41a22a251980cba7e857c0d127c2a6d8e74af50d1f69cf4dacb8a",
     "admin": "88a2082d21f83a5ff187b1b7c1b1e4ed8b6110bab1eb38b9a1fcf35b4e654ca2"
   },
   "summaries": {
@@ -1046,8 +1046,8 @@
     ["WTX-WISHLIST-PANES-C-37eb881c61fc","consumer","consumer","wishlist-panes","dispatch","src/screens/Main/home/discovery/PreviewWishlistScreen.tsx",225,"list",["Text","Button"],"pane","NOT_AUDITED"],
     ["WTX-WISHLIST-PANES-C-4dce1af49467","consumer","consumer","wishlist-panes","dispatch","src/screens/Main/home/discovery/PreviewWishlistScreen.tsx",226,"checkout",["ProductSummary","View","Text","Toggle","TextInput","Button"],"pane","NOT_AUDITED"],
     ["WTX-WISHLIST-PANES-C-265d834468af","consumer","consumer","wishlist-panes","dispatch","src/screens/Main/home/discovery/PreviewWishlistScreen.tsx",231,"history",["View","Text","WishRecognitionIcons","Choice","ProductSummary","Button","Pressable","Svg","Circle","Path","WishDiscoveryMasonry"],"pane","NOT_AUDITED"],
-    ["WTX-GENERAL-C-1dae6a208ef7","consumer","consumer","general","overlay","src/screens/Main/mainAccountSecurityScreen.tsx",296,"Modal",[],"JSX candidate","NOT_AUDITED"],
-    ["WTX-GENERAL-C-1dae6a208ef7-2","consumer","consumer","general","overlay","src/screens/Main/mainAccountSecurityScreen.tsx",358,"Modal",[],"JSX candidate","NOT_AUDITED"],
+    ["WTX-GENERAL-C-1dae6a208ef7","consumer","consumer","general","overlay","src/screens/Main/mainAccountSecurityScreen.tsx",306,"Modal",[],"JSX candidate","NOT_AUDITED"],
+    ["WTX-GENERAL-C-1dae6a208ef7-2","consumer","consumer","general","overlay","src/screens/Main/mainAccountSecurityScreen.tsx",368,"Modal",[],"JSX candidate","NOT_AUDITED"],
     ["WTX-GENERAL-C-a74345d12b6d","consumer","consumer","general","overlay","src/screens/Main/mainAddressesScreen.tsx",79,"Modal",[],"JSX candidate","NOT_AUDITED"],
     ["WTX-FOLLOWING-C-d3154d7f0dae","consumer","consumer","following","dispatch","src/screens/Main/mainHomeScreen.tsx",145,"home/following",["PreviewFollowingFeed"],"explicit JSX mount","NOT_AUDITED"],
     ["WTX-GENERAL-C-b50e9aa5d1ad","consumer","consumer","general","overlay","src/screens/Main/mainHomeScreen.tsx",156,"Modal",[],"JSX candidate","NOT_AUDITED"],

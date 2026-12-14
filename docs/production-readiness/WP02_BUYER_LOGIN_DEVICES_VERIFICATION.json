@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "consumerBase": "3cdaf8d164055fe8e7580dc3845a8d691b615c4c",
+  "adminBase": "3dcfb8a7f6453b8864ffcf6f4c9cdb497faa3d1e",
+  "testedConsumerSourceBlob": "bd34084af2a613a92c27107c66e4e60298090aa2",
+  "runner": "scripts/buyer-local-login-devices.cjs",
+  "scope": "Buyer Account & Security Login Devices in an actual Expo web export using Chromium and two disposable GoTrue sessions with local PostgREST and PostgreSQL.",
+  "cases": [
+    {"id":"buyer-login-devices-revocation","result":"PASS","verified":["Cancel sends zero logout requests and the second session refreshes","confirmation sends exactly one scope=others request and shows the result","the other session can no longer refresh and the current session can","Close and Back return to Settings"]}
+  ],
+  "baselineReportSha256": "9bbdc2c23a53270806632cc60b50293a652477bcb9052e49b4ac74f6af6d872a",
+  "reportSha256": "77b68301948f8dabaaf11a281f0b6a2baf74221fab10a1390442fb79020a431d",
+  "evidenceArchive": "wantiss-agent2-dec14-buyer-login-devices.tar.gz",
+  "open": ["Installed mobile confirmation, keyboard and screen reader behavior"]
+}
