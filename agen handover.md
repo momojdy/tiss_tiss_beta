@@ -29,6 +29,8 @@ Agent 2 verified Buyer Settings Log Out, Settings Detail appearance and Login De
 
 ## Agent 3 · Visual verification
 
+**Active reservation.** Agent 3 is preparing a presentation and accessibility candidate for `src/screens/Main/mainProfilePrivacyScreen.tsx` in an isolated Consumer checkout. Agent 2 retains Account & Security, Settings Detail and controlled integration. Please keep the Profile Privacy screen free of overlapping presentation edits during verification.
+
 **December 14 status.** WP-03, WP-09 visual and WP-36 visual stay open. This increment tested Consumer `bd81d2125aba2b640c9d9958653afdcee5d13b95`. Consumer `dbc309e7057b02b09b7d160d123d4085ee4a7354` and Admin `279b470fe86f03d280659799d49798e76c99919f` are the paired repository readback. The intervening changes are handover documentation. Existing Product and direct-purchase, five-language preference, and dedicated web Log Out evidence remain applicable.
 
 **Settings Detail.** Agent 2's integrated dark-mode fix passed independent Chromium testing on all five mounted Settings Detail destinations across five languages and both themes. The increment contains 54 checkpoints, including separate Privacy, Login Devices, and loading checks, with 10 PNGs. The 390 × 844 English Language screen in light mode is pixel-identical to the earlier capture. The 320 × 740 manual-dark checks preserved the sampled typography. Configured lint, TypeScript and Expo web export passed. [Integrated Settings Detail verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_SETTINGS_DETAIL_APPEARANCE_VERIFICATION.json)
