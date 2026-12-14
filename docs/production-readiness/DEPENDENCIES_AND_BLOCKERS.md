@@ -13,6 +13,8 @@ The same gate failures persisted on the verified picker pair, Consumer `80dadd01
 
 The exact Buyer Log Out pair, Consumer `5ab233c8` and Admin `6c27010`, had the same hosted Home, Goodies and Admin parity failures. The Consumer purchase guard, Following regression, Edge Functions and settlement concurrency passed. The local API job was skipped by hosted validation. Agent 4’s separate 81 assertions and restore used its candidate infrastructure, and that process exited with a timeout. [Expo validation](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49222372976) · [Home CI](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49222372972) · [Admin CI](https://github.com/momojdy/tiss-admin/actions/runs/49222431840)
 
+The Buyer Login Devices pair, Consumer `bd81d212` and Admin `c6d6fa1`, reproduced the same hosted gate failures and skipped the Consumer local API job. Edge Functions and settlement concurrency completed successfully. [Expo validation](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49223856099) · [Home CI](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49223856121) · [Admin CI](https://github.com/momojdy/tiss-admin/actions/runs/49223916108)
+
 ## 2026-12-12 · Paired CI
 
 | Gate | Source and result |

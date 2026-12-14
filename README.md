@@ -23,6 +23,8 @@ Buyer Settings Detail now follows Main’s manual appearance. Browser verificati
 
 Buyer Login Devices now confirms sign-out of other sessions on web. Two isolated Auth sessions verified cancellation and confirmed revocation while the current session stayed valid. [Login Devices evidence](docs/production-readiness/WP02_BUYER_LOGIN_DEVICES_VERIFICATION.json)
 
+Buyer Account & Security readback verified the ID, confirmed email and linked provider independently for two isolated accounts. [Identity evidence](docs/production-readiness/WP02_BUYER_ACCOUNT_IDENTITY_VERIFICATION.json)
+
 This Consumer checkpoint fixes rapid feature appearance toggles and reconciles Following, Me and profile, membership, Shopping vouchers and Wishlist routes. The Marketplace product preview opens in Expo web with its original image proportions. Isolated browser checks also verified the signed-in Wallet group preview and Business Space Promotions. The preview join left the Wallet and ledger unchanged. Business Space also clears abandoned two-step verification, confirms security actions on web and records private workspace data-export requests. The isolated Vendor QR check verified rotation and the publication guards. See the paired source revisions, isolated evidence and open gates in the [production-readiness README](README_PRODUCTION_READINESS.md).
 
 ## App entry points

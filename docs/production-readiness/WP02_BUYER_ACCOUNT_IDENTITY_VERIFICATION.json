@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "consumerWebCommit": "bd81d2125aba2b640c9d9958653afdcee5d13b95",
+  "adminBase": "c6d6fa1a1ef22f51a3359ee7d0e60e32614a3262",
+  "runner": "scripts/buyer-local-account-identity.cjs",
+  "scope": "Account ID, Account Verification and Linked Accounts on Buyer Account & Security in Expo web. Chromium used two disposable GoTrue accounts with local PostgREST and PostgreSQL.",
+  "cases": [
+    {"id":"buyer-account-identity-readback","result":"PASS","verified":["each account sees its own ID and verified email","the other account’s ID and email are absent","the email provider is connected and its Disconnect action is disabled while it is the only linked provider","the available provider actions are visible","Close returns to Account & Security and Back restores and reloads Settings","zero identity mutations"]}
+  ],
+  "reportSha256": "ace8dc8a5c94f1f4be926284ca554604bce56c480581c82630b1992a593a5113",
+  "evidenceArchive": "wantiss-agent2-dec14-buyer-account-identity.tar.gz",
+  "open": ["Installed mobile sheet behavior", "External OAuth linking and unlinking"]
+}
