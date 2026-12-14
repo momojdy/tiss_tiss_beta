@@ -21,6 +21,36 @@ export function RecordPage({route,c,values,save,back}:{route:Route;c:Palette;val
  const record=RECORDS.find(r=>r[0]===route.record)!;const [value,setValue]=useState<string>(values[record[0]]??record[3]);
  return <View style={{flex:1,backgroundColor:c.bg}}><Header title={record[1]} c={c} back={back}/><View style={{padding:14,gap:12}}><Text style={{fontSize:15,color:c.ink}}>{record[2]}</Text><TextInput value={value} onChangeText={setValue} placeholder="Enter a value" placeholderTextColor={c.muted} style={[s.input,{backgroundColor:c.surface,color:c.ink,borderColor:c.line}]}/><Pressable onPress={()=>{save(record[0],value);back();}} style={[s.primary,{backgroundColor:ACCENT}]}><Text style={{color:'#FFF'}}>Save</Text></Pressable></View></View>;
 }
-export function ComposePage({c,selected,back,publish}:{c:Palette;selected:string[];back:()=>void;publish:(caption:string,priv:boolean)=>void}){
- const [caption,setCaption]=useState('');const [priv,setPriv]=useState(false);return <View style={{flex:1,backgroundColor:c.bg}}><Header title="Create a work" c={c} back={back}/><ScrollView contentContainerStyle={{padding:12,gap:12}}><View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}>{selected.map(id=><Image key={id} source={photos[MEDIA.find(m=>m.id===id)?.photo??0]} style={{width:82,height:92,borderRadius:6}}/>)}</View><TextInput multiline value={caption} onChangeText={setCaption} placeholder="Write a caption" placeholderTextColor={c.muted} style={[s.input,{minHeight:96,backgroundColor:c.surface,color:c.ink,borderColor:c.line}]}/><View style={s.inline}><Text style={{color:c.ink,flex:1}}>Private work</Text><Switch value={priv} onValueChange={setPriv} trackColor={{true:ACCENT,false:c.line}}/></View><Pressable onPress={()=>publish(caption,priv)} style={[s.primary,{backgroundColor:ACCENT}]}><Text style={{color:'#FFF'}}>Save work</Text></Pressable><Text style={{color:c.muted,fontSize:11}}>Nothing is uploaded or shared with other customers.</Text></ScrollView></View>;
+export function ComposePage({ c, selected, back, publish, signature }: {
+  c: Palette; selected: string[]; back: () => void; signature?: string | null;
+  publish: (caption: string, privateWork: boolean, signature?: string) => void;
+}) {
+  const [caption, setCaption] = useState('');
+  const [privateWork, setPrivateWork] = useState(false);
+  const [signed, setSigned] = useState(false);
+  const insets = useSafeAreaInsets();
+
+  return <View style={{ flex: 1, backgroundColor: c.bg }}>
+    <Header title="Create a work" c={c} back={back} />
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 12, paddingBottom: insets.bottom + 12, gap: 12 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
+        {selected.map(id => <Image key={id} source={photos[MEDIA.find(item => item.id === id)?.photo ?? 0]} style={{ width: 82, height: 92, borderRadius: 6 }} />)}
+      </View>
+      <TextInput multiline value={caption} onChangeText={setCaption} placeholder="Write a caption" placeholderTextColor={c.muted}
+        style={[s.input, { minHeight: 96, backgroundColor: c.surface, color: c.ink, borderColor: c.line }]} />
+      <View style={s.inline}>
+        <Text style={{ color: c.ink, flex: 1 }}>Private work</Text>
+        <Switch accessibilityLabel="Private work" value={privateWork} onValueChange={setPrivateWork} trackColor={{ true: ACCENT, false: c.line }} />
+      </View>
+      {signature ? <View style={s.inline}>
+        <Text style={{ color: c.ink, flex: 1 }}>Add creator signature</Text>
+        <Switch accessibilityLabel="Add creator signature" value={signed} onValueChange={setSigned} trackColor={{ true: ACCENT, false: c.line }} />
+      </View> : null}
+      <Pressable accessibilityRole="button" onPress={() => publish(caption, privateWork, signed ? signature ?? undefined : undefined)}
+        style={[s.primary, { backgroundColor: ACCENT }]}>
+        <Text style={{ color: '#FFF' }}>Save work</Text>
+      </Pressable>
+      <Text style={{ color: c.muted, fontSize: 11 }}>Saved in this Works preview.</Text>
+    </ScrollView>
+  </View>;
 }

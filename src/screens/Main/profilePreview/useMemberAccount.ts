@@ -1,20 +1,26 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
+import type { GenderChoice } from '../../../shared/member/memberIdentity';
 import type { Identity } from './profilePreviewModel';
 
 const PROFILE_COLUMNS = {
   nickname: 'profile_nickname',
   bio: 'profile_bio',
   gender: 'profile_gender',
-  signature: 'profile_signature',
+  signature: 'profile_signature_ink',
   birthday: 'profile_birth_date',
 } as const;
+
+export type MemberFieldOptions = { choice: GenderChoice | null; public: boolean };
 
 export type MemberAccount = {
   name: string | null;
   wantissNumber: string | null;
   avatarUrl: string | null;
   identity: Identity | null;
+  genderChoice: GenderChoice | null;
+  genderPublic: boolean;
+  signatureInk: string | null;
   following: number | null;
   followers: number | null;
   friends: number | null;
@@ -37,7 +43,7 @@ export function useMemberAccount(userId?: string) {
         if (error || auth.user?.id !== owner) throw new Error('Member session unavailable');
 
         const [profile, following, followers, friends] = await Promise.all([
-          supabase.from('profiles').select('full_name,wantiss_number,avatar_url,profile_nickname,profile_bio,profile_gender,profile_signature,profile_birth_date')
+          supabase.from('profiles').select('full_name,wantiss_number,avatar_url,profile_nickname,profile_bio,profile_gender,profile_gender_choice,profile_gender_shared_label,profile_signature,profile_signature_ink,profile_birth_date')
             .eq('id', owner).abortSignal(signal).maybeSingle(),
           supabase.from('wantiss_follows').select('followed_id', { count: 'exact', head: true })
             .eq('follower_id', owner).abortSignal(signal),
@@ -60,6 +66,9 @@ export function useMemberAccount(userId?: string) {
             signature: profile.data.profile_signature ?? '',
             birthday: profile.data.profile_birth_date ?? '',
           } : null,
+          genderChoice: profile.data?.profile_gender_choice ?? null,
+          genderPublic: !!profile.data?.profile_gender && profile.data.profile_gender_shared_label === profile.data.profile_gender,
+          signatureInk: profile.data?.profile_signature_ink ?? null,
           following: following.error ? null : following.count,
           followers: followers.error ? null : followers.count,
           friends: friends.error ? null : friends.count,
@@ -67,7 +76,7 @@ export function useMemberAccount(userId?: string) {
         }});
       } catch {
         if (!signal.aborted) setResult({ userId: owner, account: {
-          name: null, wantissNumber: null, avatarUrl: null, identity: null, following: null,
+          name: null, wantissNumber: null, avatarUrl: null, identity: null, genderChoice: null, genderPublic: false, signatureInk: null, following: null,
           followers: null, friends: null, unavailable: true,
         }});
       }
@@ -80,21 +89,28 @@ export function useMemberAccount(userId?: string) {
   return {
     account: result?.userId === userId ? result?.account : undefined,
     retry: () => setAttempt(value => value + 1),
-    saveIdentityField: async (field: keyof Identity, value: string) => {
+    saveIdentityField: async (field: keyof Identity, value: string, options?: MemberFieldOptions) => {
       const { data: auth, error: authError } = await supabase.auth.getUser();
       if (!userId || authError || auth.user?.id !== userId) {
         throw new Error('Your profile session expired. Sign in again to save changes.');
       }
       const column = PROFILE_COLUMNS[field];
       const storedValue = value || null;
+      const visibility = field === 'gender' && options
+        ? { profile_gender_choice: options.choice, profile_gender_shared_label: options.public ? storedValue : null }
+        : {};
       const { data, error } = await supabase.from('profiles')
-        .update({ [column]: storedValue }).eq('id', userId).select(column).maybeSingle()
+        .update({ [column]: storedValue, ...visibility }).eq('id', userId).select(column).maybeSingle()
         .overrideTypes<Partial<Record<typeof column, string | null>>, { merge: false }>();
       if (error || !data || data[column] !== storedValue) {
         throw new Error('Your change could not be saved. Please try again.');
       }
       setResult(previous => previous?.userId === userId && previous.account.identity
-        ? { ...previous, account: { ...previous.account, identity: { ...previous.account.identity, [field]: value } } }
+        ? { ...previous, account: {
+          ...previous.account,
+          ...(field === 'gender' && options ? { genderChoice: options.choice, genderPublic: options.public } : {}),
+          ...(field === 'signature' ? { signatureInk: storedValue } : { identity: { ...previous.account.identity, [field]: value } }),
+        } }
         : previous);
       setAttempt(attempt => attempt + 1);
     },

@@ -11,6 +11,7 @@ import {PrivatePage,SocialPage} from './ProfilePages';
 import {useMemberAccount} from './useMemberAccount';
 import ConnectionsScreen from './MemberConnectionsScreen';
 import MessagesScreen from '../mainMessagesScreen';
+import {CreatorSignature} from '../../../shared/member/CreatorSignature';
 import {MemberProfileEditor,MemberProfileField} from './MemberProfileEditor';
 import AccountSecurityScreen from '../mainAccountSecurityScreen';
 import {MemberPhotoSheet} from './MemberPhotoSheet';
@@ -45,7 +46,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const current=stack[stack.length-1];
  const go=(route:Route)=>{if(route.page==='record'&&route.record==='wardrobe'){setSheet('wardrobe');return;}setStack(prev=>pushRoute(prev,route));};
  const back=()=>{if(current.page==='editField'&&editLock.current)return;if(menu){setMenu(null);return;}if(sheet){if(sheet!=='photo'||!photoLock.current)setSheet(null);return;}if(current.id==='wish-recognition'&&giftBack.current?.())return;if(current.id==='membership'&&membershipBack.current?.())return;if(current.page==='connectionPerson'&&connectionBack.current?.())return;if(stack.length===1){onClose();return;}if(current.page==='media')setMedia([]);setStack(prev=>popRoute(prev));};
- const publish=(caption:string,priv:boolean)=>{if(!media.length)return;const photo=MEDIA.find(m=>m.id===media[0])?.photo??0;setPosts(p=>[{id:'work-'+(++nextId.current),photo,title:caption.trim()||'My new work',private:priv,liked:false,saved:false,reacted:false},...p]);setMedia([]);setTab('Works');setPrivateOnly(false);setStack(p=>p.filter(r=>r.page!=='media'&&r.page!=='compose'&&r.page!=='creator'));};
+ const publish=(caption:string,priv:boolean,signature?:string)=>{if(!media.length)return;const photo=MEDIA.find(m=>m.id===media[0])?.photo??0;setPosts(p=>[{id:'work-'+(++nextId.current),photo,title:caption.trim()||'My new work',private:priv,signature,liked:false,saved:false,reacted:false},...p]);setMedia([]);setTab('Works');setPrivateOnly(false);setStack(p=>p.filter(r=>r.page!=='media'&&r.page!=='compose'&&r.page!=='creator'));};
  const identity=memberUserId?{
   ...(account?.identity??IDENTITY),
   nickname:account?.identity?.nickname||account?.name||'Wantiss member',
@@ -57,13 +58,13 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={posts} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} reduce={reduce} active={r===current}/>;
  case 'privacy':return <PrivacyPage c={c} prefs={prefs} setPrefs={setPrefs} back={back} more={()=>go({id:'more-privacy',page:'utility',title:'More privacy settings'})}/>;
  case 'media':return <MediaPage back={back} selected={media} setSelected={setMedia} onNext={()=>go({id:'compose',page:'compose'})}/>;
- case 'compose':return <ComposePage c={c} selected={media} back={back} publish={publish}/>;
+ case 'compose':return <ComposePage c={c} selected={media} back={back} signature={account?.signatureInk} publish={publish}/>;
  case 'edit':return <MemberProfileEditor c={c} account={account} back={back} menu={()=>setMenu('menu')}
   photo={openPhoto} retry={memberUserId?retry:undefined}
   edit={field=>go({id:'edit-'+field,page:'editField',field})}
   openAccount={memberUserId?()=>go({id:'member-account',page:'utility'}):undefined}
   openQr={memberUserId&&memberQrNavigation?()=>go({id:'qr',page:'utility'}):undefined}/>;
- case 'editField':return r.field&&account?.identity?<MemberProfileField c={c} dark={dark} field={r.field} initialValue={account.identity[r.field]} lock={editLock} save={saveIdentityField} back={back}/>:null;
+ case 'editField':return r.field&&account?.identity?<MemberProfileField c={c} dark={dark} field={r.field} account={account} lock={editLock} save={saveIdentityField} back={back}/>:null;
  case 'connections':
  case 'connectionNotices':return <ConnectionsScreen c={c} initialTab={r.connection??'following'} active={r===current} onBack={back}
   mode={r.page==='connectionNotices'?'notices':'people'}
@@ -72,7 +73,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  case 'connectionPerson':return r.personId?<MessagesScreen onBack={back} connectionProfileId={r.personId} connectionProfileSeed={r.person}
   registerConnectionBack={registerConnectionBack}/>:null;
  case 'record':return <RecordPage route={r} c={c} values={values} save={(key,value)=>setValues(p=>({...p,[key]:value}))} back={back}/>;
- case 'detail':{const post=posts.find(p=>p.id===r.post);return <View style={{flex:1,backgroundColor:c.surface}}><Header title="Work" c={c} back={back}/>{post?<ScrollView><Image source={photos[post.photo]} style={{width:'100%',aspectRatio:1}}/><Text style={{fontSize:16,color:c.ink,padding:14}}>{post.title}</Text><View style={{flexDirection:'row',gap:10,padding:14}}>{(['liked','saved','reacted'] as const).map(key=><Pill key={key} c={c} label={key==='liked'?'Like':key==='saved'?'Collect':'React'} selected={post[key]} onPress={()=>setPosts(p=>p.map(x=>x.id===post.id?{...x,[key]:!x[key]}:x))}/>)}</View></ScrollView>:<Empty c={c}/>}</View>;}
+ case 'detail':{const post=posts.find(p=>p.id===r.post);return <View style={{flex:1,backgroundColor:c.surface}}><Header title="Work" c={c} back={back}/>{post?<ScrollView><View style={{aspectRatio:1}}><Image source={photos[post.photo]} style={{width:'100%',height:'100%'}}/><CreatorSignature path={post.signature}/></View><Text style={{fontSize:16,color:c.ink,padding:14}}>{post.title}</Text><View style={{flexDirection:'row',gap:10,padding:14}}>{(['liked','saved','reacted'] as const).map(key=><Pill key={key} c={c} label={key==='liked'?'Like':key==='saved'?'Collect':'React'} selected={post[key]} onPress={()=>setPosts(p=>p.map(x=>x.id===post.id?{...x,[key]:!x[key]}:x))}/>)}</View></ScrollView>:<Empty c={c}/>}</View>;}
  case 'bodyAvatar':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="My avatar" c={c} back={back}/><ScrollView contentContainerStyle={{padding:14,paddingBottom:insets.bottom+20}}><BodyAvatarEditor c={c} initial={avatar} onSave={value=>{saveAvatar(value);back();}}/></ScrollView></View>;
  case 'creator':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="Creator center" c={c} back={back}/><Row c={c} label="Create a work" onPress={()=>go({id:'media',page:'media'})}/><Row c={c} label="My works" value={String(filterPosts(posts,'Works').length)} onPress={()=>{setTab('Works');back();}}/><Empty c={c} text="Creator workspace"/></View>;
  default:

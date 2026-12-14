@@ -4,7 +4,7 @@ export const TABS=['Works','Liked','Collections','Reactions'] as const;
 export type Tab=typeof TABS[number];
 export const FILTERS=['All','Videos','Photos','Live Photos'] as const;
 export type Filter=typeof FILTERS[number];
-export type Post={id:string;photo:number;title:string;private:boolean;liked:boolean;saved:boolean;reacted:boolean};
+export type Post={id:string;photo:number;title:string;private:boolean;liked:boolean;saved:boolean;reacted:boolean;signature?:string};
 export const POSTS:Post[]=[
  {id:'sample-1',photo:2,title:'Little things for a happier home',private:false,liked:true,saved:false,reacted:true},
  {id:'sample-2',photo:3,title:'A small everyday discovery',private:false,liked:true,saved:false,reacted:true}

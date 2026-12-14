@@ -1,0 +1,32 @@
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const { formatBirthdayInput, genderSymbol, initialGenderChoice, validBirthday, validSignature } = require('../src/shared/member/memberIdentity.ts');
+
+test('gender labels match the selected or self-described identity', () => {
+  assert.equal(genderSymbol('Male', 'male'), 'gender-male');
+  assert.equal(genderSymbol('Female', 'female'), 'gender-female');
+  assert.equal(genderSymbol('Trans Man', 'other'), 'transMan');
+  assert.equal(genderSymbol('trans girl', 'other'), 'transWoman');
+  assert.equal(genderSymbol('non‑binary', 'other'), 'gender-non-binary');
+  assert.equal(genderSymbol('a custom description', 'other'), 'account-outline');
+  assert.equal(initialGenderChoice('Female', null), 'female');
+  assert.equal(initialGenderChoice('Female', 'other'), 'other');
+});
+
+test('birthday adds separators while typing and supports pasting and deleting', () => {
+  assert.equal(formatBirthdayInput('1996', '199'), '1996-');
+  assert.equal(formatBirthdayInput('1996-02', '1996-0'), '1996-02-');
+  assert.equal(formatBirthdayInput('1996-02', '1996-02-'), '1996-02');
+  assert.equal(formatBirthdayInput('1996-0', '1996-02'), '1996-0');
+  assert.equal(formatBirthdayInput('1996/02/29', ''), '1996-02-29');
+  assert.equal(validBirthday('1996-02-29'), true);
+  assert.equal(validBirthday('1997-02-29'), false);
+  assert.equal(validBirthday('9999-01-01'), false);
+});
+
+test('signature renderer only accepts bounded move and line paths', () => {
+  assert.equal(validSignature('M100 100 L101 101 M500 400 L999 1'), true);
+  assert.equal(validSignature('M100 100'), false);
+  assert.equal(validSignature('<svg onload="x">'), false);
+  assert.equal(validSignature('M1 1' + ' L2 2'.repeat(1300)), false);
+});
