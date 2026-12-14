@@ -9,6 +9,7 @@ import {PreviewBackProvider} from '../home/discovery/PreviewNavigationContext';
 import {BodyAvatarEditor,useProfilePreview} from './ProfilePreviewContext';
 import {PrivatePage,SocialPage} from './ProfilePages';
 import {useMemberAccount} from './useMemberAccount';
+import {MemberConnectionsScreen} from './MemberConnectionsScreen';
 import {MemberPhotoSheet} from './MemberPhotoSheet';
 import QRIdentityScreen from '../mainQRIdentityScreen';
 import ProfilePrivacyScreen from '../mainProfilePrivacyScreen';
@@ -53,6 +54,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  case 'bodyAvatar':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="My preview avatar" c={c} back={back}/><ScrollView contentContainerStyle={{padding:14,paddingBottom:insets.bottom+20}}><BodyAvatarEditor c={c} initial={avatar} onSave={value=>{saveAvatar(value);back();}}/></ScrollView></View>;
  case 'creator':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="Creator center" c={c} back={back}/><Row c={c} label="Create a work" onPress={()=>go({id:'media',page:'media'})}/><Row c={c} label="My works" value={String(filterPosts(posts,'Works').length)} onPress={()=>{setTab('Works');back();}}/><Empty c={c} text="Sample creator workspace"/></View>;
  default:
+ if(r.id==='following'||r.id==='followers'||r.id==='friends')return <MemberConnectionsScreen key={r.id} kind={r.id} userId={memberUserId} c={c} back={back}/>;
  if(memberUserId&&memberQrNavigation&&r.id==='qr')return <QRIdentityScreen {...memberQrNavigation} kind="buyer_identity" onBack={back} onPrivacyPress={()=>go({id:'more-privacy',page:'utility',title:'Permissions & Privacy'})}/>;
  if(memberUserId&&r.id==='more-privacy')return <ProfilePrivacyScreen onBack={back}/>;
  if(r.id==='membership')return <MembershipPreview c={c} dark={dark} active={r===current&&!sheet&&!menu} reduce={reduce} back={back} registerBack={registerMembershipBack} membershipVisibility={prefs.membership} setMembershipVisibility={value=>setPrefs(prev=>({...prev,membership:value}))}/>;

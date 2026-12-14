@@ -7,6 +7,9 @@ import * as ImagePicker from 'expo-image-picker';
 import * as ExpoLinking from 'expo-linking';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
+import { useMainAppearance } from '../../shared/appearance/useAppearance';
+import { MAIN_DARK } from '../../shared/appearance/mainStyles';
+import { StatusBar } from 'expo-status-bar';
 import {helpPayIdFromLink} from '../../features/Goodies/helpPayApi';
 
 type QRKind = 'buyer_identity' | 'wallet_receive' | 'vendor_shop';
@@ -30,7 +33,10 @@ const THEMES = {
   vendor_shop: { title: 'Your shop QR', subtitle: 'Let customers open your public shop', color: '#397BC6', pale: '#EEF5FF' },
 };
 export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop, onOpenWallet, onOpenHelpPay, autoScan=false, onOpenBuyer, onPrivacyPress, initialToken, displayToken }: Props) {
+  const { dark } = useMainAppearance();
   const theme = THEMES[kind];
+  const darkBuyer = kind === 'buyer_identity' && dark;
+  const buyerActionColor = darkBuyer ? MAIN_DARK.ink : '#28232A';
   const insets = useSafeAreaInsets();
   const [record, setRecord] = useState<any>(null);
   const [busy, setBusy] = useState(true);
@@ -220,29 +226,30 @@ export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop,
     ]);
   };
 
-  return <KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={insets.top}>
-    <View style={[styles.header, { paddingTop: insets.top, height: 100 }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={[styles.back, kind === 'buyer_identity' ? styles.buyerBack : styles.walletBack]}>{kind === 'wallet_receive' ? <MaterialCommunityIcons name="arrow-left" size={20} color="#1A2517" /> : <Ionicons name="chevron-back" size={23} color="#c2007A" />}</Pressable>
+  return <KeyboardAvoidingView testID="wantiss-qr-screen" style={[styles.page, darkBuyer && styles.darkPage]} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={insets.top}>
+    {kind === 'buyer_identity' ? <StatusBar style={darkBuyer ? 'light' : 'dark'} /> : null}
+    <View style={[styles.header, darkBuyer && styles.darkHeader, { paddingTop: insets.top, height: 100 }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={[styles.back, kind === 'buyer_identity' ? styles.buyerBack : styles.walletBack]}>{kind === 'wallet_receive' ? <MaterialCommunityIcons name="arrow-left" size={20} color="#1A2517" /> : <Ionicons name="chevron-back" size={23} color={darkBuyer ? MAIN_DARK.accent : "#c2007A"} />}</Pressable>
       {kind === 'wallet_receive' ? <Text style={styles.headerTitle}>Pay / add me</Text> : null}
     </View>
     <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-      <View style={[styles.hero, kind === 'buyer_identity' ? styles.buyerHero : { backgroundColor: theme.pale, borderColor: theme.color }]}>
+      <View style={[styles.hero, kind === 'buyer_identity' ? styles.buyerHero : { backgroundColor: theme.pale, borderColor: theme.color }, darkBuyer && styles.darkPage]}>
         {!initialToken && kind !== 'buyer_identity' ? <Text style={[styles.eyebrow, { color: theme.color }]}>{kind === 'wallet_receive' ? 'WALLET RECEIVING QR' : 'PUBLIC SHOP'}</Text> : null}
         {kind !== 'wallet_receive' && kind !== 'buyer_identity' ? <Text style={styles.title}>{theme.title}</Text> : null}
         {!initialToken && kind !== 'buyer_identity' && theme.subtitle ? <Text style={styles.subtitle}>{theme.subtitle}</Text> : null}
-        {kind==='buyer_identity'&&!initialToken?<View style={styles.buyerIdentity}><Image source={{uri:profileAvatar||DEFAULT_AVATAR}} style={styles.buyerAvatar}/><Text style={styles.buyerName}>{profileName||'Wantiss member'}</Text></View>:null}
-        <View style={styles.qrFrame}>
+        {kind==='buyer_identity'&&!initialToken?<View style={styles.buyerIdentity}><Image source={{uri:profileAvatar||DEFAULT_AVATAR}} style={[styles.buyerAvatar, darkBuyer && styles.darkAvatar]}/><Text style={[styles.buyerName, darkBuyer && styles.darkText]}>{profileName||'Wantiss member'}</Text></View>:null}
+        <View testID="wantiss-qr-frame" style={styles.qrFrame}>
           {busy || (Boolean(initialToken) && resolving && !resolved) ? <View style={styles.qrLoading}><ActivityIndicator size="large" color={theme.color} /><Text style={[styles.qrLoadingText, { color: theme.color }]}>{initialToken ? 'Opening secure Wantiss QR…' : 'Preparing your secure Wantiss QR…'}</Text></View> : initialToken ? <Text style={styles.recipientName}>{resolved?.display_name ?? resolved?.shop_name ?? 'Opening Wantiss…'}</Text> : (record?.token ?? displayToken) ? <QRCode value={`wantiss://qr?token=${record?.token ?? displayToken}`} size={210} color={theme.color} backgroundColor="#FFFFFF" /> : <View style={styles.qrLoading}><MaterialCommunityIcons name="qrcode-remove" size={38} color={theme.color} /><Text style={styles.qrLoadingText}>Your QR is not available yet. Try refreshing.</Text></View>}
         </View>
         {kind === 'buyer_identity' ? (initialToken ? null : <>
-          <Text style={styles.buyerHint}>Scan this QR code to add me on Wantiss</Text>
+          <Text style={[styles.buyerHint, darkBuyer && styles.darkMuted]}>Scan this QR code to add me on Wantiss</Text>
           <View style={styles.buyerActions}>
-            <Pressable style={styles.buyerAction} onPress={() => { const token=record?.token??displayToken;if(!token)return;void Share.share({title:'My Wantiss ID',message:`Connect with me on Wantiss: wantiss://qr?token=${token}`}); }}><Ionicons name="link-outline" size={25} color="#28232A"/><Text style={styles.buyerActionLabel}>Share</Text></Pressable>
-            <Pressable style={styles.buyerAction} disabled={libraryBusy} onPress={()=>{void chooseQRFromLibrary();}}><Ionicons name="download-outline" size={25} color="#28232A"/><Text style={styles.buyerActionLabel}>{libraryBusy?'Reading…':'Upload QR'}</Text></Pressable>
-            <Pressable style={styles.buyerAction} onPress={()=>{if(cameraPermission?.granted)setCameraOpen(true);else void requestCameraPermission().then(p=>{if(p.granted)setCameraOpen(true);});}}><Ionicons name="scan-outline" size={25} color="#28232A"/><Text style={styles.buyerActionLabel}>Scan</Text></Pressable>
+            <Pressable style={styles.buyerAction} onPress={() => { const token=record?.token??displayToken;if(!token)return;void Share.share({title:'My Wantiss ID',message:`Connect with me on Wantiss: wantiss://qr?token=${token}`}); }}><Ionicons name="link-outline" size={25} color={buyerActionColor}/><Text style={[styles.buyerActionLabel, darkBuyer && styles.darkText]}>Share</Text></Pressable>
+            <Pressable style={styles.buyerAction} disabled={libraryBusy} onPress={()=>{void chooseQRFromLibrary();}}><Ionicons name="download-outline" size={25} color={buyerActionColor}/><Text style={[styles.buyerActionLabel, darkBuyer && styles.darkText]}>{libraryBusy?'Reading…':'Upload QR'}</Text></Pressable>
+            <Pressable style={styles.buyerAction} onPress={()=>{if(cameraPermission?.granted)setCameraOpen(true);else void requestCameraPermission().then(p=>{if(p.granted)setCameraOpen(true);});}}><Ionicons name="scan-outline" size={25} color={buyerActionColor}/><Text style={[styles.buyerActionLabel, darkBuyer && styles.darkText]}>Scan</Text></Pressable>
           </View>
-          {cameraOpen ? <View style={styles.buyerCamera}>{cameraPermission?.granted?<CameraView style={styles.camera} facing="back" barcodeScannerSettings={{barcodeTypes:['qr']}} onBarcodeScanned={({data})=>{void resolve(data);}}/>:<Text style={styles.muted}>Allow camera access to scan.</Text>}<Pressable onPress={()=>setCameraOpen(false)} style={styles.buyerClose}><Text style={styles.buyerActionLabel}>Close scanner</Text></Pressable></View>:null}
-          <Pressable onPress={()=>Alert.alert('Refresh Wantiss QR?','Your previous QR will stop working.',[{text:'Cancel',style:'cancel'},{text:'Refresh',onPress:()=>{void issue();}}])} style={styles.buyerRefresh}><Text style={styles.buyerRefreshText}>Refresh QR</Text></Pressable>
+          {cameraOpen ? <View style={styles.buyerCamera}>{cameraPermission?.granted?<CameraView style={styles.camera} facing="back" barcodeScannerSettings={{barcodeTypes:['qr']}} onBarcodeScanned={({data})=>{void resolve(data);}}/>:<Text style={[styles.muted, darkBuyer && styles.darkMuted]}>Allow camera access to scan.</Text>}<Pressable onPress={()=>setCameraOpen(false)} style={styles.buyerClose}><Text style={[styles.buyerActionLabel, darkBuyer && styles.darkText]}>Close scanner</Text></Pressable></View>:null}
+          <Pressable onPress={()=>Alert.alert('Refresh Wantiss QR?','Your previous QR will stop working.',[{text:'Cancel',style:'cancel'},{text:'Refresh',onPress:()=>{void issue();}}])} style={styles.buyerRefresh}><Text style={[styles.buyerRefreshText, darkBuyer && styles.darkMuted]}>Refresh QR</Text></Pressable>
         </>) : kind === 'wallet_receive' ? <>
           <Pressable style={[styles.primary, { backgroundColor: theme.color }]} onPress={() => { const token = record?.token ?? displayToken ?? initialToken; if (!token) { Alert.alert('QR not ready', 'Wait for your wallet QR to load, then try again.'); return; } void Share.share({ title: 'Add me', message: `Add me on Wantiss: wantiss://qr?token=${token}` }); }}><Ionicons name="share-social-outline" size={18} color="#FFF" /><Text style={styles.primaryText}>Share Add me link</Text></Pressable>
           <Pressable style={[styles.outline, { borderColor: theme.color, marginTop: 10 }]} onPress={() => Alert.alert('Refresh wallet QR?', 'The old QR will be revoked immediately.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Refresh', onPress: () => { void issue(); } }])}><Ionicons name="refresh" size={18} color={theme.color} /><Text style={[styles.outlineText, { color: theme.color }]}>Refresh wallet QR</Text></Pressable>
@@ -283,6 +290,11 @@ function makeRequestId() {
   });
 }
 const styles = StyleSheet.create({
+  darkPage: { backgroundColor: MAIN_DARK.background },
+  darkHeader: { backgroundColor: MAIN_DARK.background, borderBottomColor: MAIN_DARK.line },
+  darkAvatar: { backgroundColor: MAIN_DARK.raised },
+  darkText: { color: MAIN_DARK.ink },
+  darkMuted: { color: MAIN_DARK.muted },
   buyerIdentity:{alignItems:'center',gap:16,marginBottom:18},buyerAvatar:{width:80,height:80,borderRadius:40,backgroundColor:'#F5F1F5'},buyerName:{fontSize:21,fontWeight:'600',color:'#201D22',textAlign:'center'},
   buyerHero:{backgroundColor:'#FFFFFF',paddingTop:54,paddingHorizontal:8,borderRadius:0},buyerHint:{fontSize:12,color:'#9B96A0',textAlign:'center',marginTop:22},buyerActions:{width:'100%',flexDirection:'row',justifyContent:'space-around',marginTop:66,paddingHorizontal:8},buyerAction:{minWidth:80,alignItems:'center',gap:12,paddingVertical:8},buyerActionLabel:{fontSize:12,color:'#68626D',fontWeight:'400'},buyerCamera:{width:'100%',marginTop:20},buyerClose:{alignSelf:'center',padding:12},buyerRefresh:{marginTop:28,padding:12},buyerRefreshText:{fontSize:12,color:'#A39BA5'},
   page: { flex: 1, backgroundColor: '#FFFFFF' }, header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, borderBottomWidth: 1, borderBottomColor: '#ECEEF2', backgroundColor: '#FFF' }, back: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 12, flexShrink: 0 }, buyerBack: { backgroundColor: 'transparent' }, walletBack: { backgroundColor: '#DCE8D2' }, headerTitle: { fontSize: 19, fontWeight: '600', color: '#1A2517', marginLeft: 12, lineHeight: 19, transform: [{ translateY: 1 }] }, content: { padding: 16, paddingBottom: 38, gap: 14 }, hero: { borderRadius: 16, borderWidth: 0, padding: 18, alignItems: 'center' }, eyebrow: { fontSize: 10, fontWeight: '800', letterSpacing: 1.3, alignSelf: 'flex-start' }, title: { fontSize: 24, fontWeight: '500', color: '#202735', marginTop: 8 }, subtitle: { fontSize: 13, color: '#707887', textAlign: 'center', marginTop: 5, lineHeight: 19 }, qrFrame: { backgroundColor: '#FFF', padding: 14, borderRadius: 18, marginTop: 20, minHeight: 236, minWidth: 236, alignItems: 'center', justifyContent: 'center' }, qrLoading: { minHeight: 208, width: 208, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 10 }, qrLoadingText: { fontSize: 12, lineHeight: 18, fontWeight: '700', textAlign: 'center' }, scanState: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: 14, borderWidth: 1, marginBottom: 4 }, caption: { fontSize: 12, color: '#6D7582', textAlign: 'center', marginTop: 14, lineHeight: 18 }, primary: { minHeight: 46, borderRadius: 13, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, marginTop: 18, width: '100%' }, primaryText: { fontSize: 14, fontWeight: '700', color: '#FFF' }, idLabel: { fontSize: 10, fontWeight: '500', letterSpacing: 0.8, color: '#8C7790', marginTop: 15 }, idValue: { fontSize: 17, fontWeight: '500', color: '#35253A', marginTop: 5 }, muted: { fontSize: 12, color: '#747C8B', lineHeight: 18 }, scannerCard: { padding: 16, borderRadius: 18, backgroundColor: '#FFF', gap: 10 }, sectionTitle: { fontSize: 16, fontWeight: '800', color: '#202735' }, input: { minHeight: 46, borderWidth: 1, borderColor: '#E1E5EB', borderRadius: 12, paddingHorizontal: 13, fontSize: 14, color: '#202735', backgroundColor: '#FFF' }, outline: { minHeight: 44, borderWidth: 1.3, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }, outlineText: { fontSize: 13, fontWeight: '700' }, recipientIdentity: { flexDirection: 'row', alignItems: 'center', gap: 12 }, recipientAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#FFF' }, recipientAvatarFallback: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#FFF', alignItems: 'center', justifyContent: 'center' }, recipient: { borderTopWidth: 1, borderTopColor: '#ECEEF2', paddingTop: 14, marginTop: 4, gap: 8 }, recipientName: { fontSize: 18, fontWeight: '800', color: '#202735' }, cameraWrap: { gap: 10 }, camera: { height: 300, borderRadius: 14, overflow: 'hidden' }, permissionBox: { minHeight: 140, alignItems: 'center', justifyContent: 'center', gap: 8 }, revokeButton: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 10, marginTop: 12, borderWidth: 1, borderColor: '#E1A6B2' }, revokeText: { color: '#B4455B', fontWeight: '800', fontSize: 12 }
