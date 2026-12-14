@@ -23,6 +23,7 @@ type MemberQrNavigation=Pick<React.ComponentProps<typeof QRIdentityScreen>,
 import {MembershipPreview} from './membership/MembershipPreview';
 import {WardrobeSourceSheet,WardrobeMediaPreview,type WardrobeMode} from './membership/WardrobeImportPreview';
 import {PrivacyPage,MediaPage,RecordPage,ComposePage} from './ProfileTools';
+import {SizeArchivePreview,initialSizeProfiles} from './SizeArchivePreview';
 import {ACCENT,Empty,Header,Pill,Row,photos,palette,s} from './profilePrimitives';
 import {IDENTITY,PRIVACY,POSTS,MEDIA,ROOT,filterPosts,pushRoute,popRoute,type Privacy,type Post,type Tab,type Route,type RecordKey} from './profilePreviewModel';
 
@@ -42,9 +43,12 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const registerGiftBack=React.useCallback((handler:()=>boolean)=>{giftBack.current=handler;return()=>{if(giftBack.current===handler)giftBack.current=null;};},[]);
  const connectionBack=useRef<(()=>boolean)|null>(null);
  const registerConnectionBack=React.useCallback((handler:()=>boolean)=>{connectionBack.current=handler;return()=>{if(connectionBack.current===handler)connectionBack.current=null;};},[]);
+ const [sizeProfiles,setSizeProfiles]=useState(initialSizeProfiles);
+ const sizeBack=useRef<(()=>boolean)|null>(null);
+ const registerSizeBack=React.useCallback((handler:()=>boolean)=>{sizeBack.current=handler;return()=>{if(sizeBack.current===handler)sizeBack.current=null;};},[]);
  const current=stack[stack.length-1];
  const go=(route:Route)=>{if(route.page==='record'&&route.record==='wardrobe'){setSheet('wardrobe');return;}setStack(prev=>pushRoute(prev,route));};
- const back=()=>{if(current.page==='editField'&&editLock.current)return;if(menu){setMenu(null);return;}if(sheet){if(sheet!=='photo'||!photoLock.current)setSheet(null);return;}if(current.id==='wish-recognition'&&giftBack.current?.())return;if(current.id==='membership'&&membershipBack.current?.())return;if(current.page==='connectionPerson'&&connectionBack.current?.())return;if(stack.length===1){onClose();return;}if(current.page==='media')setMedia([]);setStack(prev=>popRoute(prev));};
+ const back=()=>{if(current.page==='editField'&&editLock.current)return;if(menu){setMenu(null);return;}if(sheet){if(sheet!=='photo'||!photoLock.current)setSheet(null);return;}if(current.id==='wish-recognition'&&giftBack.current?.())return;if(current.id==='membership'&&membershipBack.current?.())return;if(current.page==='record'&&current.record==='sizes'&&sizeBack.current?.())return;if(current.page==='connectionPerson'&&connectionBack.current?.())return;if(stack.length===1){onClose();return;}if(current.page==='media')setMedia([]);setStack(prev=>popRoute(prev));};
  const publish=(caption:string,priv:boolean)=>{if(!media.length)return;const photo=MEDIA.find(m=>m.id===media[0])?.photo??0;setPosts(p=>[{id:'work-'+(++nextId.current),photo,title:caption.trim()||'My new work',private:priv,liked:false,saved:false,reacted:false},...p]);setMedia([]);setTab('Works');setPrivateOnly(false);setStack(p=>p.filter(r=>r.page!=='media'&&r.page!=='compose'&&r.page!=='creator'));};
  const identity=memberUserId?{
   ...(account?.identity??IDENTITY),
@@ -71,7 +75,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
   onOpenNotifications={()=>go({id:'connection-notices',page:'connectionNotices'})}/>;
  case 'connectionPerson':return r.personId?<MessagesScreen onBack={back} connectionProfileId={r.personId} connectionProfileSeed={r.person}
   registerConnectionBack={registerConnectionBack}/>:null;
- case 'record':return <RecordPage route={r} c={c} values={values} save={(key,value)=>setValues(p=>({...p,[key]:value}))} back={back}/>;
+ case 'record':if(r.record==='sizes')return <SizeArchivePreview c={c} dark={dark} profiles={sizeProfiles} setProfiles={setSizeProfiles} back={back} registerBack={registerSizeBack} onSummary={value=>setValues(p=>({...p,sizes:value}))}/>;return <RecordPage route={r} c={c} values={values} save={(key,value)=>setValues(p=>({...p,[key]:value}))} back={back}/>;
  case 'detail':{const post=posts.find(p=>p.id===r.post);return <View style={{flex:1,backgroundColor:c.surface}}><Header title="Work" c={c} back={back}/>{post?<ScrollView><Image source={photos[post.photo]} style={{width:'100%',aspectRatio:1}}/><Text style={{fontSize:16,color:c.ink,padding:14}}>{post.title}</Text><View style={{flexDirection:'row',gap:10,padding:14}}>{(['liked','saved','reacted'] as const).map(key=><Pill key={key} c={c} label={key==='liked'?'Like':key==='saved'?'Collect':'React'} selected={post[key]} onPress={()=>setPosts(p=>p.map(x=>x.id===post.id?{...x,[key]:!x[key]}:x))}/>)}</View></ScrollView>:<Empty c={c}/>}</View>;}
  case 'bodyAvatar':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="My avatar" c={c} back={back}/><ScrollView contentContainerStyle={{padding:14,paddingBottom:insets.bottom+20}}><BodyAvatarEditor c={c} initial={avatar} onSave={value=>{saveAvatar(value);back();}}/></ScrollView></View>;
  case 'creator':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="Creator center" c={c} back={back}/><Row c={c} label="Create a work" onPress={()=>go({id:'media',page:'media'})}/><Row c={c} label="My works" value={String(filterPosts(posts,'Works').length)} onPress={()=>{setTab('Works');back();}}/><Empty c={c} text="Creator workspace"/></View>;
