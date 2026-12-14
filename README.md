@@ -11,6 +11,13 @@ npx expo start
 
 Use the Expo QR code with Expo Go or run a platform-specific development build. For a web preview, use `npx expo start --web`.
 
+## Wantiss Member · wishlist and Gift Activity privacy
+
+- Verified received and granted counts appear under the profile arrows. Both counts are public by default when the member has no saved choice. Existing count privacy choices are preserved.
+- An arrow opens the member's wishlist for a visitor and Gift Activity for its owner, on the corresponding direction. Owners can explicitly add active saved products to **My wishlist**. Saves stay private until shared.
+- Gift items start private. Visitors can see a product from Gift Activity only when **both** received and granted activity are public and that specific gift is shared. The giver and recipient manage their own choices. Hiding a gift, turning off either activity setting, or reversing its delivery removes the item from the visitor response.
+- Gift Activity reads verified deliveries. The fulfillment service can attach a catalog product snapshot to the verified gift. Historical deliveries without a product snapshot count toward the total and appear only to the owner without a product name.
+
 ## Wantiss Member · landscape signatures and gender badges
 
 - On iOS and Android, opening Personal signature requests landscape to give the drawing pad more room. Saving or going back restores upright portrait. The pad and its controls also fit the available space when the device declines rotation.

@@ -10,7 +10,7 @@ import {StatusBar} from 'expo-status-bar';
 type Visibility='public'|'friends'|'private';
 type Prefs={discover_phone:boolean;discover_wantiss_id:boolean;discover_email:boolean;discover_qr:boolean;show_last_seen:boolean;show_read_receipts:boolean;moments_visibility:Visibility;membership_visibility:'public'|'private';livestream_visibility:Visibility;show_wishes_granted?:boolean;show_wishes_came_true?:boolean};
 const DEFAULT:Prefs={discover_phone:true,discover_wantiss_id:true,discover_email:true,discover_qr:true,show_last_seen:false,show_read_receipts:true,moments_visibility:'friends',membership_visibility:'private',livestream_visibility:'public'};
-const WISH_COUNT_DEFAULTS={show_wishes_granted:false,show_wishes_came_true:false};
+const WISH_COUNT_DEFAULTS={show_wishes_granted:true,show_wishes_came_true:true};
 const profileFields=Object.keys(DEFAULT).join(',');
 const fieldsWithWishes=profileFields+',show_wishes_granted,show_wishes_came_true';
 export default function ProfilePrivacyScreen({onBack}:{onBack:()=>void}){

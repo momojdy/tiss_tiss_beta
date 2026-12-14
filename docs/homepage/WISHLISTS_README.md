@@ -20,9 +20,17 @@ Use the bundled Inter Regular face (400 weight), compact text hierarchy, 1.25 dp
 
 ## Supabase profile recognition
 
-The recognition migration was applied to the live Wantiss Supabase project on 2026-12-14. Supabase recorded `20261214111159_wantiss_wish_recognition` for the SQL in `20261214105900_wantiss_wish_recognition.sql`. Live checks confirmed the owner sees zero for an empty history, visitors see null for hidden totals, and only the service role can record gift events. Each member can share either count independently under **Permissions & Privacy**. Visitors see only opted-in counts, and blocked relationships receive neither count. The account owner can see both totals.
+The recognition migration was applied to the live Wantiss Supabase project on 2026-12-14. Supabase recorded `20261214111159_wantiss_wish_recognition` for the SQL in `20261214105900_wantiss_wish_recognition.sql`. Live checks confirmed the owner sees zero for an empty history, visitors see null for hidden totals, and only the service role can record gift events. The initial rollout made both counts opt-in. The defaults described below now apply when the member has no saved choice. Existing choices remain intact, and the owner can see both totals.
 
 The live fulfillment service must call `wantiss_record_wish_fulfillment` with its service-role credentials after a real wishlist gift changes state. Use one stable gift UUID, immutable giver and recipient IDs, and a strictly increasing event version from the source. Supply a verified delivery timestamp and an opaque fulfillment reference when reporting `delivered`. Report unresolved disputes and terminal disqualifications as newer states. The endpoint ignores identical and older deliveries and rejects conflicting reuse of an event version. Regular shopping orders and preview activity have no ingestion path into this projection. Production wishlist checkout and the fulfillment producer are pending.
+
+## Public wishlist and gift item consent
+
+The real account profile shows delivered totals underneath the arrows. A visitor opens the member's wishlist, and the owner opens Gift Activity on the selected tab. Counts default to public for accounts without a saved choice. The wishlist lists only active products explicitly shared from the member's private Saved list.
+
+Gift item permissions are separate. Both activity controls and the relevant per-gift switch must be on to expose an item. The sharing choice applies only to that owner's display. Public responses omit the real gift ID, delivery date, fulfillment reference and identities of the parties. A reversal or hiding the gift removes it from the visitor response.
+
+After recording the trusted delivery event, the fulfillment service can call `wantiss_record_wish_gift_product(p_gift, p_product)` with service-role credentials to attach an immutable catalog title. The product must exist in the live catalog. Only a delivered gift with that snapshot can be shared. Earlier events without product data still count. The wishlist surfaces do not introduce a payment or checkout flow.
 
 ## Production architecture for wishlist checkout and fulfillment
 
