@@ -9,6 +9,8 @@
 | Admin country-entry preview | `f6b3a3d108e265c110b74eddc316f6109b4ca9a3` still fails Main homepage country-entry preview parity. Agent 5 retains implementation ownership. [Admin CI](https://github.com/momojdy/tiss-admin/actions/runs/48944031925) |
 | Specialist artifacts and Page update | The shared Page redirects to sign-in in Cloud Chrome. This session exposes neither a Space nor a Pages connector. The exact four deliveries were requested together. [Intake register](AGENT_WORK_REGISTER.md) |
 
+The same gate failures persisted on the verified picker pair, Consumer `80dadd01` and Admin `0e1697c`. Consumer purchase, Edge Functions and settlement concurrency passed. [Expo validation](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49218501703) · [Home CI](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49218501843) · [Admin CI](https://github.com/momojdy/tiss-admin/actions/runs/49218548682)
+
 ## 2026-12-12 · Paired CI
 
 | Gate | Source and result |

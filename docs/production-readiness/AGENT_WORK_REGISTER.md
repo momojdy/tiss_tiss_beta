@@ -13,6 +13,7 @@ The shared WANTISS Page redirects to sign-in in Cloud Chrome, and the session ha
 | 4 | Connector-readable QA packet and downloadable evidence archives. | Blocked on retrieval. Exact-revision CI failures reproduced independently. No new shared harness patch has been reviewed or integrated. |
 | 5 | Encoded Admin and CMS ZIP and declared ZIP SHA-256. | Blocked on retrieval. Base revisions, patch contents and internal checksums await the archive. |
 | 2 | Business information picker fixes, stable control IDs and isolated evidence at the exact bases above. | Integrated with this register update. Nine staged User/Auth and browser scenarios, Expo web export, TypeScript, lint and paired census passed. WP-02 stays open for native and remaining routes. [Picker evidence](WP02_BUSINESS_INFORMATION_PICKER_VERIFICATION.json) |
+| 2 | Change password walk at Consumer `80dadd01` and Admin `0e1697c`, with stable overlay and control mapping. | Tested in Chromium with an isolated GoTrue user. All nine cases passed, including the confirmed update, sheet return and fresh sign-in. [Password evidence](WP02_BUSINESS_PASSWORD_VERIFICATION.json) |
 
 Review the independent QA infrastructure first, then backend contracts before dependent Consumer wiring, followed by Admin and CMS candidates and the approved visual evidence. Existing December 12 Home, purchase and compact inbox commits are already integrated. Check each older patch against the new account-scoped five-language source before applying it.
 

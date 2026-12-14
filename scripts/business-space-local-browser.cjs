@@ -128,6 +128,11 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, adminRo
       await button('Sign in').tap();
     }
 
+    if (process.env.WANTISS_BROWSER_CENSUS === 'business-password') {
+      await require('./business-space-local-password.cjs')({ actors, businesses, pg, scenario, signIn, withPage, evidence });
+      return;
+    }
+
     if (process.env.WANTISS_BROWSER_CENSUS === 'business-information-pickers') {
       await require('./business-space-local-information-pickers.cjs')({ actors, businesses, pg, scenario, signIn, withPage, evidence });
       return;
