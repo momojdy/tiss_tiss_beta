@@ -40,10 +40,11 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
  const [loadState,setLoadState]=useState<'loading'|'ready'|'error'>('loading');
  const loadRequest=useRef(0);
  const settingsUser=useRef<string|null>(null);
- const notificationWrite=useRef(false);
+ const preferenceWrite=useRef(false);
  const [saving,setSaving]=useState(false);
  const [saved,setSaved]=useState(false);
  const [failedNotification,setFailedNotification]=useState<NotificationChange|null>(null);
+ const [failedRegion,setFailedRegion]=useState<string|null>(null);
  const {locale,t,owner,ready,saving:languageSaving}=useWantissLanguage();
  const [region,setRegion]=useState('Haiti');
  const [currency,setCurrency]=useState('USD');
@@ -90,12 +91,12 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
   void load();
   return()=>{loadRequest.current++;settingsUser.current=null;};
  },[load]);
- const persist=async(next?:{region?:string;currency?:string;privacy?:typeof privacy})=>{
+ const persist=async(next?:{currency?:string;privacy?:typeof privacy})=>{
   if(loadState!=='ready')return;
   setSaving(true);setSaved(false);
   try {
    const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error('Please sign in again.');
-   const row={user_id:user.id,region:next?.region??region,currency:next?.currency??currency,notification_preferences:notifications,privacy_preferences:next?.privacy??privacy,updated_at:new Date().toISOString()};
+   const row={user_id:user.id,currency:next?.currency??currency,notification_preferences:notifications,privacy_preferences:next?.privacy??privacy,updated_at:new Date().toISOString()};
    const {error}=await supabase.from('user_settings').upsert(row,{onConflict:'user_id'});if(error)throw error;
    if(next?.currency){const {error:currencyError}=await supabase.from('profiles').update({preferred_currency:next.currency}).eq('id',user.id);if(currencyError)throw currencyError;}
    setSaved(true);
@@ -103,11 +104,37 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
   finally{setSaving(false);}
  };
  const chooseLanguage=async(code:string)=>{setSaved(false);try{await saveWantissLanguage(code,owner??undefined);setSaved(true);}catch(e){Alert.alert(t('Could not save settings'),e instanceof Error?t(e.message):t('Please try again.'));}};
+ const saveRegion=async(nextRegion:string)=>{
+  const userId=settingsUser.current;
+  if(!userId||loadState!=='ready'||saving||preferenceWrite.current||nextRegion===region)return;
+  const isCurrent=()=>settingsUser.current===userId;
+  preferenceWrite.current=true;
+  setSaving(true);setSaved(false);setFailedRegion(null);
+  try{
+   const {data:{user},error:userError}=await supabase.auth.getUser();
+   if(userError||user?.id!==userId)throw new Error('Please sign in again.');
+   if(!isCurrent())return;
+   const patch={region:nextRegion,updated_at:new Date().toISOString()};
+   const {data:updated,error:updateError}=await supabase.from('user_settings').update(patch).eq('user_id',userId).select('region').maybeSingle();
+   if(updateError)throw updateError;
+   if(!isCurrent())return;
+   if(!updated){
+    const {data:created,error:createError}=await supabase.from('user_settings').upsert({...patch,user_id:userId,currency},{onConflict:'user_id',ignoreDuplicates:true}).select('region').maybeSingle();
+    if(createError||!created)throw new Error('Could not save settings');
+   }
+   if(isCurrent()){setRegion(nextRegion);setSaved(true);}
+  }catch{
+   if(isCurrent())setFailedRegion(nextRegion);
+  }finally{
+   preferenceWrite.current=false;
+   if(isCurrent())setSaving(false);
+  }
+ };
  const saveNotification=async(change:NotificationChange)=>{
   const userId=settingsUser.current;
-  if(!userId||loadState!=='ready'||saving||notificationWrite.current)return;
+  if(!userId||loadState!=='ready'||saving||preferenceWrite.current)return;
   const isCurrent=()=>settingsUser.current===userId;
-  notificationWrite.current=true;
+  preferenceWrite.current=true;
   setSaving(true);setSaved(false);setFailedNotification(null);
   try{
    const {data:{user},error:userError}=await supabase.auth.getUser();
@@ -128,7 +155,7 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
   }catch{
    if(isCurrent())setFailedNotification(change);
   }finally{
-   notificationWrite.current=false;
+   preferenceWrite.current=false;
    if(isCurrent())setSaving(false);
   }
  };
@@ -161,7 +188,16 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
   </View>
  ):<ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
  {screen==='language'&&<><Text style={styles.intro}>{t("App language")}</Text><Text style={styles.helper}>{t("Choose your preferred language. This preference is saved to your Wantiss account.")}</Text>{LANGUAGES.map(item=><Pressable key={item.code} disabled={!ready||!owner||languageSaving} accessibilityRole="radio" accessibilityLabel={item.label} aria-checked={locale===item.code} accessibilityState={{checked:locale===item.code,disabled:!ready||!owner||languageSaving}} onPress={()=>void chooseLanguage(item.code)} style={styles.choice}><Text style={styles.label}>{item.label}</Text><Ionicons name={locale===item.code?'radio-button-on':'radio-button-off'} size={21} color={locale===item.code?ink:unselected}/></Pressable>)}</>}
- {screen==='regionCurrency'&&<><Text style={styles.intro}>{t("Regional settings")}</Text><Text style={styles.helper}>{t("These choices are saved to your Wantiss account and can be changed any time.")}</Text><Text style={styles.fieldLabel}>{t("Region")}</Text>{REGIONS.map(item=><Pressable key={item} onPress={()=>{setRegion(item);void persist({region:item});}} style={styles.choice}><Text style={styles.label}>{item}</Text><Ionicons name={region===item?'radio-button-on':'radio-button-off'} size={21} color={region===item?ink:unselected}/></Pressable>)}<View style={styles.sectionStripe}/><Text style={styles.fieldLabel}>{t("Preferred currency")}</Text>{CURRENCIES.map(item=><Pressable key={item} onPress={()=>{setCurrency(item);void persist({currency:item});}} style={styles.choice}><View><Text style={styles.label}>{item}</Text><Text style={styles.subLabel}>{item==='USD'?'US Dollar':item==='HTG'?'Haitian Gourde':'Dominican Peso'}</Text></View><Ionicons name={currency===item?'radio-button-on':'radio-button-off'} size={21} color={currency===item?ink:unselected}/></Pressable>)}</>}
+ {screen==='regionCurrency'&&<>
+  <Text style={styles.intro}>{t('Regional settings')}</Text>
+  <Text style={styles.helper}>{t('These choices are saved to your Wantiss account and can be changed any time.')}</Text>
+  <Text style={styles.fieldLabel}>{t('Region')}</Text>
+  {REGIONS.map(item=><Pressable key={item} accessibilityRole="radio" accessibilityLabel={item} aria-checked={region===item} accessibilityState={{checked:region===item}} disabled={saving} onPress={()=>void saveRegion(item)} style={styles.choice}><Text style={styles.label}>{item}</Text><Ionicons name={region===item?'radio-button-on':'radio-button-off'} size={21} color={region===item?ink:unselected}/></Pressable>)}
+  {failedRegion&&<View style={{marginTop:12}}><Text accessibilityRole="alert" style={styles.helper}>{t('Could not save settings')}</Text><Pressable testID="main-settings-region-save-retry" accessibilityRole="button" disabled={saving} onPress={()=>void saveRegion(failedRegion)} style={styles.outlineButton}><Text style={styles.outlineText}>{t('Retry')}</Text></Pressable></View>}
+  <View style={styles.sectionStripe}/>
+  <Text style={styles.fieldLabel}>{t('Preferred currency')}</Text>
+  {CURRENCIES.map(item=><Pressable key={item} disabled={saving} onPress={()=>{setCurrency(item);void persist({currency:item});}} style={styles.choice}><View><Text style={styles.label}>{item}</Text><Text style={styles.subLabel}>{item==='USD'?'US Dollar':item==='HTG'?'Haitian Gourde':'Dominican Peso'}</Text></View><Ionicons name={currency===item?'radio-button-on':'radio-button-off'} size={21} color={currency===item?ink:unselected}/></Pressable>)}
+ </>}
  {screen==='notifications'&&<><Text style={styles.intro}>{t("Notification preferences")}</Text><Text style={styles.helper}>{t("Choose which Wantiss updates you would like to receive. Account and security notices may still be sent when necessary.")}</Text><View style={styles.permissionCard}><View style={styles.permissionCopy}><Text style={styles.label}>{t("Device notifications")}</Text><Text style={styles.subLabel}>{deviceNotifications==='granted'?'Allowed on this device':deviceNotifications==='denied'?'Blocked in device settings':deviceNotifications==='unsupported'?'Status unavailable on this device':'Permission has not been granted yet'}</Text></View><Pressable onPress={()=>{void(async()=>{try{if(deviceNotifications==='undetermined'){const permission=await Notifications.requestPermissionsAsync();setDeviceNotifications(permission.granted?'granted':permission.status==='denied'?'denied':'undetermined');if(permission.granted)return;}await Linking.openSettings();}catch{Alert.alert('Device settings unavailable','Open your device settings to manage Wantiss notification permissions.');}})();}} style={styles.permissionButton}><Text style={styles.permissionButtonText}>{deviceNotifications==='undetermined'?'Enable':'Manage'}</Text></Pressable></View>{([{key:'orders',title:'Orders and deliveries',desc:'Order updates, dispatch and delivery status'},{key:'promotions',title:'Offers and promotions',desc:'Deals, recommendations and special offers'},{key:'account',title:'Account and security',desc:'Sign-in, verification and important account activity'},{key:'wallet',title:'Wallet activity',desc:'Wallet balances and payment activity'}] as const).map(item=><View key={item.key} style={styles.toggleRow}><View style={styles.toggleCopy}><Text style={styles.label}>{item.title}</Text><Text style={styles.subLabel}>{item.desc}</Text></View><Switch value={notifications[item.key]} disabled={saving} onValueChange={value=>void saveNotification({key:item.key,value})} trackColor={{false:'#D8D4DB',true:'#D6A6C4'}} thumbColor={notifications[item.key]?INK:'#FFFFFF'}/></View>)}<Pressable testID="settings-shop-messages" accessibilityRole="button" accessibilityLabel="Shop messages" onPress={()=>setShopMessagesOpen(true)} style={styles.toggleRow}><View style={styles.toggleCopy}><Text style={styles.label}>{t("Shop messages")}</Text><Text style={styles.subLabel}>{t("Customer-service, order and marketing alerts")}</Text></View><Ionicons name="chevron-forward-outline" color={muted} size={18}/></Pressable></>}
  {screen==='privacy'&&<><Text style={styles.intro}>{t("Privacy & permissions")}</Text><Text style={styles.helper}>{t("Control optional data use. These settings are stored with your account.")}</Text><View style={styles.toggleRow}><View style={styles.toggleCopy}><Text style={styles.label}>{t("Personalized experience")}</Text><Text style={styles.subLabel}>{t("Use activity to personalize recommendations and content.")}</Text></View><Switch value={privacy.personalization} onValueChange={value=>togglePrivacy('personalization',value)} trackColor={{false:'#D8D4DB',true:'#D6A6C4'}} thumbColor={privacy.personalization?INK:'#FFFFFF'}/></View><View style={styles.toggleRow}><View style={styles.toggleCopy}><Text style={styles.label}>{t("Optional analytics")}</Text><Text style={styles.subLabel}>{t("Allow usage analytics to help improve Wantiss.")}</Text></View><Switch value={privacy.analytics} onValueChange={value=>togglePrivacy('analytics',value)} trackColor={{false:'#D8D4DB',true:'#D6A6C4'}} thumbColor={privacy.analytics?INK:'#FFFFFF'}/></View><View style={styles.sectionStripe}/><Text style={styles.fieldLabel}>{t("Device permissions")}</Text><Text style={styles.helper}>{t("Device permissions such as notifications are controlled by your phone. You can review or change them in your device settings.")}</Text><Pressable style={styles.outlineButton} onPress={()=>{void Linking.openSettings().catch(()=>Alert.alert('Device settings unavailable','Open your device settings to manage Wantiss permissions.'));}}><Text style={styles.outlineText}>{t("Open device settings")}</Text></Pressable><Text style={styles.fieldLabel}>{t("Account data")}</Text><Text style={styles.helper}>{t("You can review or update personal information and saved addresses from Settings. To request a copy of your data or account deletion, contact Wantiss through Help Center.")}</Text><Pressable style={styles.outlineButton} onPress={()=>Alert.alert('Privacy support','Use Help Center to submit a privacy request. Include the account email so the team can verify your request.')}><Text style={styles.outlineText}>{t("Contact privacy support")}</Text></Pressable></>}
  {screen==='help'&&<>

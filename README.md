@@ -35,6 +35,8 @@ Buyer Account & Security and Login Devices now follow manual Main appearance. Is
 
 Buyer Help Center now displays missing fields, rejected requests and confirmed submission in the form. Isolated verification preserved the draft after rejection and recorded one request visible to its owner. [Help Center evidence](docs/production-readiness/WP02_BUYER_HELP_CENTER_VERIFICATION.json)
 
+Buyer Region keeps the saved selection if a write fails. Retry saves only Region, and the first save retains the legacy profile currency. Chromium also verified the existing currency save preserves a concurrent region change. [Region evidence](docs/production-readiness/WP02_BUYER_REGION_PREFERENCE_VERIFICATION.json)
+
 This Consumer checkpoint fixes rapid feature appearance toggles and reconciles Following, Me and profile, membership, Shopping vouchers and Wishlist routes. The Marketplace product preview opens in Expo web with its original image proportions. Isolated browser checks also verified the signed-in Wallet group preview and Business Space Promotions. The preview join left the Wallet and ledger unchanged. Business Space also clears abandoned two-step verification, confirms security actions on web and records private workspace data-export requests. The isolated Vendor QR check verified rotation and the publication guards. See the paired source revisions, isolated evidence and open gates in the [production-readiness README](README_PRODUCTION_READINESS.md).
 
 ## App entry points

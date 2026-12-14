@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "consumerBase": "c2ec251613bc6136f3fa4bf5ce05b64c875534cf",
+  "adminBase": "4901909e6dcd0666659ec2abc12cd89fb1507c04",
+  "testedConsumerSourceBlob": "7b79094b3ee5b2cb32db85a5e604d4ba6211e0a5",
+  "runner": "scripts/buyer-local-region-preference.cjs",
+  "surfaceId": "WTX-SURFACE-BUYER-SETTINGS-DETAIL",
+  "controlCandidateIds": [
+    "WTX-GENERAL-C-b024d55f2511",
+    "WTX-GENERAL-C-622183dad5e7"
+  ],
+  "scope": "Region preference and the existing currency success path in Chromium on the Expo web export, disposable GoTrue, PostgreSQL and PostgREST, and tracked owner settings policies.",
+  "baseline": {
+    "classification": "FAIL",
+    "detail": "A real 403 rejected the choice and the old export displayed no save error.",
+    "reportSha256": "5b4491f7d7b0b948f6b14b1c0a3169e4680593edf76d8a97c0ad2d2856b842b8"
+  },
+  "verified": {
+    "scenariosPassed": 12,
+    "reportSha256": "714c772e86b72fb3f3dd457ea62c63a880865690c1393c548b2980cbf3b2fdc2",
+    "rejectionPreservedSelection": true,
+    "retryTouchedRegionOnly": true,
+    "firstRegionKeptLegacyCurrency": true,
+    "currencySaveLeftNewRegionIntact": true,
+    "keyboardReturnAndReopen": true,
+    "currencySplitDiagnostic": "Profile update returned 204 with zero rows and the settings and profile currencies diverged."
+  },
+  "notificationsSaveRegression": {
+    "scenariosPassed": 10,
+    "reportSha256": "528e4d2a5e6a7373aac7563b7d6c1a05148075b6c28c4fbd767fe067e20733fd"
+  },
+  "screenshotSha256": {
+    "buyer-region-rejected.png": "41dc1bbc97005132f342a06e5b6608320f7dd9c47bd1e1059593eff52cfe1b0a"
+  },
+  "checks": [
+    "Expo web export",
+    "TypeScript",
+    "configured lint",
+    "10 manual appearance tests"
+  ],
+  "evidenceArchive": "wantiss-agent2-dec14-region-preference.tar.gz",
+  "open": [
+    "Installed mobile verification",
+    "Atomic currency save and failure recovery across the existing settings and profile writes"
+  ]
+}
