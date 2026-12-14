@@ -18,6 +18,8 @@ Buyer Notifications waits for the save response before changing the displayed sw
 
 Buyer Account & Security follows the shared Main palette on the header, rows and sheets. Login Devices verified both modes and keyboard return in isolated Expo web. The two-session regression continued to pass. [Appearance evidence](WP02_BUYER_LOGIN_DEVICES_APPEARANCE_VERIFICATION.json)
 
+Buyer Help Center now shows validation, failure and confirmation where the request is entered. The isolated test reuses the tracked owner-scoped support request table. The Admin Requests workflow remains with Agent 5. [Help Center evidence](WP02_BUYER_HELP_CENTER_VERIFICATION.json)
+
 ## 2026-12-12 · Paired intake and Consumer integration
 
 The refreshed main pair is Consumer `1dba10bc` and Admin `06849d0`. WP-02 remains active. The canonical route map covers Following, Wishlist, profiles, membership, vouchers, purchase panels and manual appearance. The Business Space Profile switch stays on its existing sheet. Following browser evidence is mapped to the feed and comments only. Agent 5 retains remaining Admin and merchant work. Agent 2 integrates the paired evidence after review. [Canonical and runtime routes](RUNTIME_RECONCILIATION.json) · [Specialist reservations](AGENT_WORK_REGISTER.md)

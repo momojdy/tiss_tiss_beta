@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "consumerBase": "53be21938a755192b1e07da2aa00641450ea88c9",
+  "adminBase": "2b6986605a018e7161ab0ce2a86bddc60a6cbe5f",
+  "testedConsumerSourceBlob": "155c47c68c1709da2751008adf4da5bfc17fdcbf",
+  "runner": "scripts/buyer-local-help-center.cjs",
+  "surfaceId": "WTX-SURFACE-BUYER-SETTINGS-DETAIL",
+  "controlCandidateIds": [
+    "WTX-GENERAL-C-01c0d285a719",
+    "WTX-GENERAL-C-b3b94a86b1ba",
+    "WTX-GENERAL-C-2920c884bf61"
+  ],
+  "scope": "Chromium against the Expo web export, disposable GoTrue, PostgreSQL and PostgREST, and tracked support request migration 20261012172018.",
+  "baseline": {
+    "classification": "FAIL",
+    "detail": "Submitting a missing subject did not show the validation message on web.",
+    "reportSha256": "7cb42e90a1ef19936a610fa21ae6c2ed5fc4b017af75680691b5f68d76ddd629"
+  },
+  "verified": {
+    "scenariosPassed": 10,
+    "reportSha256": "8f05a9bef9fb814cbc7b56d55a718cbb35bdbcf1b2131a985bf9407606f60f0d",
+    "validationWithoutWrite": true,
+    "keyboardReturnToSettings": true,
+    "rejectedWriteStatus": 403,
+    "draftRetained": true,
+    "acceptedWriteStatus": 201,
+    "ownedOpenRows": 1,
+    "foreignRows": 0
+  },
+  "notificationsSaveRegression": {
+    "scenariosPassed": 10,
+    "reportSha256": "782457b54bd8f1c087ba566fddd90342586d99281e03aadc20492048c4b6364a"
+  },
+  "screenshotSha256": {
+    "buyer-help-center-sent.png": "12584f740cd7387ff784549e90431e0356438bb2b98cd777752f9bfbeafcc2e6",
+    "buyer-help-center-validation.png": "d5befdfb60264cb7086bd795753d6990cc751dddc58463a00aa2d6cc7bed9192"
+  },
+  "checks": [
+    "Expo web export",
+    "TypeScript",
+    "configured lint",
+    "10 manual appearance tests"
+  ],
+  "evidenceArchive": "wantiss-agent2-dec14-help-center.tar.gz",
+  "open": [
+    "Installed native and screen reader verification",
+    "Remaining Help Center translations",
+    "Staff Requests processing in Tiss Admin"
+  ]
+}

@@ -22,6 +22,11 @@ const REGIONS = ['Haiti','United States','Dominican Republic','Canada','Philippi
 const CURRENCIES = ['USD','HTG','DOP'];
 const DEFAULT_NOTIFICATIONS = {orders:true,promotions:true,account:true,wallet:true};
 type NotificationChange = {key:keyof typeof DEFAULT_NOTIFICATIONS;value:boolean};
+const SUPPORT_FEEDBACK = {
+ invalid: {title:'Add a subject and message', detail:'Tell our support team what you need help with.'},
+ failed: {title:'Could not submit request', detail:'Please try again later.'},
+ sent: {title:'Request sent', detail:'Your support request has been submitted.'},
+} as const;
 
 export default function SettingsDetailScreen({screen,onBack,initialSubject='',shopMessaging}:Props) {
  const insets=useSafeAreaInsets();
@@ -48,6 +53,8 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
  const [message,setMessage]=useState('');
  const [subject,setSubject]=useState(initialSubject);
  const [sending,setSending]=useState(false);
+ const supportWrite=useRef(false);
+ const [supportFeedback,setSupportFeedback]=useState<keyof typeof SUPPORT_FEEDBACK|null>(null);
  const [deviceNotifications,setDeviceNotifications]=useState<'granted'|'denied'|'undetermined'|'unsupported'>('undetermined');
  const settingsUnavailable=loadState==='error'&&(screen==='notifications'||screen==='regionCurrency'||screen==='privacy');
  const load=useCallback(async()=>{
@@ -127,15 +134,21 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
  };
  const togglePrivacy=(key:keyof typeof privacy,value:boolean)=>{const next={...privacy,[key]:value};setPrivacy(next);void persist({privacy:next});};
  const sendSupport=async()=>{
-  if(!subject.trim()||!message.trim()){Alert.alert('Add a subject and message','Tell our support team what you need help with.');return;}
+  if(supportWrite.current)return;
+  const requestSubject=subject.trim(), requestMessage=message.trim();
+  if(!requestSubject||!requestMessage){setSupportFeedback('invalid');return;}
+  supportWrite.current=true;
+  setSupportFeedback(null);
   setSending(true);
   try{
    const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error('Please sign in again.');
-   const {error}=await supabase.from('settings_support_requests').insert({user_id:user.id,subject:subject.trim(),message:message.trim(),email:user.email??email});
+   const {error}=await supabase.from('settings_support_requests').insert({user_id:user.id,subject:requestSubject,message:requestMessage,email:user.email??email});
    if(error)throw error;
-   Alert.alert('Request sent','Your support request has been submitted.');setSubject('');setMessage('');
-  }catch(e){Alert.alert('Could not submit request',e instanceof Error?e.message:'Please try again later.');}
-  finally{setSending(false);}
+   setSubject('');
+   setMessage('');
+   setSupportFeedback('sent');
+  }catch{setSupportFeedback('failed');}
+  finally{supportWrite.current=false;setSending(false);}
  };
  if(screen==='notifications'&&shopMessagesOpen)return <PreviewShopMessageSettings bridge={shopMessaging} onBack={()=>setShopMessagesOpen(false)}/>;
  return <View style={styles.page}><StatusBarCompat barStyle={dark?"light-content":"dark-content"} backgroundColor={dark?MAIN_DARK.surface:"#FFFFFF"}/><View style={[styles.header,{paddingTop:insets.top+8}]}><Pressable onPress={onBack} style={styles.back} accessibilityRole="button" accessibilityLabel={t('Back')}><Ionicons name="chevron-back" size={24} color={ink}/></Pressable><Text style={styles.title}>{t(TITLES[screen])}</Text><View style={styles.balance}/></View><View style={styles.stripe}/>
@@ -151,7 +164,22 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
  {screen==='regionCurrency'&&<><Text style={styles.intro}>{t("Regional settings")}</Text><Text style={styles.helper}>{t("These choices are saved to your Wantiss account and can be changed any time.")}</Text><Text style={styles.fieldLabel}>{t("Region")}</Text>{REGIONS.map(item=><Pressable key={item} onPress={()=>{setRegion(item);void persist({region:item});}} style={styles.choice}><Text style={styles.label}>{item}</Text><Ionicons name={region===item?'radio-button-on':'radio-button-off'} size={21} color={region===item?ink:unselected}/></Pressable>)}<View style={styles.sectionStripe}/><Text style={styles.fieldLabel}>{t("Preferred currency")}</Text>{CURRENCIES.map(item=><Pressable key={item} onPress={()=>{setCurrency(item);void persist({currency:item});}} style={styles.choice}><View><Text style={styles.label}>{item}</Text><Text style={styles.subLabel}>{item==='USD'?'US Dollar':item==='HTG'?'Haitian Gourde':'Dominican Peso'}</Text></View><Ionicons name={currency===item?'radio-button-on':'radio-button-off'} size={21} color={currency===item?ink:unselected}/></Pressable>)}</>}
  {screen==='notifications'&&<><Text style={styles.intro}>{t("Notification preferences")}</Text><Text style={styles.helper}>{t("Choose which Wantiss updates you would like to receive. Account and security notices may still be sent when necessary.")}</Text><View style={styles.permissionCard}><View style={styles.permissionCopy}><Text style={styles.label}>{t("Device notifications")}</Text><Text style={styles.subLabel}>{deviceNotifications==='granted'?'Allowed on this device':deviceNotifications==='denied'?'Blocked in device settings':deviceNotifications==='unsupported'?'Status unavailable on this device':'Permission has not been granted yet'}</Text></View><Pressable onPress={()=>{void(async()=>{try{if(deviceNotifications==='undetermined'){const permission=await Notifications.requestPermissionsAsync();setDeviceNotifications(permission.granted?'granted':permission.status==='denied'?'denied':'undetermined');if(permission.granted)return;}await Linking.openSettings();}catch{Alert.alert('Device settings unavailable','Open your device settings to manage Wantiss notification permissions.');}})();}} style={styles.permissionButton}><Text style={styles.permissionButtonText}>{deviceNotifications==='undetermined'?'Enable':'Manage'}</Text></Pressable></View>{([{key:'orders',title:'Orders and deliveries',desc:'Order updates, dispatch and delivery status'},{key:'promotions',title:'Offers and promotions',desc:'Deals, recommendations and special offers'},{key:'account',title:'Account and security',desc:'Sign-in, verification and important account activity'},{key:'wallet',title:'Wallet activity',desc:'Wallet balances and payment activity'}] as const).map(item=><View key={item.key} style={styles.toggleRow}><View style={styles.toggleCopy}><Text style={styles.label}>{item.title}</Text><Text style={styles.subLabel}>{item.desc}</Text></View><Switch value={notifications[item.key]} disabled={saving} onValueChange={value=>void saveNotification({key:item.key,value})} trackColor={{false:'#D8D4DB',true:'#D6A6C4'}} thumbColor={notifications[item.key]?INK:'#FFFFFF'}/></View>)}<Pressable testID="settings-shop-messages" accessibilityRole="button" accessibilityLabel="Shop messages" onPress={()=>setShopMessagesOpen(true)} style={styles.toggleRow}><View style={styles.toggleCopy}><Text style={styles.label}>{t("Shop messages")}</Text><Text style={styles.subLabel}>{t("Customer-service, order and marketing alerts")}</Text></View><Ionicons name="chevron-forward-outline" color={muted} size={18}/></Pressable></>}
  {screen==='privacy'&&<><Text style={styles.intro}>{t("Privacy & permissions")}</Text><Text style={styles.helper}>{t("Control optional data use. These settings are stored with your account.")}</Text><View style={styles.toggleRow}><View style={styles.toggleCopy}><Text style={styles.label}>{t("Personalized experience")}</Text><Text style={styles.subLabel}>{t("Use activity to personalize recommendations and content.")}</Text></View><Switch value={privacy.personalization} onValueChange={value=>togglePrivacy('personalization',value)} trackColor={{false:'#D8D4DB',true:'#D6A6C4'}} thumbColor={privacy.personalization?INK:'#FFFFFF'}/></View><View style={styles.toggleRow}><View style={styles.toggleCopy}><Text style={styles.label}>{t("Optional analytics")}</Text><Text style={styles.subLabel}>{t("Allow usage analytics to help improve Wantiss.")}</Text></View><Switch value={privacy.analytics} onValueChange={value=>togglePrivacy('analytics',value)} trackColor={{false:'#D8D4DB',true:'#D6A6C4'}} thumbColor={privacy.analytics?INK:'#FFFFFF'}/></View><View style={styles.sectionStripe}/><Text style={styles.fieldLabel}>{t("Device permissions")}</Text><Text style={styles.helper}>{t("Device permissions such as notifications are controlled by your phone. You can review or change them in your device settings.")}</Text><Pressable style={styles.outlineButton} onPress={()=>{void Linking.openSettings().catch(()=>Alert.alert('Device settings unavailable','Open your device settings to manage Wantiss permissions.'));}}><Text style={styles.outlineText}>{t("Open device settings")}</Text></Pressable><Text style={styles.fieldLabel}>{t("Account data")}</Text><Text style={styles.helper}>{t("You can review or update personal information and saved addresses from Settings. To request a copy of your data or account deletion, contact Wantiss through Help Center.")}</Text><Pressable style={styles.outlineButton} onPress={()=>Alert.alert('Privacy support','Use Help Center to submit a privacy request. Include the account email so the team can verify your request.')}><Text style={styles.outlineText}>{t("Contact privacy support")}</Text></Pressable></>}
- {screen==='help'&&<><Text style={styles.intro}>{t("How can we help?")}</Text><Text style={styles.helper}>{t("Send our support team a message. Include enough detail for us to understand the issue, but never include your password or verification code.")}</Text><Text style={styles.fieldLabel}>{t("Your email")}</Text><View style={styles.readOnly}><Text style={styles.readOnlyText}>{email||'Signed-in email unavailable'}</Text></View><Text style={styles.fieldLabel}>{t("Subject")}</Text><TextInput value={subject} onChangeText={setSubject} placeholder="What do you need help with?" placeholderTextColor={dark?muted:"#A6A1AB"} style={styles.input}/><Text style={styles.fieldLabel}>{t("Message")}</Text><TextInput value={message} onChangeText={setMessage} placeholder="Describe the issue…" placeholderTextColor={dark?muted:"#A6A1AB"} style={[styles.input,styles.messageInput]} multiline textAlignVertical="top"/><Pressable disabled={sending} onPress={()=>void sendSupport()} style={[styles.primaryButton,sending&&{opacity:.6}]}><Text style={styles.primaryText}>{t(sending?'Sending…':'Send support request')}</Text></Pressable><Text style={styles.subLabel}>{t("If support submission is unavailable, please try again later. No request is marked as sent unless the server confirms it.")}</Text></>}
+ {screen==='help'&&<>
+  <Text style={styles.intro}>{t('How can we help?')}</Text>
+  <Text style={styles.helper}>{t('Send our support team a message. Include enough detail for us to understand the issue, but never include your password or verification code.')}</Text>
+  <Text style={styles.fieldLabel}>{t('Your email')}</Text>
+  <View style={styles.readOnly}><Text style={styles.readOnlyText}>{email||'Signed-in email unavailable'}</Text></View>
+  <Text style={styles.fieldLabel}>{t('Subject')}</Text>
+  <TextInput accessibilityLabel={t('Subject')} value={subject} onChangeText={value=>{setSubject(value);setSupportFeedback(null);}} editable={!sending} placeholder={t('What do you need help with?')} placeholderTextColor={dark?muted:'#A6A1AB'} style={styles.input}/>
+  <Text style={styles.fieldLabel}>{t('Message')}</Text>
+  <TextInput accessibilityLabel={t('Message')} value={message} onChangeText={value=>{setMessage(value);setSupportFeedback(null);}} editable={!sending} placeholder={t('Describe the issue…')} placeholderTextColor={dark?muted:'#A6A1AB'} style={[styles.input,styles.messageInput]} multiline textAlignVertical="top"/>
+  {supportFeedback&&<View accessibilityLiveRegion="polite" accessibilityRole={supportFeedback==='sent'?undefined:'alert'}>
+   <Text style={styles.fieldLabel}>{t(SUPPORT_FEEDBACK[supportFeedback].title)}</Text>
+   <Text style={styles.helper}>{t(SUPPORT_FEEDBACK[supportFeedback].detail)}</Text>
+  </View>}
+  <Pressable accessibilityRole="button" accessibilityState={{busy:sending}} disabled={sending} onPress={()=>void sendSupport()} style={[styles.primaryButton,sending&&{opacity:.6}]}><Text style={styles.primaryText}>{t(sending?'Sending…':'Send support request')}</Text></Pressable>
+  <Text style={styles.subLabel}>{t('If support submission is unavailable, please try again later. No request is marked as sent unless the server confirms it.')}</Text>
+ </>}
  {screen==='about'&&<><View style={styles.brandMark}><Text style={styles.brandText}>{t("W")}</Text></View><Text style={styles.aboutTitle}>{t("Wantiss")}</Text><Text style={styles.aboutVersion}>{t("Version 1.10")}</Text><Text style={styles.aboutBody}>{t("Wantiss brings everyday shopping, services and payments together in one place, connecting customers with useful experiences for Haiti and the Haitian diaspora.")}</Text><View style={styles.sectionStripe}/><View style={styles.infoRow}><Text style={styles.label}>{t("Application")}</Text><Text style={styles.subLabel}>{t("Wantiss")}</Text></View><View style={styles.infoRow}><Text style={styles.label}>{t("Version")}</Text><Text style={styles.subLabel}>{t("1.10")}</Text></View><View style={styles.infoRow}><Text style={styles.label}>{t("Support")}</Text><Text style={styles.subLabel}>{t("Available in Help Center")}</Text></View></>}
  {screen==='notifications'&&failedNotification&&<View>
   <Text accessibilityRole="alert" style={styles.saving}>{t('Could not save settings')}</Text>
