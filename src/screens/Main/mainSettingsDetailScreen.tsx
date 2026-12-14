@@ -1,6 +1,6 @@
 import {useWantissLanguage,saveWantissLanguage} from '../../lib/wantissLanguage';
 import {WANTISS_LANGUAGES} from '../../lib/locales';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StatusBar, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { Ionicons } from '@expo/vector-icons';
@@ -30,7 +30,8 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
  const unselected=dark?MAIN_DARK.muted:'#B8B4BD';
  const [shopMessagesOpen,setShopMessagesOpen]=useState(false);
  useEffect(()=>{setShopMessagesOpen(false);},[screen]);
- const [loading,setLoading]=useState(true);
+ const [loadState,setLoadState]=useState<'loading'|'ready'|'error'>('loading');
+ const loadRequest=useRef(0);
  const [saving,setSaving]=useState(false);
  const [saved,setSaved]=useState(false);
  const {locale,t,owner,ready,saving:languageSaving}=useWantissLanguage();
@@ -43,22 +44,40 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
  const [subject,setSubject]=useState(initialSubject);
  const [sending,setSending]=useState(false);
  const [deviceNotifications,setDeviceNotifications]=useState<'granted'|'denied'|'undetermined'|'unsupported'>('undetermined');
+ const settingsUnavailable=loadState==='error'&&(screen==='notifications'||screen==='regionCurrency'||screen==='privacy');
  const load=useCallback(async()=>{
-  setLoading(true);
+  const request=++loadRequest.current;
+  const isCurrent=()=>loadRequest.current===request;
+  setLoadState('loading');
   try {
    const {data:{user},error:userError}=await supabase.auth.getUser(); if(userError) throw userError;
    if(!user) throw new Error('Please sign in again.');
+   if(!isCurrent())return;
    setEmail(user.email??'');
-   try { const permission = await Notifications.getPermissionsAsync(); setDeviceNotifications(permission.granted ? 'granted' : permission.status === 'denied' ? 'denied' : 'undetermined'); } catch { setDeviceNotifications('unsupported'); }
+   try {
+    const permission=await Notifications.getPermissionsAsync();
+    if(isCurrent())setDeviceNotifications(permission.granted?'granted':permission.status==='denied'?'denied':'undetermined');
+   }catch{
+    if(isCurrent())setDeviceNotifications('unsupported');
+   }
+   if(!isCurrent())return;
    const {data,error}=await supabase.from('user_settings').select('*').eq('user_id',user.id).maybeSingle();
    if(error) throw error;
+   if(!isCurrent())return;
    const {data:profile,error:profileError}=await supabase.from('profiles').select('preferred_currency').eq('id',user.id).maybeSingle();if(profileError)throw profileError;
+   if(!isCurrent())return;
    if(data){setRegion(data.region??'Haiti');setCurrency(data.currency??profile?.preferred_currency??'USD');setNotifications({...{orders:true,promotions:true,account:true,wallet:true},...(data.notification_preferences??{})});setPrivacy({...{personalization:true,analytics:false},...(data.privacy_preferences??{})});}else{setCurrency(profile?.preferred_currency??'USD');}
-  } catch(e) { Alert.alert(t('Could not load settings'),e instanceof Error?e.message:'Please try again.');}
-  finally {setLoading(false);}
+   setLoadState('ready');
+  }catch{
+   if(isCurrent())setLoadState('error');
+  }
  },[]);
- useEffect(()=>{void load()},[load]);
+ useEffect(()=>{
+  void load();
+  return()=>{loadRequest.current++;};
+ },[load]);
  const persist=async(next?:{region?:string;currency?:string;notifications?:typeof notifications;privacy?:typeof privacy})=>{
+  if(loadState!=='ready')return;
   setSaving(true);setSaved(false);
   try {
    const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error('Please sign in again.');
@@ -84,7 +103,15 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
   finally{setSending(false);}
  };
  if(screen==='notifications'&&shopMessagesOpen)return <PreviewShopMessageSettings bridge={shopMessaging} onBack={()=>setShopMessagesOpen(false)}/>;
- return <View style={styles.page}><StatusBarCompat barStyle={dark?"light-content":"dark-content"} backgroundColor={dark?MAIN_DARK.surface:"#FFFFFF"}/><View style={[styles.header,{paddingTop:insets.top+8}]}><Pressable onPress={onBack} style={styles.back} accessibilityRole="button" accessibilityLabel={t('Back')}><Ionicons name="chevron-back" size={24} color={ink}/></Pressable><Text style={styles.title}>{t(TITLES[screen])}</Text><View style={styles.balance}/></View><View style={styles.stripe}/>{loading?<View style={styles.loading}><ActivityIndicator color={ink}/><Text style={styles.muted}>{t("Loading your settings…")}</Text></View>:<ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+ return <View style={styles.page}><StatusBarCompat barStyle={dark?"light-content":"dark-content"} backgroundColor={dark?MAIN_DARK.surface:"#FFFFFF"}/><View style={[styles.header,{paddingTop:insets.top+8}]}><Pressable onPress={onBack} style={styles.back} accessibilityRole="button" accessibilityLabel={t('Back')}><Ionicons name="chevron-back" size={24} color={ink}/></Pressable><Text style={styles.title}>{t(TITLES[screen])}</Text><View style={styles.balance}/></View><View style={styles.stripe}/>
+ {loadState==='loading'?(
+  <View style={styles.loading}><ActivityIndicator color={ink}/><Text style={styles.muted}>{t("Loading your settings…")}</Text></View>
+ ):settingsUnavailable?(
+  <View style={styles.loading}>
+   <Text accessibilityRole="alert" style={styles.intro}>{t('Could not load settings')}</Text>
+   <Pressable testID="main-settings-retry" accessibilityRole="button" style={[styles.outlineButton,{paddingHorizontal:18}]} onPress={()=>void load()}><Text style={styles.outlineText}>{t('Retry')}</Text></Pressable>
+  </View>
+ ):<ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
  {screen==='language'&&<><Text style={styles.intro}>{t("App language")}</Text><Text style={styles.helper}>{t("Choose your preferred language. This preference is saved to your Wantiss account.")}</Text>{LANGUAGES.map(item=><Pressable key={item.code} disabled={!ready||!owner||languageSaving} accessibilityRole="radio" accessibilityLabel={item.label} aria-checked={locale===item.code} accessibilityState={{checked:locale===item.code,disabled:!ready||!owner||languageSaving}} onPress={()=>void chooseLanguage(item.code)} style={styles.choice}><Text style={styles.label}>{item.label}</Text><Ionicons name={locale===item.code?'radio-button-on':'radio-button-off'} size={21} color={locale===item.code?ink:unselected}/></Pressable>)}</>}
  {screen==='regionCurrency'&&<><Text style={styles.intro}>{t("Regional settings")}</Text><Text style={styles.helper}>{t("These choices are saved to your Wantiss account and can be changed any time.")}</Text><Text style={styles.fieldLabel}>{t("Region")}</Text>{REGIONS.map(item=><Pressable key={item} onPress={()=>{setRegion(item);void persist({region:item});}} style={styles.choice}><Text style={styles.label}>{item}</Text><Ionicons name={region===item?'radio-button-on':'radio-button-off'} size={21} color={region===item?ink:unselected}/></Pressable>)}<View style={styles.sectionStripe}/><Text style={styles.fieldLabel}>{t("Preferred currency")}</Text>{CURRENCIES.map(item=><Pressable key={item} onPress={()=>{setCurrency(item);void persist({currency:item});}} style={styles.choice}><View><Text style={styles.label}>{item}</Text><Text style={styles.subLabel}>{item==='USD'?'US Dollar':item==='HTG'?'Haitian Gourde':'Dominican Peso'}</Text></View><Ionicons name={currency===item?'radio-button-on':'radio-button-off'} size={21} color={currency===item?ink:unselected}/></Pressable>)}</>}
  {screen==='notifications'&&<><Text style={styles.intro}>{t("Notification preferences")}</Text><Text style={styles.helper}>{t("Choose which Wantiss updates you would like to receive. Account and security notices may still be sent when necessary.")}</Text><View style={styles.permissionCard}><View style={styles.permissionCopy}><Text style={styles.label}>{t("Device notifications")}</Text><Text style={styles.subLabel}>{deviceNotifications==='granted'?'Allowed on this device':deviceNotifications==='denied'?'Blocked in device settings':deviceNotifications==='unsupported'?'Status unavailable on this device':'Permission has not been granted yet'}</Text></View><Pressable onPress={()=>{void(async()=>{try{if(deviceNotifications==='undetermined'){const permission=await Notifications.requestPermissionsAsync();setDeviceNotifications(permission.granted?'granted':permission.status==='denied'?'denied':'undetermined');if(permission.granted)return;}await Linking.openSettings();}catch{Alert.alert('Device settings unavailable','Open your device settings to manage Wantiss notification permissions.');}})();}} style={styles.permissionButton}><Text style={styles.permissionButtonText}>{deviceNotifications==='undetermined'?'Enable':'Manage'}</Text></Pressable></View>{([{key:'orders',title:'Orders and deliveries',desc:'Order updates, dispatch and delivery status'},{key:'promotions',title:'Offers and promotions',desc:'Deals, recommendations and special offers'},{key:'account',title:'Account and security',desc:'Sign-in, verification and important account activity'},{key:'wallet',title:'Wallet activity',desc:'Wallet balances and payment activity'}] as const).map(item=><View key={item.key} style={styles.toggleRow}><View style={styles.toggleCopy}><Text style={styles.label}>{item.title}</Text><Text style={styles.subLabel}>{item.desc}</Text></View><Switch value={notifications[item.key]} onValueChange={value=>toggleNotification(item.key,value)} trackColor={{false:'#D8D4DB',true:'#D6A6C4'}} thumbColor={notifications[item.key]?INK:'#FFFFFF'}/></View>)}<Pressable testID="settings-shop-messages" accessibilityRole="button" accessibilityLabel="Shop messages" onPress={()=>setShopMessagesOpen(true)} style={styles.toggleRow}><View style={styles.toggleCopy}><Text style={styles.label}>{t("Shop messages")}</Text><Text style={styles.subLabel}>{t("Customer-service, order and marketing alerts")}</Text></View><Ionicons name="chevron-forward-outline" color={muted} size={18}/></Pressable></>}

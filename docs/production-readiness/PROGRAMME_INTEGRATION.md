@@ -12,6 +12,8 @@ Buyer Account & Security and its shared action sheet now have separate stable ID
 
 The phone form and its nested country picker now have scoped browser return evidence. The picker accepts the dialing prefix, while closing the form clears the unsaved selection and number. [Phone picker evidence](WP02_BUYER_PHONE_COUNTRY_VERIFICATION.json)
 
+Buyer Notifications keeps preference controls unavailable after a failed read. The verified retry restored the four saved values through isolated PostgREST. Language and Notifications appearance also passed during this checkpoint. [Retry evidence](WP02_BUYER_NOTIFICATION_RETRY_VERIFICATION.json)
+
 ## 2026-12-12 · Paired intake and Consumer integration
 
 The refreshed main pair is Consumer `1dba10bc` and Admin `06849d0`. WP-02 remains active. The canonical route map covers Following, Wishlist, profiles, membership, vouchers, purchase panels and manual appearance. The Business Space Profile switch stays on its existing sheet. Following browser evidence is mapped to the feed and comments only. Agent 5 retains remaining Admin and merchant work. Agent 2 integrates the paired evidence after review. [Canonical and runtime routes](RUNTIME_RECONCILIATION.json) · [Specialist reservations](AGENT_WORK_REGISTER.md)

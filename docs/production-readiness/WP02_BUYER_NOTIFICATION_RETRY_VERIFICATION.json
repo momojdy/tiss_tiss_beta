@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "consumerSourceBase": "ff6c10c23803cf55d98ad6822b230c0913aa9d8e",
+  "adminBase": "769b875e1a4e6b45d6aea86de0f1efa0cf0297ff",
+  "testedConsumerSourceBlob": "e07459894e2ce1ecf748b42f7e7c14987fb2dc2c",
+  "runner": "scripts/buyer-local-notification-retry.cjs",
+  "scope": "Buyer Notifications in an Expo web export with isolated Auth, PostgreSQL and PostgREST. Chromium injects HTTP 503 only on the selected local preference read.",
+  "cases": [
+    {"id":"buyer-notification-preference-read-retry","result":"PASS","verified":["the baseline displayed preference controls without a visible load error after HTTP 503","the fixed screen shows a load error and Retry instead of editable defaults","a repeated failure keeps controls unavailable","after the service recovers the real PostgreSQL-backed read restores all four saved toggles","the stored row remains unchanged and zero preference writes occur"]}
+  ],
+  "baselineReportSha256": "2152329cd9938b4f0eb136c77868083b2b4977ea75a35fe15970b3a5f1e65b0e",
+  "reportSha256": "2f3762d888a13bce6123b3b5d813ee17e388ec6ddeed2afe2e81c79eb618263f",
+  "appearanceRegression": {"testedConsumerSourceBlob":"f57700e1d64114af40c5911a704891e0f61f303d","scenariosPassed":9,"reportSha256":"7d894de65787e6549cfd180d165857b89851866f9daf613ec788053e07ea72b1"},
+  "evidenceArchive": "wantiss-agent2-dec14-notification-retry.tar.gz",
+  "open": ["Installed mobile load and retry behavior", "Recovery when a preference write fails"]
+}

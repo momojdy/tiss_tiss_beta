@@ -27,6 +27,8 @@ Buyer Account & Security readback verified the ID, confirmed email and linked pr
 
 The Buyer phone country selector now searches calling codes and restores the stored country after an unsaved form closes. [Picker evidence](docs/production-readiness/WP02_BUYER_PHONE_COUNTRY_VERIFICATION.json)
 
+Buyer Notifications now shows Retry when saved preferences are unavailable. The isolated browser verified recovery to the saved settings without writing defaults. [Retry evidence](docs/production-readiness/WP02_BUYER_NOTIFICATION_RETRY_VERIFICATION.json)
+
 This Consumer checkpoint fixes rapid feature appearance toggles and reconciles Following, Me and profile, membership, Shopping vouchers and Wishlist routes. The Marketplace product preview opens in Expo web with its original image proportions. Isolated browser checks also verified the signed-in Wallet group preview and Business Space Promotions. The preview join left the Wallet and ledger unchanged. Business Space also clears abandoned two-step verification, confirms security actions on web and records private workspace data-export requests. The isolated Vendor QR check verified rotation and the publication guards. See the paired source revisions, isolated evidence and open gates in the [production-readiness README](README_PRODUCTION_READINESS.md).
 
 ## App entry points

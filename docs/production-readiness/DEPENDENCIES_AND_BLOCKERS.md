@@ -15,6 +15,8 @@ The exact Buyer Log Out pair, Consumer `5ab233c8` and Admin `6c27010`, had the s
 
 The Buyer Login Devices pair, Consumer `bd81d212` and Admin `c6d6fa1`, reproduced the same hosted gate failures and skipped the Consumer local API job. Edge Functions and settlement concurrency completed successfully. [Expo validation](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49223856099) · [Home CI](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49223856121) · [Admin CI](https://github.com/momojdy/tiss-admin/actions/runs/49223916108)
 
+At the Buyer phone picker pair, Consumer `ff6c10c2` and Admin `3560193`, the hosted Expo, Home and Admin workflows still failed. Following and the purchase guard passed. Agent 3’s Profile Privacy patch and Agent 4’s QA patch are separate delivery gates. [Expo validation](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49225683084) · [Home CI](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49225683034) · [Admin CI](https://github.com/momojdy/tiss-admin/actions/runs/49225744848)
+
 ## 2026-12-12 · Paired CI
 
 | Gate | Source and result |
