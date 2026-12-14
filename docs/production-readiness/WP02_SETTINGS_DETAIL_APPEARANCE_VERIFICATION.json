@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "consumerApplicationBase": "5ab233c8edc8c120045e014f3124d29d6868d439",
+  "adminVerificationBase": "6c270105f1be3b3e95217a4703ad00cc66d1992f",
+  "testedConsumerSourceBlob": "f348e7112dd6b85250bf297e3eca92be39d87c5e",
+  "runner": "scripts/buyer-local-settings-appearance.cjs",
+  "scope": "Buyer Settings and Settings Detail in an actual Expo web export with Chromium, synthetic local Auth, PostgreSQL and PostgREST.",
+  "cases": [
+    {"id":"buyer-settings-detail-appearance","result":"PASS","verified":["manual dark applies the same panel, header and title colors on Settings, Language and Notifications","returning to light restores the original Language colors","Français exposes the selected radio state in both themes","Back restores Settings and the saved language receives zero updates"]}
+  ],
+  "baselineReportSha256": "fc1959757354f57f9c80372d57672035222f6a41603efe0cc474ba4a6bd55adc",
+  "reportSha256": "0e3cf65da5bc35b5c7ea8ec320bef913e5f951148ba27510c0f58e172b1b3926",
+  "evidenceArchive": "wantiss-agent2-dec14-settings-detail.tar.gz",
+  "open": ["Installed mobile header, controls and screen reader verification", "Remaining translation coverage outside the tested copy"]
+}

@@ -6,6 +6,8 @@ Consumer `611a25d382f7a9b31853327e028ea5ef0162e98d` includes the newer five-lang
 
 Buyer Settings now opens the translated Log Out confirmation on web. Isolated Auth verified cancellation, server revocation and independent Settings language for the next account. Agent 2 recorded the existing Settings page and logout control in the runtime map. [Log Out evidence](WP02_BUYER_LOGOUT_VERIFICATION.json)
 
+The Settings Detail route shares the existing manual Main appearance, including the Language and Notifications sections tested in Chromium. Language retains its saved French radio selection and Back returns to Settings. Agent 3’s newer repository handover confirms the separate Chinese Log Out check. [Settings Detail evidence](WP02_SETTINGS_DETAIL_APPEARANCE_VERIFICATION.json) · [Repository handover](../../agen%20handover.md)
+
 ## 2026-12-12 · Paired intake and Consumer integration
 
 The refreshed main pair is Consumer `1dba10bc` and Admin `06849d0`. WP-02 remains active. The canonical route map covers Following, Wishlist, profiles, membership, vouchers, purchase panels and manual appearance. The Business Space Profile switch stays on its existing sheet. Following browser evidence is mapped to the feed and comments only. Agent 5 retains remaining Admin and merchant work. Agent 2 integrates the paired evidence after review. [Canonical and runtime routes](RUNTIME_RECONCILIATION.json) · [Specialist reservations](AGENT_WORK_REGISTER.md)
