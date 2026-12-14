@@ -24,19 +24,19 @@ export function TextMomentBubble({ body, background, ink, compact = false }: {
   return <Animated.View testID={compact ? 'moment-text-bubble-preview' : 'moment-text-bubble'}
     style={[styles.frame, compact && styles.compactFrame, { transform: [{ translateY }] }]}>
     <View style={[styles.bubble, compact && styles.compact, { backgroundColor: background }]}>
+      <View pointerEvents="none" style={[styles.glint, compact && styles.compactGlint]} />
       <Text numberOfLines={compact ? 2 : undefined} style={[styles.text, compact && styles.compactText, { color: ink }]}>{body}</Text>
     </View>
-    <View pointerEvents="none" style={[styles.tail, compact && styles.compactTail, { backgroundColor: background }]} />
   </Animated.View>;
 }
 
 const styles = StyleSheet.create({
-  frame: { alignSelf: 'stretch', padding: 6, paddingBottom: 10 },
-  compactFrame: { maxWidth: '100%', padding: 3, paddingBottom: 5 },
-  bubble: { paddingHorizontal: 12, paddingVertical: 10, borderRadius: 16 },
-  compact: { paddingHorizontal: 6, paddingVertical: 5, borderRadius: 9 },
+  frame: { alignSelf: 'stretch', padding: 6 },
+  compactFrame: { maxWidth: '100%', padding: 3 },
+  bubble: { paddingHorizontal: 14, paddingVertical: 11, borderRadius: 22, borderWidth: 1, borderColor: '#FFFFFF66' },
+  compact: { paddingHorizontal: 7, paddingVertical: 6, borderRadius: 13 },
   text: { fontSize: 14, lineHeight: 20 },
   compactText: { fontSize: 10, lineHeight: 13 },
-  tail: { position: 'absolute', left: 17, bottom: 6, width: 8, height: 8, transform: [{ rotate: '45deg' }] },
-  compactTail: { left: 9, bottom: 3, width: 5, height: 5 },
+  glint: { position: 'absolute', top: 4, left: 6, width: 14, height: 11, borderTopLeftRadius: 13, borderTopWidth: 1, borderLeftWidth: 1, borderColor: '#FFFFFFA0' },
+  compactGlint: { top: 2, left: 3, width: 8, height: 7, borderTopLeftRadius: 9 },
 });

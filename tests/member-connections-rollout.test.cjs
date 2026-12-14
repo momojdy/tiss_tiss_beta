@@ -167,7 +167,7 @@ test('contact Moments use the member-scoped query, stable paging, and private im
   assert.equal(page.next,null);
 });
 
-test('contact stats show real counts below the icons and activate the matching gift direction',()=>{
+test('contact stats pass real counts to the bubbles and activate the matching gift direction',()=>{
   const messages = readFileSync(path.join(path.dirname(source),'../mainMessagesScreen.tsx'),'utf8');
   const strip = messages.slice(messages.indexOf('function ContactMomentsPreview('),messages.indexOf('function ContactMomentsFeed('));
   const wishes = messages.slice(messages.indexOf('function ContactWishRecognition('),messages.indexOf('const s=StyleSheet.create'));
@@ -176,7 +176,7 @@ test('contact stats show real counts below the icons and activate the matching g
   }).outputText;
   const react = {createElement:(type,props,...children)=>({type,props,children})};
   const {ContactMomentsPreview,ContactWishRecognition} = new Function('React',`
-    const View='View', Pressable='Pressable', Text='Text', Image='Image', Svg='Svg', Path='Path';
+    const View='View', Pressable='Pressable', Text='Text', Image='Image', WishRecognitionBubble='WishBubble';
     const MaterialCommunityIcons='Icon', CreatorSignature='Signature', TextMomentBubble='Bubble', StyleSheet={};
     const useMessageTheme=()=>({styles:{},colors:{}});
     const useWantissLanguage=()=>({t:text=>text});
@@ -187,9 +187,9 @@ test('contact stats show real counts below the icons and activate the matching g
   const directions=[];
   const icons=ContactWishRecognition({counts:{granted:0,received:null},onOpen:kind=>directions.push(kind)}).children[0];
   assert.deepEqual(icons.map(icon=>icon.props.accessibilityLabel),['Wishes granted, 0','Wishes came true']);
-  assert.deepEqual(icons.map(icon=>icon.children.filter(Boolean).map(child=>child.type)),[['Svg','Text'],['Svg','Text']]);
-  assert.equal(icons[0].children[1].children[0],'0');
-  assert.equal(icons[1].children[1].children[0],'—');
+  assert.deepEqual(icons.map(icon=>icon.children[0].type),['WishBubble','WishBubble']);
+  assert.deepEqual(icons.map(icon=>icon.children[0].props.kind),['granted','received']);
+  assert.deepEqual(icons.map(icon=>icon.children[0].props.count),['0','—']);
   icons.forEach(icon=>icon.props.onPress());
   assert.deepEqual(directions,['granted','received']);
   assert.match(messages,/testID="contact-profile-stats">[\s\S]*?<ContactWishRecognition counts=\{currentWishCounts\} onOpen=/);

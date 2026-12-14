@@ -6,7 +6,8 @@ import { useMainAppearance } from '../../../shared/appearance/useAppearance';
 import { palette, Pill, type Palette } from './profilePrimitives';
 import { WishRecognitionIcons } from '../home/discovery/PreviewWishlistScreen';
 import { readWishRecognition, type WishRecognitionCounts } from './wishRecognition';
-import { GoodiesWishlist, type GiftStatusFilter } from './GoodiesWishlist';
+import { GoodiesWishlist, type DeliveredGoodiesGift, type GiftStatusFilter } from './GoodiesWishlist';
+import { WishReviewCards, WishVisibilityButton } from './WishReviewCards';
 import AddressesScreen from '../mainAddressesScreen';
 import { WishlistAddressSettings } from './WishlistAddressSettings';
 import { readWishlistDelivery, selectWishlistDelivery, type WishlistDelivery } from './wishlistDelivery';
@@ -114,7 +115,8 @@ function OwnerGiftActivity({ person, viewerId, direction, onDirection, onWishlis
   const [status, setStatus] = useState<GiftStatusFilter>('All statuses');
   const [settings, setSettings] = useState(false);
   const [recognition, setRecognition] = useState<WishRecognitionCounts | null>(null);
-  const [deliveredGoodies, setDeliveredGoodies] = useState<string[]>();
+  const [deliveredGoodies, setDeliveredGoodies] = useState<DeliveredGoodiesGift[]>();
+  const [activityRevision, setActivityRevision] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -148,11 +150,16 @@ function OwnerGiftActivity({ person, viewerId, direction, onDirection, onWishlis
     </> : <>
       <ActivityChoices options={activityDirections} current={filter} onChange={changeDirection} c={c} label={t} />
       <ActivityChoices options={activityStatuses} current={status} onChange={setStatus} c={c} label={t} />
-      {viewerId ? <GoodiesWishlist personId={person} viewerId={viewerId} direction={filter} statusFilter={status}
+      {viewerId ? <GoodiesWishlist key={activityRevision} personId={person} viewerId={viewerId} direction={filter} statusFilter={status}
         onDeliveredGifts={setDeliveredGoodies} /> : null}
       {(!viewerId || deliveredGoodies) && (status === 'All statuses' || status === 'Delivered') ?
         visibleDirections.map(kind => <GiftItems key={person + ':activity:' + kind} person={person}
-          direction={kind} owner excluded={deliveredGoodies} c={c} />) : null}
+          direction={kind} owner goodies={deliveredGoodies} c={c} />) : null}
+      {viewerId ? <View style={[styles.items, styles.discovery, { borderTopColor: c.line }]}>
+        <Text style={[styles.title, { color: c.ink }]}>{t('Wishes you can grant')}</Text>
+        <GoodiesWishlist personId={person} viewerId={viewerId} discover
+          onPurchased={() => setActivityRevision(value => value + 1)} />
+      </View> : null}
     </>}
   </>;
 }
@@ -278,36 +285,52 @@ function useWishPage<Item extends { row_key: string; shared: boolean }>(
 }
 
 function WishlistItems({ person, owner, c }: { person: string; owner: boolean; c: Palette }) {
+  const { t } = useWantissLanguage();
   const get = useCallback((offset: number) => readProfileWishlist(person, offset), [person]);
   const page = useWishPage(get, setProfileWishShared);
+  if (owner && !page.items.length && !page.loading && !page.error) return <WishReviewCards c={c} kind="wishlist" />;
   return <View style={styles.items} testID="public-wishlist-items">
     {page.items.map(item => <View key={item.row_key} style={[styles.row, styles.section, { backgroundColor: c.surface }]}>
       {item.image_url ? <Image source={{ uri: item.image_url }} style={styles.image} /> : null}
-      <Text style={[styles.fill, { color: c.ink }]}>{item.title}</Text>
-      {owner ? <Switch accessibilityLabel={'Share wish ' + item.title} value={item.shared} disabled={page.saving} onValueChange={value => void page.change(item.row_key, value)} /> : null}
+      <View style={styles.fill}>
+        <Text style={{ color: c.ink }}>{item.title}</Text>
+        {owner ? <Text style={{ color: c.muted }}>{t(item.shared ? 'Shown' : 'Hidden')}</Text> : null}
+      </View>
+      {owner ? <WishVisibilityButton c={c} title={item.title} shared={item.shared} disabled={page.saving}
+        onChange={value => void page.change(item.row_key, value)} /> : null}
     </View>)}
     <PageStatus c={c} {...page} empty={owner ? 'No active saved products yet.' : 'No public wishes yet.'} />
   </View>;
 }
 
-function GiftItems({ person, direction, owner, c, manage = false, excluded }: {
-  person: string; direction: GiftDirection; owner: boolean; c: Palette; manage?: boolean; excluded?: readonly string[];
+function GiftItems({ person, direction, owner, c, manage = false, goodies }: {
+  person: string; direction: GiftDirection; owner: boolean; c: Palette; manage?: boolean; goodies?: readonly DeliveredGoodiesGift[];
 }) {
+  const { t } = useWantissLanguage();
   const get = useCallback((offset: number) => readProfileGifts(person, direction, offset), [person, direction]);
   const page = useWishPage(get, setProfileGiftShared);
-  const visible = excluded ? page.items.filter(item => !excluded.includes(item.row_key)) : page.items;
-  if (owner && !manage && !visible.length && !page.loading && !page.error && !page.hasMore) return null;
+  const visible = owner && direction === 'received' && goodies
+    ? page.items.filter(item => !goodies.some(gift => gift.recipient && gift.id === item.row_key)) : page.items;
+  const canShare = owner && (manage || direction === 'granted');
+  if (owner && !manage && !visible.length && !page.loading && !page.error && !page.hasMore) {
+    return direction === 'granted' ? <WishReviewCards c={c} kind="granted" /> : null;
+  }
   return <View style={styles.items} testID="profile-gift-activity-items">
-    {manage ? <Text style={[styles.title, { color: c.ink }]}>{direction === 'received' ? 'Received' : 'Granted'}</Text> : null}
-    {visible.map(item => <View key={item.row_key} style={[styles.row, styles.section, { backgroundColor: c.surface }]}>
-      <View style={styles.fill}>
-        <Text style={{ color: c.ink }}>{item.product_title ?? 'Delivered gift'}</Text>
-        {owner && item.delivered_at ? <Text style={{ color: c.muted }}>{new Date(item.delivered_at).toLocaleDateString()}</Text> : null}
-        {owner && !item.product_title ? <Text style={{ color: c.muted }}>Product details unavailable.</Text> : null}
-      </View>
-      {manage && item.product_title ? <Switch accessibilityLabel={'Share gift ' + item.product_title} value={item.shared} disabled={page.saving}
-        onValueChange={value => void page.change(item.row_key, value)} /> : null}
-    </View>)}
+    {manage ? <Text style={[styles.title, { color: c.ink }]}>{t(direction === 'received' ? 'Received' : 'Granted')}</Text> : null}
+    {visible.map(item => {
+      const order = goodies?.find(gift => gift.id === item.row_key);
+      return <View key={item.row_key} style={[styles.row, styles.section, { backgroundColor: c.surface }]}>
+        <View style={styles.fill}>
+          <Text style={{ color: c.ink }}>{item.product_title ?? t('Delivered gift')}</Text>
+          {order ? <Text style={{ color: c.muted }}>{order.order_code} · {t('Delivered')}</Text> : null}
+          {owner && item.delivered_at ? <Text style={{ color: c.muted }}>{new Date(item.delivered_at).toLocaleDateString()}</Text> : null}
+          {owner && !item.product_title ? <Text style={{ color: c.muted }}>{t('Product details unavailable.')}</Text> : null}
+          {canShare && item.product_title ? <Text style={{ color: c.muted }}>{t(item.shared ? 'Sharing enabled' : 'Hidden')}</Text> : null}
+        </View>
+        {canShare && item.product_title ? <WishVisibilityButton c={c} title={item.product_title} shared={item.shared}
+          disabled={page.saving} onChange={value => void page.change(item.row_key, value)} /> : null}
+      </View>;
+    })}
     <PageStatus c={c} {...page} empty={owner ? 'No delivered gifts in this activity yet.' : 'No gifts shared in this activity.'} />
   </View>;
 }
@@ -325,6 +348,7 @@ function PageStatus({ c, items, loading, hasMore, error, empty, retry, loadMore 
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 14 },
   items: { gap: 8 },
+  discovery: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 16, marginTop: 6 },
   title: { fontSize: 17, fontWeight: '400' },
   section: { borderRadius: 9, padding: 10, gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 44 },

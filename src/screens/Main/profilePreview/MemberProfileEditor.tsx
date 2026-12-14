@@ -47,10 +47,10 @@ export function MemberProfileEditor({ c, account, back, menu, edit, photo, openA
         {account?.identity ? fields.map(({ key, label }) =>
           key === 'signature' && account.signatureInk && validSignature(account.signatureInk) ? (
             <Pressable key={key} accessibilityRole="button" accessibilityLabel={label}
-              onPress={() => edit(key)} style={[s.row, { backgroundColor: c.surface, borderBottomColor: c.line }]}>
+              onPress={() => edit(key)} style={[s.row, styles.signatureRow, { backgroundColor: c.surface, borderBottomColor: c.line }]}>
               <Text style={{ fontSize: 14, color: c.ink, flex: 1 }}>{label}</Text>
               <View pointerEvents="none" testID="profile-signature-preview" style={styles.signaturePreview}>
-                <SignatureDrawing color={c.ink} path={account.signatureInk} strokeWidth={14} />
+                <SignatureDrawing color={c.ink} path={account.signatureInk} strokeWidth={14} fitPreview />
               </View>
               <Glyph name="next" size={15} color={c.muted} />
             </Pressable>
@@ -230,7 +230,8 @@ const styles = StyleSheet.create({
   photoButton: { alignItems: 'center', gap: 10 },
   loadState: { alignItems: 'center', gap: 8, padding: 12 },
   field: { padding: 14, gap: 12 },
-  signaturePreview: { width: 106, aspectRatio: 2.5 },
+  signatureRow: { gap: 3 },
+  signaturePreview: { width: 112, height: 46, flexShrink: 1 },
   drawing: { flex: 1, paddingHorizontal: 14, paddingTop: 8, gap: 8 },
   signatureActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 8 },
   signatureSave: { minWidth: 88 },
