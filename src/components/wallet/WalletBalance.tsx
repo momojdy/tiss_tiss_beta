@@ -17,7 +17,6 @@ const OLIVE = '#1A2517';
 const SAGE = '#ACC8A2';
 const SAGE_DARK = '#8FAF84';
 const walletColors = { face: OLIVE, tint: SAGE, chip: SAGE_DARK, pill: 'rgba(172, 200, 162, 0.18)' };
-const generalColors = { face: '#341C31', tint: '#F1BCDD', chip: '#B864A0', pill: 'rgba(241, 188, 221, 0.18)' };
 
 const SYMBOLS: Record<string, string> = { USD: '$', HTG: 'HTG', DOP: 'RD$' };
 
@@ -156,12 +155,11 @@ function CurrencyDropdown({
 }
 
 export default function WalletBalance({
-  height = 170, contentLabel = (_id: string, fallback: string) => fallback, appearance = 'wallet', sampleBalance,
+  height = 170, contentLabel = (_id: string, fallback: string) => fallback, sampleBalance,
 }: {
   height?: number; contentLabel?: (id: string, fallback: string) => string;
-  appearance?: 'wallet' | 'general'; sampleBalance?: number;
+  sampleBalance?: number;
 }) {
-  const colors = appearance === 'general' ? generalColors : walletColors;
   const sample = sampleBalance !== undefined;
   const [selectedCurrency, setSelectedCurrency] = useState('USD');
   const [showBalance, setShowBalance] = useState(true);
@@ -345,12 +343,12 @@ export default function WalletBalance({
         : '••••••';
 
   return (
-    <View style={[styles.card, { height, backgroundColor: colors.face }]} testID="wallet-balance-card">
+    <View style={[styles.card, { height, backgroundColor: walletColors.face }]} testID="wallet-balance-card">
       <View style={styles.topRow}>
         <View style={styles.leftCol}>
           <View style={styles.centerRow}>
             <Text
-              style={[styles.label, { color: colors.tint }, manropeSemiLoaded && styles.manropeSemi]}
+              style={[styles.label, { color: walletColors.tint }, manropeSemiLoaded && styles.manropeSemi]}
               numberOfLines={1}
               ellipsizeMode="clip"
               allowFontScaling={false}
@@ -364,7 +362,7 @@ export default function WalletBalance({
               onPress={() => setShowBalance(value => !value)}
               style={styles.eye}
             >
-              <WalletEye open={showBalance} tint={colors.tint} />
+              <WalletEye open={showBalance} tint={walletColors.tint} />
             </Pressable>
           </View>
 
@@ -381,7 +379,7 @@ export default function WalletBalance({
                   value={activeCurrency}
                   options={currencies}
                   onChange={setSelectedCurrency}
-                  colors={colors}
+                  colors={walletColors}
                   label={walletText('lbl.wallet.currency', 'Wallet currency')}
                 />
               </View>
@@ -390,7 +388,7 @@ export default function WalletBalance({
         </View>
 
         <LinearGradient
-          colors={[colors.tint, colors.chip]}
+          colors={[walletColors.tint, walletColors.chip]}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
           style={styles.chip}
@@ -402,13 +400,13 @@ export default function WalletBalance({
       <View style={styles.bottomRow}>
         {errorMessage ? (
           <View style={styles.centerRow}>
-            <MaterialIcon d={INFO_OUTLINE} size={13} color={colors.tint} opacity={0.8} />
-            <Text style={[styles.error, { color: colors.tint }]}>{walletErrors[errorMessage]}</Text>
+            <MaterialIcon d={INFO_OUTLINE} size={13} color={walletColors.tint} opacity={0.8} />
+            <Text style={[styles.error, { color: walletColors.tint }]}>{walletErrors[errorMessage]}</Text>
           </View>
         ) : (
           <View style={[styles.centerRow, styles.footerRow]}>
-            <Text style={[styles.footer, { color: colors.tint }]}>{masked}</Text>
-            <Text style={[styles.footer, { color: colors.tint }]}>WANTISS</Text>
+            <Text style={[styles.footer, { color: walletColors.tint }]}>{masked}</Text>
+            <Text style={[styles.footer, { color: walletColors.tint }]}>WANTISS</Text>
           </View>
         )}
       </View>

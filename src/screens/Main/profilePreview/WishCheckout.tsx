@@ -118,7 +118,7 @@ export function WishCheckout({ c, name, amounts, viewerId, busy, error, onBack, 
           {pane === 'wallet' ? <>
             {hasWallet ? <View>
               <View style={styles.balanceCard}>
-                <WalletBalance appearance="general" height={178} sampleBalance={sample ? balance : undefined}
+                <WalletBalance height={178} sampleBalance={sample ? balance : undefined}
                   contentLabel={(_, fallback) => t(fallback)} />
               </View>
               <CheckoutLink c={c} label={t('Top up')} icon="plus" disabled />
