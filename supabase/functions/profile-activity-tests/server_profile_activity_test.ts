@@ -353,6 +353,66 @@ ${"CREATE OR REPLACE FUNCTION public.wantiss_can_view_moments(p_owner uuid)\n RE
   await assert.rejects(comments('work',photoWork),{code:'42501'});
 
   await as('postgres');
+  await db.exec(`
+    alter table public.wantiss_moments enable row level security;
+    alter table public.flyz_moments enable row level security;
+    grant select on public.wantiss_moments to authenticated;
+    grant select,update on public.flyz_moments to authenticated;
+    create policy "privacy controlled moments read" on public.wantiss_moments for select using (public.wantiss_can_view_moments(user_id));
+    create policy "moment owner full access" on public.flyz_moments using(auth.uid()=user_id) with check(auth.uid()=user_id);
+    create policy "authorized moment viewers read media" on storage.objects for select using (bucket_id='wantiss-moments');
+    create policy "moment owners delete media" on storage.objects for delete using (bucket_id='wantiss-moments' and owner_id=auth.uid()::text);
+  `);
+  await rows("insert into storage.objects values('wantiss-moments',$1,$2)",[owner+'/photo.jpg',owner]);
+  await db.exec(await Deno.readTextFile(new URL('../../migrations/20261215200000_wantiss_creator_drafts_and_privacy.sql',import.meta.url)));
+  const storeDraft=async(work:number,request:number,expected:number|null,publish=false,attachment:string|null=null)=>
+    (await rows("select public.wantiss_save_unpublished_work($1,$2,$3,'Draft caption',$4,true,false,'auto',null,false,$5) as value",
+      [id(work),id(request),expected===null?null:id(expected),attachment,publish]))[0].value;
+  const draftList=async()=> (await rows("select public.wantiss_work_drafts_list() as value"))[0].value;
+
+  await as('authenticated',owner);
+  const attachment=owner+'/'+id(70)+'.jpg';
+  await rows("insert into storage.objects values('wantiss-works',$1,$2)",[attachment,owner]);
+  for(let i=0;i<5;i++) await storeDraft(60+i,70+i,null,false,i===0?attachment:null);
+  assert.equal((await draftList()).length,5);
+  assert.equal((await works(owner)).some((work:{id:string})=>work.id===id(60)),false);
+  await assert.rejects(storeDraft(65,75,null),{code:'54000'});
+  assert.equal((await storeDraft(60,70,null,false,attachment)).edit_version,id(70));
+  assert.equal((await storeDraft(60,76,70,false,attachment)).edit_version,id(76));
+  await assert.rejects(storeDraft(60,77,70,false,attachment),{code:'40001'});
+  assert.equal((await rows("delete from storage.objects where name=$1 returning name",[attachment])).length,0);
+  await as('authenticated',other);
+  assert.deepEqual(await draftList(),[]);
+  await assert.rejects(storeDraft(60,78,76,true,attachment),{code:'40001'});
+  await assert.rejects(rows("select public.wantiss_set_published_work_privacy($1,false)",[photoWork]),{code:'42501'});
+  await as('authenticated',owner);
+  assert.equal((await storeDraft(60,79,76,true,attachment)).id,id(60));
+  assert.equal((await storeDraft(60,79,76,true,attachment)).id,id(60));
+  assert.equal((await draftList()).length,4);
+  await storeDraft(65,75,null);
+  await rows("select public.wantiss_remove_work_draft($1,$2)",[id(65),id(75)]);
+  assert.equal((await draftList()).length,4);
+  await assert.rejects(rows("select public.wantiss_save_work_artwork($1,$2,$3,$4,true,'Replacement caption',$5,true,false,'auto',null)",
+    [owner,id(60),id(80),id(79),attachment]),{code:'22023'});
+  await rows("select public.wantiss_set_published_work_privacy($1,false)",[id(60)]);
+  await rows("select public.wantiss_set_contact_moment_privacy($1,'public')",[momentId]);
+  await rows("update public.flyz_moments set visibility='public' where id=$1",[flyzId]);
+  await assert.rejects(rows("update public.flyz_moments set media_url='different.jpg' where id=$1",[flyzId]),{code:'22023'});
+  assert.equal((await rows("delete from storage.objects where bucket_id='wantiss-moments' and name=$1 returning name",[owner+'/photo.jpg'])).length,0);
+  await as('authenticated',other);
+  assert.equal((await works(owner)).some((work:{id:string})=>work.id===id(60)),true);
+  assert.equal((await rows("select id from public.wantiss_moments where id=$1",[momentId])).length,1);
+  assert.deepEqual(await comments('moment',momentId),[]);
+  await assert.rejects(rows("select public.wantiss_set_contact_moment_privacy($1,'private')",[momentId]),{code:'42501'});
+  await as('authenticated',viewer);
+  assert.equal((await rows("select id from public.wantiss_moments where id=$1",[momentId])).length,0);
+  await as('authenticated',owner);
+  await rows("select public.wantiss_set_contact_moment_privacy($1,'private')",[momentId]);
+  await as('authenticated',other);
+  assert.equal((await rows("select id from public.wantiss_moments where id=$1",[momentId])).length,0);
+  await assert.rejects(comments('moment',momentId),{code:'22023'});
+  await as('postgres');
+  await assert.rejects(rows("update public.wantiss_moments set body='Replacement text' where id=$1",[momentId]),{code:'22023'});
   await rows('delete from auth.users where id=$1',[owner]);
   assert.equal((await rows("select count(*)::int as count from private.wantiss_profile_targets where source='work'"))[0].count,0);
  } finally { await db.close(); }

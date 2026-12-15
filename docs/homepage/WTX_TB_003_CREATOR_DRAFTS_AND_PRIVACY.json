@@ -1,0 +1,434 @@
+{
+  "src/screens/Main/profilePreview/ProfilePages.tsx": {
+    "before": "d83966b69e2a7f83a86f7fac1030520d234c1590",
+    "after": "7c9ff76a30caded96dd7632a70c982f5b5a94385",
+    "reverseEdits": [
+      [
+        17487,
+        39,
+        "function headerPhotos(posts:Post[]) {\n"
+      ],
+      [
+        17706,
+        5,
+        " }).slice(0,2);\n"
+      ],
+      [
+        17714,
+        904,
+        "function WorkHighlights({c,highlights,header,go,t,animate}:{c:Palette;highlights:ReturnType<typeof headerPhotos>;header?:CreatorHeaderData;\n go:(route:Route)=>void;t:(source:string)=>string;animate:boolean}) {\n const phase=useRef(new Animated.Value(0)).current;\n const paired=highlights.length===2;\n"
+      ],
+      [
+        18635,
+        3488,
+        "  phase.setValue(0);\n  if(!animate||!paired)return;\n  const slide=(toValue:number)=>Animated.timing(phase,{toValue,duration:430,isInteraction:false,useNativeDriver:true});\n  const loop=Animated.loop(Animated.sequence([Animated.delay(1700),slide(1),Animated.delay(1700),slide(0)]));\n  loop.start();\n  return()=>loop.stop();\n },[animate,paired,phase]);\n if(!highlights.length)return <View style={{height:65}}/>;\n return <View testID=\"profile-crisp-highlights\" style={paired?workHighlightStyles.stage:workHighlightStyles.single}>\n  {(paired?[1,0]:[0]).map(index=>{\n   const {post,image}=highlights[index];\n   const target=post.work?.id;\n   const comments=header?.comments.filter(comment=>comment.target===target)??[];\n   const emojis=header?.reactions.filter(item=>item.target===target).slice(0,3)??[];\n   return <Animated.View key={post.id} style={[workHighlightStyles.tile,{backgroundColor:c.surface,borderColor:c.line},\n    paired&&{\n     position:'absolute',top:13,left:index?'43%':'10%',\n     opacity:phase.interpolate({inputRange:[0,1],outputRange:index?[0.65,1]:[1,0.65]}),\n     transform:[\n      {translateX:phase.interpolate({inputRange:[0,1],outputRange:index?[0,-76]:[0,76]})},\n      {rotate:phase.interpolate({inputRange:[0,1],outputRange:index?['8deg','-3deg']:['-3deg','8deg']})},\n     ],\n    }]}>\n    <Pressable accessibilityRole=\"button\" accessibilityLabel={post.title||t('Work')}\n     onPress={()=>go({id:post.id,page:'detail',post:post.id,title:post.title})}>\n     <HighlightPhoto image={image} path={post.work?.mediaPath} c={c}/>\n     {post.title?<Text numberOfLines={2} style={[workHighlightStyles.caption,{color:c.ink}]}>{post.title}</Text>:null}\n    </Pressable>\n    {comments.length||emojis.length?<View pointerEvents=\"box-none\" style={workHighlightStyles.overlays}>\n     {emojis.length?<View pointerEvents=\"none\" style={workHighlightStyles.badge}><Text style={workHighlightStyles.emoji}>\n      {emojis.map(item=>workReactionOptions.find(option=>option.key===item.reaction)?.emoji).join(' ')}\n     </Text></View>:null}\n     {comments.map(comment=><Pressable key={comment.id} style={workHighlightStyles.badge} accessibilityRole=\"button\"\n      accessibilityLabel={(comment.name||t('Wantiss member'))+' · '+comment.body}\n      onPress={()=>go({id:'connection-person-'+comment.author_id,page:'connectionPerson',personId:comment.author_id,person:discussionProfile(comment)})}>\n      <Text numberOfLines={1} style={workHighlightStyles.snippet}>{comment.body}</Text>\n     </Pressable>)}\n    </View>:null}\n   </Animated.View>;\n  })}\n"
+      ],
+      [
+        22678,
+        155,
+        " return source?<Image source={source} onError={()=>setFailed(image)} resizeMode=\"cover\" style={workHighlightStyles.photo}/>\n"
+      ],
+      [
+        23063,
+        374,
+        " stage:{height:225,overflow:'hidden'},\n single:{alignItems:'center',paddingHorizontal:14,paddingVertical:18},\n tile:{width:'46%',maxWidth:190,borderRadius:9,borderWidth:StyleSheet.hairlineWidth,overflow:'hidden'},\n photo:{width:'100%',height:122},\n"
+      ],
+      [
+        25455,
+        0,
+        " const photoIds=highlights.flatMap(({post})=>post.work?[post.work.id]:[]).join(',');\n"
+      ],
+      [
+        25517,
+        0,
+        " const headerKey=owner+':'+photoIds;\n const [headerResult,setHeaderResult]=useState<{key:string;data:CreatorHeaderData}>();\n"
+      ],
+      [
+        25701,
+        0,
+        "  void readCreatorHeader(photoIds?photoIds.split(','):[],controller.signal)\n   .then(data=>{if(!controller.signal.aborted)setHeaderResult({key:headerKey,data});})\n   .catch(()=>{if(!controller.signal.aborted)setHeaderResult(undefined);});\n"
+      ],
+      [
+        25921,
+        20,
+        " },[owner,active,photoIds,headerKey]);\n const creatorHeader=headerResult?.key===headerKey?headerResult?.data:undefined;\n"
+      ],
+      [
+        26578,
+        386,
+        " <View><LinearGradient colors={dark?[MAIN_DARK.raised,MAIN_DARK.pink,c.surface]:['#D3C8D5','#EAE4EA','#FFFFFF']} style={{paddingTop:insets.top+43}}>{privacy.highlights&&!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} highlights={highlights} header={creatorHeader} go={go} t={t} animate={!reduce&&(active??true)}/>:<View style={{height:65}}/>}</LinearGradient>\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/WorkArtworkEditor.tsx": {
+    "before": "a45b27327b319fc7a8caa75373132eaf3cde17a6",
+    "after": "81f51af4cd87940ce786c021f000f299c1f46bc9",
+    "reverseEdits": [
+      [
+        849,
+        98,
+        "import { inkFamilies, WorkDrawingTools, type DrawingTool } from './WorkDrawingTools';\n"
+      ],
+      [
+        1043,
+        0,
+        "const canvasColors = inkFamilies.map(({ label, stops }) => ({ label, color: stops[2] }));\n"
+      ],
+      [
+        4907,
+        249,
+        "  const [background, setBackground] = useState('#FFFFFF');\n"
+      ],
+      [
+        16169,
+        801,
+        "        {!uri && showBackgrounds ? <View style={styles.canvasColors}>\n          {canvasColors.map(({ label, color }) => <Pressable key={label} accessibilityRole=\"button\"\n            accessibilityLabel={t(label)} accessibilityState={{ selected: background === color }}\n            disabled={disabled} onPress={() => { setBackground(color); setShowBackgrounds(false); }}\n            style={[styles.icon, { backgroundColor: color, borderWidth: 2, borderColor: background === color ? c.accent : c.line }]} />)}\n"
+      ],
+      [
+        20938,
+        77,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/WorkDrawingTools.tsx": {
+    "before": "45189c8b4d4ccdc8ea5f93f9c99f1539bbe8618a",
+    "after": "c6b7f3cf1f37f30b896398e8df0bada4986ef2b1",
+    "reverseEdits": [
+      [
+        1603,
+        77,
+        "function Adjustment({ c, label, value, display, gradient, change }: {\n"
+      ]
+    ]
+  },
+  "src/lib/profileActivityBackend.ts": {
+    "before": "f66e28d6472a66e788a4af901c21069218517bf0",
+    "after": "b85de8bad5cf817963c4fcf4a625b071a8d6a708",
+    "reverseEdits": [
+      [
+        8973,
+        3134,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/WorkComposer.tsx": {
+    "before": "3a47e63c59ef9119356480f6242fc5295c290578",
+    "after": "abf5e3c1cdc6324032d32e0a92f9e80238ee32fc",
+    "reverseEdits": [
+      [
+        1380,
+        29,
+        "  editing?: boolean;\n"
+      ],
+      [
+        1942,
+        75,
+        "  save: (composition: WorkComposition) => Promise<void>;\n"
+      ],
+      [
+        2209,
+        83,
+        "  const [rememberPrivacy, setRememberPrivacy] = useState(false);\n"
+      ],
+      [
+        2992,
+        74,
+        "  const image = artwork?.uri ?? (input.editing ? input.uri : undefined);\n"
+      ],
+      [
+        4382,
+        44,
+        "  async function submit() {\n"
+      ],
+      [
+        4887,
+        152,
+        "      await save({ caption: caption.trim(), privateWork, rememberPrivacy, signed, choice, ink: signed ? confirmedInk : null, photo: artwork });\n"
+      ],
+      [
+        5498,
+        97,
+        "    <Header title={t(input.editing ? 'Edit work' : 'Unleash creativity')} c={c} back={() => { if (!busy.current) back(); }} />\n"
+      ],
+      [
+        8951,
+        330,
+        ""
+      ],
+      [
+        9393,
+        232,
+        "        onPress={() => void submit()} style={[s.primary, { backgroundColor: c.accent, opacity: disabled ? 0.5 : 1 }]}>\n        {saving ? <ActivityIndicator color=\"#FFF\" /> : <Text style={styles.save}>{t('Save work')}</Text>}\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+    "before": "6479c085f15a84d1234b9d73545ca9da66c16252",
+    "after": "a7793090542eb9162ebd8e9289bd59cefcedb466",
+    "reverseEdits": [
+      [
+        2581,
+        209,
+        "import {deleteProfileWorks,discardUnpublishedWorkArtwork,saveProfileWorkArtwork} from '../../../lib/profileActivityBackend';\nimport type {ProfileWork} from '../../../lib/profileActivityStore';\n"
+      ],
+      [
+        7592,
+        98,
+        " const [workDraft,setWorkDraft]=useState<{id:string;input:WorkComposerInput;original?:ProfileWork}>();\n"
+      ],
+      [
+        10772,
+        65,
+        " const composeWork=(input:WorkComposerInput,original?:ProfileWork)=>{\n"
+      ],
+      [
+        11023,
+        116,
+        "  setWorkDraft({id:original?.id??newProfileWorkId(),input:{...input,privateWork:input.privateWork??preferred},original});\n"
+      ],
+      [
+        11573,
+        708,
+        " const editWork=(original:ProfileWork)=>composeWork({\n  editing:true,uri:original.image_url,hasPhoto:!!original.media_path,caption:original.caption,privateWork:original.private_work,\n  signed:!!original.creator_signature,ink:original.creator_signature_color,choice:original.creator_signature_choice,\n },original);\n"
+      ],
+      [
+        12383,
+        125,
+        "  setStack(previous=>previous.filter(route=>!['media','compose','creator'].includes(route.page)));\n"
+      ],
+      [
+        12512,
+        73,
+        " const saveWork=async(composition:WorkComposition)=>{\n"
+      ],
+      [
+        12646,
+        108,
+        "  if(activity.backend!=='server'){setWorkError(\"Work saving hasn't been enabled yet.\");return;}\n"
+      ],
+      [
+        12842,
+        49,
+        "  const key=JSON.stringify(fields);\n"
+      ],
+      [
+        13111,
+        161,
+        "   await saveProfileWorkArtwork({\n    ...fields,owner:memberUserId,id:workDraft.id,requestId:id,original:workDraft.original,bytes:photo?.bytes,\n"
+      ],
+      [
+        13279,
+        121,
+        "   if(composition.rememberPrivacy)setDefaultWorkPrivacy({owner:memberUserId,value:composition.privateWork});\n"
+      ],
+      [
+        13593,
+        218,
+        "   await activity.reload();\n   finishWork();\n"
+      ],
+      [
+        14057,
+        59,
+        ""
+      ],
+      [
+        16821,
+        87,
+        "   write={()=>{workPicker.current++;composeWork({});}}/>;\n"
+      ],
+      [
+        17153,
+        85,
+        "   message={workError} editorBack={workEditorBack} signature={workDraft.original?.creator_signature??account?.signatureInk}\n"
+      ],
+      [
+        20286,
+        150,
+        "     <Pill c={c} label={t('Edit work')} onPress={()=>editWork(ownWork)}/>\n"
+      ],
+      [
+        22961,
+        178,
+        "  {memberUserId?<><Row c={c} label={t('Analytics')} onPress={()=>go({id:'creator-analytics',page:'utility'})}/>\n"
+      ],
+      [
+        23402,
+        166,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/contactMoments.ts": {
+    "before": "f3d51e22ed9b9cb958b2a8c9b111254a84229ac8",
+    "after": "c6d09ea7489c9531efecbba800cfc9c71af05b3b",
+    "reverseEdits": [
+      [
+        49,
+        216,
+        "export type ContactMoment = {id:string; body:string; image_url:string|null; video_url?:string|null; has_photo?:boolean; has_video?:boolean; creator_signature?:string|null};\n"
+      ],
+      [
+        324,
+        166,
+        "type MomentRow = MomentCursor & {body:string; media_path:string|null; media_type?:string; creator_signature?:string|null};\n"
+      ],
+      [
+        1232,
+        173,
+        "  let result=await read(fields+',media_type');\n"
+      ],
+      [
+        2069,
+        105,
+        "    items:page.map(({id,body,media_path,media_type,creator_signature}):ContactMoment=>{\n"
+      ],
+      [
+        2297,
+        55,
+        ""
+      ],
+      [
+        3462,
+        284,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Main/mainMessagesScreen.tsx": {
+    "before": "1676dc783bedf5c4592e31b9992ee7feb40e4da8",
+    "after": "538c36eebcc7ebbc85f0867e8b2d679f479f345b",
+    "reverseEdits": [
+      [
+        3116,
+        197,
+        "import {contactMomentPageSize,contactMomentPreviewLimit,deleteContactMoment,readContactMoments,type ContactMoment,type MomentCursor} from './profilePreview/contactMoments';\n"
+      ],
+      [
+        126813,
+        904,
+        ""
+      ],
+      [
+        129382,
+        245,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Flyz/FlyzMomentsScreen.tsx": {
+    "before": "0c0d591a3615e19214b972689a25f9b3666a5e52",
+    "after": "4e10b2b20ca9c59cbbb3c9caf5a6ba807f496d97",
+    "reverseEdits": [
+      [
+        5850,
+        1046,
+        ""
+      ],
+      [
+        12114,
+        2126,
+        "  <Modal visible={!!selectedMoment} transparent animationType=\"fade\" onRequestClose={()=>setSelectedMoment(null)}><View style={s.modalBackdrop}><View style={s.viewerCard}><View style={s.viewerHeader}><Text style={s.viewerTitle}>Flyz Moment</Text><Pressable onPress={()=>setSelectedMoment(null)} style={s.viewerClose}><Ionicons name=\"close\" size={22} color=\"#0E1A3A\"/></Pressable></View><View>{selectedMoment?.media_type==='image'&&selectedMoment.display_url?<Image source={{uri:selectedMoment.display_url}} resizeMode=\"contain\" style={s.viewerImage}/>:<WebView style={s.viewerVideo} originWhitelist={['about:blank']} onShouldStartLoadWithRequest={request=>request.url==='about:blank'} setSupportMultipleWindows={false} allowsInlineMediaPlayback allowsFullscreenVideo mediaPlaybackRequiresUserAction source={{html:'<!doctype html><html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,maximum-scale=1\"></head><body style=\"margin:0;background:#28469E;display:flex;align-items:center;justify-content:center;height:100vh\"><video controls playsinline style=\"width:100%;max-height:100vh\" src=\"'+String(selectedMoment?.display_url??'').replace(/&/g,'&amp;').replace(/\"/g,'&quot;')+'\"></video></body></html>'}} />}<CreatorSignature path={selectedMoment?.creator_signature}/></View><Text style={s.viewerCaption}>{selectedMoment?.caption||'A little moment worth keeping ✨'}</Text>{selectedMoment?<Text style={s.viewerDate}>{new Date(selectedMoment.created_at).toLocaleDateString()}</Text>:null}{selectedMoment&&viewerId?<CommentButton c={palette(false)} label={t('Comments')} onPress={()=>setDiscussion(selectedMoment.id)}/>:null}<Pressable onPress={()=>setSelectedMoment(null)} style={s.viewerDone}><Text style={s.viewerDoneText}>Done</Text></Pressable>{discussion?<DiscussionModal kind=\"flyz_moment\" id={discussion} close={()=>setDiscussion(undefined)}/>:null}</View></View></Modal>\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/ProfileWorkMedia.tsx": {
+    "before": "0147c5b90a18711f7c83232d3f0835f4cb87218e",
+    "after": "327194005e55c02737b20cbbe21052a9f82f9ddd",
+    "reverseEdits": [
+      [
+        1679,
+        87,
+        "export function ProfileWorkMedia({ c, t, back, pick, canvas, write, error }: {\n"
+      ],
+      [
+        1829,
+        96,
+        "  pick: () => void; canvas: () => void; write: () => void; error?: string;\n"
+      ],
+      [
+        2478,
+        194,
+        ""
+      ],
+      [
+        2850,
+        83,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/CreatorAnalytics.tsx": {
+    "before": "f44b370440ab1509f0367bee662d0acda5aa6329",
+    "after": "27e4a9887e7955e9f6effd89d556203799e86c5e",
+    "reverseEdits": [
+      [
+        2224,
+        43,
+        "  return <View style={[styles.card,{backgroundColor:c.surface,borderColor:c.line}]}>\n"
+      ],
+      [
+        5219,
+        44,
+        "  return <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.line }]}>\n"
+      ],
+      [
+        9090,
+        47,
+        "      {preview ? <View style={[styles.card,{ backgroundColor:c.surface,borderColor:c.line }]}>\n"
+      ],
+      [
+        9568,
+        793,
+        "        <View style={styles.actions}>\n          {analyticsPeriods.map(option=><Pill key={option.key} c={c} label={t(option.label)}\n            selected={editDates?option.key==='custom':option.key===period} onPress={()=>{\n              if(option.key==='custom'){setEditDates(true);return;}\n              setEditDates(false);\n              setPeriod(option.key);\n              setRange(presetRange(option.key));\n            }}/>)}\n"
+      ],
+      [
+        11083,
+        141,
+        "          <View style={styles.metrics}>\n            {metricKeys.map(key=><View key={key} style={[styles.metric,{ backgroundColor:c.surface,borderColor:c.line }]}>\n"
+      ],
+      [
+        11686,
+        43,
+        "            <View style={[styles.card,{ backgroundColor:c.surface,borderColor:c.line }]}>\n"
+      ],
+      [
+        13104,
+        228,
+        "  page:{padding:16,gap:14},\n  metrics:{flexDirection:'row',flexWrap:'wrap',gap:8},\n"
+      ],
+      [
+        13351,
+        352,
+        ""
+      ],
+      [
+        14059,
+        36,
+        "  metric:{flexGrow:1,flexBasis:'44%',borderWidth:StyleSheet.hairlineWidth,borderRadius:14,padding:12,gap:3},\n"
+      ],
+      [
+        14230,
+        0,
+        "  card:{padding:14,borderWidth:StyleSheet.hairlineWidth,borderRadius:16,gap:12},\n"
+      ],
+      [
+        14325,
+        107,
+        "  chart:{height:116,flexDirection:'row',alignItems:'flex-end',borderBottomWidth:StyleSheet.hairlineWidth},\n"
+      ]
+    ]
+  },
+  "src/lib/mainLanguageCopy.ts": {
+    "before": "0ffd4ad7c6cf45c849dfbf81467bccb7a414d408",
+    "after": "aa620ca519d39ee1f0d85b8e8d923833cad3ac3a",
+    "reverseEdits": [
+      [
+        36636,
+        2631,
+        ""
+      ]
+    ]
+  }
+}

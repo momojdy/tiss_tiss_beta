@@ -36,7 +36,7 @@ function ToolArtwork({ index, selected }: { index: number; selected: boolean }) 
   </View>;
 }
 
-function Adjustment({ c, label, value, display, gradient, change }: {
+export function Adjustment({ c, label, value, display, gradient, change }: {
   c: Palette; label: string; value: number; display?: string;
   gradient?: readonly [string, string, ...string[]]; change: (value: number) => void;
 }) {

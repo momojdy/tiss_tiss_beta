@@ -1,8 +1,8 @@
 import {supabase} from '../../../lib/supabase';
 
-export type ContactMoment = {id:string; body:string; image_url:string|null; video_url?:string|null; has_photo?:boolean; has_video?:boolean; creator_signature?:string|null};
+export type ContactMoment = {id:string; body:string; image_url:string|null; video_url?:string|null; has_photo?:boolean; has_video?:boolean; privacy_override?:'public'|'private'|null; creator_signature?:string|null};
 export type MomentCursor = {created_at:string; id:string};
-type MomentRow = MomentCursor & {body:string; media_path:string|null; media_type?:string; creator_signature?:string|null};
+type MomentRow = MomentCursor & {body:string; media_path:string|null; media_type?:string; privacy_override?:'public'|'private'|null; creator_signature?:string|null};
 
 export const contactMomentPreviewLimit = 5;
 export const contactMomentPageSize = 20;
@@ -17,7 +17,8 @@ export async function readContactMoments(personId:string, limit:number, cursor?:
     return query;
   };
   const fields='id,body,media_path,created_at,creator_signature';
-  let result=await read(fields+',media_type');
+  let result=await read(fields+',media_type,privacy_override');
+  if(result.error&&['42703','PGRST204'].includes(result.error.code))result=await read(fields+',media_type');
   if(result.error&&['42703','PGRST204'].includes(result.error.code))result=await read(fields);
   const {data,error,count:total}=result;
   if(error)throw error;
@@ -34,9 +35,10 @@ export async function readContactMoments(personId:string, limit:number, cursor?:
   }
   const last = page.at(-1);
   return {
-    items:page.map(({id,body,media_path,media_type,creator_signature}):ContactMoment=>{
+    items:page.map(({id,body,media_path,media_type,privacy_override,creator_signature}):ContactMoment=>{
       const url=media_path?urls.get(media_path)??null:null;
       return {id,body,image_url:media_type==='video'?null:url,
+        ...(privacy_override ? {privacy_override}:{}),
         ...(creator_signature?{creator_signature}:{}),
         ...(media_type==='video'?{has_video:true,video_url:url}:media_path?{has_photo:true}:{})};
     }),
@@ -63,4 +65,9 @@ export async function deleteContactMoment(momentId: string, owner: string) {
   } catch {
     return false;
   }
+}
+
+export async function setContactMomentPrivacy(id:string, privacy:'public'|'private') {
+  const {data,error}=await supabase.rpc('wantiss_set_contact_moment_privacy',{p_id:id,p_privacy:privacy});
+  if(error||data!==privacy)throw error??new Error('Could not change Moment privacy.');
 }

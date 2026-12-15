@@ -34,7 +34,7 @@ function CustomRangeEditor({ initial, c, locale, t, apply, cancel }: {
   const invalid = !valid && draft.start.length >= 10 && draft.end.length >= 10;
   const native = Platform.OS === 'ios' || Platform.OS === 'android';
 
-  return <View style={[styles.card,{backgroundColor:c.surface,borderColor:c.line}]}>
+  return <View style={styles.customRange}>
     <Text style={[styles.heading,{color:c.ink}]}>{t('Custom date range')}</Text>
     <View style={styles.dateFields}>
       {dateFields.map(({key,label})=><View key={key} style={styles.dateField}>
@@ -86,7 +86,7 @@ function WorkChart({ days, c, locale, t, range }: {
   };
   const first = range?.start ?? days[0]?.day;
   const last = range?.end ?? days.at(-1)?.day;
-  return <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.line }]}>
+  return <View style={styles.chartSection}>
     <View style={styles.chartHeading}>
       <Text style={[styles.heading, { color: c.ink }]}>{t(range?'Activity over time':'Last 30 days')}</Text>
       <Text style={[styles.subtle, { color: c.muted }]}>
@@ -155,20 +155,25 @@ export function CreatorAnalytics({ c, back, initialWork }: { c: Palette; back: (
   return <View style={{ flex: 1, backgroundColor: c.bg }}>
     <Header title={t(ownerView===false?'Work':'Analytics')} c={c} back={selected&&!initialWork?()=>setSelected(undefined):back}/>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.page,{ paddingBottom:bottom+20 }]}>
-      {preview ? <View style={[styles.card,{ backgroundColor:c.surface,borderColor:c.line }]}>
+      {preview ? <View style={styles.preview}>
           {uri ? <View style={styles.picture}><Image source={{ uri }} style={[StyleSheet.absoluteFill,{width:'100%',height:'100%'}]} resizeMode="contain"/>
             <CreatorSignature path={preview.signature} opacity={workSignatureOpacity}/></View>:null}
           {preview.caption ? <Text style={{ color:c.ink }}>{preview.caption}</Text>:null}
       </View>:null}
       {ownerView&&periodSupported?<View style={styles.periods}>
-        <View style={styles.actions}>
-          {analyticsPeriods.map(option=><Pill key={option.key} c={c} label={t(option.label)}
-            selected={editDates?option.key==='custom':option.key===period} onPress={()=>{
-              if(option.key==='custom'){setEditDates(true);return;}
-              setEditDates(false);
-              setPeriod(option.key);
-              setRange(presetRange(option.key));
-            }}/>)}
+        <View style={[styles.periodTabs,{borderColor:c.line}]}>
+          {analyticsPeriods.map(option=>{
+            const selectedPeriod=editDates?option.key==='custom':option.key===period;
+            return <Pressable key={option.key} accessibilityRole="button" accessibilityState={{selected:selectedPeriod}}
+              onPress={()=>{
+                if(option.key==='custom'){setEditDates(true);return;}
+                setEditDates(false);
+                setPeriod(option.key);
+                setRange(presetRange(option.key));
+              }} style={[styles.periodTab,{borderBottomColor:selectedPeriod?c.accent:'transparent'}]}>
+              <Text style={[styles.periodLabel,{color:selectedPeriod?c.ink:c.muted}]}>{t(option.label)}</Text>
+            </Pressable>;
+          })}
         </View>
         {editDates?<CustomRangeEditor initial={range} c={c} locale={locale} t={t} cancel={()=>setEditDates(false)}
           apply={dates=>{setPeriod('custom');setRange(dates);setEditDates(false);}}/>:
@@ -180,15 +185,15 @@ export function CreatorAnalytics({ c, back, initialWork }: { c: Palette; back: (
         <Text style={{color:c.ink}}>{t('Could not load this activity.')}</Text>
         <Pill c={c} label={t('Try again')} onPress={()=>retry(value=>value+1)}/>
       </View>:!data?<ActivityIndicator color={c.accent}/>:data.owner_view&&counts ? <>
-          <View style={styles.metrics}>
-            {metricKeys.map(key=><View key={key} style={[styles.metric,{ backgroundColor:c.surface,borderColor:c.line }]}>
+          <View style={[styles.metrics,{borderBottomColor:c.line}]}>
+            {metricKeys.map(key=><View key={key} style={styles.metric}>
               <Text style={[styles.value,{ color:c.ink }]}>{counts[key].toLocaleString(locale)}</Text>
               <Text style={[styles.subtle,{ color:c.muted }]}>{t(metricLabels[key])}</Text>
             </View>)}
           </View>
           <WorkChart key={requestKey} days={data.days} c={c} locale={locale} t={t} range={periodSupported?range:undefined}/>
           {selected ? <ContentDiscussion kind="work" id={selected} c={c} onOpenPerson={setPerson}/> :
-            <View style={[styles.card,{ backgroundColor:c.surface,borderColor:c.line }]}>
+            <View style={styles.workRows}>
               <Text style={[styles.heading,{ color:c.ink }]}>{t('Activity by work')}</Text>
               {data.works.length ? data.works.map(work=><Pressable key={work.id} accessibilityRole="button" onPress={()=>setSelected(work.id)}
                 style={[styles.item,{ borderTopColor:c.line }]}>
@@ -213,21 +218,27 @@ export function WorkActivityModal({ work, close }: { work: string; close: () => 
 }
 
 const styles=StyleSheet.create({
-  page:{padding:16,gap:14},
-  metrics:{flexDirection:'row',flexWrap:'wrap',gap:8},
+  page:{paddingHorizontal:20,paddingTop:16,gap:20,width:'100%',maxWidth:720,alignSelf:'center'},
+  metrics:{flexDirection:'row',justifyContent:'space-between',gap:10,paddingBottom:14,borderBottomWidth:StyleSheet.hairlineWidth},
   periods:{gap:8},
+  periodTabs:{flexDirection:'row',flexWrap:'wrap',gap:14,borderBottomWidth:StyleSheet.hairlineWidth},
+  periodTab:{paddingTop:6,paddingBottom:10,borderBottomWidth:2,minHeight:42,justifyContent:'center'},
+  periodLabel:{fontSize:13,fontWeight:'600'},
+  customRange:{gap:10,paddingTop:8},
+  chartSection:{gap:12},
+  workRows:{gap:8},
+  preview:{gap:10},
   actions:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:6},
   dateFields:{flexDirection:'row',gap:8},
   dateField:{flex:1,gap:4},
   dateInput:{minHeight:44,borderRadius:10,borderWidth:StyleSheet.hairlineWidth,paddingHorizontal:10,justifyContent:'center'},
   apply:{borderRadius:18,minHeight:38,justifyContent:'center',paddingHorizontal:14},
-  metric:{flexGrow:1,flexBasis:'44%',borderWidth:StyleSheet.hairlineWidth,borderRadius:14,padding:12,gap:3},
+  metric:{flex:1,minWidth:0,gap:4},
   value:{fontSize:24,fontWeight:'600',fontVariant:['tabular-nums']},
   subtle:{fontSize:12},
   heading:{fontSize:16,fontWeight:'600'},
-  card:{padding:14,borderWidth:StyleSheet.hairlineWidth,borderRadius:16,gap:12},
   chartHeading:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8},
-  chart:{height:116,flexDirection:'row',alignItems:'flex-end',borderBottomWidth:StyleSheet.hairlineWidth},
+  chart:{height:160,flexDirection:'row',alignItems:'flex-end',borderBottomWidth:StyleSheet.hairlineWidth},
   gridline:{position:'absolute',left:0,right:0,height:StyleSheet.hairlineWidth},
   barSlot:{flex:1,height:'100%',justifyContent:'flex-end',paddingHorizontal:1},
   bar:{borderTopLeftRadius:2,borderTopRightRadius:2},

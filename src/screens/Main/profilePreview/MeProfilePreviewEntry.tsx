@@ -35,8 +35,8 @@ import {ContentDiscussion} from './ContentDiscussion';
 import {CreatorAnalytics} from './CreatorAnalytics';
 import {readDefaultWorkPrivacy} from './creator-insights';
 import {profileActivityPosts,profileWorkPosts} from './profileActivityPosts';
-import {deleteProfileWorks,discardUnpublishedWorkArtwork,saveProfileWorkArtwork} from '../../../lib/profileActivityBackend';
-import type {ProfileWork} from '../../../lib/profileActivityStore';
+import {deleteProfileWorks,discardUnpublishedWorkArtwork,saveUnpublishedProfileWork,setPublishedWorkPrivacy,type WorkDraft} from '../../../lib/profileActivityBackend';
+import {WorkDrafts} from './WorkDrafts';
 import {chooseProfileWorkPhoto,WorkComposer,type WorkComposerInput,type WorkComposition} from './WorkComposer';
 import {newProfileWorkId} from './work-image';
 import {ProfileWorkMedia} from './ProfileWorkMedia';
@@ -88,7 +88,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const [skinPrefs,setSkinPrefs]=useState<SkinPreferences>({});const [skinConsented,setSkinConsented]=useState(false);
  const skinBack=useRef<(()=>boolean)|null>(null);
  const registerSkinBack=React.useCallback((handler:()=>boolean)=>{skinBack.current=handler;return()=>{if(skinBack.current===handler)skinBack.current=null;};},[]);
- const [workDraft,setWorkDraft]=useState<{id:string;input:WorkComposerInput;original?:ProfileWork}>();
+ const [workDraft,setWorkDraft]=useState<{id:string;input:WorkComposerInput;draft?:WorkDraft}>();
  const [workError,setWorkError]=useState('');
  const workMutation=useRef(false);
  const workPicker=useRef(0);
@@ -126,12 +126,12 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const profilePosts=memberUserId?[
   ...posts,...profileWorkPosts(activity,memberUserId),...profileActivityPosts(activity,locale),
  ]:posts;
- const composeWork=(input:WorkComposerInput,original?:ProfileWork)=>{
+ const composeWork=(input:WorkComposerInput,draft?:WorkDraft)=>{
   workRequest.current=undefined;
   uploadedWorkFiles.current.clear();
   setWorkError('');
   const preferred=defaultWorkPrivacy?.owner===memberUserId?defaultWorkPrivacy?.value:undefined;
-  setWorkDraft({id:original?.id??newProfileWorkId(),input:{...input,privateWork:input.privateWork??preferred},original});
+  setWorkDraft({id:draft?.id??newProfileWorkId(),input:{...input,privateWork:input.privateWork??preferred},draft});
   go({id:'compose',page:'compose'});
  };
  const pickWorkPhoto=()=>{
@@ -147,38 +147,50 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
   setWorkError('');
   go({id:'media',page:'media'});
  };
- const editWork=(original:ProfileWork)=>composeWork({
-  editing:true,uri:original.image_url,hasPhoto:!!original.media_path,caption:original.caption,privateWork:original.private_work,
-  signed:!!original.creator_signature,ink:original.creator_signature_color,choice:original.creator_signature_choice,
- },original);
+ const draftsRoute:Route={id:'work-drafts',page:'utility'};
+ const openDraft=(draft:WorkDraft)=>composeWork({
+  uri:draft.image_url,hasPhoto:!!draft.media_path,caption:draft.caption,privateWork:draft.private_work,
+  signed:draft.signed,ink:draft.signature_color,choice:draft.signature_choice,rememberPrivacy:draft.remember_privacy,
+ },draft);
+ const changePublishedPrivacy=(id:string,current:boolean)=>Alert.alert(t('Work privacy'),undefined,[
+  {text:t('Cancel'),style:'cancel'},
+  {text:t(current?'Make public':'Make private'),onPress:()=>void (async()=>{
+   try{await setPublishedWorkPrivacy(id,!current);await activity.reload();}
+   catch{Alert.alert(t('Could not change Work privacy.'));}
+  })()},
+ ]);
  const finishWork=()=>{
   setWorkDraft(undefined);setMedia([]);setTab('Works');setPrivateOnly(false);
-  setStack(previous=>previous.filter(route=>!['media','compose','creator'].includes(route.page)));
+  setStack(previous=>previous.filter(route=>route.id!=='work-drafts'&&!['media','compose','creator'].includes(route.page)));
  };
- const saveWork=async(composition:WorkComposition)=>{
+ const saveWork=async(composition:WorkComposition,publishNow:boolean)=>{
   if(!memberUserId||!workDraft||workMutation.current)return;
-  if(activity.backend!=='server'){setWorkError("Work saving hasn't been enabled yet.");return;}
+  if(publishNow&&activity.backend!=='server'){setWorkError("Work saving hasn't been enabled yet.");return;}
   workMutation.current=true;
   setWorkError('');
   const {photo,...fields}=composition;
-  const key=JSON.stringify(fields);
+  const key=JSON.stringify({fields,publishNow});
   const request=workRequest.current;
   const id=request&&request.key===key&&request.photo===photo?request.id:newProfileWorkId();
   workRequest.current={key,photo,id};
   if(photo)uploadedWorkFiles.current.add(id);
   try{
-   await saveProfileWorkArtwork({
-    ...fields,owner:memberUserId,id:workDraft.id,requestId:id,original:workDraft.original,bytes:photo?.bytes,
+   await saveUnpublishedProfileWork({
+    ...fields,owner:memberUserId,id:workDraft.id,requestId:id,draft:workDraft.draft,bytes:photo?.bytes,publish:publishNow,
    });
-   if(composition.rememberPrivacy)setDefaultWorkPrivacy({owner:memberUserId,value:composition.privateWork});
+   if(publishNow&&composition.rememberPrivacy)setDefaultWorkPrivacy({owner:memberUserId,value:composition.privateWork});
    for(const upload of uploadedWorkFiles.current)if(upload!==id)void discardUnpublishedWorkArtwork(memberUserId,upload);
    uploadedWorkFiles.current.clear();
    workRequest.current=undefined;
-   await activity.reload();
-   finishWork();
+   if(publishNow){await activity.reload();finishWork();}
+   else {
+    setWorkDraft(undefined);
+    setStack(previous=>pushRoute(previous.filter(route=>route.page!=='compose'&&route.page!=='media'),draftsRoute));
+   }
   }catch(error){
    const code=error&&typeof error==='object'&&'code'in error?error.code:undefined;
    setWorkError(code==='PGRST202'?(composition.rememberPrivacy?'Saving a default needs a server update.':"Work saving hasn't been enabled yet."):
+    code==='54000'?'Delete a draft to save another Work.':
     code==='40001'?'This work changed. Reopen it before editing again.':'Could not save this Work. Try again.');
   }
   finally{workMutation.current=false;}
@@ -214,12 +226,12 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  case 'media':
   if(memberUserId)return <ProfileWorkMedia c={c} t={t} back={back} pick={pickWorkPhoto} error={workError}
    canvas={()=>{workPicker.current++;composeWork({startWith:'canvas'});}}
-   write={()=>{workPicker.current++;composeWork({});}}/>;
+   write={()=>{workPicker.current++;composeWork({});}} drafts={()=>go(draftsRoute)}/>;
   return <MediaPage back={back} selected={media} setSelected={setMedia}
    onNext={()=>go({id:'compose',page:'compose'})}/>;
  case 'compose':
   if(workDraft)return <WorkComposer key={workDraft.id} c={c} t={t} input={workDraft.input} back={back}
-   message={workError} editorBack={workEditorBack} signature={workDraft.original?.creator_signature??account?.signatureInk}
+   message={workError} editorBack={workEditorBack} signature={account?.signatureInk}
    save={saveWork}/>;
   return <ComposePage c={c} selected={media} back={back} signature={account?.signatureInk} publish={publish}/>;
  case 'edit':return <MemberProfileEditor c={c} account={account} back={back} menu={()=>setMenu('menu')}
@@ -251,7 +263,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
     {post.title?<Text style={{fontSize:16,color:c.ink,padding:14}}>{post.title}</Text>:null}
     {!image?<CreatorSignature path={post.signature} color={post.signatureChoice==='auto'?c.ink:post.signatureColor??c.ink} opacity={workSignatureOpacity} inline/>:null}
     {ownWork?<View style={{paddingHorizontal:14,paddingTop:10,alignItems:'flex-start'}}>
-     <Pill c={c} label={t('Edit work')} onPress={()=>editWork(ownWork)}/>
+     <Pill c={c} label={t(ownWork.private_work?'Make public':'Make private')} onPress={()=>changePublishedPrivacy(ownWork.id,ownWork.private_work)}/>
     </View>:null}
     {post.details?<Text style={{color:c.muted,paddingHorizontal:14}}>{post.details}</Text>:null}
     <View style={{paddingHorizontal:14,paddingBottom:14}}>
@@ -292,11 +304,14 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
   <Header title={t('Creator center')} c={c} back={back}/>
   <Row c={c} label={t('Create a work')} onPress={createWork}/>
   <Row c={c} label={t('My works')} value={String(filterPosts(profilePosts,'Works').length)} onPress={()=>{setTab('Works');back();}}/>
-  {memberUserId?<><Row c={c} label={t('Analytics')} onPress={()=>go({id:'creator-analytics',page:'utility'})}/>
+  {memberUserId?<><Row c={c} label={t('Drafts')} onPress={()=>go(draftsRoute)}/>
+   <Row c={c} label={t('Analytics')} onPress={()=>go({id:'creator-analytics',page:'utility'})}/>
    <Row c={c} label={t('Gift activity')} onPress={()=>go({id:'wish-recognition',page:'utility',title:'Gift activity'})}/>
    <Row c={c} label={t('Wishlist')} onPress={()=>go({id:'goodies-wishlist',page:'utility',title:'Wishlist'})}/></>:null}
  </View>;
  default:
+ if(r.id==='work-drafts'&&memberUserId)return <WorkDrafts owner={memberUserId} active={r===current}
+  c={c} t={t} back={back} create={createWork} open={openDraft}/>;
  if(r.id==='creator-analytics'&&memberUserId)return <CreatorAnalytics c={c} back={back}/>;
  if(r.id===achievementRoute)return <MemberAchievementsScreen c={c} earned={earnedAchievements} target={achievements.progress?.target}
   catalog={memberUserId?achievements.progress?.catalog:[]} unavailable={achievements.unavailable} back={back} retry={achievements.retry}/>;

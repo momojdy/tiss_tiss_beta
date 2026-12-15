@@ -30,9 +30,9 @@ export function WorkSourceChoices({ c, t, options, studio = false }: {
   </View>;
 }
 
-export function ProfileWorkMedia({ c, t, back, pick, canvas, write, error }: {
+export function ProfileWorkMedia({ c, t, back, pick, canvas, write, drafts, error }: {
   c: Palette; t: (source: string) => string; back: () => void;
-  pick: () => void; canvas: () => void; write: () => void; error?: string;
+  pick: () => void; canvas: () => void; write: () => void; drafts?: () => void; error?: string;
 }) {
   const { bottom } = useSafeAreaInsets();
   return <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -43,12 +43,16 @@ export function ProfileWorkMedia({ c, t, back, pick, canvas, write, error }: {
         { title: 'Blank canvas', icon: 'draw', onPress: canvas },
         { title: 'Text post', icon: 'text-box-outline', onPress: write },
       ]} />
+      {drafts?<Pressable accessibilityRole="button" onPress={drafts} style={styles.drafts}>
+        <Text style={{color:c.accent,fontWeight:'600'}}>{t('Drafts')}</Text>
+      </Pressable>:null}
       {error ? <Text accessibilityRole="alert" style={{ color: c.ink, padding: 16 }}>{t(error)}</Text> : null}
     </ScrollView>
   </View>;
 }
 
 const styles = StyleSheet.create({
+  drafts:{alignSelf:'center',paddingHorizontal:20,paddingVertical:14,marginTop:6},
   options: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
   studioOptions: {
     flexWrap: 'wrap', alignSelf: 'center', width: '100%', maxWidth: 454,

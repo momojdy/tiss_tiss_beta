@@ -27,7 +27,7 @@ export type WorkComposition = {
 };
 
 export type WorkComposerInput = {
-  editing?: boolean;
+  rememberPrivacy?: boolean;
   hasPhoto?: boolean;
   uri?: string;
   startWith?: 'photo' | 'canvas';
@@ -51,14 +51,14 @@ export function WorkComposer({ c, t, input, signature, back, save, message, edit
   input: WorkComposerInput;
   signature?: string | null;
   back: () => void;
-  save: (composition: WorkComposition) => Promise<void>;
+  save: (composition: WorkComposition, publish: boolean) => Promise<void>;
   message?: string;
   editorBack?: RefObject<(() => boolean) | null>;
 }) {
   const { bottom } = useSafeAreaInsets();
   const scroll = useRef<ScrollView>(null);
   const captionTop = useRef(0);
-  const [rememberPrivacy, setRememberPrivacy] = useState(false);
+  const [rememberPrivacy, setRememberPrivacy] = useState(!!input.rememberPrivacy);
   const [caption, setCaption] = useState(input.caption ?? '');
   const [privateWork, setPrivateWork] = useState(input.privateWork ?? true);
   const [signed, setSigned] = useState(!!input.signed);
@@ -71,7 +71,7 @@ export function WorkComposer({ c, t, input, signature, back, save, message, edit
   const [error, setError] = useState('');
   const [sample, setSample] = useState<{ uri: string; ink: string }>();
   const busy = useRef(false);
-  const image = artwork?.uri ?? (input.editing ? input.uri : undefined);
+  const image = artwork?.uri ?? (input.hasPhoto ? input.uri : undefined);
   const savedAutoInk = input.choice === 'auto' ? input.ink ?? undefined : undefined;
   const automaticInk = artwork?.automaticInk ?? savedAutoInk ?? (sample?.uri === image ? sample?.ink : undefined);
   const ink = workSignatureInk(choice, automaticInk, image ? '#FFFFFF' : c.ink);
@@ -111,7 +111,7 @@ export function WorkComposer({ c, t, input, signature, back, save, message, edit
     }
   }
 
-  async function submit() {
+  async function submit(publish: boolean) {
     if (busy.current || (!image && !input.hasPhoto && !caption.trim())) return;
     busy.current = true;
     setSaving(true);
@@ -120,7 +120,7 @@ export function WorkComposer({ c, t, input, signature, back, save, message, edit
       const sampleUri = signed && choice === 'auto' && !automaticInk ? image : undefined;
       const sampled = sampleUri ? signatureColor((await loadWorkImage(sampleUri)).pixels) : undefined;
       const confirmedInk = workSignatureInk(choice, artwork?.automaticInk ?? sampled ?? automaticInk, '#221926');
-      await save({ caption: caption.trim(), privateWork, rememberPrivacy, signed, choice, ink: signed ? confirmedInk : null, photo: artwork });
+      await save({ caption: caption.trim(), privateWork, rememberPrivacy, signed, choice, ink: signed ? confirmedInk : null, photo: artwork },publish);
     } catch {
       setError('Could not save this Work. Try again.');
     } finally {
@@ -134,7 +134,7 @@ export function WorkComposer({ c, t, input, signature, back, save, message, edit
 
   const disabled = saving || (!image && !input.hasPhoto && !caption.trim());
   return <View style={{ flex: 1, backgroundColor: c.bg }}>
-    <Header title={t(input.editing ? 'Edit work' : 'Unleash creativity')} c={c} back={() => { if (!busy.current) back(); }} />
+    <Header title={t('Unleash creativity')} c={c} back={() => { if (!busy.current) back(); }} />
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
     <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingBottom: bottom + 18 }]}>
       {image ? <View style={[styles.preview, { backgroundColor: c.surface }]}>
@@ -179,9 +179,13 @@ export function WorkComposer({ c, t, input, signature, back, save, message, edit
         </> : null}
       </> : null}
       {(error || message) ? <Text accessibilityRole="alert" style={{ color: c.ink }}>{t(error || message || '')}</Text> : null}
+      <Pressable accessibilityRole="button" disabled={disabled} onPress={()=>void submit(false)}
+        style={[s.primary,{borderWidth:StyleSheet.hairlineWidth,borderColor:c.line,backgroundColor:c.surface,opacity:disabled?0.5:1}]}>
+        <Text style={{color:c.ink,fontWeight:'600'}}>{t('Save draft')}</Text>
+      </Pressable>
       <Pressable accessibilityRole="button" accessibilityState={{ disabled, busy: saving }} disabled={disabled}
-        onPress={() => void submit()} style={[s.primary, { backgroundColor: c.accent, opacity: disabled ? 0.5 : 1 }]}>
-        {saving ? <ActivityIndicator color="#FFF" /> : <Text style={styles.save}>{t('Save work')}</Text>}
+        onPress={() => void submit(true)} style={[s.primary, { backgroundColor: c.accent, opacity: disabled ? 0.5 : 1 }]}>
+        {saving ? <ActivityIndicator color="#FFF" /> : <Text style={styles.save}>{t('Publish work')}</Text>}
       </Pressable>
     </ScrollView>
     </KeyboardAvoidingView>

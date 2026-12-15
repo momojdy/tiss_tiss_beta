@@ -35,7 +35,7 @@ import {PreviewChatQuickMenu,type ChatQuickMenuPage} from './home/discovery/Prev
 import {QUICK_MENU_DOT_SIZES} from '../../shared/quickMenu/FloatingQuickMenuButton';
 import { WishRecognitionMark } from '../../shared/member/WishRecognitionMark';
 import {MomentVideoModal, momentVideoDuration} from './profilePreview/MomentVideo';
-import {contactMomentPageSize,contactMomentPreviewLimit,deleteContactMoment,readContactMoments,type ContactMoment,type MomentCursor} from './profilePreview/contactMoments';
+import {contactMomentPageSize,contactMomentPreviewLimit,deleteContactMoment,readContactMoments,setContactMomentPrivacy,type ContactMoment,type MomentCursor} from './profilePreview/contactMoments';
 import {TextMomentBubble} from './profilePreview/TextMomentBubble';
 import {ProfileWishesScreen} from './profilePreview/ProfileWishesScreen';
 import {ProfilePublishedWorks} from './profilePreview/ProfilePublishedWorks';
@@ -869,6 +869,28 @@ function ContactMomentsFeed({personId,onOwnerChange}:{personId:string;onOwnerCha
  const [deleteNotice,setDeleteNotice]=useState('');
  const deleteLock=useRef(false);
 
+ function changePrivacy(id:string) {
+  if(!onOwnerChange||deleteLock.current)return;
+  const setPrivacy=async(privacy:'public'|'private')=>{
+   if(deleteLock.current)return;
+   deleteLock.current=true;
+   setDeleting(true);
+   setDeleteNotice('');
+   try{
+    await setContactMomentPrivacy(id,privacy);
+    setItems(previous=>previous.map(item=>item.id===id?{...item,privacy_override:privacy}:item));
+    onOwnerChange();
+   }catch{setDeleteNotice(t('Could not change Moment privacy.'));}
+   finally{deleteLock.current=false;setDeleting(false);}
+  };
+  const current=items.find(item=>item.id===id)?.privacy_override;
+  Alert.alert(t('Moment privacy'),undefined,[
+   {text:t('Cancel'),style:'cancel'},
+   ...(current!=='public'?[{text:t('Make public'),onPress:()=>void setPrivacy('public')}]:[]),
+   ...(current!=='private'?[{text:t('Make private'),onPress:()=>void setPrivacy('private')}]:[]),
+  ]);
+ }
+
  async function remove(id:string) {
   if(!onOwnerChange||deleteLock.current)return;
   deleteLock.current=true;
@@ -913,6 +935,10 @@ function ContactMomentsFeed({personId,onOwnerChange}:{personId:string;onOwnerCha
   <Text style={s.momentsHeading}>{t('Moments')}</Text>
   {items.length?<PersonMomentsGrid moments={items} styles={s} actions={id=><View>
    <CommentButton c={profilePalette(dark)} label={t('Comments')} onPress={()=>setDiscussion(id)}/>
+   {onOwnerChange?<Pressable accessibilityRole="button" disabled={deleting||loading}
+    onPress={()=>changePrivacy(id)} style={s.profileMessageLink}>
+    <Text style={s.profileMessageLinkText}>{t('Moment privacy')}</Text>
+   </Pressable>:null}
    {onOwnerChange?(confirm===id?
    <View style={{padding:8,gap:6}}>
     <Pressable accessibilityRole="button" disabled={deleting} onPress={()=>void remove(id)} style={s.profileMessageLink}>

@@ -161,3 +161,64 @@ export async function deleteProfileWorks(owner: string, ids: readonly string[]) 
     .filter((path: unknown): path is string => typeof path === 'string' && path.startsWith(owner + '/'));
   return queueWorkPhotoCleanup(owner, paths);
 }
+
+export type WorkDraft = {
+  id: string;
+  edit_version: string;
+  caption: string;
+  media_path: string | null;
+  private_work: boolean;
+  signed: boolean;
+  signature_choice: SignatureChoice;
+  signature_color: string | null;
+  remember_privacy: boolean;
+  updated_at: string;
+  image_url?: string;
+};
+
+export async function listProfileWorkDrafts(signal: AbortSignal): Promise<WorkDraft[]> {
+  const { data, error } = await supabase.rpc('wantiss_work_drafts_list').abortSignal(signal);
+  if (error || !Array.isArray(data)) throw error ?? new Error('Could not load Work drafts.');
+  const drafts: WorkDraft[] = data;
+  const paths = drafts.flatMap(draft => draft.media_path ? [draft.media_path] : []);
+  if (!paths.length) return drafts;
+  const { data: signed } = await supabase.storage.from(mediaBucket).createSignedUrls(paths, 300);
+  const images = new Map((signed ?? []).filter(item => item.path && !item.error).map(item => [item.path, item.signedUrl]));
+  return drafts.map(draft => ({ ...draft, image_url: draft.media_path ? images.get(draft.media_path) : undefined }));
+}
+
+export async function saveUnpublishedProfileWork(input: {
+  owner: string; id: string; requestId: string; draft?: WorkDraft;
+  caption: string; privateWork: boolean; rememberPrivacy: boolean; signed: boolean;
+  ink: string | null; choice: SignatureChoice; bytes?: ArrayBuffer; publish: boolean;
+}) {
+  const { owner, id, requestId, draft, caption, privateWork, rememberPrivacy, signed, ink, choice, bytes, publish } = input;
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+  if (authError || auth.user?.id !== owner) throw new Error('Sign in again to save this Work.');
+  const path = bytes ? owner + '/' + requestId + '.jpg' : draft?.media_path ?? null;
+  if (bytes && path) await uploadWorkArtwork(path, bytes, 'image/jpeg');
+  const { data, error } = await supabase.rpc('wantiss_save_unpublished_work', {
+    p_id: id, p_request: requestId, p_expected: draft?.edit_version ?? null, p_caption: caption,
+    p_media_path: path, p_private: privateWork, p_sign: signed, p_signature_choice: choice,
+    p_signature_color: ink, p_remember: rememberPrivacy, p_publish: publish,
+  });
+  if (error?.code === MISSING_RPC && publish && !draft) {
+    await saveProfileWorkArtwork(input);
+    return;
+  }
+  if (error || data?.id !== id) throw error ?? new Error('Could not save this Work. Try again.');
+  if (draft?.media_path && draft.media_path !== path) void queueWorkPhotoCleanup(owner, [draft.media_path]);
+}
+
+export async function deleteProfileWorkDraft(owner: string, draft: WorkDraft) {
+  const { data, error } = await supabase.rpc('wantiss_remove_work_draft', {
+    p_id: draft.id, p_expected: draft.edit_version,
+  });
+  if (error) throw error;
+  if (typeof data === 'string') void queueWorkPhotoCleanup(owner, [data]);
+}
+
+export async function setPublishedWorkPrivacy(id: string, privateWork: boolean) {
+  const { data, error } = await supabase.rpc('wantiss_set_published_work_privacy', { p_id: id, p_private: privateWork });
+  if (error || data !== privateWork) throw error ?? new Error('Could not change Work privacy.');
+}

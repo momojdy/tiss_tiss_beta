@@ -9,11 +9,10 @@ import {
 } from '../../../shared/member/work-artwork';
 import { exportWorkImage, loadWorkImage, type WorkImage } from './work-image';
 import { ACCENT, Header, Pill, s, type Palette } from './profilePrimitives';
-import { inkFamilies, WorkDrawingTools, type DrawingTool } from './WorkDrawingTools';
+import { Adjustment, inkFamilies, WorkDrawingTools, type DrawingTool } from './WorkDrawingTools';
 import { WorkInkLayers } from './WorkInkLayers';
 
 const canvas = { width: 1024, height: 1024 };
-const canvasColors = inkFamilies.map(({ label, stops }) => ({ label, color: stops[2] }));
 function canvasPixels(color: string) {
   const data = new Uint8Array(canvas.width * canvas.height * 4);
   const rgb = Number.parseInt(color.slice(1), 16);
@@ -93,7 +92,10 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
 }) {
   const { bottom } = useSafeAreaInsets();
   const window = useWindowDimensions();
-  const [background, setBackground] = useState('#FFFFFF');
+  const [backgroundFamily, setBackgroundFamily] = useState(0);
+  const [backgroundTone, setBackgroundTone] = useState(1);
+  const backgroundStops = inkFamilies[backgroundFamily].stops;
+  const background = shadeInk(backgroundStops, backgroundTone);
   const [showBackgrounds, setShowBackgrounds] = useState(false);
   const [photo, setPhoto] = useState<Photo>();
   const [loading, setLoading] = useState(!!uri);
@@ -319,11 +321,16 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
               press={() => changeZoom(camera.zoom * 1.35)}/>
           </>}
         </View>
-        {!uri && showBackgrounds ? <View style={styles.canvasColors}>
-          {canvasColors.map(({ label, color }) => <Pressable key={label} accessibilityRole="button"
-            accessibilityLabel={t(label)} accessibilityState={{ selected: background === color }}
-            disabled={disabled} onPress={() => { setBackground(color); setShowBackgrounds(false); }}
-            style={[styles.icon, { backgroundColor: color, borderWidth: 2, borderColor: background === color ? c.accent : c.line }]} />)}
+        {!uri && showBackgrounds ? <View style={styles.backgroundPicker}>
+          <View style={styles.canvasColors}>
+            {inkFamilies.map(({ label, stops }, index) => <Pressable key={label} accessibilityRole="button"
+              accessibilityLabel={t(label)} accessibilityState={{ selected: backgroundFamily === index }}
+              disabled={disabled} onPress={() => setBackgroundFamily(index)}
+              style={[styles.icon, { backgroundColor: shadeInk(stops, backgroundTone), borderWidth: 2,
+                borderColor: backgroundFamily === index ? c.accent : c.line }]} />)}
+          </View>
+          <Adjustment c={c} label={t('Background shade')} value={backgroundTone}
+            gradient={backgroundStops} change={value => { if (!disabled) setBackgroundTone(value); }}/>
         </View> : null}
         {loading ? <ActivityIndicator color={c.accent} style={{ minHeight: Math.min(170, availableHeight) }} /> :
           !uri || photo ? <View testID="work-artboard" style={[styles.canvas, viewport, !uri && { backgroundColor: background }]}
@@ -385,6 +392,7 @@ const styles = StyleSheet.create({
   tools: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
   spacer: { flex: 1 },
   icon: { width: 44, height: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  backgroundPicker: { alignSelf: 'stretch', paddingHorizontal: 14, gap: 6 },
   canvasColors: { flexDirection: 'row', alignSelf: 'center', gap: 8 },
   canvas: { alignSelf: 'center', overflow: 'hidden', borderRadius: 3, backgroundColor: '#FFF', touchAction: 'none' } as ViewStyle,
   action: { color: '#FFF', fontWeight: '600' },

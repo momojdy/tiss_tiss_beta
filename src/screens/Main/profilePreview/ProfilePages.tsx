@@ -118,58 +118,91 @@ export function PrivatePage({c,dark,identity,locale,finance,earnedAchievements,a
  </ScrollView>
  <View style={[s.fixedHeader,{paddingTop:insets.top+5,backgroundColor:collapsed?c.surface:'transparent'}]}><IconButton name="back" label="Back" onPress={back} c={c}/>{collapsed?<>{onPhotoPress?<Pressable accessibilityRole="button" accessibilityLabel="Profile photo options" onPress={onPhotoPress}><Avatar key={account?.avatarUrl??''} size={30} c={c} uri={account?.avatarUrl}/></Pressable>:<Avatar key={account?.avatarUrl??''} size={30} c={c} uri={account?.avatarUrl}/>}<View style={[s.inline,{flex:1}]}><Text style={{flexShrink:1,color:c.ink,fontSize:14,fontWeight:'500'}} numberOfLines={1}>{name}</Text><GenderBadge label={account?.identity?.gender} choice={account?.genderChoice} color={c.accent}/></View></>:<View style={{flex:1}}/>}<Pressable accessibilityRole="button" onPress={()=>go({id:'social',page:'social'})} style={s.inline}><Text style={{fontSize:12,color:c.ink}}>Social profile</Text><Glyph name="next" color={c.ink} size={14}/></Pressable></View></View>;
 }
-function headerPhotos(posts:Post[]) {
+function headerPhotos(posts: Post[]) {
  return filterPosts(posts,'Works').flatMap(post=>{
   const image=profilePostImage(post);
   return (post.work?.own||!post.private)&&(image||post.work?.mediaPath)?[{post,image}]:[];
- }).slice(0,2);
+ });
 }
 
-function WorkHighlights({c,highlights,header,go,t,animate}:{c:Palette;highlights:ReturnType<typeof headerPhotos>;header?:CreatorHeaderData;
- go:(route:Route)=>void;t:(source:string)=>string;animate:boolean}) {
- const phase=useRef(new Animated.Value(0)).current;
- const paired=highlights.length===2;
+function WorkHighlights({c,highlights,go,t,owner,active,animate}:{
+ c:Palette;highlights:ReturnType<typeof headerPhotos>;go:(route:Route)=>void;t:(source:string)=>string;
+ owner?:string;active:boolean;animate:boolean;
+}) {
+ const [page,setPage]=useState(0);
+ const [width,setWidth]=useState(0);
+ const [previews,setPreviews]=useState<Record<string,CreatorHeaderData>>({});
+ const index=highlights.length?page%highlights.length:0;
+ const next=(index+1)%Math.max(1,highlights.length);
+ const current=highlights[index];
+ const following=highlights.length>1?highlights[next]:undefined;
+ const motion=React.useMemo(()=>new Animated.Value(0),[current?.post.id]);
+ const step=width+10;
+
+ useEffect(()=>{setPreviews({});},[owner,active]);
+ const currentId=current?.post.work?.id;
+ const nextId=following?.post.work?.id;
+ const missing=[currentId,nextId].filter((id):id is string=>!!id&&!previews[id]).join(',');
  useEffect(()=>{
-  phase.setValue(0);
-  if(!animate||!paired)return;
-  const slide=(toValue:number)=>Animated.timing(phase,{toValue,duration:430,isInteraction:false,useNativeDriver:true});
-  const loop=Animated.loop(Animated.sequence([Animated.delay(1700),slide(1),Animated.delay(1700),slide(0)]));
-  loop.start();
-  return()=>loop.stop();
- },[animate,paired,phase]);
- if(!highlights.length)return <View style={{height:65}}/>;
- return <View testID="profile-crisp-highlights" style={paired?workHighlightStyles.stage:workHighlightStyles.single}>
-  {(paired?[1,0]:[0]).map(index=>{
-   const {post,image}=highlights[index];
-   const target=post.work?.id;
-   const comments=header?.comments.filter(comment=>comment.target===target)??[];
-   const emojis=header?.reactions.filter(item=>item.target===target).slice(0,3)??[];
-   return <Animated.View key={post.id} style={[workHighlightStyles.tile,{backgroundColor:c.surface,borderColor:c.line},
-    paired&&{
-     position:'absolute',top:13,left:index?'43%':'10%',
-     opacity:phase.interpolate({inputRange:[0,1],outputRange:index?[0.65,1]:[1,0.65]}),
-     transform:[
-      {translateX:phase.interpolate({inputRange:[0,1],outputRange:index?[0,-76]:[0,76]})},
-      {rotate:phase.interpolate({inputRange:[0,1],outputRange:index?['8deg','-3deg']:['-3deg','8deg']})},
-     ],
-    }]}>
-    <Pressable accessibilityRole="button" accessibilityLabel={post.title||t('Work')}
-     onPress={()=>go({id:post.id,page:'detail',post:post.id,title:post.title})}>
-     <HighlightPhoto image={image} path={post.work?.mediaPath} c={c}/>
-     {post.title?<Text numberOfLines={2} style={[workHighlightStyles.caption,{color:c.ink}]}>{post.title}</Text>:null}
-    </Pressable>
-    {comments.length||emojis.length?<View pointerEvents="box-none" style={workHighlightStyles.overlays}>
-     {emojis.length?<View pointerEvents="none" style={workHighlightStyles.badge}><Text style={workHighlightStyles.emoji}>
-      {emojis.map(item=>workReactionOptions.find(option=>option.key===item.reaction)?.emoji).join(' ')}
-     </Text></View>:null}
-     {comments.map(comment=><Pressable key={comment.id} style={workHighlightStyles.badge} accessibilityRole="button"
-      accessibilityLabel={(comment.name||t('Wantiss member'))+' · '+comment.body}
-      onPress={()=>go({id:'connection-person-'+comment.author_id,page:'connectionPerson',personId:comment.author_id,person:discussionProfile(comment)})}>
-      <Text numberOfLines={1} style={workHighlightStyles.snippet}>{comment.body}</Text>
-     </Pressable>)}
-    </View>:null}
-   </Animated.View>;
-  })}
+  if(!owner||!active||!missing)return;
+  const controller=new AbortController();
+  const ids=missing.split(',');
+  void readCreatorHeader(ids,controller.signal).then(data=>{
+   if(controller.signal.aborted)return;
+   setPreviews(previous=>({...previous,...Object.fromEntries(ids.map(id=>[id,data]))}));
+  }).catch(()=>{});
+  return()=>controller.abort();
+ },[owner,active,missing]);
+
+ useEffect(()=>{
+  motion.setValue(0);
+  if(!animate||!following||!width)return;
+  let visible=true;
+  const slide=Animated.sequence([Animated.delay(1700),Animated.timing(motion,{
+   toValue:-step,duration:430,isInteraction:false,useNativeDriver:true,
+  })]);
+  slide.start(({finished})=>{if(finished&&visible)setPage(next);});
+  return()=>{visible=false;slide.stop();};
+ },[animate,following?.post.id,motion,next,step,width]);
+
+ if(!current)return <View style={{height:65}}/>;
+ const cards=following&&width?[current,following]:[current];
+ return <View style={workHighlightStyles.frame}>
+  <View testID="profile-crisp-highlights" style={workHighlightStyles.stage}
+   onLayout={event=>setWidth(event.nativeEvent.layout.width)}>
+   <Animated.View style={[workHighlightStyles.track,{transform:[{translateX:motion}]}]}>
+    {cards.map(({post,image},position)=>{
+     const target=post.work?.id;
+     const header=target?previews[target]:undefined;
+     const comments=header?.comments.filter(comment=>comment.target===target)??[];
+     const emojis=header?.reactions.filter(item=>item.target===target).slice(0,3)??[];
+     return <View key={post.id} pointerEvents={position===0?'auto':'none'}
+       accessibilityElementsHidden={position!==0} importantForAccessibility={position===0?'auto':'no-hide-descendants'}
+       style={[workHighlightStyles.tile,{width:width||'100%',backgroundColor:c.surface,borderColor:c.line}]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={post.title||t('Work')}
+       onPress={()=>go({id:post.id,page:'detail',post:post.id,title:post.title})}>
+       <HighlightPhoto image={image} path={post.work?.mediaPath} c={c}/>
+       {post.title?<Text numberOfLines={1} style={[workHighlightStyles.caption,{color:c.ink}]}>{post.title}</Text>:null}
+      </Pressable>
+      {comments.length||emojis.length?<View pointerEvents="box-none" style={workHighlightStyles.overlays}>
+       {emojis.length?<View pointerEvents="none" style={workHighlightStyles.badge}><Text style={workHighlightStyles.emoji}>
+        {emojis.map(item=>workReactionOptions.find(option=>option.key===item.reaction)?.emoji).join(' ')}
+       </Text></View>:null}
+       {comments.map(comment=><Pressable key={comment.id} style={workHighlightStyles.badge} accessibilityRole="button"
+        accessibilityLabel={(comment.name||t('Wantiss member'))+' · '+comment.body}
+        onPress={()=>go({id:'connection-person-'+comment.author_id,page:'connectionPerson',personId:comment.author_id,person:discussionProfile(comment)})}>
+        <Text numberOfLines={1} style={workHighlightStyles.snippet}>{comment.body}</Text>
+       </Pressable>)}
+      </View>:null}
+     </View>;
+    })}
+   </Animated.View>
+  </View>
+  {following?<View style={workHighlightStyles.navigation}>
+   <IconButton c={c} name="back" label={t('Previous work')} onPress={()=>setPage((index+highlights.length-1)%highlights.length)}/>
+   <Text style={{color:c.muted,fontVariant:['tabular-nums']}}>{index+1} / {highlights.length}</Text>
+   <IconButton c={c} name="next" label={t('Next work')} onPress={()=>setPage(next)}/>
+  </View>:null}
  </View>;
 }
 
@@ -183,17 +216,19 @@ function HighlightPhoto({image,path,c}:{image?:ImageSourcePropType;path?:string|
   return()=>{active=false;};
  },[image,path,failed]);
  const source=photo&&photo.path===path?{uri:photo.uri}:failed!==image?image:undefined;
- return source?<Image source={source} onError={()=>setFailed(image)} resizeMode="cover" style={workHighlightStyles.photo}/>
+ return source?<Image source={source} onError={()=>setFailed(image)} resizeMode="contain" style={[workHighlightStyles.photo,{backgroundColor:c.raised}]}/>
   :<View style={[workHighlightStyles.photo,{backgroundColor:c.raised,alignItems:'center',justifyContent:'center'}]}>
     <Glyph name="image" color={c.muted} size={22}/>
    </View>;
 }
 
 const workHighlightStyles=StyleSheet.create({
- stage:{height:225,overflow:'hidden'},
- single:{alignItems:'center',paddingHorizontal:14,paddingVertical:18},
- tile:{width:'46%',maxWidth:190,borderRadius:9,borderWidth:StyleSheet.hairlineWidth,overflow:'hidden'},
- photo:{width:'100%',height:122},
+ frame:{marginHorizontal:14,marginTop:12,marginBottom:4},
+ stage:{overflow:'hidden',borderRadius:9,minHeight:200},
+ track:{flexDirection:'row',alignItems:'flex-start',gap:10},
+ tile:{borderRadius:9,borderWidth:StyleSheet.hairlineWidth,overflow:'hidden'},
+ photo:{width:'100%',height:172},
+ navigation:{flexDirection:'row',justifyContent:'center',alignItems:'center',gap:6},
  caption:{fontSize:14,fontWeight:'600',paddingHorizontal:8,paddingVertical:7},
  overlays:{position:'absolute',top:5,left:5,right:5,gap:2,alignItems:'flex-start'},
  badge:{maxWidth:'100%',backgroundColor:'rgba(23,18,23,0.84)',paddingHorizontal:7,paddingVertical:1,borderRadius:10},
@@ -219,24 +254,17 @@ export function SocialPage({c,dark,reduce=false,identity,privacy,posts,tab,setTa
  const activityFeedback=activity?.feedback;
  const t=activity?.translate??((source:string)=>source);
  const highlights=headerPhotos(posts);
- const photoIds=highlights.flatMap(({post})=>post.work?[post.work.id]:[]).join(',');
  const owner=activity?.owner;
  const active=activity?.active;
- const headerKey=owner+':'+photoIds;
- const [headerResult,setHeaderResult]=useState<{key:string;data:CreatorHeaderData}>();
  const [giftResult,setGiftResult]=useState<{owner:string;counts:WishRecognitionCounts|null}>();
  useEffect(()=>{
   if(!owner||!active)return;
   const controller=new AbortController();
-  void readCreatorHeader(photoIds?photoIds.split(','):[],controller.signal)
-   .then(data=>{if(!controller.signal.aborted)setHeaderResult({key:headerKey,data});})
-   .catch(()=>{if(!controller.signal.aborted)setHeaderResult(undefined);});
   void readWishRecognition(owner).then(counts=>{
    if(!controller.signal.aborted)setGiftResult({owner,counts});
   }).catch(()=>{if(!controller.signal.aborted)setGiftResult(undefined);});
   return()=>controller.abort();
- },[owner,active,photoIds,headerKey]);
- const creatorHeader=headerResult?.key===headerKey?headerResult?.data:undefined;
+ },[owner,active]);
  const gifts=owner?(giftResult?.owner===owner?giftResult?.counts:null):(demo?.recognition??recognition);
  const count=(n:number|null|undefined)=>n==null?'—':new Intl.NumberFormat(activity?.locale).format(n);
  const connections=[['followers','Followers'],['following','Following']] as const;
@@ -244,7 +272,7 @@ export function SocialPage({c,dark,reduce=false,identity,privacy,posts,tab,setTa
  return <View style={{flex:1,backgroundColor:c.surface}}>
  <ScrollView ref={socialScroll} showsVerticalScrollIndicator={false} stickyHeaderIndices={[1]}
   scrollEventThrottle={16} onScroll={({nativeEvent})=>setShowTop(nativeEvent.contentOffset.y>560)} contentContainerStyle={{paddingBottom:insets.bottom+76}}>
- <View><LinearGradient colors={dark?[MAIN_DARK.raised,MAIN_DARK.pink,c.surface]:['#D3C8D5','#EAE4EA','#FFFFFF']} style={{paddingTop:insets.top+43}}>{privacy.highlights&&!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} highlights={highlights} header={creatorHeader} go={go} t={t} animate={!reduce&&(active??true)}/>:<View style={{height:65}}/>}</LinearGradient>
+ <View><LinearGradient colors={dark?[MAIN_DARK.raised,MAIN_DARK.pink,c.surface]:['#D3C8D5','#EAE4EA','#FFFFFF']} style={{paddingTop:insets.top+43}}>{privacy.highlights&&!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} highlights={highlights} owner={owner} active={active??true} go={go} t={t} animate={!reduce&&(active??true)}/>:<View style={{height:65}}/>}</LinearGradient>
  <View style={{paddingHorizontal:14,paddingTop:12,paddingBottom:13,flexDirection:'row',gap:10,alignItems:'center'}}>
  {demo?<Image source={demo.avatar} style={{width:49,height:49,borderRadius:25}}/>:<Avatar c={c} size={49} uri={account?.avatarUrl}/>}
  <View style={{flex:1}}>
