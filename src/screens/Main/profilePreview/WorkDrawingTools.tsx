@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Path, Rect } from 'react-native-svg';
 import { colors } from '../../../theme';
 import { originColors } from '../../../shared/featurePalette/contract';
 import { WALLET_DARK } from '../../../shared/appearance/walletStyles';
@@ -17,7 +16,6 @@ const tools = [
   ['marker', 'Marker'],
   ['highlighter', 'Highlighter'],
   ['eraser', 'Eraser'],
-  ['pan', 'Pan canvas'],
 ] as const;
 export const inkFamilies = [
   { label: 'Neutral', stops: ['#19131C', '#77717D', '#FFFFFF'] },
@@ -27,40 +25,15 @@ export const inkFamilies = [
   { label: 'Blue', stops: ['#17325C', '#235CD4', '#DAEBFF'] },
 ] as const;
 
-function ToolGlyph({ tool, ink, body, line }: { tool: DrawingTool; ink: string; body: string; line: string }) {
-  if (tool === 'pan') return <Svg width={28} height={54} viewBox="0 0 28 54">
-    <Path d="M6 29v-6a2 2 0 0 1 4 0v-9a2 2 0 0 1 4 0v7-11a2 2 0 0 1 4 0v11-7a2 2 0 0 1 4 0v10-4a2 2 0 0 1 4 0v9c0 7-4 11-10 11-5 0-8-4-10-8Z"
-      stroke={line} strokeWidth={1.5} fill="none" strokeLinejoin="round" />
-  </Svg>;
-  return <Svg width={28} height={54} viewBox="0 0 28 54">
-    {tool === 'pencil' ? <>
-      <Path d="M8 23 14 6l6 17v25H8Z" fill={body} stroke={line} strokeWidth={1.1}/>
-      <Path d="M8 23 14 6l6 17Z" fill="#EAC49E"/>
-      <Path d="M12 12 14 6l2 6Z" fill={ink}/>
-      <Path d="M8 26h12" stroke={ink} strokeWidth={3}/>
-      <Path d="M11 31v14m6-14v14" stroke={line} strokeWidth={1.1}/>
-    </> : tool === 'pen' ? <>
-      <Rect x={8} y={22} width={12} height={28} rx={3} fill={body} stroke={line} strokeWidth={1.1}/>
-      <Path d="m10 23 2-10h4l2 10Z" fill={line}/>
-      <Path d="M14 7v7m-6 19h12" stroke={ink} strokeWidth={2.5} strokeLinecap="round"/>
-    </> : tool === 'brush' ? <>
-      <Path d="M12 50c-1-8-3-17-2-24h8c1 7-1 16-2 24Z" fill={body} stroke={line} strokeWidth={1.1}/>
-      <Path d="M10 26c-2-10 1-15 6-20 1 6 6 12 2 20Z" fill={ink}/>
-      <Path d="M10 27h8" stroke={line} strokeWidth={2}/>
-    </> : tool === 'marker' ? <>
-      <Path d="M7 32c0-4 2-8 4-10v-4h6v4c2 2 4 6 4 10v18H7Z" fill={body} stroke={line} strokeWidth={1.1}/>
-      <Path d="M10 19v-6l8-4v10Z" fill={ink}/>
-      <Path d="M8 35h12" stroke={ink} strokeWidth={4}/>
-    </> : tool === 'highlighter' ? <>
-      <Rect x={6} y={22} width={16} height={28} rx={3} fill={body} stroke={line} strokeWidth={1.1}/>
-      <Path d="M9 22V11l10-3v14Z" fill={ink} opacity={0.65}/>
-      <Rect x={7} y={32} width={14} height={10} rx={2} fill={ink} opacity={0.65}/>
-    </> : <>
-      <Rect x={7} y={14} width={14} height={35} rx={4} fill={body} stroke={line} strokeWidth={1.1}/>
-      <Path d="M7 28V18a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v10Z" fill="#E5909F"/>
-      <Path d="M10 34h8" stroke={line} strokeWidth={1.2}/>
-    </>}
-  </Svg>;
+const atlas = require('../../../assets/work/creator-tool-atlas.png');
+const toolWidth = 43;
+const toolHeight = 82;
+
+function ToolArtwork({ index, selected }: { index: number; selected: boolean }) {
+  return <View pointerEvents="none" style={[styles.artwork, selected && styles.activeArtwork]}>
+    <Image source={atlas} accessibilityIgnoresInvertColors resizeMode="stretch"
+      style={[styles.atlas, { left: -index * toolWidth }]} />
+  </View>;
 }
 
 function Adjustment({ c, label, value, display, gradient, change }: {
@@ -93,49 +66,76 @@ function Adjustment({ c, label, value, display, gradient, change }: {
   </View>;
 }
 
-export function WorkDrawingTools({ c, t, tool, family, tone, size, opacity, onTool, onFamily, onTone, onSize, onOpacity }: {
-  c: Palette; t: (source: string) => string; tool: DrawingTool; family: number; tone: number; size: number; opacity: number;
-  onTool: (value: DrawingTool) => void; onFamily: (value: number) => void; onTone: (value: number) => void;
-  onSize: (value: number) => void; onOpacity: (value: number) => void;
+export function WorkDrawingTools({
+  c, t, tool, family, tone, size, opacity, eraserSize, onTool, onFamily, onTone, onSize, onOpacity, onEraserSize,
+}: {
+  c: Palette; t: (source: string) => string; tool: DrawingTool; family: number; tone: number; size: number;
+  opacity: number; eraserSize: number; onTool: (value: Exclude<DrawingTool, 'pan'>) => void;
+  onFamily: (value: number) => void; onTone: (value: number) => void; onSize: (value: number) => void;
+  onOpacity: (value: number) => void; onEraserSize: (value: number) => void;
 }) {
   const current = inkFamilies[family];
-  const color = shadeInk(current.stops, tone);
+  const ink = shadeInk(current.stops, tone);
+  const active = tools.find(([key]) => key === tool);
   const draws = tool !== 'pan' && tool !== 'eraser';
   return <View style={[styles.panel, { backgroundColor: c.surface, borderColor: c.line }]}>
-    <View style={styles.tray}>
-      {tools.map(([key, label]) => <Pressable key={key} testID={'work-tool-' + key} accessibilityRole="button"
+    <LinearGradient colors={[c.raised, c.bg]} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }}
+      style={[styles.tray, { borderBottomColor: c.line }]}>
+      {tools.map(([key, label], index) => <Pressable key={key} testID={'work-tool-' + key} accessibilityRole="button"
         accessibilityLabel={t(label)} accessibilityState={{ selected: key === tool }} onPress={() => onTool(key)}
-        style={[styles.tool, { backgroundColor: key === tool ? c.pink : c.raised, borderColor: key === tool ? c.accent : 'transparent' }]}>
-        <ToolGlyph tool={key} ink={color} body={c.bg} line={c.muted}/>
+        style={({ pressed }) => [
+          styles.tool,
+          { backgroundColor: key === tool || pressed ? c.surface : 'transparent',
+            borderColor: key === tool ? c.line : 'transparent', opacity: pressed ? 0.8 : 1 },
+        ]}>
+        <ToolArtwork index={index} selected={key === tool} />
+        <View style={[styles.selectionMark, { backgroundColor: key === tool ? c.accent : 'transparent' }]} />
       </Pressable>)}
-    </View>
-    {draws ? <>
-      <View style={styles.swatches}>
-        {inkFamilies.map(({ label, stops }, index) => <Pressable key={label} accessibilityRole="button"
-          accessibilityLabel={t(label)} accessibilityState={{ selected: index === family }} onPress={() => onFamily(index)}
-          style={[styles.swatch, { borderColor: index === family ? c.accent : c.line }]}>
-          <View style={[styles.ink, { backgroundColor: index === family ? color : stops[1] }]}/>
-        </Pressable>)}
+    </LinearGradient>
+    {active ? <View style={styles.controls}>
+      <View style={[styles.controlsHeader, { borderBottomColor: c.line }]}>
+        <Text style={[styles.toolName, { color: c.ink }]}>{t(active[1])}</Text>
+        {draws ? <View style={[styles.indicator, { backgroundColor: ink, borderColor: c.line }]} /> : null}
       </View>
-      <Adjustment c={c} label={t('Shade')} value={tone} gradient={current.stops} change={onTone}/>
-      <Adjustment c={c} label={t('Stroke width')} value={size} change={onSize}/>
-      <Adjustment c={c} label={t('Ink opacity')} value={opacity} display={Math.round(opacity * 100) + '%'}
-        gradient={[c.surface, color]} change={onOpacity}/>
-    </> : null}
+      {tool === 'eraser' ? <Adjustment c={c} label={t('Eraser size')} value={eraserSize} change={onEraserSize} /> : null}
+      {draws ? <>
+        <View style={styles.swatches}>
+          {inkFamilies.map(({ label, stops }, index) => <Pressable key={label} accessibilityRole="button"
+            accessibilityLabel={t(label)} accessibilityState={{ selected: index === family }} onPress={() => onFamily(index)}
+            style={[styles.swatch, { borderColor: index === family ? c.accent : c.line }]}>
+            <View style={[styles.ink, { backgroundColor: index === family ? ink : stops[1] }]} />
+          </Pressable>)}
+        </View>
+        <Adjustment c={c} label={t('Shade')} value={tone} gradient={current.stops} change={onTone}/>
+        <Adjustment c={c} label={t('Stroke width')} value={size} change={onSize}/>
+        <Adjustment c={c} label={t('Ink opacity')} value={opacity} display={Math.round(opacity * 100) + '%'}
+          gradient={[c.surface, ink]} change={onOpacity}/>
+      </> : null}
+    </View> : null}
   </View>;
 }
 
 const styles = StyleSheet.create({
-  panel: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 10, gap: 8 },
-  tray: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 3 },
-  tool: { flexGrow: 1, maxWidth: 50, minWidth: 38, height: 64, borderRadius: 11, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  swatches: { flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center' },
+  panel: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 23, overflow: 'hidden' },
+  tray: { flexDirection: 'row', justifyContent: 'space-between', gap: 3, padding: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  tool: { flex: 1, minWidth: 32, height: 104, borderRadius: 13, borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden', paddingBottom: 7 },
+  artwork: { width: toolWidth, height: toolHeight, overflow: 'hidden' },
+  activeArtwork: { transform: [{ translateY: -3 }] },
+  atlas: { position: 'absolute', top: 0, width: toolWidth * 6, height: toolHeight },
+  selectionMark: { width: 12, height: 2, borderRadius: 2, marginTop: 2 },
+  controls: { paddingHorizontal: 13, paddingBottom: 5 },
+  controlsHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingVertical: 10, marginBottom: 6, borderBottomWidth: StyleSheet.hairlineWidth },
+  toolName: { fontSize: 14, fontWeight: '600' },
+  indicator: { width: 14, height: 14, borderRadius: 7, borderWidth: StyleSheet.hairlineWidth },
+  swatches: { flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', marginBottom: 9 },
   swatch: { minHeight: 41, minWidth: 41, padding: 5, borderWidth: 1.5, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   ink: { height: 27, width: 27, borderRadius: 15 },
   control: { marginHorizontal: 4 },
   controlLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   adjustment: { height: 36, justifyContent: 'center' },
-  track: { height: 10, borderRadius: 6, overflow: 'hidden' },
-  progress: { height: '100%', borderRadius: 6 },
+  track: { height: 8, borderRadius: 4, overflow: 'hidden' },
+  progress: { height: '100%', borderRadius: 4 },
   thumb: { position: 'absolute', width: 22, height: 22, borderRadius: 11, borderWidth: 1 },
 });

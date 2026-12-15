@@ -128,7 +128,7 @@ export function WorkComposer({ c, t, input, signature, back, save, message, edit
 
   const disabled = saving || (!image && !input.hasPhoto && !caption.trim());
   return <View style={{ flex: 1, backgroundColor: c.bg }}>
-    <Header title={t(input.editing ? 'Edit work' : 'Create a work')} c={c} back={() => { if (!busy.current) back(); }} />
+    <Header title={t(input.editing ? 'Edit work' : 'Unleash creativity')} c={c} back={() => { if (!busy.current) back(); }} />
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingBottom: bottom + 18 }]}>
       {image ? <View style={[styles.preview, { backgroundColor: c.surface }]}>
         <Image source={{ uri: image }} resizeMode="contain" style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} />

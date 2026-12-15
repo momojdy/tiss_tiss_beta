@@ -70,18 +70,6 @@ function zoomWorkViewport(current, zoom, anchor, center, viewport) {
   };
 }
 
-function workStrokeHit(stroke, point, radius) {
-  const limit = (stroke.width / 2 + radius) ** 2;
-  return stroke.points.some((end, index) => {
-    const start = stroke.points[index - 1] ?? end;
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const length = dx * dx + dy * dy;
-    const t = length ? clamp(((point.x - start.x) * dx + (point.y - start.y) * dy) / length, 0, 1) : 0;
-    return (point.x - (start.x + t * dx)) ** 2 + (point.y - (start.y + t * dy)) ** 2 <= limit;
-  });
-}
-
 function cropBounds(first, second, width, height) {
   const x = clamp(Math.round(Math.min(first.x, second.x)), 0, width - 1);
   const y = clamp(Math.round(Math.min(first.y, second.y)), 0, height - 1);
@@ -130,6 +118,9 @@ function paintWork(source, bounds, strokes) {
   } else data.fill(255);
 
   const mask = new Uint8Array(width * height);
+  // An eraser removes ink from this editing session, leaving the underlying photo intact.
+  const ink = strokes.some(stroke => stroke.erase) ? new Uint8Array(data.length) : undefined;
+  const layer = ink ?? data;
   for (const stroke of strokes) {
     if (!stroke.points.length) continue;
     const color = Number.parseInt(stroke.color.slice(1), 16);
@@ -194,14 +185,34 @@ function paintWork(source, bounds, strokes) {
         const coverage = mask[pixel] / 255 * opacity;
         if (!coverage) continue;
         const index = pixel * 4;
-        for (let channel = 0; channel < 3; channel++) {
-          data[index + channel] = Math.round(data[index + channel] * (1 - coverage) + rgb[channel] * coverage);
+        if (stroke.erase) {
+          layer[index + 3] = Math.round(layer[index + 3] * (1 - coverage));
+        } else if (ink) {
+          const previousAlpha = ink[index + 3] / 255 * (1 - coverage);
+          const combinedAlpha = previousAlpha + coverage;
+          for (let channel = 0; channel < 3; channel++) {
+            ink[index + channel] = Math.round((ink[index + channel] * previousAlpha + rgb[channel] * coverage) / combinedAlpha);
+          }
+          ink[index + 3] = Math.round(combinedAlpha * 255);
+        } else {
+          for (let channel = 0; channel < 3; channel++) {
+            data[index + channel] = Math.round(data[index + channel] * (1 - coverage) + rgb[channel] * coverage);
+          }
         }
         mask[pixel] = 0;
       }
     }
   }
 
+  if (ink) {
+    for (let index = 0; index < data.length; index += 4) {
+      const coverage = ink[index + 3] / 255;
+      if (!coverage) continue;
+      for (let channel = 0; channel < 3; channel++) {
+        data[index + channel] = Math.round(data[index + channel] * (1 - coverage) + ink[index + channel] * coverage);
+      }
+    }
+  }
   return { data, width, height };
 }
 
@@ -277,4 +288,4 @@ function writePng({ data, width, height }) {
   return png;
 }
 
-module.exports = { cropBounds, cropHandle, inkColors, moveCrop, paintWork, ratioCrop, shadeInk, signatureColor, tools, workStrokeHit, writePng, zoomWorkViewport };
+module.exports = { cropBounds, cropHandle, inkColors, moveCrop, paintWork, ratioCrop, shadeInk, signatureColor, tools, writePng, zoomWorkViewport };

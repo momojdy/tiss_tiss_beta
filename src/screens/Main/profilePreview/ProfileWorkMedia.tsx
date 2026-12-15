@@ -1,22 +1,31 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ComponentProps } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Header, type Palette } from './profilePrimitives';
 
 export type WorkSourceChoice = {
   title: string; icon: ComponentProps<typeof MaterialCommunityIcons>['name']; onPress: () => void;
 };
 
-export function WorkSourceChoices({ c, t, options }: {
-  c: Palette; t: (source: string) => string; options: WorkSourceChoice[];
+export function WorkSourceChoices({ c, t, options, studio = false }: {
+  c: Palette; t: (source: string) => string; options: WorkSourceChoice[]; studio?: boolean;
 }) {
-  return <View style={styles.options}>
+  return <View style={[styles.options, studio && styles.studioOptions]}>
     {options.map(({ title, icon, onPress }) => <Pressable key={title} accessibilityRole="button" accessibilityLabel={t(title)}
-      onPress={onPress} style={({ pressed }) => [styles.option, { backgroundColor: pressed ? c.pink : c.surface, borderColor: c.line }]}>
-      <View style={[styles.glyph, { backgroundColor: c.pink }]} pointerEvents="none">
-        <MaterialCommunityIcons name={icon} size={29} color={c.accent} />
-      </View>
-      <Text style={[styles.label, { color: c.ink }]}>{t(title)}</Text>
+      onPress={onPress} style={({ pressed }) => [
+        styles.option, studio && styles.studioOption,
+        { backgroundColor: c.surface, borderColor: pressed ? c.accent : c.line, opacity: pressed ? 0.9 : 1 },
+      ]}>
+      <LinearGradient pointerEvents="none" colors={[c.raised, c.surface, c.bg]}
+        start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient pointerEvents="none" colors={[c.surface, c.raised]} style={[
+        styles.glyph, studio && styles.studioGlyph, { borderColor: c.line },
+      ]}>
+        <MaterialCommunityIcons name={icon} size={studio ? 42 : 24} color={studio ? c.ink : c.accent} />
+      </LinearGradient>
+      <Text style={[styles.label, studio && styles.studioLabel, { color: c.ink }]}>{t(title)}</Text>
     </Pressable>)}
   </View>;
 }
@@ -25,21 +34,37 @@ export function ProfileWorkMedia({ c, t, back, pick, canvas, write, error }: {
   c: Palette; t: (source: string) => string; back: () => void;
   pick: () => void; canvas: () => void; write: () => void; error?: string;
 }) {
+  const { bottom } = useSafeAreaInsets();
   return <View style={{ flex: 1, backgroundColor: c.bg }}>
-    <Header c={c} title={t('Create a work')} back={back} />
-    <WorkSourceChoices c={c} t={t} options={[
-      { title: 'Photo', icon: 'image-outline', onPress: pick },
-      { title: 'Blank canvas', icon: 'draw', onPress: canvas },
-      { title: 'Text post', icon: 'text-box-outline', onPress: write },
-    ]} />
-    {error ? <Text accessibilityRole="alert" style={{ color: c.ink, padding: 14 }}>{t(error)}</Text> : null}
+    <Header c={c} title={t('Unleash creativity')} back={back} />
+    <ScrollView contentContainerStyle={{ paddingBottom: bottom + 24 }} showsVerticalScrollIndicator={false}>
+      <WorkSourceChoices studio c={c} t={t} options={[
+        { title: 'Photo', icon: 'image-outline', onPress: pick },
+        { title: 'Blank canvas', icon: 'draw', onPress: canvas },
+        { title: 'Text post', icon: 'text-box-outline', onPress: write },
+      ]} />
+      {error ? <Text accessibilityRole="alert" style={{ color: c.ink, padding: 16 }}>{t(error)}</Text> : null}
+    </ScrollView>
   </View>;
 }
 
 const styles = StyleSheet.create({
-  options: { flexDirection: 'row', gap: 8, justifyContent: 'center', margin: 12 },
-  option: { flex: 1, minWidth: 72, maxWidth: 151, minHeight: 105, paddingVertical: 10, paddingHorizontal: 3,
-    alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth },
-  glyph: { width: 51, height: 51, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  options: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
+  studioOptions: {
+    flexWrap: 'wrap', alignSelf: 'center', width: '100%', maxWidth: 454,
+    paddingHorizontal: 18, paddingTop: 20, gap: 12,
+  },
+  option: {
+    flex: 1, minWidth: 72, maxWidth: 156, minHeight: 98, padding: 7, position: 'relative',
+    alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden',
+  },
+  studioOption: {
+    flex: 0, width: '47.5%', maxWidth: 204, minHeight: 148, aspectRatio: 0.95,
+    gap: 14, padding: 12, borderRadius: 24,
+  },
+  glyph: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth },
+  studioGlyph: { width: 73, height: 73, borderRadius: 22 },
   label: { fontSize: 13, fontWeight: '600', textAlign: 'center' },
+  studioLabel: { fontSize: 16, fontWeight: '600' },
 });

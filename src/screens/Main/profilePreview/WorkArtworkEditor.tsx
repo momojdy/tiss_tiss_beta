@@ -4,12 +4,13 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import {
-  cropHandle, moveCrop, paintWork, ratioCrop, shadeInk, tools, workStrokeHit, zoomWorkViewport,
+  cropHandle, moveCrop, paintWork, ratioCrop, shadeInk, tools, zoomWorkViewport,
   type WorkBounds, type WorkBrush, type WorkCropHandle, type WorkPixels, type WorkPoint, type WorkStroke, type WorkViewport,
 } from '../../../shared/member/work-artwork';
 import { exportWorkImage, loadWorkImage, type WorkImage } from './work-image';
 import { Header, Pill, s, type Palette } from './profilePrimitives';
 import { inkFamilies, WorkDrawingTools, type DrawingTool } from './WorkDrawingTools';
+import { WorkInkLayers } from './WorkInkLayers';
 
 const canvas = { width: 1024, height: 1024 };
 const identity = { zoom: 1, x: 0, y: 0 };
@@ -20,8 +21,7 @@ type Gesture =
   | { kind: 'crop'; point: WorkPoint; bounds: WorkBounds; handle: WorkCropHandle }
   | { kind: 'pinch'; center: WorkPoint; span: number; viewport: WorkViewport }
   | { kind: 'pan'; start: WorkPoint; viewport: WorkViewport }
-  | { kind: 'stroke' }
-  | { kind: 'erase' };
+  | { kind: 'stroke' };
 
 function touch(event: GestureResponderEvent) {
   return { x: event.nativeEvent.locationX, y: event.nativeEvent.locationY };
@@ -89,7 +89,6 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
   const [error, setError] = useState('');
   const [strokes, setStrokes] = useState<WorkStroke[]>([]);
   const [preview, setPreview] = useState<WorkStroke>();
-  const [erasePreview, setErasePreview] = useState<WorkStroke[]>();
   const [crop, setCrop] = useState<WorkBounds>();
   const [draftCrop, setDraftCrop] = useState<WorkBounds>();
   const [mode, setMode] = useState<'draw' | 'crop'>(uri ? 'crop' : 'draw');
@@ -98,6 +97,8 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
   const [family, setFamily] = useState(0);
   const [tone, setTone] = useState(0.06);
   const [size, setSize] = useState(0.23);
+  const [eraserSize, setEraserSize] = useState(0.28);
+  const lastDrawingTool = useRef<Exclude<DrawingTool, 'pan'>>('pencil');
   const [inkOpacity, setInkOpacity] = useState<Partial<Record<WorkBrush, number>>>({});
   const [camera, setCamera] = useState<WorkViewport>(identity);
   const [rendering, setRendering] = useState(false);
@@ -105,7 +106,6 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
   const busy = useRef(false);
   const gesture = useRef<Gesture | undefined>(undefined);
   const trackStroke = useRef<WorkStroke | undefined>(undefined);
-  const trackErase = useRef<WorkStroke[] | undefined>(undefined);
   const trackCrop = useRef<WorkBounds | undefined>(undefined);
   const history = useRef<WorkStroke[][]>([]);
 
@@ -148,15 +148,6 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
     setStrokes(next);
   }
 
-  function erase(point: WorkPoint) {
-    const current = trackErase.current ?? strokes;
-    const next = current.filter(stroke => !workStrokeHit(stroke, point, 12 / factor));
-    if (next.length !== current.length) {
-      trackErase.current = next;
-      setErasePreview(next);
-    }
-  }
-
   function begin(event: GestureResponderEvent) {
     const position = touch(event);
     const point = pointAt(position);
@@ -171,17 +162,13 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
       gesture.current = { kind: 'pinch', ...two, viewport: camera };
     } else if (tool === 'pan') {
       gesture.current = { kind: 'pan', start: position, viewport: camera };
-    } else if (tool === 'eraser') {
-      gesture.current = { kind: 'erase' };
-      erase(point);
     } else if (strokes.length < 180) {
       gesture.current = { kind: 'stroke' };
-      const brush = tools[tool];
-      const stroke = {
-        brush: tool, color: shadeInk(inkFamilies[family].stops, tone),
-        width: Math.min(source.width, source.height) * (0.003 + size * 0.026) * brush.width,
-        opacity, points: [point],
-      };
+      const edge = Math.min(source.width, source.height);
+      const stroke: WorkStroke = tool === 'eraser'
+        ? { erase: true, color: '#000000', width: edge * (0.013 + eraserSize * 0.105), points: [point] }
+        : { brush: tool, color: shadeInk(inkFamilies[family].stops, tone),
+            width: edge * (0.003 + size * 0.026) * tools[tool].width, opacity, points: [point] };
       trackStroke.current = stroke;
       setPreview(stroke);
     }
@@ -198,9 +185,7 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
         } else {
           gesture.current = { kind: 'pinch', ...two, viewport: camera };
           trackStroke.current = undefined;
-          trackErase.current = undefined;
           setPreview(undefined);
-          setErasePreview(undefined);
         }
         return;
       }
@@ -214,8 +199,6 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
       setDraftCrop(next);
     } else if (current?.kind === 'pan') {
       setCamera(zoomWorkViewport(current.viewport, current.viewport.zoom, current.start, position, viewport));
-    } else if (current?.kind === 'erase') {
-      erase(point);
     } else if (current?.kind === 'stroke' && trackStroke.current && trackStroke.current.points.length < 1800) {
       const stroke = trackStroke.current;
       const last = stroke.points[stroke.points.length - 1];
@@ -229,13 +212,10 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
   function end(commit: boolean) {
     if (commit && trackCrop.current) { setCrop(trackCrop.current); setRatio('Free'); }
     if (commit && trackStroke.current) editStrokes([...strokes, trackStroke.current]);
-    if (commit && trackErase.current && trackErase.current.length !== strokes.length) editStrokes(trackErase.current);
     gesture.current = undefined;
     trackStroke.current = undefined;
-    trackErase.current = undefined;
     trackCrop.current = undefined;
     setPreview(undefined);
-    setErasePreview(undefined);
     setDraftCrop(undefined);
     setInteracting(false);
   }
@@ -291,7 +271,8 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
 
   const disabled = loading || rendering || (!!uri && !photo);
   const frame = draftCrop ?? bounds;
-  const visibleStrokes = [...(erasePreview ?? strokes), ...(preview ? [preview] : [])];
+  const visibleStrokes = preview ? [...strokes, preview] : strokes;
+  const eraserPoint = preview?.erase ? preview.points[preview.points.length - 1] : undefined;
   return <View style={{ flex: 1, backgroundColor: c.bg }}>
     <Header title={t(uri ? 'Edit photo' : 'Blank canvas')} c={c} back={() => { if (!busy.current) back(); }} />
     <ScrollView scrollEnabled={!interacting}
@@ -308,6 +289,8 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
         </> : <>
           <EditorIcon c={c} name="undo" label={t('Undo stroke')} disabled={!history.current.length || disabled}
             press={() => { const previous = history.current.pop(); if (previous) setStrokes(previous); }}/>
+          {camera.zoom > 1 || tool === 'pan' ? <Pill c={c} label={t('Pan')} selected={tool === 'pan'}
+            onPress={() => setTool(current => current === 'pan' ? lastDrawingTool.current : 'pan')} /> : null}
           <EditorIcon c={c} name="minus" label={t('Zoom out')} disabled={camera.zoom <= 1 || disabled}
             press={() => changeZoom(camera.zoom / 1.35)}/>
           <Text accessibilityLabel={t('Canvas zoom')} style={{ color: c.muted, fontVariant: ['tabular-nums'] }}>{Math.round(camera.zoom * 100)}%</Text>
@@ -327,14 +310,11 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
             }} /> : null}
             <Svg width={shown.width * factor} height={shown.height * factor} style={{ position: 'absolute', left: view.x, top: view.y }}
               viewBox={[shown.x, shown.y, shown.width, shown.height].join(' ')}>
-              {visibleStrokes.map((stroke, index) => {
-                const alpha = (stroke.opacity ?? 1) * (stroke.brush === 'pencil' ? 0.78 : 1);
-                return stroke.points.length === 1
-                  ? <Circle key={index} cx={stroke.points[0].x} cy={stroke.points[0].y} r={stroke.width / 2} fill={stroke.color} opacity={alpha} />
-                  : <Path key={index} d={stroke.points.map(({ x, y }, i) => (i ? 'L' : 'M') + x + ' ' + y).join(' ')}
-                    stroke={stroke.color} strokeWidth={stroke.width} strokeOpacity={alpha}
-                    strokeLinecap={stroke.brush === 'marker' ? 'square' : 'round'} strokeLinejoin="round" fill="none" />;
-              })}
+              <WorkInkLayers strokes={visibleStrokes} bounds={shown} />
+              {eraserPoint && preview ? <>
+                <Circle cx={eraserPoint.x} cy={eraserPoint.y} r={preview.width / 2} fill="none" stroke="#211926" strokeWidth={3 / factor} />
+                <Circle cx={eraserPoint.x} cy={eraserPoint.y} r={preview.width / 2} fill="none" stroke="#FFFFFF" strokeWidth={1.25 / factor} />
+              </> : null}
               {mode === 'crop' ? <CropFrame frame={frame} image={source} scale={scale} /> : null}
             </Svg>
           </View>
@@ -346,7 +326,9 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
             onPress={() => { if (!busy.current) selectRatio(item); }}/>)}
         </View>
       </> : <WorkDrawingTools c={c} t={t} tool={tool} family={family} tone={tone} size={size} opacity={opacity}
-        onTool={setTool} onFamily={index => { setFamily(index); setTone(index === 0 ? 0.06 : 0.5); }}
+        eraserSize={eraserSize} onEraserSize={setEraserSize}
+        onTool={next => { lastDrawingTool.current = next; setTool(next); }}
+        onFamily={index => { setFamily(index); setTone(index === 0 ? 0.06 : 0.5); }}
         onTone={setTone} onSize={setSize}
         onOpacity={value => { if (activeBrush) setInkOpacity(previous => ({ ...previous, [activeBrush]: value })); }} />}
       {error ? <Text accessibilityRole="alert" style={{ color: c.ink }}>{t(error)}</Text> : null}

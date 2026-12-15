@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { inflateSync } = require('node:zlib');
-const { cropBounds, cropHandle, moveCrop, paintWork, ratioCrop, shadeInk, signatureColor, workStrokeHit, writePng, zoomWorkViewport } = require('../src/shared/member/work-artwork');
+const { cropBounds, cropHandle, moveCrop, paintWork, ratioCrop, shadeInk, signatureColor, writePng, zoomWorkViewport } = require('../src/shared/member/work-artwork');
 
 test('cropping preserves the selected pixels and leaves the original unchanged', () => {
   const source = {
@@ -89,8 +89,6 @@ test('opacity is applied once per stroke and a new stroke can layer over it', ()
   assert.equal(paintWork(bounds, bounds, [stroke, stroke]).data[index], 64);
   const transparent = { ...stroke, opacity: 0 };
   assert.equal(paintWork(bounds, bounds, [transparent, { ...stroke, points: [{ x: 40, y: 40 }] }]).data[index], 255);
-  assert.equal(workStrokeHit(stroke, { x: 57, y: 12 }, 2), true);
-  assert.equal(workStrokeHit(stroke, { x: 57, y: 36 }, 2), false);
 });
 
 test('a restricted color family preserves brand colors at its center and exposes both tints', () => {
@@ -99,4 +97,24 @@ test('a restricted color family preserves brand colors at its center and exposes
   assert.equal(shadeInk(magenta, 0.5), '#BF008E');
   assert.equal(shadeInk(magenta, 0.75), '#DF71C0');
   assert.equal(shadeInk(magenta, 1), '#FFE2F2');
+});
+
+test('the eraser reveals only touched artwork and later strokes can cover that area', () => {
+  const width = 80;
+  const height = 42;
+  const bounds = { x: 0, y: 0, width, height };
+  const photo = { width, height, data: new Uint8Array(width * height * 4) };
+  for (let i = 0; i < photo.data.length; i += 4) photo.data.set([180, 197, 222, 255], i);
+  const red = { color: '#CC0044', width: 8, points: [{ x: 5, y: 20 }, { x: 75, y: 20 }] };
+  const eraser = { color: '#000000', erase: true, width: 12, points: [{ x: 36, y: 15 }, { x: 36, y: 27 }] };
+  const blue = { color: '#0033CC', width: 3, points: [{ x: 36, y: 20 }] };
+  const pixel = (data, x, y) => [...data.slice((y * width + x) * 4, (y * width + x) * 4 + 4)];
+
+  const erased = paintWork(photo, bounds, [red, eraser]);
+  assert.deepEqual(pixel(erased.data, 36, 20), [180, 197, 222, 255]);
+  assert.deepEqual(pixel(erased.data, 20, 20), [204, 0, 68, 255]);
+  assert.deepEqual(pixel(erased.data, 65, 20), [204, 0, 68, 255]);
+  assert.deepEqual(pixel(paintWork(photo, bounds, [red, eraser, blue]).data, 36, 20), [0, 51, 204, 255]);
+  assert.deepEqual(pixel(paintWork(photo, bounds, [red, { ...eraser, width: 2 }]).data, 39, 20), [204, 0, 68, 255]);
+  assert.deepEqual(pixel(photo.data, 20, 20), [180, 197, 222, 255]);
 });
