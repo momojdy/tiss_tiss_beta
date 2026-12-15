@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
+import {ActivityIndicator,AppState,Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {supabase} from '../../../lib/supabase';
 import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
@@ -9,8 +9,8 @@ import {formatWishPrice,WishDiscoveryCard,WishDiscoveryMasonry,WishPriceBreakdow
 import {WishCheckout} from './WishCheckout';
 
 type Product={product_id:string;store_id:string;name:string;photo_url:string|null;price:number};
-type Wish=Product & {id:string;shared:boolean;address_id:string|null};
-type DiscoverWish=Pick<Wish,'id'|'name'|'photo_url'|'price'> & {owner_name:string};
+type Wish=Product & {id:string;shared:boolean;address_id:string|null;expires_at?:string;has_active_gift?:boolean};
+type DiscoverWish=Pick<Wish,'id'|'name'|'photo_url'|'price'|'expires_at'> & {owner_name:string};
 export type DeliveredGoodiesGift={id:string;order_code:string;recipient:boolean};
 type Gift={id:string;order_code:string;name:string;total:number;status:string;recognition_status:string;can_confirm:boolean;recipient:boolean};
 type Quote={quote_id:string;subtotal:number;delivery_fee:number;service_fee:number;total:number;expires_at:string};
@@ -40,6 +40,7 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
  const [notice,setNotice]=useState('');
  const [selectedWish,setSelectedWish]=useState<string>();
  const [revision,setRevision]=useState(0);
+ const [clock,setClock]=useState(Date.now);
  const action=useRef(false);
  const money=(value:number)=>formatWishPrice(value,locale);
  const refresh=()=>{
@@ -73,6 +74,7 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
      throw failure;
     }
     if(!active)return;
+    setClock(Date.now());
     setUnavailable(false);
     if(discover)setDiscovered((items?.data??[]) as DiscoverWish[]);
     else setWishes((items?.data??[]) as Wish[]);
@@ -99,11 +101,36 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
   return()=>{active=false;clearTimeout(timer);};
  },[direction,own,search,revision,unavailable]);
 
+ useEffect(()=>{
+  if(direction)return;
+  const deadlines=[...wishes,...discovered].map(item=>Date.parse(item.expires_at??''));
+  if(quote)deadlines.push(Date.parse(quote.amounts.expires_at));
+  const next=deadlines.reduce((earliest,deadline)=>deadline>clock?Math.min(earliest,deadline):earliest,Infinity);
+  const updateClock=()=>{
+   const time=Date.now();
+   setClock(time);
+   if(quote&&Date.parse(quote.amounts.expires_at)<=time&&!action.current){
+    setQuote(undefined);setCheckout(false);setError('The gift quote expired. Grant again to get a new quote.');
+   }
+  };
+  const timer=Number.isFinite(next)?setTimeout(updateClock,Math.max(0,Math.min(next-Date.now(),60_000))):undefined;
+  const subscription=AppState.addEventListener('change',state=>{if(state==='active')updateClock();});
+  return()=>{clearTimeout(timer);subscription.remove();};
+ },[clock,direction,discovered,quote,wishes]);
+
+ const expired=(item:{expires_at?:string})=>Date.parse(item.expires_at??'')<=clock;
+ const activeDiscovery=discovered.filter(item=>!expired(item));
+ const visibleWishes=own?wishes:wishes.filter(item=>!expired(item));
+
  const act=async(work:()=>Promise<void>)=>{
   if(action.current)return;
   action.current=true;setBusy(true);setError('');setNotice('');
   try{await work();}
-  catch{setError('Could not update this gift. Try again.');}
+  catch(reason){
+   const message=(reason as {message?:string}|null)?.message;
+   setError(message==='There is not enough delivery time before the store closes'
+    ?'There is not enough delivery time before the store closes.':'Could not update this gift. Try again.');
+  }
   finally{action.current=false;setBusy(false);}
  };
  const saveWish=(product:Product,address:string,shared:boolean)=>act(async()=>{
@@ -124,6 +151,11 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
    });
    if(error)throw error;
   }
+  refresh();
+ });
+ const renewWish=(wish:Wish)=>act(async()=>{
+  const {error}=await supabase.rpc('wantiss_renew_goodies_wish',{p_wish:wish.id});
+  if(error)throw error;
   refresh();
  });
  const getPrice=(wish:Pick<Wish,'id'|'name'>)=>act(async()=>{
@@ -165,24 +197,33 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
   {checkout&&quote?<WishCheckout c={c} name={quote.wish.name} viewerId={viewerId}
    amounts={{subtotal:quote.amounts.subtotal,deliveryFee:quote.amounts.delivery_fee,serviceFee:quote.amounts.service_fee,total:quote.amounts.total}}
    busy={busy} error={error} onBack={()=>{setError('');setCheckout(false);}} onPay={()=>void buy()}/>:null}
-  {(!discover||!selectedWish||!discovered.some(wish=>wish.id===selectedWish))?feedback:null}
+  {(!discover||!selectedWish||!activeDiscovery.some(wish=>wish.id===selectedWish))?feedback:null}
   {loading?<ActivityIndicator color={colors.accent}/>:<>
-   {!discover ? quotePanel : discovered.length>0 ? <WishDiscoveryMasonry items={discovered} getKey={wish=>wish.id} renderCard={(wish,aspectRatio)=><>
+   {!discover ? quotePanel : activeDiscovery.length>0 ? <WishDiscoveryMasonry items={activeDiscovery} getKey={wish=>wish.id} renderCard={(wish,aspectRatio)=><>
     <WishDiscoveryCard c={c} source={wish.photo_url?{uri:wish.photo_url}:undefined} aspectRatio={aspectRatio}
      title={wish.name} detail={wish.owner_name} price={wish.price}
      action={t('Grant')} actionLabel={`${t('Grant')} ${wish.name}`} disabled={busy||!!quote} onPress={()=>void getPrice(wish)} />
     {selectedWish===wish.id ? <>{feedback}{quotePanel}</> : null}
    </>}/> : null}
-   {discover&&!discovered.length&&!error?<WishReviewCards c={c} kind="discovery"/>:null}
-   {!discover&&!direction&&(!wishes.length?own?null:<Text style={s.copy}>{t('No visible wishlist items yet.')}</Text>:wishes.map(wish=>{
-    const visibility=own?<WishVisibilityButton c={c} title={wish.name} shared={wish.shared} overlay={!!wish.photo_url}
+   {discover&&!activeDiscovery.length&&!error?<WishReviewCards c={c} kind="discovery"/>:null}
+   {!discover&&!direction&&(!visibleWishes.length?own?null:<Text style={s.copy}>{t('No visible wishlist items yet.')}</Text>:visibleWishes.map(wish=>{
+    const isExpired=expired(wish);
+    const minutesLeft=Math.ceil((Date.parse(wish.expires_at??'')-clock)/60_000);
+    const status=isExpired?t('Expired'):t(wish.shared?'Shown':'Hidden');
+    const timeLabel=minutesLeft>0&&!wish.has_active_gift?t('{minutes} min left').replace('{minutes}',String(minutesLeft)):'';
+    const canChangeVisibility=own&&!isExpired;
+    const visibility=canChangeVisibility?<WishVisibilityButton c={c} title={wish.name} shared={wish.shared} overlay={!!wish.photo_url}
      disabled={busy||loading} onChange={()=>void shareWish(wish)}/>:null;
     return <View key={wish.id} style={s.line}>
      {wish.photo_url?own?<WishProductPhoto c={c} source={{uri:wish.photo_url}} thumbnail>{visibility}</WishProductPhoto>:
       <Image source={{uri:wish.photo_url}} style={s.photo}/>:null}
      <View style={s.flex}>
       <Text style={s.copy}>{wish.name}</Text>
-      <Text style={s.muted}>{money(wish.price)}{own?' · '+t(wish.shared?'Shown':'Hidden'):''}</Text>
+      <Text style={s.muted}>{[money(wish.price),own?status:'',own?timeLabel:''].filter(Boolean).join(' · ')}</Text>
+      {own&&isExpired&&!wish.has_active_gift?<Pressable accessibilityRole="button" accessibilityLabel={`${t('Add again')} ${wish.name}`}
+       disabled={busy} onPress={()=>void renewWish(wish)} style={[s.action,busy&&s.disabled]}>
+        <Text style={s.actionLabel}>{t('Add again')}</Text>
+      </Pressable>:null}
       {own&&addressId&&addressId!==wish.address_id?<Pressable accessibilityRole="button" disabled={busy}
        onPress={()=>void saveWish(wish,addressId,wish.shared)} style={[s.action,busy&&s.disabled]}>
         <Text style={s.actionLabel}>{t('Use wishlist address')}</Text>
