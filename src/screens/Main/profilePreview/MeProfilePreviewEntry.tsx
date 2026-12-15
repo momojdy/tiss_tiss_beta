@@ -14,6 +14,7 @@ import {isJourneyFinanceMetric,memberDaysRoute,readMemberTenure} from './memberJ
 import {useMemberAccount} from './useMemberAccount';
 import ConnectionsScreen from './MemberConnectionsScreen';
 import MessagesScreen from '../mainMessagesScreen';
+import {DeleteWorksSheet,ShareProfileSheet} from './CreatorWorkSheets';
 import {CreatorSignature} from '../../../shared/member/CreatorSignature';
 import {MemberProfileEditor,MemberProfileField} from './MemberProfileEditor';
 import AccountSecurityScreen from '../mainAccountSecurityScreen';
@@ -22,6 +23,7 @@ import QRIdentityScreen from '../mainQRIdentityScreen';
 import ProfilePrivacyScreen from '../mainProfilePrivacyScreen';
 import {ProfileWishesScreen} from './ProfileWishesScreen';
 import type {GiftDirection} from './profileWishes';
+import {prepareMemberProfileLink} from '../../../lib/memberProfileLink';
 import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import {useProfileActivity} from '../../../lib/useProfileActivity';
 import {profileActivityPosts,profileWorkPosts} from './profileActivityPosts';
@@ -46,6 +48,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
 }){
  const {account,retry,updatePhoto,saveIdentityField}=useMemberAccount(initialMembership?undefined:memberUserId);
  const {locale,t}=useWantissLanguage();
+ const loadProfileLink=React.useMemo(()=>memberUserId?()=>prepareMemberProfileLink(memberUserId):undefined,[memberUserId]);
  const activity=useProfileActivity(memberUserId);
  const [giftDirection,setGiftDirection]=useState<GiftDirection>('received');
  const {dark}=useMainAppearance();const {avatar,saveAvatar,wishModel}=useProfilePreview();const c=palette(dark);const insets=useSafeAreaInsets();
@@ -68,6 +71,8 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const [workSaving,setWorkSaving]=useState(false);
  const [workError,setWorkError]=useState('');
  const workMutation=useRef(false);
+ const [deletingWorks,setDeletingWorks]=useState(false);
+ const [deleteWorksError,setDeleteWorksError]=useState('');
  const current=stack[stack.length-1];
  const {finance,retryFinance}=useMemberJourneyFinance(memberUserId,current.page==='private'||isJourneyFinanceMetric(current.id));
  const go=(route:Route)=>{
@@ -106,8 +111,10 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
   finally{workMutation.current=false;setWorkSaving(false);}
  };
  const removeSelectedWorks=async()=>{
-  if(workMutation.current)return;
+  if(workMutation.current||!selected.length)return;
   workMutation.current=true;
+  setDeletingWorks(true);
+  setDeleteWorksError('');
   try{
    const workIds=profilePosts.flatMap(post=>post.work?.own&&selected.includes(post.id)?[post.work.id]:[]);
    if(memberUserId&&workIds.length){
@@ -117,8 +124,8 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
    }
    setPosts(previous=>previous.filter(post=>!selected.includes(post.id)));
    setSelected([]);setBatch(false);setSheet(null);
-  }catch{Alert.alert(t('Could not delete selected works.'));}
-  finally{workMutation.current=false;}
+  }catch{setDeleteWorksError(t('Could not delete selected works.'));}
+  finally{workMutation.current=false;setDeletingWorks(false);}
  };
 
  const activityFeedback=activity.status==='loading'?<ActivityIndicator color={c.accent} style={{padding:24}}/>:
@@ -129,7 +136,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const render=(r:Route)=>{
  switch(r.page){
  case 'private':return <PrivatePage c={c} dark={dark} identity={identity} locale={locale} finance={finance} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu} liveAccount={!!memberUserId} owner={memberUserId} account={account} retryAccount={retry} onPhotoPress={openPhoto}/>;
- case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={profilePosts} activity={memberUserId?{feedback:activityFeedback}:undefined} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} reduce={reduce} active={r===current}/>;
+ case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={profilePosts} activity={memberUserId?{feedback:activityFeedback,translate:t}:undefined} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')}/>;
  case 'privacy':return memberUserId ? <ProfilePrivacyScreen onBack={back}/> : <PrivacyPage c={c} prefs={prefs} setPrefs={setPrefs} back={back} more={()=>go({id:'more-privacy',page:'utility',title:'More privacy settings'})}/>;
  case 'media':
   if(memberUserId&&activity.backend==='server')return <ProfileWorkMedia c={c} back={back}
@@ -227,8 +234,24 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  return <View style={{flex:1,backgroundColor:c.bg}}><Header title={r.title} c={c} back={back}/><Empty c={c} text="This option is unavailable."/></View>;
  }};
  return <View style={{flex:1,backgroundColor:c.bg}}><StatusBar style={current.page==='media'||dark?'light':'dark'}/>{stack.map(r=><View key={r.id} accessibilityElementsHidden={r!==current} importantForAccessibility={r===current?'auto':'no-hide-descendants'} pointerEvents={r===current?'auto':'none'} style={[StyleSheet.absoluteFill,r!==current&&{display:'none'}]}>{render(r)}</View>)}
- {batch&&current.page==='social'&&selected.length>0?<View style={{position:'absolute',left:12,right:75,bottom:insets.bottom+20}}><Pressable onPress={()=>setSheet('delete')} style={[s.primary,{backgroundColor:ACCENT}]}><Text style={{color:'#FFF'}}>Delete selected ({selected.length})</Text></Pressable></View>:null}
- {sheet==='photo'&&memberUserId?<MemberPhotoSheet c={c} userId={memberUserId} avatarUrl={account?.avatarUrl??null} lock={photoLock} onSaved={updatePhoto} onRefresh={retry} onClose={()=>setSheet(null)}/>:sheet==='wardrobe'?<WardrobeSourceSheet c={c} reduce={reduce} close={()=>setSheet(null)} choose={mode=>{setWardrobeMode(mode);setSheet(null);setStack(prev=>pushRoute(prev,{id:'wardrobe-media',page:'utility',title:'Wardrobe import'}));}}/>:sheet?<View style={s.overlay} accessibilityViewIsModal><Pressable style={StyleSheet.absoluteFill} onPress={()=>setSheet(null)} accessibilityLabel="Dismiss sheet"/><View style={[s.sheet,{backgroundColor:c.surface,paddingBottom:insets.bottom+14}]}>{sheet==='manage'?<><Row c={c} label={privateOnly?'Show all works':'View private works only'} onPress={()=>{setPrivateOnly(!privateOnly);setSheet(null);}}/><Row c={c} label="Batch management" onPress={()=>{setBatch(true);setSheet(null);}}/></>:sheet==='delete'?<><Text style={{color:c.ink,fontSize:15}}>Delete selected works?</Text><Row c={c} label="Confirm delete" onPress={()=>void removeSelectedWorks()}/></>:<><Text style={{color:c.ink,fontSize:15}}>Share profile</Text><Row c={c} label="Copy profile link" onPress={()=>setSheet(null)}/><Text style={{color:c.muted,fontSize:11}}>Public profile links are unavailable.</Text></>}<Pressable onPress={()=>setSheet(null)} style={{alignItems:'center',padding:15}}><Text style={{color:c.accent,fontSize:14}}>Cancel</Text></Pressable></View></View>:null}
+ {batch&&current.page==='social'&&selected.length>0?<View style={{position:'absolute',left:12,right:75,bottom:insets.bottom+20}}><Pressable accessibilityRole="button" onPress={()=>{setDeleteWorksError('');setSheet('delete');}} style={[s.primary,{backgroundColor:ACCENT}]}><Text style={{color:'#FFF'}}>{t('Delete selected ({count})').replace('{count}',String(selected.length))}</Text></Pressable></View>:null}
+ {sheet==='photo'&&memberUserId?<MemberPhotoSheet c={c} userId={memberUserId} avatarUrl={account?.avatarUrl??null} lock={photoLock} onSaved={updatePhoto} onRefresh={retry} onClose={()=>setSheet(null)}/>:sheet==='wardrobe'?<WardrobeSourceSheet c={c} reduce={reduce} close={()=>setSheet(null)} choose={mode=>{setWardrobeMode(mode);setSheet(null);setStack(prev=>pushRoute(prev,{id:'wardrobe-media',page:'utility',title:'Wardrobe import'}));}}/>:sheet==='share'?<ShareProfileSheet c={c} t={t} loadLink={loadProfileLink} close={()=>setSheet(null)}/>:
+ sheet==='delete'?<DeleteWorksSheet c={c} t={t} count={selected.length} busy={deletingWorks} error={deleteWorksError}
+  close={()=>setSheet(null)} confirm={()=>void removeSelectedWorks()}/>:
+ sheet==='manage'?<View style={s.overlay} accessibilityViewIsModal>
+  <Pressable style={StyleSheet.absoluteFill} onPress={()=>setSheet(null)} accessibilityLabel={t('Dismiss sheet')}/>
+  <View style={[s.sheet,{backgroundColor:c.surface,paddingBottom:insets.bottom+14}]}>
+   <Row c={c} label={t(privateOnly?'Show all works':'View private works only')} onPress={()=>{
+    setTab('Works');setSelected([]);setPrivateOnly(!privateOnly);setSheet(null);
+   }}/>
+   <Row c={c} label={t('Batch management')} onPress={()=>{
+    setTab('Works');setSelected([]);setBatch(true);setSheet(null);
+   }}/>
+   <Pressable accessibilityRole="button" onPress={()=>setSheet(null)} style={{alignItems:'center',padding:15}}>
+    <Text style={{color:c.accent,fontSize:14}}>{t('Cancel')}</Text>
+   </Pressable>
+  </View>
+ </View>:null}
  {menu?<PreviewChatQuickMenu page={menu} dark={dark} reducedMotion={reduce} onClose={()=>setMenu(null)} onBack={()=>setMenu('menu')} onAction={key=>{if(key==='home'){setMenu(null);onClose();onHome?.();}else setMenu(key);}}/>:null}
  {/* Native Back is intercepted by the enclosing modal through this ref-free callback. */}
  <BackBridge onBack={back}/>

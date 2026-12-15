@@ -27,6 +27,13 @@ Try opening **Desk makeover draft** in Works, choosing **Share work in preview**
 
 The mobile-width browser walkthrough verified both themes, all four Creator Center tabs, the five-thumbnail strip and full feed, following while staying friends, and visibility and nickname changes across both views. The preview sent no Supabase requests. Native-device rendering is pending. The existing Home Following failures and the Privacy screen's dark appearance assertion also reproduce before this change.
 
+## Creator Center sharing and Work controls
+
+- **Share profile** opens the phone’s share sheet or copies a Wantiss profile link. It uses the existing personal QR identity and respects **Personal QR code** in Privacy & Permissions. Creator Center and the QR screen reuse the active link on the device. Explicitly refreshing the QR invalidates older links.
+- The image row shows up to two recent public Works with photos and their captions. Tapping a photo opens that Work. The composer shows the selected photo and lets the creator write its caption.
+- **View private works only** filters the owner’s Works. **Batch management** selects several Works for deletion. The confirmation uses a red Delete button and Cancel. The signature stays transparent, with a darker outline on light photos. The emoji picker opens from the bottom-right inside **Self-introduction**.
+- The mobile web comparison verified both profile views, the highlights, the white-background signature, emoji insertion, and canceling and confirming batch deletion. The isolated Postgres test verified owner and visitor access, media policies, blocking, and deletion using the actual Works migration. Docker storage became read-only during the local Supabase startup, so authenticated app testing against a full staging backend remains pending. The migration still requires production approval.
+
 ## Profile activity and creator signature
 
 - **Like publication** in Following adds the publication to **Liked**. **Save to collection** in Arts & Lits adds the item to **Collections**. The existing content uses stable backend references once the migration is installed. Like, Collect, and React on a saved Work update the corresponding account tabs, and undoing an action updates both views. These tabs stay private to the signed-in member and refresh when reopened or when the app returns to the foreground.

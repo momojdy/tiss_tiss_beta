@@ -1,0 +1,84 @@
+{
+  "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+    "before": "8d4195fa1581768d34599f29a0bcc2a61fec6da9",
+    "after": "3cfbd40db6ce14b30eca11a76673aeb3b767a384",
+    "reverseEdits": [
+      [
+        1175,
+        72,
+        ""
+      ],
+      [
+        1749,
+        73,
+        ""
+      ],
+      [
+        3533,
+        124,
+        ""
+      ],
+      [
+        6571,
+        117,
+        ""
+      ],
+      [
+        9786,
+        52,
+        "  if(workMutation.current)return;\n"
+      ],
+      [
+        9867,
+        53,
+        ""
+      ],
+      [
+        10378,
+        133,
+        "  }catch{Alert.alert(t('Could not delete selected works.'));}\n  finally{workMutation.current=false;}\n"
+      ],
+      [
+        11263,
+        432,
+        " case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={profilePosts} activity={memberUserId?{feedback:activityFeedback}:undefined} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} reduce={reduce} active={r===current}/>;\n"
+      ],
+      [
+        21107,
+        1955,
+        " {batch&&current.page==='social'&&selected.length>0?<View style={{position:'absolute',left:12,right:75,bottom:insets.bottom+20}}><Pressable onPress={()=>setSheet('delete')} style={[s.primary,{backgroundColor:ACCENT}]}><Text style={{color:'#FFF'}}>Delete selected ({selected.length})</Text></Pressable></View>:null}\n {sheet==='photo'&&memberUserId?<MemberPhotoSheet c={c} userId={memberUserId} avatarUrl={account?.avatarUrl??null} lock={photoLock} onSaved={updatePhoto} onRefresh={retry} onClose={()=>setSheet(null)}/>:sheet==='wardrobe'?<WardrobeSourceSheet c={c} reduce={reduce} close={()=>setSheet(null)} choose={mode=>{setWardrobeMode(mode);setSheet(null);setStack(prev=>pushRoute(prev,{id:'wardrobe-media',page:'utility',title:'Wardrobe import'}));}}/>:sheet?<View style={s.overlay} accessibilityViewIsModal><Pressable style={StyleSheet.absoluteFill} onPress={()=>setSheet(null)} accessibilityLabel=\"Dismiss sheet\"/><View style={[s.sheet,{backgroundColor:c.surface,paddingBottom:insets.bottom+14}]}>{sheet==='manage'?<><Row c={c} label={privateOnly?'Show all works':'View private works only'} onPress={()=>{setPrivateOnly(!privateOnly);setSheet(null);}}/><Row c={c} label=\"Batch management\" onPress={()=>{setBatch(true);setSheet(null);}}/></>:sheet==='delete'?<><Text style={{color:c.ink,fontSize:15}}>Delete selected works?</Text><Row c={c} label=\"Confirm delete\" onPress={()=>void removeSelectedWorks()}/></>:<><Text style={{color:c.ink,fontSize:15}}>Share profile</Text><Row c={c} label=\"Copy profile link\" onPress={()=>setSheet(null)}/><Text style={{color:c.muted,fontSize:11}}>Public profile links are unavailable.</Text></>}<Pressable onPress={()=>setSheet(null)} style={{alignItems:'center',padding:15}}><Text style={{color:c.accent,fontSize:14}}>Cancel</Text></Pressable></View></View>:null}\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/ProfilePages.tsx": {
+    "before": "29ed56761bb46ad0b4e4b7f818e9728f4d775416",
+    "after": "15d4c032b63e07d748f0dbce7e5df208d290e6e7",
+    "reverseEdits": [
+      [
+        16938,
+        1006,
+        "function Highlights({c,reduce,active}:{c:Palette;reduce:boolean;active:boolean}){\n const motion=useRef(new Animated.Value(0)).current;const [front,setFront]=useState(0);\n useEffect(()=>{if(reduce||!active){motion.setValue(0);setFront(0);return;}let running=true;let animation:Animated.CompositeAnimation|undefined;const swap=(from:number)=>{animation=Animated.sequence([Animated.delay(1800),Animated.timing(motion,{toValue:from===0?1:0,duration:460,useNativeDriver:true})]);animation.start(({finished})=>{if(running&&finished){const next=1-from;setFront(next);swap(next);}});};motion.setValue(0);setFront(0);swap(0);return()=>{running=false;animation?.stop();};},[reduce,active,motion]);\n return <View testID=\"profile-crisp-highlights\" style={{height:225,overflow:'hidden'}}>{[1-front,front].map(i=><Animated.View key={i} style={{position:'absolute',top:13,width:'46%',maxWidth:190,borderRadius:9,overflow:'hidden',backgroundColor:c.surface,borderWidth:0.7,borderColor:c.line,left:i?'43%':'10%',transform:[{translateX:motion.interpolate({inputRange:[0,1],outputRange:i?[0,-76]:[0,76]})},{translateY:motion.interpolate({inputRange:[0,1],outputRange:i?[13,0]:[0,13]})},{rotate:motion.interpolate({inputRange:[0,1],outputRange:i?['8deg','-3deg']:['-3deg','8deg']})}]}}><Image source={photos[i===0?0:9]} style={{width:'100%',height:122}}/><Text numberOfLines={1} style={{fontSize:14,fontWeight:'600',color:c.ink,paddingHorizontal:8,paddingTop:5}}>{i?'Fans want this too':'Bought again'}</Text><Text numberOfLines={1} style={{fontSize:11,color:c.muted,paddingHorizontal:8}}>Everyday essentials</Text><Text style={{fontSize:14,color:c.accent,paddingHorizontal:8,paddingBottom:6}}>{i?'₱1,290':'₱790'}</Text></Animated.View>)}<View pointerEvents=\"none\" style={{position:'absolute',right:12,top:35,backgroundColor:c.pink,borderRadius:12,padding:6}}><Text style={{fontSize:10,color:c.accent}}>Love it!</Text></View></View>;\n"
+      ],
+      [
+        17946,
+        879,
+        "export function SocialPage({c,dark,identity,privacy,posts,tab,setTab,privateOnly,setPrivateOnly,selected,setSelected,batch,setBatch,go,back,manage,share,reduce,active,demo,activity}:Common&{privacy:Privacy;posts:Post[];tab:Tab;setTab:(t:Tab)=>void;privateOnly:boolean;setPrivateOnly:(v:boolean)=>void;selected:string[];setSelected:(v:string[])=>void;batch:boolean;setBatch:(v:boolean)=>void;manage:()=>void;share:()=>void;reduce:boolean;active:boolean;activity?:{feedback:React.ReactNode};demo?:{\n"
+      ],
+      [
+        19870,
+        300,
+        " <View><LinearGradient colors={dark?[MAIN_DARK.raised,MAIN_DARK.pink,c.surface]:['#D3C8D5','#EAE4EA','#FFFFFF']} style={{paddingTop:insets.top+43}}>{privacy.highlights?<Highlights c={c} reduce={reduce} active={active}/>:<View style={{height:65}}/>}</LinearGradient>\n"
+      ],
+      [
+        22165,
+        345,
+        " {tab==='Works'&&(privateOnly||batch)?<View style={{flexDirection:'row',gap:8,padding:8}}>{privateOnly?<Pill c={c} label=\"Private works ×\" onPress={()=>setPrivateOnly(false)}/>:null}{batch?<Pill c={c} label={'Selected '+selected.length+' · Done'} onPress={()=>{setBatch(false);setSelected([]);}}/>:null}</View>:null}</View>\n"
+      ],
+      [
+        24138,
+        615,
+        " <View style={[s.fixedHeader,{paddingTop:insets.top+5,backgroundColor:dark?MAIN_DARK.raised:'#E7DFE7'}]}><IconButton name=\"back\" label=\"Back\" onPress={back} c={c}/><View style={{flex:1}}/><Pill c={c} label=\"Creator center\" onPress={()=>go({id:'creator',page:'creator',title:'Creator center'})}/><IconButton name=\"edit\" label=\"Edit profile\" c={c} onPress={()=>go({id:'edit',page:'edit'})}/><IconButton name=\"settings\" label=\"Privacy settings\" c={c} onPress={()=>go({id:'privacy',page:'privacy'})}/><IconButton name=\"share\" label=\"Share profile\" c={c} onPress={share}/></View>\n"
+      ]
+    ]
+  }
+}

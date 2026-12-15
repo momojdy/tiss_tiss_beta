@@ -21,10 +21,11 @@ function signaturePreviewViewBox(path: string, strokeWidth: number) {
 export function SignatureDrawing({ path, color, strokeWidth = 8, fitPreview = false, outline }: {
   path: string; color: string; strokeWidth?: number; fitPreview?: boolean; outline?: string;
 }) {
+  const outlinedStrokeWidth = outline ? strokeWidth + 14 : strokeWidth;
   return (
-    <Svg width="100%" height="100%" viewBox={fitPreview ? signaturePreviewViewBox(path, strokeWidth + (outline ? 7 : 0)) : '0 0 1000 400'}
+    <Svg width="100%" height="100%" viewBox={fitPreview ? signaturePreviewViewBox(path, outlinedStrokeWidth) : '0 0 1000 400'}
       preserveAspectRatio={fitPreview ? "xMaxYMid meet" : "xMidYMid meet"}>
-      {outline ? <Path d={path} fill="none" stroke={outline} strokeWidth={strokeWidth + 7} strokeLinecap="round" strokeLinejoin="round" /> : null}
+      {outline ? <Path d={path} fill="none" stroke={outline} strokeWidth={outlinedStrokeWidth} strokeLinecap="round" strokeLinejoin="round" /> : null}
       <Path d={path} fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );

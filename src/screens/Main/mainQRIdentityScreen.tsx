@@ -7,6 +7,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as ExpoLinking from 'expo-linking';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
+import { getBuyerProfileQr, memberProfileLink } from '../../lib/memberProfileLink';
 import { useMainAppearance } from '../../shared/appearance/useAppearance';
 import { MAIN_DARK } from '../../shared/appearance/mainStyles';
 import { StatusBar } from 'expo-status-bar';
@@ -62,7 +63,7 @@ export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop,
     return()=>{active=false;};
   },[autoScan,kind]);
 
-  const issue = useCallback(async () => {
+  const issue = useCallback(async (refresh = false) => {
     setBusy(true);
     setRecord(null);
     try {
@@ -76,10 +77,12 @@ export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop,
         const { data, error } = await supabase.rpc('issue_wallet_receive_qr', { p_wallet_id: id });
         if (error) throw error;
         result = data;
+      } else if (kind === 'buyer_identity') {
+        result = await getBuyerProfileQr(undefined, refresh);
       } else {
         const { data, error } = await supabase.rpc('issue_qr_identity', {
           p_qr_type: kind,
-          p_business_id: kind === 'vendor_shop' ? businessId : null,
+          p_business_id: businessId,
         });
         if (error) throw error;
         result = data;
@@ -244,12 +247,12 @@ export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop,
         {kind === 'buyer_identity' ? (initialToken ? null : <>
           <Text style={[styles.buyerHint, darkBuyer && styles.darkMuted]}>Scan this QR code to add me on Wantiss</Text>
           <View style={styles.buyerActions}>
-            <Pressable style={styles.buyerAction} onPress={() => { const token=record?.token??displayToken;if(!token)return;void Share.share({title:'My Wantiss ID',message:`Connect with me on Wantiss: wantiss://qr?token=${token}`}); }}><Ionicons name="link-outline" size={25} color={buyerActionColor}/><Text style={[styles.buyerActionLabel, darkBuyer && styles.darkText]}>Share</Text></Pressable>
+            <Pressable style={styles.buyerAction} onPress={() => { const token=record?.token??displayToken;if(!token)return;void Share.share({title:'My Wantiss ID',message:`Connect with me on Wantiss: ${memberProfileLink(token)}`}); }}><Ionicons name="link-outline" size={25} color={buyerActionColor}/><Text style={[styles.buyerActionLabel, darkBuyer && styles.darkText]}>Share</Text></Pressable>
             <Pressable style={styles.buyerAction} disabled={libraryBusy} onPress={()=>{void chooseQRFromLibrary();}}><Ionicons name="download-outline" size={25} color={buyerActionColor}/><Text style={[styles.buyerActionLabel, darkBuyer && styles.darkText]}>{libraryBusy?'Reading…':'Upload QR'}</Text></Pressable>
             <Pressable style={styles.buyerAction} onPress={()=>{if(cameraPermission?.granted)setCameraOpen(true);else void requestCameraPermission().then(p=>{if(p.granted)setCameraOpen(true);});}}><Ionicons name="scan-outline" size={25} color={buyerActionColor}/><Text style={[styles.buyerActionLabel, darkBuyer && styles.darkText]}>Scan</Text></Pressable>
           </View>
           {cameraOpen ? <View style={styles.buyerCamera}>{cameraPermission?.granted?<CameraView style={styles.camera} facing="back" barcodeScannerSettings={{barcodeTypes:['qr']}} onBarcodeScanned={({data})=>{void resolve(data);}}/>:<Text style={[styles.muted, darkBuyer && styles.darkMuted]}>Allow camera access to scan.</Text>}<Pressable onPress={()=>setCameraOpen(false)} style={styles.buyerClose}><Text style={[styles.buyerActionLabel, darkBuyer && styles.darkText]}>Close scanner</Text></Pressable></View>:null}
-          <Pressable onPress={()=>Alert.alert('Refresh Wantiss QR?','Your previous QR will stop working.',[{text:'Cancel',style:'cancel'},{text:'Refresh',onPress:()=>{void issue();}}])} style={styles.buyerRefresh}><Text style={[styles.buyerRefreshText, darkBuyer && styles.darkMuted]}>Refresh QR</Text></Pressable>
+          <Pressable onPress={()=>Alert.alert('Refresh Wantiss QR?','Your previous QR and shared profile links will stop working.',[{text:'Cancel',style:'cancel'},{text:'Refresh',onPress:()=>{void issue(true);}}])} style={styles.buyerRefresh}><Text style={[styles.buyerRefreshText, darkBuyer && styles.darkMuted]}>Refresh QR</Text></Pressable>
         </>) : kind === 'wallet_receive' ? <>
           <Pressable style={[styles.primary, { backgroundColor: theme.color }]} onPress={() => { const token = record?.token ?? displayToken ?? initialToken; if (!token) { Alert.alert('QR not ready', 'Wait for your wallet QR to load, then try again.'); return; } void Share.share({ title: 'Add me', message: `Add me on Wantiss: wantiss://qr?token=${token}` }); }}><Ionicons name="share-social-outline" size={18} color="#FFF" /><Text style={styles.primaryText}>Share Add me link</Text></Pressable>
           <Pressable style={[styles.outline, { borderColor: theme.color, marginTop: 10 }]} onPress={() => Alert.alert('Refresh wallet QR?', 'The old QR will be revoked immediately.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Refresh', onPress: () => { void issue(); } }])}><Ionicons name="refresh" size={18} color={theme.color} /><Text style={[styles.outlineText, { color: theme.color }]}>Refresh wallet QR</Text></Pressable>

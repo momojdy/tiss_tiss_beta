@@ -210,30 +210,32 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
           </View>
           {!!choice && !saving ? <Pill c={c} label="Clear gender" onPress={() => { setChoice(null); setShowGender(false); change(''); }} /> : null}
         </> : <>
-          <TextInput
-            autoFocus={!birthday}
-            accessibilityLabel={label}
-            value={draft}
-            editable={!saving}
-            multiline={multiline}
-            keyboardAppearance={dark ? 'dark' : 'light'}
-            keyboardType={birthday ? 'number-pad' : 'default'}
-            autoCapitalize={birthday ? 'none' : 'sentences'}
-            autoCorrect={!birthday}
-            placeholder={birthday ? 'YYYY-MM-DD' : label}
-            placeholderTextColor={c.muted}
-            onSelectionChange={multiline ? event => { selection.current = event.nativeEvent.selection; } : undefined}
-            onChangeText={value => change(birthday ? formatBirthdayInput(value, draft) : value)}
-            style={[s.input, multiline && styles.multiline, { backgroundColor: c.surface, borderColor: c.line, color: c.ink }]}
-          />
+          <View>
+            <TextInput
+              autoFocus={!birthday}
+              accessibilityLabel={label}
+              value={draft}
+              editable={!saving}
+              multiline={multiline}
+              keyboardAppearance={dark ? 'dark' : 'light'}
+              keyboardType={birthday ? 'number-pad' : 'default'}
+              autoCapitalize={birthday ? 'none' : 'sentences'}
+              autoCorrect={!birthday}
+              placeholder={birthday ? 'YYYY-MM-DD' : label}
+              placeholderTextColor={c.muted}
+              onSelectionChange={multiline ? event => { selection.current = event.nativeEvent.selection; } : undefined}
+              onChangeText={value => change(birthday ? formatBirthdayInput(value, draft) : value)}
+              style={[s.input, multiline && styles.multiline, { backgroundColor: c.surface, borderColor: c.line, color: c.ink }]}
+            />
+            {multiline ? <Pressable accessibilityRole="button" accessibilityLabel="Choose emoji"
+              accessibilityState={{ expanded: emojiOpen }} disabled={saving}
+              onPress={() => { Keyboard.dismiss(); setEmojiOpen(open => !open); }}
+              style={[styles.emojiAction, styles.bioEmoji, { backgroundColor: c.surface }]}>
+              <MaterialCommunityIcons name={emojiOpen ? 'emoticon-happy' : 'emoticon-happy-outline'} size={24} color={c.accent} />
+            </Pressable> : null}
+          </View>
           {multiline ? <>
-            <View style={styles.bioTools}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Choose emoji" accessibilityState={{ expanded: emojiOpen }}
-                disabled={saving} onPress={() => { Keyboard.dismiss(); setEmojiOpen(open => !open); }} style={styles.emojiAction}>
-                <MaterialCommunityIcons name={emojiOpen ? 'emoticon-happy' : 'emoticon-happy-outline'} size={24} color={c.accent} />
-              </Pressable>
-              <Text style={{ color: c.muted }}>{Array.from(draft).length} / {limit}</Text>
-            </View>
+            <Text style={[styles.bioCount, { color: c.muted }]}>{Array.from(draft).length} / {limit}</Text>
             {emojiOpen ? <View style={styles.emojiGrid}>
               {profileEmoticons.map(({ value, label }) => {
                 const { start, end } = selection.current;
@@ -276,8 +278,9 @@ const styles = StyleSheet.create({
   signatureSave: { minWidth: 88 },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   setting: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  bioTools: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  bioCount: { alignSelf: 'flex-end' },
+  bioEmoji: { position: 'absolute', right: 4, bottom: 4 },
   emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   emojiAction: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 8 },
-  multiline: { minHeight: 104, textAlignVertical: 'top' },
+  multiline: { minHeight: 122, paddingBottom: 50, textAlignVertical: 'top' },
 });

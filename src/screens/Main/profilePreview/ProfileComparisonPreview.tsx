@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme } from 'react-native';
 import { SafeAreaInsetsContext, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -6,6 +6,8 @@ import { WishRecognitionIcons } from '../home/discovery/PreviewWishlistScreen';
 import { CreatorSignature } from '../../../shared/member/CreatorSignature';
 import { SocialPage } from './ProfilePages';
 import { ComposePage, PrivacyPage } from './ProfileTools';
+import { DeleteWorksSheet, ShareProfileSheet } from './CreatorWorkSheets';
+import { MemberProfileField } from './MemberProfileEditor';
 import { Glyph, Header, Pill, Row, palette, photos, s, type Palette } from './profilePrimitives';
 import { MEDIA, filterPosts, type Privacy, type Route, type Tab } from './profilePreviewModel';
 import { sampleGifts, sampleMember, sampleMoments, samplePosts, samplePrivacy, sampleWishes } from './profileComparisonFixtures';
@@ -33,6 +35,9 @@ function Comparison() {
   const [selected, setSelected] = useState<string[]>([]);
   const [batch, setBatch] = useState(false);
   const [following, setFollowing] = useState(true);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [showShare, setShowShare] = useState(false);
+  const editLock = useRef(false);
   const c = palette(dark);
   const insets = useSafeAreaInsets();
 
@@ -56,7 +61,7 @@ function Comparison() {
       c={c} dark={dark} identity={identity} privacy={privacy} posts={posts} tab={tab} setTab={setTab}
       privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected}
       batch={batch} setBatch={setBatch} go={setOwnerPage} back={openVisitor} manage={() => open('manage', 'Manage works')}
-      share={openVisitor} reduce active
+      share={() => setShowShare(true)}
       demo={{
         avatar: sampleMember.avatar,
         stats: followers + ' followers · ' + sampleMember.following + ' following · ' + sampleMember.likes + ' likes',
@@ -72,22 +77,29 @@ function Comparison() {
     />;
     if (ownerPage.page === 'privacy') return <PrivacyPage c={c} prefs={privacy} setPrefs={setPrivacy}
       back={closeOwnerPage} more={() => open('visibility', 'What Tika can see')} />;
+    if (ownerPage.id === 'edit-bio') return <MemberProfileField c={c} dark={dark} field="bio" lock={editLock}
+      account={{
+        identity, name: identity.nickname, createdAt: null, wantissNumber: sampleMember.wantissId,
+        avatarUrl: null, genderChoice: null, genderPublic: false, birthdayPublic: false,
+        signatureInk: null, following: sampleMember.following, followers, friends: null, unavailable: false,
+      }}
+      save={async (_field, bio) => { setIdentity(previous => ({ ...previous, bio })); }}
+      back={() => setOwnerPage({ id: 'edit', page: 'edit' })} />;
     if (ownerPage.page === 'edit') return <Page c={c} title="Edit profile" back={closeOwnerPage}>
       <Text style={[styles.label, { color: c.ink }]}>Nickname</Text>
       <TextInput accessibilityLabel="Nickname" value={identity.nickname}
         onChangeText={nickname => setIdentity(previous => ({ ...previous, nickname }))} maxLength={40}
         style={[s.input, { color: c.ink, borderColor: c.line }]} />
-      <Text style={[styles.label, { color: c.ink }]}>About</Text>
-      <TextInput accessibilityLabel="About" value={identity.bio}
-        onChangeText={bio => setIdentity(previous => ({ ...previous, bio }))} maxLength={160}
-        style={[s.input, { color: c.ink, borderColor: c.line }]} />
+      <Row c={c} label="Self-introduction" value={identity.bio}
+        onPress={() => open('edit-bio', 'Self-introduction')} />
       <Pill c={c} selected label="Done" onPress={closeOwnerPage} />
     </Page>;
     if (ownerPage.page === 'media') return <ComposePage c={c} back={closeOwnerPage} selected={[composePhoto.id]}
-      publish={(caption, privateWork) => {
+      draft={{ saving: false, error: '', t: source => source }} signature={samplePosts[0].signature}
+      publish={(caption, privateWork, signature) => {
         setPosts(previous => [{
           id: 'work-demo-' + previous.length, title: caption.trim() || 'My new work', photo: composePhoto.photo,
-          private: privateWork, liked: false, saved: false, reacted: false,
+          private: privateWork, signature, liked: false, saved: false, reacted: false,
         }, ...previous]);
         setTab('Works');
         setPrivateOnly(false);
@@ -117,6 +129,14 @@ function Comparison() {
     if (ownerPage.id === 'visibility') return <Page c={c} title="What Tika can see" back={closeOwnerPage}>
       <Text style={[styles.label, { color: c.ink }]}>{visibleMoments.length} Moments and {visibleWorks.length} Works</Text>
       <Pill c={c} selected label="View as Tika" onPress={openVisitor} />
+    </Page>;
+    if (ownerPage.id === 'manage') return <Page c={c} title="Manage works" back={closeOwnerPage}>
+      <Row c={c} label={privateOnly ? 'Show all works' : 'View private works only'} onPress={() => {
+        setTab('Works'); setSelected([]); setPrivateOnly(!privateOnly); closeOwnerPage();
+      }} />
+      <Row c={c} label="Batch management" onPress={() => {
+        setTab('Works'); setSelected([]); setBatch(true); closeOwnerPage();
+      }} />
     </Page>;
     return <Page c={c} title={ownerPage.title ?? 'Creator center'} back={closeOwnerPage}>
       <Row c={c} label="Create a work" onPress={() => setOwnerPage({ id: 'media', page: 'media' })} />
@@ -205,6 +225,15 @@ function Comparison() {
       </View>
       <SafeAreaInsetsContext.Provider value={{ ...insets, top: 0 }}>
         {view === 'owner' ? renderOwner() : renderVisitor()}
+        {view === 'owner' && !ownerPage && batch && selected.length ? <View style={styles.deleteSelection}>
+          <Pill c={c} selected label={`Delete selected (${selected.length})`} onPress={() => setConfirmDelete(true)} />
+        </View> : null}
+        {showShare ? <ShareProfileSheet c={c} close={() => setShowShare(false)} /> : null}
+        {confirmDelete ? <DeleteWorksSheet c={c} count={selected.length} busy={false}
+          close={() => setConfirmDelete(false)} confirm={() => {
+            setPosts(previous => previous.filter(post => !selected.includes(post.id)));
+            setSelected([]); setBatch(false); setConfirmDelete(false);
+          }} /> : null}
       </SafeAreaInsetsContext.Provider>
     </View>
   </View>;
@@ -262,6 +291,7 @@ function PhotoList({ c, items }: { c: Palette; items: readonly { id: string; pho
 }
 
 const styles = StyleSheet.create({
+  deleteSelection: { position: 'absolute', bottom: 18, alignSelf: 'center' },
   host: { flex: 1, alignItems: 'center' },
   device: { flex: 1, width: '100%', maxWidth: 480 },
   switcher: { gap: 6, paddingHorizontal: 12, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth },
