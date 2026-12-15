@@ -236,11 +236,11 @@
   },
   "src/lib/mainLanguageCopy.ts": {
     "before": "aa620ca519d39ee1f0d85b8e8d923833cad3ac3a",
-    "after": "5102075603ceabc233fcb895ba0cef509c2057bb",
+    "after": "187e369af7c7058b0d773d3eda0e34a09bc9e2ae",
     "reverseEdits": [
       [
         39394,
-        176,
+        361,
         ""
       ]
     ]
