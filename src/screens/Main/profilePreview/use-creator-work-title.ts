@@ -20,6 +20,7 @@ export function useCreatorWorkTitle(locale: WantissLocale, nickname?: string) {
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
+    const cmsLocale = locale === 'zh-Hans' ? 'zh-CN' : locale;
     const cacheKey = 'wantiss.creator-title.v1:' + locale;
     let pending = false;
     let refreshed = false;
@@ -30,10 +31,10 @@ export function useCreatorWorkTitle(locale: WantissLocale, nickname?: string) {
       if (pending) return;
       pending = true;
       try {
-        const { content } = await fetchPublishedWantissContent(locale, signal);
+        const { content } = await fetchPublishedWantissContent(cmsLocale, signal);
         if (signal.aborted) return;
         refreshed = true;
-        const published = content.find(row => row.content_key === key && row.locale === locale)?.payload.friend_works_title;
+        const published = content.find(row => row.content_key === key && row.locale === cmsLocale)?.payload.friend_works_title;
         if (validTitle(locale, published)) {
           setStored({ locale, title: published });
           await AsyncStorage.setItem(cacheKey, published);
