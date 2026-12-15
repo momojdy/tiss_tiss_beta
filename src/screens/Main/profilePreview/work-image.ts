@@ -1,4 +1,4 @@
-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { FlipType, ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { File, Paths } from 'expo-file-system';
 import { decode } from 'jpeg-js';
 import { Image, Platform } from 'react-native';
@@ -20,7 +20,7 @@ async function readImage(uri: string) {
   return response.arrayBuffer();
 }
 
-export async function loadWorkImage(uri: string) {
+export async function loadWorkImage(uri: string, operation?: 'rotate' | 'flip') {
   let copy: File | undefined;
   let normalized = uri;
   if (Platform.OS !== 'web' && /^https?:/.test(uri)) {
@@ -37,6 +37,8 @@ export async function loadWorkImage(uri: string) {
     const scale = Math.min(1, 1440 / Math.max(width, height));
     const context = ImageManipulator.manipulate(normalized);
     if (scale < 1) context.resize({ width: Math.max(1, Math.round(width * scale)) });
+    if (operation === 'rotate') context.rotate(90);
+    if (operation === 'flip') context.flip(FlipType.Horizontal);
     try {
       const rendered = await context.renderAsync();
       try {

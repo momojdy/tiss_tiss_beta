@@ -36,6 +36,10 @@ The mobile-width browser walkthrough verified both themes, all four Creator Cent
 
 ## Edit Creator Works
 
+- The creation chooser uses large **Photo**, **Blank canvas**, and **Text post** actions. Photos use the gallery. The editor shows a crop frame with handles, a grid, and ratio choices, with photo rotation and flipping available.
+- The drawing tray includes pencil, pen, brush, marker, highlighter, eraser, and canvas pan. Pinch or use the zoom controls to work at up to 400%. Each of the five color families offers shades, stroke width, and ink opacity. The signature retains its own color and 85% opacity.
+- The live project still needs the Works activity and artwork migrations. The editor keeps artwork open and explains when saving is disabled. No rollout is triggered by merging the code.
+
 - The Creator Center plus button opens the device photo picker. Canceling the picker leaves options to choose a photo, start a blank canvas, or write a text Work. Owners can open **Edit work** from a saved Work to crop its image, add sketches, change its caption or privacy, and replace its artwork.
 - Photo and sketch captions are optional. The Work signature uses a single ink color at 85% opacity. **Automatic** samples the lower-right of the artwork, with **Dark**, **White**, and **Pink** available for manual selection.
 - The versioned Work editor migration is `20261215135500_wantiss_work_editor.sql`. It uses the existing private Works bucket, keeps the Work ID and reactions when the artwork changes, and discards detached artwork after saving. The preview uses the same editor with sample Works. Production requires an approved migration rollout and app update.

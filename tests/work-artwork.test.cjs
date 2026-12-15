@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { inflateSync } = require('node:zlib');
-const { cropBounds, paintWork, signatureColor, writePng } = require('../src/shared/member/work-artwork');
+const { cropBounds, cropHandle, moveCrop, paintWork, ratioCrop, shadeInk, signatureColor, workStrokeHit, writePng, zoomWorkViewport } = require('../src/shared/member/work-artwork');
 
 test('cropping preserves the selected pixels and leaves the original unchanged', () => {
   const source = {
@@ -57,4 +57,46 @@ test('the temporary PNG uses standard dimensions, RGB pixels and zlib blocks', (
   assert.deepEqual([...raw.subarray(0, 4)], [0, 255, 255, 255]);
   const painted = 12 * (1 + 180 * 3) + 1 + 40 * 3;
   assert.deepEqual([...raw.subarray(painted, painted + 3)], [34, 25, 38]);
+});
+
+test('crop corners resize, interior drags move, and ratio presets stay within the photo', () => {
+  const bounds = { x: 20, y: 30, width: 100, height: 120 };
+  assert.equal(cropHandle(bounds, { x: 118, y: 32 }, 16), 'ne');
+  assert.equal(cropHandle(bounds, { x: 70, y: 95 }, 16), 'move');
+  assert.deepEqual(moveCrop(bounds, 'nw', { x: 200, y: -30 }, 210, 190),
+    { x: 88, y: 0, width: 32, height: 150 });
+  assert.deepEqual(moveCrop(bounds, 'move', { x: 130, y: 400 }, 210, 190),
+    { x: 110, y: 70, width: 100, height: 120 });
+  assert.deepEqual(ratioCrop({ x: 0, y: 0, width: 160, height: 140 }, 4 / 5),
+    { x: 24, y: 0, width: 112, height: 140 });
+});
+
+test('pinch zoom keeps its focal point and panning stays inside the canvas', () => {
+  const viewport = { width: 300, height: 240 };
+  const point = { x: 100, y: 80 };
+  const zoom = zoomWorkViewport({ x: 0, y: 0, zoom: 1 }, 2, point, point, viewport);
+  assert.deepEqual(zoom, { x: -100, y: -80, zoom: 2 });
+  assert.deepEqual(zoomWorkViewport(zoom, 2, point, { x: -900, y: 300 }, viewport),
+    { x: -300, y: 0, zoom: 2 });
+  assert.deepEqual(zoomWorkViewport(zoom, 0.2, point, point, viewport), { x: 0, y: 0, zoom: 1 });
+});
+
+test('opacity is applied once per stroke and a new stroke can layer over it', () => {
+  const bounds = { x: 0, y: 0, width: 100, height: 100 };
+  const stroke = { color: '#000000', width: 9, opacity: 0.5, points: [{ x: 5, y: 10 }, { x: 28, y: 10 }, { x: 90, y: 10 }] };
+  const index = (10 * 100 + 27) * 4;
+  assert.equal(paintWork(bounds, bounds, [stroke]).data[index], 128);
+  assert.equal(paintWork(bounds, bounds, [stroke, stroke]).data[index], 64);
+  const transparent = { ...stroke, opacity: 0 };
+  assert.equal(paintWork(bounds, bounds, [transparent, { ...stroke, points: [{ x: 40, y: 40 }] }]).data[index], 255);
+  assert.equal(workStrokeHit(stroke, { x: 57, y: 12 }, 2), true);
+  assert.equal(workStrokeHit(stroke, { x: 57, y: 36 }, 2), false);
+});
+
+test('a restricted color family preserves brand colors at its center and exposes both tints', () => {
+  const magenta = ['#790050', '#BF008E', '#FFE2F2'];
+  assert.equal(shadeInk(magenta, 0), '#790050');
+  assert.equal(shadeInk(magenta, 0.5), '#BF008E');
+  assert.equal(shadeInk(magenta, 0.75), '#DF71C0');
+  assert.equal(shadeInk(magenta, 1), '#FFE2F2');
 });

@@ -6,6 +6,7 @@ import { CreatorSignature, workSignatureOpacity } from '../../../shared/member/C
 import { signatureColor, type SignatureChoice } from '../../../shared/member/work-artwork';
 import { WorkArtworkEditor } from './WorkArtworkEditor';
 import { loadWorkImage, workSignatureInk, type WorkImage } from './work-image';
+import { WorkSourceChoices } from './ProfileWorkMedia';
 import { Header, Pill, s, type Palette } from './profilePrimitives';
 
 export async function chooseProfileWorkPhoto() {
@@ -133,11 +134,11 @@ export function WorkComposer({ c, t, input, signature, back, save, message, edit
         <Image source={{ uri: image }} resizeMode="contain" style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} />
         {signed ? <CreatorSignature path={signature} color={ink} opacity={workSignatureOpacity} /> : null}
       </View> : null}
-      <View style={styles.actions}>
-        {image ? <Pill c={c} label={t('Edit photo')} onPress={() => { if (!busy.current) setEditor({ uri: image }); }} /> : null}
-        <Pill c={c} label={t(image ? 'Replace photo' : 'Choose a photo')} onPress={() => void pick()} />
-        <Pill c={c} label={t('Blank canvas')} onPress={() => { if (!busy.current) setEditor({}); }} />
-      </View>
+      <WorkSourceChoices c={c} t={t} options={[
+        ...(image ? [{ title: 'Edit photo', icon: 'crop' as const, onPress: () => { if (!busy.current) setEditor({ uri: image }); } }] : []),
+        { title: image ? 'Replace photo' : 'Photo', icon: 'image-outline', onPress: () => void pick() },
+        { title: 'Blank canvas', icon: 'draw', onPress: () => { if (!busy.current) setEditor({}); } },
+      ]}/>
       <TextInput accessibilityLabel={t('Caption (optional with artwork)')} multiline value={caption}
         onChangeText={setCaption} maxLength={1000} editable={!saving}
         placeholder={t('Caption (optional with artwork)')} placeholderTextColor={c.muted}

@@ -1,6 +1,9 @@
 export type WorkPoint = { x: number; y: number };
 export type WorkBounds = WorkPoint & { width: number; height: number };
-export type WorkStroke = { points: WorkPoint[]; color: string; width: number };
+export type WorkBrush = 'pencil' | 'pen' | 'brush' | 'marker' | 'highlighter';
+export type WorkStroke = { points: WorkPoint[]; color: string; width: number; brush?: WorkBrush; opacity?: number };
+export type WorkCropHandle = 'n' | 's' | 'w' | 'e' | 'nw' | 'ne' | 'sw' | 'se' | 'move';
+export type WorkViewport = WorkPoint & { zoom: number };
 export type WorkPixels = { data: Uint8Array; width: number; height: number };
 export type SignatureChoice = 'auto' | 'dark' | 'white' | 'pink';
 export const inkColors: Record<Exclude<SignatureChoice, 'auto'>, string>;
@@ -8,3 +11,11 @@ export function cropBounds(first: WorkPoint, second: WorkPoint, width: number, h
 export function paintWork(source: Omit<WorkPixels, 'data'> & { data?: Uint8Array }, bounds: WorkBounds, strokes: WorkStroke[]): WorkPixels;
 export function signatureColor(image: WorkPixels, choice?: SignatureChoice): string;
 export function writePng(image: WorkPixels): Uint8Array<ArrayBuffer>;
+
+export const tools: Record<WorkBrush, { width: number; opacity: number }>;
+export function shadeInk(stops: readonly [string, string, string], position: number): string;
+export function cropHandle(bounds: WorkBounds, point: WorkPoint, tolerance: number): WorkCropHandle | undefined;
+export function moveCrop(bounds: WorkBounds, handle: WorkCropHandle, delta: WorkPoint, width: number, height: number): WorkBounds;
+export function ratioCrop(bounds: WorkBounds, ratio: number): WorkBounds;
+export function zoomWorkViewport(current: WorkViewport, zoom: number, anchor: WorkPoint, center: WorkPoint, viewport: { width: number; height: number }): WorkViewport;
+export function workStrokeHit(stroke: WorkStroke, point: WorkPoint, radius: number): boolean;

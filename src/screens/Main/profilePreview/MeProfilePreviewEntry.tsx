@@ -139,7 +139,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  };
  const saveWork=async(composition:WorkComposition)=>{
   if(!memberUserId||!workDraft||workMutation.current)return;
-  if(activity.backend!=='server'){setWorkError('Saving works is unavailable right now.');return;}
+  if(activity.backend!=='server'){setWorkError("Work saving hasn't been enabled yet.");return;}
   workMutation.current=true;
   setWorkError('');
   const {photo,...fields}=composition;
@@ -159,7 +159,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
    finishWork();
   }catch(error){
    const code=error&&typeof error==='object'&&'code'in error?error.code:undefined;
-   setWorkError(code==='PGRST202'?'Saving works is unavailable right now.':
+   setWorkError(code==='PGRST202'?"Work saving hasn't been enabled yet.":
     code==='40001'?'This work changed. Reopen it before editing again.':'Could not save this Work. Try again.');
   }
   finally{workMutation.current=false;}

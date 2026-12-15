@@ -1,0 +1,18 @@
+{
+  "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+    "before": "5fc35df134bb0d3deb9be7699e5c3b3fc94aacbf",
+    "after": "b03539471a9b9274b2a017bec32f4632012c0ba5",
+    "reverseEdits": [
+      [
+        11105,
+        96,
+        "  if(activity.backend!=='server'){setWorkError('Saving works is unavailable right now.');return;}\n"
+      ],
+      [
+        12034,
+        74,
+        "   setWorkError(code==='PGRST202'?'Saving works is unavailable right now.':\n"
+      ]
+    ]
+  }
+}

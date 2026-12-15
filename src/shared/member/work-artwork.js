@@ -1,5 +1,87 @@
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
+const tools = {
+  pencil: { width: 0.62, opacity: 0.76 },
+  pen: { width: 0.92, opacity: 1 },
+  brush: { width: 1.42, opacity: 0.9 },
+  marker: { width: 1.72, opacity: 0.92 },
+  highlighter: { width: 2.35, opacity: 0.38 },
+};
+
+function mixInk(from, to, progress) {
+  const a = Number.parseInt(from.slice(1), 16);
+  const b = Number.parseInt(to.slice(1), 16);
+  return '#' + [16, 8, 0].map(shift => {
+    const low = (a >>> shift) & 255;
+    return Math.round(low + (((b >>> shift) & 255) - low) * clamp(progress, 0, 1)).toString(16).padStart(2, '0');
+  }).join('').toUpperCase();
+}
+
+function shadeInk(stops, position) {
+  const value = clamp(position, 0, 1);
+  return value <= 0.5 ? mixInk(stops[0], stops[1], value * 2) : mixInk(stops[1], stops[2], (value - 0.5) * 2);
+}
+
+function cropHandle(bounds, point, tolerance) {
+  const right = bounds.x + bounds.width;
+  const bottom = bounds.y + bounds.height;
+  if (point.x < bounds.x - tolerance || point.x > right + tolerance ||
+      point.y < bounds.y - tolerance || point.y > bottom + tolerance) return undefined;
+
+  const edge = (value, start, end, near, far) => {
+    if (Math.min(Math.abs(value - start), Math.abs(value - end)) > tolerance) return '';
+    return Math.abs(value - start) <= Math.abs(value - end) ? near : far;
+  };
+  return edge(point.y, bounds.y, bottom, 'n', 's') + edge(point.x, bounds.x, right, 'w', 'e') || 'move';
+}
+
+function moveCrop(bounds, handle, delta, width, height) {
+  if (handle === 'move') return {
+    ...bounds,
+    x: clamp(Math.round(bounds.x + delta.x), 0, width - bounds.width),
+    y: clamp(Math.round(bounds.y + delta.y), 0, height - bounds.height),
+  };
+
+  const minWidth = Math.min(32, bounds.width);
+  const minHeight = Math.min(32, bounds.height);
+  const right = bounds.x + bounds.width;
+  const bottom = bounds.y + bounds.height;
+  const left = handle.includes('w') ? clamp(Math.round(bounds.x + delta.x), 0, right - minWidth) : bounds.x;
+  const top = handle.includes('n') ? clamp(Math.round(bounds.y + delta.y), 0, bottom - minHeight) : bounds.y;
+  const nextRight = handle.includes('e') ? clamp(Math.round(right + delta.x), left + minWidth, width) : right;
+  const nextBottom = handle.includes('s') ? clamp(Math.round(bottom + delta.y), top + minHeight, height) : bottom;
+  return { x: left, y: top, width: nextRight - left, height: nextBottom - top };
+}
+
+function ratioCrop(bounds, ratio) {
+  const width = Math.max(1, Math.round(Math.min(bounds.width, bounds.height * ratio)));
+  const height = Math.max(1, Math.round(Math.min(bounds.height, bounds.width / ratio)));
+  return { x: Math.round(bounds.x + (bounds.width - width) / 2),
+    y: Math.round(bounds.y + (bounds.height - height) / 2), width, height };
+}
+
+function zoomWorkViewport(current, zoom, anchor, center, viewport) {
+  const level = clamp(zoom, 1, 4);
+  const ratio = level / current.zoom;
+  return {
+    zoom: level,
+    x: clamp(center.x - (anchor.x - current.x) * ratio, viewport.width * (1 - level), 0),
+    y: clamp(center.y - (anchor.y - current.y) * ratio, viewport.height * (1 - level), 0),
+  };
+}
+
+function workStrokeHit(stroke, point, radius) {
+  const limit = (stroke.width / 2 + radius) ** 2;
+  return stroke.points.some((end, index) => {
+    const start = stroke.points[index - 1] ?? end;
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const length = dx * dx + dy * dy;
+    const t = length ? clamp(((point.x - start.x) * dx + (point.y - start.y) * dy) / length, 0, 1) : 0;
+    return (point.x - (start.x + t * dx)) ** 2 + (point.y - (start.y + t * dy)) ** 2 <= limit;
+  });
+}
+
 function cropBounds(first, second, width, height) {
   const x = clamp(Math.round(Math.min(first.x, second.x)), 0, width - 1);
   const y = clamp(Math.round(Math.min(first.y, second.y)), 0, height - 1);
@@ -47,36 +129,77 @@ function paintWork(source, bounds, strokes) {
     }
   } else data.fill(255);
 
+  const mask = new Uint8Array(width * height);
   for (const stroke of strokes) {
+    if (!stroke.points.length) continue;
     const color = Number.parseInt(stroke.color.slice(1), 16);
     const rgb = [color >>> 16, (color >>> 8) & 255, color & 255];
     const radius = stroke.width / 2;
+    const opacity = clamp(stroke.opacity ?? 1, 0, 1);
+    if (!opacity) continue;
+    const nib = stroke.brush ?? 'pen';
+    let left = width;
+    let top = height;
+    let right = 0;
+    let bottom = 0;
+
     const dab = point => {
       const x = point.x - bounds.x;
       const y = point.y - bounds.y;
-      for (let py = Math.max(0, Math.floor(y - radius)); py <= Math.min(height - 1, y + radius + 1); py++) {
-        for (let px = Math.max(0, Math.floor(x - radius)); px <= Math.min(width - 1, x + radius + 1); px++) {
-          const coverage = clamp(radius + 0.5 - Math.hypot(px - x, py - y), 0, 1);
-          if (!coverage) continue;
-          const index = (py * width + px) * 4;
-          for (let channel = 0; channel < 3; channel++) {
-            data[index + channel] = Math.round(data[index + channel] * (1 - coverage) + rgb[channel] * coverage);
+      const firstX = Math.max(0, Math.floor(x - radius - 1));
+      const firstY = Math.max(0, Math.floor(y - radius - 1));
+      const lastX = Math.min(width, Math.ceil(x + radius + 1));
+      const lastY = Math.min(height, Math.ceil(y + radius + 1));
+      if (firstX >= lastX || firstY >= lastY) return;
+      left = Math.min(left, firstX);
+      top = Math.min(top, firstY);
+      right = Math.max(right, lastX);
+      bottom = Math.max(bottom, lastY);
+      for (let py = firstY; py < lastY; py++) {
+        for (let px = firstX; px < lastX; px++) {
+          const dx = px - x;
+          const dy = py - y;
+          const distance = nib === 'marker' ? Math.max(Math.abs(dx), Math.abs(dy) * 1.18) : Math.hypot(dx, dy);
+          let coverage = clamp(radius + 0.5 - distance, 0, 1);
+          if (nib === 'pencil') {
+            // Anchor the grain to the image, so stroke spacing and zoom leave it unchanged.
+            const grain = ((Math.imul(px + bounds.x, 371) ^ Math.imul(py + bounds.y, 733)) & 255) / 255;
+            coverage *= 0.5 + 0.5 * grain;
           }
+          if (nib === 'brush') coverage *= clamp(1 - (distance / Math.max(1, radius + 0.5)) ** 3, 0, 1);
+          const index = py * width + px;
+          mask[index] = Math.max(mask[index], Math.round(255 * coverage));
         }
       }
     };
-    stroke.points.forEach((point, index) => {
+
+    for (let index = 0; index < stroke.points.length; index++) {
+      const point = stroke.points[index];
       const previous = stroke.points[index - 1];
       if (!previous) {
         dab(point);
-        return;
+      } else {
+        const steps = Math.max(1, Math.ceil(Math.hypot(point.x - previous.x, point.y - previous.y) / Math.max(0.6, radius * 0.65)));
+        for (let step = 1; step <= steps; step++) {
+          const progress = step / steps;
+          dab({ x: previous.x + (point.x - previous.x) * progress, y: previous.y + (point.y - previous.y) * progress });
+        }
       }
-      const steps = Math.max(1, Math.ceil(Math.hypot(point.x - previous.x, point.y - previous.y) / Math.max(1, radius * 0.55)));
-      for (let step = 1; step <= steps; step++) {
-        const progress = step / steps;
-        dab({ x: previous.x + (point.x - previous.x) * progress, y: previous.y + (point.y - previous.y) * progress });
+    }
+
+    // Composite each stroke once. Dabs that overlap must preserve the chosen ink opacity.
+    for (let y = top; y < bottom; y++) {
+      for (let x = left; x < right; x++) {
+        const pixel = y * width + x;
+        const coverage = mask[pixel] / 255 * opacity;
+        if (!coverage) continue;
+        const index = pixel * 4;
+        for (let channel = 0; channel < 3; channel++) {
+          data[index + channel] = Math.round(data[index + channel] * (1 - coverage) + rgb[channel] * coverage);
+        }
+        mask[pixel] = 0;
       }
-    });
+    }
   }
 
   return { data, width, height };
@@ -154,4 +277,4 @@ function writePng({ data, width, height }) {
   return png;
 }
 
-module.exports = { cropBounds, inkColors, paintWork, signatureColor, writePng };
+module.exports = { cropBounds, cropHandle, inkColors, moveCrop, paintWork, ratioCrop, shadeInk, signatureColor, tools, workStrokeHit, writePng, zoomWorkViewport };
