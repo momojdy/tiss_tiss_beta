@@ -1,4 +1,5 @@
 import { supabase } from '../../../lib/supabase';
+import type {CreatorNoticeKind} from './creator-insights';
 
 export const connectionTabs = ['followers', 'following', 'friends'] as const;
 export type ConnectionTab = typeof connectionTabs[number];
@@ -21,13 +22,16 @@ export type ConnectionNotice = {
   id: string;
   actor_id: string | null;
   actor_name: string | null;
-  notification_type: 'connection_follow' | 'friend_request' | 'friend_accepted';
+  notification_type: 'connection_follow' | 'friend_request' | 'friend_accepted' | CreatorNoticeKind;
+  work_id?: string | null;
+  work_count?: number | null;
   read: boolean;
   created_at: string;
 };
 export const connectionPageSize = 40;
+let useLegacyConnectionsUntil = 0;
 export const connectionNotificationFilter =
-  'and(feature_name.eq.messages,notification_type.in.(friend_request,friend_accepted)),and(vendor_id.is.null,feature_name.eq.connections,notification_type.eq.connection_follow)';
+  'and(feature_name.eq.messages,notification_type.in.(friend_request,friend_accepted)),and(vendor_id.is.null,feature_name.eq.connections,notification_type.eq.connection_follow),and(vendor_id.is.null,feature_name.eq.creator,notification_type.in.(creator_work_liked,creator_work_collected,creator_work_comment,creator_work_comment_liked))';
 
 export type ConnectionCursor = {connected_at: string; member_id: string};
 type LegacyMember = ConnectionCursor & {display_name: string; avatar_url: string | null};
@@ -55,11 +59,14 @@ function legacyPerson(id: string, name: string | null, avatar_url: string | null
 }
 
 export async function readConnections(kind: ConnectionTab | 'person', offset = 0, person?: string, cursor?: ConnectionCursor): Promise<ConnectionsPage> {
-  const {data, error} = await supabase.rpc('wantiss_connections', {
-    p_kind: kind, p_offset: offset, p_person: person ?? null,
-  });
-  if (!error) return {...data, hasMore: data.people.length === connectionPageSize};
-  if (!missingFunction(error)) throw error;
+  if (Date.now() >= useLegacyConnectionsUntil) {
+    const {data, error} = await supabase.rpc('wantiss_connections', {
+      p_kind: kind, p_offset: offset, p_person: person ?? null,
+    });
+    if (!error) return {...data, hasMore: data.people.length === connectionPageSize};
+    if (!missingFunction(error)) throw error;
+    useLegacyConnectionsUntil = Date.now() + 60_000;
+  }
 
   if (kind === 'person') {
     const {data: contacts, error: contactError} = await readMessageDisplayProfiles();
@@ -154,7 +161,8 @@ export async function readConnectionNotifications(offset?: number) {
     const sender = row.metadata?.sender_id;
     const actor_id = typeof sender === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(sender) ? sender : null;
     return {id: row.id, created_at: row.created_at, read: row.read, notification_type: row.notification_type,
-      actor_id, actor_name: actor_id ? names.get(actor_id) ?? null : null} as ConnectionNotice;
+      actor_id, actor_name: actor_id ? names.get(actor_id) ?? null : null,
+      work_id: row.metadata?.work_id, work_count: row.metadata?.count} as ConnectionNotice;
   });
   return {items, unread: count.count ?? 0};
 }

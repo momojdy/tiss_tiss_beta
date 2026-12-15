@@ -99,7 +99,7 @@ function GalleryDialog({ works, focusedWork, c, t, activity, loadPhoto, comments
 }) {
   const { bottom } = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const [discussion, setDiscussion] = useState<string>();
+  const [discussion, setDiscussion] = useState<GalleryWork>();
   const body = [styles.galleryContent, { paddingBottom: Math.max(bottom, 16) + 8 }];
   const tiles = [styles.gridContent, { paddingBottom: Math.max(bottom, 16) + 8 }];
   const tileSize = Math.floor((width - 36) / 3);
@@ -109,7 +109,7 @@ function GalleryDialog({ works, focusedWork, c, t, activity, loadPhoto, comments
       <FlatList key={focusedWork.id} data={[focusedWork, ...works.filter(work => work.id !== focusedWork.id)]}
         initialNumToRender={2} maxToRenderPerBatch={4} windowSize={5} keyExtractor={work => work.id}
         renderItem={({ item }) => <WorkCard work={item} c={c} t={t} activity={activity} loadPhoto={loadPhoto}
-          openComments={commentsEnabled ? () => setDiscussion(item.id) : undefined} />}
+          openComments={commentsEnabled ? () => setDiscussion(item) : undefined} />}
         contentContainerStyle={body} testID="profile-work-feed" />
     ) : (
       <FlatList key="grid" data={works} numColumns={3} keyExtractor={work => work.id}
@@ -117,7 +117,8 @@ function GalleryDialog({ works, focusedWork, c, t, activity, loadPhoto, comments
         renderItem={({ item }) => <GalleryTile work={item} size={tileSize} c={c} t={t} loadPhoto={loadPhoto} open={() => open(item.id)} />}
         contentContainerStyle={tiles} testID="profile-works-grid" />
     )}
-    {discussion ? <DiscussionModal kind="work" id={discussion} close={() => setDiscussion(undefined)} /> : null}
+    {discussion ? <DiscussionModal kind="work" id={discussion.id} close={() => setDiscussion(undefined)}
+      preview={<WorkCard work={discussion} c={c} t={t} loadPhoto={loadPhoto} />} /> : null}
   </View>;
 }
 

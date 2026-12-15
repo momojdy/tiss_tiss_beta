@@ -53,9 +53,14 @@ export default function FlyzMomentsScreen({onBack,profileUserId,profileName,init
   try {
    const permission=await ImagePicker.requestMediaLibraryPermissionsAsync();
    if(!permission.granted){Alert.alert('Photo permission needed','Allow access to choose a photo or video for your Moment.');return;}
-   const picked=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images','videos'],allowsEditing:false,quality:0.85,videoMaxDuration:60});
+   const picked=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images','videos'],allowsEditing:false,quality:0.85,videoMaxDuration:45});
    if(picked.canceled||!picked.assets?.[0])return;
    const asset=picked.assets[0];
+   const isVideo=asset.type==='video'||asset.mimeType?.startsWith('video/')===true;
+   const duration=isVideo?asset.duration:null;
+   if(isVideo&&(typeof duration!=='number'||!Number.isFinite(duration)||duration<=0||duration>45000)){
+    throw new Error(t('Choose a video that is 45 seconds or shorter.'));
+   }
    const mime=asset.mimeType??(asset.type==='video'?'video/mp4':'image/jpeg');
    const allowed=['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/quicktime'];
    if(!allowed.includes(mime))throw new Error('Choose a JPG, PNG, WebP, GIF, MP4 or QuickTime video.');
@@ -66,7 +71,7 @@ export default function FlyzMomentsScreen({onBack,profileUserId,profileName,init
    const path=viewerId+'/'+Date.now()+'.'+ext;
    const {error:uploadError}=await supabase.storage.from('flyz-moments').upload(path,decode(base64),{contentType:mime,upsert:false});
    if(uploadError)throw uploadError;
-   const {error}=await supabase.from('flyz_moments').insert({user_id:viewerId,media_url:path,media_type:asset.type==='video'?'video':'image',caption:caption.trim(),visibility,include_creator_signature:!!signatureInk&&includeSignature});
+   const {error}=await supabase.from('flyz_moments').insert({user_id:viewerId,media_url:path,media_type:isVideo?'video':'image',duration_ms:duration==null?null:Math.ceil(duration),caption:caption.trim(),visibility,include_creator_signature:!!signatureInk&&includeSignature});
    if(error){await supabase.storage.from('flyz-moments').remove([path]);throw error;}
    setCaption(''); setIncludeSignature(false); await load(); Alert.alert('Moment shared','Your Moment is now on Flyz.');
   } catch(e){Alert.alert('Could not publish Moment',e instanceof Error?e.message:'Please try again.');}

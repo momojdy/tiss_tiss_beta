@@ -115,15 +115,15 @@ async function uploadWorkArtwork(path: string, bytes: ArrayBuffer, contentType: 
 
 export async function saveProfileWorkArtwork(input: {
   owner: string; id: string; requestId: string; original?: ProfileWork;
-  caption: string; privateWork: boolean; signed: boolean; ink: string | null; choice: SignatureChoice; bytes?: ArrayBuffer;
+  caption: string; privateWork: boolean; rememberPrivacy?: boolean; signed: boolean; ink: string | null; choice: SignatureChoice; bytes?: ArrayBuffer;
 }) {
-  const { owner, id, requestId, original, caption, privateWork, signed, ink, choice, bytes } = input;
+  const { owner, id, requestId, original, caption, privateWork, rememberPrivacy, signed, ink, choice, bytes } = input;
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError || auth.user?.id !== owner) throw new Error('Sign in again to save this Work.');
   const path = bytes ? owner + '/' + requestId + '.jpg' : original?.media_path ?? null;
   if (bytes && path) await uploadWorkArtwork(path, bytes, 'image/jpeg');
 
-  const { data, error } = await supabase.rpc('wantiss_save_work_artwork', {
+  const { data, error } = await supabase.rpc(rememberPrivacy ? 'wantiss_save_work_with_privacy' : 'wantiss_save_work_artwork', {
     p_owner: owner, p_id: id, p_request: requestId, p_expected: original?.edit_version ?? null,
     p_edit: !!original, p_caption: caption, p_media_path: path, p_private: privateWork,
     p_sign: signed, p_signature_choice: choice, p_signature_color: ink,

@@ -8,6 +8,8 @@ import {
   type ConnectionNotice, type ConnectionPerson, type ConnectionTab,
 } from './connections';
 import {Avatar, Empty, Glyph, Header, type Palette} from './profilePrimitives';
+import {WorkActivityModal} from './CreatorAnalytics';
+import {creatorNoticeLabel,isCreatorNotice,notifyWorkNoticeRead,watchWorkNoticeRead,workNoticeId} from './creator-insights';
 
 function tabLabel(tab: ConnectionTab, t: (source: string) => string) {
   switch (tab) {
@@ -76,9 +78,11 @@ export default function ConnectionsScreen({c, mode = 'people', initialTab, activ
   const [rows, setRows] = useState<Row[]>([]);
   const [counts, setCounts] = useState<ConnectionCounts | null>(null);
   const [unread, setUnread] = useState(0);
+  const [openWork, setOpenWork] = useState<string>();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<'generic'|'backend'|null>(null);
   const cursor = useRef<ConnectionCursor | undefined>(undefined);
+  const cache = useRef<Partial<Record<ConnectionTab,{rows:Row[];next?:ConnectionCursor;more:boolean}>>>({});
   const [hasMore, setHasMore] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const actionInProgress = useRef(false);
@@ -101,6 +105,7 @@ export default function ConnectionsScreen({c, mode = 'people', initialTab, activ
         cursor.current = result.cursor;
         pageHasMore = result.hasMore;
         items = result.people.map(item => ({kind:'person', item}));
+        if (!more) cache.current[tab] = { rows: items, next: result.cursor, more: result.hasMore };
       } else {
         const result = await readConnectionNotifications(offset);
         if (request.current !== current) return;
@@ -127,6 +132,7 @@ export default function ConnectionsScreen({c, mode = 'people', initialTab, activ
       if (mode === 'people') void refreshBadge();
     });
     const interval = mode === 'people' ? setInterval(() => void refreshBadge(), 30_000) : undefined;
+    const unreadChanged = watchWorkNoticeRead(() => { if(mode==='people')void refreshBadge(); else void load(); });
     const unwatch = watchConnectionNotifications(mode === 'people' ? () => void refreshBadge() : () => void load());
     const subscription = AppState.addEventListener('change', state => {
       if (state === 'active') {
@@ -134,7 +140,7 @@ export default function ConnectionsScreen({c, mode = 'people', initialTab, activ
         if (mode === 'people') void refreshBadge();
       }
     });
-    return () => {current = false; invalidate(); clearInterval(interval); subscription.remove(); unwatch();};
+    return () => {current = false; invalidate(); clearInterval(interval); subscription.remove(); unwatch(); unreadChanged();};
   }, [active, invalidate, load, mode, refreshBadge]);
 
   async function act(id: string, action: ConnectionAction) {
@@ -143,6 +149,7 @@ export default function ConnectionsScreen({c, mode = 'people', initialTab, activ
     setBusy(id);
     try {
       await changeConnection(id, action);
+      cache.current = {};
       await currentLoad.current();
     } catch (failure) {
       setError(failure instanceof ConnectionsBackendPending ? 'backend' : 'generic');
@@ -158,7 +165,13 @@ export default function ConnectionsScreen({c, mode = 'people', initialTab, activ
         await markConnectionNotification(item.id);
         setRows(previous => previous.map(row => row.kind === 'notice' && row.item.id === item.id
           ? {...row, item: {...row.item, read: true}} : row));
-      } catch {setError('generic');}
+      } catch {setError('generic');return;}
+    }
+    if (isCreatorNotice(item.notification_type)) {
+      const id = workNoticeId(item.work_id);
+      if (!item.read) notifyWorkNoticeRead();
+      if (id) setOpenWork(id);
+      return;
     }
     if (item.actor_id) onOpenPerson(item.actor_id, {id:item.actor_id,name:item.actor_name,avatar_url:null,bio:null,wantiss_number:null,membership_tier:null,friendship:'none',following:false,follower:false});
   }
@@ -178,7 +191,15 @@ export default function ConnectionsScreen({c, mode = 'people', initialTab, activ
     </Header>
     {mode === 'people' ? <View style={[styles.tabs, {backgroundColor:c.surface, borderBottomColor:c.line}]}>
       {connectionTabs.map(value => <Pressable key={value} accessibilityRole="tab" accessibilityState={{selected:tab === value}}
-        onPress={() => {if (tab !== value) {invalidate(); setRows([]); setHasMore(false); setTab(value);}}}
+        onPress={() => {
+          if (tab === value) return;
+          invalidate();
+          const saved = cache.current[value];
+          setRows(saved?.rows ?? []);
+          cursor.current = saved?.next;
+          setHasMore(saved?.more ?? false);
+          setTab(value);
+        }}
         style={[styles.tab, {borderBottomColor:tab === value ? c.accent : 'transparent'}]}>
         <Text style={[styles.tabLabel, {color:tab === value ? c.accent : c.ink}]}>
           {tabLabel(value, t)}{counts ? ' ' + counts[value].toLocaleString(locale) : ''}
@@ -195,14 +216,16 @@ export default function ConnectionsScreen({c, mode = 'people', initialTab, activ
         if (row.kind === 'person') return <PersonRow person={row.item} c={c} busy={busy !== null}
           onOpen={() => onOpenPerson(row.item.id, row.item)} onAction={action => void act(row.item.id, action)}/>;
         const person = row.item.actor_name || t('Wantiss member');
-        const label = row.item.notification_type === 'connection_follow'
+        const kind=row.item.notification_type;
+        const label = isCreatorNotice(kind) ? creatorNoticeLabel(kind,t,row.item.work_count,locale)
+          : kind === 'connection_follow'
           ? t('{name} started following you.').replace('{name}', String(person))
           : row.item.notification_type === 'friend_request'
             ? t('{name} sent you a friend request.').replace('{name}', String(person))
             : t('{name} accepted your friend request.').replace('{name}', String(person));
         return <Pressable accessibilityRole="button" onPress={() => void openNotice(row.item)}
           style={[styles.activity, {backgroundColor:row.item.read ? c.surface : c.pink, borderBottomColor:c.line}]}>
-          <Text style={[styles.name, {color:c.ink}]}>{label}</Text>
+          <Text style={[styles.name, {color:!row.item.read&&isCreatorNotice(kind)?c.accent:c.ink}]}>{label}</Text>
           <Text style={[styles.secondary, {color:c.muted}]}>{new Date(row.item.created_at).toLocaleDateString(locale)}</Text>
         </Pressable>;
       }}
@@ -211,6 +234,7 @@ export default function ConnectionsScreen({c, mode = 'people', initialTab, activ
           : t('No people in this list yet.')}/> : null}
       ListFooterComponent={hasMore ? <View style={styles.more}><Button c={c} disabled={loading}
         label={t('Load more')} onPress={() => void load(rows.length,true)}/></View> : null}/>
+    {openWork?<WorkActivityModal work={openWork} close={()=>setOpenWork(undefined)}/>:null}
   </View>;
 }
 

@@ -32,6 +32,8 @@ import {selectedWorkReaction} from '../../../lib/profileActivityStore';
 import {defaultWorkReaction,type WorkReaction} from '../../../shared/member/work-reactions';
 import {WorkActions} from './WorkActions';
 import {ContentDiscussion} from './ContentDiscussion';
+import {CreatorAnalytics} from './CreatorAnalytics';
+import {readDefaultWorkPrivacy} from './creator-insights';
 import {profileActivityPosts,profileWorkPosts} from './profileActivityPosts';
 import {deleteProfileWorks,discardUnpublishedWorkArtwork,saveProfileWorkArtwork} from '../../../lib/profileActivityBackend';
 import type {ProfileWork} from '../../../lib/profileActivityStore';
@@ -59,6 +61,15 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const {locale,t}=useWantissLanguage();
  const loadProfileLink=React.useMemo(()=>memberUserId?()=>prepareMemberProfileLink(memberUserId):undefined,[memberUserId]);
  const activity=useProfileActivity(memberUserId);
+ const [defaultWorkPrivacy,setDefaultWorkPrivacy]=useState<{owner:string;value:boolean}>();
+ useEffect(()=>{
+  if(!memberUserId)return;
+  const controller=new AbortController();
+  void readDefaultWorkPrivacy(controller.signal).then(value=>{
+   if(!controller.signal.aborted)setDefaultWorkPrivacy({owner:memberUserId,value});
+  }).catch(()=>{});
+  return()=>controller.abort();
+ },[memberUserId]);
  const [giftDirection,setGiftDirection]=useState<GiftDirection>('received');
  const {dark}=useMainAppearance();const {avatar,saveAvatar,wishModel}=useProfilePreview();const c=palette(dark);const insets=useSafeAreaInsets();
  const [stack,setStack]=useState<Route[]>([initialMembership?MEMBERSHIP_ROUTE:ROOT]);const [prefs,setPrefs]=useState<Privacy>(PRIVACY);const [mask,setMask]=useState(false);const [values,setValues]=useState<Partial<Record<RecordKey,string>>>({});const [posts,setPosts]=useState<Post[]>(()=>memberUserId?[]:POSTS);const [tab,setTab]=useState<Tab>('Works');const [privateOnly,setPrivateOnly]=useState(false);const [batch,setBatch]=useState(false);const [selected,setSelected]=useState<string[]>([]);const [media,setMedia]=useState<string[]>([]);const [sheet,setSheet]=useState<'manage'|'share'|'delete'|'wardrobe'|'photo'|null>(null);const [menu,setMenu]=useState<ChatQuickMenuPage|null>(null);const [reduce,setReduce]=useState(false);const nextId=useRef(0);const photoLock=useRef(false);const editLock=useRef(false);
@@ -119,7 +130,8 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
   workRequest.current=undefined;
   uploadedWorkFiles.current.clear();
   setWorkError('');
-  setWorkDraft({id:original?.id??newProfileWorkId(),input,original});
+  const preferred=defaultWorkPrivacy?.owner===memberUserId?defaultWorkPrivacy?.value:undefined;
+  setWorkDraft({id:original?.id??newProfileWorkId(),input:{...input,privateWork:input.privateWork??preferred},original});
   go({id:'compose',page:'compose'});
  };
  const pickWorkPhoto=()=>{
@@ -158,6 +170,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
    await saveProfileWorkArtwork({
     ...fields,owner:memberUserId,id:workDraft.id,requestId:id,original:workDraft.original,bytes:photo?.bytes,
    });
+   if(composition.rememberPrivacy)setDefaultWorkPrivacy({owner:memberUserId,value:composition.privateWork});
    for(const upload of uploadedWorkFiles.current)if(upload!==id)void discardUnpublishedWorkArtwork(memberUserId,upload);
    uploadedWorkFiles.current.clear();
    workRequest.current=undefined;
@@ -165,7 +178,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
    finishWork();
   }catch(error){
    const code=error&&typeof error==='object'&&'code'in error?error.code:undefined;
-   setWorkError(code==='PGRST202'?"Work saving hasn't been enabled yet.":
+   setWorkError(code==='PGRST202'?(composition.rememberPrivacy?'Saving a default needs a server update.':"Work saving hasn't been enabled yet."):
     code==='40001'?'This work changed. Reopen it before editing again.':'Could not save this Work. Try again.');
   }
   finally{workMutation.current=false;}
@@ -196,7 +209,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const render=(r:Route)=>{
  switch(r.page){
  case 'private':return <PrivatePage c={c} dark={dark} identity={identity} locale={locale} finance={finance} earnedAchievements={earnedAchievements} achievementGoal={achievements.progress?.target} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu} liveAccount={!!memberUserId} owner={memberUserId} account={account} retryAccount={retry} onPhotoPress={openPhoto}/>;
- case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={profilePosts} activity={memberUserId?{feedback:activityFeedback,translate:t,owner:memberUserId,active:r===current,account,locale}:undefined} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} create={createWork}/>;
+ case 'social':return <SocialPage c={c} dark={dark} reduce={reduce} identity={identity} privacy={prefs} posts={profilePosts} activity={memberUserId?{feedback:activityFeedback,translate:t,owner:memberUserId,active:r===current,account,locale}:undefined} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} create={createWork}/>;
  case 'privacy':return memberUserId ? <ProfilePrivacyScreen onBack={back}/> : <PrivacyPage c={c} prefs={prefs} setPrefs={setPrefs} back={back} more={()=>go({id:'more-privacy',page:'utility',title:'More privacy settings'})}/>;
  case 'media':
   if(memberUserId)return <ProfileWorkMedia c={c} t={t} back={back} pick={pickWorkPhoto} error={workError}
@@ -279,10 +292,12 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
   <Header title={t('Creator center')} c={c} back={back}/>
   <Row c={c} label={t('Create a work')} onPress={createWork}/>
   <Row c={c} label={t('My works')} value={String(filterPosts(profilePosts,'Works').length)} onPress={()=>{setTab('Works');back();}}/>
-  {memberUserId?<><Row c={c} label={t('Gift activity')} onPress={()=>go({id:'wish-recognition',page:'utility',title:'Gift activity'})}/>
+  {memberUserId?<><Row c={c} label={t('Analytics')} onPress={()=>go({id:'creator-analytics',page:'utility'})}/>
+   <Row c={c} label={t('Gift activity')} onPress={()=>go({id:'wish-recognition',page:'utility',title:'Gift activity'})}/>
    <Row c={c} label={t('Wishlist')} onPress={()=>go({id:'goodies-wishlist',page:'utility',title:'Wishlist'})}/></>:null}
  </View>;
  default:
+ if(r.id==='creator-analytics'&&memberUserId)return <CreatorAnalytics c={c} back={back}/>;
  if(r.id===achievementRoute)return <MemberAchievementsScreen c={c} earned={earnedAchievements} target={achievements.progress?.target}
   catalog={memberUserId?achievements.progress?.catalog:[]} unavailable={achievements.unavailable} back={back} retry={achievements.retry}/>;
  if(memberUserId&&isJourneyFinanceMetric(r.id))return <MemberJourneyFinanceScreen c={c} locale={locale}
@@ -330,6 +345,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  sheet==='manage'?<View style={s.overlay} accessibilityViewIsModal>
   <Pressable style={StyleSheet.absoluteFill} onPress={()=>setSheet(null)} accessibilityLabel={t('Dismiss sheet')}/>
   <View style={[s.sheet,{backgroundColor:c.surface,paddingBottom:insets.bottom+14}]}>
+   {memberUserId?<Row c={c} label={t('Analytics')} onPress={()=>{setSheet(null);go({id:'creator-analytics',page:'utility'});}}/>:null}
    <Row c={c} label={t(privateOnly?'Show all works':'View private works only')} onPress={()=>{
     setTab('Works');setSelected([]);setPrivateOnly(!privateOnly);setSheet(null);
    }}/>

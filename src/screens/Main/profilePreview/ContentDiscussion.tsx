@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
@@ -9,7 +9,7 @@ import { useMainAppearance } from '../../../shared/appearance/useAppearance';
 import { Avatar, Header, palette, type Palette } from './profilePrimitives';
 import type { ConnectionPerson } from './connections';
 import {
-  deleteContentComment, discussionProfile, postContentComment, readContentComments, type ContentComment,
+  deleteContentComment, discussionProfile, likeWorkComment, postContentComment, readContentComments, type ContentComment,
   type DiscussionKind,
 } from './content-discussion';
 import { newProfileWorkId } from './work-image';
@@ -97,6 +97,25 @@ export function ContentDiscussion({ kind, id, c, onOpenPerson }: {
     }
   }
 
+  async function toggleLike(comment: ContentComment) {
+    if (mutation.current || pending.current) return;
+    const version = generation.current;
+    const liked = !comment.liked;
+    mutation.current = true;
+    setBusy(true);
+    setNotice('');
+    try {
+      await likeWorkComment(id, comment.id, liked);
+      if (version === generation.current) setItems(items => items.map(item => item.id === comment.id
+        ? { ...item, liked, likes: Math.max(0,(item.likes ?? 0)+(liked ? 1 : -1)) } : item));
+    } catch {
+      if (version === generation.current) setNotice('Could not update this comment.');
+    } finally {
+      mutation.current = false;
+      if (version === generation.current) setBusy(false);
+    }
+  }
+
   function remove(comment: ContentComment) {
     if (mutation.current || pending.current) return;
     Alert.alert(t('Delete this comment?'), undefined, [
@@ -133,6 +152,13 @@ export function ContentDiscussion({ kind, id, c, onOpenPerson }: {
           <Avatar c={c} size={30} uri={comment.avatar_url} />
           <Text numberOfLines={1} style={[styles.authorName, { color: c.ink }]}>{comment.name || t('Wantiss member')}</Text>
         </Pressable>
+        {kind==='work'&&typeof comment.likes==='number'?<Pressable accessibilityRole="button"
+          accessibilityLabel={t(comment.liked?'Unlike comment':'Like comment')}
+          accessibilityState={{ selected:!!comment.liked,disabled:busy }} disabled={busy}
+          onPress={()=>void toggleLike(comment)} style={styles.icon}>
+          <MaterialCommunityIcons name={comment.liked?'heart':'heart-outline'} color={comment.liked?c.accent:c.muted} size={19}/>
+          {comment.likes>0?<Text style={{fontSize:10,color:c.muted}}>{comment.likes}</Text>:null}
+        </Pressable>:null}
         {comment.can_delete ? <Pressable disabled={busy} accessibilityRole="button"
           accessibilityLabel={t('Delete comment')} onPress={() => remove(comment)} style={styles.icon}>
           <MaterialCommunityIcons name="delete-outline" color={c.muted} size={19} />
@@ -181,7 +207,7 @@ export function MemberProfileModal({ person, close }: { person: ConnectionPerson
   </Modal>;
 }
 
-export function DiscussionModal({ kind, id, close }: { kind: DiscussionKind; id: string; close: () => void }) {
+export function DiscussionModal({ kind, id, close, preview }: { kind: DiscussionKind; id: string; close: () => void; preview?: ReactNode }) {
   const { dark } = useMainAppearance();
   const { t } = useWantissLanguage();
   const c = palette(dark);
@@ -203,6 +229,7 @@ export function DiscussionModal({ kind, id, close }: { kind: DiscussionKind; id:
         style={{ flex: 1, display: person ? 'none' : 'flex' }}>
         <Header c={c} title={t('Comments')} back={close} />
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.bodyContainer}>
+          {preview}
           <ContentDiscussion key={id} kind={kind} id={id} c={c} onOpenPerson={setPerson} />
         </ScrollView>
       </KeyboardAvoidingView>

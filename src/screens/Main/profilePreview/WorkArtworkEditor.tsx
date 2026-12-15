@@ -13,6 +13,14 @@ import { inkFamilies, WorkDrawingTools, type DrawingTool } from './WorkDrawingTo
 import { WorkInkLayers } from './WorkInkLayers';
 
 const canvas = { width: 1024, height: 1024 };
+const canvasColors = inkFamilies.map(({ label, stops }) => ({ label, color: stops[2] }));
+function canvasPixels(color: string) {
+  const data = new Uint8Array(canvas.width * canvas.height * 4);
+  const rgb = Number.parseInt(color.slice(1), 16);
+  const rgba = [rgb >> 16, (rgb >> 8) & 255, rgb & 255, 255];
+  for (let i = 0; i < data.length; i += 4) data.set(rgba, i);
+  return { ...canvas, data };
+}
 const identity = { zoom: 1, x: 0, y: 0 };
 const ratios = ['Free', '1:1', '4:5', '16:9'] as const;
 const workspaceGap = 12;
@@ -85,6 +93,8 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
 }) {
   const { bottom } = useSafeAreaInsets();
   const window = useWindowDimensions();
+  const [background, setBackground] = useState('#FFFFFF');
+  const [showBackgrounds, setShowBackgrounds] = useState(false);
   const [photo, setPhoto] = useState<Photo>();
   const [loading, setLoading] = useState(!!uri);
   const [error, setError] = useState('');
@@ -268,7 +278,7 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
     setError('');
     try {
       await new Promise<void>(resolve => setTimeout(resolve, 0));
-      apply(await exportWorkImage(paintWork(source, bounds, strokes)));
+      apply(await exportWorkImage(paintWork(photo?.pixels ?? canvasPixels(background), bounds, strokes)));
     } catch {
       setError('Could not save the artwork.');
       busy.current = false;
@@ -290,7 +300,10 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
             <Pill c={c} label={t('Crop')} selected={mode === 'crop'} onPress={() => { if (!busy.current) { setMode('crop'); setCamera(identity); } }} />
             <Pill c={c} label={t('Draw')} selected={mode === 'draw'} onPress={() => { if (!busy.current) setMode('draw'); }} />
           </> : null}
-          <View style={styles.spacer}/>
+          {!uri ? <Pressable accessibilityRole="button" accessibilityLabel={t('Canvas color')}
+            accessibilityState={{ expanded: showBackgrounds, disabled }} disabled={disabled}
+            onPress={() => setShowBackgrounds(value => !value)}
+            style={[styles.icon, { borderWidth: 1, borderColor: c.line, backgroundColor: background }]} /> : <View style={styles.spacer}/>}
           {mode === 'crop' ? <>
             <EditorIcon c={c} name="flip-horizontal" label={t('Flip photo')} disabled={disabled} press={() => void reorient('flip')}/>
             <EditorIcon c={c} name="rotate-right" label={t('Rotate photo')} disabled={disabled} press={() => void reorient('rotate')}/>
@@ -306,8 +319,14 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
               press={() => changeZoom(camera.zoom * 1.35)}/>
           </>}
         </View>
+        {!uri && showBackgrounds ? <View style={styles.canvasColors}>
+          {canvasColors.map(({ label, color }) => <Pressable key={label} accessibilityRole="button"
+            accessibilityLabel={t(label)} accessibilityState={{ selected: background === color }}
+            disabled={disabled} onPress={() => { setBackground(color); setShowBackgrounds(false); }}
+            style={[styles.icon, { backgroundColor: color, borderWidth: 2, borderColor: background === color ? c.accent : c.line }]} />)}
+        </View> : null}
         {loading ? <ActivityIndicator color={c.accent} style={{ minHeight: Math.min(170, availableHeight) }} /> :
-          !uri || photo ? <View testID="work-artboard" style={[styles.canvas, viewport]}
+          !uri || photo ? <View testID="work-artboard" style={[styles.canvas, viewport, !uri && { backgroundColor: background }]}
             onStartShouldSetResponder={() => !disabled} onMoveShouldSetResponder={() => !disabled}
             onResponderGrant={begin} onResponderMove={move} onResponderRelease={() => end(true)}
             onResponderTerminate={() => end(false)} onResponderTerminationRequest={() => false}>
@@ -366,6 +385,7 @@ const styles = StyleSheet.create({
   tools: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
   spacer: { flex: 1 },
   icon: { width: 44, height: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  canvasColors: { flexDirection: 'row', alignSelf: 'center', gap: 8 },
   canvas: { alignSelf: 'center', overflow: 'hidden', borderRadius: 3, backgroundColor: '#FFF', touchAction: 'none' } as ViewStyle,
   action: { color: '#FFF', fontWeight: '600' },
 });

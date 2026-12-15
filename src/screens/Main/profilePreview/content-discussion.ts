@@ -5,7 +5,7 @@ import type { ConnectionPerson } from './connections';
 export type DiscussionKind = 'work' | 'moment' | 'flyz_moment';
 type Author = { author_id: string; name: string | null; avatar_url: string | null };
 type CommentPreview = Author & { id: string; body: string; target: string };
-export type ContentComment = Author & { id: string; body: string; created_at: string; can_delete: boolean };
+export type ContentComment = Author & { id: string; body: string; created_at: string; can_delete: boolean; likes?: number; liked?: boolean };
 type Cursor = Pick<ContentComment, 'id' | 'created_at'>;
 type HeaderReaction = { target: string; reaction: WorkReaction; total: number };
 
@@ -65,4 +65,11 @@ export async function readCreatorHeader(works: string[], signal: AbortSignal): P
     !!item && works.includes(item.target) && isWorkReaction(item.reaction) &&
     Number.isSafeInteger(item.total) && item.total > 0);
   return { comments, reactions, likes: data.likes };
+}
+
+export async function likeWorkComment(work: string, comment: string, liked: boolean) {
+  const { data, error } = await supabase.rpc('wantiss_like_work_comment', {
+    p_work: work, p_comment: comment, p_liked: liked,
+  });
+  if (error || data !== liked) throw error ?? new Error('Comment like was not confirmed');
 }

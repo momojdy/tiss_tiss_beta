@@ -9,6 +9,9 @@ import { supabase } from '../../lib/supabase';
 import {additionalOriginColors, featureOrigin, originColors, originIndicator} from '../../shared/featurePalette/contract';
 import {usePaletteDocument} from '../../shared/featurePalette/useFeaturePalette';
 import {UnreadDot} from '../../shared/featurePalette/UnreadDot';
+import {useWantissLanguage} from '../../lib/wantissLanguage';
+import {WorkActivityModal} from './profilePreview/CreatorAnalytics';
+import {creatorNoticeLabel,isCreatorNotice,notifyWorkNoticeRead,watchWorkNoticeRead,workNoticeId} from './profilePreview/creator-insights';
 
 type NotificationRow = {
   id: string; title: string | null; body: string | null; read: boolean | null;
@@ -36,6 +39,8 @@ const destinationFor = (n: NotificationRow): string | null => {
 };
 export default function NotificationsScreen({ onBack, onNavigate, embedded = false }: { onBack: () => void; onNavigate: (screen: string, conversationId?: string) => void; embedded?: boolean }) {
   const {styles:s,colors,dark}=useMessageTheme();
+  const {t,locale}=useWantissLanguage();
+  const [openWork,setOpenWork]=useState<string>();
   const MAGENTA=colors.accent;
   const palette = usePaletteDocument(), mode = dark ? 'dark' : 'light';
   const featureColor = (value: string | null, field: 'notificationIndicator' | 'unreadNotificationDot') => {
@@ -77,7 +82,8 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
         .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + data.user.id }, () => { void load(); })
         .subscribe();
     })();
-    return () => { alive = false; if (channel) void supabase.removeChannel(channel); };
+    const stopReadSync=watchWorkNoticeRead(()=>void load());
+    return () => { alive = false; stopReadSync(); if (channel) void supabase.removeChannel(channel); };
   }, [load]);
   const unread = useMemo(() => items.filter(n => !n.read).length, [items]);
   const markRead = async (n: NotificationRow) => {
@@ -85,6 +91,12 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
       const { error: updateError } = await supabase.from('notifications').update({ read: true, updated_at: new Date().toISOString() }).eq('id', n.id);
       if (updateError) { setError(updateError.message); return; }
       setItems(prev => prev.map(item => item.id === n.id ? { ...item, read: true } : item));
+    }
+    if (isCreatorNotice(n.notification_type)) {
+      if (!n.read) notifyWorkNoticeRead();
+      const id=workNoticeId(n.metadata?.work_id);
+      if(id)setOpenWork(id);
+      return;
     }
     if ((n.notification_type === 'friend_accepted' || n.notification_type === 'friend_request') && typeof n.metadata?.sender_id === 'string') { onNavigate('messages/profile', n.metadata.sender_id); return; }
     const target = destinationFor(n);
@@ -95,7 +107,10 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
     if (!auth.user || unread === 0) return;
     const { error: updateError } = await supabase.from('notifications').update({ read: true, updated_at: new Date().toISOString() }).eq('user_id', auth.user.id).eq('read', false).or(MAIN_NOTIFICATION_FILTER);
     if (updateError) setError(updateError.message);
-    else setItems(prev => prev.map(n => ({ ...n, read: true })));
+    else {
+      setItems(prev => prev.map(n => ({ ...n, read: true })));
+      notifyWorkNoticeRead();
+    }
   };
   return <View style={s.root}>
     {!embedded && <View style={s.header}>
@@ -108,15 +123,21 @@ export default function NotificationsScreen({ onBack, onNavigate, embedded = fal
       error ? <View style={s.center}><MaterialCommunityIcons name="alert-circle-outline" size={32} color={MAGENTA}/><Text style={s.emptyText}>{error}</Text><Pressable onPress={() => { setLoading(true); void load(); }} style={s.retry}><Text style={s.retryText}>Try again</Text></Pressable></View> :
       <ScrollView contentContainerStyle={s.list}>
         {items.length === 0 ? <View style={s.center}><View style={s.emptyIcon}><MessageHeaderIcon name="bell" size={30} color={MAGENTA}/></View><Text style={s.emptyTitle}>Nothing new yet</Text><Text style={s.emptyText}>Updates from your Wantiss features will appear here.</Text></View> :
-          items.map(n => <Pressable key={n.id} onPress={() => void markRead(n)} style={[s.card, !n.read && s.unreadCard]}>
-            <View style={[s.featureIcon, { backgroundColor: featureColor(n.feature_name, 'notificationIndicator') + '1B' }]}><MessageHeaderIcon name="bell" size={21} color={featureColor(n.feature_name, 'notificationIndicator')}/></View>
-            <View style={{ flex: 1 }}><View style={s.cardTitleRow}><Text style={s.cardTitle}>{n.title || 'Wantiss update'}</Text>{!n.read && <UnreadDot style={s.unreadDot} color={featureColor(n.feature_name, 'unreadNotificationDot')} label="Unread"/>}</View>
+          items.map(n => {
+            const kind=n.notification_type;
+            const creator=isCreatorNotice(kind);
+            const indicator=creator?MAGENTA:featureColor(n.feature_name,'notificationIndicator');
+            const dot=creator?MAGENTA:featureColor(n.feature_name,'unreadNotificationDot');
+            return <Pressable key={n.id} onPress={() => void markRead(n)} style={[s.card, !n.read && s.unreadCard]}>
+            <View style={[s.featureIcon, { backgroundColor: indicator + '1B' }]}><MessageHeaderIcon name="bell" size={21} color={indicator}/></View>
+            <View style={{ flex: 1 }}><View style={s.cardTitleRow}><Text style={s.cardTitle}>{creator?creatorNoticeLabel(kind,t,n.metadata?.count,locale):n.title || 'Wantiss update'}</Text>{!n.read && <UnreadDot style={s.unreadDot} color={dot} label="Unread"/>}</View>
               {!!n.body && <Text style={s.body}>{n.body}</Text>}
               <Text style={s.meta}>{(n.feature_name || 'Wantiss').replace(/^./, c => c.toUpperCase())} · {new Date(n.created_at).toLocaleString()}</Text>
               
             </View>
-          </Pressable>)}
+          </Pressable>;})}
       </ScrollView>}
+    {openWork?<WorkActivityModal work={openWork} close={()=>setOpenWork(undefined)}/>:null}
   </View>;
 }
 const lightMessagingPalette={ink:INK,muted:MUTED,accent:MAGENTA,pink:PINK,surface:'#FFFFFF',background:'#FFFFFF',line:'#EDE5E9'};

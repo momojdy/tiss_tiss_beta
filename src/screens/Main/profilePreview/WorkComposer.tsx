@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { CreatorSignature, workSignatureOpacity } from '../../../shared/member/CreatorSignature';
@@ -11,12 +11,15 @@ import { Header, Pill, s, type Palette } from './profilePrimitives';
 
 export async function chooseProfileWorkPhoto() {
   const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
-  return picked.canceled ? undefined : picked.assets[0]?.uri;
+  const asset = picked.canceled ? undefined : picked.assets[0];
+  if (asset?.type === 'video' || asset?.mimeType?.startsWith('video/')) throw new Error('Unable to choose a photo.');
+  return asset?.uri;
 }
 
 export type WorkComposition = {
   caption: string;
   privateWork: boolean;
+  rememberPrivacy: boolean;
   signed: boolean;
   ink: string | null;
   choice: SignatureChoice;
@@ -53,6 +56,9 @@ export function WorkComposer({ c, t, input, signature, back, save, message, edit
   editorBack?: RefObject<(() => boolean) | null>;
 }) {
   const { bottom } = useSafeAreaInsets();
+  const scroll = useRef<ScrollView>(null);
+  const captionTop = useRef(0);
+  const [rememberPrivacy, setRememberPrivacy] = useState(false);
   const [caption, setCaption] = useState(input.caption ?? '');
   const [privateWork, setPrivateWork] = useState(input.privateWork ?? true);
   const [signed, setSigned] = useState(!!input.signed);
@@ -114,7 +120,7 @@ export function WorkComposer({ c, t, input, signature, back, save, message, edit
       const sampleUri = signed && choice === 'auto' && !automaticInk ? image : undefined;
       const sampled = sampleUri ? signatureColor((await loadWorkImage(sampleUri)).pixels) : undefined;
       const confirmedInk = workSignatureInk(choice, artwork?.automaticInk ?? sampled ?? automaticInk, '#221926');
-      await save({ caption: caption.trim(), privateWork, signed, choice, ink: signed ? confirmedInk : null, photo: artwork });
+      await save({ caption: caption.trim(), privateWork, rememberPrivacy, signed, choice, ink: signed ? confirmedInk : null, photo: artwork });
     } catch {
       setError('Could not save this Work. Try again.');
     } finally {
@@ -129,7 +135,8 @@ export function WorkComposer({ c, t, input, signature, back, save, message, edit
   const disabled = saving || (!image && !input.hasPhoto && !caption.trim());
   return <View style={{ flex: 1, backgroundColor: c.bg }}>
     <Header title={t(input.editing ? 'Edit work' : 'Unleash creativity')} c={c} back={() => { if (!busy.current) back(); }} />
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingBottom: bottom + 18 }]}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+    <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingBottom: bottom + 18 }]}>
       {image ? <View style={[styles.preview, { backgroundColor: c.surface }]}>
         <Image source={{ uri: image }} resizeMode="contain" style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} />
         {signed ? <CreatorSignature path={signature} color={ink} opacity={workSignatureOpacity} /> : null}
@@ -140,6 +147,8 @@ export function WorkComposer({ c, t, input, signature, back, save, message, edit
         { title: 'Blank canvas', icon: 'draw', onPress: () => { if (!busy.current) setEditor({}); } },
       ]}/>
       <TextInput accessibilityLabel={t('Caption (optional with artwork)')} multiline value={caption}
+        onLayout={event => { captionTop.current = event.nativeEvent.layout.y; }}
+        onFocus={() => scroll.current?.scrollTo({ y: Math.max(0, captionTop.current - 14), animated: true })}
         onChangeText={setCaption} maxLength={1000} editable={!saving}
         placeholder={t('Caption (optional with artwork)')} placeholderTextColor={c.muted}
         style={[s.input, styles.caption, { backgroundColor: c.surface, color: c.ink, borderColor: c.line }]} />
@@ -147,6 +156,14 @@ export function WorkComposer({ c, t, input, signature, back, save, message, edit
         <Text style={[styles.label, { color: c.ink }]}>{t('Private work')}</Text>
         <Switch accessibilityLabel={t('Private work')} value={privateWork} onValueChange={setPrivateWork} disabled={saving} />
       </View>
+      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: rememberPrivacy, disabled: saving }}
+        disabled={saving} onPress={() => setRememberPrivacy(value => !value)}
+        style={styles.remember}>
+        <View style={[styles.checkbox, { borderColor: rememberPrivacy ? c.accent : c.line, backgroundColor: rememberPrivacy ? c.accent : c.surface }]}>
+          {rememberPrivacy ? <Text style={styles.checkmark}>✓</Text> : null}
+        </View>
+        <Text style={{ flex: 1, color: c.muted, fontSize: 12 }}>{t('Apply settings to future works')}</Text>
+      </Pressable>
       {signature ? <>
         <View style={styles.setting}>
           <Text style={[styles.label, { color: c.ink }]}>{t('Add creator signature')}</Text>
@@ -167,6 +184,7 @@ export function WorkComposer({ c, t, input, signature, back, save, message, edit
         {saving ? <ActivityIndicator color="#FFF" /> : <Text style={styles.save}>{t('Save work')}</Text>}
       </Pressable>
     </ScrollView>
+    </KeyboardAvoidingView>
   </View>;
 }
 
@@ -177,5 +195,8 @@ const styles = StyleSheet.create({
   caption: { minHeight: 88, textAlignVertical: 'top' },
   setting: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   label: { flex: 1 },
+  remember: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: -8 },
+  checkbox: { width: 18, height: 18, borderWidth: 1, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
+  checkmark: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
   save: { color: '#FFF', fontWeight: '600' },
 });

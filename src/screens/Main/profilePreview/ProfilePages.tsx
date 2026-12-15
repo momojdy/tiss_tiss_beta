@@ -15,6 +15,7 @@ import {BodyFigure,useProfilePreview} from './ProfilePreviewContext';
 import {formatJourneyMoney,journeyCurrencyTotals,memberDaysRoute,readMemberTenure,type JourneyFinanceState} from './memberJourney';
 import {achievementRoute,achievementTarget} from './useMemberAchievements';
 import {readWishRecognition,type WishRecognitionCounts} from './wishRecognition';
+import {readPublishedWorkImage} from '../../../lib/profileActivityBackend';
 import {discussionProfile,readCreatorHeader,type CreatorHeaderData} from './content-discussion';
 import {workReactionOptions} from '../../../shared/member/work-reactions';
 type Common={c:Palette;dark:boolean;identity:Identity;go:(r:Route)=>void;back:()=>void};
@@ -119,24 +120,37 @@ export function PrivatePage({c,dark,identity,locale,finance,earnedAchievements,a
 function headerPhotos(posts:Post[]) {
  return filterPosts(posts,'Works').flatMap(post=>{
   const image=profilePostImage(post);
-  return !post.private&&image?[{post,image}]:[];
+  return (post.work?.own||!post.private)&&(image||post.work?.mediaPath)?[{post,image}]:[];
  }).slice(0,2);
 }
 
-function WorkHighlights({c,highlights,header,go,t}:{c:Palette;highlights:ReturnType<typeof headerPhotos>;header?:CreatorHeaderData;
- go:(route:Route)=>void;t:(source:string)=>string}) {
+function WorkHighlights({c,highlights,header,go,t,animate}:{c:Palette;highlights:ReturnType<typeof headerPhotos>;header?:CreatorHeaderData;
+ go:(route:Route)=>void;t:(source:string)=>string;animate:boolean}) {
+ const phase=useRef(new Animated.Value(0)).current;
+ useEffect(()=>{
+  phase.setValue(0);
+  if(!animate)return;
+  const sweep=(toValue:number)=>Animated.timing(phase,{toValue,duration:4200,easing:Easing.inOut(Easing.sin),isInteraction:false,useNativeDriver:true});
+  const loop=Animated.loop(Animated.sequence([sweep(1),sweep(0)]));
+  loop.start();
+  return()=>loop.stop();
+ },[animate,phase]);
  if(!highlights.length)return <View style={{height:65}}/>;
  return <View testID="profile-crisp-highlights" style={workHighlightStyles.row}>
   {highlights.map(({post,image},index)=>{
    const target=post.work?.id;
    const comments=header?.comments.filter(comment=>comment.target===target)??[];
    const emojis=header?.reactions.filter(item=>item.target===target).slice(0,3)??[];
-   return <View key={post.id} style={[workHighlightStyles.tile,{backgroundColor:c.surface,borderColor:c.line},highlights.length>1&&{
-     transform:[{rotate:index===0?'-3deg':'4deg'}],
+   return <Animated.View key={post.id} style={[workHighlightStyles.tile,{backgroundColor:c.surface,borderColor:c.line},{
+     transform:[
+      {translateX:phase.interpolate({inputRange:[0,1],outputRange:[0,index===0?-6:6]})},
+      {translateY:phase.interpolate({inputRange:[0,1],outputRange:[0,index===0?-3:4]})},
+      {rotate:phase.interpolate({inputRange:[0,1],outputRange:index===0?['-3deg','1deg']:['4deg','1deg']})},
+     ],
     }]}>
     <Pressable accessibilityRole="button" accessibilityLabel={post.title||t('Work')}
      onPress={()=>go({id:post.id,page:'detail',post:post.id,title:post.title})}>
-     <Image source={image} resizeMode="cover" style={workHighlightStyles.photo}/>
+     <HighlightPhoto image={image} path={post.work?.mediaPath} c={c}/>
      {post.title?<Text numberOfLines={2} style={[workHighlightStyles.caption,{color:c.ink}]}>{post.title}</Text>:null}
     </Pressable>
     {comments.length||emojis.length?<View pointerEvents="box-none" style={workHighlightStyles.overlays}>
@@ -149,9 +163,25 @@ function WorkHighlights({c,highlights,header,go,t}:{c:Palette;highlights:ReturnT
       <Text numberOfLines={1} style={workHighlightStyles.snippet}>{comment.body}</Text>
      </Pressable>)}
     </View>:null}
-   </View>;
+   </Animated.View>;
   })}
  </View>;
+}
+
+function HighlightPhoto({image,path,c}:{image?:ImageSourcePropType;path?:string|null;c:Palette}) {
+ const [photo,setPhoto]=useState<{path:string;uri:string}>();
+ const [failed,setFailed]=useState<ImageSourcePropType>();
+ useEffect(()=>{
+  if(!path||(image&&failed!==image))return;
+  let active=true;
+  void readPublishedWorkImage(path).then(uri=>{if(active&&uri)setPhoto({path,uri});}).catch(()=>{});
+  return()=>{active=false;};
+ },[image,path,failed]);
+ const source=photo&&photo.path===path?{uri:photo.uri}:failed!==image?image:undefined;
+ return source?<Image source={source} onError={()=>setFailed(image)} resizeMode="cover" style={workHighlightStyles.photo}/>
+  :<View style={[workHighlightStyles.photo,{backgroundColor:c.raised,alignItems:'center',justifyContent:'center'}]}>
+    <Glyph name="image" color={c.muted} size={22}/>
+   </View>;
 }
 
 const workHighlightStyles=StyleSheet.create({
@@ -165,7 +195,7 @@ const workHighlightStyles=StyleSheet.create({
  emoji:{fontSize:13,lineHeight:18},
 });
 
-export function SocialPage({c,dark,identity,privacy,posts,tab,setTab,privateOnly,setPrivateOnly,selected,setSelected,batch,setBatch,go,back,manage,share,create,demo,activity}:Common&{privacy:Privacy;posts:Post[];tab:Tab;setTab:(t:Tab)=>void;privateOnly:boolean;setPrivateOnly:(v:boolean)=>void;selected:string[];setSelected:(v:string[])=>void;batch:boolean;setBatch:(v:boolean)=>void;manage:()=>void;share:()=>void;create?:()=>void;activity?:{feedback:React.ReactNode;translate:(source:string)=>string;owner:string;active:boolean;account?:MemberAccount;locale:string};demo?:{
+export function SocialPage({c,dark,reduce=false,identity,privacy,posts,tab,setTab,privateOnly,setPrivateOnly,selected,setSelected,batch,setBatch,go,back,manage,share,create,demo,activity}:Common&{reduce?:boolean;privacy:Privacy;posts:Post[];tab:Tab;setTab:(t:Tab)=>void;privateOnly:boolean;setPrivateOnly:(v:boolean)=>void;selected:string[];setSelected:(v:string[])=>void;batch:boolean;setBatch:(v:boolean)=>void;manage:()=>void;share:()=>void;create?:()=>void;activity?:{feedback:React.ReactNode;translate:(source:string)=>string;owner:string;active:boolean;account?:MemberAccount;locale:string};demo?:{
  avatar:ImageSourcePropType;
  stats:string;
  recognition:{granted:number;received:number};
@@ -205,7 +235,7 @@ export function SocialPage({c,dark,identity,privacy,posts,tab,setTab,privateOnly
  const account=activity?.account;
  return <View style={{flex:1,backgroundColor:c.surface}}>
  <ScrollView showsVerticalScrollIndicator={false} stickyHeaderIndices={[1]} contentContainerStyle={{paddingBottom:insets.bottom+76}}>
- <View><LinearGradient colors={dark?[MAIN_DARK.raised,MAIN_DARK.pink,c.surface]:['#D3C8D5','#EAE4EA','#FFFFFF']} style={{paddingTop:insets.top+43}}>{privacy.highlights&&!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} highlights={highlights} header={creatorHeader} go={go} t={t}/>:<View style={{height:65}}/>}</LinearGradient>
+ <View><LinearGradient colors={dark?[MAIN_DARK.raised,MAIN_DARK.pink,c.surface]:['#D3C8D5','#EAE4EA','#FFFFFF']} style={{paddingTop:insets.top+43}}>{privacy.highlights&&!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} highlights={highlights} header={creatorHeader} go={go} t={t} animate={!reduce&&(active??true)}/>:<View style={{height:65}}/>}</LinearGradient>
  <View style={{paddingHorizontal:14,paddingTop:12,paddingBottom:13,flexDirection:'row',gap:10,alignItems:'center'}}>
  {demo?<Image source={demo.avatar} style={{width:49,height:49,borderRadius:25}}/>:<Avatar c={c} size={49} uri={account?.avatarUrl}/>}
  <View style={{flex:1}}>
@@ -215,7 +245,6 @@ export function SocialPage({c,dark,identity,privacy,posts,tab,setTab,privateOnly
       onPress={()=>go({id:'connections',page:'connections',connection})} hitSlop={6}>
       <Text style={{fontSize:11,color:c.muted}}>{count(account?.[connection])} {t(label)}</Text>
      </Pressable>)}
-     <Text style={{fontSize:11,color:c.muted}}>{t('Likes received: {count}').replace('{count}',count(creatorHeader?.likes))}</Text>
     </>:<Text style={{fontSize:11,color:c.muted}}>{demo?.stats??'0 followers · 18 following · 0 likes'}</Text>}
    {gifts?<WishRecognitionIcons granted={gifts.granted??0} received={gifts.received??0}
      showGranted={gifts.granted!=null} showReceived={gifts.received!=null} compact
@@ -226,7 +255,7 @@ export function SocialPage({c,dark,identity,privacy,posts,tab,setTab,privateOnly
  <View style={{backgroundColor:c.surface}}><View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:6,borderBottomColor:c.line,borderBottomWidth:StyleSheet.hairlineWidth}}>{TABS.map(t=><Pressable key={t} testID={'profile-tab-'+t} accessibilityRole="tab" accessibilityState={{selected:tab===t}} onPress={()=>switchTab(t)} style={{paddingVertical:11,paddingHorizontal:8,alignItems:'center'}}><Text style={{fontSize:13,color:tab===t?c.ink:c.muted,fontWeight:tab===t?'600':'400'}}>{t}</Text><View style={{height:2,width:18,backgroundColor:tab===t?c.accent:'transparent',marginTop:5,borderRadius:2}}/></Pressable>)}<View style={{flex:1}}/>{tab==='Works'?<IconButton name="list" label="Manage works" c={c} onPress={manage} size={18}/>:null}</View>
  {tab==='Collections'&&!activity?<View style={{flexDirection:'row',gap:8,padding:9}}>{['Content','Albums'].map(t=><Pill key={t} c={c} label={t} selected={collection===t} onPress={()=>setCollection(t)}/>)}</View>:null}
  {tab==='Works'&&(privateOnly||batch)?<View style={{flexDirection:'row',gap:8,padding:8}}>{privateOnly?<Pill c={c} label="Private works ×" onPress={()=>{setPrivateOnly(false);setSelected([]);}}/>:null}{batch?<Pill c={c} label={'Selected '+selected.length+' · Done'} onPress={()=>{setBatch(false);setSelected([]);}}/>:null}</View>:null}</View>
- <View {...swipe.panHandlers} style={{minHeight:255}}>{activityFeedback??(albums&&demo?demo.album:items.length?<View style={{flexDirection:'row',flexWrap:'wrap',paddingHorizontal:3,gap:5}}>{items.map(p=><Pressable key={p.id} onPress={()=>batch?setSelected(toggleSelection(selected,p.id)):go({id:p.id,page:'detail',post:p.id,title:p.title})} style={{width:(contentWidth-11)/2}}><View style={{aspectRatio:3/4,backgroundColor:c.raised,borderRadius:5,overflow:'hidden'}}>{profilePostImage(p)?<Image source={profilePostImage(p)} style={{width:'100%',height:'100%'}}/>:<Text numberOfLines={8} style={{color:c.ink,padding:12,paddingTop:28}}>{p.title}</Text>}<CreatorSignature path={p.signature} color={!profilePostImage(p)&&p.signatureChoice==='auto'?c.ink:p.signatureColor??(profilePostImage(p)?undefined:c.ink)} opacity={workSignatureOpacity}/>{!p.activity?<View style={{position:'absolute',left:5,top:5,backgroundColor:'#0007',padding:3,borderRadius:4}}><Glyph name={p.private?'lock':'play'} color="#FFF" size={14}/></View>:null}{batch?<View style={[s.selection,{backgroundColor:selected.includes(p.id)?ACCENT:'#0004'}]}>{selected.includes(p.id)?<Glyph name="check" color="#FFF" size={13}/>:null}</View>:null}</View>{p.title?<Text numberOfLines={2} style={{color:c.ink,fontSize:12,padding:5}}>{p.title}</Text>:null}<View style={[s.inline,{paddingHorizontal:5,paddingBottom:8}]}><Text style={{color:c.muted,fontSize:10,flex:1}}>{p.byline??(demo&&tab==='Works'?(p.private||privacy.works==='Only me'?'Only you':privacy.works==='Followers'?'Followers':'Shared with visitors'):'Creator')}</Text><Glyph name={tab==='Reactions'?'sparkle':'heart'} color={c.accent} size={13}/></View></Pressable>)}</View>:<Empty c={c} text={privateOnly?'No private works yet':'Nothing here yet'}/>)}</View>
+ <View {...swipe.panHandlers} style={{minHeight:255}}>{activityFeedback??(albums&&demo?demo.album:items.length?<View style={{flexDirection:'row',flexWrap:'wrap',paddingHorizontal:3,gap:5}}>{items.map(p=><Pressable key={p.id} onPress={()=>batch?setSelected(toggleSelection(selected,p.id)):go({id:p.id,page:'detail',post:p.id,title:p.title})} style={{width:(contentWidth-11)/2}}><View style={{aspectRatio:3/4,backgroundColor:c.raised,borderRadius:5,overflow:'hidden'}}>{profilePostImage(p)?<Image source={profilePostImage(p)} style={{width:'100%',height:'100%'}}/>:<Text numberOfLines={8} style={{color:c.ink,padding:12,paddingTop:28}}>{p.title}</Text>}<CreatorSignature path={p.signature} color={!profilePostImage(p)&&p.signatureChoice==='auto'?c.ink:p.signatureColor??(profilePostImage(p)?undefined:c.ink)} opacity={workSignatureOpacity}/>{!p.activity&&p.private?<View style={{position:'absolute',left:5,top:5,backgroundColor:'#0007',padding:3,borderRadius:4}}><Glyph name="lock" color="#FFF" size={14}/></View>:null}{batch?<View style={[s.selection,{backgroundColor:selected.includes(p.id)?ACCENT:'#0004'}]}>{selected.includes(p.id)?<Glyph name="check" color="#FFF" size={13}/>:null}</View>:null}</View>{p.title?<Text numberOfLines={2} style={{color:c.ink,fontSize:12,padding:5}}>{p.title}</Text>:null}<View style={[s.inline,{paddingHorizontal:5,paddingBottom:8}]}><Text style={{color:c.muted,fontSize:10,flex:1}}>{p.byline??(demo&&tab==='Works'?(p.private||privacy.works==='Only me'?'Only you':privacy.works==='Followers'?'Followers':'Shared with visitors'):'Creator')}</Text><Glyph name={tab==='Reactions'?'sparkle':'heart'} color={c.accent} size={13}/></View></Pressable>)}</View>:<Empty c={c} text={privateOnly?'No private works yet':'Nothing here yet'}/>)}</View>
  </ScrollView>
  <View style={[s.fixedHeader,{paddingTop:insets.top+5,backgroundColor:dark?MAIN_DARK.raised:'#E7DFE7'}]}><IconButton name="back" label="Back" onPress={back} c={c}/><View style={{flex:1}}/><Pill c={c} label="Creator center" onPress={()=>go({id:'creator',page:'creator',title:'Creator center'})}/><IconButton name="edit" label="Edit profile" c={c} onPress={()=>go({id:'edit',page:'edit'})}/><IconButton name="settings" label="Privacy settings" c={c} onPress={()=>go({id:'privacy',page:'privacy'})}/><IconButton name="share" label={activity?.translate('Share profile')??'Share profile'} c={c} onPress={share}/></View>
  <Pressable testID="profile-create" accessibilityRole="button" accessibilityLabel={activity?.translate('Create a work')??'Create a work'} onPress={create??(()=>go({id:'media',page:'media'}))} style={{position:'absolute',right:13,bottom:insets.bottom+18,width:48,height:48,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:ACCENT,elevation:3}}><Glyph name="plus" color="#FFF" size={26}/></Pressable></View>;

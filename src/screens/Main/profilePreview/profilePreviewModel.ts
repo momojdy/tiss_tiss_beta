@@ -10,7 +10,7 @@ export type Post={
  id:string;photo?:number;image?:ImageSourcePropType;title:string;byline?:string;details?:string;
  private:boolean;liked:boolean;saved:boolean;reacted:boolean;signature?:string; signatureColor?:string; signatureChoice?:import('../../../shared/member/work-artwork').SignatureChoice;
  activity?:{kind:ProfileActivityKind;id:string};
- work?:{id:string;own:boolean};
+ work?:{id:string;own:boolean; mediaPath?:string|null};
 };
 export const POSTS:Post[]=[
  {id:'sample-1',photo:2,title:'Little things for a happier home',private:false,liked:true,saved:false,reacted:true},

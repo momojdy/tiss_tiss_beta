@@ -1,0 +1,512 @@
+{
+  "src/screens/Main/profilePreview/WorkComposer.tsx": {
+    "before": "5b8061a9c34844cdc5b2e52d522273be61254a9a",
+    "after": "3a47e63c59ef9119356480f6242fc5295c290578",
+    "reverseEdits": [
+      [
+        69,
+        155,
+        "import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';\n"
+      ],
+      [
+        944,
+        203,
+        "  return picked.canceled ? undefined : picked.assets[0]?.uri;\n"
+      ],
+      [
+        1225,
+        28,
+        ""
+      ],
+      [
+        2108,
+        140,
+        ""
+      ],
+      [
+        4826,
+        144,
+        "      await save({ caption: caption.trim(), privateWork, signed, choice, ink: signed ? confirmedInk : null, photo: artwork });\n"
+      ],
+      [
+        5556,
+        243,
+        "    <ScrollView keyboardShouldPersistTaps=\"handled\" contentContainerStyle={[styles.content, { paddingBottom: bottom + 18 }]}>\n"
+      ],
+      [
+        6649,
+        191,
+        ""
+      ],
+      [
+        7371,
+        600,
+        ""
+      ],
+      [
+        9286,
+        28,
+        ""
+      ],
+      [
+        9682,
+        286,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/WorkArtworkEditor.tsx": {
+    "before": "fb5504586c32341a783bacd6377144a13709fb74",
+    "after": "a45b27327b319fc7a8caa75373132eaf3cde17a6",
+    "reverseEdits": [
+      [
+        1031,
+        401,
+        ""
+      ],
+      [
+        4985,
+        124,
+        ""
+      ],
+      [
+        12973,
+        107,
+        "      apply(await exportWorkImage(paintWork(source, bounds, strokes)));\n"
+      ],
+      [
+        14387,
+        392,
+        "          <View style={styles.spacer}/>\n"
+      ],
+      [
+        16057,
+        531,
+        ""
+      ],
+      [
+        16702,
+        130,
+        "          !uri || photo ? <View testID=\"work-artboard\" style={[styles.canvas, viewport]}\n"
+      ],
+      [
+        20532,
+        71,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/profilePreviewModel.ts": {
+    "before": "969aed5c246dfa72717fd08f6a768aad78fedd1b",
+    "after": "4bf990a0f1abf9492a0a17b598d8fbccaf443046",
+    "reverseEdits": [
+      [
+        829,
+        56,
+        " work?:{id:string;own:boolean};\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/profileActivityPosts.ts": {
+    "before": "1071bf8dc0835eb6dcfe744d142ca06d0fd56736",
+    "after": "f0df954f1d7ca760b9aa0164758328bf86f4338a",
+    "reverseEdits": [
+      [
+        2898,
+        86,
+        "      work: { id: work.id, own: work.user_id === owner },\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/ProfilePages.tsx": {
+    "before": "693319fdd1ced3e829c2f3fcfda5e83860bd54ff",
+    "after": "24adc65067da1f1e14f36fca5896f031599066ba",
+    "reverseEdits": [
+      [
+        1506,
+        76,
+        ""
+      ],
+      [
+        17542,
+        91,
+        "  return !post.private&&image?[{post,image}]:[];\n"
+      ],
+      [
+        17652,
+        605,
+        "function WorkHighlights({c,highlights,header,go,t}:{c:Palette;highlights:ReturnType<typeof headerPhotos>;header?:CreatorHeaderData;\n go:(route:Route)=>void;t:(source:string)=>string}) {\n"
+      ],
+      [
+        18636,
+        433,
+        "   return <View key={post.id} style={[workHighlightStyles.tile,{backgroundColor:c.surface,borderColor:c.line},highlights.length>1&&{\n     transform:[{rotate:index===0?'-3deg':'4deg'}],\n"
+      ],
+      [
+        19244,
+        71,
+        "     <Image source={image} resizeMode=\"cover\" style={workHighlightStyles.photo}/>\n"
+      ],
+      [
+        20288,
+        21,
+        "   </View>;\n"
+      ],
+      [
+        20328,
+        850,
+        ""
+      ],
+      [
+        21858,
+        605,
+        "export function SocialPage({c,dark,identity,privacy,posts,tab,setTab,privateOnly,setPrivateOnly,selected,setSelected,batch,setBatch,go,back,manage,share,create,demo,activity}:Common&{privacy:Privacy;posts:Post[];tab:Tab;setTab:(t:Tab)=>void;privateOnly:boolean;setPrivateOnly:(v:boolean)=>void;selected:string[];setSelected:(v:string[])=>void;batch:boolean;setBatch:(v:boolean)=>void;manage:()=>void;share:()=>void;create?:()=>void;activity?:{feedback:React.ReactNode;translate:(source:string)=>string;owner:string;active:boolean;account?:MemberAccount;locale:string};demo?:{\n"
+      ],
+      [
+        24965,
+        373,
+        " <View><LinearGradient colors={dark?[MAIN_DARK.raised,MAIN_DARK.pink,c.surface]:['#D3C8D5','#EAE4EA','#FFFFFF']} style={{paddingTop:insets.top+43}}>{privacy.highlights&&!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} highlights={highlights} header={creatorHeader} go={go} t={t}/>:<View style={{height:65}}/>}</LinearGradient>\n"
+      ],
+      [
+        26161,
+        0,
+        "     <Text style={{fontSize:11,color:c.muted}}>{t('Likes received: {count}').replace('{count}',count(creatorHeader?.likes))}</Text>\n"
+      ],
+      [
+        28087,
+        1770,
+        " <View {...swipe.panHandlers} style={{minHeight:255}}>{activityFeedback??(albums&&demo?demo.album:items.length?<View style={{flexDirection:'row',flexWrap:'wrap',paddingHorizontal:3,gap:5}}>{items.map(p=><Pressable key={p.id} onPress={()=>batch?setSelected(toggleSelection(selected,p.id)):go({id:p.id,page:'detail',post:p.id,title:p.title})} style={{width:(contentWidth-11)/2}}><View style={{aspectRatio:3/4,backgroundColor:c.raised,borderRadius:5,overflow:'hidden'}}>{profilePostImage(p)?<Image source={profilePostImage(p)} style={{width:'100%',height:'100%'}}/>:<Text numberOfLines={8} style={{color:c.ink,padding:12,paddingTop:28}}>{p.title}</Text>}<CreatorSignature path={p.signature} color={!profilePostImage(p)&&p.signatureChoice==='auto'?c.ink:p.signatureColor??(profilePostImage(p)?undefined:c.ink)} opacity={workSignatureOpacity}/>{!p.activity?<View style={{position:'absolute',left:5,top:5,backgroundColor:'#0007',padding:3,borderRadius:4}}><Glyph name={p.private?'lock':'play'} color=\"#FFF\" size={14}/></View>:null}{batch?<View style={[s.selection,{backgroundColor:selected.includes(p.id)?ACCENT:'#0004'}]}>{selected.includes(p.id)?<Glyph name=\"check\" color=\"#FFF\" size={13}/>:null}</View>:null}</View>{p.title?<Text numberOfLines={2} style={{color:c.ink,fontSize:12,padding:5}}>{p.title}</Text>:null}<View style={[s.inline,{paddingHorizontal:5,paddingBottom:8}]}><Text style={{color:c.muted,fontSize:10,flex:1}}>{p.byline??(demo&&tab==='Works'?(p.private||privacy.works==='Only me'?'Only you':privacy.works==='Followers'?'Followers':'Shared with visitors'):'Creator')}</Text><Glyph name={tab==='Reactions'?'sparkle':'heart'} color={c.accent} size={13}/></View></Pressable>)}</View>:<Empty c={c} text={privateOnly?'No private works yet':'Nothing here yet'}/>)}</View>\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/ContentDiscussion.tsx": {
+    "before": "5daf0721f4eaf559a7df480c7b5c49b4c4d81021",
+    "after": "f530329b7c4f72edd4ade5c8f149f8ed173c4d3c",
+    "reverseEdits": [
+      [
+        0,
+        98,
+        "import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';\n"
+      ],
+      [
+        659,
+        122,
+        "  deleteContentComment, discussionProfile, postContentComment, readContentComments, type ContentComment,\n"
+      ],
+      [
+        3741,
+        724,
+        ""
+      ],
+      [
+        6269,
+        589,
+        ""
+      ],
+      [
+        9616,
+        142,
+        "export function DiscussionModal({ kind, id, close }: { kind: DiscussionKind; id: string; close: () => void }) {\n"
+      ],
+      [
+        10811,
+        20,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/ProfileWorksGallery.tsx": {
+    "before": "91bf65bc4e374fdf8756c11954bb59db6d9ffce0",
+    "after": "7d1956841dd038fc148c62513c6bf529e7ad58df",
+    "reverseEdits": [
+      [
+        5039,
+        63,
+        "  const [discussion, setDiscussion] = useState<string>();\n"
+      ],
+      [
+        5807,
+        85,
+        "          openComments={commentsEnabled ? () => setDiscussion(item.id) : undefined} />}\n"
+      ],
+      [
+        6362,
+        197,
+        "    {discussion ? <DiscussionModal kind=\"work\" id={discussion} close={() => setDiscussion(undefined)} /> : null}\n"
+      ]
+    ]
+  },
+  "src/lib/profileActivityBackend.ts": {
+    "before": "13ba7c969eda16ff82f63ae4e4ac3b7aeff47075",
+    "after": "f66e28d6472a66e788a4af901c21069218517bf0",
+    "reverseEdits": [
+      [
+        6103,
+        151,
+        "  caption: string; privateWork: boolean; signed: boolean; ink: string | null; choice: SignatureChoice; bytes?: ArrayBuffer;\n"
+      ],
+      [
+        6259,
+        119,
+        "  const { owner, id, requestId, original, caption, privateWork, signed, ink, choice, bytes } = input;\n"
+      ],
+      [
+        6711,
+        129,
+        "  const { data, error } = await supabase.rpc('wantiss_save_work_artwork', {\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+    "before": "c3ed4224bec86be520dd838263d4015310c5e180",
+    "after": "6479c085f15a84d1234b9d73545ca9da66c16252",
+    "reverseEdits": [
+      [
+        2391,
+        112,
+        ""
+      ],
+      [
+        4427,
+        397,
+        ""
+      ],
+      [
+        10921,
+        218,
+        "  setWorkDraft({id:original?.id??newProfileWorkId(),input,original});\n"
+      ],
+      [
+        12798,
+        109,
+        ""
+      ],
+      [
+        13245,
+        146,
+        "   setWorkError(code==='PGRST202'?\"Work saving hasn't been enabled yet.\":\n"
+      ],
+      [
+        15154,
+        521,
+        " case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={profilePosts} activity={memberUserId?{feedback:activityFeedback,translate:t,owner:memberUserId,active:r===current,account,locale}:undefined} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} create={createWork}/>;\n"
+      ],
+      [
+        22170,
+        234,
+        "  {memberUserId?<><Row c={c} label={t('Gift activity')} onPress={()=>go({id:'wish-recognition',page:'utility',title:'Gift activity'})}/>\n"
+      ],
+      [
+        22545,
+        91,
+        ""
+      ],
+      [
+        28431,
+        135,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Flyz/FlyzMomentsScreen.tsx": {
+    "before": "380de1b32ce50a96c442a2a08411232d8ea246b6",
+    "after": "0c0d591a3615e19214b972689a25f9b3666a5e52",
+    "reverseEdits": [
+      [
+        3776,
+        146,
+        "   const picked=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images','videos'],allowsEditing:false,quality:0.85,videoMaxDuration:60});\n"
+      ],
+      [
+        4006,
+        312,
+        ""
+      ],
+      [
+        5226,
+        276,
+        "   const {error}=await supabase.from('flyz_moments').insert({user_id:viewerId,media_url:path,media_type:asset.type==='video'?'video':'image',caption:caption.trim(),visibility,include_creator_signature:!!signatureInk&&includeSignature});\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/connections.ts": {
+    "before": "46166eb2b2ba562e44fed078491f06c74a1c470f",
+    "after": "e9884f2374e8b2c6d15704b07d6a06ad4346659a",
+    "reverseEdits": [
+      [
+        50,
+        59,
+        ""
+      ],
+      [
+        804,
+        158,
+        "  notification_type: 'connection_follow' | 'friend_request' | 'friend_accepted';\n"
+      ],
+      [
+        1042,
+        35,
+        ""
+      ],
+      [
+        1121,
+        339,
+        "  'and(feature_name.eq.messages,notification_type.in.(friend_request,friend_accepted)),and(vendor_id.is.null,feature_name.eq.connections,notification_type.eq.connection_follow)';\n"
+      ],
+      [
+        2875,
+        380,
+        "  const {data, error} = await supabase.rpc('wantiss_connections', {\n    p_kind: kind, p_offset: offset, p_person: person ?? null,\n  });\n  if (!error) return {...data, hasMore: data.people.length === connectionPageSize};\n  if (!missingFunction(error)) throw error;\n"
+      ],
+      [
+        8698,
+        167,
+        "      actor_id, actor_name: actor_id ? names.get(actor_id) ?? null : null} as ConnectionNotice;\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/MemberConnectionsScreen.tsx": {
+    "before": "1663ee9ba9de02d4791cef6d79e9a1ab91543642",
+    "after": "12508a6711c8cfa6d611bbdd40dafee4d72eda16",
+    "reverseEdits": [
+      [
+        744,
+        179,
+        ""
+      ],
+      [
+        4702,
+        54,
+        ""
+      ],
+      [
+        4941,
+        109,
+        ""
+      ],
+      [
+        6053,
+        100,
+        ""
+      ],
+      [
+        7251,
+        116,
+        ""
+      ],
+      [
+        7677,
+        127,
+        "    return () => {current = false; invalidate(); clearInterval(interval); subscription.remove(); unwatch();};\n"
+      ],
+      [
+        8068,
+        26,
+        ""
+      ],
+      [
+        8626,
+        44,
+        "      } catch {setError('generic');}\n"
+      ],
+      [
+        8676,
+        193,
+        ""
+      ],
+      [
+        10122,
+        290,
+        "        onPress={() => {if (tab !== value) {invalidate(); setRows([]); setHasMore(false); setTab(value);}}}\n"
+      ],
+      [
+        11682,
+        188,
+        "        const label = row.item.notification_type === 'connection_follow'\n"
+      ],
+      [
+        12401,
+        115,
+        "          <Text style={[styles.name, {color:c.ink}]}>{label}</Text>\n"
+      ],
+      [
+        13113,
+        92,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/content-discussion.ts": {
+    "before": "00a5910f67f5c62e221c15b18810c19f2709a129",
+    "after": "89eb699493ca4b28c2761a87b4b81b3794f4082a",
+    "reverseEdits": [
+      [
+        423,
+        142,
+        "export type ContentComment = Author & { id: string; body: string; created_at: string; can_delete: boolean };\n"
+      ],
+      [
+        3853,
+        317,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Main/mainNotificationsScreen.tsx": {
+    "before": "367b4e9e2eea082a309d54a5a2bdca62909317b2",
+    "after": "eeddc2759ea99f43a942454e0d2d0608c16cab21",
+    "reverseEdits": [
+      [
+        782,
+        271,
+        ""
+      ],
+      [
+        2970,
+        92,
+        ""
+      ],
+      [
+        5484,
+        165,
+        "    return () => { alive = false; if (channel) void supabase.removeChannel(channel); };\n"
+      ],
+      [
+        6125,
+        190,
+        ""
+      ],
+      [
+        7112,
+        110,
+        "    else setItems(prev => prev.map(n => ({ ...n, read: true })));\n"
+      ],
+      [
+        8731,
+        845,
+        "          items.map(n => <Pressable key={n.id} onPress={() => void markRead(n)} style={[s.card, !n.read && s.unreadCard]}>\n            <View style={[s.featureIcon, { backgroundColor: featureColor(n.feature_name, 'notificationIndicator') + '1B' }]}><MessageHeaderIcon name=\"bell\" size={21} color={featureColor(n.feature_name, 'notificationIndicator')}/></View>\n            <View style={{ flex: 1 }}><View style={s.cardTitleRow}><Text style={s.cardTitle}>{n.title || 'Wantiss update'}</Text>{!n.read && <UnreadDot style={s.unreadDot} color={featureColor(n.feature_name, 'unreadNotificationDot')} label=\"Unread\"/>}</View>\n"
+      ],
+      [
+        9831,
+        27,
+        "          </Pressable>)}\n"
+      ],
+      [
+        9879,
+        92,
+        ""
+      ]
+    ]
+  },
+  "src/lib/mainLanguageCopy.ts": {
+    "before": "9be019610f719d7752c52dc2d4cb4c3cf1ea0cbe",
+    "after": "a12b861afac5a9603af19fd28cb9f5beb58fa0e3",
+    "reverseEdits": [
+      [
+        33571,
+        2941,
+        ""
+      ]
+    ]
+  }
+}

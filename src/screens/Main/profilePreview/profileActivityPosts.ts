@@ -47,7 +47,7 @@ export function profileWorkPosts(activity: ServerProfileActivity, owner: string)
       private: work.private_work, signature: work.creator_signature ?? undefined,
       signatureColor: work.creator_signature_color ?? undefined, signatureChoice: work.creator_signature_choice ?? undefined,
       liked: selected.has('liked'), saved: selected.has('collected'), reacted: selected.has('reacted'),
-      work: { id: work.id, own: work.user_id === owner },
+      work: { id: work.id, own: work.user_id === owner, mediaPath: work.media_path },
     };
   });
 }
