@@ -45,6 +45,9 @@ The mobile-width browser walkthrough verified both themes, all four Creator Cent
 
 ## Wantiss Member · Wantiss Journey
 
+**Production readiness blockers.** Membership tracking and Achievement tracking still lack business logic. Before production, define, implement, and verify Membership growth, tier eligibility and benefits, and Achievement definitions, unlock criteria and awarding. The Membership visuals are preview data. Supabase can store achievement definitions and progress, and automatic awarding still needs to be built.
+
+- My avatar and the cards under My records use one visible action each. The card titles omit redundant chevrons, and the magenta actions and full-card navigation remain available. Mobile web checks in both themes verified all 12 card headers and tested avatar and charity tap-through.
 - **Days with us** shows full days since the current member's Supabase Auth account was created. Tapping it opens the member-since date. The date is displayed in UTC.
 - **Total saved, Year savings and Month spend** combine the signed-in member's verified purchase activity across features. Tap each number for a currency and feature breakdown. The RPC uses only the caller's account and returns aggregate amounts.
 - The current sources are Goodies payments (including the payer's settled Shared Bill share), Stayz booking and adjustment debits, and verified Konsoliss payments when available. Features without a verified buyer payment path contribute when their payment records can be integrated. Wallet top-ups, personal transfers, unpaid quotes and preview checkout amounts are excluded.
