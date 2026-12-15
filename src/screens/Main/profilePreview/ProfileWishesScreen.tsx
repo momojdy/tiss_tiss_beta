@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, AppState, Image, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMainAppearance } from '../../../shared/appearance/useAppearance';
@@ -10,12 +10,13 @@ import { GoodiesWishlist, type DeliveredGoodiesGift, type GiftStatusFilter } fro
 import { WishlistReviewCards, WishReviewCards } from './WishReviewCards';
 import { WishProductPhoto, WishVisibilityButton } from './WishCards';
 import AddressesScreen from '../mainAddressesScreen';
+import ProfilePrivacyScreen from '../mainProfilePrivacyScreen';
 import { WishlistAddressSettings } from './WishlistAddressSettings';
 import { readWishlistDelivery, selectWishlistDelivery, type WishlistDelivery } from './wishlistDelivery';
 import { useWantissLanguage } from '../../../lib/wantissLanguage';
 import {
-  PROFILE_WISH_PAGE_SIZE, readGiftAudience, readProfileGifts, readProfileWishlist,
-  setGiftAudience, setProfileGiftShared, setProfileWishShared, type GiftDirection,
+  PROFILE_WISH_PAGE_SIZE, readProfileGifts, readProfileWishlist,
+  setProfileGiftShared, setProfileWishShared, type GiftDirection,
 } from './profileWishes';
 
 export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direction, onDirection, onWishlist }: {
@@ -125,6 +126,7 @@ function OwnerGiftActivity({ person, viewerId, filter, onFilterChange, onWishlis
 }) {
   const { t } = useWantissLanguage();
   const [status, setStatus] = useState<GiftStatusFilter>('All statuses');
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [settings, setSettings] = useState(false);
   const [recognition, setRecognition] = useState<WishRecognitionCounts | null>(null);
   const [deliveredGoodies, setDeliveredGoodies] = useState<DeliveredGoodiesGift[]>();
@@ -144,6 +146,9 @@ function OwnerGiftActivity({ person, viewerId, filter, onFilterChange, onWishlis
   const visibleDirections: readonly GiftDirection[] = filter === 'All' ? ['received', 'granted'] : [filter === 'Received' ? 'received' : 'granted'];
 
   return <>
+    {privacyOpen ? <Modal animationType="slide" visible onRequestClose={() => setPrivacyOpen(false)}>
+      <ProfilePrivacyScreen initialSection="gifts" onBack={() => setPrivacyOpen(false)} />
+    </Modal> : null}
     <View style={styles.row}>
       <Text style={[styles.title, styles.fill, { color: c.ink }]}>{t('My recognition')}</Text>
       {recognition ? <WishRecognitionIcons received={recognition.received ?? 0} granted={recognition.granted ?? 0}
@@ -156,7 +161,11 @@ function OwnerGiftActivity({ person, viewerId, filter, onFilterChange, onWishlis
     </View>
     <ActivityChoices options={activityDirections} current={filter} onChange={changeDirection} c={c} label={t} />
     {filter === 'Wanted' ? wishlistContent : settings ? <>
-      <GiftAudience person={person} c={c} />
+      <Pressable accessibilityRole="button" onPress={() => setPrivacyOpen(true)}
+        style={[styles.row, styles.section, { backgroundColor: c.surface }]} testID="gift-privacy-shortcut">
+        <Text style={[styles.fill, { color: c.ink }]}>{t('Gift privacy')}</Text>
+        <MaterialCommunityIcons name="chevron-right" size={20} color={c.muted} />
+      </Pressable>
       {visibleDirections.map(kind => <GiftItems key={person + ':settings:' + kind} person={person} direction={kind} owner manage c={c} />)}
       {onWishlist ? <Pill c={c} label={t('My wishlist')} onPress={onWishlist} /> : null}
     </> : <>
@@ -173,58 +182,6 @@ function OwnerGiftActivity({ person, viewerId, filter, onFilterChange, onWishlis
       </View> : null}
     </>}
   </>;
-}
-
-function GiftAudience({ person, c }: { person: string; c: Palette }) {
-  const [audience, setAudience] = useState<Record<GiftDirection, boolean>>();
-  const [failed, setFailed] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const pending = useRef(false);
-  const mounted = useRef(true);
-  const load = useCallback(async () => {
-    setFailed(false);
-    try {
-      const result = await readGiftAudience(person);
-      if (mounted.current) setAudience(result);
-    } catch {
-      if (mounted.current) setFailed(true);
-    }
-  }, [person]);
-
-  useEffect(() => {
-    mounted.current = true;
-    void load();
-    return () => { mounted.current = false; };
-  }, [load]);
-
-  async function change(direction: GiftDirection, shared: boolean) {
-    if (pending.current) return;
-    pending.current = true;
-    setSaving(true);
-    setFailed(false);
-    try {
-      await setGiftAudience(person, direction, shared);
-      if (mounted.current) setAudience(value => value ? { ...value, [direction]: shared } : value);
-    } catch {
-      if (mounted.current) setFailed(true);
-    } finally {
-      pending.current = false;
-      if (mounted.current) setSaving(false);
-    }
-  }
-
-  return <View style={[styles.section, { backgroundColor: c.surface }]}>
-    <Text style={[styles.title, { color: c.ink }]}>Gift activity visibility</Text>
-    <Text style={{ color: c.muted }}>Turn on both switches, then choose which individual gifts to share. Profile counts have their own settings.</Text>
-    {audience ? (['received', 'granted'] as const).map(direction => {
-      const label = direction === 'received' ? 'Make received gifts public' : 'Make granted gifts public';
-      return <View key={direction} style={styles.row}>
-        <Text style={[styles.fill, { color: c.ink }]}>{label}</Text>
-        <Switch accessibilityLabel={label} value={audience[direction]} disabled={saving} onValueChange={value => void change(direction, value)} />
-      </View>;
-    }) : failed ? <Pill c={c} label="Retry gift privacy" onPress={() => void load()} /> : <ActivityIndicator color={c.accent} />}
-    {failed ? <Text accessibilityRole="alert" style={{ color: c.ink }}>Gift privacy could not be updated.</Text> : null}
-  </View>;
 }
 
 function useWishPage<Item extends { row_key: string; shared: boolean }>(

@@ -69,7 +69,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  switch(r.page){
  case 'private':return <PrivatePage c={c} dark={dark} identity={identity} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu} liveAccount={!!memberUserId} owner={memberUserId} account={account} retryAccount={retry} onPhotoPress={openPhoto}/>;
  case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={posts} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} reduce={reduce} active={r===current}/>;
- case 'privacy':return <PrivacyPage c={c} prefs={prefs} setPrefs={setPrefs} back={back} more={()=>go({id:'more-privacy',page:'utility',title:'More privacy settings'})}/>;
+ case 'privacy':return memberUserId ? <ProfilePrivacyScreen onBack={back}/> : <PrivacyPage c={c} prefs={prefs} setPrefs={setPrefs} back={back} more={()=>go({id:'more-privacy',page:'utility',title:'More privacy settings'})}/>;
  case 'media':return <MediaPage back={back} selected={media} setSelected={setMedia} onNext={()=>go({id:'compose',page:'compose'})}/>;
  case 'compose':return <ComposePage c={c} selected={media} back={back} signature={account?.signatureInk} publish={publish}/>;
  case 'edit':return <MemberProfileEditor c={c} account={account} back={back} menu={()=>setMenu('menu')}
@@ -93,11 +93,13 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  if(memberUserId&&r.id==='advanced-profile')return <MessagesScreen
   onBack={back} connectionProfileId={memberUserId} registerConnectionBack={registerConnectionBack} onOpenProfileMenu={()=>setMenu('menu')}
   onOpenProfileQr={memberQrNavigation?()=>go({id:'qr',page:'utility'}):undefined}
-  onOpenProfilePrivacy={()=>go({id:'more-privacy',page:'utility',title:'Permissions & Privacy'})}/>;
+  onOpenProfilePrivacy={()=>go({id:'more-privacy',page:'utility',title:'Privacy & Permissions'})}/>;
  if(memberUserId&&r.id==='member-account')return <AccountSecurityScreen onBack={back} backLabel="Back to Edit profile"/>;
- if(memberUserId&&memberQrNavigation&&r.id==='qr')return <QRIdentityScreen {...memberQrNavigation} kind="buyer_identity" onBack={back} onPrivacyPress={()=>go({id:'more-privacy',page:'utility',title:'Permissions & Privacy'})}/>;
- if(memberUserId&&r.id==='more-privacy')return <ProfilePrivacyScreen onBack={back}/>;
- if(r.id==='membership')return <MembershipPreview c={c} dark={dark} active={r===current&&!sheet&&!menu} reduce={reduce} back={back} registerBack={registerMembershipBack} membershipVisibility={prefs.membership} setMembershipVisibility={value=>setPrefs(prev=>({...prev,membership:value}))}/>;
+ if(memberUserId&&memberQrNavigation&&r.id==='qr')return <QRIdentityScreen {...memberQrNavigation} kind="buyer_identity" onBack={back} onPrivacyPress={()=>go({id:'more-privacy',page:'utility',title:'Privacy & Permissions'})}/>;
+ if(memberUserId&&(r.id==='more-privacy'||r.id==='membership-privacy'))return <ProfilePrivacyScreen onBack={back}
+  initialSection={r.id==='membership-privacy'?'membership':undefined}/>;
+ if(r.id==='membership')return <MembershipPreview c={c} dark={dark} active={r===current&&!sheet&&!menu} reduce={reduce} back={back} registerBack={registerMembershipBack} onOpenPrivacy={memberUserId?()=>go({id:'membership-privacy',page:'utility'}):undefined}
+  membershipVisibility={prefs.membership} setMembershipVisibility={value=>setPrefs(prev=>({...prev,membership:value}))}/>;
  if(r.id==='wardrobe-media')return <WardrobeMediaPreview c={c} mode={wardrobeMode} back={back} save={count=>{setValues(prev=>({...prev,wardrobe:count+' photo'+(count===1?'':'s')}));back();}} edit={()=>setStack(prev=>pushRoute(prev,{id:'record-wardrobe',page:'record',record:'wardrobe',title:'My wardrobe'}))}/>;
  if(memberUserId&&(r.id==='goodies-wishlist'||r.id==='wish-recognition'))return <View style={{flex:1,backgroundColor:c.bg}}>
   <Header title={t(r.id==='wish-recognition'?'Gift activity':'Wishlist')} c={c} back={back}/>
