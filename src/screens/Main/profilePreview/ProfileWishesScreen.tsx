@@ -78,12 +78,9 @@ export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direc
       retry={() => setDeliveryRevision(value => value + 1)} onAdd={() => { setAddressSaveNotice(''); setAddressBook(true); }}
       onChange={selectedId => { setAddressSaveNotice(''); setDelivery(current => current ? { ...current, selectedId } : current); }} /> : null}
     {owner ? <WishlistReviewCards key={'samples:' + person} c={c} /> : null}
-    {owner ? <Text style={{ color: c.muted }}>{t('Show eligible Goodies wishes so others can grant them. Choose which saved products to share on your wishlist.')}</Text> : null}
     <WishlistItems key={person} person={person} owner={owner} c={c} />
-    {viewerId ? <>
-      <Text style={[styles.title, { color: c.ink }]}>{t('Goodies wishes')}</Text>
-      <GoodiesWishlist key={person + ':' + viewerId} personId={person} viewerId={viewerId} addressId={owner ? delivery?.selectedId : undefined} />
-    </> : null}
+    {viewerId ? <GoodiesWishlist key={person + ':' + viewerId} personId={person} viewerId={viewerId}
+      addressId={owner ? delivery?.selectedId : undefined} /> : null}
   </>;
 
   function changeFilter(next: ActivityDirection) {
@@ -302,6 +299,7 @@ function WishlistItems({ person, owner, c }: { person: string; owner: boolean; c
   const { t } = useWantissLanguage();
   const get = useCallback((offset: number) => readProfileWishlist(person, offset), [person]);
   const page = useWishPage(get, setProfileWishShared);
+  if (owner && !page.items.length && !page.loading && !page.error) return null;
   return <View style={styles.items} testID="public-wishlist-items">
     {page.items.map(item => {
       const visibility = owner ? <WishVisibilityButton c={c} title={item.title} shared={item.shared} disabled={page.saving}
@@ -317,7 +315,7 @@ function WishlistItems({ person, owner, c }: { person: string; owner: boolean; c
         {!item.image_url ? visibility : null}
       </View>;
     })}
-    <PageStatus c={c} {...page} empty={owner ? 'No active saved products yet.' : 'No public wishes yet.'} />
+    <PageStatus c={c} {...page} empty="No public wishes yet." />
   </View>;
 }
 

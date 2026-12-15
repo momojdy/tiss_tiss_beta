@@ -174,7 +174,7 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
     {selectedWish===wish.id ? <>{feedback}{quotePanel}</> : null}
    </>}/> : null}
    {discover&&!discovered.length&&!error?<WishReviewCards c={c} kind="discovery"/>:null}
-   {!discover&&!direction&&(!wishes.length?<Text style={s.copy}>{t('No visible wishlist items yet.')}</Text>:wishes.map(wish=>{
+   {!discover&&!direction&&(!wishes.length?own?null:<Text style={s.copy}>{t('No visible wishlist items yet.')}</Text>:wishes.map(wish=>{
     const visibility=own?<WishVisibilityButton c={c} title={wish.name} shared={wish.shared} overlay={!!wish.photo_url}
      disabled={busy||loading} onChange={()=>void shareWish(wish)}/>:null;
     return <View key={wish.id} style={s.line}>
