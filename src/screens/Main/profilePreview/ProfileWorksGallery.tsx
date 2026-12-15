@@ -1,13 +1,13 @@
-import { useEffect, useState, type ComponentProps } from 'react';
+import { useEffect, useState } from 'react';
 import {
   FlatList, Image, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View,
   type ImageSourcePropType,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { WorkActivityKind } from '../../../lib/profileActivityStore';
 import { CreatorSignature, workSignatureOpacity } from '../../../shared/member/CreatorSignature';
 import { Header, type Palette } from './profilePrimitives';
+import { WorkActions, type WorkActivityActions } from './WorkActions';
 
 const previewColumns = 6;
 export const profileWorksPreviewLimit = previewColumns * 2;
@@ -25,23 +25,6 @@ export type GalleryWork = {
 
 type Translate = (source: string) => string;
 type LoadPhoto = (path: string) => Promise<string | undefined>;
-type Activity = {
-  selected: (id: string, kind: WorkActivityKind) => boolean;
-  toggle: (id: string, kind: WorkActivityKind, selected: boolean) => void;
-};
-
-const actions = [
-  { kind: 'liked', icon: 'heart-outline', active: 'heart', add: 'Like', remove: 'Unlike publication' },
-  { kind: 'collected', icon: 'bookmark-outline', active: 'bookmark', add: 'Collect', remove: 'Remove from collection' },
-  { kind: 'reacted', icon: 'emoticon-happy-outline', active: 'emoticon-happy', add: 'React', remove: 'Remove reaction' },
-] as const satisfies ReadonlyArray<{
-  kind: WorkActivityKind;
-  icon: ComponentProps<typeof MaterialCommunityIcons>['name'];
-  active: ComponentProps<typeof MaterialCommunityIcons>['name'];
-  add: string;
-  remove: string;
-}>;
-
 type Selection = { kind: 'gallery' } | { kind: 'single'; id: string };
 
 function Artwork({ work, c, thumbnail, source }: {
@@ -67,7 +50,7 @@ function Artwork({ work, c, thumbnail, source }: {
 }
 
 function WorkCard({ work, c, t, activity, loadPhoto }: {
-  work: GalleryWork; c: Palette; t: Translate; activity?: Activity; loadPhoto?: LoadPhoto;
+  work: GalleryWork; c: Palette; t: Translate; activity?: WorkActivityActions; loadPhoto?: LoadPhoto;
 }) {
   const [photo, setPhoto] = useState<string>();
   const path = work.mediaPath;
@@ -87,22 +70,13 @@ function WorkCard({ work, c, t, activity, loadPhoto }: {
       color={work.automaticSignature ? c.ink : work.signatureColor ?? c.ink} opacity={workSignatureOpacity} inline /> : null}
     {activity || work.privateWork ? <View style={[styles.footer, { borderTopColor: c.line }]}>
       {work.privateWork ? <Text style={[styles.privacy, { color: c.muted }]}>{t('Private work')}</Text> : null}
-      {activity ? <View style={styles.actions}>
-        {actions.map(({ kind, icon, active, add, remove }) => {
-          const selected = activity.selected(work.id, kind);
-          return <Pressable key={kind} accessibilityRole="button" accessibilityLabel={t(selected ? remove : add)}
-            accessibilityState={{ selected }} onPress={() => activity.toggle(work.id, kind, !selected)}
-            style={({ pressed }) => [styles.action, { backgroundColor: pressed ? c.raised : 'transparent' }]}>
-            <MaterialCommunityIcons name={selected ? active : icon} size={23} color={selected ? c.accent : c.ink} />
-          </Pressable>;
-        })}
-      </View> : null}
+      {activity ? <WorkActions id={work.id} c={c} t={t} activity={activity} /> : null}
     </View> : null}
   </View>;
 }
 
 function GalleryDialog({ works, focusedWork, c, t, activity, loadPhoto, close }: {
-  works: readonly GalleryWork[]; focusedWork?: GalleryWork; c: Palette; t: Translate; activity?: Activity;
+  works: readonly GalleryWork[]; focusedWork?: GalleryWork; c: Palette; t: Translate; activity?: WorkActivityActions;
   loadPhoto?: LoadPhoto; close: () => void;
 }) {
   const { bottom } = useSafeAreaInsets();
@@ -122,7 +96,7 @@ function GalleryDialog({ works, focusedWork, c, t, activity, loadPhoto, close }:
 }
 
 export function ProfileWorksGallery({ works, c, t, activity, loadPhoto }: {
-  works: readonly GalleryWork[]; c: Palette; t: Translate; activity?: Activity; loadPhoto?: LoadPhoto;
+  works: readonly GalleryWork[]; c: Palette; t: Translate; activity?: WorkActivityActions; loadPhoto?: LoadPhoto;
 }) {
   const { width } = useWindowDimensions();
   const size = Math.max(64, Math.min(92, Math.round(width * 0.225)));
@@ -182,8 +156,6 @@ const styles = StyleSheet.create({
   galleryContent: { width: '100%', maxWidth: 680, alignSelf: 'center', paddingHorizontal: 14, paddingTop: 14, gap: 14 },
   work: { borderRadius: 15, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth },
   caption: { paddingHorizontal: 13, paddingVertical: 12, fontSize: 14, lineHeight: 20 },
-  footer: { flexDirection: 'row', alignItems: 'center', minHeight: 45, paddingHorizontal: 6, borderTopWidth: StyleSheet.hairlineWidth },
+  footer: { minHeight: 45, paddingHorizontal: 6, borderTopWidth: StyleSheet.hairlineWidth },
   privacy: { fontSize: 12, paddingLeft: 7 },
-  actions: { marginLeft: 'auto', flexDirection: 'row', gap: 1 },
-  action: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
 });

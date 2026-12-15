@@ -1,4 +1,5 @@
 import type { SignatureChoice } from '../shared/member/work-artwork';
+import { defaultWorkReaction, isWorkReaction, type WorkReaction } from '../shared/member/work-reactions';
 export type ProfileActivityKind = 'liked' | 'collected';
 export type WorkActivityKind = ProfileActivityKind | 'reacted';
 export type ProfileActivity = Readonly<Record<ProfileActivityKind, readonly string[]>>;
@@ -10,7 +11,12 @@ export type ProfileWork = {
   edit_version?: string | null; created_at: string;
   image_url?: string;
 };
-export type WorkSelection = { id: string; kind: WorkActivityKind };
+export type WorkSelection = { id: string; kind: WorkActivityKind; reaction?: WorkReaction };
+
+export function selectedWorkReaction(selections: readonly WorkSelection[], id: string): WorkReaction | null {
+  const selected = selections.find(item => item.id === id && item.kind === 'reacted');
+  return selected ? selected.reaction ?? defaultWorkReaction : null;
+}
 type WorkState = { works: readonly ProfileWork[]; workSelections: readonly WorkSelection[] };
 export type ServerProfileActivity = ProfileActivity & WorkState;
 type Snapshot = ServerProfileActivity & { status: 'loading' | 'ready' | 'error'; backend: 'local' | 'server' | null };
@@ -21,6 +27,7 @@ type Storage = {
 export type ProfileActivityBackend = {
   read: (owner: string, previous: ProfileActivity) => Promise<ServerProfileActivity | null>;
   set: (owner: string, source: 'following' | 'arts_lits' | 'work', id: string, kind: WorkActivityKind, selected: boolean) => Promise<void>;
+  setWorkReaction: (owner: string, id: string, reaction: WorkReaction | null) => Promise<void>;
 };
 
 const emptyActivity: ProfileActivity = { liked: [], collected: [] };
@@ -145,12 +152,33 @@ export function createProfileActivityStore(storage: Storage, backend?: ProfileAc
     });
   }
 
+  function reactToWork(owner: string, id: string, reaction: WorkReaction | null) {
+    if (!validId(id) || (reaction !== null && !isWorkReaction(reaction))) return Promise.resolve(false);
+    const account = getAccount(owner);
+    return queue(account, async () => {
+      if (account.snapshot.status !== 'ready') await load(owner, account);
+      if (!backend || account.snapshot.backend !== 'server' || account.snapshot.status !== 'ready') return false;
+      if (selectedWorkReaction(account.snapshot.workSelections, id) === reaction) return true;
+      try {
+        await backend.setWorkReaction(owner, id, reaction);
+        const rest = account.snapshot.workSelections.filter(item => item.id !== id || item.kind !== 'reacted');
+        const workSelections: WorkSelection[] = reaction ? [{ id, kind: 'reacted', reaction }, ...rest] : rest;
+        publish(account, { ...account.snapshot, workSelections });
+        // Refresh the Works list so the Reacted tab includes newly reacted-to Works.
+        await load(owner, account);
+        return true;
+      } catch {
+        return false;
+      }
+    });
+  }
+
   return {
     snapshot: (owner?: string) => (owner && accounts.get(owner)?.snapshot) || initialSnapshot,
     subscribe: (listener: () => void) => {
       listeners.add(listener);
       return () => { listeners.delete(listener); };
     },
-    hydrate, toggle, toggleWork,
+    hydrate, toggle, toggleWork, reactToWork,
   };
 }

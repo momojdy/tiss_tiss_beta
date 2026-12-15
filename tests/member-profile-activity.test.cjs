@@ -21,7 +21,7 @@ function readModule(relative) {
   return module.exports;
 }
 
-const { createProfileActivityStore } = readModule('src/lib/profileActivityStore.ts');
+const { createProfileActivityStore, selectedWorkReaction } = readModule('src/lib/profileActivityStore.ts');
 const { profileActivityPosts, profileWorkPosts } = readModule('src/screens/Main/profilePreview/profileActivityPosts.ts');
 const { filterPosts } = readModule('src/screens/Main/profilePreview/profilePreviewModel.ts');
 
@@ -152,4 +152,77 @@ test('confirmed server selections are shared by two devices, including a Work re
   assert.equal(await otherDevice.toggle('member', 'liked', 'corner'), false);
   assert.deepEqual(otherDevice.snapshot('member').liked, ['corner']);
   assert.equal(writes.length, 3);
+});
+
+test('Work emoji reactions replace one another, survive a refresh, and clear without changing a like', async () => {
+  let workSelections = [{ id: 'work', kind: 'liked' }, { id: 'work', kind: 'reacted' }];
+  let failWrite = false;
+  const backend = {
+    read: async () => ({ liked: [], collected: [], works: [], workSelections }),
+    set: async () => assert.fail('Emoji reactions use the Work reaction endpoint'),
+    setWorkReaction: async (_owner, id, reaction) => {
+      if (failWrite) throw Error('offline');
+      workSelections = workSelections.filter(item => item.id !== id || item.kind !== 'reacted');
+      if (reaction) workSelections.push({ id, kind: 'reacted', reaction });
+    },
+  };
+  const store = createProfileActivityStore(memoryStorage(), backend);
+  const otherDevice = createProfileActivityStore(memoryStorage(), backend);
+  await store.hydrate('member');
+  assert.equal(selectedWorkReaction(store.snapshot('member').workSelections, 'work'), 'thumbs_up');
+  assert.equal(await store.reactToWork('member', 'work', 'laugh'), true);
+  assert.equal(await store.reactToWork('member', 'work', 'heart'), true);
+  await otherDevice.hydrate('member');
+  assert.equal(selectedWorkReaction(otherDevice.snapshot('member').workSelections, 'work'), 'heart');
+  failWrite = true;
+  assert.equal(await otherDevice.reactToWork('member', 'work', 'sad'), false);
+  assert.equal(selectedWorkReaction(otherDevice.snapshot('member').workSelections, 'work'), 'heart');
+  failWrite = false;
+  assert.equal(await otherDevice.reactToWork('member', 'work', null), true);
+  await store.hydrate('member', true);
+  assert.deepEqual(store.snapshot('member').workSelections, [{ id: 'work', kind: 'liked' }]);
+});
+
+test('holding React opens the emoji picker and tapping a selected emoji removes it', () => {
+  const filename = path.resolve(__dirname, '../src/screens/Main/profilePreview/WorkActions.tsx');
+  const code = ts.transpileModule(readFileSync(filename, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const module = { exports: {} };
+  const node = (type, props) => ({ type, props });
+  const children = tree => [tree, ...[tree?.props?.children].flat(Infinity).filter(Boolean).flatMap(children)];
+  let open = false;
+  const reactions = readModule('src/shared/member/work-reactions.ts');
+  new Function('require', 'module', 'exports', code)(request => {
+    if (request === 'react') return { useState: () => [open, next => { open = typeof next === 'function' ? next(open) : next; }] };
+    if (request === 'react/jsx-runtime') return { jsx: node, jsxs: node };
+    if (request === 'react-native') return { Pressable: 'Pressable', View: 'View', Text: 'Text', StyleSheet: { create: x => x, hairlineWidth: 1 } };
+    if (request === '@expo/vector-icons') return { MaterialCommunityIcons: 'Icon' };
+    if (request.endsWith('/work-reactions')) return reactions;
+    throw Error('Unexpected dependency ' + request);
+  }, module, module.exports);
+  let selected = null;
+  const changes = [];
+  const view = () => children(module.exports.WorkActions({
+    id: 'work',
+    c: {},
+    t: s => s,
+    activity: {
+      selected: () => false, toggle: () => assert.fail('A reaction cannot change a like or collection'),
+      reaction: () => selected,
+      react: (id, value) => { assert.equal(id, 'work'); changes.push(value); selected = value; },
+    },
+  }));
+  const find = (key, value) => view().find(item => item.props?.[key] === value);
+  const trigger = () => find('testID', 'work-react-button');
+  assert.equal(find('testID', 'work-reaction-picker'), undefined);
+  trigger().props.onLongPress();
+  assert.equal(children(find('testID', 'work-reaction-picker')).filter(item => item.type === 'Pressable').length, 6);
+  find('accessibilityLabel', 'Laugh').props.onPress();
+  assert.equal(find('testID', 'work-reaction-picker'), undefined);
+  assert.equal(trigger().props.accessibilityState.selected, true);
+  assert.equal(children(trigger()).some(item => item.props?.children === '😂'), true);
+  trigger().props.onPress();
+  find('accessibilityLabel', 'Remove reaction, Laugh').props.onPress();
+  assert.deepEqual(changes, ['laugh', null]);
 });

@@ -1,4 +1,5 @@
 import type { SignatureChoice } from '../shared/member/work-artwork';
+import { defaultWorkReaction, isWorkReaction } from '../shared/member/work-reactions';
 import { supabase } from './supabase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ProfileActivityBackend, ProfileWork, ServerProfileActivity, WorkSelection, WorkActivityKind } from './profileActivityStore';
@@ -60,7 +61,11 @@ export const profileActivityBackend: ProfileActivityBackend = {
       if (typeof item?.id !== 'string' || !activityKind(item.kind)) continue;
       if (item.source === 'following' && item.kind === 'liked') liked.push(item.id);
       if (item.source === 'arts_lits' && item.kind === 'collected') collected.push(item.id);
-      if (item.source === 'work') workSelections.push({ id: item.id, kind: item.kind });
+      if (item.source === 'work') {
+        const selection: WorkSelection = { id: item.id, kind: item.kind };
+        if (item.kind === 'reacted' && isWorkReaction(item.reaction)) selection.reaction = item.reaction;
+        workSelections.push(selection);
+      }
     }
     return { liked, collected, workSelections, works: await signImages(data.works) };
   },
@@ -70,6 +75,16 @@ export const profileActivityBackend: ProfileActivityBackend = {
     });
     if (error) throw error;
     if (data !== selected) throw new Error('Profile activity was not confirmed');
+  },
+  async setWorkReaction(owner, id, reaction) {
+    const { data, error } = await supabase.rpc('wantiss_set_work_reaction', {
+      p_owner: owner, p_work: id, p_reaction: reaction,
+    });
+    if (error?.code === MISSING_RPC && (reaction === null || reaction === defaultWorkReaction)) {
+      return profileActivityBackend.set(owner, 'work', id, 'reacted', reaction !== null);
+    }
+    if (error) throw error;
+    if (data !== reaction) throw new Error('Work reaction was not confirmed');
   },
 };
 

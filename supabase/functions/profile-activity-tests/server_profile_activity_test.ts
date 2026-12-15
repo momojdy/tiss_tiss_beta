@@ -117,6 +117,34 @@ Deno.test('account activity, Works visibility and private photo deletion', async
   assert.deepEqual(await works(owner),[]);
   assert.equal((await rows("select name from storage.objects where name=$1",[croppedArtwork])).length,0);
   await as('postgres');
+  await db.exec(await Deno.readTextFile(new URL('../../migrations/20261215170000_wantiss_work_reaction_emojis.sql', import.meta.url)));
+  const reactionWork=id(20);
+  await as('authenticated',owner);
+  await publish(owner,reactionWork,null,false);
+  const react=async(user:string,work:string,emoji:string|null)=>
+   (await rows('select public.wantiss_set_work_reaction($1,$2,$3) as value',[user,work,emoji]))[0].value;
+
+  await as('authenticated',viewer);
+  await assert.rejects(react(owner,reactionWork,'heart'),{code:'42501'});
+  await assert.rejects(react(viewer,artwork,'laugh'),{code:'22023'});
+  await assert.rejects(react(viewer,reactionWork,'invalid'),{code:'22023'});
+  assert.equal(await set(viewer,'work',reactionWork,'reacted'),true);
+  assert.equal((await read(viewer)).selections.find((item:{id:string})=>item.id===reactionWork).reaction,null);
+  assert.equal(await react(viewer,reactionWork,'laugh'),'laugh');
+  assert.equal(await react(viewer,reactionWork,'heart'),'heart');
+  const choices=(await read(viewer)).selections.filter((item:{id:string;kind:string})=>item.id===reactionWork&&item.kind==='reacted');
+  assert.equal(choices.length,1);
+  assert.equal(choices[0].reaction,'heart');
+  assert.equal(await react(viewer,reactionWork,null),null);
+  assert.equal((await read(viewer)).selections.some((item:{id:string})=>item.id===reactionWork),false);
+  await react(viewer,reactionWork,'thanks');
+  assert.equal(await set(viewer,'work',reactionWork,'reacted',false),false);
+  await set(viewer,'work',reactionWork,'reacted',true);
+  assert.equal((await read(viewer)).selections.find((item:{id:string})=>item.id===reactionWork).reaction,null);
+  await as('anon');
+  await assert.rejects(react(viewer,reactionWork,'sad'),{code:'42501'});
+
+  await as('postgres');
   await rows('delete from auth.users where id=$1',[owner]);
   assert.equal((await rows("select count(*)::int as count from private.wantiss_profile_targets where source='work'"))[0].count,0);
  } finally { await db.close(); }

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
+import type { WorkReaction } from '../shared/member/work-reactions';
 import { createProfileActivityStore, type ProfileActivityKind, type WorkActivityKind } from './profileActivityStore';
 import { profileActivityBackend } from './profileActivityBackend';
 
@@ -22,5 +23,8 @@ export function useProfileActivity(owner?: string) {
   const toggleWork = useCallback((kind: WorkActivityKind, id: string, selected?: boolean) => (
     owner ? store.toggleWork(owner, kind, id, selected) : Promise.resolve(false)
   ), [owner]);
-  return { ...snapshot, reload, toggle, toggleWork };
+  const reactToWork = useCallback((id: string, reaction: WorkReaction | null) => (
+    owner ? store.reactToWork(owner, id, reaction) : Promise.resolve(false)
+  ), [owner]);
+  return { ...snapshot, reload, toggle, toggleWork, reactToWork };
 }

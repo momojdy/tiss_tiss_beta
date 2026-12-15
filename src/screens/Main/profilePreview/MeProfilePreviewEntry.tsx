@@ -28,6 +28,9 @@ import type {GiftDirection} from './profileWishes';
 import {prepareMemberProfileLink} from '../../../lib/memberProfileLink';
 import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import {useProfileActivity} from '../../../lib/useProfileActivity';
+import {selectedWorkReaction} from '../../../lib/profileActivityStore';
+import {defaultWorkReaction,type WorkReaction} from '../../../shared/member/work-reactions';
+import {WorkActions} from './WorkActions';
 import {profileActivityPosts,profileWorkPosts} from './profileActivityPosts';
 import {deleteProfileWorks,discardUnpublishedWorkArtwork,saveProfileWorkArtwork} from '../../../lib/profileActivityBackend';
 import type {ProfileWork} from '../../../lib/profileActivityStore';
@@ -58,6 +61,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const [giftDirection,setGiftDirection]=useState<GiftDirection>('received');
  const {dark}=useMainAppearance();const {avatar,saveAvatar,wishModel}=useProfilePreview();const c=palette(dark);const insets=useSafeAreaInsets();
  const [stack,setStack]=useState<Route[]>([initialMembership?MEMBERSHIP_ROUTE:ROOT]);const [prefs,setPrefs]=useState<Privacy>(PRIVACY);const [mask,setMask]=useState(false);const [values,setValues]=useState<Partial<Record<RecordKey,string>>>({});const [posts,setPosts]=useState<Post[]>(()=>memberUserId?[]:POSTS);const [tab,setTab]=useState<Tab>('Works');const [privateOnly,setPrivateOnly]=useState(false);const [batch,setBatch]=useState(false);const [selected,setSelected]=useState<string[]>([]);const [media,setMedia]=useState<string[]>([]);const [sheet,setSheet]=useState<'manage'|'share'|'delete'|'wardrobe'|'photo'|null>(null);const [menu,setMenu]=useState<ChatQuickMenuPage|null>(null);const [reduce,setReduce]=useState(false);const nextId=useRef(0);const photoLock=useRef(false);const editLock=useRef(false);
+ const [localReactions,setLocalReactions]=useState<Partial<Record<string,WorkReaction>>>({});
  useEffect(()=>{let active=true;void AccessibilityInfo.isReduceMotionEnabled().then(v=>{if(active)setReduce(v)});const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReduce);return()=>{active=false;sub.remove();};},[]);
  const [wardrobeMode,setWardrobeMode]=useState<WardrobeMode>('album');
  const membershipBack=useRef<(()=>boolean)|null>(null);
@@ -235,19 +239,33 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
      <Pill c={c} label={t('Edit work')} onPress={()=>editWork(ownWork)}/>
     </View>:null}
     {post.details?<Text style={{color:c.muted,paddingHorizontal:14}}>{post.details}</Text>:null}
-    <View style={{flexDirection:'row',gap:10,padding:14}}>
-     {selection?<Pill c={c} label={t(selection.kind==='liked'?'Unlike publication':'Remove from collection')} selected
+    <View style={{paddingHorizontal:14,paddingBottom:14}}>
+     {selection ? <Pill c={c} label={t(selection.kind==='liked'?'Unlike publication':'Remove from collection')} selected
       onPress={()=>void activity.toggle(selection.kind,selection.id,false).then(ok=>{
        if(ok)setStack(previous=>previous[previous.length-1]?.id===r.id?popRoute(previous):previous);
        else Alert.alert(t('Could not update profile activity.'));
-      })}/>:
-      (['liked','saved','reacted'] as const).map(key=><Pill key={key} c={c}
-       label={t(key==='liked'?'Like':key==='saved'?'Collect':'React')} selected={post[key]}
-       onPress={()=>{if(post.work){
-        void activity.toggleWork(key==='saved'?'collected':key,post.work.id).then(ok=>{
+      })}/> : <WorkActions id={post.work?.id??post.id} c={c} t={t} activity={{
+       selected: (_id,kind)=>kind==='liked'?post.liked:post.saved,
+       toggle: (id,kind,selected)=>{
+        if(post.work)void activity.toggleWork(kind,id,selected).then(ok=>{
          if(!ok)Alert.alert(t('Could not update profile activity.'));
         });
-       }else setPosts(previous=>previous.map(item=>item.id===post.id?{...item,[key]:!item[key]}:item));}}/>)}
+        else setPosts(previous=>previous.map(item=>item.id===post.id?{
+         ...item,[kind==='liked'?'liked':'saved']:selected,
+        }:item));
+       },
+       reaction: id=>post.work?selectedWorkReaction(activity.workSelections,id):
+        localReactions[id]??(post.reacted?defaultWorkReaction:null),
+       react: (id,reaction)=>{
+        if(post.work)void activity.reactToWork(id,reaction).then(ok=>{
+         if(!ok)Alert.alert(t('Could not update profile activity.'));
+        });
+        else {
+         setLocalReactions(previous=>({...previous,[id]:reaction??undefined}));
+         setPosts(previous=>previous.map(item=>item.id===post.id?{...item,reacted:!!reaction}:item));
+        }
+       },
+      }}/>}
     </View>
    </ScrollView>:<Empty c={c}/>}
   </View>;

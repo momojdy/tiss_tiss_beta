@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, AppState } from 'react-native';
 import { readPublishedWorkImage, readPublishedWorks } from '../../../lib/profileActivityBackend';
-import type { ProfileWork, WorkActivityKind } from '../../../lib/profileActivityStore';
+import { selectedWorkReaction, type ProfileWork, type ProfileActivityKind } from '../../../lib/profileActivityStore';
+import type { WorkReaction } from '../../../shared/member/work-reactions';
 import { useProfileActivity } from '../../../lib/useProfileActivity';
 import { useWantissLanguage } from '../../../lib/wantissLanguage';
 import { useMainAppearance } from '../../../shared/appearance/useAppearance';
@@ -42,8 +43,14 @@ export function ProfilePublishedWorks({ person, viewer, dark }: { person: string
     return () => { valid = false; subscription.remove(); };
   }, [person, viewer]);
 
-  function change(id: string, kind: WorkActivityKind, selected: boolean) {
+  function change(id: string, kind: ProfileActivityKind, selected: boolean) {
     void activity.toggleWork(kind, id, selected).then(ok => {
+      if (!ok) Alert.alert(t('Could not update profile activity.'));
+    });
+  }
+
+  function react(id: string, reaction: WorkReaction | null) {
+    void activity.reactToWork(id, reaction).then(ok => {
       if (!ok) Alert.alert(t('Could not update profile activity.'));
     });
   }
@@ -53,5 +60,7 @@ export function ProfilePublishedWorks({ person, viewer, dark }: { person: string
     activity={activity.backend === 'server' ? {
       selected: (id, kind) => activity.workSelections.some(item => item.id === id && item.kind === kind),
       toggle: change,
+      reaction: id => selectedWorkReaction(activity.workSelections, id),
+      react,
     } : undefined} />;
 }

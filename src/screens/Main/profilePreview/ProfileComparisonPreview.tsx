@@ -7,6 +7,7 @@ import { WishRecognitionIcons } from '../home/discovery/PreviewWishlistScreen';
 import { CreatorSignature, workSignatureOpacity } from '../../../shared/member/CreatorSignature';
 import { SocialPage } from './ProfilePages';
 import { ProfileWorksGallery } from './ProfileWorksGallery';
+import type { WorkReaction } from '../../../shared/member/work-reactions';
 import { PrivacyPage } from './ProfileTools';
 import { chooseProfileWorkPhoto, WorkComposer, type WorkComposerInput, type WorkComposition } from './WorkComposer';
 import { newProfileWorkId } from './work-image';
@@ -44,6 +45,7 @@ function Comparison() {
   const [batch, setBatch] = useState(false);
   const [following, setFollowing] = useState(true);
   const [visitorWorkSelections, setVisitorWorkSelections] = useState<Record<string, boolean>>({});
+  const [visitorReactions, setVisitorReactions] = useState<Partial<Record<string, WorkReaction>>>({});
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const editLock = useRef(false);
@@ -259,6 +261,8 @@ function Comparison() {
             toggle: (id, kind, selected) => setVisitorWorkSelections(previous => ({
               ...previous, [id + ':' + kind]: selected,
             })),
+            reaction: id => visitorReactions[id] ?? null,
+            react: (id, reaction) => setVisitorReactions(previous => ({ ...previous, [id]: reaction ?? undefined })),
           }}
         /> : <Text style={[styles.detail, { color: c.muted }]}>No visible works yet</Text>}
       </> : visitorPage === 'moments' ? <MomentFeed c={c} moments={visibleMoments} />

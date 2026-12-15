@@ -1,0 +1,54 @@
+{
+  "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+    "before": "00c2467ccd1fcb33e9bddf9ab372c2a25bab596e",
+    "after": "4e5d84d547aa5ccd1d133208ece3c6f5379fd7e8",
+    "reverseEdits": [
+      [
+        2128,
+        208,
+        ""
+      ],
+      [
+        5298,
+        94,
+        ""
+      ],
+      [
+        18659,
+        180,
+        "    <View style={{flexDirection:'row',gap:10,padding:14}}>\n     {selection?<Pill c={c} label={t(selection.kind==='liked'?'Unlike publication':'Remove from collection')} selected\n"
+      ],
+      [
+        19092,
+        258,
+        "      })}/>:\n      (['liked','saved','reacted'] as const).map(key=><Pill key={key} c={c}\n       label={t(key==='liked'?'Like':key==='saved'?'Collect':'React')} selected={post[key]}\n       onPress={()=>{if(post.work){\n        void activity.toggleWork(key==='saved'?'collected':key,post.work.id).then(ok=>{\n"
+      ],
+      [
+        19432,
+        722,
+        "       }else setPosts(previous=>previous.map(item=>item.id===post.id?{...item,[key]:!item[key]}:item));}}/>)}\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/ProfileComparisonPreview.tsx": {
+    "before": "7cb7141de2d037ee3b7af8a31f3a2e3212830a6d",
+    "after": "29653b4bca3d9a4bc2af23e5c54df7c7e1907412",
+    "reverseEdits": [
+      [
+        670,
+        75,
+        ""
+      ],
+      [
+        2877,
+        103,
+        ""
+      ],
+      [
+        15694,
+        176,
+        ""
+      ]
+    ]
+  }
+}
