@@ -13,11 +13,11 @@ Use the Expo QR code with Expo Go or run a platform-specific development build. 
 
 ## Wantiss Member · public wish discovery
 
-- Gift Activity includes **Wishes you can grant**. Eligible public Goodies wishes from other members open the delivery quote and Wantiss Wallet checkout. The list and quote keep the recipient’s delivery address private.
-- **Show** and **Hide** are available on your saved wishlist items, Goodies wishes and verified granted gifts with product details. Shared gift details still require both activity visibility settings to be public. Pending gifts stay private.
+- Gift Activity shows **Wishes you can grant** in a two-column masonry grid for public wishes and samples. Eligible public Goodies wishes from other members open the delivery quote and Wantiss Wallet checkout. The list and quote keep the recipient’s delivery address private.
+- **Show** and **Hide** are available on your saved wishlist items, Goodies wishes and verified granted gifts with product details. When an item has a photo, the button sits in the top-right corner on a translucent label. Shared gift details still require both activity visibility settings to be public. Pending gifts stay private.
 - **My wishlist** always shows two illustrated samples at the top, including when you have real wishes. Try **Add to wishlist** on the plant, and use **Show** or **Hide** on either added sample. Sample changes reset when you leave the page.
 - Live discovery requires the pending Goodies gifting migration and quote Edge Function, followed by the discovery migration. The consumer Supabase project did not yet have the Goodies gifting functions when checked.
-- Mobile-width web checks used fixture data for gift quotes, visibility, and profile rendering. The discovery query was verified in an isolated database. Device rendering and live wallet checkout still need verification.
+- Mobile-width web checks used fixture data for gift quotes, visibility, and profile rendering. The discovery query was verified in an isolated database. Browser checks in both themes covered the photo overlay, the sample and public-wish grids, and the existing visibility and checkout actions. Device rendering and live wallet checkout still need verification.
 
 ## Wantiss Member · Gift Activity and profile details
 

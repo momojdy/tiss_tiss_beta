@@ -4,7 +4,8 @@ import {supabase} from '../../../lib/supabase';
 import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
 import {palette} from './profilePrimitives';
-import {WishReviewCards,WishVisibilityButton} from './WishReviewCards';
+import {WishReviewCards} from './WishReviewCards';
+import {WishDiscoveryCard,WishDiscoveryMasonry,WishProductPhoto,WishVisibilityButton} from './WishCards';
 
 type Product={product_id:string;store_id:string;name:string;photo_url:string|null;price:number};
 type Wish=Product & {id:string;shared:boolean;address_id:string|null};
@@ -21,6 +22,7 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
 }){
  const {styles:s,colors,dark}=useCommerceTheme(lightStyles,{ink:'#1E1B3A',muted:'#827783',accent:'#BF008E',background:'#FFFFFF'});
  const {locale,t}=useWantissLanguage();
+ const c=palette(dark);
  const own=!discover&&personId===viewerId;
  const [wishes,setWishes]=useState<Wish[]>([]);
  const [discovered,setDiscovered]=useState<DiscoverWish[]>([]);
@@ -160,36 +162,32 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
  return <View testID={discover?"discover-goodies-wishes":"goodies-wishlist"} style={s.content}>
   {(!discover||!selectedWish||!discovered.some(wish=>wish.id===selectedWish))?feedback:null}
   {loading?<ActivityIndicator color={colors.accent}/>:<>
-   {!discover ? quotePanel : discovered.map(wish=><View key={wish.id}>
-    <View style={s.line}>
-     {wish.photo_url?<Image source={{uri:wish.photo_url}} style={s.photo}/>:null}
+   {!discover ? quotePanel : discovered.length>0 ? <WishDiscoveryMasonry items={discovered} getKey={wish=>wish.id} renderCard={(wish,aspectRatio)=><>
+    <WishDiscoveryCard c={c} source={wish.photo_url?{uri:wish.photo_url}:undefined} aspectRatio={aspectRatio}
+     title={wish.name} detail={wish.owner_name+' · '+money(wish.price)}
+     action={t('Grant wish')} actionLabel={`${t('Grant wish')} ${wish.name}`} disabled={busy||!!quote} onPress={()=>void getPrice(wish)} />
+    {selectedWish===wish.id ? <>{feedback}{quotePanel}</> : null}
+   </>}/> : null}
+   {discover&&!discovered.length&&!error?<WishReviewCards c={c} kind="discovery"/>:null}
+   {!discover&&!direction&&(!wishes.length?<Text style={s.copy}>{t('No visible wishlist items yet.')}</Text>:wishes.map(wish=>{
+    const visibility=own?<WishVisibilityButton c={c} title={wish.name} shared={wish.shared} overlay={!!wish.photo_url}
+     disabled={busy||loading} onChange={()=>void shareWish(wish)}/>:null;
+    return <View key={wish.id} style={s.line}>
+     {wish.photo_url?own?<WishProductPhoto c={c} source={{uri:wish.photo_url}} thumbnail>{visibility}</WishProductPhoto>:
+      <Image source={{uri:wish.photo_url}} style={s.photo}/>:null}
      <View style={s.flex}>
       <Text style={s.copy}>{wish.name}</Text>
-      <Text style={s.muted}>{wish.owner_name} · {money(wish.price)}</Text>
+      <Text style={s.muted}>{money(wish.price)}{own?' · '+t(wish.shared?'Shown':'Hidden'):''}</Text>
+      {own&&addressId&&addressId!==wish.address_id?<Pressable accessibilityRole="button" disabled={busy}
+       onPress={()=>void saveWish(wish,addressId,wish.shared)} style={[s.action,busy&&s.disabled]}>
+        <Text style={s.actionLabel}>{t('Use wishlist address')}</Text>
+      </Pressable>:null}
      </View>
-     <Pressable accessibilityRole="button" accessibilityLabel={`${t('Grant wish')} ${wish.name}`}
-      disabled={busy||!!quote} onPress={()=>void getPrice(wish)} style={[s.action,(busy||quote)&&s.disabled]}>
-      <Text style={s.actionLabel}>{t('Grant wish')}</Text>
-     </Pressable>
-    </View>
-    {selectedWish===wish.id ? <>{feedback}{quotePanel}</> : null}
-   </View>)}
-   {discover&&!discovered.length&&!error?<WishReviewCards c={palette(dark)} kind="discovery"/>:null}
-   {!discover&&!direction&&(!wishes.length?<Text style={s.copy}>{t('No visible wishlist items yet.')}</Text>:wishes.map(wish=><View key={wish.id} style={s.line}>
-    {wish.photo_url?<Image source={{uri:wish.photo_url}} style={s.photo}/>:null}
-    <View style={s.flex}>
-     <Text style={s.copy}>{wish.name}</Text>
-     <Text style={s.muted}>{money(wish.price)}{own?' · '+t(wish.shared?'Shown':'Hidden'):''}</Text>
-    </View>
-    {own?<WishVisibilityButton c={palette(dark)} title={wish.name} shared={wish.shared}
-     disabled={busy||loading} onChange={()=>void shareWish(wish)}/>:
-     <Pressable accessibilityRole="button" disabled={busy||!!quote} onPress={()=>void getPrice(wish)}
-      style={[s.action,(busy||quote)&&s.disabled]}><Text style={s.actionLabel}>{t('Get gift price')}</Text></Pressable>}
-    {own&&addressId&&addressId!==wish.address_id?<Pressable accessibilityRole="button" disabled={busy}
-     onPress={()=>void saveWish(wish,addressId,wish.shared)} style={[s.action,busy&&s.disabled]}>
-      <Text style={s.actionLabel}>{t('Use wishlist address')}</Text>
-    </Pressable>:null}
-   </View>))}
+     {!own?<Pressable accessibilityRole="button" disabled={busy||!!quote} onPress={()=>void getPrice(wish)}
+       style={[s.action,(busy||quote)&&s.disabled]}><Text style={s.actionLabel}>{t('Get gift price')}</Text></Pressable>:
+      !wish.photo_url?visibility:null}
+    </View>;
+   }))}
    {own&&!direction?<View style={s.section}>
     <Text style={s.heading}>{t('Add a wish')}</Text>
     <Text style={s.muted}>{t(addressId?'New wishes use the delivery address selected in Wishlist settings.':'Choose a delivery address in Wishlist settings before adding a wish.')}</Text>

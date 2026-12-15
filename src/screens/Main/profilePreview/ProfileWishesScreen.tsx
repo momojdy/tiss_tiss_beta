@@ -7,7 +7,8 @@ import { palette, Pill, type Palette } from './profilePrimitives';
 import { WishRecognitionIcons } from '../home/discovery/PreviewWishlistScreen';
 import { readWishRecognition, type WishRecognitionCounts } from './wishRecognition';
 import { GoodiesWishlist, type DeliveredGoodiesGift, type GiftStatusFilter } from './GoodiesWishlist';
-import { WishlistReviewCards, WishReviewCards, WishVisibilityButton } from './WishReviewCards';
+import { WishlistReviewCards, WishReviewCards } from './WishReviewCards';
+import { WishProductPhoto, WishVisibilityButton } from './WishCards';
 import AddressesScreen from '../mainAddressesScreen';
 import { WishlistAddressSettings } from './WishlistAddressSettings';
 import { readWishlistDelivery, selectWishlistDelivery, type WishlistDelivery } from './wishlistDelivery';
@@ -290,15 +291,20 @@ function WishlistItems({ person, owner, c }: { person: string; owner: boolean; c
   const get = useCallback((offset: number) => readProfileWishlist(person, offset), [person]);
   const page = useWishPage(get, setProfileWishShared);
   return <View style={styles.items} testID="public-wishlist-items">
-    {page.items.map(item => <View key={item.row_key} style={[styles.row, styles.section, { backgroundColor: c.surface }]}>
-      {item.image_url ? <Image source={{ uri: item.image_url }} style={styles.image} /> : null}
-      <View style={styles.fill}>
-        <Text style={{ color: c.ink }}>{item.title}</Text>
-        {owner ? <Text style={{ color: c.muted }}>{t(item.shared ? 'Shown' : 'Hidden')}</Text> : null}
-      </View>
-      {owner ? <WishVisibilityButton c={c} title={item.title} shared={item.shared} disabled={page.saving}
-        onChange={value => void page.change(item.row_key, value)} /> : null}
-    </View>)}
+    {page.items.map(item => {
+      const visibility = owner ? <WishVisibilityButton c={c} title={item.title} shared={item.shared} disabled={page.saving}
+        overlay={!!item.image_url} onChange={value => void page.change(item.row_key, value)} /> : null;
+      return <View key={item.row_key} style={[styles.row, styles.section, { backgroundColor: c.surface }]}>
+        {item.image_url ? owner ? <WishProductPhoto c={c} source={{ uri: item.image_url }} thumbnail>
+          {visibility}
+        </WishProductPhoto> : <Image source={{ uri: item.image_url }} style={styles.image} /> : null}
+        <View style={styles.fill}>
+          <Text style={{ color: c.ink }}>{item.title}</Text>
+          {owner ? <Text style={{ color: c.muted }}>{t(item.shared ? 'Shown' : 'Hidden')}</Text> : null}
+        </View>
+        {!item.image_url ? visibility : null}
+      </View>;
+    })}
     <PageStatus c={c} {...page} empty={owner ? 'No active saved products yet.' : 'No public wishes yet.'} />
   </View>;
 }
