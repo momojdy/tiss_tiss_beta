@@ -10,6 +10,7 @@ export type Post={
  id:string;photo?:number;image?:ImageSourcePropType;title:string;byline?:string;details?:string;
  private:boolean;liked:boolean;saved:boolean;reacted:boolean;signature?:string;
  activity?:{kind:ProfileActivityKind;id:string};
+ work?:{id:string;own:boolean};
 };
 export const POSTS:Post[]=[
  {id:'sample-1',photo:2,title:'Little things for a happier home',private:false,liked:true,saved:false,reacted:true},
@@ -39,7 +40,7 @@ export type MemberConnectionKind='following'|'followers'|'friends';
 export type Route={id:string;page:'private'|'social'|'edit'|'privacy'|'media'|'compose'|'record'|'detail'|'creator'|'bodyAvatar'|'utility'|'connections'|'editField'|'connectionPerson'|'connectionNotices';personId?:string;person?:ConnectionPerson;connection?:MemberConnectionKind;field?:keyof Identity;title?:string;record?:RecordKey;post?:string;giftDirection?:'All'|'Received'|'Granted'};
 export const ROOT:Route={id:'private',page:'private'};
 export function filterMedia(items:Media[],filter:Filter){return items.filter(x=>filter==='All'||(filter==='Videos'&&x.kind==='video')||(filter==='Photos'&&x.kind==='photo')||(filter==='Live Photos'&&x.kind==='live'));}
-export function filterPosts(items:Post[],tab:Tab,privateOnly=false){return items.filter(p=>tab==='Works'?p.id.startsWith('work-')&&(!privateOnly||p.private):tab==='Liked'?p.liked:tab==='Collections'?p.saved:p.reacted);}
+export function filterPosts(items:Post[],tab:Tab,privateOnly=false){return items.filter(p=>tab==='Works'?p.id.startsWith('work-')&&p.work?.own!==false&&(!privateOnly||p.private):tab==='Liked'?p.liked:tab==='Collections'?p.saved:p.reacted);}
 export function toggleSelection(ids:string[],id:string){return ids.includes(id)?ids.filter(x=>x!==id):[...ids,id];}
 export function pushRoute(stack:Route[],route:Route){return stack[stack.length-1]?.id===route.id?stack:[...stack,route];}
 export function popRoute(stack:Route[]){return stack.length>1?stack.slice(0,-1):stack;}

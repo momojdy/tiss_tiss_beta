@@ -1,13 +1,27 @@
 export type ProfileActivityKind = 'liked' | 'collected';
+export type WorkActivityKind = ProfileActivityKind | 'reacted';
 export type ProfileActivity = Readonly<Record<ProfileActivityKind, readonly string[]>>;
-type Snapshot = ProfileActivity & { status: 'loading' | 'ready' | 'error' };
+export type ProfileWork = {
+  id: string; user_id: string; caption: string; media_path: string | null;
+  private_work: boolean; creator_signature: string | null; created_at: string;
+  image_url?: string;
+};
+export type WorkSelection = { id: string; kind: WorkActivityKind };
+type WorkState = { works: readonly ProfileWork[]; workSelections: readonly WorkSelection[] };
+export type ServerProfileActivity = ProfileActivity & WorkState;
+type Snapshot = ServerProfileActivity & { status: 'loading' | 'ready' | 'error'; backend: 'local' | 'server' | null };
 type Storage = {
   getItem: (key: string) => Promise<string | null>;
   setItem: (key: string, value: string) => Promise<unknown>;
 };
+export type ProfileActivityBackend = {
+  read: (owner: string, previous: ProfileActivity) => Promise<ServerProfileActivity | null>;
+  set: (owner: string, source: 'following' | 'arts_lits' | 'work', id: string, kind: WorkActivityKind, selected: boolean) => Promise<void>;
+};
 
 const emptyActivity: ProfileActivity = { liked: [], collected: [] };
-const initialSnapshot: Snapshot = { ...emptyActivity, status: 'loading' };
+const emptyWorks: WorkState = { works: [], workSelections: [] };
+const initialSnapshot: Snapshot = { ...emptyActivity, ...emptyWorks, status: 'loading', backend: null };
 const keyFor = (owner: string) => '@wantiss/profile-activity/v1/' + owner;
 const validId = (id: unknown): id is string => typeof id === 'string' && id.length > 0 && id.length <= 240;
 const ids = (value: unknown): string[] => Array.isArray(value) ? [...new Set(value.filter(validId))] : [];
@@ -22,12 +36,14 @@ function readActivity(raw: string | null): ProfileActivity {
   }
 }
 
-/** Local preview selections belong to one account. The source button and profile share a single record. */
-export function createProfileActivityStore(storage: Storage) {
+function updateIds(previous: readonly string[], id: string, selected: boolean) {
+  if (!selected) return previous.filter(item => item !== id);
+  return previous.includes(id) ? previous : [id, ...previous];
+}
+
+export function createProfileActivityStore(storage: Storage, backend?: ProfileActivityBackend) {
   type Account = {
-    snapshot: Snapshot;
-    hydration?: Promise<void>;
-    writes: Promise<unknown>;
+    snapshot: Snapshot; legacy?: ProfileActivity; hydration?: Promise<void>; writes: Promise<unknown>;
   };
   const accounts = new Map<string, Account>();
   const listeners = new Set<() => void>();
@@ -45,42 +61,84 @@ export function createProfileActivityStore(storage: Storage) {
     listeners.forEach(listener => listener());
   }
 
-  function hydrate(owner: string) {
+  async function load(owner: string, account: Account) {
+    try {
+      if (!account.legacy) {
+        try { account.legacy = readActivity(await storage.getItem(keyFor(owner))); }
+        catch (error) { if (!backend) throw error; }
+      }
+      const remote = backend ? await backend.read(owner, account.legacy ?? emptyActivity) : null;
+      if (remote) {
+        if (account.legacy) account.legacy = emptyActivity;
+        publish(account, { ...remote, status: 'ready', backend: 'server' });
+      } else if (account.snapshot.backend === 'server' || !account.legacy) {
+        publish(account, { ...account.snapshot, status: 'error' });
+      } else {
+        publish(account, { ...account.legacy, ...emptyWorks, status: 'ready', backend: 'local' });
+      }
+    } catch {
+      publish(account, { ...account.snapshot, status: 'error' });
+    }
+  }
+
+  function queue<T>(account: Account, run: () => Promise<T>): Promise<T> {
+    const result = account.writes.then(run, run);
+    account.writes = result;
+    return result;
+  }
+
+  function hydrate(owner: string, refresh = false) {
     const account = getAccount(owner);
     if (account.hydration) return account.hydration;
-    account.hydration = Promise.resolve().then(() => storage.getItem(keyFor(owner))).then(raw => {
-      publish(account, { ...readActivity(raw), status: 'ready' });
-    }).catch(() => {
-      account.hydration = undefined;
-      publish(account, { ...account.snapshot, status: 'error' });
-    });
+    if (!refresh && account.snapshot.status === 'ready') return Promise.resolve();
+    account.hydration = queue(account, () => load(owner, account)).finally(() => { account.hydration = undefined; });
     return account.hydration;
   }
 
   function toggle(owner: string, kind: ProfileActivityKind, id: string, selected?: boolean) {
     if (!validId(id)) return Promise.resolve(false);
     const account = getAccount(owner);
-    const save = async () => {
-      await hydrate(owner);
+    return queue(account, async () => {
+      if (account.snapshot.status !== 'ready') await load(owner, account);
       if (account.snapshot.status !== 'ready') return false;
-      const { liked, collected } = account.snapshot;
-      const previous = account.snapshot[kind];
-      const alreadySelected = previous.includes(id);
-      const nextSelected = selected ?? !alreadySelected;
-      if (nextSelected === alreadySelected) return true;
-      const next: ProfileActivity = { liked, collected, [kind]: nextSelected
-        ? [id, ...previous] : previous.filter(item => item !== id) };
+      const previous = account.snapshot[kind].includes(id);
+      const next = selected ?? !previous;
+      if (next === previous) return true;
+      const activity: ProfileActivity = {
+        liked: account.snapshot.liked, collected: account.snapshot.collected,
+        [kind]: updateIds(account.snapshot[kind], id, next),
+      };
       try {
-        await storage.setItem(keyFor(owner), JSON.stringify(next));
-        publish(account, { ...next, status: 'ready' });
+        if (account.snapshot.backend === 'server' && backend) {
+          await backend.set(owner, kind === 'liked' ? 'following' : 'arts_lits', id, kind, next);
+        } else {
+          await storage.setItem(keyFor(owner), JSON.stringify(activity));
+          account.legacy = activity;
+        }
+        publish(account, { ...account.snapshot, ...activity, status: 'ready' });
         return true;
       } catch {
         return false;
       }
-    };
-    const result = account.writes.then(save);
-    account.writes = result;
-    return result;
+    });
+  }
+
+  function toggleWork(owner: string, kind: WorkActivityKind, id: string, selected?: boolean) {
+    const account = getAccount(owner);
+    return queue(account, async () => {
+      if (account.snapshot.status !== 'ready') await load(owner, account);
+      if (!backend || account.snapshot.backend !== 'server' || account.snapshot.status !== 'ready') return false;
+      const previous = account.snapshot.workSelections.some(item => item.id === id && item.kind === kind);
+      const next = selected ?? !previous;
+      if (next === previous) return true;
+      try {
+        await backend.set(owner, 'work', id, kind, next);
+        await load(owner, account);
+        return true;
+      } catch {
+        return false;
+      }
+    });
   }
 
   return {
@@ -89,7 +147,6 @@ export function createProfileActivityStore(storage: Storage) {
       listeners.add(listener);
       return () => { listeners.delete(listener); };
     },
-    hydrate,
-    toggle,
+    hydrate, toggle, toggleWork,
   };
 }

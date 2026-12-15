@@ -1,0 +1,85 @@
+import { PGlite } from 'npm:@electric-sql/pglite@0.3.14';
+import assert from 'node:assert/strict';
+
+const id = (n:number) => 'a0000000-0000-4000-8000-' + String(n).padStart(12,'0');
+const [owner,viewer,other,publicWork,draftWork] = [1,2,3,4,5].map(id);
+const media = owner+'/'+publicWork+'.jpg';
+
+Deno.test('account activity, Works visibility and private photo deletion', async()=>{
+ const db=new PGlite();
+ try{
+  await db.exec(`
+   create role authenticated;create role anon;create role service_role;
+   create schema auth;create schema private;create schema storage;
+   grant usage on schema auth, private, storage to authenticated,anon;
+   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+   create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
+   create table auth.users(id uuid primary key);
+   create table public.profiles(id uuid primary key,profile_signature_ink text);
+   create table public.user_friendships(requester_id uuid,recipient_id uuid,status text);
+   create table storage.buckets(id text primary key,name text,public bool,file_size_limit int,allowed_mime_types text[]);
+   create table storage.objects(bucket_id text,name text,owner_id text,primary key(bucket_id,name));
+   alter table storage.objects enable row level security;
+   grant select,insert,delete on storage.objects to authenticated;
+  `);
+  await db.exec(await Deno.readTextFile(new URL('../../migrations/20261215113554_wantiss_server_profile_activity.sql', import.meta.url)));
+  const rows=async(sql:string,args:unknown[]=[]) => (await db.query<Record<string,any>>(sql,args)).rows;
+  const as=async(role:string,user='',claims='{}')=>{
+   await db.exec('reset role');
+   await rows("select set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claims',$2,false)",[user,claims]);
+   await db.exec('set role '+role);
+  };
+  const own=await rows('select count(*)::int as count from private.wantiss_profile_targets');
+  assert.equal(own[0].count,103);
+  for(const actor of [owner,viewer,other])await rows('insert into auth.users(id) values($1)',[actor]);
+  await rows("insert into public.profiles values($1,'M14 20 L100 250')",[owner]);
+  const read=async(user:string,likes:string[]=[],collections:string[]=[]) => (await rows('select public.wantiss_get_profile_activity($1,$2::text[],$3::text[]) as data',[user,likes,collections]))[0].data;
+  const set=async(user:string,source:string,key:string,kind:string,on=true) => (await rows('select public.wantiss_set_profile_selection($1,$2,$3,$4,$5) as selected',[user,source,key,kind,on]))[0].selected;
+  const works=async(user:string)=> (await rows('select public.wantiss_read_profile_works($1) as data',[user]))[0].data;
+  await as('anon');
+  await assert.rejects(read(owner),{code:'42501'});
+  await assert.rejects(works(owner),{code:'42501'});
+  await as('authenticated',owner,'{"is_anonymous":true}');
+  await assert.rejects(read(owner),{code:'42501'});
+  await as('authenticated',owner);
+  await assert.rejects(read(viewer),{code:'42501'});
+  await assert.rejects(rows('select * from private.wantiss_profile_selections'),{code:'42501'});
+  await assert.rejects(set(viewer,'following','corner','liked'),{code:'42501'});
+  await assert.rejects(set(owner,'following','made-up-id','liked'),{code:'22023'});
+  await assert.rejects(set(owner,'arts_lits','p01','reacted'),{code:'22023'});
+  assert.equal((await read(owner,['corner','bad-id'],['p01'])).selections.length,2);
+  assert.equal(await set(owner,'following','corner','liked',false),false);
+  assert.equal((await read(owner,['corner'],['p01'])).selections.length,1);
+  const publish=async(user:string,work:string,path:string|null,privateWork:boolean,sign=false)=> (await rows('select public.wantiss_publish_profile_work($1,$2,$3,$4,$5,$6) as data',[user,work,'A meaningful title',path,privateWork,sign]))[0].data;
+  await assert.rejects(publish(owner,publicWork,media,false,true),{code:'22023'});
+  await rows("insert into storage.objects values('wantiss-works',$1,$2)",[media,owner]);
+  const published=await publish(owner,publicWork,media,false,true);
+  assert.equal(published.creator_signature,'M14 20 L100 250');
+  assert.deepEqual(await publish(owner,publicWork,media,false,true),published);
+  await publish(owner,draftWork,null,true);
+  assert.equal((await works(owner)).length,2);
+  await as('authenticated',viewer);
+  assert.deepEqual((await works(owner)).map((w:{id:string})=>w.id),[publicWork]);
+  assert.equal((await rows("select name from storage.objects where bucket_id='wantiss-works'")).length,1);
+  assert.equal(await set(viewer,'work',publicWork,'reacted'),true);
+  assert.equal(await set(viewer,'work',publicWork,'reacted'),true);
+  assert.equal((await read(viewer)).selections.length,1);
+  assert.equal((await read(viewer)).works[0].id,publicWork);
+  await assert.rejects(set(viewer,'work',draftWork,'reacted'),{code:'22023'});
+  await assert.rejects(publish(viewer,publicWork,null,false),{code:'42501'});
+  await as('postgres');
+  await rows("insert into public.user_friendships values($1,$2,'blocked')",[owner,viewer]);
+  await as('authenticated',viewer);
+  assert.deepEqual(await works(owner),[]);
+  assert.deepEqual((await read(viewer)).selections,[]);
+  assert.equal((await rows("select name from storage.objects where bucket_id='wantiss-works'")).length,0);
+  await as('authenticated',owner);
+  assert.equal((await rows("delete from storage.objects where name=$1 returning name",[media])).length,0);
+  assert.equal((await rows('select * from public.wantiss_delete_profile_works($1,$2)',[owner,[publicWork]]))[0].media_path,media);
+  assert.equal((await rows("delete from storage.objects where name=$1 returning name",[media])).length,1);
+  await as('postgres');
+  assert.equal((await rows("select count(*)::int as count from private.wantiss_profile_selections where user_id=$1",[viewer]))[0].count,0);
+  await rows('delete from auth.users where id=$1',[owner]);
+  assert.equal((await rows("select count(*)::int as count from private.wantiss_profile_targets where source='work'"))[0].count,0);
+ } finally { await db.close(); }
+});

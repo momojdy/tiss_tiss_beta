@@ -29,10 +29,12 @@ The mobile-width browser walkthrough verified both themes, all four Creator Cent
 
 ## Profile activity and creator signature
 
-- **Like publication** in the Following preview adds the publication to **Liked**. **Save to collection** in Arts & Lits adds the item to **Collections**. The existing buttons and the profile read the same selections. Unliking or removing a collection item updates both views.
-- The signed-in preview activity is stored on this device for that account. Earlier standalone Arts & Lits sample saves keep their original preview storage. These selections use preview content and stay in the owner's view. A Work's existing Like, Collect, and React controls still operate within its preview session.
+- **Like publication** in Following adds the publication to **Liked**. **Save to collection** in Arts & Lits adds the item to **Collections**. The existing content uses stable backend references once the migration is installed. Like, Collect, and React on a saved Work update the corresponding account tabs, and undoing an action updates both views. These tabs stay private to the signed-in member and refresh when reopened or when the app returns to the foreground.
+- **Create a work** saves a caption with an optional photo. Works start private. A member can turn off **Private work** before saving to show it on their profile and accept Like, Collect, or React actions. The database checks blocks and visibility when displaying a Work or reading its image. Media reads use signed URLs from a private bucket.
+- The first backend refresh imports selections already stored for that account on the device. Old device selections cannot re-add a Like or collection item that was removed on the server. Builds keep the existing local preview on projects where the new API is unavailable.
 - Attached creator signatures use a transparent overlay with an outline on the ink for contrast. This applies to Works and both inline and photo Moment signatures. The signature editor keeps its existing drawing surface.
-- Targeted tests cover the source Like and Save callbacks, account-scoped persistence and undo, and the matching profile tabs. A mobile-width browser check confirmed transparent ink on the signed sample Work. The broader Arts & Lits homepage harness still stops at its existing `./preferences` import error. Native-device rendering is pending.
+- Production rollout requires approval for migration `20261215113554_wantiss_server_profile_activity.sql` and the app release. The production project still uses the local profile preview. The Following and Arts & Lits catalog entries retain their existing preview scope.
+- Isolated database tests cover ownership, legacy import, private and blocked Work access, signed media permissions, persistent reactions, and deletion. Client tests cover both source callbacks and synchronization between two device stores. TypeScript, lint, and the Android export passed. The Home Following suite retained its baseline source-guard failures. Authenticated device testing against a hosted staging database is still pending.
 
 ## Wantiss Member · Privacy & Permissions
 

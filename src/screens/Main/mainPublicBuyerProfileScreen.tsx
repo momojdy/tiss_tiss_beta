@@ -6,6 +6,7 @@ import { PublicBirthday } from '../../shared/member/PublicBirthday';
 import { GenderBadge } from '../../shared/member/GenderBadge';
 import { CreatorSignature } from '../../shared/member/CreatorSignature';
 import {ProfileWishesScreen} from './profilePreview/ProfileWishesScreen';
+import {ProfilePublishedWorks} from './profilePreview/ProfilePublishedWorks';
 import type {GiftDirection} from './profilePreview/profileWishes';
 import {useWantissLanguage} from '../../lib/wantissLanguage';
 import { compactBioSpacing, type GenderChoice } from '../../shared/member/memberIdentity';
@@ -83,6 +84,7 @@ export default function PublicBuyerProfileScreen({profile,onBack,onOpenMoments,o
    <View style={s.section}><View style={s.sectionHeading}><View><Text style={s.sectionTitle}>Flyz Moments</Text><Text style={s.sectionSub}>Little highlights worth sharing</Text></View><Pressable onPress={()=>profile.owner_user_id&&onOpenMoments?.(profile.owner_user_id,name)}><Text style={s.viewAll}>View all ›</Text></Pressable></View>
     {loading?<ActivityIndicator color="#B85D91" style={{padding:22}}/>:moments.length?<View style={s.momentGrid}>{moments.map(moment=><Pressable key={moment.id} style={s.momentTile} onPress={()=>profile.owner_user_id&&onOpenMoments?.(profile.owner_user_id,name,moment.id)}>{moment.media_type==='image'?<Image source={{uri:moment.display_url}} style={s.momentImage}/>:<View style={s.videoTile}><Ionicons name="play-circle" size={34} color="#FFF"/></View>}<View style={s.momentOverlay}><Ionicons name={moment.media_type==='video'?'videocam':'heart'} size={13} color="#FFF"/><Text numberOfLines={2} style={s.momentCaption}>{moment.caption||'A Flyz moment'}</Text></View><CreatorSignature path={moment.creator_signature}/></Pressable>)}</View>:<View style={s.momentsEmpty}><View style={s.emptyIcon}><Ionicons name="sparkles-outline" size={22} color="#315AA6"/></View><Text style={s.emptyTitle}>Their story is just beginning</Text><Text style={s.emptyText}>When they share a Moment on Flyz, their highlights can show up here.</Text></View>}
    </View>
+   {viewerId&&profile.owner_user_id?<ProfilePublishedWorks key={viewerId+':'+profile.owner_user_id} person={profile.owner_user_id} viewer={viewerId} dark={false}/>:null}
    <View style={s.footerNote}><Ionicons name="lock-closed-outline" size={16} color="#B85D91"/><Text style={s.footerText}>Only information allowed by their privacy settings is shown here.</Text></View>
   </ScrollView>
  </View>;

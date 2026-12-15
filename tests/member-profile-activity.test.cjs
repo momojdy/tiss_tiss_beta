@@ -22,7 +22,7 @@ function readModule(relative) {
 }
 
 const { createProfileActivityStore } = readModule('src/lib/profileActivityStore.ts');
-const { profileActivityPosts } = readModule('src/screens/Main/profilePreview/profileActivityPosts.ts');
+const { profileActivityPosts, profileWorkPosts } = readModule('src/screens/Main/profilePreview/profileActivityPosts.ts');
 const { filterPosts } = readModule('src/screens/Main/profilePreview/profilePreviewModel.ts');
 
 function memoryStorage() {
@@ -106,4 +106,50 @@ test('the Arts & Lits save handler sends the current account’s item to Collect
   togglePref('saved', 'p01');
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(store.snapshot('momo').collected, []);
+});
+
+test('confirmed server selections are shared by two devices, including a Work reaction', async () => {
+  const saved = { liked: [], collected: [], workSelections: [] };
+  const work = {
+    id: 'creator-post', user_id: 'creator', caption: 'A photo story', media_path: null,
+    private_work: false, creator_signature: null, created_at: '2026-12-15T00:00:00Z',
+  };
+  const writes = [];
+  let unavailable = false;
+  const backend = {
+    read: async (owner, previous) => {
+      assert.equal(owner, 'member');
+      if (unavailable) throw Error('network unavailable');
+      assert.deepEqual(previous, { liked: [], collected: [] });
+      return { ...saved, works: [work] };
+    },
+    set: async (owner, source, id, kind, selected) => {
+      writes.push([owner, source, id, kind, selected]);
+      if (source === 'work') saved.workSelections = selected ? [{ id, kind }] : [];
+      else saved[kind] = selected ? [id] : [];
+    },
+  };
+  const device = createProfileActivityStore(memoryStorage(), backend);
+  const otherDevice = createProfileActivityStore(memoryStorage(), backend);
+  assert.equal(await device.toggle('member', 'liked', 'corner'), true);
+  assert.equal(await device.toggle('member', 'collected', 'p01'), true);
+  assert.equal(await device.toggleWork('member', 'reacted', work.id), true);
+  await otherDevice.hydrate('member');
+  const synced = otherDevice.snapshot('member');
+  assert.deepEqual(synced.liked, ['corner']);
+  assert.deepEqual(synced.collected, ['p01']);
+  assert.equal(synced.backend, 'server');
+  const works = profileWorkPosts(synced, 'member');
+  assert.deepEqual(filterPosts(works, 'Reactions').map(item => item.title), ['A photo story']);
+  assert.deepEqual(filterPosts(works, 'Works'), []);
+  assert.deepEqual(writes, [
+    ['member', 'following', 'corner', 'liked', true],
+    ['member', 'arts_lits', 'p01', 'collected', true],
+    ['member', 'work', 'creator-post', 'reacted', true],
+  ]);
+  unavailable = true;
+  await otherDevice.hydrate('member', true);
+  assert.equal(await otherDevice.toggle('member', 'liked', 'corner'), false);
+  assert.deepEqual(otherDevice.snapshot('member').liked, ['corner']);
+  assert.equal(writes.length, 3);
 });

@@ -1,0 +1,114 @@
+import { supabase } from './supabase';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { ProfileActivityBackend, ProfileWork, ServerProfileActivity, WorkSelection, WorkActivityKind } from './profileActivityStore';
+
+const MISSING_RPC = 'PGRST202';
+const mediaBucket = 'wantiss-works';
+const cleanupTasks = new Map<string, Promise<boolean>>();
+export const workPhotoLimit = 6 * 1024 * 1024;
+export type WorkMedia = { uri: string; contentType: 'image/jpeg' | 'image/png' | 'image/webp'; extension: 'jpg' | 'png' | 'webp' };
+
+function queueWorkPhotoCleanup(owner: string, additional: readonly string[] = []) {
+  const key = '@wantiss/work-photo-cleanup/v1/' + owner;
+  const clean = async () => {
+    let stored: unknown;
+    try { stored = JSON.parse((await AsyncStorage.getItem(key)) ?? '[]'); } catch { stored = []; }
+    const paths = [...new Set([...additional, ...(Array.isArray(stored) ? stored : [])])]
+      .filter((path): path is string => typeof path === 'string' && path.startsWith(owner + '/'));
+    if (!paths.length) return true;
+    try {
+      await AsyncStorage.setItem(key, JSON.stringify(paths));
+      const { error } = await supabase.storage.from(mediaBucket).remove(paths);
+      if (error) return false;
+      await AsyncStorage.removeItem(key);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const result = (cleanupTasks.get(owner) ?? Promise.resolve(true)).then(clean);
+  cleanupTasks.set(owner, result);
+  void result.finally(() => { if (cleanupTasks.get(owner) === result) cleanupTasks.delete(owner); });
+  return result;
+}
+
+function activityKind(kind: unknown): kind is WorkActivityKind {
+  return kind === 'liked' || kind === 'collected' || kind === 'reacted';
+}
+
+async function signImages(works: ProfileWork[]) {
+  const paths = [...new Set(works.flatMap(row => row.media_path ? [row.media_path] : []))];
+  if (!paths.length) return works;
+  const { data } = await supabase.storage.from(mediaBucket).createSignedUrls(paths, 300);
+  const urls = new Map((data ?? []).flatMap(link => link.path && link.signedUrl && !link.error
+    ? [[link.path, link.signedUrl] as const] : []));
+  return works.map(row => ({ ...row, image_url: row.media_path ? urls.get(row.media_path) : undefined }));
+}
+
+export const profileActivityBackend: ProfileActivityBackend = {
+  async read(owner, previous): Promise<ServerProfileActivity | null> {
+    const { data, error } = await supabase.rpc('wantiss_get_profile_activity', {
+      p_owner: owner, p_old_likes: previous.liked, p_old_collections: previous.collected,
+    });
+    if (error?.code === MISSING_RPC) return null;
+    if (error) throw error;
+    if (!Array.isArray(data?.works) || !Array.isArray(data?.selections)) throw new Error('Invalid profile activity response');
+    void queueWorkPhotoCleanup(owner);
+    const liked: string[] = [], collected: string[] = [], workSelections: WorkSelection[] = [];
+    for (const item of data.selections) {
+      if (typeof item?.id !== 'string' || !activityKind(item.kind)) continue;
+      if (item.source === 'following' && item.kind === 'liked') liked.push(item.id);
+      if (item.source === 'arts_lits' && item.kind === 'collected') collected.push(item.id);
+      if (item.source === 'work') workSelections.push({ id: item.id, kind: item.kind });
+    }
+    return { liked, collected, workSelections, works: await signImages(data.works) };
+  },
+  async set(owner, source, id, kind, selected) {
+    const { data, error } = await supabase.rpc('wantiss_set_profile_selection', {
+      p_owner: owner, p_source: source, p_key: id, p_kind: kind, p_selected: selected,
+    });
+    if (error) throw error;
+    if (data !== selected) throw new Error('Profile activity was not confirmed');
+  },
+};
+
+export async function readPublishedWorks(person: string): Promise<ProfileWork[] | null> {
+  const { data, error } = await supabase.rpc('wantiss_read_profile_works', { p_person: person });
+  if (error?.code === MISSING_RPC) return null;
+  if (error) throw error;
+  return signImages(data ?? []);
+}
+
+export async function publishProfileWork(owner: string, id: string, caption: string, privateWork: boolean,
+  sign: boolean, media?: WorkMedia, bytes?: ArrayBuffer) {
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+  if (authError || auth.user?.id !== owner) throw new Error('Sign in again to save this Work.');
+  const path = media ? owner + '/' + id + '.' + media.extension : null;
+  if (media && path) {
+    if (!bytes?.byteLength || bytes.byteLength > workPhotoLimit) throw new Error('Choose a photo smaller than 6 MB.');
+    const { error } = await supabase.storage.from(mediaBucket).upload(path, bytes, {
+      contentType: media.contentType, upsert: false,
+    });
+    // A retry after a dropped response may find its own existing upload.
+    const duplicate = error && (error.status === 409 || error.statusCode === '409' ||
+      ('code' in error && (error.code === 'ResourceAlreadyExists' || error.code === 'Duplicate')));
+    if (error && !duplicate) throw error;
+  }
+  const { data, error } = await supabase.rpc('wantiss_publish_profile_work', {
+    p_owner: owner, p_id: id, p_caption: caption, p_media_path: path, p_private: privateWork, p_sign: sign,
+  });
+  if (error) throw error;
+  if (data?.id !== id) throw new Error('The Work was not confirmed');
+}
+
+export function discardUnpublishedWorkPhoto(owner: string, id: string, media: WorkMedia) {
+  return queueWorkPhotoCleanup(owner, [owner + '/' + id + '.' + media.extension]);
+}
+
+export async function deleteProfileWorks(owner: string, ids: readonly string[]) {
+  const { data, error } = await supabase.rpc('wantiss_delete_profile_works', { p_owner: owner, p_ids: ids });
+  if (error) throw error;
+  const paths = (data ?? []).map((row: { media_path: string | null }) => row.media_path)
+    .filter((path: unknown): path is string => typeof path === 'string' && path.startsWith(owner + '/'));
+  return queueWorkPhotoCleanup(owner, paths);
+}

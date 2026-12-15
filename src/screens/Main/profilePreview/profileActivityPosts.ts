@@ -2,7 +2,7 @@ import { referenceAssets } from '../../ArtsLits/assets';
 import { BOOKS, catalog, exhibitions, works } from '../../ArtsLits/catalog';
 import { discoveryItem } from '../../ArtsLits/homeRegistry';
 import { FOLLOWING_POSTS, followingProducts } from '../home/discovery/previewFollowingModel';
-import type { ProfileActivity } from '../../../lib/profileActivityStore';
+import type { ProfileActivity, ServerProfileActivity } from '../../../lib/profileActivityStore';
 import type { Post } from './profilePreviewModel';
 
 function collectionEntry(id: string, locale: string) {
@@ -37,4 +37,16 @@ export function profileActivityPosts(activity: ProfileActivity, locale: string):
     }] : [];
   });
   return [...liked, ...collected];
+}
+
+export function profileWorkPosts(activity: ServerProfileActivity, owner: string): Post[] {
+  return activity.works.map(work => {
+    const selected = new Set(activity.workSelections.filter(selection => selection.id === work.id).map(selection => selection.kind));
+    return {
+      id: 'work-' + work.id, title: work.caption, image: work.image_url ? { uri: work.image_url } : undefined,
+      private: work.private_work, signature: work.creator_signature ?? undefined,
+      liked: selected.has('liked'), saved: selected.has('collected'), reacted: selected.has('reacted'),
+      work: { id: work.id, own: work.user_id === owner },
+    };
+  });
 }

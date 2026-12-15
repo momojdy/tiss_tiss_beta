@@ -3428,6 +3428,184 @@
       ]
     }
   },
+  "serverProfileActivity": {
+    "src/screens/Main/mainMessagesScreen.tsx": {
+      "before": "f54eb56184b22aebcd97f1025b4fc4c244b51b71",
+      "after": "5f4b84e269cd131dc3d0e6ea3a1a3a3597eb46b3",
+      "reverseEdits": [
+        [
+          3347,
+          78,
+          ""
+        ],
+        [
+          88078,
+          1410,
+          " </>}</View>{personPreview.status==='accepted'?<View style={s.personSection}><Text style={s.personLabel}>Contact privacy</Text>{([['hide_my_moments','Hide my Moments from this person'],['hide_their_moments','Hide this person’s Moments']] as const).map(([key,label])=><Pressable key={key} style={s.privacyRow} disabled={profileBusy} onPress={()=>void changeContactPrivacy(key)}><Text style={s.personValue}>{label}</Text><SmoothPrivacySwitch value={contactPrivacy[key]}/></Pressable>)}</View>:null}{personPreview.id!==currentUserId&&personPreview.status!=='accepted'&&personPreview.status!=='pending'?<Pressable style={s.personPrimary} disabled={profileBusy} onPress={()=>void (connectionProfileId?actOnConnection('request'):requestFriend(personPreview.id))}><Text style={s.personPrimaryText}>Send friend request</Text></Pressable>:null}{personPreview.status==='pending'?<><Text style={s.personHint}>{personPreview.isRequester?'Request sent':'Friend request received'}</Text>{personPreview.isRequester&&(personPreview.requestId||connectionProfileId)?<Pressable disabled={profileBusy} onPress={()=>void (connectionProfileId?actOnConnection('cancel'):cancelFriendRequest())} style={s.cancelRequest}><Text style={s.cancelRequestText}>Delete request</Text></Pressable>:null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/mainPublicBuyerProfileScreen.tsx": {
+      "before": "3ddfab6959f95da5ad8dbb3155def016e08d3d4a",
+      "after": "c5ffd9fb768af5974f0d4ea6f7c3bc9949a9472a",
+      "reverseEdits": [
+        [
+          573,
+          78,
+          ""
+        ],
+        [
+          13070,
+          170,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/ProfilePages.tsx": {
+      "before": "b58625cc27f5ce9a4edfbad2e8474fb09a02a491",
+      "after": "8f3193311a45d5cc5b2cadef75d910c27ef3cdd9",
+      "reverseEdits": [
+        [
+          18889,
+          44,
+          " const activityFeedback=(tab==='Liked'||tab==='Collections')?activity?.feedback:null;\n"
+        ],
+        [
+          21712,
+          1613,
+          " <View {...swipe.panHandlers} style={{minHeight:255}}>{activityFeedback??(albums&&demo?demo.album:items.length?<View style={{flexDirection:'row',flexWrap:'wrap',paddingHorizontal:3,gap:5}}>{items.map(p=><Pressable key={p.id} onPress={()=>batch?setSelected(toggleSelection(selected,p.id)):go({id:p.id,page:'detail',post:p.id,title:p.title})} style={{width:(contentWidth-11)/2}}><View style={{aspectRatio:3/4,backgroundColor:c.raised,borderRadius:5,overflow:'hidden'}}><Image source={profilePostImage(p)} style={{width:'100%',height:'100%'}}/><CreatorSignature path={p.signature}/>{!p.activity?<View style={{position:'absolute',left:5,top:5,backgroundColor:'#0007',padding:3,borderRadius:4}}><Glyph name={p.private?'lock':'play'} color=\"#FFF\" size={14}/></View>:null}{batch?<View style={[s.selection,{backgroundColor:selected.includes(p.id)?ACCENT:'#0004'}]}>{selected.includes(p.id)?<Glyph name=\"check\" color=\"#FFF\" size={13}/>:null}</View>:null}</View><Text numberOfLines={2} style={{color:c.ink,fontSize:12,padding:5}}>{p.title}</Text><View style={[s.inline,{paddingHorizontal:5,paddingBottom:8}]}><Text style={{color:c.muted,fontSize:10,flex:1}}>{p.byline??(demo&&tab==='Works'?(p.private||privacy.works==='Only me'?'Only you':privacy.works==='Followers'?'Followers':'Shared with visitors'):'Creator')}</Text><Glyph name={tab==='Reactions'?'sparkle':'heart'} color={c.accent} size={13}/></View></Pressable>)}</View>:<Empty c={c} text={privateOnly?'No private works yet':'Nothing here yet'}/>)}</View>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+      "before": "e438adea96f3444962bf8b54cef1e15e0104cfa0",
+      "after": "dc9b97624d7e5112e957a26275c8dffd1038d89a",
+      "reverseEdits": [
+        [
+          1581,
+          311,
+          "import {profileActivityPosts} from './profileActivityPosts';\n"
+        ],
+        [
+          5867,
+          206,
+          ""
+        ],
+        [
+          6375,
+          898,
+          " const back=()=>{if(current.page==='editField'&&editLock.current)return;if(menu){setMenu(null);return;}if(sheet){if(sheet!=='photo'||!photoLock.current)setSheet(null);return;}if(current.id==='wish-recognition'&&giftBack.current?.())return;if(current.id==='membership'&&membershipBack.current?.())return;if(current.page==='record'&&current.record==='sizes'&&sizeBack.current?.())return;if(current.page==='record'&&current.record==='skin'&&skinBack.current?.())return;if((current.page==='connectionPerson'||current.id==='advanced-profile')&&connectionBack.current?.())return;if(stack.length===1){onClose();return;}if(current.page==='media')setMedia([]);setStack(prev=>popRoute(prev));};\n"
+        ],
+        [
+          7942,
+          1726,
+          " const profilePosts=memberUserId?[...posts,...profileActivityPosts(activity,locale)]:posts;\n"
+        ],
+        [
+          11064,
+          802,
+          " case 'media':return <MediaPage back={back} selected={media} setSelected={setMedia} onNext={()=>go({id:'compose',page:'compose'})}/>;\n case 'compose':return <ComposePage c={c} selected={media} back={back} signature={account?.signatureInk} publish={publish}/>;\n"
+        ],
+        [
+          14312,
+          67,
+          ""
+        ],
+        [
+          14996,
+          408,
+          "       label={key==='liked'?'Like':key==='saved'?'Collect':'React'} selected={post[key]}\n       onPress={()=>setPosts(previous=>previous.map(item=>item.id===post.id?{...item,[key]:!item[key]}:item))}/>)}\n"
+        ],
+        [
+          15766,
+          369,
+          " case 'creator':return <View style={{flex:1,backgroundColor:c.bg}}><Header title=\"Creator center\" c={c} back={back}/><Row c={c} label=\"Create a work\" onPress={()=>go({id:'media',page:'media'})}/><Row c={c} label=\"My works\" value={String(filterPosts(posts,'Works').length)} onPress={()=>{setTab('Works');back();}}/><Empty c={c} text=\"Creator workspace\"/></View>;\n"
+        ],
+        [
+          19440,
+          1489,
+          " {sheet==='photo'&&memberUserId?<MemberPhotoSheet c={c} userId={memberUserId} avatarUrl={account?.avatarUrl??null} lock={photoLock} onSaved={updatePhoto} onRefresh={retry} onClose={()=>setSheet(null)}/>:sheet==='wardrobe'?<WardrobeSourceSheet c={c} reduce={reduce} close={()=>setSheet(null)} choose={mode=>{setWardrobeMode(mode);setSheet(null);setStack(prev=>pushRoute(prev,{id:'wardrobe-media',page:'utility',title:'Wardrobe import'}));}}/>:sheet?<View style={s.overlay} accessibilityViewIsModal><Pressable style={StyleSheet.absoluteFill} onPress={()=>setSheet(null)} accessibilityLabel=\"Dismiss sheet\"/><View style={[s.sheet,{backgroundColor:c.surface,paddingBottom:insets.bottom+14}]}>{sheet==='manage'?<><Row c={c} label={privateOnly?'Show all works':'View private works only'} onPress={()=>{setPrivateOnly(!privateOnly);setSheet(null);}}/><Row c={c} label=\"Batch management\" onPress={()=>{setBatch(true);setSheet(null);}}/></>:sheet==='delete'?<><Text style={{color:c.ink,fontSize:15}}>Delete selected works?</Text><Row c={c} label=\"Confirm delete\" onPress={()=>{setPosts(p=>p.filter(x=>!selected.includes(x.id)));setSelected([]);setBatch(false);setSheet(null);}}/></>:<><Text style={{color:c.ink,fontSize:15}}>Share profile</Text><Row c={c} label=\"Copy profile link\" onPress={()=>setSheet(null)}/><Text style={{color:c.muted,fontSize:11}}>Public profile links are unavailable.</Text></>}<Pressable onPress={()=>setSheet(null)} style={{alignItems:'center',padding:15}}><Text style={{color:c.accent,fontSize:14}}>Cancel</Text></Pressable></View></View>:null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/ProfileTools.tsx": {
+      "before": "1e6ca856e119c2aea84ecd216afd0b2a1b6b6e74",
+      "after": "bfeddfb717ac466692f0abcc875213d485a83184",
+      "reverseEdits": [
+        [
+          8393,
+          80,
+          "export function ComposePage({ c, selected, back, publish, signature }: {\n"
+        ],
+        [
+          8632,
+          93,
+          ""
+        ],
+        [
+          8776,
+          59,
+          "  const [privateWork, setPrivateWork] = useState(false);\n"
+        ],
+        [
+          8920,
+          119,
+          ""
+        ],
+        [
+          9099,
+          60,
+          "    <Header title=\"Create a work\" c={c} back={back} />\n"
+        ],
+        [
+          9368,
+          282,
+          "        {selected.map(id => <Image key={id} source={photos[MEDIA.find(item => item.id === id)?.photo ?? 0]} style={{ width: 82, height: 92, borderRadius: 6 }} />)}\n"
+        ],
+        [
+          9664,
+          206,
+          "      <TextInput multiline value={caption} onChangeText={setCaption} placeholder=\"Write a caption\" placeholderTextColor={c.muted}\n"
+        ],
+        [
+          10011,
+          254,
+          "        <Text style={{ color: c.ink, flex: 1 }}>Private work</Text>\n        <Switch accessibilityLabel=\"Private work\" value={privateWork} onValueChange={setPrivateWork} trackColor={{ true: ACCENT, false: c.line }} />\n"
+        ],
+        [
+          10322,
+          262,
+          "        <Text style={{ color: c.ink, flex: 1 }}>Add creator signature</Text>\n        <Switch accessibilityLabel=\"Add creator signature\" value={signed} onValueChange={setSigned} trackColor={{ true: ACCENT, false: c.line }} />\n"
+        ],
+        [
+          10606,
+          370,
+          "      <Pressable accessibilityRole=\"button\" onPress={() => publish(caption, privateWork, signed ? signature ?? undefined : undefined)}\n        style={[s.primary, { backgroundColor: ACCENT }]}>\n        <Text style={{ color: '#FFF' }}>Save work</Text>\n"
+        ],
+        [
+          10995,
+          218,
+          "      <Text style={{ color: c.muted, fontSize: 11 }}>Saved in this Works preview.</Text>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/profilePreviewModel.ts": {
+      "before": "3cdf98a571cd92cb953ac775c091cdc8c7e42659",
+      "after": "42ffeff199c0875edc9645f012f1d46bbbb3504a",
+      "reverseEdits": [
+        [
+          725,
+          32,
+          ""
+        ],
+        [
+          3742,
+          241,
+          "export function filterPosts(items:Post[],tab:Tab,privateOnly=false){return items.filter(p=>tab==='Works'?p.id.startsWith('work-')&&(!privateOnly||p.private):tab==='Liked'?p.liked:tab==='Collections'?p.saved:p.reacted);}\n"
+        ]
+      ]
+    }
+  },
   "memberProfileActivity": {
     "App.tsx": {
       "before": "7c2ae27787b539a936908f59e39008ccec1f044a",
