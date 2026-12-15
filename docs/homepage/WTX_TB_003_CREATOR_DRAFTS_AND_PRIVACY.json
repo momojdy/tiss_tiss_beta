@@ -104,18 +104,18 @@
   },
   "src/lib/profileActivityBackend.ts": {
     "before": "f66e28d6472a66e788a4af901c21069218517bf0",
-    "after": "b85de8bad5cf817963c4fcf4a625b071a8d6a708",
+    "after": "0128922aa068d8e0315fac7aab7be682e64e4c5e",
     "reverseEdits": [
       [
         8973,
-        3134,
+        3324,
         ""
       ]
     ]
   },
   "src/screens/Main/profilePreview/WorkComposer.tsx": {
     "before": "3a47e63c59ef9119356480f6242fc5295c290578",
-    "after": "abf5e3c1cdc6324032d32e0a92f9e80238ee32fc",
+    "after": "3578e4597f5d092167e1070ae4ee66ac418fad32",
     "reverseEdits": [
       [
         1380,
@@ -144,21 +144,21 @@
       ],
       [
         4887,
-        152,
-        "      await save({ caption: caption.trim(), privateWork, rememberPrivacy, signed, choice, ink: signed ? confirmedInk : null, photo: artwork });\n"
+        271,
+        "      await save({ caption: caption.trim(), privateWork, rememberPrivacy, signed, choice, ink: signed ? confirmedInk : null, photo: artwork });\n    } catch {\n      setError('Could not save this Work. Try again.');\n"
       ],
       [
-        5498,
+        5547,
         97,
         "    <Header title={t(input.editing ? 'Edit work' : 'Unleash creativity')} c={c} back={() => { if (!busy.current) back(); }} />\n"
       ],
       [
-        8951,
+        9000,
         330,
         ""
       ],
       [
-        9393,
+        9442,
         232,
         "        onPress={() => void submit()} style={[s.primary, { backgroundColor: c.accent, opacity: disabled ? 0.5 : 1 }]}>\n        {saving ? <ActivityIndicator color=\"#FFF\" /> : <Text style={styles.save}>{t('Save work')}</Text>}\n"
       ]
@@ -166,7 +166,7 @@
   },
   "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
     "before": "6479c085f15a84d1234b9d73545ca9da66c16252",
-    "after": "a7793090542eb9162ebd8e9289bd59cefcedb466",
+    "after": "d274ea54385b8f80f59102b87cb8809a11b82ed3",
     "reverseEdits": [
       [
         2581,
@@ -229,32 +229,37 @@
         "   await activity.reload();\n   finishWork();\n"
       ],
       [
-        14057,
+        13911,
+        108,
+        ""
+      ],
+      [
+        14165,
         59,
         ""
       ],
       [
-        16821,
+        16929,
         87,
         "   write={()=>{workPicker.current++;composeWork({});}}/>;\n"
       ],
       [
-        17153,
+        17261,
         85,
         "   message={workError} editorBack={workEditorBack} signature={workDraft.original?.creator_signature??account?.signatureInk}\n"
       ],
       [
-        20286,
+        20394,
         150,
         "     <Pill c={c} label={t('Edit work')} onPress={()=>editWork(ownWork)}/>\n"
       ],
       [
-        22961,
+        23069,
         178,
         "  {memberUserId?<><Row c={c} label={t('Analytics')} onPress={()=>go({id:'creator-analytics',page:'utility'})}/>\n"
       ],
       [
-        23402,
+        23510,
         166,
         ""
       ]
@@ -428,6 +433,62 @@
         36636,
         2631,
         ""
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/ProfileComparisonPreview.tsx": {
+    "before": "29653b4bca3d9a4bc2af23e5c54df7c7e1907412",
+    "after": "7a375335632041010e50290c5288c92c4ce082c1",
+    "reverseEdits": [
+      [
+        350,
+        0,
+        "import { Asset } from 'expo-asset';\n"
+      ],
+      [
+        2357,
+        180,
+        "  const [compose, setCompose] = useState<{ input: WorkComposerInput; original?: Post }>();\n"
+      ],
+      [
+        3709,
+        72,
+        "  const openCompose = (input: WorkComposerInput, original?: Post) => {\n"
+      ],
+      [
+        3803,
+        36,
+        "    setCompose({ input, original });\n"
+      ],
+      [
+        4348,
+        746,
+        "  const editSample = (post: Post) => {\n    const source = profilePostImage(post);\n    const uri = typeof source === 'number' ? Asset.fromModule(source).uri :\n      source && !Array.isArray(source) ? source.uri : undefined;\n    openCompose({\n      editing: true, uri, hasPhoto: !!uri, caption: post.title, privateWork: post.private,\n      signed: !!post.signature, ink: post.signatureColor, choice: post.signatureChoice,\n    }, post);\n  };\n  async function saveSample(value: WorkComposition) {\n    const original = compose?.original;\n    const artwork = value.photo ? { uri: value.photo.uri } : undefined;\n"
+      ],
+      [
+        5119,
+        304,
+        "      id: original?.id ?? 'work-preview-' + newProfileWorkId(),\n      photo: artwork ? undefined : original?.photo, image: artwork ?? original?.image,\n      title: value.caption, private: value.privateWork, signature: value.signed ? original?.signature ?? samplePosts[0].signature : undefined,\n      signatureColor: value.ink ?? undefined, signatureChoice: value.choice,\n      liked: original?.liked ?? false, saved: original?.saved ?? false, reacted: original?.reacted ?? false,\n"
+      ],
+      [
+        5430,
+        124,
+        "    setPosts(previous => original ? previous.map(item => item.id === original.id ? post : item) : [post, ...previous]);\n"
+      ],
+      [
+        8537,
+        726,
+        "      canvas={() => openCompose({ startWith: 'canvas' })} write={() => openCompose({})} error={pickerError} />;\n"
+      ],
+      [
+        9373,
+        87,
+        "      signature={compose.original?.signature ?? samplePosts[0].signature} save={saveSample} back={closeOwnerPage} />;\n"
+      ],
+      [
+        9775,
+        0,
+        "          <Pill c={c} label=\"Edit work\" onPress={() => editSample(post)} />\n"
       ]
     ]
   }

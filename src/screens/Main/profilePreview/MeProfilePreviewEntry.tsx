@@ -189,6 +189,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
    }
   }catch(error){
    const code=error&&typeof error==='object'&&'code'in error?error.code:undefined;
+   if(['54000','40001','22023','42501','PGRST202'].some(known=>known===code))workRequest.current=undefined;
    setWorkError(code==='PGRST202'?(composition.rememberPrivacy?'Saving a default needs a server update.':"Work saving hasn't been enabled yet."):
     code==='54000'?'Delete a draft to save another Work.':
     code==='40001'?'This work changed. Reopen it before editing again.':'Could not save this Work. Try again.');

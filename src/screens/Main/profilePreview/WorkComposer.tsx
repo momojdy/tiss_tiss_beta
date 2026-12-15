@@ -121,8 +121,8 @@ export function WorkComposer({ c, t, input, signature, back, save, message, edit
       const sampled = sampleUri ? signatureColor((await loadWorkImage(sampleUri)).pixels) : undefined;
       const confirmedInk = workSignatureInk(choice, artwork?.automaticInk ?? sampled ?? automaticInk, '#221926');
       await save({ caption: caption.trim(), privateWork, rememberPrivacy, signed, choice, ink: signed ? confirmedInk : null, photo: artwork },publish);
-    } catch {
-      setError('Could not save this Work. Try again.');
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Could not save this Work. Try again.');
     } finally {
       busy.current = false;
       setSaving(false);

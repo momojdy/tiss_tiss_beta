@@ -2,7 +2,6 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme, type ImageSourcePropType } from 'react-native';
 import { SafeAreaInsetsContext, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { Asset } from 'expo-asset';
 import { WishRecognitionIcons } from '../home/discovery/PreviewWishlistScreen';
 import { CreatorSignature, workSignatureOpacity } from '../../../shared/member/CreatorSignature';
 import { SocialPage } from './ProfilePages';
@@ -37,7 +36,8 @@ function Comparison() {
   const [privacy, setPrivacy] = useState<Privacy>(samplePrivacy);
   const [posts, setPosts] = useState(samplePosts);
   const [tab, setTab] = useState<Tab>('Works');
-  const [compose, setCompose] = useState<{ input: WorkComposerInput; original?: Post }>();
+  const [compose, setCompose] = useState<{ input: WorkComposerInput; draftId?: string }>();
+  const [drafts, setDrafts] = useState<{ id: string; input: WorkComposerInput }[]>([]);
   const [pickerError, setPickerError] = useState('');
   const picker = useRef(0);
   const [privateOnly, setPrivateOnly] = useState(false);
@@ -61,9 +61,9 @@ function Comparison() {
     setCompose(undefined);
     setOwnerPage(undefined);
   };
-  const openCompose = (input: WorkComposerInput, original?: Post) => {
+  const openCompose = (input: WorkComposerInput, draftId?: string) => {
     picker.current++;
-    setCompose({ input, original });
+    setCompose({ input, draftId });
     setOwnerPage({ id: 'compose', page: 'compose' });
   };
   const pickPhoto = () => {
@@ -79,26 +79,27 @@ function Comparison() {
     setPickerError('');
     setOwnerPage({ id: 'media', page: 'media' });
   };
-  const editSample = (post: Post) => {
-    const source = profilePostImage(post);
-    const uri = typeof source === 'number' ? Asset.fromModule(source).uri :
-      source && !Array.isArray(source) ? source.uri : undefined;
-    openCompose({
-      editing: true, uri, hasPhoto: !!uri, caption: post.title, privateWork: post.private,
-      signed: !!post.signature, ink: post.signatureColor, choice: post.signatureChoice,
-    }, post);
-  };
-  async function saveSample(value: WorkComposition) {
-    const original = compose?.original;
-    const artwork = value.photo ? { uri: value.photo.uri } : undefined;
+  async function saveSample(value: WorkComposition, publish: boolean) {
+    const draftId=compose?.draftId;
+    const uri=value.photo?.uri??(compose?.input.hasPhoto?compose.input.uri:undefined);
+    if (!publish) {
+      if (!draftId&&drafts.length>=5) throw new Error('Delete a draft to save another Work.');
+      const item={id:draftId??newProfileWorkId(),input:{
+        uri,hasPhoto:!!uri,caption:value.caption,privateWork:value.privateWork,signed:value.signed,
+        ink:value.ink,choice:value.choice,rememberPrivacy:value.rememberPrivacy,
+      }};
+      setDrafts(previous=>[item,...previous.filter(draft=>draft.id!==item.id)]);
+      setCompose(undefined);
+      setOwnerPage({id:'preview-drafts',page:'utility'});
+      return;
+    }
     const post: Post = {
-      id: original?.id ?? 'work-preview-' + newProfileWorkId(),
-      photo: artwork ? undefined : original?.photo, image: artwork ?? original?.image,
-      title: value.caption, private: value.privateWork, signature: value.signed ? original?.signature ?? samplePosts[0].signature : undefined,
-      signatureColor: value.ink ?? undefined, signatureChoice: value.choice,
-      liked: original?.liked ?? false, saved: original?.saved ?? false, reacted: original?.reacted ?? false,
+      id:'work-preview-'+(draftId??newProfileWorkId()), image:uri?{uri}:undefined,
+      title:value.caption,private:value.privateWork,signature:value.signed?samplePosts[0].signature:undefined,
+      signatureColor:value.ink??undefined,signatureChoice:value.choice,liked:false,saved:false,reacted:false,
     };
-    setPosts(previous => original ? previous.map(item => item.id === original.id ? post : item) : [post, ...previous]);
+    setPosts(previous=>[post,...previous]);
+    if(draftId)setDrafts(previous=>previous.filter(draft=>draft.id!==draftId));
     setTab('Works');
     setPrivateOnly(false);
     closeOwnerPage();
@@ -152,15 +153,23 @@ function Comparison() {
       <Pill c={c} selected label="Done" onPress={closeOwnerPage} />
     </Page>;
     if (ownerPage.page === 'media') return <ProfileWorkMedia c={c} t={english} back={closeOwnerPage} pick={pickPhoto}
-      canvas={() => openCompose({ startWith: 'canvas' })} write={() => openCompose({})} error={pickerError} />;
+      canvas={() => openCompose({ startWith: 'canvas' })} write={() => openCompose({})}
+      drafts={()=>open('preview-drafts','Drafts')} error={pickerError} />;
+    if(ownerPage.id==='preview-drafts')return <Page c={c} title="Drafts" back={closeOwnerPage}>
+      <Text style={{color:c.muted}}>{drafts.length} of 5 drafts</Text>
+      {drafts.map(draft=><View key={draft.id}>
+        <Row c={c} label={draft.input.caption||'Untitled work'} onPress={()=>openCompose(draft.input,draft.id)}/>
+        <Pill c={c} label="Delete draft" onPress={()=>setDrafts(previous=>previous.filter(item=>item.id!==draft.id))}/>
+      </View>)}
+      {drafts.length<5?<Pill c={c} label="Create a work" onPress={createWork}/>:null}
+    </Page>;
     if (ownerPage.page === 'compose' && compose) return <WorkComposer c={c} t={english} input={compose.input}
-      signature={compose.original?.signature ?? samplePosts[0].signature} save={saveSample} back={closeOwnerPage} />;
+      signature={samplePosts[0].signature} save={saveSample} back={closeOwnerPage} />;
     if (ownerPage.page === 'detail') {
       const post = posts.find(item => item.id === ownerPage.post);
       return <Page c={c} title={post?.title || 'Work'} back={closeOwnerPage}>
         {post ? <>
           <DetailPhoto image={profilePostImage(post)} signature={post.signature} color={post.signatureColor} />
-          <Pill c={c} label="Edit work" onPress={() => editSample(post)} />
           <Text style={[styles.label, { color: c.ink }]}>{post.private ? 'Only you can see this item' : 'Shared item'}</Text>
           {post.id.startsWith('work-') ? <Pill c={c} label={post.private ? 'Share work in preview' : 'Keep work private'}
             onPress={() => setPosts(previous => previous.map(item => item.id === post.id ? { ...item, private: !item.private } : item))} /> : null}

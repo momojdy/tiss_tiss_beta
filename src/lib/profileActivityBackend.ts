@@ -184,7 +184,7 @@ export async function listProfileWorkDrafts(signal: AbortSignal): Promise<WorkDr
   if (!paths.length) return drafts;
   const { data: signed } = await supabase.storage.from(mediaBucket).createSignedUrls(paths, 300);
   const images = new Map((signed ?? []).filter(item => item.path && !item.error).map(item => [item.path, item.signedUrl]));
-  return drafts.map(draft => ({ ...draft, image_url: draft.media_path ? images.get(draft.media_path) : undefined }));
+  return drafts.map(draft => ({ ...draft, image_url: draft.media_path ? (images.get(draft.media_path) ?? undefined) : undefined }));
 }
 
 export async function saveUnpublishedProfileWork(input: {
@@ -206,7 +206,12 @@ export async function saveUnpublishedProfileWork(input: {
     await saveProfileWorkArtwork(input);
     return;
   }
-  if (error || data?.id !== id) throw error ?? new Error('Could not save this Work. Try again.');
+  if (error || data?.id !== id) {
+    if (bytes && path && error?.code && ['54000','40001','22023','42501',MISSING_RPC].includes(error.code)) {
+      void queueWorkPhotoCleanup(owner, [path]);
+    }
+    throw error ?? new Error('Could not save this Work. Try again.');
+  }
   if (draft?.media_path && draft.media_path !== path) void queueWorkPhotoCleanup(owner, [draft.media_path]);
 }
 
