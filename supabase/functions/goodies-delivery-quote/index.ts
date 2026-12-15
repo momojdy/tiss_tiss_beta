@@ -194,8 +194,9 @@ serveWithSentry('goodies-delivery-quote', async (req: Request) => {
     const { data: auth, error: authError } = await authClient.auth.getUser();
     if (authError || !auth.user) return reply({ error: "Your session has expired. Please sign in again." }, 401);
 
-    const body = await req.json();
-    const giftRequested = !!body && Object.prototype.hasOwnProperty.call(body, "wish_item_id");
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) return reply({ error: "A valid delivery request is required." }, 400);
+    const giftRequested = Object.prototype.hasOwnProperty.call(body, "wish_item_id");
     const wishItemId = typeof body.wish_item_id === "string" &&
       /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(body.wish_item_id) ? body.wish_item_id : null;
     if (giftRequested && !wishItemId) return reply({ error: "Choose a valid wishlist item." }, 400);
@@ -204,7 +205,9 @@ serveWithSentry('goodies-delivery-quote', async (req: Request) => {
     let gift: { address: AddressInput; store_id: string } | null = null;
     if (wishItemId) {
       const access = await authClient.rpc("get_my_goodies_access_status").maybeSingle();
-      if (access.error || access.data?.status !== "active") {
+      const status = access.data && typeof access.data === "object" && "status" in access.data
+        ? access.data.status : null;
+      if (access.error || status !== "active") {
         return reply({ error: "Goodies access is required." }, 403);
       }
       const { data, error } = await service.rpc("wantiss_prepare_goodies_wish_delivery", {

@@ -120,11 +120,12 @@ Deno.test('Goodies gifts protect delivery details, charge once and recognize ver
   await as('authenticated',buyer);
   const nextOrder=(await rows('select * from public.wantiss_buy_goodies_wish($1)',[next.quote_id]))[0];
   const nextGift=(await rows('select * from public.wantiss_goodies_wish_activity()')).find(gift=>gift.order_code===nextOrder.order_code);
+  assert.ok(nextGift, 'The recipient must have a confirmed gift order to test delivery.');
   await assert.rejects(rows('select public.wantiss_confirm_goodies_wish_receipt($1)',[nextGift.id]),{code:'42501'});
   await as('postgres');
   await rows("update public.goodies_orders set self_delivery=true,status='picked_up',vendor_delivered_at=now(),delivery_proof_url='private/proof' where order_code=$1",[nextOrder.order_code]);
   await as('authenticated',owner);
-  assert.equal((await rows('select * from public.wantiss_goodies_wish_activity()')).find(gift=>gift.id===nextGift.id).can_confirm,true);
+  assert.equal((await rows('select * from public.wantiss_goodies_wish_activity()')).find(gift=>gift.id===nextGift.id)?.can_confirm,true);
   await rows('select public.wantiss_confirm_goodies_wish_receipt($1)',[nextGift.id]);
   assert.equal(Number((await rows("select * from public.wantiss_wish_recognition_counts($1)",[owner]))[0].received),1);
   await rows('select public.wantiss_confirm_goodies_wish_receipt($1)',[nextGift.id]);
