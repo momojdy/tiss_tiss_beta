@@ -1,0 +1,288 @@
+import { useState, type ReactNode } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme } from 'react-native';
+import { SafeAreaInsetsContext, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { WishRecognitionIcons } from '../home/discovery/PreviewWishlistScreen';
+import { SocialPage } from './ProfilePages';
+import { ComposePage, PrivacyPage } from './ProfileTools';
+import { Glyph, Header, Pill, Row, palette, photos, s, type Palette } from './profilePrimitives';
+import { MEDIA, filterPosts, type Privacy, type Route, type Tab } from './profilePreviewModel';
+import { sampleGifts, sampleMember, sampleMoments, samplePosts, samplePrivacy, sampleWishes } from './profileComparisonFixtures';
+
+type Moment = (typeof sampleMoments)[number];
+type GiftDirection = keyof typeof sampleGifts;
+type VisitorPane = 'connections' | 'profile' | 'moments' | 'wishlist' | 'message' | GiftDirection;
+const composePhoto = MEDIA.find(item => item.photo === 10 && item.kind === 'photo') ?? MEDIA[10];
+
+export default function ProfileComparisonPreview() {
+  return <SafeAreaProvider><Comparison /></SafeAreaProvider>;
+}
+
+function Comparison() {
+  const initialDark = useColorScheme() === 'dark';
+  const [dark, setDark] = useState(initialDark);
+  const [view, setView] = useState<'owner' | 'visitor'>('owner');
+  const [ownerPage, setOwnerPage] = useState<Route>();
+  const [visitorPage, setVisitorPage] = useState<VisitorPane>('profile');
+  const [identity, setIdentity] = useState(sampleMember.identity);
+  const [privacy, setPrivacy] = useState<Privacy>(samplePrivacy);
+  const [posts, setPosts] = useState(samplePosts);
+  const [tab, setTab] = useState<Tab>('Works');
+  const [privateOnly, setPrivateOnly] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [batch, setBatch] = useState(false);
+  const [following, setFollowing] = useState(true);
+  const c = palette(dark);
+  const insets = useSafeAreaInsets();
+
+  const visibleMoments = privacy.moments === 'Private' ? [] : sampleMoments.filter(moment => !moment.private);
+  const visibleWorks = privacy.works === 'Only me' || (privacy.works === 'Followers' && !following)
+    ? [] : filterPosts(posts, 'Works').filter(post => !post.private);
+  const followers = sampleMember.followers - Number(!following);
+  const closeOwnerPage = () => setOwnerPage(undefined);
+  const openVisitor = () => {
+    setVisitorPage('profile');
+    setView('visitor');
+  };
+  const openOwner = () => {
+    closeOwnerPage();
+    setView('owner');
+  };
+  const open = (id: string, title: string) => setOwnerPage({ id, title, page: 'utility' });
+
+  function renderOwner() {
+    if (!ownerPage) return <SocialPage
+      c={c} dark={dark} identity={identity} privacy={privacy} posts={posts} tab={tab} setTab={setTab}
+      privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected}
+      batch={batch} setBatch={setBatch} go={setOwnerPage} back={openVisitor} manage={() => open('manage', 'Manage works')}
+      share={openVisitor} reduce active
+      demo={{
+        avatar: sampleMember.avatar,
+        stats: followers + ' followers · ' + sampleMember.following + ' following · ' + sampleMember.likes + ' likes',
+        recognition: sampleMember.recognition,
+        beforeTabs: <View style={styles.ownerActions}>
+          <Row c={c} label="View as Tika" onPress={openVisitor} />
+          <MomentsStrip c={c} moments={sampleMoments} onOpen={() => open('owner-moments', 'My Moments')} />
+        </View>,
+        album: <View style={styles.ownerActions}><PhotoList c={c} items={[
+          { id: 'weekend-album', photo: 10, name: 'Weekend finds', detail: '3 saved photos' },
+        ]} /></View>,
+      }}
+    />;
+    if (ownerPage.page === 'privacy') return <PrivacyPage c={c} prefs={privacy} setPrefs={setPrivacy}
+      back={closeOwnerPage} more={() => open('visibility', 'What Tika can see')} />;
+    if (ownerPage.page === 'edit') return <Page c={c} title="Edit profile" back={closeOwnerPage}>
+      <Text style={[styles.label, { color: c.ink }]}>Nickname</Text>
+      <TextInput accessibilityLabel="Nickname" value={identity.nickname}
+        onChangeText={nickname => setIdentity(previous => ({ ...previous, nickname }))} maxLength={40}
+        style={[s.input, { color: c.ink, borderColor: c.line }]} />
+      <Text style={[styles.label, { color: c.ink }]}>About</Text>
+      <TextInput accessibilityLabel="About" value={identity.bio}
+        onChangeText={bio => setIdentity(previous => ({ ...previous, bio }))} maxLength={160}
+        style={[s.input, { color: c.ink, borderColor: c.line }]} />
+      <Pill c={c} selected label="Done" onPress={closeOwnerPage} />
+    </Page>;
+    if (ownerPage.page === 'media') return <ComposePage c={c} back={closeOwnerPage} selected={[composePhoto.id]}
+      publish={(caption, privateWork) => {
+        setPosts(previous => [{
+          id: 'work-demo-' + previous.length, title: caption.trim() || 'My new work', photo: composePhoto.photo,
+          private: privateWork, liked: false, saved: false, reacted: false,
+        }, ...previous]);
+        setTab('Works');
+        setPrivateOnly(false);
+        closeOwnerPage();
+      }} />;
+    if (ownerPage.page === 'detail') {
+      const post = posts.find(item => item.id === ownerPage.post);
+      return <Page c={c} title={post?.title ?? 'Work'} back={closeOwnerPage}>
+        {post ? <>
+          <DetailPhoto photo={post.photo} />
+          <Text style={[styles.label, { color: c.ink }]}>{post.private ? 'Only you can see this item' : 'Shared item'}</Text>
+          {post.id.startsWith('work-') ? <Pill c={c} label={post.private ? 'Share work in preview' : 'Keep work private'}
+            onPress={() => setPosts(previous => previous.map(item => item.id === post.id ? { ...item, private: !item.private } : item))} /> : null}
+        </> : null}
+      </Page>;
+    }
+    if (ownerPage.id === 'owner-moments') return <Page c={c} title="My Moments" back={closeOwnerPage}>
+      <MomentFeed c={c} moments={sampleMoments} />
+    </Page>;
+    if (ownerPage.id === 'wish-recognition') return <Page c={c} title="Gift activity" back={closeOwnerPage}>
+      <PhotoList c={c} items={sampleGifts[ownerPage.giftDirection === 'Granted' ? 'granted' : 'received']} />
+      <Pill c={c} label="My wishlist" onPress={() => open('wishlist', 'My wishlist')} />
+    </Page>;
+    if (ownerPage.id === 'wishlist') return <Page c={c} title="My wishlist" back={closeOwnerPage}>
+      <PhotoList c={c} items={sampleWishes} />
+    </Page>;
+    if (ownerPage.id === 'visibility') return <Page c={c} title="What Tika can see" back={closeOwnerPage}>
+      <Text style={[styles.label, { color: c.ink }]}>{visibleMoments.length} Moments and {visibleWorks.length} Works</Text>
+      <Pill c={c} selected label="View as Tika" onPress={openVisitor} />
+    </Page>;
+    return <Page c={c} title={ownerPage.title ?? 'Creator center'} back={closeOwnerPage}>
+      <Row c={c} label="Create a work" onPress={() => setOwnerPage({ id: 'media', page: 'media' })} />
+      <Row c={c} label="My works" value={String(filterPosts(posts, 'Works').length)}
+        onPress={() => { setTab('Works'); setPrivateOnly(false); closeOwnerPage(); }} />
+      <Row c={c} label="Private works" value={String(filterPosts(posts, 'Works', true).length)}
+        onPress={() => { setTab('Works'); setPrivateOnly(true); closeOwnerPage(); }} />
+      <Row c={c} label="My Moments" value={String(sampleMoments.length)} onPress={() => open('owner-moments', 'My Moments')} />
+      <Row c={c} label="My wishlist" onPress={() => open('wishlist', 'My wishlist')} />
+      <Row c={c} label="View as Tika" onPress={openVisitor} />
+    </Page>;
+  }
+
+  function renderVisitor() {
+    const name = identity.nickname.trim() || sampleMember.identity.nickname;
+    const follow = <Pill c={c} selected={following} label={following ? 'Following' : 'Follow'}
+      onPress={() => setFollowing(value => !value)} />;
+    if (visitorPage === 'connections') return <Page c={c} title="Tika’s Connections" back={openOwner}>
+      <Text style={[styles.heading, { color: c.ink }]}>Friends</Text>
+      <View style={styles.identity}>
+        <Pressable accessibilityRole="button" accessibilityLabel={'Open ' + name + '’s profile'}
+          onPress={() => setVisitorPage('profile')} style={[styles.identity, styles.flex]}>
+          <Image source={sampleMember.avatar} style={styles.listPhoto} />
+          <Text style={[styles.label, styles.flex, { color: c.ink }]}>{name}</Text>
+        </Pressable>
+        {follow}
+      </View>
+    </Page>;
+    if (visitorPage === 'message') return <Page c={c} title={name} back={() => setVisitorPage('profile')}>
+      <PhotoList c={c} items={[{ id: 'coffee-thread', photo: 10, name: 'Tika', detail: 'Where did you get that coffee in your Moment?' }]} />
+      <Text style={[styles.detail, { color: c.muted }]}>“At the Saturday market. I shared my favorite stops in Works!”</Text>
+    </Page>;
+    return <Page c={c} title={visitorPage === 'wishlist' ? 'Wishlist' : visitorPage === 'profile' ? 'Profile' :
+      visitorPage === 'moments' ? 'Moments' : 'Gift activity'}
+      back={() => setVisitorPage(visitorPage === 'profile' ? 'connections' : 'profile')}>
+      <View style={styles.identity}>
+        <Image source={sampleMember.avatar} style={styles.avatar} />
+        <View style={styles.flex}>
+          <Text style={[styles.name, { color: c.ink }]}>{name}</Text>
+          <Text style={[styles.detail, { color: c.muted }]}>Wantiss ID · {sampleMember.wantissId}</Text>
+        </View>
+        {follow}
+      </View>
+      <View style={styles.stats}>
+        <Text style={[styles.detail, { color: c.ink }]}>{followers} followers · {sampleMember.following} following · {visibleMoments.length} moments</Text>
+        <WishRecognitionIcons {...sampleMember.recognition} compact
+          onExplain={direction => setVisitorPage(direction ?? 'received')} />
+      </View>
+      {visitorPage === 'profile' ? <>
+        <Row c={c} label="Message" onPress={() => setVisitorPage('message')} />
+        <View style={[styles.section, { borderTopColor: c.line }]}>
+          <Text style={[styles.detail, { color: c.muted }]}>About</Text>
+          <Text style={[styles.label, { color: c.ink }]}>{identity.bio || 'No bio added yet'}</Text>
+        </View>
+        <View style={[styles.section, { borderTopColor: c.line }]}>
+          <Text style={[styles.detail, { color: c.muted }]}>Connection</Text>
+          <Text style={[styles.label, { color: c.ink }]}>Friends</Text>
+        </View>
+        {visibleMoments.length ? <MomentsStrip c={c} moments={visibleMoments} onOpen={() => setVisitorPage('moments')} />
+          : <Text style={[styles.detail, { color: c.muted }]}>No visible moments yet</Text>}
+        <Row c={c} label="Wishlist" onPress={() => setVisitorPage('wishlist')} />
+        <View style={[styles.section, { borderTopColor: c.line }]}>
+          <Text style={[styles.heading, { color: c.ink }]}>Works</Text>
+          {visibleWorks.length ? <PhotoList c={c} items={visibleWorks.map(work => ({
+            id: work.id, photo: work.photo, name: work.title, detail: 'Published Work',
+          }))} /> : <Text style={[styles.detail, { color: c.muted }]}>No visible works yet</Text>}
+        </View>
+      </> : visitorPage === 'moments' ? <MomentFeed c={c} moments={visibleMoments} />
+        : visitorPage === 'wishlist' ? <PhotoList c={c} items={sampleWishes} />
+        : <PhotoList c={c} items={sampleGifts[visitorPage].map(gift => ({ ...gift, detail: 'Shared gift' }))} />}
+    </Page>;
+  }
+
+  return <View style={[styles.host, { backgroundColor: c.bg }]}>
+    <StatusBar style={dark ? 'light' : 'dark'}/>
+    <View style={[styles.device, { backgroundColor: c.surface }]}>
+      <View style={[styles.switcher, { backgroundColor: c.surface, borderBottomColor: c.line, paddingTop: insets.top + 7 }]}>
+        <View style={styles.switcherMeta}>
+          <Text style={[styles.detail, { color: c.muted }]}>Sample profile</Text>
+          <Pill c={c} label={dark ? 'Light mode' : 'Dark mode'} onPress={() => setDark(value => !value)} />
+        </View>
+        <View style={styles.switcherRow}>
+          <Pill c={c} label="You · Creator center" selected={view === 'owner'} onPress={openOwner} />
+          <Pill c={c} label="Tika · Social profile" selected={view === 'visitor'} onPress={openVisitor} />
+        </View>
+      </View>
+      <SafeAreaInsetsContext.Provider value={{ ...insets, top: 0 }}>
+        {view === 'owner' ? renderOwner() : renderVisitor()}
+      </SafeAreaInsetsContext.Provider>
+    </View>
+  </View>;
+}
+
+function Page({ c, title, back, children }: { c: Palette; title: string; back: () => void; children: ReactNode }) {
+  return <View style={[styles.flex, { backgroundColor: c.surface }]}>
+    <Header c={c} title={title} back={back} />
+    <ScrollView key={title} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>{children}</ScrollView>
+  </View>;
+}
+
+function MomentsStrip({ c, moments, onOpen }: { c: Palette; moments: readonly Moment[]; onOpen: () => void }) {
+  return <Pressable accessibilityRole="button" accessibilityLabel="View all Moments" onPress={onOpen}
+    style={({ pressed }) => [styles.section, { borderTopColor: c.line }, pressed && styles.pressed]}>
+    <View style={styles.stripHeading}>
+      <Text style={[styles.heading, { color: c.ink }]}>Moments</Text>
+      <Glyph name="next" color={c.accent} size={17} />
+    </View>
+    <View style={styles.strip}>
+      {moments.slice(0, 5).map(moment => <View key={moment.id} style={styles.thumbnail}>
+        <Image source={photos[moment.photo]} style={styles.framedImage} />
+      </View>)}
+    </View>
+  </Pressable>;
+}
+
+function MomentFeed({ c, moments }: { c: Palette; moments: readonly Moment[] }) {
+  return <View style={styles.feed}>
+    {moments.map(moment => <View key={moment.id} style={styles.moment}>
+      <DetailPhoto photo={moment.photo} />
+      <Text style={[styles.label, { color: c.ink }]}>{moment.caption}</Text>
+      <Text style={[styles.detail, { color: c.muted }]}>{moment.day}{moment.private ? ' · Only you' : ''}</Text>
+    </View>)}
+  </View>;
+}
+
+function DetailPhoto({ photo }: { photo: number }) {
+  return <View style={styles.detailPhoto}><Image source={photos[photo]} style={styles.framedImage} /></View>;
+}
+
+function PhotoList({ c, items }: { c: Palette; items: readonly { id: string; photo: number; name: string; detail: string }[] }) {
+  return <View style={styles.list}>
+    {items.map(item => <View key={item.id} style={[styles.photoRow, { borderBottomColor: c.line }]}>
+      <Image source={photos[item.photo]} style={styles.listPhoto} />
+      <View style={styles.flex}>
+        <Text style={[styles.label, { color: c.ink }]}>{item.name}</Text>
+        <Text style={[styles.detail, { color: c.muted }]}>{item.detail}</Text>
+      </View>
+    </View>)}
+  </View>;
+}
+
+const styles = StyleSheet.create({
+  host: { flex: 1, alignItems: 'center' },
+  device: { flex: 1, width: '100%', maxWidth: 480 },
+  switcher: { gap: 6, paddingHorizontal: 12, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  switcherMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  switcherRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  ownerActions: { paddingHorizontal: 14, paddingBottom: 9 },
+  body: { padding: 16, gap: 14, paddingBottom: 48 },
+  flex: { flex: 1, minWidth: 0 },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  avatar: { width: 70, height: 70, borderRadius: 18 },
+  name: { fontSize: 22, fontWeight: '600' },
+  stats: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 8 },
+  section: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 12, gap: 8 },
+  heading: { fontSize: 17, fontWeight: '500' },
+  label: { fontSize: 14 },
+  detail: { fontSize: 12, lineHeight: 18 },
+  stripHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  strip: { flexDirection: 'row', alignItems: 'flex-start', gap: 5 },
+  thumbnail: { flex: 1, maxWidth: '20%', minWidth: 0, aspectRatio: 1, borderRadius: 5, overflow: 'hidden' },
+  feed: { gap: 16 },
+  moment: { gap: 5 },
+  detailPhoto: { width: '100%', aspectRatio: 4 / 3, borderRadius: 8, overflow: 'hidden' },
+  framedImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  list: { gap: 1 },
+  photoRow: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth },
+  listPhoto: { width: 48, height: 48, borderRadius: 6 },
+  pressed: { opacity: 0.7 },
+});

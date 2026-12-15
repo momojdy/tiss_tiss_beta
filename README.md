@@ -11,6 +11,14 @@ npx expo start
 
 Use the Expo QR code with Expo Go or run a platform-specific development build. For a web preview, use `npx expo start --web`.
 
+## Creator Center and Social Profile comparison
+
+Start the development preview with `EXPO_PUBLIC_WANTISS_PROFILE_COMPARISON_PREVIEW=1 npx expo start --web`. Switch between **You · Creator center** and **Tika · Social profile** to see the same sample member from both sides. In Creator Center, Works, Liked, Collections, Reactions, Moments, and gifts have sample content. In Tika's view, the same public Works and five Moment thumbnails appear on the profile. The Moments row opens the full feed. The connection list opens the same profile from the sample member's name or avatar.
+
+Try opening **Desk makeover draft** in Works, choosing **Share work in preview**, then opening Tika's view. Profile edits and visibility changes apply to both preview views for the current session. The comparison uses bundled images and sample data. It runs in development builds with the explicit flag and requires no account or Supabase writes.
+
+The mobile-width browser walkthrough verified both themes, all four Creator Center tabs, the five-thumbnail strip and full feed, following while staying friends, and visibility and nickname changes across both views. The preview sent no Supabase requests. Native-device rendering is pending. The existing Home Following failures and the Privacy screen's dark appearance assertion also reproduce before this change.
+
 ## Wantiss Member · Privacy & Permissions
 
 - The signed-in profile's Privacy settings, Settings, the membership settings shortcut, QR and Moments links, and Gift Activity's Gift privacy shortcut open the account privacy screen. The preview screen's local options are available in the profile preview.
