@@ -523,7 +523,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         }}/>;
       }
       if (buyerScreen === 'habitaHelp'||buyerScreen==='habitaFeedback') return <SettingsDetailScreen key={buyerScreen} screen="help" initialSubject={buyerScreen==='habitaFeedback'?'Habita feedback':'Habita — '} onBack={()=>setBuyerScreen('habita')}/>;
-      if (buyerScreen === 'artsLits') return <ArtsLitsHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={action=>{
+      if (buyerScreen === 'artsLits') return <ArtsLitsHomeScreen key={shoppingOwner?.key} memberUserId={shoppingOwner?.userId} onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={action=>{
         if(action==='home')setBuyerScreen('home');
         else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('artsLits');setBuyerScreen(action);}
         else if(action==='wallet'){setQuickMenuReturnScreen('artsLits');setBuyerScreen('wallet');}

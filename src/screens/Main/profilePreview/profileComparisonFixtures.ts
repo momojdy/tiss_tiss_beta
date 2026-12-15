@@ -14,7 +14,8 @@ export const sampleMember = {
 export const samplePrivacy = { ...PRIVACY, moments: 'Public' as const };
 
 export const samplePosts: Post[] = [
-  { id: 'work-coffee', photo: 10, title: 'My weekend coffee guide', private: false, liked: false, saved: false, reacted: false },
+  { id: 'work-coffee', photo: 10, title: 'My weekend coffee guide', private: false, liked: false, saved: false, reacted: false,
+    signature: 'M100 285 L140 177 L198 251 L255 146 L269 266 L315 231 L344 205 L371 210 L376 240 L346 262 L323 250 L343 219 L407 224 L445 207 L465 222 L444 261 L426 246 L451 228 L501 214 L550 230 L568 211 L597 221 L581 251 L556 250 L569 224 L646 215 M251 310 L368 291 L552 278 L701 284' },
   { id: 'work-living-room', photo: 11, title: 'A cozy corner at home', private: false, liked: false, saved: false, reacted: false },
   { id: 'work-draft', photo: 5, title: 'Desk makeover draft', private: true, liked: false, saved: false, reacted: false },
   { id: 'liked-book', photo: 7, title: 'A book to read next', private: false, liked: true, saved: false, reacted: false },

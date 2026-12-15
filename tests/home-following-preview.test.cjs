@@ -26,6 +26,7 @@ const react={createElement:(type,props,...children)=>({type,props:props??{},chil
 const native={View:'View',Text:'Text',TextInput:'TextInput',Pressable:'Pressable',ScrollView:'ScrollView',FlatList:'FlatList',RefreshControl:'RefreshControl',Modal:'Modal',KeyboardAvoidingView:'KeyboardAvoidingView',Platform:{OS:'ios'},StyleSheet:{create:x=>x,absoluteFill:{}},Animated:{View:'Animated.View',Value:class{constructor(value){this.value=value;}setValue(v){this.value=v;}}},useWindowDimensions:()=>({width:390,height:844})};
 const primitives={colors:{accent:'#BF008E',ink:'#211923',muted:'#605567',bg:'#fff',surface:'#fff',blush:'#FBE8EF',soft:'#F6F0F3',line:'#EDE5E9',gold:'#DAAE67',red:'#BE4456'},PreviewImage:'Image',PreviewEmpty:'Empty'};
 const h=react.createElement;
+let profileActivity;
 function load(name){
  const base=path.join(directory,name),file=fs.existsSync(base+'.ts')?base+'.ts':base+'.tsx';
  if(modules.has(file))return modules.get(file);
@@ -41,6 +42,10 @@ function load(name){
   if(request==='../homeConstants')return {F_INTER:'System',GOLD:'#DAAE67',LAVENDER:'#A789B1'};
   if(request==='./PreviewPrimitives')return primitives;
   if(request==='../../../../shared/appearance/commerceStyles')return {useCommerceTheme:(styles,colors)=>({styles,colors,dark:false})};
+  if(request==='../../../../lib/wantissLanguage')return {useWantissLanguage:()=>({t:source=>source})};
+  if(request==='../../../../lib/useProfileActivity')return {useProfileActivity:owner=>({
+   ...profileActivity.snapshot(owner),toggle:(kind,id)=>profileActivity.toggle(owner,kind,id),
+  })};
   if(/\.(jpg|png|webp)$/.test(request)){const asset=path.resolve(directory,request);assert.ok(fs.existsSync(asset),asset);return asset;}
   if(request.startsWith('.'))return load(path.relative(directory,path.resolve(path.dirname(file),request)));
   throw Error('Unexpected dependency: '+request);
@@ -48,6 +53,10 @@ function load(name){
  modules.set(file,mod.exports);return mod.exports;
 }
 const m=load('previewFollowingModel'),catalog=load('previewCatalog'),sellers=m.FOLLOWING_SAMPLE_SELLERS;
+const activityStorage=new Map();
+profileActivity=load('../../../../lib/profileActivityStore').createProfileActivityStore({
+ getItem:async key=>activityStorage.get(key)??null,setItem:async(key,value)=>activityStorage.set(key,value),
+});
 const initial=m.createFollowingSession;
 const first=m.FOLLOWING_POSTS[0],merchant=m.FOLLOWING_POSTS.find(p=>p.kind==='merchant');
 const ids=list=>list.map(p=>p.id);
@@ -133,6 +142,26 @@ test('WTX-TB-003 actual feed callbacks retain post identity, route to existing s
  posts(view)[0].props.onMore();view=render();
  const menu=nodes(view).find(n=>n.type===actions.PreviewFollowingActionsSheet);assert.ok(menu);menu.props.onClose();view=render();assert.equal(posts(view).length,15);
  posts(view)[0].props.onMore();view=render();nodes(view).find(n=>n.type===actions.PreviewFollowingActionsSheet).props.onFeedback('quality');view=render();assert.equal(posts(view).length,14);assert.ok(posts(view).every(n=>n.props.post.id!==first.id));
+});
+test('a signed-in member’s publication Like is written to their profile and the button reflects the stored value',async()=>{
+ slots=[];cursor=0;
+ const owner='following-profile-test';
+ const model={followedSellerIds:[...sellers],recentProductIds:[]};
+ const render=()=>{
+  cursor=0;
+  const view=feed.PreviewFollowingFeed({model,active:true,memberUserId:owner,onDepthChange:()=>{},onExitPreview:()=>{}},null);
+  const list=byId(view,'following-vertical-feed');
+  return list.props.renderItem({item:list.props.data[0],index:0});
+ };
+ const row=render();
+ assert.equal(row.props.liked,false);
+ row.props.onLike();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(profileActivity.snapshot(owner).liked,[row.props.post.id]);
+ assert.equal(render().props.liked,true);
+ render().props.onLike();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(profileActivity.snapshot(owner).liked,[]);
 });
 test('WTX-TB-003 preview-only integration retains real channels, one vertical body, existing shop journey and no network or payment dependency',()=>{
  const read=p=>fs.readFileSync(path.join(root,p),'utf8'),base='src/screens/Main/home/discovery/';

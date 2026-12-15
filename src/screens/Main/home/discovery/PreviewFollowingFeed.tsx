@@ -9,18 +9,23 @@ import {PreviewFollowingShopAvatar} from './PreviewFollowingShopAvatar';
 import {FollowingPanel,PreviewFollowedShops,PreviewFollowingActionsSheet,PreviewFollowingCategories,PreviewFollowingComments} from './PreviewFollowingActionsSheet';
 import {FOLLOWING_FILTERS,FOLLOWING_POSTS,addFollowingComment,applyFollowingFeedback,createFollowingSession,followingShopMedia,followingShops,initialFollowingScroll,isFollowingAuthor,likeFollowingPost,selectFollowingPosts,setCreatorFollow,stepFollowingScroll,toggleFollowingCommentLike,toggleSpecialFollowing,type FollowingFilter,type FollowingPost} from './previewFollowingModel';
 import {F_INTER} from '../homeConstants';
+import {useProfileActivity} from '../../../../lib/useProfileActivity';
+import {useWantissLanguage} from '../../../../lib/wantissLanguage';
 
 type Overlay={kind:'actions'|'comments';postId:string}|{kind:'categories'|'shops'|'rewards'|'states'};
 type SampleState='ready'|'loading'|'empty'|'error'|'offline'|'denied'|'unavailable';
 export type PreviewFollowingHandle={returnToTop:()=>void};
-type Props={model:HomeDesignPreviewModel;active:boolean;onDepthChange:(deep:boolean)=>void;onExitPreview:()=>void};
+type Props={model:HomeDesignPreviewModel;active:boolean;memberUserId?:string;onDepthChange:(deep:boolean)=>void;onExitPreview:()=>void};
 const sampleStates:readonly SampleState[]=['ready','loading','empty','error','offline','denied','unavailable'];
 
 /** WTX-TB-003, F0000–F1419. One vertical owner; two independent horizontal rails.
  * Preview-only fixture state. No live publication, relationship, reward or order API. */
-export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(function PreviewFollowingFeed({model,active,onDepthChange,onExitPreview},ref){
+export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(function PreviewFollowingFeed({model,active,memberUserId,onDepthChange,onExitPreview},ref){
  const {styles:s,colors}=useTheme();
  const [session,setSession]=useState(createFollowingSession);
+ const profileActivity=useProfileActivity(memberUserId);
+ const {t}=useWantissLanguage();
+ const liked=memberUserId?profileActivity.liked:session.liked;
  const [filter,setFilter]=useState<FollowingFilter>('all'),[category,setCategory]=useState('All'),[sellerFilter,setSellerFilter]=useState<string>();
  const [overlay,setOverlay]=useState<Overlay|null>(null),[sampleState,setSampleState]=useState<SampleState>('ready');
  const [refreshing,setRefreshing]=useState(false),[reducedMotion,setReducedMotion]=useState(false);
@@ -48,6 +53,10 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
  useImperativeHandle(ref,()=>({returnToTop}));
  const toast=(message:string)=>{clearTimeout(noticeTimer.current);setNotice(message);noticeTimer.current=setTimeout(()=>setNotice(''),1750);};
  const close=()=>setOverlay(null);
+ const toggleLike=(id:string)=>{
+  if(!memberUserId){setSession(previous=>likeFollowingPost(previous,id));return;}
+  void profileActivity.toggle('liked',id).then(saved=>{if(!saved)toast(t('Could not save this like.'));});
+ };
  const goShop=(sellerId:string)=>{setSession(previous=>({...previous,visited:[sellerId,...previous.visited.filter(id=>id!==sellerId)].slice(0,40)}));model.openShopProducts(sellerId);};
  const toggleFollow=(post:FollowingPost)=>{
   const following=isFollowingAuthor(post,session,model.followedSellerIds);
@@ -95,8 +104,8 @@ export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(funct
    </>}
    ListEmptyComponent={sampleState==='loading'?<View style={{padding:16,gap:12}}>{[0,1].map(n=><View key={n} style={{gap:9}}><View style={{height:36,width:'62%',backgroundColor:colors.soft,borderRadius:6}}/><View style={{height:12,width:'82%',backgroundColor:colors.soft,borderRadius:4}}/><View style={{height:215,marginLeft:42,backgroundColor:colors.soft,borderRadius:6}}/></View>)}</View>:<PreviewEmpty title={emptyText[0]} message={emptyText[1]} actionLabel={sampleState==='ready'?'See all updates':'Try again'} onAction={()=>{setSampleState('ready');setFilter('all');setSellerFilter(undefined);}}/>}
    renderItem={({item:post})=><PreviewFollowingPost post={post} following={isFollowingAuthor(post,session,model.followedSellerIds)} special={isFollowingAuthor(post,session,model.followedSellerIds)&&session.special.includes(post.authorId)}
-    showLive={filter==='live'} liked={session.liked.includes(post.id)} commentCount={post.comments+(session.comments[post.id]?.length??0)} lastComment={session.comments[post.id]?.at(-1)}
-    onFollow={()=>toggleFollow(post)} onMore={()=>setOverlay({kind:'actions',postId:post.id})} onLike={()=>setSession(previous=>likeFollowingPost(previous,post.id))}
+    showLive={filter==='live'} liked={liked.includes(post.id)} commentCount={post.comments+(session.comments[post.id]?.length??0)} lastComment={session.comments[post.id]?.at(-1)}
+    onFollow={()=>toggleFollow(post)} onMore={()=>setOverlay({kind:'actions',postId:post.id})} onLike={()=>toggleLike(post.id)}
     onComments={()=>setOverlay({kind:'comments',postId:post.id})} onShop={()=>goShop(post.sellerId)} onProduct={model.openProduct} onLive={model.openLive}/>}
    ListFooterComponent={<View style={s.end}><Text style={s.previewText}>You’re up to date.</Text><View style={{flexDirection:'row',gap:14,flexWrap:'wrap',justifyContent:'center'}}><Pressable accessibilityRole="button" onPress={()=>setOverlay({kind:'states'})}><Text style={s.link}>Preview states</Text></Pressable><Pressable accessibilityRole="button" onPress={reset}><Text style={s.link}>Reset feed</Text></Pressable><Pressable accessibilityRole="button" onPress={onExitPreview}><Text style={s.link}>Exit preview</Text></Pressable></View></View>}
   />

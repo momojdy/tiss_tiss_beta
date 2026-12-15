@@ -1,10 +1,16 @@
 import type {ConnectionPerson} from './connections';
+import type {ImageSourcePropType} from 'react-native';
+import type {ProfileActivityKind} from '../../../lib/profileActivityStore';
 /** WTX-TB-004 — isolated design fixtures, never sent to live APIs. */
 export const TABS=['Works','Liked','Collections','Reactions'] as const;
 export type Tab=typeof TABS[number];
 export const FILTERS=['All','Videos','Photos','Live Photos'] as const;
 export type Filter=typeof FILTERS[number];
-export type Post={id:string;photo:number;title:string;private:boolean;liked:boolean;saved:boolean;reacted:boolean;signature?:string};
+export type Post={
+ id:string;photo?:number;image?:ImageSourcePropType;title:string;byline?:string;details?:string;
+ private:boolean;liked:boolean;saved:boolean;reacted:boolean;signature?:string;
+ activity?:{kind:ProfileActivityKind;id:string};
+};
 export const POSTS:Post[]=[
  {id:'sample-1',photo:2,title:'Little things for a happier home',private:false,liked:true,saved:false,reacted:true},
  {id:'sample-2',photo:3,title:'A small everyday discovery',private:false,liked:true,saved:false,reacted:true}

@@ -27,6 +27,13 @@ Try opening **Desk makeover draft** in Works, choosing **Share work in preview**
 
 The mobile-width browser walkthrough verified both themes, all four Creator Center tabs, the five-thumbnail strip and full feed, following while staying friends, and visibility and nickname changes across both views. The preview sent no Supabase requests. Native-device rendering is pending. The existing Home Following failures and the Privacy screen's dark appearance assertion also reproduce before this change.
 
+## Profile activity and creator signature
+
+- **Like publication** in the Following preview adds the publication to **Liked**. **Save to collection** in Arts & Lits adds the item to **Collections**. The existing buttons and the profile read the same selections. Unliking or removing a collection item updates both views.
+- The signed-in preview activity is stored on this device for that account. Earlier standalone Arts & Lits sample saves keep their original preview storage. These selections use preview content and stay in the owner's view. A Work's existing Like, Collect, and React controls still operate within its preview session.
+- Attached creator signatures use a transparent overlay with an outline on the ink for contrast. This applies to Works and both inline and photo Moment signatures. The signature editor keeps its existing drawing surface.
+- Targeted tests cover the source Like and Save callbacks, account-scoped persistence and undo, and the matching profile tabs. A mobile-width browser check confirmed transparent ink on the signed sample Work. The broader Arts & Lits homepage harness still stops at its existing `./preferences` import error. Native-device rendering is pending.
+
 ## Wantiss Member · Privacy & Permissions
 
 - The signed-in app opens one **Privacy & Permissions** screen from Settings, Social profile, Messages, Membership, QR, Moments and Gift Activity. Thin strips divide Account discovery, Profile details, Moments, Membership, Gifts and Messages. Members can manage gender and birthday visibility from the hub after saving those fields. Shared birthdays show the month and day.

@@ -3,6 +3,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useCol
 import { SafeAreaInsetsContext, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { WishRecognitionIcons } from '../home/discovery/PreviewWishlistScreen';
+import { CreatorSignature } from '../../../shared/member/CreatorSignature';
 import { SocialPage } from './ProfilePages';
 import { ComposePage, PrivacyPage } from './ProfileTools';
 import { Glyph, Header, Pill, Row, palette, photos, s, type Palette } from './profilePrimitives';
@@ -96,7 +97,7 @@ function Comparison() {
       const post = posts.find(item => item.id === ownerPage.post);
       return <Page c={c} title={post?.title ?? 'Work'} back={closeOwnerPage}>
         {post ? <>
-          <DetailPhoto photo={post.photo} />
+          <DetailPhoto photo={post.photo??0} signature={post.signature} />
           <Text style={[styles.label, { color: c.ink }]}>{post.private ? 'Only you can see this item' : 'Shared item'}</Text>
           {post.id.startsWith('work-') ? <Pill c={c} label={post.private ? 'Share work in preview' : 'Keep work private'}
             onPress={() => setPosts(previous => previous.map(item => item.id === post.id ? { ...item, private: !item.private } : item))} /> : null}
@@ -180,7 +181,7 @@ function Comparison() {
         <View style={[styles.section, { borderTopColor: c.line }]}>
           <Text style={[styles.heading, { color: c.ink }]}>Works</Text>
           {visibleWorks.length ? <PhotoList c={c} items={visibleWorks.map(work => ({
-            id: work.id, photo: work.photo, name: work.title, detail: 'Published Work',
+            id: work.id, photo: work.photo??0, name: work.title, detail: 'Published Work',
           }))} /> : <Text style={[styles.detail, { color: c.muted }]}>No visible works yet</Text>}
         </View>
       </> : visitorPage === 'moments' ? <MomentFeed c={c} moments={visibleMoments} />
@@ -225,7 +226,7 @@ function MomentsStrip({ c, moments, onOpen }: { c: Palette; moments: readonly Mo
     </View>
     <View style={styles.strip}>
       {moments.slice(0, 5).map(moment => <View key={moment.id} style={styles.thumbnail}>
-        <Image source={photos[moment.photo]} style={styles.framedImage} />
+        <Image source={photos[moment.photo]} style={[StyleSheet.absoluteFill,styles.framedImage]} />
       </View>)}
     </View>
   </Pressable>;
@@ -241,8 +242,11 @@ function MomentFeed({ c, moments }: { c: Palette; moments: readonly Moment[] }) 
   </View>;
 }
 
-function DetailPhoto({ photo }: { photo: number }) {
-  return <View style={styles.detailPhoto}><Image source={photos[photo]} style={styles.framedImage} /></View>;
+function DetailPhoto({ photo, signature }: { photo: number; signature?: string }) {
+  return <View style={styles.detailPhoto}>
+    <Image source={photos[photo]} style={[StyleSheet.absoluteFill,styles.framedImage]} />
+    <CreatorSignature path={signature}/>
+  </View>;
 }
 
 function PhotoList({ c, items }: { c: Palette; items: readonly { id: string; photo: number; name: string; detail: string }[] }) {

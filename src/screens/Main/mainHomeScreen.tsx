@@ -142,7 +142,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     </HomeChannelScrollView>
     </View>
     {followingMounted?<View key={followingScope} testID="following-body-slot" pointerEvents={followingActive?'auto':'none'} accessibilityElementsHidden={!followingActive} importantForAccessibility={followingActive?'auto':'no-hide-descendants'} style={{flex:1,minHeight:0,display:followingActive?'flex':'none'}}>
-      <PreviewFollowingFeed ref={followingRef} model={preview} active={followingActive} onDepthChange={setFollowingDeep} onExitPreview={preview.toggleEnabled}/>
+      <PreviewFollowingFeed ref={followingRef} model={preview} active={followingActive} memberUserId={goodiesEntryOwner} onDepthChange={setFollowingDeep} onExitPreview={preview.toggleEnabled}/>
     </View>:null}
     {followingActive&&followingDeep?<PreviewReturnTopButton testID="following-return-top" bottom={101} onPress={()=>followingRef.current?.returnToTop()}/>:null}
     <View pointerEvents="box-none" style={{position:'absolute',left:8,right:23,bottom:102,height:40}}>

@@ -3428,6 +3428,206 @@
       ]
     }
   },
+  "memberProfileActivity": {
+    "App.tsx": {
+      "before": "7c2ae27787b539a936908f59e39008ccec1f044a",
+      "after": "469af625dbc8e09982307fd0f9ffaaae6c650954",
+      "reverseEdits": [
+        [
+          44967,
+          206,
+          "      if (buyerScreen === 'artsLits') return <ArtsLitsHomeScreen onBack={()=>setBuyerScreen('home')} inbox={inbox} onUniversalAction={action=>{\n"
+        ]
+      ]
+    },
+    "src/screens/Main/mainHomeScreen.tsx": {
+      "before": "4c54b90ab18a25ba650d49939b44ff16b3824080",
+      "after": "9bf0dac1cec0d15f0b6e45af810afd62241b33b8",
+      "reverseEdits": [
+        [
+          14718,
+          194,
+          "      <PreviewFollowingFeed ref={followingRef} model={preview} active={followingActive} onDepthChange={setFollowingDeep} onExitPreview={preview.toggleEnabled}/>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewFollowingFeed.tsx": {
+      "before": "7480e45196d5bb4fbd921bd9a646afecd9180e0d",
+      "after": "c79221992b6dcbb0ec53c528a24845fcf78c55c4",
+      "reverseEdits": [
+        [
+          1282,
+          139,
+          ""
+        ],
+        [
+          1669,
+          137,
+          "type Props={model:HomeDesignPreviewModel;active:boolean;onDepthChange:(deep:boolean)=>void;onExitPreview:()=>void};\n"
+        ],
+        [
+          2094,
+          167,
+          "export const PreviewFollowingFeed=forwardRef<PreviewFollowingHandle,Props>(function PreviewFollowingFeed({model,active,onDepthChange,onExitPreview},ref){\n"
+        ],
+        [
+          2360,
+          153,
+          ""
+        ],
+        [
+          5652,
+          226,
+          ""
+        ],
+        [
+          12562,
+          307,
+          "    showLive={filter==='live'} liked={session.liked.includes(post.id)} commentCount={post.comments+(session.comments[post.id]?.length??0)} lastComment={session.comments[post.id]?.at(-1)}\n    onFollow={()=>toggleFollow(post)} onMore={()=>setOverlay({kind:'actions',postId:post.id})} onLike={()=>setSession(previous=>likeFollowingPost(previous,post.id))}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/ProfilePages.tsx": {
+      "before": "6390eb65b8335f6d711ebf9304118219c28b9b12",
+      "after": "b58625cc27f5ce9a4edfbad2e8474fb09a02a491",
+      "reverseEdits": [
+        [
+          693,
+          118,
+          "import {Avatar,Empty,Glyph,IconButton,Pill,photos,s,ACCENT,type Palette} from './profilePrimitives';\n"
+        ],
+        [
+          17583,
+          497,
+          "export function SocialPage({c,dark,identity,privacy,posts,tab,setTab,privateOnly,setPrivateOnly,selected,setSelected,batch,setBatch,go,back,manage,share,reduce,active,demo}:Common&{privacy:Privacy;posts:Post[];tab:Tab;setTab:(t:Tab)=>void;privateOnly:boolean;setPrivateOnly:(v:boolean)=>void;selected:string[];setSelected:(v:string[])=>void;batch:boolean;setBatch:(v:boolean)=>void;manage:()=>void;share:()=>void;reduce:boolean;active:boolean;demo?:{\n"
+        ],
+        [
+          18761,
+          214,
+          " const items=tab==='Collections'&&collection==='Albums'?[]:filterPosts(posts,tab,privateOnly);\n"
+        ],
+        [
+          21210,
+          218,
+          " {tab==='Collections'?<View style={{flexDirection:'row',gap:8,padding:9}}>{['Content','Albums'].map(t=><Pill key={t} c={c} label={t} selected={collection===t} onPress={()=>setCollection(t)}/>)}</View>:null}\n"
+        ],
+        [
+          21754,
+          1503,
+          " <View {...swipe.panHandlers} style={{minHeight:255}}>{tab==='Collections'&&collection==='Albums'&&demo?demo.album:items.length?<View style={{flexDirection:'row',flexWrap:'wrap',paddingHorizontal:3,gap:5}}>{items.map(p=><Pressable key={p.id} onPress={()=>batch?setSelected(toggleSelection(selected,p.id)):go({id:p.id,page:'detail',post:p.id,title:p.title})} style={{width:(contentWidth-11)/2}}><View style={{aspectRatio:3/4,backgroundColor:c.raised,borderRadius:5,overflow:'hidden'}}><Image source={photos[p.photo%photos.length]} style={{width:'100%',height:'100%'}}/><CreatorSignature path={p.signature}/><View style={{position:'absolute',left:5,top:5,backgroundColor:'#0007',padding:3,borderRadius:4}}><Glyph name={p.private?'lock':'play'} color=\"#FFF\" size={14}/></View>{batch?<View style={[s.selection,{backgroundColor:selected.includes(p.id)?ACCENT:'#0004'}]}>{selected.includes(p.id)?<Glyph name=\"check\" color=\"#FFF\" size={13}/>:null}</View>:null}</View><Text numberOfLines={2} style={{color:c.ink,fontSize:12,padding:5}}>{p.title}</Text><View style={[s.inline,{paddingHorizontal:5,paddingBottom:8}]}><Text style={{color:c.muted,fontSize:10,flex:1}}>{demo&&tab==='Works'?(p.private||privacy.works==='Only me'?'Only you':privacy.works==='Followers'?'Followers':'Shared with visitors'):'Creator'}</Text><Glyph name={tab==='Reactions'?'sparkle':'heart'} color={c.accent} size={13}/></View></Pressable>)}</View>:<Empty c={c} text={privateOnly?'No private works yet':'Nothing here yet'}/>}</View>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/ProfileComparisonPreview.tsx": {
+      "before": "98910b59af39e0733bfc7f031636751540e8f0c3",
+      "after": "7b13d0e4904d7f4b7abb394f5946b1e46914ad81",
+      "reverseEdits": [
+        [
+          396,
+          76,
+          ""
+        ],
+        [
+          5590,
+          75,
+          "          <DetailPhoto photo={post.photo} />\n"
+        ],
+        [
+          11302,
+          91,
+          "            id: work.id, photo: work.photo, name: work.title, detail: 'Published Work',\n"
+        ],
+        [
+          13825,
+          101,
+          "        <Image source={photos[moment.photo]} style={styles.framedImage} />\n"
+        ],
+        [
+          14425,
+          269,
+          "function DetailPhoto({ photo }: { photo: number }) {\n  return <View style={styles.detailPhoto}><Image source={photos[photo]} style={styles.framedImage} /></View>;\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+      "before": "c01332ccf034fd86cfa199d8e9d7816e0b1bd22d",
+      "after": "e438adea96f3444962bf8b54cef1e15e0104cfa0",
+      "reverseEdits": [
+        [
+          55,
+          135,
+          "import {AccessibilityInfo,Image,Modal,Platform,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';\n"
+        ],
+        [
+          1513,
+          129,
+          ""
+        ],
+        [
+          2190,
+          93,
+          "import {ACCENT,Empty,Header,Pill,Row,photos,palette,s} from './profilePrimitives';\n"
+        ],
+        [
+          2869,
+          90,
+          " const {t}=useWantissLanguage();\n"
+        ],
+        [
+          3182,
+          815,
+          " const [stack,setStack]=useState<Route[]>([initialMembership?MEMBERSHIP_ROUTE:ROOT]);const [prefs,setPrefs]=useState<Privacy>(PRIVACY);const [mask,setMask]=useState(false);const [values,setValues]=useState<Partial<Record<RecordKey,string>>>({});const [posts,setPosts]=useState<Post[]>(POSTS);const [tab,setTab]=useState<Tab>('Works');const [privateOnly,setPrivateOnly]=useState(false);const [batch,setBatch]=useState(false);const [selected,setSelected]=useState<string[]>([]);const [media,setMedia]=useState<string[]>([]);const [sheet,setSheet]=useState<'manage'|'share'|'delete'|'wardrobe'|'photo'|null>(null);const [menu,setMenu]=useState<ChatQuickMenuPage|null>(null);const [reduce,setReduce]=useState(false);const nextId=useRef(0);const photoLock=useRef(false);const editLock=useRef(false);\n"
+        ],
+        [
+          7273,
+          452,
+          ""
+        ],
+        [
+          8078,
+          457,
+          " case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={posts} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} reduce={reduce} active={r===current}/>;\n"
+        ],
+        [
+          10880,
+          1467,
+          " case 'detail':{const post=posts.find(p=>p.id===r.post);return <View style={{flex:1,backgroundColor:c.surface}}><Header title=\"Work\" c={c} back={back}/>{post?<ScrollView><View style={{aspectRatio:1}}><Image source={photos[post.photo]} style={{width:'100%',height:'100%'}}/><CreatorSignature path={post.signature}/></View><Text style={{fontSize:16,color:c.ink,padding:14}}>{post.title}</Text><View style={{flexDirection:'row',gap:10,padding:14}}>{(['liked','saved','reacted'] as const).map(key=><Pill key={key} c={c} label={key==='liked'?'Like':key==='saved'?'Collect':'React'} selected={post[key]} onPress={()=>setPosts(p=>p.map(x=>x.id===post.id?{...x,[key]:!x[key]}:x))}/>)}</View></ScrollView>:<Empty c={c}/>}</View>;}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/profilePreviewModel.ts": {
+      "before": "e807fca06dffb03608624fba8542f9f916a36e01",
+      "after": "3cdf98a571cd92cb953ac775c091cdc8c7e42659",
+      "reverseEdits": [
+        [
+          53,
+          131,
+          ""
+        ],
+        [
+          480,
+          248,
+          "export type Post={id:string;photo:number;title:string;private:boolean;liked:boolean;saved:boolean;reacted:boolean;signature?:string};\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/profilePrimitives.tsx": {
+      "before": "3a8297bc454d9e8760d45fdb6f65c32b41f4bb18",
+      "after": "ac1490ba056e8bab53aed2806a4bcef09ff10335",
+      "reverseEdits": [
+        [
+          392,
+          49,
+          ""
+        ],
+        [
+          1540,
+          146,
+          ""
+        ]
+      ]
+    }
+  },
   "profileComparisonPreview": {
     "src/screens/Main/profilePreview/ProfilePages.tsx": {
       "before": "89c01f18c74df26e4fde8407cdc8ce49ec48e0a9",

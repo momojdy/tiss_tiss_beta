@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {AccessibilityInfo,Image,Modal,Platform,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
+import {AccessibilityInfo,ActivityIndicator,Alert,Image,Modal,Platform,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 import {SafeAreaProvider,useSafeAreaInsets} from 'react-native-safe-area-context';
 import {StatusBar} from 'expo-status-bar';
 import {useMainAppearance} from '../../../shared/appearance/useAppearance';
@@ -20,6 +20,8 @@ import ProfilePrivacyScreen from '../mainProfilePrivacyScreen';
 import {ProfileWishesScreen} from './ProfileWishesScreen';
 import type {GiftDirection} from './profileWishes';
 import {useWantissLanguage} from '../../../lib/wantissLanguage';
+import {useProfileActivity} from '../../../lib/useProfileActivity';
+import {profileActivityPosts} from './profileActivityPosts';
 
 type MemberQrNavigation=Pick<React.ComponentProps<typeof QRIdentityScreen>,
  'onOpenBuyer'|'onOpenShop'|'onOpenWallet'|'onOpenHelpPay'>;
@@ -29,7 +31,7 @@ import {WardrobeSourceSheet,WardrobeMediaPreview,type WardrobeMode} from './memb
 import {PrivacyPage,MediaPage,RecordPage,ComposePage} from './ProfileTools';
 import {SizeArchivePreview,initialSizeProfiles} from './SizeArchivePreview';
 import {SkinArchivePreview,type SkinPreferences} from './SkinArchivePreview';
-import {ACCENT,Empty,Header,Pill,Row,photos,palette,s} from './profilePrimitives';
+import {ACCENT,Empty,Header,Pill,Row,profilePostImage,palette,s} from './profilePrimitives';
 import {IDENTITY,PRIVACY,POSTS,MEDIA,ROOT,filterPosts,pushRoute,popRoute,type Privacy,type Post,type Tab,type Route,type RecordKey} from './profilePreviewModel';
 
 const MEMBERSHIP_ROUTE:Route={id:'membership',page:'utility',title:'Membership center'};
@@ -38,10 +40,11 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  memberUserId?:string;memberQrNavigation?:MemberQrNavigation;
 }){
  const {account,retry,updatePhoto,saveIdentityField}=useMemberAccount(initialMembership?undefined:memberUserId);
- const {t}=useWantissLanguage();
+ const {locale,t}=useWantissLanguage();
+ const activity=useProfileActivity(memberUserId);
  const [giftDirection,setGiftDirection]=useState<GiftDirection>('received');
  const {dark}=useMainAppearance();const {avatar,saveAvatar,wishModel}=useProfilePreview();const c=palette(dark);const insets=useSafeAreaInsets();
- const [stack,setStack]=useState<Route[]>([initialMembership?MEMBERSHIP_ROUTE:ROOT]);const [prefs,setPrefs]=useState<Privacy>(PRIVACY);const [mask,setMask]=useState(false);const [values,setValues]=useState<Partial<Record<RecordKey,string>>>({});const [posts,setPosts]=useState<Post[]>(POSTS);const [tab,setTab]=useState<Tab>('Works');const [privateOnly,setPrivateOnly]=useState(false);const [batch,setBatch]=useState(false);const [selected,setSelected]=useState<string[]>([]);const [media,setMedia]=useState<string[]>([]);const [sheet,setSheet]=useState<'manage'|'share'|'delete'|'wardrobe'|'photo'|null>(null);const [menu,setMenu]=useState<ChatQuickMenuPage|null>(null);const [reduce,setReduce]=useState(false);const nextId=useRef(0);const photoLock=useRef(false);const editLock=useRef(false);
+ const [stack,setStack]=useState<Route[]>([initialMembership?MEMBERSHIP_ROUTE:ROOT]);const [prefs,setPrefs]=useState<Privacy>(PRIVACY);const [mask,setMask]=useState(false);const [values,setValues]=useState<Partial<Record<RecordKey,string>>>({});const [posts,setPosts]=useState<Post[]>(()=>memberUserId?[]:POSTS);const [tab,setTab]=useState<Tab>('Works');const [privateOnly,setPrivateOnly]=useState(false);const [batch,setBatch]=useState(false);const [selected,setSelected]=useState<string[]>([]);const [media,setMedia]=useState<string[]>([]);const [sheet,setSheet]=useState<'manage'|'share'|'delete'|'wardrobe'|'photo'|null>(null);const [menu,setMenu]=useState<ChatQuickMenuPage|null>(null);const [reduce,setReduce]=useState(false);const nextId=useRef(0);const photoLock=useRef(false);const editLock=useRef(false);
  useEffect(()=>{let active=true;void AccessibilityInfo.isReduceMotionEnabled().then(v=>{if(active)setReduce(v)});const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReduce);return()=>{active=false;sub.remove();};},[]);
  const [wardrobeMode,setWardrobeMode]=useState<WardrobeMode>('album');
  const membershipBack=useRef<(()=>boolean)|null>(null);
@@ -69,10 +72,16 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
   nickname:account?.identity?.nickname||account?.name||'Wantiss member',
  }:IDENTITY;
  const openPhoto=memberUserId&&account?.identity?()=>setSheet('photo'):undefined;
+ const profilePosts=memberUserId?[...posts,...profileActivityPosts(activity,locale)]:posts;
+ const activityFeedback=activity.status==='loading'?<ActivityIndicator color={c.accent} style={{padding:24}}/>:
+  activity.status==='error'?<View style={{padding:14,gap:8}}>
+   <Text accessibilityRole="alert" style={{color:c.ink}}>{t('Could not load profile activity.')}</Text>
+   <Pill c={c} label={t('Try again')} onPress={activity.reload}/>
+  </View>:null;
  const render=(r:Route)=>{
  switch(r.page){
  case 'private':return <PrivatePage c={c} dark={dark} identity={identity} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu} liveAccount={!!memberUserId} owner={memberUserId} account={account} retryAccount={retry} onPhotoPress={openPhoto}/>;
- case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={posts} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} reduce={reduce} active={r===current}/>;
+ case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={profilePosts} activity={memberUserId?{feedback:activityFeedback}:undefined} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} reduce={reduce} active={r===current}/>;
  case 'privacy':return memberUserId ? <ProfilePrivacyScreen onBack={back}/> : <PrivacyPage c={c} prefs={prefs} setPrefs={setPrefs} back={back} more={()=>go({id:'more-privacy',page:'utility',title:'More privacy settings'})}/>;
  case 'media':return <MediaPage back={back} selected={media} setSelected={setMedia} onNext={()=>go({id:'compose',page:'compose'})}/>;
  case 'compose':return <ComposePage c={c} selected={media} back={back} signature={account?.signatureInk} publish={publish}/>;
@@ -90,7 +99,32 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  case 'connectionPerson':return r.personId?<MessagesScreen onBack={back} connectionProfileId={r.personId} connectionProfileSeed={r.person}
   registerConnectionBack={registerConnectionBack} onOpenProfileMenu={()=>setMenu('menu')}/>:null;
  case 'record':if(r.record==='skin')return <SkinArchivePreview c={c} dark={dark} prefs={skinPrefs} setPrefs={setSkinPrefs} consented={skinConsented} setConsented={setSkinConsented} back={back} registerBack={registerSkinBack} onSummary={value=>setValues(p=>({...p,skin:value}))}/>;if(r.record==='sizes')return <SizeArchivePreview c={c} dark={dark} profiles={sizeProfiles} setProfiles={setSizeProfiles} back={back} registerBack={registerSizeBack} onSummary={value=>setValues(p=>({...p,sizes:value}))}/>;return <RecordPage route={r} c={c} values={values} save={(key,value)=>setValues(p=>({...p,[key]:value}))} back={back}/>;
- case 'detail':{const post=posts.find(p=>p.id===r.post);return <View style={{flex:1,backgroundColor:c.surface}}><Header title="Work" c={c} back={back}/>{post?<ScrollView><View style={{aspectRatio:1}}><Image source={photos[post.photo]} style={{width:'100%',height:'100%'}}/><CreatorSignature path={post.signature}/></View><Text style={{fontSize:16,color:c.ink,padding:14}}>{post.title}</Text><View style={{flexDirection:'row',gap:10,padding:14}}>{(['liked','saved','reacted'] as const).map(key=><Pill key={key} c={c} label={key==='liked'?'Like':key==='saved'?'Collect':'React'} selected={post[key]} onPress={()=>setPosts(p=>p.map(x=>x.id===post.id?{...x,[key]:!x[key]}:x))}/>)}</View></ScrollView>:<Empty c={c}/>}</View>;}
+ case 'detail':{
+  const post=profilePosts.find(p=>p.id===r.post);
+  const image=post&&profilePostImage(post);
+  const selection=post?.activity;
+  return <View style={{flex:1,backgroundColor:c.surface}}>
+   <Header title={selection?post?.byline:'Work'} c={c} back={back}/>
+   {post?<ScrollView>
+    {image?<View style={{aspectRatio:1,overflow:'hidden'}}>
+     <Image source={image} style={[StyleSheet.absoluteFill,{width:'100%',height:'100%'}]}/>
+     <CreatorSignature path={post.signature}/>
+    </View>:null}
+    <Text style={{fontSize:16,color:c.ink,padding:14}}>{post.title}</Text>
+    {post.details?<Text style={{color:c.muted,paddingHorizontal:14}}>{post.details}</Text>:null}
+    <View style={{flexDirection:'row',gap:10,padding:14}}>
+     {selection?<Pill c={c} label={t(selection.kind==='liked'?'Unlike publication':'Remove from collection')} selected
+      onPress={()=>void activity.toggle(selection.kind,selection.id,false).then(ok=>{
+       if(ok)setStack(previous=>previous[previous.length-1]?.id===r.id?popRoute(previous):previous);
+       else Alert.alert(t('Could not update profile activity.'));
+      })}/>:
+      (['liked','saved','reacted'] as const).map(key=><Pill key={key} c={c}
+       label={key==='liked'?'Like':key==='saved'?'Collect':'React'} selected={post[key]}
+       onPress={()=>setPosts(previous=>previous.map(item=>item.id===post.id?{...item,[key]:!item[key]}:item))}/>)}
+    </View>
+   </ScrollView>:<Empty c={c}/>}
+  </View>;
+ }
  case 'bodyAvatar':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="My avatar" c={c} back={back}/><ScrollView contentContainerStyle={{padding:14,paddingBottom:insets.bottom+20}}><BodyAvatarEditor c={c} initial={avatar} onSave={value=>{saveAvatar(value);back();}}/></ScrollView></View>;
  case 'creator':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="Creator center" c={c} back={back}/><Row c={c} label="Create a work" onPress={()=>go({id:'media',page:'media'})}/><Row c={c} label="My works" value={String(filterPosts(posts,'Works').length)} onPress={()=>{setTab('Works');back();}}/><Empty c={c} text="Creator workspace"/></View>;
  default:
