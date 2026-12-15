@@ -29,15 +29,17 @@ export function SignatureDrawing({ path, color, strokeWidth = 8, fitPreview = fa
   );
 }
 
-export function CreatorSignature({ path }: { path?: string | null }) {
+export function CreatorSignature({ path, inline = false }: { path?: string | null; inline?: boolean }) {
   if (!path || !validSignature(path)) return null;
   return (
-    <View pointerEvents="none" accessible accessibilityLabel="Creator signature" style={styles.mark}>
-      <SignatureDrawing path={path} color="#fff" />
+    <View pointerEvents="none" accessible accessibilityLabel="Creator signature" style={[styles.mark, inline ? styles.inline : styles.overlay]}>
+      <SignatureDrawing path={path} color="#fff" strokeWidth={10} fitPreview />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  mark: { position: 'absolute', right: 8, bottom: 8, width: '35%', maxWidth: 120, aspectRatio: 2.5, borderRadius: 7, backgroundColor: '#1D1529B8', padding: 3 },
+  mark: { borderRadius: 7, backgroundColor: '#1D1529B8', padding: 3 },
+  overlay: { position: 'absolute', right: 8, bottom: 8, width: '35%', maxWidth: 120, aspectRatio: 2.5 },
+  inline: { width: 96, height: 32, alignSelf: 'flex-end', marginVertical: 4 },
 });

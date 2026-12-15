@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   feed: { gap: 16 },
   moment: { gap: 5 },
   detailPhoto: { width: '100%', aspectRatio: 4 / 3, borderRadius: 8, overflow: 'hidden' },
-  framedImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  framedImage: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   list: { gap: 1 },
   photoRow: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   listPhoto: { width: 48, height: 48, borderRadius: 6 },

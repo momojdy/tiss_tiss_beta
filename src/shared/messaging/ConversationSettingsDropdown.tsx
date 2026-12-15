@@ -25,7 +25,7 @@ export function ConversationSettingsDropdown({shop=false,pinned,muted,blocked,bu
   {key:'mute',label:muted?'Unmute conversation':'Mute conversation',run:onMute,disabled:busy,selected:muted},
   ...(onMembers?[{key:'members' as const,label:'Group members',run:onMembers}]:[]),
   {key:'clear',label:'Clear chat history',run:onClear,disabled:busy},
-  ...(canBlock?[{key:'block' as const,label:shop?(blocked?'Remove from blacklist':'Add to blacklist'):(blocked?'Unblock contact':'Block contact'),run:onBlock,disabled:busy,selected:blocked}]:[]),
+  ...(canBlock?[{key:'block' as const,label:shop?(blocked?'Remove from blacklist':'Add to blacklist'):(blocked?'Unblock messages':'Block messages'),run:onBlock,disabled:busy,selected:blocked}]:[]),
  ];
  return <View style={s.layer} accessibilityViewIsModal testID="conversation-settings-dropdown">
   <Pressable accessibilityRole="button" accessibilityLabel="Dismiss conversation settings" style={StyleSheet.absoluteFill} onPress={onClose}/>

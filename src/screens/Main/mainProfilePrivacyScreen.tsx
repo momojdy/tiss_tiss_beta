@@ -21,10 +21,21 @@ type Prefs = {
   show_wishes_came_true?: boolean;
   show_received_gift_items?: boolean;
   show_granted_gift_items?: boolean;
+  allow_group_invites?: boolean;
+  share_gender?: boolean;
+  share_birthday?: boolean;
 };
 type PrefKey = keyof Prefs;
 type ChoiceKey = 'moments_visibility' | 'membership_visibility';
-type PrivacySection = 'membership' | 'gifts';
+type PrivacySection = 'membership' | 'gifts' | 'messages';
+const personalFields = {
+  share_gender: ['profile_gender', 'profile_gender_shared_label'],
+  share_birthday: ['profile_birth_date', 'profile_birthday_shared_date'],
+} as const;
+type PersonalKey = keyof typeof personalFields;
+type PersonalProfile = Record<(typeof personalFields)[PersonalKey][number], string | null>;
+const personalKeys = Object.keys(personalFields) as PersonalKey[];
+const personalColumns = 'profile_gender,profile_gender_shared_label,profile_birth_date,profile_birthday_shared_date';
 
 const defaults: Prefs = {
   discover_phone: true,
@@ -49,6 +60,7 @@ export default function ProfilePrivacyScreen({ onBack, initialSection }: {
   const { t } = useWantissLanguage();
   const insets = useSafeAreaInsets();
   const [saved, setSaved] = useState<Prefs>();
+  const [personal, setPersonal] = useState<PersonalProfile>();
   const [draft, setDraft] = useState<Partial<Prefs>>({});
   const [loadFailed, setLoadFailed] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -72,7 +84,11 @@ export default function ProfilePrivacyScreen({ onBack, initialSection }: {
           if (error) throw error;
           return { ...values, ...(data as Partial<Prefs> | null) };
         };
-        const [profile, counts, gifts] = await Promise.all([read(fields), optional(wishCounts), optional(giftDetails)]);
+        const [profile, counts, gifts, detail, invites] = await Promise.all([
+          read(fields), optional(wishCounts), optional(giftDetails),
+          supabase.from('profiles').select(personalColumns).eq('id', user.id).maybeSingle(),
+          supabase.from('message_preferences').select('allow_group_invites').eq('user_id', user.id).maybeSingle(),
+        ]);
         if (profile.error) throw profile.error;
         if (!active) return;
         const data = profile.data as (Partial<Prefs> & { membership_visibility_confirmed?: boolean }) | null;
@@ -80,8 +96,15 @@ export default function ProfilePrivacyScreen({ onBack, initialSection }: {
         const profileValues = Object.fromEntries(Object.keys(defaults)
           .filter(key => data?.[key as PrefKey] != null)
           .map(key => [key, data?.[key as PrefKey]]));
+        const details = detail.error ? undefined : (detail.data as PersonalProfile | null) ?? undefined;
+        const personalPrefs = Object.fromEntries(personalKeys.flatMap(key => {
+          const [value, consent] = personalFields[key];
+          return details?.[value] ? [[key, details[value] === details[consent]]] : [];
+        }));
         account.current = user.id;
-        setSaved({ ...prefs, ...profileValues,
+        setPersonal(details);
+        setSaved({ ...prefs, ...profileValues, ...personalPrefs,
+          allow_group_invites: invites.error ? undefined : invites.data?.allow_group_invites ?? true,
           membership_visibility: data?.membership_visibility_confirmed && data.membership_visibility === 'public' ? 'public' : 'private' });
       } catch {
         if (active) setLoadFailed(true);
@@ -104,20 +127,61 @@ export default function ProfilePrivacyScreen({ onBack, initialSection }: {
     try {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user || user.id !== account.current) throw new Error('Sign in again');
-      const { error } = await supabase.from('user_profile_visibility').upsert({
-        ...draft,
-        ...(draft.membership_visibility ? { membership_visibility_confirmed: true } : {}),
-        user_id: user.id,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: 'user_id', defaultToNull: false });
-      if (error) throw error;
-      setSaved({ ...saved, ...draft });
-      setDraft({});
-      if (draft.show_last_seen === true) {
-        const { error: presenceError } = await supabase.rpc('wantiss_message_heartbeat');
-        if (presenceError) console.warn('Last seen presence failed:', presenceError.message);
+      const { share_gender, share_birthday, allow_group_invites, ...visibility } = draft;
+      const committed: Partial<Prefs> = {};
+      const writes: Promise<unknown>[] = [];
+      if (Object.keys(visibility).length) writes.push((async () => {
+        const { error } = await supabase.from('user_profile_visibility').upsert({
+          ...visibility,
+          ...(visibility.membership_visibility ? { membership_visibility_confirmed: true } : {}),
+          user_id: user.id, updated_at: new Date().toISOString(),
+        }, { onConflict: 'user_id', defaultToNull: false });
+        if (error) throw error;
+        Object.assign(committed, visibility);
+        if (visibility.show_last_seen === true) await supabase.rpc('wantiss_message_heartbeat');
+      })());
+      if (allow_group_invites !== undefined) writes.push((async () => {
+        const { error } = await supabase.from('message_preferences').upsert({
+          user_id: user.id, allow_group_invites, updated_at: new Date().toISOString(),
+        }, { onConflict: 'user_id', defaultToNull: false });
+        if (error) throw error;
+        committed.allow_group_invites = allow_group_invites;
+      })());
+      if (share_gender !== undefined || share_birthday !== undefined) writes.push((async () => {
+        if (!personal) throw new Error('Profile unavailable');
+        const values = { share_gender, share_birthday };
+        const changed = personalKeys.filter(key => values[key] !== undefined);
+        const update = Object.fromEntries(changed.map(key => {
+          const [value, consent] = personalFields[key];
+          return [consent, values[key] ? personal[value] : null];
+        }));
+        let query = supabase.from('profiles').update(update).eq('id', user.id);
+        for (const key of changed) {
+          const [value, consent] = personalFields[key];
+          const original = personal[value];
+          if (!original) throw new Error('Profile detail unavailable');
+          query = query.eq(value, original);
+          const originalConsent = personal[consent];
+          query = originalConsent == null ? query.is(consent, null) : query.eq(consent, originalConsent);
+        }
+        const { data, error } = await query.select(personalColumns).maybeSingle();
+        if (error || !data) throw new Error('Profile changed. Reopen Privacy & Permissions and try again.');
+        const updated = data as PersonalProfile;
+        setPersonal(updated);
+        for (const key of changed) {
+          const [value, consent] = personalFields[key];
+          const isShared = !!updated[value] && updated[value] === updated[consent];
+          if (isShared === values[key]) committed[key] = isShared;
+        }
+      })());
+      const results = await Promise.allSettled(writes);
+      setSaved({ ...saved, ...committed });
+      setDraft(current => Object.fromEntries(Object.entries(current).filter(([key]) => !(key in committed))));
+      if (results.some(result => result.status === 'rejected') || Object.keys(committed).length !== Object.keys(draft).length) {
+        Alert.alert(t('Some settings could not be saved'), t('Reopen Privacy & Permissions and try again.'));
+      } else {
+        Alert.alert(t('Saved'), t('Your permissions have been updated.'));
       }
-      Alert.alert(t('Saved'), t('Your permissions have been updated.'));
     } catch {
       Alert.alert(t('Could not save'), t('Try again'));
     } finally {
@@ -182,12 +246,20 @@ export default function ProfilePrivacyScreen({ onBack, initialSection }: {
           {toggle('discover_wantiss_id', 'Wantiss ID', 'Allow searches using your Wantiss ID')}
           {toggle('discover_email', 'Email address', 'Allow people to find you by email')}
           {toggle('discover_qr', 'Personal QR code', 'Allow others to discover you by scanning')}
+          {prefs.share_gender !== undefined || prefs.share_birthday !== undefined ? <>
+            <View testID="privacy-section-separator" style={styles.separator} />
+            <Text style={styles.heading}>{t('Profile details')}</Text>
+            {prefs.share_gender !== undefined ? toggle('share_gender', 'Show gender on public profile') : null}
+            {prefs.share_birthday !== undefined ? toggle('share_birthday', 'Show birthday month and day') : null}
+          </> : null}
+          <View testID="privacy-section-separator" style={styles.separator} />
           <Text style={styles.heading}>{t('Moments privacy')}</Text>
           {choices('moments_visibility', [
             { value: 'public', label: 'Public: Everyone on Wantiss' },
             { value: 'friends', label: 'Friends only' },
             { value: 'private', label: 'Private: Only me' },
           ])}
+          <View testID="privacy-section-separator" style={styles.separator} />
           <View onLayout={event => position('membership', event)}>
             <Text style={styles.heading}>{t('Membership privacy')}</Text>
             {choices('membership_visibility', [
@@ -195,22 +267,30 @@ export default function ProfilePrivacyScreen({ onBack, initialSection }: {
               { value: 'private', label: 'Keep membership private' },
             ])}
           </View>
-          <View onLayout={event => position('gifts', event)} testID="gift-privacy-section">
-            {prefs.show_wishes_granted !== undefined ? <>
-              <Text style={styles.heading}>{t('Wish counts on your profile')}</Text>
-              {toggle('show_wishes_granted', 'Wishes granted', 'Show how many delivered gifts you gave')}
-              {toggle('show_wishes_came_true', 'Wishes came true', 'Show how many delivered gifts you received')}
-            </> : null}
-            {prefs.show_received_gift_items !== undefined ? <>
-              <Text style={styles.heading}>{t('Gift activity visibility')}</Text>
-              <Text style={styles.detail}>{t('Enable both switches to let others see individual gifts you share.')}</Text>
-              {toggle('show_received_gift_items', 'Make received gifts public')}
-              {toggle('show_granted_gift_items', 'Make granted gifts public')}
-            </> : null}
+          {prefs.show_wishes_granted !== undefined || prefs.show_received_gift_items !== undefined ? <>
+            <View testID="privacy-section-separator" style={styles.separator} />
+            <View onLayout={event => position('gifts', event)} testID="gift-privacy-section">
+              <Text style={styles.heading}>{t('Gifts')}</Text>
+              {prefs.show_wishes_granted !== undefined ? <>
+                <Text style={styles.subheading}>{t('Wish counts on your profile')}</Text>
+                {toggle('show_wishes_granted', 'Wishes granted', 'Show how many delivered gifts you gave')}
+                {toggle('show_wishes_came_true', 'Wishes came true', 'Show how many delivered gifts you received')}
+              </> : null}
+              {prefs.show_received_gift_items !== undefined ? <>
+                <Text style={styles.subheading}>{t('Gift activity visibility')}</Text>
+                <Text style={styles.detail}>{t('Enable both switches to let others see individual gifts you share.')}</Text>
+                {toggle('show_received_gift_items', 'Make received gifts public')}
+                {toggle('show_granted_gift_items', 'Make granted gifts public')}
+              </> : null}
+            </View>
+          </> : null}
+          <View testID="privacy-section-separator" style={styles.separator} />
+          <View onLayout={event => position('messages', event)} testID="message-privacy-section">
+            <Text style={styles.heading}>{t('Messages')}</Text>
+            {prefs.allow_group_invites !== undefined ? toggle('allow_group_invites', 'Allow group invites') : null}
+            {toggle('show_last_seen', 'Last seen', 'Visible in chats when both people enable Last seen')}
+            {toggle('show_read_receipts', 'Read receipts', 'Visible in chats when both people enable Read receipts')}
           </View>
-          <Text style={styles.heading}>{t('Messages')}</Text>
-          {toggle('show_last_seen', 'Last seen', 'Allow people to see when you were last active')}
-          {toggle('show_read_receipts', 'Read receipts', 'Allow senders to see when you read their messages')}
           <Pressable accessibilityRole="button" disabled={saving || !dirty} onPress={() => void save()}
             style={[styles.save, { backgroundColor: colors.accent }, (saving || !dirty) && styles.disabled]}>
             <Text style={[styles.saveText, dark && { color: colors.surface }]}>{t(saving ? 'Saving…' : 'Save permissions')}</Text>
@@ -227,6 +307,8 @@ const lightStyles = StyleSheet.create({
   back: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', marginRight: 8 },
   title: { fontSize: 19, fontWeight: '600', color: '#111' },
   content: { paddingHorizontal: 20 },
+  subheading: { fontSize: 14, fontWeight: '600', color: '#111111', marginTop: 12, marginBottom: 5 },
+  separator: { height: 8, marginHorizontal: -20, marginTop: 10, backgroundColor: '#F0EDF0' },
   loading: { marginTop: 40 },
   heading: { fontSize: 16, fontWeight: '600', color: '#1E1B3A', marginTop: 24, marginBottom: 6 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48,

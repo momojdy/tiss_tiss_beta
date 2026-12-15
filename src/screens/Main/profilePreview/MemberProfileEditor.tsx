@@ -1,5 +1,6 @@
-import { useState, type RefObject } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ACCENT, Avatar, Dots, Glyph, Header, Pill, Row, s, type Palette } from './profilePrimitives';
 import type { Identity } from './profilePreviewModel';
@@ -7,6 +8,7 @@ import type { MemberAccount, MemberFieldOptions } from './useMemberAccount';
 import { SignatureDrawing } from '../../../shared/member/CreatorSignature';
 import { GenderBadge } from '../../../shared/member/GenderBadge';
 import { formatBirthdayInput, initialGenderChoice, validBirthday, validSignature, type GenderChoice } from '../../../shared/member/memberIdentity';
+import { profileEmoticons } from '../../../shared/member/profileEmoticons';
 import { BirthdayWheel } from './BirthdayWheel';
 import { SignaturePad } from './SignaturePad';
 import { useSignatureOrientation } from './useSignatureOrientation';
@@ -19,7 +21,7 @@ const genderChoices = [
 
 const fields = [
   { key: 'nickname', label: 'Nickname', limit: 60 },
-  { key: 'bio', label: 'Self-introduction', limit: 160 },
+  { key: 'bio', label: 'Self-introduction', limit: 200 },
   { key: 'gender', label: 'Gender', limit: 60 },
   { key: 'signature', label: 'Personal signature', limit: 60 },
   { key: 'birthday', label: 'Birthday', limit: 10 },
@@ -84,6 +86,8 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
   const [showBirthday, setShowBirthday] = useState(account.birthdayPublic);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const selection = useRef({ start: initial.length, end: initial.length });
   const multiline = field === 'bio';
   const birthday = field === 'birthday';
   const gender = field === 'gender';
@@ -92,8 +96,20 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
   const genderLabel = choice === 'male' ? 'Male' : choice === 'female' ? 'Female' : choice === 'other' ? draft.trim() : '';
 
   function change(value: string) {
+    const chars = field === 'bio' ? Array.from(value) : null;
+    if (chars && chars.length > limit && chars.length >= Array.from(draft).length) return;
     setDraft(value);
     setError(undefined);
+  }
+
+  function insertEmoji(emoji: string) {
+    const { start, end } = selection.current;
+    const before = draft.slice(0, start);
+    const next = before + emoji + draft.slice(end);
+    if (Array.from(next).length > limit) return;
+    const caret = before.length + emoji.length;
+    selection.current = { start: caret, end: caret };
+    change(next);
   }
 
   async function submit() {
@@ -204,9 +220,30 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
             autoCorrect={!birthday}
             placeholder={birthday ? 'YYYY-MM-DD' : label}
             placeholderTextColor={c.muted}
+            onSelectionChange={multiline ? event => { selection.current = event.nativeEvent.selection; } : undefined}
             onChangeText={value => change(birthday ? formatBirthdayInput(value, draft) : value)}
             style={[s.input, multiline && styles.multiline, { backgroundColor: c.surface, borderColor: c.line, color: c.ink }]}
           />
+          {multiline ? <>
+            <View style={styles.bioTools}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Choose emoji" accessibilityState={{ expanded: emojiOpen }}
+                disabled={saving} onPress={() => { Keyboard.dismiss(); setEmojiOpen(open => !open); }} style={styles.emojiAction}>
+                <MaterialCommunityIcons name={emojiOpen ? 'emoticon-happy' : 'emoticon-happy-outline'} size={24} color={c.accent} />
+              </Pressable>
+              <Text style={{ color: c.muted }}>{Array.from(draft).length} / {limit}</Text>
+            </View>
+            {emojiOpen ? <View style={styles.emojiGrid}>
+              {profileEmoticons.map(({ value, label }) => {
+                const { start, end } = selection.current;
+                const atLimit = Array.from(draft.slice(0, start) + value + draft.slice(end)).length > limit;
+                return <Pressable key={value} accessibilityRole="button" accessibilityLabel={label}
+                  disabled={saving || atLimit} onPress={() => insertEmoji(value)}
+                  style={[styles.emojiAction, { backgroundColor: c.surface, opacity: atLimit ? 0.45 : 1 }]}>
+                  <Text style={{ fontSize: 22, color: c.ink }}>{value}</Text>
+                </Pressable>;
+              })}
+            </View> : null}
+          </> : null}
           {birthday ? <>
             <BirthdayWheel c={c} dark={dark} value={draft} disabled={saving} onChange={value => { Keyboard.dismiss(); change(value); }} />
             <View style={styles.setting}>
@@ -237,5 +274,8 @@ const styles = StyleSheet.create({
   signatureSave: { minWidth: 88 },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   setting: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  bioTools: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+  emojiAction: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 8 },
   multiline: { minHeight: 104, textAlignVertical: 'top' },
 });
