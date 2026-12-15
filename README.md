@@ -2,6 +2,14 @@
 
 Wantiss is the host app for buyer, vendor and service experiences, including the Stayz guest flow.
 
+## WTX-TB-R02 · My skin type design preview
+
+- Work directly on main. Reference: ScreenRecording_12-15-2026 18-07-59_1.mp4 (56.2 s). Existing Me → personal profile → My records → My skin type opens the new isolated skin archive instead of the generic editor.
+- 00:01.5–00:05.5: archive load and two-checkbox authorization; 00:05.5–00:12.5: sculpted face, summary and horizontal result tabs; 00:13–00:15: share sheet; 00:18.5–00:26: analysis category changes; 00:26.5–00:49.5 and 00:54–00:56: anchored archive editor, horizontal section tabs, vertical scrolling and dismissals.
+- Reuse Main palette, typography conventions, thin glyphs, unequal dots and profile back stack. The sculpted face is a shaded SVG design illustration, not a 3D mesh or a scan. The single bottom sheet includes face shape, tone, skin type, gender, condition, concerns, sensitivities, makeup and lip finish, style, hair concerns and treatments. Confirm commits local preferences; closing discards draft changes. No changes to the size archive or other records.
+- Consent, selections and summary are local to the profile journey, not persisted or sent to a service. Radar and severity panels are explicitly illustrative; no real AI diagnosis, camera, storage, sharing or recommendation service. No Supabase, vendor, admin, dependency or deployment changes.
+- Native/web rendering, safe areas, nested scrolling, accessibility, back navigation and regression acceptance are pending. Video comparison decoded all 1,686 frames; human visual review used half-second contact sheets, not individual inspection of every frame. Unshown scan flow is a placeholder.
+
 ## Run locally
 
 ```sh
