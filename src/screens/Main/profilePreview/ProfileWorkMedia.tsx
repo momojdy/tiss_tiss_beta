@@ -23,7 +23,7 @@ export function WorkSourceChoices({ c, t, options, studio = false }: {
       <LinearGradient pointerEvents="none" colors={[c.surface, c.raised]} style={[
         styles.glyph, studio && styles.studioGlyph, { borderColor: c.line },
       ]}>
-        <MaterialCommunityIcons name={icon} size={studio ? 42 : 24} color={studio ? c.ink : c.accent} />
+        <MaterialCommunityIcons name={icon} size={studio ? 42 : 24} color={c.accent} />
       </LinearGradient>
       <Text style={[styles.label, studio && styles.studioLabel, { color: c.ink }]}>{t(title)}</Text>
     </Pressable>)}

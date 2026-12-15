@@ -36,7 +36,7 @@ The mobile-width browser walkthrough verified both themes, all four Creator Cent
 
 ## Edit Creator Works
 
-- **Unleash creativity** places **Photo** and **Blank canvas** side by side, with **Text post** centered below. The Creator Center plus button opens the gallery, and canceling exposes the chooser. Owners can open **Edit work** to change an existing Work.
+- **Unleash creativity** places **Photo** and **Blank canvas** side by side, with **Text post** centered below. The chooser icons use the Wantiss magenta accent. The Creator Center plus button opens the gallery, and canceling exposes the chooser. Owners can open **Edit work** to change an existing Work.
 - The drawing tray uses original rendered tools. The adjustable eraser clears only the area touched and preserves the underlying photo. **Pan** moves a zoomed canvas without drawing. Pinch or use the zoom controls to work at up to 400%.
 - Photo and sketch captions are optional. The Work signature uses a single ink color at 85% opacity. **Automatic** samples the lower-right of the artwork, with **Dark**, **White**, and **Pink** available for manual selection.
 - Live Wantiss has both Works migrations and the private media bucket. Supabase recorded the rollout under `20261215150700` and `20261215150739`, which correspond to source migrations `20261215113554` and `20261215135500`. A rollback-only live test verified saving, editing with a blank caption, and private access. The artwork suite covers cropping, zoom, brush opacity, and local erasing.
