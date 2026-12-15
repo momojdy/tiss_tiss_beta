@@ -222,11 +222,11 @@ ${"CREATE OR REPLACE FUNCTION public.wantiss_can_view_moments(p_owner uuid)\n RE
   assert.equal(await deleteComment('work',photoWork,id(31)),false);
 
   await as('authenticated',owner);
-  const preview=await header([photoWork,artwork]);
-  assert.equal(preview.comments.length,5);
-  assert.ok(preview.comments.every((item:{target:string})=>item.target===photoWork));
-  assert.deepEqual(preview.reactions,[{target:photoWork,reaction:'heart',total:1}]);
-  assert.equal(preview.likes,1);
+  const highlights=await header([photoWork,artwork]);
+  assert.equal(highlights.comments.length,5);
+  assert.ok(highlights.comments.every((item:{target:string})=>item.target===photoWork));
+  assert.deepEqual(highlights.reactions,[{target:photoWork,reaction:'heart',total:1}]);
+  assert.equal(highlights.likes,1);
   assert.equal(await deleteComment('work',photoWork,id(31)),true);
 
   await as('postgres');

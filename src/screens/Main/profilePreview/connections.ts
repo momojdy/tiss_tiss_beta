@@ -27,7 +27,7 @@ export type ConnectionNotice = {
 };
 export const connectionPageSize = 40;
 export const connectionNotificationFilter =
-  'and(feature_name.eq.messages,notification_type.in.(friend_request,friend_accepted)),and(feature_name.eq.connections,notification_type.eq.connection_follow)';
+  'and(feature_name.eq.messages,notification_type.in.(friend_request,friend_accepted)),and(vendor_id.is.null,feature_name.eq.connections,notification_type.eq.connection_follow)';
 
 export type ConnectionCursor = {connected_at: string; member_id: string};
 type LegacyMember = ConnectionCursor & {display_name: string; avatar_url: string | null};
@@ -138,14 +138,14 @@ export async function readConnectionNotifications(offset?: number) {
   const viewer = await currentConnectionViewer();
   const query = () => supabase.from('notifications');
   const unread = query().select('id', {count:'exact', head:true})
-    .eq('user_id', viewer).is('vendor_id', null).or(connectionNotificationFilter).eq('read', false);
+    .eq('user_id', viewer).or(connectionNotificationFilter).eq('read', false);
   if (offset === undefined) {
     const result = await unread;
     if (result.error) throw result.error;
     return {items: [], unread: result.count ?? 0};
   }
   const [count, page] = await Promise.all([unread, query().select('id,created_at,read,notification_type,metadata')
-    .eq('user_id', viewer).is('vendor_id', null).or(connectionNotificationFilter).order('created_at', {ascending:false})
+    .eq('user_id', viewer).or(connectionNotificationFilter).order('created_at', {ascending:false})
     .order('id').range(offset,offset+connectionPageSize-1)]);
   if (count.error || page.error) throw count.error || page.error;
   const {data: contacts} = await readMessageDisplayProfiles();
@@ -165,7 +165,7 @@ export async function markConnectionNotification(id: string) {
   if (!auth.user) return;
   const {error} = await supabase.from('notifications')
     .update({read: true, updated_at: new Date().toISOString()})
-    .eq('id', id).eq('user_id', auth.user.id).is('vendor_id', null).or(connectionNotificationFilter);
+    .eq('id', id).eq('user_id', auth.user.id).or(connectionNotificationFilter);
   if (error) throw error;
 }
 

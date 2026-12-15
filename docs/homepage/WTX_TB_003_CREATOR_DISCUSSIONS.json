@@ -409,5 +409,31 @@
         "          <Row sp><Row style={{gap: 6}}><T weight=\"600\">{v.n}</T>{v.you ? <Badge label={label('lbl.storeYourReview', 'Your review')} /> : null}</Row><Row style={{gap: 4}}><Icon name=\"star\" size={13} color=\"#FFB400\" fill /><T size={13} weight=\"600\">{v.r}</T></Row></Row>\n"
       ]
     ]
+  },
+  "src/screens/Main/profilePreview/connections.ts": {
+    "before": "765230526c98be09f3490ebff1cc5218d5e58e39",
+    "after": "46166eb2b2ba562e44fed078491f06c74a1c470f",
+    "reverseEdits": [
+      [
+        950,
+        179,
+        "  'and(feature_name.eq.messages,notification_type.in.(friend_request,friend_accepted)),and(feature_name.eq.connections,notification_type.eq.connection_follow)';\n"
+      ],
+      [
+        7151,
+        79,
+        "    .eq('user_id', viewer).is('vendor_id', null).or(connectionNotificationFilter).eq('read', false);\n"
+      ],
+      [
+        7505,
+        99,
+        "    .eq('user_id', viewer).is('vendor_id', null).or(connectionNotificationFilter).order('created_at', {ascending:false})\n"
+      ],
+      [
+        8714,
+        80,
+        "    .eq('id', id).eq('user_id', auth.user.id).is('vendor_id', null).or(connectionNotificationFilter);\n"
+      ]
+    ]
   }
 }
