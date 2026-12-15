@@ -39,8 +39,11 @@ The mobile-width browser walkthrough verified both themes, all four Creator Cent
 ## Wantiss Member · Wantiss Journey
 
 - **Days with us** shows full days since the current member's Supabase Auth account was created. Tapping it opens the member-since date. The date is displayed in UTC.
-- The signed-in card shows unavailable values for Total saved, Year savings and Month spend while their source and calculation rules are pending. Sample amounts and achievement counts appear only in the design preview.
-- Mobile web fixture checks covered the real account date, detail navigation and unavailable states in both themes. Native device verification is pending.
+- **Total saved, Year savings and Month spend** combine the signed-in member's verified purchase activity across features. Tap each number for a currency and feature breakdown. The RPC uses only the caller's account and returns aggregate amounts.
+- The current sources are Goodies payments (including the payer's settled Shared Bill share), Stayz booking and adjustment debits, and verified Konsoliss payments when available. Features without a verified buyer payment path contribute when their payment records can be integrated. Wallet top-ups, personal transfers, unpaid quotes and preview checkout amounts are excluded.
+- Savings use recorded discounts. Spend includes charged fees and deducts confirmed refunds from the original purchase period. A fully refunded purchase and a cancelled order's discount do not contribute savings. Shared Bill discounts are attributed by the payer's share. Partial refunds reduce spend and preserve the recorded discount on a retained purchase.
+- Amounts stay in the order or checkout currency. Periods use the store or listing time zone when available, known local zones for Haiti and the Dominican Republic on Konsoliss, and UTC as the fallback. Older card payments without a confirmed period appear in lifetime savings where eligible. A period breakdown flags uncertain dates. New Goodies card confirmations preserve their original capture timestamp.
+- The [consumer Supabase migration](supabase/migrations/20261215121431_wantiss_member_journey_finance.sql) is live. Live checks confirmed the capture trigger, authenticated RPC access and restricted access to capture records. TypeScript, lint, the Expo web export, focused tests, isolated database tests and light/dark mobile web fixtures passed. Native device verification is pending. Sample amounts and achievement counts remain in the design preview.
 
 ## Wantiss Member · Privacy & Permissions
 

@@ -16,3 +16,18 @@ test('missing, invalid and future account dates remain unavailable', () => {
   assert.equal(readMemberTenure('not a date', now), null);
   assert.equal(readMemberTenure('2026-12-16T02:00:00Z', now), null);
 });
+
+test('financial totals combine features without mixing currencies or periods', () => {
+  const { journeyCurrencyTotals } = require('../src/screens/Main/profilePreview/memberJourney.ts');
+  const rows = [
+    { feature: 'Goodies', currency: 'USD', total_saved: 0.1, year_savings: 0.1, month_spend: 14.35 },
+    { feature: 'Stayz', currency: 'USD', total_saved: 0.2, year_savings: 0, month_spend: 43.45 },
+    { feature: 'Konsoliss', currency: 'USD', total_saved: 0, year_savings: 0, month_spend: 6.2 },
+    { feature: 'Stayz', currency: 'HTG', total_saved: 15, year_savings: 15, month_spend: 0 },
+  ];
+  assert.deepEqual(journeyCurrencyTotals(rows, 'total_saved'), [
+    {currency: 'USD', amount: 0.3}, {currency: 'HTG', amount: 15},
+  ]);
+  assert.deepEqual(journeyCurrencyTotals(rows, 'month_spend'), [{currency: 'USD', amount: 64}]);
+  assert.deepEqual(journeyCurrencyTotals([], 'year_savings'), []);
+});
