@@ -153,7 +153,8 @@ Deno.test('account activity, Works visibility and private photo deletion', async
    create table public.wantiss_follows(follower_id uuid, followed_id uuid, created_at timestamptz default now(), primary key(follower_id,followed_id));
    create table public.notifications(id uuid primary key default gen_random_uuid(), user_id uuid, vendor_id uuid default gen_random_uuid(),
      title text, body text, feature_name text, notification_type text, destination text, metadata jsonb, read boolean, created_at timestamptz default now());
-   create table public.wantiss_moments(id uuid primary key,user_id uuid);
+   create table public.wantiss_moments(id uuid primary key,user_id uuid,body text not null default '',
+     media_path text,image_url text,constraint wantiss_moments_check check (char_length(btrim(body))>0 or image_url is not null));
    create table public.flyz_moments(id uuid primary key,user_id uuid,visibility text,media_type text,media_url text);
    create table public.wantiss_contact_visibility(owner_id uuid,contact_id uuid,hide_my_moments boolean,hide_their_moments boolean);
    create table public.user_profile_visibility(user_id uuid primary key,moments_visibility text,
@@ -166,9 +167,21 @@ ${"CREATE OR REPLACE FUNCTION public.wantiss_can_view_moments(p_owner uuid)\n RE
   await db.exec(await Deno.readTextFile(new URL('../../migrations/20261214082200_wantiss_profile_connections.sql', import.meta.url)));
   await db.exec(await Deno.readTextFile(new URL('../../migrations/20261215174500_wantiss_content_discussion.sql', import.meta.url)));
   await db.exec(await Deno.readTextFile(new URL('../../migrations/20261215191500_wantiss_creator_work_insights.sql', import.meta.url)));
+  await rows("insert into storage.buckets values('wantiss-moments','wantiss-moments',false,10485760,array['image/jpeg'])");
+  await db.exec(await Deno.readTextFile(new URL('../../migrations/20261215191600_wantiss_contact_moment_video.sql', import.meta.url)));
   const [photoWork,momentId,flyzId,orderId]=[21,22,23,24].map(id);
   await rows("insert into public.profiles(id,profile_nickname,full_name) values($1,'Viewer Nickname','Personal Name'),($2,'Other',null)",[viewer,other]);
-  await rows("insert into public.wantiss_moments values($1,$2)",[momentId,owner]);
+  await rows("insert into public.wantiss_moments(id,user_id,media_path) values($1,$2,$3)",[momentId,owner,owner+'/photo.jpg']);
+  const postVideo=async(path:string,duration:number)=>rows(
+    "insert into public.wantiss_moments(id,user_id,media_path,media_type,duration_ms) values($1,$2,$3,'video',$4)",
+    [id(44),owner,path,duration],
+  );
+  await assert.rejects(postVideo(owner+'/long.mp4',45001),{code:'23514'});
+  await assert.rejects(postVideo(viewer+'/other.mp4',45000),{code:'23514'});
+  await postVideo(owner+'/valid.mp4',45000);
+  const momentBucket=(await rows("select allowed_mime_types,public from storage.buckets where id='wantiss-moments'"))[0];
+  assert.equal(momentBucket.public,false);
+  assert.ok(momentBucket.allowed_mime_types.includes('video/mp4'));
   await rows("insert into public.flyz_moments(id,user_id,visibility,media_type) values($1,$2,'private','image')",[flyzId,owner]);
   await assert.rejects(rows("insert into public.flyz_moments(id,user_id,media_type,duration_ms) values($1,$2,'video',45001)",[id(25),owner]),{code:'22023'});
   await assert.rejects(rows("insert into public.flyz_moments(id,user_id,media_type) values($1,$2,'video')",[id(25),owner]),{code:'22023'});

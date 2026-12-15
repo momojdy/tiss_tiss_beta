@@ -34,6 +34,7 @@ import {canShareConversationText,conversationLinks,isWantissLink,scopedConversat
 import {PreviewChatQuickMenu,type ChatQuickMenuPage} from './home/discovery/PreviewChatQuickMenu';
 import {QUICK_MENU_DOT_SIZES} from '../../shared/quickMenu/FloatingQuickMenuButton';
 import { WishRecognitionMark } from '../../shared/member/WishRecognitionMark';
+import {MomentVideoModal, momentVideoDuration} from './profilePreview/MomentVideo';
 import {contactMomentPageSize,contactMomentPreviewLimit,deleteContactMoment,readContactMoments,type ContactMoment,type MomentCursor} from './profilePreview/contactMoments';
 import {TextMomentBubble} from './profilePreview/TextMomentBubble';
 import {ProfileWishesScreen} from './profilePreview/ProfileWishesScreen';
@@ -91,7 +92,7 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
   return originIndicator(palette,origin,mode,'messageIndicator',origin?(originColors[origin]??additionalOriginColors[origin]??MAGENTA):MAGENTA);
  };
  const conversationAccent=(feature:unknown)=>{const colors=featurePalette(palette,feature,mode);return colors.messageIndicator??colors.primary??MAGENTA;};
- const [panel,setPanel]=useState<'inbox'|'contacts'|'addFriend'|'friendRequests'|'person'|'settings'|'group'|'marketing'|'personMoments'|'personGiftActivity'|'personWishlist'>(connectionProfileId?'person':'inbox');const [requestTab,setRequestTab]=useState<'received'|'sent'>('received');const [friendships,setFriendships]=useState<Array<{id:string;requester_id:string;recipient_id:string;status:string}>>([]);const [isFollowing,setIsFollowing]=useState(false);const [followCounts,setFollowCounts]=useState({followers:0,following:0});const [contactPrivacy,setContactPrivacy]=useState({hide_my_moments:false,hide_their_moments:false});const [momentDraft,setMomentDraft]=useState('');const [momentPhoto,setMomentPhoto]=useState<{uri:string;mimeType:string}|null>(null);const [profileBusy,setProfileBusy]=useState(false);const [scannedFriendId,setScannedFriendId]=useState<string|null>(null);const [suggestedPeople,setSuggestedPeople]=useState<Array<{id:string;name:string;avatar:string|null;number:string|null}>>([]);const [personPreview,setPersonPreview]=useState<{id:string;name:string;avatar:string|null;number:string|null;bio:string|null;status:string;membershipTier?:string|null;requestId?:string|null;isRequester?:boolean}|null>(null);const [contactProfiles,setContactProfiles]=useState<Record<string,{full_name:string|null;avatar_url:string|null;wantiss_number:string|null}>>({});const [scannerOpen,setScannerOpen]=useState(false);const [scanBusy,setScanBusy]=useState(false);const scanLock=useRef(false);const [cameraPermission,requestCameraPermission]=useCameraPermissions();const [groupConversationId,setGroupConversationId]=useState<string|undefined>(undefined);const [friendQuery,setFriendQuery]=useState('');const [emailMatch,setEmailMatch]=useState<{id:string;name:string;avatar:string|null}|null>(null);const [emailSearching,setEmailSearching]=useState(false);const [friendError,setFriendError]=useState('');const [acceptedFriendId,setAcceptedFriendId]=useState<string|null>(null);const [quickMenuOpen,setQuickMenuOpen]=useState(false);const [searchOpen,setSearchOpen]=useState(false);const [searchQuery,setSearchQuery]=useState('');const [searchScope,setSearchScope]=useState<'All'|'Stores'|'Groups'|'Contacts'|'History'>('All');
+ const [panel,setPanel]=useState<'inbox'|'contacts'|'addFriend'|'friendRequests'|'person'|'settings'|'group'|'marketing'|'personMoments'|'personGiftActivity'|'personWishlist'>(connectionProfileId?'person':'inbox');const [requestTab,setRequestTab]=useState<'received'|'sent'>('received');const [friendships,setFriendships]=useState<Array<{id:string;requester_id:string;recipient_id:string;status:string}>>([]);const [isFollowing,setIsFollowing]=useState(false);const [followCounts,setFollowCounts]=useState({followers:0,following:0});const [contactPrivacy,setContactPrivacy]=useState({hide_my_moments:false,hide_their_moments:false});const [momentDraft,setMomentDraft]=useState('');const [momentPhoto,setMomentPhoto]=useState<{uri:string;mimeType:string;durationMs?:number}|null>(null);const [profileBusy,setProfileBusy]=useState(false);const [scannedFriendId,setScannedFriendId]=useState<string|null>(null);const [suggestedPeople,setSuggestedPeople]=useState<Array<{id:string;name:string;avatar:string|null;number:string|null}>>([]);const [personPreview,setPersonPreview]=useState<{id:string;name:string;avatar:string|null;number:string|null;bio:string|null;status:string;membershipTier?:string|null;requestId?:string|null;isRequester?:boolean}|null>(null);const [contactProfiles,setContactProfiles]=useState<Record<string,{full_name:string|null;avatar_url:string|null;wantiss_number:string|null}>>({});const [scannerOpen,setScannerOpen]=useState(false);const [scanBusy,setScanBusy]=useState(false);const scanLock=useRef(false);const [cameraPermission,requestCameraPermission]=useCameraPermissions();const [groupConversationId,setGroupConversationId]=useState<string|undefined>(undefined);const [friendQuery,setFriendQuery]=useState('');const [emailMatch,setEmailMatch]=useState<{id:string;name:string;avatar:string|null}|null>(null);const [emailSearching,setEmailSearching]=useState(false);const [friendError,setFriendError]=useState('');const [acceptedFriendId,setAcceptedFriendId]=useState<string|null>(null);const [quickMenuOpen,setQuickMenuOpen]=useState(false);const [searchOpen,setSearchOpen]=useState(false);const [searchQuery,setSearchQuery]=useState('');const [searchScope,setSearchScope]=useState<'All'|'Stores'|'Groups'|'Contacts'|'History'>('All');
  const [searchResults,setSearchResults]=useState<Array<{id:string;label:string;detail:string;conversationId?:string}>>([]);const [currentUserId,setCurrentUserId]=useState('');const [items,setItems]=useState<Conversation[]>([]),[unread,setUnread]=useState<Record<string,number>>({}),[storeCovers,setStoreCovers]=useState<Record<string,string>>({}),[loading,setLoading]=useState(true),[error,setError]=useState(''),[activeConversation,setActiveConversation]=useState<Conversation|null>(null),[messages,setMessages]=useState<Message[]>([]),[draft,setDraft]=useState(''),[sending,setSending]=useState(false),[lastMessages,setLastMessages]=useState<Record<string,Message>>({}),[drafts,setDrafts]=useState<Record<string,string>>({});
  const [creator, setCreator] = useState<{ id: string; gender?: string | null; genderChoice?: GenderChoice | null; birthday?: string | null; signatureInk?: string | null }>();
  const [signContactMoment,setSignContactMoment]=useState(false);
@@ -279,11 +280,21 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
  const changeContactPrivacy=async(key:'hide_my_moments'|'hide_their_moments')=>{if(!personPreview||profileBusy)return;setProfileBusy(true);const next={...contactPrivacy,[key]:!contactPrivacy[key]};const {error}=await supabase.from('wantiss_contact_visibility').upsert({owner_id:currentUserId,contact_id:personPreview.id,...next,updated_at:new Date().toISOString()},{onConflict:'owner_id,contact_id'});setProfileBusy(false);if(error){setFriendError(error.message);return;}setContactPrivacy(next);refreshMomentPreview(revision=>revision+1);void loadPersonExtras(personPreview.id);};
  const chooseMomentPhoto=async()=>{
   try {
-   const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:false,quality:0.8});
+   const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images','videos'],allowsEditing:false,quality:0.8,videoMaxDuration:45});
    const asset=result.canceled?undefined:result.assets[0];
    if(!asset)return;
-   if(asset.fileSize&&asset.fileSize>10*1024*1024)throw new Error('Choose a photo smaller than 10 MB.');
-   setMomentPhoto({uri:asset.uri,mimeType:asset.mimeType==='image/png'?'image/png':asset.mimeType==='image/webp'?'image/webp':'image/jpeg'});
+   const video=asset.type==='video'||asset.mimeType?.startsWith('video/')===true;
+   if(video){
+    const durationMs=momentVideoDuration(asset.duration);
+    if(!durationMs)throw new Error(t('Choose a video that is 45 seconds or shorter.'));
+    const mimeType=asset.mimeType??'video/mp4';
+    if(mimeType!=='video/mp4'&&mimeType!=='video/quicktime')throw new Error(t('Choose an MP4 or QuickTime video.'));
+    if(asset.fileSize&&asset.fileSize>50*1024*1024)throw new Error(t('Choose a video smaller than 50 MB.'));
+    setMomentPhoto({uri:asset.uri,mimeType,durationMs});
+   }else{
+    if(asset.fileSize&&asset.fileSize>10*1024*1024)throw new Error(t('Choose a photo smaller than 10 MB.'));
+    setMomentPhoto({uri:asset.uri,mimeType:asset.mimeType==='image/png'?'image/png':asset.mimeType==='image/webp'?'image/webp':'image/jpeg'});
+   }
    setMomentNotice('');
   } catch(reason) {
    setMomentNotice(reason instanceof Error?reason.message:'Unable to choose a photo.');
@@ -301,8 +312,9 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
    if(authError||auth.user?.id!==currentUserId)throw new Error('Sign in again to publish a Moment.');
    if(momentPhoto){
     const bytes=Platform.OS==='web'?await (await fetch(momentPhoto.uri)).arrayBuffer():await new ExpoFile(momentPhoto.uri).arrayBuffer();
-    if(!bytes.byteLength||bytes.byteLength>10*1024*1024)throw new Error('Choose a photo smaller than 10 MB.');
-    const extension=momentPhoto.mimeType==='image/png'?'png':momentPhoto.mimeType==='image/webp'?'webp':'jpg';
+    const maxBytes=(momentPhoto.durationMs?50:10)*1024*1024;
+    if(!bytes.byteLength||bytes.byteLength>maxBytes)throw new Error(t(momentPhoto.durationMs?'Choose a video smaller than 50 MB.':'Choose a photo smaller than 10 MB.'));
+    const extension=momentPhoto.mimeType==='video/quicktime'?'mov':momentPhoto.mimeType.split('/')[1]?.replace('jpeg','jpg')||'jpg';
     const path=currentUserId+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+extension;
     const {error}=await supabase.storage.from('wantiss-moments').upload(path,bytes,{contentType:momentPhoto.mimeType,upsert:false});
     if(error)throw error;
@@ -310,6 +322,7 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
    }
    const {error,status}=await supabase.from('wantiss_moments').insert({
     user_id:currentUserId,body,media_path:uploadedPath??null,
+    ...(momentPhoto?.durationMs?{media_type:'video',duration_ms:momentPhoto.durationMs}:{}),
     ...(signContactMoment&&creator?.id===currentUserId&&creator.signatureInk?{include_creator_signature:true}:{}),
    });
    if(error){
@@ -720,11 +733,12 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
   <TextInput accessibilityLabel="Write a Moment" keyboardAppearance={dark?'dark':'light'} editable={!profileBusy} value={momentDraft}
     onChangeText={setMomentDraft} multiline maxLength={2000} placeholder="Share a moment…" style={s.momentInput}/>
   <Pressable accessibilityRole="button" disabled={profileBusy} onPress={()=>void chooseMomentPhoto()} style={s.followButton}>
-   <MaterialCommunityIcons name="image-outline" size={17} color={MAGENTA}/><Text style={s.followText}>{momentPhoto?'Change photo':'Add photo'}</Text>
+   <MaterialCommunityIcons name="image-outline" size={17} color={MAGENTA}/><Text style={s.followText}>{t(momentPhoto?'Replace media':'Add photo or video')}</Text>
   </Pressable>
-  {momentPhoto?<><Image source={{uri:momentPhoto.uri}} style={s.momentImage}/>
+  {momentPhoto?<>{momentPhoto.durationMs?<Text style={s.personValue}>{t('Video')} · {Math.ceil(momentPhoto.durationMs/1000)}s</Text>:
+   <Image source={{uri:momentPhoto.uri}} style={s.momentImage}/>}
    <Pressable accessibilityRole="button" disabled={profileBusy} onPress={()=>setMomentPhoto(null)} style={s.followButton}>
-    <Text style={s.followText}>Remove photo</Text>
+    <Text style={s.followText}>{t(momentPhoto.durationMs?'Remove video':'Remove photo')}</Text>
    </Pressable>
   </>:null}
   {creator?.id===currentUserId&&creator.signatureInk?<><View style={s.privacyRow}><Text style={s.personValue}>Add creator signature</Text>
@@ -799,19 +813,27 @@ const lightMessagingPalette={ink:INK,muted:MUTED,accent:MAGENTA,pink:PINK,surfac
 const useMessageTheme=()=>useCommerceTheme(s,lightMessagingPalette);
 function PersonMomentsGrid({moments,styles:s,actions}:{moments:readonly ContactMoment[];styles:ReturnType<typeof useMessageTheme>['styles'];actions?:(id:string)=>React.ReactNode}) {
  const {colors,dark}=useMessageTheme();
+ const {t}=useWantissLanguage();
+ const [playing,setPlaying]=useState<ContactMoment>();
  return <View style={s.momentsGrid}>
   {[0,1].map(column=><View key={column} style={s.momentsColumn}>
    {moments.filter((_,index)=>index%2===column).map((moment,index)=><View key={moment.id} style={[s.momentsTile,!moment.has_photo&&!moment.image_url&&s.textMomentTile]}>
-    {moment.image_url?<View><Image source={{uri:moment.image_url}}
+    {moment.has_video?<Pressable accessibilityRole="button" accessibilityLabel={t('Play Moment video')}
+      disabled={!moment.video_url} onPress={()=>setPlaying(moment)}
+      style={{height:150,alignItems:'center',justifyContent:'center'}}>
+      <MaterialCommunityIcons name="play-circle-outline" size={34} color={colors.accent}/>
+      <CreatorSignature path={moment.creator_signature}/>
+     </Pressable>:moment.image_url?<View><Image source={{uri:moment.image_url}}
      style={[s.momentsTileImage,{height:column===0?(index%2===0?220:150):(index%2===0?155:230)}]}/><CreatorSignature path={moment.creator_signature}/></View>:null}
     {!!moment.body?.trim()&&(
-     moment.has_photo||moment.image_url?<Text style={s.momentsTileText}>{moment.body}</Text>
+     moment.has_photo||moment.image_url||moment.has_video?<Text style={s.momentsTileText}>{moment.body}</Text>
       :<TextMomentBubble body={moment.body} tint={colors.accent} dark={dark}/>
     )}
-    {!moment.image_url?<CreatorSignature path={moment.creator_signature} inline/>:null}
+    {!moment.image_url&&!moment.has_video?<CreatorSignature path={moment.creator_signature} inline/>:null}
     {actions?.(moment.id)}
    </View>)}
   </View>)}
+  {playing?.video_url?<MomentVideoModal uri={playing.video_url} caption={playing.body} signature={playing.creator_signature} close={()=>setPlaying(undefined)}/>:null}
  </View>;
 }
 
@@ -823,7 +845,8 @@ function ContactMomentsPreview({moments,onOpen}:{moments:readonly ContactMoment[
   <Text style={s.momentPreviewTitle}>{t('Moments')}</Text>
   <View style={s.momentPreviewStrip} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
    {moments.slice(0,contactMomentPreviewLimit).map(moment=><View key={moment.id} style={[s.momentPreviewTile,!moment.has_photo&&!moment.image_url&&s.textMomentTile]}>
-    {moment.image_url?<Image source={{uri:moment.image_url}} style={StyleSheet.absoluteFill}/>
+    {moment.has_video?<MaterialCommunityIcons name="play-circle-outline" size={24} color={colors.accent}/>
+     :moment.image_url?<Image source={{uri:moment.image_url}} style={StyleSheet.absoluteFill}/>
      :moment.body?.trim()?(moment.has_photo?<Text style={s.momentPreviewExcerpt} numberOfLines={2}>{moment.body.trim()}</Text>
        :<TextMomentBubble compact body={moment.body.trim()} tint={colors.accent} dark={dark}/>)
      :<MaterialCommunityIcons name="image-outline" size={18} color={colors.muted}/>}

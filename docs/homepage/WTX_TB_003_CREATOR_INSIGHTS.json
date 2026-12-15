@@ -500,12 +500,129 @@
   },
   "src/lib/mainLanguageCopy.ts": {
     "before": "9be019610f719d7752c52dc2d4cb4c3cf1ea0cbe",
-    "after": "a12b861afac5a9603af19fd28cb9f5beb58fa0e3",
+    "after": "24832fa090d9d4ac1a54fc941537d36d8c737e12",
     "reverseEdits": [
       [
         33571,
-        2941,
+        3817,
         ""
+      ]
+    ]
+  },
+  "src/screens/Main/mainMessagesScreen.tsx": {
+    "before": "11113cdf2f44afdcfc736e71a9d68225cc49242a",
+    "after": "1676dc783bedf5c4592e31b9992ee7feb40e4da8",
+    "reverseEdits": [
+      [
+        3032,
+        84,
+        ""
+      ],
+      [
+        12405,
+        2262,
+        " const [panel,setPanel]=useState<'inbox'|'contacts'|'addFriend'|'friendRequests'|'person'|'settings'|'group'|'marketing'|'personMoments'|'personGiftActivity'|'personWishlist'>(connectionProfileId?'person':'inbox');const [requestTab,setRequestTab]=useState<'received'|'sent'>('received');const [friendships,setFriendships]=useState<Array<{id:string;requester_id:string;recipient_id:string;status:string}>>([]);const [isFollowing,setIsFollowing]=useState(false);const [followCounts,setFollowCounts]=useState({followers:0,following:0});const [contactPrivacy,setContactPrivacy]=useState({hide_my_moments:false,hide_their_moments:false});const [momentDraft,setMomentDraft]=useState('');const [momentPhoto,setMomentPhoto]=useState<{uri:string;mimeType:string}|null>(null);const [profileBusy,setProfileBusy]=useState(false);const [scannedFriendId,setScannedFriendId]=useState<string|null>(null);const [suggestedPeople,setSuggestedPeople]=useState<Array<{id:string;name:string;avatar:string|null;number:string|null}>>([]);const [personPreview,setPersonPreview]=useState<{id:string;name:string;avatar:string|null;number:string|null;bio:string|null;status:string;membershipTier?:string|null;requestId?:string|null;isRequester?:boolean}|null>(null);const [contactProfiles,setContactProfiles]=useState<Record<string,{full_name:string|null;avatar_url:string|null;wantiss_number:string|null}>>({});const [scannerOpen,setScannerOpen]=useState(false);const [scanBusy,setScanBusy]=useState(false);const scanLock=useRef(false);const [cameraPermission,requestCameraPermission]=useCameraPermissions();const [groupConversationId,setGroupConversationId]=useState<string|undefined>(undefined);const [friendQuery,setFriendQuery]=useState('');const [emailMatch,setEmailMatch]=useState<{id:string;name:string;avatar:string|null}|null>(null);const [emailSearching,setEmailSearching]=useState(false);const [friendError,setFriendError]=useState('');const [acceptedFriendId,setAcceptedFriendId]=useState<string|null>(null);const [quickMenuOpen,setQuickMenuOpen]=useState(false);const [searchOpen,setSearchOpen]=useState(false);const [searchQuery,setSearchQuery]=useState('');const [searchScope,setSearchScope]=useState<'All'|'Stores'|'Groups'|'Contacts'|'History'>('All');\n"
+      ],
+      [
+        33037,
+        145,
+        "   const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:false,quality:0.8});\n"
+      ],
+      [
+        33262,
+        840,
+        "   if(asset.fileSize&&asset.fileSize>10*1024*1024)throw new Error('Choose a photo smaller than 10 MB.');\n   setMomentPhoto({uri:asset.uri,mimeType:asset.mimeType==='image/png'?'image/png':asset.mimeType==='image/webp'?'image/webp':'image/jpeg'});\n"
+      ],
+      [
+        34838,
+        364,
+        "    if(!bytes.byteLength||bytes.byteLength>10*1024*1024)throw new Error('Choose a photo smaller than 10 MB.');\n    const extension=momentPhoto.mimeType==='image/png'?'png':momentPhoto.mimeType==='image/webp'?'webp':'jpg';\n"
+      ],
+      [
+        35622,
+        93,
+        ""
+      ],
+      [
+        87196,
+        163,
+        "   <MaterialCommunityIcons name=\"image-outline\" size={17} color={MAGENTA}/><Text style={s.followText}>{momentPhoto?'Change photo':'Add photo'}</Text>\n"
+      ],
+      [
+        87374,
+        201,
+        "  {momentPhoto?<><Image source={{uri:momentPhoto.uri}} style={s.momentImage}/>\n"
+      ],
+      [
+        87698,
+        96,
+        "    <Text style={s.followText}>Remove photo</Text>\n"
+      ],
+      [
+        123273,
+        88,
+        ""
+      ],
+      [
+        123633,
+        473,
+        "    {moment.image_url?<View><Image source={{uri:moment.image_url}}\n"
+      ],
+      [
+        124300,
+        111,
+        "     moment.has_photo||moment.image_url?<Text style={s.momentsTileText}>{moment.body}</Text>\n"
+      ],
+      [
+        124497,
+        107,
+        "    {!moment.image_url?<CreatorSignature path={moment.creator_signature} inline/>:null}\n"
+      ],
+      [
+        124656,
+        167,
+        ""
+      ],
+      [
+        125567,
+        203,
+        "    {moment.image_url?<Image source={{uri:moment.image_url}} style={StyleSheet.absoluteFill}/>\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/contactMoments.ts": {
+    "before": "015cbe830db1070ac945c0285594601ac3e35005",
+    "after": "f3d51e22ed9b9cb958b2a8c9b111254a84229ac8",
+    "reverseEdits": [
+      [
+        49,
+        173,
+        "export type ContactMoment = {id:string; body:string; image_url:string|null; has_photo?:boolean; creator_signature?:string|null};\n"
+      ],
+      [
+        281,
+        123,
+        "type MomentRow = MomentCursor & {body:string; media_path:string|null; creator_signature?:string|null};\n"
+      ],
+      [
+        680,
+        305,
+        "  let query = supabase.from('wantiss_moments')\n    .select('id,body,media_path,created_at,creator_signature', {count:count?'exact':undefined})\n    .eq('user_id',personId)\n    .order('created_at',{ascending:false})\n    .order('id',{ascending:false})\n    .limit(limit+1);\n  if(cursor){\n    query = query.or('created_at.lt.'+cursor.created_at+\n"
+      ],
+      [
+        1057,
+        272,
+        "  }\n  const {data,error,count:total} = await query;\n"
+      ],
+      [
+        1354,
+        53,
+        "  const rows:MomentRow[] = data??[];\n"
+      ],
+      [
+        1857,
+        372,
+        "    items:page.map(({id,body,media_path,creator_signature}):ContactMoment=>({id,body,image_url:media_path?urls.get(media_path)??null:null,...(media_path?{has_photo:true}:{}),...(creator_signature?{creator_signature}:{})})),\n"
       ]
     ]
   }
