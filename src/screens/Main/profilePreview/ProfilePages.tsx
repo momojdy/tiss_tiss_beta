@@ -128,25 +128,29 @@ function headerPhotos(posts:Post[]) {
 function WorkHighlights({c,highlights,header,go,t,animate}:{c:Palette;highlights:ReturnType<typeof headerPhotos>;header?:CreatorHeaderData;
  go:(route:Route)=>void;t:(source:string)=>string;animate:boolean}) {
  const phase=useRef(new Animated.Value(0)).current;
+ const paired=highlights.length===2;
  useEffect(()=>{
   phase.setValue(0);
-  if(!animate)return;
-  const sweep=(toValue:number)=>Animated.timing(phase,{toValue,duration:4200,easing:Easing.inOut(Easing.sin),isInteraction:false,useNativeDriver:true});
-  const loop=Animated.loop(Animated.sequence([sweep(1),sweep(0)]));
+  if(!animate||!paired)return;
+  const slide=(toValue:number)=>Animated.timing(phase,{toValue,duration:430,isInteraction:false,useNativeDriver:true});
+  const loop=Animated.loop(Animated.sequence([Animated.delay(1700),slide(1),Animated.delay(1700),slide(0)]));
   loop.start();
   return()=>loop.stop();
- },[animate,phase]);
+ },[animate,paired,phase]);
  if(!highlights.length)return <View style={{height:65}}/>;
- return <View testID="profile-crisp-highlights" style={workHighlightStyles.row}>
-  {highlights.map(({post,image},index)=>{
+ return <View testID="profile-crisp-highlights" style={paired?workHighlightStyles.stage:workHighlightStyles.single}>
+  {(paired?[1,0]:[0]).map(index=>{
+   const {post,image}=highlights[index];
    const target=post.work?.id;
    const comments=header?.comments.filter(comment=>comment.target===target)??[];
    const emojis=header?.reactions.filter(item=>item.target===target).slice(0,3)??[];
-   return <Animated.View key={post.id} style={[workHighlightStyles.tile,{backgroundColor:c.surface,borderColor:c.line},{
+   return <Animated.View key={post.id} style={[workHighlightStyles.tile,{backgroundColor:c.surface,borderColor:c.line},
+    paired&&{
+     position:'absolute',top:13,left:index?'43%':'10%',
+     opacity:phase.interpolate({inputRange:[0,1],outputRange:index?[0.65,1]:[1,0.65]}),
      transform:[
-      {translateX:phase.interpolate({inputRange:[0,1],outputRange:[0,index===0?-6:6]})},
-      {translateY:phase.interpolate({inputRange:[0,1],outputRange:[0,index===0?-3:4]})},
-      {rotate:phase.interpolate({inputRange:[0,1],outputRange:index===0?['-3deg','1deg']:['4deg','1deg']})},
+      {translateX:phase.interpolate({inputRange:[0,1],outputRange:index?[0,-76]:[0,76]})},
+      {rotate:phase.interpolate({inputRange:[0,1],outputRange:index?['8deg','-3deg']:['-3deg','8deg']})},
      ],
     }]}>
     <Pressable accessibilityRole="button" accessibilityLabel={post.title||t('Work')}
@@ -186,7 +190,8 @@ function HighlightPhoto({image,path,c}:{image?:ImageSourcePropType;path?:string|
 }
 
 const workHighlightStyles=StyleSheet.create({
- row:{flexDirection:'row',justifyContent:'center',alignItems:'flex-start',gap:10,paddingHorizontal:14,paddingVertical:18},
+ stage:{height:225,overflow:'hidden'},
+ single:{alignItems:'center',paddingHorizontal:14,paddingVertical:18},
  tile:{width:'46%',maxWidth:190,borderRadius:9,borderWidth:StyleSheet.hairlineWidth,overflow:'hidden'},
  photo:{width:'100%',height:122},
  caption:{fontSize:14,fontWeight:'600',paddingHorizontal:8,paddingVertical:7},

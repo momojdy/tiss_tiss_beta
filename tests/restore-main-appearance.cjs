@@ -7,6 +7,7 @@ const profileGallery=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WT
 const workReactionEmojis=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_WORK_REACTION_EMOJIS.json'),'utf8'));
 const creatorDiscussions=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_CREATOR_DISCUSSIONS.json'),'utf8'));
 const creatorInsights=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_CREATOR_INSIGHTS.json'),'utf8'));
+const creatorRangesAndSlide=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_CREATOR_RANGES_AND_SLIDE.json'),'utf8'));
 const blob=source=>{const b=Buffer.from(source);return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');};
 function reverseCorrection(file,source,section){
  const record=section?.files.find(x=>x.path===file&&x.patches);
@@ -31,6 +32,7 @@ function reverseEdits(file,source,record,label){
  return restored;
 }
 function restoreConsumerCopy(file,source){
+ source=reverseEdits(file,source,creatorRangesAndSlide[file],'Approved Creator analytics ranges and photo slide');
  source=reverseEdits(file,source,creatorInsights[file],'Approved Creator Center activity and editing');
  source=reverseEdits(file,source,creatorDiscussions[file],'Approved Creator Center discussions and Works grid');
  source=reverseEdits(file,source,workReactionEmojis[file],'Approved Work reaction emojis');

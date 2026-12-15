@@ -169,6 +169,7 @@ ${"CREATE OR REPLACE FUNCTION public.wantiss_can_view_moments(p_owner uuid)\n RE
   await db.exec(await Deno.readTextFile(new URL('../../migrations/20261215191500_wantiss_creator_work_insights.sql', import.meta.url)));
   await rows("insert into storage.buckets values('wantiss-moments','wantiss-moments',false,10485760,array['image/jpeg'])");
   await db.exec(await Deno.readTextFile(new URL('../../migrations/20261215191600_wantiss_contact_moment_video.sql', import.meta.url)));
+  await db.exec(await Deno.readTextFile(new URL('../../migrations/20261215193000_wantiss_creator_analytics_ranges.sql', import.meta.url)));
   const [photoWork,momentId,flyzId,orderId]=[21,22,23,24].map(id);
   await rows("insert into public.profiles(id,profile_nickname,full_name) values($1,'Viewer Nickname','Personal Name'),($2,'Other',null)",[viewer,other]);
   await rows("insert into public.wantiss_moments(id,user_id,media_path) values($1,$2,$3)",[momentId,owner,owner+'/photo.jpg']);
@@ -295,6 +296,40 @@ ${"CREATE OR REPLACE FUNCTION public.wantiss_can_view_moments(p_owner uuid)\n RE
   const afterRead=(await creatorNotices()).find((notice:{id:string})=>notice.id===collected[0].id);
   assert.equal(afterRead.read,true);
   assert.equal(afterRead.work_count,1);
+
+  const dateRange=async(work:string|null,days:number,offset=0)=> (await rows(
+    "select public.wantiss_creator_insights_range($1, (now() at time zone 'UTC')::date-($2::integer+$3::integer-1), (now() at time zone 'UTC')::date-$3::integer) as value",
+    [work,days,offset],
+  ))[0].value;
+  await as('postgres');
+  await rows("update private.wantiss_profile_selections set updated_at = ((now() at time zone 'UTC')::date-8+time '10:00') at time zone 'UTC' where target_id=$1 and kind='liked'",[photoWork]);
+  await rows("update private.wantiss_content_comments set created_at = ((now() at time zone 'UTC')::date-40+time '10:00') at time zone 'UTC' where id=$1",[id(36)]);
+  await as('authenticated',owner);
+  const week=await dateRange(photoWork,7);
+  assert.equal(week.days.length,7);
+  assert.deepEqual(week.works.map(({likes,collections,comments,reactions}:Record<string,number>)=>
+    ({likes,collections,comments,reactions})),[{likes:0,collections:1,comments:4,reactions:1}]);
+  const threeWeeks=await dateRange(photoWork,21);
+  assert.equal(threeWeeks.days.length,21);
+  assert.equal(threeWeeks.works[0].likes,1);
+  assert.equal(threeWeeks.works[0].comments,4);
+  const year=await dateRange(photoWork,365);
+  assert.ok(year.days.length>=12&&year.days.length<=13);
+  assert.equal(year.works[0].comments,5);
+  assert.equal(year.days.reduce((sum:number,point:{total:number})=>sum+point.total,0),8);
+  const oneDay=await dateRange(photoWork,1,8);
+  assert.equal(oneDay.days.length,1);
+  assert.equal(oneDay.days[0].day,oneDay.days[0].through);
+  assert.equal(oneDay.days[0].total,1);
+  assert.equal(oneDay.works[0].likes,1);
+  assert.equal(oneDay.works[0].collections,0);
+  await assert.rejects(dateRange(photoWork,0),{code:'22023'});
+  await assert.rejects(dateRange(photoWork,1,-1),{code:'22023'});
+  await as('authenticated',viewer);
+  assert.deepEqual((await dateRange(photoWork,7)).works,[]);
+  await as('anon');
+  await assert.rejects(dateRange(photoWork,7),{code:'42501'});
+
 
   await as('postgres');
   await rows("update public.user_profile_visibility set show_profile_on_goodies_reviews=true where user_id=$1",[viewer]);

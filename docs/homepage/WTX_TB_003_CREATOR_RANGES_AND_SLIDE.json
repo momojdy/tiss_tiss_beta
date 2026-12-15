@@ -1,0 +1,181 @@
+{
+  "src/screens/Main/profilePreview/creator-insights.ts": {
+    "before": "6bac8aa32a331d9f2dfa1a51b438dbabe1c1c0d8",
+    "after": "3e30b24c139d0c5c00f041d6256ce60e03725341",
+    "reverseEdits": [
+      [
+        50,
+        55,
+        ""
+      ],
+      [
+        2149,
+        60,
+        "  days: { day: string; total: number }[];\n"
+      ],
+      [
+        2740,
+        612,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/CreatorAnalytics.tsx": {
+    "before": "0df4212245e5250c58c22be2b55c90c95cd8ad0f",
+    "after": "f44b370440ab1509f0367bee662d0acda5aa6329",
+    "reverseEdits": [
+      [
+        45,
+        201,
+        "import { ActivityIndicator, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';\n"
+      ],
+      [
+        730,
+        261,
+        "import { readCreatorInsights, type CreatorInsights, type WorkMetrics } from './creator-insights';\n"
+      ],
+      [
+        1318,
+        563,
+        "function WorkChart({ days, c, locale, t }: {\n  days: CreatorInsights['days']; c: Palette; locale: string; t: (source: string) => string;\n"
+      ],
+      [
+        1886,
+        2835,
+        ""
+      ],
+      [
+        4946,
+        315,
+        "  const date = (value: string) => new Date(value + 'T12:00:00Z').toLocaleDateString(locale,{ month: 'short', day: 'numeric', timeZone: 'UTC' });\n"
+      ],
+      [
+        5391,
+        279,
+        "      <Text style={[styles.heading, { color: c.ink }]}>{t('Last 30 days')}</Text>\n      <Text style={[styles.subtle, { color: c.muted }]}>{(active?.total ?? sum).toLocaleString(locale)} {t('interactions')}</Text>\n"
+      ],
+      [
+        5967,
+        133,
+        "        accessibilityLabel={date(item.day)+' · '+item.total.toLocaleString(locale)} accessibilityState={{ selected: i === day }}\n"
+      ],
+      [
+        6383,
+        296,
+        "      <Text style={[styles.subtle,{ color:c.muted }]}>{days[0] ? date(days[0].day) : ''}</Text>\n      {active ? <Text style={[styles.subtle,{ color:c.accent }]}>{date(active.day)}</Text> : null}\n      <Text style={[styles.subtle,{ color:c.muted }]}>{days.at(-1) ? date(days[days.length-1].day) : ''}</Text>\n"
+      ],
+      [
+        6967,
+        306,
+        "  const [result, setResult] = useState<{ work?: string; data: CreatorInsights }>();\n"
+      ],
+      [
+        7344,
+        56,
+        "  const [failed, setFailed] = useState(false);\n"
+      ],
+      [
+        7501,
+        373,
+        "  const data = result?.work === selected ? result?.data : undefined;\n  const preview = data?.preview;\n"
+      ],
+      [
+        7939,
+        180,
+        "    setFailed(false);\n    void readCreatorInsights(selected,controller.signal).then(payload=>{\n      if(!controller.signal.aborted)setResult({work:selected,data:payload});\n"
+      ],
+      [
+        8138,
+        62,
+        "      if(!controller.signal.aborted)setFailed(true);\n"
+      ],
+      [
+        8242,
+        38,
+        "  },[selected,revision]);\n"
+      ],
+      [
+        8930,
+        130,
+        "    <Header title={t(data?.owner_view===false?'Work':'Analytics')} c={c} back={selected&&!initialWork?()=>setSelected(undefined):back}/>\n"
+      ],
+      [
+        9179,
+        95,
+        "      {failed ? <View style={{ gap: 10, alignItems: 'flex-start' }}><Text style={{ color:c.ink }}>{t('Could not load this activity.')}</Text>\n        <Pill c={c} label={t('Try again')} onPress={()=>retry(value=>value+1)}/></View>\n      : !data ? <ActivityIndicator color={c.accent}/>\n      : <>\n        {preview ? <View style={[styles.card,{ backgroundColor:c.surface,borderColor:c.line }]}>\n"
+      ],
+      [
+        9621,
+        1235,
+        "        </View>:null}\n        {data.owner_view&&counts ? <>\n"
+      ],
+      [
+        11254,
+        125,
+        "          <WorkChart key={selected??'all'} days={data.days} c={c} locale={locale} t={t}/>\n"
+      ],
+      [
+        12264,
+        103,
+        "        </> : selected ? <ContentDiscussion kind=\"work\" id={selected} c={c} onOpenPerson={setPerson}/> : null}\n      </>}\n"
+      ],
+      [
+        13029,
+        375,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/ProfilePages.tsx": {
+    "before": "375974226900f80ab885396464a92073645a1c04",
+    "after": "d83966b69e2a7f83a86f7fac1030520d234c1590",
+    "reverseEdits": [
+      [
+        17986,
+        37,
+        ""
+      ],
+      [
+        18061,
+        261,
+        "  if(!animate)return;\n  const sweep=(toValue:number)=>Animated.timing(phase,{toValue,duration:4200,easing:Easing.inOut(Easing.sin),isInteraction:false,useNativeDriver:true});\n  const loop=Animated.loop(Animated.sequence([sweep(1),sweep(0)]));\n"
+      ],
+      [
+        18363,
+        28,
+        " },[animate,phase]);\n"
+      ],
+      [
+        18450,
+        193,
+        " return <View testID=\"profile-crisp-highlights\" style={workHighlightStyles.row}>\n  {highlights.map(({post,image},index)=>{\n"
+      ],
+      [
+        18840,
+        278,
+        "   return <Animated.View key={post.id} style={[workHighlightStyles.tile,{backgroundColor:c.surface,borderColor:c.line},{\n"
+      ],
+      [
+        19135,
+        197,
+        "      {translateX:phase.interpolate({inputRange:[0,1],outputRange:[0,index===0?-6:6]})},\n      {translateY:phase.interpolate({inputRange:[0,1],outputRange:[0,index===0?-3:4]})},\n      {rotate:phase.interpolate({inputRange:[0,1],outputRange:index===0?['-3deg','1deg']:['4deg','1deg']})},\n"
+      ],
+      [
+        21495,
+        110,
+        " row:{flexDirection:'row',justifyContent:'center',alignItems:'flex-start',gap:10,paddingHorizontal:14,paddingVertical:18},\n"
+      ]
+    ]
+  },
+  "src/lib/mainLanguageCopy.ts": {
+    "before": "24832fa090d9d4ac1a54fc941537d36d8c737e12",
+    "after": "0ffd4ad7c6cf45c849dfbf81467bccb7a414d408",
+    "reverseEdits": [
+      [
+        35346,
+        1290,
+        ""
+      ]
+    ]
+  }
+}
