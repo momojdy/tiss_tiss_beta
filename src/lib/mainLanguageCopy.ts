@@ -718,6 +718,8 @@ const rows: readonly (readonly [string,string,string,string,string])[] = [
   ["Unleash creativity","Libérez votre créativité","Kite kreyativite w pale","Da rienda suelta a tu creatividad","释放创意"],
   ["Eraser size","Taille de la gomme","Gwosè gòm nan","Tamaño del borrador","橡皮擦大小"],
   ["Pan","Déplacer","Deplase","Mover","平移"],
+  ["See more","Voir plus","Gade plis","Ver más","查看更多"],
+  ["Open work","Ouvrir la publication","Louvri piblikasyon an","Abrir publicación","打开作品"],
   ["Works", "Publications", "Piblikasyon", "Publicaciones", "作品"],
   ["Like", "J’aime", "Renmen", "Me gusta", "点赞"],
   ["Collect", "Ajouter à la collection", "Ajoute nan koleksyon", "Añadir a la colección", "收藏"],

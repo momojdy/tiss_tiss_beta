@@ -73,11 +73,19 @@ export const profileActivityBackend: ProfileActivityBackend = {
   },
 };
 
-export async function readPublishedWorks(person: string): Promise<ProfileWork[] | null> {
+export async function readPublishedWorks(person: string, imageLimit?: number): Promise<ProfileWork[] | null> {
   const { data, error } = await supabase.rpc('wantiss_read_profile_works', { p_person: person });
   if (error?.code === MISSING_RPC) return null;
   if (error) throw error;
-  return signImages(data ?? []);
+  const works: ProfileWork[] = data ?? [];
+  if (imageLimit === undefined || works.length <= imageLimit) return signImages(works);
+  return [...await signImages(works.slice(0, imageLimit)), ...works.slice(imageLimit)];
+}
+
+export async function readPublishedWorkImage(path: string): Promise<string | undefined> {
+  const { data, error } = await supabase.storage.from(mediaBucket).createSignedUrl(path, 300);
+  if (error) throw error;
+  return data?.signedUrl;
 }
 
 

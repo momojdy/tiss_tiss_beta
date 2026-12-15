@@ -818,10 +818,7 @@ function ContactMomentsPreview({moments,onOpen}:{moments:readonly ContactMoment[
  const {t}=useWantissLanguage();
  return <Pressable accessibilityRole="button" accessibilityLabel={t('View all Moments')}
   onPress={onOpen} testID="contact-moments-preview" style={({pressed})=>[s.momentPreviewRow,pressed&&{opacity:0.7}]}>
-  <View style={s.momentPreviewHeading}>
-   <Text style={s.momentPreviewTitle}>{t('Moments')}</Text>
-   <MaterialCommunityIcons name="chevron-right" color={colors.accent} size={20}/>
-  </View>
+  <Text style={s.momentPreviewTitle}>{t('Moments')}</Text>
   <View style={s.momentPreviewStrip} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
    {moments.slice(0,contactMomentPreviewLimit).map(moment=><View key={moment.id} style={[s.momentPreviewTile,!moment.has_photo&&!moment.image_url&&s.textMomentTile]}>
     {moment.image_url?<Image source={{uri:moment.image_url}} style={StyleSheet.absoluteFill}/>
@@ -929,7 +926,6 @@ function ContactWishRecognition({counts,onOpen}:{counts:WishRecognitionCounts|nu
 
 const s=StyleSheet.create({
  momentPreviewRow:{gap:8,paddingVertical:4},
- momentPreviewHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:36},
  momentPreviewTitle:{fontSize:18,fontWeight:'600',color:INK},
  momentPreviewStrip:{flexDirection:'row',gap:6},
  momentPreviewTile:{flex:1,maxWidth:'20%',aspectRatio:1,borderRadius:8,overflow:'hidden',backgroundColor:'#F4EEF2',justifyContent:'center',alignItems:'center'},

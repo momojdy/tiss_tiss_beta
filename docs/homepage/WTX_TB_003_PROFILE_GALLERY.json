@@ -1,0 +1,85 @@
+{
+  "src/screens/Main/mainMessagesScreen.tsx": {
+    "before": "5f4b84e269cd131dc3d0e6ea3a1a3a3597eb46b3",
+    "after": "84d9dd96a5563ef2f8a88b715e8bf538f42f2f57",
+    "reverseEdits": [
+      [
+        123199,
+        59,
+        "  <View style={s.momentPreviewHeading}>\n   <Text style={s.momentPreviewTitle}>{t('Moments')}</Text>\n   <MaterialCommunityIcons name=\"chevron-right\" color={colors.accent} size={20}/>\n  </View>\n"
+      ],
+      [
+        128302,
+        0,
+        " momentPreviewHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:36},\n"
+      ]
+    ]
+  },
+  "src/screens/Main/mainPublicBuyerProfileScreen.tsx": {
+    "before": "c5ffd9fb768af5974f0d4ea6f7c3bc9949a9472a",
+    "after": "6db6e4b321c1dd0f9bbfcba1b8b157c0d343f584",
+    "reverseEdits": [
+      [
+        651,
+        75,
+        ""
+      ],
+      [
+        2928,
+        84,
+        " useEffect(()=>{let active=true;void(async()=>{try{\n"
+      ],
+      [
+        3686,
+        537,
+        "  if(profile.owner_user_id){const {data}=await supabase.from('flyz_moments').select('id,media_url,media_type,caption,created_at,creator_signature').eq('user_id',profile.owner_user_id).order('created_at',{ascending:false}).limit(4);\n   if(active){const rows=(data??[]) as Moment[];const signed=await Promise.all(rows.map(async item=>{const {data:media}=await supabase.storage.from('flyz-moments').createSignedUrl(item.media_url,300);return {...item,display_url:media?.signedUrl};}));setMoments(signed);}\n"
+      ],
+      [
+        11825,
+        994,
+        "   <View style={s.section}><View style={s.sectionHeading}><View><Text style={s.sectionTitle}>Flyz Moments</Text><Text style={s.sectionSub}>Little highlights worth sharing</Text></View><Pressable onPress={()=>profile.owner_user_id&&onOpenMoments?.(profile.owner_user_id,name)}><Text style={s.viewAll}>View all ›</Text></Pressable></View>\n    {loading?<ActivityIndicator color=\"#B85D91\" style={{padding:22}}/>:moments.length?<View style={s.momentGrid}>{moments.map(moment=><Pressable key={moment.id} style={s.momentTile} onPress={()=>profile.owner_user_id&&onOpenMoments?.(profile.owner_user_id,name,moment.id)}>{moment.media_type==='image'?<Image source={{uri:moment.display_url}} style={s.momentImage}/>:<View style={s.videoTile}><Ionicons name=\"play-circle\" size={34} color=\"#FFF\"/></View>}<View style={s.momentOverlay}><Ionicons name={moment.media_type==='video'?'videocam':'heart'} size={13} color=\"#FFF\"/><Text numberOfLines={2} style={s.momentCaption}>{moment.caption||'A Flyz moment'}</Text></View><CreatorSignature path={moment.creator_signature}/></Pressable>)}</View>:<View style={s.momentsEmpty}><View style={s.emptyIcon}><Ionicons name=\"sparkles-outline\" size={22} color=\"#315AA6\"/></View><Text style={s.emptyTitle}>Their story is just beginning</Text><Text style={s.emptyText}>When they share a Moment on Flyz, their highlights can show up here.</Text></View>}\n"
+      ],
+      [
+        16364,
+        1372,
+        " rankPill:{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:6,paddingVertical:8,paddingHorizontal:11,borderRadius:99,backgroundColor:'#FFF1D9',borderWidth:1,borderColor:'#F1D29D'},rankText:{fontSize:12,fontWeight:'800',color:'#805017'},statsGrid:{flexDirection:'row',gap:8},statCard:{flex:1,paddingVertical:14,borderRadius:14,alignItems:'center',backgroundColor:'#FFF5FA',borderWidth:1,borderColor:'#F5D9E9'},statValue:{fontSize:20,fontWeight:'800',color:'#A52672'},statLabel:{marginTop:5,fontSize:9,fontWeight:'800',letterSpacing:.7,color:'#967A8E'},streak:{fontSize:12,fontWeight:'700',color:'#A65A35'},emptyRow:{flexDirection:'row',alignItems:'center',gap:12,paddingVertical:9},emptyIcon:{width:42,height:42,borderRadius:14,alignItems:'center',justifyContent:'center',backgroundColor:'#EAF1FF'},emptyTitle:{fontSize:13,fontWeight:'800',color:'#3A2D3F'},emptyText:{marginTop:4,fontSize:11,lineHeight:16,color:'#8A7D8B'},momentGrid:{flexDirection:'row',flexWrap:'wrap',gap:8},momentTile:{width:'48%',height:140,borderRadius:14,overflow:'hidden',backgroundColor:'#D6E6F8'},momentImage:{width:'100%',height:'100%'},videoTile:{flex:1,alignItems:'center',justifyContent:'center',backgroundColor:'#315AA6'},momentOverlay:{position:'absolute',left:0,right:0,bottom:0,padding:8,backgroundColor:'rgba(18,29,57,0.52)',flexDirection:'row',gap:5,alignItems:'flex-end'},momentCaption:{flex:1,fontSize:10,fontWeight:'700',color:'#FFF'},momentsEmpty:{alignItems:'center',paddingVertical:18,paddingHorizontal:15,backgroundColor:'#F6F9FF',borderRadius:16},viewAll:{fontSize:12,fontWeight:'800',color:'#315AA6'},footerNote:{flexDirection:'row',alignItems:'flex-start',gap:8,padding:14,borderRadius:15,backgroundColor:'#FFF'},footerText:{flex:1,fontSize:11,lineHeight:16,color:'#8B7A8D'}\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/ProfileComparisonPreview.tsx": {
+    "before": "d90676b79faefeaf035343c0bcda2cf38c2db0ee",
+    "after": "7cb7141de2d037ee3b7af8a31f3a2e3212830a6d",
+    "reverseEdits": [
+      [
+        609,
+        61,
+        ""
+      ],
+      [
+        1072,
+        109,
+        "import { Glyph, Header, Pill, Row, palette, photos, profilePostImage, s, type Palette } from './profilePrimitives';\n"
+      ],
+      [
+        2703,
+        99,
+        ""
+      ],
+      [
+        14901,
+        720,
+        "        <View style={[styles.section, { borderTopColor: c.line }]}>\n          <Text style={[styles.heading, { color: c.ink }]}>Works</Text>\n          {visibleWorks.length ? <PhotoList c={c} items={visibleWorks.map(work => ({\n            id: work.id, image: profilePostImage(work), name: work.title, detail: 'Published Work',\n          }))} /> : <Text style={[styles.detail, { color: c.muted }]}>No visible works yet</Text>}\n        </View>\n"
+      ],
+      [
+        18318,
+        68,
+        "    <View style={styles.stripHeading}>\n      <Text style={[styles.heading, { color: c.ink }]}>Moments</Text>\n      <Glyph name=\"next\" color={c.accent} size={17} />\n    </View>\n"
+      ],
+      [
+        21346,
+        0,
+        "  stripHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },\n"
+      ]
+    ]
+  }
+}

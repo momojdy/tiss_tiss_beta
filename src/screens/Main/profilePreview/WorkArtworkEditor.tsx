@@ -8,7 +8,7 @@ import {
   type WorkBounds, type WorkBrush, type WorkCropHandle, type WorkPixels, type WorkPoint, type WorkStroke, type WorkViewport,
 } from '../../../shared/member/work-artwork';
 import { exportWorkImage, loadWorkImage, type WorkImage } from './work-image';
-import { Header, Pill, s, type Palette } from './profilePrimitives';
+import { ACCENT, Header, Pill, s, type Palette } from './profilePrimitives';
 import { inkFamilies, WorkDrawingTools, type DrawingTool } from './WorkDrawingTools';
 import { WorkInkLayers } from './WorkInkLayers';
 
@@ -69,14 +69,14 @@ function CropFrame({ frame, image, scale }: { frame: WorkBounds; image: { width:
       d={'M' + (x + width * part / 3) + ' ' + y + ' V' + b + ' M' + x + ' ' + (y + height * part / 3) + ' H' + r}
       stroke="#FFF" strokeOpacity={0.62} strokeWidth={1 / scale} />)}
     <Rect x={x + inset / 2} y={y + inset / 2} width={Math.max(0, width - inset)} height={Math.max(0, height - inset)}
-      stroke="#FFF" strokeWidth={1.3 / scale} fill="none" />
-    <Path d={corners} stroke="#FFF" strokeWidth={3 / scale} fill="none" strokeLinejoin="round" />
+      stroke={ACCENT} strokeWidth={1.3 / scale} fill="none" />
+    <Path d={corners} stroke={ACCENT} strokeWidth={3 / scale} fill="none" strokeLinejoin="round" />
     <Path d={
       'M' + (mx - corner / 2) + ' ' + (y + inset) + ' H' + (mx + corner / 2) +
       ' M' + (mx - corner / 2) + ' ' + (b - inset) + ' H' + (mx + corner / 2) +
       ' M' + (x + inset) + ' ' + (my - corner / 2) + ' V' + (my + corner / 2) +
       ' M' + (r - inset) + ' ' + (my - corner / 2) + ' V' + (my + corner / 2)
-    } stroke="#FFF" strokeWidth={3 / scale} strokeLinecap="round" fill="none"/>
+    } stroke={ACCENT} strokeWidth={3 / scale} strokeLinecap="round" fill="none"/>
   </>;
 }
 
@@ -334,7 +334,6 @@ export function WorkArtworkEditor({ c, uri, t, back, apply }: {
           paddingBottom: bottom + 18,
         }]}>
         {mode === 'crop' ? <>
-          <Text style={{ color: c.muted }}>{t('Drag the edges to resize the crop. Drag inside to move it.')}</Text>
           <View style={styles.tools}>
             {ratios.map(item => <Pill key={item} c={c} label={item === 'Free' ? t(item) : item} selected={ratio === item}
               onPress={() => { if (!busy.current) selectRatio(item); }}/>)}

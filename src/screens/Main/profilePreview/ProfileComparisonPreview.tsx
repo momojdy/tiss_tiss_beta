@@ -6,13 +6,14 @@ import { Asset } from 'expo-asset';
 import { WishRecognitionIcons } from '../home/discovery/PreviewWishlistScreen';
 import { CreatorSignature, workSignatureOpacity } from '../../../shared/member/CreatorSignature';
 import { SocialPage } from './ProfilePages';
+import { ProfileWorksGallery } from './ProfileWorksGallery';
 import { PrivacyPage } from './ProfileTools';
 import { chooseProfileWorkPhoto, WorkComposer, type WorkComposerInput, type WorkComposition } from './WorkComposer';
 import { newProfileWorkId } from './work-image';
 import { ProfileWorkMedia } from './ProfileWorkMedia';
 import { DeleteWorksSheet, ShareProfileSheet } from './CreatorWorkSheets';
 import { MemberProfileField } from './MemberProfileEditor';
-import { Glyph, Header, Pill, Row, palette, photos, profilePostImage, s, type Palette } from './profilePrimitives';
+import { Header, Pill, Row, palette, photos, profilePostImage, s, type Palette } from './profilePrimitives';
 import { filterPosts, type Post, type Privacy, type Route, type Tab } from './profilePreviewModel';
 import { sampleGifts, sampleMember, sampleMoments, samplePosts, samplePrivacy, sampleWishes } from './profileComparisonFixtures';
 
@@ -42,6 +43,7 @@ function Comparison() {
   const [selected, setSelected] = useState<string[]>([]);
   const [batch, setBatch] = useState(false);
   const [following, setFollowing] = useState(true);
+  const [visitorWorkSelections, setVisitorWorkSelections] = useState<Record<string, boolean>>({});
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const editLock = useRef(false);
@@ -245,12 +247,20 @@ function Comparison() {
         {visibleMoments.length ? <MomentsStrip c={c} moments={visibleMoments} onOpen={() => setVisitorPage('moments')} />
           : <Text style={[styles.detail, { color: c.muted }]}>No visible moments yet</Text>}
         <Row c={c} label="Wishlist" onPress={() => setVisitorPage('wishlist')} />
-        <View style={[styles.section, { borderTopColor: c.line }]}>
-          <Text style={[styles.heading, { color: c.ink }]}>Works</Text>
-          {visibleWorks.length ? <PhotoList c={c} items={visibleWorks.map(work => ({
-            id: work.id, image: profilePostImage(work), name: work.title, detail: 'Published Work',
-          }))} /> : <Text style={[styles.detail, { color: c.muted }]}>No visible works yet</Text>}
-        </View>
+        {visibleWorks.length ? <ProfileWorksGallery
+          c={c} t={english}
+          works={visibleWorks.map(work => ({
+            id: work.id, caption: work.title, image: profilePostImage(work),
+            signature: work.signature, signatureColor: work.signatureColor,
+            automaticSignature: work.signatureChoice === 'auto',
+          }))}
+          activity={{
+            selected: (id, kind) => !!visitorWorkSelections[id + ':' + kind],
+            toggle: (id, kind, selected) => setVisitorWorkSelections(previous => ({
+              ...previous, [id + ':' + kind]: selected,
+            })),
+          }}
+        /> : <Text style={[styles.detail, { color: c.muted }]}>No visible works yet</Text>}
       </> : visitorPage === 'moments' ? <MomentFeed c={c} moments={visibleMoments} />
         : visitorPage === 'wishlist' ? <PhotoList c={c} items={sampleWishes} />
         : <PhotoList c={c} items={sampleGifts[visitorPage].map(gift => ({ ...gift, detail: 'Shared gift' }))} />}
@@ -296,10 +306,7 @@ function Page({ c, title, back, children }: { c: Palette; title: string; back: (
 function MomentsStrip({ c, moments, onOpen }: { c: Palette; moments: readonly Moment[]; onOpen: () => void }) {
   return <Pressable accessibilityRole="button" accessibilityLabel="View all Moments" onPress={onOpen}
     style={({ pressed }) => [styles.section, { borderTopColor: c.line }, pressed && styles.pressed]}>
-    <View style={styles.stripHeading}>
-      <Text style={[styles.heading, { color: c.ink }]}>Moments</Text>
-      <Glyph name="next" color={c.accent} size={17} />
-    </View>
+    <Text style={[styles.heading, { color: c.ink }]}>Moments</Text>
     <View style={styles.strip}>
       {moments.slice(0, 5).map(moment => <View key={moment.id} style={styles.thumbnail}>
         <Image source={photos[moment.photo]} style={[StyleSheet.absoluteFill,styles.framedImage]} />
@@ -356,7 +363,6 @@ const styles = StyleSheet.create({
   heading: { fontSize: 17, fontWeight: '500' },
   label: { fontSize: 14 },
   detail: { fontSize: 12, lineHeight: 18 },
-  stripHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   strip: { flexDirection: 'row', alignItems: 'flex-start', gap: 5 },
   thumbnail: { flex: 1, maxWidth: '20%', minWidth: 0, aspectRatio: 1, borderRadius: 5, overflow: 'hidden' },
   feed: { gap: 16 },
