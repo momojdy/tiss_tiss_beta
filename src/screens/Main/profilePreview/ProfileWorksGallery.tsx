@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   FlatList, Image, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View,
   type ImageSourcePropType,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ReturnToTopButton } from '../../../shared/ui/ReturnToTopButton';
 import { CreatorSignature, workSignatureOpacity } from '../../../shared/member/CreatorSignature';
 import { Header, type Palette } from './profilePrimitives';
 import { WorkActions, type WorkActivityActions } from './WorkActions';
@@ -100,23 +101,30 @@ function GalleryDialog({ works, focusedWork, c, t, activity, loadPhoto, comments
   const { bottom } = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [discussion, setDiscussion] = useState<GalleryWork>();
+  const list = useRef<FlatList<GalleryWork>>(null);
+  const [showTop, setShowTop] = useState(false);
+  useEffect(() => setShowTop(false), [focusedWork?.id]);
   const body = [styles.galleryContent, { paddingBottom: Math.max(bottom, 16) + 8 }];
   const tiles = [styles.gridContent, { paddingBottom: Math.max(bottom, 16) + 8 }];
   const tileSize = Math.floor((width - 36) / 3);
   return <View style={[styles.screen, { backgroundColor: c.bg }]} onAccessibilityEscape={close}>
     <Header title={title} c={c} back={close} />
     {focusedWork ? (
-      <FlatList key={focusedWork.id} data={[focusedWork, ...works.filter(work => work.id !== focusedWork.id)]}
+      <FlatList ref={list} key={focusedWork.id} scrollEventThrottle={16}
+        onScroll={({nativeEvent})=>setShowTop(nativeEvent.contentOffset.y>560)} data={[focusedWork, ...works.filter(work => work.id !== focusedWork.id)]}
         initialNumToRender={2} maxToRenderPerBatch={4} windowSize={5} keyExtractor={work => work.id}
         renderItem={({ item }) => <WorkCard work={item} c={c} t={t} activity={activity} loadPhoto={loadPhoto}
           openComments={commentsEnabled ? () => setDiscussion(item) : undefined} />}
         contentContainerStyle={body} testID="profile-work-feed" />
     ) : (
-      <FlatList key="grid" data={works} numColumns={3} keyExtractor={work => work.id}
+      <FlatList ref={list} key="grid" scrollEventThrottle={16}
+        onScroll={({nativeEvent})=>setShowTop(nativeEvent.contentOffset.y>560)} data={works} numColumns={3} keyExtractor={work => work.id}
         initialNumToRender={6} maxToRenderPerBatch={9} columnWrapperStyle={styles.gridRow}
         renderItem={({ item }) => <GalleryTile work={item} size={tileSize} c={c} t={t} loadPhoto={loadPhoto} open={() => open(item.id)} />}
         contentContainerStyle={tiles} testID="profile-works-grid" />
     )}
+    {showTop?<ReturnToTopButton testID="profile-works-top" bottom={Math.max(bottom,16)+8}
+      onPress={()=>list.current?.scrollToOffset({offset:0,animated:true})}/>:null}
     {discussion ? <DiscussionModal kind="work" id={discussion.id} close={() => setDiscussion(undefined)}
       preview={<WorkCard work={discussion} c={c} t={t} loadPhoto={loadPhoto} />} /> : null}
   </View>;

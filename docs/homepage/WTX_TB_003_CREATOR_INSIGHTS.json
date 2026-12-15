@@ -119,63 +119,73 @@
     ]
   },
   "src/screens/Main/profilePreview/ProfilePages.tsx": {
+    "after": "375974226900f80ab885396464a92073645a1c04",
     "before": "693319fdd1ced3e829c2f3fcfda5e83860bd54ff",
-    "after": "24adc65067da1f1e14f36fca5896f031599066ba",
     "reverseEdits": [
       [
         1506,
-        76,
+        148,
         ""
       ],
       [
-        17542,
+        17614,
         91,
         "  return !post.private&&image?[{post,image}]:[];\n"
       ],
       [
-        17652,
+        17724,
         605,
         "function WorkHighlights({c,highlights,header,go,t}:{c:Palette;highlights:ReturnType<typeof headerPhotos>;header?:CreatorHeaderData;\n go:(route:Route)=>void;t:(source:string)=>string}) {\n"
       ],
       [
-        18636,
+        18708,
         433,
         "   return <View key={post.id} style={[workHighlightStyles.tile,{backgroundColor:c.surface,borderColor:c.line},highlights.length>1&&{\n     transform:[{rotate:index===0?'-3deg':'4deg'}],\n"
       ],
       [
-        19244,
+        19316,
         71,
         "     <Image source={image} resizeMode=\"cover\" style={workHighlightStyles.photo}/>\n"
       ],
       [
-        20288,
+        20360,
         21,
         "   </View>;\n"
       ],
       [
-        20328,
+        20400,
         850,
         ""
       ],
       [
-        21858,
+        21930,
         605,
         "export function SocialPage({c,dark,identity,privacy,posts,tab,setTab,privateOnly,setPrivateOnly,selected,setSelected,batch,setBatch,go,back,manage,share,create,demo,activity}:Common&{privacy:Privacy;posts:Post[];tab:Tab;setTab:(t:Tab)=>void;privateOnly:boolean;setPrivateOnly:(v:boolean)=>void;selected:string[];setSelected:(v:string[])=>void;batch:boolean;setBatch:(v:boolean)=>void;manage:()=>void;share:()=>void;create?:()=>void;activity?:{feedback:React.ReactNode;translate:(source:string)=>string;owner:string;active:boolean;account?:MemberAccount;locale:string};demo?:{\n"
       ],
       [
-        24965,
-        373,
-        " <View><LinearGradient colors={dark?[MAIN_DARK.raised,MAIN_DARK.pink,c.surface]:['#D3C8D5','#EAE4EA','#FFFFFF']} style={{paddingTop:insets.top+43}}>{privacy.highlights&&!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} highlights={highlights} header={creatorHeader} go={go} t={t}/>:<View style={{height:65}}/>}</LinearGradient>\n"
+        22842,
+        91,
+        ""
       ],
       [
-        26161,
+        24994,
+        625,
+        " <ScrollView showsVerticalScrollIndicator={false} stickyHeaderIndices={[1]} contentContainerStyle={{paddingBottom:insets.bottom+76}}>\n <View><LinearGradient colors={dark?[MAIN_DARK.raised,MAIN_DARK.pink,c.surface]:['#D3C8D5','#EAE4EA','#FFFFFF']} style={{paddingTop:insets.top+43}}>{privacy.highlights&&!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} highlights={highlights} header={creatorHeader} go={go} t={t}/>:<View style={{height:65}}/>}</LinearGradient>\n"
+      ],
+      [
+        26442,
         0,
         "     <Text style={{fontSize:11,color:c.muted}}>{t('Likes received: {count}').replace('{count}',count(creatorHeader?.likes))}</Text>\n"
       ],
       [
-        28087,
+        28368,
         1770,
         " <View {...swipe.panHandlers} style={{minHeight:255}}>{activityFeedback??(albums&&demo?demo.album:items.length?<View style={{flexDirection:'row',flexWrap:'wrap',paddingHorizontal:3,gap:5}}>{items.map(p=><Pressable key={p.id} onPress={()=>batch?setSelected(toggleSelection(selected,p.id)):go({id:p.id,page:'detail',post:p.id,title:p.title})} style={{width:(contentWidth-11)/2}}><View style={{aspectRatio:3/4,backgroundColor:c.raised,borderRadius:5,overflow:'hidden'}}>{profilePostImage(p)?<Image source={profilePostImage(p)} style={{width:'100%',height:'100%'}}/>:<Text numberOfLines={8} style={{color:c.ink,padding:12,paddingTop:28}}>{p.title}</Text>}<CreatorSignature path={p.signature} color={!profilePostImage(p)&&p.signatureChoice==='auto'?c.ink:p.signatureColor??(profilePostImage(p)?undefined:c.ink)} opacity={workSignatureOpacity}/>{!p.activity?<View style={{position:'absolute',left:5,top:5,backgroundColor:'#0007',padding:3,borderRadius:4}}><Glyph name={p.private?'lock':'play'} color=\"#FFF\" size={14}/></View>:null}{batch?<View style={[s.selection,{backgroundColor:selected.includes(p.id)?ACCENT:'#0004'}]}>{selected.includes(p.id)?<Glyph name=\"check\" color=\"#FFF\" size={13}/>:null}</View>:null}</View>{p.title?<Text numberOfLines={2} style={{color:c.ink,fontSize:12,padding:5}}>{p.title}</Text>:null}<View style={[s.inline,{paddingHorizontal:5,paddingBottom:8}]}><Text style={{color:c.muted,fontSize:10,flex:1}}>{p.byline??(demo&&tab==='Works'?(p.private||privacy.works==='Only me'?'Only you':privacy.works==='Followers'?'Followers':'Shared with visitors'):'Creator')}</Text><Glyph name={tab==='Reactions'?'sparkle':'heart'} color={c.accent} size={13}/></View></Pressable>)}</View>:<Empty c={c} text={privateOnly?'No private works yet':'Nothing here yet'}/>)}</View>\n"
+      ],
+      [
+        30768,
+        162,
+        ""
       ]
     ]
   },
@@ -216,22 +226,42 @@
     ]
   },
   "src/screens/Main/profilePreview/ProfileWorksGallery.tsx": {
+    "after": "a6467b0b0fcefe56d0829de335323efe547a8533",
     "before": "91bf65bc4e374fdf8756c11954bb59db6d9ffce0",
-    "after": "7d1956841dd038fc148c62513c6bf529e7ad58df",
     "reverseEdits": [
       [
-        5039,
-        63,
+        0,
+        53,
+        "import { useEffect, useState } from 'react';\n"
+      ],
+      [
+        354,
+        74,
+        ""
+      ],
+      [
+        5121,
+        221,
         "  const [discussion, setDiscussion] = useState<string>();\n"
       ],
       [
-        5807,
+        5725,
+        227,
+        "      <FlatList key={focusedWork.id} data={[focusedWork, ...works.filter(work => work.id !== focusedWork.id)]}\n"
+      ],
+      [
+        6163,
         85,
         "          openComments={commentsEnabled ? () => setDiscussion(item.id) : undefined} />}\n"
       ],
       [
-        6362,
-        197,
+        6325,
+        202,
+        "      <FlatList key=\"grid\" data={works} numColumns={3} keyExtractor={work => work.id}\n"
+      ],
+      [
+        6834,
+        370,
         "    {discussion ? <DiscussionModal kind=\"work\" id={discussion} close={() => setDiscussion(undefined)} /> : null}\n"
       ]
     ]

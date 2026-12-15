@@ -15,6 +15,7 @@ import {BodyFigure,useProfilePreview} from './ProfilePreviewContext';
 import {formatJourneyMoney,journeyCurrencyTotals,memberDaysRoute,readMemberTenure,type JourneyFinanceState} from './memberJourney';
 import {achievementRoute,achievementTarget} from './useMemberAchievements';
 import {readWishRecognition,type WishRecognitionCounts} from './wishRecognition';
+import {ReturnToTopButton} from '../../../shared/ui/ReturnToTopButton';
 import {readPublishedWorkImage} from '../../../lib/profileActivityBackend';
 import {discussionProfile,readCreatorHeader,type CreatorHeaderData} from './content-discussion';
 import {workReactionOptions} from '../../../shared/member/work-reactions';
@@ -203,6 +204,8 @@ export function SocialPage({c,dark,reduce=false,identity,privacy,posts,tab,setTa
  album:React.ReactNode;
 }}){
  const insets=useSafeAreaInsets(),{width}=useWindowDimensions();const [collection,setCollection]=useState('Content');const {recognition}=useProfilePreview();
+ const socialScroll=useRef<ScrollView>(null);
+ const [showTop,setShowTop]=useState(false);
  const contentWidth=demo?Math.min(width,480):width;
  const switchTab=(t:Tab)=>{setTab(t);setBatch(false);setSelected([]);};
  const swipe=PanResponder.create({onMoveShouldSetPanResponder:(_,g)=>Math.abs(g.dx)>24&&Math.abs(g.dx)>Math.abs(g.dy)*1.6,onPanResponderRelease:(_,g)=>{if(Math.abs(g.dx)>48){const i=TABS.indexOf(tab)+(g.dx<0?1:-1);if(TABS[i])switchTab(TABS[i]);}}});
@@ -234,7 +237,8 @@ export function SocialPage({c,dark,reduce=false,identity,privacy,posts,tab,setTa
  const connections=[['followers','Followers'],['following','Following']] as const;
  const account=activity?.account;
  return <View style={{flex:1,backgroundColor:c.surface}}>
- <ScrollView showsVerticalScrollIndicator={false} stickyHeaderIndices={[1]} contentContainerStyle={{paddingBottom:insets.bottom+76}}>
+ <ScrollView ref={socialScroll} showsVerticalScrollIndicator={false} stickyHeaderIndices={[1]}
+  scrollEventThrottle={16} onScroll={({nativeEvent})=>setShowTop(nativeEvent.contentOffset.y>560)} contentContainerStyle={{paddingBottom:insets.bottom+76}}>
  <View><LinearGradient colors={dark?[MAIN_DARK.raised,MAIN_DARK.pink,c.surface]:['#D3C8D5','#EAE4EA','#FFFFFF']} style={{paddingTop:insets.top+43}}>{privacy.highlights&&!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} highlights={highlights} header={creatorHeader} go={go} t={t} animate={!reduce&&(active??true)}/>:<View style={{height:65}}/>}</LinearGradient>
  <View style={{paddingHorizontal:14,paddingTop:12,paddingBottom:13,flexDirection:'row',gap:10,alignItems:'center'}}>
  {demo?<Image source={demo.avatar} style={{width:49,height:49,borderRadius:25}}/>:<Avatar c={c} size={49} uri={account?.avatarUrl}/>}
@@ -258,5 +262,7 @@ export function SocialPage({c,dark,reduce=false,identity,privacy,posts,tab,setTa
  <View {...swipe.panHandlers} style={{minHeight:255}}>{activityFeedback??(albums&&demo?demo.album:items.length?<View style={{flexDirection:'row',flexWrap:'wrap',paddingHorizontal:3,gap:5}}>{items.map(p=><Pressable key={p.id} onPress={()=>batch?setSelected(toggleSelection(selected,p.id)):go({id:p.id,page:'detail',post:p.id,title:p.title})} style={{width:(contentWidth-11)/2}}><View style={{aspectRatio:3/4,backgroundColor:c.raised,borderRadius:5,overflow:'hidden'}}>{profilePostImage(p)?<Image source={profilePostImage(p)} style={{width:'100%',height:'100%'}}/>:<Text numberOfLines={8} style={{color:c.ink,padding:12,paddingTop:28}}>{p.title}</Text>}<CreatorSignature path={p.signature} color={!profilePostImage(p)&&p.signatureChoice==='auto'?c.ink:p.signatureColor??(profilePostImage(p)?undefined:c.ink)} opacity={workSignatureOpacity}/>{!p.activity&&p.private?<View style={{position:'absolute',left:5,top:5,backgroundColor:'#0007',padding:3,borderRadius:4}}><Glyph name="lock" color="#FFF" size={14}/></View>:null}{batch?<View style={[s.selection,{backgroundColor:selected.includes(p.id)?ACCENT:'#0004'}]}>{selected.includes(p.id)?<Glyph name="check" color="#FFF" size={13}/>:null}</View>:null}</View>{p.title?<Text numberOfLines={2} style={{color:c.ink,fontSize:12,padding:5}}>{p.title}</Text>:null}<View style={[s.inline,{paddingHorizontal:5,paddingBottom:8}]}><Text style={{color:c.muted,fontSize:10,flex:1}}>{p.byline??(demo&&tab==='Works'?(p.private||privacy.works==='Only me'?'Only you':privacy.works==='Followers'?'Followers':'Shared with visitors'):'Creator')}</Text><Glyph name={tab==='Reactions'?'sparkle':'heart'} color={c.accent} size={13}/></View></Pressable>)}</View>:<Empty c={c} text={privateOnly?'No private works yet':'Nothing here yet'}/>)}</View>
  </ScrollView>
  <View style={[s.fixedHeader,{paddingTop:insets.top+5,backgroundColor:dark?MAIN_DARK.raised:'#E7DFE7'}]}><IconButton name="back" label="Back" onPress={back} c={c}/><View style={{flex:1}}/><Pill c={c} label="Creator center" onPress={()=>go({id:'creator',page:'creator',title:'Creator center'})}/><IconButton name="edit" label="Edit profile" c={c} onPress={()=>go({id:'edit',page:'edit'})}/><IconButton name="settings" label="Privacy settings" c={c} onPress={()=>go({id:'privacy',page:'privacy'})}/><IconButton name="share" label={activity?.translate('Share profile')??'Share profile'} c={c} onPress={share}/></View>
+ {showTop?<ReturnToTopButton testID="creator-center-top" bottom={insets.bottom+78}
+  onPress={()=>socialScroll.current?.scrollTo({y:0,animated:!reduce})}/>:null}
  <Pressable testID="profile-create" accessibilityRole="button" accessibilityLabel={activity?.translate('Create a work')??'Create a work'} onPress={create??(()=>go({id:'media',page:'media'}))} style={{position:'absolute',right:13,bottom:insets.bottom+18,width:48,height:48,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:ACCENT,elevation:3}}><Glyph name="plus" color="#FFF" size={26}/></Pressable></View>;
 }
