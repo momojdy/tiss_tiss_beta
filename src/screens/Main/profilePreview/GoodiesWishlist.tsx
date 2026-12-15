@@ -5,7 +5,7 @@ import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
 import {palette} from './profilePrimitives';
 import {WishReviewCards} from './WishReviewCards';
-import {formatWishPrice,WishDiscoveryCard,WishDiscoveryMasonry,WishPriceBreakdown,WishProductPhoto,WishVisibilityButton} from './WishCards';
+import {formatWishPrice,WishDiscoveryCard,WishDiscoveryMasonry,WishPriceBreakdown,WishProductPhoto,WishSummaryActions,WishVisibilityButton} from './WishCards';
 import {WishCheckout} from './WishCheckout';
 
 type Product={product_id:string;store_id:string;name:string;photo_url:string|null;price:number};
@@ -158,12 +158,12 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
     <Text style={s.heading}>{quote.wish.name}</Text>
     <WishPriceBreakdown c={c} subtotal={quote.amounts.subtotal} deliveryFee={quote.amounts.delivery_fee}
      serviceFee={quote.amounts.service_fee} total={quote.amounts.total}/>
-    <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{setError('');setCheckout(true);}}
-      style={[s.action,busy&&s.disabled]}><Text style={s.actionLabel}>{t('Checkout')}</Text></Pressable>
-    <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{setQuote(undefined);setError('');}} style={s.action}><Text style={s.actionLabel}>{t('Cancel')}</Text></Pressable>
+    <WishSummaryActions c={c} disabled={busy} onCheckout={()=>{setError('');setCheckout(true);}}
+      onCancel={()=>{setQuote(undefined);setError('');}} />
    </View>:null;
  return <View testID={discover?"discover-goodies-wishes":"goodies-wishlist"} style={s.content}>
-  {checkout&&quote?<WishCheckout c={c} name={quote.wish.name} total={quote.amounts.total} viewerId={viewerId}
+  {checkout&&quote?<WishCheckout c={c} name={quote.wish.name} viewerId={viewerId}
+   amounts={{subtotal:quote.amounts.subtotal,deliveryFee:quote.amounts.delivery_fee,serviceFee:quote.amounts.service_fee,total:quote.amounts.total}}
    busy={busy} error={error} onBack={()=>{setError('');setCheckout(false);}} onPay={()=>void buy()}/>:null}
   {(!discover||!selectedWish||!discovered.some(wish=>wish.id===selectedWish))?feedback:null}
   {loading?<ActivityIndicator color={colors.accent}/>:<>

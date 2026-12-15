@@ -16,6 +16,8 @@ import { supabase } from '../../lib/supabase';
 const OLIVE = '#1A2517';
 const SAGE = '#ACC8A2';
 const SAGE_DARK = '#8FAF84';
+const walletColors = { face: OLIVE, tint: SAGE, chip: SAGE_DARK, pill: 'rgba(172, 200, 162, 0.18)' };
+const generalColors = { face: '#341C31', tint: '#F1BCDD', chip: '#B864A0', pill: 'rgba(241, 188, 221, 0.18)' };
 
 const SYMBOLS: Record<string, string> = { USD: '$', HTG: 'HTG', DOP: 'RD$' };
 
@@ -26,17 +28,17 @@ const ARROW_DOWN =
 const INFO_OUTLINE =
   'M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z';
 
-function MaterialIcon({ d, size, opacity = 1 }: { d: string; size: number; opacity?: number }) {
+function MaterialIcon({ d, size, color = SAGE, opacity = 1 }: { d: string; size: number; color?: string; opacity?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" opacity={opacity}>
-      <Path d={d} fill={SAGE} />
+      <Path d={d} fill={color} />
     </Svg>
   );
 }
 
-function WalletEye({ open }: { open: boolean }) {
+function WalletEye({ open, tint }: { open: boolean; tint: string }) {
   const p = {
-    stroke: SAGE,
+    stroke: tint,
     strokeWidth: 1.8,
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
@@ -66,10 +68,14 @@ function CurrencyDropdown({
   value,
   options,
   onChange,
+  colors,
+  label,
 }: {
   value: string;
   options: string[];
   onChange: (currency: string) => void;
+  colors: typeof walletColors;
+  label: string;
 }) {
   const buttonRef = useRef<View>(null);
   const [menu, setMenu] = useState<{
@@ -99,11 +105,11 @@ function CurrencyDropdown({
   };
 
   return (
-    <View style={styles.pill}>
+    <View style={[styles.pill, { backgroundColor: colors.pill }]}>
       <View ref={buttonRef} collapsable={false}>
-        <Pressable onPress={openMenu} style={styles.pillButton}>
+        <Pressable accessibilityRole="button" accessibilityLabel={label + ' ' + value} onPress={openMenu} style={styles.pillButton}>
           <Text style={styles.pillText}>{value}</Text>
-          <MaterialIcon d={ARROW_DOWN} size={16} />
+          <MaterialIcon d={ARROW_DOWN} size={16} color={colors.tint} />
         </Pressable>
       </View>
 
@@ -120,6 +126,7 @@ function CurrencyDropdown({
             style={[
               styles.menu,
               {
+                backgroundColor: colors.face,
                 top: menu.top,
                 left: menu.left,
                 width: menu.width,
@@ -148,7 +155,14 @@ function CurrencyDropdown({
   );
 }
 
-export default function WalletBalance({ height = 170, contentLabel = (_id: string, fallback: string) => fallback }: { height?: number; contentLabel?: (id: string, fallback: string) => string }) {
+export default function WalletBalance({
+  height = 170, contentLabel = (_id: string, fallback: string) => fallback, appearance = 'wallet', sampleBalance,
+}: {
+  height?: number; contentLabel?: (id: string, fallback: string) => string;
+  appearance?: 'wallet' | 'general'; sampleBalance?: number;
+}) {
+  const colors = appearance === 'general' ? generalColors : walletColors;
+  const sample = sampleBalance !== undefined;
   const [selectedCurrency, setSelectedCurrency] = useState('USD');
   const [showBalance, setShowBalance] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
@@ -262,6 +276,7 @@ export default function WalletBalance({ height = 170, contentLabel = (_id: strin
   }, []);
 
   useEffect(() => {
+    if (sample) return;
     mounted.current = true;
     let cancelled = false;
     let channel: ReturnType<typeof supabase.channel> | null = null;
@@ -297,7 +312,7 @@ export default function WalletBalance({ height = 170, contentLabel = (_id: strin
       cancelled = true;
       if (channel) supabase.removeChannel(channel);
     };
-  }, [loadWalletData]);
+  }, [loadWalletData, sample]);
 
   const currencies = useMemo(
     () =>
@@ -308,7 +323,7 @@ export default function WalletBalance({ height = 170, contentLabel = (_id: strin
   );
 
   const activeCurrency = currencies.includes(selectedCurrency) ? selectedCurrency : 'USD';
-  const displayedBalance = usdBalance * (rates[activeCurrency] ?? 1);
+  const displayedBalance = (sampleBalance ?? usdBalance) * (rates[activeCurrency] ?? 1);
   const formattedBalance = displayedBalance.toFixed(2);
   const symbol = SYMBOLS[activeCurrency];
   const formattedWithSymbol = symbol
@@ -321,7 +336,7 @@ export default function WalletBalance({ height = 170, contentLabel = (_id: strin
       ? '•••• •••• •••• ••••'
       : `•••• •••• •••• ${digits.slice(-4)}`;
 
-  const balanceText = isLoading
+  const balanceText = isLoading && !sample
     ? '···'
     : errorMessage
       ? '—'
@@ -330,16 +345,12 @@ export default function WalletBalance({ height = 170, contentLabel = (_id: strin
         : '••••••';
 
   return (
-    <Pressable
-      disabled={!errorMessage}
-      onPress={() => loadWalletData()}
-      style={[styles.card, { height }]}
-    >
+    <View style={[styles.card, { height, backgroundColor: colors.face }]} testID="wallet-balance-card">
       <View style={styles.topRow}>
         <View style={styles.leftCol}>
           <View style={styles.centerRow}>
             <Text
-              style={[styles.label, manropeSemiLoaded && styles.manropeSemi]}
+              style={[styles.label, { color: colors.tint }, manropeSemiLoaded && styles.manropeSemi]}
               numberOfLines={1}
               ellipsizeMode="clip"
               allowFontScaling={false}
@@ -347,11 +358,13 @@ export default function WalletBalance({ height = 170, contentLabel = (_id: strin
               {walletText('lbl.wallet.title','Wantiss Crédité')}
             </Text>
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={showBalance ? walletText('lbl.wallet.hideBalance', 'Hide balance') : walletText('lbl.wallet.showBalance', 'Show balance')}
               hitSlop={6}
               onPress={() => setShowBalance(value => !value)}
               style={styles.eye}
             >
-              <WalletEye open={showBalance} />
+              <WalletEye open={showBalance} tint={colors.tint} />
             </Pressable>
           </View>
 
@@ -368,6 +381,8 @@ export default function WalletBalance({ height = 170, contentLabel = (_id: strin
                   value={activeCurrency}
                   options={currencies}
                   onChange={setSelectedCurrency}
+                  colors={colors}
+                  label={walletText('lbl.wallet.currency', 'Wallet currency')}
                 />
               </View>
             )}
@@ -375,7 +390,7 @@ export default function WalletBalance({ height = 170, contentLabel = (_id: strin
         </View>
 
         <LinearGradient
-          colors={[SAGE, SAGE_DARK]}
+          colors={[colors.tint, colors.chip]}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
           style={styles.chip}
@@ -387,17 +402,20 @@ export default function WalletBalance({ height = 170, contentLabel = (_id: strin
       <View style={styles.bottomRow}>
         {errorMessage ? (
           <View style={styles.centerRow}>
-            <MaterialIcon d={INFO_OUTLINE} size={13} opacity={0.8} />
-            <Text style={styles.error}>{walletErrors[errorMessage]}</Text>
+            <MaterialIcon d={INFO_OUTLINE} size={13} color={colors.tint} opacity={0.8} />
+            <Text style={[styles.error, { color: colors.tint }]}>{walletErrors[errorMessage]}</Text>
           </View>
         ) : (
           <View style={[styles.centerRow, styles.footerRow]}>
-            <Text style={styles.footer}>{masked}</Text>
-            <Text style={styles.footer}>WANTISS</Text>
+            <Text style={[styles.footer, { color: colors.tint }]}>{masked}</Text>
+            <Text style={[styles.footer, { color: colors.tint }]}>WANTISS</Text>
           </View>
         )}
       </View>
-    </Pressable>
+      {errorMessage ? <Pressable accessibilityRole="button"
+        accessibilityLabel={walletText('lbl.wallet.retry', 'Retry wallet balance')}
+        onPress={() => loadWalletData()} style={StyleSheet.absoluteFill} /> : null}
+    </View>
   );
 }
 
@@ -405,7 +423,6 @@ const styles = StyleSheet.create({
   card: {
     marginHorizontal: 15,
     marginTop: 13,
-    backgroundColor: OLIVE,
     borderRadius: 20,
     paddingTop: 20,
     paddingHorizontal: 20,
@@ -464,7 +481,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: 20,
-    backgroundColor: 'rgba(172, 200, 162, 0.18)',
   },
   pillButton: {
     height: 24,
@@ -479,7 +495,6 @@ const styles = StyleSheet.create({
   },
   menu: {
     position: 'absolute',
-    backgroundColor: OLIVE,
     borderRadius: 2,
     elevation: 8,
     shadowColor: '#000',

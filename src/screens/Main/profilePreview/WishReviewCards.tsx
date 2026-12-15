@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useWantissLanguage } from '../../../lib/wantissLanguage';
-import { photos, Pill, type Palette } from './profilePrimitives';
-import { formatWishPrice, WishDiscoveryCard, WishDiscoveryMasonry, WishPriceBreakdown, WishProductPhoto, WishVisibilityButton } from './WishCards';
+import { photos, type Palette } from './profilePrimitives';
+import { formatWishPrice, WishDiscoveryCard, WishDiscoveryMasonry, WishPriceBreakdown, WishProductPhoto, WishSummaryActions, WishVisibilityButton } from './WishCards';
 import { WishCheckout } from './WishCheckout';
 
 const discoverySamples = [
@@ -20,7 +20,8 @@ export function WishReviewCards({ c, kind }: { c: Palette; kind: 'granted' | 'di
   const card = [styles.card, { backgroundColor: c.surface, borderColor: c.line }];
   if (kind === 'discovery') return <View style={styles.list} testID="sample-discover-wishes">
     {checkout ? <WishCheckout c={c} name={t(checkout.title)}
-      total={checkout.price + checkout.deliveryFee + checkout.serviceFee} onBack={() => setCheckout(undefined)} /> : null}
+      amounts={{ subtotal: checkout.price, deliveryFee: checkout.deliveryFee, serviceFee: checkout.serviceFee,
+        total: checkout.price + checkout.deliveryFee + checkout.serviceFee }} onBack={() => setCheckout(undefined)} /> : null}
     <WishDiscoveryMasonry items={discoverySamples} getKey={item => item.title} renderCard={(item, aspectRatio) => <>
       <WishDiscoveryCard c={c} source={item.photo} aspectRatio={aspectRatio} title={t(item.title)}
         detail={t(item.owner) + ' · ' + t('Sample')} price={item.price} action={t('Grant')}
@@ -29,8 +30,7 @@ export function WishReviewCards({ c, kind }: { c: Palette; kind: 'granted' | 'di
         <Text style={{ color: c.ink }}>{t('Sample gift summary')}</Text>
         <WishPriceBreakdown c={c} subtotal={item.price} deliveryFee={item.deliveryFee}
           serviceFee={item.serviceFee} total={item.price + item.deliveryFee + item.serviceFee} />
-        <Pill c={c} label={t('Checkout')} onPress={() => setCheckout(item)} />
-        <Pill c={c} label={t('Cancel')} onPress={() => setPreview(undefined)} />
+        <WishSummaryActions c={c} onCheckout={() => setCheckout(item)} onCancel={() => setPreview(undefined)} />
       </View> : null}
     </>} />
   </View>;

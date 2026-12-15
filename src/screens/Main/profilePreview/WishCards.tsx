@@ -71,6 +71,22 @@ export function WishPriceBreakdown({ c, subtotal, deliveryFee, serviceFee, total
   </View>;
 }
 
+export function WishSummaryActions({ c, onCheckout, onCancel, disabled }: {
+  c: Palette; onCheckout: () => void; onCancel: () => void; disabled?: boolean;
+}) {
+  const { t } = useWantissLanguage();
+  return <View style={styles.priceBreakdown}>
+    <Pressable accessibilityRole="button" onPress={onCheckout} disabled={disabled}
+      style={[styles.button, styles.summaryAction, { backgroundColor: c.accent }, disabled && styles.disabled]}>
+      <Text style={[styles.buttonLabel, styles.primaryLabel, { color: c.bg }]}>{t('Checkout')}</Text>
+    </Pressable>
+    <Pressable accessibilityRole="button" onPress={onCancel} disabled={disabled}
+      style={[styles.button, styles.summaryAction, disabled && styles.disabled]}>
+      <Text style={[styles.buttonLabel, { color: c.ink }]}>{t('Cancel')}</Text>
+    </Pressable>
+  </View>;
+}
+
 export function WishDiscoveryCard({ c, source, aspectRatio, title, detail, price, action, actionLabel, disabled, onPress }: {
   c: Palette; source?: ImageSourcePropType; aspectRatio: number; title: string; detail: string; price: number;
   action: string; actionLabel?: string; disabled?: boolean; onPress: () => void;
@@ -116,4 +132,6 @@ const styles = StyleSheet.create({
   totalRow: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 7 },
   totalText: { fontWeight: '700' },
   discoveryAction: { alignSelf: 'flex-start' },
+  summaryAction: { alignItems: 'center' },
+  primaryLabel: { fontWeight: '600' },
 });
