@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
 import type { GenderChoice } from '../../../shared/member/memberIdentity';
 import type { Identity } from './profilePreviewModel';
@@ -32,6 +32,7 @@ export type MemberAccount = {
 export function useMemberAccount(userId?: string) {
   const [result, setResult] = useState<{ userId: string; account: MemberAccount }>();
   const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt(value => value + 1), []);
 
   useEffect(() => {
     if (!userId) return;
@@ -92,7 +93,7 @@ export function useMemberAccount(userId?: string) {
 
   return {
     account: result?.userId === userId ? result?.account : undefined,
-    retry: () => setAttempt(value => value + 1),
+    retry,
     saveIdentityField: async (field: keyof Identity, value: string, options?: MemberFieldOptions) => {
       const { data: auth, error: authError } = await supabase.auth.getUser();
       if (!userId || authError || auth.user?.id !== userId) {

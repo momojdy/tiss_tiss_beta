@@ -31,6 +31,7 @@ import {useProfileActivity} from '../../../lib/useProfileActivity';
 import {selectedWorkReaction} from '../../../lib/profileActivityStore';
 import {defaultWorkReaction,type WorkReaction} from '../../../shared/member/work-reactions';
 import {WorkActions} from './WorkActions';
+import {ContentDiscussion} from './ContentDiscussion';
 import {profileActivityPosts,profileWorkPosts} from './profileActivityPosts';
 import {deleteProfileWorks,discardUnpublishedWorkArtwork,saveProfileWorkArtwork} from '../../../lib/profileActivityBackend';
 import type {ProfileWork} from '../../../lib/profileActivityStore';
@@ -86,6 +87,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const [deletingWorks,setDeletingWorks]=useState(false);
  const [deleteWorksError,setDeleteWorksError]=useState('');
  const current=stack[stack.length-1];
+ useEffect(()=>{if(memberUserId&&current.page==='social')retry();},[current.page,memberUserId,retry]);
  const viewingAchievements=current.id===achievementRoute;
  const achievements=useMemberAchievements(memberUserId,viewingAchievements,current.page==='private'||viewingAchievements);
  const earnedAchievements=memberUserId?achievements.progress?.earned:0;
@@ -194,7 +196,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const render=(r:Route)=>{
  switch(r.page){
  case 'private':return <PrivatePage c={c} dark={dark} identity={identity} locale={locale} finance={finance} earnedAchievements={earnedAchievements} achievementGoal={achievements.progress?.target} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu} liveAccount={!!memberUserId} owner={memberUserId} account={account} retryAccount={retry} onPhotoPress={openPhoto}/>;
- case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={profilePosts} activity={memberUserId?{feedback:activityFeedback,translate:t}:undefined} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} create={createWork}/>;
+ case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={profilePosts} activity={memberUserId?{feedback:activityFeedback,translate:t,owner:memberUserId,active:r===current,account,locale}:undefined} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} create={createWork}/>;
  case 'privacy':return memberUserId ? <ProfilePrivacyScreen onBack={back}/> : <PrivacyPage c={c} prefs={prefs} setPrefs={setPrefs} back={back} more={()=>go({id:'more-privacy',page:'utility',title:'More privacy settings'})}/>;
  case 'media':
   if(memberUserId)return <ProfileWorkMedia c={c} t={t} back={back} pick={pickWorkPhoto} error={workError}
@@ -228,7 +230,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
   const ownWork=post?.work?.own?activity.works.find(item=>item.id===post.work?.id):undefined;
   return <View style={{flex:1,backgroundColor:c.surface}}>
    <Header title={selection?post?.byline:t('Work')} c={c} back={back}/>
-   {post?<ScrollView>
+   {post?<ScrollView keyboardShouldPersistTaps="handled">
     {image?<View style={{aspectRatio:1,overflow:'hidden'}}>
      <Image source={image} style={[StyleSheet.absoluteFill,{width:'100%',height:'100%'}]}/>
      <CreatorSignature path={post.signature} color={post.signatureColor} opacity={workSignatureOpacity}/>
@@ -267,11 +269,19 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
        },
       }}/>}
     </View>
+    {memberUserId&&post.work?<ContentDiscussion key={post.work.id} kind="work" id={post.work.id} c={c}
+      onOpenPerson={person=>go({id:'connection-person-'+person.id,page:'connectionPerson',personId:person.id,person})}/>:null}
    </ScrollView>:<Empty c={c}/>}
   </View>;
  }
  case 'bodyAvatar':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="My avatar" c={c} back={back}/><ScrollView contentContainerStyle={{padding:14,paddingBottom:insets.bottom+20}}><BodyAvatarEditor c={c} initial={avatar} onSave={value=>{saveAvatar(value);back();}}/></ScrollView></View>;
- case 'creator':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="Creator center" c={c} back={back}/><Row c={c} label="Create a work" onPress={()=>go({id:'media',page:'media'})}/><Row c={c} label="My works" value={String(filterPosts(profilePosts,'Works').length)} onPress={()=>{setTab('Works');back();}}/><Empty c={c} text="Creator workspace"/></View>;
+ case 'creator':return <View style={{flex:1,backgroundColor:c.bg}}>
+  <Header title={t('Creator center')} c={c} back={back}/>
+  <Row c={c} label={t('Create a work')} onPress={createWork}/>
+  <Row c={c} label={t('My works')} value={String(filterPosts(profilePosts,'Works').length)} onPress={()=>{setTab('Works');back();}}/>
+  {memberUserId?<><Row c={c} label={t('Gift activity')} onPress={()=>go({id:'wish-recognition',page:'utility',title:'Gift activity'})}/>
+   <Row c={c} label={t('Wishlist')} onPress={()=>go({id:'goodies-wishlist',page:'utility',title:'Wishlist'})}/></>:null}
+ </View>;
  default:
  if(r.id===achievementRoute)return <MemberAchievementsScreen c={c} earned={earnedAchievements} target={achievements.progress?.target}
   catalog={memberUserId?achievements.progress?.catalog:[]} unavailable={achievements.unavailable} back={back} retry={achievements.retry}/>;

@@ -38,8 +38,8 @@ begin
 
   select coalesce(nullif(btrim(p.profile_nickname), ''), nullif(btrim(p.full_name), ''))
     into sender_name from public.profiles p where p.id = new.follower_id;
-  insert into public.notifications (user_id, title, body, feature_name, notification_type, destination, metadata, read)
-  select p.id, 'New follower', coalesce(sender_name, 'Wantiss member') || ' followed you.',
+  insert into public.notifications (user_id, vendor_id, title, body, feature_name, notification_type, destination, metadata, read)
+  select p.id, null, 'New follower', coalesce(sender_name, 'Wantiss member') || ' followed you.',
     'connections', 'connection_follow', 'connections', jsonb_build_object('sender_id', new.follower_id), false
   from public.profiles p where p.id = new.followed_id;
   return new;
@@ -59,7 +59,7 @@ declare
   viewer uuid := auth.uid();
   active_request public.user_friendships%rowtype;
 begin
-  if viewer is null then raise exception 'Sign in required' using errcode = '42501'; end if;
+  if viewer is null or coalesce(auth.jwt()->>'is_anonymous','false')='true' then raise exception 'Sign in required' using errcode = '42501'; end if;
   if p_person is null or p_person = viewer or p_action is null
     or p_action not in ('follow', 'unfollow', 'request', 'accept', 'decline', 'cancel') then
     raise exception 'Invalid connection action' using errcode = '22023';
@@ -117,7 +117,7 @@ grant execute on function public.wantiss_connection_action(uuid, text) to authen
 create function public.wantiss_connections(p_kind text, p_person uuid default null, p_offset integer default 0)
 returns jsonb
 language sql stable security definer set search_path = '' as $$
-  with viewer as (select auth.uid() as id where auth.uid() is not null),
+  with viewer as (select auth.uid() as id where auth.uid() is not null and coalesce(auth.jwt()->>'is_anonymous','false')<>'true'),
   edges as (
     select f.followed_id as person, 'following' as kind, f.created_at from public.wantiss_follows f join viewer v on f.follower_id = v.id
     union all
@@ -130,9 +130,9 @@ language sql stable security definer set search_path = '' as $$
     where f.status in ('accepted', 'pending', 'blocked')
     union all
     select p_person, 'activity', n.created_at from public.notifications n join viewer v on v.id = n.user_id
-    where p_kind = 'person' and n.vendor_id is null and n.metadata->>'sender_id' = p_person::text
+    where p_kind = 'person' and n.metadata->>'sender_id' = p_person::text
       and ((n.feature_name = 'messages' and n.notification_type in ('friend_request', 'friend_accepted'))
-        or (n.feature_name = 'connections' and n.notification_type = 'connection_follow'))
+        or (n.vendor_id is null and n.feature_name = 'connections' and n.notification_type = 'connection_follow'))
   ), people as (
     select p.id,
       coalesce(nullif(btrim(p.profile_nickname), ''), nullif(btrim(p.full_name), '')) as name,
@@ -168,9 +168,9 @@ language sql stable security definer set search_path = '' as $$
     select n.id, n.created_at, n.read, n.notification_type,
       case when n.metadata->>'sender_id' ~* '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
         then (n.metadata->>'sender_id')::uuid end as actor_id
-    from public.notifications n where n.user_id = auth.uid() and n.vendor_id is null
+    from public.notifications n where n.user_id = auth.uid() and coalesce(auth.jwt()->>'is_anonymous','false')<>'true'
       and ((n.feature_name = 'messages' and n.notification_type in ('friend_request', 'friend_accepted'))
-        or (n.feature_name = 'connections' and n.notification_type = 'connection_follow'))
+        or (n.vendor_id is null and n.feature_name = 'connections' and n.notification_type = 'connection_follow'))
   )
   select jsonb_build_object('unread', count(*) filter (where read is not true), 'items', coalesce((
     select jsonb_agg(to_jsonb(item) order by item.created_at desc, item.id)

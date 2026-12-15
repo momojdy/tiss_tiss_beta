@@ -145,6 +145,112 @@ Deno.test('account activity, Works visibility and private photo deletion', async
   await assert.rejects(react(viewer,reactionWork,'sad'),{code:'42501'});
 
   await as('postgres');
+  await db.exec(`
+   alter table public.profiles add column profile_nickname text, add column full_name text, add column avatar_url text,
+     add column profile_bio text, add column wantiss_number text, add column membership_tier text;
+   alter table public.user_friendships add column id uuid default gen_random_uuid(), add column updated_at timestamptz default now(),
+     add unique(requester_id,recipient_id);
+   create table public.wantiss_follows(follower_id uuid, followed_id uuid, created_at timestamptz default now(), primary key(follower_id,followed_id));
+   create table public.notifications(id uuid default gen_random_uuid(), user_id uuid, vendor_id uuid default gen_random_uuid(),
+     title text, body text, feature_name text, notification_type text, destination text, metadata jsonb, read boolean, created_at timestamptz default now());
+   create table public.wantiss_moments(id uuid primary key,user_id uuid);
+   create table public.flyz_moments(id uuid primary key,user_id uuid,visibility text);
+   create table public.wantiss_contact_visibility(owner_id uuid,contact_id uuid,hide_my_moments boolean,hide_their_moments boolean);
+   create table public.user_profile_visibility(user_id uuid primary key,moments_visibility text,
+     discover_wantiss_id boolean, membership_visibility text, membership_visibility_confirmed boolean);
+   create table public.goodies_order_reviews(order_id uuid,customer_id uuid,business_id uuid,review_target text,review_status text);
+   create table public.goodies_store_schedules(business_id uuid, store_id text, is_live boolean);
+${"CREATE OR REPLACE FUNCTION public.wantiss_can_view_moments(p_owner uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nselect auth.uid() is not null and (p_owner=auth.uid() or\n(coalesce((select moments_visibility from public.user_profile_visibility where user_id=p_owner),'friends')='public'\nor (coalesce((select moments_visibility from public.user_profile_visibility where user_id=p_owner),'friends')='friends'\nand exists(select 1 from public.user_friendships f where f.status='accepted' and ((f.requester_id=p_owner and f.recipient_id=auth.uid()) or (f.recipient_id=p_owner and f.requester_id=auth.uid())))))\nand not exists(select 1 from public.wantiss_contact_visibility v where v.owner_id=p_owner and v.contact_id=auth.uid() and v.hide_my_moments)\nand not exists(select 1 from public.wantiss_contact_visibility v where v.owner_id=auth.uid() and v.contact_id=p_owner and v.hide_their_moments)) $function$\n;"}
+  `);
+  await db.exec(await Deno.readTextFile(new URL('../../migrations/20261215100048_align_flyz_moments_privacy.sql', import.meta.url)));
+  await db.exec(await Deno.readTextFile(new URL('../../migrations/20261214082200_wantiss_profile_connections.sql', import.meta.url)));
+  await db.exec(await Deno.readTextFile(new URL('../../migrations/20261215174500_wantiss_content_discussion.sql', import.meta.url)));
+  const [photoWork,momentId,flyzId,orderId]=[21,22,23,24].map(id);
+  await rows("insert into public.profiles(id,profile_nickname,full_name) values($1,'Viewer Nickname','Personal Name'),($2,'Other',null)",[viewer,other]);
+  await rows("insert into public.wantiss_moments values($1,$2)",[momentId,owner]);
+  await rows("insert into public.flyz_moments values($1,$2,'private')",[flyzId,owner]);
+  await rows("insert into public.user_profile_visibility(user_id,moments_visibility) values($1,'friends'),($2,'private')",[owner,viewer]);
+  await rows("insert into public.goodies_order_reviews values($1,$2,$3,'store','approved')",[orderId,viewer,other]);
+  await rows("insert into public.goodies_store_schedules values($1,'verified-store',true)",[other]);
+  const connection=async(person:string,action:string)=>rows('select public.wantiss_connection_action($1,$2)',[person,action]);
+  const readFollowing=async()=> (await rows("select public.wantiss_connections('following') as value"))[0].value;
+  const comments=async(kind:string,target:string)=> (await rows("select public.wantiss_content_comments_read($1,$2) as value",[kind,target]))[0].value;
+  const post=async(kind:string,target:string,comment:string,body:string)=> (await rows(
+    "select public.wantiss_content_comment_post($1,$2,$3,$4) as value",[kind,target,comment,body],
+  ))[0].value;
+  const deleteComment=async(kind:string,target:string,comment:string)=> (await rows(
+    "select public.wantiss_content_comment_delete($1,$2,$3) as value",[kind,target,comment],
+  ))[0].value;
+  const header=async(ids:string[])=> (await rows("select public.wantiss_creator_header($1) as value",[ids]))[0].value;
+  const reviewers=async()=> rows("select * from public.wantiss_goodies_review_profiles('verified-store',$1)",[[orderId]]);
+
+  await as('authenticated',owner);
+  const artworkPath=owner+'/'+photoWork+'.jpg';
+  await rows("insert into storage.objects values('wantiss-works',$1,$2)",[artworkPath,owner]);
+  await publish(owner,photoWork,artworkPath,false);
+  await as('authenticated',viewer);
+  assert.deepEqual(await reviewers(),[]);
+  await assert.rejects(comments('moment',momentId),{code:'22023'});
+  await assert.rejects(comments('flyz_moment',flyzId),{code:'22023'});
+  await assert.rejects(post('work',artwork,id(30),'The private Work is unavailable'),{code:'22023'});
+  await assert.rejects(post('work',photoWork,id(30),'  '),{code:'22023'});
+  await connection(owner,'follow');
+  assert.equal((await readFollowing()).counts.following,1);
+  await connection(owner,'request');
+  await as('authenticated',owner);
+  const notices=(await rows("select public.wantiss_connection_notifications() as value"))[0].value;
+  assert.equal(notices.items[0].actor_name,'Viewer Nickname');
+  await connection(viewer,'accept');
+  assert.equal((await readFollowing()).counts.friends,1);
+  assert.equal((await readFollowing()).counts.following,1);
+  await connection(viewer,'unfollow');
+  assert.equal((await readFollowing()).counts.friends,1);
+  assert.equal((await readFollowing()).counts.following,0);
+
+  await as('authenticated',viewer);
+  assert.equal(await post('moment',momentId,id(30),'A shared Moment'),id(30));
+  for(let i=31;i<=36;i++)assert.equal(await post('work',photoWork,id(i),'Creator comment '+i),id(i));
+  assert.equal(await post('work',photoWork,id(31),'Creator comment 31'),id(31));
+  await assert.rejects(post('work',photoWork,id(31),'Replacement text'),{code:'22023'});
+  assert.equal((await comments('work',photoWork)).length,6);
+  assert.equal((await comments('work',photoWork))[0].name,'Viewer Nickname');
+  assert.equal((await comments('work',photoWork))[0].email,undefined);
+  assert.equal(await react(viewer,photoWork,'heart'),'heart');
+  assert.equal(await set(viewer,'work',photoWork,'liked',true),true);
+  assert.deepEqual((await header([photoWork])).comments,[]);
+  await as('authenticated',other);
+  assert.equal(await deleteComment('work',photoWork,id(31)),false);
+
+  await as('authenticated',owner);
+  const preview=await header([photoWork,artwork]);
+  assert.equal(preview.comments.length,5);
+  assert.ok(preview.comments.every((item:{target:string})=>item.target===photoWork));
+  assert.deepEqual(preview.reactions,[{target:photoWork,reaction:'heart',total:1}]);
+  assert.equal(preview.likes,1);
+  assert.equal(await deleteComment('work',photoWork,id(31)),true);
+
+  await as('postgres');
+  await rows("update public.user_profile_visibility set show_profile_on_goodies_reviews=true where user_id=$1",[viewer]);
+  await rows("insert into public.wantiss_contact_visibility values($1,$2,true,false)",[owner,viewer]);
+  await as('authenticated',other);
+  assert.equal((await reviewers())[0].author_id,viewer);
+  await as('authenticated',viewer);
+  await assert.rejects(comments('moment',momentId),{code:'22023'});
+  await as('postgres');
+  await rows("update public.user_friendships set status='blocked' where requester_id=$1 and recipient_id=$2",[viewer,owner]);
+  await as('authenticated',viewer);
+  await assert.rejects(comments('work',photoWork),{code:'22023'});
+  await assert.rejects(post('work',photoWork,id(37),'Blocked'),{code:'22023'});
+  await as('authenticated',owner);
+  assert.deepEqual((await header([photoWork])).comments,[]);
+  assert.deepEqual((await header([photoWork])).reactions,[]);
+  assert.deepEqual(await reviewers(),[]);
+  await as('anon');
+  await assert.rejects(comments('work',photoWork),{code:'42501'});
+  await as('authenticated',viewer,'{"is_anonymous":true}');
+  await assert.rejects(comments('work',photoWork),{code:'42501'});
+
+  await as('postgres');
   await rows('delete from auth.users where id=$1',[owner]);
   assert.equal((await rows("select count(*)::int as count from private.wantiss_profile_targets where source='work'"))[0].count,0);
  } finally { await db.close(); }

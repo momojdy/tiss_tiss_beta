@@ -1,0 +1,413 @@
+{
+  "src/screens/Main/profilePreview/ProfilePages.tsx": {
+    "before": "e56b87d28e20baa3bb3fec4703bb7fead0f7da77",
+    "after": "693319fdd1ced3e829c2f3fcfda5e83860bd54ff",
+    "reverseEdits": [
+      [
+        1424,
+        254,
+        "import type {WishRecognitionCounts} from './wishRecognition';\n"
+      ],
+      [
+        17339,
+        440,
+        "function WorkHighlights({ c, posts, go, workLabel }: { c: Palette; posts: Post[]; go: (route: Route) => void; workLabel: string }) {\n const highlights = filterPosts(posts, 'Works').flatMap(post => {\n  const image = profilePostImage(post);\n  return !post.private && image ? [{ post, image }] : [];\n }).slice(0, 2);\n if (!highlights.length) return <View style={{height:65}}/>;\n"
+      ],
+      [
+        17860,
+        424,
+        "  {highlights.map(({post,image},index)=><Pressable key={post.id} accessibilityRole=\"button\" accessibilityLabel={post.title||workLabel}\n    onPress={()=>go({id:post.id,page:'detail',post:post.id,title:post.title})}\n    style={[workHighlightStyles.tile,{backgroundColor:c.surface,borderColor:c.line},highlights.length>1&&{\n      transform:[{rotate:index===0?'-3deg':'4deg'}],\n"
+      ],
+      [
+        18293,
+        1239,
+        "    <Image source={image} resizeMode=\"cover\" style={workHighlightStyles.photo}/>\n    {post.title?<Text numberOfLines={2} style={[workHighlightStyles.caption,{color:c.ink}]}>{post.title}</Text>:null}\n  </Pressable>)}\n"
+      ],
+      [
+        19931,
+        289,
+        ""
+      ],
+      [
+        20225,
+        576,
+        "export function SocialPage({c,dark,identity,privacy,posts,tab,setTab,privateOnly,setPrivateOnly,selected,setSelected,batch,setBatch,go,back,manage,share,create,demo,activity}:Common&{privacy:Privacy;posts:Post[];tab:Tab;setTab:(t:Tab)=>void;privateOnly:boolean;setPrivateOnly:(v:boolean)=>void;selected:string[];setSelected:(v:string[])=>void;batch:boolean;setBatch:(v:boolean)=>void;manage:()=>void;share:()=>void;create?:()=>void;activity?:{feedback:React.ReactNode;translate:(source:string)=>string};demo?:{\n"
+      ],
+      [
+        21654,
+        1457,
+        ""
+      ],
+      [
+        23303,
+        1900,
+        " <View><LinearGradient colors={dark?[MAIN_DARK.raised,MAIN_DARK.pink,c.surface]:['#D3C8D5','#EAE4EA','#FFFFFF']} style={{paddingTop:insets.top+43}}>{privacy.highlights&&!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} posts={posts} go={go} workLabel={activity?.translate('Work')??'Work'}/>:<View style={{height:65}}/>}</LinearGradient>\n <View style={{paddingHorizontal:14,paddingTop:12,paddingBottom:13,flexDirection:'row',gap:10,alignItems:'center'}}>{demo?<Image source={demo.avatar} style={{width:49,height:49,borderRadius:25}}/>:<Avatar c={c} size={49}/>}<View style={{flex:1}}><Text style={{fontSize:18,fontWeight:'600',color:c.ink}} numberOfLines={1}>{identity.nickname}</Text><View testID=\"profile-social-stats-with-gifts\" style={{flexDirection:'row',alignItems:'center',gap:5,marginTop:3}}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{fontSize:11,color:c.muted,flexShrink:1,minWidth:0}}>{demo?.stats??'0 followers · 18 following · 0 likes'}</Text><WishRecognitionIcons {...(demo?.recognition??recognition)} compact onExplain={kind=>go({id:'wish-recognition',page:'utility',title:'Gift activity',giftDirection:kind==='received'?'Received':'Granted'})}/></View><Text style={{fontSize:10,color:c.muted,marginTop:5}}>{compactBioSpacing(identity.bio).trim()||'Wantiss ID'}</Text></View></View>{demo?.beforeTabs}</View>\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+    "before": "4e5d84d547aa5ccd1d133208ece3c6f5379fd7e8",
+    "after": "c3ed4224bec86be520dd838263d4015310c5e180",
+    "reverseEdits": [
+      [
+        2336,
+        55,
+        ""
+      ],
+      [
+        7647,
+        103,
+        ""
+      ],
+      [
+        14316,
+        505,
+        " case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={profilePosts} activity={memberUserId?{feedback:activityFeedback,translate:t}:undefined} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} create={createWork}/>;\n"
+      ],
+      [
+        18032,
+        58,
+        "   {post?<ScrollView>\n"
+      ],
+      [
+        20413,
+        230,
+        ""
+      ],
+      [
+        20993,
+        591,
+        " case 'creator':return <View style={{flex:1,backgroundColor:c.bg}}><Header title=\"Creator center\" c={c} back={back}/><Row c={c} label=\"Create a work\" onPress={()=>go({id:'media',page:'media'})}/><Row c={c} label=\"My works\" value={String(filterPosts(profilePosts,'Works').length)} onPress={()=>{setTab('Works');back();}}/><Empty c={c} text=\"Creator workspace\"/></View>;\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/ProfileWorksGallery.tsx": {
+    "before": "077dfefc3514abb5a4295c0cecd8f41b78eefba7",
+    "after": "91bf65bc4e374fdf8756c11954bb59db6d9ffce0",
+    "reverseEdits": [
+      [
+        575,
+        70,
+        ""
+      ],
+      [
+        1087,
+        94,
+        "type Selection = { kind: 'gallery' } | { kind: 'single'; id: string };\n"
+      ],
+      [
+        2312,
+        137,
+        "function WorkCard({ work, c, t, activity, loadPhoto }: {\n  work: GalleryWork; c: Palette; t: Translate; activity?: WorkActivityActions; loadPhoto?: LoadPhoto;\n}) {\n  const [photo, setPhoto] = useState<string>();\n"
+      ],
+      [
+        2480,
+        0,
+        "\n"
+      ],
+      [
+        2574,
+        110,
+        "    void loadPhoto(path).then(uri => { if (active) setPhoto(uri); }).catch(() => undefined);\n"
+      ],
+      [
+        2759,
+        90,
+        ""
+      ],
+      [
+        2850,
+        792,
+        "  const source = work.image ?? (photo ? { uri: photo } : undefined);\n"
+      ],
+      [
+        4107,
+        111,
+        "    {activity || work.privateWork ? <View style={[styles.footer, { borderTopColor: c.line }]}>\n"
+      ],
+      [
+        4330,
+        240,
+        "      {activity ? <WorkActions id={work.id} c={c} t={t} activity={activity} /> : null}\n"
+      ],
+      [
+        4604,
+        113,
+        "function GalleryDialog({ works, focusedWork, c, t, activity, loadPhoto, close }: {\n"
+      ],
+      [
+        4835,
+        114,
+        "  loadPhoto?: LoadPhoto; close: () => void;\n"
+      ],
+      [
+        4996,
+        101,
+        "  const renderWork = (work: GalleryWork) => (\n    <WorkCard key={work.id + ':' + (work.mediaPath ?? '')} work={work} c={c} t={t} activity={activity} loadPhoto={loadPhoto} />\n  );\n"
+      ],
+      [
+        5182,
+        132,
+        ""
+      ],
+      [
+        5411,
+        48,
+        "    <Header title={t(focusedWork ? 'Work' : 'Works')} c={c} back={close} />\n"
+      ],
+      [
+        5480,
+        477,
+        "      <ScrollView contentContainerStyle={body}>{renderWork(focusedWork)}</ScrollView>\n"
+      ],
+      [
+        5967,
+        386,
+        "      <FlatList data={works} initialNumToRender={3} maxToRenderPerBatch={4} windowSize={5}\n        keyExtractor={work => work.id} renderItem={({ item }) => renderWork(item)} contentContainerStyle={body} />\n"
+      ],
+      [
+        6360,
+        113,
+        ""
+      ],
+      [
+        6487,
+        257,
+        "export function ProfileWorksGallery({ works, c, t, activity, loadPhoto }: {\n  works: readonly GalleryWork[]; c: Palette; t: Translate; activity?: WorkActivityActions; loadPhoto?: LoadPhoto;\n"
+      ],
+      [
+        7032,
+        125,
+        "  const close = () => setSelection(undefined);\n"
+      ],
+      [
+        8781,
+        200,
+        "            activity={activity} loadPhoto={loadPhoto} />\n"
+      ],
+      [
+        10098,
+        152,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/ProfilePublishedWorks.tsx": {
+    "before": "bc9479d30d3b375b0919502d3fa838350a97b384",
+    "after": "40ca0bd7ea18f7f99f3d93ce7a7baa06e6fbec95",
+    "reverseEdits": [
+      [
+        713,
+        64,
+        ""
+      ],
+      [
+        825,
+        147,
+        "export function ProfilePublishedWorks({ person, viewer, dark }: { person: string; viewer: string; dark?: boolean }) {\n"
+      ],
+      [
+        1060,
+        101,
+        "  const { t } = useWantissLanguage();\n"
+      ],
+      [
+        2861,
+        127,
+        "  return <ProfileWorksGallery works={gallery} c={c} t={t} loadPhoto={readPublishedWorkImage}\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/useMemberAccount.ts": {
+    "before": "bd6a35f94e467f1dd0364ad144f9286453822e33",
+    "after": "ecbba6c928f6bc83c0a6b250f3906e1bd3db2fc0",
+    "reverseEdits": [
+      [
+        0,
+        58,
+        "import { useEffect, useState } from 'react';\n"
+      ],
+      [
+        1100,
+        71,
+        ""
+      ],
+      [
+        4403,
+        11,
+        "    retry: () => setAttempt(value => value + 1),\n"
+      ]
+    ]
+  },
+  "src/screens/Main/mainMessagesScreen.tsx": {
+    "before": "84d9dd96a5563ef2f8a88b715e8bf538f42f2f57",
+    "after": "11113cdf2f44afdcfc736e71a9d68225cc49242a",
+    "reverseEdits": [
+      [
+        3425,
+        160,
+        ""
+      ],
+      [
+        88251,
+        167,
+        " {currentUserId?<ProfilePublishedWorks key={currentUserId+':'+personPreview.id} person={personPreview.id} viewer={currentUserId}/>:null}\n"
+      ],
+      [
+        124327,
+        103,
+        " const {styles:s,colors}=useMessageTheme();\n"
+      ],
+      [
+        126327,
+        214,
+        "  {items.length?<PersonMomentsGrid moments={items} styles={s} actions={onOwnerChange?id=>confirm===id?\n"
+      ],
+      [
+        127190,
+        229,
+        "   </Pressable>:undefined}/>:!loading&&!failed?<Text style={s.personSub}>{t('No visible moments yet')}</Text>:null}\n"
+      ]
+    ]
+  },
+  "src/screens/Flyz/FlyzMomentsScreen.tsx": {
+    "before": "0439614c71da196bbb76a911a82583f8c84d09a9",
+    "after": "380de1b32ce50a96c442a2a08411232d8ea246b6",
+    "reverseEdits": [
+      [
+        578,
+        223,
+        ""
+      ],
+      [
+        1415,
+        87,
+        ""
+      ],
+      [
+        10717,
+        1900,
+        "  <Modal visible={!!selectedMoment} transparent animationType=\"fade\" onRequestClose={()=>setSelectedMoment(null)}><View style={s.modalBackdrop}><View style={s.viewerCard}><View style={s.viewerHeader}><Text style={s.viewerTitle}>Flyz Moment</Text><Pressable onPress={()=>setSelectedMoment(null)} style={s.viewerClose}><Ionicons name=\"close\" size={22} color=\"#0E1A3A\"/></Pressable></View><View>{selectedMoment?.media_type==='image'&&selectedMoment.display_url?<Image source={{uri:selectedMoment.display_url}} resizeMode=\"contain\" style={s.viewerImage}/>:<WebView style={s.viewerVideo} originWhitelist={['about:blank']} onShouldStartLoadWithRequest={request=>request.url==='about:blank'} setSupportMultipleWindows={false} allowsInlineMediaPlayback allowsFullscreenVideo mediaPlaybackRequiresUserAction source={{html:'<!doctype html><html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,maximum-scale=1\"></head><body style=\"margin:0;background:#28469E;display:flex;align-items:center;justify-content:center;height:100vh\"><video controls playsinline style=\"width:100%;max-height:100vh\" src=\"'+String(selectedMoment?.display_url??'').replace(/&/g,'&amp;').replace(/\"/g,'&quot;')+'\"></video></body></html>'}} />}<CreatorSignature path={selectedMoment?.creator_signature}/></View><Text style={s.viewerCaption}>{selectedMoment?.caption||'A little moment worth keeping ✨'}</Text>{selectedMoment?<Text style={s.viewerDate}>{new Date(selectedMoment.created_at).toLocaleDateString()}</Text>:null}<Pressable onPress={()=>setSelectedMoment(null)} style={s.viewerDone}><Text style={s.viewerDoneText}>Done</Text></Pressable></View></View></Modal>\n"
+      ]
+    ]
+  },
+  "src/lib/mainLanguageCopy.ts": {
+    "before": "e130b4b3ba6c2297f0aaa69a3832a9892c10abaa",
+    "after": "9be019610f719d7752c52dc2d4cb4c3cf1ea0cbe",
+    "reverseEdits": [
+      [
+        28351,
+        62,
+        "  [\"Work\",\"Publication\",\"Piblikasyon\",\"Publicación\",\"作品\"],\n"
+      ],
+      [
+        30839,
+        168,
+        "  [\"Open work\",\"Ouvrir la publication\",\"Louvri piblikasyon an\",\"Abrir publicación\",\"打开作品\"],\n  [\"Works\", \"Publications\", \"Piblikasyon\", \"Publicaciones\", \"作品\"],\n"
+      ],
+      [
+        31231,
+        2340,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Main/mainProfilePrivacyScreen.tsx": {
+    "before": "fdbb05d4eca0870fc4fb9f701235e1faa89a84d7",
+    "after": "258d0a9c1bf449c05dd8595224c87a9767c28af4",
+    "reverseEdits": [
+      [
+        1034,
+        45,
+        ""
+      ],
+      [
+        2242,
+        67,
+        ""
+      ],
+      [
+        3641,
+        109,
+        "        const optional = async (values: typeof wishCounts | typeof giftDetails) => {\n"
+      ],
+      [
+        4096,
+        182,
+        "        const [profile, counts, gifts, detail, invites] = await Promise.all([\n          read(fields), optional(wishCounts), optional(giftDetails),\n"
+      ],
+      [
+        4685,
+        72,
+        "        const prefs = { ...defaults, ...counts, ...gifts };\n"
+      ],
+      [
+        13051,
+        142,
+        "          {prefs.share_gender !== undefined || prefs.share_birthday !== undefined ? <>\n"
+      ],
+      [
+        13571,
+        210,
+        ""
+      ]
+    ]
+  },
+  "src/features/Goodies/reviews.ts": {
+    "before": "983b42bb0635f8b513aa268fb058224fd7faa157",
+    "after": "f7c0567ca0a88326eda08e3172e07a92f70cd257",
+    "reverseEdits": [
+      [
+        180,
+        173,
+        ""
+      ],
+      [
+        1497,
+        532,
+        ""
+      ],
+      [
+        3219,
+        377,
+        ""
+      ],
+      [
+        3662,
+        172,
+        "      setPage(old => ({key: requestKey, rows: more && old.key === requestKey ? [...old.rows, ...data] : data, loading: false, error: false, hasMore: data.length === 20}));\n"
+      ],
+      [
+        4703,
+        466,
+        "  return {rows: current ? page.rows.map((r: any) => ({orderId: r.order_id, n: r.is_mine ? label('lbl.reviewYou', 'You') : label('lbl.reviewCustomer', 'Customer'), r: r.rating, t: r.comment, d: new Date(r.created_at).toLocaleDateString(S.lang), you: r.is_mine})) : [], loading: !current || page.loading, error: current && page.error, hasMore: current && page.hasMore, reload: () => load(), more: () => load(true)};\n"
+      ]
+    ]
+  },
+  "src/features/Goodies/screens/Shop.tsx": {
+    "before": "20fb3fddfe749cfaced0d23ecf185dd10b996871",
+    "after": "b19463f26954d46876d534b8f3ce3c055bacfcbc",
+    "reverseEdits": [
+      [
+        235,
+        242,
+        "import {useStoreReviews} from '../reviews';\n"
+      ],
+      [
+        16086,
+        331,
+        "            <Row sp><Row style={{gap: 6}}><T weight=\"600\">{v.n}</T>{v.you ? <Badge label={label('lbl.storeYourReview', 'Your review')} /> : null}</Row><Row style={{gap: 3}}><Icon name=\"star\" size={13} color=\"#FFB400\" fill /><T size={13} weight=\"600\">{v.r}</T></Row></Row>\n"
+      ],
+      [
+        17498,
+        1099,
+        ""
+      ],
+      [
+        20474,
+        329,
+        "          <Row sp><Row style={{gap: 6}}><T weight=\"600\">{v.n}</T>{v.you ? <Badge label={label('lbl.storeYourReview', 'Your review')} /> : null}</Row><Row style={{gap: 4}}><Icon name=\"star\" size={13} color=\"#FFB400\" fill /><T size={13} weight=\"600\">{v.r}</T></Row></Row>\n"
+      ]
+    ]
+  }
+}

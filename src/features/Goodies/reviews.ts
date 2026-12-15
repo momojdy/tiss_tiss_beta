@@ -2,6 +2,8 @@ import {useCallback, useEffect, useRef, useState} from 'react';
 import {supabase} from '../../lib/supabase';
 import {S, STB, emit} from './store';
 import {label} from './content';
+import {discussionProfile} from '../../screens/Main/profilePreview/content-discussion';
+import type {ConnectionPerson} from '../../screens/Main/profilePreview/connections';
 
 const reviewListeners = new Set<(storeId: string) => void>();
 export async function notifyStoreReviewsChanged(storeId: string) {
@@ -21,6 +23,18 @@ export async function notifyStoreReviewsChanged(storeId: string) {
   if (S.accountId === account && STB[storeId] === store) emit();
 }
 
+export async function readReviewProfiles(storeId: string, orderIds: string[]) {
+  const profiles = new Map<string, ConnectionPerson>();
+  if (!orderIds.length) return profiles;
+  const { data, error } = await supabase.rpc('wantiss_goodies_review_profiles', {p_store: storeId, p_orders: orderIds});
+  if (!error && Array.isArray(data)) for (const row of data) {
+    if (typeof row.order_id === 'string' && typeof row.author_id === 'string') {
+      profiles.set(row.order_id, discussionProfile(row));
+    }
+  }
+  return profiles;
+}
+
 type ReviewPage = {key: string; rows: any[]; loading: boolean; error: boolean; hasMore: boolean};
 export function useStoreReviews(storeId: string) {
   const accountId = S.accountId;
@@ -36,8 +50,12 @@ export function useStoreReviews(storeId: string) {
       const {data, error: failure} = await supabase.rpc('goodies_store_reviews', {p_store_id: storeId, p_offset: more ? offset.current : 0, p_limit: 20});
       if (failure || !Array.isArray(data)) throw failure || new Error('Invalid review response');
       if (generation.current !== epoch || S.accountId !== account) return;
+      const orderIds = data.flatMap(row => typeof row.order_id === 'string' ? [row.order_id] : []);
+      const profiles = await readReviewProfiles(storeId, orderIds).catch(() => new Map<string, ConnectionPerson>());
+      if (generation.current !== epoch || S.accountId !== account) return;
+      const next = data.map(row => ({...row, profile: profiles.get(row.order_id)}));
       offset.current = (more ? offset.current : 0) + data.length;
-      setPage(old => ({key: requestKey, rows: more && old.key === requestKey ? [...old.rows, ...data] : data, loading: false, error: false, hasMore: data.length === 20}));
+      setPage(old => ({key: requestKey, rows: more && old.key === requestKey ? [...old.rows, ...next] : next, loading: false, error: false, hasMore: data.length === 20}));
     } catch {
       if (generation.current === epoch && S.accountId === account) setPage(old => ({...old, error: true}));
     } finally {
@@ -57,5 +75,5 @@ export function useStoreReviews(storeId: string) {
     return () => {reviewListeners.delete(listener);generation.current = epoch + 1;};
   }, [load, storeId]);
   const current = page.key === requestKey;
-  return {rows: current ? page.rows.map((r: any) => ({orderId: r.order_id, n: r.is_mine ? label('lbl.reviewYou', 'You') : label('lbl.reviewCustomer', 'Customer'), r: r.rating, t: r.comment, d: new Date(r.created_at).toLocaleDateString(S.lang), you: r.is_mine})) : [], loading: !current || page.loading, error: current && page.error, hasMore: current && page.hasMore, reload: () => load(), more: () => load(true)};
+  return {rows: current ? page.rows.map((r: any) => ({orderId: r.order_id, n: r.is_mine ? label('lbl.reviewYou', 'You') : label('lbl.reviewCustomer', 'Customer'), r: r.rating, t: r.comment, d: new Date(r.created_at).toLocaleDateString(S.lang), you: r.is_mine, profile: r.profile as ConnectionPerson | undefined})) : [], loading: !current || page.loading, error: current && page.error, hasMore: current && page.hasMore, reload: () => load(), more: () => load(true)};
 }

@@ -2,7 +2,9 @@ import {GOODIES_SHARED_PAYMENTS_RELEASED} from '../helpPayApi';
 import {scheduleMinimum} from '../scheduling';
 import {friendlyError} from '../friendlyError';
 import {loadOlderGoodiesOrders, refreshGoodiesOrders} from '../serverSync';
-import {useStoreReviews} from '../reviews';
+import {readReviewProfiles,useStoreReviews} from '../reviews';
+import {MemberProfileModal} from '../../../screens/Main/profilePreview/ContentDiscussion';
+import type {ConnectionPerson} from '../../../screens/Main/profilePreview/connections';
 import {coordinate, courierLocation, routeSegments, trackingRegion} from '../deliveryTracking';
 import {resolveGoodiesDeliveryProof} from '../../../services/goodiesDeliveryProof';
 import {createGoodiesRefresh} from '../refreshScope';
@@ -130,7 +132,7 @@ export function Store({id}: {id: string}) {
         <T size={19} weight="600" style={{marginTop: 24, marginBottom: 8}}>{label('lbl.storeReviews', 'Reviews')}</T>
         {reviews.map((v: any, k: number) => (
           <Card key={k} style={{marginBottom: 8}}>
-            <Row sp><Row style={{gap: 6}}><T weight="600">{v.n}</T>{v.you ? <Badge label={label('lbl.storeYourReview', 'Your review')} /> : null}</Row><Row style={{gap: 3}}><Icon name="star" size={13} color="#FFB400" fill /><T size={13} weight="600">{v.r}</T></Row></Row>
+            <Row sp><Row style={{gap: 6}}><ReviewAuthor storeId={id} orderId={v.orderId} profile={v.profile} fallback={v.n} />{v.you ? <Badge label={label('lbl.storeYourReview', 'Your review')} /> : null}</Row><Row style={{gap: 3}}><Icon name="star" size={13} color="#FFB400" fill /><T size={13} weight="600">{v.r}</T></Row></Row>
             <T size={13.5} color={th.mut} style={{marginTop: 4}}>{v.t || label('lbl.storeNoComment', 'No comment')}</T>
             <T size={11.5} color={th.mut} style={{marginTop: 4}}>{v.d}</T>
           </Card>
@@ -142,6 +144,34 @@ export function Store({id}: {id: string}) {
       </View>
     </View>
   );
+}
+
+function ReviewAuthor({storeId,orderId,profile,fallback}:{storeId:string;orderId:string;profile?:ConnectionPerson;fallback:string}) {
+  const [open,setOpen]=useState<ConnectionPerson>();
+  const [busy,setBusy]=useState(false);
+  const viewer=S.accountId;
+  const th=useTheme();
+  async function openReviewer() {
+    if(busy)return;
+    setBusy(true);
+    try {
+      const refreshed=(await readReviewProfiles(storeId,[orderId])).get(orderId);
+      if(viewer!==S.accountId)return;
+      if(refreshed)setOpen(refreshed);
+      else toast(label('lbl.reviewProfileUnavailable','This profile is unavailable.'));
+    } catch {
+      toast(label('lbl.reviewProfileUnavailable','This profile is unavailable.'));
+    } finally {
+      setBusy(false);
+    }
+  }
+  if(!profile)return <T weight="600">{fallback}</T>;
+  return <>
+    <Pressable accessibilityRole="button" disabled={busy} onPress={()=>void openReviewer()} hitSlop={8}>
+      <T weight="600" color={th.ink}>{profile.name||fallback}</T>
+    </Pressable>
+    {open?<MemberProfileModal person={open} close={()=>setOpen(undefined)}/>:null}
+  </>;
 }
 
 export function StoreReviews({id}: {id: string}) {
@@ -163,7 +193,7 @@ export function StoreReviews({id}: {id: string}) {
         {reviewState.loading ? <T color={th.mut}>{label('lbl.reviewsLoading', 'Loading reviews…')}</T> : null}
         {reviewState.error ? <Empty title={label('lbl.reviewsFailed', 'Could not load reviews')} button={label('lbl.retry', 'Try again')} onPress={reviewState.reload} /> : null}
         {reviews.length ? reviews.map((v: any, k: number) => <Card key={k} style={{marginBottom: 10}}>
-          <Row sp><Row style={{gap: 6}}><T weight="600">{v.n}</T>{v.you ? <Badge label={label('lbl.storeYourReview', 'Your review')} /> : null}</Row><Row style={{gap: 4}}><Icon name="star" size={13} color="#FFB400" fill /><T size={13} weight="600">{v.r}</T></Row></Row>
+          <Row sp><Row style={{gap: 6}}><ReviewAuthor storeId={id} orderId={v.orderId} profile={v.profile} fallback={v.n} />{v.you ? <Badge label={label('lbl.storeYourReview', 'Your review')} /> : null}</Row><Row style={{gap: 4}}><Icon name="star" size={13} color="#FFB400" fill /><T size={13} weight="600">{v.r}</T></Row></Row>
           <T size={13.5} style={{marginTop: 6}}>{v.t || label('lbl.storeNoComment', 'No comment')}</T>
           <T size={11.5} color={th.mut} style={{marginTop: 5}}>{v.d}</T>
         </Card>) : !reviewState.loading && !reviewState.error ? <Empty emoji="⭐" title={label('lbl.storeNoReviews', 'No reviews yet')} text={s.live && s.rv > 0 ? label('lbl.storeRatingsOnly', 'Ratings are available, but written review details are not available here yet.') : label('lbl.storeBeFirstReview', 'Be the first customer to review this store.')} /> : null}

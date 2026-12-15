@@ -7,12 +7,14 @@ import { useProfileActivity } from '../../../lib/useProfileActivity';
 import { useWantissLanguage } from '../../../lib/wantissLanguage';
 import { useMainAppearance } from '../../../shared/appearance/useAppearance';
 import { ProfileWorksGallery, profileWorksPreviewLimit, type GalleryWork } from './ProfileWorksGallery';
+import { useCreatorWorkTitle } from './use-creator-work-title';
 import { palette } from './profilePrimitives';
 
-export function ProfilePublishedWorks({ person, viewer, dark }: { person: string; viewer: string; dark?: boolean }) {
+export function ProfilePublishedWorks({ person, viewer, nickname, dark }: { person: string; viewer: string; nickname?: string; dark?: boolean }) {
   const appearance = useMainAppearance();
   const c = palette(dark ?? appearance.dark);
-  const { t } = useWantissLanguage();
+  const { t, locale } = useWantissLanguage();
+  const title = useCreatorWorkTitle(locale, nickname);
   const activity = useProfileActivity(viewer);
   const [result, setResult] = useState<{ person: string; works: ProfileWork[] }>();
   const works = result?.person === person ? result.works : undefined;
@@ -56,7 +58,8 @@ export function ProfilePublishedWorks({ person, viewer, dark }: { person: string
   }
 
   if (!gallery.length) return null;
-  return <ProfileWorksGallery works={gallery} c={c} t={t} loadPhoto={readPublishedWorkImage}
+  return <ProfileWorksGallery works={gallery} c={c} t={t} loadPhoto={readPublishedWorkImage} commentsEnabled
+    title={title}
     activity={activity.backend === 'server' ? {
       selected: (id, kind) => activity.workSelections.some(item => item.id === id && item.kind === kind),
       toggle: change,

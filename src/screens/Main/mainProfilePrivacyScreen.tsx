@@ -21,6 +21,7 @@ type Prefs = {
   show_wishes_came_true?: boolean;
   show_received_gift_items?: boolean;
   show_granted_gift_items?: boolean;
+  show_profile_on_goodies_reviews?: boolean;
   allow_group_invites?: boolean;
   share_gender?: boolean;
   share_birthday?: boolean;
@@ -49,6 +50,7 @@ const defaults: Prefs = {
 };
 const wishCounts = { show_wishes_granted: true, show_wishes_came_true: true };
 const giftDetails = { show_received_gift_items: false, show_granted_gift_items: false };
+const reviewProfiles = { show_profile_on_goodies_reviews: false };
 const fields = Object.keys(defaults).join(',') + ',membership_visibility_confirmed';
 
 export default function ProfilePrivacyScreen({ onBack, initialSection }: {
@@ -77,22 +79,22 @@ export default function ProfilePrivacyScreen({ onBack, initialSection }: {
         if (authError || !user) throw new Error('Sign in to manage permissions');
         const read = (selection: string) => supabase.from('user_profile_visibility')
           .select(selection).eq('user_id', user.id).maybeSingle();
-        const optional = async (values: typeof wishCounts | typeof giftDetails) => {
+        const optional = async (values: typeof wishCounts | typeof giftDetails | typeof reviewProfiles) => {
           const keys = Object.keys(values);
           const { data, error } = await read(keys.join(','));
           if (error && ['42703', 'PGRST204'].includes(error.code) && keys.some(key => error.message.includes(key))) return {};
           if (error) throw error;
           return { ...values, ...(data as Partial<Prefs> | null) };
         };
-        const [profile, counts, gifts, detail, invites] = await Promise.all([
-          read(fields), optional(wishCounts), optional(giftDetails),
+        const [profile, counts, gifts, reviews, detail, invites] = await Promise.all([
+          read(fields), optional(wishCounts), optional(giftDetails), optional(reviewProfiles),
           supabase.from('profiles').select(personalColumns).eq('id', user.id).maybeSingle(),
           supabase.from('message_preferences').select('allow_group_invites').eq('user_id', user.id).maybeSingle(),
         ]);
         if (profile.error) throw profile.error;
         if (!active) return;
         const data = profile.data as (Partial<Prefs> & { membership_visibility_confirmed?: boolean }) | null;
-        const prefs = { ...defaults, ...counts, ...gifts };
+        const prefs = { ...defaults, ...counts, ...gifts, ...reviews };
         const profileValues = Object.fromEntries(Object.keys(defaults)
           .filter(key => data?.[key as PrefKey] != null)
           .map(key => [key, data?.[key as PrefKey]]));
@@ -246,11 +248,12 @@ export default function ProfilePrivacyScreen({ onBack, initialSection }: {
           {toggle('discover_wantiss_id', 'Wantiss ID', 'Allow searches using your Wantiss ID')}
           {toggle('discover_email', 'Email address', 'Allow people to find you by email')}
           {toggle('discover_qr', 'Personal QR code', 'Allow others to discover you by scanning')}
-          {prefs.share_gender !== undefined || prefs.share_birthday !== undefined ? <>
+          {prefs.share_gender !== undefined || prefs.share_birthday !== undefined || prefs.show_profile_on_goodies_reviews !== undefined ? <>
             <View testID="privacy-section-separator" style={styles.separator} />
             <Text style={styles.heading}>{t('Profile details')}</Text>
             {prefs.share_gender !== undefined ? toggle('share_gender', 'Show gender on public profile') : null}
             {prefs.share_birthday !== undefined ? toggle('share_birthday', 'Show birthday month and day') : null}
+            {prefs.show_profile_on_goodies_reviews !== undefined ? toggle('show_profile_on_goodies_reviews', 'Link my profile on Goodies reviews', 'People can tap your name on approved store reviews.') : null}
           </> : null}
           <View testID="privacy-section-separator" style={styles.separator} />
           <Text style={styles.heading}>{t('Moments privacy')}</Text>

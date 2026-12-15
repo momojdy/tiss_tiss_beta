@@ -1,5 +1,13 @@
 # Wantiss app (Expo + React Native)
 
+## Creator Center and member discussions
+
+- Creator Center reads signed-in follower and following totals, gift recognition, and Likes received. Followers and Following open their respective Connections lists. The workspace links to the existing gift activity and Wishlist pages.
+- The photo header samples up to five visible Work comments and shows that photo's reaction emojis. Comments open the existing profile screen, which applies relationship and privacy settings. Work, Wantiss Moment, and Flyz Moment discussions use the content's existing audience. Approved Goodies store reviews link to the reviewer only after the reviewer enables this in Privacy & Permissions.
+- Another member's Works page uses their nickname. It has a scrolling three-column grid and a larger feed starting at the selected Work. The Kreyòl title is `Kreyasyon {nickname}`. The five title translations can be published through Content Studio → Dictionary in Tiss Admin. The app keeps its last valid published title and has bundled translations if content is unavailable.
+- The Work emoji migration was applied to Wantiss Supabase and its authenticated-only RPC was verified. The Connections, comment, Goodies gifting, and Dictionary validation migrations require separate rollout. The linked EAS project has no store builds or active update runtime. A production iOS build request from this environment returned `INVALID_ARGUMENT` and no app binary was released.
+
+
 Wantiss is the host app for buyer, vendor and service experiences, including the Stayz guest flow.
 
 ## WTX-TB-R02 · My skin type design preview

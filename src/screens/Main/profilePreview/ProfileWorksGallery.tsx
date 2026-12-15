@@ -8,6 +8,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { CreatorSignature, workSignatureOpacity } from '../../../shared/member/CreatorSignature';
 import { Header, type Palette } from './profilePrimitives';
 import { WorkActions, type WorkActivityActions } from './WorkActions';
+import { CommentButton, DiscussionModal } from './ContentDiscussion';
 
 const previewColumns = 6;
 export const profileWorksPreviewLimit = previewColumns * 2;
@@ -25,7 +26,7 @@ export type GalleryWork = {
 
 type Translate = (source: string) => string;
 type LoadPhoto = (path: string) => Promise<string | undefined>;
-type Selection = { kind: 'gallery' } | { kind: 'single'; id: string };
+type Selection = { kind: 'gallery' } | { kind: 'single'; id: string; fromGallery?: boolean };
 
 function Artwork({ work, c, thumbnail, source }: {
   work: GalleryWork; c: Palette; thumbnail?: boolean; source?: ImageSourcePropType;
@@ -49,60 +50,85 @@ function Artwork({ work, c, thumbnail, source }: {
   </View>;
 }
 
-function WorkCard({ work, c, t, activity, loadPhoto }: {
-  work: GalleryWork; c: Palette; t: Translate; activity?: WorkActivityActions; loadPhoto?: LoadPhoto;
-}) {
-  const [photo, setPhoto] = useState<string>();
+function useWorkPhoto(work: GalleryWork, loadPhoto?: LoadPhoto) {
+  const [photo, setPhoto] = useState<{ path: string; uri: string }>();
   const path = work.mediaPath;
-
   useEffect(() => {
     if (!path || work.image || !loadPhoto) return;
     let active = true;
-    void loadPhoto(path).then(uri => { if (active) setPhoto(uri); }).catch(() => undefined);
+    void loadPhoto(path).then(uri => { if (active && uri) setPhoto({ path, uri }); }).catch(() => undefined);
     return () => { active = false; };
   }, [path, work.image, loadPhoto]);
+  return work.image ?? (photo && photo.path === path ? { uri: photo.uri } : undefined);
+}
 
-  const source = work.image ?? (photo ? { uri: photo } : undefined);
+function GalleryTile({ work, c, t, size, loadPhoto, open }: {
+  work: GalleryWork; c: Palette; t: Translate; size: number; loadPhoto?: LoadPhoto; open: () => void;
+}) {
+  const source = useWorkPhoto(work, loadPhoto);
+  return <Pressable accessibilityRole="button" accessibilityLabel={work.caption.trim() || t('Open work')}
+    onPress={open} style={({ pressed }) => [{ width: size, height: size }, pressed && styles.pressed]}>
+    <Artwork thumbnail work={work} source={source} c={c} />
+  </Pressable>;
+}
+
+function WorkCard({ work, c, t, activity, loadPhoto, openComments }: {
+  work: GalleryWork; c: Palette; t: Translate; activity?: WorkActivityActions; loadPhoto?: LoadPhoto;
+  openComments?: () => void;
+}) {
+  const source = useWorkPhoto(work, loadPhoto);
+  const path = work.mediaPath;
   return <View style={[styles.work, { backgroundColor: c.surface, borderColor: c.line }]} testID={'gallery-work-' + work.id}>
     <Artwork work={work} source={source} c={c} />
     {work.caption ? <Text style={[styles.caption, { color: c.ink }]}>{work.caption}</Text> : null}
     {!source && !path ? <CreatorSignature path={work.signature}
       color={work.automaticSignature ? c.ink : work.signatureColor ?? c.ink} opacity={workSignatureOpacity} inline /> : null}
-    {activity || work.privateWork ? <View style={[styles.footer, { borderTopColor: c.line }]}>
+    {activity || work.privateWork || openComments ? <View style={[styles.footer, { borderTopColor: c.line }]}>
       {work.privateWork ? <Text style={[styles.privacy, { color: c.muted }]}>{t('Private work')}</Text> : null}
-      {activity ? <WorkActions id={work.id} c={c} t={t} activity={activity} /> : null}
+      <View style={styles.actions}>
+        {activity ? <WorkActions id={work.id} c={c} t={t} activity={activity} /> : null}
+        {openComments ? <CommentButton c={c} label={t('Comments')} onPress={openComments} /> : null}
+      </View>
     </View> : null}
   </View>;
 }
 
-function GalleryDialog({ works, focusedWork, c, t, activity, loadPhoto, close }: {
+function GalleryDialog({ works, focusedWork, c, t, activity, loadPhoto, commentsEnabled, title, open, close }: {
   works: readonly GalleryWork[]; focusedWork?: GalleryWork; c: Palette; t: Translate; activity?: WorkActivityActions;
-  loadPhoto?: LoadPhoto; close: () => void;
+  loadPhoto?: LoadPhoto; commentsEnabled?: boolean; title: string; open: (id: string) => void; close: () => void;
 }) {
   const { bottom } = useSafeAreaInsets();
-  const renderWork = (work: GalleryWork) => (
-    <WorkCard key={work.id + ':' + (work.mediaPath ?? '')} work={work} c={c} t={t} activity={activity} loadPhoto={loadPhoto} />
-  );
+  const { width } = useWindowDimensions();
+  const [discussion, setDiscussion] = useState<string>();
   const body = [styles.galleryContent, { paddingBottom: Math.max(bottom, 16) + 8 }];
+  const tiles = [styles.gridContent, { paddingBottom: Math.max(bottom, 16) + 8 }];
+  const tileSize = Math.floor((width - 36) / 3);
   return <View style={[styles.screen, { backgroundColor: c.bg }]} onAccessibilityEscape={close}>
-    <Header title={t(focusedWork ? 'Work' : 'Works')} c={c} back={close} />
+    <Header title={title} c={c} back={close} />
     {focusedWork ? (
-      <ScrollView contentContainerStyle={body}>{renderWork(focusedWork)}</ScrollView>
+      <FlatList key={focusedWork.id} data={[focusedWork, ...works.filter(work => work.id !== focusedWork.id)]}
+        initialNumToRender={2} maxToRenderPerBatch={4} windowSize={5} keyExtractor={work => work.id}
+        renderItem={({ item }) => <WorkCard work={item} c={c} t={t} activity={activity} loadPhoto={loadPhoto}
+          openComments={commentsEnabled ? () => setDiscussion(item.id) : undefined} />}
+        contentContainerStyle={body} testID="profile-work-feed" />
     ) : (
-      <FlatList data={works} initialNumToRender={3} maxToRenderPerBatch={4} windowSize={5}
-        keyExtractor={work => work.id} renderItem={({ item }) => renderWork(item)} contentContainerStyle={body} />
+      <FlatList key="grid" data={works} numColumns={3} keyExtractor={work => work.id}
+        initialNumToRender={6} maxToRenderPerBatch={9} columnWrapperStyle={styles.gridRow}
+        renderItem={({ item }) => <GalleryTile work={item} size={tileSize} c={c} t={t} loadPhoto={loadPhoto} open={() => open(item.id)} />}
+        contentContainerStyle={tiles} testID="profile-works-grid" />
     )}
+    {discussion ? <DiscussionModal kind="work" id={discussion} close={() => setDiscussion(undefined)} /> : null}
   </View>;
 }
 
-export function ProfileWorksGallery({ works, c, t, activity, loadPhoto }: {
-  works: readonly GalleryWork[]; c: Palette; t: Translate; activity?: WorkActivityActions; loadPhoto?: LoadPhoto;
+export function ProfileWorksGallery({ works, c, t, activity, loadPhoto, commentsEnabled, title }: {
+  works: readonly GalleryWork[]; c: Palette; t: Translate; activity?: WorkActivityActions; loadPhoto?: LoadPhoto; commentsEnabled?: boolean; title?: string;
 }) {
   const { width } = useWindowDimensions();
   const size = Math.max(64, Math.min(92, Math.round(width * 0.225)));
   const [selection, setSelection] = useState<Selection>();
   const focusedWork = selection?.kind === 'single' ? works.find(item => item.id === selection.id) : undefined;
-  const close = () => setSelection(undefined);
+  const close = () => setSelection(selection?.kind === 'single' && selection.fromGallery ? { kind: 'gallery' } : undefined);
   const columns = works.slice(0, previewColumns).map((work, index) => [work, works[index + previewColumns]]);
 
   if (!works.length) return null;
@@ -132,7 +158,8 @@ export function ProfileWorksGallery({ works, c, t, activity, loadPhoto }: {
       <Modal animationType="slide" visible onRequestClose={close}>
         <SafeAreaProvider>
           <GalleryDialog works={works} focusedWork={focusedWork} c={c} t={t} close={close}
-            activity={activity} loadPhoto={loadPhoto} />
+            activity={activity} loadPhoto={loadPhoto} commentsEnabled={commentsEnabled}
+            title={title ?? t('Works')} open={id => setSelection({ kind: 'single', id, fromGallery: true })} />
         </SafeAreaProvider>
       </Modal>
     ) : null}
@@ -156,6 +183,9 @@ const styles = StyleSheet.create({
   galleryContent: { width: '100%', maxWidth: 680, alignSelf: 'center', paddingHorizontal: 14, paddingTop: 14, gap: 14 },
   work: { borderRadius: 15, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth },
   caption: { paddingHorizontal: 13, paddingVertical: 12, fontSize: 14, lineHeight: 20 },
+  actions: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'flex-end' },
+  gridContent: { padding: 12, gap: 6 },
+  gridRow: { gap: 6 },
   footer: { minHeight: 45, paddingHorizontal: 6, borderTopWidth: StyleSheet.hairlineWidth },
   privacy: { fontSize: 12, paddingLeft: 7 },
 });

@@ -38,6 +38,8 @@ import {contactMomentPageSize,contactMomentPreviewLimit,deleteContactMoment,read
 import {TextMomentBubble} from './profilePreview/TextMomentBubble';
 import {ProfileWishesScreen} from './profilePreview/ProfileWishesScreen';
 import {ProfilePublishedWorks} from './profilePreview/ProfilePublishedWorks';
+import {CommentButton,DiscussionModal} from './profilePreview/ContentDiscussion';
+import {palette as profilePalette} from './profilePreview/profilePrimitives';
 import type {GiftDirection} from './profilePreview/profileWishes';
 import {readWishRecognition,type WishRecognitionCounts} from './profilePreview/wishRecognition';
 import type {QuickMenuAction,QuickMenuInbox} from '../../shared/quickMenu/menuContract';
@@ -743,7 +745,7 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
     <Text style={s.profileMessageLinkText}>{t('Try again')}</Text>
    </Pressable>:(!currentMomentPreview||currentMomentPreview.loading)?<ActivityIndicator color={MAGENTA}/>:<Text style={s.personSub}>{t('No visible moments yet')}</Text>}
  </>}</View>
- {currentUserId?<ProfilePublishedWorks key={currentUserId+':'+personPreview.id} person={personPreview.id} viewer={currentUserId}/>:null}
+ {currentUserId?<ProfilePublishedWorks key={currentUserId+':'+personPreview.id} person={personPreview.id} viewer={currentUserId} nickname={personPreview.name}/>:null}
  {personPreview.status==='accepted'?<View style={s.personSection}><Text style={s.personLabel}>Contact privacy</Text>{([['hide_my_moments','Hide my Moments from this person'],['hide_their_moments','Hide this person’s Moments']] as const).map(([key,label])=><Pressable key={key} style={s.privacyRow} disabled={profileBusy} onPress={()=>void changeContactPrivacy(key)}><Text style={s.personValue}>{label}</Text><SmoothPrivacySwitch value={contactPrivacy[key]}/></Pressable>)}</View>:null}{personPreview.id!==currentUserId&&personPreview.status!=='accepted'&&personPreview.status!=='pending'?<Pressable style={s.personPrimary} disabled={profileBusy} onPress={()=>void (connectionProfileId?actOnConnection('request'):requestFriend(personPreview.id))}><Text style={s.personPrimaryText}>Send friend request</Text></Pressable>:null}{personPreview.status==='pending'?<><Text style={s.personHint}>{personPreview.isRequester?'Request sent':'Friend request received'}</Text>{personPreview.isRequester&&(personPreview.requestId||connectionProfileId)?<Pressable disabled={profileBusy} onPress={()=>void (connectionProfileId?actOnConnection('cancel'):cancelFriendRequest())} style={s.cancelRequest}><Text style={s.cancelRequestText}>Delete request</Text></Pressable>:null}
  {connectionProfileId&&!personPreview.isRequester?<View style={{flexDirection:'row',gap:12,flexWrap:'wrap'}}>
   <Pressable accessibilityRole="button" disabled={profileBusy} onPress={()=>void actOnConnection('accept')} style={s.requestAccept}><Text style={s.requestAcceptText}>{t('Accept')}</Text></Pressable>
@@ -832,7 +834,8 @@ function ContactMomentsPreview({moments,onOpen}:{moments:readonly ContactMoment[
 }
 
 function ContactMomentsFeed({personId,onOwnerChange}:{personId:string;onOwnerChange?:()=>void}) {
- const {styles:s,colors}=useMessageTheme();
+ const {styles:s,colors,dark}=useMessageTheme();
+ const [discussion,setDiscussion]=useState<string>();
  const {t}=useWantissLanguage();
  const [items,setItems]=useState<ContactMoment[]>([]);
  const [next,setNext]=useState<MomentCursor|null>(null);
@@ -885,7 +888,9 @@ function ContactMomentsFeed({personId,onOwnerChange}:{personId:string;onOwnerCha
  },[load]);
  return <View style={[s.personSection,s.momentsSection]} testID="contact-moments-feed">
   <Text style={s.momentsHeading}>{t('Moments')}</Text>
-  {items.length?<PersonMomentsGrid moments={items} styles={s} actions={onOwnerChange?id=>confirm===id?
+  {items.length?<PersonMomentsGrid moments={items} styles={s} actions={id=><View>
+   <CommentButton c={profilePalette(dark)} label={t('Comments')} onPress={()=>setDiscussion(id)}/>
+   {onOwnerChange?(confirm===id?
    <View style={{padding:8,gap:6}}>
     <Pressable accessibilityRole="button" disabled={deleting} onPress={()=>void remove(id)} style={s.profileMessageLink}>
      <Text style={s.profileMessageLinkText}>Confirm delete</Text>
@@ -896,7 +901,9 @@ function ContactMomentsFeed({personId,onOwnerChange}:{personId:string;onOwnerCha
    </View>:
    <Pressable accessibilityRole="button" disabled={deleting||loading} onPress={()=>setConfirm(id)} style={s.profileMessageLink}>
     <Text style={s.profileMessageLinkText}>Delete Moment</Text>
-   </Pressable>:undefined}/>:!loading&&!failed?<Text style={s.personSub}>{t('No visible moments yet')}</Text>:null}
+   </Pressable>):null}
+  </View>}/>:!loading&&!failed?<Text style={s.personSub}>{t('No visible moments yet')}</Text>:null}
+  {discussion?<DiscussionModal kind="moment" id={discussion} close={()=>setDiscussion(undefined)}/>:null}
   {deleteNotice?<Text accessibilityLiveRegion="polite" style={s.personHint}>{deleteNotice}</Text>:null}
   {loading?<ActivityIndicator color={colors.accent}/>:failed||next?
    <Pressable accessibilityRole="button" onPress={()=>void load(next??undefined)} style={s.profileMessageLink}>
