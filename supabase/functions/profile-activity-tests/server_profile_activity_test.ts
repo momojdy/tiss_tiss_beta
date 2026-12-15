@@ -153,7 +153,7 @@ Deno.test('account activity, Works visibility and private photo deletion', async
    create table public.wantiss_follows(follower_id uuid, followed_id uuid, created_at timestamptz default now(), primary key(follower_id,followed_id));
    create table public.notifications(id uuid primary key default gen_random_uuid(), user_id uuid, vendor_id uuid default gen_random_uuid(),
      title text, body text, feature_name text, notification_type text, destination text, metadata jsonb, read boolean, created_at timestamptz default now());
-   create table public.wantiss_moments(id uuid primary key,user_id uuid,body text not null default '',
+   create table public.wantiss_moments(id uuid primary key,user_id uuid,body text not null default '',created_at timestamptz default now(),
      media_path text,image_url text,constraint wantiss_moments_check check (char_length(btrim(body))>0 or image_url is not null));
    create table public.flyz_moments(id uuid primary key,user_id uuid,visibility text,media_type text,media_url text);
    create table public.wantiss_contact_visibility(owner_id uuid,contact_id uuid,hide_my_moments boolean,hide_their_moments boolean);
@@ -403,6 +403,7 @@ ${"CREATE OR REPLACE FUNCTION public.wantiss_can_view_moments(p_owner uuid)\n RE
   assert.equal((await works(owner)).some((work:{id:string})=>work.id===id(60)),true);
   assert.equal((await rows("select id from public.wantiss_moments where id=$1",[momentId])).length,1);
   assert.deepEqual(await comments('moment',momentId),[]);
+  assert.equal((await rows("select id from public.wantiss_get_person_moments($1) where id=$2",[owner,momentId])).length,1);
   await assert.rejects(rows("select public.wantiss_set_contact_moment_privacy($1,'private')",[momentId]),{code:'42501'});
   await as('authenticated',viewer);
   assert.equal((await rows("select id from public.wantiss_moments where id=$1",[momentId])).length,0);
@@ -410,6 +411,7 @@ ${"CREATE OR REPLACE FUNCTION public.wantiss_can_view_moments(p_owner uuid)\n RE
   await rows("select public.wantiss_set_contact_moment_privacy($1,'private')",[momentId]);
   await as('authenticated',other);
   assert.equal((await rows("select id from public.wantiss_moments where id=$1",[momentId])).length,0);
+  assert.equal((await rows("select id from public.wantiss_get_person_moments($1) where id=$2",[owner,momentId])).length,0);
   await assert.rejects(comments('moment',momentId),{code:'22023'});
   await as('postgres');
   await assert.rejects(rows("update public.wantiss_moments set body='Replacement text' where id=$1",[momentId]),{code:'22023'});

@@ -243,6 +243,17 @@ grant execute on function private.wantiss_work_drafts_list(),public.wantiss_work
   private.wantiss_set_contact_moment_privacy(uuid,text),public.wantiss_set_contact_moment_privacy(uuid,text)
   to authenticated;
 
+create or replace function public.wantiss_get_person_moments(p_user_id uuid)
+returns table(id uuid,body text,image_url text,created_at timestamptz,media_path text)
+language sql stable security definer set search_path='' as $$
+  select m.id,m.body,null::text,m.created_at,m.media_path
+  from public.wantiss_moments m
+  where m.user_id=p_user_id and private.wantiss_can_view_contact_moment(m.user_id,m.privacy_override)
+  order by m.created_at desc limit 40;
+$$;
+revoke all on function public.wantiss_get_person_moments(uuid) from public,anon;
+grant execute on function public.wantiss_get_person_moments(uuid) to authenticated;
+
 CREATE OR REPLACE FUNCTION private.wantiss_discussion_owner(p_kind text, p_target uuid)
  RETURNS uuid
  LANGUAGE plpgsql
