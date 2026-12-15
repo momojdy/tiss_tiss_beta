@@ -1,0 +1,10 @@
+export type WorkPoint = { x: number; y: number };
+export type WorkBounds = WorkPoint & { width: number; height: number };
+export type WorkStroke = { points: WorkPoint[]; color: string; width: number };
+export type WorkPixels = { data: Uint8Array; width: number; height: number };
+export type SignatureChoice = 'auto' | 'dark' | 'white' | 'pink';
+export const inkColors: Record<Exclude<SignatureChoice, 'auto'>, string>;
+export function cropBounds(first: WorkPoint, second: WorkPoint, width: number, height: number): WorkBounds;
+export function paintWork(source: Omit<WorkPixels, 'data'> & { data?: Uint8Array }, bounds: WorkBounds, strokes: WorkStroke[]): WorkPixels;
+export function signatureColor(image: WorkPixels, choice?: SignatureChoice): string;
+export function writePng(image: WorkPixels): Uint8Array<ArrayBuffer>;

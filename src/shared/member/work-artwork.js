@@ -1,0 +1,157 @@
+const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+
+function cropBounds(first, second, width, height) {
+  const x = clamp(Math.round(Math.min(first.x, second.x)), 0, width - 1);
+  const y = clamp(Math.round(Math.min(first.y, second.y)), 0, height - 1);
+  const right = clamp(Math.round(Math.max(first.x, second.x)), x + 1, width);
+  const bottom = clamp(Math.round(Math.max(first.y, second.y)), y + 1, height);
+  return { x, y, width: right - x, height: bottom - y };
+}
+
+const inkColors = { dark: '#221926', white: '#FFFFFF', pink: '#B30081' };
+
+function luminance(red, green, blue) {
+  const linear = value => {
+    const fraction = value / 255;
+    return fraction <= 0.04045 ? fraction / 12.92 : ((fraction + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
+}
+
+function signatureColor(image, choice = 'auto') {
+  if (choice !== 'auto') return inkColors[choice];
+  const { data, width, height } = image;
+  const left = Math.floor(width * 0.66);
+  const top = Math.floor(height * 0.78);
+  let white = 0;
+  let dark = 0;
+  const darkLuminance = luminance(34, 25, 38);
+  for (let y = top; y < height; y += Math.max(1, Math.floor(height / 80))) {
+    for (let x = left; x < width; x += Math.max(1, Math.floor(width / 80))) {
+      const index = (y * width + x) * 4;
+      const light = luminance(data[index], data[index + 1], data[index + 2]);
+      white += Math.min(7, 1.05 / (light + 0.05));
+      dark += Math.min(7, (Math.max(light, darkLuminance) + 0.05) / (Math.min(light, darkLuminance) + 0.05));
+    }
+  }
+  return dark >= white ? inkColors.dark : inkColors.white;
+}
+
+function paintWork(source, bounds, strokes) {
+  const { width, height } = bounds;
+  const data = new Uint8Array(width * height * 4);
+  if (source.data) {
+    for (let y = 0; y < height; y++) {
+      const start = ((bounds.y + y) * source.width + bounds.x) * 4;
+      data.set(source.data.subarray(start, start + width * 4), y * width * 4);
+    }
+  } else data.fill(255);
+
+  for (const stroke of strokes) {
+    const color = Number.parseInt(stroke.color.slice(1), 16);
+    const rgb = [color >>> 16, (color >>> 8) & 255, color & 255];
+    const radius = stroke.width / 2;
+    const dab = point => {
+      const x = point.x - bounds.x;
+      const y = point.y - bounds.y;
+      for (let py = Math.max(0, Math.floor(y - radius)); py <= Math.min(height - 1, y + radius + 1); py++) {
+        for (let px = Math.max(0, Math.floor(x - radius)); px <= Math.min(width - 1, x + radius + 1); px++) {
+          const coverage = clamp(radius + 0.5 - Math.hypot(px - x, py - y), 0, 1);
+          if (!coverage) continue;
+          const index = (py * width + px) * 4;
+          for (let channel = 0; channel < 3; channel++) {
+            data[index + channel] = Math.round(data[index + channel] * (1 - coverage) + rgb[channel] * coverage);
+          }
+        }
+      }
+    };
+    stroke.points.forEach((point, index) => {
+      const previous = stroke.points[index - 1];
+      if (!previous) {
+        dab(point);
+        return;
+      }
+      const steps = Math.max(1, Math.ceil(Math.hypot(point.x - previous.x, point.y - previous.y) / Math.max(1, radius * 0.55)));
+      for (let step = 1; step <= steps; step++) {
+        const progress = step / steps;
+        dab({ x: previous.x + (point.x - previous.x) * progress, y: previous.y + (point.y - previous.y) * progress });
+      }
+    });
+  }
+
+  return { data, width, height };
+}
+
+
+const crcTable = Uint32Array.from({ length: 256 }, (_, byte) => {
+  let crc = byte;
+  for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xEDB88320 : 0);
+  return crc >>> 0;
+});
+
+function writePng({ data, width, height }) {
+  const rowBytes = 1 + width * 3;
+  const raw = new Uint8Array(rowBytes * height);
+  for (let y = 0; y < height; y++) {
+    // Each row begins with PNG filter 0, followed by RGB channels.
+    for (let x = 0; x < width; x++) {
+      const offset = (y * width + x) * 4;
+      const pixel = y * rowBytes + 1 + x * 3;
+      raw[pixel] = data[offset];
+      raw[pixel + 1] = data[offset + 1];
+      raw[pixel + 2] = data[offset + 2];
+    }
+  }
+
+  // Deflate stored blocks inside a zlib stream. Expo compresses this temporary
+  // image with its native JPEG encoder before the Work is saved or uploaded.
+  const blockLimit = 65535;
+  const zlib = new Uint8Array(2 + raw.length + Math.ceil(raw.length / blockLimit) * 5 + 4);
+  const zlibView = new DataView(zlib.buffer);
+  zlib.set([0x78, 0x01]);
+  let cursor = 2;
+  let first = 1;
+  let second = 0;
+  for (let position = 0; position < raw.length; position += blockLimit) {
+    const length = Math.min(blockLimit, raw.length - position);
+    zlib[cursor] = position + length === raw.length ? 1 : 0;
+    zlibView.setUint16(cursor + 1, length, true);
+    zlibView.setUint16(cursor + 3, length ^ 0xFFFF, true);
+    const block = raw.subarray(position, position + length);
+    zlib.set(block, cursor + 5);
+    cursor += length + 5;
+    for (const byte of block) {
+      first = (first + byte) % 65521;
+      second = (second + first) % 65521;
+    }
+  }
+  zlibView.setUint32(cursor, (second << 16) | first);
+
+  const png = new Uint8Array(8 + 25 + 12 + zlib.length + 12);
+  const view = new DataView(png.buffer);
+  const header = new Uint8Array(13);
+  const dimensions = new DataView(header.buffer);
+  dimensions.setUint32(0, width);
+  dimensions.setUint32(4, height);
+  header[8] = 8;
+  header[9] = 2;
+  png.set([137, 80, 78, 71, 13, 10, 26, 10]);
+  cursor = 8;
+  const chunk = (name, bytes) => {
+    view.setUint32(cursor, bytes.length);
+    for (let index = 0; index < 4; index++) png[cursor + 4 + index] = name.charCodeAt(index);
+    png.set(bytes, cursor + 8);
+    let crc = 0xFFFFFFFF;
+    for (let offset = cursor + 4; offset < cursor + 8 + bytes.length; offset++) {
+      crc = crcTable[(crc ^ png[offset]) & 0xFF] ^ (crc >>> 8);
+    }
+    view.setUint32(cursor + 8 + bytes.length, crc ^ 0xFFFFFFFF);
+    cursor += 12 + bytes.length;
+  };
+  chunk('IHDR', header);
+  chunk('IDAT', zlib);
+  chunk('IEND', new Uint8Array(0));
+  return png;
+}
+
+module.exports = { cropBounds, inkColors, paintWork, signatureColor, writePng };

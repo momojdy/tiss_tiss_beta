@@ -1,9 +1,13 @@
+import type { SignatureChoice } from '../shared/member/work-artwork';
 export type ProfileActivityKind = 'liked' | 'collected';
 export type WorkActivityKind = ProfileActivityKind | 'reacted';
 export type ProfileActivity = Readonly<Record<ProfileActivityKind, readonly string[]>>;
 export type ProfileWork = {
   id: string; user_id: string; caption: string; media_path: string | null;
-  private_work: boolean; creator_signature: string | null; created_at: string;
+  private_work: boolean; creator_signature: string | null;
+  creator_signature_choice?: SignatureChoice | null;
+  creator_signature_color?: string | null;
+  edit_version?: string | null; created_at: string;
   image_url?: string;
 };
 export type WorkSelection = { id: string; kind: WorkActivityKind };

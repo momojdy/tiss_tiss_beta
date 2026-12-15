@@ -1,21 +1,25 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme, type ImageSourcePropType } from 'react-native';
 import { SafeAreaInsetsContext, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { Asset } from 'expo-asset';
 import { WishRecognitionIcons } from '../home/discovery/PreviewWishlistScreen';
-import { CreatorSignature } from '../../../shared/member/CreatorSignature';
+import { CreatorSignature, workSignatureOpacity } from '../../../shared/member/CreatorSignature';
 import { SocialPage } from './ProfilePages';
-import { ComposePage, PrivacyPage } from './ProfileTools';
+import { PrivacyPage } from './ProfileTools';
+import { chooseProfileWorkPhoto, WorkComposer, type WorkComposerInput, type WorkComposition } from './WorkComposer';
+import { newProfileWorkId } from './work-image';
+import { ProfileWorkMedia } from './ProfileWorkMedia';
 import { DeleteWorksSheet, ShareProfileSheet } from './CreatorWorkSheets';
 import { MemberProfileField } from './MemberProfileEditor';
-import { Glyph, Header, Pill, Row, palette, photos, s, type Palette } from './profilePrimitives';
-import { MEDIA, filterPosts, type Privacy, type Route, type Tab } from './profilePreviewModel';
+import { Glyph, Header, Pill, Row, palette, photos, profilePostImage, s, type Palette } from './profilePrimitives';
+import { filterPosts, type Post, type Privacy, type Route, type Tab } from './profilePreviewModel';
 import { sampleGifts, sampleMember, sampleMoments, samplePosts, samplePrivacy, sampleWishes } from './profileComparisonFixtures';
 
 type Moment = (typeof sampleMoments)[number];
 type GiftDirection = keyof typeof sampleGifts;
 type VisitorPane = 'connections' | 'profile' | 'moments' | 'wishlist' | 'message' | GiftDirection;
-const composePhoto = MEDIA.find(item => item.photo === 10 && item.kind === 'photo') ?? MEDIA[10];
+const english = (source: string) => source;
 
 export default function ProfileComparisonPreview() {
   return <SafeAreaProvider><Comparison /></SafeAreaProvider>;
@@ -31,6 +35,9 @@ function Comparison() {
   const [privacy, setPrivacy] = useState<Privacy>(samplePrivacy);
   const [posts, setPosts] = useState(samplePosts);
   const [tab, setTab] = useState<Tab>('Works');
+  const [compose, setCompose] = useState<{ input: WorkComposerInput; original?: Post }>();
+  const [pickerError, setPickerError] = useState('');
+  const picker = useRef(0);
   const [privateOnly, setPrivateOnly] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [batch, setBatch] = useState(false);
@@ -45,7 +52,53 @@ function Comparison() {
   const visibleWorks = privacy.works === 'Only me' || (privacy.works === 'Followers' && !following)
     ? [] : filterPosts(posts, 'Works').filter(post => !post.private);
   const followers = sampleMember.followers - Number(!following);
-  const closeOwnerPage = () => setOwnerPage(undefined);
+  const closeOwnerPage = () => {
+    picker.current++;
+    setCompose(undefined);
+    setOwnerPage(undefined);
+  };
+  const openCompose = (input: WorkComposerInput, original?: Post) => {
+    picker.current++;
+    setCompose({ input, original });
+    setOwnerPage({ id: 'compose', page: 'compose' });
+  };
+  const pickPhoto = () => {
+    setPickerError('');
+    const request = ++picker.current;
+    void chooseProfileWorkPhoto().then(uri => {
+      if (uri && picker.current === request) openCompose({ uri, startWith: 'photo' });
+    }).catch(() => {
+      if (picker.current === request) setPickerError('Unable to choose a photo.');
+    });
+  };
+  const createWork = () => {
+    setOwnerPage({ id: 'media', page: 'media' });
+    pickPhoto();
+  };
+  const editSample = (post: Post) => {
+    const source = profilePostImage(post);
+    const uri = typeof source === 'number' ? Asset.fromModule(source).uri :
+      source && !Array.isArray(source) ? source.uri : undefined;
+    openCompose({
+      editing: true, uri, hasPhoto: !!uri, caption: post.title, privateWork: post.private,
+      signed: !!post.signature, ink: post.signatureColor, choice: post.signatureChoice,
+    }, post);
+  };
+  async function saveSample(value: WorkComposition) {
+    const original = compose?.original;
+    const artwork = value.photo ? { uri: value.photo.uri } : undefined;
+    const post: Post = {
+      id: original?.id ?? 'work-preview-' + newProfileWorkId(),
+      photo: artwork ? undefined : original?.photo, image: artwork ?? original?.image,
+      title: value.caption, private: value.privateWork, signature: value.signed ? original?.signature ?? samplePosts[0].signature : undefined,
+      signatureColor: value.ink ?? undefined, signatureChoice: value.choice,
+      liked: original?.liked ?? false, saved: original?.saved ?? false, reacted: original?.reacted ?? false,
+    };
+    setPosts(previous => original ? previous.map(item => item.id === original.id ? post : item) : [post, ...previous]);
+    setTab('Works');
+    setPrivateOnly(false);
+    closeOwnerPage();
+  }
   const openVisitor = () => {
     setVisitorPage('profile');
     setView('visitor');
@@ -61,7 +114,7 @@ function Comparison() {
       c={c} dark={dark} identity={identity} privacy={privacy} posts={posts} tab={tab} setTab={setTab}
       privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected}
       batch={batch} setBatch={setBatch} go={setOwnerPage} back={openVisitor} manage={() => open('manage', 'Manage works')}
-      share={() => setShowShare(true)}
+      share={() => setShowShare(true)} create={createWork}
       demo={{
         avatar: sampleMember.avatar,
         stats: followers + ' followers · ' + sampleMember.following + ' following · ' + sampleMember.likes + ' likes',
@@ -94,22 +147,16 @@ function Comparison() {
         onPress={() => open('edit-bio', 'Self-introduction')} />
       <Pill c={c} selected label="Done" onPress={closeOwnerPage} />
     </Page>;
-    if (ownerPage.page === 'media') return <ComposePage c={c} back={closeOwnerPage} selected={[composePhoto.id]}
-      draft={{ saving: false, error: '', t: source => source }} signature={samplePosts[0].signature}
-      publish={(caption, privateWork, signature) => {
-        setPosts(previous => [{
-          id: 'work-demo-' + previous.length, title: caption.trim() || 'My new work', photo: composePhoto.photo,
-          private: privateWork, signature, liked: false, saved: false, reacted: false,
-        }, ...previous]);
-        setTab('Works');
-        setPrivateOnly(false);
-        closeOwnerPage();
-      }} />;
+    if (ownerPage.page === 'media') return <ProfileWorkMedia c={c} t={english} back={closeOwnerPage} pick={pickPhoto}
+      canvas={() => openCompose({ startWith: 'canvas' })} write={() => openCompose({})} error={pickerError} />;
+    if (ownerPage.page === 'compose' && compose) return <WorkComposer c={c} t={english} input={compose.input}
+      signature={compose.original?.signature ?? samplePosts[0].signature} save={saveSample} back={closeOwnerPage} />;
     if (ownerPage.page === 'detail') {
       const post = posts.find(item => item.id === ownerPage.post);
-      return <Page c={c} title={post?.title ?? 'Work'} back={closeOwnerPage}>
+      return <Page c={c} title={post?.title || 'Work'} back={closeOwnerPage}>
         {post ? <>
-          <DetailPhoto photo={post.photo??0} signature={post.signature} />
+          <DetailPhoto image={profilePostImage(post)} signature={post.signature} color={post.signatureColor} />
+          <Pill c={c} label="Edit work" onPress={() => editSample(post)} />
           <Text style={[styles.label, { color: c.ink }]}>{post.private ? 'Only you can see this item' : 'Shared item'}</Text>
           {post.id.startsWith('work-') ? <Pill c={c} label={post.private ? 'Share work in preview' : 'Keep work private'}
             onPress={() => setPosts(previous => previous.map(item => item.id === post.id ? { ...item, private: !item.private } : item))} /> : null}
@@ -139,7 +186,7 @@ function Comparison() {
       }} />
     </Page>;
     return <Page c={c} title={ownerPage.title ?? 'Creator center'} back={closeOwnerPage}>
-      <Row c={c} label="Create a work" onPress={() => setOwnerPage({ id: 'media', page: 'media' })} />
+      <Row c={c} label="Create a work" onPress={createWork} />
       <Row c={c} label="My works" value={String(filterPosts(posts, 'Works').length)}
         onPress={() => { setTab('Works'); setPrivateOnly(false); closeOwnerPage(); }} />
       <Row c={c} label="Private works" value={String(filterPosts(posts, 'Works', true).length)}
@@ -201,7 +248,7 @@ function Comparison() {
         <View style={[styles.section, { borderTopColor: c.line }]}>
           <Text style={[styles.heading, { color: c.ink }]}>Works</Text>
           {visibleWorks.length ? <PhotoList c={c} items={visibleWorks.map(work => ({
-            id: work.id, photo: work.photo??0, name: work.title, detail: 'Published Work',
+            id: work.id, image: profilePostImage(work), name: work.title, detail: 'Published Work',
           }))} /> : <Text style={[styles.detail, { color: c.muted }]}>No visible works yet</Text>}
         </View>
       </> : visitorPage === 'moments' ? <MomentFeed c={c} moments={visibleMoments} />
@@ -271,19 +318,20 @@ function MomentFeed({ c, moments }: { c: Palette; moments: readonly Moment[] }) 
   </View>;
 }
 
-function DetailPhoto({ photo, signature }: { photo: number; signature?: string }) {
+function DetailPhoto({ image, signature, color }: { image?: ImageSourcePropType; signature?: string; color?: string }) {
+  if (!image) return <CreatorSignature path={signature} color={color} opacity={workSignatureOpacity} inline />;
   return <View style={styles.detailPhoto}>
-    <Image source={photos[photo]} style={[StyleSheet.absoluteFill,styles.framedImage]} />
-    <CreatorSignature path={signature}/>
+    <Image source={image} style={[StyleSheet.absoluteFill,styles.framedImage]} />
+    <CreatorSignature path={signature} color={color} opacity={workSignatureOpacity}/>
   </View>;
 }
 
-function PhotoList({ c, items }: { c: Palette; items: readonly { id: string; photo: number; name: string; detail: string }[] }) {
+function PhotoList({ c, items }: { c: Palette; items: readonly { id: string; photo?: number; image?: ImageSourcePropType; name: string; detail: string }[] }) {
   return <View style={styles.list}>
     {items.map(item => <View key={item.id} style={[styles.photoRow, { borderBottomColor: c.line }]}>
-      <Image source={photos[item.photo]} style={styles.listPhoto} />
+      {item.image || item.photo !== undefined ? <Image source={item.image ?? photos[item.photo ?? 0]} style={styles.listPhoto} /> : null}
       <View style={styles.flex}>
-        <Text style={[styles.label, { color: c.ink }]}>{item.name}</Text>
+        {item.name ? <Text style={[styles.label, { color: c.ink }]}>{item.name}</Text> : null}
         <Text style={[styles.detail, { color: c.muted }]}>{item.detail}</Text>
       </View>
     </View>)}

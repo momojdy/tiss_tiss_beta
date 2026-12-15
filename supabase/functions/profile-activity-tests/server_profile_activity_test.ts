@@ -79,6 +79,44 @@ Deno.test('account activity, Works visibility and private photo deletion', async
   assert.equal((await rows("delete from storage.objects where name=$1 returning name",[media])).length,1);
   await as('postgres');
   assert.equal((await rows("select count(*)::int as count from private.wantiss_profile_selections where user_id=$1",[viewer]))[0].count,0);
+  await db.exec(await Deno.readTextFile(new URL('../../migrations/20261215135500_wantiss_work_editor.sql', import.meta.url)));
+  await rows('delete from public.user_friendships where requester_id=$1 and recipient_id=$2',[owner,viewer]);
+  const [artwork,firstEdit,nextEdit,staleEdit] = [11,12,13,14].map(id);
+  const originalArtwork=owner+'/'+firstEdit+'.jpg';
+  const croppedArtwork=owner+'/'+nextEdit+'.jpg';
+  const save=async(actor:string,request:string,expected:string|null,edit:boolean,path:string|null,privateWork=false) => (await rows(
+    'select public.wantiss_save_work_artwork($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) as data',
+    [actor,artwork,request,expected,edit,'',path,privateWork,true,'auto','#221926'],
+  ))[0].data;
+  await as('authenticated',owner);
+  await assert.rejects(save(owner,firstEdit,null,false,null),{code:'22023'});
+  await rows("insert into storage.objects values('wantiss-works',$1,$2)",[originalArtwork,owner]);
+  const preview=await save(owner,firstEdit,null,false,originalArtwork);
+  assert.equal(preview.caption,'');
+  assert.equal(preview.creator_signature_color,'#221926');
+  assert.deepEqual(await save(owner,firstEdit,null,false,originalArtwork),preview);
+  await as('authenticated',viewer);
+  assert.equal(await set(viewer,'work',artwork,'reacted'),true);
+  await assert.rejects(save(viewer,staleEdit,firstEdit,true,originalArtwork),{code:'42501'});
+  await as('authenticated',owner);
+  await rows("insert into storage.objects values('wantiss-works',$1,$2)",[croppedArtwork,owner]);
+  const cropped=await save(owner,nextEdit,firstEdit,true,croppedArtwork);
+  assert.equal(cropped.id,artwork);
+  assert.equal(cropped.media_path,croppedArtwork);
+  assert.equal(cropped.caption,'');
+  assert.deepEqual(await save(owner,nextEdit,firstEdit,true,croppedArtwork),cropped);
+  await assert.rejects(save(owner,staleEdit,firstEdit,true,croppedArtwork),{code:'40001'});
+  assert.equal((await rows("delete from storage.objects where name=$1 returning name",[croppedArtwork])).length,0);
+  assert.equal((await rows("delete from storage.objects where name=$1 returning name",[originalArtwork])).length,1);
+  await as('authenticated',viewer);
+  assert.equal((await read(viewer)).selections[0].id,artwork);
+  assert.equal((await works(owner)).find((work:{id:string})=>work.id===artwork).caption,'');
+  await as('authenticated',owner);
+  await save(owner,staleEdit,nextEdit,true,croppedArtwork,true);
+  await as('authenticated',viewer);
+  assert.deepEqual(await works(owner),[]);
+  assert.equal((await rows("select name from storage.objects where name=$1",[croppedArtwork])).length,0);
+  await as('postgres');
   await rows('delete from auth.users where id=$1',[owner]);
   assert.equal((await rows("select count(*)::int as count from private.wantiss_profile_targets where source='work'"))[0].count,0);
  } finally { await db.close(); }

@@ -17,7 +17,7 @@ import {useMemberAccount} from './useMemberAccount';
 import ConnectionsScreen from './MemberConnectionsScreen';
 import MessagesScreen from '../mainMessagesScreen';
 import {DeleteWorksSheet,ShareProfileSheet} from './CreatorWorkSheets';
-import {CreatorSignature} from '../../../shared/member/CreatorSignature';
+import { CreatorSignature, workSignatureOpacity } from '../../../shared/member/CreatorSignature';
 import {MemberProfileEditor,MemberProfileField} from './MemberProfileEditor';
 import AccountSecurityScreen from '../mainAccountSecurityScreen';
 import {MemberPhotoSheet} from './MemberPhotoSheet';
@@ -29,8 +29,11 @@ import {prepareMemberProfileLink} from '../../../lib/memberProfileLink';
 import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import {useProfileActivity} from '../../../lib/useProfileActivity';
 import {profileActivityPosts,profileWorkPosts} from './profileActivityPosts';
-import {deleteProfileWorks,discardUnpublishedWorkPhoto,publishProfileWork,workPhotoLimit,type WorkMedia} from '../../../lib/profileActivityBackend';
-import {newProfileWorkId,ProfileWorkMedia,readWorkPhoto} from './ProfileWorkMedia';
+import {deleteProfileWorks,discardUnpublishedWorkArtwork,saveProfileWorkArtwork} from '../../../lib/profileActivityBackend';
+import type {ProfileWork} from '../../../lib/profileActivityStore';
+import {chooseProfileWorkPhoto,WorkComposer,type WorkComposerInput,type WorkComposition} from './WorkComposer';
+import {newProfileWorkId} from './work-image';
+import {ProfileWorkMedia} from './ProfileWorkMedia';
 
 type MemberQrNavigation=Pick<React.ComponentProps<typeof QRIdentityScreen>,
  'onOpenBuyer'|'onOpenShop'|'onOpenWallet'|'onOpenHelpPay'>;
@@ -69,10 +72,13 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const [skinPrefs,setSkinPrefs]=useState<SkinPreferences>({});const [skinConsented,setSkinConsented]=useState(false);
  const skinBack=useRef<(()=>boolean)|null>(null);
  const registerSkinBack=React.useCallback((handler:()=>boolean)=>{skinBack.current=handler;return()=>{if(skinBack.current===handler)skinBack.current=null;};},[]);
- const [workDraft,setWorkDraft]=useState<{id:string;media?:WorkMedia}>();
- const [workSaving,setWorkSaving]=useState(false);
+ const [workDraft,setWorkDraft]=useState<{id:string;input:WorkComposerInput;original?:ProfileWork}>();
  const [workError,setWorkError]=useState('');
  const workMutation=useRef(false);
+ const workPicker=useRef(0);
+ const workEditorBack=useRef<(()=>boolean)|null>(null);
+ const workRequest=useRef<{key:string;photo?:WorkComposition['photo'];id:string}|undefined>(undefined);
+ const uploadedWorkFiles=useRef(new Set<string>());
  const [deletingWorks,setDeletingWorks]=useState(false);
  const [deleteWorksError,setDeleteWorksError]=useState('');
  const current=stack[stack.length-1];
@@ -85,11 +91,16 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
   if(route.id==='wish-recognition')setGiftDirection(route.giftDirection==='Granted'?'granted':'received');
   setStack(prev=>pushRoute(prev,route));
  };
- const back=()=>{if(workMutation.current)return;if(current.page==='compose'&&workDraft){
-  if(memberUserId&&workDraft.media)void discardUnpublishedWorkPhoto(memberUserId,workDraft.id,workDraft.media);
+ const back=()=>{if(workMutation.current)return;
+ if(current.page==='media')workPicker.current++;
+ if(current.page==='compose'&&workDraft){
+  if(workEditorBack.current?.())return;
+  if(memberUserId)for(const id of uploadedWorkFiles.current)void discardUnpublishedWorkArtwork(memberUserId,id);
+  uploadedWorkFiles.current.clear();
+  workRequest.current=undefined;
   setWorkDraft(undefined);
  }if(current.page==='editField'&&editLock.current)return;if(menu){setMenu(null);return;}if(sheet){if(sheet!=='photo'||!photoLock.current)setSheet(null);return;}if(current.id==='wish-recognition'&&giftBack.current?.())return;if(current.id==='membership'&&membershipBack.current?.())return;if(current.page==='record'&&current.record==='sizes'&&sizeBack.current?.())return;if(current.page==='record'&&current.record==='skin'&&skinBack.current?.())return;if((current.page==='connectionPerson'||current.id==='advanced-profile')&&connectionBack.current?.())return;if(stack.length===1){onClose();return;}if(current.page==='media')setMedia([]);setStack(prev=>popRoute(prev));};
- const publish=(caption:string,priv:boolean,signature?:string)=>{if(!media.length)return;const photo=MEDIA.find(m=>m.id===media[0])?.photo??0;setPosts(p=>[{id:'work-'+(++nextId.current),photo,title:caption.trim()||'My new work',private:priv,signature,liked:false,saved:false,reacted:false},...p]);setMedia([]);setTab('Works');setPrivateOnly(false);setStack(p=>p.filter(r=>r.page!=='media'&&r.page!=='compose'&&r.page!=='creator'));};
+ const publish=(caption:string,priv:boolean,signature?:string)=>{if(!media.length)return;const photo=MEDIA.find(m=>m.id===media[0])?.photo??0;setPosts(p=>[{id:'work-'+(++nextId.current),photo,title:caption.trim(),private:priv,signature,liked:false,saved:false,reacted:false},...p]);setMedia([]);setTab('Works');setPrivateOnly(false);setStack(p=>p.filter(r=>r.page!=='media'&&r.page!=='compose'&&r.page!=='creator'));};
  const identity=memberUserId?{
   ...(account?.identity??IDENTITY),
   nickname:account?.identity?.nickname||account?.name||'Wantiss member',
@@ -98,22 +109,60 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const profilePosts=memberUserId?[
   ...posts,...profileWorkPosts(activity,memberUserId),...profileActivityPosts(activity,locale),
  ]:posts;
+ const composeWork=(input:WorkComposerInput,original?:ProfileWork)=>{
+  workRequest.current=undefined;
+  uploadedWorkFiles.current.clear();
+  setWorkError('');
+  setWorkDraft({id:original?.id??newProfileWorkId(),input,original});
+  go({id:'compose',page:'compose'});
+ };
+ const pickWorkPhoto=()=>{
+  const request=++workPicker.current;
+  setWorkError('');
+  void chooseProfileWorkPhoto().then(uri=>{
+   if(uri&&request===workPicker.current)composeWork({uri,startWith:'photo'});
+  }).catch(()=>{
+   if(request===workPicker.current)setWorkError('Unable to choose a photo.');
+  });
+ };
+ const createWork=()=>{
+  go({id:'media',page:'media'});
+  if(memberUserId)pickWorkPhoto();
+ };
+ const editWork=(original:ProfileWork)=>composeWork({
+  editing:true,uri:original.image_url,hasPhoto:!!original.media_path,caption:original.caption,privateWork:original.private_work,
+  signed:!!original.creator_signature,ink:original.creator_signature_color,choice:original.creator_signature_choice,
+ },original);
  const finishWork=()=>{
   setWorkDraft(undefined);setMedia([]);setTab('Works');setPrivateOnly(false);
   setStack(previous=>previous.filter(route=>!['media','compose','creator'].includes(route.page)));
  };
- const saveWork=async(caption:string,privateWork:boolean,signature?:string)=>{
+ const saveWork=async(composition:WorkComposition)=>{
   if(!memberUserId||!workDraft||workMutation.current)return;
+  if(activity.backend!=='server'){setWorkError('Saving works is unavailable right now.');return;}
   workMutation.current=true;
-  setWorkSaving(true);setWorkError('');
+  setWorkError('');
+  const {photo,...fields}=composition;
+  const key=JSON.stringify(fields);
+  const request=workRequest.current;
+  const id=request&&request.key===key&&request.photo===photo?request.id:newProfileWorkId();
+  workRequest.current={key,photo,id};
+  if(photo)uploadedWorkFiles.current.add(id);
   try{
-   const bytes=workDraft.media?await readWorkPhoto(workDraft.media.uri):undefined;
-   if(bytes&&(!bytes.byteLength||bytes.byteLength>workPhotoLimit)){setWorkError('Choose a photo smaller than 6 MB.');return;}
-   await publishProfileWork(memberUserId,workDraft.id,caption.trim(),privateWork,!!signature,workDraft.media,bytes);
+   await saveProfileWorkArtwork({
+    ...fields,owner:memberUserId,id:workDraft.id,requestId:id,original:workDraft.original,bytes:photo?.bytes,
+   });
+   for(const upload of uploadedWorkFiles.current)if(upload!==id)void discardUnpublishedWorkArtwork(memberUserId,upload);
+   uploadedWorkFiles.current.clear();
+   workRequest.current=undefined;
    await activity.reload();
    finishWork();
-  }catch{setWorkError('Could not save this Work. Try again.');}
-  finally{workMutation.current=false;setWorkSaving(false);}
+  }catch(error){
+   const code=error&&typeof error==='object'&&'code'in error?error.code:undefined;
+   setWorkError(code==='PGRST202'?'Saving works is unavailable right now.':
+    code==='40001'?'This work changed. Reopen it before editing again.':'Could not save this Work. Try again.');
+  }
+  finally{workMutation.current=false;}
  };
  const removeSelectedWorks=async()=>{
   if(workMutation.current||!selected.length)return;
@@ -141,18 +190,19 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const render=(r:Route)=>{
  switch(r.page){
  case 'private':return <PrivatePage c={c} dark={dark} identity={identity} locale={locale} finance={finance} earnedAchievements={earnedAchievements} achievementGoal={achievements.progress?.target} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu} liveAccount={!!memberUserId} owner={memberUserId} account={account} retryAccount={retry} onPhotoPress={openPhoto}/>;
- case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={profilePosts} activity={memberUserId?{feedback:activityFeedback,translate:t}:undefined} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')}/>;
+ case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={profilePosts} activity={memberUserId?{feedback:activityFeedback,translate:t}:undefined} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} create={createWork}/>;
  case 'privacy':return memberUserId ? <ProfilePrivacyScreen onBack={back}/> : <PrivacyPage c={c} prefs={prefs} setPrefs={setPrefs} back={back} more={()=>go({id:'more-privacy',page:'utility',title:'More privacy settings'})}/>;
  case 'media':
-  if(memberUserId&&activity.backend==='server')return <ProfileWorkMedia c={c} back={back}
-   next={photo=>{setWorkDraft({id:newProfileWorkId(),media:photo});setWorkError('');go({id:'compose',page:'compose'});}}/>;
-  if(memberUserId&&activity.backend===null)return <View style={{flex:1,backgroundColor:c.bg}}>
-   <Header c={c} title={t('Create a work')} back={back}/>{activityFeedback}
-  </View>;
-  return <MediaPage back={back} selected={media} setSelected={setMedia} onNext={()=>{setWorkDraft(undefined);go({id:'compose',page:'compose'});}}/>;
- case 'compose':return <ComposePage c={c} selected={media} back={back} signature={account?.signatureInk}
-  draft={workDraft?{image:workDraft.media?.uri,saving:workSaving,error:workError,t}:undefined}
-  publish={workDraft?saveWork:publish}/>;
+  if(memberUserId)return <ProfileWorkMedia c={c} t={t} back={back} pick={pickWorkPhoto} error={workError}
+   canvas={()=>{workPicker.current++;composeWork({startWith:'canvas'});}}
+   write={()=>{workPicker.current++;composeWork({});}}/>;
+  return <MediaPage back={back} selected={media} setSelected={setMedia}
+   onNext={()=>go({id:'compose',page:'compose'})}/>;
+ case 'compose':
+  if(workDraft)return <WorkComposer key={workDraft.id} c={c} t={t} input={workDraft.input} back={back}
+   message={workError} editorBack={workEditorBack} signature={workDraft.original?.creator_signature??account?.signatureInk}
+   save={saveWork}/>;
+  return <ComposePage c={c} selected={media} back={back} signature={account?.signatureInk} publish={publish}/>;
  case 'edit':return <MemberProfileEditor c={c} account={account} back={back} menu={()=>setMenu('menu')}
   photo={openPhoto} retry={memberUserId?retry:undefined}
   edit={field=>go({id:'edit-'+field,page:'editField',field})}
@@ -171,15 +221,19 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
   const post=profilePosts.find(p=>p.id===r.post);
   const image=post&&profilePostImage(post);
   const selection=post?.activity;
+  const ownWork=post?.work?.own?activity.works.find(item=>item.id===post.work?.id):undefined;
   return <View style={{flex:1,backgroundColor:c.surface}}>
-   <Header title={selection?post?.byline:'Work'} c={c} back={back}/>
+   <Header title={selection?post?.byline:t('Work')} c={c} back={back}/>
    {post?<ScrollView>
     {image?<View style={{aspectRatio:1,overflow:'hidden'}}>
      <Image source={image} style={[StyleSheet.absoluteFill,{width:'100%',height:'100%'}]}/>
-     <CreatorSignature path={post.signature}/>
+     <CreatorSignature path={post.signature} color={post.signatureColor} opacity={workSignatureOpacity}/>
     </View>:null}
-    <Text style={{fontSize:16,color:c.ink,padding:14}}>{post.title}</Text>
-    {!image?<CreatorSignature path={post.signature} inline/>:null}
+    {post.title?<Text style={{fontSize:16,color:c.ink,padding:14}}>{post.title}</Text>:null}
+    {!image?<CreatorSignature path={post.signature} color={post.signatureChoice==='auto'?c.ink:post.signatureColor??c.ink} opacity={workSignatureOpacity} inline/>:null}
+    {ownWork?<View style={{paddingHorizontal:14,paddingTop:10,alignItems:'flex-start'}}>
+     <Pill c={c} label={t('Edit work')} onPress={()=>editWork(ownWork)}/>
+    </View>:null}
     {post.details?<Text style={{color:c.muted,paddingHorizontal:14}}>{post.details}</Text>:null}
     <View style={{flexDirection:'row',gap:10,padding:14}}>
      {selection?<Pill c={c} label={t(selection.kind==='liked'?'Unlike publication':'Remove from collection')} selected

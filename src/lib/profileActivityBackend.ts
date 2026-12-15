@@ -1,3 +1,4 @@
+import type { SignatureChoice } from '../shared/member/work-artwork';
 import { supabase } from './supabase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ProfileActivityBackend, ProfileWork, ServerProfileActivity, WorkSelection, WorkActivityKind } from './profileActivityStore';
@@ -79,21 +80,46 @@ export async function readPublishedWorks(person: string): Promise<ProfileWork[] 
   return signImages(data ?? []);
 }
 
+
+async function uploadWorkArtwork(path: string, bytes: ArrayBuffer, contentType: WorkMedia['contentType']) {
+  if (!bytes.byteLength || bytes.byteLength > workPhotoLimit) throw new Error('Choose a photo smaller than 6 MB.');
+  const { error } = await supabase.storage.from(mediaBucket).upload(path, bytes, { contentType, upsert: false });
+  // A dropped upload response may leave the file from this same request on the server.
+  const duplicate = error && (error.status === 409 || error.statusCode === '409' ||
+    ('code' in error && (error.code === 'ResourceAlreadyExists' || error.code === 'Duplicate')));
+  if (error && !duplicate) throw error;
+}
+
+export async function saveProfileWorkArtwork(input: {
+  owner: string; id: string; requestId: string; original?: ProfileWork;
+  caption: string; privateWork: boolean; signed: boolean; ink: string | null; choice: SignatureChoice; bytes?: ArrayBuffer;
+}) {
+  const { owner, id, requestId, original, caption, privateWork, signed, ink, choice, bytes } = input;
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+  if (authError || auth.user?.id !== owner) throw new Error('Sign in again to save this Work.');
+  const path = bytes ? owner + '/' + requestId + '.jpg' : original?.media_path ?? null;
+  if (bytes && path) await uploadWorkArtwork(path, bytes, 'image/jpeg');
+
+  const { data, error } = await supabase.rpc('wantiss_save_work_artwork', {
+    p_owner: owner, p_id: id, p_request: requestId, p_expected: original?.edit_version ?? null,
+    p_edit: !!original, p_caption: caption, p_media_path: path, p_private: privateWork,
+    p_sign: signed, p_signature_choice: choice, p_signature_color: ink,
+  });
+  if (error || !data?.id) throw error ?? new Error('Could not save this Work. Try again.');
+  if (original?.media_path && original.media_path !== path) void queueWorkPhotoCleanup(owner, [original.media_path]);
+}
+
+export function discardUnpublishedWorkArtwork(owner: string, requestId: string) {
+  return queueWorkPhotoCleanup(owner, [owner + '/' + requestId + '.jpg']);
+}
+
 export async function publishProfileWork(owner: string, id: string, caption: string, privateWork: boolean,
   sign: boolean, media?: WorkMedia, bytes?: ArrayBuffer) {
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError || auth.user?.id !== owner) throw new Error('Sign in again to save this Work.');
   const path = media ? owner + '/' + id + '.' + media.extension : null;
-  if (media && path) {
-    if (!bytes?.byteLength || bytes.byteLength > workPhotoLimit) throw new Error('Choose a photo smaller than 6 MB.');
-    const { error } = await supabase.storage.from(mediaBucket).upload(path, bytes, {
-      contentType: media.contentType, upsert: false,
-    });
-    // A retry after a dropped response may find its own existing upload.
-    const duplicate = error && (error.status === 409 || error.statusCode === '409' ||
-      ('code' in error && (error.code === 'ResourceAlreadyExists' || error.code === 'Duplicate')));
-    if (error && !duplicate) throw error;
-  }
+  if (media && path && bytes) await uploadWorkArtwork(path, bytes, media.contentType);
+  else if (media) throw new Error('Choose a photo smaller than 6 MB.');
   const { data, error } = await supabase.rpc('wantiss_publish_profile_work', {
     p_owner: owner, p_id: id, p_caption: caption, p_media_path: path, p_private: privateWork, p_sign: sign,
   });

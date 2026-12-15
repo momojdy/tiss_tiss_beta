@@ -5,7 +5,7 @@ import type { ProfileWork, WorkActivityKind } from '../../../lib/profileActivity
 import { useProfileActivity } from '../../../lib/useProfileActivity';
 import { useWantissLanguage } from '../../../lib/wantissLanguage';
 import { useMainAppearance } from '../../../shared/appearance/useAppearance';
-import { CreatorSignature } from '../../../shared/member/CreatorSignature';
+import { CreatorSignature, workSignatureOpacity } from '../../../shared/member/CreatorSignature';
 import { palette, Pill } from './profilePrimitives';
 
 const actions = [
@@ -50,10 +50,10 @@ export function ProfilePublishedWorks({ person, viewer, dark }: { person: string
     {works.map(work => <View key={work.id} style={[styles.work, { borderColor: c.line }]}>
       {work.image_url ? <View style={styles.photo}>
         <Image source={{ uri: work.image_url }} style={[StyleSheet.absoluteFill, styles.image]} />
-        <CreatorSignature path={work.creator_signature} />
+        <CreatorSignature path={work.creator_signature} color={work.creator_signature_color} opacity={workSignatureOpacity} />
       </View> : null}
-      <Text style={{ color: c.ink }}>{work.caption}</Text>
-      {!work.media_path ? <CreatorSignature path={work.creator_signature} inline /> : null}
+      {work.caption ? <Text style={{ color: c.ink }}>{work.caption}</Text> : null}
+      {!work.media_path ? <CreatorSignature path={work.creator_signature} color={work.creator_signature_choice === 'auto' ? c.ink : work.creator_signature_color ?? c.ink} opacity={workSignatureOpacity} inline /> : null}
       {work.private_work ? <Text style={{ color: c.muted }}>{t('Private work')}</Text> : null}
       {activity.backend === 'server' ? <View style={styles.actions}>
         {actions.map(({ kind, add, remove }) => {

@@ -8,7 +8,7 @@ export const FILTERS=['All','Videos','Photos','Live Photos'] as const;
 export type Filter=typeof FILTERS[number];
 export type Post={
  id:string;photo?:number;image?:ImageSourcePropType;title:string;byline?:string;details?:string;
- private:boolean;liked:boolean;saved:boolean;reacted:boolean;signature?:string;
+ private:boolean;liked:boolean;saved:boolean;reacted:boolean;signature?:string; signatureColor?:string; signatureChoice?:import('../../../shared/member/work-artwork').SignatureChoice;
  activity?:{kind:ProfileActivityKind;id:string};
  work?:{id:string;own:boolean};
 };

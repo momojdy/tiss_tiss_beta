@@ -1,6 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),manifest=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_PROTECTED_SURFACES.json'),'utf8'));
 const creatorWorkControls=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_CREATOR_WORK_CONTROLS.json'),'utf8'));
+const workEditor=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_WORK_EDITOR.json'),'utf8'));
 const blob=source=>{const b=Buffer.from(source);return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');};
 function reverseCorrection(file,source,section){
  const record=section?.files.find(x=>x.path===file&&x.patches);
@@ -25,6 +26,7 @@ function reverseEdits(file,source,record,label){
  return restored;
 }
 function restoreConsumerCopy(file,source){
+ source=reverseEdits(file,source,workEditor[file],'Approved Creator Center artwork editor');
  source=reverseEdits(file,source,creatorWorkControls[file],'Approved Creator Center Work controls');
  source=reverseEdits(file,source,manifest.serverProfileActivity?.[file],'Approved Supabase profile activity wiring');
  source=reverseEdits(file,source,manifest.memberProfileActivity?.[file],'Approved profile activity wiring');
