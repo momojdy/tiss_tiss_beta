@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { formatBirthdayInput, genderSymbol, initialGenderChoice, validBirthday, validSignature } = require('../src/shared/member/memberIdentity.ts');
+const { compactBioSpacing, formatBirthdayInput, genderSymbol, initialGenderChoice, validBirthday, validSignature } = require('../src/shared/member/memberIdentity.ts');
 
 test('gender labels match the selected or self-described identity', () => {
   assert.equal(genderSymbol('Male', 'male'), 'gender-male');
@@ -22,6 +22,13 @@ test('birthday adds separators while typing and supports pasting and deleting', 
   assert.equal(validBirthday('1996-02-29'), true);
   assert.equal(validBirthday('1997-02-29'), false);
   assert.equal(validBirthday('9999-01-01'), false);
+});
+
+test('self-introduction preserves text and limits blank gaps to one row', () => {
+  assert.equal(compactBioSpacing(undefined), '');
+  assert.equal(compactBioSpacing('First\nSecond\n\nThird'), 'First\nSecond\n\nThird');
+  assert.equal(compactBioSpacing('First\r\n  \r\n\u2028\t\u2029Second 😊'), 'First\n\nSecond 😊');
+  assert.equal(compactBioSpacing('First\n\n\n\n'), 'First\n\n');
 });
 
 test('signature renderer only accepts bounded move and line paths', () => {

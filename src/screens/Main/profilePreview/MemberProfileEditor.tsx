@@ -7,7 +7,7 @@ import type { Identity } from './profilePreviewModel';
 import type { MemberAccount, MemberFieldOptions } from './useMemberAccount';
 import { SignatureDrawing } from '../../../shared/member/CreatorSignature';
 import { GenderBadge } from '../../../shared/member/GenderBadge';
-import { formatBirthdayInput, initialGenderChoice, validBirthday, validSignature, type GenderChoice } from '../../../shared/member/memberIdentity';
+import { compactBioSpacing, formatBirthdayInput, initialGenderChoice, validBirthday, validSignature, type GenderChoice } from '../../../shared/member/memberIdentity';
 import { profileEmoticons } from '../../../shared/member/profileEmoticons';
 import { BirthdayWheel } from './BirthdayWheel';
 import { SignaturePad } from './SignaturePad';
@@ -79,7 +79,8 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
 }) {
   const { bottom, left, right } = useSafeAreaInsets();
   const { label, limit } = fields.find(option => option.key === field)!;
-  const initial = account.identity?.[field] ?? '';
+  const storedValue = account.identity?.[field] ?? '';
+  const initial = field === 'bio' ? compactBioSpacing(storedValue).trim() : storedValue;
   const [draft, setDraft] = useState(field === 'signature' ? account.signatureInk ?? '' : field === 'gender' && initialGenderChoice(initial, account.genderChoice) !== 'other' ? '' : initial);
   const [choice, setChoice] = useState(() => initialGenderChoice(initial, account.genderChoice));
   const [showGender, setShowGender] = useState(account.genderPublic);
@@ -96,16 +97,17 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
   const genderLabel = choice === 'male' ? 'Male' : choice === 'female' ? 'Female' : choice === 'other' ? draft.trim() : '';
 
   function change(value: string) {
-    const chars = field === 'bio' ? Array.from(value) : null;
-    if (chars && chars.length > limit && chars.length >= Array.from(draft).length) return;
-    setDraft(value);
+    const next = multiline ? compactBioSpacing(value) : value;
+    const count = multiline ? Array.from(next).length : 0;
+    if (count > limit && count >= Array.from(draft).length) return;
+    setDraft(next);
     setError(undefined);
   }
 
   function insertEmoji(emoji: string) {
     const { start, end } = selection.current;
     const before = draft.slice(0, start);
-    const next = before + emoji + draft.slice(end);
+    const next = compactBioSpacing(before + emoji + draft.slice(end));
     if (Array.from(next).length > limit) return;
     const caret = before.length + emoji.length;
     selection.current = { start: caret, end: caret };
@@ -235,7 +237,7 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
             {emojiOpen ? <View style={styles.emojiGrid}>
               {profileEmoticons.map(({ value, label }) => {
                 const { start, end } = selection.current;
-                const atLimit = Array.from(draft.slice(0, start) + value + draft.slice(end)).length > limit;
+                const atLimit = Array.from(compactBioSpacing(draft.slice(0, start) + value + draft.slice(end))).length > limit;
                 return <Pressable key={value} accessibilityRole="button" accessibilityLabel={label}
                   disabled={saving || atLimit} onPress={() => insertEmoji(value)}
                   style={[styles.emojiAction, { backgroundColor: c.surface, opacity: atLimit ? 0.45 : 1 }]}>

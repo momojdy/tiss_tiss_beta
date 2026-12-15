@@ -6,7 +6,7 @@ import { CreatorSignature } from '../../shared/member/CreatorSignature';
 import ProfilePrivacyScreen from './mainProfilePrivacyScreen';
 import { PublicBirthday } from '../../shared/member/PublicBirthday';
 import { GenderBadge } from '../../shared/member/GenderBadge';
-import type { GenderChoice } from '../../shared/member/memberIdentity';
+import { compactBioSpacing, type GenderChoice } from '../../shared/member/memberIdentity';
 import { CameraView, scanFromURLAsync, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
@@ -708,7 +708,7 @@ export default function MessagesScreen({onBack,onOpenShop,onOpenHelpPay,initialC
  {isOwnProfile&&onOpenProfileQr?<Pressable accessibilityRole="button" style={s.profileMessageLink} onPress={onOpenProfileQr}>
   <Text style={s.profileMessageLinkText}>My Wantiss QR</Text>
  </Pressable>:null}
- <View style={s.personSection}><Text style={s.personLabel}>About</Text><Text style={s.personValue}>{personPreview.bio||'No bio added yet'}</Text></View>
+ <View style={s.personSection}><Text style={s.personLabel}>About</Text><Text style={s.personValue}>{compactBioSpacing(personPreview.bio).trim()||'No bio added yet'}</Text></View>
  {!isOwnProfile?<View style={s.personSection}><Text style={s.personLabel}>Connection</Text>
   <Text style={s.personValue}>{personPreview.status==='accepted'?'Friends':personPreview.status==='pending'?'Request pending':'Not connected yet'}</Text>
  </View>:null}

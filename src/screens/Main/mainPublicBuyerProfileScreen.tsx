@@ -8,7 +8,7 @@ import { CreatorSignature } from '../../shared/member/CreatorSignature';
 import {ProfileWishesScreen} from './profilePreview/ProfileWishesScreen';
 import type {GiftDirection} from './profilePreview/profileWishes';
 import {useWantissLanguage} from '../../lib/wantissLanguage';
-import type { GenderChoice } from '../../shared/member/memberIdentity';
+import { compactBioSpacing, type GenderChoice } from '../../shared/member/memberIdentity';
 
 type Profile={owner_user_id?:string;display_name?:string|null;wantiss_number?:string|null;avatar_url?:string|null;bio?:string|null;gender?:string|null;gender_choice?:GenderChoice|null;birthday_month_day?:string|null;membership_tier?:string|null;membership_visibility?:'public'|'private';frenzies?:{rank?:number;lifetime_points?:number;total_games_played?:number;total_games_won?:number;current_win_streak?:number;best_win_streak?:number};frenzies_rank?:number};
 type Moment={id:string;media_url:string;display_url?:string;media_type:'image'|'video';caption:string;created_at:string;creator_signature?:string|null};
@@ -31,6 +31,7 @@ export default function PublicBuyerProfileScreen({profile,onBack,onOpenMoments,o
  const [moments,setMoments]=useState<Moment[]>([]);
  const [loading,setLoading]=useState(true);
  const [friendBusy,setFriendBusy]=useState(false);
+ const bio=compactBioSpacing(profile.bio).trim();
  const name=profile.display_name?.trim()||'Wantiss member';const stats=profile.frenzies??{};
  const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase()||'W';
  const isSelf=!!viewerId&&viewerId===profile.owner_user_id;
@@ -68,7 +69,7 @@ export default function PublicBuyerProfileScreen({profile,onBack,onOpenMoments,o
   <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
    <View style={s.hero}><View style={s.coverGlow}/><View style={s.avatarRing}>{profile.avatar_url?<Image source={{uri:profile.avatar_url}} style={s.avatarImage}/>:<View style={s.avatarFallback}><Text style={s.initials}>{initials}</Text></View>}</View>
     <View style={s.nameRow}><Text style={s.name}>{name}</Text><GenderBadge label={profile.gender} choice={profile.gender_choice}/></View><PublicBirthday monthDay={profile.birthday_month_day} color="#958797"/><Text style={s.wantissId}>{profile.wantiss_number?'WANTISS ID · '+profile.wantiss_number:'WANTISS MEMBER'}</Text>
-    {profile.bio?.trim()?<Text style={s.bio}>{profile.bio.trim()}</Text>:<Text style={s.bioHint}>A little hello goes a long way. Connect and get to know each other.</Text>}
+    {bio?<Text style={s.bio}>{bio}</Text>:<Text style={s.bioHint}>A little hello goes a long way. Connect and get to know each other.</Text>}
     {profile.membership_visibility==='public'&&profile.membership_tier?<View style={s.tierPill}><Ionicons name="ribbon" size={17} color="#8E5B19"/><Text style={s.tierText}>{profile.membership_tier} member</Text><Ionicons name="sparkles" size={13} color="#8E5B19"/></View>:profile.membership_visibility==='public'?<View style={s.privatePill}><Ionicons name="ribbon-outline" size={14} color="#7E7182"/><Text style={s.privateText}>Membership tier not set yet</Text></View>:<View style={s.privatePill}><Ionicons name="shield-checkmark-outline" size={14} color="#7E7182"/><Text style={s.privateText}>Membership kept private</Text></View>}
     {!isSelf?<Pressable onPress={addFriend} disabled={friendBusy||friendState==='friends'||friendState==='pending-sent'} style={[s.addButton,(friendBusy||friendState==='friends'||friendState==='pending-sent')&&s.addButtonMuted]}>{friendBusy?<ActivityIndicator color="#FFF"/>:<Ionicons name={friendState==='friends'?'checkmark-circle':friendState==='pending-sent'?'time-outline':friendState==='pending-received'?'person-add':'person-add-outline'} size={19} color="#FFF"/>}<Text style={s.addButtonText}>{friendState==='friends'?'You’re friends':friendState==='pending-sent'?'Request sent':friendState==='pending-received'?'Accept friend request':'Add friend'}</Text></Pressable>:null}
    </View>

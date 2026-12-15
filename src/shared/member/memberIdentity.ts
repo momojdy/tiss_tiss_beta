@@ -50,6 +50,12 @@ export function validBirthday(value: string) {
     && value <= new Date().toISOString().slice(0, 10);
 }
 
+// Two line breaks leave one blank row between paragraphs.
+export function compactBioSpacing(value?: string | null) {
+  return (value ?? '').replace(/\r\n?|[\u0085\u2028\u2029]/g, '\n')
+    .replace(/\n(?:[^\S\n]*\n)+/g, '\n\n');
+}
+
 export const SIGNATURE_LIMIT = 6000;
 export function validSignature(value: string) {
   return value.length <= SIGNATURE_LIMIT && /^(?:M\d{1,4} \d{1,3}(?: L\d{1,4} \d{1,3})+)(?: M\d{1,4} \d{1,3}(?: L\d{1,4} \d{1,3})+)*$/.test(value);
