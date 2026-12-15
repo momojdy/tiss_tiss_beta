@@ -72,8 +72,8 @@ function Comparison() {
     });
   };
   const createWork = () => {
+    setPickerError('');
     setOwnerPage({ id: 'media', page: 'media' });
-    pickPhoto();
   };
   const editSample = (post: Post) => {
     const source = profilePostImage(post);

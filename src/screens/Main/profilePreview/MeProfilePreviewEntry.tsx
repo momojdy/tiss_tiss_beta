@@ -126,8 +126,8 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
   });
  };
  const createWork=()=>{
+  setWorkError('');
   go({id:'media',page:'media'});
-  if(memberUserId)pickWorkPhoto();
  };
  const editWork=(original:ProfileWork)=>composeWork({
   editing:true,uri:original.image_url,hasPhoto:!!original.media_path,caption:original.caption,privateWork:original.private_work,
