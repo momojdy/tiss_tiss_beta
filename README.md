@@ -52,6 +52,12 @@ The mobile-width browser walkthrough verified both themes, all four Creator Cent
 - Amounts stay in the order or checkout currency. Periods use the store or listing time zone when available, known local zones for Haiti and the Dominican Republic on Konsoliss, and UTC as the fallback. Older card payments without a confirmed period appear in lifetime savings where eligible. A period breakdown flags uncertain dates. New Goodies card confirmations preserve their original capture timestamp.
 - The [consumer Supabase migration](supabase/migrations/20261215121431_wantiss_member_journey_finance.sql) is live. Live checks confirmed the capture trigger, authenticated RPC access and restricted access to capture records. TypeScript, lint, the Expo web export, focused tests, isolated database tests and light/dark mobile web fixtures passed. Native device verification is pending. Sample amounts and achievement counts remain in the design preview.
 
+## Wantiss Member · Achievements
+
+- The signed-in Journey card has the original six medallions and a progress counter toward **887 achievements**. Tap the row to open the private Achievements catalog.
+- Supabase stores published definitions and each member's earned progress. Unpublished definitions stay hidden, and a member can earn each achievement once. The empty catalog starts at zero. The six medallions are decorative. Badge definitions, award rules, and rewards await product approval.
+- The [Supabase migration](supabase/migrations/20261215132628_wantiss_member_achievements.sql) is live. A read-only check returned zero earned and an empty catalog, and confirmed that app users cannot publish or award achievements. Mobile web fixture checks verified the original row, empty catalog, earned and locked entries, and back navigation in both themes. Isolated Postgres checks covered the 887-slot limit, anonymous denial, member ownership, client write denial and duplicate awards. Native device verification is pending.
+
 ## Wantiss Member · Privacy & Permissions
 
 - The signed-in app opens one **Privacy & Permissions** screen from Settings, Social profile, Messages, Membership, QR, Moments and Gift Activity. Thin strips divide Account discovery, Profile details, Moments, Membership, Gifts and Messages. Members can manage gender and birthday visibility from the hub after saving those fields. Shared birthdays show the month and day.

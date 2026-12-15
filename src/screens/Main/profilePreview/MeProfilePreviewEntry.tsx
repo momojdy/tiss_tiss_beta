@@ -8,6 +8,8 @@ import {PreviewWishlistScreen} from '../home/discovery/PreviewWishlistScreen';
 import {PreviewBackProvider} from '../home/discovery/PreviewNavigationContext';
 import {BodyAvatarEditor,useProfilePreview} from './ProfilePreviewContext';
 import {PrivatePage,SocialPage} from './ProfilePages';
+import {MemberAchievementsScreen} from './MemberAchievementsScreen';
+import {achievementRoute,useMemberAchievements} from './useMemberAchievements';
 import {MemberJourneyFinanceScreen} from './MemberJourneyFinanceScreen';
 import {useMemberJourneyFinance} from './useMemberJourneyFinance';
 import {isJourneyFinanceMetric,memberDaysRoute,readMemberTenure} from './memberJourney';
@@ -74,6 +76,9 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const [deletingWorks,setDeletingWorks]=useState(false);
  const [deleteWorksError,setDeleteWorksError]=useState('');
  const current=stack[stack.length-1];
+ const viewingAchievements=current.id===achievementRoute;
+ const achievements=useMemberAchievements(memberUserId,viewingAchievements,current.page==='private'||viewingAchievements);
+ const earnedAchievements=memberUserId?achievements.progress?.earned:0;
  const {finance,retryFinance}=useMemberJourneyFinance(memberUserId,current.page==='private'||isJourneyFinanceMetric(current.id));
  const go=(route:Route)=>{
   if(route.page==='record'&&route.record==='wardrobe'){setSheet('wardrobe');return;}
@@ -135,7 +140,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
   </View>:null;
  const render=(r:Route)=>{
  switch(r.page){
- case 'private':return <PrivatePage c={c} dark={dark} identity={identity} locale={locale} finance={finance} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu} liveAccount={!!memberUserId} owner={memberUserId} account={account} retryAccount={retry} onPhotoPress={openPhoto}/>;
+ case 'private':return <PrivatePage c={c} dark={dark} identity={identity} locale={locale} finance={finance} earnedAchievements={earnedAchievements} achievementGoal={achievements.progress?.target} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu} liveAccount={!!memberUserId} owner={memberUserId} account={account} retryAccount={retry} onPhotoPress={openPhoto}/>;
  case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={profilePosts} activity={memberUserId?{feedback:activityFeedback,translate:t}:undefined} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')}/>;
  case 'privacy':return memberUserId ? <ProfilePrivacyScreen onBack={back}/> : <PrivacyPage c={c} prefs={prefs} setPrefs={setPrefs} back={back} more={()=>go({id:'more-privacy',page:'utility',title:'More privacy settings'})}/>;
  case 'media':
@@ -196,6 +201,8 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  case 'bodyAvatar':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="My avatar" c={c} back={back}/><ScrollView contentContainerStyle={{padding:14,paddingBottom:insets.bottom+20}}><BodyAvatarEditor c={c} initial={avatar} onSave={value=>{saveAvatar(value);back();}}/></ScrollView></View>;
  case 'creator':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="Creator center" c={c} back={back}/><Row c={c} label="Create a work" onPress={()=>go({id:'media',page:'media'})}/><Row c={c} label="My works" value={String(filterPosts(profilePosts,'Works').length)} onPress={()=>{setTab('Works');back();}}/><Empty c={c} text="Creator workspace"/></View>;
  default:
+ if(r.id===achievementRoute)return <MemberAchievementsScreen c={c} earned={earnedAchievements} target={achievements.progress?.target}
+  catalog={memberUserId?achievements.progress?.catalog:[]} unavailable={achievements.unavailable} back={back} retry={achievements.retry}/>;
  if(memberUserId&&isJourneyFinanceMetric(r.id))return <MemberJourneyFinanceScreen c={c} locale={locale}
   metric={r.id} finance={finance} back={back} retry={retryFinance}/>;
  if(memberUserId&&r.id===memberDaysRoute){

@@ -13,6 +13,7 @@ import {WishRecognitionIcons} from '../home/discovery/PreviewWishlistScreen';
 import type {MemberAccount} from './useMemberAccount';
 import {BodyFigure,useProfilePreview} from './ProfilePreviewContext';
 import {formatJourneyMoney,journeyCurrencyTotals,memberDaysRoute,readMemberTenure,type JourneyFinanceState} from './memberJourney';
+import {achievementRoute,achievementTarget} from './useMemberAchievements';
 import type {WishRecognitionCounts} from './wishRecognition';
 type Common={c:Palette;dark:boolean;identity:Identity;go:(r:Route)=>void;back:()=>void};
 /** Tiny translucent gift bubbles anchored to the avatar, with a slow opposing vertical drift. */
@@ -33,7 +34,7 @@ const journeyMetrics = [
 ] as const;
 const journeyMetricStyle = {flex:1,minWidth:0,alignItems:'center',gap:4} as const;
 
-/** Decorative, unearned achievement previews; no new achievement state or tier claims. */
+/** Six decorative medallions from the original Journey card. */
 const achievementPreviewGlyphs=['award','gift','heart','sparkle','book','users'];
 function JourneyMedallion({name,dark,c}:{name:string;dark:boolean;c:Palette}){
  return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{width:24,height:27,alignItems:'center',justifyContent:'center'}}>
@@ -44,7 +45,7 @@ function JourneyMedallion({name,dark,c}:{name:string;dark:boolean;c:Palette}){
   </Svg><Glyph name={name} color={dark?c.ink:'#716B78'} size={13}/>
  </View>;
 }
-export function PrivatePage({c,dark,identity,locale,finance,mask,setMask,values,go,back,reduce,active,liveAccount,account,retryAccount,onPhotoPress,owner}:Common&{onPhotoPress?:()=>void;liveAccount:boolean;owner?:string;account?:MemberAccount;retryAccount:()=>void;locale:string;finance:JourneyFinanceState;mask:boolean;setMask:(v:boolean)=>void;values:Partial<Record<RecordKey,string>>;reduce:boolean;active:boolean}){
+export function PrivatePage({c,dark,identity,locale,finance,earnedAchievements,achievementGoal=achievementTarget,mask,setMask,values,go,back,reduce,active,liveAccount,account,retryAccount,onPhotoPress,owner}:Common&{onPhotoPress?:()=>void;liveAccount:boolean;owner?:string;account?:MemberAccount;retryAccount:()=>void;locale:string;finance:JourneyFinanceState;earnedAchievements?:number;achievementGoal?:number;mask:boolean;setMask:(v:boolean)=>void;values:Partial<Record<RecordKey,string>>;reduce:boolean;active:boolean}){
  const insets=useSafeAreaInsets();const [collapsed,setCollapsed]=useState(false);const {avatar,recognition}=useProfilePreview();const glass={backgroundColor:dark?'rgba(45,37,51,0.62)':'rgba(255,255,255,0.48)',borderColor:dark?'rgba(255,255,255,0.09)':'rgba(255,255,255,0.76)',borderWidth:0.7};
  const open=(id:string,title:string)=>go({id,page:'utility',title});
  const [liveRecognition,setLiveRecognition]=useState<{owner:string;counts:WishRecognitionCounts|null}>();
@@ -99,10 +100,12 @@ export function PrivatePage({c,dark,identity,locale,finance,mask,setMask,values,
       </Pressable>;
     })}
    </View>
-   {liveAccount ? null : <Pressable testID="profile-achievements-preview" accessibilityRole="button" accessibilityLabel="Achievements, 0 of 75" onPress={()=>open('achievements','Achievements')} style={{flexDirection:'row',alignItems:'flex-end',gap:6}}>
-    <View style={{gap:3}}><Text style={{fontSize:12,color:c.ink,fontWeight:'500'}}>Achievements</Text><Text style={{fontSize:16,color:c.ink,fontWeight:'600',textAlign:'center'}}>0<Text style={{fontSize:12,color:c.muted,fontWeight:'400'}}> / 75</Text></Text></View>
+   <Pressable testID="profile-achievements-preview" accessibilityRole="button"
+    accessibilityLabel={'Achievements, '+(earnedAchievements===undefined?'progress unavailable':earnedAchievements+' of '+achievementGoal)}
+    onPress={()=>open(achievementRoute,'Achievements')} style={{flexDirection:'row',alignItems:'flex-end',gap:6}}>
+    <View style={{gap:3}}><Text style={{fontSize:12,color:c.ink,fontWeight:'500'}}>Achievements</Text><Text style={{fontSize:16,color:c.ink,fontWeight:'600',textAlign:'center'}}>{earnedAchievements ?? '—'}<Text style={{fontSize:12,color:c.muted,fontWeight:'400'}}> / {achievementGoal}</Text></Text></View>
     <View style={{flex:1,minWidth:0,flexDirection:'row',alignItems:'center',justifyContent:'space-evenly'}}>{achievementPreviewGlyphs.map(name=><JourneyMedallion key={name} name={name} c={c} dark={dark}/>)}</View><View style={{height:27,justifyContent:'center'}}><Glyph name="next" color={c.muted} size={12}/></View>
-   </Pressable>}
+   </Pressable>
   </View>
  </View>
  <View style={[s.panel,glass,{marginHorizontal:10,paddingVertical:0}]}><View style={[s.inline,{height:40}]}><Text style={[s.section,{color:c.ink,flex:1}]}>My records</Text><IconButton name={mask?'hide':'eye'} label={mask?'Show personal records':'Hide personal records'} onPress={()=>setMask(!mask)} c={c} size={18}/></View></View>
