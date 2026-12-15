@@ -5,7 +5,7 @@ import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
 import {palette} from './profilePrimitives';
 import {WishReviewCards} from './WishReviewCards';
-import {WishDiscoveryCard,WishDiscoveryMasonry,WishProductPhoto,WishVisibilityButton} from './WishCards';
+import {formatWishPrice,WishDiscoveryCard,WishDiscoveryMasonry,WishPriceBreakdown,WishProductPhoto,WishVisibilityButton} from './WishCards';
 
 type Product={product_id:string;store_id:string;name:string;photo_url:string|null;price:number};
 type Wish=Product & {id:string;shared:boolean;address_id:string|null};
@@ -39,7 +39,7 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
  const [selectedWish,setSelectedWish]=useState<string>();
  const [revision,setRevision]=useState(0);
  const action=useRef(false);
- const money=(value:number)=>new Intl.NumberFormat(locale,{style:'currency',currency:'USD'}).format(value);
+ const money=(value:number)=>formatWishPrice(value,locale);
  const refresh=()=>{
   setLoading(true);
   setRevision(value=>value+1);
@@ -154,8 +154,8 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
  </>;
  const quotePanel=quote?<View style={s.section} testID="goodies-wish-quote">
     <Text style={s.heading}>{quote.wish.name}</Text>
-    {([['Subtotal',quote.amounts.subtotal],['Delivery fee',quote.amounts.delivery_fee],['Service fee',quote.amounts.service_fee],['Total',quote.amounts.total]] as const).map(([label,amount])=>
-     <View key={label} style={s.line}><Text style={s.copy}>{t(label)}</Text><Text style={s.copy}>{money(amount)}</Text></View>)}
+    <WishPriceBreakdown c={c} subtotal={quote.amounts.subtotal} deliveryFee={quote.amounts.delivery_fee}
+     serviceFee={quote.amounts.service_fee} total={quote.amounts.total}/>
     <Pressable accessibilityRole="button" disabled={busy} onPress={()=>void buy()} style={[s.action,busy&&s.disabled]}><Text style={s.actionLabel}>{t('Buy with Wantiss Wallet')}</Text></Pressable>
     <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{setQuote(undefined);setError('');}} style={s.action}><Text style={s.actionLabel}>{t('Cancel')}</Text></Pressable>
    </View>:null;
@@ -164,7 +164,7 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
   {loading?<ActivityIndicator color={colors.accent}/>:<>
    {!discover ? quotePanel : discovered.length>0 ? <WishDiscoveryMasonry items={discovered} getKey={wish=>wish.id} renderCard={(wish,aspectRatio)=><>
     <WishDiscoveryCard c={c} source={wish.photo_url?{uri:wish.photo_url}:undefined} aspectRatio={aspectRatio}
-     title={wish.name} detail={wish.owner_name+' · '+money(wish.price)}
+     title={wish.name} detail={wish.owner_name} price={wish.price}
      action={t('Grant wish')} actionLabel={`${t('Grant wish')} ${wish.name}`} disabled={busy||!!quote} onPress={()=>void getPrice(wish)} />
     {selectedWish===wish.id ? <>{feedback}{quotePanel}</> : null}
    </>}/> : null}

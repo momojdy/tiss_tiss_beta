@@ -48,15 +48,42 @@ export function WishDiscoveryMasonry<Item>({ items, getKey, renderCard }: {
   </View>;
 }
 
-export function WishDiscoveryCard({ c, source, aspectRatio, title, detail, action, actionLabel, disabled, onPress }: {
-  c: Palette; source?: ImageSourcePropType; aspectRatio: number; title: string; detail: string;
+export function formatWishPrice(value: number, locale: string) {
+  return new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(value);
+}
+
+export function WishPriceBreakdown({ c, subtotal, deliveryFee, serviceFee, total }: {
+  c: Palette; subtotal: number; deliveryFee: number; serviceFee: number; total: number;
+}) {
+  const { locale, t } = useWantissLanguage();
+  return <View style={styles.priceBreakdown} testID="wish-price-breakdown">
+    {([
+      ['Gift price', subtotal],
+      ['Delivery fee', deliveryFee],
+      ['Service fee', serviceFee],
+      ['Total', total],
+    ] as const).map(([label, amount]) => <View key={label} style={[
+      styles.priceRow, label === 'Total' && [styles.totalRow, { borderColor: c.line }],
+    ]}>
+      <Text style={[styles.priceName, { color: c.ink }, label === 'Total' && styles.totalText]}>{t(label)}</Text>
+      <Text style={[{ color: c.ink }, label === 'Total' && styles.totalText]}>{formatWishPrice(amount, locale)}</Text>
+    </View>)}
+  </View>;
+}
+
+export function WishDiscoveryCard({ c, source, aspectRatio, title, detail, price, action, actionLabel, disabled, onPress }: {
+  c: Palette; source?: ImageSourcePropType; aspectRatio: number; title: string; detail: string; price: number;
   action: string; actionLabel?: string; disabled?: boolean; onPress: () => void;
 }) {
+  const { locale, t } = useWantissLanguage();
+  const amount = formatWishPrice(price, locale);
   return <View testID="wish-discovery-card" style={[styles.discoveryCard, { backgroundColor: c.surface, borderColor: c.line }]}>
     <WishProductPhoto c={c} source={source} aspectRatio={aspectRatio} />
     <View style={styles.cardDetails}>
       <Text numberOfLines={2} style={{ color: c.ink, fontSize: 14, fontWeight: '500' }}>{title}</Text>
       <Text style={{ color: c.muted, fontSize: 12 }}>{detail}</Text>
+      <Text testID="wish-card-price" accessibilityLabel={t('Gift price') + ' ' + amount}
+        style={[styles.cardPrice, { color: c.ink }]}>{amount}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel={actionLabel} disabled={disabled} onPress={onPress}
         style={[styles.button, styles.discoveryAction, { backgroundColor: c.raised }, disabled && styles.disabled]}>
         <Text style={[styles.buttonLabel, { color: c.accent }]}>{action}</Text>
@@ -82,5 +109,11 @@ const styles = StyleSheet.create({
   column: { flex: 1, minWidth: 0, gap: 10 },
   discoveryCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 10, overflow: 'hidden' },
   cardDetails: { gap: 6, padding: 10 },
+  cardPrice: { fontSize: 17, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  priceBreakdown: { gap: 7 },
+  priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
+  priceName: { flexShrink: 1 },
+  totalRow: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 7 },
+  totalText: { fontWeight: '700' },
   discoveryAction: { alignSelf: 'flex-start' },
 });

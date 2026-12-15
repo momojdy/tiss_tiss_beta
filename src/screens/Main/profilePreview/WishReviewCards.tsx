@@ -2,14 +2,13 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useWantissLanguage } from '../../../lib/wantissLanguage';
 import { photos, Pill, type Palette } from './profilePrimitives';
-
-import { WishDiscoveryCard, WishDiscoveryMasonry, WishProductPhoto, WishVisibilityButton } from './WishCards';
+import { formatWishPrice, WishDiscoveryCard, WishDiscoveryMasonry, WishPriceBreakdown, WishProductPhoto, WishVisibilityButton } from './WishCards';
 
 const discoverySamples = [
-  { title: 'Desk lamp', owner: 'Sample member A', photo: photos[5] },
-  { title: 'Indoor plant', owner: 'Sample member B', photo: photos[2] },
-  { title: 'Camera', owner: 'Sample member C', photo: photos[3] },
-  { title: 'Book', owner: 'Sample member D', photo: photos[7] },
+  { title: 'Desk lamp', owner: 'Sample member A', photo: photos[5], price: 28, deliveryFee: 6, serviceFee: 1 },
+  { title: 'Indoor plant', owner: 'Sample member B', photo: photos[2], price: 16, deliveryFee: 5, serviceFee: 1 },
+  { title: 'Camera', owner: 'Sample member C', photo: photos[3], price: 64, deliveryFee: 8, serviceFee: 2 },
+  { title: 'Book', owner: 'Sample member D', photo: photos[7], price: 12, deliveryFee: 4, serviceFee: 1 },
 ] as const;
 
 export function WishReviewCards({ c, kind }: { c: Palette; kind: 'granted' | 'discovery' }) {
@@ -20,10 +19,12 @@ export function WishReviewCards({ c, kind }: { c: Palette; kind: 'granted' | 'di
   if (kind === 'discovery') return <View style={styles.list} testID="sample-discover-wishes">
     <WishDiscoveryMasonry items={discoverySamples} getKey={item => item.title} renderCard={(item, aspectRatio) => <>
       <WishDiscoveryCard c={c} source={item.photo} aspectRatio={aspectRatio} title={t(item.title)}
-        detail={t(item.owner) + ' · ' + t('Sample')} action={t('Preview gift')}
+        detail={t(item.owner) + ' · ' + t('Sample')} price={item.price} action={t('Preview gift')}
         actionLabel={t('Preview gift') + ' ' + t(item.title)} onPress={() => setPreview(item.title)} />
       {preview === item.title ? <View style={styles.list} accessibilityLiveRegion="polite">
         <Text style={{ color: c.ink }}>{t('Sample gift preview')}</Text>
+        <WishPriceBreakdown c={c} subtotal={item.price} deliveryFee={item.deliveryFee}
+          serviceFee={item.serviceFee} total={item.price + item.deliveryFee + item.serviceFee} />
         <Pill c={c} label={t('Close preview')} onPress={() => setPreview(undefined)} />
       </View> : null}
     </>} />
@@ -46,16 +47,16 @@ export function WishlistReviewCards({ c }: { c: Palette }) {
   return <View style={styles.list} testID="sample-wishlist-wishes">
     <Text style={[styles.sampleHeading, { color: c.ink }]}>{t('Sample wishes')}</Text>
     <View style={styles.grid}>
-      <WishlistReviewCard c={c} title={t('Desk lamp')} photo={photos[5]} initiallyAdded />
-      <WishlistReviewCard c={c} title={t('Indoor plant')} photo={photos[2]} />
+      {discoverySamples.slice(0, 2).map((item, index) => <WishlistReviewCard key={item.title}
+        c={c} title={t(item.title)} photo={item.photo} price={item.price} initiallyAdded={index === 0} />)}
     </View>
   </View>;
 }
 
-function WishlistReviewCard({ c, title, photo, initiallyAdded = false }: {
-  c: Palette; title: string; photo: (typeof photos)[number]; initiallyAdded?: boolean;
+function WishlistReviewCard({ c, title, photo, price, initiallyAdded = false }: {
+  c: Palette; title: string; photo: (typeof photos)[number]; price: number; initiallyAdded?: boolean;
 }) {
-  const { t } = useWantissLanguage();
+  const { locale, t } = useWantissLanguage();
   const [added, setAdded] = useState(initiallyAdded);
   const [shared, setShared] = useState(false);
   return <View style={[styles.product, { backgroundColor: c.surface, borderColor: c.line }]}>
@@ -64,6 +65,7 @@ function WishlistReviewCard({ c, title, photo, initiallyAdded = false }: {
     </WishProductPhoto>
     <View style={styles.productDetails}>
       <Text style={{ color: c.ink }}>{title}</Text>
+      <Text style={{ color: c.ink, fontWeight: '600' }}>{formatWishPrice(price, locale)}</Text>
       {added ? <Text accessibilityLiveRegion="polite" style={{ color: c.muted, fontSize: 12 }}>{t(shared ? 'Shown' : 'Hidden')}</Text> :
         <Pressable accessibilityRole="button" accessibilityLabel={`${t('Add to wishlist')}: ${title}`}
           onPress={() => setAdded(true)} style={[styles.button, { backgroundColor: c.raised }]}>
