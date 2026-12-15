@@ -311,7 +311,7 @@ function MomentsStrip({ c, moments, onOpen }: { c: Palette; moments: readonly Mo
 function MomentFeed({ c, moments }: { c: Palette; moments: readonly Moment[] }) {
   return <View style={styles.feed}>
     {moments.map(moment => <View key={moment.id} style={styles.moment}>
-      <DetailPhoto photo={moment.photo} />
+      <DetailPhoto image={photos[moment.photo]} />
       <Text style={[styles.label, { color: c.ink }]}>{moment.caption}</Text>
       <Text style={[styles.detail, { color: c.muted }]}>{moment.day}{moment.private ? ' · Only you' : ''}</Text>
     </View>)}

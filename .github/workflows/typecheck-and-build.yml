@@ -15,12 +15,18 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - name: Lint app and Creator Works editor
+        run: |
+          npm run lint
+          npx eslint src/screens/Main/profilePreview/WorkComposer.tsx src/screens/Main/profilePreview/WorkArtworkEditor.tsx src/screens/Main/profilePreview/work-image.ts src/shared/member/work-artwork.js
       - name: Main homepage extraction and host regression tests
         run: node --test tests/main-home-refactor.test.cjs tests/home-market-selector.test.cjs tests/home-market-catalogue.test.cjs tests/home-market-selection.test.cjs tests/home-market-device-country.test.cjs tests/home-market-login.test.cjs tests/home-market-content-sync.test.cjs tests/home-market-preference.test.cjs tests/auth-routing.test.cjs tests/goodies-host-menu.test.cjs tests/goodies-entry-intent.test.cjs tests/home-goodies-shortcut.test.cjs tests/home-goodies-shortcut-hook.test.cjs tests/home-feature-shortcuts.test.cjs tests/home-carousel-contract.test.cjs tests/home-carousel-stage.test.cjs tests/feature-entry-registry.test.cjs tests/home-feature-entry-hook.test.cjs tests/original-feature-home.test.cjs tests/goodies-bootstrap.test.cjs tests/home-goodies-discovery-hook.test.cjs tests/stayz-vendor-discovery-status.test.cjs tests/stayz-buyer-discovery.test.cjs
       - name: Konsoliss homepage and data integrity tests
         run: npm run test:konsoliss
       - name: TypeScript check
+        id: typecheck
         if: ${{ !cancelled() }}
         run: npx tsc --noEmit
       - name: Expo web export
+        if: ${{ !cancelled() && steps.typecheck.outcome == 'success' }}
         run: npx expo export --platform web --output-dir /tmp/wantiss-web-export

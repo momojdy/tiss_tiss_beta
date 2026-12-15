@@ -39,7 +39,7 @@ The mobile-width browser walkthrough verified both themes, all four Creator Cent
 - The Creator Center plus button opens the device photo picker. Canceling the picker leaves options to choose a photo, start a blank canvas, or write a text Work. Owners can open **Edit work** from a saved Work to crop its image, add sketches, change its caption or privacy, and replace its artwork.
 - Photo and sketch captions are optional. The Work signature uses a single ink color at 85% opacity. **Automatic** samples the lower-right of the artwork, with **Dark**, **White**, and **Pink** available for manual selection.
 - The versioned Work editor migration is `20261215135500_wantiss_work_editor.sql`. It uses the existing private Works bucket, keeps the Work ID and reactions when the artwork changes, and discards detached artwork after saving. The preview uses the same editor with sample Works. Production requires an approved migration rollout and app update.
-- Crop, drawing and ink selection are covered by the isolated artwork raster checks. The Cloud workspace failed to start, so signed-in device and Supabase staging tests are pending.
+- The artwork raster and isolated Postgres suites cover cropping, drawing, ink selection, blank captions, and protected media after editing. The app workflow also runs lint and TypeScript checks. Signed-in device testing against staging is pending.
 
 ## Profile activity and creator signature
 
