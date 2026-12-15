@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, AppState, Image, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,6 +28,7 @@ export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direc
   const { bottom } = useSafeAreaInsets();
   const { t } = useWantissLanguage();
 
+  const [filter, setFilter] = useState<ActivityDirection>(direction === 'received' ? 'Received' : 'Granted');
   const [settings, setSettings] = useState(false);
   const [addressBook, setAddressBook] = useState(false);
   const [addressSaveNotice, setAddressSaveNotice] = useState('');
@@ -35,8 +36,11 @@ export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direc
   const [deliveryFailed, setDeliveryFailed] = useState(false);
   const [deliveryRevision, setDeliveryRevision] = useState(0);
 
+  const ownerActivity = pane === 'activity' && owner;
+  const ownWishlist = owner && person === viewerId && (!ownerActivity || filter === 'Wanted');
+
   useEffect(() => {
-    if (!owner || person !== viewerId || pane !== 'wishlist' || addressBook) return;
+    if (!ownWishlist || addressBook) return;
     let active = true;
     setDeliveryFailed(false);
     void readWishlistDelivery(person).then(result => {
@@ -45,9 +49,9 @@ export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direc
       if (active) setDeliveryFailed(true);
     });
     return () => { active = false; };
-  }, [owner, person, viewerId, pane, addressBook, deliveryRevision]);
+  }, [ownWishlist, person, addressBook, deliveryRevision]);
 
-  if (owner && person === viewerId && pane === 'wishlist' && addressBook) {
+  if (ownWishlist && addressBook) {
     const close = () => setAddressBook(false);
     return <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Pressable accessibilityRole="button" onPress={close} style={{ padding: 16, minHeight: 44 }}>
@@ -60,29 +64,39 @@ export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direc
     </View>;
   }
 
+  const wishlistContent = <>
+    <View style={styles.row}>
+      <Text style={[styles.title, styles.fill, { color: c.ink }]}>{owner ? t('My wishlist') : t('{name}’s wishlist').replace('{name}', () => name)}</Text>
+      {owner && person === viewerId ? <Pressable accessibilityRole="button"
+        accessibilityLabel={settings ? 'Close Wishlist settings' : 'Wishlist settings'} aria-expanded={settings}
+        onPress={() => setSettings(value => !value)} style={styles.settingsButton} testID="wishlist-settings">
+        <MaterialCommunityIcons name="tune-variant" size={22} color={c.accent} />
+      </Pressable> : null}
+    </View>
+    {settings && ownWishlist && addressSaveNotice ? <Text accessibilityLiveRegion="polite" style={{ color: c.ink }}>{addressSaveNotice}</Text> : null}
+    {settings && ownWishlist ? <WishlistAddressSettings owner={person} c={c} delivery={delivery} failed={deliveryFailed}
+      retry={() => setDeliveryRevision(value => value + 1)} onAdd={() => { setAddressSaveNotice(''); setAddressBook(true); }}
+      onChange={selectedId => { setAddressSaveNotice(''); setDelivery(current => current ? { ...current, selectedId } : current); }} /> : null}
+    {owner ? <WishlistReviewCards key={'samples:' + person} c={c} /> : null}
+    {owner ? <Text style={{ color: c.muted }}>{t('Show eligible Goodies wishes so others can grant them. Choose which saved products to share on your wishlist.')}</Text> : null}
+    <WishlistItems key={person} person={person} owner={owner} c={c} />
+    {viewerId ? <>
+      <Text style={[styles.title, { color: c.ink }]}>{t('Goodies wishes')}</Text>
+      <GoodiesWishlist key={person + ':' + viewerId} personId={person} viewerId={viewerId} addressId={owner ? delivery?.selectedId : undefined} />
+    </> : null}
+  </>;
+
+  function changeFilter(next: ActivityDirection) {
+    setFilter(next);
+    if (next === 'Received' || next === 'Granted') onDirection(next === 'Received' ? 'received' : 'granted');
+  }
+
   return <ScrollView keyboardShouldPersistTaps="handled" testID="profile-wishes-page" style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={[styles.content, { paddingBottom: bottom + 20 }]}>
-    {pane === 'activity' && owner ? (
-      <OwnerGiftActivity key={person + ':' + viewerId} person={person} viewerId={viewerId} direction={direction} onDirection={onDirection} onWishlist={onWishlist} c={c} />
+    {ownerActivity ? (
+      <OwnerGiftActivity key={person + ':' + viewerId} person={person} viewerId={viewerId} filter={filter}
+        onFilterChange={changeFilter} onWishlist={onWishlist} wishlistContent={wishlistContent} c={c} />
     ) : <>
-      <View style={styles.row}>
-        <Text style={[styles.title, styles.fill, { color: c.ink }]}>{owner ? t('My wishlist') : t('{name}’s wishlist').replace('{name}', () => name)}</Text>
-        {owner && person === viewerId ? <Pressable accessibilityRole="button"
-          accessibilityLabel={settings ? 'Close Wishlist settings' : 'Wishlist settings'} aria-expanded={settings}
-          onPress={() => setSettings(value => !value)} style={styles.settingsButton} testID="wishlist-settings">
-          <MaterialCommunityIcons name="tune-variant" size={22} color={c.accent} />
-        </Pressable> : null}
-      </View>
-      {settings && owner && person === viewerId && addressSaveNotice ? <Text accessibilityLiveRegion="polite" style={{ color: c.ink }}>{addressSaveNotice}</Text> : null}
-      {settings && owner && person === viewerId ? <WishlistAddressSettings owner={person} c={c} delivery={delivery} failed={deliveryFailed}
-        retry={() => setDeliveryRevision(value => value + 1)} onAdd={() => { setAddressSaveNotice(''); setAddressBook(true); }}
-        onChange={selectedId => { setAddressSaveNotice(''); setDelivery(current => current ? { ...current, selectedId } : current); }} /> : null}
-      {owner ? <WishlistReviewCards key={'samples:' + person} c={c} /> : null}
-      {owner ? <Text style={{ color: c.muted }}>Choose which saved products to show on your wishlist.</Text> : null}
-      <WishlistItems key={person} person={person} owner={owner} c={c} />
-      {viewerId ? <>
-        <Text style={[styles.title, { color: c.ink }]}>{t('Goodies wishes')}</Text>
-        <GoodiesWishlist key={person + ':' + viewerId} personId={person} viewerId={viewerId} addressId={owner ? delivery?.selectedId : undefined} />
-      </> : null}
+      {wishlistContent}
       {!owner ? <>
         <Text style={[styles.title, { color: c.ink }]}>{t('Shared gifts')}</Text>
         <ActivityChoices options={['received', 'granted']} current={direction} onChange={onDirection} c={c}
@@ -93,8 +107,8 @@ export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direc
   </ScrollView>;
 }
 
-type ActivityDirection = 'All' | 'Received' | 'Granted';
-const activityDirections: readonly ActivityDirection[] = ['All', 'Received', 'Granted'];
+type ActivityDirection = 'All' | 'Received' | 'Granted' | 'Wanted';
+const activityDirections: readonly ActivityDirection[] = ['All', 'Received', 'Granted', 'Wanted'];
 const activityStatuses: readonly GiftStatusFilter[] = ['All statuses', 'In progress', 'Delivered', 'Closed'];
 
 function ActivityChoices<Value extends string>({ options, current, onChange, c, label }: {
@@ -108,12 +122,11 @@ function ActivityChoices<Value extends string>({ options, current, onChange, c, 
   </View>;
 }
 
-function OwnerGiftActivity({ person, viewerId, direction, onDirection, onWishlist, c }: {
-  person: string; viewerId: string; direction: GiftDirection; onDirection: (direction: GiftDirection) => void;
-  onWishlist?: () => void; c: Palette;
+function OwnerGiftActivity({ person, viewerId, filter, onFilterChange, onWishlist, wishlistContent, c }: {
+  person: string; viewerId: string; filter: ActivityDirection; onFilterChange: (filter: ActivityDirection) => void;
+  onWishlist?: () => void; wishlistContent: ReactNode; c: Palette;
 }) {
   const { t } = useWantissLanguage();
-  const [filter, setFilter] = useState<ActivityDirection>(direction === 'received' ? 'Received' : 'Granted');
   const [status, setStatus] = useState<GiftStatusFilter>('All statuses');
   const [settings, setSettings] = useState(false);
   const [recognition, setRecognition] = useState<WishRecognitionCounts | null>(null);
@@ -127,8 +140,8 @@ function OwnerGiftActivity({ person, viewerId, direction, onDirection, onWishlis
   }, [person]);
 
   function changeDirection(next: ActivityDirection) {
-    setFilter(next);
-    if (next !== 'All') onDirection(next === 'Received' ? 'received' : 'granted');
+    if (next === 'Wanted') setSettings(false);
+    onFilterChange(next);
   }
 
   const visibleDirections: readonly GiftDirection[] = filter === 'All' ? ['received', 'granted'] : [filter === 'Received' ? 'received' : 'granted'];
@@ -139,18 +152,17 @@ function OwnerGiftActivity({ person, viewerId, direction, onDirection, onWishlis
       {recognition ? <WishRecognitionIcons received={recognition.received ?? 0} granted={recognition.granted ?? 0}
         showReceived={recognition.received != null} showGranted={recognition.granted != null}
         onExplain={kind => { setSettings(false); changeDirection(kind === 'granted' ? 'Granted' : 'Received'); }} /> : null}
-      <Pressable accessibilityRole="button" accessibilityLabel={settings ? 'Close Gift Activity settings' : 'Gift Activity settings'}
+      {filter !== 'Wanted' ? <Pressable accessibilityRole="button" accessibilityLabel={settings ? 'Close Gift Activity settings' : 'Gift Activity settings'}
         aria-expanded={settings} onPress={() => setSettings(value => !value)} style={styles.settingsButton} testID="gift-activity-settings">
         <MaterialCommunityIcons name="tune-variant" size={22} color={c.accent} />
-      </Pressable>
+      </Pressable> : null}
     </View>
-    {settings ? <>
+    <ActivityChoices options={activityDirections} current={filter} onChange={changeDirection} c={c} label={t} />
+    {filter === 'Wanted' ? wishlistContent : settings ? <>
       <GiftAudience person={person} c={c} />
-      <ActivityChoices options={activityDirections} current={filter} onChange={changeDirection} c={c} label={t} />
       {visibleDirections.map(kind => <GiftItems key={person + ':settings:' + kind} person={person} direction={kind} owner manage c={c} />)}
       {onWishlist ? <Pill c={c} label={t('My wishlist')} onPress={onWishlist} /> : null}
     </> : <>
-      <ActivityChoices options={activityDirections} current={filter} onChange={changeDirection} c={c} label={t} />
       <ActivityChoices options={activityStatuses} current={status} onChange={setStatus} c={c} label={t} />
       {viewerId ? <GoodiesWishlist key={activityRevision} personId={person} viewerId={viewerId} direction={filter} statusFilter={status}
         onDeliveredGifts={setDeliveredGoodies} /> : null}

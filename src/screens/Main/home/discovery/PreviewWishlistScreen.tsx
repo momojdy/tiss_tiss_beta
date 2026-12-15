@@ -68,8 +68,8 @@ export function PreviewWishlistScreen({model,active,initialPane='lists',initialD
  const {wishSession:session,wishContext:context,updateWishes:update}=model;
  const insets=useSafeAreaInsets();
  const [stack,setStack]=useState<Pane[]>([initialPane]);
- const [direction,setDirection]=useState<GiftDirection>(initialDirection);const [statusFilter,setStatusFilter]=useState<GiftStatusFilter>('All statuses');
- const discovered=discoverWishes(session,context,WISH_ME,Date.now());const history=filterGiftHistory(session,WISH_ME,direction,statusFilter);
+ const [direction,setDirection]=useState<GiftDirection|'Wanted'>(initialDirection);const [statusFilter,setStatusFilter]=useState<GiftStatusFilter>('All statuses');
+ const discovered=discoverWishes(session,context,WISH_ME,Date.now());const history=direction==='Wanted'?[]:filterGiftHistory(session,WISH_ME,direction,statusFilter);
  const pane=stack.at(-1)??'lists';
  const [person,setPerson]=useState<WishPerson>(WISH_ME);
  const [actor,setActor]=useState<WishPerson>(WISH_ME);
@@ -212,7 +212,12 @@ export function PreviewWishlistScreen({model,active,initialPane='lists',initialD
    </>:<Text style={s.note}>Reservation unavailable. Return to the wishlist and try again.</Text>:null}
    {pane==='history'?<>
     <View style={s.row}><Text style={s.sectionTitle}>My recognition</Text><WishRecognitionIcons {...wishRecognition(session,WISH_ME)} onExplain={kind=>setDirection(kind==='received'?'Received':'Granted')}/></View>
-    <View style={s.choices}>{(['All','Received','Granted'] as const).map(value=><Choice key={value} label={value} selected={direction===value} onPress={()=>setDirection(value)}/>)}</View><View style={s.choices}>{(['All statuses','In progress','Delivered','Closed'] as const).map(value=><Choice key={value} label={value} selected={statusFilter===value} onPress={()=>setStatusFilter(value)}/>)}</View>
+    <View style={s.choices}>{(['All','Received','Granted','Wanted'] as const).map(value=><Choice key={value} label={value} selected={direction===value} onPress={()=>setDirection(value)}/>)}</View>
+    {direction==='Wanted'?<>
+     <View style={s.row}><Text style={s.sectionTitle}>My wishlists</Text><Pressable accessibilityRole="button" accessibilityLabel="Create wishlist" onPress={()=>edit()}><Feather name="plus" size={23} color={colors.accent}/></Pressable></View>
+     {viewLists(WISH_ME,WISH_ME).map(item=>collectionRow(item,WISH_ME))}
+    </>:<>
+    <View style={s.choices}>{(['All statuses','In progress','Delivered','Closed'] as const).map(value=><Choice key={value} label={value} selected={statusFilter===value} onPress={()=>setStatusFilter(value)}/>)}</View>
     {!history.length?<Text style={s.note}>No gifts match these filters.</Text>:null}
     {history.map(gift=><View key={gift.id} style={s.item}><ProductSummary id={gift.productId} selection={Object.values(gift.selection.options).join(' · ')}/><Text style={s.note}>{gift.owner===WISH_ME?'Received from '+(gift.anonymous?'Anonymous':wishPersonName(gift.giver)):'Gift to '+wishPersonName(gift.owner)}</Text><Text style={s.status}>{STATUS[gift.status]}</Text>{!!gift.message?<Text style={s.copy}>{gift.message}</Text>:null}
      {gift.status==='reserved'?<Button label="Cancel reservation" onPress={()=>update({type:'cancel',giftId:gift.id,actor:gift.giver})}/>:null}
@@ -223,6 +228,7 @@ export function PreviewWishlistScreen({model,active,initialPane='lists',initialD
     <Text style={s.note}>{session.privacy.publicDiscovery?'A small selection from friends and opted-in members.':'A small selection from friends only. Enable public wish discovery in privacy settings to see more.'}</Text>
     {!discovered.length?<Text style={s.note}>No eligible wishes to grant right now.</Text>:null}
     {discovered.length?<WishDiscoveryMasonry wishes={discovered} onOpen={item=>openList(item,WISH_ME)}/>:null}
+    </>}
    </>:null}
   </ScrollView>
  </View>;

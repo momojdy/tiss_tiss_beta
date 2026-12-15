@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useWantissLanguage } from '../../../lib/wantissLanguage';
 import { photos, Pill, type Palette } from './profilePrimitives';
 import { formatWishPrice, WishDiscoveryCard, WishDiscoveryMasonry, WishPriceBreakdown, WishProductPhoto, WishVisibilityButton } from './WishCards';
+import { WishCheckout } from './WishCheckout';
 
 const discoverySamples = [
   { title: 'Desk lamp', owner: 'Sample member A', photo: photos[5], price: 28, deliveryFee: 6, serviceFee: 1 },
@@ -15,17 +16,21 @@ export function WishReviewCards({ c, kind }: { c: Palette; kind: 'granted' | 'di
   const { t } = useWantissLanguage();
   const [shared, setShared] = useState(false);
   const [preview, setPreview] = useState<string>();
+  const [checkout, setCheckout] = useState<(typeof discoverySamples)[number]>();
   const card = [styles.card, { backgroundColor: c.surface, borderColor: c.line }];
   if (kind === 'discovery') return <View style={styles.list} testID="sample-discover-wishes">
+    {checkout ? <WishCheckout c={c} name={t(checkout.title)}
+      total={checkout.price + checkout.deliveryFee + checkout.serviceFee} onBack={() => setCheckout(undefined)} /> : null}
     <WishDiscoveryMasonry items={discoverySamples} getKey={item => item.title} renderCard={(item, aspectRatio) => <>
       <WishDiscoveryCard c={c} source={item.photo} aspectRatio={aspectRatio} title={t(item.title)}
-        detail={t(item.owner) + ' · ' + t('Sample')} price={item.price} action={t('Preview gift')}
-        actionLabel={t('Preview gift') + ' ' + t(item.title)} onPress={() => setPreview(item.title)} />
+        detail={t(item.owner) + ' · ' + t('Sample')} price={item.price} action={t('Grant')}
+        actionLabel={t('Grant') + ' ' + t(item.title)} onPress={() => setPreview(item.title)} />
       {preview === item.title ? <View style={styles.list} accessibilityLiveRegion="polite">
-        <Text style={{ color: c.ink }}>{t('Sample gift preview')}</Text>
+        <Text style={{ color: c.ink }}>{t('Sample gift summary')}</Text>
         <WishPriceBreakdown c={c} subtotal={item.price} deliveryFee={item.deliveryFee}
           serviceFee={item.serviceFee} total={item.price + item.deliveryFee + item.serviceFee} />
-        <Pill c={c} label={t('Close preview')} onPress={() => setPreview(undefined)} />
+        <Pill c={c} label={t('Checkout')} onPress={() => setCheckout(item)} />
+        <Pill c={c} label={t('Cancel')} onPress={() => setPreview(undefined)} />
       </View> : null}
     </>} />
   </View>;

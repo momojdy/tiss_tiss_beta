@@ -2426,7 +2426,8 @@ test('preview wishlist integrates the existing collection save state and resets 
  model.openWishlists();model=host.render();assert.equal(model.routes.at(-1).type,'wishlists');
  model=host.render('account-b:HT');assert.equal(model.wishSession.gifts.length,0);assert.deepEqual(model.wishSession.settings,{});assert.equal(model.favorites.length,0);
  const ui=fs.readFileSync(path.join(directory,'PreviewWishlistScreen.tsx'),'utf8');
- assert.match(ui,/export function WishRecognitionIcons/);assert.match(ui,/accessibilityLabel=\{item\.label\+': '\+item\.value\}/);
+ assert.match(ui,/export function WishRecognitionIcons/);assert.match(ui,/accessibilityLabel=\{bubble\?item\.label:item\.label\+': '\+item\.value\}/);
+ assert.match(ui,/direction==='Wanted'\?[\s\S]*?viewLists\(WISH_ME,WISH_ME\)\.map/);
  assert.doesNotMatch(ui,/Design preview|No real publishing/);
  assert.match(ui,/Simulate verified delivery/);
  assert.doesNotMatch(ui,/supabase|fetch\(|AsyncStorage/);

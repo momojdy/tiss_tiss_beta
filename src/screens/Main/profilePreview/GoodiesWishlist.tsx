@@ -6,6 +6,7 @@ import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
 import {palette} from './profilePrimitives';
 import {WishReviewCards} from './WishReviewCards';
 import {formatWishPrice,WishDiscoveryCard,WishDiscoveryMasonry,WishPriceBreakdown,WishProductPhoto,WishVisibilityButton} from './WishCards';
+import {WishCheckout} from './WishCheckout';
 
 type Product={product_id:string;store_id:string;name:string;photo_url:string|null;price:number};
 type Wish=Product & {id:string;shared:boolean;address_id:string|null};
@@ -31,6 +32,7 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
  const [gifts,setGifts]=useState<Gift[]>([]);
  const [search,setSearch]=useState('');
  const [quote,setQuote]=useState<{wish:Pick<Wish,'id'|'name'>;amounts:Quote}>();
+ const [checkout,setCheckout]=useState(false);
  const [loading,setLoading]=useState(true);
  const [unavailable,setUnavailable]=useState(false);
  const [busy,setBusy]=useState(false);
@@ -132,11 +134,11 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
  });
  const buy=()=>act(async()=>{
   if(!quote||Date.parse(quote.amounts.expires_at)<=Date.now()){
-   setQuote(undefined);throw new Error('Quote expired');
+   setQuote(undefined);setCheckout(false);setError('The gift quote expired. Grant again to get a new quote.');return;
   }
   const {data,error}=await supabase.rpc('wantiss_buy_goodies_wish',{p_quote:quote.amounts.quote_id}).maybeSingle();
   if(error||!data)throw error??new Error('Order unavailable');
-  setQuote(undefined);setNotice('Gift purchased.');refresh();onPurchased?.();
+  setCheckout(false);setQuote(undefined);setNotice('Gift purchased.');refresh();onPurchased?.();
  });
  const confirm=(gift:Gift)=>act(async()=>{
   const {error}=await supabase.rpc('wantiss_confirm_goodies_wish_receipt',{p_gift:gift.id});
@@ -156,16 +158,19 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
     <Text style={s.heading}>{quote.wish.name}</Text>
     <WishPriceBreakdown c={c} subtotal={quote.amounts.subtotal} deliveryFee={quote.amounts.delivery_fee}
      serviceFee={quote.amounts.service_fee} total={quote.amounts.total}/>
-    <Pressable accessibilityRole="button" disabled={busy} onPress={()=>void buy()} style={[s.action,busy&&s.disabled]}><Text style={s.actionLabel}>{t('Buy with Wantiss Wallet')}</Text></Pressable>
+    <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{setError('');setCheckout(true);}}
+      style={[s.action,busy&&s.disabled]}><Text style={s.actionLabel}>{t('Checkout')}</Text></Pressable>
     <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{setQuote(undefined);setError('');}} style={s.action}><Text style={s.actionLabel}>{t('Cancel')}</Text></Pressable>
    </View>:null;
  return <View testID={discover?"discover-goodies-wishes":"goodies-wishlist"} style={s.content}>
+  {checkout&&quote?<WishCheckout c={c} name={quote.wish.name} total={quote.amounts.total} viewerId={viewerId}
+   busy={busy} error={error} onBack={()=>{setError('');setCheckout(false);}} onPay={()=>void buy()}/>:null}
   {(!discover||!selectedWish||!discovered.some(wish=>wish.id===selectedWish))?feedback:null}
   {loading?<ActivityIndicator color={colors.accent}/>:<>
    {!discover ? quotePanel : discovered.length>0 ? <WishDiscoveryMasonry items={discovered} getKey={wish=>wish.id} renderCard={(wish,aspectRatio)=><>
     <WishDiscoveryCard c={c} source={wish.photo_url?{uri:wish.photo_url}:undefined} aspectRatio={aspectRatio}
      title={wish.name} detail={wish.owner_name} price={wish.price}
-     action={t('Grant wish')} actionLabel={`${t('Grant wish')} ${wish.name}`} disabled={busy||!!quote} onPress={()=>void getPrice(wish)} />
+     action={t('Grant')} actionLabel={`${t('Grant')} ${wish.name}`} disabled={busy||!!quote} onPress={()=>void getPrice(wish)} />
     {selectedWish===wish.id ? <>{feedback}{quotePanel}</> : null}
    </>}/> : null}
    {discover&&!discovered.length&&!error?<WishReviewCards c={c} kind="discovery"/>:null}
@@ -183,8 +188,9 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
         <Text style={s.actionLabel}>{t('Use wishlist address')}</Text>
       </Pressable>:null}
      </View>
-     {!own?<Pressable accessibilityRole="button" disabled={busy||!!quote} onPress={()=>void getPrice(wish)}
-       style={[s.action,(busy||quote)&&s.disabled]}><Text style={s.actionLabel}>{t('Get gift price')}</Text></Pressable>:
+     {!own?<Pressable accessibilityRole="button" accessibilityLabel={`${t('Grant')} ${wish.name}`}
+       disabled={busy||!!quote} onPress={()=>void getPrice(wish)}
+       style={[s.action,(busy||quote)&&s.disabled]}><Text style={s.actionLabel}>{t('Grant')}</Text></Pressable>:
       !wish.photo_url?visibility:null}
     </View>;
    }))}
