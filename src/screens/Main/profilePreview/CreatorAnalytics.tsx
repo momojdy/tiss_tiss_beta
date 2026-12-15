@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { readPublishedWorkImage } from '../../../lib/profileActivityBackend';
+import { readPublishedWorkImage, readPublishedWorkImages } from '../../../lib/profileActivityBackend';
 import { useWantissLanguage } from '../../../lib/wantissLanguage';
 import { useMainAppearance } from '../../../shared/appearance/useAppearance';
 import { CreatorSignature, workSignatureOpacity } from '../../../shared/member/CreatorSignature';
@@ -10,9 +11,9 @@ import { ContentDiscussion, MemberProfileModal } from './ContentDiscussion';
 import { readCreatorInsightsRange, type CreatorInsights, type WorkMetrics } from './creator-insights';
 import { analyticsPeriods, analyticsToday, isAnalyticsDay, isAnalyticsRange, presetRange, type AnalyticsPeriod, type DateRange } from './creator-date-range';
 import type { ConnectionPerson } from './connections';
-import { Header, Pill, palette, type Palette } from './profilePrimitives';
+import { Glyph, Header, palette, type Palette } from './profilePrimitives';
 
-const metricLabels = { likes: 'Likes', comments: 'Comments', reactions: 'Reactions', collections: 'Collections' } as const;
+const metricLabels = { likes: 'Likes', collections: 'Collections', reactions: 'Reactions', comments: 'Comments' } as const;
 const metricKeys = Object.keys(metricLabels) as (keyof WorkMetrics)[];
 
 const dateFields = [{ key: 'start', label: 'Start date' }, { key: 'end', label: 'End date' }] as const;
@@ -64,48 +65,94 @@ function CustomRangeEditor({ initial, c, locale, t, apply, cancel }: {
       {t('Choose a start date on or before the end date, through today.')}
     </Text>:null}
     <View style={styles.actions}>
-      <Pill c={c} label={t('Cancel')} onPress={cancel}/>
+      <Pressable accessibilityRole="button" onPress={cancel} style={styles.apply}>
+        <Text style={{color:c.ink}}>{t('Cancel')}</Text>
+      </Pressable>
       <Pressable accessibilityRole="button" accessibilityState={{disabled:!valid}} disabled={!valid}
         onPress={()=>apply(draft)} style={[styles.apply,{backgroundColor:c.accent,opacity:valid?1:0.5}]}>
-        <Text style={{color:'#FFF',fontWeight:'600'}}>{t('Apply dates')}</Text>
+        <Text style={{color:'#FFF'}}>{t('Apply dates')}</Text>
       </Pressable>
     </View>
   </View>;
 }
 
-function WorkChart({ days, c, locale, t, range }: {
+const graphHeight = 150;
+const graphPadding = 5;
+
+function WorkChart({ days, c, locale, t, range, metrics, toggleMetric }: {
   days: CreatorInsights['days']; c: Palette; locale: string; t: (source: string) => string; range?: DateRange;
+  metrics: (keyof WorkMetrics)[]; toggleMetric: (metric: keyof WorkMetrics) => void;
 }) {
   const [day, setDay] = useState<number>();
+  const [width, setWidth] = useState(0);
   const active = day == null ? undefined : days[day];
-  const max = Math.max(1, ...days.map(item => item.total));
-  const sum = days.reduce((total, item) => total + item.total, 0);
+  const canCompare = days.length > 0 && days.every(item=>metricKeys.every(key=>typeof item[key]==='number'));
+  const shown = metricKeys.filter(key=>metrics.includes(key));
+  const colors = {likes:c.accent, collections:'#008367', reactions:'#8461C9', comments:'#BB7109'};
+  const lines = canCompare ? shown.map(key=>({key,color:colors[key],values:days.map(item=>item[key]??0)})) :
+    [{key:'total',color:c.accent,values:days.map(item=>item.total)}];
+  const step = Math.max(1, Math.ceil(Math.max(0,...lines.flatMap(line=>line.values))/4));
+  const x = (index: number) => width*(index+0.5)/Math.max(1,days.length);
+  const y = (value: number) => graphHeight-graphPadding-value/(4*step)*(graphHeight-2*graphPadding);
+  const sum = (key: keyof WorkMetrics) => days.reduce((total,item)=>total+(item[key]??0),0);
   const bucketLabel = (item: CreatorInsights['days'][number]) => {
     const left=displayDate(item.day,locale);
     return item.through&&item.through!==item.day ? left+' – '+displayDate(item.through,locale) : left;
   };
   const first = range?.start ?? days[0]?.day;
-  const last = range?.end ?? days.at(-1)?.day;
+  const last = range?.end ?? days.at(-1)?.through ?? days.at(-1)?.day;
+  const total = active?.total??days.reduce((value,item)=>value+item.total,0);
+
   return <View style={styles.chartSection}>
     <View style={styles.chartHeading}>
-      <Text style={[styles.heading, { color: c.ink }]}>{t(range?'Activity over time':'Last 30 days')}</Text>
-      <Text style={[styles.subtle, { color: c.muted }]}>
-        {t('{count} interactions').replace('{count}',(active?.total??sum).toLocaleString(locale))}
+      <Text style={[styles.heading,{color:c.ink}]}>{t(range?'Activity over time':'Last 30 days')}</Text>
+      <Text style={[styles.subtle,{color:c.muted}]}>
+        {active?bucketLabel(active):t('{count} interactions').replace('{count}',total.toLocaleString(locale))}
       </Text>
     </View>
-    <View style={[styles.chart, { borderBottomColor: c.line }]}>
-      {[25,50,75].map(top => <View key={top} pointerEvents="none" style={[styles.gridline,{ top: `${top}%`, backgroundColor: c.line }]} />)}
-      {days.map((item,i)=><Pressable key={item.day} accessibilityRole="button"
-        accessibilityLabel={bucketLabel(item)+' · '+item.total.toLocaleString(locale)} accessibilityState={{ selected: i === day }}
-        onPress={()=>setDay(i === day ? undefined : i)} style={styles.barSlot}>
-        <View style={[styles.bar, { backgroundColor: i===day?c.accent:c.pink, height: `${Math.max(2, item.total/max*100)}%` }]} />
-      </Pressable>)}
-    </View>
-    <View style={styles.chartHeading}>
-      <Text style={[styles.subtle,{ color:c.muted }]}>{first?displayDate(first,locale):''}</Text>
-      {active ? <Text style={[styles.subtle,{ color:c.accent }]}>{bucketLabel(active)}</Text> : null}
-      <Text style={[styles.subtle,{ color:c.muted }]}>{last?displayDate(last,locale):''}</Text>
-    </View>
+    {canCompare?<View style={styles.legend}>
+      {metricKeys.map(key=>{
+        const checked=metrics.includes(key);
+        const count=(active?.[key]??sum(key)).toLocaleString(locale);
+        return <Pressable key={key} accessibilityRole="checkbox" accessibilityState={{checked}}
+          accessibilityLabel={t(metricLabels[key])+' · '+count}
+          onPress={()=>toggleMetric(key)} style={({pressed})=>[styles.legendButton,{opacity:pressed?0.65:1}]}>
+          <View style={[styles.legendDot,{borderColor:colors[key],backgroundColor:checked?colors[key]:'transparent'}]}/>
+          <Text style={[styles.subtle,{color:checked?c.ink:c.muted}]}>{t(metricLabels[key])} · {count}</Text>
+        </Pressable>;
+      })}
+    </View>:null}
+    {lines.length?<View style={styles.graphRow}>
+      <View style={styles.axis} pointerEvents="none">
+        {[4,3,2,1,0].map(tick=><Text key={tick} style={[styles.axisLabel,{color:c.muted,top:y(tick*step)-7}]}>
+          {(tick*step).toLocaleString(locale)}
+        </Text>)}
+      </View>
+      <View style={styles.chart} onLayout={event=>setWidth(event.nativeEvent.layout.width)}>
+        {width>0?<View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <Svg width={width} height={graphHeight}>
+            {[4,3,2,1,0].map(tick=><Line key={tick} x1={0} x2={width} y1={y(tick*step)} y2={y(tick*step)}
+              stroke={c.line} strokeWidth={1}/>)}
+            {day!=null&&active?<Line x1={x(day)} x2={x(day)} y1={graphPadding}
+              y2={graphHeight-graphPadding} stroke={c.muted} strokeWidth={1}/>:null}
+            {lines.map(line=><Polyline key={line.key} points={line.values.map((value,i)=>x(i)+','+y(value)).join(' ')}
+              fill="none" stroke={line.color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"/>)}
+            {lines.map(line=>{
+              const point=day??(line.values.length===1?0:undefined);
+              return point==null||line.values[point]==null?null:
+                <Circle key={line.key} cx={x(point)} cy={y(line.values[point])} r={3} fill={line.color} stroke={c.bg} strokeWidth={1}/>;
+            })}
+          </Svg>
+        </View>:null}
+        {days.map((item,i)=><Pressable key={item.day} accessibilityRole="button"
+          accessibilityLabel={[bucketLabel(item), ...(canCompare?shown.map(key=>t(metricLabels[key])+' '+(item[key]??0).toLocaleString(locale)):[item.total.toLocaleString(locale)])].join(' · ')}
+          accessibilityState={{ selected: i===day }} onPress={()=>setDay(i===day?undefined:i)} style={styles.chartSlot}/>)}
+      </View>
+    </View>:<Text style={[styles.subtle,{color:c.muted}]}>{t('Choose metrics to compare')}</Text>}
+    {lines.length?<View style={[styles.chartHeading,styles.axisDates]}>
+      <Text style={[styles.subtle,{color:c.muted}]}>{first?displayDate(first,locale):''}</Text>
+      {last&&last!==first?<Text style={[styles.subtle,{color:c.muted}]}>{displayDate(last,locale)}</Text>:null}
+    </View>:null}
   </View>;
 }
 
@@ -113,6 +160,8 @@ export function CreatorAnalytics({ c, back, initialWork }: { c: Palette; back: (
   const { t, locale } = useWantissLanguage();
   const { bottom } = useSafeAreaInsets();
   const [selected, setSelected] = useState(initialWork);
+  const [metrics, setMetrics] = useState(metricKeys);
+  const [thumbnails, setThumbnails] = useState(new Map<string, string>());
   const [period, setPeriod] = useState<AnalyticsPeriod>('month');
   const [range, setRange] = useState(()=>presetRange('month'));
   const [editDates, setEditDates] = useState(false);
@@ -128,6 +177,15 @@ export function CreatorAnalytics({ c, back, initialWork }: { c: Palette; back: (
   const preview = currentWork?.data.preview;
   const ownerView=currentWork?.data.owner_view;
   const periodSupported=currentWork?.periodSupported;
+  const thumbnailPaths = JSON.stringify(!selected&&ownerView ?
+    currentWork?.data.works.flatMap(work=>work.media_path?[work.media_path]:[])??[] : []);
+  useEffect(()=>{
+    let active=true;
+    void readPublishedWorkImages(JSON.parse(thumbnailPaths) as string[]).then(urls=>{
+      if(active)setThumbnails(urls);
+    }).catch(()=>{});
+    return()=>{active=false;};
+  },[thumbnailPaths]);
 
   useEffect(()=>{
     const controller = new AbortController();
@@ -153,7 +211,7 @@ export function CreatorAnalytics({ c, back, initialWork }: { c: Palette; back: (
   }), {likes:0,comments:0,collections:0,reactions:0});
   const uri=photo?.path===preview?.media_path?photo?.uri:undefined;
   return <View style={{ flex: 1, backgroundColor: c.bg }}>
-    <Header title={t(ownerView===false?'Work':'Analytics')} c={c} back={selected&&!initialWork?()=>setSelected(undefined):back}/>
+    <Header title={t(ownerView===false?'Work':'Analytics')} titleWeight="400" c={c} back={selected&&!initialWork?()=>setSelected(undefined):back}/>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.page,{ paddingBottom:bottom+20 }]}>
       {preview ? <View style={styles.preview}>
           {uri ? <View style={styles.picture}><Image source={{ uri }} style={[StyleSheet.absoluteFill,{width:'100%',height:'100%'}]} resizeMode="contain"/>
@@ -183,7 +241,9 @@ export function CreatorAnalytics({ c, back, initialWork }: { c: Palette; back: (
       </View>:null}
       {failedKey===requestKey ? <View style={{gap:10,alignItems:'flex-start'}}>
         <Text style={{color:c.ink}}>{t('Could not load this activity.')}</Text>
-        <Pill c={c} label={t('Try again')} onPress={()=>retry(value=>value+1)}/>
+        <Pressable accessibilityRole="button" onPress={()=>retry(value=>value+1)} style={styles.apply}>
+          <Text style={{color:c.accent}}>{t('Try again')}</Text>
+        </Pressable>
       </View>:!data?<ActivityIndicator color={c.accent}/>:data.owner_view&&counts ? <>
           <View style={[styles.metrics,{borderBottomColor:c.line}]}>
             {metricKeys.map(key=><View key={key} style={styles.metric}>
@@ -191,15 +251,28 @@ export function CreatorAnalytics({ c, back, initialWork }: { c: Palette; back: (
               <Text style={[styles.subtle,{ color:c.muted }]}>{t(metricLabels[key])}</Text>
             </View>)}
           </View>
-          <WorkChart key={requestKey} days={data.days} c={c} locale={locale} t={t} range={periodSupported?range:undefined}/>
+          <WorkChart key={requestKey} days={data.days} c={c} locale={locale} t={t} range={periodSupported?range:undefined}
+            metrics={metrics} toggleMetric={key=>setMetrics(old=>old.includes(key)?old.filter(metric=>metric!==key):[...old,key])}/>
           {selected ? <ContentDiscussion kind="work" id={selected} c={c} onOpenPerson={setPerson}/> :
             <View style={styles.workRows}>
               <Text style={[styles.heading,{ color:c.ink }]}>{t('Activity by work')}</Text>
-              {data.works.length ? data.works.map(work=><Pressable key={work.id} accessibilityRole="button" onPress={()=>setSelected(work.id)}
-                style={[styles.item,{ borderTopColor:c.line }]}>
-                <Text numberOfLines={1} style={[styles.itemTitle,{ color:c.ink }]}>{work.caption||t('Work')}</Text>
-                <Text style={[styles.subtle,{ color:c.muted }]}>{metricKeys.reduce((total,key)=>total+work[key],0).toLocaleString(locale)}</Text>
-              </Pressable>) : <Text style={[styles.subtle,{ color:c.muted }]}>{t('Nothing here yet')}</Text>}
+              {data.works.length ? data.works.map(work=>{
+                const image=work.media_path?thumbnails.get(work.media_path):undefined;
+                const day=work.created_at?.slice(0,10);
+                const date=day&&isAnalyticsDay(day)?displayDate(day,locale,true):undefined;
+                const interactions=metricKeys.reduce((total,key)=>total+work[key],0).toLocaleString(locale);
+                const totalText=t('{count} interactions').replace('{count}',interactions);
+                return <Pressable key={work.id} accessibilityRole="button" onPress={()=>setSelected(work.id)}
+                  accessibilityLabel={[work.caption||t('Work'),date,totalText].filter(Boolean).join(' · ')}
+                  style={({pressed})=>[styles.item,{borderTopColor:c.line,backgroundColor:pressed?c.raised:undefined}]}>
+                  <View style={[styles.thumbnail,{backgroundColor:c.raised}]}>
+                    <Glyph name={work.media_path?'camera':'list'} color={c.muted} size={18}/>
+                    {image?<Image source={{uri:image}} resizeMode="cover" style={[StyleSheet.absoluteFill,styles.thumbnail]}/>:null}
+                  </View>
+                  {date?<Text style={[styles.subtle,{color:c.ink,flex:1}]}>{date}</Text>:<View style={{flex:1}}/>}
+                  <Text style={[styles.subtle,{color:c.muted}]}>{totalText}</Text>
+                </Pressable>;
+              }) : <Text style={[styles.subtle,{ color:c.muted }]}>{t('Nothing here yet')}</Text>}
             </View>}
       </>:selected?<ContentDiscussion kind="work" id={selected} c={c} onOpenPerson={setPerson}/>:null}
     </ScrollView>
@@ -223,7 +296,7 @@ const styles=StyleSheet.create({
   periods:{gap:8},
   periodTabs:{flexDirection:'row',flexWrap:'wrap',gap:14,borderBottomWidth:StyleSheet.hairlineWidth},
   periodTab:{paddingTop:6,paddingBottom:10,borderBottomWidth:2,minHeight:42,justifyContent:'center'},
-  periodLabel:{fontSize:13,fontWeight:'600'},
+  periodLabel:{fontSize:13,fontWeight:'400'},
   customRange:{gap:10,paddingTop:8},
   chartSection:{gap:12},
   workRows:{gap:8},
@@ -232,17 +305,22 @@ const styles=StyleSheet.create({
   dateFields:{flexDirection:'row',gap:8},
   dateField:{flex:1,gap:4},
   dateInput:{minHeight:44,borderRadius:10,borderWidth:StyleSheet.hairlineWidth,paddingHorizontal:10,justifyContent:'center'},
-  apply:{borderRadius:18,minHeight:38,justifyContent:'center',paddingHorizontal:14},
+  apply:{borderRadius:18,minHeight:44,justifyContent:'center',paddingHorizontal:14},
   metric:{flex:1,minWidth:0,gap:4},
-  value:{fontSize:24,fontWeight:'600',fontVariant:['tabular-nums']},
+  value:{fontSize:24,fontWeight:'400',fontVariant:['tabular-nums']},
   subtle:{fontSize:12},
-  heading:{fontSize:16,fontWeight:'600'},
+  heading:{fontSize:16,fontWeight:'400'},
   chartHeading:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8},
-  chart:{height:160,flexDirection:'row',alignItems:'flex-end',borderBottomWidth:StyleSheet.hairlineWidth},
-  gridline:{position:'absolute',left:0,right:0,height:StyleSheet.hairlineWidth},
-  barSlot:{flex:1,height:'100%',justifyContent:'flex-end',paddingHorizontal:1},
-  bar:{borderTopLeftRadius:2,borderTopRightRadius:2},
-  item:{flexDirection:'row',alignItems:'center',gap:8,minHeight:44,borderTopWidth:StyleSheet.hairlineWidth},
-  itemTitle:{flex:1,fontSize:14},
+  legend:{flexDirection:'row',flexWrap:'wrap',columnGap:14},
+  legendButton:{flexDirection:'row',alignItems:'center',gap:6,minHeight:44},
+  legendDot:{width:8,height:8,borderRadius:4,borderWidth:1},
+  graphRow:{flexDirection:'row',gap:6},
+  axis:{width:34},
+  axisLabel:{position:'absolute',right:0,fontSize:10,fontVariant:['tabular-nums']},
+  axisDates:{marginLeft:40},
+  chart:{flex:1,height:graphHeight,flexDirection:'row'},
+  chartSlot:{flex:1,height:'100%'},
+  item:{flexDirection:'row',alignItems:'center',gap:10,minHeight:62,paddingVertical:6,borderTopWidth:StyleSheet.hairlineWidth},
+  thumbnail:{width:48,height:48,borderRadius:6,overflow:'hidden',alignItems:'center',justifyContent:'center'},
   picture:{aspectRatio:4/3,overflow:'hidden',borderRadius:9},
 });

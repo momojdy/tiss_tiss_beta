@@ -1,0 +1,248 @@
+{
+  "src/screens/Main/profilePreview/ProfilePages.tsx": {
+    "before": "7c9ff76a30caded96dd7632a70c982f5b5a94385",
+    "after": "631e5b7e07b5e12b80a7cd0b48c0f7437d3c3987",
+    "reverseEdits": [
+      [
+        207,
+        224,
+        ""
+      ],
+      [
+        17938,
+        1539,
+        ""
+      ],
+      [
+        19850,
+        135,
+        " const index=highlights.length?page%highlights.length:0;\n const next=(index+1)%Math.max(1,highlights.length);\n"
+      ],
+      [
+        20019,
+        627,
+        " const following=highlights.length>1?highlights[next]:undefined;\n const motion=React.useMemo(()=>new Animated.Value(0),[current?.post.id]);\n const step=width+10;\n"
+      ],
+      [
+        20698,
+        0,
+        " const currentId=current?.post.work?.id;\n const nextId=following?.post.work?.id;\n const missing=[currentId,nextId].filter((id):id is string=>!!id&&!previews[id]).join(',');\n"
+      ],
+      [
+        21116,
+        154,
+        "  motion.setValue(0);\n  if(!animate||!following||!width)return;\n  let visible=true;\n  const slide=Animated.sequence([Animated.delay(1700),Animated.timing(motion,{\n   toValue:-step,duration:430,isInteraction:false,useNativeDriver:true,\n  })]);\n  slide.start(({finished})=>{if(finished&&visible)setPage(next);});\n  return()=>{visible=false;slide.stop();};\n },[animate,following?.post.id,motion,next,step,width]);\n"
+      ],
+      [
+        21320,
+        413,
+        " const cards=following&&width?[current,following]:[current];\n"
+      ],
+      [
+        21921,
+        1743,
+        "   <Animated.View style={[workHighlightStyles.track,{transform:[{translateX:motion}]}]}>\n    {cards.map(({post,image},position)=>{\n     const target=post.work?.id;\n     const header=target?previews[target]:undefined;\n     const comments=header?.comments.filter(comment=>comment.target===target)??[];\n     const emojis=header?.reactions.filter(item=>item.target===target).slice(0,3)??[];\n     return <View key={post.id} pointerEvents={position===0?'auto':'none'}\n       accessibilityElementsHidden={position!==0} importantForAccessibility={position===0?'auto':'no-hide-descendants'}\n       style={[workHighlightStyles.tile,{width:width||'100%',backgroundColor:c.surface,borderColor:c.line}]}>\n      <Pressable accessibilityRole=\"button\" accessibilityLabel={post.title||t('Work')}\n       onPress={()=>go({id:post.id,page:'detail',post:post.id,title:post.title})}>\n       <HighlightPhoto image={image} path={post.work?.mediaPath} c={c}/>\n       {post.title?<Text numberOfLines={1} style={[workHighlightStyles.caption,{color:c.ink}]}>{post.title}</Text>:null}\n      </Pressable>\n      {comments.length||emojis.length?<View pointerEvents=\"box-none\" style={workHighlightStyles.overlays}>\n       {emojis.length?<View pointerEvents=\"none\" style={workHighlightStyles.badge}><Text style={workHighlightStyles.emoji}>\n        {emojis.map(item=>workReactionOptions.find(option=>option.key===item.reaction)?.emoji).join(' ')}\n       </Text></View>:null}\n       {comments.map(comment=><Pressable key={comment.id} style={workHighlightStyles.badge} accessibilityRole=\"button\"\n        accessibilityLabel={(comment.name||t('Wantiss member'))+' · '+comment.body}\n        onPress={()=>go({id:'connection-person-'+comment.author_id,page:'connectionPerson',personId:comment.author_id,person:discussionProfile(comment)})}>\n        <Text numberOfLines={1} style={workHighlightStyles.snippet}>{comment.body}</Text>\n       </Pressable>)}\n      </View>:null}\n     </View>;\n    })}\n   </Animated.View>\n"
+      ],
+      [
+        23674,
+        0,
+        "  {following?<View style={workHighlightStyles.navigation}>\n   <IconButton c={c} name=\"back\" label={t('Previous work')} onPress={()=>setPage((index+highlights.length-1)%highlights.length)}/>\n   <Text style={{color:c.muted,fontVariant:['tabular-nums']}}>{index+1} / {highlights.length}</Text>\n   <IconButton c={c} name=\"next\" label={t('Next work')} onPress={()=>setPage(next)}/>\n  </View>:null}\n"
+      ],
+      [
+        24672,
+        375,
+        " stage:{overflow:'hidden',borderRadius:9,minHeight:200},\n track:{flexDirection:'row',alignItems:'flex-start',gap:10},\n tile:{borderRadius:9,borderWidth:StyleSheet.hairlineWidth,overflow:'hidden'},\n photo:{width:'100%',height:172},\n navigation:{flexDirection:'row',justifyContent:'center',alignItems:'center',gap:6},\n caption:{fontSize:14,fontWeight:'600',paddingHorizontal:8,paddingVertical:7},\n overlays:{position:'absolute',top:5,left:5,right:5,gap:2,alignItems:'flex-start'},\n badge:{maxWidth:'100%',backgroundColor:'rgba(23,18,23,0.84)',paddingHorizontal:7,paddingVertical:1,borderRadius:10},\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/CreatorAnalytics.tsx": {
+    "before": "27e4a9887e7955e9f6effd89d556203799e86c5e",
+    "after": "0528cbcfeec688a39af591b4db80868189cf9086",
+    "reverseEdits": [
+      [
+        177,
+        64,
+        ""
+      ],
+      [
+        396,
+        103,
+        "import { readPublishedWorkImage } from '../../../lib/profileActivityBackend';\n"
+      ],
+      [
+        1135,
+        76,
+        "import { Header, Pill, palette, type Palette } from './profilePrimitives';\n"
+      ],
+      [
+        1212,
+        124,
+        "const metricLabels = { likes: 'Likes', comments: 'Comments', reactions: 'Reactions', collections: 'Collections' } as const;\n"
+      ],
+      [
+        4212,
+        159,
+        "      <Pill c={c} label={t('Cancel')} onPress={cancel}/>\n"
+      ],
+      [
+        4578,
+        63,
+        "        <Text style={{color:'#FFF',fontWeight:'600'}}>{t('Apply dates')}</Text>\n"
+      ],
+      [
+        4686,
+        125,
+        "function WorkChart({ days, c, locale, t, range }: {\n"
+      ],
+      [
+        4922,
+        85,
+        ""
+      ],
+      [
+        5056,
+        41,
+        ""
+      ],
+      [
+        5151,
+        809,
+        "  const max = Math.max(1, ...days.map(item => item.total));\n  const sum = days.reduce((total, item) => total + item.total, 0);\n"
+      ],
+      [
+        6228,
+        150,
+        "  const last = range?.end ?? days.at(-1)?.day;\n"
+      ],
+      [
+        6461,
+        269,
+        "      <Text style={[styles.heading, { color: c.ink }]}>{t(range?'Activity over time':'Last 30 days')}</Text>\n      <Text style={[styles.subtle, { color: c.muted }]}>\n        {t('{count} interactions').replace('{count}',(active?.total??sum).toLocaleString(locale))}\n"
+      ],
+      [
+        6756,
+        2976,
+        "    <View style={[styles.chart, { borderBottomColor: c.line }]}>\n      {[25,50,75].map(top => <View key={top} pointerEvents=\"none\" style={[styles.gridline,{ top: `${top}%`, backgroundColor: c.line }]} />)}\n      {days.map((item,i)=><Pressable key={item.day} accessibilityRole=\"button\"\n        accessibilityLabel={bucketLabel(item)+' · '+item.total.toLocaleString(locale)} accessibilityState={{ selected: i === day }}\n        onPress={()=>setDay(i === day ? undefined : i)} style={styles.barSlot}>\n        <View style={[styles.bar, { backgroundColor: i===day?c.accent:c.pink, height: `${Math.max(2, item.total/max*100)}%` }]} />\n      </Pressable>)}\n    </View>\n    <View style={styles.chartHeading}>\n      <Text style={[styles.subtle,{ color:c.muted }]}>{first?displayDate(first,locale):''}</Text>\n      {active ? <Text style={[styles.subtle,{ color:c.accent }]}>{bucketLabel(active)}</Text> : null}\n      <Text style={[styles.subtle,{ color:c.muted }]}>{last?displayDate(last,locale):''}</Text>\n    </View>\n"
+      ],
+      [
+        10008,
+        129,
+        ""
+      ],
+      [
+        11044,
+        392,
+        ""
+      ],
+      [
+        12492,
+        148,
+        "    <Header title={t(ownerView===false?'Work':'Analytics')} c={c} back={selected&&!initialWork?()=>setSelected(undefined):back}/>\n"
+      ],
+      [
+        14584,
+        190,
+        "        <Pill c={c} label={t('Try again')} onPress={()=>retry(value=>value+1)}/>\n"
+      ],
+      [
+        15237,
+        256,
+        "          <WorkChart key={requestKey} days={data.days} c={c} locale={locale} t={t} range={periodSupported?range:undefined}/>\n"
+      ],
+      [
+        15730,
+        1492,
+        "              {data.works.length ? data.works.map(work=><Pressable key={work.id} accessibilityRole=\"button\" onPress={()=>setSelected(work.id)}\n                style={[styles.item,{ borderTopColor:c.line }]}>\n                <Text numberOfLines={1} style={[styles.itemTitle,{ color:c.ink }]}>{work.caption||t('Work')}</Text>\n                <Text style={[styles.subtle,{ color:c.muted }]}>{metricKeys.reduce((total,key)=>total+work[key],0).toLocaleString(locale)}</Text>\n              </Pressable>) : <Text style={[styles.subtle,{ color:c.muted }]}>{t('Nothing here yet')}</Text>}\n"
+      ],
+      [
+        18376,
+        46,
+        "  periodLabel:{fontSize:13,fontWeight:'600'},\n"
+      ],
+      [
+        18795,
+        85,
+        "  apply:{borderRadius:18,minHeight:38,justifyContent:'center',paddingHorizontal:14},\n"
+      ],
+      [
+        18916,
+        69,
+        "  value:{fontSize:24,fontWeight:'600',fontVariant:['tabular-nums']},\n"
+      ],
+      [
+        19009,
+        42,
+        "  heading:{fontSize:16,fontWeight:'600'},\n"
+      ],
+      [
+        19146,
+        703,
+        "  chart:{height:160,flexDirection:'row',alignItems:'flex-end',borderBottomWidth:StyleSheet.hairlineWidth},\n  gridline:{position:'absolute',left:0,right:0,height:StyleSheet.hairlineWidth},\n  barSlot:{flex:1,height:'100%',justifyContent:'flex-end',paddingHorizontal:1},\n  bar:{borderTopLeftRadius:2,borderTopRightRadius:2},\n  item:{flexDirection:'row',alignItems:'center',gap:8,minHeight:44,borderTopWidth:StyleSheet.hairlineWidth},\n  itemTitle:{flex:1,fontSize:14},\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/creator-insights.ts": {
+    "before": "3e30b24c139d0c5c00f041d6256ce60e03725341",
+    "after": "9047c82215ae744f26f2acda3b61c1f123a864de",
+    "reverseEdits": [
+      [
+        2017,
+        121,
+        "export type WorkInsight = WorkMetrics & { id: string; caption: string; media_path: string | null };\n"
+      ],
+      [
+        2170,
+        85,
+        "  days: { day: string; through?: string; total: number }[];\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/profilePrimitives.tsx": {
+    "before": "ac1490ba056e8bab53aed2806a4bcef09ff10335",
+    "after": "e1e12e64dfb1c7c81a22181a6f58892587b5e0b8",
+    "reverseEdits": [
+      [
+        38,
+        107,
+        "import {Image,Pressable,StyleSheet,Text,View,type ImageSourcePropType} from 'react-native';\n"
+      ],
+      [
+        4799,
+        600,
+        "export function Header({title,c,back,children,center=false}:{title?:string;c:Palette;back:()=>void;children?:React.ReactNode;center?:boolean}){const insets=useSafeAreaInsets();return <View style={[s.header,{paddingTop:insets.top+5,backgroundColor:c.surface,borderBottomColor:c.line}]}><IconButton name=\"back\" label=\"Back\" c={c} onPress={back}/><Text numberOfLines={1} style={[s.headerTitle,{color:c.ink,textAlign:center?'center':'left'}]}>{title??''}</Text>{children??<View style={{width:36}}/>}</View>}\n"
+      ]
+    ]
+  },
+  "src/lib/profileActivityBackend.ts": {
+    "before": "0128922aa068d8e0315fac7aab7be682e64e4c5e",
+    "after": "c2a19562692b5992d142a61405bcace08e322714",
+    "reverseEdits": [
+      [
+        1901,
+        369,
+        ""
+      ],
+      [
+        2320,
+        78,
+        "  const paths = [...new Set(works.flatMap(row => row.media_path ? [row.media_path] : []))];\n"
+      ],
+      [
+        2433,
+        53,
+        "  const { data } = await supabase.storage.from(mediaBucket).createSignedUrls(paths, 300);\n  const urls = new Map((data ?? []).flatMap(link => link.path && link.signedUrl && !link.error\n    ? [[link.path, link.signedUrl] as const] : []));\n"
+      ]
+    ]
+  },
+  "src/lib/mainLanguageCopy.ts": {
+    "before": "aa620ca519d39ee1f0d85b8e8d923833cad3ac3a",
+    "after": "5102075603ceabc233fcb895ba0cef509c2057bb",
+    "reverseEdits": [
+      [
+        39394,
+        176,
+        ""
+      ]
+    ]
+  }
+}

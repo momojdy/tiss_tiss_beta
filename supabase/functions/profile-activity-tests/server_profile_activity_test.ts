@@ -170,6 +170,7 @@ ${"CREATE OR REPLACE FUNCTION public.wantiss_can_view_moments(p_owner uuid)\n RE
   await rows("insert into storage.buckets values('wantiss-moments','wantiss-moments',false,10485760,array['image/jpeg'])");
   await db.exec(await Deno.readTextFile(new URL('../../migrations/20261215191600_wantiss_contact_moment_video.sql', import.meta.url)));
   await db.exec(await Deno.readTextFile(new URL('../../migrations/20261215193000_wantiss_creator_analytics_ranges.sql', import.meta.url)));
+  await db.exec(await Deno.readTextFile(new URL('../../migrations/20261215201500_wantiss_creator_analytics_series.sql', import.meta.url)));
   const [photoWork,momentId,flyzId,orderId]=[21,22,23,24].map(id);
   await rows("insert into public.profiles(id,profile_nickname,full_name) values($1,'Viewer Nickname','Personal Name'),($2,'Other',null)",[viewer,other]);
   await rows("insert into public.wantiss_moments(id,user_id,media_path) values($1,$2,$3)",[momentId,owner,owner+'/photo.jpg']);
@@ -321,12 +322,27 @@ ${"CREATE OR REPLACE FUNCTION public.wantiss_can_view_moments(p_owner uuid)\n RE
   assert.equal(oneDay.days.length,1);
   assert.equal(oneDay.days[0].day,oneDay.days[0].through);
   assert.equal(oneDay.days[0].total,1);
+  const {likes,collections,reactions,comments:workComments}=oneDay.days[0];
+  assert.deepEqual([likes,collections,reactions,workComments],[1,0,0,0]);
+  const series=['likes','collections','reactions','comments'];
+  for(const bucket of year.days){
+   assert.equal(bucket.total,series.reduce((sum,key)=>sum+bucket[key],0));
+  }
+  for(const key of series){
+   assert.equal(year.days.reduce((sum:number,bucket:Record<string,number>)=>sum+bucket[key],0),year.works[0][key]);
+  }
+  const allWorks=(await dateRange(null,7)).works;
+  assert.ok(allWorks.length>1);
+  const dates=allWorks.map((work:{created_at:string})=>Date.parse(work.created_at));
+  assert.ok(dates.every((date:number,i:number)=>Number.isFinite(date)&&(i===0||date<=dates[i-1])));
   assert.equal(oneDay.works[0].likes,1);
   assert.equal(oneDay.works[0].collections,0);
   await assert.rejects(dateRange(photoWork,0),{code:'22023'});
   await assert.rejects(dateRange(photoWork,1,-1),{code:'22023'});
   await as('authenticated',viewer);
-  assert.deepEqual((await dateRange(photoWork,7)).works,[]);
+  const visitorActivity=await dateRange(photoWork,7);
+  assert.deepEqual(visitorActivity.works,[]);
+  assert.ok(visitorActivity.days.every((bucket:Record<string,number>)=>series.every(key=>bucket[key]===0)));
   await as('anon');
   await assert.rejects(dateRange(photoWork,7),{code:'42501'});
 

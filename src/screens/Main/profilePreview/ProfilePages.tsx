@@ -1,5 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Animated,Easing,Image,PanResponder,Pressable,ScrollView,StyleSheet,Text,View,useWindowDimensions,type ImageSourcePropType} from 'react-native';
+import Reanimated,{cancelAnimation,Easing as SlideEasing,interpolate,useAnimatedStyle,useSharedValue,withDelay,withTiming,type SharedValue} from 'react-native-reanimated';
+import {scheduleOnRN} from 'react-native-worklets';
 import {LinearGradient} from 'expo-linear-gradient';
 import Svg,{Path,Polygon,Defs,LinearGradient as SvgGradient,Stop} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -125,6 +127,37 @@ function headerPhotos(posts: Post[]) {
  });
 }
 
+const highlightSlide = {duration: 300, easing: SlideEasing.inOut(SlideEasing.cubic)};
+const highlightOffsets = [0, 0.21, 0.37];
+const highlightTilts = [0, 4, 7];
+const highlightScales = [1, 0.97, 0.92];
+
+function HighlightCard({progress,page,slot,count,width,cardWidth,c,children}:{
+ progress:SharedValue<number>;page:number;slot:number;count:number;width:number;cardWidth:number;
+ c:Palette;children:React.ReactNode;
+}) {
+ const motion=useAnimatedStyle(()=>{
+  const fraction=progress.get()-page;
+  const position=(item:number)=>8+(width-16)*highlightOffsets[item];
+  const translateX=slot===0
+   ?interpolate(fraction,[0,0.66,1],[position(0),-cardWidth-20,-cardWidth-20],'clamp')
+   :slot===count
+    ?interpolate(fraction,[0,0.66,1],[width+32,width+32,position(count-1)],'clamp')
+    :interpolate(fraction,[0,1],[position(slot),position(slot-1)],'clamp');
+  const from=Math.min(slot,count-1);
+  const to=Math.max(0,slot-1);
+  const tilt=interpolate(fraction,[0,1],[highlightTilts[from],highlightTilts[to]],'clamp');
+  const scale=interpolate(fraction,[0,1],[highlightScales[from],highlightScales[to]],'clamp');
+  return {transform:[{translateX},{rotate:tilt+'deg'},{scale}]};
+ });
+ return <Reanimated.View
+  accessibilityElementsHidden={slot!==0} importantForAccessibility={slot===0?'auto':'no-hide-descendants'}
+  pointerEvents={slot===count?'none':'auto'}
+  style={[workHighlightStyles.tile,{width:width?cardWidth:'100%',zIndex:count+1-slot,backgroundColor:c.surface,borderColor:c.line},motion]}>
+  {children}
+ </Reanimated.View>;
+}
+
 function WorkHighlights({c,highlights,go,t,owner,active,animate}:{
  c:Palette;highlights:ReturnType<typeof headerPhotos>;go:(route:Route)=>void;t:(source:string)=>string;
  owner?:string;active:boolean;animate:boolean;
@@ -132,17 +165,29 @@ function WorkHighlights({c,highlights,go,t,owner,active,animate}:{
  const [page,setPage]=useState(0);
  const [width,setWidth]=useState(0);
  const [previews,setPreviews]=useState<Record<string,CreatorHeaderData>>({});
- const index=highlights.length?page%highlights.length:0;
- const next=(index+1)%Math.max(1,highlights.length);
+ const progress=useSharedValue(0);
+ const size=highlights.length;
+ const count=Math.min(3,size);
+ const index=((page%size)+size)%size;
  const current=highlights[index];
- const following=highlights.length>1?highlights[next]:undefined;
- const motion=React.useMemo(()=>new Animated.Value(0),[current?.post.id]);
- const step=width+10;
+ const currentId=current?.post.work?.id;
+ const nextId=highlights[(index+1)%size]?.post.work?.id;
+ const missing=[...new Set([currentId,nextId])].filter((id):id is string=>!!id&&!previews[id]).join(',');
+ const advance=React.useCallback((delay=0)=>{
+  const slide=withTiming(page+1,highlightSlide,finished=>{
+   if(finished)scheduleOnRN(setPage,page+1);
+  });
+  progress.set(delay?withDelay(delay,slide):slide);
+ },[page,progress]);
+ const move=(direction:number)=>{
+  if(size<2)return;
+  if(animate&&direction===1){advance();return;}
+  cancelAnimation(progress);
+  progress.set(page+direction);
+  setPage(page+direction);
+ };
 
  useEffect(()=>{setPreviews({});},[owner,active]);
- const currentId=current?.post.work?.id;
- const nextId=following?.post.work?.id;
- const missing=[currentId,nextId].filter((id):id is string=>!!id&&!previews[id]).join(',');
  useEffect(()=>{
   if(!owner||!active||!missing)return;
   const controller=new AbortController();
@@ -155,54 +200,48 @@ function WorkHighlights({c,highlights,go,t,owner,active,animate}:{
  },[owner,active,missing]);
 
  useEffect(()=>{
-  motion.setValue(0);
-  if(!animate||!following||!width)return;
-  let visible=true;
-  const slide=Animated.sequence([Animated.delay(1700),Animated.timing(motion,{
-   toValue:-step,duration:430,isInteraction:false,useNativeDriver:true,
-  })]);
-  slide.start(({finished})=>{if(finished&&visible)setPage(next);});
-  return()=>{visible=false;slide.stop();};
- },[animate,following?.post.id,motion,next,step,width]);
+  progress.set(page);
+  if(animate&&count>1&&width)advance(2300);
+  return()=>cancelAnimation(progress);
+ },[advance,animate,count,page,progress,width]);
 
  if(!current)return <View style={{height:65}}/>;
- const cards=following&&width?[current,following]:[current];
+ const cardWidth=(width-16)*(count===3?0.64:count===2?0.77:1);
+ const cards=Array.from({length:width?count+(count>1&&animate?1:0):1},
+  (_,slot)=>highlights[(index+slot)%size]);
+ const header=currentId?previews[currentId]:undefined;
+ const comments=header?.comments.filter(comment=>comment.target===currentId).slice(0,5)??[];
+ const emojis=header?.reactions.filter(item=>item.target===currentId).slice(0,3)??[];
+
  return <View style={workHighlightStyles.frame}>
   <View testID="profile-crisp-highlights" style={workHighlightStyles.stage}
    onLayout={event=>setWidth(event.nativeEvent.layout.width)}>
-   <Animated.View style={[workHighlightStyles.track,{transform:[{translateX:motion}]}]}>
-    {cards.map(({post,image},position)=>{
-     const target=post.work?.id;
-     const header=target?previews[target]:undefined;
-     const comments=header?.comments.filter(comment=>comment.target===target)??[];
-     const emojis=header?.reactions.filter(item=>item.target===target).slice(0,3)??[];
-     return <View key={post.id} pointerEvents={position===0?'auto':'none'}
-       accessibilityElementsHidden={position!==0} importantForAccessibility={position===0?'auto':'no-hide-descendants'}
-       style={[workHighlightStyles.tile,{width:width||'100%',backgroundColor:c.surface,borderColor:c.line}]}>
-      <Pressable accessibilityRole="button" accessibilityLabel={post.title||t('Work')}
-       onPress={()=>go({id:post.id,page:'detail',post:post.id,title:post.title})}>
-       <HighlightPhoto image={image} path={post.work?.mediaPath} c={c}/>
-       {post.title?<Text numberOfLines={1} style={[workHighlightStyles.caption,{color:c.ink}]}>{post.title}</Text>:null}
-      </Pressable>
-      {comments.length||emojis.length?<View pointerEvents="box-none" style={workHighlightStyles.overlays}>
-       {emojis.length?<View pointerEvents="none" style={workHighlightStyles.badge}><Text style={workHighlightStyles.emoji}>
-        {emojis.map(item=>workReactionOptions.find(option=>option.key===item.reaction)?.emoji).join(' ')}
-       </Text></View>:null}
-       {comments.map(comment=><Pressable key={comment.id} style={workHighlightStyles.badge} accessibilityRole="button"
-        accessibilityLabel={(comment.name||t('Wantiss member'))+' · '+comment.body}
-        onPress={()=>go({id:'connection-person-'+comment.author_id,page:'connectionPerson',personId:comment.author_id,person:discussionProfile(comment)})}>
-        <Text numberOfLines={1} style={workHighlightStyles.snippet}>{comment.body}</Text>
-       </Pressable>)}
-      </View>:null}
-     </View>;
-    })}
-   </Animated.View>
+   {cards.map(({post,image},slot)=><HighlightCard key={page+slot+':'+post.id}
+    progress={progress} page={page} slot={slot} count={count} width={width} cardWidth={cardWidth} c={c}>
+    <Pressable accessibilityRole="button" accessibilityLabel={post.title||t('Work')}
+     accessibilityActions={slot===0&&count>1?[
+      {name:'decrement',label:t('Previous work')},{name:'increment',label:t('Next work')},
+     ]:undefined}
+     onAccessibilityAction={event=>{
+      if(event.nativeEvent.actionName==='increment')move(1);
+      if(event.nativeEvent.actionName==='decrement')move(-1);
+     }}
+     onPress={()=>slot===0?go({id:post.id,page:'detail',post:post.id,title:post.title}):move(1)}>
+     <HighlightPhoto image={image} path={post.work?.mediaPath} c={c}/>
+    </Pressable>
+    {slot===0&&(comments.length||emojis.length)?<View pointerEvents="box-none" style={workHighlightStyles.overlays}>
+     {comments.map((comment,i)=><Pressable key={comment.id} accessibilityRole="button"
+      style={[workHighlightStyles.badge,{alignSelf:i%2?'flex-end':'flex-start'}]}
+      accessibilityLabel={(comment.name||t('Wantiss member'))+' · '+comment.body}
+      onPress={()=>go({id:'connection-person-'+comment.author_id,page:'connectionPerson',personId:comment.author_id,person:discussionProfile(comment)})}>
+      <Text numberOfLines={1} style={workHighlightStyles.snippet}>{comment.body}</Text>
+     </Pressable>)}
+     {emojis.length?<View pointerEvents="none" style={[workHighlightStyles.badge,{alignSelf:'flex-end',marginTop:'auto'}]}>
+      <Text style={workHighlightStyles.emoji}>{emojis.map(item=>workReactionOptions.find(option=>option.key===item.reaction)?.emoji).join(' ')}</Text>
+     </View>:null}
+    </View>:null}
+   </HighlightCard>)}
   </View>
-  {following?<View style={workHighlightStyles.navigation}>
-   <IconButton c={c} name="back" label={t('Previous work')} onPress={()=>setPage((index+highlights.length-1)%highlights.length)}/>
-   <Text style={{color:c.muted,fontVariant:['tabular-nums']}}>{index+1} / {highlights.length}</Text>
-   <IconButton c={c} name="next" label={t('Next work')} onPress={()=>setPage(next)}/>
-  </View>:null}
  </View>;
 }
 
@@ -224,14 +263,11 @@ function HighlightPhoto({image,path,c}:{image?:ImageSourcePropType;path?:string|
 
 const workHighlightStyles=StyleSheet.create({
  frame:{marginHorizontal:14,marginTop:12,marginBottom:4},
- stage:{overflow:'hidden',borderRadius:9,minHeight:200},
- track:{flexDirection:'row',alignItems:'flex-start',gap:10},
- tile:{borderRadius:9,borderWidth:StyleSheet.hairlineWidth,overflow:'hidden'},
- photo:{width:'100%',height:172},
- navigation:{flexDirection:'row',justifyContent:'center',alignItems:'center',gap:6},
- caption:{fontSize:14,fontWeight:'600',paddingHorizontal:8,paddingVertical:7},
- overlays:{position:'absolute',top:5,left:5,right:5,gap:2,alignItems:'flex-start'},
- badge:{maxWidth:'100%',backgroundColor:'rgba(23,18,23,0.84)',paddingHorizontal:7,paddingVertical:1,borderRadius:10},
+ stage:{overflow:'hidden',height:218},
+ tile:{position:'absolute',left:0,top:12,borderRadius:12,borderWidth:StyleSheet.hairlineWidth,overflow:'hidden'},
+ photo:{width:'100%',height:192},
+ overlays:{position:'absolute',top:11,bottom:11,left:9,right:9,gap:4},
+ badge:{maxWidth:'84%',backgroundColor:'rgba(23,18,23,0.88)',paddingHorizontal:9,paddingVertical:3,borderRadius:12},
  snippet:{color:'#FFF',fontSize:11,lineHeight:15},
  emoji:{fontSize:13,lineHeight:18},
 });

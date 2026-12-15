@@ -41,9 +41,9 @@ export async function readDefaultWorkPrivacy(signal: AbortSignal) {
 }
 
 export type WorkMetrics = { likes: number; collections: number; reactions: number; comments: number };
-export type WorkInsight = WorkMetrics & { id: string; caption: string; media_path: string | null };
+export type WorkInsight = WorkMetrics & { id: string; caption: string; media_path: string | null; created_at?: string };
 export type CreatorInsights = {
-  days: { day: string; through?: string; total: number }[];
+  days: ({ day: string; through?: string; total: number } & Partial<WorkMetrics>)[];
   works: WorkInsight[];
   preview: { id: string; caption: string; media_path: string | null; signature?: string | null } | null;
   owner_view: boolean;

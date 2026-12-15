@@ -38,12 +38,17 @@ function activityKind(kind: unknown): kind is WorkActivityKind {
   return kind === 'liked' || kind === 'collected' || kind === 'reacted';
 }
 
-async function signImages(works: ProfileWork[]) {
-  const paths = [...new Set(works.flatMap(row => row.media_path ? [row.media_path] : []))];
-  if (!paths.length) return works;
-  const { data } = await supabase.storage.from(mediaBucket).createSignedUrls(paths, 300);
-  const urls = new Map((data ?? []).flatMap(link => link.path && link.signedUrl && !link.error
+export async function readPublishedWorkImages(paths: string[]) {
+  if (!paths.length) return new Map<string, string>();
+  const { data } = await supabase.storage.from(mediaBucket).createSignedUrls([...new Set(paths)], 300);
+  return new Map((data ?? []).flatMap(link => link.path && link.signedUrl && !link.error
     ? [[link.path, link.signedUrl] as const] : []));
+}
+
+async function signImages(works: ProfileWork[]) {
+  const paths = works.flatMap(row => row.media_path ? [row.media_path] : []);
+  if (!paths.length) return works;
+  const urls = await readPublishedWorkImages(paths);
   return works.map(row => ({ ...row, image_url: row.media_path ? urls.get(row.media_path) : undefined }));
 }
 

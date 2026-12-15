@@ -784,6 +784,7 @@ const rows: readonly (readonly [string,string,string,string,string])[] = [
   ["Moment privacy","Confidentialité du Moment","Konfidansyalite Moman an","Privacidad del Momento","动态隐私"],
   ["Could not change Moment privacy.","Impossible de modifier la confidentialité du Moment.","Nou pa t ka chanje konfidansyalite Moman an.","No se pudo cambiar la privacidad del Momento.","无法更改动态隐私。"],
   ["Activity by work","Activité par création","Aktivite pou chak kreyasyon","Actividad por creación","各作品的互动"],
+  ["Choose metrics to compare","Choisissez les indicateurs à comparer","Chwazi done ou vle konpare yo","Elige las métricas que quieres comparar","选择要比较的指标"],
   ["Could not load this activity.","Impossible de charger cette activité.","Nou pa t ka chaje aktivite sa a.","No se pudo cargar esta actividad.","无法加载这项动态。"],
   ["Someone liked your work.","Une personne a aimé votre création.","Yon moun renmen kreyasyon w lan.","A alguien le gustó tu creación.","有人赞了你的作品。"],
   ["Someone commented on your work.","Une personne a commenté votre création.","Yon moun fè kòmantè sou kreyasyon w lan.","Alguien comentó tu creación.","有人评论了你的作品。"],
