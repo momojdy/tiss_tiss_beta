@@ -15,6 +15,7 @@ export type MemberFieldOptions = { choice?: GenderChoice | null; public: boolean
 
 export type MemberAccount = {
   name: string | null;
+  createdAt: string | null;
   wantissNumber: string | null;
   avatarUrl: string | null;
   identity: Identity | null;
@@ -58,6 +59,7 @@ export function useMemberAccount(userId?: string) {
 
         setResult({ userId: owner, account: {
           name: profile.data?.full_name?.trim() || null,
+          createdAt: auth.user.created_at ?? null,
           wantissNumber: profile.data?.wantiss_number?.trim() || null,
           avatarUrl: profile.data?.avatar_url?.trim() || null,
           identity: profile.data ? {
@@ -78,7 +80,7 @@ export function useMemberAccount(userId?: string) {
         }});
       } catch {
         if (!signal.aborted) setResult({ userId: owner, account: {
-          name: null, wantissNumber: null, avatarUrl: null, identity: null, genderChoice: null, genderPublic: false, birthdayPublic: false, signatureInk: null, following: null,
+          name: null, createdAt: null, wantissNumber: null, avatarUrl: null, identity: null, genderChoice: null, genderPublic: false, birthdayPublic: false, signatureInk: null, following: null,
           followers: null, friends: null, unavailable: true,
         }});
       }

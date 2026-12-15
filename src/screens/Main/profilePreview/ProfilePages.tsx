@@ -12,6 +12,7 @@ import {RECORDS,TABS,filterPosts,toggleSelection,type Identity,type Privacy,type
 import {WishRecognitionIcons} from '../home/discovery/PreviewWishlistScreen';
 import type {MemberAccount} from './useMemberAccount';
 import {BodyFigure,useProfilePreview} from './ProfilePreviewContext';
+import {memberDaysRoute,readMemberTenure} from './memberJourney';
 import type {WishRecognitionCounts} from './wishRecognition';
 type Common={c:Palette;dark:boolean;identity:Identity;go:(r:Route)=>void;back:()=>void};
 /** Tiny translucent gift bubbles anchored to the avatar, with a slow opposing vertical drift. */
@@ -24,6 +25,9 @@ function FloatingGiftAvatar({c,recognition,go,reduce,active,avatarUrl,onPhotoPre
  {recognition?.granted!=null&&<Animated.View testID="profile-gift-bubble-granted" style={{position:'absolute',left:58,top:24,zIndex:3,transform:[{translateY:drift.interpolate({inputRange:[0,1],outputRange:[-2,2]})}]}}><WishRecognitionIcons received={0} granted={recognition.granted} bubble showReceived={false} onExplain={openGift}/></Animated.View>}
  </View>;
 }
+const previewJourneyMetrics = [['3350','Days with us'],['₱204','Total saved'],['₱0.00','Year savings'],['₱0.00','Month spend']] as const;
+const journeyMetricStyle = {flex:1,minWidth:0,alignItems:'center',gap:4} as const;
+
 /** Decorative, unearned achievement previews; no new achievement state or tier claims. */
 const achievementPreviewGlyphs=['award','gift','heart','sparkle','book','users'];
 function JourneyMedallion({name,dark,c}:{name:string;dark:boolean;c:Palette}){
@@ -35,7 +39,7 @@ function JourneyMedallion({name,dark,c}:{name:string;dark:boolean;c:Palette}){
   </Svg><Glyph name={name} color={dark?c.ink:'#716B78'} size={13}/>
  </View>;
 }
-export function PrivatePage({c,dark,identity,mask,setMask,values,go,back,reduce,active,liveAccount,account,retryAccount,onPhotoPress,owner}:Common&{onPhotoPress?:()=>void;liveAccount:boolean;owner?:string;account?:MemberAccount;retryAccount:()=>void;mask:boolean;setMask:(v:boolean)=>void;values:Partial<Record<RecordKey,string>>;reduce:boolean;active:boolean}){
+export function PrivatePage({c,dark,identity,locale,mask,setMask,values,go,back,reduce,active,liveAccount,account,retryAccount,onPhotoPress,owner}:Common&{onPhotoPress?:()=>void;liveAccount:boolean;owner?:string;account?:MemberAccount;retryAccount:()=>void;locale:string;mask:boolean;setMask:(v:boolean)=>void;values:Partial<Record<RecordKey,string>>;reduce:boolean;active:boolean}){
  const insets=useSafeAreaInsets();const [collapsed,setCollapsed]=useState(false);const {avatar,recognition}=useProfilePreview();const glass={backgroundColor:dark?'rgba(45,37,51,0.62)':'rgba(255,255,255,0.48)',borderColor:dark?'rgba(255,255,255,0.09)':'rgba(255,255,255,0.76)',borderWidth:0.7};
  const open=(id:string,title:string)=>go({id,page:'utility',title});
  const [liveRecognition,setLiveRecognition]=useState<{owner:string;counts:WishRecognitionCounts|null}>();
@@ -46,6 +50,8 @@ export function PrivatePage({c,dark,identity,mask,setMask,values,go,back,reduce,
   return()=>{current=false;};
  },[active,liveAccount,owner]);
  const privateRecognition=liveAccount?(liveRecognition?.owner===owner?liveRecognition?.counts??null:null):recognition;
+ const tenure = liveAccount ? readMemberTenure(account?.createdAt) : null;
+ const days = tenure ? new Intl.NumberFormat(locale).format(tenure.days) : '—';
  const name=identity.nickname;
  const wantissId=liveAccount?(account?.wantissNumber?'Wantiss ID · '+account.wantissNumber:'My Wantiss QR'):'Wantiss ID';
  const counts: [string|number,string,MemberConnectionKind][]=[
@@ -74,12 +80,24 @@ export function PrivatePage({c,dark,identity,mask,setMask,values,go,back,reduce,
    <LinearGradient pointerEvents="none" colors={dark?['rgba(255,255,255,0.035)','rgba(199,167,208,0.025)']:['rgba(255,255,255,0.32)','rgba(255,255,255,0.08)']} start={{x:0,y:0}} end={{x:1,y:1}} style={StyleSheet.absoluteFill}/>
    <View style={[s.inline,{gap:8}]}><Text style={{fontSize:14,fontWeight:'500',color:c.ink}}>Wantiss journey</Text></View>
    <View style={{flexDirection:'row',marginTop:13,marginBottom:15}}>
-    {[['3350','Days with us'],['₱204','Total saved'],['₱0.00','Year savings'],['₱0.00','Month spend']].map(([value,label])=><Pressable key={label} accessibilityRole="button" accessibilityLabel={label+': '+value} onPress={()=>open(label,label)} style={{flex:1,minWidth:0,alignItems:'center',gap:4}}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{color:c.ink,fontSize:16,fontWeight:'600',fontVariant:['tabular-nums']}}>{value.startsWith('₱')?<><Text style={{fontSize:11,fontWeight:'400'}}>₱</Text>{value.slice(1)}</>:value}</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={{color:c.muted,fontSize:10,textAlign:'center'}}>{label}</Text></Pressable>)}
+    {previewJourneyMetrics.map(([sample,label], index) => {
+      const isDays = index === 0;
+      const value = liveAccount ? (isDays ? days : '—') : sample;
+      const metric = <>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{color:c.ink,fontSize:16,fontWeight:'600',fontVariant:['tabular-nums']}}>{value.startsWith('₱')?<><Text style={{fontSize:11,fontWeight:'400'}}>₱</Text>{value.slice(1)}</>:value}</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={{color:c.muted,fontSize:10,textAlign:'center'}}>{label}</Text>
+      </>;
+      const description = label + ': ' + (value === '—' ? 'Unavailable' : value);
+      return liveAccount && !isDays
+        ? <View key={label} accessible accessibilityLabel={description} style={journeyMetricStyle}>{metric}</View>
+        : <Pressable key={label} accessibilityRole="button" accessibilityLabel={description}
+            onPress={()=>open(liveAccount ? memberDaysRoute : label, label)} style={journeyMetricStyle}>{metric}</Pressable>;
+    })}
    </View>
-   <Pressable testID="profile-achievements-preview" accessibilityRole="button" accessibilityLabel="Achievements, 0 of 75" onPress={()=>open('achievements','Achievements')} style={{flexDirection:'row',alignItems:'flex-end',gap:6}}>
+   {liveAccount ? null : <Pressable testID="profile-achievements-preview" accessibilityRole="button" accessibilityLabel="Achievements, 0 of 75" onPress={()=>open('achievements','Achievements')} style={{flexDirection:'row',alignItems:'flex-end',gap:6}}>
     <View style={{gap:3}}><Text style={{fontSize:12,color:c.ink,fontWeight:'500'}}>Achievements</Text><Text style={{fontSize:16,color:c.ink,fontWeight:'600',textAlign:'center'}}>0<Text style={{fontSize:12,color:c.muted,fontWeight:'400'}}> / 75</Text></Text></View>
     <View style={{flex:1,minWidth:0,flexDirection:'row',alignItems:'center',justifyContent:'space-evenly'}}>{achievementPreviewGlyphs.map(name=><JourneyMedallion key={name} name={name} c={c} dark={dark}/>)}</View><View style={{height:27,justifyContent:'center'}}><Glyph name="next" color={c.muted} size={12}/></View>
-   </Pressable>
+   </Pressable>}
   </View>
  </View>
  <View style={[s.panel,glass,{marginHorizontal:10,paddingVertical:0}]}><View style={[s.inline,{height:40}]}><Text style={[s.section,{color:c.ink,flex:1}]}>My records</Text><IconButton name={mask?'hide':'eye'} label={mask?'Show personal records':'Hide personal records'} onPress={()=>setMask(!mask)} c={c} size={18}/></View></View>

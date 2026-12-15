@@ -36,6 +36,12 @@ The mobile-width browser walkthrough verified both themes, all four Creator Cent
 - Production rollout requires approval for migration `20261215113554_wantiss_server_profile_activity.sql` and the app release. The production project still uses the local profile preview. The Following and Arts & Lits catalog entries retain their existing preview scope.
 - Isolated database tests cover ownership, legacy import, private and blocked Work access, signed media permissions, persistent reactions, and deletion. Client tests cover both source callbacks and synchronization between two device stores. TypeScript, lint, and the Android export passed. The Home Following suite retained its baseline source-guard failures. Authenticated device testing against a hosted staging database is still pending.
 
+## Wantiss Member · Wantiss Journey
+
+- **Days with us** shows full days since the current member's Supabase Auth account was created. Tapping it opens the member-since date. The date is displayed in UTC.
+- The signed-in card shows unavailable values for Total saved, Year savings and Month spend while their source and calculation rules are pending. Sample amounts and achievement counts appear only in the design preview.
+- Mobile web fixture checks covered the real account date, detail navigation and unavailable states in both themes. Native device verification is pending.
+
 ## Wantiss Member · Privacy & Permissions
 
 - The signed-in app opens one **Privacy & Permissions** screen from Settings, Social profile, Messages, Membership, QR, Moments and Gift Activity. Thin strips divide Account discovery, Profile details, Moments, Membership, Gifts and Messages. Members can manage gender and birthday visibility from the hub after saving those fields. Shared birthdays show the month and day.

@@ -8,6 +8,7 @@ import {PreviewWishlistScreen} from '../home/discovery/PreviewWishlistScreen';
 import {PreviewBackProvider} from '../home/discovery/PreviewNavigationContext';
 import {BodyAvatarEditor,useProfilePreview} from './ProfilePreviewContext';
 import {PrivatePage,SocialPage} from './ProfilePages';
+import {memberDaysRoute,readMemberTenure} from './memberJourney';
 import {useMemberAccount} from './useMemberAccount';
 import ConnectionsScreen from './MemberConnectionsScreen';
 import MessagesScreen from '../mainMessagesScreen';
@@ -124,7 +125,7 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
   </View>:null;
  const render=(r:Route)=>{
  switch(r.page){
- case 'private':return <PrivatePage c={c} dark={dark} identity={identity} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu} liveAccount={!!memberUserId} owner={memberUserId} account={account} retryAccount={retry} onPhotoPress={openPhoto}/>;
+ case 'private':return <PrivatePage c={c} dark={dark} identity={identity} locale={locale} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu} liveAccount={!!memberUserId} owner={memberUserId} account={account} retryAccount={retry} onPhotoPress={openPhoto}/>;
  case 'social':return <SocialPage c={c} dark={dark} identity={identity} privacy={prefs} posts={profilePosts} activity={memberUserId?{feedback:activityFeedback}:undefined} tab={tab} setTab={setTab} privateOnly={privateOnly} setPrivateOnly={setPrivateOnly} selected={selected} setSelected={setSelected} batch={batch} setBatch={setBatch} go={go} back={back} manage={()=>setSheet('manage')} share={()=>setSheet('share')} reduce={reduce} active={r===current}/>;
  case 'privacy':return memberUserId ? <ProfilePrivacyScreen onBack={back}/> : <PrivacyPage c={c} prefs={prefs} setPrefs={setPrefs} back={back} more={()=>go({id:'more-privacy',page:'utility',title:'More privacy settings'})}/>;
  case 'media':
@@ -185,6 +186,21 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  case 'bodyAvatar':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="My avatar" c={c} back={back}/><ScrollView contentContainerStyle={{padding:14,paddingBottom:insets.bottom+20}}><BodyAvatarEditor c={c} initial={avatar} onSave={value=>{saveAvatar(value);back();}}/></ScrollView></View>;
  case 'creator':return <View style={{flex:1,backgroundColor:c.bg}}><Header title="Creator center" c={c} back={back}/><Row c={c} label="Create a work" onPress={()=>go({id:'media',page:'media'})}/><Row c={c} label="My works" value={String(filterPosts(profilePosts,'Works').length)} onPress={()=>{setTab('Works');back();}}/><Empty c={c} text="Creator workspace"/></View>;
  default:
+ if(memberUserId&&r.id===memberDaysRoute){
+  const tenure=readMemberTenure(account?.createdAt);
+  return <View style={{flex:1,backgroundColor:c.bg}} testID="member-days-details">
+   <Header title="Days with us" c={c} back={back}/>
+   {tenure?<View style={[s.panel,{margin:14,backgroundColor:c.surface,gap:8}]}>
+    <Text style={{color:c.ink,fontSize:24,fontWeight:'600'}}>
+     {new Intl.NumberFormat(locale).format(tenure.days)} {tenure.days===1?'day':'days'}
+    </Text>
+    <Text style={{color:c.muted}}>Member since {new Intl.DateTimeFormat(locale,{dateStyle:'long',timeZone:'UTC'}).format(tenure.joinedAt)}</Text>
+   </View>:account?<View style={{padding:14,gap:12,alignItems:'flex-start'}}>
+    <Text style={{color:c.muted}}>Membership date unavailable.</Text>
+    <Pill c={c} label="Try again" onPress={retry}/>
+   </View>:<ActivityIndicator accessibilityLabel="Loading membership date" color={c.accent} style={{marginTop:24}}/>}
+  </View>;
+ }
  if(memberUserId&&r.id==='advanced-profile')return <MessagesScreen
   onBack={back} connectionProfileId={memberUserId} registerConnectionBack={registerConnectionBack} onOpenProfileMenu={()=>setMenu('menu')}
   onOpenProfileQr={memberQrNavigation?()=>go({id:'qr',page:'utility'}):undefined}
