@@ -1,3 +1,4 @@
+import {bottomNavAnchor, bottomNavBackground, bottomNavFrame} from '../../shared/ui/bottomNavigation';
 import {useFeatureTheme} from '../../shared/quickMenu/useFeatureTheme';
 /**
  * WOULIB — complete feature in ONE file (React Native / Expo + Reanimated + react-native-svg + react-native-maps).
@@ -1692,15 +1693,9 @@ function WoulibHome({
       {/* Bottom navigation */}
       <View
         style={{
-          position: 'absolute',
-          left: 16,
-          right: 16,
-          bottom: 14,
-          height: 68,
-          width: undefined,
-          alignSelf: 'stretch',
-          borderRadius: 18,
-          backgroundColor: t.card,
+          ...bottomNavAnchor,
+          ...bottomNavFrame,
+          backgroundColor: bottomNavBackground(t.card),
           borderWidth: 1,
           borderColor: t.line,
           flexDirection: 'row',

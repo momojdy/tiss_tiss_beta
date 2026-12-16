@@ -1,3 +1,4 @@
+import {bottomNavBackground, bottomNavFrame} from '../../../shared/ui/bottomNavigation';
 import { StyleSheet } from 'react-native';
 import { PINK_BG, BLACK87, GOLD, MAGENTA, F_MONT_ITALIC, F_INTER_TIGHT, LAVENDER, F_INTER } from './homeConstants';
 
@@ -20,7 +21,7 @@ export const s=StyleSheet.create({
   notif:{marginTop:8,paddingHorizontal:10,paddingVertical:8,borderRadius:8,backgroundColor:'rgba(0,0,0,0.12)',flexDirection:'row',alignItems:'center'},
   popup:{paddingHorizontal:10,paddingVertical:8,borderRadius:30,backgroundColor:PINK_BG,flexDirection:'row',alignItems:'center'},
   promoBadge:{paddingHorizontal:10,paddingVertical:4,borderRadius:20,backgroundColor:MAGENTA},
-  nav:{height:65,borderRadius:18,backgroundColor:'rgba(255,255,255,0.88)',borderWidth:1,borderColor:'rgba(255,255,255,0.55)',flexDirection:'row',alignItems:'center',justifyContent:'space-evenly',elevation:5,shadowColor:'#000',shadowOpacity:.13,shadowRadius:5,shadowOffset:{width:0,height:2}},
+  nav:{...bottomNavFrame,backgroundColor:bottomNavBackground(),borderWidth:1,borderColor:'rgba(255,255,255,0.55)',flexDirection:'row',alignItems:'center',justifyContent:'space-evenly',elevation:5,shadowColor:'#000',shadowOpacity:.13,shadowRadius:5,shadowOffset:{width:0,height:2}},
   homeButton:{flex:1,minWidth:0,height:60,alignItems:'center'},
   homeCircle:{marginTop:2,width:56,height:56,borderRadius:28,borderWidth:1,borderColor:'#E8CFE0',alignItems:'center',justifyContent:'center',overflow:'hidden'},
   homeLogo:{width:54,height:54,borderRadius:27},

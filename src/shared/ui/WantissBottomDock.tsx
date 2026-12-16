@@ -1,3 +1,4 @@
+import {bottomNavPadding} from './bottomNavigation';
 import {useWantissLanguage} from '../../lib/wantissLanguage';
 import {useMainAppearance} from '../appearance/useAppearance';
 import {MAIN_DARK,useMainStyles} from '../appearance/mainStyles';
@@ -41,7 +42,7 @@ export function WantissBottomDock({activeTab='home',onHomePress,onShowcasePress,
  const color=(tab:WantissDockTab)=>activeTab===tab?(dark?MAIN_DARK.accent:MAGENTA):(dark?MAIN_DARK.muted:NAV_MUTED);
  const labelStyle=(tab:WantissDockTab)=>activeTab===tab?{color:dark?MAIN_DARK.accent:MAGENTA}:undefined;
  const state=(tab:WantissDockTab,action?:()=>void)=>({selected:activeTab===tab,disabled:activeTab!==tab&&!action});
- return <View style={{paddingHorizontal:14}} pointerEvents="box-none">
+ return <View style={bottomNavPadding} pointerEvents="box-none">
   <View style={s.nav} testID="wantiss-bottom-dock">
     <Pressable testID="home-dock-home" accessibilityRole="button" accessibilityLabel={t('Home')} accessibilityState={state('home',onHomePress)} disabled={state('home',onHomePress).disabled} onPress={onHomePress} style={s.homeButton}>
       <View style={s.homeCircle}>

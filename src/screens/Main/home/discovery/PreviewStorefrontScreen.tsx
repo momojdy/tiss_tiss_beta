@@ -1,3 +1,4 @@
+import {BOTTOM_NAV_CLEARANCE, bottomNavAnchor, bottomNavBackground, bottomNavFrame} from '../../../../shared/ui/bottomNavigation';
 import {QUICK_MENU_DOT_SIZES} from '../../../../shared/quickMenu/FloatingQuickMenuButton';
 import {PreviewChatQuickMenu,type ChatQuickMenuPage} from './PreviewChatQuickMenu';
 import type {PreviewChatSession} from './previewSellerChatModel';
@@ -31,7 +32,7 @@ type IconName = keyof typeof Feather.glyphMap;
 const DOCK: readonly { key: 'catalog' | 'message' | 'arrivals'; label: string }[] = [
   {key: 'catalog', label: 'Products'}, {key: 'message', label: 'Message'}, {key: 'arrivals', label: 'New'},
 ];
-const DOCK_HEIGHT = 52;
+const SHOP_HOME_SIZE = 52;
 
 /** Same approved thin shop-link glyph as the product detail page. */
 function StoreHomeIcon({color}: {color: string}) {
@@ -120,8 +121,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
   const insets = useSafeAreaInsets();
   const {fontScale} = useWindowDimensions();
   const calendarStripHeight = CALENDAR_STRIP_HEIGHT + Math.ceil(Math.max(0, fontScale - 1) * 42);
-  const dockBottom = Math.max(insets.bottom, 8) + 6;
-  const dockClearance = DOCK_HEIGHT + dockBottom + 8;
+  const dockClearance = BOTTOM_NAV_CLEARANCE + 8;
   const [anchor] = useState(() => new Date());
   const items = useMemo(() => buildStoreItems(selectPreviewStoreProducts(sellerId), sellerId, anchor), [sellerId, anchor]);
   const seller = items[0]?.product.sellerName ?? 'Shop';
@@ -450,7 +450,7 @@ export function PreviewStorefrontScreen({sellerId, initialPane = 'catalog', acti
       {viewState==='ready' && (pane === 'catalog' || pane === 'categories') && showCompact ? <Pressable accessibilityRole="button" accessibilityLabel="Open cart" testID="preview-store-floating-cart"
         onPress={onCart} style={[s.floatingCart, {bottom: dockClearance}]}><Feather name="shopping-cart" color="#fff" size={19}/>{cartCount ? <Text style={s.cartCount}>{Math.min(cartCount, 99)}</Text> : null}</Pressable> : null}
     </View>
-    <View pointerEvents="box-none" style={[s.dock, {bottom: dockBottom}]} accessibilityElementsHidden={blocked}
+    <View pointerEvents="box-none" style={s.dock} accessibilityElementsHidden={blocked}
       importantForAccessibility={blocked ? 'no-hide-descendants' : 'auto'}>
       <Pressable accessibilityRole="tab" accessibilityLabel="Shop home" accessibilityState={{selected: pane === 'home'}}
         testID="preview-store-dock-home" onPress={() => choosePane('home')}
@@ -611,14 +611,14 @@ const s = StyleSheet.create({
   unreadDot:{position:'absolute',top:10,right:9,width:6,height:6,borderRadius:3,backgroundColor:colors.accent},
   menuUnread:{position:'absolute',top:0,right:0,fontSize:9,color:'#fff',backgroundColor:colors.accent,borderRadius:8,paddingHorizontal:4},
   cartCount: {position: 'absolute', top: 1, right: 1, fontSize: 8, color: colors.accent, backgroundColor: '#fff', borderRadius: 6, paddingHorizontal: 3},
-  dock: {position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 10, zIndex: 2},
-  dockSurface: {height: DOCK_HEIGHT, backgroundColor: 'rgba(255,255,255,0.88)', borderRadius: DOCK_HEIGHT / 2,
+  dock: {...bottomNavAnchor, flexDirection: 'row', alignItems: 'center', gap: 10, zIndex: 2},
+  dockSurface: {...bottomNavFrame, backgroundColor: bottomNavBackground(),
     borderWidth: .5, borderColor: '#E8CFE0', elevation: 2, shadowColor: '#000', shadowOpacity: .10,
     shadowRadius: 5, shadowOffset: {width: 0, height: 2}},
-  dockHome: {width: DOCK_HEIGHT, alignItems: 'center', justifyContent: 'center'},
-  dockHomeSelected: {borderColor: colors.accent, backgroundColor: 'rgba(255,248,252,0.88)'},
+  dockHome: {width: SHOP_HOME_SIZE, height: SHOP_HOME_SIZE, borderRadius: SHOP_HOME_SIZE / 2, alignItems: 'center', justifyContent: 'center'},
+  dockHomeSelected: {borderColor: colors.accent, backgroundColor: bottomNavBackground('#FFF8FC')},
   dockGroup: {flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 5},
-  dockItem: {flex: 1, minWidth: 0, height: DOCK_HEIGHT - 2, paddingHorizontal: 2, justifyContent: 'center', alignItems: 'center'},
+  dockItem: {flex: 1, minWidth: 0, height: SHOP_HOME_SIZE - 2, paddingHorizontal: 2, justifyContent: 'center', alignItems: 'center'},
   dockDivider: {width: .5, height: 19, backgroundColor: '#E8CFE0'},
   dockText: {fontSize: 13, color: colors.ink, fontWeight: '500'},
   dockPressed: {opacity: .65},

@@ -1,3 +1,4 @@
+import {bottomNavBackground, bottomNavFrame, bottomNavFullWidthAnchor, bottomNavPadding} from '../../shared/ui/bottomNavigation';
 import { featureOrigin, type Feature } from '../../shared/featurePalette/contract';
 import { supabase } from '../../lib/supabase';
 import { useFeatureAppearance } from '../../shared/appearance/useAppearance';
@@ -165,16 +166,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F8F3',
   },
   navOuter: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 18,
-    paddingHorizontal: 14,
+    ...bottomNavFullWidthAnchor,
+    ...bottomNavPadding,
   },
   walletNav: {
-    height: 65,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.88)',
+    ...bottomNavFrame,
+    backgroundColor: bottomNavBackground(),
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.55)',
     flexDirection: 'row',

@@ -1605,7 +1605,7 @@ test('storefront route only replaces seller catalogue and has no backend depende
   assert.match(store, /label: 'Messages', action: openMessage/);
   assert.match(journey, /onCart=\{model\.openCart\} onMessage=\{model\.openShopChat\}/);
   assert.match(store, /strokeWidth=\{1\.4\}/);
-  assert.match(store, /backgroundColor: 'rgba\(255,255,255,0\.88\)'/);
+  assert.match(store, /backgroundColor: bottomNavBackground\(\)/);
   assert.match(store, /contentContainerStyle=\{\{paddingHorizontal: 6, paddingBottom: dockClearance\}\}/);
   assert.doesNotMatch(store, /StoreGuide|setGuide|openGuide|preview-store-guide/);
   assert.match(store, /preview-store-arrivals/);
@@ -1902,9 +1902,9 @@ test('storefront product save uses a solid accent heart when saved and the same 
 test('product purchase docks match homepage corners and share the tab surface, with distinct purchase buttons', () => {
   const pdp=fs.readFileSync(path.join(directory,'PreviewProductScreen.tsx'),'utf8');
   const home=fs.readFileSync(path.join(directory,'..','homeStyles.ts'),'utf8');
-  const nav=home.match(/nav:\{[^}]*borderRadius:(\d+)/);
-  assert.ok(nav);
-  assert.equal(Number(nav[1]),18);
+  assert.match(home,/nav:\{\.\.\.bottomNavFrame,backgroundColor:bottomNavBackground\(\)/);
+  const navigation=load('../../../../shared/ui/bottomNavigation');
+  assert.equal(navigation.bottomNavFrame.borderRadius,18);
   assert.match(pdp,/const PRODUCT_CHROME_SURFACE = 'rgba\(255,255,255,0\.97\)'/);
   for (const key of ['heroHeaderScrolled','sectionTabs','dockPill']) {
     const start=pdp.indexOf('  '+key+': {');
@@ -1912,7 +1912,7 @@ test('product purchase docks match homepage corners and share the tab surface, w
     // dockPill is multiline, so inspect to the next style key instead of a newline.
     const full=pdp.slice(start).split(/\n  \w+: \{/)[0];
     assert.match(full,/backgroundColor: PRODUCT_CHROME_SURFACE/);
-    if (key==='dockPill') assert.match(full,new RegExp('borderRadius: '+nav[1]+', borderWidth: 0\\.5'));
+    if (key==='dockPill') assert.match(full,new RegExp('borderRadius: '+navigation.bottomNavFrame.borderRadius+', borderWidth: 0\\.5'));
   }
   for (const id of ['preview-product-dock','preview-disclosure-purchase-dock']) {
     const dock=pdp.split('testID="'+id+'"')[1].split('\n        </View>')[0];
@@ -3524,4 +3524,15 @@ test('signed-in Cart and product pickers use the owned address book and omit ill
   a.updateCartAddress(a.cartAddress);assert.equal(selection,address.id);
   const b=host.render('account-b:PH','account-b');assert.deepEqual(b.cartAddress.addresses,[]);
   selection=null;b.updateCartAddress(a.cartAddress);assert.equal(selection,null);
+});
+
+
+test('bottom navigation shares its height, outer insets and surface opacity', () => {
+  const nav=load('../../../../shared/ui/bottomNavigation');
+  assert.equal(nav.bottomNavFrame.height,65);
+  assert.deepEqual(nav.bottomNavAnchor,{position:'absolute',left:14,right:14,bottom:18});
+  assert.deepEqual(nav.bottomNavFooter,{paddingHorizontal:14,paddingBottom:18});
+  assert.equal(nav.BOTTOM_NAV_CLEARANCE,83);
+  assert.equal(nav.bottomNavBackground(),'rgba(255,255,255,0.88)');
+  assert.equal(nav.bottomNavBackground('#17171A'),'rgba(23,23,26,0.88)');
 });

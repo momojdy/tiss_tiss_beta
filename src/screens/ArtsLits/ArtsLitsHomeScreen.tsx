@@ -1,3 +1,4 @@
+import {BOTTOM_NAV_GAP, BOTTOM_NAV_HEIGHT, bottomNavAnchor, bottomNavBackground, bottomNavFrame} from '../../shared/ui/bottomNavigation';
 import {useFeatureAppearance} from '../../shared/appearance/useAppearance';
 import {useProfileActivity} from '../../lib/useProfileActivity';
 import {translateMain} from '../../lib/mainLanguageCopy';
@@ -50,7 +51,7 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox,membe
   const appearance=useFeatureAppearance('artslits',prefs.theme);
   const [profile,setProfile]=useState<Profile>('returning'),[connection,setConnection]=useState<Connection>('live'),[connected,setConnected]=useState<boolean|null>(null),[language,setLanguage]=useState<Language>('normal'),[sponsorScenario,setSponsorScenario]=useState<SponsorScenario>('active');
   const sponsor=sponsorScenario!=='inactive',setSponsor=(v:boolean)=>setSponsorScenario(v?'active':'inactive');
-  const [dockHeight,setDockHeight]=useState(65);
+  const [dockHeight,setDockHeight]=useState(BOTTOM_NAV_HEIGHT);
   const [layout,setLayout]=useState<HomeLayout>(defaultLayout),[displayMode,setDisplayMode]=useState<DisplayMode>('personalized'),[currency,setCurrency]=useState<PreviewCurrency>('USD');
   const [draftLayout,setDraftLayout]=useState<HomeLayout|null>(null),[previousLayout,setPreviousLayout]=useState<HomeLayout|null>(null),[locale,setLocale]=useState<PreviewLocale>('en'),[region,setRegion]=useState<PreviewRegion>('HT');
   const effectiveLayout=displayMode==='cms'&&draftLayout?draftLayout:layout;
@@ -224,7 +225,7 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox,membe
     if(pendingJump.current===id){cancelJump();scroll.current?.scrollTo({y,animated:!reducedMotion});}
   }
   // Same root-relative placement as Flyz, Goodies, Gatherz and Prezo. App owns the Android bottom inset.
-  const dockBottom=18;
+  const dockBottom=BOTTOM_NAV_GAP;
   const dockExtra=Math.ceil(13*Math.max(1,fontScale))-13;
   // Reserve a little extra space beside Home; all four labeled tabs share the rest equally.
   const previousEyeWidth=Math.max(96,Math.min(122,screenWidth*.29));
@@ -252,8 +253,8 @@ export default function ArtsLitsHomeScreen({onBack,onUniversalAction,inbox,membe
         {rows.map(item=><View key={item.id} testID={'arts-lits-section-'+item.id} collapsable={false} onLayout={e=>{const {y}=e.nativeEvent.layout;recordSection(item.id,y);}} style={{width:'100%',flexShrink:0,alignItems:'stretch'}}>{item.content}</View>)}
       </SpillScrollView>
       {!active&&!menuVisible&&<FloatingQuickMenuButton testID="arts-lits-floating-quick-menu" top={Math.max(19,insets.top)+1} right={inset} background={dark?'#f0e9dd':p.teal} color={p.paper} onPress={()=>{if(!spillTarget){spillProgress.set(0);setMenuVisible(true);}}}/>}
-      <View pointerEvents={active?'none':'box-none'} accessibilityElementsHidden={!!active} importantForAccessibility={active?'no-hide-descendants':'auto'} testID="arts-lits-dock-position" style={{position:'absolute',left:14,right:14,bottom:dockBottom,zIndex:100}}>
-        <View testID="arts-lits-bottom-nav" onLayout={e=>{const height=Math.ceil(e.nativeEvent.layout.height);setDockHeight(old=>old===height?old:height);}} accessibilityRole="tablist" style={{height:65+dockExtra,overflow:'visible',borderRadius:18,backgroundColor:dark?'rgba(20,32,33,0.88)':'rgba(255,255,255,0.88)',borderWidth:1,borderColor:dark?'rgba(129,201,192,0.40)':'rgba(255,255,255,0.55)',flexDirection:'row',alignItems:'center',justifyContent:'space-evenly',elevation:5,shadowColor:'#000',shadowOpacity:.13,shadowRadius:5,shadowOffset:{width:0,height:2}}}>
+      <View pointerEvents={active?'none':'box-none'} accessibilityElementsHidden={!!active} importantForAccessibility={active?'no-hide-descendants':'auto'} testID="arts-lits-dock-position" style={{...bottomNavAnchor,zIndex:100}}>
+        <View testID="arts-lits-bottom-nav" onLayout={e=>{const height=Math.ceil(e.nativeEvent.layout.height);setDockHeight(old=>old===height?old:height);}} accessibilityRole="tablist" style={{...bottomNavFrame,height:BOTTOM_NAV_HEIGHT+dockExtra,overflow:'visible',backgroundColor:bottomNavBackground(dark?'#142021':undefined),borderWidth:1,borderColor:dark?'rgba(129,201,192,0.40)':'rgba(255,255,255,0.55)',flexDirection:'row',alignItems:'center',justifyContent:'space-evenly',elevation:5,shadowColor:'#000',shadowOpacity:.13,shadowRadius:5,shadowOffset:{width:0,height:2}}}>
           {tabs.map(name=>{
             const home=name==='Home',center=name==='Artrium',bazaar=name==='Bazaar';
             const [artWidth,artHeight]=artSize[name];

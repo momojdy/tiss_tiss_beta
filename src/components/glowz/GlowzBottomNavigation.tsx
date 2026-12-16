@@ -1,3 +1,4 @@
+import {bottomNavBackground, bottomNavFooter, bottomNavFrame} from '../../shared/ui/bottomNavigation';
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import { useGlowzNav } from '../../navigation/glowz/GlowzNavigationContext';
@@ -21,13 +22,12 @@ export function GlowzBottomNavigation() {
   return (
     <View
       accessibilityRole="tablist"
-      style={{ paddingHorizontal: 14, paddingBottom: 18 }}
+      style={bottomNavFooter}
     >
       <View
         style={{
-          height: 65,
-          borderRadius: 18,
-          backgroundColor: mode === 'dark' ? 'rgba(30,25,23,0.82)' : 'rgba(255,247,240,0.82)',
+          ...bottomNavFrame,
+          backgroundColor: bottomNavBackground(mode === 'dark' ? '#1E1917' : '#FFF7F0'),
           borderWidth: 1,
           borderColor: mode === 'dark' ? 'rgba(255,247,240,0.12)' : 'rgba(55,48,45,0.10)',
           flexDirection: 'row',

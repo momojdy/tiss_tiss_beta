@@ -1,3 +1,4 @@
+import {bottomNavFullWidthAnchor} from '../../shared/ui/bottomNavigation';
 /** Wantiss Home — composition and existing host callbacks. */
 import {useMainAppearance} from '../../shared/appearance/useAppearance';
 import {MAIN_DARK} from '../../shared/appearance/mainStyles';
@@ -148,7 +149,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     <View pointerEvents="box-none" style={{position:'absolute',left:8,right:23,bottom:102,height:40}}>
     {!preview.enabled&&home.eligibility?.popup?<MainPromoPopup/>:null}
     </View>
-    <View style={{position:'absolute',left:0,right:0,bottom:18}}>
+    <View style={bottomNavFullWidthAnchor}>
     <BottomNav indicators={dockIndicators} onHomePress={onHomePress} onMePress={onMePress} onMessagesPress={onMessagesPress} onShowcasePress={preview.enabled?()=>preview.discover():undefined} onCartPress={preview.enabled?preview.openCart:undefined} previewCartCount={preview.enabled?preview.cartCount:0}/>
     </View>
     </View>

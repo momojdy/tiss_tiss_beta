@@ -1,10 +1,11 @@
+import {bottomNavBackground} from '../../shared/ui/bottomNavigation';
 import React from 'react';
 import type {SpillClock} from './spillClock';
 import type {Palette} from './design';
 export type LiveWave={from:Palette;to:Palette;progress:number;width:number;height:number;clock?:SpillClock};
 const passiveEvent=()=>{};
 const presentationCache=new WeakMap<React.ReactElement,Map<string,React.ReactNode>>();
-const dockColors=[['rgba(255,255,255,0.88)','rgba(20,32,33,0.88)'],['rgba(255,255,255,0.55)','rgba(129,201,192,0.40)'],['#ffffff55','#ffffff0a']] as const;
+const dockColors=[[bottomNavBackground(),bottomNavBackground('#142021')],['rgba(255,255,255,0.55)','rgba(129,201,192,0.40)'],['#ffffff55','#ffffff0a']] as const;
 // Build a passive presentation of the destination theme. Spatial blending is
 // exclusively the clipping mask's job: never choose a color by an element's centre.
 export function targetThemeTree(node:React.ReactNode,from:Palette,to:Palette):React.ReactNode{

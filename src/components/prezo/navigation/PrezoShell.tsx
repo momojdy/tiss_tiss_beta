@@ -1,3 +1,4 @@
+import { BOTTOM_NAV_CLEARANCE } from '../../../shared/ui/bottomNavigation';
 import React, { useState } from 'react';
 import { StatusBar, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { PrezoChromeProvider } from '../../../features/prezo/PrezoChromeContext';
@@ -17,7 +18,6 @@ export const PrezoShell = () => {
   const tabBar = showsTabBar(navigation.route) && !isWide;
 
   const [headerHeight, setHeaderHeight] = useState(100);
-  const [tabHeight, setTabHeight] = useState(0);
   // Route screens scroll inside the viewport below the fixed header, stripe, and bottom nav.
   const chrome = { top: 0, bottom: 0 };
 
@@ -28,7 +28,7 @@ export const PrezoShell = () => {
         <View
           style={[
             styles.body,
-            { paddingTop: headerHeight, paddingBottom: tabBar ? tabHeight : 0 },
+            { paddingTop: headerHeight, paddingBottom: tabBar ? BOTTOM_NAV_CLEARANCE : 0 },
           ]}
         >
           <View style={styles.stripe} />
@@ -40,11 +40,7 @@ export const PrezoShell = () => {
       <PrezoHeader
         onLayout={(event: LayoutChangeEvent) => setHeaderHeight(event.nativeEvent.layout.height)}
       />
-      {tabBar ? (
-        <PrezoTabBar
-          onLayout={(event: LayoutChangeEvent) => setTabHeight(event.nativeEvent.layout.height)}
-        />
-      ) : null}
+      {tabBar ? <PrezoTabBar /> : null}
       <ToastHost bottomOffset={tabBar ? 150 : 96} />
     </View>
   );

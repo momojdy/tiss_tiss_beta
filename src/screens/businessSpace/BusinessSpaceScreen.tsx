@@ -1,3 +1,4 @@
+import {bottomNavAnchor, bottomNavBackground, bottomNavFrame} from '../../shared/ui/bottomNavigation';
 import {useFeatureAppearance} from '../../shared/appearance/useAppearance';
 import {featureOrigin} from '../../shared/featurePalette/contract';
 import {loadBusinessPreferences,saveBusinessPreferences} from '../../services/goodiesWorkspace';
@@ -253,7 +254,7 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
     <AppCtx.Provider value={app}>
       <View style={{ flex: 1, backgroundColor: t.bg }}>
         {meta.e?<View style={{padding:16,paddingTop:ins.top+20}}><ErrBox e={meta.e} retry={meta.reload}/></View>:meta.l&&!meta.d?<View style={{padding:16,paddingTop:ins.top+20,gap:12}}><Skel h={90}/><Skel h={260}/></View>:<Home key={user.id+biz.id}/>}
-        <View style={{ position: 'absolute', bottom: ins.bottom + 12, left: 12, right: 12, minHeight: 66, borderRadius: 20, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 4, elevation: 6, shadowColor: '#101828', shadowOpacity: 0.1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, zIndex: 10 }}>
+        <View style={{ ...bottomNavAnchor, ...bottomNavFrame, backgroundColor: bottomNavBackground(t.card), borderWidth: 1, borderColor: t.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 4, elevation: 6, shadowColor: '#101828', shadowOpacity: 0.1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, zIndex: 10 }}>
           {TABS.map(([label, icon, key]) => { const on = (panel?.name ?? null) === key && !top; return (
             <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={() => app.tab(key)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 8 }}>
               <MaterialCommunityIcons name={icon as any} size={22} color={on ? t.blue : t.mute} /><Text style={{ fontSize: 10, fontWeight: '700', color: on ? t.blue : t.mute }}>{label}</Text>

@@ -16,21 +16,13 @@ Standalone shopping previews can still use their example address book and seller
 
 TypeScript, lint, the Expo web export and focused address and Goodies checkout tests passed. Chromium used isolated synthetic address records to verify light and dark appearance, selecting an address from Cart and checkout, product delivery, adding, editing, changing the default, deleting and recovering from a failed refresh. The broader Home and Following suites reproduced their pre-existing failures at the same baseline. The live database was queried read-only.
 
-## Bottom navigation audit
+## Bottom navigation
 
-The bars vary across features. The common Home and Me dock is 65 units high, with 14-unit side margins, an 18-unit bottom gap and 88% background opacity. Wallet Home, Flyz Home and Gatherz matched those measurements in the 390 × 844 browser harness. The source audit found the following exceptions.
+The buyer and seller navigation docks share the Home and Me layout in `src/shared/ui/bottomNavigation.ts`. The standard frame is 65 layout units high, with 14-unit side gutters, an 18-unit bottom gap inside the app viewport and an 88% surface tint. Each feature keeps its palette and its existing icon sizes, order and alignment. Arts & Litts keeps its extra height for larger accessibility text sizes.
 
-| Surface | Placement, size or opacity difference |
-| --- | --- |
-| Flyz My Trips | 76 high, 16 at each side, 12 from the bottom, 72% opacity |
-| Flyz Deals | 76 high, 16 at each side, 12 from the bottom, solid |
-| Flyz Moments | At least 78 high and full width, flush to the bottom, solid |
-| Woulib | 68 high, 16 at each side, 14 from the bottom, solid |
-| Glowz and Prezo | Glowz uses 82% opacity. Prezo uses 88% tint with a separate blur layer. |
-| Main Cart, Bidz, Habita, Rideza and Services | Use route-specific bottom safe-area calculations. The Cart dock also sits in a different layout from Home and Me. |
-| Arts & Litts and seller Business Space | The Arts & Litts dock grows with the text scale. Business Space uses a solid dock at least 66 high with 12-unit side margins and an inset-based bottom position. |
+The shared frame covers Home, Following, Me, Cart, storefront navigation, Wallet Home, Goodies, Flyz, Stayz, Woulib, Gatherz, Glowz, Prezo, Frenzies, Konsoliss, Bidz, Habita, Rideza, Services, Arts & Litts and seller Business Space. The app root handles the Android system navigation inset. Cart and the feature docks use the same 18-unit gap within that root. Sticky checkout buttons, composers and sheet actions follow their own layouts.
 
-Navigation measurements are in layout units. The browser confirmed the Flyz and Woulib differences. Device safe areas and blur still need physical iOS and Android verification.
+Chromium measured 23 rendered bars at 390 × 844 and 360 × 800, including simulated app-level system spacing at the narrower size. Twelve surfaces also passed the dark appearance measurements. The browser checks used isolated test data. TypeScript, lint, the web export and focused navigation tests passed. The broader Home suites reproduced their baseline failures. Physical iOS and Android checks remain pending.
 
 ## Creator Center and member discussions
 

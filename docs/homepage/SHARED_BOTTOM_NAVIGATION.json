@@ -1,0 +1,103 @@
+{
+  "src/screens/Main/home/discovery/PreviewCartWorkspaceScreen.tsx": {
+    "before": "1ede518020839a43212efc39e8f582d6a27f6e5f",
+    "after": "fd8eecd35ad5c22d98e0c72539f4fb8388ba3589",
+    "reverseEdits": [
+      [0, 71, ""],
+      [402, 0, ",Platform"],
+      [497, 0, "import {useSafeAreaInsets} from 'react-native-safe-area-context';\n"],
+      [2818, 0, " const insets=useSafeAreaInsets();\n"],
+      [2929, 13, "18+("],
+      [2943, 0, "latform.OS==='android'?insets.bottom:0)"]
+    ]
+  },
+  "src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx": {
+    "before": "37c90065223cbc323f0f90bc512711dcf71e10fb",
+    "after": "70afc188c47bb39377c9be02575ffa8aa3fd29f8",
+    "reverseEdits": [
+      [0, 131, ""],
+      [2637, 2, "D"],
+      [2640, 1, "CK"],
+      [2643, 2, ""],
+      [2646, 2, ""],
+      [2649, 2, "GHT"],
+      [8852, 0, "  const dockBottom = Math.max(insets.bottom, 8) + 6;\n"],
+      [8876, 1, "D"],
+      [8878, 9, ""],
+      [8888, 1, "K_H"],
+      [8890, 6, "IGHT + dockBottom"],
+      [34733, 0, "["],
+      [34739, 0, ", {bottom: dockBottom}]"],
+      [51139, 4, "p"],
+      [51144, 0, "si"],
+      [51145, 1, "i"],
+      [51147, 5, ""],
+      [51153, 2, ": 'abs"],
+      [51156, 0, "lute', left: 12, "],
+      [51157, 0, "ight: 12"],
+      [51240, 16, "h"],
+      [51257, 0, "ight: DOCK_HEIGHT"],
+      [51276, 0, "'rgba(255,255,255,0.88)', "],
+      [51278, 12, ""],
+      [51291, 3, ""],
+      [51295, 2, "erRadius: DOCK_HEIGHT / 2"],
+      [51478, 2, "D"],
+      [51481, 1, "CK"],
+      [51484, 2, ""],
+      [51487, 2, ""],
+      [51490, 13, "G"],
+      [51504, 46, "T"],
+      [51667, 20, ""],
+      [51688, 4, "rgba(255,24"],
+      [51693, 3, ",252,0.88"],
+      [51697, 0, "'"],
+      [51846, 2, "D"],
+      [51849, 1, "CK"],
+      [51852, 2, ""],
+      [51855, 2, ""],
+      [51858, 2, "GHT"]
+    ]
+  },
+  "src/screens/Main/home/homeStyles.ts": {
+    "before": "f407c48fe53cd9989c00a7be353ace3d1dff2782",
+    "after": "82dc3fe716bbd7da0aabda986fd2d973c2d47591",
+    "reverseEdits": [
+      [0, 89, ""],
+      [2380, 3, "height:65,"],
+      [2385, 8, ""],
+      [2394, 2, "d"],
+      [2397, 0, "rRadius:18"],
+      [2414, 14, "'"],
+      [2429, 4, "gba"],
+      [2434, 0, "255,255,255,0.88"],
+      [2435, 0, "'"]
+    ]
+  },
+  "src/screens/Main/mainHomeScreen.tsx": {
+    "before": "fed17c378c46ab3df157dc5742f99b891bc9ee97",
+    "after": "c850dcc96834e8a4d71f58a1bb476c67cbdebaed",
+    "reverseEdits": [
+      [0, 75, ""],
+      [15443, 0, "{position:'absolute',left:0,right:0,"],
+      [15449, 18, ":18}"]
+    ]
+  },
+  "src/screens/Main/mainMeScreen.tsx": {
+    "before": "b684c1a9970cc760eaab38ab8f3b369401146401",
+    "after": "f0792f1d5fb65a698d6ededfb14422d8473c7522",
+    "reverseEdits": [
+      [0, 75, ""],
+      [11915, 0, "{position:'absolute',left:0,right:0,"],
+      [11921, 18, ":18}"]
+    ]
+  },
+  "src/shared/ui/WantissBottomDock.tsx": {
+    "before": "7e824830f2f6f4bea98f90a63c7770008257e7b3",
+    "after": "847eeb1b6a5dcca9e927d560cc5ea6da2b86193d",
+    "reverseEdits": [
+      [0, 53, ""],
+      [3614, 10, "{p"],
+      [3630, 0, "Horizontal:14}"]
+    ]
+  }
+}

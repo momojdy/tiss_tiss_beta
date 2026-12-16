@@ -1,10 +1,10 @@
+import {BOTTOM_NAV_GAP} from '../../../../shared/ui/bottomNavigation';
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import {cartVoucherGroups} from './previewCheckoutQuote';
 import {cartVoucherChoice} from './previewVoucherModel';
 import {PreviewVoucherSheet} from './PreviewVoucherSheet';
 import React,{useMemo,useRef,useState} from 'react';
-import {Animated,Keyboard,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {Animated,Keyboard,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import {colors,PreviewImage} from './PreviewPrimitives';
 import {usePreviewOverlayBack} from './PreviewNavigationContext';
@@ -27,9 +27,8 @@ function selectionStatus(keys:readonly string[],picked:ReadonlySet<string>){cons
 /** Same Home dock, with the cart checkout controls kept in their own row above it. */
 function CartDock({model,host}:{model:HomeDesignPreviewModel;host?:HostNavigation}){
  const {dark}=useTheme();
- const insets=useSafeAreaInsets();
  const leave=(action?:()=>void)=>{model.close();action?.();};
- return <View style={{paddingTop:5,paddingBottom:18+(Platform.OS==='android'?insets.bottom:0),backgroundColor:dark?'#221C27':'#F8F5F7'}}>
+ return <View style={{paddingTop:5,paddingBottom:BOTTOM_NAV_GAP,backgroundColor:dark?'#221C27':'#F8F5F7'}}>
   <WantissBottomDock activeTab="cart" cartCount={model.cartCount} {...host?.dockIndicators}
    onHomePress={()=>leave(host?.onHome)} onShowcasePress={()=>{model.close();model.discover();}}
    onMessagesPress={host?.onMessages?()=>leave(host.onMessages):undefined}

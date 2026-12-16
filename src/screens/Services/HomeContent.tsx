@@ -1,3 +1,4 @@
+import {bottomNavBackground} from '../../shared/ui/bottomNavigation';
 import React from 'react';
 import {View,Text,Pressable,ScrollView,StyleSheet,type TextStyle,type ViewStyle} from 'react-native';
 import {Image} from 'expo-image';
@@ -7,8 +8,8 @@ import {categories,rows,type RecordItem,type Kind,type Trust} from './model';
 import {categoryArt} from './categoryArt';
 import {covers,portraits} from './photos';
 import {svgIcon} from './icons';
-export const light={bg:'#FCFBFF',ink:'#2B2056',mut:'#68647F',pri:'#7046C7',lav:'#F0EBFA',line:'#E8E2F3',surface:'#fff',nav:'rgba(255,255,255,.88)'};
-export const dark={bg:'#211a31',ink:'#eee9fa',mut:'#bdb3d4',pri:'#b59af6',lav:'#392b55',line:'#514368',surface:'#2d243f',nav:'rgba(33,26,49,.88)'};
+export const light={bg:'#FCFBFF',ink:'#2B2056',mut:'#68647F',pri:'#7046C7',lav:'#F0EBFA',line:'#E8E2F3',surface:'#fff',nav:bottomNavBackground()};
+export const dark={bg:'#211a31',ink:'#eee9fa',mut:'#bdb3d4',pri:'#b59af6',lav:'#392b55',line:'#514368',surface:'#2d243f',nav:bottomNavBackground('#211A31')};
 export type Palette=typeof light;
 export const row:ViewStyle={flexDirection:'row',alignItems:'center'};
 export const fonts={400:'ServicesJakarta400',500:'ServicesJakarta500',600:'ServicesJakarta600',700:'ServicesJakarta700',800:'ServicesJakarta800'} as const;

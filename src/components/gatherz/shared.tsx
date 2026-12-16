@@ -1,3 +1,4 @@
+import {bottomNavAnchor, bottomNavFrame} from '../../shared/ui/bottomNavigation';
 import React from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -103,9 +104,9 @@ export function TicketFront({ admission, event, width, onPress }: { admission: A
 const ICONS: Record<string, React.ComponentProps<typeof MaterialCommunityIcons>['name']> = { home: 'home-outline', favorites: 'heart-outline', moments: 'image-multiple-outline', tickets: 'ticket-confirmation-outline', circles: 'account-group-outline' };
 const NAV_LABEL: Record<string, string> = { home: 'Home', favorites: 'Favorites', moments: 'Moments', tickets: 'Tickets', circles: 'Circles' };
 export function BottomNav({ active, onTab }: { active: RouteName; onTab: (r: RouteName) => void }) {
-  const t = useGatherzTheme(); const ins = useSafeAreaInsets();
+  const t = useGatherzTheme();
   return (
-    <View accessibilityRole="tablist" style={[s.nav, { bottom: 18, backgroundColor: t.navBg, borderColor: t.navBorder }]}>
+    <View accessibilityRole="tablist" style={[s.nav, { backgroundColor: t.navBg, borderColor: t.navBorder }]}>
       {TABS.map(r => { const on = r === active; return (
         <Pressable key={r} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={ROUTES[r].title} onPress={() => onTab(r)} style={[s.tab, on ? { backgroundColor: t.accent, borderRadius: 20 } : null]}>
           <MaterialCommunityIcons name={ICONS[r]} size={24} color={on ? t.onAccent : t.mute} />
@@ -122,7 +123,7 @@ const s = StyleSheet.create({
   card: { borderRadius: radius.card, borderWidth: 0.5, overflow: 'hidden' },
   btn: { height: 50, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 },
   notice: { marginHorizontal: 20, marginTop: 12, padding: 16, borderRadius: radius.card, borderWidth: 0.5 },
-  nav: { position: 'absolute', left: 14, right: 14, height: 65, borderRadius: 18, borderWidth: 0.5, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly', elevation: 5, shadowColor: '#000', shadowOpacity: 0.13, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } },
+  nav: { ...bottomNavAnchor, ...bottomNavFrame, borderWidth: 0.5, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly', elevation: 5, shadowColor: '#000', shadowOpacity: 0.13, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } },
   tab: { flex: 1, minWidth: 0, height: 50, alignItems: 'center', justifyContent: 'center', gap: 2 },
 });
 export const styles = s;

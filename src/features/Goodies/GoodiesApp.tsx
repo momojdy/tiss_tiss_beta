@@ -1,3 +1,4 @@
+import {BOTTOM_NAV_CLEARANCE, bottomNavAnchor, bottomNavBackground, bottomNavFrame} from '../../shared/ui/bottomNavigation';
 /* Goodies customer app entry. Mount inside the main Wantiss app:
      <GoodiesApp onExit={() => navigation.goBack()} />
    Navigation is an internal stack that mirrors v24 (S.stack). Native back (Android) and left-edge swipe (iOS and Android) both call navBack(). */
@@ -286,7 +287,7 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
       {footed ? <View style={{position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 12, paddingHorizontal: 16, paddingBottom: 12 + ins.bottom, backgroundColor: th.bg, borderTopWidth: 0.5, borderTopColor: th.line}}>{r === 'product' ? <ProductFoot /> : r === 'byo' ? <ByoFoot /> : <CheckoutFoot />}</View> : null}
 
       {showCb ? (
-        <View pointerEvents="box-none" style={{position: 'absolute', left: 12, right: 12, bottom: showTabs ? 92 + ins.bottom : 14 + ins.bottom, height: 68, zIndex: 12}}>
+        <View pointerEvents="box-none" style={{position: 'absolute', left: 12, right: 12, bottom: showTabs ? BOTTOM_NAV_CLEARANCE + 9 : 14 + ins.bottom, height: 68, zIndex: 12}}>
           <Animated.View {...cartBannerPan.panHandlers} style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 54, borderRadius: 16, backgroundColor: th.br, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 14, paddingRight: 12, shadowColor: th.br, shadowOpacity: 0.45, shadowRadius: 24, shadowOffset: {width: 0, height: 10}, elevation: 12, transform: [{translateX: cartDragX}]}}>
             <Pressable accessibilityRole="button" accessibilityLabel={label("lbl.browseAutoJGDJ0J", "Open cart")} onPress={() => A.tab('cart')} style={{flex: 1, height: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
               <Row style={{gap: 10}}><View style={{minWidth: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(255,255,255,.25)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6}}><T size={13} weight="600" color="#fff">{cnt()}</T></View><T size={14.5} weight="600" color="#fff">{label("lbl.browseAutoEJBBC2", "Your cart")}</T></Row>
@@ -299,7 +300,7 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
         </View>
       ) : null}
 
-      {showTabs ? <BottomNav r={r} bottom={18} /> : null}
+      {showTabs ? <BottomNav r={r} /> : null}
       <Pressable accessibilityRole="button" accessibilityLabel={label("lbl.cms.94924a30e5ac", "Open Goodies quick menu")} onPress={() => setQuickMenuOpen(true)} style={{position:'absolute',top:ins.top+42,right:12,width:49,height:42,alignItems:'center',justifyContent:'center',flexDirection: 'row',gap:3,backgroundColor:th.bg,borderRadius:22,zIndex:45}}><View style={{width:5,height:5,borderRadius:3,backgroundColor:th.ink}}/><View style={{width:7,height:7,borderRadius:4,backgroundColor:th.ink}}/><View style={{width:10,height:10,borderRadius:5,backgroundColor:th.ink}}/>{goodiesUnreadCount>0?<View style={{position:'absolute',right:-3,top:-7,minWidth:19,height:19,borderRadius:10,paddingHorizontal:4,backgroundColor:th.br,alignItems:'center',justifyContent:'center'}}><Text style={{color:'#FFF',fontSize:10,fontWeight:'600'}}>{goodiesUnreadCount>99?'99+':goodiesUnreadCount}</Text></View>:null}</Pressable>
       <GoodiesQuickMenu visible={quickMenuOpen} close={() => setQuickMenuOpen(false)} onUniversalAction={onUniversalAction} unreadNotifications={unreadNotifications} unreadMessages={unreadMessages} />
       <Sheets sheet={sheet} close={() => setSheet(null)} />
@@ -313,7 +314,7 @@ function TopBar({title}: {title: string}) {
   return <Bar title={title} onBack={A.back} />;
 }
 
-function BottomNav({r, bottom}: {r: string; bottom: number}) {
+function BottomNav({r}: {r: string}) {
   const th = useTheme();
   const item = (id: string, label: string, icon: string) => {
     const on = r === id;
@@ -327,7 +328,7 @@ function BottomNav({r, bottom}: {r: string; bottom: number}) {
     );
   };
   return (
-    <View style={{position: 'absolute', left: 14, right: 14, bottom, height: 65, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.88)', borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.55)', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', shadowColor: '#000', shadowOpacity: 0.13, shadowRadius: 5, shadowOffset: {width: 0, height: 2}, elevation: 5, zIndex: 6}}>
+    <View style={{...bottomNavAnchor, ...bottomNavFrame, backgroundColor: bottomNavBackground(), borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.55)', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', shadowColor: '#000', shadowOpacity: 0.13, shadowRadius: 5, shadowOffset: {width: 0, height: 2}, elevation: 5, zIndex: 6}}>
       {item('home', tr('home'), 'home')}{item('cats', tr('categories'), 'grid')}
       <Pressable accessibilityLabel={tr('search')} onPress={() => A.go('search')} style={{width: 58, height: 58, borderRadius: 29, backgroundColor: th.br, alignItems: 'center', justifyContent: 'center', marginTop: -26, shadowColor: th.br, shadowOpacity: 0.4, shadowRadius: 9, shadowOffset: {width: 0, height: 8}}}><Icon name="search" size={26} color={th.navink} /></Pressable>
       {item('orders', tr('orders'), 'bag')}{item('cart', tr('cart'), 'cart')}
