@@ -10,6 +10,7 @@ import { label as cmsLabel } from '../../features/Goodies/content';
 import { S } from '../../features/Goodies/store';
 import { MAIN_DARK, useMainStyles } from '../../shared/appearance/mainStyles';
 import { useMainAppearance } from '../../shared/appearance/useAppearance';
+import { originColors } from '../../shared/featurePalette/contract';
 import { MainSettingsHeader } from './MainSettingsHeader';
 import { isWishlistAddressComplete } from './profilePreview/wishlistDelivery';
 
@@ -358,7 +359,9 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
                 <Text style={styles.region}>{[address.city, address.department, address.postal_code, address.country].filter(Boolean).join(' · ')}</Text>
                 <Text style={styles.street}>{[address.street_address, address.apartment].filter(Boolean).join(', ')}</Text>
                 <Text style={styles.recipient}>{[address.recipient_name, address.phone_number].filter(Boolean).join('  ')}</Text>
-                {tags.length ? <View style={styles.tags}>{tags.map(tag => <Text key={tag} style={styles.tag}>{tag}</Text>)}</View> : null}
+                {tags.length ? <View style={styles.tags}>{tags.map(tag => (
+                  <Text key={tag} style={[styles.tag, tag === 'Goodies' && lightStyles.goodiesTag]}>{tag}</Text>
+                ))}</View> : null}
               </View>
               <Pressable accessibilityRole="button" accessibilityLabel={'Edit address for ' + address.recipient_name}
                 disabled={busy} onPress={() => openEdit(address)} style={styles.iconButton}>
@@ -442,6 +445,7 @@ const lightStyles = StyleSheet.create({
   recipient: { color: INK, fontSize: 13, lineHeight: 19 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 2 },
   tag: { color: ACCENT, backgroundColor: PINK, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 5, fontSize: 11, fontWeight: '500', overflow: 'hidden' },
+  goodiesTag: { backgroundColor: originColors.goodies, color: '#24170F' },
   manageRow: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 10, marginTop: 6 },
   contacts: { paddingHorizontal: 16, paddingVertical: 15, gap: 7 },
   empty: { alignItems: 'center', padding: 22, gap: 8 },
