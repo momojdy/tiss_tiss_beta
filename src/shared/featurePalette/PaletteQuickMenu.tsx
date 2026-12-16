@@ -1,3 +1,4 @@
+import { QuickMenuHandle } from '../quickMenu/QuickMenuHandle';
 import React,{useState} from 'react';
 import {menuBackground, contrastInk,type Palette} from './contract';
 import {Image,Modal,Pressable,ScrollView,Text,View,useWindowDimensions} from 'react-native';
@@ -29,7 +30,7 @@ export function PaletteQuickMenu({visible,close,onAction,p,palette,dark,reducedM
  const content=<View style={{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(12,8,25,0.45)'}}>
    <Pressable accessibilityRole="button" accessibilityLabel="Close menu" onPress={close} style={{flex:1}}/>
    <View accessibilityViewIsModal style={{backgroundColor:menuBackground(palette,p.paper),borderTopLeftRadius:26,borderTopRightRadius:26,paddingTop:12,paddingBottom:Math.max(28,insets.bottom+12),maxHeight:height*.88}}>
-    <View style={{width:38,height:4,borderRadius:3,backgroundColor:palette.accent??p.teal,alignSelf:'center',marginBottom:22}}/>
+    <QuickMenuHandle />
     <ScrollView style={{marginTop:-8}} contentContainerStyle={{paddingTop:8}} bounces={false} showsVerticalScrollIndicator={false}>
      <View style={{flexDirection:'row',paddingHorizontal:12}}>{primaryQuickActions.map(x=>tile(x,true))}</View>
      {inbox.status==='unavailable'?<Pressable accessibilityRole="button" onPress={inbox.retry} style={{paddingHorizontal:16,paddingVertical:8,minHeight:44}}><Text style={{fontFamily:p.fontFamily,color:p.teal,fontSize:11}}>Unread counts unavailable · Retry</Text></Pressable>:null}

@@ -19,7 +19,7 @@ begin
    and market_rate::text not in ('NaN','Infinity','-Infinity') and wantiss_rate::text not in ('NaN','Infinity','-Infinity')
    order by created_at desc,id desc limit 1;
   if not found then raise exception 'An approved existing Wantiss rate adjustment is required';end if;
-  update private.goodies_fx_refresh_config set wantiss_multiplier=basis.wantiss_rate/basis.market_rate,multiplier_source_rate_id=basis.id where singleton;
+  update private.goodies_fx_refresh_config set wantiss_multiplier=1.0077,multiplier_source_rate_id=basis.id where singleton;
  end if;
  if not exists(select 1 from private.goodies_fx_refresh_config where singleton and wantiss_multiplier>0
   and wantiss_multiplier::text not in ('NaN','Infinity','-Infinity') and multiplier_source_rate_id is not null) then

@@ -352,7 +352,7 @@ function AddCardScreen({ onBack, onDone, clientSecret, publishableKey, contentLa
           {/* ── Hero (sticky) ── */}
           <View style={{ backgroundColor: pageBackground, paddingBottom: micro ? 8 : compact ? 16 : 22, zIndex: 5 }}>
             <Animated.View style={barStyle}>
-              <WalletPageHeader title={cardText("lbl.addcard.dbb87a7e89", "Add New Card")}
+              <WalletPageHeader title={cardText("lbl.addcard.dbb87a7e89", "Add a card")}
                 onBack={onBack} backLabel={cardText("lbl.addcard.76900f1bfd", "Back")} />
             </Animated.View>
             <View style={{ height: 20, backgroundColor: dark ? WALLET_DARK.surface : '#E6EDE1' }} />
@@ -528,7 +528,7 @@ function AddCardScreen({ onBack, onDone, clientSecret, publishableKey, contentLa
           <Animated.View style={[s.paybar, { paddingBottom: 12 + insets.bottom }, payStyle]} pointerEvents={processing ? 'none' : 'auto'}>
             <Pressable onPress={onSave} disabled={processing} style={({ pressed }) => [s.pay, pressed && { transform: [{ scale: 0.97 }] }]}>
               <Text style={{ color: '#fff', fontFamily: FW[500], fontSize: 16 }}>{cardText("lbl.addcard.39d561254a", "Save Card")}</Text>
-              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round"><Path d="M5 12h14M13 6l6 6-6 6" /></Svg>
+              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><Path d="M5 12h14M13 6l6 6-6 6" /></Svg>
             </Pressable>
           </Animated.View>
         )}
@@ -540,7 +540,7 @@ function AddCardScreen({ onBack, onDone, clientSecret, publishableKey, contentLa
         <View style={{ width: 54, height: 54 }}>
           <Animated.View style={{ position: 'absolute', width: 54, height: 54, borderRadius: 27, borderWidth: 4, borderColor: 'rgba(26,37,23,.14)', borderTopColor: walletForeground(C.olive, dark), opacity: success ? 0 : 1, transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }} />
           <Animated.View style={{ position: 'absolute', width: 54, height: 54, borderRadius: 27, backgroundColor: C.ok, alignItems: 'center', justifyContent: 'center', opacity: okAnim, transform: [{ scale: okAnim.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }}>
-            <Svg width={28} height={28} viewBox="0 0 28 28" fill="none" stroke="#fff" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round"><Path d="M6 14.5l5.5 5.5L22 9" /></Svg>
+            <Svg width={28} height={28} viewBox="0 0 28 28" fill="none" stroke="#fff" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"><Path d="M6 14.5l5.5 5.5L22 9" /></Svg>
           </Animated.View>
         </View>
         <View style={{ marginTop: 22, alignItems: 'center' }}>

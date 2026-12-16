@@ -13,7 +13,8 @@ import WalletPoints from '../../components/wallet/WalletPoints';
 import WalletRecentActivity from '../../components/wallet/WalletRecentActivity';
 import EarnMorePointsCard from '../../components/wallet/EarnMorePointsCard';
 import InviteFriendRow from '../../components/wallet/InviteFriendRow';
-import { MaterialCommunityIcons, Ionicons, MaterialIcons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
+import { ThinMenuIcon } from '../../shared/quickMenu/ThinMenuIcon';
 
 const NAV_DARK = '#14181B';
 const MUTED = '#5F6B5A';
@@ -35,23 +36,23 @@ function WalletBottomNav({ onHomePress, onMePress, onQRPress }: { onHomePress?: 
     <View style={styles.navOuter}>
       <View style={styles.walletNav}>
         <Pressable onPress={onHomePress} style={styles.walletNavItem}>
-          <MaterialCommunityIcons name="home-outline" size={23} color={walletForeground(NAV_DARK,dark)} />
+          <Feather name="home" size={21} color={walletForeground(NAV_DARK,dark)} />
           <WalletNavLabel>Home</WalletNavLabel>
           <WalletNavIndicator />
         </Pressable>
         <Pressable style={styles.walletNavItem}>
-          <MaterialCommunityIcons name="account-group-outline" size={23} color={walletForeground(MUTED,dark)} />
+          <Feather name="users" size={21} color={walletForeground(MUTED,dark)} />
           <Text style={styles.walletNavLabelMuted}>Contacts</Text>
         </Pressable>
-        <Pressable onPress={onQRPress} style={styles.walletNavItem}>
-          <MaterialCommunityIcons name="qrcode-scan" size={48} color={NAV_GREEN} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Scan a Wantiss QR" onPress={onQRPress} style={styles.walletNavItem}>
+          <ThinMenuIcon name="scan-qr" size={36} color={NAV_GREEN} />
         </Pressable>
         <Pressable style={styles.walletNavItem}>
-          <MaterialIcons name="query-stats" size={23} color={walletForeground(MUTED,dark)} />
+          <Feather name="trending-up" size={21} color={walletForeground(MUTED,dark)} />
           <Text style={styles.walletNavLabelMuted}>Insights</Text>
         </Pressable>
         <Pressable onPress={onMePress} style={styles.walletNavItem}>
-          <MaterialCommunityIcons name="cog-outline" size={23} color={walletForeground(MUTED,dark)} />
+          <Feather name="settings" size={21} color={walletForeground(MUTED,dark)} />
           <Text style={styles.walletNavLabelMuted}>Settings</Text>
         </Pressable>
       </View>
@@ -108,7 +109,7 @@ export default function WalletHomeScreen({
         onBack={onBack ?? (() => {})}
         onNotificationsPress={onNotificationsPress}
         onQuickMenuPress={onQuickMenuAction ? () => setQuickMenuOpen(true) : undefined}
-        onScanPress={onScanPress}
+        onWalletQrPress={onQRPress}
       />
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -118,15 +119,18 @@ export default function WalletHomeScreen({
         <WalletPoints />
         <View style={styles.actionsRow}>
           {[
-            { label: 'Top up', icon: 'arrow-collapse-up' as const },
-            { label: 'Send', icon: 'send-outline' as const },
-            { label: 'Request', icon: 'inbox-arrow-down-outline' as const, onPress: onQRPress },
-            { label: 'Withdraw', icon: 'arrow-collapse-down' as const },
-            { label: 'Utility', icon: 'water-outline' as const },
+            { label: 'Top up', icon: 'plus-circle' as const },
+            { label: 'Send', icon: 'send-money' as const, onPress: onScanPress },
+            { label: 'Request', icon: 'request-money' as const, onPress: onQRPress },
+            { label: 'Withdraw', icon: 'arrow-down-circle' as const },
+            { label: 'Utility', icon: 'droplet' as const },
           ].map(action => (
-            <Pressable key={action.label} onPress={'onPress' in action ? action.onPress : undefined} style={styles.actionItem}>
+            <Pressable key={action.label} accessibilityRole="button" accessibilityLabel={action.label}
+              disabled={!action.onPress} onPress={action.onPress} style={styles.actionItem}>
               <View style={styles.actionIcon}>
-                <MaterialCommunityIcons name={action.icon} size={18} color={walletForeground('#1A2517',dark)} />
+                {action.icon === 'send-money' || action.icon === 'request-money'
+                  ? <ThinMenuIcon name={action.icon} size={23} color={walletForeground('#1A2517',dark)} />
+                  : <Feather name={action.icon} size={20} color={walletForeground('#1A2517',dark)} />}
               </View>
               <Text style={styles.actionLabel}>{action.label}</Text>
             </Pressable>
@@ -214,12 +218,11 @@ const styles = StyleSheet.create({
   actionsRow: {
     paddingTop: 20,
     flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 26,
-    paddingHorizontal: 13,
+    justifyContent: 'space-evenly',
+    paddingHorizontal: 8,
   },
   actionItem: {
-    width: 44,
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'flex-start',
   },

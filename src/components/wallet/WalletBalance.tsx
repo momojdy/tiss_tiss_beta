@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useFonts, Manrope_600SemiBold } from '@expo-google-fonts/manrope';
+import { useFonts, Manrope_500Medium } from '@expo-google-fonts/manrope';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useWalletTheme } from '../../shared/appearance/walletStyles';
@@ -169,7 +169,8 @@ export default function WalletBalance({
   sampleBalance?: number;
 }) {
   const sample = sampleBalance !== undefined;
-  const { styles: themedStyles } = useWalletTheme(styles);
+  const { styles: themedStyles, dark } = useWalletTheme(styles);
+  const [conversionInfoOpen, setConversionInfoOpen] = useState(false);
   const [selectedCurrency, setSelectedCurrency] = useState('USD');
   const [showBalance, setShowBalance] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
@@ -186,7 +187,7 @@ export default function WalletBalance({
 
   const mounted = useRef(false);
   const isFetching = useRef(false);
-  const [manropeSemiLoaded] = useFonts({ Manrope_600SemiBold });
+  const [manropeMediumLoaded] = useFonts({ Manrope_500Medium });
 
   const loadWalletData = useCallback(async (showLoading = true) => {
     if (!mounted.current || isFetching.current) return;
@@ -351,12 +352,12 @@ export default function WalletBalance({
 
   return (
     <>
-    <View style={[styles.card, { height, backgroundColor: walletColors.face }]} testID="wallet-balance-card">
+    <View style={[styles.card, { height, backgroundColor: walletColors.face }, dark && styles.darkCard]} testID="wallet-balance-card">
       <View style={styles.topRow}>
         <View style={styles.leftCol}>
           <View style={styles.centerRow}>
             <Text
-              style={[styles.label, { color: walletColors.tint }, manropeSemiLoaded && styles.manropeSemi]}
+              style={[styles.label, { color: walletColors.tint }, manropeMediumLoaded && styles.manropeMedium]}
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.75}
@@ -377,7 +378,7 @@ export default function WalletBalance({
 
           <View style={[styles.centerRow, { marginTop: 16 }]}>
             <View style={styles.balanceWrap}>
-              <Text style={[styles.balance, manropeSemiLoaded && styles.manropeSemi]}>
+              <Text style={[styles.balance, manropeMediumLoaded && styles.manropeMedium]}>
                 {balanceText}
               </Text>
             </View>
@@ -426,16 +427,41 @@ export default function WalletBalance({
     </View>
     {activeCurrency !== 'USD' && !errorMessage && (
       <View testID="wallet-conversion-note" style={themedStyles.conversionNote}>
-        <MaterialIcon d={INFO_OUTLINE} size={14} color={themedStyles.conversionText.color} />
-        <Text style={themedStyles.conversionText}>{walletText('lbl.wallet.conversionNote', 'Shown for reference using Wantiss’s exchange rate, which includes a margin. Your Wallet balance stays in USD.')}</Text>
+        <Text style={themedStyles.conversionText}>{walletText('lbl.wallet.conversionNotice', 'Estimated at the Wantiss rate, including a 0.77% exchange margin.')}</Text>
+        <Pressable accessibilityRole="button"
+          accessibilityLabel={walletText('lbl.wallet.exchangeMarginInfo', 'About the exchange margin')}
+          onPress={() => setConversionInfoOpen(true)} style={styles.infoButton}>
+          <MaterialIcon d={INFO_OUTLINE} size={17} color={themedStyles.conversionText.color} />
+        </Pressable>
       </View>
     )}
+    <Modal visible={conversionInfoOpen} transparent animationType="fade" onRequestClose={() => setConversionInfoOpen(false)}>
+      <View style={styles.infoOverlay}>
+        <Pressable accessibilityRole="button" accessibilityLabel={walletText('lbl.wallet.closeExchangeInfo', 'Close exchange information')}
+          onPress={() => setConversionInfoOpen(false)} style={StyleSheet.absoluteFill} />
+        <View accessibilityViewIsModal testID="wallet-exchange-info" style={themedStyles.infoPanel}>
+          <Text accessibilityRole="header" style={themedStyles.infoTitle}>{walletText('lbl.wallet.exchangeRateTitle', 'About the exchange rate')}</Text>
+          <Text style={themedStyles.infoBody}>{walletText('lbl.wallet.exchangeRateExplanation', 'Wantiss includes a 0.77% margin in the exchange rate to help cover conversion costs and protect against rate changes. The converted balance is for reference. Your Wallet balance stays in USD.')}</Text>
+          <Pressable accessibilityRole="button" onPress={() => setConversionInfoOpen(false)} style={themedStyles.infoDone}>
+            <Text style={themedStyles.infoTitle}>{walletText('lbl.wallet.exchangeInfoDone', 'Got it')}</Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  conversionNote: { marginHorizontal: 20, marginTop: 8, flexDirection: 'row', gap: 7, alignItems: 'flex-start' },
+  conversionNote: { marginHorizontal: 20, marginTop: 4, flexDirection: 'row', gap: 5, alignItems: 'center' },
+  infoButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  infoOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: 'rgba(0,0,0,0.48)' },
+  infoPanel: { width: '100%', maxWidth: 360, padding: 20, gap: 12, borderRadius: 18, backgroundColor: '#FFFFFF' },
+  infoTitle: { color: '#1A2517', fontSize: 16, fontWeight: '500' },
+  infoBody: { color: '#5F6B5A', fontSize: 14, lineHeight: 20 },
+  infoDone: { alignSelf: 'flex-end', alignItems: 'center', justifyContent: 'center', minHeight: 44, paddingHorizontal: 15,
+    borderRadius: 12, backgroundColor: '#DCE8D2' },
+  darkCard: { backgroundColor: '#263B2A', borderWidth: 1, borderColor: '#6C9070' },
   conversionText: { flex: 1, color: '#5F6B5A', fontSize: 12, lineHeight: 16 },
   unavailable: { color: SAGE, fontSize: 10, marginTop: 1 },
   card: {
@@ -463,12 +489,12 @@ const styles = StyleSheet.create({
     color: SAGE,
     fontSize: 12,
     lineHeight: 18,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: 'Manrope_500Medium',
     flexShrink: 1,
     paddingRight: 4,
   },
-  manropeSemi: {
-    fontFamily: 'Manrope_600SemiBold',
+  manropeMedium: {
+    fontFamily: 'Manrope_500Medium',
   },
   eye: {
     flexShrink: 0,
@@ -485,7 +511,7 @@ const styles = StyleSheet.create({
     fontSize: 30,
     lineHeight: 41,
     letterSpacing: -0.3,
-    fontWeight: '600',
+    fontWeight: '500',
     includeFontPadding: false,
   },
   currencyWrap: {
@@ -506,7 +532,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 12,
     lineHeight: 16,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: 'Manrope_500Medium',
   },
   menu: {
     position: 'absolute',
@@ -526,7 +552,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 12,
     lineHeight: 16,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: 'Manrope_500Medium',
   },
   chip: {
     width: 34,
@@ -551,7 +577,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
     letterSpacing: 1,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: 'Manrope_500Medium',
   },
   error: {
     flex: 1,
@@ -560,6 +586,6 @@ const styles = StyleSheet.create({
     opacity: 0.85,
     fontSize: 11,
     lineHeight: 15,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: 'Manrope_500Medium',
   },
 });

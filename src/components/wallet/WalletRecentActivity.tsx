@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
 
 const OLIVE = '#1A2517';
@@ -86,10 +86,7 @@ function fromRpcRow(row: Record<string, unknown>): ActivityItem {
   };
 }
 
-type IconSpec = { name: string };
-
-const out = (name: string): IconSpec => ({ name });
-const rnd = (name: string): IconSpec => ({ name });
+type IconSpec = React.ComponentProps<typeof Feather>['name'];
 
 function iconForActivity(a: ActivityItem): IconSpec {
   const type = a.transactionType.toLowerCase();
@@ -97,67 +94,67 @@ function iconForActivity(a: ActivityItem): IconSpec {
 
   switch (type) {
     case 'send':
-      return rnd('arrow-top-right');
+      return 'arrow-up-right';
     case 'receive':
     case 'request':
-      return rnd('arrow-bottom-left');
+      return 'arrow-down-left';
     case 'transfer':
-      return rnd('swap-horizontal');
+      return 'repeat';
     case 'topup':
-      return out('credit-card-outline');
+      return 'credit-card';
     case 'withdraw':
-      return out('bank-outline');
+      return 'dollar-sign';
     case 'airtime':
-      return out('cellphone');
+      return 'smartphone';
   }
 
   switch (feature) {
     case 'goodies':
-      return out('shopping-outline');
+      return 'shopping-bag';
     case 'konsoliss':
-      return out('shopping-outline');
+      return 'shopping-bag';
     case 'woulib':
     case 'rideza':
-      return out('car-outline');
+      return 'truck';
     case 'stayz':
-      return out('bed-outline');
+      return 'moon';
     case 'flyz':
-      return out('airplane-takeoff');
+      return 'send';
     case 'habita':
-      return out('home-outline');
+      return 'home';
     case 'services':
-      return out('hammer-wrench');
+      return 'tool';
     case 'arts_litts':
-      return out('palette-outline');
+      return 'edit-3';
     case 'streamz':
-      return out('play-circle-outline');
+      return 'play-circle';
     case 'gatherz':
-      return out('calendar-outline');
+      return 'calendar';
     case 'eventiss':
     case 'lutz':
-      return out('ticket-outline');
+      return 'bookmark';
     case 'glowz':
-      return out('spa-outline');
+      return 'sun';
     case 'dealz':
-      return out('tag-outline');
+      return 'tag';
     case 'prezo':
     case 'rewards':
-      return out('gift-outline');
+      return 'gift';
     case 'globiz':
-      return out('earth');
+      return 'globe';
     case 'bidz':
-      return out('gavel');
+      return 'award';
     case 'frenzies':
-      return out('gamepad-variant-outline');
+      return 'play';
     case 'points':
-      return rnd('star-four-points-outline');
+      return 'star';
     case 'wallet':
     default:
-      return out('wallet-outline');
+      return 'credit-card';
   }
 }
 
-function MaterialGlyph({
+function ActivityIcon({
   spec,
   size,
   color,
@@ -166,7 +163,7 @@ function MaterialGlyph({
   size: number;
   color: string;
 }) {
-  return <MaterialCommunityIcons name={spec.name as any} size={size} color={color} />;
+  return <Feather name={spec} size={size} color={color} />;
 }
 
 const MONTHS = [
@@ -380,7 +377,7 @@ export default function WalletRecentActivity({
                     even ? styles.circle : styles.rounded,
                   ]}
                 >
-                  <MaterialGlyph
+                  <ActivityIcon
                     spec={iconForActivity(activity)}
                     size={20}
                     color={walletForeground(even ? GREEN : SAGE_TINT,dark)}
@@ -442,7 +439,7 @@ const styles = StyleSheet.create({
     color: OLIVE,
     fontSize: 18,
     lineHeight: 24.6,
-    fontWeight: '600',
+    fontWeight: '500',
     includeFontPadding: false,
   },
   seeAll: {
@@ -479,7 +476,7 @@ const styles = StyleSheet.create({
   chipText: {
     fontSize: 12,
     lineHeight: 14.5,
-    fontFamily: 'Inter_600SemiBold',
+    fontWeight: '500',
     includeFontPadding: false,
     color: GREEN,
   },
@@ -553,7 +550,7 @@ const styles = StyleSheet.create({
     color: OLIVE,
     fontSize: 13,
     lineHeight: 15.7,
-    fontFamily: 'Inter_600SemiBold',
+    fontWeight: '500',
     includeFontPadding: false,
   },
   subtitle: {
@@ -568,7 +565,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     fontSize: 13,
     lineHeight: 15.7,
-    fontFamily: 'Inter_600SemiBold',
+    fontWeight: '500',
     includeFontPadding: false,
   },
 });

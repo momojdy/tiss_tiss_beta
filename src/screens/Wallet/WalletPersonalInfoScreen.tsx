@@ -3,7 +3,7 @@ import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import React, { useEffect, useState } from 'react';
 import { Alert, Image, Keyboard, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
 import { COUNTRIES } from './WalletSettingsScreen';
 
@@ -144,18 +144,18 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
   return (
     <View style={styles.page}>
       <StatusBar barStyle={dark?'light-content':'dark-content'} />
-      <WalletPageHeader title="Personal info" onBack={onBack} />
+      <WalletPageHeader title="Account details" onBack={onBack} />
       <View style={styles.strip} />
 
       <View style={styles.content} onTouchStart={() => Keyboard.dismiss()}>
         <Pressable onPress={choosePhoto} disabled={loading || saving} style={styles.avatarWrap} accessibilityRole="button" accessibilityLabel="Change profile photo">
           {avatarUrl ? <Image source={{ uri: avatarUrl }} style={styles.avatarImage} /> : (
             <View style={styles.avatarPlaceholder}>
-              <MaterialCommunityIcons name="account" size={38} color={walletForeground(TEXT,dark)} />
+              <Feather name="user" size={38} color={walletForeground(TEXT,dark)} />
             </View>
           )}
           <View style={styles.camera}>
-            <MaterialCommunityIcons name="camera-outline" size={16} color={walletForeground(TEXT,dark)} />
+            <Feather name="camera" size={16} color={walletForeground(TEXT,dark)} />
           </View>
         </Pressable>
         <Text style={styles.photoAction}>{avatarUrl ? 'Change profile photo' : 'Add profile photo'}</Text>
@@ -171,7 +171,7 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
           <Text style={styles.label}>Phone number</Text>
           <View style={styles.phoneRow}>
             <Pressable onPress={() => setCountryPickerOpen(true)} disabled={loading || saving} style={styles.countryCodeButton}>
-              <Text style={styles.countryFlag}>{selectedCountry.flag}</Text><Text style={styles.countryCode}>{selectedDialCode}</Text><MaterialCommunityIcons name="chevron-down" size={18} color={walletForeground(MUTED,dark)} />
+              <Text style={styles.countryFlag}>{selectedCountry.flag}</Text><Text style={styles.countryCode}>{selectedDialCode}</Text><Feather name="chevron-down" size={18} color={walletForeground(MUTED,dark)} />
             </Pressable>
             <TextInput value={phoneNumber} onChangeText={setPhoneNumber} placeholder="Phone number" placeholderTextColor={MUTED} style={styles.phoneInput} editable={!loading && !saving} keyboardType="phone-pad" />
           </View>
@@ -181,7 +181,7 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
           <Text style={styles.label}>Email</Text>
           <View style={styles.readOnlyInput}>
             <Text style={styles.readOnlyText} numberOfLines={1}>{email || 'Email not available'}</Text>
-            <MaterialIcons name="lock-outline" size={18} color={walletForeground(MUTED,dark)} />
+            <Feather name="lock" size={18} color={walletForeground(MUTED,dark)} />
           </View>
         </View>
 
@@ -193,9 +193,9 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
         <Pressable style={styles.countryScrim} onPress={() => { Keyboard.dismiss(); setCountryPickerOpen(false); }}>
           <Pressable style={styles.countrySheet} onPress={() => {}}>
             <View style={styles.countrySearchBox}>
-              <MaterialIcons name="search" size={22} color={walletForeground(MUTED,dark)} />
+              <Feather name="search" size={22} color={walletForeground(MUTED,dark)} />
               <TextInput value={countrySearch} onChangeText={setCountrySearch} placeholder="Search country" placeholderTextColor={MUTED} style={styles.countrySearchInput} autoCapitalize="none" autoCorrect={false} />
-              {countrySearch.length > 0 && <Pressable onPress={() => setCountrySearch('')} hitSlop={8}><MaterialIcons name="close" size={20} color={walletForeground(MUTED,dark)} /></Pressable>}
+              {countrySearch.length > 0 && <Pressable onPress={() => setCountrySearch('')} hitSlop={8}><Feather name="x" size={20} color={walletForeground(MUTED,dark)} /></Pressable>}
             </View>
             <ScrollView style={styles.countryList} contentContainerStyle={styles.countryListContent} showsVerticalScrollIndicator nestedScrollEnabled keyboardShouldPersistTaps="handled">
               {COUNTRIES.filter(country => country.name.toLowerCase().includes(countrySearch.trim().toLowerCase())).map(country => (
@@ -244,5 +244,5 @@ const lightStyles = StyleSheet.create({
   readOnlyText: { flex: 1, color: TEXT, fontSize: 16, fontFamily: 'Inter_400Regular' },
   saveButton: { height: 50, borderRadius: 999, backgroundColor: TEXT, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   saveButtonDisabled: { opacity: 0.45 },
-  saveText: { color: '#FFFFFF', fontSize: 15, fontFamily: 'Inter_600SemiBold' },
+  saveText: { color: '#FFFFFF', fontSize: 15, fontWeight: '500' },
 });

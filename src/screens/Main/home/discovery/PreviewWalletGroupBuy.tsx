@@ -30,15 +30,15 @@ async function readWallet(): Promise<WalletReading> {
     const balanceUsd = Number(wallet.balance);
     if (!Number.isFinite(balanceUsd) || balanceUsd < 0) return {status: 'error'};
     const {data: rates, error: rateErr} = await supabase.from('exchange_rates')
-      .select('market_rate,expires_at').eq('from_currency', 'USD')
+      .select('wantiss_rate,expires_at').eq('from_currency', 'USD')
       .eq('to_currency', 'PHP').eq('is_active', true)
       .order('created_at', {ascending: false}).limit(10);
     if (rateErr) return {status: 'error'};
     const now = Date.now();
     const row = (rates || []).find(rate =>
       (!rate.expires_at || new Date(rate.expires_at).getTime() > now) &&
-      Number.isFinite(Number(rate.market_rate)) && Number(rate.market_rate) > 0);
-    return row ? {status: 'ready', balanceUsd, phpPerUsd: Number(row.market_rate)} : {status: 'missing_rate'};
+      Number.isFinite(Number(rate.wantiss_rate)) && Number(rate.wantiss_rate) > 0);
+    return row ? {status: 'ready', balanceUsd, phpPerUsd: Number(row.wantiss_rate)} : {status: 'missing_rate'};
   } catch { return {status: 'error'}; }
 }
 

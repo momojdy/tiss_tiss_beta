@@ -131,7 +131,7 @@ const lightStyles = StyleSheet.create({
   content: { paddingHorizontal: 22, paddingTop: 28, paddingBottom: 30, alignItems: 'center', gap: 16 },
   identity: { alignItems: 'center', gap: 10 },
   avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#DCE8D2', alignItems: 'center', justifyContent: 'center' },
-  title: { color: '#1A2517', fontSize: 21, fontWeight: '600', textAlign: 'center' },
+  title: { color: '#1A2517', fontSize: 21, fontWeight: '500', textAlign: 'center' },
   qrPreview: { width: 238, height: 238, backgroundColor: '#FFFFFF', borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   hint: { fontSize: 13, color: '#5F6B5A', textAlign: 'center' },
   actions: { width: '100%', maxWidth: 330, flexDirection: 'row', justifyContent: 'space-evenly' },

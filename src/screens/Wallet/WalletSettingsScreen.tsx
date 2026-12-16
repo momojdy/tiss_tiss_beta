@@ -1,6 +1,5 @@
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import {useWalletTheme,walletForeground} from '../../shared/appearance/walletStyles';
-import {useFeatureAppearance} from '../../shared/appearance/useAppearance';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
@@ -11,11 +10,10 @@ import {
   StatusBar,
   TextInput,
   StyleSheet,
-  Switch,
   Text,
   View,
 } from 'react-native';
-import { Ionicons, MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
 import { supabase } from '../../lib/supabase';
 
@@ -25,10 +23,6 @@ const MUTED = '#5F6B5A';
 const LINE = '#D3DECB';
 const STRIP = '#E6EDE1';
 const TINT = '#DCE8D2';
-const ART = '#8FAF84';
-const DANGER = '#B3261E';
-const NAV_DARK = '#14181B';
-const NAV_GREEN = '#81C56C';
 
 export const COUNTRIES = [
   {
@@ -1277,7 +1271,6 @@ type Props = {
   onBack?: () => void;
   onHomePress?: () => void;
   onNotificationsPress?: () => void;
-  onHelpPress?: () => void;
   onPersonalInfoPress?: () => void;
   onPaymentMethodsPress?: () => void;
   onNotificationsSettingsPress?: () => void;
@@ -1293,95 +1286,36 @@ type Props = {
 type Profile = { full_name: string | null; email: string | null; avatar_url: string | null };
 type Wallet = { id: string; balance: number };
 
-function SectionTitle({ title }: { title: string }) {
+function SettingsGroup({title,children}: {title:string;children:React.ReactNode}) {
   const {styles}=useStyles();
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      <View style={styles.sectionLine} />
+      <Text accessibilityRole="header" style={styles.sectionTitle}>{title}</Text>
+      <View style={styles.group}>{children}</View>
     </View>
   );
 }
 
-function SettingsRow({
-  icon,
-  communityIcon,
-  ionIcon,
-  label,
-  onPress,
-  danger,
-  right,
-}: {
-  icon: React.ComponentProps<typeof MaterialIcons>['name'];
-  communityIcon?: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
-  ionIcon?: React.ComponentProps<typeof Ionicons>['name'];
+function SettingsRow({icon,label,detail,onPress,right}: {
+  icon: React.ComponentProps<typeof Feather>['name'];
   label: string;
+  detail?: string;
   onPress?: () => void;
-  danger?: boolean;
   right?: React.ReactNode;
 }) {
   const {styles,dark}=useStyles();
+  if (!onPress) return null;
+  const ink = walletForeground(TEXT,dark);
   return (
-    <Pressable onPress={onPress} style={styles.row} accessibilityRole="button">
-      <View style={[styles.rowIcon, danger && styles.rowIconDanger]}>
-        {ionIcon ? (
-          <Ionicons name={ionIcon} size={26} color={walletForeground(danger ? DANGER : TEXT,dark)} />
-        ) : communityIcon ? (
-          <MaterialCommunityIcons name={communityIcon} size={26} color={walletForeground(danger ? DANGER : TEXT,dark)} />
-        ) : (
-          <MaterialIcons name={icon} size={26} color={walletForeground(danger ? DANGER : TEXT,dark)} />
-        )}
+    <Pressable onPress={onPress} style={styles.row} accessibilityRole="button" accessibilityLabel={label}>
+      <Feather name={icon} size={19} color={ink} />
+      <View style={styles.rowCopy}>
+        <Text style={styles.rowLabel}>{label}</Text>
+        {detail ? <Text style={styles.rowDetail}>{detail}</Text> : null}
       </View>
-      <Text style={[styles.rowLabel, danger && styles.dangerLabel]}>{label}</Text>
-      {right ?? <MaterialIcons name="keyboard-arrow-right" size={26} color={walletForeground(TEXT,dark)} />}
+      {right}
+      <Feather name="chevron-right" size={17} color={walletForeground(MUTED,dark)} />
     </Pressable>
-  );
-}
-function PromoBanner() {
-  const {styles}=useStyles();
-  return (
-    <View style={styles.banner}>
-      <View style={styles.bannerCopy}>
-        <Text style={styles.bannerTitle}>Invite a friend</Text>
-        <Text style={styles.bannerBody}>
-          Get 1,000 Wantiss Points for every friend who joins and completes their first transaction.
-        </Text>
-        <Pressable style={styles.pill}>
-          <Text style={styles.pillText}>Invite now</Text>
-        </Pressable>
-      </View>
-      <MaterialIcons name="people" size={76} color={ART} />
-    </View>
-  );
-}
-
-function BottomNav({ onHomePress }: { onHomePress?: () => void }) {
-  const {styles,dark}=useStyles();
-  return (
-    <View style={styles.navOuter}>
-      <View style={styles.walletNav}>
-        <Pressable onPress={onHomePress} style={styles.walletNavItem}>
-          <MaterialCommunityIcons name="home-outline" size={29} color={walletForeground(MUTED,dark)} />
-          <Text style={styles.walletNavLabelMuted}>Home</Text>
-        </Pressable>
-        <Pressable style={styles.walletNavItem}>
-          <MaterialCommunityIcons name="account-group-outline" size={29} color={walletForeground(MUTED,dark)} />
-          <Text style={styles.walletNavLabelMuted}>Contacts</Text>
-        </Pressable>
-        <Pressable style={styles.walletNavItem}>
-          <MaterialCommunityIcons name="qrcode-scan" size={48} color={NAV_GREEN} />
-        </Pressable>
-        <Pressable style={styles.walletNavItem}>
-          <MaterialIcons name="query-stats" size={29} color={walletForeground(MUTED,dark)} />
-          <Text style={styles.walletNavLabelMuted}>Insights</Text>
-        </Pressable>
-        <Pressable style={styles.walletNavItem}>
-          <MaterialCommunityIcons name="cog-outline" size={29} color={walletForeground(TEXT,dark)} />
-          <Text style={styles.walletNavLabel}>Settings</Text>
-          <View style={styles.walletNavIndicator} />
-        </Pressable>
-      </View>
-    </View>
   );
 }
 
@@ -1400,9 +1334,7 @@ export default function WalletSettingsScreen({
   onCreateWalletPress,
   onQRPress,
 }: Props) {
-  const {dark:isDark,setMode:changeWalletMode}=useFeatureAppearance('wallet');
   const {styles,dark}=useStyles();
-  const setIsDark=(value:boolean)=>{void changeWalletMode(value?'dark':'light').then(ok=>{if(!ok)Alert.alert('Appearance','Theme preference could not be saved. Try again.');});};
   const [profile, setProfile] = useState<Profile>({ full_name: null, email: null, avatar_url: null });
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [walletLoading, setWalletLoading] = useState(true);
@@ -1451,11 +1383,15 @@ export default function WalletSettingsScreen({
     loadData();
   }, [loadData]);
 
-  const countryFlag = COUNTRIES.find(country => country.code === countryCode)?.flag ?? '🌐';
+  const selectedCountry = COUNTRIES.find(country => country.code === countryCode);
+  const closeCountryPicker = () => {
+    setCountryPickerOpen(false);
+    setCountrySearch('');
+  };
 
   const changeCountry = async (code: string) => {
     setCountryCode(code);
-    setCountryPickerOpen(false);
+    closeCountryPicker();
     const { error } = await supabase.auth.updateUser({ data: { country_code: code } });
     if (error) {
       Alert.alert('Country not updated', 'We could not save your country selection.');
@@ -1466,13 +1402,9 @@ export default function WalletSettingsScreen({
 
   return (
     <View style={styles.page}>
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
 
-      <WalletPageHeader title="Settings" onBack={onBack} right={
-        <Pressable onPress={() => setCountryPickerOpen(true)} style={styles.countryHeaderButton} accessibilityLabel="Select country">
-          <Text style={styles.flag}>{countryFlag}</Text>
-        </Pressable>
-      } />
+      <WalletPageHeader title="Wallet settings" onBack={onBack} />
       <View style={styles.strip} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
@@ -1488,82 +1420,70 @@ export default function WalletSettingsScreen({
             {profile.full_name ? <Text style={styles.profileName} numberOfLines={1}>{profile.full_name}</Text> : null}
             <Text style={styles.profileEmail} numberOfLines={1}>{profile.email || 'Email not available'}</Text>
           </View>
-          <Pressable onPress={() => setWalletQrOpen(true)} accessibilityLabel="Expand wallet receiving QR" style={styles.qrPreview}>
-            {walletQrToken ? <QRCode value={`wantiss://qr?token=${walletQrToken}`} size={48} color="#286337" backgroundColor="#FFFFFF" /> : <MaterialIcons name="qr-code-2" size={42} color={ART} />}
+          <Pressable onPress={() => setWalletQrOpen(true)} accessibilityRole="button" accessibilityLabel="Expand wallet receiving QR" style={styles.qrPreview}>
+            {walletQrToken ? <QRCode value={`wantiss://qr?token=${walletQrToken}`} size={48} color="#286337" backgroundColor="#FFFFFF" /> : <MaterialCommunityIcons name="qrcode" size={24} color={walletForeground(TEXT,dark)} />}
           </Pressable>
         </View>
 
-        {walletLoading ? (
-          <View style={styles.bannerSpacing}>
-            <PromoBanner />
-          </View>
-        ) : wallet ? (
-          <View style={styles.bannerSpacing}>
-            <PromoBanner />
-          </View>
-        ) : (
+        {!walletLoading && !wallet ? (
           <View style={styles.empty}>
-            <View style={styles.emptyRing}>
-              <MaterialIcons name="account-balance-wallet" size={48} color={ART} />
-            </View>
-            <Text style={styles.emptyTitle}>No wallet yet</Text>
-            <Text style={styles.emptyBody}>
-              Your Wantiss account is still active. Create a new wallet to top up, pay and earn points again.
-            </Text>
-            <Pressable onPress={onCreateWalletPress} style={styles.cta}>
-              <Text style={styles.ctaText}>Create wallet</Text>
-            </Pressable>
+            <Feather name="credit-card" size={28} color={walletForeground(TEXT,dark)} />
+            <Text style={styles.emptyTitle}>No Wallet yet</Text>
+            {onCreateWalletPress ? <SettingsRow icon="plus" label="Create Wallet" onPress={onCreateWalletPress} /> : null}
           </View>
-        )}
+        ) : null}
 
-        <View style={styles.generalTop} />
-        <SectionTitle title="General" />
-        <SettingsRow icon="person-outline" label="Personal info" onPress={onPersonalInfoPress} />
-        <SettingsRow icon="add-card" label="Payment methods" onPress={onPaymentMethodsPress} />
-        <SettingsRow icon="notifications-none" label="Notifications" onPress={onNotificationsSettingsPress ?? onNotificationsPress} />
-        <SettingsRow icon="history" label="History" onPress={onHistoryPress} />
-        <SettingsRow icon="lock-reset" label="Security" onPress={onSecurityPress} />
-        <SettingsRow
-          icon="dark-mode" ionIcon="moon-outline"
-          label="Dark mode"
-          onPress={() => setIsDark(!isDark)}
-          right={
-            <Switch
-              value={isDark}
-              onValueChange={setIsDark}
-              trackColor={{ false: '#C9D4C2', true: ART }}
-              thumbColor="#FFFFFF"
-            />
-          }
-        />
-
-        <View style={styles.aboutTop} />
-        <SectionTitle title="About" />
-        <SettingsRow icon="help-outline" label="Help center" onPress={onHelpCenterPress} />
-        <SettingsRow icon="policy" communityIcon="file-outline" label="Privacy policy" onPress={onPrivacyPress} />
-        <SettingsRow icon="data-saver-on" communityIcon="database-outline" label="Data rights & control" onPress={onDataRightsPress} />
-
+        <SettingsGroup title="Account">
+          <SettingsRow icon="user" label="Account details" onPress={onPersonalInfoPress} />
+          <SettingsRow icon="globe" label="Country or region" detail={selectedCountry?.name}
+            right={selectedCountry ? <Text style={styles.flag}>{selectedCountry.flag}</Text> : null} onPress={() => setCountryPickerOpen(true)} />
+          <SettingsRow icon="lock" label="Wallet security" onPress={onSecurityPress} />
+        </SettingsGroup>
+        <SettingsGroup title="Payments">
+          <SettingsRow icon="credit-card" label="Payment methods" onPress={onPaymentMethodsPress} />
+          <SettingsRow icon="clock" label="Transaction history" onPress={onHistoryPress} />
+        </SettingsGroup>
+        <SettingsGroup title="Preferences">
+          <SettingsRow icon="bell" label="Wallet alerts" onPress={onNotificationsSettingsPress ?? onNotificationsPress} />
+        </SettingsGroup>
+        {onHelpCenterPress || onPrivacyPress || onDataRightsPress ? (
+          <SettingsGroup title="Support">
+            <SettingsRow icon="help-circle" label="Help Center" onPress={onHelpCenterPress} />
+            <SettingsRow icon="shield" label="Privacy policy" onPress={onPrivacyPress} />
+            <SettingsRow icon="file-text" label="Data rights & control" onPress={onDataRightsPress} />
+          </SettingsGroup>
+        ) : null}
+        {onHomePress ? (
+          <Pressable accessibilityRole="button" onPress={onHomePress} style={styles.homeLink}>
+            <Feather name="home" size={16} color={walletForeground(MUTED,dark)} />
+            <Text style={styles.rowDetail}>Wantiss Home</Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
-
-      <BottomNav onHomePress={onHomePress} />
 
       <Modal transparent animationType="fade" visible={walletQrOpen} onRequestClose={() => setWalletQrOpen(false)}>
         <View style={styles.qrScrim}>
           <View style={styles.qrSheet}>
-            <Pressable onPress={() => setWalletQrOpen(false)} style={styles.qrClose}><MaterialIcons name="close" size={22} color={walletForeground(TEXT,dark)} /></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Close wallet QR" onPress={() => setWalletQrOpen(false)} style={styles.qrClose}><Feather name="x" size={22} color={walletForeground(TEXT,dark)} /></Pressable>
             <Text style={styles.qrTitle}>Your wallet QR</Text>
             
             <View style={styles.qrLargeFrame}>{walletQrToken ? <QRCode value={`wantiss://qr?token=${walletQrToken}`} size={220} color="#286337" backgroundColor="#FFFFFF" /> : <Text style={styles.qrBody}>Your wallet QR is not available yet.</Text>}</View>
-            <Pressable onPress={() => { setWalletQrOpen(false); onQRPress?.(walletQrToken ?? undefined); }} style={styles.qrMore}><Text style={styles.qrMoreText}>See more</Text><MaterialIcons name="arrow-forward" size={18} color="#FFFFFF" /></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => { setWalletQrOpen(false); onQRPress?.(walletQrToken ?? undefined); }} style={styles.qrMore}><Text style={styles.qrMoreText}>Open Wallet QR</Text><Feather name="arrow-right" size={18} color="#FFFFFF" /></Pressable>
           </View>
         </View>
       </Modal>
 
-      <Modal transparent animationType="slide" visible={countryPickerOpen} onRequestClose={() => setCountryPickerOpen(false)}>
+      <Modal transparent animationType="slide" visible={countryPickerOpen} onRequestClose={closeCountryPicker}>
         <View style={styles.countryScrim}>
-          <View style={styles.countrySheet}>
+          <View accessibilityViewIsModal style={styles.countrySheet}>
+            <View style={styles.countryHeader}>
+              <Text accessibilityRole="header" style={styles.countryTitle}>Country or region</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel="Close country picker" onPress={closeCountryPicker} style={styles.countryClose}>
+                <Feather name="x" size={20} color={walletForeground(TEXT,dark)} />
+              </Pressable>
+            </View>
             <View style={styles.countrySearchBox}>
-              <MaterialIcons name="search" size={22} color={walletForeground(MUTED,dark)} />
+              <Feather name="search" size={22} color={walletForeground(MUTED,dark)} />
               <TextInput
                 value={countrySearch}
                 onChangeText={setCountrySearch}
@@ -1575,8 +1495,8 @@ export default function WalletSettingsScreen({
                 returnKeyType="search"
               />
               {countrySearch.length > 0 && (
-                <Pressable onPress={() => setCountrySearch('')} hitSlop={8}>
-                  <MaterialIcons name="close" size={20} color={walletForeground(MUTED,dark)} />
+                <Pressable accessibilityRole="button" accessibilityLabel="Clear country search" onPress={() => setCountrySearch('')} hitSlop={8}>
+                  <Feather name="x" size={20} color={walletForeground(MUTED,dark)} />
                 </Pressable>
               )}
             </View>
@@ -1591,7 +1511,7 @@ export default function WalletSettingsScreen({
                 <Pressable key={country.code} style={styles.countryOption} onPress={() => changeCountry(country.code)}>
                   <Text style={styles.optionFlag}>{country.flag}</Text>
                   <Text style={styles.countryName}>{country.name}</Text>
-                  {country.code === countryCode && <MaterialIcons name="check" size={22} color={walletForeground(TEXT,dark)} />}
+                  {country.code === countryCode && <Feather name="check" size={22} color={walletForeground(TEXT,dark)} />}
                 </Pressable>
               ))}
             </ScrollView>
@@ -1605,12 +1525,11 @@ export default function WalletSettingsScreen({
 const useStyles=()=>useWalletTheme(styles);
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: BACKGROUND },
-  countryHeaderButton: { width: 36, height: 36, borderRadius: 12, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   flag: { fontSize: 22, lineHeight: 24, textAlign: 'center' },
   strip: { height: 20, backgroundColor: STRIP },
-  content: { paddingBottom: 105 },
-  profile: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 15, paddingTop: 15 },
-  avatar: { width: 80, height: 80, borderRadius: 40, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' },
+  content: { paddingHorizontal: 16, paddingBottom: 36, gap: 19 },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4, paddingVertical: 15 },
+  avatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: TEXT, fontSize: 24, fontWeight: '500' },
   avatarImage: { width: '100%', height: '100%', borderRadius: 40 },
   profileCopy: { flex: 1, minWidth: 0 },
@@ -1622,56 +1541,29 @@ const styles = StyleSheet.create({
   qrBody: { color: MUTED, fontSize: 13, textAlign: 'center', lineHeight: 19, marginTop: 6 },
   qrLargeFrame: { width: 252, height: 252, borderRadius: 18, backgroundColor: '#FFFFFF', marginTop: 20, alignItems: 'center', justifyContent: 'center', padding: 14 },
   qrMore: { width: '100%', minHeight: 46, borderRadius: 13, backgroundColor: '#438C53', marginTop: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  qrMoreText: { color: '#FFFFFF', fontSize: 14, fontFamily: 'Inter_600SemiBold' },
-  profileName: { color: TEXT, fontSize: 16, fontFamily: 'Inter_500Medium' },
-  profileEmail: { color: MUTED, fontSize: 14, fontFamily: 'Inter_400Regular', marginTop: 8 },
-  bannerSpacing: { paddingHorizontal: 16, paddingTop: 30 },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 100, padding: 14, borderRadius: 16, backgroundColor: TINT },
-  bannerCopy: { flex: 1 },
-  bannerTitle: { color: TEXT, fontSize: 16, fontWeight: '500', marginBottom: 2 },
-  bannerBody: { color: MUTED, fontSize: 12, lineHeight: 17, fontFamily: 'Inter_400Regular', marginBottom: 10 },
-  pill: { alignSelf: 'flex-start', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14, backgroundColor: TEXT },
-  pillText: { color: '#FFFFFF', fontSize: 13, fontFamily: 'Inter_500Medium' },
-  section: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 6, paddingTop: 2 },
-  sectionTitle: { color: MUTED, fontSize: 14, fontFamily: 'Inter_400Regular' },
-  sectionLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: LINE },
-  generalTop: { height: 20 },
-  aboutTop: { height: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, marginTop: 4, paddingHorizontal: 16 },
-  rowIcon: { width: 30, height: 40, alignItems: 'center', justifyContent: 'center' },
-  rowLabel: { flex: 1, color: TEXT, fontSize: 16, fontFamily: 'Inter_500Medium' },
-  dangerLabel: { color: DANGER },
-  rowIconDanger: { width: 40, borderRadius: 13, backgroundColor: '#FCE8E7' },
+  qrMoreText: { color: '#FFFFFF', fontSize: 14, fontWeight: '500' },
+  profileName: { color: TEXT, fontSize: 16, fontWeight: '500' },
+  profileEmail: { color: MUTED, fontSize: 14, fontFamily: 'Inter_400Regular', marginTop: 4 },
+  section: { gap: 7 },
+  group: { backgroundColor: '#FFFFFF', borderRadius: 14, paddingHorizontal: 14 },
+  sectionTitle: { color: MUTED, fontSize: 13, fontWeight: '500', paddingHorizontal: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 53, paddingVertical: 9 },
+  rowCopy: { flex: 1, gap: 2 },
+  rowDetail: { color: MUTED, fontSize: 13, fontWeight: '400' },
+  homeLink: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', padding: 10 },
+  rowLabel: { color: TEXT, fontSize: 15, fontWeight: '500' },
   empty: { alignItems: 'center', paddingHorizontal: 28, paddingTop: 36, paddingBottom: 4 },
-  emptyRing: { width: 104, height: 104, borderRadius: 52, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
   emptyTitle: { color: TEXT, fontSize: 20, fontWeight: '500', marginBottom: 6 },
-  emptyBody: { color: MUTED, fontSize: 14, lineHeight: 20, fontFamily: 'Inter_400Regular', textAlign: 'center', marginBottom: 20 },
-  cta: { borderRadius: 999, paddingVertical: 13, paddingHorizontal: 26, backgroundColor: TEXT },
-  ctaText: { color: '#FFFFFF', fontFamily: 'Inter_600SemiBold' },
-  navOuter: { position: 'absolute', left: 0, right: 0, bottom: 18, paddingHorizontal: 14 },
-  walletNav: { height: 65, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.88)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly', elevation: 5, shadowColor: '#000', shadowOpacity: 0.13, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } },
-  walletNavItem: { flex: 1, minWidth: 0, height: 50, alignItems: 'center', justifyContent: 'center' },
-  walletNavIndicator: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: NAV_GREEN, marginTop: 3 },
-  walletNavLabel: { paddingTop: 4, fontSize: 10.5, lineHeight: 13, fontFamily: 'Inter_600SemiBold', color: NAV_DARK, textAlign: 'center' },
-  walletNavLabelMuted: { paddingTop: 4, fontSize: 10.5, lineHeight: 13, fontFamily: 'Inter_400Regular', color: MUTED, textAlign: 'center' },
-  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: BACKGROUND, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 18, paddingTop: 22, paddingBottom: 28 },
-  sheetTitle: { color: TEXT, fontSize: 18, fontWeight: '500', marginBottom: 8 },
-  sheetBody: { color: MUTED, fontSize: 14, lineHeight: 20, fontFamily: 'Inter_400Regular' },
-  note: { marginTop: 14, marginBottom: 16, padding: 12, borderRadius: 12, backgroundColor: TINT },
-  noteText: { color: TEXT, fontSize: 13, fontFamily: 'Inter_400Regular' },
-  sheetButtons: { flexDirection: 'row', gap: 10 },
-  keepButton: { flex: 1, borderRadius: 999, paddingVertical: 13, alignItems: 'center', borderWidth: 1, borderColor: LINE },
-  keepButtonText: { color: TEXT, fontFamily: 'Inter_600SemiBold' },
-  deleteButton: { flex: 1, borderRadius: 999, paddingVertical: 13, alignItems: 'center', backgroundColor: DANGER },
-  deleteButtonText: { color: '#FFFFFF', fontFamily: 'Inter_600SemiBold' },
   countryScrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
   countrySheet: { height: '78%', backgroundColor: BACKGROUND, borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12 },
+  countryHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
+  countryTitle: { color: TEXT, fontSize: 17, fontWeight: '500' },
+  countryClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   countryList: { flex: 1 },
   countryListContent: { paddingBottom: 16 },
   countrySearchBox: { height: 46, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, marginBottom: 10, borderRadius: 12, backgroundColor: TINT },
   countrySearchInput: { flex: 1, marginLeft: 8, paddingVertical: 0, color: TEXT, fontSize: 15, fontFamily: 'Inter_400Regular' },
   countryOption: { minHeight: 54, flexDirection: 'row', alignItems: 'center' },
   optionFlag: { fontSize: 28, width: 44 },
-  countryName: { flex: 1, color: TEXT, fontSize: 15, fontFamily: 'Inter_500Medium' },
+  countryName: { flex: 1, color: TEXT, fontSize: 15, fontWeight: '500' },
 });

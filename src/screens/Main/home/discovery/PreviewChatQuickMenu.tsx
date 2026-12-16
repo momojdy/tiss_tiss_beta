@@ -1,3 +1,4 @@
+import { QuickMenuHandle } from '../../../../shared/quickMenu/QuickMenuHandle';
 import React, {useEffect,useRef,useState} from 'react';
 import {WALLET_DARK} from '../../../../shared/appearance/walletStyles';
 import {toggleMainAppearance,useMainAppearance} from '../../../../shared/appearance/useAppearance';
@@ -59,7 +60,7 @@ export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onActi
   return <View style={s.layer} accessibilityViewIsModal testID={testID}>
     <Pressable accessibilityRole="button" accessibilityLabel="Dismiss Wantiss quick menu" onPress={onClose} style={StyleSheet.absoluteFill}/>
     <Animated.View style={[s.sheet,{backgroundColor:dark?(wallet?WALLET_DARK.surface:'#221C27'):menuBackground(palette,wallet?'#F5F8F3':s.sheet.backgroundColor as string),paddingBottom:Math.max(28,insets.bottom+12),maxHeight:height*.88,transform:[{translateY:position.interpolate({inputRange:[0,1],outputRange:[0,Math.min(height,370)]})}]}]}>
-      <View style={[s.handle,palette.accent?{backgroundColor:palette.accent}:null]}/>
+      <QuickMenuHandle />
       <ScrollView style={{marginTop:-8}} contentContainerStyle={{paddingTop:8}} bounces={false} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {page==='menu'?<>
           <View style={s.primary}>{primaryQuickActions.map(item=>tile(item,true))}</View>
@@ -93,7 +94,6 @@ export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onActi
 const s=StyleSheet.create({
   layer:{position:'absolute',top:0,right:0,bottom:0,left:0,zIndex:150,elevation:20,justifyContent:'flex-end',backgroundColor:'rgba(12,8,25,0.45)'},
   sheet:{backgroundColor:'rgba(255,246,252,0.94)',borderTopLeftRadius:26,borderTopRightRadius:26,paddingTop:12},
-  handle:{width:38,height:4,borderRadius:3,backgroundColor:colors.accent,alignSelf:'center',marginBottom:22},
   primary:{flexDirection:'row',paddingHorizontal:12},secondary:{paddingHorizontal:12,paddingTop:12},
   tile:{alignItems:'center',minHeight:78,gap:8,paddingHorizontal:2},
   label:{fontSize:10,fontWeight:'600',color:colors.ink,textAlign:'center'},

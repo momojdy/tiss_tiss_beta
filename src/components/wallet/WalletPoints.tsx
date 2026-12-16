@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     color: OLIVE_SOFT,
     fontSize: 12,
     lineHeight: 12,
-    fontFamily: 'Manrope_600SemiBold',
+    fontWeight: '500',
     includeFontPadding: false,
   },
   amountRow: { flexDirection: 'row', alignItems: 'baseline', marginTop: 6 },
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     fontSize: 26,
     lineHeight: 41,
     letterSpacing: -0.3,
-    fontWeight: '600',
+    fontWeight: '500',
     includeFontPadding: false,
   },
   pts: {
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
     color: OLIVE_SOFT,
     fontSize: 12,
     lineHeight: 12,
-    fontFamily: 'Inter_600SemiBold',
+    fontWeight: '500',
     includeFontPadding: false,
   },
   small: {
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     color: OLIVE,
     fontSize: 16,
     lineHeight: 16,
-    fontFamily: 'Inter_600SemiBold',
+    fontWeight: '500',
     includeFontPadding: false,
   },
 });

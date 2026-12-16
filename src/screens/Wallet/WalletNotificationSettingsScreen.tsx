@@ -42,9 +42,10 @@ export default function WalletNotificationSettingsScreen({onBack}:Props) {
 
   return <View style={styles.page}>
     <StatusBar barStyle={dark?'light-content':'dark-content'}/>
-    <WalletPageHeader title="Notifications" onBack={onBack} />
+    <WalletPageHeader title="Wallet alerts" onBack={onBack} />
     <View style={styles.strip}/>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <Text style={styles.sectionLabel}>Delivery channel</Text>
       <View style={styles.channelControl}>
         <Pressable onPress={()=>setChannel('push')} style={[styles.channelOption,preferences.channel==='push'&&styles.channelOptionSelected]}><Text style={[styles.channelText,preferences.channel==='push'&&styles.channelTextSelected]}>Push notifications</Text></Pressable>
         <Pressable onPress={()=>setChannel('email')} style={[styles.channelOption,preferences.channel==='email'&&styles.channelOptionSelected]}><Text style={[styles.channelText,preferences.channel==='email'&&styles.channelTextSelected]}>Email</Text></Pressable>
@@ -60,12 +61,13 @@ const lightStyles = StyleSheet.create({
   page:{flex:1,backgroundColor:BACKGROUND},
   strip:{height:20,backgroundColor:'#E6EDE1'},
   content:{paddingHorizontal:16,paddingTop:20,paddingBottom:40},
-  channelControl:{height:50,padding:2,flexDirection:'row',backgroundColor:TOGGLE_BG,borderWidth:1,borderColor:TOGGLE_BG,borderRadius:12},
+  channelControl:{height:50,padding:2,flexDirection:'row',backgroundColor:'#DCE8D2',borderWidth:1,borderColor:LINE,borderRadius:12},
   channelOption:{flex:1,height:44,alignItems:'center',justifyContent:'center',borderRadius:10},
   channelOptionSelected:{backgroundColor:CHANNEL_SELECTED},
-  channelText:{color:MUTED,fontSize:14,fontFamily:'Inter_600SemiBold'},
+  channelText:{color:MUTED,fontSize:14,fontWeight:'500'},
   channelTextSelected:{color:TEXT},
-  rows:{marginTop:18},
+  sectionLabel:{fontSize:13,color:MUTED,marginBottom:8,fontWeight:'500'},
+  rows:{marginTop:18,backgroundColor:'#FFFFFF',borderRadius:14,paddingHorizontal:14},
   row:{minHeight:56,flexDirection:'row',alignItems:'center',paddingVertical:6,paddingHorizontal:2,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:LINE},
   rowLabel:{flex:1,color:TEXT,fontSize:14,fontFamily:'Inter_500Medium'},
 });

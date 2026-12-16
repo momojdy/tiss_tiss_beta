@@ -1,12 +1,17 @@
 type Rpc = {rpc:(name:string,args:Record<string,unknown>)=>PromiseLike<{data:unknown;error:unknown}>};
 export const USD_HTG_SOURCE='https://api.frankfurter.dev/v2/rates?base=USD&quotes=HTG';
+const WALLET_REFERENCE_CURRENCIES = ['CAD', 'DOP', 'PHP'] as const;
+const WALLET_REFERENCE_SOURCE = 'https://api.frankfurter.dev/v2/rates?base=USD&quotes=CAD,DOP,PHP';
 const DAY=86400000;
 class RateError extends Error {constructor(readonly code:string){super('Exchange rate refresh unavailable');}}
 
 export function parseUsdHtgQuote(payload:unknown,now:Date=new Date()){
  if(!Array.isArray(payload)||payload.length!==1)throw new RateError('provider_invalid');
- const row=payload[0];
- if(!row||row.base!=='USD'||row.quote!=='HTG'||typeof row.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(row.date)
+ return parseReferenceQuote(payload[0], 'HTG', now);
+}
+
+function parseReferenceQuote(row: {base?: unknown; quote?: unknown; date?: unknown; rate?: unknown} | null, currency: string, now: Date) {
+ if(!row||row.base!=='USD'||row.quote!==currency||typeof row.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(row.date)
   ||typeof row.rate!=='number'||!Number.isFinite(row.rate)||row.rate<=0||row.rate>1e9)throw new RateError('provider_invalid');
  const published=Date.parse(row.date+'T00:00:00.000Z'),current=now.getTime();
  if(!Number.isFinite(published)||!Number.isFinite(current)||new Date(published).toISOString().slice(0,10)!==row.date)throw new RateError('provider_invalid');
@@ -25,7 +30,25 @@ async function readQuote(response:Response):Promise<unknown>{
  try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{throw new RateError('provider_invalid');}
 }
 
-export async function runUsdHtgRefresh(request:Request,service:Rpc,fetcher:typeof fetch=fetch,now:()=>Date=()=>new Date()):Promise<Response>{
+async function refreshWalletReferenceQuotes(service: Rpc, fetcher: typeof fetch, now: Date) {
+ const response = await fetcher(WALLET_REFERENCE_SOURCE, {headers:{Accept:'application/json'}, redirect:'error', signal:AbortSignal.timeout(10000)});
+ const payload = await readQuote(response);
+ if (!Array.isArray(payload) || payload.length !== WALLET_REFERENCE_CURRENCIES.length) throw new RateError('provider_invalid');
+
+ const quotes = WALLET_REFERENCE_CURRENCIES.map(currency => ({
+  currency,
+  ...parseReferenceQuote(payload.find(row => row?.quote === currency), currency, now),
+ }));
+ const results = await Promise.allSettled(quotes.map(async ({currency, date, rate}) => {
+  const result = await service.rpc('wantiss_publish_wallet_reference_quote', {
+   p_currency: currency, p_quote_date: date, p_market_rate: rate,
+  });
+  if (result.error || !['updated', 'unchanged'].includes(String(result.data))) throw new RateError('write_unavailable');
+ }));
+ if (results.some(result => result.status === 'rejected')) throw new RateError('write_unavailable');
+}
+
+export async function runUsdHtgRefresh(request:Request,service:Rpc,fetcher:typeof fetch=fetch,now:()=>Date=()=>new Date(),includeWalletCurrencies=false):Promise<Response>{
  if(request.method!=='POST')return Response.json({error:'Method not allowed'},{status:405});
  const token=request.headers.get('x-goodies-worker-token')||'';
  if(!token||token.length>512)return Response.json({error:'Not authorized'},{status:401});
@@ -37,6 +60,13 @@ export async function runUsdHtgRefresh(request:Request,service:Rpc,fetcher:typeo
   if(state.error||!state.data||typeof state.data!=='object'||typeof (state.data as {enabled?:unknown}).enabled!=='boolean')throw new RateError('write_unavailable');
   if(!(state.data as {enabled:boolean}).enabled)return Response.json({status:'disabled'});
  }catch{return Response.json({error:'Exchange rates are temporarily unavailable.'},{status:503});}
+
+ const walletRefresh = includeWalletCurrencies
+  ? refreshWalletReferenceQuotes(service, fetcher, now()).catch(error => {
+   console.error('Wallet reference rate refresh failed', error instanceof RateError ? error.code : 'provider_unavailable');
+  })
+  : Promise.resolve();
+
  try{
   const response=await fetcher(USD_HTG_SOURCE,{headers:{Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});
   const quote=parseUsdHtgQuote(await readQuote(response),now());
@@ -51,5 +81,7 @@ export async function runUsdHtgRefresh(request:Request,service:Rpc,fetcher:typeo
   try{await service.rpc('goodies_record_fx_refresh_failure',{p_code:code});}catch{/* Keep the public error safe when the database is unavailable. */}
   console.error('Goodies exchange rate refresh failed',code);
   return Response.json({error:'Exchange rates are temporarily unavailable.'},{status:503});
+ } finally {
+  await walletRefresh;
  }
 }

@@ -16,7 +16,7 @@ import {
   UIManager,
   View,
 } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -161,33 +161,33 @@ function formatMoney(amount: string | null, currency: string | null): string {
   return `$${formatted} ${currency || 'USD'}`;
 }
 
-function iconFor(type: string) {
+function iconFor(type: string): React.ComponentProps<typeof Feather>['name'] {
   switch (type) {
     case 'money_request':
-      return 'account-arrow-left-outline';
+      return 'log-in';
     case 'money_received':
     case 'deposit':
-      return 'arrow-bottom-left';
+      return 'arrow-down-left';
     case 'money_sent':
     case 'withdrawal':
-      return 'arrow-top-right';
+      return 'arrow-up-right';
     case 'money_request_accepted':
     case 'money_request_accepted_by_you':
-      return 'check-circle-outline';
+      return 'check-circle';
     case 'money_request_declined':
     case 'money_request_declined_by_you':
-      return 'close-circle-outline';
+      return 'x-circle';
     case 'payment_success':
     case 'payment_failed':
-      return 'wallet-outline';
+      return 'credit-card';
     case 'points_earned':
     case 'milestone_reached':
     case 'referral_reward':
-      return 'star-outline';
+      return 'star';
     case 'refund':
-      return 'backup-restore';
+      return 'rotate-ccw';
     default:
-      return isOrderType(type) ? 'cube-outline' : 'bell-outline';
+      return isOrderType(type) ? 'package' : 'bell';
   }
 }
 
@@ -467,8 +467,8 @@ export default function WalletNotificationsScreen({
         >
           <View style={s.rowTop}>
             <View style={[s.iconCircle, { backgroundColor: tint ?? (unread ? C.olive : C.sageTint) }]}>
-              <MaterialCommunityIcons
-                name={iconFor(n.notificationType) as any}
+              <Feather
+                name={iconFor(n.notificationType)}
                 size={19}
                 color={tint ? contrastInk(tint) : unread ? C.sage : C.olive}
               />
@@ -482,14 +482,14 @@ export default function WalletNotificationsScreen({
               <View style={s.bodyRow}>
                 <Text style={s.body} numberOfLines={expanded ? 3 : 2}>{n.body}</Text>
                 {expandable ? (
-                  <MaterialCommunityIcons
+                  <Feather
                     name={expanded ? 'chevron-up' : 'chevron-down'}
                     size={16}
                     color={walletForeground(C.oliveFaint, dark)}
                     style={s.indicator}
                   />
                 ) : hasDestination(n) ? (
-                  <MaterialCommunityIcons
+                  <Feather
                     name="chevron-right"
                     size={16}
                     color={walletForeground(C.oliveFaint, dark)}
@@ -523,7 +523,7 @@ export default function WalletNotificationsScreen({
 
   const footer = (
     <View style={s.footer}>
-      <MaterialCommunityIcons name="bell-outline" size={34} color={walletForeground(C.olive, dark)} />
+      <Feather name="bell" size={34} color={walletForeground(C.olive, dark)} />
       <Text style={s.footerTitle}>You're all caught up!</Text>
       <Text style={s.footerBody}>No new notifications at the moment.</Text>
     </View>
@@ -539,7 +539,7 @@ export default function WalletNotificationsScreen({
   } else if (error) {
     body = (
       <View style={s.center}>
-        <MaterialCommunityIcons name="bell-off-outline" size={34} color={walletForeground(C.oliveFaint, dark)} />
+        <Feather name="bell-off" size={34} color={walletForeground(C.oliveFaint, dark)} />
         <Text style={s.errorTitle}>Unable to load notifications</Text>
         <Pressable onPress={() => load(false)} style={s.retry}>
           <Text style={s.retryText}>Try again</Text>
@@ -606,11 +606,11 @@ const lightStyles = StyleSheet.create({
     borderColor: C.oliveBorder,
     borderRadius: 20,
   },
-  markAllText: { fontFamily: 'Manrope', fontWeight: '600', fontSize: 12, color: C.olive },
+  markAllText: { fontFamily: 'Manrope', fontWeight: '500', fontSize: 12, color: C.olive },
 
   sectionLabel: {
     fontFamily: 'Manrope',
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 13,
     color: C.oliveFaint,
     paddingHorizontal: 22,
@@ -631,7 +631,7 @@ const lightStyles = StyleSheet.create({
   },
   content: { flex: 1 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start' },
-  title: { flex: 1, fontFamily: 'Inter_600SemiBold', fontWeight: '600', fontSize: 14, color: C.olive, lineHeight: 15 },
+  title: { flex: 1, fontWeight: '500', fontSize: 14, color: C.olive, lineHeight: 15 },
   time: { fontFamily: 'Inter', fontWeight: '400', fontSize: 11, color: C.oliveFaint, marginLeft: 8, marginRight: 15 },
   bodyRow: { flexDirection: 'row', alignItems: 'center', marginTop: 3 },
   body: { flex: 1, fontFamily: 'Inter', fontWeight: '400', fontSize: 12.5, color: C.oliveSoft, lineHeight: 17.5 },
@@ -646,18 +646,18 @@ const lightStyles = StyleSheet.create({
     marginRight: 15,
     textAlign: 'right',
     fontFamily: 'Inter',
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 12,
     color: C.olive,
   },
 
   actionsRow: { flexDirection: 'row', marginTop: 3 },
   actionBtn: { flex: 1, paddingVertical: 11, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  actionText: { fontFamily: 'Manrope', fontWeight: '600', fontSize: 13 },
+  actionText: { fontFamily: 'Manrope', fontWeight: '500', fontSize: 13 },
 
   viewDetails: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', paddingTop: 12 },
-  viewDetailsText: { fontFamily: 'Manrope', fontWeight: '600', fontSize: 12, color: C.olive },
-  viewDetailsChevron: { fontFamily: 'Inter', fontWeight: '600', fontSize: 17, color: C.olive, marginLeft: 4 },
+  viewDetailsText: { fontFamily: 'Manrope', fontWeight: '500', fontSize: 12, color: C.olive },
+  viewDetailsChevron: { fontFamily: 'Inter', fontWeight: '500', fontSize: 17, color: C.olive, marginLeft: 4 },
 
   footer: {
     marginHorizontal: 22,
@@ -675,5 +675,5 @@ const lightStyles = StyleSheet.create({
 
   errorTitle: { fontFamily: 'Manrope', fontWeight: '500', fontSize: 14, color: C.olive, marginTop: 10, textAlign: 'center' },
   retry: { marginTop: 12, backgroundColor: C.olive, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 9 },
-  retryText: { fontFamily: 'Manrope', fontWeight: '600', fontSize: 12, color: C.sage },
+  retryText: { fontFamily: 'Manrope', fontWeight: '500', fontSize: 12, color: C.sage },
 });

@@ -3,16 +3,17 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useWalletTheme } from '../../shared/appearance/walletStyles';
 
-export function WalletPageHeader({ title, onBack, backLabel = 'Back', right }: {
+export function WalletPageHeader({ title, onBack, backLabel = 'Back', right, divider = false }: {
   title: string;
   onBack?: () => void;
   backLabel?: string;
   right?: ReactNode;
+  divider?: boolean;
 }) {
   const { styles } = useWalletTheme(lightStyles);
 
   return (
-    <View testID="wallet-page-header" style={styles.header}>
+    <View testID="wallet-page-header" style={[styles.header, divider && styles.divider]}>
       <Pressable accessibilityRole="button" accessibilityLabel={backLabel} disabled={!onBack} onPress={onBack} hitSlop={5} style={styles.back}>
         <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={styles.title.color}
           strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" accessible={false}>
@@ -33,6 +34,8 @@ const lightStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     backgroundColor: '#F5F8F3',
+  },
+  divider: {
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#E4EAE1',
   },

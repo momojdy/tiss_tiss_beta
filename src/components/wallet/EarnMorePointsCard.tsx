@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 19.36,
     letterSpacing: 0,
-    fontFamily: 'Inter_600SemiBold',
+    fontWeight: '500',
     includeFontPadding: false,
   },
   bodyPadding: {

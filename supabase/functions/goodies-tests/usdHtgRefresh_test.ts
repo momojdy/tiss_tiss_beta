@@ -89,3 +89,39 @@ Deno.test('Authorization or configuration outages fail closed before external re
   check(result.status===503&&!db.calls.some(call=>call.name==='goodies_publish_usd_htg_quote'));
  }
 });
+
+Deno.test('The scheduled refresh publishes all configured Wallet display currencies from validated references', async () => {
+ const db = service();
+ const walletQuotes = [
+  {date:'2026-11-20',base:'USD',quote:'PHP',rate:64.065},
+  {date:'2026-11-20',base:'USD',quote:'CAD',rate:1.4409},
+  {date:'2026-11-20',base:'USD',quote:'DOP',rate:62.436},
+ ];
+ const accepted: Record<string, unknown>[] = [];
+ const wrapped = {
+  async rpc(name: string, args: Record<string, unknown>) {
+   if (name === 'wantiss_publish_wallet_reference_quote') {
+    accepted.push(args);
+    return {data:'updated',error:null};
+   }
+   return db.rpc(name,args);
+  },
+ };
+ const result = await runUsdHtgRefresh(request(),wrapped,async input => {
+  if (input === USD_HTG_SOURCE) return Response.json(rows());
+  check(String(input).endsWith('base=USD&quotes=CAD,DOP,PHP'));
+  return Response.json(walletQuotes);
+ },now,true);
+ check(result.status===200);
+ check(accepted.length===3);
+ check(accepted.some(row=>row.p_currency==='PHP'&&row.p_market_rate==='64.0650000000'&&row.p_quote_date==='2026-11-20'));
+});
+
+Deno.test('A duplicate Wallet pair fails validation before any Wallet rate is written', async () => {
+ const db = service();
+ const result = await runUsdHtgRefresh(request(),db,async input => input === USD_HTG_SOURCE
+  ? Response.json(rows())
+  : Response.json(Array.from({length:3},()=>({date:'2026-11-20',base:'USD',quote:'PHP',rate:64}))),now,true);
+ check(result.status===200,'Goodies quote refresh should remain independent');
+ check(!db.calls.some(call=>call.name==='wantiss_publish_wallet_reference_quote'));
+});

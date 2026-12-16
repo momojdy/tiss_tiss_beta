@@ -2,7 +2,7 @@ import { useWalletTheme, walletForeground } from '../../shared/appearance/wallet
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
 
 const C={bg:'#F5F8F3',text:'#1A2517',muted:'#9AA595',green:'#3F6B37',tint:'#DCE8D2',strip:'#E6EDE1'};
@@ -15,7 +15,7 @@ const dateText=(v:string)=>{const d=new Date(v);return Number.isNaN(d.getTime())
 
 
 function Row({x}:{x:Item}){
-  const {styles:s, dark}=useWalletTheme(lightStyles);const amount=(x.direction==='debit'?'-':'+')+Math.abs(x.amount).toFixed(x.points?0:2)+' '+x.currency;return<View style={s.row}><View style={[s.icon,x.category==='Points'?s.dark:s.light]}><MaterialIcons name={x.category==='Points'?'star':x.category==='Transfers'?'swap-horiz':'account-balance-wallet'} size={20} color={x.category==='Points'?C.tint:walletForeground(C.green, dark)}/></View><View style={s.copy}><Text style={s.title} numberOfLines={1}>{x.title}</Text><Text style={s.subtitle} numberOfLines={1}>{x.subtitle||dateText(x.createdAt)}</Text><Text style={s.date}>{dateText(x.createdAt)}</Text></View><Text style={[s.amount,x.direction==='debit'&&s.debit]}>{amount}</Text></View>;}
+  const {styles:s, dark}=useWalletTheme(lightStyles);const amount=(x.direction==='debit'?'-':'+')+Math.abs(x.amount).toFixed(x.points?0:2)+' '+x.currency;return<View style={s.row}><View style={[s.icon,x.category==='Points'?s.dark:s.light]}><Feather name={x.category==='Points'?'star':x.category==='Transfers'?'repeat':'credit-card'} size={20} color={x.category==='Points'?C.tint:walletForeground(C.green, dark)}/></View><View style={s.copy}><Text style={s.title} numberOfLines={1}>{x.title}</Text><Text style={s.subtitle} numberOfLines={1}>{x.subtitle||dateText(x.createdAt)}</Text><Text style={s.date}>{dateText(x.createdAt)}</Text></View><Text style={[s.amount,x.direction==='debit'&&s.debit]}>{amount}</Text></View>;}
 export default function WalletRecentActivityScreen({onBack}: {onBack?: () => void}) {
   const {styles:s}=useWalletTheme(lightStyles);
   const [filter, setFilter] = useState<Filter>('All');
@@ -65,7 +65,7 @@ export default function WalletRecentActivityScreen({onBack}: {onBack?: () => voi
   const filtered = useMemo(() => filter === 'All' ? items : items.filter(item => item.category === filter), [filter, items]);
   return (
     <View style={s.page}>
-      <WalletPageHeader title="My Activity" onBack={onBack} />
+      <WalletPageHeader title="Recent wallet activity" onBack={onBack} />
       <View style={s.filterWrap}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>
           {FILTERS.map(item => (
@@ -86,7 +86,7 @@ export default function WalletRecentActivityScreen({onBack}: {onBack?: () => voi
         </View>
       ) : filtered.length === 0 ? (
         <View style={s.empty}>
-          <View style={s.emptyIcon}><MaterialCommunityIcons name="history" size={34} color={C.muted} /></View>
+          <View style={s.emptyIcon}><Feather name="clock" size={34} color={C.muted} /></View>
           <Text style={s.emptyTitle}>No recent activity</Text>
           <Text style={s.emptyBody}>Your activity from the last 30 days will appear here.</Text>
         </View>
@@ -99,4 +99,4 @@ export default function WalletRecentActivityScreen({onBack}: {onBack?: () => voi
   );
 }
 
-const lightStyles = StyleSheet.create({page:{flex:1,backgroundColor:C.bg},strip:{height:20,backgroundColor:C.strip},filterWrap:{paddingTop:18},filters:{paddingHorizontal:16,gap:8},filter:{paddingHorizontal:14,paddingVertical:8,borderRadius:20,backgroundColor:C.tint},selected:{backgroundColor:C.text},filterText:{fontSize:12,lineHeight:14.5,fontFamily:'Inter_600SemiBold',color:C.green},selectedText:{color:'#FFFFFF'},list:{paddingHorizontal:16,paddingTop:12,paddingBottom:30},row:{minHeight:76,paddingVertical:12,flexDirection:'row',alignItems:'center',borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:'#E4EAE1'},icon:{width:42,height:42,alignItems:'center',justifyContent:'center'},light:{backgroundColor:C.tint,borderRadius:21},dark:{backgroundColor:C.green,borderRadius:12},copy:{flex:1,minWidth:0,marginLeft:12},title:{color:C.text,fontSize:13,fontFamily:'Inter_600SemiBold'},subtitle:{color:C.muted,fontSize:11.5,fontFamily:'Inter_400Regular',marginTop:4},date:{color:C.muted,fontSize:10.5,fontFamily:'Inter_400Regular',marginTop:3},amount:{marginLeft:10,color:C.green,fontSize:13,fontFamily:'Inter_600SemiBold'},debit:{color:C.text},center:{flex:1,alignItems:'center',justifyContent:'center'},empty:{flex:1,alignItems:'center',justifyContent:'center',paddingHorizontal:28,paddingBottom:100},emptyIcon:{width:92,height:92,borderRadius:46,backgroundColor:C.tint,alignItems:'center',justifyContent:'center',marginBottom:20},emptyTitle:{color:C.text,fontSize:20,fontFamily:'Inter_600SemiBold',marginBottom:8},emptyBody:{color:C.muted,fontSize:14,lineHeight:20,fontFamily:'Inter_400Regular',textAlign:'center',maxWidth:330}});
+const lightStyles = StyleSheet.create({page:{flex:1,backgroundColor:C.bg},strip:{height:20,backgroundColor:C.strip},filterWrap:{paddingTop:18},filters:{paddingHorizontal:16,gap:8},filter:{paddingHorizontal:14,paddingVertical:8,borderRadius:20,backgroundColor:C.tint},selected:{backgroundColor:C.text},filterText:{fontSize:12,lineHeight:14.5,fontWeight:'500',color:C.green},selectedText:{color:'#FFFFFF'},list:{paddingHorizontal:16,paddingTop:12,paddingBottom:30},row:{minHeight:76,paddingVertical:12,flexDirection:'row',alignItems:'center',borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:'#E4EAE1'},icon:{width:42,height:42,alignItems:'center',justifyContent:'center'},light:{backgroundColor:C.tint,borderRadius:21},dark:{backgroundColor:C.green,borderRadius:12},copy:{flex:1,minWidth:0,marginLeft:12},title:{color:C.text,fontSize:13,fontWeight:'500'},subtitle:{color:C.muted,fontSize:11.5,fontFamily:'Inter_400Regular',marginTop:4},date:{color:C.muted,fontSize:10.5,fontFamily:'Inter_400Regular',marginTop:3},amount:{marginLeft:10,color:C.green,fontSize:13,fontWeight:'500'},debit:{color:C.text},center:{flex:1,alignItems:'center',justifyContent:'center'},empty:{flex:1,alignItems:'center',justifyContent:'center',paddingHorizontal:28,paddingBottom:100},emptyIcon:{width:92,height:92,borderRadius:46,backgroundColor:C.tint,alignItems:'center',justifyContent:'center',marginBottom:20},emptyTitle:{color:C.text,fontSize:20,fontWeight:'500',marginBottom:8},emptyBody:{color:C.muted,fontSize:14,lineHeight:20,fontFamily:'Inter_400Regular',textAlign:'center',maxWidth:330}});

@@ -1270,6 +1270,16 @@ The independent Main appearance now drives the Home background and status bar, c
 
 Me and all six existing cards/rows now use Main's manual appearance. Dark colors are confined to dark mode; original light gradients, type sizes and weights, icons and geometry are preserved, including the savings amount at 18px/700. Historical source and dark icon guards remain. Discovery/commerce, Wallet surfaces, Flyz, Frenzies and other unthemed screens still require dedicated coverage and native verification. No backend changes or deployment.
 
+### 2026-12-16 — Wallet visual refresh and 0.77% exchange margin
+
+Wallet, Goodies, and the PHP group-buy preview use the configured Wantiss quote, with the same 0.77% margin as Stayz. Supabase migrations `20261216082649` and `20261216083120` apply the margin once to new quotes and replace active quotes while retaining the original history. The existing scheduled Frankfurter refresh now supplies USD-to-CAD, DOP, HTG and PHP. All four rates were verified in the live consumer project. The Wallet currency note opens an explanation of the margin and the USD balance.
+
+The Wallet homepage keeps the fine header divider. Subpages use their existing feature stripe where applicable. The Wallet balance card has a lighter green face and a visible outline in dark mode. Wantiss quick-menu sheets keep the same magenta handle on every theme. Wallet body typography uses regular and medium weights, with semibold titles at the existing 100-unit header preset.
+
+Wallet settings groups Account, Payments, and Preferences. Account details, Saved cards, Transaction history, and Wallet alerts have clearer labels. Appearance stays in the Wallet quick menu. The header QR opens My Wallet QR, the middle dock icon opens the scanner, Send opens the scanner to identify a recipient, and Request opens the receiving code. The redesigned Settings page displays Support shortcuts only when a destination is connected.
+
+Mobile web checks cover both themes, the margin information sheet, QR entry points, and Settings navigation. Native visual checks and real payment execution were outside this verification.
+
 ### 2026-12-16 — PHP and CAD in Region & Currency
 
 Main Settings can save Philippine Peso (PHP) and Canadian Dollar (CAD) as account currency preferences. Supabase migration `20261216081355` accepts both in the preference RPC and the profile and settings tables. Mobile web checks confirmed that both preferences survive reopening Settings in light and dark mode.

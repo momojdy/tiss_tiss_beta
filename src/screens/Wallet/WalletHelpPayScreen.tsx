@@ -4,7 +4,7 @@ import {money} from '../../features/Goodies/store';
 import {label} from '../../features/Goodies/content';
 import React,{useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
-import {MaterialCommunityIcons} from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import {supabase} from '../../lib/supabase';
 import {GOODIES_SHARED_PAYMENTS_RELEASED,fetchHelpPayStatus,validHelpPayId,fetchHelpPayWalletEnabled,helpPayContributionCents} from '../../features/Goodies/helpPayApi';
 import {helpPayAccount,helpPayPaymentKey,payRecoverableHelpPay,recoverHelpPayPayment} from '../../features/Goodies/helpPayRecovery';
@@ -78,7 +78,7 @@ export default function WalletHelpPayScreen({requestId,onBack}:Props){
      backLabel={label("lbl.sharedPay.76900f1bfd16", "Back")} />
    <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
      <View style={s.hero}>
-       <View style={s.icon}><MaterialCommunityIcons name="account-group-outline" size={27} color={walletForeground(GREEN,dark)}/></View>
+       <View style={s.icon}><Feather name="users" size={27} color={walletForeground(GREEN,dark)}/></View>
        <Text style={s.title}>{label("lbl.sharedPay.aeca45af88a6", "Help pay a Goodies bill")}</Text>
        <Text style={s.subtitle}>{label("lbl.sharedPay.e21a6332ee26", "A secure Wantiss request. Your payment goes directly toward the original customer's order.")}</Text>
      </View>
@@ -92,7 +92,7 @@ export default function WalletHelpPayScreen({requestId,onBack}:Props){
        <View style={s.row}><Text style={s.label}>{label("lbl.sharedPay.b60de3ca37f2", "Still needed")}</Text><Text style={s.totalGreen}>{price(request.status==='active'?remaining:0)}</Text></View>
        <View style={s.row}><Text style={s.label}>{label("lbl.sharedPay.de9967524f05", "Expires in")}</Text><Text style={s.value}>{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</Text></View>
      </View>
-     {request.is_creator?<View style={s.notice}><MaterialCommunityIcons name="information-outline" color={walletForeground(GREEN,dark)} size={20}/><Text style={s.noticeText}>{label("lbl.sharedPay.901b78876685", "This is your own request. Share your QR or message card with friends; you cannot pay yourself.")}</Text></View>:null}
+     {request.is_creator?<View style={s.notice}><Feather name="info" color={walletForeground(GREEN,dark)} size={20}/><Text style={s.noticeText}>{label("lbl.sharedPay.901b78876685", "This is your own request. Share your QR or message card with friends; you cannot pay yourself.")}</Text></View>:null}
      {!walletEnabled||request.status!=='active'||seconds<=0?<View style={s.card}>
        <Text style={s.title}>{request.status==='fulfilled'?label("lbl.sharedPay.04cd2b8aaa12", "Order fully funded"):request.status==='cancelled'?label("lbl.sharedPay.7108183f1888", "Request cancelled"):request.status==='expired'||seconds<=0?label("lbl.sharedPay.0ff5e16d4eb0", "Request expired"):label("lbl.sharedPay.416f4bdc7db9", "Not accepting payments")}</Text>
        <Text style={s.subtitle}>{request.status==='refund_pending'||(['expired','cancelled'].includes(request.status)&&request.my_contributed_cents>0)?label('lbl.helpPayRefundPending','Your Wallet refund is being processed. Check Wallet activity for confirmation.'):label("lbl.sharedPay.28b5ba9e934d", "No new payments can be accepted. Any expired or cancelled contributions are returned to their original Wallets.")}</Text>
@@ -112,13 +112,13 @@ export default function WalletHelpPayScreen({requestId,onBack}:Props){
        <View style={s.row}><Text style={s.label}>{label("lbl.sharedPay.5a4a4293580d", "You will pay")}</Text><Text style={s.payAmount}>{price(valid?value:0)}</Text></View>
        <View style={s.row}><Text style={s.label}>{label("lbl.sharedPay.2e7ab90ac60c", "Wallet balance")}</Text><Text style={s.value}>{walletBalance===null?label("lbl.sharedPay.81659570b4ae", "Wallet not available"):money(walletBalance)}</Text></View>
        <Pressable accessibilityRole="button" disabled={!valid||busy||walletBalance===null||walletBalance*100+0.0001<value} onPress={confirm} style={[s.primary,(!valid||busy||walletBalance===null||walletBalance*100+0.0001<value)&&s.disabled]}>
-         {busy?<ActivityIndicator color="#FFF"/>:<MaterialCommunityIcons name="wallet-outline" size={20} color="#FFF"/>}
+         {busy?<ActivityIndicator color="#FFF"/>:<Feather name="credit-card" size={20} color="#FFF"/>}
          <Text style={s.primaryText}>{busy?label("lbl.sharedPay.b9378c00f9db", "Confirming…"):label("lbl.sharedPay.761d0751f5d4", "Pay ")+price(valid?value:0)}</Text>
        </Pressable>
        <Text style={s.helper}>{label("lbl.sharedPay.02cea13ccec6", "Payments are debited exactly once and automatically refunded if the order cannot be fulfilled.")}</Text>
      </View></>:null}
-     {!!receipt?<View style={s.success}><MaterialCommunityIcons name="check-circle" size={24} color={walletForeground(GREEN,dark)}/><Text style={s.noticeText}>{receipt}</Text></View>:null}
-     {request.my_contributed_cents>0?<View style={s.notice}><MaterialCommunityIcons name="check-circle-outline" size={21} color={walletForeground(GREEN,dark)}/><Text style={s.noticeText}>{label("lbl.sharedPay.cf8698e6a85f", "Your Wallet contributions:")}{price(request.my_contributed_cents)}</Text></View>:null}
+     {!!receipt?<View style={s.success}><Feather name="check-circle" size={24} color={walletForeground(GREEN,dark)}/><Text style={s.noticeText}>{receipt}</Text></View>:null}
+     {request.my_contributed_cents>0?<View style={s.notice}><Feather name="check-circle" size={21} color={walletForeground(GREEN,dark)}/><Text style={s.noticeText}>{label("lbl.sharedPay.cf8698e6a85f", "Your Wallet contributions:")}{price(request.my_contributed_cents)}</Text></View>:null}
      </>:null}
    </ScrollView>
  </View>;
