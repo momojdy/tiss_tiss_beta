@@ -51,7 +51,7 @@ export default function EarnMorePointsCard({ onExplore }: Props) {
               </View>
 
               <View style={styles.buttonWrap}>
-                <Pressable onPress={onExplore} style={styles.button}>
+                <Pressable accessibilityRole="button" accessibilityLabel="Explore Frenzies" onPress={onExplore} style={styles.button}>
                   <Text style={styles.buttonText}>Explore Now</Text>
                   <View style={styles.arrowWrap}>
                     <Svg width={18} height={18} viewBox="0 0 24 24">

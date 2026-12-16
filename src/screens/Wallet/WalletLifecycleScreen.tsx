@@ -1,4 +1,5 @@
-import {sendWalletPhoneCode,verifyWalletPhoneCode,type WalletPhoneChallenge} from '../../lib/walletPhoneChallenge';
+import { prepareWalletAuthenticator, verifyWalletAuthenticator, type WalletAuthenticator } from '../../lib/walletAuthenticator';
+import QRCode from 'react-native-qrcode-svg';
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import { WalletNavIcon } from '../../components/wallet/WalletNavIcon';
@@ -22,7 +23,8 @@ const CLOSURE_ERRORS: Record<string, string> = {
   closed: 'This Wallet has already been permanently closed.',
   wallet_under_review: 'Wallet changes are paused while your Wallet is under review.',
   wallet_blocked: 'This Wallet is blocked. Contact Wantiss Support about your account.',
-  phone_verification_required: 'Verify your phone number to manage your Wallet.',
+  authenticator_verification_required: 'Confirm with your authenticator app to manage your Wallet.',
+  wallet_authenticator_verification_required: 'Confirm with your authenticator app to manage your Wallet.',
   wallet_changed: 'Your Wallet has changed. Go back and reopen this page.',
 };
 
@@ -40,7 +42,7 @@ export default function WalletLifecycleScreen({ walletId, opening, modal, onBack
   const [details, setDetails] = useState('');
   const [acknowledged, setAcknowledged] = useState(false);
   const [readiness, setReadiness] = useState<string | null>(null);
-  const [challenge,setChallenge]=useState<WalletPhoneChallenge|null>(null);
+  const [challenge,setChallenge]=useState<WalletAuthenticator | null>(null);
   const [otp,setOtp]=useState('');
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -68,11 +70,11 @@ export default function WalletLifecycleScreen({ walletId, opening, modal, onBack
     setErrorMessage('');
     try {
       if(!challenge){
-        setChallenge(await sendWalletPhoneCode());
+        setChallenge(await prepareWalletAuthenticator());
         setOtp('');
         return;
       }
-      await verifyWalletPhoneCode(challenge,otp);
+      await verifyWalletAuthenticator(challenge, otp);
       if(opening&&!walletId){
         const {error}=await supabase.rpc('ensure_my_wallet');
         if (error) {
@@ -99,7 +101,7 @@ export default function WalletLifecycleScreen({ walletId, opening, modal, onBack
       else {
         setChallenge(null);
         const statusMessage = CLOSURE_ERRORS[data?.status];
-        if (!opening && statusMessage && data.status !== 'phone_verification_required' && data.status !== 'invalid_reason') {
+        if (!opening && statusMessage && data.status !== 'authenticator_verification_required' && data.status !== 'invalid_reason') {
           setReadiness(data.status);
         } else {
           setErrorMessage(statusMessage ?? 'This change could not be confirmed. Try again.');
@@ -154,18 +156,23 @@ export default function WalletLifecycleScreen({ walletId, opening, modal, onBack
             </View>
           )}
           {challenge?<View style={styles.reasons}>
-            <Text style={styles.copy}>Enter the six-digit code sent to your verified phone.</Text>
-            <TextInput accessibilityLabel="Wallet SMS code" textContentType="oneTimeCode" keyboardType="number-pad" maxLength={6}
+            {challenge.setup ? <View style={styles.reasons}>
+              <Text style={styles.copy}>Scan this code with your authenticator app or enter the setup key manually.</Text>
+              <View style={styles.setupQr}><QRCode value={challenge.setup.uri} size={155} backgroundColor="#FFFFFF" /></View>
+              <Text selectable accessibilityLabel="Authenticator setup key" style={styles.copy}>{challenge.setup.secret}</Text>
+            </View> : null}
+            <Text style={styles.copy}>Enter the six-digit code from your authenticator app.</Text>
+            <TextInput accessibilityLabel="Wallet authenticator code" keyboardType="number-pad" maxLength={6}
               editable={!saving} value={otp} onChangeText={value=>setOtp(value.replace(/\D/g,''))} style={styles.input}/>
             <Pressable accessibilityRole="button" disabled={saving} onPress={()=>{setChallenge(null);setOtp('');}} style={styles.reason}>
-              <Text style={styles.copy}>Request another code</Text>
+              <Text style={styles.copy}>Back to verification setup</Text>
             </Pressable>
           </View>:null}
           {errorMessage ? <Text accessibilityRole="alert" style={styles.error}>{errorMessage}</Text> : null}
           {opening || readiness === 'ready' ? <Pressable accessibilityRole="button" accessibilityState={{ disabled: !enabled || saving || (!!challenge&&otp.length!==6), busy: saving }}
             disabled={!enabled || saving || (!!challenge&&otp.length!==6)} onPress={() => void submit()}
             style={[styles.button, { backgroundColor: opening ? '#385F30' : '#AE2439' }, (!enabled || saving) && styles.disabled]}>
-            <Text style={styles.buttonText}>{saving ? 'Please wait…' : !challenge ? 'Send Wallet SMS code' : opening ? (walletId ? 'Open new Wallet' : 'Create Wallet') : 'Close Wallet'}</Text>
+            <Text style={styles.buttonText}>{saving ? 'Please wait…' : !challenge ? 'Continue with authenticator' : opening ? (walletId ? 'Open new Wallet' : 'Create Wallet') : 'Close Wallet'}</Text>
           </Pressable> : null}
         </ScrollView>
       </KeyboardAvoidingView>
@@ -178,6 +185,7 @@ const lightStyles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#F5F8F3' },
   body: { flex: 1 },
   content: { paddingHorizontal: 16, paddingVertical: 20, gap: 18 },
+  setupQr: { padding: 8, backgroundColor: '#FFFFFF', alignSelf: 'flex-start' },
   reasons: { gap: 4 },
   copy: { color: '#1A2517', fontSize: 15, lineHeight: 22 },
   question: { color: '#1A2517', fontSize: 16, fontWeight: '500', marginBottom: 6 },

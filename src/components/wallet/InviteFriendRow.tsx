@@ -53,6 +53,8 @@ export default function InviteFriendRow({ onPress }: Props) {
 
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Invite a friend"
       disabled={!onPress}
       onPress={onPress}
       style={styles.row}
@@ -69,9 +71,7 @@ export default function InviteFriendRow({ onPress }: Props) {
 
           <View style={styles.column}>
             <Text style={styles.title}>Invite a friend</Text>
-            <Text style={styles.body}>
-              {'Get 1,000 Wantiss Points for\nevery friend who joins and \ncompletes their first transaction.'}
-            </Text>
+
           </View>
         </>
       )}

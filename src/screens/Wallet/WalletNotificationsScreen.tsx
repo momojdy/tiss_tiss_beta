@@ -60,6 +60,7 @@ export type WalletNotificationsProps = {
   onOpenOrder?: (orderId: string) => void;
   /** Navigate to a money request detail page. Omit to hide the link. */
   onOpenRequestDetails?: (requestId: string) => void;
+  onOpenTransaction?: (transactionId: string) => void;
   /** Bump this number (e.g. on screen focus) to silently refresh. */
   refreshSignal?: number;
   showMessage?: (message: string) => void;
@@ -92,7 +93,12 @@ const isTransactionType = (t: string) =>
   t === 'withdrawal' ||
   t.startsWith('payment_');
 const isExpandable = (n: NotificationItem) => WALLET_NOTIFICATION_TYPES.has(n.notificationType) || isTransactionType(n.notificationType);
-const hasTransactionDetails = (n: NotificationItem) => isTransactionType(n.notificationType);
+function transactionId(n: NotificationItem): string | null {
+  const reference = n.referenceId;
+  const id = reference?.startsWith('wallet_transaction:') ? reference.slice('wallet_transaction:'.length)
+    : n.notificationType === 'money_request_accepted' ? reference : n.metadata.wallet_transaction_id;
+  return typeof id === 'string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id) ? id : null;
+}
 
 function parseRow(row: any): NotificationItem {
   const d = row?.created_at ? new Date(row.created_at) : new Date();
@@ -199,6 +205,7 @@ export default function WalletNotificationsScreen({
   onAcceptRequest,
   onOpenOrder,
   onOpenRequestDetails,
+  onOpenTransaction,
   refreshSignal,
   showMessage,
 }: WalletNotificationsProps) {
@@ -307,11 +314,13 @@ export default function WalletNotificationsScreen({
 
   const hasFullDetails = (n: NotificationItem) => {
     if (n.notificationType === 'money_request') return !!n.referenceId && !!onOpenRequestDetails;
-    if (hasTransactionDetails(n)) return true;
+    if (transactionId(n) && onOpenTransaction) return true;
     return !!n.referenceId && hasDestination(n);
   };
 
   const openDestination = (n: NotificationItem) => {
+    const id = transactionId(n);
+    if (id && onOpenTransaction) { onOpenTransaction(id); return; }
     if (!n.referenceId) return;
     if (n.notificationType === 'money_request') onOpenRequestDetails?.(n.referenceId);
     else if (isOrderType(n.notificationType)) onOpenOrder?.(n.referenceId);

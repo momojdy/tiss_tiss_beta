@@ -24,6 +24,11 @@ import BusinessRegistrationScreen from './src/screens/Main/BusinessRegistrationS
 import StayzGuestScreen from './src/features/stayz/StayzGuestScreen';
 import ForgotPasswordScreen from './src/screens/Main/mainForgotPasswordScreen';
 import ResetPasswordScreen from './src/screens/Main/mainResetPasswordScreen';
+import WalletRewardsScreen from './src/screens/Wallet/WalletRewardsScreen';
+import WalletFundingScreen, { type WalletFundingKind } from './src/screens/Wallet/WalletFundingScreen';
+import WalletContactsScreen from './src/screens/Wallet/WalletContactsScreen';
+import WalletInsightsScreen from './src/screens/Wallet/WalletInsightsScreen';
+import WalletMoneyRequestScreen from './src/screens/Wallet/WalletMoneyRequestScreen';
 import WalletHomeScreen from './src/screens/Wallet/WalletHomeScreen';
 import SettingsScreen from './src/screens/Main/mainSettingsScreen';
 import SettingsDetailScreen, { type SettingsDetailKey } from './src/screens/Main/mainSettingsDetailScreen';
@@ -40,8 +45,7 @@ import WalletPaymentMethodsScreen from './src/screens/Wallet/WalletPaymentMethod
 import WalletBankCardsScreen from './src/screens/Wallet/WalletBankCardsScreen';
 import WalletAddNewCardScreen from './src/screens/Wallet/WalletAddNewCardScreen';
 import WalletPersonalInfoScreen from './src/screens/Wallet/WalletPersonalInfoScreen';
-import WalletHistoryScreen from './src/screens/Wallet/WalletHistoryScreen';
-import WalletRecentActivityScreen from './src/screens/Wallet/WalletRecentActivityScreen';
+import WalletActivityScreen, { WalletActivityDetail, type WalletActivityLink } from './src/screens/Wallet/WalletActivityScreen';
 import UniversalActivityScreen from './src/screens/Main/UniversalActivityScreen';
 import QRIdentityScreen from './src/screens/Main/mainQRIdentityScreen';
 import PublicBuyerProfileScreen from './src/screens/Main/mainPublicBuyerProfileScreen';
@@ -94,7 +98,7 @@ type AppMode = 'buyer' | 'vendor' | 'courier';
 
 type RequestedMode = 'buyer' | 'business';
 
-type BuyerScreen = 'businessRegistration' | 'universalActivity' | 'home' | 'walletRecentActivity' | 'messageHub' | 'notifications' | 'saved' | 'messages' | 'me' | 'settings' | 'accountSecurity' | 'settingsDetail' | 'addresses' | 'personalInformation' | 'frenzies' | 'frenziesRpsLobby' | 'frenziesDemo' | 'frenziesRpsGame' | 'frenziesOnlinePlayers' | 'frenziesChallenges' | 'frenziesChallengeStatus' | 'frenziesChallengeReady' | 'frenziesRankings' | 'frenziesStreakShield' | 'frenziesGetStreakShield' | 'frenziesShieldCheckout' | 'wallet' | 'walletNotifications' | 'walletSettings' | 'walletPersonalInfo' | 'walletPaymentMethods' | 'walletBankCards' | 'walletAddNewCard' | 'walletHistory' | 'qrIdentity' | 'vendorShop' | 'publicBuyerProfile' | 'profilePrivacy' | 'flyzMoments' | 'walletQrRecipient' | 'walletHelpPay' | 'flyz' | 'flyzMyTrips' | 'flyzDeals' | 'flyzDestination' | 'flyzResults' | 'flyzDetails' | 'flyzPassengerDetails' | 'flyzPayment' | 'konsoliss' | 'goodies' | 'glowz' | 'prezo' | 'gatherz' | 'gatherzSaved' | 'woulib' | 'stayz' | 'stayzSaved' | 'habita' | 'habitaHelp' | 'habitaFeedback' | 'services' | 'servicesHelp' | 'servicesFeedback' | 'rideza' | 'ridezaHelp' | 'ridezaFeedback' | 'bidz' | 'bidzHelp' | 'bidzFeedback' | 'artsLits' | 'artsLitsHelp' | 'artsLitsFeedback';
+type BuyerScreen = 'businessRegistration' | 'universalActivity' | 'home' | 'walletRecentActivity' | 'walletActivityDetail' | 'walletMoneyRequest' | 'walletContacts' | 'walletInsights' | 'walletFunding' | 'walletRewards' | 'walletInvitations' | 'messageHub' | 'notifications' | 'saved' | 'messages' | 'me' | 'settings' | 'accountSecurity' | 'settingsDetail' | 'addresses' | 'personalInformation' | 'frenzies' | 'frenziesRpsLobby' | 'frenziesDemo' | 'frenziesRpsGame' | 'frenziesOnlinePlayers' | 'frenziesChallenges' | 'frenziesChallengeStatus' | 'frenziesChallengeReady' | 'frenziesRankings' | 'frenziesStreakShield' | 'frenziesGetStreakShield' | 'frenziesShieldCheckout' | 'wallet' | 'walletNotifications' | 'walletSettings' | 'walletPersonalInfo' | 'walletPaymentMethods' | 'walletBankCards' | 'walletAddNewCard' | 'walletHistory' | 'qrIdentity' | 'vendorShop' | 'publicBuyerProfile' | 'profilePrivacy' | 'flyzMoments' | 'walletQrRecipient' | 'walletHelpPay' | 'flyz' | 'flyzMyTrips' | 'flyzDeals' | 'flyzDestination' | 'flyzResults' | 'flyzDetails' | 'flyzPassengerDetails' | 'flyzPayment' | 'konsoliss' | 'goodies' | 'glowz' | 'prezo' | 'gatherz' | 'gatherzSaved' | 'woulib' | 'stayz' | 'stayzSaved' | 'habita' | 'habitaHelp' | 'habitaFeedback' | 'services' | 'servicesHelp' | 'servicesFeedback' | 'rideza' | 'ridezaHelp' | 'ridezaFeedback' | 'bidz' | 'bidzHelp' | 'bidzFeedback' | 'artsLits' | 'artsLitsHelp' | 'artsLitsFeedback';
 
 const AUTH_REQUEST_TIMEOUT_MS = 15000;
 
@@ -313,6 +317,13 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   }, [authenticated]);
   useEffect(() => { registerAuthenticated(authenticated); }, [authenticated, registerAuthenticated]);
   useEffect(() => { registerVendorMode(appMode !== 'buyer'); }, [appMode, registerVendorMode]);
+  const [walletFunding, setWalletFunding] = useState<WalletFundingKind>('topup');
+  const [walletRecentReturn, setWalletRecentReturn] = useState<'wallet' | 'walletInsights' | 'walletRewards'>('wallet');
+  const [frenziesReturn, setFrenziesReturn] = useState<'home' | 'wallet'>('home');
+  const [publicProfileReturn, setPublicProfileReturn] = useState<'home' | 'walletContacts'>('home');
+  const [walletMoneyRequest, setWalletMoneyRequest] = useState<string | null>(null);
+  const [walletActivityReturn, setWalletActivityReturn] = useState<'wallet' | 'walletNotifications'>('wallet');
+  const [walletActivity, setWalletActivity] = useState<WalletActivityLink | null>(null);
   const [buyerScreen, setBuyerScreen] = useState<BuyerScreen>('home');
   // Each feature entry starts a fresh lifecycle notice for the currently assigned stage.
   const [konsolissVisitId, setKonsolissVisitId] = useState(0);
@@ -347,7 +358,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   const [pendingQrToken, setPendingQrToken] = useState<string | null>(null);
   const [qrLaunchToken, setQrLaunchToken] = useState<string | null>(null);
   const [walletQrDisplayToken, setWalletQrDisplayToken] = useState<string | null>(null);
-  const [walletQrReturnScreen, setWalletQrReturnScreen] = useState<'wallet' | 'walletSettings'>('wallet');
+  const [walletQrReturnScreen, setWalletQrReturnScreen] = useState<'wallet' | 'walletSettings' | 'walletContacts'>('wallet');
   const [publicBuyerProfile, setPublicBuyerProfile] = useState<any>(null);
   const [privacyReturnScreen, setPrivacyReturnScreen] = useState<BuyerScreen>('me');
   const [walletQrRecipient, setWalletQrRecipient] = useState<{token:string; recipient:any} | null>(null);
@@ -363,7 +374,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   useEffect(() => { let mounted = true; const handleUrl = async (url: string | null) => { if (!url || !mounted) return; const parsed = Linking.parse(url); const scheme = (parsed.scheme ?? '').toLowerCase(); const host = (parsed.hostname ?? '').toLowerCase(); const path = (parsed.path ?? '').split('/').filter(Boolean).join('/').toLowerCase(); const token = typeof parsed.queryParams?.token === 'string' ? parsed.queryParams.token : null; if (!['wantiss', 'exp', 'exps'].includes(scheme)) return; const incomingHelpPayId=helpPayIdFromLink(url); if(incomingHelpPayId){setPendingHelpPayId(incomingHelpPayId);setAuthInitialMode('buyer');setAppMode('buyer');return;} const incomingGroupCode=groupInviteCodeFromLink(url); if(incomingGroupCode){setPendingGroupInviteCode(incomingGroupCode);setAuthInitialMode('buyer');setAppMode('buyer');return;} const isQrRoute = host === 'qr' || path === 'qr'; if (isQrRoute) { if (!token || !/^[A-Za-z0-9_-]{32,256}$/.test(token)) { Alert.alert('Wantiss link not recognized', 'This Wantiss QR link is incomplete or invalid.'); return; } setPendingQrToken(token); setAuthInitialMode('buyer'); setScreen('auth'); setAppMode('buyer'); return; } const isResetRoute = host === 'reset-password' || path === 'reset-password' || path === '--/reset-password'; if (!isResetRoute) return; try { const kind = await consumeAuthLink(url); if (kind !== 'recovery') throw new Error('Invalid reset link.'); if (mounted) { authEpoch.current += 1; setAuthenticated(false); setScreen('reset'); } } catch (error) { if (mounted) { setScreen('auth'); Alert.alert('Invalid reset link', error instanceof Error ? error.message : 'Request a new reset email.'); } } }; Linking.getInitialURL().then(handleUrl); const subscription = Linking.addEventListener('url', ({ url }) => handleUrl(url)); return () => { mounted = false; subscription.remove(); }; }, []);
   useEffect(()=>{if(!authenticated||!pendingHelpPayId)return;setWalletHelpPayId(pendingHelpPayId);setPendingHelpPayId(null);setAppMode('buyer');setBuyerScreen('walletHelpPay');},[authenticated,pendingHelpPayId]);
   useEffect(()=>{if(!authenticated||!pendingGroupInviteCode)return;setGoodiesDiscoveryIntent(undefined);setGoodiesInitialRoute('groupinvite:'+pendingGroupInviteCode);setPendingGroupInviteCode(null);setAppMode('buyer');setBuyerScreen('goodies');},[authenticated,pendingGroupInviteCode]);
-  useEffect(() => { if (!authenticated || !pendingQrToken) return; let active = true; const token = pendingQrToken; void (async () => { try { const { data, error } = await supabase.rpc('resolve_qr_identity', { p_token: token }); if (error) throw error; if (!data?.valid) throw new Error('This Wantiss QR is invalid, expired, or revoked.'); if (!active) return; setPendingQrToken(null); if (data.is_self === true) { setQrLaunchToken(token); setWalletQrDisplayToken(null); setWalletQrReturnScreen('wallet'); setQrAutoScan(false); setQrKind(data.qr_type === 'wallet_receive' ? 'wallet_receive' : 'buyer_identity'); setBuyerScreen('qrIdentity'); setAppMode('buyer'); return; } if (data.destination === 'vendor-shop') { setPublicShop({ vendorId: data.vendor_id, shopName: data.shop_name }); setBuyerScreen('vendorShop'); } else if (data.destination === 'buyer-profile') { setPublicBuyerProfile(data); setBuyerScreen('publicBuyerProfile'); } else if (data.destination === 'wallet-receive' || data.qr_type === 'wallet_receive') { setWalletQrRecipient({ token, recipient: { ...data, destination: 'wallet-receive' } }); setQrLaunchToken(null); setWalletQrDisplayToken(null); setBuyerScreen('walletQrRecipient'); setAppMode('buyer'); } } catch (error) { Alert.alert('QR not recognized', error instanceof Error ? error.message : 'This QR could not be opened.'); } })(); return () => { active = false; }; }, [authenticated, pendingQrToken]);
+  useEffect(() => { if (!authenticated || !pendingQrToken) return; let active = true; const token = pendingQrToken; void (async () => { try { const { data, error } = await supabase.rpc('resolve_qr_identity', { p_token: token }); if (error) throw error; if (!data?.valid) throw new Error('This Wantiss QR is invalid, expired, or revoked.'); if (!active) return; setPendingQrToken(null); if (data.is_self === true) { setQrLaunchToken(token); setWalletQrDisplayToken(null); setWalletQrReturnScreen('wallet'); setQrAutoScan(false); setQrKind(data.qr_type === 'wallet_receive' ? 'wallet_receive' : 'buyer_identity'); setBuyerScreen('qrIdentity'); setAppMode('buyer'); return; } if (data.destination === 'vendor-shop') { setPublicShop({ vendorId: data.vendor_id, shopName: data.shop_name }); setBuyerScreen('vendorShop'); } else if (data.destination === 'buyer-profile') { setPublicProfileReturn('home'); setPublicBuyerProfile(data); setBuyerScreen('publicBuyerProfile'); } else if (data.destination === 'wallet-receive' || data.qr_type === 'wallet_receive') { setWalletQrReturnScreen('wallet'); setWalletQrRecipient({ token, recipient: { ...data, destination: 'wallet-receive' } }); setQrLaunchToken(null); setWalletQrDisplayToken(null); setBuyerScreen('walletQrRecipient'); setAppMode('buyer'); } } catch (error) { Alert.alert('QR not recognized', error instanceof Error ? error.message : 'This QR could not be opened.'); } })(); return () => { active = false; }; }, [authenticated, pendingQrToken]);
   useGoodiesPush(authenticated,appMode==='courier'||(appMode==='vendor'&&goodiesVendorActive)||(appMode==='buyer'&&buyerScreen==='goodies'),destination=>{
     if(destination.mode==='courier'){setAppMode('courier');return;}
     if(destination.mode==='vendor'){setGoodiesPushNotice(destination.notice);setAppMode('vendor');return;}
@@ -558,7 +569,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'stayzSaved') return <StayzGuestScreen initialTab="Saved" onBack={() => setBuyerScreen('saved')} />;
       if (buyerScreen === 'stayz') return <StayzGuestScreen initialPropertyId={stayzPropertyId} onBack={() => { setStayzPropertyId(undefined); setBuyerScreen('home'); }} />;
       if (buyerScreen === 'walletHelpPay') return walletHelpPayId?<WalletHelpPayScreen requestId={walletHelpPayId} onBack={()=>{setWalletHelpPayId(null);setBuyerScreen(chatPayReturn?'messages':'wallet');setChatPayReturn(false);}}/>:<WalletHomeScreen onBack={()=>setBuyerScreen('home')}/>;
-      if (buyerScreen === 'walletQrRecipient') return walletQrRecipient ? <WalletQRRecipientScreen token={walletQrRecipient.token} recipient={walletQrRecipient.recipient} onBack={() => { setWalletQrRecipient(null); setBuyerScreen('wallet'); }} /> : <AppError title="Wallet recipient unavailable" error="Scan the wallet QR again." />;
+      if (buyerScreen === 'walletQrRecipient') return walletQrRecipient ? <WalletQRRecipientScreen token={walletQrRecipient.token} recipient={walletQrRecipient.recipient} onBack={() => { setWalletQrRecipient(null); setBuyerScreen(walletQrReturnScreen); }} /> : <AppError title="Wallet recipient unavailable" error="Scan the wallet QR again." />;
       if (buyerScreen === 'profilePrivacy') return <ProfilePrivacyScreen onBack={() => setBuyerScreen(privacyReturnScreen)} />;
       if (buyerScreen === 'flyzMoments') return <FlyzMomentsScreen onBack={() => setBuyerScreen('flyz')} onPrivacyPress={() => { setPrivacyReturnScreen('flyzMoments'); setBuyerScreen('profilePrivacy'); }} onHomePress={() => setBuyerScreen('flyz')} onDealsPress={() => setBuyerScreen('flyzDeals')} onWalletPress={() => setBuyerScreen('wallet')} onMorePress={() => setBuyerScreen('me')} />;
       if (buyerScreen === 'flyz') return <FlyzHomeScreen onMomentsPress={() => setBuyerScreen('flyzMoments')} onBack={() => setBuyerScreen('home')} onWalletPress={() => setBuyerScreen('wallet')} onNotificationsPress={() => setBuyerScreen('notifications')} onMyTripsPress={() => setBuyerScreen('flyzMyTrips')} onDealsPress={() => setBuyerScreen('flyzDeals')} onMorePress={() => {}} onDestinationPress={(city, code, price) => { setFlyzDestination({ city, code, price }); setBuyerScreen('flyzDestination'); }} onSearch={(data) => { setFlyzSearch({ ...data, departDate: data.departDate.toLocaleDateString(), returnDate: data.returnDate?.toLocaleDateString() }); setBuyerScreen('flyzResults'); }} />;
@@ -573,9 +584,9 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'frenziesStreakShield') return <FrenziesStreakShieldScreen onBack={() => setBuyerScreen('frenzies')} onGetShield={() => setBuyerScreen('frenziesGetStreakShield')} />;
       if (buyerScreen === 'frenziesGetStreakShield') return <FrenziesGetStreakShieldScreen onBack={() => setBuyerScreen('frenziesStreakShield')} onCheckout={(quantity, total) => { setShieldCheckout({ quantity, total }); setBuyerScreen('frenziesShieldCheckout'); }} />;
       if (buyerScreen === 'frenziesShieldCheckout') return <FrenziesStreakShieldCheckoutScreen quantity={shieldCheckout.quantity} total={shieldCheckout.total} onBack={() => setBuyerScreen('frenziesGetStreakShield')} />;
-      if (buyerScreen === 'frenzies') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesHomeScreen onBack={() => setBuyerScreen('home')} onPlayGame={(gameId) => { if (gameId === 'rps') setBuyerScreen('frenziesRpsLobby'); }} onOpenRankings={() => setBuyerScreen('frenziesRankings')} onOpenStreakShield={() => setBuyerScreen('frenziesStreakShield')} /></FrenziesChallengeLayer>;
+      if (buyerScreen === 'frenzies') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesHomeScreen onBack={() => { setBuyerScreen(frenziesReturn); setFrenziesReturn('home'); }} onPlayGame={(gameId) => { if (gameId === 'rps') setBuyerScreen('frenziesRpsLobby'); }} onOpenRankings={() => setBuyerScreen('frenziesRankings')} onOpenStreakShield={() => setBuyerScreen('frenziesStreakShield')} /></FrenziesChallengeLayer>;
       if (buyerScreen === 'vendorShop') return <VendorShopScreen shopName={publicShop.shopName} vendorId={publicShop.vendorId} onBack={() => setBuyerScreen('home')} />;
-      if (buyerScreen === 'publicBuyerProfile') return <PublicBuyerProfileScreen profile={publicBuyerProfile ?? {}} onBack={() => setBuyerScreen('home')} onPrivacyPress={() => { setPrivacyReturnScreen('publicBuyerProfile'); setBuyerScreen('profilePrivacy'); }} />;
+      if (buyerScreen === 'publicBuyerProfile') return <PublicBuyerProfileScreen profile={publicBuyerProfile ?? {}} onBack={() => setBuyerScreen(publicProfileReturn)} onPrivacyPress={() => { setPrivacyReturnScreen('publicBuyerProfile'); setBuyerScreen('profilePrivacy'); }} />;
       const openSettingsOrQrQuickMenu=(action:Exclude<QuickMenuAction,'dark'>,origin:'settings'|'qrIdentity'|'wallet')=>{
         if(origin==='qrIdentity'){
           setQrKind('buyer_identity');
@@ -613,7 +624,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         onQuickMenuAction:action=>openSettingsOrQrQuickMenu(action,'qrIdentity'),
         inbox,
         onOpenHelpPay: id => { setWalletHelpPayId(id); setQrAutoScan(false); setBuyerScreen('walletHelpPay'); },
-        onOpenBuyer: profile => { setPublicBuyerProfile(profile ?? {}); setBuyerScreen('publicBuyerProfile'); },
+        onOpenBuyer: profile => { setPublicProfileReturn('home'); setPublicBuyerProfile(profile ?? {}); setBuyerScreen('publicBuyerProfile'); },
         onOpenWallet: (token, recipient) => { setWalletQrDisplayToken(null); setWalletQrRecipient({ token, recipient }); setBuyerScreen('walletQrRecipient'); },
         onOpenShop: (vendorId, shopName) => { setPublicShop({ vendorId, shopName }); setBuyerScreen('vendorShop'); },
       };
@@ -623,26 +634,50 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'walletPersonalInfo') return <WalletPersonalInfoScreen onBack={() => setBuyerScreen('walletSettings')} />;
       if (buyerScreen === 'walletPaymentMethods') return <WalletPaymentMethodsScreen onBack={() => setBuyerScreen('walletSettings')} onBankCardPress={() => setBuyerScreen('walletBankCards')} />;
       if (buyerScreen === 'universalActivity') return <UniversalActivityScreen onBack={() => { setBuyerScreen((quickMenuReturnScreen === 'settings' || quickMenuReturnScreen === 'qrIdentity') ? quickMenuReturnScreen : quickMenuReturnScreen === 'messages' ? 'messages' : quickMenuReturnScreen === 'goodies' ? 'goodies' : quickMenuReturnScreen === 'konsoliss' ? 'konsoliss' : quickMenuReturnScreen === 'artsLits' ? 'artsLits' : quickMenuReturnScreen === 'habita' ? 'habita' : quickMenuReturnScreen === 'bidz' ? 'bidz' : quickMenuReturnScreen === 'services' ? 'services' : quickMenuReturnScreen === 'rideza' ? 'rideza' : 'gatherz'); setQuickMenuReturnScreen('me'); }} onNavigate={(destination) => { if (destination === 'wallet') setBuyerScreen('wallet'); else if (destination === 'gatherz') setBuyerScreen('gatherz'); else if (destination === 'business') void handleOpenBusinessSpace(); else if (destination === 'goodies') setBuyerScreen('goodies'); else if (destination === 'flyz') setBuyerScreen('flyz'); }} />;
-      if (buyerScreen === 'walletRecentActivity') return <WalletRecentActivityScreen onBack={() => setBuyerScreen('wallet')} />;
-      if (buyerScreen === 'walletHistory') return <WalletHistoryScreen onBack={() => setBuyerScreen('walletSettings')} />;
+      if (buyerScreen === 'walletRecentActivity') return <WalletActivityScreen key="recentWalletActivity" recent initialFilter={walletRecentReturn === 'walletRewards' ? 'points' : 'all'} onBack={() => setBuyerScreen(walletRecentReturn)} />;
+      if (buyerScreen === 'walletHistory') return <WalletActivityScreen key="walletHistory" onBack={() => setBuyerScreen('walletSettings')} />;
+      if (buyerScreen === 'walletActivityDetail' && walletActivity) return <WalletActivityDetail entry={walletActivity} onBack={() => setBuyerScreen(walletActivityReturn)} />;
       if (buyerScreen === 'walletSettings') return <WalletSettingsScreen onBack={() => setBuyerScreen('wallet')} onPersonalInfoPress={() => setBuyerScreen('walletPersonalInfo')} onPaymentMethodsPress={() => setBuyerScreen('walletPaymentMethods')} onHistoryPress={() => setBuyerScreen('walletHistory')} onQRPress={(token) => { setWalletQrReturnScreen('walletSettings'); setWalletQrDisplayToken(token ?? null); setQrLaunchToken(null); setQrAutoScan(false); setQrKind('wallet_receive'); setBuyerScreen('qrIdentity'); }} />
-      if (buyerScreen === 'walletNotifications') return <WalletNotificationsScreen onBack={() => setBuyerScreen('wallet')} onAcceptRequest={async (requestId: string) => { const { error } = await supabase.rpc('accept_money_request', { p_request_id: requestId }); if (error) Alert.alert('Could not accept request', error.message); else Alert.alert('Money request accepted', 'The request was paid from your wallet.'); }} />;
-      if (buyerScreen === 'wallet') {
-        const openWalletQr = (scan: boolean) => {
-          setWalletQrReturnScreen('wallet');
-          setQrLaunchToken(null);
-          setWalletQrDisplayToken(null);
-          setQrAutoScan(scan);
-          setQrKind('wallet_receive');
-          setBuyerScreen('qrIdentity');
-        };
-        return <WalletHomeScreen onRecentActivityPress={() => setBuyerScreen('walletRecentActivity')}
-          onBack={() => { setBuyerScreen(quickMenuReturnScreen); setQuickMenuReturnScreen('me'); }}
-          onMePress={() => setBuyerScreen('walletSettings')}
-          onNotificationsPress={() => setBuyerScreen('walletNotifications')} inbox={inbox}
-          onQuickMenuAction={action => openSettingsOrQrQuickMenu(action, 'wallet')}
-          onQRPress={() => openWalletQr(false)} onScanPress={() => openWalletQr(true)} />;
-      }
+      const openWalletMoneyRequest = (id: string) => { setWalletMoneyRequest(id); setBuyerScreen('walletMoneyRequest'); };
+      if (buyerScreen === 'walletMoneyRequest' && walletMoneyRequest) return <WalletMoneyRequestScreen key={walletMoneyRequest} requestId={walletMoneyRequest} onBack={() => setBuyerScreen('walletNotifications')} />;
+      if (buyerScreen === 'walletNotifications') return <WalletNotificationsScreen onBack={() => setBuyerScreen('wallet')}
+        onAcceptRequest={openWalletMoneyRequest} onOpenRequestDetails={openWalletMoneyRequest}
+        onOpenTransaction={id => { setWalletActivity({ activityId: id, activityCategory: 'money' }); setWalletActivityReturn('walletNotifications'); setBuyerScreen('walletActivityDetail'); }} />;
+      const openWalletQr = (scan: boolean, from: 'wallet' | 'walletContacts' = 'wallet') => {
+        setWalletQrReturnScreen(from);
+        setQrLaunchToken(null);
+        setWalletQrDisplayToken(null);
+        setQrAutoScan(scan);
+        setQrKind('wallet_receive');
+        setBuyerScreen('qrIdentity');
+      };
+      const openWalletActivity = (from: 'wallet' | 'walletInsights' | 'walletRewards') => {
+        setWalletRecentReturn(from);
+        setBuyerScreen('walletRecentActivity');
+      };
+      if (buyerScreen === 'walletRewards' || buyerScreen === 'walletInvitations') return <WalletRewardsScreen invitations={buyerScreen === 'walletInvitations'} onBack={() => setBuyerScreen('wallet')} onPointsActivity={() => openWalletActivity('walletRewards')} />;
+      if (buyerScreen === 'walletFunding') return <WalletFundingScreen key={walletFunding} kind={walletFunding} onBack={() => setBuyerScreen('wallet')} />;
+      if (buyerScreen === 'walletInsights') return <WalletInsightsScreen onBack={() => setBuyerScreen('wallet')} onActivity={() => openWalletActivity('walletInsights')} />;
+      if (buyerScreen === 'walletContacts') return <WalletContactsScreen onBack={() => setBuyerScreen('wallet')}
+        onScan={() => openWalletQr(true, 'walletContacts')} onOpenContact={person => {
+          setPublicProfileReturn('walletContacts');
+          setPublicBuyerProfile({ owner_user_id: person.id, display_name: person.name, avatar_url: person.avatar_url, wantiss_number: person.wantiss_number });
+          setBuyerScreen('publicBuyerProfile');
+        }} />;
+      if (buyerScreen === 'wallet') return <WalletHomeScreen
+        onActivityPress={entry => { setWalletActivity(entry); setWalletActivityReturn('wallet'); setBuyerScreen('walletActivityDetail'); }}
+        onRecentActivityPress={() => openWalletActivity('wallet')}
+        onBack={() => { setBuyerScreen(quickMenuReturnScreen); setQuickMenuReturnScreen('me'); }}
+        onMePress={() => setBuyerScreen('walletSettings')}
+        onFundingPress={kind => { setWalletFunding(kind); setBuyerScreen('walletFunding'); }}
+        onContactsPress={() => setBuyerScreen('walletContacts')}
+        onInsightsPress={() => setBuyerScreen('walletInsights')}
+        onUsePoints={() => setBuyerScreen('walletRewards')}
+        onInvite={() => setBuyerScreen('walletInvitations')}
+        onExplorePoints={() => { setFrenziesReturn('wallet'); setBuyerScreen('frenzies'); }}
+        onNotificationsPress={() => setBuyerScreen('walletNotifications')} inbox={inbox}
+        onQuickMenuAction={action => openSettingsOrQrQuickMenu(action, 'wallet')}
+        onQRPress={() => openWalletQr(false)} onScanPress={() => openWalletQr(true)} />;
       if (buyerScreen === 'settings') return <SettingsScreen
         inbox={inbox}
         onQuickMenuAction={action=>openSettingsOrQrQuickMenu(action,'settings')}

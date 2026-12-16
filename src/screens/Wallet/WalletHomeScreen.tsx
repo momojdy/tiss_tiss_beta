@@ -8,6 +8,7 @@ import {StatusBar} from 'expo-status-bar';
 import {useWalletTheme,walletForeground} from '../../shared/appearance/walletStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { WalletFundingKind } from './WalletFundingScreen';
 import WalletHeader from '../../components/wallet/WalletHeader';
 import WalletBalance from '../../components/wallet/WalletBalance';
 import WalletPoints from '../../components/wallet/WalletPoints';
@@ -31,7 +32,9 @@ function WalletNavIndicator() {
   return <View style={styles.walletNavIndicator} />;
 }
 
-function WalletBottomNav({ onHomePress, onMePress, onQRPress }: { onHomePress?: () => void; onMePress?: () => void; onQRPress?: () => void }) {
+function WalletBottomNav({ onHomePress, onMePress, onQRPress, onContactsPress, onInsightsPress }: {
+  onHomePress?: () => void; onMePress?: () => void; onQRPress?: () => void; onContactsPress?: () => void; onInsightsPress?: () => void;
+}) {
   const {styles,dark}=useStyles();
   return (
     <View style={styles.navOuter}>
@@ -41,14 +44,14 @@ function WalletBottomNav({ onHomePress, onMePress, onQRPress }: { onHomePress?: 
           <WalletNavLabel>Home</WalletNavLabel>
           <WalletNavIndicator />
         </Pressable>
-        <Pressable style={styles.walletNavItem}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Contacts" onPress={onContactsPress} style={styles.walletNavItem}>
           <WalletNavIcon name="contacts" color={walletForeground(MUTED,dark)} />
           <Text style={styles.walletNavLabelMuted}>Contacts</Text>
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Scan a Wantiss QR" disabled={!onQRPress} onPress={onQRPress} style={styles.walletNavItem}>
           <MaterialCommunityIcons name="qrcode-scan" size={48} color={NAV_GREEN} />
         </Pressable>
-        <Pressable style={styles.walletNavItem}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Insights" onPress={onInsightsPress} style={styles.walletNavItem}>
           <WalletNavIcon name="insights" color={walletForeground(MUTED,dark)} />
           <Text style={styles.walletNavLabelMuted}>Insights</Text>
         </Pressable>
@@ -63,8 +66,15 @@ function WalletBottomNav({ onHomePress, onMePress, onQRPress }: { onHomePress?: 
 type Props = {
   onBack?: () => void;
   onMePress?: () => void;
+  onContactsPress?: () => void;
+  onInsightsPress?: () => void;
+  onExplorePoints?: () => void;
+  onUsePoints?: () => void;
+  onInvite?: () => void;
+  onFundingPress?: (kind: WalletFundingKind) => void;
   onNotificationsPress?: () => void;
   onRecentActivityPress?: () => void;
+  onActivityPress?: React.ComponentProps<typeof WalletRecentActivity>['onOpenActivity'];
   onQuickMenuAction?: (action: Exclude<QuickMenuAction, 'dark'>) => void;
   inbox?: QuickMenuInbox;
   onScanPress?: () => void;
@@ -74,12 +84,19 @@ type Props = {
 export default function WalletHomeScreen({
   onBack,
   onMePress,
+  onContactsPress,
+  onInsightsPress,
+  onExplorePoints,
+  onUsePoints,
+  onInvite,
+  onFundingPress,
   onNotificationsPress,
   onQuickMenuAction,
   inbox,
   onScanPress,
   onQRPress,
   onRecentActivityPress,
+  onActivityPress,
 }: Props) {
   const {styles,dark}=useStyles();
   const { toggle } = useFeatureAppearance('wallet');
@@ -118,14 +135,14 @@ export default function WalletHomeScreen({
         contentContainerStyle={styles.content}
       >
         <WalletBalance onClosedChange={setWalletClosed} />
-        <WalletPoints />
+        <WalletPoints onUsePoints={onUsePoints} />
         <View style={styles.actionsRow}>
           {[
-            { label: 'Top up', icon: 'arrow-collapse-up' as const },
+            { label: 'Top up', icon: 'arrow-collapse-up' as const, onPress: () => onFundingPress?.('topup') },
             { label: 'Send', icon: 'send-money' as const, onPress: walletClosed ? undefined : onScanPress },
             { label: 'Request', icon: 'request-money' as const, onPress: walletClosed ? undefined : onQRPress },
-            { label: 'Withdraw', icon: 'arrow-collapse-down' as const },
-            { label: 'Utility', icon: 'water-outline' as const },
+            { label: 'Withdraw', icon: 'arrow-collapse-down' as const, onPress: () => onFundingPress?.('withdraw') },
+            { label: 'Utility', icon: 'water-outline' as const, onPress: () => onFundingPress?.('utility') },
           ].map(action => (
             <Pressable key={action.label} accessibilityRole="button" accessibilityLabel={action.label}
               disabled={!action.onPress} onPress={action.onPress} style={styles.actionItem}>
@@ -136,15 +153,15 @@ export default function WalletHomeScreen({
             </Pressable>
           ))}
         </View>
-        <WalletRecentActivity onSeeAll={onRecentActivityPress} />
+        <WalletRecentActivity onOpenActivity={onActivityPress} onSeeAll={onRecentActivityPress} />
         <View style={styles.earnMorePointsSpacing}>
-          <EarnMorePointsCard />
+          <EarnMorePointsCard onExplore={onExplorePoints} />
         </View>
         <View style={styles.inviteFriendSpacing}>
-          <InviteFriendRow />
+          <InviteFriendRow onPress={onInvite} />
         </View>
       </ScrollView>
-      <WalletBottomNav onHomePress={()=>walletScroll.current?.scrollTo({y:0,animated:true})} onMePress={onMePress} onQRPress={walletClosed ? undefined : onScanPress} />
+      <WalletBottomNav onHomePress={()=>walletScroll.current?.scrollTo({y:0,animated:true})} onMePress={onMePress} onContactsPress={onContactsPress} onInsightsPress={onInsightsPress} onQRPress={walletClosed ? undefined : onScanPress} />
       <Modal visible={quickMenuOpen} transparent statusBarTranslucent onRequestClose={() => setQuickMenuOpen(false)}>
         <PreviewChatQuickMenu page="menu" feature="wallet" dark={dark} inbox={walletInbox} reducedMotion={false}
           onAppearanceToggle={toggle}

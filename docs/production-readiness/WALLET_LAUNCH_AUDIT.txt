@@ -1,0 +1,83 @@
+WANTISS CONSUMER WALLET
+Launch audit · Wallet screens and backend
+=========================================
+
+Main is the only Supabase project used in this pass. No money was moved in
+production. Browser and settlement scenarios use local fixtures.
+
+Wallet Home
+- Back returns to the prior Wantiss destination. Home in the dock scrolls up.
+- Header QR opens the receiving QR. The middle dock icon and Send open the
+  scanner. Request still opens the receiving QR.
+- The scanner can read a camera, photo-library QR, or pasted Wantiss QR.
+  It resolves the destination before opening the recipient screen.
+- The recipient screen previews the destination and exact USD amount before
+  confirmation. The transfer RPC locks both wallets and retries use the same
+  request ID.
+- The bell opens Wallet-only notifications. Mark-read and decline use existing
+  RPCs. A request opens a review page before the payment RPC runs. Transaction
+  notices with a ledger ID open the actual ledger detail.
+- The three dots open the existing quick menu, including Wallet appearance.
+- Balance eye toggles visibility. Currency options use existing rates and the
+  explanation in the info control. The recorded Wallet ledger remains in USD.
+- Top up, Withdraw, and Utility now open their own pages. Read their status
+  below before treating them as available money services.
+- Contacts loads accepted Wantiss friends with the existing connection API,
+  opens a member profile, and links to the Wallet QR scanner.
+- Insights uses a live, member-scoped 30-day USD ledger total for completed
+  credits and debits. The activity shortcut returns to Insights.
+- Recent Activity, Transaction History, and Transaction Details use member-
+  scoped RPCs. Filtering happens on the server before pagination. History
+  keeps the existing two-month server window. Recent Activity shows 30 days.
+- Use points opens points balance and points activity. A redemption rule and
+  implementation are still pending. Explore opens Frenzies. Invite opens the
+  referral availability page. An operational referral event, invitation link,
+  and confirmed qualification rules are still needed for a reward launch.
+
+Wallet Account
+- Account details uses the shared profile photo and Wallet-only visibility.
+  Editing the existing optional account phone remains separate from Wallet
+  access. Sign-in and Wallet management do not get a new SMS requirement.
+- Nationality uses the existing server lock for one or two flags. Account
+  restrictions are live on main. The Wallet holds and blocks migration was
+  already applied as 20261216115404.
+- Payment methods leads to Saved cards. Saved cards reads authenticated
+  Stripe-backed payment methods. Add card reuses the existing setup flow.
+  Setting a default and confirming removal use the existing account RPCs.
+- Transaction History also opens directly from Wallet Account.
+- Delete Wallet and replacement are rollout candidates. They require a fresh
+  authenticator app code, have one closure and replacement per Wantiss ID, and
+  enforce zero balance and no pending obligations. Old records stay available
+  internally for financial support. Replacement history and details exclude
+  the old Wallet. A late refund goes to Support for manual handling.
+- Wallet alerts open from General Settings → Notifications. The push and email
+  preferences retain their existing settings flow.
+- Help Pay opens from a signed Wantiss link or chat. The request screen uses
+  the existing Help Pay status and Wallet contribution APIs.
+- Wallet Identity remains a candidate. The draft flow collects ID and a selfie
+  in private storage. A decision must come from an approved reviewer with a
+  recorded document and liveness verification reference. Authenticator codes
+  prove control of an account. They do not verify a government ID.
+
+Funding and launch decisions
+- Top up uses a candidate Stripe hosted Checkout and signed webhook. There is
+  no Wantiss top-up fee and the minimum is 50 HTG equivalent. When enabled,
+  incoming funds enter a hold before any Wallet credit, backed by an
+  idempotent release routine. The candidate still requires written Stripe
+  Wallet funding approval, a card-only provider configuration, approved hold
+  and dispute/refund operations, and scheduled reconciliation before launch.
+- Withdraw shows mobile money and verified bank accounts. The Wantiss fee is
+  2%. MonCash and NatCash API access and the bank payout provider are pending.
+- Utility shows airtime/data and bills. Product catalogue, supported carriers,
+  billers, quotes, confirmation, and refund rules depend on provider APIs.
+- A 10,000 HTG cap is a launch proposal, not a regulatory threshold. Review
+  per-transaction and daily limits across all channels, provider-specific
+  limits, and card-funded cash-out rules before enabling payouts.
+- Points redemption, referral qualification, and amount-specific contact
+  requests are separate product decisions. The current request flow uses QR.
+
+Deployed on main
+- Wallet activity read filters and insights migration 20261216121925.
+- All other changes in this pass are app source or review candidates. Wallet
+  lifecycle, identity, and card-funding SQL remain outside deployment
+  migrations. No provider was called and no sensitive live document was used.

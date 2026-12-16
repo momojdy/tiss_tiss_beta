@@ -1,5 +1,5 @@
 import {useWalletTheme,walletForeground} from '../../shared/appearance/walletStyles';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -216,8 +216,10 @@ export default function WalletRecentActivity({
   const [error, setError] = useState<string | null>(null);
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const mounted = useRef(false);
+  const loadVersion = useRef(0);
 
   const loadActivities = useCallback(async () => {
+    const version = ++loadVersion.current;
     setLoading(true);
     setError(null);
 
@@ -225,7 +227,7 @@ export default function WalletRecentActivity({
       const { data, error: rpcError } = await supabase.rpc(
         'get_my_wallet_activity',
         {
-          p_filter: 'all',
+          p_filter: selectedFilter.toLowerCase(),
           p_limit: 7,
           p_offset: 0,
         },
@@ -240,17 +242,17 @@ export default function WalletRecentActivity({
         fromRpcRow(row as Record<string, unknown>),
       );
 
-      if (!mounted.current) return;
+      if (!mounted.current || version !== loadVersion.current) return;
 
       setActivities(items);
       setLoading(false);
     } catch (e) {
-      if (!mounted.current) return;
+      if (!mounted.current || version !== loadVersion.current) return;
 
       setLoading(false);
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, []);
+  }, [selectedFilter]);
 
   useEffect(() => {
     mounted.current = true;
@@ -260,33 +262,6 @@ export default function WalletRecentActivity({
       mounted.current = false;
     };
   }, [loadActivities]);
-
-  const filtered = useMemo(() => {
-    switch (selectedFilter) {
-      case 'Money':
-        return activities.filter(
-          a =>
-            a.activityCategory === 'money' ||
-            a.transactionType === 'transfer',
-        );
-      case 'Points':
-        return activities.filter(
-          a => a.activityCategory === 'points',
-        );
-      case 'Transfers':
-        return activities.filter(a =>
-          [
-            'send',
-            'receive',
-            'transfer',
-            'request',
-            'money_request',
-          ].includes(a.transactionType),
-        );
-      default:
-        return activities;
-    }
-  }, [activities, selectedFilter]);
 
   return (
     <View style={styles.root}>
@@ -341,8 +316,11 @@ export default function WalletRecentActivity({
           <Text style={[styles.stateText, styles.errorText]}>
             Unable to load activity.
           </Text>
+          <Pressable accessibilityRole="button" onPress={() => void loadActivities()}>
+            <Text style={styles.stateText}>Try again</Text>
+          </Pressable>
         </View>
-      ) : filtered.length === 0 ? (
+      ) : activities.length === 0 ? (
         <View style={styles.stateBox24}>
           <Text style={[styles.stateText, styles.emptyText]}>
             No recent activity yet.
@@ -350,9 +328,9 @@ export default function WalletRecentActivity({
         </View>
       ) : (
         <View>
-          {filtered.map((activity, index) => {
+          {activities.map((activity, index) => {
             const even = index % 2 === 0;
-            const isLast = index === filtered.length - 1;
+            const isLast = index === activities.length - 1;
             const isPoints = activity.activityCategory === 'points';
 
             return (

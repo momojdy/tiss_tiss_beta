@@ -41,31 +41,21 @@ create unique index wallet_closures_once_per_member on private.wallet_closures(u
 revoke all on private.wallet_closures from public,anon,authenticated;
 alter table private.wallet_closures enable row level security;
 
--- Auth owns the normalized phone and proves control through SMS. Profile fields are display data.
-create function private.wallet_verified_phone(p_user uuid)
+-- Require recent Auth-issued TOTP evidence for the current user and session.
+create function private.wallet_recent_totp(p_user uuid)
 returns boolean language sql stable security definer set search_path='' as $$
-  select exists (select 1 from auth.users u where u.id=p_user
-    and u.phone_confirmed_at is not null and u.phone ~ '^\+?[1-9][0-9]{7,14}$');
-$$;
-
-create function private.wallet_recent_phone_mfa(p_user uuid)
-returns boolean language sql stable security definer set search_path='' as $$
-  select private.wallet_verified_phone(p_user)
-    and auth.uid()=p_user and auth.jwt()->>'aal'='aal2'
+  select auth.uid()=p_user and auth.jwt()->>'aal'='aal2'
     and exists (
       select 1 from jsonb_array_elements(coalesce(auth.jwt()->'amr','[]'::jsonb)) claim
-      where claim->>'method'='mfa/phone'
-        and (claim->>'timestamp')::numeric >= extract(epoch from now()-interval '5 minutes')
+      where claim->>'method'='totp'
+        and (claim->>'timestamp')::numeric between extract(epoch from now()-interval '5 minutes')
+          and extract(epoch from now()+interval '30 seconds')
     )
-    -- The token records the method, rather than the factor ID. Accept only a
-    -- single verified SMS factor, tied to the current confirmed account phone.
-    and (select count(*)=1 and bool_and(ltrim(f.phone,'+')=ltrim(u.phone,'+'))
-      from auth.mfa_factors f join auth.users u on u.id=f.user_id
-      where f.user_id=p_user and f.factor_type='phone' and f.status='verified');
+    and exists (select 1 from auth.mfa_factors f
+      where f.user_id=p_user and f.factor_type='totp' and f.status='verified');
 $$;
 
-revoke all on function private.wallet_verified_phone(uuid),private.wallet_recent_phone_mfa(uuid)
-  from public,anon,authenticated;
+revoke all on function private.wallet_recent_totp(uuid) from public,anon,authenticated;
 
 create function private.guard_closed_wallet()
 returns trigger language plpgsql set search_path = '' as $$
@@ -160,6 +150,7 @@ create function private.wallet_closure_readiness(p_wallet public.wallets)
 returns text language plpgsql security definer set search_path = '' as $$
 declare
   access_status text;
+  funding_pending boolean;
 begin
   if p_wallet.id is null then return 'wallet_changed'; end if;
   if p_wallet.closed_at is not null then return 'closed'; end if;
@@ -168,6 +159,11 @@ begin
   if access_status <> 'active' then return 'wallet_' || access_status; end if;
   if p_wallet.balance is distinct from 0 then return 'balance_remaining'; end if;
   if private.wallet_has_pending_activity(p_wallet.user_id) then return 'pending_activity'; end if;
+  if to_regclass('private.wallet_card_topups') is not null then
+    execute 'select exists (select 1 from private.wallet_card_topups where wallet_id=$1 and state in (''awaiting_payment'',''held'',''review''))'
+      into funding_pending using p_wallet.id;
+    if funding_pending then return 'pending_activity'; end if;
+  end if;
   return 'ready';
 end;
 $$;
@@ -203,7 +199,7 @@ begin
   perform private.lock_wallet_account_access(uid);
   readiness := private.wallet_closure_readiness(wallet);
   if readiness <> 'ready' then return jsonb_build_object('status',readiness); end if;
-  if not private.wallet_recent_phone_mfa(uid) then return jsonb_build_object('status','phone_verification_required'); end if;
+  if not private.wallet_recent_totp(uid) then return jsonb_build_object('status','authenticator_verification_required'); end if;
 
   closed := clock_timestamp();
   insert into private.wallet_closures(wallet_id,user_id,account_number,opened_at,closed_at,reason,details)
@@ -226,7 +222,7 @@ declare
   access_status text;
 begin
   if uid is null then raise exception 'Authentication required' using errcode = '42501'; end if;
-  if not private.wallet_recent_phone_mfa(uid) then return jsonb_build_object('status','phone_verification_required'); end if;
+  if not private.wallet_recent_totp(uid) then return jsonb_build_object('status','authenticator_verification_required'); end if;
   -- Lock receiving QR rows first, in the same order as a transfer. The old token is removed with the closed wallet.
   perform 1 from public.qr_identity_records
     where wallet_id = p_closed_wallet_id and owner_user_id = uid for update;
@@ -489,8 +485,8 @@ BEGIN
   END IF;
 
   IF NOT EXISTS (SELECT 1 FROM public.wallets WHERE user_id=auth.uid())
-    AND NOT private.wallet_recent_phone_mfa(auth.uid()) THEN
-    RAISE EXCEPTION 'wallet_phone_verification_required' USING ERRCODE='42501';
+    AND NOT private.wallet_recent_totp(auth.uid()) THEN
+    RAISE EXCEPTION 'wallet_authenticator_verification_required' USING ERRCODE='42501';
   END IF;
 
   INSERT INTO public.wallets (
@@ -786,20 +782,7 @@ BEGIN
   JOIN public.wallets w ON w.id=wt.wallet_id AND w.user_id=wt.user_id AND w.closed_at IS NULL
   WHERE wt.user_id = auth.uid()
     AND wt.created_at >= now() - interval '2 months'
-    AND (
-      lower(p_filter) = 'all'
-      OR lower(p_filter) = 'money'
-      OR (
-        lower(p_filter) = 'transfers'
-        AND COALESCE(wt.activity_type, '') IN (
-          'send',
-          'receive',
-          'transfer',
-          'request',
-          'money_request'
-        )
-      )
-    )
+    AND private.wallet_activity_matches(p_filter, wt.activity_type, wt.direction)
 
   UNION ALL
 
@@ -828,11 +811,104 @@ BEGIN
       OR lower(p_filter) = 'points'
     )
 
-  ORDER BY created_at DESC
+  ORDER BY 13 DESC, 1 DESC
   LIMIT GREATEST(1, LEAST(p_limit, 7))
   OFFSET GREATEST(0, p_offset);
 
 END;
 $function$;
+
+CREATE OR REPLACE FUNCTION public.get_my_wallet_activity_detail(p_activity_category text, p_activity_id uuid)
+ RETURNS TABLE(id uuid, activity_category text, source_feature text, transaction_type text, direction text, money_amount numeric, money_currency text, points_amount integer, status text, title text, subtitle text, reference_id text, metadata jsonb, created_at timestamp with time zone)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+
+  -- User must be authenticated
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Not authenticated';
+  END IF;
+
+
+  -- MONEY ACTIVITY
+  IF lower(p_activity_category) = 'money' THEN
+
+    RETURN QUERY
+    SELECT
+      wt.id,
+      'money'::text AS activity_category,
+      COALESCE(wt.feature_name, 'wallet') AS source_feature,
+      COALESCE(wt.activity_type, 'transaction') AS transaction_type,
+      COALESCE(wt.direction, 'credit') AS direction,
+      COALESCE(wt.wallet_amount, wt.amount) AS money_amount,
+      COALESCE(wt.wallet_currency, 'USD') AS money_currency,
+      0::integer AS points_amount,
+      wt.status,
+      COALESCE(wt.description, 'Wallet transaction') AS title,
+      NULL::text AS subtitle,
+      wt.reference_id,
+      COALESCE(wt.metadata, '{}'::jsonb) AS metadata,
+      wt.created_at
+    FROM public.wallet_transactions wt
+    JOIN public.wallets w ON w.id=wt.wallet_id AND w.user_id=wt.user_id AND w.closed_at IS NULL
+    WHERE wt.id = p_activity_id
+      AND wt.user_id = auth.uid();
+
+    RETURN;
+
+  END IF;
+
+
+  -- POINTS ACTIVITY
+  IF lower(p_activity_category) = 'points' THEN
+
+    RETURN QUERY
+    SELECT
+      wpt.id,
+      'points'::text AS activity_category,
+      wpt.source_feature,
+      wpt.transaction_type,
+      wpt.direction,
+      0::numeric AS money_amount,
+      NULL::text AS money_currency,
+      wpt.points_amount::integer,
+      wpt.status,
+      wpt.title,
+      wpt.subtitle,
+      wpt.reference_id,
+      COALESCE(wpt.metadata, '{}'::jsonb) AS metadata,
+      wpt.created_at
+    FROM public.wallet_points_transactions wpt
+    JOIN public.wallets w ON w.user_id=wpt.user_id AND w.closed_at IS NULL
+      AND (w.replacement_of IS NULL OR wpt.created_at>=w.created_at)
+    WHERE wpt.id = p_activity_id
+      AND wpt.user_id = auth.uid();
+
+    RETURN;
+
+  END IF;
+
+
+  -- Invalid category
+  RAISE EXCEPTION 'Invalid activity category';
+
+END;
+$function$;
+
+create or replace function public.get_my_wallet_insights()
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'incoming',coalesce(sum(coalesce(t.wallet_amount,t.amount)) filter (where t.direction='credit'),0),
+    'outgoing',coalesce(sum(coalesce(t.wallet_amount,t.amount)) filter (where t.direction='debit'),0),
+    'transactions',count(*)
+  )
+  from public.wallet_transactions t
+  join public.wallets w on w.id=t.wallet_id and w.user_id=t.user_id and w.closed_at is null
+  where auth.uid() is not null and t.user_id=auth.uid()
+    and t.created_at>=now()-interval '30 days'
+    and t.status='completed' and coalesce(t.wallet_currency,'USD')='USD';
+$$;
 
 commit;

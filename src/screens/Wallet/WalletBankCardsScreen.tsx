@@ -1,49 +1,129 @@
-import { useWalletTheme } from '../../shared/appearance/walletStyles';
-import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useWalletTheme, walletForeground } from '../../shared/appearance/walletStyles';
+import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
+import { supabase } from '../../lib/supabase';
 
-const BACKGROUND = '#F5F8F3';
-const TEXT = '#1A2517';
-const MUTED = '#5F6B5A';
-const TINT = '#DCE8D2';
+type Card = {
+  id: string;
+  brand: string | null;
+  last4: string | null;
+  expiry_month: number | null;
+  expiry_year: number | null;
+  is_default: boolean;
+};
 
-type Props = { onBack?: () => void; onAddCardPress?: () => void };
-
+type Props = { onBack: () => void; onAddCardPress: () => void };
 
 export default function WalletBankCardsScreen({ onBack, onAddCardPress }: Props) {
-  const {styles}=useWalletTheme(lightStyles);
+  const { styles, dark } = useWalletTheme(lightStyles);
+  const [cards, setCards] = useState<Card[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [problem, setProblem] = useState('');
+  const [working, setWorking] = useState(false);
+  const [confirm, setConfirm] = useState<string | null>(null);
+  const mounted = useRef(false);
+  const busy = useRef(false);
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError(false);
+    try {
+      const { data, error } = await supabase.rpc('get_my_payment_methods');
+      if (error || !Array.isArray(data)) throw error ?? new Error('Invalid saved cards response');
+      if (mounted.current) setCards(data as Card[]);
+    } catch {
+      if (mounted.current) setLoadError(true);
+    } finally {
+      if (mounted.current) setLoading(false);
+    }
+  }, []);
+  useEffect(() => {
+    mounted.current = true;
+    void load();
+    return () => { mounted.current = false; };
+  }, [load]);
+
+  async function update(action: 'default' | 'remove', id: string) {
+    if (busy.current) return;
+    busy.current = true;
+    setWorking(true);
+    setProblem('');
+    try {
+      const { data, error } = await supabase.rpc(
+        action === 'default' ? 'set_default_payment_method' : 'delete_payment_method',
+        { p_payment_method_id: id },
+      );
+      if (error || data !== true) throw error ?? new Error('The change could not be confirmed');
+      if (!mounted.current) return;
+      setConfirm(null);
+      await load();
+    } catch {
+      if (mounted.current) setProblem(action === 'default' ? 'Could not update the default card.' : 'Could not remove this card.');
+    } finally {
+      busy.current = false;
+      if (mounted.current) setWorking(false);
+    }
+  }
+
   return (
     <View style={styles.page}>
       <WalletPageHeader title="Saved cards" onBack={onBack} />
-      <View style={styles.content}>
-        <View style={styles.emptyIcon}>
-          <Feather name="credit-card" size={34} color={MUTED} />
-        </View>
-        <Text style={styles.emptyTitle}>No bank cards yet</Text>
-        <Text style={styles.emptyBody}>
-          Add a debit or credit card to make payments faster and easier.
-        </Text>
-        <Pressable
-          onPress={onAddCardPress}
-          style={({ pressed }) => [styles.addButton, pressed && styles.addButtonPressed]}
-        >
-          <Feather name="plus" size={20} color="#FFFFFF" />
-          <Text style={styles.addButtonText}>Add bank card</Text>
-        </Pressable>
-      </View>
+      <ScrollView contentContainerStyle={styles.content}>
+        {loading ? <ActivityIndicator color={walletForeground('#385F30', dark)} />
+          : loadError ? <View style={styles.rowCard} accessibilityRole="alert">
+            <Text style={styles.copy}>Saved cards could not load.</Text>
+            <Pressable accessibilityRole="button" onPress={() => void load()} style={styles.control}>
+              <Text style={styles.link}>Try again</Text>
+            </Pressable>
+          </View> : cards.length === 0 ? <View style={styles.empty}>
+            <Feather name="credit-card" size={32} color={walletForeground('#5F6B5A', dark)} />
+            <Text style={styles.title}>No saved cards yet</Text>
+          </View> : cards.map(card => (
+            <View key={card.id} style={styles.rowCard}>
+              <Text style={styles.title}>{card.brand || 'Card'} •••• {card.last4}{card.is_default ? ' · Default' : ''}</Text>
+              {card.expiry_month && card.expiry_year ? <Text style={styles.copy}>
+                Expires {String(card.expiry_month).padStart(2, '0')}/{String(card.expiry_year).slice(-2)}
+              </Text> : null}
+              {confirm === card.id ? <View style={styles.actions}>
+                <Pressable accessibilityRole="button" disabled={working} onPress={() => setConfirm(null)} style={styles.control}>
+                  <Text style={styles.link}>Cancel</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" disabled={working} onPress={() => void update('remove', card.id)} style={styles.control}>
+                  <Text style={styles.remove}>{working ? 'Removing…' : 'Confirm removal'}</Text>
+                </Pressable>
+              </View> : <View style={styles.actions}>
+                {!card.is_default ? <Pressable accessibilityRole="button" disabled={working} onPress={() => void update('default', card.id)} style={styles.control}>
+                  <Text style={styles.link}>Set as default</Text>
+                </Pressable> : null}
+                <Pressable accessibilityRole="button" accessibilityLabel={'Remove card ending in ' + card.last4}
+                  disabled={working} onPress={() => { setConfirm(card.id); setProblem(''); }} style={styles.control}>
+                  <Text style={styles.remove}>Remove</Text>
+                </Pressable>
+              </View>}
+            </View>
+          ))}
+        {problem ? <Text accessibilityRole="alert" style={styles.copy}>{problem}</Text> : null}
+        {!loading && !loadError ? <Pressable accessibilityRole="button" disabled={working} onPress={onAddCardPress} style={styles.add}>
+          <Text style={styles.addText}>Add bank card</Text>
+        </Pressable> : null}
+      </ScrollView>
     </View>
   );
 }
 
 const lightStyles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: BACKGROUND },
-  content: { alignItems: 'center', paddingHorizontal: 28, paddingTop: 64 },
-  emptyIcon: { width: 92, height: 92, borderRadius: 46, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
-  emptyTitle: { color: TEXT, fontSize: 20, fontWeight: '500', marginBottom: 8 },
-  emptyBody: { color: MUTED, fontSize: 14, lineHeight: 20, fontFamily: 'Inter_400Regular', textAlign: 'center', maxWidth: 330, marginBottom: 22 },
-  addButton: { flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: 999, paddingVertical: 13, paddingHorizontal: 22, backgroundColor: TEXT },
-  addButtonPressed: { opacity: 0.72 },
-  addButtonText: { color: '#FFFFFF', fontSize: 14, fontFamily: 'Inter_500Medium' },
+  page: { flex: 1, backgroundColor: '#F5F8F3' },
+  content: { padding: 16, gap: 12 },
+  rowCard: { backgroundColor: '#FFFFFF', borderRadius: 12, padding: 14, gap: 5 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 18 },
+  control: { minHeight: 42, justifyContent: 'center' },
+  title: { color: '#1A2517', fontSize: 16, fontWeight: '500' },
+  copy: { color: '#5F6B5A', fontSize: 14 },
+  link: { color: '#385F30', fontSize: 14, fontWeight: '500' },
+  remove: { color: '#AE2439', fontSize: 14 },
+  empty: { alignItems: 'center', paddingVertical: 24, gap: 12 },
+  add: { alignItems: 'center', padding: 13, borderRadius: 12, backgroundColor: '#385F30' },
+  addText: { color: '#FFFFFF', fontSize: 15, fontWeight: '500' },
 });

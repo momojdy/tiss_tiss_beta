@@ -173,10 +173,10 @@ export default function WantissPoints({
           : `${formatPoints(pointsToNextMilestone)} pts away from ${formatPoints(s.nextMilestone)} pts`}
       </Text>
 
-      <Pressable onPress={onUsePoints} style={styles.useRow}>
+      {onUsePoints ? <Pressable accessibilityRole="button" onPress={onUsePoints} style={styles.useRow}>
         <Text style={styles.useText}>Use points</Text>
         <Text style={styles.arrow}>→</Text>
-      </Pressable>
+      </Pressable> : null}
     </Pressable>
   );
 }

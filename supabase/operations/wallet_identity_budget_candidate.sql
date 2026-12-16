@@ -4,7 +4,7 @@ begin;
 
 do $$
 begin
-  if to_regprocedure('private.wallet_verified_phone(uuid)') is null then
+  if to_regprocedure('private.wallet_recent_totp(uuid)') is null then
     raise exception 'Apply the Wallet closure candidate first.';
   end if;
 end;
@@ -14,7 +14,6 @@ $$;
 create table private.wallet_identity_cases (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id),
-  verified_phone text not null,
   legal_name text,
   status text not null default 'draft' check (status in ('draft','submitted','approved','rejected')),
   created_at timestamptz not null default now(),
@@ -61,9 +60,9 @@ where t.status='completed' and coalesce(t.activity_type,'') !~* '(refund|reversa
 
 create function private.wallet_identity_is_approved(p_user uuid)
 returns boolean language sql stable security definer set search_path='' as $$
-  select private.wallet_verified_phone(p_user) and exists (
-    select 1 from private.wallet_identity_cases c join auth.users u on c.user_id=u.id join public.profiles p on p.id=u.id
-    where c.user_id=p_user and c.verified_phone=ltrim(u.phone,'+') and c.legal_name=btrim(p.full_name) and c.status='approved'
+  select exists (
+    select 1 from private.wallet_identity_cases c join public.profiles p on p.id=c.user_id
+    where c.user_id=p_user and c.legal_name=btrim(p.full_name) and c.status='approved'
   );
 $$;
 
@@ -81,9 +80,6 @@ begin
   perform 1 from public.wallets where user_id=new.user_id for update;
   if not found then raise exception 'Wallet unavailable' using errcode='55000'; end if;
   if exists(select 1 from private.wallet_identity_exposure where transaction_id=new.id) then return new; end if;
-  if not private.wallet_verified_phone(new.user_id) then
-    raise exception 'wallet_phone_verification_required' using errcode='P0001';
-  end if;
   amount_htg:=private.wallet_value_in_htg(coalesce(new.wallet_amount,new.amount),new.wallet_currency,now(),true);
   if not private.wallet_identity_is_approved(new.user_id) then
     if amount_htg is null then raise exception 'wallet_htg_rate_unavailable' using errcode='P0001'; end if;
@@ -107,8 +103,8 @@ values('wallet-identity-documents','wallet-identity-documents',false,8388608,arr
 create function private.wallet_identity_upload_allowed(p_path text)
 returns boolean language sql stable security definer set search_path='' as $$
   select exists (
-    select 1 from private.wallet_identity_cases c join auth.users u on c.user_id=u.id
-    where c.user_id=(select auth.uid()) and c.status='draft' and c.verified_phone=ltrim(u.phone,'+')
+    select 1 from private.wallet_identity_cases c
+    where c.user_id=(select auth.uid()) and c.status='draft'
       and p_path in (c.user_id::text||'/'||c.id::text||'/id-front.jpg',c.user_id::text||'/'||c.id::text||'/id-back.jpg',c.user_id::text||'/'||c.id::text||'/selfie.jpg')
   );
 $$;
@@ -144,8 +140,8 @@ declare
 begin
   if uid is null then raise exception 'Authentication required' using errcode='42501'; end if;
   if private.wallet_identity_is_approved(uid) then return jsonb_build_object('status','approved'); end if;
-  select cases.* into c from private.wallet_identity_cases cases join auth.users u on cases.user_id=u.id
-    where cases.user_id=uid and cases.verified_phone=ltrim(u.phone,'+') and cases.status<>'approved' order by cases.created_at desc limit 1;
+  select cases.* into c from private.wallet_identity_cases cases
+    where cases.user_id=uid and cases.status<>'approved' order by cases.created_at desc limit 1;
   if not found then return jsonb_build_object('status','unverified'); end if;
   path:=uid::text||'/'||c.id::text||'/';
   return jsonb_build_object('status',c.status,'id',c.id,'uploads',
@@ -158,14 +154,10 @@ create function public.start_wallet_identity()
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
   uid uuid:=auth.uid();
-  phone text;
 begin
-  if not private.wallet_verified_phone(uid) then raise exception 'wallet_phone_verification_required' using errcode='42501'; end if;
-  select ltrim(u.phone,'+') into phone from auth.users u where u.id=uid for update;
+  if uid is null then raise exception 'Authentication required' using errcode='42501'; end if;
   if private.wallet_identity_is_approved(uid) then return public.get_my_wallet_identity(); end if;
-  update private.wallet_identity_cases c set status='rejected'
-    where c.user_id=uid and c.verified_phone<>phone and c.status in ('draft','submitted');
-  insert into private.wallet_identity_cases(user_id,verified_phone) values(uid,phone)
+  insert into private.wallet_identity_cases(user_id) values(uid)
   on conflict (user_id) where status in ('draft','submitted') do nothing;
   return public.get_my_wallet_identity();
 end;
@@ -174,7 +166,7 @@ $$;
 create function public.restart_wallet_identity(p_case_id uuid)
 returns jsonb language plpgsql security definer set search_path='' as $$
 begin
-  if not private.wallet_verified_phone(auth.uid()) then raise exception 'wallet_phone_verification_required' using errcode='42501'; end if;
+  if auth.uid() is null then raise exception 'Authentication required' using errcode='42501'; end if;
   update private.wallet_identity_cases set status='rejected'
     where id=p_case_id and user_id=auth.uid() and status='draft';
   if not found then raise exception 'Identity request unavailable' using errcode='55000'; end if;
@@ -190,9 +182,9 @@ declare
   c private.wallet_identity_cases%rowtype;
   submitted_name text;
 begin
-  select cases.* into c from private.wallet_identity_cases cases join auth.users u on cases.user_id=u.id
-    where cases.id=p_case_id and cases.user_id=uid and cases.verified_phone=ltrim(u.phone,'+') for update of cases;
-  if not found or not private.wallet_verified_phone(uid) then raise exception 'Identity request unavailable' using errcode='42501'; end if;
+  select cases.* into c from private.wallet_identity_cases cases
+    where cases.id=p_case_id and cases.user_id=uid for update of cases;
+  if not found then raise exception 'Identity request unavailable' using errcode='42501'; end if;
   if c.status='submitted' then return public.get_my_wallet_identity(); end if;
   if c.status<>'draft' then raise exception 'Identity request unavailable' using errcode='55000'; end if;
   if (select count(*) from storage.objects o where o.bucket_id='wallet-identity-documents'
@@ -232,8 +224,7 @@ begin
     raise exception 'Record the external document and liveness review reference' using errcode='22023';
   end if;
   update private.wallet_identity_cases c set status=p_decision,reviewer_id=auth.uid(),reviewed_at=now(),verification_reference=btrim(p_reference)
-    where c.id=p_case_id and c.status='submitted' and c.user_id<>auth.uid()
-      and exists(select 1 from auth.users u where u.id=c.user_id and ltrim(u.phone,'+')=c.verified_phone);
+    where c.id=p_case_id and c.status='submitted' and c.user_id<>auth.uid();
   if not found then raise exception 'Identity request unavailable' using errcode='55000'; end if;
 end;
 $$;
