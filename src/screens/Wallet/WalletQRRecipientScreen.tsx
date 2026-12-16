@@ -10,7 +10,7 @@ type Props={token:string;recipient:any;onBack:()=>void};
 function requestId(){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.floor(Math.random()*16);return(c==='x'?r:(r&3)|8).toString(16);});}
 export default function WalletQRRecipientScreen({token,recipient,onBack}:Props){
   const {styles:s, dark}=useWalletTheme(lightStyles);
- const [amount,setAmount]=useState('');const [busy,setBusy]=useState(false);const [review,setReview]=useState<{ amount: number; id: string } | null>(null);const [inputError,setInputError]=useState('');const sending=useRef(false);const [result,setResult]=useState<{amount:number;reference:string;status:'success'|'duplicate'|'failure';error?:string}|null>(null);
+ const [amount,setAmount]=useState('');const [busy,setBusy]=useState(false);const [review,setReview]=useState<{ amount: number; id: string } | null>(null);const [inputError,setInputError]=useState('');const sending=useRef(false);const submitted=useRef(false);const [result,setResult]=useState<{amount:number;reference:string;status:'success'|'duplicate'|'failure';error?:string}|null>(null);
  const name=recipient?.display_name?.trim()||'Wantiss member';
  const walletLastFour = recipient?.wallet_number_last4;
  const recipientIdentity = walletLastFour ? 'Wallet ending in '+walletLastFour : recipient?.wantiss_number ? 'Wantiss ID · '+recipient.wantiss_number : '';
@@ -22,11 +22,13 @@ export default function WalletQRRecipientScreen({token,recipient,onBack}:Props){
     return;
   }
   setInputError('');
+  submitted.current = false;
   setReview({ amount: value, id: requestId() });
  };
  const send = async () => {
   if (!review || sending.current) return;
   sending.current = true;
+  submitted.current = true;
   setBusy(true);
   try {
     const { data, error } = await supabase.rpc('transfer_wallet_by_qr', {
@@ -46,7 +48,11 @@ export default function WalletQRRecipientScreen({token,recipient,onBack}:Props){
  if(result) return <View style={s.page}><WalletPageHeader title="Transfer result" onBack={onBack} /><View style={s.resultWrap}><View style={[s.resultIcon,(result.status==='duplicate'||result.status==='failure')&&{backgroundColor:result.status==='failure'?'#FFF0F0':'#FFF3DE'}]}><Feather name={result.status==='failure'?'x-circle':result.status==='duplicate'?'info':'check-circle'} size={48} color={result.status==='failure'?'#C04C65':result.status==='duplicate'?'#B77922':'#438C53'}/></View><Text style={s.resultTitle}>{result.status==='failure'?'Transfer could not be confirmed':result.status==='duplicate'?'Transfer already processed':'Transfer successful'}</Text>{result.status!=='failure'?<Text style={s.resultAmount}>${result.amount.toFixed(2)}</Text>:null}<Text style={s.resultSubtitle}>{result.status==='failure'?(result.error||'Please try again.'):result.status==='duplicate'?'This request was already processed. No additional transfer was made.':'Your transfer to '+name+' has been recorded.'}</Text>{result.status!=='failure'?<View style={s.referenceCard}><Text style={s.referenceLabel}>TRANSACTION REFERENCE</Text><Text selectable style={s.referenceValue}>{result.reference||'Recorded by Wantiss'}</Text></View>:null}{result.status==='failure'?<Pressable onPress={()=>setResult(null)} style={s.doneButton}><Text style={s.doneText}>Try again</Text></Pressable>:null}<Pressable onPress={onBack} style={[s.doneButton,result.status==='failure'&&{backgroundColor:'#EAF4E6',marginTop:9}]}><Text style={[s.doneText,result.status==='failure'&&{color:'#438C53'}]}>Done</Text></Pressable></View></View>;
  if (review) return (
   <View style={s.page}>
-    <WalletPageHeader title="Review transfer" onBack={() => { if (!sending.current) onBack(); }} />
+    <WalletPageHeader title="Review transfer" onBack={() => {
+      if (sending.current) return;
+      if (submitted.current) onBack();
+      else setReview(null);
+    }} />
     <View style={s.content}>
       <Text style={s.title}>Send USD ${review.amount.toFixed(2)} to {name}</Text>
       {recipientIdentity ? <Text style={s.subtitle}>{recipientIdentity}</Text> : null}
@@ -62,8 +68,8 @@ export default function WalletQRRecipientScreen({token,recipient,onBack}:Props){
    <View style={s.hero}><View style={s.icon}><Feather name="credit-card" size={24} color={walletForeground("#438C53",dark)}/></View><Text style={s.eyebrow}>VERIFIED WANTISS QR</Text><Text style={s.title}>Send money with confidence</Text><Text style={s.subtitle}>Check the recipient before confirming a transfer.</Text></View>
    <View style={s.recipient}><View style={s.avatar}>{recipient?.avatar_url?<Image source={{uri:recipient.avatar_url}} style={s.avatarImage}/>:<Text style={s.initials}>{initials}</Text>}</View><View style={{flex:1}}><Text style={s.name}>{name}</Text><Text style={s.id}>{recipientIdentity || 'Wantiss wallet'}</Text><View style={s.verified}><Feather name="shield" size={13} color={walletForeground("#438C53",dark)}/><Text style={s.verifiedText}>QR destination verified</Text></View></View><Feather name="check-circle" size={23} color={walletForeground("#438C53",dark)}/></View>
    <View style={s.amountCard}><Text style={s.amountLabel}>TRANSFER AMOUNT (USD)</Text><View style={s.amountRow}><Text style={s.currency}>$</Text><TextInput accessibilityLabel="Transfer amount in USD" value={amount} onChangeText={setAmount} placeholder="0.00" keyboardType="decimal-pad" style={s.amount} autoFocus/></View><Text style={s.helper}>The transfer will use your existing Wantiss wallet balance.</Text></View>
-   <Text accessibilityRole={inputError ? "alert" : undefined} style={s.helper}>{inputError}</Text>
-   <Pressable accessibilityRole="button" onPress={reviewTransfer} disabled={busy} style={[s.send,busy&&{opacity:.6}]}>{busy?<ActivityIndicator color="#FFF"/>:<Feather name="send" size={18} color="#FFF"/>}<Text style={s.sendText}>{busy?'Processing…':'Review and send'}</Text></Pressable>
+   {inputError ? <Text accessibilityRole="alert" style={s.helper}>{inputError}</Text> : null}
+   <Pressable accessibilityRole="button" accessibilityLabel="Review and send" onPress={reviewTransfer} disabled={busy} style={[s.send,busy&&{opacity:.6}]}>{busy?<ActivityIndicator color="#FFF"/>:<Feather name="send" size={18} color="#FFF"/>}<Text style={s.sendText}>{busy?'Processing…':'Review and send'}</Text></Pressable>
   </ScrollView>
  </KeyboardAvoidingView>;
 }

@@ -81,3 +81,13 @@ Deployed on main
 - All other changes in this pass are app source or review candidates. Wallet
   lifecycle, identity, and card-funding SQL remain outside deployment
   migrations. No provider was called and no sensitive live document was used.
+
+Verification
+- Light and dark mobile-web fixtures covered the new funding destinations,
+  Contacts, Insights, paging, transaction details, card management and request
+  payment review. A fixture also exercised QR Send and authenticator closure.
+- Local PostgreSQL checks covered ownership, pagination, activity totals,
+  funding limits, duplicate provider events, replacement isolation and fresh
+  TOTP evidence. The two Stripe functions passed Deno type checking.
+- TypeScript, the targeted 21 tests and the migration version check passed.
+  Repository-wide Expo lint continues to report existing errors.
