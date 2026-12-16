@@ -59,7 +59,7 @@ export function ProfilePublishedWorks({ person, viewer, nickname, dark }: { pers
 
   if (!gallery.length) return null;
   return <ProfileWorksGallery works={gallery} c={c} t={t} loadPhoto={readPublishedWorkImage} commentsEnabled
-    title={title}
+    title={title} trackViews={person !== viewer}
     activity={activity.backend === 'server' ? {
       selected: (id, kind) => activity.workSelections.some(item => item.id === id && item.kind === kind),
       toggle: change,

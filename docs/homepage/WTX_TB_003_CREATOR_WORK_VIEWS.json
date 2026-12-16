@@ -1,0 +1,249 @@
+{
+  "src/lib/mainLanguageCopy.ts": {
+    "before": "187e369af7c7058b0d773d3eda0e34a09bc9e2ae",
+    "after": "89fb44291b002164edfcf77a3102367e93d74627",
+    "reverseEdits": [
+      [
+        39755,
+        528,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/CreatorAnalytics.tsx": {
+    "before": "0528cbcfeec688a39af591b4db80868189cf9086",
+    "after": "b24785e649c4bb9eac817cf54d46300aa44463ff",
+    "reverseEdits": [
+      [
+        819,
+        122,
+        "import { readCreatorInsightsRange, type CreatorInsights, type WorkMetrics } from './creator-insights';\n"
+      ],
+      [
+        1230,
+        44,
+        ""
+      ],
+      [
+        1470,
+        296,
+        ""
+      ],
+      [
+        5095,
+        85,
+        "function WorkChart({ days, c, locale, t, range, metrics, toggleMetric }: {\n"
+      ],
+      [
+        5291,
+        96,
+        "  metrics: (keyof WorkMetrics)[]; toggleMetric: (metric: keyof WorkMetrics) => void;\n"
+      ],
+      [
+        5641,
+        992,
+        "  const shown = metricKeys.filter(key=>metrics.includes(key));\n  const colors = {likes:c.accent, collections:'#008367', reactions:'#8461C9', comments:'#BB7109'};\n  const lines = canCompare ? shown.map(key=>({key,color:colors[key],values:days.map(item=>item[key]??0)})) :\n    [{key:'total',color:c.accent,values:days.map(item=>item.total)}];\n  const step = Math.max(1, Math.ceil(Math.max(0,...lines.flatMap(line=>line.values))/4));\n"
+      ],
+      [
+        6808,
+        186,
+        "  const sum = (key: keyof WorkMetrics) => days.reduce((total,item)=>total+(item[key]??0),0);\n"
+      ],
+      [
+        7790,
+        79,
+        "    {canCompare?<View style={styles.legend}>\n      {metricKeys.map(key=>{\n"
+      ],
+      [
+        7914,
+        218,
+        "        const count=(active?.[key]??sum(key)).toLocaleString(locale);\n        return <Pressable key={key} accessibilityRole=\"checkbox\" accessibilityState={{checked}}\n          accessibilityLabel={t(metricLabels[key])+' · '+count}\n"
+      ],
+      [
+        8364,
+        110,
+        "          <Text style={[styles.subtle,{color:checked?c.ink:c.muted}]}>{t(metricLabels[key])} · {count}</Text>\n"
+      ],
+      [
+        9358,
+        282,
+        "            {lines.map(line=><Polyline key={line.key} points={line.values.map((value,i)=>x(i)+','+y(value)).join(' ')}\n              fill=\"none\" stroke={line.color} strokeWidth={2} strokeLinecap=\"round\" strokeLinejoin=\"round\"/>)}\n"
+      ],
+      [
+        9671,
+        280,
+        "              const point=day??(line.values.length===1?0:undefined);\n              return point==null||line.values[point]==null?null:\n                <Circle key={line.key} cx={x(point)} cy={y(line.values[point])} r={3} fill={line.color} stroke={c.bg} strokeWidth={1}/>;\n"
+      ],
+      [
+        10087,
+        311,
+        "          accessibilityLabel={[bucketLabel(item), ...(canCompare?shown.map(key=>t(metricLabels[key])+' '+(item[key]??0).toLocaleString(locale)):[item.total.toLocaleString(locale)])].join(' · ')}\n"
+      ],
+      [
+        10947,
+        1091,
+        ""
+      ],
+      [
+        12300,
+        69,
+        "  const [metrics, setMetrics] = useState(metricKeys);\n"
+      ],
+      [
+        13351,
+        56,
+        ""
+      ],
+      [
+        17600,
+        265,
+        "          <WorkChart key={requestKey} days={data.days} c={c} locale={locale} t={t} range={periodSupported?range:undefined}\n"
+      ],
+      [
+        20989,
+        20,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+    "before": "d274ea54385b8f80f59102b87cb8809a11b82ed3",
+    "after": "5d9893ab72a77a7639c1200a25db280afaa4622f",
+    "reverseEdits": [
+      [
+        2503,
+        42,
+        ""
+      ],
+      [
+        10814,
+        184,
+        ""
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/ProfilePages.tsx": {
+    "before": "631e5b7e07b5e12b80a7cd0b48c0f7437d3c3987",
+    "after": "fd17e9fb87d2e8410712f1aa6934612cc30be70c",
+    "reverseEdits": [
+      [
+        18142,
+        77,
+        "function HighlightCard({progress,page,slot,count,width,cardWidth,c,children}:{\n"
+      ],
+      [
+        18317,
+        27,
+        " c:Palette;children:React.ReactNode;\n"
+      ],
+      [
+        19287,
+        96,
+        "  style={[workHighlightStyles.tile,{width:width?cardWidth:'100%',zIndex:count+1-slot,backgroundColor:c.surface,borderColor:c.line},motion]}>\n"
+      ],
+      [
+        21942,
+        99,
+        "    progress={progress} page={page} slot={slot} count={count} width={width} cardWidth={cardWidth} c={c}>\n"
+      ],
+      [
+        24166,
+        218,
+        " return source?<Image source={source} onError={()=>setFailed(image)} resizeMode=\"contain\" style={[workHighlightStyles.photo,{backgroundColor:c.raised}]}/>\n  :<View style={[workHighlightStyles.photo,{backgroundColor:c.raised,alignItems:'center',justifyContent:'center'}]}>\n"
+      ],
+      [
+        24594,
+        77,
+        " tile:{position:'absolute',left:0,top:12,borderRadius:12,borderWidth:StyleSheet.hairlineWidth,overflow:'hidden'},\n"
+      ],
+      [
+        27753,
+        276,
+        " <View><LinearGradient colors={dark?[MAIN_DARK.raised,MAIN_DARK.pink,c.surface]:['#D3C8D5','#EAE4EA','#FFFFFF']} style={{paddingTop:insets.top+43}}>{privacy.highlights&&!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} highlights={highlights} owner={owner} active={active??true} go={go} t={t} animate={!reduce&&(active??true)}/>:<View style={{height:65}}/>}</LinearGradient>\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/ProfilePublishedWorks.tsx": {
+    "before": "40ca0bd7ea18f7f99f3d93ce7a7baa06e6fbec95",
+    "after": "780f56c2455cb68e7c8b0649c663506ba1fdfc93",
+    "reverseEdits": [
+      [
+        2970,
+        49,
+        "    title={title}\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/ProfileWorksGallery.tsx": {
+    "before": "a6467b0b0fcefe56d0829de335323efe547a8533",
+    "after": "8a0dc7888b97778492dc7907273f9a9bf6e252dd",
+    "reverseEdits": [
+      [
+        0,
+        66,
+        "import { useEffect, useRef, useState } from 'react';\n"
+      ],
+      [
+        169,
+        44,
+        "  type ImageSourcePropType,\n"
+      ],
+      [
+        756,
+        78,
+        ""
+      ],
+      [
+        861,
+        103,
+        ""
+      ],
+      [
+        4896,
+        125,
+        "function GalleryDialog({ works, focusedWork, c, t, activity, loadPhoto, commentsEnabled, title, open, close }: {\n"
+      ],
+      [
+        5139,
+        138,
+        "  loadPhoto?: LoadPhoto; commentsEnabled?: boolean; title: string; open: (id: string) => void; close: () => void;\n"
+      ],
+      [
+        5531,
+        333,
+        ""
+      ],
+      [
+        6377,
+        94,
+        ""
+      ],
+      [
+        7891,
+        293,
+        "export function ProfileWorksGallery({ works, c, t, activity, loadPhoto, commentsEnabled, title }: {\n  works: readonly GalleryWork[]; c: Palette; t: Translate; activity?: WorkActivityActions; loadPhoto?: LoadPhoto; commentsEnabled?: boolean; title?: string;\n"
+      ],
+      [
+        10221,
+        112,
+        "            activity={activity} loadPhoto={loadPhoto} commentsEnabled={commentsEnabled}\n"
+      ]
+    ]
+  },
+  "src/screens/Main/profilePreview/creator-insights.ts": {
+    "before": "9047c82215ae744f26f2acda3b61c1f123a864de",
+    "after": "9bb2ff92bc4d9a9999a18f94a7f71a4cc89bac8e",
+    "reverseEdits": [
+      [
+        2138,
+        213,
+        ""
+      ],
+      [
+        2620,
+        27,
+        ""
+      ]
+    ]
+  }
+}

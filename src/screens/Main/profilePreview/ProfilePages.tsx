@@ -132,9 +132,9 @@ const highlightOffsets = [0, 0.21, 0.37];
 const highlightTilts = [0, 4, 7];
 const highlightScales = [1, 0.97, 0.92];
 
-function HighlightCard({progress,page,slot,count,width,cardWidth,c,children}:{
+function HighlightCard({progress,page,slot,count,width,cardWidth,children}:{
  progress:SharedValue<number>;page:number;slot:number;count:number;width:number;cardWidth:number;
- c:Palette;children:React.ReactNode;
+ children:React.ReactNode;
 }) {
  const motion=useAnimatedStyle(()=>{
   const fraction=progress.get()-page;
@@ -153,7 +153,7 @@ function HighlightCard({progress,page,slot,count,width,cardWidth,c,children}:{
  return <Reanimated.View
   accessibilityElementsHidden={slot!==0} importantForAccessibility={slot===0?'auto':'no-hide-descendants'}
   pointerEvents={slot===count?'none':'auto'}
-  style={[workHighlightStyles.tile,{width:width?cardWidth:'100%',zIndex:count+1-slot,backgroundColor:c.surface,borderColor:c.line},motion]}>
+  style={[workHighlightStyles.tile,{width:width?cardWidth:'100%',zIndex:count+1-slot},motion]}>
   {children}
  </Reanimated.View>;
 }
@@ -217,7 +217,7 @@ function WorkHighlights({c,highlights,go,t,owner,active,animate}:{
   <View testID="profile-crisp-highlights" style={workHighlightStyles.stage}
    onLayout={event=>setWidth(event.nativeEvent.layout.width)}>
    {cards.map(({post,image},slot)=><HighlightCard key={page+slot+':'+post.id}
-    progress={progress} page={page} slot={slot} count={count} width={width} cardWidth={cardWidth} c={c}>
+    progress={progress} page={page} slot={slot} count={count} width={width} cardWidth={cardWidth}>
     <Pressable accessibilityRole="button" accessibilityLabel={post.title||t('Work')}
      accessibilityActions={slot===0&&count>1?[
       {name:'decrement',label:t('Previous work')},{name:'increment',label:t('Next work')},
@@ -255,8 +255,8 @@ function HighlightPhoto({image,path,c}:{image?:ImageSourcePropType;path?:string|
   return()=>{active=false;};
  },[image,path,failed]);
  const source=photo&&photo.path===path?{uri:photo.uri}:failed!==image?image:undefined;
- return source?<Image source={source} onError={()=>setFailed(image)} resizeMode="contain" style={[workHighlightStyles.photo,{backgroundColor:c.raised}]}/>
-  :<View style={[workHighlightStyles.photo,{backgroundColor:c.raised,alignItems:'center',justifyContent:'center'}]}>
+ return source?<Image source={source} onError={()=>setFailed(image)} resizeMode="contain" style={workHighlightStyles.photo}/>
+  :<View style={[workHighlightStyles.photo,{alignItems:'center',justifyContent:'center'}]}>
     <Glyph name="image" color={c.muted} size={22}/>
    </View>;
 }
@@ -264,7 +264,7 @@ function HighlightPhoto({image,path,c}:{image?:ImageSourcePropType;path?:string|
 const workHighlightStyles=StyleSheet.create({
  frame:{marginHorizontal:14,marginTop:12,marginBottom:4},
  stage:{overflow:'hidden',height:218},
- tile:{position:'absolute',left:0,top:12,borderRadius:12,borderWidth:StyleSheet.hairlineWidth,overflow:'hidden'},
+ tile:{position:'absolute',left:0,top:12,borderRadius:12,overflow:'hidden'},
  photo:{width:'100%',height:192},
  overlays:{position:'absolute',top:11,bottom:11,left:9,right:9,gap:4},
  badge:{maxWidth:'84%',backgroundColor:'rgba(23,18,23,0.88)',paddingHorizontal:9,paddingVertical:3,borderRadius:12},
@@ -308,7 +308,7 @@ export function SocialPage({c,dark,reduce=false,identity,privacy,posts,tab,setTa
  return <View style={{flex:1,backgroundColor:c.surface}}>
  <ScrollView ref={socialScroll} showsVerticalScrollIndicator={false} stickyHeaderIndices={[1]}
   scrollEventThrottle={16} onScroll={({nativeEvent})=>setShowTop(nativeEvent.contentOffset.y>560)} contentContainerStyle={{paddingBottom:insets.bottom+76}}>
- <View><LinearGradient colors={dark?[MAIN_DARK.raised,MAIN_DARK.pink,c.surface]:['#D3C8D5','#EAE4EA','#FFFFFF']} style={{paddingTop:insets.top+43}}>{privacy.highlights&&!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} highlights={highlights} owner={owner} active={active??true} go={go} t={t} animate={!reduce&&(active??true)}/>:<View style={{height:65}}/>}</LinearGradient>
+ <View><View style={{paddingTop:insets.top+43}}>{privacy.highlights&&!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} highlights={highlights} owner={owner} active={active??true} go={go} t={t} animate={!reduce&&(active??true)}/>:<View style={{height:65}}/>}</View>
  <View style={{paddingHorizontal:14,paddingTop:12,paddingBottom:13,flexDirection:'row',gap:10,alignItems:'center'}}>
  {demo?<Image source={demo.avatar} style={{width:49,height:49,borderRadius:25}}/>:<Avatar c={c} size={49} uri={account?.avatarUrl}/>}
  <View style={{flex:1}}>

@@ -8,13 +8,18 @@ import { useWantissLanguage } from '../../../lib/wantissLanguage';
 import { useMainAppearance } from '../../../shared/appearance/useAppearance';
 import { CreatorSignature, workSignatureOpacity } from '../../../shared/member/CreatorSignature';
 import { ContentDiscussion, MemberProfileModal } from './ContentDiscussion';
-import { readCreatorInsightsRange, type CreatorInsights, type WorkMetrics } from './creator-insights';
+import { readCreatorInsightsRange, type CreatorInsights, type WorkAudience, type WorkMetrics } from './creator-insights';
 import { analyticsPeriods, analyticsToday, isAnalyticsDay, isAnalyticsRange, presetRange, type AnalyticsPeriod, type DateRange } from './creator-date-range';
 import type { ConnectionPerson } from './connections';
 import { Glyph, Header, palette, type Palette } from './profilePrimitives';
+import { useWorkView } from './work-views';
 
 const metricLabels = { likes: 'Likes', collections: 'Collections', reactions: 'Reactions', comments: 'Comments' } as const;
 const metricKeys = Object.keys(metricLabels) as (keyof WorkMetrics)[];
+const audienceChartLabels = { views: 'Views', unique_viewers: 'Unique viewers' } as const;
+const chartLabels = { ...metricLabels, ...audienceChartLabels };
+type ChartMetric = keyof typeof chartLabels;
+const audienceKeys = Object.keys(audienceChartLabels) as (keyof typeof audienceChartLabels)[];
 
 const dateFields = [{ key: 'start', label: 'Start date' }, { key: 'end', label: 'End date' }] as const;
 
@@ -79,22 +84,33 @@ function CustomRangeEditor({ initial, c, locale, t, apply, cancel }: {
 const graphHeight = 150;
 const graphPadding = 5;
 
-function WorkChart({ days, c, locale, t, range, metrics, toggleMetric }: {
+function WorkChart({ days, audience, c, locale, t, range, metrics, toggleMetric }: {
   days: CreatorInsights['days']; c: Palette; locale: string; t: (source: string) => string; range?: DateRange;
-  metrics: (keyof WorkMetrics)[]; toggleMetric: (metric: keyof WorkMetrics) => void;
+  audience?: WorkAudience; metrics: ChartMetric[]; toggleMetric: (metric: ChartMetric) => void;
 }) {
   const [day, setDay] = useState<number>();
   const [width, setWidth] = useState(0);
   const active = day == null ? undefined : days[day];
   const canCompare = days.length > 0 && days.every(item=>metricKeys.every(key=>typeof item[key]==='number'));
-  const shown = metricKeys.filter(key=>metrics.includes(key));
-  const colors = {likes:c.accent, collections:'#008367', reactions:'#8461C9', comments:'#BB7109'};
-  const lines = canCompare ? shown.map(key=>({key,color:colors[key],values:days.map(item=>item[key]??0)})) :
-    [{key:'total',color:c.accent,values:days.map(item=>item.total)}];
-  const step = Math.max(1, Math.ceil(Math.max(0,...lines.flatMap(line=>line.values))/4));
+  const available = [...(canCompare ? metricKeys : []), ...(audience?.days.length ? audienceKeys : [])];
+  const shown = available.filter(key=>metrics.includes(key));
+  const colors = {likes:c.accent, collections:'#008367', reactions:'#8461C9', comments:'#BB7109',
+    views:'#2585B3', unique_viewers:'#BA5263'};
+  const audienceByDay = new Map(audience?.days.map(item=>[item.day,item]));
+  const valueFor = (key: ChartMetric, item: CreatorInsights['days'][number]) =>
+    key==='views'||key==='unique_viewers' ? audienceByDay.get(item.day)?.[key] : item[key];
+  const lines = [
+    ...(!canCompare ? [{key:'total',color:c.accent,points:days.map((item,index)=>({index,value:item.total}))}] : []),
+    ...shown.map(key=>({key,color:colors[key],points:days.flatMap((item,index)=>{
+      const value=valueFor(key,item);
+      return value==null?[]:[{index,value}];
+    })})),
+  ];
+  const step = Math.max(1, Math.ceil(Math.max(0,...lines.flatMap(line=>line.points.map(point=>point.value)))/4));
   const x = (index: number) => width*(index+0.5)/Math.max(1,days.length);
   const y = (value: number) => graphHeight-graphPadding-value/(4*step)*(graphHeight-2*graphPadding);
-  const sum = (key: keyof WorkMetrics) => days.reduce((total,item)=>total+(item[key]??0),0);
+  const countFor = (key: ChartMetric) => active ? valueFor(key,active)
+    : key==='views'||key==='unique_viewers' ? audience?.[key] : days.reduce((total,item)=>total+(item[key]??0),0);
   const bucketLabel = (item: CreatorInsights['days'][number]) => {
     const left=displayDate(item.day,locale);
     return item.through&&item.through!==item.day ? left+' – '+displayDate(item.through,locale) : left;
@@ -110,15 +126,15 @@ function WorkChart({ days, c, locale, t, range, metrics, toggleMetric }: {
         {active?bucketLabel(active):t('{count} interactions').replace('{count}',total.toLocaleString(locale))}
       </Text>
     </View>
-    {canCompare?<View style={styles.legend}>
-      {metricKeys.map(key=>{
+    {available.length?<View style={styles.legend}>
+      {available.map(key=>{
         const checked=metrics.includes(key);
-        const count=(active?.[key]??sum(key)).toLocaleString(locale);
-        return <Pressable key={key} accessibilityRole="checkbox" accessibilityState={{checked}}
-          accessibilityLabel={t(metricLabels[key])+' · '+count}
+        const count=countFor(key)?.toLocaleString(locale)??'—';
+        return <Pressable key={key} accessibilityRole="checkbox" aria-checked={checked}
+          accessibilityLabel={t(chartLabels[key])+' · '+count}
           onPress={()=>toggleMetric(key)} style={({pressed})=>[styles.legendButton,{opacity:pressed?0.65:1}]}>
           <View style={[styles.legendDot,{borderColor:colors[key],backgroundColor:checked?colors[key]:'transparent'}]}/>
-          <Text style={[styles.subtle,{color:checked?c.ink:c.muted}]}>{t(metricLabels[key])} · {count}</Text>
+          <Text style={[styles.subtle,{color:checked?c.ink:c.muted}]}>{t(chartLabels[key])} · {count}</Text>
         </Pressable>;
       })}
     </View>:null}
@@ -135,17 +151,21 @@ function WorkChart({ days, c, locale, t, range, metrics, toggleMetric }: {
               stroke={c.line} strokeWidth={1}/>)}
             {day!=null&&active?<Line x1={x(day)} x2={x(day)} y1={graphPadding}
               y2={graphHeight-graphPadding} stroke={c.muted} strokeWidth={1}/>:null}
-            {lines.map(line=><Polyline key={line.key} points={line.values.map((value,i)=>x(i)+','+y(value)).join(' ')}
-              fill="none" stroke={line.color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"/>)}
+            {lines.map(line=>line.points.length>1?<Polyline key={line.key}
+              points={line.points.map(point=>x(point.index)+','+y(point.value)).join(' ')}
+              fill="none" stroke={line.color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"/>:null)}
             {lines.map(line=>{
-              const point=day??(line.values.length===1?0:undefined);
-              return point==null||line.values[point]==null?null:
-                <Circle key={line.key} cx={x(point)} cy={y(line.values[point])} r={3} fill={line.color} stroke={c.bg} strokeWidth={1}/>;
+              const point=day==null?(line.points.length===1?line.points[0]:undefined):line.points.find(item=>item.index===day);
+              return point?<Circle key={line.key} cx={x(point.index)} cy={y(point.value)} r={3} fill={line.color} stroke={c.bg} strokeWidth={1}/>:null;
             })}
           </Svg>
         </View>:null}
         {days.map((item,i)=><Pressable key={item.day} accessibilityRole="button"
-          accessibilityLabel={[bucketLabel(item), ...(canCompare?shown.map(key=>t(metricLabels[key])+' '+(item[key]??0).toLocaleString(locale)):[item.total.toLocaleString(locale)])].join(' · ')}
+          accessibilityLabel={[bucketLabel(item), ...(!canCompare?[item.total.toLocaleString(locale)]:[]),
+            ...shown.flatMap(key=>{
+              const value=valueFor(key,item);
+              return value==null?[]:[t(chartLabels[key])+' '+value.toLocaleString(locale)];
+            })].join(' · ')}
           accessibilityState={{ selected: i===day }} onPress={()=>setDay(i===day?undefined:i)} style={styles.chartSlot}/>)}
       </View>
     </View>:<Text style={[styles.subtle,{color:c.muted}]}>{t('Choose metrics to compare')}</Text>}
@@ -156,11 +176,32 @@ function WorkChart({ days, c, locale, t, range, metrics, toggleMetric }: {
   </View>;
 }
 
+function AudienceSummary({ audience, c, locale, t, start }: {
+  audience: WorkAudience; c: Palette; locale: string; t: (source: string) => string; start: string;
+}) {
+  const stats = [
+    { label: 'Views', value: audience.views?.toLocaleString(locale) },
+    { label: 'Unique viewers', value: audience.unique_viewers?.toLocaleString(locale) },
+    { label: 'Engagement rate', value: audience.engagement_rate?.toLocaleString(locale, {style:'percent',maximumFractionDigits:1}) },
+  ];
+  return <View style={styles.audience} testID="creator-private-audience">
+    <View style={[styles.metrics,{borderBottomColor:c.line}]}>
+      {stats.map(stat=><View key={stat.label} style={styles.metric}>
+        <Text style={[styles.value,{color:c.ink}]}>{stat.value??'—'}</Text>
+        <Text style={[styles.subtle,{color:c.muted}]}>{t(stat.label)}</Text>
+      </View>)}
+    </View>
+    {start<audience.tracking_day?<Text style={[styles.subtle,{color:c.muted}]}>
+      {t('View tracking began {date}.').replace('{date}',displayDate(audience.tracking_day,locale,true))}
+    </Text>:null}
+  </View>;
+}
+
 export function CreatorAnalytics({ c, back, initialWork }: { c: Palette; back: () => void; initialWork?: string }) {
   const { t, locale } = useWantissLanguage();
   const { bottom } = useSafeAreaInsets();
   const [selected, setSelected] = useState(initialWork);
-  const [metrics, setMetrics] = useState(metricKeys);
+  const [metrics, setMetrics] = useState<ChartMetric[]>(metricKeys);
   const [thumbnails, setThumbnails] = useState(new Map<string, string>());
   const [period, setPeriod] = useState<AnalyticsPeriod>('month');
   const [range, setRange] = useState(()=>presetRange('month'));
@@ -177,6 +218,7 @@ export function CreatorAnalytics({ c, back, initialWork }: { c: Palette; back: (
   const preview = currentWork?.data.preview;
   const ownerView=currentWork?.data.owner_view;
   const periodSupported=currentWork?.periodSupported;
+  useWorkView(ownerView===false?preview?.id:undefined);
   const thumbnailPaths = JSON.stringify(!selected&&ownerView ?
     currentWork?.data.works.flatMap(work=>work.media_path?[work.media_path]:[])??[] : []);
   useEffect(()=>{
@@ -251,7 +293,8 @@ export function CreatorAnalytics({ c, back, initialWork }: { c: Palette; back: (
               <Text style={[styles.subtle,{ color:c.muted }]}>{t(metricLabels[key])}</Text>
             </View>)}
           </View>
-          <WorkChart key={requestKey} days={data.days} c={c} locale={locale} t={t} range={periodSupported?range:undefined}
+          {data.audience?<AudienceSummary audience={data.audience} c={c} locale={locale} t={t} start={start}/>:null}
+          <WorkChart key={requestKey} days={data.days} audience={data.audience} c={c} locale={locale} t={t} range={periodSupported?range:undefined}
             metrics={metrics} toggleMetric={key=>setMetrics(old=>old.includes(key)?old.filter(metric=>metric!==key):[...old,key])}/>
           {selected ? <ContentDiscussion kind="work" id={selected} c={c} onOpenPerson={setPerson}/> :
             <View style={styles.workRows}>
@@ -299,6 +342,7 @@ const styles=StyleSheet.create({
   periodLabel:{fontSize:13,fontWeight:'400'},
   customRange:{gap:10,paddingTop:8},
   chartSection:{gap:12},
+  audience:{gap:8},
   workRows:{gap:8},
   preview:{gap:10},
   actions:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:6},

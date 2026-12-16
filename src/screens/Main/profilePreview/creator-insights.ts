@@ -42,11 +42,19 @@ export async function readDefaultWorkPrivacy(signal: AbortSignal) {
 
 export type WorkMetrics = { likes: number; collections: number; reactions: number; comments: number };
 export type WorkInsight = WorkMetrics & { id: string; caption: string; media_path: string | null; created_at?: string };
+export type WorkAudience = {
+  tracking_day: string;
+  views: number | null;
+  unique_viewers: number | null;
+  engagement_rate: number | null;
+  days: { day: string; views: number; unique_viewers: number }[];
+};
 export type CreatorInsights = {
   days: ({ day: string; through?: string; total: number } & Partial<WorkMetrics>)[];
   works: WorkInsight[];
   preview: { id: string; caption: string; media_path: string | null; signature?: string | null } | null;
   owner_view: boolean;
+  audience?: WorkAudience;
 };
 
 export async function readCreatorInsights(id: string | undefined, signal: AbortSignal): Promise<CreatorInsights> {

@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   FlatList, Image, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View,
-  type ImageSourcePropType,
+  type ImageSourcePropType, type ViewToken,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,8 +10,10 @@ import { CreatorSignature, workSignatureOpacity } from '../../../shared/member/C
 import { Header, type Palette } from './profilePrimitives';
 import { WorkActions, type WorkActivityActions } from './WorkActions';
 import { CommentButton, DiscussionModal } from './ContentDiscussion';
+import { recordWorkView, useWorkView, workViewDuration } from './work-views';
 
 const previewColumns = 6;
+const viewabilityConfig = { minimumViewTime: workViewDuration, viewAreaCoveragePercentThreshold: 60 };
 export const profileWorksPreviewLimit = previewColumns * 2;
 
 export type GalleryWork = {
@@ -94,15 +96,23 @@ function WorkCard({ work, c, t, activity, loadPhoto, openComments }: {
   </View>;
 }
 
-function GalleryDialog({ works, focusedWork, c, t, activity, loadPhoto, commentsEnabled, title, open, close }: {
+function GalleryDialog({ works, focusedWork, c, t, activity, loadPhoto, commentsEnabled, trackViews, title, open, close }: {
   works: readonly GalleryWork[]; focusedWork?: GalleryWork; c: Palette; t: Translate; activity?: WorkActivityActions;
-  loadPhoto?: LoadPhoto; commentsEnabled?: boolean; title: string; open: (id: string) => void; close: () => void;
+  loadPhoto?: LoadPhoto; commentsEnabled?: boolean; trackViews?: boolean;
+  title: string; open: (id: string) => void; close: () => void;
 }) {
   const { bottom } = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [discussion, setDiscussion] = useState<GalleryWork>();
   const list = useRef<FlatList<GalleryWork>>(null);
   const [showTop, setShowTop] = useState(false);
+  useWorkView(trackViews ? discussion?.id : undefined);
+  const onViewableItemsChanged = useCallback(({ changed }: { changed: ViewToken<GalleryWork>[] }) => {
+    if (!trackViews) return;
+    for (const item of changed) {
+      if (item.isViewable) void recordWorkView(item.item.id).catch(() => undefined);
+    }
+  }, [trackViews]);
   useEffect(() => setShowTop(false), [focusedWork?.id]);
   const body = [styles.galleryContent, { paddingBottom: Math.max(bottom, 16) + 8 }];
   const tiles = [styles.gridContent, { paddingBottom: Math.max(bottom, 16) + 8 }];
@@ -111,6 +121,7 @@ function GalleryDialog({ works, focusedWork, c, t, activity, loadPhoto, comments
     <Header title={title} c={c} back={close} />
     {focusedWork ? (
       <FlatList ref={list} key={focusedWork.id} scrollEventThrottle={16}
+        viewabilityConfig={viewabilityConfig} onViewableItemsChanged={onViewableItemsChanged}
         onScroll={({nativeEvent})=>setShowTop(nativeEvent.contentOffset.y>560)} data={[focusedWork, ...works.filter(work => work.id !== focusedWork.id)]}
         initialNumToRender={2} maxToRenderPerBatch={4} windowSize={5} keyExtractor={work => work.id}
         renderItem={({ item }) => <WorkCard work={item} c={c} t={t} activity={activity} loadPhoto={loadPhoto}
@@ -130,8 +141,9 @@ function GalleryDialog({ works, focusedWork, c, t, activity, loadPhoto, comments
   </View>;
 }
 
-export function ProfileWorksGallery({ works, c, t, activity, loadPhoto, commentsEnabled, title }: {
-  works: readonly GalleryWork[]; c: Palette; t: Translate; activity?: WorkActivityActions; loadPhoto?: LoadPhoto; commentsEnabled?: boolean; title?: string;
+export function ProfileWorksGallery({ works, c, t, activity, loadPhoto, commentsEnabled, trackViews, title }: {
+  works: readonly GalleryWork[]; c: Palette; t: Translate; activity?: WorkActivityActions; loadPhoto?: LoadPhoto;
+  commentsEnabled?: boolean; trackViews?: boolean; title?: string;
 }) {
   const { width } = useWindowDimensions();
   const size = Math.max(64, Math.min(92, Math.round(width * 0.225)));
@@ -167,7 +179,7 @@ export function ProfileWorksGallery({ works, c, t, activity, loadPhoto, comments
       <Modal animationType="slide" visible onRequestClose={close}>
         <SafeAreaProvider>
           <GalleryDialog works={works} focusedWork={focusedWork} c={c} t={t} close={close}
-            activity={activity} loadPhoto={loadPhoto} commentsEnabled={commentsEnabled}
+            activity={activity} loadPhoto={loadPhoto} commentsEnabled={commentsEnabled} trackViews={trackViews}
             title={title ?? t('Works')} open={id => setSelection({ kind: 'single', id, fromGallery: true })} />
         </SafeAreaProvider>
       </Modal>

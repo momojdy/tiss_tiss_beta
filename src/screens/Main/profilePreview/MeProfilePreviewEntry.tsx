@@ -34,6 +34,7 @@ import {WorkActions} from './WorkActions';
 import {ContentDiscussion} from './ContentDiscussion';
 import {CreatorAnalytics} from './CreatorAnalytics';
 import {readDefaultWorkPrivacy} from './creator-insights';
+import {useWorkView} from './work-views';
 import {profileActivityPosts,profileWorkPosts} from './profileActivityPosts';
 import {deleteProfileWorks,discardUnpublishedWorkArtwork,saveUnpublishedProfileWork,setPublishedWorkPrivacy,type WorkDraft} from '../../../lib/profileActivityBackend';
 import {WorkDrafts} from './WorkDrafts';
@@ -126,6 +127,8 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const profilePosts=memberUserId?[
   ...posts,...profileWorkPosts(activity,memberUserId),...profileActivityPosts(activity,locale),
  ]:posts;
+ const openedWork=current.page==='detail'?profilePosts.find(post=>post.id===current.post)?.work:undefined;
+ useWorkView(memberUserId&&openedWork?.own===false?openedWork.id:undefined);
  const composeWork=(input:WorkComposerInput,draft?:WorkDraft)=>{
   workRequest.current=undefined;
   uploadedWorkFiles.current.clear();

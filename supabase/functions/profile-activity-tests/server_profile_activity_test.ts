@@ -346,6 +346,57 @@ ${"CREATE OR REPLACE FUNCTION public.wantiss_can_view_moments(p_owner uuid)\n RE
   await as('anon');
   await assert.rejects(dateRange(photoWork,7),{code:'42501'});
 
+  await as('postgres');
+  await db.exec(await Deno.readTextFile(new URL('../../migrations/20261215203000_wantiss_creator_work_views.sql', import.meta.url)));
+  const recordView=(work:string)=>rows('select public.wantiss_record_work_view($1)',[work]);
+  await as('authenticated',owner);
+  await recordView(photoWork);
+  const noAudience=(await dateRange(photoWork,7)).audience;
+  assert.equal(noAudience.views,0);
+  assert.equal(noAudience.engagement_rate,null);
+  const beforeTracking=(await dateRange(photoWork,1,1)).audience;
+  assert.equal(beforeTracking.views,null);
+  assert.deepEqual(beforeTracking.days,[]);
+  await assert.rejects(rows('select viewer_id from private.wantiss_work_view_days'),{code:'42501'});
+
+  await as('authenticated',viewer);
+  await recordView(photoWork);
+  await recordView(photoWork);
+  await recordView(id(26));
+  await assert.rejects(recordView(id(28)),{code:'22023'});
+  assert.equal((await dateRange(photoWork,7)).audience,undefined);
+  assert.equal((await dateRange(null,7)).audience.views,0);
+  await assert.rejects(rows("select private.wantiss_creator_work_audience($1,'[]'::jsonb)",[photoWork]),{code:'42501'});
+  await react(viewer,photoWork,'laugh');
+
+  await as('authenticated',other);
+  await recordView(photoWork);
+  assert.equal((await dateRange(photoWork,7)).audience,undefined);
+  await as('anon');
+  await assert.rejects(recordView(photoWork),{code:'42501'});
+  await as('authenticated',viewer,'{"is_anonymous":true}');
+  await assert.rejects(recordView(photoWork),{code:'42501'});
+
+  await as('authenticated',owner);
+  const audience=(await dateRange(photoWork,7)).audience;
+  assert.equal(audience.views,2);
+  assert.equal(audience.unique_viewers,2);
+  assert.equal(audience.engagement_rate,0.5);
+  assert.deepEqual(audience.days,[{day:week.days.at(-1).day,views:2,unique_viewers:2}]);
+  assert.equal((await dateRange(null,7)).audience.views,3);
+  assert.equal((await dateRange(null,7)).audience.unique_viewers,2);
+  assert.ok(!JSON.stringify(audience).includes(viewer));
+
+  // Model an earlier tracked day so repeat views count across dates without inflating unique viewers.
+  await as('postgres');
+  await rows("update private.wantiss_work_view_tracking set started_at=started_at-interval '1 day'");
+  await rows("insert into private.wantiss_work_view_days(work_id,view_day,viewer_id,views,last_slot) values($1,(now() at time zone 'UTC')::date-1,$2,2,6)",[photoWork,viewer]);
+  await as('authenticated',owner);
+  const twoDayAudience=(await dateRange(photoWork,2)).audience;
+  assert.equal(twoDayAudience.views,4);
+  assert.equal(twoDayAudience.unique_viewers,2);
+  assert.equal(twoDayAudience.days[0].unique_viewers,1);
+  assert.equal((await dateRange(photoWork,1,1)).audience.engagement_rate,0);
 
   await as('postgres');
   await rows("update public.user_profile_visibility set show_profile_on_goodies_reviews=true where user_id=$1",[viewer]);
@@ -358,6 +409,7 @@ ${"CREATE OR REPLACE FUNCTION public.wantiss_can_view_moments(p_owner uuid)\n RE
   await rows("update public.user_friendships set status='blocked' where requester_id=$1 and recipient_id=$2",[viewer,owner]);
   await as('authenticated',viewer);
   await assert.rejects(comments('work',photoWork),{code:'22023'});
+  await assert.rejects(recordView(photoWork),{code:'22023'});
   await assert.rejects(post('work',photoWork,id(37),'Blocked'),{code:'22023'});
   await as('authenticated',owner);
   assert.deepEqual((await header([photoWork])).comments,[]);
