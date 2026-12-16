@@ -39,7 +39,7 @@ function reverseEdits(file,source,record,label){
  return restored;
 }
 function restoreConsumerCopy(file,source){
- source=reverseEdits(file,source,walletIdentityGate[file],'Approved Wallet Home and phone verification routing');
+ source=reverseEdits(file,source,walletIdentityGate[file],'Approved Wallet Home and account session handling');
  source=reverseEdits(file,source,sharedBottomNavigation[file],'Approved shared bottom navigation layout');
  source=reverseEdits(file,source,savedDeliveryAddresses[file],'Approved shared delivery address integration');
  source=reverseEdits(file,source,socialProfileReleaseAudit[file],'Approved Social Profile release audit');

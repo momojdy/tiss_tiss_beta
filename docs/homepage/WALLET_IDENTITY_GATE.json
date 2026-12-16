@@ -1,16 +1,10 @@
 {
   "App.tsx": {
     "before": "240907122a02036310dca2131d5dc1e8956a487c",
-    "after": "93f17c8f8ffe2c58796f41f80be6deec82024e28",
+    "after": "c035dcfcd626b1d855fa8ff0f17bf4ef120c4cf7",
     "reverseEdits": [
-      [0, 146, ""],
-      [12747, 96, ""],
-      [15938, 309, ""],
-      [16778, 26, ""],
-      [17964, 24, ""],
-      [20781, 89, ""],
-      [32816, 770, ""],
-      [63089, 0, " onHomePress={() => setBuyerScreen('home')}"]
+      [15696, 101, ""],
+      [61730, 0, " onHomePress={() => setBuyerScreen('home')}"]
     ]
   },
   "src/features/Goodies/screens/Shop.tsx": {

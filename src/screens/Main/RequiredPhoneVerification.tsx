@@ -6,11 +6,10 @@ import {supabase} from '../../lib/supabase';
 import {dialCode, hasVerifiedPhone, normalizedPhone} from '../../lib/verifiedPhone';
 import {useMainStyles} from '../../shared/appearance/mainStyles';
 
-export function RequiredPhoneVerification({userId, onVerified, onSignOut, onCancel}: {
+export function RequiredPhoneVerification({userId, onVerified, onCancel}: {
   userId:string;
   onVerified:()=>Promise<void>;
-  onSignOut?:()=>Promise<void>;
-  onCancel?:()=>void;
+  onCancel:()=>void;
 }) {
   const [country,setCountry]=useState('HT');
   const [choosing,setChoosing]=useState(false);
@@ -60,12 +59,12 @@ export function RequiredPhoneVerification({userId, onVerified, onSignOut, onCanc
     await onVerified();
   },'Could not verify this code. Try again or request a new code.');
 
-  return <Modal visible transparent animationType="fade" onRequestClose={()=>{if(!locked.current)onCancel?.();}}>
+  return <Modal visible transparent animationType="fade" onRequestClose={()=>{if(!locked.current)onCancel();}}>
     <KeyboardAvoidingView style={styles.scrim} behavior={Platform.OS==='ios'?'padding':undefined}>
       <View style={[styles.sheet,{paddingBottom:Math.max(insets.bottom,20)}]} accessibilityViewIsModal testID="required-phone-verification">
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
           <Text accessibilityRole="header" style={styles.title}>Verify your phone number</Text>
-          <Text style={styles.copy}>{target?'Enter the six-digit SMS code sent to '+target+'.':'Add your mobile number to continue to Wantiss.'}</Text>
+          <Text style={styles.copy}>{target?'Enter the six-digit SMS code sent to '+target+'.':'Verify the mobile number you want to use for Wallet.'}</Text>
           {target?<TextInput testID="required-phone-code" autoComplete="sms-otp" textContentType="oneTimeCode" accessibilityLabel="SMS code"
             keyboardType="number-pad" editable={!busy} maxLength={6} value={code} onChangeText={value=>setCode(value.replace(/\D/g,''))} style={styles.input}/>:
             <View style={styles.row}>
@@ -91,12 +90,9 @@ export function RequiredPhoneVerification({userId, onVerified, onSignOut, onCanc
             <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{setTarget(null);setCode('');setError('');}} style={styles.link}><Text style={styles.linkText}>Change number</Text></Pressable>
             <Pressable accessibilityRole="button" disabled={busy} onPress={send} style={styles.link}><Text style={styles.linkText}>Resend code</Text></Pressable>
           </View>:null}
-          {onSignOut?<Pressable accessibilityRole="button" disabled={busy} onPress={()=>void run(onSignOut,'Could not sign out. Please try again.')} style={styles.link}>
-            <Text style={styles.linkText}>Sign out</Text>
-          </Pressable>:null}
-          {onCancel?<Pressable accessibilityRole="button" disabled={busy} onPress={onCancel} style={styles.link}>
+          <Pressable accessibilityRole="button" disabled={busy} onPress={onCancel} style={styles.link}>
             <Text style={styles.linkText}>Cancel</Text>
-          </Pressable>:null}
+          </Pressable>
         </ScrollView>
       </View>
     </KeyboardAvoidingView>
