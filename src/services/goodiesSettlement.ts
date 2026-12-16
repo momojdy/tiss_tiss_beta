@@ -72,7 +72,6 @@ export async function getBusinessFinancialSummary(app:any){
  data.features=raw.features.map((row:any)=>({...row,amount:reportingMetric(row.amount)}));
  return data;
 }
-export const ensureGoodiesWallet=()=>call('ensure_my_wallet',{});
 
 export async function saveGoodiesVendorLanguage(user:string,language:string){const {data,error}=await supabase.auth.getUser();if(error||data.user?.id!==user)throw new GoodiesSettlementError();const result=await supabase.from('user_settings').upsert({user_id:user,language:wantissLocale(language)},{onConflict:'user_id'});if(result.error)throw new GoodiesSettlementError();}
 

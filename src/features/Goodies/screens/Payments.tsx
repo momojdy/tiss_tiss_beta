@@ -6,7 +6,8 @@ import {Icon} from '../components/Icon';
 import WalletBalance from '../../../components/wallet/WalletBalance';
 import {T, Bar, Cta, Card, Row, Badge, Ttl, useTheme} from '../components/ui';
 import {S, money, emit, save, toast} from '../store';
-import {back, createWallet} from '../actions';
+import {back} from '../actions';
+import WalletLifecycleScreen from '../../../screens/Wallet/WalletLifecycleScreen';
 import {push} from '../store';
 import {label} from '../content';
 import {supabase} from '../../../lib/supabase';
@@ -111,14 +112,6 @@ export function LivePayments({onOpenWallet}: {onOpenWallet?:()=>void}={}) {
     if (confirmId !== id) {setConfirmId(id); return;}
     void act(id, () => supabase.rpc('delete_payment_method', {p_payment_method_id: id}), label("lbl.page.screens.Payments.0e75e7b8ad", "Card removed"), label("lbl.page.screens.Payments.901ecf3e48", "Could not remove this card."));
   };
-  const makeWallet = async () => {
-    if (busyRef.current) return;
-    const accountId=S.accountId;
-    busyRef.current=true;setCreating(true);
-    try {await createWallet();} finally {busyRef.current=false;if (mounted.current) setCreating(false);}
-    if (mounted.current&&S.accountId===accountId) await load();
-  };
-
   if (state === 'loading') {
     return (<View>
       <Bar title={label('lbl.paymentsTitle', 'Wallet and payments')} onBack={back} />
@@ -153,6 +146,8 @@ export function LivePayments({onOpenWallet}: {onOpenWallet?:()=>void}={}) {
 
   return (<View>
     <Bar title={label('lbl.paymentsTitle', 'Wallet and payments')} onBack={back} />
+    {creating ? <WalletLifecycleScreen opening modal onBack={() => setCreating(false)}
+      onComplete={() => { setCreating(false); void load(); }} /> : null}
     <View style={{paddingHorizontal: 16}}>
       {S.hasWallet ? (
         <View style={{marginBottom: 12}}>
@@ -166,7 +161,7 @@ export function LivePayments({onOpenWallet}: {onOpenWallet?:()=>void}={}) {
         <Card>
           <Row style={{gap: 10}}><Text style={{fontSize: 30}}>👛</Text><View style={{flex: 1}}><T weight="600">{label('lbl.paymentNoWallet', 'No Wantiss wallet found')}</T></View></Row>
           <T size={13} color={th.mut} style={{marginVertical: 6, lineHeight: 19}}>{label("lbl.cms.f8cd04d16d2c", "You haven’t created a wallet, or it was deleted. Create one to pay with it and to receive refunds. Your balance starts at ")}{money(0)}.</T>
-          <Cta small label={creating ? label("lbl.cms.7ac9ab914a13", "Creating…") : label("lbl.cms.f94093c65ad4", "Create wallet")} disabled={creating} onPress={() => {void makeWallet();}} />
+          <Cta small label={label("lbl.cms.f94093c65ad4", "Create wallet")} onPress={() => setCreating(true)} />
         </Card>
       )}
 

@@ -1,3 +1,5 @@
+import {RequiredPhoneVerification} from './src/screens/Main/RequiredPhoneVerification';
+import {hasVerifiedPhone} from './src/lib/verifiedPhone';
 import {useWantissLanguageBootstrap} from './src/lib/wantissLanguage';
 import { signInWithGoogle } from './src/auth/googleSignIn';
 import * as WebBrowser from 'expo-web-browser';
@@ -143,6 +145,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   const [fontsLoaded] = useFonts({ Manrope_800ExtraBold: require('@expo-google-fonts/manrope/800ExtraBold/Manrope_800ExtraBold.ttf'), Inter_400Regular: require('@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf'), Inter_600SemiBold: require('@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf'), Inter_700Bold: require('@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf') });
   const [screen, setScreen] = useState<Screen>('auth');
   const [authenticated, setAuthenticated] = useState(false);
+  const [phoneGate, setPhoneGate] = useState<{userId:string; mode:RequestedMode} | null>(null);
   const authEpoch = useRef(0);
   const [shoppingOwner, setShoppingOwner] = useState<{ userId: string; key: string } | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -189,6 +192,14 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     if (userError) throw userError;
     const user = userResult.user;
     if (!user) throw new Error('Your session has expired. Please sign in again.');
+    if (epoch !== authEpoch.current) throw new Error('Your session changed. Please sign in again.');
+    if (!hasVerifiedPhone(user)) {
+      setAuthenticated(false);
+      setShoppingOwner(null);
+      setBuyerScreen('home');
+      setPhoneGate({ userId: user.id, mode: requestedMode });
+      return;
+    }
 
     const {data: courierAccess, error: courierAccessError} = await withAuthRequestTimeout(supabase.from('goodies_courier_roster').select('courier_id').eq('courier_id',user.id).eq('is_approved',true).maybeSingle(),'Checking Goodies courier access');
     if (courierAccessError) throw courierAccessError;
@@ -197,6 +208,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       setShoppingOwner(null);
       setBuyerScreen('home');
       setAppMode('courier');
+      setPhoneGate(null);
       setAuthenticated(true);
       setScreen('auth');
       return;
@@ -221,6 +233,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       // the existing workspace or the first-workspace application.
       setAppMode('vendor');
     }
+    setPhoneGate(null);
     setAuthenticated(true);
     setScreen('auth');
   };
@@ -285,6 +298,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!mounted) return;
       setShoppingOwner(previous => previous?.userId === session?.user.id ? previous : null);
+      setPhoneGate(previous => previous?.userId === session?.user.id ? previous : null);
       if (_event === 'SIGNED_IN' || _event === 'SIGNED_OUT') invalidatePreviewMode();
       if (!session) {
         authEpoch.current += 1;
@@ -409,6 +423,27 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     return () => { active = false; };
   }, [authenticated, appMode, previewModeVersion, shoppingOwner?.key]);
   if (!fontsLoaded || !authReady) return null;
+  if (phoneGate && screen !== 'reset') {
+    const HomeScreen = require('./src/screens/Main/mainHomeScreen').default;
+    return (
+      <View style={{ flex: 1 }}>
+        <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flex: 1 }}>
+          <HomeScreen addressBookOwner={null} />
+        </View>
+        <RequiredPhoneVerification
+          key={phoneGate.userId}
+          userId={phoneGate.userId}
+          onVerified={() => routeAuthenticatedUser(phoneGate.mode)}
+          onSignOut={async () => {
+            const { error } = await signOutAccount();
+            if (error) throw error;
+            setPhoneGate(null);
+            setScreen('auth');
+          }}
+        />
+      </View>
+    );
+  }
   if (INTERNAL_GOODIES_PREVIEW_MODE && authenticated) {
     if (previewModeAck?.version !== previewModeVersion) return null;
     if (previewModeAck.error) return <AppError title="Internal preview unavailable" error="The server could not confirm this workspace. Restart the test app and sign in again." />;
@@ -637,7 +672,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         };
         return <WalletHomeScreen onRecentActivityPress={() => setBuyerScreen('walletRecentActivity')}
           onBack={() => { setBuyerScreen(quickMenuReturnScreen); setQuickMenuReturnScreen('me'); }}
-          onHomePress={() => setBuyerScreen('home')} onMePress={() => setBuyerScreen('walletSettings')}
+          onMePress={() => setBuyerScreen('walletSettings')}
           onNotificationsPress={() => setBuyerScreen('walletNotifications')} inbox={inbox}
           onQuickMenuAction={action => openSettingsOrQrQuickMenu(action, 'wallet')}
           onQRPress={() => openWalletQr(false)} onScanPress={() => openWalletQr(true)} />;

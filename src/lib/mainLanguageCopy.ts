@@ -2,6 +2,13 @@ import type {WantissLocale} from './locales';
 // General UI copy, independent of feature-specific meanings. English is the fallback.
 const rows: readonly (readonly [string,string,string,string,string])[] = [
   [
+    "After you save, you’ll need to wait 120 days before you can change your nationality again.",
+    "Après l’enregistrement, vous devrez attendre 120 jours avant de pouvoir modifier à nouveau votre nationalité.",
+    "Apre ou fin anrejistre chwa a, w ap bezwen tann 120 jou anvan ou ka chanje nasyonalite w ankò.",
+    "Después de guardar, tendrás que esperar 120 días para volver a cambiar tu nacionalidad.",
+    "保存后，您需要等待 120 天才能再次更改国籍。"
+  ],
+  [
     "Settings",
     "Paramètres",
     "Paramèt",

@@ -1,3 +1,4 @@
+import {walletTransactionError} from '../../lib/walletTransactionError';
 import { useWalletTheme, walletForeground } from '../../shared/appearance/walletStyles';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import React,{useState} from 'react';
@@ -26,7 +27,7 @@ export default function WalletQRRecipientScreen({token,recipient,onBack}:Props){
     if(data?.ok!==true)throw new Error(typeof data?.message==='string'?data.message:'Wantiss could not confirm this transfer. Check your wallet activity before trying again.');
     setResult({amount:value,reference:String(data?.sender_transaction_id??data?.request_id??''),status:data?.duplicate===true?'duplicate':'success'});
     setPendingRequestId(null);setAmount('');
-   }catch(e){setResult({amount:value,reference:'',status:'failure',error:e instanceof Error?e.message:'Please try again.'});}finally{setBusy(false);}})();}}
+   }catch(e){setResult({amount:value,reference:'',status:'failure',error:walletTransactionError(e,'Please try again.')});}finally{setBusy(false);}})();}}
   ]);
  };
  if(result) return <View style={s.page}><WalletPageHeader title="Transfer result" onBack={onBack} /><View style={s.resultWrap}><View style={[s.resultIcon,(result.status==='duplicate'||result.status==='failure')&&{backgroundColor:result.status==='failure'?'#FFF0F0':'#FFF3DE'}]}><Feather name={result.status==='failure'?'x-circle':result.status==='duplicate'?'info':'check-circle'} size={48} color={result.status==='failure'?'#C04C65':result.status==='duplicate'?'#B77922':'#438C53'}/></View><Text style={s.resultTitle}>{result.status==='failure'?'Transfer not completed':result.status==='duplicate'?'Transfer already processed':'Transfer successful'}</Text>{result.status!=='failure'?<Text style={s.resultAmount}>${result.amount.toFixed(2)}</Text>:null}<Text style={s.resultSubtitle}>{result.status==='failure'?(result.error||'Please try again.'):result.status==='duplicate'?'This request was already processed. No additional transfer was made.':'Your transfer to '+name+' has been recorded.'}</Text>{result.status!=='failure'?<View style={s.referenceCard}><Text style={s.referenceLabel}>TRANSACTION REFERENCE</Text><Text selectable style={s.referenceValue}>{result.reference||'Recorded by Wantiss'}</Text></View>:null}{result.status==='failure'?<Pressable onPress={()=>setResult(null)} style={s.doneButton}><Text style={s.doneText}>Try again</Text></Pressable>:null}<Pressable onPress={onBack} style={[s.doneButton,result.status==='failure'&&{backgroundColor:'#EAF4E6',marginTop:9}]}><Text style={[s.doneText,result.status==='failure'&&{color:'#438C53'}]}>Done</Text></Pressable></View></View>;

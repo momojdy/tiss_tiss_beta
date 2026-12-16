@@ -1,5 +1,6 @@
+import {sendWalletPhoneCode,verifyWalletPhoneCode,type WalletPhoneChallenge} from '../../lib/walletPhoneChallenge';
 import React, { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import { supabase } from '../../lib/supabase';
@@ -17,20 +18,25 @@ const CLOSURE_ERRORS: Record<string, string> = {
   balance_remaining: 'Bring your Wallet balance to USD $0.00 before closing it.',
   pending_activity: 'Resolve your pending transactions, requests, and refunds before closing Wallet.',
   invalid_reason: 'Choose a reason. If you choose Other, enter your reason.',
+  closure_limit: 'A Wantiss ID can close its Wallet once. You have already used that closure.',
+  phone_verification_required: 'Verify your phone number to manage your Wallet.',
   wallet_changed: 'Your Wallet has changed. Go back and reopen this page.',
 };
 
 type Props = {
-  walletId: string;
+  walletId?: string;
   opening: boolean;
+  modal?: boolean;
   onBack: () => void;
   onComplete: () => void;
 };
 
-export default function WalletLifecycleScreen({ walletId, opening, onBack, onComplete }: Props) {
+export default function WalletLifecycleScreen({ walletId, opening, modal, onBack, onComplete }: Props) {
   const { styles, dark } = useWalletTheme(lightStyles);
   const [reason, setReason] = useState<(typeof REASONS)[number]['key'] | null>(null);
   const [details, setDetails] = useState('');
+  const [challenge,setChallenge]=useState<WalletPhoneChallenge|null>(null);
+  const [otp,setOtp]=useState('');
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const savingRef = useRef(false);
@@ -42,6 +48,18 @@ export default function WalletLifecycleScreen({ walletId, opening, onBack, onCom
     setSaving(true);
     setErrorMessage('');
     try {
+      if(!challenge){
+        setChallenge(await sendWalletPhoneCode());
+        setOtp('');
+        return;
+      }
+      await verifyWalletPhoneCode(challenge,otp);
+      if(opening&&!walletId){
+        const {error}=await supabase.rpc('ensure_my_wallet');
+        if(error)throw error;
+        onComplete();
+        return;
+      }
       const { data, error } = opening
         ? await supabase.rpc('open_new_wallet', { p_closed_wallet_id: walletId })
         : await supabase.rpc('close_my_wallet', {
@@ -50,30 +68,31 @@ export default function WalletLifecycleScreen({ walletId, opening, onBack, onCom
           p_details: reason === 'other' ? details.trim() : null,
         });
       if (error) throw error;
-      if (data?.status === (opening ? 'active' : 'closed')) {
-        onComplete();
-      } else {
+      if (data?.status === (opening ? 'active' : 'closed')) onComplete();
+      else {
+        setChallenge(null);
         setErrorMessage(CLOSURE_ERRORS[data?.status] ?? 'This change could not be confirmed. Try again.');
       }
-    } catch {
-      setErrorMessage('This change could not be confirmed. Try again.');
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'This change could not be confirmed. Try again.');
     } finally {
       savingRef.current = false;
       setSaving(false);
     }
   };
 
-  const title = opening ? 'Open a new Wallet' : 'Delete Wallet';
-  return (
+  const title = opening ? (walletId ? 'Open a new Wallet' : 'Create Wallet') : 'Delete Wallet';
+  const goBack = () => { if (!savingRef.current) onBack(); };
+  const page = (
     <View style={styles.page}>
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
-      <WalletPageHeader title={title} onBack={() => { if (!savingRef.current) onBack(); }} />
+      <WalletPageHeader title={title} onBack={goBack} />
       <KeyboardAvoidingView style={styles.body} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
           <Text style={styles.copy}>
             {opening
-              ? 'Your new Wallet will have a new number and QR code. You can still view your previous transaction history.'
-              : 'You can close your Wallet when its balance is zero and all pending transactions are resolved. Your transaction history stays available, and your current Wallet number and QR code will stop working.'}
+              ? 'Your new Wallet starts at zero with a new number, a new QR code and empty activity.'
+              : 'You can close your Wallet once per Wantiss ID when the balance is zero and pending activity is resolved. Closing it disables its number and QR code.'}
           </Text>
           {!opening && (
             <View style={styles.reasons}>
@@ -91,16 +110,25 @@ export default function WalletLifecycleScreen({ walletId, opening, onBack, onCom
               )}
             </View>
           )}
+          {challenge?<View style={styles.reasons}>
+            <Text style={styles.copy}>Enter the six-digit code sent to your verified phone.</Text>
+            <TextInput accessibilityLabel="Wallet SMS code" textContentType="oneTimeCode" keyboardType="number-pad" maxLength={6}
+              editable={!saving} value={otp} onChangeText={value=>setOtp(value.replace(/\D/g,''))} style={styles.input}/>
+            <Pressable accessibilityRole="button" disabled={saving} onPress={()=>{setChallenge(null);setOtp('');}} style={styles.reason}>
+              <Text style={styles.copy}>Request another code</Text>
+            </Pressable>
+          </View>:null}
           {errorMessage ? <Text accessibilityRole="alert" style={styles.error}>{errorMessage}</Text> : null}
-          <Pressable accessibilityRole="button" accessibilityState={{ disabled: !enabled || saving, busy: saving }}
-            disabled={!enabled || saving} onPress={() => void submit()}
+          <Pressable accessibilityRole="button" accessibilityState={{ disabled: !enabled || saving || (!!challenge&&otp.length!==6), busy: saving }}
+            disabled={!enabled || saving || (!!challenge&&otp.length!==6)} onPress={() => void submit()}
             style={[styles.button, { backgroundColor: opening ? '#385F30' : '#AE2439' }, (!enabled || saving) && styles.disabled]}>
-            <Text style={styles.buttonText}>{saving ? 'Saving…' : opening ? 'Open new Wallet' : 'Close Wallet'}</Text>
+            <Text style={styles.buttonText}>{saving ? 'Please wait…' : !challenge ? 'Send Wallet SMS code' : opening ? (walletId ? 'Open new Wallet' : 'Create Wallet') : 'Close Wallet'}</Text>
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
   );
+  return modal ? <Modal animationType="slide" visible onRequestClose={goBack}>{page}</Modal> : page;
 }
 
 const lightStyles = StyleSheet.create({

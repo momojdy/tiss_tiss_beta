@@ -14,6 +14,7 @@ const creatorWorkViews=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/
 const socialProfileReleaseAudit=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_SOCIAL_PROFILE_RELEASE_AUDIT.json'),'utf8'));
 const savedDeliveryAddresses=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/SAVED_DELIVERY_ADDRESSES.json'),'utf8'));
 const sharedBottomNavigation=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/SHARED_BOTTOM_NAVIGATION.json'),'utf8'));
+const walletIdentityGate=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WALLET_IDENTITY_GATE.json'),'utf8'));
 const blob=source=>{const b=Buffer.from(source);return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');};
 function reverseCorrection(file,source,section){
  const record=section?.files.find(x=>x.path===file&&x.patches);
@@ -38,6 +39,7 @@ function reverseEdits(file,source,record,label){
  return restored;
 }
 function restoreConsumerCopy(file,source){
+ source=reverseEdits(file,source,walletIdentityGate[file],'Approved Wallet Home and phone verification routing');
  source=reverseEdits(file,source,sharedBottomNavigation[file],'Approved shared bottom navigation layout');
  source=reverseEdits(file,source,savedDeliveryAddresses[file],'Approved shared delivery address integration');
  source=reverseEdits(file,source,socialProfileReleaseAudit[file],'Approved Social Profile release audit');

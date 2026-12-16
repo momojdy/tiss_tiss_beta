@@ -1,0 +1,58 @@
+{
+  "App.tsx": {
+    "before": "240907122a02036310dca2131d5dc1e8956a487c",
+    "after": "93f17c8f8ffe2c58796f41f80be6deec82024e28",
+    "reverseEdits": [
+      [0, 146, ""],
+      [12747, 96, ""],
+      [15938, 309, ""],
+      [16778, 26, ""],
+      [17964, 24, ""],
+      [20781, 89, ""],
+      [32816, 770, ""],
+      [63089, 0, " onHomePress={() => setBuyerScreen('home')}"]
+    ]
+  },
+  "src/features/Goodies/screens/Shop.tsx": {
+    "before": "184d9a1452e6f8d012ef3cf4d2d64b2f916ed87b",
+    "after": "036da4da8903baf22d27df9e26d8c785a1de56fe",
+    "reverseEdits": [
+      [2093, 0, ", createWallet"],
+      [2114, 83, ""],
+      [42759, 63, ""],
+      [49296, 10, "c"],
+      [49310, 3, "e"],
+      [49319, 6, ""],
+      [53557, 10, "c"],
+      [53571, 3, "e"],
+      [53580, 6, ""],
+      [63231, 199, ""]
+    ]
+  },
+  "src/lib/mainLanguageCopy.ts": {
+    "before": "5ae26f3ce4b364e88bf75921a05e914796ac2ca2",
+    "after": "b2a5d2379aefa2e075207e6f8c0c14602832075b",
+    "reverseEdits": [
+      [208, 501, ""]
+    ]
+  },
+  "src/screens/Main/profilePreview/WishCheckout.tsx": {
+    "before": "70aa4dfd5fddb0b8e4fea3d3b7f60914840590f7",
+    "after": "f80170b1c905eca0dbcfac9e6e15e6348f4d4043",
+    "reverseEdits": [
+      [560, 72, ""],
+      [1084, 18, ""],
+      [1574, 0, "  const [walletError, setWalletError] = useState(false);\n  const [creating, setCreating] = useState(false);\n"],
+      [2892, 0, "  async function createWallet() {\n    if (creating) return;\n    setCreating(true);\n    setWalletError(false);\n    try {\n      const { data: auth, error: authError } = await supabase.auth.getUser();\n      if (authError || auth.user?.id !== viewerId) throw authError ?? new Error('Account changed');\n      const { error } = await supabase.rpc('ensure_my_wallet');\n      if (error) throw error;\n      reload();\n    } catch {\n      setWalletError(true);\n    } finally {\n      setCreating(false);\n    }\n  }\n\n"],
+      [2928, 0, " || creating"],
+      [2958, 28, ""],
+      [3971, 170, ""],
+      [5495, 0, "creating ? 'Creating…' : "],
+      [5512, 0, "\n                disabled={creating}"],
+      [5528, 9, "void "],
+      [5543, 2, "W"],
+      [5550, 1, "("],
+      [5557, 0, "              {walletError ? <Text accessibilityRole=\"alert\" style={{ color: c.ink }}>{t('Could not create your wallet.')}</Text> : null}\n"]
+    ]
+  }
+}

@@ -6,7 +6,7 @@ import type { QuickMenuAction, QuickMenuInbox } from '../../shared/quickMenu/men
 import { PreviewChatQuickMenu } from '../Main/home/discovery/PreviewChatQuickMenu';
 import {StatusBar} from 'expo-status-bar';
 import {useWalletTheme,walletForeground} from '../../shared/appearance/walletStyles';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import WalletHeader from '../../components/wallet/WalletHeader';
 import WalletBalance from '../../components/wallet/WalletBalance';
@@ -16,7 +16,6 @@ import EarnMorePointsCard from '../../components/wallet/EarnMorePointsCard';
 import InviteFriendRow from '../../components/wallet/InviteFriendRow';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { WalletNavIcon } from '../../components/wallet/WalletNavIcon';
-import { ThinMenuIcon } from '../../shared/quickMenu/ThinMenuIcon';
 
 const NAV_DARK = '#14181B';
 const MUTED = '#5F6B5A';
@@ -37,7 +36,7 @@ function WalletBottomNav({ onHomePress, onMePress, onQRPress }: { onHomePress?: 
   return (
     <View style={styles.navOuter}>
       <View style={styles.walletNav}>
-        <Pressable onPress={onHomePress} style={styles.walletNavItem}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Wallet Home, scroll to top" onPress={onHomePress} style={styles.walletNavItem}>
           <WalletNavIcon name="home" color={walletForeground(NAV_DARK,dark)} />
           <WalletNavLabel>Home</WalletNavLabel>
           <WalletNavIndicator />
@@ -63,7 +62,6 @@ function WalletBottomNav({ onHomePress, onMePress, onQRPress }: { onHomePress?: 
 }
 type Props = {
   onBack?: () => void;
-  onHomePress?: () => void;
   onMePress?: () => void;
   onNotificationsPress?: () => void;
   onRecentActivityPress?: () => void;
@@ -75,7 +73,6 @@ type Props = {
 
 export default function WalletHomeScreen({
   onBack,
-  onHomePress,
   onMePress,
   onNotificationsPress,
   onQuickMenuAction,
@@ -86,6 +83,7 @@ export default function WalletHomeScreen({
 }: Props) {
   const {styles,dark}=useStyles();
   const { toggle } = useFeatureAppearance('wallet');
+  const walletScroll=useRef<ScrollView>(null);
   const [walletClosed, setWalletClosed] = useState(false);
   const [quickMenuOpen, setQuickMenuOpen] = useState(false);
   const [unread, setUnread] = useState<{ count: number; origin?: Feature }>({ count: 0 });
@@ -115,6 +113,7 @@ export default function WalletHomeScreen({
         onWalletQrPress={walletClosed ? undefined : onQRPress}
       />
       <ScrollView
+        ref={walletScroll}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
       >
@@ -131,9 +130,7 @@ export default function WalletHomeScreen({
             <Pressable key={action.label} accessibilityRole="button" accessibilityLabel={action.label}
               disabled={!action.onPress} onPress={action.onPress} style={styles.actionItem}>
               <View style={styles.actionIcon}>
-                {action.icon === 'send-money' || action.icon === 'request-money'
-                  ? <ThinMenuIcon name={action.icon} size={23} color={walletForeground('#1A2517',dark)} />
-                  : <WalletNavIcon name={action.icon} size={18} color={walletForeground('#1A2517',dark)} />}
+                <WalletNavIcon name={action.icon} size={21} color={walletForeground('#1A2517',dark)} />
               </View>
               <Text style={styles.actionLabel}>{action.label}</Text>
             </Pressable>
@@ -147,7 +144,7 @@ export default function WalletHomeScreen({
           <InviteFriendRow />
         </View>
       </ScrollView>
-      <WalletBottomNav onHomePress={onHomePress} onMePress={onMePress} onQRPress={walletClosed ? undefined : onScanPress} />
+      <WalletBottomNav onHomePress={()=>walletScroll.current?.scrollTo({y:0,animated:true})} onMePress={onMePress} onQRPress={walletClosed ? undefined : onScanPress} />
       <Modal visible={quickMenuOpen} transparent statusBarTranslucent onRequestClose={() => setQuickMenuOpen(false)}>
         <PreviewChatQuickMenu page="menu" feature="wallet" dark={dark} inbox={walletInbox} reducedMotion={false}
           onAppearanceToggle={toggle}

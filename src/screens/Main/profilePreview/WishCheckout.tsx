@@ -6,13 +6,14 @@ import { supabase } from '../../../lib/supabase';
 import { useWantissLanguage } from '../../../lib/wantissLanguage';
 import WalletBalance from '../../../components/wallet/WalletBalance';
 import WalletAddNewCardScreen from '../../Wallet/WalletAddNewCardScreen';
+import WalletLifecycleScreen from '../../Wallet/WalletLifecycleScreen';
 import { Glyph, type Palette } from './profilePrimitives';
 import { formatWishPrice, WishPriceBreakdown } from './WishCards';
 
 type SavedCard = { id: string; brand: string | null; last4: string; is_default: boolean };
 type PaymentDetails = { balance: number | null; cards: SavedCard[] | null };
 type GiftAmounts = { subtotal: number; deliveryFee: number; serviceFee: number; total: number };
-type CheckoutPane = 'payment' | 'wallet' | 'card' | 'review';
+type CheckoutPane = 'payment' | 'wallet' | 'card' | 'review' | 'create-wallet';
 
 export function WishCheckout({ c, name, amounts, viewerId, busy, error, onBack, onPay }: {
   c: Palette; name: string; amounts: GiftAmounts; viewerId: string; busy?: boolean; error?: string;
@@ -23,8 +24,6 @@ export function WishCheckout({ c, name, amounts, viewerId, busy, error, onBack, 
   const { total } = amounts;
   const [details, setDetails] = useState<PaymentDetails>();
   const [loadFailed, setLoadFailed] = useState(false);
-  const [walletError, setWalletError] = useState(false);
-  const [creating, setCreating] = useState(false);
   const [pane, setPane] = useState<CheckoutPane>('payment');
   const [revision, setRevision] = useState(0);
   const money = (amount: number) => formatWishPrice(amount, locale);
@@ -60,26 +59,10 @@ export function WishCheckout({ c, name, amounts, viewerId, busy, error, onBack, 
     return () => { active = false; };
   }, [viewerId, revision]);
 
-  async function createWallet() {
-    if (creating) return;
-    setCreating(true);
-    setWalletError(false);
-    try {
-      const { data: auth, error: authError } = await supabase.auth.getUser();
-      if (authError || auth.user?.id !== viewerId) throw authError ?? new Error('Account changed');
-      const { error } = await supabase.rpc('ensure_my_wallet');
-      if (error) throw error;
-      reload();
-    } catch {
-      setWalletError(true);
-    } finally {
-      setCreating(false);
-    }
-  }
-
   const close = () => {
-    if (busy || creating) return;
+    if (busy) return;
     switch (pane) {
+      case 'create-wallet':
       case 'card':
         setPane('wallet');
         reload();
@@ -108,7 +91,10 @@ export function WishCheckout({ c, name, amounts, viewerId, busy, error, onBack, 
   </View> : null;
 
   return <Modal animationType="slide" onRequestClose={close} visible>
-    {pane === 'card' ? <View style={styles.page} testID="wish-add-card-page"><WalletAddNewCardScreen onBack={close} /></View> :
+    {pane === 'create-wallet' ? (
+      <WalletLifecycleScreen opening onBack={() => setPane('wallet')}
+        onComplete={() => { setPane('wallet'); reload(); }} />
+    ) : pane === 'card' ? <View style={styles.page} testID="wish-add-card-page"><WalletAddNewCardScreen onBack={close} /></View> :
       <View style={[styles.page, { backgroundColor: c.surface }]}
         testID={pane === 'wallet' ? 'wish-wallet-page' : pane === 'review' ? 'wish-review-page' : 'wish-payment-page'}>
         <CheckoutHeader c={c} title={t(pane === 'wallet' ? 'Wallet and payments' : 'Checkout')} onBack={close} />
@@ -126,9 +112,7 @@ export function WishCheckout({ c, name, amounts, viewerId, busy, error, onBack, 
             {!hasWallet && !details && !loadFailed ? <ActivityIndicator color={c.accent} /> : null}
             {details && details.balance == null ? <View style={styles.notice}>
               <Text style={[styles.label, { color: c.ink }]}>{t('Wallet not created')}</Text>
-              <CheckoutButton c={c} label={t(creating ? 'Creating…' : 'Create wallet')}
-                disabled={creating} onPress={() => void createWallet()} />
-              {walletError ? <Text accessibilityRole="alert" style={{ color: c.ink }}>{t('Could not create your wallet.')}</Text> : null}
+              <CheckoutButton c={c} label={t('Create wallet')} onPress={() => setPane('create-wallet')} />
             </View> : null}
             <Text style={[styles.heading, styles.savedHeading, { color: c.ink }]}>{t('Saved cards')}</Text>
             {cards?.map(card => <View key={card.id} style={[styles.savedCard, { backgroundColor: c.raised }]}>

@@ -427,10 +427,8 @@ export default function WalletBalance({
           </View>
         ) : (
           <>
-            <View style={[styles.centerRow, styles.footerRow]}>
-              <Text style={[styles.footer, { color: walletColors.tint }]}>{masked}</Text>
-              <Text style={[styles.footer, { color: walletColors.tint }]}>WANTISS</Text>
-            </View>
+            <Text style={[styles.footer, { color: walletColors.tint }]}>{masked}</Text>
+            <Text testID="wallet-card-wordmark" style={[styles.footer, styles.wordmark, { color: walletColors.tint }]}>WANTISS</Text>
             {accountName ? <Text testID="wallet-card-account-name" style={styles.cardholder}>{accountName}</Text> : null}
           </>
         )}
@@ -582,8 +580,10 @@ const styles = StyleSheet.create({
     marginTop: 18,
     paddingTop: 8,
   },
-  footerRow: {
-    justifyContent: 'space-between',
+  wordmark: {
+    alignSelf: 'center',
+    textAlign: 'center',
+    marginTop: 6,
   },
   footer: {
     color: SAGE,
@@ -592,7 +592,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     fontFamily: 'Manrope_500Medium',
   },
-  cardholder: { marginTop: 18, color: SAGE, fontSize: 14, lineHeight: 19, letterSpacing: 0.6, fontFamily: 'Manrope_500Medium' },
+  cardholder: { marginTop: 6, color: SAGE, fontSize: 14, lineHeight: 19, letterSpacing: 0.6, fontFamily: 'Manrope_500Medium' },
   error: {
     flex: 1,
     marginLeft: 5,

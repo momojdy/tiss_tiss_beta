@@ -560,20 +560,6 @@ export async function refreshPaymentOptions(): Promise<boolean> {
   }
 }
 
-export async function createWallet() {
-  const accountId=S.accountId;
-  try {
-    const {data:auth,error:authError}=await supabase.auth.getUser();
-    if(S.accountId!==accountId)return;if(authError)throw authError;
-    if(!auth.user||auth.user.id!==accountId)throw new Error('Sign in required');
-    const {error}=await supabase.rpc('ensure_my_wallet');
-    if(S.accountId!==accountId)return;if(error)throw error;
-    if(!await refreshPaymentOptions())throw new Error('Wallet unavailable');
-    if(S.accountId!==accountId)return;
-    if(!S.hasWallet)throw new Error('Wallet creation not confirmed');
-    toast(label('lbl.actionWalletReady','Wantiss wallet is ready'));emit();
-  }catch(error){if(S.accountId===accountId)toast(friendlyError(error,label('lbl.actionWalletCreateFailed','Could not create your Wantiss wallet. Please try again.')));}
-}
 /* ---------- several stores in one order ---------- */
 const stopItems = (sid: string) => S.cart.lines.filter((l: any) => lineStore(l) === sid).map((l: any) => ({
   k: l.k, id: l.id, n: l.n, e: l.e, photo: l.photo || IT[l.id]?.photo || null, p: l.p, q: l.q, d: l.d, nt: l.nt, byo: l.byo,

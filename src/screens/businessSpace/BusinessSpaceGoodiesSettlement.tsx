@@ -1,9 +1,10 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Text,View} from 'react-native';
+import WalletLifecycleScreen from '../Wallet/WalletLifecycleScreen';
 import {C,loadContent,onContent,label as platformLabel} from '../../features/Goodies/content';
 import {resolveGoodiesText} from '../../features/Goodies/i18n/resolveText';
 import {wantissLocale} from '../../lib/locales';
-import {getGoodiesSettlement,getGoodiesPayoutOptions,getGoodiesSettlementLedger,requestGoodiesPayout,payGoodiesCommission,registerGoodiesDestination,ensureGoodiesWallet,quoteGoodiesReceive,type GoodiesPayoutMethod} from '../../services/goodiesSettlement';
+import {getGoodiesSettlement,getGoodiesPayoutOptions,getGoodiesSettlementLedger,requestGoodiesPayout,payGoodiesCommission,registerGoodiesDestination,quoteGoodiesReceive,type GoodiesPayoutMethod} from '../../services/goodiesSettlement';
 import {useApp,useS,useTheme,useQ,ago,uuid,Btn,Chips,Row,Divided,Empty,ErrBox,Loading,Pill,Seg,Field,SheetShell} from './BusinessSpaceShared';
 const names=(label=platformLabel)=>({wal:label('lbl.settlement.wallet','Wantiss Wallet'),moncash:'MonCash',natcash:'NatCash',gcash:'GCash',bank:label('lbl.settlement.bank','Bank transfer')});
 const timing=(method:string,label=platformLabel)=>method==='wal'?label('lbl.settlement.instant','Instant once earnings are available'):method==='bank'?label('lbl.settlement.bankTiming','7–14 business days'):label('lbl.settlement.digitalTiming','2 days');
@@ -22,6 +23,7 @@ export function GoodiesPayoutsPanel(){
  const app=useApp(),s=useS(),t=useTheme(),active=useMounted(),{label,money,locale}=useSettlementLabels();
  const sum=useQ(()=>getGoodiesSettlement(app.biz.id),[app.biz.id,app.tick]);
  const [tab,setTab]=useState('Ledger'),[filter,setFilter]=useState('All'),[page,setPage]=useState(0),[busy,setBusy]=useState(false),[failure,setFailure]=useState('');
+ const [creatingWallet,setCreatingWallet]=useState(false);
  const lock=useRef(false),commissionKey=useRef(uuid());
  const ledgerType=tab==='Payout history'?'payout':({Sales:'sale',Fees:'fee',Refunds:'refund',Payouts:'payout'} as Record<string,string>)[filter]||null;
  const rows=useQ(()=>getGoodiesSettlementLedger(app.biz.id,page*30,ledgerType),[app.biz.id,page,app.tick,ledgerType]);
@@ -30,10 +32,11 @@ export function GoodiesPayoutsPanel(){
  const filterLabels=[['All',label('lbl.settlement.all','All')],['Sales',label('lbl.settlement.sales','Sales')],['Fees',label('lbl.settlement.fees','Fees')],['Refunds',label('lbl.settlement.refunds','Refunds')],['Payouts',label('lbl.settlement.payouts','Payouts')]];
  const visible=(rows.d||[]).filter(row=>tab!=='Payout history'||row.type==='payout');
  return <View style={{gap:12}}>
+  {creatingWallet?<WalletLifecycleScreen opening modal onBack={()=>setCreatingWallet(false)} onComplete={()=>{setCreatingWallet(false);app.bump();}}/>:null}
   <View style={{borderRadius:22,backgroundColor:'#2D5BFF',padding:16}}><Text style={{fontSize:10,fontWeight:'800',color:'#DDE5FF'}}>{label('lbl.settlement.available','GOODIES AVAILABLE')}</Text><Text style={{fontSize:28,fontWeight:'800',color:'#fff',marginTop:6}}>{sum.l?label('lbl.settlement.loading','Loading…'):!ready?label('lbl.settlement.unavailable','Unavailable'):money(d!.available)}</Text><Text style={{color:'#DDE5FF',marginTop:6,fontSize:12}}>{label('lbl.settlement.pending','Pending')}: {ready?money(d!.pending):'—'}</Text></View>
   {sum.e?<ErrBox e={label('lbl.settlement.summaryFailed','Goodies settlement details are unavailable.')} retry={sum.reload}/>:null}
   {ready?<>
-   {owner&&!d!.wallet_ready?<Btn kind="soft" label={label('lbl.settlement.createWallet','Create Wantiss Wallet')} busy={busy} disabled={busy} onPress={()=>void run(()=>ensureGoodiesWallet())}/>:null}
+   {owner&&!d!.wallet_ready?<Btn kind="soft" label={label('lbl.settlement.createWallet','Create Wantiss Wallet')} busy={busy} disabled={busy} onPress={()=>setCreatingWallet(true)}/>:null}
    <Text style={s.mut}>{label('lbl.settlement.hold','Earnings become available 24 hours after confirmed delivery. Disputed amounts remain held.')}</Text>
    {d!.recovery_due>0?<Text style={{color:t.badFg}}>{label('lbl.settlement.recovery','Balance requiring review')}: {money(d!.recovery_due)}</Text>:null}
    <View style={s.card}><Text style={s.rt}>{label('lbl.settlement.cashCommission','Cash-order commission')}</Text><Text style={s.mut}>{label('lbl.settlement.cashSales','Cash sales awaiting settlement')}: {money(d!.cash_sales_htg,'HTG')} / {money(d!.cash_sales_limit_htg,'HTG')}</Text><Text style={s.mut}>{label('lbl.settlement.owed','Commission and platform fees owed')}: {money(d!.commission_due)}</Text>{d!.settlement_due_at?<Text style={{color:d!.cash_paused?t.badFg:t.mute}}>{label('lbl.settlement.due','Settle by')}: {new Date(d!.settlement_due_at).toLocaleString(locale)}</Text>:null}{d!.cash_paused?<Text style={{color:t.badFg}}>{label('lbl.settlement.paused','New cash orders are paused until settlement. Accepted orders continue.')}</Text>:null}
@@ -52,7 +55,7 @@ export function GoodiesPayoutRequestSheet(){
  const app=useApp(),s=useS(),t=useTheme(),active=useMounted(),{label,money}=useSettlementLabels(),summary=useQ(()=>getGoodiesSettlement(app.biz.id),[app.biz.id,app.tick]),options=useQ(()=>getGoodiesPayoutOptions(app.biz.id),[app.biz.id,app.tick]);
  const [method,setMethod]=useState<GoodiesPayoutMethod>('wal'),[destination,setDestination]=useState(''),[amount,setAmount]=useState(''),[busy,setBusy]=useState(false),[failure,setFailure]=useState('');
  const locked=useRef(false),intent=useRef<{key:string;signature:string}|null>(null);
- const createWallet=async()=>{if(locked.current)return;locked.current=true;setBusy(true);setFailure('');try{await ensureGoodiesWallet();if(active.current)await summary.reload();}catch(error){if(active.current)setFailure(failureText(error,label));}finally{locked.current=false;if(active.current)setBusy(false);}};
+ const [creatingWallet,setCreatingWallet]=useState(false);
  const ready=!summary.l&&!summary.e&&!!summary.d&&!options.l&&!options.e&&!!options.d;
  const [quoteNow,setQuoteNow]=useState(()=>Date.now());
  useEffect(()=>{const timer=setInterval(()=>setQuoteNow(Date.now()),1000);return()=>clearInterval(timer);},[]);
@@ -73,6 +76,7 @@ export function GoodiesPayoutRequestSheet(){
   finally{locked.current=false;if(active.current)setBusy(false);}
  }
  return <SheetShell title={label('lbl.settlement.request','Request payout')} onClose={app.closeSheet} tall>
+  {creatingWallet?<WalletLifecycleScreen opening modal onBack={()=>setCreatingWallet(false)} onComplete={()=>{setCreatingWallet(false);summary.reload();}}/>:null}
   {!ready?summary.e||options.e?<ErrBox e={label('lbl.settlement.summaryFailed','Goodies settlement details are unavailable.')} retry={()=>{summary.reload();options.reload();}}/>:<Loading/>:<>
    <Text style={s.mut}>{label('lbl.settlement.available','GOODIES AVAILABLE')}: {money(summary.d!.available)}</Text>
    <Divided>{options.d!.channels.map(channel=><Row key={channel.method} onPress={()=>{if(!busy&&channel.enabled){setMethod(channel.method);setDestination('');}}} title={`${method===channel.method?'● ':''}${names(label)[channel.method]}`} sub={channel.enabled?timing(channel.method,label):label('lbl.settlement.methodUnavailable','Currently unavailable')}/>)}</Divided>
@@ -82,7 +86,7 @@ export function GoodiesPayoutRequestSheet(){
    {Number.isFinite(receive)&&receive>0?<Text style={s.mut}>{label('lbl.settlement.receive','You receive')}: {money(receive,currency)} · {timing(method,label)}</Text>:null}
    {method!=='wal'&&!dest?<Btn kind="soft" label={label('lbl.settlement.methods','Manage payout methods')} onPress={()=>app.sheet('payout')}/>:null}
    {failure?<><Text style={{color:t.badFg}}>{failure}</Text><Btn kind="soft" label={label('lbl.settlement.history','Payout history')} onPress={()=>{app.bump();app.closeSheet();}}/></>:null}
-   {method==='wal'&&!summary.d!.wallet_ready?<Btn kind="soft" label={label('lbl.settlement.createWallet','Create Wantiss Wallet')} disabled={busy} onPress={()=>void createWallet()}/>:null}
+   {method==='wal'&&!summary.d!.wallet_ready?<Btn kind="soft" label={label('lbl.settlement.createWallet','Create Wantiss Wallet')} disabled={busy} onPress={()=>setCreatingWallet(true)}/>:null}
    <Btn label={label('lbl.settlement.confirm','Confirm payout')} busy={busy} disabled={!valid||busy} onPress={()=>void send()}/>
   </>}
  </SheetShell>;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
+import { useWantissLanguage } from '../../lib/wantissLanguage';
 import { useWalletTheme } from '../../shared/appearance/walletStyles';
 
 type Country = { code: string; name: string; flag: string };
@@ -15,13 +16,11 @@ type Nationality = {
 function NationalityFlag({ countries }: { countries: Country[] }) {
   if (countries.length !== 2) return <Text allowFontScaling={false} style={lightStyles.flag}>{countries[0]?.flag}</Text>;
   return (
-    <View testID="wallet-dual-nationality-flag" style={lightStyles.splitFlag}>
-      <View testID="wallet-nationality-first-half" style={lightStyles.flagHalf}>
-        <Text allowFontScaling={false} style={[lightStyles.flag, lightStyles.flagLayer]}>{countries[0].flag}</Text>
-      </View>
-      <View testID="wallet-nationality-second-half" style={lightStyles.flagHalf}>
-        <Text allowFontScaling={false} style={[lightStyles.flag, lightStyles.flagLayer, lightStyles.rightFlagLayer]}>{countries[1].flag}</Text>
-      </View>
+    <View testID="wallet-dual-nationality-flag" style={lightStyles.flagPair}>
+      <Text testID="wallet-nationality-first-flag" allowFontScaling={false}
+        style={[lightStyles.flag, lightStyles.flagTiltLeft]}>{countries[0].flag}</Text>
+      <Text testID="wallet-nationality-second-flag" allowFontScaling={false}
+        style={[lightStyles.flag, lightStyles.flagTiltRight]}>{countries[1].flag}</Text>
     </View>
   );
 }
@@ -32,6 +31,7 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
   loadingAccount: boolean;
 }) {
   const { styles } = useWalletTheme(lightStyles);
+  const { t } = useWantissLanguage();
   const [choice, setChoice] = useState<Nationality | null>(null);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<string[]>([]);
@@ -136,7 +136,7 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
         accessibilityLabel={displayed.length ? `Nationality: ${displayed.map(country => country.name).join(' and ')}` : 'Choose nationality'}
         disabled={loadingAccount}
         onPress={show}
-        style={styles.flagButton}
+        style={[styles.flagButton, displayed.length === 2 && styles.dualFlagButton]}
       >
         {displayed.length ? <NationalityFlag countries={displayed} />
           : <Feather name="flag" size={19} color={styles.title.color} />}
@@ -209,6 +209,10 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
                   }}
                 />
                 {error && <Text accessibilityRole="alert" style={styles.muted}>{error}</Text>}
+                <View style={styles.cooldown}>
+                  <Feather accessible={false} name="clock" size={16} color={styles.muted.color} />
+                  <Text style={styles.cooldownCopy}>{t('After you save, you’ll need to wait 120 days before you can change your nationality again.')}</Text>
+                </View>
                 <Pressable accessibilityRole="button" disabled={!canSave} onPress={() => void save()}
                   style={[styles.save, !canSave && styles.disabled]}>
                   <Text style={styles.saveLabel}>{saving ? 'Saving…' : 'Save'}</Text>
@@ -224,11 +228,11 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
 
 const lightStyles = StyleSheet.create({
   flagButton: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#DCE8D2', alignItems: 'center', justifyContent: 'center' },
+  dualFlagButton: { width: 72 },
   flag: { fontSize: 23, lineHeight: 26, width: 30, height: 26, textAlign: 'center', includeFontPadding: false },
-  splitFlag: { width: 30, height: 26, flexDirection: 'row' },
-  flagHalf: { width: 15, height: 26, overflow: 'hidden' },
-  flagLayer: { position: 'absolute', top: 0, left: 0 },
-  rightFlagLayer: { left: -15 },
+  flagPair: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  flagTiltLeft: { transform: [{ rotate: '-12deg' }] },
+  flagTiltRight: { transform: [{ rotate: '12deg' }] },
   scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
   sheet: { height: '78%', backgroundColor: '#F5F8F3', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -247,6 +251,8 @@ const lightStyles = StyleSheet.create({
   countryName: { flex: 1 },
   disabled: { opacity: 0.5 },
   retry: { minHeight: 44, justifyContent: 'center' },
+  cooldown: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 8, paddingVertical: 8 },
+  cooldownCopy: { flex: 1, fontSize: 13, lineHeight: 19, color: '#5F6B5A' },
   save: { backgroundColor: '#1A2517', minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   saveLabel: { fontSize: 15, fontWeight: '500', color: '#FFFFFF' },
 });
