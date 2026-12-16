@@ -1270,6 +1270,12 @@ The independent Main appearance now drives the Home background and status bar, c
 
 Me and all six existing cards/rows now use Main's manual appearance. Dark colors are confined to dark mode; original light gradients, type sizes and weights, icons and geometry are preserved, including the savings amount at 18px/700. Historical source and dark icon guards remain. Discovery/commerce, Wallet surfaces, Flyz, Frenzies and other unthemed screens still require dedicated coverage and native verification. No backend changes or deployment.
 
+### 2026-12-16 — PHP and CAD in Region & Currency
+
+Main Settings can save Philippine Peso (PHP) and Canadian Dollar (CAD) as account currency preferences. Supabase migration `20261216081355` accepts both in the preference RPC and the profile and settings tables. Mobile web checks confirmed that both preferences survive reopening Settings in light and dark mode.
+
+Stayz uses a 0.77% uplift for HTG and DOP display. Goodies’ USD-to-HTG refresh uses a separate configured multiplier of about 1.0101% above market. Wallet reads the configured Wantiss rate from Supabase. PHP and CAD have no configured Wallet rates, and the DOP rate is expired. This update adds account preferences independently of Wallet quote availability or checkout currency support.
+
 ### 2026-12-16 — Wallet quick menu, QR and currency display
 
 Wallet Home uses the Wantiss three-dot quick menu with Wallet appearance, activity and notifications. The header and dock scan icons open the camera screen directly. Upload QR and Paste link sit below the camera, and My Wallet QR shows the member’s name, share and scan controls. Request opens the member’s receiving QR. The Wallet inbox and unread badge show financial Wallet activity, including payments made across features, transfers, top-ups, withdrawals, refunds and money requests.
