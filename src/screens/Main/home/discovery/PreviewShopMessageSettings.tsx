@@ -2,24 +2,34 @@ import React,{useEffect,useState} from 'react';
 import {BackHandler,Pressable,ScrollView,StyleSheet,Switch,Text,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Svg,{Path} from 'react-native-svg';
+import {StatusBar} from 'expo-status-bar';
+import {MainSettingsHeader} from '../../MainSettingsHeader';
+import {MAIN_DARK,useMainStyles} from '../../../../shared/appearance/mainStyles';
+import {useMainAppearance} from '../../../../shared/appearance/useAppearance';
 import {selectPreviewProducts} from './previewCatalog';
 import {getPreviewChatThread,previewBlockedSellers,previewCategoryEnabled,type ChatCategory} from './previewSellerChatModel';
 import type {PreviewShopMessagingBridge} from './previewShopNotificationPreferences';
 
 const INK='#1E1B3A',MUTED='#827D8A',ACCENT='#BF008E',LINE='#EEE9ED';
 type Page='main'|'orders'|'marketing'|'blacklist';
-function Chevron({back=false}:{back?:boolean}){
- return <Svg width={back?22:16} height={back?22:16} viewBox="0 0 24 24" fill="none" stroke={back?INK:MUTED} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round"><Path d={back?'m15 5-7 7 7 7':'m9 6 6 6-6 6'}/></Svg>;
+function Chevron(){
+ const {dark}=useMainAppearance();
+ return <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={dark?MAIN_DARK.muted:MUTED} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" accessible={false}><Path d="m9 6 6 6-6 6"/></Svg>;
 }
 function Row({title,description,onPress,testID,value}:{title:string;description?:string;onPress?:()=>void;testID?:string;value?:string}){
+ const s=useMainStyles(lightStyles);
  const body=<><View style={s.copy}><Text style={s.label}>{title}</Text>{description?<Text style={s.description}>{description}</Text>:null}</View>{value?<Text style={s.value}>{value}</Text>:null}{onPress?<Chevron/>:null}</>;
  return onPress?<Pressable accessibilityRole="button" accessibilityLabel={title} testID={testID} onPress={onPress} style={s.row}>{body}</Pressable>:<View style={s.row}>{body}</View>;
 }
 function Toggle({title,description,value,onChange,testID}:{title:string;description?:string;value:boolean;onChange:(value:boolean)=>void;testID:string}){
- return <View style={s.row}><View style={s.copy}><Text style={s.label}>{title}</Text>{description?<Text style={s.description}>{description}</Text>:null}</View><Switch accessibilityLabel={title} testID={testID} value={value} onValueChange={onChange} trackColor={{false:'#E3DEE2',true:'#DBA0C8'}} thumbColor={value?ACCENT:'#FFF'}/></View>;
+ const s=useMainStyles(lightStyles);
+ const {dark}=useMainAppearance();
+ return <View style={s.row}><View style={s.copy}><Text style={s.label}>{title}</Text>{description?<Text style={s.description}>{description}</Text>:null}</View><Switch accessibilityLabel={title} testID={testID} value={value} onValueChange={onChange} trackColor={{false:dark?MAIN_DARK.line:'#E3DEE2',true:dark?MAIN_DARK.pink:'#DBA0C8'}} thumbColor={value?(dark?MAIN_DARK.accent:ACCENT):'#FFF'}/></View>;
 }
 export function PreviewShopMessageSettings({bridge,onBack}:{bridge?:PreviewShopMessagingBridge;onBack:()=>void}){
  const insets=useSafeAreaInsets();
+ const s=useMainStyles(lightStyles);
+ const {dark}=useMainAppearance();
  const [page,setPage]=useState<Page>('main');
  const back=()=>{if(page!=='main')setPage('main');else onBack();};
  useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',()=>{back();return true;});return()=>sub.remove();},[page,onBack]);
@@ -32,7 +42,8 @@ export function PreviewShopMessageSettings({bridge,onBack}:{bridge?:PreviewShopM
  const toggleSeller=(sellerId:string,key:ChatCategory,value:boolean)=>{if(session&&getPreviewChatThread(session,sellerId)[key]!==value)bridge?.dispatch({type:'seller',sellerId,action:{type:'toggle',key}});};
  const empty=(text:string)=><View style={s.empty}><Text style={s.description}>{text}</Text></View>;
  return <View style={s.screen} testID={'shop-message-settings-'+page}>
-  <View style={[s.header,{paddingTop:insets.top}]}><Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={back} style={s.back}><Chevron back/></Pressable><Text numberOfLines={1} style={s.title}>{title}</Text><View style={s.back}/></View>
+  <StatusBar style={dark?"light":"dark"}/>
+  <MainSettingsHeader title={title} onBack={back} backLabel="Go back" />
   <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:Math.max(insets.bottom,16)+12}}>
    {!session?empty('Select a shopping market to manage shop messages.'):page==='main'?<>
     <View style={s.section}>
@@ -53,4 +64,4 @@ export function PreviewShopMessageSettings({bridge,onBack}:{bridge?:PreviewShopM
   </ScrollView>
  </View>;
 }
-const s=StyleSheet.create({screen:{flex:1,backgroundColor:'#F7F5F7'},header:{backgroundColor:'#FFF',minHeight:48,flexDirection:'row',alignItems:'center',paddingHorizontal:9},back:{width:36,height:48,alignItems:'center',justifyContent:'center'},title:{flex:1,textAlign:'center',fontFamily:'Inter_400Regular',fontWeight:'400',fontSize:17,color:INK},note:{fontSize:11,lineHeight:17,color:MUTED,paddingHorizontal:16,paddingVertical:10,fontFamily:'Inter_400Regular'},section:{marginBottom:8,backgroundColor:'#FFF',paddingHorizontal:16},row:{minHeight:49,flexDirection:'row',alignItems:'center',gap:9,paddingVertical:10,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:LINE},copy:{flex:1,minWidth:0},label:{fontSize:13,lineHeight:19,color:INK,fontFamily:'Inter_400Regular',fontWeight:'400'},description:{fontSize:11,lineHeight:17,color:MUTED,fontFamily:'Inter_400Regular',fontWeight:'400',marginTop:2},value:{fontSize:12,color:MUTED,fontFamily:'Inter_400Regular'},action:{fontSize:12,color:ACCENT,fontFamily:'Inter_400Regular'},empty:{paddingVertical:28,paddingHorizontal:14,alignItems:'center'}});
+const lightStyles=StyleSheet.create({screen:{flex:1,backgroundColor:'#F7F5F7'},note:{fontSize:11,lineHeight:17,color:MUTED,paddingHorizontal:16,paddingVertical:10},section:{marginBottom:8,backgroundColor:'#FFF',paddingHorizontal:16},row:{minHeight:49,flexDirection:'row',alignItems:'center',gap:9,paddingVertical:10,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:LINE},copy:{flex:1,minWidth:0},label:{fontSize:13,lineHeight:19,color:INK,fontWeight:'400'},description:{fontSize:11,lineHeight:17,color:MUTED,fontWeight:'400',marginTop:2},value:{fontSize:12,color:MUTED},action:{fontSize:12,color:ACCENT},empty:{paddingVertical:28,paddingHorizontal:14,alignItems:'center'}});

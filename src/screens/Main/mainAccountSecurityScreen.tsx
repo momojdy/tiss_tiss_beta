@@ -1,3 +1,4 @@
+import { MainSettingsHeader } from './MainSettingsHeader';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -34,7 +35,6 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
   const insets = useSafeAreaInsets();
   const { dark } = useMainAppearance();
   const styles = useMainStyles(lightStyles);
-  const ink = dark ? MAIN_DARK.ink : INK;
   const muted = dark ? MAIN_DARK.muted : MUTED;
   const chevron = dark ? MAIN_DARK.muted : '#B8B4BD';
   const placeholder = dark ? MAIN_DARK.muted : '#A6A1AB';
@@ -295,13 +295,7 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
   return (
     <View style={styles.page}>
       <StatusBarCompat barStyle={dark ? 'light-content' : 'dark-content'} backgroundColor={dark ? MAIN_DARK.surface : '#FFFFFF'} />
-      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <Pressable onPress={onBack} hitSlop={10} style={styles.backButton} accessibilityRole="button" accessibilityLabel={backLabel}>
-          <Ionicons name="chevron-back" size={24} color={ink} />
-        </Pressable>
-        <Text style={styles.title}>Account & Security</Text>
-        <View style={styles.headerBalance} />
-      </View>
+      <MainSettingsHeader title="Account & Security" onBack={onBack} backLabel={backLabel} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 28) }}>
         {SECTIONS.map((section, index) => (
           <React.Fragment key={section.title}>
@@ -418,12 +412,8 @@ export default function AccountSecurityScreen({ onBack, backLabel = 'Back to Set
 
 const lightStyles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#FFFFFF' },
-  header: { minHeight: 58, paddingHorizontal: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#F0EDF0', backgroundColor: '#FFFFFF' },
-  backButton: { width: 36, height: 34, alignItems: 'flex-start', justifyContent: 'center' },
-  title: { flex: 1, textAlign: 'center', color: INK, fontSize: 20, lineHeight: 27, fontWeight: '700', letterSpacing: -0.25 },
-  headerBalance: { width: 36 },
   section: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 8, backgroundColor: '#FFFFFF' },
-  sectionTitle: { color: MUTED, fontSize: 11, lineHeight: 15, fontWeight: '600', letterSpacing: 0.45, marginBottom: 4 },
+  sectionTitle: { color: MUTED, fontSize: 11, lineHeight: 15, fontWeight: '500', letterSpacing: 0.45, marginBottom: 4 },
   row: { minHeight: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rowCopy: { flex: 1, paddingRight: 12, gap: 3 },
   rowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#F2F0F2' },
@@ -436,17 +426,17 @@ const lightStyles = StyleSheet.create({
   sheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 20, paddingTop: 10 },
   sheetHandle: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: '#E5E1E7', marginBottom: 16 },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-  sheetTitle: { color: INK, fontSize: 18, lineHeight: 24, fontWeight: '700' },
+  sheetTitle: { color: INK, fontSize: 17, lineHeight: 24, fontWeight: '500' },
   helper: { color: MUTED, fontSize: 13, lineHeight: 20, marginBottom: 14 },
   input: { minHeight: 48, borderWidth: 1, borderColor: '#EAE5EB', borderRadius: 10, paddingHorizontal: 13, color: INK, fontSize: 15, marginBottom: 10, backgroundColor: '#FFFFFF' },
   primaryButton: { minHeight: 48, borderRadius: 10, backgroundColor: INK, alignItems: 'center', justifyContent: 'center', marginTop: 8, paddingHorizontal: 14 },
-  primaryButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
+  primaryButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '500' },
   disabledButton: { opacity: 0.55 },
   secondaryButton: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: PINK, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
-  secondaryButtonText: { color: INK, fontSize: 14, fontWeight: '600' },
+  secondaryButtonText: { color: INK, fontSize: 14, fontWeight: '500' },
   smallNote: { color: MUTED, fontSize: 12, lineHeight: 18, marginTop: 14 },
   accountId: { color: INK, fontSize: 14, lineHeight: 21, marginBottom: 10 },
   identityRow: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#F2F0F2' },
-  phoneRow: { flexDirection: 'row', gap: 8, alignItems: 'center' }, countryCodeButton: { minHeight: 48, paddingHorizontal: 10, borderWidth: 1, borderColor: '#EAE5EB', borderRadius: 10, justifyContent: 'center' }, countryCodeText: { fontSize: 13, color: INK, fontWeight: '600' }, phoneInput: { flex: 1 }, countryOption: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#F2F0F2' }, countryOptionName: { fontSize: 14, color: INK }, countryOptionCode: { fontSize: 13, color: MUTED }, dangerButton: { backgroundColor: '#B3261E' },
-  verificationInfo: { marginBottom: 10 }, verificationRow: { paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#F2F0F2' }, verificationLabel: { fontSize: 12, color: MUTED, marginBottom: 4 }, verificationValue: { fontSize: 14, color: INK, marginBottom: 6 }, statusPill: { alignSelf: 'flex-start', fontSize: 11, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, overflow: 'hidden' }, verified: { backgroundColor: '#E7F5EC', color: '#1B6A3A' }, unverified: { backgroundColor: '#FFF2E0', color: '#8A5200' }, disconnectButton: { paddingHorizontal: 10, paddingVertical: 8 }, disconnectText: { fontSize: 12, fontWeight: '600', color: '#B3261E' }
+  phoneRow: { flexDirection: 'row', gap: 8, alignItems: 'center' }, countryCodeButton: { minHeight: 48, paddingHorizontal: 10, borderWidth: 1, borderColor: '#EAE5EB', borderRadius: 10, justifyContent: 'center' }, countryCodeText: { fontSize: 13, color: INK, fontWeight: '500' }, phoneInput: { flex: 1 }, countryOption: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#F2F0F2' }, countryOptionName: { fontSize: 14, color: INK }, countryOptionCode: { fontSize: 13, color: MUTED }, dangerButton: { backgroundColor: '#B3261E' },
+  verificationInfo: { marginBottom: 10 }, verificationRow: { paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#F2F0F2' }, verificationLabel: { fontSize: 12, color: MUTED, marginBottom: 4 }, verificationValue: { fontSize: 14, color: INK, marginBottom: 6 }, statusPill: { alignSelf: 'flex-start', fontSize: 11, fontWeight: '500', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, overflow: 'hidden' }, verified: { backgroundColor: '#E7F5EC', color: '#1B6A3A' }, unverified: { backgroundColor: '#FFF2E0', color: '#8A5200' }, disconnectButton: { paddingHorizontal: 10, paddingVertical: 8 }, disconnectText: { fontSize: 12, fontWeight: '500', color: '#B3261E' }
 });

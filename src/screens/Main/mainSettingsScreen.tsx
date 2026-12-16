@@ -1,3 +1,4 @@
+import { MainSettingsHeader } from './MainSettingsHeader';
 import {useWantissLanguage} from '../../lib/wantissLanguage';
 import React, { useEffect, useState } from 'react';
 import { Alert, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
@@ -90,15 +91,12 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
   return (
     <View style={styles.page}>
       <StatusBarCompat barStyle={appearance.dark?"light-content":"dark-content"} backgroundColor={appearance.dark?MAIN_DARK.background:"#FFFFFF"} />
-      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <Pressable onPress={onBack} hitSlop={10} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Back">
-          <Ionicons name="chevron-back" size={24} color={ink} />
-        </Pressable>
-        <Text style={styles.title}>{t("Settings")}</Text>
-        <Pressable testID="main-settings-quick-menu" accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu" onPress={()=>setQuickMenuOpen(true)} style={styles.headerBalance}>
+      <MainSettingsHeader title={t('Settings')} onBack={onBack} backLabel={t('Back')} right={
+        <Pressable testID="main-settings-quick-menu" accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu"
+          onPress={()=>setQuickMenuOpen(true)} style={styles.quickMenuButton}>
           {QUICK_MENU_DOT_SIZES.map(size=><View key={size} pointerEvents="none" style={{width:size,height:size,borderRadius:size/2,backgroundColor:ink}}/>)}
         </Pressable>
-      </View>
+      } />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {SECTIONS.map((section, index) => (
           <React.Fragment key={section.title}>
@@ -190,13 +188,10 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
 
 const lightStyles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#FFFFFF' },
-  header: { minHeight: 58, paddingHorizontal: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#F0EDF0', backgroundColor: '#FFFFFF' },
-  backButton: { width: 36, height: 34, alignItems: 'flex-start', justifyContent: 'center' },
-  title: { flex: 1, textAlign: 'center', color: INK, fontSize: 21, lineHeight: 27, fontWeight: '700', letterSpacing: -0.25 },
-  headerBalance: { width: 36, height:34, flexDirection:'row', alignItems:'center', justifyContent:'center', gap:3 },
+  quickMenuButton: { width: 38, height:38, flexDirection:'row', alignItems:'center', justifyContent:'center', gap:3 },
   content: { paddingBottom: 28 },
   section: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 8, backgroundColor: '#FFFFFF' },
-  sectionTitle: { color: MUTED, fontSize: 11, lineHeight: 15, fontWeight: '600', letterSpacing: 0.45, marginBottom: 4 },
+  sectionTitle: { color: MUTED, fontSize: 11, lineHeight: 15, fontWeight: '500', letterSpacing: 0.45, marginBottom: 4 },
   row: { minHeight: 51, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#F2F0F2' },
   rowLabel: { color: '#262626', fontSize: 15, lineHeight: 21, fontWeight: '400' },
@@ -208,10 +203,10 @@ const lightStyles = StyleSheet.create({
   switchModal: { width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 10, paddingBottom: 8, borderRadius: 22, backgroundColor: '#FFFFFF', shadowColor: '#000000', shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 5 }, elevation: 12 },
   modalHandle: { alignSelf: 'center', width: 38, height: 4, borderRadius: 2, backgroundColor: '#E5E0E7', marginBottom: 14 },
   modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 10 },
-  modalTitle: { color: INK, fontSize: 18, lineHeight: 24, fontWeight: '700' },
+  modalTitle: { color: INK, fontSize: 17, lineHeight: 24, fontWeight: '500' },
   switchOption: { minHeight: 68, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14, paddingVertical: 12 },
   switchOptionText: { flex: 1, gap: 4 },
-  switchOptionTitle: { color: '#262626', fontSize: 15, lineHeight: 21, fontWeight: '600' },
+  switchOptionTitle: { color: '#262626', fontSize: 15, lineHeight: 21, fontWeight: '500' },
   switchOptionSubtitle: { color: MUTED, fontSize: 12, lineHeight: 17 },
   addAccountButton: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#BF008E', alignItems: 'center', justifyContent: 'center' },
   modalDivider: { height: StyleSheet.hairlineWidth, backgroundColor: '#EEEAF0' },

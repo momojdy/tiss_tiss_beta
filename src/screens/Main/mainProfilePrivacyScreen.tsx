@@ -1,6 +1,6 @@
+import { MainSettingsHeader } from './MainSettingsHeader';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View, type LayoutChangeEvent } from 'react-native';
-import { Icon } from '../../features/Goodies/components/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { supabase } from '../../lib/supabase';
@@ -228,12 +228,7 @@ export default function ProfilePrivacyScreen({ onBack, initialSection }: {
   return (
     <View style={styles.page} testID="account-privacy-screen">
       <StatusBar style={dark ? 'light' : 'dark'} />
-      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel={t('Back')} hitSlop={12} style={styles.back}>
-          <Icon name="chevL" size={20} color={colors.ink} />
-        </Pressable>
-        <Text style={styles.title}>{t('Privacy & Permissions')}</Text>
-      </View>
+      <MainSettingsHeader title={t('Privacy & Permissions')} onBack={onBack} backLabel={t('Back')} />
       <ScrollView ref={scroll} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 28 }]}>
         {loadFailed ? (
           <View>
@@ -306,20 +301,17 @@ export default function ProfilePrivacyScreen({ onBack, initialSection }: {
 
 const lightStyles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#FFF' },
-  header: { minHeight: 58, paddingHorizontal: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF' },
-  back: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', marginRight: 8 },
-  title: { fontSize: 19, fontWeight: '600', color: '#111' },
   content: { paddingHorizontal: 20 },
-  subheading: { fontSize: 14, fontWeight: '600', color: '#111111', marginTop: 12, marginBottom: 5 },
+  subheading: { fontSize: 14, fontWeight: '500', color: '#111111', marginTop: 12, marginBottom: 5 },
   separator: { height: 8, marginHorizontal: -20, marginTop: 10, backgroundColor: '#F0EDF0' },
   loading: { marginTop: 40 },
-  heading: { fontSize: 16, fontWeight: '600', color: '#1E1B3A', marginTop: 24, marginBottom: 6 },
+  heading: { fontSize: 16, fontWeight: '500', color: '#1E1B3A', marginTop: 24, marginBottom: 6 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48,
     paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#E9E7EB', gap: 14 },
   fill: { flex: 1 },
   rowTitle: { fontSize: 14, fontWeight: '500', color: '#1E1B3A' },
   detail: { fontSize: 12, color: '#8D8997', marginTop: 4 },
   save: { paddingVertical: 15, borderRadius: 12, alignItems: 'center', marginTop: 24 },
-  saveText: { color: '#FFF', fontSize: 14, fontWeight: '600' },
+  saveText: { color: '#FFF', fontSize: 14, fontWeight: '500' },
   disabled: { opacity: 0.55 },
 });

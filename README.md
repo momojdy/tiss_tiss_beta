@@ -88,6 +88,12 @@ Use the Expo QR code with Expo Go or run a platform-specific development build. 
 - Supabase stores published definitions and each member's earned progress. Unpublished definitions stay hidden, and a member can earn each achievement once. The empty catalog starts at zero. The six medallions are decorative. Badge definitions, award rules, and rewards await product approval.
 - The [Supabase migration](supabase/migrations/20261215132628_wantiss_member_achievements.sql) is live. A read-only check returned zero earned and an empty catalog, and confirmed that app users cannot publish or award achievements. Mobile web fixture checks verified the original row, empty catalog, earned and locked entries, and back navigation in both themes. Isolated Postgres checks covered the 887-slot limit, anonymous denial, member ownership, client write denial and duplicate awards. Native device verification is pending.
 
+## General Settings · Wantiss presentation
+
+- Settings and its full-screen destinations share the approved 100-unit header, with a left-aligned 17-point semibold title and a thin back chevron. This includes Account & Security, Personal Information, Addresses, Language, Region & Currency, Notifications, Privacy & Permissions, Help Center, About Wantiss, and all four Shop messages pages.
+- Setting rows use regular and medium weights. Appearance, Switch Account, Account & Security, and address sheets use compact medium-weight titles. Addresses and Shop messages follow the Main appearance preference when opened from Settings.
+- Mobile web checks verified the geometry and typography on all 14 full-screen headers and the Appearance and Account & Security sheets in light and dark mode. TypeScript, lint, and 13 focused tests passed. Native device verification is pending.
+
 ## Wantiss Member · Privacy & Permissions
 
 - The signed-in app opens one **Privacy & Permissions** screen from Settings, Social profile, Messages, Membership, QR, Moments and Gift Activity. Thin strips divide Account discovery, Profile details, Moments, Membership, Gifts and Messages. Members can manage gender and birthday visibility from the hub after saving those fields. Shared birthdays show the month and day.
