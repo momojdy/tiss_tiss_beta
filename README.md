@@ -1270,6 +1270,16 @@ The independent Main appearance now drives the Home background and status bar, c
 
 Me and all six existing cards/rows now use Main's manual appearance. Dark colors are confined to dark mode; original light gradients, type sizes and weights, icons and geometry are preserved, including the savings amount at 18px/700. Historical source and dark icon guards remain. Discovery/commerce, Wallet surfaces, Flyz, Frenzies and other unthemed screens still require dedicated coverage and native verification. No backend changes or deployment.
 
+### 2026-12-16 — Wallet quick menu, QR and currency display
+
+Wallet Home uses the Wantiss three-dot quick menu with Wallet appearance, activity and notifications. The header and dock scan icons open the camera screen directly. Upload QR and Paste link sit below the camera, and My Wallet QR shows the member’s name, share and scan controls. Request opens the member’s receiving QR. The Wallet inbox and unread badge show financial Wallet activity, including payments made across features, transfers, top-ups, withdrawals, refunds and money requests.
+
+Supabase migration `20261216075928` runs on the consumer project. The first visit after migration replaces any legacy rotating code for that wallet. Users who previously shared a Wallet QR need to share the new one once. The new receiving code stays the same across app restarts and devices. Personal profile QR refresh behavior is independent of Wallet.
+
+PHP, DOP and CAD appear in the currency picker. Conversions use the configured `wantiss_rate` from Supabase, and the note below the card explains that the converted amount is for reference and the balance stays in USD. The consumer project has no current PHP, DOP or CAD rates, so these options show Rate unavailable pending rate configuration. The full Wantiss Crédité label has room for the final accent.
+
+TypeScript and the targeted tests passed. Mobile web checks covered both themes, an uploaded QR image, pasted Wallet and Help Pay links, notification filtering, and currency display with and without fixture rates. A rolled-back Supabase check verified stable issuance, lookup and account ownership. Native camera and photo-library behavior still need a device check.
+
 ### 2026-12-11 — Wallet independent appearance
 
 Wallet uses its independent `wallet` appearance preference. Its local theme switch can override a prior all-feature broadcast. The balance card keeps its dark green artwork, and QR artwork retains white quiet zones. Wallet Home and its full-page destinations share the Wantiss header preset of 100 logical units, 18 units of horizontal padding, a 38-unit back control with a thin chevron, and a 17-point semibold title with a 23-point line height. This covers Wallet Settings, Personal info, Payment methods, Bank cards, Add New Card, Notifications and their settings, History, My Activity, Pay / add me, Wallet recipient, Transfer result, and Help Pay. Wallet keeps its independent green palette in both themes. Forms, sheets, and activity text use regular or medium weights, with semibold reserved for emphasis. Mobile web checks covered 13 Wallet screens in both themes with fixture data. Native device verification, Stripe card entry, and the post-transfer screen remain open for end-to-end testing.

@@ -11,6 +11,7 @@ import {
 import { useFonts, Manrope_600SemiBold } from '@expo-google-fonts/manrope';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { useWalletTheme } from '../../shared/appearance/walletStyles';
 import { supabase } from '../../lib/supabase';
 
 const OLIVE = '#1A2517';
@@ -18,7 +19,7 @@ const SAGE = '#ACC8A2';
 const SAGE_DARK = '#8FAF84';
 const walletColors = { face: OLIVE, tint: SAGE, chip: SAGE_DARK, pill: 'rgba(172, 200, 162, 0.18)' };
 
-const SYMBOLS: Record<string, string> = { USD: '$', HTG: 'HTG', DOP: 'RD$' };
+const SYMBOLS: Record<string, string> = { USD: '$', HTG: 'HTG ', DOP: 'RD$', PHP: '₱', CAD: 'CA$' };
 
 const ITEM_HEIGHT = 48;
 
@@ -66,12 +67,14 @@ function WalletEye({ open, tint }: { open: boolean; tint: string }) {
 function CurrencyDropdown({
   value,
   options,
+  rates,
   onChange,
   colors,
   label,
 }: {
   value: string;
   options: string[];
+  rates: Readonly<Record<string, number>>;
   onChange: (currency: string) => void;
   colors: typeof walletColors;
   label: string;
@@ -96,8 +99,8 @@ function CurrencyDropdown({
 
       setMenu({
         top,
-        left: x - 16,
-        width: width + 32,
+        left: Math.max(8, Math.min(x - 16, Dimensions.get('window').width - Math.max(width + 32, 155) - 8)),
+        width: Math.max(width + 32, 155),
         maxHeight,
       });
     });
@@ -137,6 +140,10 @@ function CurrencyDropdown({
               {options.map(currency => (
                 <Pressable
                   key={currency}
+                  accessibilityRole="button"
+                  accessibilityLabel={rates[currency] ? currency : currency + ' · Rate unavailable'}
+                  accessibilityState={{ selected: value === currency, disabled: !rates[currency] }}
+                  disabled={!rates[currency]}
                   onPress={() => {
                     onChange(currency);
                     setMenu(null);
@@ -144,6 +151,7 @@ function CurrencyDropdown({
                   style={styles.menuItem}
                 >
                   <Text style={styles.menuText}>{currency}</Text>
+                  {!rates[currency] && <Text style={styles.unavailable}>Rate unavailable</Text>}
                 </Pressable>
               ))}
             </ScrollView>
@@ -161,6 +169,7 @@ export default function WalletBalance({
   sampleBalance?: number;
 }) {
   const sample = sampleBalance !== undefined;
+  const { styles: themedStyles } = useWalletTheme(styles);
   const [selectedCurrency, setSelectedCurrency] = useState('USD');
   const [showBalance, setShowBalance] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
@@ -222,25 +231,24 @@ export default function WalletBalance({
 
       const { data: rateRows, error: rateErr } = await supabase
         .from('exchange_rates')
-        .select('to_currency, market_rate, created_at, expires_at')
+        .select('to_currency, wantiss_rate, created_at, expires_at')
         .eq('from_currency', 'USD')
         .eq('is_active', true)
         .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
         .order('created_at', { ascending: false });
-      if (rateErr) throw rateErr;
 
       const fetchedRates: Record<string, number> = { USD: 1 };
-      for (const row of rateRows ?? []) {
+      for (const row of rateErr ? [] : rateRows ?? []) {
         const currency = row.to_currency;
-        const marketRate = Number(row.market_rate);
+        const wantissRate = Number(row.wantiss_rate);
 
         if (
           typeof currency === 'string' &&
-          Number.isFinite(marketRate) &&
-          marketRate > 0 &&
+          Number.isFinite(wantissRate) &&
+          wantissRate > 0 &&
           fetchedRates[currency] === undefined
         ) {
-          fetchedRates[currency] = marketRate;
+          fetchedRates[currency] = wantissRate;
         }
       }
 
@@ -313,13 +321,13 @@ export default function WalletBalance({
 
   const currencies = useMemo(
     () =>
-      Object.keys(rates).sort((a, b) =>
+      [...new Set([...Object.keys(rates), ...(!sample ? ['CAD', 'DOP', 'PHP'] : [])])].sort((a, b) =>
         a === 'USD' ? -1 : b === 'USD' ? 1 : a.localeCompare(b),
       ),
-    [rates],
+    [rates, sample],
   );
 
-  const activeCurrency = currencies.includes(selectedCurrency) ? selectedCurrency : 'USD';
+  const activeCurrency = rates[selectedCurrency] ? selectedCurrency : 'USD';
   const displayedBalance = (sampleBalance ?? usdBalance) * (rates[activeCurrency] ?? 1);
   const formattedBalance = displayedBalance.toFixed(2);
   const symbol = SYMBOLS[activeCurrency];
@@ -342,6 +350,7 @@ export default function WalletBalance({
         : '••••••';
 
   return (
+    <>
     <View style={[styles.card, { height, backgroundColor: walletColors.face }]} testID="wallet-balance-card">
       <View style={styles.topRow}>
         <View style={styles.leftCol}>
@@ -349,7 +358,8 @@ export default function WalletBalance({
             <Text
               style={[styles.label, { color: walletColors.tint }, manropeSemiLoaded && styles.manropeSemi]}
               numberOfLines={1}
-              ellipsizeMode="clip"
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
               allowFontScaling={false}
             >
               {walletText('lbl.wallet.title','Wantiss Crédité')}
@@ -377,6 +387,7 @@ export default function WalletBalance({
                 <CurrencyDropdown
                   value={activeCurrency}
                   options={currencies}
+                  rates={rates}
                   onChange={setSelectedCurrency}
                   colors={walletColors}
                   label={walletText('lbl.wallet.currency', 'Wallet currency')}
@@ -413,10 +424,20 @@ export default function WalletBalance({
         accessibilityLabel={walletText('lbl.wallet.retry', 'Retry wallet balance')}
         onPress={() => loadWalletData()} style={StyleSheet.absoluteFill} /> : null}
     </View>
+    {activeCurrency !== 'USD' && !errorMessage && (
+      <View testID="wallet-conversion-note" style={themedStyles.conversionNote}>
+        <MaterialIcon d={INFO_OUTLINE} size={14} color={themedStyles.conversionText.color} />
+        <Text style={themedStyles.conversionText}>{walletText('lbl.wallet.conversionNote', 'Shown for reference using Wantiss’s exchange rate, which includes a margin. Your Wallet balance stays in USD.')}</Text>
+      </View>
+    )}
+    </>
   );
 }
 
 const styles = StyleSheet.create({
+  conversionNote: { marginHorizontal: 20, marginTop: 8, flexDirection: 'row', gap: 7, alignItems: 'flex-start' },
+  conversionText: { flex: 1, color: '#5F6B5A', fontSize: 12, lineHeight: 16 },
+  unavailable: { color: SAGE, fontSize: 10, marginTop: 1 },
   card: {
     marginHorizontal: 15,
     marginTop: 13,
@@ -443,14 +464,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
     fontFamily: 'Manrope_600SemiBold',
-    flexShrink: 0,
-    includeFontPadding: false,
-    paddingRight: 1,
+    flexShrink: 1,
+    paddingRight: 4,
   },
   manropeSemi: {
     fontFamily: 'Manrope_600SemiBold',
   },
   eye: {
+    flexShrink: 0,
     width: 15,
     height: 15,
     marginLeft: 9,

@@ -1432,7 +1432,7 @@ export default function WalletSettingsScreen({
 
       setWallet(walletRow ? { id: String(walletRow.id), balance: Number(walletRow.balance ?? 0) } : null);
       if (walletRow?.id) {
-        const { data: qrData, error: qrError } = await supabase.rpc('issue_wallet_receive_qr', { p_wallet_id: String(walletRow.id) });
+        const { data: qrData, error: qrError } = await supabase.rpc('get_my_wallet_receive_qr', { p_wallet_id: String(walletRow.id) });
         if (!qrError && qrData?.token) setWalletQrToken(qrData.token);
       } else setWalletQrToken(null);
 
@@ -1489,7 +1489,7 @@ export default function WalletSettingsScreen({
             <Text style={styles.profileEmail} numberOfLines={1}>{profile.email || 'Email not available'}</Text>
           </View>
           <Pressable onPress={() => setWalletQrOpen(true)} accessibilityLabel="Expand wallet receiving QR" style={styles.qrPreview}>
-            {walletQrToken ? <QRCode value={`wantiss://qr?token=${walletQrToken}`} size={48} color="#438C53" backgroundColor="#FFFFFF" /> : <MaterialIcons name="qr-code-2" size={42} color={ART} />}
+            {walletQrToken ? <QRCode value={`wantiss://qr?token=${walletQrToken}`} size={48} color="#286337" backgroundColor="#FFFFFF" /> : <MaterialIcons name="qr-code-2" size={42} color={ART} />}
           </Pressable>
         </View>
 
@@ -1553,7 +1553,7 @@ export default function WalletSettingsScreen({
             <Pressable onPress={() => setWalletQrOpen(false)} style={styles.qrClose}><MaterialIcons name="close" size={22} color={walletForeground(TEXT,dark)} /></Pressable>
             <Text style={styles.qrTitle}>Your wallet QR</Text>
             
-            <View style={styles.qrLargeFrame}>{walletQrToken ? <QRCode value={`wantiss://qr?token=${walletQrToken}`} size={220} color="#438C53" backgroundColor="#FFFFFF" /> : <Text style={styles.qrBody}>Your wallet QR is not available yet.</Text>}</View>
+            <View style={styles.qrLargeFrame}>{walletQrToken ? <QRCode value={`wantiss://qr?token=${walletQrToken}`} size={220} color="#286337" backgroundColor="#FFFFFF" /> : <Text style={styles.qrBody}>Your wallet QR is not available yet.</Text>}</View>
             <Pressable onPress={() => { setWalletQrOpen(false); onQRPress?.(walletQrToken ?? undefined); }} style={styles.qrMore}><Text style={styles.qrMoreText}>See more</Text><MaterialIcons name="arrow-forward" size={18} color="#FFFFFF" /></Pressable>
           </View>
         </View>

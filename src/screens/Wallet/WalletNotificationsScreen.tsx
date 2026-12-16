@@ -65,7 +65,7 @@ export type WalletNotificationsProps = {
   showMessage?: (message: string) => void;
 };
 
-const EXPANDABLE = new Set([
+const WALLET_NOTIFICATION_TYPES = new Set([
   'money_request',
   'money_request_accepted',
   'money_request_accepted_by_you',
@@ -75,9 +75,6 @@ const EXPANDABLE = new Set([
   'payment_failed',
   'money_received',
   'money_sent',
-  'points_earned',
-  'milestone_reached',
-  'referral_reward',
   'refund',
   'deposit',
   'withdrawal',
@@ -94,7 +91,7 @@ const isTransactionType = (t: string) =>
   t === 'deposit' ||
   t === 'withdrawal' ||
   t.startsWith('payment_');
-const isExpandable = (n: NotificationItem) => EXPANDABLE.has(n.notificationType) || isTransactionType(n.notificationType);
+const isExpandable = (n: NotificationItem) => WALLET_NOTIFICATION_TYPES.has(n.notificationType) || isTransactionType(n.notificationType);
 const hasTransactionDetails = (n: NotificationItem) => isTransactionType(n.notificationType);
 
 function parseRow(row: any): NotificationItem {
@@ -237,7 +234,8 @@ export default function WalletNotificationsScreen({
     try {
       const { data, error: err } = await supabase.rpc('get_my_wallet_notifications');
       if (err) throw err;
-      const next = (Array.isArray(data) ? data : []).map(parseRow);
+      const next = (Array.isArray(data) ? data : []).map(parseRow)
+        .filter(item => WALLET_NOTIFICATION_TYPES.has(item.notificationType));
       if (!mounted.current) return;
       setItems(next);
       setLoading(false);

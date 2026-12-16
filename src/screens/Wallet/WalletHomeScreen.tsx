@@ -1,7 +1,12 @@
+import { featureOrigin, type Feature } from '../../shared/featurePalette/contract';
+import { supabase } from '../../lib/supabase';
+import { useFeatureAppearance } from '../../shared/appearance/useAppearance';
+import type { QuickMenuAction, QuickMenuInbox } from '../../shared/quickMenu/menuContract';
+import { PreviewChatQuickMenu } from '../Main/home/discovery/PreviewChatQuickMenu';
 import {StatusBar} from 'expo-status-bar';
 import {useWalletTheme,walletForeground} from '../../shared/appearance/walletStyles';
-import React from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import WalletHeader from '../../components/wallet/WalletHeader';
 import WalletBalance from '../../components/wallet/WalletBalance';
 import WalletPoints from '../../components/wallet/WalletPoints';
@@ -59,7 +64,9 @@ type Props = {
   onMePress?: () => void;
   onNotificationsPress?: () => void;
   onRecentActivityPress?: () => void;
-  onHelpPress?: () => void;
+  onQuickMenuAction?: (action: Exclude<QuickMenuAction, 'dark'>) => void;
+  inbox?: QuickMenuInbox;
+  onScanPress?: () => void;
   onQRPress?: () => void;
 };
 
@@ -68,19 +75,40 @@ export default function WalletHomeScreen({
   onHomePress,
   onMePress,
   onNotificationsPress,
-  onHelpPress,
+  onQuickMenuAction,
+  inbox,
+  onScanPress,
   onQRPress,
   onRecentActivityPress,
 }: Props) {
   const {styles,dark}=useStyles();
+  const { toggle } = useFeatureAppearance('wallet');
+  const [quickMenuOpen, setQuickMenuOpen] = useState(false);
+  const [unread, setUnread] = useState<{ count: number; origin?: Feature }>({ count: 0 });
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const { data, error } = await supabase.rpc('get_my_wallet_notification_badge');
+      if (!error && active && typeof data?.count === 'number') {
+        setUnread({ count: data.count, origin: data.origin ? featureOrigin(data.origin) : undefined });
+      }
+    })();
+    return () => { active = false; };
+  }, []);
+  const walletInbox = inbox && {
+    ...inbox,
+    notifications: unread.count,
+    notificationOrigins: unread.origin ? [unread.origin] : [],
+  };
   return (
     <View style={styles.page}>
       <StatusBar style={dark?'light':'dark'}/>
       <WalletHeader
+        unread={unread}
         onBack={onBack ?? (() => {})}
         onNotificationsPress={onNotificationsPress}
-        onHelpPress={onHelpPress}
-        onScanPress={onQRPress}
+        onQuickMenuPress={onQuickMenuAction ? () => setQuickMenuOpen(true) : undefined}
+        onScanPress={onScanPress}
       />
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -112,7 +140,15 @@ export default function WalletHomeScreen({
           <InviteFriendRow />
         </View>
       </ScrollView>
-      <WalletBottomNav onHomePress={onHomePress} onMePress={onMePress} onQRPress={onQRPress} />
+      <WalletBottomNav onHomePress={onHomePress} onMePress={onMePress} onQRPress={onScanPress} />
+      <Modal visible={quickMenuOpen} transparent statusBarTranslucent onRequestClose={() => setQuickMenuOpen(false)}>
+        <PreviewChatQuickMenu page="menu" feature="wallet" dark={dark} inbox={walletInbox} reducedMotion={false}
+          onAppearanceToggle={toggle}
+          testID="wallet-quick-menu-sheet" onClose={() => setQuickMenuOpen(false)} onAction={action => {
+            setQuickMenuOpen(false);
+            if (action !== 'dark') onQuickMenuAction?.(action);
+          }} />
+      </Modal>
     </View>
   );
 }

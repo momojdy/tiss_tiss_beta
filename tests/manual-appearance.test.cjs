@@ -83,7 +83,7 @@ test('Main quick menu toggles persisted Main only, including queued taps and res
 test('Main menu handles appearance directly, instead of handing it to sample or chat routes',()=>{
  const menu=fs.readFileSync(path.join(root,'src/screens/Main/home/discovery/PreviewChatQuickMenu.tsx'),'utf8'),app=fs.readFileSync(path.join(root,'App.tsx'),'utf8');
  assert.ok(menu.includes("if(key!=='dark'){onAction(key);return;}"));
- assert.ok(menu.includes('await toggleMainAppearance();if(ok)onClose()'));
+ assert.match(menu, /await \(onAppearanceToggle \? onAppearanceToggle\(\) : toggleMainAppearance\(\)\);if\(ok\)onClose\(\)/);
  assert.ok(menu.includes("key==='dark'&&dark?'Light Mode':label"));
  assert.doesNotMatch(app,/Dark mode is not connected to main messaging yet/);
 });

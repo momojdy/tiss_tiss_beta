@@ -1,4 +1,5 @@
 import React, {useEffect,useRef,useState} from 'react';
+import {WALLET_DARK} from '../../../../shared/appearance/walletStyles';
 import {toggleMainAppearance,useMainAppearance} from '../../../../shared/appearance/useAppearance';
 import {Alert,Animated,Image,Pressable,ScrollView,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -15,23 +16,25 @@ const logo='https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/hea
 
 /** Mount in the active modal so notifications stay above the conversation.
  * Never read live inbox, Wallet, account or payment data from this design. */
-export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onAction,onSeller,onBack,onClose,inbox,feature='marketplace',testID='preview-chat-quick-menu-sheet',dark:darkOverride}:{dark?:boolean;
+export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onAction,onSeller,onBack,onClose,onAppearanceToggle,inbox,feature='marketplace',testID='preview-chat-quick-menu-sheet',dark:darkOverride}:{dark?:boolean;
   page:ChatQuickMenuPage;feature?:string|null;session?:PreviewChatSession;sellerId?:string;reducedMotion:boolean;inbox?:QuickMenuInbox;testID?:string;
-  onAction:(action:QuickMenuAction)=>void;onSeller?:(id:string)=>void;onBack?:()=>void;onClose:()=>void;
+  onAction:(action:QuickMenuAction)=>void;onSeller?:(id:string)=>void;onBack?:()=>void;onClose:()=>void;onAppearanceToggle?:()=>Promise<boolean>;
 }){
   const mainAppearance=useMainAppearance();
-  const dark=mainAppearance.ready?mainAppearance.dark:darkOverride??mainAppearance.dark;
+  const wallet = feature === 'wallet';
+  const dark=onAppearanceToggle ? darkOverride ?? false : mainAppearance.ready ? mainAppearance.dark : darkOverride ?? mainAppearance.dark;
   const changingAppearance=useRef(false);
   const activateAction=async(key:QuickMenuAction)=>{
     if(key!=='dark'){onAction(key);return;}
     if(changingAppearance.current)return;
     changingAppearance.current=true;
-    try{const ok=await toggleMainAppearance();if(ok)onClose();else Alert.alert('Appearance','Could not change appearance. Please try again.');}
+    try{const ok=await (onAppearanceToggle ? onAppearanceToggle() : toggleMainAppearance());if(ok)onClose();else Alert.alert('Appearance','Could not change appearance. Please try again.');}
     finally{changingAppearance.current=false;}
   };
   const palette=useFeaturePalette(feature);
-  const menuInk=dark?'#F5EFF6':palette.menuText;
-  const menuIcon=dark?'#F5EFF6':palette.menuIcon??colors.accent;
+  const walletInk=dark ? WALLET_DARK.ink : '#1A2517';
+  const menuInk=wallet ? walletInk : dark ? '#F5EFF6' : palette.menuText;
+  const menuIcon=wallet ? walletInk : dark ? '#F5EFF6' : palette.menuIcon??colors.accent;
   const insets=useSafeAreaInsets(),{height}=useWindowDimensions();
   const [logoFailed,setLogoFailed]=useState(false);
   const position=useRef(new Animated.Value(reducedMotion?0:1)).current;
@@ -55,7 +58,7 @@ export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onActi
   const list=page==='messages'?ids:page==='notifications'?unreadIds:[];
   return <View style={s.layer} accessibilityViewIsModal testID={testID}>
     <Pressable accessibilityRole="button" accessibilityLabel="Dismiss Wantiss quick menu" onPress={onClose} style={StyleSheet.absoluteFill}/>
-    <Animated.View style={[s.sheet,{backgroundColor:dark?'#221C27':menuBackground(palette,s.sheet.backgroundColor as string),paddingBottom:Math.max(28,insets.bottom+12),maxHeight:height*.88,transform:[{translateY:position.interpolate({inputRange:[0,1],outputRange:[0,Math.min(height,370)]})}]}]}>
+    <Animated.View style={[s.sheet,{backgroundColor:dark?(wallet?WALLET_DARK.surface:'#221C27'):menuBackground(palette,wallet?'#F5F8F3':s.sheet.backgroundColor as string),paddingBottom:Math.max(28,insets.bottom+12),maxHeight:height*.88,transform:[{translateY:position.interpolate({inputRange:[0,1],outputRange:[0,Math.min(height,370)]})}]}]}>
       <View style={[s.handle,palette.accent?{backgroundColor:palette.accent}:null]}/>
       <ScrollView style={{marginTop:-8}} contentContainerStyle={{paddingTop:8}} bounces={false} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {page==='menu'?<>
@@ -81,7 +84,7 @@ export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onActi
           </>:<Text style={[s.hint,dark&&{color:'#B7ABB9'}]}>{page==='dark'?'Use the appearance shortcut to switch Main Wantiss between light and dark mode.':'This destination is represented for design only. No live account operation is connected.'}</Text>}
           <Pressable accessibilityRole="button" accessibilityLabel="Back to quick menu" onPress={onBack} style={s.back}><Text style={[s.cancelText,menuInk?{color:menuInk}:null]}>Back to shortcuts</Text></Pressable>
         </View>}
-        <Pressable accessibilityRole="button" accessibilityLabel="Cancel" onPress={onClose} style={[s.cancel,dark&&{backgroundColor:'#302838',borderColor:'#3C3341'}]}><Text style={[s.cancelText,menuInk?{color:menuInk}:null]}>Cancel</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Cancel" onPress={onClose} style={[s.cancel,dark&&{backgroundColor:wallet?WALLET_DARK.tint:'#302838',borderColor:wallet?WALLET_DARK.line:'#3C3341'}]}><Text style={[s.cancelText,menuInk?{color:menuInk}:null]}>Cancel</Text></Pressable>
       </ScrollView>
     </Animated.View>
   </View>;

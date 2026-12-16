@@ -331,7 +331,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   }, [buyerScreen,goodiesReturnScreen]);
   const [chatHelp,setChatHelp]=useState<'help'|'feedback'|null>(null);
   const [settingsFeedback,setSettingsFeedback]=useState(false);
-  const [settingsDetailReturn,setSettingsDetailReturn]=useState<'settings'|'qrIdentity'>('settings');
+  const [settingsDetailReturn,setSettingsDetailReturn]=useState<'settings'|'qrIdentity'|'wallet'>('settings');
   const [chatPayReturn,setChatPayReturn]=useState(false);
   const inbox = useUnreadSummary();
   const unreadNotificationsCount = inbox.notifications;
@@ -576,12 +576,17 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'frenzies') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesHomeScreen onBack={() => setBuyerScreen('home')} onPlayGame={(gameId) => { if (gameId === 'rps') setBuyerScreen('frenziesRpsLobby'); }} onOpenRankings={() => setBuyerScreen('frenziesRankings')} onOpenStreakShield={() => setBuyerScreen('frenziesStreakShield')} /></FrenziesChallengeLayer>;
       if (buyerScreen === 'vendorShop') return <VendorShopScreen shopName={publicShop.shopName} vendorId={publicShop.vendorId} onBack={() => setBuyerScreen('home')} />;
       if (buyerScreen === 'publicBuyerProfile') return <PublicBuyerProfileScreen profile={publicBuyerProfile ?? {}} onBack={() => setBuyerScreen('home')} onPrivacyPress={() => { setPrivacyReturnScreen('publicBuyerProfile'); setBuyerScreen('profilePrivacy'); }} />;
-      const openSettingsOrQrQuickMenu=(action:Exclude<QuickMenuAction,'dark'>,origin:'settings'|'qrIdentity')=>{
+      const openSettingsOrQrQuickMenu=(action:Exclude<QuickMenuAction,'dark'>,origin:'settings'|'qrIdentity'|'wallet')=>{
         if(origin==='qrIdentity'){
           setQrKind('buyer_identity');
           setQrLaunchToken(null);
           setQrAutoScan(false);
           setWalletQrDisplayToken(null);
+        }
+        if(origin==='wallet'){
+          if(action==='wallet')return;
+          if(action==='notifications'){setBuyerScreen('walletNotifications');return;}
+          if(action==='activity'){setBuyerScreen('walletRecentActivity');return;}
         }
         if(action==='home')setBuyerScreen('home');
         else if(action==='messages'||action==='notifications'){
@@ -623,7 +628,22 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'walletSettings') return <WalletSettingsScreen onBack={() => setBuyerScreen('wallet')} onHomePress={() => setBuyerScreen('home')} onNotificationsPress={() => setBuyerScreen('walletNotifications')} onNotificationsSettingsPress={() => setBuyerScreen('walletNotificationSettings')} onPersonalInfoPress={() => setBuyerScreen('walletPersonalInfo')} onPaymentMethodsPress={() => setBuyerScreen('walletPaymentMethods')} onHistoryPress={() => setBuyerScreen('walletHistory')} onQRPress={(token) => { setWalletQrReturnScreen('walletSettings'); setWalletQrDisplayToken(token ?? null); setQrLaunchToken(null); setQrAutoScan(false); setQrKind('wallet_receive'); setBuyerScreen('qrIdentity'); }} />
       if (buyerScreen === 'walletNotificationSettings') return <WalletNotificationSettingsScreen onBack={() => setBuyerScreen('walletSettings')} />;
       if (buyerScreen === 'walletNotifications') return <WalletNotificationsScreen onBack={() => setBuyerScreen('wallet')} onAcceptRequest={async (requestId: string) => { const { error } = await supabase.rpc('accept_money_request', { p_request_id: requestId }); if (error) Alert.alert('Could not accept request', error.message); else Alert.alert('Money request accepted', 'The request was paid from your wallet.'); }} />;
-      if (buyerScreen === 'wallet') return <WalletHomeScreen onRecentActivityPress={() => setBuyerScreen('walletRecentActivity')} onBack={() => { setBuyerScreen(quickMenuReturnScreen); setQuickMenuReturnScreen('me'); }} onHomePress={() => setBuyerScreen('home')} onMePress={() => setBuyerScreen('walletSettings')} onNotificationsPress={() => setBuyerScreen('walletNotifications')} onQRPress={() => { setWalletQrReturnScreen('wallet'); setQrLaunchToken(null); setWalletQrDisplayToken(null); setQrAutoScan(true); setQrKind('wallet_receive'); setBuyerScreen('qrIdentity'); }} />;
+      if (buyerScreen === 'wallet') {
+        const openWalletQr = (scan: boolean) => {
+          setWalletQrReturnScreen('wallet');
+          setQrLaunchToken(null);
+          setWalletQrDisplayToken(null);
+          setQrAutoScan(scan);
+          setQrKind('wallet_receive');
+          setBuyerScreen('qrIdentity');
+        };
+        return <WalletHomeScreen onRecentActivityPress={() => setBuyerScreen('walletRecentActivity')}
+          onBack={() => { setBuyerScreen(quickMenuReturnScreen); setQuickMenuReturnScreen('me'); }}
+          onHomePress={() => setBuyerScreen('home')} onMePress={() => setBuyerScreen('walletSettings')}
+          onNotificationsPress={() => setBuyerScreen('walletNotifications')} inbox={inbox}
+          onQuickMenuAction={action => openSettingsOrQrQuickMenu(action, 'wallet')}
+          onQRPress={() => openWalletQr(false)} onScanPress={() => openWalletQr(true)} />;
+      }
       if (buyerScreen === 'settings') return <SettingsScreen
         inbox={inbox}
         onQuickMenuAction={action=>openSettingsOrQrQuickMenu(action,'settings')}
