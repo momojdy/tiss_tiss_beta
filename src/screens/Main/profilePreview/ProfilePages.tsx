@@ -308,7 +308,7 @@ export function SocialPage({c,dark,reduce=false,identity,privacy,posts,tab,setTa
  return <View style={{flex:1,backgroundColor:c.surface}}>
  <ScrollView ref={socialScroll} showsVerticalScrollIndicator={false} stickyHeaderIndices={[1]}
   scrollEventThrottle={16} onScroll={({nativeEvent})=>setShowTop(nativeEvent.contentOffset.y>560)} contentContainerStyle={{paddingBottom:insets.bottom+76}}>
- <View><View style={{paddingTop:insets.top+43}}>{privacy.highlights&&!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} highlights={highlights} owner={owner} active={active??true} go={go} t={t} animate={!reduce&&(active??true)}/>:<View style={{height:65}}/>}</View>
+ <View><LinearGradient colors={dark?[MAIN_DARK.raised,MAIN_DARK.pink,c.surface]:['#D3C8D5','#EAE4EA','#FFFFFF']} style={{paddingTop:insets.top+43}}>{privacy.highlights&&!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} highlights={highlights} owner={owner} active={active??true} go={go} t={t} animate={!reduce&&(active??true)}/>:<View style={{height:65}}/>}</LinearGradient>
  <View style={{paddingHorizontal:14,paddingTop:12,paddingBottom:13,flexDirection:'row',gap:10,alignItems:'center'}}>
  {demo?<Image source={demo.avatar} style={{width:49,height:49,borderRadius:25}}/>:<Avatar c={c} size={49} uri={account?.avatarUrl}/>}
  <View style={{flex:1}}>

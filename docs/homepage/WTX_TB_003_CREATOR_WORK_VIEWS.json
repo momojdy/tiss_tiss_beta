@@ -124,7 +124,7 @@
   },
   "src/screens/Main/profilePreview/ProfilePages.tsx": {
     "before": "631e5b7e07b5e12b80a7cd0b48c0f7437d3c3987",
-    "after": "fd17e9fb87d2e8410712f1aa6934612cc30be70c",
+    "after": "4fc02ef8143c0487971245bc049b38858ab967b9",
     "reverseEdits": [
       [
         18142,
@@ -155,11 +155,6 @@
         24594,
         77,
         " tile:{position:'absolute',left:0,top:12,borderRadius:12,borderWidth:StyleSheet.hairlineWidth,overflow:'hidden'},\n"
-      ],
-      [
-        27753,
-        276,
-        " <View><LinearGradient colors={dark?[MAIN_DARK.raised,MAIN_DARK.pink,c.surface]:['#D3C8D5','#EAE4EA','#FFFFFF']} style={{paddingTop:insets.top+43}}>{privacy.highlights&&!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} highlights={highlights} owner={owner} active={active??true} go={go} t={t} animate={!reduce&&(active??true)}/>:<View style={{height:65}}/>}</LinearGradient>\n"
       ]
     ]
   },
