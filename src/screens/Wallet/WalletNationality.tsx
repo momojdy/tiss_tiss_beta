@@ -1,0 +1,252 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { supabase } from '../../lib/supabase';
+import { useWalletTheme } from '../../shared/appearance/walletStyles';
+
+type Country = { code: string; name: string; flag: string };
+type Nationality = {
+  primary_code: string | null;
+  secondary_code: string | null;
+  change_available_at: string | null;
+  can_change: boolean;
+};
+
+function NationalityFlag({ countries }: { countries: Country[] }) {
+  if (countries.length !== 2) return <Text allowFontScaling={false} style={lightStyles.flag}>{countries[0]?.flag}</Text>;
+  return (
+    <View testID="wallet-dual-nationality-flag" style={lightStyles.splitFlag}>
+      <View testID="wallet-nationality-first-half" style={lightStyles.flagHalf}>
+        <Text allowFontScaling={false} style={[lightStyles.flag, lightStyles.flagLayer]}>{countries[0].flag}</Text>
+      </View>
+      <View testID="wallet-nationality-second-half" style={lightStyles.flagHalf}>
+        <Text allowFontScaling={false} style={[lightStyles.flag, lightStyles.flagLayer, lightStyles.rightFlagLayer]}>{countries[1].flag}</Text>
+      </View>
+    </View>
+  );
+}
+
+export function WalletNationality({ countries, legacyCode, loadingAccount }: {
+  countries: readonly Country[];
+  legacyCode: string | null;
+  loadingAccount: boolean;
+}) {
+  const { styles } = useWalletTheme(lightStyles);
+  const [choice, setChoice] = useState<Nationality | null>(null);
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<string[]>([]);
+  const [dual, setDual] = useState(false);
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [error, setError] = useState('');
+  const readId = useRef(0);
+  const savingRef = useRef(false);
+
+  const legacyCountry = countries.find(country => country.code === legacyCode);
+  const getCountries = (codes: (string | null | undefined)[]) =>
+    codes.flatMap(code => countries.filter(country => country.code === code));
+  const displayed = choice?.primary_code
+    ? getCountries([choice.primary_code, choice.secondary_code])
+    : legacyCountry ? [legacyCountry] : [];
+
+  const refresh = useCallback(async (loadDraft = false) => {
+    const id = ++readId.current;
+    setLoading(true);
+    setLoadFailed(false);
+    setError('');
+    try {
+      const { data, error: problem } = await supabase.rpc('get_my_wallet_nationality');
+      if (id !== readId.current) return;
+      if (problem || !data) throw problem;
+      const next: Nationality = data;
+      setChoice(next);
+      if (loadDraft) {
+        setDraft(next.primary_code
+          ? [next.primary_code, ...(next.secondary_code ? [next.secondary_code] : [])]
+          : legacyCountry ? [legacyCountry.code] : []);
+        setDual(Boolean(next.secondary_code));
+      }
+    } catch {
+      if (id === readId.current) setLoadFailed(true);
+    } finally {
+      if (id === readId.current) setLoading(false);
+    }
+  }, [legacyCountry]);
+
+  useEffect(() => {
+    if (!loadingAccount) void refresh();
+    return () => { readId.current += 1; };
+  }, [loadingAccount, refresh]);
+
+  const close = () => {
+    if (!savingRef.current) setOpen(false);
+  };
+
+  const show = () => {
+    setSearch('');
+    setOpen(true);
+    void refresh(true);
+  };
+
+  const save = async () => {
+    if (savingRef.current || !choice?.can_change || draft.length !== (dual ? 2 : 1)) return;
+    savingRef.current = true;
+    setSaving(true);
+    setError('');
+    try {
+      const { data, error: problem } = await supabase.rpc('set_my_wallet_nationality', {
+        p_primary_code: draft[0],
+        p_secondary_code: draft[1] ?? null,
+      });
+      if (problem || !data) throw problem;
+      setChoice(data);
+      if (data.saved) setOpen(false);
+    } catch {
+      setError('Could not save your nationality. Try again.');
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+  };
+
+  const setDualNationality = (value: boolean) => {
+    setDual(value);
+    if (!value) setDraft(current => current.slice(0, 1));
+  };
+  const select = (code: string) => {
+    setDraft(current => {
+      if (!dual) return [code];
+      return current.includes(code) ? current.filter(item => item !== code) : [...current, code].slice(0, 2);
+    });
+  };
+
+  const term = search.trim().toLowerCase();
+  const visibleCountries = countries.filter(country => country.name.toLowerCase().includes(term));
+  const lockedUntil = !loadFailed && choice && !choice.can_change && choice.change_available_at
+    ? new Date(choice.change_available_at).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' })
+    : null;
+  const canSave = draft.length === (dual ? 2 : 1) && !saving;
+
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={displayed.length ? `Nationality: ${displayed.map(country => country.name).join(' and ')}` : 'Choose nationality'}
+        disabled={loadingAccount}
+        onPress={show}
+        style={styles.flagButton}
+      >
+        {displayed.length ? <NationalityFlag countries={displayed} />
+          : <Feather name="flag" size={19} color={styles.title.color} />}
+      </Pressable>
+
+      <Modal transparent animationType="slide" visible={open} onRequestClose={close}>
+        <View style={styles.scrim}>
+          <View accessibilityViewIsModal style={styles.sheet}>
+            <View style={styles.header}>
+              <Text accessibilityRole="header" style={styles.title}>What’s your nationality?</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel="Close nationality picker" disabled={saving} onPress={close} style={styles.close}>
+                <Feather name="x" size={20} color={styles.title.color} />
+              </Pressable>
+            </View>
+            {loading ? <ActivityIndicator color={styles.title.color} /> : lockedUntil ? (
+              <View style={styles.locked}>
+                <NationalityFlag countries={displayed} />
+                <Text style={styles.title}>{displayed.map(country => country.name).join(' and ')}</Text>
+                <Text style={styles.muted}>You can change your nationality on {lockedUntil}.</Text>
+              </View>
+            ) : loadFailed || !choice || !choice.can_change ? (
+              <View style={styles.locked}>
+                <Text accessibilityRole="alert" style={styles.muted}>Could not load your nationality.</Text>
+                <Pressable accessibilityRole="button" onPress={() => void refresh(true)} style={styles.retry}>
+                  <Text style={styles.title}>Retry</Text>
+                </Pressable>
+              </View>
+            ) : (
+              <>
+                <View style={styles.dualRow}>
+                  <Text style={styles.label}>Dual nationality</Text>
+                  <Switch accessibilityLabel="Dual nationality" disabled={saving} value={dual} onValueChange={setDualNationality}
+                    trackColor={{ false: '#C9D4C2', true: '#8FAF84' }} />
+                </View>
+                {dual && draft.length > 0 ? (
+                  <View style={styles.selected}>
+                    {getCountries(draft).map(country => (
+                      <Pressable key={country.code} accessibilityRole="button" accessibilityLabel={`Remove ${country.name}`}
+                        disabled={saving} onPress={() => select(country.code)} style={styles.chip}>
+                        <Text style={styles.label}>{country.flag} {country.name}</Text>
+                        <Feather name="x" size={14} color={styles.title.color} />
+                      </Pressable>
+                    ))}
+                  </View>
+                ) : null}
+                <View style={styles.search}>
+                  <Feather name="search" size={19} color={styles.muted.color} />
+                  <TextInput value={search} onChangeText={setSearch} placeholder="Search country"
+                    placeholderTextColor={styles.muted.color} autoCapitalize="none" autoCorrect={false} style={styles.input} />
+                  {search ? (
+                    <Pressable accessibilityRole="button" accessibilityLabel="Clear country search" onPress={() => setSearch('')} hitSlop={8}>
+                      <Feather name="x" size={18} color={styles.muted.color} />
+                    </Pressable>
+                  ) : null}
+                </View>
+                <FlatList data={visibleCountries} keyExtractor={country => country.code} keyboardShouldPersistTaps="handled"
+                  ListEmptyComponent={<Text style={styles.muted}>No countries match your search.</Text>}
+                  renderItem={({ item }) => {
+                    const selected = draft.includes(item.code);
+                    const disabled = saving || (dual && draft.length === 2 && !selected);
+                    return (
+                      <Pressable accessibilityRole={dual ? 'checkbox' : 'radio'} accessibilityLabel={item.name}
+                        accessibilityState={{ checked: selected, disabled }} disabled={disabled}
+                        onPress={() => select(item.code)} style={[styles.option, disabled && styles.disabled]}>
+                        <Text style={styles.countryFlag}>{item.flag}</Text>
+                        <Text style={[styles.label, styles.countryName]}>{item.name}</Text>
+                        {selected && <Feather name="check" size={19} color={styles.title.color} />}
+                      </Pressable>
+                    );
+                  }}
+                />
+                {error && <Text accessibilityRole="alert" style={styles.muted}>{error}</Text>}
+                <Pressable accessibilityRole="button" disabled={!canSave} onPress={() => void save()}
+                  style={[styles.save, !canSave && styles.disabled]}>
+                  <Text style={styles.saveLabel}>{saving ? 'Saving…' : 'Save'}</Text>
+                </Pressable>
+              </>
+            )}
+          </View>
+        </View>
+      </Modal>
+    </>
+  );
+}
+
+const lightStyles = StyleSheet.create({
+  flagButton: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#DCE8D2', alignItems: 'center', justifyContent: 'center' },
+  flag: { fontSize: 23, lineHeight: 26, width: 30, height: 26, textAlign: 'center', includeFontPadding: false },
+  splitFlag: { width: 30, height: 26, flexDirection: 'row' },
+  flagHalf: { width: 15, height: 26, overflow: 'hidden' },
+  flagLayer: { position: 'absolute', top: 0, left: 0 },
+  rightFlagLayer: { left: -15 },
+  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
+  sheet: { height: '78%', backgroundColor: '#F5F8F3', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  title: { fontSize: 17, fontWeight: '500', color: '#1A2517' },
+  close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  muted: { fontSize: 13, lineHeight: 19, color: '#5F6B5A' },
+  locked: { alignItems: 'center', gap: 12, paddingVertical: 24, paddingHorizontal: 10 },
+  dualRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: 8 },
+  label: { fontSize: 15, color: '#1A2517' },
+  selected: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 9 },
+  chip: { flexDirection: 'row', gap: 6, alignItems: 'center', paddingHorizontal: 10, minHeight: 37, borderRadius: 10, backgroundColor: '#DCE8D2' },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12, marginBottom: 7, backgroundColor: '#DCE8D2', borderRadius: 10 },
+  input: { flex: 1, color: '#1A2517', minHeight: 44, fontSize: 15 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 47 },
+  countryFlag: { fontSize: 23, width: 35 },
+  countryName: { flex: 1 },
+  disabled: { opacity: 0.5 },
+  retry: { minHeight: 44, justifyContent: 'center' },
+  save: { backgroundColor: '#1A2517', minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
+  saveLabel: { fontSize: 15, fontWeight: '500', color: '#FFFFFF' },
+});

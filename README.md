@@ -1302,6 +1302,14 @@ The independent Main appearance now drives the Home background and status bar, c
 
 Me and all six existing cards/rows now use Main's manual appearance. Dark colors are confined to dark mode; original light gradients, type sizes and weights, icons and geometry are preserved, including the savings amount at 18px/700. Historical source and dark icon guards remain. Discovery/commerce, Wallet surfaces, Flyz, Frenzies and other unthemed screens still require dedicated coverage and native verification. No backend changes or deployment.
 
+### 2026-12-16 — Wallet nationality and icon refinements
+
+The Wallet account header opens “What’s your nationality?” Members can save one country or enable Dual nationality and save two. With two countries, the header combines the left half of the first flag with the right half of the second. Supabase migration `20261216091412` enforces a 120-day cooldown starting at confirmation or a later change. Repeating the same save keeps the original unlock date. The old Wallet flag can prefill the first selection, and the first confirmation starts its cooldown.
+
+The Wantiss Crédité cardholder name uses 14-point type and 11 units of top spacing. Top up, Withdraw, and Utility keep their existing silhouettes with thinner outlines. Insights uses the chart-and-magnifier shape with the same thin stroke.
+
+Verified the picker, split flags, lock message, and simulated unlock on mobile web in both themes. A rolled-back Supabase check and local database tests covered the cooldown and owner access. Native flag rendering has yet to be checked.
+
 ### 2026-12-16 — Wallet account, cardholder name and alerts
 
 Wallet subpages share the green stripe below the 100-unit header. Wallet Home keeps its thin divider. The original Top up, Withdraw, Utility, QR and notification artwork is back. The bottom dock uses thinner versions of its original silhouettes and labels the account area **Account**. The header QR still opens the receiving code, the middle dock QR opens the scanner, and Send and Request retain their current icons.

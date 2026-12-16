@@ -354,7 +354,7 @@ export default function WalletBalance({
 
   return (
     <>
-    <View style={[styles.card, { minHeight: height + 24, backgroundColor: walletColors.face }]} testID="wallet-balance-card">
+    <View style={[styles.card, { minHeight: height + 30, backgroundColor: walletColors.face }]} testID="wallet-balance-card">
       <View style={styles.topRow}>
         <View style={styles.leftCol}>
           <View style={styles.centerRow}>
@@ -583,7 +583,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     fontFamily: 'Manrope_500Medium',
   },
-  cardholder: { marginTop: 8, color: SAGE, fontSize: 12, lineHeight: 17, letterSpacing: 0.6, fontFamily: 'Manrope_500Medium' },
+  cardholder: { marginTop: 11, color: SAGE, fontSize: 14, lineHeight: 19, letterSpacing: 0.6, fontFamily: 'Manrope_500Medium' },
   error: {
     flex: 1,
     marginLeft: 5,

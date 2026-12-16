@@ -1,14 +1,13 @@
+import { WalletNationality } from './WalletNationality';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import {useWalletTheme,walletForeground} from '../../shared/appearance/walletStyles';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Alert,
   Image,
   Modal,
   Pressable,
   ScrollView,
   StatusBar,
-  TextInput,
   StyleSheet,
   Text,
   View,
@@ -1266,6 +1265,9 @@ export const COUNTRIES = [
   },
 ];
 
+const NATIONALITIES = [...COUNTRIES, { code: 'CU', name: 'Cuba', flag: '🇨🇺' }]
+  .sort((a, b) => a.name.localeCompare(b.name));
+
 type Props = {
   onBack?: () => void;
   onPersonalInfoPress?: () => void;
@@ -1327,10 +1329,7 @@ export default function WalletSettingsScreen({
   const [profile, setProfile] = useState<Profile>({ full_name: null, email: null, avatar_url: null });
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [walletLoading, setWalletLoading] = useState(true);
-  const [countryCode, setCountryCode] = useState<string | null>(null);
-  const [countryPickerOpen, setCountryPickerOpen] = useState(false);
-  const [flagSaving, setFlagSaving] = useState(false);
-  const [countrySearch, setCountrySearch] = useState('');
+  const [legacyCountryCode, setLegacyCountryCode] = useState<string | null>(null);
   const [walletQrToken, setWalletQrToken] = useState<string | null>(null);
   const [walletQrOpen, setWalletQrOpen] = useState(false);
 
@@ -1364,7 +1363,7 @@ export default function WalletSettingsScreen({
         user.user_metadata?.country_code ??
         user.user_metadata?.country ??
         null;
-      setCountryCode(typeof metadataCountry === 'string' ? metadataCountry.toUpperCase() : null);
+      setLegacyCountryCode(typeof metadataCountry === 'string' ? metadataCountry.trim().toUpperCase() : null);
     } finally {
       setWalletLoading(false);
     }
@@ -1374,39 +1373,12 @@ export default function WalletSettingsScreen({
     loadData();
   }, [loadData]);
 
-  const selectedCountry = COUNTRIES.find(country => country.code === countryCode);
-  const closeCountryPicker = () => {
-    setCountryPickerOpen(false);
-    setCountrySearch('');
-  };
-
-  const changeCountry = async (code: string) => {
-    if (flagSaving) return;
-    const previous = countryCode;
-    setFlagSaving(true);
-    setCountryCode(code);
-    closeCountryPicker();
-    try {
-      const { error } = await supabase.auth.updateUser({ data: { wallet_display_country_code: code } });
-      if (error) throw error;
-    } catch {
-      setCountryCode(previous);
-      Alert.alert('Flag could not be saved', 'Try choosing your Wallet flag again.');
-    } finally {
-      setFlagSaving(false);
-    }
-  };
-
-
   return (
     <View style={styles.page}>
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
 
       <WalletPageHeader title="Wallet account" onBack={onBack} right={
-        <Pressable accessibilityRole="button" accessibilityLabel={selectedCountry ? `Wallet flag, ${selectedCountry.name}` : 'Choose Wallet flag'}
-          disabled={walletLoading || flagSaving} onPress={() => setCountryPickerOpen(true)} style={styles.flagButton}>
-          {selectedCountry ? <Text style={styles.flag}>{selectedCountry.flag}</Text> : <Feather name="flag" size={19} color={walletForeground(TEXT, dark)} />}
-        </Pressable>
+        <WalletNationality countries={NATIONALITIES} legacyCode={legacyCountryCode} loadingAccount={walletLoading} />
       } />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
@@ -1463,54 +1435,6 @@ export default function WalletSettingsScreen({
           </View>
         </View>
       </Modal>
-
-      <Modal transparent animationType="slide" visible={countryPickerOpen} onRequestClose={closeCountryPicker}>
-        <View style={styles.countryScrim}>
-          <View accessibilityViewIsModal style={styles.countrySheet}>
-            <View style={styles.countryHeader}>
-              <Text accessibilityRole="header" style={styles.countryTitle}>Wallet flag</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="Close flag picker" onPress={closeCountryPicker} style={styles.countryClose}>
-                <Feather name="x" size={20} color={walletForeground(TEXT,dark)} />
-              </Pressable>
-            </View>
-            <Text style={styles.flagHelp}>Choose the nationality flag to display in your Wallet header.</Text>
-            <View style={styles.countrySearchBox}>
-              <Feather name="search" size={22} color={walletForeground(MUTED,dark)} />
-              <TextInput
-                value={countrySearch}
-                onChangeText={setCountrySearch}
-                placeholder="Search country"
-                placeholderTextColor={walletForeground(MUTED,dark)}
-                style={styles.countrySearchInput}
-                autoCapitalize="none"
-                autoCorrect={false}
-                returnKeyType="search"
-              />
-              {countrySearch.length > 0 && (
-                <Pressable accessibilityRole="button" accessibilityLabel="Clear country search" onPress={() => setCountrySearch('')} hitSlop={8}>
-                  <Feather name="x" size={20} color={walletForeground(MUTED,dark)} />
-                </Pressable>
-              )}
-            </View>
-            <ScrollView
-              style={styles.countryList}
-              contentContainerStyle={styles.countryListContent}
-              showsVerticalScrollIndicator
-              nestedScrollEnabled
-              keyboardShouldPersistTaps="handled"
-            >
-              {COUNTRIES.filter(country => country.name.toLowerCase().includes(countrySearch.trim().toLowerCase())).map(country => (
-                <Pressable key={country.code} accessibilityRole="radio" accessibilityLabel={country.name}
-                  accessibilityState={{ checked: country.code === countryCode }} style={styles.countryOption} onPress={() => changeCountry(country.code)}>
-                  <Text style={styles.optionFlag}>{country.flag}</Text>
-                  <Text style={styles.countryName}>{country.name}</Text>
-                  {country.code === countryCode && <Feather name="check" size={22} color={walletForeground(TEXT,dark)} />}
-                </Pressable>
-              ))}
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 }
@@ -1518,9 +1442,6 @@ export default function WalletSettingsScreen({
 const useStyles=()=>useWalletTheme(styles);
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: BACKGROUND },
-  flagButton: { width: 38, height: 38, borderRadius: 12, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' },
-  flagHelp: { color: MUTED, fontSize: 13, lineHeight: 18, marginBottom: 10 },
-  flag: { fontSize: 22, lineHeight: 24, textAlign: 'center' },
   content: { paddingHorizontal: 16, paddingBottom: 36, gap: 19 },
   profile: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4, paddingVertical: 15 },
   avatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' },
@@ -1546,16 +1467,4 @@ const styles = StyleSheet.create({
   rowLabel: { color: TEXT, fontSize: 15, fontWeight: '500' },
   empty: { alignItems: 'center', paddingHorizontal: 28, paddingTop: 36, paddingBottom: 4 },
   emptyTitle: { color: TEXT, fontSize: 20, fontWeight: '500', marginBottom: 6 },
-  countryScrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
-  countrySheet: { height: '78%', backgroundColor: BACKGROUND, borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12 },
-  countryHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
-  countryTitle: { color: TEXT, fontSize: 17, fontWeight: '500' },
-  countryClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  countryList: { flex: 1 },
-  countryListContent: { paddingBottom: 16 },
-  countrySearchBox: { height: 46, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, marginBottom: 10, borderRadius: 12, backgroundColor: TINT },
-  countrySearchInput: { flex: 1, marginLeft: 8, paddingVertical: 0, color: TEXT, fontSize: 15, fontFamily: 'Inter_400Regular' },
-  countryOption: { minHeight: 54, flexDirection: 'row', alignItems: 'center' },
-  optionFlag: { fontSize: 28, width: 44 },
-  countryName: { flex: 1, color: TEXT, fontSize: 15, fontWeight: '500' },
 });

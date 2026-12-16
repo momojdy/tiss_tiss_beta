@@ -131,7 +131,7 @@ export default function WalletHomeScreen({
               <View style={styles.actionIcon}>
                 {action.icon === 'send-money' || action.icon === 'request-money'
                   ? <ThinMenuIcon name={action.icon} size={23} color={walletForeground('#1A2517',dark)} />
-                  : <MaterialCommunityIcons name={action.icon} size={18} color={walletForeground('#1A2517',dark)} />}
+                  : <WalletNavIcon name={action.icon} size={18} color={walletForeground('#1A2517',dark)} />}
               </View>
               <Text style={styles.actionLabel}>{action.label}</Text>
             </Pressable>
