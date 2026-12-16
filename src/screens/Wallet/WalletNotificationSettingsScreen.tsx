@@ -1,15 +1,13 @@
-import {Icon} from '../../features/Goodies/components/Icon';
+import { useWalletTheme } from '../../shared/appearance/walletStyles';
+import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
 
 const BACKGROUND = '#F5F8F3';
 const TEXT = '#1A2517';
 const MUTED = '#5F6B5A';
 const LINE = '#D3DECB';
-const TINT = '#DCE8D2';
-const NAV_GREEN = '#81C56C';
 const TOGGLE_BG = '#DCE4D8';
 const TOGGLE_ON = '#8FAF84';
 const TOGGLE_OFF = '#C9D4C2';
@@ -27,10 +25,12 @@ const DEFAULTS: Preferences = {
 };
 
 function SettingRow({label,value,onValueChange}:{label:string;value:boolean;onValueChange:(value:boolean)=>void}) {
+  const {styles}=useWalletTheme(lightStyles);
   return <View style={styles.row}><Text style={styles.rowLabel}>{label}</Text><Switch value={value} onValueChange={onValueChange} trackColor={{false:TOGGLE_OFF,true:TOGGLE_ON}} thumbColor="#FFFFFF" ios_backgroundColor={TOGGLE_OFF} /></View>;
 }
 
 export default function WalletNotificationSettingsScreen({onBack}:Props) {
+  const {styles, dark}=useWalletTheme(lightStyles);
   const [preferences,setPreferences]=useState<Preferences>(DEFAULTS);
 
   useEffect(()=>{ let mounted=true; (async()=>{ const {data}=await supabase.auth.getUser(); const stored=data.user?.user_metadata?.wallet_notification_preferences; if(!mounted||!stored||typeof stored!=='object') return; const legacy=stored as Record<string,any>; setPreferences({channel:legacy.channel==='email'?'email':'push',push:{...DEFAULTS.push,...(legacy.push&&typeof legacy.push==='object'?legacy.push:{}),...(legacy.push?{}:{security:legacy.security??DEFAULTS.push.security,transactions:legacy.transactions??DEFAULTS.push.transactions,walletStatus:legacy.walletStatus??DEFAULTS.push.walletStatus,paymentMethods:legacy.paymentMethods??DEFAULTS.push.paymentMethods,rewards:legacy.rewards??DEFAULTS.push.rewards,support:legacy.support??DEFAULTS.push.support})},email:{...DEFAULTS.email,...(legacy.email&&typeof legacy.email==='object'?legacy.email:{})}}); })(); return()=>{mounted=false;}; },[]);
@@ -41,8 +41,8 @@ export default function WalletNotificationSettingsScreen({onBack}:Props) {
   const setEmailToggle=(key:keyof EmailPreferences,value:boolean)=>updatePreferences({...preferences,email:{...preferences.email,[key]:value}});
 
   return <View style={styles.page}>
-    <StatusBar barStyle="dark-content"/>
-    <View style={styles.header}><Pressable onPress={onBack} style={styles.headerButton} hitSlop={8} accessibilityLabel="Back"><Icon name="chevL" size={20} color={TEXT} /></Pressable><Text style={styles.headerTitle}>Notifications</Text></View>
+    <StatusBar barStyle={dark?'light-content':'dark-content'}/>
+    <WalletPageHeader title="Notifications" onBack={onBack} />
     <View style={styles.strip}/>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
       <View style={styles.channelControl}>
@@ -56,11 +56,8 @@ export default function WalletNotificationSettingsScreen({onBack}:Props) {
   </View>;
 }
 
-const styles=StyleSheet.create({
+const lightStyles = StyleSheet.create({
   page:{flex:1,backgroundColor:BACKGROUND},
-  header:{height:100,paddingHorizontal:10,paddingBottom:4,flexDirection:'row',alignItems:'flex-end',backgroundColor:BACKGROUND},
-  headerButton:{width:36,height:36,borderRadius:12,backgroundColor:TINT,alignItems:'center',justifyContent:'center'},
-  headerTitle:{marginLeft:12,paddingBottom:1,color:TEXT,fontSize:19,lineHeight:23,fontFamily:'Inter_600SemiBold',transform:[{translateY:-4.5}]},
   strip:{height:20,backgroundColor:'#E6EDE1'},
   content:{paddingHorizontal:16,paddingTop:20,paddingBottom:40},
   channelControl:{height:50,padding:2,flexDirection:'row',backgroundColor:TOGGLE_BG,borderWidth:1,borderColor:TOGGLE_BG,borderRadius:12},

@@ -1,7 +1,7 @@
-import {featureOrigin, featurePalette, contrastInk, type Mode} from '../../shared/featurePalette/contract';
+import { useWalletTheme, walletForeground, WALLET_DARK } from '../../shared/appearance/walletStyles';
+import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
+import {featureOrigin, featurePalette, contrastInk} from '../../shared/featurePalette/contract';
 import {usePaletteDocument} from '../../shared/featurePalette/useFeaturePalette';
-import {useColorScheme} from 'react-native';
-import {Icon} from '../../features/Goodies/components/Icon';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -206,7 +206,7 @@ export default function WalletNotificationsScreen({
   showMessage,
 }: WalletNotificationsProps) {
   const palette=usePaletteDocument();
-  const mode:Mode=useColorScheme()==='dark'?'dark':'light';
+  const {styles:s,mode,dark}=useWalletTheme(lightStyles);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<NotificationItem[]>([]);
@@ -427,19 +427,19 @@ export default function WalletNotificationsScreen({
           <Pressable
             disabled={disabled}
             onPress={() => decline(n)}
-            style={[s.actionBtn, { backgroundColor: C.paper }]}
+            style={[s.actionBtn, { backgroundColor: dark ? WALLET_DARK.surface : C.paper }]}
           >
             {isProcessing ? (
-              <ActivityIndicator size="small" color={C.olive} />
+              <ActivityIndicator size="small" color={walletForeground(C.olive, dark)} />
             ) : (
-              <Text style={[s.actionText, { color: C.olive }]}>Decline</Text>
+              <Text style={[s.actionText, { color: walletForeground(C.olive, dark) }]}>Decline</Text>
             )}
           </Pressable>
           <View style={{ width: 10 }} />
           <Pressable
             disabled={disabled}
             onPress={() => accept(n)}
-            style={[s.actionBtn, { backgroundColor: C.olive }]}
+            style={[s.actionBtn, { backgroundColor: dark ? WALLET_DARK.action : C.olive }]}
           >
             <Text style={[s.actionText, { color: C.sage }]}>Accept</Text>
           </Pressable>
@@ -464,7 +464,7 @@ export default function WalletNotificationsScreen({
           onPress={() => onTap(n)}
           style={[
             s.row,
-            { backgroundColor: expanded ? C.sageTint : n.read ? 'transparent' : C.sageWash },
+            { backgroundColor: expanded ? (dark ? WALLET_DARK.tint : C.sageTint) : n.read ? 'transparent' : dark ? WALLET_DARK.surface : C.sageWash },
           ]}
         >
           <View style={s.rowTop}>
@@ -487,14 +487,14 @@ export default function WalletNotificationsScreen({
                   <MaterialCommunityIcons
                     name={expanded ? 'chevron-up' : 'chevron-down'}
                     size={16}
-                    color={C.oliveFaint}
+                    color={walletForeground(C.oliveFaint, dark)}
                     style={s.indicator}
                   />
                 ) : hasDestination(n) ? (
                   <MaterialCommunityIcons
                     name="chevron-right"
                     size={16}
-                    color={C.oliveFaint}
+                    color={walletForeground(C.oliveFaint, dark)}
                     style={s.indicator}
                   />
                 ) : null}
@@ -525,7 +525,7 @@ export default function WalletNotificationsScreen({
 
   const footer = (
     <View style={s.footer}>
-      <MaterialCommunityIcons name="bell-outline" size={34} color={C.olive} />
+      <MaterialCommunityIcons name="bell-outline" size={34} color={walletForeground(C.olive, dark)} />
       <Text style={s.footerTitle}>You're all caught up!</Text>
       <Text style={s.footerBody}>No new notifications at the moment.</Text>
     </View>
@@ -535,13 +535,13 @@ export default function WalletNotificationsScreen({
   if (loading) {
     body = (
       <View style={s.center}>
-        <ActivityIndicator size="small" color={C.olive} />
+        <ActivityIndicator size="small" color={walletForeground(C.olive, dark)} />
       </View>
     );
   } else if (error) {
     body = (
       <View style={s.center}>
-        <MaterialCommunityIcons name="bell-off-outline" size={34} color={C.oliveFaint} />
+        <MaterialCommunityIcons name="bell-off-outline" size={34} color={walletForeground(C.oliveFaint, dark)} />
         <Text style={s.errorTitle}>Unable to load notifications</Text>
         <Pressable onPress={() => load(false)} style={s.retry}>
           <Text style={s.retryText}>Try again</Text>
@@ -574,63 +574,30 @@ export default function WalletNotificationsScreen({
 
   return (
     <View style={s.root}>
-      <View style={s.header}>
-        <View style={s.headerLeft}>
-          <Pressable onPress={onBack} style={s.backBtn} hitSlop={8}>
-            <Icon name="chevL" size={20} color={C.olive} />
-          </Pressable>
-          <Text style={s.headerTitle}>Notifications</Text>
-        </View>
+      <WalletPageHeader title="Notifications" onBack={onBack} right={
         <Pressable
           onPress={markAll}
           disabled={!hasMarkableUnread}
           style={[s.markAll, { opacity: hasMarkableUnread ? 1 : 0.45 }]}
         >
           {markingAll ? (
-            <ActivityIndicator size="small" color={C.olive} />
+            <ActivityIndicator size="small" color={walletForeground(C.olive, dark)} />
           ) : (
             <Text style={s.markAllText}>Mark all as read</Text>
           )}
         </Pressable>
-      </View>
+      } />
       <View style={s.strip} />
       {body}
     </View>
   );
 }
 
-const s = StyleSheet.create({
+const lightStyles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.background },
   strip: { height: 20, backgroundColor: '#E6EDE1' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30 },
 
-  header: {
-    width: '100%',
-    height: 100,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    paddingHorizontal: 10,
-    paddingBottom: 4,
-  },
-  headerLeft: { flex: 1, flexDirection: 'row', alignItems: 'center' },
-  backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: C.sageTint,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  headerTitle: {
-    marginLeft: 12,
-    fontFamily: 'Inter_600SemiBold',
-    fontWeight: '600',
-    fontSize: 19,
-    lineHeight: 19,
-    color: C.olive,
-    transform: [{ translateY: 1 }],
-  },
   markAll: {
     minWidth: 100,
     alignItems: 'center',
@@ -705,10 +672,10 @@ const s = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
   },
-  footerTitle: { fontFamily: 'Inter_700Bold', fontWeight: '700', fontSize: 14, color: C.olive, marginTop: 10 },
+  footerTitle: { fontWeight: '500', fontSize: 14, color: C.olive, marginTop: 10 },
   footerBody: { fontFamily: 'Inter', fontWeight: '400', fontSize: 12, color: C.oliveSoft, marginTop: 4, textAlign: 'center' },
 
-  errorTitle: { fontFamily: 'Manrope', fontWeight: '800', fontSize: 14, color: C.olive, marginTop: 10, textAlign: 'center' },
+  errorTitle: { fontFamily: 'Manrope', fontWeight: '500', fontSize: 14, color: C.olive, marginTop: 10, textAlign: 'center' },
   retry: { marginTop: 12, backgroundColor: C.olive, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 9 },
   retryText: { fontFamily: 'Manrope', fontWeight: '600', fontSize: 12, color: C.sage },
 });

@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useFonts, Manrope_600SemiBold, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
+import { useFonts, Manrope_600SemiBold } from '@expo-google-fonts/manrope';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { supabase } from '../../lib/supabase';
@@ -178,7 +178,6 @@ export default function WalletBalance({
   const mounted = useRef(false);
   const isFetching = useRef(false);
   const [manropeSemiLoaded] = useFonts({ Manrope_600SemiBold });
-  const [manropeExtraLoaded] = useFonts({ Manrope_800ExtraBold });
 
   const loadWalletData = useCallback(async (showLoading = true) => {
     if (!mounted.current || isFetching.current) return;
@@ -368,7 +367,7 @@ export default function WalletBalance({
 
           <View style={[styles.centerRow, { marginTop: 16 }]}>
             <View style={styles.balanceWrap}>
-              <Text style={[styles.balance, manropeExtraLoaded && styles.manropeExtra]}>
+              <Text style={[styles.balance, manropeSemiLoaded && styles.manropeSemi]}>
                 {balanceText}
               </Text>
             </View>
@@ -451,9 +450,6 @@ const styles = StyleSheet.create({
   manropeSemi: {
     fontFamily: 'Manrope_600SemiBold',
   },
-  manropeExtra: {
-    fontFamily: 'Manrope_800ExtraBold',
-  },
   eye: {
     width: 15,
     height: 15,
@@ -468,7 +464,7 @@ const styles = StyleSheet.create({
     fontSize: 30,
     lineHeight: 41,
     letterSpacing: -0.3,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontWeight: '600',
     includeFontPadding: false,
   },
   currencyWrap: {

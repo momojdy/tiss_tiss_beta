@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
     color: OLIVE,
     fontSize: 18,
     lineHeight: 24.6,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontWeight: '600',
     includeFontPadding: false,
   },
   seeAll: {
@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
     color: GREEN,
     fontSize: 13,
     lineHeight: 15.7,
-    fontFamily: 'Inter_700Bold',
+    fontWeight: '500',
     includeFontPadding: false,
   },
   chipScroll: {

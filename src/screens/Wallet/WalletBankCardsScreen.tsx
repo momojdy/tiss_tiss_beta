@@ -1,7 +1,8 @@
-import {Icon} from '../../features/Goodies/components/Icon';
+import { useWalletTheme } from '../../shared/appearance/walletStyles';
+import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 const BACKGROUND = '#F5F8F3';
 const TEXT = '#1A2517';
@@ -10,24 +11,12 @@ const TINT = '#DCE8D2';
 
 type Props = { onBack?: () => void; onAddCardPress?: () => void };
 
-function Header({ onBack }: { onBack?: () => void }) {
-  return (
-    <>
-      <View style={styles.header}>
-        <Pressable onPress={onBack} style={styles.headerButton} hitSlop={8}>
-          <Icon name="chevL" size={20} color={TEXT} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Bank cards</Text>
-      </View>
-      <View style={styles.strip} />
-    </>
-  );
-}
 
 export default function WalletBankCardsScreen({ onBack, onAddCardPress }: Props) {
+  const {styles}=useWalletTheme(lightStyles);
   return (
     <View style={styles.page}>
-      <Header onBack={onBack} />
+      <WalletPageHeader title="Bank cards" onBack={onBack} /><View style={styles.strip} />
       <View style={styles.content}>
         <View style={styles.emptyIcon}>
           <MaterialCommunityIcons name="credit-card-outline" size={34} color={MUTED} />
@@ -48,11 +37,8 @@ export default function WalletBankCardsScreen({ onBack, onAddCardPress }: Props)
   );
 }
 
-const styles = StyleSheet.create({
+const lightStyles = StyleSheet.create({
   page: { flex: 1, backgroundColor: BACKGROUND },
-  header: { height: 100, paddingHorizontal: 10, paddingBottom: 4, flexDirection: 'row', alignItems: 'flex-end', backgroundColor: BACKGROUND },
-  headerButton: { width: 36, height: 36, borderRadius: 12, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { marginLeft: 12, paddingBottom: 1, color: TEXT, fontSize: 19, lineHeight: 23, fontFamily: 'Inter_600SemiBold', transform: [{ translateY: -4.5 }] },
   strip: { height: 20, backgroundColor: '#E6EDE1' },
   content: { alignItems: 'center', paddingHorizontal: 28, paddingTop: 64 },
   emptyIcon: { width: 92, height: 92, borderRadius: 46, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center', marginBottom: 20 },

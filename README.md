@@ -1272,7 +1272,7 @@ Me and all six existing cards/rows now use Main's manual appearance. Dark colors
 
 ### 2026-12-11 — Wallet independent appearance
 
-Wallet Home, Settings, header, points, recent activity, earn-points and invite cards now render the independent `wallet` manual preference, retaining the existing green identity, layout, icons and light-mode styles. The already-dark branded balance card is unchanged; QR artwork retains white quiet zones. Main-only changes do not affect Wallet. Its local theme switch can override a prior all-feature broadcast. Remaining Wallet subpages and native verification are still open. No backend or deployment changes.
+Wallet uses its independent `wallet` appearance preference. Its local theme switch can override a prior all-feature broadcast. The balance card keeps its dark green artwork, and QR artwork retains white quiet zones. Wallet Home and its full-page destinations share the Wantiss header preset of 100 logical units, 18 units of horizontal padding, a 38-unit back control with a thin chevron, and a 17-point semibold title with a 23-point line height. This covers Wallet Settings, Personal info, Payment methods, Bank cards, Add New Card, Notifications and their settings, History, My Activity, Pay / add me, Wallet recipient, Transfer result, and Help Pay. Wallet keeps its independent green palette in both themes. Forms, sheets, and activity text use regular or medium weights, with semibold reserved for emphasis. Mobile web checks covered 13 Wallet screens in both themes with fixture data. Native device verification, Stripe card entry, and the post-transfer screen remain open for end-to-end testing.
 
 ### 2026-12-11 — Main shopping appearance scope
 

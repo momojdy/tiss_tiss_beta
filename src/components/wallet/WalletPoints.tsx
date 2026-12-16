@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     fontSize: 26,
     lineHeight: 41,
     letterSpacing: -0.3,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontWeight: '600',
     includeFontPadding: false,
   },
   pts: {
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     color: SAGE,
     fontSize: 11,
     lineHeight: 11,
-    fontFamily: 'Inter_700Bold',
+    fontWeight: '500',
     includeFontPadding: false,
   },
   track: {
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     color: OLIVE,
     fontSize: 13,
     lineHeight: 13,
-    fontFamily: 'Inter_700Bold',
+    fontWeight: '500',
     includeFontPadding: false,
   },
   arrow: {

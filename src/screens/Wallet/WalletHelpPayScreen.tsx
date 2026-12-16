@@ -1,3 +1,5 @@
+import { useWalletTheme, walletForeground } from '../../shared/appearance/walletStyles';
+import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import {money} from '../../features/Goodies/store';
 import {label} from '../../features/Goodies/content';
 import React,{useEffect,useRef,useState} from 'react';
@@ -13,6 +15,7 @@ const GREEN='#438C53',INK='#1A2517',MUTED='#63745E',BG='#F6FAF5';
 const price=(cents:number)=>money(cents/100);
 
 export default function WalletHelpPayScreen({requestId,onBack}:Props){
+  const {styles:s, dark}=useWalletTheme(lightStyles);
  const [request,setRequest]=useState<HelpPaySnapshot|null>(null),[loading,setLoading]=useState(true);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[walletBalance,setWalletBalance]=useState<number|null>(null);
  const [mode,setMode]=useState<'percent'|'amount'>('percent'),[percent,setPercent]=useState('100'),[enteredAmount,setEnteredAmount]=useState('');
@@ -71,17 +74,15 @@ export default function WalletHelpPayScreen({requestId,onBack}:Props){
    );
  };
  return <View style={s.page}>
-   <View style={s.header}>
-     <Pressable accessibilityLabel={label("lbl.sharedPay.76900f1bfd16", "Back")} onPress={onBack} style={s.back}><MaterialCommunityIcons name="arrow-left" size={24} color={INK}/></Pressable>
-     <Text style={s.heading}>{label("lbl.sharedPay.4e60343ccd34", "Help Pay · Goodies")}</Text>
-   </View>
+   <WalletPageHeader title={label("lbl.sharedPay.4e60343ccd34", "Help Pay · Goodies")} onBack={onBack}
+     backLabel={label("lbl.sharedPay.76900f1bfd16", "Back")} />
    <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
      <View style={s.hero}>
-       <View style={s.icon}><MaterialCommunityIcons name="account-group-outline" size={27} color={GREEN}/></View>
+       <View style={s.icon}><MaterialCommunityIcons name="account-group-outline" size={27} color={walletForeground(GREEN,dark)}/></View>
        <Text style={s.title}>{label("lbl.sharedPay.aeca45af88a6", "Help pay a Goodies bill")}</Text>
        <Text style={s.subtitle}>{label("lbl.sharedPay.e21a6332ee26", "A secure Wantiss request. Your payment goes directly toward the original customer's order.")}</Text>
      </View>
-     {loading?<ActivityIndicator color={GREEN} size="large"/>:null}
+     {loading?<ActivityIndicator color={walletForeground(GREEN,dark)} size="large"/>:null}
      {!!error?<View style={s.card}><Text style={s.error}>{error}</Text><Pressable onPress={()=>{void load();}} style={s.outline}><Text style={s.outlineText}>{label("lbl.sharedPay.942087cc2d41", "Retry")}</Text></Pressable></View>:null}
      {request?<><View style={s.card}>
        <Text style={s.caption}>{label("lbl.sharedPay.d08a8574e8ca", "BILL SUMMARY")}</Text>
@@ -91,7 +92,7 @@ export default function WalletHelpPayScreen({requestId,onBack}:Props){
        <View style={s.row}><Text style={s.label}>{label("lbl.sharedPay.b60de3ca37f2", "Still needed")}</Text><Text style={s.totalGreen}>{price(request.status==='active'?remaining:0)}</Text></View>
        <View style={s.row}><Text style={s.label}>{label("lbl.sharedPay.de9967524f05", "Expires in")}</Text><Text style={s.value}>{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</Text></View>
      </View>
-     {request.is_creator?<View style={s.notice}><MaterialCommunityIcons name="information-outline" color={GREEN} size={20}/><Text style={s.noticeText}>{label("lbl.sharedPay.901b78876685", "This is your own request. Share your QR or message card with friends; you cannot pay yourself.")}</Text></View>:null}
+     {request.is_creator?<View style={s.notice}><MaterialCommunityIcons name="information-outline" color={walletForeground(GREEN,dark)} size={20}/><Text style={s.noticeText}>{label("lbl.sharedPay.901b78876685", "This is your own request. Share your QR or message card with friends; you cannot pay yourself.")}</Text></View>:null}
      {!walletEnabled||request.status!=='active'||seconds<=0?<View style={s.card}>
        <Text style={s.title}>{request.status==='fulfilled'?label("lbl.sharedPay.04cd2b8aaa12", "Order fully funded"):request.status==='cancelled'?label("lbl.sharedPay.7108183f1888", "Request cancelled"):request.status==='expired'||seconds<=0?label("lbl.sharedPay.0ff5e16d4eb0", "Request expired"):label("lbl.sharedPay.416f4bdc7db9", "Not accepting payments")}</Text>
        <Text style={s.subtitle}>{request.status==='refund_pending'||(['expired','cancelled'].includes(request.status)&&request.my_contributed_cents>0)?label('lbl.helpPayRefundPending','Your Wallet refund is being processed. Check Wallet activity for confirmation.'):label("lbl.sharedPay.28b5ba9e934d", "No new payments can be accepted. Any expired or cancelled contributions are returned to their original Wallets.")}</Text>
@@ -116,28 +117,26 @@ export default function WalletHelpPayScreen({requestId,onBack}:Props){
        </Pressable>
        <Text style={s.helper}>{label("lbl.sharedPay.02cea13ccec6", "Payments are debited exactly once and automatically refunded if the order cannot be fulfilled.")}</Text>
      </View></>:null}
-     {!!receipt?<View style={s.success}><MaterialCommunityIcons name="check-circle" size={24} color={GREEN}/><Text style={s.noticeText}>{receipt}</Text></View>:null}
-     {request.my_contributed_cents>0?<View style={s.notice}><MaterialCommunityIcons name="check-circle-outline" size={21} color={GREEN}/><Text style={s.noticeText}>{label("lbl.sharedPay.cf8698e6a85f", "Your Wallet contributions:")}{price(request.my_contributed_cents)}</Text></View>:null}
+     {!!receipt?<View style={s.success}><MaterialCommunityIcons name="check-circle" size={24} color={walletForeground(GREEN,dark)}/><Text style={s.noticeText}>{receipt}</Text></View>:null}
+     {request.my_contributed_cents>0?<View style={s.notice}><MaterialCommunityIcons name="check-circle-outline" size={21} color={walletForeground(GREEN,dark)}/><Text style={s.noticeText}>{label("lbl.sharedPay.cf8698e6a85f", "Your Wallet contributions:")}{price(request.my_contributed_cents)}</Text></View>:null}
      </>:null}
    </ScrollView>
  </View>;
 }
-const s=StyleSheet.create({
- page:{flex:1,backgroundColor:BG},header:{height:94,paddingTop:35,paddingHorizontal:15,backgroundColor:'#FFF',flexDirection:'row',alignItems:'center',borderBottomWidth:1,borderColor:'#E1ECDD'},
- back:{width:42,height:42,alignItems:'center',justifyContent:'center'},heading:{fontSize:18,fontWeight:'700',color:INK},
- content:{padding:17,paddingBottom:65,gap:14},hero:{backgroundColor:'#ECF7EB',borderRadius:22,padding:23,alignItems:'center'},icon:{width:54,height:54,borderRadius:18,backgroundColor:'#FFF',alignItems:'center',justifyContent:'center'},
- title:{fontSize:19,fontWeight:'800',color:INK,textAlign:'center',marginTop:10},subtitle:{fontSize:13,color:MUTED,textAlign:'center',marginTop:8,lineHeight:19},
+const lightStyles = StyleSheet.create({
+ page:{flex:1,backgroundColor:BG},content:{padding:17,paddingBottom:65,gap:14},hero:{backgroundColor:'#ECF7EB',borderRadius:22,padding:23,alignItems:'center'},icon:{width:54,height:54,borderRadius:18,backgroundColor:'#FFF',alignItems:'center',justifyContent:'center'},
+ title:{fontSize:19,fontWeight: '500',color:INK,textAlign:'center',marginTop:10},subtitle:{fontSize:13,color:MUTED,textAlign:'center',marginTop:8,lineHeight:19},
  card:{backgroundColor:'#FFF',borderRadius:19,padding:19,borderWidth:1,borderColor:'#E0ECDB',gap:12},
- caption:{fontSize:11,fontWeight:'800',color:GREEN,letterSpacing:1.2},row:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:10},
- label:{fontSize:13,color:MUTED,flexShrink:1},value:{fontSize:14,fontWeight:'700',color:INK},total:{fontSize:21,fontWeight:'800',color:INK},totalGreen:{fontSize:20,fontWeight:'800',color:GREEN},
+ caption:{fontSize:11,fontWeight: '500',color:GREEN,letterSpacing:1.2},row:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:10},
+ label:{fontSize:13,color:MUTED,flexShrink:1},value:{fontSize:14,fontWeight: '500',color:INK},total:{fontSize:21,fontWeight: '500',color:INK},totalGreen:{fontSize:20,fontWeight: '500',color:GREEN},
  progress:{height:9,borderRadius:9,backgroundColor:'#EAF2E7',overflow:'hidden'},progressActive:{height:9,backgroundColor:GREEN},
  percentRow:{flexDirection:'row',gap:6,flexWrap:'wrap',marginTop:7,marginBottom:4},chip:{flexGrow:1,paddingHorizontal:9,paddingVertical:11,borderRadius:12,backgroundColor:BG,borderWidth:1,borderColor:'#DEEBDB',alignItems:'center'},
- chipSelected:{backgroundColor:'#E2F1E0',borderColor:GREEN},chipText:{fontSize:12,fontWeight:'700',color:INK},chipTextSelected:{color:GREEN},
- smallInput:{width:102,borderWidth:1,borderColor:'#D7E5D3',borderRadius:11,paddingVertical:9,paddingHorizontal:9,fontSize:16,fontWeight:'700',textAlign:'right',color:INK},
- separator:{borderBottomWidth:1,borderColor:'#E5EEE1',marginVertical:2},payAmount:{fontSize:25,fontWeight:'800',color:GREEN},
+ chipSelected:{backgroundColor:'#E2F1E0',borderColor:GREEN},chipText:{fontSize:12,fontWeight: '500',color:INK},chipTextSelected:{color:GREEN},
+ smallInput:{width:102,borderWidth:1,borderColor:'#D7E5D3',borderRadius:11,paddingVertical:9,paddingHorizontal:9,fontSize:16,fontWeight: '500',textAlign:'right',color:INK},
+ separator:{borderBottomWidth:1,borderColor:'#E5EEE1',marginVertical:2},payAmount:{fontSize:25,fontWeight: '500',color:GREEN},
  primary:{minHeight:53,backgroundColor:GREEN,borderRadius:14,flexDirection:'row',gap:9,alignItems:'center',justifyContent:'center',marginTop:6},disabled:{opacity:.45},
- primaryText:{fontSize:16,fontWeight:'800',color:'#FFF'},helper:{fontSize:11,lineHeight:17,color:MUTED,textAlign:'center'},error:{fontSize:13,color:'#C33C43'},
+ primaryText:{fontSize:16,fontWeight: '500',color:'#FFF'},helper:{fontSize:11,lineHeight:17,color:MUTED,textAlign:'center'},error:{fontSize:13,color:'#C33C43'},
  notice:{backgroundColor:'#ECF7EB',borderRadius:14,padding:14,flexDirection:'row',gap:9,alignItems:'center'},noticeText:{fontSize:12,lineHeight:18,color:'#315B37',flex:1},
  success:{backgroundColor:'#ECF7EB',borderRadius:14,padding:13,flexDirection:'row',gap:10,alignItems:'center'},
- outline:{borderRadius:12,borderWidth:1,borderColor:GREEN,alignItems:'center',padding:11,marginTop:7},outlineText:{color:GREEN,fontWeight:'700'}
+ outline:{borderRadius:12,borderWidth:1,borderColor:GREEN,alignItems:'center',padding:11,marginTop:7},outlineText:{color:GREEN,fontWeight: '500'}
 });

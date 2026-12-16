@@ -1,6 +1,6 @@
+import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import {useWalletTheme,walletForeground} from '../../shared/appearance/walletStyles';
 import {useFeatureAppearance} from '../../shared/appearance/useAppearance';
-import {Icon} from '../../features/Goodies/components/Icon';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
@@ -1464,20 +1464,15 @@ export default function WalletSettingsScreen({
   };
 
 
-
   return (
     <View style={styles.page}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
-      <View style={styles.header}>
-        <Pressable onPress={onBack} style={styles.headerIconButton} accessibilityLabel="Back">
-          <Icon name="chevL" size={20} color={walletForeground(TEXT,dark)} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Settings</Text>
+      <WalletPageHeader title="Settings" onBack={onBack} right={
         <Pressable onPress={() => setCountryPickerOpen(true)} style={styles.countryHeaderButton} accessibilityLabel="Select country">
           <Text style={styles.flag}>{countryFlag}</Text>
         </Pressable>
-      </View>
+      } />
       <View style={styles.strip} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
@@ -1610,23 +1605,20 @@ export default function WalletSettingsScreen({
 const useStyles=()=>useWalletTheme(styles);
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: BACKGROUND },
-  header: { width: '100%', height: 100, backgroundColor: BACKGROUND, paddingHorizontal: 10, paddingBottom: 4, justifyContent: 'flex-end', flexDirection: 'row', alignItems: 'flex-end', zIndex: 10, elevation: 10 },
-  headerIconButton: { width: 36, height: 36, borderRadius: 12, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  headerTitle: { flex: 1, marginLeft: 12, color: TEXT, fontSize: 19, fontWeight: '800', lineHeight: 23, fontFamily: 'Inter_600SemiBold', paddingBottom: 1, transform: [{ translateY: -4.5 }] },
   countryHeaderButton: { width: 36, height: 36, borderRadius: 12, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   flag: { fontSize: 22, lineHeight: 24, textAlign: 'center' },
   strip: { height: 20, backgroundColor: STRIP },
   content: { paddingBottom: 105 },
   profile: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 15, paddingTop: 15 },
   avatar: { width: 80, height: 80, borderRadius: 40, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: TEXT, fontSize: 24, fontFamily: 'Manrope_700Bold' },
+  avatarText: { color: TEXT, fontSize: 24, fontWeight: '500' },
   avatarImage: { width: '100%', height: '100%', borderRadius: 40 },
   profileCopy: { flex: 1, minWidth: 0 },
   qrPreview: { width: 58, height: 58, borderRadius: 10, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: LINE, alignItems: 'center', justifyContent: 'center', padding: 4 },
   qrScrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.42)', justifyContent: 'center', alignItems: 'center', padding: 22 },
   qrSheet: { width: '100%', maxWidth: 360, backgroundColor: BACKGROUND, borderRadius: 22, padding: 22, alignItems: 'center' },
   qrClose: { alignSelf: 'flex-end', padding: 4 },
-  qrTitle: { color: TEXT, fontSize: 20, fontFamily: 'Manrope_800ExtraBold', marginTop: 4 },
+  qrTitle: { color: TEXT, fontSize: 20, fontWeight: '500', marginTop: 4 },
   qrBody: { color: MUTED, fontSize: 13, textAlign: 'center', lineHeight: 19, marginTop: 6 },
   qrLargeFrame: { width: 252, height: 252, borderRadius: 18, backgroundColor: '#FFFFFF', marginTop: 20, alignItems: 'center', justifyContent: 'center', padding: 14 },
   qrMore: { width: '100%', minHeight: 46, borderRadius: 13, backgroundColor: '#438C53', marginTop: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
@@ -1636,7 +1628,7 @@ const styles = StyleSheet.create({
   bannerSpacing: { paddingHorizontal: 16, paddingTop: 30 },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 100, padding: 14, borderRadius: 16, backgroundColor: TINT },
   bannerCopy: { flex: 1 },
-  bannerTitle: { color: TEXT, fontSize: 16, fontFamily: 'Manrope_700Bold', marginBottom: 2 },
+  bannerTitle: { color: TEXT, fontSize: 16, fontWeight: '500', marginBottom: 2 },
   bannerBody: { color: MUTED, fontSize: 12, lineHeight: 17, fontFamily: 'Inter_400Regular', marginBottom: 10 },
   pill: { alignSelf: 'flex-start', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14, backgroundColor: TEXT },
   pillText: { color: '#FFFFFF', fontSize: 13, fontFamily: 'Inter_500Medium' },
@@ -1652,7 +1644,7 @@ const styles = StyleSheet.create({
   rowIconDanger: { width: 40, borderRadius: 13, backgroundColor: '#FCE8E7' },
   empty: { alignItems: 'center', paddingHorizontal: 28, paddingTop: 36, paddingBottom: 4 },
   emptyRing: { width: 104, height: 104, borderRadius: 52, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
-  emptyTitle: { color: TEXT, fontSize: 20, fontFamily: 'Manrope_800ExtraBold', marginBottom: 6 },
+  emptyTitle: { color: TEXT, fontSize: 20, fontWeight: '500', marginBottom: 6 },
   emptyBody: { color: MUTED, fontSize: 14, lineHeight: 20, fontFamily: 'Inter_400Regular', textAlign: 'center', marginBottom: 20 },
   cta: { borderRadius: 999, paddingVertical: 13, paddingHorizontal: 26, backgroundColor: TEXT },
   ctaText: { color: '#FFFFFF', fontFamily: 'Inter_600SemiBold' },
@@ -1664,7 +1656,7 @@ const styles = StyleSheet.create({
   walletNavLabelMuted: { paddingTop: 4, fontSize: 10.5, lineHeight: 13, fontFamily: 'Inter_400Regular', color: MUTED, textAlign: 'center' },
   scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: BACKGROUND, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 18, paddingTop: 22, paddingBottom: 28 },
-  sheetTitle: { color: TEXT, fontSize: 18, fontFamily: 'Manrope_800ExtraBold', marginBottom: 8 },
+  sheetTitle: { color: TEXT, fontSize: 18, fontWeight: '500', marginBottom: 8 },
   sheetBody: { color: MUTED, fontSize: 14, lineHeight: 20, fontFamily: 'Inter_400Regular' },
   note: { marginTop: 14, marginBottom: 16, padding: 12, borderRadius: 12, backgroundColor: TINT },
   noteText: { color: TEXT, fontSize: 13, fontFamily: 'Inter_400Regular' },

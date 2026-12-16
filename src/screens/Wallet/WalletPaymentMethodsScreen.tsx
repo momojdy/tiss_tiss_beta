@@ -1,4 +1,5 @@
-import {Icon} from '../../features/Goodies/components/Icon';
+import { useWalletTheme, walletForeground } from '../../shared/appearance/walletStyles';
+import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -7,7 +8,6 @@ const BACKGROUND = '#F5F8F3';
 const TEXT = '#1A2517';
 const MUTED = '#5F6B5A';
 const LINE = '#D3DECB';
-const TINT = '#DCE8D2';
 
 type Props = {
   onBack?: () => void;
@@ -15,19 +15,6 @@ type Props = {
   onDigitalWalletPress?: () => void;
 };
 
-function Header({ onBack }: { onBack?: () => void }) {
-  return (
-    <>
-      <View style={styles.header}>
-        <Pressable onPress={onBack} style={styles.headerButton} hitSlop={8}>
-          <Icon name="chevL" size={20} color={TEXT} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Payment methods</Text>
-      </View>
-      <View style={styles.strip} />
-    </>
-  );
-}
 
 function Option({
   title,
@@ -38,21 +25,23 @@ function Option({
   body: string;
   onPress?: () => void;
 }) {
+  const {styles,dark}=useWalletTheme(lightStyles);
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.option, pressed && styles.optionPressed]}>
       <View style={styles.optionCopy}>
         <Text style={styles.optionTitle}>{title}</Text>
         <Text style={styles.optionBody}>{body}</Text>
       </View>
-      <MaterialIcons name="keyboard-arrow-right" size={26} color={MUTED} />
+      <MaterialIcons name="keyboard-arrow-right" size={26} color={walletForeground(MUTED, dark)} />
     </Pressable>
   );
 }
 
 export default function WalletPaymentMethodsScreen({ onBack, onBankCardPress, onDigitalWalletPress }: Props) {
+  const {styles}=useWalletTheme(lightStyles);
   return (
     <View style={styles.page}>
-      <Header onBack={onBack} />
+      <WalletPageHeader title="Payment methods" onBack={onBack} /><View style={styles.strip} />
       <View style={styles.content}>
         <Text style={styles.intro}>Choose a payment method to manage.</Text>
         <Option
@@ -70,11 +59,8 @@ export default function WalletPaymentMethodsScreen({ onBack, onBankCardPress, on
   );
 }
 
-const styles = StyleSheet.create({
+const lightStyles = StyleSheet.create({
   page: { flex: 1, backgroundColor: BACKGROUND },
-  header: { height: 100, paddingHorizontal: 10, paddingBottom: 4, flexDirection: 'row', alignItems: 'flex-end', backgroundColor: BACKGROUND },
-  headerButton: { width: 36, height: 36, borderRadius: 12, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { marginLeft: 12, paddingBottom: 1, color: TEXT, fontSize: 19, lineHeight: 23, fontFamily: 'Inter_600SemiBold', transform: [{ translateY: -4.5 }] },
   strip: { height: 20, backgroundColor: '#E6EDE1' },
   content: { paddingHorizontal: 16, paddingTop: 28 },
   intro: { color: MUTED, fontSize: 14, lineHeight: 20, fontFamily: 'Inter_400Regular', marginBottom: 14 },

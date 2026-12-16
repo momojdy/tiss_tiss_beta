@@ -18,6 +18,8 @@ import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import {
   useFonts, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold,
 } from '@expo-google-fonts/manrope';
+import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
+import { WALLET_DARK, useWalletTheme, walletForeground } from '../../shared/appearance/walletStyles';
 import { supabase } from '../../lib/supabase';
 import { functionErrorMessage } from '../../lib/functionError';
 // import { supabase } from './supabase';   // <- your client
@@ -50,7 +52,7 @@ label{display:block;font-size:13px;font-weight:600;color:#5C6B57;margin:0 0 7px 
 const send=x=>window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify(x));
 const stripe=Stripe(${key});
 const elements=stripe.elements({fonts:[{cssSrc:'https://fonts.googleapis.com/css2?family=Manrope:wght@500;600'}]});
-const style={base:{fontFamily:'Manrope, sans-serif',fontSize:'16px',fontWeight:'600',color:'#1A2517',letterSpacing:'.02em','::placeholder':{color:'#9AA595',fontWeight:'500'}},invalid:{color:'#1A2517'}};
+const style={base:{fontFamily:'Manrope, sans-serif',fontSize:'16px',fontWeight:'500',color:'#1A2517',letterSpacing:'.02em','::placeholder':{color:'#9AA595',fontWeight:'500'}},invalid:{color:'#1A2517'}};
 const map={
   num:elements.create('cardNumber',{style,placeholder:'1234 5678 9012 3456',disableLink:true}),
   exp:elements.create('cardExpiry',{style,placeholder:'MM/YY'}),
@@ -161,6 +163,8 @@ type CardContentLabel = (id: string, fallback: string) => string;
 const defaultCardLabel: CardContentLabel = (_id, fallback) => fallback;
 
 function AddCardScreen({ onBack, onDone, clientSecret, publishableKey, contentLabel: cardText = defaultCardLabel }: { contentLabel?: CardContentLabel; onBack?: () => void; onDone?: () => void; clientSecret: string; publishableKey: string }) {
+  const { styles: s, dark } = useWalletTheme(lightStyles);
+  const pageBackground = dark ? WALLET_DARK.background : C.bg;
   const insets = useSafeAreaInsets();
   const [fontsLoaded] = useFonts({ Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold });
 
@@ -338,7 +342,7 @@ function AddCardScreen({ onBack, onDone, clientSecret, publishableKey, contentLa
 
   return (
     <View style={s.root} onLayout={(e: LayoutChangeEvent) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
       <View style={{ flex: 1, paddingBottom: Platform.OS === 'ios' ? kb : 0 }}>
         <ScrollView
           ref={scrollRef} stickyHeaderIndices={[0]} keyboardShouldPersistTaps="handled"
@@ -346,18 +350,12 @@ function AddCardScreen({ onBack, onDone, clientSecret, publishableKey, contentLa
           contentContainerStyle={{ paddingBottom: 16 }}
         >
           {/* ── Hero (sticky) ── */}
-          <View style={{ backgroundColor: C.bg, paddingBottom: micro ? 8 : compact ? 16 : 22, zIndex: 5 }}>
-            <Animated.View style={[{ height: 100, paddingHorizontal: 10, paddingBottom: 4, justifyContent: 'flex-end' }, barStyle]}>
-              <View style={{ width: '100%', flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Pressable onPress={onBack} accessibilityLabel={cardText("lbl.addcard.76900f1bfd", "Back")} style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: C.sageTint, alignItems: 'center', justifyContent: 'center' }}>
-                    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={C.olive} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><Path d="M15 5l-7 7 7 7" /></Svg>
-                  </Pressable>
-                  <Text style={{ marginLeft: 12, fontFamily: 'Inter_600SemiBold', fontSize: 19, lineHeight: 23, color: C.olive, transform: [{ translateY: 1 }] }}>{cardText("lbl.addcard.dbb87a7e89", "Add New Card")}</Text>
-                </View>
-              </View>
+          <View style={{ backgroundColor: pageBackground, paddingBottom: micro ? 8 : compact ? 16 : 22, zIndex: 5 }}>
+            <Animated.View style={barStyle}>
+              <WalletPageHeader title={cardText("lbl.addcard.dbb87a7e89", "Add New Card")}
+                onBack={onBack} backLabel={cardText("lbl.addcard.76900f1bfd", "Back")} />
             </Animated.View>
-            <View style={{ height: 20, backgroundColor: '#E6EDE1' }} />
+            <View style={{ height: 20, backgroundColor: dark ? WALLET_DARK.surface : '#E6EDE1' }} />
 
             <View style={{ marginTop: compact ? 2 : 6, alignItems: 'center' }}>
               <Animated.View style={{ transform: [{ translateY: cardY }, { scale: cardS }] }}>
@@ -370,7 +368,7 @@ function AddCardScreen({ onBack, onDone, clientSecret, publishableKey, contentLa
 >
                     {/* FRONT */}
                     <Animated.View pointerEvents={isBack ? 'none' : 'auto'} style={[StyleSheet.absoluteFill, { opacity: frontOpacity }]}>
-                    <View style={[s.face, { borderRadius: 5.6 * u, paddingHorizontal: 7 * u, paddingTop: 7 * u, paddingBottom: 6.4 * u, justifyContent: 'space-between' }]}>
+                    <View style={[lightStyles.face, { borderRadius: 5.6 * u, paddingHorizontal: 7 * u, paddingTop: 7 * u, paddingBottom: 6.4 * u, justifyContent: 'space-between' }]}>
                       <View pointerEvents="none" style={{ position: 'absolute', right: 0, bottom: 0, width: '82%', aspectRatio: 1, overflow: 'hidden' }}>
                         <View style={{ position: 'absolute', width: '96%', height: '96%', right: '-38%', bottom: '-44%', borderRadius: 999, backgroundColor: 'rgba(172,200,162,.08)' }} />
                         <View style={{ position: 'absolute', width: '68%', height: '68%', right: '-10%', bottom: '-26%', borderRadius: 999, backgroundColor: 'rgba(172,200,162,.14)' }} />
@@ -421,7 +419,7 @@ function AddCardScreen({ onBack, onDone, clientSecret, publishableKey, contentLa
 
                     {/* BACK */}
                     <Animated.View pointerEvents={isBack ? 'auto' : 'none'} style={[StyleSheet.absoluteFill, { opacity: backOpacity, transform: [{ rotateY: '180deg' }] }]}>
-                    <View style={[s.face, { borderRadius: 5.6 * u }]}>
+                    <View style={[lightStyles.face, { borderRadius: 5.6 * u }]}>
                       <View style={{ position: 'absolute', left: 0, right: 0, top: '12%', height: '17%', backgroundColor: C.oliveDk }} />
                       <View style={{ position: 'absolute', left: 7 * u, right: 7 * u, top: '38%', flexDirection: 'row', gap: 3 * u, alignItems: 'flex-start' }}>
                         <View style={{ flex: 1 }}>
@@ -486,7 +484,7 @@ function AddCardScreen({ onBack, onDone, clientSecret, publishableKey, contentLa
                       transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }],
                     }}
                   />
-                  <Text style={{ marginTop: 12, color: C.muted, fontFamily: FW[500], fontSize: 13 }}>
+                  <Text style={{ marginTop: 12, color: walletForeground(C.muted, dark), fontFamily: FW[500], fontSize: 13 }}>
                     {cardText("lbl.addcard.b465f953a8", "Preparing secure card form…")}</Text>
                 </View>
               )}
@@ -495,7 +493,7 @@ function AddCardScreen({ onBack, onDone, clientSecret, publishableKey, contentLa
             <Animated.View style={[{ paddingTop: 6, paddingHorizontal: 20, paddingBottom: 8 }, formStyle]} pointerEvents={processing ? 'none' : 'auto'}>
               <View style={{ marginBottom: 16 }}>
               <Text style={s.label}>{cardText("lbl.addcard.c08eb70f1a", "Name on Card")}</Text>
-              <Animated.View style={{ transform: [{ translateX: shakeName }], height: 54, borderRadius: 15, backgroundColor: bad.name ? C.invalid : focused === 'name' ? C.focus : C.sageTint, justifyContent: 'center' }}>
+              <Animated.View style={{ transform: [{ translateX: shakeName }], height: 54, borderRadius: 15, backgroundColor: dark ? (bad.name ? '#442B29' : focused === 'name' ? WALLET_DARK.tint : WALLET_DARK.surface) : bad.name ? C.invalid : focused === 'name' ? C.focus : C.sageTint, justifyContent: 'center' }}>
                 <TextInput
                   ref={nameRef} value={name} placeholder={cardText("lbl.addcard.f13a64ba2f", "Full name")} placeholderTextColor="#9AA595"
                   autoComplete="off" textContentType="none" importantForAutofill="no" spellCheck={false} maxLength={26} returnKeyType="done"
@@ -504,13 +502,13 @@ function AddCardScreen({ onBack, onDone, clientSecret, publishableKey, contentLa
                   onFocus={() => { setFocused('name'); flipTo(0); }}
                   onBlur={() => setFocused(f => (f === 'name' ? '' : f))}
                   onSubmitEditing={onSave}
-                  style={{ height: '100%', paddingHorizontal: 16, fontSize: 16, fontFamily: FW[600], letterSpacing: 0.32, color: C.ink, textTransform: 'uppercase' }}
+                  style={{ height: '100%', paddingHorizontal: 16, fontSize: 16, fontFamily: FW[600], letterSpacing: 0.32, color: walletForeground(C.ink, dark), textTransform: 'uppercase' }}
                 />
               </Animated.View>
             </View>
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 8, marginHorizontal: 2 }}>
-              <Text style={{ fontFamily: FW[600], fontSize: 13, color: C.muted }}>{cardText("lbl.addcard.f520fe9010", "We accept")}</Text>
+              <Text style={{ fontFamily: FW[600], fontSize: 13, color: walletForeground(C.muted, dark) }}>{cardText("lbl.addcard.f520fe9010", "We accept")}</Text>
               <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
                 {(['visa', 'mc', 'amex', 'discover'] as const).map(b => (
                   <View key={b} style={{ opacity: brand === b ? 1 : 0.4 }}>
@@ -529,7 +527,7 @@ function AddCardScreen({ onBack, onDone, clientSecret, publishableKey, contentLa
         {!compact && (
           <Animated.View style={[s.paybar, { paddingBottom: 12 + insets.bottom }, payStyle]} pointerEvents={processing ? 'none' : 'auto'}>
             <Pressable onPress={onSave} disabled={processing} style={({ pressed }) => [s.pay, pressed && { transform: [{ scale: 0.97 }] }]}>
-              <Text style={{ color: '#fff', fontFamily: FW[800], fontSize: 16 }}>{cardText("lbl.addcard.39d561254a", "Save Card")}</Text>
+              <Text style={{ color: '#fff', fontFamily: FW[500], fontSize: 16 }}>{cardText("lbl.addcard.39d561254a", "Save Card")}</Text>
               <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round"><Path d="M5 12h14M13 6l6 6-6 6" /></Svg>
             </Pressable>
           </Animated.View>
@@ -540,20 +538,20 @@ function AddCardScreen({ onBack, onDone, clientSecret, publishableKey, contentLa
       <Animated.View pointerEvents={processing ? 'auto' : 'none'}
         style={{ position: 'absolute', left: 0, right: 0, top: targetCenter + (sceneH * 1.06) / 2 + 34, paddingHorizontal: 32, alignItems: 'center', opacity: statusOpacity, zIndex: 6 }}>
         <View style={{ width: 54, height: 54 }}>
-          <Animated.View style={{ position: 'absolute', width: 54, height: 54, borderRadius: 27, borderWidth: 4, borderColor: 'rgba(26,37,23,.14)', borderTopColor: C.olive, opacity: success ? 0 : 1, transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }} />
+          <Animated.View style={{ position: 'absolute', width: 54, height: 54, borderRadius: 27, borderWidth: 4, borderColor: 'rgba(26,37,23,.14)', borderTopColor: walletForeground(C.olive, dark), opacity: success ? 0 : 1, transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }} />
           <Animated.View style={{ position: 'absolute', width: 54, height: 54, borderRadius: 27, backgroundColor: C.ok, alignItems: 'center', justifyContent: 'center', opacity: okAnim, transform: [{ scale: okAnim.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }}>
             <Svg width={28} height={28} viewBox="0 0 28 28" fill="none" stroke="#fff" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round"><Path d="M6 14.5l5.5 5.5L22 9" /></Svg>
           </Animated.View>
         </View>
         <View style={{ marginTop: 22, alignItems: 'center' }}>
-          <Text style={{ fontFamily: FW[800], fontSize: 20, color: C.ink, letterSpacing: -0.2, marginBottom: 6 }}>{success ? cardText("lbl.addcard.a2cd15933f", "Card Saved") : cardText("lbl.addcard.e6f60d31e2", "Saving Card…")}</Text>
-          <Text style={{ fontFamily: FW[500], fontSize: 14.5, lineHeight: 21.75, color: C.muted, textAlign: 'center' }}>
+          <Text style={{ fontFamily: FW[500], fontSize: 20, color: walletForeground(C.ink, dark), letterSpacing: -0.2, marginBottom: 6 }}>{success ? cardText("lbl.addcard.a2cd15933f", "Card Saved") : cardText("lbl.addcard.e6f60d31e2", "Saving Card…")}</Text>
+          <Text style={{ fontFamily: FW[500], fontSize: 14.5, lineHeight: 21.75, color: walletForeground(C.muted, dark), textAlign: 'center' }}>
             {success ? cardText("lbl.addcard.6085111fd3", "Your card has been saved for future payments.") : cardText("lbl.addcard.2fe82d1748", "This only takes a moment.")}
           </Text>
         </View>
         <Pressable onPress={onDone} disabled={!success}
-          style={{ marginTop: 26, height: 48, paddingHorizontal: 30, borderRadius: 14, backgroundColor: C.sageTint, justifyContent: 'center', opacity: success ? 1 : 0 }}>
-          <Text style={{ fontFamily: FW[700], fontSize: 15, color: C.ink }}>{cardText("lbl.addcard.11a6767d56", "Done")}</Text>
+          style={{ marginTop: 26, height: 48, paddingHorizontal: 30, borderRadius: 14, backgroundColor: dark ? WALLET_DARK.tint : C.sageTint, justifyContent: 'center', opacity: success ? 1 : 0 }}>
+          <Text style={{ fontFamily: FW[500], fontSize: 15, color: walletForeground(C.ink, dark) }}>{cardText("lbl.addcard.11a6767d56", "Done")}</Text>
         </Pressable>
       </Animated.View>
     </View>
@@ -585,7 +583,7 @@ export default function WalletAddNewCardScreen({ onBack, onSaved, contentLabel }
   );
 }
 
-const s = StyleSheet.create({
+const lightStyles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
   back: { borderRadius: 12, backgroundColor: C.sageTint, alignItems: 'center', justifyContent: 'center' },
   face: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden', backgroundColor: C.olive },
