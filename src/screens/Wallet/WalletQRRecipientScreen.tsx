@@ -11,11 +11,13 @@ export default function WalletQRRecipientScreen({token,recipient,onBack}:Props){
   const {styles:s, dark}=useWalletTheme(lightStyles);
  const [amount,setAmount]=useState('');const [busy,setBusy]=useState(false);const [pendingRequestId,setPendingRequestId]=useState<string|null>(null);const [result,setResult]=useState<{amount:number;reference:string;status:'success'|'duplicate'|'failure';error?:string}|null>(null);
  const name=recipient?.display_name?.trim()||'Wantiss member';
+ const walletLastFour = recipient?.wallet_number_last4;
+ const recipientIdentity = walletLastFour ? 'Wallet ending in '+walletLastFour : recipient?.wantiss_number ? 'Wantiss ID · '+recipient.wantiss_number : '';
  const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map((v:string)=>v[0]).join('').toUpperCase()||'W';
  const send=()=>{
   const value=Number(amount.trim());
   if(!Number.isFinite(value)||value<=0||!/^\d+(\.\d{1,2})?$/.test(amount.trim())){Alert.alert('Check amount','Enter an amount greater than zero with up to two decimal places.');return;}
-  Alert.alert('Confirm transfer',`Send $${value.toFixed(2)} to ${name}?${recipient?.wantiss_number?'\nWantiss ID: '+recipient.wantiss_number:''}`,[
+  Alert.alert('Confirm transfer',`Send $${value.toFixed(2)} to ${name}?${recipientIdentity?'\n'+recipientIdentity:''}`,[
    {text:'Cancel',style:'cancel'},
    {text:'Confirm & send',onPress:()=>{void(async()=>{setBusy(true);try{
     const stableRequestId=pendingRequestId??requestId();setPendingRequestId(stableRequestId);
@@ -32,7 +34,7 @@ export default function WalletQRRecipientScreen({token,recipient,onBack}:Props){
   <WalletPageHeader title="Wallet recipient" onBack={onBack} />
   <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
    <View style={s.hero}><View style={s.icon}><Feather name="credit-card" size={24} color={walletForeground("#438C53",dark)}/></View><Text style={s.eyebrow}>VERIFIED WANTISS QR</Text><Text style={s.title}>Send money with confidence</Text><Text style={s.subtitle}>Check the recipient before confirming a transfer.</Text></View>
-   <View style={s.recipient}><View style={s.avatar}>{recipient?.avatar_url?<Image source={{uri:recipient.avatar_url}} style={s.avatarImage}/>:<Text style={s.initials}>{initials}</Text>}</View><View style={{flex:1}}><Text style={s.name}>{name}</Text><Text style={s.id}>{recipient?.wantiss_number?'Wantiss ID · '+recipient.wantiss_number:'Wantiss wallet'}</Text><View style={s.verified}><Feather name="shield" size={13} color={walletForeground("#438C53",dark)}/><Text style={s.verifiedText}>QR destination verified</Text></View></View><Feather name="check-circle" size={23} color={walletForeground("#438C53",dark)}/></View>
+   <View style={s.recipient}><View style={s.avatar}>{recipient?.avatar_url?<Image source={{uri:recipient.avatar_url}} style={s.avatarImage}/>:<Text style={s.initials}>{initials}</Text>}</View><View style={{flex:1}}><Text style={s.name}>{name}</Text><Text style={s.id}>{recipientIdentity || 'Wantiss wallet'}</Text><View style={s.verified}><Feather name="shield" size={13} color={walletForeground("#438C53",dark)}/><Text style={s.verifiedText}>QR destination verified</Text></View></View><Feather name="check-circle" size={23} color={walletForeground("#438C53",dark)}/></View>
    <View style={s.amountCard}><Text style={s.amountLabel}>TRANSFER AMOUNT (USD)</Text><View style={s.amountRow}><Text style={s.currency}>$</Text><TextInput value={amount} onChangeText={setAmount} placeholder="0.00" keyboardType="decimal-pad" style={s.amount} autoFocus/></View><Text style={s.helper}>The transfer will use your existing Wantiss wallet balance.</Text></View>
    <View style={s.notice}><Feather name="info" size={19} color={walletForeground("#438C53",dark)}/><Text style={s.noticeText}>Adding money to a wallet and sending money are different actions. This QR flow sends funds from your wallet to the verified recipient.</Text></View>
    <Pressable onPress={send} disabled={busy} style={[s.send,busy&&{opacity:.6}]}>{busy?<ActivityIndicator color="#FFF"/>:<Feather name="send" size={18} color="#FFF"/>}<Text style={s.sendText}>{busy?'Processing…':'Review and send'}</Text></Pressable>

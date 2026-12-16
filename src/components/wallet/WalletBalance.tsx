@@ -163,10 +163,11 @@ function CurrencyDropdown({
 }
 
 export default function WalletBalance({
-  height = 170, contentLabel = (_id: string, fallback: string) => fallback, sampleBalance,
+  height = 170, contentLabel = (_id: string, fallback: string) => fallback, sampleBalance, onClosedChange,
 }: {
   height?: number; contentLabel?: (id: string, fallback: string) => string;
   sampleBalance?: number;
+  onClosedChange?: (closed: boolean) => void;
 }) {
   const sample = sampleBalance !== undefined;
   const { styles: themedStyles } = useWalletTheme(styles);
@@ -175,8 +176,9 @@ export default function WalletBalance({
   const [showBalance, setShowBalance] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const walletText = contentLabel;
-  const [errorMessage, setErrorMessage] = useState<'signIn'|'missing'|'loadFailed'|null>(null);
+  const [errorMessage, setErrorMessage] = useState<'signIn'|'missing'|'closed'|'loadFailed'|null>(null);
   const walletErrors = {
+    closed: 'Wallet closed. Open a new one in Wallet account.',
     signIn:walletText('lbl.wallet.signIn','Sign in to view your wallet.'),
     missing:walletText('lbl.wallet.missing','No wallet found for this account.'),
     loadFailed:walletText('lbl.wallet.loadFailed','Could not load wallet. Tap to retry.'),
@@ -212,7 +214,7 @@ export default function WalletBalance({
 
       const { data: walletRow, error: walletErr } = await supabase
         .from('wallets')
-        .select('balance')
+        .select()
         .eq('user_id', user.id)
         .maybeSingle();
       if (walletErr) throw walletErr;
@@ -221,6 +223,15 @@ export default function WalletBalance({
         if (!mounted.current) return;
         setIsLoading(false);
         setErrorMessage('missing');
+        return;
+      }
+
+      if (mounted.current) onClosedChange?.(Boolean(walletRow.closed_at));
+      if (walletRow.closed_at) {
+        if (mounted.current) {
+          setIsLoading(false);
+          setErrorMessage('closed');
+        }
         return;
       }
 
@@ -265,9 +276,7 @@ export default function WalletBalance({
       setUsdBalance(balanceValue);
       setAccountName(profileRow?.full_name?.trim() ?? '');
       setWantissNumber(
-        typeof profileRow?.wantiss_number === 'string'
-          ? profileRow.wantiss_number
-          : null,
+        walletRow.account_number ?? profileRow?.wantiss_number ?? null,
       );
       setRates(fetchedRates);
       setSelectedCurrency(current => (fetchedRates[current] ? current : 'USD'));
@@ -281,7 +290,7 @@ export default function WalletBalance({
     } finally {
       isFetching.current = false;
     }
-  }, []);
+  }, [onClosedChange]);
 
   useEffect(() => {
     if (sample) return;
@@ -354,7 +363,7 @@ export default function WalletBalance({
 
   return (
     <>
-    <View style={[styles.card, { minHeight: height + 30, backgroundColor: walletColors.face }]} testID="wallet-balance-card">
+    <View style={[styles.card, { minHeight: height + 37, backgroundColor: walletColors.face }]} testID="wallet-balance-card">
       <View style={styles.topRow}>
         <View style={styles.leftCol}>
           <View style={styles.centerRow}>
@@ -426,7 +435,7 @@ export default function WalletBalance({
           </>
         )}
       </View>
-      {errorMessage ? <Pressable accessibilityRole="button"
+      {errorMessage && errorMessage !== 'closed' ? <Pressable accessibilityRole="button"
         accessibilityLabel={walletText('lbl.wallet.retry', 'Retry wallet balance')}
         onPress={() => loadWalletData()} style={StyleSheet.absoluteFill} /> : null}
     </View>
@@ -583,7 +592,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     fontFamily: 'Manrope_500Medium',
   },
-  cardholder: { marginTop: 11, color: SAGE, fontSize: 14, lineHeight: 19, letterSpacing: 0.6, fontFamily: 'Manrope_500Medium' },
+  cardholder: { marginTop: 18, color: SAGE, fontSize: 14, lineHeight: 19, letterSpacing: 0.6, fontFamily: 'Manrope_500Medium' },
   error: {
     flex: 1,
     marginLeft: 5,

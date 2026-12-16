@@ -1,3 +1,4 @@
+import { walletPhotoUrl } from '../../lib/walletPhoto';
 import { WalletQRContent } from '../Wallet/WalletQRContent';
 import { useFeatureAppearance, useMainAppearance } from '../../shared/appearance/useAppearance';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -132,10 +133,10 @@ export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop,
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) return;
       const { data } = await supabase.from('profiles').select('full_name,avatar_url').eq('id', auth.user.id).maybeSingle();
-      if (active) {setProfileName(data?.full_name?.trim() || (typeof auth.user.user_metadata?.full_name === 'string' ? auth.user.user_metadata.full_name.trim() : '') || 'Wantiss member');setProfileAvatar(data?.avatar_url||null);}
+      if (active) {setProfileName(data?.full_name?.trim() || (typeof auth.user.user_metadata?.full_name === 'string' ? auth.user.user_metadata.full_name.trim() : '') || 'Wantiss member');setProfileAvatar(isWallet ? walletPhotoUrl(data?.avatar_url, auth.user.user_metadata?.wallet_hidden_avatar_url) : data?.avatar_url || null);}
     })().catch(() => undefined);
     return () => { active = false; };
-  }, [kind]);
+  }, [kind, isWallet]);
 
   const chooseQRFromLibrary = async () => {
     let scanStage = 'starting';

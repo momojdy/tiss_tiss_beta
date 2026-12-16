@@ -46,7 +46,7 @@ function WalletBottomNav({ onHomePress, onMePress, onQRPress }: { onHomePress?: 
           <WalletNavIcon name="contacts" color={walletForeground(MUTED,dark)} />
           <Text style={styles.walletNavLabelMuted}>Contacts</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Scan a Wantiss QR" onPress={onQRPress} style={styles.walletNavItem}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Scan a Wantiss QR" disabled={!onQRPress} onPress={onQRPress} style={styles.walletNavItem}>
           <MaterialCommunityIcons name="qrcode-scan" size={48} color={NAV_GREEN} />
         </Pressable>
         <Pressable style={styles.walletNavItem}>
@@ -86,6 +86,7 @@ export default function WalletHomeScreen({
 }: Props) {
   const {styles,dark}=useStyles();
   const { toggle } = useFeatureAppearance('wallet');
+  const [walletClosed, setWalletClosed] = useState(false);
   const [quickMenuOpen, setQuickMenuOpen] = useState(false);
   const [unread, setUnread] = useState<{ count: number; origin?: Feature }>({ count: 0 });
   useEffect(() => {
@@ -111,19 +112,19 @@ export default function WalletHomeScreen({
         onBack={onBack ?? (() => {})}
         onNotificationsPress={onNotificationsPress}
         onQuickMenuPress={onQuickMenuAction ? () => setQuickMenuOpen(true) : undefined}
-        onWalletQrPress={onQRPress}
+        onWalletQrPress={walletClosed ? undefined : onQRPress}
       />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
       >
-        <WalletBalance />
+        <WalletBalance onClosedChange={setWalletClosed} />
         <WalletPoints />
         <View style={styles.actionsRow}>
           {[
             { label: 'Top up', icon: 'arrow-collapse-up' as const },
-            { label: 'Send', icon: 'send-money' as const, onPress: onScanPress },
-            { label: 'Request', icon: 'request-money' as const, onPress: onQRPress },
+            { label: 'Send', icon: 'send-money' as const, onPress: walletClosed ? undefined : onScanPress },
+            { label: 'Request', icon: 'request-money' as const, onPress: walletClosed ? undefined : onQRPress },
             { label: 'Withdraw', icon: 'arrow-collapse-down' as const },
             { label: 'Utility', icon: 'water-outline' as const },
           ].map(action => (
@@ -146,7 +147,7 @@ export default function WalletHomeScreen({
           <InviteFriendRow />
         </View>
       </ScrollView>
-      <WalletBottomNav onHomePress={onHomePress} onMePress={onMePress} onQRPress={onScanPress} />
+      <WalletBottomNav onHomePress={onHomePress} onMePress={onMePress} onQRPress={walletClosed ? undefined : onScanPress} />
       <Modal visible={quickMenuOpen} transparent statusBarTranslucent onRequestClose={() => setQuickMenuOpen(false)}>
         <PreviewChatQuickMenu page="menu" feature="wallet" dark={dark} inbox={walletInbox} reducedMotion={false}
           onAppearanceToggle={toggle}

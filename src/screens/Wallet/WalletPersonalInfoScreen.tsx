@@ -1,6 +1,8 @@
+import { changeProfilePhoto } from '../../lib/profilePhoto';
+import { walletPhotoUrl } from '../../lib/walletPhoto';
 import { useWalletTheme, walletForeground } from '../../shared/appearance/walletStyles';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Image, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Feather } from '@expo/vector-icons';
@@ -30,11 +32,15 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
   const [countryIso, setCountryIso] = useState('PH');
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
   const [countrySearch, setCountrySearch] = useState('');
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [sharedAvatar, setSharedAvatar] = useState<string | null>(null);
+  const [hiddenAvatar, setHiddenAvatar] = useState<unknown>(null);
+  const [photoMenuOpen, setPhotoMenuOpen] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const photoWrite = useRef(false);
+  const avatarUrl = walletPhotoUrl(sharedAvatar, hiddenAvatar);
   const [initialName, setInitialName] = useState('');
   const [initialPhone, setInitialPhone] = useState('');
   const [initialCountryIso, setInitialCountryIso] = useState('PH');
-  const [initialAvatar, setInitialAvatar] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -50,7 +56,6 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
           .eq('id', user.id).maybeSingle();
         const name = profile?.full_name ?? user.user_metadata?.full_name ?? '';
         const phone = profile?.phone_number ?? user.user_metadata?.phone_number ?? '';
-        const storedCode = user.user_metadata?.phone_country_code ?? '+63';
         const storedIso = user.user_metadata?.phone_country_iso ?? 'PH';
         const avatar = profile ? profile.avatar_url : user.user_metadata?.avatar_url ?? null;
         const userEmail = profile?.email ?? user.email ?? '';
@@ -58,7 +63,8 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
           setFullName(name); setInitialName(name);
           setPhoneNumber(phone); setInitialPhone(phone);
           setCountryIso(storedIso); setInitialCountryIso(storedIso);
-          setAvatarUrl(avatar); setInitialAvatar(avatar);
+          setSharedAvatar(avatar?.trim() || null);
+          setHiddenAvatar(user.user_metadata?.wallet_hidden_avatar_url);
           setEmail(userEmail);
         }
       } finally {
@@ -68,45 +74,35 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
     return () => { active = false; };
   }, []);
 
-  const choosePhoto = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      Alert.alert('Photo access needed', 'Allow photo access to choose a profile picture.');
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.85,
-    });
-    if (result.canceled || !result.assets[0]) return;
-
-    const asset = result.assets[0];
-    const { data } = await supabase.auth.getUser();
-    const user = data.user;
-    if (!user) return;
-
+  const changePhoto = async (action: 'upload' | 'hide' | 'show') => {
+    if (photoWrite.current || saving) return;
+    photoWrite.current = true;
     setSaving(true);
+    setPhotoError('');
     try {
-      const response = await fetch(asset.uri);
-      const blob = await response.blob();
-      const ext = asset.mimeType?.split('/')[1] || 'jpg';
-      const path = user.id + '/avatar.' + ext;
-      const { error: uploadError } = await supabase.storage.from('wallet-avatars')
-        .upload(path, blob, { contentType: asset.mimeType || 'image/jpeg', upsert: true });
-      if (uploadError) throw uploadError;
+      const { data, error } = await supabase.auth.getUser();
+      const user = data.user;
+      if (error || !user) throw new Error('Sign in again to change your photo.');
 
-      const { data: publicData } = supabase.storage.from('wallet-avatars').getPublicUrl(path);
-      const url = publicData.publicUrl + '?v=' + Date.now();
-      const { error } = await supabase.from('profiles').update({ avatar_url: url }).eq('id', user.id);
-      if (error) throw error;
-      const { error: authError } = await supabase.auth.updateUser({ data: { avatar_url: url } });
-      if (authError) throw authError;
-      setAvatarUrl(url); setInitialAvatar(url);
+      if (action === 'upload') {
+        const result = await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.85,
+        });
+        if (result.canceled || !result.assets[0]) return;
+        const { avatarUrl: updated } = await changeProfilePhoto(user.id, sharedAvatar, result.assets[0]);
+        setSharedAvatar(updated);
+      } else {
+        const nextHidden = action === 'hide' ? sharedAvatar : null;
+        const { error: preferenceError } = await supabase.auth.updateUser({ data: { wallet_hidden_avatar_url: nextHidden } });
+        if (preferenceError) throw new Error('The Wallet photo preference could not be saved.');
+        setHiddenAvatar(nextHidden);
+      }
+
+      setPhotoMenuOpen(false);
     } catch (error) {
-      Alert.alert('Could not update photo', error instanceof Error ? error.message : 'Please try again.');
+      setPhotoError(error instanceof Error ? error.message : 'Try again to change your Wallet photo.');
     } finally {
+      photoWrite.current = false;
       setSaving(false);
     }
   };
@@ -137,7 +133,7 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
     }
   };
 
-  const dirty = fullName.trim() !== initialName.trim() || phoneNumber.trim() !== initialPhone.trim() || countryIso !== initialCountryIso || avatarUrl !== initialAvatar;
+  const dirty = fullName.trim() !== initialName.trim() || phoneNumber.trim() !== initialPhone.trim() || countryIso !== initialCountryIso;
   const selectedCountry = COUNTRIES.find(country => country.code === countryIso) ?? COUNTRIES.find(country => country.code === 'PH')!;
   const selectedDialCode = getDialCode(countryIso);
 
@@ -148,7 +144,7 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-          <Pressable onPress={choosePhoto} disabled={loading || saving} style={styles.avatarWrap} accessibilityRole="button" accessibilityLabel="Change profile photo">
+          <Pressable onPress={() => { setPhotoError(''); setPhotoMenuOpen(true); }} disabled={loading || saving} style={styles.avatarWrap} accessibilityRole="button" accessibilityLabel="Wallet photo options">
             {avatarUrl ? <Image source={{ uri: avatarUrl }} style={styles.avatarImage} /> : (
               <View style={styles.avatarPlaceholder}>
                 <Feather name="user" size={38} color={walletForeground(TEXT,dark)} />
@@ -194,6 +190,31 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
+      <Modal visible={photoMenuOpen} transparent animationType="slide" onRequestClose={() => { if (!saving) setPhotoMenuOpen(false); }}>
+        <View style={styles.countryScrim}>
+          <View style={styles.photoSheet} accessibilityViewIsModal>
+            <Text accessibilityRole="header" style={styles.countryTitle}>Wallet photo</Text>
+            <Pressable accessibilityRole="button" disabled={saving} onPress={() => void changePhoto('upload')} style={styles.photoOption}>
+              <Text style={styles.photoOptionText}>Change profile photo</Text>
+              <Text style={styles.photoOptionDetail}>This updates your photo across Wantiss.</Text>
+            </Pressable>
+            {avatarUrl ? (
+              <Pressable accessibilityRole="button" disabled={saving} onPress={() => void changePhoto('hide')} style={styles.photoOption}>
+                <Text style={styles.photoOptionText}>Remove from Wallet</Text>
+                <Text style={styles.photoOptionDetail}>Your profile photo stays visible elsewhere on Wantiss.</Text>
+              </Pressable>
+            ) : sharedAvatar ? (
+              <Pressable accessibilityRole="button" disabled={saving} onPress={() => void changePhoto('show')} style={styles.photoOption}>
+                <Text style={styles.photoOptionText}>Show profile photo in Wallet</Text>
+              </Pressable>
+            ) : null}
+            {photoError ? <Text accessibilityRole="alert" style={styles.photoOptionDetail}>{photoError}</Text> : null}
+            <Pressable accessibilityRole="button" disabled={saving} onPress={() => setPhotoMenuOpen(false)} style={styles.photoOption}>
+              <Text style={styles.photoOptionText}>{saving ? 'Updating…' : 'Cancel'}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
       <Modal visible={countryPickerOpen} transparent animationType="slide" onRequestClose={() => setCountryPickerOpen(false)}>
         <Pressable style={styles.countryScrim} onPress={() => { Keyboard.dismiss(); setCountryPickerOpen(false); }}>
           <Pressable style={styles.countrySheet} onPress={() => {}}>
@@ -237,6 +258,10 @@ const lightStyles = StyleSheet.create({
   countryFlag: { fontSize: 20 },
   countryCode: { color: TEXT, fontSize: 14, fontFamily: 'Inter_500Medium' },
   countryScrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
+  photoSheet: { backgroundColor: BACKGROUND, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 27 },
+  photoOption: { minHeight: 47, justifyContent: 'center', paddingVertical: 8, gap: 3 },
+  photoOptionText: { color: TEXT, fontSize: 15, fontWeight: '500' },
+  photoOptionDetail: { color: MUTED, fontSize: 13, lineHeight: 18 },
   countrySheet: { height: '78%', backgroundColor: BACKGROUND, borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12 },
   countryTitle: { color: TEXT, fontSize: 18, fontWeight: '500', marginBottom: 12 },
   countryList: { flex: 1 },

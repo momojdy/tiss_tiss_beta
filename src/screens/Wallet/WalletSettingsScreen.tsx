@@ -1,3 +1,5 @@
+import { walletPhotoUrl } from '../../lib/walletPhoto';
+import WalletLifecycleScreen from './WalletLifecycleScreen';
 import { WalletNationality } from './WalletNationality';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import {useWalletTheme,walletForeground} from '../../shared/appearance/walletStyles';
@@ -1282,7 +1284,7 @@ type Props = {
 };
 
 type Profile = { full_name: string | null; email: string | null; avatar_url: string | null };
-type Wallet = { id: string; balance: number };
+type Wallet = { id: string; closed_at?: string | null; account_number?: string | null };
 
 function SettingsGroup({title,children}: {title:string;children:React.ReactNode}) {
   const {styles}=useStyles();
@@ -1294,19 +1296,20 @@ function SettingsGroup({title,children}: {title:string;children:React.ReactNode}
   );
 }
 
-function SettingsRow({icon,label,onPress}: {
+function SettingsRow({ icon, label, onPress, destructive }: {
   icon: React.ComponentProps<typeof Feather>['name'];
   label: string;
+  destructive?: boolean;
   onPress?: () => void;
 }) {
   const {styles,dark}=useStyles();
   if (!onPress) return null;
-  const ink = walletForeground(TEXT,dark);
+  const ink = destructive ? (dark ? '#FDA4AF' : '#AE2439') : walletForeground(TEXT,dark);
   return (
     <Pressable onPress={onPress} style={styles.row} accessibilityRole="button" accessibilityLabel={label}>
       <Feather name={icon} size={19} color={ink} />
       <View style={styles.rowCopy}>
-        <Text style={styles.rowLabel}>{label}</Text>
+        <Text style={[styles.rowLabel, { color: ink }]}>{label}</Text>
       </View>
       <Feather name="chevron-right" size={17} color={walletForeground(MUTED,dark)} />
     </Pressable>
@@ -1328,6 +1331,7 @@ export default function WalletSettingsScreen({
   const {styles,dark}=useStyles();
   const [profile, setProfile] = useState<Profile>({ full_name: null, email: null, avatar_url: null });
   const [wallet, setWallet] = useState<Wallet | null>(null);
+  const [lifecycle, setLifecycle] = useState<'close' | 'open' | null>(null);
   const [walletLoading, setWalletLoading] = useState(true);
   const [legacyCountryCode, setLegacyCountryCode] = useState<string | null>(null);
   const [walletQrToken, setWalletQrToken] = useState<string | null>(null);
@@ -1342,17 +1346,20 @@ export default function WalletSettingsScreen({
 
       const [{ data: profileRow }, { data: walletRow }] = await Promise.all([
         supabase.from('profiles').select('full_name, email, avatar_url').eq('id', user.id).maybeSingle(),
-        supabase.from('wallets').select('id, balance').eq('user_id', user.id).maybeSingle(),
+        supabase.from('wallets').select().eq('user_id', user.id).maybeSingle(),
       ]);
 
       setProfile({
         full_name: profileRow?.full_name ?? user.user_metadata?.full_name ?? null,
         email: profileRow?.email ?? user.email ?? null,
-        avatar_url: profileRow ? profileRow.avatar_url : user.user_metadata?.avatar_url ?? null,
+        avatar_url: walletPhotoUrl(
+          profileRow ? profileRow.avatar_url : user.user_metadata?.avatar_url,
+          user.user_metadata?.wallet_hidden_avatar_url,
+        ),
       });
 
-      setWallet(walletRow ? { id: String(walletRow.id), balance: Number(walletRow.balance ?? 0) } : null);
-      if (walletRow?.id) {
+      setWallet(walletRow ? { id: String(walletRow.id), closed_at: walletRow.closed_at, account_number: walletRow.account_number } : null);
+      if (walletRow?.id && !walletRow.closed_at) {
         const { data: qrData, error: qrError } = await supabase.rpc('get_my_wallet_receive_qr', { p_wallet_id: String(walletRow.id) });
         if (!qrError && qrData?.token) setWalletQrToken(qrData.token);
       } else setWalletQrToken(null);
@@ -1372,6 +1379,11 @@ export default function WalletSettingsScreen({
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  if (wallet && lifecycle) {
+    return <WalletLifecycleScreen walletId={wallet.id} opening={lifecycle === 'open'}
+      onBack={() => setLifecycle(null)} onComplete={() => { setLifecycle(null); void loadData(); }} />;
+  }
 
   return (
     <View style={styles.page}>
@@ -1393,10 +1405,12 @@ export default function WalletSettingsScreen({
           <View style={styles.profileCopy}>
             {profile.full_name ? <Text style={styles.profileName} numberOfLines={1}>{profile.full_name}</Text> : null}
             <Text style={styles.profileEmail} numberOfLines={1}>{profile.email || 'Email not available'}</Text>
+            {!walletLoading && !wallet?.closed_at && wallet?.account_number &&
+              <Text selectable style={styles.profileEmail}>Wallet number · {wallet.account_number}</Text>}
           </View>
-          <Pressable onPress={() => setWalletQrOpen(true)} accessibilityRole="button" accessibilityLabel="Expand wallet receiving QR" style={styles.qrPreview}>
+          {!walletLoading && wallet && !wallet.closed_at && <Pressable onPress={() => setWalletQrOpen(true)} accessibilityRole="button" accessibilityLabel="Expand wallet receiving QR" style={styles.qrPreview}>
             {walletQrToken ? <QRCode value={`wantiss://qr?token=${walletQrToken}`} size={48} color="#286337" backgroundColor="#FFFFFF" /> : <MaterialCommunityIcons name="qrcode" size={24} color={walletForeground(TEXT,dark)} />}
-          </Pressable>
+          </Pressable>}
         </View>
 
         {!walletLoading && !wallet ? (
@@ -1415,6 +1429,16 @@ export default function WalletSettingsScreen({
           <SettingsRow icon="credit-card" label="Payment methods" onPress={onPaymentMethodsPress} />
           <SettingsRow icon="clock" label="Transaction history" onPress={onHistoryPress} />
         </SettingsGroup>
+        {wallet && wallet.closed_at !== undefined && !walletLoading ? (
+          <SettingsGroup title="Wallet management">
+            {wallet.closed_at ? (
+              <>
+                <Text style={styles.closedStatus}>Wallet closed</Text>
+                <SettingsRow icon="plus" label="Open a new Wallet" onPress={() => setLifecycle('open')} />
+              </>
+            ) : <SettingsRow icon="trash-2" label="Delete Wallet" onPress={() => setLifecycle('close')} destructive />}
+          </SettingsGroup>
+        ) : null}
         {onHelpCenterPress || onPrivacyPress || onDataRightsPress ? (
           <SettingsGroup title="Support">
             <SettingsRow icon="help-circle" label="Help Center" onPress={onHelpCenterPress} />
@@ -1463,6 +1487,7 @@ const styles = StyleSheet.create({
   group: { backgroundColor: '#FFFFFF', borderRadius: 14, paddingHorizontal: 14 },
   sectionTitle: { color: MUTED, fontSize: 13, fontWeight: '500', paddingHorizontal: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 53, paddingVertical: 9 },
+  closedStatus: { color: MUTED, fontSize: 14, paddingTop: 12 },
   rowCopy: { flex: 1, gap: 2 },
   rowLabel: { color: TEXT, fontSize: 15, fontWeight: '500' },
   empty: { alignItems: 'center', paddingHorizontal: 28, paddingTop: 36, paddingBottom: 4 },

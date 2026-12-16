@@ -5,13 +5,13 @@ import {originIndicator,contrastInk,type Feature} from '../../shared/featurePale
 import {usePaletteDocument} from '../../shared/featurePalette/useFeaturePalette';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { ThinMenuIcon } from '../../shared/quickMenu/ThinMenuIcon';
 
 const SAGE_TINT = '#DCE8D2';
 const OLIVE = '#1A2517';
 const BADGE = '#C2148A';
 
-type IconName = 'bell-outline' | 'qrcode-scan';
+type IconName = 'bell' | 'wallet-qr';
 
 function HeaderIconButton({ icon, onPress, badgeCount = 0, badgeColor = BADGE, label }: {
   icon: IconName; onPress: () => void; badgeCount?: number; badgeColor?: string; label: string;
@@ -20,7 +20,7 @@ function HeaderIconButton({ icon, onPress, badgeCount = 0, badgeColor = BADGE, l
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={styles.iconButton}>
       <View style={styles.iconStack}>
-        <MaterialCommunityIcons name={icon} size={20} color={walletForeground(OLIVE,dark)} />
+        <ThinMenuIcon name={icon} size={20} color={walletForeground(OLIVE,dark)} />
         {badgeCount > 0 && (
           <View style={[styles.badge, {backgroundColor: badgeColor}]}>
             <Text style={[styles.badgeText, {color: contrastInk(badgeColor)}]}>{badgeCount >= 100 ? '99+' : String(badgeCount)}</Text>
@@ -42,8 +42,8 @@ export default function WalletHeader({ onBack, onNotificationsPress, onQuickMenu
   return (
     <WalletPageHeader title="Wallet" home onBack={onBack} right={
       <View style={styles.rightSide}>
-        <HeaderIconButton icon="qrcode-scan" label="My Wallet QR" onPress={onWalletQrPress ?? (() => {})} />
-        <HeaderIconButton icon="bell-outline" label="Notifications" badgeCount={unread.count} badgeColor={badgeColor} onPress={onNotificationsPress ?? (() => {})} />
+        {onWalletQrPress && <HeaderIconButton icon="wallet-qr" label="My Wallet QR" onPress={onWalletQrPress} />}
+        <HeaderIconButton icon="bell" label="Notifications" badgeCount={unread.count} badgeColor={badgeColor} onPress={onNotificationsPress ?? (() => {})} />
         {onQuickMenuPress ? (
           <Pressable testID="wallet-quick-menu" accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu"
             onPress={onQuickMenuPress} style={[styles.iconButton, styles.dots]}>

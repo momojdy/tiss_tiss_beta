@@ -1294,6 +1294,16 @@ The independent Main appearance now drives the Home background and status bar, c
 
 Me and all six existing cards/rows now use Main's manual appearance. Dark colors are confined to dark mode; original light gradients, type sizes and weights, icons and geometry are preserved, including the savings amount at 18px/700. Historical source and dark icon guards remain. Discovery/commerce, Wallet surfaces, Flyz, Frenzies and other unthemed screens still require dedicated coverage and native verification. No backend changes or deployment.
 
+### 2026-12-16 — Wallet photos, card spacing and closure
+
+Wantiss Crédité puts 18 units of space between the masked number and cardholder name. The Wallet header uses thin 1.25-unit strokes for the QR and notification icons.
+
+Wallet → Account → Account details uses the same photo as the main Wantiss profile. A photo uploaded on either screen becomes the shared photo. Remove from Wallet hides that photo in Wallet Account and on the Wallet QR, while the main profile keeps it. Members can restore the photo in Wallet. A newly uploaded profile photo appears on both surfaces. Supabase migration `20261216092942` applies the same preference when another member scans the Wallet QR.
+
+The closure candidate adds Delete Wallet under Wallet → Account, preset reasons and a custom Other reason. It requires a zero balance and resolved pending transactions, preserves transaction history, and opens a new Wallet with a fresh number and QR code. Refunds issued for a closed Wallet enter the Support queue for manual handling, including when the member has already opened another Wallet. The UI exposes closure controls only when the backend supports them. The [SQL candidate](supabase/operations/wallet_closure_and_reopening_candidate.sql) remains outside the deployment migrations pending staging and production review. Automated approval blocked the production application because it changes financial write paths and removes the closed Wallet row after archiving it during reopening.
+
+Light and dark mobile-web fixtures and a local PostgreSQL test exercised the new flows. The mobile-web checks also covered the live schema without closure support. TypeScript and the targeted tests passed. Repository-wide lint reports existing errors. Native photo picker behavior and live Wallet closure, reopening and refund handling still require verification.
+
 ### 2026-12-16 — Wallet nationality and icon refinements
 
 The Wallet account header opens “What’s your nationality?” Members can save one country or enable Dual nationality and save two. With two countries, the header combines the left half of the first flag with the right half of the second. Supabase migration `20261216091412` enforces a 120-day cooldown starting at confirmation or a later change. Repeating the same save keeps the original unlock date. The old Wallet flag can prefill the first selection, and the first confirmation starts its cooldown.
