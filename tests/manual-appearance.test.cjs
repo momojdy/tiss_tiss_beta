@@ -63,9 +63,10 @@ test('Main Settings uses the existing Wantiss quick menu and local appearance co
  assert.ok(settings.includes('<PreviewChatQuickMenu page="menu" dark={appearance.dark} inbox={inbox}'));
  assert.ok(settings.includes("if(action!=='dark')onQuickMenuAction(action)"));
  assert.ok(settings.includes('onRequestClose={()=>setQuickMenuOpen(false)}'));
- assert.ok(app.includes("setInboxReturnScreen('settings');setBuyerScreen(action)"));
- assert.ok(app.includes("setQuickMenuReturnScreen('settings')"));
- assert.ok(app.includes("setSavedReturnScreen('settings')"));
+ assert.ok(app.includes("onQuickMenuAction={action=>openSettingsOrQrQuickMenu(action,'settings')}"));
+ assert.match(app,/setInboxReturnScreen\(origin\);\s*setBuyerScreen\(action\)/);
+ assert.ok(app.includes("setQuickMenuReturnScreen(origin)"));
+ assert.ok(app.includes("setSavedReturnScreen(origin)"));
 });
 
 

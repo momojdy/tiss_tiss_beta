@@ -61,7 +61,7 @@ function PublishedWorkArtwork({post,c}:{post:Post;c:Palette}){
 }
 
 type MemberQrNavigation=Pick<React.ComponentProps<typeof QRIdentityScreen>,
- 'onOpenBuyer'|'onOpenShop'|'onOpenWallet'|'onOpenHelpPay'>;
+ 'onOpenBuyer'|'onOpenShop'|'onOpenWallet'|'onOpenHelpPay'|'onQuickMenuAction'|'inbox'>;
 
 import {MembershipPreview} from './membership/MembershipPreview';
 import {WardrobeSourceSheet,WardrobeMediaPreview,type WardrobeMode} from './membership/WardrobeImportPreview';

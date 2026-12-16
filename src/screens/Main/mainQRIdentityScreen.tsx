@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import QRCode from 'react-native-qrcode-svg';
 import { Camera, CameraView, scanFromURLAsync, useCameraPermissions } from 'expo-camera';
@@ -13,6 +13,10 @@ import { MAIN_DARK } from '../../shared/appearance/mainStyles';
 import { StatusBar } from 'expo-status-bar';
 import {helpPayIdFromLink} from '../../features/Goodies/helpPayApi';
 
+import {QUICK_MENU_DOT_SIZES} from '../../shared/quickMenu/FloatingQuickMenuButton';
+import type {QuickMenuAction, QuickMenuInbox} from '../../shared/quickMenu/menuContract';
+import {PreviewChatQuickMenu} from './home/discovery/PreviewChatQuickMenu';
+
 type QRKind = 'buyer_identity' | 'wallet_receive' | 'vendor_shop';
 type Props = {
   kind: QRKind;
@@ -24,6 +28,8 @@ type Props = {
   autoScan?: boolean;
   onOpenBuyer?: (recipient?: any) => void;
   onPrivacyPress?: () => void;
+  onQuickMenuAction?: (action: Exclude<QuickMenuAction, 'dark'>) => void;
+  inbox?: QuickMenuInbox;
   initialToken?: string | null;
   displayToken?: string | null;
 };
@@ -33,12 +39,13 @@ const THEMES = {
   wallet_receive: { title: 'Add me', subtitle: '', color: '#438C53', pale: '#EFF8EF' },
   vendor_shop: { title: 'Your shop QR', subtitle: 'Let customers open your public shop', color: '#397BC6', pale: '#EEF5FF' },
 };
-export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop, onOpenWallet, onOpenHelpPay, autoScan=false, onOpenBuyer, onPrivacyPress, initialToken, displayToken }: Props) {
+export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop, onOpenWallet, onOpenHelpPay, autoScan=false, onOpenBuyer, onPrivacyPress, onQuickMenuAction, inbox, initialToken, displayToken }: Props) {
   const { dark } = useMainAppearance();
   const theme = THEMES[kind];
   const darkBuyer = kind === 'buyer_identity' && dark;
   const buyerActionColor = darkBuyer ? MAIN_DARK.ink : '#28232A';
   const insets = useSafeAreaInsets();
+  const [quickMenuOpen, setQuickMenuOpen] = useState(false);
   const [record, setRecord] = useState<any>(null);
   const [busy, setBusy] = useState(true);
   const [wantissNumber, setWantissNumber] = useState('');
@@ -234,6 +241,13 @@ export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop,
     <View style={[styles.header, darkBuyer && styles.darkHeader, { paddingTop: insets.top, height: 100 }]}>
       <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={[styles.back, kind === 'buyer_identity' ? styles.buyerBack : styles.walletBack]}>{kind === 'wallet_receive' ? <MaterialCommunityIcons name="arrow-left" size={20} color="#1A2517" /> : <Ionicons name="chevron-back" size={23} color={darkBuyer ? MAIN_DARK.accent : "#c2007A"} />}</Pressable>
       {kind === 'wallet_receive' ? <Text style={styles.headerTitle}>Pay / add me</Text> : null}
+      {kind === 'buyer_identity' && !initialToken && onQuickMenuAction ? (
+        <Pressable testID="buyer-qr-quick-menu" accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu"
+          onPress={() => setQuickMenuOpen(true)} style={styles.quickMenuButton}>
+          {QUICK_MENU_DOT_SIZES.map(size => <View key={size} style={{ width: size, height: size, borderRadius: size / 2,
+            backgroundColor: darkBuyer ? MAIN_DARK.accent : theme.color }} />)}
+        </Pressable>
+      ) : null}
     </View>
     <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
       <View style={[styles.hero, kind === 'buyer_identity' ? styles.buyerHero : { backgroundColor: theme.pale, borderColor: theme.color }, darkBuyer && styles.darkPage]}>
@@ -284,6 +298,15 @@ export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop,
         </View> : null}
       </View> : null}
     </ScrollView>
+    {quickMenuOpen && kind === 'buyer_identity' && !initialToken && onQuickMenuAction ? (
+      <Modal visible transparent statusBarTranslucent onRequestClose={() => setQuickMenuOpen(false)}>
+        <PreviewChatQuickMenu page="menu" dark={darkBuyer} inbox={inbox} reducedMotion={false}
+          testID="buyer-qr-quick-menu-sheet" onClose={() => setQuickMenuOpen(false)} onAction={action => {
+            setQuickMenuOpen(false);
+            if (action !== 'dark') onQuickMenuAction(action);
+          }} />
+      </Modal>
+    ) : null}
   </KeyboardAvoidingView>;
 }
 function makeRequestId() {
@@ -293,6 +316,7 @@ function makeRequestId() {
   });
 }
 const styles = StyleSheet.create({
+  quickMenuButton: { marginLeft: 'auto', width: 44, height: 44, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 3 },
   darkPage: { backgroundColor: MAIN_DARK.background },
   darkHeader: { backgroundColor: MAIN_DARK.background, borderBottomColor: MAIN_DARK.line },
   darkAvatar: { backgroundColor: MAIN_DARK.raised },
