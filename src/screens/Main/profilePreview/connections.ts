@@ -1,5 +1,5 @@
 import { supabase } from '../../../lib/supabase';
-import type {CreatorNoticeKind} from './creator-insights';
+import {isCreatorNotice,type CreatorNoticeKind} from './creator-insights';
 
 export const connectionTabs = ['followers', 'following', 'friends'] as const;
 export type ConnectionTab = typeof connectionTabs[number];
@@ -203,7 +203,8 @@ export function watchConnectionNotifications(refresh: () => void) {
     channel = supabase.channel('connection-notifications-' + data.user.id + '-' + (++notificationSubscription))
       .on('postgres_changes', {event:'*', schema:'public', table:'notifications', filter:'user_id=eq.'+data.user.id}, change => {
         const row = change.new as Partial<{feature_name:string; notification_type:string}>;
-        if ((row.feature_name === 'connections' && row.notification_type === 'connection_follow') ||
+        if ((row.feature_name === 'creator' && isCreatorNotice(row.notification_type)) ||
+          (row.feature_name === 'connections' && row.notification_type === 'connection_follow') ||
           (row.feature_name === 'messages' && (row.notification_type === 'friend_request' || row.notification_type === 'friend_accepted'))) refresh();
       }).subscribe();
   }).catch(() => {});

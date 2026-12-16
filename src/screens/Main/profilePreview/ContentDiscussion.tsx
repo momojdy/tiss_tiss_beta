@@ -200,7 +200,7 @@ export function MemberProfileModal({ person, close }: { person: ConnectionPerson
     onRequestClose={() => { if (!profileBack.current?.()) close(); }}>
     <SafeAreaProvider style={{ flex: 1, backgroundColor: palette(dark).bg }}>
       <Suspense fallback={<ActivityIndicator color={palette(dark).accent} />}>
-        <MemberProfile connectionProfileId={person.id} connectionProfileSeed={person}
+        <MemberProfile connectionProfileId={person.id}
           registerConnectionBack={register} onBack={close} />
       </Suspense>
     </SafeAreaProvider>
@@ -234,7 +234,7 @@ export function DiscussionModal({ kind, id, close, preview }: { kind: Discussion
         </ScrollView>
       </KeyboardAvoidingView>
       {person ? <Suspense fallback={<ActivityIndicator color={c.accent} />}>
-        <MemberProfile connectionProfileId={person.id} connectionProfileSeed={person}
+        <MemberProfile connectionProfileId={person.id}
           registerConnectionBack={register} onBack={closePerson} />
       </Suspense> : null}
     </SafeAreaProvider>

@@ -15,12 +15,11 @@ type GiftAmounts = { subtotal: number; deliveryFee: number; serviceFee: number; 
 type CheckoutPane = 'payment' | 'wallet' | 'card' | 'review';
 
 export function WishCheckout({ c, name, amounts, viewerId, busy, error, onBack, onPay }: {
-  c: Palette; name: string; amounts: GiftAmounts; viewerId?: string; busy?: boolean; error?: string;
-  onBack: () => void; onPay?: () => void;
+  c: Palette; name: string; amounts: GiftAmounts; viewerId: string; busy?: boolean; error?: string;
+  onBack: () => void; onPay: () => void;
 }) {
   const { t, locale } = useWantissLanguage();
   const { bottom } = useSafeAreaInsets();
-  const sample = !viewerId;
   const { total } = amounts;
   const [details, setDetails] = useState<PaymentDetails>();
   const [loadFailed, setLoadFailed] = useState(false);
@@ -36,7 +35,6 @@ export function WishCheckout({ c, name, amounts, viewerId, busy, error, onBack, 
   };
 
   useEffect(() => {
-    if (!viewerId) return;
     let active = true;
     void (async () => {
       try {
@@ -88,7 +86,7 @@ export function WishCheckout({ c, name, amounts, viewerId, busy, error, onBack, 
         break;
       case 'wallet':
         setPane('payment');
-        if (!sample) reload();
+        reload();
         break;
       case 'review':
         setPane('payment');
@@ -97,9 +95,9 @@ export function WishCheckout({ c, name, amounts, viewerId, busy, error, onBack, 
         onBack();
     }
   };
-  const balance = sample ? total + 15 : details?.balance;
-  const canPay = !!onPay && balance != null && balance >= total;
-  const cards = sample ? [] : details?.cards;
+  const balance = details?.balance;
+  const canPay = balance != null && balance >= total;
+  const cards = details?.cards;
   const hasWallet = balance != null;
   const balanceLabel = hasWallet ? t('Balance') + ' ' + money(balance) :
     loadFailed ? t('Balance unavailable') : details ? t('Wallet not created') : t('Loading balance…');
@@ -118,7 +116,7 @@ export function WishCheckout({ c, name, amounts, viewerId, busy, error, onBack, 
           {pane === 'wallet' ? <>
             {hasWallet ? <View>
               <View style={styles.balanceCard}>
-                <WalletBalance height={178} sampleBalance={sample ? balance : undefined}
+                <WalletBalance height={178}
                   contentLabel={(_, fallback) => t(fallback)} />
               </View>
               <CheckoutLink c={c} label={t('Top up')} icon="plus" disabled />
@@ -146,7 +144,7 @@ export function WishCheckout({ c, name, amounts, viewerId, busy, error, onBack, 
               <Text style={[styles.emptyCopy, { color: c.muted }]}>{t('Cards you add will appear here.')}</Text>
             </View> : null}
             {details?.cards === null ? <Text style={{ color: c.muted }}>{t('Saved cards could not be loaded.')}</Text> : null}
-            <CheckoutButton c={c} label={'+ ' + t('Add a card')} disabled={sample || !details || !hasWallet || busy}
+            <CheckoutButton c={c} label={'+ ' + t('Add a card')} disabled={!details || !hasWallet || busy}
               onPress={() => setPane('card')} />
             <Text style={[styles.hint, { color: c.muted }]}>{t('Gifts are paid with Wantiss Wallet.')}</Text>
           </> : <>
@@ -174,14 +172,13 @@ export function WishCheckout({ c, name, amounts, viewerId, busy, error, onBack, 
               <Text style={{ color: c.muted }}>{t('Payment method') + ' · ' + t('Wantiss Wallet')}</Text>
               {error ? <Text accessibilityRole="alert" style={{ color: c.ink }}>{t(error)}</Text> : null}
             </>}
-            {sample ? <Text style={[styles.hint, { color: c.muted }]}>{t('Sample checkout')}</Text> : null}
           </>}
         </ScrollView>
         {pane !== 'wallet' ? <View style={[styles.footer, { borderColor: c.line, paddingBottom: bottom + 12 }]}>
           {pane === 'payment' ?
-            <CheckoutButton c={c} label={t('Continue')} primary disabled={!sample && (!canPay || busy)} onPress={() => setPane('review')} /> :
-            <CheckoutButton c={c} label={t(sample ? 'Close sample checkout' : busy ? 'Processing…' : 'Buy with Wantiss Wallet')}
-              primary disabled={!sample && (!canPay || busy)} onPress={sample ? onBack : onPay} />}
+            <CheckoutButton c={c} label={t('Continue')} primary disabled={!canPay || busy} onPress={() => setPane('review')} /> :
+            <CheckoutButton c={c} label={t(busy ? 'Processing…' : 'Buy with Wantiss Wallet')}
+              primary disabled={!canPay || busy} onPress={onPay} />}
         </View> : null}
       </View>}
   </Modal>;

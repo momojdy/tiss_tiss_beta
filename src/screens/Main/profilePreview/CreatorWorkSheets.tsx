@@ -81,11 +81,10 @@ export function ShareProfileSheet({ c, loadLink, close, t = english }: {
   const canShare = Platform.OS !== 'web' || (typeof navigator !== 'undefined' && typeof navigator.share === 'function');
   const hint = status === 'loading' ? 'Preparing your profile link…' :
     status === 'failed' ? 'Could not load your profile link.' :
-    status === 'disabled' ? (loadLink ? 'Turn on Personal QR code in Privacy & Permissions to share your profile.' : 'Sign in to share your profile.') :
-    'This link opens your profile in the Wantiss app.';
+    status === 'disabled' ? (loadLink ? 'Turn on Personal QR code in Privacy & Permissions to share your profile.' : 'Sign in to share your profile.') : '';
 
   return <CreatorSheet c={c} title={t('Share profile')} close={close} dismissLabel={t('Dismiss sheet')}>
-    <Text accessibilityLiveRegion="polite" style={[styles.body, { color: c.muted }]}>{t(hint)}</Text>
+    {hint ? <Text accessibilityLiveRegion="polite" style={[styles.body, { color: c.muted }]}>{t(hint)}</Text> : null}
     {status === 'ready' ? <View style={styles.actions}>
       <Pressable accessibilityRole="button" onPress={() => void copy()} style={[styles.action, { backgroundColor: c.raised }]}>
         <Text style={[styles.actionText, { color: c.ink }]}>{t('Copy profile link')}</Text>

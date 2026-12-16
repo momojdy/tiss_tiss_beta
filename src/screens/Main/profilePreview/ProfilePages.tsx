@@ -10,7 +10,7 @@ import {compactBioSpacing} from '../../../shared/member/memberIdentity';
 import { CreatorSignature, workSignatureOpacity } from '../../../shared/member/CreatorSignature';
 import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
 import {Avatar,Empty,Glyph,IconButton,Pill,photos,profilePostImage,s,ACCENT,type Palette} from './profilePrimitives';
-import {RECORDS,TABS,filterPosts,toggleSelection,type Identity,type Privacy,type Post,type Tab,type Route,type RecordKey,type MemberConnectionKind} from './profilePreviewModel';
+import {RECORDS,TABS,filterPosts,toggleSelection,type Identity,type Post,type Tab,type Route,type RecordKey,type MemberConnectionKind} from './profilePreviewModel';
 import {WishRecognitionIcons} from '../home/discovery/PreviewWishlistScreen';
 import type {MemberAccount} from './useMemberAccount';
 import {BodyFigure,useProfilePreview} from './ProfilePreviewContext';
@@ -118,7 +118,7 @@ export function PrivatePage({c,dark,identity,locale,finance,earnedAchievements,a
  <Pressable testID="profile-body-avatar-entry" accessibilityRole="button" onPress={()=>go({id:'body-avatar',page:'bodyAvatar'})} style={[s.panel,glass,{marginHorizontal:10,marginTop:7}]}><View style={s.inline}><Glyph name="users" color={c.muted} size={16}/><Text style={{color:c.ink,fontSize:13,flex:1,fontWeight:'500'}}>My avatar</Text></View><View style={[s.inline,{marginTop:6}]}><BodyFigure avatar={avatar??undefined} width={52} height={90}/><View style={{flex:1}}><Text style={{fontSize:13,color:c.ink,fontWeight:'500'}}>Your head-to-toe avatar</Text><Text style={{fontSize:11,color:c.muted,marginTop:3}}>{avatar?'Ready to try on products':'Create a body avatar for product previews'}</Text></View><Text style={{color:c.accent,fontSize:12}}>{avatar?'Edit':'Create'} ›</Text></View></Pressable>
  {RECORDS.map(([key,title,description,value,action,icon])=><Pressable key={key} accessibilityRole="button" accessibilityLabel={title} onPress={()=>go({id:'record-'+key,page:'record',record:key,title})} style={[s.panel,glass,{marginHorizontal:10,marginTop:7}]}><View style={s.inline}><Glyph name={icon} color={c.muted} size={16}/><Text style={{color:c.ink,fontSize:13,flex:1,fontWeight:'500'}}>{title}</Text></View><View style={[s.inline,{marginTop:8,minHeight:35}]}>{key==='wardrobe'?<View style={{flexDirection:'row',gap:3}}>{[0,1,9].map(i=><Image key={i} source={photos[i]} style={{width:36,height:45,borderRadius:4}}/>)}</View>:null}<View style={{flex:1}}><Text style={{fontSize:13,fontWeight:'500',color:c.ink}}>{description}</Text>{(values[key]??value)?<Text style={{fontSize:12,color:c.muted,marginTop:4}}>{mask?'••••••':values[key]??value}</Text>:null}</View><Text style={{fontSize:12,color:c.accent}}>{action} ›</Text></View></Pressable>)}
  </ScrollView>
- <View style={[s.fixedHeader,{paddingTop:insets.top+5,backgroundColor:collapsed?c.surface:'transparent'}]}><IconButton name="back" label="Back" onPress={back} c={c}/>{collapsed?<>{onPhotoPress?<Pressable accessibilityRole="button" accessibilityLabel="Profile photo options" onPress={onPhotoPress}><Avatar key={account?.avatarUrl??''} size={30} c={c} uri={account?.avatarUrl}/></Pressable>:<Avatar key={account?.avatarUrl??''} size={30} c={c} uri={account?.avatarUrl}/>}<View style={[s.inline,{flex:1}]}><Text style={{flexShrink:1,color:c.ink,fontSize:14,fontWeight:'500'}} numberOfLines={1}>{name}</Text><GenderBadge label={account?.identity?.gender} choice={account?.genderChoice} color={c.accent}/></View></>:<View style={{flex:1}}/>}<Pressable accessibilityRole="button" onPress={()=>go({id:'social',page:'social'})} style={s.inline}><Text style={{fontSize:12,color:c.ink}}>Social profile</Text><Glyph name="next" color={c.ink} size={14}/></Pressable></View></View>;
+ <View style={[s.fixedHeader,{paddingTop:insets.top+5,backgroundColor:collapsed?c.surface:'transparent'}]}><IconButton name="back" label="Back" onPress={back} c={c}/>{collapsed?<>{onPhotoPress?<Pressable accessibilityRole="button" accessibilityLabel="Profile photo options" onPress={onPhotoPress}><Avatar key={account?.avatarUrl??''} size={30} c={c} uri={account?.avatarUrl}/></Pressable>:<Avatar key={account?.avatarUrl??''} size={30} c={c} uri={account?.avatarUrl}/>}<View style={[s.inline,{flex:1}]}><Text style={{flexShrink:1,color:c.ink,fontSize:14,fontWeight:'500'}} numberOfLines={1}>{name}</Text><GenderBadge label={account?.identity?.gender} choice={account?.genderChoice} color={c.accent}/></View></>:<View style={{flex:1}}/>}{liveAccount?<Pressable accessibilityRole="button" onPress={()=>go({id:'social',page:'social'})} style={s.inline}><Text style={{fontSize:12,color:c.ink}}>Social profile</Text><Glyph name="next" color={c.ink} size={14}/></Pressable>:null}</View></View>;
 }
 function headerPhotos(posts: Post[]) {
  return filterPosts(posts,'Works').flatMap(post=>{
@@ -272,26 +272,15 @@ const workHighlightStyles=StyleSheet.create({
  emoji:{fontSize:13,lineHeight:18},
 });
 
-export function SocialPage({c,dark,reduce=false,identity,privacy,posts,tab,setTab,privateOnly,setPrivateOnly,selected,setSelected,batch,setBatch,go,back,manage,share,create,demo,activity}:Common&{reduce?:boolean;privacy:Privacy;posts:Post[];tab:Tab;setTab:(t:Tab)=>void;privateOnly:boolean;setPrivateOnly:(v:boolean)=>void;selected:string[];setSelected:(v:string[])=>void;batch:boolean;setBatch:(v:boolean)=>void;manage:()=>void;share:()=>void;create?:()=>void;activity?:{feedback:React.ReactNode;translate:(source:string)=>string;owner:string;active:boolean;account?:MemberAccount;locale:string};demo?:{
- avatar:ImageSourcePropType;
- stats:string;
- recognition:{granted:number;received:number};
- beforeTabs:React.ReactNode;
- album:React.ReactNode;
-}}){
- const insets=useSafeAreaInsets(),{width}=useWindowDimensions();const [collection,setCollection]=useState('Content');const {recognition}=useProfilePreview();
+export function SocialPage({c,dark,reduce=false,identity,posts,tab,setTab,privateOnly,setPrivateOnly,selected,setSelected,batch,setBatch,go,back,manage,share,create,activity}:Common&{reduce?:boolean;posts:Post[];tab:Tab;setTab:(t:Tab)=>void;privateOnly:boolean;setPrivateOnly:(v:boolean)=>void;selected:string[];setSelected:(v:string[])=>void;batch:boolean;setBatch:(v:boolean)=>void;manage:()=>void;share:()=>void;create:()=>void;activity:{feedback:React.ReactNode;translate:(source:string)=>string;owner:string;active:boolean;account?:MemberAccount;locale:string};}){
+ const insets=useSafeAreaInsets(),{width}=useWindowDimensions();
  const socialScroll=useRef<ScrollView>(null);
  const [showTop,setShowTop]=useState(false);
- const contentWidth=demo?Math.min(width,480):width;
  const switchTab=(t:Tab)=>{setTab(t);setBatch(false);setSelected([]);};
  const swipe=PanResponder.create({onMoveShouldSetPanResponder:(_,g)=>Math.abs(g.dx)>24&&Math.abs(g.dx)>Math.abs(g.dy)*1.6,onPanResponderRelease:(_,g)=>{if(Math.abs(g.dx)>48){const i=TABS.indexOf(tab)+(g.dx<0?1:-1);if(TABS[i])switchTab(TABS[i]);}}});
- const albums=tab==='Collections'&&!activity&&collection==='Albums';
- const items=albums?[]:filterPosts(posts,tab,privateOnly);
- const activityFeedback=activity?.feedback;
- const t=activity?.translate??((source:string)=>source);
+ const items=filterPosts(posts,tab,privateOnly);
+ const {feedback:activityFeedback,translate:t,owner,active,account,locale}=activity;
  const highlights=headerPhotos(posts);
- const owner=activity?.owner;
- const active=activity?.active;
  const [giftResult,setGiftResult]=useState<{owner:string;counts:WishRecognitionCounts|null}>();
  useEffect(()=>{
   if(!owner||!active)return;
@@ -301,37 +290,36 @@ export function SocialPage({c,dark,reduce=false,identity,privacy,posts,tab,setTa
   }).catch(()=>{if(!controller.signal.aborted)setGiftResult(undefined);});
   return()=>controller.abort();
  },[owner,active]);
- const gifts=owner?(giftResult?.owner===owner?giftResult?.counts:null):(demo?.recognition??recognition);
- const count=(n:number|null|undefined)=>n==null?'—':new Intl.NumberFormat(activity?.locale).format(n);
+ const gifts=giftResult?.owner===owner?giftResult?.counts:null;
+ const count=(n:number|null|undefined)=>n==null?'—':new Intl.NumberFormat(locale).format(n);
  const connections=[['followers','Followers'],['following','Following']] as const;
- const account=activity?.account;
+ const bio=compactBioSpacing(identity.bio).trim();
  return <View style={{flex:1,backgroundColor:c.surface}}>
  <ScrollView ref={socialScroll} showsVerticalScrollIndicator={false} stickyHeaderIndices={[1]}
   scrollEventThrottle={16} onScroll={({nativeEvent})=>setShowTop(nativeEvent.contentOffset.y>560)} contentContainerStyle={{paddingBottom:insets.bottom+76}}>
- <View><LinearGradient colors={dark?[MAIN_DARK.raised,MAIN_DARK.pink,c.surface]:['#D3C8D5','#EAE4EA','#FFFFFF']} style={{paddingTop:insets.top+43}}>{privacy.highlights&&!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} highlights={highlights} owner={owner} active={active??true} go={go} t={t} animate={!reduce&&(active??true)}/>:<View style={{height:65}}/>}</LinearGradient>
+ <View><LinearGradient colors={dark?[MAIN_DARK.raised,MAIN_DARK.pink,c.surface]:['#D3C8D5','#EAE4EA','#FFFFFF']} style={{paddingTop:insets.top+43}}>{!(tab==='Works'&&(privateOnly||batch))?<WorkHighlights c={c} highlights={highlights} owner={owner} active={active} go={go} t={t} animate={!reduce&&active}/>:<View style={{height:65}}/>}</LinearGradient>
  <View style={{paddingHorizontal:14,paddingTop:12,paddingBottom:13,flexDirection:'row',gap:10,alignItems:'center'}}>
- {demo?<Image source={demo.avatar} style={{width:49,height:49,borderRadius:25}}/>:<Avatar c={c} size={49} uri={account?.avatarUrl}/>}
+ <Avatar key={account?.avatarUrl??''} c={c} size={49} uri={account?.avatarUrl}/>
  <View style={{flex:1}}>
   <Text style={{fontSize:18,fontWeight:'600',color:c.ink}} numberOfLines={1}>{identity.nickname}</Text>
   <View testID="profile-social-stats-with-gifts" style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8,marginTop:3}}>
-   {owner?<>{connections.map(([connection,label])=><Pressable key={connection} accessibilityRole="button"
+   {connections.map(([connection,label])=><Pressable key={connection} accessibilityRole="button"
       onPress={()=>go({id:'connections',page:'connections',connection})} hitSlop={6}>
       <Text style={{fontSize:11,color:c.muted}}>{count(account?.[connection])} {t(label)}</Text>
      </Pressable>)}
-    </>:<Text style={{fontSize:11,color:c.muted}}>{demo?.stats??'0 followers · 18 following · 0 likes'}</Text>}
    {gifts?<WishRecognitionIcons granted={gifts.granted??0} received={gifts.received??0}
      showGranted={gifts.granted!=null} showReceived={gifts.received!=null} compact
      onExplain={kind=>go({id:'wish-recognition',page:'utility',title:'Gift activity',giftDirection:kind==='received'?'Received':'Granted'})}/>:null}
   </View>
-  <Text style={{fontSize:10,color:c.muted,marginTop:5}}>{compactBioSpacing(identity.bio).trim()||t('Wantiss ID')}</Text>
- </View></View>{demo?.beforeTabs}</View>
- <View style={{backgroundColor:c.surface}}><View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:6,borderBottomColor:c.line,borderBottomWidth:StyleSheet.hairlineWidth}}>{TABS.map(t=><Pressable key={t} testID={'profile-tab-'+t} accessibilityRole="tab" accessibilityState={{selected:tab===t}} onPress={()=>switchTab(t)} style={{paddingVertical:11,paddingHorizontal:8,alignItems:'center'}}><Text style={{fontSize:13,color:tab===t?c.ink:c.muted,fontWeight:tab===t?'600':'400'}}>{t}</Text><View style={{height:2,width:18,backgroundColor:tab===t?c.accent:'transparent',marginTop:5,borderRadius:2}}/></Pressable>)}<View style={{flex:1}}/>{tab==='Works'?<IconButton name="list" label="Manage works" c={c} onPress={manage} size={18}/>:null}</View>
- {tab==='Collections'&&!activity?<View style={{flexDirection:'row',gap:8,padding:9}}>{['Content','Albums'].map(t=><Pill key={t} c={c} label={t} selected={collection===t} onPress={()=>setCollection(t)}/>)}</View>:null}
+  {account?.wantissNumber?<Text style={{fontSize:10,color:c.muted,marginTop:5}}>{t('Wantiss ID')} · {account.wantissNumber}</Text>:null}
+  {bio?<Text style={{fontSize:12,color:c.muted,marginTop:5}}>{bio}</Text>:null}
+ </View></View></View>
+ <View style={{backgroundColor:c.surface}}><View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:6,borderBottomColor:c.line,borderBottomWidth:StyleSheet.hairlineWidth}}>{TABS.map(item=><Pressable key={item} testID={'profile-tab-'+item} accessibilityRole="tab" aria-selected={tab===item} onPress={()=>switchTab(item)} style={{paddingVertical:11,paddingHorizontal:8,alignItems:'center'}}><Text style={{fontSize:13,color:tab===item?c.ink:c.muted,fontWeight:tab===item?'600':'400'}}>{t(item)}</Text><View style={{height:2,width:18,backgroundColor:tab===item?c.accent:'transparent',marginTop:5,borderRadius:2}}/></Pressable>)}<View style={{flex:1}}/>{tab==='Works'?<IconButton name="list" label={t('Manage works')} c={c} onPress={manage} size={18}/>:null}</View>
  {tab==='Works'&&(privateOnly||batch)?<View style={{flexDirection:'row',gap:8,padding:8}}>{privateOnly?<Pill c={c} label="Private works ×" onPress={()=>{setPrivateOnly(false);setSelected([]);}}/>:null}{batch?<Pill c={c} label={'Selected '+selected.length+' · Done'} onPress={()=>{setBatch(false);setSelected([]);}}/>:null}</View>:null}</View>
- <View {...swipe.panHandlers} style={{minHeight:255}}>{activityFeedback??(albums&&demo?demo.album:items.length?<View style={{flexDirection:'row',flexWrap:'wrap',paddingHorizontal:3,gap:5}}>{items.map(p=><Pressable key={p.id} onPress={()=>batch?setSelected(toggleSelection(selected,p.id)):go({id:p.id,page:'detail',post:p.id,title:p.title})} style={{width:(contentWidth-11)/2}}><View style={{aspectRatio:3/4,backgroundColor:c.raised,borderRadius:5,overflow:'hidden'}}>{profilePostImage(p)?<Image source={profilePostImage(p)} style={{width:'100%',height:'100%'}}/>:<Text numberOfLines={8} style={{color:c.ink,padding:12,paddingTop:28}}>{p.title}</Text>}<CreatorSignature path={p.signature} color={!profilePostImage(p)&&p.signatureChoice==='auto'?c.ink:p.signatureColor??(profilePostImage(p)?undefined:c.ink)} opacity={workSignatureOpacity}/>{!p.activity&&p.private?<View style={{position:'absolute',left:5,top:5,backgroundColor:'#0007',padding:3,borderRadius:4}}><Glyph name="lock" color="#FFF" size={14}/></View>:null}{batch?<View style={[s.selection,{backgroundColor:selected.includes(p.id)?ACCENT:'#0004'}]}>{selected.includes(p.id)?<Glyph name="check" color="#FFF" size={13}/>:null}</View>:null}</View>{p.title?<Text numberOfLines={2} style={{color:c.ink,fontSize:12,padding:5}}>{p.title}</Text>:null}<View style={[s.inline,{paddingHorizontal:5,paddingBottom:8}]}><Text style={{color:c.muted,fontSize:10,flex:1}}>{p.byline??(demo&&tab==='Works'?(p.private||privacy.works==='Only me'?'Only you':privacy.works==='Followers'?'Followers':'Shared with visitors'):'Creator')}</Text><Glyph name={tab==='Reactions'?'sparkle':'heart'} color={c.accent} size={13}/></View></Pressable>)}</View>:<Empty c={c} text={privateOnly?'No private works yet':'Nothing here yet'}/>)}</View>
+ <View {...swipe.panHandlers} style={{minHeight:255}}>{activityFeedback??(items.length?<View style={{flexDirection:'row',flexWrap:'wrap',paddingHorizontal:3,gap:5}}>{items.map(p=><Pressable key={p.id} accessibilityRole="button" accessibilityLabel={p.title||t('Open work')} accessibilityState={batch?{selected:selected.includes(p.id)}:undefined} onPress={()=>batch?setSelected(toggleSelection(selected,p.id)):go({id:p.id,page:'detail',post:p.id,title:p.title})} style={{width:(width-11)/2}}><View style={{aspectRatio:3/4,backgroundColor:c.raised,borderRadius:5,overflow:'hidden'}}>{profilePostImage(p)?<Image source={profilePostImage(p)} style={{width:'100%',height:'100%'}}/>:<Text numberOfLines={8} style={{color:c.ink,padding:12,paddingTop:28}}>{p.title}</Text>}<CreatorSignature path={p.signature} color={!profilePostImage(p)&&p.signatureChoice==='auto'?c.ink:p.signatureColor??(profilePostImage(p)?undefined:c.ink)} opacity={workSignatureOpacity}/>{!p.activity&&p.private?<View style={{position:'absolute',left:5,top:5,backgroundColor:'#0007',padding:3,borderRadius:4}}><Glyph name="lock" color="#FFF" size={14}/></View>:null}{batch?<View style={[s.selection,{backgroundColor:selected.includes(p.id)?ACCENT:'#0004'}]}>{selected.includes(p.id)?<Glyph name="check" color="#FFF" size={13}/>:null}</View>:null}</View>{p.title?<Text numberOfLines={2} style={{color:c.ink,fontSize:12,padding:5}}>{p.title}</Text>:null}</Pressable>)}</View>:<Empty c={c} text={t(privateOnly?'No private works yet':'Nothing here yet')}/>)}</View>
  </ScrollView>
- <View style={[s.fixedHeader,{paddingTop:insets.top+5,backgroundColor:dark?MAIN_DARK.raised:'#E7DFE7'}]}><IconButton name="back" label="Back" onPress={back} c={c}/><View style={{flex:1}}/><Pill c={c} label="Creator center" onPress={()=>go({id:'creator',page:'creator',title:'Creator center'})}/><IconButton name="edit" label="Edit profile" c={c} onPress={()=>go({id:'edit',page:'edit'})}/><IconButton name="settings" label="Privacy settings" c={c} onPress={()=>go({id:'privacy',page:'privacy'})}/><IconButton name="share" label={activity?.translate('Share profile')??'Share profile'} c={c} onPress={share}/></View>
+ <View style={[s.fixedHeader,{paddingTop:insets.top+5,backgroundColor:dark?MAIN_DARK.raised:'#E7DFE7'}]}><IconButton name="back" label={t('Back')} onPress={back} c={c}/><View style={{flex:1}}/><Pill c={c} label={t('Creator center')} onPress={()=>go({id:'creator',page:'creator',title:'Creator center'})}/><IconButton name="edit" label={t('Edit profile')} c={c} onPress={()=>go({id:'edit',page:'edit'})}/><IconButton name="settings" label={t('Privacy settings')} c={c} onPress={()=>go({id:'privacy',page:'privacy'})}/><IconButton name="share" label={t('Share profile')} c={c} onPress={share}/></View>
  {showTop?<ReturnToTopButton testID="creator-center-top" bottom={insets.bottom+78}
   onPress={()=>socialScroll.current?.scrollTo({y:0,animated:!reduce})}/>:null}
- <Pressable testID="profile-create" accessibilityRole="button" accessibilityLabel={activity?.translate('Create a work')??'Create a work'} onPress={create??(()=>go({id:'media',page:'media'}))} style={{position:'absolute',right:13,bottom:insets.bottom+18,width:48,height:48,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:ACCENT,elevation:3}}><Glyph name="plus" color="#FFF" size={26}/></Pressable></View>;
+ <Pressable testID="profile-create" accessibilityRole="button" accessibilityLabel={t('Create a work')} onPress={create} style={{position:'absolute',right:13,bottom:insets.bottom+18,width:48,height:48,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:ACCENT,elevation:3}}><Glyph name="plus" color="#FFF" size={26}/></Pressable></View>;
 }

@@ -45,7 +45,7 @@ const choices = [
   ['pink', 'Pink'],
 ] as const;
 
-export function WorkComposer({ c, t, input, signature, back, save, message, editorBack }: {
+export function WorkComposer({ c, t, input, signature, back, save, message, editorBack, allowDrafts }: {
   c: Palette;
   t: (source: string) => string;
   input: WorkComposerInput;
@@ -54,6 +54,7 @@ export function WorkComposer({ c, t, input, signature, back, save, message, edit
   save: (composition: WorkComposition, publish: boolean) => Promise<void>;
   message?: string;
   editorBack?: RefObject<(() => boolean) | null>;
+  allowDrafts: boolean;
 }) {
   const { bottom } = useSafeAreaInsets();
   const scroll = useRef<ScrollView>(null);
@@ -179,10 +180,10 @@ export function WorkComposer({ c, t, input, signature, back, save, message, edit
         </> : null}
       </> : null}
       {(error || message) ? <Text accessibilityRole="alert" style={{ color: c.ink }}>{t(error || message || '')}</Text> : null}
-      <Pressable accessibilityRole="button" disabled={disabled} onPress={()=>void submit(false)}
+      {allowDrafts?<Pressable accessibilityRole="button" disabled={disabled} onPress={()=>void submit(false)}
         style={[s.primary,{borderWidth:StyleSheet.hairlineWidth,borderColor:c.line,backgroundColor:c.surface,opacity:disabled?0.5:1}]}>
         <Text style={{color:c.ink,fontWeight:'600'}}>{t('Save draft')}</Text>
-      </Pressable>
+      </Pressable>:null}
       <Pressable accessibilityRole="button" accessibilityState={{ disabled, busy: saving }} disabled={disabled}
         onPress={() => void submit(true)} style={[s.primary, { backgroundColor: c.accent, opacity: disabled ? 0.5 : 1 }]}>
         {saving ? <ActivityIndicator color="#FFF" /> : <Text style={styles.save}>{t('Publish work')}</Text>}

@@ -18,6 +18,7 @@ export async function readContactMoments(personId:string, limit:number, cursor?:
   };
   const fields='id,body,media_path,created_at,creator_signature';
   let result=await read(fields+',media_type,privacy_override');
+  const supportsPrivacy=!result.error;
   if(result.error&&['42703','PGRST204'].includes(result.error.code))result=await read(fields+',media_type');
   if(result.error&&['42703','PGRST204'].includes(result.error.code))result=await read(fields);
   const {data,error,count:total}=result;
@@ -43,6 +44,7 @@ export async function readContactMoments(personId:string, limit:number, cursor?:
         ...(media_type==='video'?{has_video:true,video_url:url}:media_path?{has_photo:true}:{})};
     }),
     total,
+    supportsPrivacy,
     next:rows.length>limit&&last?{id:last.id,created_at:last.created_at}:null,
   };
 }

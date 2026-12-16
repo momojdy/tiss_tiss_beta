@@ -30,3 +30,22 @@ test('custom periods reject invalid calendar days, inverted periods and future d
   assert.equal(api.isAnalyticsRange({ start: '2026-02-28', end: '2026-02-27' }, today), false);
   assert.equal(api.isAnalyticsRange({ start: today, end: '2026-03-04' }, today), false);
 });
+
+test('publishing counts each Work in the inclusive UTC chart bucket', () => {
+  const buckets = [
+    { day: '2026-03-01', through: '2026-03-07' },
+    { day: '2026-03-08', through: '2026-03-14' },
+    { day: '2026-03-15' },
+  ];
+  const works = [
+    { created_at: '2026-03-07T23:30:00-05:00' },
+    { created_at: '2026-03-07T23:15:00Z' },
+    { created_at: '2026-03-08T00:20:00Z' },
+    { created_at: '2026-03-31T00:00:00Z' },
+    {},
+  ];
+  assert.deepEqual([...api.bucketPublications(works, buckets)], [
+    ['2026-03-01', 1], ['2026-03-08', 2], ['2026-03-15', 0],
+  ]);
+  assert.equal(api.bucketPublications([{}], buckets).size, 0);
+});

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, AppState } from 'react-native';
+import { Alert, AppState, Text, View } from 'react-native';
 import { readPublishedWorkImage, readPublishedWorks } from '../../../lib/profileActivityBackend';
 import { selectedWorkReaction, type ProfileWork, type ProfileActivityKind } from '../../../lib/profileActivityStore';
 import type { WorkReaction } from '../../../shared/member/work-reactions';
@@ -8,7 +8,7 @@ import { useWantissLanguage } from '../../../lib/wantissLanguage';
 import { useMainAppearance } from '../../../shared/appearance/useAppearance';
 import { ProfileWorksGallery, profileWorksPreviewLimit, type GalleryWork } from './ProfileWorksGallery';
 import { useCreatorWorkTitle } from './use-creator-work-title';
-import { palette } from './profilePrimitives';
+import { palette, Pill } from './profilePrimitives';
 
 export function ProfilePublishedWorks({ person, viewer, nickname, dark }: { person: string; viewer: string; nickname?: string; dark?: boolean }) {
   const appearance = useMainAppearance();
@@ -16,8 +16,10 @@ export function ProfilePublishedWorks({ person, viewer, nickname, dark }: { pers
   const { t, locale } = useWantissLanguage();
   const title = useCreatorWorkTitle(locale, nickname);
   const activity = useProfileActivity(viewer);
-  const [result, setResult] = useState<{ person: string; works: ProfileWork[] }>();
-  const works = result?.person === person ? result.works : undefined;
+  const [result, setResult] = useState<{ person: string; viewer: string; works: ProfileWork[] | null }>();
+  const [attempt, retry] = useState(0);
+  const current = result?.person === person && result.viewer === viewer ? result : undefined;
+  const works = current?.works;
   const gallery = useMemo<GalleryWork[]>(() => (works ?? []).map(work => ({
     id: work.id,
     caption: work.caption ?? '',
@@ -35,15 +37,15 @@ export function ProfilePublishedWorks({ person, viewer, nickname, dark }: { pers
     const refresh = () => {
       const request = ++revision;
       void readPublishedWorks(person, profileWorksPreviewLimit).then(items => {
-        if (valid && revision === request) setResult({ person, works: items ?? [] });
+        if (valid && revision === request) setResult({ person, viewer, works: items });
       }).catch(() => {
-        if (valid && revision === request) setResult(undefined);
+        if (valid && revision === request) setResult({ person, viewer, works: null });
       });
     };
     refresh();
     const subscription = AppState.addEventListener('change', state => { if (state === 'active') refresh(); });
     return () => { valid = false; subscription.remove(); };
-  }, [person, viewer]);
+  }, [person, viewer, attempt]);
 
   function change(id: string, kind: ProfileActivityKind, selected: boolean) {
     void activity.toggleWork(kind, id, selected).then(ok => {
@@ -57,6 +59,10 @@ export function ProfilePublishedWorks({ person, viewer, nickname, dark }: { pers
     });
   }
 
+  if (current?.works === null) return <View style={{alignItems:'flex-start',gap:8}}>
+    <Text accessibilityLiveRegion="polite" style={{color:c.muted}}>{t('Could not load works.')}</Text>
+    <Pill c={c} label={t('Try again')} onPress={()=>retry(value=>value+1)} />
+  </View>;
   if (!gallery.length) return null;
   return <ProfileWorksGallery works={gallery} c={c} t={t} loadPhoto={readPublishedWorkImage} commentsEnabled
     title={title} trackViews={person !== viewer}

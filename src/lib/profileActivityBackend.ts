@@ -181,6 +181,13 @@ export type WorkDraft = {
   image_url?: string;
 };
 
+export async function readWorkDraftSupport(signal: AbortSignal) {
+  const { data, error } = await supabase.rpc('wantiss_work_drafts_list').abortSignal(signal);
+  if (error?.code === MISSING_RPC) return false;
+  if (error || !Array.isArray(data)) throw error ?? new Error('Could not load Work drafts.');
+  return true;
+}
+
 export async function listProfileWorkDrafts(signal: AbortSignal): Promise<WorkDraft[]> {
   const { data, error } = await supabase.rpc('wantiss_work_drafts_list').abortSignal(signal);
   if (error || !Array.isArray(data)) throw error ?? new Error('Could not load Work drafts.');

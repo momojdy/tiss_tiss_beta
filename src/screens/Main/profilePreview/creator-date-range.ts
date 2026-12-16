@@ -46,3 +46,12 @@ export function isAnalyticsDay(value: string): boolean {
 export function isAnalyticsRange(range: DateRange, today = analyticsToday()): boolean {
   return isAnalyticsDay(range.start) && isAnalyticsDay(range.end) && range.start <= range.end && range.end <= today;
 }
+
+export function bucketPublications(works: readonly { created_at?: string }[], buckets: readonly {day: string; through?: string}[]) {
+  const dates=works.flatMap(work=>{
+    const timestamp=Date.parse(work.created_at??'');
+    return Number.isFinite(timestamp)?[iso(new Date(timestamp))]:[];
+  });
+  if(!dates.length)return new Map<string,number>();
+  return new Map(buckets.map(({day,through})=>[day,dates.filter(date=>date>=day&&date<=(through??day)).length]));
+}

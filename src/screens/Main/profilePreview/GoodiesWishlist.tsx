@@ -4,7 +4,6 @@ import {supabase} from '../../../lib/supabase';
 import {useWantissLanguage} from '../../../lib/wantissLanguage';
 import {useCommerceTheme} from '../../../shared/appearance/commerceStyles';
 import {palette} from './profilePrimitives';
-import {WishReviewCards} from './WishReviewCards';
 import {formatWishPrice,WishDiscoveryCard,WishDiscoveryMasonry,WishPriceBreakdown,WishProductPhoto,WishSummaryActions,WishVisibilityButton} from './WishCards';
 import {WishCheckout} from './WishCheckout';
 
@@ -178,7 +177,7 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
   setNotice('Receipt confirmed.');refresh();
  });
 
- if(unavailable&&!discover)return null;
+ if(unavailable)return null;
 
  const feedback=<>
   {error?<View style={s.section}><Text accessibilityRole="alert" style={s.copy}>{t(error)}</Text>
@@ -194,6 +193,7 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
       onCancel={()=>{setQuote(undefined);setError('');}} />
    </View>:null;
  return <View testID={discover?"discover-goodies-wishes":"goodies-wishlist"} style={s.content}>
+  {discover?<Text style={s.heading}>{t('Wishes you can grant')}</Text>:null}
   {checkout&&quote?<WishCheckout c={c} name={quote.wish.name} viewerId={viewerId}
    amounts={{subtotal:quote.amounts.subtotal,deliveryFee:quote.amounts.delivery_fee,serviceFee:quote.amounts.service_fee,total:quote.amounts.total}}
    busy={busy} error={error} onBack={()=>{setError('');setCheckout(false);}} onPay={()=>void buy()}/>:null}
@@ -205,7 +205,7 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
      action={t('Grant')} actionLabel={`${t('Grant')} ${wish.name}`} disabled={busy||!!quote} onPress={()=>void getPrice(wish)} />
     {selectedWish===wish.id ? <>{feedback}{quotePanel}</> : null}
    </>}/> : null}
-   {discover&&!activeDiscovery.length&&!error?<WishReviewCards c={c} kind="discovery"/>:null}
+   {discover&&!activeDiscovery.length&&!error?<Text style={s.copy}>{t('No public wishes yet.')}</Text>:null}
    {!discover&&!direction&&(!visibleWishes.length?own?null:<Text style={s.copy}>{t('No visible wishlist items yet.')}</Text>:visibleWishes.map(wish=>{
     const isExpired=expired(wish);
     const minutesLeft=Math.ceil((Date.parse(wish.expires_at??'')-clock)/60_000);

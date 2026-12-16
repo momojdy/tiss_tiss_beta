@@ -7,7 +7,6 @@ import { palette, Pill, type Palette } from './profilePrimitives';
 import { WishRecognitionIcons } from '../home/discovery/PreviewWishlistScreen';
 import { readWishRecognition, type WishRecognitionCounts } from './wishRecognition';
 import { GoodiesWishlist, type DeliveredGoodiesGift, type GiftStatusFilter } from './GoodiesWishlist';
-import { WishlistReviewCards, WishReviewCards } from './WishReviewCards';
 import { WishProductPhoto, WishVisibilityButton } from './WishCards';
 import AddressesScreen from '../mainAddressesScreen';
 import ProfilePrivacyScreen from '../mainProfilePrivacyScreen';
@@ -78,7 +77,6 @@ export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direc
     {settings && ownWishlist ? <WishlistAddressSettings owner={person} c={c} delivery={delivery} failed={deliveryFailed}
       retry={() => setDeliveryRevision(value => value + 1)} onAdd={() => { setAddressSaveNotice(''); setAddressBook(true); }}
       onChange={selectedId => { setAddressSaveNotice(''); setDelivery(current => current ? { ...current, selectedId } : current); }} /> : null}
-    {owner ? <WishlistReviewCards key={'samples:' + person} c={c} /> : null}
     <WishlistItems key={person} person={person} owner={owner} c={c} />
     {viewerId ? <GoodiesWishlist key={person + ':' + viewerId} personId={person} viewerId={viewerId}
       addressId={owner ? delivery?.selectedId : undefined} /> : null}
@@ -176,7 +174,6 @@ function OwnerGiftActivity({ person, viewerId, filter, onFilterChange, onWishlis
         visibleDirections.map(kind => <GiftItems key={person + ':activity:' + kind} person={person}
           direction={kind} owner goodies={deliveredGoodies} c={c} />) : null}
       {viewerId ? <View style={[styles.items, styles.discovery, { borderTopColor: c.line }]}>
-        <Text style={[styles.title, { color: c.ink }]}>{t('Wishes you can grant')}</Text>
         <GoodiesWishlist personId={person} viewerId={viewerId} discover
           onPurchased={() => setActivityRevision(value => value + 1)} />
       </View> : null}
@@ -256,7 +253,6 @@ function WishlistItems({ person, owner, c }: { person: string; owner: boolean; c
   const { t } = useWantissLanguage();
   const get = useCallback((offset: number) => readProfileWishlist(person, offset), [person]);
   const page = useWishPage(get, setProfileWishShared);
-  if (owner && !page.items.length && !page.loading && !page.error) return null;
   return <View style={styles.items} testID="public-wishlist-items">
     {page.items.map(item => {
       const visibility = owner ? <WishVisibilityButton c={c} title={item.title} shared={item.shared} disabled={page.saving}
@@ -272,7 +268,7 @@ function WishlistItems({ person, owner, c }: { person: string; owner: boolean; c
         {!item.image_url ? visibility : null}
       </View>;
     })}
-    <PageStatus c={c} {...page} empty="No public wishes yet." />
+    <PageStatus c={c} {...page} empty={owner ? 'No saved wishes yet.' : 'No public wishes yet.'} />
   </View>;
 }
 
@@ -285,9 +281,7 @@ function GiftItems({ person, direction, owner, c, manage = false, goodies }: {
   const visible = owner && direction === 'received' && goodies
     ? page.items.filter(item => !goodies.some(gift => gift.recipient && gift.id === item.row_key)) : page.items;
   const canShare = owner && (manage || direction === 'granted');
-  if (owner && !manage && !visible.length && !page.loading && !page.error && !page.hasMore) {
-    return direction === 'granted' ? <WishReviewCards c={c} kind="granted" /> : null;
-  }
+  if (!manage && !visible.length && page.items.length && !page.loading && !page.error && !page.hasMore) return null;
   return <View style={styles.items} testID="profile-gift-activity-items">
     {manage ? <Text style={[styles.title, { color: c.ink }]}>{t(direction === 'received' ? 'Received' : 'Granted')}</Text> : null}
     {visible.map(item => {
@@ -312,10 +306,11 @@ function PageStatus({ c, items, loading, hasMore, error, empty, retry, loadMore 
   c: Palette; items: readonly unknown[]; loading: boolean; hasMore: boolean; error: string;
   empty: string; retry: () => void; loadMore: () => void;
 }) {
+  const { t } = useWantissLanguage();
   if (loading) return <ActivityIndicator color={c.accent} />;
-  if (error) return <><Text accessibilityRole="alert" style={{ color: c.ink }}>{error}</Text><Pill label="Retry" c={c} onPress={retry} /></>;
-  if (!items.length) return <Text style={{ color: c.muted }}>{empty}</Text>;
-  return hasMore ? <Pill label="Load more" c={c} onPress={loadMore} /> : null;
+  if (error) return <><Text accessibilityRole="alert" style={{ color: c.ink }}>{t(error)}</Text><Pill label={t('Try again')} c={c} onPress={retry} /></>;
+  if (!items.length) return <Text style={{ color: c.muted }}>{t(empty)}</Text>;
+  return hasMore ? <Pill label={t('Load more')} c={c} onPress={loadMore} /> : null;
 }
 
 const styles = StyleSheet.create({
