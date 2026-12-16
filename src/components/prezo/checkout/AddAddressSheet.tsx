@@ -1,7 +1,9 @@
+import {usePrezoAddressOwner} from '../../../features/prezo/PrezoEnvironment';
+import AddressesScreen from '../../../screens/Main/mainAddressesScreen';
+import {StyleSheet, View} from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { usePrezoData } from '../../../features/prezo/PrezoDataContext';
 import { usePrezoToast } from '../../../features/prezo/PrezoToastContext';
-import type { PrezoAddress } from '../../../types/prezo';
 import { Button } from '../shared/Button';
 import { PzText } from '../shared/PzText';
 import { Sheet } from '../shared/Sheet';
@@ -10,10 +12,25 @@ import { FieldError, FieldLabel, TextField } from '../shared/TextField';
 interface AddAddressSheetProps {
   visible: boolean;
   onClose: () => void;
-  onSaved?: (address: PrezoAddress) => void;
+  onSaved?: (id: string) => void;
+  editId?: string;
 }
 
-export const AddAddressSheet = ({ visible, onClose, onSaved }: AddAddressSheetProps) => {
+export const AddAddressSheet = (props: AddAddressSheetProps) => {
+  const owner=usePrezoAddressOwner();
+  const data=usePrezoData();
+  if(!owner)return <RepositoryAddressSheet {...props}/>;
+  if(!props.visible)return null;
+  return <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+    <AddressesScreen embedded editorOnly deliveryOnly accountOwner={owner} initialAdd={!props.editId} initialAddressId={props.editId}
+      onBack={props.onClose} onAddressSaved={id=>{
+        props.onClose();
+        void data.reload(['addresses']).then(()=>props.onSaved?.(id));
+      }}/>
+  </View>;
+};
+
+const RepositoryAddressSheet=({ visible, onClose, onSaved }: AddAddressSheetProps) => {
   const data = usePrezoData();
   const toast = usePrezoToast();
   const [label, setLabel] = useState('');
@@ -46,7 +63,7 @@ export const AddAddressSheet = ({ visible, onClose, onSaved }: AddAddressSheetPr
     setError(null);
     try {
       const address = await data.addAddress({ label: trimmedLabel, line: trimmedLine });
-      onSaved?.(address);
+      onSaved?.(address.id);
       onClose();
       toast.show('Address saved');
     } catch (failure) {

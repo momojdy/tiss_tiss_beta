@@ -1,4 +1,5 @@
 /* Actions. 1:1 port of the Goodies v24 `A` handlers. Messages stay in English here and move to i18n keys during the localization pass. */
+import type {Address} from './data/types';
 import {fees, label} from './content';
 import {supabase} from '../../lib/supabase';
 import {friendlyError} from './friendlyError';
@@ -509,8 +510,12 @@ export const selectAddr = async (id: string | number) => {
   const accountId=S.accountId;
   if(!S.addr.some((row:any)=>String(row.id)===String(id)))return;
   try{
+    const {data:{user},error:authError}=await supabase.auth.getUser();
+    if(S.accountId!==accountId)return;
+    if(authError||!user||user.id!==accountId)throw new Error('Account unavailable');
     const {error}=await supabase.auth.updateUser({data:{goodies_default_address_id:String(id)}});
     if(S.accountId!==accountId)return;if(error)throw error;
+    S.addr=S.addr.map((row:Address)=>({...row,goodiesDefault:String(row.id)===String(id)?1:0}));
     S.as=id;save();ui.close();emit();
     const selected=addr();
     toast(label('lbl.actionDeliveringTo','Delivering to {address} (Wantiss default unchanged)').replace('{address}',selected?.l||selected?.t||label('lbl.addressSelectedFallback','your selected address')));

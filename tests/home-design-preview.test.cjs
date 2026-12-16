@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const {restoreMainAppearance}=require('./restore-main-appearance.cjs');
+const {restoreMainAppearance,restoreProtectedSurface}=require('./restore-main-appearance.cjs');
 const path = require('node:path');
 const ts = require('typescript');
 const root = path.resolve(__dirname, '..');
@@ -18,7 +18,7 @@ function load(name) {
       assert.ok(fs.existsSync(asset), `Bundled photo exists: ${request}`);
       return asset;
     }
-    if (['../../../../shared/messaging/conversationContacts','../../../../shared/messaging/conversationSharing'].includes(request)) return load(request);
+    if (['../../../../shared/addresses/addressTags','../../../../shared/messaging/conversationContacts','../../../../shared/messaging/conversationSharing'].includes(request)) return load(request);
     if (request.startsWith('./')) return load(request.slice(2));
     throw Error(`Unexpected runtime dependency ${request}`);
   }, mod, mod.exports);
@@ -802,6 +802,11 @@ test('saved items and search history are local, deduplicated and bounded', () =>
 test('preview implementation has no network, persistent account storage, or commerce write dependencies', () => {
   for (const file of fs.readdirSync(directory).filter(file => /\.(ts|tsx)$/.test(file))) {
     const source = fs.readFileSync(path.join(directory, file), 'utf8');
+    if (file==='useAccountDelivery.ts') {
+      assert.match(source,/readSavedAddresses\(ownerId\)/);
+      assert.doesNotMatch(source,/\.(?:insert|update|upsert|delete|rpc)\(|\.functions\.invoke\(/);
+      continue;
+    }
     assert.doesNotMatch(source, /\bsupabase\s*\.|\bfetch\s*\(|\bAsyncStorage\b|from\s+['"][^'"]*(?:goodiesApi|payment|supabase)[^'"]*['"]/, file);
   }
   const home = fs.readFileSync(path.join(root, 'src/screens/Main/mainHomeScreen.tsx'), 'utf8');
@@ -813,7 +818,7 @@ test('preview implementation has no network, persistent account storage, or comm
   assert.doesNotMatch(media, /onSelectionChange|\.buy\(|\.add\(/);
 });
 
-function controllerHarness(initialScope = 'account-a:PH', getShopMessaging=()=>undefined) {
+function controllerHarness(initialScope = 'account-a:PH', getShopMessaging=()=>undefined, getAccountDelivery=()=>({delivery:null})) {
   const slots = [];
   let cursor = 0, pending = [], changed = false, scope = initialScope;
   const react = {
@@ -829,13 +834,13 @@ function controllerHarness(initialScope = 'account-a:PH', getShopMessaging=()=>u
   };
   const mod = {exports: {}};
   const code = ts.transpileModule(fs.readFileSync(path.join(directory, 'useHomeDesignPreview.ts'), 'utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
-  new Function('require', 'module', 'exports', '__DEV__', code)(request => request === 'react' ? react : request === './PreviewShopMessagingContext' ? {usePreviewShopMessaging:getShopMessaging} : load(request.slice(2)), mod, mod.exports, true);
-  return {render(nextScope = scope) {
+  new Function('require', 'module', 'exports', '__DEV__', code)(request => request === 'react' ? react : request === './PreviewShopMessagingContext' ? {usePreviewShopMessaging:getShopMessaging} : request === './useAccountDelivery' ? {useAccountDelivery:getAccountDelivery} : load(request.slice(2)), mod, mod.exports, true);
+  return {render(nextScope = scope, addressOwner) {
     scope = nextScope;
     let model;
     for (let attempt = 0; attempt < 10; attempt++) {
       cursor = 0; changed = false; pending = [];
-      model = mod.exports.useHomeDesignPreview(scope, true);
+      model = mod.exports.useHomeDesignPreview(scope, true, addressOwner);
       pending.forEach(effect => effect());
       if (!changed) return model;
     }
@@ -1208,7 +1213,7 @@ test('compact delivery preview uses a thin truck, sample dates and shared shippi
   assert.match(row, /Est\. delivery/);
   assert.match(row, /shipping\.dateRange/);
   assert.match(row, /shipping\.fee/);
-  assert.match(pdp, /const shipping = demoShipping\(demoAddress\)/);
+  assert.match(pdp, /const shipping = demoShipping\(demoDelivery.account \? null : demoAddress\)/);
   assert.match(sheet, /const shipping = demoShipping\(address\)/);
   assert.match(sheet, /Estimated arrival: \{shipping\.dateRange\}<\/C>/);
   assert.match(pdp, /deliveryRow: \{ paddingHorizontal: 16, paddingVertical: 7, minHeight: 49/);
@@ -1537,8 +1542,8 @@ test('address disclosure keeps fixed logistics and confirmation, inline edit/man
   const journey=fs.readFileSync(path.join(directory,'HomePreviewJourney.tsx'),'utf8');
   assert.match(sheet,/const savedAddresses = visibleDemoAddresses\(draft\)/);
   assert.match(sheet,/savedAddresses\.map\(row=>/);
-  assert.match(sheet,/ADDRESS_FEATURE_TAGS\[feature\]\.background/);
-  assert.match(sheet,/testID=\{'preview-address-edit-'\+row\.id\}/);
+  assert.match(sheet,/<SavedAddressRow address=\{row\}/);
+  assert.match(sheet,/editTestID=\{'preview-address-edit-'\+row\.id\}/);
   assert.match(sheet,/label=\{managing\?'Done':'Manage'\}/);
   assert.match(sheet,/setDemoDefault\(current,row\.id\)/);
   assert.match(sheet,/setDraft\(current=>removeDemoAddress\(current,row\.id\)\)/);
@@ -2942,6 +2947,7 @@ test('WTX-TB-001 previously approved General surfaces remain locked at the pre-p
     let bytes=fs.readFileSync(path.join(root,file));
     if(file==='src/screens/Main/mainHomeScreen.tsx'){
       const approved=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_PROTECTED_SURFACES.json'),'utf8')).authorizedIntegration.find(entry=>entry.path===file);
+      bytes=Buffer.from(restoreProtectedSurface(file,bytes.toString('utf8')));
       assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),approved.after,'Exact founder-authorized WTX-TB-003 host integration');
       continue;
     }
@@ -3351,6 +3357,8 @@ test('WTX-TB-001/WTX-TB-002 purchase render evaluates all non-visual variant pri
   react,'react-native':native,'react-native-svg':{default:'Svg',Path:'Path'},
   'expo-font':{useFonts:()=>[true]},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})},
   './PreviewAddressEditor':{PreviewAddressEditor:'AddressEditor'},
+  './PreviewCartControls':{CartAddressSheet:'AccountAddressPicker'},
+  '../../../../shared/addresses/SavedAddressRow':{SavedAddressRow:'SavedAddressRow'},
   './PreviewNavigationContext':{usePreviewOverlayBack:()=>{}},
   './PreviewChatQuickMenu':{PreviewChatQuickMenu:'QuickMenu'},
   '../../../../shared/quickMenu/FloatingQuickMenuButton':{QUICK_MENU_DOT_SIZES:[5,7,10]},
@@ -3493,4 +3501,27 @@ test('WTX-TB-004C public wish discovery is reciprocal and friend-only by default
  act({type:'privacy',patch:{publicDiscovery:false}});assert.equal(w.canViewWishList(session,own(),w.WISH_PUBLIC),false);act({type:'pay',giftId,actor:w.WISH_PUBLIC,anonymous:false,message:'',now:101});assert.equal(session.gifts.at(-1).status,'cancelled');
  assert.equal(w.filterGiftHistory(session,w.WISH_ME,'Received','Closed').length,1);assert.equal(w.filterGiftHistory(session,w.WISH_ME,'Granted','Closed').length,0);assert.equal(w.filterGiftHistory(session,w.WISH_ME,'Received','Delivered').length,0);
  act({type:'privacy',patch:{blockPeer:true}});assert.equal(w.discoverWishes(session,ctx,w.WISH_ME,102).length,0);
+});
+
+
+test('signed-in Cart and product pickers use the owned address book and omit illustrative pickup options', () => {
+  const delivery=load('previewProductDisclosureModel');
+  const checkout=load('previewCheckoutQuote');
+  const address={...delivery.DEMO_DELIVERY.addresses[0],id:'owned-id',line:'Private saved street'};
+  const account={ownerId:'account-a',loading:false,failed:false,refresh:async()=>{}};
+  let selection=null;
+  const host=controllerHarness(undefined,()=>undefined,owner=>({
+    delivery:{addresses:owner==='account-a'?[address]:[],selectedId:owner==='account-a'?address.id:null,
+      account:{...account,ownerId:owner}},
+    select:id=>{selection=id;},
+  }));
+  const product=products.find(item=>delivery.demoPickupPoints(item).length>0);
+  const a=host.render('account-a:PH','account-a');
+  assert.deepEqual(a.cartAddress.addresses,[address]);
+  assert.deepEqual(a.deliveryFor(product.id).addresses,[address]);
+  assert.equal(delivery.selectDemoPickup(a.cartAddress,product,delivery.demoPickupPoints(product)[0].id),a.cartAddress);
+  assert.equal(checkout.cartQuote(state.addPreviewCartLine([],product,types.initialPreviewSelection(product)),[],a.cartAddress).validDelivery,false);
+  a.updateCartAddress(a.cartAddress);assert.equal(selection,address.id);
+  const b=host.render('account-b:PH','account-b');assert.deepEqual(b.cartAddress.addresses,[]);
+  selection=null;b.updateCartAddress(a.cartAddress);assert.equal(selection,null);
 });

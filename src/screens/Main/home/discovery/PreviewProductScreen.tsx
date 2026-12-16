@@ -211,8 +211,8 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
   const registerDisclosureBack = useCallback((handler: (() => void) | null) => { disclosureBack.current = handler; }, []);
   const demoAddress = chosenDemoAddress(demoDelivery);
   const pickupPoint = chosenDemoPickup(demoDelivery, product);
-  const shipping = demoShipping(demoAddress);
-  const deliveryPlace = deliveryConfirmed && demoAddress ? 'To ' + demoAddress.region.split(' · ')[0] : DEMO_SHIPPING_ORIGIN;
+  const shipping = demoShipping(demoDelivery.account ? null : demoAddress);
+  const deliveryPlace = (deliveryConfirmed || demoDelivery.account) && demoAddress ? 'To ' + demoAddress.region.split(' · ')[0] : DEMO_SHIPPING_ORIGIN;
   const quote = productVoucherQuote(product,[selection],voucherChoice);
   const voucherGroups=[productVoucherGroup(product,[selection])];
   const showMultiOffer = quote.quantitySaving>0 && quote.merchant+quote.wantiss===0;
@@ -501,8 +501,8 @@ function PreviewProductContent({ product, selection, onSelectionChange, saved, c
               <Circle cx={7} cy={18} r={2.2}/><Circle cx={18} cy={18} r={2.2}/>
             </Svg>
             <View style={styles.flex}>
-              <Copy testID="preview-product-delivery-dates" numberOfLines={1} style={[styles.rowTitle, styles.deliveryGreen]}>{pickupPoint ? 'Self-collection · ' + pickupPoint.ready.replace('Usually ready in ', '') : shipping.dateRange ? 'Est. delivery ' + shipping.dateRange : 'Choose a delivery address'}</Copy>
-              <Copy testID="preview-product-delivery-shipping" numberOfLines={1} style={[styles.rowDetail, styles.deliveryGreen]}>{pickupPoint ? pickupPoint.region + ' · ' + (pickupPoint.fee ? formatPreviewPrice(pickupPoint.fee) : 'Free collection') : demoAddress ? deliveryPlace + ' · ' + (shipping.fee ? 'Shipping ' + formatPreviewPrice(shipping.fee) : 'Free shipping') : 'Shipping details'}</Copy>
+              <Copy testID="preview-product-delivery-dates" numberOfLines={1} style={[styles.rowTitle, styles.deliveryGreen]}>{pickupPoint ? 'Self-collection · ' + pickupPoint.ready.replace('Usually ready in ', '') : shipping.dateRange ? 'Est. delivery ' + shipping.dateRange : demoAddress ? 'Delivery address' : 'Choose a delivery address'}</Copy>
+              <Copy testID="preview-product-delivery-shipping" numberOfLines={1} style={[styles.rowDetail, styles.deliveryGreen]}>{pickupPoint ? pickupPoint.region + ' · ' + (pickupPoint.fee ? formatPreviewPrice(pickupPoint.fee) : 'Free collection') : demoAddress ? deliveryPlace + (demoDelivery.account ? '' : ' · ' + (shipping.fee ? 'Shipping ' + formatPreviewPrice(shipping.fee) : 'Free shipping')) : 'Shipping details'}</Copy>
             </View>
             <Ionicons name="chevron-forward" size={15} color={colors.muted} />
           </Pressable>

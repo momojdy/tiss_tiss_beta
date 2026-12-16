@@ -1,5 +1,37 @@
 # Wantiss app (Expo + React Native)
 
+## Saved delivery addresses
+
+Signed-in Main Cart, checkout, Buy Now and product delivery use the same address book as Me → Settings → Addresses. Rows show locality, street and unit, recipient and phone, followed by the default and applicable feature tags. The picker separates selection from editing, gives Manage and Add their own actions, and confirms the selected address. Main follows its light and dark palettes.
+
+| Address surface | Backend and behavior |
+| --- | --- |
+| Main Cart, product delivery and checkout | Authenticated Supabase `user_addresses` with owner-scoped reads and writes. Confirm changes the shopping selection. Manage uses the account address book, including its atomic save and default update, pinning, search, copy and bulk deletion. |
+| Goodies Account, delivery selector and group checkout | Shared address rows and storage, with the Goodies delivery preference identified in orange. Existing distance quotes and store pickup stay with Goodies. |
+| Wishlist delivery settings | Shared address rows with a Wishlist tag on its active address. The address must have a complete delivery contact. The existing private Wishlist setting controls new wishes. |
+| Prezo profile and delivery selector | The signed-in Wantiss host supplies saved addresses and uses the Wantiss address editor. Prezo-specific addresses supplied by a connected repository display the Prezo tag. The default Prezo order service remains unavailable. |
+| Woulib ride routes, Konsoliss shipment destinations, Stayz properties, merchant locations and order delivery records | Location fields, venue addresses, checkout billing and historical delivery records serve their respective flows. They stay outside the personal delivery book. |
+
+Standalone shopping previews can still use their example address book and seller pickup fixtures. Signed-in shopping uses account addresses and suppresses illustrative rates and pickup counters. Main shopping still requires a live commerce service for quotes, ordering, and payments. Supabase’s live schema was checked read-only for row-level security, address coordinates and the default/delete functions. No schema rollout is needed for this change.
+
+TypeScript, lint, the Expo web export and focused address and Goodies checkout tests passed. Chromium used isolated synthetic address records to verify light and dark appearance, selecting an address from Cart and checkout, product delivery, adding, editing, changing the default, deleting and recovering from a failed refresh. The broader Home and Following suites reproduced their pre-existing failures at the same baseline. The live database was queried read-only.
+
+## Bottom navigation audit
+
+The bars vary across features. The common Home and Me dock is 65 units high, with 14-unit side margins, an 18-unit bottom gap and 88% background opacity. Wallet Home, Flyz Home and Gatherz matched those measurements in the 390 × 844 browser harness. The source audit found the following exceptions.
+
+| Surface | Placement, size or opacity difference |
+| --- | --- |
+| Flyz My Trips | 76 high, 16 at each side, 12 from the bottom, 72% opacity |
+| Flyz Deals | 76 high, 16 at each side, 12 from the bottom, solid |
+| Flyz Moments | At least 78 high and full width, flush to the bottom, solid |
+| Woulib | 68 high, 16 at each side, 14 from the bottom, solid |
+| Glowz and Prezo | Glowz uses 82% opacity. Prezo uses 88% tint with a separate blur layer. |
+| Main Cart, Bidz, Habita, Rideza and Services | Use route-specific bottom safe-area calculations. The Cart dock also sits in a different layout from Home and Me. |
+| Arts & Litts and seller Business Space | The Arts & Litts dock grows with the text scale. Business Space uses a solid dock at least 66 high with 12-unit side margins and an inset-based bottom position. |
+
+Navigation measurements are in layout units. The browser confirmed the Flyz and Woulib differences. Device safe areas and blur still need physical iOS and Android verification.
+
 ## Creator Center and member discussions
 
 - Creator Center reads signed-in follower and following totals and gift recognition. Open Analytics from the Creator Center workspace or Manage Works for an interaction chart and per-work likes, comments, reactions, and anonymous collection counts. Choose 7 days, 21 days, a rolling month or year, or custom inclusive dates. Each period applies to the chart and totals. Chart presets select Interactions, Audience, or Publishing. Each metric can also be toggled individually. Likes, anonymous collections, reactions, and comments can share the chart with distinct colors. Publishing uses the UTC dates of saved Works. Its controls and series labels are bundled in all five Wantiss languages. Activity by work uses thumbnails and publication dates, newest first. The comparison and publication dates require `20261215201500_wantiss_creator_analytics_series.sql`, staged for approval. Earlier databases continue supplying a single activity series. Followers and Following open their respective Connections lists. The workspace links to the existing gift activity and Wishlist pages.

@@ -1,3 +1,4 @@
+import {useAccountDelivery} from './useAccountDelivery';
 import {emptyVoucherChoice,legacyVoucherChoice,type PreviewVoucherChoice} from './previewVoucherModel';
 import {FOLLOWING_SAMPLE_SELLERS} from './previewFollowingModel';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -22,7 +23,7 @@ type NewRoute = WithoutKey<PreviewRoute>;
 /** Only development sessions or explicitly configured internal preview builds get sample listings by default. */
 export const homeDesignPreviewAvailable=()=> (typeof __DEV__ !== 'undefined' && __DEV__) || process.env.EXPO_PUBLIC_WANTISS_DESIGN_PREVIEW==='1';
 /** Explicit founder-authorized local design mode. No source IDs, storage, network or commerce mutations. */
-export function useHomeDesignPreview(scope?: string, initialEnabled = homeDesignPreviewAvailable()) {
+export function useHomeDesignPreview(scope?: string, initialEnabled = homeDesignPreviewAvailable(), addressOwner?: string | null) {
   const shopMessaging=usePreviewShopMessaging();
   const [enabled, setEnabled] = useState(initialEnabled);
   const [routes, setRoutes] = useState<PreviewRoute[]>([]);
@@ -57,7 +58,9 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = homeDesign
   const [cartWorkspace, setCartWorkspace] = useState<CartWorkspace>(emptyCartWorkspace);
   const [voucherChoice,setVoucherChoice]=useState<PreviewVoucherChoice>(()=>({...emptyVoucherChoice(),quantity:true}));
   const [joinedGroups, setJoinedGroups] = useState<PreviewGroupJoin[]>([]);
-  const [addressBook, setAddressBook] = useState(DEMO_DELIVERY);
+  const [demoAddressBook, setAddressBook] = useState(DEMO_DELIVERY);
+  const {delivery: accountDelivery, select: selectAccountAddress} = useAccountDelivery(addressOwner);
+  const addressBook = accountDelivery ?? demoAddressBook;
   const [pickupSelections, setPickupSelections] = useState<Record<string, string | null>>({});
   const [deliveryConfirmed, setDeliveryConfirmed] = useState(false);
   const joinedGroupRef = useRef<PreviewGroupJoin[]>([]);
@@ -202,10 +205,17 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = homeDesign
   const confirmDelivery = useCallback((productId: string, value: DemoDelivery) => {
     const product = getPreviewProduct(productId);
     if (!product || !canConfirmDemoDelivery(value, product)) return;
+    if (addressOwner !== undefined) {
+      if (value.account?.ownerId !== addressOwner) return;
+      selectAccountAddress(value.selectedId);
+      setDeliveryConfirmed(true);
+      return;
+    }
+    if (value.account) return;
     setAddressBook(chooseDemoDelivery(value));
     setPickupSelections(previous => ({...previous, [productId]: value.method === 'pickup' ? value.pickupPointId ?? null : null}));
     setDeliveryConfirmed(true);
-  }, []);
+  }, [addressOwner, selectAccountAddress]);
   const previewJoinGroup = useCallback((join: PreviewGroupJoin) => {
     // The Wallet gate re-reads balance before this callback. The preview keeps
     // virtual commitments only, never writes to Wallet, transactions or orders.
@@ -259,7 +269,15 @@ export function useHomeDesignPreview(scope?: string, initialEnabled = homeDesign
   }, [cart,push,cartWorkspace.excluded]);
   const loadCartExamples = useCallback(() => setCart(previous=>cartExampleLines(previous)),[]);
   const updateCartWorkspace = useCallback((update:(previous:CartWorkspace)=>CartWorkspace)=>setCartWorkspace(previous=>update(previous)),[]);
-  const updateCartAddress = useCallback((value:DemoDelivery)=>{setAddressBook(chooseDemoDelivery(value));setDeliveryConfirmed(!!value.selectedId);},[]);
+  const updateCartAddress = useCallback((value:DemoDelivery)=>{
+    if (addressOwner !== undefined) {
+      if (value.account?.ownerId !== addressOwner) return;
+      selectAccountAddress(value.selectedId);
+    } else if (!value.account) {
+      setAddressBook(chooseDemoDelivery(value));
+    }
+    setDeliveryConfirmed(!!value.selectedId);
+  },[addressOwner, selectAccountAddress]);
   const removeCartLines=useCallback((keys:readonly string[])=>{
     const next=cart.filter(line=>!keys.includes(line.key));
     setCart(next);setCartWorkspace(previous=>pruneCartWorkspace(previous,next));

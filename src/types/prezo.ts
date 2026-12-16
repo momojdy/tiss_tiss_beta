@@ -1,3 +1,4 @@
+import type {AddressFeature} from '../shared/addresses/addressTags';
 export type PrezoThemeMode = 'light' | 'dark';
 
 export type CampaignMode = 'group' | 'preorder';
@@ -213,6 +214,10 @@ export interface PrezoAddress {
   label: string;
   line: string;
   source: AddressSource;
+  region?: string;
+  contact?: string;
+  features?: readonly AddressFeature[];
+  pinned?: boolean;
   isDefault: boolean;
 }
 

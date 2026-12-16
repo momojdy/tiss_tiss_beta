@@ -1,3 +1,4 @@
+import {GoodiesAddressRow} from '../components/GoodiesAddressRow';
 import {GOODIES_SHARED_PAYMENTS_RELEASED} from '../helpPayApi';
 import {scheduleMinimum} from '../scheduling';
 import {friendlyError} from '../friendlyError';
@@ -398,9 +399,12 @@ export function Checkout() {
   if (S.cs === 0) body = (<>
     <Seg list={[['delivery', label('lbl.checkoutDelivery', 'Delivery')], ['pickup', label('lbl.checkoutPickup', 'Pickup')]]} on={pk ? 'pickup' : 'delivery'} onPick={k => {if (k === 'delivery' && st.far){toast(label('lbl.deliveryOutOfRange','Delivery is unavailable for this address. Choose pickup or another address.'));return;}setMode(k);}} />
     <Ttl>{pk ? label('lbl.checkoutPickupFrom', 'Pickup from') : label('lbl.checkoutDeliverTo', 'Deliver to')}</Ttl>
-    <Card><Row><IcBox icon="pin" /><View style={{flex: 1}}>
-      {pk ? <><T weight="600">{st.n}</T><T size={13} color={th.mut}>{st.live ? (st.distanceReady ? (Math.round(st.km * 1000) < 1000 ? Math.round(st.km * 1000) + label("lbl.cms.7c642a8ed0bc", " m from your address") : st.km.toFixed(1) + label("lbl.cms.ebaf18552056", " km from your address")) : st.distanceError ? label("lbl.cms.f409318cbe6e", "Distance unavailable") : null) : label('lbl.checkoutKmFromYou', '{km} km from you').replace('{km}', st.km.toFixed(1))}{st.h ? ' · ' + label('lbl.checkoutOpenHours', 'open {hours}').replace('{hours}', st.h) : ''}</T></> : a ? <><T weight="600">{a.l || label("lbl.cms.5f5052920c34", "Delivery address")}</T><T size={13} color={th.mut}>{a.t}{a.apt ? ', ' + a.apt : ''}</T>{a.inst ? <T size={12.5} color={th.mut}>{label('lbl.checkoutNote', 'Note: {note}').replace('{note}', a.inst)}</T> : null}</> : <><T weight="600">{label("lbl.cms.6795bcf3e74a", "Choose a delivery address")}</T><T size={13} color={th.mut}>{label("lbl.cms.2c1905767c95", "Select a saved address to continue.")}</T></>}
-    </View>{pk ? null : <Pressable onPress={() => go('addresses')}><T size={13} weight="600" color={th.br} >{a ? label('lbl.checkoutChange', 'Change') : label("lbl.cms.1586f89c0499", "Add address")}</T></Pressable>}</Row></Card>
+    {pk ? <Card><Row><IcBox icon="pin" /><View style={{flex: 1}}>
+      <><T weight="600">{st.n}</T><T size={13} color={th.mut}>{st.live ? (st.distanceReady ? (Math.round(st.km * 1000) < 1000 ? Math.round(st.km * 1000) + label("lbl.cms.7c642a8ed0bc", " m from your address") : st.km.toFixed(1) + label("lbl.cms.ebaf18552056", " km from your address")) : st.distanceError ? label("lbl.cms.f409318cbe6e", "Distance unavailable") : null) : label('lbl.checkoutKmFromYou', '{km} km from you').replace('{km}', st.km.toFixed(1))}{st.h ? ' · ' + label('lbl.checkoutOpenHours', 'open {hours}').replace('{hours}', st.h) : ''}</T></>
+    </View></Row></Card> : a ? <>
+      <GoodiesAddressRow address={a} onOpen={()=>require('../store').ui.sheet({kind:'addr'})}/>
+      {a.inst?<T size={12.5} color={th.mut}>{label('lbl.checkoutNote', 'Note: {note}').replace('{note}', a.inst)}</T>:null}
+    </> : null}
     {st.far && !st.live ? <Card style={{backgroundColor: th.brt, borderColor: th.br, marginTop: 12}}><T weight="600">{label('lbl.checkoutPickupOnly', 'Pickup only')}</T><T size={13} color={th.mut}>{st.n} {label("lbl.cms.51f14b4a403f", "is ")}{st.km.toFixed(1)} {label("lbl.cms.cea0549897a2", "km from this address, beyond delivery range. Pick another address to get delivery.")}</T></Card> : null}
     {paymentReady && hasAlcohol() && !S.hasWallet ? <Card style={{backgroundColor: th.brt, borderColor: th.br, marginTop: 12}}><T weight="600">{label('lbl.checkoutCreateWallet', 'Create a Wantiss wallet')}</T><T size={13} color={th.mut} style={{marginVertical: 4}}>{rgText('rg.wallet', 'Create a Wantiss wallet so any refund has somewhere to go. You can withdraw from it later.', alcAge(S.cart.sid).age)}</T><Cta small label={label('lbl.checkoutCreateWallet', 'Create wallet')} onPress={createWallet} /></Card> : null}
     <Ttl>{label('lbl.checkoutContactNumber', 'Contact number')}</Ttl>

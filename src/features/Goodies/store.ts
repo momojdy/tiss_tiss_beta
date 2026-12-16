@@ -6,6 +6,7 @@ import {recoverShoppingSnapshots} from './cacheRecovery';
 import {useSyncExternalStore} from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {supabase} from '../../lib/supabase';
+import {isDeliveryContactComplete,readSavedAddresses,readWishlistAddressPreference,type SavedAddress} from '../../lib/savedAddresses';
 import {label} from './content';
 import type {Store, Item, Address, CartLine, Order} from './data/types';
 import {STAGES_DELIVERY, STAGES_PICKUP} from './data/orderStages';
@@ -323,20 +324,18 @@ export async function refreshUserAddresses() {
   if (authError) throw authError;
   if (!auth.user) {S.addr = []; S.as = 0; emit(); return S.addr;}
   const addressUserId = auth.user.id;
-  const baseColumns = 'id,recipient_name,phone_number,country,department,city,street_address,apartment,postal_code,delivery_notes,is_default,created_at';
-  const read = (columns: string) => supabase.from('user_addresses').select(columns)
-    .eq('user_id', auth.user.id).order('is_default', {ascending: false}).order('created_at', {ascending: true});
-  /* Coordinates need the latitude/longitude columns; fall back cleanly until the migration is applied. */
-  let {data, error} = await read(baseColumns + ',latitude,longitude');
-  if (error && ['42703','PGRST204'].includes(String(error.code)) && /latitude|longitude/i.test(String(error.message))) ({data, error} = await read(baseColumns));
+  if (addressUserId !== accountId) return S.addr;
+  const [{data,error},wishlist] = await Promise.all([readSavedAddresses(addressUserId),readWishlistAddressPreference(addressUserId)]);
   if (error) throw error;
   const metadataAddressId = String(auth.user.user_metadata?.goodies_default_address_id || '');
-  const rows = (data || []).map((row: any) => ({
+  const wishlistAddressId=wishlist.error?null:wishlist.data?.wishlist_delivery_address_id;
+  const rows = ((data ?? []) as SavedAddress[]).map(row => ({
     id: String(row.id), l: String(row.recipient_name || 'Home'),
     street: String(row.street_address || ''), postal_code: String(row.postal_code || ''),
     t: [row.street_address, row.city, row.department, row.country].filter(Boolean).join(', '),
     apt: String(row.apartment || ''), inst: String(row.delivery_notes || ''),
     def: row.is_default ? 1 : 0, goodiesDefault: String(row.id) === metadataAddressId ? 1 : 0,
+    wishlistDefault:row.id===wishlistAddressId&&isDeliveryContactComplete(row), pinned:!!row.pinned_at,
     z: 0, cc: row.country === 'Dominican Republic' ? "DO" : row.country === 'United States' ? "US" : row.country === 'Haiti' ? "HT" : "XX",
     city: String(row.city || ''), department: String(row.department || ''), country: String(row.country || ''),
     phone: String(row.phone_number || ''), createdAt: row.created_at,
@@ -346,9 +345,6 @@ export async function refreshUserAddresses() {
   S.addr = rows;
   const selected = rows.find((row: any) => row.id === metadataAddressId) || rows.find((row: any) => row.def) || rows[0];
   S.as = selected?.id ?? 0;
-  if (selected && selected.id !== metadataAddressId) {
-    void supabase.auth.updateUser({data: {goodies_default_address_id: selected.id}});
-  }
   applyZone(); emit();
   return S.addr;
 }

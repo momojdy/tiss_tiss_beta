@@ -9,6 +9,7 @@ import {
 interface PrezoEnvironmentValue {
   currencySymbol: string;
   now: number;
+  addressOwner?: string;
 }
 
 const PrezoEnvironmentContext = createContext<PrezoEnvironmentValue | null>(null);
@@ -16,12 +17,14 @@ const PrezoEnvironmentContext = createContext<PrezoEnvironmentValue | null>(null
 interface ProviderProps {
   currencySymbol: string;
   tickMs?: number;
+  addressOwner?: string;
   children: React.ReactNode;
 }
 
 export const PrezoEnvironmentProvider = ({
   currencySymbol,
   tickMs = 30000,
+  addressOwner,
   children,
 }: ProviderProps) => {
   const [now, setNow] = useState(() => Date.now());
@@ -29,7 +32,7 @@ export const PrezoEnvironmentProvider = ({
     const id = setInterval(() => setNow(Date.now()), tickMs);
     return () => clearInterval(id);
   }, [tickMs]);
-  const value = useMemo(() => ({ currencySymbol, now }), [currencySymbol, now]);
+  const value = useMemo(() => ({ currencySymbol, now, addressOwner }), [currencySymbol, now, addressOwner]);
   return (
     <PrezoEnvironmentContext.Provider value={value}>{children}</PrezoEnvironmentContext.Provider>
   );
@@ -60,3 +63,5 @@ export const usePrezoFormat = (): PrezoFormat => {
   );
 };
 
+
+export const usePrezoAddressOwner = () => useContext(PrezoEnvironmentContext)?.addressOwner;

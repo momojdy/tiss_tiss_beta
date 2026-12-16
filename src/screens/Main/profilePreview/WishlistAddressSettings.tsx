@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import {SavedAddressRow} from '../../../shared/addresses/SavedAddressRow';
 import { Pill, type Palette } from './profilePrimitives';
 import { isWishlistAddressComplete, selectWishlistDelivery, type WishlistDelivery } from './wishlistDelivery';
 
@@ -45,16 +45,15 @@ export function WishlistAddressSettings({ owner, c, delivery, failed, retry, onA
           {delivery.addresses.map(address => {
             const complete = isWishlistAddressComplete(address);
             const selected = delivery.selectedId === address.id;
-            return <Pressable key={address.id} accessibilityRole="radio" aria-checked={selected}
-              disabled={saving || !complete} onPress={() => void save(address.id)}
-              style={[styles.row, { backgroundColor: c.surface, borderColor: selected ? c.accent : c.line }]}>
-              <View style={styles.details}>
-                <Text style={{ color: c.ink }}>{address.recipient_name || 'Saved address'}</Text>
-                <Text style={{ color: c.muted }}>{[address.street_address, address.city, address.country].filter(Boolean).join(', ')}</Text>
-                {!complete ? <Text style={{ color: c.muted }}>Complete this address in your address book before using it.</Text> : null}
-              </View>
-              <MaterialCommunityIcons name={selected ? 'radiobox-marked' : 'radiobox-blank'} size={19} color={selected ? c.accent : c.muted} />
-            </Pressable>;
+            return <View key={address.id}><SavedAddressRow address={{
+              region:[...new Set([address.city,address.department,address.postal_code,address.country].filter(Boolean))].join(', '),
+              line:[address.street_address,address.apartment].filter(Boolean).join(', '),
+              name:address.recipient_name||'Saved address',contact:address.phone_number||'',pinned:!!address.pinned_at,
+              features:selected?['general','wishlist']:['general'],
+            }} colors={{...c,blush:c.pink}} defaultAddress={address.is_default} selected={selected}
+              disabled={saving||!complete} onSelect={()=>void save(address.id)}/>
+              {!complete&&<Text style={{color:c.muted}}>Complete this address in your address book before using it.</Text>}
+            </View>;
           })}
         </View>
       )}
@@ -66,6 +65,4 @@ export function WishlistAddressSettings({ owner, c, delivery, failed, retry, onA
 const styles = StyleSheet.create({
   section: { gap: 10 },
   title: { fontSize: 16, fontWeight: '500' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 10, borderWidth: 1 },
-  details: { flex: 1, gap: 4 },
 });

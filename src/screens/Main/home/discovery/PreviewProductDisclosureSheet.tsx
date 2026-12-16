@@ -1,3 +1,5 @@
+import {CartAddressSheet} from './PreviewCartControls';
+import {SavedAddressRow} from '../../../../shared/addresses/SavedAddressRow';
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import {productVoucherQuote,productVoucherGroup,type PreviewVoucherChoice} from './previewVoucherModel';
 import {VoucherChoices} from './PreviewVoucherSheet';
@@ -11,7 +13,7 @@ import {PreviewSuggestedQuestions} from './PreviewProductEnrichedSections';
 import {PreviewAdvancedReviewFilters, PreviewReviewReport, PreviewBuyerCommunity, applyReviewFacets, reviewFollowUp, type ReviewFacets, type CommunityMenuAction, type CommunityActivity} from './PreviewReviewCommunity';
 import {colors, PreviewImage} from './PreviewPrimitives';
 import {formatPreviewPrice, type PreviewProduct, type PreviewSelection} from './previewTypes';
-import {ADDRESS_FEATURE_TAGS, visibleDemoAddresses, setDemoDefault, selectDemoAddress, demoPickupPoints, chosenDemoPickup, selectDemoPickup, chooseDemoDelivery, canConfirmDemoDelivery, SHOP_FEEDBACK_TAGS, SHOP_FEEDBACK, shopFeedbackForTag, type ShopFeedbackTag, INITIAL_BUYER_QUESTION, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, demoShipping, removeDemoAddress, saveDemoAddress, type DemoAddress, type DemoDelivery} from './previewProductDisclosureModel';
+import {visibleDemoAddresses, setDemoDefault, selectDemoAddress, demoPickupPoints, chosenDemoPickup, selectDemoPickup, chooseDemoDelivery, canConfirmDemoDelivery, SHOP_FEEDBACK_TAGS, SHOP_FEEDBACK, shopFeedbackForTag, type ShopFeedbackTag, INITIAL_BUYER_QUESTION, DEMO_SHIPPING_ORIGIN, chosenDemoAddress, demoShipping, removeDemoAddress, saveDemoAddress, type DemoAddress, type DemoDelivery} from './previewProductDisclosureModel';
 
 export type DisclosureKind = 'coupon' | 'delivery' | 'guarantees' | 'reviews' | 'shopFeedback' | 'questions';
 export const isDisclosure = (value: string | null): value is DisclosureKind => value === 'coupon' || value === 'delivery' || value === 'guarantees' || value === 'reviews' || value === 'shopFeedback' || value === 'questions';
@@ -49,6 +51,8 @@ export function PreviewProductDisclosureSheet({kind, product, selection, voucher
   const reviews = useMemo(()=>getPreviewReviews(product),[product]);
   const summary = useMemo(()=>reviewSummary(reviews),[reviews]);
   const startPhoto = kind==='reviews'&&initialReviewPhoto&&reviews.some(row=>row.id===initialReviewPhoto.reviewId&&row.photos.includes(initialReviewPhoto.photo))?initialReviewPhoto:null;
+  const accountAddressBack=useRef<(()=>void)|null>(null);
+  const accountDelivery=kind==='delivery'&&!!delivery.account;
   const [page, setPage] = useState<Page>(startPhoto?'photo':'main');
   const [shopTag, setShopTag] = useState<ShopFeedbackTag | null>(initialShopFeedbackTag);
   const questionPage = page === 'questions' || (kind === 'questions' && page === 'main');
@@ -157,6 +161,7 @@ export function PreviewProductDisclosureSheet({kind, product, selection, voucher
   const openCommunity=()=>{setQuestionDismissed(false);setCommunityOpen(true);};
   const back = useCallback(() => {
     Keyboard.dismiss();
+    if(accountDelivery&&accountAddressBack.current){accountAddressBack.current();return;}
     if(communityOpen){if(!communityBack.current?.())closeCommunity();return;}
     if(reportId){setReportId(null);return;}
     if(filtersOpen){setFiltersOpen(false);return;}
@@ -164,7 +169,7 @@ export function PreviewProductDisclosureSheet({kind, product, selection, voucher
     else if (page === 'manage') {setDeleteId(null); setPage('main');}
     else if (page !== 'main') {setPage('main'); setMessage('');}
     else dismiss();
-  }, [page, editorReturn, dismiss, communityOpen, closeCommunity, filtersOpen, reportId]);
+  }, [page, editorReturn, dismiss, communityOpen, closeCommunity, filtersOpen, reportId, accountDelivery]);
   useEffect(() => {if(!active)return;registerBack(back); return () => registerBack(null);}, [registerBack, back, active]);
   const pan = useRef({page, reducedMotion, dismiss, panelHeight});
   pan.current = {page, reducedMotion, dismiss, panelHeight};
@@ -208,6 +213,8 @@ export function PreviewProductDisclosureSheet({kind, product, selection, voucher
   const dock = page === 'main' && (kind === 'coupon' || kind === 'reviews');
   const close = () => dismiss();
   const nestedOpen=communityOpen||filtersOpen||!!reportId;
+  if(accountDelivery)return <CartAddressSheet delivery={delivery} onChange={onDelivery} onClose={onClose}
+    backRef={accountAddressBack} testID="preview-disclosure-delivery"/>;
   return <View testID={'preview-disclosure-' + kind} style={s.layer}>
     {kind!=='questions'?<View style={StyleSheet.absoluteFill} pointerEvents={nestedOpen?'none':'auto'} accessibilityElementsHidden={nestedOpen} importantForAccessibility={nestedOpen?'no-hide-descendants':'auto'}>
     <Animated.View pointerEvents="none" style={[s.scrim, {opacity: progress}]}/>
@@ -282,19 +289,12 @@ export function PreviewProductDisclosureSheet({kind, product, selection, voucher
               {savedAddresses.length===0?<View style={s.empty}><Feather name="map-pin" size={26} color={colors.accent}/><C style={s.heading}>No saved addresses</C><Action label="Add address" tint onPress={()=>editAddress()}/></View>:null}
               {savedAddresses.map(row=>{
                 const selected=draft.selectedId===row.id;
-                return <View key={row.id} style={[s.savedRow,selected&&s.selected]}>
-                  <View style={s.savedTop}>
-                    <Pressable testID={'preview-delivery-address-'+row.id} accessibilityRole="radio" accessibilityState={{checked:selected}}
-                      accessibilityLabel={row.region+', '+row.line} onPress={()=>setDraft(current=>selectDemoAddress(current,row.id))} style={[s.grow,s.savedBody]}>
-                      <View style={s.badgeRow}><C style={[s.small,selected&&s.accent]}>{row.region}</C>
-                        {row.purpose==='home'||row.purpose==='work'?<C style={s.purposeTag}>{row.purpose==='home'?'Home':'Work'}</C>:null}
-                        {Array.from(new Set(row.features??(['general'] as const))).map(feature=><C key={feature} style={[s.featureTag,{backgroundColor:ADDRESS_FEATURE_TAGS[feature].background,color:ADDRESS_FEATURE_TAGS[feature].ink}]}>{ADDRESS_FEATURE_TAGS[feature].label}</C>)}
-                        {row.id===draft.defaultId?<C style={s.defaultTag}>Default</C>:null}
-                      </View>
-                      <C style={[s.addressLine,selected&&s.accent]}>{row.line}</C><C style={[s.small,selected&&s.accent]}>{row.name}  {row.contact}</C>
-                    </Pressable>
-                    <Pressable testID={'preview-address-edit-'+row.id} accessibilityRole="button" accessibilityLabel={'Edit '+row.line} onPress={()=>editAddress(row)} style={s.editTouch}><Feather name="edit-2" size={16} color={colors.muted}/></Pressable>
-                  </View>
+                return <View key={row.id}>
+                  <SavedAddressRow address={row} colors={colors} selected={selected} defaultAddress={row.id===draft.defaultId}
+                    purposeLabel={row.purpose==='home'?'Home':row.purpose==='work'?'Work':undefined}
+                    testID={'preview-delivery-address-'+row.id} editTestID={'preview-address-edit-'+row.id}
+                    onSelect={()=>setDraft(current=>selectDemoAddress(current,row.id))}
+                    editLabel={'Edit '+row.line} onEdit={()=>editAddress(row)}/>
                   {managing?<View style={s.manageLine}><Pressable accessibilityRole="button" accessibilityState={{selected:row.id===draft.defaultId}} testID={'preview-address-default-'+row.id}
                     onPress={()=>setDraft(current=>setDemoDefault(current,row.id))} style={s.center}><Feather name={row.id===draft.defaultId?'check-circle':'circle'} size={15} color={row.id===draft.defaultId?colors.accent:colors.muted}/><C style={s.small}>Default address</C></Pressable>
                     {deleteId===row.id?<View style={s.center}><Action label="Cancel" onPress={()=>setDeleteId(null)}/><Action label="Delete" tint onPress={()=>{setDraft(current=>removeDemoAddress(current,row.id));setDeleteId(null);}}/></View>:<Action label="Delete" onPress={()=>setDeleteId(row.id)}/>}

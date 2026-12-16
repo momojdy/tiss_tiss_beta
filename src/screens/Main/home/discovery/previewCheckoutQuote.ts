@@ -5,6 +5,7 @@ export type CartDeliveryChoice='standard'|'express'|'pickup'|`pickup:${string}`;
 export type MerchantDeliveryOption={id:CartDeliveryChoice;label:string;detail:string;cents:number;pickup:boolean};
 export const merchantCouponCents=(group:CartGroup)=>group.rows.reduce((sum,row)=>sum+cartLineAmounts(row).net,0)>=10000?1500:0;
 export function merchantDeliveryOptions(group:CartGroup,delivery:DemoDelivery):MerchantDeliveryOption[]{
+ if(delivery.account)return [];
  const address=chosenDemoAddress(delivery),shipping=demoShipping(address);
  const base=Math.round(shipping.fee*100);
  return [{id:'standard',label:'Standard delivery',detail:shipping.days,cents:base,pickup:false},
@@ -32,7 +33,7 @@ export function cartQuote(lines:readonly CartLine[],couponIds:readonly string[]=
   const choice=choices[group.id];
   const option=shippingOptions.find(row=>row.id===choice||(choice==='pickup'&&row.pickup))??shippingOptions[0];
   const shipping=option?.cents??0;
-  const validDelivery=!delivery||option?.pickup===true||!!chosenDemoAddress(delivery);
+  const validDelivery=!delivery||(!delivery.account&&(option?.pickup===true||!!chosenDemoAddress(delivery)));
   return {...group,gross,merchantSaving,platformSaving,coupon,wantiss,shipping,option,validDelivery,net,payable:net+shipping,units:group.rows.reduce((sum,row)=>sum+row.line.quantity,0)};
  });
  const sum=(key:'gross'|'merchantSaving'|'platformSaving'|'coupon'|'wantiss'|'shipping'|'net'|'payable'|'units')=>groups.reduce((total,group)=>total+group[key],0);

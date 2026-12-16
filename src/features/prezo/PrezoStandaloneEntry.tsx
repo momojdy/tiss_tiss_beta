@@ -3,6 +3,7 @@ import {useFeatureAppearance} from '../../shared/appearance/useAppearance';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PrezoShell } from '../../components/prezo/navigation/PrezoShell';
 import type { PrezoRepository } from '../../data/prezo/PrezoRepository';
+import {readPrezoAccountAddresses} from '../../data/prezo/prezoAccountAddresses';
 import { createUnconnectedRepository } from '../../data/prezo/unconnectedRepository';
 import type { PrezoRoute, PrezoThemeMode } from '../../types/prezo';
 import { PrezoCampaignActionsProvider } from './PrezoCampaignActions';
@@ -16,6 +17,7 @@ import { usePrezoFonts } from './usePrezoFonts';
 
 export interface PrezoStandaloneEntryProps {
   repository?: PrezoRepository;
+  addressOwner?: string;
   currencySymbol?: string;
   initialTheme?: PrezoThemeMode;
   initialRoute?: PrezoRoute;
@@ -33,6 +35,7 @@ const SavedThemeSync = ({ setMode }: { setMode: (mode: PrezoThemeMode) => void }
 
 export const PrezoStandaloneEntry = ({
   repository,
+  addressOwner,
   currencySymbol = '$',
   initialTheme,
   initialRoute,
@@ -41,16 +44,22 @@ export const PrezoStandaloneEntry = ({
   const fontsReady = usePrezoFonts();
   const [legacyMode,setLegacyMode]=useState<PrezoThemeMode>(initialTheme??'light');
   const {mode,setMode}=useFeatureAppearance('prezo',legacyMode);
-  const activeRepository = useMemo(() => repository ?? createUnconnectedRepository(), [repository]);
+  const accountOwner=repository?undefined:addressOwner;
+  const activeRepository=useMemo(()=>{
+    const fallback=createUnconnectedRepository();
+    if(repository)return repository;
+    if(!accountOwner)return fallback;
+    return {...fallback,addresses:{...fallback.addresses,list:()=>readPrezoAccountAddresses(accountOwner)}};
+  },[repository,accountOwner]);
 
   if (!fontsReady) return null;
 
   return (
     <SafeAreaProvider>
-      <PrezoEnvironmentProvider currencySymbol={currencySymbol}>
+      <PrezoEnvironmentProvider currencySymbol={currencySymbol} addressOwner={accountOwner}>
         <PrezoThemeProvider mode={mode} setMode={setMode}>
           <PrezoToastProvider>
-            <PrezoDataProvider repository={activeRepository}>
+            <PrezoDataProvider key={accountOwner} repository={activeRepository}>
               <SavedThemeSync setMode={setLegacyMode} />
               <PrezoNavigationProvider initialRoute={initialRoute} onExitRequested={onExitRequested}>
                 <PrezoExploreProvider>

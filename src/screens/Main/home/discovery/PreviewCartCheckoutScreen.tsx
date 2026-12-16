@@ -1,3 +1,4 @@
+import {SavedAddressRow} from '../../../../shared/addresses/SavedAddressRow';
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import {cartVoucherChoice} from './previewVoucherModel';
 import {cartVoucherGroups} from './previewCheckoutQuote';
@@ -130,9 +131,10 @@ export function PreviewCartCheckoutScreen({route,model}:{route:CheckoutRoute;mod
    <View style={s.anchors}>{ANCHORS.map(value=><Pressable key={value} testID={'preview-checkout-anchor-'+value.toLowerCase()} accessibilityRole="tab" accessibilityState={{selected:anchor===value,disabled:loading}} disabled={loading} onPress={()=>jump(value)} style={[s.anchor,anchor===value&&s.anchorActive]}><CartText style={{color:anchor===value?colors.accent:colors.muted,fontSize:13}}>{value}</CartText></Pressable>)}</View>
    {loading?<View testID="preview-checkout-loading" accessibilityLabel="Loading order" style={s.loading}>{[0,1,2,3].map(index=><View key={index} style={s.skeletonBlock}><View style={s.skeletonLine}/><View style={u.row}><View style={s.skeletonImage}/><View style={u.flex}><View style={s.skeletonLine}/><View style={[s.skeletonLine,{width:'50%'}]}/><View style={[s.skeletonLine,{width:'35%'}]}/></View></View></View>)}</View>:!quote.count?<CartEmpty title="No selected items" detail="Choose items in your cart." action={model.pop} label="Return to cart"/>:<ScrollView ref={scroll} testID="preview-checkout-scroll" style={s.scroll} contentContainerStyle={s.content} onScroll={syncAnchor} scrollEventThrottle={64} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
     <View onLayout={rememberOffset('Address')} style={s.block}>
-     <Pressable accessibilityRole="button" testID="preview-checkout-address" accessibilityLabel="Choose delivery address" onPress={()=>setPanel({type:'address'})} style={[u.row,s.address]}>
-      <CartIcon name="pin" color={colors.accent} size={22}/><View style={u.flex}><CartText style={{fontSize:13}}>{address?address.name+' · '+address.region:'Choose delivery address'}</CartText>{address?<><CartText style={u.hint}>{address.line}</CartText>{phoneText?<CartText style={u.hint}>{phoneText}</CartText>:null}</>:<CartText style={u.hint}>Select or add an address</CartText>}</View><CartIcon name="next" size={15} color={colors.muted}/>
-     </Pressable>
+     <>{address?<SavedAddressRow address={{...address,contact:phoneText??''}} colors={colors} defaultAddress={address.id===delivery.defaultId}
+      testID="preview-checkout-address" onOpen={()=>setPanel({type:'address'})}/>:<Pressable accessibilityRole="button" testID="preview-checkout-address" accessibilityLabel="Choose delivery address" onPress={()=>setPanel({type:'address'})} style={[u.row,s.address]}>
+      <CartIcon name="pin" color={colors.accent} size={22}/><CartText style={u.flex}>Choose delivery address</CartText><CartIcon name="next" size={15} color={colors.muted}/>
+     </Pressable>}</>
      <VoucherEntry groups={voucherGroups} value={voucherChoice} onPress={()=>setPanel({type:'vouchers'})} testID="preview-checkout-vouchers"/>
     </View>
     <View onLayout={rememberOffset('Delivery')} style={s.merchants}>
@@ -140,8 +142,8 @@ export function PreviewCartCheckoutScreen({route,model}:{route:CheckoutRoute;mod
       <Pressable accessibilityRole="button" accessibilityLabel={'Visit '+group.name} onPress={()=>model.openShop(group.id)} style={s.merchantHeading}><CartIcon name="store" color={colors.accent} size={17}/><CartText style={{flex:1}} lines={1}>{group.name}</CartText><CartIcon name="next" size={12} color={colors.muted}/></Pressable>
       {group.rows.map(productRow)}
       <View style={u.line}/>
-      <CartDisclosure label="Delivery" icon="truck" detail={group.option?(group.option.pickup?'Collection':group.option.label)+' · '+money(group.shipping):'Choose'} onPress={()=>setPanel({type:'delivery',merchant:group.id})}/>
-      <CartText style={[u.hint,{paddingLeft:23,paddingBottom:4}]}>{group.option?.detail??'Choose a delivery option'}</CartText>
+      {delivery.account?<CartText style={u.hint}>Delivery rates unavailable</CartText>:<><CartDisclosure label="Delivery" icon="truck" detail={group.option?(group.option.pickup?'Collection':group.option.label)+' · '+money(group.shipping):'Choose'} onPress={()=>setPanel({type:'delivery',merchant:group.id})}/>
+      <CartText style={[u.hint,{paddingLeft:23,paddingBottom:4}]}>{group.option?.detail??'Choose a delivery option'}</CartText></>}
       <CartDisclosure label="Return benefits" detail="View conditions" onPress={()=>setPanel({type:'returns',merchant:group.id})}/>
       <CartDisclosure label="Invoice" detail={invoices[group.id]?.kind==='business'?'Business':invoices[group.id]?.kind==='personal'?'Personal':'Not requested'} onPress={()=>editInvoice(group.id)}/>
       <Pressable accessibilityRole="button" testID={'preview-checkout-note-'+group.id} accessibilityLabel={notes[group.id]?'Edit note to '+group.name:'Note to merchant '+group.name} onPress={()=>editNote(group.id)} style={s.noteAction}>
@@ -167,9 +169,9 @@ export function PreviewCartCheckoutScreen({route,model}:{route:CheckoutRoute;mod
       {quote.platformSaving>0?amountRow('Quantity savings',quote.platformSaving,true):null}
       {quote.coupon>0?amountRow('Shop vouchers',quote.coupon,true):null}
        {quote.wantiss>0?amountRow('Wantiss voucher',quote.wantiss,true):null}
-      {amountRow('Delivery',quote.shipping)}
+      {delivery.account?null:amountRow('Delivery',quote.shipping)}
       <View style={u.line}/>
-      <View style={u.between}><CartText>Amount payable</CartText><CartText style={u.price}>{money(quote.payable)}</CartText></View>
+      <View style={u.between}><CartText>{delivery.account?'Subtotal':'Amount payable'}</CartText><CartText style={u.price}>{money(quote.payable)}</CartText></View>
      </View>
     </View>
     <View onLayout={rememberOffset('Payment')} style={s.block}>

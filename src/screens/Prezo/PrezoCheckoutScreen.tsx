@@ -251,7 +251,7 @@ export const PrezoCheckoutScreen = ({ campaignId, waitlistEntryId }: PrezoChecko
       <AddAddressSheet
         visible={addOpen}
         onClose={() => setAddOpen(false)}
-        onSaved={(address) => setAddressId(address.id)}
+        onSaved={setAddressId}
       />
     </ScreenScaffold>
   );

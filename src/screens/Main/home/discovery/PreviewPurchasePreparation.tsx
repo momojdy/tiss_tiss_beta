@@ -1,3 +1,5 @@
+import {CartAddressSheet} from './PreviewCartControls';
+import {SavedAddressRow} from '../../../../shared/addresses/SavedAddressRow';
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import {productVoucherQuote,productVoucherGroup,copyVoucherChoice,type PreviewVoucherChoice} from './previewVoucherModel';
 import {VoucherEntry,VoucherChoices} from './PreviewVoucherSheet';
@@ -72,7 +74,9 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
  const [noteFontLoaded]=useFonts({Inter_400Regular_Italic:require('@expo-google-fonts/inter/400Regular_Italic/Inter_400Regular_Italic.ttf')});
  const cartOnly=intent==='cart';
  const [selected,setSelected]=useState(()=>normalizePreviewSelection(product,selection));
- const [draft,setDraft]=useState(delivery);
+ const [previewDraft,setDraft]=useState(delivery);
+ const draft=delivery.account?delivery:previewDraft;
+ const addressBack=useRef<(()=>void)|null>(null);
  const [page,setPage]=useState<Page>('main');
   const [voucherDraft,setVoucherDraft]=useState(()=>copyVoucherChoice(voucherChoice));
  const [edited,setEdited]=useState<DemoAddress|null>(null);
@@ -104,7 +108,7 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
  const commitGuard=useRef(false);
  const selectedAddress=chosenDemoAddress(draft);
  const selectedPickup=chosenDemoPickup(draft,product);
- const shipping=selectedPickup?{fee:selectedPickup.fee,days:selectedPickup.ready}:demoShipping(selectedAddress);
+ const shipping=selectedPickup?{fee:selectedPickup.fee,days:selectedPickup.ready}:demoShipping(draft.account?null:selectedAddress);
  const validDelivery=canConfirmDemoDelivery(draft,product);
  const valid=!!edited?.name.trim()&&!!edited.region.trim()&&!!edited.line.trim();
  const visual=getPreviewVisualRailOption(product);
@@ -135,6 +139,7 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
  };
  const step=(delta:number)=>change({...selectedRef.current,quantity:Math.max(1,Math.min(99,selectedRef.current.quantity+delta))});
  const close=()=>{
+   if(page==='addresses'&&addressBack.current){addressBack.current();return;}
    if(page==='remarks'){Keyboard.dismiss();setPage('main');return;}
    if(page==='editor'){setPage('addresses');return;}
    if(page==='menu'){if(quickMenuPage!=='menu')setQuickMenuPage('menu');else setPage('friend');return;}
@@ -154,7 +159,7 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
  const openAddons=()=>{setLoading(true);setAddonDraft([...addonIds]);setAddonTab('recommended');setPage('addons');};
  const openRemarks=()=>{setNoteDraft(note);setPage('remarks');};
  const finish=()=>{
-   if(commitGuard.current||quoting||quantity===0||(!cartOnly&&!validDelivery))return;
+   if(commitGuard.current||quoting||quantity===0||(!cartOnly&&(!validDelivery||!!draft.account)))return;
    commitGuard.current=true;
    if(cartOnly){onContinue(selectedRef.current);return;}
    onDelivery(draft);
@@ -214,7 +219,14 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
     <View style={[s.sheet,{paddingBottom:Math.max(8,insets.bottom)}]}>
      <View style={s.topLine}><Pressable accessibilityRole="button" accessibilityLabel="Close purchase preparation" onPress={close} style={s.iconButton}><Icon name="close" size={20}/></Pressable></View>
      <View style={s.fixedSummary}>
-      <Pressable testID="preview-purchase-address-open" accessibilityRole="button" onPress={()=>setPage('addresses')} style={s.addressTop}><Icon name="pin" size={17}/><View style={s.grow}><Copy numberOfLines={1}>{selectedPickup?selectedPickup.name:selectedAddress?selectedAddress.name+' · '+selectedAddress.line:'Choose a delivery address'}</Copy><Copy style={s.tiny}>{selectedPickup?selectedPickup.region+' · '+shipping.days:selectedAddress?selectedAddress.region+' · '+shipping.days:'Select an address'}</Copy></View><Icon name="next" size={15} color={colors.muted}/></Pressable>
+      {selectedAddress&&!selectedPickup?<SavedAddressRow address={selectedAddress} colors={colors}
+        defaultAddress={selectedAddress.id===draft.defaultId} testID="preview-purchase-address-open" onOpen={()=>setPage('addresses')}/>
+      :<Pressable testID="preview-purchase-address-open" accessibilityRole="button" onPress={()=>setPage('addresses')} style={s.addressTop}>
+        <Icon name="pin" size={17}/><View style={s.grow}><Copy>{selectedPickup?.name??'Choose a delivery address'}</Copy>
+        {selectedPickup?<Copy style={s.tiny}>{selectedPickup.region+' · '+shipping.days}</Copy>:null}</View>
+        <Icon name="next" size={15} color={colors.muted}/>
+      </Pressable>}
+
       <View style={s.productRow}><PreviewImage source={product.images[selected.mediaIndex]??product.images[0]} style={s.image}/><View style={s.grow}>
        <View style={s.quoteRow}><Copy style={s.price}>{money(totalCents)}</Copy>{quoting?<ActivityIndicator size="small" color={colors.accent}/>:null}<Copy style={s.hint}>{money(Math.round(itemsCents/Math.max(1,quantity)))}/unit</Copy></View>
        <Copy style={s.offer}>2+ units · 5% savings</Copy>
@@ -249,20 +261,25 @@ export function PreviewPurchasePreparation({product,selection,delivery,onDeliver
          <Icon name="paymentCard" size={19} color={colors.accent}/><View style={s.grow}><Copy>Other payment methods</Copy>{payment==='other'&&otherMethod?<Copy style={s.tiny}>{otherMethod}</Copy>:null}</View><Icon name="next" size={15}/>
         </Pressable>:
         <Pressable key={value} testID={'preview-purchase-payment-'+value} accessibilityRole="radio" accessibilityState={{checked:payment===value}} onPress={()=>setPayment(value)} style={s.paymentRow}><Icon name={value==='friend'?'hug':'wallet'} size={19} color={colors.accent}/><View style={s.grow}><Copy>{value==='wallet'?'Wantiss Wallet':'Ask a friend to pay'}</Copy>{value==='wallet'?<Copy style={s.tiny}>Payment method</Copy>:null}</View><Check selected={payment===value}/></Pressable>)}
-       <View style={s.separator}/><View style={s.sectionRow}><Copy style={s.hint}>Delivery estimate</Copy><Copy>{money(Math.round(shipping.fee*100))}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Add-ons</Copy><Copy>{money(addCents(addonIds))}</Copy></View>
+       <View style={s.separator}/><View style={s.sectionRow}><Copy style={s.hint}>Delivery estimate</Copy><Copy>{draft.account?'Unavailable':money(Math.round(shipping.fee*100))}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Add-ons</Copy><Copy>{money(addCents(addonIds))}</Copy></View>
       </>:null}
      </ScrollView>
-     <View style={s.footer}><Button testID="preview-purchase-continue" label={cartOnly?'Add to cart':payment==='friend'?'Ask a friend · '+money(totalCents):'Pay now · '+money(totalCents)} disabled={quoting||quantity===0||(!cartOnly&&!validDelivery)} onPress={finish}/>{cartOnly?null:<Copy style={s.footerNote}>Ordering and payment are unavailable.</Copy>}</View>
+     <View style={s.footer}><Button testID="preview-purchase-continue" label={cartOnly?'Add to cart':payment==='friend'?'Ask a friend · '+money(totalCents):'Pay now · '+money(totalCents)} disabled={quoting||quantity===0||(!cartOnly&&(!validDelivery||!!draft.account))} onPress={finish}/>{cartOnly?null:<Copy style={s.footerNote}>Ordering and payment are unavailable.</Copy>}</View>
     </View>
    </KeyboardAvoidingView>
   </>}
-  {page!=='main'&&page!=='friend'&&page!=='menu'&&page!=='complete'?<View style={s.childLayer}>
+  {page==='addresses'&&delivery.account?<CartAddressSheet delivery={delivery} onChange={onDelivery}
+    onClose={()=>setPage('main')} backRef={addressBack} testID="preview-purchase-address-sheet"/>
+  :page!=='main'&&page!=='friend'&&page!=='menu'&&page!=='complete'?<View style={s.childLayer}>
    <Pressable accessibilityRole="button" accessibilityLabel="Dismiss overlay" onPress={close} style={s.childBackdrop}/>
    <KeyboardAvoidingView testID={page==='remarks'?'preview-purchase-notes-keyboard':undefined} behavior={page==='remarks'?(Platform.OS==='web'?undefined:'height'):(Platform.OS==='ios'?'padding':undefined)} pointerEvents="box-none" style={s.sheetWrap}>
    <View accessibilityViewIsModal style={[s.child,{paddingBottom:Math.max(8,insets.bottom)},page==='remarks'&&s.remarksSheet]}>
     {header(page==='addresses'?'Delivery address':page==='editor'?'Edit address':page==='remarks'?'Note to merchant':page==='addons'?'Select products':page==='image'?'Product image':page==='methods'?'Payment methods':page==='vouchers'?'Vouchers':shareKind)}
     {page==='addresses'?<ScrollView style={s.grow} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
-      {visibleDemoAddresses(draft).map(address=><View key={address.id} style={s.addressRow}><Pressable testID={'preview-purchase-address-'+address.id} accessibilityRole="radio" accessibilityState={{checked:draft.method!=='pickup'&&draft.selectedId===address.id}} onPress={()=>{const next=selectDemoAddress(draft,address.id);setDraft(next);onDelivery(next);setQuoting(true);setPage('main');}} style={[s.inline,s.grow]}><Check selected={draft.method!=='pickup'&&draft.selectedId===address.id}/><View style={s.grow}><Copy>{address.name} · {address.region}</Copy><Copy style={s.hint}>{address.line}</Copy>{draft.defaultId===address.id?<Copy style={s.tiny}>Default</Copy>:null}</View></Pressable><Pressable accessibilityRole="button" accessibilityLabel={'Edit address for '+address.name} onPress={()=>{setEdited({...address});setMakeDefault(draft.defaultId===address.id);setPage('editor');}} style={s.iconButton}><Icon name="edit" size={17}/></Pressable></View>)}
+      {visibleDemoAddresses(draft).map(address=><SavedAddressRow key={address.id} address={address} colors={colors}
+        selected={draft.method!=='pickup'&&draft.selectedId===address.id} testID={'preview-purchase-address-'+address.id}
+        defaultAddress={draft.defaultId===address.id} onSelect={()=>{const next=selectDemoAddress(draft,address.id);setDraft(next);onDelivery(next);setQuoting(true);setPage('main');}}
+        onEdit={()=>{setEdited({...address});setMakeDefault(draft.defaultId===address.id);setPage('editor');}}/>)}
       <Pressable testID="preview-purchase-add-address" accessibilityRole="button" onPress={()=>{setEdited({id:'preview-new-'+(draft.addresses.length+1),name:'',region:'',line:'',contact:'',source:'saved',features:['general']});setMakeDefault(false);setPage('editor');}} style={s.row}><Icon name="plus" color={colors.accent}/><Copy style={s.accent}>Add address</Copy></Pressable>
       {demoPickupPoints(product).length>0?<><View style={s.separator}/><Copy style={s.section}>Collect from the shop</Copy>{demoPickupPoints(product).map(point=><Pressable key={point.id} accessibilityRole="radio" accessibilityState={{checked:selectedPickup?.id===point.id}} onPress={()=>{const next=selectDemoPickup(draft,product,point.id);setDraft(next);onDelivery(next);setQuoting(true);setPage('main');}} style={s.addressRow}><Check selected={selectedPickup?.id===point.id}/><View style={s.grow}><Copy>{point.name}</Copy><Copy style={s.hint}>{point.line} · {point.hours}</Copy><Copy style={s.tiny}>{point.ready}</Copy></View></Pressable>)}</>:null}
 

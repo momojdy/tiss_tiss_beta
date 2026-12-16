@@ -5,6 +5,8 @@ import Svg,{Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {colors} from './PreviewPrimitives';
 import {PreviewAddressEditor} from './PreviewAddressEditor';
+import AddressesScreen from '../../mainAddressesScreen';
+import {SavedAddressRow} from '../../../../shared/addresses/SavedAddressRow';
 import {visibleDemoAddresses,selectDemoAddress,saveDemoAddress,setDemoDefault,removeDemoAddress,chosenDemoAddress,type DemoDelivery,type DemoAddress} from './previewProductDisclosureModel';
 import {formatPreviewPrice} from './previewTypes';
 
@@ -82,7 +84,7 @@ export function CartChip({label,selected,onPress}:{label:string;selected:boolean
 export function CartSheet({title,onClose,children,footer,height='auto',keyboard=false,toolbar,testID,fixedBody=false}:{title:string;onClose:()=>void;children:ReactNode;footer?:ReactNode;height?:'auto'|'56%'|'86%'|'90%'|'76%';keyboard?:boolean;toolbar?:ReactNode;testID?:string;fixedBody?:boolean}){
  const {styles:s}=useTheme();
  const insets=useSafeAreaInsets();
- return <View style={s.layer} testID={testID} accessibilityViewIsModal>
+ return <View style={s.layer} testID={testID} role="dialog" aria-modal accessibilityViewIsModal>
   <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" onPress={onClose} style={s.backdrop}/>
   <KeyboardAvoidingView behavior={keyboard&&Platform.OS!=='web'?'height':undefined} pointerEvents="box-none" style={s.sheetWrap}>
    <View style={[s.sheet,{height,maxHeight:'100%',paddingBottom:Math.max(insets.bottom,8)}]}>
@@ -103,24 +105,93 @@ export function CartEmpty({title,detail,action,label}:{title:string;detail?:stri
  const {styles:s,colors}=useTheme();
  return <View style={s.empty}><CartIcon name="cart" size={34} color={colors.muted}/><CartText style={{fontSize:15,textAlign:'center'}}>{title}</CartText>{detail?<CartText style={{color:colors.muted,fontSize:12,textAlign:'center'}}>{detail}</CartText>:null}{action&&label?<CartButton label={label} onPress={action} secondary/>:null}</View>;
 }
-export function CartAddressSheet({delivery,onChange,onClose,backRef}:{delivery:DemoDelivery;onChange:(value:DemoDelivery)=>void;onClose:()=>void;backRef?:MutableRefObject<(()=>void)|null>}){
+type AddressSheetProps = {
+ delivery: DemoDelivery;
+ onChange: (value:DemoDelivery)=>void;
+ onClose: ()=>void;
+ backRef?: MutableRefObject<(()=>void)|null>;
+ testID?: string;
+};
+
+export function CartAddressSheet(props:AddressSheetProps) {
+ return props.delivery.account ? <AccountAddressSheet key={props.delivery.account.ownerId} {...props} account={props.delivery.account}/>
+   : <DemoAddressSheet {...props}/>;
+}
+
+function AccountAddressSheet({delivery,account,onChange,onClose,backRef,testID="preview-cart-address-sheet"}:AddressSheetProps & {account:NonNullable<DemoDelivery['account']>}) {
+ const {styles:s,colors}=useTheme();
+ const {ownerId,refresh}=account;
+ const [view,setView]=useState<'list'|'manage'|'editor'>('list');
+ const [editorId,setEditorId]=useState<string>();
+ const [selectedId,setSelectedId]=useState<string|null>(null);
+ useEffect(()=>{void refresh();},[refresh]);
+ const close=()=>{if(view!=='list'){setView('list');return;}onClose();};
+ useEffect(()=>{
+  if(!backRef)return;
+  backRef.current=close;
+  return()=>{if(backRef.current===close)backRef.current=null;};
+ },[backRef,view,onClose]);
+ const rows=visibleDemoAddresses(delivery);
+ const selected=rows.some(row=>row.id===selectedId) ? selectedId : delivery.selectedId;
+ const edit=(id?:string)=>{setEditorId(id);setView('editor');};
+ const confirm=()=>{if(!selected)return;onChange(selectDemoAddress(delivery,selected));onClose();};
+ const editing=view==='editor', managing=view==='manage';
+ return <CartSheet testID={testID} title={managing?'Manage addresses':editing?(editorId?'Edit address':'Add address'):'Delivery address'}
+  height="86%" fixedBody={view!=='list'} onClose={close}
+  footer={view==='list'&&rows.length>0?<CartButton label="Confirm" disabled={!selected} onPress={confirm}/>:undefined}>
+  {view==='list'?<>
+   <View style={s.addressToolbar}>
+    <CartText style={s.addressHeading}>Saved addresses</CartText>
+    {ownerId?<><CartAction label="Manage" onPress={()=>setView('manage')}/><CartAction label="Add address" icon="plus" onPress={()=>edit()} accent/></>:null}
+   </View>
+   {account.failed?<Text accessibilityRole="alert" style={s.copy}>{ownerId?'Could not refresh saved addresses.':'Sign in to view your saved addresses.'}</Text>:null}
+   {account.failed&&ownerId?<CartAction label="Try again" onPress={()=>void refresh()} accent/>:null}
+   {rows.map(row=><SavedAddressRow key={row.id} testID={'saved-address-'+row.id} address={row} colors={colors}
+     selected={selected===row.id} onSelect={()=>setSelectedId(row.id)} defaultAddress={delivery.defaultId===row.id}
+     onEdit={()=>edit(row.id)}/>)}
+   {account.loading&&!rows.length?<Text accessibilityLiveRegion="polite" style={s.copy}>Loading saved addresses…</Text>:null}
+   {!rows.length&&!account.loading&&!account.failed?<CartText style={s.addressEmpty}>No saved addresses yet</CartText>:null}
+  </>:<AddressesScreen embedded deliveryOnly editorOnly={editing} initialManage={managing} accountOwner={ownerId} onBack={()=>setView('list')}
+    initialAdd={editing&&!editorId} initialAddressId={editing?editorId:undefined}
+    onAddressesChanged={managing?()=>void refresh():undefined}
+    onAddressSaved={editing?id=>{setSelectedId(id);setView('list');void refresh();}:undefined}/>}
+ </CartSheet>;
+}
+
+function DemoAddressSheet({delivery,onChange,onClose,backRef,testID="preview-cart-address-sheet"}:AddressSheetProps){
  const {styles:s,colors}=useTheme();
  const [manage,setManage]=useState(false);
  const [edited,setEdited]=useState<DemoAddress|null>(null);
  const [isDefault,setDefault]=useState(false);
  const [removeId,setRemoveId]=useState<string|null>(null);
+ const [selectedId,setSelected]=useState<string|null>(null);
+ const selectedIdToUse=selectedId??chosenDemoAddress(delivery)?.id??null;
  const valid=!!edited?.name.trim()&&!!edited.region.trim()&&!!edited.line.trim();
  const edit=(row:DemoAddress)=>{setEdited({...row});setDefault(delivery.defaultId===row.id);};
  const add=()=>{let i=delivery.addresses.length+1;while(delivery.addresses.some(row=>row.id==='cart-address-'+i))i++;edit({id:'cart-address-'+i,name:'',region:'',line:'',contact:'',source:'saved',features:['general']});};
- const save=()=>{if(!edited||!valid)return;let next=saveDemoAddress(delivery,edited);if(isDefault)next=setDemoDefault(next,edited.id);next=selectDemoAddress(next,edited.id);onChange(next);Keyboard.dismiss();setEdited(null);};
+ const save=()=>{if(!edited||!valid)return;let next=saveDemoAddress(delivery,edited);if(isDefault)next=setDemoDefault(next,edited.id);onChange(next);setSelected(edited.id);Keyboard.dismiss();setEdited(null);};
  const close=()=>{Keyboard.dismiss();if(removeId){setRemoveId(null);return;}if(edited){setEdited(null);return;}if(manage){setManage(false);return;}onClose();};
  useEffect(()=>{if(!backRef)return;backRef.current=close;return()=>{if(backRef.current===close)backRef.current=null;};},[backRef,edited,removeId,manage,onClose]);
- return <CartSheet testID="preview-cart-address-sheet" title={edited?'Delivery details':removeId?'Remove address':manage?'Manage addresses':'Delivery address'} height={edited?'90%':'76%'} onClose={close} keyboard={!!edited} fixedBody={!!edited}
- footer={edited?<CartButton label="Save address" disabled={!valid} onPress={save}/>:removeId?<View style={s.footerRow}><View style={s.flex}><CartButton label="Cancel" secondary onPress={()=>setRemoveId(null)}/></View><View style={s.flex}><CartButton label="Remove" danger onPress={()=>{onChange(removeDemoAddress(delivery,removeId));setRemoveId(null);}}/></View></View>:<CartButton label="Add address" onPress={add} secondary/>}>
+ const rows=visibleDemoAddresses(delivery);
+ const validSelection=rows.some(row=>row.id===selectedIdToUse);
+ return <CartSheet testID={testID} title={edited?'Delivery details':removeId?'Remove address':manage?'Manage addresses':'Delivery address'} height={edited?'90%':'86%'} onClose={close} keyboard={!!edited} fixedBody={!!edited}
+ footer={edited?<CartButton label="Save address" disabled={!valid} onPress={save}/>:removeId?<View style={s.footerRow}><View style={s.flex}><CartButton label="Cancel" secondary onPress={()=>setRemoveId(null)}/></View><View style={s.flex}><CartButton label="Remove" danger onPress={()=>{onChange(removeDemoAddress(delivery,removeId));if(selectedId===removeId)setSelected(null);setRemoveId(null);}}/></View></View>:manage?undefined:<CartButton label="Confirm" disabled={!validSelection}
+   onPress={()=>{if(selectedIdToUse&&validSelection){onChange(selectDemoAddress(delivery,selectedIdToUse));onClose();}}}/>}>
   {edited?<PreviewAddressEditor address={edited} onChange={setEdited} isDefault={isDefault} onDefaultChange={setDefault}/>:removeId?<CartText>Remove this address from your address book?</CartText>:<>
-   <View style={{alignItems:'flex-end'}}><CartAction label={manage?'Done':'Manage'} onPress={()=>setManage(value=>!value)} accent/></View>
-   {visibleDemoAddresses(delivery).map(row=><View key={row.id} style={s.addressRow}><CartCheck label={'Select '+row.name+' '+row.region} checked={chosenDemoAddress(delivery)?.id===row.id} onPress={()=>{onChange(selectDemoAddress(delivery,row.id));onClose();}}/><Pressable accessibilityRole="button" onPress={()=>{onChange(selectDemoAddress(delivery,row.id));onClose();}} style={s.flex}><CartText>{row.name} · {row.region}</CartText><CartText style={s.hint}>{row.line}</CartText>{row.id===delivery.defaultId?<CartText style={{fontSize:10,color:colors.accent}}>Default</CartText>:null}</Pressable><CartIconButton name="edit" label={'Edit '+row.name} onPress={()=>edit(row)} size={16}/>{manage?<CartIconButton name="trash" label={'Remove '+row.name} onPress={()=>setRemoveId(row.id)} color={colors.danger} size={16}/>:null}</View>)}
-   {!visibleDemoAddresses(delivery).length?<CartEmpty title="No addresses yet" detail="Add a delivery address."/>:null}
+   <View style={s.addressToolbar}><CartText style={s.addressHeading}>Saved addresses</CartText>
+    <CartAction label={manage?'Done':'Manage'} onPress={()=>setManage(value=>!value)}/>
+    <CartAction label="Add address" icon="plus" onPress={add} accent/>
+   </View>
+   {rows.map(row=><View key={row.id}>
+    <SavedAddressRow address={row} colors={colors} selected={row.id===selectedIdToUse} onSelect={()=>setSelected(row.id)}
+      defaultAddress={row.id===delivery.defaultId} onEdit={()=>edit(row)} editLabel={'Edit '+row.line}
+      purposeLabel={row.purpose==='home'?'Home':row.purpose==='work'?'Work':undefined}/>
+    {manage?<View style={s.addressToolbar}>
+      {row.id!==delivery.defaultId?<CartAction label="Set as default" onPress={()=>onChange(setDemoDefault(delivery,row.id))}/>:null}
+      <CartAction label="Remove" onPress={()=>setRemoveId(row.id)}/>
+    </View>:null}
+   </View>)}
+   {!rows.length?<CartText style={s.addressEmpty}>No saved addresses yet</CartText>:null}
   </>}
  </CartSheet>;
 }
@@ -128,9 +199,10 @@ export const cartUI=StyleSheet.create({screen:{flex:1,backgroundColor:colors.sur
 
 const useTheme=()=>useCommerceTheme(s,colors);
 const s=StyleSheet.create({
+ addressToolbar:{minHeight:38,flexDirection:'row',alignItems:'center',justifyContent:'flex-end',gap:12,paddingHorizontal:10,flexWrap:'wrap'},addressHeading:{flexGrow:1,fontSize:14,fontWeight:'500'},addressEmpty:{padding:18,color:colors.muted,textAlign:'center'},
  copy:{fontSize:13,lineHeight:18,color:colors.ink,fontFamily:'Inter_400Regular',fontWeight:'400'},hint:{fontSize:11,lineHeight:16,color:colors.muted},flex:{flex:1,minWidth:0},
  header:{height:100,paddingHorizontal:18,paddingBottom:12,flexDirection:'row',alignItems:'flex-end',backgroundColor:colors.surface},back:{width:38,height:38,marginRight:8,flexShrink:0,alignItems:'center',justifyContent:'center'},title:{flex:1,minWidth:0,fontSize:17,lineHeight:23,fontWeight:'600',color:colors.ink,height:38,textAlignVertical:'center',paddingTop:7},
  iconButton:{width:36,minHeight:38,alignItems:'center',justifyContent:'center'},action:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4,minHeight:34},checkTarget:{width:28,minHeight:36,alignItems:'center',justifyContent:'center'},check:{width:18,height:18,borderRadius:9,borderWidth:0.5,borderColor:colors.muted,alignItems:'center',justifyContent:'center'},checkActive:{backgroundColor:colors.accent,borderColor:colors.accent},checkDisabled:{backgroundColor:colors.soft,borderColor:colors.line},
  button:{minHeight:42,borderRadius:8,alignItems:'center',justifyContent:'center',backgroundColor:colors.accent,paddingHorizontal:10,paddingVertical:9},buttonSecondary:{backgroundColor:colors.blush},buttonDanger:{backgroundColor:colors.danger},disabled:{opacity:0.45},pressed:{opacity:0.72},chip:{minHeight:31,justifyContent:'center',paddingHorizontal:10,paddingVertical:5,backgroundColor:colors.soft,borderRadius:5},chipSelected:{backgroundColor:colors.blush},
- layer:{...StyleSheet.absoluteFill,zIndex:30},backdrop:{...StyleSheet.absoluteFill,backgroundColor:'rgba(24,16,23,0.34)'},sheetWrap:{flex:1,justifyContent:'flex-end'},sheet:{backgroundColor:colors.surface,borderTopLeftRadius:12,borderTopRightRadius:12,overflow:'hidden',flexShrink:1},handle:{width:30,height:3,backgroundColor:colors.line,borderRadius:2,alignSelf:'center',marginTop:7},sheetHeader:{minHeight:43,paddingHorizontal:8,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},sheetBody:{minHeight:0,flexShrink:1},sheetContent:{paddingHorizontal:14,paddingBottom:12,gap:8},sheetFooter:{flexShrink:0,paddingHorizontal:14,paddingTop:8,borderTopWidth:0.5,borderTopColor:colors.line},footerRow:{flexDirection:'row',gap:8},disclosure:{minHeight:42,flexDirection:'row',alignItems:'center',gap:6,borderBottomWidth:0.5,borderBottomColor:colors.line},addressRow:{minHeight:60,flexDirection:'row',alignItems:'center',gap:5,borderBottomWidth:0.5,borderBottomColor:colors.line},empty:{alignItems:'center',gap:12,paddingHorizontal:20,paddingVertical:40}
+ layer:{...StyleSheet.absoluteFill,zIndex:30},backdrop:{...StyleSheet.absoluteFill,backgroundColor:'rgba(24,16,23,0.34)'},sheetWrap:{flex:1,justifyContent:'flex-end'},sheet:{backgroundColor:colors.surface,borderTopLeftRadius:12,borderTopRightRadius:12,overflow:'hidden',flexShrink:1},handle:{width:30,height:3,backgroundColor:colors.line,borderRadius:2,alignSelf:'center',marginTop:7},sheetHeader:{minHeight:43,paddingHorizontal:8,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},sheetBody:{minHeight:0,flexShrink:1},sheetContent:{paddingHorizontal:14,paddingBottom:12,gap:8},sheetFooter:{flexShrink:0,paddingHorizontal:14,paddingTop:8,borderTopWidth:0.5,borderTopColor:colors.line},footerRow:{flexDirection:'row',gap:8},disclosure:{minHeight:42,flexDirection:'row',alignItems:'center',gap:6,borderBottomWidth:0.5,borderBottomColor:colors.line},empty:{alignItems:'center',gap:12,paddingHorizontal:20,paddingVertical:40}
 });

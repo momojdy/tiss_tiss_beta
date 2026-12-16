@@ -10,9 +10,9 @@ import { label as cmsLabel } from '../../features/Goodies/content';
 import { S } from '../../features/Goodies/store';
 import { MAIN_DARK, useMainStyles } from '../../shared/appearance/mainStyles';
 import { useMainAppearance } from '../../shared/appearance/useAppearance';
-import { originColors } from '../../shared/featurePalette/contract';
+import {readSavedAddresses, readWishlistAddressPreference, savedAddressPresentation} from '../../lib/savedAddresses';
+import {SavedAddressRow} from '../../shared/addresses/SavedAddressRow';
 import { MainSettingsHeader } from './MainSettingsHeader';
-import { isWishlistAddressComplete } from './profilePreview/wishlistDelivery';
 
 const emptyAddress = {
   recipient_name: '', phone_number: '', country: 'Haiti', department: '', city: '', street_address: '',
@@ -47,16 +47,17 @@ function fieldsFromAddress(address: Address): AddressFields {
   };
 }
 
-export default function AddressesScreen({ onBack, backLabel = 'Back to Settings', initialAdd = false, embedded = false, onAddressSaved }: {
-  onBack: () => void; backLabel?: string; initialAdd?: boolean; embedded?: boolean; onAddressSaved?: (id: string) => void;
+export default function AddressesScreen({ onBack, backLabel = 'Back to Settings', initialAdd = false, initialAddressId, initialManage = false, embedded = false, editorOnly = false, deliveryOnly = false, accountOwner, onAddressSaved, onAddressesChanged }: {
+  onBack: () => void; backLabel?: string; initialAdd?: boolean; initialAddressId?: string; initialManage?: boolean;
+  embedded?: boolean; editorOnly?: boolean; deliveryOnly?: boolean; accountOwner?: string;
+  onAddressSaved?: (id: string) => void; onAddressesChanged?: () => void;
 }) {
-  const { dark: mainDark } = useMainAppearance();
-  const dark = !embedded && mainDark;
-  const themedStyles = useMainStyles(lightStyles);
-  const styles = embedded ? lightStyles : themedStyles;
+  const { dark } = useMainAppearance();
+  const styles = useMainStyles(lightStyles);
   const ink = dark ? MAIN_DARK.ink : INK;
   const muted = dark ? MAIN_DARK.muted : MUTED;
   const accent = dark ? MAIN_DARK.accent : ACCENT;
+  const addressColors = {ink, muted, accent, line:dark?MAIN_DARK.line:LINE, blush:dark?MAIN_DARK.pink:PINK};
   const insets = useSafeAreaInsets();
   const [rows, setRows] = useState<Address[]>([]);
   const [goodiesNumbers, setGoodiesNumbers] = useState<{ id: string; phone_number: string; label: string }[]>([]);
@@ -68,7 +69,7 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
   const [form, setForm] = useState<AddressForm | null>(() => initialAdd ? {
     id: newAddressId(), create: true, initial: emptyAddress, makeDefault: false,
   } : null);
-  const [managing, setManaging] = useState(false);
+  const [managing, setManaging] = useState(initialManage);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
@@ -80,6 +81,7 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
   const loadGeneration = useRef(0);
   const loadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mutation = useRef(false);
+  const initialEditOpened = useRef(false);
 
   const load = useCallback(async () => {
     const request = ++loadGeneration.current;
@@ -88,7 +90,7 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
     try {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (request !== loadGeneration.current) return;
-      if (authError || !user) throw new Error('Account unavailable');
+      if (authError || !user || (accountOwner && user.id !== accountOwner)) throw new Error('Account unavailable');
       if (owner.current !== user.id) {
         owner.current = user.id;
         setRows([]);
@@ -97,11 +99,9 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
         setWishlistAddressId('');
       }
       const [addresses, contacts, wishlist] = await Promise.all([
-        supabase.from('user_addresses').select('*').eq('user_id', user.id)
-          .order('pinned_at', { ascending: false, nullsFirst: false }).order('is_default', { ascending: false })
-          .order('created_at', { ascending: false }).order('id', { ascending: true }),
-        supabase.from('goodies_contact_numbers').select('id,phone_number,label').eq('user_id', user.id).order('created_at', { ascending: true }),
-        supabase.from('user_profile_visibility').select('wishlist_delivery_address_id').eq('user_id', user.id).maybeSingle(),
+        readSavedAddresses(user.id),
+        deliveryOnly ? {data:[],error:null} : supabase.from('goodies_contact_numbers').select('id,phone_number,label').eq('user_id', user.id).order('created_at',{ascending:true}),
+        readWishlistAddressPreference(user.id),
       ]);
       if (request !== loadGeneration.current || owner.current !== user.id) return;
       if (addresses.error || contacts.error) throw new Error('Saved details unavailable');
@@ -111,11 +111,11 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
       setWishlistAddressId(wishlist.error ? '' : wishlist.data?.wishlist_delivery_address_id ?? '');
       setTagProblem(!!wishlist.error);
     } catch {
-      if (request === loadGeneration.current) setLoadProblem(cmsLabel('lbl.sharedAddressLoadFailed','Could not load your saved addresses and Goodies contact numbers. Please retry.'));
+      if (request === loadGeneration.current) setLoadProblem(deliveryOnly ? 'Could not load your saved addresses. Please retry.' : cmsLabel('lbl.sharedAddressLoadFailed','Could not load your saved addresses and Goodies contact numbers. Please retry.'));
     } finally {
       if (request === loadGeneration.current) setLoading(false);
     }
-  }, []);
+  }, [accountOwner, deliveryOnly]);
 
   useEffect(() => {
     void load();
@@ -155,8 +155,17 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
     setFormProblem('');
     setForm({ id: address.id, create: false, initial: fieldsFromAddress(address), makeDefault: address.is_default });
   };
+  useEffect(() => {
+    if (!initialAddressId || initialEditOpened.current || loading || loadProblem) return;
+    initialEditOpened.current = true;
+    const address = rows.find(row => row.id === initialAddressId);
+    if (address) openEdit(address);
+    else setActionNotice('This address is no longer saved.');
+  }, [initialAddressId, loading, loadProblem, rows]);
   const closeForm = () => {
-    if (!mutation.current && !locating) setForm(null);
+    if (mutation.current || locating) return;
+    setForm(null);
+    if (editorOnly) onBack();
   };
   const update = (key: FieldName, value: string) => {
     setFormProblem('');
@@ -226,7 +235,7 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
   };
 
   const save = () => {
-    if (!form || locating || loading) return;
+    if (!form || locating || loading || loadProblem) return;
     if (requiredFields.some(key => !form.initial[key].trim())) {
       setFormProblem('Enter a recipient, phone number, country, city and street address.');
       return;
@@ -239,6 +248,7 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
       if (error || data !== form.id) throw new Error('Address not saved');
       if (owner.current !== accountId) return;
       setForm(null);
+      onAddressesChanged?.();
       if (onAddressSaved) onAddressSaved(form.id);
       else await load();
     }, 'Could not save the address. Please try again.', true);
@@ -251,7 +261,7 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
         ? await supabase.rpc('set_default_user_address', { p_address_id: address.id })
         : await supabase.rpc('set_user_address_pin', { p_address_id: address.id, p_pinned: !address.pinned_at });
       if (result.error) throw result.error;
-      if (owner.current === accountId) await load();
+      if (owner.current === accountId) {onAddressesChanged?.(); await load();}
     }, 'Could not update the address. Please try again.');
   };
 
@@ -267,6 +277,7 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
         if (error) throw error;
         if (owner.current !== accountId) return;
         setSelected(previous => previous.filter(id => !ids.includes(id)));
+        onAddressesChanged?.();
         await load();
       }, 'Could not delete the selected addresses. Please retry.');
     };
@@ -316,7 +327,8 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
       <Text style={[styles.controlText, { color, opacity: disabled ? 0.5 : 1 }]}>{title}</Text>
     </Pressable>;
 
-  return <View style={styles.page} testID="wantiss-address-book">
+  return <View style={[styles.page, editorOnly && form && {backgroundColor:'transparent'}]} testID="wantiss-address-book">
+    {(!editorOnly || !form) && <>
     {!embedded ? <>
       <StatusBar style={dark ? 'light' : 'dark'} />
       <MainSettingsHeader title="Addresses" onBack={goBack} backLabel={managing || searchOpen ? 'Back to addresses' : backLabel}
@@ -332,6 +344,12 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
           </Pressable>
         </View>} />
     </> : null}
+    {embedded && !editorOnly ? <View style={[styles.toolbar,styles.embeddedToolbar]}>
+      {control(searchOpen ? 'Close search' : 'Search', () => {setSearchOpen(!searchOpen);setQuery('');exitManage();})}
+      {managing ? control('Done',exitManage) : control('Manage',()=>{setManaging(true);setSearchOpen(false);setQuery('');},ink,busy||loading||!rows.length)}
+      {control('Add address',openNew,accent,busy||loading||!!loadProblem)}
+    </View> : null}
+    {editorOnly ? control('Back',onBack) : null}
     {searchOpen ? <TextInput autoFocus accessibilityLabel="Find a saved address" value={query} onChangeText={setQuery}
       placeholder="Search name, phone or address" placeholderTextColor={muted} keyboardAppearance={dark ? 'dark' : 'light'} style={styles.search} /> : null}
     {actionNotice ? <Text accessibilityLiveRegion="polite" style={styles.notice}>{actionNotice}</Text> : null}
@@ -343,12 +361,6 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
           {embedded && !search ? control('Add address', openNew, accent) : null}</View> : null}
         {visibleRows.map(address => {
           const isSelected = selectedIds.includes(address.id);
-          const tags = [
-            address.is_default && 'Default',
-            address.pinned_at && 'Pinned',
-            address.id === goodiesAddressId && 'Goodies',
-            address.id === wishlistAddressId && isWishlistAddressComplete(address) && 'Wishlist',
-          ].filter(Boolean) as string[];
           return <View key={address.id} testID={'saved-address-' + address.id} style={styles.entry}>
             <View style={styles.entryTop}>
               {managing ? <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: isSelected }} accessibilityLabel={'Select address for ' + address.recipient_name}
@@ -356,17 +368,10 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
                 <Ionicons name={isSelected ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={isSelected ? accent : muted} />
               </Pressable> : null}
               <View style={styles.address}>
-                <Text style={styles.region}>{[address.city, address.department, address.postal_code, address.country].filter(Boolean).join(' · ')}</Text>
-                <Text style={styles.street}>{[address.street_address, address.apartment].filter(Boolean).join(', ')}</Text>
-                <Text style={styles.recipient}>{[address.recipient_name, address.phone_number].filter(Boolean).join('  ')}</Text>
-                {tags.length ? <View style={styles.tags}>{tags.map(tag => (
-                  <Text key={tag} style={[styles.tag, tag === 'Goodies' && lightStyles.goodiesTag]}>{tag}</Text>
-                ))}</View> : null}
+                <SavedAddressRow address={savedAddressPresentation(address,goodiesAddressId,wishlistAddressId)}
+                  colors={addressColors} defaultAddress={address.is_default} onEdit={busy?undefined:()=>openEdit(address)}
+                  editLabel={'Edit address for '+address.recipient_name}/>
               </View>
-              <Pressable accessibilityRole="button" accessibilityLabel={'Edit address for ' + address.recipient_name}
-                disabled={busy} onPress={() => openEdit(address)} style={styles.iconButton}>
-                <Ionicons name="create-outline" size={21} color={muted} />
-              </Pressable>
             </View>
             {managing ? <View style={styles.manageRow}>
               {control(address.is_default ? 'Default' : 'Set default', () => change(address, 'default'), address.is_default ? accent : ink, busy || address.is_default)}
@@ -392,6 +397,7 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
           {selectedIds.length ? 'Delete (' + selectedIds.length + ')' : 'Delete'}
         </Text></Pressable>
     </View> : null}
+    </>}
     <Modal visible={!!form} transparent animationType="slide" onRequestClose={closeForm}>
       <View style={styles.scrim}>
         <Pressable style={StyleSheet.absoluteFill} onPress={closeForm} />
@@ -418,7 +424,7 @@ export default function AddressesScreen({ onBack, backLabel = 'Back to Settings'
                 <Text style={styles.recipient}>Set as default address</Text>
               </Pressable>
               {formProblem ? <Text accessibilityRole="alert" style={styles.notice}>{formProblem}</Text> : null}
-              <Pressable accessibilityRole="button" disabled={busy || locating || loading} onPress={save} style={[styles.primary, styles.save]}>
+              <Pressable accessibilityRole="button" disabled={busy || locating || loading || !!loadProblem} onPress={save} style={[styles.primary, styles.save]}>
                 <Text style={styles.primaryLabel}>{busy ? 'Saving…' : 'Save address'}</Text>
               </Pressable>
             </ScrollView>
@@ -436,16 +442,13 @@ const lightStyles = StyleSheet.create({
   control: { minHeight: 36, paddingHorizontal: 5, justifyContent: 'center' },
   controlText: { fontSize: 13, fontWeight: '500' },
   search: { marginHorizontal: 16, marginVertical: 8, paddingHorizontal: 12, minHeight: 42, borderRadius: 9, borderWidth: 1, borderColor: LINE, color: INK },
-  entry: { paddingHorizontal: 16, paddingVertical: 15, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: LINE },
+  entry: { paddingHorizontal: 10 },
   entryTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  address: { flex: 1, gap: 5 },
+  address: { flex: 1, minWidth:0 },
+  embeddedToolbar: {height:'auto',minHeight:42,paddingHorizontal:12,justifyContent:'flex-end'},
   select: { minWidth: 28, minHeight: 40, justifyContent: 'center' },
-  region: { color: MUTED, fontSize: 12, lineHeight: 17 },
   street: { color: INK, fontSize: 16, lineHeight: 22, fontWeight: '500' },
   recipient: { color: INK, fontSize: 13, lineHeight: 19 },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 2 },
-  tag: { color: ACCENT, backgroundColor: PINK, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 5, fontSize: 11, fontWeight: '500', overflow: 'hidden' },
-  goodiesTag: { backgroundColor: originColors.goodies, color: '#24170F' },
   manageRow: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 10, marginTop: 6 },
   contacts: { paddingHorizontal: 16, paddingVertical: 15, gap: 7 },
   empty: { alignItems: 'center', padding: 22, gap: 8 },

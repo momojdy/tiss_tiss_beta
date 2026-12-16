@@ -1,3 +1,5 @@
+import type {Address} from '../data/types';
+import {GoodiesAddressRow} from './GoodiesAddressRow';
 import {notifyStoreReviewsChanged} from '../reviews';
 import {scheduleDays, scheduleChoice, clampScheduleTime, scheduleMinimum} from '../scheduling';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
@@ -98,7 +100,7 @@ export function Sheets({sheet, close}: {sheet: any; close: () => void}) {
     </>);
   }
   if (k === 'review' || k === 'driver-review') content = <ReviewSheet key={String(sheet.id) + ':' + k} id={sheet.id} stars={stars} driver={k === 'driver-review'} initialStars={sheet.initialStars} />;
-  if (k === 'addr') content = (<><T size={20} weight="600" style={{marginBottom: 4}}>{label('lbl.sheetDeliverToTitle', 'Deliver to')}</T><T size={12.5} color={th.mut} style={{marginBottom: 12}}>{label('lbl.sheetAddressScope', 'Choosing an address here only changes Goodies. Your Wantiss default stays the same.')}</T>{S.addr.map((a: any) => <Radio key={a.id} on={a.id === S.as} onPress={() => A.selectAddr(a.id)}><Row style={{gap: 6}}><T weight="600">{a.l}</T>{a.def ? <Badge green label={label("lbl.sheetAutoCKTN2B", "Wantiss default")} /> : null}{a.goodiesDefault ? <View style={{backgroundColor: '#FD802E', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3}}><T size={10} weight="600" color="#fff">{label("lbl.cms.7f7b502a8d5a", "GOODIES")}</T></View> : null}</Row><T size={12.5} color={th.mut}>{a.t}</T></Radio>)}<Cta ghost label={label("lbl.sheetAuto16NJT2W", "Manage addresses")} onPress={() => {close(); A.go('addresses');}} /></>);
+  if (k === 'addr') content = (<><T size={20} weight="600" style={{marginBottom: 4}}>{label('lbl.sheetDeliverToTitle', 'Deliver to')}</T><T size={12.5} color={th.mut} style={{marginBottom: 12}}>{label('lbl.sheetAddressScope', 'Choosing an address here only changes Goodies. Your Wantiss default stays the same.')}</T>{S.addr.map((a:Address) => <GoodiesAddressRow key={a.id} address={a} selected={a.id===S.as} onSelect={()=>void A.selectAddr(a.id)}/>)}<Cta ghost label={label("lbl.sheetAuto16NJT2W", "Manage addresses")} onPress={() => {close(); A.go('addresses');}} /></>);
 
   if (k === 'group-order') return <GroupOrderModal close={close} storeId={String(sheet.storeId || '')} />;
   const isRatingSheet = k === 'review' || k === 'driver-review';
@@ -778,9 +780,8 @@ function GroupOrderSheet({close, showTitle = true, showDone = true, storeId = ''
       <Seg list={[['pickup',label('lbl.checkoutPickup','Pickup')],['delivery',label('lbl.checkoutDelivery','Delivery')]]} on={groupCheckoutType} onPick={value=>void selectGroupCheckoutType(value)} />
       {groupCheckoutType==='delivery' ? <View style={{marginTop:10}}>
         <T size={12} weight="600" style={{marginBottom:6}}>{label("lbl.cms.d1be960df332", "Deliver to")}</T>
-        {S.addr.map((item:any)=><Radio key={String(item.id)} on={String(groupAddressId)===String(item.id)} onPress={()=>{if(groupCheckoutLock.current)return;selection.current=JSON.stringify([group.groupId,groupCheckoutType,String(item.id)]);estimateVersion.current++;setGroupAddressId(item.id);setGroupDeliveryQuote(null);setCheckoutEstimate(null);}}>
-          <View style={{flex:1}}><T size={13} weight="600">{item.l}{item.def?label("lbl.cms.85133da20cde", " · Default"):''}</T><T size={11.5} color={th.mut}>{item.t}</T></View>
-        </Radio>)}
+        {S.addr.map((item:Address)=><GoodiesAddressRow key={String(item.id)} address={item} selected={String(groupAddressId)===String(item.id)}
+          onSelect={()=>{if(groupCheckoutLock.current)return;selection.current=JSON.stringify([group.groupId,groupCheckoutType,String(item.id)]);estimateVersion.current++;setGroupAddressId(item.id);setGroupDeliveryQuote(null);setCheckoutEstimate(null);}}/>)}
         {!S.addr.length ? <T size={12} color={th.mut}>{label("lbl.cms.7bb9755afe95", "No saved addresses found. Add a delivery address to your profile first.")}</T> : null}
         <Cta ghost small label={groupQuoteBusy?label("lbl.cms.cbc60fe888d9", "Calculating delivery…"):label("lbl.cms.92e9fad36618", "Calculate delivery fee")} onPress={()=>void calculateGroupDeliveryQuote()} disabled={groupQuoteBusy||!S.addr.length}/>
         {groupDeliveryQuote&&groupDeliveryQuote.addressId===String(groupAddressId)&&groupDeliveryQuote.expiresAt>Date.now() ? <View style={{marginTop:8,padding:10,borderRadius:10,backgroundColor:th.soft}}>

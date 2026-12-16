@@ -1,3 +1,4 @@
+import {usePrezoAddressOwner} from '../../features/prezo/PrezoEnvironment';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { usePrezoData } from '../../features/prezo/PrezoDataContext';
@@ -30,6 +31,8 @@ export const PrezoProfileScreen = () => {
   const { mode, setMode } = usePrezoTheme();
   const [addressesOpen, setAddressesOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const [editId,setEditId]=useState<string>();
+  const addressOwner=usePrezoAddressOwner();
   const profile = data.profile.data;
   const notifications = data.preferences.data.notifications;
 
@@ -106,11 +109,12 @@ export const PrezoProfileScreen = () => {
         </Box>
       </View>
       <AddressManagerSheet
-        visible={addressesOpen}
+        visible={addressesOpen&&!addOpen}
         onClose={() => setAddressesOpen(false)}
-        onAdd={() => setAddOpen(true)}
+        onAdd={() => {setEditId(undefined);setAddOpen(true);}}
+        onEdit={addressOwner?id=>{setEditId(id);setAddOpen(true);}:undefined}
       />
-      <AddAddressSheet visible={addOpen} onClose={() => setAddOpen(false)} />
+      <AddAddressSheet visible={addOpen} editId={editId} onClose={() => setAddOpen(false)} />
     </ScreenScaffold>
   );
 };

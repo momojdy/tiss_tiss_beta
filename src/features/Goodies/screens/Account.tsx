@@ -11,6 +11,8 @@ import {t as tr} from '../i18n';
 import {Home} from './Browse';
 import {LivePayments} from './Payments';
 import {supabase} from '../../../lib/supabase';
+import {writeSavedAddress} from '../../../lib/savedAddresses';
+import {GoodiesAddressRow} from '../components/GoodiesAddressRow';
 import {legalDoc, supportTopics, label} from '../content';
 import {friendlyError} from '../friendlyError';
 
@@ -143,15 +145,9 @@ function Addresses() {
         latitude: edit.latitude != null && edit.longitude != null && Number.isFinite(Number(edit.latitude)) && Number.isFinite(Number(edit.longitude)) && Math.abs(Number(edit.latitude))<=90 && Math.abs(Number(edit.longitude))<=180 ? Number(edit.latitude) : null,
         longitude: edit.latitude != null && edit.longitude != null && Number.isFinite(Number(edit.latitude)) && Number.isFinite(Number(edit.longitude)) && Math.abs(Number(edit.latitude))<=90 && Math.abs(Number(edit.longitude))<=180 ? Number(edit.longitude) : null,
         delivery_notes: String(edit.inst || '').trim(),
-        updated_at: new Date().toISOString(),
       };
       const isNew = !edit.id || typeof edit.id === 'number';
-      const write = (body: any) => isNew
-        ? supabase.from('user_addresses').insert({...body, user_id: auth.user.id, is_default: false}).select('id').single()
-        : supabase.from('user_addresses').update(body).eq('id', String(edit.id)).eq('user_id', auth.user.id).select('id').single();
-      let result = await write(payload);
-      /* Until the coordinates migration is applied, save the address without them instead of failing. */
-      if (result.error && ['42703','PGRST204'].includes(String(result.error.code)) && /latitude|longitude/i.test(String(result.error.message))) {const {latitude, longitude, ...plain} = payload as any; result = await write(plain);}
+      const result = await writeSavedAddress(auth.user.id, isNew ? null : String(edit.id), payload);
       if (result.error) throw result.error;
       if(!current())return;
       let preferenceFailed=false;
@@ -192,16 +188,15 @@ function Addresses() {
       {loading?<Card><T color={th.mut}>{label('lbl.addressesLoading','Loading addresses…')}</T></Card>:null}
       {loadProblem?<Card><T color={th.red}>{loadProblem}</T><Cta ghost label={label('lbl.retry','Try again')} onPress={()=>void loadAddresses()}/></Card>:null}
       {rows.map((a: any) => (
-        <Card key={a.id}>
-          <Row sp style={{flexWrap: 'wrap'}}><T weight="600">{a.l}</T><Row style={{gap: 6, flexWrap: 'wrap'}}>{a.def ? <Badge green label={label('lbl.accountWantissDefault', 'Wantiss default')} /> : null}{a.goodiesDefault ? <View style={{backgroundColor: '#FD802E', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3}}><T size={10} weight="600" color="#fff">{label("lbl.cms.445ce73a4a49", "GOODIES")}</T></View> : null}</Row></Row>
-          <T size={14} style={{marginTop: 6}}>{a.t}{a.apt ? ', ' + a.apt : ''}</T>{a.inst ? <T size={12.5} color={th.mut}>{label('lbl.accountAddressNote', 'Note:')} {a.inst}</T> : null}
-          <Row style={{marginTop: 10, gap: 14, flexWrap: 'wrap'}}>
-            <Pressable onPress={() => setEdit({...a,t:a.street??a.t})}><T size={13.5} weight="600" color={th.br}>{label('lbl.accountEdit', 'Edit')}</T></Pressable>
+        <View key={a.id}>
+          <GoodiesAddressRow address={a} onEdit={()=>setEdit({...a,t:a.street??a.t})}/>
+          {a.inst ? <T size={12.5} color={th.mut}>{label('lbl.accountAddressNote', 'Note:')} {a.inst}</T> : null}
+          <Row style={{gap:14,flexWrap:'wrap',justifyContent:'flex-end',minHeight:42}}>
             {String(a.id) !== String(S.as) ? <Pressable disabled={busy} onPress={() => void selectForGoodies(a)}><T size={13.5} weight="600" color={th.br}>{label('lbl.accountUseForGoodies', 'Use for Goodies')}</T></Pressable> : null}
             {!a.def ? <Pressable onPress={() => Alert.alert(label("lbl.cms.2cdcc5b2c7ee", "Wantiss default"), label("lbl.cms.a2327e1b77d0", "Change your main Wantiss default address in Me → Settings → Saved addresses."))}><T size={13.5} weight="600" color={th.mut}>{label("lbl.cms.af3e5b5bfea5", "Main default")}</T></Pressable> : null}
             {rows.length > 1 ? <Pressable disabled={busy} onPress={() => removeAddr(a)}><T size={13.5} weight="600" color={th.red}>{label('lbl.accountDeleteAddress', 'Delete')}</T></Pressable> : null}
           </Row>
-        </Card>
+        </View>
       ))}
       {edit ? (
         <Card>

@@ -1,3 +1,5 @@
+import {CartAddressSheet} from './PreviewCartControls';
+import {SavedAddressRow} from '../../../../shared/addresses/SavedAddressRow';
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import {cartQuote,cartVoucherGroups} from './previewCheckoutQuote';
 import type {PreviewVoucherChoice} from './previewVoucherModel';
@@ -183,9 +185,12 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
   const subtotal = quote.net / 100;
   const [voucherOpen, setVoucherOpen] = useState(false);
   const quantity = resolved.reduce((total, entry) => total + entry.quantity, 0);
-  const [address, setAddress] = useState<PreviewAddress | null>(() => {
+  const [previewAddress, setAddress] = useState<PreviewAddress | null>(() => {
     const row = chosenDemoAddress(delivery); return row ? fromDemoAddress(row) : null;
   });
+  const accountAddress = delivery.account ? chosenDemoAddress(delivery) : null;
+  const address = delivery.account ? accountAddress ? fromDemoAddress(accountAddress) : null : previewAddress;
+  const addressBack=useRef<(()=>void)|null>(null);
   const [draft, setDraft] = useState<PreviewAddress>(() => {
     const row = chosenDemoAddress(delivery); return row ? fromDemoAddress(row) : EMPTY_ADDRESS;
   });
@@ -205,7 +210,7 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
     }
     if(voucherOpen){setVoucherOpen(false);return true;}
     if (!addressOpen) return false;
-    closeAddress();
+    if(addressBack.current)addressBack.current();else closeAddress();
     return true;
   }, [addressOpen, closeAddress, complete, onFinish,voucherOpen]));
 
@@ -277,7 +282,9 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
           <>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.checkoutContent}>
               <Text style={s.sectionTitle}>Delivery address</Text>
-              <Pressable
+              {accountAddress?<SavedAddressRow address={accountAddress} colors={colors}
+                defaultAddress={accountAddress.id===delivery.defaultId} testID="preview-address-open"
+                onOpen={()=>setAddressOpen(true)}/>:<Pressable
                 testID="preview-address-open"
                 accessibilityRole="button"
                 accessibilityLabel={address ? 'Edit delivery address' : 'Add a delivery address'}
@@ -291,7 +298,7 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
                   {address && <Text style={s.addressText}>{address.phone}</Text>}
                 </View>
                 <Feather name={address ? 'edit-2' : 'plus'} size={18} color={colors.ink} />
-              </Pressable>
+              </Pressable> }
               <View style={s.sectionDivider} />
               <View style={s.sectionTitleRow}>
                 <Text style={s.sectionTitle}>Your selection</Text>
@@ -336,7 +343,9 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
         )}
       </View>
       {voucherOpen?<PreviewVoucherSheet groups={voucherGroups} value={voucherChoice} onApply={value=>{onVoucherChoice(value);setVoucherOpen(false);}} onClose={()=>setVoucherOpen(false)}/>:null}
-      {addressOpen && (
+      {addressOpen && (delivery.account ?
+        <CartAddressSheet delivery={delivery} onChange={onDelivery} onClose={closeAddress} backRef={addressBack} testID="preview-address-sheet"/> :
+        (
         <KeyboardAvoidingView style={[s.sheetLayer, { paddingTop: insets.top + 12 }]} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
           <Pressable accessibilityRole="button" accessibilityLabel="Close address editor" onPress={closeAddress} style={s.backdrop} />
           <View testID="preview-address-sheet" style={[s.addressSheet, { paddingBottom: Math.max(insets.bottom, 14) }]} role="dialog" aria-modal accessibilityViewIsModal>
@@ -349,12 +358,10 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
             </View>
             <ScrollView ref={addressScroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={s.addressForm}>
               <Text style={s.formHelp}>Choose an address or enter a new one.</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.addressSuggestions}>
-                {visibleDemoAddresses(delivery).map(row => <Pressable key={row.id} testID={'preview-checkout-saved-address-'+row.id}
-                  accessibilityRole="button" accessibilityLabel={'Use address in '+row.region}
-                  onPress={() => {const selected=selectDemoAddress(delivery,row.id);onDelivery(selected);setAddress(fromDemoAddress(row));setDraft(fromDemoAddress(row));setErrors({});closeAddress();}}
-                  style={s.addressSuggestion}><Feather name="map-pin" size={13} color={colors.accent}/><Text numberOfLines={1} style={s.sampleButtonText}>{row.region}</Text></Pressable>)}
-              </ScrollView>
+              {visibleDemoAddresses(delivery).map(row => <SavedAddressRow key={row.id}
+                address={row} colors={colors} selected={row.id===delivery.selectedId} defaultAddress={row.id===delivery.defaultId}
+                testID={'preview-checkout-saved-address-'+row.id}
+                onSelect={()=>{onDelivery(selectDemoAddress(delivery,row.id));setAddress(fromDemoAddress(row));setDraft(fromDemoAddress(row));setErrors({});closeAddress();}}/>)}
               <Pressable
                 testID="preview-address-sample"
                 accessibilityRole="button"
@@ -441,7 +448,7 @@ export function PreviewCheckoutScreen({ lines, delivery, onDelivery, onBack, onF
             </View>
           </View>
         </KeyboardAvoidingView>
-      )}
+      ))}
     </View>
   );
 }

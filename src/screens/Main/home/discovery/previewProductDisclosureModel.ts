@@ -1,3 +1,5 @@
+import type {AddressFeature} from '../../../../shared/addresses/addressTags';
+export {ADDRESS_FEATURE_TAGS, type AddressFeature} from '../../../../shared/addresses/addressTags';
 import {isPreviewMapPoint, type PreviewMapPoint} from './previewAddressMapModel';
 /** Design fixtures only; estimates never modify the existing preview cart. */
 export type DemoDiscount = 'none' | 'voucher' | 'multi';
@@ -11,24 +13,18 @@ export function disclosureQuote(price: number, original: number | undefined, qua
   const applied = choice === 'voucher' ? voucher : choice === 'multi' ? multi : 0;
   return {before, subtotal, markdown: before - subtotal, voucher, multi, applied, estimate: subtotal - applied, saving: before - subtotal + applied, count};
 }
-export type AddressFeature = 'general' | 'goodies' | 'woulib';
 export type AddressPurpose = 'home' | 'work' | 'other';
 export type DemoAddress = {
   id: string; name: string; region: string; line: string; contact: string;
-  purpose?: AddressPurpose; features?: readonly AddressFeature[]; source?: 'saved' | 'history';
+  pinned?: boolean; purpose?: AddressPurpose; features?: readonly AddressFeature[]; source?: 'saved' | 'history';
   /** Local canvas position only; must never be treated as latitude/longitude. */
   mapPin?: PreviewMapPoint;
 };
 export type DemoDelivery = {
   addresses: DemoAddress[]; selectedId: string | null; defaultId?: string | null;
   method?: 'delivery' | 'pickup'; pickupPointId?: string | null;
+  account?: {ownerId: string; loading: boolean; failed: boolean; refresh: () => Promise<void>};
 };
-// Match the established Me > Addresses Goodies badge and Woulib's brand yellow.
-export const ADDRESS_FEATURE_TAGS = {
-  general: {label: 'General', background: '#FCE4F1', ink: '#831060'},
-  goodies: {label: 'Goodies', background: '#FD802E', ink: '#FFFFFF'},
-  woulib: {label: 'Woulib', background: '#FEC509', ink: '#111111'},
-} as const;
 export function isDeliveryAddress(row: DemoAddress): boolean {
   if (row.source === 'history') return false;
   const features = row.features ?? ['general'];
@@ -39,6 +35,7 @@ export function visibleDemoAddresses(state: DemoDelivery) {
   const unique = new Map<string, DemoAddress>();
   for (const row of state.addresses) if (isDeliveryAddress(row) && !unique.has(row.id)) unique.set(row.id, row);
   const rows = Array.from(unique.values());
+  if(state.account)return rows;
   const preferred = state.defaultId ?? null;
   return [...rows.filter(row => row.id === preferred), ...rows.filter(row => row.id !== preferred)];
 }
@@ -126,11 +123,11 @@ export function demoPickupPoints(product: PickupProduct): DemoPickupPoint[] {
   ];
 }
 export function chosenDemoPickup(state: DemoDelivery, product: PickupProduct) {
-  if (state.method !== 'pickup') return null;
+  if (state.account || state.method !== 'pickup') return null;
   return demoPickupPoints(product).find(point => point.id === state.pickupPointId) ?? null;
 }
 export function selectDemoPickup(state: DemoDelivery, product: PickupProduct, id: string): DemoDelivery {
-  return demoPickupPoints(product).some(point => point.id === id) ? {...state, method:'pickup', pickupPointId:id} : state;
+  return !state.account && demoPickupPoints(product).some(point => point.id === id) ? {...state, method:'pickup', pickupPointId:id} : state;
 }
 
 export function chooseDemoDelivery(state: DemoDelivery): DemoDelivery {

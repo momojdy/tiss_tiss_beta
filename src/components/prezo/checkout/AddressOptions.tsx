@@ -1,31 +1,22 @@
 import React from 'react';
+import {SavedAddressRow} from '../../../shared/addresses/SavedAddressRow';
+import {usePrezoTheme} from '../../../features/prezo/PrezoThemeContext';
 import type { PrezoAddress } from '../../../types/prezo';
-import { PayOption } from '../shared/Selectors';
-
-export const addressTag = (address: PrezoAddress): string | null => {
-  if (address.source === 'prezo') return 'Used in Prezo';
-  if (address.isDefault) return 'Default from Wantiss';
-  return null;
-};
 
 interface AddressOptionsProps {
   addresses: PrezoAddress[];
-  selectedId: string | null;
-  onSelect: (id: string) => void;
+  selectedId?: string | null;
+  onSelect?: (id: string) => void;
+  onEdit?: (id: string) => void;
 }
 
-export const AddressOptions = ({ addresses, selectedId, onSelect }: AddressOptionsProps) => (
-  <>
-    {addresses.map((address) => (
-      <PayOption
-        key={address.id}
-        title={address.label}
-        trailing={addressTag(address) ? ` · ${addressTag(address)}` : null}
-        detail={address.line}
-        selected={selectedId === address.id}
-        onPress={() => onSelect(address.id)}
-      />
-    ))}
-  </>
-);
-
+export const AddressOptions = ({ addresses, selectedId, onSelect, onEdit }: AddressOptionsProps) => {
+  const {colors}=usePrezoTheme();
+  return <>{addresses.map(address=><SavedAddressRow key={address.id}
+    address={{name:address.label,region:address.region??'',line:address.line,contact:address.contact??'',pinned:address.pinned,
+      features:address.features??[address.source==='prezo'?'prezo':'general']}}
+    colors={{ink:colors.tx,muted:colors.mu,accent:colors.rd,line:colors.ln,blush:colors.s2}}
+    defaultAddress={address.isDefault} selected={selectedId===address.id}
+    onSelect={onSelect?()=>onSelect(address.id):undefined}
+    onEdit={onEdit?()=>onEdit(address.id):undefined}/>)}</>;
+};
