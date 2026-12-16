@@ -1,4 +1,5 @@
 import {label} from './content';
+import {walletRestrictionMessage} from '../../lib/walletTransactionError';
 /**
  * Never render raw server errors in customer-facing UI.
  * Technical details stay in the console; callers provide the customer-safe fallback.
@@ -11,6 +12,8 @@ export function friendlyError(error: any, fallback: string): string {
   }
 
   if(error?.code==='P4210')return label('lbl.groupQuoteChanged','The group cart or total changed. Review it again before paying.');
+  const restriction = walletRestrictionMessage(raw);
+  if (restriction) return restriction;
 
   // Translate known actionable conditions into app-owned copy.
   if (/\binsufficient\s+(?:(?:wantiss\s+)?wallet\s+)?(?:funds?|balance)\b/i.test(raw)) {

@@ -3,12 +3,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useWalletTheme } from '../../shared/appearance/walletStyles';
 
-export function WalletPageHeader({ title, onBack, backLabel = 'Back', right, home = false }: {
+export function WalletPageHeader({ title, onBack, backLabel = 'Back', right, home = false, lightTitle = false }: {
   title: string;
   onBack?: () => void;
   backLabel?: string;
   right?: ReactNode;
   home?: boolean;
+  lightTitle?: boolean;
 }) {
   const { styles } = useWalletTheme(lightStyles);
 
@@ -17,11 +18,11 @@ export function WalletPageHeader({ title, onBack, backLabel = 'Back', right, hom
       <View testID="wallet-page-header" style={[styles.header, home && styles.divider]}>
         <Pressable accessibilityRole="button" accessibilityLabel={backLabel} disabled={!onBack} onPress={onBack} hitSlop={5} style={styles.back}>
           <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={styles.title.color}
-            strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" accessible={false}>
+            strokeWidth={lightTitle ? 1.25 : 1.4} strokeLinecap="round" strokeLinejoin="round" accessible={false}>
             <Path d="m15 5-7 7 7 7" />
           </Svg>
         </Pressable>
-        <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>{title}</Text>
+        <Text accessibilityRole="header" numberOfLines={1} style={[styles.title, lightTitle && styles.lightTitle]}>{title}</Text>
         {right}
       </View>
       {!home && <View testID="wallet-page-stripe" style={styles.stripe} />}
@@ -51,4 +52,5 @@ const lightStyles = StyleSheet.create({
     flex: 1, minWidth: 0, minHeight: 38, paddingTop: 7, fontSize: 17, lineHeight: 23,
     fontWeight: '600', color: '#1A2517', textAlignVertical: 'center',
   },
+  lightTitle: { fontWeight: '400' },
 });

@@ -582,7 +582,7 @@ const styles = StyleSheet.create({
   },
   wordmark: {
     textAlign: 'right',
-    marginTop: 6,
+    marginTop: 2,
   },
   footer: {
     color: SAGE,
@@ -591,7 +591,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     fontFamily: 'Manrope_500Medium',
   },
-  cardholder: { marginTop: 6, color: SAGE, fontSize: 14, lineHeight: 19, letterSpacing: 0.6, fontFamily: 'Manrope_500Medium' },
+  cardholder: { marginTop: 4, color: SAGE, fontSize: 14, lineHeight: 19, letterSpacing: 0.6, fontFamily: 'Manrope_500Medium' },
   error: {
     flex: 1,
     marginLeft: 5,

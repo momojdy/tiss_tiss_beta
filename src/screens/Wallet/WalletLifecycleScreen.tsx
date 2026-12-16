@@ -1,7 +1,7 @@
 import {sendWalletPhoneCode,verifyWalletPhoneCode,type WalletPhoneChallenge} from '../../lib/walletPhoneChallenge';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { WalletNavIcon } from '../../components/wallet/WalletNavIcon';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import { supabase } from '../../lib/supabase';
 import { useWalletTheme, walletForeground } from '../../shared/appearance/walletStyles';
@@ -19,6 +19,9 @@ const CLOSURE_ERRORS: Record<string, string> = {
   pending_activity: 'Resolve your pending transactions, requests, and refunds before closing Wallet.',
   invalid_reason: 'Choose a reason. If you choose Other, enter your reason.',
   closure_limit: 'A Wantiss ID can close its Wallet once. You have already used that closure.',
+  closed: 'This Wallet has already been permanently closed.',
+  wallet_under_review: 'Wallet changes are paused while your Wallet is under review.',
+  wallet_blocked: 'This Wallet is blocked. Contact Wantiss Support about your account.',
   phone_verification_required: 'Verify your phone number to manage your Wallet.',
   wallet_changed: 'Your Wallet has changed. Go back and reopen this page.',
 };
@@ -35,12 +38,28 @@ export default function WalletLifecycleScreen({ walletId, opening, modal, onBack
   const { styles, dark } = useWalletTheme(lightStyles);
   const [reason, setReason] = useState<(typeof REASONS)[number]['key'] | null>(null);
   const [details, setDetails] = useState('');
+  const [acknowledged, setAcknowledged] = useState(false);
+  const [readiness, setReadiness] = useState<string | null>(null);
   const [challenge,setChallenge]=useState<WalletPhoneChallenge|null>(null);
   const [otp,setOtp]=useState('');
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const savingRef = useRef(false);
-  const enabled = opening || Boolean(reason && (reason !== 'other' || details.trim()));
+  const enabled = opening || (readiness === 'ready' && acknowledged && Boolean(reason && (reason !== 'other' || details.trim())));
+
+  useEffect(() => {
+    if (opening || !walletId) return;
+    let active = true;
+    void supabase.rpc('get_my_wallet_closure_readiness', { p_wallet_id: walletId }).then(({ data, error }) => {
+      if (!active) return;
+      if (error?.code === 'PGRST202' || error?.code === '42883') setReadiness('not_enabled');
+      else if (error || typeof data !== 'string') setReadiness('check_failed');
+      else setReadiness(data);
+    }, () => {
+      if (active) setReadiness('check_failed');
+    });
+    return () => { active = false; };
+  }, [opening, walletId]);
 
   const submit = async () => {
     if (!enabled || savingRef.current) return;
@@ -56,7 +75,11 @@ export default function WalletLifecycleScreen({ walletId, opening, modal, onBack
       await verifyWalletPhoneCode(challenge,otp);
       if(opening&&!walletId){
         const {error}=await supabase.rpc('ensure_my_wallet');
-        if(error)throw error;
+        if (error) {
+          setChallenge(null);
+          setErrorMessage(CLOSURE_ERRORS[error.message] ?? 'Wallet creation could not be confirmed. Check Wallet Account before retrying.');
+          return;
+        }
         onComplete();
         return;
       }
@@ -67,11 +90,20 @@ export default function WalletLifecycleScreen({ walletId, opening, modal, onBack
           p_reason: reason,
           p_details: reason === 'other' ? details.trim() : null,
         });
-      if (error) throw error;
+      if (error) {
+        setChallenge(null);
+        setErrorMessage(CLOSURE_ERRORS[error.message] ?? 'This change could not be confirmed. Try again.');
+        return;
+      }
       if (data?.status === (opening ? 'active' : 'closed')) onComplete();
       else {
         setChallenge(null);
-        setErrorMessage(CLOSURE_ERRORS[data?.status] ?? 'This change could not be confirmed. Try again.');
+        const statusMessage = CLOSURE_ERRORS[data?.status];
+        if (!opening && statusMessage && data.status !== 'phone_verification_required' && data.status !== 'invalid_reason') {
+          setReadiness(data.status);
+        } else {
+          setErrorMessage(statusMessage ?? 'This change could not be confirmed. Try again.');
+        }
       }
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'This change could not be confirmed. Try again.');
@@ -89,25 +121,36 @@ export default function WalletLifecycleScreen({ walletId, opening, modal, onBack
       <WalletPageHeader title={title} onBack={goBack} />
       <KeyboardAvoidingView style={styles.body} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-          <Text style={styles.copy}>
-            {opening
-              ? 'Your new Wallet starts at zero with a new number, a new QR code and empty activity.'
-              : 'You can close your Wallet once per Wantiss ID when the balance is zero and pending activity is resolved. Closing it disables its number and QR code.'}
-          </Text>
-          {!opening && (
+          {opening ? <Text style={styles.copy}>Your new Wallet starts at zero with a new number, a new QR code and empty activity.</Text> : <>
+            <Text style={styles.question}>Closing this Wallet is permanent</Text>
+            <Text style={styles.copy}>You can close your Wallet and open one replacement only once per Wantiss ID. The old Wallet cannot be restored. The replacement has a new number and QR code and starts with empty activity.</Text>
+            {readiness !== 'ready' ? (
+              <Text accessibilityLiveRegion="polite" style={styles.copy}>
+                {readiness === null ? 'Checking your Wallet…'
+                  : readiness === 'not_enabled' ? 'Online Wallet closure has not been enabled yet.'
+                  : CLOSURE_ERRORS[readiness] ?? 'Could not check your Wallet. Go back and try again.'}
+              </Text>
+            ) : null}
+          </>}
+          {!opening && readiness === 'ready' && (
             <View style={styles.reasons}>
               <Text accessibilityRole="header" style={styles.question}>Why are you closing your Wallet?</Text>
               {REASONS.map(option => (
                 <Pressable key={option.key} accessibilityRole="radio" accessibilityState={{ checked: reason === option.key }}
                   accessibilityLabel={option.label} disabled={saving} onPress={() => { setReason(option.key); setErrorMessage(''); }} style={styles.reason}>
                   <Text style={styles.copy}>{option.label}</Text>
-                  <Feather name={reason === option.key ? 'check-circle' : 'circle'} size={19} color={walletForeground('#385F30', dark)} />
+                  <WalletNavIcon name={reason === option.key ? 'check-circle' : 'circle'} size={19} color={walletForeground('#385F30', dark)} />
                 </Pressable>
               ))}
               {reason === 'other' && (
                 <TextInput accessibilityLabel="Your reason" placeholder="Tell us why" placeholderTextColor={walletForeground('#5F6B5A', dark)}
                   style={styles.input} multiline maxLength={300} editable={!saving} value={details} onChangeText={setDetails} />
               )}
+              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: acknowledged }} disabled={saving}
+                onPress={() => setAcknowledged(value => !value)} style={styles.acknowledgment}>
+                <WalletNavIcon name={acknowledged ? 'check-square' : 'square'} size={19} color={walletForeground('#385F30', dark)} />
+                <Text style={[styles.copy, styles.acknowledgmentCopy]}>I understand that closing this Wallet cannot be undone.</Text>
+              </Pressable>
             </View>
           )}
           {challenge?<View style={styles.reasons}>
@@ -119,11 +162,11 @@ export default function WalletLifecycleScreen({ walletId, opening, modal, onBack
             </Pressable>
           </View>:null}
           {errorMessage ? <Text accessibilityRole="alert" style={styles.error}>{errorMessage}</Text> : null}
-          <Pressable accessibilityRole="button" accessibilityState={{ disabled: !enabled || saving || (!!challenge&&otp.length!==6), busy: saving }}
+          {opening || readiness === 'ready' ? <Pressable accessibilityRole="button" accessibilityState={{ disabled: !enabled || saving || (!!challenge&&otp.length!==6), busy: saving }}
             disabled={!enabled || saving || (!!challenge&&otp.length!==6)} onPress={() => void submit()}
             style={[styles.button, { backgroundColor: opening ? '#385F30' : '#AE2439' }, (!enabled || saving) && styles.disabled]}>
             <Text style={styles.buttonText}>{saving ? 'Please wait…' : !challenge ? 'Send Wallet SMS code' : opening ? (walletId ? 'Open new Wallet' : 'Create Wallet') : 'Close Wallet'}</Text>
-          </Pressable>
+          </Pressable> : null}
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
@@ -139,6 +182,8 @@ const lightStyles = StyleSheet.create({
   copy: { color: '#1A2517', fontSize: 15, lineHeight: 22 },
   question: { color: '#1A2517', fontSize: 16, fontWeight: '500', marginBottom: 6 },
   reason: { minHeight: 46, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12, backgroundColor: '#FFFFFF', borderRadius: 9 },
+  acknowledgment: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, marginTop: 8 },
+  acknowledgmentCopy: { flex: 1 },
   input: { padding: 12, marginTop: 6, minHeight: 70, borderRadius: 9, color: '#1A2517', backgroundColor: '#FFFFFF', textAlignVertical: 'top' },
   error: { color: '#AE2439', fontSize: 14, lineHeight: 21 },
   button: { borderRadius: 12, padding: 14, alignItems: 'center' },

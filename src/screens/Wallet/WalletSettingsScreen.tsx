@@ -3,6 +3,7 @@ import { walletPhotoUrl } from '../../lib/walletPhoto';
 import WalletLifecycleScreen from './WalletLifecycleScreen';
 import { WalletNationality } from './WalletNationality';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
+import { WalletNavIcon } from '../../components/wallet/WalletNavIcon';
 import {useWalletTheme,walletForeground} from '../../shared/appearance/walletStyles';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -15,7 +16,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
 import { supabase } from '../../lib/supabase';
 
@@ -1296,22 +1297,21 @@ function SettingsGroup({title,children}: {title:string;children:React.ReactNode}
   );
 }
 
-function SettingsRow({ icon, label, onPress, destructive }: {
-  icon: React.ComponentProps<typeof Feather>['name'];
+function SettingsRow({ icon, label, onPress }: {
+  icon: React.ComponentProps<typeof WalletNavIcon>['name'];
   label: string;
-  destructive?: boolean;
   onPress?: () => void;
 }) {
   const {styles,dark}=useStyles();
   if (!onPress) return null;
-  const ink = destructive ? (dark ? '#FDA4AF' : '#AE2439') : walletForeground(TEXT,dark);
+  const ink = walletForeground(TEXT,dark);
   return (
     <Pressable onPress={onPress} style={styles.row} accessibilityRole="button" accessibilityLabel={label}>
-      <Feather name={icon} size={19} color={ink} />
+      <WalletNavIcon name={icon} size={19} color={ink} />
       <View style={styles.rowCopy}>
-        <Text style={[styles.rowLabel, { color: ink }]}>{label}</Text>
+        <Text style={styles.rowLabel}>{label}</Text>
       </View>
-      <Feather name="chevron-right" size={17} color={walletForeground(MUTED,dark)} />
+      <WalletNavIcon name="chevron-right" size={17} color={walletForeground(MUTED,dark)} />
     </Pressable>
   );
 }
@@ -1331,7 +1331,7 @@ export default function WalletSettingsScreen({
   const [profile, setProfile] = useState<Profile>({ full_name: null, email: null, avatar_url: null });
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [lifecycle, setLifecycle] = useState<'close' | 'open' | 'create' | null>(null);
-  const [deleteWalletStatus, setDeleteWalletStatus] = useState('');
+  const [walletAccess, setWalletAccess] = useState<'active' | 'under_review' | 'blocked'>('active');
   const [identityOpen,setIdentityOpen]=useState(false);
   const [walletLoading, setWalletLoading] = useState(true);
   const [legacyCountryCode, setLegacyCountryCode] = useState<string | null>(null);
@@ -1345,10 +1345,14 @@ export default function WalletSettingsScreen({
       const user = userData.user;
       if (!user) return;
 
-      const [{ data: profileRow }, { data: walletRow }] = await Promise.all([
+      const [{ data: profileRow }, { data: walletRow }, { data: accessStatus }] = await Promise.all([
         supabase.from('profiles').select('full_name, email, avatar_url').eq('id', user.id).maybeSingle(),
         supabase.from('wallets').select().eq('user_id', user.id).maybeSingle(),
+        supabase.rpc('get_my_wallet_access_status'),
       ]);
+      if (accessStatus === 'active' || accessStatus === 'under_review' || accessStatus === 'blocked') {
+        setWalletAccess(accessStatus);
+      }
 
       setProfile({
         full_name: profileRow?.full_name ?? user.user_metadata?.full_name ?? null,
@@ -1388,24 +1392,11 @@ export default function WalletSettingsScreen({
       onBack={() => setLifecycle(null)} onComplete={() => { setLifecycle(null); void loadData(); }} />;
   }
 
-  const openWalletDeletion = () => {
-    if (wallet?.replacement_of) {
-      setDeleteWalletStatus('You’ve already used your one-time Wallet closure.');
-      return;
-    }
-    if (wallet?.closed_at === undefined) {
-      setDeleteWalletStatus('Wallet deletion is currently unavailable.');
-      return;
-    }
-    setDeleteWalletStatus('');
-    setLifecycle('close');
-  };
-
   return (
     <View style={styles.page}>
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
 
-      <WalletPageHeader title="Wallet account" onBack={onBack} right={
+      <WalletPageHeader lightTitle title="Wallet account" onBack={onBack} right={
         <WalletNationality countries={NATIONALITIES} legacyCode={legacyCountryCode} loadingAccount={walletLoading} />
       } />
 
@@ -1429,11 +1420,16 @@ export default function WalletSettingsScreen({
           </Pressable>}
         </View>
 
+        {walletAccess !== 'active' && (
+          <Text accessibilityLiveRegion="polite" style={styles.rowStatus}>
+            {walletAccess === 'blocked' ? 'Wallet blocked. Contact Wantiss Support.' : 'Wallet under review. Outgoing payments and transfers are paused.'}
+          </Text>
+        )}
         {!walletLoading && !wallet ? (
           <View style={styles.empty}>
-            <Feather name="credit-card" size={28} color={walletForeground(TEXT,dark)} />
+            <WalletNavIcon name="credit-card" size={28} color={walletForeground(TEXT,dark)} />
             <Text style={styles.emptyTitle}>No Wallet yet</Text>
-            <SettingsRow icon="plus" label="Create Wallet" onPress={() => setLifecycle('create')} />
+            {walletAccess === 'active' && <SettingsRow icon="plus" label="Create Wallet" onPress={() => setLifecycle('create')} />}
           </View>
         ) : null}
 
@@ -1445,15 +1441,18 @@ export default function WalletSettingsScreen({
         <SettingsGroup title="Payments">
           <SettingsRow icon="credit-card" label="Payment methods" onPress={onPaymentMethodsPress} />
           <SettingsRow icon="clock" label="Transaction history" onPress={onHistoryPress} />
-          {!walletLoading && wallet && !wallet.closed_at && (
-            <SettingsRow icon="trash-2" label="Delete Wallet" onPress={openWalletDeletion} destructive />
-          )}
-          {deleteWalletStatus ? <Text accessibilityRole="alert" style={styles.rowStatus}>{deleteWalletStatus}</Text> : null}
         </SettingsGroup>
+        {!walletLoading && wallet && !wallet.closed_at && (
+          <Pressable accessibilityRole="button" accessibilityLabel="Delete Wallet"
+            style={styles.deleteWallet} onPress={() => setLifecycle('close')}>
+            <WalletNavIcon name="trash-2" size={18} color={styles.deleteLabel.color} />
+            <Text style={styles.deleteLabel}>Delete Wallet</Text>
+          </Pressable>
+        )}
         {!walletLoading && wallet?.closed_at ? (
           <SettingsGroup title="Wallet management">
             <Text style={styles.closedStatus}>Wallet closed</Text>
-            <SettingsRow icon="plus" label="Open a new Wallet" onPress={() => setLifecycle('open')} />
+            {walletAccess === 'active' && <SettingsRow icon="plus" label="Open a new Wallet" onPress={() => setLifecycle('open')} />}
           </SettingsGroup>
         ) : null}
         {onHelpCenterPress || onPrivacyPress || onDataRightsPress ? (
@@ -1468,11 +1467,11 @@ export default function WalletSettingsScreen({
       <Modal transparent animationType="fade" visible={walletQrOpen} onRequestClose={() => setWalletQrOpen(false)}>
         <View style={styles.qrScrim}>
           <View style={styles.qrSheet}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Close wallet QR" onPress={() => setWalletQrOpen(false)} style={styles.qrClose}><Feather name="x" size={22} color={walletForeground(TEXT,dark)} /></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Close wallet QR" onPress={() => setWalletQrOpen(false)} style={styles.qrClose}><WalletNavIcon name="x" size={22} color={walletForeground(TEXT,dark)} /></Pressable>
             <Text style={styles.qrTitle}>Your wallet QR</Text>
 
             <View style={styles.qrLargeFrame}>{walletQrToken ? <QRCode value={`wantiss://qr?token=${walletQrToken}`} size={220} color="#286337" backgroundColor="#FFFFFF" /> : <Text style={styles.qrBody}>Your wallet QR is not available yet.</Text>}</View>
-            <Pressable accessibilityRole="button" onPress={() => { setWalletQrOpen(false); onQRPress?.(walletQrToken ?? undefined); }} style={styles.qrMore}><Text style={styles.qrMoreText}>Open Wallet QR</Text><Feather name="arrow-right" size={18} color="#FFFFFF" /></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => { setWalletQrOpen(false); onQRPress?.(walletQrToken ?? undefined); }} style={styles.qrMore}><Text style={styles.qrMoreText}>Open Wallet QR</Text><WalletNavIcon name="arrow-right" size={18} color="#FFFFFF" /></Pressable>
           </View>
         </View>
       </Modal>
@@ -1486,28 +1485,30 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 16, paddingBottom: 36, gap: 19 },
   profile: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4, paddingVertical: 15 },
   avatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: TEXT, fontSize: 24, fontWeight: '500' },
+  avatarText: { color: TEXT, fontSize: 24, fontWeight: '400' },
   avatarImage: { width: '100%', height: '100%', borderRadius: 40 },
   profileCopy: { flex: 1, minWidth: 0 },
   qrPreview: { width: 58, height: 58, borderRadius: 10, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: LINE, alignItems: 'center', justifyContent: 'center', padding: 4 },
   qrScrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.42)', justifyContent: 'center', alignItems: 'center', padding: 22 },
   qrSheet: { width: '100%', maxWidth: 360, backgroundColor: BACKGROUND, borderRadius: 22, padding: 22, alignItems: 'center' },
   qrClose: { alignSelf: 'flex-end', padding: 4 },
-  qrTitle: { color: TEXT, fontSize: 20, fontWeight: '500', marginTop: 4 },
+  qrTitle: { color: TEXT, fontSize: 20, fontWeight: '400', marginTop: 4 },
   qrBody: { color: MUTED, fontSize: 13, textAlign: 'center', lineHeight: 19, marginTop: 6 },
   qrLargeFrame: { width: 252, height: 252, borderRadius: 18, backgroundColor: '#FFFFFF', marginTop: 20, alignItems: 'center', justifyContent: 'center', padding: 14 },
   qrMore: { width: '100%', minHeight: 46, borderRadius: 13, backgroundColor: '#438C53', marginTop: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  qrMoreText: { color: '#FFFFFF', fontSize: 14, fontWeight: '500' },
-  profileName: { color: TEXT, fontSize: 16, fontWeight: '500' },
+  qrMoreText: { color: '#FFFFFF', fontSize: 14, fontWeight: '400' },
+  profileName: { color: TEXT, fontSize: 16, fontWeight: '400' },
   profileEmail: { color: MUTED, fontSize: 14, fontFamily: 'Inter_400Regular', marginTop: 4 },
   section: { gap: 7 },
   group: { backgroundColor: '#FFFFFF', borderRadius: 14, paddingHorizontal: 14 },
-  sectionTitle: { color: MUTED, fontSize: 13, fontWeight: '500', paddingHorizontal: 4 },
+  sectionTitle: { color: MUTED, fontSize: 13, fontWeight: '400', paddingHorizontal: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 53, paddingVertical: 9 },
   rowStatus: { color: MUTED, fontSize: 14, marginBottom: 12 },
   closedStatus: { color: MUTED, fontSize: 14, paddingTop: 12 },
   rowCopy: { flex: 1, gap: 2 },
-  rowLabel: { color: TEXT, fontSize: 15, fontWeight: '500' },
+  rowLabel: { color: TEXT, fontSize: 15, fontWeight: '400' },
+  deleteWallet: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: 44, paddingHorizontal: 14, gap: 7, marginTop: -8 },
+  deleteLabel: { color: '#B3261E', fontSize: 14, fontWeight: '400' },
   empty: { alignItems: 'center', paddingHorizontal: 28, paddingTop: 36, paddingBottom: 4 },
-  emptyTitle: { color: TEXT, fontSize: 20, fontWeight: '500', marginBottom: 6 },
+  emptyTitle: { color: TEXT, fontSize: 20, fontWeight: '400', marginBottom: 6 },
 });

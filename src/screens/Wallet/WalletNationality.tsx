@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { WalletNavIcon } from '../../components/wallet/WalletNavIcon';
 import { supabase } from '../../lib/supabase';
 import { useWantissLanguage } from '../../lib/wantissLanguage';
 import { useWalletTheme } from '../../shared/appearance/walletStyles';
@@ -139,7 +139,7 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
         style={[styles.flagButton, displayed.length === 2 && styles.dualFlagButton]}
       >
         {displayed.length ? <NationalityFlag countries={displayed} />
-          : <Feather name="flag" size={19} color={styles.title.color} />}
+          : <WalletNavIcon name="flag" size={19} color={styles.title.color} />}
       </Pressable>
 
       <Modal transparent animationType="slide" visible={open} onRequestClose={close}>
@@ -148,7 +148,7 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
             <View style={styles.header}>
               <Text accessibilityRole="header" style={styles.title}>What’s your nationality?</Text>
               <Pressable accessibilityRole="button" accessibilityLabel="Close nationality picker" disabled={saving} onPress={close} style={styles.close}>
-                <Feather name="x" size={20} color={styles.title.color} />
+                <WalletNavIcon name="x" size={20} color={styles.title.color} />
               </Pressable>
             </View>
             {loading ? <ActivityIndicator color={styles.title.color} /> : lockedUntil ? (
@@ -177,18 +177,18 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
                       <Pressable key={country.code} accessibilityRole="button" accessibilityLabel={`Remove ${country.name}`}
                         disabled={saving} onPress={() => select(country.code)} style={styles.chip}>
                         <Text style={styles.label}>{country.flag} {country.name}</Text>
-                        <Feather name="x" size={14} color={styles.title.color} />
+                        <WalletNavIcon name="x" size={14} color={styles.title.color} />
                       </Pressable>
                     ))}
                   </View>
                 ) : null}
                 <View style={styles.search}>
-                  <Feather name="search" size={19} color={styles.muted.color} />
+                  <WalletNavIcon name="search" size={19} color={styles.muted.color} />
                   <TextInput value={search} onChangeText={setSearch} placeholder="Search country"
                     placeholderTextColor={styles.muted.color} autoCapitalize="none" autoCorrect={false} style={styles.input} />
                   {search ? (
                     <Pressable accessibilityRole="button" accessibilityLabel="Clear country search" onPress={() => setSearch('')} hitSlop={8}>
-                      <Feather name="x" size={18} color={styles.muted.color} />
+                      <WalletNavIcon name="x" size={18} color={styles.muted.color} />
                     </Pressable>
                   ) : null}
                 </View>
@@ -203,14 +203,14 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
                         onPress={() => select(item.code)} style={[styles.option, disabled && styles.disabled]}>
                         <Text style={styles.countryFlag}>{item.flag}</Text>
                         <Text style={[styles.label, styles.countryName]}>{item.name}</Text>
-                        {selected && <Feather name="check" size={19} color={styles.title.color} />}
+                        {selected && <WalletNavIcon name="check" size={19} color={styles.title.color} />}
                       </Pressable>
                     );
                   }}
                 />
                 {error && <Text accessibilityRole="alert" style={styles.muted}>{error}</Text>}
                 <View style={styles.cooldown}>
-                  <Feather accessible={false} name="clock" size={16} color={styles.muted.color} />
+                  <WalletNavIcon name="clock" size={16} color={styles.muted.color} />
                   <Text style={styles.cooldownCopy}>{t('After you save, you’ll need to wait 120 days before you can change your nationality again.')}</Text>
                 </View>
                 <Pressable accessibilityRole="button" disabled={!canSave} onPress={() => void save()}
