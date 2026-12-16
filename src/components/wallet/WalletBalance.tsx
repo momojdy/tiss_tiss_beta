@@ -581,8 +581,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   wordmark: {
-    alignSelf: 'center',
-    textAlign: 'center',
+    textAlign: 'right',
     marginTop: 6,
   },
   footer: {

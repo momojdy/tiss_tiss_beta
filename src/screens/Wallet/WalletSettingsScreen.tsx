@@ -1331,6 +1331,7 @@ export default function WalletSettingsScreen({
   const [profile, setProfile] = useState<Profile>({ full_name: null, email: null, avatar_url: null });
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [lifecycle, setLifecycle] = useState<'close' | 'open' | 'create' | null>(null);
+  const [deleteWalletStatus, setDeleteWalletStatus] = useState('');
   const [identityOpen,setIdentityOpen]=useState(false);
   const [walletLoading, setWalletLoading] = useState(true);
   const [legacyCountryCode, setLegacyCountryCode] = useState<string | null>(null);
@@ -1387,6 +1388,19 @@ export default function WalletSettingsScreen({
       onBack={() => setLifecycle(null)} onComplete={() => { setLifecycle(null); void loadData(); }} />;
   }
 
+  const openWalletDeletion = () => {
+    if (wallet?.replacement_of) {
+      setDeleteWalletStatus('You’ve already used your one-time Wallet closure.');
+      return;
+    }
+    if (wallet?.closed_at === undefined) {
+      setDeleteWalletStatus('Wallet deletion is currently unavailable.');
+      return;
+    }
+    setDeleteWalletStatus('');
+    setLifecycle('close');
+  };
+
   return (
     <View style={styles.page}>
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
@@ -1431,17 +1445,15 @@ export default function WalletSettingsScreen({
         <SettingsGroup title="Payments">
           <SettingsRow icon="credit-card" label="Payment methods" onPress={onPaymentMethodsPress} />
           <SettingsRow icon="clock" label="Transaction history" onPress={onHistoryPress} />
+          {!walletLoading && wallet && !wallet.closed_at && (
+            <SettingsRow icon="trash-2" label="Delete Wallet" onPress={openWalletDeletion} destructive />
+          )}
+          {deleteWalletStatus ? <Text accessibilityRole="alert" style={styles.rowStatus}>{deleteWalletStatus}</Text> : null}
         </SettingsGroup>
-        {wallet && wallet.closed_at !== undefined && !walletLoading ? (
+        {!walletLoading && wallet?.closed_at ? (
           <SettingsGroup title="Wallet management">
-            {wallet.closed_at ? (
-              <>
-                <Text style={styles.closedStatus}>Wallet closed</Text>
-                <SettingsRow icon="plus" label="Open a new Wallet" onPress={() => setLifecycle('open')} />
-              </>
-            ) : wallet.replacement_of ? (
-              <Text style={styles.closedStatus}>The one-time Wallet closure has already been used.</Text>
-            ) : <SettingsRow icon="trash-2" label="Delete Wallet" onPress={() => setLifecycle('close')} destructive />}
+            <Text style={styles.closedStatus}>Wallet closed</Text>
+            <SettingsRow icon="plus" label="Open a new Wallet" onPress={() => setLifecycle('open')} />
           </SettingsGroup>
         ) : null}
         {onHelpCenterPress || onPrivacyPress || onDataRightsPress ? (
@@ -1492,6 +1504,7 @@ const styles = StyleSheet.create({
   group: { backgroundColor: '#FFFFFF', borderRadius: 14, paddingHorizontal: 14 },
   sectionTitle: { color: MUTED, fontSize: 13, fontWeight: '500', paddingHorizontal: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 53, paddingVertical: 9 },
+  rowStatus: { color: MUTED, fontSize: 14, marginBottom: 12 },
   closedStatus: { color: MUTED, fontSize: 14, paddingTop: 12 },
   rowCopy: { flex: 1, gap: 2 },
   rowLabel: { color: TEXT, fontSize: 15, fontWeight: '500' },
