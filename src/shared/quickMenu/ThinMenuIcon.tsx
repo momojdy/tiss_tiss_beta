@@ -14,8 +14,6 @@ export function ThinMenuIcon({ name, color, size = 26 }: { name: string; color: 
     briefcase: <><Rect x="3" y="7" width="18" height="14" rx="2" /><Path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12c5 3 13 3 18 0" /></>,
     'send-money': <><Path d="M21 3 8 16m13-13-4 18-4-8-9-4z" /><Path d="m7 17-3 3" /></>,
     'request-money': <><Path d="M12 3v12m-4-4 4 4 4-4" /><Path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></>,
-    'qr-code': <Path d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zm12 0h3v3h-3zm3 6h3v-3m-9-6h3m6 0v3m-6 6h-3" />,
-    'scan-qr': <><Path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5" /><Path d="M7 7h3v3H7zm7 0h3v3h-3zm-7 7h3v3H7zm7 0h3m-3 3h3" /></>,
     sun: <><Circle cx="12" cy="12" r="4" /><Path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
     moon: <Path d="M20.5 15.8A8.8 8.8 0 0 1 8.2 3.5a8.8 8.8 0 1 0 12.3 12.3Z" />,
   };

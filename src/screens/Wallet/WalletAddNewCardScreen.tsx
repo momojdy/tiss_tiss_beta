@@ -355,7 +355,6 @@ function AddCardScreen({ onBack, onDone, clientSecret, publishableKey, contentLa
               <WalletPageHeader title={cardText("lbl.addcard.dbb87a7e89", "Add a card")}
                 onBack={onBack} backLabel={cardText("lbl.addcard.76900f1bfd", "Back")} />
             </Animated.View>
-            <View style={{ height: 20, backgroundColor: dark ? WALLET_DARK.surface : '#E6EDE1' }} />
 
             <View style={{ marginTop: compact ? 2 : 6, alignItems: 'center' }}>
               <Animated.View style={{ transform: [{ translateY: cardY }, { scale: cardS }] }}>

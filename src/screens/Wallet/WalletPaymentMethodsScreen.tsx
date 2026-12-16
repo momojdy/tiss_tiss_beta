@@ -44,7 +44,7 @@ export default function WalletPaymentMethodsScreen({ onBack, onBankCardPress, on
   const {styles}=useWalletTheme(lightStyles);
   return (
     <View style={styles.page}>
-      <WalletPageHeader title="Payment methods" onBack={onBack} /><View style={styles.strip} />
+      <WalletPageHeader title="Payment methods" onBack={onBack} />
       <View style={styles.content}>
         <Option
           icon="credit-card"
@@ -65,7 +65,6 @@ export default function WalletPaymentMethodsScreen({ onBack, onBankCardPress, on
 
 const lightStyles = StyleSheet.create({
   page: { flex: 1, backgroundColor: BACKGROUND },
-  strip: { height: 20, backgroundColor: '#E6EDE1' },
   content: { paddingHorizontal: 16, paddingTop: 28 },
   option: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8, padding: 14, borderRadius: 14, backgroundColor: '#FFFFFF' },
   optionPressed: { opacity: 0.7 },

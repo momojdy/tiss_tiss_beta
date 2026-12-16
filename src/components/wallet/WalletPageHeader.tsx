@@ -3,26 +3,29 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useWalletTheme } from '../../shared/appearance/walletStyles';
 
-export function WalletPageHeader({ title, onBack, backLabel = 'Back', right, divider = false }: {
+export function WalletPageHeader({ title, onBack, backLabel = 'Back', right, home = false }: {
   title: string;
   onBack?: () => void;
   backLabel?: string;
   right?: ReactNode;
-  divider?: boolean;
+  home?: boolean;
 }) {
   const { styles } = useWalletTheme(lightStyles);
 
   return (
-    <View testID="wallet-page-header" style={[styles.header, divider && styles.divider]}>
-      <Pressable accessibilityRole="button" accessibilityLabel={backLabel} disabled={!onBack} onPress={onBack} hitSlop={5} style={styles.back}>
-        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={styles.title.color}
-          strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" accessible={false}>
-          <Path d="m15 5-7 7 7 7" />
-        </Svg>
-      </Pressable>
-      <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>{title}</Text>
-      {right}
-    </View>
+    <>
+      <View testID="wallet-page-header" style={[styles.header, home && styles.divider]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={backLabel} disabled={!onBack} onPress={onBack} hitSlop={5} style={styles.back}>
+          <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={styles.title.color}
+            strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" accessible={false}>
+            <Path d="m15 5-7 7 7 7" />
+          </Svg>
+        </Pressable>
+        <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>{title}</Text>
+        {right}
+      </View>
+      {!home && <View testID="wallet-page-stripe" style={styles.stripe} />}
+    </>
   );
 }
 
@@ -35,6 +38,7 @@ const lightStyles = StyleSheet.create({
     alignItems: 'flex-end',
     backgroundColor: '#F5F8F3',
   },
+  stripe: { height: 20, backgroundColor: '#E6EDE1' },
   divider: {
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#E4EAE1',

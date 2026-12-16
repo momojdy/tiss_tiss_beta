@@ -1,7 +1,7 @@
 import { useWalletTheme, walletForeground } from '../../shared/appearance/walletStyles';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import React, { useEffect, useState } from 'react';
-import { Alert, Image, Keyboard, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Image, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Feather } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
@@ -115,7 +115,7 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
     const name = fullName.trim();
     const phone = phoneNumber.trim();
     if (!name) {
-      Alert.alert('Name required', 'Please enter your full name.');
+      Alert.alert('Legal name required', 'Enter your full name as it appears on your government-issued ID.');
       return;
     }
     setSaving(true);
@@ -145,50 +145,55 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
     <View style={styles.page}>
       <StatusBar barStyle={dark?'light-content':'dark-content'} />
       <WalletPageHeader title="Account details" onBack={onBack} />
-      <View style={styles.strip} />
 
-      <View style={styles.content} onTouchStart={() => Keyboard.dismiss()}>
-        <Pressable onPress={choosePhoto} disabled={loading || saving} style={styles.avatarWrap} accessibilityRole="button" accessibilityLabel="Change profile photo">
-          {avatarUrl ? <Image source={{ uri: avatarUrl }} style={styles.avatarImage} /> : (
-            <View style={styles.avatarPlaceholder}>
-              <Feather name="user" size={38} color={walletForeground(TEXT,dark)} />
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+          <Pressable onPress={choosePhoto} disabled={loading || saving} style={styles.avatarWrap} accessibilityRole="button" accessibilityLabel="Change profile photo">
+            {avatarUrl ? <Image source={{ uri: avatarUrl }} style={styles.avatarImage} /> : (
+              <View style={styles.avatarPlaceholder}>
+                <Feather name="user" size={38} color={walletForeground(TEXT,dark)} />
+              </View>
+            )}
+            <View style={styles.camera}>
+              <Feather name="camera" size={16} color={walletForeground(TEXT,dark)} />
             </View>
-          )}
-          <View style={styles.camera}>
-            <Feather name="camera" size={16} color={walletForeground(TEXT,dark)} />
+          </Pressable>
+          <Text style={styles.photoAction}>{avatarUrl ? 'Change profile photo' : 'Add profile photo'}</Text>
+          <Text style={styles.pageIntro}>Personal details</Text>
+          <Text style={styles.pageHint}>Keep your information up to date for your Wantiss wallet.</Text>
+
+          <View style={styles.fieldGroup}>
+            <Text nativeID="wallet-legal-name-label" style={styles.label}>Legal name (required)</Text>
+            <View style={styles.nameNotice}>
+              <Feather name="info" size={16} color={walletForeground(MUTED, dark)} />
+              <Text style={styles.nameNoticeText}>Enter your full name exactly as shown on your government-issued ID. This name is linked to your Wallet and appears on your Wantiss Crédité card. Use the nickname field in your profile for a nickname.</Text>
+            </View>
+            <TextInput value={fullName} onChangeText={setFullName} accessibilityLabel="Legal name (required)" accessibilityLabelledBy="wallet-legal-name-label" placeholder="Full legal name" placeholderTextColor={MUTED} style={styles.input} editable={!loading && !saving} autoCapitalize="words" autoCorrect={false} />
           </View>
-        </Pressable>
-        <Text style={styles.photoAction}>{avatarUrl ? 'Change profile photo' : 'Add profile photo'}</Text>
-        <Text style={styles.pageIntro}>Personal details</Text>
-        <Text style={styles.pageHint}>Keep your information up to date for your Wantiss wallet.</Text>
 
-        <View style={styles.fieldGroup}>
-          <Text style={styles.label}>Full name</Text>
-          <TextInput value={fullName} onChangeText={setFullName} placeholder="Full name" placeholderTextColor={MUTED} style={styles.input} editable={!loading && !saving} autoCapitalize="words" autoCorrect={false} />
-        </View>
-
-        <View style={styles.fieldGroup}>
-          <Text style={styles.label}>Phone number</Text>
-          <View style={styles.phoneRow}>
-            <Pressable onPress={() => setCountryPickerOpen(true)} disabled={loading || saving} style={styles.countryCodeButton}>
-              <Text style={styles.countryFlag}>{selectedCountry.flag}</Text><Text style={styles.countryCode}>{selectedDialCode}</Text><Feather name="chevron-down" size={18} color={walletForeground(MUTED,dark)} />
-            </Pressable>
-            <TextInput value={phoneNumber} onChangeText={setPhoneNumber} placeholder="Phone number" placeholderTextColor={MUTED} style={styles.phoneInput} editable={!loading && !saving} keyboardType="phone-pad" />
+          <View style={styles.fieldGroup}>
+            <Text style={styles.label}>Phone number</Text>
+            <View style={styles.phoneRow}>
+              <Pressable onPress={() => setCountryPickerOpen(true)} disabled={loading || saving} style={styles.countryCodeButton}>
+                <Text style={styles.countryFlag}>{selectedCountry.flag}</Text><Text style={styles.countryCode}>{selectedDialCode}</Text><Feather name="chevron-down" size={18} color={walletForeground(MUTED,dark)} />
+              </Pressable>
+              <TextInput value={phoneNumber} onChangeText={setPhoneNumber} placeholder="Phone number" placeholderTextColor={MUTED} style={styles.phoneInput} editable={!loading && !saving} keyboardType="phone-pad" />
+            </View>
           </View>
-        </View>
 
-        <View style={styles.fieldGroup}>
-          <Text style={styles.label}>Email</Text>
-          <View style={styles.readOnlyInput}>
-            <Text style={styles.readOnlyText} numberOfLines={1}>{email || 'Email not available'}</Text>
-            <Feather name="lock" size={18} color={walletForeground(MUTED,dark)} />
+          <View style={styles.fieldGroup}>
+            <Text style={styles.label}>Email</Text>
+            <View style={styles.readOnlyInput}>
+              <Text style={styles.readOnlyText} numberOfLines={1}>{email || 'Email not available'}</Text>
+              <Feather name="lock" size={18} color={walletForeground(MUTED,dark)} />
+            </View>
           </View>
-        </View>
 
-        <Pressable onPress={save} disabled={!dirty || saving || loading} style={[styles.saveButton, (!dirty || saving || loading) && styles.saveButtonDisabled]}>
-          <Text style={styles.saveText}>{saving ? 'Saving…' : 'Save changes'}</Text>
-        </Pressable>
-      </View>
+          <Pressable onPress={save} disabled={!dirty || saving || loading} style={[styles.saveButton, (!dirty || saving || loading) && styles.saveButtonDisabled]}>
+            <Text style={styles.saveText}>{saving ? 'Saving…' : 'Save changes'}</Text>
+          </Pressable>
+        </ScrollView>
+      </KeyboardAvoidingView>
       <Modal visible={countryPickerOpen} transparent animationType="slide" onRequestClose={() => setCountryPickerOpen(false)}>
         <Pressable style={styles.countryScrim} onPress={() => { Keyboard.dismiss(); setCountryPickerOpen(false); }}>
           <Pressable style={styles.countrySheet} onPress={() => {}}>
@@ -213,8 +218,7 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
 
 const lightStyles = StyleSheet.create({
   page: { flex: 1, backgroundColor: BACKGROUND },
-  strip: { height: 20, backgroundColor: '#E6EDE1' },
-  content: { paddingHorizontal: 16, paddingTop: 24 },
+  content: { paddingHorizontal: 16, paddingTop: 24, paddingBottom: 28 },
   avatarWrap: { width: 92, height: 92, marginBottom: 7 },
   avatarImage: { width: 92, height: 92, borderRadius: 46 },
   avatarPlaceholder: { width: 92, height: 92, borderRadius: 46, backgroundColor: SOFT, alignItems: 'center', justifyContent: 'center' },
@@ -222,6 +226,8 @@ const lightStyles = StyleSheet.create({
   photoAction: { color: TEXT, fontSize: 13, fontFamily: 'Inter_500Medium', marginBottom: 22 },
   pageIntro: { color: TEXT, fontSize: 18, fontWeight: '500', marginBottom: 4 },
   pageHint: { color: MUTED, fontSize: 13, lineHeight: 19, fontFamily: 'Inter_400Regular', marginBottom: 22 },
+  nameNotice: { backgroundColor: SOFT, borderRadius: 10, flexDirection: 'row', gap: 8, padding: 10, marginBottom: 9 },
+  nameNoticeText: { flex: 1, color: MUTED, fontSize: 12, lineHeight: 18 },
   fieldGroup: { marginBottom: 16 },
   label: { color: MUTED, fontSize: 12, fontFamily: 'Inter_500Medium', marginBottom: 5 },
   input: { height: 50, paddingHorizontal: 14, borderRadius: 14, color: TEXT, backgroundColor: TINT, fontSize: 15, fontFamily: 'Inter_400Regular' },

@@ -21,7 +21,6 @@ const BACKGROUND = '#F5F8F3';
 const TEXT = '#1A2517';
 const MUTED = '#5F6B5A';
 const LINE = '#D3DECB';
-const STRIP = '#E6EDE1';
 const TINT = '#DCE8D2';
 
 export const COUNTRIES = [
@@ -1269,11 +1268,8 @@ export const COUNTRIES = [
 
 type Props = {
   onBack?: () => void;
-  onHomePress?: () => void;
-  onNotificationsPress?: () => void;
   onPersonalInfoPress?: () => void;
   onPaymentMethodsPress?: () => void;
-  onNotificationsSettingsPress?: () => void;
   onHistoryPress?: () => void;
   onSecurityPress?: () => void;
   onHelpCenterPress?: () => void;
@@ -1296,12 +1292,10 @@ function SettingsGroup({title,children}: {title:string;children:React.ReactNode}
   );
 }
 
-function SettingsRow({icon,label,detail,onPress,right}: {
+function SettingsRow({icon,label,onPress}: {
   icon: React.ComponentProps<typeof Feather>['name'];
   label: string;
-  detail?: string;
   onPress?: () => void;
-  right?: React.ReactNode;
 }) {
   const {styles,dark}=useStyles();
   if (!onPress) return null;
@@ -1311,9 +1305,7 @@ function SettingsRow({icon,label,detail,onPress,right}: {
       <Feather name={icon} size={19} color={ink} />
       <View style={styles.rowCopy}>
         <Text style={styles.rowLabel}>{label}</Text>
-        {detail ? <Text style={styles.rowDetail}>{detail}</Text> : null}
       </View>
-      {right}
       <Feather name="chevron-right" size={17} color={walletForeground(MUTED,dark)} />
     </Pressable>
   );
@@ -1321,11 +1313,8 @@ function SettingsRow({icon,label,detail,onPress,right}: {
 
 export default function WalletSettingsScreen({
   onBack,
-  onHomePress,
   onPersonalInfoPress,
   onPaymentMethodsPress,
-  onNotificationsPress,
-  onNotificationsSettingsPress,
   onHistoryPress,
   onSecurityPress,
   onHelpCenterPress,
@@ -1340,6 +1329,7 @@ export default function WalletSettingsScreen({
   const [walletLoading, setWalletLoading] = useState(true);
   const [countryCode, setCountryCode] = useState<string | null>(null);
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
+  const [flagSaving, setFlagSaving] = useState(false);
   const [countrySearch, setCountrySearch] = useState('');
   const [walletQrToken, setWalletQrToken] = useState<string | null>(null);
   const [walletQrOpen, setWalletQrOpen] = useState(false);
@@ -1369,8 +1359,9 @@ export default function WalletSettingsScreen({
       } else setWalletQrToken(null);
 
       const metadataCountry =
-        user.user_metadata?.country_code ??
+        user.user_metadata?.wallet_display_country_code ??
         user.user_metadata?.nationality_country_code ??
+        user.user_metadata?.country_code ??
         user.user_metadata?.country ??
         null;
       setCountryCode(typeof metadataCountry === 'string' ? metadataCountry.toUpperCase() : null);
@@ -1390,12 +1381,19 @@ export default function WalletSettingsScreen({
   };
 
   const changeCountry = async (code: string) => {
+    if (flagSaving) return;
+    const previous = countryCode;
+    setFlagSaving(true);
     setCountryCode(code);
     closeCountryPicker();
-    const { error } = await supabase.auth.updateUser({ data: { country_code: code } });
-    if (error) {
-      Alert.alert('Country not updated', 'We could not save your country selection.');
-      loadData();
+    try {
+      const { error } = await supabase.auth.updateUser({ data: { wallet_display_country_code: code } });
+      if (error) throw error;
+    } catch {
+      setCountryCode(previous);
+      Alert.alert('Flag could not be saved', 'Try choosing your Wallet flag again.');
+    } finally {
+      setFlagSaving(false);
     }
   };
 
@@ -1404,8 +1402,12 @@ export default function WalletSettingsScreen({
     <View style={styles.page}>
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
 
-      <WalletPageHeader title="Wallet settings" onBack={onBack} />
-      <View style={styles.strip} />
+      <WalletPageHeader title="Wallet account" onBack={onBack} right={
+        <Pressable accessibilityRole="button" accessibilityLabel={selectedCountry ? `Wallet flag, ${selectedCountry.name}` : 'Choose Wallet flag'}
+          disabled={walletLoading || flagSaving} onPress={() => setCountryPickerOpen(true)} style={styles.flagButton}>
+          {selectedCountry ? <Text style={styles.flag}>{selectedCountry.flag}</Text> : <Feather name="flag" size={19} color={walletForeground(TEXT, dark)} />}
+        </Pressable>
+      } />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={styles.profile}>
@@ -1433,18 +1435,13 @@ export default function WalletSettingsScreen({
           </View>
         ) : null}
 
-        <SettingsGroup title="Account">
+        <SettingsGroup title="Details">
           <SettingsRow icon="user" label="Account details" onPress={onPersonalInfoPress} />
-          <SettingsRow icon="globe" label="Country or region" detail={selectedCountry?.name}
-            right={selectedCountry ? <Text style={styles.flag}>{selectedCountry.flag}</Text> : null} onPress={() => setCountryPickerOpen(true)} />
           <SettingsRow icon="lock" label="Wallet security" onPress={onSecurityPress} />
         </SettingsGroup>
         <SettingsGroup title="Payments">
           <SettingsRow icon="credit-card" label="Payment methods" onPress={onPaymentMethodsPress} />
           <SettingsRow icon="clock" label="Transaction history" onPress={onHistoryPress} />
-        </SettingsGroup>
-        <SettingsGroup title="Preferences">
-          <SettingsRow icon="bell" label="Wallet alerts" onPress={onNotificationsSettingsPress ?? onNotificationsPress} />
         </SettingsGroup>
         {onHelpCenterPress || onPrivacyPress || onDataRightsPress ? (
           <SettingsGroup title="Support">
@@ -1453,12 +1450,6 @@ export default function WalletSettingsScreen({
             <SettingsRow icon="file-text" label="Data rights & control" onPress={onDataRightsPress} />
           </SettingsGroup>
         ) : null}
-        {onHomePress ? (
-          <Pressable accessibilityRole="button" onPress={onHomePress} style={styles.homeLink}>
-            <Feather name="home" size={16} color={walletForeground(MUTED,dark)} />
-            <Text style={styles.rowDetail}>Wantiss Home</Text>
-          </Pressable>
-        ) : null}
       </ScrollView>
 
       <Modal transparent animationType="fade" visible={walletQrOpen} onRequestClose={() => setWalletQrOpen(false)}>
@@ -1466,7 +1457,7 @@ export default function WalletSettingsScreen({
           <View style={styles.qrSheet}>
             <Pressable accessibilityRole="button" accessibilityLabel="Close wallet QR" onPress={() => setWalletQrOpen(false)} style={styles.qrClose}><Feather name="x" size={22} color={walletForeground(TEXT,dark)} /></Pressable>
             <Text style={styles.qrTitle}>Your wallet QR</Text>
-            
+
             <View style={styles.qrLargeFrame}>{walletQrToken ? <QRCode value={`wantiss://qr?token=${walletQrToken}`} size={220} color="#286337" backgroundColor="#FFFFFF" /> : <Text style={styles.qrBody}>Your wallet QR is not available yet.</Text>}</View>
             <Pressable accessibilityRole="button" onPress={() => { setWalletQrOpen(false); onQRPress?.(walletQrToken ?? undefined); }} style={styles.qrMore}><Text style={styles.qrMoreText}>Open Wallet QR</Text><Feather name="arrow-right" size={18} color="#FFFFFF" /></Pressable>
           </View>
@@ -1477,11 +1468,12 @@ export default function WalletSettingsScreen({
         <View style={styles.countryScrim}>
           <View accessibilityViewIsModal style={styles.countrySheet}>
             <View style={styles.countryHeader}>
-              <Text accessibilityRole="header" style={styles.countryTitle}>Country or region</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="Close country picker" onPress={closeCountryPicker} style={styles.countryClose}>
+              <Text accessibilityRole="header" style={styles.countryTitle}>Wallet flag</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel="Close flag picker" onPress={closeCountryPicker} style={styles.countryClose}>
                 <Feather name="x" size={20} color={walletForeground(TEXT,dark)} />
               </Pressable>
             </View>
+            <Text style={styles.flagHelp}>Choose the nationality flag to display in your Wallet header.</Text>
             <View style={styles.countrySearchBox}>
               <Feather name="search" size={22} color={walletForeground(MUTED,dark)} />
               <TextInput
@@ -1508,7 +1500,8 @@ export default function WalletSettingsScreen({
               keyboardShouldPersistTaps="handled"
             >
               {COUNTRIES.filter(country => country.name.toLowerCase().includes(countrySearch.trim().toLowerCase())).map(country => (
-                <Pressable key={country.code} style={styles.countryOption} onPress={() => changeCountry(country.code)}>
+                <Pressable key={country.code} accessibilityRole="radio" accessibilityLabel={country.name}
+                  accessibilityState={{ checked: country.code === countryCode }} style={styles.countryOption} onPress={() => changeCountry(country.code)}>
                   <Text style={styles.optionFlag}>{country.flag}</Text>
                   <Text style={styles.countryName}>{country.name}</Text>
                   {country.code === countryCode && <Feather name="check" size={22} color={walletForeground(TEXT,dark)} />}
@@ -1525,8 +1518,9 @@ export default function WalletSettingsScreen({
 const useStyles=()=>useWalletTheme(styles);
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: BACKGROUND },
+  flagButton: { width: 38, height: 38, borderRadius: 12, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' },
+  flagHelp: { color: MUTED, fontSize: 13, lineHeight: 18, marginBottom: 10 },
   flag: { fontSize: 22, lineHeight: 24, textAlign: 'center' },
-  strip: { height: 20, backgroundColor: STRIP },
   content: { paddingHorizontal: 16, paddingBottom: 36, gap: 19 },
   profile: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4, paddingVertical: 15 },
   avatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center' },
@@ -1549,8 +1543,6 @@ const styles = StyleSheet.create({
   sectionTitle: { color: MUTED, fontSize: 13, fontWeight: '500', paddingHorizontal: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 53, paddingVertical: 9 },
   rowCopy: { flex: 1, gap: 2 },
-  rowDetail: { color: MUTED, fontSize: 13, fontWeight: '400' },
-  homeLink: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', padding: 10 },
   rowLabel: { color: TEXT, fontSize: 15, fontWeight: '500' },
   empty: { alignItems: 'center', paddingHorizontal: 28, paddingTop: 36, paddingBottom: 4 },
   emptyTitle: { color: TEXT, fontSize: 20, fontWeight: '500', marginBottom: 6 },

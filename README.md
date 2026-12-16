@@ -1270,6 +1270,16 @@ The independent Main appearance now drives the Home background and status bar, c
 
 Me and all six existing cards/rows now use Main's manual appearance. Dark colors are confined to dark mode; original light gradients, type sizes and weights, icons and geometry are preserved, including the savings amount at 18px/700. Historical source and dark icon guards remain. Discovery/commerce, Wallet surfaces, Flyz, Frenzies and other unthemed screens still require dedicated coverage and native verification. No backend changes or deployment.
 
+### 2026-12-16 — Wallet account, cardholder name and alerts
+
+Wallet subpages share the green stripe below the 100-unit header. Wallet Home keeps its thin divider. The original Top up, Withdraw, Utility, QR and notification artwork is back. The bottom dock uses thinner versions of its original silhouettes and labels the account area **Account**. The header QR still opens the receiving code, the middle dock QR opens the scanner, and Send and Request retain their current icons.
+
+Wallet Account keeps account details, payment methods and transaction history. The dock Home shortcut provides the return to Wantiss Home. The header flag is a display preference saved as `wallet_display_country_code`. Earlier country choices can supply its initial value. Wallet alerts now live under General Settings → Notifications, with the existing push and email preferences stored in `wallet_notification_preferences`.
+
+Account details asks for the full name as it appears on government-issued ID. The slightly taller Wantiss Crédité card displays the stored account name under the masked number. The dark card uses its original green fill with no outline. The name is the account’s self-reported full name. This update adds guidance and card display, with identity verification outside its scope.
+
+The converted balance is labeled as an estimate and the 0.77% exchange margin is explained in the tappable info panel. Verified the layout and navigation in light and dark on mobile web, including fixture saves for the flag and Wallet alerts. Native visuals and live payment execution remain outside this verification.
+
 ### 2026-12-16 — Wallet visual refresh and 0.77% exchange margin
 
 Wallet, Goodies, and the PHP group-buy preview use the configured Wantiss quote, with the same 0.77% margin as Stayz. Supabase migrations `20261216082649` and `20261216083120` apply the margin once to new quotes and replace active quotes while retaining the original history. The existing scheduled Frankfurter refresh now supplies USD-to-CAD, DOP, HTG and PHP. All four rates were verified in the live consumer project. The Wallet currency note opens an explanation of the margin and the USD balance.

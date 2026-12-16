@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { Feather } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
 
-const C = { bg: '#F5F8F3', text: '#1A2517', muted: '#9AA595', green: '#3F6B37', tint: '#DCE8D2', strip: '#E6EDE1', pending: '#A56A12', declined: '#A33D3D' };
+const C = { bg: '#F5F8F3', text: '#1A2517', muted: '#9AA595', green: '#3F6B37', tint: '#DCE8D2', pending: '#A56A12', declined: '#A33D3D' };
 const FILTERS = ['All', 'Payments', 'Top ups', 'Rewards'] as const;
 type Filter = typeof FILTERS[number];
 type HistoryCategory = 'Money' | 'Points' | 'Transfers';
@@ -67,14 +67,14 @@ export default function WalletHistoryScreen({onBack}:{onBack?:()=>void}) {
     return items.filter(x=>x.category==='Points');
   },[filter,items]);
 
-  return <View style={s.page}><WalletPageHeader title="Transaction history" onBack={onBack} /><View style={s.strip} />
+  return <View style={s.page}><WalletPageHeader title="Transaction history" onBack={onBack} />
     <View style={s.filterWrap}><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>{FILTERS.map(x=><Pressable key={x} onPress={()=>setFilter(x)} style={[s.filter,x===filter&&s.selected]}><Text style={[s.filterText,x===filter&&s.selectedText]}>{x}</Text></Pressable>)}</ScrollView></View>
     {loading?<View style={s.center}><ActivityIndicator size="small" color={walletForeground(C.text,dark)}/></View>:filtered.length===0?<View style={s.empty}><View style={s.emptyIcon}><Feather name="clock" size={34} color={walletForeground(C.muted, dark)}/></View><Text style={s.emptyTitle}>No transactions yet</Text><Text style={s.emptyBody}>Your wallet activity will appear here once you make a payment, top up, or earn points.</Text></View>:<ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.list}>{filtered.map(x=><Row key={x.id} item={x}/>)}</ScrollView>}
   </View>;
 }
 
 const lightStyles = StyleSheet.create({
- page:{flex:1,backgroundColor:C.bg}, strip:{height:20,backgroundColor:C.strip},
+ page:{flex:1,backgroundColor:C.bg},
  filterWrap:{paddingTop:18}, filters:{paddingHorizontal:16,gap:8}, filter:{paddingHorizontal:16,paddingVertical:9,borderRadius:999,backgroundColor:C.tint}, selected:{backgroundColor:C.text}, filterText:{color:C.green,fontSize:13,fontWeight:'500'}, selectedText:{color:'#FFFFFF'},
  list:{paddingHorizontal:16,paddingTop:12,paddingBottom:30}, row:{minHeight:82,paddingVertical:14,flexDirection:'row',alignItems:'center',borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:'#D6DDD2'}, rowIcon:{width:42,height:44,borderRadius:22,backgroundColor:C.tint,alignItems:'center',justifyContent:'center',marginRight:12}, copy:{flex:1,minWidth:0}, title:{color:C.text,fontSize:14,fontWeight:'500'}, subtitle:{color:C.muted,fontSize:12,fontFamily:'Inter_400Regular',marginTop:3}, date:{color:'#879184',fontSize:11,fontFamily:'Inter_400Regular',marginTop:3}, right:{alignItems:'flex-end',marginLeft:10,maxWidth:125}, amount:{color:C.text,fontSize:13,fontWeight:'500',textAlign:'right'}, credit:{color:'#55764E'}, status:{color:C.muted,fontSize:10,fontWeight:'500',marginTop:4},declined:{color:C.declined},pending:{color:C.pending},
  center:{flex:1,alignItems:'center',justifyContent:'center'}, empty:{flex:1,alignItems:'center',justifyContent:'center',paddingHorizontal:28,paddingBottom:100}, emptyIcon:{width:92,height:92,borderRadius:46,backgroundColor:C.tint,alignItems:'center',justifyContent:'center',marginBottom:20}, emptyTitle:{color:C.text,fontSize:20,fontWeight:'500',marginBottom:8}, emptyBody:{color:C.muted,fontSize:14,lineHeight:20,fontFamily:'Inter_400Regular',textAlign:'center',maxWidth:330}

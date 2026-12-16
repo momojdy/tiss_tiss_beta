@@ -169,7 +169,7 @@ export default function WalletBalance({
   sampleBalance?: number;
 }) {
   const sample = sampleBalance !== undefined;
-  const { styles: themedStyles, dark } = useWalletTheme(styles);
+  const { styles: themedStyles } = useWalletTheme(styles);
   const [conversionInfoOpen, setConversionInfoOpen] = useState(false);
   const [selectedCurrency, setSelectedCurrency] = useState('USD');
   const [showBalance, setShowBalance] = useState(true);
@@ -182,6 +182,7 @@ export default function WalletBalance({
     loadFailed:walletText('lbl.wallet.loadFailed','Could not load wallet. Tap to retry.'),
   };
   const [wantissNumber, setWantissNumber] = useState<string | null>(null);
+  const [accountName, setAccountName] = useState('');
   const [usdBalance, setUsdBalance] = useState(0);
   const [rates, setRates] = useState<Record<string, number>>({ USD: 1 });
 
@@ -225,7 +226,7 @@ export default function WalletBalance({
 
       const { data: profileRow, error: profileErr } = await supabase
         .from('profiles')
-        .select('wantiss_number')
+        .select('wantiss_number, full_name')
         .eq('id', user.id)
         .maybeSingle();
       if (profileErr) throw profileErr;
@@ -262,6 +263,7 @@ export default function WalletBalance({
       if (!mounted.current) return;
 
       setUsdBalance(balanceValue);
+      setAccountName(profileRow?.full_name?.trim() ?? '');
       setWantissNumber(
         typeof profileRow?.wantiss_number === 'string'
           ? profileRow.wantiss_number
@@ -336,7 +338,7 @@ export default function WalletBalance({
     ? `${symbol}${formattedBalance}`
     : `${formattedBalance} ${activeCurrency}`;
 
-  const digits = wantissNumber?.replace(/\\D/g, '');
+  const digits = wantissNumber?.replace(/\D/g, '');
   const masked =
     !digits || digits.length < 4
       ? '•••• •••• •••• ••••'
@@ -352,7 +354,7 @@ export default function WalletBalance({
 
   return (
     <>
-    <View style={[styles.card, { height, backgroundColor: walletColors.face }, dark && styles.darkCard]} testID="wallet-balance-card">
+    <View style={[styles.card, { minHeight: height + 24, backgroundColor: walletColors.face }]} testID="wallet-balance-card">
       <View style={styles.topRow}>
         <View style={styles.leftCol}>
           <View style={styles.centerRow}>
@@ -415,10 +417,13 @@ export default function WalletBalance({
             <Text style={[styles.error, { color: walletColors.tint }]}>{walletErrors[errorMessage]}</Text>
           </View>
         ) : (
-          <View style={[styles.centerRow, styles.footerRow]}>
-            <Text style={[styles.footer, { color: walletColors.tint }]}>{masked}</Text>
-            <Text style={[styles.footer, { color: walletColors.tint }]}>WANTISS</Text>
-          </View>
+          <>
+            <View style={[styles.centerRow, styles.footerRow]}>
+              <Text style={[styles.footer, { color: walletColors.tint }]}>{masked}</Text>
+              <Text style={[styles.footer, { color: walletColors.tint }]}>WANTISS</Text>
+            </View>
+            {accountName ? <Text testID="wallet-card-account-name" style={styles.cardholder}>{accountName}</Text> : null}
+          </>
         )}
       </View>
       {errorMessage ? <Pressable accessibilityRole="button"
@@ -427,7 +432,7 @@ export default function WalletBalance({
     </View>
     {activeCurrency !== 'USD' && !errorMessage && (
       <View testID="wallet-conversion-note" style={themedStyles.conversionNote}>
-        <Text style={themedStyles.conversionText}>{walletText('lbl.wallet.conversionNotice', 'Estimated at the Wantiss rate, including a 0.77% exchange margin.')}</Text>
+        <Text style={themedStyles.conversionText}>{walletText('lbl.wallet.estimatedBalanceNotice', 'Estimated balance. Your Wallet balance stays in USD.')}</Text>
         <Pressable accessibilityRole="button"
           accessibilityLabel={walletText('lbl.wallet.exchangeMarginInfo', 'About the exchange margin')}
           onPress={() => setConversionInfoOpen(true)} style={styles.infoButton}>
@@ -461,7 +466,6 @@ const styles = StyleSheet.create({
   infoBody: { color: '#5F6B5A', fontSize: 14, lineHeight: 20 },
   infoDone: { alignSelf: 'flex-end', alignItems: 'center', justifyContent: 'center', minHeight: 44, paddingHorizontal: 15,
     borderRadius: 12, backgroundColor: '#DCE8D2' },
-  darkCard: { backgroundColor: '#263B2A', borderWidth: 1, borderColor: '#6C9070' },
   conversionText: { flex: 1, color: '#5F6B5A', fontSize: 12, lineHeight: 16 },
   unavailable: { color: SAGE, fontSize: 10, marginTop: 1 },
   card: {
@@ -579,6 +583,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     fontFamily: 'Manrope_500Medium',
   },
+  cardholder: { marginTop: 8, color: SAGE, fontSize: 12, lineHeight: 17, letterSpacing: 0.6, fontFamily: 'Manrope_500Medium' },
   error: {
     flex: 1,
     marginLeft: 5,

@@ -16,7 +16,7 @@ export default function WalletBankCardsScreen({ onBack, onAddCardPress }: Props)
   const {styles}=useWalletTheme(lightStyles);
   return (
     <View style={styles.page}>
-      <WalletPageHeader title="Saved cards" onBack={onBack} /><View style={styles.strip} />
+      <WalletPageHeader title="Saved cards" onBack={onBack} />
       <View style={styles.content}>
         <View style={styles.emptyIcon}>
           <Feather name="credit-card" size={34} color={MUTED} />
@@ -39,7 +39,6 @@ export default function WalletBankCardsScreen({ onBack, onAddCardPress }: Props)
 
 const lightStyles = StyleSheet.create({
   page: { flex: 1, backgroundColor: BACKGROUND },
-  strip: { height: 20, backgroundColor: '#E6EDE1' },
   content: { alignItems: 'center', paddingHorizontal: 28, paddingTop: 64 },
   emptyIcon: { width: 92, height: 92, borderRadius: 46, backgroundColor: TINT, alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
   emptyTitle: { color: TEXT, fontSize: 20, fontWeight: '500', marginBottom: 8 },
