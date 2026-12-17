@@ -369,10 +369,20 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
             assert.equal(localizedBackAvailable, true);
           }
           await write('connections-empty');
+          if (process.env.EXPECT_CONNECTION_ARIA === '1') {
+            await id('connection-notifications').click();
+            await label(t('No connection notifications yet.')).waitFor();
+            const backFromNotices = button(t('Back')).filter({ visible: true }).last();
+            await backFromNotices.focus();
+            await page.keyboard.press('Enter');
+            await list.waitFor();
+            assert.equal(await tab('Friends').getAttribute('aria-selected'), 'true');
+          }
           await (localizedBackAvailable ? localizedBack : button('Back', list)).click();
           await social.waitFor();
           cases.push({ loading: true, retryRestoredFollowers: true, followingKeptSeparate: true, friendsEmpty: true,
-            followerSelected, followingSelected, friendsSelected, tablist, localizedBackAvailable });
+            followerSelected, followingSelected, friendsSelected, tablist, localizedBackAvailable,
+            notificationKeyboardReturn: process.env.EXPECT_CONNECTION_ARIA === '1' });
           return;
         }
         if (draftRecovery) {

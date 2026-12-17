@@ -1,0 +1,20 @@
+diff --git a/src/screens/Main/profilePreview/MemberConnectionsScreen.tsx b/src/screens/Main/profilePreview/MemberConnectionsScreen.tsx
+index ddf40b4..9dcacd1 100644
+--- a/src/screens/Main/profilePreview/MemberConnectionsScreen.tsx
++++ b/src/screens/Main/profilePreview/MemberConnectionsScreen.tsx
+@@ -188,5 +188,5 @@ export default function ConnectionsScreen({c, mode = 'people', initialTab, activ
+
+   return <View testID={mode === 'people' ? 'member-connections' : undefined} style={[styles.page, {backgroundColor:c.bg}]}>
+-    <Header title={title} c={c} back={onBack}>
++    <Header title={title} c={c} backLabel={t('Back')} back={onBack}>
+       {mode === 'people' ? <Pressable accessibilityRole="button" accessibilityLabel={bellLabel}
+         onPress={onOpenNotifications} style={styles.bell} testID="connection-notifications">
+@@ -195,6 +195,6 @@ export default function ConnectionsScreen({c, mode = 'people', initialTab, activ
+       </Pressable> : undefined}
+     </Header>
+-    {mode === 'people' ? <View style={[styles.tabs, {backgroundColor:c.surface, borderBottomColor:c.line}]}>
+-      {connectionTabs.map(value => <Pressable key={value} accessibilityRole="tab" accessibilityState={{selected:tab === value}}
++    {mode === 'people' ? <View accessibilityRole="tablist" style={[styles.tabs, {backgroundColor:c.surface, borderBottomColor:c.line}]}>
++      {connectionTabs.map(value => <Pressable key={value} accessibilityRole="tab" accessibilityState={{selected:tab === value}} aria-selected={tab === value}
+         onPress={() => {
+           if (tab === value) return;

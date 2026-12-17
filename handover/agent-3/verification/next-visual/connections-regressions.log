@@ -1,0 +1,22 @@
+✔ a follower remains visible and can receive a friend request before the migration (5.13606ms)
+✔ only a missing RPC uses the current backend, while other errors stay visible (1.090133ms)
+✔ a Following row opens the existing profile from the identity and has independent actions on the right (77.793914ms)
+✔ contact Moments use the member-scoped query, stable paging, and private image signing (19.947366ms)
+✔ contact stats keep the numbered gift icons and activate the matching gift direction (40.989249ms)
+✔ advanced profile Moment deletion verifies the session and only cleans up its confirmed owner path (14.520923ms)
+✔ the profile reads scoped wish totals without treating missing or hidden values as zero (8.663786ms)
+✔ profile display names use the nickname-aware RPC with a rollout fallback (1.109743ms)
+✔ likes from Following and saves from Arts & Lits populate the right profile tabs (2.66809ms)
+✔ failed hydration or writes preserve the previously stored selections (0.432001ms)
+✔ the Arts & Lits save handler sends the current account’s item to Collections (40.403487ms)
+✔ confirmed server selections are shared by two devices, including a Work reaction (1.404877ms)
+✔ Work emoji reactions replace one another, survive a refresh, and clear without changing a like (0.814447ms)
+✔ holding React opens the emoji picker and tapping a selected emoji removes it (15.126255ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 840.96775

@@ -66,3 +66,11 @@ For the compact Stayz Messages label use `VISUAL_FEATURE=stayz VISUAL_MODE=dark 
 
 
 For Stayz Results recovery, set `VISUAL_FEATURE=stayz STAYZ_CASE=inventory` and run the feature harness. Use `EXPECT_STAYZ_RECOVERY_COPY=1` after patch 0013. The runner consumes Agent 4's tracked synthetic property manifest and intercepts the Buyer reads.
+
+For Member Connections, apply 0009 before 0014 and build the Consumer export with the applicable Skin Archive build repair. Omit `EXPECT_CONNECTION_ARIA` for the original screen. The route runner intercepts synthetic Connections reads and covers delayed loading, retry, distinct lists, Friends empty and keyboard return from Notifications.
+
+```sh
+MEMBER_CASE=connections VISUAL_LOCALE=fr VISUAL_MODE=dark EXPECT_CONNECTION_ARIA=1 \
+  node handover/agent-3/scripts/member-visual.cjs WEB_EXPORT OUTPUT
+node --test tests/member-connections-rollout.test.cjs tests/member-profile-activity.test.cjs
+```
