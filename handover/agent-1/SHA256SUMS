@@ -1,4 +1,4 @@
-a7359e173d01c7ffd7b407b982a99270591fe656533145b621aa0a7bf4b198f5  ./AGENT_HANDOVER.md
+4d720d3744b6024fbd76bb546a0775f987cae40e1a7a34e22b76b16da2dfb48a  ./AGENT_HANDOVER.md
 273704fab4132ca93b2fde53cf929ad5f39bea47d46a5c9b54cb1e2a609ff97e  ./BASE_REVISIONS.txt
 c02112fb4249c7ce7b63f6ab2e53023dbb29475b633aa196be680779c0f6015d  ./baseline-gate/baseline/compare-snapshots.py
 b866e686a36b02ae650964cffc59e6401e6470cee663d09d3e3de34788df12e9  ./baseline-gate/baseline/effective-permissions.sql
@@ -77,7 +77,7 @@ dfa33630db3820b60a0a3aeada3529fd6271bb6a5da18871cbdd990a28fbb1fc  ./evidence/dec
 9b6b5a0506d7dbc0b6ff5656b99803eb5cdf4a7dc30dacf2eb3d38e56654dbac  ./evidence/next-canonical-realtime.log
 d2f96cd1a797bdfa9419927a213e9c6e08dc08b3573aa636934edcf1b8fba4f1  ./evidence/next-merchant-foundation.log
 05c1cef81cff0b373c6840cd04d9060a15276ed84230c91ac77e6d142241b944  ./evidence/next-money-rate-availability.json
-508ba0564fcf8c53288940488dedbcdbde3d1aa31c91ad877401d1d9e80ad41f  ./evidence/next-money-request.log
+a6cafac49c0558362898929c82c60316397c2437decae20870c677ed4d1d68b0  ./evidence/next-money-request.log
 34e3e962fd89d71a13996e1432411fe5d8e8260b1a25ede8526f3bcf861f353b  ./evidence/next-wallet-review.log
 8a3803b1d2cc51e76cf4629e5884bcc882ea22c439bfade6f0a51b071d72ddce  ./next/baseline/README.md
 e4ed4744d68dbc496cb48c3867395fa7d5dc9a112382bab4557db36b55d2d6c1  ./next/merchant/README.md
@@ -90,8 +90,8 @@ c9213e354e9c43ae5e2cec4fbca22cf07845cf8461e190759f836ad309b1c44f  ./next/messagi
 08febe4fc24a10e2e2de610e7a81decb54ab6c7b5c8ac55d23734e61e4322729  ./next/messaging/canonical-inbox.fixture.sql
 78536f875a7626869a0f8d38004ab1d4fecf080f9c90b72785e2855171c52e82  ./next/messaging/capture-messaging-rpcs.sql
 2aec4bf00acac5504d5bd618a37046b10dcac25567ecf60e0d0044e74a5a0cff  ./next/messaging/run-canonical-realtime.sh
-67c4a1be6d6d97b2f0fbc20fee5105c73e14d419f1ebc6ee5ff1f9311323c2dd  ./next/money-request/README.md
-4a961bc1048a45b3a98a9bf17705b7295e9990b5cca2f5192b3db00e368d0da7  ./next/money-request/consumer-money-request-quote-lock.patch
+3d911b9f17556ea238672c37e71a1487036b712bc3ceb09768e082dfef87a5b9  ./next/money-request/README.md
+3f14f73c5e4789af4ea1b042c93e263e11f76c8f24d3de627d1a330080ca05ec  ./next/money-request/consumer-money-request-quote-lock.patch
 5e834f619b035cd1742b1861c3236ca0002f6290240d9473a86f81651eb996a7  ./next/money-request/fixture.sql
 3ed44c95d0e85333defaf92e47df2910fc3e521a55b2abde579cfc1262adbb14  ./next/money-request/inspect-current-quote-availability.sql
 9a8a822ec1d6b4c05a0897d50782da0513110df05b76ceed58ef7a5c8b9fc8df  ./next/money-request/quote-lock.pre-traffic.rollback.sql

@@ -1,6 +1,6 @@
 # Money-request exchange quote lock
 
-Consumer patch base `b77a5246a970ced2867593c9816556028a3f7726`. Paired Admin source `162a803`. This candidate is a distinct integration batch from Wallet Activity, QR and private messaging.
+Consumer patch base `b77a5246a970ced2867593c9816556028a3f7726`. Paired Admin source `162a8032d60e7b4cbd684b83ee0b2d64b138f89d`. This candidate is a distinct integration batch from Wallet Activity, QR and private messaging.
 
 ## Contract
 
@@ -20,4 +20,4 @@ The December 17 read-only presence check found a current published Wantiss quote
 4. Run `WANTISS_CONSUMER_ROOT="$PWD" WANTISS_NATIVE_PG_BIN=/path/to/postgresql-17.6/bin WANTISS_PG_CLIENT=/path/to/node_modules/pg node --test handover/agent-1/next/money-request/test-quote-lock.cjs`. With the source patch applied, run `deno test --frozen --cached-only --config supabase/functions/deno.json supabase/functions/goodies-tests/moneyRequestCheckout_test.ts`. Use Deno's approved frozen dependency cache. Run `deno check --frozen --cached-only --config supabase/functions/deno.json supabase/functions/{rapid-api,create-money-request-checkout,create-money-request-payment}/index.ts`. Review the new managed-copy labels against the Admin catalogue and run the current mounted and installed-app billing cases at the integration revision.
 5. Rehearse [pre-traffic rollback](quote-lock.pre-traffic.rollback.sql) before activation. If installed, remove the [Finance review RPC](../wallet/money-request-review.rollback.sql) first. The quote rollback restores old routine availability while no confirmation or capture exists. A confirmed attempt or capture rejects destructive rollback. Preserve its financial history and use a forward repair.
 
-Tests used disposable PostgreSQL and a Stripe interface double. No payment, Checkout Session, refund, hosted migration or release activation was performed. Full Consumer typecheck at the audited base stops at a pre-existing Skin Archive syntax error. The Wallet screen's scoped TypeScript check, configured lint, frozen Edge check and five offline provider tests passed. [Sanitized results](../../evidence/next-money-request.log)
+Tests used disposable PostgreSQL and a Stripe interface double. No payment, Checkout Session, refund, hosted migration or release activation was performed. Full Consumer typecheck at the audited base stops at a pre-existing Skin Archive syntax error. The Wallet screen's scoped TypeScript check, configured lint, frozen Edge check and six offline provider tests, including a signed callback and modified-body rejection, passed. [Sanitized results](../../evidence/next-money-request.log)

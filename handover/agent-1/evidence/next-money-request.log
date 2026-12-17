@@ -24,3 +24,8 @@ PASS: five currencies at the published rate, expiry after lock wait, USD cents, 
 ℹ pass 1
 ℹ fail 0
 Follow-up process exit 0
+
+Follow-up frozen Deno provider suite verified the callback with the actual Stripe SDK offline.
+a signed money request callback retains exact capture terms and rejects changed bytes ... ok (4ms)
+ok | 6 passed | 0 failed (20ms)
+Follow-up frozen Deno process exit 0

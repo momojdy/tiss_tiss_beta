@@ -439,11 +439,12 @@ index 0000000000000000000000000000000000000000..32162e4d0c2487dfe42a49b064ced8ba
 +});
 diff --git a/supabase/functions/goodies-tests/moneyRequestCheckout_test.ts b/supabase/functions/goodies-tests/moneyRequestCheckout_test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..9112b77497e72919008b3767d6eb1d9f44792bdc
+index 0000000000000000000000000000000000000000..be081a7209c62bf604ae65f2308d86142b464388
 --- /dev/null
 +++ b/supabase/functions/goodies-tests/moneyRequestCheckout_test.ts
-@@ -0,0 +1,109 @@
-+import type Stripe from "npm:stripe@18.5.0";
+@@ -0,0 +1,133 @@
++import { createHmac, randomBytes } from "node:crypto";
++import Stripe from "npm:stripe@18.5.0";
 +import { moneyRequestCheckoutParams, reconcileMoneyRequestStripe, type MoneyRequestDatabase } from "../_shared/moneyRequestStripe.ts";
 +import { verifyMoneyRequestPayment } from "../_shared/moneyRequestPaymentVerification.ts";
 +
@@ -493,7 +494,8 @@ index 0000000000000000000000000000000000000000..9112b77497e72919008b3767d6eb1d9f
 +        remaining_minor: 60000 - arguments_.p_refunded_minor } });
 +    },
 +  } as unknown as MoneyRequestDatabase;
-+  return { intent, calls, reconcile: (approved: boolean) => reconcileMoneyRequestStripe(db, stripe, intent, approved),
++  return { intent, calls,
++    reconcile: (approved: boolean, verified = intent) => reconcileMoneyRequestStripe(db, stripe, verified, approved),
 +    setRefunded: (amount: number) => { providerRefunded = amount; }, setPending: () => { refundPending = true; } };
 +}
 +
@@ -551,6 +553,28 @@ index 0000000000000000000000000000000000000000..9112b77497e72919008b3767d6eb1d9f
 +      { ...wrong.intent, amount_received: 60000 });
 +  } catch { rejected = true; }
 +  equal(rejected, true);
++});
++
++Deno.test("a signed money request callback retains exact capture terms and rejects changed bytes", async () => {
++  const item = fixture({ state: "credited" });
++  const signer = new Stripe("sk_test_local_signature_verification_only");
++  const secret = randomBytes(32).toString("hex");
++  const provider = Stripe.createSubtleCryptoProvider();
++  const event = { id: "evt_money_fixture", type: "payment_intent.succeeded", object: "event",
++    data: { object: item.intent }, livemode: false };
++  const body = JSON.stringify(event);
++  const at = Math.floor(Date.now() / 1000);
++  const signature = "t=" + at + ",v1=" + createHmac("sha256", secret).update(at + "." + body).digest("hex");
++  let rejected = false;
++  try { await signer.webhooks.constructEventAsync(body + " ", signature, secret, undefined, provider); }
++  catch { rejected = true; }
++  equal(rejected, true);
++  equal(item.calls, []);
++  const verified = await signer.webhooks.constructEventAsync(body, signature, secret, undefined, provider);
++  equal(verified.data.object, item.intent);
++  equal((await item.reconcile(false, verified.data.object as Stripe.PaymentIntent))?.status, "credited");
++  const args = (item.calls[2] as [string, { p_amount_minor: number; p_currency: string }])[1];
++  equal([args.p_amount_minor, args.p_currency], [60000, "dop"]);
 +});
 diff --git a/supabase/functions/rapid-api/index.ts b/supabase/functions/rapid-api/index.ts
 index a5a843b2449ad0e53a68731f2290924f7d50bc98..fd0e959630c73cb54b3b779ba4502f546f612bb9 100644
