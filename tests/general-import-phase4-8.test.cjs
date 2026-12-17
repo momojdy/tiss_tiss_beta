@@ -51,3 +51,8 @@ test('confirmed financial requests persist their operation and exact quote/terms
  assert.match(b,/await writeGeneralPending\(storageKey,pending\);op.current=pending/);assert.match(b,/p_key:pending.key,p_expected_minor:pending.price/);
  assert.doesNotMatch(p,/client_secret|paymentIntentClientSecret/);
 });
+
+test('native Stripe PaymentSheet is excluded from web bundling and availability',()=>{
+ const web=read('src/screens/Main/home/GeneralCardPayment.web.tsx'),shop=read('src/screens/Main/home/GeneralShopping.tsx');
+ assert.doesNotMatch(web,/from ['"]@stripe\/stripe-react-native/);assert.match(shop,/s.card_enabled&&Platform.OS!=='web'/);
+});

@@ -8,7 +8,8 @@
     "src/lib/generalCommerce.ts",
     "src/lib/generalPending.ts",
     "src/screens/Main/home/GeneralShopping.tsx",
-    "src/screens/Main/home/GeneralCardPayment.tsx"
+    "src/screens/Main/home/GeneralCardPayment.tsx",
+    "src/screens/Main/home/GeneralCardPayment.web.tsx"
   ],
   "exclude": [
     "node_modules",

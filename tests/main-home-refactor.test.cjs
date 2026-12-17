@@ -49,8 +49,7 @@ for (const [file, hash] of Object.entries(expected)) {
     // restored tab and dock. All other extraction checks remain unchanged.
     if(['src/screens/Main/mainHomeScreen.tsx','src/screens/Main/home/MainTabSelector.tsx','src/screens/Main/home/BottomNav.tsx'].includes(file)){
       const manifest=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_PROTECTED_SURFACES.json'),'utf8'));
-      const general=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_GENERAL_COMMERCE_HOST.json'),'utf8')).files[file];
-      const approved=general?.after??manifest.protected[file];
+      const approved=manifest.protected[file];
       assert.ok(approved);
       const bytes=Buffer.from(restoreProtectedSurface(file,source));
       assert.equal(require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),approved);
