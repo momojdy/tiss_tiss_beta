@@ -1,5 +1,7 @@
 # Wantiss production readiness
 
+Buyer Addresses passed the current isolated browser replay. A denied default change rolled back the first save, and retry reused the draft. Search, pin persistence, canceled and confirmed bulk deletion, tenant boundaries and keyboard return passed in the same 11-case run. [Execution evidence](handover/agent-2/evidence/dec17-buyer-addresses.json)
+
 Wallet Notification details now return to the expanded receipt. Transaction History retains its selected filter, and Wallet Activity buttons announce their pressed state. Wallet copy uses the paired Account Studio fields. Local Auth and PostgreSQL passed 37 scoped Wallet cases and restored the database. Mounted English light and Simplified Chinese dark each passed nine copy and accessibility checks. [Evidence and scope](handover/agent-2/evidence/dec17-wallet-history-notification.json)
 
 The Skin Archive footer no longer covers the notebook editor in the browser. Mounted Chromium verified consent, editor access and Back in light at 390 × 844 and dark at 320 × 740. Native device behavior remains unverified. [Browser evidence](handover/agent-2/evidence/dec17-skin-archive-web.json)

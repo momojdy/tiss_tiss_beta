@@ -1,0 +1,34 @@
+{
+  "sourceBase": "e18a0fd5e9e201ca7375c1a5d8e30ca9fee452e1",
+  "scope": "Mounted Buyer Settings against disposable GoTrue, PostgREST and PostgreSQL. Address create, default, pin and bulk delete used the tracked routines.",
+  "classification": "PASS",
+  "observedAt": "2026-12-17T13:36:10.282Z",
+  "scenarioCount": 11,
+  "cases": [
+    {
+      "name": "buyer-address-atomic-retry",
+      "ownedEmpty": true,
+      "invalidFormDidNotWrite": true,
+      "sameDraftId": true,
+      "failedDefaultRolledBack": true,
+      "defaultSaved": true
+    },
+    {
+      "name": "buyer-address-search-pin-return",
+      "ownedSearch": true,
+      "foreignExcluded": true,
+      "pinStoredAndSorted": true,
+      "keyboardReturnToSettings": true
+    },
+    {
+      "name": "buyer-address-bulk-delete",
+      "cancelledWithoutWrite": true,
+      "mixedOwnerSelectionDenied": true,
+      "exactRemoval": true,
+      "remainingDefaultPromoted": true
+    }
+  ],
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "reproduction": "Set WANTISS_BROWSER_CENSUS=buyer-addresses and run test-goodies-local-api.cjs with --business-space-only and --browser-root against an isolated export."
+}

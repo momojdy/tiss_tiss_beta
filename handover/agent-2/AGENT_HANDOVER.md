@@ -1,5 +1,7 @@
 # Agent 2 · Lead integration
 
+The refreshed December 17 pair integrated the Skin Archive build and browser repairs, Wallet receipt state and Activity presentation, current Account Studio forms and the signed-in Support case. The hosted Consumer Expo run at `e18a0fd5` and Admin run at `7d3378a` passed. Buyer Addresses passed eleven current isolated cases. Agent 2 retains protected source reconciliation for the Creator and Member Connections accessibility patches, and keeps finance migration reservations with the central integration. [Current checkpoint](../../docs/production-readiness/NEXT_AGENT_HANDOVER.md) · [Addresses](evidence/dec17-buyer-addresses.json)
+
 Agent 2 integrates both mains and owns shared application files, migration versions, the programme registers and the paired source census. Each specialist delivers within its own repository directory. The paused original checkouts retain their uncommitted drafts. [Current agent register](../../docs/production-readiness/AGENT_WORK_REGISTER.md) · [Continuation](../../docs/production-readiness/NEXT_AGENT_HANDOVER.md)
 
 | Scope | Integrated and tested | Open |

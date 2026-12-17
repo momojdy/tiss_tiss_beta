@@ -13,18 +13,26 @@ module.exports = async function verifyBuyerAddresses({ actors, pg, scenario, wit
   pg(settings.slice(start, end));
   pg(migration('20261012174808_serialize_user_address_default_changes.sql'));
   pg(migration('20261112081658_persist_goodies_checkout_contact_numbers.sql'));
+  const coordinates = migration('20261104002317_goodies_fix_wallet_cash_ambiguous_id_and_group_status.sql')
+    .split('\n').filter(line => line.startsWith('alter table public.user_addresses '));
+  assert.equal(coordinates.length, 6);
+  pg(coordinates.join('\n'));
+  pg(migration('20261216071837_wantiss_address_management.sql'));
   pg(`grant select,insert,update,delete on public.user_addresses to authenticated;
       insert into public.account_modes(user_id,mode) values ('${owner.id}','buyer'),('${foreignOwner.id}','buyer') on conflict do nothing;
       insert into public.user_addresses(user_id,recipient_name,phone_number,city,street_address,is_default)
-      values ('${foreignOwner.id}','Other Buyer Address','+15095550181','Cap-Haitien','Foreign fixture street',true);`);
-  pg("notify pgrst, 'reload schema';");
-  const addressPath = '/rest/v1/user_addresses';
+      values ('${foreignOwner.id}','Other Buyer Address','+15095550181','Cap-Haitien','Foreign fixture street',true);
+      notify pgrst, 'reload schema';`);
+  const savePath = '/rest/v1/rpc/save_my_user_address';
+  const pinPath = '/rest/v1/rpc/set_user_address_pin';
+  const deletePath = '/rest/v1/rpc/delete_my_user_addresses';
   const readOwned = async actor => {
-    const { data, error } = await actor.sdk.from('user_addresses').select('id,recipient_name,street_address,is_default');
+    const { data, error } = await actor.sdk.from('user_addresses').select('id,recipient_name,street_address,is_default,pinned_at');
     assert.equal(error, null, error?.message);
     return data;
   };
-
+  const row = (ui, id) => ui.page.getByTestId('saved-address-' + id);
+  const responseFor = (ui, path) => ui.page.waitForResponse(response => new URL(response.url()).pathname === path);
   async function openAddresses(ui) {
     await ui.fill('Email', owner.email);
     await ui.fill('Password', owner.password);
@@ -32,113 +40,121 @@ module.exports = async function verifyBuyerAddresses({ actors, pg, scenario, wit
     await ui.page.getByTestId('home-dock-me').tap();
     await ui.text('Settings').tap();
     await ui.text('Addresses').tap();
-    await ui.text('Delivery addresses').waitFor();
+    await ui.page.getByTestId('wantiss-address-book').waitFor();
   }
 
-  await scenario('Buyer Addresses shows an owned empty list and saves an isolated first default', () =>
+  await scenario('Buyer Addresses saves the first default atomically and reuses the draft after failure', () =>
     withPage({}, async ui => {
       await openAddresses(ui);
-      await ui.text('No saved addresses yet').waitFor();
+      await ui.text('No saved addresses yet.').waitFor();
       assert.equal(await ui.text('Other Buyer Address').count(), 0);
-      await ui.text('Add new address').tap();
-      await ui.fill('Full name', 'Abandoned Address Draft');
-      const dialog = ui.page.getByRole('dialog');
+      await ui.button('Add address').tap();
+      await ui.label('Recipient name').fill('Abandoned Address Draft');
       await ui.button('Close address form').press('Enter');
-      await ui.text('Add address').waitFor({ state: 'hidden' });
+      await ui.label('Recipient name').waitFor({ state: 'hidden' });
       assert.deepEqual(await readOwned(owner), []);
-      await ui.text('Add new address').tap();
-      assert.equal(await dialog.getByPlaceholder('Full name').inputValue(), '');
-      await ui.fill('Full name', 'Synthetic Buyer Address');
-      await ui.fill('Country code + phone number', '+15095550180');
-      await ui.fill('City', 'Port-au-Prince');
-      await ui.fill('Street, building and house number', 'Isolated Buyer Street');
-      const addressWrite = method => ui.page.waitForResponse(response =>
-        new URL(response.url()).pathname === addressPath && response.request().method() === method);
-      const defaultResponse = () => ui.page.waitForResponse(response =>
-        new URL(response.url()).pathname === '/rest/v1/rpc/set_default_user_address');
+      await ui.button('Add address').tap();
+      assert.equal(await ui.label('Recipient name').inputValue(), '');
+      await ui.button('Save address').click();
+      await ui.text('Enter a recipient, phone number, country, city and street address.').waitFor();
+      assert.equal(ui.requests.filter(request => request.path === savePath).length, 0);
+      await ui.label('Recipient name').fill('Synthetic Buyer Address');
+      await ui.label('Phone number').fill('+15095550180');
+      await ui.label('City').fill('Port-au-Prince');
+      await ui.label('Street address').fill('Isolated Buyer Street');
       pg('revoke execute on function public.set_default_user_address(uuid) from authenticated');
-      let savedId;
+      let draftId;
       try {
-        const created = addressWrite('POST');
-        const rejected = defaultResponse();
+        const response = responseFor(ui, savePath);
         await ui.button('Save address').click();
-        assert.equal((await created).status(), 201);
-        assert.equal((await rejected).status(), 403);
-        await ui.text('Your address was saved, but the default could not be changed. Please retry.').waitFor();
-        const partial = await readOwned(owner);
-        assert.equal(partial.length, 1);
-        assert.equal(partial[0].is_default, false);
-        savedId = partial[0].id;
+        const denied = await response;
+        assert.equal(denied.status(), 403);
+        draftId = denied.request().postDataJSON().p_id;
+        assert.match(draftId, /^[a-f0-9-]{36}$/);
+        await ui.text('Could not save the address. Please try again.').waitFor();
+        assert.deepEqual(await readOwned(owner), [], 'A denied default change must roll back the inserted address');
+        assert.equal(await ui.label('Recipient name').inputValue(), 'Synthetic Buyer Address');
       } finally {
         pg('grant execute on function public.set_default_user_address(uuid) to authenticated');
       }
-      const saved = addressWrite('PATCH');
-      const selected = defaultResponse();
+      const response = responseFor(ui, savePath);
       await ui.button('Save address').click();
-      assert.equal((await saved).status(), 200);
-      assert.ok((await selected).ok());
-      await dialog.waitFor({ state: 'hidden' });
-      await ui.text('Synthetic Buyer Address').waitFor();
-      await ui.text('DEFAULT').waitFor();
-      const owned = await readOwned(owner);
-      assert.equal(owned.length, 1);
-      assert.equal(owned[0].id, savedId);
-      assert.equal(owned[0].street_address, 'Isolated Buyer Street');
-      assert.equal(owned[0].is_default, true);
-      const foreign = await readOwned(foreignOwner);
-      assert.deepEqual(foreign.map(row => row.recipient_name), ['Other Buyer Address']);
-      evidence.cases.push({ name: 'buyer-address-first-default', emptyIsolated: true, discardedDraft: true, defaultFailureShown: true, retryReusedAddress: true, ownedDefault: true, foreignExcluded: true });
+      const saved = await response;
+      assert.ok(saved.ok());
+      assert.equal(saved.request().postDataJSON().p_id, draftId);
+      await ui.label('Recipient name').waitFor({ state: 'hidden' });
+      await row(ui, draftId).waitFor();
+      const [address] = await readOwned(owner);
+      assert.equal(address.id, draftId);
+      assert.equal(address.is_default, true);
+      evidence.cases.push({ name:'buyer-address-atomic-retry', ownedEmpty:true, invalidFormDidNotWrite:true, sameDraftId:true, failedDefaultRolledBack:true, defaultSaved:true });
     }));
 
-  await scenario('Buyer Addresses shows required-field feedback and safely returns after closing the draft', () =>
+  await scenario('Buyer Addresses searches the owned rows, persists a pin and restores the list on Back', () =>
     withPage({}, async ui => {
+      pg(`insert into public.user_addresses(user_id,recipient_name,phone_number,city,street_address,created_at)
+          values ('${owner.id}','Second Buyer Address','+15095550182','Port-au-Prince','Isolated Second Street',now()),
+                 ('${owner.id}','Third Buyer Address','+15095550183','Jacmel','Isolated Third Street',now()+interval '1 second');`);
+      const addresses = await readOwned(owner);
+      const first = addresses.find(address => address.is_default);
+      const second = addresses.find(address => address.recipient_name === 'Second Buyer Address');
       await openAddresses(ui);
-      await ui.text('Synthetic Buyer Address').waitFor();
-      await ui.text('Add new address').tap();
-      await ui.text('Save address').click();
-      await ui.text('Required information').waitFor({ timeout: 5500 });
-      assert.equal(ui.requests.filter(request => request.path === addressPath && request.method !== 'GET').length, 0);
-      await ui.screenshot('buyer-addresses-validation');
-      await ui.button('Close address form').press('Enter');
-      await ui.text('Add address').waitFor({ state: 'hidden' });
+      await row(ui, first.id).waitFor();
+      await ui.button('Search addresses').click();
+      await ui.label('Find a saved address').fill('second street');
+      await row(ui, second.id).waitFor();
+      await row(ui, first.id).waitFor({ state: 'hidden' });
+      await ui.label('Find a saved address').fill('foreign fixture street');
+      await ui.text('No addresses match your search.').waitFor();
+      await ui.button('Back to addresses').press('Enter');
+      await row(ui, first.id).waitFor();
+      await ui.button('Manage').click();
+      const response = responseFor(ui, pinPath);
+      await row(ui, second.id).getByRole('button', { name:'Pin', exact:true }).click();
+      assert.ok((await response).ok());
+      await row(ui, second.id).getByRole('button', { name:'Unpin', exact:true }).waitFor();
+      assert.ok((await readOwned(owner)).find(address => address.id === second.id).pinned_at);
+      assert.equal(await ui.page.locator('[data-testid^="saved-address-"]').first().getAttribute('data-testid'), 'saved-address-' + second.id);
+      await ui.button('Done').click();
       await ui.button('Back to Settings').press('Enter');
       await ui.page.getByTestId('main-appearance-open').waitFor();
-      evidence.cases.push({ name: 'buyer-address-validation-and-return', invalidWriteCount: 0, keyboardReturnToSettings: true });
+      evidence.cases.push({ name:'buyer-address-search-pin-return', ownedSearch:true, foreignExcluded:true, pinStoredAndSorted:true, keyboardReturnToSettings:true });
     }));
 
-  await scenario('Buyer address delete can be cancelled and promotes the next owned default after confirmation', () =>
+  await scenario('Buyer Addresses cancels and confirms a bounded bulk deletion and promotes the remaining address', () =>
     withPage({}, async ui => {
-      const { id: firstId } = (await readOwned(owner))[0];
-      const foreignDenied = await foreignOwner.sdk.rpc('delete_user_address', { p_address_id: firstId });
-      assert.ok(foreignDenied.error);
-      pg(`insert into public.user_addresses(user_id,recipient_name,phone_number,city,street_address)
-          values ('${owner.id}','Second Buyer Address','+15095550182','Port-au-Prince','Isolated Second Street');`);
+      const list = await readOwned(owner);
+      const first = list.find(address => address.is_default);
+      const third = list.find(address => address.recipient_name === 'Third Buyer Address');
+      const [foreign] = await readOwned(foreignOwner);
+      const denied = await owner.sdk.rpc('delete_my_user_addresses', { p_ids: [first.id, foreign.id] });
+      assert.equal(denied.error?.code, '22023');
+      assert.equal((await readOwned(owner)).length, 3);
       await openAddresses(ui);
-      await ui.text('Second Buyer Address').waitFor();
-      const remove = ui.button('Delete Synthetic Buyer Address');
-      const deletePath = '/rest/v1/rpc/delete_user_address';
-      const cancel = ui.page.waitForEvent('dialog').then(async dialog => {
-        assert.equal(dialog.type(), 'confirm');
-        assert.match(dialog.message(), /Delete address\?/);
+      await row(ui, third.id).waitFor();
+      await ui.button('Manage').click();
+      await ui.page.getByRole('checkbox', { name: 'Select all addresses' }).click();
+      const unselect = ui.page.getByRole('checkbox', { name: 'Select address for Third Buyer Address' });
+      await unselect.click();
+      const remove = ui.button('Delete (2)');
+      const cancelled = ui.page.waitForEvent('dialog').then(async dialog => {
+        assert.match(dialog.message(), /Delete 2 addresses\?/);
         await dialog.dismiss();
       });
       await remove.click();
-      await cancel;
+      await cancelled;
       assert.equal(ui.requests.filter(request => request.path === deletePath).length, 0);
-      assert.equal((await readOwned(owner)).length, 2);
-
+      assert.equal((await readOwned(owner)).length, 3);
       const confirm = ui.page.waitForEvent('dialog').then(dialog => dialog.accept());
-      const deleted = ui.page.waitForResponse(response => new URL(response.url()).pathname === deletePath);
+      const deletion = responseFor(ui, deletePath);
       await remove.click();
       await confirm;
-      assert.ok((await deleted).ok());
-      await remove.waitFor({ state: 'hidden' });
+      assert.ok((await deletion).ok());
+      await row(ui, first.id).waitFor({ state: 'hidden' });
       const remaining = await readOwned(owner);
-      assert.equal(remaining.length, 1);
-      assert.equal(remaining[0].recipient_name, 'Second Buyer Address');
-      assert.equal(remaining[0].is_default, true);
-      assert.equal((await readOwned(foreignOwner))[0].recipient_name, 'Other Buyer Address');
+      assert.deepEqual(remaining.map(address => [address.id,address.is_default]), [[third.id,true]]);
+      assert.equal((await readOwned(foreignOwner))[0].id, foreign.id);
       await ui.screenshot('buyer-addresses-next-default');
-      evidence.cases.push({ name: 'buyer-address-delete-and-promote', cancelPreservedBoth: true, nextDefaultPromoted: true, foreignDeleteDenied: true });
+      evidence.cases.push({ name:'buyer-address-bulk-delete', cancelledWithoutWrite:true, mixedOwnerSelectionDenied:true, exactRemoval:true, remainingDefaultPromoted:true });
     }));
 };
