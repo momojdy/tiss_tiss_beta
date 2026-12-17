@@ -1543,3 +1543,9 @@ Wallet Contacts uses a flat, alphabetized directory with avatar initials and nam
 Delete Wallet is visible immediately in Wallet Account and on the confirmation screen. Wallet Account resolves its receiving QR independently. Red closure copy explains the permanent action and the one-replacement rule. The confirmation screen keeps the action disabled until the server confirms eligibility and the member approves the warning. Missing closure RPCs show a link to Support. The closure and replacement candidate remains staged. Before activating it, verify settlement and refund routing to Support across the current payment paths, including a refund against a closed Wallet after the member opens a replacement.
 
 The cash-flow query was checked on main and exercised with a PostgreSQL fixture for customer isolation, periods, and currency and status filters. Screen checks use mobile web with fixtures, including simulated closure and authenticator verification. The app changes require a release and native-device verification.
+
+### 2026-12-17 — Wallet funding and payment entry screens
+
+Top up opens a method directory for cards, bank transfers, mobile money and digital wallets. Each method opens its own details with the minimum and fee from the saved Wallet pricing policy. Card checkout shows the amount, fee and total for review before opening Stripe, and the card page exposes payment status for the current attempt. Methods awaiting provider access display their availability. Withdraw has separate destinations for a bank account and mobile money, with a dedicated limits and review screen.
+
+Send lets a member scan or upload the recipient’s Wallet QR or paste their Wallet link. The transfer still requires a separate confirmation. Request shows the existing receiving QR with a shareable payment link. Wallet Home retains its separate QR and scanner shortcuts. The payment routes still depend on their existing provider approvals and backend rollout.

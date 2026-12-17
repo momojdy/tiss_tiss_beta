@@ -29,6 +29,7 @@ type Props = {
   onOpenWallet?: (token: string, recipient: any) => void;
   onOpenHelpPay?: (id:string) => void;
   autoScan?: boolean;
+  walletMode?: 'send' | 'paste' | 'request';
   onOpenBuyer?: (recipient?: any) => void;
   onPrivacyPress?: () => void;
   onQuickMenuAction?: (action: Exclude<QuickMenuAction, 'dark'>) => void;
@@ -42,7 +43,7 @@ const THEMES = {
   wallet_receive: { title: 'Add me', subtitle: '', color: '#438C53', pale: '#EFF8EF' },
   vendor_shop: { title: 'Your shop QR', subtitle: 'Let customers open your public shop', color: '#397BC6', pale: '#EEF5FF' },
 };
-export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop, onOpenWallet, onOpenHelpPay, autoScan=false, onOpenBuyer, onPrivacyPress, onQuickMenuAction, inbox, initialToken, displayToken }: Props) {
+export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop, onOpenWallet, onOpenHelpPay, autoScan=false, walletMode, onOpenBuyer, onPrivacyPress, onQuickMenuAction, inbox, initialToken, displayToken }: Props) {
   const accountCopy = useManagedAccountCopy("dictionary.account.social.mainqridentityscreen");
 
   const { dark } = useMainAppearance();
@@ -127,8 +128,8 @@ export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop,
     void issue();
   }, [issue, initialToken, isWallet]);
   useEffect(() => {
-    if (isWallet && !walletScanner && !hasWalletCode) void issue();
-  }, [issue, isWallet, walletScanner, hasWalletCode]);
+    if (isWallet && !walletScanner && walletMode !== 'paste' && !hasWalletCode) void issue();
+  }, [issue, isWallet, walletScanner, hasWalletCode, walletMode]);
   useEffect(() => {
     if (kind === 'vendor_shop') return;
     let active = true;
@@ -190,6 +191,11 @@ export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop,
     resolveLock.current = true;
     const raw = scannedValue.trim();
     const helpPayId=helpPayIdFromLink(raw);
+    if (helpPayId && (walletMode === 'send' || walletMode === 'paste')) {
+      resolveLock.current = false;
+      Alert.alert('Wallet link required', 'Use the recipient’s Wantiss Wallet QR or link.');
+      return;
+    }
     if(helpPayId){setCameraOpen(false);resolveLock.current=false;
       if(onOpenHelpPay)onOpenHelpPay(helpPayId);else Alert.alert('Open Help Pay','Open the Wallet to pay this Goodies request.');
       return;
@@ -218,6 +224,10 @@ export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop,
       const { data, error } = await supabase.rpc('resolve_qr_identity', { p_token: token });
       if (error) throw error;
       if (!data?.valid) throw new Error('This QR is invalid, expired, or revoked.');
+      if ((walletMode === 'send' || walletMode === 'paste') && data.destination !== 'wallet-receive' && data.qr_type !== 'wallet_receive') {
+        Alert.alert('Wallet QR required', 'Use the recipient’s Wantiss Wallet QR or link.');
+        return;
+      }
       const destination = { ...data, token };
       setResolved(destination);
       if (data.is_self === true) {
@@ -240,7 +250,7 @@ export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop,
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <StatusBar style={darkWallet ? 'light' : 'dark'} />
         <WalletQRContent name={profileName} avatar={profileAvatar} token={record?.token ?? displayToken}
-          loading={busy} retry={() => { void issue(); }} scanning={walletScanner}
+          mode={walletMode} loading={busy} retry={() => { void issue(); }} scanning={walletScanner}
           openScanner={() => setWalletScanner(true)} openCode={() => setWalletScanner(false)}
           onBack={() => walletScanner && !autoScan ? setWalletScanner(false) : onBack()}
           cameraGranted={cameraPermission?.granted === true} enableCamera={() => { void enableWalletCamera(); }}

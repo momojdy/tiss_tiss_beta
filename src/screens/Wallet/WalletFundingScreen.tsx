@@ -3,14 +3,18 @@ import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import WalletWithdrawalLimit from './WalletWithdrawalLimit';
+import { WalletMethodList, type WalletMethodIcon } from '../../components/wallet/WalletMethodList';
+import { WalletNavIcon } from '../../components/wallet/WalletNavIcon';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import { supabase } from '../../lib/supabase';
 import { useWalletTheme, walletForeground } from '../../shared/appearance/walletStyles';
 
 export type WalletFundingKind = 'topup' | 'withdraw' | 'utility';
+type Method = { id: string; title: string; subtitle?: string; icon: WalletMethodIcon };
+type PendingTopup = { id: string; cents: number; version: number };
 const titles = { topup: 'Top up', withdraw: 'Withdraw', utility: 'Utility' } as const;
 const statusText: Record<string, string> = {
-  not_available: 'Card top-ups are unavailable until Stripe approves Wallet funding.',
+  not_available: 'Card top-ups are currently unavailable.',
   amount_out_of_range: 'Enter an amount within the current card top-up limits.',
   policy_changed: 'Wallet pricing changed. Review the updated fee before continuing.',
   identity_required: 'Verify your identity in Wallet Account to continue.',
@@ -47,7 +51,11 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
   const [pricing, setPricing] = useState(defaultWalletPricing);
   const [pricingReady, setPricingReady] = useState(false);
   const [reviewing, setReviewing] = useState(false);
-  const pending = useRef<{ id: string; cents: number; version: number } | null>(null);
+  const [methodId, setMethodId] = useState<string | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [readAttempt, setReadAttempt] = useState(0);
+  const [pending, setPending] = useState<PendingTopup | null>(null);
+  const [awaitingSettlement, setAwaitingSettlement] = useState(false);
   const locked = useRef(false);
 
   useEffect(() => {
@@ -66,11 +74,12 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
       }
     })();
     return () => { active = false; };
-  }, [kind]);
+  }, [kind, readAttempt]);
 
   async function runTopup(action: 'start' | 'status') {
     if (locked.current) return;
-    if (action === 'start' && !pending.current) {
+    let request = pending;
+    if (action === 'start' && !request) {
       if (!pricingReady || !/^\d+(?:\.\d{1,2})?$/.test(amount.trim()) || !Number.isSafeInteger(cents) || cents < pricing.card_min_cents || cents > 2147483647) {
         setMessage('Enter an amount within the current card top-up limits.');
         return;
@@ -80,15 +89,17 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
         setReviewing(true);
         return;
       }
-      pending.current = { id: requestKey(), cents, version: pricing.version };
+      request = { id: requestKey(), cents, version: pricing.version };
+      setPending(request);
+      setAwaitingSettlement(false);
     }
-    if (!pending.current) return;
+    if (!request) return;
     locked.current = true;
     setBusy(true);
     setMessage('');
     try {
       const { data, error } = await supabase.functions.invoke('wallet-card-topup', {
-        body: { action, requestId: pending.current.id, amountCents: pending.current.cents, policyVersion: pending.current.version },
+        body: { action, requestId: request.id, amountCents: request.cents, policyVersion: request.version },
       });
       if (error || typeof data?.status !== 'string') throw error ?? new Error('Invalid top-up status');
       if (data.status === 'checkout') {
@@ -98,14 +109,15 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
         setMessage('Return to Wallet to check your payment status.');
         return;
       }
+      if (['processing', 'held', 'review'].includes(data.status)) setAwaitingSettlement(true);
       if (data.status === 'policy_changed') {
-        pending.current = null;
+        setPending(null);
         setReviewing(false);
         setPricingReady(false);
         try { setPricing(await readWalletPricing()); setPricingReady(true); } catch { /* Checkout must wait for current pricing. */ }
       }
-      if (['amount_out_of_range', 'identity_required', 'wallet_unavailable', 'rate_unavailable', 'failed', 'expired', 'credited'].includes(data.status)) {
-        pending.current = null;
+      if (['amount_out_of_range', 'identity_required', 'wallet_unavailable', 'rate_unavailable', 'failed', 'expired', 'credited', 'not_available'].includes(data.status)) {
+        setPending(null);
         setReviewing(false);
       }
       setMessage(statusText[data.status] ?? statusText.temporary_error);
@@ -119,49 +131,127 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
 
   const cents = Math.round(Number(amount) * 100);
   const feeCents = Math.round(cents * pricing.card_fee_bps / 10000);
-  const money = (minor: number, currency: string) => (minor / 100).toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' ' + currency;
-  const terms = (minor: number, currency: string, fee: number) =>
-    pricingReady ? 'Minimum ' + money(minor, currency) + ' · ' + (fee ? (fee / 100) + '% Wantiss fee' : 'No Wantiss top-up fee') : 'Current minimum and fee are unavailable.';
+  const money = (minor: number, currency: string) => (minor / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency;
+  const fee = (bps: number) => (bps / 100).toLocaleString(undefined, { maximumFractionDigits: 2 }) + '%';
+  const acrossRails = accountCopy('copy_wallet_funding_unavailable', 'Currently unavailable');
+  const methods: Method[] = kind === 'topup' ? [
+    { id: 'card', title: accountCopy('copy_388869915477', 'Credit or debit card'), subtitle: pending
+      ? accountCopy('copy_wallet_funding_payment_progress', 'Payment in progress') : undefined, icon: 'credit-card' },
+    { id: 'bank', title: accountCopy('copy_d69d587c8165', 'Bank transfer'), subtitle: acrossRails, icon: 'bank' },
+    { id: 'mobile', title: accountCopy('copy_449b602f9460', 'Mobile money'), subtitle: acrossRails, icon: 'mobile' },
+    { id: 'digital', title: accountCopy('copy_wallet_funding_digital', 'Digital wallets'), subtitle: acrossRails, icon: 'wallet' },
+  ] : kind === 'withdraw' ? [
+    { id: 'mobile', title: accountCopy('copy_449b602f9460', 'Mobile money'), subtitle: acrossRails, icon: 'mobile' },
+    { id: 'bank', title: accountCopy('copy_1b4271352e44', 'Bank account'), subtitle: acrossRails, icon: 'bank' },
+  ] : [];
+  const method = methods.find(item => item.id === methodId);
+  const isCard = kind === 'topup' && methodId === 'card';
+  const topupTerms = methodId === 'card' ? [pricing.card_min_cents, 'USD', pricing.card_fee_bps] as const
+    : methodId === 'bank' ? [pricing.bank_min_cents, 'USD', pricing.bank_fee_bps] as const
+    : methodId === 'mobile' ? [pricing.mobile_min_cents, 'HTG', pricing.mobile_fee_bps] as const
+    : [pricing.digital_min_cents, 'HTG', pricing.digital_fee_bps] as const;
+  const infoLabel = accountCopy('copy_wallet_funding_help', 'Top-up help');
+
+  function back() {
+    if (locked.current) return;
+    if (methodId) { setMethodId(null); return; }
+    onBack();
+  }
+
+  function line(label: string, value: string) {
+    return <View style={styles.detailLine}>
+      <Text style={styles.copy}>{label}</Text>
+      <Text style={styles.value}>{value}</Text>
+    </View>;
+  }
 
   return (
     <View style={styles.page}>
-      <WalletPageHeader title={titles[kind]} onBack={onBack} />
+      <WalletPageHeader title={method?.title ?? (methodId === 'limits' ? accountCopy('copy_wallet_funding_limits', 'Withdrawal limits') : titles[kind])}
+        onBack={back} right={kind === 'topup' && !methodId ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={infoLabel} accessibilityState={{ expanded: helpOpen }}
+            onPress={() => setHelpOpen(value => !value)} hitSlop={5} style={styles.info}>
+            <WalletNavIcon name="info" size={21} color={styles.heading.color} />
+          </Pressable>
+        ) : undefined} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {kind === 'topup' ? <>
-          <Text accessibilityRole="header" style={styles.heading}>{accountCopy("copy_388869915477", "Credit or debit card")}</Text>
-          <Text style={styles.copy}>{terms(pricing.card_min_cents, 'USD', pricing.card_fee_bps)}</Text>
-          {loading ? <ActivityIndicator color={walletForeground('#385F30', dark)} />
-            : !available ? <Text style={styles.copy}>{statusText.not_available}</Text> : <>
-              <TextInput accessibilityLabel={accountCopy("copy_aa86c818d8e3", "Top-up amount in USD")} placeholder={accountCopy("copy_f6769ff83f75", "Amount in USD")} placeholderTextColor="#697665"
-                keyboardType="decimal-pad" value={amount} editable={!busy && !pending.current} onChangeText={value => { setAmount(value); setReviewing(false); }} style={styles.input} />
-              {reviewing ? <Text style={styles.copy}>Wallet credit {money(cents, 'USD')} · Fee {money(feeCents, 'USD')} · Total {money(cents + feeCents, 'USD')}</Text> : null}
-              <Pressable accessibilityRole="button" disabled={busy || !pricingReady} onPress={() => void runTopup('start')} style={styles.button}>
-                <Text style={styles.buttonText}>{busy ? accountCopy("copy_4660a983366f", "Please wait…") : pending.current ? accountCopy("copy_36aae5c6c779", "Resume Stripe checkout") : reviewing ? accountCopy("copy_0c45ad0c9a4d", "Continue to Stripe") : 'Review top-up'}</Text>
-              </Pressable>
-              {pending.current ? <Pressable accessibilityRole="button" disabled={busy} onPress={() => void runTopup('status')} style={styles.link}>
-                <Text style={styles.copy}>{accountCopy("copy_ae1b6f51f5f5", "Check payment status")}</Text>
-              </Pressable> : null}
-              {message ? <Text accessibilityLiveRegion="polite" style={styles.copy}>{message}</Text> : null}
-            </>}
-          <Text accessibilityRole="header" style={styles.heading}>{accountCopy("copy_d69d587c8165", "Bank transfer")}</Text>
-          <Text style={styles.copy}>{terms(pricing.bank_min_cents, 'USD', pricing.bank_fee_bps)} · Provider connection pending</Text>
-          <Text accessibilityRole="header" style={styles.heading}>{accountCopy("copy_4e0ee213adcf", "Mobile money and digital wallets")}</Text>
-          <Text style={styles.copy}>Mobile money · {terms(pricing.mobile_min_cents, 'HTG', pricing.mobile_fee_bps)}</Text>
-          <Text style={styles.copy}>Digital wallets · {terms(pricing.digital_min_cents, 'HTG', pricing.digital_fee_bps)}</Text>
-          <Text style={styles.copy}>Provider connection pending</Text>
-        </> : kind === 'withdraw' ? <>
-          <Text accessibilityRole="header" style={styles.heading}>{accountCopy("copy_449b602f9460", "Mobile money")}</Text>
-          <Text style={styles.copy}>{accountCopy("copy_83134f211077", "MonCash and NatCash · Provider connection pending")}</Text>
-          <Text accessibilityRole="header" style={styles.heading}>{accountCopy("copy_1b4271352e44", "Bank account")}</Text>
-          <Text style={styles.copy}>{accountCopy("copy_9d477fb6719c", "Verified bank account · Provider connection pending")}</Text>
-          <Text style={styles.copy}>{pricingReady ? (pricing.withdrawal_fee_bps / 100) + '% Wantiss fee added to the payout amount.' : 'Current withdrawal fee is unavailable.'}</Text>
+        {kind === 'utility' ? <>
+          <Text accessibilityRole="header" style={styles.heading}>{accountCopy('copy_73a424c45214', 'Mobile airtime and data')}</Text>
+          <Text style={styles.copy}>{accountCopy('copy_41da1f78b966', 'Provider connection pending')}</Text>
+          <Text accessibilityRole="header" style={styles.heading}>{accountCopy('copy_b7072b8e824b', 'Utility bills')}</Text>
+          <Text style={styles.copy}>{accountCopy('copy_41da1f78b966', 'Provider connection pending')}</Text>
+        </> : methodId === 'limits' ? (
           <WalletWithdrawalLimit pricing={pricingReady ? pricing : null} />
-        </> : <>
-          <Text accessibilityRole="header" style={styles.heading}>{accountCopy("copy_73a424c45214", "Mobile airtime and data")}</Text>
-          <Text style={styles.copy}>{accountCopy("copy_41da1f78b966", "Provider connection pending")}</Text>
-          <Text accessibilityRole="header" style={styles.heading}>{accountCopy("copy_b7072b8e824b", "Utility bills")}</Text>
-          <Text style={styles.copy}>{accountCopy("copy_41da1f78b966", "Provider connection pending")}</Text>
-        </>}
+        ) : method ? (
+          <>
+            {(!isCard || (!reviewing && !pending)) && <View style={styles.details}>
+              <View style={styles.methodHeading}>
+                <View style={styles.info}><WalletNavIcon name={method.icon} size={22} color={walletForeground('#3F6B37', dark)} /></View>
+                <Text accessibilityRole="header" style={styles.heading}>{kind === 'topup'
+                  ? accountCopy('copy_wallet_funding_topup_details', 'Top-up details')
+                  : accountCopy('copy_wallet_funding_withdrawal_details', 'Withdrawal details')}</Text>
+              </View>
+              {pricingReady ? <>
+                {kind === 'topup' && line(accountCopy('copy_wallet_funding_minimum', 'Minimum top-up'), money(topupTerms[0], topupTerms[1]))}
+                {line(accountCopy('copy_wallet_funding_fee', 'Wantiss fee'), fee(kind === 'topup' ? topupTerms[2] : pricing.withdrawal_fee_bps))}
+                {kind === 'withdraw' && <Text style={styles.copy}>{accountCopy('copy_wallet_funding_on_top', 'The fee is added to the withdrawal amount.')}</Text>}
+              </> : <Text style={styles.copy}>{accountCopy('copy_wallet_funding_pricing_missing', 'Current pricing is unavailable.')}</Text>}
+            </View>}
+            {!isCard ? (
+              <Text style={styles.copy}>{kind === 'withdraw'
+                ? accountCopy('copy_wallet_funding_withdraw_pending', 'Withdrawals through this method are currently unavailable.')
+                : accountCopy('copy_wallet_funding_topup_pending', 'Top-ups through this method are currently unavailable.')}</Text>
+            ) : loading ? <ActivityIndicator color={walletForeground('#3F6B37', dark)} />
+              : !available && !pending ? <Text style={styles.copy}>{accountCopy('copy_wallet_funding_card_pending', 'Card top-ups are currently unavailable.')}</Text>
+              : <>
+                {!reviewing && !pending && <View style={styles.details}>
+                  <Text style={styles.value}>{accountCopy('copy_aa86c818d8e3', 'Top-up amount in USD')}</Text>
+                  <View style={styles.amountRow}>
+                    <Text style={styles.currency}>$</Text>
+                    <TextInput accessibilityLabel={accountCopy('copy_aa86c818d8e3', 'Top-up amount in USD')}
+                      placeholder="0.00" placeholderTextColor={styles.copy.color}
+                      keyboardType="decimal-pad" value={amount} onChangeText={value => { setAmount(value); setMessage(''); }} style={styles.input} />
+                  </View>
+                </View>}
+                {(reviewing || pending) && <View style={styles.details}>
+                  <Text accessibilityRole="header" style={styles.heading}>{accountCopy('copy_wallet_funding_review', 'Review top-up')}</Text>
+                  {line(accountCopy('copy_wallet_funding_credit', 'Wallet credit'), money(cents, 'USD'))}
+                  {line(accountCopy('copy_wallet_funding_fee', 'Wantiss fee'), money(feeCents, 'USD'))}
+                  {line(accountCopy('copy_wallet_funding_total', 'Total to pay'), money(cents + feeCents, 'USD'))}
+                </View>}
+                {!pricingReady && !pending && <Pressable accessibilityRole="button" onPress={() => setReadAttempt(value => value + 1)} style={styles.link}>
+                  <Text style={styles.linkText}>{accountCopy('copy_d8b8392e2c54', 'Try again')}</Text>
+                </Pressable>}
+                {available && (pricingReady || pending) && !(pending && awaitingSettlement) && <Pressable accessibilityRole="button" disabled={busy} onPress={() => void runTopup('start')} style={styles.button}>
+                  <Text style={styles.buttonText}>{busy ? accountCopy('copy_4660a983366f', 'Please wait…')
+                    : pending ? accountCopy('copy_36aae5c6c779', 'Resume Stripe checkout')
+                    : reviewing ? accountCopy('copy_0c45ad0c9a4d', 'Continue to Stripe') : accountCopy('copy_wallet_funding_review', 'Review top-up')}</Text>
+                </Pressable>}
+                {pending ? <Pressable accessibilityRole="button" disabled={busy} onPress={() => void runTopup('status')} style={styles.link}>
+                  <Text style={styles.linkText}>{accountCopy('copy_ae1b6f51f5f5', 'Check payment status')}</Text>
+                </Pressable> : reviewing && <Pressable accessibilityRole="button" onPress={() => setReviewing(false)} style={styles.link}>
+                  <Text style={styles.linkText}>{accountCopy('copy_wallet_funding_edit', 'Edit amount')}</Text>
+                </Pressable>}
+                {message ? <Text accessibilityLiveRegion="polite" style={styles.copy}>{message}</Text> : null}
+              </>}
+          </>
+        ) : (
+          <>
+            {helpOpen && <View style={styles.details}>
+              <Text accessibilityRole="header" style={styles.heading}>{infoLabel}</Text>
+              <Text style={styles.copy}>{accountCopy('copy_wallet_funding_help_body', 'Choose a method to see its minimum and fee. You can review the total before you pay.')}</Text>
+            </View>}
+            <Text accessibilityRole="header" style={styles.heading}>{kind === 'topup'
+              ? accountCopy('copy_wallet_funding_how', 'How to top up')
+              : accountCopy('copy_wallet_funding_where', 'Where to withdraw')}</Text>
+            <WalletMethodList methods={methods.map(item => ({ ...item,
+              subtitle: item.id === 'card' && !pending && !loading && !available ? acrossRails : item.subtitle,
+              onPress: () => setMethodId(item.id),
+            }))} />
+            {kind === 'withdraw' && <WalletMethodList methods={[{ id: 'limits', icon: 'shield',
+              title: accountCopy('copy_wallet_funding_limits', 'Withdrawal limits'), onPress: () => setMethodId('limits') }]} />}
+          </>
+        )}
       </ScrollView>
     </View>
   );
@@ -169,11 +259,19 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
 
 const lightStyles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#F5F8F3' },
-  content: { padding: 20, gap: 13 },
-  heading: { color: '#1A2517', fontSize: 17, fontWeight: '500' },
-  copy: { color: '#5F6B5A', fontSize: 15, lineHeight: 22 },
-  input: { minHeight: 48, backgroundColor: '#FFFFFF', borderRadius: 10, paddingHorizontal: 12, color: '#1A2517' },
-  button: { minHeight: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#385F30' },
-  buttonText: { color: '#FFFFFF', fontSize: 15, fontWeight: '500' },
-  link: { minHeight: 44, justifyContent: 'center' },
+  content: { padding: 18, paddingBottom: 32, gap: 14 },
+  heading: { color: '#1A2517', flexShrink: 1, fontSize: 19, fontWeight: '500' },
+  copy: { color: '#5F6B5A', fontSize: 14, lineHeight: 21, flexShrink: 1 },
+  info: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#DCE8D2', justifyContent: 'center', alignItems: 'center' },
+  details: { padding: 16, gap: 12, backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, borderColor: '#E4EAE1' },
+  methodHeading: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  detailLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 3 },
+  value: { color: '#1A2517', fontSize: 15, fontWeight: '500', flexShrink: 1 },
+  amountRow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#D3DECB' },
+  currency: { color: '#3F6B37', fontSize: 25 },
+  input: { flex: 1, minHeight: 52, fontSize: 30, color: '#1A2517' },
+  button: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#3F6B37', paddingHorizontal: 14 },
+  buttonText: { color: '#FFFFFF', fontSize: 15, fontWeight: '500', textAlign: 'center' },
+  link: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+  linkText: { color: '#3F6B37', fontSize: 15, fontWeight: '500' },
 });

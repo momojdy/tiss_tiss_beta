@@ -1,6 +1,7 @@
 import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { CameraView } from 'expo-camera';
 import { Ionicons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
@@ -11,6 +12,7 @@ export const WALLET_QR_INK = '#286337';
 
 type WalletQRContentProps = {
   name: string;
+  mode?: 'send' | 'paste' | 'request';
   avatar: string | null;
   token?: string | null;
   loading: boolean;
@@ -27,7 +29,7 @@ type WalletQRContentProps = {
 };
 
 export function WalletQRContent({
-  name, avatar, token, loading, retry, scanning, openScanner, openCode, onBack,
+  name, avatar, token, mode, loading, retry, scanning, openScanner, openCode, onBack,
   cameraGranted, enableCamera, upload, onRead, reading,
 }: WalletQRContentProps) {
   const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletqrcontent");
@@ -35,8 +37,38 @@ export function WalletQRContent({
   const { styles } = useWalletTheme(lightStyles);
   const [captured, setCaptured] = useState(false);
   const [showLink, setShowLink] = useState(false);
+  const [shareStatus, setShareStatus] = useState('');
   const [link, setLink] = useState('');
   const codeLink = token ? 'wantiss://qr?token=' + token : null;
+
+  const request = mode === 'request';
+  const paste = mode === 'paste';
+  async function shareRequest(copyOnly: boolean) {
+    if (!codeLink) return;
+    setShareStatus('');
+    try {
+      if (!copyOnly && Platform.OS !== 'web') {
+        await Share.share({ title: 'Wantiss payment request', message: codeLink });
+      } else {
+        const copied = await Clipboard.setStringAsync(codeLink);
+        setShareStatus(copied ? accountCopy('copy_wallet_qr_copied', 'Link copied') : accountCopy('copy_wallet_qr_copy_failed', 'Could not copy the link.'));
+      }
+    } catch {
+      setShareStatus(accountCopy('copy_wallet_qr_copy_failed', 'Could not copy the link.'));
+    }
+  }
+
+  const linkInput = () => <View style={styles.linkRow}>
+    <TextInput accessibilityLabel={accountCopy('copy_d3e42afa82a9', 'Wantiss QR link')}
+      placeholder={accountCopy('copy_76da74286c08', 'Paste a Wantiss QR link')}
+      placeholderTextColor={styles.hint.color} value={link} onChangeText={setLink}
+      autoCapitalize="none" autoCorrect={false} returnKeyType="go"
+      onSubmitEditing={() => { if (link.trim() && !reading) onRead(link); }} style={styles.input} />
+    <Pressable accessibilityRole="button" accessibilityLabel={accountCopy('copy_37f40aa134ec', 'Open QR')} disabled={reading || !link.trim()}
+      onPress={() => onRead(link)} style={[styles.openLink, (reading || !link.trim()) && styles.disabled]}>
+      <Ionicons name="arrow-forward" size={22} color={styles.title.color} />
+    </Pressable>
+  </View>;
 
   function resetScanner() {
     setCaptured(false);
@@ -56,12 +88,15 @@ export function WalletQRContent({
 
   return (
     <View style={styles.page} testID={scanning ? 'wallet-qr-scanner' : 'wallet-receiving-qr'}>
-      <WalletPageHeader title={scanning ? accountCopy("copy_5a99f6fa7e98", "Scan QR") : accountCopy("copy_4eaea630ef55", "My Wallet QR")} onBack={() => {
+      <WalletPageHeader title={request ? accountCopy('copy_wallet_qr_request', 'Request money') : paste ? accountCopy('copy_wallet_qr_paste', 'Paste Wallet link') : scanning ? accountCopy("copy_5a99f6fa7e98", "Scan QR") : accountCopy("copy_4eaea630ef55", "My Wallet QR")} onBack={() => {
         resetScanner();
         onBack();
       }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {scanning ? (
+        {paste ? <>
+          {linkInput()}
+          {reading && <ActivityIndicator color={styles.title.color} />}
+        </> : scanning ? (
           <>
             <View style={styles.scanBox}>
               {cameraGranted ? (
@@ -85,20 +120,9 @@ export function WalletQRContent({
             <View style={styles.actions}>
               {action('images-outline', 'Upload QR', upload, reading)}
               {action('link-outline', 'Paste link', () => setShowLink(value => !value), reading)}
-              {action('qr-code-outline', 'My QR', () => { resetScanner(); openCode(); }, reading)}
+              {mode !== 'send' && action('qr-code-outline', 'My QR', () => { resetScanner(); openCode(); }, reading)}
             </View>
-            {showLink && (
-              <View style={styles.linkRow}>
-                <TextInput accessibilityLabel={accountCopy("copy_d3e42afa82a9", "Wantiss QR link")} placeholder={accountCopy("copy_76da74286c08", "Paste a Wantiss QR link")}
-                  placeholderTextColor={styles.hint.color} value={link} onChangeText={setLink}
-                  autoCapitalize="none" autoCorrect={false} returnKeyType="go"
-                  onSubmitEditing={() => { if (link.trim() && !reading) onRead(link); }} style={styles.input} />
-                <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_37f40aa134ec", "Open QR")} disabled={reading || !link.trim()}
-                  onPress={() => onRead(link)} style={styles.openLink}>
-                  <Ionicons name="arrow-forward" size={22} color={styles.title.color} />
-                </Pressable>
-              </View>
-            )}
+            {showLink && linkInput()}
           </>
         ) : (
           <>
@@ -116,12 +140,21 @@ export function WalletQRContent({
                   </Pressable>}
             </View>
             <Text style={styles.hint}>{accountCopy("copy_1c4f372b044e", "Scan to send me money on Wantiss.")}</Text>
-            <View style={styles.actions}>
+            {request ? <>
+              <Pressable accessibilityRole="button" onPress={() => void shareRequest(false)} disabled={!codeLink}
+                style={[styles.primary, !codeLink && styles.disabled]}>
+                <Text style={styles.primaryText}>{Platform.OS === 'web'
+                  ? accountCopy('copy_wallet_qr_copy', 'Copy payment link')
+                  : accountCopy('copy_wallet_qr_share', 'Share payment link')}</Text>
+              </Pressable>
+              {Platform.OS !== 'web' && action('link-outline', accountCopy('copy_wallet_qr_copy', 'Copy payment link'), () => void shareRequest(true), !codeLink)}
+              {shareStatus ? <Text accessibilityLiveRegion="polite" style={styles.hint}>{shareStatus}</Text> : null}
+            </> : <View style={styles.actions}>
               {action('share-social-outline', 'Share', () => {
                 if (codeLink) void Share.share({ title: 'My Wantiss Wallet QR', message: codeLink });
               }, !codeLink)}
               {action('scan-outline', 'Scan', openScanner)}
-            </View>
+            </View>}
           </>
         )}
       </ScrollView>
@@ -144,5 +177,7 @@ const lightStyles = StyleSheet.create({
   scanBox: { width: '100%', maxWidth: 400, aspectRatio: 1, backgroundColor: '#DCE8D2', borderRadius: 22, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   linkRow: { flexDirection: 'row', alignItems: 'center', width: '100%', maxWidth: 400 },
   input: { flex: 1, minHeight: 48, borderRadius: 12, paddingHorizontal: 12, backgroundColor: '#FFFFFF', color: '#1A2517' },
+  primary: { alignSelf: 'stretch', maxWidth: 330, width: '100%', marginHorizontal: 'auto', minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', padding: 10, backgroundColor: '#3F6B37' },
+  primaryText: { color: '#FFFFFF', fontSize: 15, fontWeight: '500', textAlign: 'center' },
   openLink: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
 });

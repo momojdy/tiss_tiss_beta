@@ -81,6 +81,8 @@ type Props = {
   onQuickMenuAction?: (action: Exclude<QuickMenuAction, 'dark'>) => void;
   inbox?: QuickMenuInbox;
   onScanPress?: () => void;
+  onSendPress?: () => void;
+  onRequestPress?: () => void;
   onQRPress?: () => void;
 };
 
@@ -97,6 +99,8 @@ export default function WalletHomeScreen({
   onQuickMenuAction,
   inbox,
   onScanPress,
+  onSendPress,
+  onRequestPress,
   onQRPress,
   onRecentActivityPress,
   onActivityPress,
@@ -142,8 +146,8 @@ export default function WalletHomeScreen({
         <View style={styles.actionsRow}>
           {[
             { label: 'Top up', icon: 'arrow-collapse-up' as const, onPress: () => onFundingPress?.('topup') },
-            { label: 'Send', icon: 'send-money' as const, onPress: walletClosed ? undefined : onScanPress },
-            { label: 'Request', icon: 'request-money' as const, onPress: walletClosed ? undefined : onQRPress },
+            { label: 'Send', icon: 'send-money' as const, onPress: walletClosed ? undefined : onSendPress },
+            { label: 'Request', icon: 'request-money' as const, onPress: walletClosed ? undefined : onRequestPress },
             { label: 'Withdraw', icon: 'arrow-collapse-down' as const, onPress: () => onFundingPress?.('withdraw') },
             { label: 'Utility', icon: 'water-outline' as const, onPress: () => onFundingPress?.('utility') },
           ].map(action => (
