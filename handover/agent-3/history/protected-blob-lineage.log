@@ -1,0 +1,12 @@
+src/lib/useHomeContent.ts
+  before 3a007fa905d5cce7ef3986e3d4451e71d38f1c3d
+  localization commit 89a6ea8ffae2ce899f5bfb795b0fe446c30b3ebc
+  after and current efd1646e4028b64d681ec85f45138050962731cb
+src/shared/ui/WantissBottomDock.tsx
+  before b2937e8bbbb5978eb0e27f354bafcb5a0c1eb19f
+  localization commit 4d2e93013b62e6a58e5a7f9087515ffdb9c93250
+  after and current 7e824830f2f6f4bea98f90a63c7770008257e7b3
+src/screens/Main/mainMeScreen.tsx
+  before 66acffdc393495546c8981b6ea3992a66d293179
+  localization commit f36c18296369a358fbec876918ac0c764cec0775
+  after and current 1e0a052b75d4cefab0763dc15f4d7e13434dd1dc

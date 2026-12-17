@@ -1,0 +1,16 @@
+# Agent 3 · Visual implementation
+
+December 17, 2026. WP-03 and the visual portions of WP-09 and WP-36 are active. Reviewed Consumer `4d8b18a0613fdf5dfe4520abeceea9c8e6c55133` and Tiss Admin `d3a4adb007e359e528747a16744d7dd4b96a2be6`.
+
+## December 14 evidence recovered
+
+- The Profile Privacy candidate is retained as [historical source](history/profile-privacy-dec14.superseded.patch). Its tested base was Consumer `39eb67d35fdd7912e4eb7590acedb101531dc3fe`. The current implementation already has Main appearance, semantic controls, retry and newer consent handling. The older patch is superseded. [Historical error state](history/profile-privacy-dark-error.png) · [English light pixel comparison](history/profile-privacy-light-pixels.log)
+- The Settings Detail appearance pass covered 54 browser checkpoints at Consumer `bd81d2125aba2b640c9d9958653afdcee5d13b95` and Admin `279b470fe86f03d280659799d49798e76c99919f`. Agent 2 subsequently integrated the independent Notifications read and save recovery and Login Devices appearance. [Dark Language capture](history/settings-language-dark.png) · [Dark run](history/dark.log) · [Light run](history/light.log)
+- Existing protected-source evidence identifies the prior Home content, buyer dock and Me localization transitions. Agent 4 and Agent 2 own controlled guard reconciliation. [Historical blob readback](history/protected-blob-lineage.log)
+
+## Coordination and acceptance
+
+- Agent 2 controls application integration and records repository receipt. Agent 3 requests presentation-only reservation of `src/components/guide/SpotlightGuide.tsx` and `src/screens/Wallet/WalletTopupDirectory.tsx` if mounted tests confirm a remaining defect. Any candidate will be supplied as an isolated patch.
+- Agent 4 owns paired CI and installed-device verification. The linked Expo project reported zero active simulator sessions and zero completed builds for the tested Consumer commit at intake. This Linux executor has no KVM or Xcode. Installed Wantiss and Tiss Admin checks are outstanding, including SpotlightGuide, Wallet gestures, Creator media, and the seven membership tiers.
+- Wallet verification uses the documented December 17 Cash In and Utility authority in the Consumer README. The original `ScreenRecording_12-17-2026 12-09-35_1.mp4` and `ScreenRecording_12-17-2026 13-42-53_1.mp4` were unavailable in the executor intake. The browser matrix and exact-revision findings will be published here. Agent 5 retains CMS translation and artwork authority.
+- Both repositories use main. Only Agent 3 handover material is included in this checkpoint. Current browser verification, controlled integration, and work-package acceptance are separate gates.
