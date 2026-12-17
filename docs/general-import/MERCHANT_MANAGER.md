@@ -15,6 +15,8 @@ A live OAuth start redirected to the new Site. Both OAuth discovery endpoints re
 
 The Supabase Edge domain hosts the API and OAuth redirects. Only the configured consent origin may submit a consent request. To move the page, deploy the files in `merchant-manager-consent/` with the project’s publishable key and update `merchant_manager_configuration.consent_url` after verifying the new private host. Revoke the private merchant grant or connector session to deny further operations. Active access tokens last up to 15 minutes, with rotation and a seven-day session ceiling. The pilot grant is checked on every operation.
 
+Complimentary lifetime Merchant Manager access is a revocable connector grant with no scheduled expiry. Operations attaches it to one confirmed user and an existing General workspace and records the grant change in the Admin audit log. A lifetime grant uses the same ownership, General membership and account checks on each call. It is independent of supplier import allowances, publication grants and subscription billing.
+
 If a previous browser tab says the connection request is unavailable, reopen the existing Wantiss Merchant Manager plugin and select **Connect** to start a fresh request. The five-minute, single-use reference now survives sign-in redirects and reloads in the same tab. The consent page removes it from the address once it can retain the reference in that tab. The merchant must still authenticate and choose **Allow access**. Opening the bare preview URL does not start a request.
 
 ## General and Apify tools
