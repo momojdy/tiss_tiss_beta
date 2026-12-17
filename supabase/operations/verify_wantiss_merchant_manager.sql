@@ -27,6 +27,7 @@ declare
  shop_item text:='0000'||repeat('a',43);
  args jsonb;
  response jsonb;
+ gallery_update jsonb;
  resource text:='https://manager.example.invalid/mcp';
  client text:='chatgpt-test';
  callback text:='https://chatgpt.com/connector/oauth/test';
@@ -143,9 +144,87 @@ begin
    or public.wantiss_merchant_manager_storefront('access',resource,business,market,0)#>>'{0,id}' is distinct from product::text then
   raise exception 'Direct publication, replay, audit or storefront verification failed';
  end if;
+ if public.wantiss_general_discover(market,'updated fixture',true)#>>'{0,id}' is distinct from product::text
+    or public.wantiss_general_discover(market,'updated fixture',false)#>>'{0,is_new}' is distinct from 'true'
+    or public.wantiss_general_discover(market,'unrelated product',false)<>'[]'::jsonb then
+  raise exception 'Authorized General search or arrival listing failed';
+ end if;
+ begin
+  begin
+   perform public.wantiss_merchant_manager_append_pilot_photos('access',resource,business,draft,market,array[(admitted->>'id')::uuid]);
+   raise exception 'A stocked listing accepted pilot-only photo changes';
+  exception when insufficient_privilege then null; end;
+  update wantiss_import_private.general_catalogue_skus set inventory=0 where product_id=product and active;
+  response:=public.wantiss_general_media_admit(owner,business,draft,gen_random_uuid(),null,105,repeat('b',64),100,100);
+  insert into storage.objects(bucket_id,name,metadata) values(
+    'wantiss-general-draft-media',response->>'object_path','{"mimetype":"image/jpeg","size":105}'::jsonb
+  );
+  perform public.wantiss_general_media_finish(owner,business,draft,(response->>'id')::uuid,true);
+  gallery_update:=public.wantiss_merchant_manager_append_pilot_photos('access',resource,business,draft,market,
+     array[(response->>'id')::uuid]);
+  if gallery_update->>'added_photos' is distinct from '1'
+   or (select count(*) from wantiss_import_private.general_catalogue_media where product_id=product)<>2
+   or (select c.status from wantiss_import_private.general_catalogue c where c.id=product)<>'published' then
+   raise exception 'Live private gallery update lost media, identity or publication';
+  end if;
+  if public.wantiss_merchant_manager_append_pilot_photos('access',resource,business,draft,market,
+    array[(response->>'id')::uuid])->>'added_photos' is distinct from '0' then raise exception 'Gallery replay duplicated a photo'; end if;
+  raise exception 'Roll back independent gallery append fixture' using errcode='WT004';
+ exception when sqlstate 'WT004' then null; end;
+ begin
+  update wantiss_import_private.general_catalogue set first_published_at=now()-interval '31 days' where id=product;
+  if public.wantiss_general_discover(market,'updated fixture',true)<>'[]'::jsonb
+     or public.wantiss_general_discover(market,'updated fixture',false)#>>'{0,is_new}' is distinct from 'false' then
+    raise exception 'An older listing appeared as a new arrival';
+  end if;
+  raise exception 'Roll back arrival age fixture' using errcode='WT003';
+ exception when sqlstate 'WT003' then null; end;
  select m.market_id into strict alternate_market from public.wantiss_shopping_markets m
   where m.is_listed and m.market_id<>market order by m.market_id limit 1;
  select d.revision into strict published_revision from wantiss_import_private.general_drafts d where d.id=draft;
+ begin
+  perform set_config('request.jwt.claim.sub',outsider::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',outsider,'role','authenticated')::text,true);
+  begin
+   perform public.wantiss_general_set_listing_markets(business,draft,published_revision,array[alternate_market]);
+   raise exception 'An unrelated merchant selected listing markets';
+  exception when insufficient_privilege then null; end;
+  perform set_config('request.jwt.claim.sub',owner::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',owner,'role','authenticated')::text,true);
+  response:=to_jsonb(public.wantiss_general_set_listing_markets(business,draft,published_revision,array[alternate_market]));
+  if response is distinct from to_jsonb(published_revision+1)
+   or public.wantiss_general_set_listing_markets(business,draft,published_revision+1,array[alternate_market])<>published_revision+1
+   or public.wantiss_general_storefront(alternate_market,business)<>'[]'::jsonb then
+   raise exception 'Additional market selection, repeat or fulfillment gate failed';
+  end if;
+  insert into wantiss_import_private.general_catalogue_pilot_grants(business_id,market_id,user_id,capability,expires_at,reason,merchant_direct_publication)
+   values (business,alternate_market,owner,'publish',now()+interval '15 minutes','Synthetic market selection',false);
+  perform public.wantiss_general_set_delivery_area(business,alternate_market,'USD','test department','test city',0,true);
+  if public.wantiss_general_storefront(alternate_market,business)<>'[]'::jsonb then
+   raise exception 'An additional market bypassed its staff review requirement';
+  end if;
+  update wantiss_import_private.general_catalogue_pilot_grants set merchant_direct_publication=true
+   where business_id=business and market_id=alternate_market and user_id=owner and capability='publish';
+  perform public.wantiss_general_set_delivery_area(business,alternate_market,'USD','test department','test city',0,false);
+  if public.wantiss_general_storefront(alternate_market,business)<>'[]'::jsonb then
+   raise exception 'A selected market with no delivery fee exposed a listing';
+  end if;
+  perform public.wantiss_general_set_delivery_area(business,alternate_market,'USD','test department','test city',0,true);
+  if public.wantiss_general_storefront(alternate_market,business)#>>'{0,id}' is distinct from product::text
+   or public.wantiss_general_storefront(market,business)#>>'{0,id}' is distinct from product::text
+   or wantiss_import_private.catalogue_visible(product,alternate_market) then
+   raise exception 'Additional market did not reuse the product or keep checkout gated';
+  end if;
+  perform set_config('request.jwt.claim.sub',outsider::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',outsider,'role','authenticated')::text,true);
+  if public.wantiss_general_storefront(alternate_market,business)<>'[]'::jsonb then
+   raise exception 'An unrelated buyer read the private listing in the new market';
+  end if;
+  if public.wantiss_general_discover(alternate_market,'updated fixture',true)<>'[]'::jsonb then
+   raise exception 'A private new arrival leaked through search';
+  end if;
+  raise exception 'Rollback independent additional market fixture' using errcode='WT002';
+ exception when sqlstate 'WT002' then null; end;
  begin
   perform public.wantiss_merchant_manager_prepare_pilot_market('access',resource,business,draft,published_revision,alternate_market);
   raise exception 'Merchant Manager accepted a destination without a grant';

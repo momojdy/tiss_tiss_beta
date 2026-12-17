@@ -12,12 +12,14 @@ import { useHome } from './HomeContentContext';
 import { MAGENTA } from './homeConstants';
 import {useMainAppearance} from '../../../shared/appearance/useAppearance';
 import {MAIN_DARK} from '../../../shared/appearance/mainStyles';
+import {discoverGeneralProducts,type GeneralProduct} from '../../../lib/generalCommerce';
+import {GeneralProductGrid} from './GeneralShopping';
 
-type Props={query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void};
+type Props={query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void;onOpenGeneral?:(product:GeneralProduct)=>void};
 type Result={page:HomeSearchPage;until:number;key:string};
 const modes=[['All',undefined],['Products','product'],['Merchants','merchant']] as const;
 
-export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,onOpenStayz}:Props){
+export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,onOpenStayz,onOpenGeneral}:Props){
   const {copy}=useHome();
   const {dark}=useMainAppearance();
   const tint=dark?MAIN_DARK.accent:MAGENTA;
@@ -27,9 +29,20 @@ export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,o
   const [state,setState]=useState<'loading'|'ready'|'error'|'unavailable'|'invalid'>('loading');
   const [paging,setPaging]=useState(false);
   const [elapsed,setElapsed]=useState(false);
+  const [general,setGeneral]=useState<{key:string;rows:GeneralProduct[];error?:boolean}>();
   const pending=useRef<AbortController|null>(null);
   const submitted=useRef(false);
   const key=JSON.stringify([query,marketId,kind,revision]);
+  const generalEnabled=!!marketId&&!offline&&kind!=='merchant'&&!!onOpenGeneral;
+  useEffect(()=>{
+    if(!generalEnabled||!marketId)return;
+    let active=true;
+    discoverGeneralProducts(marketId,{query}).then(rows=>{if(active)setGeneral({key,rows});})
+      .catch(()=>{if(active)setGeneral({key,rows:[],error:true});});
+    return()=>{active=false;};
+  },[generalEnabled,key,marketId,query]);
+  const generalResult=generalEnabled&&general?.key===key?general:undefined;
+  const showGeneral=!!generalResult?.rows.length;
   const current=result?.key===key?result:undefined;
   const active=!!current&&!elapsed&&performance.now()<current.until;
   const load=(cursor?:string)=>{
@@ -103,7 +116,8 @@ export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,o
       </View>
       <ScrollView contentContainerStyle={{padding:12}}>
         {state==='loading'&&marketId&&!offline?<ActivityIndicator color={tint}/>:null}
-        {message&&!showStays?<Text accessibilityLiveRegion="polite" style={{color:dark?MAIN_DARK.muted:'#605567',padding:8}}>{message}</Text>:null}
+        {message&&!showStays&&!showGeneral&&(!generalEnabled||generalResult)?<Text accessibilityLiveRegion="polite" style={{color:dark?MAIN_DARK.muted:'#605567',padding:8}}>{generalResult?.error&&state==='ready'?'General products could not load.':message}</Text>:null}
+        {marketId&&showGeneral&&onOpenGeneral?<GeneralProductGrid products={generalResult.rows} marketId={marketId} dark={dark} onProduct={onOpenGeneral}/>:null}
         {!offline&&active&&current?<GoodiesDiscoveryCards dark={dark} entries={current.page.entries} copy={copy} busy={paging}
           onMore={current.page.hasMore&&current.page.nextCursor?()=>load(current.page.nextCursor!):undefined}
           onOpen={onOpen?entry=>{
@@ -112,7 +126,7 @@ export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,o
             if(intent){onClose();onOpen({...intent,surface:'search'});}
           }:undefined}/>:null}
         {showStays?<StayzDiscoveryCards dark={dark} results={stays} copy={copy}/>:null}
-        {marketId&&!offline&&!showStays&&(state==='error'||state==='unavailable'||elapsed)?<Pressable accessibilityRole="button"
+        {marketId&&!offline&&!showStays&&(state==='error'||state==='unavailable'||elapsed||generalResult?.error)?<Pressable accessibilityRole="button"
           style={{padding:12}} onPress={retry}><Text style={{color:tint}}>Retry</Text></Pressable>:null}
       </ScrollView>
     </SafeAreaView>

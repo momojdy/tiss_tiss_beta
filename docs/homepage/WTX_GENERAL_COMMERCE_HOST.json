@@ -1,28 +1,59 @@
 {
-  "scope": "Founder-authorized General product commerce renders inside the existing For you feed for the authenticated online market. The design-preview, Home structure and navigation retain their original source.",
+  "scope": "Founder-authorized live General For you, New Arrivals, product search, and dock actions. The design preview retains its original visual and data behavior, and exports the product presentation styles for the live product renderer.",
   "files": {
     "src/screens/Main/mainHomeScreen.tsx": {
       "before": "c850dcc96834e8a4d71f58a1bb476c67cbdebaed",
-      "after": "f374169ac9b363507d536b1ded2b468327a6b39c",
+      "after": "6e0e352ae0d1a1b89c9f610e786f20bf69853eef",
       "reverseEdits": [
         [
           2651,
-          56,
+          76,
           ""
         ],
         [
-          11107,
+          7546,
+          543,
+          ""
+        ],
+        [
+          10115,
+          275,
+          "  const meDock:MeDockProps={onHomePress:returnToMain,onMessagesPress,onShowcasePress:preview.enabled?()=>preview.discover():undefined,onCartPress:preview.enabled?preview.openCart:undefined,previewCartCount:preview.enabled?preview.cartCount:0,dockIndicators};\n"
+        ],
+        [
+          11686,
           750,
           ""
         ],
         [
-          14283,
-          602,
+          14862,
+          960,
           "    {preview.enabled?<DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>:<HomeFeed channel={channel} dark={dark} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} resource={activeController.resource} onRetryChannel={activeController.retry} onRefreshChannel={activeController.refresh} retryBlocked={activeController.retryBlocked} marketStatus={loginMarket?.status} offline={offline} presentationStatus={home.presentationStatus} onRetryPresentation={home.retryPresentation} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={visibleHomeChannels(order).some(row=>row.id==='forYou')?()=>onChannelPress('forYou'):undefined} additionalResults={stayzCards}>{goodCards}</HomeFeed>}\n"
         ],
         [
-          17725,
+          16778,
+          322,
+          "    <BottomNav indicators={dockIndicators} onHomePress={onHomePress} onMePress={onMePress} onMessagesPress={onMessagesPress} onShowcasePress={preview.enabled?()=>preview.discover():undefined} onCartPress={preview.enabled?preview.openCart:undefined} previewCartCount={preview.enabled?preview.cartCount:0}/>\n"
+        ],
+        [
+          18143,
+          270,
+          "      offline={offline} scope={scope} onClose={()=>setSearch(undefined)} onOpen={onGoodiesDiscoveryPress} onOpenStayz={onStayzDiscoveryPress}/>:null}\n"
+        ],
+        [
+          18798,
           1,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewProductScreen.tsx": {
+      "before": "6c07e3f5200bc7979a4cb818f7b8e24a1be6223f",
+      "after": "5bab7e17919a1f9ebe46967fc99e467302028dc4",
+      "reverseEdits": [
+        [
+          93704,
+          169,
           ""
         ]
       ]

@@ -32,7 +32,9 @@ test('published subscription catalogue is informational and complimentary quota 
 
 test('General production cart and merchant workspace are gated and use canonical RPCs',()=>{
  const home=read('src/screens/Main/mainHomeScreen.tsx'),shop=read('src/screens/Main/home/GeneralShopping.tsx'),api=read('src/lib/generalCommerce.ts'),merchant=read('src/screens/businessSpace/GeneralCommerceWorkspace.tsx'),billing=read('src/screens/businessSpace/GeneralImportBilling.tsx');
- assert.match(home,/!preview.enabled&&channel==='forYou'&&!offline&&marketId&&addressBookOwner\?\s*<GeneralShopping[^>]+renderFeed=\{renderHomeFeed\}/);
+ assert.match(home,/!offline&&marketId&&addressBookOwner\?\s*<GeneralShopping/);
+ assert.match(home,/showFeed=\{channel==='forYou'\|\|channel==='newArrivals'\}/);
+ assert.match(home,/renderFeed=\{renderHomeFeed\}/);
  assert.match(shop,/if\(!state\?\.catalogue_enabled\)return renderFeed\(\)/);
  for(const n of ['cart_set','cart_quote','begin_checkout','order_action','orders'])assert.match(api,new RegExp('wantiss_general_'+n));
  assert.match(merchant,/wantiss_general_set_payout_preference/);assert.match(merchant,/External payment destinations remain unavailable/);
@@ -42,10 +44,17 @@ test('General production cart and merchant workspace are gated and use canonical
 test('Published General products replace the neutral For you mosaic with the two-column shopping grid',()=>{
  const feed=read('src/screens/Main/home/HomeFeed.tsx'),shop=read('src/screens/Main/home/GeneralShopping.tsx');
  assert.match(feed,/if \(catalogue\) \{\s*return <HomeStateSurface[^>]+state="ready"[^>]+>\{catalogue\}\{children\}\{additionalResults\}/);
- assert.match(shop,/renderFeed\(products.length>0\?<\>[\s\S]*?<ProductGrid products=\{products\}/);
+ assert.match(shop,/renderFeed\(showFeed&&products.length>0\?<\>[\s\S]*?<GeneralProductGrid products=\{products\}/);
  assert.match(shop,/columns\[index%2\]/);
  assert.match(shop,/getPublishedGeneralImages\(market,id\)/);
  assert.doesNotMatch(shop,/<Text style=\{heading\}>General<\/Text>|previewCatalog|PREVIEW_PRODUCTS/);
+ assert.match(shop,/\{product.is_new\?<View[^>]+><Text[^>]+>JUST IN/);
+ assert.doesNotMatch(shop,/label=\{?'Cart \('/);
+ const detail=read('src/screens/Main/home/GeneralProductPresentation.tsx'),search=read('src/screens/Main/home/HomeSearchResults.tsx');
+ assert.match(detail,/useProductPresentation\(\)/);
+ assert.match(detail,/getPublishedGeneralImages\(marketId,product.id\)/);
+ assert.doesNotMatch(detail,/PREVIEW_PRODUCTS|rating|soldLabel|PreviewWalletGroup/);
+ assert.match(search,/discoverGeneralProducts\(marketId,\{query\}\)/);
 });
 test('physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets',()=>{
  const s=read('supabase/functions/wantiss-general-payments/index.ts');

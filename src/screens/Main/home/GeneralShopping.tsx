@@ -4,10 +4,12 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {supabase} from '../../../lib/supabase';
 import {readSavedAddresses,type SavedAddress} from '../../../lib/savedAddresses';
-import {beginGeneralCheckout,browseGeneralProducts,browseGeneralStorefront,generalCatalogueState,generalMoney,generalOperationId,generalOrderAction,getPublishedGeneralImages,listGeneralOrders,quoteGeneralCart,readGeneralCart,setGeneralCart,type GeneralCartGroup,type GeneralCartItem,type GeneralCartQuote,type GeneralCatalogueState,type GeneralOrder,type GeneralProduct,type GeneralCheckout} from '../../../lib/generalCommerce';
+import {beginGeneralCheckout,browseGeneralProducts,browseGeneralStorefront,discoverGeneralProducts,generalCatalogueState,generalMoney,generalOperationId,generalOrderAction,getPublishedGeneralImages,listGeneralOrders,quoteGeneralCart,readGeneralCart,setGeneralCart,type GeneralCartGroup,type GeneralCartItem,type GeneralCartQuote,type GeneralCatalogueState,type GeneralOrder,type GeneralProduct,type GeneralCheckout} from '../../../lib/generalCommerce';
 import {clearGeneralPending,pendingGeneralKey,readGeneralPending,writeGeneralPending} from '../../../lib/generalPending';
 import type {CardPaymentProps} from './GeneralCardPayment';
 import {BLACK87,MAGENTA} from './homeConstants';
+import {GeneralProductPresentation} from './GeneralProductPresentation';
+export type GeneralRequest={kind:'cart'|'showcase'}|{kind:'product';product:GeneralProduct};
 type PendingCheckout={hash:string;key:string;rail:'wallet'|'card';groups:GeneralCartGroup[];quote:GeneralCartQuote};
 type Palette={bg:string;ink:string;mut:string;line:string;accent:string};
 const colors=(dark:boolean):Palette=>({bg:dark?'#141414':'#fff',ink:dark?'#fff':'#242424',mut:dark?'#aaa':'#777',line:dark?'#383838':'#e4e4e4',accent:'#A74053'});
@@ -22,7 +24,8 @@ function Picture({market,id,size=130,c,gallery=false,aspectRatio}:{market:string
  )}</View>:<View style={[frame,{backgroundColor:c.line,alignItems:'center',justifyContent:'center'}]}><MaterialCommunityIcons name="image-outline" size={24} color={c.mut}/></View>;
 }
 
-function ProductGrid({products,marketId,c,dark,onProduct}:{products:GeneralProduct[];marketId:string;c:Palette;dark:boolean;onProduct:(product:GeneralProduct)=>void}){
+export function GeneralProductGrid({products,marketId,dark,onProduct}:{products:GeneralProduct[];marketId:string;dark:boolean;onProduct:(product:GeneralProduct)=>void}){
+ const c=colors(dark);
  const columns:[GeneralProduct[],GeneralProduct[]]=[[],[]];
  products.forEach((product,index)=>columns[index%2].push(product));
  return <View style={grid.columns} testID="general-shopping-grid">
@@ -34,6 +37,7 @@ function ProductGrid({products,marketId,c,dark,onProduct}:{products:GeneralProdu
      accessibilityLabel={product.title+', '+price} onPress={()=>onProduct(product)}
      style={({pressed})=>[grid.tile,{opacity:pressed?0.82:1,backgroundColor:dark?(pink?'#392336':'#3B3021'):(pink?'#FBEAF0':'#FCEFD9')}]}>
      <Picture market={marketId} id={product.id} c={c} aspectRatio={pink?0.86:1.14}/>
+     {product.is_new?<View style={grid.newBadge}><Text style={grid.newLabel}>JUST IN</Text></View>:null}
      <View style={grid.expand}><MaterialCommunityIcons name="arrow-expand" size={15} color={BLACK87}/></View>
      <View style={grid.body}>
       <Text numberOfLines={2} style={[grid.title,{color:dark?c.ink:BLACK87}]}>{product.title}</Text>
@@ -53,6 +57,8 @@ const grid=StyleSheet.create({
  column:{flex:1,minWidth:0},
  tile:{borderRadius:11,padding:10,marginBottom:15},
  expand:{position:'absolute',top:17,right:17,width:34,height:34,borderRadius:17,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(255,255,255,0.93)'},
+ newBadge:{position:'absolute',top:17,left:17,backgroundColor:'#FFF4D9',borderRadius:4,paddingHorizontal:6,paddingVertical:4},
+ newLabel:{fontSize:8,letterSpacing:0.8,fontWeight:'700',color:'#72552D'},
  body:{paddingTop:12,gap:4},
  title:{fontSize:13,lineHeight:17,fontWeight:'500'},
  priceLine:{flexDirection:'row',alignItems:'baseline',flexWrap:'wrap',gap:4},
@@ -60,22 +66,32 @@ const grid=StyleSheet.create({
  previousPrice:{fontSize:10,textDecorationLine:'line-through'},
 });
 
-export function GeneralShopping({marketId,ownerId,dark,renderFeed}:{marketId:string;ownerId:string;dark:boolean;renderFeed:(catalogue?:React.ReactNode)=>React.ReactNode}){
+export function GeneralShopping({marketId,ownerId,dark,recent=false,showFeed,request,onRequestHandled,onAvailability,renderFeed}:{marketId:string;ownerId:string;dark:boolean;recent?:boolean;showFeed:boolean;request?:GeneralRequest;onRequestHandled:()=>void;onAvailability:(enabled:boolean)=>void;renderFeed:(catalogue?:React.ReactNode)=>React.ReactNode}){
  const c=colors(dark),[state,setState]=useState<GeneralCatalogueState|null>(null),[products,setProducts]=useState<GeneralProduct[]>([]),[cart,setCart]=useState<GeneralCartItem[]>([]),[detail,setDetail]=useState<GeneralProduct|null>(null),[panel,setPanel]=useState<'cart'|'orders'|null>(null),[sku,setSku]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[page,setPage]=useState(0),[more,setMore]=useState(false);
  const [store,setStore]=useState<{id:string;name:string;items:GeneralProduct[];offset:number;more:boolean}|null>(null);
+ const [showcase,setShowcase]=useState(true),handled=useRef<GeneralRequest|undefined>(undefined);
  const [addresses,setAddresses]=useState<SavedAddress[]>([]),[methods,setMethods]=useState<Record<string,'delivery'|'store_pickup'>>({}),[addressIds,setAddressIds]=useState<Record<string,string>>({}),[quote,setQuote]=useState<GeneralCartQuote|null>(null),[orders,setOrders]=useState<GeneralOrder[]>([]),[orderPage,setOrderPage]=useState(0),[reasons,setReasons]=useState<Record<string,string>>({}),[cardKey,setCardKey]=useState<string|null>(null),[cardParent,setCardParent]=useState<string|null>(null);
  const lock=useRef(false),active=useRef(true),operation=useRef<PendingCheckout|null>(null),quotedGroups=useRef<GeneralCartGroup[]>([]);
  const storageKey=pendingGeneralKey('checkout',ownerId,marketId),[retryReady,setRetryReady]=useState(false);
  useEffect(()=>{active.current=true;let current=true;setState(null);setProducts([]);setCart([]);setPanel(null);setDetail(null);setStore(null);setCardParent(null);setCardKey(null);operation.current=null;setRetryReady(false);
   readGeneralPending<PendingCheckout>(storageKey).then(saved=>{if(current){operation.current=saved;setRetryReady(true);}}).catch(()=>{if(current)setError('Checkout retry storage is unavailable. Payment is disabled.');});
-  generalCatalogueState(marketId).then(async s=>{if(!current)return;setState(s);if(!s.catalogue_enabled)return;const [p,k]=await Promise.all([browseGeneralProducts(marketId),readGeneralCart(marketId)]);if(current){setProducts(p);setMore(p.length===30);setCart(k);}if(s.card_enabled&&Platform.OS!=='web'){const {data}=await supabase.functions.invoke('wantiss-general-payments',{body:{action:'availability'}});if(current&&data?.enabled&&typeof data.publishable_key==='string')setCardKey(data.publishable_key);}}).catch(()=>{if(current)setError('General products unavailable. Refresh later.');});
-  return()=>{current=false;active.current=false;};},[marketId,ownerId,storageKey]);
+  generalCatalogueState(marketId).then(async s=>{if(!current)return;setState(s);if(!s.catalogue_enabled)return;const [p,k]=await Promise.all([recent?discoverGeneralProducts(marketId,{recent}):browseGeneralProducts(marketId),readGeneralCart(marketId)]);if(current){setProducts(p);setMore(p.length===30);setCart(k);}if(s.card_enabled&&Platform.OS!=='web'){const {data}=await supabase.functions.invoke('wantiss-general-payments',{body:{action:'availability'}});if(current&&data?.enabled&&typeof data.publishable_key==='string')setCardKey(data.publishable_key);}}).catch(()=>{if(current)setError('General products unavailable. Refresh later.');});
+  return()=>{current=false;active.current=false;};},[marketId,ownerId,recent,storageKey]);
+ useEffect(()=>{onAvailability(state?.catalogue_enabled===true);},[state?.catalogue_enabled,onAvailability]);
  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();}catch(e){if(active.current)setError(msg(e));}finally{lock.current=false;if(active.current)setBusy(false);}};
  const invalidate=()=>{setQuote(null);quotedGroups.current=[];};
  const update=(skuId:string,qty:number,selected:boolean)=>run(async()=>{if(operation.current)throw Error('PENDING_PAYMENT');setCart(await setGeneralCart(marketId,skuId,qty,selected));invalidate();});
  const loadAddresses=async()=>{if(state?.checkout_enabled){const addr=await readSavedAddresses(ownerId);if(!addr.error)setAddresses((addr.data??[]) as SavedAddress[]);}};
  const showCart=()=>run(async()=>{setPanel('cart');setStore(null);setDetail(null);const [rows]=await Promise.all([readGeneralCart(marketId),loadAddresses()]);setCart(rows);});
- const openProduct=(product:GeneralProduct)=>{setDetail(product);setSku(product.skus.find(k=>k.available)?.id??'');setError('');};
+ const openProduct=(product:GeneralProduct)=>{setPanel(null);setDetail(product);setShowcase(true);setSku(product.skus.find(k=>k.available)?.id??'');setError('');};
+ useEffect(()=>{
+  if(!request||!state?.catalogue_enabled||handled.current===request)return;
+  if(request.kind==='showcase'&&!products.length)return;
+  handled.current=request;
+  if(request.kind==='cart')void showCart();
+  else openProduct(request.kind==='product'?request.product:products[0]);
+  onRequestHandled();
+ },[request,state,products]);
  const loadStore=(product:GeneralProduct)=>run(async()=>{
   const items=await browseGeneralStorefront(marketId,product.business_id);
   setStore({id:product.business_id,name:product.merchant_name,items,offset:0,more:items.length===30});
@@ -105,26 +121,31 @@ export function GeneralShopping({marketId,ownerId,dark,renderFeed}:{marketId:str
  const line={color:c.mut,fontSize:12},heading={fontSize:17,fontWeight:'600' as const,color:c.ink};
  // Loaded only when the independently guarded provider is available.
  const CardPayment=cardKey&&cardParent?(require('./GeneralCardPayment').GeneralCardPayment as React.ComponentType<CardPaymentProps>):null;
- const controls=<View style={{paddingHorizontal:12,marginBottom:10,gap:6}}>
-  <View style={{flexDirection:'row',justifyContent:'flex-end',gap:6}}><Action c={c} label={'Cart ('+cart.length+')'} onPress={showCart}/><Action c={c} label="Orders" onPress={showOrders}/></View>
-  {operation.current&&retryReady?<Action c={c} label="Resume previous checkout" disabled={busy||!!cardParent} onPress={()=>{if(operation.current)confirmPayment(operation.current);}}/>:null}
- </View>;
+ const addSelected=()=>void run(async()=>{
+  const old=cart.find(item=>item.sku_id===sku);
+  setCart(await setGeneralCart(marketId,sku,(old?.quantity??0)+1,true));
+  setDetail(null);setStore(null);setPanel('cart');invalidate();await loadAddresses();
+ });
+ const currentProducts=store?.items??products;
+ const next=currentProducts[currentProducts.findIndex(item=>item.id===detail?.id)+1];
  return <>
- {renderFeed(products.length>0?<>
-  {controls}
-  <ProductGrid products={products} marketId={marketId} c={c} dark={dark} onProduct={openProduct}/>
-  {more?<View style={{marginHorizontal:12}}><Action c={c} label="See more" disabled={busy} onPress={()=>void run(async()=>{const p=await browseGeneralProducts(marketId,(page+1)*30);setProducts(v=>[...v,...p.filter(x=>!v.some(y=>x.id===y.id))]);setPage(v=>v+1);setMore(p.length===30);})}/></View>:null}
+ {renderFeed(showFeed&&products.length>0?<>
+  <GeneralProductGrid products={products} marketId={marketId} dark={dark} onProduct={openProduct}/>
+  {more?<View style={{marginHorizontal:12}}><Action c={c} label="See more" disabled={busy} onPress={()=>void run(async()=>{const offset=(page+1)*30;const p=recent?await discoverGeneralProducts(marketId,{recent,offset}):await browseGeneralProducts(marketId,offset);setProducts(v=>[...v,...p.filter(x=>!v.some(y=>x.id===y.id))]);setPage(v=>v+1);setMore(p.length===30);})}/></View>:null}
  </>:undefined)}
- {!products.length?controls:null}
  {error&&!panel&&!detail&&!store?<Text accessibilityRole="alert" style={line}>{error}</Text>:null}
- <Modal visible={!!detail||!!panel||!!store} animationType="slide" onRequestClose={close}><SafeAreaView style={{flex:1,backgroundColor:c.bg}}><View style={{flexDirection:'row',alignItems:'center',gap:12,padding:12,borderBottomWidth:1,borderColor:c.line}}><Pressable accessibilityLabel="Back" onPress={close}><MaterialCommunityIcons name="chevron-left" color={c.ink} size={28}/></Pressable><Text style={heading}>{detail?'Product':panel==='cart'?'Cart':store?store.name:'General orders'}</Text></View>
+ <Modal visible={!!detail||!!panel||!!store} animationType="slide" onRequestClose={close}>
+ {detail?<GeneralProductPresentation key={detail.id} product={detail} marketId={marketId} showcase={showcase} sku={sku}
+   busy={busy||!!operation.current} onSku={setSku} onBack={close} onDetails={()=>setShowcase(false)}
+   onStore={()=>loadStore(detail)} onCart={showCart} onAdd={addSelected}
+   onNext={next&&next.id!==detail.id?()=>openProduct(next):undefined}/>:
+ <SafeAreaView style={{flex:1,backgroundColor:c.bg}}><View style={{flexDirection:'row',alignItems:'center',gap:12,padding:12,borderBottomWidth:1,borderColor:c.line}}><Pressable accessibilityLabel="Back" onPress={close}><MaterialCommunityIcons name="chevron-left" color={c.ink} size={28}/></Pressable><Text style={heading}>{panel==='cart'?'Cart':store?store.name:'General orders'}</Text></View>
  <ScrollView contentContainerStyle={{padding:14,gap:12}} keyboardShouldPersistTaps="handled">
- {detail?<><Picture market={marketId} id={detail.id} size={260} c={c} gallery/><Text style={heading}>{detail.title}</Text><Action c={c} label={detail.merchant_name} disabled={busy} onPress={()=>loadStore(detail)}/><Text style={{color:c.ink}}>{detail.description}</Text>
- {detail.skus.map(k=><Action key={k.id} c={c} label={k.name+' · '+generalMoney(k.price_minor,detail.currency)+(k.available?'':' · unavailable')} primary={sku===k.id} disabled={!k.available||busy} onPress={()=>setSku(k.id)}/>)}
- <Action c={c} primary label="Add to cart" disabled={!sku||busy||!!operation.current} onPress={()=>void run(async()=>{const old=cart.find(x=>x.sku_id===sku);setCart(await setGeneralCart(marketId,sku,(old?.quantity??0)+1,true));setDetail(null);setStore(null);setPanel('cart');invalidate();await loadAddresses();})}/></>:null}
- {store&&!detail?<>{store.items.length?<ProductGrid products={store.items} marketId={marketId} c={c} dark={dark} onProduct={openProduct}/>:<Text style={line}>No published General products.</Text>}
+ {store?<>{store.items.length?<GeneralProductGrid products={store.items} marketId={marketId} dark={dark} onProduct={openProduct}/>:<Text style={line}>No published General products.</Text>}
  {store.more?<Action c={c} label="See more" disabled={busy} onPress={loadMoreStore}/>:null}</>:null}
- {panel==='cart'?<>{cart.map(i=><View key={i.sku_id} style={{borderBottomWidth:1,borderColor:c.line,paddingBottom:8,gap:6}}><Text style={{color:c.ink}}>{i.title} · {i.sku_name}</Text><Text style={line}>{i.merchant_name} · {generalMoney(i.price_minor,i.currency)}{i.available?'':' · unavailable'}{i.checkout_eligible===false?' · pilot listing':''}</Text><View style={{flexDirection:'row',gap:5,flexWrap:'wrap'}}><Action c={c} label={i.selected?'✓ Selected':'Select'} disabled={busy||!i.available||!!operation.current} onPress={()=>update(i.sku_id,i.quantity,!i.selected)}/><Action c={c} label="−" disabled={busy||i.quantity<=1||!!operation.current} onPress={()=>update(i.sku_id,i.quantity-1,i.selected)}/><Text style={{color:c.ink,padding:8}}>{i.quantity}</Text><Action c={c} label="+" disabled={busy||!i.available||!!operation.current} onPress={()=>update(i.sku_id,i.quantity+1,i.selected)}/><Action c={c} label="Remove" disabled={busy||!!operation.current} onPress={()=>update(i.sku_id,0,false)}/></View></View>)}
+ {panel==='cart'?<><Action c={c} label="Orders" onPress={showOrders}/>
+ {operation.current&&retryReady?<Action c={c} label="Resume previous checkout" disabled={busy||!!cardParent} onPress={()=>{if(operation.current)confirmPayment(operation.current);}}/>:null}
+ {cart.map(i=><View key={i.sku_id} style={{borderBottomWidth:1,borderColor:c.line,paddingBottom:8,gap:6}}><Text style={{color:c.ink}}>{i.title} · {i.sku_name}</Text><Text style={line}>{i.merchant_name} · {generalMoney(i.price_minor,i.currency)}{i.available?'':' · unavailable'}{i.checkout_eligible===false?' · pilot listing':''}</Text><View style={{flexDirection:'row',gap:5,flexWrap:'wrap'}}><Action c={c} label={i.selected?'✓ Selected':'Select'} disabled={busy||!i.available||!!operation.current} onPress={()=>update(i.sku_id,i.quantity,!i.selected)}/><Action c={c} label="−" disabled={busy||i.quantity<=1||!!operation.current} onPress={()=>update(i.sku_id,i.quantity-1,i.selected)}/><Text style={{color:c.ink,padding:8}}>{i.quantity}</Text><Action c={c} label="+" disabled={busy||!i.available||!!operation.current} onPress={()=>update(i.sku_id,i.quantity+1,i.selected)}/><Action c={c} label="Remove" disabled={busy||!!operation.current} onPress={()=>update(i.sku_id,0,false)}/></View></View>)}
  {!cart.length?<Text style={line}>Your General cart is empty.</Text>:null}
  {state.checkout_enabled?merchants.map(id=><View key={id} style={{gap:6}}><Text style={heading}>{selected.find(x=>x.business_id===id)?.merchant_name}</Text><View style={{flexDirection:'row',gap:8}}>{(['delivery','store_pickup'] as const).map(m=><Action key={m} c={c} label={m==='delivery'?'Delivery':'Store pickup'} primary={(methods[id]??'delivery')===m} disabled={busy||!!operation.current} onPress={()=>{setMethods(v=>({...v,[id]:m}));invalidate();}}/>)}</View>
  {(methods[id]??'delivery')==='delivery'?addresses.length?addresses.map(a=><Action c={c} key={a.id} primary={(addressIds[id]??addresses[0]?.id)===a.id} disabled={busy||!!operation.current} label={a.street_address+', '+a.city} onPress={()=>{setAddressIds(v=>({...v,[id]:a.id}));invalidate();}}/>):<Text style={line}>Add a delivery address in Me / Settings.</Text>:null}</View>):null}
@@ -138,6 +159,6 @@ export function GeneralShopping({marketId,ownerId,dark,renderFeed}:{marketId:str
  </View>)}{!orders.length?<Text style={line}>No General orders yet.</Text>:null}<View style={{flexDirection:'row',gap:6}}>{orderPage>0?<Action c={c} label="Previous" disabled={busy} onPress={()=>void run(async()=>{setOrders(await listGeneralOrders(null,(orderPage-1)*30));setOrderPage(v=>v-1);})}/>:null}{orders.length===30?<Action c={c} label="Next" disabled={busy} onPress={()=>void run(async()=>{setOrders(await listGeneralOrders(null,(orderPage+1)*30));setOrderPage(v=>v+1);})}/>:null}</View></>:null}
  {CardPayment&&cardParent&&cardKey?<CardPayment parentId={cardParent} publishableKey={cardKey} onClose={cardDone}/>:null}
  {error?<Text accessibilityRole="alert" style={{color:c.accent}}>{error}</Text>:null}
- </ScrollView></SafeAreaView></Modal>
+ </ScrollView></SafeAreaView>}</Modal>
  </>;
 }

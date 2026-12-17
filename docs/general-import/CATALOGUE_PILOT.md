@@ -2,6 +2,12 @@
 
 The catalogue pilot uses the existing General draft, moderation, publication, private storage and saved cart contracts. General remains a self-service Business Space feature. Supplier importer approval, allowances, budgets and worker controls are separate.
 
+## Additional selling markets
+
+Business Space shows the primary selling market and checkboxes for additional markets under Details. One listing, photo gallery and SKU set serve all selected markets. An additional market can show the listing after the merchant enables a delivery area there in the product's retail currency and has the required publication access. Zero is a valid delivery fee. A private pilot product also needs active publication access in the destination market and follows that market's review requirements. Removing the selection, rate or grant closes that additional audience. Additional markets are for browsing and saving to carts while payment expansion is deferred.
+
+The CEEKAY pilot uses Haïti as its primary market. Its additional requested markets are the Dominican Republic, United States and Canada, the other three permitted countries currently listed in Wantiss. The Philippines is excluded. The merchant sets delivery coverage and zero-fee delivery in Fulfillment for the cities the store serves. Market selection retains the existing pilot audience rules.
+
 ## Highshop and public browsing
 
 Eligible merchants can open a first Business Space workspace while their business application is under review. General and Goodies can be activated during review. Other features and additional workspaces require verification for these first catalogue workspaces. Staff continue to review the application and its documents in Tiss Admin. Approval verifies the same workspace. A final restriction blocks General and Goodies posting.

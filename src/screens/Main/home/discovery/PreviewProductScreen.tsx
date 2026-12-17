@@ -1077,3 +1077,6 @@ const styles = StyleSheet.create({
   supportTopic: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: colors.line, borderRadius: 8, minHeight: 44, paddingHorizontal: 12 },
   supportTopicText: { fontSize: 12, lineHeight: 18, color: colors.accent },
 });
+
+// Live product screens use these presentation primitives with their own data and actions.
+export {useTheme as useProductPresentation, ProductChromeIcon, SmallAction};

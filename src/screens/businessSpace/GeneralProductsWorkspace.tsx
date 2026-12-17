@@ -13,6 +13,7 @@ type Summary={id:string;title:string;status:string;revision:number;platform:stri
 type Sku={id:string;name:string;source_sku_id?:string|null;price_minor:number|null;stock:number|null};
 type Draft=Summary&{description:string;currency:string|null;price_minor:number|null;compare_at_minor:number|null;stock:number|null;sku_rows:Sku[];category:string|null;market_id:string|null;weight_grams:number|null;rights_confirmed:boolean;source_facts:Record<string,unknown>;source_product_id:string|null;publication_enabled?:boolean;merchant_direct_publication?:boolean;photo_upload_enabled?:boolean;product_id?:string|null;review_reason?:string|null;latest_refresh?:{source_facts:Record<string,unknown>;fetched_at:string}|null;published_skus?:{id:string;name:string;stock:number;active:boolean}[]};
 type Asset={id:string;url:string|null;width:number;height:number};
+type ListingMarket={id:string;name:string;is_primary:boolean;selected:boolean;delivery_configured:boolean;publication_enabled:boolean};
 const uuid=()=>globalThis.crypto?.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.floor(Math.random()*16);return(c==='x'?n:(n&3)|8).toString(16);});
 const activeStates=new Set(['queued','dispatching','running','reconcile']);
 const currencies=['USD','HTG','DOP','PHP','CAD'];
@@ -94,12 +95,19 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  [imagePage,setImagePage]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const refreshOp=useRef<string|null>(null);const lock=useRef(false),editable=['draft','rejected'].includes(d.status),ctx={p_business_id:b,p_draft_id:d.id};
  const markets=useQ(()=>rpc<{id:string;name:string;country_code:string}[]>('wantiss_general_markets',{}),[app.userId]);
+ const listingMarkets=useQ(()=>d.market_id?rpc<ListingMarket[]>('wantiss_general_listing_markets',ctx):Promise.resolve([]),[app.userId,b,d.id,d.revision,d.market_id]);
  const assets=useQ(async()=>{const r=await invoke<{assets:Asset[]}>('wantiss-general-media',{action:'list',business_id:b,draft_id:d.id});return r.assets;},[b,d.id,d.revision]);
  const source=d.source_facts??{},latest=d.latest_refresh;
  const gallery=[...new Set([...(Array.isArray(source.gallery)?source.gallery:[]),...(Array.isArray(source.description_images)?source.description_images:[])].filter(supplierPreviewUrl))];
  const dirty=title!==d.title||description!==d.description||currency!==(d.currency??'')||price!==amount(d.price_minor)||compare!==amount(d.compare_at_minor)||market!==d.market_id||category!==(d.category??'')||rights!==d.rights_confirmed||stock!==(d.stock===null?'':String(d.stock))||weight!==(d.weight_grams===null?'':String(d.weight_grams))||JSON.stringify(skus)!==JSON.stringify(d.sku_rows.map(x=>({...x,p:amount(x.price_minor),q:x.stock===null?'':String(x.stock)})));
  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();}catch(e){setError(human(e));}finally{lock.current=false;setBusy(false);}};
  const save=async()=>{await rpc('wantiss_general_save_draft',{...ctx,p_revision:d.revision,p_title:title,p_description:description,p_currency:currency||null,p_price_minor:minor(price),p_compare_at_minor:minor(compare),p_stock:count(stock),p_skus:skus.map(({p,q,...x})=>({...x,price_minor:minor(p),stock:count(q)})),p_category:category,p_market_id:market,p_weight_grams:count(weight),p_rights_confirmed:rights});await refresh();};
+ const toggleListingMarket=(selected:ListingMarket)=>run(async()=>{
+  const ids=(listingMarkets.d??[]).filter(m=>!m.is_primary&&m.selected&&m.id!==selected.id).map(m=>m.id);
+  if(!selected.selected)ids.push(selected.id);
+  await rpc('wantiss_general_set_listing_markets',{...ctx,p_revision:d.revision,p_market_ids:ids});
+  await refresh();
+ });
  const canUploadPhotos=d.photo_upload_enabled??d.publication_enabled;
  const upload=(url?:string)=>run(async()=>{
   if(!d.rights_confirmed||!canUploadPhotos)throw new Error('RIGHTS');
@@ -146,7 +154,21 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
   <Field label="Product title" value={title} onChangeText={setTitle} editable={editable&&!busy} multiline maxLength={4096}/>
   <Field label="Description" value={description} onChangeText={setDescription} editable={editable&&!busy} multiline maxLength={30000} style={{height:100,textAlignVertical:'top'}}/>
   <Field label="Category" value={category} onChangeText={setCategory} editable={editable&&!busy} maxLength={160}/>
-  <Text style={s.label}>Selling market</Text>{markets.e?<ErrBox e={markets.e} retry={markets.reload}/>:markets.l&&!markets.d?<Loading n={1} h={36}/>:<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:6}}>{(markets.d??[]).map(m=>choose(m.id,m.name,()=>setMarket(m.id),market===m.id))}</ScrollView>}
+  <Text style={s.label}>Primary selling market</Text>{markets.e?<ErrBox e={markets.e} retry={markets.reload}/>:markets.l&&!markets.d?<Loading n={1} h={36}/>:<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:6}}>{(markets.d??[]).map(m=>choose(m.id,m.name,()=>setMarket(m.id),market===m.id))}</ScrollView>}
+  {d.market_id?<><Text style={s.label}>Additional selling markets</Text>
+   <Text style={s.mut}>Set delivery rates in Fulfillment for each additional market in your retail currency.</Text>
+   {listingMarkets.e?<ErrBox e={listingMarkets.e} retry={listingMarkets.reload}/>:listingMarkets.l?<Loading n={1} h={36}/>:listingMarkets.d?.filter(m=>!m.is_primary).map(m=>{
+    const disabled=busy||dirty||(!editable&&d.status!=='published');
+    return <Pressable key={m.id} accessibilityRole="checkbox" accessibilityState={{checked:m.selected,disabled}} disabled={disabled}
+     onPress={()=>toggleListingMarket(m)} style={[s.row,{minHeight:44,opacity:disabled?0.55:1}]}>
+     <Icon name={m.selected?'checkbox-marked-outline':'checkbox-blank-outline'} color={m.selected?t.blue:t.mute}/>
+     <View style={s.g}><Text style={s.rt}>{m.name}</Text>
+      {m.selected&&!m.delivery_configured?<Text style={s.mut}>Delivery rate required</Text>:null}
+      {m.selected&&!m.publication_enabled?<Text style={s.mut}>Publication access required</Text>:null}
+     </View>
+    </Pressable>;
+   })}
+  </>:null}
   <Field label="Package weight (grams, optional)" value={weight} onChangeText={setWeight} keyboardType="number-pad" editable={editable&&!busy}/>
   <Pressable accessibilityRole="checkbox" accessibilityState={{checked:rights}} disabled={!editable||busy} onPress={()=>setRights(v=>!v)} style={[s.row,{minHeight:44}]}><Icon name={rights?'checkbox-marked-outline':'checkbox-blank-outline'} color={rights?t.blue:t.mute}/><Text style={[s.rt,s.g]}>I have permission to use these photos and descriptions.</Text></Pressable>
  </>:null}

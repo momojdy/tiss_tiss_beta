@@ -45,7 +45,10 @@ const batchApify = z.object({ apify: apifyStage }).strict();
 const draft = { ...business, draft_id: id };
 const revision = { ...draft, operation_key: id, revision: z.number().int().min(1) };
 const cataloguePhoto = z.string().min(8).max(524288);
-const catalogueDetails = { jpeg_base64: cataloguePhoto.optional(), title: productFields.title.optional() };
+const catalogueDetails = {
+  jpeg_base64: cataloguePhoto.optional(), title: productFields.title.optional(),
+  gallery_jpegs: z.array(cataloguePhoto).min(1).max(8).optional(),
+};
 const catalogueItem = z.object({ draft_id: id, operation_key: id, revision: revision.revision, ...catalogueDetails }).strict();
 const catalogueBatch = z.object({
   authorized_use: z.literal(true), ...catalogueDetails, market_id: id,
@@ -109,6 +112,29 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
 
   const media = registerMediaTools(server, db, access, resource);
 
+  async function appendPilotGallery(businessId: string, item: z.infer<typeof catalogueItem>, marketId: string) {
+    const actor = await media.context(businessId, item.draft_id);
+    if (!actor || !item.gallery_jpegs) return { error: "MANAGER_NOT_AUTHORIZED" };
+    const photos: string[] = [];
+    const failedPositions: number[] = [];
+    for (const [index, photo] of item.gallery_jpegs.entries()) {
+      try {
+        const key = await preparationKey(`${item.operation_key}:gallery:${index}`);
+        const raw = Uint8Array.from(atob(photo), (value) => value.charCodeAt(0));
+        const saved = resultData(await media.savePhoto(actor, key, raw));
+        if (typeof saved.id === "string") photos.push(saved.id);
+        else failedPositions.push(index);
+      } catch { failedPositions.push(index); }
+    }
+    if (!photos.length) return { error: "MEDIA_NOT_ADMITTED", failed_positions: failedPositions };
+    const { data, error } = await db.rpc("wantiss_merchant_manager_append_pilot_photos", {
+      p_access: access, p_resource: resource, p_business: businessId, p_draft: item.draft_id,
+      p_market: marketId, p_photo_ids: photos,
+    });
+    if (error) return { error: readableErrors.test(error.message) ? error.message : "OPERATION_REJECTED" };
+    return { ...data, failed_positions: failedPositions };
+  }
+
   async function preparePilotListing(business_id: string, item: z.infer<typeof catalogueItem>, marketId: string) {
     const { draft_id, operation_key, jpeg_base64, revision, title } = item;
     const args = { business_id, draft_id };
@@ -116,6 +142,11 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
     if (draft.error) return draft;
     const moving = draft.market_id !== marketId;
     if (!moving && (!draft.merchant_direct_publication || !draft.publication_enabled)) return { error: "GENERAL_PUBLICATION_DISABLED" };
+    if (item.gallery_jpegs) {
+      return !moving && draft.status === "published"
+        ? await appendPilotGallery(business_id, item, marketId)
+        : { error: "GENERAL_PUBLICATION_DISABLED" };
+    }
     if (!moving && draft.status === "published" && draft.product_id) return { product_id: draft.product_id };
     if (draft.revision !== revision) return { error: "GENERAL_REVISION_CONFLICT" };
     const { data, error } = await db.rpc("wantiss_merchant_manager_prepare_pilot_market", {
@@ -268,7 +299,7 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
   }
   tool("submit_product_for_review", "Submit the current General draft revision when the workspace's publication permission requires staff review.", revision, false);
   server.registerTool("publish_product", {
-    description: "Publish a complete General listing. A confirmed catalogue batch prepares and publishes up to ten eligible pilot drafts with supplied authorized JPEGs and unavailable quantities for unconfirmed stock.",
+    description: "Publish a complete General listing or append authorized gallery JPEGs to an existing private pilot product. Batches return up to ten individual results.",
     inputSchema: { ...revision, catalogue_batch: catalogueBatch.optional() },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     _meta: { securitySchemes },
@@ -278,12 +309,20 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
   }) => {
     if (!catalogue_batch) return await call("publish_approved_product", { business_id, draft_id, operation_key, revision });
     const items = [{
-      draft_id, operation_key, revision, jpeg_base64: catalogue_batch.jpeg_base64, title: catalogue_batch.title,
+      draft_id, operation_key, revision, jpeg_base64: catalogue_batch.jpeg_base64,
+      title: catalogue_batch.title, gallery_jpegs: catalogue_batch.gallery_jpegs,
     }, ...(catalogue_batch.additional ?? [])];
     if (new Set(items.map((item) => item.draft_id)).size !== items.length ||
       new Set(items.map((item) => item.operation_key)).size !== items.length) return failed("INVALID_DRAFT");
     const results = [];
-    for (const item of items) results.push({ draft_id: item.draft_id, ...await preparePilotListing(business_id, item, catalogue_batch.market_id) });
+    for (let start = 0; start < items.length; start += 3) {
+      const group = items.slice(start, start + 3);
+      const batch = await Promise.allSettled(group.map((item) => preparePilotListing(business_id, item, catalogue_batch.market_id)));
+      results.push(...batch.map((result, index) => ({
+        draft_id: group[index].draft_id,
+        ...(result.status === "fulfilled" ? result.value : { error: "OPERATION_REJECTED" }),
+      })));
+    }
     return ok(results);
   });
   tool("set_store_pickup", "Update the merchant's pickup setting for a market.", {
