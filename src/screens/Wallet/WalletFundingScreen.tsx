@@ -2,6 +2,7 @@ import { defaultWalletPricing, readWalletPricing } from '../../lib/walletPricing
 import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import WalletRemittanceScreen, { remittanceProviders, type RemittanceProvider } from './WalletRemittanceScreen';
 import WalletWithdrawalLimit from './WalletWithdrawalLimit';
 import { defaultTopupFilters, WalletTopupDirectory, WalletTopupFilterScreen,
   type TopupFilters, type TopupMethod } from './WalletTopupDirectory';
@@ -153,6 +154,10 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
       icon: 'mobile', availability: 'unavailable', onPress: () => setMethodId('mobile') },
     { id: 'digital', title: accountCopy('copy_wallet_funding_digital', 'Digital wallets'), subtitle: acrossRails,
       icon: 'wallet', availability: 'unavailable', onPress: () => setMethodId('digital') },
+    ...(['moneygram', 'western_union'] as const).map(id => ({
+      id, title: remittanceProviders[id].name, subtitle: accountCopy('copy_wallet_remittance_preview', 'Claim preview'),
+      availability: 'unavailable' as const, icon: 'file-text' as const, onPress: () => setMethodId(id),
+    })),
   ];
   const withdrawalMethods: Method[] = [
     { id: 'mobile', title: accountCopy('copy_449b602f9460', 'Mobile money'), subtitle: acrossRails, icon: 'mobile' },
@@ -178,6 +183,11 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
       <Text style={styles.copy}>{label}</Text>
       <Text style={styles.value}>{value}</Text>
     </View>;
+  }
+
+  if (kind === 'topup' && (methodId === 'moneygram' || methodId === 'western_union')) {
+    const provider: RemittanceProvider = methodId;
+    return <WalletRemittanceScreen key={provider} provider={provider} onBack={back} />;
   }
 
   if (filtersOpen) {

@@ -5,19 +5,22 @@ import { WalletMethodList, type WalletMethodIcon } from '../../components/wallet
 import { WalletNavIcon } from '../../components/wallet/WalletNavIcon';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import { useManagedAccountCopy } from '../../lib/useManagedAccountCopy';
+import type { RemittanceProvider } from './WalletRemittanceScreen';
 import { useWalletTheme } from '../../shared/appearance/walletStyles';
 
-const categories = ['all', 'cards', 'banks', 'wallets'] as const;
+const categories = ['all', 'cards', 'banks', 'wallets', 'remittance'] as const;
 const availabilityOptions = ['all', 'available', 'unavailable'] as const;
 type Category = typeof categories[number];
 type Availability = typeof availabilityOptions[number];
-type MethodId = 'card' | 'bank' | 'mobile' | 'digital';
+type MethodId = 'card' | 'bank' | 'mobile' | 'digital' | RemittanceProvider;
 
 const categoryByMethod: Record<MethodId, Exclude<Category, 'all'>> = {
   card: 'cards',
   bank: 'banks',
   mobile: 'wallets',
   digital: 'wallets',
+  moneygram: 'remittance',
+  western_union: 'remittance',
 };
 
 export type TopupMethod = {
@@ -43,6 +46,7 @@ function categoryLabels(copy: ReturnType<typeof useDirectoryCopy>): Labels {
     cards: copy('topup_category_cards', 'Cards'),
     banks: copy('topup_category_banks', 'Banks'),
     wallets: copy('topup_category_wallets', 'Mobile & wallets'),
+    remittance: copy('topup_category_remittance', 'Remittance'),
   };
 }
 
@@ -97,11 +101,11 @@ export function WalletTopupDirectory({ methods, filters, query, onQuery, onCateg
       {categories.map(category => (
         <Pressable accessibilityRole="tab" key={category} aria-selected={category === filters.category}
           onPress={() => onCategory(category)} style={[styles.tab, category === filters.category && styles.selectedTab]}>
-          <Text style={[styles.tabLabel, category === filters.category && styles.accent]}>{labels[category]}</Text>
+          <Text style={[styles.tabLabel, category === filters.category && styles.accent]}>{category === 'wallets' ? copy('topup_tab_wallets', 'Wallets') : labels[category]}</Text>
         </Pressable>
       ))}
     </View>
-    <Text accessibilityRole="header" style={styles.heading}>{copy('topup_list_heading', 'Top-up methods')}</Text>
+    <Text accessibilityRole="header" style={styles.heading}>{filters.category === 'remittance' ? copy('topup_remittance_partners', 'Remittance partners') : copy('topup_list_heading', 'Top-up methods')}</Text>
     {results.length > 0 ? <WalletMethodList methods={results} /> : (
       <View style={styles.empty}>
         <Text accessibilityLiveRegion="polite" style={styles.label}>{copy('topup_no_results', 'No methods match your search or filters.')}</Text>

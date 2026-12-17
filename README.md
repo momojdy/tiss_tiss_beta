@@ -1553,3 +1553,7 @@ Send lets a member scan or upload the recipient’s Wallet QR or paste their Wal
 ### 2026-12-17 — Top-up search and filters
 
 Wallet → Top up has a search field and category tabs for Cards, Banks, and Mobile & wallets. The filter screen lets members choose payment methods within a category and filter by availability. Apply commits the selection. Back discards draft changes, and Reset clears the draft. Returning from a method restores the directory search and filters. The Banks tab links back to the full directory through Other ways to top up. Availability comes from the existing card checkout check and the current provider rollout state. Method details still use the Finance Wallet policy for minimums and fees.
+
+### 2026-12-17 — Wallet remittance claim previews
+
+Wallet → Top up → Remittance includes MoneyGram and Western Union in search and filters. MoneyGram’s preview asks for an expected amount, an eight-digit reference and the transfer purpose. Western Union’s preview asks for an expected amount, a ten-digit MTCN and the country of birth. Both offer sample details and a local review with the reference masked. USD is the preview amount currency. The forms do not send or persist any entered details, verify references, submit claims or credit Wallet balances. Live remittance requires provider agreements, approved payout rules and terms, and a verified settlement integration.
