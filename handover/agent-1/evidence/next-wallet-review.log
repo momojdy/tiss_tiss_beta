@@ -1,0 +1,6 @@
+PASS: scoped Finance access, open exception states, stable pagination, provider privacy, revoked grant and non-destructive rollback.
+✔ Wallet finance reviewers see only authorized unresolved card exceptions with stable pagination (1198.063966ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+Process exit 0

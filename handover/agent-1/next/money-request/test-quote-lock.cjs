@@ -162,8 +162,49 @@ test('approved quotes stay exact across Wallet debit, card capture, retries and 
     assert.deepEqual(await capture(service,legacyDuplicate,'pi_old','cs_old',60000,'DOP',10000),{status:'refunded',remaining_minor:0});
     assert.equal(await count('public.wallet_transactions',rWallet),2);
 
+    for (const winner of ['wallet','card']) {
+      const r = await request(winner==='wallet' ? 30 : 31,'USD',10);
+      const q = await preview(wallet,r);
+      const legacy = await scalar(db,`insert into public.wallet_payments
+        (user_id,money_request_id,amount,currency,payment_method,status,metadata)
+        values($1,$2,10,'USD','card','pending',jsonb_build_object('stripe_checkout_session_id','cs_'||$3::text)) returning id as value`,
+        [payer,r,winner]);
+      const first = winner==='wallet' ? wallet : service;
+      const second = winner==='wallet' ? service : wallet;
+      const useWallet = () => pay(wallet,r,q.quote_id);
+      const useCard = () => capture(service,legacy,'pi_race_'+winner,'cs_'+winner,1000,'USD');
+      const runFirst = winner==='wallet' ? useWallet : useCard;
+      const runSecond = winner==='wallet' ? useCard : useWallet;
+      const pid = await scalar(second,'select pg_backend_pid() as value');
+      const balanceCents = async user => Math.round(Number(await balance(user))*100);
+      const beforeRecipient = await balanceCents(recipient);
+      const beforePayer = await balanceCents(payer);
+      await first.query('begin');
+      try {
+        const initial = await runFirst();
+        assert.equal(winner==='wallet' ? initial : initial.status,winner==='wallet' ? true : 'credited');
+        const running = runSecond().then(value=>({value}),error=>({error}));
+        let waiting = false;
+        for (let n=0;n<50 && !waiting;n++) {
+          waiting = await scalar(db,'select cardinality(pg_blocking_pids($1))>0 as value',[pid]);
+          if (!waiting) await delay(20);
+        }
+        assert.equal(waiting,true);
+        await first.query('commit');
+        const result = await running;
+        assert.equal(result.error,undefined);
+        assert.equal(winner==='wallet' ? result.value.status : result.value,winner==='wallet' ? 'refund_required' : false);
+        assert.equal(await balanceCents(recipient),beforeRecipient+1000);
+        assert.equal(await balanceCents(payer),beforePayer-(winner==='wallet'?1000:0));
+        assert.equal(await count('public.wallet_transactions',r),winner==='wallet'?2:1);
+      } finally {
+        await first.query('rollback');
+      }
+    }
+
     const failure = id(14);
     const before = await balance(payer);
+    const beforeRecipient = await balance(recipient);
     const qFailure = await preview(wallet,failure);
     await db.query(`create function private.synthetic_abort_money() returns trigger language plpgsql as $$
       begin if new.direction='credit' then raise exception 'synthetic ledger failure'; end if;return new;end;$$;
@@ -171,7 +212,7 @@ test('approved quotes stay exact across Wallet debit, card capture, retries and 
       for each row execute function private.synthetic_abort_money();`);
     await assert.rejects(pay(wallet,failure,qFailure.quote_id),/synthetic ledger failure/);
     assert.equal(await balance(payer),before);
-    assert.equal(await balance(recipient),'19.84');
+    assert.equal(await balance(recipient),beforeRecipient);
     assert.equal(await count('public.wallet_transactions',failure),0);
     await db.query('drop trigger synthetic_abort_money on public.wallet_transactions');
     assert.equal(await pay(wallet,failure,qFailure.quote_id),true);

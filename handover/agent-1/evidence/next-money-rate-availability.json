@@ -1,0 +1,18 @@
+[
+  {
+    "currency": "CAD",
+    "current_published_quote": true
+  },
+  {
+    "currency": "DOP",
+    "current_published_quote": true
+  },
+  {
+    "currency": "HTG",
+    "current_published_quote": true
+  },
+  {
+    "currency": "PHP",
+    "current_published_quote": true
+  }
+]

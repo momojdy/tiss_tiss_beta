@@ -17,3 +17,10 @@ ok | 5 passed | 0 failed (7ms)
 PostgreSQL native suite, frozen Edge check, and frozen offline provider test each exited 0.
 Wallet Money Request screen scoped TypeScript and configured Consumer lint exited 0.
 Full Consumer typecheck at the source base stops at the pre-existing SkinArchivePreview.tsx line 104 syntax error.
+
+Follow-up native run forced both lock orders for a valid Checkout capture and Wallet debit on the same request.
+PASS: five currencies at the published rate, expiry after lock wait, USD cents, card and Wallet races, verified capture, refunds and rollback.
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+Follow-up process exit 0
