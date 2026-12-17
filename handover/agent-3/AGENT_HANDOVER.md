@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## General pilot presentation reservation
+
+Agent 3 reserves the catalogue-card role, modal Back role and variant selected state in `src/screens/Main/home/GeneralShopping.tsx`. The mounted Consumer pilot at `14349ff5cfb67b5b2ed5fc059a52b699bbde2238` reproduced those three gaps while preserving the fixture’s checkout denial. Agent 2 retains General integration and pilot authority. The isolated work uses synthetic browser responses.
+
 ## Combined candidate integration checkpoint
 
 Agent 3 verified all pending presentation patches together in an isolated checkout. The combined replay covers eight features, the Stayz inventory path and Agent 4’s Wallet transfer result. New [test patch 0027](patches/0027-exact-approved-home-preview-assertions.patch) is reserved to four expectations in `tests/home-design-preview.test.cjs` and records current approved routing, artwork layout, group name presentation and read-only Wallet behavior. At Consumer `14349ff5cfb67b5b2ed5fc059a52b699bbde2238` and Admin `9d941754488c31daa5e28a81145250dc783cc2dc`, the original Consumer suite passed 440 of 453 and the isolated stack passed 448. Purchase passed 20 of 20. Five inherited wider preview checks, native verification, reference comparisons and Agent 2 integration remain open. [Procedure and results](verification/next-visual/README.md#combined-visual-candidate-replay)
