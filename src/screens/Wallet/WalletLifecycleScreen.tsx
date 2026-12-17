@@ -35,9 +35,10 @@ type Props = {
   modal?: boolean;
   onBack: () => void;
   onComplete: () => void;
+  onSupport?: () => void;
 };
 
-export default function WalletLifecycleScreen({ walletId, opening, modal, onBack, onComplete }: Props) {
+export default function WalletLifecycleScreen({ walletId, opening, modal, onBack, onComplete, onSupport }: Props) {
   const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletlifecyclescreen");
 
   const { styles, dark } = useWalletTheme(lightStyles);
@@ -45,6 +46,7 @@ export default function WalletLifecycleScreen({ walletId, opening, modal, onBack
   const [details, setDetails] = useState('');
   const [acknowledged, setAcknowledged] = useState(false);
   const [readiness, setReadiness] = useState<string | null>(null);
+  const [readinessAttempt, setReadinessAttempt] = useState(0);
   const [challenge,setChallenge]=useState<WalletAuthenticator | null>(null);
   const [otp,setOtp]=useState('');
   const [saving, setSaving] = useState(false);
@@ -64,7 +66,7 @@ export default function WalletLifecycleScreen({ walletId, opening, modal, onBack
       if (active) setReadiness('check_failed');
     });
     return () => { active = false; };
-  }, [opening, walletId]);
+  }, [opening, walletId, readinessAttempt]);
 
   const submit = async () => {
     if (!enabled || savingRef.current) return;
@@ -118,6 +120,7 @@ export default function WalletLifecycleScreen({ walletId, opening, modal, onBack
     }
   };
 
+  const submitDisabled = !enabled || saving || (!!challenge && otp.length !== 6);
   const title = opening ? (walletId ? 'Open a new Wallet' : 'Create Wallet') : 'Delete Wallet';
   const goBack = () => { if (!savingRef.current) onBack(); };
   const page = (
@@ -126,16 +129,27 @@ export default function WalletLifecycleScreen({ walletId, opening, modal, onBack
       <WalletPageHeader title={title} onBack={goBack} />
       <KeyboardAvoidingView style={styles.body} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-          {opening ? <Text style={styles.copy}>{accountCopy("copy_680868e2eae2", "Your new Wallet starts at zero with a new number, a new QR code and empty activity.")}</Text> : <>
-            <Text style={styles.question}>{accountCopy("copy_b76f555ca857", "Closing this Wallet is permanent")}</Text>
-            <Text style={styles.copy}>{accountCopy("copy_1114314416f6", "You can close your Wallet and open one replacement only once per Wantiss ID. The old Wallet cannot be restored. The replacement has a new number and QR code and starts with empty activity.")}</Text>
+          {opening ? <Text style={styles.copy}>{accountCopy("copy_wallet_lifecycle_new_balance", "Your new Wallet starts with a zero balance.")}</Text> : <>
+            <View style={styles.warningBlock}>
+              <Text style={[styles.question, styles.warning]}>{accountCopy("copy_b76f555ca857", "Closing this Wallet is permanent")}</Text>
+              <Text style={[styles.copy, styles.warning]}>{accountCopy("copy_wallet_lifecycle_replacement", "You can open one new Wallet after closing this one.")}</Text>
+            </View>
             {readiness !== 'ready' ? (
               <Text accessibilityLiveRegion="polite" style={styles.copy}>
                 {readiness === null ? accountCopy("copy_64689d41e426", "Checking your Wallet…")
-                  : readiness === 'not_enabled' ? accountCopy("copy_b2778ff41064", "Online Wallet closure has not been enabled yet.")
-                  : CLOSURE_ERRORS[readiness] ?? 'Could not check your Wallet. Go back and try again.'}
+                  : readiness === 'not_enabled' ? accountCopy("copy_wallet_lifecycle_unavailable", "Wallet closure is currently unavailable.")
+                  : CLOSURE_ERRORS[readiness] ?? accountCopy("copy_wallet_lifecycle_check_failed", "Could not check your Wallet.")}
               </Text>
             ) : null}
+            {readiness === 'not_enabled' && onSupport && <Pressable accessibilityRole="button" style={styles.retry} onPress={onSupport}>
+              <Text style={styles.support}>{accountCopy("copy_wallet_lifecycle_support", "Contact Support")}</Text>
+            </Pressable>}
+            {readiness === 'check_failed'  && <Pressable accessibilityRole="button" style={styles.retry} onPress={() => {
+              setReadiness(null);
+              setReadinessAttempt(previous => previous + 1);
+            }}>
+              <Text style={styles.warning}>{accountCopy("copy_d8b8392e2c54", "Try again")}</Text>
+            </Pressable>}
           </>}
           {!opening && readiness === 'ready' && (
             <View style={styles.reasons}>
@@ -172,12 +186,14 @@ export default function WalletLifecycleScreen({ walletId, opening, modal, onBack
             </Pressable>
           </View>:null}
           {errorMessage ? <Text accessibilityRole="alert" style={styles.error}>{errorMessage}</Text> : null}
-          {opening || readiness === 'ready' ? <Pressable accessibilityRole="button" accessibilityState={{ disabled: !enabled || saving || (!!challenge&&otp.length!==6), busy: saving }}
-            disabled={!enabled || saving || (!!challenge&&otp.length!==6)} onPress={() => void submit()}
-            style={[styles.button, { backgroundColor: opening ? '#385F30' : '#AE2439' }, (!enabled || saving) && styles.disabled]}>
-            <Text style={styles.buttonText}>{saving ? accountCopy("copy_4660a983366f", "Please wait…") : !challenge ? accountCopy("copy_156725b90e15", "Continue with authenticator") : opening ? (walletId ? 'Open new Wallet' : 'Create Wallet') : accountCopy("copy_0c3fbdd06ef4", "Close Wallet")}</Text>
-          </Pressable> : null}
         </ScrollView>
+        <View style={styles.actions}>
+          <Pressable accessibilityRole="button" accessibilityState={{ disabled: submitDisabled, busy: saving }}
+            disabled={submitDisabled} onPress={() => void submit()}
+            style={[styles.button, { backgroundColor: opening ? '#385F30' : '#AE2439' }, submitDisabled && styles.disabled]}>
+            <Text style={styles.buttonText}>{saving ? accountCopy("copy_4660a983366f", "Please wait…") : opening && !challenge ? accountCopy("copy_156725b90e15", "Continue with authenticator") : opening ? (walletId ? 'Open new Wallet' : 'Create Wallet') : challenge ? accountCopy("copy_0c3fbdd06ef4", "Close Wallet") : accountCopy("copy_0f660a06f09e", "Delete Wallet")}</Text>
+          </Pressable>
+        </View>
       </KeyboardAvoidingView>
     </View>
   );
@@ -196,7 +212,12 @@ const lightStyles = StyleSheet.create({
   acknowledgment: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, marginTop: 8 },
   acknowledgmentCopy: { flex: 1 },
   input: { padding: 12, marginTop: 6, minHeight: 70, borderRadius: 9, color: '#1A2517', backgroundColor: '#FFFFFF', textAlignVertical: 'top' },
-  error: { color: '#AE2439', fontSize: 14, lineHeight: 21 },
+  actions: { paddingTop: 10, paddingHorizontal: 16, paddingBottom: 18, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#E4EAE1' },
+  support: { color: '#3F6B37', fontSize: 15, fontWeight: '500' },
+  retry: { minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center' },
+  warningBlock: { gap: 2 },
+  warning: { color: '#B3261E' },
+  error: { color: '#B3261E', fontSize: 14, lineHeight: 21 },
   button: { borderRadius: 12, padding: 14, alignItems: 'center' },
   buttonText: { color: '#FFFFFF', fontSize: 15, fontWeight: '500' },
   disabled: { opacity: 0.55 },

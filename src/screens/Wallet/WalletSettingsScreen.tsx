@@ -1337,18 +1337,18 @@ export default function WalletSettingsScreen({
   const [walletAccess, setWalletAccess] = useState<'active' | 'under_review' | 'blocked'>('active');
   const [identityOpen,setIdentityOpen]=useState(false);
   const [walletLoading, setWalletLoading] = useState(true);
+  const [walletLoadFailed, setWalletLoadFailed] = useState(false);
   const [legacyCountryCode, setLegacyCountryCode] = useState<string | null>(null);
-  const [walletQrToken, setWalletQrToken] = useState<string | null>(null);
+  const [walletQr, setWalletQr] = useState<{ walletId: string; token: string } | null>(null);
   const [walletQrOpen, setWalletQrOpen] = useState(false);
 
   const loadData = useCallback(async () => {
-    setWalletLoading(true);
     try {
       const { data: userData } = await supabase.auth.getUser();
       const user = userData.user;
       if (!user) return;
 
-      const [{ data: profileRow }, { data: walletRow }, { data: accessStatus }] = await Promise.all([
+      const [{ data: profileRow }, { data: walletRow, error: walletError }, { data: accessStatus }] = await Promise.all([
         supabase.from('profiles').select('full_name, email, avatar_url').eq('id', user.id).maybeSingle(),
         supabase.from('wallets').select().eq('user_id', user.id).maybeSingle(),
         supabase.rpc('get_my_wallet_access_status'),
@@ -1366,12 +1366,8 @@ export default function WalletSettingsScreen({
         ),
       });
 
+      if (walletError) throw walletError;
       setWallet(walletRow ? { id: String(walletRow.id), closed_at: walletRow.closed_at, account_number: walletRow.account_number, replacement_of: walletRow.replacement_of } : null);
-      if (walletRow?.id && !walletRow.closed_at) {
-        const { data: qrData, error: qrError } = await supabase.rpc('get_my_wallet_receive_qr', { p_wallet_id: String(walletRow.id) });
-        if (!qrError && qrData?.token) setWalletQrToken(qrData.token);
-      } else setWalletQrToken(null);
-
       const metadataCountry =
         user.user_metadata?.wallet_display_country_code ??
         user.user_metadata?.nationality_country_code ??
@@ -1379,20 +1375,40 @@ export default function WalletSettingsScreen({
         user.user_metadata?.country ??
         null;
       setLegacyCountryCode(typeof metadataCountry === 'string' ? metadataCountry.trim().toUpperCase() : null);
+    } catch {
+      setWalletLoadFailed(true);
     } finally {
       setWalletLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadData();
+    void loadData();
   }, [loadData]);
+
+  const reloadWallet = () => {
+    setWalletLoading(true);
+    setWalletLoadFailed(false);
+    void loadData();
+  };
+
+  const activeWalletId = wallet?.closed_at || walletLoadFailed ? undefined : wallet?.id;
+  useEffect(() => {
+    const controller = new AbortController();
+    if (!activeWalletId) return;
+    void supabase.rpc('get_my_wallet_receive_qr', { p_wallet_id: activeWalletId }).abortSignal(controller.signal).then(({ data, error }) => {
+      if (!controller.signal.aborted && !error && data?.token) setWalletQr({ walletId: activeWalletId, token: data.token });
+    }, () => {});
+    return () => controller.abort();
+  }, [activeWalletId]);
+
+  const walletQrToken = walletQr?.walletId === activeWalletId ? walletQr?.token ?? null : null;
 
   if (identityOpen) return <WalletIdentityScreen onBack={()=>setIdentityOpen(false)}/>;
 
   if (lifecycle && (wallet || lifecycle === 'create')) {
     return <WalletLifecycleScreen walletId={wallet?.id} opening={lifecycle !== 'close'}
-      onBack={() => setLifecycle(null)} onComplete={() => { setLifecycle(null); void loadData(); }} />;
+      onSupport={onHelpCenterPress} onBack={() => setLifecycle(null)} onComplete={() => { setLifecycle(null); reloadWallet(); }} />;
   }
 
   return (
@@ -1428,7 +1444,12 @@ export default function WalletSettingsScreen({
             {walletAccess === 'blocked' ? accountCopy("copy_fcfd6de1a07f", "Wallet blocked. Contact Wantiss Support.") : accountCopy("copy_61c07eaf52fd", "Wallet under review. Outgoing payments and transfers are paused.")}
           </Text>
         )}
-        {!walletLoading && !wallet ? (
+        {walletLoadFailed && (
+          <Pressable accessibilityRole="button" onPress={reloadWallet} style={styles.deleteWallet}>
+            <Text style={styles.rowStatus}>{accountCopy("copy_wallet_account_retry", "Wallet could not load. Try again.")}</Text>
+          </Pressable>
+        )}
+        {!walletLoading && !walletLoadFailed && !wallet ? (
           <View style={styles.empty}>
             <WalletNavIcon name="credit-card" size={28} color={walletForeground(TEXT,dark)} />
             <Text style={styles.emptyTitle}>{accountCopy("copy_66a263da75cb", "No Wallet yet")}</Text>
@@ -1445,9 +1466,10 @@ export default function WalletSettingsScreen({
           <SettingsRow icon="credit-card" label={accountCopy("copy_16d26116c2f4", "Payment methods")} onPress={onPaymentMethodsPress} />
           <SettingsRow icon="clock" label={accountCopy("copy_de7c340f640f", "Transaction history")} onPress={onHistoryPress} />
         </SettingsGroup>
-        {!walletLoading && wallet && !wallet.closed_at && (
+        {(walletLoading || (wallet && !wallet.closed_at)) && (
           <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_0f660a06f09e", "Delete Wallet")}
-            style={styles.deleteWallet} onPress={() => setLifecycle('close')}>
+            disabled={!activeWalletId} accessibilityState={{ disabled: !activeWalletId }}
+            style={[styles.deleteWallet, !activeWalletId && { opacity: 0.5 }]} onPress={() => setLifecycle('close')}>
             <WalletNavIcon name="trash-2" size={18} color={styles.deleteLabel.color} />
             <Text style={styles.deleteLabel}>{accountCopy("copy_0f660a06f09e", "Delete Wallet")}</Text>
           </Pressable>

@@ -346,7 +346,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   }, [buyerScreen,goodiesReturnScreen]);
   const [chatHelp,setChatHelp]=useState<'help'|'feedback'|null>(null);
   const [settingsFeedback,setSettingsFeedback]=useState(false);
-  const [settingsDetailReturn,setSettingsDetailReturn]=useState<'settings'|'qrIdentity'|'wallet'>('settings');
+  const [settingsDetailReturn,setSettingsDetailReturn]=useState<'settings'|'qrIdentity'|'wallet'|'walletSettings'>('settings');
   const [chatPayReturn,setChatPayReturn]=useState(false);
   const inbox = useUnreadSummary();
   const unreadNotificationsCount = inbox.notifications;
@@ -641,7 +641,12 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'walletRecentActivity') return <WalletActivityScreen key="recentWalletActivity" recent initialFilter={walletRecentReturn === 'walletRewards' ? 'points' : 'all'} onBack={() => setBuyerScreen(walletRecentReturn)} />;
       if (buyerScreen === 'walletHistory') return <WalletActivityScreen key="walletHistory" onBack={() => setBuyerScreen('walletSettings')} />;
       if (buyerScreen === 'walletActivityDetail' && walletActivity) return <WalletActivityDetail entry={walletActivity} onBack={() => setBuyerScreen(walletActivityReturn)} />;
-      if (buyerScreen === 'walletSettings') return <WalletSettingsScreen onBack={() => setBuyerScreen('wallet')} onPersonalInfoPress={() => setBuyerScreen('walletPersonalInfo')} onPaymentMethodsPress={() => setBuyerScreen('walletPaymentMethods')} onHistoryPress={() => setBuyerScreen('walletHistory')} onQRPress={(token) => { setWalletQrReturnScreen('walletSettings'); setWalletQrDisplayToken(token ?? null); setQrLaunchToken(null); setQrAutoScan(false); setQrKind('wallet_receive'); setBuyerScreen('qrIdentity'); }} />
+      if (buyerScreen === 'walletSettings') return <WalletSettingsScreen
+          onHelpCenterPress={() => {
+            setChatHelp(null); setSettingsFeedback(false); setSettingsDetailReturn('walletSettings');
+            setSettingsDetail('help'); setBuyerScreen('settingsDetail');
+          }}
+          onBack={() => setBuyerScreen('wallet')} onPersonalInfoPress={() => setBuyerScreen('walletPersonalInfo')} onPaymentMethodsPress={() => setBuyerScreen('walletPaymentMethods')} onHistoryPress={() => setBuyerScreen('walletHistory')} onQRPress={(token) => { setWalletQrReturnScreen('walletSettings'); setWalletQrDisplayToken(token ?? null); setQrLaunchToken(null); setQrAutoScan(false); setQrKind('wallet_receive'); setBuyerScreen('qrIdentity'); }} />
       const openWalletMoneyRequest = (id: string) => { setWalletMoneyRequest(id); setBuyerScreen('walletMoneyRequest'); };
       if (buyerScreen === 'walletMoneyRequest' && walletMoneyRequest) return <WalletMoneyRequestScreen key={walletMoneyRequest} requestId={walletMoneyRequest} onBack={() => setBuyerScreen('walletNotifications')} />;
       if (buyerScreen === 'walletNotifications') return <WalletNotificationsScreen onBack={() => setBuyerScreen('wallet')}
@@ -729,7 +734,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'accountSecurity') return <AccountSecurityScreen onBack={() => setBuyerScreen('settings')} />;
       if (buyerScreen === 'addresses') return <AddressesScreen backLabel={addressReturnScreen==='me'?'Back to Me':'Back to Settings'} onBack={() => setBuyerScreen(addressReturnScreen)} />;
       if (buyerScreen === 'personalInformation') return <PersonalInformationScreen onBack={() => setBuyerScreen('settings')} />;
-      if (buyerScreen === 'settingsDetail') return <SettingsDetailScreen shopMessaging={shopMessagingScope?shopMessaging:undefined} screen={chatHelp?'help':settingsDetail} initialSubject={chatHelp==='feedback'?'Messaging feedback':chatHelp==='help'?'Messaging — ':settingsFeedback?'Wantiss feedback':undefined} onBack={() => {setBuyerScreen(chatHelp?'messages':settingsDetailReturn);setChatHelp(null);setSettingsFeedback(false);setSettingsDetailReturn('settings');}} />;
+      if (buyerScreen === 'settingsDetail') return <SettingsDetailScreen shopMessaging={shopMessagingScope?shopMessaging:undefined} screen={chatHelp?'help':settingsDetail} initialSubject={chatHelp==='feedback'?'Messaging feedback':chatHelp==='help'?'Messaging — ':settingsFeedback?'Wantiss feedback':settingsDetailReturn==='walletSettings'?'Wallet':undefined} onBack={() => {setBuyerScreen(chatHelp?'messages':settingsDetailReturn);setChatHelp(null);setSettingsFeedback(false);setSettingsDetailReturn('settings');}} />;
       // Home and Me share one scoped preview owner. Only the active body is mounted.
       const renderMe=buyerScreen==='me'?(dock:MeDockProps)=>{const MeScreen=require('./src/screens/Main/mainMeScreen').default;const ProfileEntry=require('./src/screens/Main/profilePreview/MeProfilePreviewEntry').default as typeof import('./src/screens/Main/profilePreview/MeProfilePreviewEntry').default;return <ProfileEntry key={shoppingOwner?.key} onHome={dock.onHomePress} memberUserId={shoppingOwner?.userId} memberQrNavigation={buyerQrNavigation}>{(open,openMembership)=><MeScreen {...dock} onAvatarPress={open} onNamePress={open} onMembershipPress={openMembership} onMemberCenterPress={openMembership} onQRPress={()=>{setQrLaunchToken(null);setQrAutoScan(false);setQrKind('buyer_identity');setBuyerScreen('qrIdentity');}} onWalletPress={()=>setBuyerScreen('wallet')} onSettingsPress={()=>setBuyerScreen('settings')} onAddressPress={()=>{setAddressReturnScreen('me');setBuyerScreen('addresses');}} onBusinessSpacePress={()=>handleOpenBusinessSpace()}/>}</ProfileEntry>;}:undefined;
       const HomeScreen = require('./src/screens/Main/mainHomeScreen').default;
