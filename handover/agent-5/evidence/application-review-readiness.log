@@ -1,0 +1,67 @@
+Consumer 19ca0138ecdce00ec9ebf544c157947ec49b9bab
+Tiss Admin 02b3a81d2c052211c1d9cd7f117d904e25028691
+Node v24.22.3
+PGlite 0.3.14
+
+Scoped application review, staff access, CMS publication, Finance, and Business Space, exit 0
+ok 1 - application review state is keyed by both the staff and application UUID
+ok 2 - an unlinked application waits for and can retry its applicant business lookup
+ok 3 - an existing workspace candidate must be linked before approval
+ok 4 - foreign documents block approval and a retry reads all three verified records for the linked application
+ok 5 - a signed URL arriving after an account change is discarded and a stale form cannot submit
+ok 6 - the legacy signed-in document drawer opens the linked application and provides no local verdict
+ok 7 - Chinese account copy prefers valid zh-CN fields and retains per-field reference and English fallbacks
+ok 8 - alias read failure keeps prior script-tagged Chinese copy and other locales keep their exact request
+ok 9 - Creator editor rejects a save based on an older draft
+ok 10 - Creator editor keeps unrelated fields and blocks duplicate in-flight saves
+ok 11 - Creator publisher refreshes exact latest draft and leaves a changed or unreadable draft untouched
+    ok 1 - anonymous and ordinary member have read-only published access
+    ok 2 - writer accepts zh-CN and rejects zh-Hans while drafts stay private
+    ok 3 - publisher exposes the exact zh-CN copy through the public reader
+    ok 4 - Creator title publication requires its approved locale, nickname placeholder and Creole wording
+    ok 5 - draft, published, and archived versions read back on their exact locale
+    ok 6 - revoked editorial permission prevents the next draft save
+ok 12 - tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+ok 13 - feature requirements remount for a new account, workspace, or feature
+ok 14 - malformed legacy responses are rejected and empty must be an actual array
+ok 15 - refreshing, outdated and failed reads hide both approval summaries and actions
+ok 16 - a current response preserves an approved summary and the existing declaration operation
+ok 17 - a file picker result after leaving the workspace does not start submission
+ok 18 - missing grant and old account state never read as a successful empty queue
+ok 19 - failed requests offer retry and empty is reserved for a successful read
+ok 20 - a fetched row reviews only under the exact approval grant
+ok 21 - a response for the previous staff account is discarded
+ok 22 - My Access uses the exact signed-in ID, showing only owned active grants
+ok 23 - My Access separates failed reads from successful empty and supports retry
+ok 24 - a grant response that resolves after account change cannot be committed
+ok 25 - signed-in request drawers bypass prototype records and offer no decision controls
+ok 26 - a preview request form cannot submit after a staff account signs in
+ok 27 - signed-in Roles presents availability instead of reading the template store
+    ok 1 - each ordinary staff actor sees their own exact row
+    ok 2 - the existing administrator directory can read all grants and explicitly select its own row
+    ok 3 - anonymous reads and direct ordinary-staff mutations are denied
+ok 28 - tracked staff-grant policy permits owner reads and keeps ordinary staff and anonymous access scoped
+ok 29 - generic Finance sections show the unavailable state without reading prototype stores
+ok 30 - legacy drawer links give closable notices without prototype reads or action handlers
+ok 31 - dedicated Goodies settlement continues through its existing renderer
+ok 32 - the Wallet policy tab keeps its existing protected editor
+ok 33 - signed-in staff see explicit unavailable state without reading or opening prototype requests
+ok 34 - signed-out prototype keeps the existing request drawer entry and ID
+ok 35 - loading, failed and unconfirmed reads preserve the draft entry without stale row actions or a successful empty state
+ok 36 - refreshing existing rows hides vendor mutation until the current read succeeds
+ok 37 - the dedicated Goodies mount stays distinct
+ok 38 - changing workspaces remounts the legacy promotion query
+ok 39 - the Consumer reader and Admin dictionary share the same Utility presentation registry
+ok 40 - Utility navigation and categories accept managed copy while the preview disclosure stays visible
+ok 41 - managed review copy leaves sample amounts, masking and the no-charge state intact
+ok 42 - Account Studio shares Consumer language options and saves Chinese in the supported CMS locale
+ok 43 - Cash In and Spotlight publish only registered navigation and instructional copy
+ok 44 - Wallet home and Skin Archive use presentation fields while sample and privacy disclosures stay source-bound
+# tests 53
+# pass 53
+# fail 0
+
+Consumer tsc --noEmit and Admin npm run typecheck, exit 0
+Admin git diff --check, exit 0
+
+Inverse apply verified Requirements patch 0009 and staff access patch 0010 on main.
