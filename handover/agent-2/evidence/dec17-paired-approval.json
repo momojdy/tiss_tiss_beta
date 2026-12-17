@@ -1,0 +1,152 @@
+{
+  "scope": "Business Space access and first-workspace approval via local GoTrue, PostgREST, PostgreSQL and Storage with synthetic accounts.",
+  "observedAt": "2026-12-17T07:57:13.614Z",
+  "classification": "PASS",
+  "source": {
+    "consumer": "0bc74032df1c46cd836b6e280ca57bd1f7796084",
+    "admin": "0e71d6cd80a461669b131d2ecb23e9d8f3f0e6a0"
+  },
+  "transport": "Real local HTTP through a loopback proxy and Docker exec TCP streams; no fabricated API response.",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "actorRoles": [
+    "owner",
+    "foreignOwner",
+    "eligibleEmpty",
+    "businessSignup",
+    "reviewer"
+  ],
+  "scenarioCount": 29,
+  "scenarios": [
+    {
+      "name": "Five synthetic accounts sign in through real local Supabase Auth",
+      "classification": "PASS"
+    },
+    {
+      "name": "A transactional upgrade removes the superseded membership policy and preserves client read-only grants",
+      "classification": "PASS"
+    },
+    {
+      "name": "Owned membership returns one owner row with the app’s business projection",
+      "classification": "PASS"
+    },
+    {
+      "name": "Foreign membership and business are excluded by RLS even without the app’s filter",
+      "classification": "PASS"
+    },
+    {
+      "name": "A legacy vendor without access needs approval and an existing vendor can still add a business",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business signup mode alone cannot turn empty membership into a workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Only staff approval of the reviewed application creates the first workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Anonymous sessions cannot read memberships or create businesses",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Space browser owner retry reaches the existing local workspace with zero creation calls",
+      "classification": "PASS"
+    },
+    {
+      "name": "Applicant uploads documents, Admin reviews through the drawer and Business Space opens the same approved workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Non-Goodies Listings opens the general panel and closes to the workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Goodies Listings and Tools Products render the same product with distinct Back targets",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Space notifications respect workspace scope and open the linked Goodies product",
+      "classification": "PASS"
+    },
+    {
+      "name": "Tracked Business Space inbox policies authorize the merchant and customer while hiding an unrelated workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Messages filters owned threads and returns from the selected customer conversation",
+      "classification": "PASS"
+    },
+    {
+      "name": "Goodies Tools shows only the workspace’s own store and delivery reviews",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Space Search restores the results and filters after the selected product or order",
+      "classification": "PASS"
+    },
+    {
+      "name": "Goodies Store setup reads the private workspace and discards an unsaved draft",
+      "classification": "PASS"
+    },
+    {
+      "name": "Goodies Tools opens the owned ingredient request and cancels an invalid draft",
+      "classification": "PASS"
+    },
+    {
+      "name": "Goodies Products opens the owned builder and the offered draft without saving on Back",
+      "classification": "PASS"
+    },
+    {
+      "name": "Gatherz listing validates an empty event and closes to Features without a draft",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Space appearance remains independent and persists on reload",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Space saves its in-app alert preference and retains the existing buyer and Wallet settings",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Space Language and Security sheets return to Profile without changing the password",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business information validates, cancels and saves opening hours for the owned schedule",
+      "classification": "PASS"
+    },
+    {
+      "name": "A Business-only account stays in its workspace and explains the Buyer mode requirement",
+      "classification": "PASS"
+    },
+    {
+      "name": "A dual-mode account returns to the same workspace from Buyer Settings and signs out",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Space switches between owned workspaces and cancels Add business without creating a record",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Space Custom range rejects invalid dates and keeps the applied range after cancel",
+      "classification": "PASS"
+    }
+  ],
+  "browser": {
+    "viewport": "390×852",
+    "blockedExternalRequests": 215,
+    "review": {
+      "documentsVerified": 3,
+      "signedReadStatus": 200,
+      "linkedProfileOpened": true,
+      "applicantOpenedWorkspace": true
+    }
+  },
+  "reproduction": {
+    "command": "node scripts/test-goodies-local-api.cjs --native-bin $WANTISS_PG_BIN --business-space-only --storage --browser-root $CONSUMER_WEB --approval-admin-root $ADMIN_WEB --report $REPORT",
+    "scope": "Use isolated exports with a synthetic publishable credential. The Admin browser test copy adds Expo web dependencies locally. The tracked Admin build remains unchanged."
+  }
+}

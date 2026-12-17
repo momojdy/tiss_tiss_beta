@@ -14,7 +14,7 @@
       "key": "app",
       "renderer": "ApplicationDrawer",
       "file": "src/features/admin/overlays/ApplicationDrawers.tsx",
-      "line": 259,
+      "line": 330,
       "status": "MOUNTED_WEB",
       "disposition": "Operations and other application row entries. Close to source or open the linked business."
     },
@@ -23,7 +23,7 @@
       "key": "doc",
       "renderer": "DocumentDrawer",
       "file": "src/features/admin/overlays/ApplicationDrawers.tsx",
-      "line": 260,
+      "line": 331,
       "status": "DORMANT",
       "disposition": "Only the existing prototype document drawer reopens this key. The signed-in application viewer uses the signed file URL."
     },
@@ -32,7 +32,7 @@
       "key": "case",
       "renderer": "CaseDrawer",
       "file": "src/features/admin/overlays/ApplicationDrawers.tsx",
-      "line": 261,
+      "line": 332,
       "status": "MISSING_ENTRY",
       "disposition": "The service workspace expects a matching service name. The shared snapshot assigns Support, which has no service workspace. Overview forwards to the Operations application list."
     },
@@ -41,7 +41,7 @@
       "key": "req",
       "renderer": "RequestDrawer",
       "file": "src/features/admin/overlays/GrantDrawers.tsx",
-      "line": 234,
+      "line": 297,
       "status": "DISCONNECTED",
       "disposition": "People Requests uses the local request store cleared at sign-in. The signed-in access request directs staff to a Super Admin."
     },
@@ -50,7 +50,7 @@
       "key": "grant",
       "renderer": "GrantDrawer",
       "file": "src/features/admin/overlays/GrantDrawers.tsx",
-      "line": 235,
+      "line": 298,
       "status": "DISCONNECTED",
       "disposition": "The legacy Grant drawer has no signed-in Permissions caller. The canonical Permissions list opens the existing Staff drawer by account UUID.",
       "followupEvidence": "WP02_ADMIN_PERMISSIONS_VERIFICATION.json"
@@ -97,43 +97,58 @@
       "key": "inv",
       "renderer": "TransactionDrawer",
       "file": "src/features/admin/overlays/TransactionDrawers.tsx",
-      "line": 143,
+      "line": 92,
       "status": "MOUNTED_WEB",
       "disposition": "Finance Transactions opens the selected transaction and supports an authorized service return."
     },
     {
-      "candidateId": "WTX-ADMIN-DRAWERS-A-4ac095404ea8",
+      "candidateId": "WTX-ADMIN-DRAWERS-A-fc809ef935d2",
       "key": "stl",
-      "renderer": "SettlementDrawer",
+      "renderer": "UnavailableFinanceDrawer",
       "file": "src/features/admin/overlays/TransactionDrawers.tsx",
-      "line": 144,
+      "line": 93,
       "status": "DISCONNECTED",
-      "disposition": "Finance Settlements uses a cleared prototype list. Goodies settlement is a separate live module."
+      "disposition": "The existing dispatch shows the unavailable explanation. No generic finance provider or mutation is connected.",
+      "previousSource": {
+        "candidateId": "WTX-ADMIN-DRAWERS-A-4ac095404ea8",
+        "renderer": "SettlementDrawer",
+        "disposition": "Finance Settlements uses a cleared prototype list. Goodies settlement is a separate live module."
+      }
     },
     {
-      "candidateId": "WTX-ADMIN-DRAWERS-A-5473e245ed3d",
+      "candidateId": "WTX-ADMIN-DRAWERS-A-8f6045f885bc",
       "key": "pay",
-      "renderer": "PayoutDrawer",
+      "renderer": "UnavailableFinanceDrawer",
       "file": "src/features/admin/overlays/TransactionDrawers.tsx",
-      "line": 145,
+      "line": 94,
       "status": "DISCONNECTED",
-      "disposition": "Finance Payouts uses a cleared prototype list. The local approval control has no provider transport."
+      "disposition": "The existing dispatch shows the unavailable explanation. No generic finance provider or mutation is connected.",
+      "previousSource": {
+        "candidateId": "WTX-ADMIN-DRAWERS-A-5473e245ed3d",
+        "renderer": "PayoutDrawer",
+        "disposition": "Finance Payouts uses a cleared prototype list. The local approval control has no provider transport."
+      }
     },
     {
-      "candidateId": "WTX-ADMIN-DRAWERS-A-52753ffee236",
+      "candidateId": "WTX-ADMIN-DRAWERS-A-d1f90b378b6b",
       "key": "rec",
-      "renderer": "ReconciliationDrawer",
+      "renderer": "UnavailableFinanceDrawer",
       "file": "src/features/admin/overlays/TransactionDrawers.tsx",
-      "line": 146,
+      "line": 95,
       "status": "DISCONNECTED",
-      "disposition": "Finance Reconciliation uses a cleared prototype list. The drawer resolution changes in-memory state."
+      "disposition": "The existing dispatch shows the unavailable explanation. No generic finance provider or mutation is connected.",
+      "previousSource": {
+        "candidateId": "WTX-ADMIN-DRAWERS-A-52753ffee236",
+        "renderer": "ReconciliationDrawer",
+        "disposition": "Finance Reconciliation uses a cleared prototype list. The drawer resolution changes in-memory state."
+      }
     },
     {
       "candidateId": "WTX-ADMIN-DRAWERS-A-3f4d9578a55d",
       "key": "rfd",
       "renderer": "TransactionDrawer",
       "file": "src/features/admin/overlays/TransactionDrawers.tsx",
-      "line": 147,
+      "line": 96,
       "status": "MOUNTED_WEB",
       "disposition": "Finance Refunds opens the same transaction renderer as inv and closes to Refunds."
     }

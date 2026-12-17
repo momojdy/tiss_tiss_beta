@@ -1,5 +1,7 @@
 # Wantiss app (Expo + React Native)
 
+The current Consumer CI baseline passed Expo, isolated API, Home, purchase and the Services, Rideza and Habita runs. The Wallet quick menu restores Wallet Home and the All filter after entering Points from Rewards. The paired Admin and Business Space browser run passed 29 isolated cases, including owned, foreign and empty memberships and exact first-workspace approval. [Hosted Expo](https://github.com/momojdy/tiss_tiss_beta/actions/runs/50007290983) · [Wallet evidence](handover/agent-2/evidence/dec17-wallet-activity-origins.json) · [Paired approval](handover/agent-2/evidence/dec17-paired-approval.json)
+
 The December 17 QA integration adds reproducible per-screen reporting, nine synthetic fulfilment examples, local CMS shutdown coverage and offline Stripe signatures. Goodies source coverage and all 338 Goodies tests passed locally. The paired Admin catalogue and Konsoliss preview passed hosted Admin validation. [Verification](handover/agent-2/evidence/dec17-qa-integration.log)
 
 Engineering coordination for Consumer and Tiss Admin is tracked in the [repository handover](handover/README.md). It records specialist deliveries, reservations, reproducible evidence and integration status.
@@ -10,7 +12,7 @@ The Goodies financial concurrency fixture now loads the approved 0.77% FX migrat
 
 Cash In announces expansion, selected categories and filter selections on web. Forty mounted-browser checkpoints covered Cash In, SpotlightGuide and Utility in light and dark. Utility figures and biller actions used local preview data. [Browser evidence](handover/agent-2/evidence/dec17-cash-in-utility-web.log)
 
-The December 17 census maps the refreshed Wallet, Utility, Social Profile and Creator source. It records 597 dispatch declarations, 100 JSX overlay sites and 170 scoped runtime records. [Incremental census](docs/production-readiness/WP02_DEC17_INCREMENTAL_CENSUS.md)
+The December 17 census maps the refreshed Wallet, Utility, Social Profile and Creator source. It records 599 dispatch declarations, 100 JSX overlay sites, 6,438 interaction candidates and 173 scoped runtime records. The reconciliation groups 156 sources into 126 canonical surfaces. [Incremental census](docs/production-readiness/WP02_DEC17_INCREMENTAL_CENSUS.md)
 
 Personal Information now keeps editing unavailable after a failed profile read, supports retry, and reports a partial account sync explicitly. All ten scenarios passed in the isolated Buyer and membership run. [Verification](docs/production-readiness/WP02_BUYER_PERSONAL_INFORMATION_VERIFICATION.json)
 

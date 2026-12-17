@@ -3,8 +3,8 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "8daac5f3e10275fb25fe7500895bba537be9d0895de39eef549dc174c704f75f",
-    "admin": "8b8613343583177986ecc71e24b89304d42558e0863d1abadff63ddf6d89058d"
+    "consumer": "47edd4264e796eee4752850838c13ddca4b4f86957c7d291c4d030b91f29db34",
+    "admin": "a0a4fc0d2f8d2bc6a25eeefbe8727afcb1c5346c4df5de5876f5cd312873e67e"
   },
   "columns": [
     "repo",
@@ -328,6 +328,7 @@
     ["consumer","src/lib/useProfileActivity.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/lib/useStayzDiscovery.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/lib/verifiedPhone.ts","consumer","shared","non-jsx","entry-import-chain"],
+    ["consumer","src/lib/walletActivityPage.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/lib/walletAuthenticator.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/lib/walletPhoto.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/lib/walletPricingPolicy.ts","consumer","shared","non-jsx","entry-import-chain"],
@@ -565,7 +566,7 @@
     ["consumer","src/screens/Main/mainMainHomePage.tsx","consumer","general","requires-surface-classification","needs-import-trace"],
     ["consumer","src/screens/Main/mainMeScreen.tsx","consumer","general","requires-surface-classification","entry-import-chain"],
     ["consumer","src/screens/Main/mainMessageHubScreen.tsx","consumer","general","requires-surface-classification","entry-import-chain"],
-    ["consumer","src/screens/Main/mainMessagesScreen.tsx","consumer","general","requires-surface-classification","entry-import-chain"],
+    ["consumer","src/screens/Main/mainMessagesScreen.tsx","consumer","general","known-dispatch-host","entry-import-chain"],
     ["consumer","src/screens/Main/mainNotificationsScreen.tsx","consumer","general","requires-surface-classification","entry-import-chain"],
     ["consumer","src/screens/Main/mainPersonalInformationScreen.tsx","consumer","general","requires-surface-classification","entry-import-chain"],
     ["consumer","src/screens/Main/mainProfilePrivacyScreen.tsx","consumer","general","requires-surface-classification","entry-import-chain"],
@@ -744,7 +745,7 @@
     ["consumer","src/screens/Stayz/stayzUseOnline.ts","consumer","stayz","non-jsx","entry-import-chain"],
     ["consumer","src/screens/Stayz/stayzWhereSheet.tsx","consumer","stayz","requires-surface-classification","entry-import-chain"],
     ["consumer","src/screens/Stayz/stayzWriteReviewScreen.tsx","consumer","stayz","requires-surface-classification","entry-import-chain"],
-    ["consumer","src/screens/Wallet/WalletActivityScreen.tsx","consumer","wallet","requires-surface-classification","entry-import-chain"],
+    ["consumer","src/screens/Wallet/WalletActivityScreen.tsx","consumer","wallet","known-dispatch-host","entry-import-chain"],
     ["consumer","src/screens/Wallet/WalletAddNewCardScreen.tsx","consumer","wallet","requires-surface-classification","entry-import-chain"],
     ["consumer","src/screens/Wallet/WalletBankCardsScreen.tsx","consumer","wallet","requires-surface-classification","entry-import-chain"],
     ["consumer","src/screens/Wallet/WalletContactsScreen.tsx","consumer","wallet","requires-surface-classification","entry-import-chain"],
@@ -1057,6 +1058,7 @@
     ["admin","src/features/admin/screens/content/konsolissPreview/PreviewModal.tsx","admin","consumer-cms-preview","cms-representation","entry-import-chain"],
     ["admin","src/features/admin/screens/content/konsolissPreview/PreviewQuickMenu.tsx","admin","consumer-cms-preview","cms-representation","entry-import-chain"],
     ["admin","src/features/admin/screens/content/konsolissPreview/ThinMenuIcon.tsx","admin","consumer-cms-preview","cms-representation","entry-import-chain"],
+    ["admin","src/features/admin/screens/content/konsolissPreview/bottomNavigation.ts","admin","consumer-cms-preview","cms-representation","entry-import-chain"],
     ["admin","src/features/admin/screens/content/konsolissPreview/cms/catalog.ts","admin","consumer-cms-preview","cms-representation","entry-import-chain"],
     ["admin","src/features/admin/screens/content/konsolissPreview/cms/model.ts","admin","consumer-cms-preview","cms-representation","entry-import-chain"],
     ["admin","src/features/admin/screens/content/konsolissPreview/konsolissHomeScreen.tsx","admin","consumer-cms-preview","cms-representation","entry-import-chain"],
@@ -1070,6 +1072,7 @@
     ["admin","src/features/admin/screens/ecosystem/EcosystemScreen.tsx","admin","ecosystem","requires-surface-classification","entry-import-chain"],
     ["admin","src/features/admin/screens/ecosystem/ServiceHubScreen.tsx","admin","ecosystem","requires-surface-classification","entry-import-chain"],
     ["admin","src/features/admin/screens/ecosystem/useOpenModule.ts","admin","ecosystem","non-jsx","entry-import-chain"],
+    ["admin","src/features/admin/screens/finance/FinanceAvailabilityNotice.tsx","admin","finance","requires-surface-classification","entry-import-chain"],
     ["admin","src/features/admin/screens/finance/FinanceScreen.tsx","admin","finance","requires-surface-classification","entry-import-chain"],
     ["admin","src/features/admin/screens/finance/WalletPolicyEditor.tsx","admin","finance","requires-surface-classification","entry-import-chain"],
     ["admin","src/features/admin/screens/goodies/GoodiesAdminScreen.tsx","admin","goodies","known-dispatch-host","entry-import-chain"],

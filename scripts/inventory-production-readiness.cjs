@@ -21,6 +21,8 @@ const anchors = {
     ],
     'src/screens/Main/home/discovery/HomePreviewJourney.tsx': [['marketplace', 'switch', 'route.type'], ['marketplace', 'mount', 'PreviewCartSearchScreen', 'search/from-cart']],
     'src/screens/Main/mainHomeScreen.tsx': [['following', 'mount', 'PreviewFollowingFeed', 'home/following']],
+    'src/screens/Main/mainMessagesScreen.tsx': [['member-profile', 'mount', 'MomentVideoModal', 'member/moments/video']],
+    'src/screens/Wallet/WalletActivityScreen.tsx': [['wallet', 'mount', 'WalletActivityDetail', 'wallet/activity/detail']],
     'src/screens/Main/home/discovery/PreviewFollowingFeed.tsx': [['following-panels', 'branch', 'overlay?.kind']],
     'src/screens/Main/home/discovery/PreviewWishlistScreen.tsx': [['wishlist-panes', 'branch', 'pane']],
     'src/screens/Main/home/discovery/PreviewVoucherSheet.tsx': [['voucher-selector', 'mount', 'CartSheet', 'confirmable-selector']],
