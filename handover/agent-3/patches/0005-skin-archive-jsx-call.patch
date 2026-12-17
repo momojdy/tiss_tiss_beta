@@ -1,0 +1,9 @@
+diff --git a/src/screens/Main/profilePreview/SkinArchivePreview.tsx b/src/screens/Main/profilePreview/SkinArchivePreview.tsx
+index 9066aee..c1da0ad 100644
+--- a/src/screens/Main/profilePreview/SkinArchivePreview.tsx
++++ b/src/screens/Main/profilePreview/SkinArchivePreview.tsx
+@@ -103,3 +103,3 @@ export function SkinArchivePreview({c,dark,prefs,setPrefs,consented,setConsented
+  <View style={{marginTop:7,backgroundColor:c.surface}}>{sectionHeader('My skin archive','condition')}{summaryRow('condition')}{summaryRow('concerns')}</View>
+- <View style={{marginTop:7,backgroundColor:c.surface}}>{sectionHeader('My beauty notebook'),'allergens')}{(['allergens','makeup','lip','style','hair','treatments'] as GroupKey[]).map(summaryRow)}</View>
++ <View style={{marginTop:7,backgroundColor:c.surface}}>{sectionHeader('My beauty notebook','allergens')}{(['allergens','makeup','lip','style','hair','treatments'] as GroupKey[]).map(summaryRow)}</View>
+  </ScrollView>
