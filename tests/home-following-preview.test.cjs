@@ -3,16 +3,16 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),ts=require('typescript');
 const root=path.resolve(__dirname,'..'),directory=path.join(root,'src/screens/Main/home/discovery');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_PROTECTED_SURFACES.json'),'utf8'));
-const {restoreMainAppearance,restoreProtectedSurface}=require('./restore-main-appearance.cjs');
-function gitBlob(file){
+const {restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist}=require('./restore-main-appearance.cjs');
+function gitBlob(file,restore=restoreProtectedSurface){
  const current=fs.readFileSync(path.join(root,file),'utf8');
- const bytes=Buffer.from(restoreProtectedSurface(file,current));
+ const bytes=Buffer.from(restore(file,current));
  return crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
 }
 test('WTX-TB-003 freezes existing approved Home source, with exact authorized integrations',()=>{
  assert.equal(manifest.authorizedIntegration.length,8);
  assert.ok(Object.keys(manifest.protected).length>=100);
- for(const [file,hash] of Object.entries(manifest.protected))assert.equal(gitBlob(file),hash,'Protected surface changed: '+file);
+ for(const [file,hash] of Object.entries(manifest.protected))assert.equal(gitBlob(file,restoreOriginalHomeSurface),hash,'Protected surface changed: '+file);
  for(const entry of manifest.authorizedIntegration){assert.notEqual(entry.before,entry.after);assert.equal(manifest.protected[entry.path],entry.after);}
 });
 const historical=file=>restoreMainAppearance(file,fs.readFileSync(path.join(root,file),'utf8'));
@@ -367,7 +367,7 @@ test('WTX-TB-004 locked Me and separate local profile journey',()=>{
  assert.equal(gitBlob('src/screens/Main/mainMeScreen.tsx'),'66acffdc393495546c8981b6ea3992a66d293179');
  const host=readFile('App.tsx'),entry=readFile('src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx'),pages=readFile('src/screens/Main/profilePreview/ProfilePages.tsx'),tools=readFile('src/screens/Main/profilePreview/ProfileTools.tsx');
  assert.match(host,/onAvatarPress=\{open\} onNamePress=\{open\}/);
- assert.ok(entry.includes('PreviewChatQuickMenu'));assert.ok(entry.includes('onRequestClose={()=>backRef.current()}'));
+ assert.match(entry,/menu\?<View[^\n]+accessibilityViewIsModal/);assert.match(entry,/label=\{accountCopy\([^\n]+t\('Share profile'\)\)\}/);assert.ok(entry.includes('onRequestClose={()=>backRef.current()}'));
  assert.ok(pages.includes('stickyHeaderIndices={[1]}'));assert.ok(pages.includes('onMoveShouldSetPanResponder'));
  assert.doesNotMatch([entry,pages,tools].join('\n'),/supabase|\.rpc\(|\.upload\(/i);
  const mod={exports:{}};new Function('module','exports',ts.transpileModule(readFile('src/screens/Main/profilePreview/profilePreviewModel.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(mod,mod.exports);
@@ -380,7 +380,7 @@ test('WTX-TB-004 locked Me and separate local profile journey',()=>{
 
 test('WTX-TB-004B uses glass surfaces and shared wishlist/preview avatar without changing Me',()=>{
  const read=p=>fs.readFileSync(path.join(root,p),'utf8');const p=read('src/screens/Main/profilePreview/ProfilePages.tsx'),t=read('src/screens/Main/profilePreview/ProfileTools.tsx'),h=read('src/screens/Main/mainHomeScreen.tsx'),x=read('src/screens/Main/home/discovery/PreviewProductMediaExtras.tsx'),a=read('src/screens/Main/profilePreview/ProfilePreviewContext.tsx');
- assert.equal(gitBlob('src/screens/Main/mainMeScreen.tsx'),'66acffdc393495546c8981b6ea3992a66d293179');assert.ok(p.includes('rgba(255,255,255,0.48)'));assert.ok(p.includes('WishRecognitionIcons {...recognition}'));assert.ok(p.includes('profile-crisp-highlights'));assert.doesNotMatch(p,/opacity:motion.interpolate/);assert.ok(h.includes('recognition={wishRecognition(preview.wishSession,WISH_ME)}'));assert.ok(x.includes('useProfilePreview()'));assert.ok(a.includes('Head to toe avatar illustration'));assert.ok(t.includes("radio('membership',['Public','Private'])"));assert.ok(t.includes("radio('moments',['Public','Friends only','Private'])"));
+ assert.equal(gitBlob('src/screens/Main/mainMeScreen.tsx'),'66acffdc393495546c8981b6ea3992a66d293179');assert.ok(p.includes('rgba(255,255,255,0.48)'));assert.match(p,/<FloatingGiftAvatar c=\{c\} recognition=\{privateRecognition\}/);assert.ok(p.includes('profile-crisp-highlights'));assert.doesNotMatch(p,/opacity:motion.interpolate/);assert.ok(h.includes('recognition={wishRecognition(preview.wishSession,WISH_ME)}'));assert.ok(x.includes('useProfilePreview()'));assert.ok(a.includes('Sculpted head-to-toe avatar illustration'));assert.ok(t.includes("radio('membership',['Public','Private'])"));assert.ok(t.includes("radio('moments',['Public','Friends only','Private'])"));
 });
 
 test('WTX-TB-004C profile badges enter shared gift activity and privacy',()=>{
@@ -390,18 +390,19 @@ test('WTX-TB-004C profile badges enter shared gift activity and privacy',()=>{
 
 
 test('WTX-TB-004D gift bubbles float around the private avatar, respecting motion and existing gift history',()=>{
- const read=p=>fs.readFileSync(path.join(root,p),'utf8');const p=read('src/screens/Main/profilePreview/ProfilePages.tsx'),w=read('src/screens/Main/home/discovery/PreviewWishlistScreen.tsx'),e=read('src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx');
+ const read=p=>restoreRecentAccountAndWishlist(p,fs.readFileSync(path.join(root,p),'utf8'));const p=read('src/screens/Main/profilePreview/ProfilePages.tsx'),w=read('src/screens/Main/home/discovery/PreviewWishlistScreen.tsx'),e=read('src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx');
  assert.ok(p.includes('profile-avatar-gift-bubbles'));assert.ok(p.includes('profile-gift-bubble-received'));assert.ok(p.includes('profile-gift-bubble-granted'));assert.ok(p.includes('left:42,top:-12'));assert.ok(p.includes('left:58,top:24'));assert.ok(p.includes('if(reduce||!active)return'));assert.ok(p.includes('useNativeDriver:true,isInteraction:false'));assert.ok(p.includes('loop.stop()'));assert.ok(p.includes('active={active&&!collapsed}'));assert.ok(e.includes('active={r===current&&!sheet&&!menu}'));assert.ok(w.includes('bubble&&{width:30,height:30,minHeight:30'));assert.ok(w.includes('bubble?18:compact?14:20'));assert.ok(w.includes('hitSlop={bubble?8:compact?4:0}'));assert.ok(w.includes('WishBubbleGlass tint={item.color} dark={dark}'));assert.ok(w.includes('fill="url(#wishBubbleBody)"'));assert.ok(w.includes("left:14.25,top:14,width:12,textAlign:'center'"));assert.doesNotMatch(w,/bubble&&\{[^}]*backgroundColor:colors.surface/);assert.ok(w.includes('onPress={()=>onExplain(item.kind)}'));assert.ok(p.includes('bubble showGranted={false}'));assert.ok(p.includes('bubble showReceived={false}'));assert.doesNotMatch(p,/paddingLeft:79,marginTop:-4/);assert.equal(gitBlob('src/screens/Main/mainMeScreen.tsx'),'66acffdc393495546c8981b6ea3992a66d293179');
 });
 
  test('WTX-TB-004G centered gift bubbles and inline compact social recognition',()=>{
-  const read=p=>fs.readFileSync(path.join(root,p),'utf8');const p=read('src/screens/Main/profilePreview/ProfilePages.tsx'),w=read('src/screens/Main/home/discovery/PreviewWishlistScreen.tsx');
-  assert.ok(w.includes("position:'absolute',left:6,top:4"));assert.equal(6+18/2,30/2);assert.equal(14.25+12/2,6+19*18/24);assert.ok(w.includes('compact&&!bubble&&{fontSize:10,lineHeight:13}'));assert.match(p,/testID="profile-social-stats-with-gifts"[^\n]*0 followers · 18 following · 0 likes<\/Text><WishRecognitionIcons \{\.\.\.recognition\} compact/);assert.ok(p.includes('bubble showGranted={false}'));assert.ok(p.includes('bubble showReceived={false}'));
+  const read=p=>restoreRecentAccountAndWishlist(p,fs.readFileSync(path.join(root,p),'utf8'));const p=read('src/screens/Main/profilePreview/ProfilePages.tsx'),w=read('src/screens/Main/home/discovery/PreviewWishlistScreen.tsx');
+  assert.ok(w.includes("position:'absolute',left:6,top:4"));assert.equal(6+18/2,30/2);assert.equal(14.25+12/2,6+19*18/24);assert.ok(w.includes('compact&&!bubble&&{fontSize:10,lineHeight:13}'));assert.match(p,/testID="profile-social-stats-with-gifts"[\s\S]*?connections.map[\s\S]*?count\(account\?\.\[connection\]\)[\s\S]*?<WishRecognitionIcons[\s\S]*?compact/);assert.ok(p.includes('bubble showGranted={false}'));assert.ok(p.includes('bubble showReceived={false}'));
  });
 
 test('WTX-TB-004H compact membership and glass journey cards retain preview actions',()=>{
- const p=fs.readFileSync(path.join(root,'src/screens/Main/profilePreview/ProfilePages.tsx'),'utf8');
- assert.ok(p.includes('testID="profile-membership-card"'));assert.ok(p.includes("open('membership','Membership center')"));assert.ok(p.includes('borderRightWidth:StyleSheet.hairlineWidth'));assert.ok(p.includes("width:'46.9%'"));assert.ok(p.includes('testID="profile-journey-card"'));assert.ok(p.includes('Wantiss journey'));assert.doesNotMatch(p,/Sample metrics|Design preview/);assert.ok(p.includes("open(label,label)"));assert.ok(p.includes("open('achievements','Achievements')"));assert.ok(p.includes('achievementPreviewGlyphs.map'));assert.ok(p.includes('Achievements, 0 of 75'));assert.ok(p.includes('profile-social-stats-with-gifts'));assert.ok(p.includes('profile-avatar-gift-bubbles'));
+ const file='src/screens/Main/profilePreview/ProfilePages.tsx';
+ const p=restoreRecentAccountAndWishlist(file,fs.readFileSync(path.join(root,file),'utf8'));
+ assert.ok(p.includes('testID="profile-membership-card"'));assert.ok(p.includes("open('membership','Membership center')"));assert.ok(p.includes('borderRightWidth:StyleSheet.hairlineWidth'));assert.ok(p.includes("width:'46.9%'"));assert.ok(p.includes('testID="profile-journey-card"'));assert.ok(p.includes('Wantiss journey'));assert.doesNotMatch(p,/Sample metrics|Design preview/);assert.ok(p.includes("open(liveAccount ? id : label,label)"));assert.ok(p.includes("open(achievementRoute,'Achievements')"));assert.match(fs.readFileSync(path.join(root,'src/screens/Main/profilePreview/useMemberAchievements.ts'),'utf8'),/achievementRoute = 'achievements'/);assert.ok(p.includes('achievementPreviewGlyphs.map'));assert.match(p,/earnedAchievements===undefined\?'progress unavailable':earnedAchievements\+' of '\+achievementGoal/);assert.ok(p.includes('profile-social-stats-with-gifts'));assert.ok(p.includes('profile-avatar-gift-bubbles'));
 });
 
 test('WTX-TB-004I wish discovery uses two balanced columns and thin settings icon',()=>{

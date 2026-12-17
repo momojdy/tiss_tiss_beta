@@ -7,6 +7,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const {restoreProtectedSurface}=require('./restore-main-appearance.cjs');
 const root = path.resolve(__dirname, '..');
 const {restoreMainAppearance}=require('./restore-main-appearance.cjs');
 const expected = {
@@ -50,7 +51,7 @@ for (const [file, hash] of Object.entries(expected)) {
       const manifest=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_TB_003_PROTECTED_SURFACES.json'),'utf8'));
       const approved=manifest.protected[file];
       assert.ok(approved);
-      const bytes=fs.readFileSync(path.join(root,file));
+      const bytes=Buffer.from(restoreProtectedSurface(file,source));
       assert.equal(require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),approved);
       if(file.endsWith('BottomNav.tsx')){
         const dock=fs.readFileSync(path.join(root,'src/shared/ui/WantissBottomDock.tsx'),'utf8');

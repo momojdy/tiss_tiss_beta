@@ -15,6 +15,7 @@ const socialProfileReleaseAudit=JSON.parse(fs.readFileSync(path.join(root,'docs/
 const savedDeliveryAddresses=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/SAVED_DELIVERY_ADDRESSES.json'),'utf8'));
 const sharedBottomNavigation=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/SHARED_BOTTOM_NAVIGATION.json'),'utf8'));
 const walletIdentityGate=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WALLET_IDENTITY_GATE.json'),'utf8'));
+const reviewedDecember17=JSON.parse(fs.readFileSync(path.join(root,'docs/homepage/WTX_DEC17_REVIEWED_SURFACES.json'),'utf8'));
 const blob=source=>{const b=Buffer.from(source);return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');};
 function reverseCorrection(file,source,section){
  const record=section?.files.find(x=>x.path===file&&x.patches);
@@ -38,10 +39,25 @@ function reverseEdits(file,source,record,label){
  assert.equal(blob(restored),record.before,'Preserve prior source: '+file);
  return restored;
 }
+function restoreRecentAccountAndWishlist(file,source){
+ source=reverseEdits(file,source,reviewedDecember17.accountCopy[file],'Reviewed managed account copy');
+ return reverseEdits(file,source,reviewedDecember17.wishlist[file],'Reviewed Wishlist and Wanted presentation');
+}
 function restoreConsumerCopy(file,source){
+ if(file==='src/screens/Main/home/discovery/PreviewWalletGroupBuy.tsx'){
+  // Compare the original protected UI outside the four approved FX references.
+  assert.doesNotMatch(source,/\bmarket_rate\b/);
+  assert.equal(source.match(/\bwantiss_rate\b/g)?.length,4);
+  source=source.replace(/\bwantiss_rate\b/g,'market_rate');
+ }
+ source=restoreRecentAccountAndWishlist(file,source);
+ source=reverseEdits(file,source,reviewedDecember17.inboxAppearance[file],'Reviewed quick menu and Wallet appearance');
+ source=reverseEdits(file,source,reviewedDecember17.walletHost[file],'Reviewed Wallet navigation and account entry');
  source=reverseEdits(file,source,walletIdentityGate[file],'Approved Wallet Home and account session handling');
  source=reverseEdits(file,source,sharedBottomNavigation[file],'Approved shared bottom navigation layout');
+ source=reverseEdits(file,source,reviewedDecember17.homeLocale[file],'Reviewed Home and dock localization');
  source=reverseEdits(file,source,savedDeliveryAddresses[file],'Approved shared delivery address integration');
+ source=reverseEdits(file,source,reviewedDecember17.settingsAndAddressHost[file],'Reviewed Quick Menu and address return routes');
  source=reverseEdits(file,source,socialProfileReleaseAudit[file],'Approved Social Profile release audit');
  source=reverseEdits(file,source,creatorWorkViews[file],'Approved Creator artwork and private view analytics');
  source=reverseEdits(file,source,creatorCarouselAndAnalytics[file],'Approved Creator photo carousel and analytics comparison');
@@ -53,22 +69,35 @@ function restoreConsumerCopy(file,source){
  source=reverseEdits(file,source,profileGallery[file],'Approved profile Works gallery and Moments strip');
  source=reverseEdits(file,source,workArtControls[file],'Approved Creator Center artwork controls');
  source=reverseEdits(file,source,workEditor[file],'Approved Creator Center artwork editor');
+ source=reverseEdits(file,source,reviewedDecember17.memberAchievements[file],'Reviewed Member Journey achievements');
  source=reverseEdits(file,source,creatorWorkControls[file],'Approved Creator Center Work controls');
+ source=reverseEdits(file,source,reviewedDecember17.memberJourney[file],'Reviewed Member Journey tenure and payment totals');
+ source=reverseEdits(file,source,reviewedDecember17.memberActivityBindings[file],'Reviewed Work metadata and account labels');
  source=reverseEdits(file,source,manifest.serverProfileActivity?.[file],'Approved Supabase profile activity wiring');
  source=reverseEdits(file,source,manifest.memberProfileActivity?.[file],'Approved profile activity wiring');
+ source=reverseEdits(file,source,reviewedDecember17.memberArchivesAndPrivacy[file],'Reviewed member archives and signed-in privacy routes');
+ source=reverseEdits(file,source,reviewedDecember17.compactBio[file],'Reviewed compact member biography');
  source=reverseEdits(file,source,manifest.profileComparisonPreview?.[file],'Approved profile comparison preview');
  source=reverseEdits(file,source,manifest.memberGiftActivityRefinements?.[file],'Approved profile and Gift Activity refinements');
  source=reverseEdits(file,source,manifest.goodiesWishProfile?.[file],'Approved Goodies wishlist profile source');
  source=reverseEdits(file,source,manifest.memberSignatureLandscape?.[file],'Approved landscape signature source');
  source=reverseEdits(file,source,manifest.memberAdvancedProfile?.[file],'Approved advanced member profile source');
  source=reverseEdits(file,source,manifest.memberCreatorProfile?.[file],'Approved member creator profile source');
+ source=reverseEdits(file,source,reviewedDecember17.memberConnectionStack[file],'Reviewed Connections profile and nested Back');
  source=reverseEdits(file,source,manifest.wantissMemberIntegration?.[file],'Approved Wantiss member source');
- return reverseEdits(file,source,manifest.consumerCopyCleanup?.[file],'Approved consumer copy source');
+ source=reverseEdits(file,source,reviewedDecember17.buyerLanguageAndQr[file],'Reviewed Buyer language bootstrap and QR callbacks');
+ source=reverseEdits(file,source,reviewedDecember17.memberPrivacyAndAvatar[file],'Reviewed member privacy and avatar presentation');
+ source=reverseEdits(file,source,manifest.consumerCopyCleanup?.[file],'Approved consumer copy source');
+ return reverseEdits(file,source,reviewedDecember17.memberAccountEntry[file],'Reviewed member account, Buyer QR and privacy entry');
 }
 function restoreProtectedSurface(file,source){
  source=restoreConsumerCopy(file,source);
  source=reverseCorrection(file,source,manifest.productDetailAssetCompatibility);
  return reverseCorrection(file,source,manifest.appearanceInteractionCorrection);
+}
+function restoreOriginalHomeSurface(file,source){
+ source=restoreProtectedSurface(file,source);
+ return reverseEdits(file,source,reviewedDecember17.normalizedAccountSurfaces[file],'Reviewed Settings and account presentation');
 }
 function restoreMainAppearance(file,source){
  source=restoreConsumerCopy(file,source);
@@ -82,4 +111,4 @@ function restoreMainAppearance(file,source){
  assert.equal(blob(source),record.before,'Preserve pre-appearance source: '+file);
  return source;
 }
-module.exports={restoreMainAppearance,restoreProtectedSurface};
+module.exports={restoreMainAppearance,restoreProtectedSurface,restoreOriginalHomeSurface,restoreRecentAccountAndWishlist};

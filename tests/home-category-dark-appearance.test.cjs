@@ -112,8 +112,9 @@ test('personal information and both privacy routes resolve controls from Main da
  assert.match(personal,/style=\{\[styles\.countrySheet,/);
  const privacy=read('src/screens/Main/mainProfilePrivacyScreen.tsx');
  assert.match(privacy,/useCommerceTheme\(lightStyles,/);
- assert.match(privacy,/trackColor=\{\{false:dark\?colors\.line/);
- assert.match(privacy,/<StatusBar style=\{dark\?'light':'dark'\}/);
+ assert.match(privacy,/trackColor=\{\{\s*false:\s*colors\.line,\s*true:\s*colors\.pink/);
+ assert.match(read('src/shared/appearance/commerceStyles.ts'),/line:MAIN_DARK\.line,[^\n]+pink:MAIN_DARK\.pink/);
+ assert.match(privacy,/<StatusBar style=\{dark\s*\?\s*'light'\s*:\s*'dark'\}/);
  const settings=read('src/screens/Main/mainSettingsDetailScreen.tsx');
  assert.match(settings,/privacy\.analytics[\s\S]*?trackColor=\{dark\?\{false:MAIN_DARK\.line,true:MAIN_DARK\.pink\}/);
 });

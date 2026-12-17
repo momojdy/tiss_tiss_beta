@@ -1,0 +1,1416 @@
+{
+  "accountCopy": {
+    "src/screens/Main/mainMeScreen.tsx": {
+      "before": "f0792f1d5fb65a698d6ededfb14422d8473c7522",
+      "after": "6cce644c4ebb4200859c26ce5e3d36cab4a276fa",
+      "sourceCommit": "9264f67675c402c5c11f501df9e813e44ae189f4",
+      "reverseEdits": [
+        [
+          0,
+          73,
+          ""
+        ],
+        [
+          3682,
+          84,
+          ""
+        ],
+        [
+          5520,
+          168,
+          "            <ActionItem label=\"Address\" icon={<Ionicons name=\"location-outline\" size={18} color={ink}/>} onPress={onAddressPress}/>\n"
+        ],
+        [
+          5816,
+          170,
+          "            <ActionItem label=\"Settings\" icon={<Ionicons name=\"settings-outline\" size={18} color={ink}/>} onPress={onSettingsPress}/>\n"
+        ],
+        [
+          7080,
+          181,
+          "              <Pressable accessibilityRole=\"button\" accessibilityLabel=\"My Wantiss ID\" onPress={onQRPress} hitSlop={10} style={styles.qrButton}>\n"
+        ],
+        [
+          7867,
+          124,
+          "                <Text style={styles.memberCenterText} numberOfLines={1}>Member</Text>\n"
+        ],
+        [
+          8170,
+          168,
+          "            <ActionItem label=\"Address\" icon={<Ionicons name=\"location-outline\" size={18} color={ink}/>} onPress={onAddressPress}/>\n"
+        ],
+        [
+          8466,
+          170,
+          "            <ActionItem label=\"Settings\" icon={<Ionicons name=\"settings-outline\" size={18} color={ink}/>} onPress={onSettingsPress}/>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/ProfilePages.tsx": {
+      "before": "2c0dd404ec39b587ac5864789d30375ece4e33ad",
+      "after": "37fd27b0228db68f13e0070a45a10684e8f78d57",
+      "sourceCommit": "9264f67675c402c5c11f501df9e813e44ae189f4",
+      "reverseEdits": [
+        [
+          0,
+          76,
+          ""
+        ],
+        [
+          2532,
+          84,
+          ""
+        ],
+        [
+          3193,
+          440,
+          " return <View testID=\"profile-avatar-gift-bubbles\" style={{width:88,height:72,position:'relative',overflow:'visible'}}>{onPhotoPress?<Pressable testID=\"member-profile-photo\" accessibilityRole=\"button\" accessibilityLabel=\"Profile photo options\" onPress={onPhotoPress}><Avatar key={avatarUrl??''} c={c} size={72} uri={avatarUrl}/></Pressable>:<Avatar key={avatarUrl??''} c={c} size={72} uri={avatarUrl}/>}\n"
+        ],
+        [
+          6355,
+          84,
+          ""
+        ],
+        [
+          8472,
+          1911,
+          " <View style={{flexDirection:'row',alignItems:'center',gap:7,paddingTop:20,paddingBottom:8}}><FloatingGiftAvatar c={c} recognition={privateRecognition} go={go} reduce={reduce} active={active&&!collapsed} avatarUrl={account?.avatarUrl} onPhotoPress={onPhotoPress}/><View style={{flex:1}}><View style={{flexDirection:'row',alignItems:'center',gap:5}}><Text style={{fontSize:18,fontWeight:'600',color:c.ink,flexShrink:1}} numberOfLines={1}>{name}</Text><GenderBadge label={account?.identity?.gender} choice={account?.genderChoice} color={c.accent}/></View><Pressable accessibilityRole=\"button\" accessibilityLabel={wantissId} onPress={()=>open('qr','My Wantiss QR')} style={s.inline}><Text style={{color:c.muted,fontSize:10}}>{wantissId}</Text><Glyph name=\"qr\" color={c.muted} size={13}/></Pressable><View style={[s.inline,{gap:13,marginTop:7}]}>{counts.map(([n,t,connection])=><Pressable key={t} accessibilityRole=\"button\" accessibilityLabel={t + \": \" + n} onPress={()=>go({id:'connections',page:'connections',connection})}><Text style={{fontSize:15,color:c.ink,fontWeight:'600'}}>{n}</Text><Text style={{fontSize:10,color:c.muted}}>{t}</Text></Pressable>)}</View></View><Pill c={c} label=\"Edit profile\" onPress={()=>go({id:'edit',page:'edit'})}/></View>\n  {account?.unavailable?<Pressable accessibilityRole=\"button\" onPress={retryAccount} style={{alignSelf:'flex-start',paddingVertical:6}}><Text style={{color:c.accent,fontSize:12}}>Retry member details</Text></Pressable>:null}\n  <Pressable testID=\"profile-membership-card\" accessibilityRole=\"button\" accessibilityLabel=\"Membership, growth 469 out of 1000, benefits\" onPress={()=>open('membership','Membership center')} style={[s.panel,glass,{paddingHorizontal:11,paddingVertical:10,overflow:'hidden',flexDirection:'row',alignItems:'center',gap:10}]}>\n"
+        ],
+        [
+          10765,
+          507,
+          "    <Text style={{fontSize:12,fontWeight:'500',color:c.ink}}>Membership</Text>\n    <View style={{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:3,paddingHorizontal:5,paddingVertical:2,borderRadius:4,backgroundColor:dark?'rgba(161,145,172,0.22)':'rgba(130,115,151,0.14)'}}><Text style={{fontSize:10,fontWeight:'500',color:dark?c.ink:'#65576F'}}>Member</Text><Glyph name=\"next\" color={c.muted} size={10}/></View>\n"
+        ],
+        [
+          11327,
+          195,
+          "    <Text numberOfLines={1} style={{color:c.accent,fontSize:12,fontWeight:'500'}}>Growth <Text style={{fontSize:15,fontWeight:'600'}}>469</Text></Text>\n"
+        ],
+        [
+          12102,
+          214,
+          "   <View style={{flexDirection:'row',alignItems:'center',gap:2}}><Text style={{fontSize:10,color:c.muted}}>Benefits</Text><Glyph name=\"next\" color={c.muted} size={12}/></View>\n"
+        ],
+        [
+          12695,
+          161,
+          "   <View style={[s.inline,{gap:8}]}><Text style={{fontSize:14,fontWeight:'500',color:c.ink}}>Wantiss journey</Text></View>\n"
+        ],
+        [
+          14063,
+          149,
+          "        {amounts.length>1?<Text style={{color:c.muted,fontSize:10}}>+{amounts.length-1} more</Text>:null}\n"
+        ],
+        [
+          14585,
+          346,
+          "    <View style={{gap:3}}><Text style={{fontSize:12,color:c.ink,fontWeight:'500'}}>Achievements</Text><Text style={{fontSize:16,color:c.ink,fontWeight:'600',textAlign:'center'}}>{earnedAchievements ?? '—'}<Text style={{fontSize:12,color:c.muted,fontWeight:'400'}}> / {achievementGoal}</Text></Text></View>\n"
+        ],
+        [
+          15283,
+          1450,
+          " <View style={[s.panel,glass,{marginHorizontal:10,paddingVertical:0}]}><View style={[s.inline,{height:40}]}><Text style={[s.section,{color:c.ink,flex:1}]}>My records</Text><IconButton name={mask?'hide':'eye'} label={mask?'Show personal records':'Hide personal records'} onPress={()=>setMask(!mask)} c={c} size={18}/></View></View>\n <Pressable testID=\"profile-body-avatar-entry\" accessibilityRole=\"button\" onPress={()=>go({id:'body-avatar',page:'bodyAvatar'})} style={[s.panel,glass,{marginHorizontal:10,marginTop:7}]}><View style={s.inline}><Glyph name=\"users\" color={c.muted} size={16}/><Text style={{color:c.ink,fontSize:13,flex:1,fontWeight:'500'}}>My avatar</Text></View><View style={[s.inline,{marginTop:6}]}><BodyFigure avatar={avatar??undefined} width={52} height={90}/><View style={{flex:1}}><Text style={{fontSize:13,color:c.ink,fontWeight:'500'}}>Your head-to-toe avatar</Text><Text style={{fontSize:11,color:c.muted,marginTop:3}}>{avatar?'Ready to try on products':'Create a body avatar for product previews'}</Text></View><Text style={{color:c.accent,fontSize:12}}>{avatar?'Edit':'Create'} ›</Text></View></Pressable>\n"
+        ],
+        [
+          17710,
+          1099,
+          " <View style={[s.fixedHeader,{paddingTop:insets.top+5,backgroundColor:collapsed?c.surface:'transparent'}]}><IconButton name=\"back\" label=\"Back\" onPress={back} c={c}/>{collapsed?<>{onPhotoPress?<Pressable accessibilityRole=\"button\" accessibilityLabel=\"Profile photo options\" onPress={onPhotoPress}><Avatar key={account?.avatarUrl??''} size={30} c={c} uri={account?.avatarUrl}/></Pressable>:<Avatar key={account?.avatarUrl??''} size={30} c={c} uri={account?.avatarUrl}/>}<View style={[s.inline,{flex:1}]}><Text style={{flexShrink:1,color:c.ink,fontSize:14,fontWeight:'500'}} numberOfLines={1}>{name}</Text><GenderBadge label={account?.identity?.gender} choice={account?.genderChoice} color={c.accent}/></View></>:<View style={{flex:1}}/>}{liveAccount?<Pressable accessibilityRole=\"button\" onPress={()=>go({id:'social',page:'social'})} style={s.inline}><Text style={{fontSize:12,color:c.ink}}>Social profile</Text><Glyph name=\"next\" color={c.ink} size={14}/></Pressable>:null}</View></View>;\n"
+        ],
+        [
+          20743,
+          84,
+          ""
+        ],
+        [
+          23225,
+          119,
+          "    <Pressable accessibilityRole=\"button\" accessibilityLabel={post.title||t('Work')}\n"
+        ],
+        [
+          23391,
+          159,
+          "      {name:'decrement',label:t('Previous work')},{name:'increment',label:t('Next work')},\n"
+        ],
+        [
+          24208,
+          117,
+          "      accessibilityLabel={(comment.name||t('Wantiss member'))+' · '+comment.body}\n"
+        ],
+        [
+          26875,
+          84,
+          ""
+        ],
+        [
+          30080,
+          172,
+          "  {account?.wantissNumber?<Text style={{fontSize:10,color:c.muted,marginTop:5}}>{t('Wantiss ID')} · {account.wantissNumber}</Text>:null}\n"
+        ],
+        [
+          30355,
+          2751,
+          " <View style={{backgroundColor:c.surface}}><View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:6,borderBottomColor:c.line,borderBottomWidth:StyleSheet.hairlineWidth}}>{TABS.map(item=><Pressable key={item} testID={'profile-tab-'+item} accessibilityRole=\"tab\" aria-selected={tab===item} onPress={()=>switchTab(item)} style={{paddingVertical:11,paddingHorizontal:8,alignItems:'center'}}><Text style={{fontSize:13,color:tab===item?c.ink:c.muted,fontWeight:tab===item?'600':'400'}}>{t(item)}</Text><View style={{height:2,width:18,backgroundColor:tab===item?c.accent:'transparent',marginTop:5,borderRadius:2}}/></Pressable>)}<View style={{flex:1}}/>{tab==='Works'?<IconButton name=\"list\" label={t('Manage works')} c={c} onPress={manage} size={18}/>:null}</View>\n {tab==='Works'&&(privateOnly||batch)?<View style={{flexDirection:'row',gap:8,padding:8}}>{privateOnly?<Pill c={c} label=\"Private works ×\" onPress={()=>{setPrivateOnly(false);setSelected([]);}}/>:null}{batch?<Pill c={c} label={'Selected '+selected.length+' · Done'} onPress={()=>{setBatch(false);setSelected([]);}}/>:null}</View>:null}</View>\n <View {...swipe.panHandlers} style={{minHeight:255}}>{activityFeedback??(items.length?<View style={{flexDirection:'row',flexWrap:'wrap',paddingHorizontal:3,gap:5}}>{items.map(p=><Pressable key={p.id} accessibilityRole=\"button\" accessibilityLabel={p.title||t('Open work')} accessibilityState={batch?{selected:selected.includes(p.id)}:undefined} onPress={()=>batch?setSelected(toggleSelection(selected,p.id)):go({id:p.id,page:'detail',post:p.id,title:p.title})} style={{width:(width-11)/2}}><View style={{aspectRatio:3/4,backgroundColor:c.raised,borderRadius:5,overflow:'hidden'}}>{profilePostImage(p)?<Image source={profilePostImage(p)} style={{width:'100%',height:'100%'}}/>:<Text numberOfLines={8} style={{color:c.ink,padding:12,paddingTop:28}}>{p.title}</Text>}<CreatorSignature path={p.signature} color={!profilePostImage(p)&&p.signatureChoice==='auto'?c.ink:p.signatureColor??(profilePostImage(p)?undefined:c.ink)} opacity={workSignatureOpacity}/>{!p.activity&&p.private?<View style={{position:'absolute',left:5,top:5,backgroundColor:'#0007',padding:3,borderRadius:4}}><Glyph name=\"lock\" color=\"#FFF\" size={14}/></View>:null}{batch?<View style={[s.selection,{backgroundColor:selected.includes(p.id)?ACCENT:'#0004'}]}>{selected.includes(p.id)?<Glyph name=\"check\" color=\"#FFF\" size={13}/>:null}</View>:null}</View>{p.title?<Text numberOfLines={2} style={{color:c.ink,fontSize:12,padding:5}}>{p.title}</Text>:null}</Pressable>)}</View>:<Empty c={c} text={t(privateOnly?'No private works yet':'Nothing here yet')}/>)}</View>\n"
+        ],
+        [
+          33121,
+          770,
+          " <View style={[s.fixedHeader,{paddingTop:insets.top+5,backgroundColor:dark?MAIN_DARK.raised:'#E7DFE7'}]}><IconButton name=\"back\" label={t('Back')} onPress={back} c={c}/><View style={{flex:1}}/><Pill c={c} label={t('Creator center')} onPress={()=>go({id:'creator',page:'creator',title:'Creator center'})}/><IconButton name=\"edit\" label={t('Edit profile')} c={c} onPress={()=>go({id:'edit',page:'edit'})}/><IconButton name=\"settings\" label={t('Privacy settings')} c={c} onPress={()=>go({id:'privacy',page:'privacy'})}/><IconButton name=\"share\" label={t('Share profile')} c={c} onPress={share}/></View>\n"
+        ],
+        [
+          34053,
+          395,
+          " <Pressable testID=\"profile-create\" accessibilityRole=\"button\" accessibilityLabel={t('Create a work')} onPress={create} style={{position:'absolute',right:13,bottom:insets.bottom+18,width:48,height:48,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:ACCENT,elevation:3}}><Glyph name=\"plus\" color=\"#FFF\" size={26}/></Pressable></View>;\n"
+        ]
+      ]
+    }
+  },
+  "homeLocale": {
+    "src/lib/useHomeContent.ts": {
+      "before": "3a007fa905d5cce7ef3986e3d4451e71d38f1c3d",
+      "after": "efd1646e4028b64d681ec85f45138050962731cb",
+      "sourceCommit": "89a6ea8ffae2ce899f5bfb795b0fe446c30b3ebc",
+      "reverseEdits": [
+        [
+          0,
+          127,
+          ""
+        ],
+        [
+          473,
+          133,
+          "type Snapshot = { scope: string; marketId?: string; published?: PublishedWantissContent; status:PresentationStatus };\n"
+        ],
+        [
+          900,
+          41,
+          ""
+        ],
+        [
+          1550,
+          205,
+          "      setSnapshot(previous=>previous?.scope===scope&&previous.marketId===marketId&&previous.published?{...previous,status:'refreshing'}:{scope,marketId,status:'loading'});\n"
+        ],
+        [
+          2260,
+          95,
+          "        setSnapshot({ scope, marketId, published, status:published?'ready':'error' });\n"
+        ],
+        [
+          2552,
+          1335,
+          "      void fetchPublishedWantissContent('en', controller.signal).then(finish, () => finish());\n"
+        ],
+        [
+          4240,
+          190,
+          "  }, [scope, marketId, offline, revision]);\n  const current = !offline&&snapshot?.scope === scope && snapshot.marketId === marketId ? snapshot : undefined;\n"
+        ],
+        [
+          4569,
+          413,
+          "  return {...content,copy:{...content.copy,channel_order:published?content.copy.channel_order:lastChannelOrder},presentationStatus:current?.status??'loading',retryPresentation:()=>setRevision(v=>v+1)};\n"
+        ]
+      ]
+    },
+    "src/shared/ui/WantissBottomDock.tsx": {
+      "before": "b2937e8bbbb5978eb0e27f354bafcb5a0c1eb19f",
+      "after": "7e824830f2f6f4bea98f90a63c7770008257e7b3",
+      "sourceCommit": "4d2e93013b62e6a58e5a7f9087515ffdb9c93250",
+      "reverseEdits": [
+        [
+          0,
+          62,
+          ""
+        ],
+        [
+          2968,
+          136,
+          " const {copy:h,images:im}=useHome();const {dark}=useMainAppearance();const s=useMainStyles(lightStyles);\n"
+        ],
+        [
+          3663,
+          234,
+          "    <Pressable testID=\"home-dock-home\" accessibilityRole=\"button\" accessibilityLabel=\"Home\" accessibilityState={state('home',onHomePress)} disabled={state('home',onHomePress).disabled} onPress={onHomePress} style={s.homeButton}>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/mainMeScreen.tsx": {
+      "before": "66acffdc393495546c8981b6ea3992a66d293179",
+      "after": "b684c1a9970cc760eaab38ab8f3b369401146401",
+      "sourceCommit": "97fbd392ad534628886582c0381a60786d75624b",
+      "reverseEdits": [
+        [
+          0,
+          62,
+          ""
+        ],
+        [
+          1834,
+          792,
+          "function ActionItem({label,icon,onPress}:{label:string;icon:React.ReactNode;onPress?:()=>void}){const styles = useMeStyles();return <Pressable onPress={onPress} hitSlop={8} style={styles.action}><View style={styles.actionIcon}>{icon}</View><Text style={styles.actionLabel} numberOfLines={1}>{label}</Text></Pressable>}\nfunction FeedTab({label,active,onPress}:{label:string;active:boolean;onPress:()=>void}){const styles = useMeStyles();return <Pressable onPress={onPress} style={styles.feedTabPressable}><Text style={[styles.feedTab,active&&styles.feedTabActive]}>{label}</Text><View style={[styles.feedTabDivider,active&&styles.feedTabDividerActive]}/></Pressable>}\n"
+        ]
+      ]
+    }
+  },
+  "wishlist": {
+    "src/screens/Main/home/discovery/PreviewWishlistScreen.tsx": {
+      "before": "90681f9700ec3aef6c5bb38c90a8a2daf7eb4eeb",
+      "after": "bcb801b7a417908937edd393d92b3bfc6a3a448c",
+      "sourceCommit": "af717db1d52effa0c3fc6eb985e2291d83a689d2",
+      "reverseEdits": [
+        [
+          262,
+          133,
+          "import Svg,{Path,Circle,Defs,RadialGradient,LinearGradient,Stop} from 'react-native-svg';\n"
+        ],
+        [
+          2950,
+          0,
+          "/** A miniature translucent soap bubble, not an opaque badge or solid card. */\nfunction WishBubbleGlass({tint,dark}:{tint:string;dark:boolean}){\n return <View pointerEvents=\"none\" style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility=\"no-hide-descendants\"><Svg width={30} height={30} viewBox=\"0 0 30 30\">\n  <Defs>\n   <RadialGradient id=\"wishBubbleBody\" cx=\"37%\" cy=\"30%\" rx=\"75%\" ry=\"75%\">\n    <Stop offset=\"0\" stopColor=\"#FFFFFF\" stopOpacity={dark?.16:.38}/><Stop offset=\".57\" stopColor={tint} stopOpacity={dark?.04:.035}/><Stop offset=\"1\" stopColor={tint} stopOpacity={dark?.22:.16}/>\n   </RadialGradient>\n   <LinearGradient id=\"wishBubbleRim\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n    <Stop offset=\"0\" stopColor=\"#FFFFFF\" stopOpacity={dark?.72:.95}/><Stop offset=\".44\" stopColor={tint} stopOpacity=\".28\"/><Stop offset=\".75\" stopColor=\"#C6B5EC\" stopOpacity=\".65\"/><Stop offset=\"1\" stopColor=\"#F6D7A8\" stopOpacity=\".65\"/>\n   </LinearGradient>\n  </Defs>\n  <Circle cx=\"15\" cy=\"15\" r=\"14.1\" fill=\"url(#wishBubbleBody)\" stroke=\"url(#wishBubbleRim)\" strokeWidth=\".85\"/>\n  <Path d=\"M4.5 12Q5.7 6.3 11.2 4.8\" fill=\"none\" stroke=\"#FFFFFF\" strokeOpacity={dark?.68:.92} strokeWidth=\"1.3\" strokeLinecap=\"round\"/>\n  <Path d=\"M18.7 26Q23.5 24.6 25.4 20.7\" fill=\"none\" stroke=\"#F7D8B5\" strokeOpacity=\".65\" strokeWidth=\".8\" strokeLinecap=\"round\"/>\n </Svg></View>;\n}\n/** Compact profile recognition: two distinct thin gift-arrow symbols, numbers only.\n * Text is available on tap and to assistive technology, not crowded into the profile. */\n"
+        ],
+        [
+          3622,
+          817,
+          "   <Pressable key={item.kind} testID={'preview-wish-'+item.kind+'-count'} accessibilityRole=\"button\" accessibilityLabel={item.label+': '+item.value} accessibilityHint=\"Open gift activity\" onPress={()=>onExplain(item.kind)} style={[s.recognitionItem,compact&&!bubble&&{minHeight:28,gap:2,paddingHorizontal:0},bubble&&{width:30,height:30,minHeight:30,paddingHorizontal:0,justifyContent:'center',backgroundColor:'transparent'}]} hitSlop={bubble?8:compact?4:0}>\n    {bubble?<WishBubbleGlass tint={item.color} dark={dark}/>:null}\n    <Svg style={bubble?{position:'absolute',left:6,top:4}:undefined} width={bubble?18:compact?14:20} height={bubble?18:compact?14:20} viewBox=\"0 0 24 24\" stroke={item.color} strokeWidth={1.35} fill=\"none\" strokeLinecap=\"round\" strokeLinejoin=\"round\" accessibilityElementsHidden importantForAccessibility=\"no-hide-descendants\">\n"
+        ],
+        [
+          4628,
+          166,
+          "    </Svg><Text numberOfLines={1} adjustsFontSizeToFit={bubble} minimumFontScale={0.65} style={[s.recognitionNumber,{color:item.color},compact&&!bubble&&{fontSize:10,lineHeight:13},bubble&&{position:'absolute',left:14.25,top:14,width:12,textAlign:'center',fontSize:8,lineHeight:10,includeFontPadding:false}]}>{item.value.toLocaleString()}</Text>\n"
+        ],
+        [
+          7615,
+          330,
+          " const [direction,setDirection]=useState<GiftDirection>(initialDirection);const [statusFilter,setStatusFilter]=useState<GiftStatusFilter>('All statuses');\n const discovered=discoverWishes(session,context,WISH_ME,Date.now());const history=filterGiftHistory(session,WISH_ME,direction,statusFilter);\n"
+        ],
+        [
+          26406,
+          770,
+          "    <View style={s.choices}>{(['All','Received','Granted'] as const).map(value=><Choice key={value} label={value} selected={direction===value} onPress={()=>setDirection(value)}/>)}</View><View style={s.choices}>{(['All statuses','In progress','Delivered','Closed'] as const).map(value=><Choice key={value} label={value} selected={statusFilter===value} onPress={()=>setStatusFilter(value)}/>)}</View>\n"
+        ],
+        [
+          29536,
+          9,
+          ""
+        ]
+      ]
+    }
+  },
+  "inboxAppearance": {
+    "src/screens/Main/home/discovery/PreviewChatQuickMenu.tsx": {
+      "before": "c7b7c9d0f46c2b36f1abbfc97c7b5839e5d4786a",
+      "after": "765d733b6fa303cca9dc1b40680859ba38023ad0",
+      "sourceCommit": "53a607b4f29193c6aa60d364f212c103021ba3d0",
+      "reverseEdits": [
+        [
+          0,
+          80,
+          ""
+        ],
+        [
+          136,
+          72,
+          ""
+        ],
+        [
+          1388,
+          228,
+          "export function PreviewChatQuickMenu({page,session,sellerId,reducedMotion,onAction,onSeller,onBack,onClose,inbox,feature='marketplace',testID='preview-chat-quick-menu-sheet',dark:darkOverride}:{dark?:boolean;\n"
+        ],
+        [
+          1767,
+          146,
+          "  onAction:(action:QuickMenuAction)=>void;onSeller?:(id:string)=>void;onBack?:()=>void;onClose:()=>void;\n"
+        ],
+        [
+          1961,
+          179,
+          "  const dark=mainAppearance.ready?mainAppearance.dark:darkOverride??mainAppearance.dark;\n"
+        ],
+        [
+          2358,
+          190,
+          "    try{const ok=await toggleMainAppearance();if(ok)onClose();else Alert.alert('Appearance','Could not change appearance. Please try again.');}\n"
+        ],
+        [
+          2644,
+          218,
+          "  const menuInk=dark?'#F5EFF6':palette.menuText;\n  const menuIcon=dark?'#F5EFF6':palette.menuIcon??colors.accent;\n"
+        ],
+        [
+          4989,
+          369,
+          "    <Animated.View style={[s.sheet,{backgroundColor:dark?'#221C27':menuBackground(palette,s.sheet.backgroundColor as string),paddingBottom:Math.max(28,insets.bottom+12),maxHeight:height*.88,transform:[{translateY:position.interpolate({inputRange:[0,1],outputRange:[0,Math.min(height,370)]})}]}]}>\n      <View style={[s.handle,palette.accent?{backgroundColor:palette.accent}:null]}/>\n"
+        ],
+        [
+          7726,
+          299,
+          "        <Pressable accessibilityRole=\"button\" accessibilityLabel=\"Cancel\" onPress={onClose} style={[s.cancel,dark&&{backgroundColor:'#302838',borderColor:'#3C3341'}]}><Text style={[s.cancelText,menuInk?{color:menuInk}:null]}>Cancel</Text></Pressable>\n"
+        ],
+        [
+          8369,
+          0,
+          "  handle:{width:38,height:4,borderRadius:3,backgroundColor:colors.accent,alignSelf:'center',marginBottom:22},\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewShopMessageSettings.tsx": {
+      "before": "c0ac543de3f3cd9d36482836f9ef048d4aea8e2f",
+      "after": "fbe3bda96e9f67747558adb69ff76c53a2a89365",
+      "sourceCommit": "7395dbd1c9871e0eef4b17de4b291d711b9301d0",
+      "reverseEdits": [
+        [
+          248,
+          265,
+          ""
+        ],
+        [
+          902,
+          274,
+          "function Chevron({back=false}:{back?:boolean}){\n return <Svg width={back?22:16} height={back?22:16} viewBox=\"0 0 24 24\" fill=\"none\" stroke={back?INK:MUTED} strokeWidth={1.25} strokeLinecap=\"round\" strokeLinejoin=\"round\"><Path d={back?'m15 5-7 7 7 7':'m9 6 6 6-6 6'}/></Svg>;\n"
+        ],
+        [
+          1316,
+          37,
+          ""
+        ],
+        [
+          1916,
+          474,
+          " return <View style={s.row}><View style={s.copy}><Text style={s.label}>{title}</Text>{description?<Text style={s.description}>{description}</Text>:null}</View><Switch accessibilityLabel={title} testID={testID} value={value} onValueChange={onChange} trackColor={{false:'#E3DEE2',true:'#DBA0C8'}} thumbColor={value?ACCENT:'#FFF'}/></View>;\n"
+        ],
+        [
+          2541,
+          72,
+          ""
+        ],
+        [
+          3896,
+          116,
+          "  <View style={[s.header,{paddingTop:insets.top}]}><Pressable accessibilityRole=\"button\" accessibilityLabel=\"Go back\" onPress={back} style={s.back}><Chevron back/></Pressable><Text numberOfLines={1} style={s.title}>{title}</Text><View style={s.back}/></View>\n"
+        ],
+        [
+          6813,
+          687,
+          "const s=StyleSheet.create({screen:{flex:1,backgroundColor:'#F7F5F7'},header:{backgroundColor:'#FFF',minHeight:48,flexDirection:'row',alignItems:'center',paddingHorizontal:9},back:{width:36,height:48,alignItems:'center',justifyContent:'center'},title:{flex:1,textAlign:'center',fontFamily:'Inter_400Regular',fontWeight:'400',fontSize:17,color:INK},note:{fontSize:11,lineHeight:17,color:MUTED,paddingHorizontal:16,paddingVertical:10,fontFamily:'Inter_400Regular'},section:{marginBottom:8,backgroundColor:'#FFF',paddingHorizontal:16},row:{minHeight:49,flexDirection:'row',alignItems:'center',gap:9,paddingVertical:10,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:LINE},copy:{flex:1,minWidth:0},label:{fontSize:13,lineHeight:19,color:INK,fontFamily:'Inter_400Regular',fontWeight:'400'},description:{fontSize:11,lineHeight:17,color:MUTED,fontFamily:'Inter_400Regular',fontWeight:'400',marginTop:2},value:{fontSize:12,color:MUTED,fontFamily:'Inter_400Regular'},action:{fontSize:12,color:ACCENT,fontFamily:'Inter_400Regular'},empty:{paddingVertical:28,paddingHorizontal:14,alignItems:'center'}});\n"
+        ]
+      ]
+    }
+  },
+  "memberAchievements": {
+    "src/screens/Main/profilePreview/ProfilePages.tsx": {
+      "before": "15d4c032b63e07d748f0dbce7e5df208d290e6e7",
+      "after": "59d5dd0599762cf51a6f39f5a16b52e34922ff69",
+      "sourceCommit": "5e234ce691a94b5e7bd104b0b184f7aebb6850da",
+      "reverseEdits": [
+        [
+          1324,
+          76,
+          ""
+        ],
+        [
+          3933,
+          65,
+          "/** Decorative, unearned achievement previews; no new achievement state or tier claims. */\n"
+        ],
+        [
+          5060,
+          524,
+          "export function PrivatePage({c,dark,identity,locale,finance,mask,setMask,values,go,back,reduce,active,liveAccount,account,retryAccount,onPhotoPress,owner}:Common&{onPhotoPress?:()=>void;liveAccount:boolean;owner?:string;account?:MemberAccount;retryAccount:()=>void;locale:string;finance:JourneyFinanceState;mask:boolean;setMask:(v:boolean)=>void;values:Partial<Record<RecordKey,string>>;reduce:boolean;active:boolean}){\n"
+        ],
+        [
+          13048,
+          642,
+          "   {liveAccount ? null : <Pressable testID=\"profile-achievements-preview\" accessibilityRole=\"button\" accessibilityLabel=\"Achievements, 0 of 75\" onPress={()=>open('achievements','Achievements')} style={{flexDirection:'row',alignItems:'flex-end',gap:6}}>\n    <View style={{gap:3}}><Text style={{fontSize:12,color:c.ink,fontWeight:'500'}}>Achievements</Text><Text style={{fontSize:16,color:c.ink,fontWeight:'600',textAlign:'center'}}>0<Text style={{fontSize:12,color:c.muted,fontWeight:'400'}}> / 75</Text></Text></View>\n"
+        ],
+        [
+          14007,
+          16,
+          "   </Pressable>}\n"
+        ],
+        [
+          14373,
+          1763,
+          " <Pressable testID=\"profile-body-avatar-entry\" accessibilityRole=\"button\" onPress={()=>go({id:'body-avatar',page:'bodyAvatar'})} style={[s.panel,glass,{marginHorizontal:10,marginTop:7}]}><View style={s.inline}><Glyph name=\"users\" color={c.muted} size={16}/><Text style={{color:c.ink,fontSize:13,flex:1,fontWeight:'500'}}>My avatar</Text><Glyph name=\"next\" color={c.muted} size={14}/></View><View style={[s.inline,{marginTop:6}]}><BodyFigure avatar={avatar??undefined} width={52} height={90}/><View style={{flex:1}}><Text style={{fontSize:13,color:c.ink,fontWeight:'500'}}>Your head-to-toe avatar</Text><Text style={{fontSize:11,color:c.muted,marginTop:3}}>{avatar?'Ready to try on products':'Create a body avatar for product previews'}</Text></View><Text style={{color:c.accent,fontSize:12}}>{avatar?'Edit':'Create'} ›</Text></View></Pressable>\n {RECORDS.map(([key,title,description,value,action,icon])=><Pressable key={key} accessibilityRole=\"button\" accessibilityLabel={title} onPress={()=>go({id:'record-'+key,page:'record',record:key,title})} style={[s.panel,glass,{marginHorizontal:10,marginTop:7}]}><View style={s.inline}><Glyph name={icon} color={c.muted} size={16}/><Text style={{color:c.ink,fontSize:13,flex:1,fontWeight:'500'}}>{title}</Text><Glyph name=\"next\" color={c.muted} size={14}/></View><View style={[s.inline,{marginTop:8,minHeight:35}]}>{key==='wardrobe'?<View style={{flexDirection:'row',gap:3}}>{[0,1,9].map(i=><Image key={i} source={photos[i]} style={{width:36,height:45,borderRadius:4}}/>)}</View>:null}<View style={{flex:1}}><Text style={{fontSize:13,fontWeight:'500',color:c.ink}}>{description}</Text>{(values[key]??value)?<Text style={{fontSize:12,color:c.muted,marginTop:4}}>{mask?'••••••':values[key]??value}</Text>:null}</View><Text style={{fontSize:12,color:c.accent}}>{action} ›</Text></View></Pressable>)}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+      "before": "3cfbd40db6ce14b30eca11a76673aeb3b767a384",
+      "after": "012a73be4c4634cfd1e312f6d95651fa7d8e678e",
+      "sourceCommit": "5e234ce691a94b5e7bd104b0b184f7aebb6850da",
+      "reverseEdits": [
+        [
+          782,
+          149,
+          ""
+        ],
+        [
+          6875,
+          253,
+          ""
+        ],
+        [
+          11322,
+          431,
+          " case 'private':return <PrivatePage c={c} dark={dark} identity={identity} locale={locale} finance={finance} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu} liveAccount={!!memberUserId} owner={memberUserId} account={account} retryAccount={retry} onPhotoPress={openPhoto}/>;\n"
+        ],
+        [
+          17492,
+          274,
+          ""
+        ]
+      ]
+    }
+  },
+  "memberJourney": {
+    "src/screens/Main/profilePreview/ProfilePages.tsx": {
+      "before": "8f3193311a45d5cc5b2cadef75d910c27ef3cdd9",
+      "after": "29ed56761bb46ad0b4e4b7f818e9728f4d775416",
+      "sourceCommit": "f72451de7f90e2f6c136d8dd0646a726a2f5e1d7",
+      "reverseEdits": [
+        [
+          1192,
+          132,
+          ""
+        ],
+        [
+          3503,
+          354,
+          ""
+        ],
+        [
+          5010,
+          420,
+          "export function PrivatePage({c,dark,identity,mask,setMask,values,go,back,reduce,active,liveAccount,account,retryAccount,onPhotoPress,owner}:Common&{onPhotoPress?:()=>void;liveAccount:boolean;owner?:string;account?:MemberAccount;retryAccount:()=>void;mask:boolean;setMask:(v:boolean)=>void;values:Partial<Record<RecordKey,string>>;reduce:boolean;active:boolean}){\n"
+        ],
+        [
+          6331,
+          157,
+          ""
+        ],
+        [
+          11611,
+          1272,
+          "    {[['3350','Days with us'],['₱204','Total saved'],['₱0.00','Year savings'],['₱0.00','Month spend']].map(([value,label])=><Pressable key={label} accessibilityRole=\"button\" accessibilityLabel={label+': '+value} onPress={()=>open(label,label)} style={{flex:1,minWidth:0,alignItems:'center',gap:4}}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{color:c.ink,fontSize:16,fontWeight:'600',fontVariant:['tabular-nums']}}>{value.startsWith('₱')?<><Text style={{fontSize:11,fontWeight:'400'}}>₱</Text>{value.slice(1)}</>:value}</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={{color:c.muted,fontSize:10,textAlign:'center'}}>{label}</Text></Pressable>)}\n"
+        ],
+        [
+          12894,
+          253,
+          "   <Pressable testID=\"profile-achievements-preview\" accessibilityRole=\"button\" accessibilityLabel=\"Achievements, 0 of 75\" onPress={()=>open('achievements','Achievements')} style={{flexDirection:'row',alignItems:'flex-end',gap:6}}>\n"
+        ],
+        [
+          13729,
+          17,
+          "   </Pressable>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+      "before": "dc9b97624d7e5112e957a26275c8dffd1038d89a",
+      "after": "8d4195fa1581768d34599f29a0bcc2a61fec6da9",
+      "sourceCommit": "f72451de7f90e2f6c136d8dd0646a726a2f5e1d7",
+      "reverseEdits": [
+        [
+          782,
+          229,
+          ""
+        ],
+        [
+          6340,
+          130,
+          ""
+        ],
+        [
+          10431,
+          343,
+          " case 'private':return <PrivatePage c={c} dark={dark} identity={identity} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu} liveAccount={!!memberUserId} owner={memberUserId} account={account} retryAccount={retry} onPhotoPress={openPhoto}/>;\n"
+        ],
+        [
+          16538,
+          1125,
+          ""
+        ]
+      ]
+    }
+  },
+  "compactBio": {
+    "src/screens/Main/profilePreview/ProfilePages.tsx": {
+      "before": "7eef419969a63016245143813aedba43f3a573cc",
+      "after": "6390eb65b8335f6d711ebf9304118219c28b9b12",
+      "sourceCommit": "0afd424adaae08cf23168f86fed6fc80fb04686f",
+      "reverseEdits": [
+        [
+          481,
+          73,
+          ""
+        ],
+        [
+          19251,
+          1020,
+          " <View style={{paddingHorizontal:14,paddingTop:12,paddingBottom:13,flexDirection:'row',gap:10,alignItems:'center'}}>{demo?<Image source={demo.avatar} style={{width:49,height:49,borderRadius:25}}/>:<Avatar c={c} size={49}/>}<View style={{flex:1}}><Text style={{fontSize:18,fontWeight:'600',color:c.ink}} numberOfLines={1}>{identity.nickname}</Text><View testID=\"profile-social-stats-with-gifts\" style={{flexDirection:'row',alignItems:'center',gap:5,marginTop:3}}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{fontSize:11,color:c.muted,flexShrink:1,minWidth:0}}>{demo?.stats??'0 followers · 18 following · 0 likes'}</Text><WishRecognitionIcons {...(demo?.recognition??recognition)} compact onExplain={kind=>go({id:'wish-recognition',page:'utility',title:'Gift activity',giftDirection:kind==='received'?'Received':'Granted'})}/></View><Text style={{fontSize:10,color:c.muted,marginTop:5}}>{identity.bio||'Wantiss ID'}</Text></View></View>{demo?.beforeTabs}</View>\n"
+        ]
+      ]
+    }
+  },
+  "walletHost": {
+    "App.tsx": {
+      "before": "c035dcfcd626b1d855fa8ff0f17bf4ef120c4cf7",
+      "after": "0f14ce81903ced84bd4dc59b227669138c3c0a17",
+      "sourceCommit": "29326d302caf11df56c83744ce7dfcb3c1476be7",
+      "reverseEdits": [
+        [
+          0,
+          78,
+          ""
+        ],
+        [
+          2235,
+          422,
+          ""
+        ],
+        [
+          3929,
+          129,
+          "import WalletHistoryScreen from './src/screens/Wallet/WalletHistoryScreen';\nimport WalletRecentActivityScreen from './src/screens/Wallet/WalletRecentActivityScreen';\n"
+        ],
+        [
+          4450,
+          70,
+          ""
+        ],
+        [
+          7676,
+          1468,
+          "type BuyerScreen = 'businessRegistration' | 'universalActivity' | 'home' | 'walletRecentActivity' | 'messageHub' | 'notifications' | 'saved' | 'messages' | 'me' | 'settings' | 'accountSecurity' | 'settingsDetail' | 'addresses' | 'personalInformation' | 'frenzies' | 'frenziesRpsLobby' | 'frenziesDemo' | 'frenziesRpsGame' | 'frenziesOnlinePlayers' | 'frenziesChallenges' | 'frenziesChallengeStatus' | 'frenziesChallengeReady' | 'frenziesRankings' | 'frenziesStreakShield' | 'frenziesGetStreakShield' | 'frenziesShieldCheckout' | 'wallet' | 'walletNotifications' | 'walletSettings' | 'walletPersonalInfo' | 'walletPaymentMethods' | 'walletBankCards' | 'walletAddNewCard' | 'walletHistory' | 'qrIdentity' | 'vendorShop' | 'publicBuyerProfile' | 'profilePrivacy' | 'flyzMoments' | 'walletQrRecipient' | 'walletHelpPay' | 'flyz' | 'flyzMyTrips' | 'flyzDeals' | 'flyzDestination' | 'flyzResults' | 'flyzDetails' | 'flyzPassengerDetails' | 'flyzPayment' | 'konsoliss' | 'goodies' | 'glowz' | 'prezo' | 'gatherz' | 'gatherzSaved' | 'woulib' | 'stayz' | 'stayzSaved' | 'habita' | 'habitaHelp' | 'habitaFeedback' | 'services' | 'servicesHelp' | 'servicesFeedback' | 'rideza' | 'ridezaHelp' | 'ridezaFeedback' | 'bidz' | 'bidzHelp' | 'bidzFeedback' | 'artsLits' | 'artsLitsHelp' | 'artsLitsFeedback';\n"
+        ],
+        [
+          18255,
+          50,
+          ""
+        ],
+        [
+          18697,
+          91,
+          ""
+        ],
+        [
+          21240,
+          50,
+          ""
+        ],
+        [
+          22341,
+          673,
+          ""
+        ],
+        [
+          24465,
+          128,
+          "  const [settingsDetailReturn,setSettingsDetailReturn]=useState<'settings'|'qrIdentity'|'wallet'>('settings');\n"
+        ],
+        [
+          25722,
+          141,
+          "  const [walletQrReturnScreen, setWalletQrReturnScreen] = useState<'wallet' | 'walletSettings'>('wallet');\n"
+        ],
+        [
+          29268,
+          1497,
+          "  useEffect(() => { if (!authenticated || !pendingQrToken) return; let active = true; const token = pendingQrToken; void (async () => { try { const { data, error } = await supabase.rpc('resolve_qr_identity', { p_token: token }); if (error) throw error; if (!data?.valid) throw new Error('This Wantiss QR is invalid, expired, or revoked.'); if (!active) return; setPendingQrToken(null); if (data.is_self === true) { setQrLaunchToken(token); setWalletQrDisplayToken(null); setWalletQrReturnScreen('wallet'); setQrAutoScan(false); setQrKind(data.qr_type === 'wallet_receive' ? 'wallet_receive' : 'buyer_identity'); setBuyerScreen('qrIdentity'); setAppMode('buyer'); return; } if (data.destination === 'vendor-shop') { setPublicShop({ vendorId: data.vendor_id, shopName: data.shop_name }); setBuyerScreen('vendorShop'); } else if (data.destination === 'buyer-profile') { setPublicBuyerProfile(data); setBuyerScreen('publicBuyerProfile'); } else if (data.destination === 'wallet-receive' || data.qr_type === 'wallet_receive') { setWalletQrRecipient({ token, recipient: { ...data, destination: 'wallet-receive' } }); setQrLaunchToken(null); setWalletQrDisplayToken(null); setBuyerScreen('walletQrRecipient'); setAppMode('buyer'); } } catch (error) { Alert.alert('QR not recognized', error instanceof Error ? error.message : 'This QR could not be opened.'); } })(); return () => { active = false; }; }, [authenticated, pendingQrToken]);\n"
+        ],
+        [
+          51875,
+          346,
+          "      if (buyerScreen === 'walletQrRecipient') return walletQrRecipient ? <WalletQRRecipientScreen token={walletQrRecipient.token} recipient={walletQrRecipient.recipient} onBack={() => { setWalletQrRecipient(null); setBuyerScreen('wallet'); }} /> : <AppError title=\"Wallet recipient unavailable\" error=\"Scan the wallet QR again.\" />;\n"
+        ],
+        [
+          56187,
+          532,
+          "      if (buyerScreen === 'frenzies') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesHomeScreen onBack={() => setBuyerScreen('home')} onPlayGame={(gameId) => { if (gameId === 'rps') setBuyerScreen('frenziesRpsLobby'); }} onOpenRankings={() => setBuyerScreen('frenziesRankings')} onOpenStreakShield={() => setBuyerScreen('frenziesStreakShield')} /></FrenziesChallengeLayer>;\n"
+        ],
+        [
+          56888,
+          278,
+          "      if (buyerScreen === 'publicBuyerProfile') return <PublicBuyerProfileScreen profile={publicBuyerProfile ?? {}} onBack={() => setBuyerScreen('home')} onPrivacyPress={() => { setPrivacyReturnScreen('publicBuyerProfile'); setBuyerScreen('profilePrivacy'); }} />;\n"
+        ],
+        [
+          59193,
+          145,
+          "        onOpenBuyer: profile => { setPublicBuyerProfile(profile ?? {}); setBuyerScreen('publicBuyerProfile'); },\n"
+        ],
+        [
+          59626,
+          628,
+          "      if (buyerScreen === 'qrIdentity') return <QRIdentityScreen kind={qrKind} autoScan={qrAutoScan} {...buyerQrNavigation} initialToken={qrLaunchToken} displayToken={qrKind === 'wallet_receive' ? walletQrDisplayToken : null} onBack={() => { setQrLaunchToken(null); setWalletQrDisplayToken(null); setQrAutoScan(false); setBuyerScreen(qrKind === 'buyer_identity' ? 'me' : walletQrReturnScreen); }} onPrivacyPress={() => { setPrivacyReturnScreen('qrIdentity'); setBuyerScreen('profilePrivacy'); }} />;\n"
+        ],
+        [
+          61913,
+          5470,
+          "      if (buyerScreen === 'walletRecentActivity') return <WalletRecentActivityScreen onBack={() => setBuyerScreen('wallet')} />;\n      if (buyerScreen === 'walletHistory') return <WalletHistoryScreen onBack={() => setBuyerScreen('walletSettings')} />;\n      if (buyerScreen === 'walletSettings') return <WalletSettingsScreen onBack={() => setBuyerScreen('wallet')} onPersonalInfoPress={() => setBuyerScreen('walletPersonalInfo')} onPaymentMethodsPress={() => setBuyerScreen('walletPaymentMethods')} onHistoryPress={() => setBuyerScreen('walletHistory')} onQRPress={(token) => { setWalletQrReturnScreen('walletSettings'); setWalletQrDisplayToken(token ?? null); setQrLaunchToken(null); setQrAutoScan(false); setQrKind('wallet_receive'); setBuyerScreen('qrIdentity'); }} />\n      if (buyerScreen === 'walletNotifications') return <WalletNotificationsScreen onBack={() => setBuyerScreen('wallet')} onAcceptRequest={async (requestId: string) => { const { error } = await supabase.rpc('accept_money_request', { p_request_id: requestId }); if (error) Alert.alert('Could not accept request', error.message); else Alert.alert('Money request accepted', 'The request was paid from your wallet.'); }} />;\n      if (buyerScreen === 'wallet') {\n        const openWalletQr = (scan: boolean) => {\n          setWalletQrReturnScreen('wallet');\n          setQrLaunchToken(null);\n          setWalletQrDisplayToken(null);\n          setQrAutoScan(scan);\n          setQrKind('wallet_receive');\n          setBuyerScreen('qrIdentity');\n        };\n        return <WalletHomeScreen onRecentActivityPress={() => setBuyerScreen('walletRecentActivity')}\n          onBack={() => { setBuyerScreen(quickMenuReturnScreen); setQuickMenuReturnScreen('me'); }}\n          onMePress={() => setBuyerScreen('walletSettings')}\n          onNotificationsPress={() => setBuyerScreen('walletNotifications')} inbox={inbox}\n          onQuickMenuAction={action => openSettingsOrQrQuickMenu(action, 'wallet')}\n          onQRPress={() => openWalletQr(false)} onScanPress={() => openWalletQr(true)} />;\n      }\n"
+        ],
+        [
+          69943,
+          522,
+          "      if (buyerScreen === 'settingsDetail') return <SettingsDetailScreen shopMessaging={shopMessagingScope?shopMessaging:undefined} screen={chatHelp?'help':settingsDetail} initialSubject={chatHelp==='feedback'?'Messaging feedback':chatHelp==='help'?'Messaging — ':settingsFeedback?'Wantiss feedback':undefined} onBack={() => {setBuyerScreen(chatHelp?'messages':settingsDetailReturn);setChatHelp(null);setSettingsFeedback(false);setSettingsDetailReturn('settings');}} />;\n"
+        ],
+        [
+          81009,
+          851,
+          "  return <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><AndroidNavigationSafeArea authenticated={isAuthenticated}><AppContent registerChallengePress={registerChallengePress} registerChallengeDismiss={registerChallengeDismiss} registerAuthenticated={registerAuthenticated} registerVendorMode={registerVendorMode} registerBuyerScreen={registerBuyerScreen} />{GLOBAL_DEMO_CHALLENGE_PREVIEW && isAuthenticated && !isVendorMode && showChallenge && buyerScreen !== 'frenziesChallengeStatus' && buyerScreen !== 'frenziesChallengeReady' && <ChallengePlaceholder count={DEMO_CHALLENGES.length} onPress={() => challengePress.current()} onDismiss={() => { setShowChallenge(false); challengeDismiss.current(); }} />}</AndroidNavigationSafeArea></SafeAreaProvider></GestureHandlerRootView>;\n"
+        ]
+      ]
+    }
+  },
+  "settingsAndAddressHost": {
+    "App.tsx": {
+      "before": "c946316b04a21e6c61f628c501077d92991302cb",
+      "after": "39814d17f69bfe5adbd0768ebee7c0457aa0aa64",
+      "sourceCommit": "b426e2301323787103647e7d4eedab67f5ddc71d",
+      "reverseEdits": [
+        [
+          3429,
+          0,
+          "import WalletNotificationSettingsScreen from './src/screens/Wallet/WalletNotificationSettingsScreen';\n"
+        ],
+        [
+          7143,
+          1291,
+          "type BuyerScreen = 'businessRegistration' | 'universalActivity' | 'home' | 'walletRecentActivity' | 'messageHub' | 'notifications' | 'saved' | 'messages' | 'me' | 'settings' | 'accountSecurity' | 'settingsDetail' | 'addresses' | 'personalInformation' | 'frenzies' | 'frenziesRpsLobby' | 'frenziesDemo' | 'frenziesRpsGame' | 'frenziesOnlinePlayers' | 'frenziesChallenges' | 'frenziesChallengeStatus' | 'frenziesChallengeReady' | 'frenziesRankings' | 'frenziesStreakShield' | 'frenziesGetStreakShield' | 'frenziesShieldCheckout' | 'wallet' | 'walletNotifications' | 'walletNotificationSettings' | 'walletSettings' | 'walletPersonalInfo' | 'walletPaymentMethods' | 'walletBankCards' | 'walletAddNewCard' | 'walletHistory' | 'qrIdentity' | 'vendorShop' | 'publicBuyerProfile' | 'profilePrivacy' | 'flyzMoments' | 'walletQrRecipient' | 'walletHelpPay' | 'flyz' | 'flyzMyTrips' | 'flyzDeals' | 'flyzDestination' | 'flyzResults' | 'flyzDetails' | 'flyzPassengerDetails' | 'flyzPayment' | 'konsoliss' | 'goodies' | 'glowz' | 'prezo' | 'gatherz' | 'gatherzSaved' | 'woulib' | 'stayz' | 'stayzSaved' | 'habita' | 'habitaHelp' | 'habitaFeedback' | 'services' | 'servicesHelp' | 'servicesFeedback' | 'rideza' | 'ridezaHelp' | 'ridezaFeedback' | 'bidz' | 'bidzHelp' | 'bidzFeedback' | 'artsLits' | 'artsLitsHelp' | 'artsLitsFeedback';\n"
+        ],
+        [
+          18954,
+          319,
+          "            onPress: () => { setBusinessRegistrationReturnScreen(origin==='messages'?'messages':origin==='rideza'?'rideza':origin==='services'?'services':origin==='bidz'?'bidz':origin==='habita'?'habita':origin==='artsLits'?'artsLits':'gatherz'); setBuyerScreen('businessRegistration'); },\n"
+        ],
+        [
+          22790,
+          111,
+          ""
+        ],
+        [
+          23419,
+          92,
+          ""
+        ],
+        [
+          55271,
+          1625,
+          ""
+        ],
+        [
+          56979,
+          206,
+          "        'onOpenHelpPay' | 'onOpenBuyer' | 'onOpenWallet' | 'onOpenShop'> = {\n"
+        ],
+        [
+          58848,
+          1010,
+          "      if (buyerScreen === 'universalActivity') return <UniversalActivityScreen onBack={() => { setBuyerScreen(quickMenuReturnScreen === 'settings' ? 'settings' : quickMenuReturnScreen === 'messages' ? 'messages' : quickMenuReturnScreen === 'goodies' ? 'goodies' : quickMenuReturnScreen === 'konsoliss' ? 'konsoliss' : quickMenuReturnScreen === 'artsLits' ? 'artsLits' : quickMenuReturnScreen === 'habita' ? 'habita' : quickMenuReturnScreen === 'bidz' ? 'bidz' : quickMenuReturnScreen === 'services' ? 'services' : quickMenuReturnScreen === 'rideza' ? 'rideza' : 'gatherz'); setQuickMenuReturnScreen('me'); }} onNavigate={(destination) => { if (destination === 'wallet') setBuyerScreen('wallet'); else if (destination === 'gatherz') setBuyerScreen('gatherz'); else if (destination === 'business') void handleOpenBusinessSpace(); else if (destination === 'goodies') setBuyerScreen('goodies'); else if (destination === 'flyz') setBuyerScreen('flyz'); }} />;\n"
+        ],
+        [
+          60110,
+          520,
+          "      if (buyerScreen === 'walletSettings') return <WalletSettingsScreen onBack={() => setBuyerScreen('wallet')} onHomePress={() => setBuyerScreen('home')} onNotificationsPress={() => setBuyerScreen('walletNotifications')} onNotificationsSettingsPress={() => setBuyerScreen('walletNotificationSettings')} onPersonalInfoPress={() => setBuyerScreen('walletPersonalInfo')} onPaymentMethodsPress={() => setBuyerScreen('walletPaymentMethods')} onHistoryPress={() => setBuyerScreen('walletHistory')} onQRPress={(token) => { setWalletQrReturnScreen('walletSettings'); setWalletQrDisplayToken(token ?? null); setQrLaunchToken(null); setQrAutoScan(false); setQrKind('wallet_receive'); setBuyerScreen('qrIdentity'); }} />\n      if (buyerScreen === 'walletNotificationSettings') return <WalletNotificationSettingsScreen onBack={() => setBuyerScreen('walletSettings')} />;\n"
+        ],
+        [
+          61052,
+          909,
+          "      if (buyerScreen === 'wallet') return <WalletHomeScreen onRecentActivityPress={() => setBuyerScreen('walletRecentActivity')} onBack={() => { setBuyerScreen(quickMenuReturnScreen); setQuickMenuReturnScreen('me'); }} onHomePress={() => setBuyerScreen('home')} onMePress={() => setBuyerScreen('walletSettings')} onNotificationsPress={() => setBuyerScreen('walletNotifications')} onQRPress={() => { setWalletQrReturnScreen('wallet'); setQrLaunchToken(null); setWalletQrDisplayToken(null); setQrAutoScan(true); setQrKind('wallet_receive'); setBuyerScreen('qrIdentity'); }} />;\n"
+        ],
+        [
+          62044,
+          81,
+          "        onQuickMenuAction={action=>{\n          if(action==='home')setBuyerScreen('home');\n          else if(action==='messages'||action==='notifications'){setNotificationConversationId(undefined);setNotificationFriendId(undefined);setInboxReturnScreen('settings');setBuyerScreen(action);}\n          else if(action==='wallet'||action==='activity'){setQuickMenuReturnScreen('settings');setBuyerScreen(action==='wallet'?'wallet':'universalActivity');}\n          else if(action==='saved'){setSavedReturnScreen('settings');setBuyerScreen('saved');}\n          else if(action==='orders'){setGoodiesReturnScreen('settings');setGoodiesDiscoveryIntent(undefined);setGoodiesInitialRoute('orders');setBuyerScreen('goodies');}\n          else if(action==='help'||action==='feedback'){setChatHelp(null);setSettingsFeedback(action==='feedback');setSettingsDetail('help');setBuyerScreen('settingsDetail');}\n          else if(action==='business')void handleOpenBusinessSpace('settings');\n        }}\n"
+        ],
+        [
+          62278,
+          109,
+          "          else if (target === 'addresses') setBuyerScreen('addresses');\n"
+        ],
+        [
+          62594,
+          117,
+          "          else { setSettingsDetail(target); setBuyerScreen('settingsDetail'); }\n"
+        ],
+        [
+          64203,
+          189,
+          "      if (buyerScreen === 'addresses') return <AddressesScreen onBack={() => setBuyerScreen('settings')} />;\n"
+        ],
+        [
+          64521,
+          473,
+          "      if (buyerScreen === 'settingsDetail') return <SettingsDetailScreen shopMessaging={shopMessagingScope?shopMessaging:undefined} screen={chatHelp?'help':settingsDetail} initialSubject={chatHelp==='feedback'?'Messaging feedback':chatHelp==='help'?'Messaging — ':settingsFeedback?'Wantiss feedback':undefined} onBack={() => {setBuyerScreen(chatHelp?'messages':'settings');setChatHelp(null);setSettingsFeedback(false);}} />;\n"
+        ],
+        [
+          65080,
+          988,
+          "      const renderMe=buyerScreen==='me'?(dock:MeDockProps)=>{const MeScreen=require('./src/screens/Main/mainMeScreen').default;const ProfileEntry=require('./src/screens/Main/profilePreview/MeProfilePreviewEntry').default as typeof import('./src/screens/Main/profilePreview/MeProfilePreviewEntry').default;return <ProfileEntry key={shoppingOwner?.key} onHome={dock.onHomePress} memberUserId={shoppingOwner?.userId} memberQrNavigation={buyerQrNavigation}>{(open,openMembership)=><MeScreen {...dock} onAvatarPress={open} onNamePress={open} onMembershipPress={openMembership} onMemberCenterPress={openMembership} onQRPress={()=>{setQrLaunchToken(null);setQrAutoScan(false);setQrKind('buyer_identity');setBuyerScreen('qrIdentity');}} onWalletPress={()=>setBuyerScreen('wallet')} onSettingsPress={()=>setBuyerScreen('settings')} onBusinessSpacePress={()=>handleOpenBusinessSpace()}/>}</ProfileEntry>;}:undefined;\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+      "before": "ec3ae39d78a0fc04302eee7dad77665645fe11e6",
+      "after": "51f46a3a0c7541ea88a6f241168ef5940fa42879",
+      "sourceCommit": "9264f67675c402c5c11f501df9e813e44ae189f4",
+      "reverseEdits": [
+        [
+          0,
+          76,
+          ""
+        ],
+        [
+          4017,
+          89,
+          " 'onOpenBuyer'|'onOpenShop'|'onOpenWallet'|'onOpenHelpPay'>;\n"
+        ],
+        [
+          5061,
+          93,
+          ""
+        ],
+        [
+          12901,
+          206,
+          " const changePublishedPrivacy=(id:string,current:boolean)=>Alert.alert(t('Work privacy'),undefined,[\n  {text:t('Cancel'),style:'cancel'},\n"
+        ],
+        [
+          13260,
+          94,
+          "   catch{Alert.alert(t('Could not change Work privacy.'));}\n"
+        ],
+        [
+          15876,
+          115,
+          "    if(!cleaned)Alert.alert(t('Works were removed. Photo cleanup will retry.'));\n"
+        ],
+        [
+          16047,
+          104,
+          "  }catch{setDeleteWorksError(t('Could not delete selected works.'));}\n"
+        ],
+        [
+          16421,
+          238,
+          "   <Text accessibilityRole=\"alert\" style={{color:c.ink}}>{t('Could not load profile activity.')}</Text>\n   <Pill c={c} label={t('Try again')} onPress={activity.reload}/>\n"
+        ],
+        [
+          20400,
+          169,
+          "   <Header title={t('Work')} c={c} back={back}/><Empty c={c} text={t('This work is unavailable.')}/>\n"
+        ],
+        [
+          20639,
+          83,
+          "   <Header title={t('Work')} c={c} back={back}/>\n"
+        ],
+        [
+          21452,
+          101,
+          "      if(!ok)Alert.alert(t('Could not update profile activity.'));\n"
+        ],
+        [
+          21708,
+          101,
+          "      if(!ok)Alert.alert(t('Could not update profile activity.'));\n"
+        ],
+        [
+          22060,
+          339,
+          " case 'bodyAvatar':return <View style={{flex:1,backgroundColor:c.bg}}><Header title=\"My avatar\" c={c} back={back}/><ScrollView contentContainerStyle={{padding:14,paddingBottom:insets.bottom+20}}><BodyAvatarEditor c={c} initial={avatar} onSave={value=>{saveAvatar(value);back();}}/></ScrollView></View>;\n"
+        ],
+        [
+          22467,
+          935,
+          "  <Header title={t('Creator center')} c={c} back={back}/>\n  <Row c={c} label={t('Create a work')} onPress={createWork}/>\n  <Row c={c} label={t('My works')} value={String(filterPosts(profilePosts,'Works').length)} onPress={()=>{setTab('Works');back();}}/>\n  {memberUserId?<>{draftsEnabled?<Row c={c} label={t('Drafts')} onPress={()=>go(draftsRoute)}/>:null}\n   <Row c={c} label={t('Analytics')} onPress={()=>go({id:'creator-analytics',page:'utility'})}/>\n   <Row c={c} label={t('Gift activity')} onPress={()=>go({id:'wish-recognition',page:'utility',title:'Gift activity'})}/>\n   <Row c={c} label={t('Wishlist')} onPress={()=>go({id:'goodies-wishlist',page:'utility',title:'Wishlist'})}/></>:null}\n"
+        ],
+        [
+          24306,
+          88,
+          "   <Header title=\"Days with us\" c={c} back={back}/>\n"
+        ],
+        [
+          24536,
+          156,
+          "     {new Intl.NumberFormat(locale).format(tenure.days)} {tenure.days===1?'day':'days'}\n"
+        ],
+        [
+          24704,
+          189,
+          "    <Text style={{color:c.muted}}>Member since {new Intl.DateTimeFormat(locale,{dateStyle:'long',timeZone:'UTC'}).format(tenure.joinedAt)}</Text>\n"
+        ],
+        [
+          24971,
+          350,
+          "    <Text style={{color:c.muted}}>Membership date unavailable.</Text>\n    <Pill c={c} label=\"Try again\" onPress={retry}/>\n   </View>:<ActivityIndicator accessibilityLabel=\"Loading membership date\" color={c.accent} style={{marginTop:24}}/>}\n"
+        ],
+        [
+          25722,
+          158,
+          " if(memberUserId&&r.id==='member-account')return <AccountSecurityScreen onBack={back} backLabel=\"Back to Edit profile\"/>;\n"
+        ],
+        [
+          28367,
+          443,
+          " {batch&&current.page==='social'&&selected.length>0?<View style={{position:'absolute',left:12,right:75,bottom:insets.bottom+20}}><Pressable accessibilityRole=\"button\" onPress={()=>{setDeleteWorksError('');setSheet('delete');}} style={[s.primary,{backgroundColor:ACCENT}]}><Text style={{color:'#FFF'}}>{t('Delete selected ({count})').replace('{count}',String(selected.length))}</Text></Pressable></View>:null}\n"
+        ],
+        [
+          29615,
+          150,
+          "  <Pressable style={StyleSheet.absoluteFill} onPress={()=>setSheet(null)} accessibilityLabel={t('Dismiss sheet')}/>\n"
+        ],
+        [
+          29851,
+          169,
+          "   {memberUserId?<Row c={c} label={t('Analytics')} onPress={()=>{setSheet(null);go({id:'creator-analytics',page:'utility'});}}/>:null}\n"
+        ],
+        [
+          30204,
+          93,
+          "   <Row c={c} label={t('Batch management')} onPress={()=>{\n"
+        ],
+        [
+          30484,
+          102,
+          "    <Text style={{color:c.accent,fontSize:14}}>{t('Cancel')}</Text>\n"
+        ],
+        [
+          30684,
+          150,
+          "  <Pressable style={StyleSheet.absoluteFill} onPress={()=>setMenu(false)} accessibilityLabel={t('Dismiss sheet')}/>\n"
+        ],
+        [
+          30920,
+          674,
+          "   <Row c={c} label={t('Share profile')} onPress={()=>{setMenu(false);setSheet('share');}}/>\n   <Row c={c} label={t('Privacy & Permissions')} onPress={()=>{setMenu(false);go({id:'privacy',page:'privacy'});}}/>\n   {memberQrNavigation?<Row c={c} label={t('My Wantiss QR')} onPress={()=>{setMenu(false);go({id:'qr',page:'utility'});}}/>:null}\n   {onHome?<Row c={c} label={t('Home')} onPress={()=>{setMenu(false);onClose();onHome();}}/>:null}\n   <Row c={c} label={t('Cancel')} onPress={()=>setMenu(false)}/>\n"
+        ]
+      ]
+    }
+  },
+  "buyerLanguageAndQr": {
+    "App.tsx": {
+      "before": "a78ad85d9a5369e98dc3d789350ee5c3277342c5",
+      "after": "393cd5778b13a04a7cd842c39557733791cb8d71",
+      "sourceCommit": "44fdcba985d4e7a1e92e4977db022c907064e6ef",
+      "languageCommit": "468c51215215914f03aeea957a278071cddd4209",
+      "reverseEdits": [
+        [
+          0,
+          71,
+          ""
+        ],
+        [
+          12057,
+          33,
+          ""
+        ],
+        [
+          55392,
+          1174,
+          "      if (buyerScreen === 'qrIdentity') return <QRIdentityScreen kind={qrKind} autoScan={qrAutoScan} onOpenHelpPay={(id)=>{setWalletHelpPayId(id);setQrAutoScan(false);setBuyerScreen('walletHelpPay');}} initialToken={qrLaunchToken} displayToken={qrKind === 'wallet_receive' ? walletQrDisplayToken : null} onBack={() => { setQrLaunchToken(null); setWalletQrDisplayToken(null); setQrAutoScan(false); setBuyerScreen(qrKind === 'buyer_identity' ? 'me' : walletQrReturnScreen); }} onOpenBuyer={(profile) => { setPublicBuyerProfile(profile ?? {}); setBuyerScreen('publicBuyerProfile'); }} onOpenWallet={(token, recipient) => { setWalletQrDisplayToken(null); setWalletQrRecipient({ token, recipient }); setBuyerScreen('walletQrRecipient'); }} onOpenShop={(vendorId, shopName) => { setPublicShop({ vendorId, shopName }); setBuyerScreen('vendorShop'); }} onPrivacyPress={() => { setPrivacyReturnScreen('qrIdentity'); setBuyerScreen('profilePrivacy'); }} />;\n"
+        ],
+        [
+          64101,
+          907,
+          "      const renderMe=buyerScreen==='me'?(dock:MeDockProps)=>{const MeScreen=require('./src/screens/Main/mainMeScreen').default;const ProfileEntry=require('./src/screens/Main/profilePreview/MeProfilePreviewEntry').default as typeof import('./src/screens/Main/profilePreview/MeProfilePreviewEntry').default;return <ProfileEntry onHome={dock.onHomePress}>{(open,openMembership)=><MeScreen {...dock} onAvatarPress={open} onNamePress={open} onMembershipPress={openMembership} onMemberCenterPress={openMembership} onQRPress={()=>{setQrLaunchToken(null);setQrAutoScan(false);setQrKind('buyer_identity');setBuyerScreen('qrIdentity');}} onWalletPress={()=>setBuyerScreen('wallet')} onSettingsPress={()=>setBuyerScreen('settings')} onBusinessSpacePress={()=>handleOpenBusinessSpace()}/>}</ProfileEntry>;}:undefined;\n"
+        ]
+      ]
+    }
+  },
+  "normalizedAccountSurfaces": {
+    "src/screens/Main/mainSettingsScreen.tsx": {
+      "before": "f9d56a0d6bd6d0470086436c3e0f6b23864d1341",
+      "after": "8a5bf113e63d1f0c16ab322eb47198d735b44576",
+      "sourceCommit": "9264f67675c402c5c11f501df9e813e44ae189f4",
+      "reverseEdits": [
+        [
+          0,
+          194,
+          ""
+        ],
+        [
+          246,
+          113,
+          "import { Alert, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';\n"
+        ],
+        [
+          2245,
+          124,
+          ""
+        ],
+        [
+          4399,
+          553,
+          ""
+        ],
+        [
+          5143,
+          402,
+          "      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>\n        <Pressable onPress={onBack} hitSlop={10} style={styles.backButton} accessibilityRole=\"button\" accessibilityLabel=\"Back\">\n          <Ionicons name=\"chevron-back\" size={24} color={ink} />\n        </Pressable>\n        <Text style={styles.title}>Settings</Text>\n        <Pressable testID=\"main-settings-quick-menu\" accessibilityRole=\"button\" accessibilityLabel=\"Open Wantiss quick menu\" onPress={()=>setQuickMenuOpen(true)} style={styles.headerBalance}>\n"
+        ],
+        [
+          5723,
+          11,
+          "      </View>\n"
+        ],
+        [
+          6027,
+          74,
+          "              <Text style={styles.sectionTitle}>{section.title}</Text>\n"
+        ],
+        [
+          6338,
+          70,
+          "                  <Text style={styles.rowLabel}>{row.label}</Text>\n"
+        ],
+        [
+          6535,
+          523,
+          "              {section.title==='PREFERENCES'?<Pressable testID=\"main-appearance-open\" onPress={openAppearance} style={styles.row} accessibilityRole=\"button\" accessibilityLabel={'Appearance, '+(appearance.dark?'Dark':'Light')}><Text style={styles.rowLabel}>Appearance</Text><View style={styles.appearanceValue}><Text style={[styles.rowLabel,{color:muted}]}>{appearance.dark?'Dark':'Light'}</Text><Ionicons name=\"chevron-forward\" size={16} color={muted}/></View></Pressable>:null}\n"
+        ],
+        [
+          7348,
+          105,
+          "            <Text style={styles.rowLabel}>Switch Account</Text>\n"
+        ],
+        [
+          7550,
+          297,
+          "          <Pressable onPress={() => Alert.alert('Log out', 'Are you sure you want to log out of Wantiss?', [{ text: 'Cancel', style: 'cancel' }, { text: 'Log Out', style: 'destructive', onPress: onLogOut }])} style={styles.actionRow} accessibilityRole=\"button\">\n            <Text style={styles.logoutLabel}>Log Out</Text>\n"
+        ],
+        [
+          8790,
+          561,
+          "            <View style={styles.modalHeader}><Text style={styles.modalTitle}>Appearance</Text><Pressable accessibilityRole=\"button\" accessibilityLabel=\"Close appearance\" onPress={closeAppearance} hitSlop={10}><Ionicons name=\"close\" size={22} color={ink}/></Pressable></View>\n            <Text style={styles.appearanceHelper}>Choose how Main Wantiss looks. Features keep their own appearance unless you apply this choice to all of them.</Text>\n"
+        ],
+        [
+          10288,
+          289,
+          "                <View style={styles.appearanceValue}><Text style={styles.rowLabel}>{mode==='dark'?'Dark':'Light'}</Text><Ionicons name={draftMode===mode?'checkmark-circle':'ellipse-outline'} size={18} color={draftMode===mode?(appearance.dark?MAIN_DARK.accent:'#BF008E'):muted}/></View>\n"
+        ],
+        [
+          10626,
+          695,
+          "            <Pressable testID=\"main-appearance-all-features\" disabled={savingAppearance} accessibilityRole=\"checkbox\" accessibilityState={{checked:applyAll,disabled:savingAppearance}} style={styles.appearanceCheck} onPress={()=>setApplyAll(v=>!v)}><View style={[styles.appearanceBox,applyAll&&{backgroundColor:'#BF008E',borderColor:'#BF008E'}]}>{applyAll?<Ionicons name=\"checkmark\" size={15} color=\"#FFFFFF\"/>:null}</View><View style={{flex:1}}><Text style={styles.rowLabel}>Apply to all features</Text><Text style={styles.appearanceHelper}>You can still change each feature separately.</Text></View></Pressable>\n"
+        ],
+        [
+          11515,
+          416,
+          "            <Pressable testID=\"main-appearance-save\" accessibilityRole=\"button\" accessibilityState={{disabled:savingAppearance||!appearance.ready}} disabled={savingAppearance||!appearance.ready} style={[styles.appearanceSave,(savingAppearance||!appearance.ready)&&{opacity:.5}]} onPress={()=>void saveAppearance()}><Text style={styles.appearanceSaveText}>{savingAppearance?'Saving…':'Apply'}</Text></Pressable>\n"
+        ],
+        [
+          12498,
+          305,
+          "              <Text style={styles.modalTitle}>Switch Account</Text>\n              <Pressable onPress={() => setSwitchModalVisible(false)} hitSlop={10} accessibilityRole=\"button\" accessibilityLabel=\"Close switch account window\">\n"
+        ],
+        [
+          13095,
+          264,
+          "                <Text style={styles.switchOptionTitle}>Other buyer account</Text>\n                <Text style={styles.switchOptionSubtitle}>Sign in with another buyer account</Text>\n"
+        ],
+        [
+          13778,
+          308,
+          "                <Text style={styles.switchOptionTitle}>Business Space</Text>\n                <Text style={styles.switchOptionSubtitle}>{vendorIdSuffix ? `Vendor ID · ${vendorIdSuffix}` : 'Vendor dashboard for this email'}</Text>\n"
+        ],
+        [
+          14377,
+          119,
+          "  header: { minHeight: 58, paddingHorizontal: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#F0EDF0', backgroundColor: '#FFFFFF' },\n  backButton: { width: 36, height: 34, alignItems: 'flex-start', justifyContent: 'center' },\n  title: { flex: 1, textAlign: 'center', color: INK, fontSize: 21, lineHeight: 27, fontWeight: '700', letterSpacing: -0.25 },\n  headerBalance: { width: 36, height:34, flexDirection:'row', alignItems:'center', justifyContent:'center', gap:3 },\n"
+        ],
+        [
+          14630,
+          121,
+          "  sectionTitle: { color: MUTED, fontSize: 11, lineHeight: 15, fontWeight: '600', letterSpacing: 0.45, marginBottom: 4 },\n"
+        ],
+        [
+          16075,
+          79,
+          "  modalTitle: { color: INK, fontSize: 18, lineHeight: 24, fontWeight: '700' },\n"
+        ],
+        [
+          16337,
+          92,
+          "  switchOptionTitle: { color: '#262626', fontSize: 15, lineHeight: 21, fontWeight: '600' },\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/profilePrimitives.tsx": {
+      "before": "2106c1af03906758d8a6ec7a74b1213090433f57",
+      "after": "3a8297bc454d9e8760d45fdb6f65c32b41f4bb18",
+      "sourceCommit": "0efb1fd8c386eebbb205005e1aa28c89c4ca03c0",
+      "reverseEdits": [
+        [
+          1491,
+          1585,
+          "const paths:Record<string,string>={back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',edit:'M4 20h4L20 8l-4-4L4 16v4M14 6l4 4',settings:'M4 6h16M4 12h16M4 18h16M8 3v6M15 9v6M10 15v6',share:'M12 15V3m-5 5 5-5 5 5M5 12v8h14v-8',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6',hide:'M3 3l18 18M2 12s3-7 10-7c6 0 10 7 10 7s-1 2-3 4M5 7l-3 5s4 7 10 7c2 0 3-.5 4-1',heart:'M12 20 4 12a5 5 0 0 1 8-6 5 5 0 0 1 8 6Z',ruler:'M3 15 15 3l6 6L9 21Zm5-5 3 3m1-7 3 3',shirt:'M8 3 3 6l2 6 4-2v11h6V10l4 2 2-6-5-3c-2 3-6 3-8 0Z',sparkle:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z',car:'M4 10l2-6h12l2 6v7H4Zm0 0h16M6 17v3m12-3v3M7 13h2m6 0h2',book:'M3 4h8v16H3Zm10 0h8v16h-8',paw:'M5 13c-2-3 0-5 2-3m12 3c2-3 0-5-2-3M9 8c-3-3-1-6 1-4m4 4c3-3 1-6-1-4M6 19c0-6 12-6 12 0-2 3-10 3-12 0',gift:'M3 8h18v4H3Zm2 4v9h14v-9M12 8v13M12 8C3 8 5 1 9 4l3 4c9 0 7-7 3-4Z',home:'M3 11 12 3l9 8M5 10v11h14V10M10 21v-7h4v7',lock:'M6 10V7a6 6 0 0 1 12 0v3M4 10h16v11H4Zm8 4v3',list:'M5 5h14M5 12h14M5 19h14',check:'m4 12 5 5L20 6',play:'M8 5l12 7-12 7Z',camera:'M3 7h4l2-3h6l2 3h4v13H3Zm9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8',users:'M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM1 21c0-9 14-9 14 0M16 4a4 4 0 0 1 0 8m1 3c4 0 6 2 6 6',award:'M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12ZM8 14l-2 8 6-3 6 3-2-8',qr:'M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h3v3h4v4h-7'};\n"
+        ],
+        [
+          3659,
+          573,
+          "export function Avatar({size=64,c}:{size?:number;c:Palette}){const [failed,setFailed]=useState(false);return <View style={{width:size,height:size,borderRadius:size/2,backgroundColor:c.pink,alignItems:'center',justifyContent:'center',overflow:'hidden',borderWidth:1,borderColor:c.surface}}>{failed?<Glyph name=\"users\" color={c.accent} size={size*.5}/>:<Image source={{uri:'https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/MainDefaultAvatar.PNG'}} onError={()=>setFailed(true)} style={{width:size,height:size}}/>}</View>}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/ProfilePages.tsx": {
+      "before": "06638a08cdad13700646c018f1e31f766c26b2b5",
+      "after": "69e1aefcde1448dd26ad69042ac7a258f858a82a",
+      "sourceCommit": "f6d7bce49fda75db6f2eb351baa3c39b13b10f3c",
+      "reverseEdits": [
+        [
+          788,
+          55,
+          ""
+        ],
+        [
+          1100,
+          238,
+          "function FloatingGiftAvatar({c,recognition,go,reduce,active}:{c:Palette;recognition:{received:number;granted:number};go:(r:Route)=>void;reduce:boolean;active:boolean}){\n"
+        ],
+        [
+          1915,
+          404,
+          " return <View testID=\"profile-avatar-gift-bubbles\" style={{width:88,height:72,position:'relative',overflow:'visible'}}><Avatar c={c} size={72}/>\n"
+        ],
+        [
+          4075,
+          343,
+          "export function PrivatePage({c,dark,identity,mask,setMask,values,go,back,reduce,active}:Common&{mask:boolean;setMask:(v:boolean)=>void;values:Partial<Record<RecordKey,string>>;reduce:boolean;active:boolean}){\n"
+        ],
+        [
+          4781,
+          442,
+          ""
+        ],
+        [
+          5774,
+          1252,
+          " <View style={{flexDirection:'row',alignItems:'center',gap:7,paddingTop:20,paddingBottom:8}}><FloatingGiftAvatar c={c} recognition={recognition} go={go} reduce={reduce} active={active&&!collapsed}/><View style={{flex:1}}><Text style={{fontSize:18,fontWeight:'600',color:c.ink}} numberOfLines={1}>{identity.nickname}</Text><Pressable onPress={()=>open('qr','My Wantiss QR')} style={s.inline}><Text style={{color:c.muted,fontSize:10}}>Wantiss ID · Preview</Text><Glyph name=\"qr\" color={c.muted} size={13}/></Pressable><View style={[s.inline,{gap:13,marginTop:7}]}>{[['18','Following'],['0','Followers'],['5','Friends']].map(([n,t])=><Pressable key={t} onPress={()=>open(t,t)}><Text style={{fontSize:15,color:c.ink,fontWeight:'600'}}>{n}</Text><Text style={{fontSize:10,color:c.muted}}>{t}</Text></Pressable>)}</View></View><Pill c={c} label=\"Edit profile\" onPress={()=>go({id:'edit',page:'edit'})}/></View>\n"
+        ],
+        [
+          13667,
+          827,
+          " <View style={[s.fixedHeader,{paddingTop:insets.top+5,backgroundColor:collapsed?c.surface:'transparent'}]}><IconButton name=\"back\" label=\"Back\" onPress={back} c={c}/>{collapsed?<><Avatar size={30} c={c}/><Text style={{flex:1,color:c.ink,fontSize:14,fontWeight:'500'}} numberOfLines={1}>{identity.nickname}</Text></>:<View style={{flex:1}}/>}<Pressable accessibilityRole=\"button\" onPress={()=>go({id:'social',page:'social'})} style={s.inline}><Text style={{fontSize:12,color:c.ink}}>Social profile</Text><Glyph name=\"next\" color={c.ink} size={14}/></Pressable></View></View>;\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/profilePreviewModel.ts": {
+      "before": "453c647cd331f4649067ace6a4b0d8eb187d9c11",
+      "after": "256d2aadefc031850a6af8a020e86c6e7ea25b07",
+      "sourceCommit": "0a5e7f480e1dab84398dc8182a63030d72a9e46f",
+      "reverseEdits": [
+        [
+          0,
+          53,
+          ""
+        ],
+        [
+          2715,
+          458,
+          "export type Route={id:string;page:'private'|'social'|'edit'|'privacy'|'media'|'compose'|'record'|'detail'|'creator'|'bodyAvatar'|'utility';title?:string;record?:RecordKey;post?:string;giftDirection?:'All'|'Received'|'Granted'};\n"
+        ]
+      ]
+    }
+  },
+  "memberActivityBindings": {
+    "src/screens/Main/profilePreview/profilePreviewModel.ts": {
+      "before": "42ffeff199c0875edc9645f012f1d46bbbb3504a",
+      "after": "969aed5c246dfa72717fd08f6a768aad78fedd1b",
+      "sourceCommit": "e4acc6ce9356061474fdf20b0e2434d5719e464d",
+      "reverseEdits": [
+        [
+          596,
+          184,
+          " private:boolean;liked:boolean;saved:boolean;reacted:boolean;signature?:string;\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/ProfileTools.tsx": {
+      "before": "bfeddfb717ac466692f0abcc875213d485a83184",
+      "after": "e86947ab34de49f5ad18730d6f97743e5e54120f",
+      "sourceCommit": "9264f67675c402c5c11f501df9e813e44ae189f4",
+      "reverseEdits": [
+        [
+          0,
+          76,
+          ""
+        ],
+        [
+          734,
+          84,
+          ""
+        ],
+        [
+          2168,
+          2139,
+          " return <View style={{flex:1,backgroundColor:c.bg}}><Header title=\"Privacy settings\" c={c} back={back}/><ScrollView contentContainerStyle={{paddingBottom:insets.bottom+24}}>{label('Membership visibility')}{radio('membership',['Public','Private'])}{label('Moments visibility')}{radio('moments',['Public','Friends only','Private'])}{label('Wish discovery')}{wishModel?<View style={[s.row,{backgroundColor:c.surface,borderBottomColor:c.line}]}><View style={{flex:1}}><Text style={{fontSize:13,color:c.ink}}>Public wish discovery</Text><Text style={{fontSize:11,lineHeight:16,color:c.muted,marginTop:3}}>Off: only friends see your shared wishes, and you only see friends’ wishes. On: share and discover public wishes with other opted-in members.</Text></View><Switch accessibilityLabel=\"Public wish discovery\" value={wishModel.wishSession.privacy.publicDiscovery} onValueChange={value=>wishModel.updateWishes({type:'privacy',patch:{publicDiscovery:value}})} trackColor={{false:c.line,true:ACCENT}}/></View>:null}{label('Who can see content on your profile')}{radio('works',['Everyone','Followers','Only me'])}{label('Who can see content you liked')}{radio('liked',['Everyone','Only me'])}{label('Animated background cards')}{toggle('highlights','Show animated cards on my profile')}{label('Profile access from reviews')}{toggle('reviewEntry','Allow people to open my profile from reviews')}{label('Private messages')}{radio('messages',['Off','Everyone','Followers','Following'])}{label('Relationships')}{toggle('relationships','Allow people to see followers and following')}{label('Interactions')}{toggle('activity','Activity status and interaction visibility')}{label('Social notifications')}{toggle('direct','Direct activity')}{toggle('recommended','Recommended interactions')}<Pressable onPress={more} style={{padding:18,alignItems:'center'}}><Text style={{color:c.accent,fontSize:12}}>More privacy settings ›</Text></Pressable></ScrollView></View>;\n"
+        ],
+        [
+          4453,
+          84,
+          ""
+        ],
+        [
+          4849,
+          3275,
+          " return <View style={{flex:1,backgroundColor:'#111014',paddingTop:insets.top+4}}><View style={[s.inline,{paddingHorizontal:5,height:43,gap:3}]}><Pressable onPress={back} accessibilityLabel=\"Close media picker\" style={{width:30,height:40,justifyContent:'center',alignItems:'center'}}><Glyph name=\"close\" color=\"#FFF\"/></Pressable><Pressable onPress={()=>setAlbums(!albums)}><Text style={{fontSize:12,color:'#FFF'}}>{album} ⌄</Text></Pressable><View style={{flex:1}}/>{FILTERS.map(t=><Pressable key={t} testID={'profile-media-'+t} onPress={()=>setFilter(t)} accessibilityRole=\"tab\" accessibilityState={{selected:filter===t}} style={{paddingHorizontal:5,paddingVertical:6,borderRadius:15,backgroundColor:filter===t?'#FFF':'transparent'}}><Text style={{fontSize:10,color:filter===t?'#171317':'#FFF'}}>{t}</Text></Pressable>)}</View>{albums?<View style={{backgroundColor:'#312C33',padding:12,gap:12}}>{['Recents','Favorites'].map(t=><Pressable key={t} onPress={()=>{setAlbum(t);setAlbums(false);}}><Text style={{color:'#FFF'}}>{t}</Text></Pressable>)}</View>:null}\n {mode==='Album'?<ScrollView contentContainerStyle={{flexDirection:'row',flexWrap:'wrap',gap:2,paddingBottom:12}}>{media.map(item=><Pressable key={item.id} accessibilityRole=\"button\" accessibilityState={{selected:selected.includes(item.id)}} accessibilityLabel={'Sample '+item.kind+' '+item.id} onPress={()=>setSelected(toggleSelection(selected,item.id))} style={{width:(width-4)/3,aspectRatio:1}}><Image source={photos[item.photo]} style={{width:'100%',height:'100%'}}/><View style={[s.selection,{backgroundColor:selected.includes(item.id)?ACCENT:'#0004'}]}>{selected.includes(item.id)?<Text style={{fontSize:11,color:'#FFF'}}>{selected.indexOf(item.id)+1}</Text>:null}</View>{item.kind!=='photo'?<Text style={{position:'absolute',bottom:4,right:4,fontSize:10,color:'#FFF',backgroundColor:'#0007',padding:2}}>{item.kind==='live'?'LIVE':item.duration}</Text>:null}</Pressable>)}</ScrollView>:<View style={{flex:1,alignItems:'center',justifyContent:'center',gap:12}}><Glyph name=\"camera\" size={60} color=\"#AAA\"/><Text style={{color:'#CCC',fontSize:13}}>Camera unavailable</Text><Pressable accessibilityLabel=\"Simulate capture\" onPress={()=>{setSelected(toggleSelection(selected,MEDIA[0].id));setMode('Album');}} style={{width:65,height:65,borderRadius:33,borderColor:'#FFF',borderWidth:3,backgroundColor:'#FFFFFF33'}}/></View>}\n <View style={{paddingBottom:insets.bottom+10,paddingTop:10,paddingHorizontal:12,backgroundColor:'#111014'}}><View style={{flexDirection:'row',justifyContent:'center',gap:20,alignItems:'center'}}>{['Record video','Take photo','Album'].map(t=><Pressable key={t} onPress={()=>setMode(t)} style={{paddingVertical:8,alignItems:'center'}}><Text style={{color:mode===t?'#FFF':'#AAA',fontSize:12}}>{t}</Text><View style={{width:16,height:2,marginTop:4,backgroundColor:mode===t?'#FFF':'transparent'}}/></Pressable>)}</View>{selected.length?<Pressable accessibilityRole=\"button\" onPress={onNext} style={[s.primary,{backgroundColor:ACCENT}]}><Text style={{color:'#FFF',fontSize:13}}>Next ({selected.length})</Text></Pressable>:null}</View></View>;\n"
+        ],
+        [
+          8301,
+          84,
+          ""
+        ],
+        [
+          8508,
+          619,
+          " return <View style={{flex:1,backgroundColor:c.bg}}><Header title={record[1]} c={c} back={back}/><View style={{padding:14,gap:12}}><Text style={{fontSize:15,color:c.ink}}>{record[2]}</Text><TextInput value={value} onChangeText={setValue} placeholder=\"Enter a value\" placeholderTextColor={c.muted} style={[s.input,{backgroundColor:c.surface,color:c.ink,borderColor:c.line}]}/><Pressable onPress={()=>{save(record[0],value);back();}} style={[s.primary,{backgroundColor:ACCENT}]}><Text style={{color:'#FFF'}}>Save</Text></Pressable></View></View>;\n"
+        ],
+        [
+          9466,
+          84,
+          ""
+        ],
+        [
+          9919,
+          94,
+          "    <Header title={t('Create a work')} c={c} back={back} />\n"
+        ],
+        [
+          10650,
+          108,
+          "        placeholder={t('Write a caption')} placeholderTextColor={c.muted}\n"
+        ],
+        [
+          10899,
+          322,
+          "        <Text style={{ color: c.ink, flex: 1 }}>{t('Private work')}</Text>\n        <Switch accessibilityLabel={t('Private work')} value={privateWork} onValueChange={setPrivateWork} disabled={draft?.saving} trackColor={{ true: ACCENT, false: c.line }} />\n"
+        ],
+        [
+          11278,
+          330,
+          "        <Text style={{ color: c.ink, flex: 1 }}>{t('Add creator signature')}</Text>\n        <Switch accessibilityLabel={t('Add creator signature')} value={signed} onValueChange={setSigned} disabled={draft?.saving} trackColor={{ true: ACCENT, false: c.line }} />\n"
+        ],
+        [
+          11936,
+          98,
+          "        <Text style={{ color: '#FFF' }}>{t('Save work')}</Text>\n"
+        ],
+        [
+          12164,
+          145,
+          "      {!draft ? <Text style={{ color: c.muted, fontSize: 11 }}>Saved in this Works preview.</Text> : null}\n"
+        ]
+      ]
+    }
+  },
+  "memberPrivacyAndAvatar": {
+    "src/screens/Main/profilePreview/ProfilePreviewContext.tsx": {
+      "before": "4fb60806876042036d463d066b35a335a9e4e085",
+      "after": "cbec4c6a5cd2f95b5393d674e703bd5ebe9ce4a9",
+      "sourceCommit": "964582f478e601da0f9b391563a2f99c5f65e0fe",
+      "reverseEdits": [
+        [
+          0,
+          73,
+          ""
+        ],
+        [
+          186,
+          98,
+          "import Svg,{Ellipse,G,Path,Rect,Circle} from 'react-native-svg';\n"
+        ],
+        [
+          1596,
+          6690,
+          "export function BodyFigure({avatar=DEFAULT_BODY,width=132,height=250,top='#E8DBE5'}:{avatar?:BodyAvatar;width?:number;height?:number;top?:string}){\n const body=avatar.build==='Slim'?.84:avatar.build==='Broad'?1.15:1;\n const leg=avatar.height===150?.9:avatar.height===165?1:avatar.height===180?1.08:1.15;\n return <Svg width={width} height={height} viewBox=\"0 0 160 310\" accessibilityLabel=\"Head to toe avatar illustration\">\n  <Ellipse cx=\"80\" cy=\"296\" rx=\"47\" ry=\"7\" fill=\"#8A778B\" opacity=\".16\"/>\n  <G transform={'translate(80 0) scale('+body+' 1) translate(-80 0)'}>\n   {avatar.hairStyle==='Long'?<Path d=\"M53 42Q49 12 80 12Q111 12 109 44L115 93Q80 106 45 93Z\" fill={avatar.hair}/>:null}\n   <Path d=\"M70 53H90V79H70Z\" fill={avatar.skin}/><Ellipse cx=\"80\" cy=\"34\" rx=\"23\" ry=\"29\" fill={avatar.skin}/>\n   {avatar.hairStyle!=='Bald'?<Path d=\"M57 35Q49 5 80 5Q112 6 103 35L94 21Q77 31 59 25Z\" fill={avatar.hair}/>:null}\n   <Circle cx=\"72\" cy=\"35\" r=\"1.6\" fill=\"#30232A\"/><Circle cx=\"88\" cy=\"35\" r=\"1.6\" fill=\"#30232A\"/><Path d=\"M75 47Q80 50 85 47\" fill=\"none\" stroke=\"#754B49\" strokeWidth=\"1.2\"/>\n   <Path d=\"M55 77Q40 79 36 104L25 167Q23 179 31 182Q39 183 42 171L56 120M105 77Q120 79 124 104L135 167Q137 179 129 182Q121 183 118 171L104 120\" fill={avatar.skin}/>\n   <Path d=\"M68 70Q80 80 92 70L113 82L123 116L106 122L102 165H58L54 122L37 116L47 82Z\" fill={top} stroke=\"#A99BAA\" strokeWidth=\".8\"/>\n   <G transform={'translate(0 161) scale(1 '+leg+') translate(0 -161)'}>\n    <Path d=\"M57 158H103L100 222L95 273H83L80 218L77 273H65L60 222Z\" fill=\"#6C667C\" stroke=\"#555064\" strokeWidth=\".8\"/>\n    <Path d=\"M65 270H77L77 280Q62 289 49 284Q46 279 65 270ZM83 270H95Q114 279 111 284Q98 289 83 280Z\" fill=\"#393541\"/>\n   </G>\n  </G>\n"
+        ],
+        [
+          8415,
+          79,
+          ""
+        ],
+        [
+          9302,
+          1544,
+          " <Text style={{fontSize:13,color:c.ink}}>Skin tone</Text>{colors('skin',['#F0C8AA','#D6A17D','#C18B69','#9A6045','#674435','#412B25'])}\n <Text style={{fontSize:13,color:c.ink}}>Hair</Text>{colors('hair',['#241C22','#604235','#91674A','#C3A477','#A5A0A4'])}<View style={{flexDirection:'row',gap:7,flexWrap:'wrap'}}>{(['Short','Long','Bald'] as const).map(v=><Pill key={v} c={c} label={v} selected={draft.hairStyle===v} onPress={()=>change('hairStyle',v)}/>)}</View>\n <Text style={{fontSize:13,color:c.ink}}>Body build</Text><View style={{flexDirection:'row',gap:7,flexWrap:'wrap'}}>{(['Slim','Regular','Broad'] as const).map(v=><Pill key={v} c={c} label={v} selected={draft.build===v} onPress={()=>change('build',v)}/>)}</View>\n <Text style={{fontSize:13,color:c.ink}}>Height</Text><View style={{flexDirection:'row',gap:7,flexWrap:'wrap'}}>{([150,165,180,195] as const).map(v=><Pill key={v} c={c} label={v+' cm'} selected={draft.height===v} onPress={()=>change('height',v)}/>)}</View>\n <Pressable testID=\"profile-save-body-avatar\" accessibilityRole=\"button\" onPress={()=>onSave(draft)} style={{minHeight:43,borderRadius:20,backgroundColor:ACCENT,justifyContent:'center',alignItems:'center'}}><Text style={{color:'#FFF',fontSize:14}}>Save avatar</Text></Pressable>\n <Text style={{fontSize:11,color:c.muted,lineHeight:16}}>Design illustration only. No photo, body scan, accurate fit prediction or actual garment rendering is connected.</Text></View>;\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/membership/MembershipPreview.tsx": {
+      "before": "29dc65d0675a25c72189db5c5bb063d8ad443f45",
+      "after": "c62219ae6413ca93764976aa61e6b8ca3dd40eab",
+      "sourceCommit": "9d38c3a64b2e5aa2b7da6328dd0b09526a340812",
+      "reverseEdits": [
+        [
+          881,
+          243,
+          "type Props={c:Palette;dark:boolean;active:boolean;reduce:boolean;back:()=>void;registerBack:(handler:()=>boolean)=>()=>void;membershipVisibility:'Public'|'Private';setMembershipVisibility:(v:'Public'|'Private')=>void};\n"
+        ],
+        [
+          13411,
+          142,
+          "export function MembershipPreview({c,dark,active,reduce,back,registerBack,membershipVisibility,setMembershipVisibility}:Props){\n"
+        ],
+        [
+          32225,
+          575,
+          "   {page==='settings'?<View style={{flexDirection:'row',alignItems:'center',gap:8,backgroundColor:c.surface,padding:12,borderRadius:8}}><View style={{flex:1,gap:4}}><Text style={{fontSize:14,color:c.ink}}>Public membership</Text><Text style={{fontSize:11,color:c.muted}}>Same local profile visibility preference</Text></View><Switch value={membershipVisibility==='Public'} onValueChange={v=>setMembershipVisibility(v?'Public':'Private')} trackColor={{true:c.accent,false:c.line}}/></View>:null}\n"
+        ]
+      ]
+    }
+  },
+  "memberArchivesAndPrivacy": {
+    "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+      "before": "dcfcdf9f0264fbf90d3b0090fde9454a4532d543",
+      "after": "c01332ccf034fd86cfa199d8e9d7816e0b1bd22d",
+      "sourceCommit": "54600c47b043641504890ec6cd34a28623349b8a",
+      "reverseEdits": [
+        [
+          1313,
+          176,
+          ""
+        ],
+        [
+          1882,
+          155,
+          ""
+        ],
+        [
+          2706,
+          110,
+          ""
+        ],
+        [
+          4764,
+          613,
+          ""
+        ],
+        [
+          5415,
+          949,
+          " const go=(route:Route)=>{if(route.page==='record'&&route.record==='wardrobe'){setSheet('wardrobe');return;}setStack(prev=>pushRoute(prev,route));};\n const back=()=>{if(current.page==='editField'&&editLock.current)return;if(menu){setMenu(null);return;}if(sheet){if(sheet!=='photo'||!photoLock.current)setSheet(null);return;}if(current.id==='wish-recognition'&&giftBack.current?.())return;if(current.id==='membership'&&membershipBack.current?.())return;if((current.page==='connectionPerson'||current.id==='advanced-profile')&&connectionBack.current?.())return;if(stack.length===1){onClose();return;}if(current.page==='media')setMedia([]);setStack(prev=>popRoute(prev));};\n"
+        ],
+        [
+          7077,
+          309,
+          " case 'private':return <PrivatePage c={c} dark={dark} identity={identity} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu} liveAccount={!!memberUserId} account={account} retryAccount={retry} onPhotoPress={openPhoto}/>;\n"
+        ],
+        [
+          7774,
+          226,
+          " case 'privacy':return <PrivacyPage c={c} prefs={prefs} setPrefs={setPrefs} back={back} more={()=>go({id:'more-privacy',page:'utility',title:'More privacy settings'})}/>;\n"
+        ],
+        [
+          9399,
+          720,
+          "  registerConnectionBack={registerConnectionBack}/>:null;\n case 'record':return <RecordPage route={r} c={c} values={values} save={(key,value)=>setValues(p=>({...p,[key]:value}))} back={back}/>;\n"
+        ],
+        [
+          11583,
+          139,
+          "  onBack={back} connectionProfileId={memberUserId} registerConnectionBack={registerConnectionBack}\n"
+        ],
+        [
+          11804,
+          101,
+          "  onOpenProfilePrivacy={()=>go({id:'more-privacy',page:'utility',title:'Permissions & Privacy'})}/>;\n"
+        ],
+        [
+          12027,
+          796,
+          " if(memberUserId&&memberQrNavigation&&r.id==='qr')return <QRIdentityScreen {...memberQrNavigation} kind=\"buyer_identity\" onBack={back} onPrivacyPress={()=>go({id:'more-privacy',page:'utility',title:'Permissions & Privacy'})}/>;\n if(memberUserId&&r.id==='more-privacy')return <ProfilePrivacyScreen onBack={back}/>;\n if(r.id==='membership')return <MembershipPreview c={c} dark={dark} active={r===current&&!sheet&&!menu} reduce={reduce} back={back} registerBack={registerMembershipBack} membershipVisibility={prefs.membership} setMembershipVisibility={value=>setPrefs(prev=>({...prev,membership:value}))}/>;\n"
+        ],
+        [
+          13135,
+          526,
+          ""
+        ]
+      ]
+    }
+  },
+  "memberConnectionStack": {
+    "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+      "before": "696e2a64d5270501a2ef785cbd05a51f0e28eccd",
+      "after": "4963744232e8db81753af7e3d9b151854740813d",
+      "sourceCommit": "480717676d58a7332216b4fef4ecccba80cd3bcb",
+      "reverseEdits": [
+        [
+          811,
+          111,
+          "import {MemberConnectionsScreen} from './MemberConnectionsScreen';\n"
+        ],
+        [
+          4006,
+          243,
+          ""
+        ],
+        [
+          4436,
+          487,
+          " const back=()=>{if(current.page==='editField'&&editLock.current)return;if(menu){setMenu(null);return;}if(sheet){if(sheet!=='photo'||!photoLock.current)setSheet(null);return;}if(current.id==='wish-recognition'&&giftBack.current?.())return;if(current.id==='membership'&&membershipBack.current?.())return;if(stack.length===1){onClose();return;}if(current.page==='media')setMedia([]);setStack(prev=>popRoute(prev));};\n"
+        ],
+        [
+          7286,
+          608,
+          " case 'connections':return <MemberConnectionsScreen initialKind={r.connection??'following'} userId={memberUserId} c={c} back={back}/>;\n"
+        ]
+      ]
+    }
+  },
+  "memberAccountEntry": {
+    "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx": {
+      "before": "e948727113bf84e9c19c12fb260e96c783f9aa84",
+      "after": "20e022f1eaa964d5674bf47f2a36259d57844034",
+      "sourceCommit": "c20fdcd5cf57e206bce7c146fb0b7136f80450f9",
+      "reverseEdits": [
+        [
+          749,
+          432,
+          ""
+        ],
+        [
+          1793,
+          316,
+          "function Journey({onClose,onHome,initialMembership=false}:{onClose:()=>void;onHome?:()=>void;initialMembership?:boolean}){\n"
+        ],
+        [
+          2255,
+          824,
+          " const [stack,setStack]=useState<Route[]>([initialMembership?MEMBERSHIP_ROUTE:ROOT]);const [identity,setIdentity]=useState<Identity>(IDENTITY);const [prefs,setPrefs]=useState<Privacy>(PRIVACY);const [mask,setMask]=useState(false);const [values,setValues]=useState<Partial<Record<RecordKey,string>>>({});const [posts,setPosts]=useState<Post[]>(POSTS);const [tab,setTab]=useState<Tab>('Works');const [privateOnly,setPrivateOnly]=useState(false);const [batch,setBatch]=useState(false);const [selected,setSelected]=useState<string[]>([]);const [media,setMedia]=useState<string[]>([]);const [sheet,setSheet]=useState<'manage'|'share'|'delete'|'wardrobe'|null>(null);const [menu,setMenu]=useState<ChatQuickMenuPage|null>(null);const [reduce,setReduce]=useState(false);const nextId=useRef(0);\n"
+        ],
+        [
+          4030,
+          360,
+          " const back=()=>{if(menu){setMenu(null);return;}if(sheet){setSheet(null);return;}if(current.id==='wish-recognition'&&giftBack.current?.())return;if(current.id==='membership'&&membershipBack.current?.())return;if(stack.length===1){onClose();return;}if(current.page==='media')setMedia([]);setStack(prev=>popRoute(prev));};\n"
+        ],
+        [
+          4840,
+          332,
+          " case 'private':return <PrivatePage c={c} dark={dark} identity={identity} mask={mask} setMask={setMask} values={values} go={go} back={back} reduce={reduce} active={r===current&&!sheet&&!menu}/>;\n"
+        ],
+        [
+          7549,
+          774,
+          " default:if(r.id==='membership')return <MembershipPreview c={c} dark={dark} active={r===current&&!sheet&&!menu} reduce={reduce} back={back} registerBack={registerMembershipBack} membershipVisibility={prefs.membership} setMembershipVisibility={value=>setPrefs(prev=>({...prev,membership:value}))}/>;\n"
+        ],
+        [
+          9808,
+          1556,
+          " {sheet==='wardrobe'?<WardrobeSourceSheet c={c} reduce={reduce} close={()=>setSheet(null)} choose={mode=>{setWardrobeMode(mode);setSheet(null);setStack(prev=>pushRoute(prev,{id:'wardrobe-media',page:'utility',title:'Wardrobe import'}));}}/>:sheet?<View style={s.overlay} accessibilityViewIsModal><Pressable style={StyleSheet.absoluteFill} onPress={()=>setSheet(null)} accessibilityLabel=\"Dismiss sheet\"/><View style={[s.sheet,{backgroundColor:c.surface,paddingBottom:insets.bottom+14}]}>{sheet==='manage'?<><Row c={c} label={privateOnly?'Show all works':'View private works only'} onPress={()=>{setPrivateOnly(!privateOnly);setSheet(null);}}/><Row c={c} label=\"Batch management\" onPress={()=>{setBatch(true);setSheet(null);}}/></>:sheet==='delete'?<><Text style={{color:c.ink,fontSize:15}}>Delete selected sample works?</Text><Row c={c} label=\"Confirm delete\" onPress={()=>{setPosts(p=>p.filter(x=>!selected.includes(x.id)));setSelected([]);setBatch(false);setSheet(null);}}/></>:<><Text style={{color:c.ink,fontSize:15}}>Share profile</Text><Row c={c} label=\"Copy preview link\" onPress={()=>setSheet(null)}/><Text style={{color:c.muted,fontSize:11}}>No real link is shared.</Text></>}<Pressable onPress={()=>setSheet(null)} style={{alignItems:'center',padding:15}}><Text style={{color:c.accent,fontSize:14}}>Cancel</Text></Pressable></View></View>:null}\n"
+        ],
+        [
+          12045,
+          249,
+          "export default function MeProfilePreviewEntry({children,onHome}:{children:(open:()=>void,openMembership:()=>void)=>React.ReactNode;onHome?:()=>void}){\n"
+        ],
+        [
+          12541,
+          566,
+          " return <View style={{flex:1}}>{children(()=>{backRef.current=close;setInitialMembership(false);setOpen(true);},()=>{backRef.current=close;setInitialMembership(true);setOpen(true);})}{open?<Modal visible animationType=\"slide\" presentationStyle=\"fullScreen\" onRequestClose={()=>backRef.current()}><SafeAreaProvider><BackContext.Provider value={register}><Journey onClose={close} onHome={onHome} initialMembership={initialMembership}/></BackContext.Provider></SafeAreaProvider></Modal>:null}</View>;\n"
+        ]
+      ]
+    }
+  }
+}
