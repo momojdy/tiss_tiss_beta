@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## Combined candidate integration checkpoint
+
+Agent 3 verified all pending presentation patches together in an isolated checkout. The combined replay covers eight features, the Stayz inventory path and Agent 4’s Wallet transfer result. New [test patch 0027](patches/0027-exact-approved-home-preview-assertions.patch) is reserved to four expectations in `tests/home-design-preview.test.cjs` and records current approved routing, artwork layout, group name presentation and read-only Wallet behavior. At Consumer `14349ff5cfb67b5b2ed5fc059a52b699bbde2238` and Admin `9d941754488c31daa5e28a81145250dc783cc2dc`, the original Consumer suite passed 440 of 453 and the isolated stack passed 448. Purchase passed 20 of 20. Five inherited wider preview checks, native verification, reference comparisons and Agent 2 integration remain open. [Procedure and results](verification/next-visual/README.md#combined-visual-candidate-replay)
+
 ## Vendor Overview financial error candidate
 
 [Patch 0025](patches/0025-vendor-overview-financial-error-description.patch) restores the registered Vendor financial summary description while retaining the existing Retry action. Consumer application base `f6d282e8f3502d17e00bdfaf3ca6f3f62d3af7a6` and Admin main `6854d0b38b5ffa7e2408cfc77795c8f7354d6d9a` had byte-identical catalogues for Vendor and Wardrobe. Agent 3 verified 15 mounted cases across five account settings and both appearance modes, with a synthetic French error capture. Agent 2 owns source integration and should record the verified revision. Agent 5 retains translation publication. [Replay, evidence and next reservation](verification/next-visual/README.md#vendor-overview-financial-summary)

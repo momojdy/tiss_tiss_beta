@@ -24,6 +24,7 @@ const registered = ['woulib', 'konsoliss', 'stayz', 'flyz', 'frenzies', 'artsLit
 
 if (!web || !out || !title) throw new Error('Pass a web export, evidence directory and VISUAL_FEATURE.');
 const dark = process.env.VISUAL_MODE === 'dark';
+const capture = process.env.VISUAL_CAPTURE !== '0';
 const expectTabs = process.env.EXPECT_FEATURE_TABS === '1';
 const expectAppearance = process.env.EXPECT_FEATURE_APPEARANCE === '1';
 const probePersistence = process.env.PROBE_FEATURE_PERSISTENCE === '1';
@@ -187,7 +188,7 @@ async function handle({ route, method, endpoint, url, respond }) {
               assert.equal(result.internalDiagnosticVisible, false);
               await page.getByRole('alert').getByText('Please try again.', { exact: true }).waitFor();
             }
-            await page.screenshot({ path: path.join(out, 'stayz-inventory-error.png'), animations: 'disabled' });
+            if (capture) await page.screenshot({ path: path.join(out, 'stayz-inventory-error.png'), animations: 'disabled' });
             await button('Try again').click();
             await label('3 stays found').waitFor();
             for (const item of publicStayzRows) await label(item.title).waitFor();
@@ -278,7 +279,7 @@ async function handle({ route, method, endpoint, url, respond }) {
             assert.equal(result.closeButton, true);
           }
           await fields[3].blur();
-          await page.screenshot({ path:path.join(out, 'konsoliss-calculator.png'), animations:'disabled' });
+          if (capture) await page.screenshot({ path:path.join(out, 'konsoliss-calculator.png'), animations:'disabled' });
           if (result.closeButton) {
             await close.press('Enter');
             await dialog.waitFor({ state:'hidden' });
@@ -312,7 +313,7 @@ async function handle({ route, method, endpoint, url, respond }) {
           if (process.env.EXPECT_BIDZ_CONTROLS === '1') {
             for (const { width, text } of Object.values(result.categoryWidths)) assert(text <= width);
           }
-          await page.screenshot({ path:path.join(out, 'bidz-categories.png'), animations:'disabled' });
+          if (capture) await page.screenshot({ path:path.join(out, 'bidz-categories.png'), animations:'disabled' });
           await search.fill('synthetic auction search');
           await root.getByText('Search results', { exact:true }).waitFor();
           await root.getByText(unavailable, { exact:true }).waitFor();
@@ -360,7 +361,7 @@ async function handle({ route, method, endpoint, url, respond }) {
             assert.equal(result.sortButton, true);
             assert.equal(result.retryButton, true);
           }
-          await page.screenshot({ path:path.join(out, 'bidz-bidding-guard.png'), animations:'disabled' });
+          if (capture) await page.screenshot({ path:path.join(out, 'bidz-bidding-guard.png'), animations:'disabled' });
           await root.getByTestId('bidz-back').click();
           await root.getByText('Bidz Battles.', { exact:true }).waitFor();
           await root.getByTestId('bidz-back').click();
@@ -423,7 +424,7 @@ async function handle({ route, method, endpoint, url, respond }) {
             if (behind) result.tabReachedBackground = true;
           }
           result.tabReachedBackground ??= false;
-          await page.screenshot({ path:path.join(out, 'rideza-search-guard.png'), animations:'disabled' });
+          if (capture) await page.screenshot({ path:path.join(out, 'rideza-search-guard.png'), animations:'disabled' });
           await quick.click();
           await button('Close menu', root).waitFor();
           result.coveredSearchInputExposed = await inAccessibilityTree('search-input');
@@ -515,7 +516,7 @@ async function handle({ route, method, endpoint, url, respond }) {
           else await root.getByLabel('Filters', { exact:true }).click();
           await panel.getByText(unavailable, { exact:true }).waitFor();
           assert.equal(await panel.getByRole('textbox').count(), 0);
-          await page.screenshot({ path:path.join(out, 'services-filters-guard.png'), animations:'disabled' });
+          if (capture) await page.screenshot({ path:path.join(out, 'services-filters-guard.png'), animations:'disabled' });
           if (result.namedBackdropButton) await backdrop.press('Enter');
           else await button('Close', panel).click();
           await panel.waitFor({ state:'hidden' });
@@ -563,7 +564,7 @@ async function handle({ route, method, endpoint, url, respond }) {
           await panel.getByText(unavailable, { exact:true }).waitFor();
           await button('Wantiss Messages', panel).waitFor();
           result.inquiriesCloseCount = await panel.getByText('Close', { exact:true }).count();
-          await page.screenshot({ path:path.join(out, 'habita-inquiries.png'), animations:'disabled' });
+          if (capture) await page.screenshot({ path:path.join(out, 'habita-inquiries.png'), animations:'disabled' });
           await button('Close', panel).first().click();
           await panel.waitFor({ state:'hidden' });
           result.inquiriesCloseReturned = await state.isVisible();
@@ -643,7 +644,7 @@ async function handle({ route, method, endpoint, url, respond }) {
               return control.left >= rail.left - 1 && control.right <= rail.right + 1;
             });
             if (process.env.EXPECT_GLOWZ_STATUS_SELECTED === '1') assert.equal(result.cancelledTabFullyVisible, true);
-            await page.screenshot({ path:path.join(out, 'glowz-booking-status.png'), animations:'disabled' });
+            if (capture) await page.screenshot({ path:path.join(out, 'glowz-booking-status.png'), animations:'disabled' });
             await tab('Favorites').press('Enter');
             const favorite = page.getByRole('tablist').filter({ has:tab('Professionals') });
             await favorite.getByRole('tab', { name:'Services', exact:true }).press('Enter');
@@ -686,7 +687,7 @@ async function handle({ route, method, endpoint, url, respond }) {
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), viewport.width);
         await page.evaluate(() => document.fonts.ready);
-        await page.screenshot({ path: path.join(out, feature + '-' + result.mode + '.png'), animations: 'disabled' });
+        if (capture) await page.screenshot({ path: path.join(out, feature + '-' + result.mode + '.png'), animations: 'disabled' });
         fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify(result, null, 2) + '\n');
         console.log(JSON.stringify(result));
       },

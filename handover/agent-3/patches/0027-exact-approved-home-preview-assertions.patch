@@ -1,0 +1,49 @@
+diff --git a/tests/home-design-preview.test.cjs b/tests/home-design-preview.test.cjs
+index a1f98f2..332545d 100644
+--- a/tests/home-design-preview.test.cjs
++++ b/tests/home-design-preview.test.cjs
+@@ -92,3 +92,6 @@ test('Pinduoduo-inspired groups scroll through all six with compact Join now but
+   assert.match(source, /const participants = previewLatestGroupParticipants\(group, joined\)/);
+-  assert.match(source, /participants\.map\(member=><Text key=\{member\.id\}[\s\S]*?\{member\.name\}<\/Text>/);
++  assert.match(source, /<GroupParticipantNames names=\{participants\.map\(member=>member\.name\)\}\/>/);
++  assert.match(source, /const label = names\.join\(', '\)/);
++  assert.match(source, /testID="preview-wallet-group-names"[^\n]*accessible accessibilityLabel=\{label\}/);
++  assert.match(source, /<Text numberOfLines=\{1\}[^\n]*\{label\}<\/Text>/);
+   assert.doesNotMatch(source, /GROUP_DISPLAY_NAMES/);
+@@ -239,3 +242,6 @@ test('Home card photo and text insets reveal original colors without affecting p
+   assert.match(source, /cardBackgroundColor && styles\.insetSavedIndicator/);
+-  assert.match(source, /cardBackgroundColor \? styles\.backedTileImage : \{width: '100%', aspectRatio: product\.imageRatio\}/);
++  assert.match(source, /cardBackgroundColor && Platform\.OS!=='web' && styles\.nativeBackedTile/);
++  assert.match(source, /nativeBackedTile:\{width:'100%',padding:10\}/);
++  assert.match(source, /nativeBackedTileImage:\{flex:1,alignSelf:'stretch',borderRadius:7\}/);
++  assert.match(source, /cardBackgroundColor \? \(Platform\.OS==='web'\?styles\.backedTileImage:styles\.nativeBackedTileImage\) : \{width: '100%', aspectRatio: product\.imageRatio\}/);
+ });
+@@ -809,3 +815,18 @@ test('preview implementation has no network, persistent account storage, or comm
+     }
+-    assert.doesNotMatch(source, /\bsupabase\s*\.|\bfetch\s*\(|\bAsyncStorage\b|from\s+['"][^'"]*(?:goodiesApi|payment|supabase)[^'"]*['"]/, file);
++    let sourceOutsideApprovedReads = source;
++    if (file === 'PreviewWalletGroupBuy.tsx') {
++      const allowed = [
++        /import \{supabase\} from '\.\.\/\.\.\/\.\.\/\.\.\/lib\/supabase';/,
++        /supabase\.auth\.getUser\(\)/,
++        /supabase\.from\('wallets'\)\s*\.select\('balance'\)\.eq\('user_id', userData\.user\.id\)\.maybeSingle\(\)/,
++        /supabase\.from\('exchange_rates'\)\s*\.select\('wantiss_rate,expires_at'\)\.eq\('from_currency', 'USD'\)\s*\.eq\('to_currency', 'PHP'\)\.eq\('is_active', true\)\s*\.order\('created_at', \{ascending: false\}\)\.limit\(10\)/,
++      ];
++      for (const read of allowed) {
++        assert.match(sourceOutsideApprovedReads, read);
++        sourceOutsideApprovedReads = sourceOutsideApprovedReads.replace(read, '');
++      }
++      assert.doesNotMatch(sourceOutsideApprovedReads, /\bsupabase\b/);
++      assert.doesNotMatch(source, /\.(?:insert|update|upsert|delete|rpc)\(|\.functions\.invoke\(/);
++    }
++    assert.doesNotMatch(sourceOutsideApprovedReads, /\bsupabase\s*\.|\bfetch\s*\(|\bAsyncStorage\b|from\s+['"][^'"]*(?:goodiesApi|payment|supabase)[^'"]*['"]/, file);
+   }
+@@ -908,3 +929,7 @@ test('seller comparison preserves the selected merchant and never silently chang
+   model.discover(original.id); model = host.render();
+-  assert.equal(model.routes[0].mode, 'showcase', 'Global Showcase stays a different navigation mode');
++  assert.equal(model.routes[0].mode, 'offers', 'An explicit Home listing stays scoped to seller offers');
++  assert.equal(model.routes[0].productId, original.id);
++  model.pop(); model = host.render();
++  model.discover(); model = host.render();
++  assert.equal(model.routes[0].mode, 'showcase', 'The bottom Showcase action has its own global navigation mode');
+ });

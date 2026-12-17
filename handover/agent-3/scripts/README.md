@@ -188,3 +188,7 @@ VENDOR_CASE=action-error VENDOR_HEADER_CHECK=1 VENDOR_HEADER_BASELINE=1 VISUAL_M
 VENDOR_CASE=action-error VENDOR_HEADER_CHECK=1 VISUAL_MODE=dark VISUAL_LOCALE=fr VISUAL_CAPTURE=1 \
   node handover/agent-3/scripts/vendor-overview-visual.cjs EXPORT_WITH_0025_AND_0026 OUTPUT
 ```
+
+## Combined candidate stack
+
+Run `bash handover/agent-3/scripts/verify-candidate-stack.sh REPO REVISION NODE_MODULES OUTPUT` with Consumer `14349ff5cfb67b5b2ed5fc059a52b699bbde2238` and its pinned dependencies. This creates two isolated source copies inside `OUTPUT`, replays the pending patches in order and retains the baseline, candidate, purchase and focused logs. The full-suite exit status reflects the outstanding checks. Set `VISUAL_CAPTURE=0` on the feature browser runner when replaying an existing screenshot baseline.

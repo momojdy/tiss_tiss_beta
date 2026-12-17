@@ -1,0 +1,17 @@
+✖ Pinduoduo-inspired groups scroll through all six with compact Join now buttons (3.736633ms)
+✖ Home card photo and text insets reveal original colors without affecting plain catalog tiles (1.685985ms)
+✖ Home tile supports both a primary tap and a separately accessible seller comparison action (76.898271ms)
+✖ preview implementation has no network, persistent account storage, or commerce write dependencies (5.800923ms)
+✖ seller comparison preserves the selected merchant and never silently changes the cart price (113.034943ms)
+✖ design-only commercial safeguards survive removal of consumer-facing prototype labels (3.639783ms)
+✖ seller chat header separates shop name, thin three sliders and non-floating black Wantiss Quick Menu (1.65064ms)
+✖ both conversations use the black settings dropdown, gallery and independent quick menu (3.228468ms)
+✖ shop message management is accessible in Me Notifications only and stays design-only (6.765232ms)
+✖ WTX-TB-003 freezes existing approved Home source, with exact authorized integrations (187.360498ms)
+✖ WTX-TB-005D membership overview renders for every selected tier without unbound identifiers (308.190645ms)
+✖ WTX-TB-003 freezes existing approved Home source, with exact authorized integrations (221.52798ms)
+✖ WTX-TB-005D membership overview renders for every selected tier without unbound identifiers (84.631647ms)
+ℹ tests 453
+ℹ pass 440
+ℹ fail 13
+ℹ skipped 0
