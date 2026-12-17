@@ -1557,3 +1557,10 @@ Wallet → Top up has a search field and category tabs for Cards, Banks, and Mob
 ### 2026-12-17 — Wallet remittance claim previews
 
 Wallet → Top up → Remittance includes MoneyGram and Western Union in search and filters. MoneyGram’s preview asks for an expected amount, an eight-digit reference and the transfer purpose. Western Union’s preview asks for an expected amount, a ten-digit MTCN and the country of birth. Both offer sample details and a local review with the reference masked. USD is the preview amount currency. The forms do not send or persist any entered details, verify references, submit claims or credit Wallet balances. Live remittance requires provider agreements, approved payout rules and terms, and a verified settlement integration.
+
+### 2026-12-17 — Wallet floating top-up information guide (WTX-GC-R03)
+
+Reference: ScreenRecording_12-17-2026 12-09-35_1.mp4 (54.325 seconds; 510 × 1108; 30 fps; 1,629 decoded video frames, computational change comparison and 109 half-second visual samples). The GCash walkthrough highlights the funding overview and methods at 00:03–00:11, bank sections at 00:22–00:27, and global/remittance sections at 00:31–00:39. Search, tab switching and category filters are also visible.
+
+Wantiss Wallet → Top up retains its existing 100-unit header, independent green appearance, inherited typography, thin icons, actual funding methods, pricing and payment safeguards. The info button now opens a measured, dimmed spotlight with a floating directional explanation, close control and tap-to-continue progression. The directory scrolls to the relevant group, supports reduced motion, horizontally scrollable category tabs and expandable groups, and retains the existing filter and detail routes. Information uses existing Wallet copy hooks with English fallbacks. No payment action runs from a coachmark. Current category/filter results determine the walkthrough; it does not claim unsupported GCash providers or import their promotions, lending, limits or bank-linking services. No backend, provider, pricing, admin, dependency or deployment changes. Native and web layout/gesture acceptance remains pending.
+
