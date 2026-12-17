@@ -30,6 +30,13 @@ const skinArchive = kind === 'skin';
 const analytics = kind === 'analytics';
 const gifts = kind === 'gifts';
 const connections = kind === 'connections';
+const discussion = kind === 'discussion';
+let discussionReads = 0;
+let releaseDiscussion;
+const firstDiscussionLoad = new Promise(resolve => { releaseDiscussion = resolve; });
+let postedComment;
+const commentAttempts = [];
+const likeAttempts = [];
 let followersReads = 0;
 let releaseFollowers;
 const firstFollowersLoad = new Promise(resolve => { releaseFollowers = resolve; });
@@ -55,6 +62,10 @@ const workId = '10000000-0000-4000-8000-000000000311';
 const stamp = '2026-12-15T12:00:00Z';
 const ownWork = { id:workId, user_id:owner, caption:'Synthetic private work', private_work:true,
   media_path:null, creator_signature:null, created_at:stamp };
+const sampleComment = { id:'10000000-0000-4000-8000-000000000313', author_id:contactId,
+  name:'Synthetic reviewer', avatar_url:null, body:'Synthetic discussion reply', created_at:stamp,
+  can_delete:false, likes:0, liked:false };
+const commentDraft = 'Synthetic author response';
 const photoWorks = [1,2].map(number => ({ ...ownWork, private_work:false,
   id:'10000000-0000-4000-8000-00000000032'+number, caption:'Synthetic photo work '+number,
   media_path:owner+'/visual-'+number+'.svg' }));
@@ -199,7 +210,7 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           return true;
         }
         if(method==='POST' && endpoint==='/rest/v1/rpc/wantiss_get_profile_activity'){
-          await respond({ works:photos?photoWorks:populated?[ownWork]:[], selections:[] });
+          await respond({ works:photos?photoWorks:populated||discussion?[ownWork]:[], selections:[] });
           return true;
         }
         if(method==='POST' && endpoint==='/rest/v1/rpc/wantiss_work_drafts_list'){
@@ -214,7 +225,42 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           return true;
         }
         if(method==='POST' && endpoint==='/rest/v1/rpc/wantiss_content_comments_read'){
-          await respond([]);
+          if (!discussion) await respond([]);
+          else {
+            assert.deepEqual(route.request().postDataJSON(), { p_kind:'work', p_target:workId, p_before:null, p_before_id:null });
+            if (++discussionReads === 1) {
+              await firstDiscussionLoad;
+              await respond({ message:'Synthetic discussion read unavailable' }, 400);
+            } else await respond(postedComment ? [postedComment,sampleComment] : [sampleComment]);
+          }
+          return true;
+        }
+        if (discussion && method === 'POST' && endpoint === '/rest/v1/rpc/wantiss_content_comment_post') {
+          const comment = route.request().postDataJSON();
+          assert.equal(comment.p_target, workId);
+          assert.equal(comment.p_kind, 'work');
+          assert.equal(comment.p_body, commentDraft);
+          commentAttempts.push(comment.p_id);
+          if (commentAttempts.length === 1) await respond({ message:'Synthetic comment post unavailable' }, 400);
+          else {
+            assert.equal(comment.p_id, commentAttempts[0]);
+            postedComment = { ...sampleComment, id:comment.p_id, author_id:owner, name:'Visual Sample',
+              body:comment.p_body, can_delete:true };
+            await respond(comment.p_id);
+          }
+          return true;
+        }
+        if (discussion && method === 'POST' && endpoint === '/rest/v1/rpc/wantiss_like_work_comment') {
+          const { p_work, p_comment, p_liked } = route.request().postDataJSON();
+          assert.equal(p_work, workId);
+          assert.equal(p_comment, sampleComment.id);
+          likeAttempts.push(p_liked);
+          if (likeAttempts.length === 1) await respond({ message:'Synthetic comment like unavailable' }, 400);
+          else {
+            sampleComment.liked = p_liked;
+            sampleComment.likes = p_liked ? 1 : 0;
+            await respond(p_liked);
+          }
           return true;
         }
         if(method==='POST' && endpoint==='/rest/v1/rpc/wantiss_creator_insights_range'){
@@ -338,6 +384,56 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
         await label('Visual Sample').click();
         const privatePage = id('profile-private-scroll');
         await privatePage.waitFor();
+        if (discussion) {
+          await button('Social profile').click();
+          const social = id('profile-social-stats-with-gifts');
+          await social.waitFor();
+          await button('Synthetic private work').click();
+          const thread = id('content-discussion');
+          const textbox = thread.getByRole('textbox', { name:t('Write a comment'), exact:true });
+          const send = button(t('Post comment'), thread);
+          await thread.getByRole('progressbar').waitFor();
+          assert.equal(await send.isDisabled(), true);
+          releaseDiscussion();
+          const readError = thread.getByText(t('Could not load comments.'), { exact:true });
+          await readError.waitFor();
+          const readErrorAnnounced = await thread.getByRole('alert').filter({ hasText:t('Could not load comments.') }).count() === 1;
+          assert.equal(await textbox.count(), 0);
+          await button(t('Try again'), thread).press('Enter');
+          await thread.getByText(sampleComment.body, { exact:true }).waitFor();
+          assert.equal(await button(t('Delete comment'), thread).count(), 0);
+          await textbox.fill(commentDraft);
+          await send.press('Enter');
+          const postError = thread.getByText(t('Could not post your comment.'), { exact:true });
+          await postError.waitFor();
+          const mutationErrorLiveRegion = await postError.getAttribute('aria-live');
+          assert.equal(mutationErrorLiveRegion, 'polite');
+          assert.equal(await textbox.inputValue(), commentDraft);
+          await send.press('Enter');
+          await button(t('Delete comment'), thread).waitFor();
+          await thread.getByText(commentDraft, { exact:true }).waitFor();
+          assert.equal(await textbox.inputValue(), '');
+          assert.equal(await button(t('Delete comment'), thread).count(), 1);
+          const like = button(t('Like comment'), thread).last();
+          await like.press('Enter');
+          await thread.getByText(t('Could not update this comment.'), { exact:true }).waitFor();
+          await like.press('Enter');
+          const unlike = button(t('Unlike comment'), thread);
+          await unlike.waitFor();
+          await unlike.press('Enter');
+          await like.waitFor();
+          assert.deepEqual(likeAttempts, [true,true,false]);
+          assert.equal(commentAttempts.length, 2);
+          assert.equal(discussionReads, 3);
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), viewport.width);
+          if (process.env.EXPECT_DISCUSSION_ALERTS === '1') assert.equal(readErrorAnnounced, true);
+          await write('work-discussion');
+          await button('Back').filter({ visible:true }).last().press('Enter');
+          await social.waitFor();
+          cases.push({ loadingDisabledPost:true, readRetried:true, composerRetainedDraft:true, retryReusedCommentId:true,
+            ownDeleteOnly:true, likeRetryAndUnlike:true, keyboardBack:true, readErrorAnnounced, mutationErrorLiveRegion });
+          return;
+        }
         if (connections) {
           await button('Social profile').click();
           const social = id('profile-social-stats-with-gifts');
@@ -397,6 +493,7 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           assert.equal(await button(draft.caption).count(), 0);
           releaseDrafts();
     releaseFollowers();
+    releaseDiscussion();
           await page.getByRole('alert').getByText(t('Could not load Work drafts.'), { exact: true }).waitFor();
           await button(t('Try again')).click();
           await button(draft.caption).click();

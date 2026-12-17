@@ -10,6 +10,10 @@ Agent 3 reserves the existing Buyer Goodies dock in `src/features/Goodies/Goodie
 
 Agent 3 delivered [patch 0014](patches/0014-member-connections-accessibility.patch) for the tab semantics and localized Back label in `src/screens/Main/profilePreview/MemberConnectionsScreen.tsx`. Apply it after patch 0009. Chromium passed loading, retry, separate lists, tab selection and keyboard return from Connections Notifications in English light, French dark and Simplified Chinese dark. TypeScript, scoped lint, Expo web export and 14 focused regressions passed. Consumer verification used `07f71568d0f256a2fb6d28c6c206c53a18d85668`. Tiss Admin main was `d34e9da9f0f35b3432ee4e24da68f350c2a8ad80`. Agent 2’s integration and Agent 4’s installed-device verification are open. [Mounted evidence and replay](verification/next-visual/README.md#member-connections)
 
+## Work discussion load failure reservation
+
+Agent 3 reserves only the existing load failure text in `src/screens/Main/profilePreview/ContentDiscussion.tsx` for alert semantics. The starting Chromium run reproduced the missing role while passing read retry, preserving the draft and comment ID on post retry, enforcing the supplied owner control, and recovering from a failed comment like. Agent 2 retains integration. [Mounted baseline](verification/next-visual/discussion-before.log)
+
 ## Stayz Results recovery reservation
 
 Agent 3 reused Agent 4’s published property IDs in the mounted Buyer route. Results reproduced a raw user-visible service diagnostic before retrying successfully. [Patch 0013](patches/0013-stayz-results-recovery-feedback.patch) uses the existing generic retry alert. Both browser themes passed retry, the three published fixture rows, property return and the separate empty response. Agent 2 retains application integration. [Mounted results](verification/next-visual/README.md)
