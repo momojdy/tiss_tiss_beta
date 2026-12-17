@@ -6,7 +6,7 @@ December 17, 2026. Canonical repository handover for WP-06, WP-07, and Agent 4's
 
 Agent 4 independently verified Agent 3’s one-line Skin Archive repair on Consumer `5d3acf4`. The failing revision reproduced with exit 2. The candidate passed TypeScript, Expo web export, Home 289/289, Goodies 338/338 and cross-role 47/47. Refreshed Admin passed. Agent 2 retains source integration. The complete current 81-case API replay awaits sufficient Docker capacity or the post-integration Actions job. [Current receipts](NEXT_CHECKPOINT.md)
 
-General passed 15 tests. Stayz passed eight client tests and the new isolated nine-property cross-role suite. Stable IDs cover Goodies and Stayz with separate source, client transport, database and native evidence. Full WP-05 schema comparison, current private Realtime and installed-device acceptance remain open. [Feature manifest](manifests/feature-acceptance-next.json)
+General passed 15 client and fixture checks plus both isolated SQL rollback and role suites. Stayz passed eight client tests and the isolated nine-property cross-role suite. The patched Chromium export passed Buyer and Business Space Auth and the Goodies and Stayz smoke checks. Stable IDs cover Goodies and Stayz with separate source, client transport, database and native evidence. Full WP-05 schema comparison, current private Realtime and installed-device acceptance remain open. [Feature manifest](manifests/feature-acceptance-next.json)
 
 ## Delivery and integration
 

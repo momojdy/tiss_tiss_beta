@@ -1,0 +1,20 @@
+{
+  "cases": [
+    "buyer-sign-in",
+    "buyer-sign-in-invalid",
+    "buyer-sign-in-rejected",
+    "buyer-registration",
+    "business-registration-identity",
+    "business-registration-credentials",
+    "business-sign-in",
+    "forgot-password",
+    "forgot-password-acknowledgement",
+    "forgot-password-return"
+  ],
+  "requests": [
+    "/auth/v1/token",
+    "/auth/v1/recover"
+  ],
+  "pageErrors": [],
+  "passed": true
+}

@@ -60,6 +60,39 @@
         "WTX-STAYZ-STACK-C-34dbb3bec0b2"
       ],
       "interactionIds": []
+    },
+    {
+      "scenario": "Goodies mounted entry and category round trip",
+      "layer": "mounted-chromium",
+      "revision": "293c3ea39779ec4cfd538a66eb496368bc52e6c4",
+      "status": "passed",
+      "evidence": "../evidence/next-checkpoint/goodies-browser-final.log",
+      "screenIds": [
+        "WTX-GOODIES-C-f39793cd0e53"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Stayz mounted Saved empty state and selected tab",
+      "layer": "mounted-chromium",
+      "revision": "293c3ea39779ec4cfd538a66eb496368bc52e6c4",
+      "status": "passed",
+      "evidence": "../evidence/next-checkpoint/stayz-browser-final.log",
+      "screenIds": [
+        "WTX-STAYZ-TABS-C-3080ea848bd9"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "General activation and private importer role gates and rollback",
+      "layer": "isolated-postgresql",
+      "revision": "293c3ea39779ec4cfd538a66eb496368bc52e6c4",
+      "status": "passed",
+      "evidence": "../evidence/next-checkpoint/general-import-sql.log",
+      "screenIds": [
+        "WTX-BUSINESS-DISPATCH-V-6455281809f2"
+      ],
+      "interactionIds": []
     }
   ]
 }

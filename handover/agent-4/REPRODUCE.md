@@ -126,3 +126,20 @@ node scripts/report-production-qa.cjs handover/agent-4/manifests/feature-accepta
 ```
 
 For the fresh Expo export use the offline verification settings from `.github/workflows/expo-validation.yml`. Run the earlier full API command with that export and the pinned local containers. The tests use real local GoTrue, PostgREST and Storage and require disk space for the runtime, database restore and container writable layers. On the current executor, Docker failed before assertions.
+
+The mounted follow-up uses the new local export and Consumer `293c3ea` with patch 0005. Use the existing Playwright dependency and Chromium.
+
+```sh
+NODE_PATH="$PLAYWRIGHT_NODE_MODULES" CHROME_BIN="$CHROMIUM" \
+  node scripts/check-auth-census-browser.cjs "$WEB_EXPORT" "$OUT/buyer"
+NODE_PATH="$PLAYWRIGHT_NODE_MODULES" CHROME_BIN="$CHROMIUM" \
+  node scripts/check-auth-census-browser.cjs "$WEB_EXPORT" "$OUT/business" --business-space
+NODE_PATH="$PLAYWRIGHT_NODE_MODULES" CHROMIUM="$CHROMIUM" VISUAL_FEATURE=goodies \
+  node handover/agent-3/scripts/feature-visual.cjs "$WEB_EXPORT" "$OUT/goodies"
+NODE_PATH="$PLAYWRIGHT_NODE_MODULES" CHROMIUM="$CHROMIUM" VISUAL_FEATURE=stayz \
+  node handover/agent-3/scripts/feature-visual.cjs "$WEB_EXPORT" "$OUT/stayz"
+WANTISS_NATIVE_PG_BIN="$WANTISS_PG_BIN" WANTISS_PG_CLIENT="$GOODIES_TEST_PG_MODULE" \
+  WANTISS_CONSUMER_ROOT="$CONSUMER" node --test handover/agent-4/scripts/general-import-boundary.native.test.cjs
+```
+
+Run the General SQL through the harness. It creates socket-only PostgreSQL and deterministic users before loading the migrations and running the existing rollback and role suites.
