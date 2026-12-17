@@ -1,0 +1,27 @@
+Consumer application snapshot 5bc4fd0d99d7c8d28c264b3bce86825634bb667f
+Admin 0fe3d51fd773fad01133814d7170978f57c6f75c
+Node v24.22.3
+
+Admin Finance and signed-in Requests, exit 0
+✔ generic Finance sections show the unavailable state without reading prototype stores (66.570132ms)
+✔ legacy drawer links give closable notices without prototype reads or action handlers (34.462266ms)
+✔ dedicated Goodies settlement continues through its existing renderer (48.486846ms)
+✔ the Wallet policy tab keeps its existing protected editor (55.047482ms)
+✔ signed-in staff see explicit unavailable state without reading or opening prototype requests (0.958402ms)
+✔ signed-out prototype keeps the existing request drawer entry and ID (0.959193ms)
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+
+Consumer legacy Promotions, exit 0
+✔ loading, failed and unconfirmed reads preserve the draft entry without stale row actions or a successful empty state (7.836929ms)
+✔ refreshing existing rows hides vendor mutation until the current read succeeds (0.73249ms)
+✔ the dedicated Goodies mount stays distinct (0.162119ms)
+✔ changing workspaces remounts the legacy promotion query (0.277158ms)
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+
+Admin npm run typecheck, exit 0
+Consumer tsc --noEmit, exit 0
+Consumer configured lint, exit 0
