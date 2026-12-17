@@ -1,4 +1,4 @@
-9eea95424ff0593377f21ccab982796acfd3eee06acca3e7a06c1ffa33e3f68a  ./AGENT_HANDOVER.md
+69385f78042bb23eaea99088f589a4a75ab7672ded73d0bcdb70794c0624bbf7  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -23,11 +23,12 @@ a5a2156510c081443f09b48ddd4c0ca4d53ca1356518f69b998d17995aeae3fb  ./patches/0012
 ffcbfb002d4655c7121c72bc931ffd6e59379ac427e63b008c682f7b31821266  ./patches/0013-stayz-results-recovery-feedback.patch
 c34a4618e3121fe456fd6a9e00dd8e2260ddafeb2f71e6e519642bf330a5913a  ./patches/0014-member-connections-accessibility.patch
 a47218895a8519666278f68aaf5587de8182cf699e1dbab12b1196699f6bb878  ./patches/0015-work-discussion-load-error-alert.patch
-b0686d37bc81c18c0a43a0e6f4f54423f35084e8452c6762cc6b63ee1bf2b2da  ./scripts/README.md
+efae37c5533fa0cac788b66b5a41ea817b37175df35ec828e93534fa9840099c  ./patches/0016-glowz-status-tab-selection.patch
+6ef372ceca3da75f8c692a14e121a53f931e56f3a84c8e262e73eeb0fba2baab  ./scripts/README.md
 78ce5654edf138c159a605ebda6fd53031ea120595762ca555e53bf31e3acd2e  ./scripts/admin-home-visual.cjs
 b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy-bindings.cjs
 90730f03b752ad21a6e81c13703be2b226eef713b70f72e54ac419cedfcaf30d  ./scripts/copy-coverage.cjs
-87fcc3ad7588b980820a7c7fe35d7bda6f0b1b23adb1cf655ad8953caf94133d  ./scripts/feature-visual.cjs
+3379286239a7dd02f4e6586b86f466ebb57505225662c5376591763737b633b9  ./scripts/feature-visual.cjs
 3eb2f39ca4bc1123c03bd42014d4151f3229fabd190ba6091c46822e27c7f071  ./scripts/fixture.cjs
 3dacd7608506dc3895543b75b4a057bb2e090965ce16101959fe9240da92d8c8  ./scripts/member-visual.cjs
 1a2452e1e2f75fea3db6a3bc0412203574f5d95fd9f6aa4f60e3076cb0acdacf  ./scripts/purchase-visual.cjs
@@ -136,7 +137,7 @@ eff8967e33e10f3828fface85e867f4022263b59dd21f055e8803189f821a2b5  ./verification
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-ht.log
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-zh-Hans.log
 0ad534d51788ba0a1a6c20f479e16e468abe3f2e4db8efef5e67ca2f6200cd90  ./verification/main-purchase-failures.log
-917b047ea7fd923d51adc263f8314a75354f4f1d3319d0699842461ba4f6640b  ./verification/next-visual/README.md
+2db6cfbbd2fb4a572242e74278e75f2d2f9a9234107ded5e45480c5d2e173f39  ./verification/next-visual/README.md
 811e3116a8649c2a0c56ff047410ae12cf86a789eee7a21ea29733f9fe2f462d  ./verification/next-visual/after-analytics-en-light.log
 1bb7bd375678f5ac5b184a1b16e05437869fa99cd36c497c3e2d8a7a14a4b08a  ./verification/next-visual/after-analytics-es-dark.log
 1b3ebee8fe1f9f714eccbec4bbd7bc5412e6ebe385ba31b31920df47a8f8ac16  ./verification/next-visual/after-analytics-fr-dark.log
@@ -173,9 +174,16 @@ a99391db1dab6c2f35f1cf0361c929d034f3cc96ab089bf01684b55c89f41adf  ./verification
 f580f8066aa31b77f1e762e25fbf6a88d5f284bd6501fc27d2c2887c432035aa  ./verification/next-visual/fit-stayz-dark-en.log
 3d46bbf51f408b5a5ea27ecf8afca3c1cc469da6ffaeaf431580197879814c71  ./verification/next-visual/fit-stayz-light-en.log
 34d7031b213a7eae0ba8e57d2738fa788cbcab23de1860717bdb224d3c85a071  ./verification/next-visual/gifts-dark-fr.log
-91fbd233449be6f2bc4e3a2d0d745ab1aaa46139165acbd80537e9bcd6d3a49b  ./verification/next-visual/glowz-bookings-before.log
+f0465b472bc41add5adfde69d938e175e0e76b165190a7c8a1101b937ca02594  ./verification/next-visual/glowz-booking-status-before.png
+a84dbf6a158b5def477d3404f78280f3dfb35f24a72e525a0db387aaf4803e7f  ./verification/next-visual/glowz-booking-status-fr-dark.png
+89a5c865e48ce93ead59995d1ffa47aae11c18e54df362b33309e4dd0c0bf4d9  ./verification/next-visual/glowz-bookings-before.log
 acf002ee04b99a169857464c8886f7331c1c035f8091b1ddd55429b2109721f4  ./verification/next-visual/glowz-dark-baseline.json
 8115c090596532cf93b8f798f19cfa3793491010bd63c81e01b9d9e8ed137696  ./verification/next-visual/glowz-favorites-dark.png
+63bde0d1e4d328a60780617931230114639ee41a3d68251016578a11b9213110  ./verification/next-visual/glowz-focus-en-light.log
+c3cb5360f9436f831de40e801d2fb4e98241e17af913ebd395679604c58c9096  ./verification/next-visual/glowz-focus-es-dark.log
+b8c405a5c8af7643c461603442e04dc4e81efd9981c6f2ee7cca4c13a235c40d  ./verification/next-visual/glowz-focus-fr-dark.log
+6732a4d0aa2dc31cde02d3d3729c91ef614200ef84e882c3a896faaa160d58e2  ./verification/next-visual/glowz-focus-ht-light.log
+6aaf8d25c6af755cf5875aa41e6076072fa78003930f2c95cda2bcfdafbed453  ./verification/next-visual/glowz-focus-zh-Hans-dark.log
 80279d07da556b8a5d9a9837ecc8f29386ee8e352b792ada97183ac224a3c879  ./verification/next-visual/glowz-light-baseline.json
 39e380992789080be4cf888400bb9b173237fcfcb71d35417c820bd3ee135d01  ./verification/next-visual/goodies-dock-light.png
 3b97ead564600ef4642a195ecd3f7d01e65f9fc95a540a3524ab789bf653f31a  ./verification/next-visual/goodies-light-baseline.json

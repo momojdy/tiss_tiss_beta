@@ -239,7 +239,11 @@ async function handle({ route, method, endpoint, url, respond }) {
             result.statusSelected = {};
             for (const [name, reference, badge] of bookings) {
               const control = selected(name);
-              await control.press('Enter');
+              if (name === 'Cancelled') {
+                await page.keyboard.press('Tab');
+                assert.equal(await control.evaluate(node => node === document.activeElement), true);
+                await page.keyboard.press('Enter');
+              } else await control.press('Enter');
               const booking = button(`Booking ${reference}, ${badge}`);
               await booking.waitFor();
               result.statusSelected[name] = await control.getAttribute('aria-selected');
@@ -248,17 +252,35 @@ async function handle({ route, method, endpoint, url, respond }) {
                 await label(`Booking ${reference}`).waitFor();
                 await page.getByText(/^Waiting for the professional to accept/).waitFor();
                 assert.equal(await label('Check-in code').count(), 0);
+                await button('Open Pink Pebble Nail Studio').filter({ has:label('High Street South, BGC') }).press('Enter');
+                const provider = page.getByRole('tablist').filter({ has:tab('Portfolio') });
+                await provider.getByRole('tab', { name:'Portfolio', exact:true }).press('Enter');
+                result.portfolioSelected = await provider.getByRole('tab', { name:'Portfolio', exact:true }).getAttribute('aria-selected');
+                await button('Back').filter({ visible:true }).last().press('Enter');
+                await label(`Booking ${reference}`).waitFor();
                 await button('Back').filter({ visible:true }).last().press('Enter');
                 await booking.waitFor();
                 result.pendingDetailReturned = true;
               }
             }
             result.compactRail = await status.evaluate(node => ({ width:node.clientWidth, innerWidth:node.scrollWidth }));
+            result.cancelledTabFullyVisible = await selected('Cancelled').evaluate(node => {
+              const control = node.getBoundingClientRect();
+              const rail = node.closest('[role="tablist"]').getBoundingClientRect();
+              return control.left >= rail.left - 1 && control.right <= rail.right + 1;
+            });
+            if (process.env.EXPECT_GLOWZ_STATUS_SELECTED === '1') assert.equal(result.cancelledTabFullyVisible, true);
+            await page.screenshot({ path:path.join(out, 'glowz-booking-status.png'), animations:'disabled' });
+            await tab('Favorites').press('Enter');
+            const favorite = page.getByRole('tablist').filter({ has:tab('Professionals') });
+            await favorite.getByRole('tab', { name:'Services', exact:true }).press('Enter');
+            result.favoriteServicesSelected = await favorite.getByRole('tab', { name:'Services', exact:true }).getAttribute('aria-selected');
             if (process.env.EXPECT_GLOWZ_STATUS_SELECTED === '1') {
               assert.deepEqual(Object.values(result.statusSelected), ['true','true','true','true']);
-              assert.equal(await selected('Pending').getAttribute('aria-selected'), 'false');
+              assert.equal(result.portfolioSelected, 'true');
+              assert.equal(result.favoriteServicesSelected, 'true');
+              assert.equal(await favorite.getByRole('tab', { name:'Professionals', exact:true }).getAttribute('aria-selected'), 'false');
             }
-            await page.screenshot({ path:path.join(out, 'glowz-booking-status.png'), animations:'disabled' });
             await tab('Home').press('Enter');
             const goSearch = page.getByRole('search', { name:'What beauty service do you need?', exact:true });
             await goSearch.click();

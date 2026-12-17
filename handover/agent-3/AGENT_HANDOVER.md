@@ -14,9 +14,9 @@ Agent 3 delivered [patch 0014](patches/0014-member-connections-accessibility.pat
 
 Agent 3 prepared [patch 0015](patches/0015-work-discussion-load-error-alert.patch) for the existing load failure text in `src/screens/Main/profilePreview/ContentDiscussion.tsx`. Chromium verified the alert, read recovery, comment draft retention and retry, like recovery, owner-only delete control and keyboard return across five account languages. The tested Consumer base is `c4a7fab1cd3e1f8e93d10f798b0514e050b240df`. Tiss Admin main was `7e749573961969015c893b4b17981fa417981b8d`. Agent 2 retains integration. [Mounted evidence](verification/next-visual/README.md#work-discussion)
 
-## Glowz status tab reservation
+## Glowz status tab candidate
 
-Agent 3 reserves only the selected state metadata in `src/components/glowz/GlowzTabs.tsx`. Chromium in the compact dark French account fixture reached all four booking status lists, returned from pending detail and cleared a no-match Explore search. The four tabs each lacked an exposed selected state. Booking copy used its existing English source. Agent 2 retains integration. [Mounted baseline](verification/next-visual/glowz-bookings-before.log)
+Agent 3 prepared [patch 0016](patches/0016-glowz-status-tab-selection.patch) for selected state and keyboard focus visibility in `src/components/glowz/GlowzTabs.tsx`. Bookings, Provider Portfolio and Favorites Services passed at both tested widths across the five account languages. The Glowz booking and search copy remained English and needs Agent 5’s approved localization source. Consumer `d8413d97884415c96d2911f871d745f6e8810b14` and Admin `7e749573961969015c893b4b17981fa417981b8d` were the verification revisions. Agent 2 retains integration. The Consumer Expo project had no active simulator sessions and the Admin project identifier did not resolve through the connector. Compatible native builds and device access are still needed for acceptance. [Mounted evidence](verification/next-visual/README.md#glowz-bookings-and-search)
 
 ## Stayz Results recovery reservation
 

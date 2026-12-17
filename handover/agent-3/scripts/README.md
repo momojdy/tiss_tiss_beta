@@ -82,3 +82,12 @@ MEMBER_CASE=discussion VISUAL_LOCALE=fr VISUAL_MODE=dark EXPECT_DISCUSSION_ALERT
   node handover/agent-3/scripts/member-visual.cjs WEB_EXPORT OUTPUT
 node --test tests/member-profile-activity.test.cjs tests/creator-analytics-date-range.test.cjs
 ```
+
+For Glowz Bookings, Provider Portfolio, Favorites Services and empty Explore search, use patch 0016 and export the app with the applicable build repair. Omit `EXPECT_GLOWZ_STATUS_SELECTED` for the untouched baseline. The runner opens the seeded read-only booking details and uses keyboard Tab to reach the partly offscreen Cancelled tab on the compact viewport.
+
+```sh
+VISUAL_FEATURE=glowz GLOWZ_CASE=bookings VISUAL_MODE=dark VISUAL_LOCALE=fr EXPECT_GLOWZ_STATUS_SELECTED=1 \
+  node handover/agent-3/scripts/feature-visual.cjs WEB_EXPORT OUTPUT
+node_modules/.bin/tsc --noEmit
+node_modules/.bin/eslint src/components/glowz/GlowzTabs.tsx
+```

@@ -1,0 +1,14 @@
+diff --git a/src/components/glowz/GlowzTabs.tsx b/src/components/glowz/GlowzTabs.tsx
+index 96066c5..2fee989 100644
+--- a/src/components/glowz/GlowzTabs.tsx
++++ b/src/components/glowz/GlowzTabs.tsx
+@@ -24,4 +24,9 @@ export function GlowzTabs<T extends string>({ tabs, value, onChange }: Props<T>)
+               accessibilityRole="tab"
+               accessibilityState={{ selected: on }}
++              aria-selected={on}
++              onFocus={process.env.EXPO_OS === 'web' ? (event) => {
++                const target: unknown = event.currentTarget;
++                if (target instanceof HTMLElement) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
++              } : undefined}
+               style={{ paddingVertical: 11, borderBottomWidth: 2, borderBottomColor: on ? c.accent : 'transparent', marginBottom: -1 }}
+             >
