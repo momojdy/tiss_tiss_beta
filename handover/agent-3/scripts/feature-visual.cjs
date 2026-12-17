@@ -9,7 +9,7 @@ const [web, out] = process.argv.slice(2);
 const feature = process.env.VISUAL_FEATURE;
 const inventoryCase = feature === 'stayz' && process.env.STAYZ_CASE === 'inventory';
 const bookingsCase = feature === 'glowz' && process.env.GLOWZ_CASE === 'bookings';
-const titles = { goodies: 'Goodies', stayz: 'Stays', glowz: 'Glowz', habita: 'Habita', services: 'Services', rideza: 'Rideza', bidz: 'Bidz' };
+const titles = { goodies: 'Goodies', stayz: 'Stays', glowz: 'Glowz', habita: 'Habita', services: 'Services', rideza: 'Rideza', bidz: 'Bidz', konsoliss: 'Konsoliss' };
 const title = titles[feature];
 const locale = process.env.VISUAL_LOCALE || 'en';
 const languages = { en: 'English', ht: 'Kreyòl Ayisyen', fr: 'Français', es: 'Español', 'zh-Hans': '简体中文' };
@@ -108,7 +108,7 @@ async function handle({ route, method, endpoint, url, respond }) {
           .evaluate(node => getComputedStyle(node.parentElement).backgroundColor);
         const initialMainColor = await mainPalette();
         if (feature !== 'goodies') await expandCarousel(page, context);
-        if (['services', 'rideza', 'bidz'].includes(feature)) await button(title).press('Enter');
+        if (['services', 'rideza', 'bidz', 'konsoliss'].includes(feature)) await button(title).press('Enter');
         else await button(title).tap();
         await home.waitFor({ state: 'hidden' });
         const tab = name => page.getByRole('tab', { name, exact: feature !== 'stayz' });
@@ -233,6 +233,57 @@ async function handle({ route, method, endpoint, url, respond }) {
               assert.equal(result.back.surface, dark ? 'rgb(27, 33, 41)' : 'rgb(255, 255, 255)');
               assert.deepEqual([result.back.width, result.back.height], [36, 36]);
             }
+          }
+        } else if (feature === 'konsoliss') {
+          const catalog = {};
+          const catalogSource = fs.readFileSync(path.join(__dirname, '../../../src/screens/Konsoliss/cms/catalog.ts'), 'utf8');
+          new Function('exports', ts.transpileModule(catalogSource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)(catalog);
+          const copy = catalog.konsolissLocaleDefaults(locale);
+          const launcher = page.getByText(copy['home.calc.title'], { exact:true });
+          await launcher.waitFor();
+          if (dark) {
+            await button(copy['a11y.quickMenu']).click();
+            await button(copy['menu.dark']).click();
+          }
+          await launcher.click();
+          const dialog = page.getByRole('dialog');
+          await dialog.getByText(copy['calc.heading'], { exact:true }).waitFor();
+          const resultText = volume => dialog.getByText(copy['calc.estimate'].replace('{volume}', volume), { exact:true });
+          const keys = ['length', 'width', 'height', 'quantity'];
+          const fields = keys.map(key => dialog.getByPlaceholder(copy['calc.' + key], { exact:true }));
+          result.explicitFieldLabels = await Promise.all(fields.map(field => field.getAttribute('aria-label')));
+          assert.equal(await fields[3].inputValue(), '1');
+          await resultText('—').waitFor();
+          for (const [index, value] of ['10,5','20','50','2'].entries()) await fields[index].fill(value);
+          const estimate = resultText('0.021');
+          await estimate.waitFor();
+          result.estimateLive = await estimate.getAttribute('aria-live');
+          await fields[3].fill('1.5');
+          const error = dialog.getByText(copy['calc.invalid'], { exact:true });
+          await error.waitFor();
+          await resultText('—').waitFor();
+          result.errorLive = await error.getAttribute('aria-live');
+          await fields[3].fill('2');
+          await estimate.waitFor();
+          await error.waitFor({ state:'hidden' });
+          result.decimalCommaAndCorrection = true;
+          result.fieldBackground = await fields[0].evaluate(node => getComputedStyle(node).backgroundColor);
+          assert.equal(result.fieldBackground, dark ? 'rgb(36, 26, 24)' : 'rgb(255, 249, 194)');
+          const close = button(copy['common.close'], dialog);
+          result.closeButton = await close.count() === 1;
+          if (process.env.EXPECT_KONSOLISS_CALC === '1') {
+            assert.deepEqual(result.explicitFieldLabels, keys.map(key => copy['calc.' + key]));
+            assert.equal(result.estimateLive, 'polite');
+            assert.equal(result.errorLive, 'polite');
+            assert.equal(result.closeButton, true);
+          }
+          await fields[3].blur();
+          await page.screenshot({ path:path.join(out, 'konsoliss-calculator.png'), animations:'disabled' });
+          if (result.closeButton) {
+            await close.press('Enter');
+            await dialog.waitFor({ state:'hidden' });
+            await launcher.waitFor();
+            result.keyboardClosed = true;
           }
         } else if (feature === 'bidz') {
           const root = page.getByTestId('bidz-home-root');

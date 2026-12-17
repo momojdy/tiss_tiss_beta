@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## Konsoliss calculator reservation
+
+Agent 3 reserves the calculator fields, result status and dismissal control in `src/screens/Konsoliss/konsolissHomeScreen.tsx`. The mounted French dark baseline accepted decimal commas and recovered from invalid quantity. Fields relied on placeholders and the sheet had no Close button. Agent 2 retains application integration. [Baseline](verification/next-visual/konsoliss-calc-before.log)
+
 December 17, 2026. WP-03 and the visual portions of WP-09 and WP-36 are active. Reviewed Consumer `4d8b18a0613fdf5dfe4520abeceea9c8e6c55133` and Tiss Admin `0fe3d51fd773fad01133814d7170978f57c6f75c`. The later Wallet and Creator runs use the exact isolated patch set below.
 
 ## Next independent presentation reservation
