@@ -42,3 +42,7 @@ The new rollback test is `supabase/operations/verify_general_restricted_catalogu
 A named merchant and buyer, an existing staff reviewer, authorized product photos and accurate listing details are still required for the manual live test. Hosted binary upload and persistence, authorized signed media access, native device or Expo Go checks, and actual supplier fields and costs remain unverified.
 
 The consumer General contracts passed all 23 cases, scoped and full TypeScript and configured lint passed, and isolated Deno checked the worker and three General Edge functions. All three JPEG tests passed. A consumer Expo web export passed. The protected Home suite reports two existing Membership failures on the current main baseline. One checks the exact Membership source digest and the other rejects the managed-copy import in its renderer. The approved Home host and guard files are unchanged. The other 22 Home and feature suites passed.
+
+## Existing business records
+
+Use the exact approved business ID when enrolling a merchant. Workspace names may repeat in older records. Migration `20261217165536` enforces the existing five-workspace limit and rejects duplicate names on new self-service creation. Existing records require individual review before closure or deletion. Staff approval of the first workspace and General catalogue publication remain separate.
