@@ -60,6 +60,8 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
   const [topupFilters, setTopupFilters] = useState<TopupFilters>(defaultTopupFilters);
   const [topupQuery, setTopupQuery] = useState('');
   const topupScrollMemory = useRef<Partial<Record<TopupFilters['category'], number>>>({});
+  const directoryBack = useRef<(() => boolean) | null>(null);
+  const registerDirectoryBack = React.useCallback((fn: () => boolean) => { directoryBack.current = fn; return () => { if (directoryBack.current === fn) directoryBack.current = null; }; }, []);
   const [readAttempt, setReadAttempt] = useState(0);
   const [pending, setPending] = useState<PendingTopup | null>(null);
   const [awaitingSettlement, setAwaitingSettlement] = useState(false);
@@ -177,6 +179,7 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
     if (locked.current) return;
     if (helpOpen) { setHelpOpen(false); return; }
     if (methodId) { setMethodId(null); return; }
+    if (kind === 'topup' && directoryBack.current?.()) return;
     onBack();
   }
 
@@ -214,7 +217,7 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
         onQuery={setTopupQuery} onFilter={() => setFiltersOpen(true)}
         onCategory={category => setTopupFilters(previous => previous.category === category ? previous : { ...previous, category, methods: [] })}
         onReset={() => { topupScrollMemory.current = {}; setTopupQuery(''); setTopupFilters(defaultTopupFilters); }}
-        guideOpen={helpOpen} onGuideClose={() => setHelpOpen(false)} scrollMemory={topupScrollMemory} /> : <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        guideOpen={helpOpen} onGuideClose={() => setHelpOpen(false)} scrollMemory={topupScrollMemory} registerBack={registerDirectoryBack} /> : <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {kind === 'utility' ? <>
           <Text accessibilityRole="header" style={styles.heading}>{accountCopy('copy_73a424c45214', 'Mobile airtime and data')}</Text>
           <Text style={styles.copy}>{accountCopy('copy_41da1f78b966', 'Provider connection pending')}</Text>
