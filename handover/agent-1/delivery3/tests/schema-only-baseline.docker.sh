@@ -57,11 +57,18 @@ exec docker --host=unix:///var/run/docker.sock exec -i -e PGOPTIONS "$WANTISS_CA
 SH
 cat > "$work/pg_dump" <<'SH'
 #!/bin/sh
+set -e
+# A schema change commits after the export begins. It must be absent from
+# the dump and both catalog manifests taken at the original snapshot.
+docker --host=unix:///var/run/docker.sock exec "$WANTISS_CAPTURE_FIXTURE_CONTAINER" \
+  psql -U postgres -d captured -qX -c 'create table public.changed_after_snapshot(id int)'
 exec docker --host=unix:///var/run/docker.sock exec -i -e PGOPTIONS "$WANTISS_CAPTURE_FIXTURE_CONTAINER" pg_dump -U postgres -d captured "$@"
 SH
 chmod +x "$work/psql" "$work/pg_dump"
 WANTISS_CAPTURE_PSQL="$work/psql" WANTISS_CAPTURE_PG_DUMP="$work/pg_dump" \
   "$root/baseline/capture-schema-only.sh" "$work/snapshot"
+jq -e '.roles|any(.rolname=="authenticated")' "$work/snapshot/effective-permissions.json" >/dev/null
+jq -e '.relations|all(.name!="changed_after_snapshot")' "$work/snapshot/effective-permissions.json" >/dev/null
 (cd "$work/snapshot" && sha256sum -c SHA256SUMS)
 jq -e '.migration_history[0].version == "20000101000000" and
   .managed_storage_bucket_config[0].id == "fixture-any" and
@@ -75,8 +82,13 @@ if grep -Eq 'TABLE DATA|SEQUENCE SET' "$work/list"; then
   echo 'Unexpected operational data in schema dump' >&2
   exit 1
 fi
+if grep -q 'changed_after_snapshot' "$work/list" "$work/snapshot/application-and-platform-catalog.json"; then
+  echo 'A change escaped the exported snapshot' >&2
+  exit 1
+fi
+[[ $("${base_psql[@]}" -d captured -At -c "select to_regclass('public.changed_after_snapshot') is not null") == t ]]
 "${docker_cmd[@]}" exec -i "$container" pg_restore -U postgres -d restored --exit-on-error --single-transaction \
   < "$work/snapshot/application-schema.dump"
 readback=$("${base_psql[@]}" -d restored -At -c "select count(*) from public.fixture_wallet; select relrowsecurity and has_table_privilege('authenticated',oid,'SELECT') from pg_class where oid='public.fixture_wallet'::regclass;")
 [[ $readback == $'0\nt' ]]
-echo 'PASS: read-only source, managed metadata, no operational data, dependency-preserving restore, RLS and grant readback.'
+echo 'PASS: one read-only snapshot for the dump and both manifests, no operational data, dependency-preserving restore, RLS and grant readback.'

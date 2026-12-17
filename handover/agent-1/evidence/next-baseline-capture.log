@@ -1,0 +1,5 @@
+application-schema.dump: OK
+application-and-platform-catalog.json: OK
+effective-permissions.json: OK
+PASS: one read-only snapshot for the dump and both manifests, no operational data, dependency-preserving restore, RLS and grant readback.
+Process exit 0

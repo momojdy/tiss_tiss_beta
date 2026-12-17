@@ -1,0 +1,7 @@
+PASS: two independent GoTrue sessions, real PostgREST unread readback, group and business revocation, receipt privacy and rollback.
+PASS: two real same-account WebSockets, owner-only join, no public or peer event, no spoof, opaque event ID.
+✔ real Supabase Realtime sockets authorize one account and transport an opaque private refresh (40756.773873ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+Process exit 0
