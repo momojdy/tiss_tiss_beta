@@ -84,7 +84,9 @@ export function merchantOAuth(config: OAuthConfig, db: SupabaseClient, auth: Sup
     });
     if (!accepted) return reply({ error: "temporarily_unavailable" }, 429);
     const destination = new URL(consentUrl!);
-    destination.hash = new URLSearchParams({ ticket }).toString();
+    // The preview sign-in redirect can drop URL fragments. This short-lived,
+    // one-use reference still requires an approved merchant's authenticated consent.
+    destination.searchParams.set("ticket", ticket);
     return new Response(null, { status: 302, headers: { ...noCache, Location: destination.href } });
   }
 

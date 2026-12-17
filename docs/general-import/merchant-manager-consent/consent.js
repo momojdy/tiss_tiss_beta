@@ -4,11 +4,42 @@ const signIn = document.querySelector("#signin");
 const consent = document.querySelector("#consent");
 const allow = document.querySelector("#allow");
 const password = document.querySelector("#password");
-const parameters = new URLSearchParams(location.hash.slice(1));
-const ticket = parameters.get("ticket");
-const withdrawal = parameters.get("withdrawal");
-const business = parameters.get("business");
-const withdrawing = Boolean(withdrawal && business);
+const route = new URL(location.href);
+const parameters = new URLSearchParams(route.hash.slice(1));
+const ticketFromQuery = route.searchParams.get("ticket");
+if (ticketFromQuery !== null) parameters.set("ticket", ticketFromQuery);
+const handoffKey = "wantiss-merchant-manager-handoff";
+const ticketPattern = /^[A-Za-z0-9_-]{43}$/;
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const handoffLifetimeMs = 5 * 60 * 1000;
+
+function validHandoff(params) {
+  return ticketPattern.test(params.get("ticket") ?? "") ||
+    (uuidPattern.test(params.get("withdrawal") ?? "") && uuidPattern.test(params.get("business") ?? ""));
+}
+
+let handoff = parameters;
+try {
+  if (validHandoff(parameters)) {
+    sessionStorage.setItem(handoffKey, JSON.stringify({ value: parameters.toString(), until: Date.now() + handoffLifetimeMs }));
+    history.replaceState(null, "", location.pathname);
+  } else if (!parameters.toString()) {
+    const saved = JSON.parse(sessionStorage.getItem(handoffKey));
+    if (saved?.until > Date.now()) handoff = new URLSearchParams(saved.value);
+    else sessionStorage.removeItem(handoffKey);
+  }
+} catch {
+  // If storage is blocked, the current request still works from its original URL.
+}
+
+function clearHandoff() {
+  try { sessionStorage.removeItem(handoffKey); } catch { /* Storage may be disabled. */ }
+  history.replaceState(null, "", location.pathname);
+}
+const ticket = handoff.get("ticket");
+const withdrawal = handoff.get("withdrawal");
+const business = handoff.get("business");
+const withdrawing = !ticketPattern.test(ticket ?? "") && validHandoff(handoff);
 
 async function managerRequest(path, payload) {
   const response = await fetch(api + "/functions/v1/wantiss-merchant-manager/" + path, {
@@ -19,11 +50,12 @@ async function managerRequest(path, payload) {
   if (!response.ok) throw new Error();
   return await response.json();
 }
-history.replaceState(null, "", location.pathname);
 let accessToken;
 
-if (!publishableKey || (!withdrawing && !/^[\w-]{43}$/.test(ticket ?? ""))) {
-  status.textContent = "This connection request is unavailable. Start again from ChatGPT.";
+if (!publishableKey) {
+  status.textContent = "Wantiss sign-in is temporarily unavailable.";
+} else if (!validHandoff(handoff)) {
+  status.textContent = "Open Wantiss Merchant Manager in ChatGPT and select Connect to start a new request.";
 } else {
   signIn.hidden = false;
 }
@@ -67,12 +99,14 @@ allow.addEventListener("click", async () => {
       await managerRequest("withdrawal-confirmation", { withdrawal, business, confirm: true });
       consent.hidden = true;
       accessToken = undefined;
+      clearHandoff();
       status.textContent = "Product withdrawn.";
       return;
     }
     const data = await managerRequest("consent", { ticket });
     if (typeof data.redirect !== "string" || new URL(data.redirect).origin !== "https://chatgpt.com") throw new Error();
     accessToken = undefined;
+    clearHandoff();
     location.replace(data.redirect);
   } catch {
     accessToken = undefined;
@@ -83,6 +117,7 @@ allow.addEventListener("click", async () => {
 
 document.querySelector("#cancel").addEventListener("click", () => {
   accessToken = undefined;
+  clearHandoff();
   consent.hidden = true;
   status.textContent = "Connection cancelled.";
 });

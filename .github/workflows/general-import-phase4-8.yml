@@ -11,11 +11,13 @@ on:
       - 'src/screens/Main/mainHomeScreen.tsx'
       - 'supabase/functions/wantiss-general-*/**'
       - 'supabase/functions/wantiss-merchant-manager/**'
+      - 'docs/general-import/merchant-manager-consent/**'
       - 'supabase/migrations/*wantiss_merchant_manager*'
       - 'supabase/operations/verify_wantiss_merchant_manager.sql'
       - 'supabase/migrations/*wantiss_general*'
       - 'supabase/migrations/*wantiss_import*'
       - 'tests/general-import-phase*.test.cjs'
+      - 'tests/merchant-manager-consent.test.cjs'
       - '.github/workflows/general-import-phase4-8.yml'
   workflow_dispatch:
 jobs:
@@ -26,7 +28,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/general-import-phase2.test.cjs tests/general-import-phase3.test.cjs tests/general-import-phase4-8.test.cjs
+      - run: node --test tests/general-import-phase2.test.cjs tests/general-import-phase3.test.cjs tests/general-import-phase4-8.test.cjs tests/merchant-manager-consent.test.cjs
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x

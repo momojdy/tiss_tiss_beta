@@ -39,7 +39,8 @@ Deno.test("OAuth binds discovery, exact ChatGPT callback and PKCE to a single re
   const start = await oauth.handle(new Request(login), "/authorize");
   const consent = new URL(start.headers.get("Location")!);
   assert(start.status === 302 && consent.origin === new URL(consentUrl).origin, "wrong consent URL");
-  const ticket = new URLSearchParams(consent.hash.slice(1)).get("ticket")!;
+  const ticket = consent.searchParams.get("ticket");
+  assert(ticket && !consent.hash, "consent reference must survive auth gateway redirects");
   assert(calls[0].p.ticket === await hash(ticket), "raw ticket stored");
   const headers = { Authorization: "Bearer user.supabase.jwt", "Content-Type": "application/json" };
   const denied = await oauth.handle(new Request(issuer + "/consent", {
