@@ -25,7 +25,7 @@ import { GoodiesToolsPage, GoodiesStorePage, GoodiesProductsPage, GoodiesBuilder
 import { GoodiesOrdersPage } from "./BusinessSpaceGoodiesOrders";
 import { Home } from "./BusinessSpaceHomeScreen";
 import { ActionsPage, ActivityPage, ExplorePage, ChartsPage } from "./BusinessSpaceActivityScreens";
-import { FeaturePage, FeaturesPanel, OrdersPanel, ListingsPanel, PayoutsPanel } from "./BusinessSpaceMarketplaceScreens";
+import { FeatureRoute, FeaturesPanel, OrdersPanel, ListingsPanel, PayoutsPanel } from "./BusinessSpaceMarketplaceScreens";
 import { MessagesPage, ConversationPage, NotificationsPage, SearchPage, SearchHandle } from "./BusinessSpaceCommunicationScreens";
 import { PromotionsPage, RegistrationPage, AuditPage, HelpPage, SecurityPage, BusinessInfoPage } from "./BusinessSpaceAccountScreens";
 import { SheetHost } from "./BusinessSpaceSheets";
@@ -48,7 +48,7 @@ function withBusinessRequestTimeout<T>(request: PromiseLike<T>, label: string): 
 
 const BIZ_COLS = 'id,name,vendor_id,verification,payout_ready,is_live,created_at,description,phone,phone_country,email,website,address,city,country,delivery_modes,hours,logo_url,accept_scheduled_orders,scheduled_order_start_minutes,goodies_store_id';
 const PAGES: Record<string, () => React.ReactElement> = {
-  feature: FeaturePage, explore: ExplorePage, charts: ChartsPage, actions: ActionsPage, activity: ActivityPage, messages: MessagesPage, conversation: ConversationPage,
+  feature: FeatureRoute, explore: ExplorePage, charts: ChartsPage, actions: ActionsPage, activity: ActivityPage, messages: MessagesPage, conversation: ConversationPage,
   notifications: NotificationsPage, search: SearchPage, promotions: PromotionsPage, registration: RegistrationPage, audit: AuditPage, help: HelpPage, security: SecurityPage, businessInfo: BusinessInfoPage,
   goodiesTools: GoodiesToolsPage, goodiesStore: GoodiesStorePage, goodiesProducts: GoodiesProductsPage, goodiesBuilder: GoodiesBuilderEditPage, goodiesRequests: GoodiesRequestsPage, goodiesOrders: GoodiesOrdersPage, goodiesReviews: GoodiesReviewsPage,
 };

@@ -10,6 +10,7 @@ test('General is a self-service feature in its own workspace', () => {
   const general = read('BusinessSpaceGeneral.tsx');
   assert.match(general, /'deactivate_feature' : 'activate_feature'/);
   assert.match(general, /p_feature: 'general'/);
+  assert.match(read('BusinessSpaceScreen.tsx'), /feature: FeatureRoute/);
   assert.match(read('BusinessSpaceMarketplaceScreens.tsx'), /if \(k === 'general'\) return <GeneralFeaturePage/);
   assert.match(read('BusinessSpaceMarketplaceScreens.tsx'), /<GeneralFeatureRow/);
   assert.match(read('BusinessSpaceScreen.tsx'), /if \(feature === 'general'\) \{ nav.go\('feature', \{ k: 'general' \}\)/);

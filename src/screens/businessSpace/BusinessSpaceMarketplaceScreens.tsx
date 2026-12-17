@@ -76,14 +76,14 @@ function StayzDiscoveryRow({ listing }: { listing: StayzDiscoveryStatus }) {
   );
 }
 
-export function FeaturePage() {
+export function FeatureRoute() {
   const { k } = useArg() as { k: string };
   const app = useApp();
   if (k === 'general') return <GeneralFeaturePage key={app.userId + ':' + app.biz.id} />;
-  return <LegacyFeaturePage key={k} />;
+  return <FeaturePage key={k} />;
 }
 
-function LegacyFeaturePage() {
+export function FeaturePage() {
   const app = useApp(), s = useS(), t = useTheme(), a = useAct(), { k, focus } = useArg() as { k: string; focus?: string };
   const fe = FX.FM[k] as Feature | undefined, on = app.meta.feats.some(f => f.feature === k);
   const [of, setOf] = useState('All'), [lf, setLf] = useState('All');
