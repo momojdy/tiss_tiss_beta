@@ -32,3 +32,11 @@ Consumer `467418706853deaa2ca717e7a374aab51d4fdc5f` with the preceding local can
 - **Gift activity.** The current owner view in dark French showed a retryable read error, recovered the synthetic received gift, showed the granted empty state, and returned from the Gift Privacy sheet with its settings expanded. The fixture made no visibility changes or payments. [Mounted result](gifts-dark-fr.log)
 
 The optional `PROBE_FEATURE_PERSISTENCE=1` setting on the pre-0011 export records the Goodies reload result. With patch 0011 use `EXPECT_FEATURE_APPEARANCE=1` on the Goodies or Stayz feature runner. Use `MEMBER_CASE=gifts VISUAL_LOCALE=fr VISUAL_MODE=dark` for the new Gift Activity check.
+
+## Creator drafts and purchase guard
+
+Creator Drafts, `WTX-PROFILE-PREVIEW-C-7fdbdbf1e1f3`, passed in English light and Spanish dark. A delayed synthetic draft read showed loading without a draft row. The first read failed visibly and retry reopened the preserved unpublished caption and enabled Private work switch. Back returned to Drafts. The runner made no save, publish, delete or visibility change. [English](drafts-en-light.log) · [Spanish](drafts-es-dark.log)
+
+The repository's WTX-TB-001 purchase workflow ran 20/20 checks at the scoped candidate. The new appearance candidate type check, lint on its two files and Expo export exited zero. [Purchase result](next-purchase-guard.log)
+
+Stayz Messages dock text had 51 pixels of content for a 48-pixel label at 320 pixels, so it rendered an ellipsis. Agent 3 reserves only the local label layout in `src/screens/Stayz/stayzTabNavigator.tsx` to preserve the existing full label, font and tab layout. [Measured baseline](stayz-dock-fit-before.log)

@@ -1,0 +1,28 @@
+✔ WTX-TB-001 cart draft survives dismissal, direct buy starts at one, and commit returns to the original product (286.60737ms)
+✔ WTX-TB-001 illustrative quote is deterministic and old preview lines retain existing pricing (7.286207ms)
+✔ WTX-TB-001 purchase sheet uses nested local overlays, draft add-ons, thin icons and safe sample payment (1.085222ms)
+✔ WTX-TB-001 previously approved General surfaces remain locked at the pre-purchase baseline (14.904003ms)
+✔ WTX-TB-001 founder correction: Pay for Me follows approved Wantiss full-page header and light styling (1.539766ms)
+✔ WTX-TB-001 founder correction: other payment methods is a chevron-only route and commits only a chosen method (4.554258ms)
+✔ WTX-TB-001 multi-variant purchase groups exact option combinations and sums explicit quantities without double counting (0.742837ms)
+✔ WTX-TB-001 multi-variant quantity limit does not create duplicate rows or silently truncate additions (0.834074ms)
+✔ WTX-TB-001 multi-variant purchase renders stable grouped rows and uses those quantities for checkout (0.428645ms)
+✔ WTX-TB-001 founder correction: right-aligned Note to merchant, italic note, keyboard-safe confirm and standalone shuffle (1.218032ms)
+✔ WTX-TB-001/WTX-TB-002 sample load is idempotent; purchase and management selection are independent (1.245002ms)
+✔ WTX-TB-001/WTX-TB-002 filters never erase selection and unavailable lines are rejected by checkout (0.660474ms)
+✔ WTX-TB-001/WTX-TB-002 exact SKU edit merges quantities without truncation, preserves selection and cart group membership (0.654054ms)
+✔ WTX-TB-001/WTX-TB-002 merchant quotes reconcile exactly and only the correct merchant can collect (16.851352ms)
+✔ WTX-TB-001/WTX-TB-002 comparison max four, unique offer and exact options; merchant pin and grouping stay scoped (0.747334ms)
+✔ WTX-TB-001/WTX-TB-002 controller uses a selected-line snapshot, restores route state and resets local cart on scope change (66.191145ms)
+✔ WTX-TB-001/WTX-TB-002 cart routes, interaction surfaces and direct purchase lock (3.27214ms)
+✔ WTX-TB-001/WTX-TB-002 cart search and comparison sources respect recording and retain existing Home search (0.491359ms)
+✔ WTX-TB-001/WTX-TB-002 shared shop and Wantiss voucher quotes reconcile exactly (0.933814ms)
+✔ WTX-TB-001/WTX-TB-002 purchase render evaluates all non-visual variant prices without a dangling helper (141.496236ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1117.8345

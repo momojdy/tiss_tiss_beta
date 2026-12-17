@@ -122,6 +122,15 @@ async function handle({ route, method, endpoint, respond }) {
           await label('Nothing saved yet').waitFor();
           assert.equal(await saved.getAttribute('aria-selected'), 'true');
           result.selectedState = 'true';
+          const messages = tab('Messages').getByText('Messages', { exact: true });
+          result.messages = await messages.evaluate(node => {
+            const style = getComputedStyle(node);
+            return { width: node.clientWidth, contentWidth: node.scrollWidth,
+              font: style.fontSize, ellipsis: style.textOverflow,
+              margin: style.margin, parentWidth: node.parentElement.clientWidth };
+          });
+          if (process.env.EXPECT_STAYZ_DOCK_FIT === '1') assert(result.messages.contentWidth <= result.messages.width + 1);
+
           const back = button('Back').filter({ visible: true }).last();
           result.back = await back.evaluate(node => ({
             surface: getComputedStyle(node).backgroundColor, icon: getComputedStyle(node.firstElementChild).color,

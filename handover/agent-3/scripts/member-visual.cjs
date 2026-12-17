@@ -29,6 +29,12 @@ const personal = kind === 'personal';
 const skinArchive = kind === 'skin';
 const analytics = kind === 'analytics';
 const gifts = kind === 'gifts';
+const draftRecovery = kind === 'draft-recovery';
+let draftListRequested = false;
+let draftListReads = 0;
+let releaseDrafts;
+const firstDraftLoad = new Promise(resolve => { releaseDrafts = resolve; });
+
 let receivedGiftReads = 0;
 let releaseAnalytics;
 const initialAnalyticsLoad = new Promise(resolve => { releaseAnalytics = resolve; });
@@ -175,6 +181,13 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           return true;
         }
         if(method==='POST' && endpoint==='/rest/v1/rpc/wantiss_work_drafts_list'){
+          if (draftRecovery && draftListRequested) {
+            if (++draftListReads === 1) {
+              await firstDraftLoad;
+              await respond({ message: 'Synthetic draft read unavailable' }, 400);
+            } else await respond([draft]);
+            return true;
+          }
           await respond(populated?[draft]:[]);
           return true;
         }
@@ -303,6 +316,29 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
         await label('Visual Sample').click();
         const privatePage = id('profile-private-scroll');
         await privatePage.waitFor();
+        if (draftRecovery) {
+          await button('Social profile').click();
+          await id('profile-social-stats-with-gifts').waitFor();
+          await label(t('Creator center')).click();
+          const draftsLabel = label(t('Drafts'));
+          await draftsLabel.waitFor();
+          draftListRequested = true;
+          await draftsLabel.click();
+          await page.getByRole('progressbar').filter({ visible: true }).first().waitFor();
+          assert.equal(await button(draft.caption).count(), 0);
+          releaseDrafts();
+          await page.getByRole('alert').getByText(t('Could not load Work drafts.'), { exact: true }).waitFor();
+          await button(t('Try again')).click();
+          await button(draft.caption).click();
+          const caption = page.getByRole('textbox', { name: t('Caption (optional with artwork)'), exact: true });
+          await caption.waitFor();
+          assert.equal(await caption.inputValue(), draft.caption);
+          assert.equal(await page.getByRole('switch', { name: t('Private work'), exact: true }).isChecked(), true);
+          await button('Back').filter({ visible: true }).last().click();
+          await button(draft.caption).waitFor();
+          cases.push({ loading: true, errorRetry: true, privateDraftRestored: true, returnedToDraftList: true });
+          return;
+        }
         if (gifts) {
           await button('Social profile').click();
           await id('profile-social-stats-with-gifts').waitFor();
@@ -523,6 +559,7 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
     console.log(kind, mode, code, JSON.stringify(cases));
   } finally {
     releaseAnalytics();
+    releaseDrafts();
     server.closeAllConnections();
     server.close();
   }
