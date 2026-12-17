@@ -49,7 +49,7 @@ export function SizeArchivePreview({c,dark,profiles,setProfiles,back,registerBac
  const backRef=useRef(back);backRef.current=back;
  const noticeTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  useEffect(()=>()=>{if(noticeTimer.current)clearTimeout(noticeTimer.current)},[]);
- const notify=(v:string)=>{setNotice(v);if(noticeTimer.current)clearTimeout(noticeTimer.current);noticeTimer.current=setTimeout(()=>setNotice(''),2400)};
+ const notify=(v:string)=>{setNotice(managed(v));if(noticeTimer.current)clearTimeout(noticeTimer.current);noticeTimer.current=setTimeout(()=>setNotice(''),2400)};
  const localBack=React.useCallback(()=>{if(sheet){setSheet(null);return true}if(page==='tutorial'){setPage('capture');return true}if(page!=='archive'){setPage('archive');return true}return false},[sheet,page]);
  useEffect(()=>registerBack(localBack),[registerBack,localBack]);
  const leave=()=>{if(!localBack())backRef.current()};
