@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import WalletIdentityScreen from './WalletIdentityScreen';
 import { walletPhotoUrl } from '../../lib/walletPhoto';
 import WalletLifecycleScreen from './WalletLifecycleScreen';
@@ -1327,6 +1328,8 @@ export default function WalletSettingsScreen({
   onDataRightsPress,
   onQRPress,
 }: Props) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletsettingsscreen");
+
   const {styles,dark}=useStyles();
   const [profile, setProfile] = useState<Profile>({ full_name: null, email: null, avatar_url: null });
   const [wallet, setWallet] = useState<Wallet | null>(null);
@@ -1396,7 +1399,7 @@ export default function WalletSettingsScreen({
     <View style={styles.page}>
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
 
-      <WalletPageHeader lightTitle title="Wallet account" onBack={onBack} right={
+      <WalletPageHeader lightTitle title={accountCopy("copy_a3ce857f5952", "Wallet account")} onBack={onBack} right={
         <WalletNationality countries={NATIONALITIES} legacyCode={legacyCountryCode} loadingAccount={walletLoading} />
       } />
 
@@ -1413,53 +1416,53 @@ export default function WalletSettingsScreen({
             {profile.full_name ? <Text style={styles.profileName} numberOfLines={1}>{profile.full_name}</Text> : null}
             <Text style={styles.profileEmail} numberOfLines={1}>{profile.email || 'Email not available'}</Text>
             {!walletLoading && !wallet?.closed_at && wallet?.account_number &&
-              <Text selectable style={styles.profileEmail}>Wallet number · {wallet.account_number}</Text>}
+              <Text selectable style={styles.profileEmail}>{accountCopy("copy_f54e677d7f86", "Wallet number ·") + " "}{wallet.account_number}</Text>}
           </View>
-          {!walletLoading && wallet && !wallet.closed_at && <Pressable onPress={() => setWalletQrOpen(true)} accessibilityRole="button" accessibilityLabel="Expand wallet receiving QR" style={styles.qrPreview}>
+          {!walletLoading && wallet && !wallet.closed_at && <Pressable onPress={() => setWalletQrOpen(true)} accessibilityRole="button" accessibilityLabel={accountCopy("copy_04df89233720", "Expand wallet receiving QR")} style={styles.qrPreview}>
             {walletQrToken ? <QRCode value={`wantiss://qr?token=${walletQrToken}`} size={48} color="#286337" backgroundColor="#FFFFFF" /> : <MaterialCommunityIcons name="qrcode" size={24} color={walletForeground(TEXT,dark)} />}
           </Pressable>}
         </View>
 
         {walletAccess !== 'active' && (
           <Text accessibilityLiveRegion="polite" style={styles.rowStatus}>
-            {walletAccess === 'blocked' ? 'Wallet blocked. Contact Wantiss Support.' : 'Wallet under review. Outgoing payments and transfers are paused.'}
+            {walletAccess === 'blocked' ? accountCopy("copy_fcfd6de1a07f", "Wallet blocked. Contact Wantiss Support.") : accountCopy("copy_61c07eaf52fd", "Wallet under review. Outgoing payments and transfers are paused.")}
           </Text>
         )}
         {!walletLoading && !wallet ? (
           <View style={styles.empty}>
             <WalletNavIcon name="credit-card" size={28} color={walletForeground(TEXT,dark)} />
-            <Text style={styles.emptyTitle}>No Wallet yet</Text>
-            {walletAccess === 'active' && <SettingsRow icon="plus" label="Create Wallet" onPress={() => setLifecycle('create')} />}
+            <Text style={styles.emptyTitle}>{accountCopy("copy_66a263da75cb", "No Wallet yet")}</Text>
+            {walletAccess === 'active' && <SettingsRow icon="plus" label={accountCopy("copy_726aa71c01d0", "Create Wallet")} onPress={() => setLifecycle('create')} />}
           </View>
         ) : null}
 
-        <SettingsGroup title="Details">
-          <SettingsRow icon="user" label="Account details" onPress={onPersonalInfoPress} />
-          <SettingsRow icon="lock" label="Wallet security" onPress={onSecurityPress} />
-          <SettingsRow icon="shield" label="Identity verification" onPress={()=>setIdentityOpen(true)} />
+        <SettingsGroup title={accountCopy("copy_45989de49fb7", "Details")}>
+          <SettingsRow icon="user" label={accountCopy("copy_17be95e1a188", "Account details")} onPress={onPersonalInfoPress} />
+          <SettingsRow icon="lock" label={accountCopy("copy_e9923e791b98", "Wallet security")} onPress={onSecurityPress} />
+          <SettingsRow icon="shield" label={accountCopy("copy_b207ae38ab70", "Identity verification")} onPress={()=>setIdentityOpen(true)} />
         </SettingsGroup>
-        <SettingsGroup title="Payments">
-          <SettingsRow icon="credit-card" label="Payment methods" onPress={onPaymentMethodsPress} />
-          <SettingsRow icon="clock" label="Transaction history" onPress={onHistoryPress} />
+        <SettingsGroup title={accountCopy("copy_632e1c583941", "Payments")}>
+          <SettingsRow icon="credit-card" label={accountCopy("copy_16d26116c2f4", "Payment methods")} onPress={onPaymentMethodsPress} />
+          <SettingsRow icon="clock" label={accountCopy("copy_de7c340f640f", "Transaction history")} onPress={onHistoryPress} />
         </SettingsGroup>
         {!walletLoading && wallet && !wallet.closed_at && (
-          <Pressable accessibilityRole="button" accessibilityLabel="Delete Wallet"
+          <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_0f660a06f09e", "Delete Wallet")}
             style={styles.deleteWallet} onPress={() => setLifecycle('close')}>
             <WalletNavIcon name="trash-2" size={18} color={styles.deleteLabel.color} />
-            <Text style={styles.deleteLabel}>Delete Wallet</Text>
+            <Text style={styles.deleteLabel}>{accountCopy("copy_0f660a06f09e", "Delete Wallet")}</Text>
           </Pressable>
         )}
         {!walletLoading && wallet?.closed_at ? (
-          <SettingsGroup title="Wallet management">
-            <Text style={styles.closedStatus}>Wallet closed</Text>
-            {walletAccess === 'active' && <SettingsRow icon="plus" label="Open a new Wallet" onPress={() => setLifecycle('open')} />}
+          <SettingsGroup title={accountCopy("copy_f339fe895b85", "Wallet management")}>
+            <Text style={styles.closedStatus}>{accountCopy("copy_22345f24fe47", "Wallet closed")}</Text>
+            {walletAccess === 'active' && <SettingsRow icon="plus" label={accountCopy("copy_89992bf28ab5", "Open a new Wallet")} onPress={() => setLifecycle('open')} />}
           </SettingsGroup>
         ) : null}
         {onHelpCenterPress || onPrivacyPress || onDataRightsPress ? (
-          <SettingsGroup title="Support">
-            <SettingsRow icon="help-circle" label="Help Center" onPress={onHelpCenterPress} />
-            <SettingsRow icon="shield" label="Privacy policy" onPress={onPrivacyPress} />
-            <SettingsRow icon="file-text" label="Data rights & control" onPress={onDataRightsPress} />
+          <SettingsGroup title={accountCopy("copy_be91940b79f4", "Support")}>
+            <SettingsRow icon="help-circle" label={accountCopy("copy_a78cebc44214", "Help Center")} onPress={onHelpCenterPress} />
+            <SettingsRow icon="shield" label={accountCopy("copy_ba445cff3898", "Privacy policy")} onPress={onPrivacyPress} />
+            <SettingsRow icon="file-text" label={accountCopy("copy_264e49f0732a", "Data rights & control")} onPress={onDataRightsPress} />
           </SettingsGroup>
         ) : null}
       </ScrollView>
@@ -1467,11 +1470,11 @@ export default function WalletSettingsScreen({
       <Modal transparent animationType="fade" visible={walletQrOpen} onRequestClose={() => setWalletQrOpen(false)}>
         <View style={styles.qrScrim}>
           <View style={styles.qrSheet}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Close wallet QR" onPress={() => setWalletQrOpen(false)} style={styles.qrClose}><WalletNavIcon name="x" size={22} color={walletForeground(TEXT,dark)} /></Pressable>
-            <Text style={styles.qrTitle}>Your wallet QR</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_2a5a1b4d5265", "Close wallet QR")} onPress={() => setWalletQrOpen(false)} style={styles.qrClose}><WalletNavIcon name="x" size={22} color={walletForeground(TEXT,dark)} /></Pressable>
+            <Text style={styles.qrTitle}>{accountCopy("copy_016865fe85f8", "Your wallet QR")}</Text>
 
-            <View style={styles.qrLargeFrame}>{walletQrToken ? <QRCode value={`wantiss://qr?token=${walletQrToken}`} size={220} color="#286337" backgroundColor="#FFFFFF" /> : <Text style={styles.qrBody}>Your wallet QR is not available yet.</Text>}</View>
-            <Pressable accessibilityRole="button" onPress={() => { setWalletQrOpen(false); onQRPress?.(walletQrToken ?? undefined); }} style={styles.qrMore}><Text style={styles.qrMoreText}>Open Wallet QR</Text><WalletNavIcon name="arrow-right" size={18} color="#FFFFFF" /></Pressable>
+            <View style={styles.qrLargeFrame}>{walletQrToken ? <QRCode value={`wantiss://qr?token=${walletQrToken}`} size={220} color="#286337" backgroundColor="#FFFFFF" /> : <Text style={styles.qrBody}>{accountCopy("copy_448bbc7c5c75", "Your wallet QR is not available yet.")}</Text>}</View>
+            <Pressable accessibilityRole="button" onPress={() => { setWalletQrOpen(false); onQRPress?.(walletQrToken ?? undefined); }} style={styles.qrMore}><Text style={styles.qrMoreText}>{accountCopy("copy_db88b0c615b6", "Open Wallet QR")}</Text><WalletNavIcon name="arrow-right" size={18} color="#FFFFFF" /></Pressable>
           </View>
         </View>
       </Modal>

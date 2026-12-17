@@ -1,0 +1,72 @@
+WANTISS ME, SOCIAL, WALLET AND BUSINESS SPACE
+Cross-workspace integration · 2026-12-17
+=============================================
+
+Wallet pricing and limits
+- Wantiss top-up fee is zero. Mobile money and digital wallets start at 50 HTG.
+  Bank transfers and Stripe credit or debit cards start at USD $10.
+- Withdrawals add 2% on top. A 1,000 HTG payout costs 1,020 HTG.
+- One rolling 24-hour consumer limit covers MonCash, NatCash and bank payouts.
+  Standard capacity is 50,000 HTG. Enhanced capacity is 500,000 HTG after staff
+  approval of proof of source of funds and current government ID and selfie
+  verification. The cap measures payout principal. The fee is separate.
+- The backend candidate uses an immutable evidence path per review, customer
+  ownership, reviewer MFA, a review reference and one shared reservation
+  register. Pending reservations count against capacity across all rails.
+- A limit reservation protects the cap. Provider payout still requires a
+  verified destination, reserved Wallet funds, event reconciliation and
+  failure recovery.
+
+Me and Social
+- Me, settings, account security, addresses, journey, achievements, profile
+  editing, photo options, public profile, connections, wishlist, gift
+  checkout and QR are registered for presentation copy in Content Studio.
+- Profile content, photos, contacts, gift records, privacy, and private
+  wish delivery addresses continue to use their existing member-scoped
+  backend services. Content Studio can manage labels and instructions.
+  It has no access to member data through this editor.
+- Membership and achievement tracking rules remain open from the original
+  Member work. A complete Me and Social production recertification, including
+  every legacy subpage, remains pending.
+
+Wallet and Tiss Admin
+- Wallet receives the existing live Tiss Admin account holds and blocks.
+- People → Wallet reviews adds the Identity and Withdrawal limits queues.
+  Staff need the Review Wallet documents permission and authenticator MFA.
+  The document link is private and expires after one minute. The review
+  decision records its reviewer and supporting reference.
+- The Wallet identity and withdrawal review RPCs are not live on main.
+  The admin renders unavailable until those backend dependencies are ready.
+- The approved closure candidate, card funding settlement and identity
+  provider remain separate rollout gates. MonCash, NatCash, bank, airtime,
+  and biller provider integrations are pending.
+
+Vendor dashboard
+- Business Space is shipped from the consumer repository. Vendor owners can
+  open their personal Wallet and use Wallet Back to return to Business Space.
+- Merchant settlement, permissions, customer order visibility, and payout
+  balances remain scoped to the business. Consumer withdrawal fees and
+  limits do not control vendor settlement payouts.
+- Business dashboard and account copy use the shared account dictionary.
+  Goodies merchant settlement copy continues to use its existing editor.
+
+Content Editor
+- Content Studio → Editor exposes Me, Settings, Addresses, Social, Wallet
+  and Vendor. The same fields are available from the Dictionary section.
+- The paired registries enumerate 44 screen groups and 700 interface fields,
+  with language selection, draft, publish and in-app fallback. A screen may
+  have multiple rendered views. These are registry groups, not a claimed
+  count of all navigable app pages.
+- Static labels, prompts and a11y copy are managed here. Dynamic business
+  values, real member data, third-party content and several legacy labels
+  are outside this registry. Existing feature-specific editors still apply.
+
+Verification
+- Local PostgreSQL checked the 2% fee on top, rolling cap shared across
+  rails, reservation replay, source-of-funds ownership and reviewer MFA.
+- Local consumer web verification checked that an edited Wallet label from
+  the published response rendered on the actual screen. It also checked
+  the channel minimums and the standard withdrawal limit.
+- Main Supabase exposes the existing public CMS read and admin save functions.
+  Identity and withdrawal-review APIs await deployment. No live document or
+  payment was submitted.

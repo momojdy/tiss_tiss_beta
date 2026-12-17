@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import { useWalletTheme, walletForeground, WALLET_DARK } from '../../shared/appearance/walletStyles';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import {featureOrigin, featurePalette, contrastInk} from '../../shared/featurePalette/contract';
@@ -209,6 +210,8 @@ export default function WalletNotificationsScreen({
   refreshSignal,
   showMessage,
 }: WalletNotificationsProps) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletnotificationsscreen");
+
   const palette=usePaletteDocument();
   const {styles:s,mode,dark}=useWalletTheme(lightStyles);
   const [loading, setLoading] = useState(true);
@@ -420,7 +423,7 @@ export default function WalletNotificationsScreen({
   const renderViewDetails = (n: NotificationItem) => (
     <Pressable onPress={() => openDestination(n)} style={s.viewDetails}>
 
-      <Text style={s.viewDetailsText}>View full details</Text>
+      <Text style={s.viewDetailsText}>{accountCopy("copy_d4d3a809a114", "View full details")}</Text>
       <Text style={s.viewDetailsChevron}>›</Text>
     </Pressable>
   );
@@ -439,7 +442,7 @@ export default function WalletNotificationsScreen({
             {isProcessing ? (
               <ActivityIndicator size="small" color={walletForeground(C.olive, dark)} />
             ) : (
-              <Text style={[s.actionText, { color: walletForeground(C.olive, dark) }]}>Decline</Text>
+              <Text style={[s.actionText, { color: walletForeground(C.olive, dark) }]}>{accountCopy("copy_a2d285b35287", "Decline")}</Text>
             )}
           </Pressable>
           <View style={{ width: 10 }} />
@@ -448,7 +451,7 @@ export default function WalletNotificationsScreen({
             onPress={() => accept(n)}
             style={[s.actionBtn, { backgroundColor: dark ? WALLET_DARK.action : C.olive }]}
           >
-            <Text style={[s.actionText, { color: C.sage }]}>Accept</Text>
+            <Text style={[s.actionText, { color: C.sage }]}>{accountCopy("copy_89713b9c9c1b", "Accept")}</Text>
           </Pressable>
         </View>
         {hasFullDetails(n) && renderViewDetails(n)}
@@ -533,8 +536,8 @@ export default function WalletNotificationsScreen({
   const footer = (
     <View style={s.footer}>
       <Feather name="bell" size={34} color={walletForeground(C.olive, dark)} />
-      <Text style={s.footerTitle}>You're all caught up!</Text>
-      <Text style={s.footerBody}>No new notifications at the moment.</Text>
+      <Text style={s.footerTitle}>{accountCopy("copy_ee1a1e39089c", "You're all caught up!")}</Text>
+      <Text style={s.footerBody}>{accountCopy("copy_1b4f64a419fc", "No new notifications at the moment.")}</Text>
     </View>
   );
 
@@ -549,9 +552,9 @@ export default function WalletNotificationsScreen({
     body = (
       <View style={s.center}>
         <Feather name="bell-off" size={34} color={walletForeground(C.oliveFaint, dark)} />
-        <Text style={s.errorTitle}>Unable to load notifications</Text>
+        <Text style={s.errorTitle}>{accountCopy("copy_c84994330e5d", "Unable to load notifications")}</Text>
         <Pressable onPress={() => load(false)} style={s.retry}>
-          <Text style={s.retryText}>Try again</Text>
+          <Text style={s.retryText}>{accountCopy("copy_d8b8392e2c54", "Try again")}</Text>
         </Pressable>
       </View>
     );
@@ -581,7 +584,7 @@ export default function WalletNotificationsScreen({
 
   return (
     <View style={s.root}>
-      <WalletPageHeader title="Notifications" onBack={onBack} right={
+      <WalletPageHeader title={accountCopy("copy_788011833a5a", "Notifications")} onBack={onBack} right={
         <Pressable
           onPress={markAll}
           disabled={!hasMarkableUnread}
@@ -590,7 +593,7 @@ export default function WalletNotificationsScreen({
           {markingAll ? (
             <ActivityIndicator size="small" color={walletForeground(C.olive, dark)} />
           ) : (
-            <Text style={s.markAllText}>Mark all as read</Text>
+            <Text style={s.markAllText}>{accountCopy("copy_d7592650e1c9", "Mark all as read")}</Text>
           )}
         </Pressable>
       } />

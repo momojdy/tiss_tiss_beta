@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../../lib/useManagedAccountCopy";
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, AppState, Text, View } from 'react-native';
 import { readPublishedWorkImage, readPublishedWorks } from '../../../lib/profileActivityBackend';
@@ -11,6 +12,8 @@ import { useCreatorWorkTitle } from './use-creator-work-title';
 import { palette, Pill } from './profilePrimitives';
 
 export function ProfilePublishedWorks({ person, viewer, nickname, dark }: { person: string; viewer: string; nickname?: string; dark?: boolean }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.social.profilepublishedworks");
+
   const appearance = useMainAppearance();
   const c = palette(dark ?? appearance.dark);
   const { t, locale } = useWantissLanguage();
@@ -49,19 +52,19 @@ export function ProfilePublishedWorks({ person, viewer, nickname, dark }: { pers
 
   function change(id: string, kind: ProfileActivityKind, selected: boolean) {
     void activity.toggleWork(kind, id, selected).then(ok => {
-      if (!ok) Alert.alert(t('Could not update profile activity.'));
+      if (!ok) Alert.alert(accountCopy("copy_ed0dc9206bc7", t('Could not update profile activity.')));
     });
   }
 
   function react(id: string, reaction: WorkReaction | null) {
     void activity.reactToWork(id, reaction).then(ok => {
-      if (!ok) Alert.alert(t('Could not update profile activity.'));
+      if (!ok) Alert.alert(accountCopy("copy_ed0dc9206bc7", t('Could not update profile activity.')));
     });
   }
 
   if (current?.works === null) return <View style={{alignItems:'flex-start',gap:8}}>
-    <Text accessibilityLiveRegion="polite" style={{color:c.muted}}>{t('Could not load works.')}</Text>
-    <Pill c={c} label={t('Try again')} onPress={()=>retry(value=>value+1)} />
+    <Text accessibilityLiveRegion="polite" style={{color:c.muted}}>{accountCopy("copy_9c7619b8f372", t('Could not load works.'))}</Text>
+    <Pill c={c} label={accountCopy("copy_d8b8392e2c54", t('Try again'))} onPress={()=>retry(value=>value+1)} />
   </View>;
   if (!gallery.length) return null;
   return <ProfileWorksGallery works={gallery} c={c} t={t} loadPhoto={readPublishedWorkImage} commentsEnabled

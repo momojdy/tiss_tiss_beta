@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import { MainSettingsHeader } from './MainSettingsHeader';
 import {useWantissLanguage} from '../../lib/wantissLanguage';
 import React, { useEffect, useState } from 'react';
@@ -34,6 +35,8 @@ const SECTIONS = [
 ] as const;
 
 export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogOut, inbox, onQuickMenuAction }: Props) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.me.mainsettingsscreen");
+
   const {t}=useWantissLanguage();
   const insets = useSafeAreaInsets();
   const appearance=useMainAppearance(),styles=useMainStyles(lightStyles);
@@ -76,23 +79,23 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
   };
 
   const confirmLogOut = () => {
-    const title = t('Log out');
-    const message = t('Are you sure you want to log out of Wantiss?');
+    const title = accountCopy("copy_49616145514e", t('Log out'));
+    const message = accountCopy("copy_1857707d3476", t('Are you sure you want to log out of Wantiss?'));
     if (Platform.OS === 'web') {
       if (window.confirm(`${title}\n\n${message}`)) onLogOut();
       return;
     }
     Alert.alert(title, message, [
-      { text: t('Cancel'), style: 'cancel' },
-      { text: t('Log Out'), style: 'destructive', onPress: onLogOut },
+      { text: accountCopy("copy_19766ed6ccb2", t('Cancel')), style: 'cancel' },
+      { text: accountCopy("copy_d57d48b71020", t('Log Out')), style: 'destructive', onPress: onLogOut },
     ]);
   };
 
   return (
     <View style={styles.page}>
       <StatusBarCompat barStyle={appearance.dark?"light-content":"dark-content"} backgroundColor={appearance.dark?MAIN_DARK.background:"#FFFFFF"} />
-      <MainSettingsHeader title={t('Settings')} onBack={onBack} backLabel={t('Back')} right={
-        <Pressable testID="main-settings-quick-menu" accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu"
+      <MainSettingsHeader title={accountCopy("copy_74a883a037bc", t('Settings'))} onBack={onBack} backLabel={accountCopy("copy_76900f1bfd16", t('Back'))} right={
+        <Pressable testID="main-settings-quick-menu" accessibilityRole="button" accessibilityLabel={accountCopy("copy_5d1aa9dacb38", "Open Wantiss quick menu")}
           onPress={()=>setQuickMenuOpen(true)} style={styles.quickMenuButton}>
           {QUICK_MENU_DOT_SIZES.map(size=><View key={size} pointerEvents="none" style={{width:size,height:size,borderRadius:size/2,backgroundColor:ink}}/>)}
         </Pressable>
@@ -109,18 +112,18 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
                   <Ionicons name="chevron-forward" size={16} color="#B8B4BD" />
                 </Pressable>
               ))}
-              {section.title==='PREFERENCES'?<Pressable testID="main-appearance-open" onPress={openAppearance} style={styles.row} accessibilityRole="button" accessibilityLabel={'Appearance, '+(appearance.dark?'Dark':'Light')}><Text style={styles.rowLabel}>{t("Appearance")}</Text><View style={styles.appearanceValue}><Text style={[styles.rowLabel,{color:muted}]}>{t(appearance.dark?'Dark':'Light')}</Text><Ionicons name="chevron-forward" size={16} color={muted}/></View></Pressable>:null}
+              {section.title==='PREFERENCES'?<Pressable testID="main-appearance-open" onPress={openAppearance} style={styles.row} accessibilityRole="button" accessibilityLabel={'Appearance, '+(appearance.dark?'Dark':'Light')}><Text style={styles.rowLabel}>{accountCopy("copy_3907fa7f8072", t("Appearance"))}</Text><View style={styles.appearanceValue}><Text style={[styles.rowLabel,{color:muted}]}>{t(appearance.dark?'Dark':'Light')}</Text><Ionicons name="chevron-forward" size={16} color={muted}/></View></Pressable>:null}
             </View>
           </React.Fragment>
         ))}
         <View style={styles.sectionStripe} />
         <View style={styles.accountActions}>
           <Pressable onPress={() => setSwitchModalVisible(true)} style={[styles.actionRow, styles.rowDivider]} accessibilityRole="button">
-            <Text style={styles.rowLabel}>{t("Switch Account")}</Text>
+            <Text style={styles.rowLabel}>{accountCopy("copy_4ecda5e7a644", t("Switch Account"))}</Text>
             <Ionicons name="chevron-forward" size={16} color="#B8B4BD" />
           </Pressable>
-          <Pressable testID="main-settings-logout" onPress={confirmLogOut} style={styles.actionRow} accessibilityRole="button" accessibilityLabel={t('Log Out')}>
-            <Text style={styles.logoutLabel}>{t("Log Out")}</Text>
+          <Pressable testID="main-settings-logout" onPress={confirmLogOut} style={styles.actionRow} accessibilityRole="button" accessibilityLabel={accountCopy("copy_d57d48b71020", t('Log Out'))}>
+            <Text style={styles.logoutLabel}>{accountCopy("copy_d57d48b71020", t("Log Out"))}</Text>
             <Ionicons name="chevron-forward" size={16} color="#B8B4BD" />
           </Pressable>
         </View>
@@ -132,15 +135,15 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
         <Pressable style={styles.modalBackdrop} onPress={closeAppearance}>
           <Pressable style={[styles.switchModal,{marginBottom:Math.max(insets.bottom,12)}]} onPress={()=>undefined}>
             <View style={styles.modalHandle}/>
-            <View style={styles.modalHeader}><Text style={styles.modalTitle}>{t("Appearance")}</Text><Pressable accessibilityRole="button" accessibilityLabel="Close appearance" onPress={closeAppearance} hitSlop={10}><Ionicons name="close" size={22} color={ink}/></Pressable></View>
-            <Text style={styles.appearanceHelper}>{t("Choose how Main Wantiss looks. Features keep their own appearance unless you apply this choice to all of them.")}</Text>
+            <View style={styles.modalHeader}><Text style={styles.modalTitle}>{accountCopy("copy_3907fa7f8072", t("Appearance"))}</Text><Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_a4c30c450c0e", "Close appearance")} onPress={closeAppearance} hitSlop={10}><Ionicons name="close" size={22} color={ink}/></Pressable></View>
+            <Text style={styles.appearanceHelper}>{accountCopy("copy_a0f435f55486", t("Choose how Main Wantiss looks. Features keep their own appearance unless you apply this choice to all of them."))}</Text>
             <View accessibilityRole="radiogroup" style={styles.appearanceChoices}>
               {(['light','dark'] as const).map(mode=><Pressable key={mode} testID={'main-appearance-'+mode} accessibilityRole="radio" accessibilityState={{checked:draftMode===mode,disabled:savingAppearance}} disabled={savingAppearance} onPress={()=>setDraftMode(mode)} style={[styles.appearanceOption,draftMode===mode&&{borderColor:appearance.dark?MAIN_DARK.accent:'#BF008E'}]}>
                 <View style={[styles.appearancePreview,{backgroundColor:mode==='dark'?'#221C27':'#FFF7FC',borderColor:mode==='dark'?'#413548':'#E9D8E4'}]}><View style={{width:'72%',height:5,borderRadius:3,backgroundColor:mode==='dark'?'#AD779D':'#D6A9CA'}}/><View style={{width:'100%',height:16,borderRadius:4,backgroundColor:mode==='dark'?'#3C3341':'#FFFFFF'}}/><View style={{width:'100%',height:7,borderRadius:4,backgroundColor:mode==='dark'?'#3C3341':'#F1E2EB'}}/></View>
                 <View style={styles.appearanceValue}><Text style={styles.rowLabel}>{t(mode==='dark'?'Dark':'Light')}</Text><Ionicons name={draftMode===mode?'checkmark-circle':'ellipse-outline'} size={18} color={draftMode===mode?(appearance.dark?MAIN_DARK.accent:'#BF008E'):muted}/></View>
               </Pressable>)}
             </View>
-            <Pressable testID="main-appearance-all-features" disabled={savingAppearance} accessibilityRole="checkbox" accessibilityState={{checked:applyAll,disabled:savingAppearance}} style={styles.appearanceCheck} onPress={()=>setApplyAll(v=>!v)}><View style={[styles.appearanceBox,applyAll&&{backgroundColor:'#BF008E',borderColor:'#BF008E'}]}>{applyAll?<Ionicons name="checkmark" size={15} color="#FFFFFF"/>:null}</View><View style={{flex:1}}><Text style={styles.rowLabel}>{t("Apply to all features")}</Text><Text style={styles.appearanceHelper}>{t("You can still change each feature separately.")}</Text></View></Pressable>
+            <Pressable testID="main-appearance-all-features" disabled={savingAppearance} accessibilityRole="checkbox" accessibilityState={{checked:applyAll,disabled:savingAppearance}} style={styles.appearanceCheck} onPress={()=>setApplyAll(v=>!v)}><View style={[styles.appearanceBox,applyAll&&{backgroundColor:'#BF008E',borderColor:'#BF008E'}]}>{applyAll?<Ionicons name="checkmark" size={15} color="#FFFFFF"/>:null}</View><View style={{flex:1}}><Text style={styles.rowLabel}>{accountCopy("copy_df7f58734228", t("Apply to all features"))}</Text><Text style={styles.appearanceHelper}>{accountCopy("copy_0ea7e9acab6d", t("You can still change each feature separately."))}</Text></View></Pressable>
             {appearance.error?<Pressable accessibilityRole="button" onPress={()=>void appearanceStore.hydrate()}><Text style={styles.appearanceError}>{appearance.error}</Text></Pressable>:null}
             <Pressable testID="main-appearance-save" accessibilityRole="button" accessibilityState={{disabled:savingAppearance||!appearance.ready}} disabled={savingAppearance||!appearance.ready} style={[styles.appearanceSave,(savingAppearance||!appearance.ready)&&{opacity:.5}]} onPress={()=>void saveAppearance()}><Text style={styles.appearanceSaveText}>{t(savingAppearance?'Saving…':'Apply')}</Text></Pressable>
           </Pressable>
@@ -157,15 +160,15 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
           <Pressable style={[styles.switchModal, { marginBottom: Math.max(insets.bottom, 12) }]} onPress={() => undefined}>
             <View style={styles.modalHandle} />
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{t("Switch Account")}</Text>
-              <Pressable onPress={() => setSwitchModalVisible(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close switch account window">
+              <Text style={styles.modalTitle}>{accountCopy("copy_4ecda5e7a644", t("Switch Account"))}</Text>
+              <Pressable onPress={() => setSwitchModalVisible(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel={accountCopy("copy_bc98b26cea5d", "Close switch account window")}>
                 <Ionicons name="close" size={22} color={ink} />
               </Pressable>
             </View>
             <Pressable onPress={() => chooseSwitchDestination('buyer')} style={styles.switchOption} accessibilityRole="button">
               <View style={styles.switchOptionText}>
-                <Text style={styles.switchOptionTitle}>{t("Other buyer account")}</Text>
-                <Text style={styles.switchOptionSubtitle}>{t("Sign in with another buyer account")}</Text>
+                <Text style={styles.switchOptionTitle}>{accountCopy("copy_9abb00b8fd86", t("Other buyer account"))}</Text>
+                <Text style={styles.switchOptionSubtitle}>{accountCopy("copy_db8f17c2e37c", t("Sign in with another buyer account"))}</Text>
               </View>
               <View style={styles.addAccountButton}>
                 <Ionicons name="add" size={23} color="#FFFFFF" />
@@ -174,8 +177,8 @@ export default function SettingsScreen({ onBack, onOpen, onSwitchAccount, onLogO
             <View style={styles.modalDivider} />
             <Pressable onPress={() => chooseSwitchDestination('vendor')} style={styles.switchOption} accessibilityRole="button">
               <View style={styles.switchOptionText}>
-                <Text style={styles.switchOptionTitle}>{t("Business Space")}</Text>
-                <Text style={styles.switchOptionSubtitle}>{vendorIdSuffix ? `Vendor ID · ${vendorIdSuffix}` : t('Vendor dashboard for this email')}</Text>
+                <Text style={styles.switchOptionTitle}>{accountCopy("copy_4c6e42ad0de6", t("Business Space"))}</Text>
+                <Text style={styles.switchOptionSubtitle}>{vendorIdSuffix ? `Vendor ID · ${vendorIdSuffix}` : accountCopy("copy_ef95ab723fee", t('Vendor dashboard for this email'))}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color="#B8B4BD" />
             </Pressable>

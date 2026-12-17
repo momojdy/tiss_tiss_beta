@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../../lib/useManagedAccountCopy";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, AppState, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -23,6 +24,8 @@ export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direc
   direction: GiftDirection; onDirection: (direction: GiftDirection) => void;
   onWishlist?: () => void;
 }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.social.profilewishesscreen");
+
   const { dark } = useMainAppearance();
   const c = palette(dark);
   const { bottom } = useSafeAreaInsets();
@@ -55,7 +58,7 @@ export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direc
     const close = () => setAddressBook(false);
     return <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Pressable accessibilityRole="button" onPress={close} style={{ padding: 16, minHeight: 44 }}>
-        <Text style={{ color: c.accent }}>Back to Wishlist settings</Text>
+        <Text style={{ color: c.accent }}>{accountCopy("copy_bdd3a87192e7", "Back to Wishlist settings")}</Text>
       </Pressable>
       <AddressesScreen embedded initialAdd onBack={close} onAddressSaved={id => {
         void selectWishlistDelivery(person, id).catch(() => setAddressSaveNotice('Address added. Choose it below to use it for your wishlist.'))
@@ -66,9 +69,9 @@ export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direc
 
   const wishlistContent = <>
     <View style={styles.row}>
-      <Text style={[styles.title, styles.fill, { color: c.ink }]}>{owner ? t('My wishlist') : t('{name}’s wishlist').replace('{name}', () => name)}</Text>
+      <Text style={[styles.title, styles.fill, { color: c.ink }]}>{owner ? accountCopy("copy_d478d9d8706d", t('My wishlist')) : accountCopy("copy_aef9e9c8d658", t('{name}’s wishlist')).replace('{name}', () => name)}</Text>
       {owner && person === viewerId ? <Pressable accessibilityRole="button"
-        accessibilityLabel={settings ? 'Close Wishlist settings' : 'Wishlist settings'} aria-expanded={settings}
+        accessibilityLabel={settings ? accountCopy("copy_8e6fb07e10cb", "Close Wishlist settings") : accountCopy("copy_f0eea0b97b57", "Wishlist settings")} aria-expanded={settings}
         onPress={() => setSettings(value => !value)} style={styles.settingsButton} testID="wishlist-settings">
         <MaterialCommunityIcons name="tune-variant" size={22} color={c.accent} />
       </Pressable> : null}
@@ -94,7 +97,7 @@ export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direc
     ) : <>
       {wishlistContent}
       {!owner ? <>
-        <Text style={[styles.title, { color: c.ink }]}>{t('Shared gifts')}</Text>
+        <Text style={[styles.title, { color: c.ink }]}>{accountCopy("copy_3a685a13d2df", t('Shared gifts'))}</Text>
         <ActivityChoices options={['received', 'granted']} current={direction} onChange={onDirection} c={c}
           label={value => t(value === 'received' ? 'Received' : 'Granted')} />
         <GiftItems key={person + ':' + direction} person={person} direction={direction} owner={false} c={c} />
@@ -122,6 +125,8 @@ function OwnerGiftActivity({ person, viewerId, filter, onFilterChange, onWishlis
   person: string; viewerId: string; filter: ActivityDirection; onFilterChange: (filter: ActivityDirection) => void;
   onWishlist?: () => void; wishlistContent: ReactNode; c: Palette;
 }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.social.profilewishesscreen");
+
   const { t } = useWantissLanguage();
   const [status, setStatus] = useState<GiftStatusFilter>('All statuses');
   const [privacyOpen, setPrivacyOpen] = useState(false);
@@ -148,11 +153,11 @@ function OwnerGiftActivity({ person, viewerId, filter, onFilterChange, onWishlis
       <ProfilePrivacyScreen initialSection="gifts" onBack={() => setPrivacyOpen(false)} />
     </Modal> : null}
     <View style={styles.row}>
-      <Text style={[styles.title, styles.fill, { color: c.ink }]}>{t('My recognition')}</Text>
+      <Text style={[styles.title, styles.fill, { color: c.ink }]}>{accountCopy("copy_cdff81a3cc0d", t('My recognition'))}</Text>
       {recognition ? <WishRecognitionIcons received={recognition.received ?? 0} granted={recognition.granted ?? 0}
         showReceived={recognition.received != null} showGranted={recognition.granted != null}
         onExplain={kind => { setSettings(false); changeDirection(kind === 'granted' ? 'Granted' : 'Received'); }} /> : null}
-      {filter !== 'Wanted' ? <Pressable accessibilityRole="button" accessibilityLabel={settings ? 'Close Gift Activity settings' : 'Gift Activity settings'}
+      {filter !== 'Wanted' ? <Pressable accessibilityRole="button" accessibilityLabel={settings ? accountCopy("copy_3898d7f7783d", "Close Gift Activity settings") : accountCopy("copy_e605386386db", "Gift Activity settings")}
         aria-expanded={settings} onPress={() => setSettings(value => !value)} style={styles.settingsButton} testID="gift-activity-settings">
         <MaterialCommunityIcons name="tune-variant" size={22} color={c.accent} />
       </Pressable> : null}
@@ -161,11 +166,11 @@ function OwnerGiftActivity({ person, viewerId, filter, onFilterChange, onWishlis
     {filter === 'Wanted' ? wishlistContent : settings ? <>
       <Pressable accessibilityRole="button" onPress={() => setPrivacyOpen(true)}
         style={[styles.row, styles.section, { backgroundColor: c.surface }]} testID="gift-privacy-shortcut">
-        <Text style={[styles.fill, { color: c.ink }]}>{t('Gift privacy')}</Text>
+        <Text style={[styles.fill, { color: c.ink }]}>{accountCopy("copy_fe9c41c23c34", t('Gift privacy'))}</Text>
         <MaterialCommunityIcons name="chevron-right" size={20} color={c.muted} />
       </Pressable>
       {visibleDirections.map(kind => <GiftItems key={person + ':settings:' + kind} person={person} direction={kind} owner manage c={c} />)}
-      {onWishlist ? <Pill c={c} label={t('My wishlist')} onPress={onWishlist} /> : null}
+      {onWishlist ? <Pill c={c} label={accountCopy("copy_d478d9d8706d", t('My wishlist'))} onPress={onWishlist} /> : null}
     </> : <>
       <ActivityChoices options={activityStatuses} current={status} onChange={setStatus} c={c} label={t} />
       {viewerId ? <GoodiesWishlist key={activityRevision} personId={person} viewerId={viewerId} direction={filter} statusFilter={status}
@@ -275,6 +280,8 @@ function WishlistItems({ person, owner, c }: { person: string; owner: boolean; c
 function GiftItems({ person, direction, owner, c, manage = false, goodies }: {
   person: string; direction: GiftDirection; owner: boolean; c: Palette; manage?: boolean; goodies?: readonly DeliveredGoodiesGift[];
 }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.social.profilewishesscreen");
+
   const { t } = useWantissLanguage();
   const get = useCallback((offset: number) => readProfileGifts(person, direction, offset), [person, direction]);
   const page = useWishPage(get, setProfileGiftShared);
@@ -288,10 +295,10 @@ function GiftItems({ person, direction, owner, c, manage = false, goodies }: {
       const order = goodies?.find(gift => gift.id === item.row_key);
       return <View key={item.row_key} style={[styles.row, styles.section, { backgroundColor: c.surface }]}>
         <View style={styles.fill}>
-          <Text style={{ color: c.ink }}>{item.product_title ?? t('Delivered gift')}</Text>
-          {order ? <Text style={{ color: c.muted }}>{order.order_code} · {t('Delivered')}</Text> : null}
+          <Text style={{ color: c.ink }}>{item.product_title ?? accountCopy("copy_e38b9a0501d0", t('Delivered gift'))}</Text>
+          {order ? <Text style={{ color: c.muted }}>{order.order_code} · {accountCopy("copy_906115657390", t('Delivered'))}</Text> : null}
           {owner && item.delivered_at ? <Text style={{ color: c.muted }}>{new Date(item.delivered_at).toLocaleDateString()}</Text> : null}
-          {owner && !item.product_title ? <Text style={{ color: c.muted }}>{t('Product details unavailable.')}</Text> : null}
+          {owner && !item.product_title ? <Text style={{ color: c.muted }}>{accountCopy("copy_0894f980235b", t('Product details unavailable.'))}</Text> : null}
           {canShare && item.product_title ? <Text style={{ color: c.muted }}>{t(item.shared ? 'Sharing enabled' : 'Hidden')}</Text> : null}
         </View>
         {canShare && item.product_title ? <WishVisibilityButton c={c} title={item.product_title} shared={item.shared}
@@ -306,11 +313,13 @@ function PageStatus({ c, items, loading, hasMore, error, empty, retry, loadMore 
   c: Palette; items: readonly unknown[]; loading: boolean; hasMore: boolean; error: string;
   empty: string; retry: () => void; loadMore: () => void;
 }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.social.profilewishesscreen");
+
   const { t } = useWantissLanguage();
   if (loading) return <ActivityIndicator color={c.accent} />;
-  if (error) return <><Text accessibilityRole="alert" style={{ color: c.ink }}>{t(error)}</Text><Pill label={t('Try again')} c={c} onPress={retry} /></>;
+  if (error) return <><Text accessibilityRole="alert" style={{ color: c.ink }}>{t(error)}</Text><Pill label={accountCopy("copy_d8b8392e2c54", t('Try again'))} c={c} onPress={retry} /></>;
   if (!items.length) return <Text style={{ color: c.muted }}>{t(empty)}</Text>;
-  return hasMore ? <Pill label={t('Load more')} c={c} onPress={loadMore} /> : null;
+  return hasMore ? <Pill label={accountCopy("copy_ac8991ef0101", t('Load more'))} c={c} onPress={loadMore} /> : null;
 }
 
 const styles = StyleSheet.create({

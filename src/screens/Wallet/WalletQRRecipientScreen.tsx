@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import {walletTransactionError} from '../../lib/walletTransactionError';
 import { useWalletTheme, walletForeground } from '../../shared/appearance/walletStyles';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
@@ -9,6 +10,8 @@ import {supabase} from '../../lib/supabase';
 type Props={token:string;recipient:any;onBack:()=>void};
 function requestId(){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.floor(Math.random()*16);return(c==='x'?r:(r&3)|8).toString(16);});}
 export default function WalletQRRecipientScreen({token,recipient,onBack}:Props){
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletqrrecipientscreen");
+
   const {styles:s, dark}=useWalletTheme(lightStyles);
  const [amount,setAmount]=useState('');const [busy,setBusy]=useState(false);const [review,setReview]=useState<{ amount: number; id: string } | null>(null);const [inputError,setInputError]=useState('');const sending=useRef(false);const submitted=useRef(false);const [result,setResult]=useState<{amount:number;reference:string;status:'success'|'duplicate'|'failure';error?:string}|null>(null);
  const name=recipient?.display_name?.trim()||'Wantiss member';
@@ -45,16 +48,16 @@ export default function WalletQRRecipientScreen({token,recipient,onBack}:Props){
     setBusy(false);
   }
  };
- if(result) return <View style={s.page}><WalletPageHeader title="Transfer result" onBack={onBack} /><View style={s.resultWrap}><View style={[s.resultIcon,(result.status==='duplicate'||result.status==='failure')&&{backgroundColor:result.status==='failure'?'#FFF0F0':'#FFF3DE'}]}><Feather name={result.status==='failure'?'x-circle':result.status==='duplicate'?'info':'check-circle'} size={48} color={result.status==='failure'?'#C04C65':result.status==='duplicate'?'#B77922':'#438C53'}/></View><Text style={s.resultTitle}>{result.status==='failure'?'Transfer could not be confirmed':result.status==='duplicate'?'Transfer already processed':'Transfer successful'}</Text>{result.status!=='failure'?<Text style={s.resultAmount}>${result.amount.toFixed(2)}</Text>:null}<Text style={s.resultSubtitle}>{result.status==='failure'?(result.error||'Please try again.'):result.status==='duplicate'?'This request was already processed. No additional transfer was made.':'Your transfer to '+name+' has been recorded.'}</Text>{result.status!=='failure'?<View style={s.referenceCard}><Text style={s.referenceLabel}>TRANSACTION REFERENCE</Text><Text selectable style={s.referenceValue}>{result.reference||'Recorded by Wantiss'}</Text></View>:null}{result.status==='failure'?<Pressable onPress={()=>setResult(null)} style={s.doneButton}><Text style={s.doneText}>Try again</Text></Pressable>:null}<Pressable onPress={onBack} style={[s.doneButton,result.status==='failure'&&{backgroundColor:'#EAF4E6',marginTop:9}]}><Text style={[s.doneText,result.status==='failure'&&{color:'#438C53'}]}>Done</Text></Pressable></View></View>;
+ if(result) return <View style={s.page}><WalletPageHeader title={accountCopy("copy_f6e07d0e678b", "Transfer result")} onBack={onBack} /><View style={s.resultWrap}><View style={[s.resultIcon,(result.status==='duplicate'||result.status==='failure')&&{backgroundColor:result.status==='failure'?'#FFF0F0':'#FFF3DE'}]}><Feather name={result.status==='failure'?'x-circle':result.status==='duplicate'?'info':'check-circle'} size={48} color={result.status==='failure'?'#C04C65':result.status==='duplicate'?'#B77922':'#438C53'}/></View><Text style={s.resultTitle}>{result.status==='failure'?accountCopy("copy_d4ccd75ebf1f", "Transfer could not be confirmed"):result.status==='duplicate'?accountCopy("copy_9898ce964f18", "Transfer already processed"):accountCopy("copy_bccdc18e7b6a", "Transfer successful")}</Text>{result.status!=='failure'?<Text style={s.resultAmount}>${result.amount.toFixed(2)}</Text>:null}<Text style={s.resultSubtitle}>{result.status==='failure'?(result.error||'Please try again.'):result.status==='duplicate'?accountCopy("copy_a90252d3ee32", "This request was already processed. No additional transfer was made."):'Your transfer to '+name+' has been recorded.'}</Text>{result.status!=='failure'?<View style={s.referenceCard}><Text style={s.referenceLabel}>{accountCopy("copy_955e2f3f2b83", "TRANSACTION REFERENCE")}</Text><Text selectable style={s.referenceValue}>{result.reference||'Recorded by Wantiss'}</Text></View>:null}{result.status==='failure'?<Pressable onPress={()=>setResult(null)} style={s.doneButton}><Text style={s.doneText}>{accountCopy("copy_d8b8392e2c54", "Try again")}</Text></Pressable>:null}<Pressable onPress={onBack} style={[s.doneButton,result.status==='failure'&&{backgroundColor:'#EAF4E6',marginTop:9}]}><Text style={[s.doneText,result.status==='failure'&&{color:'#438C53'}]}>{accountCopy("copy_11a6767d5674", "Done")}</Text></Pressable></View></View>;
  if (review) return (
   <View style={s.page}>
-    <WalletPageHeader title="Review transfer" onBack={() => {
+    <WalletPageHeader title={accountCopy("copy_4576250d6456", "Review transfer")} onBack={() => {
       if (sending.current) return;
       if (submitted.current) onBack();
       else setReview(null);
     }} />
     <View style={s.content}>
-      <Text style={s.title}>Send USD ${review.amount.toFixed(2)} to {name}</Text>
+      <Text style={s.title}>{accountCopy("copy_e8bc7982f506", "Send USD $")}{review.amount.toFixed(2)}{" " + accountCopy("copy_663ea1bfffe5", "to") + " "}{name}</Text>
       {recipientIdentity ? <Text style={s.subtitle}>{recipientIdentity}</Text> : null}
       <Pressable accessibilityRole="button" onPress={() => void send()} disabled={busy} style={s.send}>
         {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={s.sendText}>Confirm &amp; send</Text>}
@@ -63,13 +66,13 @@ export default function WalletQRRecipientScreen({token,recipient,onBack}:Props){
   </View>
  );
  return <KeyboardAvoidingView style={s.page} behavior={Platform.OS==='ios'?'padding':'height'}>
-  <WalletPageHeader title="Wallet recipient" onBack={onBack} />
+  <WalletPageHeader title={accountCopy("copy_9f79db2fd96f", "Wallet recipient")} onBack={onBack} />
   <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-   <View style={s.hero}><View style={s.icon}><Feather name="credit-card" size={24} color={walletForeground("#438C53",dark)}/></View><Text style={s.eyebrow}>VERIFIED WANTISS QR</Text><Text style={s.title}>Send money with confidence</Text><Text style={s.subtitle}>Check the recipient before confirming a transfer.</Text></View>
-   <View style={s.recipient}><View style={s.avatar}>{recipient?.avatar_url?<Image source={{uri:recipient.avatar_url}} style={s.avatarImage}/>:<Text style={s.initials}>{initials}</Text>}</View><View style={{flex:1}}><Text style={s.name}>{name}</Text><Text style={s.id}>{recipientIdentity || 'Wantiss wallet'}</Text><View style={s.verified}><Feather name="shield" size={13} color={walletForeground("#438C53",dark)}/><Text style={s.verifiedText}>QR destination verified</Text></View></View><Feather name="check-circle" size={23} color={walletForeground("#438C53",dark)}/></View>
-   <View style={s.amountCard}><Text style={s.amountLabel}>TRANSFER AMOUNT (USD)</Text><View style={s.amountRow}><Text style={s.currency}>$</Text><TextInput accessibilityLabel="Transfer amount in USD" value={amount} onChangeText={setAmount} placeholder="0.00" keyboardType="decimal-pad" style={s.amount} autoFocus/></View><Text style={s.helper}>The transfer will use your existing Wantiss wallet balance.</Text></View>
+   <View style={s.hero}><View style={s.icon}><Feather name="credit-card" size={24} color={walletForeground("#438C53",dark)}/></View><Text style={s.eyebrow}>{accountCopy("copy_b17c9d382335", "VERIFIED WANTISS QR")}</Text><Text style={s.title}>{accountCopy("copy_8e6e626f9ce8", "Send money with confidence")}</Text><Text style={s.subtitle}>{accountCopy("copy_f21d81b3c96f", "Check the recipient before confirming a transfer.")}</Text></View>
+   <View style={s.recipient}><View style={s.avatar}>{recipient?.avatar_url?<Image source={{uri:recipient.avatar_url}} style={s.avatarImage}/>:<Text style={s.initials}>{initials}</Text>}</View><View style={{flex:1}}><Text style={s.name}>{name}</Text><Text style={s.id}>{recipientIdentity || 'Wantiss wallet'}</Text><View style={s.verified}><Feather name="shield" size={13} color={walletForeground("#438C53",dark)}/><Text style={s.verifiedText}>{accountCopy("copy_dca08d67140c", "QR destination verified")}</Text></View></View><Feather name="check-circle" size={23} color={walletForeground("#438C53",dark)}/></View>
+   <View style={s.amountCard}><Text style={s.amountLabel}>{accountCopy("copy_428c2071dcce", "TRANSFER AMOUNT (USD)")}</Text><View style={s.amountRow}><Text style={s.currency}>$</Text><TextInput accessibilityLabel={accountCopy("copy_eecdcb80f6dd", "Transfer amount in USD")} value={amount} onChangeText={setAmount} placeholder="0.00" keyboardType="decimal-pad" style={s.amount} autoFocus/></View><Text style={s.helper}>{accountCopy("copy_c4e599362b8c", "The transfer will use your existing Wantiss wallet balance.")}</Text></View>
    {inputError ? <Text accessibilityRole="alert" style={s.helper}>{inputError}</Text> : null}
-   <Pressable accessibilityRole="button" accessibilityLabel="Review and send" onPress={reviewTransfer} disabled={busy} style={[s.send,busy&&{opacity:.6}]}>{busy?<ActivityIndicator color="#FFF"/>:<Feather name="send" size={18} color="#FFF"/>}<Text style={s.sendText}>{busy?'Processing…':'Review and send'}</Text></Pressable>
+   <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_006398134f29", "Review and send")} onPress={reviewTransfer} disabled={busy} style={[s.send,busy&&{opacity:.6}]}>{busy?<ActivityIndicator color="#FFF"/>:<Feather name="send" size={18} color="#FFF"/>}<Text style={s.sendText}>{busy?accountCopy("copy_42074396a441", "Processing…"):accountCopy("copy_006398134f29", "Review and send")}</Text></Pressable>
   </ScrollView>
  </KeyboardAvoidingView>;
 }

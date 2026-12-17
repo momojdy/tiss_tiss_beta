@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import { useWalletTheme } from '../../shared/appearance/walletStyles';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import React, { useEffect, useRef, useState } from 'react';
@@ -29,6 +30,8 @@ function SettingRow({label,value,onValueChange,disabled}:{label:string;value:boo
 }
 
 export default function WalletNotificationSettingsScreen({onBack}:Props) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletnotificationsettingsscreen");
+
   const {styles, dark}=useWalletTheme(lightStyles);
   const [preferences,setPreferences]=useState<Preferences>(DEFAULTS);
   const [status,setStatus]=useState<'loading'|'ready'|'error'>('loading');
@@ -83,18 +86,18 @@ export default function WalletNotificationSettingsScreen({onBack}:Props) {
 
   return <View style={styles.page}>
     <StatusBar barStyle={dark?'light-content':'dark-content'}/>
-    <WalletPageHeader title="Wallet alerts" onBack={onBack} />
+    <WalletPageHeader title={accountCopy("copy_da7a1b5acb4f", "Wallet alerts")} onBack={onBack} />
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
       {status==='loading' ? <ActivityIndicator color={styles.channelText.color} /> : status==='error' ?
-        <Text accessibilityRole="alert" style={styles.statusText}>Wallet alerts could not be loaded. Reopen this page to try again.</Text> : <>
-      {saveFailed && <Text accessibilityRole="alert" style={styles.statusText}>Your preferences could not be saved. Try again.</Text>}
-      <Text style={styles.sectionLabel}>Delivery channel</Text>
+        <Text accessibilityRole="alert" style={styles.statusText}>{accountCopy("copy_82987df153e5", "Wallet alerts could not be loaded. Reopen this page to try again.")}</Text> : <>
+      {saveFailed && <Text accessibilityRole="alert" style={styles.statusText}>{accountCopy("copy_900e9ae1f41e", "Your preferences could not be saved. Try again.")}</Text>}
+      <Text style={styles.sectionLabel}>{accountCopy("copy_cb26bba045fa", "Delivery channel")}</Text>
       <View style={styles.channelControl}>
-        <Pressable accessibilityRole="button" accessibilityState={{ selected: preferences.channel==='push' }} disabled={saving} onPress={()=>setChannel('push')} style={[styles.channelOption,preferences.channel==='push'&&styles.channelOptionSelected]}><Text style={[styles.channelText,preferences.channel==='push'&&styles.channelTextSelected]}>Push notifications</Text></Pressable>
-        <Pressable accessibilityRole="button" accessibilityState={{ selected: preferences.channel==='email' }} disabled={saving} onPress={()=>setChannel('email')} style={[styles.channelOption,preferences.channel==='email'&&styles.channelOptionSelected]}><Text style={[styles.channelText,preferences.channel==='email'&&styles.channelTextSelected]}>Email</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: preferences.channel==='push' }} disabled={saving} onPress={()=>setChannel('push')} style={[styles.channelOption,preferences.channel==='push'&&styles.channelOptionSelected]}><Text style={[styles.channelText,preferences.channel==='push'&&styles.channelTextSelected]}>{accountCopy("copy_a1fa4443fe4a", "Push notifications")}</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: preferences.channel==='email' }} disabled={saving} onPress={()=>setChannel('email')} style={[styles.channelOption,preferences.channel==='email'&&styles.channelOptionSelected]}><Text style={[styles.channelText,preferences.channel==='email'&&styles.channelTextSelected]}>{accountCopy("copy_969ccbd3cf63", "Email")}</Text></Pressable>
       </View>
       <View style={styles.rows}>
-        {preferences.channel==='push'?<><SettingRow disabled={saving} label="Security Alerts" value={preferences.push.security} onValueChange={value=>setPushToggle('security',value)}/><SettingRow disabled={saving} label="Transactions" value={preferences.push.transactions} onValueChange={value=>setPushToggle('transactions',value)}/><SettingRow disabled={saving} label="Wallet Status Updates" value={preferences.push.walletStatus??true} onValueChange={value=>setPushToggle('walletStatus',value)}/><SettingRow disabled={saving} label="Payment Method Updates" value={preferences.push.paymentMethods??true} onValueChange={value=>setPushToggle('paymentMethods',value)}/><SettingRow disabled={saving} label="Rewards & Points" value={preferences.push.rewards} onValueChange={value=>setPushToggle('rewards',value)}/><SettingRow disabled={saving} label="Support & Feedback" value={preferences.push.support} onValueChange={value=>setPushToggle('support',value)}/></>:<><SettingRow disabled={saving} label="Account & Security" value={preferences.email.accountSecurity} onValueChange={value=>setEmailToggle('accountSecurity',value)}/><SettingRow disabled={saving} label="Transactions & Billing" value={preferences.email.transactionsBilling} onValueChange={value=>setEmailToggle('transactionsBilling',value)}/><SettingRow disabled={saving} label="Service & Order Updates" value={preferences.email.serviceOrderUpdates} onValueChange={value=>setEmailToggle('serviceOrderUpdates',value)}/><SettingRow disabled={saving} label="Rewards & Promotions" value={preferences.email.rewardsPromotions} onValueChange={value=>setEmailToggle('rewardsPromotions',value)}/><SettingRow disabled={saving} label="Support Follow-ups" value={preferences.email.supportFollowUps} onValueChange={value=>setEmailToggle('supportFollowUps',value)}/></>}
+        {preferences.channel==='push'?<><SettingRow disabled={saving} label={accountCopy("copy_2215f7a5f902", "Security Alerts")} value={preferences.push.security} onValueChange={value=>setPushToggle('security',value)}/><SettingRow disabled={saving} label={accountCopy("copy_3e5136fd4b11", "Transactions")} value={preferences.push.transactions} onValueChange={value=>setPushToggle('transactions',value)}/><SettingRow disabled={saving} label={accountCopy("copy_61bd3ae70cfc", "Wallet Status Updates")} value={preferences.push.walletStatus??true} onValueChange={value=>setPushToggle('walletStatus',value)}/><SettingRow disabled={saving} label={accountCopy("copy_1c41d98640af", "Payment Method Updates")} value={preferences.push.paymentMethods??true} onValueChange={value=>setPushToggle('paymentMethods',value)}/><SettingRow disabled={saving} label={accountCopy("copy_b91b5911a9e8", "Rewards & Points")} value={preferences.push.rewards} onValueChange={value=>setPushToggle('rewards',value)}/><SettingRow disabled={saving} label={accountCopy("copy_e3487fffa513", "Support & Feedback")} value={preferences.push.support} onValueChange={value=>setPushToggle('support',value)}/></>:<><SettingRow disabled={saving} label={accountCopy("copy_4fc94a35be73", "Account & Security")} value={preferences.email.accountSecurity} onValueChange={value=>setEmailToggle('accountSecurity',value)}/><SettingRow disabled={saving} label={accountCopy("copy_750eaeff184a", "Transactions & Billing")} value={preferences.email.transactionsBilling} onValueChange={value=>setEmailToggle('transactionsBilling',value)}/><SettingRow disabled={saving} label={accountCopy("copy_19b8325bdf1f", "Service & Order Updates")} value={preferences.email.serviceOrderUpdates} onValueChange={value=>setEmailToggle('serviceOrderUpdates',value)}/><SettingRow disabled={saving} label={accountCopy("copy_7b2cdabed523", "Rewards & Promotions")} value={preferences.email.rewardsPromotions} onValueChange={value=>setEmailToggle('rewardsPromotions',value)}/><SettingRow disabled={saving} label={accountCopy("copy_3b96180a6e39", "Support Follow-ups")} value={preferences.email.supportFollowUps} onValueChange={value=>setEmailToggle('supportFollowUps',value)}/></>}
       </View>
       </>}
     </ScrollView>

@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import { useWalletTheme, walletForeground } from '../../shared/appearance/walletStyles';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import React from 'react';
@@ -41,20 +42,22 @@ function Option({
 }
 
 export default function WalletPaymentMethodsScreen({ onBack, onBankCardPress, onDigitalWalletPress }: Props) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletpaymentmethodsscreen");
+
   const {styles}=useWalletTheme(lightStyles);
   return (
     <View style={styles.page}>
-      <WalletPageHeader title="Payment methods" onBack={onBack} />
+      <WalletPageHeader title={accountCopy("copy_16d26116c2f4", "Payment methods")} onBack={onBack} />
       <View style={styles.content}>
         <Option
           icon="credit-card"
-          title="Saved cards"
+          title={accountCopy("copy_07a91c61abd8", "Saved cards")}
           body="Manage debit and credit cards."
           onPress={onBankCardPress}
         />
         <Option
           icon="smartphone"
-          title="Digital wallets"
+          title={accountCopy("copy_bafe85b28938", "Digital wallets")}
           body="Manage your connected digital wallets."
           onPress={onDigitalWalletPress}
         />

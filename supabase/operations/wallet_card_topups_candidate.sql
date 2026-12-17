@@ -39,10 +39,10 @@ declare
 begin
   select * into policy from private.wallet_card_funding_policy where singleton and enabled;
   if not found then return jsonb_build_object('status','not_available'); end if;
-  if p_cents is null or p_cents <= 0 then return jsonb_build_object('status','amount_out_of_range'); end if;
+  if p_cents is null or p_cents < 1000 then return jsonb_build_object('status','amount_out_of_range'); end if;
   value_htg := private.wallet_value_in_htg(p_cents::numeric/100,'USD',now(),true);
   if value_htg is null then return jsonb_build_object('status','rate_unavailable'); end if;
-  if round(value_htg,2) < 50 or round(value_htg,2) > policy.max_htg then
+  if round(value_htg,2) > policy.max_htg then
     return jsonb_build_object('status','amount_out_of_range');
   end if;
   select * into wallet from public.wallets where user_id=p_user and closed_at is null for update;

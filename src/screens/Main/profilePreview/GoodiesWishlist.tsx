@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../../lib/useManagedAccountCopy";
 import React,{useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,AppState,Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {supabase} from '../../../lib/supabase';
@@ -20,6 +21,8 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
  personId:string;viewerId:string;direction?:GiftDirection;statusFilter?:GiftStatusFilter;
  onDeliveredGifts?:(gifts:DeliveredGoodiesGift[])=>void;addressId?:string;discover?:boolean;onPurchased?:()=>void;
 }){
+  const accountCopy = useManagedAccountCopy("dictionary.account.social.goodieswishlist");
+
  const {styles:s,colors,dark}=useCommerceTheme(lightStyles,{ink:'#1E1B3A',muted:'#827783',accent:'#BF008E',background:'#FFFFFF'});
  const {locale,t}=useWantissLanguage();
  const c=palette(dark);
@@ -181,7 +184,7 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
 
  const feedback=<>
   {error?<View style={s.section}><Text accessibilityRole="alert" style={s.copy}>{t(error)}</Text>
-   <Pressable accessibilityRole="button" onPress={()=>{setError('');setSelectedWish(undefined);refresh();}} style={s.action}><Text style={s.actionLabel}>{t('Try again')}</Text></Pressable>
+   <Pressable accessibilityRole="button" onPress={()=>{setError('');setSelectedWish(undefined);refresh();}} style={s.action}><Text style={s.actionLabel}>{accountCopy("copy_d8b8392e2c54", t('Try again'))}</Text></Pressable>
   </View>:null}
   {notice?<Text accessibilityLiveRegion="polite" style={s.copy}>{t(notice)}</Text>:null}
  </>;
@@ -193,7 +196,7 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
       onCancel={()=>{setQuote(undefined);setError('');}} />
    </View>:null;
  return <View testID={discover?"discover-goodies-wishes":"goodies-wishlist"} style={s.content}>
-  {discover?<Text style={s.heading}>{t('Wishes you can grant')}</Text>:null}
+  {discover?<Text style={s.heading}>{accountCopy("copy_fe935ae399fd", t('Wishes you can grant'))}</Text>:null}
   {checkout&&quote?<WishCheckout c={c} name={quote.wish.name} viewerId={viewerId}
    amounts={{subtotal:quote.amounts.subtotal,deliveryFee:quote.amounts.delivery_fee,serviceFee:quote.amounts.service_fee,total:quote.amounts.total}}
    busy={busy} error={error} onBack={()=>{setError('');setCheckout(false);}} onPay={()=>void buy()}/>:null}
@@ -202,15 +205,15 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
    {!discover ? quotePanel : activeDiscovery.length>0 ? <WishDiscoveryMasonry items={activeDiscovery} getKey={wish=>wish.id} renderCard={(wish,aspectRatio)=><>
     <WishDiscoveryCard c={c} source={wish.photo_url?{uri:wish.photo_url}:undefined} aspectRatio={aspectRatio}
      title={wish.name} detail={wish.owner_name} price={wish.price}
-     action={t('Grant')} actionLabel={`${t('Grant')} ${wish.name}`} disabled={busy||!!quote} onPress={()=>void getPrice(wish)} />
+     action={accountCopy("copy_78b7d0379d5e", t('Grant'))} actionLabel={`${accountCopy("copy_78b7d0379d5e", t('Grant'))} ${wish.name}`} disabled={busy||!!quote} onPress={()=>void getPrice(wish)} />
     {selectedWish===wish.id ? <>{feedback}{quotePanel}</> : null}
    </>}/> : null}
-   {discover&&!activeDiscovery.length&&!error?<Text style={s.copy}>{t('No public wishes yet.')}</Text>:null}
-   {!discover&&!direction&&(!visibleWishes.length?own?null:<Text style={s.copy}>{t('No visible wishlist items yet.')}</Text>:visibleWishes.map(wish=>{
+   {discover&&!activeDiscovery.length&&!error?<Text style={s.copy}>{accountCopy("copy_8ac52b78ced7", t('No public wishes yet.'))}</Text>:null}
+   {!discover&&!direction&&(!visibleWishes.length?own?null:<Text style={s.copy}>{accountCopy("copy_85b5b883d41d", t('No visible wishlist items yet.'))}</Text>:visibleWishes.map(wish=>{
     const isExpired=expired(wish);
     const minutesLeft=Math.ceil((Date.parse(wish.expires_at??'')-clock)/60_000);
-    const status=isExpired?t('Expired'):t(wish.shared?'Shown':'Hidden');
-    const timeLabel=minutesLeft>0&&!wish.has_active_gift?t('{minutes} min left').replace('{minutes}',String(minutesLeft)):'';
+    const status=isExpired?accountCopy("copy_424a2551d356", t('Expired')):t(wish.shared?'Shown':'Hidden');
+    const timeLabel=minutesLeft>0&&!wish.has_active_gift?accountCopy("copy_2548469bbeb3", t('{minutes} min left')).replace('{minutes}',String(minutesLeft)):'';
     const canChangeVisibility=own&&!isExpired;
     const visibility=canChangeVisibility?<WishVisibilityButton c={c} title={wish.name} shared={wish.shared} overlay={!!wish.photo_url}
      disabled={busy||loading} onChange={()=>void shareWish(wish)}/>:null;
@@ -220,38 +223,38 @@ export function GoodiesWishlist({personId,viewerId,direction,statusFilter='All s
      <View style={s.flex}>
       <Text style={s.copy}>{wish.name}</Text>
       <Text style={s.muted}>{[money(wish.price),own?status:'',own?timeLabel:''].filter(Boolean).join(' · ')}</Text>
-      {own&&isExpired&&!wish.has_active_gift?<Pressable accessibilityRole="button" accessibilityLabel={`${t('Add again')} ${wish.name}`}
+      {own&&isExpired&&!wish.has_active_gift?<Pressable accessibilityRole="button" accessibilityLabel={`${accountCopy("copy_7cfbee3aafa0", t('Add again'))} ${wish.name}`}
        disabled={busy} onPress={()=>void renewWish(wish)} style={[s.action,busy&&s.disabled]}>
-        <Text style={s.actionLabel}>{t('Add again')}</Text>
+        <Text style={s.actionLabel}>{accountCopy("copy_7cfbee3aafa0", t('Add again'))}</Text>
       </Pressable>:null}
       {own&&addressId&&addressId!==wish.address_id?<Pressable accessibilityRole="button" disabled={busy}
        onPress={()=>void saveWish(wish,addressId,wish.shared)} style={[s.action,busy&&s.disabled]}>
-        <Text style={s.actionLabel}>{t('Use wishlist address')}</Text>
+        <Text style={s.actionLabel}>{accountCopy("copy_3586f0c00ec5", t('Use wishlist address'))}</Text>
       </Pressable>:null}
      </View>
-     {!own?<Pressable accessibilityRole="button" accessibilityLabel={`${t('Grant')} ${wish.name}`}
+     {!own?<Pressable accessibilityRole="button" accessibilityLabel={`${accountCopy("copy_78b7d0379d5e", t('Grant'))} ${wish.name}`}
        disabled={busy||!!quote} onPress={()=>void getPrice(wish)}
-       style={[s.action,(busy||quote)&&s.disabled]}><Text style={s.actionLabel}>{t('Grant')}</Text></Pressable>:
+       style={[s.action,(busy||quote)&&s.disabled]}><Text style={s.actionLabel}>{accountCopy("copy_78b7d0379d5e", t('Grant'))}</Text></Pressable>:
       !wish.photo_url?visibility:null}
     </View>;
    }))}
    {own&&!direction?<View style={s.section}>
-    <Text style={s.heading}>{t('Add a wish')}</Text>
+    <Text style={s.heading}>{accountCopy("copy_6578b0eca6c0", t('Add a wish'))}</Text>
     <Text style={s.muted}>{t(addressId?'New wishes use the delivery address selected in Wishlist settings.':'Choose a delivery address in Wishlist settings before adding a wish.')}</Text>
-    <TextInput value={search} onChangeText={setSearch} accessibilityLabel={t('Search Goodies products')} placeholder={t('Search Goodies products')}
+    <TextInput value={search} onChangeText={setSearch} accessibilityLabel={accountCopy("copy_b1ad88f2a144", t('Search Goodies products'))} placeholder={accountCopy("copy_b1ad88f2a144", t('Search Goodies products'))}
      keyboardAppearance={dark?'dark':'light'} placeholderTextColor={colors.muted} style={s.input}/>
     {products.length?products.map(product=><View key={product.product_id+':'+product.store_id} style={s.line}>
      <View style={s.flex}><Text style={s.copy}>{product.name}</Text><Text style={s.muted}>{money(product.price)}</Text></View>
      <Pressable accessibilityRole="button" disabled={!addressId||busy} onPress={()=>{if(addressId)void saveWish(product,addressId,false);}}
-      style={[s.action,(!addressId||busy)&&s.disabled]}><Text style={s.actionLabel}>{t('Add to wishlist')}</Text></Pressable>
+      style={[s.action,(!addressId||busy)&&s.disabled]}><Text style={s.actionLabel}>{accountCopy("copy_a56ea8c0278d", t('Add to wishlist'))}</Text></Pressable>
     </View>):<Text style={s.copy}>{t(catalogError?'Could not load Goodies products.':'No gift-eligible products are available.')}</Text>}
    </View>:null}
    {own&&visibleGifts.length>0?<View style={s.section}>
-    {!direction?<Text style={s.heading}>{t('Gift activity')}</Text>:null}
+    {!direction?<Text style={s.heading}>{accountCopy("copy_c4e35ef0f3a1", t('Gift activity'))}</Text>:null}
     {visibleGifts.map(gift=><View key={gift.id} style={s.line}>
      <View style={s.flex}><Text style={s.copy}>{gift.name}</Text><Text style={s.muted}>{gift.order_code} · {t(gift.recognition_status==='refunded'?'Refunded':gift.recognition_status==='disputed'?'Disputed':gift.status==='completed'?'Completed':gift.status==='declined'?'Declined':gift.recognition_status==='cancelled'?'Cancelled':'In progress')}</Text></View>
      {gift.can_confirm?<Pressable accessibilityRole="button" disabled={busy} onPress={()=>void confirm(gift)} style={s.action}>
-      <Text style={s.actionLabel}>{t('Confirm receipt')}</Text>
+      <Text style={s.actionLabel}>{accountCopy("copy_09e707870d34", t('Confirm receipt'))}</Text>
      </Pressable>:null}
     </View>)}
    </View>:null}

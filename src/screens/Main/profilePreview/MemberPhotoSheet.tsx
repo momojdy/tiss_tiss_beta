@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../../lib/useManagedAccountCopy";
 import { useState, type RefObject } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -17,6 +18,8 @@ type Props = {
 };
 
 export function MemberPhotoSheet({ c, userId, avatarUrl, lock, onSaved, onRefresh, onClose }: Props) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.me.memberphotosheet");
+
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -62,30 +65,30 @@ export function MemberPhotoSheet({ c, userId, avatarUrl, lock, onSaved, onRefres
     <View style={s.overlay} accessibilityViewIsModal>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Dismiss profile photo options"
+        accessibilityLabel={accountCopy("copy_5155f16d8ccc", "Dismiss profile photo options")}
         style={StyleSheet.absoluteFill}
         disabled={busy}
         onPress={close}
       />
       <View testID="member-photo-sheet" style={[s.sheet, { backgroundColor: c.surface, paddingBottom: Platform.OS === 'web' ? 12 : insets.bottom + 12 }]}>
-        <Text accessibilityRole="header" style={[styles.title, { color: c.ink }]}>Profile photo</Text>
+        <Text accessibilityRole="header" style={[styles.title, { color: c.ink }]}>{accountCopy("copy_ac8a73189fe3", "Profile photo")}</Text>
         <Pressable accessibilityRole="button" disabled={busy} onPress={() => void save(true)} style={styles.option}>
           <Ionicons name="image-outline" size={21} color={c.ink} />
-          <Text style={[styles.label, { color: c.ink }]}>Upload from phone</Text>
+          <Text style={[styles.label, { color: c.ink }]}>{accountCopy("copy_f19f0d33e5c0", "Upload from phone")}</Text>
         </Pressable>
         {!!avatarUrl && (
           <Pressable accessibilityRole="button" disabled={busy} onPress={() => void save(false)} style={styles.option}>
             <Ionicons name="trash-outline" size={21} color={c.accent} />
             <View style={{ flex: 1 }}>
-              <Text style={[styles.label, { color: c.accent }]}>Remove photo</Text>
-              <Text style={[styles.caption, { color: c.muted }]}>Use the default Wantiss avatar</Text>
+              <Text style={[styles.label, { color: c.accent }]}>{accountCopy("copy_f46512ab2099", "Remove photo")}</Text>
+              <Text style={[styles.caption, { color: c.muted }]}>{accountCopy("copy_5c7a99b3308c", "Use the default Wantiss avatar")}</Text>
             </View>
           </Pressable>
         )}
-        {busy && <Text accessibilityLiveRegion="polite" style={[styles.caption, { color: c.muted }]}>Updating photo…</Text>}
+        {busy && <Text accessibilityLiveRegion="polite" style={[styles.caption, { color: c.muted }]}>{accountCopy("copy_2d88e02a4e8f", "Updating photo…")}</Text>}
         {!!error && <Text accessibilityRole="alert" style={[styles.caption, { color: c.accent }]}>{error}</Text>}
         <Pressable accessibilityRole="button" disabled={busy} onPress={close} style={[styles.cancel, { backgroundColor: c.raised }]}>
-          <Text style={[styles.label, { color: c.ink }]}>Cancel</Text>
+          <Text style={[styles.label, { color: c.ink }]}>{accountCopy("copy_19766ed6ccb2", "Cancel")}</Text>
         </Pressable>
       </View>
     </View>

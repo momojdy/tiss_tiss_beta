@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../../lib/useManagedAccountCopy";
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import {SavedAddressRow} from '../../../shared/addresses/SavedAddressRow';
@@ -8,6 +9,8 @@ export function WishlistAddressSettings({ owner, c, delivery, failed, retry, onA
   owner: string; c: Palette; delivery?: WishlistDelivery; failed: boolean; retry: () => void;
   onAdd: () => void; onChange: (id: string) => void;
 }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.social.wishlistaddresssettings");
+
   const [saving, setSaving] = useState(false);
   const pending = useRef(false);
   const mounted = useRef(true);
@@ -34,13 +37,13 @@ export function WishlistAddressSettings({ owner, c, delivery, failed, retry, onA
   }
 
   return <View style={styles.section} testID="wishlist-address-settings">
-    <Text style={[styles.title, { color: c.ink }]}>Delivery address</Text>
-    <Text style={{ color: c.muted }}>Used for new wishes. The person sending a gift cannot see your address.</Text>
+    <Text style={[styles.title, { color: c.ink }]}>{accountCopy("copy_eb4c6f564086", "Delivery address")}</Text>
+    <Text style={{ color: c.muted }}>{accountCopy("copy_074d279f21c3", "Used for new wishes. The person sending a gift cannot see your address.")}</Text>
     {failed ? <>
-      <Text accessibilityRole="alert" style={{ color: c.ink }}>Could not load your saved addresses.</Text>
-      <Pill label="Retry saved addresses" c={c} onPress={retry} />
+      <Text accessibilityRole="alert" style={{ color: c.ink }}>{accountCopy("copy_34e626c27319", "Could not load your saved addresses.")}</Text>
+      <Pill label={accountCopy("copy_012ed72d5c4e", "Retry saved addresses")} c={c} onPress={retry} />
     </> : !delivery ? <ActivityIndicator color={c.accent} /> :
-      delivery.addresses.length === 0 ? <Text style={{ color: c.muted }}>You have no saved delivery addresses yet.</Text> : (
+      delivery.addresses.length === 0 ? <Text style={{ color: c.muted }}>{accountCopy("copy_ee5c2ff2d9c4", "You have no saved delivery addresses yet.")}</Text> : (
         <View accessibilityRole="radiogroup" style={styles.section}>
           {delivery.addresses.map(address => {
             const complete = isWishlistAddressComplete(address);
@@ -52,13 +55,13 @@ export function WishlistAddressSettings({ owner, c, delivery, failed, retry, onA
               features:selected?['general','wishlist']:['general'],
             }} colors={{...c,blush:c.pink}} defaultAddress={address.is_default} selected={selected}
               disabled={saving||!complete} onSelect={()=>void save(address.id)}/>
-              {!complete&&<Text style={{color:c.muted}}>Complete this address in your address book before using it.</Text>}
+              {!complete&&<Text style={{color:c.muted}}>{accountCopy("copy_afaafde1b1f2", "Complete this address in your address book before using it.")}</Text>}
             </View>;
           })}
         </View>
       )}
     {error ? <Text accessibilityRole="alert" style={{ color: c.ink }}>{error}</Text> : null}
-    <Pill label="Add new address" c={c} onPress={onAdd} />
+    <Pill label={accountCopy("copy_5e5716158247", "Add new address")} c={c} onPress={onAdd} />
   </View>;
 }
 

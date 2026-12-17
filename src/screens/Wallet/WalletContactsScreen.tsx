@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -12,6 +13,8 @@ type Props = {
 };
 
 export default function WalletContactsScreen({ onBack, onScan, onOpenContact }: Props) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletcontactsscreen");
+
   const { styles, dark } = useWalletTheme(lightStyles);
   const [people, setPeople] = useState<ConnectionPerson[]>([]);
   const [hasMore, setHasMore] = useState(false);
@@ -47,11 +50,11 @@ export default function WalletContactsScreen({ onBack, onScan, onOpenContact }: 
   const [nextCursor, setNextCursor] = useState<ConnectionCursor>();
   return (
     <View style={styles.page}>
-      <WalletPageHeader title="Wallet contacts" onBack={onBack} />
+      <WalletPageHeader title={accountCopy("copy_58e5c81c0b67", "Wallet contacts")} onBack={onBack} />
       <ScrollView contentContainerStyle={styles.content}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Scan a Wallet QR" onPress={onScan} style={styles.row}>
+        <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_da21eaa1c1c9", "Scan a Wallet QR")} onPress={onScan} style={styles.row}>
           <Feather name="maximize" size={20} color={walletForeground('#385F30', dark)} />
-          <Text style={styles.name}>Scan a Wallet QR</Text>
+          <Text style={styles.name}>{accountCopy("copy_da21eaa1c1c9", "Scan a Wallet QR")}</Text>
           <Feather name="chevron-right" size={16} color={walletForeground('#647160', dark)} />
         </Pressable>
         {people.map(person => (
@@ -64,14 +67,14 @@ export default function WalletContactsScreen({ onBack, onScan, onOpenContact }: 
         ))}
         {loading ? <ActivityIndicator color={walletForeground('#385F30', dark)} /> : failed ? (
           <View accessibilityRole="alert" style={styles.row}>
-            <Text style={styles.name}>Contacts could not load.</Text>
+            <Text style={styles.name}>{accountCopy("copy_708ad7b7e0a3", "Contacts could not load.")}</Text>
             <Pressable accessibilityRole="button" onPress={() => setAttempt(value => value + 1)}>
-              <Text style={styles.muted}>Try again</Text>
+              <Text style={styles.muted}>{accountCopy("copy_d8b8392e2c54", "Try again")}</Text>
             </Pressable>
           </View>
         ) : hasMore ? <Pressable accessibilityRole="button" style={styles.row} onPress={() => { setCursor(nextCursor); setPage(value => value + 1); }}>
-          <Text style={styles.name}>Load more</Text>
-        </Pressable> : people.length === 0 ? <Text style={styles.muted}>No Wantiss friends yet.</Text> : null}
+          <Text style={styles.name}>{accountCopy("copy_ac8991ef0101", "Load more")}</Text>
+        </Pressable> : people.length === 0 ? <Text style={styles.muted}>{accountCopy("copy_a1085d7eaeea", "No Wantiss friends yet.")}</Text> : null}
       </ScrollView>
     </View>
   );

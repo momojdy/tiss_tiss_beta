@@ -164,6 +164,11 @@ begin
       into funding_pending using p_wallet.id;
     if funding_pending then return 'pending_activity'; end if;
   end if;
+  if to_regclass('private.wallet_withdrawal_reservations') is not null then
+    execute 'select exists (select 1 from private.wallet_withdrawal_reservations where wallet_id=$1 and status in (''reserved'',''dispatched''))'
+      into funding_pending using p_wallet.id;
+    if funding_pending then return 'pending_activity'; end if;
+  end if;
   return 'ready';
 end;
 $$;

@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../../lib/useManagedAccountCopy";
 import { Fragment, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import { useWantissLanguage } from '../../../lib/wantissLanguage';
@@ -74,15 +75,17 @@ export function WishPriceBreakdown({ c, subtotal, deliveryFee, serviceFee, total
 export function WishSummaryActions({ c, onCheckout, onCancel, disabled }: {
   c: Palette; onCheckout: () => void; onCancel: () => void; disabled?: boolean;
 }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.social.wishcards");
+
   const { t } = useWantissLanguage();
   return <View style={styles.priceBreakdown}>
     <Pressable accessibilityRole="button" onPress={onCheckout} disabled={disabled}
       style={[styles.button, styles.summaryAction, { backgroundColor: c.accent }, disabled && styles.disabled]}>
-      <Text style={[styles.buttonLabel, styles.primaryLabel, { color: c.bg }]}>{t('Checkout')}</Text>
+      <Text style={[styles.buttonLabel, styles.primaryLabel, { color: c.bg }]}>{accountCopy("copy_99e71f48c48f", t('Checkout'))}</Text>
     </Pressable>
     <Pressable accessibilityRole="button" onPress={onCancel} disabled={disabled}
       style={[styles.button, styles.summaryAction, disabled && styles.disabled]}>
-      <Text style={[styles.buttonLabel, { color: c.ink }]}>{t('Cancel')}</Text>
+      <Text style={[styles.buttonLabel, { color: c.ink }]}>{accountCopy("copy_19766ed6ccb2", t('Cancel'))}</Text>
     </Pressable>
   </View>;
 }
@@ -91,6 +94,8 @@ export function WishDiscoveryCard({ c, source, aspectRatio, title, detail, price
   c: Palette; source?: ImageSourcePropType; aspectRatio: number; title: string; detail: string; price: number;
   action: string; actionLabel?: string; disabled?: boolean; onPress: () => void;
 }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.social.wishcards");
+
   const { locale, t } = useWantissLanguage();
   const amount = formatWishPrice(price, locale);
   return <View testID="wish-discovery-card" style={[styles.discoveryCard, { backgroundColor: c.surface, borderColor: c.line }]}>
@@ -98,7 +103,7 @@ export function WishDiscoveryCard({ c, source, aspectRatio, title, detail, price
     <View style={styles.cardDetails}>
       <Text numberOfLines={2} style={{ color: c.ink, fontSize: 14, fontWeight: '500' }}>{title}</Text>
       <Text style={{ color: c.muted, fontSize: 12 }}>{detail}</Text>
-      <Text testID="wish-card-price" accessibilityLabel={t('Gift price') + ' ' + amount}
+      <Text testID="wish-card-price" accessibilityLabel={accountCopy("copy_b31d48af47bd", t('Gift price')) + ' ' + amount}
         style={[styles.cardPrice, { color: c.ink }]}>{amount}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel={actionLabel} disabled={disabled} onPress={onPress}
         style={[styles.button, styles.discoveryAction, { backgroundColor: c.raised }, disabled && styles.disabled]}>

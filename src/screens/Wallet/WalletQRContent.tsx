@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CameraView } from 'expo-camera';
@@ -29,6 +30,8 @@ export function WalletQRContent({
   name, avatar, token, loading, retry, scanning, openScanner, openCode, onBack,
   cameraGranted, enableCamera, upload, onRead, reading,
 }: WalletQRContentProps) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletqrcontent");
+
   const { styles } = useWalletTheme(lightStyles);
   const [captured, setCaptured] = useState(false);
   const [showLink, setShowLink] = useState(false);
@@ -53,7 +56,7 @@ export function WalletQRContent({
 
   return (
     <View style={styles.page} testID={scanning ? 'wallet-qr-scanner' : 'wallet-receiving-qr'}>
-      <WalletPageHeader title={scanning ? 'Scan QR' : 'My Wallet QR'} onBack={() => {
+      <WalletPageHeader title={scanning ? accountCopy("copy_5a99f6fa7e98", "Scan QR") : accountCopy("copy_4eaea630ef55", "My Wallet QR")} onBack={() => {
         resetScanner();
         onBack();
       }} />
@@ -70,13 +73,13 @@ export function WalletQRContent({
               ) : (
                 <Pressable accessibilityRole="button" onPress={enableCamera} style={styles.action}>
                   <Ionicons name="scan-outline" size={34} color={styles.title.color} />
-                  <Text style={styles.actionLabel}>Enable camera</Text>
+                  <Text style={styles.actionLabel}>{accountCopy("copy_8c1e3c324db8", "Enable camera")}</Text>
                 </Pressable>
               )}
             </View>
-            {reading ? <ActivityIndicator accessibilityLabel="Reading QR" color={styles.title.color} /> : (
+            {reading ? <ActivityIndicator accessibilityLabel={accountCopy("copy_e47e98e89f81", "Reading QR")} color={styles.title.color} /> : (
               captured && <Pressable accessibilityRole="button" onPress={() => setCaptured(false)}>
-                <Text style={styles.actionLabel}>Scan again</Text>
+                <Text style={styles.actionLabel}>{accountCopy("copy_3d04584dff38", "Scan again")}</Text>
               </Pressable>
             )}
             <View style={styles.actions}>
@@ -86,11 +89,11 @@ export function WalletQRContent({
             </View>
             {showLink && (
               <View style={styles.linkRow}>
-                <TextInput accessibilityLabel="Wantiss QR link" placeholder="Paste a Wantiss QR link"
+                <TextInput accessibilityLabel={accountCopy("copy_d3e42afa82a9", "Wantiss QR link")} placeholder={accountCopy("copy_76da74286c08", "Paste a Wantiss QR link")}
                   placeholderTextColor={styles.hint.color} value={link} onChangeText={setLink}
                   autoCapitalize="none" autoCorrect={false} returnKeyType="go"
                   onSubmitEditing={() => { if (link.trim() && !reading) onRead(link); }} style={styles.input} />
-                <Pressable accessibilityRole="button" accessibilityLabel="Open QR" disabled={reading || !link.trim()}
+                <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_37f40aa134ec", "Open QR")} disabled={reading || !link.trim()}
                   onPress={() => onRead(link)} style={styles.openLink}>
                   <Ionicons name="arrow-forward" size={22} color={styles.title.color} />
                 </Pressable>
@@ -107,12 +110,12 @@ export function WalletQRContent({
             </View>
             <View style={styles.qrPreview} testID="wantiss-qr-frame">
               {codeLink ? <QRCode value={codeLink} size={206} color={WALLET_QR_INK} backgroundColor="#FFFFFF" /> :
-                loading ? <ActivityIndicator accessibilityLabel="Loading Wallet QR" color={WALLET_QR_INK} /> :
+                loading ? <ActivityIndicator accessibilityLabel={accountCopy("copy_c031412b31a7", "Loading Wallet QR")} color={WALLET_QR_INK} /> :
                   <Pressable accessibilityRole="button" onPress={retry} style={styles.action}>
-                    <Text style={lightStyles.actionLabel}>Couldn’t load your Wallet QR. Try again.</Text>
+                    <Text style={lightStyles.actionLabel}>{accountCopy("copy_b09c67c5b33b", "Couldn’t load your Wallet QR. Try again.")}</Text>
                   </Pressable>}
             </View>
-            <Text style={styles.hint}>Scan to send me money on Wantiss.</Text>
+            <Text style={styles.hint}>{accountCopy("copy_1c4f372b044e", "Scan to send me money on Wantiss.")}</Text>
             <View style={styles.actions}>
               {action('share-social-outline', 'Share', () => {
                 if (codeLink) void Share.share({ title: 'My Wantiss Wallet QR', message: codeLink });

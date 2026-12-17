@@ -61,18 +61,20 @@ Wallet Account
 
 Funding and launch decisions
 - Top up uses a candidate Stripe hosted Checkout and signed webhook. There is
-  no Wantiss top-up fee and the minimum is 50 HTG equivalent. When enabled,
+  no Wantiss top-up fee. Mobile money and digital wallets start at 50 HTG.
+  Bank transfers and Stripe cards start at USD $10. When enabled,
   incoming funds enter a hold before any Wallet credit, backed by an
   idempotent release routine. The candidate still requires written Stripe
   Wallet funding approval, a card-only provider configuration, approved hold
   and dispute/refund operations, and scheduled reconciliation before launch.
 - Withdraw shows mobile money and verified bank accounts. The Wantiss fee is
-  2%. MonCash and NatCash API access and the bank payout provider are pending.
+  2% on top of the payout amount. MonCash and NatCash API access and the bank payout provider are pending.
 - Utility shows airtime/data and bills. Product catalogue, supported carriers,
   billers, quotes, confirmation, and refund rules depend on provider APIs.
-- A 10,000 HTG cap is a launch proposal, not a regulatory threshold. Review
-  per-transaction and daily limits across all channels, provider-specific
-  limits, and card-funded cash-out rules before enabling payouts.
+- Withdrawal capacity is 50,000 HTG per rolling 24 hours across consumer
+  payout rails. Government ID and selfie verification plus staff approval of
+  proof of source of funds raises capacity to 500,000 HTG. Provider limits
+  and the card-funded cash-out rules still need confirmation.
 - Points redemption, referral qualification, and amount-specific contact
   requests are separate product decisions. The current request flow uses QR.
 

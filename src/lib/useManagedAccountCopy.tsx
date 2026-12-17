@@ -1,0 +1,55 @@
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { AppState } from 'react-native';
+import { fetchPublishedWantissContent, type PublishedContentRecord } from './wantissCms';
+import { useWantissLanguage } from './wantissLanguage';
+
+const PUBLISHED_PREFIX = 'dictionary.account.';
+type Documents = Map<string, Record<string, unknown>>;
+const EMPTY: Documents = new Map();
+const AccountCopyContext = createContext<{ english: Documents; localized: Documents }>({ english: EMPTY, localized: EMPTY });
+
+function read(records: PublishedContentRecord[], locale: string) {
+  const sources: Documents = new Map();
+  for (const row of [...records].sort((a, b) => a.version - b.version)) {
+    if (row.locale === locale && row.content_key.startsWith(PUBLISHED_PREFIX)) sources.set(row.content_key, row.payload);
+  }
+  return sources;
+}
+
+export function ManagedAccountCopyProvider({ children }: { children: React.ReactNode }) {
+  const { locale } = useWantissLanguage();
+  const [snapshot, setSnapshot] = useState<{ locale: string; english: Documents; localized: Documents } | null>(null);
+  useEffect(() => {
+    let active = true;
+    let pending: AbortController | undefined;
+    const refresh = () => {
+      pending?.abort();
+      const controller = new AbortController();
+      pending = controller;
+      const load = (language: string) => fetchPublishedWantissContent(language, controller.signal)
+        .then(response => read(response.content, language)).catch(() => EMPTY);
+      void Promise.all([load('en'), locale === 'en' ? Promise.resolve(EMPTY) : load(locale)]).then(([english, localized]) => {
+        if (active && !controller.signal.aborted) setSnapshot({ locale, english, localized });
+      });
+    };
+    refresh();
+    const subscription = AppState.addEventListener('change', state => { if (state === 'active') refresh(); });
+    return () => { active = false; subscription.remove(); pending?.abort(); };
+  }, [locale]);
+
+  return <AccountCopyContext.Provider value={{
+    english: snapshot?.english ?? EMPTY,
+    localized: snapshot?.locale === locale ? snapshot.localized : EMPTY,
+  }}>{children}</AccountCopyContext.Provider>;
+}
+
+function usable(raw: unknown) {
+  return typeof raw === 'string' && raw.trim() && raw.length <= 300 ? raw : undefined;
+}
+
+export function useManagedAccountCopy(key: string) {
+  const { english, localized } = useContext(AccountCopyContext);
+  const { t } = useWantissLanguage();
+  return (field: string, fallback: string) =>
+    usable(localized.get(key)?.[field]) ?? usable(english.get(key)?.[field]) ?? t(fallback);
+}

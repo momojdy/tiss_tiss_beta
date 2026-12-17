@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import { useCallback, useEffect, useRef } from 'react';
 import { BackHandler, View } from 'react-native';
 import { useWantissLanguage } from '../../lib/wantissLanguage';
@@ -10,6 +11,8 @@ export default function PublicBuyerProfileScreen({ profile, onBack, onPrivacyPre
   onBack: () => void;
   onPrivacyPress?: () => void;
 }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.social.mainpublicbuyerprofilescreen");
+
   const { t } = useWantissLanguage();
   const { dark } = useMainAppearance();
   const c = palette(dark);
@@ -29,8 +32,8 @@ export default function PublicBuyerProfileScreen({ profile, onBack, onPrivacyPre
 
   const person = profile.owner_user_id;
   if (!person) return <View style={{ flex: 1, backgroundColor: c.bg }}>
-    <Header title={t('Profile')} back={onBack} c={c} />
-    <Empty text={t('This profile is unavailable.')} c={c} />
+    <Header title={accountCopy("copy_d696a35bdd18", t('Profile'))} back={onBack} c={c} />
+    <Empty text={accountCopy("copy_57fec0f928a7", t('This profile is unavailable.'))} c={c} />
   </View>;
 
   return <MessagesScreen key={person} connectionProfileId={person} onBack={onBack}

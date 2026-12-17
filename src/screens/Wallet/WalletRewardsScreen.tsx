@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
@@ -7,15 +8,17 @@ import { useWalletTheme } from '../../shared/appearance/walletStyles';
 type Props = { invitations: boolean; onBack: () => void; onPointsActivity: () => void };
 
 export default function WalletRewardsScreen({ invitations, onBack, onPointsActivity }: Props) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletrewardsscreen");
+
   const { styles } = useWalletTheme(lightStyles);
   return (
     <View style={styles.page}>
-      <WalletPageHeader title={invitations ? 'Invite a friend' : 'Wantiss Points'} onBack={onBack} />
-      {invitations ? <Text style={styles.copy}>Referral rewards are currently unavailable.</Text> : <>
+      <WalletPageHeader title={invitations ? accountCopy("copy_1efe5a1a01e2", "Invite a friend") : accountCopy("copy_9ab0d15f6b2f", "Wantiss Points")} onBack={onBack} />
+      {invitations ? <Text style={styles.copy}>{accountCopy("copy_ffc3f994c13f", "Referral rewards are currently unavailable.")}</Text> : <>
         <WalletPoints />
-        <Text style={styles.copy}>Points redemption is currently unavailable.</Text>
+        <Text style={styles.copy}>{accountCopy("copy_7147e7468954", "Points redemption is currently unavailable.")}</Text>
         <Pressable accessibilityRole="button" onPress={onPointsActivity} style={styles.button}>
-          <Text style={styles.buttonText}>View points activity</Text>
+          <Text style={styles.buttonText}>{accountCopy("copy_ede453c2ef2b", "View points activity")}</Text>
         </Pressable>
       </>}
     </View>

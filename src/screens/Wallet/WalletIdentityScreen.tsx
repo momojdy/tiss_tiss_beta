@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import React, {useEffect, useRef, useState} from 'react';
 import {Platform, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {File} from 'expo-file-system';
@@ -15,6 +16,8 @@ const FILES=[
 type Identity = {status:'unverified'|'draft'|'submitted'|'approved'|'rejected'; id?:string; uploads?:string[]};
 
 export default function WalletIdentityScreen({onBack}:{onBack:()=>void}) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletidentityscreen");
+
   const {styles}=useWalletTheme(lightStyles);
   const [identity,setIdentity]=useState<Identity|null>(null);
   const [busy,setBusy]=useState(false);
@@ -98,28 +101,28 @@ export default function WalletIdentityScreen({onBack}:{onBack:()=>void}) {
 
   const ready=identity?.uploads?.includes('id-front.jpg')&&identity.uploads.includes('selfie.jpg');
   return <View style={styles.page}>
-    <WalletPageHeader title="Identity verification" onBack={()=>{if(!running.current)onBack();}} />
+    <WalletPageHeader title={accountCopy("copy_b207ae38ab70", "Identity verification")} onBack={()=>{if(!running.current)onBack();}} />
     <ScrollView contentContainerStyle={styles.content}>
       <Text style={styles.copy}>Identity verification is required before your cumulative Wallet activity can go above 1,000 HTG.</Text>
-      {identity?.status==='approved'?<Text style={styles.heading}>Identity verified</Text>:null}
-      {identity?.status==='submitted'?<Text style={styles.heading}>Your documents were submitted for review.</Text>:null}
-      {identity?.status==='rejected'?<Text style={styles.copy}>Your previous submission could not be verified. Start a new submission.</Text>:null}
+      {identity?.status==='approved'?<Text style={styles.heading}>{accountCopy("copy_99b52fb41be2", "Identity verified")}</Text>:null}
+      {identity?.status==='submitted'?<Text style={styles.heading}>{accountCopy("copy_91e2da24c3e2", "Your documents were submitted for review.")}</Text>:null}
+      {identity?.status==='rejected'?<Text style={styles.copy}>{accountCopy("copy_e0ea28aaae4e", "Your previous submission could not be verified. Start a new submission.")}</Text>:null}
       {identity?.status==='unverified'||identity?.status==='rejected'?<>
-        <Text style={styles.copy}>When you continue, your documents and selfie are submitted privately for review by authorized identity reviewers. They may need to contact you for a live identity check.</Text>
-        <Pressable style={styles.button} accessibilityRole="button" disabled={busy} onPress={begin}><Text style={styles.buttonText}>Start verification</Text></Pressable>
+        <Text style={styles.copy}>{accountCopy("copy_ebc4862f8469", "When you continue, your documents and selfie are submitted privately for review by authorized identity reviewers. They may need to contact you for a live identity check.")}</Text>
+        <Pressable style={styles.button} accessibilityRole="button" disabled={busy} onPress={begin}><Text style={styles.buttonText}>{accountCopy("copy_913ce1040731", "Start verification")}</Text></Pressable>
       </>:null}
       {identity?.status==='draft'?<>
         {FILES.map(item=><Pressable key={item.key} accessibilityRole="button" disabled={busy||identity.uploads?.includes(item.key)} onPress={()=>upload(item)} style={styles.row}>
-          <Text style={styles.copy}>{item.label}</Text><Text style={styles.copy}>{identity.uploads?.includes(item.key)?'Uploaded':'Add'}</Text>
+          <Text style={styles.copy}>{item.label}</Text><Text style={styles.copy}>{identity.uploads?.includes(item.key)?accountCopy("copy_3cc3767e7032", "Uploaded"):accountCopy("copy_9fd728c66c9a", "Add")}</Text>
         </Pressable>)}
         <Pressable style={[styles.button,(!ready||busy)&&styles.disabled]} accessibilityRole="button" disabled={!ready||busy} onPress={submit}>
-          <Text style={styles.buttonText}>Submit for review</Text>
+          <Text style={styles.buttonText}>{accountCopy("copy_40447e4493fb", "Submit for review")}</Text>
         </Pressable>
         {identity.uploads?.length?<Pressable style={styles.row} accessibilityRole="button" disabled={busy} onPress={restart}>
-          <Text style={styles.copy}>Start over with different photos</Text>
+          <Text style={styles.copy}>{accountCopy("copy_70ecef44f968", "Start over with different photos")}</Text>
         </Pressable>:null}
       </>:null}
-      {busy?<Text accessibilityLiveRegion="polite" style={styles.copy}>Please wait…</Text>:null}
+      {busy?<Text accessibilityLiveRegion="polite" style={styles.copy}>{accountCopy("copy_4660a983366f", "Please wait…")}</Text>:null}
       {error?<Text accessibilityRole="alert" style={styles.error}>{error}</Text>:null}
     </ScrollView>
   </View>;

@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import { walletPhotoUrl } from '../../lib/walletPhoto';
 import { WalletQRContent } from '../Wallet/WalletQRContent';
 import { useFeatureAppearance, useMainAppearance } from '../../shared/appearance/useAppearance';
@@ -42,6 +43,8 @@ const THEMES = {
   vendor_shop: { title: 'Your shop QR', subtitle: 'Let customers open your public shop', color: '#397BC6', pale: '#EEF5FF' },
 };
 export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop, onOpenWallet, onOpenHelpPay, autoScan=false, onOpenBuyer, onPrivacyPress, onQuickMenuAction, inbox, initialToken, displayToken }: Props) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.social.mainqridentityscreen");
+
   const { dark } = useMainAppearance();
   const { dark: walletDark } = useFeatureAppearance('wallet');
   const isWallet = kind === 'wallet_receive';
@@ -250,11 +253,11 @@ export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop,
   return <KeyboardAvoidingView testID="wantiss-qr-screen" style={[styles.page, darkBuyer && styles.darkPage]} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={insets.top}>
     {kind === 'buyer_identity' ? <StatusBar style={darkBuyer ? 'light' : 'dark'} /> : null}
     <View style={[styles.header, darkBuyer && styles.darkHeader, { paddingTop: insets.top, height: 100 }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={[styles.back, kind === 'buyer_identity' ? styles.buyerBack : styles.walletBack]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_76900f1bfd16", "Back")} onPress={onBack} style={[styles.back, kind === 'buyer_identity' ? styles.buyerBack : styles.walletBack]}>
         <Ionicons name="chevron-back" size={23} color={darkBuyer ? MAIN_DARK.accent : "#c2007A"} />
       </Pressable>
       {kind === 'buyer_identity' && !initialToken && onQuickMenuAction ? (
-        <Pressable testID="buyer-qr-quick-menu" accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu"
+        <Pressable testID="buyer-qr-quick-menu" accessibilityRole="button" accessibilityLabel={accountCopy("copy_5d1aa9dacb38", "Open Wantiss quick menu")}
           onPress={() => setQuickMenuOpen(true)} style={styles.quickMenuButton}>
           {QUICK_MENU_DOT_SIZES.map(size => <View key={size} style={{ width: size, height: size, borderRadius: size / 2,
             backgroundColor: darkBuyer ? MAIN_DARK.accent : theme.color }} />)}
@@ -263,24 +266,24 @@ export default function QRIdentityScreen({ kind, onBack, businessId, onOpenShop,
     </View>
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
       <View style={[styles.hero, kind === 'buyer_identity' ? styles.buyerHero : { backgroundColor: theme.pale, borderColor: theme.color }, darkBuyer && styles.darkPage]}>
-        {!initialToken && kind !== 'buyer_identity' ? <Text style={[styles.eyebrow, { color: theme.color }]}>PUBLIC SHOP</Text> : null}
+        {!initialToken && kind !== 'buyer_identity' ? <Text style={[styles.eyebrow, { color: theme.color }]}>{accountCopy("copy_6308b929bf0f", "PUBLIC SHOP")}</Text> : null}
         {kind !== 'buyer_identity' ? <Text style={styles.title}>{theme.title}</Text> : null}
         {!initialToken && kind !== 'buyer_identity' && theme.subtitle ? <Text style={styles.subtitle}>{theme.subtitle}</Text> : null}
         {kind==='buyer_identity'&&!initialToken?<View style={styles.buyerIdentity}><Image source={{uri:profileAvatar||DEFAULT_AVATAR}} style={[styles.buyerAvatar, darkBuyer && styles.darkAvatar]}/><Text style={[styles.buyerName, darkBuyer && styles.darkText]}>{profileName||'Wantiss member'}</Text></View>:null}
         <View testID="wantiss-qr-frame" style={styles.qrFrame}>
-          {busy || (Boolean(initialToken) && resolving && !resolved) ? <View style={styles.qrLoading}><ActivityIndicator size="large" color={theme.color} /><Text style={[styles.qrLoadingText, { color: theme.color }]}>{initialToken ? 'Opening secure Wantiss QR…' : 'Preparing your secure Wantiss QR…'}</Text></View> : initialToken ? <Text style={styles.recipientName}>{resolved?.display_name ?? resolved?.shop_name ?? 'Opening Wantiss…'}</Text> : (record?.token ?? displayToken) ? <QRCode value={`wantiss://qr?token=${record?.token ?? displayToken}`} size={210} color={theme.color} backgroundColor="#FFFFFF" /> : <View style={styles.qrLoading}><MaterialCommunityIcons name="qrcode-remove" size={38} color={theme.color} /><Text style={styles.qrLoadingText}>Your QR is not available yet. Try refreshing.</Text></View>}
+          {busy || (Boolean(initialToken) && resolving && !resolved) ? <View style={styles.qrLoading}><ActivityIndicator size="large" color={theme.color} /><Text style={[styles.qrLoadingText, { color: theme.color }]}>{initialToken ? accountCopy("copy_9fb5604a13d3", "Opening secure Wantiss QR…") : accountCopy("copy_80fd26c8521a", "Preparing your secure Wantiss QR…")}</Text></View> : initialToken ? <Text style={styles.recipientName}>{resolved?.display_name ?? resolved?.shop_name ?? 'Opening Wantiss…'}</Text> : (record?.token ?? displayToken) ? <QRCode value={`wantiss://qr?token=${record?.token ?? displayToken}`} size={210} color={theme.color} backgroundColor="#FFFFFF" /> : <View style={styles.qrLoading}><MaterialCommunityIcons name="qrcode-remove" size={38} color={theme.color} /><Text style={styles.qrLoadingText}>{accountCopy("copy_bee302341401", "Your QR is not available yet. Try refreshing.")}</Text></View>}
         </View>
         {kind === 'buyer_identity' ? (initialToken ? null : <>
-          <Text style={[styles.buyerHint, darkBuyer && styles.darkMuted]}>Scan this QR code to add me on Wantiss</Text>
+          <Text style={[styles.buyerHint, darkBuyer && styles.darkMuted]}>{accountCopy("copy_cd9f246f5da3", "Scan this QR code to add me on Wantiss")}</Text>
           <View style={styles.buyerActions}>
-            <Pressable style={styles.buyerAction} onPress={() => { const token=record?.token??displayToken;if(!token)return;void Share.share({title:'My Wantiss ID',message:`Connect with me on Wantiss: ${memberProfileLink(token)}`}); }}><Ionicons name="link-outline" size={25} color={buyerActionColor}/><Text style={[styles.buyerActionLabel, darkBuyer && styles.darkText]}>Share</Text></Pressable>
-            <Pressable style={styles.buyerAction} disabled={libraryBusy} onPress={()=>{void chooseQRFromLibrary();}}><Ionicons name="download-outline" size={25} color={buyerActionColor}/><Text style={[styles.buyerActionLabel, darkBuyer && styles.darkText]}>{libraryBusy?'Reading…':'Upload QR'}</Text></Pressable>
-            <Pressable style={styles.buyerAction} onPress={()=>{if(cameraPermission?.granted)setCameraOpen(true);else void requestCameraPermission().then(p=>{if(p.granted)setCameraOpen(true);});}}><Ionicons name="scan-outline" size={25} color={buyerActionColor}/><Text style={[styles.buyerActionLabel, darkBuyer && styles.darkText]}>Scan</Text></Pressable>
+            <Pressable style={styles.buyerAction} onPress={() => { const token=record?.token??displayToken;if(!token)return;void Share.share({title:'My Wantiss ID',message:`Connect with me on Wantiss: ${memberProfileLink(token)}`}); }}><Ionicons name="link-outline" size={25} color={buyerActionColor}/><Text style={[styles.buyerActionLabel, darkBuyer && styles.darkText]}>{accountCopy("copy_29887a5ff984", "Share")}</Text></Pressable>
+            <Pressable style={styles.buyerAction} disabled={libraryBusy} onPress={()=>{void chooseQRFromLibrary();}}><Ionicons name="download-outline" size={25} color={buyerActionColor}/><Text style={[styles.buyerActionLabel, darkBuyer && styles.darkText]}>{libraryBusy?accountCopy("copy_874bfa5bedd7", "Reading…"):accountCopy("copy_8ac4424628cb", "Upload QR")}</Text></Pressable>
+            <Pressable style={styles.buyerAction} onPress={()=>{if(cameraPermission?.granted)setCameraOpen(true);else void requestCameraPermission().then(p=>{if(p.granted)setCameraOpen(true);});}}><Ionicons name="scan-outline" size={25} color={buyerActionColor}/><Text style={[styles.buyerActionLabel, darkBuyer && styles.darkText]}>{accountCopy("copy_ea1c510d1ddb", "Scan")}</Text></Pressable>
           </View>
-          {cameraOpen ? <View style={styles.buyerCamera}>{cameraPermission?.granted?<CameraView style={styles.camera} facing="back" barcodeScannerSettings={{barcodeTypes:['qr']}} onBarcodeScanned={({data})=>{void resolve(data);}}/>:<Text style={[styles.muted, darkBuyer && styles.darkMuted]}>Allow camera access to scan.</Text>}<Pressable onPress={()=>setCameraOpen(false)} style={styles.buyerClose}><Text style={[styles.buyerActionLabel, darkBuyer && styles.darkText]}>Close scanner</Text></Pressable></View>:null}
-          <Pressable onPress={()=>Alert.alert('Refresh Wantiss QR?','Your previous QR and shared profile links will stop working.',[{text:'Cancel',style:'cancel'},{text:'Refresh',onPress:()=>{void issue(true);}}])} style={styles.buyerRefresh}><Text style={[styles.buyerRefreshText, darkBuyer && styles.darkMuted]}>Refresh QR</Text></Pressable>
-        </>) : <Text style={styles.caption}>Customers scan this blue QR to find your public shop.</Text>}
-        {record?.id && !initialToken && kind !== 'buyer_identity' ? <Pressable style={styles.revokeButton} onPress={revoke}><Text style={styles.revokeText}>Deactivate QR</Text></Pressable> : null}
+          {cameraOpen ? <View style={styles.buyerCamera}>{cameraPermission?.granted?<CameraView style={styles.camera} facing="back" barcodeScannerSettings={{barcodeTypes:['qr']}} onBarcodeScanned={({data})=>{void resolve(data);}}/>:<Text style={[styles.muted, darkBuyer && styles.darkMuted]}>{accountCopy("copy_d98fec7b61ca", "Allow camera access to scan.")}</Text>}<Pressable onPress={()=>setCameraOpen(false)} style={styles.buyerClose}><Text style={[styles.buyerActionLabel, darkBuyer && styles.darkText]}>{accountCopy("copy_929d4aafa630", "Close scanner")}</Text></Pressable></View>:null}
+          <Pressable onPress={()=>Alert.alert('Refresh Wantiss QR?','Your previous QR and shared profile links will stop working.',[{text:'Cancel',style:'cancel'},{text:'Refresh',onPress:()=>{void issue(true);}}])} style={styles.buyerRefresh}><Text style={[styles.buyerRefreshText, darkBuyer && styles.darkMuted]}>{accountCopy("copy_41da1f72ec44", "Refresh QR")}</Text></Pressable>
+        </>) : <Text style={styles.caption}>{accountCopy("copy_1a1e78f79e1b", "Customers scan this blue QR to find your public shop.")}</Text>}
+        {record?.id && !initialToken && kind !== 'buyer_identity' ? <Pressable style={styles.revokeButton} onPress={revoke}><Text style={styles.revokeText}>{accountCopy("copy_bdf26e6225c0", "Deactivate QR")}</Text></Pressable> : null}
       </View>
 
     </ScrollView>

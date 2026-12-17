@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../../lib/useManagedAccountCopy";
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ActivityIndicator, AppState, FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -35,15 +36,17 @@ function personLabel(person:ConnectionPerson, t: (source: string) => string) {
 function PersonRow({person, c, onOpen, onAction, busy}: {
   person:ConnectionPerson; c:Palette; onOpen:()=>void; onAction:(action:ConnectionAction)=>void; busy:boolean;
 }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.social.memberconnectionsscreen");
+
   const {t} = useWantissLanguage();
   const name = personLabel(person, t);
   const {friendship, following} = person;
   const friendAction = friendship === 'none' ? 'request' : friendship === 'received' ? 'accept' : null;
-  const status = friendship === 'friends' ? t('Friends')
-    : friendship === 'sent' ? t('Request sent')
-    : friendship === 'received' ? t('Friend request received') : null;
+  const status = friendship === 'friends' ? accountCopy("copy_bd104d1b98d0", t('Friends'))
+    : friendship === 'sent' ? accountCopy("copy_a73f99f6bfc8", t('Request sent'))
+    : friendship === 'received' ? accountCopy("copy_ce3bd0ce5671", t('Friend request received')) : null;
   return <View style={[styles.personRow, {backgroundColor:c.surface, borderBottomColor:c.line}]}>
-    <Pressable accessibilityRole="button" accessibilityLabel={name} accessibilityHint={t('Opens this person’s profile')}
+    <Pressable accessibilityRole="button" accessibilityLabel={name} accessibilityHint={accountCopy("copy_b938ce273435", t('Opens this person’s profile'))}
       onPress={onOpen} style={styles.personIdentity} testID={'connection-person-' + person.id}>
       <Avatar c={c} size={44} uri={person.avatar_url}/>
       <View style={styles.nameColumn}>
@@ -52,15 +55,15 @@ function PersonRow({person, c, onOpen, onAction, busy}: {
       </View>
     </Pressable>
     {friendAction ? <Pressable accessibilityRole="button" disabled={busy}
-      accessibilityLabel={friendAction === 'request' ? t('Add friend') : t('Accept friend request')}
+      accessibilityLabel={friendAction === 'request' ? accountCopy("copy_c1f872819746", t('Add friend')) : accountCopy("copy_c84a2937c47e", t('Accept friend request'))}
       onPress={() => onAction(friendAction)} style={({pressed}) => [styles.friendAction, {opacity:pressed || busy ? 0.55 : 1}]}
       testID={'connection-friend-' + person.id}>
       <Glyph name={friendAction === 'request' ? 'personAdd' : 'check'} color={c.accent} size={20}/>
     </Pressable> : null}
-    <Pressable accessibilityRole="button" accessibilityLabel={following ? t('Unfollow') : t('Follow')} disabled={busy}
+    <Pressable accessibilityRole="button" accessibilityLabel={following ? accountCopy("copy_778d568e8819", t('Unfollow')) : accountCopy("copy_641d1ef657bd", t('Follow'))} disabled={busy}
       onPress={() => onAction(following ? 'unfollow' : 'follow')} testID={'connection-follow-' + person.id}
       style={({pressed}) => [styles.followAction, {backgroundColor:following ? c.surface : c.pink, borderColor:c.line, opacity:pressed || busy ? 0.55 : 1}]}>
-      <Text style={[styles.actionText, {color:c.accent, flexShrink:1}]}>{following ? t('Unfollow') : t('Follow')}</Text>
+      <Text style={[styles.actionText, {color:c.accent, flexShrink:1}]}>{following ? accountCopy("copy_778d568e8819", t('Unfollow')) : accountCopy("copy_641d1ef657bd", t('Follow'))}</Text>
     </Pressable>
   </View>;
 }
@@ -72,6 +75,8 @@ export default function ConnectionsScreen({c, mode = 'people', initialTab, activ
   c: Palette; mode?: ViewMode; initialTab: ConnectionTab; active: boolean; onBack: () => void;
   onOpenPerson: (id: string, person?: ConnectionPerson) => void; onOpenNotifications: () => void;
 }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.social.memberconnectionsscreen");
+
   const {locale, t} = useWantissLanguage();
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState(initialTab);
@@ -176,10 +181,10 @@ export default function ConnectionsScreen({c, mode = 'people', initialTab, activ
     if (item.actor_id) onOpenPerson(item.actor_id, {id:item.actor_id,name:item.actor_name,avatar_url:null,bio:null,wantiss_number:null,membership_tier:null,friendship:'none',following:false,follower:false});
   }
 
-  const title = mode === 'people' ? t('Connections') : t('Connection notifications');
+  const title = mode === 'people' ? accountCopy("copy_dc273117482b", t('Connections')) : accountCopy("copy_ddbdf3703ce6", t('Connection notifications'));
   const bellLabel = unread
-    ? t('Connection notifications, {count} unread').replace('{count}', String(unread))
-    : t('Connection notifications');
+    ? accountCopy("copy_725a32ac10cb", t('Connection notifications, {count} unread')).replace('{count}', String(unread))
+    : accountCopy("copy_ddbdf3703ce6", t('Connection notifications'));
 
   return <View testID={mode === 'people' ? 'member-connections' : undefined} style={[styles.page, {backgroundColor:c.bg}]}>
     <Header title={title} c={c} back={onBack}>
@@ -207,22 +212,22 @@ export default function ConnectionsScreen({c, mode = 'people', initialTab, activ
       </Pressable>)}
     </View> : null}
     {error ? <View style={styles.error} accessibilityLiveRegion="polite">
-      <Text style={[styles.name, {color:c.ink}]}>{error === 'backend' ? t('This action needs a server update.') : t('Could not update connections.')}</Text>
-      <Button c={c} onPress={() => void load()} label={t('Try again')}/>
+      <Text style={[styles.name, {color:c.ink}]}>{error === 'backend' ? accountCopy("copy_5f513af2e1ad", t('This action needs a server update.')) : accountCopy("copy_a664aaee8cff", t('Could not update connections.'))}</Text>
+      <Button c={c} onPress={() => void load()} label={accountCopy("copy_d8b8392e2c54", t('Try again'))}/>
     </View> : null}
     <FlatList testID={mode === 'people' ? 'member-connections-' + tab : undefined} data={rows} keyExtractor={row => row.item.id} refreshing={loading && rows.length > 0}
       onRefresh={() => {void load(); if (mode === 'people') void refreshBadge();}}
       contentContainerStyle={{paddingBottom:insets.bottom+20}} renderItem={({item:row}) => {
         if (row.kind === 'person') return <PersonRow person={row.item} c={c} busy={busy !== null}
           onOpen={() => onOpenPerson(row.item.id, row.item)} onAction={action => void act(row.item.id, action)}/>;
-        const person = row.item.actor_name || t('Wantiss member');
+        const person = row.item.actor_name || accountCopy("copy_4d2cc51b3595", t('Wantiss member'));
         const kind=row.item.notification_type;
         const label = isCreatorNotice(kind) ? creatorNoticeLabel(kind,t,row.item.work_count,locale)
           : kind === 'connection_follow'
-          ? t('{name} started following you.').replace('{name}', String(person))
+          ? accountCopy("copy_bb99a47fae47", t('{name} started following you.')).replace('{name}', String(person))
           : row.item.notification_type === 'friend_request'
-            ? t('{name} sent you a friend request.').replace('{name}', String(person))
-            : t('{name} accepted your friend request.').replace('{name}', String(person));
+            ? accountCopy("copy_0acba3eb5ecc", t('{name} sent you a friend request.')).replace('{name}', String(person))
+            : accountCopy("copy_639ffa650390", t('{name} accepted your friend request.')).replace('{name}', String(person));
         return <Pressable accessibilityRole="button" onPress={() => void openNotice(row.item)}
           style={[styles.activity, {backgroundColor:row.item.read ? c.surface : c.pink, borderBottomColor:c.line}]}>
           <Text style={[styles.name, {color:!row.item.read&&isCreatorNotice(kind)?c.accent:c.ink}]}>{label}</Text>
@@ -230,10 +235,10 @@ export default function ConnectionsScreen({c, mode = 'people', initialTab, activ
         </Pressable>;
       }}
       ListEmptyComponent={loading ? <ActivityIndicator color={c.accent} style={styles.loading}/> : !error ?
-        <Empty c={c} text={mode === 'notices' ? t('No connection notifications yet.')
-          : t('No people in this list yet.')}/> : null}
+        <Empty c={c} text={mode === 'notices' ? accountCopy("copy_bc0b62211959", t('No connection notifications yet.'))
+          : accountCopy("copy_56412b443f4e", t('No people in this list yet.'))}/> : null}
       ListFooterComponent={hasMore ? <View style={styles.more}><Button c={c} disabled={loading}
-        label={t('Load more')} onPress={() => void load(rows.length,true)}/></View> : null}/>
+        label={accountCopy("copy_ac8991ef0101", t('Load more'))} onPress={() => void load(rows.length,true)}/></View> : null}/>
     {openWork?<WorkActivityModal work={openWork} close={()=>setOpenWork(undefined)}/>:null}
   </View>;
 }

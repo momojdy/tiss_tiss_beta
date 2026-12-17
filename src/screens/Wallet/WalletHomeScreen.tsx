@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import {bottomNavBackground, bottomNavFrame, bottomNavFullWidthAnchor, bottomNavPadding} from '../../shared/ui/bottomNavigation';
 import { featureOrigin, type Feature } from '../../shared/featurePalette/contract';
 import { supabase } from '../../lib/supabase';
@@ -35,29 +36,31 @@ function WalletNavIndicator() {
 function WalletBottomNav({ onHomePress, onMePress, onQRPress, onContactsPress, onInsightsPress }: {
   onHomePress?: () => void; onMePress?: () => void; onQRPress?: () => void; onContactsPress?: () => void; onInsightsPress?: () => void;
 }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.wallethomescreen");
+
   const {styles,dark}=useStyles();
   return (
     <View style={styles.navOuter}>
       <View style={styles.walletNav}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Wallet Home, scroll to top" onPress={onHomePress} style={styles.walletNavItem}>
+        <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_6c4e5f2bbce4", "Wallet Home, scroll to top")} onPress={onHomePress} style={styles.walletNavItem}>
           <WalletNavIcon name="home" color={walletForeground(NAV_DARK,dark)} />
-          <WalletNavLabel>Home</WalletNavLabel>
+          <WalletNavLabel>{accountCopy("copy_3a78695388b3", "Home")}</WalletNavLabel>
           <WalletNavIndicator />
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Contacts" onPress={onContactsPress} style={styles.walletNavItem}>
+        <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_b450645debe2", "Contacts")} onPress={onContactsPress} style={styles.walletNavItem}>
           <WalletNavIcon name="contacts" color={walletForeground(MUTED,dark)} />
-          <Text style={styles.walletNavLabelMuted}>Contacts</Text>
+          <Text style={styles.walletNavLabelMuted}>{accountCopy("copy_b450645debe2", "Contacts")}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Scan a Wantiss QR" disabled={!onQRPress} onPress={onQRPress} style={styles.walletNavItem}>
+        <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_7d7e173d28c4", "Scan a Wantiss QR")} disabled={!onQRPress} onPress={onQRPress} style={styles.walletNavItem}>
           <MaterialCommunityIcons name="qrcode-scan" size={48} color={NAV_GREEN} />
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Insights" onPress={onInsightsPress} style={styles.walletNavItem}>
+        <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_2a932f90172e", "Insights")} onPress={onInsightsPress} style={styles.walletNavItem}>
           <WalletNavIcon name="insights" color={walletForeground(MUTED,dark)} />
-          <Text style={styles.walletNavLabelMuted}>Insights</Text>
+          <Text style={styles.walletNavLabelMuted}>{accountCopy("copy_2a932f90172e", "Insights")}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Account" onPress={onMePress} style={styles.walletNavItem}>
+        <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_7e1b0d5641f2", "Account")} onPress={onMePress} style={styles.walletNavItem}>
           <WalletNavIcon name="account" color={walletForeground(MUTED,dark)} />
-          <Text style={styles.walletNavLabelMuted}>Account</Text>
+          <Text style={styles.walletNavLabelMuted}>{accountCopy("copy_7e1b0d5641f2", "Account")}</Text>
         </Pressable>
       </View>
     </View>

@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../../lib/useManagedAccountCopy";
 import { useEffect, useState, type ComponentProps } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,6 +20,8 @@ export function WishCheckout({ c, name, amounts, viewerId, busy, error, onBack, 
   c: Palette; name: string; amounts: GiftAmounts; viewerId: string; busy?: boolean; error?: string;
   onBack: () => void; onPay: () => void;
 }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.social.wishcheckout");
+
   const { t, locale } = useWantissLanguage();
   const { bottom } = useSafeAreaInsets();
   const { total } = amounts;
@@ -82,12 +85,12 @@ export function WishCheckout({ c, name, amounts, viewerId, busy, error, onBack, 
   const canPay = balance != null && balance >= total;
   const cards = details?.cards;
   const hasWallet = balance != null;
-  const balanceLabel = hasWallet ? t('Balance') + ' ' + money(balance) :
-    loadFailed ? t('Balance unavailable') : details ? t('Wallet not created') : t('Loading balance…');
+  const balanceLabel = hasWallet ? accountCopy("copy_d05e07b7c14e", t('Balance')) + ' ' + money(balance) :
+    loadFailed ? accountCopy("copy_23fe9ec0df0e", t('Balance unavailable')) : details ? accountCopy("copy_570799cfa075", t('Wallet not created')) : accountCopy("copy_2fa6bbb351d0", t('Loading balance…'));
   const walletLink = () => setPane('wallet');
   const paymentError = loadFailed ? <View style={styles.notice}>
-    <Text accessibilityRole="alert" style={{ color: c.ink }}>{t('Could not load payment details.')}</Text>
-    <CheckoutLink label={t('Try again')} c={c} onPress={reload} />
+    <Text accessibilityRole="alert" style={{ color: c.ink }}>{accountCopy("copy_0f3f7feb2809", t('Could not load payment details.'))}</Text>
+    <CheckoutLink label={accountCopy("copy_d8b8392e2c54", t('Try again'))} c={c} onPress={reload} />
   </View> : null;
 
   return <Modal animationType="slide" onRequestClose={close} visible>
@@ -105,62 +108,62 @@ export function WishCheckout({ c, name, amounts, viewerId, busy, error, onBack, 
                 <WalletBalance height={178}
                   contentLabel={(_, fallback) => t(fallback)} />
               </View>
-              <CheckoutLink c={c} label={t('Top up')} icon="plus" disabled />
-              <Text style={[styles.hint, { color: c.muted }]}>{t('Wallet top-up is currently unavailable.')}</Text>
+              <CheckoutLink c={c} label={accountCopy("copy_79f52e0ce619", t('Top up'))} icon="plus" disabled />
+              <Text style={[styles.hint, { color: c.muted }]}>{accountCopy("copy_5e6c952f6902", t('Wallet top-up is currently unavailable.'))}</Text>
             </View> : null}
             {paymentError}
             {!hasWallet && !details && !loadFailed ? <ActivityIndicator color={c.accent} /> : null}
             {details && details.balance == null ? <View style={styles.notice}>
-              <Text style={[styles.label, { color: c.ink }]}>{t('Wallet not created')}</Text>
-              <CheckoutButton c={c} label={t('Create wallet')} onPress={() => setPane('create-wallet')} />
+              <Text style={[styles.label, { color: c.ink }]}>{accountCopy("copy_570799cfa075", t('Wallet not created'))}</Text>
+              <CheckoutButton c={c} label={accountCopy("copy_40a49ea198af", t('Create wallet'))} onPress={() => setPane('create-wallet')} />
             </View> : null}
-            <Text style={[styles.heading, styles.savedHeading, { color: c.ink }]}>{t('Saved cards')}</Text>
+            <Text style={[styles.heading, styles.savedHeading, { color: c.ink }]}>{accountCopy("copy_07a91c61abd8", t('Saved cards'))}</Text>
             {cards?.map(card => <View key={card.id} style={[styles.savedCard, { backgroundColor: c.raised }]}>
               <MaterialCommunityIcons name="credit-card-outline" size={24} color={c.accent} />
-              <Text style={[styles.label, styles.fill, { color: c.ink }]}>{(card.brand || t('Card')) + ' •••• ' + card.last4}</Text>
-              {card.is_default ? <Text style={{ color: c.muted }}>{t('Default')}</Text> : null}
+              <Text style={[styles.label, styles.fill, { color: c.ink }]}>{(card.brand || accountCopy("copy_be3702e3f1af", t('Card'))) + ' •••• ' + card.last4}</Text>
+              {card.is_default ? <Text style={{ color: c.muted }}>{accountCopy("copy_21b111cbfe6e", t('Default'))}</Text> : null}
             </View>)}
             {cards?.length === 0 ? <View style={styles.emptyCards}>
               <View style={[styles.emptyIcon, { backgroundColor: c.pink }]}>
                 <MaterialCommunityIcons name="credit-card-outline" size={28} color={c.accent} />
               </View>
-              <Text style={[styles.heading, { color: c.ink }]}>{t('No saved cards yet')}</Text>
-              <Text style={[styles.emptyCopy, { color: c.muted }]}>{t('Cards you add will appear here.')}</Text>
+              <Text style={[styles.heading, { color: c.ink }]}>{accountCopy("copy_27758b9875dd", t('No saved cards yet'))}</Text>
+              <Text style={[styles.emptyCopy, { color: c.muted }]}>{accountCopy("copy_18efc2450a55", t('Cards you add will appear here.'))}</Text>
             </View> : null}
-            {details?.cards === null ? <Text style={{ color: c.muted }}>{t('Saved cards could not be loaded.')}</Text> : null}
-            <CheckoutButton c={c} label={'+ ' + t('Add a card')} disabled={!details || !hasWallet || busy}
+            {details?.cards === null ? <Text style={{ color: c.muted }}>{accountCopy("copy_1f8e97a3b25b", t('Saved cards could not be loaded.'))}</Text> : null}
+            <CheckoutButton c={c} label={'+ ' + accountCopy("copy_be8f51d20dd8", t('Add a card'))} disabled={!details || !hasWallet || busy}
               onPress={() => setPane('card')} />
-            <Text style={[styles.hint, { color: c.muted }]}>{t('Gifts are paid with Wantiss Wallet.')}</Text>
+            <Text style={[styles.hint, { color: c.muted }]}>{accountCopy("copy_7c06e03725d0", t('Gifts are paid with Wantiss Wallet.'))}</Text>
           </> : <>
             <CheckoutProgress c={c} review={pane === 'review'} />
             {pane === 'payment' ? <>
-              <Text style={[styles.heading, { color: c.ink }]}>{t('Payment method')}</Text>
-              <PaymentOption c={c} icon="wallet-outline" label={t('Wantiss Wallet')} description={balanceLabel} selected />
-              <PaymentOption c={c} icon="credit-card-outline" label={t('Credit / debit card')}
-                description={cards?.length ? t('Manage saved cards') : t('Add a card')} onPress={walletLink} />
-              <PaymentOption c={c} icon="shopping-outline" label={t('Cash on Delivery')}
-                description={t('Unavailable for gifts')} disabled />
+              <Text style={[styles.heading, { color: c.ink }]}>{accountCopy("copy_b948ac04b854", t('Payment method'))}</Text>
+              <PaymentOption c={c} icon="wallet-outline" label={accountCopy("copy_91f9d270d6a4", t('Wantiss Wallet'))} description={balanceLabel} selected />
+              <PaymentOption c={c} icon="credit-card-outline" label={accountCopy("copy_899a47a11bb7", t('Credit / debit card'))}
+                description={cards?.length ? accountCopy("copy_24d874d282a2", t('Manage saved cards')) : accountCopy("copy_be8f51d20dd8", t('Add a card'))} onPress={walletLink} />
+              <PaymentOption c={c} icon="shopping-outline" label={accountCopy("copy_f68cae27c6af", t('Cash on Delivery'))}
+                description={accountCopy("copy_b6ad019bd1f7", t('Unavailable for gifts'))} disabled />
               {paymentError}
               {hasWallet && balance < total ? <View style={styles.notice}>
-                <Text accessibilityRole="alert" style={[styles.label, { color: c.accent }]}>{t('Insufficient wallet balance')}</Text>
-                <Text style={[styles.hint, { color: c.muted }]}>{t('Balance: {balance} · Add at least {amount} to continue.')
+                <Text accessibilityRole="alert" style={[styles.label, { color: c.accent }]}>{accountCopy("copy_39d7058e7b23", t('Insufficient wallet balance'))}</Text>
+                <Text style={[styles.hint, { color: c.muted }]}>{accountCopy("copy_2ef5c525de36", t('Balance: {balance} · Add at least {amount} to continue.'))
                   .replace('{balance}', money(balance)).replace('{amount}', money(total - balance))}</Text>
               </View> : null}
-              <CheckoutLink c={c} label={t('Open Wallet')} onPress={walletLink} />
+              <CheckoutLink c={c} label={accountCopy("copy_b4b9aec82462", t('Open Wallet'))} onPress={walletLink} />
             </> : <>
-              <Text style={[styles.heading, { color: c.ink }]}>{t('Review gift')}</Text>
+              <Text style={[styles.heading, { color: c.ink }]}>{accountCopy("copy_ac33713541b0", t('Review gift'))}</Text>
               <View style={[styles.review, { borderColor: c.line }]}>
                 <Text style={[styles.label, { color: c.ink }]}>{name}</Text>
                 <WishPriceBreakdown c={c} {...amounts} />
               </View>
-              <Text style={{ color: c.muted }}>{t('Payment method') + ' · ' + t('Wantiss Wallet')}</Text>
+              <Text style={{ color: c.muted }}>{accountCopy("copy_b948ac04b854", t('Payment method')) + ' · ' + accountCopy("copy_91f9d270d6a4", t('Wantiss Wallet'))}</Text>
               {error ? <Text accessibilityRole="alert" style={{ color: c.ink }}>{t(error)}</Text> : null}
             </>}
           </>}
         </ScrollView>
         {pane !== 'wallet' ? <View style={[styles.footer, { borderColor: c.line, paddingBottom: bottom + 12 }]}>
           {pane === 'payment' ?
-            <CheckoutButton c={c} label={t('Continue')} primary disabled={!canPay || busy} onPress={() => setPane('review')} /> :
+            <CheckoutButton c={c} label={accountCopy("copy_31fbef162594", t('Continue'))} primary disabled={!canPay || busy} onPress={() => setPane('review')} /> :
             <CheckoutButton c={c} label={t(busy ? 'Processing…' : 'Buy with Wantiss Wallet')}
               primary disabled={!canPay || busy} onPress={onPay} />}
         </View> : null}
@@ -169,11 +172,13 @@ export function WishCheckout({ c, name, amounts, viewerId, busy, error, onBack, 
 }
 
 function CheckoutHeader({ c, title, onBack }: { c: Palette; title: string; onBack: () => void }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.social.wishcheckout");
+
   const { t } = useWantissLanguage();
   const { top } = useSafeAreaInsets();
   return <>
     <View style={[styles.header, { paddingTop: top + 12 }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('Back')} onPress={onBack}
+      <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_76900f1bfd16", t('Back'))} onPress={onBack}
         style={[styles.back, { backgroundColor: c.raised }]}>
         <Glyph name="back" color={c.ink} size={21} />
       </Pressable>

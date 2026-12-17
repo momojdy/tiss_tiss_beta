@@ -17,6 +17,7 @@ function apiFor(rpc, from = () => assert.fail('Unexpected table access')) {
   const exports = {};
   const client = {rpc,from,auth:{getUser:async()=>({data:{user:{id:viewer}},error:null})}};
   new Function('require','exports',compiled)(name => {
+    if (name === './creator-insights') return {isCreatorNotice: () => false};
     assert.equal(name,'../../../lib/supabase');
     return {supabase:client};
   },exports);
@@ -87,6 +88,7 @@ test('a Following row opens the existing profile from the identity and has indep
     'react-native':{FlatList:'FlatList',Pressable:'Pressable',Text:'Text',View:'View',StyleSheet:{create:styles=>styles,hairlineWidth:1}},
     'react-native-safe-area-context':{useSafeAreaInsets:()=>({bottom:0})},
     '../../../lib/wantissLanguage':{useWantissLanguage:()=>({locale:'en',t:text=>text})},
+    '../../../lib/useManagedAccountCopy':{useManagedAccountCopy:()=> (_key,fallback)=>fallback},
     './connections':{connectionTabs:['followers','following','friends'],changeConnection:async(id,action)=>actions.push([id,action]),readConnections:async()=>({people:[],counts:null})},
     './profilePrimitives':{Avatar:'Avatar',Empty:'Empty',Glyph:'Glyph',Header:'Header'},
   };

@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../../lib/useManagedAccountCopy";
 import { useRef, useState, type RefObject } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -32,20 +33,22 @@ export function MemberProfileEditor({ c, account, back, menu, edit, photo, openA
   edit: (field: keyof Identity) => void; photo?: () => void; openAccount?: () => void;
   openAdvancedProfile?: () => void; retry?: () => void;
 }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.me.memberprofileeditor");
+
   const { bottom } = useSafeAreaInsets();
   return (
     <View style={[styles.page, { backgroundColor: c.bg }]}>
-      <Header title="Edit profile" center c={c} back={back}><Dots c={c} onPress={menu} /></Header>
+      <Header title={accountCopy("copy_15c4aa13037e", "Edit profile")} center c={c} back={back}><Dots c={c} onPress={menu} /></Header>
       <ScrollView contentContainerStyle={{ paddingBottom: bottom + 16 }}>
         <View style={[styles.photo, { backgroundColor: c.surface }]}>
           {photo ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Change profile photo" onPress={photo} style={styles.photoButton}>
+            <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_ec55182579cd", "Change profile photo")} onPress={photo} style={styles.photoButton}>
               <Avatar c={c} key={account?.avatarUrl ?? 'default'} uri={account?.avatarUrl} size={96} />
-              <Text style={{ color: c.accent }}>Change profile photo</Text>
+              <Text style={{ color: c.accent }}>{accountCopy("copy_ec55182579cd", "Change profile photo")}</Text>
             </Pressable>
           ) : <Avatar c={c} uri={account?.avatarUrl} size={96} />}
         </View>
-        {openAccount ? <Row label="Wantiss account" value={account?.wantissNumber ?? undefined} c={c} onPress={openAccount} /> : null}
+        {openAccount ? <Row label={accountCopy("copy_7f56a1b0e051", "Wantiss account")} value={account?.wantissNumber ?? undefined} c={c} onPress={openAccount} /> : null}
         {account?.identity ? fields.map(({ key, label }) =>
           key === 'signature' && account.signatureInk && validSignature(account.signatureInk) ? (
             <Pressable key={key} accessibilityRole="button" accessibilityLabel={label}
@@ -61,13 +64,13 @@ export function MemberProfileEditor({ c, account, back, menu, edit, photo, openA
           )
         ) : (
           <View style={styles.loadState}>
-            {retry && !account ? <ActivityIndicator accessibilityLabel="Loading profile" color={c.accent} /> : <>
-              <Text style={{ color: c.ink }}>{retry ? 'Your profile couldn’t be loaded.' : 'Sign in to edit your profile.'}</Text>
-              {retry ? <Pill label="Retry" c={c} onPress={retry} /> : null}
+            {retry && !account ? <ActivityIndicator accessibilityLabel={accountCopy("copy_3535ababfaeb", "Loading profile")} color={c.accent} /> : <>
+              <Text style={{ color: c.ink }}>{retry ? accountCopy("copy_b711bca039e3", "Your profile couldn’t be loaded.") : accountCopy("copy_d7d31753a3ca", "Sign in to edit your profile.")}</Text>
+              {retry ? <Pill label={accountCopy("copy_942087cc2d41", "Retry")} c={c} onPress={retry} /> : null}
             </>}
           </View>
         )}
-        {openAdvancedProfile ? <Row label="Advanced profile" c={c} onPress={openAdvancedProfile} /> : null}
+        {openAdvancedProfile ? <Row label={accountCopy("copy_5b496d73d394", "Advanced profile")} c={c} onPress={openAdvancedProfile} /> : null}
       </ScrollView>
     </View>
   );
@@ -77,6 +80,8 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
   c: Palette; dark: boolean; field: keyof Identity; account: MemberAccount;
   lock: RefObject<boolean>; save: (field: keyof Identity, value: string, options?: MemberFieldOptions) => Promise<void>; back: () => void;
 }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.me.memberprofileeditor");
+
   const { bottom, left, right } = useSafeAreaInsets();
   const { label, limit } = fields.find(option => option.key === field)!;
   const storedValue = account.identity?.[field] ?? '';
@@ -158,7 +163,7 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
       onPress={() => void submit()}
       style={[s.primary, { backgroundColor: ACCENT, opacity: saving ? 0.65 : 1 }]}
     >
-      <Text style={{ color: '#FFF', fontWeight: '600' }}>{saving ? 'Saving…' : 'Save'}</Text>
+      <Text style={{ color: '#FFF', fontWeight: '600' }}>{saving ? accountCopy("copy_23e39291d613", "Saving…") : accountCopy("copy_1509f561f241", "Save")}</Text>
     </Pressable>
   );
 
@@ -170,8 +175,8 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
         {error ? <Text accessibilityRole="alert" style={{ color: c.ink }}>{error}</Text> : null}
         <View style={styles.signatureActions}>
           {!!draft && !saving ? <>
-            <Pill c={c} label="Undo stroke" onPress={() => change(draft.slice(0, Math.max(0, draft.lastIndexOf(' M'))))} />
-            <Pill c={c} label="Clear drawing" onPress={() => change('')} />
+            <Pill c={c} label={accountCopy("copy_dc8d513c2b0e", "Undo stroke")} onPress={() => change(draft.slice(0, Math.max(0, draft.lastIndexOf(' M'))))} />
+            <Pill c={c} label={accountCopy("copy_b802d7be1575", "Clear drawing")} onPress={() => change('')} />
           </> : null}
           <View style={styles.signatureSave}>{saveButton}</View>
         </View>
@@ -199,16 +204,16 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
               style={[s.pill, { backgroundColor: choice === option.key ? c.pink : c.surface, paddingVertical: 12 }]}
             ><Text style={{ color: c.ink }}>{option.label}</Text></Pressable>)}
           </View>
-          {choice === 'other' ? <TextInput accessibilityLabel="Describe your gender" placeholder="e.g. Trans man or non-binary"
+          {choice === 'other' ? <TextInput accessibilityLabel={accountCopy("copy_2e010ee6853f", "Describe your gender")} placeholder={accountCopy("copy_8a4476a300a8", "e.g. Trans man or non-binary")}
             placeholderTextColor={c.muted} value={draft} editable={!saving} keyboardAppearance={dark ? 'dark' : 'light'}
             onChangeText={change} style={[s.input, { color: c.ink, borderColor: c.line, backgroundColor: c.surface }]} /> : null}
           <GenderBadge label={genderLabel} choice={choice} color={c.accent} showLabel />
           <View style={styles.setting}>
-            <Text style={{ color: c.ink, flex: 1 }}>Show on public profile</Text>
-            <Switch accessibilityLabel="Show gender on public profile" value={showGender && !!genderLabel} onValueChange={setShowGender}
+            <Text style={{ color: c.ink, flex: 1 }}>{accountCopy("copy_b8e295255965", "Show on public profile")}</Text>
+            <Switch accessibilityLabel={accountCopy("copy_dd1bb309c921", "Show gender on public profile")} value={showGender && !!genderLabel} onValueChange={setShowGender}
               disabled={saving || !genderLabel} trackColor={{ true: ACCENT, false: c.line }} />
           </View>
-          {!!choice && !saving ? <Pill c={c} label="Clear gender" onPress={() => { setChoice(null); setShowGender(false); change(''); }} /> : null}
+          {!!choice && !saving ? <Pill c={c} label={accountCopy("copy_d6f3718a241d", "Clear gender")} onPress={() => { setChoice(null); setShowGender(false); change(''); }} /> : null}
         </> : <>
           <View>
             <TextInput
@@ -221,13 +226,13 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
               keyboardType={birthday ? 'number-pad' : 'default'}
               autoCapitalize={birthday ? 'none' : 'sentences'}
               autoCorrect={!birthday}
-              placeholder={birthday ? 'YYYY-MM-DD' : label}
+              placeholder={birthday ? accountCopy("copy_6c48580bf8e9", "YYYY-MM-DD") : label}
               placeholderTextColor={c.muted}
               onSelectionChange={multiline ? event => { selection.current = event.nativeEvent.selection; } : undefined}
               onChangeText={value => change(birthday ? formatBirthdayInput(value, draft) : value)}
               style={[s.input, multiline && styles.multiline, { backgroundColor: c.surface, borderColor: c.line, color: c.ink }]}
             />
-            {multiline ? <Pressable accessibilityRole="button" accessibilityLabel="Choose emoji"
+            {multiline ? <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_109c2fd4f8a4", "Choose emoji")}
               accessibilityState={{ expanded: emojiOpen }} disabled={saving}
               onPress={() => { Keyboard.dismiss(); setEmojiOpen(open => !open); }}
               style={[styles.emojiAction, styles.bioEmoji, { backgroundColor: c.surface }]}>
@@ -251,11 +256,11 @@ export function MemberProfileField({ c, dark, field, account, lock, save, back }
           {birthday ? <>
             <BirthdayWheel c={c} dark={dark} value={draft} disabled={saving} onChange={value => { Keyboard.dismiss(); change(value); }} />
             <View style={styles.setting}>
-              <Text style={{ color: c.ink, flex: 1 }}>Show birthday month and day</Text>
-              <Switch accessibilityLabel="Show birthday month and day" value={showBirthday && validBirthday(draft)}
+              <Text style={{ color: c.ink, flex: 1 }}>{accountCopy("copy_8044a0a815d7", "Show birthday month and day")}</Text>
+              <Switch accessibilityLabel={accountCopy("copy_8044a0a815d7", "Show birthday month and day")} value={showBirthday && validBirthday(draft)}
                 onValueChange={setShowBirthday} disabled={saving || !validBirthday(draft)} trackColor={{ true: ACCENT, false: c.line }} />
             </View>
-            <Text style={{ color: c.muted }}>Your birth year stays private.</Text>
+            <Text style={{ color: c.muted }}>{accountCopy("copy_6d03744030c3", "Your birth year stays private.")}</Text>
           </> : null}
         </>}
         {error ? <Text accessibilityRole="alert" style={{ color: c.ink }}>{error}</Text> : null}

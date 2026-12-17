@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import {RequiredPhoneVerification} from '../Main/RequiredPhoneVerification';
 import {hasVerifiedPhone,normalizedPhone} from '../../lib/verifiedPhone';
 import { changeProfilePhoto } from '../../lib/profilePhoto';
@@ -19,6 +20,8 @@ const SOFT = '#E6EDE1';
 type Props = { onBack?: () => void };
 
 export default function WalletPersonalInfoScreen({ onBack }: Props) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletpersonalinfoscreen");
+
   const {styles, dark}=useWalletTheme(lightStyles);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -125,11 +128,11 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
   return (
     <View style={styles.page}>
       <StatusBar barStyle={dark?'light-content':'dark-content'} />
-      <WalletPageHeader title="Account details" onBack={onBack} />
+      <WalletPageHeader title={accountCopy("copy_17be95e1a188", "Account details")} onBack={onBack} />
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-          <Pressable onPress={() => { setPhotoError(''); setPhotoMenuOpen(true); }} disabled={loading || saving} style={styles.avatarWrap} accessibilityRole="button" accessibilityLabel="Wallet photo options">
+          <Pressable onPress={() => { setPhotoError(''); setPhotoMenuOpen(true); }} disabled={loading || saving} style={styles.avatarWrap} accessibilityRole="button" accessibilityLabel={accountCopy("copy_7f6466c3fee0", "Wallet photo options")}>
             {avatarUrl ? <Image source={{ uri: avatarUrl }} style={styles.avatarImage} /> : (
               <View style={styles.avatarPlaceholder}>
                 <Feather name="user" size={38} color={walletForeground(TEXT,dark)} />
@@ -139,22 +142,22 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
               <Feather name="camera" size={16} color={walletForeground(TEXT,dark)} />
             </View>
           </Pressable>
-          <Text style={styles.photoAction}>{avatarUrl ? 'Change profile photo' : 'Add profile photo'}</Text>
-          <Text style={styles.pageIntro}>Personal details</Text>
-          <Text style={styles.pageHint}>Keep your information up to date for your Wantiss wallet.</Text>
+          <Text style={styles.photoAction}>{avatarUrl ? accountCopy("copy_ec55182579cd", "Change profile photo") : accountCopy("copy_a155b7187dd6", "Add profile photo")}</Text>
+          <Text style={styles.pageIntro}>{accountCopy("copy_15c43f6771f3", "Personal details")}</Text>
+          <Text style={styles.pageHint}>{accountCopy("copy_ee3d0ac63405", "Keep your information up to date for your Wantiss wallet.")}</Text>
 
           <View style={styles.fieldGroup}>
-            <Text nativeID="wallet-legal-name-label" style={styles.label}>Legal name (required)</Text>
+            <Text nativeID="wallet-legal-name-label" style={styles.label}>{accountCopy("copy_a64f85ec302f", "Legal name (required)")}</Text>
             <View style={styles.nameNotice}>
               <Feather name="info" size={16} color={walletForeground(MUTED, dark)} />
-              <Text style={styles.nameNoticeText}>Enter your full name exactly as shown on your government-issued ID. This name is linked to your Wallet and appears on your Wantiss Crédité card. Use the nickname field in your profile for a nickname.</Text>
+              <Text style={styles.nameNoticeText}>{accountCopy("copy_ae969454b3fb", "Enter your full name exactly as shown on your government-issued ID. This name is linked to your Wallet and appears on your Wantiss Crédité card. Use the nickname field in your profile for a nickname.")}</Text>
             </View>
-            <TextInput value={fullName} onChangeText={setFullName} accessibilityLabel="Legal name (required)" accessibilityLabelledBy="wallet-legal-name-label" placeholder="Full legal name" placeholderTextColor={MUTED} style={styles.input} editable={!loading && !saving} autoCapitalize="words" autoCorrect={false} />
+            <TextInput value={fullName} onChangeText={setFullName} accessibilityLabel={accountCopy("copy_a64f85ec302f", "Legal name (required)")} accessibilityLabelledBy="wallet-legal-name-label" placeholder={accountCopy("copy_d25010e82650", "Full legal name")} placeholderTextColor={MUTED} style={styles.input} editable={!loading && !saving} autoCapitalize="words" autoCorrect={false} />
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Phone number</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Verify or change linked phone number"
+            <Text style={styles.label}>{accountCopy("copy_306f1bb20677", "Phone number")}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_d8f39933ed73", "Verify or change linked phone number")}
               disabled={loading||saving||!ownerId} onPress={()=>setPhoneSheet(true)} style={styles.readOnlyInput}>
               <Text style={styles.readOnlyText}>{phoneNumber || 'Verify phone number'}</Text>
               <Feather name="chevron-right" size={18} color={walletForeground(MUTED,dark)}/>
@@ -162,7 +165,7 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Email</Text>
+            <Text style={styles.label}>{accountCopy("copy_969ccbd3cf63", "Email")}</Text>
             <View style={styles.readOnlyInput}>
               <Text style={styles.readOnlyText} numberOfLines={1}>{email || 'Email not available'}</Text>
               <Feather name="lock" size={18} color={walletForeground(MUTED,dark)} />
@@ -170,31 +173,31 @@ export default function WalletPersonalInfoScreen({ onBack }: Props) {
           </View>
 
           <Pressable onPress={save} disabled={!dirty || saving || loading} style={[styles.saveButton, (!dirty || saving || loading) && styles.saveButtonDisabled]}>
-            <Text style={styles.saveText}>{saving ? 'Saving…' : 'Save changes'}</Text>
+            <Text style={styles.saveText}>{saving ? accountCopy("copy_23e39291d613", "Saving…") : accountCopy("copy_dd0ae7a5cbcf", "Save changes")}</Text>
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
       <Modal visible={photoMenuOpen} transparent animationType="slide" onRequestClose={() => { if (!saving) setPhotoMenuOpen(false); }}>
         <View style={styles.countryScrim}>
           <View style={styles.photoSheet} accessibilityViewIsModal>
-            <Text accessibilityRole="header" style={styles.countryTitle}>Wallet photo</Text>
+            <Text accessibilityRole="header" style={styles.countryTitle}>{accountCopy("copy_03ba0a3ec46f", "Wallet photo")}</Text>
             <Pressable accessibilityRole="button" disabled={saving} onPress={() => void changePhoto('upload')} style={styles.photoOption}>
-              <Text style={styles.photoOptionText}>Change profile photo</Text>
-              <Text style={styles.photoOptionDetail}>This updates your photo across Wantiss.</Text>
+              <Text style={styles.photoOptionText}>{accountCopy("copy_ec55182579cd", "Change profile photo")}</Text>
+              <Text style={styles.photoOptionDetail}>{accountCopy("copy_f21367a50ecf", "This updates your photo across Wantiss.")}</Text>
             </Pressable>
             {avatarUrl ? (
               <Pressable accessibilityRole="button" disabled={saving} onPress={() => void changePhoto('hide')} style={styles.photoOption}>
-                <Text style={styles.photoOptionText}>Remove from Wallet</Text>
-                <Text style={styles.photoOptionDetail}>Your profile photo stays visible elsewhere on Wantiss.</Text>
+                <Text style={styles.photoOptionText}>{accountCopy("copy_d9ecc466f561", "Remove from Wallet")}</Text>
+                <Text style={styles.photoOptionDetail}>{accountCopy("copy_cd1a09d2f438", "Your profile photo stays visible elsewhere on Wantiss.")}</Text>
               </Pressable>
             ) : sharedAvatar ? (
               <Pressable accessibilityRole="button" disabled={saving} onPress={() => void changePhoto('show')} style={styles.photoOption}>
-                <Text style={styles.photoOptionText}>Show profile photo in Wallet</Text>
+                <Text style={styles.photoOptionText}>{accountCopy("copy_36bb898db0d8", "Show profile photo in Wallet")}</Text>
               </Pressable>
             ) : null}
             {photoError ? <Text accessibilityRole="alert" style={styles.photoOptionDetail}>{photoError}</Text> : null}
             <Pressable accessibilityRole="button" disabled={saving} onPress={() => setPhotoMenuOpen(false)} style={styles.photoOption}>
-              <Text style={styles.photoOptionText}>{saving ? 'Updating…' : 'Cancel'}</Text>
+              <Text style={styles.photoOptionText}>{saving ? accountCopy("copy_dfe40efe921f", "Updating…") : accountCopy("copy_19766ed6ccb2", "Cancel")}</Text>
             </Pressable>
           </View>
         </View>

@@ -1,3 +1,4 @@
+import { ManagedAccountCopyProvider } from './src/lib/useManagedAccountCopy';
 import {useWantissLanguageBootstrap} from './src/lib/wantissLanguage';
 import { signInWithGoogle } from './src/auth/googleSignIn';
 import * as WebBrowser from 'expo-web-browser';
@@ -230,6 +231,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
     setScreen('auth');
   };
 
+  const walletOpenedFromBusiness = useRef(false);
   const switchToBuyer = async (destination: 'home' | 'wallet') => {
     try {
       const epoch = authEpoch.current;
@@ -237,6 +239,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (error) throw error;
       if (epoch !== authEpoch.current) return;
       if (modes?.buyer !== true) throw new Error('Register Buyer mode for this account before switching to Buyer.');
+      walletOpenedFromBusiness.current = destination === 'wallet' && appMode === 'vendor';
       setAppMode('buyer');
       setBuyerScreen(destination);
     } catch (error) {
@@ -292,6 +295,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       setShoppingOwner(previous => previous?.userId === session?.user.id ? previous : null);
       if (_event === 'SIGNED_IN' || _event === 'SIGNED_OUT') invalidatePreviewMode();
       if (!session) {
+        walletOpenedFromBusiness.current = false;
         authEpoch.current += 1;
         setAuthenticated(false);
         setAppMode('buyer');
@@ -667,7 +671,14 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'wallet') return <WalletHomeScreen
         onActivityPress={entry => { setWalletActivity(entry); setWalletActivityReturn('wallet'); setBuyerScreen('walletActivityDetail'); }}
         onRecentActivityPress={() => openWalletActivity('wallet')}
-        onBack={() => { setBuyerScreen(quickMenuReturnScreen); setQuickMenuReturnScreen('me'); }}
+        onBack={() => {
+          if (walletOpenedFromBusiness.current) {
+            walletOpenedFromBusiness.current = false;
+            setAppMode('vendor');
+            setBuyerScreen('home');
+          } else setBuyerScreen(quickMenuReturnScreen);
+          setQuickMenuReturnScreen('me');
+        }}
         onMePress={() => setBuyerScreen('walletSettings')}
         onFundingPress={kind => { setWalletFunding(kind); setBuyerScreen('walletFunding'); }}
         onContactsPress={() => setBuyerScreen('walletContacts')}
@@ -826,5 +837,5 @@ export default function App() {
   const registerChallengeDismiss = React.useCallback((fn: () => void) => { challengeDismiss.current = fn; }, []);
   const [buyerScreen, setBuyerScreen] = useState<BuyerScreen>('home');
   const registerBuyerScreen = React.useCallback((value: BuyerScreen) => { setBuyerScreen(value); }, []);
-  return <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><AndroidNavigationSafeArea authenticated={isAuthenticated}><AppContent registerChallengePress={registerChallengePress} registerChallengeDismiss={registerChallengeDismiss} registerAuthenticated={registerAuthenticated} registerVendorMode={registerVendorMode} registerBuyerScreen={registerBuyerScreen} />{GLOBAL_DEMO_CHALLENGE_PREVIEW && isAuthenticated && !isVendorMode && showChallenge && buyerScreen !== 'frenziesChallengeStatus' && buyerScreen !== 'frenziesChallengeReady' && <ChallengePlaceholder count={DEMO_CHALLENGES.length} onPress={() => challengePress.current()} onDismiss={() => { setShowChallenge(false); challengeDismiss.current(); }} />}</AndroidNavigationSafeArea></SafeAreaProvider></GestureHandlerRootView>;
+  return <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><ManagedAccountCopyProvider><AndroidNavigationSafeArea authenticated={isAuthenticated}><AppContent registerChallengePress={registerChallengePress} registerChallengeDismiss={registerChallengeDismiss} registerAuthenticated={registerAuthenticated} registerVendorMode={registerVendorMode} registerBuyerScreen={registerBuyerScreen} />{GLOBAL_DEMO_CHALLENGE_PREVIEW && isAuthenticated && !isVendorMode && showChallenge && buyerScreen !== 'frenziesChallengeStatus' && buyerScreen !== 'frenziesChallengeReady' && <ChallengePlaceholder count={DEMO_CHALLENGES.length} onPress={() => challengePress.current()} onDismiss={() => { setShowChallenge(false); challengeDismiss.current(); }} />}</AndroidNavigationSafeArea></ManagedAccountCopyProvider></SafeAreaProvider></GestureHandlerRootView>;
 }

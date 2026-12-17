@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import { prepareWalletAuthenticator, verifyWalletAuthenticator, type WalletAuthenticator } from '../../lib/walletAuthenticator';
 import QRCode from 'react-native-qrcode-svg';
 import React, { useEffect, useRef, useState } from 'react';
@@ -37,6 +38,8 @@ type Props = {
 };
 
 export default function WalletLifecycleScreen({ walletId, opening, modal, onBack, onComplete }: Props) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletlifecyclescreen");
+
   const { styles, dark } = useWalletTheme(lightStyles);
   const [reason, setReason] = useState<(typeof REASONS)[number]['key'] | null>(null);
   const [details, setDetails] = useState('');
@@ -123,20 +126,20 @@ export default function WalletLifecycleScreen({ walletId, opening, modal, onBack
       <WalletPageHeader title={title} onBack={goBack} />
       <KeyboardAvoidingView style={styles.body} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-          {opening ? <Text style={styles.copy}>Your new Wallet starts at zero with a new number, a new QR code and empty activity.</Text> : <>
-            <Text style={styles.question}>Closing this Wallet is permanent</Text>
-            <Text style={styles.copy}>You can close your Wallet and open one replacement only once per Wantiss ID. The old Wallet cannot be restored. The replacement has a new number and QR code and starts with empty activity.</Text>
+          {opening ? <Text style={styles.copy}>{accountCopy("copy_680868e2eae2", "Your new Wallet starts at zero with a new number, a new QR code and empty activity.")}</Text> : <>
+            <Text style={styles.question}>{accountCopy("copy_b76f555ca857", "Closing this Wallet is permanent")}</Text>
+            <Text style={styles.copy}>{accountCopy("copy_1114314416f6", "You can close your Wallet and open one replacement only once per Wantiss ID. The old Wallet cannot be restored. The replacement has a new number and QR code and starts with empty activity.")}</Text>
             {readiness !== 'ready' ? (
               <Text accessibilityLiveRegion="polite" style={styles.copy}>
-                {readiness === null ? 'Checking your Wallet…'
-                  : readiness === 'not_enabled' ? 'Online Wallet closure has not been enabled yet.'
+                {readiness === null ? accountCopy("copy_64689d41e426", "Checking your Wallet…")
+                  : readiness === 'not_enabled' ? accountCopy("copy_b2778ff41064", "Online Wallet closure has not been enabled yet.")
                   : CLOSURE_ERRORS[readiness] ?? 'Could not check your Wallet. Go back and try again.'}
               </Text>
             ) : null}
           </>}
           {!opening && readiness === 'ready' && (
             <View style={styles.reasons}>
-              <Text accessibilityRole="header" style={styles.question}>Why are you closing your Wallet?</Text>
+              <Text accessibilityRole="header" style={styles.question}>{accountCopy("copy_375fc4b724b1", "Why are you closing your Wallet?")}</Text>
               {REASONS.map(option => (
                 <Pressable key={option.key} accessibilityRole="radio" accessibilityState={{ checked: reason === option.key }}
                   accessibilityLabel={option.label} disabled={saving} onPress={() => { setReason(option.key); setErrorMessage(''); }} style={styles.reason}>
@@ -145,34 +148,34 @@ export default function WalletLifecycleScreen({ walletId, opening, modal, onBack
                 </Pressable>
               ))}
               {reason === 'other' && (
-                <TextInput accessibilityLabel="Your reason" placeholder="Tell us why" placeholderTextColor={walletForeground('#5F6B5A', dark)}
+                <TextInput accessibilityLabel={accountCopy("copy_23eff41321a4", "Your reason")} placeholder={accountCopy("copy_d01072610320", "Tell us why")} placeholderTextColor={walletForeground('#5F6B5A', dark)}
                   style={styles.input} multiline maxLength={300} editable={!saving} value={details} onChangeText={setDetails} />
               )}
               <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: acknowledged }} disabled={saving}
                 onPress={() => setAcknowledged(value => !value)} style={styles.acknowledgment}>
                 <WalletNavIcon name={acknowledged ? 'check-square' : 'square'} size={19} color={walletForeground('#385F30', dark)} />
-                <Text style={[styles.copy, styles.acknowledgmentCopy]}>I understand that closing this Wallet cannot be undone.</Text>
+                <Text style={[styles.copy, styles.acknowledgmentCopy]}>{accountCopy("copy_47e796497e14", "I understand that closing this Wallet cannot be undone.")}</Text>
               </Pressable>
             </View>
           )}
           {challenge?<View style={styles.reasons}>
             {challenge.setup ? <View style={styles.reasons}>
-              <Text style={styles.copy}>Scan this code with your authenticator app or enter the setup key manually.</Text>
+              <Text style={styles.copy}>{accountCopy("copy_55624e9e91d4", "Scan this code with your authenticator app or enter the setup key manually.")}</Text>
               <View style={styles.setupQr}><QRCode value={challenge.setup.uri} size={155} backgroundColor="#FFFFFF" /></View>
-              <Text selectable accessibilityLabel="Authenticator setup key" style={styles.copy}>{challenge.setup.secret}</Text>
+              <Text selectable accessibilityLabel={accountCopy("copy_a844c5e5cd31", "Authenticator setup key")} style={styles.copy}>{challenge.setup.secret}</Text>
             </View> : null}
-            <Text style={styles.copy}>Enter the six-digit code from your authenticator app.</Text>
-            <TextInput accessibilityLabel="Wallet authenticator code" keyboardType="number-pad" maxLength={6}
+            <Text style={styles.copy}>{accountCopy("copy_e20db213c296", "Enter the six-digit code from your authenticator app.")}</Text>
+            <TextInput accessibilityLabel={accountCopy("copy_6c8a9c1f7c62", "Wallet authenticator code")} keyboardType="number-pad" maxLength={6}
               editable={!saving} value={otp} onChangeText={value=>setOtp(value.replace(/\D/g,''))} style={styles.input}/>
             <Pressable accessibilityRole="button" disabled={saving} onPress={()=>{setChallenge(null);setOtp('');}} style={styles.reason}>
-              <Text style={styles.copy}>Back to verification setup</Text>
+              <Text style={styles.copy}>{accountCopy("copy_7951c77a35b4", "Back to verification setup")}</Text>
             </Pressable>
           </View>:null}
           {errorMessage ? <Text accessibilityRole="alert" style={styles.error}>{errorMessage}</Text> : null}
           {opening || readiness === 'ready' ? <Pressable accessibilityRole="button" accessibilityState={{ disabled: !enabled || saving || (!!challenge&&otp.length!==6), busy: saving }}
             disabled={!enabled || saving || (!!challenge&&otp.length!==6)} onPress={() => void submit()}
             style={[styles.button, { backgroundColor: opening ? '#385F30' : '#AE2439' }, (!enabled || saving) && styles.disabled]}>
-            <Text style={styles.buttonText}>{saving ? 'Please wait…' : !challenge ? 'Continue with authenticator' : opening ? (walletId ? 'Open new Wallet' : 'Create Wallet') : 'Close Wallet'}</Text>
+            <Text style={styles.buttonText}>{saving ? accountCopy("copy_4660a983366f", "Please wait…") : !challenge ? accountCopy("copy_156725b90e15", "Continue with authenticator") : opening ? (walletId ? 'Open new Wallet' : 'Create Wallet') : accountCopy("copy_0c3fbdd06ef4", "Close Wallet")}</Text>
           </Pressable> : null}
         </ScrollView>
       </KeyboardAvoidingView>

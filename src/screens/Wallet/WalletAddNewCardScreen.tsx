@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 // @refresh reset
 /**
  * src/screens/WalletAddNewCardScreen.tsx – Wantiss Add New Card (React Native / Expo dev build)
@@ -118,6 +119,8 @@ const mapBrand = (b?: string): Brand => {
 /* ───────────── Logos ───────────── */
 const LOGO_SIZE: Record<Exclude<Brand, 'none'>, [number, number]> = { visa: [64, 24], mc: [48, 30], amex: [48, 30], discover: [84, 24] };
 function Logo({ brand, h, color }: { brand: Exclude<Brand, 'none'>; h: number; color: string }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletaddnewcardscreen");
+
   const [vw, vh] = LOGO_SIZE[brand];
   const w = (h * vw) / vh;
   const F = FW[800];
@@ -133,7 +136,7 @@ function Logo({ brand, h, color }: { brand: Exclude<Brand, 'none'>; h: number; c
         <SvgText x="24" y="20" textAnchor="middle" fontFamily={F} fontSize="11" letterSpacing=".6" fill={color}>AMEX</SvgText>
       </>)}
       {brand === 'discover' && (<>
-        <SvgText x="84" y="19" textAnchor="end" fontFamily={F} fontSize="15" letterSpacing="-.2" fill={color}>Discover</SvgText>
+        <SvgText x="84" y="19" textAnchor="end" fontFamily={F} fontSize="15" letterSpacing="-.2" fill={color}>{accountCopy("copy_d4a33d5b78bc", "Discover")}</SvgText>
         <Circle cx="10" cy="12" r="5.5" fill="#ff6000" />
       </>)}
     </Svg>

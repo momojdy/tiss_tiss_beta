@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
@@ -9,6 +10,8 @@ type Payment = { amount: number | string; currency: string; wallet_balance: numb
 const display = (value: number | string, currency: string) => Number(value).toFixed(2) + ' ' + currency;
 
 export default function WalletMoneyRequestScreen({ requestId, onBack }: { requestId: string; onBack: () => void }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletmoneyrequestscreen");
+
   const { styles, dark } = useWalletTheme(lightStyles);
   const [payment, setPayment] = useState<Payment | null>(null);
   const [loading, setLoading] = useState(true);
@@ -62,22 +65,22 @@ export default function WalletMoneyRequestScreen({ requestId, onBack }: { reques
 
   return (
     <View style={styles.page}>
-      <WalletPageHeader title="Money request" onBack={() => { if (!paying.current) onBack(); }} />
+      <WalletPageHeader title={accountCopy("copy_b47a1faf2124", "Money request")} onBack={() => { if (!paying.current) onBack(); }} />
       <View style={styles.content}>
         {loading ? <ActivityIndicator color={walletForeground('#385F30', dark)} /> : paid ? <>
-          <Text accessibilityRole="header" style={styles.amount}>Request paid</Text>
-          <Pressable accessibilityRole="button" onPress={onBack} style={styles.button}><Text style={styles.buttonText}>Done</Text></Pressable>
+          <Text accessibilityRole="header" style={styles.amount}>{accountCopy("copy_53c0ce0d9d54", "Request paid")}</Text>
+          <Pressable accessibilityRole="button" onPress={onBack} style={styles.button}><Text style={styles.buttonText}>{accountCopy("copy_11a6767d5674", "Done")}</Text></Pressable>
         </> : <>
           {payment ? <>
             <Text style={styles.amount}>{display(payment.amount, payment.currency)}</Text>
-            <Text style={styles.copy}>Wallet balance · {display(payment.wallet_balance, 'USD')}</Text>
+            <Text style={styles.copy}>{accountCopy("copy_8a0559af0d90", "Wallet balance ·") + " "}{display(payment.wallet_balance, 'USD')}</Text>
             {payment.can_pay_with_wallet ? <Pressable accessibilityRole="button" disabled={busy}
-              onPress={() => void pay()} style={styles.button}><Text style={styles.buttonText}>{busy ? 'Confirming…' : 'Confirm Wallet payment'}</Text></Pressable>
-              : <Text style={styles.copy}>Your Wallet balance is too low to pay this request.</Text>}
+              onPress={() => void pay()} style={styles.button}><Text style={styles.buttonText}>{busy ? accountCopy("copy_b9378c00f9db", "Confirming…") : accountCopy("copy_058fde15b0cd", "Confirm Wallet payment")}</Text></Pressable>
+              : <Text style={styles.copy}>{accountCopy("copy_025e1deafe8f", "Your Wallet balance is too low to pay this request.")}</Text>}
           </> : null}
           {message ? <Text accessibilityRole="alert" style={styles.copy}>{message}</Text> : null}
           {!payment || message ? <Pressable accessibilityRole="button" disabled={busy} onPress={() => setAttempt(value => value + 1)} style={styles.link}>
-            <Text style={styles.copy}>Refresh request</Text>
+            <Text style={styles.copy}>{accountCopy("copy_f3ab0db69a94", "Refresh request")}</Text>
           </Pressable> : null}
         </>}
       </View>

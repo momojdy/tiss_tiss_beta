@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import {bottomNavFullWidthAnchor} from '../../shared/ui/bottomNavigation';
 import {useWantissLanguage} from '../../lib/wantissLanguage';
 import {useMainAppearance} from '../../shared/appearance/useAppearance';
@@ -38,6 +39,8 @@ function FeedTabs({activeTab,onChange}:{activeTab:'forYou'|'favorites'|'reviews'
 function feedTitle(tab:'forYou'|'favorites'|'reviews'){if(tab==='favorites')return 'My Favorites';if(tab==='reviews')return 'My Reviews';return 'For You'}
 
 function MeContent({onHomePress,onShowcasePress,onMessagesPress,onCartPress,dockIndicators,previewCartCount,onBusinessSpacePress,onAvatarPress,onNamePress,onQRPress,onMembershipPress,onMemberCenterPress,onAddressPress,onWalletPress,onSettingsPress,onPromoPress}:Props){
+  const accountCopy = useManagedAccountCopy("dictionary.account.me.mainmescreen");
+
   const insets=useSafeAreaInsets();const {dark}=useMainAppearance();const styles = useMeStyles();const ink=dark?MAIN_DARK.ink:INK,muted=dark?MAIN_DARK.muted:MUTED;
   const [fullName,setFullName]=useState('');
   const [isFeedMode,setIsFeedMode]=useState(false);
@@ -79,9 +82,9 @@ function MeContent({onHomePress,onShowcasePress,onMessagesPress,onCartPress,dock
           <Text style={styles.compactName} numberOfLines={1}>{fullName}</Text>
           <Ionicons name="chevron-down" size={18} color={ink}/>
           <View style={styles.compactActions}>
-            <ActionItem label="Address" icon={<Ionicons name="location-outline" size={18} color={ink}/>} onPress={onAddressPress}/>
+            <ActionItem label={accountCopy("copy_56ef8f20955f", "Address")} icon={<Ionicons name="location-outline" size={18} color={ink}/>} onPress={onAddressPress}/>
             <ActionItem label="Wallet" icon={<Ionicons name="wallet-outline" size={18} color={ink}/>} onPress={onWalletPress}/>
-            <ActionItem label="Settings" icon={<Ionicons name="settings-outline" size={18} color={ink}/>} onPress={onSettingsPress}/>
+            <ActionItem label={accountCopy("copy_74a883a037bc", "Settings")} icon={<Ionicons name="settings-outline" size={18} color={ink}/>} onPress={onSettingsPress}/>
           </View>
         </Pressable></LinearGradient>
 
@@ -105,7 +108,7 @@ function MeContent({onHomePress,onShowcasePress,onMessagesPress,onCartPress,dock
               <Pressable onPress={onNamePress} style={styles.namePressable} hitSlop={4}>
                 <Text style={styles.name} numberOfLines={1}>{fullName}</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel="My Wantiss ID" onPress={onQRPress} hitSlop={10} style={styles.qrButton}>
+              <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_b2f55bed51f2", "My Wantiss ID")} onPress={onQRPress} hitSlop={10} style={styles.qrButton}>
                 <Ionicons name="qr-code-outline" size={18} color={muted}/>
               </Pressable>
             </View>
@@ -117,16 +120,16 @@ function MeContent({onHomePress,onShowcasePress,onMessagesPress,onCartPress,dock
               <View style={styles.memberDivider}/>
               <Pressable onPress={onMemberCenterPress} hitSlop={6} style={styles.memberCenter}>
                 <MaterialCommunityIcons name="card-account-details-outline" size={14} color={MAGENTA}/>
-                <Text style={styles.memberCenterText} numberOfLines={1}>Member</Text>
+                <Text style={styles.memberCenterText} numberOfLines={1}>{accountCopy("copy_7c968fb71f50", "Member")}</Text>
                 <Ionicons name="chevron-forward" size={12} color={ink}/>
               </Pressable>
             </View>
           </View>
 
           <View style={styles.actions}>
-            <ActionItem label="Address" icon={<Ionicons name="location-outline" size={18} color={ink}/>} onPress={onAddressPress}/>
+            <ActionItem label={accountCopy("copy_56ef8f20955f", "Address")} icon={<Ionicons name="location-outline" size={18} color={ink}/>} onPress={onAddressPress}/>
             <ActionItem label="Wallet" icon={<Ionicons name="wallet-outline" size={18} color={ink}/>} onPress={onWalletPress}/>
-            <ActionItem label="Settings" icon={<Ionicons name="settings-outline" size={18} color={ink}/>} onPress={onSettingsPress}/>
+            <ActionItem label={accountCopy("copy_74a883a037bc", "Settings")} icon={<Ionicons name="settings-outline" size={18} color={ink}/>} onPress={onSettingsPress}/>
           </View>
         </View>
 

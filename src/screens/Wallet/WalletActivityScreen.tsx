@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -55,6 +56,8 @@ function Action({ label, onPress }: { label: string; onPress: () => void }) {
 }
 
 function ActivityList({ filter, recent, onOpen }: { filter: string; recent: boolean; onOpen: (entry: WalletActivityLink) => void }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletactivityscreen");
+
   const { styles, dark } = useWalletTheme(lightStyles);
   const [items, setItems] = useState<Activity[]>([]);
   const [busy, setBusy] = useState(true);
@@ -119,13 +122,13 @@ function ActivityList({ filter, recent, onOpen }: { filter: string; recent: bool
           <Feather name="chevron-right" size={16} color={walletForeground('#647160', dark)} />
         </Pressable>
       )}
-      ListEmptyComponent={!busy && !failed ? <Text style={styles.empty}>No {recent ? 'recent activity' : 'transactions'} for this filter.</Text> : null}
+      ListEmptyComponent={!busy && !failed ? <Text style={styles.empty}>{accountCopy("copy_1ea442a134b2", "No") + " "}{recent ? accountCopy("copy_c2744acafbeb", "recent activity") : accountCopy("copy_81dc075c3d55", "transactions")}{" " + accountCopy("copy_660974c7cbc2", "for this filter.")}</Text> : null}
       ListFooterComponent={
         busy ? <ActivityIndicator style={styles.empty} color={walletForeground('#3F6B37', dark)} />
           : failed ? <View accessibilityRole="alert" style={styles.feedback}>
-            <Text style={styles.muted}>Wallet activity could not load.</Text>
-            <Action label="Try again" onPress={() => void load()} />
-          </View> : hasMore ? <Action label="Load more" onPress={() => void load()} /> : null
+            <Text style={styles.muted}>{accountCopy("copy_a28bd786d25c", "Wallet activity could not load.")}</Text>
+            <Action label={accountCopy("copy_d8b8392e2c54", "Try again")} onPress={() => void load()} />
+          </View> : hasMore ? <Action label={accountCopy("copy_ac8991ef0101", "Load more")} onPress={() => void load()} /> : null
       }
     />
   );
@@ -134,13 +137,15 @@ function ActivityList({ filter, recent, onOpen }: { filter: string; recent: bool
 export default function WalletActivityScreen({ onBack, recent, initialFilter = 'all' }: {
   onBack: () => void; recent?: boolean; initialFilter?: 'all' | 'points';
 }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletactivityscreen");
+
   const { styles } = useWalletTheme(lightStyles);
   const [filter, setFilter] = useState(initialFilter as string);
   const [entry, setEntry] = useState<WalletActivityLink | null>(null);
   return (
     <>
     <View style={entry ? styles.hidden : styles.page}>
-      <WalletPageHeader title={recent ? 'Recent wallet activity' : 'Transaction history'} onBack={onBack} />
+      <WalletPageHeader title={recent ? accountCopy("copy_eba3fec1c0b6", "Recent wallet activity") : accountCopy("copy_de7c340f640f", "Transaction history")} onBack={onBack} />
       <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
           {(recent ? RECENT : HISTORY).map(([value, name]) => (
@@ -159,6 +164,8 @@ export default function WalletActivityScreen({ onBack, recent, initialFilter = '
 }
 
 export function WalletActivityDetail({ entry, onBack }: { entry: WalletActivityLink; onBack: () => void }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletactivityscreen");
+
   const { styles, dark } = useWalletTheme(lightStyles);
   const [item, setItem] = useState<Activity | null>(null);
   const [loading, setLoading] = useState(true);
@@ -186,19 +193,19 @@ export function WalletActivityDetail({ entry, onBack }: { entry: WalletActivityL
 
   return (
     <View style={styles.page}>
-      <WalletPageHeader title="Transaction details" onBack={onBack} />
+      <WalletPageHeader title={accountCopy("copy_e208c466f923", "Transaction details")} onBack={onBack} />
       {loading ? <ActivityIndicator style={styles.empty} color={walletForeground('#3F6B37', dark)} />
         : failed ? <View accessibilityRole="alert" style={styles.feedback}>
-          <Text style={styles.muted}>Transaction details could not load.</Text>
-          <Action label="Try again" onPress={() => setAttempt(value => value + 1)} />
+          <Text style={styles.muted}>{accountCopy("copy_19b6ea67ef7f", "Transaction details could not load.")}</Text>
+          <Action label={accountCopy("copy_d8b8392e2c54", "Try again")} onPress={() => setAttempt(value => value + 1)} />
         </View> : item ? <ScrollView contentContainerStyle={styles.details}>
           <Text style={styles.amount}>{amount(item)}</Text>
           <Text style={styles.title}>{item.title}</Text>
           {item.subtitle ? <Text style={styles.muted}>{item.subtitle}</Text> : null}
           <Text style={styles.muted}>{status(item.status)} · {date(item.created_at)}</Text>
           <Text style={styles.muted}>{item.source_feature}</Text>
-          {item.reference_id ? <Text selectable style={styles.muted}>Reference · {item.reference_id}</Text> : null}
-        </ScrollView> : <Text style={styles.empty}>This transaction is unavailable.</Text>}
+          {item.reference_id ? <Text selectable style={styles.muted}>{accountCopy("copy_b92dcf3ff435", "Reference ·") + " "}{item.reference_id}</Text> : null}
+        </ScrollView> : <Text style={styles.empty}>{accountCopy("copy_4b15416fa50a", "This transaction is unavailable.")}</Text>}
     </View>
   );
 }

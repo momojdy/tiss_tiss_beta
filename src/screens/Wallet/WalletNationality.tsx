@@ -1,3 +1,4 @@
+import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { WalletNavIcon } from '../../components/wallet/WalletNavIcon';
@@ -30,6 +31,8 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
   legacyCode: string | null;
   loadingAccount: boolean;
 }) {
+  const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletnationality");
+
   const { styles } = useWalletTheme(lightStyles);
   const { t } = useWantissLanguage();
   const [choice, setChoice] = useState<Nationality | null>(null);
@@ -133,7 +136,7 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={displayed.length ? `Nationality: ${displayed.map(country => country.name).join(' and ')}` : 'Choose nationality'}
+        accessibilityLabel={displayed.length ? `Nationality: ${displayed.map(country => country.name).join(' and ')}` : accountCopy("copy_73703ef1e478", "Choose nationality")}
         disabled={loadingAccount}
         onPress={show}
         style={[styles.flagButton, displayed.length === 2 && styles.dualFlagButton]}
@@ -146,8 +149,8 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
         <View style={styles.scrim}>
           <View accessibilityViewIsModal style={styles.sheet}>
             <View style={styles.header}>
-              <Text accessibilityRole="header" style={styles.title}>What’s your nationality?</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="Close nationality picker" disabled={saving} onPress={close} style={styles.close}>
+              <Text accessibilityRole="header" style={styles.title}>{accountCopy("copy_9afc2b10ddf0", "What’s your nationality?")}</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_e6968dbcaf3f", "Close nationality picker")} disabled={saving} onPress={close} style={styles.close}>
                 <WalletNavIcon name="x" size={20} color={styles.title.color} />
               </Pressable>
             </View>
@@ -155,20 +158,20 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
               <View style={styles.locked}>
                 <NationalityFlag countries={displayed} />
                 <Text style={styles.title}>{displayed.map(country => country.name).join(' and ')}</Text>
-                <Text style={styles.muted}>You can change your nationality on {lockedUntil}.</Text>
+                <Text style={styles.muted}>{accountCopy("copy_5d6fd50a9852", "You can change your nationality on") + " "}{lockedUntil}.</Text>
               </View>
             ) : loadFailed || !choice || !choice.can_change ? (
               <View style={styles.locked}>
-                <Text accessibilityRole="alert" style={styles.muted}>Could not load your nationality.</Text>
+                <Text accessibilityRole="alert" style={styles.muted}>{accountCopy("copy_f450177cdb6b", "Could not load your nationality.")}</Text>
                 <Pressable accessibilityRole="button" onPress={() => void refresh(true)} style={styles.retry}>
-                  <Text style={styles.title}>Retry</Text>
+                  <Text style={styles.title}>{accountCopy("copy_942087cc2d41", "Retry")}</Text>
                 </Pressable>
               </View>
             ) : (
               <>
                 <View style={styles.dualRow}>
-                  <Text style={styles.label}>Dual nationality</Text>
-                  <Switch accessibilityLabel="Dual nationality" disabled={saving} value={dual} onValueChange={setDualNationality}
+                  <Text style={styles.label}>{accountCopy("copy_ca990ed7bf7b", "Dual nationality")}</Text>
+                  <Switch accessibilityLabel={accountCopy("copy_ca990ed7bf7b", "Dual nationality")} disabled={saving} value={dual} onValueChange={setDualNationality}
                     trackColor={{ false: '#C9D4C2', true: '#8FAF84' }} />
                 </View>
                 {dual && draft.length > 0 ? (
@@ -184,16 +187,16 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
                 ) : null}
                 <View style={styles.search}>
                   <WalletNavIcon name="search" size={19} color={styles.muted.color} />
-                  <TextInput value={search} onChangeText={setSearch} placeholder="Search country"
+                  <TextInput value={search} onChangeText={setSearch} placeholder={accountCopy("copy_ea1a9c787afc", "Search country")}
                     placeholderTextColor={styles.muted.color} autoCapitalize="none" autoCorrect={false} style={styles.input} />
                   {search ? (
-                    <Pressable accessibilityRole="button" accessibilityLabel="Clear country search" onPress={() => setSearch('')} hitSlop={8}>
+                    <Pressable accessibilityRole="button" accessibilityLabel={accountCopy("copy_6b6ca2ae3e55", "Clear country search")} onPress={() => setSearch('')} hitSlop={8}>
                       <WalletNavIcon name="x" size={18} color={styles.muted.color} />
                     </Pressable>
                   ) : null}
                 </View>
                 <FlatList data={visibleCountries} keyExtractor={country => country.code} keyboardShouldPersistTaps="handled"
-                  ListEmptyComponent={<Text style={styles.muted}>No countries match your search.</Text>}
+                  ListEmptyComponent={<Text style={styles.muted}>{accountCopy("copy_66256f485199", "No countries match your search.")}</Text>}
                   renderItem={({ item }) => {
                     const selected = draft.includes(item.code);
                     const disabled = saving || (dual && draft.length === 2 && !selected);
@@ -211,11 +214,11 @@ export function WalletNationality({ countries, legacyCode, loadingAccount }: {
                 {error && <Text accessibilityRole="alert" style={styles.muted}>{error}</Text>}
                 <View style={styles.cooldown}>
                   <WalletNavIcon name="clock" size={16} color={styles.muted.color} />
-                  <Text style={styles.cooldownCopy}>{t('After you save, you’ll need to wait 120 days before you can change your nationality again.')}</Text>
+                  <Text style={styles.cooldownCopy}>{accountCopy("copy_e31c78b50410", t('After you save, you’ll need to wait 120 days before you can change your nationality again.'))}</Text>
                 </View>
                 <Pressable accessibilityRole="button" disabled={!canSave} onPress={() => void save()}
                   style={[styles.save, !canSave && styles.disabled]}>
-                  <Text style={styles.saveLabel}>{saving ? 'Saving…' : 'Save'}</Text>
+                  <Text style={styles.saveLabel}>{saving ? accountCopy("copy_23e39291d613", "Saving…") : accountCopy("copy_1509f561f241", "Save")}</Text>
                 </Pressable>
               </>
             )}
