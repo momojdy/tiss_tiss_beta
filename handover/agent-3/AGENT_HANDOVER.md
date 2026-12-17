@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## Flyz airport-picker reservation
+
+Agent 3 reserves presentation in `src/screens/Flyz/FlyzHomeScreen.tsx` for the current trip tabs, airport picker and Home dock. The isolated Buyer route reproduced duplicate visual-only controls, a missing input name and a blank list after a synthetic airport-directory interruption. Agent 2 retains application integration. Booking, provider availability, payment, shared navigation and the staged flight placeholders stay under their existing owners.
+
 ## Native bundle and Maestro checkpoint
 
 The complete isolated Consumer candidate stack and clean Tiss Admin exported Android and iOS Hermes bundles. All four artifact headers, bundle digests and referenced assets were verified. The Membership pager and Wallet Spotlight Maestro flows passed syntax validation. Installed builds are still needed to run them. Agent 2 owns source integration. Agent 4 retains the device run, with the exact development build and fixture prerequisites in the native instructions. [Platform results and prerequisites](verification/next-visual/README.md#native-bundle-and-maestro-checkpoint)
