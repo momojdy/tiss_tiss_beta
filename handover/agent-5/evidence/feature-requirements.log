@@ -1,0 +1,21 @@
+Consumer 7d97910c5033d868054bf18bc2507a50954889a9
+Tiss Admin integration reference e545e51207ea32509a807032f5d0fa9b50faa001
+Node v24.22.3
+
+Business Space Requirements and Promotions fixture run, exit 0
+ok 1 - feature requirements remount for a new account, workspace, or feature
+ok 2 - malformed legacy responses are rejected and empty must be an actual array
+ok 3 - refreshing, outdated and failed reads hide both approval summaries and actions
+ok 4 - a current response preserves an approved summary and the existing declaration operation
+ok 5 - a file picker result after leaving the workspace does not start submission
+ok 6 - loading, failed and unconfirmed reads preserve the draft entry without stale row actions or a successful empty state
+ok 7 - refreshing existing rows hides vendor mutation until the current read succeeds
+ok 8 - the dedicated Goodies mount stays distinct
+ok 9 - changing workspaces remounts the legacy promotion query
+# tests 9
+# pass 9
+# fail 0
+
+Consumer tsc --noEmit, exit 0
+Consumer configured lint, exit 0
+git diff --check, exit 0

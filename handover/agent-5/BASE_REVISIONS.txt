@@ -16,3 +16,7 @@ Tiss Admin d33a2e172845e9fb50e1ace952a4ef160030790f
 CMS publication and Creator editor follow-up
 Consumer ef716145f93e02cc498c0415676c6b8af57e24a2
 Tiss Admin e545e51207ea32509a807032f5d0fa9b50faa001
+
+Business Space feature requirements state candidate
+Consumer 7d97910c5033d868054bf18bc2507a50954889a9
+Tiss Admin integration reference e545e51207ea32509a807032f5d0fa9b50faa001

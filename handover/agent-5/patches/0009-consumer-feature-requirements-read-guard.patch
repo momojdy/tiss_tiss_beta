@@ -1,0 +1,72 @@
+diff --git a/src/screens/businessSpace/BusinessSpaceShared.tsx b/src/screens/businessSpace/BusinessSpaceShared.tsx
+index 1e2259e..e433ffa 100644
+--- a/src/screens/businessSpace/BusinessSpaceShared.tsx
++++ b/src/screens/businessSpace/BusinessSpaceShared.tsx
+@@ -1194,13 +1194,53 @@ export function ListingRow({ l, focus }: any) {
+ }
+ 
+ /* ---------- requirements ---------- */
++type FeatureRequirement = {
++  id: string | number;
++  label: string;
++  key?: string;
++  status: string;
++  kind: string;
++  required: boolean;
++  pay_gate?: boolean | null;
++  note?: string | null;
++  reason?: string | null;
++};
++
++function isFeatureRequirement(value: unknown): value is FeatureRequirement {
++  if (!value || typeof value !== 'object') return false;
++  const row = value as Partial<FeatureRequirement>;
++  return ((typeof row.id === 'string' && !!row.id.trim()) || (typeof row.id === 'number' && Number.isFinite(row.id)))
++    && typeof row.label === 'string' && !!row.label.trim()
++    && typeof row.status === 'string' && typeof row.required === 'boolean' && typeof row.kind === 'string'
++    && (row.pay_gate == null || typeof row.pay_gate === 'boolean')
++    && (row.note == null || typeof row.note === 'string')
++    && (row.reason == null || typeof row.reason === 'string')
++    && (row.kind === 'declaration' || (typeof row.key === 'string' && !!row.key.trim()));
++}
++
+ export function RequirementsCard({ feature }: { feature: string }) {
+-  const app = useApp(), s = useS(), t = useTheme(), a = useAct();
+-  const r = useQ(() => rpc<any[]>('feature_requirements_status', { p_business: app.biz.id, p_feature: feature }), [app.biz.id, feature, app.tick]);
+-  const rows = r.d ?? [], gap = rows.filter(x => x.required && !x.pay_gate && x.status !== 'approved').length;
+-  const upload = async (x: any) => {
++  const { userId, biz } = useApp();
++  return <FeatureRequirements key={JSON.stringify([userId, biz.id, feature])} feature={feature} />;
++}
++
++function FeatureRequirements({ feature }: { feature: string }) {
++  const app = useApp(), s = useS(), a = useAct();
++  const active = useRef(false);
++  useEffect(() => {
++    active.current = true;
++    return () => { active.current = false; };
++  }, []);
++  const r = useQ(async () => {
++    const rows = await rpc<unknown>('feature_requirements_status', { p_business: app.biz.id, p_feature: feature });
++    if (!Array.isArray(rows) || !rows.every(isFeatureRequirement)) throw new Error('Requirements could not be loaded.');
++    return { rows, tick: app.tick };
++  }, [app.biz.id, feature, app.tick]);
++  const rows = r.d?.tick === app.tick ? r.d.rows : null;
++  const gap = rows?.filter(x => x.required && !x.pay_gate && x.status !== 'approved').length ?? 0;
++  const upload = async (x: FeatureRequirement) => {
++    if (!x.key) return;
+     const res = await DocumentPicker.getDocumentAsync({ type: ['image/*', 'application/pdf'], copyToCacheDirectory: true });
+-    if (res.canceled) return;
++    if (!active.current || res.canceled) return;
+     const f: any = res.assets[0];
+     if (f.size && f.size > 15 * 1024 * 1024) { app.toast('File must be under 15 MB'); return; }
+     await a.run(async () => {
+@@ -1215,7 +1255,7 @@ export function RequirementsCard({ feature }: { feature: string }) {
+   return (
+     <View style={s.cardFlat}>
+       <Text style={[s.title, { paddingTop: 14 }]}>Requirements</Text>
+-      {r.e ? <View style={{ paddingVertical: 12 }}><ErrBox e={r.e} retry={r.reload} /></View> : r.l && !r.d ? <View style={{ paddingVertical: 12 }}><Skel h={80} /></View> : rows.length ? (
++      {r.e ? <View style={{ paddingVertical: 12 }}><ErrBox e={r.e} retry={r.reload} /></View> : r.l || !rows ? <View style={{ paddingVertical: 12 }}><Skel h={80} /></View> : rows.length ? (
+         <>
+           <Text style={[s.mut, { marginBottom: 2 }]}>{gap ? `${gap} required ${gap > 1 ? 'items' : 'item'} left before you can publish. Drafts are always allowed.` : 'All required items are approved.'}</Text>
+           <Divided>{rows.map(x => (
