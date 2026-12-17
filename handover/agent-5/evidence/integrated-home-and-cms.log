@@ -1,0 +1,35 @@
+Clean Home pair: Consumer d7ef7fdcadcb7485297850da6af99c004b9d4336, Admin 554337b7d9f28026b7139ecb02f3589ddf8b8a76
+Current guard and CMS pair: Consumer f6f76d7cfd79d25f62d4470737480665f8208d4c, Admin 554337b7d9f28026b7139ecb02f3589ddf8b8a76
+Node v24.22.3
+
+Clean integrated Home pair, exit 0
+# tests 199
+# pass 199
+# fail 0
+
+Isolated operational guard and CMS candidates on the refreshed pair, exit 0
+✔ generic Finance sections show the unavailable state without reading prototype stores (65.834995ms)
+✔ legacy drawer links give closable notices without prototype reads or action handlers (33.229937ms)
+✔ dedicated Goodies settlement continues through its existing renderer (32.136657ms)
+✔ the Wallet policy tab keeps its existing protected editor (24.335341ms)
+✔ signed-in staff see explicit unavailable state without reading or opening prototype requests (0.735925ms)
+✔ signed-out prototype keeps the existing request drawer entry and ID (0.600335ms)
+✔ loading, failed and unconfirmed reads preserve the draft entry without stale row actions or a successful empty state (1.471008ms)
+✔ refreshing existing rows hides vendor mutation until the current read succeeds (0.911123ms)
+✔ the dedicated Goodies mount stays distinct (0.331789ms)
+✔ changing workspaces remounts the legacy promotion query (0.640254ms)
+✔ the Consumer reader and Admin dictionary share the same Utility presentation registry (2.528446ms)
+✔ Utility navigation and categories accept managed copy while the preview disclosure stays visible (94.743434ms)
+✔ managed review copy leaves sample amounts, masking and the no-charge state intact (89.113999ms)
+✔ the Account Studio editor uses the same five locale keys as Consumer and can read legacy Chinese (37.355397ms)
+✔ Cash In and Spotlight publish only registered navigation and instructional copy (0.194988ms)
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+
+Consumer tsc --noEmit, exit 0
+Admin npm run typecheck, exit 0
+
+Hosted run 49995927755
+Home parity, TypeScript and Goodies checks passed.
+The later Konsoliss preview source synchronization step failed.

@@ -1,0 +1,1429 @@
+{
+  "screens": 697,
+  "interactions": 6438,
+  "scope": "Existing source IDs only. Admin Wallet reviews/policy and Creator moderation lack dedicated census IDs. Control lists are file scopes and can contain neighboring operations. A file with no matched controls remains an inventory gap.",
+  "delta": [
+    {
+      "operation": "CASH-IN",
+      "screens": [
+        {
+          "id": "WTX-WALLET-FUNDING-C-43f862eb5b45",
+          "role": "consumer",
+          "route": "cash-in/filters"
+        },
+        {
+          "id": "WTX-WALLET-FUNDING-C-3cc62e07a199",
+          "role": "consumer",
+          "route": "cash-in"
+        },
+        {
+          "id": "WTX-ADMIN-HOST-A-c18cae48f4fb",
+          "role": "admin",
+          "route": "finance"
+        },
+        {
+          "id": "WTX-CONTENT-SECTIONS-A-f584277ddb7b",
+          "role": "admin",
+          "route": "Dictionary"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/screens/Wallet/WalletTopupDirectory.tsx",
+          "interactionIds": [
+            "WTX-WALLET-C-22a61746ee15",
+            "WTX-WALLET-C-50e5a26cfd12",
+            "WTX-WALLET-C-50e5a26cfd12-2",
+            "WTX-WALLET-C-e7c0aca8e483",
+            "WTX-WALLET-C-ebff2fd212b5",
+            "WTX-WALLET-C-3dc75df7248b",
+            "WTX-WALLET-C-33675efb2f99",
+            "WTX-WALLET-C-7bc3a04566b6",
+            "WTX-WALLET-C-c344c3347085",
+            "WTX-WALLET-C-50e5a26cfd12-3",
+            "WTX-WALLET-C-50e5a26cfd12-4",
+            "WTX-WALLET-C-50e5a26cfd12-5",
+            "WTX-WALLET-C-50e5a26cfd12-6",
+            "WTX-WALLET-C-50e5a26cfd12-7",
+            "WTX-WALLET-C-50e5a26cfd12-8",
+            "WTX-WALLET-C-22a61746ee15-2",
+            "WTX-WALLET-C-791e920d2f28",
+            "WTX-WALLET-C-331cb246cc09",
+            "WTX-WALLET-C-50e5a26cfd12-9",
+            "WTX-WALLET-C-bd384d911ae0",
+            "WTX-WALLET-C-50e5a26cfd12-10"
+          ]
+        },
+        {
+          "file": "src/features/admin/screens/finance/WalletPolicyEditor.tsx",
+          "interactionIds": [
+            "WTX-FINANCE-A-c02be437cba0",
+            "WTX-FINANCE-A-c02be437cba0-2"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "REMITTANCE",
+      "screens": [
+        {
+          "id": "WTX-WALLET-FUNDING-C-3536c17d03a6",
+          "role": "consumer",
+          "route": "cash-in/remittance"
+        },
+        {
+          "id": "WTX-ADMIN-HOST-A-c18cae48f4fb",
+          "role": "admin",
+          "route": "finance"
+        },
+        {
+          "id": "WTX-CONTENT-SECTIONS-A-f584277ddb7b",
+          "role": "admin",
+          "route": "Dictionary"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/screens/Wallet/WalletRemittanceScreen.tsx",
+          "interactionIds": [
+            "WTX-WALLET-C-c0787f2cffeb",
+            "WTX-WALLET-C-3aa5cca38d6b",
+            "WTX-WALLET-C-c51ede7c5d43",
+            "WTX-WALLET-C-0af28051d549",
+            "WTX-WALLET-C-f3abb1965c92",
+            "WTX-WALLET-C-1aa4afe2f600",
+            "WTX-WALLET-C-f98f9f77bde3",
+            "WTX-WALLET-C-891f9f78fc49",
+            "WTX-WALLET-C-891f9f78fc49-2"
+          ]
+        },
+        {
+          "file": "src/features/admin/screens/finance/WalletPolicyEditor.tsx",
+          "interactionIds": [
+            "WTX-FINANCE-A-c02be437cba0",
+            "WTX-FINANCE-A-c02be437cba0-2"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "SPOTLIGHT",
+      "screens": [
+        {
+          "id": "WTX-WALLET-FUNDING-C-10d3b4c6dbc9",
+          "role": "consumer",
+          "route": "cash-in/spotlight"
+        },
+        {
+          "id": "WTX-CONTENT-SECTIONS-A-f584277ddb7b",
+          "role": "admin",
+          "route": "Dictionary"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/screens/Wallet/WalletTopupDirectory.tsx",
+          "interactionIds": [
+            "WTX-WALLET-C-22a61746ee15",
+            "WTX-WALLET-C-50e5a26cfd12",
+            "WTX-WALLET-C-50e5a26cfd12-2",
+            "WTX-WALLET-C-e7c0aca8e483",
+            "WTX-WALLET-C-ebff2fd212b5",
+            "WTX-WALLET-C-3dc75df7248b",
+            "WTX-WALLET-C-33675efb2f99",
+            "WTX-WALLET-C-7bc3a04566b6",
+            "WTX-WALLET-C-c344c3347085",
+            "WTX-WALLET-C-50e5a26cfd12-3",
+            "WTX-WALLET-C-50e5a26cfd12-4",
+            "WTX-WALLET-C-50e5a26cfd12-5",
+            "WTX-WALLET-C-50e5a26cfd12-6",
+            "WTX-WALLET-C-50e5a26cfd12-7",
+            "WTX-WALLET-C-50e5a26cfd12-8",
+            "WTX-WALLET-C-22a61746ee15-2",
+            "WTX-WALLET-C-791e920d2f28",
+            "WTX-WALLET-C-331cb246cc09",
+            "WTX-WALLET-C-50e5a26cfd12-9",
+            "WTX-WALLET-C-bd384d911ae0",
+            "WTX-WALLET-C-50e5a26cfd12-10"
+          ]
+        },
+        {
+          "file": "src/components/guide/SpotlightGuide.tsx",
+          "interactionIds": [
+            "WTX-GUIDE-C-e467a92a1216",
+            "WTX-GUIDE-C-670d133397ed",
+            "WTX-GUIDE-C-a7176a79b31e",
+            "WTX-GUIDE-C-a123fbbeabd7"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "UTILITY",
+      "screens": [
+        {
+          "id": "WTX-WALLET-UTILITY-C-d74f94dc81c1",
+          "role": "consumer",
+          "route": "scheduled"
+        },
+        {
+          "id": "WTX-WALLET-UTILITY-C-c1cb0e63f3d8",
+          "role": "consumer",
+          "route": "favorites"
+        },
+        {
+          "id": "WTX-WALLET-UTILITY-C-6e01d30e6646",
+          "role": "consumer",
+          "route": "home"
+        },
+        {
+          "id": "WTX-WALLET-UTILITY-C-cbfb66a8c91a",
+          "role": "consumer",
+          "route": "categories"
+        },
+        {
+          "id": "WTX-WALLET-UTILITY-C-adb2d00e092b",
+          "role": "consumer",
+          "route": "list"
+        },
+        {
+          "id": "WTX-WALLET-UTILITY-C-370ea216d455",
+          "role": "consumer",
+          "route": "favorites"
+        },
+        {
+          "id": "WTX-WALLET-UTILITY-C-183c54178715",
+          "role": "consumer",
+          "route": "scheduled"
+        },
+        {
+          "id": "WTX-WALLET-UTILITY-C-7eeccef3bd19",
+          "role": "consumer",
+          "route": "offer"
+        },
+        {
+          "id": "WTX-WALLET-UTILITY-C-5c08ee7c26b6",
+          "role": "consumer",
+          "route": "form"
+        },
+        {
+          "id": "WTX-WALLET-UTILITY-C-906a3a388545",
+          "role": "consumer",
+          "route": "review"
+        },
+        {
+          "id": "WTX-WALLET-UTILITY-C-1e89545cd7ad",
+          "role": "consumer",
+          "route": "form"
+        },
+        {
+          "id": "WTX-WALLET-UTILITY-C-dc51e6649594",
+          "role": "consumer",
+          "route": "review"
+        },
+        {
+          "id": "WTX-WALLET-UTILITY-C-fe5c165ad8ac",
+          "role": "consumer",
+          "route": "scheduled"
+        },
+        {
+          "id": "WTX-CONTENT-SECTIONS-A-f584277ddb7b",
+          "role": "admin",
+          "route": "Dictionary"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/screens/Wallet/WalletUtilityScreen.tsx",
+          "interactionIds": [
+            "WTX-WALLET-C-90540f9a7138",
+            "WTX-WALLET-C-b5f02916b85a",
+            "WTX-WALLET-C-0260c37de8f6",
+            "WTX-WALLET-C-0260c37de8f6-2",
+            "WTX-WALLET-C-2f0368ccf874",
+            "WTX-WALLET-C-545654c58595",
+            "WTX-WALLET-C-545654c58595-2",
+            "WTX-WALLET-C-c76e3d177d93",
+            "WTX-WALLET-C-34191ff02e16",
+            "WTX-WALLET-C-545654c58595-3",
+            "WTX-WALLET-C-0260c37de8f6-3",
+            "WTX-WALLET-C-f4ebe6113e16",
+            "WTX-WALLET-C-02fba45ea00d",
+            "WTX-WALLET-C-5dc611c90285",
+            "WTX-WALLET-C-0289c9b79237",
+            "WTX-WALLET-C-545654c58595-4",
+            "WTX-WALLET-C-0260c37de8f6-4",
+            "WTX-WALLET-C-545654c58595-5",
+            "WTX-WALLET-C-545654c58595-6",
+            "WTX-WALLET-C-545654c58595-7",
+            "WTX-WALLET-C-0260c37de8f6-5",
+            "WTX-WALLET-C-be00b3bfa2e6",
+            "WTX-WALLET-C-545654c58595-8",
+            "WTX-WALLET-C-0260c37de8f6-6",
+            "WTX-WALLET-C-545654c58595-9",
+            "WTX-WALLET-C-0260c37de8f6-7",
+            "WTX-WALLET-C-06ee20d04134",
+            "WTX-WALLET-C-0ef40c3d614c",
+            "WTX-WALLET-C-0260c37de8f6-8",
+            "WTX-WALLET-C-cc03617b2a6b",
+            "WTX-WALLET-C-0cb0229e9014",
+            "WTX-WALLET-C-544fa60597e6",
+            "WTX-WALLET-C-0260c37de8f6-9"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "ACCOUNT",
+      "screens": [
+        {
+          "id": "WTX-WALLET-C-606accbf5482",
+          "role": "consumer",
+          "route": "walletPersonalInfo"
+        },
+        {
+          "id": "WTX-WALLET-C-d176c272137f",
+          "role": "consumer",
+          "route": "walletSettings"
+        },
+        {
+          "id": "WTX-WALLET-C-01f016470499",
+          "role": "consumer",
+          "route": "Modal"
+        },
+        {
+          "id": "WTX-ADMIN-HOST-A-a1980e987516",
+          "role": "admin",
+          "route": "people"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/screens/Wallet/WalletLifecycleScreen.tsx",
+          "interactionIds": [
+            "WTX-WALLET-C-7d87655f4c87",
+            "WTX-WALLET-C-35aa5782c1d7",
+            "WTX-WALLET-C-35aa5782c1d7-2",
+            "WTX-WALLET-C-d56dcfb6b452",
+            "WTX-WALLET-C-3042ae71ed95",
+            "WTX-WALLET-C-e27d6e4c5410",
+            "WTX-WALLET-C-4a701de11584",
+            "WTX-WALLET-C-35aa5782c1d7-3",
+            "WTX-WALLET-C-35aa5782c1d7-4",
+            "WTX-WALLET-C-2dc43d0e8a6d"
+          ]
+        },
+        {
+          "file": "src/screens/Wallet/WalletSettingsScreen.tsx",
+          "interactionIds": [
+            "WTX-WALLET-C-6b964f856c83",
+            "WTX-WALLET-C-cb1fff1fda8e",
+            "WTX-WALLET-C-7f8ebb8a3d7b",
+            "WTX-WALLET-C-0540239d5fee",
+            "WTX-WALLET-C-25c789bc9da2",
+            "WTX-WALLET-C-36e0b60a3215",
+            "WTX-WALLET-C-ca48e32e3268",
+            "WTX-WALLET-C-d7385ed9cdba",
+            "WTX-WALLET-C-31d91d697dd9",
+            "WTX-WALLET-C-ffc4aa49ca9f",
+            "WTX-WALLET-C-46fd1fe0e97a",
+            "WTX-WALLET-C-3486dc9c2b2f",
+            "WTX-WALLET-C-d521dc4e3c26",
+            "WTX-WALLET-C-732288c9a1d4",
+            "WTX-WALLET-C-030555421a28",
+            "WTX-WALLET-C-5bbedd0d75d4",
+            "WTX-WALLET-C-4855b392c4ab",
+            "WTX-WALLET-C-dea1452e2f2d",
+            "WTX-WALLET-C-54a94cb5f6cc",
+            "WTX-WALLET-C-36e0b60a3215-2"
+          ]
+        },
+        {
+          "file": "src/screens/Wallet/WalletIdentityScreen.tsx",
+          "interactionIds": [
+            "WTX-WALLET-C-db68b2eb0ec6",
+            "WTX-WALLET-C-28e6f7371497",
+            "WTX-WALLET-C-28e6f7371497-2",
+            "WTX-WALLET-C-28e6f7371497-3",
+            "WTX-WALLET-C-28e6f7371497-4"
+          ]
+        },
+        {
+          "file": "src/screens/Wallet/WalletPersonalInfoScreen.tsx",
+          "interactionIds": [
+            "WTX-WALLET-C-3733ac21874f",
+            "WTX-WALLET-C-ad8b89ee0e37",
+            "WTX-WALLET-C-ed7e8f3e0f55",
+            "WTX-WALLET-C-91d169cf42b6",
+            "WTX-WALLET-C-8cda39a2c590",
+            "WTX-WALLET-C-b0f046506787",
+            "WTX-WALLET-C-7bee316e48c8",
+            "WTX-WALLET-C-7bee316e48c8-2",
+            "WTX-WALLET-C-7bee316e48c8-3",
+            "WTX-WALLET-C-7bee316e48c8-4",
+            "WTX-WALLET-C-7e07a84aaad2"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "WALLET-POLICY",
+      "screens": [
+        {
+          "id": "WTX-WALLET-C-a1455de04af4",
+          "role": "consumer",
+          "route": "walletFunding"
+        },
+        {
+          "id": "WTX-ADMIN-HOST-A-c18cae48f4fb",
+          "role": "admin",
+          "route": "finance"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/screens/Wallet/WalletFundingScreen.tsx",
+          "interactionIds": [
+            "WTX-WALLET-C-1c73a6c6aefa",
+            "WTX-WALLET-C-a883c8fbbeef",
+            "WTX-WALLET-C-cb5a526daa20",
+            "WTX-WALLET-C-79700a2ec061",
+            "WTX-WALLET-C-8ac14294c1ff",
+            "WTX-WALLET-C-5ace0a8861cf",
+            "WTX-WALLET-C-ca4dd85bee85",
+            "WTX-WALLET-C-ca4dd85bee85-2",
+            "WTX-WALLET-C-ca4dd85bee85-3",
+            "WTX-WALLET-C-ca4dd85bee85-4"
+          ]
+        },
+        {
+          "file": "src/features/admin/screens/finance/WalletPolicyEditor.tsx",
+          "interactionIds": [
+            "WTX-FINANCE-A-c02be437cba0",
+            "WTX-FINANCE-A-c02be437cba0-2"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "WALLET-RESTRICTIONS",
+      "screens": [
+        {
+          "id": "WTX-WALLET-C-a1455de04af4",
+          "role": "consumer",
+          "route": "walletFunding"
+        },
+        {
+          "id": "WTX-WALLET-C-81c0f388d43a",
+          "role": "consumer",
+          "route": "wallet"
+        },
+        {
+          "id": "WTX-ADMIN-PEOPLE-A-db1c30740c77",
+          "role": "admin",
+          "route": "Restrictions"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/screens/Wallet/WalletHomeScreen.tsx",
+          "interactionIds": [
+            "WTX-WALLET-C-4763a2a9dc27",
+            "WTX-WALLET-C-79de6e0660cf",
+            "WTX-WALLET-C-69127e32d2bd",
+            "WTX-WALLET-C-32e6097aaf50",
+            "WTX-WALLET-C-11d360a66038",
+            "WTX-WALLET-C-da31256f92c9",
+            "WTX-WALLET-C-5a480cabc01e",
+            "WTX-WALLET-C-74027eec49a1",
+            "WTX-WALLET-C-c4e9b5987a15",
+            "WTX-WALLET-C-beb97a471d3b"
+          ]
+        },
+        {
+          "file": "src/features/admin/overlays/PeopleDrawers.tsx",
+          "interactionIds": [
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-2",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-3",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-4",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-5",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-6",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-7",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-8",
+            "WTX-ADMIN-SHELL-A-b3a58f6d1935",
+            "WTX-ADMIN-SHELL-A-b3a58f6d1935-2",
+            "WTX-ADMIN-SHELL-A-b3a58f6d1935-3",
+            "WTX-ADMIN-SHELL-A-b3a58f6d1935-4",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-9",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-10",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-11",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-12",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-13",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-14",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-15",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-16",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-17",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-18",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-19",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-20",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-21",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-22",
+            "WTX-ADMIN-SHELL-A-3ab5bc3d89a8-23",
+            "WTX-ADMIN-SHELL-A-6cb97ee35e90"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "WALLET-REVIEWS",
+      "screens": [
+        {
+          "id": "WTX-WALLET-C-d176c272137f",
+          "role": "consumer",
+          "route": "walletSettings"
+        },
+        {
+          "id": "WTX-WALLET-C-a1455de04af4",
+          "role": "consumer",
+          "route": "walletFunding"
+        },
+        {
+          "id": "WTX-ADMIN-HOST-A-a1980e987516",
+          "role": "admin",
+          "route": "people"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/screens/Wallet/WalletWithdrawalLimit.tsx",
+          "interactionIds": [
+            "WTX-WALLET-C-011637f110fe"
+          ]
+        },
+        {
+          "file": "src/screens/Wallet/WalletIdentityScreen.tsx",
+          "interactionIds": [
+            "WTX-WALLET-C-db68b2eb0ec6",
+            "WTX-WALLET-C-28e6f7371497",
+            "WTX-WALLET-C-28e6f7371497-2",
+            "WTX-WALLET-C-28e6f7371497-3",
+            "WTX-WALLET-C-28e6f7371497-4"
+          ]
+        },
+        {
+          "file": "src/features/admin/screens/people/WalletReviews.tsx",
+          "interactionIds": [
+            "WTX-PEOPLE-A-7c94d8932cc2",
+            "WTX-PEOPLE-A-26d26f343adf",
+            "WTX-PEOPLE-A-704e020bc6f9",
+            "WTX-PEOPLE-A-7b4132df1b74",
+            "WTX-PEOPLE-A-7b4132df1b74-2",
+            "WTX-PEOPLE-A-7b4132df1b74-3",
+            "WTX-PEOPLE-A-7b4132df1b74-4",
+            "WTX-PEOPLE-A-7b4132df1b74-5"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "WALLET-ACTIVITY",
+      "screens": [
+        {
+          "id": "WTX-WALLET-C-d28d87142e3c",
+          "role": "consumer",
+          "route": "walletRecentActivity"
+        },
+        {
+          "id": "WTX-WALLET-C-bde85567e1c5",
+          "role": "consumer",
+          "route": "walletHistory"
+        },
+        {
+          "id": "WTX-WALLET-C-8e842ed60a93",
+          "role": "consumer",
+          "route": "walletActivityDetail"
+        },
+        {
+          "id": "WTX-WALLET-C-e3a2c8e3361e",
+          "role": "consumer",
+          "route": "walletInsights"
+        },
+        {
+          "id": "WTX-ADMIN-HOST-A-c18cae48f4fb",
+          "role": "admin",
+          "route": "finance"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/screens/Wallet/WalletActivityScreen.tsx",
+          "interactionIds": [
+            "WTX-WALLET-C-1c147a299a76",
+            "WTX-WALLET-C-14809535d84e",
+            "WTX-WALLET-C-9ead9078cbe1",
+            "WTX-WALLET-C-8250037b391f",
+            "WTX-WALLET-C-56981c27a13c",
+            "WTX-WALLET-C-1c147a299a76-2",
+            "WTX-WALLET-C-0874a229ecf7",
+            "WTX-WALLET-C-89d8b9c300e6",
+            "WTX-WALLET-C-f06f9e2db8d3",
+            "WTX-WALLET-C-9ead9078cbe1-2"
+          ]
+        },
+        {
+          "file": "src/screens/Wallet/WalletInsightsScreen.tsx",
+          "interactionIds": [
+            "WTX-WALLET-C-9a54739f9532",
+            "WTX-WALLET-C-69598db4b0c7",
+            "WTX-WALLET-C-5b02c5154eda",
+            "WTX-WALLET-C-acb74f4a3fc5",
+            "WTX-WALLET-C-31ed609a8813",
+            "WTX-WALLET-C-e362db418971",
+            "WTX-WALLET-C-e362db418971-2"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "WALLET-NOTIFICATIONS",
+      "screens": [
+        {
+          "id": "WTX-WALLET-C-d176c272137f",
+          "role": "consumer",
+          "route": "walletSettings"
+        },
+        {
+          "id": "WTX-WALLET-C-50bd462620ac",
+          "role": "consumer",
+          "route": "walletNotifications"
+        },
+        {
+          "id": "WTX-CONTENT-SECTIONS-A-f584277ddb7b",
+          "role": "admin",
+          "route": "Dictionary"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/screens/Wallet/WalletNotificationsScreen.tsx",
+          "interactionIds": [
+            "WTX-WALLET-C-5a7b0bfb35d1",
+            "WTX-WALLET-C-5a7b0bfb35d1-2",
+            "WTX-WALLET-C-5a7b0bfb35d1-3",
+            "WTX-WALLET-C-5a7b0bfb35d1-4",
+            "WTX-WALLET-C-5a7b0bfb35d1-5",
+            "WTX-WALLET-C-cc954164d71a",
+            "WTX-WALLET-C-8c2f92f30ee5",
+            "WTX-WALLET-C-5a7b0bfb35d1-6"
+          ]
+        },
+        {
+          "file": "src/screens/Wallet/WalletNotificationSettingsScreen.tsx",
+          "interactionIds": [
+            "WTX-WALLET-C-236395c601d4",
+            "WTX-WALLET-C-a691b093766e",
+            "WTX-WALLET-C-3e844ec9d1f8",
+            "WTX-WALLET-C-3e844ec9d1f8-2",
+            "WTX-WALLET-C-ea63f158632f",
+            "WTX-WALLET-C-2834efad5d4f",
+            "WTX-WALLET-C-ca401e6033c7",
+            "WTX-WALLET-C-581f642b33a0",
+            "WTX-WALLET-C-af86b5143d4b",
+            "WTX-WALLET-C-0f72d21a0a41",
+            "WTX-WALLET-C-5b2c40566004",
+            "WTX-WALLET-C-e023fe8d59c7",
+            "WTX-WALLET-C-450518a797e7",
+            "WTX-WALLET-C-3d674eab9a66",
+            "WTX-WALLET-C-4fbe7581318f"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "FINANCE",
+      "screens": [
+        {
+          "id": "WTX-ADMIN-HOST-A-c18cae48f4fb",
+          "role": "admin",
+          "route": "finance"
+        },
+        {
+          "id": "WTX-ADMIN-DRAWERS-A-08db27f289e0",
+          "role": "admin",
+          "route": "inv"
+        },
+        {
+          "id": "WTX-ADMIN-DRAWERS-A-4ac095404ea8",
+          "role": "admin",
+          "route": "stl"
+        },
+        {
+          "id": "WTX-ADMIN-DRAWERS-A-5473e245ed3d",
+          "role": "admin",
+          "route": "pay"
+        },
+        {
+          "id": "WTX-ADMIN-DRAWERS-A-52753ffee236",
+          "role": "admin",
+          "route": "rec"
+        },
+        {
+          "id": "WTX-ADMIN-DRAWERS-A-3f4d9578a55d",
+          "role": "admin",
+          "route": "rfd"
+        },
+        {
+          "id": "WTX-BUSINESS-TABS-V-77c621e67368",
+          "role": "business",
+          "route": "Payouts"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/features/admin/screens/finance/FinanceScreen.tsx",
+          "interactionIds": [
+            "WTX-FINANCE-A-46ea67c14617",
+            "WTX-FINANCE-A-f776a5a6eb29",
+            "WTX-FINANCE-A-46ea67c14617-2",
+            "WTX-FINANCE-A-a59f16b48ea9",
+            "WTX-FINANCE-A-8d2a55a939aa",
+            "WTX-FINANCE-A-d65a80950e0c",
+            "WTX-FINANCE-A-d65a80950e0c-2",
+            "WTX-FINANCE-A-d65a80950e0c-3",
+            "WTX-FINANCE-A-60ec5e549cf3"
+          ]
+        },
+        {
+          "file": "src/features/admin/overlays/TransactionDrawers.tsx",
+          "interactionIds": [
+            "WTX-ADMIN-SHELL-A-92dc9bfbac75",
+            "WTX-ADMIN-SHELL-A-92dc9bfbac75-2",
+            "WTX-ADMIN-SHELL-A-92ef021790ad",
+            "WTX-ADMIN-SHELL-A-92dc9bfbac75-3",
+            "WTX-ADMIN-SHELL-A-9dea8832d4fa",
+            "WTX-ADMIN-SHELL-A-92dc9bfbac75-4",
+            "WTX-ADMIN-SHELL-A-92dc9bfbac75-5"
+          ]
+        },
+        {
+          "file": "src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx",
+          "interactionIds": [
+            "WTX-BUSINESS-SPACE-V-c8fc486f25f0",
+            "WTX-BUSINESS-SPACE-V-68f07e24b8e9",
+            "WTX-BUSINESS-SPACE-V-6d4e889e3f8f",
+            "WTX-BUSINESS-SPACE-V-63a97b131fc9",
+            "WTX-BUSINESS-SPACE-V-44bb361ce741",
+            "WTX-BUSINESS-SPACE-V-cbffcdcb7c17",
+            "WTX-BUSINESS-SPACE-V-76c8c6a59119",
+            "WTX-BUSINESS-SPACE-V-74743a2384b8",
+            "WTX-BUSINESS-SPACE-V-89980c98bbae",
+            "WTX-BUSINESS-SPACE-V-9b869072f8f6",
+            "WTX-BUSINESS-SPACE-V-9b869072f8f6-2",
+            "WTX-BUSINESS-SPACE-V-1bf24b990e89",
+            "WTX-BUSINESS-SPACE-V-9eedb2e67372",
+            "WTX-BUSINESS-SPACE-V-8f980dc1a9b8",
+            "WTX-BUSINESS-SPACE-V-64b82fb6d864",
+            "WTX-BUSINESS-SPACE-V-396d69635e85",
+            "WTX-BUSINESS-SPACE-V-9b869072f8f6-3",
+            "WTX-BUSINESS-SPACE-V-d41562922bec",
+            "WTX-BUSINESS-SPACE-V-6ef189ae72a7",
+            "WTX-BUSINESS-SPACE-V-342445e1bbe7",
+            "WTX-BUSINESS-SPACE-V-bc50103c67d9",
+            "WTX-BUSINESS-SPACE-V-1e406b41d2ad",
+            "WTX-BUSINESS-SPACE-V-9b869072f8f6-4",
+            "WTX-BUSINESS-SPACE-V-7fd3ae4d7355",
+            "WTX-BUSINESS-SPACE-V-505a41b6dc0a",
+            "WTX-BUSINESS-SPACE-V-bb4b0f38d0de",
+            "WTX-BUSINESS-SPACE-V-f21f8a31896a",
+            "WTX-BUSINESS-SPACE-V-9b869072f8f6-5",
+            "WTX-BUSINESS-SPACE-V-7b5ed20d6171"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "SOCIAL-PROFILE",
+      "screens": [
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-30dda8d14844",
+          "role": "consumer",
+          "route": "private"
+        },
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-351a6ef40fd6",
+          "role": "consumer",
+          "route": "social"
+        },
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-92356b127b54",
+          "role": "consumer",
+          "route": "privacy"
+        },
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-bea6b6db93ad",
+          "role": "consumer",
+          "route": "edit"
+        },
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-59477fdadc90",
+          "role": "consumer",
+          "route": "editField"
+        },
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-3357a833eb04",
+          "role": "consumer",
+          "route": "connections"
+        },
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-50e8372eced4",
+          "role": "consumer",
+          "route": "connectionNotices"
+        },
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-b8da6da87f54",
+          "role": "consumer",
+          "route": "connectionPerson"
+        },
+        {
+          "id": "WTX-ADMIN-PEOPLE-A-db1c30740c77",
+          "role": "admin",
+          "route": "Restrictions"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx",
+          "interactionIds": [
+            "WTX-GENERAL-C-1043e8b071f7",
+            "WTX-GENERAL-C-1043e8b071f7-2",
+            "WTX-GENERAL-C-87695132f584",
+            "WTX-GENERAL-C-abf8554b867e",
+            "WTX-GENERAL-C-1043e8b071f7-3",
+            "WTX-GENERAL-C-1043e8b071f7-4",
+            "WTX-GENERAL-C-1043e8b071f7-5",
+            "WTX-GENERAL-C-1043e8b071f7-6",
+            "WTX-GENERAL-C-1043e8b071f7-7",
+            "WTX-GENERAL-C-4c8d5d727676",
+            "WTX-GENERAL-C-1043e8b071f7-8",
+            "WTX-GENERAL-C-1043e8b071f7-9",
+            "WTX-GENERAL-C-ad45f0eb821e",
+            "WTX-GENERAL-C-10b11d8c074e",
+            "WTX-GENERAL-C-f47f938dd6ea",
+            "WTX-GENERAL-C-1043e8b071f7-10",
+            "WTX-GENERAL-C-86e53faa4b97",
+            "WTX-GENERAL-C-26ec14048737",
+            "WTX-GENERAL-C-12484c818674",
+            "WTX-GENERAL-C-86e53faa4b97-2",
+            "WTX-GENERAL-C-753efcb58881",
+            "WTX-GENERAL-C-1043e8b071f7-11",
+            "WTX-GENERAL-C-83a6c3e3479b",
+            "WTX-GENERAL-C-1043e8b071f7-12",
+            "WTX-GENERAL-C-2de4c635252e",
+            "WTX-GENERAL-C-1043e8b071f7-13",
+            "WTX-GENERAL-C-cb50aa5f3e7f",
+            "WTX-GENERAL-C-1043e8b071f7-14",
+            "WTX-GENERAL-C-caec1934605b",
+            "WTX-GENERAL-C-c253b0f8ff97",
+            "WTX-GENERAL-C-1043e8b071f7-15",
+            "WTX-GENERAL-C-1043e8b071f7-16",
+            "WTX-GENERAL-C-8bd7e37a1a6c",
+            "WTX-GENERAL-C-196407a2b2fd",
+            "WTX-GENERAL-C-1043e8b071f7-17",
+            "WTX-GENERAL-C-abf8554b867e-2",
+            "WTX-GENERAL-C-cb3b1a235575",
+            "WTX-GENERAL-C-1043e8b071f7-18",
+            "WTX-GENERAL-C-86e53faa4b97-3",
+            "WTX-GENERAL-C-1043e8b071f7-19",
+            "WTX-GENERAL-C-1597c89f8a5e",
+            "WTX-GENERAL-C-525fa7225291",
+            "WTX-GENERAL-C-be4896462c45",
+            "WTX-GENERAL-C-83a6c3e3479b-2",
+            "WTX-GENERAL-C-1043e8b071f7-20",
+            "WTX-GENERAL-C-ac736cde1aff",
+            "WTX-GENERAL-C-6d3b1cdb4c9c",
+            "WTX-GENERAL-C-1597c89f8a5e-2",
+            "WTX-GENERAL-C-be4896462c45-2",
+            "WTX-GENERAL-C-fdc3822a10ab",
+            "WTX-GENERAL-C-f71ad17ed471",
+            "WTX-GENERAL-C-1043e8b071f7-21",
+            "WTX-GENERAL-C-21720b59931e",
+            "WTX-GENERAL-C-1043e8b071f7-22",
+            "WTX-GENERAL-C-cccfd9d2781f",
+            "WTX-GENERAL-C-5f84afce314a",
+            "WTX-GENERAL-C-ec6c72fdd1e2",
+            "WTX-GENERAL-C-ba960c931bc9"
+          ]
+        },
+        {
+          "file": "src/screens/Main/profilePreview/MemberProfileEditor.tsx",
+          "interactionIds": [
+            "WTX-GENERAL-C-8259e9a6c4e4",
+            "WTX-GENERAL-C-ea91b2e9bac3",
+            "WTX-GENERAL-C-b79134ec4726",
+            "WTX-GENERAL-C-c2025b6fd86e",
+            "WTX-GENERAL-C-fd0409dd0150",
+            "WTX-GENERAL-C-03d8dc9d25f3",
+            "WTX-GENERAL-C-bb0c7138a502",
+            "WTX-GENERAL-C-8656463372f8",
+            "WTX-GENERAL-C-a1d832f01bab",
+            "WTX-GENERAL-C-7779d1c8da22",
+            "WTX-GENERAL-C-1feda00daa09",
+            "WTX-GENERAL-C-cc4fe7a487fe",
+            "WTX-GENERAL-C-d84a8fb44db8",
+            "WTX-GENERAL-C-e56189d0fd7b",
+            "WTX-GENERAL-C-d9c04f19723d",
+            "WTX-GENERAL-C-e8fb5d1c22b9",
+            "WTX-GENERAL-C-93673d5893fb",
+            "WTX-GENERAL-C-c2025b6fd86e-2",
+            "WTX-GENERAL-C-adc82c9967bc",
+            "WTX-GENERAL-C-d4ec9a810ce8"
+          ]
+        },
+        {
+          "file": "src/screens/Main/mainProfilePrivacyScreen.tsx",
+          "interactionIds": [
+            "WTX-GENERAL-C-2e62f6b106ee",
+            "WTX-GENERAL-C-163cdb58c6cb",
+            "WTX-GENERAL-C-bba11de07732",
+            "WTX-GENERAL-C-13f9aed60c44",
+            "WTX-GENERAL-C-13f9aed60c44-2"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "CREATOR-WORKS",
+      "screens": [
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-a163e832f018",
+          "role": "consumer",
+          "route": "media"
+        },
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-15b57834b4b3",
+          "role": "consumer",
+          "route": "compose"
+        },
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-48f7304757ad",
+          "role": "consumer",
+          "route": "detail"
+        },
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-158df9536202",
+          "role": "consumer",
+          "route": "creator"
+        },
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-7fdbdbf1e1f3",
+          "role": "consumer",
+          "route": "work-drafts"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx",
+          "interactionIds": [
+            "WTX-GENERAL-C-1043e8b071f7",
+            "WTX-GENERAL-C-1043e8b071f7-2",
+            "WTX-GENERAL-C-87695132f584",
+            "WTX-GENERAL-C-abf8554b867e",
+            "WTX-GENERAL-C-1043e8b071f7-3",
+            "WTX-GENERAL-C-1043e8b071f7-4",
+            "WTX-GENERAL-C-1043e8b071f7-5",
+            "WTX-GENERAL-C-1043e8b071f7-6",
+            "WTX-GENERAL-C-1043e8b071f7-7",
+            "WTX-GENERAL-C-4c8d5d727676",
+            "WTX-GENERAL-C-1043e8b071f7-8",
+            "WTX-GENERAL-C-1043e8b071f7-9",
+            "WTX-GENERAL-C-ad45f0eb821e",
+            "WTX-GENERAL-C-10b11d8c074e",
+            "WTX-GENERAL-C-f47f938dd6ea",
+            "WTX-GENERAL-C-1043e8b071f7-10",
+            "WTX-GENERAL-C-86e53faa4b97",
+            "WTX-GENERAL-C-26ec14048737",
+            "WTX-GENERAL-C-12484c818674",
+            "WTX-GENERAL-C-86e53faa4b97-2",
+            "WTX-GENERAL-C-753efcb58881",
+            "WTX-GENERAL-C-1043e8b071f7-11",
+            "WTX-GENERAL-C-83a6c3e3479b",
+            "WTX-GENERAL-C-1043e8b071f7-12",
+            "WTX-GENERAL-C-2de4c635252e",
+            "WTX-GENERAL-C-1043e8b071f7-13",
+            "WTX-GENERAL-C-cb50aa5f3e7f",
+            "WTX-GENERAL-C-1043e8b071f7-14",
+            "WTX-GENERAL-C-caec1934605b",
+            "WTX-GENERAL-C-c253b0f8ff97",
+            "WTX-GENERAL-C-1043e8b071f7-15",
+            "WTX-GENERAL-C-1043e8b071f7-16",
+            "WTX-GENERAL-C-8bd7e37a1a6c",
+            "WTX-GENERAL-C-196407a2b2fd",
+            "WTX-GENERAL-C-1043e8b071f7-17",
+            "WTX-GENERAL-C-abf8554b867e-2",
+            "WTX-GENERAL-C-cb3b1a235575",
+            "WTX-GENERAL-C-1043e8b071f7-18",
+            "WTX-GENERAL-C-86e53faa4b97-3",
+            "WTX-GENERAL-C-1043e8b071f7-19",
+            "WTX-GENERAL-C-1597c89f8a5e",
+            "WTX-GENERAL-C-525fa7225291",
+            "WTX-GENERAL-C-be4896462c45",
+            "WTX-GENERAL-C-83a6c3e3479b-2",
+            "WTX-GENERAL-C-1043e8b071f7-20",
+            "WTX-GENERAL-C-ac736cde1aff",
+            "WTX-GENERAL-C-6d3b1cdb4c9c",
+            "WTX-GENERAL-C-1597c89f8a5e-2",
+            "WTX-GENERAL-C-be4896462c45-2",
+            "WTX-GENERAL-C-fdc3822a10ab",
+            "WTX-GENERAL-C-f71ad17ed471",
+            "WTX-GENERAL-C-1043e8b071f7-21",
+            "WTX-GENERAL-C-21720b59931e",
+            "WTX-GENERAL-C-1043e8b071f7-22",
+            "WTX-GENERAL-C-cccfd9d2781f",
+            "WTX-GENERAL-C-5f84afce314a",
+            "WTX-GENERAL-C-ec6c72fdd1e2",
+            "WTX-GENERAL-C-ba960c931bc9"
+          ]
+        },
+        {
+          "file": "src/screens/Main/profilePreview/CreatorWorkSheets.tsx",
+          "interactionIds": [
+            "WTX-GENERAL-C-1f9dd70933b8",
+            "WTX-GENERAL-C-a71f1c7863e1",
+            "WTX-GENERAL-C-a71f1c7863e1-2",
+            "WTX-GENERAL-C-a71f1c7863e1-3",
+            "WTX-GENERAL-C-a71f1c7863e1-4",
+            "WTX-GENERAL-C-a71f1c7863e1-5",
+            "WTX-GENERAL-C-a71f1c7863e1-6"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "DISCUSSION",
+      "screens": [
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-48f7304757ad",
+          "role": "consumer",
+          "route": "detail"
+        },
+        {
+          "id": "WTX-GENERAL-C-f5ea411b2a73",
+          "role": "consumer",
+          "route": "Modal"
+        },
+        {
+          "id": "WTX-GENERAL-C-f5ea411b2a73-2",
+          "role": "consumer",
+          "route": "Modal"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/screens/Main/profilePreview/ContentDiscussion.tsx",
+          "interactionIds": [
+            "WTX-GENERAL-C-e59572b88e65",
+            "WTX-GENERAL-C-314c71ee25c5",
+            "WTX-GENERAL-C-2ffc2107e8d1",
+            "WTX-GENERAL-C-9822189ac6d5",
+            "WTX-GENERAL-C-8ff4c73dd4c7",
+            "WTX-GENERAL-C-8ff4c73dd4c7-2",
+            "WTX-GENERAL-C-ce712fe99415",
+            "WTX-GENERAL-C-451672b016f2",
+            "WTX-GENERAL-C-c1b569cbf0ca",
+            "WTX-GENERAL-C-41991d579bab",
+            "WTX-GENERAL-C-c1b569cbf0ca-2",
+            "WTX-GENERAL-C-1e0d51b675a7",
+            "WTX-GENERAL-C-41991d579bab-2"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "CREATOR-ANALYTICS",
+      "screens": [
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-33d1cd36ee93",
+          "role": "consumer",
+          "route": "creator-analytics"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/screens/Main/profilePreview/CreatorAnalytics.tsx",
+          "interactionIds": [
+            "WTX-GENERAL-C-321675961caf",
+            "WTX-GENERAL-C-d1662022251d",
+            "WTX-GENERAL-C-d63be7d3860b",
+            "WTX-GENERAL-C-ee507028ef3c",
+            "WTX-GENERAL-C-ee507028ef3c-2",
+            "WTX-GENERAL-C-ee507028ef3c-3",
+            "WTX-GENERAL-C-d2213e887b46",
+            "WTX-GENERAL-C-31d2fac0edb8",
+            "WTX-GENERAL-C-ee507028ef3c-4",
+            "WTX-GENERAL-C-ee507028ef3c-5",
+            "WTX-GENERAL-C-656aca0e120a",
+            "WTX-GENERAL-C-43ba0d7fb096",
+            "WTX-GENERAL-C-656aca0e120a-2",
+            "WTX-GENERAL-C-82451760a785"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "WISHLIST",
+      "screens": [
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-d4529ba0e668",
+          "role": "consumer",
+          "route": "goodies-wishlist"
+        },
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-0ca7883ba20b",
+          "role": "consumer",
+          "route": "wish-recognition"
+        },
+        {
+          "id": "WTX-PROFILE-PREVIEW-C-d4b3cd87d8fb",
+          "role": "consumer",
+          "route": "wish-recognition"
+        },
+        {
+          "id": "WTX-MARKETPLACE-C-c8cd16a67741",
+          "role": "consumer",
+          "route": "wishlists"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/screens/Main/profilePreview/GoodiesWishlist.tsx",
+          "interactionIds": [
+            "WTX-GENERAL-C-77b1506fefa2",
+            "WTX-GENERAL-C-20b5b0092afe",
+            "WTX-GENERAL-C-2760d6c163ac",
+            "WTX-GENERAL-C-b83def31ebff",
+            "WTX-GENERAL-C-0cb94abb233d",
+            "WTX-GENERAL-C-d66be2a9b87e",
+            "WTX-GENERAL-C-03f050eb4ef1",
+            "WTX-GENERAL-C-20b5b0092afe-2",
+            "WTX-GENERAL-C-514ad05ef14b",
+            "WTX-GENERAL-C-ed0d8a0f29bd",
+            "WTX-GENERAL-C-20b5b0092afe-3",
+            "WTX-GENERAL-C-20b5b0092afe-4"
+          ]
+        },
+        {
+          "file": "src/screens/Main/profilePreview/ProfileWishesScreen.tsx",
+          "interactionIds": [
+            "WTX-GENERAL-C-77cd72a69812",
+            "WTX-GENERAL-C-9711989a5452",
+            "WTX-GENERAL-C-6c68d725cd64",
+            "WTX-GENERAL-C-3fb5376b77e7",
+            "WTX-GENERAL-C-ef161dfe98d0",
+            "WTX-GENERAL-C-0518843724cc",
+            "WTX-GENERAL-C-c192b9869b7c",
+            "WTX-GENERAL-C-00ad63a08ead",
+            "WTX-GENERAL-C-71f2e6d64230",
+            "WTX-GENERAL-C-c08da602139e",
+            "WTX-GENERAL-C-88b87a079053",
+            "WTX-GENERAL-C-96b3f842e912",
+            "WTX-GENERAL-C-c08da602139e-2",
+            "WTX-GENERAL-C-73a7307532b1",
+            "WTX-GENERAL-C-9529e6a3cb53",
+            "WTX-GENERAL-C-44415b0414ad",
+            "WTX-GENERAL-C-d769a1b036ed",
+            "WTX-GENERAL-C-146a84fb77a3"
+          ]
+        },
+        {
+          "file": "src/screens/Main/profilePreview/WishCheckout.tsx",
+          "interactionIds": [
+            "WTX-GENERAL-C-80497be7d403",
+            "WTX-GENERAL-C-f24fda65798a",
+            "WTX-GENERAL-C-6d683175d1d1",
+            "WTX-GENERAL-C-51e5c44e7757",
+            "WTX-GENERAL-C-f9b43791fed2",
+            "WTX-GENERAL-C-fd54ae60dd97",
+            "WTX-GENERAL-C-2ef06b1afb90",
+            "WTX-GENERAL-C-9648b7c4badf",
+            "WTX-GENERAL-C-02f45f786e55",
+            "WTX-GENERAL-C-a6c6c12b41f5",
+            "WTX-GENERAL-C-ed48e59b7a5c",
+            "WTX-GENERAL-C-83aaf274802e",
+            "WTX-GENERAL-C-4aa262819d5c",
+            "WTX-GENERAL-C-094fe85f870b",
+            "WTX-GENERAL-C-094fe85f870b-2"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "MERCHANT-AUTHORITY",
+      "screens": [
+        {
+          "id": "WTX-BUSINESS-DISPATCH-V-f734a28be402",
+          "role": "business",
+          "route": "promotions"
+        },
+        {
+          "id": "WTX-BUSINESS-SHEETS-V-a7ba5aef2705",
+          "role": "business",
+          "route": "promo"
+        },
+        {
+          "id": "WTX-BUSINESS-TABS-V-1cc538793056",
+          "role": "business",
+          "route": "Listings"
+        },
+        {
+          "id": "WTX-ADMIN-PEOPLE-A-f5f5f39141da",
+          "role": "admin",
+          "route": "Businesses"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/screens/businessSpace/BusinessSpaceAccountScreens.tsx",
+          "interactionIds": [
+            "WTX-BUSINESS-SPACE-V-86e415f7a879",
+            "WTX-BUSINESS-SPACE-V-2774b9166054",
+            "WTX-BUSINESS-SPACE-V-4698ce2b8f50",
+            "WTX-BUSINESS-SPACE-V-3c109507c09f",
+            "WTX-BUSINESS-SPACE-V-88073d77be16",
+            "WTX-BUSINESS-SPACE-V-86e415f7a879-2",
+            "WTX-BUSINESS-SPACE-V-b9f55d9c9059",
+            "WTX-BUSINESS-SPACE-V-bbb31d990a6a",
+            "WTX-BUSINESS-SPACE-V-0c21610cebb0",
+            "WTX-BUSINESS-SPACE-V-bbb31d990a6a-2",
+            "WTX-BUSINESS-SPACE-V-bd5991a06309",
+            "WTX-BUSINESS-SPACE-V-ada736b9dd6f",
+            "WTX-BUSINESS-SPACE-V-9a286f189707",
+            "WTX-BUSINESS-SPACE-V-88073d77be16-2",
+            "WTX-BUSINESS-SPACE-V-deff158ef0fa",
+            "WTX-BUSINESS-SPACE-V-55f962297227",
+            "WTX-BUSINESS-SPACE-V-e333e3dbf3d8",
+            "WTX-BUSINESS-SPACE-V-88073d77be16-3",
+            "WTX-BUSINESS-SPACE-V-f6f63bfc0b76",
+            "WTX-BUSINESS-SPACE-V-2774b9166054-2",
+            "WTX-BUSINESS-SPACE-V-4698ce2b8f50-2",
+            "WTX-BUSINESS-SPACE-V-ce114a56ea8b",
+            "WTX-BUSINESS-SPACE-V-48ff1cdd0ecc",
+            "WTX-BUSINESS-SPACE-V-75fbf2313200",
+            "WTX-BUSINESS-SPACE-V-9c9324dff303",
+            "WTX-BUSINESS-SPACE-V-d012a6f501ce",
+            "WTX-BUSINESS-SPACE-V-80272dc8e79b",
+            "WTX-BUSINESS-SPACE-V-797c3edfcc1e",
+            "WTX-BUSINESS-SPACE-V-0c62a332baca",
+            "WTX-BUSINESS-SPACE-V-db766fe60a33",
+            "WTX-BUSINESS-SPACE-V-6f1933067d46",
+            "WTX-BUSINESS-SPACE-V-c96c9031844e",
+            "WTX-BUSINESS-SPACE-V-27112e43108d",
+            "WTX-BUSINESS-SPACE-V-79f774e28269",
+            "WTX-BUSINESS-SPACE-V-04d7330d3cc0",
+            "WTX-BUSINESS-SPACE-V-0c21610cebb0-2",
+            "WTX-BUSINESS-SPACE-V-0c21610cebb0-3",
+            "WTX-BUSINESS-SPACE-V-ddf130cbb731",
+            "WTX-BUSINESS-SPACE-V-3a6745495da9",
+            "WTX-BUSINESS-SPACE-V-c2e66d1b5061",
+            "WTX-BUSINESS-SPACE-V-742add4dd681",
+            "WTX-BUSINESS-SPACE-V-0c21610cebb0-4",
+            "WTX-BUSINESS-SPACE-V-351607b2ff88",
+            "WTX-BUSINESS-SPACE-V-80272dc8e79b-2",
+            "WTX-BUSINESS-SPACE-V-178dd07739e8",
+            "WTX-BUSINESS-SPACE-V-0c21610cebb0-5",
+            "WTX-BUSINESS-SPACE-V-2d1f38384313",
+            "WTX-BUSINESS-SPACE-V-e3616d76dbbb",
+            "WTX-BUSINESS-SPACE-V-80272dc8e79b-3",
+            "WTX-BUSINESS-SPACE-V-82e64bae0420",
+            "WTX-BUSINESS-SPACE-V-72b607ea7963",
+            "WTX-BUSINESS-SPACE-V-419950ff2b0d",
+            "WTX-BUSINESS-SPACE-V-2b079aeb0b8f",
+            "WTX-BUSINESS-SPACE-V-9331d5e6dee6",
+            "WTX-BUSINESS-SPACE-V-a1200e8086de"
+          ]
+        },
+        {
+          "file": "src/screens/businessSpace/BusinessSpaceApplication.tsx",
+          "interactionIds": [
+            "WTX-BUSINESS-SPACE-V-032062660518",
+            "WTX-BUSINESS-SPACE-V-85759b01980b",
+            "WTX-BUSINESS-SPACE-V-143d169d69ec",
+            "WTX-BUSINESS-SPACE-V-fdc86467743c",
+            "WTX-BUSINESS-SPACE-V-3818d5681f52",
+            "WTX-BUSINESS-SPACE-V-04436e82b679",
+            "WTX-BUSINESS-SPACE-V-e88d4bd1c377",
+            "WTX-BUSINESS-SPACE-V-556bdee5d27f"
+          ]
+        },
+        {
+          "file": "src/screens/businessSpace/BusinessSpaceSheets.tsx",
+          "interactionIds": [
+            "WTX-BUSINESS-SPACE-V-63077f4e7564",
+            "WTX-BUSINESS-SPACE-V-baa8bbd38a19",
+            "WTX-BUSINESS-SPACE-V-633fc504497c",
+            "WTX-BUSINESS-SPACE-V-26001a0736f8",
+            "WTX-BUSINESS-SPACE-V-a5a321f6dc65",
+            "WTX-BUSINESS-SPACE-V-8e1550be42c8",
+            "WTX-BUSINESS-SPACE-V-3a6732587326",
+            "WTX-BUSINESS-SPACE-V-3a6732587326-2",
+            "WTX-BUSINESS-SPACE-V-3a6732587326-3",
+            "WTX-BUSINESS-SPACE-V-00703de6d368",
+            "WTX-BUSINESS-SPACE-V-93e36179351f",
+            "WTX-BUSINESS-SPACE-V-3fae0ba72bbb",
+            "WTX-BUSINESS-SPACE-V-3474976a3e8d",
+            "WTX-BUSINESS-SPACE-V-2322c1f020f2",
+            "WTX-BUSINESS-SPACE-V-11a289668f59",
+            "WTX-BUSINESS-SPACE-V-02c391a1e641",
+            "WTX-BUSINESS-SPACE-V-6e9fce826be6",
+            "WTX-BUSINESS-SPACE-V-badac1187d42",
+            "WTX-BUSINESS-SPACE-V-8f83aa4ae8a2",
+            "WTX-BUSINESS-SPACE-V-a6357a3237fa",
+            "WTX-BUSINESS-SPACE-V-bb5277bedf62",
+            "WTX-BUSINESS-SPACE-V-a6357a3237fa-2",
+            "WTX-BUSINESS-SPACE-V-a56fcc113acb",
+            "WTX-BUSINESS-SPACE-V-991dbabcdb8a",
+            "WTX-BUSINESS-SPACE-V-91f96521aa3d",
+            "WTX-BUSINESS-SPACE-V-acadb6af210b",
+            "WTX-BUSINESS-SPACE-V-7cd5d2c2cd5f",
+            "WTX-BUSINESS-SPACE-V-fd165d9eac98",
+            "WTX-BUSINESS-SPACE-V-7cd5d2c2cd5f-2",
+            "WTX-BUSINESS-SPACE-V-f079adb276df",
+            "WTX-BUSINESS-SPACE-V-cbccd623cd51",
+            "WTX-BUSINESS-SPACE-V-989acdf8e3fc",
+            "WTX-BUSINESS-SPACE-V-2a86d055eb70",
+            "WTX-BUSINESS-SPACE-V-7cd5d2c2cd5f-3",
+            "WTX-BUSINESS-SPACE-V-b74bf8524dcd",
+            "WTX-BUSINESS-SPACE-V-b31ed51a2e24",
+            "WTX-BUSINESS-SPACE-V-74e2fe41cc7f",
+            "WTX-BUSINESS-SPACE-V-21af070ec4f5",
+            "WTX-BUSINESS-SPACE-V-2ba6518c9c41",
+            "WTX-BUSINESS-SPACE-V-d3ba64a01614",
+            "WTX-BUSINESS-SPACE-V-a11ec8790ba4",
+            "WTX-BUSINESS-SPACE-V-5cbc4b8a30be",
+            "WTX-BUSINESS-SPACE-V-39a1f162b341",
+            "WTX-BUSINESS-SPACE-V-ac5268a7290b",
+            "WTX-BUSINESS-SPACE-V-1e04f4496b5e",
+            "WTX-BUSINESS-SPACE-V-0f6b7c599b96",
+            "WTX-BUSINESS-SPACE-V-d833b7328ad8"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "STAFF-AND-EXPORT",
+      "screens": [
+        {
+          "id": "WTX-BUSINESS-DISPATCH-V-88a762976370",
+          "role": "business",
+          "route": "security"
+        },
+        {
+          "id": "WTX-ADMIN-PEOPLE-A-65e6f80bd0ac",
+          "role": "admin",
+          "route": "Requests"
+        },
+        {
+          "id": "WTX-ADMIN-PEOPLE-A-f76f838a5275",
+          "role": "admin",
+          "route": "Roles"
+        },
+        {
+          "id": "WTX-ADMIN-DRAWERS-A-ffc38ac1a69a",
+          "role": "admin",
+          "route": "req"
+        }
+      ],
+      "sourceControls": [
+        {
+          "file": "src/screens/businessSpace/BusinessSpaceAccountScreens.tsx",
+          "interactionIds": [
+            "WTX-BUSINESS-SPACE-V-86e415f7a879",
+            "WTX-BUSINESS-SPACE-V-2774b9166054",
+            "WTX-BUSINESS-SPACE-V-4698ce2b8f50",
+            "WTX-BUSINESS-SPACE-V-3c109507c09f",
+            "WTX-BUSINESS-SPACE-V-88073d77be16",
+            "WTX-BUSINESS-SPACE-V-86e415f7a879-2",
+            "WTX-BUSINESS-SPACE-V-b9f55d9c9059",
+            "WTX-BUSINESS-SPACE-V-bbb31d990a6a",
+            "WTX-BUSINESS-SPACE-V-0c21610cebb0",
+            "WTX-BUSINESS-SPACE-V-bbb31d990a6a-2",
+            "WTX-BUSINESS-SPACE-V-bd5991a06309",
+            "WTX-BUSINESS-SPACE-V-ada736b9dd6f",
+            "WTX-BUSINESS-SPACE-V-9a286f189707",
+            "WTX-BUSINESS-SPACE-V-88073d77be16-2",
+            "WTX-BUSINESS-SPACE-V-deff158ef0fa",
+            "WTX-BUSINESS-SPACE-V-55f962297227",
+            "WTX-BUSINESS-SPACE-V-e333e3dbf3d8",
+            "WTX-BUSINESS-SPACE-V-88073d77be16-3",
+            "WTX-BUSINESS-SPACE-V-f6f63bfc0b76",
+            "WTX-BUSINESS-SPACE-V-2774b9166054-2",
+            "WTX-BUSINESS-SPACE-V-4698ce2b8f50-2",
+            "WTX-BUSINESS-SPACE-V-ce114a56ea8b",
+            "WTX-BUSINESS-SPACE-V-48ff1cdd0ecc",
+            "WTX-BUSINESS-SPACE-V-75fbf2313200",
+            "WTX-BUSINESS-SPACE-V-9c9324dff303",
+            "WTX-BUSINESS-SPACE-V-d012a6f501ce",
+            "WTX-BUSINESS-SPACE-V-80272dc8e79b",
+            "WTX-BUSINESS-SPACE-V-797c3edfcc1e",
+            "WTX-BUSINESS-SPACE-V-0c62a332baca",
+            "WTX-BUSINESS-SPACE-V-db766fe60a33",
+            "WTX-BUSINESS-SPACE-V-6f1933067d46",
+            "WTX-BUSINESS-SPACE-V-c96c9031844e",
+            "WTX-BUSINESS-SPACE-V-27112e43108d",
+            "WTX-BUSINESS-SPACE-V-79f774e28269",
+            "WTX-BUSINESS-SPACE-V-04d7330d3cc0",
+            "WTX-BUSINESS-SPACE-V-0c21610cebb0-2",
+            "WTX-BUSINESS-SPACE-V-0c21610cebb0-3",
+            "WTX-BUSINESS-SPACE-V-ddf130cbb731",
+            "WTX-BUSINESS-SPACE-V-3a6745495da9",
+            "WTX-BUSINESS-SPACE-V-c2e66d1b5061",
+            "WTX-BUSINESS-SPACE-V-742add4dd681",
+            "WTX-BUSINESS-SPACE-V-0c21610cebb0-4",
+            "WTX-BUSINESS-SPACE-V-351607b2ff88",
+            "WTX-BUSINESS-SPACE-V-80272dc8e79b-2",
+            "WTX-BUSINESS-SPACE-V-178dd07739e8",
+            "WTX-BUSINESS-SPACE-V-0c21610cebb0-5",
+            "WTX-BUSINESS-SPACE-V-2d1f38384313",
+            "WTX-BUSINESS-SPACE-V-e3616d76dbbb",
+            "WTX-BUSINESS-SPACE-V-80272dc8e79b-3",
+            "WTX-BUSINESS-SPACE-V-82e64bae0420",
+            "WTX-BUSINESS-SPACE-V-72b607ea7963",
+            "WTX-BUSINESS-SPACE-V-419950ff2b0d",
+            "WTX-BUSINESS-SPACE-V-2b079aeb0b8f",
+            "WTX-BUSINESS-SPACE-V-9331d5e6dee6",
+            "WTX-BUSINESS-SPACE-V-a1200e8086de"
+          ]
+        },
+        {
+          "file": "src/features/admin/screens/people/PermissionsPanels.tsx",
+          "interactionIds": [
+            "WTX-PEOPLE-A-d6be1af24983",
+            "WTX-PEOPLE-A-199a1fbe33c4",
+            "WTX-PEOPLE-A-d6be1af24983-2",
+            "WTX-PEOPLE-A-058761dd6563",
+            "WTX-PEOPLE-A-d6be1af24983-3",
+            "WTX-PEOPLE-A-058761dd6563-2"
+          ]
+        },
+        {
+          "file": "src/features/admin/overlays/GrantDrawers.tsx",
+          "interactionIds": [
+            "WTX-ADMIN-SHELL-A-3a18909bbc1e",
+            "WTX-ADMIN-SHELL-A-84a142d08265",
+            "WTX-ADMIN-SHELL-A-38b456a0b4ad",
+            "WTX-ADMIN-SHELL-A-e6c8c4065a99",
+            "WTX-ADMIN-SHELL-A-38b456a0b4ad-2",
+            "WTX-ADMIN-SHELL-A-38b456a0b4ad-3",
+            "WTX-ADMIN-SHELL-A-38b456a0b4ad-4",
+            "WTX-ADMIN-SHELL-A-84a142d08265-2",
+            "WTX-ADMIN-SHELL-A-38b456a0b4ad-5",
+            "WTX-ADMIN-SHELL-A-38b456a0b4ad-6",
+            "WTX-ADMIN-SHELL-A-38b456a0b4ad-7",
+            "WTX-ADMIN-SHELL-A-38b456a0b4ad-8",
+            "WTX-ADMIN-SHELL-A-e6c8c4065a99-2"
+          ]
+        }
+      ]
+    }
+  ]
+}
