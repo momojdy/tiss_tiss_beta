@@ -1,0 +1,6 @@
+not ok 22 - vendor overview never renders a zero wallet or no-revenue claim after a failed summary request
+  error: 'useManagedAccountCopy is not defined'
+# tests 47
+# pass 46
+# fail 1
+Exit code: 1

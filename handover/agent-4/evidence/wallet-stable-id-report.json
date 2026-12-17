@@ -1,0 +1,116 @@
+{
+  "selectedId": null,
+  "inventory": {
+    "screenCandidates": 697,
+    "interactionEntries": 6438
+  },
+  "layers": [
+    {
+      "layer": "mounted-chromium",
+      "cases": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "blocked": 0
+      },
+      "screenIdsWithPassingEvidence": 5,
+      "interactionIdsWithPassingEvidence": 3
+    },
+    {
+      "layer": "isolated-postgresql",
+      "cases": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "blocked": 0
+      },
+      "screenIdsWithPassingEvidence": 1,
+      "interactionIdsWithPassingEvidence": 0
+    },
+    {
+      "layer": "installed-android",
+      "cases": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "blocked": 1
+      },
+      "screenIdsWithPassingEvidence": 0,
+      "interactionIdsWithPassingEvidence": 0
+    }
+  ],
+  "cases": [
+    {
+      "scenario": "Cash In barcode expands and issues no code",
+      "layer": "mounted-chromium",
+      "revision": "f6f76d7cfd79d25f62d4470737480665f8208d4c",
+      "status": "passed",
+      "evidence": "../evidence/wallet-provider-latest.log",
+      "screenIds": [
+        "WTX-WALLET-FUNDING-C-3cc62e07a199"
+      ],
+      "interactionIds": [
+        "WTX-WALLET-C-50e5a26cfd12-5"
+      ]
+    },
+    {
+      "scenario": "MoneyGram and Western Union validate and mask references",
+      "layer": "mounted-chromium",
+      "revision": "f6f76d7cfd79d25f62d4470737480665f8208d4c",
+      "status": "passed",
+      "evidence": "../evidence/wallet-provider-latest.log",
+      "screenIds": [
+        "WTX-WALLET-FUNDING-C-3536c17d03a6"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Utility sample schedule adds, returns to draft and removes",
+      "layer": "mounted-chromium",
+      "revision": "f6f76d7cfd79d25f62d4470737480665f8208d4c",
+      "status": "passed",
+      "evidence": "../evidence/wallet-provider-latest.log",
+      "screenIds": [
+        "WTX-WALLET-UTILITY-C-d74f94dc81c1",
+        "WTX-WALLET-UTILITY-C-906a3a388545"
+      ],
+      "interactionIds": [
+        "WTX-WALLET-C-be00b3bfa2e6",
+        "WTX-WALLET-C-0ef40c3d614c"
+      ]
+    },
+    {
+      "scenario": "Spotlight layout and reduced-motion navigation",
+      "layer": "mounted-chromium",
+      "revision": "f6f76d7cfd79d25f62d4470737480665f8208d4c",
+      "status": "passed",
+      "evidence": "../evidence/guide-mounted-latest.log",
+      "screenIds": [
+        "WTX-WALLET-FUNDING-C-10d3b4c6dbc9"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Wallet closure, replacement and manual refund isolation",
+      "layer": "isolated-postgresql",
+      "revision": "3b12c4a4fc0ded55c5b8fc6111760f332777a634",
+      "status": "passed",
+      "evidence": "../evidence/wallet-lifecycle-dec17.log",
+      "screenIds": [
+        "WTX-WALLET-C-01f016470499"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Installed Wallet funding runtime on Android",
+      "layer": "installed-android",
+      "revision": "f6f76d7cfd79d25f62d4470737480665f8208d4c",
+      "status": "blocked",
+      "evidence": "../evidence/emulator-x86-dec17.log",
+      "screenIds": [
+        "WTX-WALLET-C-a1455de04af4"
+      ],
+      "interactionIds": []
+    }
+  ]
+}

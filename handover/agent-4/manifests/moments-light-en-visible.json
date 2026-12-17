@@ -1,0 +1,12 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "mode": "light",
+  "locale": "en",
+  "cases": [
+    "Reproduced the unsupported WebView and missing video element in the mounted Moment viewer"
+  ],
+  "rejected": 0
+}

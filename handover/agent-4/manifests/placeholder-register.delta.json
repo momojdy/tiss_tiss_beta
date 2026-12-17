@@ -1,0 +1,44 @@
+{
+  "scope": "Agent 4 delta for consolidation in the central placeholder register. Retain until WP-38.",
+  "entries": [
+    {
+      "fixture": "Goodies fulfilment catalogue",
+      "class": "isolated seeded operational records",
+      "source": "patches/0001-qa-infrastructure-and-language.patch",
+      "reuse": "The nine existing stable pickup, courier and own-driver IDs are preserved.",
+      "readback": "Same order ID, status, amount and payment state through Buyer, Business Space, Admin and PostgreSQL.",
+      "cleanup": "Dispose the local services, database and fixture network after the run."
+    },
+    {
+      "fixture": "Member and Creator works, connections and isolated address book",
+      "class": "isolated seeded test records and metadata-only media",
+      "source": "manifests/member-creator-fixtures.json",
+      "readback": "Three drafts, three private published Works and three public Works use the same database IDs across creator and viewer sessions. No operational staff records are needed for these member-private surfaces.",
+      "cleanup": "Remove the disposable socket-only PostgreSQL cluster after the test."
+    },
+    {
+      "fixture": "Wallet lifecycle and identity boundary",
+      "class": "isolated seeded financial test records",
+      "source": "fixtures/wallet-lifecycle.sql",
+      "cleanup": "Remove the disposable PostgreSQL cluster. Review the candidate release gate independently."
+    },
+    {
+      "fixture": "Cash In, remittance and Utility samples",
+      "class": "runtime local preview data",
+      "source": "scripts/wallet-provider-preview.cjs",
+      "cleanup": "Browser context disposal clears QA inputs. Product preview removal or replacement stays in the final cleanup register."
+    },
+    {
+      "fixture": "Synthetic Moment clip",
+      "class": "temporary test media",
+      "source": "../agent-3/fixtures/synthetic-moment.mp4",
+      "cleanup": "Keep in isolated test tooling and exclude from release assets."
+    },
+    {
+      "fixture": "Approved Konsoliss artwork and layout assets",
+      "class": "permanent decorative assets",
+      "source": "../../src/assets/konsoliss",
+      "cleanup": "Preserve the approved assets and mirror hashes."
+    }
+  ]
+}

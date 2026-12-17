@@ -1,0 +1,49 @@
+TAP version 13
+# Subtest: Tracked member and Creator migrations retain scoped source and media access
+    # Subtest: connections hide private fields and private wishlist destinations stay owner-scoped
+    ok 1 - connections hide private fields and private wishlist destinations stay owner-scoped
+      ---
+      duration_ms: 32.314103
+      type: 'test'
+      ...
+    # Subtest: three deterministic records per draft, private Work and public Work stay correctly scoped
+    ok 2 - three deterministic records per draft, private Work and public Work stay correctly scoped
+      ---
+      duration_ms: 27.37618
+      type: 'test'
+      ...
+    # Subtest: discussion and reactions honor ownership, privacy, replay and block state
+    ok 3 - discussion and reactions honor ownership, privacy, replay and block state
+      ---
+      duration_ms: 19.981443
+      type: 'test'
+      ...
+    # Subtest: views deduplicate per time slot and analytics expose only the creator’s totals
+    ok 4 - views deduplicate per time slot and analytics expose only the creator’s totals
+      ---
+      duration_ms: 28.075805
+      type: 'test'
+      ...
+    # Subtest: explicit private Moment video denies outside metadata access and keeps attachment immutable
+    ok 5 - explicit private Moment video denies outside metadata access and keeps attachment immutable
+      ---
+      duration_ms: 14.875389
+      type: 'test'
+      ...
+    1..5
+ok 1 - Tracked member and Creator migrations retain scoped source and media access
+  ---
+  duration_ms: 1962.149141
+  type: 'test'
+  ...
+1..1
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2066.010811
+
+Exit code: 0

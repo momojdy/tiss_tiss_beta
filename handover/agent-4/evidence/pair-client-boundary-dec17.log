@@ -1,0 +1,3 @@
+PASS: 1128 client source files scanned; no embedded privileged Supabase JWT or private provider key matched. This does not inspect runtime environments or provider-side restrictions.
+
+Exit code: 0

@@ -1,0 +1,12 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "mode": "light",
+  "locale": "en",
+  "cases": [
+    "Synthetic video decoded, played, and closed back to the member Moments feed"
+  ],
+  "rejected": 0
+}

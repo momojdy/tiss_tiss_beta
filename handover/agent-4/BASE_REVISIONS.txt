@@ -8,3 +8,13 @@ Initial December 17 main refresh Admin 0fe3d51fd773fad01133814d7170978f57c6f75c
 December 14 shutdown test Consumer runner 4dc1fd7c363e6849cc081e22c28850185acf1e6b
 December 14 shutdown test Buyer export 80dadd01211a5155042738454fbd60a6a059e131
 December 14 shutdown test coordination Admin c005458974121d24634af7cfd60a0a4b184bc2b7
+Independent latest web export, Consumer typecheck and mounted provider/Moment runs f6f76d7cfd79d25f62d4470737480665f8208d4c
+Latest Consumer Goodies gate and pairing candidate f130c46ef4cd0b2623b510ef075a40ff871d8e49
+Admin integrated Home parity and baseline of Konsoliss reproduction 554337b7d9f28026b7139ecb02f3589ddf8b8a76
+Admin CI Consumer Konsoliss source input d2b0488491399f7c608c1f1f9df0ab333039eb00
+Integrated Consumer Konsoliss generator f4a4ff5f1fc3fc09c7790d1f2c31d0be53c7178a
+Integrated and verified immutable Admin Goodies review catalogue acf946d9c86fb70091112c8e349084b2786b78ae
+Refreshed Admin with green hosted validation d33a2e172845e9fb50e1ace952a4ef160030790f
+Consumer QA, CMS pairing, and Goodies fixture integration 1b90551e87dc0dd79a59c715b30b326f3d06631a
+Consumer integrated Moment video c32d53874c81f48c605456f4825d2e3856f59da6
+Consumer post-integration mounted/browser/CMS and cross-role verification 15039ebe633b6c54fb0f8f1613d20fece3c13f6a

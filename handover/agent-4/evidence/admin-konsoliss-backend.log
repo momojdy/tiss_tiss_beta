@@ -1,0 +1,14 @@
+PASS: negative and nonfinite inbound rejected
+PASS: assignment changes invalidate parent container occupancy
+PASS: exact 68 CBM accepted, aggregate loaded/allocation overflow rejected
+PASS: cargo ownership reassignment rejected
+PASS: isolated RLS fixture hides other customer and denies customer writes/anonymous reads
+PASS: actual CMS publish/read functions round-trip all five locales; permission and save concurrency guards
+PASS: unreviewed/malformed/operational content and unpublished image references rejected
+PASS: per-container updates atomically reconcile consumer totals, reject stale/foreign/partial/invalid updates and guard legacy RPCs
+PASS: customer reads only its reconciled values; direct customer writes and anonymous operational access denied
+PASS: 68,001 SQL fill percentages and actual RPC boundary values, including 67.999 / 68 CBM
+PASS: exact measured occupancy, owner isolation, underfilled seal, pending inbound/unknown rejection, immutable sealed cargo, split mixed update and valid lifecycle transitions
+PASS: atomic authoritative home projection: paid ledger, label vs dispatch, measured receipt, partial deadline, admin reconciliation, exact container snapshot, incident privacy, stale/manual volume denial and ownership
+
+Exit codes: integrity 0, homepage 0

@@ -40,3 +40,24 @@ NODE_PATH="$PLAYWRIGHT_NODE_MODULES" CHROMIUM="$CHROMIUM" \
 ```
 
 Use Agent 3’s [mounted browser procedure](../agent-3/scripts/README.md) with the recorded export, `VISUAL_CASE=wallet VISUAL_MODE=light` and `VISUAL_CASE=guide VISUAL_MODE=dark`. The mounted provider preview reuses that intercepted Auth fixture. PostgreSQL fixture records are created and destroyed per run. Browser form, favorite, schedule and remittance values are local preview data for the placeholder register. The previous nine operational Goodies fixtures keep their existing IDs and isolated cleanup contract.
+
+## Latest database and mounted verification
+
+Use the current synthetic source contracts in the pinned Consumer checkout. Each native test starts its own socket-only PostgreSQL 17.6 cluster. The cursor adapter reuses Agent 1’s checked SQL and rollback in the original order after the Docker preflight exhausted container storage.
+
+```sh
+WANTISS_NATIVE_PG_BIN="$WANTISS_PG_BIN" WANTISS_PG_CLIENT="$GOODIES_TEST_PG_MODULE" \
+  WANTISS_CONSUMER_ROOT="$CONSUMER" node --test \
+  handover/agent-4/scripts/wallet-cursor.native.test.cjs \
+  handover/agent-4/scripts/member-creator.native.test.cjs
+
+deno test --frozen --allow-read --allow-env --config supabase/functions/deno.json \
+  supabase/functions/goodies-tests/wishGifting_test.ts \
+  supabase/functions/goodies-tests/qaStripeSignatures_test.ts
+```
+
+For the Consumer CMS repair, pair the checked Admin catalogue revision in patch 0005 and apply patch 0006 after patch 0001. Run `node scripts/check-goodies-cms.cjs && node scripts/run-goodies-tests.cjs`. The candidate address and reviewer fixtures execute the current helpers through their synthetic Supabase transport. Agent 2’s integrated files in `1b90551` supersede these older patch files. It checks staff-independent Buyer ownership, persistence inputs, safe error text and the account switch during a blocked write.
+
+Konsoliss integration uses the tracked generator at `f4a4ff5f1fc3fc09c7790d1f2c31d0be53c7178a`. Run the Admin validation source synchronization from the checked Consumer checkout with `KONSOLISS_ADMIN_ROOT` pointing to the Admin checkout. Verify the manifest with `KONSOLISS_CONSUMER_ROOT` set when running `node tests/konsoliss.test.cjs` from Admin.
+
+For the current cross-role fixture, apply patch 0007 to Consumer `15039ebe` after `git apply --check`. Use Admin `acf946d` as the Consumer sibling named `tiss-admin` and run `node scripts/audit-goodies-reproductions.cjs`. For a targeted stable-ID report run `node scripts/report-production-qa.cjs handover/agent-4/manifests/wallet-qa-runs.json WTX-WALLET-C-50e5a26cfd12-5`.

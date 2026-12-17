@@ -1,0 +1,30 @@
+ok 1 - same captured provider intent is serialized by the authoritative settlement RPC
+not ok 2 - matching captured amount binds then settles and replay keeps the existing binding
+    500 !== 200
+not ok 3 - the same concurrent binding can settle without a second update
+    500 !== 200
+not ok 4 - a different concurrent binding is preserved and cannot settle
+ok 5 - declared amount equals expected but captured amount is short without payment writes
+ok 6 - captured amount is excessive without payment writes
+ok 7 - captured currency differs without payment writes
+ok 8 - capture uses fractional minor units without payment writes
+ok 9 - canonical retrieval has a different intent without payment writes
+ok 10 - payment already belongs to a different intent without payment writes
+ok 11 - stored terms exceed allowed fraction precision without payment writes
+ok 12 - synthetic signed-event check rejects an invalid signature without payment writes
+not ok 13 - exact two-decimal captured terms work in USD
+    500 !== 200
+not ok 14 - exact two-decimal captured terms work in HTG
+    500 !== 200
+not ok 15 - exact two-decimal captured terms work in DOP
+    500 !== 200
+not ok 16 - exact two-decimal captured terms work in CAD
+    500 !== 200
+not ok 17 - exact two-decimal captured terms work in PHP
+    500 !== 200
+ok 18 - native group unread and isolated private Broadcast policies preserve roles, cursor writes and rollback
+ok 19 - canonical message privacy and QR ownership, replacement, revocation and rollback
+# tests 19
+# pass 11
+# fail 8
+Exit code: 1

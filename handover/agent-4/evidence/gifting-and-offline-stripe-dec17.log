@@ -1,0 +1,8 @@
+Goodies gifts protect delivery details, charge once and recognize verified fulfillment ... ok (2s)
+Stripe verifies the original bytes with the current signature ... ok (16ms)
+Stripe rejects the absent signature ... ok (1ms)
+Stripe rejects the changed bytes ... ok (1ms)
+Stripe rejects the different key ... ok (462µs)
+Stripe rejects the expired signature ... ok (441µs)
+ok | 6 passed | 0 failed (2s)
+Exit code: 0

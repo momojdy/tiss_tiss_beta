@@ -1,0 +1,3 @@
+PASS: real anonymous web entry mounts without uncaught errors; external page requests blocked.
+
+Exit code: 0

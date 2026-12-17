@@ -1,0 +1,8 @@
+PASS Barcode expands and collapses without issuing a payment code.
+PASS MoneyGram validates all fields, masks the reference and cancels without creating a claim.
+PASS Western Union searches countries, masks the MTCN and returns without creating a claim.
+PASS A local sample favorite can be added and removed.
+PASS Utility validates the date, masks the account, retains the draft and saves and removes a local schedule.
+PASS No synthetic private field or financial mutation appeared in an attempted network request.
+
+Exit code: 0

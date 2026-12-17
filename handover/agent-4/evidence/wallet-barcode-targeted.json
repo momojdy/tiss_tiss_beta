@@ -1,0 +1,35 @@
+{
+  "selectedId": "WTX-WALLET-C-50e5a26cfd12-5",
+  "inventory": {
+    "screenCandidates": 697,
+    "interactionEntries": 6438
+  },
+  "layers": [
+    {
+      "layer": "mounted-chromium",
+      "cases": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "blocked": 0
+      },
+      "screenIdsWithPassingEvidence": 1,
+      "interactionIdsWithPassingEvidence": 1
+    }
+  ],
+  "cases": [
+    {
+      "scenario": "Cash In barcode expands and issues no code",
+      "layer": "mounted-chromium",
+      "revision": "f6f76d7cfd79d25f62d4470737480665f8208d4c",
+      "status": "passed",
+      "evidence": "../evidence/wallet-provider-latest.log",
+      "screenIds": [
+        "WTX-WALLET-FUNDING-C-3cc62e07a199"
+      ],
+      "interactionIds": [
+        "WTX-WALLET-C-50e5a26cfd12-5"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "scope": "Synthetic member records in socket-only PostgreSQL. Existing Goodies operational fixtures remain in patch 0001.",
+  "actors": {
+    "creator": "00000000-0000-4000-8000-000000000501",
+    "connectedBuyer": "00000000-0000-4000-8000-000000000502",
+    "unrelatedBuyer": "00000000-0000-4000-8000-000000000503"
+  },
+  "works": {
+    "draft": [
+      ["00000000-0000-4000-8000-000000000511", "Weekend landscape study"],
+      ["00000000-0000-4000-8000-000000000512", "Book cover thumbnail draft"],
+      ["00000000-0000-4000-8000-000000000513", "Colour practice notes"]
+    ],
+    "private": [
+      ["00000000-0000-4000-8000-000000000514", "Private family portrait notes"],
+      ["00000000-0000-4000-8000-000000000515", "Unshared process examples"],
+      ["00000000-0000-4000-8000-000000000516", "Private illustration study"]
+    ],
+    "public": [
+      ["00000000-0000-4000-8000-000000000517", "City sketchbook exhibition"],
+      ["00000000-0000-4000-8000-000000000518", "Pottery studio journal"],
+      ["00000000-0000-4000-8000-000000000519", "Garden colour series"]
+    ]
+  },
+  "cleanup": "The socket-only cluster is removed in the existing runner's finally block.",
+  "businessSpaceAndAdmin": "Private profiles, unpublished creator drafts and private delivery addresses have no merchant or staff preview counterpart in this fixture. Gift fulfilment uses the same IDs in the separate canonical Goodies runner."
+}

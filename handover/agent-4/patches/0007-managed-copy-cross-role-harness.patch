@@ -1,0 +1,20 @@
+diff --git a/scripts/audit-goodies-reproductions.cjs b/scripts/audit-goodies-reproductions.cjs
+index 3e1d669..198232f 100644
+--- a/scripts/audit-goodies-reproductions.cjs
++++ b/scripts/audit-goodies-reproductions.cjs
+@@ -124,7 +124,14 @@ test('checkout locks before asynchronous validation and always releases after tr
+ 
+ test('vendor overview never renders a zero wallet or no-revenue claim after a failed summary request',()=>{
+  let query=0;const app={biz:{id:'business',verification:'verified'},meta:{feats:[],payout:{status:'verified'}},range:{from:'2026-11-01',to:'2026-11-06'},tick:0,bump(){}};
+- const Home=extract(root,'src/screens/businessSpace/BusinessSpaceHomeScreen.tsx','Home')({useApp:()=>app,useS:()=>({}),useTheme:()=>({}),useSafeAreaInsets:()=>({top:0}),useQ:()=>query++===0?{d:null,e:'Private server error',l:false,reload(){}}:{d:[],e:null,l:false,reload(){}}});
++ const Home=extract(root,'src/screens/businessSpace/BusinessSpaceHomeScreen.tsx','Home')({
++  useManagedAccountCopy:namespace=>{
++   assert.equal(namespace,'dictionary.account.vendor.businessspacehomescreen');
++   return label;
++  },
++  useApp:()=>app,useS:()=>({}),useTheme:()=>({}),useSafeAreaInsets:()=>({top:0}),
++  useQ:()=>query++===0?{d:null,e:'Private server error',l:false,reload(){}}:{d:[],e:null,l:false,reload(){}},
++ });
+  const tree=Home();assert.ok(!elements(tree).some(e=>e.type==='WalletCard'));assert.ok(!elements(tree).some(e=>e.type==='Empty'&&e.props.title==='No revenue yet'));assert.ok(elements(tree).some(e=>e.type==='ErrBox'&&e.props.e==='Financial summary unavailable.'));
+ });
+ 
