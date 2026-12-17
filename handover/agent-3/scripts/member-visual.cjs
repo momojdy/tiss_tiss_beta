@@ -381,6 +381,84 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
         }
 
         if (mode === 'dark') await button(t('Back')).click();
+        if (kind === 'membership-readback') {
+          const catalog = id('membership-all-benefits-scroll');
+          const overview = id('membership-overview-scroll');
+          const registry = require('../../../src/content/accountSurfaceCopy.json');
+          const registered = registry.some(document => document.key === 'dictionary.account.me.membershippreview');
+          const tiers = [
+            ['basic','Basic'], ['bronze','Bronze'], ['silver','Silver'], ['gold','Gold'],
+            ['platinum','Platinum'], ['diamond','Diamond'], ['black','Black Diamond'],
+          ];
+          const gradients = new Set();
+          const indicators = new Set();
+          const measures = [];
+          const back = async () => {
+            const localized = button(t('Back')).filter({ visible:true });
+            if (await localized.count()) await localized.last().click();
+            else await button('Back').filter({ visible:true }).last().click();
+          };
+          await label('Basic').click();
+          await overview.waitFor();
+          for (const [index, [tier, name]] of tiers.entries()) {
+            await id('membership-overflow').click();
+            await button('Membership rules').click();
+            await label('Membership comparison').waitFor();
+            await page.getByText(name, { exact:true }).filter({ visible:true }).last().click();
+            await overview.waitFor();
+            await overview.evaluate(node => { node.scrollTop = 0; });
+            await page.waitForFunction(index => {
+              const pager = document.querySelector('[data-testid="membership-tier-pager"]');
+              return pager.clientWidth > 0 && Math.abs(pager.scrollLeft - pager.clientWidth * index) <= 2;
+            }, index);
+            const card = id(tier === 'silver' ? 'wantiss-membership-glass-card' : 'wantiss-membership-glass-card-' + tier);
+            const layout = await card.evaluate(node => {
+              const box = node.getBoundingClientRect();
+              return { width:box.width, height:box.height, x:box.x, gradient:getComputedStyle(node).backgroundImage };
+            });
+            assert(layout.height > 100 && layout.height < 290 && layout.x >= -1 && layout.x + layout.width <= viewport.width + 1);
+            assert.match(layout.gradient, /linear-gradient/);
+            gradients.add(layout.gradient);
+            const indicator = await id('membership-tier-scroll-thumb').evaluate(node => getComputedStyle(node).backgroundColor);
+            indicators.add(indicator);
+            if (tier === 'basic') {
+              const stops = await card.locator('linearGradient[id="wantiss-orbit-basic"] stop').evaluateAll(nodes =>
+                nodes.map(node => node.getAttribute('stop-color').toUpperCase()));
+              assert.deepEqual(stops, ['#FFFFFF','#C5A4E8',mode === 'dark' ? '#8054A0' : '#D58BC7','#FFF1D9']);
+              await write('membership-basic');
+            }
+            const benefits = tier === 'silver' ? id('membership-all-benefits') : card.getByText('See benefits ›', { exact:true });
+            await benefits.click();
+            await catalog.getByText(name + ' membership', { exact:true }).waitFor();
+            const tiles = catalog.locator('[data-testid^="membership-benefit-"]');
+            const identifiers = await tiles.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-testid')));
+            if (tier === 'basic') {
+              assert.equal(identifiers.length, 0);
+              await catalog.getByText('Start your membership journey', { exact:true }).waitFor();
+            } else assert(identifiers.length > 0);
+            for (const identifier of identifiers) {
+              await id(identifier).click();
+              await label('Redemption is unavailable.').waitFor();
+              await back();
+              await catalog.waitFor();
+            }
+            measures.push({ tier, width:layout.width, height:layout.height, indicator, benefits:identifiers.length });
+            await back();
+            await overview.waitFor();
+          }
+          assert.equal(gradients.size, tiers.length);
+          assert.equal(indicators.size, tiers.length);
+          await id('membership-overflow').click();
+          await button('Membership rules').click();
+          await label('Membership comparison').waitFor();
+          await page.getByText('Silver', { exact:true }).filter({ visible:true }).last().click();
+          for (const category of ['Featured','Shopping','Lifestyle','Travel']) {
+            await id('membership-category-' + category).click();
+            await id('membership-offer-carousel').waitFor();
+          }
+          cases.push({ registered, comparedTiers:measures, offerCategories:4, verifiedCatalogDetails:measures.reduce((total, item) => total + item.benefits, 0) });
+          return;
+        }
         await label('Visual Sample').click();
         const privatePage = id('profile-private-scroll');
         await privatePage.waitFor();

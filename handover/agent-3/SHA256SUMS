@@ -1,4 +1,4 @@
-38e2e50cce435c157d205be29aefa7b0409f897cece8b53f30777b49c992c3bb  ./AGENT_HANDOVER.md
+44e2ad2a99e6449dd4c7672225aa9176d70ab9fb2ee78264b2b3a8f2fd31c054  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -35,7 +35,7 @@ b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy
 90730f03b752ad21a6e81c13703be2b226eef713b70f72e54ac419cedfcaf30d  ./scripts/copy-coverage.cjs
 a156255031bdb8849a119531bfbac7708aaf35ed3038115de25fca6df0156e04  ./scripts/feature-visual.cjs
 3eb2f39ca4bc1123c03bd42014d4151f3229fabd190ba6091c46822e27c7f071  ./scripts/fixture.cjs
-3dacd7608506dc3895543b75b4a057bb2e090965ce16101959fe9240da92d8c8  ./scripts/member-visual.cjs
+6a48c39d07f4cb1d57be755e8583c04a43b7cff6d945f482b881ef26db6ddda9  ./scripts/member-visual.cjs
 1a2452e1e2f75fea3db6a3bc0412203574f5d95fd9f6aa4f60e3076cb0acdacf  ./scripts/purchase-visual.cjs
 8111fbe14b80c78028ec53c7cc7addc5bb51f872c1ba6106295fefd00bec384b  ./scripts/wallet-visual.cjs
 881c66c1e2bb0a8a662f539f6daa8846eb8ed99e85b383271f3a0da605b45628  ./verification/dec17-integration/README.md
@@ -224,6 +224,7 @@ b73efda16f93d623670a1f5a0c372c37ef22e4887ae77550981998ac2139bb94  ./verification
 37e3f60c92d2db54f7a8642562eef9b3e20ba9ce238c7435c359acc3e70d2870  ./verification/next-visual/locale-goodies-fr.log
 75f0edc27094f06b90173e87081264e55c936762bc1df0f7b81a81aa4dab60ed  ./verification/next-visual/locale-goodies-ht.log
 1bb07a7b2561da863f429c6e9b818f2549a8dcb3de995302e80b0e46c2c192da  ./verification/next-visual/locale-goodies-zh-Hans.log
+de719c9f9193efc586fde959b404e83b94d15e2b2b4078ab7ffb212f702a680f  ./verification/next-visual/membership-current-regressions-before.log
 b601ba391b7d7a37f677acc610f1ca5b307655357465a7a7e554c4e81627346f  ./verification/next-visual/next-creator-regressions.log
 312945a5caed4946a9cea6621c5eee00bc64272740c104e9e0623d67fbb6e6bc  ./verification/next-visual/next-purchase-guard.log
 4bd2fd5c0dc03a6b0bf4a70841f070929b0c1aca1d13150e4812e46a955579b3  ./verification/next-visual/rideza-current-before.log

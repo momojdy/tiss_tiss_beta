@@ -1,0 +1,37 @@
+✔ WTX-TB-005 recording membership preview, tier eligibility and protected host integration (27.414821ms)
+✔ WTX-TB-005B original Wantiss membership visual identity preserves interactions (8.27218ms)
+✔ WTX-TB-005C all seven tiers are reachable and native pager tracks selected tier (0.384658ms)
+✖ WTX-TB-005D membership overview renders for every selected tier without unbound identifiers (63.380141ms)
+✔ WTX-TB-005F original card layout and material scroll indicator (0.380441ms)
+✔ WTX-TB-005H purple Basic tier preserves compact cards and dynamic pager (0.298338ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 907.170874
+
+✖ failing tests:
+
+test at tests/home-following-preview.test.cjs:459:1
+✖ WTX-TB-005D membership overview renders for every selected tier without unbound identifiers (63.380141ms)
+  AssertionError [ERR_ASSERTION]: Unexpected import ../../../../lib/useManagedAccountCopy
+      at tests/home-following-preview.test.cjs:467:74
+      at eval (eval at compile (tests/home-following-preview.test.cjs:461:358), <anonymous>:40:33)
+      at compile (tests/home-following-preview.test.cjs:461:418)
+      at TestContext.<anonymous> (tests/home-following-preview.test.cjs:467:28)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
