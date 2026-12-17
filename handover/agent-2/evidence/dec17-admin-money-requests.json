@@ -1,0 +1,40 @@
+{
+  "consumerSource": "f1ae1bdf02d5cc17ab3dfbdc3fdff74d8e113a26",
+  "adminSource": "93f8637626b3cd282d39cb61b2e5719ad1f10db6",
+  "classification": "PASS",
+  "transport": "Real local HTTP through a loopback proxy and Docker exec TCP streams; no fabricated API response.",
+  "productionContacted": false,
+  "scenarios": [
+    {
+      "name": "Restricted staff can read their own grants and use only the live Analytics grant",
+      "classification": "PASS"
+    },
+    {
+      "name": "Ecosystem view grants permit the actual directory snapshot and do not grant adjacent domains",
+      "classification": "PASS"
+    },
+    {
+      "name": "Only authorized Admin Finance readers receive the exact scoped payment reference",
+      "classification": "PASS"
+    },
+    {
+      "name": "Admin Finance mounts the authorized read-only exception and hides it from standard Finance staff",
+      "classification": "PASS"
+    }
+  ],
+  "viewport": "390×852",
+  "checks": {
+    "capturedUSD": "10.00",
+    "refundRemainingUSD": "8.00",
+    "authorizedHTTP": 200,
+    "staffWithoutDetailedGrantHTTP": 403,
+    "anonymousDenied": true,
+    "exactPaymentAndRequest": true,
+    "providerReferenceHidden": true,
+    "mutations": 0
+  },
+  "screenshotSHA256": {
+    "authorized": "b7870bb993ed5015dc3e88232840c611cdb531c961026a66dd20d7c5743e4dec",
+    "denied": "67aff7c79c0d49e9a0be66517dd72ed1e35fe3ccd2d7b11c47ea0e11c07face3"
+  }
+}

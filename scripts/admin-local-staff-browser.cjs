@@ -201,6 +201,11 @@ async function verify({ exportRoot, output, base, anonKey, actors, anonymous, ad
       }
     }
 
+    if (process.env.WANTISS_BROWSER_CENSUS === 'admin-money-requests') {
+      await require('./admin-local-money-requests.cjs')({ actors, anonymous, pg, scenario, signIn, proof });
+      return;
+    }
+
     await scenario('Active Super Admin sees all shell tabs and navigates between Overview and Analytics', () => signIn(superAdmin, 'super-admin-overview', async page => {
       await page.getByText('Platform & Overview', { exact: true }).waitFor({ timeout: 25000 });
       assert.deepEqual(await page.getByRole('tab').allTextContents(), tabs);

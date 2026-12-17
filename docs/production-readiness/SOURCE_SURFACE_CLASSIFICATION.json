@@ -4,7 +4,7 @@
   "scope": "static-source-candidates",
   "sourceDigests": {
     "consumer": "89db8ebf007a0680da3b5415b46765e0257dbec9e64b4e7e0ecb5219a26af16b",
-    "admin": "fe97e30b53790348b7f35d0fb3af7d856efd0be3ba67de9c90f1845d342b61c0"
+    "admin": "3f24e78fc5e83085d04833d2eea9491ad22f09f10957e9bc2916f2d0122b7eef"
   },
   "columns": [
     "repo",
@@ -1020,6 +1020,7 @@
     ["admin","src/features/admin/overlays/PeopleDrawers.tsx","admin","admin-shell","known-dispatch-host","entry-import-chain"],
     ["admin","src/features/admin/overlays/TransactionDrawers.tsx","admin","admin-shell","known-dispatch-host","entry-import-chain"],
     ["admin","src/features/admin/overlays/registry.ts","admin","admin-shell","non-jsx","entry-import-chain"],
+    ["admin","src/features/admin/overlays/useWalletRestrictionScope.ts","admin","admin-shell","non-jsx","entry-import-chain"],
     ["admin","src/features/admin/screens/analytics/AnalyticsScreen.tsx","admin","analytics","requires-surface-classification","entry-import-chain"],
     ["admin","src/features/admin/screens/content/AccountSurfaceCopyEditor.tsx","admin","content","requires-surface-classification","entry-import-chain"],
     ["admin","src/features/admin/screens/content/AuthPageEditor.tsx","admin","content","requires-surface-classification","entry-import-chain"],

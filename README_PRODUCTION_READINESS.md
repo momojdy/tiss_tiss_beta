@@ -1,5 +1,7 @@
 # Wantiss production readiness
 
+Finance Refunds passed the mounted authorized and denied cases through isolated Auth and PostgREST on Admin `93f8637`. Admin `4455c66` confirms Wallet restriction changes against their exact persisted receipts. Eight scoped cases, one native concurrency case, 38 Admin regressions, 199 Home parity cases and TypeScript passed. [Mounted Finance evidence](handover/agent-2/evidence/dec17-admin-money-requests.json) · [Wallet restriction delivery](handover/agent-5/dec17/WALLET-RESTRICTION-RECEIPT.md)
+
 Business Space displays the confirmed Support reference for a data export request. The mounted test persisted one request for the current workspace and verified foreign-account denial. This is the export intake path. Dataset selection, approval and secure delivery remain open. [Verification](handover/agent-2/evidence/dec17-business-export-intake.json)
 
 Business Space Payouts now distinguishes unavailable summary, ledger and history reads from a confirmed empty result. The mounted isolated check returned to the workspace with zero payout submissions, and 33 scoped component and settlement regressions passed. Generic payout authority remains pending. [Browser evidence](handover/agent-2/evidence/dec17-business-payouts.json)

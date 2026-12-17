@@ -1,5 +1,7 @@
 # Wantiss programme integration
 
+Finance Refunds passed the mounted authorized and denied cases through isolated Auth and PostgREST on Admin `93f8637`. Admin `4455c66` confirms Wallet restriction changes against their exact persisted receipts. Eight scoped cases, one native concurrency case, 38 Admin regressions, 199 Home parity cases and TypeScript passed. [Mounted Finance evidence](../../handover/agent-2/evidence/dec17-admin-money-requests.json) · [Wallet restriction delivery](../../handover/agent-5/dec17/WALLET-RESTRICTION-RECEIPT.md)
+
 The resumed paired audit verified Consumer `e18a0fd5` and Admin `7d3378a` in the affected scopes. Consumer build and isolated shutdown fixes passed hosted Expo and Home; 82 local scenarios and database recovery passed. The post-audit General importer files preserve start, billing and release gates in the current tree. Its 19 fixture tests passed locally. The General delivery separately documents shared Supabase actions by its authors. This integration used isolated services only. [Wallet](../../handover/agent-2/evidence/dec17-wallet-history-notification.json) · [Admin Support](../../handover/agent-2/evidence/dec17-admin-support.json) · [Hosted Expo](https://github.com/momojdy/tiss_tiss_beta/actions/runs/50060444535) · [General source report](../general-import/PHASES_4_TO_8.md)
 
 ## 2026-12-17 · GitHub handover and CI readback

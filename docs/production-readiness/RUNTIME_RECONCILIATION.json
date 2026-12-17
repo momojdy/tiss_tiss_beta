@@ -4,7 +4,7 @@
   "evidenceBundle": "wantiss-wp02-runtime-evidence.zip",
   "canonicalRoutes": [
     {"id":"WTX-SURFACE-WORK-DISCUSSION","kind":"embedded-panel","candidateIds":["WTX-PROFILE-PREVIEW-C-e5cf8fa1ee65"],"notes":"The discussion belongs to the published Work detail. Load, retry, post, like and Back remain states on the same panel."},
-    {"id":"WTX-SURFACE-ADMIN-MONEY-REQUEST-REVIEWS","kind":"embedded-panel","candidateIds":["WTX-ADMIN-FINANCE-A-2326a1e74407"],"notes":"Read-only list inside Finance Refunds. Component and isolated SQL coverage are separate from mounted Admin verification."},
+    {"id":"WTX-SURFACE-ADMIN-MONEY-REQUEST-REVIEWS","kind":"embedded-panel","candidateIds":["WTX-ADMIN-FINANCE-A-2326a1e74407"],"notes":"Read-only list inside Finance Refunds. Mounted Admin with local Auth and PostgREST verified the exact authorized amounts and denied staff."},
     {"id":"WTX-SURFACE-WALLET-NOTIFICATIONS","kind":"page","candidateIds":["WTX-WALLET-C-50bd462620ac"],"notes":"Parent stays mounted behind transaction detail and keeps the expanded receipt on Back."},
     {"id":"WTX-SURFACE-BUYER-SKIN-ARCHIVE","kind":"page","candidateIds":["WTX-PROFILE-PREVIEW-C-7e4be868355b"],"notes":"Consent, notebook editor and browser footer belong to the current archive host."},
     {"id":"WTX-SURFACE-ADMIN-SUPPORT-REQUEST","kind":"drawer","candidateIds":["WTX-ADMIN-DRAWERS-A-03dece401621"],"notes":"Overview routes the exact request ID to the existing read-only drawer."},
@@ -149,6 +149,7 @@
     {"id":"WTX-SURFACE-ADMIN-FINANCE-UNAVAILABLE-DRAWER","kind":"overlay","candidateIds":["WTX-ADMIN-DRAWERS-A-fc809ef935d2","WTX-ADMIN-DRAWERS-A-8f6045f885bc","WTX-ADMIN-DRAWERS-A-d1f90b378b6b"],"notes":"Settlements, Payouts and Reconciliation share the explicit unavailable drawer. Goodies has its own connected settlement workflow."}
   ],
   "surfaces": [
+    {"candidateId":"WTX-ADMIN-FINANCE-A-2326a1e74407","kind":"PAGE","route":"admin/finance/refunds/money-request-exceptions","observedCases":["authorized-exact-payment-and-request","limited-finance-staff-denied","provider-reference-excluded"],"evidence":"../../handover/agent-2/evidence/dec17-admin-money-requests.json","status":"PARTIAL_WEB"},
     {"candidateId":"WTX-PROFILE-PREVIEW-C-3357a833eb04","kind":"PAGE","route":"buyer/member/connections","observedCases":["loading-and-retry","selected-tab-and-empty-variants","localized-back"],"evidence":"../../handover/agent-2/evidence/dec17-member-creator-accessibility.json","status":"PARTIAL_WEB"},
     {"candidateId":"WTX-PROFILE-PREVIEW-C-50e8372eced4","kind":"PAGE","route":"buyer/member/connections/notifications","observedCases":["keyboard-return-to-connections"],"evidence":"../../handover/agent-2/evidence/dec17-member-creator-accessibility.json","status":"PARTIAL_WEB"},
     {"candidateId":"WTX-PROFILE-PREVIEW-C-33d1cd36ee93","kind":"PAGE","route":"buyer/member/creator/analytics","observedCases":["date-range-validation","pressed-period","recoverable-read-alert","localized-back"],"evidence":"../../handover/agent-2/evidence/dec17-member-creator-accessibility.json","status":"PARTIAL_WEB"},
