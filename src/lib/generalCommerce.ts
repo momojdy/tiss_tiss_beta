@@ -8,6 +8,8 @@ export type GeneralCartGroup={business_id:string;items:{sku_id:string;quantity:n
 export type GeneralCartQuote={market_id:string;currency:GeneralCurrency;subtotal_minor:number;shipping_minor:number;tax_minor:number;total_minor:number;merchants:{business_id:string;total_minor:number;fulfillment_method:'delivery'|'store_pickup'}[];payment_methods:('wallet'|'card')[]};
 async function call<T>(name:string,args:Record<string,unknown>):Promise<T>{const{data,error}=await supabase.rpc(name,args);if(error)throw error;return data as T;}
 export const browseGeneralProducts=(marketId:string,offset=0,limit=30)=>call<GeneralProduct[]>('wantiss_general_browse',{p_market_id:marketId,p_offset:offset,p_limit:limit});
+export const browseGeneralStorefront=(marketId:string,businessId:string,offset=0,limit=30)=>
+ call<GeneralProduct[]>('wantiss_general_storefront',{p_market_id:marketId,p_business_id:businessId,p_offset:offset,p_limit:limit});
 export const quoteGeneralCart=(marketId:string,selectedGroups:GeneralCartGroup[])=>call<GeneralCartQuote>('wantiss_general_cart_quote',{p_market_id:marketId,p_groups:selectedGroups});
 export async function getPublishedGeneralImages(marketId:string,productId:string){
  const{data,error}=await supabase.functions.invoke('wantiss-general-media',{body:{action:'buyer',market_id:marketId,product_id:productId}});
@@ -16,7 +18,7 @@ export async function getPublishedGeneralImages(marketId:string,productId:string
 }
 
 
-export type GeneralCartItem={sku_id:string;product_id:string;business_id:string;merchant_name:string;title:string;sku_name:string;quantity:number;selected:boolean;currency:GeneralCurrency;price_minor:number;available:boolean};
+export type GeneralCartItem={sku_id:string;product_id:string;business_id:string;merchant_name:string;title:string;sku_name:string;quantity:number;selected:boolean;currency:GeneralCurrency;price_minor:number;available:boolean;checkout_eligible?:boolean};
 export type GeneralOrder={id:string;parent_id:string;business_id:string;merchant_name:string;state:string;payment_state:string;payment_rail:string;currency:GeneralCurrency;total_minor:number;subtotal_minor:number;shipping_minor:number;tax_minor:number;merchant_net_minor?:number;fulfillment_method:string;address:Record<string,unknown>;acceptance_deadline:string|null;settle_after:string|null;settled_at:string|null;fulfillment_reference:string|null;return_reason:string|null;decision_reason:string|null;created_at:string;items:{sku_id:string;title:string;sku_name:string;quantity:number;unit_price_minor:number}[]};
 export type GeneralCatalogueState={catalogue_enabled:boolean;checkout_enabled:boolean;wallet_enabled:boolean;card_enabled:boolean};
 export type GeneralCheckout={id:string;payment_state:string;total_minor:number;currency:GeneralCurrency;payment_rail:'wallet'|'card';cancelled:boolean};

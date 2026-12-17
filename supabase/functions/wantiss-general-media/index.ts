@@ -2,8 +2,16 @@ import {createClient} from 'npm:@supabase/supabase-js@2.117.2';
 import {cleanJpeg,MAX_BYTES,readLimited,supplierImageUrl} from './image.ts';
 const bucket='wantiss-general-draft-media';
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
-const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+// Browser clients send a bearer token and never use cookie credentials here.
+const headers={
+ 'Access-Control-Allow-Origin':'*',
+ 'Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info',
+ 'Access-Control-Allow-Methods':'POST, OPTIONS',
+ 'Cache-Control':'no-store',
+};
+const reply=(body:unknown,status=200)=>Response.json(body,{status,headers});
 Deno.serve(async req=>{
+ if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
  if(req.method!=='POST')return reply({error:'METHOD'},405);
  const authorization=req.headers.get('Authorization');
  if(!authorization?.startsWith('Bearer '))return reply({error:'AUTH'},401);

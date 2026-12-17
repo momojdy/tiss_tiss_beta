@@ -75,7 +75,7 @@ function DraftForm({initial:d,refresh,verified,canRefresh}:{initial:Draft;refres
  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();}catch(e){setError(human(e));}finally{lock.current=false;setBusy(false);}};
  const save=async()=>{await rpc('wantiss_general_save_draft',{...ctx,p_revision:d.revision,p_title:title,p_description:description,p_currency:currency||null,p_price_minor:minor(price),p_compare_at_minor:minor(compare),p_stock:count(stock),p_skus:skus.map(({p,q,...x})=>({...x,price_minor:minor(p),stock:count(q)})),p_category:category,p_market_id:market,p_weight_grams:count(weight),p_rights_confirmed:rights});await refresh();};
  const upload=(url?:string)=>run(async()=>{
-  if(!d.rights_confirmed)throw new Error('RIGHTS');
+  if(!d.rights_confirmed||!d.publication_enabled)throw new Error('RIGHTS');
   let payload:Record<string,unknown>={action:'upload',business_id:b,draft_id:d.id,operation_key:uuid()};
   if(url)payload.source_url=url;
   else {
@@ -88,6 +88,16 @@ function DraftForm({initial:d,refresh,verified,canRefresh}:{initial:Draft;refres
    payload.jpeg_base64=result.base64;
   }
   await invoke('wantiss-general-media',payload);await refresh();
+ });
+ const movePhoto=(from:number,to:number)=>run(async()=>{
+  const ids=(assets.d??[]).map(asset=>asset.id);
+  [ids[from],ids[to]]=[ids[to],ids[from]];
+  await rpc('wantiss_general_order_media',{...ctx,p_revision:d.revision,p_media_ids:ids});
+  await refresh();
+ });
+ const removePhoto=(asset:Asset)=>run(async()=>{
+  await rpc('wantiss_general_remove_media',{...ctx,p_media_id:asset.id,p_revision:d.revision});
+  await refresh();
  });
  const choose=(v:string,label:string,onPress:()=>void,checked:boolean)=> <Pressable key={v} disabled={!editable||busy} accessibilityRole="radio" accessibilityState={{checked}} onPress={onPress} style={{borderWidth:1,borderColor:checked?t.blue:t.line,borderRadius:10,padding:8}}><Text style={{color:checked?t.blue:t.ink}}>{label}</Text></Pressable>;
  const editSku=(i:number,p:Partial<(typeof skus)[number]>)=>setSkus(old=>old.map((x,j)=>i===j?{...x,...p}:x));
@@ -129,10 +139,15 @@ function DraftForm({initial:d,refresh,verified,canRefresh}:{initial:Draft;refres
  <Section title="Photos"/>
  <View style={[s.card,{gap:8}]}>
   {assets.e?<><Text style={s.mut}>Private photo service unavailable. Your saved listing is unchanged.</Text><Btn small kind="soft" label="Refresh photos" onPress={assets.reload}/></>:null}
-  {(assets.d??[]).map(a=><View key={a.id} style={s.row}>{a.url?<Image source={{uri:a.url}} style={{width:80,height:80,borderRadius:8}} resizeMode="cover"/>:<Text style={s.mut}>Photo unavailable</Text>}{editable?<Btn small kind="soft" label="Remove" disabled={busy||dirty} onPress={()=>run(async()=>{await rpc('wantiss_general_remove_media',{...ctx,p_media_id:a.id,p_revision:d.revision});await refresh();})}/>:null}</View>)}
-  {editable?<><Text style={s.mut}>{d.rights_confirmed?'Save any edits before adding or removing photos.':'Save the rights confirmation before adding photos.'}</Text><Btn kind="soft" label="Upload photo" disabled={busy||dirty||!d.rights_confirmed} onPress={()=>upload()}/>
+  {(assets.d??[]).map((a,i)=><View key={a.id} style={[s.row,{flexWrap:'wrap'}]}>
+   {a.url?<Image source={{uri:a.url}} style={{width:80,height:80,borderRadius:8}} resizeMode="cover"/>:<Text style={s.mut}>Photo unavailable</Text>}
+   {editable?<><Btn small kind="soft" label="Move up" disabled={busy||dirty||i===0} onPress={()=>movePhoto(i,i-1)}/>
+    <Btn small kind="soft" label="Move down" disabled={busy||dirty||i===(assets.d?.length??0)-1} onPress={()=>movePhoto(i,i+1)}/>
+    <Btn small kind="soft" label="Remove" disabled={busy||dirty} onPress={()=>removePhoto(a)}/></>:null}
+  </View>)}
+  {editable?<>{d.rights_confirmed&&!d.publication_enabled?<Text style={s.mut}>Photo uploads are unavailable for this workspace and market.</Text>:null}<Text style={s.mut}>{d.rights_confirmed?'Save any edits before adding, ordering, or removing photos.':'Save the selling market and rights confirmation before adding photos.'}</Text><Btn kind="soft" label="Upload photo" disabled={busy||dirty||!d.rights_confirmed||!d.publication_enabled} onPress={()=>upload()}/>
    {gallery.length?<Text style={s.mut}>Supplier gallery and description photos ({gallery.length}). Select authorized JPEG photos individually; other formats can be uploaded manually.</Text>:null}
-   {gallery.slice(imagePage*8,imagePage*8+8).map((url,i)=><Btn key={i} small kind="soft" label={'Save supplier photo '+(imagePage*8+i+1)} disabled={busy||dirty||!d.rights_confirmed} onPress={()=>upload(url)}/>)}
+   {gallery.slice(imagePage*8,imagePage*8+8).map((url,i)=><Btn key={i} small kind="soft" label={'Save supplier photo '+(imagePage*8+i+1)} disabled={busy||dirty||!d.rights_confirmed||!d.publication_enabled} onPress={()=>upload(url)}/>)}
    <View style={s.row}>{imagePage>0?<Btn small kind="soft" label="Previous" onPress={()=>setImagePage(p=>p-1)}/>:null}{(imagePage+1)*8<gallery.length?<Btn small kind="soft" label="Next" onPress={()=>setImagePage(p=>p+1)}/>:null}</View>
   </>:null}
  </View>

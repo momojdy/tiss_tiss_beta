@@ -79,3 +79,7 @@ Full consumer workflow 50089415863 passed lint and full TypeScript; two Home has
 ### Final CI result — 17 December 2026
 
 Verified consumer revision `b4894886d89998bea81f73753fc1e20e004a9924`: [General validation](https://github.com/momojdy/tiss_tiss_beta/actions/runs/50090714992) passed (23 contracts, isolated Deno and scoped buyer/merchant TypeScript); [full consumer validation](https://github.com/momojdy/tiss_tiss_beta/actions/runs/50090715086) passed (lint, Home and Konsoliss regression, whole-app TypeScript and Expo web export). Verified admin revision `313e94e5026566ed0b3c2bfc62f47c940e6104c2`: [admin validation](https://github.com/momojdy/tiss-admin/actions/runs/50090420646) passed, including full TypeScript, Android and iOS bundling, and earlier [General contracts](https://github.com/momojdy/tiss-admin/actions/runs/50089253036) passed. Exact Home guard retained and native card module isolated from web. All database and rollout limitations described above remain: no real provider execution, real billing, live payment/payout or device end-to-end acceptance. No switches enabled. This documentation-only update records the tested code revisions, not the later unrelated repository changes.
+
+## Catalogue-first follow-up
+
+See the [restricted catalogue pilot runbook](CATALOGUE_PILOT.md) for the scoped migration, photo pipeline, manual acceptance, supplier spend limits and Merchant Manager authentication prerequisites. This is a new acceptance stage after the phased implementation above.
