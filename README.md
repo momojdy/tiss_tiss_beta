@@ -1,5 +1,7 @@
 # Wantiss app (Expo + React Native)
 
+The Skin Archive footer no longer covers the notebook editor in the browser. Mounted Chromium verified consent, editor access and Back in light at 390 × 844 and dark at 320 × 740. Native device behavior remains unverified. [Browser evidence](handover/agent-2/evidence/dec17-skin-archive-web.json)
+
 The isolated browser harness now handles a closed tunnel during Chromium shutdown. External connections remain denied. The loopback regression covers the reset and a subsequent HTTP 403. The regression runs before the hosted local API suite. [Test](tests/qa/browser-tunnel.test.cjs) · [Prior runner failure](https://github.com/momojdy/tiss_tiss_beta/actions/runs/50009851417)
 
 The Skin Archive beauty notebook now compiles after the managed-copy update. The repair restores the existing section action. Consumer TypeScript, configured lint and an Expo web export passed locally. [Baseline failure and reviewed candidate](handover/agent-3/patches/0005-skin-archive-jsx-call.patch)

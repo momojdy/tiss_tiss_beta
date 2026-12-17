@@ -1,0 +1,48 @@
+[
+  {
+    "scope": null,
+    "mode": "light",
+    "locale": "en",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "cases": [
+      {
+        "consentGated": true,
+        "managedBeautyNotebook": true,
+        "editorOpened": true,
+        "returnedToProfile": true,
+        "footer": {
+          "height": 63,
+          "bottom": 844,
+          "padding": "10px"
+        }
+      }
+    ],
+    "screenshots": null
+  },
+  {
+    "scope": null,
+    "mode": "dark",
+    "locale": "en",
+    "viewport": {
+      "width": 320,
+      "height": 740
+    },
+    "cases": [
+      {
+        "consentGated": true,
+        "managedBeautyNotebook": true,
+        "editorOpened": true,
+        "returnedToProfile": true,
+        "footer": {
+          "height": 63,
+          "bottom": 740,
+          "padding": "10px"
+        }
+      }
+    ],
+    "screenshots": null
+  }
+]
