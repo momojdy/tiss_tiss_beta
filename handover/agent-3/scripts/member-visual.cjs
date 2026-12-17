@@ -298,7 +298,13 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           assert.equal(await views.getAttribute('aria-checked'), 'false');
           const month = button(t('Month'));
           const periodPressed = await month.getAttribute('aria-pressed');
-          await button(t('Custom')).click();
+          const custom = button(t('Custom'));
+          if (process.env.EXPECT_CREATOR_ARIA === '1') assert.equal(periodPressed, 'true');
+          await custom.click();
+          if (process.env.EXPECT_CREATOR_ARIA === '1') {
+            assert.equal(await month.getAttribute('aria-pressed'), 'false');
+            assert.equal(await custom.getAttribute('aria-pressed'), 'true');
+          }
           const start = page.getByRole('textbox', { name: t('Start date'), exact: true });
           const end = page.getByRole('textbox', { name: t('End date'), exact: true });
           await start.fill('2026-11-30');
@@ -311,6 +317,7 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           const error = label(t('Could not load this activity.'));
           await error.waitFor();
           const recoveryAlert = await error.evaluate(node => Boolean(node.closest('[role=alert]')));
+          if (process.env.EXPECT_CREATOR_ARIA === '1') assert.equal(recoveryAlert, true);
           await button(t('Try again')).click();
           await headline.waitFor();
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), viewport.width);
@@ -320,7 +327,10 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           await label(t('No comments yet')).waitFor();
           const localizedBack = button(t('Back')).filter({ visible: true });
           const localizedBackAvailable = await localizedBack.count() > 0;
-          await (localizedBackAvailable ? localizedBack : button('Back').filter({ visible: true })).last().click();
+          if (process.env.EXPECT_CREATOR_ARIA === '1') assert.equal(localizedBackAvailable, true);
+          const backFromWork = (localizedBackAvailable ? localizedBack : button('Back').filter({ visible: true })).last();
+          await backFromWork.focus();
+          await page.keyboard.press('Enter');
           await headline.waitFor();
           assert.equal(analyticsRanges.filter(item => item.start === '2026-11-20' && item.end === '2026-11-22').length >= 2, true);
           assert(analyticsRanges.some(item => item.work === workId));

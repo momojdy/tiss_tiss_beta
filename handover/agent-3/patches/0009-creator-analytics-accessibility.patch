@@ -1,0 +1,36 @@
+diff --git a/src/screens/Main/profilePreview/CreatorAnalytics.tsx b/src/screens/Main/profilePreview/CreatorAnalytics.tsx
+index 43c6a80..50d4a0f 100644
+--- a/src/screens/Main/profilePreview/CreatorAnalytics.tsx
++++ b/src/screens/Main/profilePreview/CreatorAnalytics.tsx
+@@ -272,5 +272,5 @@ export function CreatorAnalytics({ c, back, initialWork }: { c: Palette; back: (
+   const uri=photo?.path===preview?.media_path?photo?.uri:undefined;
+   return <View style={{ flex: 1, backgroundColor: c.bg }}>
+-    <Header title={t(ownerView===false?'Work':'Analytics')} titleWeight="400" c={c} back={selected&&!initialWork?()=>setSelected(undefined):back}/>
++    <Header title={t(ownerView===false?'Work':'Analytics')} titleWeight="400" c={c} backLabel={t('Back')} back={selected&&!initialWork?()=>setSelected(undefined):back}/>
+     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.page,{ paddingBottom:bottom+20 }]}>
+       {preview ? <View style={styles.preview}>
+@@ -283,5 +283,5 @@ export function CreatorAnalytics({ c, back, initialWork }: { c: Palette; back: (
+           {analyticsPeriods.map(option=>{
+             const selectedPeriod=editDates?option.key==='custom':option.key===period;
+-            return <Pressable key={option.key} accessibilityRole="button" accessibilityState={{selected:selectedPeriod}}
++            return <Pressable key={option.key} accessibilityRole="button" accessibilityState={{selected:selectedPeriod}} aria-pressed={selectedPeriod}
+               onPress={()=>{
+                 if(option.key==='custom'){setEditDates(true);return;}
+@@ -300,5 +300,5 @@ export function CreatorAnalytics({ c, back, initialWork }: { c: Palette; back: (
+           </Text>}
+       </View>:null}
+-      {failedKey===requestKey ? <View style={{gap:10,alignItems:'flex-start'}}>
++      {failedKey===requestKey ? <View accessibilityRole="alert" style={{gap:10,alignItems:'flex-start'}}>
+         <Text style={{color:c.ink}}>{t('Could not load this activity.')}</Text>
+         <Pressable accessibilityRole="button" onPress={()=>retry(value=>value+1)} style={styles.apply}>
+diff --git a/src/screens/Main/profilePreview/profilePrimitives.tsx b/src/screens/Main/profilePreview/profilePrimitives.tsx
+index e1e12e6..578dbec 100644
+--- a/src/screens/Main/profilePreview/profilePrimitives.tsx
++++ b/src/screens/Main/profilePreview/profilePrimitives.tsx
+@@ -25,5 +25,5 @@ export function IconButton({name,label,onPress,c,size=21}:{name:string;label:str
+ export function Avatar({size=64,c,uri}:{size?:number;c:Palette;uri?:string|null}){const [failed,setFailed]=useState(false);return <View style={{width:size,height:size,borderRadius:size/2,backgroundColor:c.pink,alignItems:'center',justifyContent:'center',overflow:'hidden',borderWidth:1,borderColor:c.surface}}>{failed?<Glyph name="users" color={c.accent} size={size*.5}/>:<Image source={{uri:uri||'https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/MainDefaultAvatar.PNG'}} onError={()=>setFailed(true)} style={{width:size,height:size}}/>}</View>}
+ export function Dots({c,onPress}:{c:Palette;onPress:()=>void}){return <Pressable style={[s.icon,{flexDirection:'row',gap:3}]} accessibilityRole="button" accessibilityLabel="Open Wantiss quick menu" onPress={onPress}>{QUICK_MENU_DOT_SIZES.map(size=><View key={size} style={{width:size,height:size,borderRadius:size/2,backgroundColor:c.ink}}/>)}</Pressable>}
+-export function Header({title,c,back,children,center=false,titleWeight}:{title?:string;c:Palette;back:()=>void;children?:React.ReactNode;center?:boolean;titleWeight?:TextStyle['fontWeight']}){const insets=useSafeAreaInsets();return <View style={[s.header,{paddingTop:insets.top+5,backgroundColor:c.surface,borderBottomColor:c.line}]}><IconButton name="back" label="Back" c={c} onPress={back}/><Text numberOfLines={1} style={[s.headerTitle,{color:c.ink,textAlign:center?'center':'left'},titleWeight?{fontWeight:titleWeight}:undefined]}>{title??''}</Text>{children??<View style={{width:36}}/>}</View>}
++export function Header({title,c,back,backLabel='Back',children,center=false,titleWeight}:{title?:string;c:Palette;back:()=>void;backLabel?:string;children?:React.ReactNode;center?:boolean;titleWeight?:TextStyle['fontWeight']}){const insets=useSafeAreaInsets();return <View style={[s.header,{paddingTop:insets.top+5,backgroundColor:c.surface,borderBottomColor:c.line}]}><IconButton name="back" label={backLabel} c={c} onPress={back}/><Text numberOfLines={1} style={[s.headerTitle,{color:c.ink,textAlign:center?'center':'left'},titleWeight?{fontWeight:titleWeight}:undefined]}>{title??''}</Text>{children??<View style={{width:36}}/>}</View>}
+ export function Empty({c,text='Nothing here yet'}:{c:Palette;text?:string}){return <View style={s.empty}><Svg width={88} height={66} viewBox="0 0 88 66"><Path d="M10 58h68M23 55c-8-5-9-18 0-23l-2-14 12 10c8-4 15-4 23 0l10-10-1 15c10 7 8 17-1 23M31 44h1m23 0h1m-15 7 3 2 3-2" fill="none" stroke={c.muted} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></Svg><Text style={{color:c.muted,fontSize:12,marginTop:9}}>{text}</Text></View>}
+ export function Pill({label,onPress,c,selected=false}:{label:string;onPress:()=>void;c:Palette;selected?:boolean}){return <Pressable accessibilityRole="button" accessibilityState={{selected}} onPress={onPress} style={[s.pill,{backgroundColor:selected?c.pink:c.raised}]}><Text style={{color:selected?c.accent:c.ink,fontSize:12,fontWeight:'500'}}>{label}</Text></Pressable>}

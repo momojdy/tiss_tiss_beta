@@ -4,7 +4,7 @@ December 17, 2026. WP-03 and the visual portions of WP-09 and WP-36 are active. 
 
 ## Next independent presentation reservation
 
-Agent 3 reserves the existing Buyer Goodies dock in `src/features/Goodies/GoodiesApp.tsx`, selected-tab semantics in `src/components/glowz/GlowzBottomNavigation.tsx`, and the filter, retry and accessibility labels in `CreatorAnalytics.tsx`. The Creator shared header will receive only an opt-in Back label for this call site. Agent 2 retains application integration and shared navigation ownership. Stayz Saved passed with the existing design and needs no candidate for the sampled states. [Verified baseline and exact source](verification/next-visual/README.md)
+Agent 3 reserves the existing Buyer Goodies dock in `src/features/Goodies/GoodiesApp.tsx`, selected-tab semantics in `src/components/glowz/GlowzBottomNavigation.tsx`, and the filter, retry and accessibility labels in `CreatorAnalytics.tsx`. The Creator shared header will receive only an opt-in Back label for this call site. Agent 2 retains application integration and shared navigation ownership. [Patches 0009 and 0010](verification/next-visual/README.md) passed for the Creator range in five locales and for the Goodies and Glowz docks at both widths. Stayz Saved navigation passed. The Goodies quick menu appearance and Stayz dark Back contrast now have a separate local presentation reservation. [Verified baseline and exact source](verification/next-visual/README.md)
 
 ## Current Skin Archive build reservation
 

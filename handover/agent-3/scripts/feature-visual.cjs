@@ -61,12 +61,20 @@ async function handle({ route, method, endpoint, respond }) {
         const result = { feature, viewport, mode: dark ? 'dark' : 'light' };
         if (feature === 'goodies') {
           await button('Open Goodies quick menu').waitFor();
+          if (dark) {
+            await button('Open Goodies quick menu').click();
+            await button('Dark Mode').click();
+          }
           const categories = tab('Categories');
           result.categoryTab = await categories.count();
           if (expectTabs) assert.equal(result.categoryTab, 1);
           if (result.categoryTab) {
             await categories.click();
             assert.equal(await categories.getAttribute('aria-selected'), 'true');
+            assert.equal(await tab('Home').getAttribute('aria-selected'), 'false');
+            await tab('Cart').click();
+            await label('Your cart').waitFor();
+            assert.equal(await tab('Cart').getAttribute('aria-selected'), 'true');
             await tab('Home').click();
             assert.equal(await tab('Home').getAttribute('aria-selected'), 'true');
           } else {
@@ -95,7 +103,10 @@ async function handle({ route, method, endpoint, respond }) {
           await favorites.click();
           await label('Favorites').waitFor();
           result.selectedState = await favorites.getAttribute('aria-selected');
-          if (expectTabs) assert.equal(result.selectedState, 'true');
+          if (expectTabs) {
+            assert.equal(result.selectedState, 'true');
+            assert.equal(await tab('Home').getAttribute('aria-selected'), 'false');
+          }
           if (!dark) {
             await profile.click();
             await label('Dark mode').waitFor();

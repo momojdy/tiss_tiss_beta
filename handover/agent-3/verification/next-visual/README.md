@@ -12,3 +12,13 @@ Consumer main `b77a5246a970ced2867593c9816556028a3f7726` and Tiss Admin main `16
 | Glowz Favorites · `WTX-GLOWZ-TABS-C-cefa915655db` | The feature returned from Profile through its existing Back control, rendered Favorites and retained the dock. Chromium exposed the tab role without its selected state in light and dark. |
 
 The runners intercept the account, feature admission and analytics data. Existing feature identities, published copy and installed parity have separate acceptance requirements.
+
+## Scoped interaction candidates
+
+Consumer `5d3acf4ff1a2435d7d6263e36777063f9de1b9d7` with build patch 0005 and the independent patches below. Chromium 156, Expo SDK 58, DPR 1. Compact dark uses 320 × 740 and tall light uses 390 × 844. All traffic is intercepted and fixture data is synthetic or bundled sample data.
+
+- [Creator patch 0009](../../patches/0009-creator-analytics-accessibility.patch) exposes the active period and load error, and uses the localized Back label for this screen. All five supported account locales passed the range, Audience, legend, loading, invalid date rejection, error recovery and work discussion return checks. English and Haitian Creole ran light. French, Spanish and Simplified Chinese ran dark. [French dark](after-analytics-fr-dark.log) · [French capture](creator-analytics-fr-dark.png)
+- [Feature patch 0010](../../patches/0010-feature-dock-tab-semantics.patch) exposes Goodies Categories, Cart and Home and the selected Glowz tab without changing the indicators or handlers. Goodies activated all three sampled tabs at both widths. Glowz exposed the selected Favorites and inactive Home states in light and dark. [Goodies capture](goodies-dock-light.png) · [Glowz capture](glowz-favorites-dark.png)
+- TypeScript and Expo web export passed. ESLint on the four touched files exited zero with 36 warnings and no errors. Patch application and current app integration remain separate.
+
+A further appearance check found the Goodies quick menu dark action left the mounted home in its light palette and the Stayz dark Back arrow nearly blended into its white tile. Agent 3 reserves only those local controls for the next evidence-backed fixes. Agent 2 retains approval and integration.
