@@ -6,7 +6,8 @@ const { createHash } = require('node:crypto');
 const serve = require('../../../scripts/serve-census-export.cjs');
 const [web, out, artwork] = process.argv.slice(2);
 if (!web || !out || !artwork) throw new Error('Pass the Admin web export, a new evidence directory, and pinned artwork directory.');
-const viewport = { width: 1280, height: 1120 };
+const reviewOperations = process.env.ADMIN_CASE === 'guards';
+const viewport = reviewOperations ? { width: 390, height: 844 } : { width: 1280, height: 1120 };
 const art = JSON.parse(fs.readFileSync(path.join(artwork, 'manifest.json'), 'utf8'));
 const assets = new Map(art.assets.map(asset => [asset.name, asset]));
 const marketRows = [
@@ -29,7 +30,8 @@ const server = serve(path.resolve(web));
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const errors = [];
   const attemptedWrites = [];
-  const fixture = 'Actual Content Studio and Home editor with synthetic active staff; local paired approval assets; no CMS writes';
+  const fixture = reviewOperations ? 'Mounted Finance and People with synthetic active staff; offline fixture'
+    : 'Actual Content Studio and Home editor with synthetic active staff; local paired approval assets; no CMS writes';
   try {
     const page = await browser.newPage({ viewport, hasTouch: true, colorScheme: 'light', reducedMotion: 'reduce', locale: 'en-US', serviceWorkers: 'block' });
     page.setDefaultTimeout(7000);
@@ -72,7 +74,33 @@ const server = serve(path.resolve(web));
     await page.getByLabel('Password', { exact: true }).fill('synthetic staff password');
     await button('Sign in').click();
     await text('Platform & Overview').waitFor({ timeout: 15000 });
-    await page.getByRole('tab', { name: 'Content', exact: true }).click();
+    const tab = name => page.getByRole('tab', { name, exact: true });
+    if (reviewOperations) {
+      await tab('Finance').click();
+      for (const area of ['Settlements', 'Payouts', 'Reconciliation']) {
+        await select('Financial area', area);
+        const notice = text('Platform-wide records for this area are unavailable.');
+        await notice.waitFor();
+        const bounds = await notice.boundingBox();
+        assert(bounds && bounds.x >= 0 && bounds.x + bounds.width <= viewport.width + 1);
+        cases.push({ status: 'PASS', scenario: 'unavailable finance area', area,
+          screenId: 'WTX-ADMIN-HOST-A-c18cae48f4fb' });
+      }
+      for (const area of ['Wallet policy', 'Refunds', 'Goodies settlement']) {
+        await select('Financial area', area);
+        await text('Platform-wide records for this area are unavailable.').waitFor({ state: 'hidden' });
+        cases.push({ status: 'PASS', scenario: 'existing finance route remains separate', area,
+          screenId: 'WTX-ADMIN-HOST-A-c18cae48f4fb' });
+      }
+      await tab('People').click();
+      await select('People section', 'Requests');
+      await text('The staff request queue is unavailable. Staff can contact a Super Admin for access changes.').waitFor();
+      cases.push({ status: 'PASS', scenario: 'signed-in requests unavailable', screenId: 'WTX-ADMIN-PEOPLE-A-65e6f80bd0ac' });
+      assert.deepEqual(errors, []);
+      console.log(JSON.stringify({ viewport, cases }));
+      return;
+    }
+    await tab('Content').click();
     await select('Section', 'Editor');
     await select('Page group', 'Main');
     await select('Main page', 'Home page');
@@ -148,7 +176,7 @@ const server = serve(path.resolve(web));
     console.error(error);
     process.exitCode = 1;
   } finally {
-    fs.writeFileSync(path.join(out, 'admin-home.json'), JSON.stringify({ sourceCommit: process.env.ADMIN_TEST_REVISION, renderer: 'React Native Web',
+    fs.writeFileSync(path.join(out, reviewOperations ? 'admin-operations.json' : 'admin-home.json'), JSON.stringify({ sourceCommit: process.env.ADMIN_TEST_REVISION, renderer: 'React Native Web',
       platform: 'Linux Chromium', viewport, locale: 'en-US', fixture, cases, interceptedOtherRequests: attemptedWrites }, null, 2) + '\n');
     await browser.close();
     server.closeAllConnections();

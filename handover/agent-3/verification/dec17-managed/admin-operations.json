@@ -1,0 +1,64 @@
+{
+  "sourceCommit": "d33a2e172845e9fb50e1ace952a4ef160030790f",
+  "renderer": "React Native Web",
+  "platform": "Linux Chromium",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "locale": "en-US",
+  "fixture": "Mounted Finance and People with synthetic active staff; offline fixture",
+  "cases": [
+    {
+      "status": "PASS",
+      "scenario": "unavailable finance area",
+      "area": "Settlements",
+      "screenId": "WTX-ADMIN-HOST-A-c18cae48f4fb"
+    },
+    {
+      "status": "PASS",
+      "scenario": "unavailable finance area",
+      "area": "Payouts",
+      "screenId": "WTX-ADMIN-HOST-A-c18cae48f4fb"
+    },
+    {
+      "status": "PASS",
+      "scenario": "unavailable finance area",
+      "area": "Reconciliation",
+      "screenId": "WTX-ADMIN-HOST-A-c18cae48f4fb"
+    },
+    {
+      "status": "PASS",
+      "scenario": "existing finance route remains separate",
+      "area": "Wallet policy",
+      "screenId": "WTX-ADMIN-HOST-A-c18cae48f4fb"
+    },
+    {
+      "status": "PASS",
+      "scenario": "existing finance route remains separate",
+      "area": "Refunds",
+      "screenId": "WTX-ADMIN-HOST-A-c18cae48f4fb"
+    },
+    {
+      "status": "PASS",
+      "scenario": "existing finance route remains separate",
+      "area": "Goodies settlement",
+      "screenId": "WTX-ADMIN-HOST-A-c18cae48f4fb"
+    },
+    {
+      "status": "PASS",
+      "scenario": "signed-in requests unavailable",
+      "screenId": "WTX-ADMIN-PEOPLE-A-65e6f80bd0ac"
+    }
+  ],
+  "interceptedOtherRequests": [
+    {
+      "method": "POST",
+      "api": "/rest/v1/rpc/get_wallet_pricing_policy"
+    },
+    {
+      "method": "POST",
+      "api": "/rest/v1/rpc/goodies_admin_settlement_queue"
+    }
+  ]
+}

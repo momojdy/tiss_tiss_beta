@@ -6,6 +6,8 @@ Consumer `f160a1ca0756a5649d5b84e9389fc17b1aa47e04`. Tiss Admin `554337b7d9f2802
 
 The unchanged 199-assertion Admin parity command passed. The mounted Content Studio phone preview passed light and dark, 88 → 244 → 88 unscaled pixels, with the carousel stage at a fixed 244. Chromium decoded the hash-verified pinned category artwork. The light stage had zero gradient masks and dark had 19 with three stops each. Two synthetic shopping countries selected and confirmed without writing a customer preference. The dark mode toggle applies to the category preview. Screenshots are cropped to the stage and contain only the pinned category art. No authored CMS artwork was published or verified. [Browser log](admin-integrated-home.log) · [Parity log](admin-integrated-parity.log) · [Capture manifest](admin-home.json)
 
+At current Admin `d33a2e172845e9fb50e1ace952a4ef160030790f` with Agent 5's isolated editor catalogue patch, a separate 390 × 844 Chromium run passed seven mounted operational states. The three unconnected finance sections showed the explicit unavailable state without horizontal clipping. Wallet policy, Refunds and the dedicated Goodies settlement used their separate routes. Signed-in staff Requests showed its Super Admin fallback. [Operations log](admin-current-operations.log) · [Operations manifest](admin-operations.json)
+
 ## Consumer Wallet and managed copy
 
 The latest Wallet light and dark routes preserved 100-pixel headers, Cash In sections and controls, Withdraw entry and the Utility sample review. Compact dark SpotlightGuide passed 12 checkpoints. Dark Account details, nationality, transaction detail, remittance and card review passed 11 checks. These are Chromium 156 results from the mounted app with Wallet appearance selected manually.
