@@ -72,17 +72,21 @@ export function WalletTopupDirectory({methods,filters,query,onQuery,onCategory,o
  // Long partner lists highlight their measured header, not an arbitrarily clipped list.
  const header=rawAnchor&&headers[step.key];
  const anchor=rawAnchor&&rawAnchor.height>viewport.height*.56&&header?{x:rawAnchor.x+header.x,y:rawAnchor.y+header.y,width:header.width,height:header.height}:rawAnchor&&rawAnchor.height>viewport.height*.72?{...rawAnchor,height:Math.min(rawAnchor.height,viewport.height*.52)}:rawAnchor;
- useEffect(()=>{setIndex(0);if(guideOpen&&!previousGuide.current){Keyboard.dismiss();setReady(false)}previousGuide.current=guideOpen},[guideOpen,signature]);
+ useEffect(()=>{setIndex(0);if(guideOpen&&!previousGuide.current){Keyboard.dismiss();setReady(false)}if(!guideOpen)setReady(false);previousGuide.current=guideOpen},[guideOpen,signature]);
  useEffect(()=>{
   if(!guideOpen||!viewport.height)return;
-  setReady(true);
-  if(!anchor)return;
+  setReady(false);
+  if(!anchor){const timer=setTimeout(()=>setReady(true),350);return()=>clearTimeout(timer)}
   const max=Math.max(0,contentHeight.current-viewport.height);
   const target=Math.max(0,Math.min(max,anchor.y-Math.min(130,viewport.height*.23)));
-  if(Math.abs(offsetRef.current-target)>3){scroll.current?.scrollTo({y:target,animated:!reduced});if(reduced){offsetRef.current=target;setOffset(target)}}
- },[guideOpen,index,signature,anchor?.x,anchor?.y,anchor?.height,viewport.height,reduced]);
+  const moving=Math.abs(offsetRef.current-target)>3;
+  if(moving)scroll.current?.scrollTo({y:target,animated:!reduced&&index!==0});
+  if(reduced||index===0){offsetRef.current=target;setOffset(target)}
+  const timer=setTimeout(()=>{setOffset(offsetRef.current);setReady(true)},moving&&!reduced&&index!==0?420:65);
+  return()=>clearTimeout(timer);
+ },[guideOpen,index,signature,anchor?.x,anchor?.y,anchor?.width,anchor?.height,viewport.height,reduced]);
  const shownAnchor=anchor?{...anchor,y:anchor.y-offset}:undefined;
- const next=()=>{if(index+1>=safeSteps.length){onGuideClose();return}setIndex(v=>Math.min(v+1,safeSteps.length-1))};
+ const next=()=>{if(index+1>=safeSteps.length){onGuideClose();return}setReady(false);setIndex(v=>Math.min(v+1,safeSteps.length-1))};
  const iconColor=styles.accent.color,tint=styles.art.backgroundColor;
  const arrow=(open:boolean)=><View style={{transform:[{rotate:open?'-90deg':'90deg'}]}}><WalletNavIcon name="chevron-right" size={16} color={iconColor}/></View>;
  const note=(body:string)=><Text style={styles.note}>{body}</Text>;
