@@ -32,3 +32,7 @@ Tiss Admin 02b3a81d2c052211c1d9cd7f117d904e25028691
 Admin Finance snapshot states candidate
 Consumer 0bc74032df1c46cd836b6e280ca57bd1f7796084
 Tiss Admin 02b3a81d2c052211c1d9cd7f117d904e25028691
+
+Admin Wallet review scope candidate and Finance snapshot retest
+Consumer 2b080db9989884700389b4b17f36cd04c8e4c1e5
+Tiss Admin 0e71d6cd80a461669b131d2ecb23e9d8f3f0e6a0

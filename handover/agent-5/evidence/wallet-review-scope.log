@@ -1,0 +1,219 @@
+Wallet review scope and Finance snapshot reproduction
+Consumer 2b080db9989884700389b4b17f36cd04c8e4c1e5
+Tiss Admin 0e71d6cd80a461669b131d2ecb23e9d8f3f0e6a0
+Patch 0013 and Finance patch 0012 independently passed git apply --check at this Admin base.
+Synthetic inputs and socket-only PostgreSQL. No hosted backend or provider requests.
+Wallet review Admin component and auth tests
+TAP version 13
+# Subtest: the queue requires the current reviewer grant and an AAL2 session
+ok 1 - the queue requires the current reviewer grant and an AAL2 session
+  ---
+  duration_ms: 7.55409
+  type: 'test'
+  ...
+# Subtest: empty, unavailable, and malformed data give distinct results without review actions
+ok 2 - empty, unavailable, and malformed data give distinct results without review actions
+  ---
+  duration_ms: 4.726243
+  type: 'test'
+  ...
+# Subtest: withdrawal approval names the policy-backed tier and sends only the exact reviewed record
+ok 3 - withdrawal approval names the policy-backed tier and sends only the exact reviewed record
+  ---
+  duration_ms: 16.967079
+  type: 'test'
+  ...
+# Subtest: selecting another queue clears the old rows and invalidates their forms and signed URLs
+ok 4 - selecting another queue clears the old rows and invalidates their forms and signed URLs
+  ---
+  duration_ms: 1.577003
+  type: 'test'
+  ...
+# Subtest: revocation, reviewer changes and uncertain decisions cannot produce a false review success
+ok 5 - revocation, reviewer changes and uncertain decisions cannot produce a false review success
+  ---
+  duration_ms: 2.544439
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 480.269924
+
+> wantiss-admin-rn@0.12.0 typecheck
+> tsc --noEmit
+
+Admin TypeScript exited 0.
+Admin npm run test:auth
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+Wallet review authority and reused Agent 4 lifecycle tests on PostgreSQL 17.6
+TAP version 13
+# Subtest: Wallet candidates verify transfer replay, holds, identity, closure, replacement and refunds on a disposable cluster
+    # Subtest: receiving credentials stay stable and are never issued to another account
+    ok 1 - receiving credentials stay stable and are never issued to another account
+      ---
+      duration_ms: 9.360873
+      type: 'test'
+      ...
+    # Subtest: concurrent transfer retries debit and credit once and hide activity from a third account
+    ok 2 - concurrent transfer retries debit and credit once and hide activity from a third account
+      ---
+      duration_ms: 58.397209
+      type: 'test'
+      ...
+    # Subtest: active holds and blocks deny debits, allow posted credits, and preserve rollback
+    ok 3 - active holds and blocks deny debits, allow posted credits, and preserve rollback
+      ---
+      duration_ms: 15.239004
+      type: 'test'
+      ...
+    # Subtest: unverified identity allows exactly 1000 HTG and atomically refuses a further transfer
+    ok 4 - unverified identity allows exactly 1000 HTG and atomically refuses a further transfer
+      ---
+      duration_ms: 25.127403
+      type: 'test'
+      ...
+    # Subtest: closure requires eligibility and recent TOTP, then replacement isolates old activity and queues one manual refund
+    ok 5 - closure requires eligibility and recent TOTP, then replacement isolates old activity and queues one manual refund
+      ---
+      duration_ms: 91.821498
+      type: 'test'
+      ...
+    1..5
+ok 1 - Wallet candidates verify transfer replay, holds, identity, closure, replacement and refunds on a disposable cluster
+  ---
+  duration_ms: 2247.389986
+  type: 'test'
+  ...
+# Subtest: Wallet review candidate reuses member and reviewer IDs across document intake, policy, approval and readback
+    # Subtest: submitted identity documents are available only to the authorized AAL2 reviewer
+    ok 1 - submitted identity documents are available only to the authorized AAL2 reviewer
+      ---
+      duration_ms: 90.440463
+      type: 'test'
+      ...
+    # Subtest: withdrawal approval reads the latest protected policy and preserves document scope and review identity
+    ok 2 - withdrawal approval reads the latest protected policy and preserves document scope and review identity
+      ---
+      duration_ms: 72.022999
+      type: 'test'
+      ...
+    1..2
+ok 2 - Wallet review candidate reuses member and reviewer IDs across document intake, policy, approval and readback
+  ---
+  duration_ms: 2048.87688
+  type: 'test'
+  ...
+1..2
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4349.042462
+Finance snapshot retest against the refreshed Admin base
+TAP version 13
+# Subtest: missing grant and old account state never read as a successful empty queue
+ok 1 - missing grant and old account state never read as a successful empty queue
+  ---
+  duration_ms: 136.089647
+  type: 'test'
+  ...
+# Subtest: failed requests offer retry and empty is reserved for a successful read
+ok 2 - failed requests offer retry and empty is reserved for a successful read
+  ---
+  duration_ms: 90.513126
+  type: 'test'
+  ...
+# Subtest: a fetched row reviews only under the exact approval grant
+ok 3 - a fetched row reviews only under the exact approval grant
+  ---
+  duration_ms: 192.452068
+  type: 'test'
+  ...
+# Subtest: a response for the previous staff account is discarded
+ok 4 - a response for the previous staff account is discarded
+  ---
+  duration_ms: 49.938165
+  type: 'test'
+  ...
+# Subtest: the sample volume chart and range controls only appear in preview
+ok 5 - the sample volume chart and range controls only appear in preview
+  ---
+  duration_ms: 125.259851
+  type: 'test'
+  ...
+# Subtest: idle and loading Finance suppress transaction totals and empty lists
+ok 6 - idle and loading Finance suppress transaction totals and empty lists
+  ---
+  duration_ms: 93.862301
+  type: 'test'
+  ...
+# Subtest: Finance rejects denied, failed and malformed snapshots, then retries into a confirmed empty state
+ok 7 - Finance rejects denied, failed and malformed snapshots, then retries into a confirmed empty state
+  ---
+  duration_ms: 664.633896
+  type: 'test'
+  ...
+# Subtest: a successful snapshot uses the same real row IDs in Transactions, Wallet and Refunds
+ok 8 - a successful snapshot uses the same real row IDs in Transactions, Wallet and Refunds
+  ---
+  duration_ms: 82.611245
+  type: 'test'
+  ...
+# Subtest: a late Finance snapshot cannot populate a different signed-in account
+ok 9 - a late Finance snapshot cannot populate a different signed-in account
+  ---
+  duration_ms: 32.071172
+  type: 'test'
+  ...
+# Subtest: generic Finance sections show the unavailable state without reading prototype stores
+ok 10 - generic Finance sections show the unavailable state without reading prototype stores
+  ---
+  duration_ms: 14.972339
+  type: 'test'
+  ...
+# Subtest: legacy drawer links give closable notices without prototype reads or action handlers
+ok 11 - legacy drawer links give closable notices without prototype reads or action handlers
+  ---
+  duration_ms: 18.024426
+  type: 'test'
+  ...
+# Subtest: dedicated Goodies settlement continues through its existing renderer
+ok 12 - dedicated Goodies settlement continues through its existing renderer
+  ---
+  duration_ms: 13.088834
+  type: 'test'
+  ...
+# Subtest: the Wallet policy tab keeps its existing protected editor
+ok 13 - the Wallet policy tab keeps its existing protected editor
+  ---
+  duration_ms: 42.247575
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2099.003275
+
+> wantiss-admin-rn@0.12.0 typecheck
+> tsc --noEmit
+
+Finance candidate Admin TypeScript exited 0.
