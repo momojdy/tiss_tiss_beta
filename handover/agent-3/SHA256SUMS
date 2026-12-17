@@ -1,4 +1,4 @@
-98ebe0ee9623519f3f55e6b2fd4790bc635a434dd32118c2aac36aad041dc5b7  ./AGENT_HANDOVER.md
+58539f4c258ec75330c590d3f8727e4a7e2145896ce87a34b9223f1cb28539e9  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -31,7 +31,7 @@ fbfc7a0ec6ba2964331c4d227ea2beb681acc1c6948759a0c5991ef1efa9857c  ./patches/0018
 78ce5654edf138c159a605ebda6fd53031ea120595762ca555e53bf31e3acd2e  ./scripts/admin-home-visual.cjs
 b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy-bindings.cjs
 90730f03b752ad21a6e81c13703be2b226eef713b70f72e54ac419cedfcaf30d  ./scripts/copy-coverage.cjs
-be2fc5aefe5e4a5b83b04187dde90521085f0918918b171adfd463558ef15c4f  ./scripts/feature-visual.cjs
+42f72aec5e3144c8d38dc789c2705bb98b3c425635ef44226704d4154e1e19f0  ./scripts/feature-visual.cjs
 3eb2f39ca4bc1123c03bd42014d4151f3229fabd190ba6091c46822e27c7f071  ./scripts/fixture.cjs
 3dacd7608506dc3895543b75b4a057bb2e090965ce16101959fe9240da92d8c8  ./scripts/member-visual.cjs
 1a2452e1e2f75fea3db6a3bc0412203574f5d95fd9f6aa4f60e3076cb0acdacf  ./scripts/purchase-visual.cjs
@@ -156,6 +156,7 @@ e659ce61ccdc31e4db856b61f27d3885c0f12c33c8b05e41e7bf92ce54cee348  ./verification
 f108497037c954a08319ac39e06fda862c603a36af1ff6b58584914353bf9722  ./verification/next-visual/appearance-before-stayz.log
 103a5738617b38f824095a6a9c0568b4b94f477ab1f22a4b387daa3f10870050  ./verification/next-visual/appearance-persist-after.log
 01b1986fec0be7ca50b1de46f5eda8522c8168898f8b80ebac609dccf0809617  ./verification/next-visual/appearance-persist-before.log
+48cc5ab2d24e8194f872af772cedb43aac30eddf30b2da50bf3a99bda751a9eb  ./verification/next-visual/bidz-current-before.log
 fb13a4d9fe3df7498a8a1fb4d5952ce3334337d4f550516958c85253ab6ceef8  ./verification/next-visual/connections-before.log
 a5619a9dbd5b6266eee0586a551a7e09abc0793e4f99439aa5ff70bd5d4733ec  ./verification/next-visual/connections-en-light.log
 0505f8f77d53addc2b87a1da1d29d7192631f0642030b31728bb93018f2b5bd4  ./verification/next-visual/connections-fr-dark.log

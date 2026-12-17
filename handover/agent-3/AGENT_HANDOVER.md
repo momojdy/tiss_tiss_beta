@@ -30,6 +30,10 @@ Agent 3 prepared [patch 0017](patches/0017-habita-overlay-accessibility.patch) i
 
 [Patch 0019](patches/0019-rideza-overlay-keyboard-accessibility.patch) excludes the covered Rideza controls from keyboard and assistive-technology access, gives the dock tabs their text names and exposes the selected dock and department tabs. The normal Buyer route passed five account settings and matched the recovered fixture’s dock geometry, title weight and search radii. Consumer `98876212ebf71de941d9a0275af93cf3cd85c21c` and Admin `f52b6497dbba84fd8053119a6e024698e599785b` were the verification revisions. Agent 2 integration, access to `Rideza_V5_4_Corrected_Header.html`, approved translations and installed-device verification remain open. [Mounted evidence and reference comparison](verification/next-visual/README.md#rideza)
 
+## Bidz compact category and control reservation
+
+Agent 3 reserves the compact category label spacing, selection metadata, and existing sort and retry controls in `src/screens/Bidz/BidzHomeScreen.tsx`. At 320 pixels, Chromium truncated Collectibles, omitted dock and My bids selection, and lacked button roles for sort and retry. The guarded browse and My bids states, search draft preservation, and offline recovery passed. Agent 2 retains integration. [Baseline](verification/next-visual/bidz-current-before.log)
+
 ## Stayz Results recovery reservation
 
 Agent 3 reused Agent 4’s published property IDs in the mounted Buyer route. Results reproduced a raw user-visible service diagnostic before retrying successfully. [Patch 0013](patches/0013-stayz-results-recovery-feedback.patch) uses the existing generic retry alert. Both browser themes passed retry, the three published fixture rows, property return and the separate empty response. Agent 2 retains application integration. [Mounted results](verification/next-visual/README.md)

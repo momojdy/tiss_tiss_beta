@@ -9,7 +9,7 @@ const [web, out] = process.argv.slice(2);
 const feature = process.env.VISUAL_FEATURE;
 const inventoryCase = feature === 'stayz' && process.env.STAYZ_CASE === 'inventory';
 const bookingsCase = feature === 'glowz' && process.env.GLOWZ_CASE === 'bookings';
-const titles = { goodies: 'Goodies', stayz: 'Stays', glowz: 'Glowz', habita: 'Habita', services: 'Services', rideza: 'Rideza' };
+const titles = { goodies: 'Goodies', stayz: 'Stays', glowz: 'Glowz', habita: 'Habita', services: 'Services', rideza: 'Rideza', bidz: 'Bidz' };
 const title = titles[feature];
 const locale = process.env.VISUAL_LOCALE || 'en';
 const languages = { en: 'English', ht: 'Kreyòl Ayisyen', fr: 'Français', es: 'Español', 'zh-Hans': '简体中文' };
@@ -104,11 +104,11 @@ async function handle({ route, method, endpoint, url, respond }) {
       exercise: async ({ page, context, button, label, signIn }) => {
         const home = page.getByTestId('home-search-input');
         const mainDock = page.getByTestId('home-dock-me');
-        const mainPalette = () => (['habita', 'services', 'rideza'].includes(feature) ? mainDock : home)
+        const mainPalette = () => (['habita', 'services', 'rideza', 'bidz'].includes(feature) ? mainDock : home)
           .evaluate(node => getComputedStyle(node.parentElement).backgroundColor);
         const initialMainColor = await mainPalette();
         if (feature !== 'goodies') await expandCarousel(page, context);
-        if (feature === 'services' || feature === 'rideza') await button(title).press('Enter');
+        if (['services', 'rideza', 'bidz'].includes(feature)) await button(title).press('Enter');
         else await button(title).tap();
         await home.waitFor({ state: 'hidden' });
         const tab = name => page.getByRole('tab', { name, exact: feature !== 'stayz' });
@@ -234,6 +234,84 @@ async function handle({ route, method, endpoint, url, respond }) {
               assert.deepEqual([result.back.width, result.back.height], [36, 36]);
             }
           }
+        } else if (feature === 'bidz') {
+          const root = page.getByTestId('bidz-home-root');
+          const dock = root.getByTestId('bidz-bottom-nav');
+          const panel = root.getByTestId('bidz-panel');
+          const search = root.getByTestId('bidz-search-input');
+          const quick = root.getByTestId('bidz-quick-menu');
+          const unavailable = 'Live auctions, bidding, purchases and auction timers are not available yet.';
+          await root.getByText(unavailable, { exact:true }).first().waitFor();
+          if (dark) {
+            await quick.click();
+            await root.getByTestId('bidz-menu-dark').click();
+          }
+          result.surface = await root.evaluate(node => getComputedStyle(node).backgroundColor);
+          assert.equal(result.surface, dark ? 'rgb(23, 43, 40)' : 'rgb(247, 242, 236)');
+          result.dock = await dock.evaluate(node => ({ width:node.offsetWidth, height:node.offsetHeight,
+            radius:getComputedStyle(node).borderRadius, background:getComputedStyle(node).backgroundColor }));
+          assert.deepEqual(result.dock, { width:viewport.width - 28, height:65, radius:'18px',
+            background:dark ? 'rgba(35, 59, 54, 0.88)' : 'rgba(247, 242, 236, 0.88)' });
+          result.categoryWidths = {};
+          for (const name of ['All', 'Electronics', 'Fashion', 'Home', 'Collectibles', 'Art']) {
+            result.categoryWidths[name] = await button(name, root).getByText(name, { exact:true }).evaluate(node => ({
+              width:node.clientWidth, text:node.scrollWidth,
+            }));
+          }
+          if (process.env.EXPECT_BIDZ_CONTROLS === '1') {
+            for (const { width, text } of Object.values(result.categoryWidths)) assert(text <= width);
+          }
+          await page.screenshot({ path:path.join(out, 'bidz-categories.png'), animations:'disabled' });
+          await search.fill('synthetic auction search');
+          await root.getByText('Search results', { exact:true }).waitFor();
+          await root.getByText(unavailable, { exact:true }).waitFor();
+          const browse = dock.getByRole('tab', { name:'Browse', exact:true });
+          result.browseSelected = await browse.getAttribute('aria-selected');
+          await button('Filters', root).click();
+          await panel.getByText(unavailable, { exact:true }).waitFor();
+          const sort = button('Price: low to high', panel);
+          result.sortButton = await sort.count() === 1;
+          if (result.sortButton) await sort.press('Enter');
+          else await panel.getByText('Price: low to high', { exact:true }).click();
+          await panel.waitFor({ state:'hidden' });
+          assert.equal(await search.inputValue(), 'synthetic auction search');
+          await setConnected(page, false);
+          await root.getByText('You’re offline. Reconnect to check again.', { exact:true }).waitFor();
+          const retry = button('Try again', root);
+          result.retryButton = await retry.count() === 1;
+          await setConnected(page, true);
+          await root.getByText(unavailable, { exact:true }).waitFor();
+          assert.equal(await search.inputValue(), 'synthetic auction search');
+          result.offlineSearchRecovered = true;
+          const bids = dock.getByRole('tab', { name:'My bids', exact:true });
+          await bids.click();
+          result.myBidsSelected = await bids.getAttribute('aria-selected');
+          result.bidFilters = {};
+          for (const name of ['Following', 'Active', 'Won', 'Lost', 'Offers']) {
+            const filter = root.getByRole('tab', { name, exact:true });
+            if (await filter.count()) {
+              await filter.press('Enter');
+              result.bidFilters[name] = await filter.getAttribute('aria-selected');
+            } else {
+              await root.getByText(name, { exact:true }).click();
+              result.bidFilters[name] = null;
+            }
+            await root.getByText(unavailable, { exact:true }).waitFor();
+          }
+          assert.equal(await root.getByRole('button', { name:/^(Bid|Buy|Pay)\b/ }).count(), 0);
+          if (process.env.EXPECT_BIDZ_CONTROLS === '1') {
+            for (const key of ['browseSelected', 'myBidsSelected']) assert.equal(result[key], 'true');
+            assert.deepEqual(Object.values(result.bidFilters), ['true','true','true','true','true']);
+            assert.equal(result.sortButton, true);
+            assert.equal(result.retryButton, true);
+          }
+          await page.screenshot({ path:path.join(out, 'bidz-bidding-guard.png'), animations:'disabled' });
+          await root.getByTestId('bidz-back').click();
+          await root.getByText('Bidz Battles.', { exact:true }).waitFor();
+          await root.getByTestId('bidz-back').click();
+          await home.waitFor();
+          assert.equal(await mainPalette(), initialMainColor);
+          result.mainPalettePreserved = true;
         } else if (feature === 'rideza') {
           const root = page.getByTestId('rideza-home-root');
           const dock = root.getByTestId('rideza-bottom-nav');
