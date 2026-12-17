@@ -1,5 +1,7 @@
 # CMS coverage matrix
 
+Agent 5’s December 17 four-pillar delta traces Wallet and Utility copy, staff authority, merchant operations and Creator surfaces to their source owners. The Business Space Promotions guard uses the existing copy while scoping the legacy view to the active account and workspace. Generic promotion authority remains open. [CMS catalogue](../../handover/agent-5/dec17/CMS-CATALOGUE.md) · [Dependency and permission matrix](../../handover/agent-5/dec17/DEPENDENCY-DELTA.md)
+
 ## Addendum 01
 
 | Surface | Authority | Access | Lifecycle |

@@ -23,7 +23,12 @@ import { useTheme, useS, money, ago, initials, uuid, Status, DAYS, normalizeBusi
 
 import { BusinessApplicationPanel } from './BusinessSpaceApplication';
 
-export function PromotionsPage(){const app=useApp();return isGoodiesWorkspace(app)?<GoodiesPromotionsPage/>:<LegacyPromotionsPage/>;}
+export function PromotionsPage() {
+  const app = useApp();
+  return isGoodiesWorkspace(app)
+    ? <GoodiesPromotionsPage />
+    : <LegacyPromotionsPage key={JSON.stringify([app.userId, app.biz.id])} />;
+}
 function GoodiesPromotionsPage(){
   const accountCopy = useManagedAccountCopy("dictionary.account.vendor.businessspaceaccountscreens");
 
@@ -36,12 +41,14 @@ function LegacyPromotionsPage() {
 
   const app = useApp(), s = useS(), a = useAct();
   const p = useQ(() => q<any[]>(supabase.from('promotions').select('*').eq('business_id', app.biz.id).order('id', { ascending: false })), [app.biz.id, app.tick]);
+  const rows = Array.isArray(p.d) ? p.d : null;
+  const ready = rows !== null && !p.l && !p.e;
   const tone = (st: string) => (st === 'active' ? 'good' : st === 'ended' ? 'mute' : 'warn');
   return (
     <Pg title={accountCopy("copy_3e7432758251", "Promotions")} onBack={app.back} refreshing={p.l && !!p.d} onRefresh={app.bump} right={app.meta.feats.length ? <Btn small label={accountCopy("copy_4759498ac2a7", "Create")} onPress={() => app.sheet('promo')} /> : null}>
-      {p.e ? <ErrBox e={p.e} retry={p.reload} /> : p.l && !p.d ? <Loading /> : (p.d ?? []).length ? <View style={s.cardFlat}><Divided>{(p.d ?? []).map(x => (
+      {p.e ? <ErrBox e={p.e} retry={p.reload} /> : p.l && !rows?.length ? <Loading /> : !rows ? <ErrBox e="Promotions could not be loaded." retry={p.reload} /> : rows.length ? <View style={s.cardFlat}><Divided>{rows.map(x => (
         <Row key={x.id} left={<FIcon k={x.feature ?? 'goodies'} />} title={x.title} sub={`${x.funded_by === 'platform' ? 'Platform-funded' : 'Vendor-funded'} · ${x.discount_text ?? ''}`} sub2={`${x.redemptions} redemptions${Number(x.vendor_cost) > 0 ? ` · cost to you ${money(x.vendor_cost)}` : ''}`}
-          right={<View style={{ alignItems: 'flex-end', gap: 6 }}><Pill tone={tone(x.status)}>{String(x.status).replace('_', ' ')}</Pill>{x.funded_by === 'vendor' && (x.status === 'active' || x.status === 'paused') ? <Pressable disabled={a.busy} onPress={() => a.run(() => rpc('set_promotion_status', { p_id: x.id, p_status: x.status === 'paused' ? 'active' : 'paused' }))}><Text style={s.link}>{x.status === 'paused' ? accountCopy("copy_d640c7421da0", "Resume") : accountCopy("copy_858e4ba7a29f", "Pause")}</Text></Pressable> : null}</View>} />))}</Divided></View>
+          right={<View style={{ alignItems: 'flex-end', gap: 6 }}><Pill tone={tone(x.status)}>{String(x.status).replace('_', ' ')}</Pill>{ready && x.funded_by === 'vendor' && (x.status === 'active' || x.status === 'paused') ? <Pressable disabled={a.busy} onPress={() => a.run(() => rpc('set_promotion_status', { p_id: x.id, p_status: x.status === 'paused' ? 'active' : 'paused' }))}><Text style={s.link}>{x.status === 'paused' ? accountCopy("copy_d640c7421da0", "Resume") : accountCopy("copy_858e4ba7a29f", "Pause")}</Text></Pressable> : null}</View>} />))}</Divided></View>
         : <View style={s.card}><Empty icon="tag-outline" title={accountCopy("copy_5f47123ef4e4", "No promotions yet")} hint={app.meta.feats.length ? 'Create a voucher or offer.' : 'Activate a feature first.'} cta={app.meta.feats.length ? 'Create promotion' : 'Explore features'} onCta={() => (app.meta.feats.length ? app.sheet('promo') : app.go('explore'))} /></View>}
     </Pg>
   );

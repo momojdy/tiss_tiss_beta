@@ -13,6 +13,8 @@ The audit pinned Consumer `d6c9e1434fcff447285f9693c93be84ce3db5d6a` and Admin `
 
 Agent 3 candidates 0003 and 0004 passed independent native-web playback, restricted viewer, Privacy failure/retry and keyboard return checks in the mounted export. [Exact scope](../../handover/agent-2/evidence/dec17-privacy-moments-web.log)
 
+Agent 5’s Promotions patch 0003 passed all four targeted checks against current Consumer. Goodies stays on its dedicated branch. Generic legacy product, Promotions and reporting authority remains an open cross-pillar dependency. [Reproduction](../../handover/agent-5/scripts/business-promotions-readiness.test.cjs)
+
 Integration order is the independent build repair, the reviewed financial fixture, the current Wallet activity contract, and the scoped QA and Admin deliveries as they arrive. Agent 2 owns shared files and migrations. No deployment approval was granted. [Current reservations](../../handover/agent-2/AGENT_HANDOVER.md)
 
 ## Coordination · 2026-12-14
