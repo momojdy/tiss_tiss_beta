@@ -4,6 +4,8 @@ Engineering coordination for Consumer and Tiss Admin is tracked in the [reposito
 
 The Size Archive tutorial again advances through its numeric steps. Agent 3’s one-condition repair passed Consumer TypeScript, configured lint and Expo web export. [Verification](handover/agent-2/evidence/dec17-size-archive.log)
 
+The Goodies financial concurrency fixture now loads the approved 0.77% FX migrations for its FX cases. The isolated PostgreSQL run passed settlement, refunds, stale quotes, permission denial and idempotent reference publication. [Test results](handover/agent-2/evidence/dec17-financial-concurrency.log)
+
 ## Saved delivery addresses
 
 Signed-in Main Cart, checkout, Buy Now and product delivery use the same address book as Me → Settings → Addresses. Rows show locality, street and unit, recipient and phone, followed by the default and applicable feature tags. The picker separates selection from editing, gives Manage and Add their own actions, and confirms the selected address. Main follows its light and dark palettes.

@@ -4,6 +4,8 @@ Engineering coordination for Consumer and Tiss Admin is tracked in the [reposito
 
 The Size Archive tutorial again advances through its numeric steps. Agent 3’s one-condition repair passed Consumer TypeScript, configured lint and Expo web export. [Verification](handover/agent-2/evidence/dec17-size-archive.log)
 
+The Goodies financial concurrency fixture now loads the approved 0.77% FX migrations for its FX cases. The isolated PostgreSQL run passed settlement, refunds, stale quotes, permission denial and idempotent reference publication. [Test results](handover/agent-2/evidence/dec17-financial-concurrency.log)
+
 The production-readiness program covers the consumer app, Business Space, Tiss Admin, and their shared Supabase backend. Source, isolated evidence, and release authorization are tracked per work item.
 
 ## Integration checkpoint · 2026-12-14
