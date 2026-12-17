@@ -1,0 +1,1 @@
+PASS: two real same-account WebSockets, owner-only join, no public or peer event, no spoof, opaque event ID.

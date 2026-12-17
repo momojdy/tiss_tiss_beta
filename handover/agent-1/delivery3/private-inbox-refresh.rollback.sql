@@ -1,0 +1,7 @@
+drop trigger wantiss_inbox_cursor_refresh on public.message_participant_state;
+drop function private.wantiss_send_inbox_cursor_refresh();
+drop policy wantiss_private_inbox_refresh_read on realtime.messages;
+drop policy wantiss_private_inbox_refresh_restrict_read on realtime.messages;
+drop policy wantiss_private_inbox_refresh_restrict_send on realtime.messages;
+drop policy wantiss_private_inbox_refresh_restrict_update on realtime.messages;
+drop policy wantiss_private_inbox_refresh_restrict_delete on realtime.messages;

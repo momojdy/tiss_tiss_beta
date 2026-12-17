@@ -1,0 +1,5 @@
+PASS: dropping and recreating the managed public schema is detected as an effective-grant change.
+PASS: schema-only rebuild matches 18 catalog and effective-privilege sections, with zero restored operational rows.
+PASS: comparator rejects an unexpected anonymous column grant and owner-policy expansion.
+PASS: rollback restores the clean catalog and effective grants.
+PASS: an incomplete migration ledger snapshot cannot pass as a match.

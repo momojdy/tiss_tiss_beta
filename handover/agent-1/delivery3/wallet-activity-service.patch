@@ -1,0 +1,97 @@
+diff --git a/src/services/walletActivity.ts b/src/services/walletActivity.ts
+new file mode 100644
+index 0000000..11462ab
+--- /dev/null
++++ b/src/services/walletActivity.ts
+@@ -0,0 +1,91 @@
++import { supabase } from '../lib/supabase';
++
++const pageSize = 7;
++const maxRows = 500;
++
++type ActivityFilter = 'all' | 'money' | 'points' | 'transfers';
++type ActivityCategory = 'money' | 'points';
++
++export type WalletActivityRow = {
++  id: string;
++  activity_category: ActivityCategory;
++  source_feature: string;
++  transaction_type: string;
++  direction: string;
++  money_amount: number | string;
++  money_currency: string | null;
++  points_amount: number;
++  status: string | null;
++  title: string;
++  subtitle: string | null;
++  reference_id: string | null;
++  metadata: unknown;
++  created_at: string;
++};
++
++type ActivityOptions = {
++  cutoff: number;
++  filter?: ActivityFilter;
++  signal?: AbortSignal;
++};
++
++async function walletAccount() {
++  const { data, error } = await supabase.auth.getSession();
++  if (error) throw error;
++  const userId = data.session?.user.id;
++  if (!userId) throw new Error('Wallet session unavailable.');
++  return userId;
++}
++
++function assertActive(signal?: AbortSignal) {
++  if (!signal?.aborted) return;
++  const error = new Error('Wallet activity loading was cancelled.');
++  error.name = 'AbortError';
++  throw error;
++}
++
++export async function loadWalletActivity({ cutoff, filter = 'all', signal }: ActivityOptions) {
++  assertActive(signal);
++  const owner = await walletAccount();
++  const rows: WalletActivityRow[] = [];
++  const seen = new Set<string>();
++  let cursor: WalletActivityRow | undefined;
++  while (rows.length < maxRows) {
++    assertActive(signal);
++    const query = supabase.rpc('get_my_wallet_activity_page', {
++      p_expected_owner: owner,
++      p_filter: filter,
++      p_before_created_at: cursor?.created_at ?? null,
++      p_before_id: cursor?.id ?? null,
++      p_before_category: cursor?.activity_category ?? null,
++    });
++    const { data, error } = await (signal ? query.abortSignal(signal) : query);
++    assertActive(signal);
++    if (error) throw error;
++    if (!Array.isArray(data) || data.length > pageSize) throw new Error('Invalid Wallet activity response.');
++
++    let reachedCutoff = false;
++    for (const row of data as WalletActivityRow[]) {
++      const createdAt = Date.parse(row.created_at);
++      if (!Number.isFinite(createdAt) || typeof row.id !== 'string' ||
++          (row.activity_category !== 'money' && row.activity_category !== 'points')) {
++        throw new Error('Invalid Wallet activity row.');
++      }
++      const key = row.activity_category + ':' + row.id;
++      if (seen.has(key)) throw new Error('Wallet activity pagination did not advance.');
++      seen.add(key);
++      if (createdAt < cutoff) {
++        reachedCutoff = true;
++        break;
++      }
++      rows.push(row);
++      if (rows.length === maxRows) break;
++    }
++    if (reachedCutoff || data.length < pageSize) break;
++    cursor = data[data.length - 1] as WalletActivityRow;
++  }
++
++  if (await walletAccount() !== owner) throw new Error('Wallet session changed.');
++  assertActive(signal);
++  return rows;
++}

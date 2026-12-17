@@ -1,0 +1,116 @@
+diff --git a/supabase/functions/_shared/moneyRequestPaymentVerification.ts b/supabase/functions/_shared/moneyRequestPaymentVerification.ts
+new file mode 100644
+index 0000000..e5c9971
+--- /dev/null
++++ b/supabase/functions/_shared/moneyRequestPaymentVerification.ts
+@@ -0,0 +1,43 @@
++const twoDecimalCurrencies = new Set(['USD', 'HTG', 'DOP', 'CAD', 'PHP']);
++
++type WalletPaymentTerms = {
++  amount: unknown;
++  currency: unknown;
++  stripe_payment_intent_id: string | null;
++};
++
++type CapturedPayment = {
++  id: string;
++  status: string;
++  currency: string;
++  amount_received: number;
++};
++
++export function verifyMoneyRequestPayment(
++  expectedIntent: string,
++  payment: WalletPaymentTerms,
++  captured: CapturedPayment,
++) {
++  if (captured.id !== expectedIntent || captured.status !== 'succeeded') {
++    throw new Error('The Stripe PaymentIntent could not be verified.');
++  }
++  if (payment.stripe_payment_intent_id !== null && payment.stripe_payment_intent_id !== captured.id) {
++    throw new Error('The wallet payment is linked to another PaymentIntent.');
++  }
++
++  const currency = typeof payment.currency === 'string' ? payment.currency.toUpperCase() : '';
++  if (!twoDecimalCurrencies.has(currency) || captured.currency.toUpperCase() !== currency) {
++    throw new Error('Captured currency does not match the wallet payment.');
++  }
++
++  const amount = typeof payment.amount === 'number' || typeof payment.amount === 'string'
++    ? String(payment.amount)
++    : '';
++  const parts = /^(\d+)(?:\.(\d{1,2}))?$/.exec(amount);
++  if (!parts) throw new Error('The wallet payment amount is invalid.');
++  const minorUnits = BigInt(parts[1]) * 100n + BigInt((parts[2] ?? '').padEnd(2, '0'));
++  if (minorUnits <= 0n || !Number.isSafeInteger(captured.amount_received) ||
++      minorUnits !== BigInt(captured.amount_received)) {
++    throw new Error('Captured amount does not match the wallet payment.');
++  }
++}
+diff --git a/supabase/functions/rapid-api/index.ts b/supabase/functions/rapid-api/index.ts
+index f0151a9..a5a843b 100644
+--- a/supabase/functions/rapid-api/index.ts
++++ b/supabase/functions/rapid-api/index.ts
+@@ -1,4 +1,5 @@
+ import { serveWithSentry } from '../_shared/serveWithSentry.ts';
++import { verifyMoneyRequestPayment } from '../_shared/moneyRequestPaymentVerification.ts';
+ import Stripe from "npm:stripe@18.5.0";
+ import {
+   resolveGoodiesDisputeState,
+@@ -257,7 +258,7 @@ throw new Error(
+ const { data: walletPayment, error: paymentError } =
+ await supabase
+ .from("wallet_payments")
+-.select("id, status, money_request_id")
++.select("id, status, money_request_id, amount, currency, stripe_payment_intent_id")
+ .eq("money_request_id", moneyRequestId)
+ .eq(
+ "metadata->>stripe_checkout_session_id",
+@@ -280,23 +281,30 @@ await stripe.paymentIntents.retrieve(
+ paymentIntent.id
+ );
+ 
+-if (verifiedPaymentIntent.status !== "succeeded") {
+-throw new Error(
+-"Stripe PaymentIntent is not succeeded."
+-);
+-}
+-
+-// Save the PaymentIntent ID on the row before settling.
+-const { error: updateError } = await supabase
+-.from("wallet_payments")
+-.update({
+-stripe_payment_intent_id:
+-verifiedPaymentIntent.id,
+-})
+-.eq("id", walletPayment.id);
+-
+-if (updateError) {
+-throw updateError;
++verifyMoneyRequestPayment(paymentIntent.id, walletPayment, verifiedPaymentIntent);
++
++// Claim the unbound row without overwriting a concurrent binding.
++if (walletPayment.stripe_payment_intent_id === null) {
++  const { data: bound, error: updateError } = await supabase
++    .from("wallet_payments")
++    .update({ stripe_payment_intent_id: verifiedPaymentIntent.id })
++    .eq("id", walletPayment.id)
++    .is("stripe_payment_intent_id", null)
++    .select("stripe_payment_intent_id")
++    .maybeSingle();
++
++  if (updateError) throw updateError;
++  if (!bound) {
++    const { data: concurrent, error: bindingError } = await supabase
++      .from("wallet_payments")
++      .select("stripe_payment_intent_id")
++      .eq("id", walletPayment.id)
++      .maybeSingle();
++    if (bindingError) throw bindingError;
++    if (concurrent?.stripe_payment_intent_id !== verifiedPaymentIntent.id) {
++      throw new Error("The wallet payment binding changed before settlement.");
++    }
++  }
+ }
+ 
+ const {
