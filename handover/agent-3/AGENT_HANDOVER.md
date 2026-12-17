@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## Vendor Overview description reservation
+
+Agent 3 reserves only the financial-summary error description passed from `src/screens/businessSpace/BusinessSpaceHomeScreen.tsx` into the existing error component. The browser rendered the generic sanitized message in place of the registered Vendor copy. Agent 2 retains integration. Agent 5 retains authorship.
+
 ## Wardrobe import and protected source guard candidates
 
 Agent 3 delivered [0023](patches/0023-wardrobe-album-selection-accessibility.patch) for album photo selection and the Back label in `WardrobeImportPreview.tsx`. Chromium verified selection, keyboard import, simulated camera return and sheet dismissal across five account language settings. Consumer `11b65a827b2f66e111af6224116e4e52d054c31d` and Admin `17ef9b460d6ca673e745ce761405ad124e36beab` were current for the replay. Agent 5 retains paired catalogues and authored copy. [Reproduction and PNG](verification/next-visual/README.md#wardrobe-import)
