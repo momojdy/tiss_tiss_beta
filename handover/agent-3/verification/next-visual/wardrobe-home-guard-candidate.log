@@ -1,0 +1,39 @@
+✔ WTX-TB-003 freezes existing approved Home source, with exact authorized integrations (165.44235ms)
+✔ WTX-TB-003 publication fixtures use only existing sample IDs, merchant identity and distinct content layouts (3.711837ms)
+✔ WTX-TB-003 every filter applies independently, with no fictitious production data (1.189898ms)
+✔ WTX-TB-003 follow and feedback isolate creator, merchant, publication and collection scopes (0.595614ms)
+✔ WTX-TB-003 scroll direction hysteresis reproduces collapse, reverse reveal, overscroll and return to top (0.277557ms)
+✔ WTX-TB-003 actual creator and shop menu layouts expose distinct controls and do not mutate on close (0.709115ms)
+✔ WTX-TB-003 actual feed callbacks retain post identity, route to existing shop products and update filter state (7.770414ms)
+✔ a signed-in member’s publication Like is written to their profile and the button reflects the stored value (9.215496ms)
+✔ WTX-TB-003 preview-only integration retains real channels, one vertical body, existing shop journey and no network or payment dependency (1.320123ms)
+✔ WTX-TB-003 hotfix rejects unsupported React Native absolute-fill property and restores the original journey (0.888645ms)
+✔ WTX-TB-003 founder correction shares the existing product Top appearance and preserves the original dock and tabs (16.969717ms)
+✔ WTX-TB-003 shop rings use existing preview and live availability and exact Wantiss palette (0.570247ms)
+✔ Founder correction: Home dock switches to For You or resets the current vertical owner (0.275984ms)
+✔ Founder correction: lifted cart has solid backing and dock finish; caption expansion and Top are reusable (0.231267ms)
+✔ Founder correction: sample comment count, empty state, replies and likes are scoped to the publication (1.273834ms)
+✔ Founder correction: Home, Cart and Me use the same dock with selected color and scoped preview owner (0.827663ms)
+✔ Founder-approved Me typography and row glyphs preserve all font sizes and authorized source (3.616394ms)
+✔ Founder-approved original Me silhouettes use balanced outlines, preserve both row layouts and dispatch original callbacks (23.00911ms)
+✔ WTX-TB-004 locked Me and separate local profile journey (7.317685ms)
+✔ WTX-TB-004B uses glass surfaces and shared wishlist/preview avatar without changing Me (0.718079ms)
+✔ WTX-TB-004C profile badges enter shared gift activity and privacy (0.596566ms)
+✔ WTX-TB-004D gift bubbles float around the private avatar, respecting motion and existing gift history (1.296688ms)
+✔ WTX-TB-004G centered gift bubbles and inline compact social recognition (0.889306ms)
+✔ WTX-TB-004H compact membership and glass journey cards retain preview actions (3.553579ms)
+✔ WTX-TB-004I wish discovery uses two balanced columns and thin settings icon (0.240501ms)
+✔ WTX-TB-005 recording membership preview, tier eligibility and protected host integration (14.197952ms)
+✔ WTX-TB-005B original Wantiss membership visual identity preserves interactions (4.554864ms)
+✔ WTX-TB-005C all seven tiers are reachable and native pager tracks selected tier (0.270897ms)
+✔ WTX-TB-005D membership overview renders for every selected tier without unbound identifiers (105.447001ms)
+✔ WTX-TB-005F original card layout and material scroll indicator (0.673812ms)
+✔ WTX-TB-005H purple Basic tier preserves compact cards and dynamic pager (0.620802ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1383.438943

@@ -1,12 +1,10 @@
 # Agent 3 · Visual implementation
 
-## Wardrobe import reservation
+## Wardrobe import and protected source guard candidates
 
-Agent 3 reserves the photo selection metadata and Back label in `src/screens/Main/profilePreview/membership/WardrobeImportPreview.tsx`. On Consumer `ae54617f7aa58783f43946859ee937561eb6214e`, the mounted French dark baseline retained album and camera preview behavior and reproduced missing browser selected state and an English Back label. Agent 2 retains integration. Agent 5 retains paired catalogue and authored copy. [Mounted baseline](verification/next-visual/wardrobe-before-fr-dark.log)
+Agent 3 delivered [0023](patches/0023-wardrobe-album-selection-accessibility.patch) for album photo selection and the Back label in `WardrobeImportPreview.tsx`. Chromium verified selection, keyboard import, simulated camera return and sheet dismissal across five account language settings. Consumer `11b65a827b2f66e111af6224116e4e52d054c31d` and Admin `17ef9b460d6ca673e745ce761405ad124e36beab` were current for the replay. Agent 5 retains paired catalogues and authored copy. [Reproduction and PNG](verification/next-visual/README.md#wardrobe-import)
 
-## Protected Membership and Wardrobe guard reservation
-
-Agent 3 reserves only the two Membership and Wardrobe file records in the existing `accountCopy` section of `docs/homepage/WTX_DEC17_REVIEWED_SURFACES.json` for an isolated candidate. It will use exact inverse edits for the confirmed presentation source and keep the original protected baselines. Agent 2 retains authority to integrate the reviewed guard change.
+Agent 3 delivered [0024](patches/0024-membership-and-wardrobe-exact-source-guard.patch) for the two reserved entries in `docs/homepage/WTX_DEC17_REVIEWED_SURFACES.json`. The runner reconstructed both original protected blobs and rejected an extra edit in both files. Home/Following passed 31 of 31, Main extraction passed 157 of 157, and the scoped purchase guard passed 20 of 20. Agent 2 owns application and guard integration and should record the verified revision. Review 0022, 0023 and 0024 in that order. Agent 4 retains installed-device verification. [Exact source and results](verification/next-visual/README.md#exact-membership-and-wardrobe-source-guard)
 
 ## Konsoliss calculator candidate
 
@@ -18,7 +16,7 @@ Current main includes the Skin Archive build and browser footer repairs at `c8d1
 
 ## Membership catalogue and render readback
 
-[Patch 0022](patches/0022-membership-managed-copy-test-harness.patch) restores the WTX-TB-005D seven-tier regression by supplying the managed-copy hook in the test dependency map. The original assertion remains active. The latest paired catalogue at Consumer `8ea9994309bbb49ce5297c5bc71719f7fbbb250f` and Admin `17ef9b460d6ca673e745ce761405ad124e36beab` has 77 registered Membership fields. Chromium confirmed French managed copy, per-field English fallback, seven tier designs, 92 benefit-detail opens per theme and four offer categories. The separate protected Home guard still flags the Membership source change and needs Agent 2 and Agent 4 review. Agent 5 retains authored locale publication. Agent 2 retains source integration. [Mounted and guard evidence](verification/next-visual/README.md#membership-managed-copy-readback)
+[Patch 0022](patches/0022-membership-managed-copy-test-harness.patch) restores the WTX-TB-005D seven-tier regression by supplying the managed-copy hook in the test dependency map. The original assertion remains active. The latest paired catalogue at Consumer `8ea9994309bbb49ce5297c5bc71719f7fbbb250f` and Admin `17ef9b460d6ca673e745ce761405ad124e36beab` has 77 registered Membership fields. Chromium confirmed French managed copy, per-field English fallback, seven tier designs, 92 benefit-detail opens per theme and four offer categories. The exact source guard candidate above passed locally and awaits Agent 2 and Agent 4 review. Agent 5 retains authored locale publication. Agent 2 retains source integration. [Mounted and guard evidence](verification/next-visual/README.md#membership-managed-copy-readback)
 
 December 17, 2026. WP-03 and the visual portions of WP-09 and WP-36 are active. Reviewed Consumer `4d8b18a0613fdf5dfe4520abeceea9c8e6c55133` and Tiss Admin `0fe3d51fd773fad01133814d7170978f57c6f75c`. The later Wallet and Creator runs use the exact isolated patch set below.
 

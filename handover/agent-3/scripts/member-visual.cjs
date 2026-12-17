@@ -27,6 +27,9 @@ const managedMembership = kind === 'membership-readback' && process.env.MEMBERSH
 const membershipKey = 'dictionary.account.me.membershippreview';
 const membershipComparison = managedMembership ? (code === 'fr' ? 'QA · Comparaison' : 'QA · Comparison') : 'Membership comparison';
 const membershipStart = managedMembership ? 'QA · Membership start' : 'Start your membership journey';
+const wardrobeKey = 'dictionary.account.me.wardrobeimportpreview';
+const managedWardrobe = kind === 'wardrobe' && process.env.WARDROBE_MANAGED_COPY === '1';
+const wardrobeTitle = managedWardrobe ? (code === 'fr' ? 'QA · Choix des photos' : 'QA · Choose photos') : 'Choose photos';
 const populated = process.env.SOCIAL_PROFILE_DATA === 'populated';
 const moments = kind === 'moments';
 const personal = kind === 'personal';
@@ -84,6 +87,13 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
     await visit({ origin: 'http://127.0.0.1:' + server.address().port, viewport,
       language: languages[code], reducedMotion: 'reduce',
       handle: async ({ route, endpoint, method, url, respond }) => {
+        if (managedWardrobe && method === 'POST' && endpoint === '/functions/v1/wantiss-public-content') {
+          const { locale } = route.request().postDataJSON();
+          const payload = locale === 'en' ? { screen_f801acb5:'QA · Choose photos', screen_f27c8ff4:'QA · Album photo {number}' } :
+            locale === 'fr' ? { screen_f801acb5:'QA · Choix des photos', screen_f27c8ff4:'' } : null;
+          await respond({ content:payload ? [{ content_key:wardrobeKey, locale, version:1, payload }] : [], assets:[] });
+          return true;
+        }
         if (managedMembership && method === 'POST' && endpoint === '/functions/v1/wantiss-public-content') {
           const { locale } = route.request().postDataJSON();
           const payload = locale === 'en' ? { screen_9163270a:'QA · Comparison', screen_7ebaa5de:membershipStart } :
@@ -477,6 +487,9 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
         await privatePage.waitFor();
         if (kind === 'wardrobe') {
           const registry = require('../../../src/content/accountSurfaceCopy.json');
+          const registered = registry.some(document => document.key === wardrobeKey);
+          if (managedWardrobe) assert.equal(registered, true);
+          const labelFor = name => registered ? t(name) : name;
           const wardrobe = button('My wardrobe', privatePage);
           const sheet = id('wardrobe-source-sheet');
           const confirm = id('wardrobe-import-confirm');
@@ -486,16 +499,18 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           };
           await openSource();
           await id('wardrobe-source-album').press('Enter');
-          await label('Choose photos').waitFor();
+          await label(managedWardrobe ? wardrobeTitle : labelFor('Choose photos')).waitFor();
           assert.equal(await confirm.isDisabled(), true);
-          const photo = button('Wardrobe photo 1');
-          const nextPhoto = button('Wardrobe photo 2');
+          const photoLabel = index => (managedWardrobe ? 'QA · Album photo {number}' : labelFor('Wardrobe photo {number}')).replace('{number}', String(index));
+          const photo = button(photoLabel(1));
+          const nextPhoto = button(photoLabel(2));
           await photo.press('Enter');
           await nextPhoto.press('Enter');
-          await confirm.getByText('Import photos (2)', { exact:true }).waitFor();
+          const countCopy = count => labelFor('Import photos') + ' (' + count + ')';
+          await confirm.getByText(countCopy(2), { exact:true }).waitFor();
           const selected = await photo.getAttribute('aria-pressed');
           await photo.press('Enter');
-          await confirm.getByText('Import photos (1)', { exact:true }).waitFor();
+          await confirm.getByText(countCopy(1), { exact:true }).waitFor();
           const deselected = await photo.getAttribute('aria-pressed');
           const localizedBackAvailable = await button(t('Back')).filter({ visible:true }).count() > 0;
           if (process.env.EXPECT_WARDROBE_SELECTION === '1') {
@@ -508,17 +523,17 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           await privatePage.waitFor();
           await openSource();
           await id('wardrobe-source-camera').press('Enter');
-          await button('Simulate capture').press('Enter');
-          await confirm.getByText('Import photos (1)', { exact:true }).waitFor();
-          await button('Retake').waitFor();
+          await button(labelFor('Simulate capture')).press('Enter');
+          await confirm.getByText(countCopy(1), { exact:true }).waitFor();
+          await button(labelFor('Retake')).waitFor();
           const back = button(localizedBackAvailable ? t('Back') : 'Back').filter({ visible:true }).last();
           await back.press('Enter');
           await privatePage.waitFor();
           await openSource();
-          await button('Cancel', sheet).press('Enter');
+          await button(labelFor('Cancel'), sheet).press('Enter');
           await sheet.waitFor({ state:'hidden' });
           cases.push({ selected, deselected, localizedBackAvailable, keyboardImport:true, simulatedCameraReturn:true, keyboardDismissal:true,
-            catalogRegistered:registry.some(document => document.key === 'dictionary.account.me.wardrobeimportpreview') });
+            catalogRegistered:registered, managedWardrobe, fallbackPhotoLabel:photoLabel(2) });
           return;
         }
         if (discussion) {

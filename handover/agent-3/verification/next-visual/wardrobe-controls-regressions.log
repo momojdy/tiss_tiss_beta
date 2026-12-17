@@ -1,0 +1,14 @@
+✔ WTX-TB-005 recording membership preview, tier eligibility and protected host integration (27.562665ms)
+✔ WTX-TB-005B original Wantiss membership visual identity preserves interactions (7.861717ms)
+✔ WTX-TB-005C all seven tiers are reachable and native pager tracks selected tier (0.42664ms)
+✔ WTX-TB-005D membership overview renders for every selected tier without unbound identifiers (109.982666ms)
+✔ WTX-TB-005F original card layout and material scroll indicator (0.560031ms)
+✔ WTX-TB-005H purple Basic tier preserves compact cards and dynamic pager (0.336615ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1065.18899

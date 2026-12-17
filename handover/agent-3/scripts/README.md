@@ -149,3 +149,19 @@ MEMBER_CASE=membership-readback MEMBERSHIP_MANAGED_COPY=1 VISUAL_MODE=dark VISUA
 node --test --test-name-pattern='WTX-TB-005' tests/home-following-preview.test.cjs
 node --test tests/home-following-preview.test.cjs
 ```
+
+## Wardrobe import and the exact source guard
+
+Use Consumer `11b65a827b2f66e111af6224116e4e52d054c31d`. Apply 0022 through 0024 in order. Serve the normal Expo web export with the synthetic fixture settings above. `WARDROBE_MANAGED_COPY=1` seeds two test catalogue values. The historical baseline at `ae54617f7aa58783f43946859ee937561eb6214e` uses neither `WARDROBE_MANAGED_COPY` nor `EXPECT_WARDROBE_SELECTION`.
+
+```sh
+MEMBER_CASE=wardrobe EXPECT_WARDROBE_SELECTION=1 WARDROBE_MANAGED_COPY=1 \
+  VISUAL_MODE=dark VISUAL_LOCALE=fr \
+  node handover/agent-3/scripts/member-visual.cjs WEB_EXPORT OUTPUT
+node handover/agent-3/scripts/check-membership-source-guard.cjs
+node --test tests/home-following-preview.test.cjs
+node --test tests/main-home-refactor.test.cjs
+node --test --test-name-pattern='WTX-TB-001' tests/home-design-preview.test.cjs
+node_modules/.bin/eslint src/screens/Main/profilePreview/membership/WardrobeImportPreview.tsx
+node_modules/.bin/tsc --noEmit
+```
