@@ -37,7 +37,7 @@ for ui_locale in en ht fr es zh-Hans; do
 done
 ```
 
-The copy-binding scanner exits 1 when either repository lacks a referenced literal ID or source string. Dynamic labels require the separate runtime run.
+The copy-binding scanner exits 1 when either repository lacks a referenced literal ID or source string. Dynamic labels require the separate runtime run. Apply the paired Agent 5 catalogue candidates to the isolated checkouts and rerun the same matrix with `VISUAL_CASE=paired-copy` to exercise mounted localized labels, SpotlightGuide and the Utility review using synthetic CMS responses.
 
 
 ## Mounted commerce guard follow-up

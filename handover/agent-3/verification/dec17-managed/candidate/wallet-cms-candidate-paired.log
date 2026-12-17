@@ -1,0 +1,13 @@
+✔ the Consumer reader and Admin dictionary share the same Utility presentation registry (5.50513ms)
+✔ Utility navigation and categories accept managed copy while the preview disclosure stays visible (202.678094ms)
+✔ managed review copy leaves sample amounts, masking and the no-charge state intact (85.154635ms)
+✔ the Account Studio editor uses the same five locale keys as Consumer and can read legacy Chinese (30.313045ms)
+✔ Cash In and Spotlight publish only registered navigation and instructional copy (0.251018ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 673.040335

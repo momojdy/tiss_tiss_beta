@@ -10,8 +10,18 @@ if (!root || !out) throw new Error('Pass the Expo web export and a new evidence 
 const kind = process.env.VISUAL_CASE || 'wallet';
 const mode = process.env.VISUAL_MODE || 'light';
 const locale = process.env.VISUAL_LOCALE || 'en';
-const managedCopyProbe = kind === 'managed-copy';
+const pairedCopyProbe = kind === 'paired-copy';
+const managedCopyProbe = kind === 'managed-copy' || pairedCopyProbe;
 const fixtureContacts = 'Fixture contacts ' + locale;
+const cmsDictionary = require('../../../src/content/accountSurfaceCopy.json');
+const frenchFixture = {
+  Utility: 'Services publics',
+  'Electric Utilities': 'Électricité',
+  'Search biller here': 'Rechercher un fournisseur',
+  'Review Bill': 'Vérifier la facture',
+};
+const languageMarker = { en: 'EN', ht: 'HT', fr: 'FR', es: 'ES', 'zh-Hans': '简体' };
+const fixtureLabel = source => locale === 'fr' && frenchFixture[source] || languageMarker[locale] + ' · ' + source;
 const languages = { en:'English', ht:'Kreyòl Ayisyen', fr:'Français', es:'Español', 'zh-Hans':'简体中文' };
 assert(locale in languages);
 const narrow = mode === 'dark';
@@ -61,6 +71,25 @@ const screenshots = [];
         updated_at: '2026-12-17T00:00:00Z',
         payload: { copy_b450645debe2: fixtureContacts },
       }] : [];
+      if (pairedCopyProbe && requested === locale) {
+        const fixtures = {
+          walletutilityscreen: ['Utility', 'View All', 'Categories', 'Electric Utilities', 'Search biller here',
+            'No billers match your search.', 'Review Bill', 'Total (sample)', 'Next'],
+          wallettopupdirectory: ['How would you like to cash in?', 'Cashing in to your Wantiss Wallet'],
+        };
+        for (const [screen, strings] of Object.entries(fixtures)) {
+          const contentKey = 'dictionary.account.wallet.' + screen;
+          const fields = cmsDictionary.find(entry => entry.key === contentKey)?.fields ?? [];
+          const payload = {};
+          for (const source of strings) {
+            const field = fields.find(item => item.fallback === source);
+            assert(field, 'Missing fixture binding for ' + source);
+            payload[field.id] = fixtureLabel(source);
+          }
+          content.push({ content_key: contentKey, payload, locale: requested, version: 1,
+            updated_at: '2026-12-17T00:00:00Z' });
+        }
+      }
       await respond({ content, assets: [] });
       return true;
     } : undefined;
@@ -150,6 +179,49 @@ const screenshots = [];
         await button('Edit amount').click();
         assert.equal(await amount.inputValue(),'20.00');
         cases.push({ feature:'Card funding review and edit return', amount:'USD 20.00', providerInvoked:false });
+        return;
+      }
+      if (pairedCopyProbe) {
+        await button(fixtureContacts).waitFor();
+        await button('Cash In').click();
+        await walletHeader('Cash In', '400');
+        await label(fixtureLabel('How would you like to cash in?')).waitFor();
+        await button('Top-up help').click();
+        await guide.waitFor();
+        const guideTitle = guide.getByText(fixtureLabel('Cashing in to your Wantiss Wallet'), { exact: true });
+        await guideTitle.waitFor();
+        const guideBox = await guideTitle.boundingBox();
+        assert(guideBox && guideBox.x >= 0 && guideBox.x + guideBox.width <= viewport.width + 1);
+        await back();
+        await guide.waitFor({ state: 'detached' });
+        await back();
+        await button('Utility').click();
+        await walletHeader(fixtureLabel('Utility'), '400');
+        await button(fixtureLabel('View All')).click();
+        await walletHeader(fixtureLabel('Categories'), '400');
+        await button(fixtureLabel('Electric Utilities')).click();
+        await walletHeader(fixtureLabel('Electric Utilities'), '400');
+        const search = page.getByRole('textbox', { name: fixtureLabel('Search biller here'), exact: true });
+        await search.fill('No test biller matches');
+        await label(fixtureLabel('No billers match your search.')).waitFor();
+        const emptyBounds = await label(fixtureLabel('No billers match your search.')).boundingBox();
+        assert(emptyBounds && emptyBounds.x >= 0 && emptyBounds.x + emptyBounds.width <= viewport.width + 1);
+        await search.fill('CENECO');
+        await button(/^CENECO/).first().click();
+        const amount = page.getByRole('textbox', { name: 'Bill amount in PHP' });
+        await amount.fill('123');
+        await page.getByPlaceholder('Enter 5-10 Digit Account Number', { exact: true }).fill('123456789');
+        await page.getByPlaceholder('Enter Account Name', { exact: true }).fill('Visual Sample');
+        await button(fixtureLabel('Next')).click();
+        await walletHeader(fixtureLabel('Review Bill'), '400');
+        await label(fixtureLabel('Total (sample)')).waitFor();
+        await label('PHP 133.00').waitFor();
+        await label('Design preview only. No payment will be submitted or funds deducted.').waitFor();
+        assert.equal(await page.getByText('123456789', { exact: true }).count(), 0);
+        await back();
+        assert.equal(await amount.inputValue(), '123');
+        cases.push({ locale, managedSpotlight: true, managedUtilitySearch: true, reviewTotal: 'PHP 133.00',
+          draftPreserved: true });
         return;
       }
       if(kind==='wallet-copy' || managedCopyProbe){
