@@ -11,11 +11,15 @@ home=home.replace("import KonsolissBookSpace from './KonsolissBookSpace';\n",'')
 home=home.replace('const KONSOLISS_DEMO_TOUR_ENABLED = konsolissDemoEnabled();','const KONSOLISS_DEMO_TOUR_ENABLED = true;'); // isolated CMS preview is always illustrative
 for(const name of ['useKonsolissCopy','useCurrentKonsolissContainer','useKonsolissLoadProgress','useKonsolissContainerOccupancy','useKonsolissAssignedContainers','konsolissDemoContainers','supportApi'])home=home.replaceAll("'./"+name+"'","'./previewData'");
 home=home.replaceAll("'../../shared/quickMenu/useFeatureTheme'","'./previewData'").replaceAll("'./KonsolissQuickMenu'","'./PreviewQuickMenu'").replace(', Modal,',',');
+home=home.replace("'../../shared/ui/bottomNavigation'","'./bottomNavigation'");
 home=home.replace(/require\('\.\.\/\.\.\/assets\/konsoliss\/([^']+)'\)/g,(_match,file)=>{const bytes=fs.readFileSync(path.join(root,'src/assets/konsoliss',file));const hash=crypto.createHash('sha256').update(bytes).digest('hex');hashes['assets/'+file]=hash;return '{uri:'+JSON.stringify('https://raw.githubusercontent.com/momojdy/tiss_tiss_beta/main/src/assets/konsoliss/'+file+'?v='+hash)+'}';});
 home="// Generated from the approved consumer homepage. Run sync-konsoliss-preview.cjs.\nimport {Modal} from './PreviewModal';\n"+home;
 put('konsolissHomeScreen.tsx',home);
 for(const name of ['KonsolissContent.tsx','cms/catalog.ts','cms/model.ts','konsolissNumbers.ts','konsolissLoadModel.ts','konsolissOccupancyModel.ts','konsolissPreviewScenarios.ts','useKonsolissPreviewController.ts'])put(name,source(name));
 put('ThinMenuIcon.tsx',fs.readFileSync(path.join(root,'src/shared/quickMenu/ThinMenuIcon.tsx')));
+const bottomNavigation=fs.readFileSync(path.join(root,'src/shared/ui/bottomNavigation.ts'));
+hashes['shared/ui/bottomNavigation.ts']=crypto.createHash('sha256').update(bottomNavigation).digest('hex');
+put('bottomNavigation.ts',bottomNavigation);
 put('KonsolissQuickMenuView.tsx',source('KonsolissQuickMenuView.tsx').replace("'../../shared/featurePalette/contract'","'../../../featurePalette/featurePalette/contract'").replace("'../../shared/featurePalette/UnreadDot'","'../../../featurePalette/featurePalette/UnreadDot'").replace("'../../shared/quickMenu/ThinMenuIcon'","'./ThinMenuIcon'").replace('{Modal,','{').replace(',Modal,',',').replace("import React,", "import {Modal} from './PreviewModal';\nimport React,"));
 put('source-manifest.json',JSON.stringify({generator:'sync-konsoliss-preview.cjs',sources:hashes,generated},null,2)+'\n');
 if(failed)process.exitCode=1;else console.log(check?'PASS: Konsoliss preview matches consumer sources and assets':'Synchronized Konsoliss homepage preview');
