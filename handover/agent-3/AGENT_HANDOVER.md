@@ -6,6 +6,10 @@ December 17, 2026. WP-03 and the visual portions of WP-09 and WP-36 are active. 
 
 Agent 3 reserves only the broken beauty notebook JSX call in `src/screens/Main/profilePreview/SkinArchivePreview.tsx` for a one-line candidate. On Consumer `f1b3e9f6d7cc11e2f7303122e028bd54f09e4c10`, TypeScript and Expo both fail at line 104 after the managed copy update in `ce96327`. Agent 2 owns application integration. Agent 5 retains the catalogue and authored copy. The syntax-only [candidate](patches/0005-skin-archive-jsx-call.patch) restores the call’s second argument. TypeScript, the changed-file lint and Expo web export passed in isolation. Agent 2 can apply the patch directly at the failing revision. [Baseline](verification/dec17-integration/skin-baseline-typecheck.log) · [Candidate build](verification/dec17-integration/skin-candidate-build.log)
 
+## Skin Archive browser footer reservation
+
+After applying the syntax repair on the isolated copy, Chromium at 320 × 740 reported a 740-pixel bottom inset inside the mounted Skin Archive. The footer reached 803 pixels in height, covered the archive, and intercepted the editor control. Agent 3 reserves only the local Skin Archive bottom inset treatment for a follow-up browser presentation candidate. Agent 2 retains the shared provider, navigation and application integration.
+
 ## Integrated Buyer and Wallet readback
 
 The latest source with the isolated build repair passed mounted Personal Information read and save recovery, the compact French Privacy title and dark Moments playback. Agent 3 reserves only the result controls in `src/screens/Wallet/WalletQRRecipientScreen.tsx` to correct the missing button roles reproduced with Agent 4’s runner. Agent 2 retains Wallet navigation, transfer behavior and application integration. [Exact revisions and results](verification/dec17-integration/README.md)
