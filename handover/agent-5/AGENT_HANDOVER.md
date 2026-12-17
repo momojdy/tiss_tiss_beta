@@ -95,8 +95,12 @@ Consumer `3790ce9` and Admin `f52b649` add the dedicated General feature and imp
 
 ## Business Space legacy payout read scope
 
-[Patch 0022](patches/0022-consumer-legacy-payout-read-scope.patch) ties generic balances, ledger rows and payout requests to current workspace data and keeps the existing Goodies path separate. Thirty-three focused and regression cases passed. Agent 2 owns source integration. Generic reporting, payout execution and cross-role financial record acceptance still require Agent 1's approved contracts and founder decisions. [Scope and stable IDs](dec17/LEGACY-PAYOUT-READ.md) · [Sanitized results](evidence/legacy-payout-read-scope.log)
+[Patch 0022](patches/0022-consumer-legacy-payout-read-scope.patch) ties generic balances, ledger rows and payout requests to current workspace data and keeps the existing Goodies path separate. Agent 2 integrated the candidate at Consumer `2a168534aa9075593f187bb76c97ead538133856`. Thirty-three focused and regression checks passed. Mounted local evidence confirms unavailable summary, ledger and history with zero payout submissions. [Mounted evidence](../agent-2/evidence/dec17-business-payouts.json) Generic reporting, payout execution and cross-role financial record acceptance still require Agent 1's approved contracts and founder decisions. [Scope and stable IDs](dec17/LEGACY-PAYOUT-READ.md) · [Sanitized results](evidence/legacy-payout-read-scope.log)
 
 ## Business Space export request receipt
 
 [Patches 0023 and 0024](dec17/BUSINESS-EXPORT-INTAKE.md) return the exact Support case to its requester and expose four Account Studio presentation fields. They reuse the existing owner-scoped intake and the integrated Admin case readback. Twelve focused and Support checks, 29 Goodies regressions and both type checks passed. Agent 2 owns application integration. The request receipt confirms intake only. Fulfilment authority and mounted paired acceptance remain open. [Sanitized results](evidence/business-export-intake.log)
+
+## Sticker Studio write confirmation
+
+[Patch 0025](patches/0025-admin-sticker-studio-recovery.patch) verifies the exact saved and published catalogue, locks uncertain writes until reload and scopes delayed picker results to the same authorized staff member. Thirteen editor, staged SQL and palette checks passed. Admin TypeScript and all 199 Home parity checks passed. Agent 2 owns source integration. Mounted artwork and native picker verification and hosted SQL provenance remain open. [Scope and replay](dec17/STICKER-STUDIO-RECOVERY.md) · [Sanitized results](evidence/sticker-studio-recovery.log)

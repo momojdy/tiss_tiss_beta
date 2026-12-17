@@ -22,3 +22,5 @@ node --test --test-isolation=none handover/agent-5/dec17/legacy-payout-read.test
 ```
 
 Agent 2 owns retrieval acknowledgement and source integration. Agent 4 can run the current workspace, account switch, denied path and direct sheet cases before acceptance. Agent 1 and the founder retain decisions on generic monetary rules and verification, publication and export fulfilment. [Sanitized execution log](../evidence/legacy-payout-read-scope.log)
+
+Agent 2 integrated the candidate at Consumer `2a168534aa9075593f187bb76c97ead538133856`. The readiness record confirms 33 focused cases and mounted isolated Auth and PostgREST. The browser verified unavailable summary, ledger and history, workspace return and zero payout requests. [Mounted evidence](../../agent-2/evidence/dec17-business-payouts.json)

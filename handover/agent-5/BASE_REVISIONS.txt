@@ -77,3 +77,7 @@ Tiss Admin reference ba8bc97be61b130f68d71b7256e78cb16ba868bd
 Paired Business Space export receipt and Admin Account Studio copy
 Consumer fd46eb1432246087a05e9a28b17a4efa6c36cc45
 Tiss Admin 11899397750c6f3fa5348b8569856d30b2c0edaa
+
+Sticker Studio confirmation and authority replay candidate
+Consumer 2a168534aa9075593f187bb76c97ead538133856
+Tiss Admin 11899397750c6f3fa5348b8569856d30b2c0edaa

@@ -1,0 +1,40 @@
+Consumer base 2a168534aa9075593f187bb76c97ead538133856
+Admin base 11899397750c6f3fa5348b8569856d30b2c0edaa
+Node v24.22.3
+Reproduction: ../dec17/STICKER-STUDIO-RECOVERY.md
+Synthetic fixture data. Staged SQL ran in disposable PostgreSQL only.
+
+Unpatched Admin Sticker Studio source
+not ok 2 - failed or stale publication readback requires reload before another write
+not ok 3 - a confirmation from a revoked grant, old staff identity or earlier load never writes
+not ok 4 - an unconfirmed private save cannot show success or be repeated without a new read
+not ok 5 - draft success requires the exact saved CMS row and parsed contents
+not ok 6 - when the picker returns after a staff scope change no asset operation starts
+# tests 6
+# pass 1
+# fail 5
+exit 1 (expected)
+
+Admin patch 0025
+ok 1 - Studio confirms the exact live catalogue before announcing success
+ok 2 - failed or stale publication readback requires reload before another write
+ok 3 - a confirmation from a revoked grant, old staff identity or earlier load never writes
+ok 4 - an unconfirmed private save cannot show success or be repeated without a new read
+ok 5 - draft success requires the exact saved CMS row and parsed contents
+ok 6 - when the picker returns after a staff scope change no asset operation starts
+ok - the staged Sticker Studio gate binds the same synthetic artwork across CMS, picker and retained message
+Combined with six existing Admin Feature Palette recovery cases
+# tests 13
+# pass 13
+# fail 0
+exit 0
+
+Admin Home parity with the exact Consumer source
+# tests 199
+# pass 199
+# fail 0
+exit 0
+
+Admin npm run typecheck: exit 0
+Patch clean baseline, reverse applicability and diff whitespace: exit 0
+No hosted publication, provider call or deployment.
