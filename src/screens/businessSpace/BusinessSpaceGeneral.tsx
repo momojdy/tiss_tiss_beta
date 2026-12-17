@@ -2,6 +2,8 @@ import React, { useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Btn, ErrBox, Field, FIcon, Icon, Loading, Pg, Pill, Row, Section, q, rpc, useAct, useApp, useQ, useS, useTheme } from './BusinessSpaceShared';
 
+import { GeneralFulfillmentSettings } from './GeneralFulfillmentSettings';
+import { GeneralProductsWorkspace } from './GeneralProductsWorkspace';
 import { supabase } from '../../lib/supabase';
 
 type Platform = 'taobao' | '1688';
@@ -60,7 +62,7 @@ export function GeneralFeatureRow() {
       : <Btn small kind="soft" label="Open" onPress={() => app.go('feature', { k: 'general' })} />} />;
 }
 
-/** Dedicated General workspace. Phase 2 only: review and allowance, never legacy listing activation or publishing. */
+/** Dedicated General workspace. Separate ordinary General activation and approved importer access. */
 export function GeneralFeaturePage() {
   const app = useApp(), s = useS(), t = useTheme();
   const general = useGeneralActivation();
@@ -150,7 +152,8 @@ export function GeneralFeaturePage() {
         </View>
       </> : null}
     </>}
-    <Section title="Products" />
-    <View style={s.card}><Text style={s.mut}>Imported and manually created physical products will be managed here when the catalogue is launched.</Text></View>
+    {general.active && general.manage && app.biz.verification !== 'restricted' ? <GeneralProductsWorkspace key={app.userId+':'+app.biz.id} access={eligible&&!status.e ? data??null : null} verified={eligible}/> : null}
+    {general.active && general.manage && app.biz.verification !== 'restricted' ? <GeneralFulfillmentSettings key={app.userId+':'+app.biz.id} /> : null}
   </Pg>;
 }
+

@@ -1,0 +1,23 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.join(__dirname,'..');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+test('client and server use identical canonical source parser',async()=>{
+ const c=await import('../src/screens/businessSpace/generalImportLinks.ts'),s=await import('../supabase/functions/wantiss-general-link/parse.ts');
+ for(const input of ['https://item.taobao.com/item.htm?id=123','分享 https://m.1688.com/offer/123.html?token=private','https://detail.tmall.com/item.htm?id=123']){
+  assert.deepEqual(c.parseSupplierLink(input),s.parseSupplierLink(input));assert.equal(c.parseSupplierLink(input).source_product_id,'123');
+ }
+ for(const input of ['https://m.tb.cn/x','https://qr.1688.com/x','http://item.taobao.com/item.htm?id=1','https://item.taobao.com.attacker.test/item.htm?id=1','https://item.taobao.com:444/item.htm?id=1','https://x@item.taobao.com/item.htm?id=1','https://item.taobao.com/item.htm?id=1&id=2','https://detail.1688.com/offer/abc.html','https://detail.1688.com/offer/1.html https://detail.1688.com/offer/2.html'])for(const parser of [c,s])assert.throws(()=>parser.parseSupplierLink(input),input);
+});
+test('source resolver and photo server reject uncontrolled redirects and bind to authenticated access',()=>{
+ const l=read('supabase/functions/wantiss-general-link/index.ts'),m=read('supabase/functions/wantiss-general-media/index.ts'),i=read('supabase/functions/wantiss-general-media/image.ts');
+ assert.match(l,/method:'HEAD',redirect:'manual'/);assert.match(l,/i<=3/);assert.match(l,/capability_enabled/);assert.match(l,/shortHosts.has/);
+ assert.match(m,/auth.getUser/);assert.match(m,/wantiss_general_media_context/);assert.match(m,/wantiss_general_media_admit/);assert.match(m,/redirect:'error'/);assert.match(m,/createSignedUrl\(a.path,300\)/);
+ assert.match(i,/maxResolutionInMP:12/);assert.match(i,/maxMemoryUsageInMB:90/);assert.match(i,/jpeg.encode/);
+});
+test('General editor never makes supplier cost a retail price or invents fulfillment',()=>{
+ const w=read('src/screens/businessSpace/GeneralProductsWorkspace.tsx'),g=read('src/screens/businessSpace/BusinessSpaceGeneral.tsx'),f=read('src/screens/businessSpace/GeneralFulfillmentSettings.tsx');
+ assert.match(w,/amount\(d.price_minor\)/);assert.match(w,/p_price_minor:minor\(price\)/);assert.match(w,/p_revision:d.revision/);
+ assert.match(w,/wantiss_general_submit_product/);assert.match(w,/d.publication_enabled/);
+ assert.match(g,/GeneralProductsWorkspace/);assert.match(g,/GeneralFulfillmentSettings/);
+ assert.match(f,/wantiss_general_set_delivery_area/);assert.match(f,/wantiss_general_set_store_pickup/);
+ assert.doesNotMatch(w,/APIFY_TOKEN|stripe\.com|service_role/);
+});
