@@ -4900,31 +4900,31 @@
     "page": "products",
     "t": {
       "en": {
-        "v": "Awaiting review",
+        "v": "Draft",
         "s": "reviewed",
         "human_reviewed": false,
         "review_method": "assistant"
       },
       "fr": {
-        "v": "En attente de validation",
+        "v": "Brouillon",
         "s": "reviewed",
         "human_reviewed": false,
         "review_method": "assistant"
       },
       "es": {
-        "v": "Pendiente de revisión",
+        "v": "Borrador",
         "s": "reviewed",
         "human_reviewed": false,
         "review_method": "assistant"
       },
       "zh-Hans": {
-        "v": "待审核",
+        "v": "草稿",
         "s": "reviewed",
         "human_reviewed": false,
         "review_method": "assistant"
       },
       "ht": {
-        "v": "Ap tann verifikasyon",
+        "v": "Bouyon",
         "s": "reviewed",
         "human_reviewed": false,
         "review_method": "assistant"

@@ -12,10 +12,8 @@ declare
  draft uuid;
  market uuid;
  admitted jsonb;
- reviewer uuid:=gen_random_uuid();
  product uuid;
  withdrawal uuid:=gen_random_uuid();
- review uuid;
  apify_draft uuid;
  apify_key uuid:=gen_random_uuid();
  apify_record jsonb;
@@ -28,7 +26,7 @@ declare
 begin
  insert into auth.users(id,email,aud,role,created_at,updated_at,email_confirmed_at,raw_user_meta_data,raw_app_meta_data)
  select u,'manager-rollback-'||u||'@example.invalid','authenticated','authenticated',now(),now(),now(),'{}','{}'
- from unnest(array[owner,outsider,reviewer]) u;
+ from unnest(array[owner,outsider]) u;
  insert into public.businesses(id,name,verification) values
    (business,'Synthetic merchant manager','setup'),(foreign_business,'Synthetic outside business','verified');
  insert into public.business_members(business_id,user_id,role)
@@ -92,7 +90,7 @@ begin
  begin
   perform public.wantiss_merchant_manager_tool('access',resource,'publish_approved_product',business,gen_random_uuid(),
     jsonb_build_object('draft_id',draft,'revision',response->'revision'));
-  raise exception 'Draft published without product approval';
+  raise exception 'Draft published outside the pilot';
  exception when object_not_in_prerequisite_state or insufficient_privilege then null;
  end;
  response:=public.wantiss_merchant_manager_tool('access',resource,'update_product_draft',business,gen_random_uuid(),
@@ -100,28 +98,37 @@ begin
  if public.wantiss_merchant_manager_tool('access',resource,'get_product_draft',business,null,jsonb_build_object('draft_id',draft))->>'description'
      is distinct from 'Synthetic dress without supplier claims' then raise exception 'Patch erased an omitted field'; end if;
 
- -- Moderate a setup-state business through the ordinary staff contract under a pilot grant.
+ -- A setup-state merchant with the pilot grant publishes its own complete draft.
  insert into wantiss_import_private.general_catalogue_pilot_grants(business_id,market_id,user_id,capability,expires_at,reason)
  values(business,market,owner,'publish',now()+interval '15 minutes','Synthetic merchant publication');
+ begin
+  perform public.wantiss_merchant_manager_tool('access',resource,'publish_approved_product',business,gen_random_uuid(),
+    jsonb_build_object('draft_id',draft,'revision',response->'revision'));
+  raise exception 'Ordinary pilot grant bypassed staff review';
+ exception when insufficient_privilege then
+  if sqlerrm <> 'GENERAL_REVIEW_REQUIRED' then raise; end if;
+ end;
+ update wantiss_import_private.general_catalogue_pilot_grants set merchant_direct_publication=true
+  where business_id=business and market_id=market and user_id=owner and capability='publish';
+ begin
+  perform public.wantiss_merchant_manager_tool('access',resource,'publish_approved_product',business,gen_random_uuid(),
+    jsonb_build_object('draft_id',draft,'revision',response->'revision'));
+  raise exception 'Draft with unconfirmed storage published';
+ exception when invalid_parameter_value then
+  if sqlerrm <> 'GENERAL_PRODUCT_INCOMPLETE' then raise; end if;
+ end;
  insert into storage.objects(bucket_id,name,metadata) values(
    'wantiss-general-draft-media',admitted->>'object_path','{"mimetype":"image/jpeg","size":100}'::jsonb
  );
  perform public.wantiss_general_media_finish(owner,business,draft,(admitted->>'id')::uuid,true);
  response:=public.wantiss_merchant_manager_tool('access',resource,'get_product_draft',business,null,jsonb_build_object('draft_id',draft));
- perform public.wantiss_merchant_manager_tool('access',resource,'submit_product_for_review',business,gen_random_uuid(),jsonb_build_object('draft_id',draft,'revision',response->'revision'));
- select id into strict review from wantiss_import_private.general_reviews where draft_id=draft and status='submitted';
- insert into public.wantiss_admin_staff(user_id,display_name,role,status)
- values(reviewer,'Synthetic manager reviewer','staff','active');
- insert into public.wantiss_admin_permission_grants(staff_user_id,permission_key,access_level,granted_by,reason)
- values(reviewer,'importer.moderation.review','manage',reviewer,'Synthetic manager approval');
- perform set_config('request.jwt.claim.sub',reviewer::text,true);
- perform set_config('request.jwt.claims',jsonb_build_object('sub',reviewer,'role','authenticated')::text,true);
- perform public.wantiss_general_admin_decide(review,'approved','Synthetic acceptance');
- response:=public.wantiss_merchant_manager_tool('access',resource,'get_product_draft',business,null,jsonb_build_object('draft_id',draft));
  product:=(public.wantiss_merchant_manager_tool('access',resource,'publish_approved_product',business,gen_random_uuid(),
    jsonb_build_object('draft_id',draft,'revision',response->'revision'))->>'product_id')::uuid;
- if public.wantiss_merchant_manager_storefront('access',resource,business,market,0)#>>'{0,id}' is distinct from product::text then
-  raise exception 'Authorized consumer storefront did not show an unverified merchant approved product';
+ if product is null
+   or exists(select 1 from wantiss_import_private.general_catalogue where id=product and approved_review_id is not null)
+   or exists(select 1 from wantiss_import_private.general_reviews where draft_id=draft)
+   or public.wantiss_merchant_manager_storefront('access',resource,business,market,0)#>>'{0,id}' is distinct from product::text then
+  raise exception 'Authorized storefront did not show a product published directly without admin approval';
  end if;
  perform public.wantiss_merchant_manager_tool('access',resource,'request_product_withdrawal',business,withdrawal,jsonb_build_object('product_id',product));
  if public.wantiss_merchant_manager_withdrawal(outsider,business,withdrawal,true) is not null

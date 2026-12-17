@@ -61,11 +61,12 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
     description: string,
     inputSchema: T,
     readOnlyHint = true,
+    operationName = name,
   ) {
     server.registerTool(name, {
       title: name.replaceAll("_", " "), description, inputSchema, _meta: { securitySchemes },
       annotations: { readOnlyHint, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    }, async (args: Record<string, unknown>) => await call(name, args));
+    }, async (args: Record<string, unknown>) => await call(operationName, args));
   }
 
   registerMediaTools(server, db, access, resource);
@@ -156,7 +157,6 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
   tool("order_product_photos", "Order photos already present in the merchant's draft. Pass every photo ID exactly once.", {
     ...revision, photo_ids: z.array(id).max(24),
   }, false);
-  tool("submit_product_for_review", "Submit the specified draft revision to Tiss Admin for review.", revision, false);
   if (consentUrl?.startsWith("https://")) {
     server.registerTool("request_product_withdrawal", {
       description: "Ask the merchant to confirm withdrawal of one published product in Wantiss. The request does not withdraw the product.",
@@ -173,7 +173,7 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
       return ok({ ...request, approval_url: url.href });
     });
   }
-  tool("publish_approved_product", "Publish a single explicitly approved product through General's existing pilot controls.", revision, false);
+  tool("publish_product", "Publish one complete General listing through the existing merchant and pilot visibility checks.", revision, false, "publish_approved_product");
   tool("set_store_pickup", "Update the merchant's pickup setting for a market.", {
     ...operation, market_id: id, enabled: z.boolean(),
   }, false);

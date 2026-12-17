@@ -16,7 +16,7 @@ test('source resolver and photo server reject uncontrolled redirects and bind to
 test('General editor never makes supplier cost a retail price or invents fulfillment',()=>{
  const w=read('src/screens/businessSpace/GeneralProductsWorkspace.tsx'),g=read('src/screens/businessSpace/BusinessSpaceGeneral.tsx'),f=read('src/screens/businessSpace/GeneralFulfillmentSettings.tsx');
  assert.match(w,/amount\(d.price_minor\)/);assert.match(w,/p_price_minor:minor\(price\)/);assert.match(w,/p_revision:d.revision/);
- assert.match(w,/wantiss_general_submit_product/);assert.match(w,/d.publication_enabled/);
+ assert.match(w,/wantiss_general_publish/);assert.match(w,/editable&&!d.merchant_direct_publication/);assert.match(w,/d.publication_enabled/);
  assert.match(g,/GeneralProductsWorkspace/);assert.match(g,/GeneralFulfillmentSettings/);
  assert.match(f,/wantiss_general_set_delivery_area/);assert.match(f,/wantiss_general_set_store_pickup/);
  assert.doesNotMatch(w,/APIFY_TOKEN|stripe\.com|service_role/);

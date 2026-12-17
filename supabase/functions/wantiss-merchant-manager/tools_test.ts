@@ -20,7 +20,7 @@ Deno.test("MCP advertises merchant tools and validates each batch item before in
   await client.connect(caller);
   try {
     const { tools } = await client.listTools();
-    if (!tools.some((tool: { name: string }) => tool.name === "publish_approved_product") ||
+    if (!tools.some((tool: { name: string }) => tool.name === "publish_product") ||
       tools.some((tool: { name: string }) => /wallet|payment|moderate|sql/.test(tool.name))) throw Error("unexpected tool surface");
     const key = crypto.randomUUID();
     const result = await client.callTool({

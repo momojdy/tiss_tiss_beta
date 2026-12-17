@@ -722,7 +722,7 @@ export function GoodiesProductsPage() {
   const availabilityLock = useRef(false);
   const toggle = async (p: GProduct, v: boolean) => {
     if (!requireManage()) return;
-    if(availabilityLock.current || p.reviewStatus!=='approved')return;
+    if (availabilityLock.current || (v && (p.reviewStatus === 'rejected' || p.stock <= 0))) return;
     availabilityLock.current=true;setAvailabilityBusy(p.id);
     try {await goodiesApi.saveProduct(app.biz.id,{id:p.id,available:v});await lst.reload();}
     catch(e){app.toast(text(errText(e)));}
@@ -746,7 +746,7 @@ export function GoodiesProductsPage() {
       {lst.e ? <ErrBox e={lst.e} retry={lst.reload} /> : lst.l && !lst.d ? <Skel h={120} /> : items.length ? (
         <View style={s.cardFlat}><Divided>{items.map(p => (
           <Row key={p.id} left={(p.photoUrls?.[0] || p.photoUrl) ? <Image source={{ uri: p.photoUrls?.[0] || p.photoUrl! }} style={{ width: 48, height: 48, borderRadius: 10, marginRight: 6 }} /> : <Text style={{ fontSize: 26, marginRight: 4 }}>{p.emoji}</Text>} title={p.name} sub={label("lbl.vendor.products.6467786779","{value0} · {value1}{value2}",{value0:(dollars(p.price)),value1:(p.stock > 0 ? label("lbl.vendor.products.9ffca18168",'{count} in stock',{count:p.stock}) : text('Out of stock')),value2:(p.restriction !== 'none' ? ' · ' + (p.restriction === 'alcohol' ? text('Alcohol') : text('Over the counter')) : '')})}
-            sub2={p.reviewStatus==='rejected' ? label("lbl.vendor.products.27eeb7a291","Rejected")+(p.reviewNote ? ': '+p.reviewNote : '') : p.reviewStatus==='pending' ? label("lbl.vendor.products.5a5a12dce6","Awaiting review") : availabilityBusy===p.id ? label("lbl.vendor.products.56a2285c5b","Saving…") : undefined} onPress={() => setEdit(p)} right={<Toggle value={p.available} disabled={!canManage || p.stock <= 0 || p.reviewStatus!=='approved' || !!availabilityBusy} onValueChange={(v: boolean) => toggle(p, v)} />} />
+            sub2={p.reviewStatus==='rejected' ? label("lbl.vendor.products.27eeb7a291","Rejected")+(p.reviewNote ? ': '+p.reviewNote : '') : availabilityBusy===p.id ? label("lbl.vendor.products.56a2285c5b","Saving…") : p.reviewStatus==='pending' ? label("lbl.vendor.products.5a5a12dce6","Draft") : undefined} onPress={() => setEdit(p)} right={<Toggle value={p.available} disabled={!canManage || (!p.available && (p.stock <= 0 || p.reviewStatus==='rejected')) || !!availabilityBusy} onValueChange={(v: boolean) => toggle(p, v)} />} />
         ))}</Divided></View>
       ) : null}
       {builders.e ? <ErrBox e={builders.e} retry={builders.reload} /> : builders.l && !builders.d ? <Skel h={100} /> : null}
