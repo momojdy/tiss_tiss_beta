@@ -16,7 +16,7 @@ The latest source with the isolated build repair passed mounted Personal Informa
 
 ## Wallet Activity accessibility reservation
 
-Agent 3 reserves only the browser pressed state on the existing Wallet Activity filter controls, after Agent 5's Wallet Activity copy patch 0016. Both tested routes returned correctly and the filter retained its visual state, but Chromium exposed no state for the filter button. Agent 5 retains catalogue ownership. Agent 2 controls integration in sequence. [Mounted evidence](verification/dec17-integration/README.md)
+Agent 3 reserves only the browser pressed state on the existing Wallet Activity filter controls, after Agent 5's Wallet Activity copy patch 0016. Both tested routes returned correctly and visually retained the filter. [Patch 0008](patches/0008-wallet-activity-filter-pressed-state.patch) adds the missing pressed state. Both mounted walks passed nine checkpoints, including storage locale precedence and per-field fallback for the Simplified Chinese fixture. Agent 5 retains catalogue ownership. Agent 2 controls integration in sequence. [Mounted evidence](verification/dec17-integration/README.md)
 
 ## Verified build repair
 
@@ -56,7 +56,7 @@ Agent 3 reserves the Profile Privacy header rendering and the opt-in title line 
 
 Agent 2 integrated the Size Archive tutorial and Cash In state changes. Agent 5 retains the managed copy dictionary. New confirmed source changes stay in this directory as patch files for Agent 2.
 
-- Agent 2 controls application integration and documented checksum-verified receipt of 103 Agent 3 files in its December 17 integration checkpoint. Agent 2 recorded the Privacy and Moments integration in its December 17 handover. The current Skin Archive build and footer patches and Wallet result button-role patch await Agent 2 integration. SpotlightGuide runtime checks passed at the sampled states.
+- Agent 2 controls application integration and documented checksum-verified receipt of 103 Agent 3 files in its December 17 integration checkpoint. Agent 2 recorded the Privacy and Moments integration in its December 17 handover. The Skin Archive build and footer patches, Wallet result button role, and Wallet Activity pressed state await Agent 2 integration. The Activity patch requires Agent 5’s Consumer 0016 first. SpotlightGuide runtime checks passed at the sampled states.
 - Agent 4 owns paired CI and installed-device verification. The linked Expo project reported zero active simulator sessions and zero completed builds for the tested Consumer commit at intake. This Linux executor has no KVM or Xcode. Installed Wantiss and Tiss Admin checks are outstanding, including SpotlightGuide, Wallet gestures, Creator media, and the seven membership tiers.
 - Wallet verification uses the documented December 17 Cash In and Utility authority in the Consumer README. The original `ScreenRecording_12-17-2026 12-09-35_1.mp4` and `ScreenRecording_12-17-2026 13-42-53_1.mp4` were unavailable in the executor intake. The current browser matrix is linked above. Agent 5 retains CMS translation and artwork authority.
 - Both repositories use main. Only Agent 3 handover material is included in this checkpoint. Current browser verification, controlled integration, and work-package acceptance are separate gates.

@@ -52,3 +52,6 @@ Make a Consumer export with `EXPO_PUBLIC_WANTISS_DESIGN_PREVIEW=1` and the same 
 Use the exact source in [the receipt](../verification/dec17-integration/README.md). `MEMBER_CASE=personal` checks read retry, partial save and keyboard return. `MEMBER_CASE=skin` checks consent, the notebook editor and responsive footer in light and dark. Build with patch 0005 alone and set `EXPECT_SKIN_BAD_INSET=1` to reproduce the original oversized footer. Add patches 0006 and 0007 in the isolated copy for the corrected browser export.
 
 The [Wallet keyboard runner delta](../verification/dec17-integration/wallet-keyboard-runner.patch) adapts Agent 4's existing script in an isolated checkout. Apply it with `git apply --check` followed by `git apply` and run the published Wallet transfer command on the candidate export. All financial responses are synthetic.
+
+
+On the checkout with Agent 5 Consumer patch 0016, set `VISUAL_CASE=activity-copy` and run the Wallet harness in English light and Simplified Chinese dark. The fixture includes a transaction and notification. With patch 0008, add `EXPECT_ACTIVITY_ARIA=1` to assert the pressed state after changing the filter and returning from details.

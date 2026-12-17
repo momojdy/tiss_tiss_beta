@@ -180,6 +180,7 @@ const screenshots = [];
         await walletHeader('Transaction history');
         const payments = button(activityLabels.filter);
         const initialButtonColor = await payments.evaluate(node => getComputedStyle(node).backgroundColor);
+        if (process.env.EXPECT_ACTIVITY_ARIA === '1') assert.equal(await payments.getAttribute('aria-pressed'), 'false');
         await payments.click();
         await label(activityLabels.completed).waitFor();
         const selectedButtonColor = await payments.evaluate(node => getComputedStyle(node).backgroundColor);
@@ -194,6 +195,10 @@ const screenshots = [];
         if (process.env.EXPECT_ACTIVITY_ARIA === '1') assert.equal(accessibleSelection, 'true');
         await button('Rewards').click();
         await label(activityLabels.empty).waitFor();
+        if (process.env.EXPECT_ACTIVITY_ARIA === '1') {
+          assert.equal(await payments.getAttribute('aria-pressed'), 'false');
+          assert.equal(await button('Rewards').getAttribute('aria-pressed'), 'true');
+        }
         await back();
         await walletHeader('Wallet account', '400');
         await back();

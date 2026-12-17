@@ -1,0 +1,72 @@
+{
+  "viewport": {
+    "width": 430,
+    "height": 932
+  },
+  "cases": [
+    {
+      "feature": "Wallet account",
+      "weight": "400",
+      "background": "rgb(245, 248, 243)",
+      "height": 100,
+      "viewport": 430
+    },
+    {
+      "feature": "Transaction history",
+      "weight": "600",
+      "background": "rgb(245, 248, 243)",
+      "height": 100,
+      "viewport": 430
+    },
+    {
+      "feature": "Transaction details",
+      "weight": "600",
+      "background": "rgb(245, 248, 243)",
+      "height": 100,
+      "viewport": 430
+    },
+    {
+      "feature": "Transaction history",
+      "weight": "600",
+      "background": "rgb(245, 248, 243)",
+      "height": 100,
+      "viewport": 430
+    },
+    {
+      "feature": "Wallet account",
+      "weight": "400",
+      "background": "rgb(245, 248, 243)",
+      "height": 100,
+      "viewport": 430
+    },
+    {
+      "feature": "Notifications",
+      "weight": "600",
+      "background": "rgb(245, 248, 243)",
+      "height": 100,
+      "viewport": 430
+    },
+    {
+      "feature": "Transaction details",
+      "weight": "600",
+      "background": "rgb(245, 248, 243)",
+      "height": 100,
+      "viewport": 430
+    },
+    {
+      "feature": "Notifications",
+      "weight": "600",
+      "background": "rgb(245, 248, 243)",
+      "height": 100,
+      "viewport": 430
+    },
+    {
+      "locale": "en",
+      "retainedHistoryFilter": true,
+      "accessibleSelection": "true",
+      "localizedEmptyHistory": true,
+      "notificationDetailReturn": true
+    }
+  ],
+  "screenshots": []
+}

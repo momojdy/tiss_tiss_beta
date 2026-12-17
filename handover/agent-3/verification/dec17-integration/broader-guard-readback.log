@@ -1,0 +1,13 @@
+Command: node --test --test-isolation=none tests/main-home-refactor.test.cjs tests/home-design-preview.test.cjs tests/home-category-dark-appearance.test.cjs
+Original source and isolated application candidates both reported 304 passes and 10 failures out of 314.
+Identical failing assertions in both runs:
+- Pinduoduo-inspired groups scroll through all six with compact Join now buttons
+- browse-channel search opens an empty draft and Home product colors alternate by row
+- Home card photo and text insets reveal original colors without affecting plain catalog tiles
+- Home tile supports both a primary tap and a separately accessible seller comparison action
+- preview implementation has no network, persistent account storage, or commerce write dependencies
+- seller comparison preserves the selected merchant and never silently changes the cart price
+- design-only commercial safeguards survive removal of consumer-facing prototype labels
+- seller chat header separates shop name, thin three sliders and non-floating black Wantiss Quick Menu
+- both conversations use the black settings dropdown, gallery and independent quick menu
+- shop message management is accessible in Me Notifications only and stays design-only

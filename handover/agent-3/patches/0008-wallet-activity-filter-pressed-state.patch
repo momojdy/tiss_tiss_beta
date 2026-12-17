@@ -1,0 +1,9 @@
+diff --git a/src/screens/Wallet/WalletActivityScreen.tsx b/src/screens/Wallet/WalletActivityScreen.tsx
+--- a/src/screens/Wallet/WalletActivityScreen.tsx
++++ b/src/screens/Wallet/WalletActivityScreen.tsx
+@@ -174,4 +174,5 @@
+           {(recent ? RECENT : HISTORY).map(([value, field, name]) => (
+             <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: value === filter }}
++              aria-pressed={value === filter}
+               onPress={() => setFilter(value)} style={[styles.filter, value === filter && styles.selected]}>
+               <Text style={value === filter ? styles.selectedText : styles.title}>{accountCopy(field, name)}</Text>
