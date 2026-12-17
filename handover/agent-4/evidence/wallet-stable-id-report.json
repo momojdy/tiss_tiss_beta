@@ -8,12 +8,12 @@
     {
       "layer": "mounted-chromium",
       "cases": {
-        "passed": 4,
-        "failed": 0,
+        "passed": 6,
+        "failed": 1,
         "skipped": 0,
         "blocked": 0
       },
-      "screenIdsWithPassingEvidence": 5,
+      "screenIdsWithPassingEvidence": 7,
       "interactionIdsWithPassingEvidence": 3
     },
     {
@@ -109,6 +109,39 @@
       "evidence": "../evidence/emulator-x86-dec17.log",
       "screenIds": [
         "WTX-WALLET-C-a1455de04af4"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Invalid amount, cancellation and duplicate transfer confirmation",
+      "layer": "mounted-chromium",
+      "revision": "15039ebe633b6c54fb0f8f1613d20fece3c13f6a",
+      "status": "passed",
+      "evidence": "../evidence/wallet-transfer-confirmation.log",
+      "screenIds": [
+        "WTX-WALLET-C-25d01597dcfd"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Transfer result Done action exposed as an accessible button",
+      "layer": "mounted-chromium",
+      "revision": "15039ebe633b6c54fb0f8f1613d20fece3c13f6a",
+      "status": "failed",
+      "evidence": "../evidence/wallet-transfer-confirmation.log",
+      "screenIds": [
+        "WTX-WALLET-C-25d01597dcfd"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Wallet receiving QR renders and returns to Wallet account, Wallet and Me",
+      "layer": "mounted-chromium",
+      "revision": "15039ebe633b6c54fb0f8f1613d20fece3c13f6a",
+      "status": "passed",
+      "evidence": "../evidence/wallet-receiving-qr.log",
+      "screenIds": [
+        "WTX-WALLET-C-d176c272137f"
       ],
       "interactionIds": []
     }

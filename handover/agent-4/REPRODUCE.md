@@ -61,3 +61,23 @@ For the Consumer CMS repair, pair the checked Admin catalogue revision in patch 
 Konsoliss integration uses the tracked generator at `f4a4ff5f1fc3fc09c7790d1f2c31d0be53c7178a`. Run the Admin validation source synchronization from the checked Consumer checkout with `KONSOLISS_ADMIN_ROOT` pointing to the Admin checkout. Verify the manifest with `KONSOLISS_CONSUMER_ROOT` set when running `node tests/konsoliss.test.cjs` from Admin.
 
 For the current cross-role fixture, apply patch 0007 to Consumer `15039ebe` after `git apply --check`. Use Admin `acf946d` as the Consumer sibling named `tiss-admin` and run `node scripts/audit-goodies-reproductions.cjs`. For a targeted stable-ID report run `node scripts/report-production-qa.cjs handover/agent-4/manifests/wallet-qa-runs.json WTX-WALLET-C-50e5a26cfd12-5`.
+
+## Integrated December 17 checkpoint
+
+Reproduce the integrated managed-copy and Wallet cursor checks on `ef71614`. Use the paired Admin catalogue checked out as `tiss-admin`. Run the intercepted browser checks on the Chromium export from `15039ebe`. Use `fd976fb` for the sourced canonical matrix after Agent 2 integrated the payment guard.
+
+```sh
+node scripts/audit-goodies-reproductions.cjs
+node --test tests/qa/wallet-activity-page.test.cjs
+NODE_PATH="$PLAYWRIGHT_NODE_MODULES" CHROMIUM="$CHROMIUM" \
+  node handover/agent-4/scripts/wallet-transfer-confirmation.cjs "$WEB_EXPORT" "$OUT/transfer"
+```
+
+For Expo Doctor, check and apply patch 0008 in an isolated copy. Run `npm ci --legacy-peer-deps --no-audit --no-fund` and the pinned hosted Expo workflow Doctor step. A clean dependency directory is required for the native dependency deduplication check.
+
+Use the same pinned web export and Browser fixture to reproduce the Wallet receiving QR navigation. Run the real scoped `wallet-qr` local API scenario from the earlier command block after applying patch 0009 and supplying the authorized isolated Wallet schema.
+
+```sh
+NODE_PATH="$PLAYWRIGHT_NODE_MODULES" CHROMIUM="$CHROMIUM" \
+  node handover/agent-4/scripts/wallet-receiving-qr.cjs "$WEB_EXPORT"
+```

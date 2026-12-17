@@ -46,6 +46,16 @@ async function run() {
 
       await button('Cash In').click();
       await title('Cash In');
+      const partnerSearch = box('Search cash in partners');
+      await partnerSearch.fill('No synthetic provider matches');
+      await label('No cash in partners match your search.').waitFor();
+      await partnerSearch.fill('MoneyGram');
+      await label('Search results').waitFor();
+      await label('MoneyGram').waitFor();
+      await page.getByLabel('Clear search', { exact: true }).click();
+      assert.equal(await partnerSearch.inputValue(), '');
+      await label('Search results').waitFor({ state:'hidden' });
+      testResults.push('Cash In search shows the empty state, filters provider results and clears back to the directory.');
       await button(/^Over-the-Counter,/).click();
       const barcode = button(/^Cash In via Code or Barcode/);
       assert.equal(await barcode.getAttribute('aria-expanded'), 'false');

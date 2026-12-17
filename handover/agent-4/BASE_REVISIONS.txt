@@ -18,3 +18,9 @@ Refreshed Admin with green hosted validation d33a2e172845e9fb50e1ace952a4ef16003
 Consumer QA, CMS pairing, and Goodies fixture integration 1b90551e87dc0dd79a59c715b30b326f3d06631a
 Consumer integrated Moment video c32d53874c81f48c605456f4825d2e3856f59da6
 Consumer post-integration mounted/browser/CMS and cross-role verification 15039ebe633b6c54fb0f8f1613d20fece3c13f6a
+Consumer integrated managed-copy harness, Wallet Activity browser and client tests ef716145f93e02cc498c0415676c6b8af57e24a2
+Consumer integrated exact money-request capture and binding b3a3204b58d28a2174fdd7a8123b04e168d0b4d8
+Consumer source for integrated WP-05 rerun and SDK patch check fd976fbae08e6157c9fdf2c6e79c87e770e360ca
+Latest independently confirmed green Admin hosted validation e545e51207ea32509a807032f5d0fa9b50faa001
+Consumer remote main before publishing this checkpoint 14424c3060f16d12c957549dbda3887cd6cb58bb
+Admin remote main with two green hosted workflows 15eed68f56b7543d91084759034ccb45aa9e2348

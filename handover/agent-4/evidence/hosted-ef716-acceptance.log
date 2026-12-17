@@ -1,0 +1,29 @@
+GitHub Consumer run 49999854365
+Source ef716145f93e02cc498c0415676c6b8af57e24a2
+goodies-local-api job 154124490503
+78 PASS lines recorded. Final three cases:
+PASS: Buyer Wallet recent activity paginates its real ledger and returns to Me
+PASS: Buyer Wallet distinguishes a ledger error from empty activity and retries
+PASS: Buyer Wantiss ID issues a QR and returns to Me
+First failing assertion: Visible hittable control not found: Settings in body
+Selected local browser request diagnostics:
+GET /rest/v1/wallets 403
+POST /rest/v1/rpc/get_my_wallet_summary 404
+POST /rest/v1/rpc/get_my_wallet_notification_badge 404
+Receiving QR and database restore were not reached.
+Local API exit code: 1
+
+validate job 154123235782
+Expo Doctor: 19/20 checks passed.
+Package                 Expected   Found
+expo-blur               ~58.0.7    58.0.6
+expo-task-manager       ~58.0.16   58.0.15
+react-native-worklets   0.13.3     0.13.0
+Expo Doctor exit code: 1
+
+Hosted edge-functions: success
+Hosted settlement-concurrency: success
+
+GitHub Admin run 49999773138
+Source e545e51207ea32509a807032f5d0fa9b50faa001
+Admin validation workflow conclusion: success

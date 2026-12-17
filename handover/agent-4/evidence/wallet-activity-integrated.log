@@ -1,0 +1,36 @@
+TAP version 13
+# Subtest: Wallet paging binds the account, filter and lossless cursor to its next request
+ok 1 - Wallet paging binds the account, filter and lossless cursor to its next request
+  ---
+  duration_ms: 3.307888
+  type: 'test'
+  ...
+# Subtest: A missing cursor routine falls back once to the real legacy offset endpoint
+ok 2 - A missing cursor routine falls back once to the real legacy offset endpoint
+  ---
+  duration_ms: 1.389734
+  type: 'test'
+  ...
+# Subtest: Permission and mid-list routine errors never switch to the legacy endpoint
+ok 3 - Permission and mid-list routine errors never switch to the legacy endpoint
+  ---
+  duration_ms: 1.477744
+  type: 'test'
+  ...
+# Subtest: A changing account prevents both delayed results and a legacy fallback from exposing a previous page
+ok 4 - A changing account prevents both delayed results and a legacy fallback from exposing a previous page
+  ---
+  duration_ms: 9.077439
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 574.85129
+
+Exit code: 0

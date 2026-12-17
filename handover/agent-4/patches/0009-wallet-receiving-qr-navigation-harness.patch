@@ -1,0 +1,39 @@
+--- a/scripts/goodies-browser-acceptance.cjs
++++ b/scripts/goodies-browser-acceptance.cjs
+@@ -913,7 +913,7 @@
+     await wait(async()=>(await text()).includes('Wallet')&&(await text()).includes('Settings'),'Wantiss ID did not return to Me');
+     evidence.screens.push({name:'Buyer Wantiss ID',classification:'PASS',verified:['authenticated issuance','hash-only storage','restricted public projection','anonymous issuance denied','previous QR revoked','existing QR render','return to Me']});
+    });
+-   await scenario('Buyer Wallet receiving QR returns to the Settings surface that opened it',async()=>{
++   await scenario('Buyer Wallet receiving QR returns to the Wallet account surface that opened it',async()=>{
+     const settingsQr='[aria-label="Expand wallet receiving QR"]';
+     const owner=actors.customer;
+     const {data: wallet, error}=await owner.sdk.from('wallets').select('id').eq('user_id',owner.id).single();
+@@ -927,20 +927,20 @@
+     const ledgerCount=()=>pg(`select count(*) from public.wallet_transactions where user_id='${owner.id}'`);
+     const before=ledgerCount();
+     await press('Wallet');
+-    await press('Settings');
++    await press('Account');
+     await opened(`${settingsQr} svg`);
+     await press('Expand wallet receiving QR');
+-    await press('See more');
+-    await wait(async()=>(await text()).includes('WALLET RECEIVING QR')&&await visible('svg[width="210"][height="210"]'),'Wallet Settings did not open its receiving QR');
++    await press('Open Wallet QR');
++    await wait(async()=>(await text()).includes('My Wallet QR')&&await visible('[data-testid="wantiss-qr-frame"] svg'),'Wallet account did not open its receiving QR');
+     await press('Back');
+-    await opened(settingsQr);
+-    await captureEntry('Wallet QR returns to settings');
++    await opened(`${settingsQr} svg`);
++    await captureEntry('Wallet QR returns to Wallet account');
+     await press('Back');
+-    await wait(async()=>(await text()).includes('Recent Activity'),'Wallet Settings did not return to Wallet');
++    await wait(async()=>(await text()).includes('Recent Activity'),'Wallet account did not return to Wallet');
+     await press('Back');
+     await opened('[aria-label="My Wantiss ID"]');
+     assert.equal(ledgerCount(),before);
+-    evidence.screens.push({name:'Wallet receiving QR Settings return',classification:'PASS',verified:['receiving QR opened from the Wallet Settings sheet','Back restores Wallet Settings','Wallet returns to Me']});
++    evidence.screens.push({name:'Wallet receiving QR account return',classification:'PASS',verified:['receiving QR opened from the Wallet account sheet','Back restores Wallet account','Wallet returns to Me']});
+    });
+   }
+   await verifyBuyerQr();

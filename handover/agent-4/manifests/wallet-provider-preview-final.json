@@ -1,0 +1,11 @@
+{
+  "cases": [
+    "Cash In search shows the empty state, filters provider results and clears back to the directory.",
+    "Barcode expands and collapses without issuing a payment code.",
+    "MoneyGram validates all fields, masks the reference and cancels without creating a claim.",
+    "Western Union searches countries, masks the MTCN and returns without creating a claim.",
+    "A local sample favorite can be added and removed.",
+    "Utility validates the date, masks the account, retains the draft and saves and removes a local schedule.",
+    "No synthetic private field or financial mutation appeared in an attempted network request."
+  ]
+}
