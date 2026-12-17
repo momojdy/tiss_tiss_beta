@@ -10,11 +10,11 @@ const clamp=(n:number,lo:number,hi:number)=>Math.min(Math.max(n,lo),Math.max(lo,
 
 /** The actual directory remains visible through the cutout. No duplicated or pressable payment controls. */
 export function WalletTopupGuide({step,index,count,anchor,viewport,ready,onNext,onClose}:{step:TopupGuideStep;index:number;count:number;anchor:GuideRect|undefined;viewport:{width:number;height:number};ready:boolean;onNext:()=>void;onClose:()=>void}){
- const {styles,dark}=useWalletTheme(light);
+ const {styles}=useWalletTheme(light);
  const [bubbleHeight,setBubbleHeight]=useState(104),[reduce,setReduce]=useState(false);
  const motion=useRef(new Animated.Value(1)).current;
  useEffect(()=>{let live=true;void AccessibilityInfo.isReduceMotionEnabled().then(v=>{if(live)setReduce(v)}).catch(()=>{});const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReduce);return()=>{live=false;sub.remove()}},[]);
- useEffect(()=>{motion.stopAnimation();motion.setValue(reduce?1:0);if(!reduce)Animated.timing(motion,{toValue:1,duration:190,useNativeDriver:true}).start();return()=>motion.stopAnimation()},[step.key,motion,reduce]);
+ useEffect(()=>{motion.stopAnimation();motion.setValue(reduce?1:0);if(ready&&!reduce)Animated.timing(motion,{toValue:1,duration:190,useNativeDriver:true}).start();return()=>{motion.stopAnimation()}},[step.key,motion,reduce,ready]);
  const w=viewport.width,h=viewport.height;
  if(w<=0||h<=0)return null;
  const left=clamp((anchor?.x??12)-3,0,w),right=clamp((anchor?.x??12)+(anchor?.width??w-24)+3,left,w);
