@@ -85,6 +85,8 @@ const FEATURES: Feature[] = [
     ],
     check: (v): Record<string, string> => (v.compare && v.price && Number(v.compare) <= Number(v.price) ? { compare: 'Compare-at price must be higher than the price' } : {}),
   },
+  // General is an independent physical-goods catalogue boundary, not the legacy listing wizard.
+  { key: 'general', name: 'General', emoji: '📦', color: '#586E82', noun: 'product', add: 'Add a product', flow: [], steps: [] },
   {
     key: 'stayz', name: 'Stayz', emoji: '🏨', color: '#6B5CE7', noun: 'booking', add: 'Add a stay', approval: true,
     flow: ['Requested', 'Accepted', 'Upcoming', 'Checked in', 'Completed'],
@@ -252,6 +254,7 @@ const TOPUP_NOTE = 'Topup has no vendor dashboard.';
 const PLATFORM_MANAGED = ['konsoliss', 'prezo', 'frenzies'];
 /** Icon and colour for each vendor feature (Material Community Icons). */
 const FUI: Record<string, { icon: string; color: string }> = {
+  general: { icon: 'package-variant-closed', color: '#586E82' },
   goodies: { icon: 'shopping-outline', color: '#2D5BFF' }, stayz: { icon: 'bed-outline', color: '#7357E8' }, woulib: { icon: 'car-outline', color: '#16A085' },
   rideza: { icon: 'car-key', color: '#E58A28' }, flyz: { icon: 'airplane', color: '#2388D9' }, habita: { icon: 'home-city-outline', color: '#8B6BD6' },
   services: { icon: 'briefcase-outline', color: '#3B9B7A' }, glowz: { icon: 'spa-outline', color: '#D56BA8' }, gatherz: { icon: 'ticket-confirmation-outline', color: '#E58A28' },

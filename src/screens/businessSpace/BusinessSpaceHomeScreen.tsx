@@ -112,7 +112,7 @@ export function Home() {
             {meta.feats.slice(0, 5).map(f => (
               <Pressable key={f.feature} onPress={() => app.go('feature', { k: f.feature })} style={{ width: '31.5%', minHeight: 112, borderRadius: 16, padding: 11, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
                 <FIcon k={f.feature} size={38} /><Text style={[s.rt, { fontSize: 11, marginTop: 8 }]}>{FX.FM[f.feature]?.name}</Text>
-                <Text style={{ fontSize: 10, color: t.mute, marginTop: 3 }}>{cnt.l ? accountCopy("copy_ba3bbbe10d8b", "Loading…") : cnt.e ? accountCopy("copy_e2544bccb4a3", "Counts unavailable") : `${lcount(f.feature)} listings · ${open(f.feature)} open`}</Text>
+                <Text style={{ fontSize: 10, color: t.mute, marginTop: 3 }}>{f.feature === "general" ? "Physical products" : cnt.l ? accountCopy("copy_ba3bbbe10d8b", "Loading…") : cnt.e ? accountCopy("copy_e2544bccb4a3", "Counts unavailable") : `${lcount(f.feature)} listings · ${open(f.feature)} open`}</Text>
                 <Text style={{ fontSize: 10, color: t.good, fontWeight: '700', marginTop: 3 }}>{accountCopy("copy_597137f2c0f6", "● Active")}</Text>
               </Pressable>))}
             <Pressable onPress={() => app.go('explore')} style={{ width: '31.5%', minHeight: 112, borderRadius: 16, padding: 11, backgroundColor: t.soft, justifyContent: 'space-between' }}>

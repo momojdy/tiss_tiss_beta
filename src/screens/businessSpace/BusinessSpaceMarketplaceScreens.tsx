@@ -1,3 +1,4 @@
+import { GeneralFeaturePage, GeneralFeatureRow } from './BusinessSpaceGeneral';
 import {isGoodiesBusiness,isGoodiesWorkspace} from '../../services/goodiesSettlement';
 import {GoodiesPayoutsPanel} from './BusinessSpaceGoodiesSettlement';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -76,6 +77,13 @@ function StayzDiscoveryRow({ listing }: { listing: StayzDiscoveryStatus }) {
 }
 
 export function FeaturePage() {
+  const { k } = useArg() as { k: string };
+  const app = useApp();
+  if (k === 'general') return <GeneralFeaturePage key={app.userId + ':' + app.biz.id} />;
+  return <LegacyFeaturePage key={k} />;
+}
+
+function LegacyFeaturePage() {
   const app = useApp(), s = useS(), t = useTheme(), a = useAct(), { k, focus } = useArg() as { k: string; focus?: string };
   const fe = FX.FM[k] as Feature | undefined, on = app.meta.feats.some(f => f.feature === k);
   const [of, setOf] = useState('All'), [lf, setLf] = useState('All');
@@ -148,7 +156,9 @@ export function FeaturesPanel() {
   return (
     <View>
       <Divided>
-        {FX.FEATURES.map(f => (
+        {FX.FEATURES.map(f => f.key === 'general' ? (
+          <GeneralFeatureRow key={app.userId + ':' + app.biz.id + ':' + f.key} />
+        ) : (
           <Row key={f.key} left={<FIcon k={f.key} size={38} />} title={f.name} sub={f.key === 'goodies' ? 'Self-service restaurant setup' : on.has(f.key) ? 'Active' : f.approval ? 'Needs approval' : 'Not activated'}
             onPress={f.key === 'goodies' ? () => app.go(on.has(f.key) ? 'goodiesTools' : 'feature', on.has(f.key) ? undefined : { k: f.key }) : undefined}
             right={<View style={[s.row, { gap: 8 }]}>

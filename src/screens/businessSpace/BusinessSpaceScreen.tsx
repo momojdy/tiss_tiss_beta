@@ -131,7 +131,7 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
     for(const response of [lc,un,pm,rules])if(response.error)throw response.error;
     const rr: any[] = rules.data ?? [];
     return {
-      feats: feats.filter(f => FX.FM[f.feature]), listings: lc.count ?? 0, unreadN: un.count ?? 0, unreadM: cv.reduce((a, c) => a + (c.unread_business ?? 0), 0),
+      feats: feats.filter(f => FX.FM[f.feature] && (f.feature !== 'general' || f.status === 'active')), listings: lc.count ?? 0, unreadN: un.count ?? 0, unreadM: cv.reduce((a, c) => a + (c.unread_business ?? 0), 0),
       paletteBusinessId: biz.id,
       notificationOrigins: un.data?.length === un.count ? (un.data??[]).map(row=>featureOrigin(row.feature_name)) : [],
       messageOrigins: cv.filter(c=>c.unread_business>0).map(c=>featureOrigin(c.feature)),
@@ -190,6 +190,7 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
       const targetBusiness=goodiesNotificationWorkspace(d,biz.id,bizList.map((row:Biz)=>row.id));
       if(!targetBusiness)return;
       if(targetBusiness!==biz.id)app.selectBiz(targetBusiness);
+      if (d.destination === 'business_general' && String(d.notification_type || '').startsWith('general_import_')) { nav.go('feature', { k: 'general' }); return; }
       const target = goodiesBusinessNotificationTarget(d,targetBusiness);
       if (target) {if(target.page==='payouts')setPanel({name:'payouts'});else nav.go(target.page,target.arg);return;}
       if (d.feature) nav.go('feature', { k: d.feature, focus: d.order }); else if (d.page) nav.go(d.page);
@@ -225,6 +226,7 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
     sheet: (name, arg) => setSheet({ name, arg }), closeSheet: () => setSheet(null),
     panel: (p, fromProfile) => { setSheet(null); setPanel(p ? { name: p, fromProfile } : null); },
     wizard: (feature, id) => {
+      if (feature === 'general') { nav.go('feature', { k: 'general' }); return; }
       if (feature === 'goodies') { nav.go('goodiesProducts', { add: !id, focus: id || undefined }); return; }
       if (feature === 'stayz' && !canManageStayzProperty(biz)) { toast('Stayz properties can be edited by owners and admins of an unrestricted business.'); return; }
       setWiz({ feature, id });

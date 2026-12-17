@@ -127,6 +127,7 @@ export function NotificationsPage() {
       return;
     }
     if(metadata.business_id&&String(metadata.business_id)!==app.biz.id)return;
+    if (x.destination === 'business_general' && String(x.notification_type || '').startsWith('general_import_') && String(metadata.business_id) === app.biz.id) { app.go('feature', { k: 'general' }); return; }
     const goodiesTarget = goodiesBusinessNotificationTarget(x, app.biz.id);
     if (goodiesTarget) {if(goodiesTarget.page==='payouts')app.panel('payouts');else app.go(goodiesTarget.page,goodiesTarget.arg);return;}
     const l = x.link ?? {};
