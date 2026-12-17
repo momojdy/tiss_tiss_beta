@@ -1,0 +1,188 @@
+{
+  "priorScreens": 642,
+  "currentScreens": 644,
+  "priorObservations": 151,
+  "currentObservations": 156,
+  "priorInteractions": 5912,
+  "currentInteractions": 5912,
+  "addedInteractionIDs": [],
+  "addedScreens": [
+    {
+      "id": "WTX-WALLET-GROUP-JOIN-C-7c25b8437f6a",
+      "repo": "consumer",
+      "role": "consumer",
+      "featureOrHost": "wallet-group-join",
+      "kind": "dispatch",
+      "file": "src/screens/Main/home/discovery/PreviewProductScreen.tsx",
+      "line": 721,
+      "routeOrTag": "wallet-group/join",
+      "components": [
+        "PreviewWalletGroupJoinOverlay"
+      ],
+      "selector": "explicit JSX mount",
+      "acceptance": "NOT_AUDITED",
+      "dependency": {
+        "workflow": "checkout",
+        "cms": "preview presentation only",
+        "backend": "No approved Wallet group-buy live writer. Preserve isolated guard. Agent 2 precedent WP02_WALLET_GROUP_VERIFICATION.",
+        "permission": "Affected buyer and merchant offer eligibility after approval.",
+        "fixture": "Use existing Wallet group preview fixture; it must not move money.",
+        "status": "deferred commercial functionality"
+      }
+    },
+    {
+      "id": "WTX-PRODUCT-VARIANT-VOUCHERS-C-9b7b4ffbd8a3",
+      "repo": "consumer",
+      "role": "consumer",
+      "featureOrHost": "product-variant-vouchers",
+      "kind": "dispatch",
+      "file": "src/screens/Main/home/discovery/PreviewProductScreen.tsx",
+      "line": 813,
+      "routeOrTag": "product/variant-vouchers",
+      "components": [
+        "VoucherChoices"
+      ],
+      "selector": "explicit JSX mount",
+      "acceptance": "NOT_AUDITED",
+      "dependency": {
+        "workflow": "voucher",
+        "cms": "Voucher labels and approved copy distinct from amount, applicability, stacking and settlement",
+        "backend": "Approved real quote/redemption still needed. Legacy promotions interfaces absent.",
+        "permission": "Buyer-owned quote and merchant/Finance scopes after approval.",
+        "fixture": "Reuse existing WP02 purchase and voucher preview; generic vendor publication awaiting authority.",
+        "status": "missing backend authority"
+      }
+    }
+  ],
+  "removedScreenIDs": [],
+  "changedObservations": [
+    {
+      "candidateId": "WTX-BUSINESS-SHEETS-V-1b26c4d0b200",
+      "kind": "OVERLAY",
+      "route": "mfa",
+      "observedCases": [
+        "business-mfa-enrollment-lifecycle"
+      ],
+      "evidence": "WP02_BUSINESS_SECURITY_VERIFICATION.json",
+      "status": "PARTIAL_WEB"
+    },
+    {
+      "candidateId": "WTX-BUSINESS-DISPATCH-V-f734a28be402",
+      "kind": "PAGE",
+      "route": "promotions",
+      "observedCases": [
+        "business-goodies-promotion-scope",
+        "business-legacy-promotion-draft"
+      ],
+      "evidence": "WP02_BUSINESS_PROMOTIONS_VERIFICATION.json",
+      "status": "PARTIAL_WEB"
+    },
+    {
+      "candidateId": "WTX-BUSINESS-SHEETS-V-a7ba5aef2705",
+      "kind": "OVERLAY",
+      "route": "promo",
+      "observedCases": [
+        "business-legacy-promotion-draft"
+      ],
+      "evidence": "WP02_BUSINESS_PROMOTIONS_VERIFICATION.json",
+      "evidenceScope": "Client validation, Close and Back. The legacy relation is missing from the isolated reconstruction.",
+      "status": "PARTIAL_WEB"
+    },
+    {
+      "candidateId": "WTX-PRODUCT-VARIANT-VOUCHERS-C-9b7b4ffbd8a3",
+      "kind": "EMBEDDED_PANEL",
+      "route": "product/variant-vouchers",
+      "observedCases": [
+        "product-variant-voucher-purchase-return"
+      ],
+      "evidence": "WP02_PREVIEW_FOUNDATIONS_VERIFICATION.json",
+      "status": "PARTIAL_WEB"
+    },
+    {
+      "candidateId": "WTX-WALLET-GROUP-JOIN-C-7c25b8437f6a",
+      "kind": "OVERLAY",
+      "route": "wallet-group/join",
+      "observedCases": [
+        "group-wallet-signed-out"
+      ],
+      "evidence": "WP02_PREVIEW_FOUNDATIONS_VERIFICATION.json",
+      "integratedCases": [
+        "group-wallet-signed-in"
+      ],
+      "integratedEvidence": "WP02_WALLET_GROUP_VERIFICATION.json",
+      "evidenceScope": "Chromium with isolated Auth, synthetic Wallet and live local FX queries. Canonical authorization and native execution remain open.",
+      "status": "PARTIAL_WEB"
+    },
+    {
+      "candidateId": "WTX-VOUCHER-SELECTOR-C-53b26287a6a6",
+      "kind": "OVERLAY",
+      "route": "cart-checkout/voucher-selector",
+      "observedCases": [
+        "checkout-voucher-draft-confirm-return",
+        "checkout-voucher-below-minimum"
+      ],
+      "evidence": "WP02_PREVIEW_FOUNDATIONS_VERIFICATION.json",
+      "evidenceScope": "Shared selector verified from cart checkout. Legacy and variant origins remain open.",
+      "status": "PARTIAL_WEB"
+    },
+    {
+      "candidateId": "WTX-CART-CHECKOUT-PANELS-C-fb2a67efb910",
+      "kind": "OVERLAY",
+      "route": "cart-checkout/vouchers",
+      "observedCases": [
+        "checkout-voucher-draft-confirm-return",
+        "checkout-voucher-below-minimum"
+      ],
+      "evidence": "WP02_PREVIEW_FOUNDATIONS_VERIFICATION.json",
+      "status": "PARTIAL_WEB"
+    },
+    {
+      "candidateId": "WTX-BUSINESS-DISPATCH-V-d0aa837ba087",
+      "kind": "PAGE",
+      "route": "businessInfo",
+      "status": "PARTIAL_WEB",
+      "integratedCases": [
+        "business-info-opening-hours"
+      ],
+      "integratedEvidence": "WP02_BUSINESS_OPENING_HOURS_VERIFICATION.json",
+      "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#opening-hours",
+      "observedCases": [
+        "business-vendor-qr-rotation",
+        "business-vendor-qr-workspace-guards"
+      ],
+      "evidence": "WP02_VENDOR_QR_VERIFICATION.json"
+    },
+    {
+      "candidateId": "WTX-BUSINESS-SHEETS-V-6d7a133d96ae",
+      "kind": "OVERLAY",
+      "route": "profile",
+      "integratedCases": [
+        "business-profile-alert-preference"
+      ],
+      "integratedEvidence": "WP02_BUSINESS_INBOX_VERIFICATION.json",
+      "observedCases": [
+        "business-profile-independent-appearance"
+      ],
+      "evidence": "WP02_BUSINESS_APPEARANCE_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#messages-and-alert-preferences"
+    },
+    {
+      "candidateId": "WTX-BUSINESS-DISPATCH-V-88a762976370",
+      "kind": "PAGE",
+      "route": "security",
+      "integratedCases": [
+        "business-profile-language-and-security"
+      ],
+      "integratedEvidence": "WP02_BUSINESS_SHEET_ACTIONS_VERIFICATION.json",
+      "observedCases": [
+        "business-mfa-enrollment-lifecycle",
+        "business-private-data-export-request",
+        "business-security-web-confirmations"
+      ],
+      "evidence": "WP02_BUSINESS_SECURITY_VERIFICATION.json",
+      "status": "PARTIAL_WEB",
+      "trace": "screens/WTX-APP-MODE-V-3daefcbc0d32.md#workspace-switch-and-profile-returns"
+    }
+  ]
+}
