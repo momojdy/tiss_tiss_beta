@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import accountSurfaceRegistry from '../content/accountSurfaceCopy.json';
 import { AppState } from 'react-native';
 import { fetchPublishedWantissContent, type PublishedContentRecord } from './wantissCms';
 import { useWantissLanguage } from './wantissLanguage';
@@ -52,4 +53,14 @@ export function useManagedAccountCopy(key: string) {
   const { t } = useWantissLanguage();
   return (field: string, fallback: string) =>
     usable(localized.get(key)?.[field]) ?? usable(english.get(key)?.[field]) ?? t(fallback);
+}
+
+/** Resolve registered presentation labels without translating or changing model IDs. */
+const fieldsByScreen = new Map(accountSurfaceRegistry.map(screen => [screen.key, new Map(screen.fields.map(field => [field.fallback, field.id]))]));
+export function useManagedScreenText(key: string) {
+  const copy = useManagedAccountCopy(key);
+  return (fallback: string): string => {
+    const id = fieldsByScreen.get(key)?.get(fallback);
+    return id ? copy(id, fallback) : fallback;
+  };
 }
