@@ -1,5 +1,7 @@
 # Next agent handover
 
+The Creator Drafts entry change is recorded as an exact reversible edit in the protected Home checks. All 157 Home extraction and Following checks passed. The broader 314-case preview run passed 305. All nine remaining failures reproduced on the pre-Creator revision `c04f78e0` across older group-buy, tile, seller comparison and chat assertions. The browse search fixture now uses the current accessible action and still checks that it opens an empty draft and preserves tile color order.
+
 ## Current checkpoint · 2026-12-17
 
 Agent 2 owns both main integrations, the migration reservations and the central registers. Specialist files and reproducible evidence stay in [the repository handover](../../handover/README.md). The resumed audit started at Consumer `435c727f` and Tiss Admin `f52b649`.

@@ -166,7 +166,7 @@ test('browse-channel search opens an empty draft and Home product colors alterna
   const dependencies = {
     '../../../../shared/appearance/commerceStyles': {useCommerceTheme:(styles,colors)=>({styles,colors,dark:false})},
     react,
-    'react-native': {View: 'View', Text: 'Text', Pressable: 'Pressable', ScrollView: 'ScrollView', Animated: {View: 'AnimatedView'}, StyleSheet: {create: value => value, hairlineWidth: 1}},
+    'react-native': {View: 'View', Text: 'Text', Pressable: 'Pressable', ScrollView: 'ScrollView', Animated: {View: 'AnimatedView'}, AppState: {currentState: 'active'}, StyleSheet: {create: value => value, hairlineWidth: 1}},
     '@expo/vector-icons': {MaterialCommunityIcons: 'Icon', MaterialIcons: 'Icon'},
     '../homeConstants': {BLACK87: '#222', TEASER_H: 156},
     '../homeStyles': {s: {}},
@@ -188,7 +188,7 @@ test('browse-channel search opens an empty draft and Home product colors alterna
     nodes.push(node); visit(node.props.children);
   }
   visit(tree);
-  const search = nodes.find(node => node.props.accessibilityLabel === 'Search the sample collection');
+  const search = nodes.find(node => node.props.accessibilityLabel === 'Search products' && node.props.accessibilityRole === 'button');
   assert.ok(search);
   search.props.onPress({nativeEvent: {pageX: 30, pageY: 240}});
   assert.equal(query, '');
