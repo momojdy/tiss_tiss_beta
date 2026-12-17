@@ -53,22 +53,22 @@ export function Home() {
     <ScrollView contentContainerStyle={{ padding: 16, paddingTop: ins.top + 12, paddingBottom: 130, gap: 14 }} showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={app.bump} tintColor={t.blue} />}>
       <Header />
-      {['setup', 'action'].includes(biz.verification) && !app.regDismissed ? <Banner icon="check-decagram-outline" text={biz.verification === 'action' ? 'Update your registration documents' : 'Register your business to earn the Verified badge'} cta="Register" onPress={() => app.go('registration')} onClose={app.dismissReg} /> : null}
+      {['setup', 'action'].includes(biz.verification) && !app.regDismissed ? <Banner icon="check-decagram-outline" text={biz.verification === 'action' ? accountCopy('vendor_update_registration','Update your registration documents') : accountCopy('vendor_register_business','Register your business to earn the Verified badge')} cta={accountCopy('vendor_register','Register')} onPress={() => app.go('registration')} onClose={app.dismissReg} /> : null}
       {biz.verification === 'pending' ? <Banner icon="clock-outline" text="Registration is in review" onPress={() => app.go('registration')} /> : null}
       {biz.verification === 'restricted' ? <Banner tone="bad" icon="alert-circle-outline" text="Your business is restricted. View details" onPress={() => app.go('registration')} /> : null}
       {!isGoodiesWorkspace(app) && !payOK && biz.verification !== 'restricted' ? <Banner text={meta.payout ? 'Payout setup is in review' : 'Add a payout method to receive earnings'} onPress={() => app.sheet('payout')} /> : null}
       {biz.role === 'owner' && app.onWallet ? <Pressable accessibilityRole="button" onPress={app.onWallet} style={{ alignSelf: 'flex-start', paddingVertical: 8 }}>
         <Text style={s.link}>{accountCopy("copy_open_personal_wallet", "Open personal Wantiss Wallet")}</Text>
       </Pressable> : null}
-      {sum.l&&!d ? <Skel h={140} /> : sum.e||!d ? <ErrBox e="Financial summary unavailable." retry={() => { sum.reload(); app.bump(); }} /> : <WalletCard available={d.available} pending={d.pending} title={isGoodiesWorkspace(app)?accountCopy("copy_d14661766dcc", "GOODIES AVAILABLE"):undefined} payoutLabel={isGoodiesWorkspace(app)?d.wallet_ready?"Wantiss Wallet":"Create Wantiss Wallet":undefined} />}
+      {sum.l&&!d ? <Skel h={140} /> : sum.e||!d ? <ErrBox e={accountCopy('vendor_financial_summary_unavailable','Financial summary unavailable.')} retry={() => { sum.reload(); app.bump(); }} /> : <WalletCard available={d.available} pending={d.pending} title={isGoodiesWorkspace(app)?accountCopy("copy_d14661766dcc", "GOODIES AVAILABLE"):undefined} payoutLabel={isGoodiesWorkspace(app)?d.wallet_ready?"Wantiss Wallet":"Create Wantiss Wallet":undefined} />}
       {act.e ? <ErrBox e={act.e} retry={act.reload} /> : act.l&&!act.d ? <Skel h={65} /> : null}
       {cnt.e ? <ErrBox e={cnt.e} retry={cnt.reload} /> : null}
       {!hasF ? (
         <>
           <Checklist />
-          {d && !sum.e && Number(d.revenue)===0 ? <View style={s.card}><Empty icon="chart-line" title={accountCopy("copy_090cbd6fd4b8", "No revenue yet")} hint="Sales appear here after your first completed order." /></View> : null}
+          {d && !sum.e && Number(d.revenue)===0 ? <View style={s.card}><Empty icon="chart-line" title={accountCopy("copy_090cbd6fd4b8", "No revenue yet")} hint={accountCopy('vendor_sales_hint','Sales appear here after your first completed order.')} /></View> : null}
           {actions.length ? <ActionCard actions={actions} /> : null}
-          <View style={s.card}><Empty icon="storefront-outline" title={accountCopy("copy_c46c50e9cf58", "No features yet")} hint="Set up a Goodies restaurant or explore other features." cta="Explore features" onCta={() => app.go('explore')} /></View>
+          <View style={s.card}><Empty icon="storefront-outline" title={accountCopy("copy_c46c50e9cf58", "No features yet")} hint={accountCopy('vendor_features_hint','Set up a Goodies restaurant or explore other features.')} cta={accountCopy('vendor_explore_features','Explore features')} onCta={() => app.go('explore')} /></View>
         </>
       ) : (
         <>
@@ -88,7 +88,7 @@ export function Home() {
                   <View style={{ height: 124, flexDirection: 'row', alignItems: 'flex-end', gap: 5, paddingTop: 14 }}>
                     {ser.map((x, i) => <View key={i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 5 }}><View style={{ width: '68%', minHeight: 4, height: Math.max(4, Math.round((Math.abs(x.v) / mx) * 88)), backgroundColor: t.blue, borderTopLeftRadius: 5, borderTopRightRadius: 5 }} /><Text style={{ fontSize: 9, color: t.mute }}>{i + 1}</Text></View>)}
                   </View>
-                ) : <Empty icon="chart-bar" title={accountCopy("copy_f0fb8cbeeb87", "No sales in this period")} hint="Try a longer range." />}
+                ) : <Empty icon="chart-bar" title={accountCopy("copy_f0fb8cbeeb87", "No sales in this period")} hint={accountCopy('vendor_longer_range','Try a longer range.')} />}
                 <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: t.line, paddingTop: 13, marginTop: 8, gap: 8 }}>
                   {[['Gross sales', d?.gross], ['Fees', Math.abs(Number(d?.fees ?? 0))], ['Refunds', Math.abs(Number(d?.refunds ?? 0))]].map(([l, v]: any) => <View key={l} style={{ flex: 1 }}><Text style={{ fontSize: 10, color: t.mute }}>{l}</Text><Text style={{ fontSize: 13, fontWeight: '800', color: t.ink, marginTop: 4 }}>{money(v ?? 0)}</Text></View>)}
                 </View>
@@ -112,7 +112,7 @@ export function Home() {
             {meta.feats.slice(0, 5).map(f => (
               <Pressable key={f.feature} onPress={() => app.go('feature', { k: f.feature })} style={{ width: '31.5%', minHeight: 112, borderRadius: 16, padding: 11, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
                 <FIcon k={f.feature} size={38} /><Text style={[s.rt, { fontSize: 11, marginTop: 8 }]}>{FX.FM[f.feature]?.name}</Text>
-                <Text style={{ fontSize: 10, color: t.mute, marginTop: 3 }}>{f.feature === "general" ? "Physical products" : cnt.l ? accountCopy("copy_ba3bbbe10d8b", "Loading…") : cnt.e ? accountCopy("copy_e2544bccb4a3", "Counts unavailable") : `${lcount(f.feature)} listings · ${open(f.feature)} open`}</Text>
+                <Text style={{ fontSize: 10, color: t.mute, marginTop: 3 }}>{f.feature === "general" ? accountCopy("vendor_physical_products","Physical products") : cnt.l ? accountCopy("copy_ba3bbbe10d8b", "Loading…") : cnt.e ? accountCopy("copy_e2544bccb4a3", "Counts unavailable") : `${lcount(f.feature)} listings · ${open(f.feature)} open`}</Text>
                 <Text style={{ fontSize: 10, color: t.good, fontWeight: '700', marginTop: 3 }}>{accountCopy("copy_597137f2c0f6", "● Active")}</Text>
               </Pressable>))}
             <Pressable onPress={() => app.go('explore')} style={{ width: '31.5%', minHeight: 112, borderRadius: 16, padding: 11, backgroundColor: t.soft, justifyContent: 'space-between' }}>
@@ -120,9 +120,9 @@ export function Home() {
               <Text style={{ fontSize: 12, fontWeight: '800', color: t.blue }}>{accountCopy("copy_dcdd5a9d56cf", "Explore more ways to sell")}</Text>
             </Pressable>
           </View>
-          <Section title={accountCopy("copy_6cb44b56336a", "Recent activity")} right="Latest updates" onRight={() => app.go('activity')} />
+          <Section title={accountCopy("copy_6cb44b56336a", "Recent activity")} right={accountCopy('vendor_latest_updates','Latest updates')} onRight={() => app.go('activity')} />
           <View style={s.cardFlat}>
-            {feed.e ? <ErrBox e={feed.e} retry={feed.reload} /> : feed.l && !feed.d ? <View style={{ padding: 12 }}><Skel h={150} /></View> : (feed.d ?? []).length ? <Divided>{(feed.d ?? []).map((a: any) => <ActivityRow key={a.id} a={a} />)}</Divided> : <Empty icon="history" title={accountCopy("copy_0a12b92ce789", "No activity yet")} hint="Orders, refunds and payouts appear here." />}
+            {feed.e ? <ErrBox e={feed.e} retry={feed.reload} /> : feed.l && !feed.d ? <View style={{ padding: 12 }}><Skel h={150} /></View> : (feed.d ?? []).length ? <Divided>{(feed.d ?? []).map((a: any) => <ActivityRow key={a.id} a={a} />)}</Divided> : <Empty icon="history" title={accountCopy("copy_0a12b92ce789", "No activity yet")} hint={accountCopy('vendor_activity_hint','Orders, refunds and payouts appear here.')} />}
           </View>
         </>
       )}
