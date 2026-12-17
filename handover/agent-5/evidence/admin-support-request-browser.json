@@ -1,0 +1,19 @@
+{
+  "sourceRevision": "2cff704595177eff066c71929a50bc38fee66ab9",
+  "cases": [
+    {
+      "case": "Scoped intake card, failed detail, retry, exact request and close to Overview",
+      "status": "PASS",
+      "supportReads": 3
+    },
+    {
+      "case": "Staff without support scope sees no support card or message",
+      "status": "PASS",
+      "supportReads": 1
+    }
+  ],
+  "mutationCalls": 0,
+  "pageErrors": 0,
+  "backend": "Synthetic loopback fixture. All external browser requests were intercepted.",
+  "requestId": "00000000-0000-4000-8000-000000000801"
+}

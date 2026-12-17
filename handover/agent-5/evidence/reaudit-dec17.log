@@ -1,0 +1,27 @@
+Refreshed Agent 5 cross-platform re-audit
+Consumer 3790ce984f9c8fac8d82447ef3079e6ea632fea3
+Tiss Admin f52b6497dbba84fd8053119a6e024698e599785b
+Consumer baseline: ./node_modules/.bin/tsc --noEmit (exit 2)
+src/screens/Main/profilePreview/SkinArchivePreview.tsx(104,104): error TS1005: '}' expected.
+src/screens/Main/profilePreview/SkinArchivePreview.tsx(104,105): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+Consumer with Agent 3 patch 0005 in isolation: ./node_modules/.bin/tsc --noEmit (exit 0)
+Both General: node --test --test-isolation=none --test-reporter=tap tests/general-import-phase2.test.cjs tests/general-import-phase3.test.cjs tests/general-import-phase4-8.test.cjs
+Consumer General
+# tests 19
+# pass 19
+# fail 0
+Consumer General: ./node_modules/.bin/tsc --noEmit --project tsconfig.general-import.json (exit 0)
+Admin General
+# tests 6
+# pass 6
+# fail 0
+Admin: npm run typecheck (exit 0)
+Admin Home: HOME_CONSUMER_ROOT set to the paired Consumer checkout; run scripts/admin-home-parity.sh (exit 0)
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+Repeat parity with Node --test-isolation=none --test-reporter=tap
+# tests 199
+# pass 199
+# fail 0
+Support drawer: Admin 2cff704 plus 0019, isolated Expo export and Chromium runner. Both cases passed with zero mutation calls and zero page errors.

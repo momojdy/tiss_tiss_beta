@@ -26,3 +26,20 @@ npm --prefix "$ADMIN" run typecheck
 ```
 
 The candidate passed five source rendering checks, one disposable PostgreSQL authority check, Admin TypeScript and 55 access, recovery and auth regressions. [Execution log](../evidence/support-request-readback.log)
+
+## Mounted web verification
+
+The same Admin base and patch passed two Chromium scenarios. An authorized staff member opened the exact request, recovered from a failed detail read, saw the expected record and returned to Overview. The denied staff member saw no case or message. The synthetic run observed zero mutation calls and zero page errors. [Browser result](../evidence/admin-support-request-browser.json) · [Screenshot](../evidence/admin-support-request.png)
+
+In the isolated Admin copy, use its locked dependencies and install the SDK-matched `react-dom` and `react-native-web` for web export. Set `FIXTURE_ORIGIN` to the URL verified by that checkout's `supabase.ts`. Export with a synthetic key and pass the resulting directory to the browser fixture.
+
+```bash
+EXPO_NO_TELEMETRY=1 SENTRY_DISABLE_AUTO_UPLOAD=true \
+  EXPO_PUBLIC_SUPABASE_URL="$FIXTURE_ORIGIN" EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=synthetic-publishable \
+  npx --yes @expo/agent-cli@latest export --platform web --output-dir "$ADMIN_EXPORT"
+NODE_PATH="$PLAYWRIGHT_NODE_MODULES" CHROMIUM="$CHROMIUM" \
+  SUPPORT_FIXTURE_ORIGIN="$FIXTURE_ORIGIN" ADMIN_TEST_REVISION=2cff704595177eff066c71929a50bc38fee66ab9 \
+  node "$Handover/dec17/support-request-browser.cjs" "$ADMIN_EXPORT" "$OUTPUT"
+```
+
+The runner serves the export on loopback, intercepts the configured backend and disables external hostname resolution in Chromium.

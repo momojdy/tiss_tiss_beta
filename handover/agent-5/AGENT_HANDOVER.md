@@ -80,3 +80,7 @@ The refreshed pair passed 32 TAP checks and both type checks. Admin validation p
 ## Support request intake readback
 
 [Patch 0019](patches/0019-admin-support-request-readback.patch) reconnects the existing Overview support card to its exact case UUID. The signed-in drawer uses the `support:view` snapshot, shows the intake message and retries failed reads. It offers read-only review. Six focused tests, 55 existing regression checks and Admin TypeScript passed, including a merchant intake and authorized staff readback of the same synthetic ID in disposable PostgreSQL. Agent 2 owns integration of the scoped Overview link and `CaseDrawer`. Assignment, resolution, export generation and secure delivery still require their own operational authorities. [Authority, stable ID and replay](dec17/SUPPORT-REQUEST-READBACK.md) · [Sanitized run](evidence/support-request-readback.log)
+
+## Refreshed re-audit
+
+Consumer `3790ce9` and Admin `f52b649` add the dedicated General feature and importer contracts. The scoped re-audit records the lifecycle, permissions, CMS boundary and release gates. Admin Home parity passed 199/199. General passed 25 focused checks and its Consumer TypeScript project. Full Consumer TypeScript reproduces the known Skin Archive parse error and passes with Agent 3's existing repair applied in isolation. Patch 0019 also passed two pinned Chromium cases with zero mutation calls. [Changed-source audit](dec17/REAUDIT-DEC17.md) · [Mounted Support proof](evidence/admin-support-request-browser.json)
