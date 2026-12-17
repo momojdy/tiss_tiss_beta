@@ -2,6 +2,16 @@
 
 Agent 2 reserves Consumer `20261217071220` for Agent 1’s additive Wallet activity pager. It follows `20261216121925`, preserves the old reader and was checked for version collisions in both source trees. PostgreSQL verified owner binding, seven-row ordering, concurrent insertion, filters, denied callers and additive rollback. Only the reviewed migration and local browser/read fixtures were integrated. [Migration](../../supabase/migrations/20261217071220_wp05_wallet_activity_cursor.sql) · [Rollback](../../handover/agent-1/dec17/wallet/wallet-activity-cursor.rollback.sql) · [Isolated SQL evidence](../../handover/agent-2/evidence/dec17-wallet-activity-sql.log)
 
+## December 17 · Gift, Creator and Connections upgrade candidates
+
+| Consumer version | Dependency and verified scope |
+| --- | --- |
+| `20261217074213` | Follows `20261215093727`. Gift checkout rechecks deadline and recipient eligibility after the delivery-row wait. PostgreSQL verified denial without debit, valid retry and rollback. |
+| `20261217074214` | Follows Creator drafts and activity migrations. Work ownership backfill aborts on pre-existing conflicts. PostgreSQL verified conflict abort, legacy contention, owner publish/replay and scoped reactions. |
+| `20261217074215` | Follows `20261214112223`. Both Connections readers remove blocked parties before paging. PostgreSQL verified cross-role visibility, request replay and rollback. |
+
+Agent 2 reserved the three versions across both repositories. The checked-in candidates are byte-identical to the independently executed SQL. A complete current schema replay and hosted release review remain separate WP-05 gates. [Test receipt](../../handover/agent-2/evidence/dec17-wp05-upgrades.log)
+
 ## Buyer currency preference · isolated verification
 
 Agent 2 reserves Consumer `20261214070000` and the matching Settings Detail caller for the scoped currency save. The version was free in both refreshed source trees. Agent 1 retains historical schema reconciliation and adjacent migration review. The integrated security-invoker routine preserves the existing account policies. Isolated PostgreSQL and PostgREST verified owner writes, signed-out denial, invalid currency rejection, profile policy denial, rollback after settings denial, concurrent saves, and routine removal and reinstallation. For an isolated schema rollback, remove `public.set_my_currency_preference(text)` and return to the paired pre-migration client. Existing preference rows are preserved. Hosted permissions and rollout remain open. [Currency evidence](WP02_BUYER_CURRENCY_ATOMIC_VERIFICATION.json)

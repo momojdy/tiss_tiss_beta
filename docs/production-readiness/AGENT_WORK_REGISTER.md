@@ -23,6 +23,8 @@ Agent 5 updated the paired CMS and Creator candidates at `7d97910c`. All 34 mani
 
 Agent 5 candidate 0009 brings current or unavailable states to the legacy Business Space Requirements card. Nine isolated component and Promotions regressions passed, including workspace switch, file picker cancellation, read failure and malformed data. Hosted generic submission still waits on confirmed feature-specific authority. [Delivery and commands](../../handover/agent-5/dec17/FEATURE-REQUIREMENTS.md)
 
+Agent 1 Gift deadline, Creator draft ownership and Connections filtering passed three isolated PostgreSQL acceptance suites at the current tracked dependencies. Agent 2 reserved `20261217074213`, `20261217074214` and `20261217074215` and verified byte identity. Full baseline replay and hosted acceptance remain open. [Verification](../../handover/agent-2/evidence/dec17-wp05-upgrades.log)
+
 Integration order is the independent build repair, the reviewed financial fixture, the current Wallet activity contract, and the scoped QA and Admin deliveries as they arrive. Agent 2 owns shared files and migrations. No deployment approval was granted. [Current reservations](../../handover/agent-2/AGENT_HANDOVER.md)
 
 ## Coordination · 2026-12-14

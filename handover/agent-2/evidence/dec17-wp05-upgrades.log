@@ -1,0 +1,6 @@
+Consumer base 19ca0138, Admin 02b3a81. The three selected SQL files are byte-identical to the independently verified Agent 1 candidates.
+PASS 3/3: node --test handover/agent-1/dec17/gifts/test-gift-deadline.cjs handover/agent-1/dec17/creator/test-creator-draft-ownership.cjs handover/agent-1/dec17/social/test-member-connections.cjs. Socket-only PostgreSQL 17.6 and synthetic rows.
+Gift settlement: simulated expiry and revoked eligibility while waiting on the delivery row produced no debit and did not consume the quote. Valid retry debited once. Routine rollback preserved grants.
+Creator: upgrade rejected an existing ownership conflict. Valid draft reservations remained with the owner through competing publication and replay, with reaction privacy preserved.
+Connections: both paths excluded blocked accounts before paging, owned notification and privacy results remained scoped, and routine rollback restored the previous source and grants.
+PASS: migration version check across 363 unique Consumer versions. No hosted execution or release activation.
