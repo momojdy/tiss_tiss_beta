@@ -1,0 +1,724 @@
+diff --git a/src/screens/Wallet/WalletMoneyRequestScreen.tsx b/src/screens/Wallet/WalletMoneyRequestScreen.tsx
+index d79682658fd7f5af986d5b434631b88aca678a2d..0a4f97207b2fa5374413e22d8f4c4a47d7a99361 100644
+--- a/src/screens/Wallet/WalletMoneyRequestScreen.tsx
++++ b/src/screens/Wallet/WalletMoneyRequestScreen.tsx
+@@ -1,12 +1,21 @@
+ import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
+ import React, { useEffect, useRef, useState } from 'react';
+-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
++import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+ import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
+ import { supabase } from '../../lib/supabase';
+ import { walletTransactionError } from '../../lib/walletTransactionError';
+ import { useWalletTheme, walletForeground } from '../../shared/appearance/walletStyles';
+
+-type Payment = { amount: number | string; currency: string; wallet_balance: number | string; can_pay_with_wallet: boolean };
++type Payment = {
++  status: 'quoted' | 'card_pending';
++  quote_id: string;
++  amount: number | string;
++  currency: string;
++  rate: number | string;
++  recipient_usd: number | string;
++  wallet_balance: number | string | null;
++  can_pay_with_wallet: boolean;
++};
+ const display = (value: number | string, currency: string) => Number(value).toFixed(2) + ' ' + currency;
+
+ export default function WalletMoneyRequestScreen({ requestId, onBack }: { requestId: string; onBack: () => void }) {
+@@ -18,48 +27,124 @@ export default function WalletMoneyRequestScreen({ requestId, onBack }: { reques
+   const [attempt, setAttempt] = useState(0);
+   const [busy, setBusy] = useState(false);
+   const [paid, setPaid] = useState(false);
++  const [cardAvailable, setCardAvailable] = useState(false);
+   const [message, setMessage] = useState('');
+   const paying = useRef(false);
++  const generation = useRef(0);
++  const currentAccount = useRef<string | null | undefined>(undefined);
++
++  useEffect(() => {
++    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
++      const account = session?.user.id ?? null;
++      const previous = currentAccount.current;
++      currentAccount.current = account;
++      if (previous === undefined || previous === account) return;
++      generation.current += 1;
++      paying.current = false;
++      setPayment(null);
++      setPaid(false);
++      setCardAvailable(false);
++      setBusy(false);
++      setAttempt(value => value + 1);
++    });
++    return () => subscription.unsubscribe();
++  }, []);
++
+   useEffect(() => {
+-    let active = true;
++    const current = ++generation.current;
++    setLoading(true);
++    setBusy(false);
++    setPayment(null);
++    setPaid(false);
++    setMessage('');
+     void (async () => {
+-      setLoading(true);
+-      setMessage('');
+       try {
+-        const { data, error } = await supabase.rpc('get_money_request_payment_options', { p_request_id: requestId });
+-        if (error || !Array.isArray(data) || !data[0]) throw error ?? new Error('Request unavailable');
+-        if (active) setPayment(data[0]);
++        const [{ data, error }, card] = await Promise.all([
++          supabase.rpc('preview_money_request_quote', { p_request_id: requestId }),
++          supabase.functions.invoke('create-money-request-checkout', { body: { action: 'availability' } })
++            .catch(() => ({ data: null })),
++        ]);
++        if (current !== generation.current) return;
++        setCardAvailable(card.data?.status === 'available');
++        if (error || !data) throw error ?? new Error('Request unavailable');
++        if (data.status === 'paid') setPaid(true);
++        else if (data.status === 'quoted' || data.status === 'card_pending') setPayment(data);
++        else if (data.status === 'rate_unavailable') setMessage(accountCopy("copy_499fe3ac2db7", "The current exchange rate is unavailable. Refresh the request to try again."));
++        else setMessage(accountCopy("copy_49e8afbf4309", "This request may no longer be pending, or its payment details could not load."));
+       } catch {
+-        if (active) {
+-          setPayment(null);
+-          setMessage('This request may no longer be pending, or its payment details could not load.');
+-        }
++        if (current === generation.current) setMessage(accountCopy("copy_49e8afbf4309", "This request may no longer be pending, or its payment details could not load."));
+       } finally {
+-        if (active) setLoading(false);
++        if (current === generation.current) setLoading(false);
+       }
+     })();
+-    return () => { active = false; };
++    return () => {
++      generation.current += 1;
++      paying.current = false;
++    };
++    // Managed copy changes render immediately. Requests follow the route and retry intent.
++    // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, [attempt, requestId]);
+
+-  async function pay() {
+-    if (paying.current || !payment?.can_pay_with_wallet || paid) return;
++  async function pay(method: 'wallet' | 'card') {
++    if (paying.current || !payment || paid ||
++        (method === 'wallet' ? !payment.can_pay_with_wallet : !cardAvailable)) return;
++    const current = generation.current;
+     paying.current = true;
+     setBusy(true);
+     setMessage('');
+     try {
+-      const { data, error } = await supabase.rpc('accept_money_request', { p_request_id: requestId });
+-      if (error) throw error;
+-      if (data !== true) {
+-        setPayment(null);
+-        setMessage('This request is no longer pending.');
++      if (method === 'wallet') {
++        const { data, error } = await supabase.rpc('pay_money_request_with_quote', {
++          p_request_id: requestId, p_quote_id: payment.quote_id,
++        });
++        if (current !== generation.current) return;
++        if (error?.code === '40001') {
++          setPayment(null);
++          setMessage(accountCopy("copy_99481fea1cea", "The quote changed. Refresh and confirm the new amounts."));
++          return;
++        }
++        if (error) throw error;
++        if (data === true) setPaid(true);
++        else {
++          setPayment(null);
++          setMessage(accountCopy("copy_9066710b60b2", "This request is no longer pending."));
++        }
+         return;
+       }
+-      setPaid(true);
++
++      const { data, error } = await supabase.functions.invoke('create-money-request-checkout', {
++        body: { money_request_id: requestId, quote_id: payment.quote_id },
++      });
++      if (current !== generation.current) return;
++      const status = data?.status ?? (await error?.context?.json?.())?.status;
++      if (current !== generation.current) return;
++      if (status === 'refresh_quote') {
++        setPayment(null);
++        setMessage(accountCopy("copy_99481fea1cea", "The quote changed. Refresh and confirm the new amounts."));
++      } else if (status === 'checkout') {
++        const url = new URL(data.checkout_url);
++        if (url.protocol !== 'https:' || url.hostname !== 'checkout.stripe.com') throw new Error('Invalid Checkout URL');
++        await Linking.openURL(url.href);
++        if (current === generation.current) {
++          setPayment(previous => previous && { ...previous, status: 'card_pending', can_pay_with_wallet: false });
++          setMessage(accountCopy("copy_8463707ace9b", "Return to Wallet and refresh this request to check your payment."));
++        }
++      } else if (status === 'processing' || status === 'card_pending' || status === 'resolved' ||
++          status === 'reconciliation_required') {
++        setPayment(previous => previous && { ...previous, status: 'card_pending', can_pay_with_wallet: false });
++        setMessage(accountCopy("copy_aa88b6d5ff85", "Refresh this request to check your payment status."));
++      } else {
++        throw error ?? new Error('Payment unavailable');
++      }
+     } catch (error) {
+-      setMessage(walletTransactionError(error, 'Payment could not be confirmed. Refresh the request before trying again.'));
++      if (current === generation.current) {
++        setMessage(walletTransactionError(error, accountCopy("copy_d1092094a935", "Payment could not be confirmed. Refresh the request before trying again.")));
++      }
+     } finally {
+-      paying.current = false;
+-      setBusy(false);
++      if (current === generation.current) {
++        paying.current = false;
++        setBusy(false);
++      }
+     }
+   }
+
+@@ -73,13 +158,26 @@ export default function WalletMoneyRequestScreen({ requestId, onBack }: { reques
+         </> : <>
+           {payment ? <>
+             <Text style={styles.amount}>{display(payment.amount, payment.currency)}</Text>
+-            <Text style={styles.copy}>{accountCopy("copy_8a0559af0d90", "Wallet balance ·") + " "}{display(payment.wallet_balance, 'USD')}</Text>
++            {payment.currency !== 'USD' ? <Text style={styles.copy}>
++              {accountCopy("copy_51aad1a8aa11", "Wantiss exchange rate ·")} {String(payment.rate)} {payment.currency} / USD
++            </Text> : null}
++            <Text style={styles.copy}>{accountCopy("copy_19bbc3e7b9e6", "Recipient receives ·")} {display(payment.recipient_usd, 'USD')}</Text>
++            {payment.wallet_balance !== null ? <Text style={styles.copy}>
++              {accountCopy("copy_8a0559af0d90", "Wallet balance ·") + " "}{display(payment.wallet_balance, 'USD')}
++            </Text> : null}
+             {payment.can_pay_with_wallet ? <Pressable accessibilityRole="button" disabled={busy}
+-              onPress={() => void pay()} style={styles.button}><Text style={styles.buttonText}>{busy ? accountCopy("copy_b9378c00f9db", "Confirming…") : accountCopy("copy_058fde15b0cd", "Confirm Wallet payment")}</Text></Pressable>
+-              : <Text style={styles.copy}>{accountCopy("copy_025e1deafe8f", "Your Wallet balance is too low to pay this request.")}</Text>}
++              onPress={() => void pay('wallet')} style={styles.button}><Text style={styles.buttonText}>{busy ? accountCopy("copy_b9378c00f9db", "Confirming…") : accountCopy("copy_058fde15b0cd", "Confirm Wallet payment")}</Text></Pressable>
++              : payment.status !== 'card_pending' && payment.wallet_balance !== null
++                ? <Text style={styles.copy}>{accountCopy("copy_025e1deafe8f", "Your Wallet balance is too low to pay this request.")}</Text>
++                : null}
++            {cardAvailable ? <Pressable accessibilityRole="button" disabled={busy}
++              onPress={() => void pay('card')} style={styles.button}>
++              <Text style={styles.buttonText}>{payment.status === 'card_pending'
++                ? accountCopy("copy_f7ca7e262b09", "Resume card payment") : accountCopy("copy_7877cda38bf2", "Confirm card payment")}</Text>
++            </Pressable> : null}
+           </> : null}
+           {message ? <Text accessibilityRole="alert" style={styles.copy}>{message}</Text> : null}
+-          {!payment || message ? <Pressable accessibilityRole="button" disabled={busy} onPress={() => setAttempt(value => value + 1)} style={styles.link}>
++          {!payment || message || payment.status === 'card_pending' ? <Pressable accessibilityRole="button" disabled={busy} onPress={() => setAttempt(value => value + 1)} style={styles.link}>
+             <Text style={styles.copy}>{accountCopy("copy_f3ab0db69a94", "Refresh request")}</Text>
+           </Pressable> : null}
+         </>}
+diff --git a/supabase/functions/_shared/moneyRequestStripe.ts b/supabase/functions/_shared/moneyRequestStripe.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..df23630774ff6b83abfd4a8fc9086cd74d2d5e6d
+--- /dev/null
++++ b/supabase/functions/_shared/moneyRequestStripe.ts
+@@ -0,0 +1,120 @@
++import type Stripe from "npm:stripe@18.5.0";
++import { verifyMoneyRequestPayment } from "./moneyRequestPaymentVerification.ts";
++
++type Settlement = {
++  status: "credited" | "credited_refund_review" | "refund_required" | "refunded";
++  remaining_minor?: number;
++};
++type Payment = {
++  id: string;
++  amount: unknown;
++  currency: unknown;
++  stripe_payment_intent_id: string | null;
++};
++type PaymentLookup = {
++  eq(key: string, value: string): PaymentLookup;
++  maybeSingle(): PromiseLike<{ data: Payment | null; error: unknown }>;
++};
++type Capture = {
++  p_payment: string;
++  p_intent: string;
++  p_session: string | null;
++  p_amount_minor: number;
++  p_currency: string;
++  p_refunded_minor: number;
++};
++export type MoneyRequestDatabase = {
++  from(table: "wallet_payments"): { select(columns: string): PaymentLookup };
++  rpc(name: "record_money_request_capture", capture: Capture): PromiseLike<{ data: Settlement | null; error: unknown }>;
++};
++
++export function moneyRequestCheckoutParams(
++  requestId: string,
++  paymentId: string,
++  amountMinor: number,
++  currency: string,
++  successUrl: string,
++  cancelUrl: string,
++): Stripe.Checkout.SessionCreateParams {
++  if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0 ||
++      !["USD", "HTG", "DOP", "CAD", "PHP"].includes(currency)) {
++    throw new Error("Invalid reserved money request");
++  }
++  const metadata = { purpose: "money_request", money_request_id: requestId, wallet_payment_id: paymentId };
++  return {
++    mode: "payment",
++    payment_method_types: ["card"],
++    adaptive_pricing: { enabled: false },
++    metadata,
++    payment_intent_data: { metadata },
++    success_url: successUrl,
++    cancel_url: cancelUrl,
++    line_items: [{
++      price_data: {
++        currency: currency.toLowerCase(),
++        unit_amount: amountMinor,
++        product_data: { name: "Wantiss Money Request" },
++      },
++      quantity: 1,
++    }],
++  };
++}
++
++async function refundSnapshot(stripe: Stripe, intent: string) {
++  let refunded = 0;
++  let pending = false;
++  for await (const refund of stripe.refunds.list({ payment_intent: intent, limit: 100 })) {
++    if (refund.status === "succeeded") refunded += refund.amount;
++    if (refund.status === "pending" || refund.status === "requires_action") pending = true;
++  }
++  return { refunded, pending };
++}
++
++export async function reconcileMoneyRequestStripe(
++  db: MoneyRequestDatabase, stripe: Stripe, intent: Stripe.PaymentIntent, allowRefund: boolean,
++): Promise<Settlement | null> {
++  const requestId = intent.metadata?.money_request_id;
++  if (!requestId || intent.status !== "succeeded") return null;
++  const sessions = await stripe.checkout.sessions.list({ payment_intent: intent.id, limit: 1 });
++  const session = sessions.data[0];
++  const candidates = db.from("wallet_payments")
++    .select("id,amount,currency,stripe_payment_intent_id")
++    .eq("money_request_id", requestId);
++  // Legacy direct intents are eligible only when they already have an exact
++  // stored binding. New payments use the reserved Checkout session.
++  if (!session && intent.metadata.purpose !== "money_request") throw new Error("Money request Checkout session unavailable");
++  const { data: payment, error } = await (session
++    ? candidates.eq("metadata->>stripe_checkout_session_id", session.id)
++    : candidates.eq("stripe_payment_intent_id", intent.id)).maybeSingle();
++  if (error || !payment) throw new Error("Money request payment binding unavailable");
++  if (intent.metadata.wallet_payment_id && intent.metadata.wallet_payment_id !== payment.id) {
++    throw new Error("Money request payment metadata does not match");
++  }
++  verifyMoneyRequestPayment(intent.id, payment, intent);
++
++  const record = async (refundedMinor: number): Promise<Settlement> => {
++    const { data, error } = await db.rpc("record_money_request_capture", {
++      p_payment: payment.id, p_intent: intent.id, p_session: session?.id ?? null,
++      p_amount_minor: intent.amount_received, p_currency: intent.currency, p_refunded_minor: refundedMinor,
++    });
++    if (error || !data) throw new Error("Money request capture could not be reconciled");
++    return data;
++  };
++
++  const provider = await refundSnapshot(stripe, intent.id);
++  const result = await record(provider.refunded);
++  if (result.status !== "refund_required" || !allowRefund || provider.pending) return result;
++  const remaining = result.remaining_minor;
++  if (!Number.isSafeInteger(remaining) || !remaining || remaining !== intent.amount_received - provider.refunded) {
++    // A concurrent refund changed the recorded amount. A fresh provider read can reconcile it.
++    throw new Error("Money request refund balance changed");
++  }
++  const refund = await stripe.refunds.create({
++    payment_intent: intent.id,
++    amount: remaining,
++    metadata: { purpose: "uncredited_money_request", wallet_payment_id: payment.id },
++  }, { idempotencyKey: "money-request-uncredited:" + payment.id + ":" + provider.refunded });
++  if (refund.status !== "succeeded") return result;
++  const settled = await refundSnapshot(stripe, intent.id);
++  return await record(settled.refunded);
++}
+diff --git a/supabase/functions/create-money-request-checkout/index.ts b/supabase/functions/create-money-request-checkout/index.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..709600e7bd4b545027d01c12e942a0ac0ee56873
+--- /dev/null
++++ b/supabase/functions/create-money-request-checkout/index.ts
+@@ -0,0 +1,80 @@
++import Stripe from "npm:stripe@18.5.0";
++import { createClient } from "npm:@supabase/supabase-js@2";
++import { serveWithSentry } from "../_shared/serveWithSentry.ts";
++import { moneyRequestCheckoutParams } from "../_shared/moneyRequestStripe.ts";
++
++const id = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
++const cors = {
++  "Access-Control-Allow-Origin": "*",
++  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
++  "Access-Control-Allow-Methods": "POST, OPTIONS",
++};
++const json = (body: unknown, status = 200) => Response.json(body, { status, headers: cors });
++
++serveWithSentry("create-money-request-checkout", async request => {
++  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
++  if (request.method !== "POST") return json({ status: "method_not_allowed" }, 405);
++  try {
++    const authorization = request.headers.get("Authorization");
++    const url = Deno.env.get("SUPABASE_URL");
++    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
++    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
++    if (!authorization || !url || !anonKey || !serviceKey) return json({ status: "unauthenticated" }, 401);
++    const auth = createClient(url, anonKey, { global: { headers: { Authorization: authorization } } });
++    const { data: { user }, error: authError } = await auth.auth.getUser();
++    if (authError || !user || user.is_anonymous) return json({ status: "unauthenticated" }, 401);
++    const body = await request.json().catch(() => null);
++    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ status: "invalid_request" }, 400);
++
++    const providerKey = Deno.env.get("STRIPE_SECRET_KEY");
++    const successUrl = Deno.env.get("WANTISS_MONEY_REQUEST_SUCCESS_URL");
++    const cancelUrl = Deno.env.get("WANTISS_MONEY_REQUEST_CANCEL_URL");
++    const enabled = Deno.env.get("WANTISS_MONEY_REQUEST_CARD_APPROVED") === "true";
++    if (!enabled || !providerKey || !successUrl?.startsWith("https://") || !cancelUrl?.startsWith("https://")) {
++      return json({ status: "not_available" });
++    }
++    if (body.action === "availability") return json({ status: "available" });
++    const requestId = body.money_request_id;
++    const quoteId = body.quote_id;
++    if (typeof requestId !== "string" || !id.test(requestId) || typeof quoteId !== "string" || !id.test(quoteId)) {
++      return json({ status: "refresh_quote" }, 409);
++    }
++
++    const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
++    const { data: reserved, error } = await db.rpc("reserve_money_request_checkout", {
++      p_payer: user.id, p_request_id: requestId, p_quote_id: quoteId,
++    });
++    if (error?.code === "40001") return json({ status: "refresh_quote" }, 409);
++    if (error?.code === "42501") return json({ status: "unavailable" }, 403);
++    if (error || !reserved) return json({ status: "temporary_error" }, 503);
++    if (reserved.status !== "reserved") return json({ status: reserved.status });
++
++    const stripe = new Stripe(providerKey);
++    const session = reserved.session_id ? await stripe.checkout.sessions.retrieve(reserved.session_id)
++      : await stripe.checkout.sessions.create(
++        moneyRequestCheckoutParams(requestId, reserved.payment_id, reserved.amount_minor, reserved.currency, successUrl, cancelUrl),
++        { idempotencyKey: "money-request-checkout:" + reserved.payment_id },
++      );
++    if (session.metadata?.wallet_payment_id !== reserved.payment_id ||
++        session.metadata?.money_request_id !== requestId ||
++        session.amount_total !== reserved.amount_minor || session.currency?.toUpperCase() !== reserved.currency) {
++      return json({ status: "temporary_error" }, 503);
++    }
++    const { data: attached, error: attachError } = await db.rpc("attach_money_request_checkout", {
++      p_payment: reserved.payment_id, p_session: session.id,
++    });
++    if (attachError) return json({ status: "temporary_error" }, 503);
++    if (!attached) return json({ status: "processing" });
++    if (session.status === "expired" && session.payment_status === "unpaid") {
++      const { error: expireError } = await db.rpc("expire_money_request_checkout", {
++        p_payment: reserved.payment_id, p_session: session.id,
++      });
++      return expireError ? json({ status: "temporary_error" }, 503) : json({ status: "refresh_quote" });
++    }
++    if (session.status !== "open" || !session.url) return json({ status: "processing" });
++    return json({ status: "checkout", success: true, checkout_url: session.url,
++      checkout_session_id: session.id, money_request_id: requestId });
++  } catch {
++    return json({ status: "temporary_error" }, 503);
++  }
++});
+diff --git a/supabase/functions/create-money-request-payment/index.ts b/supabase/functions/create-money-request-payment/index.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..32162e4d0c2487dfe42a49b064ced8bae1e019ca
+--- /dev/null
++++ b/supabase/functions/create-money-request-payment/index.ts
+@@ -0,0 +1,14 @@
++// Old direct PaymentIntents lack the reserved Checkout and its locked terms.
++// The active app uses create-money-request-checkout for new card confirmations.
++import { serveWithSentry } from "../_shared/serveWithSentry.ts";
++
++serveWithSentry("create-money-request-payment", request => {
++  const headers = {
++    "Access-Control-Allow-Origin": "*",
++    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
++    "Access-Control-Allow-Methods": "POST, OPTIONS",
++  };
++  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
++  return Promise.resolve(Response.json({ status: "quote_checkout_required" },
++    { status: request.method === "POST" ? 409 : 405, headers }));
++});
+diff --git a/supabase/functions/goodies-tests/moneyRequestCheckout_test.ts b/supabase/functions/goodies-tests/moneyRequestCheckout_test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..9112b77497e72919008b3767d6eb1d9f44792bdc
+--- /dev/null
++++ b/supabase/functions/goodies-tests/moneyRequestCheckout_test.ts
+@@ -0,0 +1,109 @@
++import type Stripe from "npm:stripe@18.5.0";
++import { moneyRequestCheckoutParams, reconcileMoneyRequestStripe, type MoneyRequestDatabase } from "../_shared/moneyRequestStripe.ts";
++import { verifyMoneyRequestPayment } from "../_shared/moneyRequestPaymentVerification.ts";
++
++function equal(actual: unknown, expected: unknown) {
++  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
++    throw new Error("Unexpected result: " + JSON.stringify(actual));
++  }
++}
++
++function fixture({ direct = false, state = "refund_required", captureMinor = 60000, sessionId = "cs_test" } = {}) {
++  const intent = {
++    id: "pi_test", status: "succeeded", currency: "dop", amount_received: captureMinor,
++    metadata: { purpose: "money_request", money_request_id: "request", ...(!direct && { wallet_payment_id: "payment" }) },
++  } as unknown as Stripe.PaymentIntent;
++  const calls: unknown[] = [];
++  let providerRefunded = 0;
++  let refundPending = false;
++  const stripe = {
++    checkout: { sessions: { list: () => Promise.resolve({ data: direct ? [] : [{ id: sessionId }] }) } },
++    refunds: {
++      async *list() {
++        if (providerRefunded) yield { amount: providerRefunded, status: "succeeded" };
++        if (refundPending) yield { amount: 60000, status: "pending" };
++      },
++      create: ({ amount }: { amount: number }, options: { idempotencyKey: string }) => {
++        calls.push({ amount, idempotencyKey: options.idempotencyKey });
++        providerRefunded += amount;
++        return Promise.resolve({ status: "succeeded" });
++      },
++    },
++  } as unknown as Stripe;
++  const search = {
++    select: () => search,
++    eq: (key: string, val: string) => {
++      calls.push([key, val]);
++      return search;
++    },
++    maybeSingle: () => Promise.resolve({ data: { id: "payment", amount: "600.00", currency: "DOP",
++      stripe_payment_intent_id: direct ? "pi_test" : null } }),
++  };
++  const db = {
++    from: () => search,
++    rpc: (name: string, arguments_: { p_refunded_minor: number }) => {
++      calls.push([name, arguments_]);
++      if (state !== "refund_required") return Promise.resolve({ data: { status: state } });
++      return Promise.resolve({ data: { status: arguments_.p_refunded_minor === 60000 ? "refunded" : state,
++        remaining_minor: 60000 - arguments_.p_refunded_minor } });
++    },
++  } as unknown as MoneyRequestDatabase;
++  return { intent, calls, reconcile: (approved: boolean) => reconcileMoneyRequestStripe(db, stripe, intent, approved),
++    setRefunded: (amount: number) => { providerRefunded = amount; }, setPending: () => { refundPending = true; } };
++}
++
++Deno.test("Checkout preserves exact local currency and disables provider conversion", () => {
++  for (const currency of ["USD", "HTG", "DOP", "CAD", "PHP"]) {
++    const params = moneyRequestCheckoutParams("request", "payment", 60000, currency,
++      "https://example.test/paid", "https://example.test/unpaid");
++    equal(params.adaptive_pricing?.enabled, false);
++    equal(params.line_items?.[0].price_data?.currency, currency.toLowerCase());
++    equal(params.line_items?.[0].price_data?.unit_amount, 60000);
++    equal(params.payment_intent_data?.metadata, params.metadata);
++  }
++});
++
++Deno.test("uncredited capture refunds only the unpaid remainder with stable provider idempotency", async () => {
++  const item = fixture();
++  item.setRefunded(10000);
++  equal((await item.reconcile(true))?.status, "refunded");
++  equal((await item.reconcile(true))?.status, "refunded");
++  equal(item.calls.filter(call => !Array.isArray(call)), [{ amount: 50000, idempotencyKey: "money-request-uncredited:payment:10000" }]);
++});
++
++Deno.test("pending, approval-gated and already credited refunds make no provider mutation", async () => {
++  const gated = fixture();
++  equal((await gated.reconcile(false))?.status, "refund_required");
++  const pending = fixture();
++  pending.setPending();
++  equal((await pending.reconcile(true))?.status, "refund_required");
++  const credited = fixture({ state: "credited_refund_review" });
++  credited.setRefunded(60000);
++  equal((await credited.reconcile(true))?.status, "credited_refund_review");
++  for (const item of [gated, pending, credited]) equal(item.calls.every(Array.isArray), true);
++});
++
++Deno.test("canonical Checkout and previously bound direct intents carry different database bindings", async () => {
++  const checkout = fixture({ state: "credited" });
++  await checkout.reconcile(false);
++  equal(checkout.calls[1], ["metadata->>stripe_checkout_session_id", "cs_test"]);
++  equal((checkout.calls[2] as [string, { p_session: string }])[1].p_session, "cs_test");
++  const direct = fixture({ direct: true, state: "credited" });
++  await direct.reconcile(false);
++  equal(direct.calls[1], ["stripe_payment_intent_id", "pi_test"]);
++  equal((direct.calls[2] as [string, { p_session: null }])[1].p_session, null);
++});
++
++Deno.test("capture validation rejects a provider amount or currency mismatch before the database", async () => {
++  const wrong = fixture({ captureMinor: 59999 });
++  let rejected = false;
++  try { await wrong.reconcile(true); } catch { rejected = true; }
++  equal(rejected, true);
++  equal(wrong.calls.length, 2);
++  rejected = false;
++  try {
++    verifyMoneyRequestPayment(wrong.intent.id, { amount: "600.00", currency: "PHP", stripe_payment_intent_id: null },
++      { ...wrong.intent, amount_received: 60000 });
++  } catch { rejected = true; }
++  equal(rejected, true);
++});
+diff --git a/supabase/functions/rapid-api/index.ts b/supabase/functions/rapid-api/index.ts
+index a5a843b2449ad0e53a68731f2290924f7d50bc98..fd0e959630c73cb54b3b779ba4502f546f612bb9 100644
+--- a/supabase/functions/rapid-api/index.ts
++++ b/supabase/functions/rapid-api/index.ts
+@@ -1,5 +1,5 @@
+ import { serveWithSentry } from '../_shared/serveWithSentry.ts';
+-import { verifyMoneyRequestPayment } from '../_shared/moneyRequestPaymentVerification.ts';
++import { reconcileMoneyRequestStripe, type MoneyRequestDatabase } from '../_shared/moneyRequestStripe.ts';
+ import Stripe from "npm:stripe@18.5.0";
+ import {
+   resolveGoodiesDisputeState,
+@@ -215,128 +215,41 @@ if (event.type === "charge.dispute.created" ||
+
+
+ // ==========================================================
+-// EXISTING MONEY REQUEST PAYMENT FLOW
++// MONEY REQUEST CHECKOUT SETTLEMENT
+ // ==========================================================
+-
+-if (event.type === "payment_intent.succeeded") {
+-const paymentIntent =
+-event.data.object as Stripe.PaymentIntent;
+-
+-const moneyRequestId =
+-paymentIntent.metadata?.money_request_id;
+-
+-if (!moneyRequestId) {
+-return new Response(
+-JSON.stringify({
+-success: true,
+-ignored: true,
+-reason: "No money_request_id metadata.",
+-}),
+-{
+-headers: { "Content-Type": "application/json" },
+-status: 200,
+-}
+-);
+-}
+-
+-// The payment row was saved with no PaymentIntent ID
+-// because Stripe creates it only after checkout is confirmed.
+-// Find the Checkout Session for this PaymentIntent.
+-const sessions = await stripe.checkout.sessions.list({
+-payment_intent: paymentIntent.id,
+-limit: 1,
+-});
+-
+-const sessionId = sessions.data[0]?.id;
+-
+-if (!sessionId) {
+-throw new Error(
+-"Checkout session not found for Stripe PaymentIntent."
+-);
+-}
+-
+-const { data: walletPayment, error: paymentError } =
+-await supabase
+-.from("wallet_payments")
+-.select("id, status, money_request_id, amount, currency, stripe_payment_intent_id")
+-.eq("money_request_id", moneyRequestId)
+-.eq(
+-"metadata->>stripe_checkout_session_id",
+-sessionId
+-)
+-.maybeSingle();
+-
+-if (paymentError) {
+-throw paymentError;
+-}
+-
+-if (!walletPayment) {
+-throw new Error(
+-"Wallet payment not found for Stripe checkout session."
+-);
+-}
+-
+-const verifiedPaymentIntent =
+-await stripe.paymentIntents.retrieve(
+-paymentIntent.id
+-);
+-
+-verifyMoneyRequestPayment(paymentIntent.id, walletPayment, verifiedPaymentIntent);
+-
+-// Claim the unbound row without overwriting a concurrent binding.
+-if (walletPayment.stripe_payment_intent_id === null) {
+-  const { data: bound, error: updateError } = await supabase
+-    .from("wallet_payments")
+-    .update({ stripe_payment_intent_id: verifiedPaymentIntent.id })
+-    .eq("id", walletPayment.id)
+-    .is("stripe_payment_intent_id", null)
+-    .select("stripe_payment_intent_id")
+-    .maybeSingle();
+-
+-  if (updateError) throw updateError;
+-  if (!bound) {
+-    const { data: concurrent, error: bindingError } = await supabase
+-      .from("wallet_payments")
+-      .select("stripe_payment_intent_id")
+-      .eq("id", walletPayment.id)
+-      .maybeSingle();
+-    if (bindingError) throw bindingError;
+-    if (concurrent?.stripe_payment_intent_id !== verifiedPaymentIntent.id) {
+-      throw new Error("The wallet payment binding changed before settlement.");
++const refundApproved = Deno.env.get("WANTISS_MONEY_REQUEST_REFUND_APPROVED") === "true";
++
++if (event.type === "checkout.session.expired") {
++  const received = event.data.object as Stripe.Checkout.Session;
++  if (received.metadata?.purpose === "money_request" && received.metadata.wallet_payment_id) {
++    const session = await stripe.checkout.sessions.retrieve(received.id);
++    if (session.status === "expired" && session.payment_status === "unpaid" &&
++        session.metadata?.wallet_payment_id === received.metadata.wallet_payment_id) {
++      const { error } = await supabase.rpc("expire_money_request_checkout", {
++        p_payment: session.metadata.wallet_payment_id, p_session: session.id,
++      });
++      if (error) throw new Error("Money request Checkout expiry could not be recorded");
++      return Response.json({ success: true, money_request: true });
+     }
+   }
+ }
+
+-const {
+-data: settled,
+-error: settlementError,
+-} = await supabase.rpc(
+-"settle_card_money_request",
+-{
+-p_wallet_payment_id: walletPayment.id,
+-p_stripe_payment_intent_id:
+-verifiedPaymentIntent.id,
+-}
+-);
+-
+-if (settlementError) {
+-throw settlementError;
+-}
+-
+-return new Response(
+-JSON.stringify({
+-success: true,
+-settled: settled === true,
+-money_request_id: moneyRequestId,
+-payment_intent_id:
+-verifiedPaymentIntent.id,
+-}),
+-{
+-headers: { "Content-Type": "application/json" },
+-status: 200,
+-}
+-);
+-}
++let moneyIntent: Stripe.PaymentIntent | null = null;
++if (event.type === "payment_intent.succeeded") {
++  const received = event.data.object as Stripe.PaymentIntent;
++  if (received.metadata?.money_request_id) moneyIntent = await stripe.paymentIntents.retrieve(received.id);
++} else if (event.type === "charge.refunded") {
++  moneyIntent = await paymentIntentFromCharge(event.data.object as Stripe.Charge);
++} else if (event.type === "refund.updated" || event.type === "refund.failed") {
++  moneyIntent = await paymentIntentFromRefund(event.data.object as Stripe.Refund);
++}
++if (moneyIntent?.metadata?.money_request_id) {
++  const capture = await reconcileMoneyRequestStripe(
++    supabase as unknown as MoneyRequestDatabase, stripe, moneyIntent, refundApproved && event.type !== "refund.failed",
++  );
++  return Response.json({ success: true, money_request: true, status: capture?.status ?? "ignored" });
++}
++if (event.type === "payment_intent.succeeded") return Response.json({ success: true, ignored: true });
+
+ // ==========================================================
+ // SAVED CARD FLOW

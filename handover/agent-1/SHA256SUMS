@@ -1,4 +1,4 @@
-c8b8e772344ee9d8f2f6558e26a6aac7a2ca10e16ca69a00321cb4b8f06abd51  ./AGENT_HANDOVER.md
+6d03830d0bd24e488fa6ef3aee4a6f2c42c1ffddcaaa825a788d8f389d515024  ./AGENT_HANDOVER.md
 273704fab4132ca93b2fde53cf929ad5f39bea47d46a5c9b54cb1e2a609ff97e  ./BASE_REVISIONS.txt
 c02112fb4249c7ce7b63f6ab2e53023dbb29475b633aa196be680779c0f6015d  ./baseline-gate/baseline/compare-snapshots.py
 b866e686a36b02ae650964cffc59e6401e6470cee663d09d3e3de34788df12e9  ./baseline-gate/baseline/effective-permissions.sql
@@ -72,3 +72,10 @@ c7af287b27df07e7522e032ef49d2a62b2573cee236a8222872c66283ff73b97  ./evidence/dec
 bb87eb9d908423148acd57cfb5325e12903bc30f7e871ddf19eec17c672dafb9  ./evidence/dec17-wallet-account-controls.log
 33f368f27a8c891bafdb8881a549ff42c128513c24e33e0a365d2bd32575d7f3  ./evidence/dec17-wallet-contracts.log
 dfa33630db3820b60a0a3aeada3529fd6271bb6a5da18871cbdd990a28fbb1fc  ./evidence/dec17-wallet-cursor.log
+6d39263c7604deb5eaba4a4232dfb664b98bd5b2b7e868d8825ee6cafe52edba  ./evidence/next-money-request.log
+7db2b85c8715703750ae339ded2d9cf097d6ca79f40fbcf9d58cced2866ae3db  ./next/money-request/README.md
+4a961bc1048a45b3a98a9bf17705b7295e9990b5cca2f5192b3db00e368d0da7  ./next/money-request/consumer-money-request-quote-lock.patch
+5e834f619b035cd1742b1861c3236ca0002f6290240d9473a86f81651eb996a7  ./next/money-request/fixture.sql
+9a8a822ec1d6b4c05a0897d50782da0513110df05b76ceed58ef7a5c8b9fc8df  ./next/money-request/quote-lock.pre-traffic.rollback.sql
+7e5cbad8a1f1650f8689b79edb4596e8f2d0d339a220cdbe51d57dac3b9b27fa  ./next/money-request/quote-lock.unversioned.sql
+64fb4bd21c487460e2164f764dddaee61a03146400d41a13ecfb9c40d029bdd6  ./next/money-request/test-quote-lock.cjs

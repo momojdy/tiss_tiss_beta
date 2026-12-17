@@ -1,0 +1,19 @@
+Consumer source b77a5246a970ced2867593c9816556028a3f7726
+PASS: five currencies at the published rate, expiry after lock wait, USD cents, card and Wallet races, verified capture, refunds and rollback.
+✔ approved quotes stay exact across Wallet debit, card capture, retries and uncredited refunds (1577.461417ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+Check supabase/functions/create-money-request-checkout/index.ts
+Check supabase/functions/create-money-request-payment/index.ts
+Check supabase/functions/rapid-api/index.ts
+running 5 tests from ./supabase/functions/goodies-tests/moneyRequestCheckout_test.ts
+Checkout preserves exact local currency and disables provider conversion ... ok (410µs)
+uncredited capture refunds only the unpaid remainder with stable provider idempotency ... ok (643µs)
+pending, approval-gated and already credited refunds make no provider mutation ... ok (261µs)
+canonical Checkout and previously bound direct intents carry different database bindings ... ok (119µs)
+capture validation rejects a provider amount or currency mismatch before the database ... ok (296µs)
+ok | 5 passed | 0 failed (7ms)
+PostgreSQL native suite, frozen Edge check, and frozen offline provider test each exited 0.
+Wallet Money Request screen scoped TypeScript and configured Consumer lint exited 0.
+Full Consumer typecheck at the source base stops at the pre-existing SkinArchivePreview.tsx line 104 syntax error.
