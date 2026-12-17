@@ -1640,3 +1640,5 @@ See [General phases 4–8 implementation, verification and release gates](docs/g
 
 
 General import validation: use Deno's global npm cache in CI and pin the Supabase SDK for the two new Edge Functions; no deployment or payment activation.
+
+General validation isolates the Deno check from the Expo package.json and adds a focused TypeScript project so a pre-existing unrelated SkinArchivePreview.tsx parse error does not mask new General UI diagnostics. Full-repo typecheck remains blocked by that file.

@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/screens/businessSpace/BusinessSpaceGeneral.tsx",
+    "src/screens/businessSpace/GeneralProductsWorkspace.tsx",
+    "src/screens/businessSpace/GeneralFulfillmentSettings.tsx",
+    "src/screens/businessSpace/generalImportLinks.ts",
+    "src/lib/generalCommerce.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "supabase/functions"
+  ]
+}
