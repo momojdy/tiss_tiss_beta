@@ -9,6 +9,7 @@ import { defaultTopupFilters, WalletTopupDirectory, WalletTopupFilterScreen,
 import { WalletMethodList, type WalletMethodIcon } from '../../components/wallet/WalletMethodList';
 import { WalletNavIcon } from '../../components/wallet/WalletNavIcon';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
+import WalletUtilityScreen from './WalletUtilityScreen';
 import { supabase } from '../../lib/supabase';
 import { useWalletTheme, walletForeground } from '../../shared/appearance/walletStyles';
 
@@ -190,6 +191,8 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
     </View>;
   }
 
+  if (kind === 'utility') return <WalletUtilityScreen onBack={onBack} />;
+
   if (kind === 'topup' && (methodId === 'moneygram' || methodId === 'western_union')) {
     const provider: RemittanceProvider = methodId;
     return <WalletRemittanceScreen key={provider} provider={provider} onBack={back} />;
@@ -218,12 +221,7 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
         onCategory={category => setTopupFilters(previous => previous.category === category ? previous : { ...previous, category, methods: [] })}
         onReset={() => { topupScrollMemory.current = {}; setTopupQuery(''); setTopupFilters(defaultTopupFilters); }}
         guideOpen={helpOpen} onGuideClose={() => setHelpOpen(false)} scrollMemory={topupScrollMemory} registerBack={registerDirectoryBack} /> : <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {kind === 'utility' ? <>
-          <Text accessibilityRole="header" style={styles.heading}>{accountCopy('copy_73a424c45214', 'Mobile airtime and data')}</Text>
-          <Text style={styles.copy}>{accountCopy('copy_41da1f78b966', 'Provider connection pending')}</Text>
-          <Text accessibilityRole="header" style={styles.heading}>{accountCopy('copy_b7072b8e824b', 'Utility bills')}</Text>
-          <Text style={styles.copy}>{accountCopy('copy_41da1f78b966', 'Provider connection pending')}</Text>
-        </> : methodId === 'limits' ? (
+        {methodId === 'limits' ? (
           <WalletWithdrawalLimit pricing={pricingReady ? pricing : null} />
         ) : method ? (
           <>
