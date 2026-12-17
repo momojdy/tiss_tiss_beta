@@ -1,0 +1,18 @@
+{
+  "consumerSourceBase": "fd46eb1432246087a05e9a28b17a4efa6c36cc45",
+  "classification": "PASS",
+  "scope": "Mounted Business Space with local GoTrue and PostgREST. Generic finance contracts absent from this fixture.",
+  "scenarioCount": 9,
+  "cases": [
+    {
+      "name": "business-payouts-unavailable",
+      "summaryUnavailable": true,
+      "ledgerUnavailable": true,
+      "historyUnavailable": true,
+      "returnedToWorkspace": true,
+      "payoutRequests": 0
+    }
+  ],
+  "productionContacted": false,
+  "priorIssue": "The mounted panel initially displayed a generic message because ErrBox sanitized the supplied strings. Static payout descriptions now reach the user."
+}

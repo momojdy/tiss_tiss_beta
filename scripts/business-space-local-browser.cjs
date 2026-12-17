@@ -133,6 +133,29 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, adminRo
       return;
     }
 
+    if (process.env.WANTISS_BROWSER_CENSUS === 'business-payouts') {
+      await scenario('Business Space Payouts shows unavailable reads and returns without submitting a request', () =>
+        withPage({}, async ({ button, fill, text, label, requests, screenshot }) => {
+          await signIn({ button, fill }, actors.owner);
+          await text(businesses.ownerName).waitFor();
+          await button('Payouts').tap();
+          await text('Payout summary unavailable.').waitFor();
+          await text('Payout ledger unavailable.').waitFor();
+          assert.equal(await text('No transactions yet').count(),0);
+          await text('Payout history').tap();
+          await text('Payout history unavailable.').waitFor();
+          assert.equal(await text('No payouts yet').count(),0);
+          assert.equal(await button('Request payout').count(),0);
+          await screenshot('business-payouts-unavailable');
+          await label('Close').tap();
+          await text('Payout summary unavailable.').waitFor({ state:'hidden' });
+          await text(businesses.ownerName).waitFor();
+          assert.equal(requests.filter(request => request.path.endsWith('/rpc/request_payout')).length,0);
+          evidence.cases.push({ name:'business-payouts-unavailable', summaryUnavailable:true, ledgerUnavailable:true, historyUnavailable:true, returnedToWorkspace:true, payoutRequests:0 });
+        }));
+      return;
+    }
+
     if (process.env.WANTISS_BROWSER_CENSUS === 'buyer-addresses') {
       await require('./buyer-local-addresses.cjs')({ actors, pg, scenario, withPage, evidence });
       return;

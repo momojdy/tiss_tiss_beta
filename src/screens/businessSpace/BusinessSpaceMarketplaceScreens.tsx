@@ -22,6 +22,7 @@ import { Feature, FX, FM, LIGHT, useTheme, useS, money, ago, rpc, useQ, useApp, 
 import { GoodiesToolsCard } from "./BusinessSpaceGoodies";
 import { canManageStayzProperty } from './stayzWorkspaceAccess';
 import {useGoodiesVendorLabels} from './BusinessSpaceGoodiesLabels';
+import {isPayoutAmount, readLegacyPayoutSummary} from './legacyPayoutReads';
 
 type StayzDiscoveryStatus = {
   id: string;
@@ -239,34 +240,55 @@ export function ListingsPanel() {
     </View>
   );
 }
-export function PayoutsPanel() {const app=useApp();return isGoodiesBusiness(app)?<GoodiesPayoutsPanel key={app.biz.id+app.userId}/>:<LegacyPayoutsPanel/>;}
+export function PayoutsPanel() {const app=useApp();return isGoodiesBusiness(app)?<GoodiesPayoutsPanel key={app.biz.id+app.userId}/>:<LegacyPayoutsPanel key={app.userId+':'+app.biz.id}/>;}
 function LegacyPayoutsPanel() {
-  const app = useApp(), s = useS(), t = useTheme(), b = app.biz;
+  const app = useApp(), t = useTheme(), b = app.biz;
   const [tab, setTab] = useState('Ledger'), [f, setF] = useState('All'), [pg_, setPg] = useState(1);
-  const sum = useQ(() => rpc<any>('dashboard_range', { p_business: b.id, p_from: app.range.from, p_to: app.range.to, p_feature: null }), [b.id, app.tick]);
+  const summaryScope = JSON.stringify([app.userId, b.id, app.range.from, app.range.to, app.tick]);
+  const sum = useQ(async () => ({
+    scope: summaryScope, summary: await readLegacyPayoutSummary(b.id, app.range.from, app.range.to),
+  }), [summaryScope]);
   const typeMap: Record<string, string | null> = { All: null, Sales: 'sale', Fees: 'fee', Refunds: 'refund', Payouts: 'payout' };
-  const led = useQ(() => q<any[]>((() => { let r = supabase.from('wallet_ledger').select('*').eq('business_id', b.id).order('created_at', { ascending: false }).range(0, pg_ * 15 - 1); const ty = tab === 'Payout history' ? 'payout' : typeMap[f]; if (ty) r = r.eq('type', ty); return r; })()), [b.id, tab, f, pg_, app.tick]); // eslint-disable-line react-hooks/exhaustive-deps
-  const validAmount = (v: unknown) => (typeof v === 'number' || (typeof v === 'string' && !!v.trim())) && Number.isFinite(Number(v));
-  const summaryReady = !sum.e && validAmount(sum.d?.available) && validAmount(sum.d?.pending);
-  const av = Number(sum.d?.available), pe = Number(sum.d?.pending), payOK = app.meta.payout?.status === 'verified';
+  const type = tab === 'Payout history' ? 'payout' : typeMap[f];
+  const ledgerScope = JSON.stringify([app.userId, b.id, tab, f, pg_, app.tick]);
+  const led = useQ(async () => {
+    const query = supabase.from('wallet_ledger').select('*').eq('business_id', b.id)
+      .order('created_at', {ascending: false}).range(0, pg_ * 15 - 1);
+    const rows = await q<unknown>(type ? query.eq('type', type) : query);
+    if (!Array.isArray(rows) || !rows.every(row => row && row.business_id === b.id
+      && typeof row.id === 'string' && row.id.length && typeof row.type === 'string'
+      && typeof row.status === 'string' && typeof row.created_at === 'string'
+      && Number.isFinite(Date.parse(row.created_at)) && isPayoutAmount(row.amount)
+      && (!type || row.type === type))) {
+      throw new Error('Payout history unavailable.');
+    }
+    return {scope: ledgerScope, rows};
+  }, [ledgerScope]);
+  const summaryLoading = sum.l || (!sum.e && sum.d?.scope !== summaryScope);
+  const summary = !summaryLoading && !sum.e && sum.d?.scope === summaryScope ? sum.d.summary : undefined;
+  const rows = !led.l && !led.e && led.d?.scope === ledgerScope ? led.d.rows : undefined;
+  const payOK = app.meta.payout?.status === 'verified';
   const tone = (st: string) => st === 'completed' || st === 'posted' ? 'good' : st === 'failed' || st === 'reversed' ? 'bad' : 'warn';
   return (
     <View style={{ gap: 12 }}>
       <View style={{ borderRadius: 22, backgroundColor: LIGHT.blue, padding: 16 }}>
         <Text style={{ fontSize: 10, fontWeight: '800', letterSpacing: 1.2, color: '#DDE5FF' }}>AVAILABLE</Text>
-        <Text style={{ fontSize: 28, fontWeight: '800', color: '#fff', marginTop: 6 }}>{sum.l ? 'Loading…' : !summaryReady ? 'Unavailable' : money(av)}</Text>
-        <Text style={{ color: '#DDE5FF', marginTop: 6, fontSize: 12 }}>Pending {sum.l ? 'Loading…' : !summaryReady ? 'Unavailable' : money(pe)} · Payout method {payOK ? `•••• ${app.meta.payout?.last4 ?? ''}` : 'not set'}</Text>
+        <Text style={{ fontSize: 28, fontWeight: '800', color: '#fff', marginTop: 6 }}>{summaryLoading ? 'Loading…' : summary ? money(summary.available) : 'Unavailable'}</Text>
+        <Text style={{ color: '#DDE5FF', marginTop: 6, fontSize: 12 }}>Pending {summaryLoading ? 'Loading…' : summary ? money(summary.pending) : 'Unavailable'} · Payout method {payOK ? `•••• ${app.meta.payout?.last4 ?? ''}` : 'not set'}</Text>
       </View>
-      {!sum.l && !summaryReady ? <ErrBox e="Payout summary unavailable." retry={sum.reload} /> : null}
-      <Btn label={payOK ? 'Request payout' : 'Set up payouts'} disabled={b.verification === 'restricted' || (payOK && (sum.l || !summaryReady || av <= 0))} onPress={() => app.sheet(payOK ? 'request' : 'payout')} />
+      {!summaryLoading && !summary ? <ErrBox description="Payout summary unavailable." retry={sum.reload} /> : null}
+      <Btn label={payOK ? 'Request payout' : 'Set up payouts'} disabled={b.verification === 'restricted' || (payOK && (!summary || summary.available <= 0))} onPress={() => {
+        if (b.verification !== 'restricted' && (!payOK || (summary && summary.available > 0))) app.sheet(payOK ? 'request' : 'payout');
+      }} />
       <Seg items={['Ledger', 'Payout history']} value={tab} onChange={(x: string) => { setTab(x); setPg(1); }} />
       {tab === 'Ledger' ? <Chips items={Object.keys(typeMap)} value={f} onChange={(x: string) => { setF(x); setPg(1); }} /> : null}
-      {led.e ? <ErrBox e={led.e} retry={led.reload} /> : led.l && !led.d ? <Loading /> : (led.d ?? []).length ? (
-        <Divided>{(led.d ?? []).map(r => tab === 'Ledger'
+      {led.e ? <ErrBox description={tab === 'Ledger' ? 'Payout ledger unavailable.' : 'Payout history unavailable.'} retry={led.reload} />
+        : !rows ? <Loading /> : rows.length ? (
+        <Divided>{rows.map(r => tab === 'Ledger'
           ? <Row key={r.id} title={r.label ?? r.type} sub={`${r.feature ? FX.FM[r.feature]?.name ?? '' : 'Wallet'} · ${ago(r.created_at)} · ${r.status}`} right={<Text style={{ fontWeight: '800', color: Number(r.amount) > 0 ? t.good : t.ink }}>{Number(r.amount) > 0 ? '+' : ''}{money(r.amount)}</Text>} />
           : <Row key={r.id} left={<View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}><Icon name="bank-transfer-out" size={18} color={t.blue} /></View>} title={`${money(Math.abs(Number(r.amount)))} · ${r.method ? (app.meta.rules.find(x => x.method === r.method)?.name ?? r.method) : 'Payout'}`} sub={`${r.id.slice(0, 8)} · ${ago(r.created_at)}`} right={<Pill tone={tone(r.status)}>{r.status}</Pill>} />)}</Divided>
       ) : <Empty icon="bank-transfer" title={tab === 'Ledger' ? 'No transactions yet' : 'No payouts yet'} hint={tab === 'Ledger' ? 'Sales, fees, refunds and payouts appear here.' : 'Requested payouts appear here with their status.'} />}
-      {(led.d ?? []).length >= pg_ * 15 ? <Btn kind="soft" label="Load more" onPress={() => setPg(pg_ + 1)} /> : null}
+      {rows && rows.length >= pg_ * 15 ? <Btn kind="soft" label="Load more" onPress={() => setPg(pg_ + 1)} /> : null}
     </View>
   );
 }

@@ -2,6 +2,7 @@ import {requestBusinessData} from '../../services/goodiesWorkspace';
 import {WANTISS_LANGUAGES} from '../../lib/locales';
 import {isGoodiesBusiness} from '../../services/goodiesSettlement';
 import {GoodiesPayoutSetupSheet,GoodiesPayoutRequestSheet} from './BusinessSpaceGoodiesSettlement';
+import {isPayoutAmount, readLegacyPayoutSummary} from './legacyPayoutReads';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, AppState, BackHandler, Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -172,22 +173,59 @@ function LegacyPayoutSetupSheet() {
     </SheetShell>
   );
 }
-export function PayoutRequestSheet() {const app=useApp();return isGoodiesBusiness(app)?<GoodiesPayoutRequestSheet key={app.biz.id+app.userId}/>:<LegacyPayoutRequestSheet/>;}
+export function PayoutRequestSheet() {const app=useApp();return isGoodiesBusiness(app)?<GoodiesPayoutRequestSheet key={app.biz.id+app.userId}/>:<LegacyPayoutRequestSheet key={app.userId+':'+app.biz.id}/>;}
 function LegacyPayoutRequestSheet() {
   const app = useApp(), s = useS(), t = useTheme(), b = app.biz, rules = app.meta.rules, payOK = app.meta.payout?.status === 'verified', min = app.meta.minWithdrawal;
-  const sum = useQ(() => rpc<any>('dashboard_range', { p_business: b.id, p_from: app.range.from, p_to: app.range.to, p_feature: null }), [b.id]);
-  const usage = useQ(() => rpc<Record<string, number>>('payout_usage', { p_business: b.id }), [b.id]);
-  const avail = Number(sum.d?.available ?? 0);
+  const scope = JSON.stringify([app.userId, b.id, app.range.from, app.range.to, app.tick]);
+  const sum = useQ(async () => ({
+    scope, summary: await readLegacyPayoutSummary(b.id, app.range.from, app.range.to),
+  }), [scope]);
+  const usage = useQ(async () => {
+    const data = await rpc<Record<string, unknown> | null>('payout_usage', {p_business: b.id});
+    if (!data || typeof data !== 'object' || Array.isArray(data) || !Object.values(data).every(isPayoutAmount)) {
+      throw new Error('Payout limits unavailable.');
+    }
+    return {scope, values: data};
+  }, [scope]);
+  const summary = !sum.l && !sum.e && sum.d?.scope === scope ? sum.d.summary : undefined;
+  const limits = !usage.l && !usage.e && usage.d?.scope === scope ? usage.d.values : undefined;
   const [m, setM] = useState(payOK ? 'std' : 'wal'), [amt, setAmt] = useState(''), [busy, setBusy] = useState(false), [note, setNote] = useState(''), key = useRef(uuid());
-  useEffect(() => { if (sum.d && !amt) setAmt(Number(sum.d.available ?? 0).toFixed(2)); }, [sum.d]); // eslint-disable-line react-hooks/exhaustive-deps
-  const rule = rules.find(r => r.method === m) ?? rules[0], used = Number(usage.d?.[m] ?? 0), left = rule.cap ? rule.cap - used : Infinity, v = parseFloat(amt), fee = rule.fee && v > 0 ? Math.round(v * rule.fee * 100) / 100 : 0;
-  const err = rule.needs_bank && !payOK ? 'Set up a payout method first' : !(v >= min) ? `Minimum withdrawal is ${money(min)}` : v > avail ? 'Above your available balance' : v > left ? `Above your limit. You can withdraw ${money(Math.max(0, left))} more` : '';
-  const info = (r: PayRule) => [r.cap ? `Up to ${money(r.cap).replace('.00', '')}${r.window_days === 7 ? ' every 7 days' : ' per day'} · ${money(Math.max(0, r.cap - Number(usage.d?.[r.method] ?? 0))).replace('.00', '')} left` : 'No limit', r.eta, r.fee ? `${(r.fee * 100).toFixed(1).replace('.0', '')}% fee` : ''].filter(Boolean).join(' · ');
+  const mounted = useRef(false);
+  const inFlight = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  useEffect(() => {
+    if (summary) setAmt(current => current || summary.available.toFixed(2));
+  }, [summary]);
+  if (b.verification === 'restricted' || !summary || !limits || !rules.length) {
+    return <SheetShell title="Request payout" onClose={app.closeSheet} tall>
+      {b.verification === 'restricted' ? <Text style={s.mut}>Payouts are paused while your business is restricted.</Text>
+        : !sum.e && !usage.e && (sum.l || usage.l || sum.d?.scope !== scope || usage.d?.scope !== scope) ? <Skel h={80} />
+        : <ErrBox description="Payout details unavailable." retry={() => { void sum.reload(); void usage.reload(); }} />}
+    </SheetShell>;
+  }
+  const avail = summary.available;
+  const rule = rules.find(r => r.method === m) ?? rules[0], used = Number(limits[rule.method] ?? 0), left = rule.cap ? rule.cap - used : Infinity, v = parseFloat(amt), fee = rule.fee && v > 0 ? Math.round(v * rule.fee * 100) / 100 : 0;
+  const err = rule.method !== m ? 'Choose a payout method' : rule.needs_bank && !payOK ? 'Set up a payout method first' : !(v >= min) ? `Minimum withdrawal is ${money(min)}` : v > avail ? 'Above your available balance' : v > left ? `Above your limit. You can withdraw ${money(Math.max(0, left))} more` : '';
+  const info = (r: PayRule) => [r.cap ? `Up to ${money(r.cap).replace('.00', '')}${r.window_days === 7 ? ' every 7 days' : ' per day'} · ${money(Math.max(0, r.cap - Number(limits[r.method] ?? 0))).replace('.00', '')} left` : 'No limit', r.eta, r.fee ? `${(r.fee * 100).toFixed(1).replace('.0', '')}% fee` : ''].filter(Boolean).join(' · ');
   const send = async () => {
-    if (err || busy) { if (err) app.toast(err); return; }
+    if (!mounted.current || err || inFlight.current) return;
+    inFlight.current = true;
     setBusy(true); setNote('');
-    try { await rpc('request_payout', { b: b.id, amt: v, key: key.current, method: m }); app.closeSheet(); app.toast(m === 'wal' ? 'Sent to your Wantiss wallet' : 'Payout requested'); app.bump(); }
-    catch (e) { const x = errText(e); setNote(/fetch|network|timeout/i.test(x) ? 'The request may not have finished. Check payout history. Retrying is safe and will not pay twice.' : x); setBusy(false); }
+    try {
+      await rpc('request_payout', {b: b.id, amt: v, key: key.current, method: m});
+      if (!mounted.current) return;
+      app.closeSheet();
+      app.toast(m === 'wal' ? 'Sent to your Wantiss wallet' : 'Payout requested');
+      app.bump();
+    } catch {
+      if (mounted.current) setNote('The payout request could not be confirmed. Check payout history before retrying.');
+    } finally {
+      inFlight.current = false;
+      if (mounted.current) setBusy(false);
+    }
   };
   return (
     <SheetShell title="Request payout" onClose={app.closeSheet} tall>
