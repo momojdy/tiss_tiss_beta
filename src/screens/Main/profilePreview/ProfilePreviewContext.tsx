@@ -1,3 +1,4 @@
+import {useManagedScreenText} from '../../../lib/useManagedAccountCopy';
 import React,{createContext,useContext,useState} from 'react';
 import {Pressable,Text,View} from 'react-native';
 import Svg,{Defs,Ellipse,G,Path,Rect,RadialGradient,LinearGradient,Stop} from 'react-native-svg';
@@ -62,14 +63,15 @@ export function BodyFigure({avatar=DEFAULT_BODY,width=132,height=250,top='#E8DBE
  </Svg>;
 }
 export function BodyAvatarEditor({c,initial,onSave}:{c:Palette;initial:BodyAvatar|null;onSave:(a:BodyAvatar)=>void}){
+ const managed=useManagedScreenText('dictionary.account.me.bodyavatareditor');
  const [draft,setDraft]=useState(initial??DEFAULT_BODY);
  const change=<K extends keyof BodyAvatar,>(key:K,value:BodyAvatar[K])=>setDraft(p=>({...p,[key]:value}));
  const colors=(key:'skin'|'hair',values:string[])=> <View style={{flexDirection:'row',gap:10,flexWrap:'wrap'}}>{values.map((color,i)=><Pressable key={color} accessibilityRole="radio" accessibilityLabel={key+' tone '+(i+1)} accessibilityState={{checked:draft[key]===color}} onPress={()=>change(key,color)} style={{width:32,height:32,borderRadius:16,backgroundColor:color,borderWidth:draft[key]===color?3:1,borderColor:draft[key]===color?c.accent:c.line}}/>)}</View>;
  return <View style={{gap:12}}><View style={{alignItems:'center',backgroundColor:c.pink,borderRadius:14,padding:12}}><BodyFigure avatar={draft} width={144} height={270}/></View>
- <Text style={{fontSize:13,color:c.ink}}>Skin tone</Text>{colors('skin',['#F0C8AA','#D6A17D','#C18B69','#9A6045','#674435','#412B25'])}
- <Text style={{fontSize:13,color:c.ink}}>Hair</Text>{colors('hair',['#241C22','#604235','#91674A','#C3A477','#A5A0A4'])}<View style={{flexDirection:'row',gap:7,flexWrap:'wrap'}}>{(['Short','Long','Bald'] as const).map(v=><Pill key={v} c={c} label={v} selected={draft.hairStyle===v} onPress={()=>change('hairStyle',v)}/>)}</View>
- <Text style={{fontSize:13,color:c.ink}}>Body build</Text><View style={{flexDirection:'row',gap:7,flexWrap:'wrap'}}>{(['Slim','Regular','Broad'] as const).map(v=><Pill key={v} c={c} label={v} selected={draft.build===v} onPress={()=>change('build',v)}/>)}</View>
- <Text style={{fontSize:13,color:c.ink}}>Height</Text><View style={{flexDirection:'row',gap:7,flexWrap:'wrap'}}>{([150,165,180,195] as const).map(v=><Pill key={v} c={c} label={v+' cm'} selected={draft.height===v} onPress={()=>change('height',v)}/>)}</View>
- <Pressable testID="profile-save-body-avatar" accessibilityRole="button" onPress={()=>onSave(draft)} style={{minHeight:43,borderRadius:20,backgroundColor:ACCENT,justifyContent:'center',alignItems:'center'}}><Text style={{color:'#FFF',fontSize:14}}>Save avatar</Text></Pressable>
- <Text style={{fontSize:11,color:c.muted,lineHeight:16}}>Design illustration only. No photo, body scan, accurate fit prediction or actual garment rendering is connected.</Text></View>;
+ <Text style={{fontSize:13,color:c.ink}}>{managed("Skin tone")}</Text>{colors('skin',['#F0C8AA','#D6A17D','#C18B69','#9A6045','#674435','#412B25'])}
+ <Text style={{fontSize:13,color:c.ink}}>{managed("Hair")}</Text>{colors('hair',['#241C22','#604235','#91674A','#C3A477','#A5A0A4'])}<View style={{flexDirection:'row',gap:7,flexWrap:'wrap'}}>{(['Short','Long','Bald'] as const).map(v=><Pill key={v} c={c} label={managed(v)} selected={draft.hairStyle===v} onPress={()=>change('hairStyle',v)}/>)}</View>
+ <Text style={{fontSize:13,color:c.ink}}>{managed("Body build")}</Text><View style={{flexDirection:'row',gap:7,flexWrap:'wrap'}}>{(['Slim','Regular','Broad'] as const).map(v=><Pill key={v} c={c} label={managed(v)} selected={draft.build===v} onPress={()=>change('build',v)}/>)}</View>
+ <Text style={{fontSize:13,color:c.ink}}>{managed("Height")}</Text><View style={{flexDirection:'row',gap:7,flexWrap:'wrap'}}>{([150,165,180,195] as const).map(v=><Pill key={v} c={c} label={v+' cm'} selected={draft.height===v} onPress={()=>change('height',v)}/>)}</View>
+ <Pressable testID="profile-save-body-avatar" accessibilityRole="button" onPress={()=>onSave(draft)} style={{minHeight:43,borderRadius:20,backgroundColor:ACCENT,justifyContent:'center',alignItems:'center'}}><Text style={{color:'#FFF',fontSize:14}}>{managed("Save avatar")}</Text></Pressable>
+ <Text style={{fontSize:11,color:c.muted,lineHeight:16}}>{managed("Design illustration only. No photo, body scan, accurate fit prediction or actual garment rendering is connected.")}</Text></View>;
 }
