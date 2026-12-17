@@ -129,4 +129,29 @@ async function visit({ origin, viewport, reducedMotion = 'no-preference', langua
   }
 }
 
-module.exports = { id, visit };
+async function expandCarousel(page, context) {
+  const carousel = page.getByTestId('home-category-carousel');
+  await carousel.waitFor();
+  const box = await carousel.boundingBox();
+  if (!box) return;
+  const input = await context.newCDPSession(page);
+  const x = Math.round(box.x + box.width * .8);
+  const y = Math.round(box.y + box.height * .5);
+  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  for (let step = 1; step <= 12; step++) {
+    await input.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - step * 13, y }] });
+    await page.waitForTimeout(25);
+  }
+  await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForFunction(node => node.offsetHeight > 230, await carousel.elementHandle());
+}
+
+const registered = ['woulib', 'konsoliss', 'stayz', 'flyz', 'frenzies', 'artsLits', 'gatherz', 'glowz',
+  'prezo', 'goodies', 'services', 'habita', 'rideza', 'bidz', 'globiz', 'streamz', 'topup', 'dealz', 'lutz', 'sourcingPlus'];
+
+function homeFeatureRegistry(legacySources) {
+  return { v:3, policy:'legacy_compatibility', new_release:false, market_grant:false,
+    entries:registered.map(feature=>({feature, entry:feature === 'goodies' ? 'legacy_goodies' : legacySources.includes(feature) ? 'legacy_source' : 'unavailable'})) };
+}
+
+module.exports = { expandCarousel, homeFeatureRegistry, id, visit };

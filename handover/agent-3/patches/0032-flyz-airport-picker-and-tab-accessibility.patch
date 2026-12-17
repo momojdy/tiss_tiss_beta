@@ -1,0 +1,95 @@
+diff --git a/src/screens/Flyz/FlyzHomeScreen.tsx b/src/screens/Flyz/FlyzHomeScreen.tsx
+index 2bc091d..510b264 100644
+--- a/src/screens/Flyz/FlyzHomeScreen.tsx
++++ b/src/screens/Flyz/FlyzHomeScreen.tsx
+@@ -52,3 +52,3 @@ function Field({ label, value, code, flex = 1, minHeight, valueFontSize, onPress
+   return (
+-    <Pressable onPress={onPress} style={[styles.field, { flex }, minHeight ? { minHeight } : null]}>
++    <Pressable accessibilityRole={code ? "button" : undefined} accessibilityLabel={code ? `${label}, ${value}, ${code}` : undefined} onPress={onPress} style={[styles.field, { flex }, minHeight ? { minHeight } : null]}>
+       <Text style={styles.fieldLabel}>{label}</Text>
+@@ -92,5 +92,5 @@ function BottomNav({ active, onHome, onMoments, onWallet, onDeals, onMore }: { a
+     <View style={styles.bottomWrap}>
+-      <View style={styles.bottomNav}>
++      <View style={styles.bottomNav} accessibilityRole="tablist">
+         {items.map(([icon, label, onPress]) => (
+-          <Pressable key={label} onPress={onPress} style={styles.navItem}>
++          <Pressable key={label} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{selected:active === label}} aria-selected={active === label} onPress={onPress} style={styles.navItem}>
+             <View style={[styles.navIcon, active === label && { backgroundColor: AQUA, borderRadius: 999 }]}>
+@@ -114,3 +114,4 @@ export default function FlyzHomeScreen({ onBack, onWalletPress, onNotificationsP
+   const [airports, setAirports] = useState<Array<{ city: string; code: string; airport: string; country: string }>>([]);
+-  const [airportsLoading, setAirportsLoading] = useState(false);
++  const [airportStatus, setAirportStatus] = useState<'loading' | 'ready' | 'error'>('loading');
++  const [airportAttempt, setAirportAttempt] = useState(0);
+   const [departDate, setDepartDate] = useState(new Date(2026, 11, 18));
+@@ -188,2 +189,3 @@ export default function FlyzHomeScreen({ onBack, onWalletPress, onNotificationsP
+     setAirportSearch('');
++    if (!airports.length) setAirportStatus('loading');
+     sheetTranslateY.setValue(0);
+@@ -216,8 +218,11 @@ export default function FlyzHomeScreen({ onBack, onWalletPress, onNotificationsP
+     if (airportPicker === null || airports.length) return;
+-    let cancelled = false;
+-    setAirportsLoading(true);
+-    fetch('https://raw.githubusercontent.com/jpatokal/openflights/master/data/airports.dat')
+-      .then((res) => res.text())
++    const request = new AbortController();
++    setAirportStatus('loading');
++    fetch('https://raw.githubusercontent.com/jpatokal/openflights/master/data/airports.dat', { signal: request.signal })
++      .then((res) => {
++        if (!res.ok) throw new Error('Airport directory unavailable');
++        return res.text();
++      })
+       .then((text) => {
+-        if (cancelled) return;
++        if (request.signal.aborted) return;
+         const parsed = text.split(/\r?\n/).map((line) => {
+@@ -232,12 +237,11 @@ export default function FlyzHomeScreen({ onBack, onWalletPress, onNotificationsP
+         }).filter((a) => a.code && a.city && a.airport);
++        if (!parsed.length) throw new Error('Airport directory returned no rows');
+         setAirports(parsed);
++        setAirportStatus('ready');
+       })
+       .catch(() => {
+-        if (!cancelled) setAirports([]);
+-      })
+-      .finally(() => {
+-        if (!cancelled) setAirportsLoading(false);
++        if (!request.signal.aborted) setAirportStatus('error');
+       });
+-    return () => { cancelled = true; };
+-  }, [airportPicker, airports.length]);
++    return () => request.abort();
++  }, [airportPicker, airports.length, airportAttempt]);
+
+@@ -298,5 +302,5 @@ export default function FlyzHomeScreen({ onBack, onWalletPress, onNotificationsP
+
+-          <View style={styles.segment}>
++          <View style={styles.segment} accessibilityRole="tablist">
+             {['Round trip', 'One way', 'Multi-city'].map(type => (
+-              <Pressable key={type} onPress={() => setTripType(type)} style={[styles.segmentItem, tripType === type && styles.segmentActive]}>
++              <Pressable key={type} accessibilityRole="tab" accessibilityState={{selected:tripType === type}} aria-selected={tripType === type} onPress={() => setTripType(type)} style={[styles.segmentItem, tripType === type && styles.segmentActive]}>
+                 <Text style={[styles.segmentText, tripType === type && { color: '#fff' }]}>{type}</Text>
+@@ -382,3 +386,3 @@ export default function FlyzHomeScreen({ onBack, onWalletPress, onNotificationsP
+               <View style={{ flex: 1 }}><Text style={styles.sheetTitle}>{airportPicker === 'from' ? 'Where are you flying from?' : 'Where are you flying to?'}</Text><Text style={styles.sheetSub}>Search any airport worldwide</Text></View>
+-              <Pressable onPress={closeAirportPicker} style={styles.closeButton}><MaterialCommunityIcons name="close" size={22} color={TEXT} /></Pressable>
++              <Pressable accessibilityRole="button" accessibilityLabel="Close airport picker" onPress={closeAirportPicker} style={styles.closeButton}><MaterialCommunityIcons name="close" size={22} color={TEXT} /></Pressable>
+             </View>
+@@ -386,8 +390,15 @@ export default function FlyzHomeScreen({ onBack, onWalletPress, onNotificationsP
+               <MaterialCommunityIcons name="magnify" size={21} color={MUTED} />
+-              <TextInput value={airportSearch} onChangeText={setAirportSearch} placeholder="Search city, airport or code" placeholderTextColor={MUTED} style={styles.airportSearchInput} autoCapitalize="none" autoCorrect={false} autoFocus />
+-              {airportSearch.length > 0 && <Pressable onPress={() => setAirportSearch('')}><MaterialCommunityIcons name="close-circle" size={19} color={MUTED} /></Pressable>}
++              <TextInput accessibilityLabel="Search city, airport or code" value={airportSearch} onChangeText={setAirportSearch} placeholder="Search city, airport or code" placeholderTextColor={MUTED} style={styles.airportSearchInput} autoCapitalize="none" autoCorrect={false} autoFocus />
++              {airportSearch.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Clear airport search" onPress={() => setAirportSearch('')}><MaterialCommunityIcons name="close-circle" size={19} color={MUTED} /></Pressable>}
+             </View>
+             <ScrollView showsVerticalScrollIndicator={false}>
+-              {airportsLoading ? <View style={styles.airportLoading}><Text style={styles.airportLoadingText}>Loading airports worldwide…</Text></View> :
+-              filteredAirports.map((airport) => <Pressable key={airport.code + airport.airport} onPress={() => selectAirport(airport)} style={styles.airportOption}>
++              {airportStatus === 'loading' ? <View style={styles.airportLoading}><Text accessibilityLiveRegion="polite" style={styles.airportLoadingText}>Loading airports worldwide…</Text></View> :
++              airportStatus === 'error' ? <View style={styles.airportLoading}>
++                <View accessibilityRole="alert"><Text style={styles.airportLoadingText}>Could not load airports.</Text></View>
++                <Pressable accessibilityRole="button" onPress={() => { setAirportStatus('loading'); setAirportAttempt(attempt => attempt + 1); }} hitSlop={8}>
++                  <Text style={styles.sectionLink}>Retry</Text>
++                </Pressable>
++              </View> : !filteredAirports.length ? <View style={styles.airportLoading}>
++                <Text accessibilityLiveRegion="polite" style={styles.airportLoadingText}>No airports match your search.</Text>
++              </View> : filteredAirports.map((airport) => <Pressable key={airport.code + airport.airport} accessibilityRole="button" accessibilityLabel={`${airport.city}, ${airport.code}, ${airport.airport}, ${airport.country}`} onPress={() => selectAirport(airport)} style={styles.airportOption}>
+                 <View style={styles.airportIcon}><MaterialCommunityIcons name="airplane" size={20} color={BLUE} /></View>

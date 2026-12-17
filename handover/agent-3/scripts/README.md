@@ -218,3 +218,18 @@ bash handover/agent-3/scripts/verify-candidate-stack.sh REPO e278bb008e4c8785a4d
 ```
 
 Set `SHOP_MESSAGES_SCOPE=entry` for the confirmed empty conversation list. The complete stack applies 0029, 0030 and 0031 after the previously documented Consumer candidates.
+
+## Flyz airport picker
+
+Use the ordinary Consumer Expo web export from `3debae295eade2c837155c435ac48b2e4a30854c`. Build another export with 0032. Flyz mounts through the real Buyer shortcut using a synthetic compatibility registry. The external airport directory is intercepted locally and the script stops before any itinerary search or booking action.
+
+```sh
+VISUAL_MODE=dark VISUAL_LOCALE=fr node handover/agent-3/scripts/flyz-visual.cjs BASELINE_EXPORT OUTPUT
+EXPECT_FLYZ_AIRPORT_CONTROLS=1 VISUAL_MODE=dark VISUAL_LOCALE=fr VISUAL_CAPTURE=1 \
+  node handover/agent-3/scripts/flyz-visual.cjs CANDIDATE_EXPORT OUTPUT
+EXPECT_FLYZ_AIRPORT_CONTROLS=1 FLYZ_CANCEL_PROBE=1 VISUAL_MODE=dark VISUAL_LOCALE=fr \
+  node handover/agent-3/scripts/flyz-visual.cjs CANDIDATE_EXPORT OUTPUT
+node --test tests/home-feature-entry-hook.test.cjs tests/home-feature-shortcuts.test.cjs tests/main-home-refactor.test.cjs
+```
+
+The Home assertions require the previously verified protected-source and Membership candidates when testing the whole pending source stack.

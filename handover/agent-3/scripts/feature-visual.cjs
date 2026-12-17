@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
 const serve = require('../../../scripts/serve-census-export.cjs');
-const { visit } = require('./fixture.cjs');
+const { expandCarousel, homeFeatureRegistry, visit } = require('./fixture.cjs');
 
 const [web, out] = process.argv.slice(2);
 const feature = process.env.VISUAL_FEATURE;
@@ -18,9 +18,6 @@ const goodies = {};
 const goodiesSource = fs.readFileSync(path.join(__dirname, '../../../src/features/Goodies/i18n/dict.ts'), 'utf8');
 new Function('exports', ts.transpileModule(goodiesSource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)(goodies);
 const goodiesLabel = source => goodies.DICT[source]?.[locale] ?? source;
-
-const registered = ['woulib', 'konsoliss', 'stayz', 'flyz', 'frenzies', 'artsLits', 'gatherz', 'glowz',
-  'prezo', 'goodies', 'services', 'habita', 'rideza', 'bidz', 'globiz', 'streamz', 'topup', 'dealz', 'lutz', 'sourcingPlus'];
 
 if (!web || !out || !title) throw new Error('Pass a web export, evidence directory and VISUAL_FEATURE.');
 const dark = process.env.VISUAL_MODE === 'dark';
@@ -39,23 +36,6 @@ const publicStayzRows = stayzManifest?.properties.filter(row => row.state === 'p
 const diagnostic = 'Synthetic listing error: inventory-qa.example.test';
 let nextInventoryReadFails = false;
 let inventoryEmpty = false;
-
-async function expandCarousel(page, context) {
-  const carousel = page.getByTestId('home-category-carousel');
-  await carousel.waitFor();
-  const box = await carousel.boundingBox();
-  if (!box) return;
-  const input = await context.newCDPSession(page);
-  const x = Math.round(box.x + box.width * .8);
-  const y = Math.round(box.y + box.height * .5);
-  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-  for (let step = 1; step <= 12; step++) {
-    await input.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - step * 13, y }] });
-    await page.waitForTimeout(25);
-  }
-  await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await page.waitForFunction(node => node.offsetHeight > 230, await carousel.elementHandle());
-}
 
 async function setConnected(page, connected) {
   await page.evaluate(online => {
@@ -86,8 +66,7 @@ async function handle({ route, method, endpoint, url, respond }) {
     return true;
   }
   if (endpoint.endsWith('/wantiss_feature_entry_registry_v3')) {
-    await respond({ v: 3, policy: 'legacy_compatibility', new_release: false, market_grant: false,
-      entries: registered.map(name => ({ feature: name, entry: name === 'goodies' ? 'legacy_goodies' : Object.hasOwn(titles, name) ? 'legacy_source' : 'unavailable' })) });
+    await respond(homeFeatureRegistry(Object.keys(titles)));
     return true;
   }
   if (endpoint.endsWith('/get_my_goodies_access_status')) {

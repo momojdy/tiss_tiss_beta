@@ -1,8 +1,8 @@
 # Agent 3 · Visual implementation
 
-## Flyz airport-picker reservation
+## Flyz airport-picker candidate
 
-Agent 3 reserves presentation in `src/screens/Flyz/FlyzHomeScreen.tsx` for the current trip tabs, airport picker and Home dock. The isolated Buyer route reproduced duplicate visual-only controls, a missing input name and a blank list after a synthetic airport-directory interruption. Agent 2 retains application integration. Booking, provider availability, payment, shared navigation and the staged flight placeholders stay under their existing owners.
+[Patch 0032](patches/0032-flyz-airport-picker-and-tab-accessibility.patch) exposes the existing trip tabs, Home dock and airport controls to browser accessibility and adds error, empty and retry feedback to the directory picker. The mounted Buyer replay passed five account language settings, kept Main appearance intact and verified keyboard selection, retry and close during a pending request. Consumer `3debae295eade2c837155c435ac48b2e4a30854c`, Admin `9d941754488c31daa5e28a81145250dc783cc2dc`. All 168 stacked Home and shortcut checks passed. Agent 2 retains integration and Agent 4 retains installed verification. [Reproduction, logs and synthetic PNGs](verification/next-visual/README.md#flyz-airport-picker)
 
 ## Native bundle and Maestro checkpoint
 

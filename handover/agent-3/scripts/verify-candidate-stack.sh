@@ -33,7 +33,7 @@ base_result=0
 node --test --test-concurrency=4 "${suites[@]}" > "$output/baseline.log" 2>&1 || base_result=$?
 
 cd "$output/candidates"
-for patch in "$agent_home"/patches/00{06,10,11,12,13,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31}-*.patch; do
+for patch in "$agent_home"/patches/00{06,10,11,12,13,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32}-*.patch; do
   git apply --check "$patch"
   git apply "$patch"
 done
