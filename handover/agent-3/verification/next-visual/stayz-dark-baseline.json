@@ -1,0 +1,9 @@
+{
+  "feature": "stayz",
+  "viewport": {
+    "width": 320,
+    "height": 740
+  },
+  "mode": "dark",
+  "selectedState": "true"
+}

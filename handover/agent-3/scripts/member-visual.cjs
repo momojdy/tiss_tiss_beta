@@ -27,6 +27,11 @@ const populated = process.env.SOCIAL_PROFILE_DATA === 'populated';
 const moments = kind === 'moments';
 const personal = kind === 'personal';
 const skinArchive = kind === 'skin';
+const analytics = kind === 'analytics';
+let releaseAnalytics;
+const initialAnalyticsLoad = new Promise(resolve => { releaseAnalytics = resolve; });
+let analyticsReadCount = 0;
+const analyticsRanges = [];
 let personalReads = 0;
 let personalSaves = 0;
 let authSyncs = 0;
@@ -155,7 +160,23 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           return true;
         }
         if(method==='POST' && endpoint==='/rest/v1/rpc/wantiss_creator_insights_range'){
-          await respond({days:[],works:[],preview:null,owner_view:true});
+          if (!analytics) {
+            await respond({days:[],works:[],preview:null,owner_view:true});
+            return true;
+          }
+          const { p_work, p_start, p_end } = route.request().postDataJSON();
+          if (++analyticsReadCount === 1) await initialAnalyticsLoad;
+          analyticsRanges.push({ work: p_work, start: p_start, end: p_end });
+          if (p_start === '2026-11-20' && analyticsRanges.filter(item => item.start === p_start).length === 1) {
+            await respond({ message: 'Synthetic analytics read unavailable' }, 400);
+            return true;
+          }
+          const work = { id: workId, caption: 'Synthetic published analytics work', media_path: null,
+            created_at: p_start + 'T12:00:00Z', likes: 2, comments: 1, collections: 1, reactions: 3 };
+          const days = [{ day: p_start, total: 7, likes: 2, comments: 1, collections: 1, reactions: 3 }];
+          await respond({ days, works: [work], preview: p_work ? work : null, owner_view: true,
+            audience: { tracking_day: p_start, views: 8, unique_viewers: 6, engagement_rate: null,
+              days: [{ day: p_start, views: 8, unique_viewers: 6 }] } });
           return true;
         }
         return false;
@@ -259,6 +280,54 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
         await label('Visual Sample').click();
         const privatePage = id('profile-private-scroll');
         await privatePage.waitFor();
+        if (analytics) {
+          await button('Social profile').click();
+          await id('profile-social-stats-with-gifts').waitFor();
+          await label(t('Creator center')).click();
+          await label(t('Analytics')).click();
+          await page.getByRole('progressbar').filter({ visible: true }).first().waitFor();
+          releaseAnalytics();
+          const headline = label(t('Activity by work'));
+          await headline.waitFor();
+          const audience = button(t('Audience'));
+          await audience.click();
+          assert.equal(await audience.getAttribute('aria-pressed'), 'true');
+          const views = page.getByRole('checkbox', { name: new RegExp('^' + t('Views') + ' · ') });
+          assert.equal(await views.getAttribute('aria-checked'), 'true');
+          await views.click();
+          assert.equal(await views.getAttribute('aria-checked'), 'false');
+          const month = button(t('Month'));
+          const periodPressed = await month.getAttribute('aria-pressed');
+          await button(t('Custom')).click();
+          const start = page.getByRole('textbox', { name: t('Start date'), exact: true });
+          const end = page.getByRole('textbox', { name: t('End date'), exact: true });
+          await start.fill('2026-11-30');
+          await end.fill('2026-11-22');
+          const apply = button(t('Apply dates'));
+          assert.equal(await apply.isDisabled(), true);
+          await page.getByRole('alert').waitFor();
+          await start.fill('2026-11-20');
+          await apply.click();
+          const error = label(t('Could not load this activity.'));
+          await error.waitFor();
+          const recoveryAlert = await error.evaluate(node => Boolean(node.closest('[role=alert]')));
+          await button(t('Try again')).click();
+          await headline.waitFor();
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), viewport.width);
+          await write('analytics-range');
+          await button(/^Synthetic published analytics work/).click();
+          await label('Synthetic published analytics work').waitFor();
+          await label(t('No comments yet')).waitFor();
+          const localizedBack = button(t('Back')).filter({ visible: true });
+          const localizedBackAvailable = await localizedBack.count() > 0;
+          await (localizedBackAvailable ? localizedBack : button('Back').filter({ visible: true })).last().click();
+          await headline.waitFor();
+          assert.equal(analyticsRanges.filter(item => item.start === '2026-11-20' && item.end === '2026-11-22').length >= 2, true);
+          assert(analyticsRanges.some(item => item.work === workId));
+          cases.push({ loading: true, audiencePreset: true, legendToggle: true, invalidRangeGated: true,
+            customRangeRecovered: true, workDiscussionReturn: true, periodPressed, recoveryAlert, localizedBackAvailable });
+          return;
+        }
         if (skinArchive) {
           await button('My skin type', privatePage).click();
           const archive = id('skin-archive-preview');
@@ -392,6 +461,7 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
       JSON.stringify({ viewport, mode, locale: code, cases, rejected }, null, 2) + '\n');
     console.log(kind, mode, code, JSON.stringify(cases));
   } finally {
+    releaseAnalytics();
     server.closeAllConnections();
     server.close();
   }
