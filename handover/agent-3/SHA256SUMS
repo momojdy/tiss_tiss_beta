@@ -1,4 +1,4 @@
-69385f78042bb23eaea99088f589a4a75ab7672ded73d0bcdb70794c0624bbf7  ./AGENT_HANDOVER.md
+f761e33979a9147fd4e53cf1ef447fcb6d611e004ffbd6ba76cbffb6ed611105  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -28,7 +28,7 @@ efae37c5533fa0cac788b66b5a41ea817b37175df35ec828e93534fa9840099c  ./patches/0016
 78ce5654edf138c159a605ebda6fd53031ea120595762ca555e53bf31e3acd2e  ./scripts/admin-home-visual.cjs
 b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy-bindings.cjs
 90730f03b752ad21a6e81c13703be2b226eef713b70f72e54ac419cedfcaf30d  ./scripts/copy-coverage.cjs
-3379286239a7dd02f4e6586b86f466ebb57505225662c5376591763737b633b9  ./scripts/feature-visual.cjs
+ed7db3f7fc64b27a5aee2b7b14a0e34bd31e5938ca09ecc69d808ebba7bc85f0  ./scripts/feature-visual.cjs
 3eb2f39ca4bc1123c03bd42014d4151f3229fabd190ba6091c46822e27c7f071  ./scripts/fixture.cjs
 3dacd7608506dc3895543b75b4a057bb2e090965ce16101959fe9240da92d8c8  ./scripts/member-visual.cjs
 1a2452e1e2f75fea3db6a3bc0412203574f5d95fd9f6aa4f60e3076cb0acdacf  ./scripts/purchase-visual.cjs
@@ -188,6 +188,7 @@ b8c405a5c8af7643c461603442e04dc4e81efd9981c6f2ee7cca4c13a235c40d  ./verification
 39e380992789080be4cf888400bb9b173237fcfcb71d35417c820bd3ee135d01  ./verification/next-visual/goodies-dock-light.png
 3b97ead564600ef4642a195ecd3f7d01e65f9fc95a540a3524ab789bf653f31a  ./verification/next-visual/goodies-light-baseline.json
 2342d4ad39c36680e88adc91f3d7c7e59f86aa23eae9471dcea70519fad5d9cb  ./verification/next-visual/goodies-reloaded-dark.png
+ff2d9e0c3ffdb2f12278c2c8561f2d791efda252d165d3b946841fdaaedec09d  ./verification/next-visual/habita-inquiries-before.png
 b73efda16f93d623670a1f5a0c372c37ef22e4887ae77550981998ac2139bb94  ./verification/next-visual/locale-goodies-es.log
 37e3f60c92d2db54f7a8642562eef9b3e20ba9ce238c7435c359acc3e70d2870  ./verification/next-visual/locale-goodies-fr.log
 75f0edc27094f06b90173e87081264e55c936762bc1df0f7b81a81aa4dab60ed  ./verification/next-visual/locale-goodies-ht.log

@@ -9,7 +9,7 @@ const [web, out] = process.argv.slice(2);
 const feature = process.env.VISUAL_FEATURE;
 const inventoryCase = feature === 'stayz' && process.env.STAYZ_CASE === 'inventory';
 const bookingsCase = feature === 'glowz' && process.env.GLOWZ_CASE === 'bookings';
-const titles = { goodies: 'Goodies', stayz: 'Stays', glowz: 'Glowz' };
+const titles = { goodies: 'Goodies', stayz: 'Stays', glowz: 'Glowz', habita: 'Habita' };
 const title = titles[feature];
 const locale = process.env.VISUAL_LOCALE || 'en';
 const languages = { en: 'English', ht: 'Kreyòl Ayisyen', fr: 'Français', es: 'Español', 'zh-Hans': '简体中文' };
@@ -93,7 +93,9 @@ async function handle({ route, method, endpoint, url, respond }) {
     await visit({ origin: 'http://127.0.0.1:' + server.address().port, viewport, reducedMotion: 'reduce', language: languages[locale], handle,
       exercise: async ({ page, context, button, label, signIn }) => {
         const home = page.getByTestId('home-search-input');
-        const mainPalette = () => home.evaluate(node => getComputedStyle(node.parentElement).backgroundColor);
+        const mainDock = page.getByTestId('home-dock-me');
+        const mainPalette = () => (feature === 'habita' ? mainDock : home)
+          .evaluate(node => getComputedStyle(node.parentElement).backgroundColor);
         const initialMainColor = await mainPalette();
         if (feature !== 'goodies') await expandCarousel(page, context);
         await button(title).tap();
@@ -221,6 +223,77 @@ async function handle({ route, method, endpoint, url, respond }) {
               assert.deepEqual([result.back.width, result.back.height], [36, 36]);
             }
           }
+        } else if (feature === 'habita') {
+          const root = page.getByTestId('habita-home-root');
+          const state = root.getByTestId('habita-data-state');
+          const dock = root.getByTestId('habita-bottom-nav');
+          const panel = page.getByTestId('habita-panel');
+          const unavailable = 'Live property listings, map results and visit requests are not available yet.';
+          await state.getByText(unavailable, { exact:true }).waitFor();
+          if (dark) {
+            await root.getByTestId('habita-quick-menu').click();
+            await page.getByTestId('habita-menu-dark').click();
+          }
+          const surface = () => root.evaluate(node => getComputedStyle(node).backgroundColor);
+          const expectedSurface = dark ? 'rgb(33, 25, 24)' : 'rgb(252, 248, 239)';
+          await page.waitForFunction(({ expectedSurface }) =>
+            getComputedStyle(document.querySelector('[data-testid="habita-home-root"]')).backgroundColor === expectedSurface,
+          { expectedSurface });
+          result.featureSurface = await surface();
+          const explore = dock.getByRole('tab', { name:'Explore', exact:true });
+          result.exploreSelected = await explore.getAttribute('aria-selected');
+          assert.equal(await root.getByTestId('habita-native-live-map').count(), 0);
+          await dock.getByRole('tab', { name:'Saved', exact:true }).press('Enter');
+          await panel.getByText('Saved properties are unavailable.', { exact:true }).waitFor();
+          const panelClose = button('Close', panel);
+          result.savedCloseButton = await panelClose.count() === 1;
+          const closeText = panel.getByText('Close', { exact:true });
+          if (result.savedCloseButton) await panelClose.press('Enter');
+          else await closeText.click();
+          await panel.waitFor({ state:'hidden' });
+          await dock.getByRole('tab', { name:'Inquiries', exact:true }).click();
+          await panel.getByText(unavailable, { exact:true }).waitFor();
+          await button('Wantiss Messages', panel).waitFor();
+          result.inquiriesCloseCount = await panel.getByText('Close', { exact:true }).count();
+          await page.screenshot({ path:path.join(out, 'habita-inquiries.png'), animations:'disabled' });
+          await button('Close', panel).first().click();
+          await panel.waitFor({ state:'hidden' });
+          result.inquiriesCloseReturned = await state.isVisible();
+          if (process.env.EXPECT_HABITA_OVERLAY === '1') {
+            assert.equal(result.exploreSelected, 'true');
+            assert.equal(await dock.getByRole('tab', { name:'Saved', exact:true }).getAttribute('aria-selected'), 'false');
+            assert.equal(result.savedCloseButton, true);
+            assert.equal(result.inquiriesCloseCount, 1);
+            assert.equal(result.inquiriesCloseReturned, true);
+          }
+          await page.evaluate(() => {
+            Object.defineProperty(navigator, 'onLine', { configurable:true, get:() => false });
+            window.dispatchEvent(new Event('offline'));
+            navigator.connection?.dispatchEvent(new Event('change'));
+          });
+          await state.getByText('You’re offline. Reconnect to check again.', { exact:true }).waitFor();
+          await button('Try again', state).waitFor();
+          await page.evaluate(() => {
+            delete navigator.onLine;
+            window.dispatchEvent(new Event('online'));
+            navigator.connection?.dispatchEvent(new Event('change'));
+          });
+          await state.getByText(unavailable, { exact:true }).waitFor();
+          result.offlineAndReconnected = true;
+          await root.getByTestId('habita-back').click();
+          await home.waitFor();
+          assert.equal(await mainPalette(), initialMainColor);
+          result.mainPalettePreserved = true;
+          await page.reload();
+          await home.or(button('Sign in')).first().waitFor();
+          if (!(await home.isVisible())) await signIn();
+          if (!(await button(title).isVisible())) await expandCarousel(page, context);
+          await button(title).tap();
+          await state.getByText(unavailable, { exact:true }).waitFor();
+          await page.waitForFunction(({ expectedSurface }) =>
+            getComputedStyle(document.querySelector('[data-testid="habita-home-root"]')).backgroundColor === expectedSurface,
+          { expectedSurface });
+          result.surfaceAfterReload = await surface();
         } else {
           const profile = tab('Profile');
           if (dark) {

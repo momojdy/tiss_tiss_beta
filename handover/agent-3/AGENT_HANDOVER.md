@@ -18,6 +18,10 @@ Agent 3 prepared [patch 0015](patches/0015-work-discussion-load-error-alert.patc
 
 Agent 3 prepared [patch 0016](patches/0016-glowz-status-tab-selection.patch) for selected state and keyboard focus visibility in `src/components/glowz/GlowzTabs.tsx`. Bookings, Provider Portfolio and Favorites Services passed at both tested widths across the five account languages. The Glowz booking and search copy remained English and needs Agent 5’s approved localization source. Consumer `d8413d97884415c96d2911f871d745f6e8810b14` and Admin `7e749573961969015c893b4b17981fa417981b8d` were the verification revisions. Agent 2 retains integration. The Consumer Expo project had no active simulator sessions and the Admin project identifier did not resolve through the connector. Compatible native builds and device access are still needed for acceptance. [Mounted evidence](verification/next-visual/README.md#glowz-bookings-and-search)
 
+## Habita overlay and dock reservation
+
+Agent 3 reserves the existing dock selection metadata and sheet dismissal controls in `src/screens/Habita/HabitaHomeScreen.tsx`. The normal Buyer route showed the expected guard and a duplicate visible Close control in Inquiries at 320 × 740 in dark appearance. Agent 2 retains integration. [Synthetic baseline capture](verification/next-visual/habita-inquiries-before.png)
+
 ## Stayz Results recovery reservation
 
 Agent 3 reused Agent 4’s published property IDs in the mounted Buyer route. Results reproduced a raw user-visible service diagnostic before retrying successfully. [Patch 0013](patches/0013-stayz-results-recovery-feedback.patch) uses the existing generic retry alert. Both browser themes passed retry, the three published fixture rows, property return and the separate empty response. Agent 2 retains application integration. [Mounted results](verification/next-visual/README.md)
