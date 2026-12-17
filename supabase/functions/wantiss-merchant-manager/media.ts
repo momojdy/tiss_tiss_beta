@@ -45,7 +45,7 @@ export function registerMediaTools(server: McpServer, db: SupabaseClient, access
       p_sha256: image.sha256, p_width: image.width, p_height: image.height,
     });
     if (error || !asset) return output({ error: error?.message.match(/^GENERAL_[A-Z_]+$/)?.[0] ?? "MEDIA_NOT_ADMITTED" }, true);
-    if (asset.state === "ready") return output({ id: asset.id, state: "ready" });
+    if (asset.state === "ready") return output({ id: asset.id, state: "ready", newly_uploaded: false });
 
     const uploaded = await db.storage.from(bucket).upload(asset.object_path, image.clean, {
       contentType: "image/jpeg", upsert: false,
@@ -55,7 +55,7 @@ export function registerMediaTools(server: McpServer, db: SupabaseClient, access
     });
     if (finished.error) return output({ error: "UPLOAD_RECONCILE" }, true);
     if (uploaded.error) return output({ error: "UPLOAD_FAILED" }, true);
-    return output({ id: asset.id, state: "ready" });
+    return output({ id: asset.id, state: "ready", newly_uploaded: true });
   }
 
   server.registerTool("upload_product_photo", {
@@ -109,4 +109,5 @@ export function registerMediaTools(server: McpServer, db: SupabaseClient, access
     }
   });
 
+  return { context, savePhoto };
 }

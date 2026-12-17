@@ -1,9 +1,9 @@
 {
-  "scope": "Founder-authorized General product commerce. One import, one gated authenticated online sibling outside preview; terminal newline only. No existing design or navigation replaced.",
+  "scope": "Founder-authorized General product commerce renders inside the existing For you feed for the authenticated online market. The design-preview, Home structure and navigation retain their original source.",
   "files": {
     "src/screens/Main/mainHomeScreen.tsx": {
       "before": "c850dcc96834e8a4d71f58a1bb476c67cbdebaed",
-      "after": "715984f623dd3bd9801b604728347033e2d97036",
+      "after": "f374169ac9b363507d536b1ded2b468327a6b39c",
       "reverseEdits": [
         [
           2651,
@@ -11,12 +11,17 @@
           ""
         ],
         [
-          14570,
-          200,
+          11107,
+          750,
           ""
         ],
         [
-          17610,
+          14283,
+          602,
+          "    {preview.enabled?<DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>:<HomeFeed channel={channel} dark={dark} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} resource={activeController.resource} onRetryChannel={activeController.retry} onRefreshChannel={activeController.refresh} retryBlocked={activeController.retryBlocked} marketStatus={loginMarket?.status} offline={offline} presentationStatus={home.presentationStatus} onRetryPresentation={home.retryPresentation} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={visibleHomeChannels(order).some(row=>row.id==='forYou')?()=>onChannelPress('forYou'):undefined} additionalResults={stayzCards}>{goodCards}</HomeFeed>}\n"
+        ],
+        [
+          17725,
           1,
           ""
         ]

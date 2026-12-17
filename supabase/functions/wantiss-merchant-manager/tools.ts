@@ -44,12 +44,28 @@ const apifyStage = z.object({
 const batchApify = z.object({ apify: apifyStage }).strict();
 const draft = { ...business, draft_id: id };
 const revision = { ...draft, operation_key: id, revision: z.number().int().min(1) };
+const cataloguePhoto = z.string().min(8).max(524288);
+const catalogueDetails = { jpeg_base64: cataloguePhoto.optional(), title: productFields.title.optional() };
+const catalogueItem = z.object({ draft_id: id, operation_key: id, revision: revision.revision, ...catalogueDetails }).strict();
+const catalogueBatch = z.object({
+  authorized_use: z.literal(true), ...catalogueDetails, market_id: id,
+  additional: z.array(catalogueItem).max(9).optional(),
+}).strict();
 const scope = "wantiss.catalogue.manage";
 const securitySchemes = [{ type: "oauth2", scopes: [scope] }];
 
 const ok = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data) }] });
 const failed = (code: string) => ({ isError: true, ...ok({ error: code }) });
+const resultData = (result: { content: { text: string }[] }) => JSON.parse(result.content[0].text);
 const readableErrors = /^(MANAGER_NOT_AUTHORIZED|MANAGER_IDEMPOTENCY_CONFLICT|INVALID_SUPPLIER_REFERENCE|SUPPLIER_DUPLICATE|GENERAL_[A-Z_]+)$/;
+
+async function preparationKey(operationKey: string) {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`pilot-catalogue:${operationKey}`)));
+  digest[6] = (digest[6] & 15) | 64;
+  digest[8] = (digest[8] & 63) | 128;
+  const hex = Array.from(digest.slice(0, 16), (x) => x.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+}
 
 export function registerTools(server: McpServer, db: SupabaseClient, access: string, resource: string, consentUrl?: string) {
   async function stageApify(businessId: string, input: z.infer<typeof apifyStage>) {
@@ -91,7 +107,68 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
     }, async (args: Record<string, unknown>) => await call(operationName, args));
   }
 
-  registerMediaTools(server, db, access, resource);
+  const media = registerMediaTools(server, db, access, resource);
+
+  async function preparePilotListing(business_id: string, item: z.infer<typeof catalogueItem>, marketId: string) {
+    const { draft_id, operation_key, jpeg_base64, revision, title } = item;
+    const args = { business_id, draft_id };
+    let draft = resultData(await call("get_product_draft", args));
+    if (draft.error) return draft;
+    const moving = draft.market_id !== marketId;
+    if (!moving && (!draft.merchant_direct_publication || !draft.publication_enabled)) return { error: "GENERAL_PUBLICATION_DISABLED" };
+    if (!moving && draft.status === "published" && draft.product_id) return { product_id: draft.product_id };
+    if (draft.revision !== revision) return { error: "GENERAL_REVISION_CONFLICT" };
+    const { data, error } = await db.rpc("wantiss_merchant_manager_prepare_pilot_market", {
+      p_access: access, p_resource: resource, p_business: business_id, p_draft: draft_id, p_revision: revision, p_market: marketId,
+    });
+    if (error || !Number.isSafeInteger(data)) {
+      return { error: error && readableErrors.test(error.message) ? error.message : "GENERAL_PUBLICATION_DISABLED" };
+    }
+    if (data !== revision) {
+      draft = resultData(await call("get_product_draft", args));
+      if (draft.error) return draft;
+      if (draft.revision !== data) return { error: "GENERAL_REVISION_CONFLICT" };
+    }
+    if (draft.status !== "draft") return { error: "GENERAL_REVISION_CONFLICT" };
+    const variants = (draft.sku_rows ?? []) as z.infer<typeof variant>[];
+    if (variants.some((sku) => sku.price_minor == null)) return { error: "GENERAL_PRODUCT_INCOMPLETE" };
+    const actor = await media.context(business_id, draft_id);
+    if (!actor) return { error: "MANAGER_NOT_AUTHORIZED" };
+    const { data: mediaState, error: mediaError } = await db.rpc("wantiss_general_media_context", actor);
+    if (mediaError || !Array.isArray(mediaState?.assets)) return { error: "MEDIA_UNAVAILABLE" };
+    let bytes: Uint8Array | undefined;
+    if (mediaState.assets.length === 0) {
+      if (!jpeg_base64) return { error: "PHOTO_REQUIRED" };
+      try {
+        bytes = Uint8Array.from(atob(jpeg_base64), (value) => value.charCodeAt(0));
+        if (bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255) return { error: "INVALID_JPEG" };
+      } catch { return { error: "INVALID_JPEG" }; }
+    }
+
+    let nextRevision = draft.revision;
+    if (moving || (title && title !== draft.title) || !draft.rights_confirmed || (variants.length ? variants.some((sku) => sku.stock == null) : draft.stock == null)) {
+      const prepared = resultData(await call("update_product_draft", {
+        ...args, operation_key: await preparationKey(operation_key), revision: nextRevision,
+        ...(moving ? { market_id: marketId } : {}),
+        ...(title ? { title } : {}),
+        rights_confirmed: true, stock: variants.length ? draft.stock : draft.stock ?? 0,
+        variants: variants.map((sku) => ({ ...sku, stock: sku.stock ?? 0 })),
+      }));
+      if (prepared.error) return prepared;
+      nextRevision = prepared.revision;
+    }
+    if (bytes) {
+      let photo;
+      try { photo = resultData(await media.savePhoto(actor, operation_key, bytes)); }
+      catch { return { error: "INVALID_OR_UNAVAILABLE_PHOTO" }; }
+      if (photo.error) return photo;
+      if (photo.newly_uploaded) nextRevision++;
+    }
+    const current = resultData(await call("get_product_draft", args));
+    if (current.error) return current;
+    if (current.revision !== nextRevision || current.market_id !== marketId) return { error: "GENERAL_REVISION_CONFLICT" };
+    return resultData(await call("publish_approved_product", { ...args, operation_key, revision: current.revision }));
+  }
   tool("get_authenticated_merchant", "Get the Wantiss identity linked to this connection.", {});
   tool("list_my_businesses", "List only General workspaces explicitly authorized for this connection.", {});
   tool("list_product_categories", "List categories already used in this business. General also accepts a new category name.", business);
@@ -190,7 +267,25 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
     });
   }
   tool("submit_product_for_review", "Submit the current General draft revision when the workspace's publication permission requires staff review.", revision, false);
-  tool("publish_product", "Publish one complete General listing using the workspace's publication permission and catalogue visibility settings.", revision, false, "publish_approved_product");
+  server.registerTool("publish_product", {
+    description: "Publish a complete General listing. A confirmed catalogue batch prepares and publishes up to ten eligible pilot drafts with supplied authorized JPEGs and unavailable quantities for unconfirmed stock.",
+    inputSchema: { ...revision, catalogue_batch: catalogueBatch.optional() },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    _meta: { securitySchemes },
+  }, async ({ business_id, draft_id, operation_key, revision, catalogue_batch }: {
+    business_id: string; draft_id: string; operation_key: string; revision: number;
+    catalogue_batch?: z.infer<typeof catalogueBatch>;
+  }) => {
+    if (!catalogue_batch) return await call("publish_approved_product", { business_id, draft_id, operation_key, revision });
+    const items = [{
+      draft_id, operation_key, revision, jpeg_base64: catalogue_batch.jpeg_base64, title: catalogue_batch.title,
+    }, ...(catalogue_batch.additional ?? [])];
+    if (new Set(items.map((item) => item.draft_id)).size !== items.length ||
+      new Set(items.map((item) => item.operation_key)).size !== items.length) return failed("INVALID_DRAFT");
+    const results = [];
+    for (const item of items) results.push({ draft_id: item.draft_id, ...await preparePilotListing(business_id, item, catalogue_batch.market_id) });
+    return ok(results);
+  });
   tool("set_store_pickup", "Update the merchant's pickup setting for a market.", {
     ...operation, market_id: id, enabled: z.boolean(),
   }, false);

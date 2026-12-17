@@ -11,6 +11,8 @@ declare
  key uuid:=gen_random_uuid();
  draft uuid;
  market uuid;
+ alternate_market uuid;
+ published_revision bigint;
  admitted jsonb;
  product uuid;
  publication_key uuid:=gen_random_uuid();
@@ -141,6 +143,30 @@ begin
    or public.wantiss_merchant_manager_storefront('access',resource,business,market,0)#>>'{0,id}' is distinct from product::text then
   raise exception 'Direct publication, replay, audit or storefront verification failed';
  end if;
+ select m.market_id into strict alternate_market from public.wantiss_shopping_markets m
+  where m.is_listed and m.market_id<>market order by m.market_id limit 1;
+ select d.revision into strict published_revision from wantiss_import_private.general_drafts d where d.id=draft;
+ begin
+  perform public.wantiss_merchant_manager_prepare_pilot_market('access',resource,business,draft,published_revision,alternate_market);
+  raise exception 'Merchant Manager accepted a destination without a grant';
+ exception when insufficient_privilege then null; end;
+ begin
+  insert into wantiss_import_private.general_catalogue_pilot_grants(business_id,market_id,user_id,capability,expires_at,reason,merchant_direct_publication)
+   values(business,alternate_market,owner,'publish',now()+interval '15 minutes','Synthetic private market move',true);
+  begin
+   perform public.wantiss_merchant_manager_prepare_pilot_market('access',resource,business,draft,published_revision,alternate_market);
+   raise exception 'Merchant Manager reopened a listing with stocked inventory';
+  exception when sqlstate '55000' then
+   if sqlerrm<>'GENERAL_ACTIVE_INVENTORY' then raise; end if;
+  end;
+  update wantiss_import_private.general_catalogue_skus set inventory=0 where product_id=product and active;
+  if public.wantiss_merchant_manager_prepare_pilot_market('access',resource,business,draft,published_revision,alternate_market)
+    is distinct from published_revision+1 then raise exception 'Private publication did not reopen at the next revision'; end if;
+  if (select status from wantiss_import_private.general_catalogue where id=product)<>'withdrawn' then
+   raise exception 'Private publication remained visible in the previous market';
+  end if;
+  raise exception 'Rollback independent market move fixture' using errcode='WT001';
+ exception when sqlstate 'WT001' then null; end;
  update public.businesses set verification='verified' where id=business;
  update wantiss_import_private.general_catalogue_pilot_grants set public_catalogue=true
   where business_id=business and market_id=market and user_id=owner and capability='publish';

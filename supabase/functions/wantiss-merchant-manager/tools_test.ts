@@ -4,6 +4,7 @@ import { McpServer } from "npm:@modelcontextprotocol/sdk@1.32.2/server/mcp.js";
 import { InMemoryTransport } from "npm:@modelcontextprotocol/sdk@1.32.2/inMemory.js";
 import { registerTools } from "./tools.ts";
 import { extractSnapshot } from "../wantiss-import-worker/contract.ts";
+import jpeg from "npm:jpeg-js@0.4.4";
 
 Deno.test("MCP advertises merchant tools and validates each batch item before invoking General", async () => {
   const seen: Record<string, unknown>[] = [];
@@ -68,6 +69,74 @@ Deno.test("MCP advertises merchant tools and validates each batch item before in
     if (submitted?.p_operation !== "submit_product_for_review" || submitted.p_business !== review.business_id ||
       submitted.p_key !== review.operation_key || payload?.draft_id !== review.draft_id ||
       payload.revision !== review.revision) throw Error("Moderation submission lost its business, revision or operation key");
+  } finally {
+    await client.close();
+    await server.close();
+  }
+});
+
+Deno.test("pilot batch stores a real cover, preserves confirmed stock and publishes at the resulting revision", async () => {
+  const permitted = crypto.randomUUID();
+  const unrelated = crypto.randomUUID();
+  const product = crypto.randomUUID();
+  const sku = crypto.randomUUID();
+  const market = crypto.randomUUID();
+  const draft = { revision: 2, status: "draft", market_id: market, merchant_direct_publication: true, publication_enabled: true,
+    rights_confirmed: false, stock: null, sku_rows: [{ id: sku, name: "Brown", price_minor: 1252, stock: null }] };
+  const operations: string[] = [];
+  const db = {
+    rpc: (name: string, input: Record<string, unknown>) => {
+      const operation = input.p_operation ?? name;
+      const fields = input.p as Record<string, unknown> | undefined;
+      operations.push(String(operation));
+      if (operation === "get_product_draft") return { data: fields?.draft_id === permitted ? draft : null,
+        error: fields?.draft_id === permitted ? null : { message: "GENERAL_DRAFT_NOT_FOUND" } };
+      if (operation === "wantiss_merchant_manager_prepare_pilot_market") {
+        if (input.p_market !== market || input.p_draft !== permitted) throw Error("pilot scope was lost");
+        return { data: input.p_revision, error: null };
+      }
+      if (operation === "media_actor") return { data: { actor: "fixture-actor" }, error: null };
+      if (operation === "wantiss_general_media_context") return { data: { assets: [] }, error: null };
+      if (operation === "update_product_draft") {
+        const variants = fields?.variants as { stock: number }[];
+        if (fields?.rights_confirmed !== true || variants[0].stock !== 0 || fields.revision !== 2 ||
+          fields.title !== "Pillow crossbody bag") throw Error("pilot draft fields were lost");
+        draft.revision++;
+        return { data: { revision: draft.revision }, error: null };
+      }
+      if (operation === "wantiss_general_media_admit") return { data: { id: "fixture-photo", object_path: "fixture.jpg" }, error: null };
+      if (operation === "wantiss_general_media_finish") {
+        if (!input.p_success) throw Error("JPEG upload failed");
+        draft.revision++;
+        return { data: {}, error: null };
+      }
+      if (operation === "publish_approved_product") {
+        if (fields?.revision !== 4) throw Error("missing photo revision");
+        return { data: { product_id: product }, error: null };
+      }
+      throw Error(`Unexpected operation: ${operation}`);
+    },
+    storage: { from: () => ({ upload: (_path: string, bytes: Uint8Array) => {
+      if (bytes[0] !== 255 || bytes[1] !== 216) throw Error("Cover was not a JPEG");
+      return { error: null };
+    } }) },
+  } as unknown as SupabaseClient;
+  const server = new McpServer({ name: "Pilot publication test", version: "0.1.0" });
+  registerTools(server, db, "test-access-hash", "https://manager.example.invalid/mcp");
+  const [caller, handler] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: "MCP test client", version: "0.1.0" });
+  await server.connect(handler);
+  await client.connect(caller);
+  try {
+    const cover = btoa(String.fromCharCode(...jpeg.encode({ width: 64, height: 64, data: new Uint8Array(64 * 64 * 4) }, 75).data));
+    const result = await client.callTool({ name: "publish_product", arguments: {
+      business_id: crypto.randomUUID(), draft_id: permitted, operation_key: crypto.randomUUID(), revision: 2,
+      catalogue_batch: { authorized_use: true, market_id: market, jpeg_base64: cover, title: "Pillow crossbody bag",
+        additional: [{ draft_id: unrelated, operation_key: crypto.randomUUID(), revision: 2, jpeg_base64: cover }] },
+    } });
+    const rows = JSON.parse((result.content as { text: string }[])[0].text);
+    if (rows[0].product_id !== product || rows[1].error !== "GENERAL_DRAFT_NOT_FOUND" ||
+      operations.filter((operation) => operation === "publish_approved_product").length !== 1) throw Error("pilot batch authorization failed");
   } finally {
     await client.close();
     await server.close();
