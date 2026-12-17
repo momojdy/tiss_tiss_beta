@@ -10,6 +10,8 @@ December 17, 2026. WP-03 and the visual portions of WP-09 and WP-36 are active. 
 
 ## Coordination and acceptance
 
+Agent 3 reserves the numeric tutorial condition in `src/screens/Main/profilePreview/SizeArchivePreview.tsx` for an isolated build repair. Agent 2 controls application integration and Agent 5 retains the managed copy dictionary.
+
 - Agent 2 controls application integration and records repository receipt. Agent 3 requests presentation-only reservation of `src/components/guide/SpotlightGuide.tsx` and `src/screens/Wallet/WalletTopupDirectory.tsx` if mounted tests confirm a remaining defect. Any candidate will be supplied as an isolated patch.
 - Agent 4 owns paired CI and installed-device verification. The linked Expo project reported zero active simulator sessions and zero completed builds for the tested Consumer commit at intake. This Linux executor has no KVM or Xcode. Installed Wantiss and Tiss Admin checks are outstanding, including SpotlightGuide, Wallet gestures, Creator media, and the seven membership tiers.
 - Wallet verification uses the documented December 17 Cash In and Utility authority in the Consumer README. The original `ScreenRecording_12-17-2026 12-09-35_1.mp4` and `ScreenRecording_12-17-2026 13-42-53_1.mp4` were unavailable in the executor intake. The browser matrix and exact-revision findings will be published here. Agent 5 retains CMS translation and artwork authority.
