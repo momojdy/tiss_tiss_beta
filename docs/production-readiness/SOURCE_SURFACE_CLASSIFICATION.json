@@ -3,7 +3,7 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "2ef5d3dc2a1851459b55c39a8cc6241e048745d39eb61fdd17431b58927eb6f5",
+    "consumer": "9b28474ec1f9f9b795503fc4cf5245cc96e8de1905e57dddb190f08d70548a14",
     "admin": "c0fd50ec8efbf7802944e0a537462d50f031826e992656243c3c593c68c21e97"
   },
   "columns": [
@@ -815,6 +815,7 @@
     ["consumer","src/services/goodiesPushRouting.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/services/goodiesSettlement.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/services/goodiesWorkspace.ts","consumer","shared","non-jsx","entry-import-chain"],
+    ["consumer","src/services/inboxReadState.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/services/useGoodiesPush.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/shared/addresses/SavedAddressRow.tsx","consumer","shared","requires-surface-classification","entry-import-chain"],
     ["consumer","src/shared/addresses/addressTags.ts","consumer","shared","non-jsx","entry-import-chain"],

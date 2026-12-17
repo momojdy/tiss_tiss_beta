@@ -188,11 +188,16 @@ export async function readWorkDraftSupport(signal: AbortSignal) {
   return true;
 }
 
-export async function listProfileWorkDrafts(signal: AbortSignal): Promise<WorkDraft[]> {
-  const { data, error } = await supabase.rpc('wantiss_work_drafts_list').abortSignal(signal);
+export async function listProfileWorkDrafts(signal: AbortSignal, owner: string): Promise<WorkDraft[]> {
+  const { data: auth, error: authError } = await supabase.auth.getSession();
+  const session = auth.session;
+  if (signal.aborted || authError || session?.user.id !== owner) throw new Error('Work draft session unavailable.');
+  const { data, error } = await supabase.rpc('wantiss_work_drafts_list')
+    .setHeader('Authorization', 'Bearer ' + session.access_token)
+    .abortSignal(signal);
   if (error || !Array.isArray(data)) throw error ?? new Error('Could not load Work drafts.');
   const drafts: WorkDraft[] = data;
-  const paths = drafts.flatMap(draft => draft.media_path ? [draft.media_path] : []);
+  const paths = drafts.flatMap(draft => draft.media_path?.startsWith(owner + '/') ? [draft.media_path] : []);
   if (!paths.length) return drafts;
   const { data: signed } = await supabase.storage.from(mediaBucket).createSignedUrls(paths, 300);
   const images = new Map((signed ?? []).filter(item => item.path && !item.error).map(item => [item.path, item.signedUrl]));

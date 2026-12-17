@@ -132,6 +132,10 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, adminRo
       await require('./buyer-local-personal-information.cjs')({ actors, pg, scenario, withPage, evidence });
       return;
     }
+    if (process.env.WANTISS_BROWSER_CENSUS === 'buyer-creator-drafts') {
+      await require('./buyer-local-creator-drafts.cjs')({ actors, pg, scenario, withPage, evidence });
+      return;
+    }
 
     if (process.env.WANTISS_BROWSER_CENSUS === 'business-payouts') {
       await scenario('Business Space Payouts shows unavailable reads and returns without submitting a request', () =>

@@ -121,14 +121,15 @@ function Journey({onClose,onHome,initialMembership=false,memberUserId,memberQrNa
  const current=stack[stack.length-1];
  const [draftSupport,setDraftSupport]=useState<{owner:string;enabled:boolean}>();
  const draftsEnabled=draftSupport?.owner===memberUserId&&draftSupport?.enabled===true;
+ const showsDraftEntry=current.page==='social'||current.page==='creator'||current.page==='media';
  useEffect(()=>{
-  if(!memberUserId||current.page!=='social')return;
+  if(!memberUserId||!showsDraftEntry)return;
   const controller=new AbortController();
   void readWorkDraftSupport(controller.signal).then(enabled=>{
    if(!controller.signal.aborted)setDraftSupport({owner:memberUserId,enabled});
   }).catch(()=>{});
   return()=>controller.abort();
- },[memberUserId,current.page]);
+ },[memberUserId,showsDraftEntry]);
  useEffect(()=>{if(memberUserId&&current.page==='social')retry();},[current.page,memberUserId,retry]);
  const viewingAchievements=current.id===achievementRoute;
  const achievements=useMemberAchievements(memberUserId,viewingAchievements,current.page==='private'||viewingAchievements);
