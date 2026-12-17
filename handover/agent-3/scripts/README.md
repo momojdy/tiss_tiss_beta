@@ -101,3 +101,13 @@ node --test tests/habita-homepage.test.cjs
 node_modules/.bin/tsc --noEmit
 node_modules/.bin/eslint src/screens/Habita/HabitaHomeScreen.tsx
 ```
+
+For the normal Buyer Services route, use patch 0018 and export with the applicable build repair. Omit `EXPECT_SERVICES_CONTROLS` to observe the original control roles. The runner checks the existing guarded flows, offline and online transitions, compact dock geometry and keyboard dismissal.
+
+```sh
+VISUAL_FEATURE=services VISUAL_MODE=dark VISUAL_LOCALE=fr EXPECT_SERVICES_CONTROLS=1 \
+  node handover/agent-3/scripts/feature-visual.cjs WEB_EXPORT OUTPUT
+node --experimental-strip-types tests/services-preview.test.mjs
+node_modules/.bin/tsc --noEmit
+node_modules/.bin/eslint src/screens/Services/ServicesHomeScreen.tsx
+```

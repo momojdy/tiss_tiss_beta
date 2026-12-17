@@ -56,6 +56,15 @@ async function expandCarousel(page, context) {
   await page.waitForFunction(node => node.offsetHeight > 230, await carousel.elementHandle());
 }
 
+async function setConnected(page, connected) {
+  await page.evaluate(online => {
+    if (online) delete navigator.onLine;
+    else Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
+    window.dispatchEvent(new Event(online ? 'online' : 'offline'));
+    navigator.connection?.dispatchEvent(new Event('change'));
+  }, connected);
+}
+
 async function handle({ route, method, endpoint, url, respond }) {
   if (inventoryCase && method === 'GET' && endpoint === '/rest/v1/stayz_listings_view') {
     const id = url.searchParams.get('id');
@@ -236,6 +245,16 @@ async function handle({ route, method, endpoint, url, respond }) {
             await page.getByTestId('services-menu-dark').click();
           }
           result.surface = await root.evaluate(node => getComputedStyle(node).backgroundColor);
+          assert.equal(result.surface, dark ? 'rgb(33, 26, 49)' : 'rgb(252, 251, 255)');
+          result.dockFrame = await dock.evaluate(node => {
+            const frame = node.getBoundingClientRect();
+            const style = getComputedStyle(node);
+            return { height:frame.height, width:frame.width, radius:style.borderRadius, background:style.backgroundColor };
+          });
+          assert.deepEqual(result.dockFrame, {
+            height:65, width:viewport.width - 28, radius:'18px',
+            background:dark ? 'rgba(33, 26, 49, 0.88)' : 'rgba(255, 255, 255, 0.88)',
+          });
           const selected = {};
           const select = async (name) => {
             const control = dock.getByRole('tab', { name, exact:true });
@@ -250,6 +269,12 @@ async function handle({ route, method, endpoint, url, respond }) {
           await button('Search', panel).press('Enter');
           await panel.getByText(unavailable, { exact:true }).waitFor();
           assert.equal(await panel.getByText(/No matching results/).count(), 0);
+          await setConnected(page, false);
+          await panel.getByText('You’re offline. Reconnect to check again.', { exact:true }).waitFor();
+          await setConnected(page, true);
+          await panel.getByText(unavailable, { exact:true }).waitFor();
+          assert.equal(await input.inputValue(), 'synthetic job search');
+          result.offlineSearchRecovered = true;
           const backdrop = button('Dismiss sheet');
           result.namedBackdropButton = await backdrop.count() === 1;
           await button('Close', panel).press('Enter');
@@ -269,7 +294,8 @@ async function handle({ route, method, endpoint, url, respond }) {
           await select('Home');
           const filter = button('Filters', root);
           result.namedHomeFilterButton = await filter.count() === 1;
-          await (result.namedHomeFilterButton ? filter : root.getByLabel('Filters', { exact:true })).click();
+          if (result.namedHomeFilterButton) await filter.press('Enter');
+          else await root.getByLabel('Filters', { exact:true }).click();
           await panel.getByText(unavailable, { exact:true }).waitFor();
           assert.equal(await panel.getByRole('textbox').count(), 0);
           await page.screenshot({ path:path.join(out, 'services-filters-guard.png'), animations:'disabled' });
@@ -331,18 +357,10 @@ async function handle({ route, method, endpoint, url, respond }) {
             assert.equal(result.inquiriesCloseCount, 1);
             assert.equal(result.inquiriesCloseReturned, true);
           }
-          await page.evaluate(() => {
-            Object.defineProperty(navigator, 'onLine', { configurable:true, get:() => false });
-            window.dispatchEvent(new Event('offline'));
-            navigator.connection?.dispatchEvent(new Event('change'));
-          });
+          await setConnected(page, false);
           await state.getByText('You’re offline. Reconnect to check again.', { exact:true }).waitFor();
           await button('Try again', state).waitFor();
-          await page.evaluate(() => {
-            delete navigator.onLine;
-            window.dispatchEvent(new Event('online'));
-            navigator.connection?.dispatchEvent(new Event('change'));
-          });
+          await setConnected(page, true);
           await state.getByText(unavailable, { exact:true }).waitFor();
           result.offlineAndReconnected = true;
           await root.getByTestId('habita-back').click();

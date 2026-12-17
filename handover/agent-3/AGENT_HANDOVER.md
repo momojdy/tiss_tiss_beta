@@ -22,9 +22,9 @@ Agent 3 prepared [patch 0016](patches/0016-glowz-status-tab-selection.patch) for
 
 Agent 3 prepared [patch 0017](patches/0017-habita-overlay-accessibility.patch) in `src/screens/Habita/HabitaHomeScreen.tsx`. It exposes Explore selection, gives the Saved dismissal a button role, and keeps one visible Close control in Inquiries. The normal Buyer route passed the guarded states, offline recovery, independent appearance and reload across five account settings. The tested Consumer base was `8f563a2c523f70a36dc8bb584adc4b79f922b5` and the paired Admin revision was `7e749573961969015c893b4b17981fa417981b8d`. At delivery main had advanced to Consumer `3da225600823412511ff7261822f0162c616317d` and Admin `f52b6497dbba84fd8053119a6e024698e599785b` with separate General Import changes. Agent 2 integration, Agent 5’s approved localized guarded copy, and the original V17 and native map comparisons remain open. [Exact browser evidence](verification/next-visual/README.md#habita)
 
-## Services control reservation
+## Services control candidate
 
-Agent 3 reserves only the filter trigger, backdrop and dock accessibility metadata in `src/screens/Services/ServicesHomeScreen.tsx`. The normal Buyer route passed the guarded Jobs, Requests, Messages, Hub and Filters paths in compact dark Chromium. The filter trigger and sheet dismissal lacked button roles and dock selection was absent. Agent 2 controls integration. [Mounted baseline](verification/next-visual/services-before.log)
+[Patch 0018](patches/0018-services-control-accessibility.patch) exposes the Services dock selection and makes the existing filter trigger and sheet dismissal available as buttons. The mounted Buyer route passed guarded Jobs, Requests, Messages, Hub and Filters, including offline search recovery with its draft intact. It passed across five account language settings with the English Services fallback. Consumer `e8c7bdc28e893adacca10d60caf802ebabc84d2c` and Admin `f52b6497dbba84fd8053119a6e024698e599785b` were the test bases. Agent 2 controls integration. Approved Services localized copy and installed-device acceptance remain open. [Mounted evidence](verification/next-visual/README.md#services)
 
 ## Stayz Results recovery reservation
 
