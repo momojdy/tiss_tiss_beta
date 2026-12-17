@@ -1,0 +1,83 @@
+{
+  "classification": "PASS",
+  "sourceRevision": "80dadd01211a5155042738454fbd60a6a059e131",
+  "exitCode": 0,
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "proofScope": "Existing-object metadata and submission authorization only; no Storage HTTP upload or physical image capture was tested.",
+  "fulfillmentCleanup": "Disposable database directory, containers and network removed.",
+  "fulfillmentFixtures": [
+    {
+      "fixtureId": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+      "variant": "pickup",
+      "productId": "2c657e6f-6d53-4acf-9533-c11e67e50fa5",
+      "orderId": "1c02d4e6-0d12-4085-9151-777a65b7a72f",
+      "status": "completed",
+      "total": 3
+    },
+    {
+      "fixtureId": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+      "variant": "pickup",
+      "productId": "fec392cd-b555-4662-ac4e-924d08841f22",
+      "orderId": "9cb588d2-fbda-47d2-b052-b3514d61d4a6",
+      "status": "completed",
+      "total": 3
+    },
+    {
+      "fixtureId": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+      "variant": "pickup",
+      "productId": "5469a749-e3a3-4846-92ea-c2647acfb2ed",
+      "orderId": "a9b7b435-e648-4877-be2b-214d888f6aaa",
+      "status": "completed",
+      "total": 3
+    },
+    {
+      "fixtureId": "2ece1a46-89a2-55d4-8ed9-8addf053d122",
+      "variant": "platform-courier",
+      "productId": "22eb612b-b3c8-4ef3-96e4-ddda9ec8388b",
+      "orderId": "8881dd5c-d7f2-414e-9ef3-e86768c4d42f",
+      "status": "completed",
+      "total": 5
+    },
+    {
+      "fixtureId": "fec0f131-febd-5c1a-b24d-c194b878f0ff",
+      "variant": "platform-courier",
+      "productId": "641c628c-10a4-41bb-888c-2dc04d445a12",
+      "orderId": "7a409700-611b-44a1-8bd5-e3c5de819c36",
+      "status": "completed",
+      "total": 5
+    },
+    {
+      "fixtureId": "a9739ffc-1d88-5cb4-b28f-5744ba628103",
+      "variant": "platform-courier",
+      "productId": "386b3ed4-17b5-4786-bf04-764ac3ab60cb",
+      "orderId": "b888bd27-f735-4890-82d3-38c0a0a97427",
+      "status": "completed",
+      "total": 5
+    },
+    {
+      "fixtureId": "ec2975b9-6a5b-5f3e-9515-1e392f415d3a",
+      "variant": "own-driver",
+      "productId": "2bf2cb72-6bf1-4d87-953b-b62f10b640c6",
+      "orderId": "ef81a79b-66a2-435a-9145-2c2625306870",
+      "status": "picked_up",
+      "total": 5
+    },
+    {
+      "fixtureId": "484f56e0-4106-5d54-bcde-b1cc0f07f838",
+      "variant": "own-driver",
+      "productId": "cd201679-ceae-44b9-ab93-57164bad81a6",
+      "orderId": "a02e356a-6e24-4ab7-94dd-227776f4d034",
+      "status": "picked_up",
+      "total": 5
+    },
+    {
+      "fixtureId": "7258b49f-071f-5ee3-a482-7fd33b1e6846",
+      "variant": "own-driver",
+      "productId": "37c640a3-a543-4a4b-bf87-8f4296cf79ab",
+      "orderId": "75a886ee-19a1-47e8-a2b9-495240eeec40",
+      "status": "picked_up",
+      "total": 5
+    }
+  ]
+}

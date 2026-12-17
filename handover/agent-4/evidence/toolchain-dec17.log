@@ -1,0 +1,10 @@
+Tools queried in the isolated Linux QA environment.
+Node 24.22.3 for the local tool check. The hosted workflow pins Node 22.
+Expo 58.0.22 in the Consumer dependency directory.
+Maestro 2.13.0, agent-device 0.21.48 and Android Debug Bridge 37.0.3.
+Playwright 1.51.1 for the pinned Chromium harness. System Chromium 156.0.8078.79.
+Playwright MCP server package 0.0.86 is installed locally. Mounted browser tests used the Playwright library.
+Embedded PostgreSQL 17.6.0-beta.15 for the native socket-only runner.
+Git 2.56.1 and GitHub CLI 2.46.0.
+Consumer Sentry and the Edge wrapper set sendDefaultPii to false in source.
+Sentry telemetry and live Stripe activity were outside this verification run. Stripe signature tests used synthetic signed events.

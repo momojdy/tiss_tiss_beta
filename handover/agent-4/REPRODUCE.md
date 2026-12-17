@@ -81,3 +81,16 @@ Use the same pinned web export and Browser fixture to reproduce the Wallet recei
 NODE_PATH="$PLAYWRIGHT_NODE_MODULES" CHROMIUM="$CHROMIUM" \
   node handover/agent-4/scripts/wallet-receiving-qr.cjs "$WEB_EXPORT"
 ```
+
+To repeat the integrated Gift, Creator and Connections tests at `b752272`, compare the three tracked migration files numbered `20261217074213`–`20261217074215` with Agent 1's matching unversioned SQL before running the preserved commands.
+
+```sh
+WANTISS_NATIVE_PG_BIN="$WANTISS_PG_BIN" WANTISS_PG_CLIENT="$GOODIES_TEST_PG_MODULE" \
+  WANTISS_CONSUMER_ROOT="$CONSUMER" node --test --test-concurrency 1 \
+  handover/agent-1/dec17/gifts/test-gift-deadline.cjs \
+  handover/agent-1/dec17/creator/test-creator-draft-ownership.cjs \
+  handover/agent-1/dec17/social/test-member-connections.cjs \
+  handover/agent-4/scripts/member-creator.native.test.cjs
+```
+
+The [toolchain receipt](evidence/toolchain-dec17.log) records the locally queried versions. The existing development-build workflow emits an ARM64 debug APK. For this Linux environment, installed acceptance needs an available ARM64 device or a matching x86_64 development build and a runner with emulator acceleration. Verify the APK signature and ABI before install, point the app and native flows at a loopback fixture, and record the installation, launch, test exit codes and screenshots separately.

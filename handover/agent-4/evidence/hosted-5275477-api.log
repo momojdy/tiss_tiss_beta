@@ -1,0 +1,11 @@
+Consumer hosted run 50002981686, local API job 154135219609
+Exact source 5275477cc67a4079cd00f8d8a43205f876f50cbb
+Recorded passing scenarios: 81
+PASS: Buyer Wallet distinguishes a ledger error from empty activity and retries
+PASS: Buyer Wantiss ID issues a QR and returns to Me
+PASS: Buyer Wallet receiving QR returns to the Settings surface that opened it
+PASS: A complete local synthetic database copy restores every table fingerprint, role and policy
+PASS: Restored Auth sessions recover the same paid order without a second checkout debit
+All local API scenarios passed; no hosted Supabase project or physical device was used. No payment provider was used.
+GitHub exercise step and job: success
+Exit code: 0

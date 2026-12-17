@@ -1,0 +1,13 @@
+Consumer hosted source 0bc74032df1c46cd836b6e280ca57bd1f7796084
+50003709291: validate, Expo web export, Expo Doctor, Edge Functions and settlement concurrency succeeded.
+50003709244: Main homepage extraction and host regression 276/289. Exit code: 1.
+50003709259: Purchase flow and approved surface locks 19/20. Exit code: 1.
+50003709656: Rideza rejected its old inline dock style regex height:65,borderRadius:18,backgroundColor:p.dock,borderWidth:\.5. Exit code: 1.
+50003709360: Habita expected inline dark/light RGBA values in the dock. 21/22. Exit code: 1.
+50003709333: Services viewport smoke failed assert.ok(v.trustCount>=5). Exit code: 1.
+
+Independent reproduction on b752272 used the same Rideza and Habita source and test files.
+node tests/rideza-homepage.test.cjs — exact dock regex failed. Exit code: 1.
+node --test tests/habita-homepage.test.cjs — 21/22, old inline theme colors failed. Exit code: 1.
+747b330 moved Rideza frame dimensions and Habita dock colors into shared navigation. The visual expectations require Agent 3 review.
+The Services Census expected aria-labels containing sample verification. 2043505 changed the label to verification details. This exact lookup mismatch was confirmed in source. Services browser failure above is a hosted result.

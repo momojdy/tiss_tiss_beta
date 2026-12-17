@@ -1,0 +1,26 @@
+PASS: the tracked legacy publisher reproduced a conflicting owner for one synthetic draft ID.
+PASS: existing ownership conflicts stop the upgrade; accepted drafts reserve ownership and only their owner can publish or replay.
+✔ Creator draft IDs stay with their owner across the draft and legacy publication paths (1912.245237ms)
+PASS: the tracked purchase reproduced a debit after expiring while waiting on the delivery quote.
+PASS: after-lock expiry and revocation fail without debit or quote consumption; an eligible purchase and retry debit once, and rollback preserves the tracked ACL.
+✔ gift settlement checks live eligibility after a real wait for the delivery quote (7509.094011ms)
+PASS: tracked legacy fallback reproduced a blocked peer escaping the server filter.
+PASS: canonical and fallback block behavior, concurrent requests, owned notifications, consent projection, ACL and rollback.
+✔ both Connections readers hide blocked peers and preserve follow and request semantics (1584.387269ms)
+▶ Tracked member and Creator migrations retain scoped source and media access
+  ✔ connections hide private fields and private wishlist destinations stay owner-scoped (56.234676ms)
+  ✔ three deterministic records per draft, private Work and public Work stay correctly scoped (67.742141ms)
+  ✔ discussion and reactions honor ownership, privacy, replay and block state (32.302195ms)
+  ✔ views deduplicate per time slot and analytics expose only the creator’s totals (46.297688ms)
+  ✔ explicit private Moment video denies outside metadata access and keeps attachment immutable (20.293035ms)
+✔ Tracked member and Creator migrations retain scoped source and media access (1909.933705ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13459.558679
+
+Exit code: 0

@@ -24,3 +24,6 @@ Consumer source for integrated WP-05 rerun and SDK patch check fd976fbae08e6157c
 Latest independently confirmed green Admin hosted validation e545e51207ea32509a807032f5d0fa9b50faa001
 Consumer remote main before publishing this checkpoint 14424c3060f16d12c957549dbda3887cd6cb58bb
 Admin remote main with two green hosted workflows 15eed68f56b7543d91084759034ccb45aa9e2348
+Integrated stable receiving QR workflow and isolated fixture 5275477cc67a4079cd00f8d8a43205f876f50cbb
+Independent current Gift and Creator integration retest b752272478c6becde42f19a45722b92412710301
+Integrated Expo SDK 58 dependency correction and hosted Doctor 0bc74032df1c46cd836b6e280ca57bd1f7796084
