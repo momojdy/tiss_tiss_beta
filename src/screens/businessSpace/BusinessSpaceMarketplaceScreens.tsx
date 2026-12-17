@@ -30,6 +30,25 @@ type StayzDiscoveryStatus = {
   source_eligible: boolean;
 };
 
+type LegacyListing = { id: string; feature: string; status: string } & Record<string, unknown>;
+
+function isLegacyListing(value: unknown): value is LegacyListing {
+  if (!value || typeof value !== 'object') return false;
+  const row = value as Record<string, unknown>;
+  return typeof row.id === 'string' && !!row.id && typeof row.feature === 'string' && !!row.feature
+    && typeof row.status === 'string' && !!row.status;
+}
+
+async function loadLegacyListings(businessId: string, feature?: string): Promise<LegacyListing[]> {
+  const query = supabase.from('listings').select('id,title,status,price,stock,photos,feature')
+    .eq('business_id', businessId).neq('status', 'archived').order('updated_at', { ascending: false });
+  const rows = await q<unknown>(feature ? query.eq('feature', feature) : query.limit(100));
+  if (!Array.isArray(rows) || !rows.every(row => isLegacyListing(row) && (!feature || row.feature === feature))) {
+    throw new Error('Listings could not be loaded.');
+  }
+  return rows;
+}
+
 function StayzDiscoveryRow({ listing }: { listing: StayzDiscoveryStatus }) {
   const s = useS();
   const app = useApp();
@@ -61,10 +80,11 @@ export function FeaturePage() {
   const fe = FX.FM[k] as Feature | undefined, on = app.meta.feats.some(f => f.feature === k);
   const [of, setOf] = useState('All'), [lf, setLf] = useState('All');
   const orders = useQ<any[]>(() => k === 'goodies' ? Promise.resolve([]) : q<any[]>(supabase.from('feature_orders').select('*').eq('business_id', app.biz.id).eq('feature', k).order('created_at', { ascending: false }).limit(60)), [app.biz.id, k, app.tick]);
-  const lst = useQ<any[]>(() => {
-    if (k === 'goodies' || k === 'stayz') return Promise.resolve([]);
-    return q<any[]>(supabase.from('listings').select('id,title,status,price,stock,photos,feature,updated_at').eq('business_id', app.biz.id).eq('feature', k).neq('status', 'archived').order('updated_at', { ascending: false }));
-  }, [app.biz.id, k, app.tick]);
+  const listingScope = JSON.stringify([app.userId, app.biz.id, k, app.tick]);
+  const lst = useQ(async () => {
+    if (!fe || k === 'goodies' || k === 'stayz') return null;
+    return { scope: listingScope, rows: await loadLegacyListings(app.biz.id, k) };
+  }, [listingScope]);
   const stays = useQ(async () => {
     if (k !== 'stayz') return null;
     const properties = await rpc<StayzDiscoveryStatus[]>('wantiss_stayz_merchant_discovery_status_v1', { p_business: app.biz.id });
@@ -74,16 +94,25 @@ export function FeaturePage() {
   if (k === 'goodies') return <Pg title={fe.name} onBack={app.back}><View style={s.card}><View style={s.row}><FIcon k="goodies" size={40} /><View style={s.g}><Text style={[s.rt, { fontSize: 15 }]}>{fe.name}</Text><Text style={s.mut}>{on ? 'Active' : 'Not activated'}</Text></View>{on ? <Pill tone="good">Active</Pill> : null}</View><Text style={[s.mut, { marginTop: 10 }]}>Activate Goodies to unlock your store, products, orders and ingredient tools. No additional Goodies paperwork or review is required.</Text><View style={{ marginTop: 12 }}><Btn label={on ? 'Deactivate' : 'Activate Goodies'} kind={on ? 'soft' : 'primary'} disabled={!on && app.biz.verification === 'restricted'} busy={a.busy} onPress={() => a.run(() => rpc(on ? 'deactivate_feature' : 'activate_feature', { p_business: app.biz.id, p_feature: 'goodies' }), on ? 'Goodies deactivated' : 'Goodies activated')} /></View></View>{on ? <><Section title="Goodies tools" /><GoodiesToolsCard /></> : null}</Pg>;
   const listings = k === 'stayz' ? stays : lst;
   const stayzProperties = stays.d?.userId === app.userId && stays.d.businessId === app.biz.id ? stays.d.properties : undefined;
-  const os = orders.d ?? [], ls = k === 'stayz' ? stayzProperties?.slice(0, 100) ?? [] : lst.d ?? [];
+  const legacyRows = !lst.l && !lst.e && lst.d?.scope === listingScope ? lst.d.rows : undefined;
+  const stayzRows = stayzProperties?.slice(0, 100);
+  const total = k === 'stayz' ? stayzRows?.length ?? 0 : legacyRows?.length;
+  const listingCount = total === undefined ? undefined : String(total);
+  const os = orders.d ?? [];
   const fo = os.filter(o => of === 'All' || (of === 'Cancelled' ? o.status === 'Cancelled' : o.status === of));
-  const fl = ls.filter(l => lf === 'All' || l.status === lf);
+  const filterStatus = (l: { status: string }) => lf === 'All' || l.status === lf;
+  const listingRows = k === 'stayz'
+    ? stayzRows?.filter(filterStatus).map(l => <StayzDiscoveryRow key={l.id} listing={l} />)
+    : legacyRows?.filter(filterStatus).map(l => <ListingRow key={l.id} l={l} />);
   const openN = os.filter(o => o.status !== 'Cancelled' && o.status !== fe.flow[fe.flow.length - 1]).length;
   const restricted = app.biz.verification === 'restricted';
-  const canAdd = k !== 'stayz' || canManageStayzProperty(app.biz);
+  const canAdd = k === 'stayz' ? canManageStayzProperty(app.biz) : Boolean(legacyRows);
+  const listingSummary = listingCount !== undefined ? `${listingCount} listings · ${openN} open`
+    : lst.e ? 'Listings unavailable' : 'Loading listings…';
   return (
     <Pg title={fe.name} onBack={app.back} refreshing={(orders.l || listings.l) && !!orders.d} onRefresh={app.bump}>
       <View style={s.card}>
-        <View style={s.row}><FIcon k={k} size={40} /><View style={s.g}><Text style={[s.rt, { fontSize: 15 }]}>{fe.name}</Text><Text style={s.mut}>{on ? `${ls.length} listings · ${openN} open` : 'Not activated'}</Text></View>{on ? <Pill tone="good">Active</Pill> : null}</View>
+        <View style={s.row}><FIcon k={k} size={40} /><View style={s.g}><Text style={[s.rt, { fontSize: 15 }]}>{fe.name}</Text><Text style={s.mut}>{on ? listingSummary : 'Not activated'}</Text></View>{on ? <Pill tone="good">Active</Pill> : null}</View>
         <Text style={[s.mut, { marginTop: 10 }]}>{fe.flow.join(' → ')}</Text>
         <View style={[s.row, { marginTop: 12 }]}>
           {on ? <Btn style={{ flex: 1 }} small label={`+ ${fe.add}`} disabled={!canAdd} onPress={() => app.wizard(k)} /> : <Btn style={{ flex: 1 }} small label={`Activate ${fe.name}`} disabled={restricted} busy={a.busy} onPress={() => a.run(() => rpc('activate_feature', { p_business: app.biz.id, p_feature: k }), `${fe.name} activated`)} />}
@@ -99,14 +128,14 @@ export function FeaturePage() {
           {orders.l && !orders.d ? <View style={{ padding: 12 }}><Skel h={90} /></View> : fo.length ? <Divided>{fo.map(o => <OrderRow key={o.id} o={o} hl={o.id === focus} />)}</Divided> : <Empty icon="clipboard-text-outline" title={os.length ? 'No orders with this status' : on ? 'No orders yet' : `Activate ${fe.name} to receive orders`} hint={on && !os.length ? 'They appear here when customers buy or book.' : undefined} />}
         </View>
       )}
-      <Section title="Listings" right={String(ls.length)} />
+      <Section title="Listings" right={listingCount} />
       {k === 'stayz' && (stayzProperties?.length ?? 0) > 100
         ? <Text style={s.mut}>Showing the 100 most recently updated properties.</Text>
         : null}
       <Chips items={['All', 'draft', 'published', 'paused', 'in_review']} value={lf} onChange={setLf} />
       {listings.e ? <ErrBox e={listings.e} retry={listings.reload} /> : (
         <View style={s.cardFlat}>
-          {listings.l && !(k === 'stayz' ? stayzProperties : lst.d) ? <View style={{ padding: 12 }}><Skel h={90} /></View> : fl.length ? <Divided>{fl.map(l => k === 'stayz' ? <StayzDiscoveryRow key={l.id} listing={l} /> : <ListingRow key={l.id} l={l} />)}</Divided> : <Empty icon="format-list-bulleted" title={ls.length ? 'No listings with this status' : on ? 'No listings yet' : `Activate ${fe.name} to add listings`} cta={on && canAdd && !ls.length ? fe.add : undefined} onCta={() => app.wizard(k)} />}
+          {(k === 'stayz' ? listings.l && !stayzProperties : !legacyRows) ? <View style={{ padding: 12 }}><Skel h={90} /></View> : listingRows?.length ? <Divided>{listingRows}</Divided> : <Empty icon="format-list-bulleted" title={total ? 'No listings with this status' : on ? 'No listings yet' : `Activate ${fe.name} to add listings`} cta={on && canAdd && !total ? fe.add : undefined} onCta={() => app.wizard(k)} />}
         </View>
       )}
     </Pg>
@@ -189,12 +218,14 @@ export function OrdersPanel() {
 }
 export function ListingsPanel() {
   const app = useApp(), [f, setF] = useState('All');
-  const l = useQ(() => q<any[]>(supabase.from('listings').select('id,title,status,price,stock,photos,feature').eq('business_id', app.biz.id).neq('status', 'archived').order('updated_at', { ascending: false }).limit(100)), [app.biz.id, app.tick]);
-  const rows = (l.d ?? []).filter(x => f === 'All' || x.status === f);
+  const scope = JSON.stringify([app.userId, app.biz.id, app.tick]);
+  const l = useQ(async () => ({ scope, rows: await loadLegacyListings(app.biz.id) }), [scope]);
+  const listings = !l.l && !l.e && l.d?.scope === scope ? l.d.rows : undefined;
+  const rows = listings?.filter(x => f === 'All' || x.status === f) ?? [];
   return (
     <View style={{ gap: 10 }}>
       <Chips items={['All', 'draft', 'published', 'paused', 'in_review']} value={f} onChange={setF} />
-      {l.e ? <ErrBox e={l.e} retry={l.reload} /> : l.l && !l.d ? <Loading /> : rows.length ? <Divided>{rows.map(x => <ListingRow key={x.id} l={x} />)}</Divided> : <Empty icon="format-list-bulleted" title={(l.d ?? []).length ? 'No listings with this status' : 'No listings yet'} hint={app.meta.feats.length ? 'Tap + on an active feature to add one.' : 'Activate a feature first.'} cta={app.meta.feats.length ? undefined : 'Explore features'} onCta={() => app.go('explore')} />}
+      {l.e ? <ErrBox e={l.e} retry={l.reload} /> : !listings ? <Loading /> : rows.length ? <Divided>{rows.map(x => <ListingRow key={x.id} l={x} />)}</Divided> : <Empty icon="format-list-bulleted" title={listings.length ? 'No listings with this status' : 'No listings yet'} hint={app.meta.feats.length ? 'Tap + on an active feature to add one.' : 'Activate a feature first.'} cta={app.meta.feats.length ? undefined : 'Explore features'} onCta={() => app.go('explore')} />}
     </View>
   );
 }
