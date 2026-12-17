@@ -27,3 +27,5 @@ Admin remote main with two green hosted workflows 15eed68f56b7543d91084759034ccb
 Integrated stable receiving QR workflow and isolated fixture 5275477cc67a4079cd00f8d8a43205f876f50cbb
 Independent current Gift and Creator integration retest b752272478c6becde42f19a45722b92412710301
 Integrated Expo SDK 58 dependency correction and hosted Doctor 0bc74032df1c46cd836b6e280ca57bd1f7796084
+Consumer QA and Wallet regression test checkout 837cce4d04c09f5b8e4ee115de949de9031c138e
+Latest Admin main with green hosted validation 02b3a81d2c052211c1d9cd7f117d904e25028691

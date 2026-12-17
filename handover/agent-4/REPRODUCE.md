@@ -94,3 +94,14 @@ WANTISS_NATIVE_PG_BIN="$WANTISS_PG_BIN" WANTISS_PG_CLIENT="$GOODIES_TEST_PG_MODU
 ```
 
 The [toolchain receipt](evidence/toolchain-dec17.log) records the locally queried versions. The existing development-build workflow emits an ARM64 debug APK. For this Linux environment, installed acceptance needs an available ARM64 device or a matching x86_64 development build and a runner with emulator acceleration. Verify the APK signature and ABI before install, point the app and native flows at a loopback fixture, and record the installation, launch, test exit codes and screenshots separately.
+
+For the paired QA and Wallet regression at `837cce4`, reuse Agent 1’s Wallet contract and account-control tests alongside the lifecycle runner. Their Wallet operation SQL is executed only in a disposable cluster.
+
+```sh
+node --test tests/qa/*.test.cjs
+WANTISS_NATIVE_PG_BIN="$WANTISS_PG_BIN" WANTISS_PG_CLIENT="$GOODIES_TEST_PG_MODULE" \
+  WANTISS_CONSUMER_ROOT="$CONSUMER" node --test --test-concurrency 1 \
+  handover/agent-1/dec17/wallet/wallet-contracts.native.test.cjs \
+  handover/agent-1/dec17/wallet/wallet-account-controls.native.test.cjs \
+  handover/agent-4/scripts/wallet-lifecycle.native.test.cjs
+```

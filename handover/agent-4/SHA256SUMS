@@ -1,7 +1,7 @@
-416d0819be450af1bd79f9bc91b548c667f981408ac3b8bf50caf3645103790d  ./AGENT_HANDOVER.md
-4cca1eec6cf4feb8a016873ad869d16b3fb85925d3ee8c0f168e78688979b9a3  ./BASE_REVISIONS.txt
-35c2aad813d86dc8e34e950d9116cc0f68a225408e1b3511de49f1a808c71cc3  ./REPRODUCE.md
-42a7b08b34e8dcad9dd4daab11bad154839c8d3d95a0014ba4ace5648f397b29  ./VERIFICATION_DEC17.md
+b55fe3f3c813d1af90287831168c3ab63177132fd1ecd40a6e00f5a57317790f  ./AGENT_HANDOVER.md
+1f2e847a2b3300689ea40400796724913ce9249044083b114a3d88b41ef5aeba  ./BASE_REVISIONS.txt
+4096c779f257dc0d31d188b4ecc55c59248b3d1ea1cb744bb457b4f6a7766e6c  ./REPRODUCE.md
+f4fe8c48a2ad9b6114b2e42b4478970c01ba5d1cef0ac1352e5731407ea53f63  ./VERIFICATION_DEC17.md
 e072acefb9bd52c02159b9cef0697d0d5ab3ef934e46a1e2644f7030cb3971d6  ./evidence/admin-agent5-candidate-dec17.log
 c0b7531a523c2d306695086b7ecc564e73e5c53da3df5865a06f74be1bcc247b  ./evidence/admin-exact-ci-summary.log
 7902abd1a07a9233b0ebeb650b7ef30dabe0b6a996ddab8132adf699aff00841  ./evidence/admin-integrated-dec17.log
@@ -31,6 +31,7 @@ d13cb2cfc9e19244fbc475becbc94d30e81bbb2d04c510312edccd51c9a9b23a  ./evidence/gif
 542686412e64419a99d957f94d9d59274ccae8b252c5425af2e89069b7eb87ac  ./evidence/home-ci-summary.log
 c5be76a2528c284c9a451faab81266c5fc07a89ad099ce18e00f485cdd30658e  ./evidence/home-with-qa-fixes.log
 e663e0431eba873d64eb10b5415ad132ffe165bfe6c09a11bd8d49f9fd4457ed  ./evidence/hosted-0bc7403-additional-gates.log
+dfe0f03ac43c53dad5ec59a39dd8214d3317fb971c1cf1d06a39ac7d287b826f  ./evidence/hosted-0bc7403-api.log
 a6b4a59137d6d86015e3ea1b62d4e6c5e6037b6de3014a7b5b0a0165ec53ccc6  ./evidence/hosted-5275477-api.log
 0649587c581370a8890aefd571a4c0cb0f3693cb23622bc9b6ef07055ca437c3  ./evidence/hosted-ef716-acceptance.log
 691c8fd02674964597aa5f9649265cf5d8872cda13f86d41898850d350c14bc7  ./evidence/konsoliss-integrated-before.log
@@ -43,9 +44,11 @@ d24a43f9ac377291760130a7a581c93823c616c85c9dae4519dd943c3f211dc4  ./evidence/mig
 79a55861fdb04cdc7daaf23a1b16d75e6703f55f0f63ff98af8debb5119ad32a  ./evidence/moneygram-masked-review.png
 a41871b84b77202714582d997c880d37efd8ad5c27148f321de53db863cfb8fc  ./evidence/pair-client-boundary-dec17.log
 d0d2d9c83624ca3fcc33c95061457c7dc1c242681ebef02b50667c62926ece4c  ./evidence/purchase-ci-summary.log
+77ef253a15a080a9d3b58e3f62860230b6fcb1401295f49802ecfa30c2eb3573  ./evidence/qa-837cce4-integrated.log
 8901fb1510b25dd942fc27cc11e4f6dc2949e9c50a7d0d2838ab8392ade99c88  ./evidence/qa-targeted-dec17-fixed.log
 7954640fe9321fe73ae110946398ecb459f814a915a1e27e64f82cb93a8f2d9d  ./evidence/toolchain-dec17.log
 5dd3040a10ef102f001528bc384193e459556633a8bbd7eb55b4ee359045b946  ./evidence/utility-masked-schedule-review.png
+74257b58a477ed30fe5aa334602d863e5747b519a38045b812434ec4417a277f  ./evidence/wallet-837cce4-integrated.log
 98f6fbdf5651419e7dc3613f8c4bd613e52a90fa6f3532bd4ff721d872989ab6  ./evidence/wallet-activity-integrated.log
 533c63277792e4c48703904411b14a6fa0e0e6e2b0e9ee3539fbce06acaa365f  ./evidence/wallet-barcode-targeted.json
 97e53df32a9c6483347c3755c9ef59057a518b5f87509941350991c18c9be223  ./evidence/wallet-cursor-native-dec17.log

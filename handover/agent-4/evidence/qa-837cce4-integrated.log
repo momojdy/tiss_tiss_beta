@@ -1,0 +1,20 @@
+✔ five approved choices persist only language and share translated copy (84.33851ms)
+✔ cache and late reads are scoped to the current account, including foreground and sign-out (91.021785ms)
+✔ a rejected save rolls back, and an old account completion cannot change the next account (54.392791ms)
+✔ Settings uses the canonical choices and retains its language entry and return (3.470913ms)
+✔ each documented fulfillment variant has three distinct deterministic local cases (24.166622ms)
+✔ all pillars reference one order key and real inventory and runner entries (20.154468ms)
+✔ Wallet paging binds the account, filter and lossless cursor to its next request (4.61119ms)
+✔ A missing cursor routine falls back once to the real legacy offset endpoint (1.461085ms)
+✔ Permission and mid-list routine errors never switch to the legacy endpoint (1.137566ms)
+✔ A changing account prevents both delayed results and a legacy fallback from exposing a previous page (13.4006ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1426.269175
+
+Exit code: 0

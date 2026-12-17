@@ -1,0 +1,21 @@
+PASS: Wallet hold and debit serialize both ways; credits remain available and a block rolls back and writes audit history atomically.
+✔ Wallet holds serialize with real synthetic spend and preserve credits and audited blocks (1832.925562ms)
+PASS: Wallet pricing conflict and audit, cash flow ownership, 120-day lock, atomic currency, stable receiving QR and wallet-only notification badge.
+✔ current Wallet pricing, personal preferences, cash flow and receiving scopes on synthetic roles (1614.662783ms)
+▶ Wallet candidates verify transfer replay, holds, identity, closure, replacement and refunds on a disposable cluster
+  ✔ receiving credentials stay stable and are never issued to another account (16.094042ms)
+  ✔ concurrent transfer retries debit and credit once and hide activity from a third account (37.191875ms)
+  ✔ active holds and blocks deny debits, allow posted credits, and preserve rollback (11.749152ms)
+  ✔ unverified identity allows exactly 1000 HTG and atomically refuses a further transfer (15.135883ms)
+  ✔ closure requires eligibility and recent TOTP, then replacement isolates old activity and queues one manual refund (67.247514ms)
+✔ Wallet candidates verify transfer replay, holds, identity, closure, replacement and refunds on a disposable cluster (1743.395931ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5607.958807
+
+Exit code: 0
