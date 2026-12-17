@@ -43,3 +43,11 @@ test('physical card service verifies signatures and uses authoritative amount, i
  const s=read('supabase/functions/wantiss-general-payments/index.ts');
  assert.match(s,/GENERAL_STRIPE_APPROVED/);assert.match(s,/constructEventAsync/);assert.match(s,/auth.getUser/);assert.match(s,/wantiss_general_card_context/);assert.match(s,/wantiss_general_card_bind/);assert.match(s,/amount:p.total_minor/);assert.match(s,/idempotencyKey:'wantiss-general:'/);assert.match(s,/wantiss_general_card_refunded/);assert.match(s,/wantiss_general_card_expiry_queue/);assert.match(s,/GENERAL_COMMERCE_WORKER_SECRET/);
 });
+test('confirmed financial requests persist their operation and exact quote/terms before RPC',()=>{
+ const s=read('src/screens/Main/home/GeneralShopping.tsx'),b=read('src/screens/businessSpace/GeneralImportBilling.tsx'),p=read('src/lib/generalPending.ts');
+ assert.match(p,/AsyncStorage.setItem/);assert.match(p,/owner\+'\.'\+scope/);
+ assert.match(s,/await writeGeneralPending\(storageKey,pending\);operation.current=pending/);
+ assert.match(s,/pending.key,pending.quote/);assert.match(s,/Resume previous checkout/);
+ assert.match(b,/await writeGeneralPending\(storageKey,pending\);op.current=pending/);assert.match(b,/p_key:pending.key,p_expected_minor:pending.price/);
+ assert.doesNotMatch(p,/client_secret|paymentIntentClientSecret/);
+});

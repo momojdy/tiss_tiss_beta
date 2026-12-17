@@ -1,0 +1,26 @@
+{
+  "scope": "Founder-authorized General product commerce. One import, one gated authenticated online sibling outside preview; terminal newline only. No existing design or navigation replaced.",
+  "files": {
+    "src/screens/Main/mainHomeScreen.tsx": {
+      "before": "c850dcc96834e8a4d71f58a1bb476c67cbdebaed",
+      "after": "715984f623dd3bd9801b604728347033e2d97036",
+      "reverseEdits": [
+        [
+          2651,
+          56,
+          ""
+        ],
+        [
+          14570,
+          200,
+          ""
+        ],
+        [
+          17610,
+          1,
+          ""
+        ]
+      ]
+    }
+  }
+}

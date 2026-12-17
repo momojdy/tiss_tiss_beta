@@ -5,7 +5,10 @@
     "src/screens/businessSpace/GeneralProductsWorkspace.tsx",
     "src/screens/businessSpace/GeneralFulfillmentSettings.tsx",
     "src/screens/businessSpace/generalImportLinks.ts",
-    "src/lib/generalCommerce.ts"
+    "src/lib/generalCommerce.ts",
+    "src/lib/generalPending.ts",
+    "src/screens/Main/home/GeneralShopping.tsx",
+    "src/screens/Main/home/GeneralCardPayment.tsx"
   ],
   "exclude": [
     "node_modules",

@@ -171,7 +171,7 @@ export function GeneralFeaturePage() {
         </View>
       </> : null}
     </>}
-    {general.active && eligible && data?.access_status==='approved' ? <GeneralImportBilling plans={plans.d?.plans??[]} activeAllowance={data.entitlement_active} reloadAccess={status.reload}/> : null}
+    {general.active && eligible && data?.access_status==='approved' ? <GeneralImportBilling key={app.userId+':'+app.biz.id} plans={plans.d?.plans??[]} activeAllowance={data.entitlement_active} reloadAccess={status.reload}/> : null}
     {general.active && eligible ? <GeneralCommerceWorkspace key={app.biz.id+':'+app.userId}/> : null}
     {general.active && general.manage && app.biz.verification !== 'restricted' ? <GeneralProductsWorkspace key={app.userId+':'+app.biz.id} access={eligible&&!status.e ? data??null : null} verified={eligible}/> : null}
     {general.active && general.manage && app.biz.verification !== 'restricted' ? <GeneralFulfillmentSettings key={app.userId+':'+app.biz.id} /> : null}

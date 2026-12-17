@@ -5,6 +5,8 @@ on:
     paths:
       - 'src/screens/businessSpace/**'
       - 'src/lib/generalCommerce.ts'
+      - 'src/lib/generalPending.ts'
+      - 'tsconfig.general-import.json'
       - 'src/screens/Main/home/General*.tsx'
       - 'src/screens/Main/mainHomeScreen.tsx'
       - 'supabase/functions/wantiss-general-*/**'
