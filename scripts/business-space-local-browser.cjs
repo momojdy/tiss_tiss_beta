@@ -226,6 +226,11 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, adminRo
       return;
     }
 
+    if (process.env.WANTISS_BROWSER_CENSUS === 'business-export-intake') {
+      await require('./business-space-local-export.cjs')({ actors, businesses, pg, scenario, signIn, withPage, evidence });
+      return;
+    }
+
     if (process.env.WANTISS_BROWSER_CENSUS === 'business-security') {
       await require('./business-space-local-security.cjs')({ actors, businesses, pg, scenario, signIn, withPage, evidence });
       return;

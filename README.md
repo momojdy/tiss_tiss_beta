@@ -1,5 +1,7 @@
 # Wantiss app (Expo + React Native)
 
+Business Space displays the confirmed Support reference for a data export request. The mounted test persisted one request for the current workspace and verified foreign-account denial. This is the export intake path. Dataset selection, approval and secure delivery remain open. [Verification](handover/agent-2/evidence/dec17-business-export-intake.json)
+
 Business Space Payouts now distinguishes unavailable summary, ledger and history reads from a confirmed empty result. The mounted isolated check returned to the workspace with zero payout submissions, and 33 scoped component and settlement regressions passed. Generic payout authority remains pending. [Browser evidence](handover/agent-2/evidence/dec17-business-payouts.json)
 
 Money requests now bind the displayed amount to the current server quote. A stale quote returned HTTP 409 in isolated PostgREST and required reconfirmation. A Wallet hold blocked the debit, and both cases left the ledger unchanged. The signed callback tests ran offline. The card and refund gates require separate release authorization. [Execution evidence](handover/agent-2/evidence/dec17-money-request-quote.json)

@@ -43,7 +43,56 @@ export async function saveBusinessPreferences(user:string,prefs:BusinessPreferen
  // Merge atomically on the server, retaining customer and Wallet choices.
  await result(supabase.rpc('goodies_set_vendor_notification_preferences',{p_push:prefs.push,p_email:prefs.email}));
 }
-export async function requestBusinessData(app:any,kind:'export'|'delete'|'close_business'){
- const {data,error}=await supabase.auth.getUser();if(error||data.user?.id!==app.userId)throw Error('Session unavailable');
- await result(supabase.from('settings_support_requests').insert({user_id:app.userId,email:data.user.email||app.email,subject:kind==='export'?'Business data export request':kind==='close_business'?'Business closure request':'Business account deletion request',message:`Please review my ${kind==='export'?'data export':kind==='close_business'?'business closure':'account deletion'} request. Business reference: ${app.biz.id}`}));
+type BusinessDataRequestContext = {
+  userId: string;
+  email: string;
+  biz: {id: string};
+};
+
+type BusinessDataRequestKind = 'export' | 'delete' | 'close_business';
+
+async function businessDataRequestPayload(app: BusinessDataRequestContext, kind: BusinessDataRequestKind) {
+  const {data, error} = await supabase.auth.getUser();
+  if (error || data.user?.id !== app.userId) throw new Error('Session unavailable');
+
+  const label = kind === 'export' ? 'data export' : kind === 'close_business' ? 'closure' : 'account deletion';
+  return {
+    user_id: data.user.id,
+    email: data.user.email || app.email,
+    subject: 'Business ' + label + ' request',
+    message: `Please review my ${kind === 'close_business' ? 'business closure' : label} request. Business reference: ${app.biz.id}`,
+  };
+}
+
+export async function requestBusinessData(app: BusinessDataRequestContext, kind: BusinessDataRequestKind) {
+  const payload = await businessDataRequestPayload(app, kind);
+  await result(supabase.from('settings_support_requests').insert(payload));
+}
+
+export function createBusinessExportRequestId() {
+  return globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, character => {
+    const random = Math.floor(Math.random() * 16);
+    return (character === 'x' ? random : (random & 3) | 8).toString(16);
+  });
+}
+
+export async function confirmBusinessDataExport(app: BusinessDataRequestContext, requestId: string) {
+  const payload = await businessDataRequestPayload(app, 'export');
+  const referenceColumns = 'id,user_id,subject,message';
+  const matches = (row: {id: string; user_id: string; subject: string; message: string} | null) =>
+    row?.id === requestId && row.user_id === payload.user_id
+      && row.subject === payload.subject && row.message === payload.message;
+
+  try {
+    const {data, error} = await supabase.from('settings_support_requests')
+      .insert({id: requestId, ...payload}).select(referenceColumns).single();
+    if (!error && matches(data)) return requestId;
+  } catch {
+    // The insert may have committed before the response was lost.
+  }
+
+  const {data, error} = await supabase.from('settings_support_requests').select(referenceColumns)
+    .eq('id', requestId).eq('user_id', payload.user_id).maybeSingle();
+  if (!error && matches(data)) return requestId;
+  throw new Error('The data export request could not be confirmed.');
 }

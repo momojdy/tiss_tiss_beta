@@ -1,0 +1,18 @@
+{
+  "classification": "PASS",
+  "observedAt": "2026-12-17T13:58:10.914Z",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "consumerSourceBase": "2a168534aa9075593f187bb76c97ead538133856",
+  "cases": [
+    {
+      "name": "business-data-export-intake",
+      "persistedReceipt": true,
+      "exactWorkspace": true,
+      "foreignDenied": true,
+      "submitted": 1
+    }
+  ],
+  "scenarioCount": 9,
+  "scope": "Mounted Business Space with real disposable GoTrue, PostgREST and PostgreSQL. The separate Admin and SQL fixture verifies read authority."
+}

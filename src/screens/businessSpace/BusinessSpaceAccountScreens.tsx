@@ -1,6 +1,6 @@
 import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import {isGoodiesWorkspace} from '../../services/goodiesSettlement';
-import {businessActivity,requestBusinessData} from '../../services/goodiesWorkspace';
+import {businessActivity,confirmBusinessDataExport,createBusinessExportRequestId,requestBusinessData} from '../../services/goodiesWorkspace';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, AppState, BackHandler, Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -126,6 +126,48 @@ function confirmSecurityAction(title: string, message: string | undefined, cance
   Alert.alert(title, message, [{ text: cancel, style: 'cancel' }, confirm]);
 }
 
+function BusinessDataExportRow() {
+  const accountCopy = useManagedAccountCopy('dictionary.account.vendor.businessspaceaccountscreens');
+  const app = useApp(), theme = useTheme(), styles = useS();
+  const [state, setState] = useState<{status: 'idle' | 'pending' | 'failed'} | {status: 'received'; id: string}>({status: 'idle'});
+  const attempt = useRef<{id: string; pending: boolean; confirmed: boolean} | null>(null);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+
+  const send = async () => {
+    if (!mounted.current || attempt.current?.pending || attempt.current?.confirmed) return;
+    const current = attempt.current ?? {id: createBusinessExportRequestId(), pending: false, confirmed: false};
+    attempt.current = current;
+    current.pending = true;
+    setState({status: 'pending'});
+    try {
+      const id = await confirmBusinessDataExport(app, current.id);
+      current.confirmed = true;
+      if (mounted.current) setState({status: 'received', id});
+    } catch {
+      if (mounted.current) setState({status: 'failed'});
+    } finally {
+      current.pending = false;
+    }
+  };
+
+  const copy = state.status === 'received' ? accountCopy("copy_a4f2137dc0f7", "Request received. Support will review your request.")
+    : state.status === 'failed' ? accountCopy("copy_1bc87c67fcaf", "Your request could not be confirmed. Tap to check again.")
+    : state.status === 'pending' ? accountCopy("copy_7d754668df83", "Sending your request…")
+    : accountCopy("copy_98f15612387e", "Your data export request goes to Support for review.");
+  const canSend = state.status === 'idle' || state.status === 'failed';
+
+  return <>
+    <Row title={accountCopy("copy_edbfbe26317e", "Download my data")} sub={copy}
+      onPress={canSend ? () => { void send(); } : undefined}
+      right={canSend ? <Icon name="chevron-right" size={18} color={theme.mute} /> : null} />
+    {state.status === 'received' ? <Text selectable style={styles.sub}>{state.id}</Text> : null}
+  </>;
+}
+
 export function SecurityPage() {
   const accountCopy = useManagedAccountCopy("dictionary.account.vendor.businessspaceaccountscreens");
 
@@ -158,7 +200,7 @@ export function SecurityPage() {
       </Divided></View>
       <Section title={accountCopy("copy_ee5ef73aae18", "Your data")} />
       <View style={s.cardFlat}><Divided>
-        <Row title={accountCopy("copy_edbfbe26317e", "Download my data")} sub="A copy of your account and business data" onPress={() => a.run(() => requestBusinessData(app,'export'), 'Data export request received. Support will review your request.')} right={<Icon name="chevron-right" size={18} color={t.mute} />} />
+        <BusinessDataExportRow key={JSON.stringify([app.userId, app.biz.id])} />
         <Row title={<Text style={{ color: t.badFg, fontWeight: '700' }}>{accountCopy("copy_a2e20a335700", "Delete account")}</Text>} sub="Available once your orders and balances are settled" onPress={() => confirmSecurityAction('Delete your account?', 'This cannot be undone.', 'Cancel', {
           text: 'Request deletion', style: 'destructive',
           onPress: () => a.run(() => requestBusinessData(app, 'delete'), 'Deletion request received. Support will review your settled orders and balances.'),
