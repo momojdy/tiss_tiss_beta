@@ -1,4 +1,5 @@
 import { serveWithSentry } from '../_shared/serveWithSentry.ts';
+import { verifyMoneyRequestPayment } from '../_shared/moneyRequestPaymentVerification.ts';
 import Stripe from "npm:stripe@18.5.0";
 import {
   resolveGoodiesDisputeState,
@@ -257,7 +258,7 @@ throw new Error(
 const { data: walletPayment, error: paymentError } =
 await supabase
 .from("wallet_payments")
-.select("id, status, money_request_id")
+.select("id, status, money_request_id, amount, currency, stripe_payment_intent_id")
 .eq("money_request_id", moneyRequestId)
 .eq(
 "metadata->>stripe_checkout_session_id",
@@ -280,23 +281,30 @@ await stripe.paymentIntents.retrieve(
 paymentIntent.id
 );
 
-if (verifiedPaymentIntent.status !== "succeeded") {
-throw new Error(
-"Stripe PaymentIntent is not succeeded."
-);
-}
+verifyMoneyRequestPayment(paymentIntent.id, walletPayment, verifiedPaymentIntent);
 
-// Save the PaymentIntent ID on the row before settling.
-const { error: updateError } = await supabase
-.from("wallet_payments")
-.update({
-stripe_payment_intent_id:
-verifiedPaymentIntent.id,
-})
-.eq("id", walletPayment.id);
+// Claim the unbound row without overwriting a concurrent binding.
+if (walletPayment.stripe_payment_intent_id === null) {
+  const { data: bound, error: updateError } = await supabase
+    .from("wallet_payments")
+    .update({ stripe_payment_intent_id: verifiedPaymentIntent.id })
+    .eq("id", walletPayment.id)
+    .is("stripe_payment_intent_id", null)
+    .select("stripe_payment_intent_id")
+    .maybeSingle();
 
-if (updateError) {
-throw updateError;
+  if (updateError) throw updateError;
+  if (!bound) {
+    const { data: concurrent, error: bindingError } = await supabase
+      .from("wallet_payments")
+      .select("stripe_payment_intent_id")
+      .eq("id", walletPayment.id)
+      .maybeSingle();
+    if (bindingError) throw bindingError;
+    if (concurrent?.stripe_payment_intent_id !== verifiedPaymentIntent.id) {
+      throw new Error("The wallet payment binding changed before settlement.");
+    }
+  }
 }
 
 const {

@@ -1,0 +1,6 @@
+Consumer baseline 261b1574. Agent 1 delivery3 payment-provider-guard.patch applied with exact context.
+PASS 16/16: WANTISS_CONSUMER_ROOT=$PWD node --test handover/agent-1/delivery3/tests/payment-webhook.test.cjs.
+PASS: Deno 2.9.6 check --frozen --config supabase/functions/deno.json supabase/functions/rapid-api/index.ts.
+PASS 10/10: Deno frozen Stripe state and signature tests (goodiesStripeState_test.ts and qaStripeSignatures_test.ts).
+Synthetic Checkout and PaymentIntent cases verify exact amount and currency, wrong or competing intents, matching retry, and preserved idempotence at settlement. The Stripe signature regressions used the actual SDK offline.
+Scope: repository Edge source and offline provider fixtures. No charge was confirmed and no Edge deployment was performed.

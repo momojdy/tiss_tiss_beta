@@ -18,6 +18,8 @@ Profile Privacy and Moments have scoped Chromium verification. Native playback, 
 
 The current Wallet Activity cursor passed isolated forward and rollback verification. The old offset reader remains available during a staggered rollout. Hosted application, installed devices and the separate current detail/notification return checks remain open. [Evidence](handover/agent-2/evidence/dec17-wallet-activity-paging.json)
 
+Money request card settlement verifies the exact captured amount and currency against the original payment before binding the provider intent. Sixteen synthetic webhook cases and ten offline Stripe checks passed. [Executed tests](handover/agent-2/evidence/dec17-money-request-capture.log)
+
 The production-readiness program covers the consumer app, Business Space, Tiss Admin, and their shared Supabase backend. Source, isolated evidence, and release authorization are tracked per work item.
 
 ## Integration checkpoint · 2026-12-14

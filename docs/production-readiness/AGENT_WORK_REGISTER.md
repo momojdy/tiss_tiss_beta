@@ -17,6 +17,8 @@ Agent 5’s Promotions patch 0003 passed all four targeted checks against curren
 
 Wallet cursor source and the current Activity loader have verified isolated SQL and mounted Chromium results. Agent 5’s Admin financial queue candidate 0006 integrated at `e545e51` after all ten focused operations cases and TypeScript passed. The authority for generic Finance actions remains scoped to the existing backend and grants. [Wallet verification](../../handover/agent-2/evidence/dec17-wallet-activity-paging.json) · [Admin commit](https://github.com/momojdy/tiss-admin/commit/e545e51207ea32509a807032f5d0fa9b50faa001)
 
+The Agent 1 provider capture and binding guard applied to the current `rapid-api` branch and passed 16 synthetic webhook cases and ten offline Stripe checks. This repository source step leaves hosted rollout and upgrade acceptance open. [Test receipt](../../handover/agent-2/evidence/dec17-money-request-capture.log)
+
 Integration order is the independent build repair, the reviewed financial fixture, the current Wallet activity contract, and the scoped QA and Admin deliveries as they arrive. Agent 2 owns shared files and migrations. No deployment approval was granted. [Current reservations](../../handover/agent-2/AGENT_HANDOVER.md)
 
 ## Coordination · 2026-12-14
