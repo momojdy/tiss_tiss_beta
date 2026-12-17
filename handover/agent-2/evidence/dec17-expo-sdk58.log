@@ -1,0 +1,7 @@
+Expo SDK 58.0.22 in the locked Consumer checkout. Official native-module validation reproduced the three mismatches.
+Aligned expo-blur to 58.0.7, expo-task-manager to 58.0.16 and react-native-worklets to 0.13.3 using Expo CLI. The lockfile keeps unrelated entries.
+PASS: npm ci --legacy-peer-deps --no-audit --no-fund.
+PASS: expo install --check. Existing project exclusions were preserved.
+PASS: npm ls react-native-worklets --all reported one version deduplicated through Expo and Reanimated.
+PASS: Expo Doctor 1.21.9, 20/20 checks, with the Cloud environment's configured HTTP proxy used by Node.
+PASS: Consumer TypeScript and configured lint.

@@ -10,6 +10,8 @@ Agent 4 QA patches 0001–0003 landed after current harness reconciliation. The 
 
 The current Goodies isolation runner passed all 81 local API, Auth, Chromium, Storage, CMS and restore scenarios. The current Wallet QR fixture reads the tracked stable issuer and opens Wallet Account. Hosted Following and cart passed at `261b1574`. [Full isolated receipt](../../handover/agent-2/evidence/dec17-full-isolated-api.json) · [Hosted Following](https://github.com/momojdy/tiss_tiss_beta/actions/runs/50000103196)
 
+The Consumer SDK 58 dependency check is aligned with Expo’s current three native patch requirements. The lockfile preserves unrelated entries and Expo Doctor passed all 20 checks in Cloud. [Verification](../../handover/agent-2/evidence/dec17-expo-sdk58.log)
+
 The incremental source registry now recognizes the latest Social Profile and Creator aliases and Wallet Utility destinations. Prior Wallet Activity and Addresses runtime evidence stays scoped to the replaced implementations. [Incremental census](WP02_DEC17_INCREMENTAL_CENSUS.md)
 
 ## 2026-12-14 · Refreshed language baseline and intake
