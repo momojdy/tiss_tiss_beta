@@ -21,6 +21,8 @@ The Agent 1 provider capture and binding guard applied to the current `rapid-api
 
 Agent 5 updated the paired CMS and Creator candidates at `7d97910c`. All 34 manifest entries verified. Controlled integration applied Consumer 0004/0007 and Admin 0005/0008 at `15eed68` after 32 local permission, locale and readback checks and both type checks. Distinct live publication and simultaneous-server-write checks remain open. [Verification](../../handover/agent-2/evidence/dec17-account-creator-cms.log)
 
+Agent 5 candidate 0009 brings current or unavailable states to the legacy Business Space Requirements card. Nine isolated component and Promotions regressions passed, including workspace switch, file picker cancellation, read failure and malformed data. Hosted generic submission still waits on confirmed feature-specific authority. [Delivery and commands](../../handover/agent-5/dec17/FEATURE-REQUIREMENTS.md)
+
 Integration order is the independent build repair, the reviewed financial fixture, the current Wallet activity contract, and the scoped QA and Admin deliveries as they arrive. Agent 2 owns shared files and migrations. No deployment approval was granted. [Current reservations](../../handover/agent-2/AGENT_HANDOVER.md)
 
 ## Coordination · 2026-12-14

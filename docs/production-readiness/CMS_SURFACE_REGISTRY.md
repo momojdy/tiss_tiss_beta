@@ -4,6 +4,8 @@ Agent 5’s December 17 four-pillar delta traces Wallet and Utility copy, staff 
 
 The current Wallet, Utility and Skin Archive presentation fields share one registry in Consumer and Tiss Admin. The app language selector keeps `zh-Hans`, and the CMS uses `zh-CN` with existing authored script-tagged copy as a compatibility fallback. Creator title drafts use their separate existing dictionary and current-version check. [Paired test results](../../handover/agent-2/evidence/dec17-account-creator-cms.log) · [Admin integration](https://github.com/momojdy/tiss-admin/commit/15eed68f56b7543d91084759034ccb45aa9e2348)
 
+Business Space Requirements uses the existing operational declaration and document boundary. Current read failures and scope changes hide mutation controls before the operator can act. The canonical registration documents and feature-specific requirements still have separate authority. [Contract evidence](../../handover/agent-5/dec17/FEATURE-REQUIREMENTS.md)
+
 ## Addendum 01
 
 | Surface | Authority | Access | Lifecycle |
