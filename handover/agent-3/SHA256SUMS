@@ -1,4 +1,4 @@
-f761e33979a9147fd4e53cf1ef447fcb6d611e004ffbd6ba76cbffb6ed611105  ./AGENT_HANDOVER.md
+fac09892c3bee96983c04d2bfd10bac7c59172c1f1cd7f3c6b14505962b50f08  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -24,11 +24,12 @@ ffcbfb002d4655c7121c72bc931ffd6e59379ac427e63b008c682f7b31821266  ./patches/0013
 c34a4618e3121fe456fd6a9e00dd8e2260ddafeb2f71e6e519642bf330a5913a  ./patches/0014-member-connections-accessibility.patch
 a47218895a8519666278f68aaf5587de8182cf699e1dbab12b1196699f6bb878  ./patches/0015-work-discussion-load-error-alert.patch
 efae37c5533fa0cac788b66b5a41ea817b37175df35ec828e93534fa9840099c  ./patches/0016-glowz-status-tab-selection.patch
-6ef372ceca3da75f8c692a14e121a53f931e56f3a84c8e262e73eeb0fba2baab  ./scripts/README.md
+f123d75b2798f3031afedd883aaee69bbbcf81f2e77a4805c0963c46b1536b90  ./patches/0017-habita-overlay-accessibility.patch
+f88934e641b978891f28dd89a0d75cca22b1b6c62014068b029fd08a1d180a9f  ./scripts/README.md
 78ce5654edf138c159a605ebda6fd53031ea120595762ca555e53bf31e3acd2e  ./scripts/admin-home-visual.cjs
 b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy-bindings.cjs
 90730f03b752ad21a6e81c13703be2b226eef713b70f72e54ac419cedfcaf30d  ./scripts/copy-coverage.cjs
-ed7db3f7fc64b27a5aee2b7b14a0e34bd31e5938ca09ecc69d808ebba7bc85f0  ./scripts/feature-visual.cjs
+22ecc7cf86cd714368a46f6e37fb177019f541f08f837340ac09d3de8d7532d6  ./scripts/feature-visual.cjs
 3eb2f39ca4bc1123c03bd42014d4151f3229fabd190ba6091c46822e27c7f071  ./scripts/fixture.cjs
 3dacd7608506dc3895543b75b4a057bb2e090965ce16101959fe9240da92d8c8  ./scripts/member-visual.cjs
 1a2452e1e2f75fea3db6a3bc0412203574f5d95fd9f6aa4f60e3076cb0acdacf  ./scripts/purchase-visual.cjs
@@ -137,7 +138,7 @@ eff8967e33e10f3828fface85e867f4022263b59dd21f055e8803189f821a2b5  ./verification
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-ht.log
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-zh-Hans.log
 0ad534d51788ba0a1a6c20f479e16e468abe3f2e4db8efef5e67ca2f6200cd90  ./verification/main-purchase-failures.log
-2db6cfbbd2fb4a572242e74278e75f2d2f9a9234107ded5e45480c5d2e173f39  ./verification/next-visual/README.md
+36bf3f617c7efc254af24e5eb5c26340ecda6c7cd4869fc9ee0a39c9bab859c9  ./verification/next-visual/README.md
 811e3116a8649c2a0c56ff047410ae12cf86a789eee7a21ea29733f9fe2f462d  ./verification/next-visual/after-analytics-en-light.log
 1bb7bd375678f5ac5b184a1b16e05437869fa99cd36c497c3e2d8a7a14a4b08a  ./verification/next-visual/after-analytics-es-dark.log
 1b3ebee8fe1f9f714eccbec4bbd7bc5412e6ebe385ba31b31920df47a8f8ac16  ./verification/next-visual/after-analytics-fr-dark.log
@@ -188,7 +189,15 @@ b8c405a5c8af7643c461603442e04dc4e81efd9981c6f2ee7cca4c13a235c40d  ./verification
 39e380992789080be4cf888400bb9b173237fcfcb71d35417c820bd3ee135d01  ./verification/next-visual/goodies-dock-light.png
 3b97ead564600ef4642a195ecd3f7d01e65f9fc95a540a3524ab789bf653f31a  ./verification/next-visual/goodies-light-baseline.json
 2342d4ad39c36680e88adc91f3d7c7e59f86aa23eae9471dcea70519fad5d9cb  ./verification/next-visual/goodies-reloaded-dark.png
+7d08a1afd4a3bc74acfe6b53d45093e21047d6d0512b79703d03a8b3eeb57953  ./verification/next-visual/habita-before.log
+a6123649a193ae450c4051d60a16fab7809310beccc3ee8132d948f053eccf7d  ./verification/next-visual/habita-en-light.log
+5c60b416967f2e9c8034ca43243a373e120568c781e17602bab6a4c97f5c2b3e  ./verification/next-visual/habita-es-dark.log
+e9a2cde045669963d210abf1b3516560aee6500c051a7bc172a8e641efe9520c  ./verification/next-visual/habita-fr-dark.log
+2e536583dc1c723cb4eb7fe428027eb1a7fa313a35385817ec94e5bb1b009f2e  ./verification/next-visual/habita-ht-light.log
 ff2d9e0c3ffdb2f12278c2c8561f2d791efda252d165d3b946841fdaaedec09d  ./verification/next-visual/habita-inquiries-before.png
+7b95da4b18ec122045c47dbba99c3a82e28ba52b7f60153b6457bcf07e85914e  ./verification/next-visual/habita-inquiries-fr-dark.png
+05c2536226c490c05faad79242dc743e326e2b8454c509181b8f3cbc792f684e  ./verification/next-visual/habita-regressions.log
+3a0b1a86ba3d0677830f7411b56b8563d939bdf0af15e1636f32354c435c8beb  ./verification/next-visual/habita-zh-Hans-dark.log
 b73efda16f93d623670a1f5a0c372c37ef22e4887ae77550981998ac2139bb94  ./verification/next-visual/locale-goodies-es.log
 37e3f60c92d2db54f7a8642562eef9b3e20ba9ce238c7435c359acc3e70d2870  ./verification/next-visual/locale-goodies-fr.log
 75f0edc27094f06b90173e87081264e55c936762bc1df0f7b81a81aa4dab60ed  ./verification/next-visual/locale-goodies-ht.log

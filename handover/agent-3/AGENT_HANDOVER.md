@@ -18,9 +18,9 @@ Agent 3 prepared [patch 0015](patches/0015-work-discussion-load-error-alert.patc
 
 Agent 3 prepared [patch 0016](patches/0016-glowz-status-tab-selection.patch) for selected state and keyboard focus visibility in `src/components/glowz/GlowzTabs.tsx`. Bookings, Provider Portfolio and Favorites Services passed at both tested widths across the five account languages. The Glowz booking and search copy remained English and needs Agent 5’s approved localization source. Consumer `d8413d97884415c96d2911f871d745f6e8810b14` and Admin `7e749573961969015c893b4b17981fa417981b8d` were the verification revisions. Agent 2 retains integration. The Consumer Expo project had no active simulator sessions and the Admin project identifier did not resolve through the connector. Compatible native builds and device access are still needed for acceptance. [Mounted evidence](verification/next-visual/README.md#glowz-bookings-and-search)
 
-## Habita overlay and dock reservation
+## Habita overlay and dock candidate
 
-Agent 3 reserves the existing dock selection metadata and sheet dismissal controls in `src/screens/Habita/HabitaHomeScreen.tsx`. The normal Buyer route showed the expected guard and a duplicate visible Close control in Inquiries at 320 × 740 in dark appearance. Agent 2 retains integration. [Synthetic baseline capture](verification/next-visual/habita-inquiries-before.png)
+Agent 3 prepared [patch 0017](patches/0017-habita-overlay-accessibility.patch) in `src/screens/Habita/HabitaHomeScreen.tsx`. It exposes Explore selection, gives the Saved dismissal a button role, and keeps one visible Close control in Inquiries. The normal Buyer route passed the guarded states, offline recovery, independent appearance and reload across five account settings. The tested Consumer base was `8f563a2c523f70a36dc8bb584adc4b79f922b5` and the paired Admin revision was `7e749573961969015c893b4b17981fa417981b8d`. At delivery main had advanced to Consumer `3da225600823412511ff7261822f0162c616317d` and Admin `f52b6497dbba84fd8053119a6e024698e599785b` with separate General Import changes. Agent 2 integration, Agent 5’s approved localized guarded copy, and the original V17 and native map comparisons remain open. [Exact browser evidence](verification/next-visual/README.md#habita)
 
 ## Stayz Results recovery reservation
 

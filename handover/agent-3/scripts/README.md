@@ -91,3 +91,13 @@ VISUAL_FEATURE=glowz GLOWZ_CASE=bookings VISUAL_MODE=dark VISUAL_LOCALE=fr EXPEC
 node_modules/.bin/tsc --noEmit
 node_modules/.bin/eslint src/components/glowz/GlowzTabs.tsx
 ```
+
+For the normal guarded Habita route, use patch 0017 and the applicable build repair. Omit `EXPECT_HABITA_OVERLAY` for the baseline. The mounted test covers the saved and unavailable sheets, simulated offline and online transitions, and independent feature appearance after reload.
+
+```sh
+VISUAL_FEATURE=habita VISUAL_MODE=dark VISUAL_LOCALE=fr EXPECT_HABITA_OVERLAY=1 \
+  node handover/agent-3/scripts/feature-visual.cjs WEB_EXPORT OUTPUT
+node --test tests/habita-homepage.test.cjs
+node_modules/.bin/tsc --noEmit
+node_modules/.bin/eslint src/screens/Habita/HabitaHomeScreen.tsx
+```

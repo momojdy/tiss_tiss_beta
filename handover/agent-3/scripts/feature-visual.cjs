@@ -43,6 +43,7 @@ async function expandCarousel(page, context) {
   const carousel = page.getByTestId('home-category-carousel');
   await carousel.waitFor();
   const box = await carousel.boundingBox();
+  if (!box) return;
   const input = await context.newCDPSession(page);
   const x = Math.round(box.x + box.width * .8);
   const y = Math.round(box.y + box.height * .5);
@@ -287,7 +288,7 @@ async function handle({ route, method, endpoint, url, respond }) {
           await page.reload();
           await home.or(button('Sign in')).first().waitFor();
           if (!(await home.isVisible())) await signIn();
-          if (!(await button(title).isVisible())) await expandCarousel(page, context);
+          if (await page.getByTestId('home-category-carousel').isVisible()) await expandCarousel(page, context);
           await button(title).tap();
           await state.getByText(unavailable, { exact:true }).waitFor();
           await page.waitForFunction(({ expectedSurface }) =>
