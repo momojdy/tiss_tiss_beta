@@ -69,7 +69,10 @@ const report={scope:'isolated original Home composition and actual Following / s
    // Exercise real responders in the existing cart, not a separate reorder screen.
    await page.getByRole('button',{name:'Preview cart',exact:true}).tap();
    await id('preview-cart-screen').waitFor();
-   await page.getByRole('button',{name:'Add sample items',exact:true}).tap();
+   await page.getByText('Your cart is empty',{exact:true}).waitFor();
+   const examples=page.getByRole('button',{name:'Add example items',exact:true});
+   await examples.tap();
+   await examples.waitFor({state:'detached'});
    await id('preview-cart-manage').tap();
    const merchants=page.locator('[data-testid^="preview-cart-merchant-"]');
    const keys=locator=>locator.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-testid')));

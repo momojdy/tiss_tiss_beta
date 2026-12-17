@@ -1,0 +1,123 @@
+{
+  "scope": "isolated original Home composition and actual Following / storefront components on Chromium; no native-device claim",
+  "status": "PASS",
+  "exercised": [
+    {
+      "width": 320,
+      "cycle": 1,
+      "originalImages": 48,
+      "followingImages": 5,
+      "restoredImages": 48,
+      "homeOffset": 350,
+      "followingHeight": 689
+    },
+    {
+      "width": 320,
+      "cycle": 2,
+      "originalImages": 48,
+      "followingImages": 5,
+      "restoredImages": 48,
+      "homeOffset": 350,
+      "followingHeight": 689
+    },
+    {
+      "width": 320,
+      "cycle": 3,
+      "originalImages": 48,
+      "followingImages": 5,
+      "restoredImages": 48,
+      "homeOffset": 350,
+      "followingHeight": 689
+    },
+    {
+      "width": 320,
+      "cartDrag": "PASS",
+      "beforeItems": [
+        "preview-cart-item-[\"preview-001\",[[\"choice\",\"Oat\"]]]",
+        "preview-cart-item-[\"preview-009\",[[\"choice\",\"Charcoal\"]]]"
+      ],
+      "afterItems": [
+        "preview-cart-item-[\"preview-009\",[[\"choice\",\"Charcoal\"]]]",
+        "preview-cart-item-[\"preview-001\",[[\"choice\",\"Oat\"]]]"
+      ]
+    },
+    {
+      "width": 390,
+      "cycle": 1,
+      "originalImages": 48,
+      "followingImages": 5,
+      "restoredImages": 48,
+      "homeOffset": 350,
+      "followingHeight": 689
+    },
+    {
+      "width": 390,
+      "cycle": 2,
+      "originalImages": 48,
+      "followingImages": 5,
+      "restoredImages": 48,
+      "homeOffset": 350,
+      "followingHeight": 689
+    },
+    {
+      "width": 390,
+      "cycle": 3,
+      "originalImages": 48,
+      "followingImages": 5,
+      "restoredImages": 48,
+      "homeOffset": 350,
+      "followingHeight": 689
+    },
+    {
+      "width": 390,
+      "cartDrag": "PASS",
+      "beforeItems": [
+        "preview-cart-item-[\"preview-001\",[[\"choice\",\"Oat\"]]]",
+        "preview-cart-item-[\"preview-009\",[[\"choice\",\"Charcoal\"]]]"
+      ],
+      "afterItems": [
+        "preview-cart-item-[\"preview-009\",[[\"choice\",\"Charcoal\"]]]",
+        "preview-cart-item-[\"preview-001\",[[\"choice\",\"Oat\"]]]"
+      ]
+    },
+    {
+      "width": 430,
+      "cycle": 1,
+      "originalImages": 48,
+      "followingImages": 5,
+      "restoredImages": 48,
+      "homeOffset": 350,
+      "followingHeight": 689
+    },
+    {
+      "width": 430,
+      "cycle": 2,
+      "originalImages": 48,
+      "followingImages": 5,
+      "restoredImages": 48,
+      "homeOffset": 350,
+      "followingHeight": 689
+    },
+    {
+      "width": 430,
+      "cycle": 3,
+      "originalImages": 48,
+      "followingImages": 5,
+      "restoredImages": 48,
+      "homeOffset": 350,
+      "followingHeight": 689
+    },
+    {
+      "width": 430,
+      "cartDrag": "PASS",
+      "beforeItems": [
+        "preview-cart-item-[\"preview-001\",[[\"choice\",\"Oat\"]]]",
+        "preview-cart-item-[\"preview-009\",[[\"choice\",\"Charcoal\"]]]"
+      ],
+      "afterItems": [
+        "preview-cart-item-[\"preview-009\",[[\"choice\",\"Charcoal\"]]]",
+        "preview-cart-item-[\"preview-001\",[[\"choice\",\"Oat\"]]]"
+      ]
+    }
+  ]
+}
