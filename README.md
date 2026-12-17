@@ -14,6 +14,8 @@ The December 17 census maps the refreshed Wallet, Utility, Social Profile and Cr
 
 Personal Information now keeps editing unavailable after a failed profile read, supports retry, and reports a partial account sync explicitly. All ten scenarios passed in the isolated Buyer and membership run. [Verification](docs/production-readiness/WP02_BUYER_PERSONAL_INFORMATION_VERIFICATION.json)
 
+Profile Privacy fits the shared header at narrow widths and browser Moments use a native web video element. The current mounted app passed two Privacy cases and three Moments cases, including restricted-viewer coverage. [Browser verification](handover/agent-2/evidence/dec17-privacy-moments-web.log)
+
 ## Saved delivery addresses
 
 Signed-in Main Cart, checkout, Buy Now and product delivery use the same address book as Me → Settings → Addresses. Rows show locality, street and unit, recipient and phone, followed by the default and applicable feature tags. The picker separates selection from editing, gives Manage and Add their own actions, and confirms the selected address. Main follows its light and dark palettes.

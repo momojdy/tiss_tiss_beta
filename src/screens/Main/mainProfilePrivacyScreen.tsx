@@ -228,7 +228,7 @@ export default function ProfilePrivacyScreen({ onBack, initialSection }: {
   return (
     <View style={styles.page} testID="account-privacy-screen">
       <StatusBar style={dark ? 'light' : 'dark'} />
-      <MainSettingsHeader title={t('Privacy & Permissions')} onBack={onBack} backLabel={t('Back')} />
+      <MainSettingsHeader title={t('Privacy & Permissions')} onBack={onBack} backLabel={t('Back')} titleLines={2} />
       <ScrollView ref={scroll} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 28 }]}>
         {loadFailed ? (
           <View>

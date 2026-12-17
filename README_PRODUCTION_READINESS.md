@@ -14,6 +14,8 @@ The December 17 census maps the refreshed Wallet, Utility, Social Profile and Cr
 
 Personal Information passed isolated authenticated read recovery, input validation, partial save and metadata retry, foreign-scope readback and keyboard return. Native verification remains open. [Verification](docs/production-readiness/WP02_BUYER_PERSONAL_INFORMATION_VERIFICATION.json)
 
+Profile Privacy and Moments have scoped Chromium verification. Native playback, remaining visual references and the full interaction census stay open. [Browser verification](handover/agent-2/evidence/dec17-privacy-moments-web.log)
+
 The production-readiness program covers the consumer app, Business Space, Tiss Admin, and their shared Supabase backend. Source, isolated evidence, and release authorization are tracked per work item.
 
 ## Integration checkpoint · 2026-12-14

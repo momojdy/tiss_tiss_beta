@@ -11,6 +11,8 @@ The audit pinned Consumer `d6c9e1434fcff447285f9693c93be84ce3db5d6a` and Admin `
 | 4 | `3b12c4a4` and `54d55c11`. QA scripts, CMS shutdown, lifecycle and browser fixtures. | Received and verified 51 files. Patches 0001–0003 and current harness adaptations are tested. Goodies 338/338, fixture API 38/38 with restore, signatures 5/5. Full current browser/API, release and installed acceptance remain open. |
 | 5 | `75d1bada`, `d2b04884` and `be250c3b`. Admin Home, Finance, business Promotions and current dependency/CMS delta. | Received and verified 24 files. Admin parity integrated at `554337b`, editor catalogues and Konsoliss at `acf946d`, Finance and Requests at `d33a2e1`. Local parity 199/199, operational guards 6/6 and hosted Admin validation at `acf946d` passed. Merchant and CMS authority gaps stay open. |
 
+Agent 3 candidates 0003 and 0004 passed independent native-web playback, restricted viewer, Privacy failure/retry and keyboard return checks in the mounted export. [Exact scope](../../handover/agent-2/evidence/dec17-privacy-moments-web.log)
+
 Integration order is the independent build repair, the reviewed financial fixture, the current Wallet activity contract, and the scoped QA and Admin deliveries as they arrive. Agent 2 owns shared files and migrations. No deployment approval was granted. [Current reservations](../../handover/agent-2/AGENT_HANDOVER.md)
 
 ## Coordination · 2026-12-14

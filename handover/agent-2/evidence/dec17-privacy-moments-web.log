@@ -1,0 +1,5 @@
+Application base be250c3b. Agent 3 source patches 0003 and 0004. Expo web export, Consumer TypeScript and configured lint passed.
+Chromium Privacy, French dark 320px: heading fit, dark surface, keyboard return to Settings and persisted French selection.
+Chromium Privacy, Simplified Chinese light 390px: profile read fails closed, retry restores owned settings, heading fits, keyboard return and the selected language persists.
+Chromium Moments, light and dark: synthetic video decoded and played, then closed to the Moments list. Restricted viewer exposed neither the playback control nor a video element.
+Fixtures intercept external traffic. Native playback and the complete WP-03 visual gates remain open.

@@ -3,11 +3,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useMainStyles } from '../../shared/appearance/mainStyles';
 
-export function MainSettingsHeader({ title, onBack, backLabel = 'Back', right }: {
+export function MainSettingsHeader({ title, onBack, backLabel = 'Back', right, titleLines = 1 }: {
   title: string;
   onBack: () => void;
   backLabel?: string;
   right?: ReactNode;
+  titleLines?: 1 | 2;
 }) {
   const styles = useMainStyles(lightStyles);
 
@@ -19,7 +20,7 @@ export function MainSettingsHeader({ title, onBack, backLabel = 'Back', right }:
           <Path d="m15 5-7 7 7 7" />
         </Svg>
       </Pressable>
-      <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>{title}</Text>
+      <Text accessibilityRole="header" numberOfLines={titleLines} style={styles.title}>{title}</Text>
       {right}
     </View>
   );

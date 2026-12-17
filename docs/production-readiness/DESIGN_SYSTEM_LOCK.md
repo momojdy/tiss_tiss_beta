@@ -1,5 +1,7 @@
 # Design system register
 
+The December 17 Profile Privacy header allows the title to wrap without changing the shared typography defaults. Mounted Chromium verified French dark at 320px and Simplified Chinese light. Moments uses the existing full-screen shell with an HTML video player on web. [Verified scope](../../handover/agent-2/evidence/dec17-privacy-moments-web.log)
+
 ## Addendum 01 · Feature identity
 
 Palette configuration is sparse and mode-specific. An empty document inherits the original implementation in each surface. The same feature may already use different tokens by surface. Stayz, for example, uses red unread dots inside Stayz and blue badges in the shared Quick Menu. The runtime retains those defaults and applies published overrides at the relevant surface.
