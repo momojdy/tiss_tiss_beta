@@ -592,6 +592,10 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'frenzies') return <FrenziesChallengeLayer showChallenge={showChallenge} onPress={() => setBuyerScreen('frenziesChallenges')} onDismiss={() => setShowChallenge(false)}><FrenziesHomeScreen onBack={() => { setBuyerScreen(frenziesReturn); setFrenziesReturn('home'); }} onPlayGame={(gameId) => { if (gameId === 'rps') setBuyerScreen('frenziesRpsLobby'); }} onOpenRankings={() => setBuyerScreen('frenziesRankings')} onOpenStreakShield={() => setBuyerScreen('frenziesStreakShield')} /></FrenziesChallengeLayer>;
       if (buyerScreen === 'vendorShop') return <VendorShopScreen shopName={publicShop.shopName} vendorId={publicShop.vendorId} onBack={() => setBuyerScreen('home')} />;
       if (buyerScreen === 'publicBuyerProfile') return <PublicBuyerProfileScreen profile={publicBuyerProfile ?? {}} onBack={() => setBuyerScreen(publicProfileReturn)} onPrivacyPress={() => { setPrivacyReturnScreen('publicBuyerProfile'); setBuyerScreen('profilePrivacy'); }} />;
+      const openWalletActivity = (from: 'wallet' | 'walletInsights' | 'walletRewards') => {
+        setWalletRecentReturn(from);
+        setBuyerScreen('walletRecentActivity');
+      };
       const openSettingsOrQrQuickMenu=(action:Exclude<QuickMenuAction,'dark'>,origin:'settings'|'qrIdentity'|'wallet')=>{
         if(origin==='qrIdentity'){
           setQrKind('buyer_identity');
@@ -602,7 +606,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         if(origin==='wallet'){
           if(action==='wallet')return;
           if(action==='notifications'){setBuyerScreen('walletNotifications');return;}
-          if(action==='activity'){setBuyerScreen('walletRecentActivity');return;}
+          if(action==='activity'){openWalletActivity('wallet');return;}
         }
         if(action==='home')setBuyerScreen('home');
         else if(action==='messages'||action==='notifications'){
@@ -660,10 +664,6 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
         setQrAutoScan(scan);
         setQrKind('wallet_receive');
         setBuyerScreen('qrIdentity');
-      };
-      const openWalletActivity = (from: 'wallet' | 'walletInsights' | 'walletRewards') => {
-        setWalletRecentReturn(from);
-        setBuyerScreen('walletRecentActivity');
       };
       if (buyerScreen === 'walletRewards' || buyerScreen === 'walletInvitations') return <WalletRewardsScreen invitations={buyerScreen === 'walletInvitations'} onBack={() => setBuyerScreen('wallet')} onPointsActivity={() => openWalletActivity('walletRewards')} />;
       if (buyerScreen === 'walletFunding') return <WalletFundingScreen key={walletFunding} kind={walletFunding} onBack={() => setBuyerScreen('wallet')} />;

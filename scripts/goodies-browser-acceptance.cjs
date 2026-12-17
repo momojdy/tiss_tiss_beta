@@ -880,6 +880,22 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
     await wait(async()=>(await text()).includes('Wallet')&&(await text()).includes('Settings'),'Wallet Home did not return to Me after retry');
     evidence.screens.push({name:'Buyer Wallet activity retry',classification:'PASS',verified:['local ledger permission failure','distinct error state','successful retry after permission restored','return to Me']});
    });
+   await scenario('Wallet quick-menu activity returns to Wallet after a Points visit',async()=>{
+    await press('Wallet');
+    await press('Use points');
+    await press('View points activity');
+    await wait(async()=>(await text()).includes('No recent activity'),'Points visit did not select the empty Points filter');
+    await press('Back');
+    await wait(async()=>(await text()).includes('View points activity'),'Points activity did not return to Rewards');
+    await press('Back');
+    await press('wallet-quick-menu');
+    await press('preview-chat-quick-activity',selector('wallet-quick-menu-sheet'));
+    await wait(async()=>(await text()).includes('Wallet census newer transfer'),'Wallet quick menu reused the Points visit instead of opening all activity');
+    await press('Back');
+    await wait(async()=>(await text()).includes('Recent Activity')&&!(await text()).includes('View points activity'),'Wallet quick-menu activity did not return to Wallet Home');
+    await press('Back');
+    evidence.screens.push({name:'Wallet activity origins',classification:'PASS',verified:['Rewards starts on Points','Points activity returns to Rewards','Wallet quick menu starts on All','Wallet quick menu returns to Wallet Home']});
+   });
   }
   async function verifyBuyerQr() {
    await scenario('Buyer Wantiss ID issues a QR and returns to Me',async()=>{

@@ -44,6 +44,7 @@ function restoreRecentAccountAndWishlist(file,source){
  return reverseEdits(file,source,reviewedDecember17.wishlist[file],'Reviewed Wishlist and Wanted presentation');
 }
 function restoreConsumerCopy(file,source){
+ source=reverseEdits(file,source,reviewedDecember17.walletActivityOrigin[file],'Checked Wallet activity returns');
  if(file==='src/screens/Main/home/discovery/PreviewWalletGroupBuy.tsx'){
   // Compare the original protected UI outside the four approved FX references.
   assert.doesNotMatch(source,/\bmarket_rate\b/);

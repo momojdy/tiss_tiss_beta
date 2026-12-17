@@ -1412,5 +1412,29 @@
         ]
       ]
     }
+  },
+  "walletActivityOrigin": {
+    "App.tsx": {
+      "before": "0f14ce81903ced84bd4dc59b227669138c3c0a17",
+      "after": "12108e0acb2118b4e4acdc96ba7257ceab9801ba",
+      "sourceBase": "088452208a07454dc3943fd578c038c725527ae8",
+      "reverseEdits": [
+        [
+          57166,
+          186,
+          ""
+        ],
+        [
+          57821,
+          72,
+          "          if(action==='activity'){setBuyerScreen('walletRecentActivity');return;}\n"
+        ],
+        [
+          64481,
+          0,
+          "      };\n      const openWalletActivity = (from: 'wallet' | 'walletInsights' | 'walletRewards') => {\n        setWalletRecentReturn(from);\n        setBuyerScreen('walletRecentActivity');\n"
+        ]
+      ]
+    }
   }
 }

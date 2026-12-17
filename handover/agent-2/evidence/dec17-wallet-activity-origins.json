@@ -1,0 +1,28 @@
+{
+  "classification": "PASS",
+  "scope": "Actual local Auth/PostgREST/SQL with synthetic users and balances. Not hosted or physical-device acceptance.",
+  "observedAt": "2026-12-17T08:16:59.925Z",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "scenarioCount": 36,
+  "before": {
+    "result": "FAIL",
+    "detail": "Wallet quick-menu retained Points and displayed an empty ledger after leaving Rewards."
+  },
+  "after": {
+    "name": "Wallet activity origins",
+    "classification": "PASS",
+    "verified": [
+      "Rewards starts on Points",
+      "Points activity returns to Rewards",
+      "Wallet quick menu starts on All",
+      "Wallet quick menu returns to Wallet Home"
+    ]
+  },
+  "localRecovery": {
+    "classification": "PASS",
+    "restoredTableCount": 92,
+    "productionBackupCreated": false
+  },
+  "browserErrors": []
+}
