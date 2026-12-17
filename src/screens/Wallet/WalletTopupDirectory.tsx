@@ -70,7 +70,7 @@ export function WalletTopupDirectory({methods,filters,query,onQuery,onCategory,o
  const localBack=()=>{if(guideOpen){onGuideClose();return true}if(child){setChild(null);setExpanded(null);restored.current=null;scroll.current?.scrollTo({y:0,animated:false});return true}if(category!=='all'){goCategory('all');return true}return false};
  useEffect(()=>{if(!registerBack)return;return registerBack(localBack)},[registerBack,category,child,guideOpen,onGuideClose]);
  useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',localBack);return()=>sub.remove()},[category,child,guideOpen,onGuideClose]);
- useEffect(()=>{setChild(null);setExpanded(null);setCollapsed([]);restored.current=null;setAnchors({});scroll.current?.scrollTo({y:0,animated:false})},[category]);
+ useEffect(()=>{setChild(null);setExpanded(null);setCollapsed([]);restored.current=null;scroll.current?.scrollTo({y:0,animated:false})},[category]);
  const remember=(y:number)=>{offsetRef.current=y;if(!child&&!guideOpen)scrollMemory.current[category]=y;setOffset(y)};
  const restore=()=>{const key=category+':'+(child??'');if(restored.current===key||!contentHeight.current||!viewport.height)return;restored.current=key;const y=child?0:Math.max(0,Math.min(scrollMemory.current[category]??0,contentHeight.current-viewport.height));scroll.current?.scrollTo({y,animated:false});offsetRef.current=y;setOffset(y)};
  useEffect(()=>{restore()},[category,child,viewport.height]);
@@ -105,14 +105,14 @@ export function WalletTopupDirectory({methods,filters,query,onQuery,onCategory,o
    <Text style={[styles.rowText,styles.grow]}>{name}</Text>{!action&&expanded===key?arrow(true):null}
   </Pressable>{expanded===key&&!action?<View style={styles.inlineDetail}><Text style={styles.muted}>{body??'Example provider from the reference recording. Not connected to Wantiss for cash in.'}</Text></View>:null}
  </View>;
- const methodRow=(id:MethodId,key=id)=>{const m=currentMethod(id);return m&&matches(m.title)?row(m.title,key,m.onPress,undefined,m.icon):null};
+ const methodRow=(id:MethodId,key:string=id)=>{const m=currentMethod(id);return m&&matches(m.title)?row(m.title,key,m.onPress,undefined,m.icon):null};
  const section=(key:string,title:string,description:string,children:React.ReactNode)=><View key={key} onLayout={e=>track(key,e.nativeEvent.layout)} style={styles.section}>
   <Pressable accessibilityRole="button" accessibilityState={{expanded:!collapsed.includes(key)}} onPress={()=>toggle(key)} style={styles.sectionHeader}><View style={styles.grow}><Text style={styles.sectionTitle}>{title}</Text><Text style={styles.muted}>{description}</Text></View>{arrow(!collapsed.includes(key))}</Pressable>
   {(!collapsed.includes(key)||guideOpen)&&children}
  </View>;
  const overviewRow=(key:Exclude<Category,'all'>,name:string,art:string)=><Pressable key={key} onLayout={e=>track(key,e.nativeEvent.layout)} accessibilityRole="button" onPress={()=>goCategory(key)} style={({pressed})=>[styles.overviewRow,pressed&&styles.pressed]}><Art name={art} size={48} color={iconColor} tint={tint}/><Text style={[styles.rowText,styles.grow]}>{name}</Text></Pressable>;
  const recent=['TapTapSend','Western Union','MoneyGram'];
- const partnerAction=(name:string)=>{if(name==='MoneyGram')currentMethod('moneygram')?.onPress();else if(name==='Western Union')currentMethod('western_union')?.onPress();else {goCategory('global');setExpanded('remit-'+name)}};
+ const partnerAction=(name:string)=>{if(name==='MoneyGram')currentMethod('moneygram')?.onPress();else if(name==='Western Union')currentMethod('western_union')?.onPress();else {goCategory('global')}};
  const previewNotice=note('Design preview · example partners are not connected to Wantiss.');
  const cTitle=OTC.find(o=>o[0]===child)?.[1]??'Cash in partners';
  return <View style={styles.page} onLayout={e=>{const {width,height}=e.nativeEvent.layout;setViewport(v=>v.width===width&&v.height===height?v:{width,height})}}>
@@ -148,7 +148,7 @@ export function WalletTopupDirectory({methods,filters,query,onQuery,onCategory,o
 }
 export function WalletTopupFilterScreen({filters,onBack,onApply}:{methods:TopupMethod[];filters:TopupFilters;onBack:()=>void;onApply:(f:TopupFilters)=>void}){
  const {styles}=useWalletTheme(light),{bottom}=useSafeAreaInsets();
- const [category,setCategory]=useState<Exclude<Category,'all'>>('counter'),[open,setOpen]=useState(false),[draft,setDraft]=useState<string[]>([]),[changed,setChanged]=useState(false);
+ const [category,setCategory]=useState<Exclude<Category,'all'>>(filters.category==='all'?'counter':filters.category),[open,setOpen]=useState(false),[draft,setDraft]=useState<string[]>(filters.methods),[changed,setChanged]=useState(false);
  const options=FILTERS[category];
  const check=(label:string,id:string,checked:boolean)=><Pressable key={id} accessibilityRole="checkbox" accessibilityState={{checked}} onPress={()=>{setChanged(true);setDraft(prev=>id==='all'?[]:prev.includes(id)?prev.filter(x=>x!==id):[...prev,id])}} style={styles.filterOption}><WalletNavIcon name={checked?'check-square':'square'} size={19} color={checked?styles.accent.color:styles.muted.color}/><Text style={styles.rowText}>{label}</Text></Pressable>;
  return <View style={styles.page}><WalletPageHeader title="Top up" onBack={onBack}/><ScrollView style={styles.grow} contentContainerStyle={{paddingBottom:16}}><Pressable onPress={()=>setOpen(v=>!v)} accessibilityRole="button" accessibilityState={{expanded:open}} style={styles.filterCategory}><Text style={[styles.rowText,styles.grow]}>{categoryTitle(category)}</Text><View style={{transform:[{rotate:open?'-90deg':'90deg'}]}}><WalletNavIcon name="chevron-right" size={19} color={styles.accent.color}/></View></Pressable>{open?tabs.map(t=><Pressable key={t} onPress={()=>{setCategory(t);setDraft([]);setChanged(true);setOpen(false)}} accessibilityRole="radio" accessibilityState={{checked:category===t}} style={styles.filterDropdown}><Text style={category===t?styles.accent:styles.rowText}>{categoryTitle(t)}</Text></Pressable>):null}<View style={styles.filterOptions}><Text style={[styles.sectionTitle,{marginBottom:12}]}>{category==='counter'?'Cash In Partner Categories':'Cash In Method'}</Text>{check('All','all',!draft.length)}{options.map(([id,label])=>check(label,id,draft.includes(id)))}</View></ScrollView><View style={[styles.footer,{paddingBottom:Math.max(bottom,12)}]}><Pressable accessibilityRole="button" onPress={()=>changed?onApply({...filters,category,methods:draft,availability:'all'}):onBack()} style={styles.closeButton}><Text style={styles.closeText}>Close</Text></Pressable></View></View>
