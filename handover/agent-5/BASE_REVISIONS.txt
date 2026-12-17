@@ -85,3 +85,7 @@ Tiss Admin 11899397750c6f3fa5348b8569856d30b2c0edaa
 Admin Wallet restriction receipt candidate
 Consumer 6aeb11a5774bd516b15d60fb2e5249f6d68988a7
 Tiss Admin 93f8637626b3cd282d39cb61b2e5719ad1f10db6
+
+Main Home artwork confirmation candidate
+Consumer f1ae1bdf02d5cc17ab3dfbdc3fdff74d8e113a26
+Tiss Admin 93f8637626b3cd282d39cb61b2e5719ad1f10db6

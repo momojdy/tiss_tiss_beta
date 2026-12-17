@@ -108,3 +108,7 @@ Consumer `3790ce9` and Admin `f52b649` add the dedicated General feature and imp
 ## Wallet restriction receipts
 
 [Patch 0026](patches/0026-admin-wallet-restriction-receipt.patch) binds Wallet hold, block, edit and release to the current staff grant and target. It confirms the exact persisted restriction before reporting success. Eight scoped client and authority checks, 38 Admin regressions, the existing native concurrency case, 27 paired checks and 199 Home parity checks passed. Agent 2 owns application integration. [Scope and instructions](dec17/WALLET-RESTRICTION-RECEIPT.md) · [Sanitized results](evidence/wallet-restriction-receipt.log)
+
+## Main Home artwork confirmation
+
+[Patch 0027](patches/0027-admin-home-artwork-confirmation.patch) protects the independent light and dark artwork slots, confirms the exact published asset, and keeps existing preview and fallback rendering. Four editor checks, ten Consumer regressions, all 199 Home parity checks and Admin TypeScript passed. Agent 2 owns source integration. Agent 3's mounted editor signoff, authored artwork and hosted publication remain open. [Scope and replay](dec17/HOME-ARTWORK-CONFIRMATION.md) · [Sanitized results](evidence/home-artwork-confirmation.log)

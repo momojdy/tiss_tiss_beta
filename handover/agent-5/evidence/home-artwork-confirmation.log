@@ -1,0 +1,35 @@
+Consumer f1ae1bdf02d5cc17ab3dfbdc3fdff74d8e113a26
+Admin 93f8637626b3cd282d39cb61b2e5719ad1f10db6
+Node v24.22.3
+Reproduction: ../dec17/HOME-ARTWORK-CONFIRMATION.md
+Synthetic CMS rows and image references. No hosted image uploads or publication.
+
+Unpatched Admin
+not ok 1 - opening one Home artwork picker blocks a second picker or concurrent fallback and commits just its field
+not ok 2 - a picker result from a switched account, revoked edit state or unmounted editor does not upload
+not ok 3 - uncertain dark artwork publication can be checked without a second write or changing the light slot
+not ok 4 - a draft referencing missing artwork cannot publish and removing dark artwork restores its fallback only
+# tests 4
+# pass 0
+# fail 4
+exit 1 (expected)
+
+Admin patch 0027
+ok 1 - opening one Home artwork picker blocks a second picker or concurrent fallback and commits just its field
+ok 2 - a picker result from a switched account, revoked edit state or unmounted editor does not upload
+ok 3 - uncertain dark artwork publication can be checked without a second write or changing the light slot
+ok 4 - a draft referencing missing artwork cannot publish and removing dark artwork restores its fallback only
+Combined with ten Consumer category artwork and appearance checks
+# tests 14
+# pass 14
+# fail 0
+exit 0
+
+Paired Admin Home parity, including country-entry preview
+# tests 199
+# pass 199
+# fail 0
+exit 0
+
+Admin npm run typecheck: exit 0
+Patch clean applicability and reverse check against exact Admin base: exit 0

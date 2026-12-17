@@ -26,3 +26,5 @@ The Feature Color Palette continues to supply centrally managed presentation for
 Business Space Security and Privacy uses `dictionary.account.vendor.businessspaceaccountscreens` for four new export intake states in [paired patches 0023 and 0024](BUSINESS-EXPORT-INTAKE.md). The request UUID, workspace reference and Support review state come from their operational records.
 
 [Sticker Studio patch 0025](STICKER-STUDIO-RECOVERY.md) confirms draft and publication readback for the existing `wantiss.stickers` key. Platform pack labels, arrangement and visible artwork are centrally authored. Standard keyboard emoji, personal favorites and recents remain tied to the app and account. The staged authority replay used synthetic assets.
+
+[Main Home artwork patch 0027](HOME-ARTWORK-CONFIRMATION.md) verifies separate light and dark slots within the existing Home editor. An uncertain image publication can be read back without a repeat write. The existing category renderer uses the audited dark fallback until a usable authored asset is published.
