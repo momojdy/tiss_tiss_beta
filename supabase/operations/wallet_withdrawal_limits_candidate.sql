@@ -48,17 +48,25 @@ using(bucket_id<>'wallet-source-of-funds') with check(bucket_id<>'wallet-source-
 create policy wallet_source_of_funds_immutable_delete on storage.objects as restrictive for delete to anon,authenticated
 using(bucket_id<>'wallet-source-of-funds');
 
+create function private.wallet_has_enhanced_withdrawal(p_user uuid)
+returns boolean language sql stable security definer set search_path='' as $$
+  select private.wallet_identity_is_approved(p_user) and exists (
+    select 1 from private.wallet_withdrawal_reviews where user_id=p_user and status='approved'
+  );
+$$;
+
 create function private.wallet_withdrawal_limit_htg(p_user uuid)
 returns integer language sql stable security definer set search_path='' as $$
-  select case when private.wallet_identity_is_approved(p_user) and exists (
-    select 1 from private.wallet_withdrawal_reviews where user_id=p_user and status='approved'
-  ) then 500000 else 50000 end;
+  select case when private.wallet_has_enhanced_withdrawal(p_user)
+    then p.enhanced_withdrawal_htg else p.standard_withdrawal_htg end
+  from private.wallet_pricing_policy p where p.singleton;
 $$;
 
 create function public.get_my_wallet_withdrawal_review()
 returns jsonb language sql stable security definer set search_path='' as $$
   select jsonb_build_object('id',r.id,'status',coalesce(r.status,'none'),
     'limit_htg',private.wallet_withdrawal_limit_htg(auth.uid()),
+    'enhanced_approved',private.wallet_has_enhanced_withdrawal(auth.uid()),
     'identity_approved',private.wallet_identity_is_approved(auth.uid()),
     'has_document',exists(select 1 from storage.objects o where o.bucket_id='wallet-source-of-funds'
       and o.name=r.user_id::text||'/'||r.id::text||'/source-of-funds'))
@@ -77,7 +85,7 @@ begin
     raise exception 'wallet_identity_verification_required' using errcode='42501';
   end if;
   perform 1 from public.profiles where id=uid for update;
-  if private.wallet_withdrawal_limit_htg(uid)=50000 then
+  if not private.wallet_has_enhanced_withdrawal(uid) then
     insert into private.wallet_withdrawal_reviews(user_id) values(uid)
     on conflict(user_id) where status in ('draft','submitted') do nothing;
   end if;
@@ -144,7 +152,9 @@ create table private.wallet_withdrawal_reservations (
   wallet_id uuid not null,
   rail text not null check (rail in ('moncash','natcash','bank')),
   principal_htg numeric(12,2) not null check (principal_htg > 0),
-  fee_htg numeric(12,2) generated always as (round(principal_htg*0.02,2)) stored,
+  fee_bps integer not null check (fee_bps between 0 and 10000),
+  policy_version integer not null,
+  fee_htg numeric(12,2) generated always as (round(principal_htg*fee_bps/10000,2)) stored,
   status text not null default 'reserved' check (status in ('reserved','dispatched','paid','failed','reversed')),
   reserved_at timestamptz not null default clock_timestamp()
 );
@@ -164,14 +174,15 @@ $$;
 
 -- Reserves limit capacity only. Provider settlement must separately reserve
 -- available Wallet funds and securely verify the destination before dispatch.
-create function public.reserve_wallet_withdrawal_limit(p_member uuid,p_id uuid,p_rail text,p_amount numeric)
+create function public.reserve_wallet_withdrawal_limit(p_member uuid,p_id uuid,p_rail text,p_amount numeric,p_policy_version integer)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
   wallet_id uuid;
   item private.wallet_withdrawal_reservations%rowtype;
+  pricing private.wallet_pricing_policy%rowtype;
 begin
   if p_id is null or p_rail is null or p_rail not in ('moncash','natcash','bank') or p_amount is null
-    or p_amount<=0 or p_amount>500000 or p_amount<>round(p_amount,2) then
+    or p_amount<=0 or p_amount>'2147483647'::numeric or p_amount<>round(p_amount,2) then
     raise exception 'Invalid withdrawal' using errcode='22023';
   end if;
   select w.id into wallet_id from public.wallets w where w.user_id=p_member and w.closed_at is null for update;
@@ -184,20 +195,24 @@ begin
       raise exception 'Withdrawal request has changed' using errcode='22023';
     end if;
   else
+    select * into strict pricing from private.wallet_pricing_policy where singleton for share;
+    if pricing.version is distinct from p_policy_version then
+      raise exception 'wallet_policy_changed' using errcode='40001';
+    end if;
     if p_amount>private.wallet_available_withdrawal_htg(p_member) then
       raise exception 'Withdrawal exceeds the remaining 24-hour limit' using errcode='22023';
     end if;
-    insert into private.wallet_withdrawal_reservations(id,member_id,wallet_id,rail,principal_htg)
-    values(p_id,p_member,wallet_id,p_rail,p_amount) returning * into item;
+    insert into private.wallet_withdrawal_reservations(id,member_id,wallet_id,rail,principal_htg,fee_bps,policy_version)
+    values(p_id,p_member,wallet_id,p_rail,p_amount,pricing.withdrawal_fee_bps,pricing.version) returning * into item;
   end if;
   return jsonb_build_object('reservation_id',item.id,'status',item.status,'payout_htg',item.principal_htg,
-    'fee_htg',item.fee_htg,'total_debit_htg',item.principal_htg+item.fee_htg);
+    'policy_version',item.policy_version,'fee_htg',item.fee_htg,'total_debit_htg',item.principal_htg+item.fee_htg);
 end;
 $$;
 
 revoke all on function private.wallet_available_withdrawal_htg(uuid),
-  public.reserve_wallet_withdrawal_limit(uuid,uuid,text,numeric) from public,anon,authenticated;
-grant execute on function public.reserve_wallet_withdrawal_limit(uuid,uuid,text,numeric) to service_role;
+  public.reserve_wallet_withdrawal_limit(uuid,uuid,text,numeric,integer) from public,anon,authenticated;
+grant execute on function public.reserve_wallet_withdrawal_limit(uuid,uuid,text,numeric,integer) to service_role;
 
 -- This quote does not promise a payout. The provider reservation has to recheck
 -- the current limit, FX, rolling reservations and balance under a Wallet lock.
@@ -207,18 +222,20 @@ declare
   uid uuid:=auth.uid();
   fee numeric;
   cap integer;
+  pricing private.wallet_pricing_policy%rowtype;
 begin
   if uid is null then raise exception 'Authentication required' using errcode='42501'; end if;
   cap:=private.wallet_withdrawal_limit_htg(uid);
   if p_amount is null or p_amount<=0 or p_amount>private.wallet_available_withdrawal_htg(uid) or p_amount<>round(p_amount,2) then
     raise exception 'Amount exceeds the withdrawal limit or is invalid' using errcode='22023';
   end if;
-  fee:=round(p_amount*0.02,2);
-  return jsonb_build_object('payout_htg',p_amount,'fee_htg',fee,'total_debit_htg',p_amount+fee,'limit_htg',cap,'remaining_htg',private.wallet_available_withdrawal_htg(uid));
+  select * into strict pricing from private.wallet_pricing_policy where singleton;
+  fee:=round(p_amount*pricing.withdrawal_fee_bps/10000,2);
+  return jsonb_build_object('payout_htg',p_amount,'fee_htg',fee,'total_debit_htg',p_amount+fee,'limit_htg',cap,'policy_version',pricing.version,'remaining_htg',private.wallet_available_withdrawal_htg(uid));
 end;
 $$;
 
-revoke all on function private.wallet_withdrawal_limit_htg(uuid) from public,anon,authenticated;
+revoke all on function private.wallet_has_enhanced_withdrawal(uuid),private.wallet_withdrawal_limit_htg(uuid) from public,anon,authenticated;
 revoke all on function public.get_my_wallet_withdrawal_review(),public.start_wallet_withdrawal_review(),
   public.submit_wallet_withdrawal_review(uuid),public.list_wallet_withdrawal_reviews(),
   public.decide_wallet_withdrawal_review(uuid,text,text),public.quote_wallet_withdrawal_htg(numeric) from public,anon,authenticated;

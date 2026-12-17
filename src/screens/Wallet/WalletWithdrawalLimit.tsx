@@ -1,3 +1,4 @@
+import type { WalletPricing } from '../../lib/walletPricingPolicy';
 import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -9,14 +10,15 @@ import { useWalletTheme } from '../../shared/appearance/walletStyles';
 type Review = {
   id: string | null;
   status: 'none' | 'draft' | 'submitted' | 'approved' | 'rejected';
-  limit_htg: 50000 | 500000;
+  limit_htg: number;
+  enhanced_approved: boolean;
   identity_approved: boolean;
   has_document: boolean;
 };
 const mimeTypes = ['application/pdf', 'image/jpeg', 'image/png'];
 const maximumSize = 8 * 1024 * 1024;
 
-export default function WalletWithdrawalLimit() {
+export default function WalletWithdrawalLimit({ pricing }: { pricing: WalletPricing | null }) {
   const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletwithdrawallimit");
 
   const { styles } = useWalletTheme(lightStyles);
@@ -31,7 +33,7 @@ export default function WalletWithdrawalLimit() {
     setLoading(true);
     try {
       const { data, error } = await supabase.rpc('get_my_wallet_withdrawal_review');
-      if (error || !data || ![50000, 500000].includes(data.limit_htg)) throw error;
+      if (error || !data || !Number.isSafeInteger(data.limit_htg)) throw error;
       if (mounted.current) { setReview(data); setMessage(''); }
     } catch {
       if (mounted.current) setMessage('Higher-limit reviews are currently unavailable.');
@@ -100,12 +102,13 @@ export default function WalletWithdrawalLimit() {
     return data;
   }
 
+  const limit = review?.limit_htg ?? pricing?.standard_withdrawal_htg;
   return <View style={styles.section}>
     <Text accessibilityRole="header" style={styles.title}>{accountCopy("copy_15247bed1d02", "Withdrawal limit")}</Text>
-    <Text style={styles.copy}>{(review?.limit_htg ?? 50000).toLocaleString()} HTG per rolling 24 hours</Text>
-    <Text style={styles.copy}>Wantiss can raise your limit to 500,000 HTG after identity verification and a review of your proof of source of funds.</Text>
+    <Text style={styles.copy}>{limit ? limit.toLocaleString() + ' HTG per rolling 24 hours' : 'Current withdrawal limit is unavailable.'}</Text>
+    {pricing ? <Text style={styles.copy}>Wantiss can raise your limit to {pricing.enhanced_withdrawal_htg.toLocaleString()} HTG after identity verification and a review of your proof of source of funds.</Text> : null}
     {loading ? <ActivityIndicator /> : review?.status === 'submitted' ? <Text style={styles.copy}>{accountCopy("copy_432a3e553635", "Your document is under review.")}</Text>
-      : review?.limit_htg === 500000 ? <Text style={styles.copy}>{accountCopy("copy_6c2c407635a7", "Higher limit approved.")}</Text>
+      : review?.enhanced_approved ? <Text style={styles.copy}>{accountCopy("copy_6c2c407635a7", "Higher limit approved.")}</Text>
         : review && !review.identity_approved ? <Text style={styles.copy}>{accountCopy("copy_d2d9c88ac247", "Complete Identity verification in Wallet Account to request a higher limit.")}</Text>
           : review ? <Pressable accessibilityRole="button" disabled={busy}
             onPress={() => void action(review.status === 'draft' ? uploadOrSubmit : start)} style={styles.button}>

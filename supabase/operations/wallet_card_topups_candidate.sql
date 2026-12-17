@@ -13,6 +13,8 @@ create table private.wallet_card_topups (
   user_id uuid not null references public.profiles(id),
   wallet_id uuid not null,
   amount_cents integer not null check (amount_cents > 0),
+  fee_cents integer not null check (fee_cents >= 0),
+  policy_version integer not null,
   hold_seconds integer not null,
   provider_session text unique,
   provider_payment text unique,
@@ -27,7 +29,7 @@ revoke all on private.wallet_card_topups, private.wallet_card_funding_policy fro
 
 -- The caller is the authenticated Edge Function. Stripe never receives an
 -- amount until this reserve function confirms eligibility and records it.
-create function public.wallet_card_topup_reserve(p_user uuid,p_id uuid,p_cents integer)
+create function public.wallet_card_topup_reserve(p_user uuid,p_id uuid,p_cents integer,p_policy_version integer)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   policy private.wallet_card_funding_policy%rowtype;
@@ -36,15 +38,11 @@ declare
   value_htg numeric;
   exposure numeric;
   missing_value boolean;
+  pricing private.wallet_pricing_policy%rowtype;
+  fee numeric;
 begin
   select * into policy from private.wallet_card_funding_policy where singleton and enabled;
   if not found then return jsonb_build_object('status','not_available'); end if;
-  if p_cents is null or p_cents < 1000 then return jsonb_build_object('status','amount_out_of_range'); end if;
-  value_htg := private.wallet_value_in_htg(p_cents::numeric/100,'USD',now(),true);
-  if value_htg is null then return jsonb_build_object('status','rate_unavailable'); end if;
-  if round(value_htg,2) > policy.max_htg then
-    return jsonb_build_object('status','amount_out_of_range');
-  end if;
   select * into wallet from public.wallets where user_id=p_user and closed_at is null for update;
   if not found or private.wallet_account_access(p_user) <> 'active' then
     return jsonb_build_object('status','wallet_unavailable');
@@ -54,7 +52,17 @@ begin
     if topup.user_id<>p_user or topup.wallet_id<>wallet.id or topup.amount_cents<>p_cents then
       return jsonb_build_object('status','request_changed');
     end if;
-    return jsonb_build_object('status',topup.state,'session_id',topup.provider_session);
+    return jsonb_build_object('status',topup.state,'session_id',topup.provider_session,'total_cents',topup.amount_cents+topup.fee_cents);
+  end if;
+  select * into strict pricing from private.wallet_pricing_policy where singleton for share;
+  if pricing.version is distinct from p_policy_version then return jsonb_build_object('status','policy_changed'); end if;
+  if p_cents is null or p_cents < pricing.card_min_cents then return jsonb_build_object('status','amount_out_of_range'); end if;
+  fee := round(p_cents::numeric * pricing.card_fee_bps / 10000);
+  if p_cents+fee>2147483647 then return jsonb_build_object('status','amount_out_of_range'); end if;
+  value_htg := private.wallet_value_in_htg(p_cents::numeric/100,'USD',now(),true);
+  if value_htg is null then return jsonb_build_object('status','rate_unavailable'); end if;
+  if round(value_htg,2) > policy.max_htg then
+    return jsonb_build_object('status','amount_out_of_range');
   end if;
   if exists (select 1 from private.wallet_card_topups where wallet_id=wallet.id and state='awaiting_payment') then
     return jsonb_build_object('status','pending_topup');
@@ -67,9 +75,9 @@ begin
       from private.wallet_card_topups t where t.user_id=p_user and t.state in ('held','review')
     ),0)>1000 then return jsonb_build_object('status','identity_required'); end if;
   end if;
-  insert into private.wallet_card_topups(id,user_id,wallet_id,amount_cents,hold_seconds)
-  values(p_id,p_user,wallet.id,p_cents,policy.hold_seconds);
-  return jsonb_build_object('status','awaiting_payment');
+  insert into private.wallet_card_topups(id,user_id,wallet_id,amount_cents,fee_cents,policy_version,hold_seconds)
+  values(p_id,p_user,wallet.id,p_cents,fee::integer,pricing.version,policy.hold_seconds);
+  return jsonb_build_object('status','awaiting_payment','total_cents',p_cents+fee);
 end;
 $$;
 
@@ -97,7 +105,7 @@ declare topup private.wallet_card_topups%rowtype;
 begin
   if p_currency is distinct from 'usd' or p_session is null or p_status is null or p_status not in ('paid','failed','expired') then return false; end if;
   select * into topup from private.wallet_card_topups where id=p_id for update;
-  if not found or topup.amount_cents is distinct from p_cents
+  if not found or (topup.amount_cents+topup.fee_cents) is distinct from p_cents
     or (topup.provider_session is not null and topup.provider_session<>p_session)
     or (topup.provider_payment is not null and topup.provider_payment is distinct from p_payment) then
     return false;
@@ -126,10 +134,10 @@ returns boolean language sql security definer set search_path='' as $$
   ) select exists(select 1 from flagged);
 $$;
 
-revoke all on function public.wallet_card_topup_reserve(uuid,uuid,integer),public.wallet_card_topup_attach(uuid,uuid,text),
+revoke all on function public.wallet_card_topup_reserve(uuid,uuid,integer,integer),public.wallet_card_topup_attach(uuid,uuid,text),
   public.wallet_card_topup_status(uuid,uuid),public.wallet_card_topup_record_provider_event(uuid,text,text,integer,text,text),
   public.wallet_card_topup_flag_review(text) from public,anon,authenticated;
-grant execute on function public.wallet_card_topup_reserve(uuid,uuid,integer),public.wallet_card_topup_attach(uuid,uuid,text),
+grant execute on function public.wallet_card_topup_reserve(uuid,uuid,integer,integer),public.wallet_card_topup_attach(uuid,uuid,text),
   public.wallet_card_topup_status(uuid,uuid),public.wallet_card_topup_record_provider_event(uuid,text,text,integer,text,text),
   public.wallet_card_topup_flag_review(text) to service_role;
 
@@ -153,7 +161,8 @@ begin
   begin
     update public.wallets set balance=balance+topup.amount_cents::numeric/100,updated_at=now() where id=wallet.id;
     insert into public.wallet_transactions(user_id,amount,wallet_amount,wallet_currency,status,description,feature_name,activity_type,direction,reference_id,metadata)
-    values(topup.user_id,topup.amount_cents::numeric/100,topup.amount_cents::numeric/100,'USD','completed','Card top-up','wallet','topup','credit',topup.id::text,'{}'::jsonb);
+    values(topup.user_id,topup.amount_cents::numeric/100,topup.amount_cents::numeric/100,'USD','completed','Card top-up','wallet','topup','credit',topup.id::text,
+      jsonb_build_object('fee_cents',topup.fee_cents,'charged_cents',topup.amount_cents+topup.fee_cents,'policy_version',topup.policy_version));
     update private.wallet_card_topups set state='credited' where id=topup.id;
     return 'credited';
   exception when sqlstate 'P0001' then

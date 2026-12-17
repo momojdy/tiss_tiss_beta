@@ -1,3 +1,4 @@
+import { defaultWalletPricing, readWalletPricing } from '../../lib/walletPricingPolicy';
 import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -10,7 +11,8 @@ export type WalletFundingKind = 'topup' | 'withdraw' | 'utility';
 const titles = { topup: 'Top up', withdraw: 'Withdraw', utility: 'Utility' } as const;
 const statusText: Record<string, string> = {
   not_available: 'Card top-ups are unavailable until Stripe approves Wallet funding.',
-  amount_out_of_range: 'Enter at least $10 USD and stay within the funding limit.',
+  amount_out_of_range: 'Enter an amount within the current card top-up limits.',
+  policy_changed: 'Wallet pricing changed. Review the updated fee before continuing.',
   identity_required: 'Verify your identity in Wallet Account to continue.',
   rate_unavailable: 'The HTG exchange rate is unavailable. Try again later.',
   pending_topup: 'You have a pending top-up. Check its status before starting another.',
@@ -42,12 +44,17 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
   const [amount, setAmount] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  const pending = useRef<{ id: string; cents: number } | null>(null);
+  const [pricing, setPricing] = useState(defaultWalletPricing);
+  const [pricingReady, setPricingReady] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
+  const pending = useRef<{ id: string; cents: number; version: number } | null>(null);
   const locked = useRef(false);
 
   useEffect(() => {
-    if (kind !== 'topup') return;
+    if (kind === 'utility') return;
     let active = true;
+    void readWalletPricing().then(value => { if (active) { setPricing(value); setPricingReady(true); } }).catch(() => undefined);
+    if (kind !== 'topup') return () => { active = false; };
     void (async () => {
       try {
         const { data, error } = await supabase.functions.invoke('wallet-card-topup', { body: { action: 'availability' } });
@@ -63,20 +70,25 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
 
   async function runTopup(action: 'start' | 'status') {
     if (locked.current) return;
-    const validAmount = /^\d+(?:\.\d{1,2})?$/.test(amount.trim());
-    const cents = Math.round(Number(amount) * 100);
-    if (action === 'start' && (!validAmount || !Number.isSafeInteger(cents) || cents < 1000)) {
-      setMessage('Enter at least $10 USD.');
-      return;
+    if (action === 'start' && !pending.current) {
+      if (!pricingReady || !/^\d+(?:\.\d{1,2})?$/.test(amount.trim()) || !Number.isSafeInteger(cents) || cents < pricing.card_min_cents || cents > 2147483647) {
+        setMessage('Enter an amount within the current card top-up limits.');
+        return;
+      }
+      if (!reviewing) {
+        setMessage('');
+        setReviewing(true);
+        return;
+      }
+      pending.current = { id: requestKey(), cents, version: pricing.version };
     }
-    if (action === 'start' && !pending.current) pending.current = { id: requestKey(), cents };
     if (!pending.current) return;
     locked.current = true;
     setBusy(true);
     setMessage('');
     try {
       const { data, error } = await supabase.functions.invoke('wallet-card-topup', {
-        body: { action, requestId: pending.current.id, amountCents: pending.current.cents },
+        body: { action, requestId: pending.current.id, amountCents: pending.current.cents, policyVersion: pending.current.version },
       });
       if (error || typeof data?.status !== 'string') throw error ?? new Error('Invalid top-up status');
       if (data.status === 'checkout') {
@@ -86,8 +98,15 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
         setMessage('Return to Wallet to check your payment status.');
         return;
       }
+      if (data.status === 'policy_changed') {
+        pending.current = null;
+        setReviewing(false);
+        setPricingReady(false);
+        try { setPricing(await readWalletPricing()); setPricingReady(true); } catch { /* Checkout must wait for current pricing. */ }
+      }
       if (['amount_out_of_range', 'identity_required', 'wallet_unavailable', 'rate_unavailable', 'failed', 'expired', 'credited'].includes(data.status)) {
         pending.current = null;
+        setReviewing(false);
       }
       setMessage(statusText[data.status] ?? statusText.temporary_error);
     } catch {
@@ -98,19 +117,26 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
     }
   }
 
+  const cents = Math.round(Number(amount) * 100);
+  const feeCents = Math.round(cents * pricing.card_fee_bps / 10000);
+  const money = (minor: number, currency: string) => (minor / 100).toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' ' + currency;
+  const terms = (minor: number, currency: string, fee: number) =>
+    pricingReady ? 'Minimum ' + money(minor, currency) + ' · ' + (fee ? (fee / 100) + '% Wantiss fee' : 'No Wantiss top-up fee') : 'Current minimum and fee are unavailable.';
+
   return (
     <View style={styles.page}>
       <WalletPageHeader title={titles[kind]} onBack={onBack} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {kind === 'topup' ? <>
           <Text accessibilityRole="header" style={styles.heading}>{accountCopy("copy_388869915477", "Credit or debit card")}</Text>
-          <Text style={styles.copy}>No Wantiss top-up fee. Minimum $10 USD.</Text>
+          <Text style={styles.copy}>{terms(pricing.card_min_cents, 'USD', pricing.card_fee_bps)}</Text>
           {loading ? <ActivityIndicator color={walletForeground('#385F30', dark)} />
             : !available ? <Text style={styles.copy}>{statusText.not_available}</Text> : <>
               <TextInput accessibilityLabel={accountCopy("copy_aa86c818d8e3", "Top-up amount in USD")} placeholder={accountCopy("copy_f6769ff83f75", "Amount in USD")} placeholderTextColor="#697665"
-                keyboardType="decimal-pad" value={amount} editable={!busy && !pending.current} onChangeText={setAmount} style={styles.input} />
-              <Pressable accessibilityRole="button" disabled={busy} onPress={() => void runTopup('start')} style={styles.button}>
-                <Text style={styles.buttonText}>{busy ? accountCopy("copy_4660a983366f", "Please wait…") : pending.current ? accountCopy("copy_36aae5c6c779", "Resume Stripe checkout") : accountCopy("copy_0c45ad0c9a4d", "Continue to Stripe")}</Text>
+                keyboardType="decimal-pad" value={amount} editable={!busy && !pending.current} onChangeText={value => { setAmount(value); setReviewing(false); }} style={styles.input} />
+              {reviewing ? <Text style={styles.copy}>Wallet credit {money(cents, 'USD')} · Fee {money(feeCents, 'USD')} · Total {money(cents + feeCents, 'USD')}</Text> : null}
+              <Pressable accessibilityRole="button" disabled={busy || !pricingReady} onPress={() => void runTopup('start')} style={styles.button}>
+                <Text style={styles.buttonText}>{busy ? accountCopy("copy_4660a983366f", "Please wait…") : pending.current ? accountCopy("copy_36aae5c6c779", "Resume Stripe checkout") : reviewing ? accountCopy("copy_0c45ad0c9a4d", "Continue to Stripe") : 'Review top-up'}</Text>
               </Pressable>
               {pending.current ? <Pressable accessibilityRole="button" disabled={busy} onPress={() => void runTopup('status')} style={styles.link}>
                 <Text style={styles.copy}>{accountCopy("copy_ae1b6f51f5f5", "Check payment status")}</Text>
@@ -118,16 +144,18 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
               {message ? <Text accessibilityLiveRegion="polite" style={styles.copy}>{message}</Text> : null}
             </>}
           <Text accessibilityRole="header" style={styles.heading}>{accountCopy("copy_d69d587c8165", "Bank transfer")}</Text>
-          <Text style={styles.copy}>Minimum $10 USD · Provider connection pending</Text>
+          <Text style={styles.copy}>{terms(pricing.bank_min_cents, 'USD', pricing.bank_fee_bps)} · Provider connection pending</Text>
           <Text accessibilityRole="header" style={styles.heading}>{accountCopy("copy_4e0ee213adcf", "Mobile money and digital wallets")}</Text>
-          <Text style={styles.copy}>Minimum 50 HTG · Provider connection pending</Text>
+          <Text style={styles.copy}>Mobile money · {terms(pricing.mobile_min_cents, 'HTG', pricing.mobile_fee_bps)}</Text>
+          <Text style={styles.copy}>Digital wallets · {terms(pricing.digital_min_cents, 'HTG', pricing.digital_fee_bps)}</Text>
+          <Text style={styles.copy}>Provider connection pending</Text>
         </> : kind === 'withdraw' ? <>
           <Text accessibilityRole="header" style={styles.heading}>{accountCopy("copy_449b602f9460", "Mobile money")}</Text>
           <Text style={styles.copy}>{accountCopy("copy_83134f211077", "MonCash and NatCash · Provider connection pending")}</Text>
           <Text accessibilityRole="header" style={styles.heading}>{accountCopy("copy_1b4271352e44", "Bank account")}</Text>
           <Text style={styles.copy}>{accountCopy("copy_9d477fb6719c", "Verified bank account · Provider connection pending")}</Text>
-          <Text style={styles.copy}>A 2% Wantiss fee is added to your withdrawal. For example, withdrawing 1,000 HTG debits 1,020 HTG.</Text>
-          <WalletWithdrawalLimit />
+          <Text style={styles.copy}>{pricingReady ? (pricing.withdrawal_fee_bps / 100) + '% Wantiss fee added to the payout amount.' : 'Current withdrawal fee is unavailable.'}</Text>
+          <WalletWithdrawalLimit pricing={pricingReady ? pricing : null} />
         </> : <>
           <Text accessibilityRole="header" style={styles.heading}>{accountCopy("copy_73a424c45214", "Mobile airtime and data")}</Text>
           <Text style={styles.copy}>{accountCopy("copy_41da1f78b966", "Provider connection pending")}</Text>

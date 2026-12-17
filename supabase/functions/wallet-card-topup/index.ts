@@ -25,7 +25,7 @@ serveWithSentry('wallet-card-topup', async request => {
     const { data: { user }, error: authError } = await auth.auth.getUser();
     if (authError || !user) return json({ status: 'unauthenticated' }, 401);
 
-    const { action, requestId, amountCents } = await request.json();
+    const { action, requestId, amountCents, policyVersion } = await request.json();
     const providerKey = Deno.env.get('WALLET_STRIPE_API_KEY');
     const returnUrl = Deno.env.get('WALLET_STRIPE_RETURN_URL');
     const paymentMethods = Deno.env.get('WALLET_STRIPE_PAYMENT_CONFIGURATION');
@@ -44,10 +44,12 @@ serveWithSentry('wallet-card-topup', async request => {
     }
     if (!enabled || !providerKey || !returnUrl || !paymentMethods) return json({ status: 'not_available' });
     const { data: reserved, error: reservationError } = await db.rpc('wallet_card_topup_reserve', {
-      p_user: user.id, p_id: requestId, p_cents: amountCents,
+      p_user: user.id, p_id: requestId, p_cents: amountCents, p_policy_version: policyVersion ?? null,
     });
     if (reservationError) return json({ status: 'temporary_error' }, 503);
     if (reserved?.status !== 'awaiting_payment') return json({ status: reserved?.status ?? 'temporary_error' });
+
+    if (!Number.isSafeInteger(reserved.total_cents) || reserved.total_cents < amountCents) return json({ status: 'temporary_error' }, 503);
 
     const stripe = new Stripe(providerKey, { apiVersion: '2026-11-18.endive' as Stripe.LatestApiVersion });
     const session = reserved.session_id
@@ -63,7 +65,7 @@ serveWithSentry('wallet-card-topup', async request => {
         metadata: { wallet_topup: requestId },
         payment_intent_data: { metadata: { wallet_topup: requestId } },
         line_items: [{ price_data: {
-          currency: 'usd', unit_amount: amountCents, product_data: { name: 'Wantiss Wallet top-up' },
+          currency: 'usd', unit_amount: reserved.total_cents, product_data: { name: 'Wantiss Wallet top-up' },
         }, quantity: 1 }],
       }, { idempotencyKey: 'wallet-topup:' + requestId });
 
