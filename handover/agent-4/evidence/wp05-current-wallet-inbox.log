@@ -1,0 +1,25 @@
+TAP version 13
+# Subtest: the bound unread overload delegates to the existing count and denies account changes
+ok 1 - the bound unread overload delegates to the existing count and denies account changes
+  ---
+  duration_ms: 3679.019676
+  type: 'test'
+  ...
+# PASS: Wallet pricing conflict and audit, cash flow ownership, 120-day lock, atomic currency, stable receiving QR and wallet-only notification badge.
+# Subtest: current Wallet pricing, personal preferences, cash flow and receiving scopes on synthetic roles
+ok 2 - current Wallet pricing, personal preferences, cash flow and receiving scopes on synthetic roles
+  ---
+  duration_ms: 3953.710252
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4162.927946
+
+Exit code: 0

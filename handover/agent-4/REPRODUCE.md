@@ -26,3 +26,17 @@ timeout 600s node scripts/test-goodies-local-api.cjs --storage --browser-root "$
 ```
 
 Use the npm Deno launcher for the original shutdown reproduction. Run each command separately and record its exit status. The nine Goodies examples use stable IDs and preserve cross-role order ID, amount, payment state, and fulfilment state in the same disposable database. See the checked [sample coverage result](history/wp07-targeted-coverage.json). The native smoke scripts use the synthetic loopback Auth stub and require a compatible installed, signed app before recording product acceptance.
+
+
+## December 17 additions
+
+Apply patch 0003 after patch 0001. Patch 0004 is generated against the historical Admin CI pin. Regenerate with `node scripts/sync-goodies-cms-catalog.cjs "$ADMIN"` in the intended Consumer checkout before Agent 5 reviews the current paired delta.
+
+```sh
+WANTISS_NATIVE_PG_BIN="$WANTISS_PG_BIN" WANTISS_PG_CLIENT="$GOODIES_TEST_PG_MODULE" \
+  WANTISS_CONSUMER_ROOT="$CONSUMER" node --test handover/agent-4/scripts/wallet-lifecycle.native.test.cjs
+NODE_PATH="$PLAYWRIGHT_NODE_MODULES" CHROMIUM="$CHROMIUM" \
+  node handover/agent-4/scripts/wallet-provider-preview.cjs "$WEB_EXPORT" "$OUT/provider-preview"
+```
+
+Use Agent 3’s [mounted browser procedure](../agent-3/scripts/README.md) with the recorded export, `VISUAL_CASE=wallet VISUAL_MODE=light` and `VISUAL_CASE=guide VISUAL_MODE=dark`. The mounted provider preview reuses that intercepted Auth fixture. PostgreSQL fixture records are created and destroyed per run. Browser form, favorite, schedule and remittance values are local preview data for the placeholder register. The previous nine operational Goodies fixtures keep their existing IDs and isolated cleanup contract.

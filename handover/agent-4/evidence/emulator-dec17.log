@@ -1,0 +1,3 @@
+ERROR        | x86_64 emulation currently requires hardware acceleration!
+CPU acceleration status: KVM requires a CPU that supports vmx or svm
+Exit code: 1

@@ -16,7 +16,10 @@ workflow_commands() {
   local file=$2
   local command
   command=$(sed -n "\\|run: node --test tests/$file|s/^ *run: //p" "$workflow")
-  test -n "$command"
+  if [[ -z "$command" ]]; then
+    printf 'Workflow command missing in %s\n' "$workflow" >&2
+    return 2
+  fi
   bash -c "$command"
 }
 run_gate() {

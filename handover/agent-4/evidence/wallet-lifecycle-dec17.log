@@ -1,0 +1,49 @@
+TAP version 13
+# Subtest: Wallet candidates verify transfer replay, holds, identity, closure, replacement and refunds on a disposable cluster
+    # Subtest: receiving credentials stay stable and are never issued to another account
+    ok 1 - receiving credentials stay stable and are never issued to another account
+      ---
+      duration_ms: 93.988254
+      type: 'test'
+      ...
+    # Subtest: concurrent transfer retries debit and credit once and hide activity from a third account
+    ok 2 - concurrent transfer retries debit and credit once and hide activity from a third account
+      ---
+      duration_ms: 198.584184
+      type: 'test'
+      ...
+    # Subtest: active holds and blocks deny debits, allow posted credits, and preserve rollback
+    ok 3 - active holds and blocks deny debits, allow posted credits, and preserve rollback
+      ---
+      duration_ms: 116.655336
+      type: 'test'
+      ...
+    # Subtest: unverified identity allows exactly 1000 HTG and atomically refuses a further transfer
+    ok 4 - unverified identity allows exactly 1000 HTG and atomically refuses a further transfer
+      ---
+      duration_ms: 64.137971
+      type: 'test'
+      ...
+    # Subtest: closure requires eligibility and recent TOTP, then replacement isolates old activity and queues one manual refund
+    ok 5 - closure requires eligibility and recent TOTP, then replacement isolates old activity and queues one manual refund
+      ---
+      duration_ms: 252.669883
+      type: 'test'
+      ...
+    1..5
+ok 1 - Wallet candidates verify transfer replay, holds, identity, closure, replacement and refunds on a disposable cluster
+  ---
+  duration_ms: 6118.779492
+  type: 'test'
+  ...
+1..1
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6261.870481
+
+Exit code: 0

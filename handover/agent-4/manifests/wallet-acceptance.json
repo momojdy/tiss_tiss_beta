@@ -1,0 +1,86 @@
+{
+  "inventoryRevision": "75d1bada",
+  "browserExportRevision": "3b12c4a4fc0ded55c5b8fc6111760f332777a634",
+  "executedEvidence": {
+    "cashIn": "wallet-light.json",
+    "spotlight": "guide-dark.json",
+    "remittanceAndUtility": "wallet-provider-preview.json",
+    "walletCandidates": "../evidence/wallet-lifecycle-dec17.log"
+  },
+  "screenIds": {
+    "cashIn": "WTX-WALLET-FUNDING-C-3cc62e07a199",
+    "cashInFilters": "WTX-WALLET-FUNDING-C-43f862eb5b45",
+    "remittance": "WTX-WALLET-FUNDING-C-3536c17d03a6",
+    "spotlight": "WTX-WALLET-FUNDING-C-10d3b4c6dbc9",
+    "utility": "WTX-WALLET-UTILITY-C-6e01d30e6646",
+    "walletLifecycle": "WTX-WALLET-C-01f016470499"
+  },
+  "applicableControlsFromInventory": [
+    {
+      "id": "WTX-WALLET-C-0af28051d549",
+      "repo": "consumer",
+      "role": "consumer",
+      "feature": "wallet",
+      "kind": "control",
+      "file": "src/screens/Wallet/WalletRemittanceScreen.tsx",
+      "line": 94,
+      "tagOrCall": "WalletPageHeader",
+      "handlersOrTarget": [
+        "onBack"
+      ],
+      "labelProps": [
+        [
+          "title",
+          "{review ? copy('remit_review_title', 'Review sample claim') : copy('remit_title', 'International remittance')}"
+        ]
+      ]
+    },
+    {
+      "id": "WTX-WALLET-C-3dc75df7248b",
+      "repo": "consumer",
+      "role": "consumer",
+      "feature": "wallet",
+      "kind": "control",
+      "file": "src/screens/Wallet/WalletTopupDirectory.tsx",
+      "line": 111,
+      "tagOrCall": "TextInput",
+      "handlersOrTarget": [
+        "onChangeText"
+      ],
+      "labelProps": [
+        [
+          "accessibilityLabel",
+          "\"Search cash in partners\""
+        ],
+        [
+          "placeholder",
+          "{copy('topup_search','Search cash in partners')}"
+        ]
+      ]
+    },
+    {
+      "id": "WTX-WALLET-C-7bc3a04566b6",
+      "repo": "consumer",
+      "role": "consumer",
+      "feature": "wallet",
+      "kind": "control",
+      "file": "src/screens/Wallet/WalletTopupDirectory.tsx",
+      "line": 111,
+      "tagOrCall": "Pressable",
+      "handlersOrTarget": [
+        "onPress"
+      ],
+      "labelProps": [
+        [
+          "accessibilityRole",
+          "\"button\""
+        ],
+        [
+          "accessibilityLabel",
+          "\"Filter cash in partners\""
+        ]
+      ]
+    }
+  ],
+  "acceptance": "Scoped browser and PostgreSQL evidence. The listed applicable controls are an inventory and require individual executed evidence before full acceptance."
+}

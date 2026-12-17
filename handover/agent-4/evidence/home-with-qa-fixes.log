@@ -1,0 +1,19 @@
+Revision d6c9e1434fcff447285f9693c93be84ce3db5d6a
+Node v22.24.0
+not ok 135 - Phase 0.8 preserved extraction: src/screens/Main/mainHomeScreen.tsx
+not ok 235 - WTX-TB-003 freezes existing approved Home source, with exact authorized integrations
+not ok 250 - Founder correction: Home, Cart and Me use the same dock with selected color and scoped preview owner
+not ok 251 - Founder-approved Me typography and row glyphs preserve all font sizes and authorized source
+not ok 253 - WTX-TB-004 locked Me and separate local profile journey
+not ok 254 - WTX-TB-004B uses glass surfaces and shared wishlist/preview avatar without changing Me
+not ok 255 - WTX-TB-004C profile badges enter shared gift activity and privacy
+not ok 256 - WTX-TB-004D gift bubbles float around the private avatar, respecting motion and existing gift history
+not ok 257 - WTX-TB-004G centered gift bubbles and inline compact social recognition
+not ok 258 - WTX-TB-004H compact membership and glass journey cards retain preview actions
+not ok 260 - WTX-TB-005 recording membership preview, tier eligibility and protected host integration
+not ok 261 - WTX-TB-005B original Wantiss membership visual identity preserves interactions
+not ok 275 - personal information and both privacy routes resolve controls from Main dark appearance
+# tests 289
+# pass 276
+# fail 13
+Exit code: 1

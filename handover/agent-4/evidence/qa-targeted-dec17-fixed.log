@@ -1,0 +1,174 @@
+TAP version 13
+# Subtest: ordinary Goodies destinations retain their privacy gate without a branded loading screen
+ok 1 - ordinary Goodies destinations retain their privacy gate without a branded loading screen
+  ---
+  duration_ms: 1037.15758
+  type: 'test'
+  ...
+# Subtest: failed account hydration exposes retry without a previous account restriction, cart or private page
+ok 2 - failed account hydration exposes retry without a previous account restriction, cart or private page
+  ---
+  duration_ms: 43.8002
+  type: 'test'
+  ...
+# Subtest: a native sheet can render only for the account that opened it
+ok 3 - a native sheet can render only for the account that opened it
+  ---
+  duration_ms: 80.778487
+  type: 'test'
+  ...
+# Subtest: restricted customers cannot open new Goodies shopping routes but retain history and recovery
+ok 4 - restricted customers cannot open new Goodies shopping routes but retain history and recovery
+  ---
+  duration_ms: 413.461726
+  type: 'test'
+  ...
+# Subtest: carousel entry has no branded loading screen and does not expose an unhydrated account
+ok 5 - carousel entry has no branded loading screen and does not expose an unhydrated account
+  ---
+  duration_ms: 21.11552
+  type: 'test'
+  ...
+# Subtest: carousel entry displays Home as soon as owned local state is restored while remote loading continues
+ok 6 - carousel entry displays Home as soon as owned local state is restored while remote loading continues
+  ---
+  duration_ms: 29.920022
+  type: 'test'
+  ...
+# Subtest: ordinary account destinations are usable after owned local hydration without waiting for remote startup
+ok 7 - ordinary account destinations are usable after owned local hydration without waiting for remote startup
+  ---
+  duration_ms: 120.815791
+  type: 'test'
+  ...
+# Subtest: the branded loading screen is confined to a shared-shop message destination
+ok 8 - the branded loading screen is confined to a shared-shop message destination
+  ---
+  duration_ms: 25.885212
+  type: 'test'
+  ...
+# Subtest: carousel startup failure retains Back and Retry
+ok 9 - carousel startup failure retains Back and Retry
+  ---
+  duration_ms: 43.676785
+  type: 'test'
+  ...
+# Subtest: Home hydration surface has no private data or shopping actions; category rail has 3dp padding
+ok 10 - Home hydration surface has no private data or shopping actions; category rail has 3dp padding
+  ---
+  duration_ms: 1.204421
+  type: 'test'
+  ...
+# Subtest: stopping an npm-style CMS launcher closes its child process stdout
+ok 11 - stopping an npm-style CMS launcher closes its child process stdout
+  ---
+  duration_ms: 173.839743
+  type: 'test'
+  ...
+# Subtest: owned local state becomes available before remote profile/catalog loading finishes
+ok 12 - owned local state becomes available before remote profile/catalog loading finishes
+  ---
+  duration_ms: 132.118321
+  type: 'test'
+  ...
+# Subtest: an account change during cache restoration cannot expose old cache or reset the new wallet
+ok 13 - an account change during cache restoration cannot expose old cache or reset the new wallet
+  ---
+  duration_ms: 75.566576
+  type: 'test'
+  ...
+# Subtest: finishing background refresh does not reset a carousel user back to Home after navigation
+ok 14 - finishing background refresh does not reset a carousel user back to Home after navigation
+  ---
+  duration_ms: 115.595608
+  type: 'test'
+  ...
+# Subtest: 6.1 actual Goodies startup waits for catalogue, resolves original source route and fails closed on withdrawal or unmount
+ok 15 - 6.1 actual Goodies startup waits for catalogue, resolves original source route and fails closed on withdrawal or unmount
+  ---
+  duration_ms: 367.110521
+  type: 'test'
+  ...
+# Subtest: market/account changes mask old placements and ignore out-of-order responses
+ok 16 - market/account changes mask old placements and ignore out-of-order responses
+  ---
+  duration_ms: 208.818086
+  type: 'test'
+  ...
+# Subtest: timeout hides stale placements and releases the request for recovery even when transport ignores abort
+ok 17 - timeout hides stale placements and releases the request for recovery even when transport ignores abort
+  ---
+  duration_ms: 119.827964
+  type: 'test'
+  ...
+# Subtest: background and unmount cancel pending reads; background timers start no new requests
+ok 18 - background and unmount cancel pending reads; background timers start no new requests
+  ---
+  duration_ms: 150.011498
+  type: 'test'
+  ...
+# Subtest: Home presentation distinguishes loading, success, error, retry and offline without stale promo data
+ok 19 - Home presentation distinguishes loading, success, error, retry and offline without stale promo data
+  ---
+  duration_ms: 44.569547
+  type: 'test'
+  ...
+# Subtest: 2.7 latest published channel order survives temporary CMS failure and offline, but stale responses never override it
+ok 20 - 2.7 latest published channel order survives temporary CMS failure and offline, but stale responses never override it
+  ---
+  duration_ms: 31.429691
+  type: 'test'
+  ...
+# Subtest: localized Home copy cannot change English eligibility and missing translations fall back
+ok 21 - localized Home copy cannot change English eligibility and missing translations fall back
+  ---
+  duration_ms: 43.266749
+  type: 'test'
+  ...
+# Subtest: five approved choices persist only language and share translated copy
+ok 22 - five approved choices persist only language and share translated copy
+  ---
+  duration_ms: 70.126987
+  type: 'test'
+  ...
+# Subtest: cache and late reads are scoped to the current account, including foreground and sign-out
+ok 23 - cache and late reads are scoped to the current account, including foreground and sign-out
+  ---
+  duration_ms: 58.935688
+  type: 'test'
+  ...
+# Subtest: a rejected save rolls back, and an old account completion cannot change the next account
+ok 24 - a rejected save rolls back, and an old account completion cannot change the next account
+  ---
+  duration_ms: 41.781823
+  type: 'test'
+  ...
+# Subtest: Settings uses the canonical choices and retains its language entry and return
+ok 25 - Settings uses the canonical choices and retains its language entry and return
+  ---
+  duration_ms: 1.57495
+  type: 'test'
+  ...
+# Subtest: each documented fulfillment variant has three distinct deterministic local cases
+ok 26 - each documented fulfillment variant has three distinct deterministic local cases
+  ---
+  duration_ms: 3.934226
+  type: 'test'
+  ...
+# Subtest: all pillars reference one order key and real inventory and runner entries
+ok 27 - all pillars reference one order key and real inventory and runner entries
+  ---
+  duration_ms: 2.890726
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2636.440629
+
+Exit code: 0
