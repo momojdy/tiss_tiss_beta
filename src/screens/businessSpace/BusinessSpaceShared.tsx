@@ -486,7 +486,7 @@ export function Chips({ items, value, onChange }: any) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7 }}>
       {items.map((x: any) => { const k = typeof x === 'string' ? x : x.k, l = typeof x === 'string' ? x : x.l, on = value === k; return (
-        <Pressable key={k} onPress={() => onChange(k)} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, backgroundColor: on ? t.blue : t.chip }}>
+        <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => onChange(k)} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, backgroundColor: on ? t.blue : t.chip }}>
           <Text style={{ fontSize: 12, fontWeight: '700', color: on ? '#fff' : t.mute }}>{l}</Text>
         </Pressable>); })}
     </ScrollView>

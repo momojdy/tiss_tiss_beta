@@ -1,5 +1,7 @@
 # Wantiss production readiness
 
+Agent 5 patch 0032 scopes legacy order reads to the account, workspace and current page. Mounted Business Space showed an unavailable source, recovered the exact tenant order after Retry, and supported status filtering. The other workspace saw only its own record. Ten isolated scenarios, 63 focused checks, and 202 Admin parity and regression checks passed. Generic order production and mutation authority remain open. [Mounted merchant orders](handover/agent-2/evidence/dec17-business-legacy-orders.json)
+
 The storefront browser workflow now follows the current Display options and recovery controls. Its existing checks passed at 320, 390 and 430 px for category scrolling, fixed headers, shop chat, arrival options, four recovery states and unavailable ordering. [Rendered evidence](handover/agent-2/evidence/dec17-storefront-category.json)
 
 The Creator Drafts entry change is recorded as an exact reversible edit in the protected Home checks. All 157 Home extraction and Following checks passed. The broader 314-case preview run passed 305. All nine remaining failures reproduced on the pre-Creator revision `c04f78e0` across older group-buy, tile, seller comparison and chat assertions. The browse search fixture now uses the current accessible action and still checks that it opens an empty draft and preserves tile color order.

@@ -1,0 +1,66 @@
+{
+  "consumerBase": "10c0b0ca3be8ca96b8faa62298d5e5307a59f8ce",
+  "delivery": "3a74ad6c",
+  "adminParityBase": "5fbca5fdace541729ee7b9becfd1c3f2655f77c6",
+  "classification": "PASS",
+  "transport": "Real local HTTP through a loopback proxy and Docker exec TCP streams; no fabricated API response.",
+  "productionContacted": false,
+  "scenarios": [
+    {
+      "name": "Five synthetic accounts sign in through real local Supabase Auth",
+      "classification": "PASS"
+    },
+    {
+      "name": "A transactional upgrade removes the superseded membership policy and preserves client read-only grants",
+      "classification": "PASS"
+    },
+    {
+      "name": "Owned membership returns one owner row with the app’s business projection",
+      "classification": "PASS"
+    },
+    {
+      "name": "Foreign membership and business are excluded by RLS even without the app’s filter",
+      "classification": "PASS"
+    },
+    {
+      "name": "A legacy vendor without access needs approval and an existing vendor can still add a business",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business signup mode alone cannot turn empty membership into a workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Only staff approval of the reviewed application creates the first workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Anonymous sessions cannot read memberships or create businesses",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Space legacy orders recover from an unavailable source without showing an empty success",
+      "classification": "PASS"
+    },
+    {
+      "name": "The other business sees only its own persisted legacy order",
+      "classification": "PASS"
+    }
+  ],
+  "cases": [
+    {
+      "name": "business-legacy-orders-read-scope",
+      "unavailableRetry": true,
+      "exactOwnedOrders": true,
+      "filteredEmpty": true,
+      "foreignDenied": true,
+      "orderMutations": 0
+    }
+  ],
+  "screenshotSHA256": {
+    "business-legacy-orders-unavailable.png": "48d079705ba0c1740f5dc336048e93d755fd82abdf1a139f5f20e33041f8b0c9",
+    "business-legacy-orders-recovered.png": "42c6aebd7ea5541d72d00fc51236a7c3e67d1b4f4d06a00a7621f0348af756a2"
+  },
+  "focusedAssertions": 63,
+  "adminParityAssertions": 202
+}

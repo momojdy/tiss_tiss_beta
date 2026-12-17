@@ -51,6 +51,30 @@ async function loadLegacyListings(businessId: string, feature?: string): Promise
   return rows;
 }
 
+type LegacyOrder = { id: string; business_id: string; feature: string; status: string } & Record<string, unknown>;
+
+async function readLegacyOrders(
+  scope: string, businessId: string, selection: { feature: string } | { page: number } | null,
+): Promise<{ scope: string; rows: LegacyOrder[] | null }> {
+  if (selection === null) return { scope, rows: [] };
+  try {
+    const query = supabase.from('feature_orders').select('*').eq('business_id', businessId)
+      .order('created_at', { ascending: false });
+    const rows = await q<unknown>('feature' in selection
+      ? query.eq('feature', selection.feature).limit(60)
+      : query.order('id', { ascending: false }).range(selection.page * 80, selection.page * 80 + 79));
+    if (Array.isArray(rows) && rows.every(row => row && typeof row.id === 'string' && row.id
+      && row.business_id === businessId && typeof row.feature === 'string' && row.feature
+      && typeof row.status === 'string' && row.status
+      && (!('feature' in selection) || row.feature === selection.feature))) {
+      return { scope, rows: rows as LegacyOrder[] };
+    }
+  } catch {
+    // Keep transport failures tied to the scope that initiated the read.
+  }
+  return { scope, rows: null };
+}
+
 function StayzDiscoveryRow({ listing }: { listing: StayzDiscoveryStatus }) {
   const s = useS();
   const app = useApp();
@@ -88,8 +112,8 @@ export function FeaturePage() {
   const app = useApp(), s = useS(), t = useTheme(), a = useAct(), { k, focus } = useArg() as { k: string; focus?: string };
   const fe = FX.FM[k] as Feature | undefined, on = app.meta.feats.some(f => f.feature === k);
   const [of, setOf] = useState('All'), [lf, setLf] = useState('All');
-  const orders = useQ<any[]>(() => k === 'goodies' ? Promise.resolve([]) : q<any[]>(supabase.from('feature_orders').select('*').eq('business_id', app.biz.id).eq('feature', k).order('created_at', { ascending: false }).limit(60)), [app.biz.id, k, app.tick]);
   const listingScope = JSON.stringify([app.userId, app.biz.id, k, app.tick]);
+  const orders = useQ(() => readLegacyOrders(listingScope, app.biz.id, fe && k !== 'goodies' ? { feature: k } : null), [listingScope]);
   const lst = useQ(async () => {
     if (!fe || k === 'goodies' || k === 'stayz') return null;
     return { scope: listingScope, rows: await loadLegacyListings(app.biz.id, k) };
@@ -113,16 +137,17 @@ export function FeaturePage() {
   const stayzRows = stayzProperties?.slice(0, 100);
   const total = k === 'stayz' ? stayzRows?.length : legacyRows?.length;
   const listingCount = total === undefined ? undefined : String(total);
-  const os = orders.d ?? [];
-  const fo = os.filter(o => of === 'All' || (of === 'Cancelled' ? o.status === 'Cancelled' : o.status === of));
+  const os = !orders.l && orders.d?.scope === listingScope ? orders.d.rows : undefined;
+  const fo = os?.filter(o => of === 'All' || o.status === of) ?? [];
   const filterStatus = (l: { status: string }) => lf === 'All' || l.status === lf;
   const listingRows = k === 'stayz'
     ? stayzRows?.filter(filterStatus).map(l => <StayzDiscoveryRow key={l.id} listing={l} />)
     : legacyRows?.filter(filterStatus).map(l => <ListingRow key={l.id} l={l} />);
-  const openN = os.filter(o => o.status !== 'Cancelled' && o.status !== fe.flow[fe.flow.length - 1]).length;
+  const openN = os?.filter(o => o.status !== 'Cancelled' && o.status !== fe.flow[fe.flow.length - 1]).length;
   const restricted = app.biz.verification === 'restricted';
   const canAdd = k === 'stayz' ? canManageStayzProperty(app.biz) : Boolean(legacyRows);
-  const listingSummary = listingCount !== undefined ? `${listingCount} listings · ${openN} open`
+  const orderSummary = openN !== undefined ? ` · ${openN} open` : os === null ? ' · Orders unavailable' : '';
+  const listingSummary = listingCount !== undefined ? `${listingCount} listings${orderSummary}`
     : listings.e ? 'Listings unavailable' : 'Loading listings…';
   return (
     <Pg title={fe.name} onBack={app.back} refreshing={(orders.l || listings.l) && !!orders.d} onRefresh={app.bump}>
@@ -136,11 +161,11 @@ export function FeaturePage() {
       </View>
       <RequirementsCard feature={k} />
       {k === "goodies" && on ? (<><Section title="Goodies tools" /><GoodiesToolsCard /></>) : null}
-      <Section title="Orders and requests" right={String(os.length)} />
+      <Section title="Orders and requests" right={os ? String(os.length) : undefined} />
       <Chips items={['All', ...fe.flow, 'Cancelled']} value={of} onChange={setOf} />
-      {orders.e ? <ErrBox e={orders.e} retry={orders.reload} /> : (
+      {os === null ? <ErrBox description="Orders could not be loaded." retry={orders.reload} /> : (
         <View style={s.cardFlat}>
-          {orders.l && !orders.d ? <View style={{ padding: 12 }}><Skel h={90} /></View> : fo.length ? <Divided>{fo.map(o => <OrderRow key={o.id} o={o} hl={o.id === focus} />)}</Divided> : <Empty icon="clipboard-text-outline" title={os.length ? 'No orders with this status' : on ? 'No orders yet' : `Activate ${fe.name} to receive orders`} hint={on && !os.length ? 'They appear here when customers buy or book.' : undefined} />}
+          {!os ? <View style={{ padding: 12 }}><Skel h={90} /></View> : fo.length ? <Divided>{fo.map(o => <OrderRow key={o.id} o={o} hl={o.id === focus} />)}</Divided> : <Empty icon="clipboard-text-outline" title={os.length ? 'No orders with this status' : on ? 'No orders yet' : `Activate ${fe.name} to receive orders`} hint={on && !os.length ? 'They appear here when customers buy or book.' : undefined} />}
         </View>
       )}
       <Section title="Listings" right={listingCount} />
@@ -185,7 +210,9 @@ export function OrdersPanel() {
   if(scope.current.business!==app.biz.id||scope.current.user!==app.userId){scope.current.active=false;scope.current={business:app.biz.id,user:app.userId,active:true};mutation.current=null;}
   useEffect(()=>()=>{scope.current.active=false;},[]);
   useEffect(()=>{setBusyId('');},[app.biz.id,app.userId]);
-  const o = useQ(() => isGoodiesWorkspace(app)?Promise.resolve([]):q<any[]>(supabase.from('feature_orders').select('*').eq('business_id', app.biz.id).order('created_at', { ascending: false }).order('id', {ascending:false}).range(page*80,page*80+79)), [app.biz.id, app.tick, page]);
+  const dedicatedGoodies = isGoodiesWorkspace(app);
+  const orderScope = JSON.stringify([app.userId, app.biz.id, app.tick, page, dedicatedGoodies]);
+  const o = useQ(() => readLegacyOrders(orderScope, app.biz.id, dedicatedGoodies ? null : { page }), [orderScope]);
   const goodies = useQ(() => {
     let query=supabase.from('goodies_orders').select('*').eq('business_id',app.biz.id);
     if(f==='Open')query=query.not('status','in','(completed,cancelled,declined,expired)');
@@ -193,7 +220,8 @@ export function OrdersPanel() {
     else if(f==='Cancelled')query=query.in('status',['cancelled','declined','expired']);
     return q<any[]>(query.order('created_at',{ascending:false}).order('id',{ascending:false}).range(page*80,page*80+79));
   }, [app.biz.id, app.tick, page,f]);
-  const rows = (o.d ?? []).filter(x => f === 'All' || (f === 'Open' ? x.status !== 'Cancelled' && !FX.FM[x.feature]?.flow.slice(-1).includes(x.status) : f === 'Cancelled' ? x.status === 'Cancelled' : FX.FM[x.feature]?.flow.slice(-1).includes(x.status)));
+  const otherOrders = !o.l && o.d?.scope === orderScope ? o.d.rows : undefined;
+  const rows = otherOrders?.filter(x => f === 'All' || (f === 'Open' ? x.status !== 'Cancelled' && !FX.FM[x.feature]?.flow.slice(-1).includes(x.status) : f === 'Cancelled' ? x.status === 'Cancelled' : FX.FM[x.feature]?.flow.slice(-1).includes(x.status))) ?? [];
   const grows = goodies.d ?? [];
   const nextGoodiesStatus: Record<string,string> = {accepted:'preparing',preparing:'ready',ready:'completed'};
   const advanceGoodies = async (x: any) => {
@@ -227,9 +255,9 @@ export function OrdersPanel() {
           {next && due && !(next==='completed' && x.order_type==='delivery') ? <View style={{alignSelf:'flex-end'}}><Btn small busy={busyId===x.id} disabled={!!busyId||!canManage} label={next === 'accepted' ? 'Accept order' : next === 'preparing' ? 'Start preparing' : next === 'ready' ? 'Mark ready' : 'Complete order'} onPress={() => advanceGoodies(x)} /></View> : null}
         </View>;
       })}</View> : <Empty icon="clipboard-text-outline" title="No Goodies orders yet" />}
-      <View style={{flexDirection:'row',gap:8}}><Btn label="Previous page" kind="soft" disabled={page===0 || goodies.l} onPress={() => setPage(p=>p-1)} /><Btn label="Next page" kind="soft" disabled={goodies.l || (goodies.d || []).length<80} onPress={() => setPage(p=>p+1)} /></View>
-      <Section title="Other orders" right={String(rows.length)} />
-      {o.e ? <ErrBox e={o.e} retry={o.reload} /> : o.l && !o.d ? <Loading /> : rows.length ? <Divided>{rows.map(x => <OrderRow key={x.id} o={x} />)}</Divided> : <Empty icon="clipboard-text-outline" title={(o.d ?? []).length ? 'No orders here' : 'No orders yet'} hint="Other feature orders appear here when customers buy or book." />}
+      <View style={{flexDirection:'row',gap:8}}><Btn label="Previous page" kind="soft" disabled={page===0 || goodies.l} onPress={() => setPage(p=>p-1)} /><Btn label="Next page" kind="soft" disabled={goodies.l || (grows.length < 80 && (otherOrders?.length ?? 0) < 80)} onPress={() => setPage(p=>p+1)} /></View>
+      <Section title="Other orders" right={otherOrders ? String(rows.length) : undefined} />
+      {otherOrders === null ? <ErrBox description="Orders could not be loaded." retry={o.reload} /> : !otherOrders ? <Loading /> : rows.length ? <Divided>{rows.map(x => <OrderRow key={x.id} o={x} />)}</Divided> : <Empty icon="clipboard-text-outline" title={otherOrders.length ? 'No orders here' : 'No orders yet'} hint="Other feature orders appear here when customers buy or book." />}
     </View>
   );
 }

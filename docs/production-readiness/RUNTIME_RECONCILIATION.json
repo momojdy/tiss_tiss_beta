@@ -3,6 +3,7 @@
   "scope": "WP-02 individual runtime checks in isolated web exports and signed-out and signed-in Android development bundles. The surface denominator is still partial.",
   "evidenceBundle": "wantiss-wp02-runtime-evidence.zip",
   "canonicalRoutes": [
+    {"id":"WTX-SURFACE-BUSINESS-ORDERS","kind":"embedded-panel","candidateIds":["WTX-BUSINESS-PANELS-V-177558b77c23"],"notes":"The existing Orders panel separates Goodies from other orders. Mounted compatibility fixture verified scoped read, filter and retry of legacy orders."},
     {"id":"WTX-SURFACE-WORK-DISCUSSION","kind":"embedded-panel","candidateIds":["WTX-PROFILE-PREVIEW-C-e5cf8fa1ee65"],"notes":"The discussion belongs to the published Work detail. Load, retry, post, like and Back remain states on the same panel."},
     {"id":"WTX-SURFACE-ADMIN-MONEY-REQUEST-REVIEWS","kind":"embedded-panel","candidateIds":["WTX-ADMIN-FINANCE-A-2326a1e74407"],"notes":"Read-only list inside Finance Refunds. Mounted Admin with local Auth and PostgREST verified the exact authorized amounts and denied staff."},
     {"id":"WTX-SURFACE-WALLET-NOTIFICATIONS","kind":"page","candidateIds":["WTX-WALLET-C-50bd462620ac"],"notes":"Parent stays mounted behind transaction detail and keeps the expanded receipt on Back."},
@@ -149,6 +150,7 @@
     {"id":"WTX-SURFACE-ADMIN-FINANCE-UNAVAILABLE-DRAWER","kind":"overlay","candidateIds":["WTX-ADMIN-DRAWERS-A-fc809ef935d2","WTX-ADMIN-DRAWERS-A-8f6045f885bc","WTX-ADMIN-DRAWERS-A-d1f90b378b6b"],"notes":"Settlements, Payouts and Reconciliation share the explicit unavailable drawer. Goodies has its own connected settlement workflow."}
   ],
   "surfaces": [
+    {"candidateId":"WTX-BUSINESS-PANELS-V-177558b77c23","kind":"PAGE","route":"business/workspace/orders","observedCases":["unavailable-source-retry","owned-order-readback","status-filter","foreign-workspace-excluded"],"evidence":"../../handover/agent-2/evidence/dec17-business-legacy-orders.json","status":"PARTIAL_WEB"},
     {"candidateId":"WTX-PROFILE-PREVIEW-C-7fdbdbf1e1f3","kind":"PAGE","route":"buyer/member/creator/drafts","observedCases":["entry-while-availability-pending","unrelated-buyer-empty","cancelled-and-confirmed-delete","return-to-creator-center"],"evidence":"../../handover/agent-2/evidence/dec17-creator-drafts.json","status":"PARTIAL_WEB"},
     {"candidateId":"WTX-CONTENT-SECTIONS-A-22808e303edb","kind":"PAGE","route":"admin/content/editor/home","observedCases":["open-home-editor-from-section","files-picker-with-pending-auth","invalid-artwork-leaves-draft-unchanged"],"evidence":"../../handover/agent-2/evidence/dec17-admin-home-artwork.json","status":"PARTIAL_WEB"},
     {"candidateId":"WTX-ADMIN-FINANCE-A-2326a1e74407","kind":"PAGE","route":"admin/finance/refunds/money-request-exceptions","observedCases":["authorized-exact-payment-and-request","limited-finance-staff-denied","provider-reference-excluded"],"evidence":"../../handover/agent-2/evidence/dec17-admin-money-requests.json","status":"PARTIAL_WEB"},

@@ -3,7 +3,7 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "9b28474ec1f9f9b795503fc4cf5245cc96e8de1905e57dddb190f08d70548a14",
+    "consumer": "4a1a4c4f8543e937de84f74c69a9e80cf0ea453c0a336e05c218d9338df2068a",
     "admin": "c0fd50ec8efbf7802944e0a537462d50f031826e992656243c3c593c68c21e97"
   },
   "summaries": {
@@ -1287,7 +1287,7 @@
     ["WTX-BUSINESS-SPACE-V-5d7ffaa84cbb-2","consumer","business","business-space","overlay","src/screens/businessSpace/BusinessSpaceGoodies.tsx",497,"Modal",[],"JSX candidate","NOT_AUDITED"],
     ["WTX-BUSINESS-SPACE-V-5d7ffaa84cbb-3","consumer","business","business-space","overlay","src/screens/businessSpace/BusinessSpaceGoodies.tsx",660,"Modal",[],"JSX candidate","NOT_AUDITED"],
     ["WTX-BUSINESS-SPACE-V-5d7ffaa84cbb-4","consumer","business","business-space","overlay","src/screens/businessSpace/BusinessSpaceGoodies.tsx",959,"Modal",[],"JSX candidate","NOT_AUDITED"],
-    ["WTX-BUSINESS-GENERAL-V-e889af5fc6b4","consumer","business","business-general","dispatch","src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx",83,"general/workspace",["GeneralFeaturePage"],"explicit JSX mount","NOT_AUDITED"],
+    ["WTX-BUSINESS-GENERAL-V-e889af5fc6b4","consumer","business","business-general","dispatch","src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx",107,"general/workspace",["GeneralFeaturePage"],"explicit JSX mount","NOT_AUDITED"],
     ["WTX-BUSINESS-DISPATCH-V-15dd30724001","consumer","business","business-dispatch","dispatch","src/screens/businessSpace/BusinessSpaceScreen.tsx",51,"feature",["FeatureRoute"],"PAGES","NOT_AUDITED"],
     ["WTX-BUSINESS-DISPATCH-V-a4412923b6f7","consumer","business","business-dispatch","dispatch","src/screens/businessSpace/BusinessSpaceScreen.tsx",51,"explore",["ExplorePage"],"PAGES","NOT_AUDITED"],
     ["WTX-BUSINESS-DISPATCH-V-9c0efb98bb4d","consumer","business","business-dispatch","dispatch","src/screens/businessSpace/BusinessSpaceScreen.tsx",51,"charts",["ChartsPage"],"PAGES","NOT_AUDITED"],
