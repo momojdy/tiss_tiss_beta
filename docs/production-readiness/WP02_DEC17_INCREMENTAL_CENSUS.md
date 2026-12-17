@@ -1,6 +1,6 @@
 # WP-02 · December 17 source reconciliation
 
-The audit pinned Consumer `d6c9e143` and Admin `d3a4adb`. The current paired census uses Consumer `c9954344` and Admin `4455c66` and records 617 dispatch declarations, 100 overlay sites, 6,549 interaction candidates and 185 scoped runtime records. The reconciliation groups 176 sources into 144 canonical surfaces. The counts include shared renderers, role variants and conditional JSX. [Screen inventory](MASTER_SCREEN_INVENTORY.json) · [Interaction inventory](INTERACTION_INVENTORY.json) · [Canonical and runtime map](RUNTIME_RECONCILIATION.json)
+The audit pinned Consumer `d6c9e143` and Admin `d3a4adb`. The current paired census uses Consumer `c9954344` and Admin `9f476b6` and records 617 dispatch declarations, 100 overlay sites, 6,549 interaction candidates and 186 scoped runtime records. The reconciliation groups 176 sources into 144 canonical surfaces. The counts include shared renderers, role variants and conditional JSX. [Screen inventory](MASTER_SCREEN_INVENTORY.json) · [Interaction inventory](INTERACTION_INVENTORY.json) · [Canonical and runtime map](RUNTIME_RECONCILIATION.json)
 
 | Area | Current route and control scope | Verification |
 | --- | --- | --- |

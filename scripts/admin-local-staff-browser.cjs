@@ -205,6 +205,14 @@ async function verify({ exportRoot, output, base, anonKey, actors, anonymous, ad
       await require('./admin-local-money-requests.cjs')({ actors, anonymous, pg, scenario, signIn, proof });
       return;
     }
+    if (process.env.WANTISS_BROWSER_CENSUS === 'admin-wallet-controls') {
+      await require('./admin-local-wallet-controls.cjs')({ actors, pg, scenario, signIn });
+      return;
+    }
+    if (process.env.WANTISS_BROWSER_CENSUS === 'admin-home-artwork') {
+      await require('./admin-local-home-artwork.cjs')({ actors, scenario, signIn });
+      return;
+    }
 
     await scenario('Active Super Admin sees all shell tabs and navigates between Overview and Analytics', () => signIn(superAdmin, 'super-admin-overview', async page => {
       await page.getByText('Platform & Overview', { exact: true }).waitFor({ timeout: 25000 });

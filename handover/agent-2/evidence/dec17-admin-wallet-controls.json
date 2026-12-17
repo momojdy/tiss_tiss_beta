@@ -1,0 +1,44 @@
+{
+  "consumerSource": "a210741282a0800048b131af622e69ebf634c191",
+  "adminSource": "4455c66c53c307940e18f6081ee9026f3f52fbbf",
+  "classification": "PASS",
+  "transport": "Real local HTTP through a loopback proxy and Docker exec TCP streams; no fabricated API response.",
+  "productionContacted": false,
+  "scenarios": [
+    {
+      "name": "Restricted staff can read their own grants and use only the live Analytics grant",
+      "classification": "PASS"
+    },
+    {
+      "name": "Ecosystem view grants permit the actual directory snapshot and do not grant adjacent domains",
+      "classification": "PASS"
+    },
+    {
+      "name": "Admin Wallet recovers a confirmed hold after a read outage, then releases the same receipt",
+      "classification": "PASS"
+    },
+    {
+      "name": "People staff with read-only permission cannot change the same Wallet",
+      "classification": "PASS"
+    }
+  ],
+  "viewport": "390×852",
+  "checks": {
+    "persistedHolds": 1,
+    "releaseSameReceipt": true,
+    "trackedWalletAccessStatuses": [
+      "active",
+      "under_review",
+      "active"
+    ],
+    "foreignAccountStayedActive": true,
+    "ownerBalancePreserved": true,
+    "readOnlyStaffHTTP": 403,
+    "injectedConfirmationFailureHTTP": 500
+  },
+  "screenshotSHA256": {
+    "wallet-hold-recovered.png": "74e43fa4904a85ebd59ede623d2b13f6fc52e35332a863745064db63e3eb8ede",
+    "wallet-restriction-recovery.png": "f63f5e987d2fccea41efec88f73229ebc96342e039c65c5c74cfbbffc1676c8f",
+    "wallet-read-only-denial.png": "05ce3bf04896ae3d7cf678a1e498c7ad2376846e4a3157e4d43fd91f91813117"
+  }
+}

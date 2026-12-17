@@ -1,0 +1,30 @@
+{
+  "consumerSource": "a210741282a0800048b131af622e69ebf634c191",
+  "adminSource": "9f476b6dcd36c3cf86fb29d53c026579ac7600bd",
+  "classification": "PASS",
+  "transport": "Real local HTTP through a loopback proxy and Docker exec TCP streams; no fabricated API response.",
+  "productionContacted": false,
+  "scenarios": [
+    {
+      "name": "Restricted staff can read their own grants and use only the live Analytics grant",
+      "classification": "PASS"
+    },
+    {
+      "name": "Ecosystem view grants permit the actual directory snapshot and do not grant adjacent domains",
+      "classification": "PASS"
+    },
+    {
+      "name": "Admin Home Files launches during a button press and rejects an unsupported file without writing artwork",
+      "classification": "PASS"
+    }
+  ],
+  "viewport": "390×852",
+  "checks": {
+    "filePickerOpenedWithPendingAuth": true,
+    "invalidFileRejected": true,
+    "assetWrites": 0
+  },
+  "screenshotSHA256": {
+    "home-artwork-file-chooser.png": "14a6f41a75e2c8b7eeffeee4a5eb291325b2adeffb08103f184d55b97366f0bb"
+  }
+}
