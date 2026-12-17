@@ -1,0 +1,66 @@
+{
+  "reference_count": 494,
+  "observed_count": 526,
+  "unchanged_reference_count": 494,
+  "changed_reference_versions": [],
+  "unchanged_empty_versions": 28,
+  "consumer_migrations": 359,
+  "admin_migrations": 68,
+  "identical_shared_paths": 51,
+  "new_versions_by_fingerprint_result": {
+    "same_version_fingerprint_match": [
+      "20261214073641",
+      "20261214075246",
+      "20261214100209",
+      "20261214100700",
+      "20261214103401",
+      "20261214122221",
+      "20261214124825",
+      "20261216081355",
+      "20261216082649",
+      "20261216091412",
+      "20261216092942",
+      "20261216121925",
+      "20261217033353",
+      "20261217034709"
+    ],
+    "same_version_other_fingerprint": [
+      "20261216075928",
+      "20261216083120"
+    ],
+    "alternate_version_fingerprint_match": [
+      "20261214111159",
+      "20261214120338",
+      "20261215100918",
+      "20261215104709",
+      "20261215122210",
+      "20261215132928",
+      "20261215150700",
+      "20261215150739",
+      "20261215172614",
+      "20261215184800",
+      "20261215185314",
+      "20261215185330",
+      "20261215185344",
+      "20261215191021",
+      "20261216072430"
+    ],
+    "no_tracked_fingerprint_match": [
+      "20261216115404"
+    ]
+  },
+  "reviewed_normalized_variants": {
+    "20261216075928": {
+      "source": "supabase/migrations/20261216075928_wallet_stable_receiving_qr_and_financial_notifications.sql",
+      "normalized_lines_match": true
+    },
+    "20261216083120": {
+      "source": "supabase/migrations/20261216083120_allow_php_and_cad_exchange_quotes.sql",
+      "normalized_lines_match": true
+    },
+    "20261216115404": {
+      "source": "supabase/operations/wallet_account_controls_candidate.sql",
+      "normalized_lines_match": true
+    }
+  }
+}

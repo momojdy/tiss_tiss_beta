@@ -1,0 +1,9 @@
+PASS: the tracked legacy publisher reproduced a conflicting owner for one synthetic draft ID.
+PASS: existing ownership conflicts stop the upgrade; accepted drafts reserve ownership and only their owner can publish or replay.
+✔ Creator draft IDs stay with their owner across the draft and legacy publication paths (1412.84875ms)
+PASS: owner-only analytics, same-slot view and comment replay, blocked reactions and discussion, and private Work and video storage row access.
+✔ Creator analytics, content interactions and media use current owner and relationship permissions (1560.123792ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+Process exit 0

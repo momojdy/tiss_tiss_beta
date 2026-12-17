@@ -1,0 +1,44 @@
+{
+  "operations": [
+    {
+      "scope": "account_controls",
+      "routine_present": true,
+      "relation_present": true
+    },
+    {
+      "scope": "card_topups",
+      "routine_present": false,
+      "relation_present": false
+    },
+    {
+      "scope": "closure",
+      "routine_present": false,
+      "relation_present": false
+    },
+    {
+      "scope": "identity_budget",
+      "routine_present": false,
+      "relation_present": false
+    },
+    {
+      "scope": "withdrawal_limits",
+      "routine_present": false,
+      "relation_present": false
+    }
+  ],
+  "wallet_cursor_rpc": false,
+  "creator_drafts_table": false,
+  "gifting_checkout_rpc": false,
+  "account_control_triggers": [
+    {
+      "enabled": true,
+      "trigger": "enforce_wallet_account_access",
+      "relation": "wallets"
+    },
+    {
+      "enabled": true,
+      "trigger": "lock_and_validate_wallet_restriction",
+      "relation": "wantiss_admin_account_restrictions"
+    }
+  ]
+}

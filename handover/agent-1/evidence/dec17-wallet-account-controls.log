@@ -1,0 +1,6 @@
+PASS: Wallet hold and debit serialize both ways; credits remain available and a block rolls back and writes audit history atomically.
+✔ Wallet holds serialize with real synthetic spend and preserve credits and audited blocks (1324.752695ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+Process exit 0
