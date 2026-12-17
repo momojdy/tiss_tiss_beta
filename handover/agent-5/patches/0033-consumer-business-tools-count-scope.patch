@@ -1,0 +1,121 @@
+diff --git a/src/screens/businessSpace/BusinessSpaceHomeScreen.tsx b/src/screens/businessSpace/BusinessSpaceHomeScreen.tsx
+index 215e1e8bbf6fe1c487a95a7bad1d95945890c528..e7d9dca9484679a4ebd4e9c24f194e45f011df70 100644
+--- a/src/screens/businessSpace/BusinessSpaceHomeScreen.tsx
++++ b/src/screens/businessSpace/BusinessSpaceHomeScreen.tsx
+@@ -21,6 +21,43 @@ import { supabase } from '../../lib/supabase';
+ 
+ import { Feature, FX, FM, FUI, useTheme, useS, money, rpc, useQ, useApp, Icon, Section, Empty, Skel, ErrBox, FIcon, Divided, RangeBar, Header, Banner, WalletCard, Checklist, ActionCard, ActivityRow, q } from "./BusinessSpaceShared";
+ 
++type FeatureStatus = { business_id: string; feature: string; status: string };
++
++async function readToolCounts<T>(scope: string, read: () => Promise<T>) {
++  try {
++    return { scope, value: await read() };
++  } catch {
++    return { scope, value: null };
++  }
++}
++
++async function readGoodiesToolCounts(businessId: string) {
++  const [products, builders, orders] = await Promise.all([
++    supabase.from('goodies_products').select('id', { count: 'exact', head: true }).eq('business_id', businessId),
++    q<unknown>(supabase.from('goodies_builder_configs').select('business_id,config').eq('business_id', businessId).eq('enabled', true)),
++    supabase.from('goodies_orders').select('id', { count: 'exact', head: true }).eq('business_id', businessId)
++      .not('status', 'in', '(completed,cancelled,declined,expired)'),
++  ]);
++  if (products.error || orders.error || products.count === null || orders.count === null
++    || !Number.isSafeInteger(products.count) || products.count < 0 || !Number.isSafeInteger(orders.count) || orders.count < 0
++    || !Array.isArray(builders) || !builders.every(row => row?.business_id === businessId
++      && row.config && typeof row.config === 'object' && !Array.isArray(row.config))) {
++    throw new Error('Counts unavailable');
++  }
++  return {
++    listings: products.count + builders.filter(row => row.config.enabled !== false && row.config.available !== false).length,
++    openOrders: orders.count,
++  };
++}
++
++async function readLegacyToolCounts(businessId: string) {
++  const [listings, orders] = await Promise.all(['listings', 'feature_orders'].map(table =>
++    q<unknown>(supabase.from(table).select('business_id,feature,status').eq('business_id', businessId))));
++  const valid = (rows: unknown): rows is FeatureStatus[] => Array.isArray(rows) && rows.every(row =>
++    row?.business_id === businessId && typeof row.feature === 'string' && typeof row.status === 'string');
++  if (!valid(listings) || !valid(orders)) throw new Error('Counts unavailable');
++  return { listings, orders };
++}
+ 
+ export function Home() {
+   const accountCopy = useManagedAccountCopy("dictionary.account.vendor.businessspacehomescreen");
+@@ -29,13 +66,18 @@ export function Home() {
+   const sum = useQ(() => getBusinessFinancialSummary(app), [biz.id, range.from, range.to, app.tick,isGoodiesWorkspace(app)]);
+   const act = useQ(() => businessActions(app), [biz.id, app.tick,isGoodiesWorkspace(app)]);
+   const feed = useQ(() => businessActivity(app,5), [biz.id, app.tick,isGoodiesWorkspace(app)]);
+-  const cnt = useQ(async () => ({
+-    l: isGoodiesWorkspace(app)?[]:await q<any[]>(supabase.from('listings').select('feature,status').eq('business_id', biz.id)),
+-    p: await q<any[]>(supabase.from('goodies_products').select('id').eq('business_id', biz.id)),
+-    b: await q<any[]>(supabase.from('goodies_builder_configs').select('builder_id,enabled,config').eq('business_id', biz.id).eq('enabled', true)),
+-    g: await (async()=>{const {count,error}=await supabase.from('goodies_orders').select('id',{count:'exact',head:true}).eq('business_id',biz.id).not('status','in','(completed,cancelled,declined,expired)');if(error)throw error;return count||0;})(),
+-    o: isGoodiesWorkspace(app)?[]:await q<any[]>(supabase.from('feature_orders').select('feature,status').eq('business_id', biz.id))
+-  }), [biz.id, app.tick,isGoodiesWorkspace(app)]);
++  const tools = meta.feats.slice(0, 5);
++  const dedicatedGoodies = isGoodiesWorkspace(app);
++  const hasGoodiesTool = tools.some(item => item.feature === 'goodies');
++  const hasLegacyTool = !dedicatedGoodies && tools.some(item => item.feature !== 'goodies' && item.feature !== 'general');
++  const countScope = JSON.stringify([app.userId, biz.id, app.tick, dedicatedGoodies]);
++  const goodies = useQ(() => hasGoodiesTool ? readToolCounts(countScope, () => readGoodiesToolCounts(biz.id)) : Promise.resolve(null),
++    [countScope, hasGoodiesTool]);
++  const legacy = useQ(() => hasLegacyTool ? readToolCounts(countScope, () => readLegacyToolCounts(biz.id)) : Promise.resolve(null),
++    [countScope, hasLegacyTool]);
++  const goodiesCounts = hasGoodiesTool && !goodies.l && goodies.d?.scope === countScope ? goodies.d.value : undefined;
++  const legacyCounts = hasLegacyTool && !legacy.l && legacy.d?.scope === countScope ? legacy.d.value : undefined;
++  const unavailableCountCopy = accountCopy("copy_e2544bccb4a3", "Counts unavailable");
+   const validMoney = (value:unknown) => (typeof value==='number'||(typeof value==='string'&&!!value.trim()))&&Number.isFinite(Number(value));
+   const summaryValid = !!sum.d && (!isGoodiesWorkspace(app)||sum.d.business_id===biz.id) && validMoney(sum.d.available) && validMoney(sum.d.pending) && validMoney(sum.d.revenue);
+   const d = summaryValid ? sum.d : null, refreshing = !!d && (sum.l || act.l);
+@@ -45,10 +87,17 @@ export function Home() {
+   const rev = Number(d?.revenue ?? 0), prev = Number(d?.prev_revenue ?? 0), growth = prev ? ((rev - prev) / Math.abs(prev)) * 100 : null;
+   const ser: { d: string; v: number }[] = d?.series ?? [], mx = Math.max(1, ...ser.map(x => Math.abs(x.v))), hasSales = ser.some(x => x.v !== 0);
+   const actions: any[] = act.d ?? [];
+-  const open = (k: string) => k==='goodies' ? cnt.d?.g || 0 : (cnt.d?.o ?? []).filter((o: any) => o.feature === k && !FX.FM[k].flow.slice(-1).includes(o.status) && o.status !== 'Cancelled').length;
+-  const lcount = (k: string) => k === 'goodies'
+-    ? (cnt.d?.p ?? []).length + (cnt.d?.b ?? []).filter((row: any) => row.config?.enabled !== false && row.config?.available !== false).length
+-    : (cnt.d?.l ?? []).filter((l: any) => l.feature === k && l.status !== 'archived').length;
++  const toolSummary = (feature: string) => {
++    if (feature === 'general') return 'Physical products';
++    const counts = feature === 'goodies' ? goodiesCounts : legacyCounts;
++    if (counts === null || (dedicatedGoodies && feature !== 'goodies')) return unavailableCountCopy;
++    if (counts === undefined) return accountCopy("copy_ba3bbbe10d8b", "Loading…");
++    if ('openOrders' in counts) return `${counts.listings} listings · ${counts.openOrders} open`;
++    const finalStatus = FX.FM[feature]?.flow.at(-1);
++    const listings = counts.listings.filter(row => row.feature === feature && row.status !== 'archived').length;
++    const open = counts.orders.filter(row => row.feature === feature && row.status !== finalStatus && row.status !== 'Cancelled').length;
++    return `${listings} listings · ${open} open`;
++  };
+   return (
+     <ScrollView contentContainerStyle={{ padding: 16, paddingTop: ins.top + 12, paddingBottom: 130, gap: 14 }} showsVerticalScrollIndicator={false}
+       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={app.bump} tintColor={t.blue} />}>
+@@ -62,7 +111,10 @@ export function Home() {
+       </Pressable> : null}
+       {sum.l&&!d ? <Skel h={140} /> : sum.e||!d ? <ErrBox e="Financial summary unavailable." retry={() => { sum.reload(); app.bump(); }} /> : <WalletCard available={d.available} pending={d.pending} title={isGoodiesWorkspace(app)?accountCopy("copy_d14661766dcc", "GOODIES AVAILABLE"):undefined} payoutLabel={isGoodiesWorkspace(app)?d.wallet_ready?"Wantiss Wallet":"Create Wantiss Wallet":undefined} />}
+       {act.e ? <ErrBox e={act.e} retry={act.reload} /> : act.l&&!act.d ? <Skel h={65} /> : null}
+-      {cnt.e ? <ErrBox e={cnt.e} retry={cnt.reload} /> : null}
++      {goodiesCounts === null || legacyCounts === null ? <ErrBox description={unavailableCountCopy} retry={() => {
++        if (goodiesCounts === null) void goodies.reload();
++        if (legacyCounts === null) void legacy.reload();
++      }} /> : null}
+       {!hasF ? (
+         <>
+           <Checklist />
+@@ -109,10 +161,10 @@ export function Home() {
+           {actions.length ? <ActionCard actions={actions} /> : null}
+           <Section title={accountCopy("copy_87d8273f3dda", "Business Tools")} right={`${meta.feats.length} enabled`} />
+           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>
+-            {meta.feats.slice(0, 5).map(f => (
++            {tools.map(f => (
+               <Pressable key={f.feature} onPress={() => app.go('feature', { k: f.feature })} style={{ width: '31.5%', minHeight: 112, borderRadius: 16, padding: 11, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
+                 <FIcon k={f.feature} size={38} /><Text style={[s.rt, { fontSize: 11, marginTop: 8 }]}>{FX.FM[f.feature]?.name}</Text>
+-                <Text style={{ fontSize: 10, color: t.mute, marginTop: 3 }}>{f.feature === "general" ? "Physical products" : cnt.l ? accountCopy("copy_ba3bbbe10d8b", "Loading…") : cnt.e ? accountCopy("copy_e2544bccb4a3", "Counts unavailable") : `${lcount(f.feature)} listings · ${open(f.feature)} open`}</Text>
++                <Text style={{ fontSize: 10, color: t.mute, marginTop: 3 }}>{toolSummary(f.feature)}</Text>
+                 <Text style={{ fontSize: 10, color: t.good, fontWeight: '700', marginTop: 3 }}>{accountCopy("copy_597137f2c0f6", "● Active")}</Text>
+               </Pressable>))}
+             <Pressable onPress={() => app.go('explore')} style={{ width: '31.5%', minHeight: 112, borderRadius: 16, padding: 11, backgroundColor: t.soft, justifyContent: 'space-between' }}>

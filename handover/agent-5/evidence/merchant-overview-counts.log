@@ -1,0 +1,39 @@
+Agent 5 Business Space overview count candidate 0033
+Consumer b4894263edc093cd6b190102fdaf6bd297311553
+Admin 5fbca5fdace541729ee7b9becfd1c3f2655f77c6
+Commands: see dec17/MERCHANT-OVERVIEW-COUNTS.md.
+
+Unpatched Overview, Consumer c04f78e0378f04bc3972d00e84d6843ffe6f187c, same Overview source
+not ok 1 - A5-MERCHANT-OVERVIEW-01 keeps confirmed Goodies counts when legacy counts fail
+not ok 2 - A5-MERCHANT-OVERVIEW-02 keeps confirmed legacy counts when the Goodies exact count is unavailable
+not ok 3 - A5-MERCHANT-OVERVIEW-03 separates zero and loading and hides earlier counts across a scope change
+not ok 4 - A5-MERCHANT-OVERVIEW-04 rejects unscoped rows, malformed builders and missing status data
+not ok 5 - A5-MERCHANT-OVERVIEW-05 reads only the source families needed by the visible tools
+# tests 5
+# pass 0
+# fail 5
+
+0033 standalone and related Consumer regressions on the original base
+# tests 57
+# pass 57
+# fail 0
+
+0033 and 0032 together on the refreshed base
+ok 22 - A5-MERCHANT-OVERVIEW-01 keeps confirmed Goodies counts when legacy counts fail
+ok 23 - A5-MERCHANT-OVERVIEW-02 keeps confirmed legacy counts when the Goodies exact count is unavailable
+ok 24 - A5-MERCHANT-OVERVIEW-03 separates zero and loading and hides earlier counts across a scope change
+ok 25 - A5-MERCHANT-OVERVIEW-04 rejects unscoped rows, malformed builders and missing status data
+ok 26 - A5-MERCHANT-OVERVIEW-05 reads only the source families needed by the visible tools
+# tests 68
+# pass 68
+# fail 0
+
+Paired Admin Home parity on the refreshed Consumer base
+# tests 202
+# pass 202
+# fail 0
+
+Both patch files apply independently to the refreshed base with whitespace validation: exit 0.
+
+The new cases use synthetic response fixtures. No hosted queries or operational writes were performed.
+Consumer tsc --noEmit and configured lint (two Goodies files): exit 0.

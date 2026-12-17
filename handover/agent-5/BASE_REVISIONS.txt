@@ -101,3 +101,7 @@ Tiss Admin cef8f23ac75a450e88ae0d72179a66c9a43420c0
 Business Space order read scope candidate
 Consumer aeb54c8ab87f051a1e66941a663c00b4bd64cfa3
 Tiss Admin 5fbca5fdace541729ee7b9becfd1c3f2655f77c6
+
+Business Space overview counts candidate
+Consumer b4894263edc093cd6b190102fdaf6bd297311553
+Tiss Admin 5fbca5fdace541729ee7b9becfd1c3f2655f77c6

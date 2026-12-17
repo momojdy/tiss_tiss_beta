@@ -15,7 +15,7 @@ Agent 2 owns paired application integration. Agent 3 can check authored strings 
 
 ## Integrated Admin registry replay
 
-Admin main `5fbca5fdace541729ee7b9becfd1c3f2655f77c6` contains the exact Account Studio registry from patch 0031. For the paired replay, use this clean Admin revision and apply only patch 0030 to Consumer `3a74ad6cc53cf969a7e36fe6bab86b79ca093832`. Fourteen focused and CMS checks, six existing disposable PostgreSQL Creator cases, both type checks and configured Consumer lint passed. Consumer integration and mounted checks remain pending.
+Admin main `5fbca5fdace541729ee7b9becfd1c3f2655f77c6` contains the exact Account Studio registry from patch 0031. For the paired replay, use this clean Admin revision and apply only patch 0030 to Consumer `3a74ad6cc53cf969a7e36fe6bab86b79ca093832`. Fourteen focused and CMS checks, six existing disposable PostgreSQL Creator cases, both type checks and configured Consumer lint passed. Agent 2 integrated the Consumer change at `9a3513d613cc98a2904a60e66ea48aa870a65c6f` and verified the exact flow in mounted Chromium. [Controlled integration](../../agent-2/evidence/dec17-creator-drafts.json)
 
 ## Reproduction
 
