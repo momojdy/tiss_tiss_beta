@@ -36,6 +36,7 @@ const publicStayzRows = stayzManifest?.properties.filter(row => row.state === 'p
 })) ?? [];
 const diagnostic = 'Synthetic listing error: inventory-qa.example.test';
 let nextInventoryReadFails = false;
+let inventoryEmpty = false;
 
 async function expandCarousel(page, context) {
   const carousel = page.getByTestId('home-category-carousel');
@@ -63,7 +64,7 @@ async function handle({ route, method, endpoint, url, respond }) {
     } else if (nextInventoryReadFails) {
       nextInventoryReadFails = false;
       await respond({ message: diagnostic }, 400);
-    } else await respond(publicStayzRows);
+    } else await respond(inventoryEmpty ? [] : publicStayzRows);
     return true;
   }
   if (method !== 'POST') return false;
@@ -155,17 +156,24 @@ async function handle({ route, method, endpoint, url, respond }) {
           if (dark) {
             await tab('Profile').click();
             await page.getByRole('switch').click();
+            await tab('Home').click();
           }
           if (inventoryCase) {
+            const openHotels = async () => {
+              const category = page.getByRole('button').filter({ has: page.getByText('Hotels', { exact: true }) }).first();
+              await category.evaluate(node => node.scrollIntoView({ block: 'center' }));
+              await category.tap();
+            };
             nextInventoryReadFails = true;
-            await label('Hotels').tap();
+            await openHotels();
             await label('Results').waitFor();
             await label('Something went wrong').waitFor();
             result.internalDiagnosticVisible = await label(diagnostic).isVisible();
             if (process.env.EXPECT_STAYZ_RECOVERY_COPY === '1') {
               assert.equal(result.internalDiagnosticVisible, false);
-              await label('Please try again.').waitFor();
+              await page.getByRole('alert').getByText('Please try again.', { exact: true }).waitFor();
             }
+            await page.screenshot({ path: path.join(out, 'stayz-inventory-error.png'), animations: 'disabled' });
             await button('Try again').click();
             await label('3 stays found').waitFor();
             for (const item of publicStayzRows) await label(item.title).waitFor();
@@ -182,30 +190,35 @@ async function handle({ route, method, endpoint, url, respond }) {
             result.publishedRows = publicStayzRows.length;
             result.pendingAndPausedExcludedByFixture = true;
             result.propertyReturnedToResults = true;
+            inventoryEmpty = true;
+            await openHotels();
+            await label('No stays match').waitFor();
+            assert.equal(await label(diagnostic).count(), 0);
+            result.emptyAfterReload = true;
           } else {
-          const saved = tab('Saved');
-          await saved.click();
-          await label('Nothing saved yet').waitFor();
-          assert.equal(await saved.getAttribute('aria-selected'), 'true');
-          result.selectedState = 'true';
-          const messages = tab('Messages').getByText('Messages', { exact: true });
-          result.messages = await messages.evaluate(node => {
-            const style = getComputedStyle(node);
-            return { width: node.clientWidth, contentWidth: node.scrollWidth,
-              font: style.fontSize, ellipsis: style.textOverflow,
-              margin: style.margin, parentWidth: node.parentElement.clientWidth };
-          });
-          if (process.env.EXPECT_STAYZ_DOCK_FIT === '1') assert(result.messages.contentWidth <= result.messages.width + 1);
+            const saved = tab('Saved');
+            await saved.click();
+            await label('Nothing saved yet').waitFor();
+            assert.equal(await saved.getAttribute('aria-selected'), 'true');
+            result.selectedState = 'true';
+            const messages = tab('Messages').getByText('Messages', { exact: true });
+            result.messages = await messages.evaluate(node => {
+              const style = getComputedStyle(node);
+              return { width: node.clientWidth, contentWidth: node.scrollWidth,
+                font: style.fontSize, ellipsis: style.textOverflow,
+                margin: style.margin, parentWidth: node.parentElement.clientWidth };
+            });
+            if (process.env.EXPECT_STAYZ_DOCK_FIT === '1') assert(result.messages.contentWidth <= result.messages.width + 1);
 
-          const back = button('Back').filter({ visible: true }).last();
-          result.back = await back.evaluate(node => ({
-            surface: getComputedStyle(node).backgroundColor, icon: getComputedStyle(node.firstElementChild).color,
-            width: node.offsetWidth, height: node.offsetHeight,
-          }));
-          if (expectAppearance) {
-            assert.equal(result.back.surface, dark ? 'rgb(27, 33, 41)' : 'rgb(255, 255, 255)');
-            assert.deepEqual([result.back.width, result.back.height], [36, 36]);
-          }
+            const back = button('Back').filter({ visible: true }).last();
+            result.back = await back.evaluate(node => ({
+              surface: getComputedStyle(node).backgroundColor, icon: getComputedStyle(node.firstElementChild).color,
+              width: node.offsetWidth, height: node.offsetHeight,
+            }));
+            if (expectAppearance) {
+              assert.equal(result.back.surface, dark ? 'rgb(27, 33, 41)' : 'rgb(255, 255, 255)');
+              assert.deepEqual([result.back.width, result.back.height], [36, 36]);
+            }
           }
         } else {
           const profile = tab('Profile');

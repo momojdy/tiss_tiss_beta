@@ -1,0 +1,11 @@
+diff --git a/src/screens/Stayz/stayzResultsScreen.tsx b/src/screens/Stayz/stayzResultsScreen.tsx
+index 21a8ba9..2da5b6b 100644
+--- a/src/screens/Stayz/stayzResultsScreen.tsx
++++ b/src/screens/Stayz/stayzResultsScreen.tsx
+@@ -90,5 +90,5 @@ export const StayzResultsScreen = () => {
+         </ScrollView>
+       ) : error ? (
+-        <StayzErrorView message={error} onRetry={reload} />
++        <View accessibilityRole="alert"><StayzErrorView onRetry={reload} /></View>
+       ) : list.length === 0 ? (
+         <StayzStateView icon="search-outline" title="No stays match" body="Change your dates or clear some filters." action={count ? 'Clear filters' : 'Change search'} onAction={() => (count ? setFilters(defaultFilters()) : nav.goBack())} />

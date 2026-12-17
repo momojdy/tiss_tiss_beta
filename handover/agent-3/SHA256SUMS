@@ -1,4 +1,4 @@
-4e053abe7dd83f5f8026d8e29561bc40fa920a7ae7718eb7ed482930687f139b  ./AGENT_HANDOVER.md
+388df856ed7683fead678359245e83f064a5c4c71ea3a28e2f38703d8febe8d1  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -20,11 +20,12 @@ b1e9fde36a99b895969c827d3f423c2bfd96d87a7d1352f1818aa06f8a502404  ./patches/0009
 6fc695dd89610b74ff6d7a7f9db2677ab14b77e938e68e46b0a69853c370e789  ./patches/0010-feature-dock-tab-semantics.patch
 9986747e83f698b3061a862d7c303524d6456ed22074b3daba087a49774a22ab  ./patches/0011-feature-appearance-controls.patch
 a5a2156510c081443f09b48ddd4c0ca4d53ca1356518f69b998d17995aeae3fb  ./patches/0012-stayz-compact-dock-label.patch
-1c370c232412d67a53e35d22a6dad974bcbb4468f27cd3be0d3683de029e2619  ./scripts/README.md
+ffcbfb002d4655c7121c72bc931ffd6e59379ac427e63b008c682f7b31821266  ./patches/0013-stayz-results-recovery-feedback.patch
+01e2a6004423fd876958f71ae7dc3bf542507fd85cb74f992e7b90a85b40733f  ./scripts/README.md
 78ce5654edf138c159a605ebda6fd53031ea120595762ca555e53bf31e3acd2e  ./scripts/admin-home-visual.cjs
 b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy-bindings.cjs
 90730f03b752ad21a6e81c13703be2b226eef713b70f72e54ac419cedfcaf30d  ./scripts/copy-coverage.cjs
-8efc78d87a5251af9c9ebdfe7ddc85c15629ec87b701216a6f1187bce37c05a1  ./scripts/feature-visual.cjs
+4b1176d15621ae442a39f51b72983a05d96c6bda0f9dd7b356be112d754af8ba  ./scripts/feature-visual.cjs
 3eb2f39ca4bc1123c03bd42014d4151f3229fabd190ba6091c46822e27c7f071  ./scripts/fixture.cjs
 cc3684a4d9987e3a002c3e965e78091aaebd8d0fb9be0d743223fecf506c6444  ./scripts/member-visual.cjs
 1a2452e1e2f75fea3db6a3bc0412203574f5d95fd9f6aa4f60e3076cb0acdacf  ./scripts/purchase-visual.cjs
@@ -133,7 +134,7 @@ eff8967e33e10f3828fface85e867f4022263b59dd21f055e8803189f821a2b5  ./verification
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-ht.log
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-zh-Hans.log
 0ad534d51788ba0a1a6c20f479e16e468abe3f2e4db8efef5e67ca2f6200cd90  ./verification/main-purchase-failures.log
-a7e7a0fc0fca8c97366001dc977c8dd2306160dadfdf23ce6024f3e98023e20a  ./verification/next-visual/README.md
+0fd39f86825da420252a57820d0921318c21d9665cba300f919c8fbd956da272  ./verification/next-visual/README.md
 811e3116a8649c2a0c56ff047410ae12cf86a789eee7a21ea29733f9fe2f462d  ./verification/next-visual/after-analytics-en-light.log
 1bb7bd375678f5ac5b184a1b16e05437869fa99cd36c497c3e2d8a7a14a4b08a  ./verification/next-visual/after-analytics-es-dark.log
 1b3ebee8fe1f9f714eccbec4bbd7bc5412e6ebe385ba31b31920df47a8f8ac16  ./verification/next-visual/after-analytics-fr-dark.log
@@ -173,6 +174,9 @@ b601ba391b7d7a37f677acc610f1ca5b307655357465a7a7e554c4e81627346f  ./verification
 671f37e16be0ff3e13b41999b7823b5a408068e989346479bdaf9e1a022242ac  ./verification/next-visual/stayz-dock-fit-before.log
 3c0d6535ba08349edb9da0f28b0451d10e1ea69c47c1713215291ca5e75bceb5  ./verification/next-visual/stayz-inventory-baseline.log
 4ca568752176677e2cfff14acbd5df3b872d8268962eec25952a693d322dee00  ./verification/next-visual/stayz-light-baseline.json
+d02a00d12385056300b66db4a04bbbe7146bdcd07188e30cbef6d718a3c94d47  ./verification/next-visual/stayz-recovery-dark.log
+888ad32e755d18a6eaff0d5267b89165e1c7c5952ef5d0cd3497426dc8d39113  ./verification/next-visual/stayz-recovery-light.log
+88eb12faf3677d134316ccc6b4c61301c68efd4ee308789c51e2c9068780a21f  ./verification/next-visual/stayz-results-recovery-light.png
 c7324adcffbff3ac5562f7f77374431298bcef48bfbfa54168952f22ffb912ff  ./verification/next-visual/stayz-saved-dark.png
 5f38b2655626cad3b8b2aa5ca6ceb101053d229d739295422d76bca80af2ab11  ./verification/protected-regressions.md
 5dc55f12bd6c2978722584226397982e2c4a5e05c655eebe51d4176100e12145  ./verification/size-archive-build.log

@@ -63,3 +63,6 @@ Build the Consumer checkpoint with the applicable build repair. Run `MEMBER_CASE
 
 
 For the compact Stayz Messages label use `VISUAL_FEATURE=stayz VISUAL_MODE=dark EXPECT_STAYZ_DOCK_FIT=1` with patch 0012. To check the Goodies dock language set `VISUAL_FEATURE=goodies`, `EXPECT_FEATURE_TABS=1` and `VISUAL_LOCALE=en|ht|fr|es|zh-Hans`. The test resolves existing labels from the tracked Goodies dictionary. For Creator draft retry use `MEMBER_CASE=draft-recovery`.
+
+
+For Stayz Results recovery, set `VISUAL_FEATURE=stayz STAYZ_CASE=inventory` and run the feature harness. Use `EXPECT_STAYZ_RECOVERY_COPY=1` after patch 0013. The runner consumes Agent 4's tracked synthetic property manifest and intercepts the Buyer reads.

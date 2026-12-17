@@ -8,7 +8,7 @@ Agent 3 reserves the existing Buyer Goodies dock in `src/features/Goodies/Goodie
 
 ## Stayz Results recovery reservation
 
-Agent 3 reused Agent 4’s published property IDs in the mounted Buyer route. Results reproduced a raw user-visible service diagnostic before retrying successfully. Agent 3 reserves only the local Results error body for the existing Stayz generic retry text. Agent 2 retains application integration. [Mounted baseline](verification/next-visual/README.md)
+Agent 3 reused Agent 4’s published property IDs in the mounted Buyer route. Results reproduced a raw user-visible service diagnostic before retrying successfully. [Patch 0013](patches/0013-stayz-results-recovery-feedback.patch) uses the existing generic retry alert. Both browser themes passed retry, the three published fixture rows, property return and the separate empty response. Agent 2 retains application integration. [Mounted results](verification/next-visual/README.md)
 
 ## Current Skin Archive build reservation
 
