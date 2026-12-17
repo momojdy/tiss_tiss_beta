@@ -8,6 +8,12 @@ Business Space shows the primary selling market and checkboxes for additional ma
 
 The CEEKAY pilot uses Haïti as its primary market. Its additional requested markets are the Dominican Republic, United States and Canada, the other three permitted countries currently listed in Wantiss. The Philippines is excluded. The merchant sets delivery coverage and zero-fee delivery in Fulfillment for the cities the store serves. Market selection retains the existing pilot audience rules.
 
+## CEEKAY catalogue verification
+
+All 633 authorized CEEKAY Taobao listings are published in the private Haïti pilot. Stored JPEG verification matched all 3,162 supplier gallery photos. Three listings have four photos and 630 have five. Each listing records a USD retail offer and a five-unit minimum in its description. Sellable stock is unavailable while merchant inventory is unconfirmed. The Dominican Republic, United States and Canada are selected on every listing and await merchant delivery areas. The Philippines has zero listing assignments. No new Apify extraction was required for the galleries.
+
+Live checks returned the pilot product through authenticated search and New Arrivals, verified its five stored buyer gallery images, and denied the same result to an unauthorized account. General checkout, subscription billing and settlement stayed disabled. TypeScript, configured lint, General contracts, Edge validation, shared rollback checks and Expo exports passed. The protected Home source check passed, and the full design preview suite retained the same nine pre-existing failures. Native-device acceptance remains pending.
+
 ## Highshop and public browsing
 
 Eligible merchants can open a first Business Space workspace while their business application is under review. General and Goodies can be activated during review. Other features and additional workspaces require verification for these first catalogue workspaces. Staff continue to review the application and its documents in Tiss Admin. Approval verifies the same workspace. A final restriction blocks General and Goodies posting.
