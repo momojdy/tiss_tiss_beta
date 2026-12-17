@@ -2,7 +2,7 @@
 
 ## Shop-message preview reservation
 
-Agent 3 reserves the Shop messages title passed from the Notifications detail branch and the two per-shop management rows in `PreviewShopMessageSettings.tsx`. Consumer `b9ba30a14129a23aa20d7b103ce8e20e0e7fcd85` mounted the supported preview route and exposed an English screen heading after a synthetic French title appeared on its entry. The two management rows expose the same button name. Agent 2 retains application integration and the full Settings and messaging surfaces. The candidate will use the existing approved copy field and existing visible row descriptions. Agent 3 also reserves the WT-COM-D04 test expectation for its exact Me Notifications route.
+Agent 3 reserves the Shop messages title passed from the Notifications detail branch and the two per-shop management rows in `PreviewShopMessageSettings.tsx`. Consumer `b9ba30a14129a23aa20d7b103ce8e20e0e7fcd85` mounted the supported preview route and exposed an English screen heading after a synthetic French title appeared on its entry. The two management rows expose the same button name. Agent 2 retains application integration and the full Settings and messaging surfaces. The candidate will use the existing approved copy field and existing visible row descriptions. Agent 3 also reserves the WT-COM-D04 test expectation for its exact Me Notifications route. The exact `accountCopy` record for `PreviewShopMessageSettings.tsx` in `WTX_DEC17_REVIEWED_SURFACES.json` is reserved for a reversible candidate.
 
 ## General pilot presentation candidate
 
