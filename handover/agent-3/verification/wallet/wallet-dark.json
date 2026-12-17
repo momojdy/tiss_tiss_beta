@@ -1,0 +1,90 @@
+{
+  "viewport": {
+    "width": 320,
+    "height": 658
+  },
+  "cases": [
+    {
+      "feature": "Cash In",
+      "weight": "400",
+      "background": "rgb(21, 30, 21)",
+      "height": 100,
+      "viewport": 320
+    },
+    {
+      "feature": "Local Banks expansion",
+      "beforeExpanded": "true",
+      "afterExpanded": "false"
+    },
+    {
+      "feature": "Withdraw",
+      "weight": "600",
+      "background": "rgb(21, 30, 21)",
+      "height": 100,
+      "viewport": 320
+    },
+    {
+      "feature": "Utility",
+      "weight": "400",
+      "background": "rgb(21, 30, 21)",
+      "height": 100,
+      "viewport": 320
+    },
+    {
+      "feature": "Categories",
+      "weight": "400",
+      "background": "rgb(21, 30, 21)",
+      "height": 100,
+      "viewport": 320
+    },
+    {
+      "feature": "Electric Utilities",
+      "weight": "400",
+      "background": "rgb(21, 30, 21)",
+      "height": 100,
+      "viewport": 320
+    },
+    {
+      "feature": "Review Bill",
+      "weight": "400",
+      "background": "rgb(21, 30, 21)",
+      "height": 100,
+      "viewport": 320
+    },
+    {
+      "feature": "Utility local bill validation, total, and draft return"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "dark-wallet-home.png",
+      "state": "wallet-home",
+      "viewport": {
+        "width": 320,
+        "height": 658
+      },
+      "theme": "dark",
+      "mode": "reduced motion"
+    },
+    {
+      "file": "dark-utility.png",
+      "state": "utility",
+      "viewport": {
+        "width": 320,
+        "height": 658
+      },
+      "theme": "dark",
+      "mode": "reduced motion"
+    },
+    {
+      "file": "dark-utility-review.png",
+      "state": "utility-review",
+      "viewport": {
+        "width": 320,
+        "height": 658
+      },
+      "theme": "dark",
+      "mode": "reduced motion"
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const serve = require('../../../scripts/serve-census-export.cjs');
+const { visit } = require('./fixture.cjs');
+
+const root = process.argv[2];
+const out = process.argv[3];
+if (!root || !out) throw new Error('Pass the Expo web export and a new evidence directory.');
+const kind = process.env.VISUAL_CASE || 'wallet';
+const mode = process.env.VISUAL_MODE || 'light';
+const narrow = mode === 'dark';
+const viewport = narrow ? { width: 320, height: 658 } : { width: 430, height: 932 };
+const server = serve(path.resolve(root));
+const cases = [];
+const screenshots = [];
+
+(async () => {
+  fs.mkdirSync(out, { recursive: true });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  try {
+    const setupPage = kind === 'guide' ? page => page.addInitScript(() => {
+      const BaseObserver = window.ResizeObserver;
+      let paused = false;
+      const held = [];
+      window.holdWalletGuideLayout = () => { paused = true; };
+      window.releaseWalletGuideLayout = () => {
+        paused = false;
+        held.splice(0).forEach(run => run());
+      };
+      window.ResizeObserver = class extends BaseObserver {
+        constructor(report) {
+          super((entries, observer) => {
+            const postpone = entry => paused && entry.target.closest('[data-testid="wallet-topup-guide"]');
+            const later = entries.filter(postpone);
+            const now = entries.filter(entry => !postpone(entry));
+            if (now.length) report(now, observer);
+            if (later.length) held.push(() => report(later, observer));
+          });
+        }
+      };
+    }) : undefined;
+    await visit({ origin, viewport, reducedMotion: narrow ? 'reduce' : 'no-preference', setupPage, exercise: async ({page, button, label}) => {
+      const header = page.getByTestId('wallet-page-header');
+      const guide = page.getByTestId('wallet-topup-guide');
+      const save = async state => {
+        const file = mode + '-' + state + '.png';
+        await page.evaluate(() => document.fonts.ready);
+        await page.screenshot({ path: path.join(out, file), animations: 'disabled' });
+        screenshots.push({ file, state, viewport, theme: mode, mode: narrow ? 'reduced motion' : 'regular motion' });
+      };
+      async function walletHeader(title, weight) {
+        const subject = header.getByText(title, { exact: true });
+        await subject.waitFor();
+        const geometry = await subject.evaluate(node => {
+          const s = getComputedStyle(node);
+          return { weight: s.fontWeight, background: getComputedStyle(node.parentElement).backgroundColor,
+            height: node.parentElement.getBoundingClientRect().height, viewport: document.documentElement.scrollWidth };
+        });
+        assert.equal(geometry.height, 100, title);
+        assert.equal(geometry.viewport, viewport.width);
+        if (weight) assert.equal(geometry.weight, weight, title);
+        cases.push({ feature: title, ...geometry });
+        return geometry;
+      }
+      const back = () => button('Back', header).click();
+      await page.getByTestId('home-dock-me').click();
+      await label('Wallet').click();
+      await button('Cash In').waitFor();
+      if (narrow) {
+        await page.getByTestId('wallet-quick-menu').click();
+        const menu = page.getByTestId('wallet-quick-menu-sheet');
+        await menu.waitFor();
+        await menu.getByText(/dark/i).filter({ visible: true }).first().click();
+        await menu.waitFor({ state: 'hidden' });
+      }
+      if (kind === 'details') {
+        await button('Account').click();
+        await walletHeader('Wallet account','400');
+        await button(/^Nationality:/).click();
+        await label('What’s your nationality?').waitFor();
+        await page.getByRole('switch',{name:'Dual nationality',exact:true}).waitFor();
+        await button('Close nationality picker').click();
+        await button('Account details').click();
+        await walletHeader('Account details');
+        await back();
+        await button('Transaction history').click();
+        await walletHeader('Transaction history');
+        await button(/^Synthetic Wallet entry/).click();
+        await walletHeader('Transaction details');
+        await label('TEST-FIXTURE-399').or(page.getByText(/TEST-FIXTURE-399/)).first().waitFor();
+        if (narrow) await save('transaction-details');
+        await back();
+        await back();
+        await back();
+        await button('Contacts').click();
+        await walletHeader('Wallet contacts');
+        await page.getByRole('textbox',{name:'Search contacts'}).fill('No test member matches');
+        await back();
+        await button('Insights').click();
+        await walletHeader('Wallet insights');
+        await label('Cash flow').waitFor();
+        await page.getByRole('tab').first().click();
+        await label('Cash flow').waitFor();
+        await back();
+        await button('Cash In').click();
+        await walletHeader('Cash In','400');
+        await label('MoneyGram').click();
+        await walletHeader('International remittance');
+        await button('Next').click();
+        assert((await page.getByRole('alert').count())>0);
+        await button('Use sample details').click();
+        await button('Next').click();
+        await walletHeader('Review sample claim');
+        await button('Done').click();
+        await walletHeader('Cash In','400');
+        return;
+      }
+      if (kind === 'wallet') await save('wallet-home');
+      await button('Cash In').click();
+      const funding = await walletHeader('Cash In', '400');
+      if (narrow) assert.notEqual(funding.background, 'rgb(245, 248, 243)');
+      if (!narrow) assert.equal(funding.background, 'rgb(245, 248, 243)');
+
+      if (kind === 'guide') {
+        const help = button('Top-up help');
+        const open = async () => {
+          await help.click();
+          await guide.waitFor();
+        };
+        let lastAdvance = 0;
+        const advance = async (duplicate = false) => {
+          const elapsed = Date.now() - lastAdvance;
+          if (elapsed < 270) await new Promise(resolve => setTimeout(resolve, 270 - elapsed));
+          const next = button('Continue', guide);
+          if (duplicate) await next.evaluate(node => { node.click(); node.click(); });
+          else await next.click();
+          lastAdvance = Date.now();
+        };
+        const step = async (title, verifyBounds = true) => {
+          const text = guide.getByText(title, { exact: true });
+          await text.waitFor();
+          await page.waitForFunction(node => {
+            for (let el = node; el; el = el.parentElement) {
+              if (el.getAttribute('data-testid') === 'wallet-topup-guide') break;
+              if (Number(getComputedStyle(el).opacity) < 0.97) return false;
+            }
+            return true;
+          }, await text.elementHandle());
+          if (verifyBounds) {
+            const bubble = await text.boundingBox();
+            const bounds = await guide.boundingBox();
+            assert(bubble.x >= bounds.x && bubble.x + bubble.width <= bounds.x + bounds.width + 1, title);
+            assert(bubble.y >= bounds.y && bubble.y + bubble.height <= bounds.y + bounds.height + 1, title);
+          }
+          cases.push({ step: title });
+        };
+        await page.evaluate(() => window.holdWalletGuideLayout());
+        await open();
+        const initial = guide.getByText('Cashing in to your Wantiss Wallet', { exact: true });
+        await initial.waitFor();
+        try {
+          await button('Tap to continue', guide).first().evaluate(node => { node.click(); node.click(); });
+          assert.equal(await guide.getByText('From cash to Wantiss!', { exact: true }).count(), 0);
+          assert(await initial.evaluate(node => {
+            for (let element = node; element && !element.hasAttribute('data-testid'); element = element.parentElement) {
+              if (Number(getComputedStyle(element).opacity) === 0) return true;
+            }
+            return false;
+          }));
+          cases.push({ step: 'Delayed initial layout stays invisible and ignores rapid advance' });
+        } finally {
+          await page.evaluate(() => window.releaseWalletGuideLayout());
+        }
+        await step('Cashing in to your Wantiss Wallet');
+        await save('cash-in-spotlight');
+        await advance(true);
+        await step('From cash to Wantiss!');
+        await advance();
+        await step('Cash in from anywhere, anytime!');
+        await button('Close information guide', guide).click();
+        await guide.waitFor({ state: 'detached' });
+        await button(/^Over-the-Counter,/).click();
+        await open();
+        await step('Cash in via code or barcode');
+        await advance();
+        await step('Find a cash in partner');
+        await back();
+        await guide.waitFor({ state: 'detached' });
+        await page.getByRole('tab', { name: 'Local Banks' }).click();
+        await open();
+        await step('Link your bank account here!');
+        await advance();
+        await step('Cash in via your bank’s app or site');
+        await advance();
+        await step('Not on the list? Not a problem!');
+        const waitBeforeDone = 270 - (Date.now() - lastAdvance);
+        if(waitBeforeDone>0)await new Promise(resolve=>setTimeout(resolve,waitBeforeDone));
+        await button('Done', guide).click();
+        await guide.waitFor({ state: 'detached' });
+        await page.getByRole('tab', { name: 'Global Partners' }).click();
+        await open();
+        await step('Cash in with global partners');
+        await advance();
+        await step('Get funds from banks abroad!');
+        await back();
+        await guide.waitFor({ state: 'detached' });
+        return;
+      }
+
+      await button(/^Over-the-Counter,/).click();
+      assert.equal(await page.getByRole('button', { name: 'Supermarkets', exact: true }).count(), 1);
+      await button('Filter cash in partners').click();
+      await page.getByRole('checkbox', { name: 'Supermarkets', exact: true }).click();
+      await button('Close').click();
+      await button('Supermarkets').click();
+      await label('Partner listings for this category will appear here once configured.').waitFor();
+      await back();
+      await back();
+      await button(/^Local Banks,/).click();
+      const expand = button(/Linked Account Cash In/);
+      const linked = button('Link Bank Account');
+      await linked.waitFor();
+      const beforeExpanded = await expand.getAttribute('aria-expanded');
+      await expand.click();
+      await linked.waitFor({ state: 'hidden' });
+      const afterExpanded = await expand.getAttribute('aria-expanded');
+      await expand.click();
+      await linked.waitFor();
+      if (process.env.EXPECT_CASHIN_ARIA==='1') {
+        assert.deepEqual([beforeExpanded, afterExpanded], ['true','false']);
+        assert.equal(await page.getByRole('tab', { name:'Local Banks' }).getAttribute('aria-selected'), 'true');
+      }
+      cases.push({ feature: 'Local Banks expansion', beforeExpanded, afterExpanded });
+      await back();
+      await back();
+      await button('Withdraw').click();
+      await walletHeader('Withdraw');
+      await label('Where to withdraw').waitFor();
+      await back();
+
+      await button('Utility').click();
+      await walletHeader('Utility', '400');
+      await save('utility');
+      await button('View All').click();
+      await walletHeader('Categories', '400');
+      assert.equal(await page.getByRole('button', { name: 'Others', exact: true }).count(), 1);
+      await button('Electric Utilities').click();
+      await walletHeader('Electric Utilities', '400');
+      const search = page.getByRole('textbox', { name: 'Search biller here' });
+      await search.fill('No sample biller matches');
+      await label('No billers match your search.').waitFor();
+      await search.fill('CENECO');
+      await button(/^CENECO/).first().click();
+      await page.getByRole('textbox', { name: 'Bill amount in PHP' }).fill('123');
+      assert.equal(await button('Next').isDisabled(), true);
+      await page.getByPlaceholder('Enter 5-10 Digit Account Number', { exact: true }).fill('123456789');
+      await page.getByPlaceholder('Enter Account Name', { exact: true }).fill('Visual Sample');
+      await button('Next').click();
+      await walletHeader('Review Bill', '400');
+      await label('PHP 133.00').waitFor();
+      await save('utility-review');
+      await back();
+      await page.getByRole('textbox', { name: 'Bill amount in PHP' }).waitFor();
+      assert.equal(await page.getByRole('textbox', { name: 'Bill amount in PHP' }).inputValue(), '123');
+      cases.push({ feature: 'Utility local bill validation, total, and draft return' });
+    }});
+    fs.writeFileSync(path.join(out, kind + '-' + mode + '.json'),
+      JSON.stringify({ viewport, cases, screenshots }, null, 2) + '\n');
+    console.log(kind, mode, cases.length, 'verified checkpoints');
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

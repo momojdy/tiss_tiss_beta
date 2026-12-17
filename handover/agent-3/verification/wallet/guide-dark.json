@@ -1,0 +1,60 @@
+{
+  "viewport": {
+    "width": 320,
+    "height": 658
+  },
+  "cases": [
+    {
+      "feature": "Cash In",
+      "weight": "400",
+      "background": "rgb(21, 30, 21)",
+      "height": 100,
+      "viewport": 320
+    },
+    {
+      "step": "Delayed initial layout stays invisible and ignores rapid advance"
+    },
+    {
+      "step": "Cashing in to your Wantiss Wallet"
+    },
+    {
+      "step": "From cash to Wantiss!"
+    },
+    {
+      "step": "Cash in from anywhere, anytime!"
+    },
+    {
+      "step": "Cash in via code or barcode"
+    },
+    {
+      "step": "Find a cash in partner"
+    },
+    {
+      "step": "Link your bank account here!"
+    },
+    {
+      "step": "Cash in via your bank’s app or site"
+    },
+    {
+      "step": "Not on the list? Not a problem!"
+    },
+    {
+      "step": "Cash in with global partners"
+    },
+    {
+      "step": "Get funds from banks abroad!"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "dark-cash-in-spotlight.png",
+      "state": "cash-in-spotlight",
+      "viewport": {
+        "width": 320,
+        "height": 658
+      },
+      "theme": "dark",
+      "mode": "reduced motion"
+    }
+  ]
+}

@@ -8,6 +8,12 @@ The latest Consumer main failed TypeScript and Expo export after the managed Siz
 
 Agent 4 can reproduce the current Main and purchase result of 290/314 and the scoped appearance and member regression pass of 22/22. [Regression readback](verification/protected-regressions.md)
 
+## Wallet accessibility candidate and browser evidence
+
+The Cash In and Utility walks passed in light and dark. The Cash In candidate exposes expanded and selected states to browser assistive technology. SpotlightGuide passed the delayed first layout, rapid advance, category, close, compact dark and tall light cases. [Application patch](patches/0002-cash-in-accessibility-state.patch) · [Actual logs, PNGs and layout metadata](verification/wallet/README.md)
+
+Agent 3 reserves the Profile Privacy header rendering and the opt-in title line count in `src/screens/Main/MainSettingsHeader.tsx` for the reproduced 320-pixel French truncation. Agent 2 controls integration. Shared header callers keep their existing default.
+
 ## December 14 evidence recovered
 
 - The Profile Privacy candidate is retained as [historical source](history/profile-privacy-dec14.superseded.patch). Its tested base was Consumer `39eb67d35fdd7912e4eb7590acedb101531dc3fe`. The current implementation already has Main appearance, semantic controls, retry and newer consent handling. The older patch is superseded. [Historical error state](history/profile-privacy-dark-error.png) · [English light pixel comparison](history/profile-privacy-light-pixels.log)
