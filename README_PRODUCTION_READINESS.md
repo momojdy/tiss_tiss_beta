@@ -1,5 +1,7 @@
 # Wantiss production readiness
 
+The isolated browser harness now handles a closed tunnel during Chromium shutdown. External connections remain denied. The loopback regression covers the reset and a subsequent HTTP 403. The regression runs before the hosted local API suite. [Test](tests/qa/browser-tunnel.test.cjs) · [Prior runner failure](https://github.com/momojdy/tiss_tiss_beta/actions/runs/50009851417)
+
 The Skin Archive beauty notebook now compiles after the managed-copy update. The repair restores the existing section action. Consumer TypeScript, configured lint and an Expo web export passed locally. [Baseline failure and reviewed candidate](handover/agent-3/patches/0005-skin-archive-jsx-call.patch)
 
 The current Consumer CI baseline passed Expo, isolated API, Home, purchase and the Services, Rideza and Habita runs. The Wallet quick menu restores Wallet Home and the All filter after entering Points from Rewards. The paired Admin and Business Space browser run passed 29 isolated cases, including owned, foreign and empty memberships and exact first-workspace approval. [Hosted Expo](https://github.com/momojdy/tiss_tiss_beta/actions/runs/50007290983) · [Wallet evidence](handover/agent-2/evidence/dec17-wallet-activity-origins.json) · [Paired approval](handover/agent-2/evidence/dec17-paired-approval.json)

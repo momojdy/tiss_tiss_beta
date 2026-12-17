@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const rejectBrowserTunnel = require('./reject-browser-tunnel.cjs');
 
 const types = {
   '.js': 'application/javascript',
@@ -28,6 +29,6 @@ module.exports = function serveCensusExport(exportRoot) {
     response.writeHead(200, { 'content-type': types[path.extname(file)] ?? 'application/octet-stream' });
     fs.createReadStream(file).pipe(response);
   });
-  server.on('connect', (_request, socket) => socket.end('HTTP/1.1 403 Forbidden\r\n\r\n'));
+  server.on('connect', (_request, socket) => rejectBrowserTunnel(socket));
   return server;
 };

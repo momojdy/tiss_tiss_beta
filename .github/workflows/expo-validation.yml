@@ -176,6 +176,7 @@ jobs:
           GOODIES_TEST_PG_MODULE: ${{ runner.temp }}/goodies-api-tools/node_modules/pg
         run: |
           set -euo pipefail
+          node --test tests/qa/browser-tunnel.test.cjs
           node scripts/test-goodies-local-api.cjs \
             --storage \
             --browser-root goodies-browser-export \

@@ -1,6 +1,7 @@
 /* Actual exported customer UI + real local Auth/PostgREST. No hosted request is allowed. */
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),os=require('node:os');
 const {createHash}=require('node:crypto');
+const rejectBrowserTunnel=require('./reject-browser-tunnel.cjs');
 const assert=require('node:assert/strict'),{spawn,spawnSync}=require('node:child_process');
 module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,output,discovery})=>{
  const root=fs.realpathSync(exportRoot),state=fs.mkdtempSync(path.join(os.tmpdir(),'goodies-ui-'));fs.chmodSync(state,0o700);
@@ -46,7 +47,7 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
   await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;
   // Also block uncaptured popups/workers at the browser's network boundary.
   denyProxy=http.createServer((_req,res)=>{evidence.blockedExternalRequests++;res.writeHead(403).end();});
-  denyProxy.on('connect',(_req,socket)=>{evidence.blockedExternalRequests++;socket.end('HTTP/1.1 403 Forbidden\r\n\r\n');});
+  denyProxy.on('connect',(_req,socket)=>{evidence.blockedExternalRequests++;rejectBrowserTunnel(socket);});
   await new Promise(r=>denyProxy.listen(0,'127.0.0.1',r));
   const binary=process.env.GOODIES_BROWSER_BIN||['google-chrome','chromium','chromium-browser'].map(name=>spawnSync('which',[name],{encoding:'utf8'})).find(r=>r.status===0)?.stdout.trim();assert.ok(binary,'Chrome/Chromium is required');
   const browserEnv={...process.env};for(const k of Object.keys(browserEnv))if(/TOKEN|SECRET|PASSWORD|DATABASE_URL|SERVICE_ROLE/.test(k))delete browserEnv[k];
