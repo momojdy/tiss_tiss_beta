@@ -1,0 +1,10 @@
+not ok 13 - real screen contains both teaser paths inside fixed stage, banner and feed outside
+not ok 80 - Home restored state surfaces and state fixtures exactly mirror consumer
+not ok 88 - Phase 2.4 shared scroll memory and vertical body mirror Consumer
+not ok 107 - Phase 2.8 shared gesture policy, responder and body exactly mirror consumer
+not ok 140 - 6.1 shared transport and cards identical in both repositories
+not ok 160 - fixed carousel stage, neutral promo source and regression suite exactly mirror consumer
+# tests 199
+# pass 193
+# fail 6
+Exit code: 1

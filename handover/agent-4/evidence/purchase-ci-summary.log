@@ -1,0 +1,6 @@
+not ok 4 - WTX-TB-001 previously approved General surfaces remain locked at the pre-purchase baseline
+    Appearance-only approved source: src/screens/Main/home/discovery/PreviewWalletGroupBuy.tsx
+# tests 20
+# pass 19
+# fail 1
+Exit code: 1

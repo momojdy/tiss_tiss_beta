@@ -1,0 +1,16 @@
+appId: host.exp.exponent
+---
+- extendedWaitUntil:
+    visible: "Forgot password?"
+    timeout: 55000
+- tapOn: "Forgot password?"
+- assertVisible: "Reset your password"
+- tapOn: "Email address"
+- inputText: "buyer@example.test"
+- tapOn: "Send reset link"
+- extendedWaitUntil:
+    visible: "If an account exists for this email, a reset link will arrive shortly."
+    timeout: 15000
+- tapOn: "Go back"
+- assertVisible: "Forgot password?"
+- takeScreenshot: evidence/native-consumer-auth-return

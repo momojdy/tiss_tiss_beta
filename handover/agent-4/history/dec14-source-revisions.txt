@@ -1,0 +1,8 @@
+Refreshed Consumer main / checked implementation patch applicability ca58ff2ba35d00087f3679ffe37c10bb6848d53d
+Refreshed Admin main 0c1fc4ee3421170502d228041d70bcce453d1d23
+Consumer verification base for the broad CI and local API replay 80dadd01211a5155042738454fbd60a6a059e131
+Admin verification base for Agent 5 isolated parity review 0e1697c5f3c9c5c075fad1e7246f43e8fcb7876e
+Cited Consumer workflow checkout 611a25d382f7a9b31853327e028ea5ef0162e98d
+Admin checkout for the cited Goodies CMS step 2a91f12ebd8ec916204ad3d33b70064aa544bb2c
+Cited Admin workflow checkout f6b3a3d108e265c110b74eddc316f6109b4ca9a3
+Cited Admin workflow Consumer parity input 870948742abbc2838d6a63f18d4fd505321e231a

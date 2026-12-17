@@ -1,0 +1,146 @@
+TAP version 13
+# Subtest: owned local state becomes available before remote profile/catalog loading finishes
+not ok 1 - owned local state becomes available before remote profile/catalog loading finishes
+  ---
+  duration_ms: 195.671691
+  type: 'test'
+  location: '/workspace/work/qa-repo-continuation/latest-ci/tests/goodies-local-hydration.test.cjs:18:1'
+  failureType: 'unhandledRejection'
+  error: 'applyAccountLanguage is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    Object.load (evalmachine.<anonymous>:34:5)
+  ...
+# Subtest: an account change during cache restoration cannot expose old cache or reset the new wallet
+ok 2 - an account change during cache restoration cannot expose old cache or reset the new wallet
+  ---
+  duration_ms: 29.291578
+  type: 'test'
+  ...
+# Subtest: finishing background refresh does not reset a carousel user back to Home after navigation
+ok 3 - finishing background refresh does not reset a carousel user back to Home after navigation
+  ---
+  duration_ms: 66.405072
+  type: 'test'
+  ...
+# Subtest: 6.1 actual Goodies startup waits for catalogue, resolves original source route and fails closed on withdrawal or unmount
+ok 4 - 6.1 actual Goodies startup waits for catalogue, resolves original source route and fails closed on withdrawal or unmount
+  ---
+  duration_ms: 156.083637
+  type: 'test'
+  ...
+# Subtest: market/account changes mask old placements and ignore out-of-order responses
+not ok 5 - market/account changes mask old placements and ignore out-of-order responses
+  ---
+  duration_ms: 48.378004
+  type: 'test'
+  location: '/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:18:1'
+  failureType: 'testCodeFailure'
+  error: './wantissLanguage'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    id (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:14:159)
+    eval (eval at harness (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:12:28), <anonymous>:6:27)
+    harness (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:12:165)
+    TestContext.<anonymous> (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:19:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: timeout hides stale placements and releases the request for recovery even when transport ignores abort
+not ok 6 - timeout hides stale placements and releases the request for recovery even when transport ignores abort
+  ---
+  duration_ms: 45.25454
+  type: 'test'
+  location: '/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:24:1'
+  failureType: 'testCodeFailure'
+  error: './wantissLanguage'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    id (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:14:159)
+    eval (eval at harness (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:12:28), <anonymous>:6:27)
+    harness (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:12:165)
+    TestContext.<anonymous> (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:25:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: background and unmount cancel pending reads; background timers start no new requests
+not ok 7 - background and unmount cancel pending reads; background timers start no new requests
+  ---
+  duration_ms: 18.064006
+  type: 'test'
+  location: '/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:30:1'
+  failureType: 'testCodeFailure'
+  error: './wantissLanguage'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    id (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:14:159)
+    eval (eval at harness (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:12:28), <anonymous>:6:27)
+    harness (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:12:165)
+    TestContext.<anonymous> (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:31:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Home presentation distinguishes loading, success, error, retry and offline without stale promo data
+not ok 8 - Home presentation distinguishes loading, success, error, retry and offline without stale promo data
+  ---
+  duration_ms: 46.617967
+  type: 'test'
+  location: '/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:36:1'
+  failureType: 'testCodeFailure'
+  error: './wantissLanguage'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    id (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:14:159)
+    eval (eval at harness (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:12:28), <anonymous>:6:27)
+    harness (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:12:165)
+    TestContext.<anonymous> (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:36:126)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 2.7 latest published channel order survives temporary CMS failure and offline, but stale responses never override it
+not ok 9 - 2.7 latest published channel order survives temporary CMS failure and offline, but stale responses never override it
+  ---
+  duration_ms: 47.550149
+  type: 'test'
+  location: '/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:38:1'
+  failureType: 'testCodeFailure'
+  error: './wantissLanguage'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    id (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:14:159)
+    eval (eval at harness (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:12:28), <anonymous>:6:27)
+    harness (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:12:165)
+    TestContext.<anonymous> (/workspace/work/qa-repo-continuation/latest-ci/tests/home-market-content-sync.test.cjs:38:143)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 3
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1095.209371
+
+Exit code: 1

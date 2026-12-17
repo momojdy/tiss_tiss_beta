@@ -1,0 +1,139 @@
+{
+  "selectedId": "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a",
+  "inventory": {
+    "screenCandidates": 644,
+    "interactionEntries": 5914
+  },
+  "layers": [
+    {
+      "layer": "isolated-auth-postgrest",
+      "cases": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "blocked": 0
+      },
+      "screenIdsWithPassingEvidence": 3,
+      "interactionIdsWithPassingEvidence": 0
+    }
+  ],
+  "cases": [
+    {
+      "scenario": "Fulfillment fixture pickup/bakery-counter",
+      "layer": "isolated-auth-postgrest",
+      "revision": "80dadd01211a5155042738454fbd60a6a059e131",
+      "status": "passed",
+      "evidence": "consumer-fulfillment.json",
+      "screenIds": [
+        "WTX-GOODIES-C-648387fe241c",
+        "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a",
+        "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Fulfillment fixture pickup/produce-stall",
+      "layer": "isolated-auth-postgrest",
+      "revision": "80dadd01211a5155042738454fbd60a6a059e131",
+      "status": "passed",
+      "evidence": "consumer-fulfillment.json",
+      "screenIds": [
+        "WTX-GOODIES-C-648387fe241c",
+        "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a",
+        "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Fulfillment fixture pickup/coffee-roaster",
+      "layer": "isolated-auth-postgrest",
+      "revision": "80dadd01211a5155042738454fbd60a6a059e131",
+      "status": "passed",
+      "evidence": "consumer-fulfillment.json",
+      "screenIds": [
+        "WTX-GOODIES-C-648387fe241c",
+        "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a",
+        "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Fulfillment fixture platform-courier/lunch-delivery",
+      "layer": "isolated-auth-postgrest",
+      "revision": "80dadd01211a5155042738454fbd60a6a059e131",
+      "status": "passed",
+      "evidence": "consumer-fulfillment.json",
+      "screenIds": [
+        "WTX-GOODIES-C-648387fe241c",
+        "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a",
+        "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Fulfillment fixture platform-courier/pantry-delivery",
+      "layer": "isolated-auth-postgrest",
+      "revision": "80dadd01211a5155042738454fbd60a6a059e131",
+      "status": "passed",
+      "evidence": "consumer-fulfillment.json",
+      "screenIds": [
+        "WTX-GOODIES-C-648387fe241c",
+        "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a",
+        "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Fulfillment fixture platform-courier/flower-delivery",
+      "layer": "isolated-auth-postgrest",
+      "revision": "80dadd01211a5155042738454fbd60a6a059e131",
+      "status": "passed",
+      "evidence": "consumer-fulfillment.json",
+      "screenIds": [
+        "WTX-GOODIES-C-648387fe241c",
+        "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a",
+        "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Fulfillment fixture own-driver/family-dinner",
+      "layer": "isolated-auth-postgrest",
+      "revision": "80dadd01211a5155042738454fbd60a6a059e131",
+      "status": "passed",
+      "evidence": "consumer-fulfillment.json",
+      "screenIds": [
+        "WTX-GOODIES-C-648387fe241c",
+        "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a",
+        "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Fulfillment fixture own-driver/market-order",
+      "layer": "isolated-auth-postgrest",
+      "revision": "80dadd01211a5155042738454fbd60a6a059e131",
+      "status": "passed",
+      "evidence": "consumer-fulfillment.json",
+      "screenIds": [
+        "WTX-GOODIES-C-648387fe241c",
+        "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a",
+        "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Fulfillment fixture own-driver/bread-delivery",
+      "layer": "isolated-auth-postgrest",
+      "revision": "80dadd01211a5155042738454fbd60a6a059e131",
+      "status": "passed",
+      "evidence": "consumer-fulfillment.json",
+      "screenIds": [
+        "WTX-GOODIES-C-648387fe241c",
+        "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a",
+        "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+      ],
+      "interactionIds": []
+    }
+  ]
+}

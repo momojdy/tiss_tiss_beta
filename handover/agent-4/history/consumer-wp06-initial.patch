@@ -1,0 +1,486 @@
+diff --git a/.github/workflows/expo-validation.yml b/.github/workflows/expo-validation.yml
+index 7c51eff..f5918e7 100644
+--- a/.github/workflows/expo-validation.yml
++++ b/.github/workflows/expo-validation.yml
+@@ -54,6 +54,8 @@ jobs:
+         run: npx expo export --platform web
+       - name: Verify the exported app actually mounts in Chrome
+         run: node scripts/check-goodies-browser-boot.cjs --root dist --report goodies-browser-boot.json
++      - name: Verify browser fixture proxy isolation
++        run: node --test tests/production-qa-export-proxy.test.cjs
+       - name: Install the pinned browser driver for the Auth census
+         run: npm install --prefix "$RUNNER_TEMP/wantiss-auth-browser" --no-save --no-package-lock playwright@1.51.1
+       - name: Walk public Auth states in the isolated export
+diff --git a/scripts/admin-local-android.cjs b/scripts/admin-local-android.cjs
+index b752115..ff4c000 100644
+--- a/scripts/admin-local-android.cjs
++++ b/scripts/admin-local-android.cjs
+@@ -22,7 +22,7 @@ async function verifyAndroid({ serial, base, adminRepo, state, actor, scenario,
+     try {
+       const resultPath = path.join(output, 'report.xml');
+       await run('maestro', [
+-        '--device', serial, 'test', '--format', 'JUNIT', '--output', resultPath,
++        '--device', serial, 'test', '--no-reinstall-driver', '--format', 'JUNIT', '--output', resultPath,
+         '--debug-output', output, '--test-output-dir', output,
+         '-e', 'STAFF_EMAIL=' + actor.email, '-e', 'STAFF_PASSWORD=' + actor.password, flow,
+       ], { encoding: 'utf8', timeout: 480000, env: { ...process.env, MAESTRO_CLI_NO_ANALYTICS: '1' } });
+diff --git a/scripts/admin-local-staff-browser.cjs b/scripts/admin-local-staff-browser.cjs
+index 0ffa1ac..9d32a80 100644
+--- a/scripts/admin-local-staff-browser.cjs
++++ b/scripts/admin-local-staff-browser.cjs
+@@ -77,8 +77,7 @@ function installStaffPolicies(pg, adminRepo) {
+   if (adminRepo) installBranding(pg, adminRepo);
+ }
+ 
+-async function verify({ exportRoot, output, base, anonKey, actors, anonymous, adminRepo, pg, scenario, report }) {
+-  assert.match(base, /^http:\/\/127\.0\.0\.1:[0-9]+$/);
++function seedStaff(pg, actors) {
+   const { superAdmin, restrictedStaff, suspendedStaff, ecosystemStaff, financeStaff } = actors;
+   for (const { id } of Object.values(actors)) assert.match(id, /^[0-9a-f-]{36}$/);
+   pg(`
+@@ -110,6 +109,11 @@ async function verify({ exportRoot, output, base, anonKey, actors, anonymous, ad
+     insert into public.wantiss_admin_refund_requests(transaction_id, target_user_id, amount, reason, created_by)
+     values ('${serviceTransaction}', '${restrictedStaff.id}', 5, 'Synthetic private test', '${superAdmin.id}');
+   `);
++}
++
++async function verify({ exportRoot, output, base, anonKey, actors, anonymous, adminRepo, pg, scenario, report }) {
++  assert.match(base, /^http:\/\/127\.0\.0\.1:[0-9]+$/);
++  const { superAdmin, restrictedStaff, suspendedStaff, ecosystemStaff, financeStaff } = actors;
+   report.scope = 'Admin staff shell, service routes, Business Records, Operations reads, Finance navigation, Content Studio and People in Chromium against isolated GoTrue, PostgREST and PostgreSQL.';
+   report.staffPolicyMigrationExcerpt = foundation;
+   report.ecosystemSnapshotMigrationExcerpt = dashboardMigration;
+@@ -442,4 +446,4 @@ async function verify({ exportRoot, output, base, anonKey, actors, anonymous, ad
+   }
+ }
+ 
+-module.exports = { installStaffPolicies, installStaffReads, verify };
++module.exports = { installStaffPolicies, installStaffReads, seedStaff, verify };
+diff --git a/scripts/audit-goodies-reproductions.cjs b/scripts/audit-goodies-reproductions.cjs
+index 3835b2c..2f4f5ef 100644
+--- a/scripts/audit-goodies-reproductions.cjs
++++ b/scripts/audit-goodies-reproductions.cjs
+@@ -41,7 +41,7 @@ test('REGRESSION A07: missing store renders a safe fallback',()=>{
+ });
+ test('REGRESSION A08: historical orders render without a catalog store',()=>{
+  const Orders=extract(root,'src/features/Goodies/screens/Shop.tsx','Orders')({useEffect(){},useTheme:()=>({}),S:{orders:[{id:'OLD-ORDER',backendId:'order-id',sid:'unpublished-store',t0:Date.now(),st:0,total:1}],ot:'active'},STB:{},done:()=>false,label,stageLabels:()=>['Placed'],TP:[],TL:[],setOrdersTab(){},fmtDay:()=>'',money:()=>'$1'});
+- assert.doesNotThrow(()=>Orders());
++ assert.match(flatten(Orders({onBack(){}})), /Store not found/);
+ });
+ test('REGRESSION A09: pickup map uses valid coordinates and otherwise shows unavailable state',()=>{
+  const PickupLocationMap=extract(root,'src/features/Goodies/screens/Shop.tsx','PickupLocationMap')({label,Platform:{OS:'ios'},coordinate:p=>p?.latitude!=null?p:null});
+@@ -56,8 +56,11 @@ test('REGRESSION A12: notification switches persist backend preference before lo
+  const S={np:{orders:0,promos:0}};let saves=0;const toggle=extract(root,'src/features/Goodies/actions.ts','togglePref')({preferenceSaving:new Set(),supabase:{rpc:async()=>({error:null})},S,save(){saves++;},emit(){}});await toggle('orders');assert.equal(S.np.orders,1);assert.equal(saves,1);
+ });
+ test('REGRESSION A13: business storefront selection is included in save',async()=>{
+- const requests=[];let pending=Promise.resolve();const f={name:'Synthetic merchant',phone:'',email:'',website:'',description:'',address:'',city:'',country:'HT',delivery_modes:[],hours:{},logo_url:null,accept_scheduled_orders:false,scheduled_order_start_minutes:60,goodies_store_id:'s1'};
+- const save=extract(root,'src/screens/businessSpace/BusinessSpaceAccountScreens.tsx','save')({f,b:{id:'synthetic-business'},app:{toast(){},reloadBiz(){},back(){}},a:{run:work=>{pending=work();}},q:async p=>p,supabase:{rpc:async(fn,args)=>{requests.push({fn,args});return {error:null,data:true};}}});
++ const shared='src/screens/businessSpace/BusinessSpaceShared.tsx';
++ const DAYS=extract(root,shared,'DAYS')({});
++ const defaultHours=extract(root,shared,'defaultHours')({DAYS});
++ const requests=[];let pending=Promise.resolve();const f={name:'Synthetic merchant',phone:'',email:'',website:'',description:'',address:'',city:'',country:'HT',delivery_modes:[],hours:defaultHours(),logo_url:null,accept_scheduled_orders:false,scheduled_order_start_minutes:60,goodies_store_id:'s1'};
++ const save=extract(root,'src/screens/businessSpace/BusinessSpaceAccountScreens.tsx','save')({DAYS,f,b:{id:'synthetic-business'},app:{toast(){},reloadBiz(){},back(){}},a:{run:work=>{pending=work();}},q:async p=>p,supabase:{rpc:async(fn,args)=>{requests.push({fn,args});return {error:null,data:true};}}});
+  save();await pending;assert.equal(requests[0].fn,'update_my_business_info');assert.equal(requests[0].args.p_fields.goodies_store_id,'s1');
+ });
+ test('REGRESSION A14: secondary orders render canonical quantities and names',()=>{
+diff --git a/scripts/business-space-local-browser.cjs b/scripts/business-space-local-browser.cjs
+index fe3963f..91dc1cf 100644
+--- a/scripts/business-space-local-browser.cjs
++++ b/scripts/business-space-local-browser.cjs
+@@ -28,8 +28,8 @@ module.exports = async function verifyBusinessSpaceBrowser({ exportRoot, adminRo
+   assert.ok(backend.port);
+   assert.ok(fs.existsSync(path.join(exportRoot, 'index.html')), 'Provide the Consumer web export');
+   fs.mkdirSync(output, { recursive: true, mode: 0o700 });
+-  const server = serveCensusExport(exportRoot);
+   const adminServer = adminRoot && serveCensusExport(adminRoot);
++  const server = serveCensusExport(exportRoot, adminServer ? [{server: adminServer, root: adminRoot}] : []);
+   const evidence = report.businessBrowser = { viewport: '390×852', cases: [], screenshots: {}, externalRequestsBlocked: 0 };
+   let browser;
+ 
+diff --git a/scripts/serve-census-export.cjs b/scripts/serve-census-export.cjs
+index 347b12e..ae4f6d8 100644
+--- a/scripts/serve-census-export.cjs
++++ b/scripts/serve-census-export.cjs
+@@ -12,16 +12,38 @@ const types = {
+   '.woff2': 'font/woff2',
+ };
+ 
+-module.exports = function serveCensusExport(exportRoot) {
++module.exports = function serveCensusExport(exportRoot, pairedExports = []) {
+   const root = fs.realpathSync(exportRoot);
++  const allowedRoots = pairedExports.map(({server, root}) => ({
++    server,
++    root: fs.realpathSync(root),
++  }));
+   const server = http.createServer((request, response) => {
+-    if (!request.url.startsWith('/') || request.url.startsWith('//')) {
+-      response.writeHead(403).end();
+-      return;
++    let exportDirectory = root;
++    let pathname;
++    if (request.url.startsWith('/') && !request.url.startsWith('//')) {
++      pathname = new URL(request.url, 'http://localhost').pathname;
++    } else {
++      // Chromium may send absolute-form requests to its deny-by-default proxy.
++      // Serve only our bound loopback exports, with no network forwarding.
++      const target = URL.parse(request.url);
++      if (!target || target.username || target.password) {
++        response.writeHead(403).end();
++        return;
++      }
++      const entry = [{server, root}, ...allowedRoots].find(candidate => {
++        const address = candidate.server.address();
++        return address?.address === '127.0.0.1' && target.origin === `http://127.0.0.1:${address.port}`;
++      });
++      if (!entry) {
++        response.writeHead(403).end();
++        return;
++      }
++      exportDirectory = entry.root;
++      pathname = target.pathname;
+     }
+-    const pathname = new URL(request.url, 'http://localhost').pathname;
+-    const file = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
+-    if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
++    const file = path.resolve(exportDirectory, '.' + (pathname === '/' ? '/index.html' : pathname));
++    if (!file.startsWith(exportDirectory + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+       response.writeHead(404).end();
+       return;
+     }
+diff --git a/scripts/test-goodies-local-api.cjs b/scripts/test-goodies-local-api.cjs
+index 67b92c4..a651c6e 100644
+--- a/scripts/test-goodies-local-api.cjs
++++ b/scripts/test-goodies-local-api.cjs
+@@ -10,15 +10,16 @@ const businessSpaceOnly=args.includes('--business-space-only');
+ const adminBrowser=args.includes('--admin-browser-root');
+ const adminRepo=args.includes('--admin-repo')?fs.realpathSync(value('--admin-repo')):undefined;
+ const adminAndroid=args.includes('--admin-android-serial')?value('--admin-android-serial'):undefined;
++const adminMode=adminBrowser||args.includes('--admin-android-serial');
+ const approvalBrowser=args.includes('--approval-admin-root');
+ const discoveryFixture=args.includes('--buyer-discovery-fixture');
+ const courierFixture=args.includes('--courier-browser-fixture');
+ assert.ok(!approvalBrowser || (businessSpaceOnly && useStorage && args.includes('--browser-root') && !adminBrowser),
+  'The paired approval check requires both web exports and isolated Business Space Storage.');
+ assert.ok(!approvalBrowser || (value('--approval-admin-root') && !value('--approval-admin-root').startsWith('--')), 'Provide the Admin web export path.');
+-assert.ok(!adminBrowser || (!businessSpaceOnly && !useStorage && !useStripe && !args.includes('--deno-bin') && !args.includes('--browser-root')),
++assert.ok(!adminMode || (!businessSpaceOnly && !useStorage && !useStripe && !args.includes('--deno-bin') && !args.includes('--browser-root')),
+  'Admin staff verification runs separately from Consumer, Storage, and payment cases.');
+-assert.ok(!adminRepo || adminBrowser,'The Admin checkout supplies migrations for the Admin Branding browser check.');
++assert.ok(!adminRepo || adminMode,'The Admin checkout supplies migrations and native fixtures for the Admin checks.');
+ assert.ok(!args.includes('--admin-android-serial') || (adminRepo && /^emulator-\d+$/.test(adminAndroid||'')),
+  'The Android check requires the paired Admin checkout and a local emulator serial.');
+ assert.ok(!businessSpaceOnly || (!useStripe && !args.includes('--deno-bin')),
+@@ -126,7 +127,7 @@ async function main(){
+  await authStarted(auth);
+  const useCms=args.includes('--deno-bin');
+  const businessSpace=businessSpaceOnly?require('./business-space-local-memberships.cjs'):null;
+- const adminStaff=adminBrowser?require('./admin-local-staff-browser.cjs'):null;
++ const adminStaff=adminMode?require('./admin-local-staff-browser.cjs'):null;
+  const target=businessSpace?businessSpace.buildSchema({browser:args.includes('--browser-root'),storage:useStorage}):buildSchema({reaudit:true,managedAuth:true,managedStorage:useStorage,cmsLifecycle:useCms});
+  const file=path.join(state,'bootstrap.sql');
+  let storage;
+@@ -182,8 +183,21 @@ async function main(){
+  }
+  report.actorRoles=Object.keys(actors);
+  if(adminStaff){
+-  const output=args.includes('--browser-evidence')?value('--browser-evidence'):path.join(state,'admin-browser-evidence');
+-  await adminStaff.verify({exportRoot:value('--admin-browser-root'),output,base,anonKey,actors,anonymous,adminRepo,pg,scenario,report});
++  adminStaff.seedStaff(pg,actors);
++  if(adminBrowser){
++   const output=args.includes('--browser-evidence')?value('--browser-evidence'):path.join(state,'admin-browser-evidence');
++   await adminStaff.verify({exportRoot:value('--admin-browser-root'),output,base,anonKey,actors,anonymous,adminRepo,pg,scenario,report});
++  }else{
++   report.scope='Admin Android staff sign-in and restricted navigation against isolated GoTrue, PostgREST and PostgreSQL.';
++   await scenario('Android staff can read the Ecosystem snapshot and cannot read Finance',async()=>{
++    const {sdk}=actors.ecosystemStaff;
++    const ecosystem=await sdk.rpc('wantiss_admin_dashboard_snapshot',{p_domain:'ecosystem'});
++    assert.equal(ecosystem.error,null,ecosystem.error?.message);
++    assert.equal(ecosystem.data.items.length,2);
++    const finance=await sdk.rpc('wantiss_admin_dashboard_snapshot',{p_domain:'finance'});
++    assert.equal(finance.error?.code,'42501');
++   });
++  }
+   if(adminAndroid) await require('./admin-local-android.cjs')({serial:adminAndroid,base,adminRepo,state,actor:actors.ecosystemStaff,scenario,report,redact});
+   return;
+  }
+diff --git a/tests/goodies-card-provider.test.cjs b/tests/goodies-card-provider.test.cjs
+index 94036e5..a2f7a19 100644
+--- a/tests/goodies-card-provider.test.cjs
++++ b/tests/goodies-card-provider.test.cjs
+@@ -24,7 +24,23 @@ function harness(){
+  const auth={auth:{getUser:async()=>({error:null,data:{user:{id:order.customer_id}}})},rpc:async(name,args)=>{calls.rpc.push({name,args});return name==='get_my_goodies_access_status'?{error:null,data:[{status:'active'}]}:{error:null,data:[{id:order.id,order_code:'GOODIES-SYNTHETIC',status:order.status}]};}};
+  let handler;
+  const module={exports:{}},source=ts.transpileModule(fs.readFileSync('supabase/functions/place-goodies-card-order/index.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+- vm.runInNewContext(source,{module,exports:module.exports,require:name=>name==='npm:stripe@18.5.0'?Stripe:{createClient:(_url,_key,options)=>options?.global?auth:{from:table=>new Query(table)}},Deno:{env:{get:name=>name==='SUPABASE_URL'?'http://local-synthetic.invalid':'synthetic-only'},serve:callback=>{handler=callback;}},Request,Response,Error,console:{error(){}}});
++ const dependencies={
++  'npm:stripe@18.5.0':Stripe,
++  'npm:@supabase/supabase-js@2':{createClient:(_url,_key,options)=>options?.global?auth:{from:table=>new Query(table)}},
++  '../_shared/serveWithSentry.ts':{serveWithSentry:(name,callback)=>{
++   assert.equal(name,'place-goodies-card-order');
++   handler=callback;
++  }},
++ };
++ vm.runInNewContext(source,{
++  module,exports:module.exports,
++  require(name){
++   assert.ok(Object.hasOwn(dependencies,name),`Unexpected handler dependency: ${name}`);
++   return dependencies[name];
++  },
++  Deno:{env:{get:name=>name==='SUPABASE_URL'?'http://local-synthetic.invalid':'synthetic-only'}},
++  Request,Response,Error,console:{error(){}},
++ });
+  const invoke=()=>handler(new Request('http://local-synthetic.invalid',{method:'POST',headers:{Authorization:'Bearer synthetic-only','Content-Type':'application/json'},body:JSON.stringify({action:'start',idempotency_key:'same-checkout-key',payment_method_id:'saved-card-synthetic',order:{p_total:0.01,p_subtotal:0.01}})}));
+  return {invoke,calls,order};
+ }
+diff --git a/tests/goodies-card-setup.test.cjs b/tests/goodies-card-setup.test.cjs
+index 5449549..7e3f43a 100644
+--- a/tests/goodies-card-setup.test.cjs
++++ b/tests/goodies-card-setup.test.cjs
+@@ -14,7 +14,23 @@ function harness(signedIn=true){
+   setupIntents={create:async args=>{calls.setup.push(args);return {id:'seti_synthetic',client_secret:'seti_synthetic_secret_synthetic'};}};
+  }
+  const module={exports:{}},source=ts.transpileModule(fs.readFileSync('supabase/functions/create-card-setup-intent/index.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+- vm.runInNewContext(source,{module,exports:module.exports,require:name=>name==='npm:stripe@18.5.0'?Stripe:{createClient:(_url,key,options)=>options?.global?auth:{from:table=>{assert.equal(key,'synthetic-server-key');assert.equal(table,'stripe_customers');return new Query();}}},Deno:{env:{get:name=>name==='SUPABASE_URL'?'http://local-synthetic.invalid':name==='SUPABASE_SERVICE_ROLE_KEY'?'synthetic-server-key':'synthetic-public'},serve:callback=>{handler=callback;}},Request,Response,Error,console:{error(){}}});
++ const dependencies={
++  'npm:stripe@18.5.0':Stripe,
++  'npm:@supabase/supabase-js@2':{createClient:(_url,key,options)=>options?.global?auth:{from:table=>{assert.equal(key,'synthetic-server-key');assert.equal(table,'stripe_customers');return new Query();}}},
++  '../_shared/serveWithSentry.ts':{serveWithSentry:(name,callback)=>{
++   assert.equal(name,'create-card-setup-intent');
++   handler=callback;
++  }},
++ };
++ vm.runInNewContext(source,{
++  module,exports:module.exports,
++  require(name){
++   assert.ok(Object.hasOwn(dependencies,name),`Unexpected handler dependency: ${name}`);
++   return dependencies[name];
++  },
++  Deno:{env:{get:name=>name==='SUPABASE_URL'?'http://local-synthetic.invalid':name==='SUPABASE_SERVICE_ROLE_KEY'?'synthetic-server-key':'synthetic-public'}},
++  Request,Response,Error,console:{error(){}},
++ });
+  const invoke=()=>handler(new Request('http://local-synthetic.invalid',{method:'POST',headers:{Authorization:'Bearer synthetic-only','Content-Type':'application/json'},body:JSON.stringify({user_id:'forged-other-owner',stripe_customer_id:'cus_forged'})}));
+  return {invoke,calls};
+ }
+diff --git a/tests/goodies-vendor-readiness.test.cjs b/tests/goodies-vendor-readiness.test.cjs
+index 1245e48..f98efab 100644
+--- a/tests/goodies-vendor-readiness.test.cjs
++++ b/tests/goodies-vendor-readiness.test.cjs
+@@ -74,7 +74,7 @@ test('historical partial business hours cannot crash the actual form or silently
+ });
+ function appBridge(componentName,attribute){const ast=source('App.tsx');let value;function visit(n){if(ts.isJsxSelfClosingElement(n)&&n.tagName.getText(ast)===componentName){const attr=n.attributes.properties.find(p=>ts.isJsxAttribute(p)&&p.name.getText(ast)===attribute);value=attr?.initializer?.expression;}ts.forEachChild(n,visit);}visit(ast);assert.ok(value,componentName+' '+attribute+' bridge is missing');return value.getText(ast);}
+ test('vendor Wallet button verifies Buyer mode and opens the existing Wallet destination',async()=>{
+- const calls=[],helper=find('App.tsx','switchToBuyer','variable'),context={authEpoch:{current:0},supabase:{rpc:async()=>({data:{buyer:true},error:null})},setAppMode:v=>calls.push(['mode',v]),setBuyerScreen:v=>calls.push(['screen',v]),Alert:{alert:(...args)=>calls.push(['alert',...args])}};
++ const calls=[],helper=find('App.tsx','switchToBuyer','variable'),context={authEpoch:{current:0},supabase:{rpc:async()=>({data:{buyer:true},error:null})},setAppMode:v=>calls.push(['mode',v]),setBuyerScreen:v=>calls.push(['screen',v]),Platform:{OS:'android'},Alert:{alert:(...args)=>calls.push(['alert',...args])}};
+  const switchToBuyer=compile(helper.node.getText(helper.ast),context),open=compile(appBridge('BusinessSpaceScreen','onOpenWallet'),{switchToBuyer});open();await new Promise(setImmediate);assert.deepEqual(calls,[['mode','buyer'],['screen','wallet']]);
+  calls.length=0;context.supabase.rpc=async()=>({data:{buyer:false},error:null});open();await new Promise(setImmediate);assert.equal(calls.length,1);assert.equal(calls[0][0],'alert');assert.match(calls[0][2],/Register Buyer mode/);
+ });
+diff --git a/docs/production-readiness/WP06_AGENT4_HANDOVER.md b/docs/production-readiness/WP06_AGENT4_HANDOVER.md
+new file mode 100644
+index 0000000..7fa78ee
+--- /dev/null
++++ b/docs/production-readiness/WP06_AGENT4_HANDOVER.md
+@@ -0,0 +1,94 @@
++# WP-06 handover for Codex Agent 2
++
++Baseline on 2026-12-10. Consumer `513c2bfc084f0e5fad3a3b4b2732ed044110bcf0` and Tiss Admin `ae8cc27db3594fe91d8ef30f1c3ee429a788b31b` were checked out separately from `main`. The work package register shows WP-02 active. WP-06 infrastructure work below is ready for review. The remaining WP-05 acceptance list and cross-session ownership could not be verified through the repository or the two access-denied Pages.
++
++## CI and integration
++
++- Consumer Expo validation stopped before lint, TypeScript, export and the dependent local API job. The first card tests failed because their VM harness did not provide the Sentry serving import. Once fixed, the full suite exposed the same gap in card setup and a missing native `Platform` fixture in the vendor Wallet test. All three changes are confined to test harnesses. The four card tests, Wallet test and complete Goodies suite of 337 tests passed locally. Consumer lint, TypeScript, 36 Auth tests, Expo web export, paired census and CMS source coverage passed separately. The CI run predates the test changes. [Consumer workflow](https://github.com/momojdy/tiss_tiss_beta/actions/runs/48553603190)
++- Tiss Admin passed the web export, TypeScript, 17 Auth tests and 12 isolated Konsoliss backend checks. Its CI failed at preview synchronization for `konsolissHomeScreen.tsx` and `source-manifest.json`. Generating in a scratch directory passed the same parity check. The confirmed screen difference is the Consumer Back button's accessibility label and role. Coordinate synchronization with the Konsoliss owner before updating the Admin mirror. [Admin workflow](https://github.com/momojdy/tiss-admin/actions/runs/48482034931)
++- Neither repository was pushed. The Consumer patch is for Agent 2 to apply to a clean checkout and reverify on current `main`.
++
++### Integration candidates
++
++| Patch | Scope |
++| --- | --- |
++| `consumer-wp06.patch` | QA fixtures, export proxy isolation regression in Expo CI, the targeted Admin Android runner and coverage reporting. The 47 cross-role source regressions pass after adapting two fixtures to the current Orders and opening-hours signatures. |
++| `admin-konsoliss-mirror.patch` | The two files produced by the existing mirror generator from the recorded Consumer revision. Parity, Admin typecheck and 12 focused Konsoliss tests passed in a separate checkout. |
++| `consumer-expo-sdk-alignment.patch` | The four versions required by Expo Doctor and their lockfile changes. Expo Doctor went from 19/20 to 20/20. TypeScript, lint, Android/iOS/web exports and the browser mount passed. With the QA fixtures applied, all 337 Goodies and 47 cross-role tests passed. Use `NODE_USE_ENV_PROXY=1` in Cloud for the checks that call the Expo API. |
++
++The patch files were checked against the recorded source revisions. Review each patch at the matching repository before applying. Hosted CI and release decisions remain with the existing integration owner.
++
++## Reproduce the checks
++
++Run commands from the Consumer checkout unless they name the Admin directory. Install dependencies from the existing lockfiles. Consumer CI uses `npm ci --legacy-peer-deps --no-audit --no-fund`. Admin's local web export requires matching React and React DOM versions. At this revision, install `react@19.3.0 react-dom@19.3.0 react-native-web@0.21.4` with `--no-save --package-lock=false`. Installing only the two web packages let npm select React 19.3.1 and caused browser startup to fail. Use Expo SDK 58. Set Expo export environment variables to the two offline-verification values in Consumer CI and use the request-isolating runners below. Keep exports and evidence in a scratch directory.
++
++```sh
++node --test tests/goodies-card-provider.test.cjs tests/goodies-card-setup.test.cjs
++node --test --test-name-pattern='vendor Wallet button' tests/goodies-vendor-readiness.test.cjs
++node --test tests/production-qa-export-proxy.test.cjs
++node scripts/inventory-production-readiness.cjs ../tiss-admin --check
++npm run check:migrations
++
++# Exports are produced by the existing local Expo CLI in each checkout.
++./node_modules/.bin/expo export --platform web --output-dir "$EVIDENCE/consumer-web"
++(cd ../tiss-admin && ./node_modules/.bin/expo export --platform web --output-dir "$EVIDENCE/admin-web")
++
++# NODE_PATH points to the separate tool install with Playwright 1.51.1.
++export CHROME_BIN=/usr/bin/chromium
++node scripts/check-auth-census-browser.cjs "$EVIDENCE/consumer-web" "$EVIDENCE/consumer-auth"
++node scripts/check-auth-census-browser.cjs "$EVIDENCE/consumer-web" "$EVIDENCE/business-space" --business-space
++node scripts/check-auth-census-browser.cjs "$EVIDENCE/consumer-web" "$EVIDENCE/business-space-empty" --empty-membership
++
++# Use matching Chromium, viewport, fonts and fixture state in both captures.
++magick compare -metric AE "$BASELINE.png" "$ACTUAL.png" "$DIFF.png"
++
++# Run independent Admin checks even when an earlier CI step blocks them.
++(cd ../tiss-admin && npm run typecheck && npm run test:auth && npm run test:konsoliss:backend)
++KONSOLISS_ADMIN_ROOT="$(realpath ../tiss-admin)" node scripts/sync-konsoliss-preview.cjs --check
++```
++
++The Auth run passed 10 cases covering form validation, rejected sign-in and recovery. Business Space passed five cases covering the membership error, Retry, Features, return and empty onboarding. Its repeat captured the same 390×852 workspace screen with zero differing pixels. That result measures fixture reproducibility. Approved design comparison requires a matching approved baseline. The Home gesture fixture passed touch, scrolling and search checks at 320, 390 and 430 pixels. Reuse its dedicated export procedure. [Gesture workflow](https://github.com/momojdy/tiss_tiss_beta/blob/513c2bfc084f0e5fad3a3b4b2732ed044110bcf0/.github/workflows/home-gesture-validation.yml)
++
++### Disposable backend and permissions
++
++Use the locked fixture runner and an isolated Docker network. Install `pg@8.23.1` and `@embedded-postgres/linux-x64@17.6.0-beta.15` outside the app. Run the package's `node scripts/hydrate-symlinks.js`. Point `GOODIES_TEST_PG_MODULE` at the test-tools `pg` module and `PG_BIN` at the embedded package's `native/bin` directory.
++
++```sh
++node scripts/test-goodies-local-api.cjs --native-bin "$PG_BIN" \
++  --business-space-only --storage --browser-root "$EVIDENCE/consumer-web" \
++  --approval-admin-root "$EVIDENCE/admin-web" \
++  --browser-evidence "$EVIDENCE/paired-approval-screens" --report "$EVIDENCE/paired-approval.json"
++
++# For Admin staff coverage, run separately without the Business Space flags.
++node scripts/test-goodies-local-api.cjs --native-bin "$PG_BIN" \
++  --admin-browser-root "$EVIDENCE/admin-web" --admin-repo ../tiss-admin \
++  --browser-evidence "$EVIDENCE/admin-staff-screens" --report "$EVIDENCE/admin-staff.json"
++
++# Run only the Android staff flow and its isolated backend permission check.
++MAESTRO_DRIVER_STARTUP_TIMEOUT=90000 node scripts/test-goodies-local-api.cjs \
++  --native-bin "$PG_BIN" --admin-repo ../tiss-admin --admin-android-serial emulator-5554 \
++  --report "$EVIDENCE/wp06-admin-android.json"
++```
++
++The migration version check passed for 320 unique versions. The Admin PGlite cases tested owner isolation, denied direct customer writes and denied anonymous operational reads, alongside CMS and occupancy checks. The paired suite passed all 27 scenarios and retained 45 screenshots. Local signup, three private document uploads, staff approval and same-workspace read-back passed against GoTrue, PostgREST, Storage and PostgreSQL 17.6. The first attempt exposed Chromium sending loopback requests in absolute form. The export server now handles only its bound loopback exports in that form. A focused regression verifies the paired addresses and foreign-origin denial. Agent 1's exact pending replay and permission cases remain unverified. The seven migrations, 14 scenarios, and schema comparison already completed by Agent 1 were outside this replay.
++
++The standalone Admin browser suite passed all 35 scenarios and recorded 65 screenshots. The targeted Android run passed both the real backend permission check and the Maestro staff flow. The latter signed in, searched for Stays, opened its hub, verified Finance denial and navigated back to Ecosystem. Its initial attempts stalled while Expo Go was starting. A longer driver startup timeout and dismissal of the developer overlay let the established flow complete.
++
++### Screen and interaction evidence
++
++The existing paired census supplies 559 screen candidate IDs and 5,695 interaction IDs. These are inventory totals. The new report associates explicit cases with published census IDs and reports passing, failed, blocked and skipped observations by test layer.
++
++```sh
++node scripts/report-production-qa.cjs "$EVIDENCE/qa-runs.json"
++node scripts/report-production-qa.cjs "$EVIDENCE/qa-runs.json" WTX-BUSINESS-SPACE-V-0114f396b3b1
++```
++
++Each entry under `cases` records `scenario`, `layer`, `revision`, `evidence`, `status`, `screenIds` and `interactionIds`. Assign IDs only when a case actually observes the relevant behavior. The example includes 15 browser-fixture passes across two screen candidates and three interactions, the isolated Admin sign-in render and the paired approval smoke. An existing ID with no evidence returns an empty case list. Preserve the logs, report, viewport and platform settings, screenshots and hashes beside each run. Use the smallest owning test, name filter or fixture flag when rolling changes forward.
++
++## Device and connector limits
++
++- The native Admin bundle was built from the recorded revision in a disposable source copy. Only that copy's backend URL guard was redirected to `http://127.0.0.1:5079`. Monitoring was disabled and the Android guest had airplane mode on with Wi-Fi off. Expo Go 58.0.6 came from the official Expo release and matched its published SHA-256 digest. Start Metro with `expo start --go --localhost --port 8096` and use a writable `__UNSAFE_EXPO_HOME_DIRECTORY` for this Cloud workspace. Reverse `tcp:8096` over ADB and open `exp://127.0.0.1:8096` in Expo Go. The first launch on the software emulator was slow. Dismiss the first-run Expo Go developer overlay before starting the staff flow.
++- The installed workspace launchers are under `/workspace/tools/bin`. Maestro 2.13.0 launched Android Settings and found Network & internet on API 28, emulator-5554. The 720×1280 screenshot rendered and contained 812 colors. The emulator runs in software on this host. The automatic Maestro driver install stalled. Installing its two bundled APKs using ADB `install --no-streaming -r -t`, then running `maestro test --no-reinstall-driver --device emulator-5554 ...`, succeeded.
++- Agent-device 0.21.48 works through a non-root Docker launcher and lists the Android emulator as booted. The first foreground call timed out, and the Settings snapshot helper crashed on API 28. The test session was closed and the emulator remains available. The Admin Maestro pass exercises the Expo Go development bundle. Production APKs, Consumer native flows and installed iOS testing remain outside this evidence. iOS Simulator requires a different host.
++- Expo MCP answered a read-only EAS request for the configured Consumer project. GitHub Actions and Supabase MCP were reachable. Playwright MCP 0.0.86 was verified through Chromium and is available via `/workspace/tools/bin/codex-playwright`. The active chat has no direct MCP attachment. Browser QA uses the existing scripts and their pinned Playwright library.
++- No production Supabase changes, deployment, paid runner or application design changes were made.
+diff --git a/scripts/report-production-qa.cjs b/scripts/report-production-qa.cjs
+new file mode 100644
+index 0000000..67dab2c
+--- /dev/null
++++ b/scripts/report-production-qa.cjs
+@@ -0,0 +1,50 @@
++const assert = require('node:assert/strict');
++const { readFileSync } = require('node:fs');
++const path = require('node:path');
++
++const [manifestPath, selectedId] = process.argv.slice(2);
++assert.ok(manifestPath, 'Usage: node scripts/report-production-qa.cjs RUNS.json [SCREEN_OR_INTERACTION_ID]');
++
++const register = path.join(__dirname, '../docs/production-readiness');
++const readJson = filename => JSON.parse(readFileSync(filename, 'utf8'));
++const registries = {
++  screenIds: new Set(readJson(path.join(register, 'MASTER_SCREEN_INVENTORY.json')).records.map(([id]) => id)),
++  interactionIds: new Set(readJson(path.join(register, 'INTERACTION_INVENTORY.json')).records.map(([id]) => id)),
++};
++const validStatuses = new Set(['passed', 'failed', 'skipped', 'blocked']);
++const manifest = readJson(manifestPath);
++assert.ok(Array.isArray(manifest.cases), 'The run manifest must have a cases array');
++assert.ok(!selectedId || Object.values(registries).some(ids => ids.has(selectedId)), `Unknown inventory ID: ${selectedId}`);
++
++for (const item of manifest.cases) {
++  for (const field of ['scenario', 'layer', 'revision', 'evidence']) {
++    assert.ok(typeof item[field] === 'string' && item[field].trim(), `Missing ${field} in run case`);
++  }
++  assert.ok(validStatuses.has(item.status), `Invalid status for ${item.scenario}: ${item.status}`);
++  for (const [field, knownIds] of Object.entries(registries)) {
++    assert.ok(Array.isArray(item[field]), `Missing ${field} array for ${item.scenario}`);
++    for (const id of item[field]) assert.ok(knownIds.has(id), `Unknown ${field} entry: ${id}`);
++  }
++  assert.ok(item.screenIds.length || item.interactionIds.length, `No inventory IDs linked to ${item.scenario}`);
++}
++
++const cases = manifest.cases.filter(item => (
++  !selectedId || item.screenIds.includes(selectedId) || item.interactionIds.includes(selectedId)
++));
++const layers = [...new Set(cases.map(item => item.layer))].map(layer => {
++  const runs = cases.filter(item => item.layer === layer);
++  const passed = runs.filter(item => item.status === 'passed');
++  return {
++    layer,
++    cases: Object.fromEntries([...validStatuses].map(status => [status, runs.filter(item => item.status === status).length])),
++    screenIdsWithPassingEvidence: new Set(passed.flatMap(item => item.screenIds)).size,
++    interactionIdsWithPassingEvidence: new Set(passed.flatMap(item => item.interactionIds)).size,
++  };
++});
++
++console.log(JSON.stringify({
++  selectedId: selectedId ?? null,
++  inventory: { screenCandidates: registries.screenIds.size, interactionEntries: registries.interactionIds.size },
++  layers,
++  cases,
++}, null, 2));
+diff --git a/tests/production-qa-export-proxy.test.cjs b/tests/production-qa-export-proxy.test.cjs
+new file mode 100644
+index 0000000..e37befa
+--- /dev/null
++++ b/tests/production-qa-export-proxy.test.cjs
+@@ -0,0 +1,48 @@
++const { test } = require('node:test');
++const assert = require('node:assert/strict');
++const http = require('node:http');
++const fs = require('node:fs/promises');
++const path = require('node:path');
++const os = require('node:os');
++const serveExport = require('../scripts/serve-census-export.cjs');
++
++async function listen(server) {
++  await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
++  return `http://127.0.0.1:${server.address().port}`;
++}
++
++function request(server, requestTarget) {
++  return new Promise((resolve, reject) => {
++    http.get({ hostname: '127.0.0.1', port: server.address().port, path: requestTarget }, response => {
++      response.setEncoding('utf8');
++      let body = '';
++      response.on('data', chunk => { body += chunk; });
++      response.on('end', () => resolve([response.statusCode, body]));
++      response.on('error', reject);
++    }).on('error', reject);
++  });
++}
++
++test('the export proxy serves paired loopback exports and refuses other origins', async t => {
++  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'wantiss-export-proxy-'));
++  t.after(() => fs.rm(directory, { recursive: true, force: true }));
++  const consumerRoot = path.join(directory, 'consumer');
++  const adminRoot = path.join(directory, 'admin');
++  await fs.mkdir(consumerRoot);
++  await fs.mkdir(adminRoot);
++  await fs.writeFile(path.join(consumerRoot, 'index.html'), 'consumer');
++  await fs.writeFile(path.join(adminRoot, 'index.html'), 'admin');
++
++  const admin = serveExport(adminRoot);
++  const consumer = serveExport(consumerRoot, [{ server: admin, root: adminRoot }]);
++  t.after(() => consumer.close());
++  t.after(() => admin.close());
++  const adminOrigin = await listen(admin);
++  const consumerOrigin = await listen(consumer);
++  assert.deepEqual(await request(consumer, '/'), [200, 'consumer']);
++  assert.deepEqual(await request(consumer, consumerOrigin + '/'), [200, 'consumer']);
++  assert.deepEqual(await request(consumer, adminOrigin + '/'), [200, 'admin']);
++  assert.equal((await request(consumer, 'http://outside.example.test/'))[0], 403);
++  assert.equal((await request(consumer, 'http://127.0.0.1:1/'))[0], 403);
++  assert.equal((await request(consumer, '//outside.example.test/'))[0], 403);
++});

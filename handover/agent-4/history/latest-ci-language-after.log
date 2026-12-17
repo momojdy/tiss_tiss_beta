@@ -1,0 +1,72 @@
+TAP version 13
+# Subtest: owned local state becomes available before remote profile/catalog loading finishes
+ok 1 - owned local state becomes available before remote profile/catalog loading finishes
+  ---
+  duration_ms: 103.972496
+  type: 'test'
+  ...
+# Subtest: an account change during cache restoration cannot expose old cache or reset the new wallet
+ok 2 - an account change during cache restoration cannot expose old cache or reset the new wallet
+  ---
+  duration_ms: 45.829978
+  type: 'test'
+  ...
+# Subtest: finishing background refresh does not reset a carousel user back to Home after navigation
+ok 3 - finishing background refresh does not reset a carousel user back to Home after navigation
+  ---
+  duration_ms: 106.324496
+  type: 'test'
+  ...
+# Subtest: 6.1 actual Goodies startup waits for catalogue, resolves original source route and fails closed on withdrawal or unmount
+ok 4 - 6.1 actual Goodies startup waits for catalogue, resolves original source route and fails closed on withdrawal or unmount
+  ---
+  duration_ms: 405.295529
+  type: 'test'
+  ...
+# Subtest: market/account changes mask old placements and ignore out-of-order responses
+ok 5 - market/account changes mask old placements and ignore out-of-order responses
+  ---
+  duration_ms: 62.795498
+  type: 'test'
+  ...
+# Subtest: timeout hides stale placements and releases the request for recovery even when transport ignores abort
+ok 6 - timeout hides stale placements and releases the request for recovery even when transport ignores abort
+  ---
+  duration_ms: 46.891048
+  type: 'test'
+  ...
+# Subtest: background and unmount cancel pending reads; background timers start no new requests
+ok 7 - background and unmount cancel pending reads; background timers start no new requests
+  ---
+  duration_ms: 32.9006
+  type: 'test'
+  ...
+# Subtest: Home presentation distinguishes loading, success, error, retry and offline without stale promo data
+ok 8 - Home presentation distinguishes loading, success, error, retry and offline without stale promo data
+  ---
+  duration_ms: 38.093596
+  type: 'test'
+  ...
+# Subtest: 2.7 latest published channel order survives temporary CMS failure and offline, but stale responses never override it
+ok 9 - 2.7 latest published channel order survives temporary CMS failure and offline, but stale responses never override it
+  ---
+  duration_ms: 42.823995
+  type: 'test'
+  ...
+# Subtest: localized Home copy cannot change English eligibility and missing translations fall back
+ok 10 - localized Home copy cannot change English eligibility and missing translations fall back
+  ---
+  duration_ms: 38.71649
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1171.195761
+
+Exit code: 0

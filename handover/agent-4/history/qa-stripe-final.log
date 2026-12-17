@@ -1,0 +1,19 @@
+Check supabase/functions/goodies-tests/qaStripeSignatures_test.ts
+Check supabase/functions/rapid-api/goodiesStripeState_test.ts
+running 5 tests from ./supabase/functions/goodies-tests/qaStripeSignatures_test.ts
+Stripe verifies the original bytes with the current signature ... ok (19ms)
+Stripe rejects the absent signature ... ok (880µs)
+Stripe rejects the changed bytes ... ok (1ms)
+Stripe rejects the different key ... ok (499µs)
+Stripe rejects the expired signature ... ok (538µs)
+running 5 tests from ./supabase/functions/rapid-api/goodiesStripeState_test.ts
+canonical PaymentIntent status wins over an older webhook event type ... ok (418µs)
+failed PaymentIntent is only recorded after it requires a new payment method ... ok (62µs)
+cumulative Stripe refund amount maps to pending, partial and full states ... ok (76µs)
+refund reconciliation rejects impossible Stripe totals ... ok (268µs)
+canonical dispute status preserves final outcome ... ok (81µs)
+
+ok | 10 passed | 0 failed (119ms)
+
+
+Exit code: 0

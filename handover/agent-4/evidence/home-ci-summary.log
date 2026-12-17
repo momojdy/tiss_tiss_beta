@@ -1,0 +1,30 @@
+not ok 19 - carousel entry displays Home as soon as owned local state is restored while remote loading continues
+  error: 'BOTTOM_NAV_CLEARANCE is not defined'
+not ok 72 - market/account changes mask old placements and ignore out-of-order responses
+  error: './wantissLanguage'
+not ok 73 - timeout hides stale placements and releases the request for recovery even when transport ignores abort
+  error: './wantissLanguage'
+not ok 74 - background and unmount cancel pending reads; background timers start no new requests
+  error: './wantissLanguage'
+not ok 75 - Home presentation distinguishes loading, success, error, retry and offline without stale promo data
+  error: './wantissLanguage'
+not ok 76 - 2.7 latest published channel order survives temporary CMS failure and offline, but stale responses never override it
+  error: './wantissLanguage'
+not ok 134 - Phase 0.8 preserved extraction: src/screens/Main/mainHomeScreen.tsx
+not ok 234 - WTX-TB-003 freezes existing approved Home source, with exact authorized integrations
+not ok 249 - Founder correction: Home, Cart and Me use the same dock with selected color and scoped preview owner
+    Appearance-only approved source: src/shared/ui/WantissBottomDock.tsx
+not ok 250 - Founder-approved Me typography and row glyphs preserve all font sizes and authorized source
+not ok 252 - WTX-TB-004 locked Me and separate local profile journey
+not ok 253 - WTX-TB-004B uses glass surfaces and shared wishlist/preview avatar without changing Me
+not ok 254 - WTX-TB-004C profile badges enter shared gift activity and privacy
+not ok 255 - WTX-TB-004D gift bubbles float around the private avatar, respecting motion and existing gift history
+not ok 256 - WTX-TB-004G centered gift bubbles and inline compact social recognition
+not ok 257 - WTX-TB-004H compact membership and glass journey cards retain preview actions
+not ok 259 - WTX-TB-005 recording membership preview, tier eligibility and protected host integration
+not ok 260 - WTX-TB-005B original Wantiss membership visual identity preserves interactions
+not ok 274 - personal information and both privacy routes resolve controls from Main dark appearance
+# tests 288
+# pass 269
+# fail 19
+Exit code: 1

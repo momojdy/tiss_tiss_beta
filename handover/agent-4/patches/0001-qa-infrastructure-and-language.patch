@@ -1,0 +1,732 @@
+diff --git a/scripts/goodies-local-api-scenarios.cjs b/scripts/goodies-local-api-scenarios.cjs
+index 9dbfd65..d7c339e 100644
+--- a/scripts/goodies-local-api-scenarios.cjs
++++ b/scripts/goodies-local-api-scenarios.cjs
+@@ -1,5 +1,5 @@
+ const assert=require('node:assert/strict'),{randomUUID}=require('node:crypto');
+-module.exports=async function({actors,anonymous,service,pg,scenario,report,storageProof,courierFixture}){
++module.exports=async function({actors,anonymous,service,pg,scenario,report,storageProof,courierFixture,fulfillmentFixtures}){
+  const a=actors,q=value=>"'"+String(value).replaceAll("'","''")+"'",json=value=>q(JSON.stringify(value))+'::jsonb';
+  const call=async(actor,name,args={})=>{const response=await actor.sdk.rpc(name,args);assert.equal(response.error,null,name+': '+response.error?.message);return response.data;};
+  const denied=async(actor,name,args={},codes=['42501','28000','P0001','P0002','22023'])=>{const response=await actor.sdk.rpc(name,args);assert.ok(response.error,name+' unexpectedly succeeded');assert.ok(codes.includes(response.error.code),name+' failed for an unexpected reason: '+JSON.stringify(response.error));};
+@@ -257,6 +257,9 @@ module.exports=async function({actors,anonymous,service,pg,scenario,report,stora
+  report.confirmedOrderIds={pickup:order,courier:delivery,ownDriver:ownOrder};
+  report.proofScope=storageProof?'Real local Storage HTTP upload, private read/signing, object bytes and submission authorization; physical image capture and hosted access remain unverified.':'Existing-object metadata and submission authorization only; no Storage HTTP upload or physical image capture was tested.';
+  report.localGateActivation='Settlement, private-proof and Shared Bill gates were enabled only in this disposable local database. Production activation is not part of this script.';
++ if(fulfillmentFixtures)await require('./goodies-local-fulfillment.cjs')({
++  actors:a,anonymous,pg,scenario,report,call,denied,rows,productArgs,checkout,deliveryCheckout,
++ });
+  const finalBalance=balance(a.customer);
+  return async()=>{
+   await scenario('Restored Auth sessions recover the same paid order without a second checkout debit',async()=>{
+diff --git a/scripts/test-goodies-local-api.cjs b/scripts/test-goodies-local-api.cjs
+index 877308c..05bf6d9 100644
+--- a/scripts/test-goodies-local-api.cjs
++++ b/scripts/test-goodies-local-api.cjs
+@@ -14,6 +14,9 @@ const adminAndroid=args.includes('--admin-android-serial')?value('--admin-androi
+ const approvalBrowser=args.includes('--approval-admin-root');
+ const discoveryFixture=args.includes('--buyer-discovery-fixture');
+ const courierFixture=args.includes('--courier-browser-fixture');
++const fulfillmentFixtures=args.includes('--fulfillment-fixtures');
++assert.ok(!fulfillmentFixtures || (!businessSpaceOnly && !adminBrowser && !useStripe && !walletGroup),
++ 'Fulfillment fixtures use the local Goodies API flow without a payment provider.');
+ assert.ok(!approvalBrowser || (businessSpaceOnly && useStorage && args.includes('--browser-root') && !adminBrowser),
+  'The paired approval check requires both web exports and isolated Business Space Storage.');
+ assert.ok(!approvalBrowser || (value('--approval-admin-root') && !value('--approval-admin-root').startsWith('--')), 'Provide the Admin web export path.');
+@@ -212,7 +215,7 @@ async function main(){
+  await scenario('Distinct role accounts sign in through real local Auth and retrieve their own account',async()=>assert.equal(new Set(Object.values(actors).map(actor=>actor.id)).size,roles.length));
+  // Scenario module uses actual signed-in SDK clients. Seed operations are confined to the fresh local socket.
+  const storageProof=storage?require('./goodies-local-storage.cjs')({actors,anonymous,pg,scenario,report}):null;
+- const afterRestore=await require('./goodies-local-api-scenarios.cjs')({actors,anonymous,service:admin,pg,scenario,report,storageProof,courierFixture});
++ const afterRestore=await require('./goodies-local-api-scenarios.cjs')({actors,anonymous,service:admin,pg,scenario,report,storageProof,courierFixture,fulfillmentFixtures});
+  if(useCms)await require('./goodies-local-cms-scenarios.cjs')({actors,anonymous,pg,scenario,report});
+  if(sandbox)await sandbox.run({actors,pg,scenario,state,env,base,api,anonKey,serviceKey,denoBin:fs.realpathSync(value('--deno-bin'))});
+  if(args.includes('--browser-root')){
+@@ -242,6 +245,14 @@ async function cleanup(){
+  if(networkCreated)try{docker(['network','rm',network]);}catch{}
+  if(started)try{execFileSync(path.join(nativeBin,'pg_ctl'),['-D',activeDataDirectory,'-m','fast','-w','stop'],{env,stdio:'ignore'});}catch{console.error('Local cluster stop failed; inspect '+state);return;}
+  fs.rmSync(state,{recursive:true,force:true});
++ if(fulfillmentFixtures){
++  assert.ok(!fs.existsSync(state),'Fixture database directory remained after teardown.');
++  const localContainers=docker(['ps','-a','--filter','name='+network,'--format','{{.Names}}']).trim();
++  assert.equal(localContainers,'','Fixture containers remained after teardown.');
++  const localNetworks=docker(['network','ls','--filter','name='+network,'--format','{{.Name}}']).trim();
++  assert.equal(localNetworks,'','Fixture network remained after teardown.');
++  report.fulfillmentCleanup='Disposable database directory, containers and network removed.';
++ }
+ }
+ main().catch(error=>{
+  report.error=redact(error.message).slice(0,1000);console.error(report.error);process.exitCode=1;
+@@ -251,6 +262,7 @@ main().catch(error=>{
+   for(const line of (result.stdout+result.stderr).split('\n'))try{const entry=JSON.parse(line);if(['error','fatal',50,60].includes(entry.level))console.error(redact(JSON.stringify({service:name.split('-').at(-1),message:entry.msg,error:entry.error})).slice(0,1500));}catch{}
+  }
+ }).finally(async()=>{
+- await cleanup();report.classification=process.exitCode?'FAIL':'PASS';
++ try{await cleanup();}catch(error){process.exitCode=1;report.cleanupError=redact(error.message);console.error(report.cleanupError);}
++ report.classification=process.exitCode?'FAIL':'PASS';
+  if(args.includes('--report'))fs.writeFileSync(value('--report'),JSON.stringify(report,null,2)+'\n');
+ });
+diff --git a/tests/goodies-local-hydration.test.cjs b/tests/goodies-local-hydration.test.cjs
+index ac6de86..be04fae 100644
+--- a/tests/goodies-local-hydration.test.cjs
++++ b/tests/goodies-local-hydration.test.cjs
+@@ -11,14 +11,14 @@ function harness({pauseCache=false}={}){
+   WDEF:()=>({pf:{n:'',ph:''},addr:[],gc:[],cc:'w',as:0}),GDEF:()=>({cart:{sid:null,lines:[]},orders:[]}),
+   AsyncStorage:{getItem:async key=>{if(key==='profile')return JSON.stringify({ownerId:'current-account',data:{pf:{n:'Owned profile',ph:'2025550100'}}});if(key==='cart')return pauseCache?cache:JSON.stringify({ownerId:'current-account',data:{cart:{sid:'owned-store',lines:[]}}});return null;}},
+   restoreGoodiesAppearance:async()=>{},recoverShoppingSnapshots:()=>events.push('owned-snapshots'),refreshLiveSchedules:()=>{events.push('remote-catalog');return catalog;},refreshGoodiesAccess:async()=>{},refreshUserAddresses:async()=>{},refreshGoodiesContactNumbers:async()=>{},
+-  wantissLocale:value=>value,zoneOf:()=>0,defAddr:()=>null,applyZone:()=>{},emit:()=>{}};
++  applyAccountLanguage:()=>events.push('account-language'),wantissLocale:value=>value,zoneOf:()=>0,defAddr:()=>null,applyZone:()=>{},emit:()=>{}};
+  vm.runInNewContext(compile(load+'\nmodule.exports=load;'),context);
+  return {S,events,load:module.exports,finishCatalog,finishCache};
+ }
+ test('owned local state becomes available before remote profile/catalog loading finishes',async()=>{
+  const h=harness();let hydrated=false,finished=false;
+  const pending=h.load(()=>{hydrated=true;assert.equal(h.S.accountId,'current-account');assert.equal(h.S.pf.n,'Owned profile');assert.equal(h.S.cart.sid,'owned-store');assert.ok(h.events.includes('owned-snapshots'));}).then(()=>{finished=true;});
+- await tick();assert.equal(hydrated,true);assert.equal(finished,false);assert.equal(h.S.catalogLoading,true);
++ await tick();assert.ok(h.events.includes('account-language'));assert.equal(hydrated,true);assert.equal(finished,false);assert.equal(h.S.catalogLoading,true);
+  h.finishCatalog();await pending;assert.equal(finished,true);
+ });
+ test('an account change during cache restoration cannot expose old cache or reset the new wallet',async()=>{
+diff --git a/tests/home-market-content-sync.test.cjs b/tests/home-market-content-sync.test.cjs
+index 744cb9a..ab54e97 100644
+--- a/tests/home-market-content-sync.test.cjs
++++ b/tests/home-market-content-sync.test.cjs
+@@ -6,14 +6,16 @@ const a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbb
+ function published(id){const payload={popup_enabled:'true'};for(const [group,keys] of Object.entries(model.exports.HOME_MARKET_GROUPS)){payload[group+'_market_ids']=id;for(const key of keys)payload[key]='Reviewed '+key;}return {content:[{content_key:'wantiss.home',version:1,payload}],assets:[]};}
+ const tick=()=>new Promise(setImmediate);
+ function harness(){
++ let locale='en';
+  const states=[],effects=[],requests=[],intervals=new Set(),listeners=new Set(),timeouts=new Map();let si,ei,pending,timerId=0;
+  const react={useState(v){const i=si++;if(!(i in states))states[i]=v;return[states[i],next=>states[i]=typeof next==='function'?next(states[i]):next]},useEffect(fn,deps){const i=ei++,old=effects[i];if(!old||deps.some((v,j)=>v!==old.deps[j]))pending.push(()=>{old?.cleanup?.();effects[i]={deps,cleanup:fn()}})}};
+  const app={currentState:'active',addEventListener(_event,fn){listeners.add(fn);return{remove(){listeners.delete(fn)}}}};
+  const module={exports:{}};new Function('require','module','exports','setTimeout','clearTimeout','setInterval','clearInterval',compile('src/lib/useHomeContent.ts'))(name=>{
+   if(name==='react')return react;if(name==='react-native')return{AppState:app};if(name==='./wantissHomeContent')return model.exports;
+-  if(name==='./wantissCms')return{fetchPublishedWantissContent:(_locale,signal)=>new Promise((resolve,reject)=>requests.push({signal,resolve,reject}))};throw Error(name);
++  if(name==='./wantissLanguage')return{useWantissLanguage:()=>({locale,t:value=>value})};
++  if(name==='./wantissCms')return{fetchPublishedWantissContent:(_locale,signal)=>new Promise((resolve,reject)=>requests.push({locale:_locale,signal,resolve,reject}))};throw Error(name);
+  },module,module.exports,fn=>{const id=++timerId;timeouts.set(id,fn);return id},id=>timeouts.delete(id),fn=>{intervals.add(fn);return fn},fn=>intervals.delete(fn));
+- return {requests,timeouts,render(scope='owner-a',id=a,offline=false){si=ei=0;pending=[];const value=module.exports.useHomeContent(scope,id,offline);pending.forEach(fn=>fn());return value},change(state){app.currentState=state;listeners.forEach(fn=>fn(state))},poll(){intervals.forEach(fn=>fn())},expire(){[...timeouts.values()].forEach(fn=>fn())},unmount(){effects.forEach(e=>e.cleanup?.())}};
++ return {requests,timeouts,setLocale(value){locale=value;},render(scope='owner-a',id=a,offline=false){si=ei=0;pending=[];const value=module.exports.useHomeContent(scope,id,offline);pending.forEach(fn=>fn());return value},change(state){app.currentState=state;listeners.forEach(fn=>fn(state))},poll(){intervals.forEach(fn=>fn())},expire(){[...timeouts.values()].forEach(fn=>fn())},unmount(){effects.forEach(e=>e.cleanup?.())}};
+ }
+ test('market/account changes mask old placements and ignore out-of-order responses',async()=>{
+  const h=harness();h.render();h.requests[0].resolve(published(a));await tick();assert.equal(h.render().eligibility.banner,true);
+@@ -36,3 +38,37 @@ test('background and unmount cancel pending reads; background timers start no ne
+ test('Home presentation distinguishes loading, success, error, retry and offline without stale promo data',async()=>{const h=harness();assert.equal(h.render().presentationStatus,'loading');h.requests[0].reject(Error('fixture'));await tick();let view=h.render();assert.equal(view.presentationStatus,'error');assert.equal(view.eligibility.banner,false);view.retryPresentation();h.render();assert.equal(h.requests.length,2);h.requests[1].resolve(published(a));await tick();assert.equal(h.render().presentationStatus,'ready');assert.equal(h.render().eligibility.banner,true);h.poll();assert.equal(h.render().presentationStatus,'refreshing');assert.equal(h.render('owner-a',a,true).eligibility.banner,false);assert.equal(h.requests[2].signal.aborted,true);h.requests[2].resolve(published(a));await tick();assert.equal(h.render('owner-a',a,true).eligibility.banner,false);h.render();assert.equal(h.requests.length,4);h.requests[3].resolve(published(a));await tick();assert.equal(h.render().eligibility.banner,true);h.unmount();});
+ 
+ test('2.7 latest published channel order survives temporary CMS failure and offline, but stale responses never override it',async()=>{const h=harness();h.render();const first=published(a);first.content[0].payload.channel_order='categories,live';h.requests[0].resolve(first);await tick();assert.equal(h.render().copy.channel_order,'categories,live');h.poll();h.requests[1].reject(Error('fixture'));await tick();assert.equal(h.render().copy.channel_order,'categories,live');assert.equal(h.render().eligibility.banner,false);h.poll();h.render('owner-a',a,true);const stale=published(a);stale.content[0].payload.channel_order='flash';h.requests[2].resolve(stale);await tick();assert.equal(h.render('owner-a',a,true).copy.channel_order,'categories,live');h.render();const next=published(a);next.content[0].version=2;next.content[0].payload.channel_order='forYou,flash';h.requests[3].resolve(next);await tick();assert.equal(h.render().copy.channel_order,'forYou,flash');h.unmount();});
++
++test('localized Home copy cannot change English eligibility and missing translations fall back',async()=>{
++ const h=harness();
++ h.setLocale('fr');
++ h.render();
++ assert.equal(h.requests[0].locale,'en');
++ const english=published(a);
++ const payload=english.content[0].payload;
++ payload.tab_for_you='For you';
++ payload.tab_flash='Flash in English';
++ h.requests[0].resolve(english);
++ await tick();
++ assert.equal(h.requests[1].locale,'fr');
++ const translated=published(b);
++ translated.content[0].locale='fr';
++ translated.content[0].payload.tab_for_you='Pour vous';
++ translated.content[0].payload.tab_flash=' ';
++ h.requests[1].resolve(translated);
++ await tick();
++ const current=h.render();
++ assert.equal(current.eligibility.banner,true);
++ assert.equal(current.copy.tab_for_you,'Pour vous');
++ assert.equal(current.copy.tab_flash,'Flash in English');
++ h.setLocale('ht');
++ const changing=h.render();
++ assert.equal(changing.eligibility.banner,false);
++ assert.notEqual(changing.copy.tab_for_you,'Pour vous');
++ h.requests[2].resolve(english);
++ await tick();
++ h.requests[3].reject(Error('locale unavailable'));
++ await tick();
++ assert.equal(h.render().copy.tab_for_you,'For you');
++ h.unmount();
++});
+diff --git a/scripts/report-production-qa.cjs b/scripts/report-production-qa.cjs
+new file mode 100644
+index 0000000..67dab2c
+--- /dev/null
++++ b/scripts/report-production-qa.cjs
+@@ -0,0 +1,50 @@
++const assert = require('node:assert/strict');
++const { readFileSync } = require('node:fs');
++const path = require('node:path');
++
++const [manifestPath, selectedId] = process.argv.slice(2);
++assert.ok(manifestPath, 'Usage: node scripts/report-production-qa.cjs RUNS.json [SCREEN_OR_INTERACTION_ID]');
++
++const register = path.join(__dirname, '../docs/production-readiness');
++const readJson = filename => JSON.parse(readFileSync(filename, 'utf8'));
++const registries = {
++  screenIds: new Set(readJson(path.join(register, 'MASTER_SCREEN_INVENTORY.json')).records.map(([id]) => id)),
++  interactionIds: new Set(readJson(path.join(register, 'INTERACTION_INVENTORY.json')).records.map(([id]) => id)),
++};
++const validStatuses = new Set(['passed', 'failed', 'skipped', 'blocked']);
++const manifest = readJson(manifestPath);
++assert.ok(Array.isArray(manifest.cases), 'The run manifest must have a cases array');
++assert.ok(!selectedId || Object.values(registries).some(ids => ids.has(selectedId)), `Unknown inventory ID: ${selectedId}`);
++
++for (const item of manifest.cases) {
++  for (const field of ['scenario', 'layer', 'revision', 'evidence']) {
++    assert.ok(typeof item[field] === 'string' && item[field].trim(), `Missing ${field} in run case`);
++  }
++  assert.ok(validStatuses.has(item.status), `Invalid status for ${item.scenario}: ${item.status}`);
++  for (const [field, knownIds] of Object.entries(registries)) {
++    assert.ok(Array.isArray(item[field]), `Missing ${field} array for ${item.scenario}`);
++    for (const id of item[field]) assert.ok(knownIds.has(id), `Unknown ${field} entry: ${id}`);
++  }
++  assert.ok(item.screenIds.length || item.interactionIds.length, `No inventory IDs linked to ${item.scenario}`);
++}
++
++const cases = manifest.cases.filter(item => (
++  !selectedId || item.screenIds.includes(selectedId) || item.interactionIds.includes(selectedId)
++));
++const layers = [...new Set(cases.map(item => item.layer))].map(layer => {
++  const runs = cases.filter(item => item.layer === layer);
++  const passed = runs.filter(item => item.status === 'passed');
++  return {
++    layer,
++    cases: Object.fromEntries([...validStatuses].map(status => [status, runs.filter(item => item.status === status).length])),
++    screenIdsWithPassingEvidence: new Set(passed.flatMap(item => item.screenIds)).size,
++    interactionIdsWithPassingEvidence: new Set(passed.flatMap(item => item.interactionIds)).size,
++  };
++});
++
++console.log(JSON.stringify({
++  selectedId: selectedId ?? null,
++  inventory: { screenCandidates: registries.screenIds.size, interactionEntries: registries.interactionIds.size },
++  layers,
++  cases,
++}, null, 2));
+diff --git a/scripts/goodies-local-fulfillment.cjs b/scripts/goodies-local-fulfillment.cjs
+new file mode 100644
+index 0000000..3902919
+--- /dev/null
++++ b/scripts/goodies-local-fulfillment.cjs
+@@ -0,0 +1,84 @@
++/* Optional fixtures for the existing disposable Goodies Auth and PostgREST runner. */
++const assert = require('node:assert/strict');
++const catalogue = require('../tests/qa/fixtures/goodies-fulfillment.json');
++
++module.exports = async function verifyFulfillment({
++  actors, anonymous, pg, scenario, report, call, denied, rows,
++  productArgs, checkout, deliveryCheckout,
++}) {
++  assert.equal(report.productionContacted, false);
++  const { customer, vendor, superAdmin, restrictedStaff, otherCustomer, otherVendor, courier } = actors;
++  const results = [];
++  report.fulfillmentFixtures = results;
++  for (const fixture of catalogue.cases) {
++    await scenario('Fulfillment fixture ' + fixture.key + ' reconciles across four roles', async () => {
++      const productId = await call(vendor, 'goodies_vendor_save_product', {
++        ...productArgs,
++        p_name: fixture.product,
++        p_description: fixture.description,
++        p_price: 2,
++        p_stock: 4,
++      });
++      assert.deepEqual(await rows({ sdk: anonymous }, 'goodies_products', 'id', 'id', productId), []);
++      await call(superAdmin, 'goodies_admin_review_product', {
++        p_product_id: productId, p_status: 'approved', p_note: null,
++      });
++      await call(vendor, 'goodies_vendor_set_product_availability', {
++        p_business: productArgs.p_business, p_id: productId, p_available: true,
++      });
++      assert.deepEqual(await rows({ sdk: anonymous }, 'goodies_products', 'id', 'id', productId), [{ id: productId }]);
++
++      const key = 'wp07:' + fixture.id;
++      const orderPayload = fixture.variant === 'pickup' ? checkout(key) : deliveryCheckout(key);
++      const total = 2 + orderPayload.p_delivery_fee + orderPayload.p_service_fee;
++      const placed = await call(customer, 'place_goodies_order_with_payment_once', {
++        ...orderPayload,
++        p_items: [{ id: productId, k: productId, p: 2, q: 1, options: { size: null, drink: false, discount_pct: 0 } }],
++        p_subtotal: 2,
++        p_total: total,
++      });
++      const orderId = placed[0].id;
++      assert.match(orderId, /^[0-9a-f-]{36}$/);
++      await call(vendor, 'accept_goodies_order', { p_order_id: orderId });
++      for (const state of ['preparing', 'ready']) {
++        await call(vendor, 'set_goodies_order_status', { p_order_id: orderId, p_status: state });
++      }
++
++      let status = 'completed';
++      if (fixture.variant === 'pickup') {
++        await call(vendor, 'set_goodies_order_status', { p_order_id: orderId, p_status: status });
++      } else if (fixture.variant === 'platform-courier') {
++        await call(courier, 'goodies_set_courier_availability', { p_is_available: true, p_accepts_cash_on_delivery: false });
++        await call(vendor, 'goodies_assign_courier', { p_order_id: orderId, p_courier_id: courier.id });
++        await call(courier, 'goodies_courier_respond_assignment', { p_order_id: orderId, p_accept: true });
++        for (const state of ['picked_up', 'delivered']) {
++          await call(courier, 'goodies_courier_update_delivery_status', { p_order_id: orderId, p_status: state });
++        }
++      } else {
++        await call(vendor, 'goodies_assign_own_driver', {
++          p_order_id: orderId, p_driver_name: 'Synthetic own driver', p_driver_phone: '50937000000',
++        });
++        status = 'picked_up';
++      }
++
++      const fields = 'id,status,total,payment_status';
++      const [buyer] = await rows(customer, 'goodies_orders', fields, 'id', orderId);
++      const [business] = await rows(vendor, 'goodies_orders', fields, 'id', orderId);
++      const adminPage = await call(superAdmin, 'goodies_admin_orders_page', { p_offset: 0, p_limit: 100 });
++      const admin = adminPage.find(order => order.id === orderId);
++      const database = JSON.parse(pg("select row_to_json(o) from (select " + fields +
++        " from public.goodies_orders where id='" + orderId + "') o"));
++      const expected = { id: orderId, status, total, payment_status: 'paid' };
++      for (const projection of [buyer, business, admin, database]) {
++        assert.ok(projection, 'Missing order readback: ' + orderId);
++        const { id, status, total, payment_status } = projection;
++        assert.deepEqual({ id, status, total: Number(total), payment_status }, expected);
++      }
++      assert.deepEqual(await rows(otherCustomer, 'goodies_orders', 'id', 'id', orderId), []);
++      assert.deepEqual(await rows(otherVendor, 'goodies_orders', 'id', 'id', orderId), []);
++      await denied(restrictedStaff, 'goodies_admin_orders_page', { p_offset: 0, p_limit: 100 }, ['42501']);
++      results.push({ fixtureId: fixture.id, variant: fixture.variant, productId, orderId, status, total });
++    });
++  }
++  assert.equal(new Set(results.map(item => item.orderId)).size, catalogue.cases.length);
++};
+diff --git a/tests/qa/fixture-catalogue.test.cjs b/tests/qa/fixture-catalogue.test.cjs
+new file mode 100644
+index 0000000..0c8a7e4
+--- /dev/null
++++ b/tests/qa/fixture-catalogue.test.cjs
+@@ -0,0 +1,52 @@
++const assert = require('node:assert/strict');
++const { createHash } = require('node:crypto');
++const { existsSync, readFileSync } = require('node:fs');
++const path = require('node:path');
++const { test } = require('node:test');
++const catalogue = require('./fixtures/goodies-fulfillment.json');
++
++const root = path.resolve(__dirname, '../..');
++
++function fixtureId(namespace, name) {
++  const bytes = createHash('sha1').update(Buffer.from(namespace.replaceAll('-', ''), 'hex'))
++    .update(name).digest().subarray(0, 16);
++  bytes[6] = (bytes[6] & 15) | 80;
++  bytes[8] = (bytes[8] & 63) | 128;
++  return bytes.toString('hex').replace(/^(........)(....)(....)(....)/, '$1-$2-$3-$4-');
++}
++
++test('each documented fulfillment variant has three distinct deterministic local cases', () => {
++  assert.deepEqual(catalogue.variants, ['pickup', 'platform-courier', 'own-driver']);
++  assert.equal(catalogue.lifecycle, 'disposable-local-runner');
++  assert.match(catalogue.environment, /^disposable local /);
++  const keys = new Set();
++  const ids = new Set();
++  for (const fixture of catalogue.cases) {
++    assert.ok(catalogue.variants.includes(fixture.variant));
++    assert.ok(fixture.key.startsWith(fixture.variant + '/'));
++    assert.ok(fixture.description && fixture.product);
++    assert.equal(fixture.id, fixtureId(catalogue.namespace, catalogue.scope + ':' + fixture.key));
++    assert.ok(!keys.has(fixture.key) && !ids.has(fixture.id), 'Duplicate fixture ' + fixture.key);
++    keys.add(fixture.key);
++    ids.add(fixture.id);
++  }
++  for (const variant of catalogue.variants) {
++    assert.ok(catalogue.cases.filter(item => item.variant === variant).length >= 3, variant);
++  }
++});
++
++test('all pillars reference one order key and real inventory and runner entries', () => {
++  const inventoryPath = path.join(root, 'docs/production-readiness/MASTER_SCREEN_INVENTORY.json');
++  const records = JSON.parse(readFileSync(inventoryPath, 'utf8')).records;
++  for (const [role, id] of Object.entries(catalogue.surfaceIds)) {
++    assert.ok(records.some(row => row[0] === id && row[2] === role), role + ' ' + id);
++  }
++  for (const fixture of catalogue.cases) {
++    assert.deepEqual(fixture.recordReference, {
++      consumer: 'orderId', business: 'orderId', admin: 'orderId', supabase: 'goodies_orders.id',
++    });
++  }
++  for (const file of [catalogue.source, catalogue.existingRunner]) {
++    assert.ok(existsSync(path.join(root, file)), file);
++  }
++});
+diff --git a/tests/qa/fixtures/goodies-fulfillment.json b/tests/qa/fixtures/goodies-fulfillment.json
+new file mode 100644
+index 0000000..b944739
+--- /dev/null
++++ b/tests/qa/fixtures/goodies-fulfillment.json
+@@ -0,0 +1,138 @@
++{
++  "schemaVersion": 1,
++  "scope": "wantiss-qa:goodies-fulfillment:v1",
++  "environment": "disposable local PostgreSQL and local Auth",
++  "source": "src/features/Goodies/README.md",
++  "existingRunner": "scripts/goodies-local-api-scenarios.cjs",
++  "lifecycle": "disposable-local-runner",
++  "surfaceIds": {
++    "consumer": "WTX-GOODIES-C-648387fe241c",
++    "business": "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a",
++    "admin": "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
++  },
++  "variants": [
++    "pickup",
++    "platform-courier",
++    "own-driver"
++  ],
++  "cases": [
++    {
++      "key": "pickup/bakery-counter",
++      "variant": "pickup",
++      "description": "Bakery counter collection",
++      "product": "Sourdough loaf",
++      "id": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
++      "recordReference": {
++        "consumer": "orderId",
++        "business": "orderId",
++        "admin": "orderId",
++        "supabase": "goodies_orders.id"
++      }
++    },
++    {
++      "key": "pickup/produce-stall",
++      "variant": "pickup",
++      "description": "Produce stall collection",
++      "product": "Seasonal fruit box",
++      "id": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
++      "recordReference": {
++        "consumer": "orderId",
++        "business": "orderId",
++        "admin": "orderId",
++        "supabase": "goodies_orders.id"
++      }
++    },
++    {
++      "key": "pickup/coffee-roaster",
++      "variant": "pickup",
++      "description": "Coffee roaster collection",
++      "product": "House coffee beans",
++      "id": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
++      "recordReference": {
++        "consumer": "orderId",
++        "business": "orderId",
++        "admin": "orderId",
++        "supabase": "goodies_orders.id"
++      }
++    },
++    {
++      "key": "platform-courier/lunch-delivery",
++      "variant": "platform-courier",
++      "description": "Restaurant lunch courier",
++      "product": "Vegetable rice bowl",
++      "id": "2ece1a46-89a2-55d4-8ed9-8addf053d122",
++      "recordReference": {
++        "consumer": "orderId",
++        "business": "orderId",
++        "admin": "orderId",
++        "supabase": "goodies_orders.id"
++      }
++    },
++    {
++      "key": "platform-courier/pantry-delivery",
++      "variant": "platform-courier",
++      "description": "Pantry replenishment courier",
++      "product": "Breakfast pantry pack",
++      "id": "fec0f131-febd-5c1a-b24d-c194b878f0ff",
++      "recordReference": {
++        "consumer": "orderId",
++        "business": "orderId",
++        "admin": "orderId",
++        "supabase": "goodies_orders.id"
++      }
++    },
++    {
++      "key": "platform-courier/flower-delivery",
++      "variant": "platform-courier",
++      "description": "Florist bouquet courier",
++      "product": "Seasonal flower bouquet",
++      "id": "a9739ffc-1d88-5cb4-b28f-5744ba628103",
++      "recordReference": {
++        "consumer": "orderId",
++        "business": "orderId",
++        "admin": "orderId",
++        "supabase": "goodies_orders.id"
++      }
++    },
++    {
++      "key": "own-driver/family-dinner",
++      "variant": "own-driver",
++      "description": "Restaurant own-driver handoff",
++      "product": "Family dinner tray",
++      "id": "ec2975b9-6a5b-5f3e-9515-1e392f415d3a",
++      "recordReference": {
++        "consumer": "orderId",
++        "business": "orderId",
++        "admin": "orderId",
++        "supabase": "goodies_orders.id"
++      }
++    },
++    {
++      "key": "own-driver/market-order",
++      "variant": "own-driver",
++      "description": "Market own-driver handoff",
++      "product": "Fresh greens box",
++      "id": "484f56e0-4106-5d54-bcde-b1cc0f07f838",
++      "recordReference": {
++        "consumer": "orderId",
++        "business": "orderId",
++        "admin": "orderId",
++        "supabase": "goodies_orders.id"
++      }
++    },
++    {
++      "key": "own-driver/bread-delivery",
++      "variant": "own-driver",
++      "description": "Bakery own-driver handoff",
++      "product": "Mixed breakfast rolls",
++      "id": "7258b49f-071f-5ee3-a482-7fd33b1e6846",
++      "recordReference": {
++        "consumer": "orderId",
++        "business": "orderId",
++        "admin": "orderId",
++        "supabase": "goodies_orders.id"
++      }
++    }
++  ],
++  "namespace": "8c05d275-7735-4dd2-99bc-f7884d51380a"
++}
+diff --git a/tests/qa/account-language.test.cjs b/tests/qa/account-language.test.cjs
+new file mode 100644
+index 0000000..e3c50d9
+--- /dev/null
++++ b/tests/qa/account-language.test.cjs
+@@ -0,0 +1,187 @@
++const { test } = require('node:test');
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const path = require('node:path');
++const ts = require('typescript');
++
++const root = path.resolve(__dirname, '../..');
++const read = file => fs.readFileSync(path.join(root, file), 'utf8');
++const tick = () => new Promise(setImmediate);
++
++function load(file, dependencies = {}) {
++  const { outputText } = ts.transpileModule(read(file), {
++    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
++  });
++  const module = { exports: {} };
++  new Function('require', 'module', 'exports', 'setTimeout', 'clearTimeout', outputText)(
++    name => {
++      assert.ok(Object.hasOwn(dependencies, name), 'Unexpected dependency: ' + name);
++      return dependencies[name];
++    }, module, module.exports, setTimeout, clearTimeout,
++  );
++  return module.exports;
++}
++
++const locales = load('src/lib/locales.ts');
++const copy = load('src/lib/mainLanguageCopy.ts');
++const appearance = load('src/shared/appearance/preferences.ts');
++
++function setup({ initial = new Map(), readRemote, writeRemote = async () => ({ error: null }) }) {
++  const storage = {
++    getItem: async key => initial.get(key) ?? null,
++    setItem: async (key, value) => { initial.set(key, value); },
++  };
++  let owner = null;
++  let onAuth;
++  let onForeground;
++  let dispose;
++  const writes = [];
++  const api = load('src/lib/wantissLanguage.ts', {
++    react: {
++      useEffect(effect) { dispose = effect(); },
++      useSyncExternalStore(_subscribe, snapshot) { return snapshot(); },
++    },
++    'react-native': { AppState: { addEventListener(_event, fn) {
++      onForeground = fn;
++      return { remove() {} };
++    } } },
++    '@react-native-async-storage/async-storage': storage,
++    './locales': locales,
++    './mainLanguageCopy': copy,
++    './supabase': { supabase: {
++      auth: {
++        onAuthStateChange(fn) { onAuth = fn; return { data: { subscription: { unsubscribe() {} } } }; },
++        async getUser() { return { data: { user: owner ? { id: owner } : null }, error: null }; },
++      },
++      from(table) {
++        assert.equal(table, 'user_settings');
++        return {
++          select(column) {
++            assert.equal(column, 'language');
++            return { eq(key, id) {
++              assert.equal(key, 'user_id');
++              return { maybeSingle: () => readRemote(id) };
++            } };
++          },
++          upsert(row, options) { writes.push({ row, options }); return writeRemote(row); },
++        };
++      },
++    } },
++  });
++  api.useWantissLanguageBootstrap();
++  return {
++    api, storage, writes, dispose,
++    snapshot: api.wantissLanguageStore.getSnapshot,
++    switchAccount(id) { owner = id; onAuth('AUTH_CHANGE', id ? { user: { id } } : null); },
++    foreground() { onForeground('active'); },
++  };
++}
++const row = language => ({ data: { language }, error: null });
++async function waitFor(predicate) {
++  for (let i = 0; i < 100; i++) {
++    if (predicate()) return;
++    await new Promise(resolve => setTimeout(resolve, 5));
++  }
++  assert.fail('Account language did not settle to the expected state');
++}
++
++test('five approved choices persist only language and share translated copy', async t => {
++  const h = setup({ readRemote: async () => row('English') });
++  t.after(h.dispose);
++  const choices = ['en', 'fr', 'ht', 'es', 'zh-Hans'];
++  assert.deepEqual(locales.WANTISS_LANGUAGES.map(item => item.code), choices);
++  h.switchAccount('buyer-a');
++  await waitFor(() => h.snapshot().ready);
++  const theme = appearance.createAppearanceStore(h.storage);
++  await theme.setMain('dark');
++  await theme.setFeature('goodies', 'light');
++  for (const {code, label} of locales.WANTISS_LANGUAGES) {
++    await h.api.saveWantissLanguage(code, 'buyer-a');
++    const {row: write, options} = h.writes.at(-1);
++    assert.deepEqual(Object.keys(write).sort(), ['language', 'updated_at', 'user_id']);
++    assert.equal(write.language, label);
++    assert.equal(write.user_id, 'buyer-a');
++    assert.equal(options.onConflict, 'user_id');
++    assert.equal(await h.storage.getItem('wantiss.language.v1:buyer-a'), code);
++    assert.equal(h.api.useWantissLanguage().t('Settings'), copy.translateMain('Settings', code));
++  }
++  assert.equal(new Set(choices.map(code => copy.translateMain('Settings', code))).size, 5);
++  assert.equal(h.api.useWantissLanguage().t('Untranslated fixture'), 'Untranslated fixture');
++  assert.equal(locales.wantissLocale('unsupported'), 'en');
++  const restoredTheme = appearance.createAppearanceStore(h.storage);
++  await restoredTheme.hydrate();
++  const savedAppearance = restoredTheme.getSnapshot().preferences;
++  assert.equal(savedAppearance.main, 'dark');
++  assert.equal(savedAppearance.features.goodies, 'light');
++  await restoredTheme.toggleMain();
++  assert.equal(h.snapshot().locale, 'zh-Hans');
++});
++
++test('cache and late reads are scoped to the current account, including foreground and sign-out', async t => {
++  const initial = new Map([['wantiss.language.v1:a', 'fr'], ['wantiss.language.v1:b', 'es']]);
++  const reads = [];
++  const h = setup({ initial, readRemote: id => new Promise(resolve => reads.push({id, resolve})) });
++  t.after(h.dispose);
++  h.switchAccount('a');
++  await waitFor(() => reads.length === 1);
++  assert.equal(h.snapshot().locale, 'fr');
++  h.switchAccount('b');
++  assert.equal(h.snapshot().locale, 'en');
++  await waitFor(() => reads.length === 2);
++  assert.equal(h.snapshot().locale, 'es');
++  reads[0].resolve(row('简体中文'));
++  await tick();
++  assert.equal(h.snapshot().owner, 'b');
++  assert.equal(h.snapshot().locale, 'es');
++  reads[1].resolve({error: new Error('offline')});
++  await waitFor(() => h.snapshot().ready);
++  assert.equal(h.snapshot().locale, 'es');
++  h.foreground();
++  await waitFor(() => reads.length === 3);
++  reads[2].resolve(row('Kreyòl Ayisyen'));
++  await waitFor(() => h.snapshot().locale === 'ht');
++  await assert.rejects(h.api.saveWantissLanguage('fr', 'a'), /sign in/);
++  assert.equal(h.writes.length, 0);
++  h.switchAccount(null);
++  assert.equal(h.snapshot().locale, 'en');
++  assert.equal(h.snapshot().owner, null);
++});
++
++test('a rejected save rolls back, and an old account completion cannot change the next account', async t => {
++  const pending = [];
++  const h = setup({ readRemote: async id => row(id === 'a' ? 'Français' : 'Kreyòl Ayisyen'),
++    writeRemote: () => new Promise(resolve => pending.push(resolve)) });
++  t.after(h.dispose);
++  h.switchAccount('a');
++  await waitFor(() => h.snapshot().ready);
++  const rejected = h.api.saveWantissLanguage('es', 'a');
++  await waitFor(() => pending.length === 1);
++  assert.equal(h.snapshot().locale, 'es');
++  pending[0]({ error: new Error('fixture rejected') });
++  await assert.rejects(rejected, /fixture rejected/);
++  assert.equal(h.snapshot().locale, 'fr');
++  const late = h.api.saveWantissLanguage('zh-Hans', 'a');
++  await waitFor(() => pending.length === 2);
++  h.switchAccount('b');
++  await waitFor(() => h.snapshot().ready);
++  pending[1]({ error: null });
++  await late;
++  assert.equal(h.snapshot().owner, 'b');
++  assert.equal(h.snapshot().locale, 'ht');
++  assert.equal(await h.storage.getItem('wantiss.language.v1:a'), 'fr');
++});
++
++test('Settings uses the canonical choices and retains its language entry and return', () => {
++  const details = read('src/screens/Main/mainSettingsDetailScreen.tsx');
++  const settings = read('src/screens/Main/mainSettingsScreen.tsx');
++  const app = read('App.tsx');
++  assert.match(details, /LANGUAGES\s*=\s*\[\.\.\.WANTISS_LANGUAGES\]/);
++  assert.match(details, /saveWantissLanguage\(code,owner\?\?undefined\)/);
++  assert.match(details, /accessibilityState=\{\{checked:locale===item.code/);
++  assert.match(settings, /label: 'Language', screen: 'language'/);
++  assert.match(settings, /onPress=\{\(\) => onOpen\(row.screen\)\}/);
++  assert.match(app, /setSettingsDetail\(target\); setBuyerScreen\('settingsDetail'\)/);
++  const route = app.split("buyerScreen === 'settingsDetail'")[1].split('\n')[0];
++  assert.match(route, /screen=\{chatHelp\?'help':settingsDetail\}/);
++  assert.match(route, /setBuyerScreen\(chatHelp\?'messages':'settings'\)/);
++});
+diff --git a/supabase/functions/goodies-tests/qaStripeSignatures_test.ts b/supabase/functions/goodies-tests/qaStripeSignatures_test.ts
+new file mode 100644
+index 0000000..f0f4e39
+--- /dev/null
++++ b/supabase/functions/goodies-tests/qaStripeSignatures_test.ts
+@@ -0,0 +1,35 @@
++import assert from 'node:assert/strict';
++import { createHmac, randomBytes } from 'node:crypto';
++import Stripe from 'npm:stripe@18.5.0';
++
++const stripe = new Stripe('sk_test_local_signature_verification_only');
++const secret = randomBytes(32).toString('hex');
++const cryptoProvider = Stripe.createSubtleCryptoProvider();
++const event = {
++  id: 'evt_wantiss_signature_fixture',
++  type: 'customer.created',
++  object: 'event',
++  data: { object: {} },
++  livemode: false,
++};
++const body = JSON.stringify(event);
++const signature = (bytes: string, at = Math.floor(Date.now() / 1000), key = secret) =>
++  't=' + at + ',v1=' + createHmac('sha256', key).update(at + '.' + bytes).digest('hex');
++const verify = (bytes: string, header: string) =>
++  stripe.webhooks.constructEventAsync(bytes, header, secret, undefined, cryptoProvider);
++
++Deno.test('Stripe verifies the original bytes with the current signature', async () => {
++  assert.deepEqual(await verify(body, signature(body)), event);
++});
++
++for (const [name, request] of Object.entries({
++  'absent signature': () => verify(body, ''),
++  'changed bytes': () => verify(body + ' ', signature(body)),
++  'different key': () => verify(body, signature(body, undefined, randomBytes(32).toString('hex'))),
++  'expired signature': () => verify(body, signature(body, Math.floor(Date.now() / 1000) - 600)),
++})) {
++  Deno.test('Stripe rejects the ' + name, async () => {
++    await assert.rejects(request, (error: { type?: string }) =>
++      error.type === 'StripeSignatureVerificationError');
++  });
++}

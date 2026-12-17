@@ -1,0 +1,10 @@
+December 17 Consumer CI d6c9e1434fcff447285f9693c93be84ce3db5d6a
+December 17 Admin CI d3a4adb007e359e528747a16744d7dd4b96a2be6
+Consumer CI Admin review-catalogue checkout 2a91f12ebd8ec916204ad3d33b70064aa544bb2c
+Admin CI pinned Consumer Goodies checkout f77e6281d4edf3847ad7c901118d896fde9ce3d1
+Admin CI Consumer Home parity checkout 9bdbe8dc20397e13e88c394a8e5e946145d9cfbd
+Initial December 17 main refresh Consumer 26b3e985f1adea229172749ee721357831d1797e
+Initial December 17 main refresh Admin 0fe3d51fd773fad01133814d7170978f57c6f75c
+December 14 shutdown test Consumer runner 4dc1fd7c363e6849cc081e22c28850185acf1e6b
+December 14 shutdown test Buyer export 80dadd01211a5155042738454fbd60a6a059e131
+December 14 shutdown test coordination Admin c005458974121d24634af7cfd60a0a4b184bc2b7
