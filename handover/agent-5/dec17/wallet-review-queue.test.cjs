@@ -3,6 +3,7 @@ const { readFileSync } = require('node:fs');
 const { createRequire } = require('node:module');
 const path = require('node:path');
 const { test } = require('node:test');
+const { hookFixture } = require('../scripts/admin-hook-fixture.cjs');
 
 const root = path.resolve(process.env.TISS_ADMIN_ROOT ?? process.cwd());
 const ts = createRequire(path.join(root, 'package.json'))('typescript');
@@ -17,40 +18,17 @@ const withdrawal = { review_id: reviewId, member_id: member,
 const identity = { case_id: id(461), member_id: member, legal_name: 'Synthetic member',
   submitted_at: withdrawal.submitted_at, files: [`${member}/${id(461)}/government-id-front`] };
 const flush = () => new Promise(resolve => setImmediate(resolve));
-const jsx = (type, props, key) => ({ type, props, key });
 const nodes = value => Array.isArray(value) ? value.flatMap(nodes) : !value?.props ? []
   : [value, ...nodes(value.props.children)];
 const button = (tree, title) => nodes(tree).find(node => node.type === 'OutlineBtn' && node.props.children === title);
 const display = tree => nodes(tree).filter(node => node.type === 'Txt').map(node => node.props.children).flat().join(' ');
 
 function fixture({ owner = reviewer, allowed = true, aal = 'aal2', result, getUrl, decision } = {}) {
-  let active, queue, form;
+  let queue, form;
   const shell = { hooks: [] };
   const session = { userId: owner };
   const calls = [], urls = [], toasts = [], lists = [];
-  const hook = () => {
-    const part = active, index = part.cursor++;
-    return part.hooks[index] ??= {};
-  };
-  const effect = (run, dependencies) => {
-    const cell = hook();
-    if (cell.dependencies?.every((prior, index) => prior === dependencies[index])) return;
-    cell.dependencies = dependencies;
-    active.effects.push(() => { cell.cleanup?.(); cell.cleanup = run(); });
-  };
-  const useState = initial => {
-    const cell = hook();
-    if (!Object.hasOwn(cell, 'value')) cell.value = initial;
-    return [cell.value, next => { cell.value = typeof next === 'function' ? next(cell.value) : next; }];
-  };
-  const renderPart = (part, render, props) => {
-    active = part;
-    part.cursor = 0;
-    part.effects = [];
-    const tree = render(props);
-    for (const run of part.effects) run();
-    return tree;
-  };
+  const hooks = hookFixture();
   const supabase = {
     auth: { mfa: { getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: aal } }) } },
     rpc(name, args) {
@@ -68,8 +46,8 @@ function fixture({ owner = reviewer, allowed = true, aal = 'aal2', result, getUr
   };
   const permission = (name, level) => Boolean(session.userId && allowed && name === 'wallet.kyc.review' && level === 'manage');
   const imports = {
-    'react': { useState, useEffect: effect, useLayoutEffect: effect, useRef: initial => { const cell = hook(); return cell.ref ??= { current: initial }; } },
-    'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
+    'react': hooks.react,
+    'react/jsx-runtime': hooks.jsxRuntime,
     'react-native': { Linking: { openURL: async url => calls.push(url) }, TextInput: 'TextInput', View: 'View' },
     'react-native-qrcode-svg': 'QRCode', '../../lib/supabase': { supabase },
     '../../state/access': { session, hasServerPermission: permission }, '../../state/db': { useDb() {} },
@@ -80,15 +58,15 @@ function fixture({ owner = reviewer, allowed = true, aal = 'aal2', result, getUr
   const module = { exports: {} };
   new Function('require', 'exports', outputText)(name => imports[name], module.exports);
   const views = () => {
-    const outer = renderPart(shell, module.exports.WalletReviews);
+    const outer = hooks.render(shell, module.exports.WalletReviews);
     const inner = nodes(outer).find(node => typeof node.type === 'function');
     if (queue && queue.key !== inner?.key) {
-      queue.hooks.forEach(cell => cell.cleanup?.());
+      hooks.unmount(queue);
       queue = null;
     }
     if (!inner) return outer;
     queue ??= { key: inner.key, hooks: [] };
-    return [outer, renderPart(queue, inner.type, inner.props)];
+    return [outer, hooks.render(queue, inner.type, inner.props)];
   };
   const load = async () => { views(); await flush(); return views(); };
   return { views, load, session, calls, urls, toasts, lists, get form() { return form; },

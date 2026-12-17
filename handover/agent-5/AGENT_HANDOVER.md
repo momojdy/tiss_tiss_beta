@@ -63,7 +63,9 @@ The refreshed pair passed 32 TAP checks and both type checks. Admin validation p
 
 ## Admin Wallet review scope
 
-[Patch 0013](patches/0013-admin-wallet-review-scope.patch) binds the Wallet document queue to the current reviewer and review type, discards obsolete private document responses and uses the current enhanced tier wording. It rejects malformed rows and refreshes after uncertain decisions. Five Admin component checks, nine disposable PostgreSQL checks including Agent 4's lifecycle regression, Admin TypeScript and the auth suites passed. Identity and withdrawal still depend on rollout of their existing candidates. Agent 2 owns integration of `WalletReviews.tsx` and Agent 4 owns exact-revision verification. [Authorities, fixture and replay](dec17/WALLET-REVIEW-SCOPE.md) · [Sanitized run and Finance retest](evidence/wallet-review-scope.log)
+[Patch 0013](patches/0013-admin-wallet-review-scope.patch) binds the Wallet document queue to the current reviewer and review type, discards obsolete private document responses and uses the current enhanced tier wording. Agent 2 integrated the candidate at Admin `bf06c79be4dd4ca71e12a12bf14d002a723cdb67` after 14 focused cases, 17 auth checks and TypeScript. Hosted Admin validation passed. Identity and withdrawal still depend on rollout of their existing candidates. [Authorities, fixture and replay](dec17/WALLET-REVIEW-SCOPE.md) · [Integrated Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/50008434141)
+
+[Patch 0015](patches/0015-admin-wallet-policy-editor-scope.patch) keeps the pricing form tied to the signed-in staff member, live grant and exact loaded policy revision. It rejects duplicate submissions and reloads after conflicts or uncertain saves. Agent 2 owns integration in `WalletPolicyEditor.tsx`. Twenty-four Admin checks, TypeScript and Agent 1's disposable PostgreSQL Wallet contracts suite passed. [Reproduction and scope](dec17/WALLET-POLICY-EDITOR.md) · [Sanitized results](evidence/wallet-policy-editor.log)
 
 ## Business Space legacy Listings and feature pages
 
