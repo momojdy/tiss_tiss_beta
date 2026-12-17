@@ -1,0 +1,48 @@
+{
+  "classification": "PASS",
+  "consumerSourceBase": "8690323b03d5fb49c06b403967213ade7a0da3e4",
+  "scope": "Mounted Chromium in manual dark and French. The specialist replay intercepted synthetic profile, analytics, connection and discussion responses. Separate Node regressions verify the protected Home and current profile behavior.",
+  "nodeTests": 175,
+  "screens": {
+    "analytics": [
+      {
+        "loading": true,
+        "audiencePreset": true,
+        "legendToggle": true,
+        "invalidRangeGated": true,
+        "customRangeRecovered": true,
+        "workDiscussionReturn": true,
+        "periodPressed": "true",
+        "recoveryAlert": true,
+        "localizedBackAvailable": true
+      }
+    ],
+    "connections": [
+      {
+        "loading": true,
+        "retryRestoredFollowers": true,
+        "followingKeptSeparate": true,
+        "friendsEmpty": true,
+        "followerSelected": "true",
+        "followingSelected": "true",
+        "friendsSelected": "true",
+        "tablist": 1,
+        "localizedBackAvailable": true,
+        "notificationKeyboardReturn": true
+      }
+    ],
+    "discussion": [
+      {
+        "loadingDisabledPost": true,
+        "readRetried": true,
+        "composerRetainedDraft": true,
+        "retryReusedCommentId": true,
+        "ownDeleteOnly": true,
+        "likeRetryAndUnlike": true,
+        "keyboardBack": true,
+        "readErrorAnnounced": true,
+        "mutationErrorLiveRegion": "polite"
+      }
+    ]
+  }
+}

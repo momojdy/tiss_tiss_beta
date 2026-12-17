@@ -1465,5 +1465,19 @@
         ]
       ]
     }
+  },
+  "profileBackLabel": {
+    "src/screens/Main/profilePreview/profilePrimitives.tsx": {
+      "before": "e1e12e64dfb1c7c81a22181a6f58892587b5e0b8",
+      "after": "578dbec6d3e110fba18dd765eb7cbe7af35acaa3",
+      "sourceBase": "8690323b03d5fb49c06b403967213ade7a0da3e4",
+      "reverseEdits": [
+        [
+          4799,
+          640,
+          "export function Header({title,c,back,children,center=false,titleWeight}:{title?:string;c:Palette;back:()=>void;children?:React.ReactNode;center?:boolean;titleWeight?:TextStyle['fontWeight']}){const insets=useSafeAreaInsets();return <View style={[s.header,{paddingTop:insets.top+5,backgroundColor:c.surface,borderBottomColor:c.line}]}><IconButton name=\"back\" label=\"Back\" c={c} onPress={back}/><Text numberOfLines={1} style={[s.headerTitle,{color:c.ink,textAlign:center?'center':'left'},titleWeight?{fontWeight:titleWeight}:undefined]}>{title??''}</Text>{children??<View style={{width:36}}/>}</View>}\n"
+        ]
+      ]
+    }
   }
 }

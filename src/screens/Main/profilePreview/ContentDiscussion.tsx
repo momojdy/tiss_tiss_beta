@@ -169,7 +169,7 @@ export function ContentDiscussion({ kind, id, c, onOpenPerson }: {
     {notice ? <Text accessibilityLiveRegion="polite" style={{ color: c.ink }}>{t(notice)}</Text> : null}
     {loading ? <ActivityIndicator color={c.accent} /> :
       loadFailed ? <View style={styles.row}>
-        <Text style={[styles.grow, { color: c.ink }]}>{t('Could not load comments.')}</Text>
+        <Text accessibilityRole="alert" style={[styles.grow, { color: c.ink }]}>{t('Could not load comments.')}</Text>
         <Pressable accessibilityRole="button" onPress={() => void load()} style={styles.textAction}>
           <Text style={{ color: c.accent }}>{t('Try again')}</Text>
         </Pressable>

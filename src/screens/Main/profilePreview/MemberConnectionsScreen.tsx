@@ -187,15 +187,15 @@ export default function ConnectionsScreen({c, mode = 'people', initialTab, activ
     : accountCopy("copy_ddbdf3703ce6", t('Connection notifications'));
 
   return <View testID={mode === 'people' ? 'member-connections' : undefined} style={[styles.page, {backgroundColor:c.bg}]}>
-    <Header title={title} c={c} back={onBack}>
+    <Header title={title} c={c} backLabel={t('Back')} back={onBack}>
       {mode === 'people' ? <Pressable accessibilityRole="button" accessibilityLabel={bellLabel}
         onPress={onOpenNotifications} style={styles.bell} testID="connection-notifications">
         <Glyph name="bell" size={23} color={c.ink}/>
         {unread ? <View style={[styles.dot, {backgroundColor:c.accent, borderColor:c.surface}]}/> : null}
       </Pressable> : undefined}
     </Header>
-    {mode === 'people' ? <View style={[styles.tabs, {backgroundColor:c.surface, borderBottomColor:c.line}]}>
-      {connectionTabs.map(value => <Pressable key={value} accessibilityRole="tab" accessibilityState={{selected:tab === value}}
+    {mode === 'people' ? <View accessibilityRole="tablist" style={[styles.tabs, {backgroundColor:c.surface, borderBottomColor:c.line}]}>
+      {connectionTabs.map(value => <Pressable key={value} accessibilityRole="tab" accessibilityState={{selected:tab === value}} aria-selected={tab === value}
         onPress={() => {
           if (tab === value) return;
           invalidate();

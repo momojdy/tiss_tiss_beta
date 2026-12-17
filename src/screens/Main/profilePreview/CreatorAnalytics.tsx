@@ -271,7 +271,7 @@ export function CreatorAnalytics({ c, back, initialWork }: { c: Palette; back: (
   }), {likes:0,comments:0,collections:0,reactions:0});
   const uri=photo?.path===preview?.media_path?photo?.uri:undefined;
   return <View style={{ flex: 1, backgroundColor: c.bg }}>
-    <Header title={t(ownerView===false?'Work':'Analytics')} titleWeight="400" c={c} back={selected&&!initialWork?()=>setSelected(undefined):back}/>
+    <Header title={t(ownerView===false?'Work':'Analytics')} titleWeight="400" c={c} backLabel={t('Back')} back={selected&&!initialWork?()=>setSelected(undefined):back}/>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.page,{ paddingBottom:bottom+20 }]}>
       {preview ? <View style={styles.preview}>
           {uri ? <View style={styles.picture}><Image source={{ uri }} style={[StyleSheet.absoluteFill,{width:'100%',height:'100%'}]} resizeMode="contain"/>
@@ -282,7 +282,7 @@ export function CreatorAnalytics({ c, back, initialWork }: { c: Palette; back: (
         <View style={[styles.periodTabs,{borderColor:c.line}]}>
           {analyticsPeriods.map(option=>{
             const selectedPeriod=editDates?option.key==='custom':option.key===period;
-            return <Pressable key={option.key} accessibilityRole="button" accessibilityState={{selected:selectedPeriod}}
+            return <Pressable key={option.key} accessibilityRole="button" accessibilityState={{selected:selectedPeriod}} aria-pressed={selectedPeriod}
               onPress={()=>{
                 if(option.key==='custom'){setEditDates(true);return;}
                 setEditDates(false);
@@ -299,7 +299,7 @@ export function CreatorAnalytics({ c, back, initialWork }: { c: Palette; back: (
             {displayDate(start,locale,true)} – {displayDate(end,locale,true)}
           </Text>}
       </View>:null}
-      {failedKey===requestKey ? <View style={{gap:10,alignItems:'flex-start'}}>
+      {failedKey===requestKey ? <View accessibilityRole="alert" style={{gap:10,alignItems:'flex-start'}}>
         <Text style={{color:c.ink}}>{t('Could not load this activity.')}</Text>
         <Pressable accessibilityRole="button" onPress={()=>retry(value=>value+1)} style={styles.apply}>
           <Text style={{color:c.accent}}>{t('Try again')}</Text>
