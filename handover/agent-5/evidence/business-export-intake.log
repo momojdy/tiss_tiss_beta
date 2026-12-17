@@ -1,0 +1,42 @@
+Consumer candidate base fd46eb1432246087a05e9a28b17a4efa6c36cc45
+Tiss Admin candidate base 11899397750c6f3fa5348b8569856d30b2c0edaa
+Node v24.22.3
+Reproduction: ../dec17/BUSINESS-EXPORT-INTAKE.md
+Synthetic fixture data. No production reads or writes in the test runs.
+
+Unpatched source at the preceding pair
+# tests 6
+# pass 0
+# fail 6
+exit 1 (expected)
+
+Candidate patches 0023 and 0024 applied to exact bases
+ok 1 - the merchant sees the exact confirmed intake reference without a fulfilment action
+ok 2 - the same UUID recovers a lost response or a retry after an ambiguous commit
+ok 3 - a mismatched user or workspace cannot confirm a different intake
+ok 4 - the current workspace shows pending, managed retry and confirmed reference with one in-flight request
+ok 5 - a completed request from an unmounted workspace cannot display a reference
+ok 6 - the paired Account Studio registries expose only the four presentation fields
+ok - the exact synthetic export intake remains member-owned and the Admin snapshot requires support permission
+Combined with the existing five Admin Support drawer checks
+# tests 12
+# pass 12
+# fail 0
+exit 0
+
+Goodies workspace and settlement regression suites
+# tests 29
+# pass 29
+# fail 0
+exit 0
+
+Admin Home parity on the exact patched pair
+# tests 199
+# pass 199
+# fail 0
+exit 0
+
+Consumer tsc --noEmit: exit 0
+Consumer configured npm run lint: exit 0
+Admin npm run typecheck: exit 0
+Both application patches applied cleanly and passed the diff whitespace check.

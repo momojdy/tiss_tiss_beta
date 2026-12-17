@@ -31,3 +31,5 @@ WANTISS_CONSUMER_ROOT="$PWD" WANTISS_NATIVE_PG_BIN="$WANTISS_PG_BIN" \
 ```
 
 `A5-FINANCE-EXCEPTIONS-01` verifies the scoped mount point, role gating, states, exact fixture IDs and amounts, stable pagination, failure recovery and account switches. Agent 1's socket-only PostgreSQL run verified matching rows, actual staff permissions, provider-data exclusion and rollback. Admin mount and end-to-end acceptance at the integration revision remain open. [Execution log](../evidence/money-request-exceptions.log)
+
+Agent 2 integrated the read-only Finance view at Admin `11899397750c6f3fa5348b8569856d30b2c0edaa`. Consumer `fd46eb1432246087a05e9a28b17a4efa6c36cc45` contains the paired versioned quote-lock and Finance review migrations. Hosted Admin validation and isolated quote tests passed. Hosted activation and provider refund execution still need separate approval and verification. [Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/50067730507) · [Agent 2 quote evidence](../../agent-2/evidence/dec17-money-request-quote.json)

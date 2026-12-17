@@ -1,0 +1,149 @@
+diff --git a/src/content/accountSurfaceCopy.json b/src/content/accountSurfaceCopy.json
+index cf37fb5efe9287ed0ea88395a4e3a12b7725c545..7c1cff7f9c21b7d870be6a6ce90d2e16d162a16f 100644
+--- a/src/content/accountSurfaceCopy.json
++++ b/src/content/accountSurfaceCopy.json
+@@ -1001,6 +1001,10 @@
+     {"id":"copy_4a02c976081d","fallback":"Sign out of other devices"},
+     {"id":"copy_ee5ef73aae18","fallback":"Your data"},
+     {"id":"copy_edbfbe26317e","fallback":"Download my data"},
++    {"id":"copy_98f15612387e","fallback":"Your data export request goes to Support for review."},
++    {"id":"copy_7d754668df83","fallback":"Sending your request…"},
++    {"id":"copy_1bc87c67fcaf","fallback":"Your request could not be confirmed. Tap to check again."},
++    {"id":"copy_a4f2137dc0f7","fallback":"Request received. Support will review your request."},
+     {"id":"copy_a2e20a335700","fallback":"Delete account"},
+     {"id":"copy_bd283f397d34","fallback":"Business information"},
+     {"id":"copy_7cbbdd915163","fallback":"Shop QR and Vendor ID"},
+diff --git a/src/screens/businessSpace/BusinessSpaceAccountScreens.tsx b/src/screens/businessSpace/BusinessSpaceAccountScreens.tsx
+index c5d6e0661849151358034a558c701d3cfce05629..d9c8e99e36d4a9eba5cb3d2046677bc4e482b8ee 100644
+--- a/src/screens/businessSpace/BusinessSpaceAccountScreens.tsx
++++ b/src/screens/businessSpace/BusinessSpaceAccountScreens.tsx
+@@ -1,6 +1,6 @@
+ import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
+ import {isGoodiesWorkspace} from '../../services/goodiesSettlement';
+-import {businessActivity,requestBusinessData} from '../../services/goodiesWorkspace';
++import {businessActivity,confirmBusinessDataExport,createBusinessExportRequestId,requestBusinessData} from '../../services/goodiesWorkspace';
+ import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+ import { ActivityIndicator, Alert, Animated, AppState, BackHandler, Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme, useWindowDimensions } from 'react-native';
+ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+@@ -126,6 +126,48 @@ function confirmSecurityAction(title: string, message: string | undefined, cance
+   Alert.alert(title, message, [{ text: cancel, style: 'cancel' }, confirm]);
+ }
+ 
++function BusinessDataExportRow() {
++  const accountCopy = useManagedAccountCopy('dictionary.account.vendor.businessspaceaccountscreens');
++  const app = useApp(), theme = useTheme(), styles = useS();
++  const [state, setState] = useState<{status: 'idle' | 'pending' | 'failed'} | {status: 'received'; id: string}>({status: 'idle'});
++  const attempt = useRef<{id: string; pending: boolean; confirmed: boolean} | null>(null);
++  const mounted = useRef(false);
++  useEffect(() => {
++    mounted.current = true;
++    return () => { mounted.current = false; };
++  }, []);
++
++  const send = async () => {
++    if (!mounted.current || attempt.current?.pending || attempt.current?.confirmed) return;
++    const current = attempt.current ?? {id: createBusinessExportRequestId(), pending: false, confirmed: false};
++    attempt.current = current;
++    current.pending = true;
++    setState({status: 'pending'});
++    try {
++      const id = await confirmBusinessDataExport(app, current.id);
++      current.confirmed = true;
++      if (mounted.current) setState({status: 'received', id});
++    } catch {
++      if (mounted.current) setState({status: 'failed'});
++    } finally {
++      current.pending = false;
++    }
++  };
++
++  const copy = state.status === 'received' ? accountCopy("copy_a4f2137dc0f7", "Request received. Support will review your request.")
++    : state.status === 'failed' ? accountCopy("copy_1bc87c67fcaf", "Your request could not be confirmed. Tap to check again.")
++    : state.status === 'pending' ? accountCopy("copy_7d754668df83", "Sending your request…")
++    : accountCopy("copy_98f15612387e", "Your data export request goes to Support for review.");
++  const canSend = state.status === 'idle' || state.status === 'failed';
++
++  return <>
++    <Row title={accountCopy("copy_edbfbe26317e", "Download my data")} sub={copy}
++      onPress={canSend ? () => { void send(); } : undefined}
++      right={canSend ? <Icon name="chevron-right" size={18} color={theme.mute} /> : null} />
++    {state.status === 'received' ? <Text selectable style={styles.sub}>{state.id}</Text> : null}
++  </>;
++}
++
+ export function SecurityPage() {
+   const accountCopy = useManagedAccountCopy("dictionary.account.vendor.businessspaceaccountscreens");
+ 
+@@ -158,7 +200,7 @@ export function SecurityPage() {
+       </Divided></View>
+       <Section title={accountCopy("copy_ee5ef73aae18", "Your data")} />
+       <View style={s.cardFlat}><Divided>
+-        <Row title={accountCopy("copy_edbfbe26317e", "Download my data")} sub="A copy of your account and business data" onPress={() => a.run(() => requestBusinessData(app,'export'), 'Data export request received. Support will review your request.')} right={<Icon name="chevron-right" size={18} color={t.mute} />} />
++        <BusinessDataExportRow key={JSON.stringify([app.userId, app.biz.id])} />
+         <Row title={<Text style={{ color: t.badFg, fontWeight: '700' }}>{accountCopy("copy_a2e20a335700", "Delete account")}</Text>} sub="Available once your orders and balances are settled" onPress={() => confirmSecurityAction('Delete your account?', 'This cannot be undone.', 'Cancel', {
+           text: 'Request deletion', style: 'destructive',
+           onPress: () => a.run(() => requestBusinessData(app, 'delete'), 'Deletion request received. Support will review your settled orders and balances.'),
+diff --git a/src/services/goodiesWorkspace.ts b/src/services/goodiesWorkspace.ts
+index 1b32e0276710684b16d517b9097e0e296df71b01..68be7f9554ac21b5ef4ab14c69751925728d07b1 100644
+--- a/src/services/goodiesWorkspace.ts
++++ b/src/services/goodiesWorkspace.ts
+@@ -43,7 +43,56 @@ export async function saveBusinessPreferences(user:string,prefs:BusinessPreferen
+  // Merge atomically on the server, retaining customer and Wallet choices.
+  await result(supabase.rpc('goodies_set_vendor_notification_preferences',{p_push:prefs.push,p_email:prefs.email}));
+ }
+-export async function requestBusinessData(app:any,kind:'export'|'delete'|'close_business'){
+- const {data,error}=await supabase.auth.getUser();if(error||data.user?.id!==app.userId)throw Error('Session unavailable');
+- await result(supabase.from('settings_support_requests').insert({user_id:app.userId,email:data.user.email||app.email,subject:kind==='export'?'Business data export request':kind==='close_business'?'Business closure request':'Business account deletion request',message:`Please review my ${kind==='export'?'data export':kind==='close_business'?'business closure':'account deletion'} request. Business reference: ${app.biz.id}`}));
++type BusinessDataRequestContext = {
++  userId: string;
++  email: string;
++  biz: {id: string};
++};
++
++type BusinessDataRequestKind = 'export' | 'delete' | 'close_business';
++
++async function businessDataRequestPayload(app: BusinessDataRequestContext, kind: BusinessDataRequestKind) {
++  const {data, error} = await supabase.auth.getUser();
++  if (error || data.user?.id !== app.userId) throw new Error('Session unavailable');
++
++  const label = kind === 'export' ? 'data export' : kind === 'close_business' ? 'closure' : 'account deletion';
++  return {
++    user_id: data.user.id,
++    email: data.user.email || app.email,
++    subject: 'Business ' + label + ' request',
++    message: `Please review my ${kind === 'close_business' ? 'business closure' : label} request. Business reference: ${app.biz.id}`,
++  };
++}
++
++export async function requestBusinessData(app: BusinessDataRequestContext, kind: BusinessDataRequestKind) {
++  const payload = await businessDataRequestPayload(app, kind);
++  await result(supabase.from('settings_support_requests').insert(payload));
++}
++
++export function createBusinessExportRequestId() {
++  return globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, character => {
++    const random = Math.floor(Math.random() * 16);
++    return (character === 'x' ? random : (random & 3) | 8).toString(16);
++  });
++}
++
++export async function confirmBusinessDataExport(app: BusinessDataRequestContext, requestId: string) {
++  const payload = await businessDataRequestPayload(app, 'export');
++  const referenceColumns = 'id,user_id,subject,message';
++  const matches = (row: {id: string; user_id: string; subject: string; message: string} | null) =>
++    row?.id === requestId && row.user_id === payload.user_id
++      && row.subject === payload.subject && row.message === payload.message;
++
++  try {
++    const {data, error} = await supabase.from('settings_support_requests')
++      .insert({id: requestId, ...payload}).select(referenceColumns).single();
++    if (!error && matches(data)) return requestId;
++  } catch {
++    // The insert may have committed before the response was lost.
++  }
++
++  const {data, error} = await supabase.from('settings_support_requests').select(referenceColumns)
++    .eq('id', requestId).eq('user_id', payload.user_id).maybeSingle();
++  if (!error && matches(data)) return requestId;
++  throw new Error('The data export request could not be confirmed.');
+ }

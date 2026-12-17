@@ -73,3 +73,7 @@ Tiss Admin 7d3378aa4db2f1776c2aa28f3228096a0d3b06dc
 Business Space legacy Payouts and request read-scope candidate
 Consumer 0217c6f1a84650e4e645fbdacb55c4f9334ae10e
 Tiss Admin reference ba8bc97be61b130f68d71b7256e78cb16ba868bd
+
+Paired Business Space export receipt and Admin Account Studio copy
+Consumer fd46eb1432246087a05e9a28b17a4efa6c36cc45
+Tiss Admin 11899397750c6f3fa5348b8569856d30b2c0edaa

@@ -87,7 +87,7 @@ Consumer `3790ce9` and Admin `f52b649` add the dedicated General feature and imp
 
 ## Wallet Finance money-request exceptions
 
-[Patch 0020](patches/0020-admin-money-request-exception-review.patch) adds the read-only exception list to the existing Finance Refunds tab. It uses Agent 1's Finance RPC, displays exact payment and request references and keeps transient, denied and backend-unavailable states distinct. Nineteen Admin checks, TypeScript and Agent 1's exact disposable PostgreSQL role suite passed. Agent 2 owns source integration and the dependency order for the pending quote-lock and exception read-model SQL. [Authority, fixtures and replay](dec17/MONEY-REQUEST-EXCEPTIONS.md) · [Sanitized results](evidence/money-request-exceptions.log)
+[Patch 0020](patches/0020-admin-money-request-exception-review.patch) adds the read-only exception list to the existing Finance Refunds tab. It uses Agent 1's Finance RPC, displays exact payment and request references and keeps transient, denied and backend-unavailable states distinct. Nineteen Admin checks, TypeScript and Agent 1's exact disposable PostgreSQL role suite passed. Agent 2 integrated the Admin read view at `11899397750c6f3fa5348b8569856d30b2c0edaa` and the paired quote-lock and exception migrations at Consumer `fd46eb1432246087a05e9a28b17a4efa6c36cc45`. Hosted Admin validation passed. Hosted contract activation and provider refund verification remain open. [Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/50067730507) [Authority, fixtures and replay](dec17/MONEY-REQUEST-EXCEPTIONS.md) · [Sanitized results](evidence/money-request-exceptions.log)
 
 ## Feature Color Palette write recovery
 
@@ -96,3 +96,7 @@ Consumer `3790ce9` and Admin `f52b649` add the dedicated General feature and imp
 ## Business Space legacy payout read scope
 
 [Patch 0022](patches/0022-consumer-legacy-payout-read-scope.patch) ties generic balances, ledger rows and payout requests to current workspace data and keeps the existing Goodies path separate. Thirty-three focused and regression cases passed. Agent 2 owns source integration. Generic reporting, payout execution and cross-role financial record acceptance still require Agent 1's approved contracts and founder decisions. [Scope and stable IDs](dec17/LEGACY-PAYOUT-READ.md) · [Sanitized results](evidence/legacy-payout-read-scope.log)
+
+## Business Space export request receipt
+
+[Patches 0023 and 0024](dec17/BUSINESS-EXPORT-INTAKE.md) return the exact Support case to its requester and expose four Account Studio presentation fields. They reuse the existing owner-scoped intake and the integrated Admin case readback. Twelve focused and Support checks, 29 Goodies regressions and both type checks passed. Agent 2 owns application integration. The request receipt confirms intake only. Fulfilment authority and mounted paired acceptance remain open. [Sanitized results](evidence/business-export-intake.log)
