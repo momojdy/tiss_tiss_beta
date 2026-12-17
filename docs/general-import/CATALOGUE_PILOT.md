@@ -46,3 +46,7 @@ The consumer General contracts passed all 23 cases, scoped and full TypeScript a
 ## Existing business records
 
 Use the exact approved business ID when enrolling a merchant. Workspace names may repeat in older records. Migration `20261217165536` enforces the existing five-workspace limit and rejects duplicate names on new self-service creation. Existing records require individual review before closure or deletion. Staff approval of the first workspace and General catalogue publication remain separate.
+
+### Duplicate test stores
+
+The cleanup retained the selected General pilot workspace and the separate Goodies workspace with a paid order. It archived 33 unused duplicate store records across two accounts after a dependency scan. An archived store is marked restricted and has its former ownership recorded in the admin audit log under `duplicate_store_archived`. The business record remains in the database. To restore a record, review the audit snapshot and linked records, confirm the intended owner and available ownership capacity, and restore the saved membership and prior verification state in one audited transaction. Business Space reads active memberships, so archived records are absent from the owner’s workspace switcher.

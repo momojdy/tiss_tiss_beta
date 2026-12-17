@@ -1733,3 +1733,7 @@ Verification passed for 23 General contracts, scoped and full TypeScript, lint, 
 ## Business Space creation limit
 
 The shared `create_business` RPC now enforces the five-workspace limit shown in Business Space. It serializes creation requests per account and rejects a name already linked to the same account after normalizing case and whitespace. Staff approval still provisions the first workspace. Existing workspace records remain available for review. Migration `20261217165536` passed a rollback test on the shared database for first approval, duplicate rejection, the fifth successful creation and sixth denial. The same fixture passed on local current and compatibility schemas.
+
+### Store ownership enforcement and duplicate cleanup
+
+Shared migration `20261217170306` enforces the five-store ownership limit when owners are added or memberships are promoted. The trigger and the creation RPC serialize ownership changes per account. The rollback suite passed for direct grants, promotions, existing-owner retries and transfers of available capacity. The authorized cleanup archived 33 unused duplicate store records by restricting them and removing their owner memberships. The existing admin audit log retains the restoration details. A readback of all six accounts found zero over the limit. The selected General pilot workspace and the separate Goodies workspace with a paid order remain accessible.
