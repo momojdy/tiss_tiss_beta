@@ -71,9 +71,9 @@ const report={viewports:[],errors:[]};
    await page.getByTestId('fixture-product-back').tap();
    assert.equal(await page.getByTestId('preview-store-detail-sheet').count(),0);
    const menu=page.getByTestId('preview-store-menu');
-   for(const [choice,expected,recover] of [['Loading','preview-store-loading','Finish preview loading'],['Empty catalogue','preview-store-state-empty','View sample products'],['Unable to load','preview-store-state-error','Try again'],['Offline','preview-store-state-offline','Try again']]){
+   for(const [choice,expected,recover] of [['Loading','preview-store-loading','Load products'],['Empty catalogue','preview-store-state-empty','View products'],['Unable to load','preview-store-state-error','Try again'],['Offline','preview-store-state-offline','Try again']]){
     await menu.tap();
-    await page.getByRole('button',{name:'Preview states',exact:true}).tap();
+    await page.getByRole('button',{name:'Display options',exact:true}).tap();
     await page.getByRole('button',{name:choice,exact:true}).tap();
     await page.getByTestId(expected).waitFor();
     await page.screenshot({path:path.join(out,expected+'-'+width+'.png')});
@@ -83,7 +83,8 @@ const report={viewports:[],errors:[]};
    await menu.tap();
    await page.getByRole('button',{name:'My Wantiss',exact:true}).tap();
    await page.getByRole('button',{name:'My orders',exact:true}).tap();
-   await page.getByText('No sample orders',{exact:true}).waitFor();
+   await page.getByText('No orders',{exact:true}).waitFor();
+   await page.getByText('Ordering is unavailable.',{exact:true}).waitFor();
    await page.getByRole('button',{name:'Close My orders',exact:true}).tap();
    report.viewports.push({width,metrics,status:'PASS',scenarios:['category rail and header','message routing','arrival quick add','four preview states','account and orders']});
   }catch(e){console.error('DOM diagnostics',width,await page.locator('[data-testid^="preview-store-category-"]').evaluateAll(elements=>elements.map(el=>({id:el.getAttribute('data-testid'),pressed:el.getAttribute('aria-pressed'),selected:el.getAttribute('aria-selected'),rect:el.getBoundingClientRect().toJSON(),border:getComputedStyle(el).borderLeftColor}))).catch(()=>[]));await page.screenshot({path:path.join(out,'failure-'+width+'.png')});throw e;}

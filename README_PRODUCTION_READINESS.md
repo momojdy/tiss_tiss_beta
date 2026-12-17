@@ -1,5 +1,7 @@
 # Wantiss production readiness
 
+The storefront browser workflow now follows the current Display options and recovery controls. Its existing checks passed at 320, 390 and 430 px for category scrolling, fixed headers, shop chat, arrival options, four recovery states and unavailable ordering. [Rendered evidence](handover/agent-2/evidence/dec17-storefront-category.json)
+
 The Creator Drafts entry change is recorded as an exact reversible edit in the protected Home checks. All 157 Home extraction and Following checks passed. The broader 314-case preview run passed 305. All nine remaining failures reproduced on the pre-Creator revision `c04f78e0` across older group-buy, tile, seller comparison and chat assertions. The browse search fixture now uses the current accessible action and still checks that it opens an empty draft and preserves tile color order.
 
 Agent 5 patches 0030 and 0031 bring 12 managed copy fields to Creator Drafts and Account Studio. The current owner is bound to the draft read, and the Drafts link stays available when Creator Center opens before its availability check finishes. Mounted Chromium verified an unrelated Buyer’s confirmed empty list, cancel with zero writes, one confirmed deletion and return to Creator Center. Ten isolated scenarios, 16 component and CMS checks and six native PostgreSQL checks passed. [Creator Drafts evidence](handover/agent-2/evidence/dec17-creator-drafts.json)

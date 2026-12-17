@@ -1,5 +1,7 @@
 # Next agent handover
 
+The storefront browser workflow now follows the current Display options and recovery controls. Its existing checks passed at 320, 390 and 430 px for category scrolling, fixed headers, shop chat, arrival options, four recovery states and unavailable ordering. [Rendered evidence](../../handover/agent-2/evidence/dec17-storefront-category.json)
+
 The Creator Drafts entry change is recorded as an exact reversible edit in the protected Home checks. All 157 Home extraction and Following checks passed. The broader 314-case preview run passed 305. All nine remaining failures reproduced on the pre-Creator revision `c04f78e0` across older group-buy, tile, seller comparison and chat assertions. The browse search fixture now uses the current accessible action and still checks that it opens an empty draft and preserves tile color order.
 
 ## Current checkpoint · 2026-12-17

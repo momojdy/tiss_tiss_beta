@@ -1,0 +1,59 @@
+{
+  "consumerBase": "b4894263edc093cd6b190102fdaf6bd297311553",
+  "hostedFailure": 50081280821,
+  "viewports": [
+    {
+      "width": 320,
+      "metrics": {
+        "y": 1024,
+        "max": 1024,
+        "height": 763,
+        "bottom": 844
+      },
+      "status": "PASS",
+      "scenarios": [
+        "category rail and header",
+        "message routing",
+        "arrival quick add",
+        "four preview states",
+        "account and orders"
+      ]
+    },
+    {
+      "width": 390,
+      "metrics": {
+        "y": 1024,
+        "max": 1024,
+        "height": 763,
+        "bottom": 844
+      },
+      "status": "PASS",
+      "scenarios": [
+        "category rail and header",
+        "message routing",
+        "arrival quick add",
+        "four preview states",
+        "account and orders"
+      ]
+    },
+    {
+      "width": 430,
+      "metrics": {
+        "y": 1158,
+        "max": 1158,
+        "height": 763,
+        "bottom": 844
+      },
+      "status": "PASS",
+      "scenarios": [
+        "category rail and header",
+        "message routing",
+        "arrival quick add",
+        "four preview states",
+        "account and orders"
+      ]
+    }
+  ],
+  "errors": [],
+  "productionContacted": false
+}
