@@ -25,6 +25,11 @@ const saved = { discover_phone: false, discover_wantiss_id: true, discover_email
 const kind = process.env.MEMBER_CASE || 'privacy';
 const populated = process.env.SOCIAL_PROFILE_DATA === 'populated';
 const moments = kind === 'moments';
+const personal = kind === 'personal';
+const skinArchive = kind === 'skin';
+let personalReads = 0;
+let personalSaves = 0;
+let authSyncs = 0;
 const photos = moments || process.env.SOCIAL_PROFILE_DATA === 'photos';
 const allowMoment = process.env.MOMENTS_ACCESS !== 'restricted';
 const contactId = '10000000-0000-4000-8000-000000000333';
@@ -46,7 +51,44 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
   try {
     await visit({ origin: 'http://127.0.0.1:' + server.address().port, viewport,
       language: languages[code], reducedMotion: 'reduce',
-      handle: async ({ route, endpoint, method, respond }) => {
+      handle: async ({ route, endpoint, method, url, respond }) => {
+        if (skinArchive && method === 'POST' && endpoint === '/functions/v1/wantiss-public-content') {
+          const { locale } = route.request().postDataJSON();
+          const content = locale === code ? [{
+            content_key: 'dictionary.account.me.skinarchivepreview', locale, version: 1, updated_at: stamp,
+            payload: { copy_42cf01fbcfed: 'Fixture beauty notebook', copy_14cb31e1075a: 'Fixture edit details' },
+          }] : [];
+          await respond({ content, assets: [] });
+          return true;
+        }
+        if (personal && method === 'GET' && endpoint === '/rest/v1/profiles' &&
+            url.searchParams.get('select') === 'full_name,email,phone_number') {
+          assert.equal(url.searchParams.get('id'), 'eq.' + owner);
+          personalReads++;
+          await respond(personalReads === 1 ? { message: 'Synthetic profile temporarily unavailable' } :
+            [{ full_name: 'Visual Sample', email: 'visual-buyer@example.test', phone_number: '+12025550123' }],
+          personalReads === 1 ? 400 : 200);
+          return true;
+        }
+        if (personal && method === 'POST' && endpoint === '/rest/v1/rpc/update_my_personal_information') {
+          assert.deepEqual(route.request().postDataJSON(), {
+            p_full_name: 'Visual Recovery Sample', p_phone_number: '+12025550123',
+          });
+          personalSaves++;
+          await respond({ success: true });
+          return true;
+        }
+        if (personal && method === 'PUT' && endpoint === '/auth/v1/user') {
+          const request = route.request().postDataJSON();
+          assert.equal(request.data.full_name, 'Visual Recovery Sample');
+          assert.equal(request.data.phone_number, '+12025550123');
+          authSyncs++;
+          await respond(authSyncs === 1 ? { message: 'Synthetic account sync failed' } : {
+            id: owner, email: 'visual-buyer@example.test', user_metadata: request.data,
+            aud: 'authenticated', role: 'authenticated',
+          }, authSyncs === 1 ? 400 : 200);
+          return true;
+        }
         if(moments && method==='POST' && endpoint==='/rest/v1/rpc/wantiss_connections' &&
            route.request().postDataJSON().p_kind==='person'){
           await respond({people:[{id:contactId,name:'Visual reviewer',avatar_url:null,bio:null,
@@ -126,7 +168,7 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           await label(t('Settings')).click();
           await id('main-appearance-open').waitFor();
         };
-        if (kind === 'privacy' || mode === 'dark') {
+        if (kind === 'privacy' || personal || mode === 'dark') {
           await settings();
           if (mode === 'dark') {
             await id('main-appearance-open').click();
@@ -136,6 +178,41 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           }
         } else {
           await id('home-dock-me').click();
+        }
+        if (personal) {
+          await label(t('Personal Information')).click();
+          const alert = page.getByRole('alert');
+          const name = page.getByRole('textbox', { name: t('Full name'), exact: true });
+          await alert.getByText('Could not load personal information').waitFor();
+          assert.equal(await name.count(), 0);
+          await button('Retry').click();
+          await name.waitFor();
+          assert.equal(await name.inputValue(), 'Visual Sample');
+          assert.equal(await page.getByRole('textbox', { name: t('Phone number'), exact: true }).inputValue(), '2025550123');
+          const save = button(t('Save changes'));
+          assert.equal(await save.isDisabled(), true);
+          await name.fill('Visual Recovery Sample');
+          await save.click();
+          const retryMessage = alert.getByText('Profile saved. Account sync failed.');
+          await retryMessage.waitFor();
+          assert.equal(await name.inputValue(), 'Visual Recovery Sample');
+          assert.equal(await save.isDisabled(), false);
+          const fit = await retryMessage.evaluate(node => {
+            const box = node.getBoundingClientRect();
+            return box.x >= 0 && box.right <= innerWidth + 1 && node.scrollWidth <= node.clientWidth + 1;
+          });
+          assert.equal(fit, true);
+          await save.click();
+          await label('Your personal information has been updated.').waitFor();
+          assert.equal(await save.isDisabled(), true);
+          assert.deepEqual([personalReads, personalSaves, authSyncs], [2, 2, 2]);
+          const back = button(t('Back')).first();
+          await back.focus();
+          await page.keyboard.press('Enter');
+          await id('main-appearance-open').waitFor();
+          cases.push({ profileReadReopened: true, formRestored: true, partialSaveShown: true,
+            retryPreservedDraft: true, successVisible: true, keyboardBack: true, viewport });
+          return;
         }
         if (kind === 'privacy') {
           deny = code === 'zh-Hans';
@@ -182,6 +259,43 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
         await label('Visual Sample').click();
         const privatePage = id('profile-private-scroll');
         await privatePage.waitFor();
+        if (skinArchive) {
+          await button('My skin type', privatePage).click();
+          const archive = id('skin-archive-preview');
+          const start = button('Start', archive);
+          await start.waitFor();
+          assert.equal(await start.isDisabled(), true);
+          await archive.getByRole('checkbox').nth(0).click();
+          await archive.getByRole('checkbox').nth(1).click();
+          await start.click();
+          await archive.getByText('Fixture beauty notebook', { exact: true }).waitFor();
+          const edit = button('Fixture edit details', archive).last();
+          await edit.evaluate(node => node.scrollIntoView({ block: 'center' }));
+          if (process.env.PROBE_SKIN_POINTER === '1') {
+            console.log(JSON.stringify(await edit.evaluate(node => {
+              const rect = node.getBoundingClientRect();
+              const hit = document.elementsFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+              const details = element => ({
+                test: element.dataset.testid, label: element.getAttribute('aria-label'),
+                text: element.textContent?.slice(0, 65), rect: element.getBoundingClientRect().toJSON(),
+                pointer: getComputedStyle(element).pointerEvents, overflow: getComputedStyle(element).overflow,
+                scrollHeight: element.scrollHeight, clientHeight: element.clientHeight, scrollTop: element.scrollTop,
+              });
+              return { target: details(node), ancestors: [node.parentElement, node.parentElement.parentElement,
+                node.parentElement.parentElement.parentElement].map(details), hits: hit.slice(0, 5).map(details) };
+            })));
+            await write('skin-pointer');
+            return;
+          }
+          await edit.click();
+          await archive.getByText('Edit my archive', { exact: true }).waitFor();
+          await button('Close editor without saving', archive).click();
+          await archive.getByText('Edit my archive', { exact: true }).waitFor({ state: 'hidden' });
+          await button('Back', archive).click();
+          await privatePage.waitFor();
+          cases.push({ consentGated: true, managedBeautyNotebook: true, editorOpened: true, returnedToProfile: true });
+          return;
+        }
         if (kind === 'sizes') {
           await button('My sizes', privatePage).click();
           const sizes = id('size-archive-preview');

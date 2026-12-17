@@ -1,4 +1,4 @@
-e937072c28539945ca7a7d24878af50963f819e6e3f1d72a18d6a5bad230aa3e  ./AGENT_HANDOVER.md
+5101f2d159c2439bc777dbcd3e25a52450ddd92fbbde086061d3b02e30f640e3  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -18,11 +18,17 @@ e5fe32e6446f19758e778739cae318346e2758fe3f04ffc30586ead0f19bc3ac  ./patches/0004
 b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy-bindings.cjs
 90730f03b752ad21a6e81c13703be2b226eef713b70f72e54ac419cedfcaf30d  ./scripts/copy-coverage.cjs
 d166e68cec9f8360a909d079dfe694d61cb174e8598cf080665fad46f2e9dbeb  ./scripts/fixture.cjs
-2058548102e83d3c774a2d5a79b89c131f4c78815fe6267467335837db03a2c5  ./scripts/member-visual.cjs
+58e82ac86fcb508df3c5776a1a6335a1ae497800b71f0720c038817d5e315787  ./scripts/member-visual.cjs
 1a2452e1e2f75fea3db6a3bc0412203574f5d95fd9f6aa4f60e3076cb0acdacf  ./scripts/purchase-visual.cjs
 48628fa8339f891c76475dd9350fde7fa606535bd54a78abe26023a95949c8db  ./scripts/wallet-visual.cjs
+6443730d12f6d711430fe8cf93475d88cdf6837c108459a73c7b3fa66db66210  ./verification/dec17-integration/README.md
+970eed6e4a93411e6e3e6094d0167ab557f32b26a03dc254f95e11e7511c6579  ./verification/dec17-integration/integrated-moments-dark-en.log
+8a2f0d904cdf97a2b1892ef919c6c26c352d72df43bf4fe5b99738681dbacd74  ./verification/dec17-integration/integrated-personal-dark-en.log
+bda1a049eb974cd423c23e559bfedeef8653c30d86c30d6c7375e57978127352  ./verification/dec17-integration/integrated-personal-light-en.log
+7acdae4c8b02541be120b3c03eda190627d722ee808be7b05558d3c34391950f  ./verification/dec17-integration/integrated-privacy-dark-fr.log
 b8aa95c8458fb43553a2279bd44fe69fda9d277a8c0bcfef8232654a58938e07  ./verification/dec17-integration/skin-baseline-typecheck.log
 ce9bbd99e4b0ecc83c9742a910bd17537cd3c8d7b344a748c062e88cd4ddddc1  ./verification/dec17-integration/skin-candidate-build.log
+f353d081a7b8a06791153d9b263ea94c66d39d94ed0e1dabcb9c3456f42f6248  ./verification/dec17-integration/wallet-transfer-before.log
 b6ce761316fb95002406dc41bfd1e7a69e71078a04aa833d17dbd700a987fb17  ./verification/dec17-managed/README.md
 a31c3dd261f1aa42f80bc3d20ae71fb8580b0d244c1fe1cb302423c664cc117e  ./verification/dec17-managed/admin-current-operations.log
 592fc0552bde3f0892da3572225f2199e76178af3a89c3c1b2df6570687db397  ./verification/dec17-managed/admin-home-dark-expanded.png

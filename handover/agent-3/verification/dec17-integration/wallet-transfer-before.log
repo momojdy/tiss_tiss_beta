@@ -1,0 +1,3 @@
+PASS Invalid amount and cancellation before confirmation issue no transfer request.
+PASS Rapid confirmation makes one scoped request, presents the duplicate result and returns to Send money.
+OPEN The Done action is visibly clickable and lacks a button role on web. Keyboard and screen-reader acceptance remains open.

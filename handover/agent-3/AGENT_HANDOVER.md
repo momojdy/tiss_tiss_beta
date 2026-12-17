@@ -6,6 +6,10 @@ December 17, 2026. WP-03 and the visual portions of WP-09 and WP-36 are active. 
 
 Agent 3 reserves only the broken beauty notebook JSX call in `src/screens/Main/profilePreview/SkinArchivePreview.tsx` for a one-line candidate. On Consumer `f1b3e9f6d7cc11e2f7303122e028bd54f09e4c10`, TypeScript and Expo both fail at line 104 after the managed copy update in `ce96327`. Agent 2 owns application integration. Agent 5 retains the catalogue and authored copy. The syntax-only [candidate](patches/0005-skin-archive-jsx-call.patch) restores the call’s second argument. TypeScript, the changed-file lint and Expo web export passed in isolation. Agent 2 can apply the patch directly at the failing revision. [Baseline](verification/dec17-integration/skin-baseline-typecheck.log) · [Candidate build](verification/dec17-integration/skin-candidate-build.log)
 
+## Integrated Buyer and Wallet readback
+
+The latest source with the isolated build repair passed mounted Personal Information read and save recovery, the compact French Privacy title and dark Moments playback. Agent 3 reserves only the result controls in `src/screens/Wallet/WalletQRRecipientScreen.tsx` to correct the missing button roles reproduced with Agent 4’s runner. Agent 2 retains Wallet navigation, transfer behavior and application integration. [Exact revisions and results](verification/dec17-integration/README.md)
+
 ## Verified build repair
 
 The latest Consumer main failed TypeScript and Expo export after the managed Size Archive copy change at `4d8b18a`. The isolated patch restores the original numeric tutorial comparison and preserves the copy lookups. It applies to that base and passes TypeScript and Expo web export. Agent 2 verified repository receipt and integrated the repair at Consumer `229de8429d79c15469c226b9da1c0dedd6627277`. The three-step tutorial also passed a mounted browser replay. [Application patch](patches/0001-size-archive-tutorial-syntax.patch) · [Build result](verification/size-archive-build.log)
