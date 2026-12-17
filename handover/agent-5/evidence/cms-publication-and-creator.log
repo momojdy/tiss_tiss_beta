@@ -1,0 +1,46 @@
+Consumer ef716145f93e02cc498c0415676c6b8af57e24a2
+Tiss Admin e545e51207ea32509a807032f5d0fa9b50faa001
+Node v24.22.3
+PGlite 0.3.14
+
+Focused guards, registry and locale, Creator editor, and disposable SQL lifecycle, exit 0
+ok 1 - Chinese account copy prefers valid zh-CN fields and retains per-field reference and English fallbacks
+ok 2 - alias read failure keeps prior script-tagged Chinese copy and other locales keep their exact request
+ok 3 - Creator editor rejects a save based on an older draft
+ok 4 - Creator editor keeps unrelated fields and blocks duplicate in-flight saves
+ok 5 - Creator publisher refreshes exact latest draft and leaves a changed or unreadable draft untouched
+    ok 1 - anonymous and ordinary member have read-only published access
+    ok 2 - writer accepts zh-CN and rejects zh-Hans while drafts stay private
+    ok 3 - publisher exposes the exact zh-CN copy through the public reader
+    ok 4 - Creator title publication requires its approved locale, nickname placeholder and Creole wording
+    ok 5 - draft, published, and archived versions read back on their exact locale
+    ok 6 - revoked editorial permission prevents the next draft save
+ok 6 - tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+ok 7 - missing grant and old account state never read as a successful empty queue
+ok 8 - failed requests offer retry and empty is reserved for a successful read
+ok 9 - a fetched row reviews only under the exact approval grant
+ok 10 - a response for the previous staff account is discarded
+ok 11 - generic Finance sections show the unavailable state without reading prototype stores
+ok 12 - legacy drawer links give closable notices without prototype reads or action handlers
+ok 13 - dedicated Goodies settlement continues through its existing renderer
+ok 14 - the Wallet policy tab keeps its existing protected editor
+ok 15 - signed-in staff see explicit unavailable state without reading or opening prototype requests
+ok 16 - signed-out prototype keeps the existing request drawer entry and ID
+ok 17 - loading, failed and unconfirmed reads preserve the draft entry without stale row actions or a successful empty state
+ok 18 - refreshing existing rows hides vendor mutation until the current read succeeds
+ok 19 - the dedicated Goodies mount stays distinct
+ok 20 - changing workspaces remounts the legacy promotion query
+ok 21 - the Consumer reader and Admin dictionary share the same Utility presentation registry
+ok 22 - Utility navigation and categories accept managed copy while the preview disclosure stays visible
+ok 23 - managed review copy leaves sample amounts, masking and the no-charge state intact
+ok 24 - Account Studio shares Consumer language options and saves Chinese in the supported CMS locale
+ok 25 - Cash In and Spotlight publish only registered navigation and instructional copy
+ok 26 - Wallet home and Skin Archive use presentation fields while sample and privacy disclosures stay source-bound
+# tests 32
+# pass 32
+# fail 0
+
+Consumer tsc --noEmit, exit 0
+Admin npm run typecheck, exit 0
+
+Reversed patch checks confirmed Consumer Promotions and Admin Finance queue integration at these bases.

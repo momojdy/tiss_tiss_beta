@@ -12,3 +12,7 @@ Tiss Admin 554337b7d9f28026b7139ecb02f3589ddf8b8a76
 Current paired CMS and Financial action request queue candidates
 Consumer f130c46ef4cd0b2623b510ef075a40ff871d8e49
 Tiss Admin d33a2e172845e9fb50e1ace952a4ef160030790f
+
+CMS publication and Creator editor follow-up
+Consumer ef716145f93e02cc498c0415676c6b8af57e24a2
+Tiss Admin e545e51207ea32509a807032f5d0fa9b50faa001

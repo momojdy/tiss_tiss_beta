@@ -1,0 +1,154 @@
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const path = require('node:path');
+const { test } = require('node:test');
+
+const { PGlite } = require(process.env.WANTISS_PGLITE_MODULE || '@electric-sql/pglite');
+const root = path.resolve(process.env.HOME_CONSUMER_ROOT || path.join(__dirname, '../../..'));
+const admin = path.resolve(process.env.TISS_ADMIN_ROOT || path.join(root, '../tiss-admin'));
+const migration = (checkout, file) => readFileSync(path.join(checkout, 'supabase/migrations', file), 'utf8');
+const editor = '10000000-0000-4000-8000-000000000051';
+const publisher = '10000000-0000-4000-8000-000000000052';
+const member = '10000000-0000-4000-8000-000000000053';
+const key = 'dictionary.account.wallet.walletutilityscreen';
+const creator = 'dictionary.creator_center';
+
+async function setup(db) {
+  await db.exec(`
+    create role anon;
+    create role authenticated;
+    create schema auth;
+    create table auth.users(id uuid primary key, email_confirmed_at timestamptz);
+    create function auth.uid() returns uuid language sql stable
+      as $$select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid$$;
+    create table public.wantiss_admin_staff (
+      user_id uuid primary key, status text, role text, invited_at timestamptz, invitation_expires_at timestamptz
+    );
+    create table public.wantiss_admin_permission_grants (
+      staff_user_id uuid, permission_key text, access_level text, expires_at timestamptz, revoked_at timestamptz
+    );
+    create table public.wantiss_cms_content (
+      id uuid primary key default gen_random_uuid(), content_key text not null, locale text not null,
+      version integer not null, payload jsonb not null, status text not null, created_by uuid, updated_by uuid,
+      published_by uuid, published_at timestamptz, updated_at timestamptz default now(),
+      unique(content_key,locale,version)
+    );
+    create table public.wantiss_admin_audit_log (
+      actor_user_id uuid, action text, resource_type text, resource_id text, reason text, after_state jsonb
+    );
+    insert into auth.users(id,email_confirmed_at) values
+      ('${editor}',now()), ('${publisher}',now()), ('${member}',now());
+    insert into public.wantiss_admin_staff(user_id,status,role) values
+      ('${editor}','active','staff'), ('${publisher}','active','staff');
+    insert into public.wantiss_admin_permission_grants(staff_user_id,permission_key,access_level) values
+      ('${editor}','content.manage','edit'), ('${publisher}','content.publish','manage'),
+      ('${publisher}','content.archive','manage');
+  `);
+  const permissions = migration(root, '20261117155800_goodies_admin_invitation_accepted_server_side.sql');
+  const permissionStart = permissions.indexOf('create or replace function public.wantiss_has_permission(');
+  const permissionEnd = permissions.indexOf('$body$;', permissions.indexOf('as $body$', permissionStart) + 'as $body$'.length);
+  assert(permissionStart >= 0 && permissionEnd > permissionStart);
+  await db.exec(permissions.slice(permissionStart, permissionEnd + '$body$;'.length));
+
+  const lifecycle = migration(root, '20261024111421_wantiss_invite_cms_lifecycle_security.sql');
+  const lifecycleStart = lifecycle.indexOf('create or replace function public.wantiss_admin_save_cms_draft(');
+  const lifecycleEnd = lifecycle.indexOf('create or replace function public.wantiss_admin_upsert_asset(', lifecycleStart);
+  assert(lifecycleStart >= 0 && lifecycleEnd > lifecycleStart);
+  await db.exec(lifecycle.slice(lifecycleStart, lifecycleEnd));
+  await db.exec(migration(root, '20261031191833_protect_goodies_financial_settings_from_cms_publish.sql'));
+  await db.exec(migration(root, '20261122200500_fix_published_content_archived_version_visibility.sql'));
+  await db.exec(migration(admin, '20261215174600_wantiss_creator_dictionary_title.sql'));
+  // Match the original published-content function's execute grant, preserved by CREATE OR REPLACE.
+  await db.exec('revoke all on function public.wantiss_cms_published_content(text) from public; grant execute on function public.wantiss_cms_published_content(text) to anon, authenticated;');
+}
+
+async function actor(db, id) {
+  await db.exec('reset role');
+  await db.query("select set_config('request.jwt.claim.sub', $1, false)", [id ?? '']);
+  await db.exec(id ? 'set role authenticated' : 'set role anon');
+}
+
+async function draft(db, contentKey, locale, payload) {
+  const { rows } = await db.query(
+    'select public.wantiss_admin_save_cms_draft($1,$2,$3::jsonb) result',
+    [contentKey, locale, JSON.stringify(payload)],
+  );
+  return rows[0].result;
+}
+const live = async (db, contentKey, locale) => (await db.query(
+  'select locale,version,payload from public.wantiss_cms_published_content($1) where content_key=$2', [locale, contentKey],
+)).rows;
+const publish = (db, id) => db.query('select public.wantiss_admin_publish_cms_version($1)', [id]);
+const archive = (db, id) => db.query('select public.wantiss_admin_archive_cms_version($1)', [id]);
+
+test('tracked CMS lifecycle and Creator contract in disposable PostgreSQL', async t => {
+  const db = await PGlite.create();
+  try {
+    await setup(db);
+    let walletDraft;
+    let firstCreator;
+    let secondCreator;
+    await t.test('anonymous and ordinary member have read-only published access', async () => {
+      await actor(db);
+      assert.deepEqual(await live(db, key, 'zh-CN'), []);
+      await assert.rejects(draft(db, key, 'zh-CN', { title: 'Synthetic copy' }), { code: '42501' });
+      await actor(db, member);
+      await assert.rejects(draft(db, key, 'zh-CN', { title: 'Synthetic copy' }), { code: '42501' });
+    });
+    await t.test('writer accepts zh-CN and rejects zh-Hans while drafts stay private', async () => {
+      await actor(db, editor);
+      await assert.rejects(draft(db, key, 'zh-Hans', { title: '示例账单' }), /Invalid locale/);
+      walletDraft = await draft(db, key, 'zh-CN', { title: '示例账单' });
+      await assert.rejects(publish(db, walletDraft), { code: '42501' });
+      await actor(db);
+      assert.deepEqual(await live(db, key, 'zh-CN'), []);
+    });
+    await t.test('publisher exposes the exact zh-CN copy through the public reader', async () => {
+      await actor(db, publisher);
+      await assert.rejects(draft(db, key, 'zh-CN', { title: 'Other' }), { code: '42501' });
+      await publish(db, walletDraft);
+      await actor(db);
+      assert.deepEqual(await live(db, key, 'zh-CN'), [{ locale: 'zh-CN', version: 1, payload: { title: '示例账单' } }]);
+      assert.deepEqual(await live(db, key, 'zh-Hans'), []);
+    });
+    await t.test('Creator title publication requires its approved locale, nickname placeholder and Creole wording', async () => {
+      await actor(db, editor);
+      const wrongCreole = await draft(db, creator, 'ht', { friend_works_title: 'Travay {nickname}' });
+      const wrongTemplate = await draft(db, creator, 'zh-CN', { friend_works_title: '作品' });
+      firstCreator = await draft(db, creator, 'zh-CN', { friend_works_title: '{nickname}的示例作品' });
+      const correctCreole = await draft(db, creator, 'ht', { friend_works_title: 'Kreyasyon {nickname}' });
+      await actor(db, publisher);
+      await assert.rejects(publish(db, wrongCreole), { code: '23514' });
+      await assert.rejects(publish(db, wrongTemplate), { code: '23514' });
+      await publish(db, firstCreator);
+      await publish(db, correctCreole);
+      await actor(db);
+      assert.equal((await live(db, creator, 'zh-CN'))[0].payload.friend_works_title, '{nickname}的示例作品');
+      assert.equal((await live(db, creator, 'ht'))[0].payload.friend_works_title, 'Kreyasyon {nickname}');
+    });
+    await t.test('draft, published, and archived versions read back on their exact locale', async () => {
+      await actor(db, editor);
+      secondCreator = await draft(db, creator, 'zh-CN', { friend_works_title: '{nickname}的其他示例作品' });
+      await assert.rejects(archive(db, firstCreator), { code: '42501' });
+      await actor(db, member);
+      assert.equal((await live(db, creator, 'zh-CN'))[0].version, 2);
+      await actor(db, publisher);
+      await publish(db, secondCreator);
+      await actor(db, member);
+      assert.equal((await live(db, creator, 'zh-CN'))[0].version, 3);
+      await actor(db, publisher);
+      await archive(db, secondCreator);
+      await actor(db);
+      assert.deepEqual(await live(db, creator, 'zh-CN'), []);
+      assert.equal((await live(db, creator, 'ht'))[0].locale, 'ht');
+    });
+    await t.test('revoked editorial permission prevents the next draft save', async () => {
+      await db.exec('reset role');
+      await db.query('update public.wantiss_admin_permission_grants set revoked_at=now() where staff_user_id=$1', [editor]);
+      await actor(db, editor);
+      await assert.rejects(draft(db, key, 'zh-CN', { title: 'Revoked' }), { code: '42501' });
+    });
+  } finally {
+    await db.close();
+  }
+});

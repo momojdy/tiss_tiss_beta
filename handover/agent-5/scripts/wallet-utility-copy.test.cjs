@@ -103,14 +103,16 @@ test('managed review copy leaves sample amounts, masking and the no-charge state
   assert(!strings.includes(sampleForm.account));
 });
 
-test('the Account Studio editor uses the same five locale keys as Consumer and can read legacy Chinese', () => {
+test('Account Studio shares Consumer language options and saves Chinese in the supported CMS locale', () => {
   const { WANTISS_LANGUAGES } = loadSource(consumer, 'src/lib/locales.ts', () => { throw Error('unexpected import'); });
-  const { languages } = loadSource(admin, 'src/features/admin/screens/content/AccountSurfaceCopyEditor.tsx',
-    () => ({}), 'export { languages };');
+  const { languages, storageLocale } = loadSource(admin, 'src/features/admin/screens/content/AccountSurfaceCopyEditor.tsx',
+    () => ({}), 'export { languages, storageLocale };');
   assert.deepEqual(languages, WANTISS_LANGUAGES.map(language => language.code));
   const editor = fs.readFileSync(path.join(admin, 'src/features/admin/screens/content/AccountSurfaceCopyEditor.tsx'), 'utf8');
-  assert.match(editor, /latest\(key, 'zh-CN', 'published', signal\)/);
-  assert.match(editor, /saveCmsVersion\(\{ key, locale, payload \}\)/);
+  assert.equal(storageLocale('zh-Hans'), 'zh-CN');
+  assert.equal(storageLocale('fr'), 'fr');
+  assert.match(editor, /latest\(key, 'zh-Hans', 'published', signal\)/);
+  assert.match(editor, /saveCmsVersion\(\{ key, locale: cmsLocale, payload \}\)/);
   assert.match(editor, /publishCmsVersion\(row.id\)/);
 });
 
