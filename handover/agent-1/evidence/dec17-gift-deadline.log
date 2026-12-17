@@ -1,0 +1,4 @@
+Disposable PostgreSQL 17.6 with the tracked purchase RPC and a synthetic debit probe. Native test exit 0.
+PASS: the tracked purchase reproduced a debit after expiring while waiting on the delivery quote.
+PASS: after-lock expiry and revocation fail without debit or quote consumption; an eligible purchase and retry debit once, and rollback preserves the tracked ACL.
+Existing Deno/PGlite Goodies gifting regression using tracked checkout and refund paths passed. Exit 0.
