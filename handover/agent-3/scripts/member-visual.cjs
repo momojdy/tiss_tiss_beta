@@ -28,6 +28,8 @@ const moments = kind === 'moments';
 const personal = kind === 'personal';
 const skinArchive = kind === 'skin';
 const analytics = kind === 'analytics';
+const gifts = kind === 'gifts';
+let receivedGiftReads = 0;
 let releaseAnalytics;
 const initialAnalyticsLoad = new Promise(resolve => { releaseAnalytics = resolve; });
 let analyticsReadCount = 0;
@@ -57,6 +59,27 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
     await visit({ origin: 'http://127.0.0.1:' + server.address().port, viewport,
       language: languages[code], reducedMotion: 'reduce',
       handle: async ({ route, endpoint, method, url, respond }) => {
+        if (gifts && method === 'POST' && endpoint === '/rest/v1/rpc/wantiss_profile_gift_activity') {
+          const { p_person, p_direction, p_offset } = route.request().postDataJSON();
+          assert.equal(p_person, owner);
+          assert.equal(p_offset, 0);
+          if (p_direction === 'received' && ++receivedGiftReads === 1) {
+            await respond({ message: 'Synthetic gift activity read unavailable' }, 400);
+          } else {
+            await respond(p_direction === 'received' ? [{ row_key: '10000000-0000-4000-8000-000000000355',
+              product_title: 'Synthetic received wish', delivered_at: stamp, shared: false }] : []);
+          }
+          return true;
+        }
+        if (gifts && method === 'POST' && ['/rest/v1/rpc/wantiss_goodies_wish_activity',
+          '/rest/v1/rpc/wantiss_discover_goodies_wishes'].includes(endpoint)) {
+          await respond([]);
+          return true;
+        }
+        if (gifts && method === 'POST' && endpoint === '/rest/v1/rpc/wantiss_wish_recognition_counts') {
+          await respond([{ granted: 0, received: 1 }]);
+          return true;
+        }
         if (skinArchive && method === 'POST' && endpoint === '/functions/v1/wantiss-public-content') {
           const { locale } = route.request().postDataJSON();
           const content = locale === code ? [{
@@ -280,6 +303,34 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
         await label('Visual Sample').click();
         const privatePage = id('profile-private-scroll');
         await privatePage.waitFor();
+        if (gifts) {
+          await button('Social profile').click();
+          await id('profile-social-stats-with-gifts').waitFor();
+          await label(t('Creator center')).click();
+          await label(t('Gift activity')).click();
+          const failed = page.getByRole('alert').getByText(t('Could not load this page.'), { exact: true });
+          await failed.waitFor();
+          await button(t('Try again')).click();
+          await label('Synthetic received wish').waitFor();
+          assert(receivedGiftReads >= 2);
+          const direction = name => page.getByRole('tab', { name: t(name), exact: true });
+          await direction('Granted').click();
+          assert.equal(await direction('Granted').getAttribute('aria-selected'), 'true');
+          await label(t('No delivered gifts in this activity yet.')).waitFor();
+          await direction('Received').click();
+          await label('Synthetic received wish').waitFor();
+          const settings = id('gift-activity-settings');
+          await settings.click();
+          assert.equal(await settings.getAttribute('aria-expanded'), 'true');
+          await id('gift-privacy-shortcut').click();
+          const privacy = id('account-privacy-screen');
+          await privacy.waitFor();
+          await button(t('Back'), privacy).click();
+          await settings.waitFor();
+          assert.equal(await settings.getAttribute('aria-expanded'), 'true');
+          cases.push({ retryRestoredGift: true, grantedEmpty: true, filtersAccessible: true, privacyReturned: true });
+          return;
+        }
         if (analytics) {
           await button('Social profile').click();
           await id('profile-social-stats-with-gifts').waitFor();

@@ -105,13 +105,16 @@ async function visit({ origin, viewport, reducedMotion = 'no-preference', langua
     if (setupPage) await setupPage(page);
     const button = (name, scope = page) => scope.getByRole('button', { name, exact: typeof name === 'string' });
     const label = name => page.getByText(name, { exact: true }).filter({ visible: true }).first();
-    try {
-      await page.goto(origin);
+    const signIn = async () => {
       await page.getByPlaceholder('Email', { exact: true }).fill(user.email);
       await page.getByPlaceholder('Password', { exact: true }).fill('synthetic-only');
       await button('Sign in').click();
       await page.getByTestId('home-search-input').waitFor();
-      await exercise({ page, context, button, label, fixture });
+    };
+    try {
+      await page.goto(origin);
+      await signIn();
+      await exercise({ page, context, button, label, fixture, signIn });
       assert.deepEqual(errors, []);
       assert.deepEqual(fixture.sideEffects, []);
     } catch (error) {

@@ -1,0 +1,36 @@
+diff --git a/src/features/Goodies/GoodiesQuickMenu.tsx b/src/features/Goodies/GoodiesQuickMenu.tsx
+index b406421..2074cd3 100644
+--- a/src/features/Goodies/GoodiesQuickMenu.tsx
++++ b/src/features/Goodies/GoodiesQuickMenu.tsx
+@@ -5,5 +5,5 @@ import React from 'react';
+ import {Modal} from 'react-native';
+ import {GoodiesQuickMenuSurface} from './components/GoodiesQuickMenuSurface';
+-import {S,useGoodies} from './store';
++import {S,setTheme,useGoodies} from './store';
+ import * as A from './actions';
+ import {useUnreadSummary} from '../../shared/inbox/useUnreadSummary';
+@@ -21,5 +21,5 @@ export default function GoodiesQuickMenu({visible, close, onUniversalAction}: {
+   const activate = (key:string) => {
+     close();
+-    if(key==='dark'){S.theme=S.theme==='dark'?'light':'dark';require('./store').emit();require('./store').save();return;}
++    if(key==='dark'){setTheme(dark?'light':'dark');return;}
+     // Goodies destinations remain inside Goodies, matching Gatherz's local navigation.
+     if(key==='saved') { if(onUniversalAction) onUniversalAction('saved'); else A.go('favs'); return; }
+diff --git a/src/screens/Stayz/stayzScreen.tsx b/src/screens/Stayz/stayzScreen.tsx
+index 1aae5f0..e0c931d 100644
+--- a/src/screens/Stayz/stayzScreen.tsx
++++ b/src/screens/Stayz/stayzScreen.tsx
+@@ -21,5 +21,5 @@ interface Props {
+
+ export const StayzScreen = ({ title, back = true, onBack, right, scroll = true, footer, children, contentStyle, accentStripe = true }: Props) => {
+-  const { colors } = useStayzTheme();
++  const { colors, isDark } = useStayzTheme();
+   const nav = useNavigation<any>();
+   const online = useStayzOnline();
+@@ -30,5 +30,5 @@ export const StayzScreen = ({ title, back = true, onBack, right, scroll = true,
+         <View style={[styles.header, { borderBottomColor: colors.line }]}>
+           {back ? (
+-            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack ?? (() => { if (nav.canGoBack()) nav.goBack(); else nav.getParent()?.navigate('Tabs' as never, { screen: 'Home' } as never); })} style={[styles.back, { backgroundColor: '#FFFFFF', borderColor: colors.line }]}>
++            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack ?? (() => { if (nav.canGoBack()) nav.goBack(); else nav.getParent()?.navigate('Tabs' as never, { screen: 'Home' } as never); })} style={[styles.back, { backgroundColor: isDark ? colors.card : '#FFFFFF', borderColor: colors.line }]}>
+               <Ionicons name="arrow-back" size={23} color={colors.text} />
+             </Pressable>

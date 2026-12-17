@@ -22,3 +22,13 @@ Consumer `5d3acf4ff1a2435d7d6263e36777063f9de1b9d7` with build patch 0005 and th
 - TypeScript and Expo web export passed. ESLint on the four touched files exited zero with 36 warnings and no errors. Patch application and current app integration remain separate.
 
 A further appearance check found the Goodies quick menu dark action left the mounted home in its light palette and the Stayz dark Back arrow nearly blended into its white tile. Agent 3 reserves only those local controls for the next evidence-backed fixes. Agent 2 retains approval and integration.
+
+## Independent feature appearance and gift recognition
+
+Consumer `467418706853deaa2ca717e7a374aab51d4fdc5f` with the preceding local candidates and [patch 0011](../../patches/0011-feature-appearance-controls.patch).
+
+- **Goodies.** The baseline quick menu changed the current palette to RGB 18, 18, 20, then returned to white after browser reload and synthetic re-sign-in. The quick menu now uses the same feature-scoped preference setter as Goodies settings. The browser retained the dark palette after reload and re-sign-in, and Main retained its original input background in the candidate run. The Goodies light palette and Categories, Cart and Home interactions passed. [Before](appearance-persist-before.log) · [After](appearance-persist-after.log) · [Dark after re-entry](goodies-reloaded-dark.png)
+- **Stayz.** The compact dark Saved Back tile previously paired a white surface with a near-white icon. The local screen frame now uses the existing dark card color, RGB 27, 33, 41. The dark icon, white light tile and 36 × 36 control geometry were verified. The Saved empty state and tab selection passed in both themes. [Before](appearance-before-stayz.log) · [Dark](appearance-after-stayz-dark.log) · [Light](appearance-after-stayz-light.log) · [Dark capture](stayz-saved-dark.png)
+- **Gift activity.** The current owner view in dark French showed a retryable read error, recovered the synthetic received gift, showed the granted empty state, and returned from the Gift Privacy sheet with its settings expanded. The fixture made no visibility changes or payments. [Mounted result](gifts-dark-fr.log)
+
+The optional `PROBE_FEATURE_PERSISTENCE=1` setting on the pre-0011 export records the Goodies reload result. With patch 0011 use `EXPECT_FEATURE_APPEARANCE=1` on the Goodies or Stayz feature runner. Use `MEMBER_CASE=gifts VISUAL_LOCALE=fr VISUAL_MODE=dark` for the new Gift Activity check.
