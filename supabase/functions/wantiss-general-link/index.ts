@@ -1,4 +1,4 @@
-import {createClient} from 'npm:@supabase/supabase-js@2';
+import {createClient} from 'npm:@supabase/supabase-js@2.117.2';
 import {parseSupplierLink} from './parse.ts';
 const shortHosts=new Set(['m.tb.cn','tb.cn','qr.1688.com','s.1688.com']);
 const resp=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});

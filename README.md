@@ -1638,3 +1638,5 @@ Billing is intentionally dormant; Starter $4.99/100 imports, Growth $14.99/500 a
 
 See [General phases 4–8 implementation, verification and release gates](docs/general-import/PHASES_4_TO_8.md).
 
+
+General import validation: use Deno's global npm cache in CI and pin the Supabase SDK for the two new Edge Functions; no deployment or payment activation.
