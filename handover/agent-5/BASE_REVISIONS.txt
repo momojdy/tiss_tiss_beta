@@ -60,3 +60,8 @@ Tiss Admin 2cff704595177eff066c71929a50bc38fee66ab9
 Refreshed cross-platform re-audit
 Consumer 3790ce984f9c8fac8d82447ef3079e6ea632fea3
 Tiss Admin f52b6497dbba84fd8053119a6e024698e599785b
+
+Admin Wallet Finance money-request exception view candidate
+Consumer 9072074121c0444d1c8c43bd49b172cc6baf7642
+Tiss Admin f52b6497dbba84fd8053119a6e024698e599785b
+Agent 1 read model delivery 1c26f9b10986eb9dda784fcab03355ea34c4cc5e

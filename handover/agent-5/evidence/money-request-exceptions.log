@@ -1,0 +1,147 @@
+Admin Money Request exception review
+Consumer handover base 9072074121c0444d1c8c43bd49b172cc6baf7642
+Tiss Admin source base f52b6497dbba84fd8053119a6e024698e599785b
+Exact patch apply, reverse and whitespace checks passed. Admin npm run typecheck exited 0.
+Admin component and Finance regression suite
+TAP version 13
+# Subtest: missing grant and old account state never read as a successful empty queue
+ok 1 - missing grant and old account state never read as a successful empty queue
+  ---
+  duration_ms: 160.562149
+  type: 'test'
+  ...
+# Subtest: failed requests offer retry and empty is reserved for a successful read
+ok 2 - failed requests offer retry and empty is reserved for a successful read
+  ---
+  duration_ms: 134.015143
+  type: 'test'
+  ...
+# Subtest: a fetched row reviews only under the exact approval grant
+ok 3 - a fetched row reviews only under the exact approval grant
+  ---
+  duration_ms: 134.248757
+  type: 'test'
+  ...
+# Subtest: a response for the previous staff account is discarded
+ok 4 - a response for the previous staff account is discarded
+  ---
+  duration_ms: 52.16345
+  type: 'test'
+  ...
+# Subtest: the sample volume chart and range controls only appear in preview
+ok 5 - the sample volume chart and range controls only appear in preview
+  ---
+  duration_ms: 110.12307
+  type: 'test'
+  ...
+# Subtest: idle and loading Finance suppress transaction totals and empty lists
+ok 6 - idle and loading Finance suppress transaction totals and empty lists
+  ---
+  duration_ms: 104.098287
+  type: 'test'
+  ...
+# Subtest: Finance rejects denied, failed and malformed snapshots, then retries into a confirmed empty state
+ok 7 - Finance rejects denied, failed and malformed snapshots, then retries into a confirmed empty state
+  ---
+  duration_ms: 724.543547
+  type: 'test'
+  ...
+# Subtest: a successful snapshot uses the same real row IDs in Transactions, Wallet and Refunds
+ok 8 - a successful snapshot uses the same real row IDs in Transactions, Wallet and Refunds
+  ---
+  duration_ms: 73.309056
+  type: 'test'
+  ...
+# Subtest: a late Finance snapshot cannot populate a different signed-in account
+ok 9 - a late Finance snapshot cannot populate a different signed-in account
+  ---
+  duration_ms: 26.055526
+  type: 'test'
+  ...
+# Subtest: the read-only section is reached through the existing Refunds area
+ok 10 - the read-only section is reached through the existing Refunds area
+  ---
+  duration_ms: 0.769664
+  type: 'test'
+  ...
+# Subtest: the existing live Finance grant is required before any request
+ok 11 - the existing live Finance grant is required before any request
+  ---
+  duration_ms: 1.984654
+  type: 'test'
+  ...
+# Subtest: unavailable, denied, failed, malformed and confirmed empty reads remain distinct
+ok 12 - unavailable, denied, failed, malformed and confirmed empty reads remain distinct
+  ---
+  duration_ms: 2.237608
+  type: 'test'
+  ...
+# Subtest: all three supported states show exact references and financial facts only
+ok 13 - all three supported states show exact references and financial facts only
+  ---
+  duration_ms: 12.15329
+  type: 'test'
+  ...
+# Subtest: continuation retries the same cursor while preserving already confirmed rows
+ok 14 - continuation retries the same cursor while preserving already confirmed rows
+  ---
+  duration_ms: 1.697532
+  type: 'test'
+  ...
+# Subtest: a changed staff session aborts its request and cannot inherit earlier rows
+ok 15 - a changed staff session aborts its request and cannot inherit earlier rows
+  ---
+  duration_ms: 0.57655
+  type: 'test'
+  ...
+# Subtest: generic Finance sections show the unavailable state without reading prototype stores
+ok 16 - generic Finance sections show the unavailable state without reading prototype stores
+  ---
+  duration_ms: 11.878314
+  type: 'test'
+  ...
+# Subtest: legacy drawer links give closable notices without prototype reads or action handlers
+ok 17 - legacy drawer links give closable notices without prototype reads or action handlers
+  ---
+  duration_ms: 8.562719
+  type: 'test'
+  ...
+# Subtest: dedicated Goodies settlement continues through its existing renderer
+ok 18 - dedicated Goodies settlement continues through its existing renderer
+  ---
+  duration_ms: 11.928048
+  type: 'test'
+  ...
+# Subtest: the Wallet policy tab keeps its existing protected editor
+ok 19 - the Wallet policy tab keeps its existing protected editor
+  ---
+  duration_ms: 13.84392
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2201.263841
+Agent 1 SQL role and readback suite, socket-only PostgreSQL 17.6
+TAP version 13
+PASS: scoped Finance access, open exception states, stable pagination, provider privacy, revoked grant and non-destructive rollback.
+# Subtest: Wallet finance reviewers see only authorized unresolved card exceptions with stable pagination
+ok 1 - Wallet finance reviewers see only authorized unresolved card exceptions with stable pagination
+  ---
+  duration_ms: 1793.247032
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1868.685928

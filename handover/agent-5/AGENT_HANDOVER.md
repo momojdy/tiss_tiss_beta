@@ -84,3 +84,7 @@ The refreshed pair passed 32 TAP checks and both type checks. Admin validation p
 ## Refreshed re-audit
 
 Consumer `3790ce9` and Admin `f52b649` add the dedicated General feature and importer contracts. The scoped re-audit records the lifecycle, permissions, CMS boundary and release gates. Admin Home parity passed 199/199. General passed 25 focused checks and its Consumer TypeScript project. Full Consumer TypeScript reproduces the known Skin Archive parse error and passes with Agent 3's existing repair applied in isolation. Patch 0019 also passed two pinned Chromium cases with zero mutation calls. [Changed-source audit](dec17/REAUDIT-DEC17.md) · [Mounted Support proof](evidence/admin-support-request-browser.json)
+
+## Wallet Finance money-request exceptions
+
+[Patch 0020](patches/0020-admin-money-request-exception-review.patch) adds the read-only exception list to the existing Finance Refunds tab. It uses Agent 1's Finance RPC, displays exact payment and request references and keeps transient, denied and backend-unavailable states distinct. Nineteen Admin checks, TypeScript and Agent 1's exact disposable PostgreSQL role suite passed. Agent 2 owns source integration and the dependency order for the pending quote-lock and exception read-model SQL. [Authority, fixtures and replay](dec17/MONEY-REQUEST-EXCEPTIONS.md) · [Sanitized results](evidence/money-request-exceptions.log)

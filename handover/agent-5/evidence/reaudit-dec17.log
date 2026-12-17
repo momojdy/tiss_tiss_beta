@@ -25,3 +25,8 @@ Repeat parity with Node --test-isolation=none --test-reporter=tap
 # pass 199
 # fail 0
 Support drawer: Admin 2cff704 plus 0019, isolated Expo export and Chromium runner. Both cases passed with zero mutation calls and zero page errors.
+Composed Wallet Activity replay: Agent 3 Skin Archive patch 0005; Agent 5 Consumer copy 0016; Agent 3 accessibility 0008; Admin 0017 already integrated.
+# tests 27
+# pass 27
+# fail 0
+Composed Consumer ./node_modules/.bin/tsc --noEmit and npm run lint exited 0.

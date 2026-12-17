@@ -51,7 +51,8 @@ function hookFixture() {
   }
 
   const jsx = (type, props, key) => ({ type, props, key });
-  return { render, unmount, react: { useState, useRef, useMemo, useEffect: effect, useLayoutEffect: effect },
+  const useCallback = (callback, dependencies) => useMemo(() => callback, dependencies);
+  return { render, unmount, react: { useState, useRef, useMemo, useCallback, useEffect: effect, useLayoutEffect: effect },
     jsxRuntime: { jsx, jsxs: jsx, Fragment: 'Fragment' } };
 }
 

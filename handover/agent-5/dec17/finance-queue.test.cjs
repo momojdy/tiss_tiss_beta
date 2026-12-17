@@ -42,6 +42,7 @@ const req = id => {
   if (id.endsWith('/GoodiesSettlementAdmin')) return { GoodiesSettlementAdmin: 'GoodiesSettlementAdmin' };
   if (id.endsWith('WalletPolicyEditor')) return { WalletPolicyEditor: 'WalletPolicyEditor' };
   if (id.endsWith('FinanceAvailabilityNotice')) return { FinanceAvailabilityNotice: 'FinanceAvailabilityNotice' };
+  if (id.endsWith('MoneyRequestReviews')) return { MoneyRequestReviews: 'MoneyRequestReviews' };
   if (id.endsWith('/FormSheet')) return { useForm: () => unexpected };
   if (id.endsWith('/Toast')) return { useToast: () => unexpected };
   if (id.endsWith('/ThemeContext')) return { useTheme: () => ({ c: {} }) };
