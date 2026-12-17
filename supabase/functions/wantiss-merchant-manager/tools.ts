@@ -34,6 +34,14 @@ const create = fields.extend({ title: productFields.title, operation_key: id }).
 const update = fields.extend({ draft_id: id, revision: z.number().int().min(1), operation_key: id }).strict();
 const business = { business_id: id };
 const operation = { ...business, operation_key: id };
+const apifyStage = z.object({
+  operation_key: id,
+  adapter: z.enum(["taobao_v1", "1688_primary_v1", "1688_fallback_v1"]),
+  product_id: z.string().regex(/^(?:\d{1,32}|0000[A-Za-z0-9_-]{43})$/),
+  record: z.record(z.string(), z.unknown()),
+  overrides: fields.omit({ source: true }).strict().optional(),
+}).strict();
+const batchApify = z.object({ apify: apifyStage }).strict();
 const draft = { ...business, draft_id: id };
 const revision = { ...draft, operation_key: id, revision: z.number().int().min(1) };
 const scope = "wantiss.catalogue.manage";
@@ -44,6 +52,20 @@ const failed = (code: string) => ({ isError: true, ...ok({ error: code }) });
 const readableErrors = /^(MANAGER_NOT_AUTHORIZED|MANAGER_IDEMPOTENCY_CONFLICT|INVALID_SUPPLIER_REFERENCE|SUPPLIER_DUPLICATE|GENERAL_[A-Z_]+)$/;
 
 export function registerTools(server: McpServer, db: SupabaseClient, access: string, resource: string, consentUrl?: string) {
+  async function stageApify(businessId: string, input: z.infer<typeof apifyStage>) {
+    const snapshot = extractSnapshot(input.adapter, {
+      platform: REGISTRY[input.adapter].platform, source_product_id: input.product_id,
+    }, [input.record], true);
+    if (!snapshot) return failed("APIFY_RECORD_UNVERIFIED");
+    const { data, error } = await db.rpc("wantiss_merchant_manager_stage_apify", {
+      p_access: access, p_resource: resource, p_business: businessId, p_key: input.operation_key,
+      p_fields: input.overrides ?? {}, p_snapshot: snapshot,
+    });
+    if (error) return failed(error.code === "23505" ? "SUPPLIER_DUPLICATE" :
+      readableErrors.test(error.message) ? error.message : "OPERATION_REJECTED");
+    return ok(data);
+  }
+
   async function call(name: string, input: Record<string, unknown>) {
     const { business_id = null, operation_key = null, ...args } = input;
     const { data, error } = await db.rpc("wantiss_merchant_manager_tool", {
@@ -88,13 +110,23 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
 
   server.registerTool("create_product_drafts", {
     title: "Create a batch of product drafts",
-    description: "Create up to ten private product drafts with separate validation and results. Reuse each operation key on a retry.",
+    description: "Create up to ten private drafts, including items with an apify object carrying a retrieved actor record. Each item has its own validation and result. Reuse operation keys on a retry.",
     inputSchema: { ...business, items: z.array(z.unknown()).min(1).max(10) },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     _meta: { securitySchemes },
   }, async ({ business_id, items }: { business_id: string; items: unknown[] }) => {
     const results = [];
     for (const [index, item] of items.entries()) {
+      if (item && typeof item === "object" && "apify" in item) {
+        const parsed = batchApify.safeParse(item);
+        if (!parsed.success) {
+          results.push({ index, error: "INVALID_DRAFT", fields: parsed.error.issues.map((issue) => issue.path.join(".")) });
+          continue;
+        }
+        const result = await stageApify(business_id, parsed.data.apify);
+        results.push({ index, ...JSON.parse(result.content[0].text) });
+        continue;
+      }
       const parsed = create.safeParse(item);
       if (!parsed.success) {
         results.push({ index, error: "INVALID_DRAFT", fields: parsed.error.issues.map((issue) => issue.path.join(".")) });
@@ -108,27 +140,11 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
 
   server.registerTool("stage_apify_product", {
     description: "Create a private draft from one genuine output row already retrieved from the supported Apify actor. Does not run an actor. Keep retail price and inventory separate and pass only explicitly approved values.",
-    inputSchema: {
-      ...operation, adapter: z.enum(["taobao_v1", "1688_primary_v1", "1688_fallback_v1"]),
-      product_id: z.string().regex(/^\d{1,32}$/), record: z.record(z.string(), z.unknown()),
-      overrides: fields.omit({ source: true }).strict().optional(),
-    },
+    inputSchema: { ...business, ...apifyStage.shape },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     _meta: { securitySchemes },
-  }, async (input: Record<string, unknown>) => {
-    const adapter = input.adapter as keyof typeof REGISTRY;
-    const snapshot = extractSnapshot(adapter, {
-      platform: REGISTRY[adapter].platform, source_product_id: String(input.product_id),
-    }, [input.record]);
-    if (!snapshot) return failed("APIFY_RECORD_UNVERIFIED");
-    const { data, error } = await db.rpc("wantiss_merchant_manager_stage_apify", {
-      p_access: access, p_resource: resource, p_business: input.business_id, p_key: input.operation_key,
-      p_fields: input.overrides ?? {}, p_snapshot: snapshot,
-    });
-    if (error) return failed(error.code === "23505" ? "SUPPLIER_DUPLICATE" :
-      readableErrors.test(error.message) ? error.message : "OPERATION_REJECTED");
-    return ok(data);
-  });
+  }, async ({ business_id, ...input }: { business_id: string } & z.infer<typeof apifyStage>) =>
+    await stageApify(business_id, input));
 
   server.registerTool("get_apify_source_facts", {
     description: "Read the private supplier facts recorded for this draft, including uncertainty warnings and provider extraction time when supplied.",

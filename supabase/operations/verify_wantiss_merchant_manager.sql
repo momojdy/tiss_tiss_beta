@@ -17,6 +17,10 @@ declare
  apify_draft uuid;
  apify_key uuid:=gen_random_uuid();
  apify_record jsonb;
+ shop_record jsonb;
+ shop_draft uuid;
+ shop_key uuid:=gen_random_uuid();
+ shop_item text:='0000'||repeat('a',43);
  args jsonb;
  response jsonb;
  resource text:='https://manager.example.invalid/mcp';
@@ -153,6 +157,30 @@ begin
      is distinct from apify_draft::text then
   raise exception 'Apify staging, field separation or replay failed';
  end if;
+
+ shop_record:=jsonb_build_object('platform','taobao','source_product_id',shop_item,'adapter','taobao_v1',
+   'data',jsonb_build_object('itemId',shop_item,'shopId','123456','shopName','Synthetic shop',
+     'url','https://item.taobao.com/item.htm?id='||shop_item,'details',true,
+     'title','Synthetic bag','currency','CNY','price',70.54,'imageUrl','https://img.alicdn.com/fixture.jpg'));
+ response:=public.wantiss_merchant_manager_stage_apify('access',resource,business,shop_key,
+   '{"currency":"USD","retail_price_minor":1252}',shop_record);
+ shop_draft:=(response->>'draft_id')::uuid;
+ if shop_draft is null or public.wantiss_merchant_manager_source_facts('access',resource,business,shop_draft)
+    #>>'{facts,supplier_shop_id}' is distinct from '123456' then
+  raise exception 'Opaque Taobao shop source was not stored privately';
+ end if;
+ if public.wantiss_merchant_manager_stage_apify('access',resource,business,shop_key,
+    '{"currency":"USD","retail_price_minor":1252}',shop_record)->>'draft_id' is distinct from shop_draft::text then
+  raise exception 'An opaque Taobao draft retry produced different results';
+ end if;
+ begin
+  perform public.wantiss_merchant_manager_stage_apify('access',resource,business,gen_random_uuid(),'{}',shop_record);
+  raise exception 'Opaque Taobao source duplicated';
+ exception when unique_violation then null; end;
+ begin
+  perform public.wantiss_merchant_manager_stage_apify('access',resource,foreign_business,gen_random_uuid(),'{}',shop_record);
+  raise exception 'Unrelated business staged an opaque shop source';
+ exception when insufficient_privilege then null; end;
 
  if not public.wantiss_merchant_manager_use_assertion(repeat('a',43),now()+interval '3 minutes')
     or public.wantiss_merchant_manager_use_assertion(repeat('a',43),now()+interval '3 minutes') then

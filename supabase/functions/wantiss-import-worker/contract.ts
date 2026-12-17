@@ -8,6 +8,7 @@ export const REGISTRY = {
   '1688_fallback_v1': { platform: '1688', actor: 'vSKDel6pLyC1P9N83', cap: 15000, id: 'productId', buildEnv: 'WANTISS_IMPORT_1688_FALLBACK_BUILD' },
 } as const;
 export const idOk = (v: unknown): v is string => typeof v === 'string' && /^[0-9]{1,32}$/.test(v);
+export const taobaoShopIdOk = (v: unknown): v is string => typeof v === 'string' && /^0000[A-Za-z0-9_-]{43}$/.test(v);
 export const refOk = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z0-9]{8,64}$/.test(v);
 export const object = (v: unknown): v is Json => !!v && typeof v === 'object' && !Array.isArray(v);
 const taobaoHosts = new Set(['item.taobao.com','h5.m.taobao.com','m.taobao.com','detail.tmall.com','detail.tmall.hk','chaoshi.detail.tmall.com']);
@@ -49,11 +50,21 @@ const priceOk=(n: unknown)=>typeof n==='number'&&Number.isFinite(n)&&n>0;
 const mediaOk=(v: unknown)=>typeof v==='string'&&/^https?:\/\//i.test(v)&&v.length<=4096;
 export type Snapshot = Source & { adapter: Adapter; contract_version: 1; data: Json };
 /** Source contract only. Keep provider facts and nulls; no generated titles, converted prices or HTML. */
-export function extractSnapshot(adapter: Adapter, source: Source, rows: unknown): Snapshot | null {
+export function extractSnapshot(adapter: Adapter, source: Source, rows: unknown, allowShopListing = false): Snapshot | null {
   const spec=REGISTRY[adapter];
-  if(spec.platform!==source.platform || !idOk(source.source_product_id) || !Array.isArray(rows) || rows.length!==1) return null;
+  const opaqueShopListing=allowShopListing && adapter==='taobao_v1' && taobaoShopIdOk(source.source_product_id);
+  if(spec.platform!==source.platform || (!idOk(source.source_product_id) && !opaqueShopListing) || !Array.isArray(rows) || rows.length!==1) return null;
   const row=rows[0];
   if(!object(row)) return null;
+  if(opaqueShopListing) {
+    if(row.details!==true || !idOk(row.shopId) || typeof row.url!=='string' || row.url.length>4096) return null;
+    try {
+      const url=new URL(row.url);
+      if(url.protocol!=='https:' || url.username || url.password || url.port || !taobaoHosts.has(url.hostname) ||
+        !['/item.htm','/awp/core/detail.htm','/detail.htm'].includes(url.pathname) ||
+        url.searchParams.getAll('id').length!==1 || url.searchParams.get('id')!==source.source_product_id) return null;
+    } catch { return null; }
+  }
   const rawId=row[spec.id];
   // Long numeric IDs lose precision in JS; providers are documented as strings.
   if(rawId!==source.source_product_id && !(typeof rawId==='number'&&Number.isSafeInteger(rawId)&&String(rawId)===source.source_product_id)) return null;
@@ -65,6 +76,12 @@ export function extractSnapshot(adapter: Adapter, source: Source, rows: unknown)
   if(![row.image,row.imageUrl,...(Array.isArray(row.images)?row.images:[])].some(mediaOk)) return null;
   const data: Json=Object.create(null);
   for(const key of fields[adapter]) if(Object.hasOwn(row,key)) data[key]=row[key];
+  if(opaqueShopListing) {
+    data.shopId=row.shopId;
+    data.shopName=typeof row.shopName==='string'?row.shopName.slice(0,200):null;
+    data.url=row.url;
+    data.details=true;
+  }
   const result: Snapshot={platform:source.platform,source_product_id:source.source_product_id,adapter,contract_version:1,data};
   // No truncation: fail closed instead of silently dropping variants.
   return new TextEncoder().encode(JSON.stringify(result)).length<=1900000?result:null;

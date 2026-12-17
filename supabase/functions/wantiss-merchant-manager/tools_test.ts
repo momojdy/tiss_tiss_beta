@@ -3,6 +3,7 @@ import { Client } from "npm:@modelcontextprotocol/sdk@1.32.2/client/index.js";
 import { McpServer } from "npm:@modelcontextprotocol/sdk@1.32.2/server/mcp.js";
 import { InMemoryTransport } from "npm:@modelcontextprotocol/sdk@1.32.2/inMemory.js";
 import { registerTools } from "./tools.ts";
+import { extractSnapshot } from "../wantiss-import-worker/contract.ts";
 
 Deno.test("MCP advertises merchant tools and validates each batch item before invoking General", async () => {
   const seen: Record<string, unknown>[] = [];
@@ -35,6 +36,29 @@ Deno.test("MCP advertises merchant tools and validates each batch item before in
     if (seen.length !== 1 || seen[0].p_key !== key || items[0].status !== "draft" || items[1].error !== "INVALID_DRAFT") {
       throw Error("batch validation or idempotency key forwarding failed");
     }
+
+    const supplierId = "0000" + "a".repeat(43);
+    const row = {
+      itemId: supplierId, title: "Fixture Bag", shopId: "123456", shopName: "Fixture Shop",
+      price: 70.54, currency: "CNY", details: true, imageUrl: "https://img.alicdn.com/fixture.jpg",
+      url: `https://item.taobao.com/item.htm?id=${supplierId}`,
+    };
+    if (extractSnapshot("taobao_v1", { platform: "taobao", source_product_id: supplierId }, [row])) {
+      throw Error("The link worker unexpectedly accepted a shop export ID");
+    }
+    const apify = { adapter: "taobao_v1", product_id: supplierId, record: row, operation_key: crypto.randomUUID() };
+    const imported = await client.callTool({
+      name: "create_product_drafts",
+      arguments: {
+        business_id: crypto.randomUUID(),
+        items: [{ apify }, { apify: { ...apify, record: { ...row, url: "https://example.invalid/" } } }],
+      },
+    });
+    const importedItems = JSON.parse((imported.content as { text: string }[])[0].text);
+    const snapshot = seen[1]?.p_snapshot as { source_product_id?: string; data?: { shopId?: string } };
+    if (seen[1]?.p_key !== apify.operation_key || importedItems[0].status !== "draft" ||
+      importedItems[1].error !== "APIFY_RECORD_UNVERIFIED" || snapshot?.source_product_id !== supplierId ||
+      snapshot.data?.shopId !== "123456") throw Error("Batch Apify shop source validation failed");
   } finally {
     await client.close();
     await server.close();
