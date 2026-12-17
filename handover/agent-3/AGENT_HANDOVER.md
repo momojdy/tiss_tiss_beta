@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## Woulib appearance and Offer reservation
+
+Agent 3 reserves the Home theme and hero control semantics, and the Offer form control names and validation announcement in `src/features/woulib/WoulibFlow.tsx`. The mounted Buyer baseline at `364b0e432dc7bb2e853d97fe743e758da9c86cef` reproduced unnamed controls alongside working independent appearance and existing route validation. Agent 2 retains integration. Map, ride source, dispatch, publication and commercial rules are outside this candidate.
+
 ## Flyz airport-picker candidate
 
 [Patch 0032](patches/0032-flyz-airport-picker-and-tab-accessibility.patch) exposes the existing trip tabs, Home dock and airport controls to browser accessibility and adds error, empty and retry feedback to the directory picker. The mounted Buyer replay passed five account language settings, kept Main appearance intact and verified keyboard selection, retry and close during a pending request. Consumer `3debae295eade2c837155c435ac48b2e4a30854c`, Admin `9d941754488c31daa5e28a81145250dc783cc2dc`. All 168 stacked Home and shortcut checks passed. Agent 2 retains integration and Agent 4 retains installed verification. [Reproduction, logs and synthetic PNGs](verification/next-visual/README.md#flyz-airport-picker)
