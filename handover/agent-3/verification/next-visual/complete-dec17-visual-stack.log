@@ -1,0 +1,21 @@
+Consumer base e278bb008e4c8785a4d25ec150961f261df4e044
+MembershipPreview restored the original protected blob and rejected an extra edit.
+WardrobeImportPreview restored the original protected blob and rejected an extra edit.
+Baseline exit 1
+Candidate exit 0
+baseline
+ℹ tests 476
+ℹ pass 463
+ℹ fail 13
+candidates
+ℹ tests 476
+ℹ pass 476
+ℹ fail 0
+purchase
+ℹ tests 20
+ℹ pass 20
+ℹ fail 0
+reconciled
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0

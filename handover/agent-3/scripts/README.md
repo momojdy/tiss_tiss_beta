@@ -191,7 +191,7 @@ VENDOR_CASE=action-error VENDOR_HEADER_CHECK=1 VISUAL_MODE=dark VISUAL_LOCALE=fr
 
 ## Combined candidate stack
 
-Run `bash handover/agent-3/scripts/verify-candidate-stack.sh REPO REVISION NODE_MODULES OUTPUT` with Consumer `14349ff5cfb67b5b2ed5fc059a52b699bbde2238` and its pinned dependencies. This creates two isolated source copies inside `OUTPUT`, replays the pending patches in order and retains the baseline, candidate, purchase and focused logs. The full-suite exit status reflects the outstanding checks. Set `VISUAL_CAPTURE=0` on the feature browser runner when replaying an existing screenshot baseline.
+Run `bash handover/agent-3/scripts/verify-candidate-stack.sh REPO REVISION NODE_MODULES OUTPUT` with Consumer `14349ff5cfb67b5b2ed5fc059a52b699bbde2238` and its pinned dependencies. This creates two isolated source copies inside `OUTPUT`, replays the pending patches in order and retains the baseline, candidate, purchase and focused logs. The full-suite exit status reflects the tested candidates. The latest passing base is `e278bb008e4c8785a4d25ec150961f261df4e044`. Set `VISUAL_CAPTURE=0` on the feature browser runner when replaying an existing screenshot baseline.
 
 ## Restricted General catalogue controls
 
@@ -205,3 +205,16 @@ GENERAL_PILOT_DENIED=1 EXPECT_GENERAL_PILOT_CONTROLS=1 VISUAL_MODE=dark VISUAL_L
   node handover/agent-3/scripts/general-pilot-visual.cjs CANDIDATE_EXPORT OUTPUT
 node --test tests/general-import-phase{2,3,4-8}.test.cjs
 ```
+
+## Shop messages and complete stack
+
+Use the General design-preview Expo export from Consumer `b9ba30a14129a23aa20d7b103ce8e20e0e7fcd85`. Build a second export with 0029. The synthetic French CMS value exercises wrapping and comes from the same field as the Notifications row. The browser fixture blocks writes to account notifications, shop messages and blacklist services.
+
+```sh
+VISUAL_MODE=dark VISUAL_LOCALE=fr node handover/agent-3/scripts/shop-messages-visual.cjs BASELINE_EXPORT OUTPUT
+EXPECT_SHOP_MANAGED_TITLE=1 VISUAL_MODE=dark VISUAL_LOCALE=fr VISUAL_CAPTURE=1 \
+  node handover/agent-3/scripts/shop-messages-visual.cjs CANDIDATE_EXPORT OUTPUT
+bash handover/agent-3/scripts/verify-candidate-stack.sh REPO e278bb008e4c8785a4d25ec150961f261df4e044 NODE_MODULES OUTPUT
+```
+
+Set `SHOP_MESSAGES_SCOPE=entry` for the confirmed empty conversation list. The complete stack applies 0029, 0030 and 0031 after the previously documented Consumer candidates.

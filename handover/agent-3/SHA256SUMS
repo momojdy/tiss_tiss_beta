@@ -1,4 +1,4 @@
-0c14a7eb2a1b325dcf87220332b280054bcb69f5aa7c3664bc8f1320d9ab5614  ./AGENT_HANDOVER.md
+0b7d32fcaf160a018be22438d69cd5f2ae8ce51b1ee0738c3eeb945172859bd8  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -36,7 +36,10 @@ fca00551d41d03a1acf328249c2e3d4c1c1d0f561ae4e7e18092a4dd2ba59ad9  ./patches/0023
 ffc0add3d1b6ee4c24ca47f34e7c2b434586cdb37438e0d0652945f450345ca5  ./patches/0026-vendor-overview-compact-workspace-header.patch
 a313735c6d74e0b17c61d4b2be1f6ab63d2cbc53d642e0782d1c76f830caa897  ./patches/0027-exact-approved-home-preview-assertions.patch
 e8dfaf853759c83f1f76ce8a9f1ab4d808f8dc923b7595fe0f10d04421d4741b  ./patches/0028-general-pilot-product-controls.patch
-0da6c1eafc753d7a42b8815cf81cb60f5ed66d1ae626754cfb8e8fcd0ebc2459  ./scripts/README.md
+a665de618d46fdae0c96dff8cd2cdbdf64b47e6e15285750b4930601b4e92551  ./patches/0029-shop-messages-shared-title-and-control-names.patch
+c18bae42ede4cbd34424c93f9caa0a6dc16f6c85fcb23f81aedb24c74e6f8a7a  ./patches/0030-shop-messages-exact-source-guard.patch
+2d6e9a312a6faef7dcb04cd0fcd9a27f9fed99788ac422fc5795c277edeb3bbc  ./patches/0031-remaining-preview-assertion-reconciliation.patch
+0de48e623ba38432255833e29db055a05cb7650c939e90598c64e39ff8dd7b1a  ./scripts/README.md
 78ce5654edf138c159a605ebda6fd53031ea120595762ca555e53bf31e3acd2e  ./scripts/admin-home-visual.cjs
 4faa07d66628700b2fd98fc81a4d6b7a80d0d8658f5e70ee76df16380ff3b81b  ./scripts/check-membership-source-guard.cjs
 b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy-bindings.cjs
@@ -46,8 +49,9 @@ e797f681558006b6c44183ba7ebe57ca890465ec1bc425cf9090f6f25c04eb78  ./scripts/fixt
 55bdefa9c4da996967cac232b915fad9321c0bc5f2fa2848a81fccf61ed56314  ./scripts/general-pilot-visual.cjs
 340e64e9af44254dede0c633d75a4e45af7a1a836e554a1a46d200458e321696  ./scripts/member-visual.cjs
 1a2452e1e2f75fea3db6a3bc0412203574f5d95fd9f6aa4f60e3076cb0acdacf  ./scripts/purchase-visual.cjs
+cc69ac9808ca42d6b5562b1b4eae8b3096ce8a20e1743bf347c9b4a2d99a24b7  ./scripts/shop-messages-visual.cjs
 45fadf2bb4e8a2474820e0d0f2a63fd37c90869395c6c5e61a63af8cf64c7a91  ./scripts/vendor-overview-visual.cjs
-93db390c541940c86416ee07874a73e5bc151c375e3014d67d3828d414ad480d  ./scripts/verify-candidate-stack.sh
+8c8a7f703c4ed44bdc9bd994bda8c8ad21c751d4fadae7d2168b72d978aea7a5  ./scripts/verify-candidate-stack.sh
 8111fbe14b80c78028ec53c7cc7addc5bb51f872c1ba6106295fefd00bec384b  ./scripts/wallet-visual.cjs
 881c66c1e2bb0a8a662f539f6daa8846eb8ed99e85b383271f3a0da605b45628  ./verification/dec17-integration/README.md
 eff8967e33e10f3828fface85e867f4022263b59dd21f055e8803189f821a2b5  ./verification/dec17-integration/a11y-sizes-light-en.log
@@ -153,7 +157,7 @@ eff8967e33e10f3828fface85e867f4022263b59dd21f055e8803189f821a2b5  ./verification
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-ht.log
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-zh-Hans.log
 0ad534d51788ba0a1a6c20f479e16e468abe3f2e4db8efef5e67ca2f6200cd90  ./verification/main-purchase-failures.log
-9304ee019511508ac9b6e0c9803f6870abde24ecec5ae214a6dc45b485a17d04  ./verification/next-visual/README.md
+960a8e05f7b4ee4af3fa1a58a90fc3407b559f792d461113d610ddb65f70530d  ./verification/next-visual/README.md
 811e3116a8649c2a0c56ff047410ae12cf86a789eee7a21ea29733f9fe2f462d  ./verification/next-visual/after-analytics-en-light.log
 1bb7bd375678f5ac5b184a1b16e05437869fa99cd36c497c3e2d8a7a14a4b08a  ./verification/next-visual/after-analytics-es-dark.log
 1b3ebee8fe1f9f714eccbec4bbd7bc5412e6ebe385ba31b31920df47a8f8ac16  ./verification/next-visual/after-analytics-fr-dark.log
@@ -179,6 +183,7 @@ aab9536f504acdac7bf2007fc949558f0e6bcf4ef352affb3b056b2109655252  ./verification
 d66a5d424005b6ce8c78cfa737975239adf718cc8405ceb8691380532c12acb7  ./verification/next-visual/bidz-current-regressions.log
 3e00a821a15ab3ad7509e26c81de7f1fdc31d47ee0f769b3559b2bd991531fc3  ./verification/next-visual/bidz-current-zh-Hans-dark.log
 725edf2aab40fe3437599395dc34018632942f8442a37e9a65db0950d390a7c0  ./verification/next-visual/bidz-my-bids-fr-dark.png
+41e0296da71cf62ea7d359b44e918518e7eb05df9abd19fc58964c3f8c8c22cd  ./verification/next-visual/complete-dec17-visual-stack.log
 fb13a4d9fe3df7498a8a1fb4d5952ce3334337d4f550516958c85253ab6ceef8  ./verification/next-visual/connections-before.log
 a5619a9dbd5b6266eee0586a551a7e09abc0793e4f99439aa5ff70bd5d4733ec  ./verification/next-visual/connections-en-light.log
 0505f8f77d53addc2b87a1da1d29d7192631f0642030b31728bb93018f2b5bd4  ./verification/next-visual/connections-fr-dark.log
@@ -271,6 +276,18 @@ e9a2cde045669963d210abf1b3516560aee6500c051a7bc172a8e641efe9520c  ./verification
 a412e2c8168eba5dbd25b1b3b896b0f72e5ece95c957bb8e3aafb607d161e41b  ./verification/next-visual/services-ht-light.log
 1bf1584f7256e9036c7265d022efc8b739913358a88036752c184fb7b064b238  ./verification/next-visual/services-regressions.log
 84b818c7ee4b250967cc4b654742a35559f6d592141d53bb295a3c8fb19f179e  ./verification/next-visual/services-zh-Hans-dark.log
+bf04f5dae13e7bc1f1a71346e9b65cd8f2ba49e73008ceee71cc53c7f67f8095  ./verification/next-visual/shop-messages-all-focused.log
+812d12a018cf61df80c0934a9b8a85681cdc020a08f40e26f5214281aec40c92  ./verification/next-visual/shop-messages-before.log
+123eea6a2cb5952a019f500cae1955d0fee893e05a47f664cb9fd53ae62e611d  ./verification/next-visual/shop-messages-exact-guard.log
+807fb41a1e744a3afd84b6f6f1918ae50df14a4c5589ab4a79721662df220d94  ./verification/next-visual/shop-messages-final-en-light.log
+5d28910dec7158506954c91f8dc8eab4d103bbf9b087d3b49202efaabb83b022  ./verification/next-visual/shop-messages-final-es-dark.log
+6dd366e10f3ac9b9f844abac808f58131712420fd5113f66e3a4b14cdd45dc3a  ./verification/next-visual/shop-messages-final-fr-dark.log
+2d3aef8fafb99968a1d18b3c90c6d4627f164f2c66d64d147111981ef142281a  ./verification/next-visual/shop-messages-final-ht-light.log
+4e386230b90c5935184cb3f06a0ff08e60bf23c619fddd0cdc9604f48803d95b  ./verification/next-visual/shop-messages-final-zh-Hans-dark.log
+b9764e7e9b41a5ecd50e43548b3367e385c92370e046829c6c12e48a93bba99d  ./verification/next-visual/shop-messages-fr-dark.png
+bfecb3ad811f20e479f9e412646a4cc7fce30f7fe8541a875ecd3cbf8c515276  ./verification/next-visual/shop-messages-targeted-guards.log
+fb9f8e6c1d37b93e9253b1ca40108d9865c2dc54612aa2fd27e4e4d0e428a60a  ./verification/next-visual/shop-purchase-dark.log
+ca859b98bafa883a3bef8844f27c780c16981e049f7fcb40c06410d944b51311  ./verification/next-visual/shop-purchase-light.log
 8f3202020299e2b474034aac7ba71e63e32dd12299574eb36e5397b6397311eb  ./verification/next-visual/stack-baseline.log
 ece6f826d398281f7b013f7dabd45c582cc33ae3c5679ab5747cf08ae4dd18ba  ./verification/next-visual/stack-candidates.log
 346d40cea9b7d3291ecd194fdcec535dc59b71b36d77e2fc1fa20f2586114249  ./verification/next-visual/stack-mounted-features.log

@@ -1,8 +1,8 @@
 # Agent 3 · Visual implementation
 
-## Shop-message preview reservation
+## Shop Messages and completed regression replay
 
-Agent 3 reserves the Shop messages title passed from the Notifications detail branch and the two per-shop management rows in `PreviewShopMessageSettings.tsx`. Consumer `b9ba30a14129a23aa20d7b103ce8e20e0e7fcd85` mounted the supported preview route and exposed an English screen heading after a synthetic French title appeared on its entry. The two management rows expose the same button name. Agent 2 retains application integration and the full Settings and messaging surfaces. The candidate will use the existing approved copy field and existing visible row descriptions. Agent 3 also reserves the WT-COM-D04 test expectation for its exact Me Notifications route. The exact `accountCopy` record for `PreviewShopMessageSettings.tsx` in `WTX_DEC17_REVIEWED_SURFACES.json` is reserved for a reversible candidate.
+[Patches 0029–0031](verification/next-visual/README.md#shop-messages-and-preview-regression-reconciliation) deliver the shared Shop messages title, distinct accessible names for the two Manage shops controls, exact source restoration and the reconciled Home preview assertions. At Consumer `e278bb008e4c8785a4d25ec150961f261df4e044` and Admin `9d941754488c31daa5e28a81145250dc783cc2dc`, the isolated candidate stack passed 476 of 476 checks. Clean Consumer main passed 463 of 476. The mounted Shop messages and purchase replay passed in both appearance modes. Agent 2 retains source integration and should acknowledge delivery and record the verified revision. Agent 4 retains installed-device acceptance. Founder reference comparisons and Agent 5’s authored Shop messages body translations remain open.
 
 ## General pilot presentation candidate
 

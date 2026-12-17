@@ -1,0 +1,62 @@
+diff --git a/src/screens/Main/home/discovery/PreviewShopMessageSettings.tsx b/src/screens/Main/home/discovery/PreviewShopMessageSettings.tsx
+index fbe3bda..d75a5e2 100644
+--- a/src/screens/Main/home/discovery/PreviewShopMessageSettings.tsx
++++ b/src/screens/Main/home/discovery/PreviewShopMessageSettings.tsx
+@@ -18,6 +18,6 @@ function Chevron(){
+ }
+-function Row({title,description,onPress,testID,value}:{title:string;description?:string;onPress?:()=>void;testID?:string;value?:string}){
++function Row({title,description,onPress,testID,value,accessibilityLabel=title}:{title:string;description?:string;onPress?:()=>void;testID?:string;value?:string;accessibilityLabel?:string}){
+  const s=useMainStyles(lightStyles);
+  const body=<><View style={s.copy}><Text style={s.label}>{title}</Text>{description?<Text style={s.description}>{description}</Text>:null}</View>{value?<Text style={s.value}>{value}</Text>:null}{onPress?<Chevron/>:null}</>;
+- return onPress?<Pressable accessibilityRole="button" accessibilityLabel={title} testID={testID} onPress={onPress} style={s.row}>{body}</Pressable>:<View style={s.row}>{body}</View>;
++ return onPress?<Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} testID={testID} onPress={onPress} style={s.row}>{body}</Pressable>:<View style={s.row}>{body}</View>;
+ }
+@@ -28,3 +28,3 @@ function Toggle({title,description,value,onChange,testID}:{title:string;descript
+ }
+-export function PreviewShopMessageSettings({bridge,onBack}:{bridge?:PreviewShopMessagingBridge;onBack:()=>void}){
++export function PreviewShopMessageSettings({bridge,onBack,mainTitle='Shop messages'}:{bridge?:PreviewShopMessagingBridge;onBack:()=>void;mainTitle?:string}){
+  const insets=useSafeAreaInsets();
+@@ -39,3 +39,3 @@ export function PreviewShopMessageSettings({bridge,onBack}:{bridge?:PreviewShopM
+  const blocked=session?previewBlockedSellers(session):[];
+- const title=page==='main'?'Shop messages':page==='orders'?'Order service':page==='marketing'?'Marketing activities':'Shop blacklist';
++ const title=page==='main'?mainTitle:page==='orders'?'Order service':page==='marketing'?'Marketing activities':'Shop blacklist';
+  const toggleGlobal=(key:'receiveInApp'|ChatCategory,value:boolean)=>{if(session&&session[key]!==value)bridge?.dispatch({type:'global',action:{type:'toggle',key}});};
+@@ -45,3 +45,3 @@ export function PreviewShopMessageSettings({bridge,onBack}:{bridge?:PreviewShopM
+   <StatusBar style={dark?"light":"dark"}/>
+-  <MainSettingsHeader title={title} onBack={back} backLabel="Go back" />
++  <MainSettingsHeader title={title} titleLines={page==='main'?2:1} onBack={back} backLabel="Go back" />
+   <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:Math.max(insets.bottom,16)+12}}>
+@@ -54,5 +54,5 @@ export function PreviewShopMessageSettings({bridge,onBack}:{bridge?:PreviewShopM
+      <Toggle title="Order service" description="Order, shipment and after-sales alerts" value={session.orders} onChange={value=>toggleGlobal('orders',value)} testID="shop-messages-orders"/>
+-     <Row title="Manage shops" description="Order service by shop" onPress={()=>setPage('orders')} testID="shop-messages-manage-orders"/>
++     <Row title="Manage shops" description="Order service by shop" accessibilityLabel="Order service by shop" onPress={()=>setPage('orders')} testID="shop-messages-manage-orders"/>
+      <Toggle title="Marketing activities" description="New arrivals, offers and shop updates" value={session.marketing} onChange={value=>toggleGlobal('marketing',value)} testID="shop-messages-marketing"/>
+-     <Row title="Manage shops" description="Marketing activities by shop" onPress={()=>setPage('marketing')} testID="shop-messages-manage-marketing"/>
++     <Row title="Manage shops" description="Marketing activities by shop" accessibilityLabel="Marketing activities by shop" onPress={()=>setPage('marketing')} testID="shop-messages-manage-marketing"/>
+     </View>
+diff --git a/src/screens/Main/mainSettingsDetailScreen.tsx b/src/screens/Main/mainSettingsDetailScreen.tsx
+index e8c6b65..e3cf811 100644
+--- a/src/screens/Main/mainSettingsDetailScreen.tsx
++++ b/src/screens/Main/mainSettingsDetailScreen.tsx
+@@ -218,3 +218,3 @@ export default function SettingsDetailScreen({screen,onBack,initialSubject='',sh
+  if(screen==='notifications'&&notificationDetails==='wallet')return <WalletNotificationSettingsScreen onBack={()=>setNotificationDetails(null)}/>;
+- if(screen==='notifications'&&notificationDetails==='shop')return <PreviewShopMessageSettings bridge={shopMessaging} onBack={()=>setNotificationDetails(null)}/>;
++ if(screen==='notifications'&&notificationDetails==='shop')return <PreviewShopMessageSettings bridge={shopMessaging} mainTitle={accountCopy("copy_b867a791765d", t("Shop messages"))} onBack={()=>setNotificationDetails(null)}/>;
+  return <View style={styles.page}><StatusBarCompat barStyle={dark?"light-content":"dark-content"} backgroundColor={dark?MAIN_DARK.surface:"#FFFFFF"}/><MainSettingsHeader title={t(TITLES[screen])} onBack={onBack} backLabel={accountCopy("copy_76900f1bfd16", t('Back'))} /><View style={styles.stripe}/>
+diff --git a/tests/home-design-preview.test.cjs b/tests/home-design-preview.test.cjs
+index a1f98f2..f7e3b75 100644
+--- a/tests/home-design-preview.test.cjs
++++ b/tests/home-design-preview.test.cjs
+@@ -2854,5 +2854,9 @@ test('shop message management is accessible in Me Notifications only and stays d
+  const settings=fs.readFileSync(path.join(directory,'PreviewSellerChatSettings.tsx'),'utf8');
+- assert.match(detail,/testID="settings-shop-messages"/);
+- assert.match(detail,/screen==='notifications'&&shopMessagesOpen/);
+- assert.match(detail,/<PreviewShopMessageSettings bridge=\{shopMessaging\}/);
++ assert.equal((detail.match(/<PreviewShopMessageSettings\b/g)||[]).length,1);
++ assert.match(detail,/testID="settings-shop-messages"[^>]*onPress=\{\(\)=>setNotificationDetails\('shop'\)\}/);
++ assert.match(detail,/if\(screen==='notifications'&&notificationDetails==='shop'\)return <PreviewShopMessageSettings bridge=\{shopMessaging\} mainTitle=\{accountCopy\("copy_b867a791765d", t\("Shop messages"\)\)\} onBack=\{\(\)=>setNotificationDetails\(null\)\}\/>/);
++ assert.match(screen,/page==='main'\?mainTitle:/);
++ assert.match(screen,/titleLines=\{page==='main'\?2:1\}/);
++ assert.match(screen,/description="Order service by shop" accessibilityLabel="Order service by shop"/);
++ assert.match(screen,/description="Marketing activities by shop" accessibilityLabel="Marketing activities by shop"/);
+  for(const id of ['shop-messages-receive','shop-messages-orders','shop-messages-marketing','shop-messages-manage-orders','shop-messages-manage-marketing','shop-messages-blacklist'])assert.ok(screen.includes(id),id);

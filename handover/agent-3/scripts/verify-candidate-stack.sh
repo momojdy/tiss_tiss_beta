@@ -19,6 +19,7 @@ suites=(
   tests/stayz-buyer-discovery.test.cjs tests/habita-homepage.test.cjs tests/rideza-homepage.test.cjs
   tests/bidz-homepage.test.cjs tests/konsoliss-homepage.test.cjs tests/konsoliss-language-hook.test.cjs
   tests/member-connections-rollout.test.cjs tests/member-profile-activity.test.cjs tests/creator-analytics-date-range.test.cjs
+  tests/general-import-phase{2,3,4-8}.test.cjs
 )
 
 printf 'Consumer base %s\n' "$revision"
@@ -32,7 +33,7 @@ base_result=0
 node --test --test-concurrency=4 "${suites[@]}" > "$output/baseline.log" 2>&1 || base_result=$?
 
 cd "$output/candidates"
-for patch in "$agent_home"/patches/00{06,10,11,12,13,16,17,18,19,20,21,22,23,24,25,26,27}-*.patch; do
+for patch in "$agent_home"/patches/00{06,10,11,12,13,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31}-*.patch; do
   git apply --check "$patch"
   git apply "$patch"
 done

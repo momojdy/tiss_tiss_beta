@@ -1,0 +1,47 @@
+diff --git a/docs/homepage/WTX_DEC17_REVIEWED_SURFACES.json b/docs/homepage/WTX_DEC17_REVIEWED_SURFACES.json
+--- a/docs/homepage/WTX_DEC17_REVIEWED_SURFACES.json
++++ b/docs/homepage/WTX_DEC17_REVIEWED_SURFACES.json
+@@ -2,2 +2,43 @@
+   "accountCopy": {
++    "src/screens/Main/home/discovery/PreviewShopMessageSettings.tsx": {
++      "before": "fbe3bda96e9f67747558adb69ff76c53a2a89365",
++      "after": "d75a5e2aa1fa656b8a842a6bdbf9b55e4792d5ca",
++      "reverseEdits": [
++        [
++          1178,
++          190,
++          "function Row({title,description,onPress,testID,value}:{title:string;description?:string;onPress?:()=>void;testID?:string;value?:string}){\n"
++        ],
++        [
++          1629,
++          196,
++          " return onPress?<Pressable accessibilityRole=\"button\" accessibilityLabel={title} testID={testID} onPress={onPress} style={s.row}>{body}</Pressable>:<View style={s.row}>{body}</View>;\n"
++        ],
++        [
++          2457,
++          158,
++          "export function PreviewShopMessageSettings({bridge,onBack}:{bridge?:PreviewShopMessagingBridge;onBack:()=>void}){\n"
++        ],
++        [
++          3324,
++          129,
++          " const title=page==='main'?'Shop messages':page==='orders'?'Order service':page==='marketing'?'Marketing activities':'Shop blacklist';\n"
++        ],
++        [
++          4042,
++          104,
++          "  <MainSettingsHeader title={title} onBack={back} backLabel=\"Go back\" />\n"
++        ],
++        [
++          4918,
++          181,
++          "     <Row title=\"Manage shops\" description=\"Order service by shop\" onPress={()=>setPage('orders')} testID=\"shop-messages-manage-orders\"/>\n"
++        ],
++        [
++          5304,
++          201,
++          "     <Row title=\"Manage shops\" description=\"Marketing activities by shop\" onPress={()=>setPage('marketing')} testID=\"shop-messages-manage-marketing\"/>\n"
++        ]
++      ]
++    },
+     "src/screens/Main/mainMeScreen.tsx": {

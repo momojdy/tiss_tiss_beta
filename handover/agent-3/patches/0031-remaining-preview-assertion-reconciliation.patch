@@ -1,0 +1,34 @@
+diff --git a/tests/home-design-preview.test.cjs b/tests/home-design-preview.test.cjs
+--- a/tests/home-design-preview.test.cjs
++++ b/tests/home-design-preview.test.cjs
+@@ -258,3 +258,3 @@
+     react,
+-    'react-native': {Image: 'Image', Pressable: 'Pressable', Text: 'Text', View: 'View', StyleSheet: {create: o => o, absoluteFill: {}}},
++    'react-native': {Platform: {OS: 'web'}, Image: 'Image', Pressable: 'Pressable', Text: 'Text', View: 'View', StyleSheet: {create: o => o, absoluteFill: {}}},
+     '@expo/vector-icons': {MaterialCommunityIcons: 'Icon'},
+@@ -295,3 +295,5 @@
+   assert.ok(textValues.includes(types.getPreviewHomeOffer(item).label), 'Home card has its own offer or voucher line');
+-  assert.ok(textValues.some(value => value.includes('picks')), 'Sales context remains on the price row');
++  const exactSoldCount = item.soldLabel.match(/^([\d,]+) sample picks?$/i);
++  assert.ok(exactSoldCount, 'The sample catalogue still supplies the original sold count');
++  assert.ok(textValues.includes(exactSoldCount[1] + ' sold'), 'The exact sold count stays on the compact price row');
+ });
+@@ -1357,3 +1359,6 @@
+   assert.doesNotMatch(search, /Sample matches by product and category|no image recognition yet|sold · demo/);
+-  assert.match(sheet, /Offers are estimates and are not applied at checkout/);
++  assert.match(sheet, /const quote = productVoucherQuote\(product,\[selection\],voucherChoice\)/);
++  assert.match(sheet, /Estimated price after benefits/);
++  assert.match(sheet, /<VoucherChoices groups=\{\[productVoucherGroup\(product,\[selection\]\)\]\} value=\{voucherChoice\} onChange=\{onVoucherChoice\}/);
++  assert.doesNotMatch(sheet, /\bsupabase\b|\bfetch\s*\(|\bAsyncStorage\b|\.functions\.invoke\(/);
+   assert.match(fs.readFileSync(path.join(directory, 'PreviewAddressEditor.tsx'), 'utf8'), /Nothing is saved to your account/);
+@@ -2514,3 +2519,3 @@
+   assert.match(settings,/headerDots:\{width:49,height:42,borderRadius:22,backgroundColor:'transparent',flexDirection:'row'/);
+-  assert.match(settings,/width:size,height:size,borderRadius:size\/2,backgroundColor:'#000'/);
++  assert.match(settings,/width:size,height:size,borderRadius:size\/2,backgroundColor:dark\?darkConversationPalette\.ink:'#000'/);
+   assert.match(chat,/onQuickMenu=\{openQuickMenu\}/);
+@@ -2793,3 +2798,4 @@
+   assert.doesNotMatch(settings,/case 'info':|case 'rating':|case 'global':|Choose which types of messages to receive/);
+-  for(const label of ['Shared products','Shared media','Pin conversation','Mute conversation','Clear chat history','Block contact','Add to blacklist'])assert.ok(dropdown.includes(label),label);
++  for(const label of ['Shared products','Shared media','Pin conversation','Mute conversation','Clear chat history'])assert.ok(dropdown.includes(label),label);
++  assert.match(dropdown,/key:'block' as const,label:shop\?\(blocked\?'Remove from blacklist':'Add to blacklist'\):\(blocked\?'Unblock messages':'Block messages'\),run:onBlock,disabled:busy,selected:blocked/);
+   assert.ok(dropdown.indexOf("key:'clear'")<dropdown.indexOf("key:'block'"));

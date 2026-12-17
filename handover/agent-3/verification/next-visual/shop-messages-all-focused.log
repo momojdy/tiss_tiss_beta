@@ -1,0 +1,14 @@
+✔ Home tile supports both a primary tap and a separately accessible seller comparison action (76.663277ms)
+✔ design-only commercial safeguards survive removal of consumer-facing prototype labels (8.835247ms)
+✔ seller chat header separates shop name, thin three sliders and non-floating black Wantiss Quick Menu (7.969982ms)
+✔ both conversations use the black settings dropdown, gallery and independent quick menu (3.558746ms)
+✔ centralized shop message settings share preview state across Home remounts, preserve category overrides and isolate account/market scope (354.691795ms)
+✔ shop message management is accessible in Me Notifications only and stays design-only (1.807666ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 952.49725
