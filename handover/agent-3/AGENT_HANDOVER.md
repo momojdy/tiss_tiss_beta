@@ -26,9 +26,9 @@ Agent 3 prepared [patch 0017](patches/0017-habita-overlay-accessibility.patch) i
 
 [Patch 0018](patches/0018-services-control-accessibility.patch) exposes the Services dock selection and makes the existing filter trigger and sheet dismissal available as buttons. The mounted Buyer route passed guarded Jobs, Requests, Messages, Hub and Filters, including offline search recovery with its draft intact. It passed across five account language settings with the English Services fallback. Consumer `e8c7bdc28e893adacca10d60caf802ebabc84d2c` and Admin `f52b6497dbba84fd8053119a6e024698e599785b` were the test bases. Agent 2 controls integration. Approved Services localized copy and installed-device acceptance remain open. [Mounted evidence](verification/next-visual/README.md#services)
 
-## Rideza overlay keyboard reservation
+## Rideza overlay keyboard candidate
 
-Agent 3 reserves the overlay and tab accessibility metadata in `src/screens/Rideza/RidezaHomeScreen.tsx`. Chromium allowed keyboard focus into the covered dock and search trigger, exposed the search input beneath the Quick Menu, and omitted the selected tab. The compact guard and search draft recovery passed. Agent 2 retains integration. [Mounted baseline](verification/next-visual/rideza-current-before.log)
+[Patch 0019](patches/0019-rideza-overlay-keyboard-accessibility.patch) excludes the covered Rideza controls from keyboard and assistive-technology access, gives the dock tabs their text names and exposes the selected dock and department tabs. The normal Buyer route passed five account settings and matched the recovered fixture’s dock geometry, title weight and search radii. Consumer `98876212ebf71de941d9a0275af93cf3cd85c21c` and Admin `f52b6497dbba84fd8053119a6e024698e599785b` were the verification revisions. Agent 2 integration, access to `Rideza_V5_4_Corrected_Header.html`, approved translations and installed-device verification remain open. [Mounted evidence and reference comparison](verification/next-visual/README.md#rideza)
 
 ## Stayz Results recovery reservation
 

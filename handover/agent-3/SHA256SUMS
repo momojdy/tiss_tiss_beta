@@ -1,4 +1,4 @@
-b891eef1092931ef23d56778236eaa3af37c742de71c7987595921a9b5e8ab54  ./AGENT_HANDOVER.md
+98ebe0ee9623519f3f55e6b2fd4790bc635a434dd32118c2aac36aad041dc5b7  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -26,11 +26,12 @@ a47218895a8519666278f68aaf5587de8182cf699e1dbab12b1196699f6bb878  ./patches/0015
 efae37c5533fa0cac788b66b5a41ea817b37175df35ec828e93534fa9840099c  ./patches/0016-glowz-status-tab-selection.patch
 f123d75b2798f3031afedd883aaee69bbbcf81f2e77a4805c0963c46b1536b90  ./patches/0017-habita-overlay-accessibility.patch
 fbfc7a0ec6ba2964331c4d227ea2beb681acc1c6948759a0c5991ef1efa9857c  ./patches/0018-services-control-accessibility.patch
-61c522d53afa73461484c0aed3aa55d7a0cefd905e67ca2dae0534237f59d684  ./scripts/README.md
+23305cb5616583bdeb6f19442719322af7e458dfc331eea28b97dce8b3affe5d  ./patches/0019-rideza-overlay-keyboard-accessibility.patch
+61a5ec2b7b274979bd5d654617fe78ec9af8235c2febc7e0f92728b5033b4edd  ./scripts/README.md
 78ce5654edf138c159a605ebda6fd53031ea120595762ca555e53bf31e3acd2e  ./scripts/admin-home-visual.cjs
 b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy-bindings.cjs
 90730f03b752ad21a6e81c13703be2b226eef713b70f72e54ac419cedfcaf30d  ./scripts/copy-coverage.cjs
-b25a8255155d31277b92cf2d7c7011ceeb0d5fb28290da6f46a27e2c834fe3af  ./scripts/feature-visual.cjs
+be2fc5aefe5e4a5b83b04187dde90521085f0918918b171adfd463558ef15c4f  ./scripts/feature-visual.cjs
 3eb2f39ca4bc1123c03bd42014d4151f3229fabd190ba6091c46822e27c7f071  ./scripts/fixture.cjs
 3dacd7608506dc3895543b75b4a057bb2e090965ce16101959fe9240da92d8c8  ./scripts/member-visual.cjs
 1a2452e1e2f75fea3db6a3bc0412203574f5d95fd9f6aa4f60e3076cb0acdacf  ./scripts/purchase-visual.cjs
@@ -139,7 +140,7 @@ eff8967e33e10f3828fface85e867f4022263b59dd21f055e8803189f821a2b5  ./verification
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-ht.log
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-zh-Hans.log
 0ad534d51788ba0a1a6c20f479e16e468abe3f2e4db8efef5e67ca2f6200cd90  ./verification/main-purchase-failures.log
-a35448571f2772f593c13404f09da8eaa2fd733f734c70dde83a66362476d1bd  ./verification/next-visual/README.md
+57a808e3e7e71560975e0b23265ac634fa758136599faa885a2928949381173b  ./verification/next-visual/README.md
 811e3116a8649c2a0c56ff047410ae12cf86a789eee7a21ea29733f9fe2f462d  ./verification/next-visual/after-analytics-en-light.log
 1bb7bd375678f5ac5b184a1b16e05437869fa99cd36c497c3e2d8a7a14a4b08a  ./verification/next-visual/after-analytics-es-dark.log
 1b3ebee8fe1f9f714eccbec4bbd7bc5412e6ebe385ba31b31920df47a8f8ac16  ./verification/next-visual/after-analytics-fr-dark.log
@@ -206,6 +207,13 @@ b73efda16f93d623670a1f5a0c372c37ef22e4887ae77550981998ac2139bb94  ./verification
 b601ba391b7d7a37f677acc610f1ca5b307655357465a7a7e554c4e81627346f  ./verification/next-visual/next-creator-regressions.log
 312945a5caed4946a9cea6621c5eee00bc64272740c104e9e0623d67fbb6e6bc  ./verification/next-visual/next-purchase-guard.log
 4bd2fd5c0dc03a6b0bf4a70841f070929b0c1aca1d13150e4812e46a955579b3  ./verification/next-visual/rideza-current-before.log
+2ef240eab10d6e2a1fe88c2ae74cbdc8db286434bb78fc3c0530b0c999a458d6  ./verification/next-visual/rideza-current-en-light.log
+31de9e2c519f60ccbe737de3a9525d8bae7913fda7c73cabf0f179e5ae0e9d19  ./verification/next-visual/rideza-current-es-dark.log
+5cdbbccd1fc89395d8fc5ec9e6f0ba787e9e681d02afa9f80c8db74ace10c08c  ./verification/next-visual/rideza-current-fr-dark.log
+6065837bdd3ad2bb7d1a2b9864119113f58573607d5c02e00bb0e9c2bb5f397f  ./verification/next-visual/rideza-current-ht-light.log
+1694a8619e62d8648de56097192dc9455834c716fc81e5281e942ec9770402b2  ./verification/next-visual/rideza-current-regressions.log
+fec38bd28b31564d0eeae476571de45e6fc0d96a6a8a17710fc3f15628c8878a  ./verification/next-visual/rideza-current-zh-Hans-dark.log
+d919a5dd1f2ff071c4fc62e41567e19af0d4fe1159d2bf6a7840ce447abf11f4  ./verification/next-visual/rideza-search-fr-dark.png
 b6a575b4546b651a45fd267cfbf6db69acb43c00b61aef6f3be1e48c57804af6  ./verification/next-visual/services-before.log
 5bedf9b9b62ea0c6ab3916cfea0b0ffb0901c77e9260bd4c7f647acd4e085c33  ./verification/next-visual/services-en-light.log
 62b417d39aa580be12a0c4c944890647058a888be57b75a45aad229ff9f3efe8  ./verification/next-visual/services-es-dark.log

@@ -243,6 +243,13 @@ async function handle({ route, method, endpoint, url, respond }) {
           const quick = root.getByTestId('rideza-quick-menu');
           const setDock = name => dock.getByRole('tab', { name:new RegExp(`${name}$`) });
           const header = root.getByTestId('rideza-header');
+          const accessibility = await context.newCDPSession(page);
+          const inAccessibilityTree = async name => {
+            const { root:{ nodeId:document } } = await accessibility.send('DOM.getDocument');
+            const { nodeId } = await accessibility.send('DOM.querySelector', { nodeId:document, selector:`[data-testid="rideza-${name}"]` });
+            const { nodes } = await accessibility.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives:false });
+            return nodes.some(node => !node.ignored);
+          };
           await homeSearch.waitFor();
           if (dark) {
             await quick.click();
@@ -274,8 +281,8 @@ async function handle({ route, method, endpoint, url, respond }) {
           await panel.getByText(unavailable, { exact:true }).waitFor();
           assert.equal(await input.inputValue(), 'synthetic vehicle search');
           result.searchDraftRetained = true;
-          result.backgroundTabExposed = await setDock('Home').count() > 0;
-          result.backgroundSearchExposed = await root.getByRole('button', { name:/Search cars, brands, parts/ }).count() > 0;
+          result.backgroundTabExposed = await inAccessibilityTree('tab-home');
+          result.backgroundSearchExposed = await inAccessibilityTree('text-search');
           await input.focus();
           for (let step = 0; step < 7; step++) {
             await page.keyboard.press('Tab');
@@ -286,7 +293,7 @@ async function handle({ route, method, endpoint, url, respond }) {
           await page.screenshot({ path:path.join(out, 'rideza-search-guard.png'), animations:'disabled' });
           await quick.click();
           await button('Close menu', root).waitFor();
-          result.coveredSearchInputExposed = await input.count() > 0;
+          result.coveredSearchInputExposed = await inAccessibilityTree('search-input');
           await button('Close menu', root).click();
           await input.waitFor();
           assert.equal(await input.inputValue(), 'synthetic vehicle search');

@@ -111,3 +111,13 @@ node --experimental-strip-types tests/services-preview.test.mjs
 node_modules/.bin/tsc --noEmit
 node_modules/.bin/eslint src/screens/Services/ServicesHomeScreen.tsx
 ```
+
+For the Rideza search and Quick Menu overlay replay, use patch 0019 and export with the applicable build repair. Omit `EXPECT_RIDEZA_CONTROLS` to record the original keyboard and Chromium accessibility-tree behavior. The browser runner uses read-only Buyer controls and intercepted synthetic data.
+
+```sh
+VISUAL_FEATURE=rideza VISUAL_MODE=dark VISUAL_LOCALE=fr EXPECT_RIDEZA_CONTROLS=1 \
+  node handover/agent-3/scripts/feature-visual.cjs WEB_EXPORT OUTPUT
+node --test tests/rideza-homepage.test.cjs
+node_modules/.bin/tsc --noEmit
+node_modules/.bin/eslint src/screens/Rideza/RidezaHomeScreen.tsx
+```
