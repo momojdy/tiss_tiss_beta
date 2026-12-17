@@ -3,6 +3,8 @@ import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import WalletWithdrawalLimit from './WalletWithdrawalLimit';
+import { defaultTopupFilters, WalletTopupDirectory, WalletTopupFilterScreen,
+  type TopupFilters, type TopupMethod } from './WalletTopupDirectory';
 import { WalletMethodList, type WalletMethodIcon } from '../../components/wallet/WalletMethodList';
 import { WalletNavIcon } from '../../components/wallet/WalletNavIcon';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
@@ -53,6 +55,9 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
   const [reviewing, setReviewing] = useState(false);
   const [methodId, setMethodId] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [topupFilters, setTopupFilters] = useState<TopupFilters>(defaultTopupFilters);
+  const [topupQuery, setTopupQuery] = useState('');
   const [readAttempt, setReadAttempt] = useState(0);
   const [pending, setPending] = useState<PendingTopup | null>(null);
   const [awaitingSettlement, setAwaitingSettlement] = useState(false);
@@ -134,16 +139,26 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
   const money = (minor: number, currency: string) => (minor / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency;
   const fee = (bps: number) => (bps / 100).toLocaleString(undefined, { maximumFractionDigits: 2 }) + '%';
   const acrossRails = accountCopy('copy_wallet_funding_unavailable', 'Currently unavailable');
-  const methods: Method[] = kind === 'topup' ? [
-    { id: 'card', title: accountCopy('copy_388869915477', 'Credit or debit card'), subtitle: pending
-      ? accountCopy('copy_wallet_funding_payment_progress', 'Payment in progress') : undefined, icon: 'credit-card' },
-    { id: 'bank', title: accountCopy('copy_d69d587c8165', 'Bank transfer'), subtitle: acrossRails, icon: 'bank' },
-    { id: 'mobile', title: accountCopy('copy_449b602f9460', 'Mobile money'), subtitle: acrossRails, icon: 'mobile' },
-    { id: 'digital', title: accountCopy('copy_wallet_funding_digital', 'Digital wallets'), subtitle: acrossRails, icon: 'wallet' },
-  ] : kind === 'withdraw' ? [
+  const topupMethods: TopupMethod[] = [
+    {
+      id: 'card', title: accountCopy('copy_388869915477', 'Credit or debit card'), icon: 'credit-card',
+      availability: loading ? 'checking' : available ? 'available' : 'unavailable',
+      subtitle: pending ? accountCopy('copy_wallet_funding_payment_progress', 'Payment in progress')
+        : !loading && !available ? acrossRails : undefined,
+      onPress: () => setMethodId('card'),
+    },
+    { id: 'bank', title: accountCopy('copy_d69d587c8165', 'Bank transfer'), subtitle: acrossRails,
+      icon: 'bank', availability: 'unavailable', onPress: () => setMethodId('bank') },
+    { id: 'mobile', title: accountCopy('copy_449b602f9460', 'Mobile money'), subtitle: acrossRails,
+      icon: 'mobile', availability: 'unavailable', onPress: () => setMethodId('mobile') },
+    { id: 'digital', title: accountCopy('copy_wallet_funding_digital', 'Digital wallets'), subtitle: acrossRails,
+      icon: 'wallet', availability: 'unavailable', onPress: () => setMethodId('digital') },
+  ];
+  const withdrawalMethods: Method[] = [
     { id: 'mobile', title: accountCopy('copy_449b602f9460', 'Mobile money'), subtitle: acrossRails, icon: 'mobile' },
     { id: 'bank', title: accountCopy('copy_1b4271352e44', 'Bank account'), subtitle: acrossRails, icon: 'bank' },
-  ] : [];
+  ];
+  const methods = kind === 'topup' ? topupMethods : withdrawalMethods;
   const method = methods.find(item => item.id === methodId);
   const isCard = kind === 'topup' && methodId === 'card';
   const topupTerms = methodId === 'card' ? [pricing.card_min_cents, 'USD', pricing.card_fee_bps] as const
@@ -163,6 +178,14 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
       <Text style={styles.copy}>{label}</Text>
       <Text style={styles.value}>{value}</Text>
     </View>;
+  }
+
+  if (filtersOpen) {
+    return <WalletTopupFilterScreen methods={topupMethods} filters={topupFilters}
+      onBack={() => setFiltersOpen(false)} onApply={filters => {
+        setTopupFilters(filters);
+        setFiltersOpen(false);
+      }} />;
   }
 
   return (
@@ -235,21 +258,24 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
                 {message ? <Text accessibilityLiveRegion="polite" style={styles.copy}>{message}</Text> : null}
               </>}
           </>
-        ) : (
+        ) : kind === 'topup' ? (
           <>
             {helpOpen && <View style={styles.details}>
               <Text accessibilityRole="header" style={styles.heading}>{infoLabel}</Text>
               <Text style={styles.copy}>{accountCopy('copy_wallet_funding_help_body', 'Choose a method to see its minimum and fee. You can review the total before you pay.')}</Text>
             </View>}
-            <Text accessibilityRole="header" style={styles.heading}>{kind === 'topup'
-              ? accountCopy('copy_wallet_funding_how', 'How to top up')
-              : accountCopy('copy_wallet_funding_where', 'Where to withdraw')}</Text>
-            <WalletMethodList methods={methods.map(item => ({ ...item,
-              subtitle: item.id === 'card' && !pending && !loading && !available ? acrossRails : item.subtitle,
-              onPress: () => setMethodId(item.id),
-            }))} />
-            {kind === 'withdraw' && <WalletMethodList methods={[{ id: 'limits', icon: 'shield',
-              title: accountCopy('copy_wallet_funding_limits', 'Withdrawal limits'), onPress: () => setMethodId('limits') }]} />}
+            <WalletTopupDirectory methods={topupMethods} filters={topupFilters} query={topupQuery}
+              onQuery={setTopupQuery} onFilter={() => setFiltersOpen(true)}
+              onCategory={category => setTopupFilters(previous =>
+                previous.category === category ? previous : { ...previous, category, methods: [] })}
+              onReset={() => { setTopupQuery(''); setTopupFilters(defaultTopupFilters); }} />
+          </>
+        ) : (
+          <>
+            <Text accessibilityRole="header" style={styles.heading}>{accountCopy('copy_wallet_funding_where', 'Where to withdraw')}</Text>
+            <WalletMethodList methods={withdrawalMethods.map(item => ({ ...item, onPress: () => setMethodId(item.id) }))} />
+            <WalletMethodList methods={[{ id: 'limits', icon: 'shield',
+              title: accountCopy('copy_wallet_funding_limits', 'Withdrawal limits'), onPress: () => setMethodId('limits') }]} />
           </>
         )}
       </ScrollView>
