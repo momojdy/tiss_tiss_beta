@@ -9,6 +9,8 @@ const useStripe=args.includes('--stripe-sandbox');
 const businessSpaceOnly=args.includes('--business-space-only');
 const walletQuoteOnly=args.includes('--wallet-quote-only');
 assert.ok(!walletQuoteOnly || (businessSpaceOnly && !args.includes('--browser-root')), 'Wallet quote HTTP verification uses only the isolated account fixture.');
+const inboxUnreadOnly=args.includes('--inbox-unread-only');
+assert.ok(!inboxUnreadOnly || (businessSpaceOnly && !walletQuoteOnly && !args.includes('--browser-root')), 'Inbox unread verification uses only the isolated account fixture.');
 const adminBrowser=args.includes('--admin-browser-root');
 const walletGroup=process.env.WANTISS_BROWSER_CENSUS==='wallet-group';
 const adminRepo=args.includes('--admin-repo')?fs.realpathSync(value('--admin-repo')):undefined;
@@ -207,6 +209,11 @@ async function main(){
  }
  if(walletQuoteOnly){
   await require('./money-request-local-api.cjs')({ pg, actors, anonymous, scenario });
+  return;
+ }
+ if(inboxUnreadOnly){
+  report.scope = 'Account-bound unread counts through isolated Auth, PostgREST and PostgreSQL with synthetic inbox data.';
+  await require('./inbox-unread-local-api.cjs')({ pg, actors, anonymous, scenario });
   return;
  }
  if(businessSpace){

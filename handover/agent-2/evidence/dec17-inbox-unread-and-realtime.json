@@ -1,0 +1,35 @@
+{
+  "consumerBase": "fa9e85bae400b9bdb64ab0440331e88f52f23b0d",
+  "classification": "PASS",
+  "scope": "Account-bound unread counts through isolated Auth, PostgREST and PostgreSQL with synthetic inbox data.",
+  "productionContacted": false,
+  "scenarios": [
+    {
+      "name": "Staged inbox uses group cursors and private receipts without exposing their columns",
+      "classification": "PASS"
+    },
+    {
+      "name": "Owner-only cursor update changes the group result and keeps the personal count",
+      "classification": "PASS"
+    },
+    {
+      "name": "Removing the new unread overload preserves the original routine and grants",
+      "classification": "PASS"
+    }
+  ],
+  "checkedMigrationFiles": [
+    "20261217143801_wp05_inbox_unread_owner.sql",
+    "20261217143802_wp05_private_inbox_cursor_refresh.sql"
+  ],
+  "privateRealtime": {
+    "sourceByteIdenticalToVerifiedCandidate": true,
+    "realOwnerSockets": 2,
+    "eventsPerOwnerSocket": 1,
+    "unauthorizedPrivateJoinDenied": true,
+    "publicOrPeerDeliveries": 0,
+    "payload": "Opaque refresh ID"
+  },
+  "nodeAccountTransitionCases": 3,
+  "legacySignatureAndGrantsPreserved": true,
+  "protectedHostedCaptureUsed": false
+}

@@ -1,6 +1,7 @@
 import {useSyncExternalStore} from 'react';
 import {AppState} from 'react-native';
 import {supabase} from '../../lib/supabase';
+import {loadMessageUnreadCounts,subscribeInboxCursorRefresh} from '../../services/inboxReadState';
 import {collectPages,createRequestGate,EMPTY_UNREAD,type UnreadSummary} from './unread';
 
 import {featureOrigin,type Feature} from '../featurePalette/contract';
@@ -31,22 +32,17 @@ async function readSummary(userId:string):Promise<UnreadSummary> {
       return await query;
     }),
   ]);
+  const personal = conversations.some(conversation=>!conversation.business_id)
+    ? await loadMessageUnreadCounts(userId)
+    : new Map<string,number>();
   let messages=0;
   const messageOrigins:(Feature | undefined)[]=[];
   // Business conversations have a server-maintained per-customer counter.
-  // Personal/group conversations use per-message read state, not that shared counter.
+  // The scoped RPC applies the viewer's personal or group read state.
   for(const conversation of conversations){
     if(conversation.business_id && conversation.customer_id!==userId)continue;
-    let count:number;
-    if(conversation.business_id){
-      count=Number(conversation.unread_customer);
-      if(!Number.isSafeInteger(count)||count<0)throw new Error('Invalid unread counter');
-    }else{
-      const result=await supabase.from('messages').select('id',{count:'exact',head:true})
-        .eq('conversation_id',conversation.id).is('read_at',null).neq('sender_id',userId);
-      if(result.error||result.count===null)throw result.error??new Error('Unread count unavailable');
-      count=result.count;
-    }
+    const count=conversation.business_id ? Number(conversation.unread_customer) : personal.get(conversation.id)??0;
+    if(!Number.isSafeInteger(count)||count<0)throw new Error('Invalid unread counter');
     messages+=count;
     if(count>0)messageOrigins.push(featureOrigin(conversation.feature));
   }
@@ -60,6 +56,8 @@ function start(){
   let identity:string|null=null;
   let retry:ReturnType<typeof setTimeout>|undefined;
   let attempts=0;
+  let cursorOwner:string|null=null;
+  let unsubscribeCursor:(()=>void)|undefined;
   const refresh=async()=>{
     const request=gate.begin();
     try{
@@ -67,6 +65,14 @@ function start(){
       if(!active||!gate.current(request))return;
       if(error)throw error;
       identity=data.user?.id??null;
+      if(identity!==cursorOwner){
+        unsubscribeCursor?.();
+        cursorOwner=identity;
+        const owner=identity;
+        unsubscribeCursor=owner?subscribeInboxCursorRefresh(owner,()=>{
+          if(active&&identity===owner)void refresh();
+        }):undefined;
+      }
       if(!identity){emit({...EMPTY_UNREAD,status:'ready',userId:null});return;}
       const result=await readSummary(identity);
       if(active&&gate.current(request)){attempts=0;emit({...result,status:'ready',userId:identity});}
@@ -83,6 +89,10 @@ function start(){
     const next=session?.user.id??null;
     if(next!==identity){
       identity=next;gate.invalidate();clearTimeout(retry);attempts=0;
+      const closePrevious=unsubscribeCursor;
+      unsubscribeCursor=undefined;
+      cursorOwner=null;
+      if(closePrevious)setTimeout(closePrevious,0);
       emit({...EMPTY_UNREAD,status:next?'loading':'ready',userId:next});
       // Never await another auth operation inside the Supabase auth callback.
       retry=setTimeout(()=>{void refresh();},0);
@@ -96,7 +106,7 @@ function start(){
   const foreground=AppState.addEventListener('change',state=>{if(state==='active')void refresh();});
   const interval=setInterval(()=>{if(AppState.currentState==='active')void refresh();},30000);
   void refresh();
-  return ()=>{active=false;retryUnread=()=>{};gate.invalidate();clearTimeout(retry);clearInterval(interval);auth.data.subscription.unsubscribe();foreground.remove();void supabase.removeChannel(channel);snapshot={...EMPTY_UNREAD,status:'loading',userId:null};};
+  return ()=>{active=false;retryUnread=()=>{};gate.invalidate();clearTimeout(retry);clearInterval(interval);unsubscribeCursor?.();auth.data.subscription.unsubscribe();foreground.remove();void supabase.removeChannel(channel);snapshot={...EMPTY_UNREAD,status:'loading',userId:null};};
 }
 function subscribe(listener:()=>void){
   listeners.add(listener);
