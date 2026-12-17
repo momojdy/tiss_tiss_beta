@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
 const serve = require('../../../scripts/serve-census-export.cjs');
-const { visit } = require('./fixture.cjs');
+const { id:owner, visit } = require('./fixture.cjs');
 
 const [root, out] = process.argv.slice(2);
 if (!root || !out) throw new Error('Pass the Expo web export and an evidence directory.');
@@ -23,6 +23,18 @@ let deny = false;
 const saved = { discover_phone: false, discover_wantiss_id: true, discover_email: false, discover_qr: true,
   moments_visibility: 'friends', membership_visibility: 'private', membership_visibility_confirmed: true };
 const kind = process.env.MEMBER_CASE || 'privacy';
+const populated = process.env.SOCIAL_PROFILE_DATA === 'populated';
+const photos = process.env.SOCIAL_PROFILE_DATA === 'photos';
+const workId = '10000000-0000-4000-8000-000000000311';
+const stamp = '2026-12-15T12:00:00Z';
+const ownWork = { id:workId, user_id:owner, caption:'Synthetic private work', private_work:true,
+  media_path:null, creator_signature:null, created_at:stamp };
+const photoWorks = [1,2].map(number => ({ ...ownWork, private_work:false,
+  id:'10000000-0000-4000-8000-00000000032'+number, caption:'Synthetic photo work '+number,
+  media_path:owner+'/visual-'+number+'.svg' }));
+const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture-1',
+  caption:'Synthetic unpublished draft', private_work:true, media_path:null, signed:false,
+  signature_choice:'auto', signature_color:null, remember_privacy:false, updated_at:stamp };
 
 (async () => {
   fs.mkdirSync(out, { recursive: true });
@@ -30,10 +42,51 @@ const kind = process.env.MEMBER_CASE || 'privacy';
   try {
     await visit({ origin: 'http://127.0.0.1:' + server.address().port, viewport,
       language: languages[code], reducedMotion: 'reduce',
-      handle: async ({ endpoint, method, respond }) => {
+      handle: async ({ route, endpoint, method, respond }) => {
+        if(photos && method==='POST' && endpoint==='/storage/v1/object/sign/wantiss-works'){
+          const paths=route.request().postDataJSON().paths;
+          assert(paths.every(file=>photoWorks.some(work=>work.media_path===file)));
+          await respond(paths.map(file=>({path:file,signedURL:'/object/sign/wantiss-works/'+file})));
+          return true;
+        }
+        if(photos && method==='GET' && endpoint.startsWith('/storage/v1/object/sign/wantiss-works/')){
+          const second=endpoint.endsWith('visual-2.svg');
+          await route.fulfill({status:200,contentType:'image/svg+xml',body:
+            '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="320"><rect width="240" height="320" fill="'+
+            (second?'#b598bb':'#81aa98')+'"/><circle cx="120" cy="140" r="62" fill="#f5e2ba"/></svg>'});
+          return true;
+        }
+        if(photos && method==='POST' && endpoint==='/rest/v1/rpc/wantiss_creator_header'){
+          const ids=route.request().postDataJSON().p_works;
+          await respond({likes:1,comments:ids.map(target=>({id:target, target,
+            author_id:'10000000-0000-4000-8000-000000000333',name:'Visual reviewer',avatar_url:null,
+            body:'Synthetic comment on '+target.slice(-1)})),
+            reactions:ids.map(target=>({target,reaction:'heart',total:1}))});
+          return true;
+        }
+        if(photos && method==='POST' && endpoint==='/rest/v1/rpc/wantiss_wish_recognition_counts'){
+          await respond([{granted:2,received:3}]);
+          return true;
+        }
         if (method === 'GET' && endpoint === '/rest/v1/user_profile_visibility') {
           if (deny) { rejected++; await respond({ message: 'Synthetic read unavailable' }, 503); }
           else await respond([saved]);
+          return true;
+        }
+        if(method==='POST' && endpoint==='/rest/v1/rpc/wantiss_get_profile_activity'){
+          await respond({ works:photos?photoWorks:populated?[ownWork]:[], selections:[] });
+          return true;
+        }
+        if(method==='POST' && endpoint==='/rest/v1/rpc/wantiss_work_drafts_list'){
+          await respond(populated?[draft]:[]);
+          return true;
+        }
+        if(method==='POST' && endpoint==='/rest/v1/rpc/wantiss_content_comments_read'){
+          await respond([]);
+          return true;
+        }
+        if(method==='POST' && endpoint==='/rest/v1/rpc/wantiss_creator_insights_range'){
+          await respond({days:[],works:[],preview:null,owner_view:true});
           return true;
         }
         return false;
@@ -121,17 +174,50 @@ const kind = process.env.MEMBER_CASE || 'privacy';
         await button('Social profile').click();
         await id('profile-social-stats-with-gifts').waitFor();
         assert.equal(await id('profile-create').count(), 1);
+        if(photos){
+          const stack=id('profile-crisp-highlights');
+          await stack.waitFor();
+          await stack.locator('img').nth(1).waitFor();
+          await page.waitForFunction(node => Array.from(node.querySelectorAll('img')).filter(image=>image.naturalWidth===240).length>=2,
+            await stack.elementHandle());
+          await stack.getByText(/Synthetic comment on/).first().waitFor();
+          await stack.getByText('❤️',{exact:true}).waitFor();
+          const recognition=id('profile-social-stats-with-gifts');
+          await recognition.getByRole('button',{name:/wishes came true/i}).waitFor();
+          await recognition.getByRole('button',{name:/wishes granted/i}).waitFor();
+          await write('photo-stack');
+          const initial=(await stack.getByText(/Synthetic comment on/).first().innerText()).trim();
+          const other=initial.endsWith('1')?'Synthetic photo work 2':'Synthetic photo work 1';
+          await button(other,stack).evaluate(node=>node.click());
+          await stack.getByText(initial,{exact:true}).waitFor({state:'detached'});
+          await stack.getByText(/Synthetic comment on/).first().waitFor();
+          cases.push('Two synthetic photo tiles decoded, alternate highlight changed the comment, and reaction and gift recognition rendered');
+          return;
+        }
+        if(populated){
+          await button('Synthetic private work').click();
+          await id('content-discussion').getByText('No comments yet',{exact:true}).waitFor();
+          await button('Make public').waitFor();
+          assert.equal(await button(/React to this work/).count(),0);
+          await button('Back').filter({ visible: true }).last().click();
+        }else{
+          await label('Nothing here yet').waitFor();
+        }
         await button(/Followers/).first().click();
         await label('Followers').waitFor();
         await button('Back').filter({ visible: true }).last().click();
         await label('Creator center').click();
         await label('My works').waitFor();
-        await write('creator-center');
+        if(populated)await write('creator-center');
+        await label('Drafts').click();
+        await label(populated?'Synthetic unpublished draft':'No saved drafts').waitFor();
+        await button('Back').filter({ visible: true }).last().click();
         await label('Analytics').click();
-        await page.getByText(/Views|Analytics|could not load/i).filter({ visible: true }).first().waitFor();
-        cases.push('Signed-in Social Profile, connections, owner-only create control, Creator Center and Analytics mounted');
+        await label('Nothing here yet').waitFor();
+        cases.push({fixture:populated?'private Work, empty discussion and unpublished draft':'empty Works and empty drafts',
+          exercised:'owner Create control, connections, Creator Center, drafts and an empty Analytics range'});
       }});
-    fs.writeFileSync(path.join(out, kind + '-' + mode + '-' + code + '.json'),
+    fs.writeFileSync(path.join(out, kind + '-' + mode + '-' + code + (photos ? '-photos' : populated ? '-populated' : '') + '.json'),
       JSON.stringify({ viewport, mode, locale: code, cases, rejected }, null, 2) + '\n');
     console.log(kind, mode, code, JSON.stringify(cases));
   } finally {

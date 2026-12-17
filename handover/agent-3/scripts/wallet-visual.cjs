@@ -9,6 +9,9 @@ const out = process.argv[3];
 if (!root || !out) throw new Error('Pass the Expo web export and a new evidence directory.');
 const kind = process.env.VISUAL_CASE || 'wallet';
 const mode = process.env.VISUAL_MODE || 'light';
+const locale = process.env.VISUAL_LOCALE || 'en';
+const languages = { en:'English', ht:'Kreyòl Ayisyen', fr:'Français', es:'Español', 'zh-Hans':'简体中文' };
+assert(locale in languages);
 const narrow = mode === 'dark';
 const viewport = narrow ? { width: 320, height: 658 } : { width: 430, height: 932 };
 const server = serve(path.resolve(root));
@@ -20,7 +23,7 @@ const screenshots = [];
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + server.address().port;
   try {
-    const setupPage = kind === 'guide' ? page => page.addInitScript(() => {
+    const setupPage = kind.startsWith('guide') ? page => page.addInitScript(missingAnchor => {
       const BaseObserver = window.ResizeObserver;
       let paused = false;
       const held = [];
@@ -32,16 +35,21 @@ const screenshots = [];
       window.ResizeObserver = class extends BaseObserver {
         constructor(report) {
           super((entries, observer) => {
+            const discard = entry => missingAnchor && (
+              /^(Over-the-Counter|Global Banks and Partners),/.test(entry.target.getAttribute('aria-label') || '') ||
+              entry.target.firstElementChild?.textContent === 'How would you like to cash in?'
+            );
+            const accepted = entries.filter(entry => !discard(entry));
             const postpone = entry => paused && entry.target.closest('[data-testid="wallet-topup-guide"]');
-            const later = entries.filter(postpone);
-            const now = entries.filter(entry => !postpone(entry));
+            const later = accepted.filter(postpone);
+            const now = accepted.filter(entry => !postpone(entry));
             if (now.length) report(now, observer);
             if (later.length) held.push(() => report(later, observer));
           });
         }
       };
-    }) : undefined;
-    await visit({ origin, viewport, reducedMotion: narrow ? 'reduce' : 'no-preference', setupPage, exercise: async ({page, button, label}) => {
+    }, kind==='guide-missing') : undefined;
+    await visit({ origin, viewport, language:languages[locale], reducedMotion: narrow ? 'reduce' : 'no-preference', setupPage, exercise: async ({page, button, label}) => {
       const header = page.getByTestId('wallet-page-header');
       const guide = page.getByTestId('wallet-topup-guide');
       const save = async state => {
@@ -115,6 +123,33 @@ const screenshots = [];
         await walletHeader('Review sample claim');
         await button('Done').click();
         await walletHeader('Cash In','400');
+        await page.getByRole('textbox',{name:'Search cash in partners'}).fill('card');
+        await button("Credit or debit card").click();
+        const amount = page.getByRole('textbox',{name:'Top-up amount in USD'});
+        await amount.fill('20.00');
+        await button('Review top-up').click();
+        await label('Total to pay').waitFor();
+        await button('Continue to Stripe').waitFor();
+        assert.equal(await page.getByText('20.00 USD',{exact:true}).count(),2);
+        await label('0.00 USD').waitFor();
+        await button('Edit amount').click();
+        assert.equal(await amount.inputValue(),'20.00');
+        cases.push({ feature:'Card funding review and edit return', amount:'USD 20.00', providerInvoked:false });
+        return;
+      }
+      if(kind==='wallet-copy'){
+        await button('Cash In').click();
+        await walletHeader('Cash In','400');
+        await label('How would you like to cash in?').waitFor();
+        await back();
+        await button('Utility').click();
+        await walletHeader('Utility','400');
+        await button('View All').click();
+        await walletHeader('Categories','400');
+        await button('Electric Utilities').click();
+        await walletHeader('Electric Utilities','400');
+        await page.getByRole('textbox',{name:'Search biller here'}).waitFor();
+        cases.push({locale, finding:'Current Cash In and Utility labels appear in English in this offline CMS fixture'});
         return;
       }
       if (kind === 'wallet') await save('wallet-home');
@@ -123,7 +158,7 @@ const screenshots = [];
       if (narrow) assert.notEqual(funding.background, 'rgb(245, 248, 243)');
       if (!narrow) assert.equal(funding.background, 'rgb(245, 248, 243)');
 
-      if (kind === 'guide') {
+      if (kind.startsWith('guide')) {
         const help = button('Top-up help');
         const open = async () => {
           await help.click();
@@ -156,6 +191,19 @@ const screenshots = [];
           }
           cases.push({ step: title });
         };
+        if(kind==='guide-missing'){
+          await open();
+          await step('Cashing in to your Wantiss Wallet');
+          const halo = await guide.evaluate(node => [...node.querySelectorAll('div')].some(element => {
+            const border = getComputedStyle(element).borderTopColor;
+            return border==='rgb(180, 227, 160)' || border==='rgb(209, 234, 197)';
+          }));
+          assert.equal(halo,false,'The missing-anchor fallback must not highlight another control');
+          await button('Close information guide',guide).click();
+          await guide.waitFor({state:'detached'});
+          cases.push({step:'Missing overview measurement falls back to a dismissible card without a halo'});
+          return;
+        }
         await page.evaluate(() => window.holdWalletGuideLayout());
         await open();
         const initial = guide.getByText('Cashing in to your Wantiss Wallet', { exact: true });
@@ -266,7 +314,7 @@ const screenshots = [];
       assert.equal(await page.getByRole('textbox', { name: 'Bill amount in PHP' }).inputValue(), '123');
       cases.push({ feature: 'Utility local bill validation, total, and draft return' });
     }});
-    fs.writeFileSync(path.join(out, kind + '-' + mode + '.json'),
+    fs.writeFileSync(path.join(out, kind + '-' + mode + (kind==='wallet-copy' ? '-'+locale : '') + '.json'),
       JSON.stringify({ viewport, cases, screenshots }, null, 2) + '\n');
     console.log(kind, mode, cases.length, 'verified checkpoints');
   } finally {

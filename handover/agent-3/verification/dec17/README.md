@@ -1,0 +1,21 @@
+# December 17 Profile, Wallet and purchase verification
+
+Consumer source `4d8b18a0613fdf5dfe4520abeceea9c8e6c55133` with patches 0001–0003. Subsequent application readback includes Agent 2's equivalent Size Archive integration at `229de8429d79c15469c226b9da1c0dedd6627277`. Tiss Admin source `0fe3d51fd773fad01133814d7170978f57c6f75c`. Chromium 156, Expo SDK 58, DPR 1, and the normal mounted Expo entry with offline synthetic fixtures. The purchase replay enables the repo's design-preview flag explicitly. Captures contain only synthetic fixture data.
+
+## Profile and Creator
+
+- The prior Profile Privacy candidate is superseded. The current screen handles consent, dark appearance, recovery, and semantic controls. Profile Privacy and Language each passed across the five supported languages and both themes. Keyboard Back returned to Settings. The Simplified Chinese privacy failure case stayed noneditable until retry loaded saved preferences.
+- At 320 pixels the current French privacy header reported horizontal overflow and displayed an ellipsis. Patch 0003 enables two lines only for Profile Privacy. The same source copy fits at the original 17 px/600 style with the header geometry retained. [Before](profile-privacy-fr-before.png) · [After](profile-privacy-fr-after.png)
+- Synthetic owner Social Profile exercised connections, private Work display, the unavailable owner reaction control, empty comments, unpublished and empty drafts, the Create action and empty Analytics. A separate two-image fixture decoded both photo tiles, changed the highlight, and displayed its supplied comment, reaction and recognition counters. [Owner menu](creator-center-dark.png) · [Photo stack](creator-synthetic-photo-stack.png)
+- The Size Archive walkthrough advanced through all three tutorial instructions and returned to its archive. Video playback, public-viewer restriction across two installed sessions, and native Creator scrolling and gestures remain open.
+
+## Wallet and purchase
+
+- Wallet Account, dual-nationality sheet, Account details, Transaction history and details, Contacts, Insights, remittance and card funding review passed 11 browser checkpoints per theme. The funding review showed a synthetic 20.00 USD credit/total and 0.00 USD fee, then returned to the amount. The runner leaves the Stripe continuation untouched. Remittance used its local sample path after verifying errors.
+- Ten Wallet copy walks covered Cash In and Utility across all five account languages and both Wallet themes. 100-pixel headers, regular weights and viewport fit passed for the sampled routes. Utility labels and guide examples still use English in the offline fixture. Consumer and Admin register the same 704 Wallet, Me and Social field IDs and source fallback strings. The bundled copy snapshot lists terms that remained equal to English. Agent 5 owns authored localized records and CMS verification. [Copy readback](copy-coverage.json)
+- Missing overview measurement showed a dismissible SpotlightGuide fallback without any misplaced halo. The earlier Wallet runs tested delayed first-open layout, rapid advance, category transitions and scroll positioning. [Missing-target run](guide-missing.log)
+- Main Product and direct purchase passed in light and dark. Mounted product media decoded at 900 × 600. The sample voucher carried −₱50 into purchase and the synthetic note was saved. The broader 24 protected and behavioral failures remain open for Agents 2 and 4. A successful product walk does not close the seller comparison return or the group-buy assertions. [Light](purchase-light.log) · [Dark](purchase-dark.log)
+
+## Paired Admin and native
+
+Latest Admin TypeScript passed and the paired country-entry suite remained 193/199. Agent 5's older combined Admin patch no longer applies to the changed Finance screen. Current parity and a rebased candidate remain with Agent 5. Agent 4 owns installed-app evidence. No compatible installed applications were discoverable. The linked Expo project listed no active sessions or finished builds at the Consumer test revision. The Linux executor has no KVM, attached USB device, or Xcode. The originals named in the Cash In and Utility specifications are still unavailable to this checkout. Browser state remains scoped evidence for WP-03, WP-09 and WP-36.

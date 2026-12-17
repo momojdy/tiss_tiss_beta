@@ -1,0 +1,34 @@
+diff --git a/src/screens/Main/MainSettingsHeader.tsx b/src/screens/Main/MainSettingsHeader.tsx
+index 9eeac67..d46f1ec 100644
+--- a/src/screens/Main/MainSettingsHeader.tsx
++++ b/src/screens/Main/MainSettingsHeader.tsx
+@@ -4,9 +4,10 @@ import Svg, { Path } from 'react-native-svg';
+ import { useMainStyles } from '../../shared/appearance/mainStyles';
+
+-export function MainSettingsHeader({ title, onBack, backLabel = 'Back', right }: {
++export function MainSettingsHeader({ title, onBack, backLabel = 'Back', right, titleLines = 1 }: {
+   title: string;
+   onBack: () => void;
+   backLabel?: string;
+   right?: ReactNode;
++  titleLines?: 1 | 2;
+ }) {
+   const styles = useMainStyles(lightStyles);
+@@ -20,5 +21,5 @@ export function MainSettingsHeader({ title, onBack, backLabel = 'Back', right }:
+         </Svg>
+       </Pressable>
+-      <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>{title}</Text>
++      <Text accessibilityRole="header" numberOfLines={titleLines} style={styles.title}>{title}</Text>
+       {right}
+     </View>
+diff --git a/src/screens/Main/mainProfilePrivacyScreen.tsx b/src/screens/Main/mainProfilePrivacyScreen.tsx
+index 267acd2..e5beee0 100644
+--- a/src/screens/Main/mainProfilePrivacyScreen.tsx
++++ b/src/screens/Main/mainProfilePrivacyScreen.tsx
+@@ -229,5 +229,5 @@ export default function ProfilePrivacyScreen({ onBack, initialSection }: {
+     <View style={styles.page} testID="account-privacy-screen">
+       <StatusBar style={dark ? 'light' : 'dark'} />
+-      <MainSettingsHeader title={t('Privacy & Permissions')} onBack={onBack} backLabel={t('Back')} />
++      <MainSettingsHeader title={t('Privacy & Permissions')} onBack={onBack} backLabel={t('Back')} titleLines={2} />
+       <ScrollView ref={scroll} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 28 }]}>
+         {loadFailed ? (

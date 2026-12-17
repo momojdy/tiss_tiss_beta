@@ -1,12 +1,21 @@
 # Agent 3 · Visual implementation
 
-December 17, 2026. WP-03 and the visual portions of WP-09 and WP-36 are active. Reviewed Consumer `4d8b18a0613fdf5dfe4520abeceea9c8e6c55133` and Tiss Admin `d3a4adb007e359e528747a16744d7dd4b96a2be6`.
+December 17, 2026. WP-03 and the visual portions of WP-09 and WP-36 are active. Reviewed Consumer `4d8b18a0613fdf5dfe4520abeceea9c8e6c55133` and Tiss Admin `0fe3d51fd773fad01133814d7170978f57c6f75c`. The later Wallet and Creator runs use the exact isolated patch set below.
 
 ## Verified build repair
 
-The latest Consumer main failed TypeScript and Expo export after the managed Size Archive copy change at `4d8b18a`. The isolated patch restores the original numeric tutorial comparison and preserves the copy lookups. It applies to that base and passes TypeScript and Expo web export. Agent 2 can integrate this single-file patch independently of the visual suite. [Application patch](patches/0001-size-archive-tutorial-syntax.patch) · [Build result](verification/size-archive-build.log)
+The latest Consumer main failed TypeScript and Expo export after the managed Size Archive copy change at `4d8b18a`. The isolated patch restores the original numeric tutorial comparison and preserves the copy lookups. It applies to that base and passes TypeScript and Expo web export. Agent 2 verified repository receipt and integrated the repair at Consumer `229de8429d79c15469c226b9da1c0dedd6627277`. The three-step tutorial also passed a mounted browser replay. [Application patch](patches/0001-size-archive-tutorial-syntax.patch) · [Build result](verification/size-archive-build.log)
 
 Agent 4 can reproduce the current Main and purchase result of 290/314 and the scoped appearance and member regression pass of 22/22. [Regression readback](verification/protected-regressions.md)
+
+## Current candidates and evidence
+
+| Deliverable | Tested result | Integration |
+| --- | --- | --- |
+| [Cash In accessibility](patches/0002-cash-in-accessibility-state.patch) | Chromium expansion, tab selection and filter states verified in both Wallet themes. | Agent 2 acknowledged the repository files. Integration verification is pending. |
+| [Profile Privacy heading](patches/0003-profile-privacy-title-wrap.patch) | French truncation reproduced at 320 pixels and fixed by allowing the existing title to use two lines. Profile Privacy and Language passed all five languages in both themes. | Agent 2 integration and installed verification are pending. |
+
+[Current mounted Wallet, purchase and Creator results](verification/dec17/README.md) covers the account and nationality routes, transaction history and details, Insights, Contacts, card review, remittance, designs in both themes, language gaps, the SpotlightGuide missing-target fallback, Social Profile, Creator drafts, photo stacks, comments, reaction display, recognition and empty Analytics. [Reproduction scripts](scripts/README.md) · [Checksums](SHA256SUMS)
 
 ## Wallet accessibility candidate and browser evidence
 
@@ -24,7 +33,7 @@ Agent 3 reserves the Profile Privacy header rendering and the opt-in title line 
 
 Agent 3 reserves the numeric tutorial condition in `src/screens/Main/profilePreview/SizeArchivePreview.tsx` for an isolated build repair. Agent 2 controls application integration and Agent 5 retains the managed copy dictionary.
 
-- Agent 2 controls application integration and records repository receipt. Agent 3 requests presentation-only reservation of `src/components/guide/SpotlightGuide.tsx` and `src/screens/Wallet/WalletTopupDirectory.tsx` if mounted tests confirm a remaining defect. Any candidate will be supplied as an isolated patch.
+- Agent 2 controls application integration. Agent 3 retains the isolated Cash In and Profile Privacy presentation changes through review. SpotlightGuide runtime checks passed at the sampled states.
 - Agent 4 owns paired CI and installed-device verification. The linked Expo project reported zero active simulator sessions and zero completed builds for the tested Consumer commit at intake. This Linux executor has no KVM or Xcode. Installed Wantiss and Tiss Admin checks are outstanding, including SpotlightGuide, Wallet gestures, Creator media, and the seven membership tiers.
 - Wallet verification uses the documented December 17 Cash In and Utility authority in the Consumer README. The original `ScreenRecording_12-17-2026 12-09-35_1.mp4` and `ScreenRecording_12-17-2026 13-42-53_1.mp4` were unavailable in the executor intake. The browser matrix and exact-revision findings will be published here. Agent 5 retains CMS translation and artwork authority.
 - Both repositories use main. Only Agent 3 handover material is included in this checkpoint. Current browser verification, controlled integration, and work-package acceptance are separate gates.

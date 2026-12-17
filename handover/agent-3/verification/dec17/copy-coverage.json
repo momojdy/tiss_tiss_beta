@@ -1,0 +1,115 @@
+{
+  "consumerFields": 704,
+  "adminFields": 704,
+  "onlyConsumer": [],
+  "onlyAdmin": [],
+  "fallbackDifferences": [],
+  "bundled": {
+    "Privacy & Permissions": {
+      "en": "Privacy & Permissions",
+      "ht": "Vi prive ak otorizasyon",
+      "fr": "Confidentialité et autorisations",
+      "es": "Privacidad y permisos",
+      "zh-Hans": "隐私与权限"
+    },
+    "Contacts": {
+      "en": "Contacts",
+      "ht": "Contacts",
+      "fr": "Contacts",
+      "es": "Contacts",
+      "zh-Hans": "Contacts"
+    },
+    "Insights": {
+      "en": "Insights",
+      "ht": "Insights",
+      "fr": "Insights",
+      "es": "Insights",
+      "zh-Hans": "Insights"
+    },
+    "Cash In": {
+      "en": "Cash In",
+      "ht": "Cash In",
+      "fr": "Cash In",
+      "es": "Cash In",
+      "zh-Hans": "Cash In"
+    },
+    "Withdraw": {
+      "en": "Withdraw",
+      "ht": "Withdraw",
+      "fr": "Withdraw",
+      "es": "Withdraw",
+      "zh-Hans": "Withdraw"
+    },
+    "Utility": {
+      "en": "Utility",
+      "ht": "Utility",
+      "fr": "Utility",
+      "es": "Utility",
+      "zh-Hans": "Utility"
+    },
+    "Favorite Billers": {
+      "en": "Favorite Billers",
+      "ht": "Favorite Billers",
+      "fr": "Favorite Billers",
+      "es": "Favorite Billers",
+      "zh-Hans": "Favorite Billers"
+    },
+    "Scheduled Bill Payments": {
+      "en": "Scheduled Bill Payments",
+      "ht": "Scheduled Bill Payments",
+      "fr": "Scheduled Bill Payments",
+      "es": "Scheduled Bill Payments",
+      "zh-Hans": "Scheduled Bill Payments"
+    },
+    "Tap to continue": {
+      "en": "Tap to continue",
+      "ht": "Tap to continue",
+      "fr": "Tap to continue",
+      "es": "Tap to continue",
+      "zh-Hans": "Tap to continue"
+    },
+    "Done": {
+      "en": "Done",
+      "ht": "Fini",
+      "fr": "Terminé",
+      "es": "Listo",
+      "zh-Hans": "完成"
+    },
+    "Close information guide": {
+      "en": "Close information guide",
+      "ht": "Close information guide",
+      "fr": "Close information guide",
+      "es": "Close information guide",
+      "zh-Hans": "Close information guide"
+    },
+    "Creator center": {
+      "en": "Creator center",
+      "ht": "Creator center",
+      "fr": "Creator center",
+      "es": "Creator center",
+      "zh-Hans": "Creator center"
+    },
+    "Drafts": {
+      "en": "Drafts",
+      "ht": "Bouyon",
+      "fr": "Brouillons",
+      "es": "Borradores",
+      "zh-Hans": "草稿"
+    },
+    "No saved drafts": {
+      "en": "No saved drafts",
+      "ht": "Pa gen bouyon ki anrejistre",
+      "fr": "Aucun brouillon enregistré",
+      "es": "No hay borradores guardados",
+      "zh-Hans": "暂无保存的草稿"
+    },
+    "Comments": {
+      "en": "Comments",
+      "ht": "Kòmantè",
+      "fr": "Commentaires",
+      "es": "Comentarios",
+      "zh-Hans": "评论"
+    }
+  },
+  "note": "Source registry and bundled dictionary comparison. Published CMS content was not requested."
+}

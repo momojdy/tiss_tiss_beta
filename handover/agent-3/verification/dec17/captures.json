@@ -1,0 +1,42 @@
+[
+  {
+    "file": "profile-privacy-fr-before.png",
+    "surface": "WTX-GENERAL-C-2c8ca4a13c7e",
+    "locale": "fr",
+    "state": "baseline title at 320 \u00d7 740",
+    "renderer": "Chromium 156 / Expo SDK 58 web",
+    "source": "4d8b18a0613fdf5dfe4520abeceea9c8e6c55133",
+    "candidate": "0001 + 0002 + 0003 except the before screenshot, which uses 0001 + 0002",
+    "fixture": "Synthetic signed-in buyer with all external traffic intercepted"
+  },
+  {
+    "file": "profile-privacy-fr-after.png",
+    "surface": "WTX-GENERAL-C-2c8ca4a13c7e",
+    "locale": "fr",
+    "state": "two-line candidate at 320 \u00d7 740",
+    "renderer": "Chromium 156 / Expo SDK 58 web",
+    "source": "4d8b18a0613fdf5dfe4520abeceea9c8e6c55133",
+    "candidate": "0001 + 0002 + 0003 except the before screenshot, which uses 0001 + 0002",
+    "fixture": "Synthetic signed-in buyer with all external traffic intercepted"
+  },
+  {
+    "file": "creator-synthetic-photo-stack.png",
+    "surface": "Social Profile \u00b7 Creator highlights",
+    "locale": "en",
+    "state": "synthetic dark photo tiles at 320 \u00d7 740",
+    "renderer": "Chromium 156 / Expo SDK 58 web",
+    "source": "4d8b18a0613fdf5dfe4520abeceea9c8e6c55133",
+    "candidate": "0001 + 0002 + 0003 except the before screenshot, which uses 0001 + 0002",
+    "fixture": "Synthetic signed-in buyer with all external traffic intercepted"
+  },
+  {
+    "file": "creator-center-dark.png",
+    "surface": "Social Profile \u00b7 Creator Center",
+    "locale": "en",
+    "state": "synthetic owner menu at 320 \u00d7 740",
+    "renderer": "Chromium 156 / Expo SDK 58 web",
+    "source": "4d8b18a0613fdf5dfe4520abeceea9c8e6c55133",
+    "candidate": "0001 + 0002 + 0003 except the before screenshot, which uses 0001 + 0002",
+    "fixture": "Synthetic signed-in buyer with all external traffic intercepted"
+  }
+]
