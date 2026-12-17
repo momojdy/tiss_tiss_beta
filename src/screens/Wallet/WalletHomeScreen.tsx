@@ -106,6 +106,7 @@ export default function WalletHomeScreen({
   onActivityPress,
 }: Props) {
   const {styles,dark}=useStyles();
+  const accountCopy=useManagedAccountCopy('dictionary.account.wallet.wallethomescreen');
   const { toggle } = useFeatureAppearance('wallet');
   const walletScroll=useRef<ScrollView>(null);
   const [walletClosed, setWalletClosed] = useState(false);
@@ -145,13 +146,13 @@ export default function WalletHomeScreen({
         <WalletPoints onUsePoints={onUsePoints} />
         <View style={styles.actionsRow}>
           {[
-            { label: 'Cash In', icon: 'arrow-collapse-up' as const, onPress: () => onFundingPress?.('topup') },
-            { label: 'Send', icon: 'send-money' as const, onPress: walletClosed ? undefined : onSendPress },
-            { label: 'Request', icon: 'request-money' as const, onPress: walletClosed ? undefined : onRequestPress },
-            { label: 'Withdraw', icon: 'arrow-collapse-down' as const, onPress: () => onFundingPress?.('withdraw') },
-            { label: 'Utility', icon: 'water-outline' as const, onPress: () => onFundingPress?.('utility') },
+            { label: accountCopy('wallet_home_cash_in', 'Cash In'), icon: 'arrow-collapse-up' as const, onPress: () => onFundingPress?.('topup') },
+            { label: accountCopy('wallet_home_send', 'Send'), icon: 'send-money' as const, onPress: walletClosed ? undefined : onSendPress },
+            { label: accountCopy('wallet_home_request', 'Request'), icon: 'request-money' as const, onPress: walletClosed ? undefined : onRequestPress },
+            { label: accountCopy('wallet_home_withdraw', 'Withdraw'), icon: 'arrow-collapse-down' as const, onPress: () => onFundingPress?.('withdraw') },
+            { label: accountCopy('wallet_home_utility', 'Utility'), icon: 'water-outline' as const, onPress: () => onFundingPress?.('utility') },
           ].map(action => (
-            <Pressable key={action.label} accessibilityRole="button" accessibilityLabel={action.label}
+            <Pressable key={action.icon} accessibilityRole="button" accessibilityLabel={action.label}
               disabled={!action.onPress} onPress={action.onPress} style={styles.actionItem}>
               <View style={styles.actionIcon}>
                 <WalletNavIcon name={action.icon} size={21} color={walletForeground('#1A2517',dark)} />
