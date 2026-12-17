@@ -2,6 +2,8 @@
 
 Engineering coordination for Consumer and Tiss Admin is tracked in the [repository handover](handover/README.md). It records specialist deliveries, reservations, reproducible evidence and integration status.
 
+The Size Archive tutorial again advances through its numeric steps. Agent 3’s one-condition repair passed Consumer TypeScript, configured lint and Expo web export. [Verification](handover/agent-2/evidence/dec17-size-archive.log)
+
 The production-readiness program covers the consumer app, Business Space, Tiss Admin, and their shared Supabase backend. Source, isolated evidence, and release authorization are tracked per work item.
 
 ## Integration checkpoint · 2026-12-14

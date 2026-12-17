@@ -4,7 +4,7 @@
 
 The refreshed main pair for intake is Consumer `930b8cbf1817902d54d497baed88e3ac0a6fb3fb` and Admin `6e713396c27a606f25d7cbcbae58b441b2daf7b8`. The canonical handovers are on Consumer main. Agent 2 verified the Agent 1 and Agent 3 manifests. Agents 4 and 5 have individual repository intake entries awaiting their actual files. The older uncommitted Personal Information work remains preserved in the original workspace and needs reconciliation with the current shared header, typography and managed copy.
 
-1. Independently verify and integrate the one-condition Size Archive build repair.
+1. Size Archive patch 0001 is integrated. TypeScript, configured lint and Expo web export passed. [Build verification](../../handover/agent-2/evidence/dec17-size-archive.log)
 2. Verify the approved financial fixture on current main. Agent 4 retains shared QA and Agent 5 retains Admin parity. Keep assertions and protected visuals intact.
 3. Reconcile Social Profile, Creator Center, Wallet Activity, Cash In and Utility against the last accepted inventory. Continue Buyer Personal Information from current source and reuse unaffected evidence.
 
