@@ -1,0 +1,10 @@
+{
+  "consumerBase": "2c1adfaf7bdd57d705b37e94be64ffdc5358f006",
+  "adminIntegration": "cef8f23ac75a450e88ae0d72179a66c9a43420c0",
+  "agentDelivery": "f979011f",
+  "componentChecks": {"consumer": 9, "admin": 8, "adminParityAndRegressions": 202},
+  "nativePostgreSQLScenarios": 1,
+  "staffSessionScope": "Changing staff accounts or losing ecosystem read access unmounts the selected property and its actions.",
+  "productionContacted": false,
+  "pending": ["same-property mounted Merchant, Admin and Buyer acceptance", "approved hosted contract activation"]
+}

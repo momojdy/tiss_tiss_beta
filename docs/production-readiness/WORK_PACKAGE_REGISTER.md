@@ -1,5 +1,7 @@
 # Master work package register
 
+Agent 5 patches 0028 and 0029 now scope the Stayz listing link and property review to the current workspace or staff session. The Admin integration at `cef8f23` also clears selections on staff changes or loss of read access. Nine Consumer, eight focused Admin, 202 Admin parity and regression checks, and one isolated PostgreSQL workspace scenario passed. Mounted verification of the same property across all three apps remains open. [Stayz verification](../../handover/agent-2/evidence/dec17-stayz-property-readback.json)
+
 Mounted Business Space and Tiss Admin read the same saved Support receipt in one isolated Supabase fixture. One workspace request persisted, the requester and authorized staff saw its exact references, and a foreign owner and staff member without Support access were denied. Ten scenarios passed. Export fulfillment remains open. [Paired intake evidence](../../handover/agent-2/evidence/dec17-paired-business-export-intake.json)
 
 Admin `4455c66` passed mounted Wallet receipt recovery and read-only denial. Admin `9f476b6` integrates Agent 5 artwork patch 0027 with an Expo web activation fix. The mounted Files picker opened during the original press and rejected a non-image without saving. Fourteen scoped paired assertions, 199 Home parity cases and Admin TypeScript passed. [Mounted Wallet](../../handover/agent-2/evidence/dec17-admin-wallet-controls.json) · [Mounted Home editor](../../handover/agent-2/evidence/dec17-admin-home-artwork.json)

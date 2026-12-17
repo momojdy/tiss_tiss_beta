@@ -1,5 +1,7 @@
 # Agent work register
 
+Agent 5 patches 0028 and 0029 now scope the Stayz listing link and property review to the current workspace or staff session. The Admin integration at `cef8f23` also clears selections on staff changes or loss of read access. Nine Consumer, eight focused Admin, 202 Admin parity and regression checks, and one isolated PostgreSQL workspace scenario passed. Mounted verification of the same property across all three apps remains open. [Stayz verification](../../handover/agent-2/evidence/dec17-stayz-property-readback.json)
+
 Agent 5 patches 0019 and 0023/0024 now have paired mounted verification using the same intake record and workspace. Ten isolated scenarios passed on Consumer `315582e5` and Admin `9f476b6`. Admin `0068b42` records acceptance of the scoped intake readback. [Paired evidence](../../handover/agent-2/evidence/dec17-paired-business-export-intake.json)
 
 Admin `4455c66` passed mounted Wallet receipt recovery and read-only denial. Admin `9f476b6` integrates Agent 5 artwork patch 0027 with an Expo web activation fix. The mounted Files picker opened during the original press and rejected a non-image without saving. Fourteen scoped paired assertions, 199 Home parity cases and Admin TypeScript passed. [Mounted Wallet](../../handover/agent-2/evidence/dec17-admin-wallet-controls.json) · [Mounted Home editor](../../handover/agent-2/evidence/dec17-admin-home-artwork.json)

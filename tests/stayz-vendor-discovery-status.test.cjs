@@ -19,9 +19,9 @@ const compiled = ts.transpileModule('module.exports = ' + feature.getText(ast).r
   compilerOptions: { jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 
-function renderFeature({ payload, businessId = 'business', userId = 'vendor' }) {
+function renderFeature({ payload, businessId = 'business', userId = 'vendor', tick = 0, loading = false, error = null, response = payload.properties }) {
   const calls = [], loaders = [], module = { exports: {} };
-  const app = { biz: { id: businessId }, userId, meta: { feats: [{ feature: 'stayz' }] }, tick: 0 };
+  const app = { biz: { id: businessId }, userId, meta: { feats: [{ feature: 'stayz' }] }, tick };
   vm.runInNewContext(compiled, {
     ...Object.fromEntries([...tags].map(tag => [tag, tag])),
     module, React,
@@ -30,10 +30,10 @@ function renderFeature({ payload, businessId = 'business', userId = 'vendor' }) 
     useState: initial => [initial, () => {}],
     useQ: load => {
       const i = loaders.push(load);
-      return { d: i === 3 ? payload : [] };
+      return i === 3 ? {d: payload, l: loading, e: error} : {d: []};
     },
     FX: { FM: { stayz: { name: 'Stayz', flow: ['Requested', 'Completed'] } } },
-    rpc: async (name, args) => { calls.push([name, args.p_business]); return payload.properties; },
+    rpc: async (name, args) => { calls.push([name, args.p_business]); return response; },
   });
   const view = module.exports();
   return { view, calls, load: loaders[2] };
@@ -45,7 +45,7 @@ function nodes(element) {
 }
 
 const properties = [{ id: 'property', title: 'Fixture stay', status: 'published', country_code: 'HT', source_eligible: true }];
-const payload = { businessId: 'business', userId: 'vendor', properties };
+const payload = { businessId: 'business', userId: 'vendor', scope: JSON.stringify(['vendor', 'business', 'stayz', 0]), properties };
 const rows = view => nodes(view).filter(element => element.type === 'StayzDiscoveryRow');
 
 test('the Stayz feature page reads merchant status through the scoped RPC and renders the real listing', async () => {
@@ -59,6 +59,24 @@ test('the Stayz feature page reads merchant status through the scoped RPC and re
 test('previous Stayz rows cannot render under another user or business', () => {
   assert.equal(rows(renderFeature({ payload, userId: 'different vendor' }).view).length, 0);
   assert.equal(rows(renderFeature({ payload, businessId: 'another business' }).view).length, 0);
+});
+
+test('Stayz suppresses old rows and false empty states until the current workspace revision has a result', async () => {
+  const children = view => nodes(view).flatMap(node => Array.isArray(node.props.children) ? node.props.children : [node.props.children]);
+  const empty = view => nodes(view).find(node => node.type === 'Empty' && node.props.icon === 'format-list-bulleted');
+  assert.equal(rows(renderFeature({payload, tick: 1}).view).length, 0);
+  for (const options of [{payload, tick: 1}, {payload, loading: true}, {payload, error: 'Unavailable'}]) {
+    const {view} = renderFeature(options);
+    assert.equal(rows(view).length, 0);
+    assert.equal(empty(view), undefined);
+    assert(!children(view).includes('0 listings · 0 open'));
+  }
+  const result = renderFeature({payload: {...payload, properties: []}});
+  assert.equal(empty(result.view).props.title, 'No listings yet');
+  for (const malformed of [null, {}, [{...properties[0], country_code: 1}], [{...properties[0], source_eligible: 'yes'}]]) {
+    const shape = renderFeature({payload, response: malformed});
+    await assert.rejects(shape.load(), /Stayz properties could not be loaded/);
+  }
 });
 
 test('the real wizard writes drafts and review submissions to the same Stayz record', async () => {

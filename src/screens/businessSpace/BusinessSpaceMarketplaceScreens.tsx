@@ -96,16 +96,22 @@ export function FeaturePage() {
   }, [listingScope]);
   const stays = useQ(async () => {
     if (k !== 'stayz') return null;
-    const properties = await rpc<StayzDiscoveryStatus[]>('wantiss_stayz_merchant_discovery_status_v1', { p_business: app.biz.id });
-    return { userId: app.userId, businessId: app.biz.id, properties };
-  }, [app.userId, app.biz.id, k, app.tick]);
+    const properties = await rpc<unknown>('wantiss_stayz_merchant_discovery_status_v1', { p_business: app.biz.id });
+    if (!Array.isArray(properties) || !properties.every(row => row && typeof row.id === 'string' && row.id
+      && typeof row.title === 'string' && typeof row.status === 'string' && row.status
+      && (row.country_code === null || (typeof row.country_code === 'string' && /^[A-Z]{2}$/.test(row.country_code)))
+      && typeof row.source_eligible === 'boolean')) {
+      throw new Error('Stayz properties could not be loaded.');
+    }
+    return { scope: listingScope, properties: properties as StayzDiscoveryStatus[] };
+  }, [listingScope]);
   if (!fe) return <Pg title="Feature" onBack={app.back}><Empty title="Feature not found" /></Pg>;
   if (k === 'goodies') return <Pg title={fe.name} onBack={app.back}><View style={s.card}><View style={s.row}><FIcon k="goodies" size={40} /><View style={s.g}><Text style={[s.rt, { fontSize: 15 }]}>{fe.name}</Text><Text style={s.mut}>{on ? 'Active' : 'Not activated'}</Text></View>{on ? <Pill tone="good">Active</Pill> : null}</View><Text style={[s.mut, { marginTop: 10 }]}>Activate Goodies to unlock your store, products, orders and ingredient tools. No additional Goodies paperwork or review is required.</Text><View style={{ marginTop: 12 }}><Btn label={on ? 'Deactivate' : 'Activate Goodies'} kind={on ? 'soft' : 'primary'} disabled={!on && app.biz.verification === 'restricted'} busy={a.busy} onPress={() => a.run(() => rpc(on ? 'deactivate_feature' : 'activate_feature', { p_business: app.biz.id, p_feature: 'goodies' }), on ? 'Goodies deactivated' : 'Goodies activated')} /></View></View>{on ? <><Section title="Goodies tools" /><GoodiesToolsCard /></> : null}</Pg>;
   const listings = k === 'stayz' ? stays : lst;
-  const stayzProperties = stays.d?.userId === app.userId && stays.d.businessId === app.biz.id ? stays.d.properties : undefined;
+  const stayzProperties = !stays.l && !stays.e && stays.d?.scope === listingScope ? stays.d.properties : undefined;
   const legacyRows = !lst.l && !lst.e && lst.d?.scope === listingScope ? lst.d.rows : undefined;
   const stayzRows = stayzProperties?.slice(0, 100);
-  const total = k === 'stayz' ? stayzRows?.length ?? 0 : legacyRows?.length;
+  const total = k === 'stayz' ? stayzRows?.length : legacyRows?.length;
   const listingCount = total === undefined ? undefined : String(total);
   const os = orders.d ?? [];
   const fo = os.filter(o => of === 'All' || (of === 'Cancelled' ? o.status === 'Cancelled' : o.status === of));
@@ -117,7 +123,7 @@ export function FeaturePage() {
   const restricted = app.biz.verification === 'restricted';
   const canAdd = k === 'stayz' ? canManageStayzProperty(app.biz) : Boolean(legacyRows);
   const listingSummary = listingCount !== undefined ? `${listingCount} listings · ${openN} open`
-    : lst.e ? 'Listings unavailable' : 'Loading listings…';
+    : listings.e ? 'Listings unavailable' : 'Loading listings…';
   return (
     <Pg title={fe.name} onBack={app.back} refreshing={(orders.l || listings.l) && !!orders.d} onRefresh={app.bump}>
       <View style={s.card}>
@@ -144,7 +150,7 @@ export function FeaturePage() {
       <Chips items={['All', 'draft', 'published', 'paused', 'in_review']} value={lf} onChange={setLf} />
       {listings.e ? <ErrBox e={listings.e} retry={listings.reload} /> : (
         <View style={s.cardFlat}>
-          {(k === 'stayz' ? listings.l && !stayzProperties : !legacyRows) ? <View style={{ padding: 12 }}><Skel h={90} /></View> : listingRows?.length ? <Divided>{listingRows}</Divided> : <Empty icon="format-list-bulleted" title={total ? 'No listings with this status' : on ? 'No listings yet' : `Activate ${fe.name} to add listings`} cta={on && canAdd && !total ? fe.add : undefined} onCta={() => app.wizard(k)} />}
+          {(k === 'stayz' ? !stayzProperties : !legacyRows) ? <View style={{ padding: 12 }}><Skel h={90} /></View> : listingRows?.length ? <Divided>{listingRows}</Divided> : <Empty icon="format-list-bulleted" title={total ? 'No listings with this status' : on ? 'No listings yet' : `Activate ${fe.name} to add listings`} cta={on && canAdd && !total ? fe.add : undefined} onCta={() => app.wizard(k)} />}
         </View>
       )}
     </Pg>
