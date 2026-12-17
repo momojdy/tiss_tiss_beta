@@ -29,7 +29,9 @@ export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,o
   const [state,setState]=useState<'loading'|'ready'|'error'|'unavailable'|'invalid'>('loading');
   const [paging,setPaging]=useState(false);
   const [elapsed,setElapsed]=useState(false);
-  const [general,setGeneral]=useState<{key:string;rows:GeneralProduct[];error?:boolean}>();
+  const [general,setGeneral]=useState<{key:string;rows:GeneralProduct[];nextOffset?:number;error?:boolean}>();
+  const [generalPaging,setGeneralPaging]=useState<string>();
+  const generalRequest=useRef<symbol|undefined>(undefined);
   const pending=useRef<AbortController|null>(null);
   const submitted=useRef(false);
   const key=JSON.stringify([query,marketId,kind,revision]);
@@ -37,12 +39,30 @@ export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,o
   useEffect(()=>{
     if(!generalEnabled||!marketId)return;
     let active=true;
-    discoverGeneralProducts(marketId,{query}).then(rows=>{if(active)setGeneral({key,rows});})
+    discoverGeneralProducts(marketId,{query}).then(rows=>{if(active)setGeneral({key,rows,nextOffset:rows.length===30?30:undefined});})
       .catch(()=>{if(active)setGeneral({key,rows:[],error:true});});
-    return()=>{active=false;};
+    return()=>{active=false;generalRequest.current=undefined;};
   },[generalEnabled,key,marketId,query]);
   const generalResult=generalEnabled&&general?.key===key?general:undefined;
   const showGeneral=!!generalResult?.rows.length;
+  const loadMoreGeneral=()=>{
+    const offset=generalResult?.nextOffset;
+    if(!marketId||offset===undefined||generalRequest.current)return;
+    const operation=Symbol();
+    generalRequest.current=operation;
+    setGeneralPaging(key);
+    discoverGeneralProducts(marketId,{query,offset}).then(rows=>{
+      if(generalRequest.current!==operation)return;
+      setGeneral(previous=>previous?.key===key?{
+        key,rows:[...previous.rows,...rows.filter(row=>!previous.rows.some(item=>item.id===row.id))],
+        nextOffset:rows.length===30?offset+30:undefined,
+      }:previous);
+    }).catch(()=>{
+      if(generalRequest.current===operation)setGeneral(previous=>previous?.key===key?{...previous,error:true}:previous);
+    }).finally(()=>{
+      if(generalRequest.current===operation){generalRequest.current=undefined;setGeneralPaging(undefined);}
+    });
+  };
   const current=result?.key===key?result:undefined;
   const active=!!current&&!elapsed&&performance.now()<current.until;
   const load=(cursor?:string)=>{
@@ -118,6 +138,10 @@ export function HomeSearchResults({query,marketId,scope,offline,onClose,onOpen,o
         {state==='loading'&&marketId&&!offline?<ActivityIndicator color={tint}/>:null}
         {message&&!showStays&&!showGeneral&&(!generalEnabled||generalResult)?<Text accessibilityLiveRegion="polite" style={{color:dark?MAIN_DARK.muted:'#605567',padding:8}}>{generalResult?.error&&state==='ready'?'General products could not load.':message}</Text>:null}
         {marketId&&showGeneral&&onOpenGeneral?<GeneralProductGrid products={generalResult.rows} marketId={marketId} dark={dark} onProduct={onOpenGeneral}/>:null}
+        {generalResult?.nextOffset!==undefined?<Pressable accessibilityRole="button" disabled={generalPaging===key}
+          onPress={loadMoreGeneral} style={{padding:12,alignItems:'center'}}>
+          <Text style={{color:tint}}>{generalPaging===key?'Loading…':generalResult.error?'Retry loading more':'See more products'}</Text>
+        </Pressable>:null}
         {!offline&&active&&current?<GoodiesDiscoveryCards dark={dark} entries={current.page.entries} copy={copy} busy={paging}
           onMore={current.page.hasMore&&current.page.nextCursor?()=>load(current.page.nextCursor!):undefined}
           onOpen={onOpen?entry=>{

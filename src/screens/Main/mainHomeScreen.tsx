@@ -108,7 +108,10 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     setHomeTopRequest(previous=>previous+1);
   };
   const returnToMain=()=>{onMainHomePress?.();onHomePress();};
-  const meDock:MeDockProps={onHomePress:returnToMain,onMessagesPress,onShowcasePress:preview.enabled?()=>preview.discover():openGeneralShowcase,onCartPress:preview.enabled?preview.openCart:openGeneralCart,previewCartCount:preview.enabled?preview.cartCount:0,dockIndicators};
+  const meDock:MeDockProps={onHomePress:returnToMain,onMessagesPress,
+    onShowcasePress:preview.enabled?()=>preview.discover():openGeneralShowcase?()=>{returnToMain();openGeneralShowcase();}:undefined,
+    onCartPress:preview.enabled?preview.openCart:openGeneralCart?()=>{returnToMain();openGeneralCart();}:undefined,
+    previewCartCount:preview.enabled?preview.cartCount:0,dockIndicators};
   const[scrollLocked,setScrollLocked]=useState(false),p=useRef(new Animated.Value(0)).current;
   const [marketEntryOpen,setMarketEntryOpen]=useState(false);
   const [searchHeaderHeight,setSearchHeaderHeight]=useState(55);

@@ -8,7 +8,7 @@ import {beginGeneralCheckout,browseGeneralProducts,browseGeneralStorefront,disco
 import {clearGeneralPending,pendingGeneralKey,readGeneralPending,writeGeneralPending} from '../../../lib/generalPending';
 import type {CardPaymentProps} from './GeneralCardPayment';
 import {BLACK87,MAGENTA} from './homeConstants';
-import {GeneralProductPresentation} from './GeneralProductPresentation';
+import {GeneralProductPresentation,GeneralShowcase} from './GeneralProductPresentation';
 export type GeneralRequest={kind:'cart'|'showcase'}|{kind:'product';product:GeneralProduct};
 type PendingCheckout={hash:string;key:string;rail:'wallet'|'card';groups:GeneralCartGroup[];quote:GeneralCartQuote};
 type Palette={bg:string;ink:string;mut:string;line:string;accent:string};
@@ -102,6 +102,13 @@ export function GeneralShopping({marketId,ownerId,dark,recent=false,showFeed,req
   const items=await browseGeneralStorefront(marketId,store.id,offset);
   setStore({...store,items:[...store.items,...items.filter(item=>!store.items.some(previous=>previous.id===item.id))],offset,more:items.length===30});
  });};
+ const loadMoreProducts=()=>void run(async()=>{
+  const offset=(page+1)*30;
+  const next=recent?await discoverGeneralProducts(marketId,{recent,offset}):await browseGeneralProducts(marketId,offset);
+  setProducts(previous=>[...previous,...next.filter(product=>!previous.some(item=>item.id===product.id))]);
+  setPage(previous=>previous+1);
+  setMore(next.length===30);
+ });
  const showOrders=()=>run(async()=>{setPanel('orders');setStore(null);setDetail(null);setOrders(await listGeneralOrders(null,0));setOrderPage(0);});
  const selected=cart.filter(x=>x.selected&&x.checkout_eligible!==false),merchants=[...new Set(selected.map(x=>x.business_id))];
  const quoteCart=()=>run(async()=>{if(operation.current)throw Error('PENDING_PAYMENT');const groups:GeneralCartGroup[]=merchants.map(id=>({business_id:id,items:selected.filter(i=>i.business_id===id).map(i=>({sku_id:i.sku_id,quantity:i.quantity})),fulfillment_method:methods[id]??'delivery',...((methods[id]??'delivery')==='delivery'?{address_id:addressIds[id]??addresses[0]?.id}: {})}));const q=await quoteGeneralCart(marketId,groups);quotedGroups.current=groups;setQuote(q);});
@@ -117,7 +124,7 @@ export function GeneralShopping({marketId,ownerId,dark,recent=false,showFeed,req
  const pay=(rail:'wallet'|'card')=>{if(!quote||!retryReady)return;const q=quote,groups=quotedGroups.current,hash=JSON.stringify([marketId,groups,rail,q.total_minor,q.currency]);if(operation.current&&operation.current.hash!==hash){setError('Resume the previously confirmed checkout first.');return;}confirmPayment(operation.current??{hash,key:generalOperationId(),rail,groups,quote:q});};
  const cardDone=()=>{setCardParent(null);void run(async()=>{await clearGeneralPending(storageKey);operation.current=null;invalidate();setCart(await readGeneralCart(marketId));setOrders(await listGeneralOrders());setPanel('orders');});};
  if(!state?.catalogue_enabled)return renderFeed();
- const close=()=>{if(!busy){if(detail){setDetail(null);}else{setPanel(null);setStore(null);}setError('');}};
+ const close=()=>{if(!busy){if(detail){if(showcase)setDetail(null);else setShowcase(true);}else{setPanel(null);setStore(null);}setError('');}};
  const line={color:c.mut,fontSize:12},heading={fontSize:17,fontWeight:'600' as const,color:c.ink};
  // Loaded only when the independently guarded provider is available.
  const CardPayment=cardKey&&cardParent?(require('./GeneralCardPayment').GeneralCardPayment as React.ComponentType<CardPaymentProps>):null;
@@ -127,18 +134,19 @@ export function GeneralShopping({marketId,ownerId,dark,recent=false,showFeed,req
   setDetail(null);setStore(null);setPanel('cart');invalidate();await loadAddresses();
  });
  const currentProducts=store?.items??products;
- const next=currentProducts[currentProducts.findIndex(item=>item.id===detail?.id)+1];
  return <>
  {renderFeed(showFeed&&products.length>0?<>
   <GeneralProductGrid products={products} marketId={marketId} dark={dark} onProduct={openProduct}/>
-  {more?<View style={{marginHorizontal:12}}><Action c={c} label="See more" disabled={busy} onPress={()=>void run(async()=>{const offset=(page+1)*30;const p=recent?await discoverGeneralProducts(marketId,{recent,offset}):await browseGeneralProducts(marketId,offset);setProducts(v=>[...v,...p.filter(x=>!v.some(y=>x.id===y.id))]);setPage(v=>v+1);setMore(p.length===30);})}/></View>:null}
+  {more?<View style={{marginHorizontal:12}}><Action c={c} label="See more" disabled={busy} onPress={loadMoreProducts}/></View>:null}
  </>:undefined)}
  {error&&!panel&&!detail&&!store?<Text accessibilityRole="alert" style={line}>{error}</Text>:null}
  <Modal visible={!!detail||!!panel||!!store} animationType="slide" onRequestClose={close}>
- {detail?<GeneralProductPresentation key={detail.id} product={detail} marketId={marketId} showcase={showcase} sku={sku}
-   busy={busy||!!operation.current} onSku={setSku} onBack={close} onDetails={()=>setShowcase(false)}
-   onStore={()=>loadStore(detail)} onCart={showCart} onAdd={addSelected}
-   onNext={next&&next.id!==detail.id?()=>openProduct(next):undefined}/>:
+ {detail?showcase?
+  <GeneralShowcase key={detail.id} initialProduct={detail} products={currentProducts} marketId={marketId}
+   onDetails={item=>{openProduct(item);setShowcase(false);}} onBack={close} onStore={loadStore} onCart={showCart}
+   onMore={store?(store.more?loadMoreStore:undefined):(more?loadMoreProducts:undefined)}/>:
+  <GeneralProductPresentation key={detail.id} product={detail} marketId={marketId} sku={sku}
+   busy={busy||!!operation.current} onSku={setSku} onBack={close} onStore={()=>loadStore(detail)} onCart={showCart} onAdd={addSelected}/>:
  <SafeAreaView style={{flex:1,backgroundColor:c.bg}}><View style={{flexDirection:'row',alignItems:'center',gap:12,padding:12,borderBottomWidth:1,borderColor:c.line}}><Pressable accessibilityLabel="Back" onPress={close}><MaterialCommunityIcons name="chevron-left" color={c.ink} size={28}/></Pressable><Text style={heading}>{panel==='cart'?'Cart':store?store.name:'General orders'}</Text></View>
  <ScrollView contentContainerStyle={{padding:14,gap:12}} keyboardShouldPersistTaps="handled">
  {store?<>{store.items.length?<GeneralProductGrid products={store.items} marketId={marketId} dark={dark} onProduct={openProduct}/>:<Text style={line}>No published General products.</Text>}

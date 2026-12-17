@@ -52,7 +52,8 @@ test('Published General products replace the neutral For you mosaic with the two
  assert.doesNotMatch(shop,/label=\{?'Cart \('/);
  const detail=read('src/screens/Main/home/GeneralProductPresentation.tsx'),search=read('src/screens/Main/home/HomeSearchResults.tsx');
  assert.match(detail,/useProductPresentation\(\)/);
- assert.match(detail,/getPublishedGeneralImages\(marketId,product.id\)/);
+ assert.match(detail,/getPublishedGeneralImages\(marketId,productId\)/);
+ assert.match(detail,/snapToInterval=\{panorama.entryHeight\}/);
  assert.doesNotMatch(detail,/PREVIEW_PRODUCTS|rating|soldLabel|PreviewWalletGroup/);
  assert.match(search,/discoverGeneralProducts\(marketId,\{query\}\)/);
 });

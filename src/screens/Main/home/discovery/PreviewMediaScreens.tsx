@@ -389,3 +389,6 @@ const s = StyleSheet.create({
   livePrice: { fontSize: 20, fontWeight: '600', color: '#F5DAA9' }, liveView: { paddingHorizontal: 12, minHeight: 43, alignItems: 'center', justifyContent: 'center', borderRadius: 9, backgroundColor: '#F5DAA9' }, liveViewText: { color: '#46302D', fontSize: 12, fontWeight: '600' },
   storyTitle: { fontSize: 34, lineHeight: 40, color: '#32232F', fontWeight: '500' }, storyBody: { fontSize: 15, lineHeight: 25, color: '#625365' }, storyShop: { fontSize: 18, color: '#32232F', fontWeight: '600', marginTop: 12 }, storyProduct: { marginHorizontal: 22, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#EDE3EB', flexDirection: 'row', alignItems: 'center', gap: 13 },
 });
+
+// The live Showcase shares the shopping presentation.
+export {s as shoppingShowcaseStyles};
