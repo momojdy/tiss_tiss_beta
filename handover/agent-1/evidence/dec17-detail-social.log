@@ -1,0 +1,9 @@
+PASS: tracked legacy fallback reproduced a blocked peer escaping the server filter.
+PASS: canonical and fallback block behavior, concurrent requests, owned notifications, consent projection, ACL and rollback.
+✔ both Connections readers hide blocked peers and preserve follow and request semantics (1206.276952ms)
+PASS: exact USD wallet amount, same-ID points category, detail ACL, wrong account, invalid category and retry after account change.
+✔ captured Wallet details enforce owner scope and preserve posted money and point values (1148.247258ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+Process exit 0

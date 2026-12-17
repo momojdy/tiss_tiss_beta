@@ -1,0 +1,135 @@
+{
+  "buckets": {
+    "business-docs": false,
+    "business-application-documents": true
+  },
+  "routines": [
+    {
+      "scope": "admin_authority",
+      "present": true,
+      "routine": "wantiss_admin_dashboard_snapshot"
+    },
+    {
+      "scope": "business_application",
+      "present": true,
+      "routine": "submit_business_application_document"
+    },
+    {
+      "scope": "business_application",
+      "present": true,
+      "routine": "wantiss_admin_review_business_application"
+    },
+    {
+      "scope": "business_application",
+      "present": true,
+      "routine": "wantiss_admin_set_application_document_status"
+    },
+    {
+      "scope": "goodies_finance",
+      "present": true,
+      "routine": "goodies_vendor_dashboard_range"
+    },
+    {
+      "scope": "goodies_finance",
+      "present": true,
+      "routine": "goodies_vendor_settlement_ledger"
+    },
+    {
+      "scope": "goodies_products",
+      "present": true,
+      "routine": "goodies_admin_review_product"
+    },
+    {
+      "scope": "goodies_products",
+      "present": true,
+      "routine": "goodies_vendor_save_product"
+    },
+    {
+      "scope": "goodies_products",
+      "present": true,
+      "routine": "goodies_vendor_set_product_availability"
+    },
+    {
+      "scope": "goodies_promotions",
+      "present": true,
+      "routine": "goodies_admin_save_promotion"
+    },
+    {
+      "scope": "goodies_promotions",
+      "present": true,
+      "routine": "goodies_vendor_promotions"
+    },
+    {
+      "scope": "legacy_finance",
+      "present": false,
+      "routine": "dashboard_range"
+    },
+    {
+      "scope": "legacy_listings",
+      "present": false,
+      "routine": "create_draft"
+    },
+    {
+      "scope": "legacy_listings",
+      "present": false,
+      "routine": "publish_listing"
+    },
+    {
+      "scope": "legacy_listings",
+      "present": false,
+      "routine": "set_draft_stock"
+    },
+    {
+      "scope": "legacy_promotions",
+      "present": false,
+      "routine": "set_promotion_status"
+    },
+    {
+      "scope": "legacy_requirements",
+      "present": false,
+      "routine": "feature_requirements_status"
+    },
+    {
+      "scope": "legacy_requirements",
+      "present": false,
+      "routine": "submit_requirement"
+    },
+    {
+      "scope": "stayz_core",
+      "present": true,
+      "routine": "stayz_admin_property_decision"
+    },
+    {
+      "scope": "stayz_core",
+      "present": true,
+      "routine": "stayz_merchant_property"
+    },
+    {
+      "scope": "stayz_core",
+      "present": true,
+      "routine": "stayz_save_property"
+    },
+    {
+      "scope": "stayz_workspace",
+      "present": false,
+      "routine": "wantiss_stayz_review_decision_v1"
+    },
+    {
+      "scope": "stayz_workspace",
+      "present": false,
+      "routine": "wantiss_stayz_vendor_save_v1"
+    },
+    {
+      "scope": "stayz_workspace",
+      "present": false,
+      "routine": "wantiss_stayz_vendor_workspace_v1"
+    }
+  ],
+  "relations": {
+    "listings": false,
+    "promotions": false,
+    "wallet_ledger": false,
+    "business_activity": false,
+    "settings_support_requests": true
+  }
+}

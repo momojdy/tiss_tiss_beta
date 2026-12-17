@@ -1,0 +1,6 @@
+PASS: Stayz workspace adapter isolates workspaces, deduplicates drafts, rejects stale saves and reviews, and honors role revocation.
+✔ tracked Stayz workspace delegates to the scoped authorities and serializes retries and stale decisions (1269.371291ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+Process exit 0
