@@ -1,0 +1,34 @@
+Consumer f130c46ef4cd0b2623b510ef075a40ff871d8e49
+Tiss Admin d33a2e172845e9fb50e1ace952a4ef160030790f
+Node v24.22.3
+
+Finance queue, existing operational guards, vendor Promotions, and CMS, exit 0
+✔ missing grant and old account state never read as a successful empty queue (132.993603ms)
+✔ failed requests offer retry and empty is reserved for a successful read (57.135768ms)
+✔ a fetched row reviews only under the exact approval grant (128.756825ms)
+✔ a response for the previous staff account is discarded (46.669206ms)
+✔ generic Finance sections show the unavailable state without reading prototype stores (14.67339ms)
+✔ legacy drawer links give closable notices without prototype reads or action handlers (13.403469ms)
+✔ dedicated Goodies settlement continues through its existing renderer (16.207612ms)
+✔ the Wallet policy tab keeps its existing protected editor (29.858406ms)
+✔ signed-in staff see explicit unavailable state without reading or opening prototype requests (0.942058ms)
+✔ signed-out prototype keeps the existing request drawer entry and ID (0.789343ms)
+✔ loading, failed and unconfirmed reads preserve the draft entry without stale row actions or a successful empty state (1.309219ms)
+✔ refreshing existing rows hides vendor mutation until the current read succeeds (0.669887ms)
+✔ the dedicated Goodies mount stays distinct (0.181888ms)
+✔ changing workspaces remounts the legacy promotion query (0.383575ms)
+✔ the Consumer reader and Admin dictionary share the same Utility presentation registry (1.521081ms)
+✔ Utility navigation and categories accept managed copy while the preview disclosure stays visible (74.550399ms)
+✔ managed review copy leaves sample amounts, masking and the no-charge state intact (102.735854ms)
+✔ the Account Studio editor uses the same five locale keys as Consumer and can read legacy Chinese (42.212629ms)
+✔ Cash In and Spotlight publish only registered navigation and instructional copy (0.248807ms)
+✔ Wallet home and Skin Archive use presentation fields while sample and privacy disclosures stay source-bound (0.443223ms)
+ℹ tests 20
+ℹ pass 20
+ℹ fail 0
+
+Consumer tsc --noEmit, exit 0
+Admin npm run typecheck, exit 0
+
+Hosted Admin validation on d33a2e1 passed, run 49997765434.
+Agent 3 verified the integrated Home browser preview on 554337b.

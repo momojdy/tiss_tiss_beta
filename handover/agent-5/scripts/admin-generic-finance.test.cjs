@@ -19,11 +19,11 @@ const uiHelpers = ['Card', 'CardTitle', 'Section', 'Btn', 'Chips', 'Pill', 'Row'
 const uiImports = Object.fromEntries(uiHelpers.map(name => [name, name]));
 const req = id => {
   if (id === 'react/jsx-runtime') return { jsx: renderNode, jsxs: renderNode, Fragment: 'Fragment' };
-  if (id === 'react') return { useEffect() {}, useState: initial => [initial, unexpected] };
+  if (id === 'react') return { useEffect() {}, useState: initial => [initial, unexpected], useRef: current => ({ current }) };
   if (id === 'react-native') return { View: 'View' };
   if (id === 'expo-clipboard') return { setStringAsync: unexpected };
   if (id.endsWith('/state/db')) return { db: prototype, ui, useDb() {}, mny: String, bump: unexpected };
-  if (id.endsWith('/state/access')) return { can: () => true };
+  if (id.endsWith('/state/access')) return { can: () => true, session: { userId: null }, hasServerPermission: () => false };
   if (id.endsWith('/requirements')) return { REQ: { money: [] }, useGuard: () => unexpected };
   if (id.endsWith('/shell/Nav')) return { useNav: () => ({ go: unexpected }) };
   if (id.endsWith('/registry') || id === './registry') return { drawers, useOpen: () => unexpected };

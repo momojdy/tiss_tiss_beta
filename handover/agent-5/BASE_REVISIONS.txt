@@ -5,6 +5,10 @@ Clean Home integration verification
 Consumer d7ef7fdcadcb7485297850da6af99c004b9d4336
 Tiss Admin 554337b7d9f28026b7139ecb02f3589ddf8b8a76
 
-Paired CMS candidates and current guard verification
+Initial paired CMS candidate verification
 Consumer f6f76d7cfd79d25f62d4470737480665f8208d4c
 Tiss Admin 554337b7d9f28026b7139ecb02f3589ddf8b8a76
+
+Current paired CMS and Financial action request queue candidates
+Consumer f130c46ef4cd0b2623b510ef075a40ff871d8e49
+Tiss Admin d33a2e172845e9fb50e1ace952a4ef160030790f

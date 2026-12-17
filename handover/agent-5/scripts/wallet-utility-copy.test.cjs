@@ -126,3 +126,13 @@ test('Cash In and Spotlight publish only registered navigation and instructional
     assert(!copy.has(fact), fact);
   }
 });
+
+test('Wallet home and Skin Archive use presentation fields while sample and privacy disclosures stay source-bound', () => {
+  const home = consumerRegistry.find(entry => entry.key === 'dictionary.account.wallet.wallethomescreen');
+  for (const id of ['wallet_home_cash_in', 'wallet_home_send', 'wallet_home_request', 'wallet_home_withdraw', 'wallet_home_utility']) {
+    assert(home.fields.some(field => field.id === id), id);
+  }
+  const skin = consumerRegistry.find(entry => entry.key === 'dictionary.account.me.skinarchivepreview');
+  assert(skin.fields.some(field => field.fallback === 'Edit my archive'));
+  assert(!skin.fields.some(field => /Not measured|Sample chart|Shares the tool/.test(field.fallback)));
+});

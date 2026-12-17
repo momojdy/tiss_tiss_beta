@@ -1,8 +1,52 @@
 diff --git a/src/content/accountSurfaceCopy.json b/src/content/accountSurfaceCopy.json
-index 2d18bcd..978e4ba 100644
+index 2d18bcd..7824088 100644
 --- a/src/content/accountSurfaceCopy.json
 +++ b/src/content/accountSurfaceCopy.json
-@@ -495,7 +495,101 @@
+@@ -1,4 +1,29 @@
+ [
++  {"key":"dictionary.account.me.skinarchivepreview","group":"Me","title":"Skin Archive","fields":[
++    {"id":"copy_14cb31e1075a","fallback":"Tell us more ›"},
++    {"id":"copy_23b6e239ac8e","fallback":"Select"},
++    {"id":"copy_84051f5dac76","fallback":"My"},
++    {"id":"copy_9fa871ee611b","fallback":"Skin archive"},
++    {"id":"copy_34f33c469a35","fallback":"My AI skin results"},
++    {"id":"copy_a8111b94ccd1","fallback":"Complete profile ›"},
++    {"id":"copy_432e2ed3cfaf","fallback":"My skin archive"},
++    {"id":"copy_42cf01fbcfed","fallback":"My beauty notebook"},
++    {"id":"copy_ba47250ad069","fallback":"Back"},
++    {"id":"copy_75b698e79e41","fallback":"Share skin archive tool"},
++    {"id":"copy_62f24a59ad39","fallback":"AI skin scan"},
++    {"id":"copy_bb2ac12e6b75","fallback":"Dismiss overlay"},
++    {"id":"copy_216885acbb9e","fallback":"Skin scan authorization"},
++    {"id":"copy_a3d64c980b4e","fallback":"Start"},
++    {"id":"copy_70be597c0649","fallback":"Close authorization"},
++    {"id":"copy_80e165d04750","fallback":"Edit my archive"},
++    {"id":"copy_92638fc7dd35","fallback":"Close editor without saving"},
++    {"id":"copy_57bf4095ca4b","fallback":"Confirm"},
++    {"id":"copy_f8e40097e171","fallback":"Share with friends"},
++    {"id":"copy_f82ff792ba8b","fallback":"Add friends ›"},
++    {"id":"copy_f206409e711c","fallback":"Share"},
++    {"id":"copy_9fae006089cb","fallback":"Cancel"},
++    {"id":"copy_f89e1f242759","fallback":"Back to my skin archive"}
++  ]},
+   {"key":"dictionary.account.me.mainmescreen","group":"Me","title":"Me", "fields":[
+     {"id":"copy_56ef8f20955f","fallback":"Address"},
+     {"id":"copy_74a883a037bc","fallback":"Settings"},
+@@ -437,7 +462,12 @@
+     {"id":"copy_b450645debe2","fallback":"Contacts"},
+     {"id":"copy_7d7e173d28c4","fallback":"Scan a Wantiss QR"},
+     {"id":"copy_2a932f90172e","fallback":"Insights"},
+-    {"id":"copy_7e1b0d5641f2","fallback":"Account"}
++    {"id":"copy_7e1b0d5641f2","fallback":"Account"},
++    {"id":"wallet_home_cash_in","fallback":"Cash In"},
++    {"id":"wallet_home_send","fallback":"Send"},
++    {"id":"wallet_home_request","fallback":"Request"},
++    {"id":"wallet_home_withdraw","fallback":"Withdraw"},
++    {"id":"wallet_home_utility","fallback":"Utility"}
+   ]},
+   {"key":"dictionary.account.wallet.walletsendscreen","group":"Wallet","title":"Send money", "fields":[
+     {"id":"copy_wallet_send_title","fallback":"Send money"},
+@@ -495,7 +525,111 @@
      {"id":"topup_filters_apply","fallback":"Apply filters"},
      {"id":"topup_category_remittance","fallback":"Remittance"},
      {"id":"topup_tab_wallets","fallback":"Wallets"},
@@ -50,7 +94,15 @@ index 2d18bcd..978e4ba 100644
 +    {"id":"copy_wallet_cashin_bf83a771dba2","fallback":"Remit through Wantiss"},
 +    {"id":"copy_wallet_cashin_18f0d1f581ee","fallback":"Cash in through other remittance partners!"},
 +    {"id":"copy_wallet_cashin_6bd4aef82fdf","fallback":"Search partner names or use the filter to narrow your results."},
-+    {"id":"copy_wallet_cashin_01f26c1d6ee3","fallback":"Choose a category or change your search and filters."}
++    {"id":"copy_wallet_cashin_01f26c1d6ee3","fallback":"Choose a category or change your search and filters."},
++    {"id":"copy_43b950a00fc1","fallback":"Filter cash in partners"},
++    {"id":"copy_7b3294a74029","fallback":"Recent Partners"},
++    {"id":"copy_2605823e1199","fallback":"Partner listings for this category will appear here once configured."},
++    {"id":"copy_5c02c4464dc5","fallback":"Cash In via Code or Barcode"},
++    {"id":"copy_e43db58b5673","fallback":"Link Bank Account"},
++    {"id":"copy_c26f0d8cf29d","fallback":"Other Ways to Cash In"},
++    {"id":"copy_33b5986b70a1","fallback":"For banks not listed here, explore other ways to cash in."},
++    {"id":"copy_509e1db587ac","fallback":"Close"}
 +  ]},
 +  {"key":"dictionary.account.wallet.walletutilityscreen","group":"Wallet","title":"Wallet Utility","fields":[
 +    {"id":"copy_wallet_utility_e3e19a31a2b6","fallback":"Electric Utilities"},
@@ -101,7 +153,9 @@ index 2d18bcd..978e4ba 100644
 +    {"id":"copy_wallet_utility_cef4d5d4934c","fallback":"Bill amount"},
 +    {"id":"copy_wallet_utility_c1f39f767e10","fallback":"Service fee"},
 +    {"id":"copy_wallet_utility_92656287d6e4","fallback":"Total (sample)"},
-+    {"id":"copy_wallet_utility_65d5165f2587","fallback":"Payment date"}
++    {"id":"copy_wallet_utility_65d5165f2587","fallback":"Payment date"},
++    {"id":"copy_56dbb1d2988c","fallback":"Favorite"},
++    {"id":"copy_dbeb7f56417e","fallback":"Remove {biller}"}
    ]},
    {"key":"dictionary.account.wallet.walletfundingscreen","group":"Wallet","title":"Funding and Utility", "fields":[
      {"id":"copy_388869915477","fallback":"Credit or debit card"},

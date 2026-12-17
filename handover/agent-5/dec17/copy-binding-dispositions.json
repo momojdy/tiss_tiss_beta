@@ -1,0 +1,134 @@
+[
+  {
+    "source": "src/screens/Wallet/WalletTopupDirectory.tsx",
+    "key": "dictionary.account.wallet.wallettopupdirectory",
+    "fallback": "Tap to cash in again through these partners",
+    "authority": "Provider readiness, approved offer wording or preview disclosure"
+  },
+  {
+    "source": "src/screens/Wallet/WalletTopupDirectory.tsx",
+    "key": "dictionary.account.wallet.wallettopupdirectory",
+    "fallback": "Link a debit/credit card for more ways to pay",
+    "authority": "Provider readiness, approved offer wording or preview disclosure"
+  },
+  {
+    "source": "src/screens/Wallet/WalletTopupDirectory.tsx",
+    "key": "dictionary.account.wallet.wallettopupdirectory",
+    "fallback": "Can't cash in? Explore another payment method for Wantiss.",
+    "authority": "Provider readiness, approved offer wording or preview disclosure"
+  },
+  {
+    "source": "src/screens/Wallet/WalletTopupDirectory.tsx",
+    "key": "dictionary.account.wallet.wallettopupdirectory",
+    "fallback": "Card linking is not part of this design preview.",
+    "authority": "Provider readiness, approved offer wording or preview disclosure"
+  },
+  {
+    "source": "src/screens/Wallet/WalletTopupDirectory.tsx",
+    "key": "dictionary.account.wallet.wallettopupdirectory",
+    "fallback": "Cash in at participating counters",
+    "authority": "Provider readiness, approved offer wording or preview disclosure"
+  },
+  {
+    "source": "src/screens/Wallet/WalletTopupDirectory.tsx",
+    "key": "dictionary.account.wallet.wallettopupdirectory",
+    "fallback": "Provider access and fees are not connected in this preview.",
+    "authority": "Provider readiness, approved offer wording or preview disclosure"
+  },
+  {
+    "source": "src/screens/Wallet/WalletTopupDirectory.tsx",
+    "key": "dictionary.account.wallet.wallettopupdirectory",
+    "fallback": "Generate your code for a quicker cash in experience.",
+    "authority": "Provider readiness, approved offer wording or preview disclosure"
+  },
+  {
+    "source": "src/screens/Wallet/WalletTopupDirectory.tsx",
+    "key": "dictionary.account.wallet.wallettopupdirectory",
+    "fallback": "Barcode generation is not connected. No valid payment code can be issued in this preview.",
+    "authority": "Provider readiness, approved offer wording or preview disclosure"
+  },
+  {
+    "source": "src/screens/Wallet/WalletTopupDirectory.tsx",
+    "key": "dictionary.account.wallet.wallettopupdirectory",
+    "fallback": "Bank linking is a design placeholder. No credentials are collected.",
+    "authority": "Provider readiness, approved offer wording or preview disclosure"
+  },
+  {
+    "source": "src/screens/Wallet/WalletUtilityScreen.tsx",
+    "key": "dictionary.account.wallet.walletutilityscreen",
+    "fallback": "Next business day · sample",
+    "authority": "Currency, preview commitments, posting example or account-data disclosure"
+  },
+  {
+    "source": "src/screens/Wallet/WalletUtilityScreen.tsx",
+    "key": "dictionary.account.wallet.walletutilityscreen",
+    "fallback": "Preview only",
+    "authority": "Currency, preview commitments, posting example or account-data disclosure"
+  },
+  {
+    "source": "src/screens/Wallet/WalletUtilityScreen.tsx",
+    "key": "dictionary.account.wallet.walletutilityscreen",
+    "fallback": "Explore categories, save your favorite billers and plan payments in one place. No cashback campaign is active in this preview.",
+    "authority": "Currency, preview commitments, posting example or account-data disclosure"
+  },
+  {
+    "source": "src/screens/Wallet/WalletUtilityScreen.tsx",
+    "key": "dictionary.account.wallet.walletutilityscreen",
+    "fallback": "PHP",
+    "authority": "Currency, preview commitments, posting example or account-data disclosure"
+  },
+  {
+    "source": "src/screens/Wallet/WalletUtilityScreen.tsx",
+    "key": "dictionary.account.wallet.walletutilityscreen",
+    "fallback": "Bill amount in PHP",
+    "authority": "Currency, preview commitments, posting example or account-data disclosure"
+  },
+  {
+    "source": "src/screens/Wallet/WalletUtilityScreen.tsx",
+    "key": "dictionary.account.wallet.walletutilityscreen",
+    "fallback": "Use fictional account details only. No information is sent or saved to a service.",
+    "authority": "Currency, preview commitments, posting example or account-data disclosure"
+  },
+  {
+    "source": "src/screens/Main/profilePreview/SkinArchivePreview.tsx",
+    "key": "dictionary.account.me.skinarchivepreview",
+    "fallback": "Sample chart",
+    "authority": "Sample assessment state, consent or privacy disclosure"
+  },
+  {
+    "source": "src/screens/Main/profilePreview/SkinArchivePreview.tsx",
+    "key": "dictionary.account.me.skinarchivepreview",
+    "fallback": "This is an illustrative skin-analysis panel. No assessment has been performed.",
+    "authority": "Sample assessment state, consent or privacy disclosure"
+  },
+  {
+    "source": "src/screens/Main/profilePreview/SkinArchivePreview.tsx",
+    "key": "dictionary.account.me.skinarchivepreview",
+    "fallback": "Severity",
+    "authority": "Sample assessment state, consent or privacy disclosure"
+  },
+  {
+    "source": "src/screens/Main/profilePreview/SkinArchivePreview.tsx",
+    "key": "dictionary.account.me.skinarchivepreview",
+    "fallback": "Not measured",
+    "authority": "Sample assessment state, consent or privacy disclosure"
+  },
+  {
+    "source": "src/screens/Main/profilePreview/SkinArchivePreview.tsx",
+    "key": "dictionary.account.me.skinarchivepreview",
+    "fallback": "Sample",
+    "authority": "Sample assessment state, consent or privacy disclosure"
+  },
+  {
+    "source": "src/screens/Main/profilePreview/SkinArchivePreview.tsx",
+    "key": "dictionary.account.me.skinarchivepreview",
+    "fallback": "Shares the tool, never your skin profile.",
+    "authority": "Sample assessment state, consent or privacy disclosure"
+  },
+  {
+    "source": "src/screens/Main/profilePreview/SkinArchivePreview.tsx",
+    "key": "dictionary.account.me.skinarchivepreview",
+    "fallback": "Camera capture and AI analysis are not connected in this design preview. No photos are taken and no skin diagnosis is produced.",
+    "authority": "Sample assessment state, consent or privacy disclosure"
+  }
+]
