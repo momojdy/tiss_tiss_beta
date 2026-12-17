@@ -45,6 +45,12 @@ Before live tests, verify all three pinned builds and the actor pricing model, m
 
 See [Merchant Manager connection and Apify draft workflow](MERCHANT_MANAGER.md) for the deployed MCP URL, private ChatGPT setup and verification.
 
+## First live Taobao run
+
+One founder-authorized Taobao share link returned one genuine record through the connected Apify actor on build `0.1.30` under the USD 0.010 actor cap. The record passed the same normalization contract used by the Merchant Manager staging tool. The supplier row contains the canonical ID and link, Chinese and English titles, shop identity, CNY source prices, five gallery images, 22 description images, 80 priced variants and ten distinct variant images. The provider caps its stock counts. No merchant stock was inferred. The row has no description text, translated description, wholesale tiers, minimum order quantity, weight or dimensions. Review supplier image rights and transcribe or check any image-only description before publication.
+
+The connector called Apify directly. The result remains in its dataset for staging after Highshop has a workspace and connector grant. Draft creation and image persistence are pending. Checkout and billing remain off. The connector exposed the cap and run status. The exact billed total was unavailable.
+
 ## Verification
 
 The new rollback test is `supabase/operations/verify_general_restricted_catalogue_pilot.sql`. It passed in isolated PostgreSQL and as a rollback transaction on the shared Supabase project, using the General migrations and synthetic identities, including cross-business denial, separate moderation rejection and approval, media admission and ordering, publication, scoped buyer and storefront reads, cart saving, checkout denial, expiry and revocation, republication and withdrawal. Storage entries in this test are synthetic object metadata. The shared database readback after migration found 38 private RLS tables, zero direct client table grants, zero anonymous General or importer RPC grants, zero catalogue grants, drafts, products, orders, provider budgets and Wallet importer purchases. All operational switches were off. After the rollback, shared readback found zero fixture identities, stored pilot images, carts, checkout parents or orders. The media endpoint returned HTTP 204 for CORS preflight and HTTP 401 for an unauthenticated POST.
