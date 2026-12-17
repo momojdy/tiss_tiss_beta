@@ -29,6 +29,10 @@ const personal = kind === 'personal';
 const skinArchive = kind === 'skin';
 const analytics = kind === 'analytics';
 const gifts = kind === 'gifts';
+const connections = kind === 'connections';
+let followersReads = 0;
+let releaseFollowers;
+const firstFollowersLoad = new Promise(resolve => { releaseFollowers = resolve; });
 const draftRecovery = kind === 'draft-recovery';
 let draftListRequested = false;
 let draftListReads = 0;
@@ -65,6 +69,24 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
     await visit({ origin: 'http://127.0.0.1:' + server.address().port, viewport,
       language: languages[code], reducedMotion: 'reduce',
       handle: async ({ route, endpoint, method, url, respond }) => {
+        if (connections && method === 'POST' && endpoint === '/rest/v1/rpc/wantiss_connections') {
+          const { p_kind, p_offset, p_person } = route.request().postDataJSON();
+          if (p_kind === 'person') return false;
+          assert.equal(p_offset, 0);
+          assert.equal(p_person, null);
+          const counts = { followers: 1, following: 1, friends: 0 };
+          if (p_kind === 'followers' && ++followersReads === 1) {
+            await firstFollowersLoad;
+            await respond({ message: 'Synthetic connection read unavailable' }, 400);
+          } else {
+            const people = p_kind === 'friends' ? [] : [{ id: p_kind === 'followers' ? contactId : workId,
+              name: p_kind === 'followers' ? 'Synthetic follower' : 'Synthetic followed member',
+              avatar_url: null, bio: null, wantiss_number: null, membership_tier: null, friendship: 'none',
+              following: p_kind === 'following', follower: p_kind === 'followers' }];
+            await respond({ people, counts });
+          }
+          return true;
+        }
         if (gifts && method === 'POST' && endpoint === '/rest/v1/rpc/wantiss_profile_gift_activity') {
           const { p_person, p_direction, p_offset } = route.request().postDataJSON();
           assert.equal(p_person, owner);
@@ -316,6 +338,43 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
         await label('Visual Sample').click();
         const privatePage = id('profile-private-scroll');
         await privatePage.waitFor();
+        if (connections) {
+          await button('Social profile').click();
+          const social = id('profile-social-stats-with-gifts');
+          await social.waitFor();
+          await social.getByRole('button', { name: new RegExp(t('Followers'), 'i') }).click();
+          const list = id('member-connections');
+          await list.getByRole('progressbar').first().waitFor();
+          releaseFollowers();
+          const failed = list.getByText(t('Could not update connections.'), { exact: true });
+          await failed.waitFor();
+          await button(t('Try again'), list).click();
+          await button('Synthetic follower', list).waitFor();
+          const tab = name => list.getByRole('tab', { name: new RegExp('^' + t(name) + '(?: |$)', 'i') });
+          const followerSelected = await tab('Followers').getAttribute('aria-selected');
+          const tablist = await list.getByRole('tablist').count();
+          await tab('Following').click();
+          await button('Synthetic followed member', list).waitFor();
+          assert.equal(await button('Synthetic follower', list).count(), 0);
+          const followingSelected = await tab('Following').getAttribute('aria-selected');
+          await tab('Friends').click();
+          await list.getByText(t('No people in this list yet.'), { exact: true }).waitFor();
+          const friendsSelected = await tab('Friends').getAttribute('aria-selected');
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), viewport.width);
+          const localizedBack = button(t('Back'), list);
+          const localizedBackAvailable = await localizedBack.count() === 1;
+          if (process.env.EXPECT_CONNECTION_ARIA === '1') {
+            assert.deepEqual([followerSelected, followingSelected, friendsSelected], ['true','true','true']);
+            assert.equal(tablist, 1);
+            assert.equal(localizedBackAvailable, true);
+          }
+          await write('connections-empty');
+          await (localizedBackAvailable ? localizedBack : button('Back', list)).click();
+          await social.waitFor();
+          cases.push({ loading: true, retryRestoredFollowers: true, followingKeptSeparate: true, friendsEmpty: true,
+            followerSelected, followingSelected, friendsSelected, tablist, localizedBackAvailable });
+          return;
+        }
         if (draftRecovery) {
           await button('Social profile').click();
           await id('profile-social-stats-with-gifts').waitFor();
@@ -327,6 +386,7 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           await page.getByRole('progressbar').filter({ visible: true }).first().waitFor();
           assert.equal(await button(draft.caption).count(), 0);
           releaseDrafts();
+    releaseFollowers();
           await page.getByRole('alert').getByText(t('Could not load Work drafts.'), { exact: true }).waitFor();
           await button(t('Try again')).click();
           await button(draft.caption).click();
@@ -560,6 +620,7 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
   } finally {
     releaseAnalytics();
     releaseDrafts();
+    releaseFollowers();
     server.closeAllConnections();
     server.close();
   }
