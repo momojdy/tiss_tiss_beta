@@ -475,6 +475,52 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
         await label('Visual Sample').click();
         const privatePage = id('profile-private-scroll');
         await privatePage.waitFor();
+        if (kind === 'wardrobe') {
+          const registry = require('../../../src/content/accountSurfaceCopy.json');
+          const wardrobe = button('My wardrobe', privatePage);
+          const sheet = id('wardrobe-source-sheet');
+          const confirm = id('wardrobe-import-confirm');
+          const openSource = async () => {
+            await wardrobe.click();
+            await sheet.waitFor();
+          };
+          await openSource();
+          await id('wardrobe-source-album').press('Enter');
+          await label('Choose photos').waitFor();
+          assert.equal(await confirm.isDisabled(), true);
+          const photo = button('Wardrobe photo 1');
+          const nextPhoto = button('Wardrobe photo 2');
+          await photo.press('Enter');
+          await nextPhoto.press('Enter');
+          await confirm.getByText('Import photos (2)', { exact:true }).waitFor();
+          const selected = await photo.getAttribute('aria-pressed');
+          await photo.press('Enter');
+          await confirm.getByText('Import photos (1)', { exact:true }).waitFor();
+          const deselected = await photo.getAttribute('aria-pressed');
+          const localizedBackAvailable = await button(t('Back')).filter({ visible:true }).count() > 0;
+          if (process.env.EXPECT_WARDROBE_SELECTION === '1') {
+            assert.equal(selected, 'true');
+            assert.equal(deselected, 'false');
+            assert.equal(localizedBackAvailable, true);
+          }
+          await write('wardrobe-album');
+          await confirm.press('Enter');
+          await privatePage.waitFor();
+          await openSource();
+          await id('wardrobe-source-camera').press('Enter');
+          await button('Simulate capture').press('Enter');
+          await confirm.getByText('Import photos (1)', { exact:true }).waitFor();
+          await button('Retake').waitFor();
+          const back = button(localizedBackAvailable ? t('Back') : 'Back').filter({ visible:true }).last();
+          await back.press('Enter');
+          await privatePage.waitFor();
+          await openSource();
+          await button('Cancel', sheet).press('Enter');
+          await sheet.waitFor({ state:'hidden' });
+          cases.push({ selected, deselected, localizedBackAvailable, keyboardImport:true, simulatedCameraReturn:true, keyboardDismissal:true,
+            catalogRegistered:registry.some(document => document.key === 'dictionary.account.me.wardrobeimportpreview') });
+          return;
+        }
         if (discussion) {
           await button('Social profile').click();
           const social = id('profile-social-stats-with-gifts');

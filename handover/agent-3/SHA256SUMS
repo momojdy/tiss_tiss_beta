@@ -1,4 +1,4 @@
-43e9b50a04519dc7f66c8b12a15101ca15a30bed290e962170f184c87274e974  ./AGENT_HANDOVER.md
+abb0367417db173c574787fa5f9bcdb2daf753c3e957e6c29bdcb93a9ef3939f  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -36,7 +36,7 @@ b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy
 90730f03b752ad21a6e81c13703be2b226eef713b70f72e54ac419cedfcaf30d  ./scripts/copy-coverage.cjs
 a156255031bdb8849a119531bfbac7708aaf35ed3038115de25fca6df0156e04  ./scripts/feature-visual.cjs
 3eb2f39ca4bc1123c03bd42014d4151f3229fabd190ba6091c46822e27c7f071  ./scripts/fixture.cjs
-f0edba70631ec7f7dcf38009e5726fc994845cba188216bcdab821a0014a75dc  ./scripts/member-visual.cjs
+781c4a2a13fb8469cc22b2d84efc7f05097edad33bc787e85e370ce14d00a5b6  ./scripts/member-visual.cjs
 1a2452e1e2f75fea3db6a3bc0412203574f5d95fd9f6aa4f60e3076cb0acdacf  ./scripts/purchase-visual.cjs
 8111fbe14b80c78028ec53c7cc7addc5bb51f872c1ba6106295fefd00bec384b  ./scripts/wallet-visual.cjs
 881c66c1e2bb0a8a662f539f6daa8846eb8ed99e85b383271f3a0da605b45628  ./verification/dec17-integration/README.md
@@ -260,6 +260,7 @@ d02a00d12385056300b66db4a04bbbe7146bdcd07188e30cbef6d718a3c94d47  ./verification
 888ad32e755d18a6eaff0d5267b89165e1c7c5952ef5d0cd3497426dc8d39113  ./verification/next-visual/stayz-recovery-light.log
 88eb12faf3677d134316ccc6b4c61301c68efd4ee308789c51e2c9068780a21f  ./verification/next-visual/stayz-results-recovery-light.png
 c7324adcffbff3ac5562f7f77374431298bcef48bfbfa54168952f22ffb912ff  ./verification/next-visual/stayz-saved-dark.png
+3d20564c7103fd95863072fe7634b84099aee206f7aeaed3e9ea03fb6d1623ab  ./verification/next-visual/wardrobe-before-fr-dark.log
 5f38b2655626cad3b8b2aa5ca6ceb101053d229d739295422d76bca80af2ab11  ./verification/protected-regressions.md
 5dc55f12bd6c2978722584226397982e2c4a5e05c655eebe51d4176100e12145  ./verification/size-archive-build.log
 17fddf5cffa4eeefb46702e24b7ec27f2d5074694245e48ca15880f8884fb564  ./verification/wallet/README.md
