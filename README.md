@@ -22,6 +22,8 @@ Money request card settlement verifies the exact captured amount and currency ag
 
 Account Copy now uses the same presentation registry as Admin. Simplified Chinese uses the existing `zh-CN` CMS contract while preserving the app language setting. [Verification](handover/agent-2/evidence/dec17-account-creator-cms.log)
 
+The current Buyer and Wallet receiving QR routes passed the full 81-case local Auth, API, Storage, CMS, browser and restore run. Wallet Account expanded the QR, opened its full page and restored the account tab on Back. [Execution evidence](handover/agent-2/evidence/dec17-full-isolated-api.json)
+
 ## Saved delivery addresses
 
 Signed-in Main Cart, checkout, Buy Now and product delivery use the same address book as Me → Settings → Addresses. Rows show locality, street and unit, recipient and phone, followed by the default and applicable feature tags. The picker separates selection from editing, gives Manage and Add their own actions, and confirms the selected address. Main follows its light and dark palettes.

@@ -22,6 +22,8 @@ Money request card settlement verifies the exact captured amount and currency ag
 
 Account Studio and Creator draft preflight passed 32 paired isolated checks. The scoped CMS changes do not activate any provider, release or commercial rule. [Verification](handover/agent-2/evidence/dec17-account-creator-cms.log)
 
+The full scoped isolated API and browser suite passed 81 cases and database restore. The Wallet receiving credential remained stable across Account navigation and foreign access was denied. [Executed cases](handover/agent-2/evidence/dec17-full-isolated-api.json)
+
 The production-readiness program covers the consumer app, Business Space, Tiss Admin, and their shared Supabase backend. Source, isolated evidence, and release authorization are tracked per work item.
 
 ## Integration checkpoint · 2026-12-14

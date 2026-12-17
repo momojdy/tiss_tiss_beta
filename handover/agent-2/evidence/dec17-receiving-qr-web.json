@@ -1,0 +1,14 @@
+{
+  "classification": "PASS",
+  "productionContacted": false,
+  "scenarioCount": 35,
+  "walletQr": {
+    "name": "Wallet receiving QR Settings return",
+    "classification": "PASS",
+    "verified": [
+      "receiving QR opened from the Wallet Settings sheet",
+      "Back restores Wallet Settings",
+      "Wallet returns to Me"
+    ]
+  }
+}

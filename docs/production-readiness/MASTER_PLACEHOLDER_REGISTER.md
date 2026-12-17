@@ -1,5 +1,7 @@
 # Master placeholder removal register
 
+The December 17 fixture additions include nine isolated Goodies fulfilment examples, synthetic Creator and Wallet records, the temporary Moment test clip and local Cash In, remittance and Utility examples. Keep test media outside shipping assets and retain approved Konsoliss artwork. [Fixture classifications and cleanup](../../handover/agent-4/manifests/placeholder-register.delta.json)
+
 ## Addendum 01
 
 | ID | Fixture | Scope and cleanup |

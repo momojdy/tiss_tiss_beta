@@ -8,6 +8,8 @@ The finance job passed at Consumer `ef28fa62`. The same hosted run still failed 
 
 Agent 4 QA patches 0001–0003 landed after current harness reconciliation. The Goodies review-key gate uses generated catalogues at Admin `acf946d`, including the Konsoliss preview repair paired with Consumer `f4a4ff5f`. Hosted Admin and Habita passed at `acf946d`. The signed-in Finance and Requests guard batch is Admin `d33a2e1`. [QA evidence](../../handover/agent-2/evidence/dec17-qa-integration.log) · [Hosted Admin](https://github.com/momojdy/tiss-admin/actions/runs/49997455914)
 
+The current Goodies isolation runner passed all 81 local API, Auth, Chromium, Storage, CMS and restore scenarios. The current Wallet QR fixture reads the tracked stable issuer and opens Wallet Account. Hosted Following and cart passed at `261b1574`. [Full isolated receipt](../../handover/agent-2/evidence/dec17-full-isolated-api.json) · [Hosted Following](https://github.com/momojdy/tiss_tiss_beta/actions/runs/50000103196)
+
 The incremental source registry now recognizes the latest Social Profile and Creator aliases and Wallet Utility destinations. Prior Wallet Activity and Addresses runtime evidence stays scoped to the replaced implementations. [Incremental census](WP02_DEC17_INCREMENTAL_CENSUS.md)
 
 ## 2026-12-14 · Refreshed language baseline and intake

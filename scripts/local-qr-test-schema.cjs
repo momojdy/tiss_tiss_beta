@@ -8,6 +8,9 @@ module.exports = function installLocalQrIdentity(pg, {buyerAndWallet = false} = 
   const issue = qrMigration.match(/create or replace function public\.issue_qr_identity\([\s\S]+?\$function\$;/)?.[0];
   const issueWallet = qrMigration.match(/create or replace function public\.issue_wallet_receive_qr\([\s\S]+?\$function\$;/)?.[0];
   assert.ok(issue && (!buyerAndWallet || issueWallet), 'Load the tracked QR issuance functions');
+  const receiving = buyerAndWallet ? fs.readFileSync(path.join(migrations, '20261216075928_wallet_stable_receiving_qr_and_financial_notifications.sql'), 'utf8')
+    .split('-- Money movement and money request events')[0] : '';
+  assert.ok(!buyerAndWallet || receiving.includes('public.get_my_wallet_receive_qr'), 'Load the tracked stable receiving function');
   // The historical QR table is absent from the migrations. This fixture supports the tracked function bodies.
   pg(`create extension if not exists pgcrypto with schema extensions;
       create table public.qr_identity_records (
@@ -23,14 +26,16 @@ module.exports = function installLocalQrIdentity(pg, {buyerAndWallet = false} = 
       revoke execute on function public.issue_qr_identity(text,uuid) from public, anon;
       grant execute on function public.issue_qr_identity(text,uuid) to authenticated;
       ${buyerAndWallet ? `alter table public.wallets enable row level security;
-        grant select (id, balance, user_id) on public.wallets to authenticated;
+        grant select on public.wallets to authenticated;
         create policy local_qr_wallet_owner on public.wallets for select to authenticated using (user_id=auth.uid());
         alter table public.profiles enable row level security;
         grant select on public.profiles to authenticated;
         create policy local_qr_profile_owner on public.profiles for select to authenticated using (id=auth.uid());
         ${issueWallet}
         revoke execute on function public.issue_wallet_receive_qr(uuid) from public, anon;
-        grant execute on function public.issue_wallet_receive_qr(uuid) to authenticated;` : ''}
+        grant execute on function public.issue_wallet_receive_qr(uuid) to authenticated;
+        create schema if not exists private;
+        ${receiving}` : ''}
       ${fs.readFileSync(path.join(migrations, '20261012201314_limit_public_qr_resolution_fields.sql'), 'utf8')}
       notify pgrst,'reload schema';`);
 };
