@@ -1,9 +1,10 @@
-import React, {useEffect, useRef, useState} from 'react';
-import {Image, Pressable, Text, View} from 'react-native';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {Alert,Image,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View,KeyboardAvoidingView,Platform} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import {ImageManipulator,SaveFormat} from 'expo-image-manipulator';
 import {supabase} from '../../lib/supabase';
-import {Btn,ErrBox,Field,Loading,Section,Row,rpc,useApp,useQ,useS,useTheme} from './BusinessSpaceShared';
+import {Btn,Chips,Empty,ErrBox,Field,Icon,Loading,MerchantTabs,Pill,Row,rpc,useApp,useQ,useS,useTheme} from './BusinessSpaceShared';
 import {GeneralProductControls} from './GeneralCommerceWorkspace';
 import {parseSupplierLink,type Source} from './generalImportLinks';
 type Access={capability_enabled:boolean;platforms:string[];quota:{imports_remaining:number;refreshes_remaining:number}|null};
@@ -24,11 +25,13 @@ async function invoke<T>(name:string,body:Record<string,unknown>):Promise<T>{con
 export function GeneralProductsWorkspace({access,verified}:{access:Access|null;verified:boolean}){
  const app=useApp(),s=useS(),t=useTheme();
  const b=app.biz.id,[link,setLink]=useState(''),[open,setOpen]=useState<string|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[page,setPage]=useState(0);
+ const [query,setQuery]=useState(''),[filter,setFilter]=useState('All'),[showImports,setShowImports]=useState(false);
  const lock=useRef(false),operation=useRef<{source:string;key:string}|null>(null),manualOp=useRef<string|null>(null);
  const drafts=useQ(()=>rpc<Summary[]>('wantiss_general_list_drafts',{p_business_id:b,p_offset:page*30,p_limit:30}),[b,app.userId,app.tick,page]);
  const jobs=useQ(()=>verified?rpc<Job[]>('wantiss_import_list_jobs',{p_business_id:b,p_offset:0,p_limit:25}):Promise.resolve([]),[b,app.userId,app.tick,verified]);
  const running=(jobs.d??[]).some(j=>activeStates.has(j.state));
- useEffect(()=>{if(!running)return;const timer=setInterval(()=>{void jobs.reload();void drafts.reload();},8000);return()=>clearInterval(timer);},[running,jobs.reload,drafts.reload]);
+ const reloadJobs=jobs.reload,reloadDrafts=drafts.reload;
+ useEffect(()=>{if(!running)return;const timer=setInterval(()=>{void reloadJobs();void reloadDrafts();},8000);return()=>clearInterval(timer);},[running,reloadJobs,reloadDrafts]);
  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();}catch(e){setError(human(e));}finally{lock.current=false;setBusy(false);}};
  const start=()=>run(async()=>{
   let source:Source;
@@ -39,33 +42,45 @@ export function GeneralProductsWorkspace({access,verified}:{access:Access|null;v
   setLink('');operation.current=null;await jobs.reload();await drafts.reload();
  });
  const create=()=>run(async()=>{manualOp.current??=uuid();const d=await rpc<Draft>('wantiss_general_create_manual',{p_business_id:b,p_operation_key:manualOp.current});manualOp.current=null;setOpen(d.id);await drafts.reload();});
- if(open)return <DraftEditor key={b+open} id={open} canRefresh={!!access?.capability_enabled&&!!access.quota?.refreshes_remaining} onClose={()=>{setOpen(null);void drafts.reload();}}/>;
- return <><Section title="Products"/><View style={[s.card,{gap:10}]}>
-  <Btn kind="soft" label="Create product manually" disabled={busy} onPress={create}/>
-  {access?.capability_enabled&&!!access.quota?.imports_remaining?<><Field label="Supplier product link" value={link} onChangeText={setLink} autoCapitalize="none" autoCorrect={false} maxLength={4096} multiline placeholder="Paste a Taobao or 1688 product link"/><Btn label="Import product" disabled={busy||!link.trim()} busy={busy} onPress={start}/></>:<Text style={s.mut}>Supplier importing requires approval, an active allowance and an open pilot. Manual products do not require import approval.</Text>}
+ const all=drafts.d??[];
+ const shown=all.filter(d=>(filter==='All'||d.status===filter)&&(!query.trim()||d.title.toLowerCase().includes(query.trim().toLowerCase())));
+ const importJobs=(jobs.d??[]).filter(j=>j.state!=='ready'||!all.some(d=>d.job_id===j.id));
+ return <>
+  <View style={s.row}><Text style={[s.title,s.g]}>Products</Text><Btn small kind="text" label="Refresh" disabled={busy} onPress={()=>{void drafts.reload();void jobs.reload();}}/><Btn small label="+ Add product" disabled={busy} onPress={create}/></View>
   {error?<Text accessibilityRole="alert" style={{color:t.bad}}>{error}</Text>:null}
-  <Btn small kind="soft" label="Refresh products and import jobs" disabled={busy} onPress={()=>{void drafts.reload();void jobs.reload();}}/>
- </View>
- {jobs.e?<ErrBox e={jobs.e} retry={jobs.reload}/>:null}
- {(jobs.d??[]).filter(j=>j.state!=='ready'||!(drafts.d??[]).some(d=>d.job_id===j.id)).map(j=><View key={j.id} style={s.card}>
-  <Text style={s.rt}>{j.platform==='taobao'?'Taobao':'1688'} · {j.source_product_id}</Text><Text style={s.mut}>{j.state==='reconcile'?'Awaiting provider reconciliation':j.state.replaceAll('_',' ')}{j.error_code?' · '+j.error_code.replaceAll('_',' '):''}</Text>
-  {activeStates.has(j.state)?<Btn small kind="soft" label="Cancel import" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_import_cancel_job',{p_business_id:b,p_job_id:j.id});await jobs.reload();})}/>:null}
- </View>)}
- {drafts.e?<ErrBox e={drafts.e} retry={drafts.reload}/>:drafts.l&&!drafts.d?<Loading/>:(drafts.d??[]).map(d=><Row key={d.id} title={d.title||'Untitled product'} sub={(d.platform??'Manual')+' · '+d.status} onPress={()=>setOpen(d.id)}/>)}
- <View style={s.row}>{page>0?<Btn small kind="soft" label="Previous" onPress={()=>setPage(p=>p-1)}/>:null}{drafts.d?.length===30?<Btn small kind="soft" label="Next" onPress={()=>setPage(p=>p+1)}/>:null}</View>
+  <Row title="Supplier imports" sub={running?'Import in progress':access?.capability_enabled&&!!access.quota?.imports_remaining?'Import from Taobao or 1688':'Import approval and allowance required'} right={<Icon name={showImports?'chevron-up':'chevron-down'} color={t.mute}/>} onPress={()=>setShowImports(v=>!v)}/>
+  {showImports?<View style={{gap:8,paddingBottom:8}}>
+    {access?.capability_enabled&&!!access.quota?.imports_remaining?<><Field label="Supplier product link" value={link} onChangeText={setLink} autoCapitalize="none" autoCorrect={false} maxLength={4096} multiline placeholder="Paste a Taobao or 1688 product link"/><Btn label="Import product" disabled={busy||!link.trim()} busy={busy} onPress={start}/></>:<Text style={s.mut}>Manual products do not require import approval. Manage supplier access in the Import access tab.</Text>}
+    {jobs.e?<ErrBox e={jobs.e} retry={jobs.reload}/>:null}
+    {importJobs.map(j=><View key={j.id} style={[s.div,s.row,{paddingVertical:8}]}>
+      <View style={s.g}><Text style={s.rt}>{j.platform==='taobao'?'Taobao':'1688'} · {j.source_product_id}</Text><Text style={s.mut}>{j.state==='reconcile'?'Awaiting provider reconciliation':j.state.replaceAll('_',' ')}{j.error_code?' · '+j.error_code.replaceAll('_',' '):''}</Text></View>
+      {activeStates.has(j.state)?<Btn small kind="text" label="Cancel" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_import_cancel_job',{p_business_id:b,p_job_id:j.id});await jobs.reload();})}/>:null}
+    </View>)}
+  </View>:null}
+  <Field value={query} onChangeText={setQuery} placeholder="Search this page of products" accessibilityLabel="Search this page of products" autoCorrect={false}/>
+  <Chips value={filter} onChange={setFilter} items={['All',...Array.from(new Set(all.map(d=>d.status)))].map(k=>({k,l:k==='All'?k:k.replaceAll('_',' ')}))}/>
+  {drafts.e?<ErrBox e={drafts.e} retry={drafts.reload}/>:drafts.l?<Loading n={3} h={52}/>:shown.length?shown.map(d=><View key={d.id} style={s.div}><Row title={d.title||'Untitled product'} titleLines={2} sub={d.platform??'Manual'} onPress={()=>setOpen(d.id)} right={<View style={[s.row,{gap:5}]}><Pill tone={d.status==='published'?'good':d.status==='rejected'?'bad':'mute'}>{d.status.replaceAll('_',' ')}</Pill><Icon name="chevron-right" size={17} color={t.mute}/></View>}/></View>):<Empty title={all.length?'No matching products':'No products on this page'} hint={all.length?'Change your search or filter.':undefined}/>}
+  <View style={[s.row,{justifyContent:'space-between'}]}><Btn small kind="text" label="Previous" disabled={busy||drafts.l||page===0} onPress={()=>{setFilter('All');setQuery('');setPage(p=>p-1);}}/><Text style={s.mut}>Page {page+1}</Text><Btn small kind="text" label="Next" disabled={busy||drafts.l||all.length!==30} onPress={()=>{setFilter('All');setQuery('');setPage(p=>p+1);}}/></View>
+  {open?<DraftEditor key={b+open} id={open} canRefresh={!!access?.capability_enabled&&!!access.quota?.refreshes_remaining} onClose={()=>{setOpen(null);void drafts.reload();}}/>:null}
  </>;
 }
 function DraftEditor({id,canRefresh,onClose}:{id:string;canRefresh:boolean;onClose:()=>void}){
- const app=useApp(),s=useS(),t=useTheme(),b=app.biz.id;
+ const app=useApp(),s=useS(),t=useTheme(),ins=useSafeAreaInsets(),b=app.biz.id;
+ const [section,setSection]=useState('details');
+ const closeRef=useRef(onClose);
  const loaded=useQ(()=>rpc<Draft>('wantiss_general_get_draft',{p_business_id:b,p_draft_id:id}),[b,id,app.userId]);
- return <><Section title="Product editor"/><Btn small kind="soft" label="Back to products" onPress={onClose}/>{loaded.e?<ErrBox e={loaded.e} retry={loaded.reload}/>:!loaded.d?<Loading/>:<DraftForm key={loaded.d.id+':'+loaded.d.revision} initial={loaded.d} refresh={loaded.reload} canRefresh={canRefresh}/>}</>;
+ return <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={()=>closeRef.current()}>
+  <View style={{flex:1,backgroundColor:t.bg,paddingTop:ins.top}}>
+   {loaded.e||!loaded.d?<><View style={[s.row,{paddingHorizontal:16,minHeight:48}]}><Btn small kind="text" label="Back" onPress={onClose}/><Text style={[s.title,s.g]}>Product editor</Text></View><View style={{padding:16}}>{loaded.e?<ErrBox e={loaded.e} retry={loaded.reload}/>:<Loading/>}</View></>:<DraftForm key={loaded.d.id+':'+loaded.d.revision} initial={loaded.d} refresh={loaded.reload} canRefresh={canRefresh} section={section} setSection={setSection} onClose={onClose} closeRef={closeRef}/>}
+  </View>
+ </Modal>;
 }
-function DraftForm({initial:d,refresh,canRefresh}:{initial:Draft;refresh:()=>Promise<void>;canRefresh:boolean}){
- const app=useApp(),s=useS(),t=useTheme(),b=app.biz.id;
+function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,closeRef}:{initial:Draft;refresh:()=>Promise<void>;canRefresh:boolean;section:string;setSection:(key:string)=>void;onClose:()=>void;closeRef:React.MutableRefObject<()=>void>}){
+ const app=useApp(),s=useS(),t=useTheme(),ins=useSafeAreaInsets(),b=app.biz.id;
  const [title,setTitle]=useState(d.title),[description,setDescription]=useState(d.description),[currency,setCurrency]=useState(d.currency??''),
  [price,setPrice]=useState(amount(d.price_minor)),[compare,setCompare]=useState(amount(d.compare_at_minor)),[stock,setStock]=useState(d.stock===null?'':String(d.stock)),
  [category,setCategory]=useState(d.category??''),[market,setMarket]=useState(d.market_id),[weight,setWeight]=useState(d.weight_grams===null?'':String(d.weight_grams)),
- [rights,setRights]=useState(d.rights_confirmed),[skus,setSkus]=useState(d.sku_rows.map(x=>({...x,p:amount(x.price_minor),q:x.stock===null?'':String(x.stock)}))),[skuPage,setSkuPage]=useState(0),
+ [rights,setRights]=useState(d.rights_confirmed),[skus,setSkus]=useState(d.sku_rows.map(x=>({...x,p:amount(x.price_minor),q:x.stock===null?'':String(x.stock)}))),[visibleCount,setVisibleCount]=useState(8),[variantSearch,setVariantSearch]=useState(''),
  [imagePage,setImagePage]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const refreshOp=useRef<string|null>(null);const lock=useRef(false),editable=['draft','rejected'].includes(d.status),ctx={p_business_id:b,p_draft_id:d.id};
  const markets=useQ(()=>rpc<{id:string;name:string;country_code:string}[]>('wantiss_general_markets',{}),[app.userId]);
@@ -100,10 +115,70 @@ function DraftForm({initial:d,refresh,canRefresh}:{initial:Draft;refresh:()=>Pro
   await rpc('wantiss_general_remove_media',{...ctx,p_media_id:asset.id,p_revision:d.revision});
   await refresh();
  });
- const choose=(v:string,label:string,onPress:()=>void,checked:boolean)=> <Pressable key={v} disabled={!editable||busy} accessibilityRole="radio" accessibilityState={{checked}} onPress={onPress} style={{borderWidth:1,borderColor:checked?t.blue:t.line,borderRadius:10,padding:8}}><Text style={{color:checked?t.blue:t.ink}}>{label}</Text></Pressable>;
+ const choose=(v:string,label:string,onPress:()=>void,checked:boolean)=> <Pressable key={v} disabled={!editable||busy} accessibilityRole="radio" accessibilityState={{checked}} onPress={onPress} style={{backgroundColor:checked?t.soft:t.chip,borderRadius:8,paddingHorizontal:12,minHeight:36,justifyContent:'center'}}><Text style={{color:checked?t.blue:t.ink}}>{label}</Text></Pressable>;
  const editSku=(i:number,p:Partial<(typeof skus)[number]>)=>setSkus(old=>old.map((x,j)=>i===j?{...x,...p}:x));
- return <><View style={[s.card,{gap:9}]}>
-  <Text style={s.rt}>{d.status.replaceAll('_',' ')}</Text>{d.review_reason?<Text style={s.mut}>{d.review_reason}</Text>:null}
+ const matchingSkus=skus.map((sku,i)=>({sku,i})).filter(({sku})=>!variantSearch.trim()||sku.name.toLowerCase().includes(variantSearch.trim().toLowerCase()));
+ const bodyRef=useRef<ScrollView>(null);
+ useEffect(()=>{bodyRef.current?.scrollTo({y:0,animated:false});},[section]);
+ const close=useCallback(()=>{if(lock.current)return;if(!dirty){onClose();return;}Alert.alert('Unsaved changes','Leave without saving your changes?',[{text:'Keep editing',style:'cancel'},{text:'Discard',style:'destructive',onPress:onClose}]);},[dirty,onClose]);
+ useEffect(()=>{closeRef.current=close;return()=>{closeRef.current=onClose;};},[close,onClose,closeRef]);
+ const sections=[{k:'details',l:'Details'},{k:'pricing',l:'Pricing & stock'},{k:'variants',l:`Variants (${skus.length})`},{k:'photos',l:'Photos'},...(d.platform?[{k:'supplier',l:'Supplier'}]:[]),{k:'review',l:'Review'}];
+ const activeSection=sections.some(x=>x.k===section)?section:'details';
+ return <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
+ <View style={[s.row,{paddingHorizontal:12,minHeight:48}]}>
+  <Pressable accessibilityRole="button" accessibilityLabel="Back to products" disabled={busy} onPress={close} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Icon name="chevron-left" size={24} color={t.blue}/></Pressable>
+  <View style={s.g}><Text style={s.title} numberOfLines={1}>{d.title||'New product'}</Text><Text style={s.sub}>{dirty?'Unsaved changes':d.status.replaceAll('_',' ')}</Text></View>
+ </View>
+ <MerchantTabs items={sections} value={activeSection} onChange={setSection} disabled={busy}/>
+ <ScrollView ref={bodyRef} style={{flex:1}} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:16,paddingTop:12,gap:10,paddingBottom:24}}>
+ {activeSection==='details'?<>
+  <Field label="Product title" value={title} onChangeText={setTitle} editable={editable&&!busy} multiline maxLength={4096}/>
+  <Field label="Description" value={description} onChangeText={setDescription} editable={editable&&!busy} multiline maxLength={30000} style={{height:100,textAlignVertical:'top'}}/>
+  <Field label="Category" value={category} onChangeText={setCategory} editable={editable&&!busy} maxLength={160}/>
+  <Text style={s.label}>Selling market</Text>{markets.e?<ErrBox e={markets.e} retry={markets.reload}/>:markets.l&&!markets.d?<Loading n={1} h={36}/>:<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:6}}>{(markets.d??[]).map(m=>choose(m.id,m.name,()=>setMarket(m.id),market===m.id))}</ScrollView>}
+  <Field label="Package weight (grams, optional)" value={weight} onChangeText={setWeight} keyboardType="number-pad" editable={editable&&!busy}/>
+  <Pressable accessibilityRole="checkbox" accessibilityState={{checked:rights}} disabled={!editable||busy} onPress={()=>setRights(v=>!v)} style={[s.row,{minHeight:44}]}><Icon name={rights?'checkbox-marked-outline':'checkbox-blank-outline'} color={rights?t.blue:t.mute}/><Text style={[s.rt,s.g]}>I have permission to use these photos and descriptions.</Text></Pressable>
+ </>:null}
+ {activeSection==='pricing'?<>
+  <Text style={s.label}>Retail currency</Text><View style={[s.row,{flexWrap:'wrap',gap:6}]}>{currencies.map(c=>choose(c,c,()=>setCurrency(c),currency===c))}</View>
+  <View style={s.row}><View style={s.g}><Field label="Selling price" value={price} onChangeText={setPrice} keyboardType="decimal-pad" editable={editable&&!busy}/></View><View style={s.g}><Field label="Original price (optional)" value={compare} onChangeText={setCompare} keyboardType="decimal-pad" editable={editable&&!busy}/></View></View>
+  {!skus.length?<Field label="Available stock" value={stock} onChangeText={setStock} keyboardType="number-pad" editable={editable&&!busy}/>:<Row title="Inventory by variant" sub={`${skus.length} variants`} onPress={()=>setSection('variants')} right={<Icon name="chevron-right" color={t.mute}/>}/>}
+ </>:null}
+ {activeSection==='variants'?<>
+  <View style={s.row}><Text style={[s.title,s.g]}>{skus.length} variants</Text>{editable?<Btn small kind="text" label="+ Add variant" disabled={busy} onPress={()=>{setSkus(v=>[...v,{id:uuid(),name:'',price_minor:null,stock:null,p:'',q:''}]);setVariantSearch('');setVisibleCount(Math.max(visibleCount,skus.length+1));}}/>:null}</View>
+  {editable&&skus.length?<View style={s.row}><Text style={[s.mut,s.g]}>Enter color, size or option combinations.</Text><Btn small kind="text" label="Apply selling price" disabled={busy} onPress={()=>setSkus(v=>v.map(x=>({...x,p:price})))}/></View>:null}
+  {skus.length>8?<Field value={variantSearch} onChangeText={setVariantSearch} placeholder="Find a color, size or variant" accessibilityLabel="Find a variant"/>:null}
+  {skus.length?<View style={[s.row,{gap:6}]}><Text style={[s.label,{flex:1.5,marginTop:0}]}>Variant</Text><Text style={[s.label,{flex:1,marginTop:0}]}>Price{currency?' · '+currency:''}</Text><Text style={[s.label,{flex:0.7,marginTop:0}]}>Stock</Text>{editable?<View style={{width:32}}/>:null}</View>:<Text style={s.mut}>Add variants only if this product has different options.</Text>}
+  {matchingSkus.slice(0,visibleCount).map(({sku:x,i})=>{const src=Array.isArray(source.skus)?source.skus.find(y=>y.source_sku_id===x.source_sku_id):null;return <View key={x.id} style={{gap:4}}>
+   <View style={[s.row,{gap:6}]}>
+    <TextInput style={[s.fld,{flex:1.5,minWidth:0,paddingHorizontal:8}]} accessibilityLabel={`Variant ${i+1} name`} placeholder="Color / size" placeholderTextColor={t.mute} value={x.name} onChangeText={v=>editSku(i,{name:v})} editable={editable&&!busy}/>
+    <TextInput style={[s.fld,{flex:1,minWidth:0,paddingHorizontal:8}]} accessibilityLabel={`Variant ${i+1} price`} placeholder="0.00" placeholderTextColor={t.mute} value={x.p} onChangeText={v=>editSku(i,{p:v})} keyboardType="decimal-pad" editable={editable&&!busy}/>
+    <TextInput style={[s.fld,{flex:0.7,minWidth:0,paddingHorizontal:8}]} accessibilityLabel={`Variant ${i+1} stock`} placeholder="0" placeholderTextColor={t.mute} value={x.q} onChangeText={v=>editSku(i,{q:v})} keyboardType="number-pad" editable={editable&&!busy}/>
+    {editable?<Pressable accessibilityRole="button" accessibilityLabel={`Remove variant ${i+1}`} disabled={busy} onPress={()=>setSkus(v=>v.filter(y=>y.id!==x.id))} style={{width:32,minHeight:44,alignItems:'center',justifyContent:'center'}}><Icon name="close" color={t.mute}/></Pressable>:null}
+   </View>
+   {src?<Text style={s.sub}>Supplier CNY {String(src.price_cny??src.original_price_cny??'Unknown')} · Supplier stock {String(src.stock??'Unknown')}</Text>:null}
+  </View>;})}
+  {skus.length>0&&!matchingSkus.length?<Text style={s.mut}>No matching variants.</Text>:null}
+  {matchingSkus.length>visibleCount?<Btn small kind="text" label={`Show more variants (${matchingSkus.length-visibleCount})`} disabled={busy} onPress={()=>setVisibleCount(v=>v+8)}/>:null}
+  {visibleCount>8&&matchingSkus.length>8?<Btn small kind="text" label="Show fewer" disabled={busy} onPress={()=>setVisibleCount(8)}/>:null}
+ </>:null}
+ {activeSection==='photos'?<>
+  <View style={s.row}><Text style={[s.title,s.g]}>Photos ({assets.d?.length??0})</Text>{editable?<Btn small kind="text" label="Upload photo" disabled={busy||dirty||!d.rights_confirmed||!canUploadPhotos} onPress={()=>upload()}/>:null}</View>
+  {assets.e?<><Text style={s.mut}>Private photo service unavailable. Your saved listing is unchanged.</Text><Btn small kind="soft" label="Refresh photos" onPress={assets.reload}/></>:null}
+  {(assets.d??[]).map((a,i)=><View key={a.id} style={[s.row,s.div,{paddingVertical:8}]}>
+   {a.url?<Image source={{uri:a.url}} style={{width:64,height:64,borderRadius:8}} resizeMode="cover"/>:<View style={{width:64,height:64,backgroundColor:t.chip,borderRadius:8,justifyContent:'center',alignItems:'center'}}><Icon name="image-off-outline" color={t.mute}/></View>}
+   {editable?<View style={[s.row,s.g,{justifyContent:'flex-end',flexWrap:'wrap',gap:2}]}><Btn small kind="text" label="Up" disabled={busy||dirty||i===0} onPress={()=>movePhoto(i,i-1)}/>
+    <Btn small kind="text" label="Down" disabled={busy||dirty||i===(assets.d?.length??0)-1} onPress={()=>movePhoto(i,i+1)}/>
+    <Btn small kind="text" label="Remove" disabled={busy||dirty} onPress={()=>removePhoto(a)}/></View>:null}
+  </View>)}
+  {editable?<>{d.rights_confirmed&&!canUploadPhotos?<Text style={s.mut}>Photo uploads are unavailable for this workspace and market.</Text>:null}<Text style={s.mut}>{d.rights_confirmed?'Save any edits before adding, ordering, or removing photos.':'Save the selling market and rights confirmation before adding photos.'}</Text>
+   {gallery.length?<Text style={s.mut}>Supplier gallery and description photos ({gallery.length}). Select authorized JPEG photos individually; other formats can be uploaded manually.</Text>:null}
+   {gallery.slice(imagePage*8,imagePage*8+8).map((url,i)=><Btn key={i} small kind="soft" label={'Save supplier photo '+(imagePage*8+i+1)} disabled={busy||dirty||!d.rights_confirmed||!canUploadPhotos} onPress={()=>upload(url)}/>)}
+   <View style={s.row}>{imagePage>0?<Btn small kind="soft" label="Previous" onPress={()=>setImagePage(p=>p-1)}/>:null}{(imagePage+1)*8<gallery.length?<Btn small kind="soft" label="Next" onPress={()=>setImagePage(p=>p+1)}/>:null}</View>
+  </>:null}
+
+ </>:null}
+ {activeSection==='supplier'?<>
   {d.platform?<><Text style={s.mut}>{d.platform} · {d.source_product_id} · supplier prices in CNY, not your retail price</Text><Text style={s.sub}>{String(source.title_original??'')}</Text>
    <Text style={s.mut}>Original supplier price: {String(source.original_price_cny??'Not supplied')} · Current: {String(source.price_cny??source.price_min_cny??'Not supplied')}{source.price_max_cny?' – '+String(source.price_max_cny):''} CNY</Text>
    <Text style={s.mut}>Minimum order: {String(source.minimum_order??'Unknown')} · Source stock: {String(source.stock??'Unknown')}{source.stock_capped?' (capped)':''}</Text>
@@ -112,47 +187,16 @@ function DraftForm({initial:d,refresh,canRefresh}:{initial:Draft;refresh:()=>Pro
    {Array.isArray(source.tiers)&&source.tiers.length?<Text style={s.mut}>Supplier quantity tiers: {JSON.stringify(source.tiers).slice(0,2000)}</Text>:null}</>:null}
   {d.platform&&canRefresh?<Btn kind="soft" label="Refresh supplier facts" disabled={busy} onPress={()=>run(async()=>{refreshOp.current??=uuid();await rpc('wantiss_import_start_refresh',{...ctx,p_operation_key:refreshOp.current});refreshOp.current=null;app.toast('Refresh queued. Check import jobs, then reopen this product.');})}/>:null}
   {latest?<><Text style={s.rt}>Latest supplier refresh · {new Date(latest.fetched_at).toLocaleString()}</Text><Text style={s.mut}>CNY {String(latest.source_facts.original_price_cny??latest.source_facts.price_cny??latest.source_facts.price_min_cny??'Unknown')} · Stock {String(latest.source_facts.stock??'Unknown')}</Text><Text style={s.mut}>{String(latest.source_facts.description_original??'No supplier description provided')}</Text><Text style={s.mut}>Your retail prices, variants, description and saved photos have not changed.</Text></>:null}
-  <Field label="Title" value={title} onChangeText={setTitle} editable={editable&&!busy} maxLength={4096}/>
-  <Field label="Description" value={description} onChangeText={setDescription} editable={editable&&!busy} multiline maxLength={30000} style={{minHeight:110,textAlignVertical:'top'}}/>
-  <Text style={s.label}>Retail currency</Text><View style={[s.row,{flexWrap:'wrap'}]}>{currencies.map(c=>choose(c,c,()=>setCurrency(c),currency===c))}</View>
-  <Field label="Your selling price" value={price} onChangeText={setPrice} keyboardType="decimal-pad" editable={editable&&!busy}/>
-  <Field label="Your original price (optional; before discount)" value={compare} onChangeText={setCompare} keyboardType="decimal-pad" editable={editable&&!busy}/>
-  {!skus.length?<Field label="Your available stock" value={stock} onChangeText={setStock} keyboardType="number-pad" editable={editable&&!busy}/>:null}
-  <Field label="Category" value={category} onChangeText={setCategory} editable={editable&&!busy} maxLength={160}/>
-  <Text style={s.label}>Selling market</Text>{markets.e?<ErrBox e={markets.e} retry={markets.reload}/>:<View style={[s.row,{flexWrap:'wrap'}]}>{(markets.d??[]).map(m=>choose(m.id,m.name,()=>setMarket(m.id),market===m.id))}</View>}
-  <Field label="Package weight (grams, optional)" value={weight} onChangeText={setWeight} keyboardType="number-pad" editable={editable&&!busy}/>
-  <Pressable accessibilityRole="checkbox" accessibilityState={{checked:rights}} disabled={!editable||busy} onPress={()=>setRights(v=>!v)}><Text style={{color:rights?t.blue:t.mute}}>{rights?'✓':'○'} I have permission to use these photos and descriptions.</Text></Pressable>
-  {editable?<Btn label="Save draft" busy={busy} disabled={busy||!title.trim()} onPress={()=>run(save)}/>:null}
- </View>
- <Section title={'Variants ('+skus.length+')'}/>
- <View style={[s.card,{gap:8}]}>
-  {editable?<><Btn small kind="soft" label="Add variant" onPress={()=>setSkus(v=>[...v,{id:uuid(),name:'',price_minor:null,stock:null,p:'',q:''}])}/><Btn small kind="soft" label="Use your selling price for all variants" onPress={()=>setSkus(v=>v.map(x=>({...x,p:price})))}/></>:null}
-  {skus.slice(skuPage*20,skuPage*20+20).map((x,j)=>{const i=skuPage*20+j;const src=Array.isArray(source.skus)?source.skus.find(y=>y.source_sku_id===x.source_sku_id):null;return <View key={x.id} style={{gap:5,borderBottomWidth:1,borderColor:t.line,paddingBottom:8}}>
-   <Field label="Variant name" value={x.name} onChangeText={(v:string)=>editSku(i,{name:v})} editable={editable&&!busy}/>
-   {src?<Text style={s.mut}>Supplier CNY {String(src.price_cny??src.original_price_cny??'Unknown')} · Supplier stock {String(src.stock??'Unknown')}</Text>:null}
-   <Field label="Your variant price" value={x.p} onChangeText={(v:string)=>editSku(i,{p:v})} keyboardType="decimal-pad" editable={editable&&!busy}/>
-   <Field label="Your variant stock" value={x.q} onChangeText={(v:string)=>editSku(i,{q:v})} keyboardType="number-pad" editable={editable&&!busy}/>
-   {editable?<Btn small kind="soft" label="Remove variant" onPress={()=>setSkus(v=>v.filter(y=>y.id!==x.id))}/>:null}
-  </View>;})}
-  <View style={s.row}>{skuPage>0?<Btn small kind="soft" label="Previous" onPress={()=>setSkuPage(p=>p-1)}/>:null}{(skuPage+1)*20<skus.length?<Btn small kind="soft" label="Next" onPress={()=>setSkuPage(p=>p+1)}/>:null}</View>
-  {editable&&skus.length?<Btn label="Save variants and details" busy={busy} disabled={busy} onPress={()=>run(save)}/>:null}
- </View>
- <Section title="Photos"/>
- <View style={[s.card,{gap:8}]}>
-  {assets.e?<><Text style={s.mut}>Private photo service unavailable. Your saved listing is unchanged.</Text><Btn small kind="soft" label="Refresh photos" onPress={assets.reload}/></>:null}
-  {(assets.d??[]).map((a,i)=><View key={a.id} style={[s.row,{flexWrap:'wrap'}]}>
-   {a.url?<Image source={{uri:a.url}} style={{width:80,height:80,borderRadius:8}} resizeMode="cover"/>:<Text style={s.mut}>Photo unavailable</Text>}
-   {editable?<><Btn small kind="soft" label="Move up" disabled={busy||dirty||i===0} onPress={()=>movePhoto(i,i-1)}/>
-    <Btn small kind="soft" label="Move down" disabled={busy||dirty||i===(assets.d?.length??0)-1} onPress={()=>movePhoto(i,i+1)}/>
-    <Btn small kind="soft" label="Remove" disabled={busy||dirty} onPress={()=>removePhoto(a)}/></>:null}
-  </View>)}
-  {editable?<>{d.rights_confirmed&&!canUploadPhotos?<Text style={s.mut}>Photo uploads are unavailable for this workspace and market.</Text>:null}<Text style={s.mut}>{d.rights_confirmed?'Save any edits before adding, ordering, or removing photos.':'Save the selling market and rights confirmation before adding photos.'}</Text><Btn kind="soft" label="Upload photo" disabled={busy||dirty||!d.rights_confirmed||!canUploadPhotos} onPress={()=>upload()}/>
-   {gallery.length?<Text style={s.mut}>Supplier gallery and description photos ({gallery.length}). Select authorized JPEG photos individually; other formats can be uploaded manually.</Text>:null}
-   {gallery.slice(imagePage*8,imagePage*8+8).map((url,i)=><Btn key={i} small kind="soft" label={'Save supplier photo '+(imagePage*8+i+1)} disabled={busy||dirty||!d.rights_confirmed||!canUploadPhotos} onPress={()=>upload(url)}/>)}
-   <View style={s.row}>{imagePage>0?<Btn small kind="soft" label="Previous" onPress={()=>setImagePage(p=>p-1)}/>:null}{(imagePage+1)*8<gallery.length?<Btn small kind="soft" label="Next" onPress={()=>setImagePage(p=>p+1)}/>:null}</View>
-  </>:null}
- </View>
- {error?<Text accessibilityRole="alert" style={{color:t.bad}}>{error}</Text>:null}
+
+ </>:null}
+ {activeSection==='review'?<>
+  <View style={s.row}><Text style={[s.title,s.g]}>Listing status</Text><Pill tone={d.status==='published'?'good':d.status==='rejected'?'bad':'mute'}>{d.status.replaceAll('_',' ')}</Pill></View>
+  {d.review_reason?<Text style={s.mut}>{d.review_reason}</Text>:null}
+  <Row title="Product details" sub={title||'Title not entered'} titleLines={1} onPress={()=>setSection('details')} right={<Icon name="chevron-right" color={t.mute}/>}/>
+  <Row title="Retail pricing" sub={currency&&price?currency+' '+price:'Not entered'} onPress={()=>setSection('pricing')} right={<Icon name="chevron-right" color={t.mute}/>}/>
+  <Row title="Variants" sub={String(skus.length)} onPress={()=>setSection('variants')} right={<Icon name="chevron-right" color={t.mute}/>}/>
+  <Row title="Photos" sub={assets.e?'Unavailable':String(assets.d?.length??0)} onPress={()=>setSection('photos')} right={<Icon name="chevron-right" color={t.mute}/>}/>
+  {dirty?<Text style={s.mut}>Save your changes before submitting or publishing.</Text>:null}
  {editable&&!d.merchant_direct_publication?<Btn label="Submit saved product for review" disabled={busy||dirty} onPress={()=>run(async()=>{await rpc('wantiss_general_submit_product',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
  {d.status==='approved'||(d.merchant_direct_publication&&['draft','submitted'].includes(d.status))?<View style={s.card}>
   {d.publication_enabled?<Btn label="Publish General product" disabled={busy||dirty} onPress={()=>run(async()=>{await rpc('wantiss_general_publish',{...ctx,p_revision:d.revision});await refresh();})}/>:<Text style={s.mut}>Publication is unavailable for this workspace and market.</Text>}
@@ -161,6 +205,13 @@ function DraftForm({initial:d,refresh,canRefresh}:{initial:Draft;refresh:()=>Pro
  {d.status==='published'&&d.product_id?<GeneralProductControls productId={d.product_id} currency={d.currency??'USD'} skus={d.published_skus??[]}/>:null}
  {['published','withdrawn'].includes(d.status)?<Btn kind="soft" label="Edit and republish product" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_reopen_published',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
  {d.status==='published'&&d.product_id?<Btn kind="danger" label="Withdraw product" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_withdraw',{p_business_id:b,p_product_id:d.product_id});await refresh();})}/>:null}
- </>;
-}
 
+ </>:null}
+ </ScrollView>
+ <View style={{paddingHorizontal:16,paddingTop:10,paddingBottom:Math.max(ins.bottom,12),borderTopWidth:StyleSheet.hairlineWidth,borderColor:t.line,gap:6}}>
+  {error?<Text accessibilityRole="alert" style={{color:t.bad,fontSize:12}}>{error}</Text>:null}
+  <View style={s.row}>{editable?<Btn label="Save draft" kind={activeSection==='review'?'primary':'soft'} disabled={busy||!title.trim()} busy={busy} onPress={()=>run(save)} style={{flex:1}}/>:null}
+  {activeSection!=='review'?<Btn label="Review listing" disabled={busy} onPress={()=>setSection('review')} style={{flex:1}}/>:activeSection==='review'&&!editable?<Btn label="Back to products" kind="soft" disabled={busy} onPress={close} style={{flex:1}}/>:null}</View>
+ </View>
+ </KeyboardAvoidingView>;
+}

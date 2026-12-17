@@ -3,7 +3,7 @@ import {GoodiesVendorError as ErrBox,GoodiesVendorControl} from './BusinessSpace
 import {useGoodiesVendorLabels,vendorSegmentProps,type GoodiesVendorLabel} from './BusinessSpaceGoodiesLabels';
 /* Goodies vendor tools use the shared Business Space and authoritative Supabase records. */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Modal, ScrollView, Pressable, TextInput, Alert, Image, Platform } from 'react-native';
+import { View, Text, Modal, ScrollView, Pressable, TextInput, Alert, Image, Platform, StyleSheet } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { decode } from 'base64-arraybuffer';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -437,7 +437,7 @@ export function GoodiesStorePage() {
         {f.storeLatitude != null && f.storeLongitude != null ? <Text style={{ color: t.ink, fontWeight: '600' }}>{label("lbl.vendor.store.2ea69f1ae4","Saved pin:")} {f.storeLatitude.toFixed(6)}, {f.storeLongitude.toFixed(6)}</Text> : <Text style={s.mut}>{label("lbl.vendor.store.d346a9bf85","No store pin saved yet. Delivery distance may not work until you set one.")}</Text>}
         <Btn kind="soft" label={f.storeLatitude != null && f.storeLongitude != null ? label("lbl.vendor.store.30d1ea7183","Update store location") : label("lbl.vendor.store.9aee064193","Use my current location")} onPress={captureStoreLocation} busy={locationBusy} disabled={!canManage || locationBusy || locationSaving} />
         {capturedLocation ? <View style={{ gap: 6, paddingTop: 4 }}>
-          <Text style={{ color: t.ink, fontWeight: '700' }}>{label("lbl.vendor.store.2f6c058fc6","Location captured — review before saving")}</Text>
+          <Text style={{ color: t.ink, fontWeight: '500' }}>{label("lbl.vendor.store.2f6c058fc6","Location captured — review before saving")}</Text>
           <Text style={s.mut}>{capturedLocation.latitude.toFixed(6)}, {capturedLocation.longitude.toFixed(6)}{capturedLocation.accuracy != null ? ' ' + label("lbl.vendor.store.ebdec74335","· accuracy about {value0} m",{value0:(Math.round(capturedLocation.accuracy))}) : ''}</Text>
           <Text style={s.mut}>{label("lbl.vendor.store.c5f3af6576","Make sure you are physically at the shop. Save your address changes first if you edited the address above.")}</Text>
           <Btn label={label("lbl.vendor.store.44740cf9d3","Save store location")} onPress={saveStoreLocation} busy={locationSaving} disabled={!canManage || locationSaving || locationBusy} />
@@ -485,7 +485,7 @@ export function GoodiesStorePage() {
       <Field editable={canManage} label={label("lbl.vendor.store.97ccc70c75","Promotion line on your card (optional)")} value={f.promo} onChangeText={(v: string) => set({ promo: v })} />
       <View style={[s.row, { marginTop: 18, marginBottom: 8 }]}>
         <Text style={[s.title, s.g]}>{label("lbl.vendor.store.45aceea954","Store name translations")}</Text>
-        <Pressable disabled={!canManage} onPress={() => { setLanguageQuery(''); setLanguageOpen(true); }}><Text style={{ color: t.blue, fontWeight: '700' }}>{label("lbl.vendor.store.8fd5db5884","+ Add language")}</Text></Pressable>
+        <Pressable disabled={!canManage} onPress={() => { setLanguageQuery(''); setLanguageOpen(true); }}><Text style={{ color: t.blue, fontWeight: '500' }}>{label("lbl.vendor.store.8fd5db5884","+ Add language")}</Text></Pressable>
       </View>
       {Object.entries(f.names).filter(([code]) => LANGS.some(([key]) => key === code)).map(([code, value]) => {
         const language = LANGS.find(([key]) => key === code);
@@ -497,7 +497,7 @@ export function GoodiesStorePage() {
       {languageOpen ? <Modal visible transparent animationType="slide" onRequestClose={() => setLanguageOpen(false)}><SheetShell title={label("lbl.vendor.store.8960674be5","Add a language")} onClose={() => setLanguageOpen(false)} tall>
         <TextInput value={languageQuery} onChangeText={setLanguageQuery} placeholder={label("lbl.vendor.store.ea93e61773","Search languages")} placeholderTextColor={t.mute} style={[s.fld, { marginBottom: 8 }]} />
         <ScrollView style={{maxHeight: 420}} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
-          {LANGS.filter(([code, name]) => !Object.prototype.hasOwnProperty.call(f.names, code) && (name + ' ' + code).toLowerCase().includes(languageQuery.trim().toLowerCase())).map(([code, name]) => <Pressable disabled={!canManage} key={code} onPress={() => { set({ names: { ...f.names, [code]: '' } }); setLanguageOpen(false); }} style={{ paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: t.line, flexDirection: 'row', alignItems: 'center' }}><Text style={{ color: t.ink, flex: 1 }}>{name}</Text><Text style={{ color: t.mute, fontWeight: '700' }}>{code}</Text></Pressable>)}
+          {LANGS.filter(([code, name]) => !Object.prototype.hasOwnProperty.call(f.names, code) && (name + ' ' + code).toLowerCase().includes(languageQuery.trim().toLowerCase())).map(([code, name]) => <Pressable disabled={!canManage} key={code} onPress={() => { set({ names: { ...f.names, [code]: '' } }); setLanguageOpen(false); }} style={{ paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.line, flexDirection: 'row', alignItems: 'center' }}><Text style={{ color: t.ink, flex: 1 }}>{name}</Text><Text style={{ color: t.mute, fontWeight: '500' }}>{code}</Text></Pressable>)}
         </ScrollView>
       </SheetShell></Modal> : null}
       <View style={{ height: 14 }} /><Btn label={label("lbl.vendor.store.2a44ecc711","Save store")} onPress={save} busy={busy} disabled={!canManage} />
@@ -659,7 +659,7 @@ function ProductSheet({ product, onClose, onSaved }: { product: GProduct; onClos
   return (
     <Modal transparent animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,.45)', justifyContent: 'flex-end' }}>
-        <SheetShell title={product.id ? label("lbl.vendor.products.fbeabd233f","Edit product") : label("lbl.vendor.products.7c37958a3f","Add product")} onClose={onClose} tall>
+        <SheetShell title={product.id ? label("lbl.vendor.products.fbeabd233f","Edit product") : label("lbl.vendor.products.7c37958a3f","Add product")} onClose={onClose} tall footer={product.id||productMode==='regular'?<Btn label={product.id?label("lbl.vendor.products.1d1e7045ee","Save product"):label("lbl.vendor.products.7c37958a3f","Add product")} onPress={save} busy={busy} disabled={!canManage}/>:null}>
           {!product.id && customLoading ? <Loading /> : null}
           {!product.id && customError ? <ErrBox e={label("lbl.vendor.products.5d7deda98a","Could not load custom product types. Please try again.")} retry={() => setCustomAttempt(value => value + 1)} /> : null}
           {!product.id && customTypes.length > 0 ? <View style={{ marginBottom: 12 }}>
@@ -681,11 +681,15 @@ function ProductSheet({ product, onClose, onSaved }: { product: GProduct; onClos
               <Image source={{ uri }} style={{ width: 76, height: 76, borderRadius: 10 }} />
               <Pressable disabled={!canManage} onPress={() => removePhotoAt(index)} style={{ position: 'absolute', top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: '#222', alignItems: 'center', justifyContent: 'center' }}><Icon name="close" size={13} color="#fff" /></Pressable>
             </View>)}
-            {f.photoUrls.length + f.photoUris.length < 5 ? <Pressable disabled={!canManage} onPress={choosePhoto} style={{ width: 76, height: 76, borderRadius: 10, borderWidth: 1, borderColor: t.line, alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={22} color={t.blue} /><Text style={{ color: t.mute, fontSize: 10 }}>{label("lbl.vendor.products.d143493095","Add photo")}</Text></Pressable> : null}
+            {f.photoUrls.length + f.photoUris.length < 5 ? <Pressable disabled={!canManage} onPress={choosePhoto} style={{ width: 76, height: 76, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: t.line, alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={22} color={t.blue} /><Text style={{ color: t.mute, fontSize: 10 }}>{label("lbl.vendor.products.d143493095","Add photo")}</Text></Pressable> : null}
           </View>
           <Field editable={canManage} label={label("lbl.vendor.products.709a23220f","Name")} value={f.name} onChangeText={(v: string) => setF({ ...f, name: v })} />
           <View style={s.row}><View style={s.g}><Field editable={canManage} label={label("lbl.vendor.products.1a6eee07e8","Price ($)")} keyboardType="decimal-pad" value={f.price} onChangeText={(v: string) => setF({ ...f, price: v })} /></View><View style={s.g}><Field editable={canManage} label={label("lbl.vendor.products.3f1356ad0e","In stock")} keyboardType="number-pad" value={f.stock} onChangeText={(v: string) => setF({ ...f, stock: v.replace(/\D/g, '') })} /></View></View>
-          {Number.isFinite(parseFloat(f.price)) && parseFloat(f.price) >= 0 ? <View style={[s.card, { marginTop: 4 }]}><Text style={s.title}>{label("lbl.vendor.products.b7b32a9c85","Your earnings per unit")}</Text><View style={[s.row, { marginTop: 8 }]}><Text style={[s.mut, s.g]}>{label("lbl.vendor.products.7657ccd6e5","Selling price")}</Text><Text style={s.rt}>{dollars(parseFloat(f.price))}</Text></View><View style={s.row}><Text style={[s.mut, s.g]}>{label("lbl.vendor.products.60fa396946","Service fee (10%)")}</Text><Text style={s.rt}>−{dollars(Math.round(parseFloat(f.price) * 10) / 100)}</Text></View><View style={s.row}><Text style={[s.title, s.g]}>{label("lbl.vendor.products.29cc70a6ac","You receive")}</Text><Text style={s.title}>{dollars(Math.round(parseFloat(f.price) * 90) / 100)}</Text></View></View> : null}
+          {Number.isFinite(parseFloat(f.price)) && parseFloat(f.price) >= 0 ? <View style={[s.row,{marginVertical:8,paddingVertical:8,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:t.line}]}>
+            <View style={s.g}><Text style={s.sub}>{label("lbl.vendor.products.7657ccd6e5","Selling price")}</Text><Text style={s.rt}>{dollars(parseFloat(f.price))}</Text></View>
+            <View style={s.g}><Text style={s.sub}>{label("lbl.vendor.products.60fa396946","Service fee (10%)")}</Text><Text style={s.rt}>−{dollars(Math.round(parseFloat(f.price)*10)/100)}</Text></View>
+            <View style={s.g}><Text style={s.sub}>{label("lbl.vendor.products.29cc70a6ac","You receive")}</Text><Text style={[s.rt,{color:t.good}]}>{dollars(Math.round(parseFloat(f.price)*90)/100)}</Text></View>
+          </View>:null}
           <Field editable={canManage} label={label("lbl.vendor.products.388de6fa3a","Description (optional)")} value={f.description} onChangeText={(v: string) => setF({ ...f, description: v })} multiline />
           {product.id&&canManage?<View style={{marginVertical:8,gap:8}}>
             {!codeOpen?<Btn kind="soft" label="Listing QR and barcode" onPress={()=>{void listingCode(false);}}/>:<>
@@ -698,8 +702,7 @@ function ProductSheet({ product, onClose, onSaved }: { product: GProduct; onClos
           <Text style={s.label}>{label("lbl.vendor.products.5de5861112","Restriction")}</Text>
           <GoodiesVendorControl disabled={!canManage}><Chips items={RESTRICTIONS.map(item=>({...item,l:text(item.l)}))} value={f.restriction} onChange={(v: GProduct['restriction']) => setF({ ...f, restriction: v })} /></GoodiesVendorControl>
           <Text style={[s.mut, { marginTop: 6 }]}>{label("lbl.vendor.products.9df9d3eb0b","Alcohol cannot be ordered online yet. Mark it so it stays blocked.")}</Text>
-          <View style={{ height: 12 }} /><Btn label={product.id ? label("lbl.vendor.products.1d1e7045ee","Save product") : label("lbl.vendor.products.7c37958a3f","Add product")} onPress={save} busy={busy} disabled={!canManage} />
-          {product.id ? <><View style={{ height: 8 }} /><Btn kind="soft" label={label("lbl.vendor.products.513a0e17b4","Delete product")} onPress={del} disabled={!canManage || busy} /></> : null}
+          {product.id ? <><View style={{ height: 8 }} /><Btn kind="text" label={label("lbl.vendor.products.513a0e17b4","Delete product")} onPress={del} disabled={!canManage || busy} /></> : null}
           </> : null}
         </SheetShell>
       </View>
@@ -739,13 +742,11 @@ export function GoodiesProductsPage() {
     } catch (e) { app.toast(text(errText(e))); } finally {availabilityLock.current=false;setAvailabilityBusy('');}
   };
   return (
-    <Pg title={label("lbl.vendor.products.fe0a091fdb","Products")} onBack={app.back} refreshing={lst.l && !!lst.d} onRefresh={lst.reload}>
-      <Btn label={label("lbl.vendor.products.656630dc05","+ Add product")} disabled={!canManage} onPress={() => {if(canManage)setEdit(BLANK);}} />
-      <View style={{ height: 8 }} />
+    <Pg title={label("lbl.vendor.products.fe0a091fdb","Products")} onBack={app.back} refreshing={lst.l && !!lst.d} onRefresh={lst.reload} right={<Btn small label={label("lbl.vendor.products.656630dc05","+ Add product")} disabled={!canManage} onPress={()=>{if(canManage)setEdit(BLANK);}}/>}>
 
       {lst.e ? <ErrBox e={lst.e} retry={lst.reload} /> : lst.l && !lst.d ? <Skel h={120} /> : items.length ? (
         <View style={s.cardFlat}><Divided>{items.map(p => (
-          <Row key={p.id} left={(p.photoUrls?.[0] || p.photoUrl) ? <Image source={{ uri: p.photoUrls?.[0] || p.photoUrl! }} style={{ width: 48, height: 48, borderRadius: 10, marginRight: 6 }} /> : <Text style={{ fontSize: 26, marginRight: 4 }}>{p.emoji}</Text>} title={p.name} sub={label("lbl.vendor.products.6467786779","{value0} · {value1}{value2}",{value0:(dollars(p.price)),value1:(p.stock > 0 ? label("lbl.vendor.products.9ffca18168",'{count} in stock',{count:p.stock}) : text('Out of stock')),value2:(p.restriction !== 'none' ? ' · ' + (p.restriction === 'alcohol' ? text('Alcohol') : text('Over the counter')) : '')})}
+          <Row key={p.id} left={(p.photoUrls?.[0] || p.photoUrl) ? <Image source={{ uri: p.photoUrls?.[0] || p.photoUrl! }} style={{ width: 48, height: 48, borderRadius: 10, marginRight: 6 }} /> : <Text style={{ fontSize: 26, marginRight: 4 }}>{p.emoji}</Text>} title={p.name} titleLines={2} sub={label("lbl.vendor.products.6467786779","{value0} · {value1}{value2}",{value0:(dollars(p.price)),value1:(p.stock > 0 ? label("lbl.vendor.products.9ffca18168",'{count} in stock',{count:p.stock}) : text('Out of stock')),value2:(p.restriction !== 'none' ? ' · ' + (p.restriction === 'alcohol' ? text('Alcohol') : text('Over the counter')) : '')})}
             sub2={p.reviewStatus==='rejected' ? label("lbl.vendor.products.27eeb7a291","Rejected")+(p.reviewNote ? ': '+p.reviewNote : '') : availabilityBusy===p.id ? label("lbl.vendor.products.56a2285c5b","Saving…") : p.reviewStatus==='pending' ? label("lbl.vendor.products.5a5a12dce6","Draft") : undefined} onPress={() => setEdit(p)} right={<Toggle value={p.available} disabled={!canManage || (!p.available && (p.stock <= 0 || p.reviewStatus==='rejected')) || !!availabilityBusy} onValueChange={(v: boolean) => toggle(p, v)} />} />
         ))}</Divided></View>
       ) : null}
@@ -835,7 +836,7 @@ export function GoodiesBuilderEditPage() {
   };
   const num = (v: string) => parseInt(v.replace(/\D/g, '') || '0', 10);
   return (
-    <Pg title={b.productCreated === false ? label("lbl.vendor.builders.85f3f1d2ea","Add custom product") : (b.name || label("lbl.vendor.builders.44873b76a6","Custom product"))} onBack={app.back}>
+    <Pg title={b.productCreated === false ? label("lbl.vendor.builders.85f3f1d2ea","Add custom product") : (b.name || label("lbl.vendor.builders.44873b76a6","Custom product"))} onBack={app.back} footer={<Btn label={b.productCreated===false?label("lbl.vendor.builders.85f3f1d2ea","Add custom product"):label("lbl.vendor.builders.179359b39e","Save changes")} onPress={save} busy={saving} disabled={!canManage}/>}>
       <Section title={label("lbl.vendor.builders.0357f9024b","Product details")} />
       <Field editable={canManage} label={label("lbl.vendor.builders.709a23220f","Name")} value={b.name} onChangeText={(v: string) => up({ name: v })} />
       <Field editable={canManage} label={label("lbl.vendor.builders.55f8ebc805","Description")} value={b.desc} onChangeText={(v: string) => up({ desc: v })} multiline />
@@ -843,19 +844,17 @@ export function GoodiesBuilderEditPage() {
       <View style={[s.row, { marginTop: 10 }]}><Text style={[s.title, s.g]}>{label("lbl.vendor.builders.d7b31f7eaf","Allow special instructions")}</Text><Toggle disabled={!canManage} value={b.notes} onValueChange={(v: boolean) => up({ notes: v })} /></View>
 
       <GoodiesVendorControl disabled={!canManage}><Section title={label("lbl.vendor.builders.96de489fe3","Sizes")} right={text("Add")} onRight={() => up({ sizes: [...b.sizes, { id: uid(), name: '', add: '0', avail: true }] })} /></GoodiesVendorControl>
-      {b.sizes.map((z, i) => (
-        <View key={z.id} style={s.card}>
-          <Field editable={canManage} label={label("lbl.vendor.builders.c99b180cd7","Size name")} value={z.name} onChangeText={(v: string) => up({ sizes: b.sizes.map((x, j) => (j === i ? { ...x, name: v } : x)) })} />
-          <Field editable={canManage} label={label("lbl.vendor.builders.0bc637e5e9","Extra price ($)")} keyboardType="decimal-pad" value={z.add} onChangeText={(v: string) => up({ sizes: b.sizes.map((x, j) => (j === i ? { ...x, add: v } : x)) })} />
-          <View style={[s.row, { marginTop: 8 }]}><Text style={[s.mut, s.g]}>{label("lbl.vendor.builders.7c62a14244","Available")}</Text><Toggle disabled={!canManage} value={z.avail} onValueChange={(v: boolean) => up({ sizes: b.sizes.map((x, j) => (j === i ? { ...x, avail: v } : x)) })} /></View>
-          <View style={{ height: 8 }} /><Btn disabled={!canManage} small kind="soft" label={label("lbl.vendor.builders.d28f91d944","Remove size")} onPress={() => up({ sizes: b.sizes.filter((_, j) => j !== i) })} />
-        </View>
-      ))}
+      {b.sizes.map((z,i)=><View key={z.id} style={[s.row,s.div,{paddingVertical:6,gap:6}]}>
+        <View style={{flex:1.2,minWidth:0}}><Field editable={canManage} label={label("lbl.vendor.builders.c99b180cd7","Size name")} value={z.name} onChangeText={(v:string)=>up({sizes:b.sizes.map((x,j)=>j===i?{...x,name:v}:x)})}/></View>
+        <View style={{flex:1,minWidth:0}}><Field editable={canManage} label={label("lbl.vendor.builders.0bc637e5e9","Extra price ($)")} keyboardType="decimal-pad" value={z.add} onChangeText={(v:string)=>up({sizes:b.sizes.map((x,j)=>j===i?{...x,add:v}:x)})}/></View>
+        <View style={{alignItems:'center'}}><Text style={s.sub}>{label("lbl.vendor.builders.7c62a14244","Available")}</Text><Toggle accessibilityLabel={label("lbl.vendor.builders.7c62a14244","Available")} disabled={!canManage} value={z.avail} onValueChange={(v:boolean)=>up({sizes:b.sizes.map((x,j)=>j===i?{...x,avail:v}:x)})}/></View>
+        <Pressable accessibilityRole="button" accessibilityLabel={label("lbl.vendor.builders.d28f91d944","Remove size")} disabled={!canManage} onPress={()=>up({sizes:b.sizes.filter((_,j)=>j!==i)})} style={{minHeight:44,width:30,alignItems:'center',justifyContent:'center'}}><Icon name="close" color={t.mute}/></Pressable>
+      </View>)}
 
       <GoodiesVendorControl disabled={!canManage}><Section title={label("lbl.vendor.builders.e0b4b419b6","Sections and ingredients")} right={text("Add section")} onRight={() => { up({ groups: [...b.groups, { id: uid(), name: 'New section', kind: 'many', req: false, min: 0, max: 1, inc: 0, me: 1, items: [] }] }); setExpandedGroup(b.groups.length); setSelectedItem(null); }} /></GoodiesVendorControl>
       {b.groups.map((g, gi) => {
         const expanded = expandedGroup === gi;
-        return <View key={g.id} style={{ borderBottomWidth: 1, borderBottomColor: t.line, paddingVertical: 8 }}>
+        return <View key={g.id} style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.line, paddingVertical: 8 }}>
           <Pressable onPress={() => { setExpandedGroup(expanded ? null : gi); setSelectedItem(null); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
             <View style={{ flex: 1 }}>
               <Text style={[s.title, { fontSize: 15 }]}>{g.name || label("lbl.vendor.builders.f42ca5f288","Untitled section")}</Text>
@@ -902,7 +901,6 @@ export function GoodiesBuilderEditPage() {
       })}
       {errs.length ? <View style={s.card}><Text style={s.title}>{label("lbl.vendor.builders.d3c81046b6","Fix these first")}</Text>{errs.map(e => <Text key={e} style={s.mut}>• {e}</Text>)}</View> : null}
       <Btn disabled={!canManage} kind="soft" label={label("lbl.vendor.builders.513a775255","Request an ingredient")} onPress={() => app.go('goodiesRequests', { open: true, builder: b.type })} />
-      <View style={{ height: 14 }} /><Btn label={b.productCreated === false ? label("lbl.vendor.builders.85f3f1d2ea","Add custom product") : label("lbl.vendor.builders.179359b39e","Save changes")} onPress={save} busy={saving} disabled={!canManage} />
     </Pg>
   );
 }

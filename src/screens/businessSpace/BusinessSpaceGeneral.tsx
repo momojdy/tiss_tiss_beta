@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Btn, ErrBox, Field, FIcon, Icon, Loading, Pg, Pill, Row, Section, q, rpc, useAct, useApp, useQ, useS, useTheme } from './BusinessSpaceShared';
+import { Btn, ErrBox, Field, FIcon, Icon, Loading, MerchantTabs, Pg, Pill, Row, Section, q, rpc, useAct, useApp, useArg, useQ, useS, useTheme } from './BusinessSpaceShared';
 
 import { GeneralCommerceWorkspace } from './GeneralCommerceWorkspace';
 import { GeneralImportBilling } from './GeneralImportBilling';
@@ -59,10 +59,10 @@ function useGeneralActivation() {
 
 export function GeneralFeatureRow() {
   const app = useApp(), state = useGeneralActivation();
-  return <Row left={<FIcon k="general" size={38} />} title="General" sub={state.e ? 'Status unavailable' : state.l ? 'Loading…' : state.active ? 'Active · physical products' : 'Not activated'}
+  return <Row left={<FIcon k="general" size={30} />} title="General" sub={state.e ? 'Status unavailable' : state.l ? 'Loading…' : state.active ? 'Active · physical products' : 'Not activated'}
     onPress={() => app.go('feature', { k: 'general' })}
     right={state.e ? <Btn small kind="soft" label="Retry" onPress={state.reload} /> : state.manage ?
-      <Btn small kind={state.active ? 'soft' : 'primary'} label={state.active ? 'Deactivate' : 'Activate'} busy={state.busy} disabled={state.disabled} onPress={state.toggle} />
+      <Btn small kind="text" label={state.active ? 'Deactivate' : 'Activate'} busy={state.busy} disabled={state.disabled} onPress={state.toggle} />
       : <Btn small kind="soft" label="Open" onPress={() => app.go('feature', { k: 'general' })} />} />;
 }
 
@@ -72,6 +72,8 @@ export function GeneralFeaturePage() {
   const general = useGeneralActivation();
   const eligible = app.biz.verification === 'verified' && ['owner', 'admin'].includes(app.biz.role);
   const owner = app.biz.role === 'owner';
+  const route=useArg() as {section?:string}|undefined;
+  const [pane,setPane]=useState(route?.section??'');
   const [platforms, setPlatforms] = useState<Platform[]>(['taobao', '1688']);
   const [purpose, setPurpose] = useState('');
   const [volume, setVolume] = useState('');
@@ -107,17 +109,27 @@ export function GeneralFeaturePage() {
     finally { pending.current = false; setBusy(false); }
   };
   const refresh = () => { void app.reloadBiz(); void general.reload(); void status.reload(); void plans.reload(); };
-  return <Pg title="General" onBack={app.back} refreshing={status.l && !!data} onRefresh={refresh}>
-    <View style={s.card}>
-      <View style={s.row}><FIcon k="general" size={40} /><View style={s.g}><Text style={s.rt}>Physical products</Text><Text style={s.mut}>Taobao and 1688 supplier imports</Text></View><Pill tone={general.active ? 'good' : 'mute'}>{general.active ? 'Active' : general.l ? 'Loading' : 'Not active'}</Pill></View>
-      <Text style={[s.mut, { marginTop: 10 }]}>Activate General to manage physical products. Import access requires a separate Wantiss review.</Text>
-      {general.e ? <ErrBox e={general.e} retry={general.reload} /> : general.manage ? <Btn label={general.active ? 'Deactivate General' : 'Activate General'} kind={general.active ? 'soft' : 'primary'} disabled={general.disabled || busy} busy={general.busy} onPress={general.toggle} /> : null}
-    </View>
-    {!general.active ? <View style={s.card}><Text style={s.mut}>Activate General to request import access. Deactivation does not erase your previous approval or allowance.</Text></View> : !eligible ? <View style={s.card}>
+  const canManageProducts=general.active&&general.manage&&app.biz.verification!=='restricted';
+  const tabs=[
+    ...(canManageProducts?[{k:'products',l:'Products'}]:[]),
+    ...(general.active&&eligible?[{k:'orders',l:'Orders & payouts'}]:[]),
+    {k:'access',l:'Import access'},
+    ...(canManageProducts?[{k:'fulfillment',l:'Delivery'}]:[]),
+    {k:'settings',l:'Settings'},
+  ];
+  const section=tabs.some(tab=>tab.k===pane)?pane:canManageProducts?'products':general.active?'access':'settings';
+  return <Pg title="General" onBack={app.back} refreshing={status.l && !!data} onRefresh={refresh} toolbar={<MerchantTabs items={tabs} value={section} onChange={setPane}/>}>
+    {section==='settings'?<>
+      <View style={[s.row,{alignItems:'center'}]}><FIcon k="general" size={32}/><View style={s.g}><Text style={s.title}>Physical products</Text><Text style={s.mut}>Manage your catalogue on Wantiss</Text></View><Pill tone={general.active?'good':'mute'}>{general.active?'Active':general.l?'Loading':'Not active'}</Pill></View>
+      <Text style={s.mut}>Supplier imports require separate approval. Deactivation does not erase previous approval or allowance.</Text>
+      {general.e?<ErrBox e={general.e} retry={general.reload}/>:general.manage?<Btn small label={general.active?'Deactivate General':'Activate General'} kind={general.active?'danger':'primary'} disabled={general.disabled||busy} busy={general.busy} onPress={general.toggle}/>:null}
+    </>:null}
+    {section==='access'?<>
+    {!general.active ? <Text style={s.mut}>Activate General in Settings to request import access.</Text> : !eligible ? <View style={{gap:8}}>
       <Text style={s.title}>{app.biz.verification !== 'verified' ? 'Business verification required' : 'Owner or admin access required'}</Text>
-      <Text style={s.mut}>General import access is reviewed separately by Wantiss after business verification.</Text>
-      <Btn kind="soft" label="Refresh status" onPress={refresh} />
-      {owner && app.biz.verification !== 'verified' && app.biz.verification !== 'restricted' ? <Btn kind="soft" label="Business registration" onPress={() => app.go('registration')} /> : null}
+      <Text style={s.mut}>Supplier importing is reviewed after verification. Manual products do not require import approval.</Text>
+      <View style={s.row}><Btn small kind="text" label="Refresh status" onPress={refresh}/>
+      {owner && app.biz.verification !== 'verified' && app.biz.verification !== 'restricted' ? <Btn small label="Business registration" onPress={() => app.go('registration')} /> : null}</View>
     </View> : status.e ? <ErrBox e={status.e} retry={refresh} /> : !data ? <Loading /> : <>
       <Section title="Import access" />
       <View style={s.card}>
@@ -159,7 +171,7 @@ export function GeneralFeaturePage() {
           <Text style={s.label}>Supplier platforms</Text>
           <View style={[s.row, { flexWrap: 'wrap' }]}>{(['taobao', '1688'] as const).map(platform => <Pressable key={platform} disabled={busy} accessibilityRole="checkbox" accessibilityState={{ checked: platforms.includes(platform) }}
             onPress={() => setPlatforms(old => old.includes(platform) ? old.filter(p => p !== platform) : [...old, platform])}
-            style={{ borderWidth: 1, borderColor: platforms.includes(platform) ? t.blue : t.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9 }}><Text style={{ color: platforms.includes(platform) ? t.blue : t.ink }}>{platform === 'taobao' ? 'Taobao' : '1688'}</Text></Pressable>)}</View>
+            style={{ backgroundColor: platforms.includes(platform) ? t.soft : t.chip, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 9 }}><Text style={{ color: platforms.includes(platform) ? t.blue : t.ink }}>{platform === 'taobao' ? 'Taobao' : '1688'}</Text></Pressable>)}</View>
           <Field label="Business purpose" value={purpose} onChangeText={setPurpose} multiline maxLength={2000} editable={!busy} placeholder="What products will you sell and how will you fulfil orders?" style={{ minHeight: 100, textAlignVertical: 'top' }} />
           <Field label="Estimated monthly imports" value={volume} onChangeText={setVolume} keyboardType="number-pad" maxLength={6} editable={!busy} />
           <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: rights }} disabled={busy} onPress={() => setRights(v => !v)} style={[s.row, { alignItems: 'flex-start' }]}>
@@ -172,11 +184,9 @@ export function GeneralFeaturePage() {
       </> : null}
     </>}
     {general.active && eligible && data?.access_status==='approved' ? <GeneralImportBilling key={app.userId+':'+app.biz.id} plans={plans.d?.plans??[]} activeAllowance={data.entitlement_active} reloadAccess={status.reload}/> : null}
-    {general.active && eligible ? <GeneralCommerceWorkspace key={app.biz.id+':'+app.userId}/> : null}
-    {general.active && general.manage && app.biz.verification !== 'restricted' ? <GeneralProductsWorkspace key={app.userId+':'+app.biz.id} access={eligible&&!status.e ? data??null : null} verified={eligible}/> : null}
-    {general.active && general.manage && app.biz.verification !== 'restricted' ? <GeneralFulfillmentSettings key={app.userId+':'+app.biz.id} /> : null}
+    </>:null}
+    {section==='orders'&&general.active&&eligible?<GeneralCommerceWorkspace key={app.biz.id+':'+app.userId}/>:null}
+    {section==='products'&&canManageProducts?<GeneralProductsWorkspace key={app.userId+':'+app.biz.id} access={eligible&&!status.e?data??null:null} verified={eligible}/>:null}
+    {section==='fulfillment'&&canManageProducts?<GeneralFulfillmentSettings key={app.userId+':'+app.biz.id}/>:null}
   </Pg>;
 }
-
-
-

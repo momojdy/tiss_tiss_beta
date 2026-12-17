@@ -6,7 +6,7 @@ type Payout={method:string|null;wallet_enabled:boolean;digital_wallet_enabled:bo
 const payoutOptions=[['wallet','Wantiss Wallet · instant after release'],['digital_wallet','Digital wallet · target 48 hours'],['bank_transfer','Bank transfer · target 10–15 business days'],['bank_card','Bank card · target 10–15 business days']];
 export function GeneralCommerceWorkspace(){
  const app=useApp(),s=useS(),t=useTheme(),b=app.biz.id;
- const [open,setOpen]=useState(false),[page,setPage]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [open,setOpen]=useState(true),[page,setPage]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const lock=useRef(false);
  const orders=useQ(()=>open?listGeneralOrders(b,page*30):Promise.resolve([]),[open,b,app.userId,page,app.tick]);
  const pref=useQ(()=>open?rpc<Payout>('wantiss_general_payout_preference',{p_business:b}):Promise.resolve(null),[open,b,app.userId,app.tick]);

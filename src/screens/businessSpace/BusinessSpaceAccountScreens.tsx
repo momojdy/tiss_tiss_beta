@@ -201,7 +201,7 @@ export function SecurityPage() {
       <Section title={accountCopy("copy_ee5ef73aae18", "Your data")} />
       <View style={s.cardFlat}><Divided>
         <BusinessDataExportRow key={JSON.stringify([app.userId, app.biz.id])} />
-        <Row title={<Text style={{ color: t.badFg, fontWeight: '700' }}>{accountCopy("copy_a2e20a335700", "Delete account")}</Text>} sub="Available once your orders and balances are settled" onPress={() => confirmSecurityAction('Delete your account?', 'This cannot be undone.', 'Cancel', {
+        <Row title={<Text style={{ color: t.badFg, fontWeight: '500' }}>{accountCopy("copy_a2e20a335700", "Delete account")}</Text>} sub="Available once your orders and balances are settled" onPress={() => confirmSecurityAction('Delete your account?', 'This cannot be undone.', 'Cancel', {
           text: 'Request deletion', style: 'destructive',
           onPress: () => a.run(() => requestBusinessData(app, 'delete'), 'Deletion request received. Support will review your settled orders and balances.'),
         })} right={<Icon name="chevron-right" size={18} color={t.mute} />} />
@@ -302,7 +302,7 @@ export function BusinessInfoPage() {
             </View>
             <View style={s.g}>
               <Text style={s.label}>{accountCopy("copy_e6dc27249612", "PERMANENT VENDOR ID")}</Text>
-              <Text selectable style={{ color: t.ink, fontSize: 16, fontWeight: '800', letterSpacing: 0.6 }}>{b.vendor_id ?? 'Assigning Vendor ID…'}</Text>
+              <Text selectable style={{ color: t.ink, fontSize: 16, fontWeight: '500', letterSpacing: 0.6 }}>{b.vendor_id ?? 'Assigning Vendor ID…'}</Text>
               <Text style={[s.mut, { marginTop: 6 }]}>{vendorQr?.token ? accountCopy("copy_23c02be823ba", "Your shop QR is ready.") : b.is_live ? accountCopy("copy_539c15d3b9ff", "Shop QR is loading or unavailable.") : accountCopy("copy_e05cb335eb16", "Publish your shop to activate its QR.")}</Text>
             </View>
           </View>
@@ -316,7 +316,7 @@ export function BusinessInfoPage() {
           <Field label={accountCopy("copy_526e0087cc3f", "Description")} multiline value={f.description} onChangeText={(v: string) => set('description', v)} style={{ height: 90, paddingTop: 12, textAlignVertical: 'top' }} />
           <Text style={s.label}>{accountCopy("copy_306f1bb20677", "Phone number")}</Text>
           <View style={[s.row, { gap: 8 }]}>
-            <Pressable ref={phoneTrigger} testID="business-information-phone-country" accessibilityRole="button" accessibilityLabel={`Country code, ${pc.name} +${pc.dial}`} onPress={() => setPicker('phone')} style={[s.fld, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}><Text style={{ fontSize: 20 }}>{flagOf(pc.code)}</Text><Text style={{ color: t.ink, fontWeight: '700' }}>+{pc.dial}</Text><Icon name="chevron-down" size={14} color={t.mute} /></Pressable>
+            <Pressable ref={phoneTrigger} testID="business-information-phone-country" accessibilityRole="button" accessibilityLabel={`Country code, ${pc.name} +${pc.dial}`} onPress={() => setPicker('phone')} style={[s.fld, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}><Text style={{ fontSize: 20 }}>{flagOf(pc.code)}</Text><Text style={{ color: t.ink, fontWeight: '500' }}>+{pc.dial}</Text><Icon name="chevron-down" size={14} color={t.mute} /></Pressable>
             <TextInput style={[s.fld, { flex: 1 }]} keyboardType="phone-pad" value={f.phone} placeholder={accountCopy("copy_306f1bb20677", "Phone number")} placeholderTextColor={t.mute} onChangeText={v => set('phone', v.replace(/[^0-9]/g, ''))} />
           </View>
           {tfield('email', 'Business email', { keyboardType: 'email-address', autoCapitalize: 'none' })}

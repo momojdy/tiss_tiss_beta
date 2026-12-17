@@ -7,14 +7,14 @@ type Settings={areas:Area[];pickup:{market_id:string;enabled:boolean}[];wantiss_
 const currencies=['USD','HTG','DOP','PHP','CAD'];
 export function GeneralFulfillmentSettings(){
  const app=useApp(),s=useS(),t=useTheme(),b=app.biz.id;
- const [open,setOpen]=useState(false),[market,setMarket]=useState(''),[currency,setCurrency]=useState(''),[department,setDepartment]=useState(''),[city,setCity]=useState(''),[fee,setFee]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [open,setOpen]=useState(true),[market,setMarket]=useState(''),[currency,setCurrency]=useState(''),[department,setDepartment]=useState(''),[city,setCity]=useState(''),[fee,setFee]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const lock=useRef(false);
  const markets=useQ(()=>open?rpc<Market[]>('wantiss_general_markets',{}):Promise.resolve([]),[app.userId,open]);
  const settings=useQ(()=>open?rpc<Settings>('wantiss_general_fulfillment_settings',{p_business_id:b}):Promise.resolve(null),[b,app.userId,open]);
  const run=async(fn:()=>Promise<unknown>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();await settings.reload();app.toast('Fulfillment settings saved');}catch{setError('Could not save. Verify the area, currency and registered store address.');}finally{setBusy(false);lock.current=false;}};
  const save=(area:Area)=>run(()=>rpc('wantiss_general_set_delivery_area',{p_business_id:b,p_market_id:area.market_id,p_currency:area.currency,p_department:area.department,p_city:area.city,p_fee_minor:area.fee_minor,p_enabled:area.enabled}));
  const add=()=>{if(!market||!currency||!department.trim()||!city.trim()||!/^\d{1,9}(\.\d{1,2})?$/.test(fee.trim())){setError('Choose a market and currency, enter department or province, city and delivery fee.');return;}const [w,f='']=fee.trim().split('.');void save({market_id:market,currency,department,city,fee_minor:Number(w)*100+Number(f.padEnd(2,'0')),enabled:true});};
- const choose=(key:string,label:string,selected:boolean,onPress:()=>void)=><Pressable key={key} accessibilityRole="radio" accessibilityState={{checked:selected}} disabled={busy} onPress={onPress} style={{borderWidth:1,borderColor:selected?t.blue:t.line,borderRadius:10,padding:8}}><Text style={{color:selected?t.blue:t.ink}}>{label}</Text></Pressable>;
+ const choose=(key:string,label:string,selected:boolean,onPress:()=>void)=><Pressable key={key} accessibilityRole="radio" accessibilityState={{checked:selected}} disabled={busy} onPress={onPress} style={{backgroundColor:selected?t.soft:t.chip,borderRadius:8,padding:8}}><Text style={{color:selected?t.blue:t.ink}}>{label}</Text></Pressable>;
  return <><Section title="Fulfillment"/><View style={[s.card,{gap:9}]}><Btn kind="soft" label={open?'Close fulfillment settings':'Delivery areas and pickup'} onPress={()=>setOpen(v=>!v)}/>
  {open?<><Text style={s.mut}>Set the exact areas where you deliver and the fee for each area. Buyers can combine merchants in one checkout, but each merchant fulfills their own order.</Text>
  {settings.e?<ErrBox e={settings.e} retry={settings.reload}/>:null}{markets.e?<ErrBox e={markets.e} retry={markets.reload}/>:null}

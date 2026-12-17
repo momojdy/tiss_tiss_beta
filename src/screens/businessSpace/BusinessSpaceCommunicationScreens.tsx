@@ -49,7 +49,7 @@ export function MessagesPage() {
       {c.e ? <ErrBox e={c.e} retry={c.reload} /> : c.l && !c.d ? <Loading /> : rows.length ? (
         <View style={s.cardFlat}><Divided>{rows.map(x => {
         const color=originIndicator(palette,x.feature,mode,'messageIndicator',t.blue);
-        return <Row key={x.id} onPress={() => app.go('conversation', { id: x.id })} left={<Avatar text={(x.customer_name ?? '?')[0]} size={40} radius={20} bg={t.soft} />} title={x.customer_name ?? 'Customer'} sub={stickerMessagePreview(x.last_body ?? 'No messages yet')} sub2={`${x.status === 'pending_vendor' ? 'NEEDS REPLY · ' : x.status === 'active' ? 'ACTIVE · ' : x.status === 'closed' ? 'CLOSED · ' : ''}${x.feature ? FX.FM[x.feature]?.name : ''}${x.ref_label ? ` · ${x.ref_label}` : ''}`} right={x.unread_business > 0 ? <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: color, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><Text style={{ color: contrastInk(color), fontSize: 11, fontWeight: '800' }}>{x.unread_business}</Text></View> : null} />;})}</Divided></View>
+        return <Row key={x.id} onPress={() => app.go('conversation', { id: x.id })} left={<Avatar text={(x.customer_name ?? '?')[0]} size={40} radius={20} bg={t.soft} />} title={x.customer_name ?? 'Customer'} sub={stickerMessagePreview(x.last_body ?? 'No messages yet')} sub2={`${x.status === 'pending_vendor' ? 'NEEDS REPLY · ' : x.status === 'active' ? 'ACTIVE · ' : x.status === 'closed' ? 'CLOSED · ' : ''}${x.feature ? FX.FM[x.feature]?.name : ''}${x.ref_label ? ` · ${x.ref_label}` : ''}`} right={x.unread_business > 0 ? <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: color, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><Text style={{ color: contrastInk(color), fontSize: 11, fontWeight: '500' }}>{x.unread_business}</Text></View> : null} />;})}</Divided></View>
       ) : <View style={s.card}><Empty icon="chat-outline" title="No conversations yet" hint="Customer messages about your listings and orders appear here." /></View>}
       <View style={s.row}>{page>0?<Btn label="Previous" kind="soft" disabled={c.l} onPress={()=>setPage(p=>p-1)}/>:null}{c.d?.length===100?<Btn label="Next" kind="soft" disabled={c.l} onPress={()=>setPage(p=>p+1)}/>:null}</View>
     </Pg>
@@ -127,7 +127,7 @@ export function NotificationsPage() {
       return;
     }
     if(metadata.business_id&&String(metadata.business_id)!==app.biz.id)return;
-    if (x.destination === 'business_general' && String(x.notification_type || '').startsWith('general_import_') && String(metadata.business_id) === app.biz.id) { app.go('feature', { k: 'general' }); return; }
+    if (x.destination === 'business_general' && String(x.notification_type || '').startsWith('general_import_') && String(metadata.business_id) === app.biz.id) { app.go('feature', { k: 'general', section: 'access' }); return; }
     const goodiesTarget = goodiesBusinessNotificationTarget(x, app.biz.id);
     if (goodiesTarget) {if(goodiesTarget.page==='payouts')app.panel('payouts');else app.go(goodiesTarget.page,goodiesTarget.arg);return;}
     const l = x.link ?? {};

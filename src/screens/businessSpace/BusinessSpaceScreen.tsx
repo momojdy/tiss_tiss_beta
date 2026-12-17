@@ -46,13 +46,19 @@ function withBusinessRequestTimeout<T>(request: PromiseLike<T>, label: string): 
   });
 }
 
+// A known absent legacy relation is different from a failed authorization or network request.
+export function isMissingLegacyRelation(error:unknown):boolean {
+  if(!error||typeof error!=='object'||!('code' in error))return false;
+  return error.code==='PGRST205'||error.code==='42P01';
+}
+
 const BIZ_COLS = 'id,name,vendor_id,verification,catalogue_onboarding,payout_ready,is_live,created_at,description,phone,phone_country,email,website,address,city,country,delivery_modes,hours,logo_url,accept_scheduled_orders,scheduled_order_start_minutes,goodies_store_id';
 const PAGES: Record<string, () => React.ReactElement> = {
   feature: FeatureRoute, explore: ExplorePage, charts: ChartsPage, actions: ActionsPage, activity: ActivityPage, messages: MessagesPage, conversation: ConversationPage,
   notifications: NotificationsPage, search: SearchPage, promotions: PromotionsPage, registration: RegistrationPage, audit: AuditPage, help: HelpPage, security: SecurityPage, businessInfo: BusinessInfoPage,
   goodiesTools: GoodiesToolsPage, goodiesStore: GoodiesStorePage, goodiesProducts: GoodiesProductsPage, goodiesBuilder: GoodiesBuilderEditPage, goodiesRequests: GoodiesRequestsPage, goodiesOrders: GoodiesOrdersPage, goodiesReviews: GoodiesReviewsPage,
 };
-const TABS: [string, string, string | null][] = [['Overview', 'view-dashboard-outline', null], ['Features', 'apps', 'features'], ['Orders', 'clipboard-list-outline', 'orders'], ['Listings', 'format-list-bulleted', 'listings'], ['Payouts', 'bank-transfer-out', 'payouts']];
+const TABS: [string, string, string | null][] = [['Overview', 'view-dashboard-outline', null], ['Features', 'view-grid-outline', 'features'], ['Orders', 'clipboard-list-outline', 'orders'], ['Listings', 'text-box-multiple-outline', 'listings'], ['Payouts', 'bank-outline', 'payouts']];
 
 export default function BusinessSpaceScreen({ onSignOut, onSwitchToBuyer, onOpenWallet,initialGoodiesNotification,onGoodiesNotificationHandled,onGoodiesWorkspaceActive }: { onSignOut: () => void; onSwitchToBuyer: () => void; onOpenWallet?: () => void;initialGoodiesNotification?:Record<string,any>|null;onGoodiesNotificationHandled?:()=>void;onGoodiesWorkspaceActive?:(active:boolean)=>void }) {
   const [legacyDark,setLegacyDark]=useState(false);
@@ -120,7 +126,7 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
 
   const meta = useQ<Meta>(async () => {
     const feats=await q<any[]>(supabase.from('business_features').select('feature,status').eq('business_id',biz.id));
-    const goodiesScope=!!biz.goodies_store_id||feats.some(row=>row.feature==='goodies');
+    const goodiesScope=(!!biz.goodies_store_id||feats.some(row=>row.feature==='goodies'))&&feats.every(row=>row.feature==='goodies'||(row.feature==='general'&&row.status!=='active'));
     const [lc,un,cv,pm,rules]=await Promise.all([
       goodiesScope?supabase.from('goodies_products').select('id',{count:'exact',head:true}).eq('business_id',biz.id):supabase.from('listings').select('id',{count:'exact',head:true}).eq('business_id',biz.id).neq('status','archived'),
       supabase.from('notifications').select('feature_name',{count:'exact'}).eq('user_id',user.id).contains('metadata',{business_id:biz.id}).eq('read',false),
@@ -128,19 +134,27 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
       goodiesScope?Promise.resolve({data:null,error:null}):supabase.from('payout_methods').select('status,last4').eq('business_id',biz.id).order('created_at',{ascending:false}).limit(1).maybeSingle(),
       goodiesScope?Promise.resolve({data:[],error:null}):supabase.from('payout_rules').select('*').order('sort'),
     ]);
-    for(const response of [lc,un,pm,rules])if(response.error)throw response.error;
+    // General and Goodies have their own catalogues and payout APIs. Old deployments
+    // may not expose the retired generic tables. Keep real feature access and unread
+    // data available, without inventing listing counts or payout eligibility.
+    if(un.error)throw un.error;
+    for(const response of [lc,pm,rules])if(response.error&&(goodiesScope||!isMissingLegacyRelation(response.error)))throw response.error;
+    const legacyListingsAvailable=goodiesScope||!lc.error;
+    const legacyPayoutsAvailable=goodiesScope||(!pm.error&&!rules.error);
     const rr: any[] = rules.data ?? [];
     return {
+      legacyListingsAvailable, legacyPayoutsAvailable,
       feats: feats.filter(f => FX.FM[f.feature] && (f.feature !== 'general' || f.status === 'active')), listings: lc.count ?? 0, unreadN: un.count ?? 0, unreadM: cv.reduce((a, c) => a + (c.unread_business ?? 0), 0),
       paletteBusinessId: biz.id,
       notificationOrigins: un.data?.length === un.count ? (un.data??[]).map(row=>featureOrigin(row.feature_name)) : [],
       messageOrigins: cv.filter(c=>c.unread_business>0).map(c=>featureOrigin(c.feature)),
-      payout: pm.data ? { status: pm.data.status, last4: pm.data.last4 } : null,
-      rules: rr.length ? rr.map(r => ({ method: r.method, name: r.name, cap: Number(r.cap), window_days: r.window_days, fee: Number(r.fee), eta: r.eta ?? '', needs_bank: r.needs_bank })) : DEFAULT_RULES,
+      payout: legacyPayoutsAvailable&&pm.data ? { status: pm.data.status, last4: pm.data.last4 } : null,
+      rules: !legacyPayoutsAvailable?[]:rr.length ? rr.map(r => ({ method: r.method, name: r.name, cap: Number(r.cap), window_days: r.window_days, fee: Number(r.fee), eta: r.eta ?? '', needs_bank: r.needs_bank })) : DEFAULT_RULES,
       minWithdrawal: rr.length ? Number(rr[0].min_withdrawal ?? 5) : 5,
     };
-  }, [biz.id, tick]);
-  const m: Meta = meta.d ?? { feats: [], listings: 0, unreadN: 0, unreadM: 0, payout: null, rules: DEFAULT_RULES, minWithdrawal: 5 };
+  }, [biz.id, user.id, tick]);
+  const currentMeta=meta.d?.paletteBusinessId===biz.id?meta.d:null;
+  const m: Meta = currentMeta ?? { feats: [], listings: 0, unreadN: 0, unreadM: 0, payout: null, rules: DEFAULT_RULES, minWithdrawal: 5 };
 
   const goodiesWorkspace=isGoodiesBusiness({biz,meta:m});
   useEffect(()=>{onGoodiesWorkspaceActive?.(goodiesWorkspace);return()=>onGoodiesWorkspaceActive?.(false);},[goodiesWorkspace,onGoodiesWorkspaceActive]);
@@ -190,7 +204,7 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
       const targetBusiness=goodiesNotificationWorkspace(d,biz.id,bizList.map((row:Biz)=>row.id));
       if(!targetBusiness)return;
       if(targetBusiness!==biz.id)app.selectBiz(targetBusiness);
-      if (d.destination === 'business_general' && String(d.notification_type || '').startsWith('general_import_')) { nav.go('feature', { k: 'general' }); return; }
+      if (d.destination === 'business_general' && String(d.notification_type || '').startsWith('general_import_')) { nav.go('feature', { k: 'general', section: 'access' }); return; }
       const target = goodiesBusinessNotificationTarget(d,targetBusiness);
       if (target) {if(target.page==='payouts')setPanel({name:'payouts'});else nav.go(target.page,target.arg);return;}
       if (d.feature) nav.go('feature', { k: d.feature, focus: d.order }); else if (d.page) nav.go(d.page);
@@ -222,7 +236,14 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
   const app: App = {
     workspaceFeature: goodiesWorkspace ? 'goodies' : undefined,
     biz, bizList, meta: m, userId: user.id, email: user.email, name: user.name, tick, bump, toast,
-    go: nav.go, back, tab: p => { if(p==='listings'&&goodiesWorkspace){nav.go('goodiesProducts');return;} setStack([]); setSheet(null); setPanel(p ? { name: p } : null); },
+    go: nav.go, back, tab: p => {
+      if(p==='listings'&&goodiesWorkspace){nav.go('goodiesProducts');return;}
+      const general=m.feats.some(f=>f.feature==='general'&&f.status==='active');
+      if(!goodiesWorkspace&&general&&((p==='listings'&&m.legacyListingsAvailable===false)||(p==='orders'&&m.legacyListingsAvailable===false&&m.legacyPayoutsAvailable===false)||(p==='payouts'&&m.legacyPayoutsAvailable===false))){
+        nav.go('feature',{k:'general',section:p==='listings'?'products':'orders'});return;
+      }
+      setStack([]);setSheet(null);setPanel(p?{name:p}:null);
+    },
     sheet: (name, arg) => setSheet({ name, arg }), closeSheet: () => setSheet(null),
     panel: (p, fromProfile) => { setSheet(null); setPanel(p ? { name: p, fromProfile } : null); },
     wizard: (feature, id) => {
@@ -259,11 +280,11 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
   return (
     <AppCtx.Provider value={app}>
       <View style={{ flex: 1, backgroundColor: t.bg }}>
-        {meta.e?<View style={{padding:16,paddingTop:ins.top+20}}><ErrBox e={meta.e} retry={meta.reload}/></View>:meta.l&&!meta.d?<View style={{padding:16,paddingTop:ins.top+20,gap:12}}><Skel h={90}/><Skel h={260}/></View>:<Home key={user.id+biz.id}/>}
-        <View style={{ ...bottomNavAnchor, ...bottomNavFrame, backgroundColor: bottomNavBackground(t.card), borderWidth: 1, borderColor: t.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 4, elevation: 6, shadowColor: '#101828', shadowOpacity: 0.1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, zIndex: 10 }}>
+        {meta.e?<View style={{padding:16,paddingTop:ins.top+12,gap:12}}><Text style={s.h1}>{biz.name}</Text><Text style={s.mut}>Overview</Text><ErrBox description="Business overview is unavailable. Retry to refresh your account data." e={meta.e} retry={meta.reload}/><Btn small kind="text" label="Switch business" onPress={()=>app.sheet('switch')}/></View>:!currentMeta?<View style={{padding:16,paddingTop:ins.top+20,gap:12}}><Skel h={90}/><Skel h={260}/></View>:<Home key={user.id+biz.id}/>}
+        <View style={{ ...bottomNavAnchor, ...bottomNavFrame, backgroundColor: bottomNavBackground(t.card), borderWidth: StyleSheet.hairlineWidth, borderColor: t.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 4, elevation: 2, shadowColor: '#101828', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, zIndex: 10 }}>
           {TABS.map(([label, icon, key]) => { const on = (panel?.name ?? null) === key && !top; return (
-            <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={() => app.tab(key)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 8 }}>
-              <MaterialCommunityIcons name={icon as any} size={22} color={on ? t.blue : t.mute} /><Text style={{ fontSize: 10, fontWeight: '700', color: on ? t.blue : t.mute }}>{label}</Text>
+            <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={() => app.tab(key)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, paddingVertical: 7 }}>
+              <MaterialCommunityIcons name={icon as any} size={19} color={on ? t.blue : t.mute} /><Text style={{ fontSize: 10, fontWeight: '500', color: on ? t.blue : t.mute }}>{label}</Text>
             </Pressable>); })}
         </View>
         {!overlay ? <SearchHandle onOpen={() => { setSearchDraft({ query: '', scope: 'All' }); app.go('search'); }} /> : null}

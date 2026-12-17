@@ -19,23 +19,24 @@ import * as Notifications from 'expo-notifications';
 import * as WebBrowser from 'expo-web-browser';
 import { supabase } from '../../lib/supabase';
 
-import { Feature, FX, FM, FUI, useTheme, useS, money, rpc, useQ, useApp, Icon, Section, Empty, Skel, ErrBox, FIcon, Divided, RangeBar, Header, Banner, WalletCard, Checklist, ActionCard, ActivityRow, q } from "./BusinessSpaceShared";
+import { Feature, FX, FM, FUI, useTheme, useS, money, rpc, useQ, useApp, Icon, Row, Section, Empty, Skel, ErrBox, FIcon, Divided, RangeBar, Header, Banner, WalletCard, Checklist, ActionCard, ActivityRow, q } from "./BusinessSpaceShared";
 
 
 export function Home() {
   const accountCopy = useManagedAccountCopy("dictionary.account.vendor.businessspacehomescreen");
 
   const app = useApp(), s = useS(), t = useTheme(), ins = useSafeAreaInsets(), { biz, meta, range } = app;
-  const sum = useQ(() => getBusinessFinancialSummary(app), [biz.id, range.from, range.to, app.tick,isGoodiesWorkspace(app)]);
-  const act = useQ(() => businessActions(app), [biz.id, app.tick,isGoodiesWorkspace(app)]);
-  const feed = useQ(() => businessActivity(app,5), [biz.id, app.tick,isGoodiesWorkspace(app)]);
-  const cnt = useQ(async () => ({
+  const legacyUnavailable=!isGoodiesWorkspace(app)&&meta.legacyListingsAvailable===false&&meta.legacyPayoutsAvailable===false;
+  const sum = useQ(() => legacyUnavailable?Promise.resolve(null):getBusinessFinancialSummary(app), [biz.id, range.from, range.to, app.tick,isGoodiesWorkspace(app),legacyUnavailable]);
+  const act = useQ(() => legacyUnavailable?Promise.resolve(null):businessActions(app), [biz.id, app.tick,isGoodiesWorkspace(app),legacyUnavailable]);
+  const feed = useQ(() => legacyUnavailable?Promise.resolve(null):businessActivity(app,5), [biz.id, app.tick,isGoodiesWorkspace(app),legacyUnavailable]);
+  const cnt = useQ(async () => legacyUnavailable?null:({
     l: isGoodiesWorkspace(app)?[]:await q<any[]>(supabase.from('listings').select('feature,status').eq('business_id', biz.id)),
     p: await q<any[]>(supabase.from('goodies_products').select('id').eq('business_id', biz.id)),
     b: await q<any[]>(supabase.from('goodies_builder_configs').select('builder_id,enabled,config').eq('business_id', biz.id).eq('enabled', true)),
     g: await (async()=>{const {count,error}=await supabase.from('goodies_orders').select('id',{count:'exact',head:true}).eq('business_id',biz.id).not('status','in','(completed,cancelled,declined,expired)');if(error)throw error;return count||0;})(),
     o: isGoodiesWorkspace(app)?[]:await q<any[]>(supabase.from('feature_orders').select('feature,status').eq('business_id', biz.id))
-  }), [biz.id, app.tick,isGoodiesWorkspace(app)]);
+  }), [biz.id, app.tick,isGoodiesWorkspace(app),legacyUnavailable]);
   const validMoney = (value:unknown) => (typeof value==='number'||(typeof value==='string'&&!!value.trim()))&&Number.isFinite(Number(value));
   const summaryValid = !!sum.d && (!isGoodiesWorkspace(app)||sum.d.business_id===biz.id) && validMoney(sum.d.available) && validMoney(sum.d.pending) && validMoney(sum.d.revenue);
   const d = summaryValid ? sum.d : null, refreshing = !!d && (sum.l || act.l);
@@ -50,16 +51,22 @@ export function Home() {
     ? (cnt.d?.p ?? []).length + (cnt.d?.b ?? []).filter((row: any) => row.config?.enabled !== false && row.config?.available !== false).length
     : (cnt.d?.l ?? []).filter((l: any) => l.feature === k && l.status !== 'archived').length;
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, paddingTop: ins.top + 12, paddingBottom: 130, gap: 14 }} showsVerticalScrollIndicator={false}
+    <ScrollView contentContainerStyle={{ padding: 16, paddingTop: ins.top + 8, paddingBottom: 112, gap: 12 }} showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={app.bump} tintColor={t.blue} />}>
       <Header />
       {['setup', 'action'].includes(biz.verification) && !app.regDismissed ? <Banner icon="check-decagram-outline" text={biz.verification === 'action' ? accountCopy('vendor_update_registration','Update your registration documents') : accountCopy('vendor_register_business','Register your business to earn the Verified badge')} cta={accountCopy('vendor_register','Register')} onPress={() => app.go('registration')} onClose={app.dismissReg} /> : null}
       {biz.verification === 'pending' ? <Banner icon="clock-outline" text="Registration is in review" onPress={() => app.go('registration')} /> : null}
       {biz.verification === 'restricted' ? <Banner tone="bad" icon="alert-circle-outline" text="Your business is restricted. View details" onPress={() => app.go('registration')} /> : null}
-      {!isGoodiesWorkspace(app) && !payOK && biz.verification !== 'restricted' ? <Banner text={meta.payout ? 'Payout setup is in review' : 'Add a payout method to receive earnings'} onPress={() => app.sheet('payout')} /> : null}
+      {!isGoodiesWorkspace(app) && meta.legacyPayoutsAvailable!==false && !payOK && biz.verification !== 'restricted' ? <Banner text={meta.payout ? 'Payout setup is in review' : 'Add a payout method to receive earnings'} onPress={() => app.sheet('payout')} /> : null}
       {biz.role === 'owner' && app.onWallet ? <Pressable accessibilityRole="button" onPress={app.onWallet} style={{ alignSelf: 'flex-start', paddingVertical: 8 }}>
         <Text style={s.link}>{accountCopy("copy_open_personal_wallet", "Open personal Wantiss Wallet")}</Text>
       </Pressable> : null}
+      {legacyUnavailable?<View style={{gap:12}}>
+        <Section title={accountCopy("copy_87d8273f3dda","Business Tools")} right={accountCopy('vendor_explore_features','Explore features')} onRight={()=>app.go('explore')}/>
+        {meta.feats.length?<Divided>{meta.feats.map(f=><Row key={f.feature} left={<FIcon k={f.feature} size={32}/>} title={FX.FM[f.feature]?.name} sub={f.feature==='general'?'Products, imports and delivery':f.status==='active'?'Active':f.status} onPress={()=>app.go('feature',{k:f.feature})} right={<Icon name="chevron-right" color={t.mute}/>}/>)}</Divided>:<Empty title="No features yet" cta="Explore features" onCta={()=>app.go('explore')}/>}
+        {meta.feats.some(f=>f.feature==='general'&&f.status==='active')&&biz.verification==='verified'&&['owner','admin'].includes(biz.role)?<Row title="General orders & payouts" sub="Manage orders and payout preferences" onPress={()=>app.go('feature',{k:'general',section:'orders'})} right={<Icon name="chevron-right" color={t.mute}/>}/>:null}
+        <Text style={s.mut}>Combined earnings and activity totals are not available for this workspace. Open each feature to manage its own listings and orders.</Text>
+      </View>:<>
       {sum.l&&!d ? <Skel h={140} /> : sum.e||!d ? <ErrBox e={accountCopy('vendor_financial_summary_unavailable','Financial summary unavailable.')} retry={() => { sum.reload(); app.bump(); }} /> : <WalletCard available={d.available} pending={d.pending} title={isGoodiesWorkspace(app)?accountCopy("copy_d14661766dcc", "GOODIES AVAILABLE"):undefined} payoutLabel={isGoodiesWorkspace(app)?d.wallet_ready?"Wantiss Wallet":"Create Wantiss Wallet":undefined} />}
       {act.e ? <ErrBox e={act.e} retry={act.reload} /> : act.l&&!act.d ? <Skel h={65} /> : null}
       {cnt.e ? <ErrBox e={cnt.e} retry={cnt.reload} /> : null}
@@ -73,14 +80,14 @@ export function Home() {
       ) : (
         <>
           <RangeBar />
-          <View style={s.card}>
-            {sum.e || (!sum.l && !d) ? <ErrBox e="Sales summary unavailable." retry={sum.reload} /> : sum.l && !d ? <Skel h={190} /> : (
+          <View style={{gap:6}}>
+            {sum.e || (!sum.l && !d) ? null : sum.l && !d ? <Skel h={190} /> : (
               <>
                 <View style={[s.row, { alignItems: 'flex-start' }]}>
                   <View style={s.g}><Text style={s.title}>{accountCopy("copy_81920761dd55", "Earnings")}</Text><Text style={s.mut}>{range.label}</Text></View>
                   <View style={{ alignItems: 'flex-end' }}>
                     <Text style={s.big}>{money(rev)}</Text>
-                    <Text style={{ fontSize: 12, fontWeight: '700', color: growth !== null && growth < 0 ? t.bad : t.good }}>{growth === null ? accountCopy("copy_d9420a6d6ec5", "No previous period") : `${growth >= 0 ? '↑' : '↓'} ${Math.abs(growth).toFixed(1)}% vs previous period`}</Text>
+                    <Text style={{ fontSize: 12, fontWeight: '500', color: growth !== null && growth < 0 ? t.bad : t.good }}>{growth === null ? accountCopy("copy_d9420a6d6ec5", "No previous period") : `${growth >= 0 ? '↑' : '↓'} ${Math.abs(growth).toFixed(1)}% vs previous period`}</Text>
                     {prev ? <Text style={s.mut}>{accountCopy("copy_a57b08a480b8", "Previous") + " "}{money(prev)}</Text> : null}
                   </View>
                 </View>
@@ -89,43 +96,35 @@ export function Home() {
                     {ser.map((x, i) => <View key={i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 5 }}><View style={{ width: '68%', minHeight: 4, height: Math.max(4, Math.round((Math.abs(x.v) / mx) * 88)), backgroundColor: t.blue, borderTopLeftRadius: 5, borderTopRightRadius: 5 }} /><Text style={{ fontSize: 9, color: t.mute }}>{i + 1}</Text></View>)}
                   </View>
                 ) : <Empty icon="chart-bar" title={accountCopy("copy_f0fb8cbeeb87", "No sales in this period")} hint={accountCopy('vendor_longer_range','Try a longer range.')} />}
-                <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: t.line, paddingTop: 13, marginTop: 8, gap: 8 }}>
-                  {[['Gross sales', d?.gross], ['Fees', Math.abs(Number(d?.fees ?? 0))], ['Refunds', Math.abs(Number(d?.refunds ?? 0))]].map(([l, v]: any) => <View key={l} style={{ flex: 1 }}><Text style={{ fontSize: 10, color: t.mute }}>{l}</Text><Text style={{ fontSize: 13, fontWeight: '800', color: t.ink, marginTop: 4 }}>{money(v ?? 0)}</Text></View>)}
+                <View style={{ flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line, paddingTop: 13, marginTop: 8, gap: 8 }}>
+                  {[['Gross sales', d?.gross], ['Fees', Math.abs(Number(d?.fees ?? 0))], ['Refunds', Math.abs(Number(d?.refunds ?? 0))]].map(([l, v]: any) => <View key={l} style={{ flex: 1 }}><Text style={{ fontSize: 10, color: t.mute }}>{l}</Text><Text style={{ fontSize: 13, fontWeight: '500', color: t.ink, marginTop: 4 }}>{money(v ?? 0)}</Text></View>)}
                 </View>
               </>
             )}
           </View>
-          <View style={s.card}>
+          <View style={{gap:6}}>
             <Text style={s.title}>{accountCopy("copy_00829ad103a4", "Sales by Feature")}</Text><Text style={s.mut}>{accountCopy("copy_cab0e52e5593", "Share of gross sales ·") + " "}{range.label}</Text>
             {top.length ? <View style={{ marginTop: 4 }}>{top.slice(0, 5).map((x: any, i: number) => { const pc = Math.round((Number(x.amount) / total) * 100); return (
               <View key={x.feature} style={[s.row, { paddingVertical: 10, gap: 12 }, i ? s.div : null]}>
                 <FIcon k={x.feature} size={30} /><Text style={[s.rt, { width: 70 }]} numberOfLines={1}>{FX.FM[x.feature]?.name}</Text>
                 <View style={{ flex: 1, height: 7, borderRadius: 4, backgroundColor: t.chip, overflow: 'hidden' }}><View style={{ width: `${pc}%`, height: 7, borderRadius: 4, backgroundColor: FX.FUI[x.feature]?.color ?? t.blue }} /></View>
-                <Text style={{ width: 38, textAlign: 'right', fontSize: 12, fontWeight: '700', color: t.mute }}>{pc}%</Text>
+                <Text style={{ width: 38, textAlign: 'right', fontSize: 12, fontWeight: '500', color: t.mute }}>{pc}%</Text>
               </View>); })}</View>
               : <Empty icon="chart-donut" title={accountCopy("copy_f0fb8cbeeb87", "No sales in this period")} />}
             {top.length ? <Pressable onPress={() => app.go('charts')} style={{ marginTop: 6 }}><Text style={s.link}>{accountCopy("copy_0b91a6e23937", "View charts →")}</Text></Pressable> : null}
           </View>
           {actions.length ? <ActionCard actions={actions} /> : null}
-          <Section title={accountCopy("copy_87d8273f3dda", "Business Tools")} right={`${meta.feats.length} enabled`} />
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>
-            {meta.feats.slice(0, 5).map(f => (
-              <Pressable key={f.feature} onPress={() => app.go('feature', { k: f.feature })} style={{ width: '31.5%', minHeight: 112, borderRadius: 16, padding: 11, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
-                <FIcon k={f.feature} size={38} /><Text style={[s.rt, { fontSize: 11, marginTop: 8 }]}>{FX.FM[f.feature]?.name}</Text>
-                <Text style={{ fontSize: 10, color: t.mute, marginTop: 3 }}>{f.feature === "general" ? accountCopy("vendor_physical_products","Physical products") : cnt.l ? accountCopy("copy_ba3bbbe10d8b", "Loading…") : cnt.e ? accountCopy("copy_e2544bccb4a3", "Counts unavailable") : `${lcount(f.feature)} listings · ${open(f.feature)} open`}</Text>
-                <Text style={{ fontSize: 10, color: t.good, fontWeight: '700', marginTop: 3 }}>{accountCopy("copy_597137f2c0f6", "● Active")}</Text>
-              </Pressable>))}
-            <Pressable onPress={() => app.go('explore')} style={{ width: '31.5%', minHeight: 112, borderRadius: 16, padding: 11, backgroundColor: t.soft, justifyContent: 'space-between' }}>
-              <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: t.blue, alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={18} color="#fff" /></View>
-              <Text style={{ fontSize: 12, fontWeight: '800', color: t.blue }}>{accountCopy("copy_dcdd5a9d56cf", "Explore more ways to sell")}</Text>
-            </Pressable>
-          </View>
+          <Section title={accountCopy("copy_87d8273f3dda", "Business Tools")} right={accountCopy('vendor_explore_features','Explore features')} onRight={()=>app.go('explore')}/>
+          <View><Divided>
+            {meta.feats.map(f=><Row key={f.feature} left={<FIcon k={f.feature} size={32}/>} title={FX.FM[f.feature]?.name} sub={f.feature==="general"?accountCopy("vendor_physical_products","Physical products"):cnt.l?accountCopy("copy_ba3bbbe10d8b","Loading…"):cnt.e?accountCopy("copy_e2544bccb4a3","Counts unavailable"):`${lcount(f.feature)} listings · ${open(f.feature)} open`} onPress={()=>app.go('feature',{k:f.feature})} right={<Icon name="chevron-right" size={18} color={t.mute}/>}/>)}
+          </Divided></View>
           <Section title={accountCopy("copy_6cb44b56336a", "Recent activity")} right={accountCopy('vendor_latest_updates','Latest updates')} onRight={() => app.go('activity')} />
           <View style={s.cardFlat}>
             {feed.e ? <ErrBox e={feed.e} retry={feed.reload} /> : feed.l && !feed.d ? <View style={{ padding: 12 }}><Skel h={150} /></View> : (feed.d ?? []).length ? <Divided>{(feed.d ?? []).map((a: any) => <ActivityRow key={a.id} a={a} />)}</Divided> : <Empty icon="history" title={accountCopy("copy_0a12b92ce789", "No activity yet")} hint={accountCopy('vendor_activity_hint','Orders, refunds and payouts appear here.')} />}
           </View>
         </>
       )}
+      </>}
     </ScrollView>
   );
 }

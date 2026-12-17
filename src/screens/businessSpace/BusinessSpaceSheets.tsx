@@ -154,7 +154,7 @@ export function PromoSheet() {
     </SheetShell>
   );
 }
-export function PayoutSetupSheet() {const app=useApp();return isGoodiesBusiness(app)?<GoodiesPayoutSetupSheet key={app.biz.id+app.userId}/>:<LegacyPayoutSetupSheet/>;}
+export function PayoutSetupSheet() {const app=useApp(),s=useS();if(!isGoodiesBusiness(app)&&app.meta.legacyPayoutsAvailable===false){const general=app.meta.feats.some(f=>f.feature==='general'&&f.status==='active');return <SheetShell title="Payout settings" onClose={app.closeSheet}><Text style={s.mut}>Combined payout setup is unavailable. Use the payout settings in your active feature.</Text>{general&&app.biz.verification==='verified'&&['owner','admin'].includes(app.biz.role)?<Btn small kind="text" label="General orders & payouts" onPress={()=>app.go('feature',{k:'general',section:'orders'})}/>:null}</SheetShell>;}return isGoodiesBusiness(app)?<GoodiesPayoutSetupSheet key={app.biz.id+app.userId}/>:<LegacyPayoutSetupSheet/>;}
 function LegacyPayoutSetupSheet() {
   const app = useApp(), s = useS(), t = useTheme(), a = useAct(), p = app.meta.payout;
   const start = () => a.run(async () => {
@@ -316,7 +316,7 @@ export function MfaSheet() {
         <View style={{ gap: 10, alignItems: 'center' }}>
           <Text style={[s.mut, { alignSelf: 'flex-start' }]}>Scan with an authenticator app, or enter the key.</Text>
           {xml ? <SvgXml xml={xml} width={170} height={170} /> : null}
-          <Text selectable style={{ color: t.ink, fontWeight: '700', letterSpacing: 1 }}>{f.totp.secret}</Text>
+          <Text selectable style={{ color: t.ink, fontWeight: '500', letterSpacing: 1 }}>{f.totp.secret}</Text>
           <Field style={{ width: 200, textAlign: 'center', letterSpacing: 4 }} keyboardType="number-pad" maxLength={6} value={code} onChangeText={(value: string) => setCode(value.replace(/\D/g, ''))} placeholder="6-digit code" />
           <Btn style={{ alignSelf: 'stretch' }} label="Turn on" busy={a.busy} disabled={code.length !== 6} onPress={verify} />
         </View>

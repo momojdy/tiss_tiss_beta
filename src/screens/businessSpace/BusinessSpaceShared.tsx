@@ -3,7 +3,7 @@ import {usePaletteDocument} from '../../shared/featurePalette/useFeaturePalette'
 import {isGoodiesWorkspace} from '../../services/goodiesSettlement';
 import {label as cmsLabel} from '../../features/Goodies/content';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, AppState, BackHandler, Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, Animated, AppState, BackHandler, Image, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Svg, { Circle, G, Line, Polyline, Rect, SvgXml, Text as SvgText } from 'react-native-svg';
@@ -320,23 +320,23 @@ export const useTheme = () => useContext(ThemeCtx);
 export function useS() {
   const t = useTheme();
   return useMemo(() => StyleSheet.create({
-    card: { backgroundColor: t.card, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: t.line },
-    cardFlat: { backgroundColor: t.card, borderRadius: 20, paddingHorizontal: 16, borderWidth: 1, borderColor: t.line },
-    row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    card: { paddingVertical: 10, gap: 5 },
+    cardFlat: { paddingHorizontal: 0 },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     g: { flex: 1, minWidth: 0 },
-    h1: { fontSize: 22, fontWeight: '800', color: t.ink },
-    title: { fontSize: 16, fontWeight: '800', color: t.ink },
-    rt: { fontSize: 13, fontWeight: '700', color: t.ink },
-    mut: { fontSize: 12, lineHeight: 18, color: t.mute },
-    sub: { fontSize: 11, color: t.mute, marginTop: 3 },
-    big: { fontSize: 19, fontWeight: '800', color: t.ink },
-    ar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
-    div: { borderTopWidth: 1, borderTopColor: t.line },
-    label: { fontSize: 12, fontWeight: '700', color: t.mute, marginTop: 12, marginBottom: 6 },
-    fld: { minHeight: 46, borderWidth: 1, borderColor: t.line, borderRadius: 12, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontSize: 14 },
-    sec: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 3 },
-    secT: { fontSize: 15, fontWeight: '800', color: t.ink },
-    link: { fontSize: 12, fontWeight: '700', color: t.blue },
+    h1: { fontSize: 19, fontWeight: '500', color: t.ink },
+    title: { fontSize: 16, fontWeight: '500', color: t.ink },
+    rt: { fontSize: 14, fontWeight: '400', color: t.ink },
+    mut: { fontSize: 12, lineHeight: 17, color: t.mute },
+    sub: { fontSize: 12, lineHeight: 16, color: t.mute, marginTop: 2 },
+    big: { fontSize: 20, fontWeight: '500', color: t.ink },
+    ar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, minHeight: 48 },
+    div: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line },
+    label: { fontSize: 12, fontWeight: '400', color: t.mute, marginTop: 9, marginBottom: 5 },
+    fld: { minHeight: 42, borderRadius: 8, backgroundColor: t.chip, paddingHorizontal: 11, paddingVertical: 9, color: t.ink, fontSize: 14 },
+    sec: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 3, gap: 8 },
+    secT: { flex: 1, fontSize: 15, fontWeight: '500', color: t.ink },
+    link: { fontSize: 13, fontWeight: '500', color: t.blue },
   }), [t]);
 }
 
@@ -370,8 +370,11 @@ export const uuid = () => (globalThis as any).crypto?.randomUUID?.() ?? `${Date.
 /* ---------- types ---------- */
 export type Status = 'setup' | 'pending' | 'action' | 'restricted' | 'verified';
 export interface Biz { id: string; name: string; logo_url: string | null; verification: Status; catalogue_onboarding?: boolean; payout_ready: boolean; is_live: boolean; role: string; vendor_id?: string | null; goodies_store_id?: string | null; accept_scheduled_orders?: boolean | null; scheduled_order_start_minutes?: number | null; description?: string | null; phone?: string | null; phone_country?: string | null; email?: string | null; address?: string | null; city?: string | null; country?: string | null; website?: string | null; hours?: Record<string, { open: string; close: string; closed: boolean }> | null; delivery_modes?: string[] | null }
+export function catalogueFeatureNeedsVerification(biz: Pick<Biz, 'catalogue_onboarding' | 'verification'>, key: string): boolean {
+  return !!biz.catalogue_onboarding && biz.verification !== 'verified' && key !== 'goodies' && key !== 'general';
+}
 export interface PayRule { method: string; name: string; cap: number; window_days: number; fee: number; eta: string; needs_bank: boolean }
-export interface Meta { feats: { feature: string; status: string }[]; listings: number; unreadN: number; unreadM: number; paletteBusinessId?: string; notificationOrigins?: (PaletteFeature|undefined)[]; messageOrigins?: (PaletteFeature|undefined)[]; payout: { status: string; last4: string | null } | null; rules: PayRule[]; minWithdrawal: number }
+export interface Meta { legacyListingsAvailable?: boolean; legacyPayoutsAvailable?: boolean; feats: { feature: string; status: string }[]; listings: number; unreadN: number; unreadM: number; paletteBusinessId?: string; notificationOrigins?: (PaletteFeature|undefined)[]; messageOrigins?: (PaletteFeature|undefined)[]; payout: { status: string; last4: string | null } | null; rules: PayRule[]; minWithdrawal: number }
 export interface Range { key: string; from: string; to: string; label: string; days: number }
 export const STATUS_UI: Record<Status, { label: string; tone: 'good' | 'warn' | 'bad' | 'mute' }> = { verified: { label: 'Verified', tone: 'good' }, pending: { label: 'In review', tone: 'warn' }, action: { label: 'Action required', tone: 'bad' }, restricted: { label: 'Restricted', tone: 'bad' }, setup: { label: 'Not registered', tone: 'mute' } };
 export const MAX_BUSINESSES = 5;
@@ -464,21 +467,21 @@ export function useAct() {
 }
 
 /* ---------- UI kit ---------- */
-export function Icon({ name, size = 22, color }: any) { const t = useTheme(); return <MaterialCommunityIcons name={name} size={size} color={color ?? t.ink} />; }
+export function Icon({ name, size = 19, color }: any) { const t = useTheme(); return <MaterialCommunityIcons name={name} size={size} color={color ?? t.ink} />; }
 export function Btn({ label, onPress, kind = 'primary', disabled, busy, small, style }: any) {
   const t = useTheme();
-  const bg = kind === 'primary' ? t.blue : kind === 'danger' ? t.badBg : t.chip, fg = kind === 'primary' ? '#fff' : kind === 'danger' ? t.badFg : t.ink;
+  const bg = kind === 'primary' ? t.blue : kind === 'danger' ? t.badBg : kind === 'text' ? 'transparent' : t.chip, fg = kind === 'primary' ? '#fff' : kind === 'danger' ? t.badFg : kind === 'text' ? t.blue : t.ink;
   return (
-    <Pressable accessibilityRole="button" disabled={disabled || busy} onPress={onPress} style={[{ minHeight: small ? 34 : 50, paddingHorizontal: small ? 14 : 18, borderRadius: small ? 10 : 14, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.45 : 1, flexDirection: 'row', gap: 8 }, style]}>
+    <Pressable accessibilityRole="button" disabled={disabled || busy} onPress={onPress} style={[{ minHeight: small ? 36 : 44, paddingHorizontal: small ? 10 : 14, borderRadius: 8, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.45 : 1, flexDirection: 'row', gap: 8 }, style]}>
       {busy ? <ActivityIndicator size="small" color={fg} /> : null}
-      <Text style={{ color: fg, fontWeight: '800', fontSize: small ? 12 : 15 }}>{displayText(label)}</Text>
+      <Text style={{ color: fg, fontWeight: '500', fontSize: small ? 12 : 14 }}>{displayText(label)}</Text>
     </Pressable>
   );
 }
 export function Pill({ tone = 'warn', children }: any) {
   const t = useTheme();
   const m: any = { good: [t.goodBg, t.good], warn: [t.warnBg, t.warn], bad: [t.badBg, t.badFg], mute: [t.chip, t.mute], blue: [t.soft, t.blue] };
-  return <View style={{ alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 99, backgroundColor: m[tone][0] }}><Text style={{ fontSize: 10, fontWeight: '800', color: m[tone][1] }}>{displayText(children)}</Text></View>;
+  return <View style={{ alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 99, backgroundColor: m[tone][0] }}><Text style={{ fontSize: 10, fontWeight: '500', color: m[tone][1] }}>{displayText(children)}</Text></View>;
 }
 export function StatusPill({ s }: { s: Status }) { return <Pill tone={STATUS_UI[s].tone}>{STATUS_UI[s].label}</Pill>; }
 export function Chips({ items, value, onChange }: any) {
@@ -487,7 +490,7 @@ export function Chips({ items, value, onChange }: any) {
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7 }}>
       {items.map((x: any) => { const k = typeof x === 'string' ? x : x.k, l = typeof x === 'string' ? x : x.l, on = value === k; return (
         <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => onChange(k)} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, backgroundColor: on ? t.blue : t.chip }}>
-          <Text style={{ fontSize: 12, fontWeight: '700', color: on ? '#fff' : t.mute }}>{l}</Text>
+          <Text style={{ fontSize: 12, fontWeight: '500', color: on ? '#fff' : t.mute }}>{l}</Text>
         </Pressable>); })}
     </ScrollView>
   );
@@ -496,7 +499,7 @@ export function Seg({ items, value, onChange }: any) {
   const t = useTheme();
   return <View style={{ flexDirection: 'row', backgroundColor: t.chip, borderRadius: 12, padding: 3 }}>{items.map((x: string | {k:string;l:string}) => {
     const key=typeof x==='string'?x:x.k,caption=typeof x==='string'?x:x.l;
-    return <Pressable key={key} onPress={() => onChange(key)} style={{ flex: 1, paddingVertical: 8, borderRadius: 9, alignItems: 'center', backgroundColor: value === key ? t.card : 'transparent' }}><Text style={{ fontSize: 12, fontWeight: '700', color: value === key ? t.ink : t.mute }}>{caption}</Text></Pressable>;
+    return <Pressable key={key} onPress={() => onChange(key)} style={{ flex: 1, paddingVertical: 8, borderRadius: 9, alignItems: 'center', backgroundColor: value === key ? t.card : 'transparent' }}><Text style={{ fontSize: 12, fontWeight: '500', color: value === key ? t.ink : t.mute }}>{caption}</Text></Pressable>;
   })}</View>;
 }
 export function Toggle({ value, onValueChange, disabled, accessibilityLabel }: any) { const t = useTheme(); return <Switch disabled={disabled} accessibilityLabel={accessibilityLabel} value={value} onValueChange={onValueChange} trackColor={{ false: t.line, true: t.blue }} thumbColor="#fff" />; }
@@ -504,50 +507,66 @@ export function Section({ title, right, onRight }: any) { const s = useS(); retu
 export function Field({ label, style, ...rest }: any) { const s = useS(), t = useTheme(); return <View>{label ? <Text style={s.label}>{displayText(label)}</Text> : null}<TextInput placeholderTextColor={t.mute} {...rest} style={[s.fld, style]} /></View>; }
 export function Empty({ icon = 'text-box-search-outline', title, hint, cta, onCta }: any) {
   const t = useTheme();
-  return <View style={{ alignItems: 'center', paddingVertical: 28, paddingHorizontal: 12, gap: 6 }}><Icon name={icon} size={28} color={t.mute} /><Text style={{ fontSize: 14, fontWeight: '800', color: t.ink, textAlign: 'center' }}>{displayText(title)}</Text>{hint ? <Text style={{ fontSize: 12, color: t.mute, textAlign: 'center', lineHeight: 18 }}>{displayText(hint)}</Text> : null}{cta ? <Btn small label={displayText(cta)} onPress={onCta} style={{ marginTop: 8 }} /> : null}</View>;
+  return <View style={{ alignItems: 'center', paddingVertical: 22, paddingHorizontal: 8, gap: 6 }}><Icon name={icon} size={22} color={t.mute} /><Text style={{ fontSize: 14, fontWeight: '500', color: t.ink, textAlign: 'center' }}>{displayText(title)}</Text>{hint ? <Text style={{ fontSize: 12, color: t.mute, textAlign: 'center', lineHeight: 18 }}>{displayText(hint)}</Text> : null}{cta ? <Btn small label={displayText(cta)} onPress={onCta} style={{ marginTop: 8 }} /> : null}</View>;
 }
 export function Skel({ h = 80, style }: any) {
   const t = useTheme(), o = useRef(new Animated.Value(0.5)).current;
   useEffect(() => { const a = Animated.loop(Animated.sequence([Animated.timing(o, { toValue: 1, duration: 700, useNativeDriver: true }), Animated.timing(o, { toValue: 0.5, duration: 700, useNativeDriver: true })])); a.start(); return () => a.stop(); }, [o]);
   return <Animated.View style={[{ height: h, borderRadius: 16, backgroundColor: t.chip, opacity: o }, style]} />;
 }
-export function ErrBox({ e, retry, description }: { e?: unknown; retry: () => unknown; description?: string }) { const s = useS(); return <View style={[s.card, { alignItems: 'center', gap: 8 }]}><Icon name="alert-circle-outline" size={24} color="#C65D2E" /><Text style={s.title}>Couldn't load this</Text><Text style={[s.mut, { textAlign: 'center' }]}>{description ?? errText(e)}</Text><Btn small label="Retry" onPress={retry} /></View>; }
+export function ErrBox({ e, retry, description }: { e?: unknown; retry: () => unknown; description?: string }) { const s = useS(),t=useTheme(); return <View accessibilityRole="alert" style={[s.card,s.row,{alignItems:'center',gap:10}]}><Icon name="alert-circle-outline" size={19} color={t.bad}/><View style={s.g}><Text style={s.rt}>Couldn't load this</Text><Text style={s.mut}>{description ?? errText(e)}</Text></View><Btn small kind="text" label="Retry" onPress={retry}/></View>; }
 export function Loading({ n = 3, h = 70 }: any) { return <View style={{ gap: 10 }}>{Array.from({ length: n }).map((_, i) => <Skel key={i} h={h} />)}</View>; }
 export function Avatar({ text, size = 44, logo, radius, onPress, bg }: any) {
   const t = useTheme(), r = radius ?? size * 0.3;
-  const inner = logo ? <Image source={{ uri: logo }} style={{ width: size, height: size, borderRadius: r }} /> : <View style={{ width: size, height: size, borderRadius: r, backgroundColor: bg ?? t.blue, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontWeight: '800', fontSize: size * 0.34 }}>{displayText(text)}</Text></View>;
+  const inner = logo ? <Image source={{ uri: logo }} style={{ width: size, height: size, borderRadius: r }} /> : <View style={{ width: size, height: size, borderRadius: r, backgroundColor: bg ?? t.blue, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontWeight: '500', fontSize: size * 0.34 }}>{displayText(text)}</Text></View>;
   return onPress ? <Pressable accessibilityRole="button" onPress={onPress}>{inner}</Pressable> : inner;
 }
-export function FIcon({ k, size = 36, indicatorColor }: {k:string;size?:number;indicatorColor?:string}) {
+export function FIcon({ k, size = 32, indicatorColor }: {k:string;size?:number;indicatorColor?:string}) {
   const ui = FX.FUI[k] ?? { icon: 'shape-outline', color: '#6F7890' };
   const color = indicatorColor ?? ui.color;
-  return <View style={{ width: size, height: size, borderRadius: size * 0.34, backgroundColor: `${color}18`, alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name={ui.icon as any} size={size * 0.55} color={color} /></View>;
+  return <View style={{ width: size, height: size, borderRadius: size * 0.23, backgroundColor: `${color}18`, alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name={ui.icon as any} size={size * 0.5} color={color} /></View>;
 }
-export function Row({ left, title, sub, sub2, right, onPress, last }: any) {
+export function Row({ left, title, titleLines, sub, sub2, right, onPress, last }: any) {
   const s = useS();
-  const body = <View style={[s.ar, !last && null]}>{left}<View style={s.g}><Text style={s.rt}>{React.isValidElement(title) ? title : displayText(title)}</Text>{sub ? <Text style={s.sub}>{displayText(sub)}</Text> : null}{sub2 ? <Text style={s.sub}>{displayText(sub2)}</Text> : null}</View>{right}</View>;
-  return onPress ? <Pressable onPress={onPress}>{body}</Pressable> : body;
+  const body = <View style={[s.ar, !last && null]}>{left}<View style={s.g}><Text style={s.rt} numberOfLines={titleLines}>{React.isValidElement(title) ? title : displayText(title)}</Text>{sub ? <Text style={s.sub}>{displayText(sub)}</Text> : null}{sub2 ? <Text style={s.sub}>{displayText(sub2)}</Text> : null}</View>{right}</View>;
+  return onPress ? <Pressable accessibilityRole="button" onPress={onPress}>{body}</Pressable> : body;
 }
 export const Divided = ({ children }: any) => { const s = useS(); const a = React.Children.toArray(children).filter(Boolean); return <>{a.map((c, i) => <View key={i} style={i ? s.div : undefined}>{c}</View>)}</>; };
 
 /** Full-screen page that sits above Home. */
-export function Pg({ title, onBack, right, children, scroll = true, refreshing, onRefresh }: any) {
+export function Pg({ title, onBack, right, toolbar, footer, children, scroll = true, refreshing, onRefresh }: any) {
   const t = useTheme(), s = useS(), ins = useSafeAreaInsets();
   return (
-    <View style={{ ...StyleSheet.absoluteFill, backgroundColor: t.bg, zIndex: 25, paddingTop: ins.top + 8 }}>
-      <View style={{ paddingHorizontal: 16, gap: 4 }}>
-        <Pressable onPress={onBack} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', height: 30 }}><Icon name="chevron-left" size={22} color={t.blue} /><Text style={{ color: t.blue, fontWeight: '800', fontSize: 14 }}>Back</Text></Pressable>
-        <View style={s.row}><Text style={[s.h1, { flex: 1 }]} numberOfLines={1}>{displayText(title)}</Text>{right}</View>
+    <View style={{ ...StyleSheet.absoluteFill, backgroundColor: t.bg, zIndex: 25, paddingTop: ins.top }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingHorizontal: 12, gap: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.line }}>
+        <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="chevron-left" size={24} color={t.blue} /></Pressable>
+        <Text style={[s.h1, { flex: 1 }]} numberOfLines={1}>{displayText(title)}</Text>{right}
       </View>
+      {toolbar}
       {scroll ? (
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: ins.bottom + 60, gap: 14 }} refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={t.blue} /> : undefined}>{children}</ScrollView>
+        <ScrollView style={{flex:1}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingTop: 12, paddingBottom: footer?16:ins.bottom + 24, gap: 12 }} refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={t.blue} /> : undefined}>{children}</ScrollView>
       ) : <View style={{ flex: 1, padding: 16 }}>{children}</View>}
+      {footer?<View style={{paddingHorizontal:16,paddingTop:10,paddingBottom:Math.max(ins.bottom,12),borderTopWidth:StyleSheet.hairlineWidth,borderColor:t.line}}>{footer}</View>:null}
     </View>
   );
 }
 
+/** Compact, scrollable section navigation; selection never changes form values. */
+export function MerchantTabs({ items, value, onChange, disabled }: {items: {k:string;l:string}[];value:string;onChange:(key:string)=>void;disabled?:boolean}) {
+  const t=useTheme();
+  const rail=useRef<ScrollView>(null), offsets=useRef<Record<string,number>>({});
+  useEffect(()=>{if(offsets.current[value] !== undefined)rail.current?.scrollTo({x:Math.max(0, offsets.current[value]-16),animated:true});},[value]);
+  return <View style={{borderBottomWidth:StyleSheet.hairlineWidth,borderColor:t.line}}>
+    <ScrollView ref={rail} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingHorizontal:16,gap:18}}>
+      {items.map(item=><Pressable key={item.k} accessibilityRole="tab" accessibilityState={{selected:item.k===value,disabled}} disabled={disabled} onLayout={e=>{offsets.current[item.k]=e.nativeEvent.layout.x;}} onPress={()=>onChange(item.k)} style={{minHeight:44,justifyContent:'center',borderBottomWidth:2,borderBottomColor:item.k===value?t.blue:'transparent'}}>
+        <Text style={{color:item.k===value?t.blue:t.mute,fontSize:13,fontWeight:item.k===value?'500':'400'}}>{item.l}</Text>
+      </Pressable>)}
+    </ScrollView>
+  </View>;
+}
+
 /** Short bottom sheet used for forms and menus. */
-export function SheetShell({ title, onClose, children, tall }: any) {
+export function SheetShell({ title, onClose, children, tall, footer }: any) {
   const t = useTheme(), s = useS(), ins = useSafeAreaInsets(), { height: H } = useWindowDimensions();
   const translateY = useRef(new Animated.Value(0)).current, startY = useRef(0), onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -575,7 +594,8 @@ export function SheetShell({ title, onClose, children, tall }: any) {
             </View>
             <Pressable onPress={onClose} accessibilityLabel="Close"><Icon name="close" size={24} /></Pressable>
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{children}</ScrollView>
+          <ScrollView style={{flexShrink:1}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{children}</ScrollView>
+          {footer?<View style={{paddingTop:10,borderTopWidth:StyleSheet.hairlineWidth,borderColor:t.line}}>{footer}</View>:null}
         </Animated.View>
       </KeyboardAvoidingView>
     </View>
@@ -704,6 +724,7 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
   const [id, setId] = useState<string | null>(listingId ?? null);
   const [status, setStatus] = useState('draft');
   const [step, setStep] = useState(0);
+  const [expandedRows,setExpandedRows]=useState<Record<string,number|null>>({});
   const [err, setErr] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [up, setUp] = useState<Record<string, number>>({});
@@ -857,7 +878,7 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
   const field = (f: Fld, val: any, on: (x: any) => void, ek: string): React.ReactNode => {
     if (ek === f.k && !visible(f)) return null;
     const e = err[ek];
-    if (f.k === 'variants' && status !== 'draft') return <View key={ek} style={{ marginTop: 16 }}><Text style={s.label}>Variants</Text><Text style={s.mut}>Change variants and stock from the Stock action on the listing.</Text></View>;
+    if (f.k === 'variants' && status !== 'draft') return <View key={ek} style={{ marginTop: 10 }}><Text style={s.label}>Variants</Text><Text style={s.mut}>Change variants and stock from the Stock action on the listing.</Text></View>;
     const lab = <Text style={s.label}>{f.l}{f.req || f.must ? ' *' : ''}</Text>;
     let body: React.ReactNode = null;
     switch (f.t) {
@@ -865,11 +886,11 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
       case 'area': body = <View><TextInput style={[s.fld, { height: 110, paddingTop: 12, textAlignVertical: 'top' }]} multiline value={val ?? ''} placeholderTextColor={t.mute} onChangeText={on} />{f.max ? <Text style={[s.mut, { textAlign: 'right' }]}>{(val ?? '').length}/{f.max}</Text> : null}</View>; break;
       case 'num': case 'money': body = <TextInput style={s.fld} keyboardType={f.t === 'money' ? 'decimal-pad' : 'number-pad'} value={val == null ? '' : String(val)} editable={!(f.k === 'qty' && status !== 'draft')} placeholder={f.t === 'money' ? '0.00' : undefined} placeholderTextColor={t.mute} onChangeText={on} />; break;
       case 'date': case 'dt': case 'time': body = <DateField type={f.t} value={val} onChange={on} />; break;
-      case 'sel': body = <Wrap items={f.opts!} value={val} onChange={on} />; break;
-      case 'chips': body = <Wrap multi items={f.opts!} value={val ?? []} onChange={on} />; break;
-      case 'cat': body = <View style={{ gap: 8 }}><Wrap items={Object.keys(f.tree!)} value={val?.main} onChange={(m: string) => on({ main: m, sub: '' })} />{val?.main ? <Wrap items={f.tree![val.main]} value={val?.sub} onChange={(x: string) => on({ ...val, sub: x })} /> : null}</View>; break;
+      case 'sel': body = f.opts!.length > 4 ? <OptionPicker title={f.l} items={f.opts!} value={val} onChange={on}/> : <Wrap items={f.opts!} value={val} onChange={on}/>; break;
+      case 'chips': body = f.opts!.length > 6 ? <OptionPicker multi title={f.l} items={f.opts!} value={val ?? []} onChange={on}/> : <Wrap multi items={f.opts!} value={val ?? []} onChange={on}/>; break;
+      case 'cat': body = <View style={{ gap: 8 }}><OptionPicker title="Category" items={Object.keys(f.tree!)} value={val?.main} onChange={(m: string) => on({ main: m, sub: '' })}/>{val?.main && f.tree![val.main] ? <OptionPicker title="Subcategory" items={f.tree![val.main]} value={val?.sub} onChange={(x: string)=>on({...val,sub:x})}/> : null}</View>; break;
       case 'bool': return (
-        <View key={ek} style={{ marginTop: 16 }}><View style={[s.card, s.row, { paddingVertical: 10 }]}><Text style={[s.rt, { flex: 1 }]}>{f.l}{f.must ? ' *' : ''}</Text><Toggle value={!!val} onValueChange={on} /></View>{f.help ? <Text style={s.mut}>{f.help}</Text> : null}{e ? <Text style={wzErr(t)}>{e}</Text> : null}</View>
+        <View key={ek} style={{ marginTop: 10 }}><View style={[s.row, { paddingVertical: 4 }]}><Text style={[s.rt, { flex: 1 }]}>{f.l}{f.must ? ' *' : ''}</Text><Toggle value={!!val} onValueChange={on} /></View>{f.help ? <Text style={s.mut}>{f.help}</Text> : null}{e ? <Text style={wzErr(t)}>{e}</Text> : null}</View>
       );
       case 'cal': body = <BlockCalendar value={val ?? []} onChange={on} />; break;
       case 'photos': {
@@ -880,7 +901,7 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
               {a.map((p, i) => (
                 <View key={p} style={{ width: '31%', aspectRatio: 1, borderRadius: 12, overflow: 'hidden', backgroundColor: t.chip }}>
                   {f.priv ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="file-document-outline" size={26} color={t.mute} /><Text style={{ fontSize: 9, color: t.mute }}>{p.split('.').pop()}</Text></View> : <Image source={{ uri: publicUrl(p) }} style={{ flex: 1 }} />}
-                  {i === 0 && !f.priv ? <View style={{ position: 'absolute', left: 6, top: 6, backgroundColor: t.blue, borderRadius: 99, paddingHorizontal: 6, paddingVertical: 2 }}><Text style={{ color: '#fff', fontSize: 10, fontWeight: '700' }}>Cover</Text></View> : null}
+                  {i === 0 && !f.priv ? <View style={{ position: 'absolute', left: 6, top: 6, backgroundColor: t.blue, borderRadius: 99, paddingHorizontal: 6, paddingVertical: 2 }}><Text style={{ color: '#fff', fontSize: 10, fontWeight: '500' }}>Cover</Text></View> : null}
                   <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', justifyContent: 'flex-end', gap: 3, padding: 4, backgroundColor: 'rgba(0,0,0,0.35)' }}>
                     {i > 0 ? <MiniBtn icon="chevron-left" onPress={() => moveAsset(f, i, -1)} /> : null}
                     {i < a.length - 1 ? <MiniBtn icon="chevron-right" onPress={() => moveAsset(f, i, 1)} /> : null}
@@ -889,7 +910,7 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
                 </View>
               ))}
               {Array.from({ length: up[f.k] ?? 0 }).map((_, i) => <Skel key={`u${i}`} h={100} style={{ width: '31%', aspectRatio: 1, height: undefined }} />)}
-              {a.length < (f.max ?? 10) ? <Pressable onPress={() => addAssets(f)} style={{ width: '31%', aspectRatio: 1, borderRadius: 12, backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={24} color={t.blue} /><Text style={{ color: t.blue, fontWeight: '700', fontSize: 12 }}>Add</Text></Pressable> : null}
+              {a.length < (f.max ?? 10) ? <Pressable onPress={() => addAssets(f)} style={{ width: '31%', aspectRatio: 1, borderRadius: 12, backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={24} color={t.blue} /><Text style={{ color: t.blue, fontWeight: '500', fontSize: 12 }}>Add</Text></Pressable> : null}
             </View>
             <Text style={s.mut}>{a.length}/{f.max ?? 10}{f.min ? ` · minimum ${f.min}` : ''}</Text>
           </View>
@@ -899,22 +920,30 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
       case 'file': body = <Pressable onPress={() => addMedia(f)} style={[s.card, s.row]}><Icon name={val ? 'check-circle' : 'upload'} color={val ? t.good : t.blue} /><Text style={[s.rt, { flex: 1 }]} numberOfLines={1}>{up[f.k] ? 'Uploading…' : val ? String(val).split('/').pop() : 'Choose a file'}</Text></Pressable>; break;
       case 'rows': {
         const rows: V[] = val ?? [];
-        body = (
-          <View style={{ gap: 10 }}>
-            {rows.map((r, i) => (
-              <View key={i} style={[s.card, { paddingTop: 4 }]}>
-                {f.sub!.map(sf => field(sf, r[sf.k], x => on(rows.map((q2, j) => (j === i ? { ...q2, [sf.k]: x } : q2))), `${f.k}.${i}.${sf.k}`))}
-                <Pressable onPress={() => on(rows.filter((_, j) => j !== i))} style={{ marginTop: 10 }}><Text style={{ color: t.badFg, fontWeight: '700' }}>Remove</Text></Pressable>
-              </View>
-            ))}
-            <Btn small label="+ Add row" kind="soft" onPress={() => on([...rows, {}])} style={{ alignSelf: 'flex-start' }} />
-          </View>
-        );
+        const firstError=rows.findIndex((_,i)=>Object.keys(err).some(k=>k.startsWith(`${f.k}.${i}.`)));
+        const selected=expandedRows[ek]===undefined?firstError:expandedRows[ek];
+        body = <View>
+          {rows.map((r,i)=>{
+            const invalid=Object.keys(err).some(k=>k.startsWith(`${f.k}.${i}.`));
+            const opened=selected===i;
+            const summary=f.sub!.map(sf=>r[sf.k]).filter(x=>x!==undefined&&x!==null&&x!=='').map(String).join(' · ');
+            return <View key={i} style={i?s.div:undefined}>
+              <Pressable onPress={()=>setExpandedRows(prev=>({...prev,[ek]:opened?null:i}))} accessibilityRole="button" accessibilityState={{expanded:opened}} style={s.ar}>
+                <View style={s.g}><Text style={s.rt} numberOfLines={2}>{summary||`Item ${i+1}`}</Text>{invalid?<Text style={wzErr(t)}>Needs attention</Text>:null}</View><Icon name={opened?'chevron-up':'chevron-down'} size={18} color={t.mute}/>
+              </Pressable>
+              {opened?<View style={{paddingBottom:10}}>
+                {f.sub!.map(sf=>field(sf,r[sf.k],x=>on(rows.map((q2,j)=>j===i?{...q2,[sf.k]:x}:q2)),`${f.k}.${i}.${sf.k}`))}
+                <Btn small kind="danger" label="Remove" onPress={()=>{on(rows.filter((_,j)=>j!==i));setExpandedRows(prev=>({...prev,[ek]:null}));}} style={{alignSelf:'flex-start',marginTop:8}}/>
+              </View>:null}
+            </View>;
+          })}
+          <Btn small label={f.k==='variants'?'+ Add variant':'+ Add item'} kind="text" onPress={()=>{setExpandedRows(prev=>({...prev,[ek]:rows.length}));on([...rows,{}]);}} style={{alignSelf:'flex-start'}}/>
+        </View>;
         break;
       }
       default: return null;
     }
-    return <View key={ek} style={{ marginTop: 16 }}>{lab}{body}{f.help && f.t !== 'photos' ? <Text style={s.mut}>{f.help}</Text> : null}{e ? <Text style={wzErr(t)}>{e}</Text> : null}</View>;
+    return <View key={ek} style={{ marginTop: 10 }}>{lab}{body}{f.help && f.t !== 'photos' ? <Text style={s.mut}>{f.help}</Text> : null}{e ? <Text style={wzErr(t)}>{e}</Text> : null}</View>;
   };
 
   const stepErrors = (i: number) => FX.validate(fe, v, 'publish', fe.steps[i].f);
@@ -929,7 +958,7 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
     setBusy(false);
   };
   const next = async () => {
-    const e = stepErrors(step); setErr(e);
+    const e = stepErrors(step); setErr(e); setExpandedRows({});
     if (Object.keys(e).length) { onToast('Complete the highlighted fields'); return; }
     if (!acquire()) return;
     try { if (FX.titleOf(fe, v) || id) await save(); setStep(step + 1); } catch (x) { onToast(errText(x)); } finally { release(); }
@@ -943,7 +972,7 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
   const publish = async () => {
     const e = FX.validate(fe, v, 'publish');
     if (Object.keys(e).length) {
-      setErr(e);
+      setErr(e); setExpandedRows({});
       const bad = fe.steps.findIndex(st => st.f.some(f => e[f.k] || Object.keys(e).some(k => k.startsWith(`${f.k}.`))));
       setStep(bad >= 0 ? bad : 0); onToast('Some fields need attention'); return;
     }
@@ -980,20 +1009,13 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
   const editing = !!listingId, titles = [...fe.steps.map(x => x.t), 'Review'];
   return (
     <View style={{ ...StyleSheet.absoluteFill, backgroundColor: t.bg, zIndex: 40 }}>
-      <View style={{ backgroundColor: t.card, paddingTop: ins.top + 6, borderBottomWidth: 1, borderBottomColor: t.line }}>
+      <View style={{ backgroundColor: t.card, paddingTop: ins.top + 6, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.line }}>
         <View style={[s.row, { paddingHorizontal: 16, paddingBottom: 8, justifyContent: 'space-between' }]}>
-          <Pressable onPress={close} style={s.row}><Icon name="close" size={20} color={t.blue} /><Text style={{ color: t.blue, fontWeight: '800' }}>Close</Text></Pressable>
+          <Pressable onPress={close} style={s.row}><Icon name="close" size={20} color={t.blue} /><Text style={{ color: t.blue, fontWeight: '500' }}>Close</Text></Pressable>
           <Text style={[s.rt, { fontSize: 14 }]}>{editing ? 'Edit listing' : fe.add}</Text>
-          {editing && status !== 'draft' ? <View style={{ width: 70 }} /> : <Pressable disabled={busy} onPress={draft}><Text style={{ color: t.blue, fontWeight: '800' }}>Save draft</Text></Pressable>}
+          {editing && status !== 'draft' ? <View style={{ width: 70 }} /> : <Pressable disabled={busy} onPress={draft}><Text style={{ color: t.blue, fontWeight: '500' }}>Save draft</Text></Pressable>}
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 10, gap: 4 }}>
-          {titles.map((x, i) => (
-            <Pressable key={x} onPress={() => i <= step && setStep(i)} style={[s.row, { gap: 6, paddingVertical: 4, paddingLeft: 5, paddingRight: 10, borderRadius: 99, backgroundColor: i === step ? t.chip : 'transparent' }]}>
-              <View style={{ width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: i === step ? t.blue : i < step ? '#1F9D6B' : t.chip }}><Text style={{ fontSize: 11, fontWeight: '800', color: i <= step ? '#fff' : t.mute }}>{i < step ? '✓' : i + 1}</Text></View>
-              <Text style={{ fontSize: 12, fontWeight: '700', color: i === step ? t.ink : t.mute }}>{x}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
+        <MerchantTabs items={titles.map((l,i)=>({l,k:String(i)}))} value={String(step)} disabled={busy} onChange={key=>{const i=Number(key);if(i<=step)setStep(i);}}/>
       </View>
       <ScrollView ref={bodyRef} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 18, paddingBottom: 40 }}>
         {step < last ? (
@@ -1020,7 +1042,7 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
           </View>
         )}
       </ScrollView>
-      <View style={[s.row, { padding: 14, paddingBottom: ins.bottom + 12, backgroundColor: t.card, borderTopWidth: 1, borderTopColor: t.line }]}>
+      <View style={[s.row, { padding: 14, paddingBottom: ins.bottom + 12, backgroundColor: t.card, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line }]}>
         <Btn kind="soft" label="Back" disabled={busy || step === 0} onPress={() => setStep(step - 1)} style={{ flex: 0.4 }} />
         {step < last ? <Btn label={step === last - 1 ? 'Review' : 'Next'} busy={busy} onPress={next} style={{ flex: 1 }} />
           : <Btn label={fe.approval ? 'Submit for review' : editing && status !== 'draft' ? 'Save changes' : 'Publish'} busy={busy} onPress={publish} style={{ flex: 1 }} />}
@@ -1030,13 +1052,37 @@ export function ListingWizard({ biz, feature, listingId, onClose, onDone, onToas
 }
 export const wzErr = (t: Theme) => ({ color: t.badFg, fontSize: 12, fontWeight: '600' as const, marginTop: 4 });
 export function MiniBtn({ icon, onPress }: any) { return <Pressable onPress={onPress} style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name={icon} size={14} color="#182033" /></Pressable>; }
+/** A short picker instead of an entire wall of category/option chips. */
+export function OptionPicker({ title, items, value, onChange, multi=false }: {title:string;items:string[];value:any;onChange:(value:any)=>void;multi?:boolean}) {
+  const t=useTheme(),s=useS(),[open,setOpen]=useState(false),[search,setSearch]=useState('');
+  const selected=(option:string)=>multi?(value??[]).includes(option):value===option;
+  const choose=(option:string)=>{onChange(multi?(selected(option)?(value??[]).filter((x:string)=>x!==option):[...(value??[]),option]):option);if(!multi)setOpen(false);};
+  return <>
+    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={()=>{setSearch('');setOpen(true);}} style={[s.fld,s.row]}>
+      <Text style={{flex:1,color:multi?(value?.length?t.ink:t.mute):(value?t.ink:t.mute),fontSize:14}} numberOfLines={1}>{multi?(value?.length?value.join(', '):`Select ${title.toLowerCase()}`):(value||`Select ${title.toLowerCase()}`)}</Text><Icon name="chevron-down" color={t.mute}/>
+    </Pressable>
+    <Modal transparent animationType="fade" visible={open} onRequestClose={()=>setOpen(false)}>
+      <View style={{flex:1,justifyContent:'flex-end'}}>
+        <Pressable accessibilityLabel="Dismiss picker" style={{...StyleSheet.absoluteFill,backgroundColor:t.scrim}} onPress={()=>setOpen(false)}/>
+        <View style={{backgroundColor:t.card,borderTopLeftRadius:16,borderTopRightRadius:16,padding:16,paddingBottom:28,maxHeight:'75%'}}>
+          <View style={s.row}><Text style={[s.title,s.g]}>{title}</Text><Btn kind="text" small label={multi?'Done':'Close'} onPress={()=>setOpen(false)}/></View>
+          {items.length>6?<Field value={search} onChangeText={setSearch} placeholder="Search options" autoCorrect={false}/>:null}
+          <ScrollView keyboardShouldPersistTaps="handled">
+            {items.filter(o=>o.toLowerCase().includes(search.toLowerCase())).map(option=><Pressable key={option} accessibilityRole={multi?'checkbox':'radio'} accessibilityState={{checked:selected(option)}} onPress={()=>choose(option)} style={[s.ar,s.div]}><Text style={[s.rt,s.g,{color:selected(option)?t.blue:t.ink}]}>{option}</Text>{selected(option)?<Icon name="check" color={t.blue}/>:null}</Pressable>)}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  </>;
+}
+
 export function Wrap({ items, value, onChange, multi }: any) {
   const t = useTheme();
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {items.map((o: string) => { const on = multi ? (value ?? []).includes(o) : value === o; return (
         <Pressable key={o} onPress={() => onChange(multi ? (on ? value.filter((x: string) => x !== o) : [...(value ?? []), o]) : o)} style={{ paddingHorizontal: 13, paddingVertical: 8, borderRadius: 99, backgroundColor: on ? t.blue : t.chip }}>
-          <Text style={{ fontSize: 12, fontWeight: '700', color: on ? '#fff' : t.mute }}>{o}</Text>
+          <Text style={{ fontSize: 12, fontWeight: '500', color: on ? '#fff' : t.mute }}>{o}</Text>
         </Pressable>); })}
     </View>
   );
@@ -1052,7 +1098,7 @@ export function RangeBar() {
     <View style={{ flexDirection: 'row', gap: 7 }}>
       {items.map(k => { const on = app.range.key === (k === 'Custom' ? 'custom' : k); return (
         <Pressable key={k} onPress={() => (k === 'Custom' ? app.sheet('custom') : app.setRange(presetRange(k)))} style={{ flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 11, backgroundColor: on ? t.soft : t.card, borderWidth: 1, borderColor: on ? t.blue : t.line }}>
-          <Text style={{ fontSize: 12, fontWeight: '700', color: on ? t.blue : t.mute }}>{k}</Text>
+          <Text style={{ fontSize: 12, fontWeight: '500', color: on ? t.blue : t.mute }}>{k}</Text>
         </Pressable>); })}
     </View>
   );
@@ -1079,15 +1125,15 @@ export function Header() {
   const currentMeta=app.meta.paletteBusinessId===b.id ? app.meta : null;
   const notice=aggregateIndicator(palette,currentMeta?.notificationOrigins??[],mode,'notificationIndicator',t.blue);
   const message=aggregateIndicator(palette,currentMeta?.messageOrigins??[],mode,'messageIndicator',t.blue);
-  const badge = (n: number, color: string) => n > 0 ? <View style={{ position: 'absolute', top: -5, right: -5, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: color, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Text style={{ color: contrastInk(color), fontSize: 10, fontWeight: '800' }}>{n}</Text></View> : null;
+  const badge = (n: number, color: string) => n > 0 ? <View style={{ position: 'absolute', top: -5, right: -5, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: color, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Text style={{ color: contrastInk(color), fontSize: 10, fontWeight: '500' }}>{n}</Text></View> : null;
   const btn = (icon: string, n: number, onPress: () => void, label: string, color: string) => <Pressable accessibilityLabel={label} onPress={onPress} style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: t.chip, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={21} />{badge(n,color)}</Pressable>;
   return (
     <View style={[s.row, { gap: 11 }]}>
       <Avatar text={initials(app.name || app.email)} size={44} radius={15} onPress={() => app.sheet('profile')} />
       <View style={s.g}>
-        <Text style={{ fontSize: 19, fontWeight: '800', color: t.ink }} numberOfLines={1}>{greeting()}, {(app.name || 'there').split(' ')[0]}</Text>
+        <Text style={{ fontSize: 19, fontWeight: '500', color: t.ink }} numberOfLines={1}>{greeting()}, {(app.name || 'there').split(' ')[0]}</Text>
         <Pressable onPress={() => app.sheet('switch')} style={[s.row, { gap: 5, marginTop: 3 }]}>
-          <Text style={{ color: t.mute, fontWeight: '700', fontSize: 13, flexShrink: 1 }} numberOfLines={1}>{b.name}</Text>
+          <Text style={{ color: t.mute, fontWeight: '500', fontSize: 13, flexShrink: 1 }} numberOfLines={1}>{b.name}</Text>
           {b.verification === 'verified' ? <Icon name="check-decagram" size={15} color={t.blue} /> : b.verification === 'setup' ? null : <StatusPill s={b.verification} />}
           <Icon name="chevron-down" size={15} color={t.mute} />
         </Pressable>
@@ -1102,7 +1148,7 @@ export function Banner({ icon = 'credit-card-outline', text, onPress, tone = 'so
   return (
     <Pressable onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, backgroundColor: bad ? t.badBg : t.soft }}>
       <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: t.card, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={20} color={bad ? t.badFg : t.blue} /></View>
-      <Text style={{ flex: 1, fontSize: 13, fontWeight: '700', color: bad ? t.badFg : t.blue }}>{displayText(text)}</Text>
+      <Text style={{ flex: 1, fontSize: 13, fontWeight: '500', color: bad ? t.badFg : t.blue }}>{displayText(text)}</Text>
       {cta ? <Btn small label={displayText(cta)} onPress={onPress} /> : <Icon name="arrow-right" size={18} color={bad ? t.badFg : t.blue} />}
       {onClose ? <Pressable onPress={onClose} accessibilityLabel="Dismiss" hitSlop={10}><Icon name="close" size={18} color={t.mute} /></Pressable> : null}
     </Pressable>
@@ -1113,12 +1159,12 @@ export function WalletCard({ available, pending, title, payoutLabel }: any) {
   const setup = payoutLabel ?? (p?.status === 'verified' ? `•••• ${p.last4 ?? ''}` : p ? 'Verifying' : 'Not ready');
   return (
     <Pressable onPress={() => app.panel('payouts')} style={{ borderRadius: 22, backgroundColor: LIGHT.blue, padding: 20 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Text style={{ fontSize: 10, fontWeight: '800', letterSpacing: 1.2, color: '#DDE5FF' }}>{title || 'AVAILABLE BALANCE'}</Text><Icon name="shield-check-outline" size={20} color="#DDE5FF" /></View>
-      <Text style={{ fontSize: 34, fontWeight: '800', color: '#fff', marginTop: 10 }}>{money(available)}</Text>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Text style={{ fontSize: 10, fontWeight: '500', letterSpacing: 1.2, color: '#DDE5FF' }}>{title || 'AVAILABLE BALANCE'}</Text><Icon name="shield-check-outline" size={20} color="#DDE5FF" /></View>
+      <Text style={{ fontSize: 34, fontWeight: '500', color: '#fff', marginTop: 10 }}>{money(available)}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18, marginTop: 20 }}>
-        <View><Text style={{ fontSize: 11, color: '#DDE5FF' }}>Pending</Text><Text style={{ fontSize: 14, fontWeight: '700', color: '#fff', marginTop: 3 }}>{money(pending)}</Text></View>
+        <View><Text style={{ fontSize: 11, color: '#DDE5FF' }}>Pending</Text><Text style={{ fontSize: 14, fontWeight: '500', color: '#fff', marginTop: 3 }}>{money(pending)}</Text></View>
         <View style={{ height: 34, width: 1, backgroundColor: 'rgba(255,255,255,.3)' }} />
-        <View><Text style={{ fontSize: 11, color: '#DDE5FF' }}>Payout method</Text><Text style={{ fontSize: 14, fontWeight: '700', color: '#fff', marginTop: 3 }}>{setup}</Text></View>
+        <View><Text style={{ fontSize: 11, color: '#DDE5FF' }}>Payout method</Text><Text style={{ fontSize: 14, fontWeight: '500', color: '#fff', marginTop: 3 }}>{setup}</Text></View>
       </View>
     </Pressable>
   );
@@ -1150,7 +1196,7 @@ export function ActionCard({ actions }: any) {
   return (
     <View style={{ gap: 10 }}>
       <View style={s.sec}><Text style={s.secT}>Action Required</Text><Pressable accessibilityLabel="See all actions" onPress={() => app.go('actions')} style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}><Icon name="chevron-right" size={18} color={t.blue} /></Pressable></View>
-      <View style={{ borderWidth: 2, borderStyle: 'dotted', borderColor: t.blue, borderRadius: 20, backgroundColor: t.card, paddingHorizontal: 16, maxHeight: 4 * 66 + 4 }}>
+      <View style={{ borderRadius: 10, backgroundColor: t.card, paddingHorizontal: 12, maxHeight: 4 * 66 + 4 }}>
         <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false}><Divided>{actions.map((a: any, i: number) => <ActionRow key={i} a={a} />)}</Divided></ScrollView>
       </View>
     </View>
@@ -1158,7 +1204,7 @@ export function ActionCard({ actions }: any) {
 }
 export function ActivityRow({ a }: any) {
   const t = useTheme(), refund = a.kind === 'refund', money_ = a.amount != null;
-  return <Row left={<View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: refund ? t.ref : t.soft, alignItems: 'center', justifyContent: 'center' }}><Icon name={refund ? 'cash-refund' : 'history'} size={17} color={refund ? t.bad : t.blue} /></View>} title={a.title} sub={`${a.feature ? FX.FM[a.feature]?.name ?? 'Business' : 'Business'} · ${ago(a.at)}`} right={money_ ? <Text style={{ fontSize: 11, fontWeight: '800', color: Number(a.amount) < 0 ? t.bad : t.good }}>{Number(a.amount) < 0 ? '−' : '+'}{money(Math.abs(Number(a.amount)))}</Text> : null} />;
+  return <Row left={<View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: refund ? t.ref : t.soft, alignItems: 'center', justifyContent: 'center' }}><Icon name={refund ? 'cash-refund' : 'history'} size={17} color={refund ? t.bad : t.blue} /></View>} title={a.title} sub={`${a.feature ? FX.FM[a.feature]?.name ?? 'Business' : 'Business'} · ${ago(a.at)}`} right={money_ ? <Text style={{ fontSize: 11, fontWeight: '500', color: Number(a.amount) < 0 ? t.bad : t.good }}>{Number(a.amount) < 0 ? '−' : '+'}{money(Math.abs(Number(a.amount)))}</Text> : null} />;
 }
 
 /* ---------- pages ---------- */

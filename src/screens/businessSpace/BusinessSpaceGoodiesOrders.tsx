@@ -2,7 +2,7 @@ import {GoodiesVendorError as ErrBox} from './BusinessSpaceGoodiesFeedback';
 import {useGoodiesVendorLabels} from './BusinessSpaceGoodiesLabels';
 import {setGoodiesCashAcceptance} from '../../services/goodiesSettlement';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Text, View, Pressable, Image } from 'react-native';
+import { Text, View, Pressable, Image, StyleSheet } from 'react-native';
 import { decode } from 'base64-arraybuffer';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as ImageManipulator from 'expo-image-manipulator';
@@ -257,14 +257,14 @@ export function GoodiesOrdersPage() {
       <Pg title={label("lbl.vendor.orders.9b730cbf1e","Goodies orders")} onBack={app.back} refreshing={orders.l} onRefresh={orders.reload}>
         <View style={{ gap: 10 }}>
           {assignmentError ? <Text style={{color:'#8D3932'}}>{label("lbl.vendor.orders.1f585d7d3d","Courier assignments could not refresh. Pull down to try again.")}</Text> : null}
-          <View style={{padding:14,borderRadius:14,borderWidth:1,borderColor:'#DCE4D7',backgroundColor:'#fff',gap:7}}>
-            <Text style={{fontWeight:'800',fontSize:14,color:'#1A2517'}}>{label("lbl.vendor.orders.eda24c6958","Cash on delivery")}</Text>
+          <View style={{paddingVertical:12,gap:7}}>
+            <Text style={{fontWeight:'500',fontSize:14,color:'#1A2517'}}>{label("lbl.vendor.orders.eda24c6958","Cash on delivery")}</Text>
             <Text style={{fontSize:12,lineHeight:18,color:'#5F6B5A'}}>{label("lbl.vendor.orders.556b1fc32c","Wantiss Wallet is the default payment method. Cash on delivery is available when your store and an eligible courier both enable it.")}</Text>
             {cashLoading ? <Text>{label("lbl.vendor.orders.c04fbcb627","Loading cash settings…")}</Text> : cashLoadError ? <ErrBox e={label("lbl.vendor.orders.2e4c05df9f","Could not load cash settings.")} retry={()=>setCashAttempt(n=>n+1)} /> : null}
             <Btn label={cashBusy ? label("lbl.vendor.orders.56a2285c5b","Saving…") : cashEnabled ? label("lbl.vendor.orders.7e0982279c","Disable cash on delivery") : label("lbl.vendor.orders.8cafc23055","Enable cash on delivery")} busy={cashBusy} disabled={!canManage || !storeId || cashBusy || cashLoading || cashLoadError} onPress={() => void toggleCash()} />
           </View>
           <View style={{ padding: 14, borderRadius: 16, backgroundColor: '#EAF4E5', gap: 4 }}>
-            <Text style={{ fontWeight: '800', fontSize: 15, color: '#234A25' }}>{pending.length}  {label("lbl.vendor.orders.1bda586997","awaiting response on this page")}</Text>
+            <Text style={{ fontWeight: '500', fontSize: 15, color: '#234A25' }}>{pending.length}  {label("lbl.vendor.orders.1bda586997","awaiting response on this page")}</Text>
             <Text style={{ fontSize: 12, lineHeight: 18, color: '#38583A' }}>{label("lbl.vendor.orders.e5116ca1f1","Please accept or decline each new order within 15 minutes. Orders not answered in time are automatically cancelled and the items are returned to your available stock.")}</Text>
           </View>
           {orders.l && !orders.d ? <><Skel h={110} /><Skel h={110} /></> : null}
@@ -272,9 +272,9 @@ export function GoodiesOrdersPage() {
           {!orders.l && !orders.e && !(orders.d || []).length ? <Empty icon="receipt-text-outline" title={label("lbl.vendor.orders.958e5dc8da","No Goodies orders yet")} hint={label("lbl.vendor.orders.ccc3d63c6f","New customer orders will appear here with a 15-minute response window.")} /> : null}
           {(orders.d || []).map(order => {
             const canRespond = order.status === 'placed' && !!order.acceptance_deadline_at && new Date(order.acceptance_deadline_at).getTime() > Date.now();
-            return <View key={order.id} style={{ padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#DCE4D7', backgroundColor: '#fff', gap: 8 }}>
+            return <View key={order.id} style={{ paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#DCE4D7', gap: 8 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <Text style={{ fontWeight: '800', fontSize: 15, color: '#1A2517' }}>{order.order_code}</Text>
+                <Text style={{ fontWeight: '500', fontSize: 15, color: '#1A2517' }}>{order.order_code}</Text>
                 <Pill tone={order.status === 'placed' ? 'warn' : order.status === 'accepted' || order.status === 'preparing' || order.status === 'ready' || order.status === 'completed' ? 'good' : order.status === 'declined' || order.status === 'expired' ? 'bad' : 'mute'}>{status(order.status)}</Pill>
               </View>
               <Text style={{ color: '#5F6B5A', fontSize: 12 }}>{order.order_type === 'pickup' ? label("lbl.vendor.orders.a51122c100","Pickup") : label("lbl.vendor.orders.9631af52c6","Delivery")} · {fmt(order.created_at)}{order.scheduled_for ? ' '+label("lbl.vendor.orders.94ce937116","· Scheduled fulfilment:")+' ' + fmt(order.scheduled_for) : ''}</Text>
@@ -288,8 +288,8 @@ export function GoodiesOrdersPage() {
                   const photo = item.photo || item.photo_url || productPhotos[String(item.id || '')] || '';
                   return <View key={String(item.k || item.id || index)} style={{flexDirection:'row',alignItems:'center',gap:10}}>
                     {photo ? <Image source={{uri:String(photo)}} style={{width:52,height:52,borderRadius:10,backgroundColor:'#EEF1EB'}} resizeMode="cover" /> : <View style={{width:52,height:52,borderRadius:10,backgroundColor:'#EEF1EB',alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:24}}>{item.e || '🛍️'}</Text></View>}
-                    <View style={{flex:1}}><Text style={{fontSize:13,fontWeight:'700',color:'#1A2517'}}>{(item.q || 1) + '× ' + (item.n || label("lbl.vendor.orders.ecdda59aea","Item"))}</Text>{item.d ? <Text style={{fontSize:11,color:'#5F6B5A',marginTop:2}}>{item.d}</Text> : null}</View>
-                    <Text style={{fontSize:12,fontWeight:'700',color:'#1A2517'}}>{money(Number(item.p || 0) * Number(item.q || 1))}</Text>
+                    <View style={{flex:1}}><Text style={{fontSize:13,fontWeight:'500',color:'#1A2517'}}>{(item.q || 1) + '× ' + (item.n || label("lbl.vendor.orders.ecdda59aea","Item"))}</Text>{item.d ? <Text style={{fontSize:11,color:'#5F6B5A',marginTop:2}}>{item.d}</Text> : null}</View>
+                    <Text style={{fontSize:12,fontWeight:'500',color:'#1A2517'}}>{money(Number(item.p || 0) * Number(item.q || 1))}</Text>
                   </View>;
                 })}
               </View>
@@ -311,8 +311,8 @@ export function GoodiesOrdersPage() {
                   <Text style={{ color: '#1A2517', fontSize: 12 }}>−{money(order.platform_commission_amount)}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                  <Text style={{ color: '#1A2517', fontSize: 13, fontWeight: '800' }}>{label("lbl.vendor.orders.5c3027fc66","Your net product earnings")}</Text>
-                  <Text style={{ color: '#1A2517', fontSize: 13, fontWeight: '800' }}>{money(order.vendor_net_amount)}</Text>
+                  <Text style={{ color: '#1A2517', fontSize: 13, fontWeight: '500' }}>{label("lbl.vendor.orders.5c3027fc66","Your net product earnings")}</Text>
+                  <Text style={{ color: '#1A2517', fontSize: 13, fontWeight: '500' }}>{money(order.vendor_net_amount)}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingTop: 3 }}>
                   <Text style={{ color: '#5F6B5A', fontSize: 12 }}>{label("lbl.vendor.orders.584a740d20","Customer order total (includes excluded fees)")}</Text>
@@ -320,7 +320,7 @@ export function GoodiesOrdersPage() {
                 </View>
               </View>
               {order.notes ? <Text style={{ color: '#5F6B5A', fontSize: 12 }}>{label("lbl.vendor.orders.b30522ada6","Customer note:")} {order.notes}</Text> : null}
-              {order.status === 'placed' ? <Text style={{ color: canRespond ? '#A15B13' : '#A33D3D', fontWeight: '700', fontSize: 12 }}>{remaining(order.acceptance_deadline_at, now,text)}</Text> : null}
+              {order.status === 'placed' ? <Text style={{ color: canRespond ? '#A15B13' : '#A33D3D', fontWeight: '500', fontSize: 12 }}>{remaining(order.acceptance_deadline_at, now,text)}</Text> : null}
               {order.status === 'courier_assigned' ? <Text style={{fontSize:12,color:'#5F6B5A'}}>{assignmentStates[order.id]==='accepted' ? label("lbl.vendor.orders.3f82e91675","Courier accepted the offer. Live GPS tracking starts now.") : assignmentStates[order.id]==='picked_up' ? label("lbl.vendor.orders.40e31a69cf","Courier picked up this order.") : label("lbl.vendor.orders.dcd53826ac","Delivery offer sent. Waiting for courier acceptance.")}</Text> : null}
               {(order.status === 'ready' || (order.status === 'courier_assigned' && (!assignmentStates[order.id] || assignmentStates[order.id]==='offered' || assignmentStates[order.id]==='declined'))) && order.order_type === 'delivery' ? <Btn label={order.courier_id ? label("lbl.vendor.orders.aba5d16c4f","Reassign courier") : label("lbl.vendor.orders.0bab2aabc0","Assign courier")} disabled={!canManage || !!busyId} onPress={() => void openDispatch(order)} /> : null}
               {canUseOwnDriver(order) ? (dispatchWaits.l&&!dispatchWaits.d?<Text style={{fontSize:12,color:'#5F6B5A'}}>{label('lbl.vendor.orders.dispatchLoading','Checking delivery options…')}</Text>:dispatchWaits.e||ownDriverWaitLeft(order)===null?<ErrBox e={label('lbl.vendor.orders.dispatchFailed','Could not check delivery options.')} retry={dispatchWaits.reload}/>:ownDriverWaitLeft(order)! > 0
@@ -331,7 +331,7 @@ export function GoodiesOrdersPage() {
                 {!order.vendor_delivered_at
                   ? <Btn label={label("lbl.vendor.orders.1977c083e1","Mark delivered with photo")} busy={ownBusy === order.id} disabled={!canManage || !!ownBusy} onPress={() => void markOwnDelivered(order)} />
                   : order.delivery_dispute_status === 'open'
-                    ? <Text style={{fontSize:12,fontWeight:'700',color:'#A33D3D'}}>{label("lbl.vendor.orders.482e8c36d3","The customer reported a problem. Our team is reviewing it.")}</Text>
+                    ? <Text style={{fontSize:12,fontWeight:'500',color:'#A33D3D'}}>{label("lbl.vendor.orders.482e8c36d3","The customer reported a problem. Our team is reviewing it.")}</Text>
                     : <View style={{gap:6}}>{order.delivery_proof_url ? <GoodiesVendorDeliveryProof key={order.delivery_proof_url} reference={order.delivery_proof_url}/> : null}<Text style={{fontSize:12,color:'#5F6B5A'}}>{label("lbl.vendor.orders.7ff1b090bc","Delivery photo saved. Waiting for the customer to confirm. It completes automatically after")} {new Date(order.receipt_deadline_at || '').toLocaleString(locale==='ht'?'fr-HT':locale)}  {label("lbl.vendor.orders.f4a042f986","if there is no report.")}</Text></View>}
               </View> : null}
               {order.status === 'accepted' || order.status === 'preparing' || (order.status === 'ready' && order.order_type === 'pickup') ? <Btn label={order.status === 'accepted' ? label("lbl.vendor.orders.92079d38f3","Start preparing") : order.status === 'preparing' ? label("lbl.vendor.orders.e6c9229a08","Mark ready") : label("lbl.vendor.orders.75a2b4f43e","Complete order")} busy={busyId === order.id} disabled={!canManage || !!busyId} onPress={() => void act(order, order.status === 'accepted' ? 'preparing' : order.status === 'preparing' ? 'ready' : 'completed')} /> : null}
@@ -357,8 +357,8 @@ export function GoodiesOrdersPage() {
         <Text style={{color:'#5F6B5A',fontSize:13,lineHeight:19,marginBottom:10}}>{label("lbl.vendor.orders.b0e16f0dd9","Only couriers currently online are listed. Cash orders are offered only to couriers who explicitly accept cash on delivery.")}</Text>
         {dispatchBusy === 'loading' ? <Text>{label("lbl.vendor.orders.3023cc8a9b","Loading available couriers…")}</Text> : null}
         {!dispatchBusy && !couriers.length ? <Empty title={label("lbl.vendor.orders.ce1e152b3f","No eligible couriers online")} hint={label("lbl.vendor.orders.f4553c2513","Try again when a courier is available and has enabled the required payment preference.")} /> : null}
-        {couriers.map((courier:any) => <View key={courier.courier_id} style={{padding:12,borderWidth:1,borderColor:'#DCE4D7',borderRadius:12,marginBottom:8,gap:5}}>
-          <Text style={{fontWeight:'800',color:'#1A2517'}}>{courier.full_name || label("lbl.vendor.orders.be0b0bab55","Courier")}</Text>
+        {couriers.map((courier:any) => <View key={courier.courier_id} style={{paddingVertical:10,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:'#DCE4D7',gap:5}}>
+          <Text style={{fontWeight:'500',color:'#1A2517'}}>{courier.full_name || label("lbl.vendor.orders.be0b0bab55","Courier")}</Text>
           <Text style={{fontSize:12,color:'#5F6B5A'}}>{courier.phone_number || label("lbl.vendor.orders.4808dd2cde","No phone")} · {courier.accepts_cash_on_delivery ? label("lbl.vendor.orders.15e014f153","Accepts cash") : label("lbl.vendor.orders.43a5517e77","Wallet/card only")} · {courier.distance_km == null ? label("lbl.vendor.orders.7d925fd885","Distance unavailable") : Number(courier.distance_km).toFixed(1) + ' ' + label("lbl.vendor.orders.3dc41c87a6","km away")}</Text>
           <Btn label={label("lbl.vendor.orders.ec10013137","Send delivery offer")} busy={dispatchBusy === courier.courier_id} disabled={!canManage || !!dispatchBusy} onPress={() => void assignCourier(courier.courier_id)} />
         </View>)}
@@ -366,7 +366,7 @@ export function GoodiesOrdersPage() {
       {decline ? <SheetShell title={label("lbl.vendor.orders.b59cf9ed55","Decline") + ' ' + decline.order_code} tall onClose={() => { if (!busyId) setDecline(null); }}>
         <Text style={{ color: '#5F6B5A', fontSize: 13, lineHeight: 19, marginBottom: 10 }}>{label("lbl.vendor.orders.cf07c3b59f","Choose a reason. The customer will receive a clear, respectful explanation; your private note is not shared verbatim.")}</Text>
         <View style={{ gap: 8 }}>
-          {reasons.map(item => <Pressable disabled={!canManage} key={item.id} onPress={() => setReason(item.id)} style={{ borderWidth: 1, borderColor: reason === item.id ? '#3F6B37' : '#D6DDD2', borderRadius: 12, padding: 12, backgroundColor: reason === item.id ? '#EAF4E5' : '#fff' }}>
+          {reasons.map(item => <Pressable disabled={!canManage} key={item.id} onPress={() => setReason(item.id)} style={{ borderWidth: StyleSheet.hairlineWidth, borderColor: reason === item.id ? '#3F6B37' : '#D6DDD2', borderRadius: 12, padding: 12, backgroundColor: reason === item.id ? '#EAF4E5' : '#fff' }}>
             <Text style={{ color: '#1A2517', fontWeight: reason === item.id ? '800' : '600' }}>{reason === item.id ? '●  ' : '○  '}{text(item.label)}</Text>
           </Pressable>)}
           <Field editable={canManage} label={reason === 'other' ? label("lbl.vendor.orders.10c06e234e","Reason (required, at least 10 characters)") : label("lbl.vendor.orders.cf1db178d8","Internal note (optional)")} value={detail} onChangeText={setDetail} multiline maxLength={1000} placeholder={reason === 'other' ? label("lbl.vendor.orders.40b91e9354","Explain why you cannot accept this order…") : label("lbl.vendor.orders.06fb2ccbda","Add context for your team…")} style={{ minHeight: 84, textAlignVertical: 'top' }} />
@@ -377,7 +377,7 @@ export function GoodiesOrdersPage() {
       {cancel ? <SheetShell title={label("lbl.vendor.orders.2a4a8a9231","Cancel order ·") + ' ' + cancel.order_code} tall onClose={() => { if (!busyId) setCancel(null); }}>
         <Text style={{ color: '#5F6B5A', fontSize: 13, lineHeight: 19, marginBottom: 10 }}>{label("lbl.vendor.orders.2d6166da35","Choose the cancellation reason for your store’s records. The customer receives a separate, respectful explanation rather than your selected reason or private note.")}</Text>
         <View style={{ gap: 8 }}>
-          {reasons.map(item => <Pressable disabled={!canManage} key={item.id} onPress={() => setReason(item.id)} style={{ borderWidth: 1, borderColor: reason === item.id ? '#3F6B37' : '#D6DDD2', borderRadius: 12, padding: 12, backgroundColor: reason === item.id ? '#EAF4E5' : '#fff' }}>
+          {reasons.map(item => <Pressable disabled={!canManage} key={item.id} onPress={() => setReason(item.id)} style={{ borderWidth: StyleSheet.hairlineWidth, borderColor: reason === item.id ? '#3F6B37' : '#D6DDD2', borderRadius: 12, padding: 12, backgroundColor: reason === item.id ? '#EAF4E5' : '#fff' }}>
             <Text style={{ color: '#1A2517', fontWeight: reason === item.id ? '800' : '600' }}>{reason === item.id ? '●  ' : '○  '}{text(item.label)}</Text>
           </Pressable>)}
           <Field editable={canManage} label={reason === 'other' ? label("lbl.vendor.orders.10c06e234e","Reason (required, at least 10 characters)") : label("lbl.vendor.orders.cf1db178d8","Internal note (optional)")} value={detail} onChangeText={setDetail} multiline maxLength={1000} placeholder={reason === 'other' ? label("lbl.vendor.orders.aea7ce6af4","Explain why your restaurant must cancel…") : label("lbl.vendor.orders.9dfcfb5db1","Add private context for your team…")} style={{ minHeight: 84, textAlignVertical: 'top' }} />
