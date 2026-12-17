@@ -1766,6 +1766,8 @@ Merchant Manager version 13 uploads gallery images in bounded parallel pairs and
 
 The live Showcase uses Wantiss's vertical, snapping product sequence with horizontal photo galleries and its existing price and action styling. Product details return to the same Showcase item. Search can load additional General results through the authenticated catalogue. [Buyer discovery and Group Buy](docs/general-import/LISTING_REQUIREMENTS_AUDIT.md#buyer-discovery-and-group-buy)
 
+The buyer media endpoint signs only the cover for catalogue cards and signs the full gallery for Showcase and product details. Shopper and reviewer permissions follow the existing media contract. TypeScript, configured lint, General contract checks, and isolated media validation passed.
+
 ## Goodies direct publication
 
 Shared migrations `20261217174815` and `20261217175006` let an authorized Goodies store manager publish a stocked product from the existing availability control. Saving or materially editing a product leaves it as a draft until the merchant turns availability on. Staff restrictions survive edits and staff can restore a restricted listing. Store admission, existing customer visibility checks and payment settings retain their separate controls. Draft saves and direct publication no longer generate approval notices. The rollout kept the existing listing, store and order counts. Shared rollback checks passed for merchant publication, ownership, restocking requirements, content restrictions and staff notifications. Consumer TypeScript, configured lint and Expo web export passed. The full Goodies suite stopped on a local CMS launcher shutdown timeout that also reproduced on the unchanged baseline. Native acceptance is pending.

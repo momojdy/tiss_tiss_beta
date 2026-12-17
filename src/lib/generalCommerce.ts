@@ -13,8 +13,8 @@ export const discoverGeneralProducts=(marketId:string,options:{query?:string;rec
 export const browseGeneralStorefront=(marketId:string,businessId:string,offset=0,limit=30)=>
  call<GeneralProduct[]>('wantiss_general_storefront',{p_market_id:marketId,p_business_id:businessId,p_offset:offset,p_limit:limit});
 export const quoteGeneralCart=(marketId:string,selectedGroups:GeneralCartGroup[])=>call<GeneralCartQuote>('wantiss_general_cart_quote',{p_market_id:marketId,p_groups:selectedGroups});
-export async function getPublishedGeneralImages(marketId:string,productId:string){
- const{data,error}=await supabase.functions.invoke('wantiss-general-media',{body:{action:'buyer',market_id:marketId,product_id:productId}});
+export async function getPublishedGeneralImages(marketId:string,productId:string,coverOnly=false){
+ const{data,error}=await supabase.functions.invoke('wantiss-general-media',{body:{action:'buyer',market_id:marketId,product_id:productId,cover_only:coverOnly}});
  if(error||!Array.isArray(data?.assets))throw error??new Error('GENERAL_MEDIA_UNAVAILABLE');
  return data.assets as {id:string;url:string|null;width:number;height:number}[];
 }

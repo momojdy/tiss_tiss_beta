@@ -15,13 +15,12 @@ type Palette={bg:string;ink:string;mut:string;line:string;accent:string};
 const colors=(dark:boolean):Palette=>({bg:dark?'#141414':'#fff',ink:dark?'#fff':'#242424',mut:dark?'#aaa':'#777',line:dark?'#383838':'#e4e4e4',accent:'#A74053'});
 const msg=(e:unknown)=>{const m=e&&typeof e==='object'&&'message'in e?String(e.message):'';if(m.includes('GENERAL_RESUME_PENDING_CARD'))return 'Open General Orders and resume or check your pending card payment before starting another checkout.';if(m.includes('GENERAL_DELIVERY_AREA_UNAVAILABLE'))return 'A merchant does not deliver to that area or accept the selected pickup method. Change the fulfillment method.';if(m.includes('GENERAL_MIXED_CURRENCY'))return 'These products cannot yet be combined across currencies.';if(m.includes('GENERAL_QUOTE_CHANGED')||m.includes('GENERAL_STOCK'))return 'Price or stock changed. Refresh your cart and request a new quote.';return 'Could not confirm. Refresh and retry the same operation before making a new payment.';};
 function Action({label,onPress,c,disabled=false,primary=false}:{label:string;onPress:()=>void;c:Palette;disabled?:boolean;primary?:boolean}){return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={{opacity:disabled ? 0.5 : 1,borderWidth:1,borderColor:primary?c.accent:c.line,borderRadius:9,paddingHorizontal:12,paddingVertical:8,backgroundColor:primary?c.accent:c.bg}}><Text style={{color:primary?'#fff':c.ink,fontSize:13,textAlign:'center'}}>{label}</Text></Pressable>;}
-function Picture({market,id,size=130,c,gallery=false,aspectRatio}:{market:string;id:string;size?:number;c:Palette;gallery?:boolean;aspectRatio?:number}){
- const [photos,setPhotos]=useState<Awaited<ReturnType<typeof getPublishedGeneralImages>>>([]);
- useEffect(()=>{let live=true;setPhotos([]);getPublishedGeneralImages(market,id).then(assets=>{if(live)setPhotos(assets.filter(a=>a.url));}).catch(()=>{});return()=>{live=false;};},[market,id]);
- const frame=aspectRatio ? {aspectRatio,borderRadius:7,width:'100%' as const} : {height:size,borderRadius:9,width:'100%' as const};
- return photos.length?<View style={{gap:8}}>{(gallery?photos:photos.slice(0,1)).map(photo=>
-  <Image key={photo.id} source={{uri:photo.url??undefined}} style={frame} resizeMode={gallery||(aspectRatio&&photo.width/photo.height>aspectRatio*1.25)?'contain':'cover'}/>
- )}</View>:<View style={[frame,{backgroundColor:c.line,alignItems:'center',justifyContent:'center'}]}><MaterialCommunityIcons name="image-outline" size={24} color={c.mut}/></View>;
+function ProductCover({market,id,c,aspectRatio}:{market:string;id:string;c:Palette;aspectRatio:number}){
+ const [photo,setPhoto]=useState<Awaited<ReturnType<typeof getPublishedGeneralImages>>[number]>();
+ useEffect(()=>{let live=true;setPhoto(undefined);getPublishedGeneralImages(market,id,true).then(([cover])=>{if(live)setPhoto(cover);}).catch(()=>{});return()=>{live=false;};},[market,id]);
+ const frame={aspectRatio,borderRadius:7,width:'100%' as const};
+ return photo?.url?<Image source={{uri:photo.url}} style={frame} resizeMode={photo.width/photo.height>aspectRatio*1.25?'contain':'cover'}/>
+  :<View style={[frame,{backgroundColor:c.line,alignItems:'center',justifyContent:'center'}]}><MaterialCommunityIcons name="image-outline" size={24} color={c.mut}/></View>;
 }
 
 export function GeneralProductGrid({products,marketId,dark,onProduct}:{products:GeneralProduct[];marketId:string;dark:boolean;onProduct:(product:GeneralProduct)=>void}){
@@ -36,7 +35,7 @@ export function GeneralProductGrid({products,marketId,dark,onProduct}:{products:
     return <Pressable key={product.id} testID={'general-product-'+product.id} accessibilityRole="button"
      accessibilityLabel={product.title+', '+price} onPress={()=>onProduct(product)}
      style={({pressed})=>[grid.tile,{opacity:pressed?0.82:1,backgroundColor:dark?(pink?'#392336':'#3B3021'):(pink?'#FBEAF0':'#FCEFD9')}]}>
-     <Picture market={marketId} id={product.id} c={c} aspectRatio={pink?0.86:1.14}/>
+     <ProductCover market={marketId} id={product.id} c={c} aspectRatio={pink?0.86:1.14}/>
      {product.is_new?<View style={grid.newBadge}><Text style={grid.newLabel}>JUST IN</Text></View>:null}
      <View style={grid.expand}><MaterialCommunityIcons name="arrow-expand" size={15} color={BLACK87}/></View>
      <View style={grid.body}>
@@ -86,10 +85,16 @@ export function GeneralShopping({marketId,ownerId,dark,recent=false,showFeed,req
  const openProduct=(product:GeneralProduct)=>{setPanel(null);setDetail(product);setShowcase(true);setSku(product.skus.find(k=>k.available)?.id??'');setError('');};
  useEffect(()=>{
   if(!request||!state?.catalogue_enabled||handled.current===request)return;
-  if(request.kind==='showcase'&&!products.length)return;
   handled.current=request;
   if(request.kind==='cart')void showCart();
-  else openProduct(request.kind==='product'?request.product:products[0]);
+  else if(request.kind==='product')openProduct(request.product);
+  else if(products.length)openProduct(products[0]);
+  else void run(async()=>{
+   const items=await browseGeneralProducts(marketId);
+   if(!active.current)return;
+   if(items.length)openProduct(items[0]);
+   else Alert.alert('Showcase','There are no products available in this market yet.');
+  });
   onRequestHandled();
  },[request,state,products]);
  const loadStore=(product:GeneralProduct)=>run(async()=>{

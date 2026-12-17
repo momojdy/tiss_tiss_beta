@@ -46,7 +46,8 @@ test('Published General products replace the neutral For you mosaic with the two
  assert.match(feed,/if \(catalogue\) \{\s*return <HomeStateSurface[^>]+state="ready"[^>]+>\{catalogue\}\{children\}\{additionalResults\}/);
  assert.match(shop,/renderFeed\(showFeed&&products.length>0\?<\>[\s\S]*?<GeneralProductGrid products=\{products\}/);
  assert.match(shop,/columns\[index%2\]/);
- assert.match(shop,/getPublishedGeneralImages\(market,id\)/);
+ assert.match(shop,/getPublishedGeneralImages\(market,id,true\)/);
+ assert.match(read('supabase/functions/wantiss-general-media/index.ts'),/!isReview&&input.cover_only===true\?data.slice\(0,1\):data/);
  assert.doesNotMatch(shop,/<Text style=\{heading\}>General<\/Text>|previewCatalog|PREVIEW_PRODUCTS/);
  assert.match(shop,/\{product.is_new\?<View[^>]+><Text[^>]+>JUST IN/);
  assert.doesNotMatch(shop,/label=\{?'Cart \('/);

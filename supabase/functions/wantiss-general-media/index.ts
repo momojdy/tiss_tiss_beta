@@ -29,7 +29,8 @@ Deno.serve(async req=>{
    if(isReview?!uuid(input.review_id):(!uuid(input.market_id)||!uuid(input.product_id)))return reply({error:'INPUT'},400);
    const {data,error}=await db.rpc(isReview?'wantiss_general_review_media':'wantiss_general_buyer_media',isReview?{p_actor:user.id,p_review_id:input.review_id}:{p_actor:user.id,p_market_id:input.market_id,p_product_id:input.product_id});
    if(error||!Array.isArray(data))return reply({error:'NOT_AUTHORIZED'},403);
-   const assets=await Promise.all(data.map(async(a:{id:string;path:string;width:number;height:number})=>{
+   const media=!isReview&&input.cover_only===true?data.slice(0,1):data;
+   const assets=await Promise.all(media.map(async(a:{id:string;path:string;width:number;height:number})=>{
     const {data,error}=await db.storage.from(bucket).createSignedUrl(a.path,300);
     return {id:a.id,width:a.width,height:a.height,url:error?null:data?.signedUrl};
    }));
