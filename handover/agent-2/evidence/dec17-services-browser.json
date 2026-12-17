@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "scope": "React Native Web fixture, not installed-device or pixel-diff acceptance",
+  "viewports": [
+    {
+      "width": 320,
+      "overflow": false,
+      "searchRadius": "12px",
+      "trustCount": 12,
+      "verifiedInlineGroups": 8
+    },
+    {
+      "width": 375,
+      "overflow": false,
+      "searchRadius": "12px",
+      "trustCount": 12,
+      "verifiedInlineGroups": 8
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "searchRadius": "12px",
+      "trustCount": 12,
+      "verifiedInlineGroups": 8
+    },
+    {
+      "width": 430,
+      "overflow": false,
+      "searchRadius": "12px",
+      "trustCount": 12,
+      "verifiedInlineGroups": 8
+    }
+  ],
+  "errors": []
+}
