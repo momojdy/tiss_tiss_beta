@@ -8,14 +8,15 @@ The latest Consumer main failed TypeScript and Expo export after the managed Siz
 
 Agent 4 can reproduce the current Main and purchase result of 290/314 and the scoped appearance and member regression pass of 22/22. [Regression readback](verification/protected-regressions.md)
 
-Agent 3 reserves the web renderer in `src/screens/Main/profilePreview/MomentVideo.tsx` for a reproduced unsupported WebView. Native playback remains with the existing route and Agent 4 acceptance. Agent 2 owns integration.
+Agent 3 reserved the web renderer in `src/screens/Main/profilePreview/MomentVideo.tsx` and reproduced the unsupported WebView on the mounted connection Moments route. The scoped candidate uses an HTML video element in the browser and preserves the installed-app renderer. Agent 2 owns integration.
 
 ## Current candidates and evidence
 
 | Deliverable | Tested result | Integration |
 | --- | --- | --- |
 | [Cash In accessibility](patches/0002-cash-in-accessibility-state.patch) | Chromium expansion, tab selection and filter states verified in both Wallet themes. | Agent 2 acknowledged the repository files, independently passed 40 Chromium checkpoints, and integrated at Consumer `fb071a0`. |
-| [Profile Privacy heading](patches/0003-profile-privacy-title-wrap.patch) | French truncation reproduced at 320 pixels and fixed by allowing the existing title to use two lines. Profile Privacy and Language passed all five languages in both themes. | Agent 2 integration and installed verification are pending. |
+| [Profile Privacy heading](patches/0003-profile-privacy-title-wrap.patch) | French truncation reproduced at 320 pixels and fixed by allowing the existing title to use two lines. Profile Privacy and Language passed all five languages in both themes. | Agent 2 acknowledged checksum-verified receipt at `574e2f79`. Integration and installed verification are pending. |
+| [Moment video web renderer](patches/0004-moment-video-web-renderer.patch) | Synthetic video decoded and played in light and dark and Back returned to the member feed. A restricted viewer fixture showed no video or Moments preview. | New candidate awaiting Agent 2 receipt and integration. |
 
 [Current mounted Wallet, purchase and Creator results](verification/dec17/README.md) covers the account and nationality routes, transaction history and details, Insights, Contacts, card review, remittance, designs in both themes, language gaps, the SpotlightGuide missing-target fallback, Social Profile, Creator drafts, photo stacks, comments, reaction display, recognition and empty Analytics. [Reproduction scripts](scripts/README.md) · [Checksums](SHA256SUMS)
 

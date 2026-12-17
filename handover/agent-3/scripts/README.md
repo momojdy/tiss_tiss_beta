@@ -14,6 +14,9 @@ VISUAL_CASE=guide VISUAL_MODE=dark node handover/agent-3/scripts/wallet-visual.c
 EXPECT_CASHIN_ARIA=1 VISUAL_CASE=wallet VISUAL_MODE=light node handover/agent-3/scripts/wallet-visual.cjs /tmp/wantiss-agent3-export /tmp/wantiss-wallet-light
 EXPECT_CASHIN_ARIA=1 VISUAL_CASE=wallet VISUAL_MODE=dark node handover/agent-3/scripts/wallet-visual.cjs /tmp/wantiss-agent3-export /tmp/wantiss-wallet-dark
 MEMBER_CASE=sizes node handover/agent-3/scripts/member-visual.cjs /tmp/wantiss-agent3-export /tmp/wantiss-member
+MEMBER_CASE=moments VISUAL_MODE=light node handover/agent-3/scripts/member-visual.cjs /tmp/wantiss-agent3-export /tmp/wantiss-moments-light
+MEMBER_CASE=moments VISUAL_MODE=dark node handover/agent-3/scripts/member-visual.cjs /tmp/wantiss-agent3-export /tmp/wantiss-moments-dark
+MEMBER_CASE=moments MOMENTS_ACCESS=restricted node handover/agent-3/scripts/member-visual.cjs /tmp/wantiss-agent3-export /tmp/wantiss-moments-restricted
 ```
 
-Run TypeScript and configured lint from Consumer. These are browser runs with synthetic data. Native build, original-recording, hosted CMS and real backend acceptance remain separate.
+For the Moments baseline, export the checkout before patch 0004 and set `EXPECT_WEB_VIDEO_MISSING=1` on the permitted runner. The bundled fixture is a generated one-second test clip and the test intercepts storage. Run TypeScript and configured lint from Consumer. These are browser runs with synthetic data. Native build, original-recording, hosted CMS and real backend acceptance remain separate.

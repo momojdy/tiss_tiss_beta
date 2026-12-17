@@ -24,7 +24,11 @@ const saved = { discover_phone: false, discover_wantiss_id: true, discover_email
   moments_visibility: 'friends', membership_visibility: 'private', membership_visibility_confirmed: true };
 const kind = process.env.MEMBER_CASE || 'privacy';
 const populated = process.env.SOCIAL_PROFILE_DATA === 'populated';
-const photos = process.env.SOCIAL_PROFILE_DATA === 'photos';
+const moments = kind === 'moments';
+const photos = moments || process.env.SOCIAL_PROFILE_DATA === 'photos';
+const allowMoment = process.env.MOMENTS_ACCESS !== 'restricted';
+const contactId = '10000000-0000-4000-8000-000000000333';
+const momentPath = contactId + '/synthetic-moment.mp4';
 const workId = '10000000-0000-4000-8000-000000000311';
 const stamp = '2026-12-15T12:00:00Z';
 const ownWork = { id:workId, user_id:owner, caption:'Synthetic private work', private_work:true,
@@ -43,6 +47,29 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
     await visit({ origin: 'http://127.0.0.1:' + server.address().port, viewport,
       language: languages[code], reducedMotion: 'reduce',
       handle: async ({ route, endpoint, method, respond }) => {
+        if(moments && method==='POST' && endpoint==='/rest/v1/rpc/wantiss_connections' &&
+           route.request().postDataJSON().p_kind==='person'){
+          await respond({people:[{id:contactId,name:'Visual reviewer',avatar_url:null,bio:null,
+            wantiss_number:null,membership_tier:null,friendship:'none',following:false,follower:false}],counts:null});
+          return true;
+        }
+        if(moments && method==='GET' && endpoint==='/rest/v1/wantiss_moments'){
+          assert.equal(new URL(route.request().url()).searchParams.get('user_id'),'eq.'+contactId);
+          await respond(allowMoment?[{id:'10000000-0000-4000-8000-000000000344',body:'Synthetic Moment clip',
+            media_type:'video',media_path:momentPath,created_at:stamp}]:[]);
+          return true;
+        }
+        if(moments && method==='POST' && endpoint==='/storage/v1/object/sign/wantiss-moments'){
+          assert(allowMoment);
+          assert.deepEqual(route.request().postDataJSON().paths,[momentPath]);
+          await respond([{path:momentPath,signedURL:'/object/sign/wantiss-moments/'+momentPath}]);
+          return true;
+        }
+        if(moments && method==='GET' && endpoint==='/storage/v1/object/sign/wantiss-moments/'+momentPath){
+          assert(allowMoment);
+          await route.fulfill({path:path.join(__dirname,'../fixtures/synthetic-moment.mp4'),contentType:'video/mp4'});
+          return true;
+        }
         if(photos && method==='POST' && endpoint==='/storage/v1/object/sign/wantiss-works'){
           const paths=route.request().postDataJSON().paths;
           assert(paths.every(file=>photoWorks.some(work=>work.media_path===file)));
@@ -185,6 +212,38 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           const recognition=id('profile-social-stats-with-gifts');
           await recognition.getByRole('button',{name:/wishes came true/i}).waitFor();
           await recognition.getByRole('button',{name:/wishes granted/i}).waitFor();
+          if(moments){
+            await button(/Visual reviewer · Synthetic comment/,stack).first().click();
+            const publicProfile=id('member-person-profile');
+            await publicProfile.waitFor();
+            if(!allowMoment){
+              await publicProfile.getByText('No visible moments yet',{exact:true}).waitFor();
+              assert.equal(await id('contact-moments-preview').count(),0);
+              cases.push('The restricted viewer fixture exposes no video or Moment preview');
+              return;
+            }
+            await id('contact-moments-preview').click();
+            const momentsFeed=id('member-person-moments');
+            await button('Play Moment video',momentsFeed).click();
+            await label('Moment').waitFor();
+            const video=page.locator('video');
+            if(process.env.EXPECT_WEB_VIDEO_MISSING==='1'){
+              await page.getByText(/WebView.*not supported|does not support/i).filter({visible:true}).first().waitFor();
+              assert.equal(await video.count(),0);
+              cases.push('Reproduced the unsupported WebView and missing video element in the mounted Moment viewer');
+              return;
+            }
+            await video.waitFor();
+            await page.waitForFunction(node=>node.readyState>=1&&node.videoWidth===160,await video.elementHandle());
+            assert.equal(await video.evaluate(node=>node.controls&&node.playsInline),true);
+            await video.evaluate(node=>node.play());
+            await page.waitForFunction(node=>node.currentTime>0,await video.elementHandle());
+            await write('moment-player');
+            await button('Back').filter({visible:true}).last().click();
+            await button('Play Moment video',momentsFeed).waitFor();
+            cases.push('Synthetic video decoded, played, and closed back to the member Moments feed');
+            return;
+          }
           await write('photo-stack');
           const initial=(await stack.getByText(/Synthetic comment on/).first().innerText()).trim();
           const other=initial.endsWith('1')?'Synthetic photo work 2':'Synthetic photo work 1';
@@ -217,7 +276,7 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
         cases.push({fixture:populated?'private Work, empty discussion and unpublished draft':'empty Works and empty drafts',
           exercised:'owner Create control, connections, Creator Center, drafts and an empty Analytics range'});
       }});
-    fs.writeFileSync(path.join(out, kind + '-' + mode + '-' + code + (photos ? '-photos' : populated ? '-populated' : '') + '.json'),
+    fs.writeFileSync(path.join(out, kind + '-' + mode + '-' + code + (moments ? (allowMoment?'-visible':'-restricted') : photos ? '-photos' : populated ? '-populated' : '') + '.json'),
       JSON.stringify({ viewport, mode, locale: code, cases, rejected }, null, 2) + '\n');
     console.log(kind, mode, code, JSON.stringify(cases));
   } finally {

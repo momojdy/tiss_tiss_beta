@@ -38,5 +38,15 @@
     "source": "4d8b18a0613fdf5dfe4520abeceea9c8e6c55133",
     "candidate": "0001 + 0002 + 0003 except the before screenshot, which uses 0001 + 0002",
     "fixture": "Synthetic signed-in buyer with all external traffic intercepted"
+  },
+  {
+    "file": "creator-synthetic-moment-dark.png",
+    "surface": "Social Profile \u00b7 Connection Moments \u00b7 MomentVideoModal",
+    "locale": "en",
+    "state": "Dark, playing, 320 \u00d7 740, DPR 1",
+    "renderer": "Chromium 156 / Expo SDK 58 web \u00b7 Playwright page screenshot",
+    "source": "574e2f7971c43349e9b9d0f76d0491d044ee2bfd",
+    "candidate": "0003 and 0004",
+    "fixture": "Synthetic signed-in buyer and connection, one-second local generated video, no live service requests"
   }
 ]
