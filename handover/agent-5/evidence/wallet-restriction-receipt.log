@@ -1,0 +1,42 @@
+Consumer base 6aeb11a5774bd516b15d60fb2e5249f6d68988a7
+Admin base 93f8637626b3cd282d39cb61b2e5719ad1f10db6
+Node v24.22.3
+Reproduction: ../dec17/WALLET-RESTRICTION-RECEIPT.md
+Synthetic Wallet and staff data in local fixtures. No hosted application or production database access.
+
+Wallet focused cases
+ok - Wallet restriction success follows exact ID readback and ready account snapshot
+ok - changed staff, target, or permission prevents a stale Wallet form from writing
+ok - a block requires current Super Admin access and a release confirms a lifted row
+ok - failed confirmation or snapshot recovery keeps the form locked until refreshed
+ok - two presses issue one write and a stale in-flight response cannot update the new drawer
+ok - Wallet receipt transport restricts the returned row to exact UUID, target and scope
+ok - the current Wallet actions submit their exact account or restriction and expected result
+ok - canonical Admin restriction rows and audit match Buyer Wallet access for the same synthetic owner
+Combined with the integrated Sticker Studio, Business Space export and Admin Support cases
+# tests 27
+# pass 27
+# fail 0
+exit 0
+
+Existing Admin recovery and access regressions
+# tests 38
+# pass 38
+# fail 0
+exit 0
+
+Agent 1 native PostgreSQL concurrency replay (local Unix socket)
+PASS: Wallet hold and debit serialize both ways; credits remain available and a block rolls back and writes audit history atomically.
+# tests 1
+# pass 1
+# fail 0
+exit 0
+
+Exact paired Admin Home parity
+# tests 199
+# pass 199
+# fail 0
+exit 0
+
+Admin npm run typecheck: exit 0
+Patch applicability against the pinned index, reverse applicability and diff whitespace: exit 0

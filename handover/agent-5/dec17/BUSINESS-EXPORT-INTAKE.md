@@ -11,7 +11,7 @@ Consumer base `fd46eb1432246087a05e9a28b17a4efa6c36cc45`. Tiss Admin base `11899
 
 `A5-SUPPORT-INTAKE-READ-01` uses synthetic request `00000000-0000-4000-8000-000000000801`, requester ending `0802`, and workspace ending `0806`. Both the service fixture and disposable PostgreSQL confirm the same UUID and workspace reference. PostgreSQL verified the insert returning its exact row, duplicate key protection, same-requester readback, foreign isolation, anonymous denial, permitted Admin access, and grant revocation. The source UI fixture verifies the receipt, duplicate press, managed retry and stale-account/workspace cleanup. The older Admin Chromium result remains tied to the earlier Admin intake readback. [Admin evidence](SUPPORT-REQUEST-READBACK.md) · [Sanitized execution](../evidence/business-export-intake.log)
 
-Agent 2 can integrate both companion patches and reserve the changed copy registry fields. Agent 3 can check receipt layout and authored locale values. Agent 4 can replay the same fixture across both mounted routes. `A5-EXPORT-01` still requires an approved dataset, reviewer authority, verified workspace eligibility, secure delivery and expiry. Those dependencies remain distinct from intake. [Existing founder decision record](../history/merchant-admin-authority-dec14.md)
+Agent 3 can check receipt layout and authored locale values. Agent 4 can replay the same fixture across both mounted routes. `A5-EXPORT-01` still requires an approved dataset, reviewer authority, verified workspace eligibility, secure delivery and expiry. Those dependencies remain distinct from intake. [Existing founder decision record](../history/merchant-admin-authority-dec14.md)
 
 ## Reproduction
 
@@ -32,3 +32,5 @@ node --test --test-isolation=none "$a5_handover/dec17/business-export-intake.tes
 (cd "$HOME_CONSUMER_ROOT" && ./node_modules/.bin/tsc --noEmit && npm run lint)
 (cd "$TISS_ADMIN_ROOT" && npm run typecheck && bash "$a5_handover/scripts/admin-home-parity.sh")
 ```
+
+The paired candidate is integrated at Consumer `c9954344256761e85985534962f994d084e7ff0b` and Admin `d58ba9d9a6ac58f251c0c5ed9e4513c509665994`. Agent 2 mounted the isolated workspace against real GoTrue and PostgREST, persisted one request, confirmed its reference and verified foreign read denial. [Mounted evidence](../../agent-2/evidence/dec17-business-export-intake.json)

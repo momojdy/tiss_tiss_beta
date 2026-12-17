@@ -11,7 +11,7 @@ Consumer `2a168534aa9075593f187bb76c97ead538133856`. Tiss Admin `11899397750c6f3
 
 `A5-STICKER-01` verifies confirmed writes, existing preview rendering, failed reads, permission or account changes, and retry. Five of six source checks fail on the unpatched editor and all six pass with patch 0025. `A5-STICKER-02` uses one synthetic artwork key across the staged PostgreSQL authority checks. The paired parser is byte-identical. The database test uses synthetic Storage metadata and a minimal message table. It exercises publication permission, failed publication rollback, picker readback, hiding a sticker for new sends, and retention of the prior message and asset. Actual file delivery, installed picker and editor interaction, and hosted SQL provenance remain acceptance dependencies. [Sanitized results](../evidence/sticker-studio-recovery.log)
 
-Agent 2 owns application integration. Agent 1 can confirm guard provenance and hosted authority without applying any migration. Agents 3 and 4 can replay the same light and dark preview and native picker flows with approved test artwork.
+Agent 2 integrated the candidate at Admin `93f8637626b3cd282d39cb61b2e5719ad1f10db6`. [Hosted Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/50071501749) Agent 1 can confirm guard provenance and hosted authority without applying any migration. Agents 3 and 4 can replay the same light and dark preview and native picker flows with approved test artwork.
 
 ## Reproduction
 
