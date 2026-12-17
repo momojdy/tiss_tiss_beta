@@ -6,6 +6,8 @@ The Size Archive tutorial again advances through its numeric steps. Agent 3’s 
 
 The Goodies financial concurrency fixture now loads the approved 0.77% FX migrations for its FX cases. The isolated PostgreSQL run passed settlement, refunds, stale quotes, permission denial and idempotent reference publication. [Test results](handover/agent-2/evidence/dec17-financial-concurrency.log)
 
+Cash In announces expansion, selected categories and filter selections on web. Forty mounted-browser checkpoints covered Cash In, SpotlightGuide and Utility in light and dark. Utility figures and biller actions used local preview data. [Browser evidence](handover/agent-2/evidence/dec17-cash-in-utility-web.log)
+
 ## Saved delivery addresses
 
 Signed-in Main Cart, checkout, Buy Now and product delivery use the same address book as Me → Settings → Addresses. Rows show locality, street and unit, recipient and phone, followed by the default and applicable feature tags. The picker separates selection from editing, gives Manage and Add their own actions, and confirms the selected address. Main follows its light and dark palettes.

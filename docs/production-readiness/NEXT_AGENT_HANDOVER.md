@@ -6,7 +6,7 @@ The refreshed main pair for intake is Consumer `930b8cbf1817902d54d497baed88e3ac
 
 1. Size Archive patch 0001 is integrated. TypeScript, configured lint and Expo web export passed. [Build verification](../../handover/agent-2/evidence/dec17-size-archive.log)
 2. The approved financial concurrency fixture is integrated and passed the full isolated run. Recheck hosted CI at the integration revision. Agent 4 retains shared QA and Agent 5 retains Admin parity. Keep assertions and protected visuals intact.
-3. Reconcile Social Profile, Creator Center, Wallet Activity, Cash In and Utility against the last accepted inventory. Continue Buyer Personal Information from current source and reuse unaffected evidence.
+3. Cash In patch 0002 passed 40 mounted Chromium checkpoints covering accessibility, SpotlightGuide and Utility. Reconcile Social Profile, Creator Center and Wallet Activity against the last accepted inventory. Continue Buyer Personal Information from current source and reuse unaffected evidence.
 
 [Agent 2 handover](../../handover/agent-2/AGENT_HANDOVER.md) · [Agent register](AGENT_WORK_REGISTER.md)
 

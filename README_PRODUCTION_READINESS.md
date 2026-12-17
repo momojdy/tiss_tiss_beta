@@ -6,6 +6,8 @@ The Size Archive tutorial again advances through its numeric steps. Agent 3’s 
 
 The Goodies financial concurrency fixture now loads the approved 0.77% FX migrations for its FX cases. The isolated PostgreSQL run passed settlement, refunds, stale quotes, permission denial and idempotent reference publication. [Test results](handover/agent-2/evidence/dec17-financial-concurrency.log)
 
+Cash In announces expansion, selected categories and filter selections on web. Forty mounted-browser checkpoints covered Cash In, SpotlightGuide and Utility in light and dark. Utility figures and biller actions used local preview data. [Browser evidence](handover/agent-2/evidence/dec17-cash-in-utility-web.log)
+
 The production-readiness program covers the consumer app, Business Space, Tiss Admin, and their shared Supabase backend. Source, isolated evidence, and release authorization are tracked per work item.
 
 ## Integration checkpoint · 2026-12-14

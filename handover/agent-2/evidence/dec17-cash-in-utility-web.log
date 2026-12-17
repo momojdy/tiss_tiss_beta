@@ -1,0 +1,8 @@
+Consumer base ef28fa62d255a6c0a8054b2dd68032cbea1cbcf1 plus Agent 3 patch 0002.
+Chromium mounted the Consumer Expo web bundle with synthetic requests and side effects blocked.
+guide light 12 verified checkpoints
+wallet light 8 verified checkpoints
+guide dark 12 verified checkpoints
+wallet dark 8 verified checkpoints
+TypeScript, configured lint and Expo web export exited 0.
+Reproduce with handover/agent-3/scripts/README.md.
