@@ -8,6 +8,7 @@ const { visit } = require('./fixture.cjs');
 const [web, out] = process.argv.slice(2);
 const feature = process.env.VISUAL_FEATURE;
 const inventoryCase = feature === 'stayz' && process.env.STAYZ_CASE === 'inventory';
+const bookingsCase = feature === 'glowz' && process.env.GLOWZ_CASE === 'bookings';
 const titles = { goodies: 'Goodies', stayz: 'Stays', glowz: 'Glowz' };
 const title = titles[feature];
 const locale = process.env.VISUAL_LOCALE || 'en';
@@ -227,19 +228,65 @@ async function handle({ route, method, endpoint, url, respond }) {
             await page.getByRole('switch', { name: 'Dark mode', exact: true }).click();
             await button('Back').filter({ visible: true }).last().click();
           }
-          const favorites = tab('Favorites');
-          await favorites.click();
-          await label('Favorites').waitFor();
-          result.selectedState = await favorites.getAttribute('aria-selected');
-          if (expectTabs) {
-            assert.equal(result.selectedState, 'true');
-            assert.equal(await tab('Home').getAttribute('aria-selected'), 'false');
-          }
-          if (!dark) {
-            await profile.click();
-            await label('Dark mode').waitFor();
-            await button('Back').filter({ visible: true }).last().click();
+          if (bookingsCase) {
+            await tab('Bookings').click();
+            const status = page.getByRole('tablist').filter({ has:tab('Upcoming') });
+            const selected = name => status.getByRole('tab', { name, exact:true });
+            const bookings = [
+              ['Upcoming', 'GLZ-4821', 'Confirmed'], ['Pending', 'GLZ-4790', 'Pending'],
+              ['Completed', 'GLZ-4702', 'Completed'], ['Cancelled', 'GLZ-4611', 'Cancelled'],
+            ];
+            result.statusSelected = {};
+            for (const [name, reference, badge] of bookings) {
+              const control = selected(name);
+              await control.press('Enter');
+              const booking = button(`Booking ${reference}, ${badge}`);
+              await booking.waitFor();
+              result.statusSelected[name] = await control.getAttribute('aria-selected');
+              if (name === 'Pending') {
+                await booking.press('Enter');
+                await label(`Booking ${reference}`).waitFor();
+                await page.getByText(/^Waiting for the professional to accept/).waitFor();
+                assert.equal(await label('Check-in code').count(), 0);
+                await button('Back').filter({ visible:true }).last().press('Enter');
+                await booking.waitFor();
+                result.pendingDetailReturned = true;
+              }
+            }
+            result.compactRail = await status.evaluate(node => ({ width:node.clientWidth, innerWidth:node.scrollWidth }));
+            if (process.env.EXPECT_GLOWZ_STATUS_SELECTED === '1') {
+              assert.deepEqual(Object.values(result.statusSelected), ['true','true','true','true']);
+              assert.equal(await selected('Pending').getAttribute('aria-selected'), 'false');
+            }
+            await page.screenshot({ path:path.join(out, 'glowz-booking-status.png'), animations:'disabled' });
+            await tab('Home').press('Enter');
+            const goSearch = page.getByRole('search', { name:'What beauty service do you need?', exact:true });
+            await goSearch.click();
+            const search = page.getByRole('textbox', { name:'Search services, salons or areas', exact:true });
+            await search.fill('unmatched synthetic search visual qa');
+            await label('Nothing matches yet').waitFor();
+            await button('Clear filters').press('Enter');
+            await page.getByText(/^[1-9]\d* professionals$/).waitFor();
+            assert.equal(await search.inputValue(), '');
+            await button('Back').filter({ visible:true }).last().press('Enter');
+            await tab('Home').waitFor();
+            result.searchEmptyAndRecovered = true;
+            result.bookingLabels = 'en';
+          } else {
+            const favorites = tab('Favorites');
             await favorites.click();
+            await label('Favorites').waitFor();
+            result.selectedState = await favorites.getAttribute('aria-selected');
+            if (expectTabs) {
+              assert.equal(result.selectedState, 'true');
+              assert.equal(await tab('Home').getAttribute('aria-selected'), 'false');
+            }
+            if (!dark) {
+              await profile.click();
+              await label('Dark mode').waitFor();
+              await button('Back').filter({ visible: true }).last().click();
+              await favorites.click();
+            }
           }
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), viewport.width);

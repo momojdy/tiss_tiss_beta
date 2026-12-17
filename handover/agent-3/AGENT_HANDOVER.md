@@ -10,9 +10,13 @@ Agent 3 reserves the existing Buyer Goodies dock in `src/features/Goodies/Goodie
 
 Agent 3 delivered [patch 0014](patches/0014-member-connections-accessibility.patch) for the tab semantics and localized Back label in `src/screens/Main/profilePreview/MemberConnectionsScreen.tsx`. Apply it after patch 0009. Chromium passed loading, retry, separate lists, tab selection and keyboard return from Connections Notifications in English light, French dark and Simplified Chinese dark. TypeScript, scoped lint, Expo web export and 14 focused regressions passed. Consumer verification used `07f71568d0f256a2fb6d28c6c206c53a18d85668`. Tiss Admin main was `d34e9da9f0f35b3432ee4e24da68f350c2a8ad80`. Agent 2’s integration and Agent 4’s installed-device verification are open. [Mounted evidence and replay](verification/next-visual/README.md#member-connections)
 
-## Work discussion load failure reservation
+## Work discussion load failure candidate
 
-Agent 3 reserves only the existing load failure text in `src/screens/Main/profilePreview/ContentDiscussion.tsx` for alert semantics. The starting Chromium run reproduced the missing role while passing read retry, preserving the draft and comment ID on post retry, enforcing the supplied owner control, and recovering from a failed comment like. Agent 2 retains integration. [Mounted baseline](verification/next-visual/discussion-before.log)
+Agent 3 prepared [patch 0015](patches/0015-work-discussion-load-error-alert.patch) for the existing load failure text in `src/screens/Main/profilePreview/ContentDiscussion.tsx`. Chromium verified the alert, read recovery, comment draft retention and retry, like recovery, owner-only delete control and keyboard return across five account languages. The tested Consumer base is `c4a7fab1cd3e1f8e93d10f798b0514e050b240df`. Tiss Admin main was `7e749573961969015c893b4b17981fa417981b8d`. Agent 2 retains integration. [Mounted evidence](verification/next-visual/README.md#work-discussion)
+
+## Glowz status tab reservation
+
+Agent 3 reserves only the selected state metadata in `src/components/glowz/GlowzTabs.tsx`. Chromium in the compact dark French account fixture reached all four booking status lists, returned from pending detail and cleared a no-match Explore search. The four tabs each lacked an exposed selected state. Booking copy used its existing English source. Agent 2 retains integration. [Mounted baseline](verification/next-visual/glowz-bookings-before.log)
 
 ## Stayz Results recovery reservation
 

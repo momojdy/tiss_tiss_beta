@@ -74,3 +74,11 @@ MEMBER_CASE=connections VISUAL_LOCALE=fr VISUAL_MODE=dark EXPECT_CONNECTION_ARIA
   node handover/agent-3/scripts/member-visual.cjs WEB_EXPORT OUTPUT
 node --test tests/member-connections-rollout.test.cjs tests/member-profile-activity.test.cjs
 ```
+
+For the Work discussion run use patch 0015 with the applicable build repair. Without 0015 omit `EXPECT_DISCUSSION_ALERTS`. The synthetic fixture delays and then rejects the first read, rejects the first post and like, and confirms each retry locally. The five supported locale values can be used with either appearance.
+
+```sh
+MEMBER_CASE=discussion VISUAL_LOCALE=fr VISUAL_MODE=dark EXPECT_DISCUSSION_ALERTS=1 \
+  node handover/agent-3/scripts/member-visual.cjs WEB_EXPORT OUTPUT
+node --test tests/member-profile-activity.test.cjs tests/creator-analytics-date-range.test.cjs
+```

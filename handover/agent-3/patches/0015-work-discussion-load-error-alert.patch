@@ -1,0 +1,11 @@
+diff --git a/src/screens/Main/profilePreview/ContentDiscussion.tsx b/src/screens/Main/profilePreview/ContentDiscussion.tsx
+index 0a7237e..8c14c84 100644
+--- a/src/screens/Main/profilePreview/ContentDiscussion.tsx
++++ b/src/screens/Main/profilePreview/ContentDiscussion.tsx
+@@ -170,5 +170,5 @@ export function ContentDiscussion({ kind, id, c, onOpenPerson }: {
+     {loading ? <ActivityIndicator color={c.accent} /> :
+       loadFailed ? <View style={styles.row}>
+-        <Text style={[styles.grow, { color: c.ink }]}>{t('Could not load comments.')}</Text>
++        <Text accessibilityRole="alert" style={[styles.grow, { color: c.ink }]}>{t('Could not load comments.')}</Text>
+         <Pressable accessibilityRole="button" onPress={() => void load()} style={styles.textAction}>
+           <Text style={{ color: c.accent }}>{t('Try again')}</Text>

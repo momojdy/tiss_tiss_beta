@@ -1,0 +1,18 @@
+✔ seven and 21 days include the current UTC day (2.672472ms)
+✔ month and year presets handle shorter months and leap days (0.341322ms)
+✔ custom periods reject invalid calendar days, inverted periods and future dates (0.428854ms)
+✔ publishing counts each Work in the inclusive UTC chart bucket (0.441483ms)
+✔ likes from Following and saves from Arts & Lits populate the right profile tabs (3.079147ms)
+✔ failed hydration or writes preserve the previously stored selections (0.453411ms)
+✔ the Arts & Lits save handler sends the current account’s item to Collections (41.336272ms)
+✔ confirmed server selections are shared by two devices, including a Work reaction (3.094369ms)
+✔ Work emoji reactions replace one another, survive a refresh, and clear without changing a like (1.170889ms)
+✔ holding React opens the emoji picker and tapping a selected emoji removes it (22.817963ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 628.715094
