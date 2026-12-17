@@ -1,0 +1,41 @@
+Agent 5 workspace order read candidate 0032
+Consumer aeb54c8ab87f051a1e66941a663c00b4bd64cfa3
+Admin 5fbca5fdace541729ee7b9becfd1c3f2655f77c6
+Commands: see dec17/MERCHANT-ORDER-READS.md.
+
+Baseline, patch absent
+not ok 2 - A5-MERCHANT-ORDERS-02 separates pending, retryable unavailable and a confirmed empty response
+not ok 3 - A5-MERCHANT-ORDERS-03 rejects malformed and wrong-workspace responses and checks feature ownership
+not ok 4 - A5-MERCHANT-ORDERS-04 hides stale rows and errors after an account, workspace, refresh, feature, or page change
+not ok 5 - A5-MERCHANT-ORDERS-05 advances from a full generic page with zero Goodies orders
+# tests 6
+# pass 2
+# fail 4
+
+Candidate, focused checks and related Consumer regressions
+ok 16 - A5-MERCHANT-ORDERS-01 confirms the same vendor order on the feature and Other orders screens
+ok 17 - A5-MERCHANT-ORDERS-02 separates pending, retryable unavailable and a confirmed empty response
+ok 18 - A5-MERCHANT-ORDERS-03 rejects malformed and wrong-workspace responses and checks feature ownership
+ok 19 - A5-MERCHANT-ORDERS-04 hides stale rows and errors after an account, workspace, refresh, feature, or page change
+ok 20 - A5-MERCHANT-ORDERS-05 advances from a full generic page with zero Goodies orders
+ok 21 - A5-MERCHANT-ORDERS-06 keeps the dedicated Goodies workspace off the legacy order query
+# tests 63
+# pass 63
+# fail 0
+
+Paired Admin Home parity
+# tests 202
+# pass 202
+# fail 0
+
+Consumer tsc --noEmit: exit 0
+
+Consumer configured lint (two Goodies files): exit 0
+
+Admin npm run typecheck: exit 0
+
+Patch applies with whitespace validation: exit 0
+
+Admin main accepts reverse applicability of the exact 0031 registry patch: exit 0
+
+Production mutations: 0. Fixture transport only in the new order cases.

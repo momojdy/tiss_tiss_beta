@@ -97,3 +97,7 @@ Tiss Admin 9f476b6dcd36c3cf86fb29d53c026579ac7600bd
 Paired Creator Work Drafts copy and recovery candidates
 Consumer fa9e85bae400b9bdb64ab0440331e88f52f23b0d
 Tiss Admin cef8f23ac75a450e88ae0d72179a66c9a43420c0
+
+Business Space order read scope candidate
+Consumer aeb54c8ab87f051a1e66941a663c00b4bd64cfa3
+Tiss Admin 5fbca5fdace541729ee7b9becfd1c3f2655f77c6
