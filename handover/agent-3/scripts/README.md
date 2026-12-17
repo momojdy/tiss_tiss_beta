@@ -20,3 +20,21 @@ MEMBER_CASE=moments MOMENTS_ACCESS=restricted node handover/agent-3/scripts/memb
 ```
 
 For the Moments baseline, export the checkout before patch 0004 and set `EXPECT_WEB_VIDEO_MISSING=1` on the permitted runner. The bundled fixture is a generated one-second test clip and the test intercepts storage. Run TypeScript and configured lint from Consumer. These are browser runs with synthetic data. Native build, original-recording, hosted CMS and real backend acceptance remain separate.
+
+## Integrated Admin Home and Wallet managed copy
+
+Export the paired Admin main with the same fixture configuration used for Consumer. The Admin checkout also needs the Expo-compatible web renderer dependencies. To supply the public category art, copy `../fixtures/admin-art-manifest.json` from this directory to a local art folder as `manifest.json`. Download each listed name from `https://raw.githubusercontent.com/momojdy/tiss_icons_assets/<revision>/<encoded-name>`. The script verifies the files it serves against the manifest. All CMS and staff requests remain intercepted.
+
+```sh
+ADMIN_TEST_REVISION="$(git -C "$ADMIN_ROOT" rev-parse HEAD)" \
+  node handover/agent-3/scripts/admin-home-visual.cjs "$ADMIN_EXPORT" /tmp/wantiss-admin-home "$ART_FOLDER"
+node handover/agent-3/scripts/copy-bindings.cjs "$ADMIN_ROOT"
+for ui_locale in en ht fr es zh-Hans; do
+  for wallet_theme in light dark; do
+    VISUAL_CASE=managed-copy VISUAL_LOCALE="$ui_locale" VISUAL_MODE="$wallet_theme" \
+      node handover/agent-3/scripts/wallet-visual.cjs /tmp/wantiss-agent3-export "/tmp/wantiss-copy-$ui_locale-$wallet_theme"
+  done
+done
+```
+
+The copy-binding scanner exits 1 when either repository lacks a referenced literal ID or source string. Dynamic labels require the separate runtime run.

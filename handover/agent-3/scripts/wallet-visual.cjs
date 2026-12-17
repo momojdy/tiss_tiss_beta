@@ -10,6 +10,8 @@ if (!root || !out) throw new Error('Pass the Expo web export and a new evidence 
 const kind = process.env.VISUAL_CASE || 'wallet';
 const mode = process.env.VISUAL_MODE || 'light';
 const locale = process.env.VISUAL_LOCALE || 'en';
+const managedCopyProbe = kind === 'managed-copy';
+const fixtureContacts = 'Fixture contacts ' + locale;
 const languages = { en:'English', ht:'Kreyòl Ayisyen', fr:'Français', es:'Español', 'zh-Hans':'简体中文' };
 assert(locale in languages);
 const narrow = mode === 'dark';
@@ -49,7 +51,20 @@ const screenshots = [];
         }
       };
     }, kind==='guide-missing') : undefined;
-    await visit({ origin, viewport, language:languages[locale], reducedMotion: narrow ? 'reduce' : 'no-preference', setupPage, exercise: async ({page, button, label}) => {
+    const handle = managedCopyProbe ? async ({ route, method, endpoint, respond }) => {
+      if (method !== 'POST' || endpoint !== '/functions/v1/wantiss-public-content') return false;
+      const { locale: requested } = route.request().postDataJSON();
+      const content = requested === locale ? [{
+        content_key: 'dictionary.account.wallet.wallethomescreen',
+        locale: requested,
+        version: 1,
+        updated_at: '2026-12-17T00:00:00Z',
+        payload: { copy_b450645debe2: fixtureContacts },
+      }] : [];
+      await respond({ content, assets: [] });
+      return true;
+    } : undefined;
+    await visit({ origin, viewport, language:languages[locale], reducedMotion: narrow ? 'reduce' : 'no-preference', setupPage, handle, exercise: async ({page, button, label}) => {
       const header = page.getByTestId('wallet-page-header');
       const guide = page.getByTestId('wallet-topup-guide');
       const save = async state => {
@@ -137,7 +152,8 @@ const screenshots = [];
         cases.push({ feature:'Card funding review and edit return', amount:'USD 20.00', providerInvoked:false });
         return;
       }
-      if(kind==='wallet-copy'){
+      if(kind==='wallet-copy' || managedCopyProbe){
+        if (managedCopyProbe) await button(fixtureContacts).waitFor();
         await button('Cash In').click();
         await walletHeader('Cash In','400');
         await label('How would you like to cash in?').waitFor();
@@ -149,7 +165,8 @@ const screenshots = [];
         await button('Electric Utilities').click();
         await walletHeader('Electric Utilities','400');
         await page.getByRole('textbox',{name:'Search biller here'}).waitFor();
-        cases.push({locale, finding:'Current Cash In and Utility labels appear in English in this offline CMS fixture'});
+        cases.push({ locale, ...(managedCopyProbe ? { registeredFixtureLabel: fixtureContacts } : {}),
+          finding: 'Current Cash In and Utility labels use their source fallback in the fixture' });
         return;
       }
       if (kind === 'wallet') await save('wallet-home');
@@ -314,7 +331,7 @@ const screenshots = [];
       assert.equal(await page.getByRole('textbox', { name: 'Bill amount in PHP' }).inputValue(), '123');
       cases.push({ feature: 'Utility local bill validation, total, and draft return' });
     }});
-    fs.writeFileSync(path.join(out, kind + '-' + mode + (kind==='wallet-copy' ? '-'+locale : '') + '.json'),
+    fs.writeFileSync(path.join(out, kind + '-' + mode + (kind==='wallet-copy' || managedCopyProbe ? '-'+locale : '') + '.json'),
       JSON.stringify({ viewport, cases, screenshots }, null, 2) + '\n');
     console.log(kind, mode, cases.length, 'verified checkpoints');
   } finally {

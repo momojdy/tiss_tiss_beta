@@ -20,6 +20,10 @@ Agent 3 reserved the web renderer in `src/screens/Main/profilePreview/MomentVide
 
 [Current mounted Wallet, purchase and Creator results](verification/dec17/README.md) covers the account and nationality routes, transaction history and details, Insights, Contacts, card review, remittance, designs in both themes, language gaps, the SpotlightGuide missing-target fallback, Social Profile, Creator drafts, photo stacks, comments, reaction display, recognition and empty Analytics. [Reproduction scripts](scripts/README.md) · [Checksums](SHA256SUMS)
 
+## Integrated Admin and managed Wallet copy
+
+Agent 5’s Admin Home candidate is integrated at Tiss Admin `554337b7d9f28026b7139ecb02f3589ddf8b8a76`. Agent 3 independently verified 199/199 unchanged parity checks and mounted phone preview in light and dark, with the pinned artwork mask and two market selections. Consumer `f160a1ca0756a5649d5b84e9389fc17b1aa47e04` passed the current Wallet and Spotlight browser reruns. The registered Contacts fixture updated across all five languages in both themes. Cash In, Utility and Wallet Home still have missing catalogue bindings on both sides. Agent 5 retains the catalogue reservation and approved terminology. [Integrated results and exact missing bindings](verification/dec17-managed/README.md)
+
 ## Wallet accessibility candidate and browser evidence
 
 The Cash In and Utility walks passed in light and dark. The Cash In candidate exposes expanded and selected states to browser assistive technology. SpotlightGuide passed the delayed first layout, rapid advance, category, close, compact dark and tall light cases. [Application patch](patches/0002-cash-in-accessibility-state.patch) · [Actual logs, PNGs and layout metadata](verification/wallet/README.md)

@@ -1,0 +1,161 @@
+{
+  "sourceCommit": "554337b7d9f28026b7139ecb02f3589ddf8b8a76",
+  "renderer": "React Native Web",
+  "platform": "Linux Chromium",
+  "viewport": {
+    "width": 1280,
+    "height": 1120
+  },
+  "locale": "en-US",
+  "fixture": "Actual Content Studio and Home editor with synthetic active staff; local paired approval assets; no CMS writes",
+  "cases": [
+    {
+      "status": "PASS",
+      "scenario": "home-category-preview",
+      "label": "light",
+      "file": "admin-home-light-expanded.png",
+      "screenId": "WTX-ADMIN-HOST-A-e1cb27e6d520",
+      "geometry": {
+        "width": 319.79998779296875,
+        "height": 200.0799560546875,
+        "y": 459.89501953125,
+        "loaded": 20,
+        "masks": 0,
+        "sampleCircle": 42.6400146484375,
+        "stops": []
+      },
+      "gesture": {
+        "collapsed": {
+          "width": 390,
+          "height": 88
+        },
+        "expanded": {
+          "width": 390,
+          "height": 244
+        },
+        "thumb": {
+          "opacity": "0.996286",
+          "transform": "matrix(1, 0, 0, 1, 0, 233.807)"
+        },
+        "visibleEntries": 19,
+        "returnedHeight": 88
+      },
+      "artworkRevision": "7843e8b8218ed33e3f9e6d166896735df9162131",
+      "assetsDelivered": [
+        "Arts_lits.PNG",
+        "Bidz.PNG",
+        "Deals.PNG",
+        "Flyz.PNG",
+        "Frenzies.PNG",
+        "Gatherz.PNG",
+        "Globiz.PNG",
+        "Glowz.PNG",
+        "Goodies.PNG",
+        "Habita.PNG",
+        "Konsoliss.PNG",
+        "Lutz.PNG",
+        "More.PNG",
+        "Prezo .PNG",
+        "Rideza .PNG",
+        "Services.PNG",
+        "Streamz.PNG",
+        "Topup.PNG",
+        "WantisslogoOuterless.PNG",
+        "Woulib.PNG",
+        "stays.PNG"
+      ],
+      "coverage": "Pinned fallback. No authored upload, publish or readback was attempted."
+    },
+    {
+      "status": "PASS",
+      "scenario": "home-category-preview",
+      "label": "dark",
+      "file": "admin-home-dark-expanded.png",
+      "screenId": "WTX-ADMIN-HOST-A-e1cb27e6d520",
+      "geometry": {
+        "width": 319.79998779296875,
+        "height": 200.0799560546875,
+        "y": 459.89501953125,
+        "loaded": 20,
+        "masks": 19,
+        "sampleCircle": 42.639984130859375,
+        "stops": [
+          "#4c494f",
+          "#353238",
+          "#442e47"
+        ]
+      },
+      "gesture": {
+        "collapsed": {
+          "width": 390,
+          "height": 88
+        },
+        "expanded": {
+          "width": 390,
+          "height": 244
+        },
+        "thumb": {
+          "opacity": "0.998852",
+          "transform": "matrix(1, 0, 0, 1, 0, 233.94)"
+        },
+        "visibleEntries": 19,
+        "returnedHeight": 88
+      },
+      "artworkRevision": "7843e8b8218ed33e3f9e6d166896735df9162131",
+      "assetsDelivered": [
+        "Arts_lits.PNG",
+        "Bidz.PNG",
+        "Deals.PNG",
+        "Flyz.PNG",
+        "Frenzies.PNG",
+        "Gatherz.PNG",
+        "Globiz.PNG",
+        "Glowz.PNG",
+        "Goodies.PNG",
+        "Habita.PNG",
+        "Konsoliss.PNG",
+        "Lutz.PNG",
+        "More.PNG",
+        "Prezo .PNG",
+        "Rideza .PNG",
+        "Services.PNG",
+        "Streamz.PNG",
+        "Topup.PNG",
+        "WantisslogoOuterless.PNG",
+        "Woulib.PNG",
+        "stays.PNG"
+      ],
+      "coverage": "Pinned fallback. No authored upload, publish or readback was attempted."
+    },
+    {
+      "status": "PASS",
+      "scenario": "preview market confirmation",
+      "fixtureMarket": "HT",
+      "screenId": "WTX-CONTENT-A-8330685aded9"
+    },
+    {
+      "status": "PASS",
+      "scenario": "preview market confirmation",
+      "fixtureMarket": "CA",
+      "screenId": "WTX-CONTENT-A-8330685aded9"
+    }
+  ],
+  "interceptedOtherRequests": [
+    {
+      "method": "POST",
+      "api": "/rest/v1/rpc/wantiss_feature_entry_registry_v3"
+    },
+    {
+      "method": "POST",
+      "api": "/rest/v1/rpc/wantiss_admin_shopping_markets"
+    },
+    {
+      "method": "POST",
+      "api": "/rest/v1/rpc/wantiss_goodies_discovery_editor_v1"
+    },
+    {
+      "method": "POST",
+      "api": "/rest/v1/rpc/wantiss_goodies_discovery_editor_v1"
+    }
+  ]
+}

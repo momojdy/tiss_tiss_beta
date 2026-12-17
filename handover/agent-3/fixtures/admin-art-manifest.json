@@ -1,0 +1,110 @@
+{
+  "revision": "7843e8b8218ed33e3f9e6d166896735df9162131",
+  "assets": [
+    {
+      "name": "Arts_lits.PNG",
+      "sha256": "39536672eb84ff89d1d568c456384378a2aa0607514c2820e266568f75458a7b",
+      "bytes": 291825
+    },
+    {
+      "name": "Bidz.PNG",
+      "sha256": "33ec8c9a01082ab0b291ad4242637e265492bf8c71e39cddd87bf7c4471e0404",
+      "bytes": 244911
+    },
+    {
+      "name": "Deals.PNG",
+      "sha256": "b2a449e9e490198dc5002921b89020fb0bdda911c47da6cd9c2978f21bc257ba",
+      "bytes": 229542
+    },
+    {
+      "name": "Flyz.PNG",
+      "sha256": "9efab147650b67010d6637f6883144261a64148df135d5d8aff828383e79a5cd",
+      "bytes": 245025
+    },
+    {
+      "name": "Frenzies.PNG",
+      "sha256": "9ac0a49f684f87e4be98e311086609cd87a6c2f41619c49531212b3562cc8af5",
+      "bytes": 337564
+    },
+    {
+      "name": "Gatherz.PNG",
+      "sha256": "05f54ee6ff54d448abe71e87b4a2101bd720444c4ffff6a48e03625f088d0951",
+      "bytes": 318144
+    },
+    {
+      "name": "Globiz.PNG",
+      "sha256": "4ccf1b1138572d4f4ed3c45507fc8bd317bed3d8691cf0d4c0451e0ff02e42cc",
+      "bytes": 273831
+    },
+    {
+      "name": "Glowz.PNG",
+      "sha256": "c31cefcea8aec497db291fb2a7db0bbc16b330375538a4582a6d69117388aa0c",
+      "bytes": 259939
+    },
+    {
+      "name": "Goodies.PNG",
+      "sha256": "66703ee7f3c621aa3f1844ef523ffd1a02809e3de430e65dd15fb0397ea7c67f",
+      "bytes": 282720
+    },
+    {
+      "name": "Habita.PNG",
+      "sha256": "2513cf3b2688f0eac3c06b6db394e21a67eb7a1d64452c48af118ba33a3c407c",
+      "bytes": 262011
+    },
+    {
+      "name": "Konsoliss.PNG",
+      "sha256": "c7c9caf8467a8919a20e0c7fb2e24d9f4a3095db0243646bd08ca0b31e2771d1",
+      "bytes": 189896
+    },
+    {
+      "name": "Lutz.PNG",
+      "sha256": "ba7a3b7f538dcfa3628da599c50aa0053658e6d290ad8b280053414a394a3c84",
+      "bytes": 390613
+    },
+    {
+      "name": "More.PNG",
+      "sha256": "4cb38101df2287dba70b4a38668f0fbbb040d81ab25decafe340e38c6162e3ce",
+      "bytes": 308528
+    },
+    {
+      "name": "Prezo .PNG",
+      "sha256": "e8aaf4406db8831e7d60b8d5f5535c5619791c9f15d4e605bea0776afc8e9d51",
+      "bytes": 181465
+    },
+    {
+      "name": "Rideza .PNG",
+      "sha256": "1163e1c1204cb4e841e6c3cba34a5c0264fa2ddce2b3fecd48ed35420013b5c4",
+      "bytes": 178312
+    },
+    {
+      "name": "Services.PNG",
+      "sha256": "7370b8230f94a9095b8943be373976b9f154d9c95824107faa3468307a52c2e8",
+      "bytes": 281670
+    },
+    {
+      "name": "Streamz.PNG",
+      "sha256": "8be624ac8491037ead23820340a544e14064462e6aea9cd47d6e48c10372cfbf",
+      "bytes": 300560
+    },
+    {
+      "name": "Topup.PNG",
+      "sha256": "05e8e32f790ebdb0371e7ff92e981e06f6d2bf4a554e9ad085e5d610b1dc69f6",
+      "bytes": 301812
+    },
+    {
+      "name": "WantisslogoOuterless.PNG",
+      "sha256": "e4f8bdd1778d405c7783ce54107f7bb2f1d153cdaba2adab0f71817b60b5d4c9",
+      "bytes": 123218
+    },
+    {
+      "name": "Woulib.PNG",
+      "sha256": "0d147ae46ce91be1a2f562d920290f147ce0928e7f60f8a4e3993b6054d83aa8",
+      "bytes": 231307
+    },
+    {
+      "name": "stays.PNG",
+      "sha256": "5eec989c75435e947ed29638c1185f79b160a668214fd90bd2449369c57073b9",
+      "bytes": 190777
+    }
+  ]
+}

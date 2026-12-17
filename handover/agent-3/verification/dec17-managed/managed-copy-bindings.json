@@ -1,0 +1,714 @@
+[
+  {
+    "file": "src/screens/Wallet/WalletHomeScreen.tsx",
+    "literalBindings": 11,
+    "missing": [
+      {
+        "dictionary": "dictionary.account.wallet.wallethomescreen",
+        "identity": "id",
+        "value": "wallet_home_cash_in",
+        "fallback": "Cash In",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallethomescreen",
+        "identity": "id",
+        "value": "wallet_home_send",
+        "fallback": "Send",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallethomescreen",
+        "identity": "id",
+        "value": "wallet_home_request",
+        "fallback": "Request",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallethomescreen",
+        "identity": "id",
+        "value": "wallet_home_withdraw",
+        "fallback": "Withdraw",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallethomescreen",
+        "identity": "id",
+        "value": "wallet_home_utility",
+        "fallback": "Utility",
+        "consumer": false,
+        "admin": false
+      }
+    ]
+  },
+  {
+    "file": "src/screens/Wallet/WalletTopupDirectory.tsx",
+    "literalBindings": 25,
+    "missing": [
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Search cash in partners",
+        "fallback": "Search cash in partners",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Filter cash in partners",
+        "fallback": "Filter cash in partners",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Search results",
+        "fallback": "Search results",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "How would you like to cash in?",
+        "fallback": "How would you like to cash in?",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Choose the method that suits you.",
+        "fallback": "Choose the method that suits you.",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Recent Partners",
+        "fallback": "Recent Partners",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Tap to cash in again through these partners",
+        "fallback": "Tap to cash in again through these partners",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Link a debit/credit card for more ways to pay",
+        "fallback": "Link a debit/credit card for more ways to pay",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Can't cash in? Explore another payment method for Wantiss.",
+        "fallback": "Can't cash in? Explore another payment method for Wantiss.",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Card linking is not part of this design preview.",
+        "fallback": "Card linking is not part of this design preview.",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Partner listings for this category will appear here once configured.",
+        "fallback": "Partner listings for this category will appear here once configured.",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Cash in at participating counters",
+        "fallback": "Cash in at participating counters",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Provider access and fees are not connected in this preview.",
+        "fallback": "Provider access and fees are not connected in this preview.",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Cash In via Code or Barcode",
+        "fallback": "Cash In via Code or Barcode",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Generate your code for a quicker cash in experience.",
+        "fallback": "Generate your code for a quicker cash in experience.",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Barcode generation is not connected. No valid payment code can be issued in this preview.",
+        "fallback": "Barcode generation is not connected. No valid payment code can be issued in this preview.",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Find a cash in partner",
+        "fallback": "Find a cash in partner",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Link Bank Account",
+        "fallback": "Link Bank Account",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Bank linking is a design placeholder. No credentials are collected.",
+        "fallback": "Bank linking is a design placeholder. No credentials are collected.",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Other Ways to Cash In",
+        "fallback": "Other Ways to Cash In",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "For banks not listed here, explore other ways to cash in.",
+        "fallback": "For banks not listed here, explore other ways to cash in.",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Cash In",
+        "fallback": "Cash In",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.wallettopupdirectory",
+        "identity": "fallback",
+        "value": "Close",
+        "fallback": "Close",
+        "consumer": false,
+        "admin": false
+      }
+    ]
+  },
+  {
+    "file": "src/screens/Wallet/WalletUtilityScreen.tsx",
+    "literalBindings": 28,
+    "missing": [
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Next business day · sample",
+        "fallback": "Next business day · sample",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Favorite",
+        "fallback": "Favorite",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Search biller here",
+        "fallback": "Search biller here",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Search biller here.",
+        "fallback": "Search biller here.",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Clear search",
+        "fallback": "Clear search",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Add scheduled bill",
+        "fallback": "Add scheduled bill",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Add favorite biller",
+        "fallback": "Add favorite biller",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Favorite Billers",
+        "fallback": "Favorite Billers",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "View All",
+        "fallback": "View All",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Add Biller",
+        "fallback": "Add Biller",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Save your favorite billers for easier access!",
+        "fallback": "Save your favorite billers for easier access!",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Scheduled Bill Payments",
+        "fallback": "Scheduled Bill Payments",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Add scheduled bill payment",
+        "fallback": "Add scheduled bill payment",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Check this out",
+        "fallback": "Check this out",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Make bills easier",
+        "fallback": "Make bills easier",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Explore the Wantiss bill payment preview.",
+        "fallback": "Explore the Wantiss bill payment preview.",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Explore ›",
+        "fallback": "Explore ›",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Categories",
+        "fallback": "Categories",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Remove {biller}",
+        "fallback": "Remove {biller}",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "No scheduled bill payments",
+        "fallback": "No scheduled bill payments",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Choose a biller to create a sample schedule.",
+        "fallback": "Choose a biller to create a sample schedule.",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Preview only",
+        "fallback": "Preview only",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Remove sample schedule",
+        "fallback": "Remove sample schedule",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Explore categories, save your favorite billers and plan payments in one place. No cashback campaign is active in this preview.",
+        "fallback": "Explore categories, save your favorite billers and plan payments in one place. No cashback campaign is active in this preview.",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "PHP",
+        "fallback": "PHP",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Bill amount in PHP",
+        "fallback": "Bill amount in PHP",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Repeat",
+        "fallback": "Repeat",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.wallet.walletutilityscreen",
+        "identity": "fallback",
+        "value": "Use fictional account details only. No information is sent or saved to a service.",
+        "fallback": "Use fictional account details only. No information is sent or saved to a service.",
+        "consumer": false,
+        "admin": false
+      }
+    ]
+  },
+  {
+    "file": "src/screens/Main/profilePreview/SkinArchivePreview.tsx",
+    "literalBindings": 30,
+    "missing": [
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Sample chart",
+        "fallback": "Sample chart",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Tell us more ›",
+        "fallback": "Tell us more ›",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Select",
+        "fallback": "Select",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "My",
+        "fallback": "My",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Skin archive",
+        "fallback": "Skin archive",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "My AI skin results",
+        "fallback": "My AI skin results",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Complete profile ›",
+        "fallback": "Complete profile ›",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "This is an illustrative skin-analysis panel. No assessment has been performed.",
+        "fallback": "This is an illustrative skin-analysis panel. No assessment has been performed.",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Severity",
+        "fallback": "Severity",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Not measured",
+        "fallback": "Not measured",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "My skin archive",
+        "fallback": "My skin archive",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "My beauty notebook",
+        "fallback": "My beauty notebook",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Back",
+        "fallback": "Back",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Share skin archive tool",
+        "fallback": "Share skin archive tool",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "AI skin scan",
+        "fallback": "AI skin scan",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Dismiss overlay",
+        "fallback": "Dismiss overlay",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Skin scan authorization",
+        "fallback": "Skin scan authorization",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Start",
+        "fallback": "Start",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Close authorization",
+        "fallback": "Close authorization",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Edit my archive",
+        "fallback": "Edit my archive",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Close editor without saving",
+        "fallback": "Close editor without saving",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Confirm",
+        "fallback": "Confirm",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Share with friends",
+        "fallback": "Share with friends",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Add friends ›",
+        "fallback": "Add friends ›",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Sample",
+        "fallback": "Sample",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Share",
+        "fallback": "Share",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Shares the tool, never your skin profile.",
+        "fallback": "Shares the tool, never your skin profile.",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Cancel",
+        "fallback": "Cancel",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Camera capture and AI analysis are not connected in this design preview. No photos are taken and no skin diagnosis is produced.",
+        "fallback": "Camera capture and AI analysis are not connected in this design preview. No photos are taken and no skin diagnosis is produced.",
+        "consumer": false,
+        "admin": false
+      },
+      {
+        "dictionary": "dictionary.account.me.skinarchivepreview",
+        "identity": "fallback",
+        "value": "Back to my skin archive",
+        "fallback": "Back to my skin archive",
+        "consumer": false,
+        "admin": false
+      }
+    ]
+  }
+]

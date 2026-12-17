@@ -1,0 +1,4 @@
+PASS Light {"width":319.79998779296875,"height":200.0799560546875,"y":459.89501953125,"loaded":20,"masks":0,"sampleCircle":42.6400146484375,"stops":[]}
+PASS Dark {"width":319.79998779296875,"height":200.0799560546875,"y":459.89501953125,"loaded":20,"masks":19,"sampleCircle":42.639984130859375,"stops":["#4c494f","#353238","#442e47"]}
+PASS simulated shopping country HT
+PASS simulated shopping country CA
