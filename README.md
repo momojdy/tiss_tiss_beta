@@ -12,6 +12,8 @@ Cash In announces expansion, selected categories and filter selections on web. F
 
 The December 17 census maps the refreshed Wallet, Utility, Social Profile and Creator source. It records 597 dispatch declarations, 100 JSX overlay sites and 170 scoped runtime records. [Incremental census](docs/production-readiness/WP02_DEC17_INCREMENTAL_CENSUS.md)
 
+Personal Information now keeps editing unavailable after a failed profile read, supports retry, and reports a partial account sync explicitly. All ten scenarios passed in the isolated Buyer and membership run. [Verification](docs/production-readiness/WP02_BUYER_PERSONAL_INFORMATION_VERIFICATION.json)
+
 ## Saved delivery addresses
 
 Signed-in Main Cart, checkout, Buy Now and product delivery use the same address book as Me → Settings → Addresses. Rows show locality, street and unit, recipient and phone, followed by the default and applicable feature tags. The picker separates selection from editing, gives Manage and Add their own actions, and confirms the selected address. Main follows its light and dark palettes.

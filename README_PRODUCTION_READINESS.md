@@ -12,6 +12,8 @@ Cash In announces expansion, selected categories and filter selections on web. F
 
 The December 17 census maps the refreshed Wallet, Utility, Social Profile and Creator source. It records 597 dispatch declarations, 100 JSX overlay sites and 170 scoped runtime records. [Incremental census](docs/production-readiness/WP02_DEC17_INCREMENTAL_CENSUS.md)
 
+Personal Information passed isolated authenticated read recovery, input validation, partial save and metadata retry, foreign-scope readback and keyboard return. Native verification remains open. [Verification](docs/production-readiness/WP02_BUYER_PERSONAL_INFORMATION_VERIFICATION.json)
+
 The production-readiness program covers the consumer app, Business Space, Tiss Admin, and their shared Supabase backend. Source, isolated evidence, and release authorization are tracked per work item.
 
 ## Integration checkpoint · 2026-12-14

@@ -2,6 +2,8 @@
 
 All four specialist deliveries are present in the repository. Current intake verified 72 Agent 1, 103 Agent 3, 51 Agent 4 and 24 Agent 5 files. Admin Home parity, catalogue/preview and operational guards integrated at `554337b`, `acf946d` and `d33a2e1`. The local QA suite passed 338/338 Goodies checks. [Executed results](evidence/dec17-qa-integration.log) · [Current agent register](../../docs/production-readiness/AGENT_WORK_REGISTER.md)
 
+The preserved Personal Information fix was rebased onto the current managed copy, header and palette. Local Auth, PostgreSQL and Chromium passed all ten combined Buyer and membership scenarios. [Verification](../../docs/production-readiness/WP02_BUYER_PERSONAL_INFORMATION_VERIFICATION.json)
+
 ## December 17 intake
 
 Refreshed Consumer `930b8cbf1817902d54d497baed88e3ac0a6fb3fb` and Tiss Admin `6e713396c27a606f25d7cbcbae58b441b2daf7b8`. The prior local Personal Information patch and native drafts remain in the original checkouts. Integration uses clean copies of both mains.

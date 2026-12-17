@@ -8,6 +8,8 @@ All four specialist repositories supplied actual files under the [Consumer hando
 2. Tiss Admin Home parity `554337b`, CMS/preview `acf946d`, and Finance and Requests guards `d33a2e1` are integrated. Local parity 199/199 and six operations checks passed. Hosted Admin and Habita passed at `acf946d`. [Hosted Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/49997455914)
 3. Continue the current Personal Information browser verification and Agent 3’s title wrap and Moments. Resume WP-02 from the latest Wallet and Social Profile cases. Consumer Home retains 13 failures and the purchase guard retains one. Full API browser/restore needs the current export. [Incremental census](WP02_DEC17_INCREMENTAL_CENSUS.md)
 
+Personal Information has verified read retry, partial save recovery, scoped Auth metadata, foreign-profile isolation and return to Settings. Continue the current Wallet Activity cursor and exact detail checks. [Verification](WP02_BUYER_PERSONAL_INFORMATION_VERIFICATION.json)
+
 [Agent 2 handover](../../handover/agent-2/AGENT_HANDOVER.md) · [Agent register](AGENT_WORK_REGISTER.md)
 
 ## Current checkpoint · 2026-12-14

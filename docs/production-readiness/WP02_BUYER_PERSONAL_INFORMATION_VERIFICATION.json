@@ -1,0 +1,72 @@
+{
+  "classification": "PASS",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "scenarios": [
+    {
+      "name": "Five synthetic accounts sign in through real local Supabase Auth",
+      "classification": "PASS"
+    },
+    {
+      "name": "A transactional upgrade removes the superseded membership policy and preserves client read-only grants",
+      "classification": "PASS"
+    },
+    {
+      "name": "Owned membership returns one owner row with the app’s business projection",
+      "classification": "PASS"
+    },
+    {
+      "name": "Foreign membership and business are excluded by RLS even without the app’s filter",
+      "classification": "PASS"
+    },
+    {
+      "name": "A legacy vendor without access needs approval and an existing vendor can still add a business",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business signup mode alone cannot turn empty membership into a workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Only staff approval of the reviewed application creates the first workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Anonymous sessions cannot read memberships or create businesses",
+      "classification": "PASS"
+    },
+    {
+      "name": "Buyer Personal Information blocks edits when its profile is unavailable and Retry restores owned data",
+      "classification": "PASS"
+    },
+    {
+      "name": "Buyer Personal Information validates drafts and retries account metadata after the owned profile was saved",
+      "classification": "PASS"
+    }
+  ],
+  "cases": [
+    {
+      "name": "buyer-personal-information-load-retry",
+      "editsBlocked": true,
+      "ownerRestored": true,
+      "writes": 0
+    },
+    {
+      "name": "buyer-personal-information-save",
+      "invalidWrites": 0,
+      "partialSaveShown": true,
+      "authMetadataRetried": true,
+      "foreignUnchanged": true,
+      "keyboardReturn": true
+    }
+  ],
+  "sourceBase": "be250c3b",
+  "pairedAdmin": "d33a2e1",
+  "scope": "Mounted Consumer Expo web through isolated Chromium, GoTrue, PostgREST and PostgreSQL. The export also included the independently scoped visual and Promotions candidates.",
+  "checks": {
+    "typeScript": "PASS",
+    "configuredLint": "PASS",
+    "expoWebExport": "PASS",
+    "installedNative": "OPEN"
+  }
+}
