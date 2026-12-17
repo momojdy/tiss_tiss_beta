@@ -162,17 +162,52 @@ begin
  end if;
 
  apify_record:='{"platform":"1688","source_product_id":"987654","adapter":"1688_primary_v1","contract_version":1,"data":{"title":"Fixture supplier garment","price":8.8,"priceMin":7.5,"currency":"CNY","imageUrl":"https://img.alicdn.com/fixture.jpg"}}'::jsonb;
- response:=public.wantiss_merchant_manager_stage_apify('access',resource,business,apify_key,'{}',apify_record);
+ response:=public.wantiss_merchant_manager_stage_apify('access',resource,business,apify_key,jsonb_build_object('market_id',market),apify_record);
  apify_draft:=(response->>'draft_id')::uuid;
  if apify_draft is null or response->>'supplier_price' is distinct from '8.8'
    or not (response->'supplier_warnings' ? 'description_missing')
    or (select price_minor from wantiss_import_private.general_drafts where id=apify_draft) is not null
    or (select stock from wantiss_import_private.general_drafts where id=apify_draft) is not null
    or public.wantiss_merchant_manager_source_facts('access',resource,business,apify_draft)#>>'{facts,price_cny}' is distinct from '8.8'
-   or public.wantiss_merchant_manager_stage_apify('access',resource,business,apify_key,'{}',apify_record)->>'draft_id'
+   or public.wantiss_merchant_manager_stage_apify('access',resource,business,apify_key,jsonb_build_object('market_id',market),apify_record)->>'draft_id'
      is distinct from apify_draft::text then
   raise exception 'Apify staging, field separation or replay failed';
  end if;
+ perform set_config('request.jwt.claim.sub',owner::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',owner,'role','authenticated')::text,true);
+ response:=public.wantiss_general_get_draft(business,apify_draft);
+ if response->>'platform' is distinct from '1688' or response->>'source_mode' is distinct from 'staged_apify'
+   or response#>>'{source_facts,gallery,0}' is distinct from 'https://img.alicdn.com/fixture.jpg'
+   or response->>'job_id' is not null or response->>'stock' is not null
+   or not exists (
+    select 1 from jsonb_array_elements(public.wantiss_general_list_drafts(business)) d
+    where d->>'id'=apify_draft::text and d->>'platform'='1688'
+   ) then raise exception 'The private General editor did not receive staged supplier previews'; end if;
+ begin
+  perform public.wantiss_general_media_context(outsider,business,apify_draft);
+  raise exception 'Unrelated merchant received staged supplier previews';
+ exception when insufficient_privilege then null; end;
+ begin
+  perform public.wantiss_general_media_admit(owner,business,apify_draft,gen_random_uuid(),
+    'https://img.alicdn.com/fixture.jpg',100,repeat('b',64),100,100);
+  raise exception 'Unconfirmed rights admitted a staged supplier photo';
+ exception when insufficient_privilege then null; end;
+ perform public.wantiss_merchant_manager_tool('access',resource,'update_product_draft',business,gen_random_uuid(),
+  jsonb_build_object('draft_id',apify_draft,'revision',response->'revision','rights_confirmed',true));
+ if public.wantiss_general_media_context(owner,business,apify_draft)->>'staged_source_upload_enabled' is distinct from 'true' then
+  raise exception 'Approved staged source is missing from the media route';
+ end if;
+ begin
+  perform public.wantiss_general_media_admit(owner,business,apify_draft,gen_random_uuid(),
+    'https://img.alicdn.com/another.jpg',100,repeat('b',64),100,100);
+  raise exception 'An unrecorded supplier image was admitted';
+ exception when invalid_parameter_value then null; end;
+ admitted:=public.wantiss_general_media_admit(owner,business,apify_draft,gen_random_uuid(),
+   'https://img.alicdn.com/fixture.jpg',100,repeat('b',64),100,100);
+ if admitted->>'state' is distinct from 'reserved' or exists (
+   select 1 from wantiss_import_private.general_media
+   where id=(admitted->>'id')::uuid and reservation_id is not null
+ ) then raise exception 'Staged photo admission consumed a native import allowance'; end if;
 
  shop_record:=jsonb_build_object('platform','taobao','source_product_id',shop_item,'adapter','taobao_v1',
    'data',jsonb_build_object('itemId',shop_item,'shopId','123456','shopName','Synthetic shop',

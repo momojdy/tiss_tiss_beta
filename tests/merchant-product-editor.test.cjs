@@ -10,7 +10,7 @@ const ast=ts.createSourceFile('GeneralProductsWorkspace.tsx',source,ts.ScriptTar
 const form=ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='DraftForm');
 const tags=new Set();
 (function walk(n){if(ts.isJsxOpeningElement(n)||ts.isJsxSelfClosingElement(n))tags.add(n.tagName.getText(ast));ts.forEachChild(n,walk);})(form);
-const localCode=ast.statements.filter(n=>(ts.isFunctionDeclaration(n)&&['minor','count'].includes(n.name?.text))||(ts.isVariableStatement(n)&&n.declarationList.declarations.some(d=>['amount','currencies'].includes(d.name.getText(ast))))).map(n=>n.getText(ast)).join('\n');
+const localCode=ast.statements.filter(n=>(ts.isFunctionDeclaration(n)&&['minor','count','supplierPreviewUrl'].includes(n.name?.text))||(ts.isVariableStatement(n)&&n.declarationList.declarations.some(d=>['amount','currencies'].includes(d.name.getText(ast))))).map(n=>n.getText(ast)).join('\n');
 const js=ts.transpileModule(localCode+'\nmodule.exports='+form.getText(ast),{compilerOptions:{jsx:ts.JsxEmit.React,target:ts.ScriptTarget.ES2022}}).outputText;
 const elements=node=>Array.isArray(node)?node.flatMap(elements):node&&typeof node==='object'&&node.props?[node,...elements(node.props.children)]:[];
 function mount(draft={}){
@@ -19,7 +19,7 @@ function mount(draft={}){
  const d={id:'draft',title:'Bag',description:'Description',status:'draft',revision:4,platform:null,job_id:null,currency:'USD',price_minor:2500,compare_at_minor:null,stock:null,sku_rows:[{id:'red',name:'Red',price_minor:2600,stock:3},{id:'blue',name:'Blue',price_minor:2900,stock:8}],category:'Bags',market_id:'market',weight_grams:null,rights_confirmed:true,source_facts:{},source_product_id:null,...draft};
  const props={initial:d,refresh:async()=>{},canRefresh:false,onClose(){},closeRef:{current:()=>{}},setSection:next=>{section=next;}};
  vm.runInNewContext(js,{
-  ...Object.fromEntries([...tags].map(k=>[k,k])),module,React,
+  ...Object.fromEntries([...tags].map(k=>[k,k])),module,React,URL,
   useApp:()=>({biz:{id:'business'},userId:'vendor',toast(){}}),useS:()=>({}),useTheme:()=>({}),useSafeAreaInsets:()=>({bottom:0}),
   Platform:{OS:'ios'},StyleSheet:{hairlineWidth:0.5},Alert:{alert(){}},
   useState(initial){const i=stateIndex++;if(!(i in slots))slots[i]=typeof initial==='function'?initial():initial;return [slots[i],next=>{slots[i]=typeof next==='function'?next(slots[i]):next;}];},
@@ -66,6 +66,17 @@ test('large variant sets reveal additional rows in the existing section and filt
  assert.equal(view.filter(n=>n.type==='TextInput').length,3);
  view.find(n=>n.type==='TextInput'&&n.props.accessibilityLabel==='Variant 12 stock').props.onChangeText('22');
  assert.equal(editor.render().find(n=>n.props.accessibilityLabel==='Variant 12 stock').props.value,'22');
+});
+
+test('staged supplier photos render privately and require rights confirmation before saving',()=>{
+ const jpeg='https://img.alicdn.com/fixture.jpg',webp='https://img.alicdn.com/detail.webp';
+ const editor=mount({platform:'taobao',source_product_id:'123',rights_confirmed:false,
+  photo_upload_enabled:true,source_facts:{gallery:[jpeg,'https://example.invalid/untrusted.jpg'],description_images:[jpeg,webp]}});
+ const photos=editor.go('photos');
+ assert.deepEqual(photos.filter(n=>n.type==='Image').map(n=>n.props.source.uri),[jpeg,webp]);
+ assert.equal(photos.find(n=>n.type==='Btn'&&n.props.label==='Save supplier photo 1').props.disabled,true);
+ assert.equal(photos.some(n=>n.type==='Btn'&&n.props.label==='Save supplier photo 2'),false);
+ assert.equal(editor.go('supplier').some(n=>n.type==='Btn'&&n.props.label==='Refresh supplier facts'),false);
 });
 
 test('missing legacy catalogue and payout relations cannot block valid merchant features or invent financial rules',async()=>{

@@ -17,6 +17,16 @@ const uuid=()=>globalThis.crypto?.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-yxxx-xxxxx
 const activeStates=new Set(['queued','dispatching','running','reconcile']);
 const currencies=['USD','HTG','DOP','PHP','CAD'];
 const amount=(n:number|null)=>n===null?'':(n/100).toFixed(2);
+function supplierPreviewUrl(value:unknown): value is string {
+ if(typeof value!=='string')return false;
+ try {
+  const url=new URL(value);
+  return url.protocol==='https:'&&!url.username&&!url.password&&!url.port&&!url.hash
+   &&/^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.alicdn\.com$/.test(url.hostname);
+ } catch {
+  return false;
+ }
+}
 function minor(s:string){if(!s.trim())return null;if(!/^\d{1,10}(\.\d{1,2})?$/.test(s.trim()))throw new Error('Enter a price with up to two decimals.');const [w,f='']=s.trim().split('.');const n=Number(w)*100+Number(f.padEnd(2,'0'));if(n<1||n>100000000000)throw new Error('Price is outside the allowed range.');return n;}
 function count(s:string){if(!s.trim())return null;if(!/^\d{1,9}$/.test(s.trim())||Number(s)>100000000)throw new Error('Enter a valid whole quantity.');return Number(s);}
 function human(e:unknown){const m=e&&typeof e==='object'&&'message'in e?String(e.message):String(e);if(m.includes('GENERAL_REVISION_CONFLICT'))return 'This draft changed. Refresh before editing again.';if(m.includes('GENERAL_PRODUCT_INCOMPLETE'))return 'Save the description, retail prices, stock, market, category, rights confirmation and at least one photo before publishing.';if(m.includes('GENERAL_REVIEW_REQUIRED'))return 'Submit this product for review before publishing.';if(m.includes('GENERAL_PUBLICATION_RESTRICTED'))return 'This listing is restricted and cannot be published.';if(m.includes('IMPORT_SOURCE_BUSY'))return 'This supplier product is already being fetched. Try again shortly.';if(m.includes('EXPAND_SHARE_LINK'))return 'Open the supplier link and copy the full product URL.';if(m.includes('IMPORT_QUOTA'))return 'Your allowance is exhausted.';if(m.includes('IMPORT_DISABLED')||m.includes('IMPORT_PAUSED'))return 'Importing is paused.';if(m.includes('GENERAL_PUBLICATION_DISABLED'))return 'Publication is not available yet.';if(m.includes('Enter a ')||m.includes('outside the allowed'))return m;return 'Could not confirm the operation. Refresh before retrying.';}
@@ -85,7 +95,8 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  const refreshOp=useRef<string|null>(null);const lock=useRef(false),editable=['draft','rejected'].includes(d.status),ctx={p_business_id:b,p_draft_id:d.id};
  const markets=useQ(()=>rpc<{id:string;name:string;country_code:string}[]>('wantiss_general_markets',{}),[app.userId]);
  const assets=useQ(async()=>{const r=await invoke<{assets:Asset[]}>('wantiss-general-media',{action:'list',business_id:b,draft_id:d.id});return r.assets;},[b,d.id,d.revision]);
- const source=d.source_facts??{},latest=d.latest_refresh,gallery=[...(Array.isArray(source.gallery)?source.gallery:[]),...(Array.isArray(source.description_images)?source.description_images:[])].filter((x):x is string=>typeof x==='string');
+ const source=d.source_facts??{},latest=d.latest_refresh;
+ const gallery=[...new Set([...(Array.isArray(source.gallery)?source.gallery:[]),...(Array.isArray(source.description_images)?source.description_images:[])].filter(supplierPreviewUrl))];
  const dirty=title!==d.title||description!==d.description||currency!==(d.currency??'')||price!==amount(d.price_minor)||compare!==amount(d.compare_at_minor)||market!==d.market_id||category!==(d.category??'')||rights!==d.rights_confirmed||stock!==(d.stock===null?'':String(d.stock))||weight!==(d.weight_grams===null?'':String(d.weight_grams))||JSON.stringify(skus)!==JSON.stringify(d.sku_rows.map(x=>({...x,p:amount(x.price_minor),q:x.stock===null?'':String(x.stock)})));
  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();}catch(e){setError(human(e));}finally{lock.current=false;setBusy(false);}};
  const save=async()=>{await rpc('wantiss_general_save_draft',{...ctx,p_revision:d.revision,p_title:title,p_description:description,p_currency:currency||null,p_price_minor:minor(price),p_compare_at_minor:minor(compare),p_stock:count(stock),p_skus:skus.map(({p,q,...x})=>({...x,price_minor:minor(p),stock:count(q)})),p_category:category,p_market_id:market,p_weight_grams:count(weight),p_rights_confirmed:rights});await refresh();};
@@ -165,6 +176,7 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
  {activeSection==='photos'?<>
   <View style={s.row}><Text style={[s.title,s.g]}>Photos ({assets.d?.length??0})</Text>{editable?<Btn small kind="text" label="Upload photo" disabled={busy||dirty||!d.rights_confirmed||!canUploadPhotos} onPress={()=>upload()}/>:null}</View>
   {assets.e?<><Text style={s.mut}>Private photo service unavailable. Your saved listing is unchanged.</Text><Btn small kind="soft" label="Refresh photos" onPress={assets.reload}/></>:null}
+  {assets.d?.length===0?<Text style={s.mut}>No photos are attached to this listing yet.</Text>:null}
   {(assets.d??[]).map((a,i)=><View key={a.id} style={[s.row,s.div,{paddingVertical:8}]}>
    {a.url?<Image source={{uri:a.url}} style={{width:64,height:64,borderRadius:8}} resizeMode="cover"/>:<View style={{width:64,height:64,backgroundColor:t.chip,borderRadius:8,justifyContent:'center',alignItems:'center'}}><Icon name="image-off-outline" color={t.mute}/></View>}
    {editable?<View style={[s.row,s.g,{justifyContent:'flex-end',flexWrap:'wrap',gap:2}]}><Btn small kind="text" label="Up" disabled={busy||dirty||i===0} onPress={()=>movePhoto(i,i-1)}/>
@@ -172,8 +184,15 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
     <Btn small kind="text" label="Remove" disabled={busy||dirty} onPress={()=>removePhoto(a)}/></View>:null}
   </View>)}
   {editable?<>{d.rights_confirmed&&!canUploadPhotos?<Text style={s.mut}>Photo uploads are unavailable for this workspace and market.</Text>:null}<Text style={s.mut}>{d.rights_confirmed?'Save any edits before adding, ordering, or removing photos.':'Save the selling market and rights confirmation before adding photos.'}</Text>
-   {gallery.length?<Text style={s.mut}>Supplier gallery and description photos ({gallery.length}). Select authorized JPEG photos individually; other formats can be uploaded manually.</Text>:null}
-   {gallery.slice(imagePage*8,imagePage*8+8).map((url,i)=><Btn key={i} small kind="soft" label={'Save supplier photo '+(imagePage*8+i+1)} disabled={busy||dirty||!d.rights_confirmed||!canUploadPhotos} onPress={()=>upload(url)}/>)}
+   {gallery.length?<Text style={s.mut}>Supplier previews ({gallery.length}). Save authorized JPEGs individually or upload your own photos.</Text>:null}
+   {gallery.slice(imagePage*8,imagePage*8+8).map((url,i)=>{
+    const label='Supplier photo '+(imagePage*8+i+1);
+    const jpeg=/\.(?:jpe?g)(?:_[a-z0-9_.-]+)?$/i.test(new URL(url).pathname);
+    return <View key={url} style={[s.row,s.div,{paddingVertical:8}]}>
+     <Image accessibilityLabel={label} source={{uri:url}} style={{width:64,height:64,borderRadius:8}} resizeMode="contain"/>
+     {jpeg?<Btn small kind="text" label={'Save '+label.toLowerCase()} disabled={busy||dirty||!d.rights_confirmed||!canUploadPhotos} onPress={()=>upload(url)}/>:<Text style={s.mut}>Upload this format from your device.</Text>}
+    </View>;
+   })}
    <View style={s.row}>{imagePage>0?<Btn small kind="soft" label="Previous" onPress={()=>setImagePage(p=>p-1)}/>:null}{(imagePage+1)*8<gallery.length?<Btn small kind="soft" label="Next" onPress={()=>setImagePage(p=>p+1)}/>:null}</View>
   </>:null}
 
@@ -182,10 +201,11 @@ function DraftForm({initial:d,refresh,canRefresh,section,setSection,onClose,clos
   {d.platform?<><Text style={s.mut}>{d.platform} · {d.source_product_id} · supplier prices in CNY, not your retail price</Text><Text style={s.sub}>{String(source.title_original??'')}</Text>
    <Text style={s.mut}>Original supplier price: {String(source.original_price_cny??'Not supplied')} · Current: {String(source.price_cny??source.price_min_cny??'Not supplied')}{source.price_max_cny?' – '+String(source.price_max_cny):''} CNY</Text>
    <Text style={s.mut}>Minimum order: {String(source.minimum_order??'Unknown')} · Source stock: {String(source.stock??'Unknown')}{source.stock_capped?' (capped)':''}</Text>
+   {Array.isArray(source.skus)&&source.skus.length?<Text style={s.mut}>{source.skus.length} supplier variants. Set the sizes, colors and quantities you can sell in Variants.</Text>:null}
    {Array.isArray(source.warnings)?<Text style={s.mut}>{source.warnings.map(x=>String(x).replaceAll('_',' ')).join(' · ')}</Text>:null}
    {source.attributes?<Text style={s.mut}>Supplier attributes: {JSON.stringify(source.attributes).slice(0,2000)}</Text>:null}
    {Array.isArray(source.tiers)&&source.tiers.length?<Text style={s.mut}>Supplier quantity tiers: {JSON.stringify(source.tiers).slice(0,2000)}</Text>:null}</>:null}
-  {d.platform&&canRefresh?<Btn kind="soft" label="Refresh supplier facts" disabled={busy} onPress={()=>run(async()=>{refreshOp.current??=uuid();await rpc('wantiss_import_start_refresh',{...ctx,p_operation_key:refreshOp.current});refreshOp.current=null;app.toast('Refresh queued. Check import jobs, then reopen this product.');})}/>:null}
+  {d.platform&&d.job_id&&canRefresh?<Btn kind="soft" label="Refresh supplier facts" disabled={busy} onPress={()=>run(async()=>{refreshOp.current??=uuid();await rpc('wantiss_import_start_refresh',{...ctx,p_operation_key:refreshOp.current});refreshOp.current=null;app.toast('Refresh queued. Check import jobs, then reopen this product.');})}/>:null}
   {latest?<><Text style={s.rt}>Latest supplier refresh · {new Date(latest.fetched_at).toLocaleString()}</Text><Text style={s.mut}>CNY {String(latest.source_facts.original_price_cny??latest.source_facts.price_cny??latest.source_facts.price_min_cny??'Unknown')} · Stock {String(latest.source_facts.stock??'Unknown')}</Text><Text style={s.mut}>{String(latest.source_facts.description_original??'No supplier description provided')}</Text><Text style={s.mut}>Your retail prices, variants, description and saved photos have not changed.</Text></>:null}
 
  </>:null}

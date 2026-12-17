@@ -50,12 +50,14 @@ Deno.serve(async req=>{
   const source=typeof input.source_url==='string'?input.source_url:null;
   let raw:Uint8Array;
   if(source){
-   if(c.platform===null||![...c.gallery,...c.description_images].includes(source))return reply({error:'NOT_SELECTED'},400);
-   // No supplier request while importer is paused or access/allowance absent.
-   const anon=Deno.env.get('SUPABASE_ANON_KEY');if(!anon)return reply({error:'UNAVAILABLE'},503);
-   const client=createClient(api,anon,{global:{headers:{Authorization:authorization}},auth:{persistSession:false,autoRefreshToken:false}});
-   const {data:access,error}=await client.rpc('wantiss_import_get_access',{p_business_id:input.business_id});
-   if(error||!access?.capability_enabled||!access.platforms?.includes(c.platform)||!access.quota||access.quota.uploads_remaining<1||access.quota.bytes_remaining<1)return reply({error:'IMPORT_PAUSED'},403);
+   if((c.platform===null&&!c.staged_source_upload_enabled)||![...c.gallery,...c.description_images].includes(source))return reply({error:'NOT_SELECTED'},400);
+   if(c.platform!==null){
+    // Native import photos still require the importer allowance.
+    const anon=Deno.env.get('SUPABASE_ANON_KEY');if(!anon)return reply({error:'UNAVAILABLE'},503);
+    const client=createClient(api,anon,{global:{headers:{Authorization:authorization}},auth:{persistSession:false,autoRefreshToken:false}});
+    const {data:access,error}=await client.rpc('wantiss_import_get_access',{p_business_id:input.business_id});
+    if(error||!access?.capability_enabled||!access.platforms?.includes(c.platform)||!access.quota||access.quota.uploads_remaining<1||access.quota.bytes_remaining<1)return reply({error:'IMPORT_PAUSED'},403);
+   }
    const url=supplierImageUrl(source);
    const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(8000),headers:{Accept:'image/jpeg'}});
    if(!response.ok||Number(response.headers.get('content-length')||0)>MAX_BYTES)return reply({error:'SOURCE_IMAGE_FAILED'},422);
