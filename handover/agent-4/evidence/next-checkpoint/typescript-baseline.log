@@ -1,0 +1,4 @@
+src/screens/Main/profilePreview/SkinArchivePreview.tsx(104,104): error TS1005: '}' expected.
+src/screens/Main/profilePreview/SkinArchivePreview.tsx(104,105): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+
+Exit code: 2

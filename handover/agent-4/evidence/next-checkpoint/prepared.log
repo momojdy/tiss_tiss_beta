@@ -1,0 +1,24 @@
+
+> tiss_tiss_beta@1.10.0 check:goodies-acceptance-content
+> node scripts/verify-goodies-translation-release.cjs docs/goodies/content-acceptance-release --require-publishable
+
+{
+  "prepared": true,
+  "published": false,
+  "fields": 2140,
+  "localeLookupsVerified": 8552,
+  "existingHaitianFieldsPreserved": 775,
+  "feesAndNonTextConfigurationUnchanged": true,
+  "policyDocumentsUnchanged": true,
+  "schemaErrors": [],
+  "publicationGuardErrors": 0,
+  "payloadSha256": "e3d6c6441262a7955b2abf66d1777c5e474b6f282a962376281e7e74f694df04",
+  "scope": "Local payload/schema/consumer-resolver verification, not live publication or human review"
+}
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+Exit code: 0

@@ -1,0 +1,7 @@
+adb devices -l
+List of devices attached
+
+No /dev/kvm character device.
+Linux
+No Xcode simulator CLI in this environment.
+Installed Consumer and Admin device tests: blocked.

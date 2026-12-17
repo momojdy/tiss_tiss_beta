@@ -1,0 +1,7 @@
+Consumer 5d3acf4ff1a2435d7d6263e36777063f9de1b9d7 plus Agent 3 patch 0005.
+Commands use Node 22.24.0, Deno 2.9.6 and native PostgreSQL 17.6.
+The unmodified 81-case runner was invoked with the new web export and --storage.
+First attempt stopped while creating the pinned GoTrue container; exit 1, zero PASS cases.
+A direct GoTrue preflight reproduced Docker vfs "no space left on device"; exit 125.
+After reclaiming scratch disk, a retry reached isolated Storage startup and exited 1 with zero PASS cases.
+Keep the 81-case suite pending for the integrated revision on a runner with enough Docker space.

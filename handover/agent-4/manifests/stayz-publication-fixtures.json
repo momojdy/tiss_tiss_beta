@@ -1,0 +1,14 @@
+{
+  "scope": "Disposable PostgreSQL using the tracked Stayz workspace, review and Buyer discovery RPCs",
+  "properties": [
+    { "id": "10500000-0000-4000-8000-000000000001", "title": "Garden Studio", "state": "published", "usdNightly": "49.50" },
+    { "id": "10500000-0000-4000-8000-000000000002", "title": "Harbor Apartment", "state": "published", "usdNightly": "95.00" },
+    { "id": "10500000-0000-4000-8000-000000000003", "title": "Hilltop Guesthouse", "state": "published", "usdNightly": "126.75" },
+    { "id": "10500000-0000-4000-8000-000000000004", "title": "Courtyard Suite", "state": "in_review", "usdNightly": "58.20" },
+    { "id": "10500000-0000-4000-8000-000000000005", "title": "Market Loft", "state": "in_review", "usdNightly": "77.30" },
+    { "id": "10500000-0000-4000-8000-000000000006", "title": "Coastal Bungalow", "state": "in_review", "usdNightly": "121.60" },
+    { "id": "10500000-0000-4000-8000-000000000007", "title": "Orchard Cottage", "state": "paused", "usdNightly": "62.75" },
+    { "id": "10500000-0000-4000-8000-000000000008", "title": "Canal Duplex", "state": "paused", "usdNightly": "106.40" },
+    { "id": "10500000-0000-4000-8000-000000000009", "title": "Pine Lodge", "state": "paused", "usdNightly": "134.25" }
+  ]
+}

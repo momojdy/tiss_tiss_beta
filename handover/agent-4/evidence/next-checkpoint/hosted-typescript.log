@@ -1,0 +1,9 @@
+GitHub run 50033442773, Consumer f1b3e9f6d7cc11e2f7303122e028bd54f09e4c10
+src/screens/Main/profilePreview/SkinArchivePreview.tsx(104,104): error TS1005: '}' expected.
+src/screens/Main/profilePreview/SkinArchivePreview.tsx(104,105): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+Process completed with exit code 2.
+GitHub run 50033442743, Consumer f1b3e9f6d7cc11e2f7303122e028bd54f09e4c10
+src/screens/Main/profilePreview/SkinArchivePreview.tsx(104,104): error TS1005: '}' expected.
+src/screens/Main/profilePreview/SkinArchivePreview.tsx(104,105): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+Process completed with exit code 2.
+Expo downstream goodies-local-api skipped because validate did not emit a verified web artifact.

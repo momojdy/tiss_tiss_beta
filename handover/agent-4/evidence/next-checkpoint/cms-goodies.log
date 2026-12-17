@@ -1,0 +1,768 @@
+
+> tiss_tiss_beta@1.10.0 check:goodies-cms
+> node scripts/check-goodies-cms.cjs
+
+PASS: 1918 registered fields; 34 discovered routes; no direct JSX text/label bypass in customer screens and shared Goodies components.
+Scope: source coverage. Hosted publication, full visual behavior and provider-owned UI require separate verification.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> tiss_tiss_beta@1.10.0 test:goodies
+> node scripts/run-goodies-tests.cjs
+
+✔ editing a geocoded address clears persisted coordinates and preserves its postal code (230.251153ms)
+✔ address save accepts real zero coordinates and drops invalid coordinate pairs (135.55487ms)
+✔ an inserted address is truthfully confirmed when only its default preference fails (73.525145ms)
+✔ coordinate constraint errors never retry the write as an unlocated address (43.647853ms)
+✔ switching accounts during address authentication or persistence cannot update the next account (124.076051ms)
+✔ saved-address loading keeps a retryable safe error until the next successful read (29.852835ms)
+✔ street, city, region and country edits invalidate coordinates in their actual input handlers (69.759957ms)
+✔ address hydration retains the street and postal code separately from its display address (53.972956ms)
+✔ notification history pages beyond 50 rows and retries the same failed offset (133.115017ms)
+✔ notification authentication and malformed data failures become safe retry states (207.398324ms)
+✔ notification loads cannot reveal a previous account after an auth switch (71.962445ms)
+✔ product notifications initialize the requested product rather than reopening a stale product (49.879461ms)
+✔ removed-product notifications show an unavailable state and keep the previous product closed (63.396382ms)
+✔ informational notifications open their real details rather than looping back to the list (36.971184ms)
+✔ product footer handles a store removed while a product snapshot remains cached (65.10444ms)
+✔ store support requires a persisted message receipt before showing confirmation (17.864151ms)
+✔ support submission blocks same-tick duplicate sends before React rerenders (14.307976ms)
+✔ support responses cannot navigate or write into a newly selected account (12.62965ms)
+✔ a removed-store support route never silently becomes a platform support ticket (12.773575ms)
+✔ payments reject malformed balances rather than presenting them as zero (260.617411ms)
+✔ late payment refreshes cannot replace newer data or another account (63.460615ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1799.611699
+✔ shared account addresses load real addresses and Goodies numbers for the authenticated owner (63.313307ms)
+✔ failed address reads preserve owned snapshots and show a safe retry state instead of a fabricated empty result (14.973487ms)
+✔ late address responses cannot replace another account after logout or switching accounts (25.243567ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.917132
+✔ Goodies super-admin gate requires active verified staff plus accepted server invitation (1.694174ms)
+✔ shared permission gate retains grants, level, revocation and invitation checks (0.372807ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12.147373
+✔ ordinary Goodies destinations retain their privacy gate without a branded loading screen (505.056328ms)
+✔ failed account hydration exposes retry without a previous account restriction, cart or private page (49.362106ms)
+✔ a native sheet can render only for the account that opened it (59.19548ms)
+✔ restricted customers cannot open new Goodies shopping routes but retain history and recovery (570.491939ms)
+✔ carousel entry has no branded loading screen and does not expose an unhydrated account (85.747252ms)
+✔ carousel entry displays Home as soon as owned local state is restored while remote loading continues (35.174525ms)
+✔ ordinary account destinations are usable after owned local hydration without waiting for remote startup (131.864025ms)
+✔ the branded loading screen is confined to a shared-shop message destination (23.389037ms)
+✔ carousel startup failure retains Back and Retry (39.825046ms)
+✔ Home hydration surface has no private data or shopping actions; category rail has 3dp padding (0.76962ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1511.716945
+✔ approved production identity can be supplied without inventing IDs or replacing unrelated native settings (3.29506ms)
+✔ store release profile uses native device builds and the same existing Wantiss backend (1.806855ms)
+✔ development builds retain production settings and use separate application identifiers (0.531378ms)
+✔ the native Android Maps key comes from the build environment without discarding existing native config (0.634692ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18.780051
+✔ card checkout authorizes the server total through supported saved-card methods only (251.077347ms)
+✔ a lost successful card response reuses the paid order without another provider authorization or capture (72.436672ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 335.152056
+✔ card setup binds Stripe through the trusted server and authenticated identity instead of request fields (169.481079ms)
+✔ a missing authenticated user cannot create or inspect a Stripe customer through card setup (26.525922ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 203.490598
+✔ single checkout confirmation uses submitted items/payment and preserves a cart edited during the response (12.221569ms)
+✔ unchanged successful checkouts clear only their submitted cart (2.695797ms)
+✔ edits while saving an idempotency key stop dispatch and request review (1.765379ms)
+✔ 3DS completion uses its original checkout snapshot and keeps a newly edited cart (2.339208ms)
+✔ multi-store confirmation uses immutable submitted stops and preserves a changed cart (3.924136ms)
+✔ fresh multi-store road quote IDs do not create a new checkout idempotency key after a lost response (3.575363ms)
+✔ a cancelled card order stays cancelled when the refund transport fails (2.422861ms)
+✔ concurrent cancel callbacks dispatch one transition and late responses cannot affect a new account (1.831223ms)
+✔ checkout-intent persistence uses distinct account keys instead of overwriting another payer (66.286524ms)
+✔ checkout must persist its idempotency key before any payment dispatch (34.126274ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 143.043709
+✔ closed-store checkout opens the automatic picker without an extra Schedule selector or card (137.566226ms)
+✔ open stores keep ASAP and expose Schedule as a simple row instead of another card (94.279417ms)
+✔ Wallet checkout removes the redundant debit sentence and retains the useful insufficient-balance action (89.004852ms)
+✔ Continue requires a real valid slot for closed stores and retains immediate ordering for open stores (331.404135ms)
+✔ the actual Continue handler rechecks minimum lead time and every merchant before advancing (408.550808ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1091.09612
+✔ published CMS transport accepts the deployed five-field record and preserves the requested locale (109.409224ms)
+✔ malformed successful CMS responses reject instead of pretending the published catalogue is empty (67.548771ms)
+✔ CMS transport exceptions and backend failures expose only the safe application message (20.272814ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 211.117806
+✔ published FAQ placeholders never become customer answers (2.851332ms)
+✔ a failed CMS refresh preserves cached content, exposes retry state, and recovers from published data (3.292056ms)
+✔ every source CMS field resolves manually edited published text in each configured locale (128.655664ms)
+✔ review boundaries, structured content, formatting and content refresh remain intact (0.951456ms)
+✔ source references and page fields resolve to registered CMS labels (4.943557ms)
+✔ Goodies card-form copy is editable and safely escaped without changing the shared default flow (25.366209ms)
+✔ unfinished Creole stays unavailable in production and falls back to reviewed English across app text and content (0.563373ms)
+✔ filter labels update with CMS content while selection keys remain stable (20.404601ms)
+✔ card verification errors show app-owned editable copy instead of provider details (5.155204ms)
+✔ every literal Goodies navigation target names an existing customer route (423.174107ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 627.329253
+✔ courier GPS and assignment labels follow a language switch without restarting tracking (110.656289ms)
+✔ malformed coordinate shapes never become invented map points (2.387152ms)
+✔ a real foreground GPS error is visible safely and a later successful update clears the failure (28.139569ms)
+✔ foreground watcher permission/service errors do not silently leave a successful GPS state (25.133902ms)
+✔ background location chooses the newest valid real fix from an out-of-order or malformed batch (15.665291ms)
+✔ an availability heartbeat from a replaced courier account cannot write to the next account (7.644437ms)
+✔ old native GPS samples are never posted as fresh locations (7.740541ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 206.7424
+✔ a late GPS read for a replaced customer account cannot display the previous courier position (36.775627ms)
+✔ an already displayed GPS marker is hidden immediately when its account identity changes (15.182864ms)
+✔ the pickup viewport follows the currently available genuine store coordinates (5.634674ms)
+✔ a courier signal that expires during a hung refresh shows stale GPS rather than waiting for its first fix (17.05964ms)
+✔ browser tracking exposes an honest CMS unavailable state without claiming that it displays a road map (8.421681ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.841654
+✔ courier directions use real valid coordinates, fall back to the actual address and reject missing data (2.166136ms)
+✔ pickup and destination buttons open the correct actual map and safely handle a native failure (26.074391ms)
+✔ courier detail loading fails honestly and never attaches prior-account data to the next account (28.218916ms)
+✔ accept/decline and pickup/deliver handlers dispatch once and recover safely from server rejection (34.084497ms)
+✔ courier sign-out keeps its busy guard until the actual asynchronous session logout settles (13.544754ms)
+✔ failed asynchronous sign-out is reported safely while an active delivery blocks logout entirely (11.317392ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 130.195317
+✔ malformed delivery fee responses show a retry state without displaying fabricated zero pricing (188.297708ms)
+✔ delivery pricing cannot apply an old account response to a new customer cart (11.498952ms)
+✔ first-delivery eligibility uses only authenticated delivery history and ignores a stale account response (8.442242ms)
+✔ a long genuine road route fits the viewport without spreading vertices onto the call stack (574.114721ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 804.25826
+✔ a failed per-store route never exposes routing-provider error details (82.93634ms)
+✔ create-card-setup-intent returns application-owned error copy without database/provider details (40.80103ms)
+✔ place-goodies-card-order returns application-owned error copy without database/provider details (18.005302ms)
+✔ refund-goodies-card-order returns application-owned error copy without database/provider details (6.547203ms)
+✔ process-goodies-card-refunds returns application-owned error copy without database/provider details (6.225205ms)
+✔ expire-goodies-card-auth returns application-owned error copy without database/provider details (7.29334ms)
+✔ goodies-delivery-quote returns application-owned error copy without database/provider details (12.919128ms)
+✔ rapid-api returns application-owned error copy without database/provider details (13.383722ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 197.089761
+✔ a shared-shop entry is consumed once without changing the destination of the mounted Goodies instance (66.246609ms)
+✔ the real carousel handler clears stale shop destinations while message shop buttons retain their destination (99.288362ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 177.130104
+✔ FAQ repair replaces all five real placeholders without editing other content or Creole (70.888646ms)
+✔ FAQ repair preserves manual answers and rejects an unknown or partially translated placeholder (16.359276ms)
+✔ committed FAQ acceptance package is reproducible and contains no placeholder answer (102.503454ms)
+✔ publication preparation preserves current live fee settings and stops on unrelated concurrent content changes (106.295332ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 318.522202
+✔ friend list rejection exits loading, retains safe retry copy, and successful retry recovers (184.864722ms)
+✔ same-tick friend sends dispatch once and retain the selection after a rejected send (68.051524ms)
+✔ friend invite receipts must be finite counts from the submitted recipients (373.451084ms)
+✔ late friend replies and errors cannot display a result for another account or group (389.254637ms)
+✔ actual authenticated identity is required before every group mutation (443.272809ms)
+✔ shared cart, membership and status read failures keep safe retry states and recover on retry (199.858876ms)
+✔ shared reads discard out-of-order results and replies after an external group change (272.831548ms)
+✔ invitation reads surface safe failure and ignore superseded or account-switched replies (138.622083ms)
+✔ decline failure preserves its invitation and duplicate taps issue one decline (40.518584ms)
+✔ confirmed decline removes only its invitation and stale decline preserves next-account state (111.893099ms)
+✔ create and join reject malformed receipts and release their synchronous action lock (155.629172ms)
+✔ end failures and malformed receipts preserve the active group and allow a retry (173.913795ms)
+✔ end dispatch is deduplicated and its stale receipt cannot clear another group (41.068381ms)
+✔ remove rejection preserves the shared/local item, and retries do not stick behind its lock (43.150357ms)
+✔ remove deduplicates same-tick taps and preserves a cart line edited during its response (45.919206ms)
+✔ late removal success cannot change a newly selected group or account (90.75139ms)
+✔ shared preview rejection restores its busy state and duplicate checks issue one request (40.618469ms)
+✔ payment estimates reject malformed amounts and late estimates respect account, group and selection (653.182456ms)
+✔ delivery quote rejection releases loading and deduplicates same-tick callbacks (46.754231ms)
+✔ malformed and stale delivery quotes never provide a payable quote (443.756295ms)
+✔ checkout rejects malformed receipts without clearing a paid cart or reporting success (235.984743ms)
+✔ checkout deduplicates transport calls and late receipts cannot clear the next account or group cart (85.639331ms)
+✔ rejected checkout transport restores busy state without success or raw provider details (65.118411ms)
+✔ successful checkout preserves the submitted cart line if it changed before the receipt (57.73635ms)
+✔ stale group validation responses and permission errors cannot clear a new account or group (130.406694ms)
+✔ stale sync validation never dispatches a cart mutation and late sync failures stay with their owner (36.427672ms)
+✔ temporary validation failures retain the known group without logging raw errors (34.281347ms)
+✔ ScheduleSheet formats dates with the selected account language and customer time zone (27.862201ms)
+✔ group Wallet checkout only accepts an exact USD quote with cent-consistent totals (43.797061ms)
+✔ an open group that reaches its server expiry closes even without a Realtime event (52.051574ms)
+✔ single-store group creation rejects multi-store carts before creating any server invitation (41.915648ms)
+✔ group creation rejects unsyncable builder lines before mutating server state (43.488147ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4836.212019
+✔ Goodies group QR invitation parser accepts current and historical invite codes (1.698235ms)
+✔ invitation links reject unrelated, duplicate and malformed inputs (0.488571ms)
+✔ group links route through the Wantiss shell and preserve the code until Goodies mounts (1.031982ms)
+✔ QR scan only accepts genuine Wantiss group invitations and literal group codes (0.553628ms)
+✔ scanner uses canonical parser rather than decoding arbitrary QR text (0.758536ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14.560337
+✔ returning Goodies host resumes only their open group from RLS-scoped server state (3.256467ms)
+✔ group recovery never searches private groups under another account (0.857172ms)
+✔ hosted recovery ignores absent groups and rejects stale or malformed responses (0.62558ms)
+✔ host screen only starts server recovery when no invite or selected group is present (2.7125ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23.248236
+✔ published legacy home copy remains visible without promoting any translation review status (1032.926071ms)
+✔ reviewed translations and manually published English home edits override the original copy (259.781232ms)
+✔ the home fallback does not publish draft policies, FAQ answers or critical checkout text (471.590196ms)
+✔ home renders the original service tiles, promotion text and category routes (439.787416ms)
+✔ home has no added no-store banner during loading or when stores are empty or out of range (825.629308ms)
+✔ restored first-order copy retains the existing new-customer eligibility restriction (145.335537ms)
+✔ account-independent initial Home has no private address or active shopping actions and both category rows add exactly 3dp top padding (239.363466ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3445.465294
+✔ every Goodies host menu action has the intended real shell destination (876.853272ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 888.040859
+✔ hosted read-only tooling refuses privileged keys, privileged claims and foreign projects (2.442568ms)
+✔ hosted read checks distinguish protected rows, explicit denial and an unverifiable server failure (0.851976ms)
+✔ public CMS checks reject missing/draft content without claiming publication acceptance (1.853205ms)
+✔ hosted probe dispatches only the fixed public read endpoints and never leaks error bodies or credentials (4.822149ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25.423183
+✔ launcher sets both flags without mutating parent or disabling Metro inlining (1.075621ms)
+✔ launcher rejects absent and malformed challenge (2.627555ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18.204039
+✔ stopping an npm-style CMS launcher closes its child process stdout (170.437326ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 179.416349
+✔ owned local state becomes available before remote profile/catalog loading finishes (116.886332ms)
+✔ an account change during cache restoration cannot expose old cache or reset the new wallet (21.237347ms)
+✔ finishing background refresh does not reset a carousel user back to Home after navigation (64.532054ms)
+✔ 6.1 actual Goodies startup waits for catalogue, resolves original source route and fails closed on withdrawal or unmount (235.095398ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 453.453751
+✔ SDK 58 emits Stripe iOS frameworks, the Android maps key, courier permissions and notification channel without native file generation (2090.43548ms)
+✔ Firebase build configuration accepts the matching Android client and refuses server credentials or another application (6.787427ms)
+✔ EAS preflight stops an incomplete Android installer and checks iOS independently of Google configuration (198.419857ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2308.032757
+✔ native financial tooling rejects production URLs and existing system sockets before connecting (202.769281ms)
+✔ native financial tooling rejects symlinks that escape its private temporary cluster (44.613603ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 261.158419
+✔ Goodies history shows the real recorded payment method on another device (1.932916ms)
+✔ Goodies history never fabricates Cash when payment data is absent or invalid (0.268488ms)
+✔ Goodies history restores payment status used by cancelled-order tracking (1.073536ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13.817271
+✔ ordinary builds opt out by default (2.991649ms)
+✔ each host mode requests exact server mode with CAS generation (1.28695ms)
+✔ ordinary non-enrolled session never requests mode write (0.203171ms)
+✔ malformed, denied, stale, wrong-mode or non-rotated acknowledgements fail closed (1.123728ms)
+✔ obsolete transition cannot write after read or acknowledge after write (0.284046ms)
+✔ pinned transport sends only mode and expected generation and rejects wrong origin (1.060044ms)
+✔ host central mode setter invalidates every path and test build blocks workspace until current acknowledgement (1.174809ms)
+✔ session proof is pinned to origin and bearer, sends challenge only and fails closed (1.568418ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21.799913
+✔ public offers take financial terms only from the authoritative catalogue and preserve CMS wording (2.534738ms)
+✔ coupon validity respects precise server timestamps and inclusive legacy end dates (48.333362ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60.430137
+✔ push payloads only contain validated notification/account references and cannot inject routes (8.776067ms)
+✔ canonical notification records route to existing buyer, vendor and courier pages (0.413568ms)
+✔ vendor review notifications focus a valid owned-workspace product and preserve the legacy list fallback (0.279135ms)
+✔ push registration respects rollout, native support and permission denial before storing tokens (71.978575ms)
+✔ SDK 58 registration creates the Android channel before permission and uses the configured project (12.286518ms)
+✔ a registration interrupted by an account change cannot register or cache the previous device operation (10.371576ms)
+✔ cold-start push waits for sign-in and routes one canonical notification after authentication (21.69877ms)
+✔ push addressed to another account cannot fetch or open that account notification (22.896101ms)
+✔ notification cache cleanup failure cannot falsely report that successful navigation failed (8.080395ms)
+✔ Goodies permission registration remains inactive in unrelated buyer and vendor features (36.11681ms)
+✔ offline push opening shows a safe failure and retries the stored reference on recovery (11.349979ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 215.244783
+✔ catalog outages preserve owned shopping snapshots and unavailable stores are never purchasable (2.103124ms)
+✔ empty cart cannot complete an unresolved checkout and builder snapshots retain their store (0.365607ms)
+✔ malformed cached quantities and prices are discarded without removing valid snapshots (0.214228ms)
+✔ failed payment reads preserve known balance, report unavailable, and retry successfully (75.631199ms)
+✔ malformed balances never become a successful zero-dollar payment result (383.792113ms)
+✔ late responses cannot overwrite another account or a newer payment refresh (17.475001ms)
+✔ group checkout prevents concurrent duplicate payment and opens the actual placed order (92.039441ms)
+✔ successful group payment remains successful when order details are temporarily unavailable (62.367137ms)
+✔ group checkout stops after an account switch and never submits for the replacement account (39.336797ms)
+✔ permission failures never masquerade as insufficient wallet funds (18.684919ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 700.595983
+✔ every reviewed source has five usable locales, faithful templates and truthful review provenance (26.075546ms)
+✔ missing translations and changed placeholders cannot receive reviewed status (11.861302ms)
+✔ notification bodies translate owned copy rather than passing through English server sentences (2.068243ms)
+✔ the actual bundled lookup returns reviewed copy in every locale (107.295589ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 170.084097
+✔ a failed store switch never reveals the previous store review rows (34.865079ms)
+✔ account switches hide cached rows and ignore requests from the previous account (1.952437ms)
+✔ review save refresh is scoped to its store and queues a refresh behind an in-flight page (1.569634ms)
+✔ pagination retries retain the offset and reload replaces rather than appends (2.284257ms)
+✔ malformed successful responses are errors rather than false empty review states (1.118569ms)
+✔ server review hydration restores comments and clears obsolete cached ratings without mixing orders (9.614436ms)
+✔ successful review save refreshes server rating totals and failures never fabricate zero ratings (1.055982ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60.424707
+✔ routing rejects coerced and nonfinite coordinates instead of fabricating a pin (1.353247ms)
+✔ road routes require real numeric coordinates at every point (0.547778ms)
+✔ disconnected route segments are accepted only when every segment is valid (0.371134ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12.186763
+✔ the earliest slot skips a closed today and selects the first valid future day automatically (2.732743ms)
+✔ slot rounding never preselects the strict fifteen-minute boundary or an earlier time (1.601916ms)
+✔ native picker events clamp earlier times and closed gaps to real allowed slots (2.278678ms)
+✔ valid saved choices survive reopening, while passed choices advance and missing availability stays empty (1.474117ms)
+✔ customer calendar days and slot bounds stay correct across daylight-saving transitions (2.754725ms)
+✔ the actual inline picker saves its automatic minimum and keeps Android/iOS events within bounds (87.315432ms)
+✔ a store with no real future slots never gets a midnight picker or an invented scheduled time (22.988647ms)
+✔ Android opens its clock only on a tap and never reopens it after confirmation, cancellation or a refresh (31.252507ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 253.597032
+✔ server-aligned merchant admission accepts valid evening and rejects pre-opening slots (28.717152ms)
+✔ overnight previous-day window respects the server minimum clock and closing boundary (8.382853ms)
+✔ normal hours, closed and absent windows cannot invent merchant slots (9.553583ms)
+✔ continuous 24-hour store windows respect the server open-equals-close convention (2.100197ms)
+✔ multi-store schedule is valid only when every merchant accepts the selected local instant (5.968055ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77.374265
+✔ secondary Goodies order actions block simultaneous taps and read-only staff (124.899243ms)
+✔ secondary order results cannot update a different selected business (26.404217ms)
+✔ secondary Goodies orders never render demo or raw unknown payment status (46.578668ms)
+✔ secondary order filters run before pagination and retain declined and expired terminal orders (65.280083ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 281.588322
+✔ financial summaries reject malformed amounts rather than inventing zero balances (101.762143ms)
+✔ transport and backend errors never expose server details; actionable codes use owned messages (80.769402ms)
+✔ summary responses are bound to the requested business and empty successful protocols fail closed (43.344648ms)
+✔ settlement history rejects corrupt financial rows and preserves real signed ledger amounts (303.686183ms)
+✔ settlement summaries reject nondecimal money and fractional timing while retaining legitimate zero (14.821845ms)
+✔ Goodies-only businesses use the scoped dashboard while unrelated and mixed feature dashboards keep their existing API (16.221445ms)
+✔ Goodies dashboard rejects malformed financial metrics instead of rendering a false zero (523.09046ms)
+✔ currency quotes match positive PostgreSQL decimal rounding and reject unsupported precision (10.035965ms)
+✔ commission and payout requests retain their idempotency keys and send explicit server quote expectations (12.430467ms)
+✔ Goodies vendor language uses the main account locale codes and never writes another signed-in account (11.282399ms)
+✔ the actual payout form shows unavailable/retry instead of spendable zero on a failed summary (111.210332ms)
+✔ the actual payout form locks repeated taps until the first request resolves (71.857348ms)
+✔ new vendor copy uses its selected locale and never serves unfinished Creole (67.061469ms)
+✔ the actual Goodies balance panel never presents a failed summary as zero earnings (50.533934ms)
+✔ equal editable settlement captions cannot change tab or filter destinations (232.694696ms)
+✔ payout destination method and country selection survive identical edited captions (79.63202ms)
+✔ own-driver countdown never fabricates a wait when server eligibility is immediate and fails closed on unknown scope (28.039944ms)
+✔ explicit Goodies workspace keeps mixed-business financial totals scoped and other contexts unchanged (23.78256ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1829.894637
+✔ Shared Bill money calculations use integer cents and reject malformed or over-precise input (170.429831ms)
+✔ simultaneous callbacks with one confirmation submit one payment request (46.118858ms)
+✔ a lost payment response survives a fresh application runtime and recovers without another debit (72.921295ms)
+✔ a request lost before reaching the server retries the original stored key after restart (79.990465ms)
+✔ changing the amount cannot discard an unresolved financial intent (51.863211ms)
+✔ storage failure after payment confirmation preserves a recoverable key (60.4959ms)
+✔ account changes before dispatch cannot charge another account or expose its stored intent (38.078864ms)
+✔ creator reservation recovery finds an existing request after restart and sends no second creation (59.839098ms)
+✔ malformed receipts and server details never become success or a public database error (168.802957ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 760.162634
+✔ Wallet confirmation double taps and repeated alert callbacks dispatch one account-bound payment (61.550935ms)
+✔ a confirmation opened before an account/request change cannot debit the new session (16.390287ms)
+✔ late financial responses after leaving a request never show another account a success receipt (11.759632ms)
+✔ cancelling a confirmation permits a new intent while stale callbacks cannot cancel it (11.310161ms)
+✔ terminal and refund-pending requests display no active funding (15.194388ms)
+✔ Shared Bill wallet reads reject coerced zero balances and retain a retryable unavailable state (69.120451ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 212.10674
+✔ invalid financial status responses fail closed instead of rendering invented zero balances (2.293771ms)
+✔ Shared Bill release gate prevents request creation and wallet debits before acceptance (1.022209ms)
+✔ existing Shared Bill cancellation remains available so reserved money can be recovered (0.417925ms)
+✔ an opted-in build follows the backend Wallet switch and rejects an invalid switch response (40.756157ms)
+✔ QR parsing accepts a canonical request identifier and rejects forged amount authority (0.719934ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55.296266
+✔ isolated Stripe acceptance permits a sandbox without Dashboard webhook forwarding (2.184541ms)
+✔ an enabled hosted webhook blocks financial acceptance before any provider write (1.776674ms)
+✔ webhook isolation checks later pages instead of trusting a disabled first page (0.60921ms)
+✔ unknown/live webhook state and nonadvancing pagination fail closed (2.116977ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15.135822
+✔ out-of-order tracking responses cannot roll a newer delivery status back (3.602669ms)
+✔ failed tracking reads show error and a later retry recovers without inventing an empty result (0.426003ms)
+✔ late failures from superseded tracking reads cannot replace a successful refresh (0.275528ms)
+✔ account changes and unmounted tracking screens discard late reads and do not start new reads (0.273379ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12.061361
+✔ machine publication preparation requires explicit authorization (2.522467ms)
+✔ four-locale release preserves fees, legal documents, policy bodies, Haitian Creole and existing manual text (2.485804ms)
+✔ missing translations and missing dynamic placeholders prevent a complete release (0.512243ms)
+✔ registered fields are added without replacing old copy, non-text configuration or Haitian Creole (0.438632ms)
+✔ prepared release preserves existing Creole and tracks source fields awaiting editorial review (842.657904ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 871.502252
+✔ every dedicated vendor copy field has all five owner-approved locales and unchanged dynamic placeholders (9.004209ms)
+✔ the actual vendor hook follows all five configured language switches and reviewed Creole (107.205864ms)
+✔ published CMS overrides rerender the vendor hook and never expose an unreviewed translation (30.851276ms)
+✔ translated segment labels preserve canonical builder and backend values (23.145374ms)
+✔ identical edited captions cannot change the canonical option selected (21.661876ms)
+✔ money follows the selected locale and unknown payment statuses do not expose server enums (36.497007ms)
+✔ staff and unknown roles are read-only while owners and administrators retain the server membership role (18.643329ms)
+✔ actual product availability and product-save handlers do not dispatch writes for read-only staff (203.093803ms)
+✔ actual order status and cash-setting handlers cannot dispatch mutations for staff (50.189209ms)
+✔ actual store validation messages resolve through the same five-locale dictionary (17.677775ms)
+✔ opening a read-only order list cannot trigger the automatic refund mutation (47.50633ms)
+✔ disabled vendor option groups block interaction without replacing their children (7.030716ms)
+✔ all direct vendor labels are bundled and retain complete locale placeholders (48.825218ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 630.890592
+✔ vendor application documents use the SDK58 working filesystem entry point before upload and server submission (89.533377ms)
+✔ vendor private delivery proof resolves signed storage links and supplies loading/error/retry states (70.643688ms)
+✔ product save cannot delete newly committed photos if cleanup of removed photos loses its response (64.734626ms)
+✔ shared vendor actions synchronously lock repeated taps, release after a failure and keep server errors private (59.280294ms)
+✔ vendor ingredient history requests the selected server page beyond the old 200-row cutoff (40.849911ms)
+✔ failed store-publication refresh remains visible and prevents stale go-live actions (85.694083ms)
+✔ an authoritative empty builder list cannot resurrect removed or sample builders from a stale device cache (37.234001ms)
+✔ a confirmed builder save remains successful if only the nonauthoritative device cache is full (37.508402ms)
+✔ new product save prevents repeated taps before the first server response arrives (48.913426ms)
+✔ existing custom builder products remain reachable and editable from the vendor product list (56.99594ms)
+✔ historical partial business hours cannot crash the actual form or silently open missing days (86.435601ms)
+✔ vendor Wallet button verifies Buyer mode and opens the existing Wallet destination (58.682245ms)
+✔ vendor and courier App signout bridges preserve auth state when Supabase returns an error (62.824694ms)
+✔ vendor signout boundary shows a safe failure instead of an unhandled server rejection (8.747486ms)
+✔ editing a hidden or unavailable custom product never silently republishes it (48.043382ms)
+✔ own-driver evidence never falls back to public listing photos when private rollout is off (25.524406ms)
+✔ vendor accept and decline callbacks reject rapid duplicate status transitions (33.306358ms)
+✔ store setup save is single-flight even before the UI busy state rerenders (35.57446ms)
+✔ custom product editor save is single-flight and unlocks after a failed write (38.840461ms)
+✔ saving unrelated store fields does not overwrite freshly edited builder recipes or availability (25.036945ms)
+✔ custom product availability toggles keep newly approved unrelated builder recipes (55.006054ms)
+✔ editing a builder preserves other new server builders and does not restore deleted builders (54.335264ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1133.663146
+✔ the browser resolves native maps without importing native codegen, while Android and iOS retain their normal resolver (3.237883ms)
+✔ an existing Metro resolver remains in control of other imports and native platforms (0.87436ms)
+✔ unsupported browser maps show the supplied CMS message and do not draw sample positions or routes (72.44677ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.754926
+✔ Goodies action cards read real scoped orders, rejected products and messages without legacy RPCs (102.28249ms)
+✔ failed vendor reads reject instead of displaying an empty action list (27.23885ms)
+✔ activity uses existing notification fields, account/business scope and stable paired cursors (21.032175ms)
+✔ business search returns real Goodies destinations and escapes wildcard input (13.965701ms)
+✔ workspace navigation accepts registered pages and rejects unknown or inherited notification destinations (33.554527ms)
+✔ vendor preferences use an atomic main-account RPC and reject stale account writes (31.133717ms)
+✔ data requests create real support tickets without promising a completed export or deletion (29.369242ms)
+✔ the actual Goodies workspace metadata avoids unavailable legacy listing/payout APIs and retains real counts (50.719779ms)
+✔ the actual Goodies workspace rejects failed counts instead of presenting false zero badges (46.771061ms)
+✔ vendor search/notification destinations load the selected product and order within the current business (72.669945ms)
+✔ mixed businesses in the Goodies workspace use Goodies actions, activity and search (23.364796ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 464.683285
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+Exit code: 0

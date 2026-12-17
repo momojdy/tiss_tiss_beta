@@ -39,6 +39,13 @@
       "class": "permanent decorative assets",
       "source": "../../src/assets/konsoliss",
       "cleanup": "Preserve the approved assets and mirror hashes."
+    },
+    {
+      "fixture": "Stayz publication and discovery boundary",
+      "class": "isolated seeded synthetic listings and runtime release fixture",
+      "source": "manifests/stayz-publication-fixtures.json",
+      "readback": "Three published, three in review and three paused listings retain matching IDs across tracked Buyer, Business Space and Admin RPCs and the database. Only eligible published rows appear to the Buyer.",
+      "cleanup": "Remove the disposable socket-only PostgreSQL cluster. Retain the test catalogue and existing fixtures."
     }
   ]
 }

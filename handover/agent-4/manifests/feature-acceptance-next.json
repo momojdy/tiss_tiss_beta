@@ -1,0 +1,65 @@
+{
+  "cases": [
+    {
+      "scenario": "Goodies checkout and order regression coverage",
+      "layer": "source-and-fixture-tests",
+      "revision": "5d3acf4ff1a2435d7d6263e36777063f9de1b9d7",
+      "status": "passed",
+      "evidence": "../evidence/next-checkpoint/cms-goodies.log",
+      "screenIds": [
+        "WTX-GOODIES-C-01a7391a9020",
+        "WTX-GOODIES-C-648387fe241c"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Goodies Business Space access, review isolation and refresh safeguards",
+      "layer": "source-and-fixture-tests",
+      "revision": "5d3acf4ff1a2435d7d6263e36777063f9de1b9d7",
+      "status": "passed",
+      "evidence": "../evidence/next-checkpoint/cross-role.log",
+      "screenIds": [
+        "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a",
+        "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Stayz Home search uses exact listing authority and selected booking mode",
+      "layer": "client-transport-fixture",
+      "revision": "5d3acf4ff1a2435d7d6263e36777063f9de1b9d7",
+      "status": "passed",
+      "evidence": "../evidence/next-checkpoint/stayz.log",
+      "screenIds": [
+        "WTX-STAYZ-TABS-C-348972c3b296",
+        "WTX-STAYZ-STACK-C-34dbb3bec0b2"
+      ],
+      "interactionIds": [
+        "WTX-STAYZ-C-adec2027245c"
+      ]
+    },
+    {
+      "scenario": "Stayz nine IDs and release decisions reconcile across Buyer, vendor, staff and database",
+      "layer": "isolated-postgresql",
+      "revision": "5d3acf4ff1a2435d7d6263e36777063f9de1b9d7",
+      "status": "passed",
+      "evidence": "../evidence/next-checkpoint/stayz-publication.log",
+      "screenIds": [
+        "WTX-STAYZ-TABS-C-348972c3b296",
+        "WTX-BUSINESS-LISTING-STEPS-V-45636300b8f2"
+      ],
+      "interactionIds": []
+    },
+    {
+      "scenario": "Stayz installed property runtime",
+      "layer": "installed-native",
+      "revision": "5d3acf4ff1a2435d7d6263e36777063f9de1b9d7",
+      "status": "blocked",
+      "evidence": "../evidence/next-checkpoint/native-availability.log",
+      "screenIds": [
+        "WTX-STAYZ-STACK-C-34dbb3bec0b2"
+      ],
+      "interactionIds": []
+    }
+  ]
+}

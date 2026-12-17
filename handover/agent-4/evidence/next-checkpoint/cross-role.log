@@ -1,0 +1,66 @@
+
+> tiss_tiss_beta@1.10.0 test:goodies-cross-role
+> node scripts/audit-goodies-reproductions.cjs
+
+✔ REGRESSION A01: vendor errors never render raw database detail (141.997987ms)
+✔ REGRESSION A02: receipt errors use safe app-owned copy (67.047212ms)
+✔ REGRESSION A03: admin Reject requires and sends a reason (19.320783ms)
+✔ REGRESSION A04: rating Submit claims success only after backend success (50.994251ms)
+✔ REGRESSION A05: support confirmation truthfully acknowledges submission (37.933385ms)
+✔ REGRESSION A06: historical stores never acquire sample reviews (45.643103ms)
+✔ REGRESSION A07: missing store renders a safe fallback (68.839997ms)
+✔ REGRESSION A08: historical orders render without a catalog store (45.044162ms)
+✔ REGRESSION A09: pickup map uses valid coordinates and otherwise shows unavailable state (38.856597ms)
+✔ REGRESSION A11: fee save refuses unloaded defaults (14.782342ms)
+✔ REGRESSION A12: notification switches persist backend preference before local success (20.098502ms)
+✔ REGRESSION A13: business storefront selection is included in save (119.435714ms)
+✔ REGRESSION A14: secondary orders render canonical quantities and names (24.845384ms)
+✔ REGRESSION A15: admin analytics failures have a safe persistent error (19.053348ms)
+✔ REGRESSION A16: failed payout summary displays unavailable instead of zero (35.561544ms)
+✔ REGRESSION A17: placeholder catalogs cannot offer seeded builders (31.536935ms)
+✔ admin transport failures return a safe failure and do not expose exception details (34.060544ms)
+✔ failed review persistence cannot produce a success toast or local review (68.624336ms)
+✔ history paging merges cached rows, advances its server cursor and prevents concurrent duplicate reads (163.225155ms)
+✔ history paging cannot overwrite a newer refresh cursor or expose a prior account response (8.847757ms)
+✔ checkout locks before asynchronous validation and always releases after transport failure (18.194555ms)
+✔ vendor overview never renders a zero wallet or no-revenue claim after a failed summary request (50.382058ms)
+✔ review retries replace the local order review and refresh the matching public store only after persistence (66.153424ms)
+✔ older-order review hydration cannot commit across an account switch (15.738284ms)
+✔ review hydration queries only the current customer and page and preserves cache on backend failure (13.17627ms)
+✔ REGRESSION A27: builder outages expose retryable failure instead of an empty catalog (27.299455ms)
+✔ REGRESSION A28: checkout payment outages render retry and never a false missing wallet (284.163471ms)
+✔ store sharing never displays private friend-list or message transport errors (61.123991ms)
+✔ store sharing never starts a write for a replacement account (49.492928ms)
+✔ receipt double taps send one request and update the current order record (28.110726ms)
+✔ late receipt responses after account change or unmount cannot update another screen (45.697864ms)
+✔ stale product controls never add a removed product or crash after a store disappears (131.749081ms)
+✔ removed cart products remain removable but cannot be incremented (16.518826ms)
+✔ store info sheet handles a removed store and returns to the real store browser (40.451414ms)
+✔ courier availability double taps dispatch once and network failures release the busy state safely (7.233828ms)
+✔ late courier presence failures cannot alert a replacement account (7.296368ms)
+✔ order history exposes a failed initial auth transport instead of an endless loading state (50.595926ms)
+✔ removed catalog stores do not crash product rendering or hide an existing order confirmation (82.401194ms)
+✔ courier reads cannot restore an old account after authentication changes mid-request (10.712221ms)
+✔ courier account changes while presence loads cannot request the next account’s assignments (17.154361ms)
+✔ a failed courier load exposes retry without claiming no delivery offers exist (39.259512ms)
+✔ the new-cart confirmation executes the existing builder callback exactly once (13.692512ms)
+✔ a pending product removed before new-cart confirmation cannot clear the saved cart (12.150597ms)
+✔ builder new-cart confirmation revalidates availability and recalculates the current composition before clearing the cart (21.672334ms)
+✔ reordering keeps product options and notes while refreshing prices, stock and promotional discounts (45.856869ms)
+✔ direct cart additions reject stale catalog snapshots rather than silently adding removed products (38.101852ms)
+✔ stock changes before new-cart confirmation preserve the existing cart (37.965469ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2300.237478
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+Exit code: 0

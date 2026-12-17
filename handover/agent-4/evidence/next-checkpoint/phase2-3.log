@@ -1,0 +1,29 @@
+✔ General is a self-service feature in its own workspace (15.228983ms)
+✔ application is separated from activation and no provider/publish call is exposed (1.454417ms)
+✔ notifications are workspace scoped (0.613614ms)
+(node:22071) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://[isolated working copy] is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to [isolated working copy]
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ strict source identity parsing: desktop/mobile/share text; tracking stripped; no external redirect or credentials (193.665991ms)
+✔ registry only emits one canonical ID and exact actor inputs (3.507654ms)
+✔ schema fixture preserves exact source facts including missing description and zero stock, strips private fields and job metadata (22.991486ms)
+✔ cost conversion does not fabricate unknown cost or round down (0.708339ms)
+✔ no provider call for disabled/empty claim or refused preflight (14.894831ms)
+✔ one bounded asynchronous POST, actor build pin, no URL or credentials in input (3.203168ms)
+✔ ambiguous provider POST is quarantined; never retried or released (1.147091ms)
+✔ poll known run and settle only known actual charge; supplier data remains snapshot envelope (0.844289ms)
+✔ terminal missing cost is quarantined; no guessed zero; wrong run cannot settle (1.043794ms)
+✔ known failure can be settled for DB fallback; abort existing run without additional dispatch (2.132444ms)
+✔ dataset transport failure remains recoverable at the same run (6.300205ms)
+✔ transport rejects unexpected destination and cannot follow redirects; bounded body (170.817795ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 722.108942
+
+Exit code: 0

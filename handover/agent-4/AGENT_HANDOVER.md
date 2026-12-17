@@ -2,6 +2,12 @@
 
 December 17, 2026. Canonical repository handover for WP-06, WP-07, and Agent 4's verification scope in WP-05, WP-35 and WP-36. [Exact source revisions](BASE_REVISIONS.txt) · [Run receipts and remaining CI failures](VERIFICATION_DEC17.md) · [Commands](REPRODUCE.md)
 
+## Next QA checkpoint
+
+Agent 4 independently verified Agent 3’s one-line Skin Archive repair on Consumer `5d3acf4`. The failing revision reproduced with exit 2. The candidate passed TypeScript, Expo web export, Home 289/289, Goodies 338/338 and cross-role 47/47. Refreshed Admin passed. Agent 2 retains source integration. The complete current 81-case API replay awaits sufficient Docker capacity or the post-integration Actions job. [Current receipts](NEXT_CHECKPOINT.md)
+
+General passed 15 tests. Stayz passed eight client tests and the new isolated nine-property cross-role suite. Stable IDs cover Goodies and Stayz with separate source, client transport, database and native evidence. Full WP-05 schema comparison, current private Realtime and installed-device acceptance remain open. [Feature manifest](manifests/feature-acceptance-next.json)
+
 ## Delivery and integration
 
 Agent 2 recorded receipt of all 30 manifest files in the first package at `3b12c4a4`. Verify subsequent delivery files with `sha256sum -c SHA256SUMS` from this directory. Agent 2 owns shared code and migration integration. Agent 4 owns the isolated QA harness and verification. Record retrieval, the integration commit and the executed rerun separately. [Agent 2 receipt](../agent-2/AGENT_HANDOVER.md)

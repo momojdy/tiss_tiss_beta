@@ -105,3 +105,24 @@ WANTISS_NATIVE_PG_BIN="$WANTISS_PG_BIN" WANTISS_PG_CLIENT="$GOODIES_TEST_PG_MODU
   handover/agent-1/dec17/wallet/wallet-account-controls.native.test.cjs \
   handover/agent-4/scripts/wallet-lifecycle.native.test.cjs
 ```
+
+## Next QA checkpoint
+
+Reproduce TypeScript at `f1b3e9f6d7cc`. In a separate detached checkout of `5d3acf4ff1a2`, validate the reviewed Agent 3 patch and rerun the original gates. Use the pinned sibling Admin CMS checkout in the existing Expo workflow.
+
+```sh
+git apply --check handover/agent-3/patches/0005-skin-archive-jsx-call.patch
+git apply handover/agent-3/patches/0005-skin-archive-jsx-call.patch
+npx tsc --noEmit
+npm run lint
+npm run check:goodies-cms
+npm run test:goodies
+npm run test:goodies-cross-role
+node --experimental-strip-types --test tests/general-import-phase2.test.cjs tests/general-import-phase3.test.cjs
+node --test tests/stayz-buyer-discovery.test.cjs tests/stayz-vendor-discovery-status.test.cjs
+WANTISS_NATIVE_PG_BIN="$WANTISS_PG_BIN" WANTISS_PG_CLIENT="$GOODIES_TEST_PG_MODULE" \
+  WANTISS_CONSUMER_ROOT="$CONSUMER" node --test handover/agent-4/scripts/stayz-publication.native.test.cjs
+node scripts/report-production-qa.cjs handover/agent-4/manifests/feature-acceptance-next.json WTX-STAYZ-C-adec2027245c
+```
+
+For the fresh Expo export use the offline verification settings from `.github/workflows/expo-validation.yml`. Run the earlier full API command with that export and the pinned local containers. The tests use real local GoTrue, PostgREST and Storage and require disk space for the runtime, database restore and container writable layers. On the current executor, Docker failed before assertions.

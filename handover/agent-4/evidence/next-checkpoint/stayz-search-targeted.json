@@ -1,0 +1,36 @@
+{
+  "selectedId": "WTX-STAYZ-C-adec2027245c",
+  "inventory": {
+    "screenCandidates": 699,
+    "interactionEntries": 6438
+  },
+  "layers": [
+    {
+      "layer": "client-transport-fixture",
+      "cases": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "blocked": 0
+      },
+      "screenIdsWithPassingEvidence": 2,
+      "interactionIdsWithPassingEvidence": 1
+    }
+  ],
+  "cases": [
+    {
+      "scenario": "Stayz Home search uses exact listing authority and selected booking mode",
+      "layer": "client-transport-fixture",
+      "revision": "5d3acf4ff1a2435d7d6263e36777063f9de1b9d7",
+      "status": "passed",
+      "evidence": "../evidence/next-checkpoint/stayz.log",
+      "screenIds": [
+        "WTX-STAYZ-TABS-C-348972c3b296",
+        "WTX-STAYZ-STACK-C-34dbb3bec0b2"
+      ],
+      "interactionIds": [
+        "WTX-STAYZ-C-adec2027245c"
+      ]
+    }
+  ]
+}
