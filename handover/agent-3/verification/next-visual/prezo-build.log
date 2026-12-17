@@ -1,0 +1,35 @@
+Consumer base 84f667703e7faa32b1547c74be46e2c5b2c89be2 plus candidate 0035
+Admin main 001672a37994a0769e16a224e672c1d6169f9e72
+v24.22.3
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+node_modules/.bin/tsc --noEmit
+Exit 0
+node_modules/.bin/expo export --platform web
+› Files (3):
+favicon.ico (15KB)
+index.html (1.2KB)
+metadata.json (49B)
+
+Exported: web-candidate-final
+ESLint scoped to PrezoTabBar, Selectors, SwitchToggle and FiltersSheet
+Baseline warnings
+  14:20  warning  Error: Cannot access refs during render
+  14:20  warning  Error: Cannot access refs during render
+  14:20  warning  Error: Cannot access refs during render
+  14:20  warning  Error: Cannot access refs during render
+  14:20  warning  Error: Cannot access refs during render
+✖ 5 problems (0 errors, 5 warnings)
+  36:18  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+✖ 1 problem (0 errors, 1 warning)
+Candidate warnings
+  36:18  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+  14:20  warning  Error: Cannot access refs during render
+  14:20  warning  Error: Cannot access refs during render
+  14:20  warning  Error: Cannot access refs during render
+  14:20  warning  Error: Cannot access refs during render
+  14:20  warning  Error: Cannot access refs during render
+✖ 6 problems (0 errors, 6 warnings)
+
+Capture times, UTC
+prezo-filters-fr-dark.png 2026-12-17 17:17:15.190971117 +0000
+prezo-empty-orders-en-light.png 2026-12-17 17:17:23.239121408 +0000

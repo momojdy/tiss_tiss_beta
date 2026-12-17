@@ -261,3 +261,17 @@ node --test tests/manual-appearance.test.cjs tests/home-feature-entry-hook.test.
 ```
 
 Set `VISUAL_LOCALE` to `en`, `ht`, `fr`, `es` or `zh-Hans`. Use `light` for 390 × 844 or `dark` for 320 × 740. Add `tests/main-home-refactor.test.cjs` after applying the complete stack for the 178-check replay. Ticket purchase, event publication and device location are outside this fixture.
+
+## Prezo dock, theme and Filters
+
+Use a normal Buyer Expo web export at Consumer `84f667703e7faa32b1547c74be46e2c5b2c89be2` and export again with 0035. The original Prezo files match the earlier normal Buyer export at `14349ff5cfb67b5b2ed5fc059a52b699bbde2238`. The fixture supplies a synthetic Buyer and compatibility registry. Prezo reads its existing unconnected repository.
+
+```sh
+VISUAL_MODE=dark VISUAL_LOCALE=fr node handover/agent-3/scripts/prezo-visual.cjs BASELINE_EXPORT OUTPUT
+EXPECT_PREZO_ACCESSIBILITY=1 VISUAL_MODE=dark VISUAL_LOCALE=fr VISUAL_CAPTURE=1 \
+  node handover/agent-3/scripts/prezo-visual.cjs CANDIDATE_EXPORT OUTPUT
+node_modules/.bin/tsc --noEmit
+node_modules/.bin/eslint src/components/prezo/navigation/PrezoTabBar.tsx src/components/prezo/shared/{Selectors,SwitchToggle}.tsx src/components/prezo/campaign/FiltersSheet.tsx
+```
+
+Set `VISUAL_MODE=light` for 390 × 844 or `dark` for 320 × 740, and set `VISUAL_LOCALE` to `en`, `ht`, `fr`, `es` or `zh-Hans`. The replay stops at the existing empty catalogue and order routes.

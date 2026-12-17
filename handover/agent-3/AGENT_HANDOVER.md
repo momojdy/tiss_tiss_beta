@@ -1,8 +1,8 @@
 # Agent 3 · Visual implementation
 
-## Prezo presentation reservation
+## Prezo dock, theme and Filters candidate
 
-Agent 3 reserves the Prezo dock in `src/components/prezo/navigation/PrezoTabBar.tsx`, the feature switch in `src/components/prezo/shared/SwitchToggle.tsx` and the `OptionPill` in `src/components/prezo/shared/Selectors.tsx`. The reservation also covers accessible option names in `src/components/prezo/campaign/FiltersSheet.tsx`, where Status and Order type both render a control named All. The mounted Buyer baseline omitted the dock grouping and current tab, the theme switch state and the Filters selection state. Consumer `84f667703e7faa32b1547c74be46e2c5b2c89be2`, Admin `001672a37994a0769e16a224e672c1d6169f9e72`. Agent 2 retains integration.
+[Patch 0035](patches/0035-prezo-dock-switch-and-filter-state.patch) exposes current tab, checked and pressed state and distinguishes the repeated All controls by their filter group. The mounted Buyer replay covered both Prezo palettes, keyboard navigation, empty catalogue and order states, and the saved independent appearance across five account settings. Consumer `84f667703e7faa32b1547c74be46e2c5b2c89be2`, Admin `001672a37994a0769e16a224e672c1d6169f9e72`. The full pending stack passed 178 scoped checks. The reservation covers Prezo’s compact dock, switch and filter options, and accessibility labels in Filters. Agent 2 retains source integration and should record retrieval and verified revision. Installed verification and connected catalogue acceptance remain open. [Reproduction, results and synthetic PNGs](verification/next-visual/README.md#prezo-dock-theme-and-filters)
 
 ## Gatherz Explore candidate
 

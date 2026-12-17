@@ -1,0 +1,55 @@
+diff --git a/src/components/prezo/campaign/FiltersSheet.tsx b/src/components/prezo/campaign/FiltersSheet.tsx
+index 75559d4..94c779f 100644
+--- a/src/components/prezo/campaign/FiltersSheet.tsx
++++ b/src/components/prezo/campaign/FiltersSheet.tsx
+@@ -51,2 +51,3 @@ export const FiltersSheet = ({
+             label={option.label}
++            accessibilityLabel={`Status: ${option.label}`}
+             selected={draft.status === option.key}
+@@ -64,2 +65,3 @@ export const FiltersSheet = ({
+             label={option.label}
++            accessibilityLabel={`Order type: ${option.label}`}
+             selected={draft.mode === option.key}
+@@ -96,2 +98,3 @@ export const FiltersSheet = ({
+             label={option.label}
++            accessibilityLabel={`Sort: ${option.label}`}
+             selected={draft.sort === option.key}
+diff --git a/src/components/prezo/navigation/PrezoTabBar.tsx b/src/components/prezo/navigation/PrezoTabBar.tsx
+index b550401..8c89dd3 100644
+--- a/src/components/prezo/navigation/PrezoTabBar.tsx
++++ b/src/components/prezo/navigation/PrezoTabBar.tsx
+@@ -23,2 +23,4 @@ export const PrezoTabBar = () => {
+       <View
++        accessibilityRole="tablist"
++        accessibilityLabel="Prezo"
+         style={[
+@@ -39,2 +41,3 @@ export const PrezoTabBar = () => {
+               accessibilityState={{ selected: on }}
++              aria-selected={on}
+               onPress={() => navigation.navigate(tab.route)}
+diff --git a/src/components/prezo/shared/Selectors.tsx b/src/components/prezo/shared/Selectors.tsx
+index c9d07e6..a6615fc 100644
+--- a/src/components/prezo/shared/Selectors.tsx
++++ b/src/components/prezo/shared/Selectors.tsx
+@@ -9,2 +9,3 @@ interface OptionPillProps {
+   label: string;
++  accessibilityLabel?: string;
+   selected: boolean;
+@@ -14,3 +15,3 @@ interface OptionPillProps {
+
+-export const OptionPill = ({ label, selected, onPress, disabled = false }: OptionPillProps) => {
++export const OptionPill = ({ label, accessibilityLabel = label, selected, onPress, disabled = false }: OptionPillProps) => {
+   const { colors } = usePrezoTheme();
+@@ -20,2 +21,4 @@ export const OptionPill = ({ label, selected, onPress, disabled = false }: Optio
+       accessibilityState={{ selected, disabled }}
++      aria-pressed={selected}
++      accessibilityLabel={accessibilityLabel}
+       disabled={disabled}
+diff --git a/src/components/prezo/shared/SwitchToggle.tsx b/src/components/prezo/shared/SwitchToggle.tsx
+index 72eaf12..80bf319 100644
+--- a/src/components/prezo/shared/SwitchToggle.tsx
++++ b/src/components/prezo/shared/SwitchToggle.tsx
+@@ -28,2 +28,3 @@ export const SwitchToggle = ({ value, onChange, label }: SwitchToggleProps) => {
+       accessibilityState={{ checked: value }}
++      aria-checked={value}
+       onPress={() => onChange(!value)}
