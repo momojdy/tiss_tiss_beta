@@ -8,6 +8,8 @@ The Goodies financial concurrency fixture now loads the approved 0.77% FX migrat
 
 Cash In announces expansion, selected categories and filter selections on web. Forty mounted-browser checkpoints covered Cash In, SpotlightGuide and Utility in light and dark. Utility figures and biller actions used local preview data. [Browser evidence](handover/agent-2/evidence/dec17-cash-in-utility-web.log)
 
+The December 17 census maps the refreshed Wallet, Utility, Social Profile and Creator source. It records 597 dispatch declarations, 100 JSX overlay sites and 170 scoped runtime records. [Incremental census](docs/production-readiness/WP02_DEC17_INCREMENTAL_CENSUS.md)
+
 The production-readiness program covers the consumer app, Business Space, Tiss Admin, and their shared Supabase backend. Source, isolated evidence, and release authorization are tracked per work item.
 
 ## Integration checkpoint · 2026-12-14

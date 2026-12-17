@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "consumerBase": "ef28fa62d255a6c0a8054b2dd68032cbea1cbcf1",
+  "consumerIntegration": "fb071a050e292a1885330c382012c766418b662e",
+  "adminCoordination": "0fe3d51fd773fad01133814d7170978f57c6f75c",
+  "scope": "Mounted Expo web using synthetic browser fixtures. Wallet appearance, guide and Utility navigation had no provider side effects.",
+  "checkpoints": 40,
+  "executed": [
+    {
+      "slice": "guide-light",
+      "viewport": {
+        "width": 430,
+        "height": 932
+      },
+      "verifiedChecks": [
+        {
+          "feature": "Cash In",
+          "weight": "400",
+          "background": "rgb(245, 248, 243)",
+          "height": 100,
+          "viewport": 430
+        },
+        {
+          "step": "Delayed initial layout stays invisible and ignores rapid advance"
+        },
+        {
+          "step": "Cashing in to your Wantiss Wallet"
+        },
+        {
+          "step": "From cash to Wantiss!"
+        },
+        {
+          "step": "Cash in from anywhere, anytime!"
+        },
+        {
+          "step": "Cash in via code or barcode"
+        },
+        {
+          "step": "Find a cash in partner"
+        },
+        {
+          "step": "Link your bank account here!"
+        },
+        {
+          "step": "Cash in via your bank\u2019s app or site"
+        },
+        {
+          "step": "Not on the list? Not a problem!"
+        },
+        {
+          "step": "Cash in with global partners"
+        },
+        {
+          "step": "Get funds from banks abroad!"
+        }
+      ]
+    },
+    {
+      "slice": "wallet-light",
+      "viewport": {
+        "width": 430,
+        "height": 932
+      },
+      "verifiedChecks": [
+        {
+          "feature": "Cash In",
+          "weight": "400",
+          "background": "rgb(245, 248, 243)",
+          "height": 100,
+          "viewport": 430
+        },
+        {
+          "feature": "Local Banks expansion",
+          "beforeExpanded": "true",
+          "afterExpanded": "false"
+        },
+        {
+          "feature": "Withdraw",
+          "weight": "600",
+          "background": "rgb(245, 248, 243)",
+          "height": 100,
+          "viewport": 430
+        },
+        {
+          "feature": "Utility",
+          "weight": "400",
+          "background": "rgb(245, 248, 243)",
+          "height": 100,
+          "viewport": 430
+        },
+        {
+          "feature": "Categories",
+          "weight": "400",
+          "background": "rgb(245, 248, 243)",
+          "height": 100,
+          "viewport": 430
+        },
+        {
+          "feature": "Electric Utilities",
+          "weight": "400",
+          "background": "rgb(245, 248, 243)",
+          "height": 100,
+          "viewport": 430
+        },
+        {
+          "feature": "Review Bill",
+          "weight": "400",
+          "background": "rgb(245, 248, 243)",
+          "height": 100,
+          "viewport": 430
+        },
+        {
+          "feature": "Utility local bill validation, total, and draft return"
+        }
+      ]
+    },
+    {
+      "slice": "guide-dark",
+      "viewport": {
+        "width": 320,
+        "height": 658
+      },
+      "verifiedChecks": [
+        {
+          "feature": "Cash In",
+          "weight": "400",
+          "background": "rgb(21, 30, 21)",
+          "height": 100,
+          "viewport": 320
+        },
+        {
+          "step": "Delayed initial layout stays invisible and ignores rapid advance"
+        },
+        {
+          "step": "Cashing in to your Wantiss Wallet"
+        },
+        {
+          "step": "From cash to Wantiss!"
+        },
+        {
+          "step": "Cash in from anywhere, anytime!"
+        },
+        {
+          "step": "Cash in via code or barcode"
+        },
+        {
+          "step": "Find a cash in partner"
+        },
+        {
+          "step": "Link your bank account here!"
+        },
+        {
+          "step": "Cash in via your bank\u2019s app or site"
+        },
+        {
+          "step": "Not on the list? Not a problem!"
+        },
+        {
+          "step": "Cash in with global partners"
+        },
+        {
+          "step": "Get funds from banks abroad!"
+        }
+      ]
+    },
+    {
+      "slice": "wallet-dark",
+      "viewport": {
+        "width": 320,
+        "height": 658
+      },
+      "verifiedChecks": [
+        {
+          "feature": "Cash In",
+          "weight": "400",
+          "background": "rgb(21, 30, 21)",
+          "height": 100,
+          "viewport": 320
+        },
+        {
+          "feature": "Local Banks expansion",
+          "beforeExpanded": "true",
+          "afterExpanded": "false"
+        },
+        {
+          "feature": "Withdraw",
+          "weight": "600",
+          "background": "rgb(21, 30, 21)",
+          "height": 100,
+          "viewport": 320
+        },
+        {
+          "feature": "Utility",
+          "weight": "400",
+          "background": "rgb(21, 30, 21)",
+          "height": 100,
+          "viewport": 320
+        },
+        {
+          "feature": "Categories",
+          "weight": "400",
+          "background": "rgb(21, 30, 21)",
+          "height": 100,
+          "viewport": 320
+        },
+        {
+          "feature": "Electric Utilities",
+          "weight": "400",
+          "background": "rgb(21, 30, 21)",
+          "height": 100,
+          "viewport": 320
+        },
+        {
+          "feature": "Review Bill",
+          "weight": "400",
+          "background": "rgb(21, 30, 21)",
+          "height": 100,
+          "viewport": 320
+        },
+        {
+          "feature": "Utility local bill validation, total, and draft return"
+        }
+      ]
+    }
+  ],
+  "reproduction": "../../handover/agent-3/scripts/README.md",
+  "log": "../../handover/agent-2/evidence/dec17-cash-in-utility-web.log",
+  "open": [
+    "Installed native, screen reader and hardware Back",
+    "Provider and financial acceptance",
+    "Unexercised Utility favorites, schedules and offer routes"
+  ],
+  "screenshots": {
+    "handover/agent-2/evidence/wallet/dark-cash-in-spotlight.png": "9a28b553a5d6eb5b792203abfc9619a7a44d6ea42dbb88931a7f6f70c9c5e5bc",
+    "handover/agent-2/evidence/wallet/light-utility-review.png": "14ddea20ee2d4f270e5d8732776ec67c70919b3027243adf0c43f7cf3e67b861"
+  }
+}

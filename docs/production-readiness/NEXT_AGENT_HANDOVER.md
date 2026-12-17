@@ -2,11 +2,11 @@
 
 ## Current checkpoint · 2026-12-17
 
-The refreshed main pair for intake is Consumer `930b8cbf1817902d54d497baed88e3ac0a6fb3fb` and Admin `6e713396c27a606f25d7cbcbae58b441b2daf7b8`. The canonical handovers are on Consumer main. Agent 2 verified the Agent 1 and Agent 3 manifests. Agents 4 and 5 have individual repository intake entries awaiting their actual files. The older uncommitted Personal Information work remains preserved in the original workspace and needs reconciliation with the current shared header, typography and managed copy.
+Agent 2 refreshed both mains at the start of intake and standardized the [repository handover](../../handover/README.md). Agent 1, Agent 3 and Agent 4 files passed manifests. Agent 5’s current patch files remain pending in the repository. The older local Personal Information work remains preserved for reconciliation with current managed copy, header and type presets.
 
-1. Size Archive patch 0001 is integrated. TypeScript, configured lint and Expo web export passed. [Build verification](../../handover/agent-2/evidence/dec17-size-archive.log)
-2. The approved financial concurrency fixture is integrated and passed the full isolated run. Recheck hosted CI at the integration revision. Agent 4 retains shared QA and Agent 5 retains Admin parity. Keep assertions and protected visuals intact.
-3. Cash In patch 0002 passed 40 mounted Chromium checkpoints covering accessibility, SpotlightGuide and Utility. Reconcile Social Profile, Creator Center and Wallet Activity against the last accepted inventory. Continue Buyer Personal Information from current source and reuse unaffected evidence.
+1. Integrated Size Archive at `229de842`, the approved financial fixture at `ef28fa62`, and Cash In accessibility at `fb071a05`. TypeScript, lint, Expo export, mounted Size Archive and 40 Cash In, SpotlightGuide and Utility browser checkpoints passed. The hosted financial job passed at `ef28fa62`. Goodies CMS source coverage, Consumer Home, purchase guards and Admin parity remain open. [Hosted financial run](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49994093106)
+2. Apply Agent 4 patches in order against the current runner. Verify the CMS launcher lifecycle and targeted language, hydration and fixture cases, then run isolated API coverage. Review the Goodies CMS catalogue generation mismatch with Agent 5.
+3. WP-02 source reconciliation records 597 dispatch declarations, 100 overlay sites, 121 canonical surfaces and 170 scoped runtime records. Continue current Personal Information and source-reconciled Wallet Activity using the current owner-scoped cursor candidate. [Incremental census](WP02_DEC17_INCREMENTAL_CENSUS.md)
 
 [Agent 2 handover](../../handover/agent-2/AGENT_HANDOVER.md) · [Agent register](AGENT_WORK_REGISTER.md)
 

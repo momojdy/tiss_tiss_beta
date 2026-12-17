@@ -34,6 +34,15 @@ const anchors = {
     'src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx': [
       ['profile-preview', 'switch', 'r.page'], ['profile-preview', 'branch', 'r.id'],
     ],
+    'src/screens/Wallet/WalletFundingScreen.tsx': [
+      ['wallet-funding', 'mount', 'WalletTopupDirectory', 'cash-in'],
+      ['wallet-funding', 'mount', 'WalletTopupFilterScreen', 'cash-in/filters'],
+      ['wallet-funding', 'mount', 'WalletRemittanceScreen', 'cash-in/remittance'],
+    ],
+    'src/screens/Wallet/WalletTopupDirectory.tsx': [
+      ['wallet-funding', 'mount', 'WalletTopupGuide', 'cash-in/spotlight'],
+    ],
+    'src/screens/Wallet/WalletUtilityScreen.tsx': [['wallet-utility', 'branch', 'route.page']],
     'src/screens/Main/profilePreview/membership/MembershipPreview.tsx': [
       ['membership-preview', 'branch', 'page'], ['membership-preview', 'literal-prop', 'testID', 'overview', 'membership-overview-scroll'],
     ],

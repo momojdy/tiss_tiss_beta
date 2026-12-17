@@ -8,6 +8,8 @@ The Goodies financial concurrency fixture now loads the approved 0.77% FX migrat
 
 Cash In announces expansion, selected categories and filter selections on web. Forty mounted-browser checkpoints covered Cash In, SpotlightGuide and Utility in light and dark. Utility figures and biller actions used local preview data. [Browser evidence](handover/agent-2/evidence/dec17-cash-in-utility-web.log)
 
+The December 17 census maps the refreshed Wallet, Utility, Social Profile and Creator source. It records 597 dispatch declarations, 100 JSX overlay sites and 170 scoped runtime records. [Incremental census](docs/production-readiness/WP02_DEC17_INCREMENTAL_CENSUS.md)
+
 ## Saved delivery addresses
 
 Signed-in Main Cart, checkout, Buy Now and product delivery use the same address book as Me → Settings → Addresses. Rows show locality, street and unit, recipient and phone, followed by the default and applicable feature tags. The picker separates selection from editing, gives Manage and Add their own actions, and confirms the selected address. Main follows its light and dark palettes.

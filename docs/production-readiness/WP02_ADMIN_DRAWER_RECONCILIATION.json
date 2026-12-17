@@ -60,7 +60,7 @@
       "key": "staff",
       "renderer": "StaffDrawer",
       "file": "src/features/admin/overlays/PeopleDrawers.tsx",
-      "line": 435,
+      "line": 470,
       "status": "MOUNTED_WEB",
       "disposition": "People staff rows and access matrix open a staff UUID and return to People."
     },
@@ -69,7 +69,7 @@
       "key": "acc",
       "renderer": "AccountDrawer",
       "file": "src/features/admin/overlays/PeopleDrawers.tsx",
-      "line": 436,
+      "line": 471,
       "status": "MOUNTED_WEB",
       "disposition": "Accounts and Restrictions open the persisted account and return to People."
     },
@@ -78,7 +78,7 @@
       "key": "cust",
       "renderer": "CustomerDrawer",
       "file": "src/features/admin/overlays/PeopleDrawers.tsx",
-      "line": 437,
+      "line": 472,
       "status": "MOUNTED_WEB",
       "disposition": "Signed-in People Customers opens the matching canonical account by UUID. Restriction visibility follows the existing grant.",
       "followupEvidence": "WP02_ADMIN_CUSTOMERS_VERIFICATION.json"
@@ -88,7 +88,7 @@
       "key": "aud",
       "renderer": "AuditDrawer",
       "file": "src/features/admin/overlays/PeopleDrawers.tsx",
-      "line": 438,
+      "line": 473,
       "status": "MOUNTED_WEB",
       "disposition": "People Audit log opens a persisted event and returns to the list."
     },
