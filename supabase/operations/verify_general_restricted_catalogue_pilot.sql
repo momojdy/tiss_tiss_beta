@@ -190,7 +190,7 @@ begin
  end if;
  update wantiss_import_private.settings set catalogue_enabled=false where singleton;
 
- -- Public catalogue access for the opted-in verified merchant is still checkout-ineligible.
+ -- Public catalogue access for the opted-in merchant is still checkout-ineligible.
  update wantiss_import_private.general_catalogue_pilot_grants set public_catalogue=true
    where business_id=business and user_id=merchant and market_id=market;
  if public.wantiss_general_catalogue_state(market)->>'catalogue_enabled' is distinct from 'true'
@@ -218,9 +218,14 @@ begin
   raise exception 'Direct-publication grant failed to expose the listing for browsing only';
  end if;
  update wantiss_import_private.general_catalogue set approved_review_id=review_id where id=product;
- update public.businesses set verification='setup' where id=business;
+ update public.businesses set verification='pending' where id=business;
+ if public.wantiss_general_storefront(market,business)#>>'{0,id}' is distinct from product::text
+   or wantiss_import_private.catalogue_visible(product,market) then
+  raise exception 'Business review blocked a scoped listing or admitted it to checkout';
+ end if;
+ update public.businesses set verification='restricted' where id=business;
  if public.wantiss_general_storefront(market,business)<>'[]' then
-  raise exception 'Unverified business appeared in the public catalogue';
+  raise exception 'Restricted business appeared in the public catalogue';
  end if;
  update public.businesses set verification='verified' where id=business;
  update wantiss_import_private.general_catalogue_pilot_grants set revoked_at=now()

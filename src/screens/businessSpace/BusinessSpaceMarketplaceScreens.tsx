@@ -105,6 +105,9 @@ export function FeatureRoute() {
   const { k } = useArg() as { k: string };
   const app = useApp();
   if (k === 'general') return <GeneralFeaturePage key={app.userId + ':' + app.biz.id} />;
+  if (k !== 'goodies' && app.biz.catalogue_onboarding && app.biz.verification !== 'verified') {
+    return <Pg title={FX.FM[k]?.name ?? 'Feature'} onBack={app.back}><Empty title="Business verification required" /></Pg>;
+  }
   return <FeaturePage key={k} />;
 }
 
@@ -185,10 +188,11 @@ export function FeaturePage() {
 /* ---------- tab panels ---------- */
 export function FeaturesPanel() {
   const app = useApp(), s = useS(), a = useAct(), on = new Set(app.meta.feats.map(f => f.feature)), restricted = app.biz.verification === 'restricted';
+  const features = FX.FEATURES.filter(f => !app.biz.catalogue_onboarding || app.biz.verification === 'verified' || f.key === 'general' || f.key === 'goodies');
   return (
     <View>
       <Divided>
-        {FX.FEATURES.map(f => f.key === 'general' ? (
+        {features.map(f => f.key === 'general' ? (
           <GeneralFeatureRow key={app.userId + ':' + app.biz.id + ':' + f.key} />
         ) : (
           <Row key={f.key} left={<FIcon k={f.key} size={38} />} title={f.name} sub={f.key === 'goodies' ? 'Self-service restaurant setup' : on.has(f.key) ? 'Active' : f.approval ? 'Needs approval' : 'Not activated'}

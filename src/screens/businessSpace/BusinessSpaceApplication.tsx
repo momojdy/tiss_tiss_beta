@@ -85,9 +85,16 @@ export function BusinessApplicationPanel({ userId, business, initialName = '', t
     });
   };
 
-  const start = () => run(() => rpc('submit_business_application', business
-    ? { p_business_name: business.name, p_business_id: business.id }
-    : { p_business_name: name.trim() }));
+  const start = () => run(async () => {
+    const result = await rpc<Application>('submit_business_application', business
+      ? { p_business_name: business.name, p_business_id: business.id }
+      : { p_business_name: name.trim() });
+    if (!business && result.business_id) await onRefreshAccess?.();
+  });
+  const openCatalogue = (applicationId: string) => run(async () => {
+    await rpc('open_my_catalogue_workspace', { p_application_id: applicationId });
+    await onRefreshAccess?.();
+  });
   const refresh = () => run(async () => { await onRefreshAccess?.(); });
 
   return <View style={[s.cardFlat, { paddingBottom: 12 }]}>
@@ -105,6 +112,9 @@ export function BusinessApplicationPanel({ userId, business, initialName = '', t
       {!business ? <Text style={s.title}>{application.business_name}</Text> : null}
       <Text style={s.mut} accessibilityLiveRegion="polite">Application status: {application.final_rejection ? 'Declined' : statuses[application.status]}</Text>
       {application.review_note ? <Text style={[s.mut, { paddingTop: 6 }]}>{application.review_note}</Text> : null}
+      {!business && !application.business_id && !application.final_rejection && ['pending', 'in_review', 'needs_info'].includes(application.status) ? (
+        <Btn label="Open General and Goodies workspace" disabled={busy} onPress={() => openCatalogue(application.id)} />
+      ) : null}
       <Divided>{documentTypes.map(doc => {
         const row = documents.find(item => item.document_type === doc.id);
         const status = row?.status ?? 'missing';
@@ -143,7 +153,7 @@ export function BusinessSpaceOnboarding({ userId, businessName, onRefreshAccess,
   return <Pg title="Business Space" onBack={onBuyer} right={<Btn small kind="soft" label="Sign out" onPress={onSignOut} />}>
     <View style={s.card}>
       <Text style={s.title}>Set up your business workspace</Text>
-      <Text style={s.mut}>Your B&P 2P account is free. Staff will review your application before your first workspace opens.</Text>
+      <Text style={s.mut}>You can post General and Goodies products while we review your business application.</Text>
     </View>
     <BusinessApplicationPanel userId={userId} initialName={businessName} onRefreshAccess={onRefreshAccess} onSupport={contactSupport} />
     {supportError ? <Text style={s.mut}>Email {process.env.EXPO_PUBLIC_SUPPORT_EMAIL ?? 'support@wantiss.com'} for help.</Text> : null}

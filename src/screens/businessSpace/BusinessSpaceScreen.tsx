@@ -46,7 +46,7 @@ function withBusinessRequestTimeout<T>(request: PromiseLike<T>, label: string): 
   });
 }
 
-const BIZ_COLS = 'id,name,vendor_id,verification,payout_ready,is_live,created_at,description,phone,phone_country,email,website,address,city,country,delivery_modes,hours,logo_url,accept_scheduled_orders,scheduled_order_start_minutes,goodies_store_id';
+const BIZ_COLS = 'id,name,vendor_id,verification,catalogue_onboarding,payout_ready,is_live,created_at,description,phone,phone_country,email,website,address,city,country,delivery_modes,hours,logo_url,accept_scheduled_orders,scheduled_order_start_minutes,goodies_store_id';
 const PAGES: Record<string, () => React.ReactElement> = {
   feature: FeatureRoute, explore: ExplorePage, charts: ChartsPage, actions: ActionsPage, activity: ActivityPage, messages: MessagesPage, conversation: ConversationPage,
   notifications: NotificationsPage, search: SearchPage, promotions: PromotionsPage, registration: RegistrationPage, audit: AuditPage, help: HelpPage, security: SecurityPage, businessInfo: BusinessInfoPage,
@@ -228,6 +228,10 @@ function Workspace({ user, bizList, reloadBiz, dark, setDark, onSignOut, onBuyer
     wizard: (feature, id) => {
       if (feature === 'general') { nav.go('feature', { k: 'general' }); return; }
       if (feature === 'goodies') { nav.go('goodiesProducts', { add: !id, focus: id || undefined }); return; }
+      if (biz.catalogue_onboarding && biz.verification !== 'verified') {
+        toast('Complete business verification to list in this feature.');
+        return;
+      }
       if (feature === 'stayz' && !canManageStayzProperty(biz)) { toast('Stayz properties can be edited by owners and admins of an unrestricted business.'); return; }
       setWiz({ feature, id });
     },

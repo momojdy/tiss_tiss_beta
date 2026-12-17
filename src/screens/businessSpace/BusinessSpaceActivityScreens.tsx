@@ -55,10 +55,11 @@ export function ActivityPage() {
 }
 export function ExplorePage() {
   const app = useApp(), s = useS(), t = useTheme(), on = new Set(app.meta.feats.map(f => f.feature));
+  const features = FX.FEATURES.filter(f => !app.biz.catalogue_onboarding || app.biz.verification === 'verified' || f.key === 'general' || f.key === 'goodies');
   return (
     <Pg title="Explore more ways to sell" onBack={app.back}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>
-        {FX.FEATURES.map(f => (
+        {features.map(f => (
           <Pressable key={f.key} onPress={() => app.go('feature', { k: f.key })} style={{ width: '31.5%', minHeight: 112, borderRadius: 16, padding: 11, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
             <FIcon k={f.key} size={38} /><Text style={[s.rt, { fontSize: 11, marginTop: 8 }]} numberOfLines={1}>{f.name}</Text>
             <Text style={{ fontSize: 10, color: on.has(f.key) ? t.good : t.mute, fontWeight: on.has(f.key) ? '700' : '400', marginTop: 3 }}>{on.has(f.key) ? '● Active' : f.approval ? 'Needs approval' : 'Not activated'}</Text>
