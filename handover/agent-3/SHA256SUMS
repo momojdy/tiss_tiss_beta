@@ -1,4 +1,4 @@
-e31f0a0b57ad4f1b11d4c5d74f086f69f3b03fbaae4685c3479d6087c4b0d57d  ./AGENT_HANDOVER.md
+7c027d00218f5f99088719cbe16c512a01b32f0bc892e95266aea1ff08a250c2  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -12,13 +12,13 @@ d3d90cb29543006d5557ca10d563dcf47c236e5f35082ea12d10999031902ae6  ./patches/0001
 5213fb1494786e2bd15d54ba393ba7e674c83ade257f647070ad27a55f3f504d  ./patches/0002-cash-in-accessibility-state.patch
 7f610c0b9337a8f9f342f7144d288131e7efbe56086ff12ba1397385eb99f9bf  ./patches/0003-profile-privacy-title-wrap.patch
 e5fe32e6446f19758e778739cae318346e2758fe3f04ffc30586ead0f19bc3ac  ./patches/0004-moment-video-web-renderer.patch
-d516f544aa13234221e45d2ed8494b378d50ac33fd35d7510dd20730059ff32c  ./scripts/README.md
+8774c15107812ddfe2c19a7a5c43344e3648855d6f8fad0fb07bdf741bd359b2  ./scripts/README.md
 3c9f45ecfb6453352de670e2a18e7f1d6f046d052dc3ffea23c1ef6197da7e7e  ./scripts/admin-home-visual.cjs
 b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy-bindings.cjs
 90730f03b752ad21a6e81c13703be2b226eef713b70f72e54ac419cedfcaf30d  ./scripts/copy-coverage.cjs
 d166e68cec9f8360a909d079dfe694d61cb174e8598cf080665fad46f2e9dbeb  ./scripts/fixture.cjs
 2058548102e83d3c774a2d5a79b89c131f4c78815fe6267467335837db03a2c5  ./scripts/member-visual.cjs
-a1934e77195c9dc531da324cf122ea7715916b8b7f5ddcf6fbe7bc59b14cdc19  ./scripts/purchase-visual.cjs
+1a2452e1e2f75fea3db6a3bc0412203574f5d95fd9f6aa4f60e3076cb0acdacf  ./scripts/purchase-visual.cjs
 3148930a0492cb90135beb3d4c9f3fe1b57b0b469b9af23f63aa21241966b201  ./scripts/wallet-visual.cjs
 334376c07c29a97d3fc2e709e1b4fce649507d73e3137e2556d0d3954761c3c2  ./verification/dec17-managed/README.md
 592fc0552bde3f0892da3572225f2199e76178af3a89c3c1b2df6570687db397  ./verification/dec17-managed/admin-home-dark-expanded.png
@@ -45,6 +45,8 @@ f9dc39425ba9a06fa792f50ce304d3a8c706371f8410d37ba72ada751bcb5dcf  ./verification
 bed3e6a5bd7687a7f2dc501d65b1b624fe4a14c67f4f35d1aeba3e6833242ec8  ./verification/dec17-managed/managed-wallet-light-en.log
 09601bdf41a89bff2cde82fa026a97ecd6dc3da73300701bc890bf5b56df99e0  ./verification/dec17/README.md
 e6d4be7be78f9f7d52ef5f61fd18a96d0196d8950ff2842a0ac213652e242ff1  ./verification/dec17/captures.json
+0c028a302b9bfd765f326fbf5108950263bb841e4ad7b2e7161f6901d26dbd02  ./verification/dec17/commerce-current-dark.log
+a433e05664c5a9da8e2815f4aa566809de1efdd017cfa36eb3cd64e6b1900492  ./verification/dec17/commerce-current-light.log
 2d16f1423d79b042c2548b561acbb770893168ab285c49595ac84f20dcd3c75a  ./verification/dec17/copy-coverage.json
 f3eb0bbd8becb4d9f8cc36724f8e452d1639130de7f919db38d4de44ea937fae  ./verification/dec17/creator-center-dark.png
 9dfccc87763350caff1648454eddb55c29226f644939372cf62f8c0a7bb386f5  ./verification/dec17/creator-synthetic-moment-dark.png
@@ -86,7 +88,7 @@ eff8967e33e10f3828fface85e867f4022263b59dd21f055e8803189f821a2b5  ./verification
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-ht.log
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-zh-Hans.log
 0ad534d51788ba0a1a6c20f479e16e468abe3f2e4db8efef5e67ca2f6200cd90  ./verification/main-purchase-failures.log
-59f59d2fb8c6a8873b02ecffa1029a681734e345c67376140e9cddb8ccfd1637  ./verification/protected-regressions.md
+5f38b2655626cad3b8b2aa5ca6ceb101053d229d739295422d76bca80af2ab11  ./verification/protected-regressions.md
 5dc55f12bd6c2978722584226397982e2c4a5e05c655eebe51d4176100e12145  ./verification/size-archive-build.log
 17fddf5cffa4eeefb46702e24b7ec27f2d5074694245e48ca15880f8884fb564  ./verification/wallet/README.md
 4a0e6d1ede5771928bbcb6d940b851326e2362e094d9dc20689a35888870e9a7  ./verification/wallet/candidate-guide-dark.log

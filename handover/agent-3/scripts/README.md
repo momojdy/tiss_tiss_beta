@@ -38,3 +38,8 @@ done
 ```
 
 The copy-binding scanner exits 1 when either repository lacks a referenced literal ID or source string. Dynamic labels require the separate runtime run.
+
+
+## Mounted commerce guard follow-up
+
+Make a Consumer export with `EXPO_PUBLIC_WANTISS_DESIGN_PREVIEW=1` and the same synthetic backend configuration. The ordinary script checks Product and direct purchase. Set `PURCHASE_CASE=guards` to verify Showcase and merchant Offers routing and the mounted Wallet group-buy preview. Run with `VISUAL_MODE=light` and `VISUAL_MODE=dark`. The fixture intercepts the current Wallet and FX reads and confirms only a local demonstration join.
