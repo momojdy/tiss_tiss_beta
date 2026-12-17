@@ -1,5 +1,7 @@
 # Wantiss production readiness
 
+Wallet Notification details now return to the expanded receipt. Transaction History retains its selected filter, and Wallet Activity buttons announce their pressed state. Wallet copy uses the paired Account Studio fields. Local Auth and PostgreSQL passed 37 scoped Wallet cases and restored the database. Mounted English light and Simplified Chinese dark each passed nine copy and accessibility checks. [Evidence and scope](handover/agent-2/evidence/dec17-wallet-history-notification.json)
+
 The Skin Archive footer no longer covers the notebook editor in the browser. Mounted Chromium verified consent, editor access and Back in light at 390 × 844 and dark at 320 × 740. Native device behavior remains unverified. [Browser evidence](handover/agent-2/evidence/dec17-skin-archive-web.json)
 
 The isolated browser harness now handles a closed tunnel during Chromium shutdown. External connections remain denied. The loopback regression covers the reset and a subsequent HTTP 403. The regression runs before the hosted local API suite. [Test](tests/qa/browser-tunnel.test.cjs) · [Prior runner failure](https://github.com/momojdy/tiss_tiss_beta/actions/runs/50009851417)

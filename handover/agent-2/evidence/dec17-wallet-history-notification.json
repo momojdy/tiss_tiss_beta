@@ -1,0 +1,181 @@
+{
+  "classification": "PASS",
+  "consumerSourceBase": "435c727f80f161586bd1a24412e13830e80e6c3c",
+  "adminCopy": "2cff704595177eff066c71929a50bc38fee66ab9",
+  "adminForm": "260dd7eebf1ffff35854a54541d5842249d22263",
+  "baselineDefect": "The notification collapsed after returning from a transaction. The test reached the same receipt through History and Notifications.",
+  "isolatedWallet": {
+    "scenarios": 37,
+    "detail": {
+      "name": "Wallet History and notification transaction return",
+      "classification": "PASS",
+      "verified": [
+        "Tracked lifecycle candidate reads the exact USD amount",
+        "Foreign activity returns no rows",
+        "Tracked notifications function reads only the current owner",
+        "History and selected filter survive Back",
+        "Expanded notification survives Back",
+        "No payment or notification mutation"
+      ]
+    },
+    "databaseRestored": true,
+    "restoredTableCount": 94,
+    "uncaughtErrors": []
+  },
+  "fullLocalApi": {
+    "scenarios": 82,
+    "databaseRestored": true
+  },
+  "mountedCopy": [
+    {
+      "mode": "light",
+      "locale": "en",
+      "viewport": {
+        "width": 430,
+        "height": 932
+      },
+      "cases": [
+        {
+          "feature": "Wallet account",
+          "weight": "400",
+          "background": "rgb(245, 248, 243)",
+          "height": 100,
+          "viewport": 430
+        },
+        {
+          "feature": "Transaction history",
+          "weight": "600",
+          "background": "rgb(245, 248, 243)",
+          "height": 100,
+          "viewport": 430
+        },
+        {
+          "feature": "Transaction details",
+          "weight": "600",
+          "background": "rgb(245, 248, 243)",
+          "height": 100,
+          "viewport": 430
+        },
+        {
+          "feature": "Transaction history",
+          "weight": "600",
+          "background": "rgb(245, 248, 243)",
+          "height": 100,
+          "viewport": 430
+        },
+        {
+          "feature": "Wallet account",
+          "weight": "400",
+          "background": "rgb(245, 248, 243)",
+          "height": 100,
+          "viewport": 430
+        },
+        {
+          "feature": "Notifications",
+          "weight": "600",
+          "background": "rgb(245, 248, 243)",
+          "height": 100,
+          "viewport": 430
+        },
+        {
+          "feature": "Transaction details",
+          "weight": "600",
+          "background": "rgb(245, 248, 243)",
+          "height": 100,
+          "viewport": 430
+        },
+        {
+          "feature": "Notifications",
+          "weight": "600",
+          "background": "rgb(245, 248, 243)",
+          "height": 100,
+          "viewport": 430
+        },
+        {
+          "locale": "en",
+          "retainedHistoryFilter": true,
+          "accessibleSelection": "true",
+          "localizedEmptyHistory": true,
+          "notificationDetailReturn": true
+        }
+      ]
+    },
+    {
+      "mode": "dark",
+      "locale": "zh-Hans",
+      "viewport": {
+        "width": 320,
+        "height": 658
+      },
+      "cases": [
+        {
+          "feature": "Wallet account",
+          "weight": "400",
+          "background": "rgb(21, 30, 21)",
+          "height": 100,
+          "viewport": 320
+        },
+        {
+          "feature": "Transaction history",
+          "weight": "600",
+          "background": "rgb(21, 30, 21)",
+          "height": 100,
+          "viewport": 320
+        },
+        {
+          "feature": "Transaction details",
+          "weight": "600",
+          "background": "rgb(21, 30, 21)",
+          "height": 100,
+          "viewport": 320
+        },
+        {
+          "feature": "Transaction history",
+          "weight": "600",
+          "background": "rgb(21, 30, 21)",
+          "height": 100,
+          "viewport": 320
+        },
+        {
+          "feature": "Wallet account",
+          "weight": "400",
+          "background": "rgb(21, 30, 21)",
+          "height": 100,
+          "viewport": 320
+        },
+        {
+          "feature": "通知",
+          "weight": "600",
+          "background": "rgb(21, 30, 21)",
+          "height": 100,
+          "viewport": 320
+        },
+        {
+          "feature": "Transaction details",
+          "weight": "600",
+          "background": "rgb(21, 30, 21)",
+          "height": 100,
+          "viewport": 320
+        },
+        {
+          "feature": "通知",
+          "weight": "600",
+          "background": "rgb(21, 30, 21)",
+          "height": 100,
+          "viewport": 320
+        },
+        {
+          "locale": "zh-Hans",
+          "retainedHistoryFilter": true,
+          "accessibleSelection": "true",
+          "localizedEmptyHistory": true,
+          "notificationDetailReturn": true,
+          "storedChineseWins": true,
+          "scriptTaggedStatusFillsGap": true
+        }
+      ]
+    }
+  ],
+  "scope": "Real local Auth, PostgreSQL and PostgREST used the tracked lifecycle candidate detail and notification definitions. Copy and accessibility walks intercepted fixture responses separately. No installed-device acceptance or real payment.",
+  "productionContacted": false
+}

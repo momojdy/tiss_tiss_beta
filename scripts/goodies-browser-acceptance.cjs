@@ -231,9 +231,11 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    evidence.classification='PASS';
    return;
   }
-  if (process.env.WANTISS_BROWSER_CENSUS === 'wallet-activity') {
+  const detailCheck = process.env.WANTISS_BROWSER_CENSUS === 'wallet-activity-detail';
+  if (detailCheck || process.env.WANTISS_BROWSER_CENSUS === 'wallet-activity') {
    evidence.scope = 'Current Buyer Wallet activity and retry against real Auth and PostgREST';
    await verifyBuyerWalletActivity();
+   if (detailCheck) await require('./wallet-activity-detail-local-browser.cjs')({ actors, pg, scenario, evidence, wait, text, press, captureEntry });
    evidence.classification='PASS';
    return;
   }

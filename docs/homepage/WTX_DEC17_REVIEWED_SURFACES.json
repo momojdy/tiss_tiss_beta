@@ -1436,5 +1436,34 @@
         ]
       ]
     }
+  },
+  "walletNotificationDetail": {
+    "App.tsx": {
+      "before": "12108e0acb2118b4e4acdc96ba7257ceab9801ba",
+      "after": "6cba4b8dacd04707e2ad2bedf23f02b726126c6b",
+      "sourceBase": "435c727f80f161586bd1a24412e13830e80e6c3c",
+      "reverseEdits": [
+        [
+          22813,
+          0,
+          "  const [walletActivityReturn, setWalletActivityReturn] = useState<'wallet' | 'walletNotifications'>('wallet');\n"
+        ],
+        [
+          62362,
+          164,
+          "      if (buyerScreen === 'walletActivityDetail' && walletActivity) return <WalletActivityDetail entry={walletActivity} onBack={() => setBuyerScreen(walletActivityReturn)} />;\n"
+        ],
+        [
+          63620,
+          250,
+          "      if (buyerScreen === 'walletNotifications') return <WalletNotificationsScreen onBack={() => setBuyerScreen('wallet')}\n        onAcceptRequest={openWalletMoneyRequest} onOpenRequestDetails={openWalletMoneyRequest}\n        onOpenTransaction={id => { setWalletActivity({ activityId: id, activityCategory: 'money' }); setWalletActivityReturn('walletNotifications'); setBuyerScreen('walletActivityDetail'); }} />;\n"
+        ],
+        [
+          65702,
+          105,
+          "        onActivityPress={entry => { setWalletActivity(entry); setWalletActivityReturn('wallet'); setBuyerScreen('walletActivityDetail'); }}\n"
+        ]
+      ]
+    }
   }
 }

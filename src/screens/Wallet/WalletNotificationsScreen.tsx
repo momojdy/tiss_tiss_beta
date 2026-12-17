@@ -1,6 +1,7 @@
 import { useManagedAccountCopy } from "../../lib/useManagedAccountCopy";
 import { useWalletTheme, walletForeground, WALLET_DARK } from '../../shared/appearance/walletStyles';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
+import { WalletActivityDetail } from './WalletActivityScreen';
 import {featureOrigin, featurePalette, contrastInk} from '../../shared/featurePalette/contract';
 import {usePaletteDocument} from '../../shared/featurePalette/useFeaturePalette';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -61,7 +62,6 @@ export type WalletNotificationsProps = {
   onOpenOrder?: (orderId: string) => void;
   /** Navigate to a money request detail page. Omit to hide the link. */
   onOpenRequestDetails?: (requestId: string) => void;
-  onOpenTransaction?: (transactionId: string) => void;
   /** Bump this number (e.g. on screen focus) to silently refresh. */
   refreshSignal?: number;
   showMessage?: (message: string) => void;
@@ -206,7 +206,6 @@ export default function WalletNotificationsScreen({
   onAcceptRequest,
   onOpenOrder,
   onOpenRequestDetails,
-  onOpenTransaction,
   refreshSignal,
   showMessage,
 }: WalletNotificationsProps) {
@@ -218,6 +217,7 @@ export default function WalletNotificationsScreen({
   const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [openTransactionId, setOpenTransactionId] = useState<string | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -317,13 +317,13 @@ export default function WalletNotificationsScreen({
 
   const hasFullDetails = (n: NotificationItem) => {
     if (n.notificationType === 'money_request') return !!n.referenceId && !!onOpenRequestDetails;
-    if (transactionId(n) && onOpenTransaction) return true;
+    if (transactionId(n)) return true;
     return !!n.referenceId && hasDestination(n);
   };
 
   const openDestination = (n: NotificationItem) => {
     const id = transactionId(n);
-    if (id && onOpenTransaction) { onOpenTransaction(id); return; }
+    if (id) { setOpenTransactionId(id); return; }
     if (!n.referenceId) return;
     if (n.notificationType === 'money_request') onOpenRequestDetails?.(n.referenceId);
     else if (isOrderType(n.notificationType)) onOpenOrder?.(n.referenceId);
@@ -421,7 +421,7 @@ export default function WalletNotificationsScreen({
   };
 
   const renderViewDetails = (n: NotificationItem) => (
-    <Pressable onPress={() => openDestination(n)} style={s.viewDetails}>
+    <Pressable accessibilityRole="button" onPress={() => openDestination(n)} style={s.viewDetails}>
 
       <Text style={s.viewDetailsText}>{accountCopy("copy_d4d3a809a114", "View full details")}</Text>
       <Text style={s.viewDetailsChevron}>›</Text>
@@ -471,6 +471,9 @@ export default function WalletNotificationsScreen({
     return (
       <View key={n.id} style={s.rowOuter}>
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={n.title}
+          accessibilityState={expandable ? { expanded } : undefined}
           onPress={() => onTap(n)}
           style={[
             s.row,
@@ -583,7 +586,8 @@ export default function WalletNotificationsScreen({
   }
 
   return (
-    <View style={s.root}>
+    <>
+    <View style={openTransactionId ? s.hidden : s.root}>
       <WalletPageHeader title={accountCopy("copy_788011833a5a", "Notifications")} onBack={onBack} right={
         <Pressable
           onPress={markAll}
@@ -600,10 +604,16 @@ export default function WalletNotificationsScreen({
 
       {body}
     </View>
+    {openTransactionId ? (
+      <WalletActivityDetail entry={{ activityId: openTransactionId, activityCategory: 'money' }}
+        onBack={() => setOpenTransactionId(null)} />
+    ) : null}
+    </>
   );
 }
 
 const lightStyles = StyleSheet.create({
+  hidden: { display: 'none' },
   root: { flex: 1, backgroundColor: C.background },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30 },
 

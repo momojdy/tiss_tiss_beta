@@ -327,7 +327,6 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
   const [frenziesReturn, setFrenziesReturn] = useState<'home' | 'wallet'>('home');
   const [publicProfileReturn, setPublicProfileReturn] = useState<'home' | 'walletContacts'>('home');
   const [walletMoneyRequest, setWalletMoneyRequest] = useState<string | null>(null);
-  const [walletActivityReturn, setWalletActivityReturn] = useState<'wallet' | 'walletNotifications'>('wallet');
   const [walletActivity, setWalletActivity] = useState<WalletActivityLink | null>(null);
   const [buyerScreen, setBuyerScreen] = useState<BuyerScreen>('home');
   // Each feature entry starts a fresh lifecycle notice for the currently assigned stage.
@@ -645,7 +644,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
       if (buyerScreen === 'universalActivity') return <UniversalActivityScreen onBack={() => { setBuyerScreen((quickMenuReturnScreen === 'settings' || quickMenuReturnScreen === 'qrIdentity') ? quickMenuReturnScreen : quickMenuReturnScreen === 'messages' ? 'messages' : quickMenuReturnScreen === 'goodies' ? 'goodies' : quickMenuReturnScreen === 'konsoliss' ? 'konsoliss' : quickMenuReturnScreen === 'artsLits' ? 'artsLits' : quickMenuReturnScreen === 'habita' ? 'habita' : quickMenuReturnScreen === 'bidz' ? 'bidz' : quickMenuReturnScreen === 'services' ? 'services' : quickMenuReturnScreen === 'rideza' ? 'rideza' : 'gatherz'); setQuickMenuReturnScreen('me'); }} onNavigate={(destination) => { if (destination === 'wallet') setBuyerScreen('wallet'); else if (destination === 'gatherz') setBuyerScreen('gatherz'); else if (destination === 'business') void handleOpenBusinessSpace(); else if (destination === 'goodies') setBuyerScreen('goodies'); else if (destination === 'flyz') setBuyerScreen('flyz'); }} />;
       if (buyerScreen === 'walletRecentActivity') return <WalletActivityScreen key="recentWalletActivity" recent initialFilter={walletRecentReturn === 'walletRewards' ? 'points' : 'all'} onBack={() => setBuyerScreen(walletRecentReturn)} />;
       if (buyerScreen === 'walletHistory') return <WalletActivityScreen key="walletHistory" onBack={() => setBuyerScreen('walletSettings')} />;
-      if (buyerScreen === 'walletActivityDetail' && walletActivity) return <WalletActivityDetail entry={walletActivity} onBack={() => setBuyerScreen(walletActivityReturn)} />;
+      if (buyerScreen === 'walletActivityDetail' && walletActivity) return <WalletActivityDetail entry={walletActivity} onBack={() => setBuyerScreen('wallet')} />;
       if (buyerScreen === 'walletSettings') return <WalletSettingsScreen
           onHelpCenterPress={() => {
             setChatHelp(null); setSettingsFeedback(false); setSettingsDetailReturn('walletSettings');
@@ -654,9 +653,8 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
           onBack={() => setBuyerScreen('wallet')} onPersonalInfoPress={() => setBuyerScreen('walletPersonalInfo')} onPaymentMethodsPress={() => setBuyerScreen('walletPaymentMethods')} onHistoryPress={() => setBuyerScreen('walletHistory')} onQRPress={(token) => { setWalletQrReturnScreen('walletSettings'); setWalletQrDisplayToken(token ?? null); setQrLaunchToken(null); setQrAutoScan(false); setQrKind('wallet_receive'); setBuyerScreen('qrIdentity'); }} />
       const openWalletMoneyRequest = (id: string) => { setWalletMoneyRequest(id); setBuyerScreen('walletMoneyRequest'); };
       if (buyerScreen === 'walletMoneyRequest' && walletMoneyRequest) return <WalletMoneyRequestScreen key={walletMoneyRequest} requestId={walletMoneyRequest} onBack={() => setBuyerScreen('walletNotifications')} />;
-      if (buyerScreen === 'walletNotifications') return <WalletNotificationsScreen onBack={() => setBuyerScreen('wallet')}
-        onAcceptRequest={openWalletMoneyRequest} onOpenRequestDetails={openWalletMoneyRequest}
-        onOpenTransaction={id => { setWalletActivity({ activityId: id, activityCategory: 'money' }); setWalletActivityReturn('walletNotifications'); setBuyerScreen('walletActivityDetail'); }} />;
+      if (buyerScreen === 'walletNotifications') return <WalletNotificationsScreen key={shoppingOwner?.userId} onBack={() => setBuyerScreen('wallet')}
+        onAcceptRequest={openWalletMoneyRequest} onOpenRequestDetails={openWalletMoneyRequest} />;
       const openWalletQr = (scan: boolean, from: 'wallet' | 'walletContacts' | 'walletSend' = 'wallet') => {
         setWalletQrReturnScreen(from);
         setQrLaunchToken(null);
@@ -678,7 +676,7 @@ function AppContent({ registerChallengePress, registerChallengeDismiss, register
           setBuyerScreen('publicBuyerProfile');
         }} />;
       if (buyerScreen === 'wallet') return <WalletHomeScreen
-        onActivityPress={entry => { setWalletActivity(entry); setWalletActivityReturn('wallet'); setBuyerScreen('walletActivityDetail'); }}
+        onActivityPress={entry => { setWalletActivity(entry); setBuyerScreen('walletActivityDetail'); }}
         onRecentActivityPress={() => openWalletActivity('wallet')}
         onBack={() => {
           if (walletOpenedFromBusiness.current) {

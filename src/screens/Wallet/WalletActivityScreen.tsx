@@ -9,8 +9,22 @@ import { useWalletTheme, walletForeground } from '../../shared/appearance/wallet
 
 export type WalletActivityLink = { activityId: string; activityCategory: string };
 
-const RECENT = [['all', 'All'], ['money', 'Money'], ['points', 'Points'], ['transfers', 'Transfers']] as const;
-const HISTORY = [['all', 'All'], ['payments', 'Payments'], ['topups', 'Top ups'], ['points', 'Rewards']] as const;
+const ALL_ACTIVITY = ['all', 'copy_wallet_activity_filter_all', 'All'] as const;
+const RECENT = [ALL_ACTIVITY, ['money', 'copy_wallet_activity_filter_money', 'Money'],
+  ['points', 'copy_wallet_activity_filter_points', 'Points'], ['transfers', 'copy_wallet_activity_filter_transfers', 'Transfers']] as const;
+const HISTORY = [ALL_ACTIVITY, ['payments', 'copy_wallet_activity_filter_payments', 'Payments'],
+  ['topups', 'copy_wallet_activity_filter_topups', 'Top ups'], ['points', 'copy_wallet_activity_filter_rewards', 'Rewards']] as const;
+
+type ActivityCopy = ReturnType<typeof useManagedAccountCopy>;
+
+function activityEmptyLabel(recent: boolean, copy: ActivityCopy) {
+  const prefix = copy('copy_1ea442a134b2', 'No');
+  const suffix = copy('copy_660974c7cbc2', 'for this filter.');
+  // Keep published fragments available until the whole sentence is published.
+  return recent
+    ? copy('copy_wallet_activity_empty_recent', `${prefix} ${copy('copy_c2744acafbeb', 'recent activity')} ${suffix}`)
+    : copy('copy_wallet_activity_empty_history', `${prefix} ${copy('copy_81dc075c3d55', 'transactions')} ${suffix}`);
+}
 
 function amount(entry: Activity) {
   const points = entry.activity_category === 'points';
@@ -25,9 +39,9 @@ function date(value: string) {
   return new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-function status(value: string | null) {
-  if (!value) return 'Status unavailable';
-  if (value === 'succeeded') return 'Completed';
+function status(value: string | null, copy: ActivityCopy) {
+  if (!value) return copy('copy_wallet_activity_status_unavailable', 'Status unavailable');
+  if (value === 'succeeded' || value === 'completed') return copy('copy_wallet_activity_status_completed', 'Completed');
   return value.replace(/_/g, ' ').replace(/^./, first => first.toUpperCase());
 }
 
@@ -117,12 +131,12 @@ function ActivityList({ owner, filter, recent, onOpen }: {
           </View>
           <View style={styles.right}>
             <Text style={styles.title}>{amount(item)}</Text>
-            <Text style={styles.muted}>{status(item.status)}</Text>
+            <Text style={styles.muted}>{status(item.status, accountCopy)}</Text>
           </View>
           <Feather name="chevron-right" size={16} color={walletForeground('#647160', dark)} />
         </Pressable>
       )}
-      ListEmptyComponent={!busy && !failed ? <Text style={styles.empty}>{accountCopy("copy_1ea442a134b2", "No") + " "}{recent ? accountCopy("copy_c2744acafbeb", "recent activity") : accountCopy("copy_81dc075c3d55", "transactions")}{" " + accountCopy("copy_660974c7cbc2", "for this filter.")}</Text> : null}
+      ListEmptyComponent={!busy && !failed ? <Text style={styles.empty}>{activityEmptyLabel(recent, accountCopy)}</Text> : null}
       ListFooterComponent={
         busy ? <ActivityIndicator style={styles.empty} color={walletForeground('#3F6B37', dark)} />
           : failed ? <View accessibilityRole="alert" style={styles.feedback}>
@@ -157,10 +171,11 @@ function OwnedActivityScreen({ owner, onBack, recent, initialFilter = 'all' }: A
       <WalletPageHeader title={recent ? accountCopy("copy_eba3fec1c0b6", "Recent wallet activity") : accountCopy("copy_de7c340f640f", "Transaction history")} onBack={onBack} />
       <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
-          {(recent ? RECENT : HISTORY).map(([value, name]) => (
+          {(recent ? RECENT : HISTORY).map(([value, field, name]) => (
             <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: value === filter }}
+              aria-pressed={value === filter}
               onPress={() => setFilter(value)} style={[styles.filter, value === filter && styles.selected]}>
-              <Text style={value === filter ? styles.selectedText : styles.title}>{name}</Text>
+              <Text style={value === filter ? styles.selectedText : styles.title}>{accountCopy(field, name)}</Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -222,7 +237,7 @@ function OwnedActivityDetail({ owner, entry, onBack }: ActivityDetailProps & { o
           <Text style={styles.amount}>{amount(item)}</Text>
           <Text style={styles.title}>{item.title}</Text>
           {item.subtitle ? <Text style={styles.muted}>{item.subtitle}</Text> : null}
-          <Text style={styles.muted}>{status(item.status)} · {date(item.created_at)}</Text>
+          <Text style={styles.muted}>{status(item.status, accountCopy)} · {date(item.created_at)}</Text>
           <Text style={styles.muted}>{item.source_feature}</Text>
           {item.reference_id ? <Text selectable style={styles.muted}>{accountCopy("copy_b92dcf3ff435", "Reference ·") + " "}{item.reference_id}</Text> : null}
         </ScrollView> : <Text style={styles.empty}>{accountCopy("copy_4b15416fa50a", "This transaction is unavailable.")}</Text>}
