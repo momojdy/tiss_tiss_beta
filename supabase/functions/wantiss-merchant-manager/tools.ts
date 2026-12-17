@@ -117,14 +117,21 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
     if (!actor || !item.gallery_jpegs) return { error: "MANAGER_NOT_AUTHORIZED" };
     const photos: string[] = [];
     const failedPositions: number[] = [];
-    for (const [index, photo] of item.gallery_jpegs.entries()) {
+    const save = async (photo: string, index: number) => {
       try {
         const key = await preparationKey(`${item.operation_key}:gallery:${index}`);
         const raw = Uint8Array.from(atob(photo), (value) => value.charCodeAt(0));
         const saved = resultData(await media.savePhoto(actor, key, raw));
-        if (typeof saved.id === "string") photos.push(saved.id);
-        else failedPositions.push(index);
-      } catch { failedPositions.push(index); }
+        return typeof saved.id === "string" ? saved.id : null;
+      } catch { return null; }
+    };
+    for (let start = 0; start < item.gallery_jpegs.length; start += 2) {
+      const batch = item.gallery_jpegs.slice(start, start + 2);
+      const saved = await Promise.all(batch.map((photo, index) => save(photo, start + index)));
+      saved.forEach((photo, index) => {
+        if (photo) photos.push(photo);
+        else failedPositions.push(start + index);
+      });
     }
     if (!photos.length) return { error: "MEDIA_NOT_ADMITTED", failed_positions: failedPositions };
     const { data, error } = await db.rpc("wantiss_merchant_manager_append_pilot_photos", {
