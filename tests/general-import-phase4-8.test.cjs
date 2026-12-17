@@ -21,3 +21,9 @@ test('General editor never makes supplier cost a retail price or invents fulfill
  assert.match(f,/wantiss_general_set_delivery_area/);assert.match(f,/wantiss_general_set_store_pickup/);
  assert.doesNotMatch(w,/APIFY_TOKEN|stripe\.com|service_role/);
 });
+test('published subscription catalogue is informational and complimentary quota has an explicit lifetime label',()=>{
+ const g=read('src/screens/businessSpace/BusinessSpaceGeneral.tsx');
+ assert.match(g,/wantiss_import_plan_catalogue/);assert.match(g,/Lifetime access · monthly allowance/);
+ assert.match(g,/Subscription purchases and additional top-ups are not available yet/);
+ assert.doesNotMatch(g,/create_payment_intent|stripe\.com|activate_billing/);
+});

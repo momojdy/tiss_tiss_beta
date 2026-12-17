@@ -8,7 +8,7 @@ import { supabase } from '../../lib/supabase';
 
 type Platform = 'taobao' | '1688';
 type ImportQuota = {
-  source: 'trial' | 'subscription'; period_end: string; imports_remaining: number;
+  source: 'trial' | 'subscription' | 'lifetime'; lifetime_mode?: 'monthly' | null; period_end: string; imports_remaining: number;
   refreshes_remaining: number; uploads_remaining: number; bytes_remaining: number; attempts_remaining: number;
 };
 type ImportAccess = {
@@ -16,6 +16,8 @@ type ImportAccess = {
   platforms: Platform[]; request_id: string | null; request_status: 'not_requested' | 'submitted' | 'needs_info' | 'approved' | 'rejected';
   decision_reason: string | null; entitlement_active: boolean; capability_enabled: boolean; quota: ImportQuota | null;
 };
+type ImportPlan = { id: string; display_name: string; currency: string; price_minor: number; offer_price_minor: number; interval_months: number; import_limit: number; refresh_limit: number; upload_limit: number; discount_cycles: number|null };
+type PlanCatalogue = { purchases_enabled: boolean; plans: ImportPlan[] };
 const statusLabel: Record<string, string> = {
   not_approved: 'Not approved', not_requested: 'Not requested', submitted: 'Awaiting review',
   needs_info: 'More information required', approved: 'Approved', rejected: 'Rejected', suspended: 'Suspended', revoked: 'Revoked',
@@ -79,6 +81,9 @@ export function GeneralFeaturePage() {
   const status = useQ<ImportAccess | null>(() => eligible
     ? rpc<ImportAccess>('wantiss_import_get_access', { p_business_id: app.biz.id }) : Promise.resolve(null),
   [app.userId, app.biz.id, eligible, app.tick]);
+  const plans = useQ<PlanCatalogue | null>(() => eligible && general.active
+    ? rpc<PlanCatalogue>('wantiss_import_plan_catalogue', {p_business_id:app.biz.id}) : Promise.resolve(null),
+  [app.userId,app.biz.id,eligible,general.active,app.tick]);
   const data = status.d;
   const canApply = general.active && !general.e && !general.l && !!data && data.applications_enabled && owner && data.access_status === 'not_approved'
     && ['not_requested', 'needs_info', 'rejected'].includes(data.request_status);
@@ -99,7 +104,7 @@ export function GeneralFeaturePage() {
     } catch (e) { setError(safeError(e)); }
     finally { pending.current = false; setBusy(false); }
   };
-  const refresh = () => { void app.reloadBiz(); void general.reload(); void status.reload(); };
+  const refresh = () => { void app.reloadBiz(); void general.reload(); void status.reload(); void plans.reload(); };
   return <Pg title="General" onBack={app.back} refreshing={status.l && !!data} onRefresh={refresh}>
     <View style={s.card}>
       <View style={s.row}><FIcon k="general" size={40} /><View style={s.g}><Text style={s.rt}>Physical products</Text><Text style={s.mut}>Taobao and 1688 supplier imports</Text></View><Pill tone={general.active ? 'good' : 'mute'}>{general.active ? 'Active' : general.l ? 'Loading' : 'Not active'}</Pill></View>
@@ -126,12 +131,24 @@ export function GeneralFeaturePage() {
       {data.quota && data.entitlement_active ? <>
         <Section title="Your allowance" />
         <View style={s.card}>
-          <Text style={s.rt}>{data.quota.source === 'trial' ? 'Trial allowance' : 'Subscription allowance'}</Text>
-          <Text style={s.mut}>Valid until {new Date(data.quota.period_end).toLocaleDateString()}</Text>
+          <Text style={s.rt}>{data.quota.source === 'lifetime' ? 'Lifetime access · monthly allowance' : data.quota.source === 'trial' ? 'Trial allowance' : 'Subscription allowance'}</Text>
+          <Text style={s.mut}>{data.quota.source==='lifetime' ? 'Renews (UTC)' : 'Valid until'} {new Date(data.quota.period_end).toLocaleDateString(undefined,{timeZone:'UTC'})}</Text>
           {([
             ['Product imports', data.quota.imports_remaining], ['Refreshes', data.quota.refreshes_remaining],
             ['Uploads', data.quota.uploads_remaining], ['Upload storage (bytes)', data.quota.bytes_remaining], ['Attempts', data.quota.attempts_remaining],
           ] as [string, number][]).map(([label, count]) => <View key={label} style={s.row}><Text style={[s.mut, { flex: 1 }]}>{label}</Text><Text style={s.rt}>{count.toLocaleString()}</Text></View>)}
+        </View>
+      </> : null}
+      {data.access_status==='approved' && plans.e ? <ErrBox e={plans.e} retry={plans.reload}/> : null}
+      {data.access_status==='approved' && plans.d?.plans?.length ? <>
+        <Section title="Import plans"/>
+        <View style={s.card}>
+          <Text style={s.mut}>Subscription purchases and additional top-ups are not available yet.</Text>
+          {plans.d.plans.map(plan=><View key={plan.id} style={{marginTop:10,gap:3}}>
+            <View style={s.row}><Text style={[s.rt,{flex:1}]}>{plan.display_name}</Text><Text style={s.rt}>{plan.currency} {(plan.offer_price_minor/100).toFixed(2)} / {plan.interval_months===1?'month':plan.interval_months+' months'}</Text></View>
+            {plan.offer_price_minor!==plan.price_minor?<Text style={s.mut}>Offer for {plan.discount_cycles} billing cycle(s); then {plan.currency} {(plan.price_minor/100).toFixed(2)}.</Text>:null}
+            <Text style={s.mut}>{plan.import_limit} imports · {plan.refresh_limit} refreshes · {plan.upload_limit} uploads</Text>
+          </View>)}
         </View>
       </> : null}
       {canApply ? <>
@@ -156,4 +173,5 @@ export function GeneralFeaturePage() {
     {general.active && general.manage && app.biz.verification !== 'restricted' ? <GeneralFulfillmentSettings key={app.userId+':'+app.biz.id} /> : null}
   </Pg>;
 }
+
 
