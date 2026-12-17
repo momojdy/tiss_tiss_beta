@@ -20,3 +20,7 @@ Tiss Admin e545e51207ea32509a807032f5d0fa9b50faa001
 Business Space feature requirements state candidate
 Consumer 7d97910c5033d868054bf18bc2507a50954889a9
 Tiss Admin integration reference e545e51207ea32509a807032f5d0fa9b50faa001
+
+Staff access and role states candidate
+Consumer fd976fbae08e6157c9fdf2c6e79c87e770e360ca
+Tiss Admin 15eed68f56b7543d91084759034ccb45aa9e2348

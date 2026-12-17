@@ -1,0 +1,55 @@
+Consumer fd976fbae08e6157c9fdf2c6e79c87e770e360ca
+Tiss Admin 15eed68f56b7543d91084759034ccb45aa9e2348
+Node v24.22.3
+PGlite 0.3.14
+
+Combined staff access, CMS publication, Finance and Business Space source tests, exit 0
+ok 1 - Chinese account copy prefers valid zh-CN fields and retains per-field reference and English fallbacks
+ok 2 - alias read failure keeps prior script-tagged Chinese copy and other locales keep their exact request
+ok 3 - Creator editor rejects a save based on an older draft
+ok 4 - Creator editor keeps unrelated fields and blocks duplicate in-flight saves
+ok 5 - Creator publisher refreshes exact latest draft and leaves a changed or unreadable draft untouched
+    ok 1 - anonymous and ordinary member have read-only published access
+    ok 2 - writer accepts zh-CN and rejects zh-Hans while drafts stay private
+    ok 3 - publisher exposes the exact zh-CN copy through the public reader
+    ok 4 - Creator title publication requires its approved locale, nickname placeholder and Creole wording
+    ok 5 - draft, published, and archived versions read back on their exact locale
+    ok 6 - revoked editorial permission prevents the next draft save
+ok 6 - tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+ok 7 - missing grant and old account state never read as a successful empty queue
+ok 8 - failed requests offer retry and empty is reserved for a successful read
+ok 9 - a fetched row reviews only under the exact approval grant
+ok 10 - a response for the previous staff account is discarded
+ok 11 - My Access uses the exact signed-in ID, showing only owned active grants
+ok 12 - My Access separates failed reads from successful empty and supports retry
+ok 13 - a grant response that resolves after account change cannot be committed
+ok 14 - signed-in request drawers bypass prototype records and offer no decision controls
+ok 15 - a preview request form cannot submit after a staff account signs in
+ok 16 - signed-in Roles presents availability instead of reading the template store
+    ok 1 - each ordinary staff actor sees their own exact row
+    ok 2 - the existing administrator directory can read all grants and explicitly select its own row
+    ok 3 - anonymous reads and direct ordinary-staff mutations are denied
+ok 17 - tracked staff-grant policy permits owner reads and keeps ordinary staff and anonymous access scoped
+ok 18 - generic Finance sections show the unavailable state without reading prototype stores
+ok 19 - legacy drawer links give closable notices without prototype reads or action handlers
+ok 20 - dedicated Goodies settlement continues through its existing renderer
+ok 21 - the Wallet policy tab keeps its existing protected editor
+ok 22 - signed-in staff see explicit unavailable state without reading or opening prototype requests
+ok 23 - signed-out prototype keeps the existing request drawer entry and ID
+ok 24 - loading, failed and unconfirmed reads preserve the draft entry without stale row actions or a successful empty state
+ok 25 - refreshing existing rows hides vendor mutation until the current read succeeds
+ok 26 - the dedicated Goodies mount stays distinct
+ok 27 - changing workspaces remounts the legacy promotion query
+ok 28 - the Consumer reader and Admin dictionary share the same Utility presentation registry
+ok 29 - Utility navigation and categories accept managed copy while the preview disclosure stays visible
+ok 30 - managed review copy leaves sample amounts, masking and the no-charge state intact
+ok 31 - Account Studio shares Consumer language options and saves Chinese in the supported CMS locale
+ok 32 - Cash In and Spotlight publish only registered navigation and instructional copy
+ok 33 - Wallet home and Skin Archive use presentation fields while sample and privacy disclosures stay source-bound
+# tests 42
+# pass 42
+# fail 0
+
+Admin npm run typecheck and git diff --check, exit 0
+
+Reverse application verified integrated CMS patches 0004, 0005, 0007 and 0008.

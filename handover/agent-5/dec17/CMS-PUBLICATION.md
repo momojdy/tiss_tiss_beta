@@ -1,6 +1,6 @@
 # Account Studio and Creator publication verification
 
-Consumer base `ef716145f93e02cc498c0415676c6b8af57e24a2` includes the integrated Promotions correction `15039ebe` and Wallet Activity cursor. Admin base `e545e51207ea32509a807032f5d0fa9b50faa001` includes the integrated financial request queue correction. The latest CMS and Creator frontend changes are candidates for Agent 2.
+Consumer base `ef716145f93e02cc498c0415676c6b8af57e24a2` includes the integrated Promotions correction `15039ebe` and Wallet Activity cursor. Admin base `e545e51207ea32509a807032f5d0fa9b50faa001` includes the integrated financial request queue correction. Agent 2 integrated the CMS and Creator frontend changes at Consumer `fd976fba` and Admin `15eed68f` after 32 scoped checks. [Integration receipt](../../agent-2/evidence/dec17-account-creator-cms.log) · [Hosted Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/50001300306)
 
 - Consumer applies registry patch 0004 followed by locale patch 0007. Admin applies revised registry and locale patch 0005 and the Creator editor patch 0008. Run `git apply --check` on the identified bases. Wallet, Social and merchant data remain owned by their existing contracts.
 - The generic draft function from `20261031191833` accepts two-letter region forms, including `zh-CN`. It rejects `zh-Hans` with its existing invalid-locale error. The existing public reader selects the requested stored locale exactly. The prior 0005 writer attempted the script tag. The new Account Studio pair stores `zh-CN` while keeping the `zh-Hans` app option and reading valid script-tagged copy as a compatibility fallback.
@@ -18,4 +18,4 @@ node --test --test-isolation=none handover/agent-5/scripts/*.test.cjs \
   handover/agent-5/dec17/{finance-queue,cms-publication,cms-locale-and-creator-editor}.test.cjs
 ```
 
-The fixture holds all writes inside its disposable PostgreSQL instance. Actual publication, installed verification, and integration of these four frontend candidates are separate acceptance gates.
+The fixture holds all writes inside its disposable PostgreSQL instance. Actual hosted publication, mounted verification of the integrated editor, and installed app acceptance remain separate gates.
