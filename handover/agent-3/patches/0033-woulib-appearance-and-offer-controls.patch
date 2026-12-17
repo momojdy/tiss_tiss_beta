@@ -1,0 +1,55 @@
+diff --git a/src/features/woulib/WoulibFlow.tsx b/src/features/woulib/WoulibFlow.tsx
+index 7a64536..6bb3e77 100644
+--- a/src/features/woulib/WoulibFlow.tsx
++++ b/src/features/woulib/WoulibFlow.tsx
+@@ -1554,2 +1554,6 @@ function WoulibHome({
+             <Pressable
++              accessibilityRole="switch"
++              accessibilityLabel="Dark mode"
++              accessibilityState={{checked: dark}}
++              aria-checked={dark}
+               onPress={toggle}
+@@ -1632,2 +1636,3 @@ function WoulibHome({
+             <Pressable
++              accessibilityRole="button"
+               onPress={() => onFind()}
+@@ -1654,2 +1659,3 @@ function WoulibHome({
+             <Pressable
++              accessibilityRole="button"
+               onPress={onOffer}
+@@ -1764,3 +1770,3 @@ function Btn({label, onPress, kind = 'primary', icon, disabled, flex}: {label: s
+   return (
+-    <Pressable onPress={onPress} disabled={disabled} style={({pressed}) => [styles.btn, {backgroundColor: bg, opacity: disabled ? 0.45 : pressed ? 0.85 : 1, flex}]}>
++    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} onPress={onPress} disabled={disabled} style={({pressed}) => [styles.btn, {backgroundColor: bg, opacity: disabled ? 0.45 : pressed ? 0.85 : 1, flex}]}>
+       {icon && <Ionicons name={icon} size={19} color={fg} style={{marginRight: 8}} />}
+@@ -2034,3 +2040,3 @@ function WoulibOffer({onBack, onPublish}: {onBack: () => void; onPublish: (r: Wo
+       <Text style={[styles.label, {color: t.muted}]}>{label}</Text>
+-      <Pressable onPress={onPress} style={[styles.field, {backgroundColor: t.soft}]}>
++      <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${value}`} onPress={onPress} style={[styles.field, {backgroundColor: t.soft}]}>
+         <Text style={{flex: 1, color: t.ink, fontWeight: '700'}}>{value}</Text>
+@@ -2040,3 +2046,3 @@ function WoulibOffer({onBack, onPublish}: {onBack: () => void; onPublish: (r: Wo
+   );
+-  const stepper = (label: string, value: string, dec: () => void, inc: () => void) => (
++  const stepper = (label: string, name: string, value: string, dec: () => void, inc: () => void) => (
+     <View style={{flex: 1}}>
+@@ -2044,5 +2050,5 @@ function WoulibOffer({onBack, onPublish}: {onBack: () => void; onPublish: (r: Wo
+       <View style={[styles.field, {backgroundColor: t.soft, justifyContent: 'space-between'}]}>
+-        <Pressable onPress={dec} hitSlop={10}><Ionicons name="remove-circle" size={26} color={t.ink} /></Pressable>
+-        <Text style={{color: t.ink, fontWeight: '800', fontSize: 16}}>{value}</Text>
+-        <Pressable onPress={inc} hitSlop={10}><Ionicons name="add-circle" size={26} color={t.ink} /></Pressable>
++        <Pressable accessibilityRole="button" accessibilityLabel={`Decrease ${name}`} onPress={dec} hitSlop={10}><Ionicons name="remove-circle" size={26} color={t.ink} /></Pressable>
++        <Text accessibilityLiveRegion="polite" style={{color: t.ink, fontWeight: '800', fontSize: 16}}>{value}</Text>
++        <Pressable accessibilityRole="button" accessibilityLabel={`Increase ${name}`} onPress={inc} hitSlop={10}><Ionicons name="add-circle" size={26} color={t.ink} /></Pressable>
+       </View>
+@@ -2060,8 +2066,8 @@ function WoulibOffer({onBack, onPublish}: {onBack: () => void; onPublish: (r: Wo
+         {field('Destination', to, () => setTo(next(places, to)))}
+-        {same && <Text style={{color: t.red, fontSize: 12.5, marginTop: 8}}>Pickup and destination must be different.</Text>}
++        {same && <Text accessibilityRole="alert" style={{color: t.red, fontSize: 12.5, marginTop: 8}}>Pickup and destination must be different.</Text>}
+         {field('When', when, () => setWhen(next(OFFER_WHEN, when)))}
+         <View style={{flexDirection: 'row'}}>
+-          {stepper('Seats', String(seats), () => setSeats(s => Math.max(1, s - 1)), () => setSeats(s => Math.min(6, s + 1)))}
++          {stepper('Seats', 'seats', String(seats), () => setSeats(s => Math.max(1, s - 1)), () => setSeats(s => Math.min(6, s + 1)))}
+           <View style={{width: 10}} />
+-          {stepper('Price / seat', fare(price), () => setPrice(p => Math.max(1, p - 1)), () => setPrice(p => Math.min(200, p + 1)))}
++          {stepper('Price / seat', 'price per seat', fare(price), () => setPrice(p => Math.max(1, p - 1)), () => setPrice(p => Math.min(200, p + 1)))}
+         </View>

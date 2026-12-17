@@ -233,3 +233,16 @@ node --test tests/home-feature-entry-hook.test.cjs tests/home-feature-shortcuts.
 ```
 
 The Home assertions require the previously verified protected-source and Membership candidates when testing the whole pending source stack.
+
+## Woulib appearance and Offer controls
+
+Use the ordinary Consumer Expo web export at `895a2f1e52f8ac02911c5aaf1de1dfb9f4db556a`, then export again with 0033. The `14349ff5cfb67b5b2ed5fc059a52b699bbde2238` baseline has the same Woulib source. The script uses the synthetic Buyer shortcut and stops before publication or starting a ride.
+
+```sh
+VISUAL_MODE=dark VISUAL_LOCALE=fr node handover/agent-3/scripts/woulib-visual.cjs BASELINE_EXPORT OUTPUT
+EXPECT_WOULIB_ACCESSIBILITY=1 VISUAL_MODE=dark VISUAL_LOCALE=fr VISUAL_CAPTURE=1 \
+  node handover/agent-3/scripts/woulib-visual.cjs CANDIDATE_EXPORT OUTPUT
+node --test tests/manual-appearance.test.cjs tests/home-feature-entry-hook.test.cjs tests/home-feature-shortcuts.test.cjs
+```
+
+Add `tests/main-home-refactor.test.cjs` after applying the complete stack for the 178-check replay.
