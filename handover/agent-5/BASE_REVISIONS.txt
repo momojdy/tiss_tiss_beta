@@ -52,3 +52,7 @@ Tiss Admin bf06c79be4dd4ca71e12a12bf14d002a723cdb67
 Admin Account Studio form scope and publish preflight candidate
 Consumer ba76d4956fca9f72c1853d8c785e564f6aa48943
 Tiss Admin f6396f78962bd7b9ffbb9d9d725b1c19032edba2
+
+Admin read-only Support request drawer candidate
+Consumer a64e33bb1aa0671e5875aa29603efe51519f296d
+Tiss Admin 2cff704595177eff066c71929a50bc38fee66ab9
