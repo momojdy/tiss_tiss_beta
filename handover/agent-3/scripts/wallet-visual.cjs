@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const serve = require('../../../scripts/serve-census-export.cjs');
-const { visit } = require('./fixture.cjs');
+const { id: owner, visit } = require('./fixture.cjs');
 
 const root = process.argv[2];
 const out = process.argv[3];
@@ -10,6 +10,7 @@ if (!root || !out) throw new Error('Pass the Expo web export and a new evidence 
 const kind = process.env.VISUAL_CASE || 'wallet';
 const mode = process.env.VISUAL_MODE || 'light';
 const locale = process.env.VISUAL_LOCALE || 'en';
+const activityProbe = kind === 'activity-copy';
 const pairedCopyProbe = kind === 'paired-copy';
 const managedCopyProbe = kind === 'managed-copy' || pairedCopyProbe;
 const fixtureContacts = 'Fixture contacts ' + locale;
@@ -26,6 +27,14 @@ const languages = { en:'English', ht:'Kreyòl Ayisyen', fr:'Français', es:'Espa
 assert(locale in languages);
 const narrow = mode === 'dark';
 const viewport = narrow ? { width: 320, height: 658 } : { width: 430, height: 932 };
+const transaction = { id: '10000000-0000-4000-8000-000000000399', activity_category: 'money',
+  source_feature: 'Wallet', direction: 'credit', money_amount: 12.35, money_currency: 'USD',
+  status: 'completed', title: 'Synthetic Activity payment', subtitle: 'Offline Wallet fixture',
+  reference_id: 'TEST-ACTIVITY-399', created_at: '2026-12-17T06:00:00Z' };
+const activityLabels = locale === 'zh-Hans'
+  ? { filter: '测试付款', empty: '此筛选条件下没有测试交易', completed: '测试完成' }
+  : { filter: 'Fixture payments', empty: 'No matching sample activity', completed: 'Fixture completed' };
+const activityRoutes = [];
 const server = serve(path.resolve(root));
 const cases = [];
 const screenshots = [];
@@ -61,7 +70,44 @@ const screenshots = [];
         }
       };
     }, kind==='guide-missing') : undefined;
-    const handle = managedCopyProbe ? async ({ route, method, endpoint, respond }) => {
+    const handleActivity = async ({ route, method, endpoint, respond }) => {
+      if (method !== 'POST') return false;
+      const payload = route.request().postDataJSON();
+      if (endpoint === '/functions/v1/wantiss-public-content') {
+        const stored = locale === 'zh-Hans' ? 'zh-CN' : locale;
+        const legacy = locale === 'zh-Hans' && payload.locale === 'zh-Hans';
+        const fields = payload.locale === stored ? {
+          copy_wallet_activity_filter_payments: activityLabels.filter,
+          copy_wallet_activity_empty_history: activityLabels.empty,
+          ...(locale === 'zh-Hans' ? {} : { copy_wallet_activity_status_completed: activityLabels.completed }),
+        } : legacy ? { copy_wallet_activity_filter_payments: '历史测试付款',
+          copy_wallet_activity_status_completed: activityLabels.completed } : null;
+        await respond({ assets: [], content: fields ? [{ locale: payload.locale, version: 1,
+          content_key: 'dictionary.account.wallet.walletactivityscreen', payload: fields,
+          updated_at: '2026-12-17T00:00:00Z' }] : [] });
+        return true;
+      }
+      if (endpoint.endsWith('/get_my_wallet_activity_page')) {
+        assert.equal(payload.p_expected_owner, owner);
+        activityRoutes.push(payload.p_filter);
+        await respond(payload.p_filter === 'points' ? [] : [transaction]);
+        return true;
+      }
+      if (endpoint.endsWith('/get_my_wallet_activity_detail')) {
+        assert.equal(payload.p_activity_id, transaction.id);
+        assert.equal(payload.p_activity_category, 'money');
+        await respond([transaction]);
+        return true;
+      }
+      if (endpoint.endsWith('/get_my_wallet_notifications')) {
+        await respond([{ id: '10000000-0000-4000-8000-000000000398', title: 'Synthetic Wallet notice',
+          body: 'Offline transaction notice', notification_type: 'money_received', read: true,
+          reference_id: 'wallet_transaction:' + transaction.id, metadata: {}, created_at: transaction.created_at }]);
+        return true;
+      }
+      return false;
+    };
+    const handle = activityProbe ? handleActivity : managedCopyProbe ? async ({ route, method, endpoint, respond }) => {
       if (method !== 'POST' || endpoint !== '/functions/v1/wantiss-public-content') return false;
       const { locale: requested } = route.request().postDataJSON();
       const content = requested === locale ? [{
@@ -126,6 +172,48 @@ const screenshots = [];
         await menu.waitFor();
         await menu.getByText(/dark/i).filter({ visible: true }).first().click();
         await menu.waitFor({ state: 'hidden' });
+      }
+      if (activityProbe) {
+        await button('Account').click();
+        await walletHeader('Wallet account', '400');
+        await button('Transaction history').click();
+        await walletHeader('Transaction history');
+        const payments = button(activityLabels.filter);
+        const initialButtonColor = await payments.evaluate(node => getComputedStyle(node).backgroundColor);
+        await payments.click();
+        await label(activityLabels.completed).waitFor();
+        const selectedButtonColor = await payments.evaluate(node => getComputedStyle(node).backgroundColor);
+        assert.notEqual(selectedButtonColor, initialButtonColor);
+        await button(/^Synthetic Activity payment/).click();
+        await walletHeader('Transaction details');
+        await page.getByText(/TEST-ACTIVITY-399/).waitFor();
+        await back();
+        await walletHeader('Transaction history');
+        assert.equal(await payments.evaluate(node => getComputedStyle(node).backgroundColor), selectedButtonColor);
+        const accessibleSelection = await payments.getAttribute('aria-pressed');
+        if (process.env.EXPECT_ACTIVITY_ARIA === '1') assert.equal(accessibleSelection, 'true');
+        await button('Rewards').click();
+        await label(activityLabels.empty).waitFor();
+        await back();
+        await walletHeader('Wallet account', '400');
+        await back();
+        await button('Cash In').waitFor();
+        const noticeTitle = locale === 'zh-Hans' ? '通知' : 'Notifications';
+        await button('Notifications').click();
+        await walletHeader(noticeTitle);
+        await label('Synthetic Wallet notice').click();
+        await label('View full details').click();
+        await walletHeader('Transaction details');
+        await page.getByText(/TEST-ACTIVITY-399/).waitFor();
+        await back();
+        await walletHeader(noticeTitle);
+        await label('Synthetic Wallet notice').waitFor();
+        await back();
+        await button('Cash In').waitFor();
+        assert(activityRoutes.includes('payments') && activityRoutes.includes('points'));
+        cases.push({ locale, retainedHistoryFilter: true, accessibleSelection, localizedEmptyHistory: true, notificationDetailReturn: true,
+          ...(locale === 'zh-Hans' ? { storedChineseWins: true, scriptTaggedStatusFillsGap: true } : {}) });
+        return;
       }
       if (kind === 'details') {
         await button('Account').click();
@@ -403,7 +491,7 @@ const screenshots = [];
       assert.equal(await page.getByRole('textbox', { name: 'Bill amount in PHP' }).inputValue(), '123');
       cases.push({ feature: 'Utility local bill validation, total, and draft return' });
     }});
-    fs.writeFileSync(path.join(out, kind + '-' + mode + (kind==='wallet-copy' || managedCopyProbe ? '-'+locale : '') + '.json'),
+    fs.writeFileSync(path.join(out, kind + '-' + mode + (kind==='wallet-copy' || managedCopyProbe || activityProbe ? '-'+locale : '') + '.json'),
       JSON.stringify({ viewport, cases, screenshots }, null, 2) + '\n');
     console.log(kind, mode, cases.length, 'verified checkpoints');
   } finally {

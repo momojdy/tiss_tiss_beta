@@ -1,4 +1,4 @@
-afaa06bf51fe8d120d3e53f61ffc2e1693fded0fe541daefa6490f6fe21df8ab  ./AGENT_HANDOVER.md
+9144609a2d10f7a05ce7e354cb4f192e0217f48aa088b34b429be57f8ef570d4  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -22,11 +22,13 @@ b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy
 d166e68cec9f8360a909d079dfe694d61cb174e8598cf080665fad46f2e9dbeb  ./scripts/fixture.cjs
 487477708a073c4db96439321c0d601e70ff62afaf5958bcc9a6e7346fc402e6  ./scripts/member-visual.cjs
 1a2452e1e2f75fea3db6a3bc0412203574f5d95fd9f6aa4f60e3076cb0acdacf  ./scripts/purchase-visual.cjs
-48628fa8339f891c76475dd9350fde7fa606535bd54a78abe26023a95949c8db  ./scripts/wallet-visual.cjs
-5560149e10cb2664ed1125b14dfbb8271f091c75514424c8fd9f12131ffa29a4  ./verification/dec17-integration/README.md
+1e4ddadb74939a53ee4f91d5ade9f80581eaabd58ac982ce5b0e75373a694bc8  ./scripts/wallet-visual.cjs
+6fca3b61018559f41285ce4fe0fe9cc1815438022080a71bbe78afd27ced6960  ./verification/dec17-integration/README.md
 eff8967e33e10f3828fface85e867f4022263b59dd21f055e8803189f821a2b5  ./verification/dec17-integration/a11y-sizes-light-en.log
 48bb2d6ad2c8d46cffe9b49f32335c8ed4f3ad263eddafbdad637f193a254f52  ./verification/dec17-integration/a11y-skin-dark-en.log
 006dfe698821e0db43c902cfa5f26d92bb6d92f364bdf2fba6726318b4e93565  ./verification/dec17-integration/a11y-skin-light-en.log
+2f16c9dceea3df9b3d22e60ae44cab7b45ad63c8834fe45b327c60900b0cb42d  ./verification/dec17-integration/activity-chinese-before.json
+568be6446d01ed445ddb4eda0e33e21051d98976d0a5e0326f4891619b78eb83  ./verification/dec17-integration/activity-light-before.json
 970eed6e4a93411e6e3e6094d0167ab557f32b26a03dc254f95e11e7511c6579  ./verification/dec17-integration/integrated-moments-dark-en.log
 8a2f0d904cdf97a2b1892ef919c6c26c352d72df43bf4fe5b99738681dbacd74  ./verification/dec17-integration/integrated-personal-dark-en.log
 bda1a049eb974cd423c23e559bfedeef8653c30d86c30d6c7375e57978127352  ./verification/dec17-integration/integrated-personal-light-en.log

@@ -14,6 +14,10 @@ After applying the syntax repair on the isolated copy, Chromium at 320 × 740 re
 
 The latest source with the isolated build repair passed mounted Personal Information read and save recovery, the compact French Privacy title and dark Moments playback. The reserved result controls in `src/screens/Wallet/WalletQRRecipientScreen.tsx` now have an isolated [button-role candidate](patches/0006-wallet-transfer-result-button-roles.patch). Agent 4’s runner verified Done by keyboard and preserved duplicate confirmation coverage. Agent 2 retains Wallet navigation, transfer behavior and application integration. [Exact revisions and results](verification/dec17-integration/README.md)
 
+## Wallet Activity accessibility reservation
+
+Agent 3 reserves only the browser pressed state on the existing Wallet Activity filter controls, after Agent 5's Wallet Activity copy patch 0016. Both tested routes returned correctly and the filter retained its visual state, but Chromium exposed no state for the filter button. Agent 5 retains catalogue ownership. Agent 2 controls integration in sequence. [Mounted evidence](verification/dec17-integration/README.md)
+
 ## Verified build repair
 
 The latest Consumer main failed TypeScript and Expo export after the managed Size Archive copy change at `4d8b18a`. The isolated patch restores the original numeric tutorial comparison and preserves the copy lookups. It applies to that base and passes TypeScript and Expo web export. Agent 2 verified repository receipt and integrated the repair at Consumer `229de8429d79c15469c226b9da1c0dedd6627277`. The three-step tutorial also passed a mounted browser replay. [Application patch](patches/0001-size-archive-tutorial-syntax.patch) · [Build result](verification/size-archive-build.log)

@@ -1,0 +1,74 @@
+{
+  "viewport": {
+    "width": 320,
+    "height": 658
+  },
+  "cases": [
+    {
+      "feature": "Wallet account",
+      "weight": "400",
+      "background": "rgb(21, 30, 21)",
+      "height": 100,
+      "viewport": 320
+    },
+    {
+      "feature": "Transaction history",
+      "weight": "600",
+      "background": "rgb(21, 30, 21)",
+      "height": 100,
+      "viewport": 320
+    },
+    {
+      "feature": "Transaction details",
+      "weight": "600",
+      "background": "rgb(21, 30, 21)",
+      "height": 100,
+      "viewport": 320
+    },
+    {
+      "feature": "Transaction history",
+      "weight": "600",
+      "background": "rgb(21, 30, 21)",
+      "height": 100,
+      "viewport": 320
+    },
+    {
+      "feature": "Wallet account",
+      "weight": "400",
+      "background": "rgb(21, 30, 21)",
+      "height": 100,
+      "viewport": 320
+    },
+    {
+      "feature": "通知",
+      "weight": "600",
+      "background": "rgb(21, 30, 21)",
+      "height": 100,
+      "viewport": 320
+    },
+    {
+      "feature": "Transaction details",
+      "weight": "600",
+      "background": "rgb(21, 30, 21)",
+      "height": 100,
+      "viewport": 320
+    },
+    {
+      "feature": "通知",
+      "weight": "600",
+      "background": "rgb(21, 30, 21)",
+      "height": 100,
+      "viewport": 320
+    },
+    {
+      "locale": "zh-Hans",
+      "retainedHistoryFilter": true,
+      "accessibleSelection": null,
+      "localizedEmptyHistory": true,
+      "notificationDetailReturn": true,
+      "storedChineseWins": true,
+      "scriptTaggedStatusFillsGap": true
+    }
+  ],
+  "screenshots": []
+}
