@@ -5,8 +5,11 @@ on:
     paths:
       - 'src/screens/businessSpace/**'
       - 'src/lib/generalCommerce.ts'
+      - 'src/screens/Main/home/General*.tsx'
+      - 'src/screens/Main/mainHomeScreen.tsx'
       - 'supabase/functions/wantiss-general-*/**'
       - 'supabase/migrations/*wantiss_general*'
+      - 'supabase/migrations/*wantiss_import*'
       - 'tests/general-import-phase*.test.cjs'
       - '.github/workflows/general-import-phase4-8.yml'
   workflow_dispatch:
@@ -25,9 +28,9 @@ jobs:
       - name: Check isolated Edge runtime (never resolve Expo app dependencies)
         run: |
           edge_dir="$(mktemp -d)"
-          cp -R supabase/functions/wantiss-general-link supabase/functions/wantiss-general-media "$edge_dir/"
+          cp -R supabase/functions/wantiss-general-link supabase/functions/wantiss-general-media supabase/functions/wantiss-general-payments "$edge_dir/"
           cd "$edge_dir"
-          deno check --node-modules-dir=none wantiss-general-link/index.ts wantiss-general-media/index.ts
+          deno check --node-modules-dir=none wantiss-general-link/index.ts wantiss-general-media/index.ts wantiss-general-payments/index.ts
           deno test --node-modules-dir=none wantiss-general-media/image_test.ts
   scoped-typecheck:
     runs-on: ubuntu-latest
@@ -39,3 +42,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx tsc --noEmit --project tsconfig.general-import.json
+

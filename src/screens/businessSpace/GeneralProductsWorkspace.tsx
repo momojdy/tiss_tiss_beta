@@ -4,12 +4,13 @@ import * as ImagePicker from 'expo-image-picker';
 import {ImageManipulator,SaveFormat} from 'expo-image-manipulator';
 import {supabase} from '../../lib/supabase';
 import {Btn,ErrBox,Field,Loading,Section,Row,rpc,useApp,useQ,useS,useTheme} from './BusinessSpaceShared';
+import {GeneralProductControls} from './GeneralCommerceWorkspace';
 import {parseSupplierLink,type Source} from './generalImportLinks';
-type Access={capability_enabled:boolean;platforms:string[];quota:{imports_remaining:number}|null};
-type Job={id:string;platform:string;source_product_id:string;state:string;error_code:string|null};
+type Access={capability_enabled:boolean;platforms:string[];quota:{imports_remaining:number;refreshes_remaining:number}|null};
+type Job={refresh_draft_id?:string|null;id:string;platform:string;source_product_id:string;state:string;error_code:string|null};
 type Summary={id:string;title:string;status:string;revision:number;platform:string|null;job_id:string|null};
 type Sku={id:string;name:string;source_sku_id?:string|null;price_minor:number|null;stock:number|null};
-type Draft=Summary&{description:string;currency:string|null;price_minor:number|null;compare_at_minor:number|null;stock:number|null;sku_rows:Sku[];category:string|null;market_id:string|null;weight_grams:number|null;rights_confirmed:boolean;source_facts:Record<string,unknown>;source_product_id:string|null;publication_enabled?:boolean;product_id?:string|null;review_reason?:string|null};
+type Draft=Summary&{description:string;currency:string|null;price_minor:number|null;compare_at_minor:number|null;stock:number|null;sku_rows:Sku[];category:string|null;market_id:string|null;weight_grams:number|null;rights_confirmed:boolean;source_facts:Record<string,unknown>;source_product_id:string|null;publication_enabled?:boolean;product_id?:string|null;review_reason?:string|null;latest_refresh?:{source_facts:Record<string,unknown>;fetched_at:string}|null;published_skus?:{id:string;name:string;stock:number;active:boolean}[]};
 type Asset={id:string;url:string|null;width:number;height:number};
 const uuid=()=>globalThis.crypto?.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.floor(Math.random()*16);return(c==='x'?n:(n&3)|8).toString(16);});
 const activeStates=new Set(['queued','dispatching','running','reconcile']);
@@ -38,7 +39,7 @@ export function GeneralProductsWorkspace({access,verified}:{access:Access|null;v
   setLink('');operation.current=null;await jobs.reload();await drafts.reload();
  });
  const create=()=>run(async()=>{manualOp.current??=uuid();const d=await rpc<Draft>('wantiss_general_create_manual',{p_business_id:b,p_operation_key:manualOp.current});manualOp.current=null;setOpen(d.id);await drafts.reload();});
- if(open)return <DraftEditor key={b+open} id={open} verified={verified} onClose={()=>{setOpen(null);void drafts.reload();}}/>;
+ if(open)return <DraftEditor key={b+open} id={open} verified={verified} canRefresh={!!access?.capability_enabled&&!!access.quota?.refreshes_remaining} onClose={()=>{setOpen(null);void drafts.reload();}}/>;
  return <><Section title="Products"/><View style={[s.card,{gap:10}]}>
   <Btn kind="soft" label="Create product manually" disabled={busy} onPress={create}/>
   {access?.capability_enabled&&!!access.quota?.imports_remaining?<><Field label="Supplier product link" value={link} onChangeText={setLink} autoCapitalize="none" autoCorrect={false} maxLength={4096} multiline placeholder="Paste a Taobao or 1688 product link"/><Btn label="Import product" disabled={busy||!link.trim()} busy={busy} onPress={start}/></>:<Text style={s.mut}>Supplier importing requires approval, an active allowance and an open pilot. Manual products do not require import approval.</Text>}
@@ -54,22 +55,22 @@ export function GeneralProductsWorkspace({access,verified}:{access:Access|null;v
  <View style={s.row}>{page>0?<Btn small kind="soft" label="Previous" onPress={()=>setPage(p=>p-1)}/>:null}{drafts.d?.length===30?<Btn small kind="soft" label="Next" onPress={()=>setPage(p=>p+1)}/>:null}</View>
  </>;
 }
-function DraftEditor({id,verified,onClose}:{id:string;verified:boolean;onClose:()=>void}){
+function DraftEditor({id,verified,canRefresh,onClose}:{id:string;verified:boolean;canRefresh:boolean;onClose:()=>void}){
  const app=useApp(),s=useS(),t=useTheme(),b=app.biz.id;
  const loaded=useQ(()=>rpc<Draft>('wantiss_general_get_draft',{p_business_id:b,p_draft_id:id}),[b,id,app.userId]);
- return <><Section title="Product editor"/><Btn small kind="soft" label="Back to products" onPress={onClose}/>{loaded.e?<ErrBox e={loaded.e} retry={loaded.reload}/>:!loaded.d?<Loading/>:<DraftForm key={loaded.d.id+':'+loaded.d.revision} initial={loaded.d} refresh={loaded.reload} verified={verified}/>}</>;
+ return <><Section title="Product editor"/><Btn small kind="soft" label="Back to products" onPress={onClose}/>{loaded.e?<ErrBox e={loaded.e} retry={loaded.reload}/>:!loaded.d?<Loading/>:<DraftForm key={loaded.d.id+':'+loaded.d.revision} initial={loaded.d} refresh={loaded.reload} verified={verified} canRefresh={canRefresh}/>}</>;
 }
-function DraftForm({initial:d,refresh,verified}:{initial:Draft;refresh:()=>Promise<void>;verified:boolean}){
+function DraftForm({initial:d,refresh,verified,canRefresh}:{initial:Draft;refresh:()=>Promise<void>;verified:boolean;canRefresh:boolean}){
  const app=useApp(),s=useS(),t=useTheme(),b=app.biz.id;
  const [title,setTitle]=useState(d.title),[description,setDescription]=useState(d.description),[currency,setCurrency]=useState(d.currency??''),
  [price,setPrice]=useState(amount(d.price_minor)),[compare,setCompare]=useState(amount(d.compare_at_minor)),[stock,setStock]=useState(d.stock===null?'':String(d.stock)),
  [category,setCategory]=useState(d.category??''),[market,setMarket]=useState(d.market_id),[weight,setWeight]=useState(d.weight_grams===null?'':String(d.weight_grams)),
  [rights,setRights]=useState(d.rights_confirmed),[skus,setSkus]=useState(d.sku_rows.map(x=>({...x,p:amount(x.price_minor),q:x.stock===null?'':String(x.stock)}))),[skuPage,setSkuPage]=useState(0),
  [imagePage,setImagePage]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const lock=useRef(false),editable=['draft','rejected'].includes(d.status),ctx={p_business_id:b,p_draft_id:d.id};
+ const refreshOp=useRef<string|null>(null);const lock=useRef(false),editable=['draft','rejected'].includes(d.status),ctx={p_business_id:b,p_draft_id:d.id};
  const markets=useQ(()=>rpc<{id:string;name:string;country_code:string}[]>('wantiss_general_markets',{}),[app.userId]);
  const assets=useQ(async()=>{const r=await invoke<{assets:Asset[]}>('wantiss-general-media',{action:'list',business_id:b,draft_id:d.id});return r.assets;},[b,d.id,d.revision]);
- const source=d.source_facts??{},gallery=[...(Array.isArray(source.gallery)?source.gallery:[]),...(Array.isArray(source.description_images)?source.description_images:[])].filter((x):x is string=>typeof x==='string');
+ const source=d.source_facts??{},latest=d.latest_refresh,gallery=[...(Array.isArray(source.gallery)?source.gallery:[]),...(Array.isArray(source.description_images)?source.description_images:[])].filter((x):x is string=>typeof x==='string');
  const dirty=title!==d.title||description!==d.description||currency!==(d.currency??'')||price!==amount(d.price_minor)||compare!==amount(d.compare_at_minor)||market!==d.market_id||category!==(d.category??'')||rights!==d.rights_confirmed||stock!==(d.stock===null?'':String(d.stock))||weight!==(d.weight_grams===null?'':String(d.weight_grams))||JSON.stringify(skus)!==JSON.stringify(d.sku_rows.map(x=>({...x,p:amount(x.price_minor),q:x.stock===null?'':String(x.stock)})));
  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await fn();}catch(e){setError(human(e));}finally{lock.current=false;setBusy(false);}};
  const save=async()=>{await rpc('wantiss_general_save_draft',{...ctx,p_revision:d.revision,p_title:title,p_description:description,p_currency:currency||null,p_price_minor:minor(price),p_compare_at_minor:minor(compare),p_stock:count(stock),p_skus:skus.map(({p,q,...x})=>({...x,price_minor:minor(p),stock:count(q)})),p_category:category,p_market_id:market,p_weight_grams:count(weight),p_rights_confirmed:rights});await refresh();};
@@ -98,6 +99,8 @@ function DraftForm({initial:d,refresh,verified}:{initial:Draft;refresh:()=>Promi
    {Array.isArray(source.warnings)?<Text style={s.mut}>{source.warnings.map(x=>String(x).replaceAll('_',' ')).join(' · ')}</Text>:null}
    {source.attributes?<Text style={s.mut}>Supplier attributes: {JSON.stringify(source.attributes).slice(0,2000)}</Text>:null}
    {Array.isArray(source.tiers)&&source.tiers.length?<Text style={s.mut}>Supplier quantity tiers: {JSON.stringify(source.tiers).slice(0,2000)}</Text>:null}</>:null}
+  {d.platform&&canRefresh?<Btn kind="soft" label="Refresh supplier facts" disabled={busy} onPress={()=>run(async()=>{refreshOp.current??=uuid();await rpc('wantiss_import_start_refresh',{...ctx,p_operation_key:refreshOp.current});refreshOp.current=null;app.toast('Refresh queued. Check import jobs, then reopen this product.');})}/>:null}
+  {latest?<><Text style={s.rt}>Latest supplier refresh · {new Date(latest.fetched_at).toLocaleString()}</Text><Text style={s.mut}>CNY {String(latest.source_facts.original_price_cny??latest.source_facts.price_cny??latest.source_facts.price_min_cny??'Unknown')} · Stock {String(latest.source_facts.stock??'Unknown')}</Text><Text style={s.mut}>{String(latest.source_facts.description_original??'No supplier description provided')}</Text><Text style={s.mut}>Your retail prices, variants, description and saved photos have not changed.</Text></>:null}
   <Field label="Title" value={title} onChangeText={setTitle} editable={editable&&!busy} maxLength={4096}/>
   <Field label="Description" value={description} onChangeText={setDescription} editable={editable&&!busy} multiline maxLength={30000} style={{minHeight:110,textAlignVertical:'top'}}/>
   <Text style={s.label}>Retail currency</Text><View style={[s.row,{flexWrap:'wrap'}]}>{currencies.map(c=>choose(c,c,()=>setCurrency(c),currency===c))}</View>
@@ -136,6 +139,9 @@ function DraftForm({initial:d,refresh,verified}:{initial:Draft;refresh:()=>Promi
  {error?<Text accessibilityRole="alert" style={{color:t.bad}}>{error}</Text>:null}
  {editable&&verified?<Btn label="Submit saved product for review" disabled={busy||dirty} onPress={()=>run(async()=>{await rpc('wantiss_general_submit_product',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
  {d.status==='approved'?<View style={s.card}>{d.publication_enabled?<Btn label="Publish General product" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_publish',{...ctx,p_revision:d.revision});await refresh();})}/>:<Text style={s.mut}>Approved. Publication remains subject to Wantiss rollout.</Text>}<Btn kind="soft" label="Edit and resubmit" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_reopen_approved',{...ctx,p_revision:d.revision});await refresh();})}/></View>:null}
+ {d.status==='published'&&d.product_id?<GeneralProductControls productId={d.product_id} currency={d.currency??'USD'} skus={d.published_skus??[]}/>:null}
+ {['published','withdrawn'].includes(d.status)&&verified?<Btn kind="soft" label="Edit and re-submit product" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_reopen_published',{...ctx,p_revision:d.revision});await refresh();})}/>:null}
  {d.status==='published'&&d.product_id?<Btn kind="danger" label="Withdraw product" disabled={busy} onPress={()=>run(async()=>{await rpc('wantiss_general_withdraw',{p_business_id:b,p_product_id:d.product_id});await refresh();})}/>:null}
  </>;
 }
+

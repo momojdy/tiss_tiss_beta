@@ -14,3 +14,19 @@ export async function getPublishedGeneralImages(marketId:string,productId:string
  if(error||!Array.isArray(data?.assets))throw error??new Error('GENERAL_MEDIA_UNAVAILABLE');
  return data.assets as {id:string;url:string|null;width:number;height:number}[];
 }
+
+
+export type GeneralCartItem={sku_id:string;product_id:string;business_id:string;merchant_name:string;title:string;sku_name:string;quantity:number;selected:boolean;currency:GeneralCurrency;price_minor:number;available:boolean};
+export type GeneralOrder={id:string;parent_id:string;business_id:string;merchant_name:string;state:string;payment_state:string;payment_rail:string;currency:GeneralCurrency;total_minor:number;subtotal_minor:number;shipping_minor:number;tax_minor:number;merchant_net_minor?:number;fulfillment_method:string;address:Record<string,unknown>;acceptance_deadline:string|null;settle_after:string|null;settled_at:string|null;fulfillment_reference:string|null;return_reason:string|null;decision_reason:string|null;created_at:string;items:{sku_id:string;title:string;sku_name:string;quantity:number;unit_price_minor:number}[]};
+export type GeneralCatalogueState={catalogue_enabled:boolean;checkout_enabled:boolean;wallet_enabled:boolean;card_enabled:boolean};
+export type GeneralCheckout={id:string;payment_state:string;total_minor:number;currency:GeneralCurrency;payment_rail:'wallet'|'card';cancelled:boolean};
+export const generalCatalogueState=(marketId:string)=>call<GeneralCatalogueState>('wantiss_general_catalogue_state',{p_market_id:marketId});
+export const readGeneralCart=(marketId:string)=>call<GeneralCartItem[]>('wantiss_general_cart',{p_market_id:marketId});
+export const setGeneralCart=(marketId:string,skuId:string,quantity:number,selected:boolean)=>call<GeneralCartItem[]>('wantiss_general_cart_set',{p_market_id:marketId,p_sku_id:skuId,p_quantity:quantity,p_selected:selected});
+export const beginGeneralCheckout=(marketId:string,groups:GeneralCartGroup[],rail:'wallet'|'card',operation:string,quote:GeneralCartQuote)=>call<GeneralCheckout>('wantiss_general_begin_checkout',{p_market_id:marketId,p_groups:groups,p_rail:rail,p_operation_key:operation,p_expected_total:quote.total_minor,p_expected_currency:quote.currency});
+export const listGeneralOrders=(businessId:string|null=null,offset=0)=>call<GeneralOrder[]>('wantiss_general_orders',{p_business_id:businessId,p_offset:offset,p_limit:30});
+export const generalOrderAction=(orderId:string,action:string,reason:string|null=null,reference:string|null=null)=>call<GeneralOrder>('wantiss_general_order_action',{p_order_id:orderId,p_action:action,p_reason:reason,p_reference:reference});
+export const generalMoney=(n:number,currency:string)=>currency+' '+(n/100).toFixed(2);
+export const generalOperationId=()=>globalThis.crypto?.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.floor(Math.random()*16);return(c==='x'?n:(n&3)|8).toString(16);});
+export type GeneralPromotion={id:string;product_id:string;discount_type:'percent'|'fixed';discount_value:number;starts_at:string;ends_at:string;enabled:boolean};
+export const listGeneralPromotions=(id:string)=>call<GeneralPromotion[]>('wantiss_general_promotions',{p_product_id:id});

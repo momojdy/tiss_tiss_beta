@@ -2,6 +2,8 @@ import React, { useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Btn, ErrBox, Field, FIcon, Icon, Loading, Pg, Pill, Row, Section, q, rpc, useAct, useApp, useQ, useS, useTheme } from './BusinessSpaceShared';
 
+import { GeneralCommerceWorkspace } from './GeneralCommerceWorkspace';
+import { GeneralImportBilling } from './GeneralImportBilling';
 import { GeneralFulfillmentSettings } from './GeneralFulfillmentSettings';
 import { GeneralProductsWorkspace } from './GeneralProductsWorkspace';
 import { supabase } from '../../lib/supabase';
@@ -143,7 +145,7 @@ export function GeneralFeaturePage() {
       {data.access_status==='approved' && plans.d?.plans?.length ? <>
         <Section title="Import plans"/>
         <View style={s.card}>
-          <Text style={s.mut}>Subscription purchases and additional top-ups are not available yet.</Text>
+          <Text style={s.mut}>Plan prices and allowances; payment availability is shown below.</Text>
           {plans.d.plans.map(plan=><View key={plan.id} style={{marginTop:10,gap:3}}>
             <View style={s.row}><Text style={[s.rt,{flex:1}]}>{plan.display_name}</Text><Text style={s.rt}>{plan.currency} {(plan.offer_price_minor/100).toFixed(2)} / {plan.interval_months===1?'month':plan.interval_months+' months'}</Text></View>
             {plan.offer_price_minor!==plan.price_minor?<Text style={s.mut}>Offer for {plan.discount_cycles} billing cycle(s); then {plan.currency} {(plan.price_minor/100).toFixed(2)}.</Text>:null}
@@ -169,9 +171,12 @@ export function GeneralFeaturePage() {
         </View>
       </> : null}
     </>}
+    {general.active && eligible && data?.access_status==='approved' ? <GeneralImportBilling plans={plans.d?.plans??[]} activeAllowance={data.entitlement_active} reloadAccess={status.reload}/> : null}
+    {general.active && eligible ? <GeneralCommerceWorkspace key={app.biz.id+':'+app.userId}/> : null}
     {general.active && general.manage && app.biz.verification !== 'restricted' ? <GeneralProductsWorkspace key={app.userId+':'+app.biz.id} access={eligible&&!status.e ? data??null : null} verified={eligible}/> : null}
     {general.active && general.manage && app.biz.verification !== 'restricted' ? <GeneralFulfillmentSettings key={app.userId+':'+app.biz.id} /> : null}
   </Pg>;
 }
+
 
 

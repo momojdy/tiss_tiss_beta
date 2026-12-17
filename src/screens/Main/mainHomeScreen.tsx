@@ -36,6 +36,7 @@ import { HomeNeutralBanner, HomeNeutralTeaser } from '../../lib/HomeStateSurface
 import { HomeChannelScrollView } from '../../lib/HomeChannelScrollView';
 import { HomeCarouselStage } from '../../lib/HomeCarouselStage';
 import { homeScrollScope } from '../../lib/homeScrollMemory';
+import {GeneralShopping} from './home/GeneralShopping';
 import { HomeFeed } from './home/HomeFeed';
 import { BottomNav,useHomeDockIndicators } from './home/BottomNav';
 import type {WantissDockActions,WantissDockIndicators} from '../../shared/ui/WantissBottomDock';
@@ -140,6 +141,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     </View>:<HomeNeutralBanner dark={dark} copy={home.copy}/>}
     {homeDesignPreviewAvailable()&&preview.enabled?<HomePreviewModeBar model={preview}/>:null}
     {preview.enabled?<DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>:<HomeFeed channel={channel} dark={dark} context={{scope,marketId:loginMarket?.status==='ready'?loginMarket.marketId:undefined}} resource={activeController.resource} onRetryChannel={activeController.retry} onRefreshChannel={activeController.refresh} retryBlocked={activeController.retryBlocked} marketStatus={loginMarket?.status} offline={offline} presentationStatus={home.presentationStatus} onRetryPresentation={home.retryPresentation} onChooseMarket={()=>setMarketEntryOpen(true)} onRetryMarket={onMarketRetry} onExplore={visibleHomeChannels(order).some(row=>row.id==='forYou')?()=>onChannelPress('forYou'):undefined} additionalResults={stayzCards}>{goodCards}</HomeFeed>}
+    {!preview.enabled&&channel==='forYou'&&!offline&&marketId&&addressBookOwner?<GeneralShopping key={marketId+':'+addressBookOwner} marketId={marketId} ownerId={addressBookOwner} dark={dark}/>:null}
     </HomeChannelScrollView>
     </View>
     {followingMounted?<View key={followingScope} testID="following-body-slot" pointerEvents={followingActive?'auto':'none'} accessibilityElementsHidden={!followingActive} importantForAccessibility={followingActive?'auto':'no-hide-descendants'} style={{flex:1,minHeight:0,display:followingActive?'flex':'none'}}>
@@ -167,3 +169,4 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     </>}
     <HomePreviewJourney model={preview} cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}}/>
     </ProfilePreviewProvider></HomeCtx.Provider>}
+

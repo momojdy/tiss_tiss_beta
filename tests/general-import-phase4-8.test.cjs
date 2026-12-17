@@ -24,6 +24,22 @@ test('General editor never makes supplier cost a retail price or invents fulfill
 test('published subscription catalogue is informational and complimentary quota has an explicit lifetime label',()=>{
  const g=read('src/screens/businessSpace/BusinessSpaceGeneral.tsx');
  assert.match(g,/wantiss_import_plan_catalogue/);assert.match(g,/Lifetime access · monthly allowance/);
- assert.match(g,/Subscription purchases and additional top-ups are not available yet/);
+ assert.match(g,/GeneralImportBilling/);
+ const b=read('src/screens/businessSpace/GeneralImportBilling.tsx');assert.match(b,/wallet_purchases_enabled/);assert.match(b,/Purchases are paused/);
  assert.doesNotMatch(g,/create_payment_intent|stripe\.com|activate_billing/);
+});
+
+
+test('General production cart and merchant workspace are gated and use canonical RPCs',()=>{
+ const home=read('src/screens/Main/mainHomeScreen.tsx'),shop=read('src/screens/Main/home/GeneralShopping.tsx'),api=read('src/lib/generalCommerce.ts'),merchant=read('src/screens/businessSpace/GeneralCommerceWorkspace.tsx'),billing=read('src/screens/businessSpace/GeneralImportBilling.tsx');
+ assert.match(home,/!preview.enabled&&channel==='forYou'.*GeneralShopping/);
+ assert.match(shop,/if\(!state\?\.catalogue_enabled\)return null/);
+ for(const n of ['cart_set','cart_quote','begin_checkout','order_action','orders'])assert.match(api,new RegExp('wantiss_general_'+n));
+ assert.match(merchant,/wantiss_general_set_payout_preference/);assert.match(merchant,/External payment destinations remain unavailable/);
+ assert.match(billing,/wantiss_import_buy_topup_wallet/);assert.match(billing,/wantiss_import_buy_plan_wallet/);
+ assert.doesNotMatch(shop,/wallet_transactions|service_role|APIFY_TOKEN/);
+});
+test('physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets',()=>{
+ const s=read('supabase/functions/wantiss-general-payments/index.ts');
+ assert.match(s,/GENERAL_STRIPE_APPROVED/);assert.match(s,/constructEventAsync/);assert.match(s,/auth.getUser/);assert.match(s,/wantiss_general_card_context/);assert.match(s,/wantiss_general_card_bind/);assert.match(s,/amount:p.total_minor/);assert.match(s,/idempotencyKey:'wantiss-general:'/);assert.match(s,/wantiss_general_card_refunded/);assert.match(s,/wantiss_general_card_expiry_queue/);assert.match(s,/GENERAL_COMMERCE_WORKER_SECRET/);
 });
