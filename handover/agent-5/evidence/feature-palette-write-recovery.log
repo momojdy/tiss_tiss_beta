@@ -1,0 +1,49 @@
+Consumer e18a0fd5e9e201ca7375c1a5d8e30ca9fee452e1
+Admin 7d3378aa4db2f1776c2aa28f3228096a0d3b06dc
+Node v24.22.3
+Reproduction: ../dec17/FEATURE-PALETTE-WRITE-RECOVERY.md
+Synthetic data and detached checkouts. No hosted reads or writes in these tests.
+
+Unpatched Admin
+not ok 1 - a saved draft recovered after a lost response does not need a second write
+not ok 2 - confirmed unsaved work survives recovery with separate light and dark settings
+not ok 3 - a different saved draft requires a deliberate choice after recovery
+not ok 4 - publication requires fresh published readback and cannot repeat after an uncertain response
+not ok 6 - a stale editor or publisher grant blocks callbacks before they write
+# tests 6
+# pass 1
+# fail 5
+exit 1 (expected)
+
+Admin with patch 0021
+ok 1 - a saved draft recovered after a lost response does not need a second write
+ok 2 - confirmed unsaved work survives recovery with separate light and dark settings
+ok 3 - a different saved draft requires a deliberate choice after recovery
+ok 4 - publication requires fresh published readback and cannot repeat after an uncertain response
+ok 5 - a confirmed publish reports the exact publication and keeps the approved renderer
+ok 6 - a stale editor or publisher grant blocks callbacks before they write
+# tests 6
+# pass 6
+# fail 0
+exit 0
+
+Admin disposable PostgreSQL
+PASS: actual CMS RPCs and palette migration enforce anonymous/public visibility, private drafts, permissions, validation, stale-write protection, atomic reset, history and rollback.
+exit 0
+
+Consumer feature palette contracts
+# tests 4
+# pass 4
+# fail 0
+exit 0
+
+Admin Home country-entry parity on the paired candidate
+# tests 199
+# pass 199
+# fail 0
+exit 0
+
+Admin npm run typecheck: exit 0
+Consumer tsc --noEmit: exit 0
+Application patch clean-baseline and reverse applicability: exit 0
+Application diff whitespace check: exit 0
