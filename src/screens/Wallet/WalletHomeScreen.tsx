@@ -145,7 +145,7 @@ export default function WalletHomeScreen({
         <WalletPoints onUsePoints={onUsePoints} />
         <View style={styles.actionsRow}>
           {[
-            { label: 'Top up', icon: 'arrow-collapse-up' as const, onPress: () => onFundingPress?.('topup') },
+            { label: 'Cash In', icon: 'arrow-collapse-up' as const, onPress: () => onFundingPress?.('topup') },
             { label: 'Send', icon: 'send-money' as const, onPress: walletClosed ? undefined : onSendPress },
             { label: 'Request', icon: 'request-money' as const, onPress: walletClosed ? undefined : onRequestPress },
             { label: 'Withdraw', icon: 'arrow-collapse-down' as const, onPress: () => onFundingPress?.('withdraw') },
