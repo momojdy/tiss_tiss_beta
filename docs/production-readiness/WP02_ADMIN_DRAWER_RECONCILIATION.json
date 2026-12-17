@@ -14,7 +14,7 @@
       "key": "app",
       "renderer": "ApplicationDrawer",
       "file": "src/features/admin/overlays/ApplicationDrawers.tsx",
-      "line": 330,
+      "line": 389,
       "status": "MOUNTED_WEB",
       "disposition": "Operations and other application row entries. Close to source or open the linked business."
     },
@@ -23,7 +23,7 @@
       "key": "doc",
       "renderer": "DocumentDrawer",
       "file": "src/features/admin/overlays/ApplicationDrawers.tsx",
-      "line": 331,
+      "line": 390,
       "status": "DORMANT",
       "disposition": "Only the existing prototype document drawer reopens this key. The signed-in application viewer uses the signed file URL."
     },
@@ -32,9 +32,9 @@
       "key": "case",
       "renderer": "CaseDrawer",
       "file": "src/features/admin/overlays/ApplicationDrawers.tsx",
-      "line": 332,
-      "status": "MISSING_ENTRY",
-      "disposition": "The service workspace expects a matching service name. The shared snapshot assigns Support, which has no service workspace. Overview forwards to the Operations application list."
+      "line": 391,
+      "status": "MOUNTED_WEB",
+      "disposition": "Support requests now open the exact read-only case by UUID from Overview. Chromium fixtures verified scoped retry and Back, and separate PostgreSQL tests verified the current permissions."
     },
     {
       "candidateId": "WTX-ADMIN-DRAWERS-A-ffc38ac1a69a",

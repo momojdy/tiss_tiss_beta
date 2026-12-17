@@ -1,5 +1,7 @@
 # Wantiss programme integration
 
+The resumed paired audit verified Consumer `e18a0fd5` and Admin `7d3378a` in the affected scopes. Consumer build and isolated shutdown fixes passed hosted Expo and Home; 82 local scenarios and database recovery passed. The post-audit General importer files preserve start, billing and release gates in the current tree. Its 19 fixture tests passed locally. The General delivery separately documents shared Supabase actions by its authors. This integration used isolated services only. [Wallet](../../handover/agent-2/evidence/dec17-wallet-history-notification.json) · [Admin Support](../../handover/agent-2/evidence/dec17-admin-support.json) · [Hosted Expo](https://github.com/momojdy/tiss_tiss_beta/actions/runs/50060444535) · [General source report](../general-import/PHASES_4_TO_8.md)
+
 ## 2026-12-17 · GitHub handover and CI readback
 
 The December 17 failure set now has green hosted readbacks. Consumer `08845220` passed Expo including finance concurrency and isolated local API, Home, purchase and the Services, Rideza and Habita workflows. Admin `bf06c79` passed Admin validation with restored parity, and `939ecc9` passed paired Habita validation. The original design-lock inputs remain in the guard. [Expo with isolated API](https://github.com/momojdy/tiss_tiss_beta/actions/runs/50007290983) · [Home](https://github.com/momojdy/tiss_tiss_beta/actions/runs/50007290998) · [Purchase](https://github.com/momojdy/tiss_tiss_beta/actions/runs/50007291031) · [Admin](https://github.com/momojdy/tiss-admin/actions/runs/50008434141)

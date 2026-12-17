@@ -1,5 +1,7 @@
 # Agent work register
 
+Latest intake at Consumer `435c727f` and Admin `f52b649` advanced the paired baseline. Agent 3 Skin Archive patches 0005/0007 and Wallet pressed state 0008 passed scoped checks and were integrated. Agent 5 Activity pair 0016/0017, Account Studio 0018 and Support 0019 landed at Consumer `e18a0fd5` and Admin `2cff704`, `260dd7e`, `7d3378a`. Activity verified 27 paired cases; Studio 37; Support 61 component, authority, recovery and Auth checks and two mounted states. Finance exception UI 0020 remains ordered after Agent 1 quote-lock/read-model candidates. Agent 1’s shared merchant projection passed its isolated scope and awaits complete baseline comparison. [Wallet](../../handover/agent-2/evidence/dec17-wallet-history-notification.json) · [Admin Support](../../handover/agent-2/evidence/dec17-admin-support.json)
+
 ## Coordination · 2026-12-17
 
 The audit pinned Consumer `d6c9e1434fcff447285f9693c93be84ce3db5d6a` and Admin `d3a4adb007e359e528747a16744d7dd4b96a2be6`. Agent 2 refreshed to Consumer `930b8cbf1817902d54d497baed88e3ac0a6fb3fb` and Admin `6e713396c27a606f25d7cbcbae58b441b2daf7b8` for intake. The [canonical handover directory](../../handover/README.md) replaces external archive transfer for ordinary deliveries. The December 14 intake below records its original scope and status.

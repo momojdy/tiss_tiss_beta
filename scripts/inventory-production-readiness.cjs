@@ -23,6 +23,7 @@ const anchors = {
     'src/screens/Main/mainHomeScreen.tsx': [['following', 'mount', 'PreviewFollowingFeed', 'home/following']],
     'src/screens/Main/mainMessagesScreen.tsx': [['member-profile', 'mount', 'MomentVideoModal', 'member/moments/video']],
     'src/screens/Wallet/WalletActivityScreen.tsx': [['wallet', 'mount', 'WalletActivityDetail', 'wallet/activity/detail']],
+    'src/screens/Wallet/WalletNotificationsScreen.tsx': [['wallet', 'mount', 'WalletActivityDetail', 'wallet/notifications/detail']],
     'src/screens/Main/home/discovery/PreviewFollowingFeed.tsx': [['following-panels', 'branch', 'overlay?.kind']],
     'src/screens/Main/home/discovery/PreviewWishlistScreen.tsx': [['wishlist-panes', 'branch', 'pane']],
     'src/screens/Main/home/discovery/PreviewVoucherSheet.tsx': [['voucher-selector', 'mount', 'CartSheet', 'confirmable-selector']],
@@ -35,6 +36,7 @@ const anchors = {
     'src/screens/Main/home/discovery/PreviewProductDisclosureSheet.tsx': [['product-disclosures', 'branch', 'kind']],
     'src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx': [
       ['profile-preview', 'switch', 'r.page'], ['profile-preview', 'branch', 'r.id'],
+      ['profile-preview', 'mount', 'SkinArchivePreview', 'member/skin-archive'],
     ],
     'src/screens/Wallet/WalletFundingScreen.tsx': [
       ['wallet-funding', 'mount', 'WalletTopupDirectory', 'cash-in'],
@@ -77,6 +79,14 @@ const anchors = {
       ['business-panels', 'mount', 'PayoutsPanel', 'payouts'],
       ['business-wizard', 'mount', 'ListingWizard', 'listing-wizard'],
     ],
+    'src/screens/businessSpace/BusinessSpaceMarketplaceScreens.tsx': [['business-general', 'mount', 'GeneralFeaturePage', 'general/workspace']],
+    'src/screens/businessSpace/BusinessSpaceGeneral.tsx': [
+      ['business-general', 'mount', 'GeneralProductsWorkspace', 'general/products'],
+      ['business-general', 'mount', 'GeneralFulfillmentSettings', 'general/fulfillment'],
+    ],
+    'src/screens/businessSpace/GeneralProductsWorkspace.tsx': [
+      ['business-general', 'mount', 'DraftEditor', 'general/products/draft'],
+    ],
     'src/screens/businessSpace/BusinessSpaceSheets.tsx': [['business-sheets', 'object', 'map']],
     'src/screens/businessSpace/BusinessSpaceShared.tsx': [['business-listing-steps', 'feature-steps', 'FEATURES']],
   },
@@ -91,6 +101,8 @@ const anchors = {
     'src/features/admin/overlays/GrantDrawers.tsx': [['admin-drawers', 'assignment', 'drawers']],
     'src/features/admin/overlays/PeopleDrawers.tsx': [['admin-drawers', 'assignment', 'drawers']],
     'src/features/admin/overlays/TransactionDrawers.tsx': [['admin-drawers', 'assignment', 'drawers']],
+    'src/features/admin/screens/ecosystem/ServiceHubScreen.tsx': [['admin-general-import', 'mount', 'GeneralImportAdminScreen', 'general/import']],
+    'src/features/admin/screens/general/GeneralImportAdminScreen.tsx': [['admin-general-import', 'branch', 'section']],
     'src/features/admin/screens/people/PeopleScreen.tsx': [['admin-people', 'switch', 'sub']],
   },
 };
@@ -104,6 +116,10 @@ const businessSourceRoles = {
   'BusinessSpaceActivityScreens.tsx': 'activity-pages',
   'BusinessSpaceCommunicationScreens.tsx': 'inbox-and-search-pages',
   'BusinessSpaceMarketplaceScreens.tsx': 'workspace-panels-and-pages',
+  'BusinessSpaceGeneral.tsx': 'general-activation-access-and-workspace',
+  'GeneralProductsWorkspace.tsx': 'general-private-catalogue-and-draft-editor',
+  'GeneralFulfillmentSettings.tsx': 'general-merchant-fulfillment-panel',
+  'generalImportLinks.ts': 'general-supplier-link-parser',
   'BusinessSpaceGoodies.tsx': 'goodies-workspace-pages',
   'BusinessSpaceGoodiesOrders.tsx': 'goodies-orders-page',
   'BusinessSpaceSheets.tsx': 'known-dispatch-host',

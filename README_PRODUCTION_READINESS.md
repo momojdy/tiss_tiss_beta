@@ -20,7 +20,7 @@ The Goodies financial concurrency fixture now loads the approved 0.77% FX migrat
 
 Cash In announces expansion, selected categories and filter selections on web. Forty mounted-browser checkpoints covered Cash In, SpotlightGuide and Utility in light and dark. Utility figures and biller actions used local preview data. [Browser evidence](handover/agent-2/evidence/dec17-cash-in-utility-web.log)
 
-The December 17 census maps the refreshed Wallet, Utility, Social Profile and Creator source. It records 599 dispatch declarations, 100 JSX overlay sites, 6,438 interaction candidates and 173 scoped runtime records. The reconciliation groups 156 sources into 126 canonical surfaces. [Incremental census](docs/production-readiness/WP02_DEC17_INCREMENTAL_CENSUS.md)
+The December 17 census maps the refreshed Wallet, Utility, Social Profile and Creator source. It records 615 dispatch declarations, 100 JSX overlay sites, 6,544 interaction candidates and 179 scoped runtime records. The reconciliation groups 174 sources into 142 canonical surfaces. [Incremental census](docs/production-readiness/WP02_DEC17_INCREMENTAL_CENSUS.md)
 
 Personal Information passed isolated authenticated read recovery, input validation, partial save and metadata retry, foreign-scope readback and keyboard return. Native verification remains open. [Verification](docs/production-readiness/WP02_BUYER_PERSONAL_INFORMATION_VERIFICATION.json)
 
