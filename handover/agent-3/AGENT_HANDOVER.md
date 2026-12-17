@@ -1,8 +1,8 @@
 # Agent 3 · Visual implementation
 
-## General pilot presentation reservation
+## General pilot presentation candidate
 
-Agent 3 reserves the catalogue-card role, modal Back role and variant selected state in `src/screens/Main/home/GeneralShopping.tsx`. The mounted Consumer pilot at `14349ff5cfb67b5b2ed5fc059a52b699bbde2238` reproduced those three gaps while preserving the fixture’s checkout denial. Agent 2 retains General integration and pilot authority. The isolated work uses synthetic browser responses.
+[Patch 0028](patches/0028-general-pilot-product-controls.patch) adds browser button roles to the product card and modal Back and exposes selected variants. The synthetic pilot reopened the Product from its merchant storefront and verified keyboard return, loaded media and unavailable checkout. Five account settings and both theme modes passed. A denied fixture made no catalogue, storefront, cart or media reads. Consumer `14349ff5cfb67b5b2ed5fc059a52b699bbde2238` and Admin `9d941754488c31daa5e28a81145250dc783cc2dc`. Agent 2 retains source integration, stable modal IDs and live pilot authority. [Tests and synthetic PNG](verification/next-visual/README.md#restricted-general-catalogue-controls)
 
 ## Combined candidate integration checkpoint
 

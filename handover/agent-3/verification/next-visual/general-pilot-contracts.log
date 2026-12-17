@@ -1,0 +1,39 @@
+✔ General is a self-service feature in its own workspace (4.291463ms)
+✔ application is separated from activation and no provider/publish call is exposed (0.819584ms)
+✔ notifications are workspace scoped (0.337609ms)
+(node:76216) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/wantiss-agent3/dec17-results/combined-visual-latest/baseline/supabase/functions/wantiss-import-worker/contract.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/wantiss-agent3/dec17-results/combined-visual-latest/baseline/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ strict source identity parsing: desktop/mobile/share text; tracking stripped; no external redirect or credentials (80.14247ms)
+✔ registry only emits one canonical ID and exact actor inputs (0.748087ms)
+✔ schema fixture preserves exact source facts including missing description and zero stock, strips private fields and job metadata (83.229638ms)
+✔ cost conversion does not fabricate unknown cost or round down (0.637319ms)
+✔ no provider call for disabled/empty claim or refused preflight (12.958614ms)
+✔ one bounded asynchronous POST, actor build pin, no URL or credentials in input (1.023722ms)
+✔ ambiguous provider POST is quarantined; never retried or released (0.628627ms)
+✔ poll known run and settle only known actual charge; supplier data remains snapshot envelope (0.561045ms)
+✔ terminal missing cost is quarantined; no guessed zero; wrong run cannot settle (0.507354ms)
+✔ known failure can be settled for DB fallback; abort existing run without additional dispatch (6.632888ms)
+✔ dataset transport failure remains recoverable at the same run (0.392381ms)
+✔ transport rejects unexpected destination and cannot follow redirects; bounded body (59.108556ms)
+(node:76222) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/work/wantiss-agent3/dec17-results/combined-visual-latest/baseline/src/screens/businessSpace/generalImportLinks.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/work/wantiss-agent3/dec17-results/combined-visual-latest/baseline/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ client and server use identical canonical source parser (43.66436ms)
+✔ source resolver and photo server reject uncontrolled redirects and bind to authenticated access (0.775538ms)
+✔ General editor never makes supplier cost a retail price or invents fulfillment (1.427009ms)
+✔ published subscription catalogue is informational and complimentary quota has an explicit lifetime label (0.253471ms)
+✔ General production cart and merchant workspace are gated and use canonical RPCs (0.395846ms)
+✔ physical card service verifies signatures and uses authoritative amount, idempotency and isolated secrets (0.342466ms)
+✔ confirmed financial requests persist their operation and exact quote/terms before RPC (0.621736ms)
+✔ native Stripe PaymentSheet is excluded from web bundling and availability (0.228945ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 347.336836

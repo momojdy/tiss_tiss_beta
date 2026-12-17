@@ -192,3 +192,16 @@ VENDOR_CASE=action-error VENDOR_HEADER_CHECK=1 VISUAL_MODE=dark VISUAL_LOCALE=fr
 ## Combined candidate stack
 
 Run `bash handover/agent-3/scripts/verify-candidate-stack.sh REPO REVISION NODE_MODULES OUTPUT` with Consumer `14349ff5cfb67b5b2ed5fc059a52b699bbde2238` and its pinned dependencies. This creates two isolated source copies inside `OUTPUT`, replays the pending patches in order and retains the baseline, candidate, purchase and focused logs. The full-suite exit status reflects the outstanding checks. Set `VISUAL_CAPTURE=0` on the feature browser runner when replaying an existing screenshot baseline.
+
+## Restricted General catalogue controls
+
+Use the normal Buyer Expo web export from `14349ff5cfb67b5b2ed5fc059a52b699bbde2238`. Export again with 0028 for the candidate. General catalogue visibility, images, product rows and cart are served by the local browser fixture.
+
+```sh
+VISUAL_MODE=dark VISUAL_LOCALE=fr node handover/agent-3/scripts/general-pilot-visual.cjs BASELINE_EXPORT OUTPUT
+EXPECT_GENERAL_PILOT_CONTROLS=1 VISUAL_MODE=dark VISUAL_LOCALE=fr VISUAL_CAPTURE=1 \
+  node handover/agent-3/scripts/general-pilot-visual.cjs CANDIDATE_EXPORT OUTPUT
+GENERAL_PILOT_DENIED=1 EXPECT_GENERAL_PILOT_CONTROLS=1 VISUAL_MODE=dark VISUAL_LOCALE=fr \
+  node handover/agent-3/scripts/general-pilot-visual.cjs CANDIDATE_EXPORT OUTPUT
+node --test tests/general-import-phase{2,3,4-8}.test.cjs
+```
