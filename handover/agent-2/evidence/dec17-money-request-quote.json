@@ -1,0 +1,24 @@
+{
+  "classification": "PASS",
+  "consumerSourceBase": "0217c6f1a84650e4e645fbdacb55c4f9334ae10e",
+  "migrations": [
+    "20261217134401",
+    "20261217134402"
+  ],
+  "scope": "Synthetic real local GoTrue, PostgREST and PostgreSQL. Stripe coverage is offline with a signed callback fixture.",
+  "checks": {
+    "unversionedConflictStatus": 502,
+    "integratedConflictStatus": 409,
+    "unconfirmedLedgerWrites": 0,
+    "outgoingHoldStatus": 403,
+    "quoteBefore": "9.92 USD",
+    "reconfirmedCredit": "9.60 USD",
+    "afterReconfirmationLedgerEntries": 2,
+    "nativeCandidateSuites": 2,
+    "offlineDenoPassed": 6,
+    "uniqueMigrationVersions": 381
+  },
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "reproduction": "node scripts/test-goodies-local-api.cjs --native-bin $WANTISS_PG_BIN --business-space-only --wallet-quote-only --report $REPORT"
+}

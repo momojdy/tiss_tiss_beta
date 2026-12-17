@@ -1,5 +1,7 @@
 # Migration and schema reconciliation
 
+Agent 2 reserved Consumer `20261217134401` for the reviewed money-request quote lock and `20261217134402` for the dependent read-only Finance review. They follow the canonical Wallet rate and CAD/PHP changes. The stale confirmation uses `PT409` because the original serialization code returned HTTP 502 through PostgREST. Actual local Auth and PostgreSQL verified reconfirmation and an existing restricted Wallet. Agent 1’s pre-traffic rollback and older in-flight client cases remain in the handover. Both migrations are staged source with no hosted activation. [Execution evidence](../../handover/agent-2/evidence/dec17-money-request-quote.json) · [Dependency and rollback](../../handover/agent-1/next/money-request/README.md)
+
 Agent 2 reserves Consumer `20261217071220` for Agent 1’s additive Wallet activity pager. It follows `20261216121925`, preserves the old reader and was checked for version collisions in both source trees. PostgreSQL verified owner binding, seven-row ordering, concurrent insertion, filters, denied callers and additive rollback. Only the reviewed migration and local browser/read fixtures were integrated. [Migration](../../supabase/migrations/20261217071220_wp05_wallet_activity_cursor.sql) · [Rollback](../../handover/agent-1/dec17/wallet/wallet-activity-cursor.rollback.sql) · [Isolated SQL evidence](../../handover/agent-2/evidence/dec17-wallet-activity-sql.log)
 
 ## December 17 · Gift, Creator and Connections upgrade candidates

@@ -7,6 +7,8 @@ const root=path.resolve(__dirname,'..'),args=process.argv.slice(2),value=flag=>a
 const useStorage=args.includes('--storage');
 const useStripe=args.includes('--stripe-sandbox');
 const businessSpaceOnly=args.includes('--business-space-only');
+const walletQuoteOnly=args.includes('--wallet-quote-only');
+assert.ok(!walletQuoteOnly || (businessSpaceOnly && !args.includes('--browser-root')), 'Wallet quote HTTP verification uses only the isolated account fixture.');
 const adminBrowser=args.includes('--admin-browser-root');
 const walletGroup=process.env.WANTISS_BROWSER_CENSUS==='wallet-group';
 const adminRepo=args.includes('--admin-repo')?fs.realpathSync(value('--admin-repo')):undefined;
@@ -201,6 +203,10 @@ async function main(){
   const output=args.includes('--browser-evidence')?value('--browser-evidence'):path.join(state,'admin-browser-evidence');
   await adminStaff.verify({exportRoot:value('--admin-browser-root'),output,base,anonKey,actors,anonymous,adminRepo,pg,scenario,report});
   if(adminAndroid) await require('./admin-local-android.cjs')({serial:adminAndroid,base,adminRepo,state,actor:actors.ecosystemStaff,scenario,report,redact});
+  return;
+ }
+ if(walletQuoteOnly){
+  await require('./money-request-local-api.cjs')({ pg, actors, anonymous, scenario });
   return;
  }
  if(businessSpace){

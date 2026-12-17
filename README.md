@@ -1,5 +1,7 @@
 # Wantiss app (Expo + React Native)
 
+Money requests now bind the displayed amount to the current server quote. A stale quote returned HTTP 409 in isolated PostgREST and required reconfirmation. A Wallet hold blocked the debit, and both cases left the ledger unchanged. The signed callback tests ran offline. The card and refund gates require separate release authorization. [Execution evidence](handover/agent-2/evidence/dec17-money-request-quote.json)
+
 Creator Analytics announces its selected period and recovery states. Member Connections exposes selected tabs and a localized Back action. Work discussions announce failed reads and preserve drafts on retry. Three mounted French dark walks and 175 focused Node checks passed. [Browser evidence](handover/agent-2/evidence/dec17-member-creator-accessibility.json)
 
 Buyer Addresses passed the current isolated browser replay. A denied default change rolled back the first save, and retry reused the draft. Search, pin persistence, canceled and confirmed bulk deletion, tenant boundaries and keyboard return passed in the same 11-case run. [Execution evidence](handover/agent-2/evidence/dec17-buyer-addresses.json)

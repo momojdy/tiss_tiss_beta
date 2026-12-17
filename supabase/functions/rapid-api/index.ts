@@ -1,5 +1,5 @@
 import { serveWithSentry } from '../_shared/serveWithSentry.ts';
-import { verifyMoneyRequestPayment } from '../_shared/moneyRequestPaymentVerification.ts';
+import { reconcileMoneyRequestStripe, type MoneyRequestDatabase } from '../_shared/moneyRequestStripe.ts';
 import Stripe from "npm:stripe@18.5.0";
 import {
   resolveGoodiesDisputeState,
@@ -215,128 +215,41 @@ if (event.type === "charge.dispute.created" ||
 
 
 // ==========================================================
-// EXISTING MONEY REQUEST PAYMENT FLOW
+// MONEY REQUEST CHECKOUT SETTLEMENT
 // ==========================================================
+const refundApproved = Deno.env.get("WANTISS_MONEY_REQUEST_REFUND_APPROVED") === "true";
 
-if (event.type === "payment_intent.succeeded") {
-const paymentIntent =
-event.data.object as Stripe.PaymentIntent;
-
-const moneyRequestId =
-paymentIntent.metadata?.money_request_id;
-
-if (!moneyRequestId) {
-return new Response(
-JSON.stringify({
-success: true,
-ignored: true,
-reason: "No money_request_id metadata.",
-}),
-{
-headers: { "Content-Type": "application/json" },
-status: 200,
-}
-);
-}
-
-// The payment row was saved with no PaymentIntent ID
-// because Stripe creates it only after checkout is confirmed.
-// Find the Checkout Session for this PaymentIntent.
-const sessions = await stripe.checkout.sessions.list({
-payment_intent: paymentIntent.id,
-limit: 1,
-});
-
-const sessionId = sessions.data[0]?.id;
-
-if (!sessionId) {
-throw new Error(
-"Checkout session not found for Stripe PaymentIntent."
-);
-}
-
-const { data: walletPayment, error: paymentError } =
-await supabase
-.from("wallet_payments")
-.select("id, status, money_request_id, amount, currency, stripe_payment_intent_id")
-.eq("money_request_id", moneyRequestId)
-.eq(
-"metadata->>stripe_checkout_session_id",
-sessionId
-)
-.maybeSingle();
-
-if (paymentError) {
-throw paymentError;
-}
-
-if (!walletPayment) {
-throw new Error(
-"Wallet payment not found for Stripe checkout session."
-);
-}
-
-const verifiedPaymentIntent =
-await stripe.paymentIntents.retrieve(
-paymentIntent.id
-);
-
-verifyMoneyRequestPayment(paymentIntent.id, walletPayment, verifiedPaymentIntent);
-
-// Claim the unbound row without overwriting a concurrent binding.
-if (walletPayment.stripe_payment_intent_id === null) {
-  const { data: bound, error: updateError } = await supabase
-    .from("wallet_payments")
-    .update({ stripe_payment_intent_id: verifiedPaymentIntent.id })
-    .eq("id", walletPayment.id)
-    .is("stripe_payment_intent_id", null)
-    .select("stripe_payment_intent_id")
-    .maybeSingle();
-
-  if (updateError) throw updateError;
-  if (!bound) {
-    const { data: concurrent, error: bindingError } = await supabase
-      .from("wallet_payments")
-      .select("stripe_payment_intent_id")
-      .eq("id", walletPayment.id)
-      .maybeSingle();
-    if (bindingError) throw bindingError;
-    if (concurrent?.stripe_payment_intent_id !== verifiedPaymentIntent.id) {
-      throw new Error("The wallet payment binding changed before settlement.");
+if (event.type === "checkout.session.expired") {
+  const received = event.data.object as Stripe.Checkout.Session;
+  if (received.metadata?.purpose === "money_request" && received.metadata.wallet_payment_id) {
+    const session = await stripe.checkout.sessions.retrieve(received.id);
+    if (session.status === "expired" && session.payment_status === "unpaid" &&
+        session.metadata?.wallet_payment_id === received.metadata.wallet_payment_id) {
+      const { error } = await supabase.rpc("expire_money_request_checkout", {
+        p_payment: session.metadata.wallet_payment_id, p_session: session.id,
+      });
+      if (error) throw new Error("Money request Checkout expiry could not be recorded");
+      return Response.json({ success: true, money_request: true });
     }
   }
 }
 
-const {
-data: settled,
-error: settlementError,
-} = await supabase.rpc(
-"settle_card_money_request",
-{
-p_wallet_payment_id: walletPayment.id,
-p_stripe_payment_intent_id:
-verifiedPaymentIntent.id,
+let moneyIntent: Stripe.PaymentIntent | null = null;
+if (event.type === "payment_intent.succeeded") {
+  const received = event.data.object as Stripe.PaymentIntent;
+  if (received.metadata?.money_request_id) moneyIntent = await stripe.paymentIntents.retrieve(received.id);
+} else if (event.type === "charge.refunded") {
+  moneyIntent = await paymentIntentFromCharge(event.data.object as Stripe.Charge);
+} else if (event.type === "refund.updated" || event.type === "refund.failed") {
+  moneyIntent = await paymentIntentFromRefund(event.data.object as Stripe.Refund);
 }
-);
-
-if (settlementError) {
-throw settlementError;
+if (moneyIntent?.metadata?.money_request_id) {
+  const capture = await reconcileMoneyRequestStripe(
+    supabase as unknown as MoneyRequestDatabase, stripe, moneyIntent, refundApproved && event.type !== "refund.failed",
+  );
+  return Response.json({ success: true, money_request: true, status: capture?.status ?? "ignored" });
 }
-
-return new Response(
-JSON.stringify({
-success: true,
-settled: settled === true,
-money_request_id: moneyRequestId,
-payment_intent_id:
-verifiedPaymentIntent.id,
-}),
-{
-headers: { "Content-Type": "application/json" },
-status: 200,
-}
-);
-}
+if (event.type === "payment_intent.succeeded") return Response.json({ success: true, ignored: true });
 
 // ==========================================================
 // SAVED CARD FLOW
