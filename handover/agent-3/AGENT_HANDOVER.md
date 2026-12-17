@@ -2,6 +2,10 @@
 
 December 17, 2026. WP-03 and the visual portions of WP-09 and WP-36 are active. Reviewed Consumer `4d8b18a0613fdf5dfe4520abeceea9c8e6c55133` and Tiss Admin `0fe3d51fd773fad01133814d7170978f57c6f75c`. The later Wallet and Creator runs use the exact isolated patch set below.
 
+## Current Skin Archive build reservation
+
+Agent 3 reserves only the broken beauty notebook JSX call in `src/screens/Main/profilePreview/SkinArchivePreview.tsx` for a one-line candidate. On Consumer `f1b3e9f6d7cc11e2f7303122e028bd54f09e4c10`, TypeScript and Expo both fail at line 104 after the managed copy update in `ce96327`. Agent 2 owns application integration. Agent 5 retains the catalogue and authored copy.
+
 ## Verified build repair
 
 The latest Consumer main failed TypeScript and Expo export after the managed Size Archive copy change at `4d8b18a`. The isolated patch restores the original numeric tutorial comparison and preserves the copy lookups. It applies to that base and passes TypeScript and Expo web export. Agent 2 verified repository receipt and integrated the repair at Consumer `229de8429d79c15469c226b9da1c0dedd6627277`. The three-step tutorial also passed a mounted browser replay. [Application patch](patches/0001-size-archive-tutorial-syntax.patch) · [Build result](verification/size-archive-build.log)
