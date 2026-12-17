@@ -1,0 +1,195 @@
+Wallet Activity paired CMS coverage
+Consumer 2e3ebcd171da6301bcb610d39f3ab0c4c65d254c
+Tiss Admin bf06c79be4dd4ca71e12a12bf14d002a723cdb67
+Both git apply --check --whitespace=error, reverse and diff checks passed.
+Component responses and localized drafts use synthetic fixtures.
+TAP version 13
+# Subtest: Chinese account copy prefers valid zh-CN fields and retains per-field reference and English fallbacks
+ok 1 - Chinese account copy prefers valid zh-CN fields and retains per-field reference and English fallbacks
+  ---
+  duration_ms: 129.030475
+  type: 'test'
+  ...
+# Subtest: alias read failure keeps prior script-tagged Chinese copy and other locales keep their exact request
+ok 2 - alias read failure keeps prior script-tagged Chinese copy and other locales keep their exact request
+  ---
+  duration_ms: 97.823418
+  type: 'test'
+  ...
+# Subtest: Creator editor rejects a save based on an older draft
+ok 3 - Creator editor rejects a save based on an older draft
+  ---
+  duration_ms: 53.691759
+  type: 'test'
+  ...
+# Subtest: Creator editor keeps unrelated fields and blocks duplicate in-flight saves
+ok 4 - Creator editor keeps unrelated fields and blocks duplicate in-flight saves
+  ---
+  duration_ms: 65.592944
+  type: 'test'
+  ...
+# Subtest: Creator publisher refreshes exact latest draft and leaves a changed or unreadable draft untouched
+ok 5 - Creator publisher refreshes exact latest draft and leaves a changed or unreadable draft untouched
+  ---
+  duration_ms: 27.1559
+  type: 'test'
+  ...
+# Subtest: tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+    # Subtest: anonymous and ordinary member have read-only published access
+    ok 1 - anonymous and ordinary member have read-only published access
+      ---
+      duration_ms: 24.212686
+      type: 'test'
+      ...
+    # Subtest: writer accepts zh-CN and rejects zh-Hans while drafts stay private
+    ok 2 - writer accepts zh-CN and rejects zh-Hans while drafts stay private
+      ---
+      duration_ms: 35.322406
+      type: 'test'
+      ...
+    # Subtest: publisher exposes the exact zh-CN copy through the public reader
+    ok 3 - publisher exposes the exact zh-CN copy through the public reader
+      ---
+      duration_ms: 16.082964
+      type: 'test'
+      ...
+    # Subtest: Wallet Activity whole sentences stay private until published and read back in all five storage locales
+    ok 4 - Wallet Activity whole sentences stay private until published and read back in all five storage locales
+      ---
+      duration_ms: 108.087113
+      type: 'test'
+      ...
+    # Subtest: Creator title publication requires its approved locale, nickname placeholder and Creole wording
+    ok 5 - Creator title publication requires its approved locale, nickname placeholder and Creole wording
+      ---
+      duration_ms: 24.815694
+      type: 'test'
+      ...
+    # Subtest: draft, published, and archived versions read back on their exact locale
+    ok 6 - draft, published, and archived versions read back on their exact locale
+      ---
+      duration_ms: 57.526957
+      type: 'test'
+      ...
+    # Subtest: revoked editorial permission prevents the next draft save
+    ok 7 - revoked editorial permission prevents the next draft save
+      ---
+      duration_ms: 7.527816
+      type: 'test'
+      ...
+    1..7
+ok 6 - tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+  ---
+  duration_ms: 3079.484813
+  type: 'test'
+  ...
+# Subtest: the paired Activity dictionary exposes eleven unique presentation entries and preserves the existing fields
+ok 7 - the paired Activity dictionary exposes eleven unique presentation entries and preserves the existing fields
+  ---
+  duration_ms: 0.532484
+  type: 'test'
+  ...
+# Subtest: localized filter text leaves query filter IDs and selected accessibility state intact
+ok 8 - localized filter text leaves query filter IDs and selected accessibility state intact
+  ---
+  duration_ms: 2.361177
+  type: 'test'
+  ...
+# Subtest: whole empty sentences win and legacy fragment fallbacks preserve the existing wording
+ok 9 - whole empty sentences win and legacy fragment fallbacks preserve the existing wording
+  ---
+  duration_ms: 7.966582
+  type: 'test'
+  ...
+# Subtest: the localized detail status preserves the amount, currency, reference and canonical lookup
+ok 10 - the localized detail status preserves the amount, currency, reference and canonical lookup
+  ---
+  duration_ms: 29.023691
+  type: 'test'
+  ...
+# Subtest: the Consumer reader and Admin dictionary share the same Utility presentation registry
+ok 11 - the Consumer reader and Admin dictionary share the same Utility presentation registry
+  ---
+  duration_ms: 1.773642
+  type: 'test'
+  ...
+# Subtest: Utility navigation and categories accept managed copy while the preview disclosure stays visible
+ok 12 - Utility navigation and categories accept managed copy while the preview disclosure stays visible
+  ---
+  duration_ms: 88.263069
+  type: 'test'
+  ...
+# Subtest: managed review copy leaves sample amounts, masking and the no-charge state intact
+ok 13 - managed review copy leaves sample amounts, masking and the no-charge state intact
+  ---
+  duration_ms: 75.798193
+  type: 'test'
+  ...
+# Subtest: Account Studio shares Consumer language options and saves Chinese in the supported CMS locale
+ok 14 - Account Studio shares Consumer language options and saves Chinese in the supported CMS locale
+  ---
+  duration_ms: 34.540065
+  type: 'test'
+  ...
+# Subtest: Cash In and Spotlight publish only registered navigation and instructional copy
+ok 15 - Cash In and Spotlight publish only registered navigation and instructional copy
+  ---
+  duration_ms: 0.302436
+  type: 'test'
+  ...
+# Subtest: Wallet home and Skin Archive use presentation fields while sample and privacy disclosures stay source-bound
+ok 16 - Wallet home and Skin Archive use presentation fields while sample and privacy disclosures stay source-bound
+  ---
+  duration_ms: 0.370836
+  type: 'test'
+  ...
+1..16
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4484.467647
+TAP version 13
+# Subtest: Wallet paging binds the account, filter and lossless cursor to its next request
+ok 1 - Wallet paging binds the account, filter and lossless cursor to its next request
+  ---
+  duration_ms: 3.361613
+  type: 'test'
+  ...
+# Subtest: A missing cursor routine falls back once to the real legacy offset endpoint
+ok 2 - A missing cursor routine falls back once to the real legacy offset endpoint
+  ---
+  duration_ms: 0.985826
+  type: 'test'
+  ...
+# Subtest: Permission and mid-list routine errors never switch to the legacy endpoint
+ok 3 - Permission and mid-list routine errors never switch to the legacy endpoint
+  ---
+  duration_ms: 0.809705
+  type: 'test'
+  ...
+# Subtest: A changing account prevents both delayed results and a legacy fallback from exposing a previous page
+ok 4 - A changing account prevents both delayed results and a legacy fallback from exposing a previous page
+  ---
+  duration_ms: 6.386297
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 467.046844
+Consumer TypeScript exited 0.
+
+> tiss_tiss_beta@1.10.0 lint
+> eslint src/features/Goodies/content.ts src/features/Goodies/components/Overlays.tsx
+
+Consumer configured lint exited 0.
+Admin npm run typecheck exited 0.

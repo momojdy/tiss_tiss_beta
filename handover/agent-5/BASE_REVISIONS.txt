@@ -44,3 +44,7 @@ Tiss Admin integration reference 939ecc976a6557f869d0393e6d8f988409d72a52
 Admin Wallet policy editor candidate
 Consumer 57ddf9bf263c6c94bc6bf421e395d7ee56585d3e
 Tiss Admin bf06c79be4dd4ca71e12a12bf14d002a723cdb67
+
+Paired Wallet Activity copy candidate
+Consumer 2e3ebcd171da6301bcb610d39f3ab0c4c65d254c
+Tiss Admin bf06c79be4dd4ca71e12a12bf14d002a723cdb67

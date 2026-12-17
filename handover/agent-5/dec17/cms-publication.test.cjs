@@ -11,6 +11,7 @@ const editor = '10000000-0000-4000-8000-000000000051';
 const publisher = '10000000-0000-4000-8000-000000000052';
 const member = '10000000-0000-4000-8000-000000000053';
 const key = 'dictionary.account.wallet.walletutilityscreen';
+const activityKey = 'dictionary.account.wallet.walletactivityscreen';
 const creator = 'dictionary.creator_center';
 
 async function setup(db) {
@@ -110,6 +111,20 @@ test('tracked CMS lifecycle and Creator contract in disposable PostgreSQL', asyn
       await actor(db);
       assert.deepEqual(await live(db, key, 'zh-CN'), [{ locale: 'zh-CN', version: 1, payload: { title: '示例账单' } }]);
       assert.deepEqual(await live(db, key, 'zh-Hans'), []);
+    });
+    await t.test('Wallet Activity whole sentences stay private until published and read back in all five storage locales', async () => {
+      for (const locale of ['en', 'ht', 'fr', 'es', 'zh-CN']) {
+        const payload = { copy_wallet_activity_empty_history: `Synthetic empty history in ${locale}`,
+          copy_wallet_activity_filter_rewards: `Synthetic rewards in ${locale}` };
+        await actor(db, editor);
+        const activityDraft = await draft(db, activityKey, locale, payload);
+        await actor(db, member);
+        assert.deepEqual(await live(db, activityKey, locale), []);
+        await actor(db, publisher);
+        await publish(db, activityDraft);
+        await actor(db, member);
+        assert.deepEqual(await live(db, activityKey, locale), [{ locale, version: 1, payload }]);
+      }
     });
     await t.test('Creator title publication requires its approved locale, nickname placeholder and Creole wording', async () => {
       await actor(db, editor);
