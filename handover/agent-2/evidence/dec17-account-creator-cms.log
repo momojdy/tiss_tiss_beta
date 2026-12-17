@@ -1,0 +1,6 @@
+Consumer base 029410c6 and Admin e545e51 before integration. Agent 5 handover 7d97910c, 34 entries verified. Applied Consumer 0004/0007 and current Admin 0005/0008.
+PASS: identical Consumer and Admin account-copy registry files.
+PASS 32/32: node --test --test-isolation=none handover/agent-5/scripts/*.test.cjs handover/agent-5/dec17/{finance-queue,cms-publication,cms-locale-and-creator-editor}.test.cjs (Node 24, isolated PGlite 0.3.14).
+PASS: both TypeScript checks and configured Consumer lint.
+Earlier mounted registry candidate: 6/6 French dark and 6/6 Simplified Chinese light using synthetic CMS responses. Final Chinese storage-locale and fallback checks ran on the revised paired source, against disposable CMS SQL and component fixtures.
+Existing account language stays zh-Hans. CMS stores zh-CN and reads valid script-tagged fallback fields. The Creator editor has latest-version preflight. Concurrent writes after preflight depend on server transaction semantics. No hosted publication.

@@ -20,6 +20,8 @@ The current Wallet Activity cursor passed isolated forward and rollback verifica
 
 Money request card settlement verifies the exact captured amount and currency against the original payment before binding the provider intent. Sixteen synthetic webhook cases and ten offline Stripe checks passed. [Executed tests](handover/agent-2/evidence/dec17-money-request-capture.log)
 
+Account Studio and Creator draft preflight passed 32 paired isolated checks. The scoped CMS changes do not activate any provider, release or commercial rule. [Verification](handover/agent-2/evidence/dec17-account-creator-cms.log)
+
 The production-readiness program covers the consumer app, Business Space, Tiss Admin, and their shared Supabase backend. Source, isolated evidence, and release authorization are tracked per work item.
 
 ## Integration checkpoint · 2026-12-14

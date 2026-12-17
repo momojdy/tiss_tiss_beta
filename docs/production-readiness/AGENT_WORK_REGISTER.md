@@ -19,6 +19,8 @@ Wallet cursor source and the current Activity loader have verified isolated SQL 
 
 The Agent 1 provider capture and binding guard applied to the current `rapid-api` branch and passed 16 synthetic webhook cases and ten offline Stripe checks. This repository source step leaves hosted rollout and upgrade acceptance open. [Test receipt](../../handover/agent-2/evidence/dec17-money-request-capture.log)
 
+Agent 5 updated the paired CMS and Creator candidates at `7d97910c`. All 34 manifest entries verified. Controlled integration applied Consumer 0004/0007 and Admin 0005/0008 at `15eed68` after 32 local permission, locale and readback checks and both type checks. Distinct live publication and simultaneous-server-write checks remain open. [Verification](../../handover/agent-2/evidence/dec17-account-creator-cms.log)
+
 Integration order is the independent build repair, the reviewed financial fixture, the current Wallet activity contract, and the scoped QA and Admin deliveries as they arrive. Agent 2 owns shared files and migrations. No deployment approval was granted. [Current reservations](../../handover/agent-2/AGENT_HANDOVER.md)
 
 ## Coordination · 2026-12-14

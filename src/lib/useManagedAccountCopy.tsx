@@ -17,6 +17,15 @@ function read(records: PublishedContentRecord[], locale: string) {
   return sources;
 }
 
+function mergeChinese(stored: Documents, reference: Documents) {
+  const localized = new Map(reference);
+  for (const [key, payload] of stored) {
+    const values = Object.fromEntries(Object.entries(payload ?? {}).filter(([, value]) => usable(value)));
+    localized.set(key, { ...reference.get(key), ...values });
+  }
+  return localized;
+}
+
 export function ManagedAccountCopyProvider({ children }: { children: React.ReactNode }) {
   const { locale } = useWantissLanguage();
   const [snapshot, setSnapshot] = useState<{ locale: string; english: Documents; localized: Documents } | null>(null);
@@ -29,7 +38,13 @@ export function ManagedAccountCopyProvider({ children }: { children: React.React
       pending = controller;
       const load = (language: string) => fetchPublishedWantissContent(language, controller.signal)
         .then(response => read(response.content, language)).catch(() => EMPTY);
-      void Promise.all([load('en'), locale === 'en' ? Promise.resolve(EMPTY) : load(locale)]).then(([english, localized]) => {
+      // Account copy drafts use the CMS storage locale. Keep existing script-tagged content as a fallback.
+      const loadLocalized = () => {
+        if (locale === 'en') return Promise.resolve(EMPTY);
+        if (locale !== 'zh-Hans') return load(locale);
+        return Promise.all([load('zh-CN'), load(locale)]).then(([stored, reference]) => mergeChinese(stored, reference));
+      };
+      void Promise.all([load('en'), loadLocalized()]).then(([english, localized]) => {
         if (active && !controller.signal.aborted) setSnapshot({ locale, english, localized });
       });
     };
