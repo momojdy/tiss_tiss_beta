@@ -22,6 +22,10 @@ Agent 3 prepared [patch 0016](patches/0016-glowz-status-tab-selection.patch) for
 
 Agent 3 prepared [patch 0017](patches/0017-habita-overlay-accessibility.patch) in `src/screens/Habita/HabitaHomeScreen.tsx`. It exposes Explore selection, gives the Saved dismissal a button role, and keeps one visible Close control in Inquiries. The normal Buyer route passed the guarded states, offline recovery, independent appearance and reload across five account settings. The tested Consumer base was `8f563a2c523f70a36dc8bb584adc4b79f922b5` and the paired Admin revision was `7e749573961969015c893b4b17981fa417981b8d`. At delivery main had advanced to Consumer `3da225600823412511ff7261822f0162c616317d` and Admin `f52b6497dbba84fd8053119a6e024698e599785b` with separate General Import changes. Agent 2 integration, Agent 5’s approved localized guarded copy, and the original V17 and native map comparisons remain open. [Exact browser evidence](verification/next-visual/README.md#habita)
 
+## Services control reservation
+
+Agent 3 reserves only the filter trigger, backdrop and dock accessibility metadata in `src/screens/Services/ServicesHomeScreen.tsx`. The normal Buyer route passed the guarded Jobs, Requests, Messages, Hub and Filters paths in compact dark Chromium. The filter trigger and sheet dismissal lacked button roles and dock selection was absent. Agent 2 controls integration. [Mounted baseline](verification/next-visual/services-before.log)
+
 ## Stayz Results recovery reservation
 
 Agent 3 reused Agent 4’s published property IDs in the mounted Buyer route. Results reproduced a raw user-visible service diagnostic before retrying successfully. [Patch 0013](patches/0013-stayz-results-recovery-feedback.patch) uses the existing generic retry alert. Both browser themes passed retry, the three published fixture rows, property return and the separate empty response. Agent 2 retains application integration. [Mounted results](verification/next-visual/README.md)

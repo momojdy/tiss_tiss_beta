@@ -9,7 +9,7 @@ const [web, out] = process.argv.slice(2);
 const feature = process.env.VISUAL_FEATURE;
 const inventoryCase = feature === 'stayz' && process.env.STAYZ_CASE === 'inventory';
 const bookingsCase = feature === 'glowz' && process.env.GLOWZ_CASE === 'bookings';
-const titles = { goodies: 'Goodies', stayz: 'Stays', glowz: 'Glowz', habita: 'Habita' };
+const titles = { goodies: 'Goodies', stayz: 'Stays', glowz: 'Glowz', habita: 'Habita', services: 'Services' };
 const title = titles[feature];
 const locale = process.env.VISUAL_LOCALE || 'en';
 const languages = { en: 'English', ht: 'Kreyòl Ayisyen', fr: 'Français', es: 'Español', 'zh-Hans': '简体中文' };
@@ -95,11 +95,12 @@ async function handle({ route, method, endpoint, url, respond }) {
       exercise: async ({ page, context, button, label, signIn }) => {
         const home = page.getByTestId('home-search-input');
         const mainDock = page.getByTestId('home-dock-me');
-        const mainPalette = () => (feature === 'habita' ? mainDock : home)
+        const mainPalette = () => (feature === 'habita' || feature === 'services' ? mainDock : home)
           .evaluate(node => getComputedStyle(node.parentElement).backgroundColor);
         const initialMainColor = await mainPalette();
         if (feature !== 'goodies') await expandCarousel(page, context);
-        await button(title).tap();
+        if (feature === 'services') await button(title).press('Enter');
+        else await button(title).tap();
         await home.waitFor({ state: 'hidden' });
         const tab = name => page.getByRole('tab', { name, exact: feature !== 'stayz' });
         const result = { feature, viewport, mode: dark ? 'dark' : 'light', locale };
@@ -224,6 +225,69 @@ async function handle({ route, method, endpoint, url, respond }) {
               assert.deepEqual([result.back.width, result.back.height], [36, 36]);
             }
           }
+        } else if (feature === 'services') {
+          const root = page.getByTestId('services-home-root');
+          const dock = root.getByTestId('services-bottom-nav');
+          const panel = page.getByTestId('services-panel');
+          const unavailable = 'Live services, requests and job applications are not available yet.';
+          await root.getByText(unavailable, { exact:true }).first().waitFor();
+          if (dark) {
+            await root.getByTestId('services-quick-menu').click();
+            await page.getByTestId('services-menu-dark').click();
+          }
+          result.surface = await root.evaluate(node => getComputedStyle(node).backgroundColor);
+          const selected = {};
+          const select = async (name) => {
+            const control = dock.getByRole('tab', { name, exact:true });
+            await control.click();
+            selected[name] = await control.getAttribute('aria-selected');
+          };
+          await select('Jobs');
+          await button(/^Search jobs/, root).click();
+          const input = panel.getByRole('textbox', { name:'Search', exact:true });
+          await panel.getByText(unavailable, { exact:true }).waitFor();
+          await input.fill('synthetic job search');
+          await button('Search', panel).press('Enter');
+          await panel.getByText(unavailable, { exact:true }).waitFor();
+          assert.equal(await panel.getByText(/No matching results/).count(), 0);
+          const backdrop = button('Dismiss sheet');
+          result.namedBackdropButton = await backdrop.count() === 1;
+          await button('Close', panel).press('Enter');
+          await panel.waitFor({ state:'hidden' });
+          await button(/^Search jobs/, root).waitFor();
+          await select('Requests');
+          await button('Post a request', root).click();
+          await panel.getByText(unavailable, { exact:true }).waitFor();
+          assert.equal(await panel.getByRole('textbox').count(), 0);
+          await button('Close', panel).click();
+          await panel.waitFor({ state:'hidden' });
+          await select('Messages');
+          await root.getByText('Feature conversations are not connected here yet.', { exact:true }).waitFor();
+          await button('Open Wantiss Messages', root).waitFor();
+          await select('Hub');
+          assert.equal(await root.getByText('Display options', { exact:true }).count(), 0);
+          await select('Home');
+          const filter = button('Filters', root);
+          result.namedHomeFilterButton = await filter.count() === 1;
+          await (result.namedHomeFilterButton ? filter : root.getByLabel('Filters', { exact:true })).click();
+          await panel.getByText(unavailable, { exact:true }).waitFor();
+          assert.equal(await panel.getByRole('textbox').count(), 0);
+          await page.screenshot({ path:path.join(out, 'services-filters-guard.png'), animations:'disabled' });
+          if (result.namedBackdropButton) await backdrop.press('Enter');
+          else await button('Close', panel).click();
+          await panel.waitFor({ state:'hidden' });
+          result.dockSelection = selected;
+          if (process.env.EXPECT_SERVICES_CONTROLS === '1') {
+            assert.equal(result.namedBackdropButton, true);
+            assert.equal(result.namedHomeFilterButton, true);
+            assert.deepEqual(Object.values(selected), ['true','true','true','true','true']);
+            assert.equal(await dock.getByRole('tab', { name:'Jobs', exact:true }).getAttribute('aria-selected'), 'false');
+          }
+          await root.getByTestId('services-back').click();
+          await home.waitFor();
+          assert.equal(await mainPalette(), initialMainColor);
+          result.mainPalettePreserved = true;
+          result.guardedFlows = ['jobs search', 'post request', 'messages', 'hub', 'filters'];
         } else if (feature === 'habita') {
           const root = page.getByTestId('habita-home-root');
           const state = root.getByTestId('habita-data-state');
