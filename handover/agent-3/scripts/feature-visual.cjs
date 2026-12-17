@@ -7,6 +7,7 @@ const { visit } = require('./fixture.cjs');
 
 const [web, out] = process.argv.slice(2);
 const feature = process.env.VISUAL_FEATURE;
+const inventoryCase = feature === 'stayz' && process.env.STAYZ_CASE === 'inventory';
 const titles = { goodies: 'Goodies', stayz: 'Stays', glowz: 'Glowz' };
 const title = titles[feature];
 const locale = process.env.VISUAL_LOCALE || 'en';
@@ -27,6 +28,14 @@ const expectAppearance = process.env.EXPECT_FEATURE_APPEARANCE === '1';
 const probePersistence = process.env.PROBE_FEATURE_PERSISTENCE === '1';
 const viewport = dark ? { width: 320, height: 740 } : { width: 390, height: 844 };
 const server = serve(path.resolve(web));
+const stayzManifest = inventoryCase ? require('../../agent-4/manifests/stayz-publication-fixtures.json') : null;
+const publicStayzRows = stayzManifest?.properties.filter(row => row.state === 'published').map(row => ({
+  id: row.id, title: row.title, description: 'Synthetic publication fixture',
+  price: Number(row.usdNightly), verified: true, photos: [],
+  attributes: { ptype: 'Hotel', country: 'Haiti', city: 'Port-au-Prince', guests: 2, modes: ['Overnight'] },
+})) ?? [];
+const diagnostic = 'Synthetic listing error: inventory-qa.example.test';
+let nextInventoryReadFails = false;
 
 async function expandCarousel(page, context) {
   const carousel = page.getByTestId('home-category-carousel');
@@ -44,8 +53,25 @@ async function expandCarousel(page, context) {
   await page.waitForFunction(node => node.offsetHeight > 230, await carousel.elementHandle());
 }
 
-async function handle({ route, method, endpoint, respond }) {
+async function handle({ route, method, endpoint, url, respond }) {
+  if (inventoryCase && method === 'GET' && endpoint === '/rest/v1/stayz_listings_view') {
+    const id = url.searchParams.get('id');
+    if (id) {
+      const item = publicStayzRows.find(row => id === 'eq.' + row.id);
+      assert(item, 'Only a synthetic published property can open');
+      await respond(item);
+    } else if (nextInventoryReadFails) {
+      nextInventoryReadFails = false;
+      await respond({ message: diagnostic }, 400);
+    } else await respond(publicStayzRows);
+    return true;
+  }
   if (method !== 'POST') return false;
+  if (inventoryCase && ['/rest/v1/rpc/stayz_unavailable_listings', '/rest/v1/rpc/stayz_unavailable_dates',
+    '/rest/v1/rpc/stayz_notices'].includes(endpoint)) {
+    await respond([]);
+    return true;
+  }
   if (endpoint.endsWith('/wantiss_feature_entry_registry_v3')) {
     await respond({ v: 3, policy: 'legacy_compatibility', new_release: false, market_grant: false,
       entries: registered.map(name => ({ feature: name, entry: name === 'goodies' ? 'legacy_goodies' : Object.hasOwn(titles, name) ? 'legacy_source' : 'unavailable' })) });
@@ -130,6 +156,33 @@ async function handle({ route, method, endpoint, respond }) {
             await tab('Profile').click();
             await page.getByRole('switch').click();
           }
+          if (inventoryCase) {
+            nextInventoryReadFails = true;
+            await label('Hotels').tap();
+            await label('Results').waitFor();
+            await label('Something went wrong').waitFor();
+            result.internalDiagnosticVisible = await label(diagnostic).isVisible();
+            if (process.env.EXPECT_STAYZ_RECOVERY_COPY === '1') {
+              assert.equal(result.internalDiagnosticVisible, false);
+              await label('Please try again.').waitFor();
+            }
+            await button('Try again').click();
+            await label('3 stays found').waitFor();
+            for (const item of publicStayzRows) await label(item.title).waitFor();
+            for (const item of stayzManifest.properties.filter(row => row.state !== 'published')) {
+              assert.equal(await page.getByText(item.title, { exact: true }).count(), 0);
+            }
+            await label(publicStayzRows[0].title).click();
+            await page.getByLabel('Open photos').waitFor();
+            await label(publicStayzRows[0].title).waitFor();
+            await button('Back').filter({ visible: true }).last().click();
+            await label('3 stays found').waitFor();
+            await button('Back').filter({ visible: true }).last().click();
+            await label('Find your kind of stay').waitFor();
+            result.publishedRows = publicStayzRows.length;
+            result.pendingAndPausedExcludedByFixture = true;
+            result.propertyReturnedToResults = true;
+          } else {
           const saved = tab('Saved');
           await saved.click();
           await label('Nothing saved yet').waitFor();
@@ -152,6 +205,7 @@ async function handle({ route, method, endpoint, respond }) {
           if (expectAppearance) {
             assert.equal(result.back.surface, dark ? 'rgb(27, 33, 41)' : 'rgb(255, 255, 255)');
             assert.deepEqual([result.back.width, result.back.height], [36, 36]);
+          }
           }
         } else {
           const profile = tab('Profile');
