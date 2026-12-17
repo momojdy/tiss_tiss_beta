@@ -1,0 +1,67 @@
+✖ WTX-TB-003 freezes existing approved Home source, with exact authorized integrations (178.375786ms)
+✔ WTX-TB-003 publication fixtures use only existing sample IDs, merchant identity and distinct content layouts (1.698943ms)
+✔ WTX-TB-003 every filter applies independently, with no fictitious production data (1.528386ms)
+✔ WTX-TB-003 follow and feedback isolate creator, merchant, publication and collection scopes (0.66524ms)
+✔ WTX-TB-003 scroll direction hysteresis reproduces collapse, reverse reveal, overscroll and return to top (0.332199ms)
+✔ WTX-TB-003 actual creator and shop menu layouts expose distinct controls and do not mutate on close (1.292132ms)
+✔ WTX-TB-003 actual feed callbacks retain post identity, route to existing shop products and update filter state (8.467272ms)
+✔ a signed-in member’s publication Like is written to their profile and the button reflects the stored value (13.054574ms)
+✔ WTX-TB-003 preview-only integration retains real channels, one vertical body, existing shop journey and no network or payment dependency (1.900125ms)
+✔ WTX-TB-003 hotfix rejects unsupported React Native absolute-fill property and restores the original journey (2.055218ms)
+✔ WTX-TB-003 founder correction shares the existing product Top appearance and preserves the original dock and tabs (24.098228ms)
+✔ WTX-TB-003 shop rings use existing preview and live availability and exact Wantiss palette (0.684699ms)
+✔ Founder correction: Home dock switches to For You or resets the current vertical owner (0.748355ms)
+✔ Founder correction: lifted cart has solid backing and dock finish; caption expansion and Top are reusable (0.528935ms)
+✔ Founder correction: sample comment count, empty state, replies and likes are scoped to the publication (5.03799ms)
+✔ Founder correction: Home, Cart and Me use the same dock with selected color and scoped preview owner (1.329708ms)
+✔ Founder-approved Me typography and row glyphs preserve all font sizes and authorized source (5.060053ms)
+✔ Founder-approved original Me silhouettes use balanced outlines, preserve both row layouts and dispatch original callbacks (42.501237ms)
+✔ WTX-TB-004 locked Me and separate local profile journey (12.200972ms)
+✔ WTX-TB-004B uses glass surfaces and shared wishlist/preview avatar without changing Me (0.973322ms)
+✔ WTX-TB-004C profile badges enter shared gift activity and privacy (0.62612ms)
+✔ WTX-TB-004D gift bubbles float around the private avatar, respecting motion and existing gift history (1.842238ms)
+✔ WTX-TB-004G centered gift bubbles and inline compact social recognition (1.319683ms)
+✔ WTX-TB-004H compact membership and glass journey cards retain preview actions (0.894373ms)
+✔ WTX-TB-004I wish discovery uses two balanced columns and thin settings icon (0.276646ms)
+✔ WTX-TB-005 recording membership preview, tier eligibility and protected host integration (26.557793ms)
+✔ WTX-TB-005B original Wantiss membership visual identity preserves interactions (7.202051ms)
+✔ WTX-TB-005C all seven tiers are reachable and native pager tracks selected tier (0.573232ms)
+✔ WTX-TB-005D membership overview renders for every selected tier without unbound identifiers (134.265667ms)
+✔ WTX-TB-005F original card layout and material scroll indicator (0.42618ms)
+✔ WTX-TB-005H purple Basic tier preserves compact cards and dynamic pager (0.256555ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 30
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1483.742477
+
+✖ failing tests:
+
+test at tests/home-following-preview.test.cjs:12:1
+✖ WTX-TB-003 freezes existing approved Home source, with exact authorized integrations (178.375786ms)
+  AssertionError [ERR_ASSERTION]: Reviewed member privacy and avatar presentation: src/screens/Main/profilePreview/membership/MembershipPreview.tsx
+  + actual - expected
+
+  + '4b1c3739eb39b12a1f213e08fbeae81e7313de94'
+  - 'c62219ae6413ca93764976aa61e6b8ca3dd40eab'
+
+      at reverseEdits (tests/restore-main-appearance.cjs:33:9)
+      at restoreConsumerCopy (tests/restore-main-appearance.cjs:96:9)
+      at restoreProtectedSurface (tests/restore-main-appearance.cjs:101:9)
+      at restoreOriginalHomeSurface (tests/restore-main-appearance.cjs:106:9)
+      at gitBlob (tests/home-following-preview.test.cjs:9:26)
+      at TestContext.<anonymous> (tests/home-following-preview.test.cjs:15:75)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '4b1c3739eb39b12a1f213e08fbeae81e7313de94',
+    expected: 'c62219ae6413ca93764976aa61e6b8ca3dd40eab',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

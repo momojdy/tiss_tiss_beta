@@ -23,6 +23,10 @@ let deny = false;
 const saved = { discover_phone: false, discover_wantiss_id: true, discover_email: false, discover_qr: true,
   moments_visibility: 'friends', membership_visibility: 'private', membership_visibility_confirmed: true };
 const kind = process.env.MEMBER_CASE || 'privacy';
+const managedMembership = kind === 'membership-readback' && process.env.MEMBERSHIP_MANAGED_COPY === '1';
+const membershipKey = 'dictionary.account.me.membershippreview';
+const membershipComparison = managedMembership ? (code === 'fr' ? 'QA · Comparaison' : 'QA · Comparison') : 'Membership comparison';
+const membershipStart = managedMembership ? 'QA · Membership start' : 'Start your membership journey';
 const populated = process.env.SOCIAL_PROFILE_DATA === 'populated';
 const moments = kind === 'moments';
 const personal = kind === 'personal';
@@ -80,6 +84,13 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
     await visit({ origin: 'http://127.0.0.1:' + server.address().port, viewport,
       language: languages[code], reducedMotion: 'reduce',
       handle: async ({ route, endpoint, method, url, respond }) => {
+        if (managedMembership && method === 'POST' && endpoint === '/functions/v1/wantiss-public-content') {
+          const { locale } = route.request().postDataJSON();
+          const payload = locale === 'en' ? { screen_9163270a:'QA · Comparison', screen_7ebaa5de:membershipStart } :
+            locale === 'fr' ? { screen_9163270a:'QA · Comparaison', screen_7ebaa5de:'' } : null;
+          await respond({ content:payload ? [{ content_key:membershipKey, locale, version:1, payload }] : [], assets:[] });
+          return true;
+        }
         if (connections && method === 'POST' && endpoint === '/rest/v1/rpc/wantiss_connections') {
           const { p_kind, p_offset, p_person } = route.request().postDataJSON();
           if (p_kind === 'person') return false;
@@ -385,7 +396,8 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           const catalog = id('membership-all-benefits-scroll');
           const overview = id('membership-overview-scroll');
           const registry = require('../../../src/content/accountSurfaceCopy.json');
-          const registered = registry.some(document => document.key === 'dictionary.account.me.membershippreview');
+          const registered = registry.some(document => document.key === membershipKey);
+          if (managedMembership) assert.equal(registered, true);
           const tiers = [
             ['basic','Basic'], ['bronze','Bronze'], ['silver','Silver'], ['gold','Gold'],
             ['platinum','Platinum'], ['diamond','Diamond'], ['black','Black Diamond'],
@@ -403,7 +415,7 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           for (const [index, [tier, name]] of tiers.entries()) {
             await id('membership-overflow').click();
             await button('Membership rules').click();
-            await label('Membership comparison').waitFor();
+            await label(membershipComparison).waitFor();
             await page.getByText(name, { exact:true }).filter({ visible:true }).last().click();
             await overview.waitFor();
             await overview.evaluate(node => { node.scrollTop = 0; });
@@ -434,10 +446,10 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
             const identifiers = await tiles.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-testid')));
             if (tier === 'basic') {
               assert.equal(identifiers.length, 0);
-              await catalog.getByText('Start your membership journey', { exact:true }).waitFor();
+              await catalog.getByText(membershipStart, { exact:true }).waitFor();
             } else assert(identifiers.length > 0);
             for (const identifier of identifiers) {
-              await id(identifier).click();
+              await catalog.getByTestId(identifier).click();
               await label('Redemption is unavailable.').waitFor();
               await back();
               await catalog.waitFor();
@@ -450,13 +462,14 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           assert.equal(indicators.size, tiers.length);
           await id('membership-overflow').click();
           await button('Membership rules').click();
-          await label('Membership comparison').waitFor();
+          await label(membershipComparison).waitFor();
           await page.getByText('Silver', { exact:true }).filter({ visible:true }).last().click();
           for (const category of ['Featured','Shopping','Lifestyle','Travel']) {
             await id('membership-category-' + category).click();
             await id('membership-offer-carousel').waitFor();
           }
-          cases.push({ registered, comparedTiers:measures, offerCategories:4, verifiedCatalogDetails:measures.reduce((total, item) => total + item.benefits, 0) });
+          cases.push({ registered, managedMembership, membershipComparison, membershipStart, comparedTiers:measures,
+            offerCategories:4, verifiedCatalogDetails:measures.reduce((total, item) => total + item.benefits, 0) });
           return;
         }
         await label('Visual Sample').click();

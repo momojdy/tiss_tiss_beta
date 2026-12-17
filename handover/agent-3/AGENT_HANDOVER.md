@@ -8,9 +8,9 @@ Agent 3 delivered [patch 0021](patches/0021-konsoliss-calculator-sheet-accessibi
 
 Current main includes the Skin Archive build and browser footer repairs at `c8d1d75` and `848d562`, and the Creator Analytics, Member Connections and Work discussion candidates at `0217c6f`. Agent 2 recorded a mounted French dark replay and 175 Node tests. These source changes are integrated. Installed-device acceptance remains open. [Agent 2 visual receipt](../agent-2/evidence/dec17-member-creator-accessibility.json)
 
-## Membership test harness reservation
+## Membership catalogue and render readback
 
-Agent 3 reserves only the managed-copy import stub in the WTX-TB-005D test in `tests/home-following-preview.test.cjs`. The existing seven-tier render assertion stops before mounting because the new managed-copy hook is absent from its dependency map. The catalogues also lack the membership screen key. Agent 5 retains the paired catalogue and publication scope. Agent 2 controls source integration. [Baseline](verification/next-visual/membership-current-regressions-before.log)
+[Patch 0022](patches/0022-membership-managed-copy-test-harness.patch) restores the WTX-TB-005D seven-tier regression by supplying the managed-copy hook in the test dependency map. The original assertion remains active. The latest paired catalogue at Consumer `8ea9994309bbb49ce5297c5bc71719f7fbbb250f` and Admin `17ef9b460d6ca673e745ce761405ad124e36beab` has 77 registered Membership fields. Chromium confirmed French managed copy, per-field English fallback, seven tier designs, 92 benefit-detail opens per theme and four offer categories. The separate protected Home guard still flags the Membership source change and needs Agent 2 and Agent 4 review. Agent 5 retains authored locale publication. Agent 2 retains source integration. [Mounted and guard evidence](verification/next-visual/README.md#membership-managed-copy-readback)
 
 December 17, 2026. WP-03 and the visual portions of WP-09 and WP-36 are active. Reviewed Consumer `4d8b18a0613fdf5dfe4520abeceea9c8e6c55133` and Tiss Admin `0fe3d51fd773fad01133814d7170978f57c6f75c`. The later Wallet and Creator runs use the exact isolated patch set below.
 

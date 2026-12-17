@@ -140,3 +140,12 @@ VISUAL_FEATURE=konsoliss VISUAL_MODE=dark VISUAL_LOCALE=fr EXPECT_KONSOLISS_CALC
 node --test tests/konsoliss-homepage.test.cjs tests/konsoliss-language-hook.test.cjs
 node_modules/.bin/tsc --noEmit
 ```
+
+For the current Membership surfaces, use Consumer `8ea9994309bbb49ce5297c5bc71719f7fbbb250f` and the normal export. The fixture returns two synthetic copy fields when `MEMBERSHIP_MANAGED_COPY` is set. Apply 0022 before running the Node tests.
+
+```sh
+MEMBER_CASE=membership-readback MEMBERSHIP_MANAGED_COPY=1 VISUAL_MODE=dark VISUAL_LOCALE=fr \
+  node handover/agent-3/scripts/member-visual.cjs WEB_EXPORT OUTPUT
+node --test --test-name-pattern='WTX-TB-005' tests/home-following-preview.test.cjs
+node --test tests/home-following-preview.test.cjs
+```

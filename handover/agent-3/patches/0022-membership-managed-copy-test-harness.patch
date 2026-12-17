@@ -1,0 +1,15 @@
+diff --git a/tests/home-following-preview.test.cjs b/tests/home-following-preview.test.cjs
+index 1885e0f..b2ead47 100644
+--- a/tests/home-following-preview.test.cjs
++++ b/tests/home-following-preview.test.cjs
+@@ -464,5 +464,9 @@ test('WTX-TB-005D membership overview renders for every selected tier without un
+  const react={createElement:(type,props,...children)=>({type,props,children}),useState:initial=>[stateIndex++===0?selected:initial,()=>{}],useRef:current=>({current}),useCallback:fn=>fn,useEffect:()=>{}};
+  const native={Animated:{Value:class{constructor(v){this.value=v;}},View:'AnimatedView'},StyleSheet:{create:x=>x,absoluteFill:{},hairlineWidth:1},Pressable:'Pressable',ScrollView:'ScrollView',Switch:'Switch',Text:'Text',View:'View',useWindowDimensions:()=>({width:390,height:844})};
+- const modules={'react':react,'react-native':native,'expo-linear-gradient':{LinearGradient:'LinearGradient'},'expo-status-bar':{StatusBar:'StatusBar'},'react-native-svg':{},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34,left:0,right:0})},'../profilePrimitives':{Glyph:'Glyph',Header:'Header',Row:'Row',Empty:'Empty'},'./membershipPreviewModel':model};
++ const managedCopy={useManagedScreenText:key=>{
++  assert.equal(key,'dictionary.account.me.membershippreview');
++  return label=>label;
++ }};
++ const modules={'react':react,'react-native':native,'expo-linear-gradient':{LinearGradient:'LinearGradient'},'expo-status-bar':{StatusBar:'StatusBar'},'react-native-svg':{},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34,left:0,right:0})},'../profilePrimitives':{Glyph:'Glyph',Header:'Header',Row:'Row',Empty:'Empty'},'./membershipPreviewModel':model,'../../../../lib/useManagedAccountCopy':managedCopy};
+  const {MembershipPreview}=compile('MembershipPreview.tsx',name=>{assert.ok(Object.hasOwn(modules,name),'Unexpected import '+name);return modules[name];});
+  const c={bg:'#fff',surface:'#fff',raised:'#eee',ink:'#222',muted:'#666',line:'#ddd',pink:'#fce4f1',accent:'#bf008e'};
