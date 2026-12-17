@@ -189,7 +189,8 @@ export function registerTools(server: McpServer, db: SupabaseClient, access: str
       return ok({ ...request, approval_url: url.href });
     });
   }
-  tool("publish_product", "Publish one complete General listing through the existing merchant and pilot visibility checks.", revision, false, "publish_approved_product");
+  tool("submit_product_for_review", "Submit the current General draft revision when the workspace's publication permission requires staff review.", revision, false);
+  tool("publish_product", "Publish one complete General listing using the workspace's publication permission and catalogue visibility settings.", revision, false, "publish_approved_product");
   tool("set_store_pickup", "Update the merchant's pickup setting for a market.", {
     ...operation, market_id: id, enabled: z.boolean(),
   }, false);

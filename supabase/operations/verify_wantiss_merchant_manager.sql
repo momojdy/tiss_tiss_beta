@@ -13,6 +13,8 @@ declare
  market uuid;
  admitted jsonb;
  product uuid;
+ publication_key uuid:=gen_random_uuid();
+ publication_args jsonb;
  withdrawal uuid:=gen_random_uuid();
  apify_draft uuid;
  apify_key uuid:=gen_random_uuid();
@@ -102,7 +104,7 @@ begin
  if public.wantiss_merchant_manager_tool('access',resource,'get_product_draft',business,null,jsonb_build_object('draft_id',draft))->>'description'
      is distinct from 'Synthetic dress without supplier claims' then raise exception 'Patch erased an omitted field'; end if;
 
- -- A setup-state merchant with the pilot grant publishes its own complete draft.
+ -- Merchant Manager follows the existing direct-publication grant.
  insert into wantiss_import_private.general_catalogue_pilot_grants(business_id,market_id,user_id,capability,expires_at,reason)
  values(business,market,owner,'publish',now()+interval '15 minutes','Synthetic merchant publication');
  begin
@@ -117,7 +119,7 @@ begin
  begin
   perform public.wantiss_merchant_manager_tool('access',resource,'publish_approved_product',business,gen_random_uuid(),
     jsonb_build_object('draft_id',draft,'revision',response->'revision'));
-  raise exception 'Draft with unconfirmed storage published';
+  raise exception 'Direct publication accepted unconfirmed storage';
  exception when invalid_parameter_value then
   if sqlerrm <> 'GENERAL_PRODUCT_INCOMPLETE' then raise; end if;
  end;
@@ -126,13 +128,27 @@ begin
  );
  perform public.wantiss_general_media_finish(owner,business,draft,(admitted->>'id')::uuid,true);
  response:=public.wantiss_merchant_manager_tool('access',resource,'get_product_draft',business,null,jsonb_build_object('draft_id',draft));
- product:=(public.wantiss_merchant_manager_tool('access',resource,'publish_approved_product',business,gen_random_uuid(),
-   jsonb_build_object('draft_id',draft,'revision',response->'revision'))->>'product_id')::uuid;
+ publication_args:=jsonb_build_object('draft_id',draft,'revision',response->'revision');
+ product:=(public.wantiss_merchant_manager_tool('access',resource,'publish_approved_product',business,publication_key,
+   publication_args)->>'product_id')::uuid;
  if product is null
-   or exists(select 1 from wantiss_import_private.general_catalogue where id=product and approved_review_id is not null)
+   or (select approved_review_id from wantiss_import_private.general_catalogue where id=product) is not null
    or exists(select 1 from wantiss_import_private.general_reviews where draft_id=draft)
+   or public.wantiss_merchant_manager_tool('access',resource,'publish_approved_product',business,publication_key,
+     publication_args)->>'product_id' is distinct from product::text
+   or (select count(*) from wantiss_import_private.merchant_manager_operations where business_id=business
+     and operation='publish_approved_product')<>1
    or public.wantiss_merchant_manager_storefront('access',resource,business,market,0)#>>'{0,id}' is distinct from product::text then
-  raise exception 'Authorized storefront did not show a product published directly without admin approval';
+  raise exception 'Direct publication, replay, audit or storefront verification failed';
+ end if;
+ update public.businesses set verification='verified' where id=business;
+ update wantiss_import_private.general_catalogue_pilot_grants set public_catalogue=true
+  where business_id=business and market_id=market and user_id=owner and capability='publish';
+ perform set_config('request.jwt.claim.sub',outsider::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',outsider,'role','authenticated')::text,true);
+ if public.wantiss_general_storefront(market,business)#>>'{0,id}' is distinct from product::text
+   or wantiss_import_private.catalogue_visible(product,market) then
+  raise exception 'Direct connector publication failed the public browsing or checkout boundary';
  end if;
  perform public.wantiss_merchant_manager_tool('access',resource,'request_product_withdrawal',business,withdrawal,jsonb_build_object('product_id',product));
  if public.wantiss_merchant_manager_withdrawal(outsider,business,withdrawal,true) is not null

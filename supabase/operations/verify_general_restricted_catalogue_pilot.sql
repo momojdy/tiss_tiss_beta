@@ -190,6 +190,48 @@ begin
  end if;
  update wantiss_import_private.settings set catalogue_enabled=false where singleton;
 
+ -- Public catalogue access for the opted-in verified merchant is still checkout-ineligible.
+ update wantiss_import_private.general_catalogue_pilot_grants set public_catalogue=true
+   where business_id=business and user_id=merchant and market_id=market;
+ if public.wantiss_general_catalogue_state(market)->>'catalogue_enabled' is distinct from 'true'
+   or public.wantiss_general_catalogue_state(market)->>'checkout_enabled' is distinct from 'false'
+   or public.wantiss_general_catalogue_state(other_market)->>'catalogue_enabled' is distinct from 'false'
+   or public.wantiss_general_browse(market)#>>'{0,id}' is distinct from product::text
+   or public.wantiss_general_storefront(market,business)#>>'{0,id}' is distinct from product::text
+   or public.wantiss_general_buyer_media(outsider,market,product)#>>'{0,id}' is distinct from second_photo::text
+   or wantiss_import_private.catalogue_visible(product,market) then
+  raise exception 'Public storefront, market, media or checkout scope failed';
+ end if;
+ cart:=public.wantiss_general_cart_set(market,selected_sku,1,true);
+ if cart#>>'{0,checkout_eligible}' is distinct from 'false' then
+  raise exception 'Public browsing grant made a cart item payable';
+ end if;
+ update wantiss_import_private.general_catalogue set approved_review_id=null where id=product;
+ if public.wantiss_general_storefront(market,business)<>'[]' then
+  raise exception 'A review-only public grant admitted an unreviewed listing';
+ end if;
+ update wantiss_import_private.general_catalogue_pilot_grants set merchant_direct_publication=true
+   where business_id=business and user_id=merchant and market_id=market;
+ if public.wantiss_general_catalogue_state(market)->>'catalogue_enabled' is distinct from 'true'
+   or public.wantiss_general_storefront(market,business)#>>'{0,id}' is distinct from product::text
+   or wantiss_import_private.catalogue_visible(product,market) then
+  raise exception 'Direct-publication grant failed to expose the listing for browsing only';
+ end if;
+ update wantiss_import_private.general_catalogue set approved_review_id=review_id where id=product;
+ update public.businesses set verification='setup' where id=business;
+ if public.wantiss_general_storefront(market,business)<>'[]' then
+  raise exception 'Unverified business appeared in the public catalogue';
+ end if;
+ update public.businesses set verification='verified' where id=business;
+ update wantiss_import_private.general_catalogue_pilot_grants set revoked_at=now()
+   where business_id=business and user_id=merchant and market_id=market;
+ if public.wantiss_general_storefront(market,business)<>'[]' or public.wantiss_general_cart(market)<>'[]' then
+  raise exception 'Revoked public grant left a listing or cart item visible';
+ end if;
+ update wantiss_import_private.general_catalogue_pilot_grants
+   set revoked_at=null,public_catalogue=false,merchant_direct_publication=false
+   where business_id=business and user_id=merchant and market_id=market;
+
  perform set_config('request.jwt.claim.sub',buyer::text,true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',buyer,'role','authenticated')::text,true);
  update wantiss_import_private.general_catalogue_pilot_grants set revoked_at=now()

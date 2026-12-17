@@ -21,7 +21,8 @@ Deno.test("MCP advertises merchant tools and validates each batch item before in
   await client.connect(caller);
   try {
     const { tools } = await client.listTools();
-    if (!tools.some((tool: { name: string }) => tool.name === "publish_product") ||
+    if (!["submit_product_for_review", "publish_product"].every((name) =>
+      tools.some((tool: { name: string }) => tool.name === name)) ||
       tools.some((tool: { name: string }) => /wallet|payment|moderate|sql/.test(tool.name))) throw Error("unexpected tool surface");
     const key = crypto.randomUUID();
     const result = await client.callTool({
@@ -59,6 +60,14 @@ Deno.test("MCP advertises merchant tools and validates each batch item before in
     if (seen[1]?.p_key !== apify.operation_key || importedItems[0].status !== "draft" ||
       importedItems[1].error !== "APIFY_RECORD_UNVERIFIED" || snapshot?.source_product_id !== supplierId ||
       snapshot.data?.shopId !== "123456") throw Error("Batch Apify shop source validation failed");
+
+    const review = { business_id: crypto.randomUUID(), draft_id: crypto.randomUUID(), revision: 3, operation_key: crypto.randomUUID() };
+    await client.callTool({ name: "submit_product_for_review", arguments: review });
+    const submitted = seen[2];
+    const payload = submitted?.p as { draft_id?: string; revision?: number } | undefined;
+    if (submitted?.p_operation !== "submit_product_for_review" || submitted.p_business !== review.business_id ||
+      submitted.p_key !== review.operation_key || payload?.draft_id !== review.draft_id ||
+      payload.revision !== review.revision) throw Error("Moderation submission lost its business, revision or operation key");
   } finally {
     await client.close();
     await server.close();
