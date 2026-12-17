@@ -145,3 +145,23 @@ test('shared merchant surfaces have no enclosing border or card background and u
  for(const k of ['card','cardFlat'])assert.ok(!styles[k].borderWidth&&!styles[k].backgroundColor);
  assert.equal(styles.rt.fontWeight,'400'); assert.equal(styles.h1.fontWeight,'500'); assert.equal(styles.div.borderTopWidth,.5);
 });
+
+test('Business Tools restores its card grid without hiding enabled features or losing navigation',()=>{
+ const file=fs.readFileSync('src/screens/businessSpace/BusinessSpaceHomeScreen.tsx','utf8');
+ const ast=ts.createSourceFile('BusinessSpaceHomeScreen.tsx',file,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+ const grid=ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='BusinessToolsGrid');
+ const module={exports:{}},calls=[];
+ const features=['general','goodies','stayz','flyz','rideza','habita','services'];
+ vm.runInNewContext(ts.transpileModule(grid.getText(ast)+'\nmodule.exports=BusinessToolsGrid',{compilerOptions:{jsx:ts.JsxEmit.React,target:ts.ScriptTarget.ES2022}}).outputText,{
+  module,React,...Object.fromEntries(['View','Text','Pressable','FIcon','Icon'].map(k=>[k,k])),
+  FX:{FM:Object.fromEntries(features.map(k=>[k,{name:k}]))},
+  StyleSheet:{hairlineWidth:.5},useS:()=>({}),useTheme:()=>({card:'#171F36',line:'#2A3350',soft:'#202B4F'}),
+  useApp:()=>({meta:{feats:features.map(feature=>({feature,status:'active'}))},go:(...args)=>calls.push(args)})
+ });
+ const nodes=elements(module.exports({describe:()=>'',activeLabel:'Active',exploreLabel:'Explore features'}));
+ const cards=nodes.filter(n=>n.type==='Pressable');
+ assert.equal(cards.length,features.length+1);
+ cards.slice(0,-1).forEach((c,i)=>{assert.equal(c.props.style.width,'31.5%');assert.equal(c.props.style.backgroundColor,'#171F36');assert.equal(c.props.style.borderWidth,.5);c.props.onPress();assert.equal(calls[i][1].k,features[i]);});
+ cards.at(-1).props.onPress();assert.equal(calls.at(-1)[0],'explore');
+ assert.equal((file.match(/<BusinessToolsGrid /g)||[]).length,2);
+});

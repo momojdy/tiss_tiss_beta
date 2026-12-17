@@ -22,6 +22,24 @@ import { supabase } from '../../lib/supabase';
 import { Feature, FX, FM, FUI, useTheme, useS, money, rpc, useQ, useApp, Icon, Row, Section, Empty, Skel, ErrBox, FIcon, Divided, RangeBar, Header, Banner, WalletCard, Checklist, ActionCard, ActivityRow, q } from "./BusinessSpaceShared";
 
 
+/** Keep the original dashboard tile layout local to Business Tools. */
+function BusinessToolsGrid({describe,activeLabel,exploreLabel}:{describe:(feature:{feature:string;status:string})=>string;activeLabel:string;exploreLabel:string}) {
+  const app=useApp(),s=useS(),t=useTheme();
+  const tile={width:'31.5%' as const,minHeight:112,borderRadius:16,padding:11,backgroundColor:t.card,borderWidth:StyleSheet.hairlineWidth,borderColor:t.line};
+  return <View style={{flexDirection:'row',flexWrap:'wrap',gap:9}}>
+    {app.meta.feats.map(f=><Pressable key={f.feature} accessibilityRole="button" onPress={()=>app.go('feature',{k:f.feature})} style={tile}>
+      <FIcon k={f.feature} size={34}/>
+      <Text style={[s.rt,{fontSize:12,marginTop:8}]}>{FX.FM[f.feature]?.name}</Text>
+      {describe(f)?<Text style={{fontSize:11,color:t.mute,marginTop:3}}>{describe(f)}</Text>:null}
+      <Text style={{fontSize:10,color:f.status==='active'?t.good:t.mute,fontWeight:'500',marginTop:3}}>{f.status==='active'?activeLabel:f.status.replaceAll('_',' ')}</Text>
+    </Pressable>)}
+    <Pressable accessibilityRole="button" onPress={()=>app.go('explore')} style={[tile,{backgroundColor:t.soft,borderWidth:0,justifyContent:'space-between'}]}>
+      <View style={{width:28,height:28,borderRadius:14,backgroundColor:t.blue,alignItems:'center',justifyContent:'center'}}><Icon name="plus" size={17} color="#fff"/></View>
+      <Text style={{fontSize:12,fontWeight:'500',color:t.blue}}>{exploreLabel}</Text>
+    </Pressable>
+  </View>;
+}
+
 export function Home() {
   const accountCopy = useManagedAccountCopy("dictionary.account.vendor.businessspacehomescreen");
 
@@ -63,7 +81,7 @@ export function Home() {
       </Pressable> : null}
       {legacyUnavailable?<View style={{gap:12}}>
         <Section title={accountCopy("copy_87d8273f3dda","Business Tools")} right={accountCopy('vendor_explore_features','Explore features')} onRight={()=>app.go('explore')}/>
-        {meta.feats.length?<Divided>{meta.feats.map(f=><Row key={f.feature} left={<FIcon k={f.feature} size={32}/>} title={FX.FM[f.feature]?.name} sub={f.feature==='general'?'Products, imports and delivery':f.status==='active'?'Active':f.status} onPress={()=>app.go('feature',{k:f.feature})} right={<Icon name="chevron-right" color={t.mute}/>}/>)}</Divided>:<Empty title="No features yet" cta="Explore features" onCta={()=>app.go('explore')}/>}
+        <BusinessToolsGrid describe={f=>f.feature==='general'?'Products, imports and delivery':''} activeLabel={accountCopy("copy_597137f2c0f6","● Active")} exploreLabel={accountCopy("copy_dcdd5a9d56cf","Explore more ways to sell")}/>
         {meta.feats.some(f=>f.feature==='general'&&f.status==='active')&&biz.verification==='verified'&&['owner','admin'].includes(biz.role)?<Row title="General orders & payouts" sub="Manage orders and payout preferences" onPress={()=>app.go('feature',{k:'general',section:'orders'})} right={<Icon name="chevron-right" color={t.mute}/>}/>:null}
         <Text style={s.mut}>Combined earnings and activity totals are not available for this workspace. Open each feature to manage its own listings and orders.</Text>
       </View>:<>
@@ -115,9 +133,7 @@ export function Home() {
           </View>
           {actions.length ? <ActionCard actions={actions} /> : null}
           <Section title={accountCopy("copy_87d8273f3dda", "Business Tools")} right={accountCopy('vendor_explore_features','Explore features')} onRight={()=>app.go('explore')}/>
-          <View><Divided>
-            {meta.feats.map(f=><Row key={f.feature} left={<FIcon k={f.feature} size={32}/>} title={FX.FM[f.feature]?.name} sub={f.feature==="general"?accountCopy("vendor_physical_products","Physical products"):cnt.l?accountCopy("copy_ba3bbbe10d8b","Loading…"):cnt.e?accountCopy("copy_e2544bccb4a3","Counts unavailable"):`${lcount(f.feature)} listings · ${open(f.feature)} open`} onPress={()=>app.go('feature',{k:f.feature})} right={<Icon name="chevron-right" size={18} color={t.mute}/>}/>)}
-          </Divided></View>
+          <BusinessToolsGrid describe={f=>f.feature==="general"?accountCopy("vendor_physical_products","Physical products"):cnt.l?accountCopy("copy_ba3bbbe10d8b","Loading…"):cnt.e?accountCopy("copy_e2544bccb4a3","Counts unavailable"):`${lcount(f.feature)} listings · ${open(f.feature)} open`} activeLabel={accountCopy("copy_597137f2c0f6","● Active")} exploreLabel={accountCopy("copy_dcdd5a9d56cf","Explore more ways to sell")}/>
           <Section title={accountCopy("copy_6cb44b56336a", "Recent activity")} right={accountCopy('vendor_latest_updates','Latest updates')} onRight={() => app.go('activity')} />
           <View style={s.cardFlat}>
             {feed.e ? <ErrBox e={feed.e} retry={feed.reload} /> : feed.l && !feed.d ? <View style={{ padding: 12 }}><Skel h={150} /></View> : (feed.d ?? []).length ? <Divided>{(feed.d ?? []).map((a: any) => <ActivityRow key={a.id} a={a} />)}</Divided> : <Empty icon="history" title={accountCopy("copy_0a12b92ce789", "No activity yet")} hint={accountCopy('vendor_activity_hint','Orders, refunds and payouts appear here.')} />}
