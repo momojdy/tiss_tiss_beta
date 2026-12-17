@@ -206,8 +206,8 @@ export default function WalletFundingScreen({ kind, onBack }: { kind: WalletFund
 
   return (
     <View style={styles.page}>
-      <WalletPageHeader title={method?.title ?? (methodId === 'limits' ? accountCopy('copy_wallet_funding_limits', 'Withdrawal limits') : titles[kind])}
-        onBack={back} right={kind === 'topup' && !methodId ? (
+      <WalletPageHeader title={method?.title ?? (methodId === 'limits' ? accountCopy('copy_wallet_funding_limits', 'Withdrawal limits') : kind === 'topup' ? 'Cash In' : titles[kind])}
+        onBack={back} lightTitle={kind === 'topup'} right={kind === 'topup' && !methodId ? (
           <Pressable accessibilityRole="button" accessibilityLabel={infoLabel} accessibilityState={{ expanded: helpOpen }}
             onPress={() => setHelpOpen(value => !value)} hitSlop={5} style={styles.info}>
             <WalletNavIcon name="info" size={21} color={styles.heading.color} />
