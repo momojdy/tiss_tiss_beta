@@ -40,3 +40,11 @@ Creator Drafts, `WTX-PROFILE-PREVIEW-C-7fdbdbf1e1f3`, passed in English light an
 The repository's WTX-TB-001 purchase workflow ran 20/20 checks at the scoped candidate. The new appearance candidate type check, lint on its two files and Expo export exited zero. [Purchase result](next-purchase-guard.log)
 
 Stayz Messages dock text had 51 pixels of content for a 48-pixel label at 320 pixels, so it rendered an ellipsis. Agent 3 reserves only the local label layout in `src/screens/Stayz/stayzTabNavigator.tsx` to preserve the existing full label, font and tab layout. [Measured baseline](stayz-dock-fit-before.log)
+
+## Compact Stayz dock and Goodies languages
+
+[Patch 0012](../../patches/0012-stayz-compact-dock-label.patch) applies at Consumer `e11ddfabbc10bc3ca38523582d0c32b0d91ae413`. At 320 × 740 the Messages label has 52 usable pixels and its measured content fits. At 390 × 844 the existing 51-pixel label width is retained. Both runs preserve the 10.5 px font, dock tab sizes, Saved selection and Back control. [Compact dark](fit-stayz-dark-en.log) · [Tall light](fit-stayz-light-en.log) · [Compact capture](stayz-compact-messages-label.png)
+
+Goodies used the existing reviewed dock translations in Haitian Creole, French, Spanish and Simplified Chinese alongside the previous English pass. Categories, Cart, Orders and Home were correctly named and the active tab state moved with navigation. The offline CMS fixture keeps the Cart heading in its existing English fallback in the four non-English locales. Authored CMS values need a separate readback. [Haitian Creole](locale-goodies-ht.log) · [French](locale-goodies-fr.log) · [Spanish](locale-goodies-es.log) · [Simplified Chinese](locale-goodies-zh-Hans.log)
+
+Creator date range, activity, connection and reaction regressions passed 18/18. Agent 4 also verified patch 0005 independently at Consumer `5d3acf4` and separately verified Stayz client and cross-role coverage. Its current native-availability receipt still requires an installed development build and a compatible device or simulator. [Creator and member regressions](next-creator-regressions.log) · [Agent 4 checkpoint](../../../agent-4/NEXT_CHECKPOINT.md)

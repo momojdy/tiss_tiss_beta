@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const ts = require('typescript');
 const serve = require('../../../scripts/serve-census-export.cjs');
 const { visit } = require('./fixture.cjs');
 
@@ -8,6 +9,14 @@ const [web, out] = process.argv.slice(2);
 const feature = process.env.VISUAL_FEATURE;
 const titles = { goodies: 'Goodies', stayz: 'Stays', glowz: 'Glowz' };
 const title = titles[feature];
+const locale = process.env.VISUAL_LOCALE || 'en';
+const languages = { en: 'English', ht: 'Kreyòl Ayisyen', fr: 'Français', es: 'Español', 'zh-Hans': '简体中文' };
+assert(Object.hasOwn(languages, locale));
+const goodies = {};
+const goodiesSource = fs.readFileSync(path.join(__dirname, '../../../src/features/Goodies/i18n/dict.ts'), 'utf8');
+new Function('exports', ts.transpileModule(goodiesSource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)(goodies);
+const goodiesLabel = source => goodies.DICT[source]?.[locale] ?? source;
+
 const registered = ['woulib', 'konsoliss', 'stayz', 'flyz', 'frenzies', 'artsLits', 'gatherz', 'glowz',
   'prezo', 'goodies', 'services', 'habita', 'rideza', 'bidz', 'globiz', 'streamz', 'topup', 'dealz', 'lutz', 'sourcingPlus'];
 
@@ -53,7 +62,7 @@ async function handle({ route, method, endpoint, respond }) {
   fs.mkdirSync(out, { recursive: true });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   try {
-    await visit({ origin: 'http://127.0.0.1:' + server.address().port, viewport, reducedMotion: 'reduce', handle,
+    await visit({ origin: 'http://127.0.0.1:' + server.address().port, viewport, reducedMotion: 'reduce', language: languages[locale], handle,
       exercise: async ({ page, context, button, label, signIn }) => {
         const home = page.getByTestId('home-search-input');
         const mainPalette = () => home.evaluate(node => getComputedStyle(node.parentElement).backgroundColor);
@@ -62,9 +71,9 @@ async function handle({ route, method, endpoint, respond }) {
         await button(title).tap();
         await home.waitFor({ state: 'hidden' });
         const tab = name => page.getByRole('tab', { name, exact: feature !== 'stayz' });
-        const result = { feature, viewport, mode: dark ? 'dark' : 'light' };
+        const result = { feature, viewport, mode: dark ? 'dark' : 'light', locale };
         if (feature === 'goodies') {
-          const quickMenu = button('Open Goodies quick menu');
+          const quickMenu = button(goodiesLabel('Open Goodies quick menu'));
           const surfaceColor = () => quickMenu.evaluate(node => {
             let parent = node.parentElement;
             while (parent) {
@@ -76,24 +85,28 @@ async function handle({ route, method, endpoint, respond }) {
           });
           await quickMenu.waitFor();
           if (dark) {
-            await button('Open Goodies quick menu').click();
-            await button('Dark Mode').click();
+            await button(goodiesLabel('Open Goodies quick menu')).click();
+            await button(goodiesLabel('Dark Mode')).click();
           }
-          const categories = tab('Categories');
+          const categories = tab(goodiesLabel('Categories'));
           result.categoryTab = await categories.count();
           if (expectTabs) assert.equal(result.categoryTab, 1);
           if (result.categoryTab) {
             await categories.click();
             assert.equal(await categories.getAttribute('aria-selected'), 'true');
-            assert.equal(await tab('Home').getAttribute('aria-selected'), 'false');
-            await tab('Cart').click();
-            await label('Your cart').waitFor();
-            assert.equal(await tab('Cart').getAttribute('aria-selected'), 'true');
-            await tab('Home').click();
-            assert.equal(await tab('Home').getAttribute('aria-selected'), 'true');
+            assert.equal(await tab(goodiesLabel('Home')).getAttribute('aria-selected'), 'false');
+            await tab(goodiesLabel('Cart')).click();
+            const localizedTitle = label(goodiesLabel('Your cart'));
+            const fallbackTitle = label('Your cart');
+            await localizedTitle.or(fallbackTitle).first().waitFor();
+            result.cartTitleUsesSourceFallback = locale !== 'en' && !(await localizedTitle.isVisible());
+            assert.equal(await tab(goodiesLabel('Cart')).getAttribute('aria-selected'), 'true');
+            for (const name of ['Home', 'Categories', 'Orders', 'Cart']) await tab(goodiesLabel(name)).waitFor();
+            await tab(goodiesLabel('Home')).click();
+            assert.equal(await tab(goodiesLabel('Home')).getAttribute('aria-selected'), 'true');
           } else {
-            await label('Categories').click();
-            await label('Home').click();
+            await label(goodiesLabel('Categories')).click();
+            await label(goodiesLabel('Home')).click();
           }
           result.surfaceColor = await surfaceColor();
           if (expectAppearance) assert.equal(result.surfaceColor, dark ? 'rgb(18, 18, 20)' : 'rgb(255, 255, 255)');

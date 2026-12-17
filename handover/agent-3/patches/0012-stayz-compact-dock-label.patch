@@ -1,0 +1,26 @@
+diff --git a/src/screens/Stayz/stayzTabNavigator.tsx b/src/screens/Stayz/stayzTabNavigator.tsx
+index de9ca7a..da1b9f6 100644
+--- a/src/screens/Stayz/stayzTabNavigator.tsx
++++ b/src/screens/Stayz/stayzTabNavigator.tsx
+@@ -1,4 +1,5 @@
+ import {bottomNavAnchor, bottomNavBackground, bottomNavFrame} from '../../shared/ui/bottomNavigation';
+ import React from 'react';
++import { useWindowDimensions } from 'react-native';
+ import { Ionicons } from '@expo/vector-icons';
+ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+@@ -23,4 +24,5 @@ const icons: Record<keyof TabParamList, [keyof typeof Ionicons.glyphMap, keyof t
+ export const StayzTabNavigator = () => {
+   const { colors } = useStayzTheme();
++  const { width } = useWindowDimensions();
+   return (
+     <Tab.Navigator
+@@ -31,5 +33,8 @@ export const StayzTabNavigator = () => {
+         tabBarStyle: { ...bottomNavAnchor, ...bottomNavFrame, paddingTop: 5, paddingBottom: 2, backgroundColor: bottomNavBackground(), borderTopWidth: 0, borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)', elevation: 5, shadowColor: '#000', shadowOpacity: 0.13, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } },
+         tabBarItemStyle: { flex: 1, minWidth: 0 },
+-        tabBarLabelStyle: { fontSize: 10.5, lineHeight: 13, fontWeight: '600', marginTop: 1, paddingTop: 4 },
++        tabBarLabelStyle: [
++          { fontSize: 10.5, lineHeight: 13, fontWeight: '600', marginTop: 1, paddingTop: 4 },
++          width <= 340 && { minWidth: 52 },
++        ],
+         tabBarIcon: ({ focused, color }) => <Ionicons name={icons[route.name][focused ? 0 : 1]} size={24} color={color} />,
+       })}>

@@ -1,0 +1,26 @@
+✔ seven and 21 days include the current UTC day (1.899133ms)
+✔ month and year presets handle shorter months and leap days (1.615346ms)
+✔ custom periods reject invalid calendar days, inverted periods and future dates (0.325078ms)
+✔ publishing counts each Work in the inclusive UTC chart bucket (0.29999ms)
+✔ a follower remains visible and can receive a friend request before the migration (10.733262ms)
+✔ only a missing RPC uses the current backend, while other errors stay visible (2.482659ms)
+✔ a Following row opens the existing profile from the identity and has independent actions on the right (132.453406ms)
+✔ contact Moments use the member-scoped query, stable paging, and private image signing (30.729299ms)
+✔ contact stats keep the numbered gift icons and activate the matching gift direction (56.457003ms)
+✔ advanced profile Moment deletion verifies the session and only cleans up its confirmed owner path (24.146039ms)
+✔ the profile reads scoped wish totals without treating missing or hidden values as zero (19.84554ms)
+✔ profile display names use the nickname-aware RPC with a rollout fallback (0.690327ms)
+✔ likes from Following and saves from Arts & Lits populate the right profile tabs (3.723332ms)
+✔ failed hydration or writes preserve the previously stored selections (0.401734ms)
+✔ the Arts & Lits save handler sends the current account’s item to Collections (71.195361ms)
+✔ confirmed server selections are shared by two devices, including a Work reaction (1.822527ms)
+✔ Work emoji reactions replace one another, survive a refresh, and clear without changing a like (0.625059ms)
+✔ holding React opens the emoji picker and tapping a selected emoji removes it (17.647218ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1039.551137

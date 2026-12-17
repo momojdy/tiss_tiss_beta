@@ -60,3 +60,6 @@ On the checkout with Agent 5 Consumer patch 0016, set `VISUAL_CASE=activity-copy
 ## Creator Analytics and feature docks
 
 Build the Consumer checkpoint with the applicable build repair. Run `MEMBER_CASE=analytics` with `VISUAL_LOCALE=en|ht|fr|es|zh-Hans` and `VISUAL_MODE=light|dark`. Add `EXPECT_CREATOR_ARIA=1` after patch 0009. Run `VISUAL_FEATURE=goodies|stayz|glowz node handover/agent-3/scripts/feature-visual.cjs WEB_EXPORT OUTPUT`. Set `VISUAL_MODE=dark` for the compact check. Set `EXPECT_FEATURE_TABS=1` after patch 0010 to require the active and inactive tab semantics.
+
+
+For the compact Stayz Messages label use `VISUAL_FEATURE=stayz VISUAL_MODE=dark EXPECT_STAYZ_DOCK_FIT=1` with patch 0012. To check the Goodies dock language set `VISUAL_FEATURE=goodies`, `EXPECT_FEATURE_TABS=1` and `VISUAL_LOCALE=en|ht|fr|es|zh-Hans`. The test resolves existing labels from the tracked Goodies dictionary. For Creator draft retry use `MEMBER_CASE=draft-recovery`.
