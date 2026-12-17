@@ -28,3 +28,5 @@ node --test --test-isolation=none "$a5_handover/dec17/home-artwork-recovery.test
 ```
 
 The same patch applied cleanly by itself to Admin `4455c66c53c307940e18f6081ee9026f3f52fbbf` after Agent 2 integrated Wallet restriction receipts. On that Admin base and Consumer `afd595c3eb8495836fcb159acb0ce79dfd865b98`, 22 scoped paired checks, 199 Home parity checks and Admin TypeScript passed.
+
+Agent 2 integrated the patch at Admin `9f476b6dcd36c3cf86fb29d53c026579ac7600bd` with a correction for browser user activation. The original candidate awaited Auth before opening the picker. The integrated code opens it during the original button press and still checks Auth before upload. Mounted Chromium verified the picker and unsupported-file rejection with zero writes. [Mounted evidence](../../agent-2/evidence/dec17-admin-home-artwork.json) · [Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/50075812946)

@@ -1,0 +1,38 @@
+Consumer 315582e505be8290d297908e7a6874c09e17047b
+Admin 9f476b6dcd36c3cf86fb29d53c026579ac7600bd
+Node v24.22.3
+Reproduction: ../dec17/STAYZ-PROPERTY-READBACK.md
+Synthetic fixtures and disposable PostgreSQL only.
+
+Updated tests against the unpatched source
+Consumer: 3 passed, 1 failed. Old Stayz rows and a false empty state were present.
+Admin: 4 passed, 3 failed. The old component reported a write without receipt, allowed an unconfirmed repeat and kept old staff confirmation callbacks.
+Expected failures.
+
+Consumer patch 0028
+Stayz vendor and Buyer suites: 9 passed, 0 failed.
+Combined with existing legacy Listings, Requirements and Payouts checks:
+# tests 24
+# pass 24
+# fail 0
+exit 0
+The handover Payout fixture now accepts the integrated ErrBox description prop. Its original static text assertion remains.
+
+Admin patch 0029
+Country confirmation and clear, approve, reject and withdraw, read-only staff, version conflict, separate cover state, uncertain reload and changed staff: 7 passed, 0 failed.
+Paired Admin Home parity, including the two additional Stayz checks:
+# tests 201
+# pass 201
+# fail 0
+exit 0
+
+Agent 1 disposable native PostgreSQL
+PASS: Stayz workspace adapter isolates workspaces, deduplicates drafts, rejects stale saves and reviews, and honors role revocation.
+# tests 1
+# pass 1
+# fail 0
+exit 0
+
+Both type checks and configured Consumer lint passed.
+Both patches passed clean index applicability and diff whitespace checks.
+No hosted operations, production writes or deployments.

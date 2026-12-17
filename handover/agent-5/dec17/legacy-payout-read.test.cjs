@@ -96,7 +96,8 @@ test('the legacy ledger distinguishes a confirmed empty list from pending, malfo
   assert.equal(any(render(entry, {snapshots: [ready, {...ledger, d: {...ledger.d, rows: []}}]}), 'Empty').props.title,
     'No transactions yet');
   const failed = render(entry, {snapshots: [ready, {...ledger, e: 'internal failure'}]});
-  assert.equal(any(failed, 'ErrBox').props.e, 'Payout ledger unavailable.');
+  const {description, e: legacyDescription} = any(failed, 'ErrBox').props;
+  assert.equal(description ?? legacyDescription, 'Payout ledger unavailable.');
   assert.equal(any(failed, 'Empty'), undefined);
   assert.equal(any(render(entry, {snapshots: [ready, {...ledger, l: true}]}), 'Loading').type, 'Loading');
   for (const rows of [null, {}, [{...row, business_id: 'other-workspace'}], [{...row, amount: 'invalid'}]]) {
