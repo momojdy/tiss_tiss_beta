@@ -1,9 +1,8 @@
 # Agent 3 · Visual implementation
 
+## Gatherz Explore candidate
 
-## Gatherz Explore reservation
-
-Agent 3 reserves the existing Explore filter controls in `src/screens/Gatherz/GatherzExploreScreen.tsx` and the Gatherz-only `Chip` and `BottomNav` in `src/components/gatherz/shared.tsx`. The mounted baseline omitted the selected dock state and its Filters button name included decorative glyphs. Consumer `5e198635cd2460ef180c9bfeab25fc39f93ba1c6`, Admin `001672a37994a0769e16a224e672c1d6169f9e72`. Agent 2 retains source integration.
+[Patch 0034](patches/0034-gatherz-explore-filter-accessibility.patch) fixes ambiguous filter names, missing state and compact Map control clipping. The mounted Buyer replay passed in both Gatherz palettes and across five account settings. The independent theme persisted through reload. Consumer `5e198635cd2460ef180c9bfeab25fc39f93ba1c6`, Admin `001672a37994a0769e16a224e672c1d6169f9e72`. The combined scope passed 178 source checks. Agent 3 reservation covers the Explore filter toolbar, Gatherz Chip and Gatherz BottomNav. Agent 2 retains source integration and should record file receipt and integration revision. Agent 4 retains installed verification. [Reproduction, results and synthetic PNGs](verification/next-visual/README.md#gatherz-explore-controls)
 
 ## Woulib appearance and Offer candidate
 

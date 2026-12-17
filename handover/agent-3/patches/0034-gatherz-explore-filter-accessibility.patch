@@ -1,0 +1,80 @@
+diff --git a/src/components/gatherz/shared.tsx b/src/components/gatherz/shared.tsx
+index d81cfdf..9531bc1 100644
+--- a/src/components/gatherz/shared.tsx
++++ b/src/components/gatherz/shared.tsx
+@@ -52,5 +52,10 @@ export function Art({ index, style, children }: { index: number; style?: object;
+ }
+-export function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
++export function Chip({ label, accessibilityLabel, on, onPress }: {
++  label: string;
++  accessibilityLabel: string;
++  on: boolean;
++  onPress: () => void;
++}) {
+   const t = useGatherzTheme();
+-  return <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} style={[s.chip, { backgroundColor: on ? t.accent : t.card, borderColor: on ? t.accent : t.line }]}><Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: on ? t.onAccent : t.text }}>{label}</Text></Pressable>;
++  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} aria-pressed={on} accessibilityState={{ selected: on }} onPress={onPress} style={[s.chip, { backgroundColor: on ? t.accent : t.card, borderColor: on ? t.accent : t.line }]}><Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: on ? t.onAccent : t.text }}>{label}</Text></Pressable>;
+ }
+@@ -110,3 +115,3 @@ export function BottomNav({ active, onTab }: { active: RouteName; onTab: (r: Rou
+       {TABS.map(r => { const on = r === active; return (
+-        <Pressable key={r} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={ROUTES[r].title} onPress={() => onTab(r)} style={[s.tab, on ? { backgroundColor: t.accent, borderRadius: 20 } : null]}>
++        <Pressable key={r} accessibilityRole="tab" aria-selected={on} accessibilityState={{ selected: on }} accessibilityLabel={ROUTES[r].title} onPress={() => onTab(r)} style={[s.tab, on ? { backgroundColor: t.accent, borderRadius: 20 } : null]}>
+           <MaterialCommunityIcons name={ICONS[r]} size={24} color={on ? t.onAccent : t.mute} />
+diff --git a/src/screens/Gatherz/GatherzExploreScreen.tsx b/src/screens/Gatherz/GatherzExploreScreen.tsx
+index ccb810a..fac7e90 100644
+--- a/src/screens/Gatherz/GatherzExploreScreen.tsx
++++ b/src/screens/Gatherz/GatherzExploreScreen.tsx
+@@ -2,3 +2,3 @@ import React, { useState } from 'react';
+ import { MaterialCommunityIcons } from '@expo/vector-icons';
+-import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
++import { FlatList, Pressable, Text, TextInput, useWindowDimensions, View } from 'react-native';
+ import { fonts, radius, useGatherzTheme } from '../../theme/gatherzTheme';
+@@ -11,2 +11,3 @@ export default function GatherzExploreScreen() {
+   const t = useGatherzTheme(); const { repo, nav } = useGatherz();
++  const compact = useWindowDimensions().width < 360;
+   const { data, error, loading, reload } = useLoad(() => repo.listEvents(), [repo]);
+@@ -17,5 +18,19 @@ export default function GatherzExploreScreen() {
+   const matchesDate = (start: string) => { const ts = Date.parse(start); if (date === 'Any') return true; if (date === 'Today') return new Date(ts).toDateString() === new Date(now).toDateString(); if (date === 'This week') return ts >= now && ts < now + 7 * day; const d = new Date(ts).getDay(); return ts >= now && (d === 0 || d === 6) && ts < now + 7 * day; };
+-  const choose = (values: string[], selected: string, setter: (v: string) => void) => <FlatList horizontal showsHorizontalScrollIndicator={false} data={values} keyExtractor={x => x} contentContainerStyle={{ paddingHorizontal: 20, gap: 8, paddingVertical: 5 }} renderItem={({ item }) => <Chip label={item} on={item === selected} onPress={() => setter(item)} />} />;
+-  const filterLabel = (label: string) => <Text style={{ color: t.mute, fontFamily: fonts.semibold, fontSize: 12, marginHorizontal: 20, marginTop: 10, marginBottom: 2 }}>{label}</Text>;
++  const choose = (group: string, values: string[], selected: string, setter: (value: string) => void) => (
++    <>
++      <Text style={{ color: t.mute, fontFamily: fonts.semibold, fontSize: 12, marginHorizontal: 20, marginTop: 10, marginBottom: 2 }}>{group}</Text>
++      <FlatList
++        horizontal
++        showsHorizontalScrollIndicator={false}
++        data={values}
++        keyExtractor={value => value}
++        contentContainerStyle={{ paddingHorizontal: 20, gap: 8, paddingVertical: 5 }}
++        renderItem={({ item }) => (
++          <Chip label={item} accessibilityLabel={`${group}: ${item}`} on={item === selected} onPress={() => setter(item)} />
++        )}
++      />
++    </>
++  );
+   const activeFilters = Number(cat !== 'All') + Number(date !== 'Any') + Number(price !== 'All') + Number(area !== 'Anywhere') + Number(sort !== 'Soonest');
++  const filtersLabel = activeFilters ? `Filters · ${activeFilters}` : 'Filters';
+   const list = (data ?? []).filter(e => (cat === 'All' || e.category === cat) && (!term || `${e.title} ${e.tagline} ${e.venue} ${e.area} ${e.category}`.toLowerCase().includes(term)) && matchesDate(e.startsAt) && (area === 'Anywhere' || e.area === area) && (price === 'All' || (price === 'Free' ? e.tiers.some(t => t.price === 0) : e.tiers.some(t => t.price > 0)))).sort((a,b) => sort === 'Popular' ? a.remaining - b.remaining : sort === 'Price' ? Math.min(...a.tiers.map(t=>t.price)) - Math.min(...b.tiers.map(t=>t.price)) : Date.parse(a.startsAt) - Date.parse(b.startsAt));
+@@ -26,6 +41,6 @@ export default function GatherzExploreScreen() {
+       <TextInput accessibilityLabel="Search events" value={q} onChangeText={setQ} placeholder="Search experiences, places…" placeholderTextColor={t.mute} returnKeyType="search" style={{ marginHorizontal: 20, height: 52, borderRadius: radius.input, borderWidth: 0.5, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 16, color: t.text, fontFamily: fonts.regular }} />
+-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8, gap: 10 }}>
+-        <Pressable accessibilityRole="button" accessibilityState={{ expanded: filtersOpen }} onPress={() => setFiltersOpen(v => !v)} style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 14, height: 38, borderRadius: 999, backgroundColor: filtersOpen || activeFilters ? t.soft : t.card, borderWidth: 0.5, borderColor: activeFilters ? t.accent : t.line }}>
++      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: compact ? 12 : 20, paddingTop: 12, paddingBottom: 8, gap: compact ? 6 : 10 }}>
++        <Pressable accessibilityRole="button" accessibilityLabel={filtersLabel} aria-expanded={filtersOpen} accessibilityState={{ expanded: filtersOpen }} onPress={() => setFiltersOpen(v => !v)} style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 14, height: 38, borderRadius: 999, backgroundColor: filtersOpen || activeFilters ? t.soft : t.card, borderWidth: 0.5, borderColor: activeFilters ? t.accent : t.line }}>
+           <MaterialCommunityIcons name="tune-variant" size={18} color={t.accent} />
+-          <Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: t.text }}>Filters{activeFilters ? ' · ' + activeFilters : ''}</Text>
++          <Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: t.text }}>{filtersLabel}</Text>
+           <MaterialCommunityIcons name={filtersOpen ? 'chevron-up' : 'chevron-down'} size={16} color={t.mute} />
+@@ -40,7 +55,7 @@ export default function GatherzExploreScreen() {
+       {filtersOpen ? <View style={{ paddingBottom: 12, borderBottomWidth: 0.5, borderBottomColor: t.line }}>
+-        {filterLabel('Category')}{choose(CATEGORIES, cat, value => setCat(value as 'All' | EventCategory))}
+-        {filterLabel('Date')}{choose(['Any','Today','This week','Weekend'], date, setDate)}
+-        {filterLabel('Price')}{choose(['All','Free','Paid'], price, setPrice)}
+-        {filterLabel('Area')}{choose(['Anywhere','Makati','BGC','Pasig'], area, setArea)}
+-        {filterLabel('Sort by')}{choose(['Soonest','Price','Popular'], sort, setSort)}
++        {choose('Category', CATEGORIES, cat, value => setCat(value as 'All' | EventCategory))}
++        {choose('Date', ['Any','Today','This week','Weekend'], date, setDate)}
++        {choose('Price', ['All','Free','Paid'], price, setPrice)}
++        {choose('Area', ['Anywhere','Makati','BGC','Pasig'], area, setArea)}
++        {choose('Sort by', ['Soonest','Price','Popular'], sort, setSort)}
+         <Pressable accessibilityRole="button" onPress={() => setLocationMessage('Location unavailable. Choose an area above.')} style={{ marginHorizontal: 20, marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 8 }}><MaterialCommunityIcons name="crosshairs-gps" size={18} color={t.accent} /><Text style={{ color: t.accent, fontSize: 13 }}>Use my location</Text></Pressable>

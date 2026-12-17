@@ -246,3 +246,18 @@ node --test tests/manual-appearance.test.cjs tests/home-feature-entry-hook.test.
 ```
 
 Add `tests/main-home-refactor.test.cjs` after applying the complete stack for the 178-check replay.
+
+## Gatherz Explore controls
+
+Use a normal Buyer Expo web export at Consumer `5e198635cd2460ef180c9bfeab25fc39f93ba1c6` and a second export with 0034. The existing normal export at `14349ff5cfb67b5b2ed5fc059a52b699bbde2238` was reused for the baseline because the Gatherz source and navigation files match. Build offline with the synthetic publishable key from the shared fixture. The test mounts the real Buyer shortcut and reads the built-in Gatherz demo events.
+
+```sh
+VISUAL_MODE=dark VISUAL_LOCALE=fr node handover/agent-3/scripts/gatherz-visual.cjs BASELINE_EXPORT OUTPUT
+EXPECT_GATHERZ_ACCESSIBILITY=1 VISUAL_MODE=dark VISUAL_LOCALE=fr VISUAL_CAPTURE=1 \
+  node handover/agent-3/scripts/gatherz-visual.cjs CANDIDATE_EXPORT OUTPUT
+node_modules/.bin/tsc --noEmit
+node_modules/.bin/eslint src/screens/Gatherz/GatherzExploreScreen.tsx src/components/gatherz/shared.tsx
+node --test tests/manual-appearance.test.cjs tests/home-feature-entry-hook.test.cjs tests/home-feature-shortcuts.test.cjs
+```
+
+Set `VISUAL_LOCALE` to `en`, `ht`, `fr`, `es` or `zh-Hans`. Use `light` for 390 × 844 or `dark` for 320 × 740. Add `tests/main-home-refactor.test.cjs` after applying the complete stack for the 178-check replay. Ticket purchase, event publication and device location are outside this fixture.

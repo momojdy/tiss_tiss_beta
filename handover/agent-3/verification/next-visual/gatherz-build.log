@@ -1,0 +1,35 @@
+Consumer base 5e198635cd2460ef180c9bfeab25fc39f93ba1c6 plus candidate 0034
+Admin main 001672a37994a0769e16a224e672c1d6169f9e72
+v24.22.3
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+node_modules/.bin/tsc --noEmit
+Exit 0
+node_modules/.bin/expo export --platform web
+› Files (3):
+favicon.ico (15KB)
+index.html (1.2KB)
+metadata.json (49B)
+
+Exported: web-candidate-final
+node_modules/.bin/eslint src/screens/Gatherz/GatherzExploreScreen.tsx src/components/gatherz/shared.tsx
+
+src/screens/Gatherz/GatherzExploreScreen.tsx
+  17:15  warning  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+src/screens/Gatherz/GatherzExploreScreen.tsx:17:15
+  15 |   const [date, setDate] = useState('Any'); const [price, setPrice] = useState('All'); const [area, setArea] = useState('Anywhere'); const [sort, setSort] = useState('Soonest'); const [view, setView] = useState<'List' | 'Map'>('List'); const [recent, setRecent] = useState(['Jazz','Food','Comedy']); const [locationMessage, setLocationMessage] = useState('');
+  16 |   const term = q.trim().toLowerCase();
+> 17 |   const now = Date.now(); const day = 864e5;
+     |               ^^^^^^^^^^ Cannot call impure function
+  18 |   const matchesDate = (start: string) => { const ts = Date.parse(start); if (date === 'Any') return true; if (date === 'Today') return new Date(ts).toDateString() === new Date(now).toDateString(); if (date === 'This week') return ts >= now && ts < now + 7 * day; const d = new Date(ts).getDay(); return ts >= now && (d === 0 || d === 6) && ts < now + 7 * day; };
+  19 |   const choose = (group: string, values: string[], selected: string, setter: (value: string) => void) => (
+  20 |     <>  react-hooks/purity
+
+✖ 1 problem (0 errors, 1 warning)
+
+
+Capture metadata (PNG, viewport 320 × 740, DPR 1, Chromium headless, reduced motion)
+gatherz-empty-fr-dark.png 2026-12-17 17:12:06.789178739 +0000
+gatherz-filters-fr-dark.png 2026-12-17 17:12:06.597175037 +0000
