@@ -33,3 +33,10 @@ exit 0
 
 Admin npm run typecheck: exit 0
 Patch clean applicability and reverse check against exact Admin base: exit 0
+
+Recheck after Wallet restriction integration
+Consumer afd595c3eb8495836fcb159acb0ce79dfd865b98
+Admin 4455c66c53c307940e18f6081ee9026f3f52fbbf with the same 0027 patch
+Artwork, Consumer appearance and integrated Wallet receipt check: 22 passed, 0 failed
+Home parity: 199 passed, 0 failed
+Admin TypeScript and patch applicability: exit 0

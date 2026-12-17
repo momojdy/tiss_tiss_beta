@@ -26,3 +26,5 @@ node --test --test-isolation=none "$a5_handover/dec17/home-artwork-recovery.test
   "$HOME_CONSUMER_ROOT/tests/home-category-dark-appearance.test.cjs"
 (cd "$TISS_ADMIN_ROOT" && npm run typecheck && bash "$a5_handover/scripts/admin-home-parity.sh")
 ```
+
+The same patch applied cleanly by itself to Admin `4455c66c53c307940e18f6081ee9026f3f52fbbf` after Agent 2 integrated Wallet restriction receipts. On that Admin base and Consumer `afd595c3eb8495836fcb159acb0ce79dfd865b98`, 22 scoped paired checks, 199 Home parity checks and Admin TypeScript passed.
