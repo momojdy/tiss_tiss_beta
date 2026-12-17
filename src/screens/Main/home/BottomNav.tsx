@@ -2,12 +2,14 @@ import React, { useEffect, useState } from 'react';
 import {useMainAppearance} from '../../../shared/appearance/useAppearance';
 import {WantissBottomDock,type WantissDockTab,type WantissDockActions,type WantissDockIndicators} from '../../../shared/ui/WantissBottomDock';
 import { supabase } from '../../../lib/supabase';
+import { loadMessageUnreadCounts, subscribeInboxCursorRefresh } from '../../../services/inboxReadState';
+import { collectPages } from '../../../shared/inbox/unread';
 import { MAGENTA } from './homeConstants';
 import {aggregateIndicator, featureOrigin, originIndicator, originColors, additionalOriginColors, type Feature} from '../../../shared/featurePalette/contract';
 import {usePaletteDocument} from '../../../shared/featurePalette/useFeaturePalette';
 import {useReducedMotion} from '../../../shared/featurePalette/UnreadDot';
 
-// One existing Home unread subscription, shared with Cart and Me; query semantics unchanged.
+// Share the Home unread indicators with Cart and Me.
 export function useHomeDockIndicators():WantissDockIndicators{
   const [messages,setMessages]=useState<{count:number;origins:(Feature|undefined)[]}>({count:0,origins:[]});
   const [notices,setNotices]=useState<(Feature|undefined)[]>([]);
@@ -18,6 +20,8 @@ export function useHomeDockIndicators():WantissDockIndicators{
     let alive=true;
     let revision=0;
     let account:string|null=null;
+    let cursorOwner:string|null=null;
+    let unsubscribeCursor:(()=>void)|undefined;
     let authReload:ReturnType<typeof setTimeout>|undefined;
     const load=async()=>{
       const request=++revision;
@@ -25,33 +29,37 @@ export function useHomeDockIndicators():WantissDockIndicators{
       if(!alive||request!==revision)return;
       const owner=user?.id??null;
       if(owner!==account){account=owner;setMessages({count:0,origins:[]});setNotices([]);}
+      if(owner!==cursorOwner){
+        unsubscribeCursor?.();
+        cursorOwner=owner;
+        unsubscribeCursor=owner?subscribeInboxCursorRefresh(owner,()=>{
+          if(alive&&account===owner)void load();
+        }):undefined;
+      }
       if(!user)return;
-      const [conversations,notifications]=await Promise.all([
-        supabase.from('conversations').select('id,feature').contains('participant_ids',[user.id]),
+      const [conversations,notifications,counts]=await Promise.all([
+        collectPages<{id:string;feature:string|null}>(async after=>{
+          let read=supabase.from('conversations').select('id,feature').contains('participant_ids',[user.id]).order('id').limit(250);
+          if(after)read=read.gt('id',after);
+          return await read;
+        }).catch(()=>null),
         supabase.from('notifications').select('feature_name').eq('user_id',user.id).eq('read',false),
+        loadMessageUnreadCounts(user.id).catch(()=>null),
       ]);
       if(!alive||request!==revision)return;
       if(!notifications.error)setNotices(previous=>{
         const next=[...new Set(notifications.data.map(row=>featureOrigin(row.feature_name)))];
         return previous.length===next.length&&previous.every((id,index)=>id===next[index])?previous:next;
       });
-      if(conversations.error)return;
-      const groups=new Map<Feature|undefined,string[]>();
-      for(const row of conversations.data){
-        const origin=featureOrigin(row.feature);
-        const ids=groups.get(origin)??[];
-        ids.push(row.id);
-        groups.set(origin,ids);
+      if(!conversations||!counts)return;
+      let count=0;
+      const origins=new Set<Feature|undefined>();
+      for(const row of conversations){
+        const unread=counts.get(row.id)??0;
+        count+=unread;
+        if(unread>0)origins.add(featureOrigin(row.feature));
       }
-      const counts=await Promise.all([...groups].map(async ([origin,ids])=>{
-        const result=await supabase.from('messages').select('id',{count:'exact',head:true})
-          .in('conversation_id',ids).is('read_at',null).neq('sender_id',user.id);
-        return {origin,count:result.count,error:result.error};
-      }));
-      if(alive&&request===revision&&!counts.some(row=>row.error||row.count===null)){
-        setMessages({count:counts.reduce((sum,row)=>sum+(row.count??0),0),
-          origins:counts.filter(row=>(row.count??0)>0).map(row=>row.origin)});
-      }
+      setMessages({count,origins:[...origins]});
     };
     void load();
     const channel=supabase.channel('home-nav-notifications')
@@ -71,6 +79,7 @@ export function useHomeDockIndicators():WantissDockIndicators{
     return()=>{
       alive=false;
       clearTimeout(authReload);
+      unsubscribeCursor?.();
       auth.data.subscription.unsubscribe();
       void supabase.removeChannel(channel);
     };

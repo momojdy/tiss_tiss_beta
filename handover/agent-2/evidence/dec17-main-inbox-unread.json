@@ -1,0 +1,64 @@
+{
+  "consumerBase": "dc7646d7c1a4ba5c7d5967521b597b017bf7b07c",
+  "classification": "PASS",
+  "productionContacted": false,
+  "transport": "Real local HTTP through a loopback proxy and Docker exec TCP streams; no fabricated API response.",
+  "scenarios": [
+    {
+      "name": "Five synthetic accounts sign in through real local Supabase Auth",
+      "classification": "PASS"
+    },
+    {
+      "name": "A transactional upgrade removes the superseded membership policy and preserves client read-only grants",
+      "classification": "PASS"
+    },
+    {
+      "name": "Owned membership returns one owner row with the app’s business projection",
+      "classification": "PASS"
+    },
+    {
+      "name": "Foreign membership and business are excluded by RLS even without the app’s filter",
+      "classification": "PASS"
+    },
+    {
+      "name": "A legacy vendor without access needs approval and an existing vendor can still add a business",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business signup mode alone cannot turn empty membership into a workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Only staff approval of the reviewed application creates the first workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Anonymous sessions cannot read memberships or create businesses",
+      "classification": "PASS"
+    },
+    {
+      "name": "Main Inbox shows account-bound unread counts for a group outside its preview batch",
+      "classification": "PASS"
+    },
+    {
+      "name": "An unrelated Buyer can read their own inbox and cannot see the other group",
+      "classification": "PASS"
+    }
+  ],
+  "checks": [
+    {
+      "name": "buyer-inbox-bound-unread",
+      "beyondPreviewLimit": true,
+      "currentCursorReadback": true,
+      "dockBadge": true,
+      "accessibleHubBadge": true,
+      "foreignDenied": true,
+      "browserCursorWrites": 0
+    }
+  ],
+  "screenshotSHA256": {
+    "buyer-inbox-outside-preview-window.png": "4d9a2fcb6e4c05996ed4bc5860465c0c5cf9e0b67cccfc002774dd243c320a3c"
+  },
+  "nodeAssertions": 169,
+  "mode": "Mounted Chromium plus isolated Auth, PostgREST and PostgreSQL. Private WebSocket transport has a separate verification receipt."
+}

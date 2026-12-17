@@ -44,6 +44,7 @@ function restoreRecentAccountAndWishlist(file,source){
  return reverseEdits(file,source,reviewedDecember17.wishlist[file],'Reviewed Wishlist and Wanted presentation');
 }
 function restoreConsumerCopy(file,source){
+ source=reverseEdits(file,source,reviewedDecember17.mainInboxUnread[file],'Verified account-bound Main inbox and dock counts');
  source=reverseEdits(file,source,reviewedDecember17.creatorDraftEntry[file],'Verified Creator Drafts entry stays available during navigation');
  source=reverseEdits(file,source,reviewedDecember17.profileBackLabel[file],'Verified localized profile Back label');
  source=reverseEdits(file,source,reviewedDecember17.walletNotificationDetail[file],'Verified Wallet notification detail return');

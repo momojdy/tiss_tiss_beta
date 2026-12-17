@@ -1502,5 +1502,104 @@
         ]
       ]
     }
+  },
+  "mainInboxUnread": {
+    "src/screens/Main/home/BottomNav.tsx": {
+      "before": "41bba5557172a30a28866ce367f08a45d9d4ce1d",
+      "after": "bb77ad16da8242af460167743ac22715695795df",
+      "reverseEdits": [
+        [
+          321,
+          166,
+          ""
+        ],
+        [
+          851,
+          54,
+          "// One existing Home unread subscription, shared with Cart and Me; query semantics unchanged.\n"
+        ],
+        [
+          1396,
+          86,
+          ""
+        ],
+        [
+          1826,
+          240,
+          ""
+        ],
+        [
+          2089,
+          373,
+          "      const [conversations,notifications]=await Promise.all([\n        supabase.from('conversations').select('id,feature').contains('participant_ids',[user.id]),\n"
+        ],
+        [
+          2564,
+          58,
+          ""
+        ],
+        [
+          2940,
+          277,
+          "      if(conversations.error)return;\n      const groups=new Map<Feature|undefined,string[]>();\n      for(const row of conversations.data){\n        const origin=featureOrigin(row.feature);\n        const ids=groups.get(origin)??[];\n        ids.push(row.id);\n        groups.set(origin,ids);\n"
+        ],
+        [
+          3225,
+          49,
+          "      const counts=await Promise.all([...groups].map(async ([origin,ids])=>{\n        const result=await supabase.from('messages').select('id',{count:'exact',head:true})\n          .in('conversation_id',ids).is('read_at',null).neq('sender_id',user.id);\n        return {origin,count:result.count,error:result.error};\n      }));\n      if(alive&&request===revision&&!counts.some(row=>row.error||row.count===null)){\n        setMessages({count:counts.reduce((sum,row)=>sum+(row.count??0),0),\n          origins:counts.filter(row=>(row.count??0)>0).map(row=>row.origin)});\n      }\n"
+        ],
+        [
+          4064,
+          29,
+          ""
+        ]
+      ]
+    },
+    "src/screens/Main/mainMessagesScreen.tsx": {
+      "before": "9c7c7340c4062fe0c756833b5d79c1be3e9cddd8",
+      "after": "e6464eee5357d4c8e373823aa5b9a901ed878f73",
+      "reverseEdits": [
+        [
+          1161,
+          102,
+          ""
+        ],
+        [
+          42557,
+          0,
+          "   const groupIds=rows.filter(c=>c.feature==='group').map(c=>c.id);\n"
+        ],
+        [
+          42837,
+          76,
+          "   const [profilesRes,storesRes,latestRes,statesRes,countsRes]=await Promise.all([\n"
+        ],
+        [
+          43347,
+          103,
+          "    groupIds.length?supabase.from('message_participant_state').select('conversation_id,last_read_at').eq('user_id',uid).in('conversation_id',groupIds):Promise.resolve(null),\n    rows.length?supabase.rpc('wantiss_unread_message_counts'):Promise.resolve(null)\n"
+        ],
+        [
+          44398,
+          0,
+          "   const counts:Record<string,number>={};\n   ((countsRes?.data||[]) as any[]).forEach(m=>{if(rows.some(c=>c.id===m.conversation_id))counts[m.conversation_id]=Number(m.unread_count)||0;});\n   const cursors:Record<string,string|null>=Object.fromEntries(((statesRes?.data||[]) as any[]).map(x=>[x.conversation_id,x.last_read_at]));\n   groupIds.forEach(id=>{const cursor=cursors[id]||'1970-01-01T00:00:00Z';counts[id]=latest.filter(m=>m.conversation_id===id&&m.sender_id!==uid&&m.created_at>cursor).length;});\n"
+        ],
+        [
+          44699,
+          246,
+          "   setUnread(prev=>same(prev,counts)?prev:counts);\n"
+        ],
+        [
+          67655,
+          272,
+          ""
+        ],
+        [
+          112491,
+          4233,
+          " {attachmentMenu?<View style={[s.chatActionGrid,{paddingBottom:Math.max(10,insets.bottom)}]}>{([{label:'Camera',icon:'camera',run:()=>void pickAttachment('camera')},{label:'Album',icon:'image',run:()=>void pickAttachment('image')},{label:'Files',icon:'folder',run:()=>void pickAttachment('document')},{label:'Products',icon:'shopping-bag',run:()=>{setAttachmentMenu(false);setShareProductOpen(true);}},{label:'Contact card',icon:'user',run:openContactPicker}] as const).map(action=><Pressable accessibilityRole=\"button\" key={action.label} onPress={action.run} style={s.chatAction}><View style={s.chatActionTile}><ComposerIcon color={INK} name={action.icon} size={24}/></View><Text style={s.chatActionLabel}>{action.label}</Text></Pressable>)}</View>:null}</View>:loading?<View style={s.center}><ActivityIndicator color={MAGENTA}/><Text style={s.body}>Loading conversations…</Text></View>:error?<View style={s.center}><MaterialCommunityIcons name=\"alert-circle-outline\" size={30} color={MAGENTA}/><Text style={s.body}>{error}</Text><Pressable onPress={()=>{setLoading(true);void load()}} style={s.retry}><Text style={{color:'#FFF',fontWeight:'700'}}>Try again</Text></Pressable></View>:items.length===0?<View style={s.center}><View style={s.icon}><MaterialCommunityIcons name=\"message-text-outline\" size={30} color={MAGENTA}/></View><Text style={s.heading}>No conversations yet</Text><Text style={s.body}>When you start a conversation with someone on Wantiss, it will appear here.</Text></View>:<ScrollView contentContainerStyle={{padding:14}}>{items.filter(c=>(searchScope!=='Stores'||!searchOpen||c.feature==='goodies'||!!c.business_id)&&(searchScope!=='Groups'||!searchOpen||c.participant_ids.length>2)&&(!searchOpen||!searchQuery.trim()||searchScope==='History'||searchScope==='Contacts'||(c.title||'').toLowerCase().includes(searchQuery.trim().toLowerCase())||(lastMessages[c.id]?.body||'').toLowerCase().includes(searchQuery.trim().toLowerCase()))).sort((a,b)=>Number(!!conversationFlags[b.id]?.pinned)-Number(!!conversationFlags[a.id]?.pinned)||new Date(b.updated_at).getTime()-new Date(a.updated_at).getTime()).map(c=><Pressable key={c.id} onPress={()=>void openConversation(c)} style={s.row}>{c.feature==='goodies'&&c.ref_id&&storeCovers[c.ref_id]?<Image source={{uri:storeCovers[c.ref_id]}} style={{width:44,height:44,borderRadius:12,marginRight:12}} resizeMode=\"cover\"/>:c.feature==='friends'&&c.participant_ids?.find(id=>id!==currentUserId)&&contactProfiles[c.participant_ids.find(id=>id!==currentUserId)!]?.avatar_url?<Image source={{uri:contactProfiles[c.participant_ids.find(id=>id!==currentUserId)!].avatar_url!}} style={{width:44,height:44,borderRadius:22,marginRight:12}}/>:<Image source={{uri:DEFAULT_AVATAR}} style={{width:44,height:44,borderRadius:22,marginRight:12}}/>}<View style={{flex:1}}><View style={{flexDirection:'row',alignItems:'center',gap:6}}><Text style={s.conversationTitle}>{conversationDisplayName(c)}</Text>{conversationFlags[c.id]?.pinned?<MaterialCommunityIcons name=\"pin\" size={13} color={MAGENTA}/>:null}{conversationFlags[c.id]?.muted?<MaterialCommunityIcons name=\"bell-off-outline\" size={13} color={MUTED}/>:null}{c.feature==='friends'&&isPeerOnline(peerStatuses[c.participant_ids?.find(id=>id!==currentUserId)||''])?<View style={{width:8,height:8,borderRadius:4,backgroundColor:'#22C55E'}}/>:null}</View><Text style={[s.preview,drafts[c.id]?s.draftPreview:null]} numberOfLines={1}>{drafts[c.id]?'Draft: '+drafts[c.id]:(decodeAttachment(lastMessages[c.id]?.body||'')?('Shared '+(decodeAttachment(lastMessages[c.id]?.body||'')?.kind==='store'?'a store: ':decodeAttachment(lastMessages[c.id]?.body||'')?.kind==='product'?'a product: ':'an attachment: ')+(decodeAttachment(lastMessages[c.id]?.body||'')?.name||'')):stickerMessagePreview(lastMessages[c.id]?.body||''))}</Text></View><View style={s.rowRight}><Text style={s.rowDate}>{formatConversationDate(lastMessages[c.id]?.created_at||c.updated_at)}</Text>{!!unread[c.id]&&<View style={[s.badge,{backgroundColor:messageColor(c.feature)}]}><Text style={[s.badgeText,{color:contrastInk(messageColor(c.feature))}]}>{unread[c.id]}</Text></View>}</View></Pressable>)}</ScrollView>}\n"
+        ]
+      ]
+    }
   }
 }

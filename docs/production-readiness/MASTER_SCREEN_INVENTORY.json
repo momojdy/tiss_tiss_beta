@@ -3,7 +3,7 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "4a1a4c4f8543e937de84f74c69a9e80cf0ea453c0a336e05c218d9338df2068a",
+    "consumer": "f2c8de8bb2b98d2af1248760c114fde509c2f1a4eb0d3c5cb1fc5958ef500787",
     "admin": "c0fd50ec8efbf7802944e0a537462d50f031826e992656243c3c593c68c21e97"
   },
   "summaries": {
@@ -1135,8 +1135,8 @@
     ["WTX-FOLLOWING-C-d3154d7f0dae","consumer","consumer","following","dispatch","src/screens/Main/mainHomeScreen.tsx",146,"home/following",["PreviewFollowingFeed"],"explicit JSX mount","NOT_AUDITED"],
     ["WTX-GENERAL-C-b50e9aa5d1ad","consumer","consumer","general","overlay","src/screens/Main/mainHomeScreen.tsx",157,"Modal",[],"JSX candidate","NOT_AUDITED"],
     ["WTX-GENERAL-C-b50e9aa5d1ad-2","consumer","consumer","general","overlay","src/screens/Main/mainHomeScreen.tsx",160,"Modal",[],"JSX candidate","NOT_AUDITED"],
-    ["WTX-MEMBER-PROFILE-C-25b7173d7d9c","consumer","consumer","member-profile","dispatch","src/screens/Main/mainMessagesScreen.tsx",836,"member/moments/video",["MomentVideoModal"],"explicit JSX mount","NOT_AUDITED"],
-    ["WTX-GENERAL-C-e4ccbca49213","consumer","consumer","general","overlay","src/screens/Main/mainMessagesScreen.tsx",809,"PreviewChatQuickMenu",[],"JSX candidate","NOT_AUDITED"],
+    ["WTX-MEMBER-PROFILE-C-25b7173d7d9c","consumer","consumer","member-profile","dispatch","src/screens/Main/mainMessagesScreen.tsx",843,"member/moments/video",["MomentVideoModal"],"explicit JSX mount","NOT_AUDITED"],
+    ["WTX-GENERAL-C-e4ccbca49213","consumer","consumer","general","overlay","src/screens/Main/mainMessagesScreen.tsx",816,"PreviewChatQuickMenu",[],"JSX candidate","NOT_AUDITED"],
     ["WTX-GENERAL-C-714d466112d0","consumer","consumer","general","overlay","src/screens/Main/mainPersonalInformationScreen.tsx",105,"Modal",[],"JSX candidate","NOT_AUDITED"],
     ["WTX-GENERAL-C-fb45005eb7f1","consumer","consumer","general","overlay","src/screens/Main/mainQRIdentityScreen.tsx",301,"Modal",[],"JSX candidate","NOT_AUDITED"],
     ["WTX-GENERAL-C-41724c0e0908","consumer","consumer","general","overlay","src/screens/Main/mainQRIdentityScreen.tsx",302,"PreviewChatQuickMenu",[],"JSX candidate","NOT_AUDITED"],
