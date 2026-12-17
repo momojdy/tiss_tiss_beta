@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { WalletTopupGuide, type GuideRect, type TopupGuideStep } from './WalletTopupGuide';
-import { BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo, BackHandler, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WalletMethodList, type WalletMethodIcon } from '../../components/wallet/WalletMethodList';
 import { WalletNavIcon } from '../../components/wallet/WalletNavIcon';
@@ -101,30 +101,35 @@ export function WalletTopupDirectory({ methods, filters, query, onQuery, onCateg
   const [index,setIndex]=useState(0),[anchors,setAnchors]=useState<Record<string,GuideRect>>({}),[viewport,setViewport]=useState({width:0,height:0}),[offset,setOffset]=useState(0),[ready,setReady]=useState(false);
   const scroll=useRef<ScrollView>(null),offsetRef=useRef(0),contentHeight=useRef(0);
   const restored=useRef<Category|null>(null);
+  const [collapsed,setCollapsed]=useState<string[]>([]);
+  const [reduceMotion,setReduceMotion]=useState(false);
+  useEffect(()=>{let live=true;void AccessibilityInfo.isReduceMotionEnabled().then(value=>{if(live)setReduceMotion(value)}).catch(()=>{});const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReduceMotion);return()=>{live=false;sub.remove()}},[]);
+  const previousGuide=useRef(false);
   const step=steps[Math.min(index,steps.length-1)];
   const anchor=anchors[step?.key];
   const remember=(y:number)=>{offsetRef.current=y;scrollMemory.current[filters.category]=y;if(guideOpen)setOffset(y)};
   const restore=()=>{if(restored.current===filters.category||contentHeight.current===0||viewport.height===0)return;restored.current=filters.category;const y=Math.max(0,Math.min(scrollMemory.current[filters.category]??0,contentHeight.current-viewport.height));scroll.current?.scrollTo({y,animated:false});offsetRef.current=y;setOffset(y)};
   useEffect(()=>{restore()},[filters.category,viewport.height]);
-  useEffect(()=>{setIndex(0);setReady(false)},[guideOpen,signature]);
+  useEffect(()=>{setIndex(0);setReady(false);if(guideOpen&&!previousGuide.current){Keyboard.dismiss();setCollapsed([])}previousGuide.current=guideOpen},[guideOpen,signature]);
   useEffect(()=>{
     if(!guideOpen)return;
     const subscription=BackHandler.addEventListener('hardwareBackPress',()=>{onGuideClose();return true});
     return()=>subscription.remove();
   },[guideOpen,onGuideClose]);
   useEffect(()=>{
-    if(!guideOpen||!anchor||!viewport.height)return;
+    if(!guideOpen||!viewport.height)return;
     setReady(false);
+    if(!anchor){const timer=setTimeout(()=>setReady(true),600);return()=>clearTimeout(timer)}
     const max=Math.max(0,contentHeight.current-viewport.height);
     // Leave a clear area for a floating bubble; if the section is near the end,
     // the clamped scroll position naturally moves the bubble to its upper side.
     const target=Math.max(0,Math.min(max,anchor.y-Math.min(160,viewport.height*.31)));
     const moving=Math.abs(offsetRef.current-target)>5;
-    if(moving)scroll.current?.scrollTo({y:target,animated:true});
+    if(moving)scroll.current?.scrollTo({y:target,animated:!reduceMotion});
     else setOffset(offsetRef.current);
-    const timer=setTimeout(()=>{setOffset(offsetRef.current);setReady(true)},moving?480:40);
+    const timer=setTimeout(()=>{setOffset(offsetRef.current);setReady(true)},moving&&!reduceMotion?480:60);
     return()=>clearTimeout(timer);
-  },[guideOpen,index,signature,anchor?.x,anchor?.y,anchor?.width,anchor?.height,viewport.height]);
+  },[guideOpen,index,signature,anchor?.x,anchor?.y,anchor?.width,anchor?.height,viewport.height,reduceMotion]);
   const track=(key:string,rect:GuideRect)=>setAnchors(prev=>{const old=prev[key];return old&&old.x===rect.x&&old.y===rect.y&&old.width===rect.width&&old.height===rect.height?prev:{...prev,[key]:rect}});
   const nextStep=()=>{if(!ready)return;if(index+1>=steps.length){onGuideClose();return}setReady(false);setIndex(i=>i+1)};
   const shownAnchor=anchor?{...anchor,y:anchor.y-offset}:undefined;
@@ -161,8 +166,11 @@ export function WalletTopupDirectory({ methods, filters, query, onQuery, onCateg
       </ScrollView>
       </View>
       {groups.map(group=><View key={group.key} onLayout={e=>track(group.key,e.nativeEvent.layout)} style={styles.directoryGroup}>
-        <Text accessibilityRole="header" style={styles.heading}>{group.key==='remittance'?copy('topup_remittance_partners','Remittance partners'):labels[group.key]}</Text>
-        <WalletMethodList methods={group.items}/>
+        <Pressable accessibilityRole="button" accessibilityState={{expanded:!collapsed.includes(group.key)||guideOpen}} onPress={()=>setCollapsed(prev=>prev.includes(group.key)?prev.filter(key=>key!==group.key):[...prev,group.key])} style={styles.sectionHeader}>
+          <Text style={[styles.heading,styles.grow]}>{group.key==='remittance'?copy('topup_remittance_partners','Remittance partners'):labels[group.key]}</Text>
+          <View style={{transform:[{rotate:collapsed.includes(group.key)&&!guideOpen?'90deg':'-90deg'}]}}><WalletNavIcon name="chevron-right" size={16} color={styles.accent.color}/></View>
+        </Pressable>
+        {(!collapsed.includes(group.key)||guideOpen)&&<WalletMethodList methods={group.items}/>}
       </View>)}
       {!results.length && <View style={styles.empty}>
           <Text accessibilityLiveRegion="polite" style={styles.label}>{copy('topup_no_results', 'No methods match your search or filters.')}</Text>
@@ -263,6 +271,7 @@ const lightStyles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#F5F8F3' },
   directoryContent: { padding: 18, paddingBottom: 32, gap: 14 },
   directoryGroup: { gap: 8 },
+  sectionHeader: {flexDirection:'row',alignItems:'center',minHeight:36,gap:8},
   controls: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   search: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: StyleSheet.hairlineWidth, borderColor: '#E4EAE1' },
   input: { flex: 1, minHeight: 48, color: '#1A2517', fontSize: 15 },
