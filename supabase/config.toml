@@ -63,3 +63,7 @@ verify_jwt = true
 
 [functions.wallet-card-topup-webhook]
 verify_jwt = false
+
+# Dormant Phase 3 worker checks its independent server-only secret before claiming jobs.
+[functions.wantiss-import-worker]
+verify_jwt = false
