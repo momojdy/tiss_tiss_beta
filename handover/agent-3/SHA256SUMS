@@ -1,4 +1,4 @@
-58539f4c258ec75330c590d3f8727e4a7e2145896ce87a34b9223f1cb28539e9  ./AGENT_HANDOVER.md
+d5b9ee23cce69a6ec1d38e7dd7ed9bf60cc42ea638133aafbabe61f403d47e5c  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -27,11 +27,12 @@ efae37c5533fa0cac788b66b5a41ea817b37175df35ec828e93534fa9840099c  ./patches/0016
 f123d75b2798f3031afedd883aaee69bbbcf81f2e77a4805c0963c46b1536b90  ./patches/0017-habita-overlay-accessibility.patch
 fbfc7a0ec6ba2964331c4d227ea2beb681acc1c6948759a0c5991ef1efa9857c  ./patches/0018-services-control-accessibility.patch
 23305cb5616583bdeb6f19442719322af7e458dfc331eea28b97dce8b3affe5d  ./patches/0019-rideza-overlay-keyboard-accessibility.patch
-61a5ec2b7b274979bd5d654617fe78ec9af8235c2febc7e0f92728b5033b4edd  ./scripts/README.md
+ee9fb3c31daead0960ea4f736914fc567be490f8fe83e885113592c1f7690fb5  ./patches/0020-bidz-compact-controls-accessibility.patch
+1e82c2a2a6e8bc0eae4301da233a9b6e8d70266c1c36c863d71955eae72875de  ./scripts/README.md
 78ce5654edf138c159a605ebda6fd53031ea120595762ca555e53bf31e3acd2e  ./scripts/admin-home-visual.cjs
 b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy-bindings.cjs
 90730f03b752ad21a6e81c13703be2b226eef713b70f72e54ac419cedfcaf30d  ./scripts/copy-coverage.cjs
-42f72aec5e3144c8d38dc789c2705bb98b3c425635ef44226704d4154e1e19f0  ./scripts/feature-visual.cjs
+b1b5833b7e8cdd622f7473b03402f0e13220f51cc93795a6e49c4fc89dedc502  ./scripts/feature-visual.cjs
 3eb2f39ca4bc1123c03bd42014d4151f3229fabd190ba6091c46822e27c7f071  ./scripts/fixture.cjs
 3dacd7608506dc3895543b75b4a057bb2e090965ce16101959fe9240da92d8c8  ./scripts/member-visual.cjs
 1a2452e1e2f75fea3db6a3bc0412203574f5d95fd9f6aa4f60e3076cb0acdacf  ./scripts/purchase-visual.cjs
@@ -140,7 +141,7 @@ eff8967e33e10f3828fface85e867f4022263b59dd21f055e8803189f821a2b5  ./verification
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-ht.log
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-zh-Hans.log
 0ad534d51788ba0a1a6c20f479e16e468abe3f2e4db8efef5e67ca2f6200cd90  ./verification/main-purchase-failures.log
-57a808e3e7e71560975e0b23265ac634fa758136599faa885a2928949381173b  ./verification/next-visual/README.md
+c356ad8d37fb26eec7f61b1f153e66c863278ce7d0c19bec69302849dde6eacb  ./verification/next-visual/README.md
 811e3116a8649c2a0c56ff047410ae12cf86a789eee7a21ea29733f9fe2f462d  ./verification/next-visual/after-analytics-en-light.log
 1bb7bd375678f5ac5b184a1b16e05437869fa99cd36c497c3e2d8a7a14a4b08a  ./verification/next-visual/after-analytics-es-dark.log
 1b3ebee8fe1f9f714eccbec4bbd7bc5412e6ebe385ba31b31920df47a8f8ac16  ./verification/next-visual/after-analytics-fr-dark.log
@@ -156,7 +157,16 @@ e659ce61ccdc31e4db856b61f27d3885c0f12c33c8b05e41e7bf92ce54cee348  ./verification
 f108497037c954a08319ac39e06fda862c603a36af1ff6b58584914353bf9722  ./verification/next-visual/appearance-before-stayz.log
 103a5738617b38f824095a6a9c0568b4b94f477ab1f22a4b387daa3f10870050  ./verification/next-visual/appearance-persist-after.log
 01b1986fec0be7ca50b1de46f5eda8522c8168898f8b80ebac609dccf0809617  ./verification/next-visual/appearance-persist-before.log
+215355381119721582d7b5ef15c90134861cc9204894734d35a2992a4503e493  ./verification/next-visual/bidz-categories-before.png
+d4780a1e5129c92e983d12cfedb0b82941021926ad15c0b15244fae1ce02f12c  ./verification/next-visual/bidz-categories-fr-dark.png
 48cc5ab2d24e8194f872af772cedb43aac30eddf30b2da50bf3a99bda751a9eb  ./verification/next-visual/bidz-current-before.log
+ff4b46c07ec629f91b58614e6df78f660b920ada2f20b150ec0d1d70613a7da3  ./verification/next-visual/bidz-current-en-light.log
+6afe6cb85768a9b5de95e5ced30fdde37ed04497e7897fea9a347b9de9eb2de9  ./verification/next-visual/bidz-current-es-dark.log
+88b19a840575c63b0e920b0b2ad1e748973ce1c8aec4c1196503233d47cb8005  ./verification/next-visual/bidz-current-fr-dark.log
+aab9536f504acdac7bf2007fc949558f0e6bcf4ef352affb3b056b2109655252  ./verification/next-visual/bidz-current-ht-light.log
+d66a5d424005b6ce8c78cfa737975239adf718cc8405ceb8691380532c12acb7  ./verification/next-visual/bidz-current-regressions.log
+3e00a821a15ab3ad7509e26c81de7f1fdc31d47ee0f769b3559b2bd991531fc3  ./verification/next-visual/bidz-current-zh-Hans-dark.log
+725edf2aab40fe3437599395dc34018632942f8442a37e9a65db0950d390a7c0  ./verification/next-visual/bidz-my-bids-fr-dark.png
 fb13a4d9fe3df7498a8a1fb4d5952ce3334337d4f550516958c85253ab6ceef8  ./verification/next-visual/connections-before.log
 a5619a9dbd5b6266eee0586a551a7e09abc0793e4f99439aa5ff70bd5d4733ec  ./verification/next-visual/connections-en-light.log
 0505f8f77d53addc2b87a1da1d29d7192631f0642030b31728bb93018f2b5bd4  ./verification/next-visual/connections-fr-dark.log

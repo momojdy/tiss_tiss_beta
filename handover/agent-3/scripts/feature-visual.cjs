@@ -279,6 +279,10 @@ async function handle({ route, method, endpoint, url, respond }) {
           await root.getByText('You’re offline. Reconnect to check again.', { exact:true }).waitFor();
           const retry = button('Try again', root);
           result.retryButton = await retry.count() === 1;
+          if (result.retryButton) {
+            await retry.press('Enter');
+            await root.getByText('You’re offline. Reconnect to check again.', { exact:true }).waitFor();
+          }
           await setConnected(page, true);
           await root.getByText(unavailable, { exact:true }).waitFor();
           assert.equal(await search.inputValue(), 'synthetic auction search');

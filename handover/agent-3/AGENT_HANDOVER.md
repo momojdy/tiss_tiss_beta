@@ -30,9 +30,9 @@ Agent 3 prepared [patch 0017](patches/0017-habita-overlay-accessibility.patch) i
 
 [Patch 0019](patches/0019-rideza-overlay-keyboard-accessibility.patch) excludes the covered Rideza controls from keyboard and assistive-technology access, gives the dock tabs their text names and exposes the selected dock and department tabs. The normal Buyer route passed five account settings and matched the recovered fixture’s dock geometry, title weight and search radii. Consumer `98876212ebf71de941d9a0275af93cf3cd85c21c` and Admin `f52b6497dbba84fd8053119a6e024698e599785b` were the verification revisions. Agent 2 integration, access to `Rideza_V5_4_Corrected_Header.html`, approved translations and installed-device verification remain open. [Mounted evidence and reference comparison](verification/next-visual/README.md#rideza)
 
-## Bidz compact category and control reservation
+## Bidz compact category and control candidate
 
-Agent 3 reserves the compact category label spacing, selection metadata, and existing sort and retry controls in `src/screens/Bidz/BidzHomeScreen.tsx`. At 320 pixels, Chromium truncated Collectibles, omitted dock and My bids selection, and lacked button roles for sort and retry. The guarded browse and My bids states, search draft preservation, and offline recovery passed. Agent 2 retains integration. [Baseline](verification/next-visual/bidz-current-before.log)
+Agent 3 prepared [patch 0020](patches/0020-bidz-compact-controls-accessibility.patch) in `src/screens/Bidz/BidzHomeScreen.tsx`. The full Collectibles label fits on the compact web category row, the dock and My bids filters expose selection, and sort and retry work by keyboard. The normal Buyer route passed offline recovery and retained its search draft with the existing auction guard. Consumer `64561f9205dee39637fdde08f7eaa2e953fa96da` and Admin `f52b6497dbba84fd8053119a6e024698e599785b` were the verification revisions. Agent 2 retains integration. Approved localized copy, access to `Bidz_Homepage_Gavel.html`, and installed-device verification remain open. [Mounted evidence](verification/next-visual/README.md#bidz)
 
 ## Stayz Results recovery reservation
 

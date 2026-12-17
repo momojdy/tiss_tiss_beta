@@ -1,0 +1,12 @@
+✔ frozen reference registry exact and all 27 WebP images present (4.540162ms)
+✔ reference discovery has ten cards and editorial is separate from paid placement (0.275136ms)
+✔ native preview entry and canonical labels (1.021732ms)
+✔ one deadline renders differently across timezones (21.008598ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146.864182

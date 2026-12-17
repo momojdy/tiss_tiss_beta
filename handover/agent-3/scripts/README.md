@@ -121,3 +121,13 @@ node --test tests/rideza-homepage.test.cjs
 node_modules/.bin/tsc --noEmit
 node_modules/.bin/eslint src/screens/Rideza/RidezaHomeScreen.tsx
 ```
+
+For Bidz compact categories, guarded Browse and My bids, apply patch 0020 and export using the applicable build repair. Omit `EXPECT_BIDZ_CONTROLS` for the original route. Search uses synthetic data and simulated offline and online events in the browser context.
+
+```sh
+VISUAL_FEATURE=bidz VISUAL_MODE=dark VISUAL_LOCALE=fr EXPECT_BIDZ_CONTROLS=1 \
+  node handover/agent-3/scripts/feature-visual.cjs WEB_EXPORT OUTPUT
+node --test tests/bidz-homepage.test.cjs
+node_modules/.bin/tsc --noEmit
+node_modules/.bin/eslint src/screens/Bidz/BidzHomeScreen.tsx
+```
