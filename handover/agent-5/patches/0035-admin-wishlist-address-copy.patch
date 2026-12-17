@@ -1,0 +1,21 @@
+diff --git a/src/features/admin/screens/content/accountSurfaceCopy.json b/src/features/admin/screens/content/accountSurfaceCopy.json
+index ccd61121a049cbe632705efcb1dc290400f85263..b3d4670e3e9352c63279d5164139106e6ffdae4b 100644
+--- a/src/features/admin/screens/content/accountSurfaceCopy.json
++++ b/src/features/admin/screens/content/accountSurfaceCopy.json
+@@ -376,6 +376,7 @@
+   ]},
+   {"key":"dictionary.account.social.profilewishesscreen","group":"Social","title":"Wishlist and gift activity", "fields":[
+     {"id":"copy_bdd3a87192e7","fallback":"Back to Wishlist settings"},
++    {"id":"copy_added_address_unselected","fallback":"Address added. Choose it below to use it for your wishlist."},
+     {"id":"copy_d478d9d8706d","fallback":"My wishlist"},
+     {"id":"copy_aef9e9c8d658","fallback":"{name}’s wishlist"},
+     {"id":"copy_8e6fb07e10cb","fallback":"Close Wishlist settings"},
+@@ -433,6 +434,8 @@
+     {"id":"copy_34e626c27319","fallback":"Could not load your saved addresses."},
+     {"id":"copy_012ed72d5c4e","fallback":"Retry saved addresses"},
+     {"id":"copy_ee5c2ff2d9c4","fallback":"You have no saved delivery addresses yet."},
++    {"id":"copy_saved_address","fallback":"Saved address"},
++    {"id":"copy_save_address_failed","fallback":"Could not save this wishlist address."},
+     {"id":"copy_afaafde1b1f2","fallback":"Complete this address in your address book before using it."},
+     {"id":"copy_5e5716158247","fallback":"Add new address"}
+   ]},

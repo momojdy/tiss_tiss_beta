@@ -141,6 +141,29 @@ test('tracked CMS lifecycle and Creator contract in disposable PostgreSQL', asyn
         assert.deepEqual(await live(db, draftKey, locale), [{locale, version: 1, payload}]);
       }
     });
+    await t.test('Wishlist address guidance publishes as presentation in all five storage locales', async () => {
+      for (const locale of ['en', 'ht', 'fr', 'es', 'zh-CN']) {
+        const entries = {
+          'dictionary.account.social.wishlistaddresssettings': {
+            copy_saved_address: `Synthetic caption in ${locale}`,
+            copy_save_address_failed: `Synthetic recovery copy in ${locale}`,
+          },
+          'dictionary.account.social.profilewishesscreen': {
+            copy_added_address_unselected: `Synthetic selection guidance in ${locale}`,
+          },
+        };
+        for (const [key, payload] of Object.entries(entries)) {
+          await actor(db, editor);
+          const staged = await draft(db, key, locale, payload);
+          await actor(db, member);
+          assert.deepEqual(await live(db, key, locale), []);
+          await actor(db, publisher);
+          await publish(db, staged);
+          await actor(db, member);
+          assert.deepEqual(await live(db, key, locale), [{ locale, version: 1, payload }]);
+        }
+      }
+    });
     await t.test('Creator title publication requires its approved locale, nickname placeholder and Creole wording', async () => {
       await actor(db, editor);
       const wrongCreole = await draft(db, creator, 'ht', { friend_works_title: 'Travay {nickname}' });

@@ -105,3 +105,7 @@ Tiss Admin 5fbca5fdace541729ee7b9becfd1c3f2655f77c6
 Business Space overview counts candidate
 Consumer b4894263edc093cd6b190102fdaf6bd297311553
 Tiss Admin 5fbca5fdace541729ee7b9becfd1c3f2655f77c6
+
+Wishlist delivery confirmation and Account Studio guidance
+Consumer dc7646d7c1a4ba5c7d5967521b597b017bf7b07c
+Tiss Admin 05df9e45bf2e951c44167a81e552e828df170689

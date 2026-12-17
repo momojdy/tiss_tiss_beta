@@ -30,3 +30,5 @@ Business Space Security and Privacy uses `dictionary.account.vendor.businessspac
 [Main Home artwork patch 0027](HOME-ARTWORK-CONFIRMATION.md) verifies separate light and dark slots within the existing Home editor. An uncertain image publication can be read back without a repeat write. The existing category renderer uses the audited dark fallback until a usable authored asset is published.
 
 [Creator Work drafts patches 0030 and 0031](CREATOR-DRAFT-COPY.md) add 12 presentation fields under `dictionary.account.social.workdrafts`, including empty, retry, unconfirmed deletion and action copy. The existing cap, private captions and image ownership remain source-authoritative.
+
+[Wishlist delivery confirmation patches 0034 and 0035](WISHLIST-ADDRESS-CONFIRMATION.md) add three saved-address and recovery labels to the existing Account Studio screens. Delivery data and the selected destination are private Buyer data.

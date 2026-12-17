@@ -1,0 +1,52 @@
+Agent 5 Wishlist address confirmation candidates 0034 and 0035
+Consumer dc7646d7c1a4ba5c7d5967521b597b017bf7b07c
+Admin 05df9e45bf2e951c44167a81e552e828df170689
+Commands: see dec17/WISHLIST-ADDRESS-CONFIRMATION.md.
+
+Unpatched baseline on Consumer ba92662 and the previously integrated Admin registry
+not ok 1 - A5-WISHLIST-ADDRESS-01 confirms exact persisted preference after a lost write response
+not ok 2 - A5-WISHLIST-ADDRESS-02 rejects a different setting or an account switch before confirmation
+not ok 3 - A5-WISHLIST-ADDRESS-03 preserves the existing complete default and rejects malformed or foreign rows
+not ok 5 - A5-WISHLIST-ADDRESS-05 locks repeated selections and waits for a fresh read before new wishes use the address
+not ok 6 - A5-WISHLIST-ADDRESS-06 keeps the add-address handoff scoped and uses managed save notices
+not ok 7 - A5-WISHLIST-ADDRESS-07 exposes only the three new presentation fields in the paired Account Studio registries
+# tests 7
+# pass 1
+# fail 6
+
+Both patches, focused presentation, privacy and CMS regressions
+    # Subtest: Wishlist address guidance publishes as presentation in all five storage locales
+    ok 6 - Wishlist address guidance publishes as presentation in all five storage locales
+ok 7 - A5-WISHLIST-ADDRESS-01 confirms exact persisted preference after a lost write response
+ok 8 - A5-WISHLIST-ADDRESS-02 rejects a different setting or an account switch before confirmation
+ok 9 - A5-WISHLIST-ADDRESS-03 preserves the existing complete default and rejects malformed or foreign rows
+ok 10 - A5-WISHLIST-ADDRESS-04 exposes no address to a new viewer and ignores old owner callbacks
+ok 11 - A5-WISHLIST-ADDRESS-05 locks repeated selections and waits for a fresh read before new wishes use the address
+ok 12 - A5-WISHLIST-ADDRESS-06 keeps the add-address handoff scoped and uses managed save notices
+ok 13 - A5-WISHLIST-ADDRESS-07 exposes only the three new presentation fields in the paired Account Studio registries
+# tests 22
+# pass 22
+# fail 0
+
+Adjacent address and Creator session tests
+# tests 5
+# pass 5
+# fail 0
+
+Agent 4 native PostgreSQL fixture, private address and Creator permissions
+    # Subtest: connections hide private fields and private wishlist destinations stay owner-scoped
+    ok 1 - connections hide private fields and private wishlist destinations stay owner-scoped
+# tests 6
+# pass 6
+# fail 0
+
+Paired Admin Home parity
+# tests 202
+# pass 202
+# fail 0
+
+Both TypeScript checks and configured Consumer lint: exit 0.
+
+Both application patches pass whitespace and clean-index applicability checks.
+
+Only synthetic data was used. No hosted Supabase access or publication was needed.

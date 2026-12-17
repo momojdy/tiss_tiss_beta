@@ -17,7 +17,7 @@ Agent 1 still needs to identify the approved feature-level order producer, merch
 
 ## Replay
 
-Patch [0032](../patches/0032-consumer-workspace-order-read-scope.patch) changes only `BusinessSpaceMarketplaceScreens.tsx`. Agent 2 owns the file reservation confirmation and source integration. No migration is included. With package dependencies installed, run from the isolated Consumer checkout. Set `HANDOVER_DIR` to the absolute path of the Consumer repository's `handover/agent-5` directory.
+Patch [0032](../patches/0032-consumer-workspace-order-read-scope.patch) changes only `BusinessSpaceMarketplaceScreens.tsx`. Agent 2 integrated at Consumer `dc7646d7c1a4ba5c7d5967521b597b017bf7b07c` and verified the exact order in mounted Business Space. [Integration receipt](../../agent-2/evidence/dec17-business-legacy-orders.json). No migration is included. With package dependencies installed, run from the isolated Consumer checkout. Set `HANDOVER_DIR` to the absolute path of the Consumer repository's `handover/agent-5` directory.
 
 ```bash
 git apply --check --whitespace=error "$HANDOVER_DIR/patches/0032-consumer-workspace-order-read-scope.patch"
