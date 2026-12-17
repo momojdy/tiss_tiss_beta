@@ -92,7 +92,7 @@ async function install(page, origin, { language = 'English', handle } = {}) {
   return { blocked, sideEffects };
 }
 
-async function visit({ origin, viewport, reducedMotion = 'no-preference', language, handle, setupPage, exercise }) {
+async function visit({ origin, viewport, reducedMotion = 'no-preference', language, handle, setupPage, exercise, business = false }) {
   const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM, args: ['--no-sandbox'] } : {});
   try {
     const context = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: true, isMobile: true,
@@ -106,10 +106,12 @@ async function visit({ origin, viewport, reducedMotion = 'no-preference', langua
     const button = (name, scope = page) => scope.getByRole('button', { name, exact: typeof name === 'string' });
     const label = name => page.getByText(name, { exact: true }).filter({ visible: true }).first();
     const signIn = async () => {
+      if (business) await button('B&P 2P').click();
       await page.getByPlaceholder('Email', { exact: true }).fill(user.email);
       await page.getByPlaceholder('Password', { exact: true }).fill('synthetic-only');
       await button('Sign in').click();
-      await page.getByTestId('home-search-input').waitFor();
+      if (business) await button('Overview').waitFor();
+      else await page.getByTestId('home-search-input').waitFor();
     };
     try {
       await page.goto(origin);

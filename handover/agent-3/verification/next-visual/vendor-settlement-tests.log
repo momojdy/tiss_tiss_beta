@@ -1,0 +1,26 @@
+✔ financial summaries reject malformed amounts rather than inventing zero balances (106.13782ms)
+✔ transport and backend errors never expose server details; actionable codes use owned messages (268.451244ms)
+✔ summary responses are bound to the requested business and empty successful protocols fail closed (35.983602ms)
+✔ settlement history rejects corrupt financial rows and preserves real signed ledger amounts (399.353064ms)
+✔ settlement summaries reject nondecimal money and fractional timing while retaining legitimate zero (28.392946ms)
+✔ Goodies-only businesses use the scoped dashboard while unrelated and mixed feature dashboards keep their existing API (16.250857ms)
+✔ Goodies dashboard rejects malformed financial metrics instead of rendering a false zero (474.711616ms)
+✔ currency quotes match positive PostgreSQL decimal rounding and reject unsupported precision (15.676663ms)
+✔ commission and payout requests retain their idempotency keys and send explicit server quote expectations (13.371127ms)
+✔ Goodies vendor language uses the main account locale codes and never writes another signed-in account (20.400253ms)
+✔ the actual payout form shows unavailable/retry instead of spendable zero on a failed summary (81.152692ms)
+✔ the actual payout form locks repeated taps until the first request resolves (68.296278ms)
+✔ new vendor copy uses its selected locale and never serves unfinished Creole (26.476927ms)
+✔ the actual Goodies balance panel never presents a failed summary as zero earnings (31.082088ms)
+✔ equal editable settlement captions cannot change tab or filter destinations (106.810066ms)
+✔ payout destination method and country selection survive identical edited captions (97.814941ms)
+✔ own-driver countdown never fabricates a wait when server eligibility is immediate and fails closed on unknown scope (53.194014ms)
+✔ explicit Goodies workspace keeps mixed-business financial totals scoped and other contexts unchanged (28.407918ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2302.358892

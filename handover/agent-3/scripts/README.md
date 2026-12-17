@@ -165,3 +165,17 @@ node --test --test-name-pattern='WTX-TB-001' tests/home-design-preview.test.cjs
 node_modules/.bin/eslint src/screens/Main/profilePreview/membership/WardrobeImportPreview.tsx
 node_modules/.bin/tsc --noEmit
 ```
+
+## Vendor Overview managed copy
+
+Use Consumer `f6d282e8f3502d17e00bdfaf3ca6f3f62d3af7a6`. Expo-export the original source for the baseline. Export again after applying 0025 for the candidate. The Browser runner uses the ordinary B&P 2P sign-in and intercepts the CMS and merchant reads. Set `VENDOR_CASE` to `setup`, `active` or `action-error`.
+
+```sh
+VENDOR_CASE=action-error VENDOR_ERROR_BASELINE=1 VISUAL_MODE=dark VISUAL_LOCALE=fr \
+  node handover/agent-3/scripts/vendor-overview-visual.cjs BASELINE_EXPORT OUTPUT
+VENDOR_CASE=action-error VISUAL_MODE=dark VISUAL_LOCALE=fr VISUAL_CAPTURE=1 \
+  node handover/agent-3/scripts/vendor-overview-visual.cjs CANDIDATE_EXPORT OUTPUT
+node --test tests/goodies-settlement.test.cjs
+node_modules/.bin/eslint src/screens/businessSpace/BusinessSpaceHomeScreen.tsx
+node_modules/.bin/tsc --noEmit
+```

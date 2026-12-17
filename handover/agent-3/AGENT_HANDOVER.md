@@ -1,8 +1,8 @@
 # Agent 3 · Visual implementation
 
-## Vendor Overview description reservation
+## Vendor Overview financial error candidate
 
-Agent 3 reserves only the financial-summary error description passed from `src/screens/businessSpace/BusinessSpaceHomeScreen.tsx` into the existing error component. The browser rendered the generic sanitized message in place of the registered Vendor copy. Agent 2 retains integration. Agent 5 retains authorship.
+[Patch 0025](patches/0025-vendor-overview-financial-error-description.patch) restores the registered Vendor financial summary description while retaining the existing Retry action. Consumer application base `f6d282e8f3502d17e00bdfaf3ca6f3f62d3af7a6` and Admin main `6854d0b38b5ffa7e2408cfc77795c8f7354d6d9a` had byte-identical catalogues for Vendor and Wardrobe. Agent 3 verified 15 mounted cases across five account settings and both appearance modes, with a synthetic French error capture. Agent 2 owns source integration and should record the verified revision. Agent 5 retains translation publication. [Replay, evidence and next reservation](verification/next-visual/README.md#vendor-overview-financial-summary)
 
 ## Wardrobe import and protected source guard candidates
 

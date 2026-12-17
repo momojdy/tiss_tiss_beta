@@ -1,0 +1,9 @@
+diff --git a/src/screens/businessSpace/BusinessSpaceHomeScreen.tsx b/src/screens/businessSpace/BusinessSpaceHomeScreen.tsx
+index a7ae75b..8864eeb 100644
+--- a/src/screens/businessSpace/BusinessSpaceHomeScreen.tsx
++++ b/src/screens/businessSpace/BusinessSpaceHomeScreen.tsx
+@@ -62,3 +62,3 @@ export function Home() {
+       </Pressable> : null}
+-      {sum.l&&!d ? <Skel h={140} /> : sum.e||!d ? <ErrBox e={accountCopy('vendor_financial_summary_unavailable','Financial summary unavailable.')} retry={() => { sum.reload(); app.bump(); }} /> : <WalletCard available={d.available} pending={d.pending} title={isGoodiesWorkspace(app)?accountCopy("copy_d14661766dcc", "GOODIES AVAILABLE"):undefined} payoutLabel={isGoodiesWorkspace(app)?d.wallet_ready?"Wantiss Wallet":"Create Wantiss Wallet":undefined} />}
++      {sum.l&&!d ? <Skel h={140} /> : sum.e||!d ? <ErrBox description={accountCopy('vendor_financial_summary_unavailable','Financial summary unavailable.')} retry={() => { sum.reload(); app.bump(); }} /> : <WalletCard available={d.available} pending={d.pending} title={isGoodiesWorkspace(app)?accountCopy("copy_d14661766dcc", "GOODIES AVAILABLE"):undefined} payoutLabel={isGoodiesWorkspace(app)?d.wallet_ready?"Wantiss Wallet":"Create Wantiss Wallet":undefined} />}
+       {act.e ? <ErrBox e={act.e} retry={act.reload} /> : act.l&&!act.d ? <Skel h={65} /> : null}
