@@ -2,6 +2,12 @@
 
 December 17, 2026. WP-03 and the visual portions of WP-09 and WP-36 are active. Reviewed Consumer `4d8b18a0613fdf5dfe4520abeceea9c8e6c55133` and Tiss Admin `d3a4adb007e359e528747a16744d7dd4b96a2be6`.
 
+## Verified build repair
+
+The latest Consumer main failed TypeScript and Expo export after the managed Size Archive copy change at `4d8b18a`. The isolated patch restores the original numeric tutorial comparison and preserves the copy lookups. It applies to that base and passes TypeScript and Expo web export. Agent 2 can integrate this single-file patch independently of the visual suite. [Application patch](patches/0001-size-archive-tutorial-syntax.patch) · [Build result](verification/size-archive-build.log)
+
+Agent 4 can reproduce the current Main and purchase result of 290/314 and the scoped appearance and member regression pass of 22/22. [Regression readback](verification/protected-regressions.md)
+
 ## December 14 evidence recovered
 
 - The Profile Privacy candidate is retained as [historical source](history/profile-privacy-dec14.superseded.patch). Its tested base was Consumer `39eb67d35fdd7912e4eb7590acedb101531dc3fe`. The current implementation already has Main appearance, semantic controls, retry and newer consent handling. The older patch is superseded. [Historical error state](history/profile-privacy-dark-error.png) · [English light pixel comparison](history/profile-privacy-light-pixels.log)

@@ -1,0 +1,12 @@
+Consumer 4d8b18a0613fdf5dfe4520abeceea9c8e6c55133
+Admin d3a4adb007e359e528747a16744d7dd4b96a2be6
+
+Before patch
+node_modules/.bin/tsc --noEmit
+src/screens/Main/profilePreview/SizeArchivePreview.tsx(65,2093): error TS1005: '}' expected.
+Expo export --platform web also failed at the same file and expression.
+
+After 0001-size-archive-tutorial-syntax.patch
+node_modules/.bin/tsc --noEmit: exit 0, no diagnostics.
+Expo export --platform web with offline environment and synthetic publishable fixture: exit 0.
+git apply --cached --check handover/agent-3/patches/0001-size-archive-tutorial-syntax.patch: exit 0.

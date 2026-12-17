@@ -1,0 +1,28 @@
+not ok 2 - Pinduoduo-inspired groups scroll through all six with compact Join now buttons
+not ok 6 - browse-channel search opens an empty draft and Home product colors alternate by row
+not ok 7 - Home card photo and text insets reveal original colors without affecting plain catalog tiles
+not ok 8 - Home tile supports both a primary tap and a separately accessible seller comparison action
+not ok 33 - preview implementation has no network, persistent account storage, or commerce write dependencies
+not ok 35 - seller comparison preserves the selected merchant and never silently changes the cart price
+not ok 60 - design-only commercial safeguards survive removal of consumer-facing prototype labels
+not ok 113 - seller chat header separates shop name, thin three sliders and non-floating black Wantiss Quick Menu
+not ok 125 - both conversations use the black settings dropdown, gallery and independent quick menu
+not ok 129 - shop message management is accessible in Me Notifications only and stays design-only
+not ok 133 - WTX-TB-001 previously approved General surfaces remain locked at the pre-purchase baseline
+not ok 173 - Phase 0.8 preserved extraction: src/screens/Main/mainHomeScreen.tsx
+not ok 273 - WTX-TB-003 freezes existing approved Home source, with exact authorized integrations
+not ok 288 - Founder correction: Home, Cart and Me use the same dock with selected color and scoped preview owner
+not ok 289 - Founder-approved Me typography and row glyphs preserve all font sizes and authorized source
+not ok 291 - WTX-TB-004 locked Me and separate local profile journey
+not ok 292 - WTX-TB-004B uses glass surfaces and shared wishlist/preview avatar without changing Me
+not ok 293 - WTX-TB-004C profile badges enter shared gift activity and privacy
+not ok 294 - WTX-TB-004D gift bubbles float around the private avatar, respecting motion and existing gift history
+not ok 295 - WTX-TB-004G centered gift bubbles and inline compact social recognition
+not ok 296 - WTX-TB-004H compact membership and glass journey cards retain preview actions
+not ok 298 - WTX-TB-005 recording membership preview, tier eligibility and protected host integration
+not ok 299 - WTX-TB-005B original Wantiss membership visual identity preserves interactions
+not ok 313 - personal information and both privacy routes resolve controls from Main dark appearance
+# tests 314
+# pass 290
+# fail 24
+# skipped 0
