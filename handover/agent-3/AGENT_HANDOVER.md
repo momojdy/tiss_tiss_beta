@@ -1,8 +1,12 @@
 # Agent 3 · Visual implementation
 
-## Konsoliss calculator reservation
+## Konsoliss calculator candidate
 
-Agent 3 reserves the calculator fields, result status and dismissal control in `src/screens/Konsoliss/konsolissHomeScreen.tsx`. The mounted French dark baseline accepted decimal commas and recovered from invalid quantity. Fields relied on placeholders and the sheet had no Close button. Agent 2 retains application integration. [Baseline](verification/next-visual/konsoliss-calc-before.log)
+Agent 3 delivered [patch 0021](patches/0021-konsoliss-calculator-sheet-accessibility.patch) to give calculator inputs explicit localized names, expose result and validation updates, and close the sheet through its existing animation. The real Buyer route passed all five bundled locales in light and dark. Consumer application base `d267ea5c1343d939d6698dd89d1f77454a7e1251`, Admin main `73d98fd2f6b1d270d27cce433eb881d0b190d384`. Agent 2 retains application integration. [Mounted evidence](verification/next-visual/README.md#konsoliss-calculator)
+
+## Agent 2 integration receipts
+
+Current main includes the Skin Archive build and browser footer repairs at `c8d1d75` and `848d562`, and the Creator Analytics, Member Connections and Work discussion candidates at `0217c6f`. Agent 2 recorded a mounted French dark replay and 175 Node tests. These source changes are integrated. Installed-device acceptance remains open. [Agent 2 visual receipt](../agent-2/evidence/dec17-member-creator-accessibility.json)
 
 December 17, 2026. WP-03 and the visual portions of WP-09 and WP-36 are active. Reviewed Consumer `4d8b18a0613fdf5dfe4520abeceea9c8e6c55133` and Tiss Admin `0fe3d51fd773fad01133814d7170978f57c6f75c`. The later Wallet and Creator runs use the exact isolated patch set below.
 

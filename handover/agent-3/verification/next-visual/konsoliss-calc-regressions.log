@@ -1,0 +1,28 @@
+✔ five locales resolve their own published row, English fallback and no drafts (9.908459ms)
+✔ translation publication requires review and immutable placeholder names (2.808368ms)
+✔ CBM calculator rejects malformed, negative, infinite and noninteger inputs (0.47172ms)
+✔ homepage bottom navigation and formerly inactive cards execute real handlers (456.988467ms)
+✔ Konsoliss help submits one confirmed ticket; errors preserve drafts (538.026378ms)
+✔ unverified occupancy stays unavailable and unassigned state never invents warehouse quantities (1134.526238ms)
+✔ support service requires authentication and confirms ambiguous inserts against the same owned UUID (6.496201ms)
+✔ reserved CBM with no loaded cargo gets an illustrative 3D preview, not the empty demo or fake physical fill (351.804925ms)
+✔ real loaded-mode 3D animation does not increase real loaded volume or convert reservations into solid red cartons (2.874418ms)
+✔ assigned customer with zero physically loaded CBM sees reservation animation without rewriting genuine other-cargo occupancy (291.04868ms)
+✔ demo selector is preview-only; real data hooks never query a demo container (full scenario coverage: konsoliss-preview-states.test.cjs) (251.434634ms)
+✔ live container input contains verified inbound, not a demo or guessed value (288.428195ms)
+✔ production homepage renders a single verified snapshot, not legacy mock data (1125.822719ms)
+✔ all five homepage catalogs have every label and preserve placeholders; drafts and unreviewed labels do not override bundled locale (7.998704ms)
+✔ top-right percentage uses actual verified 68 CBM occupancy at exact endpoints (1021.910634ms)
+✔ real homepage segment widths, no fixed gaps, solid tracks with unknown data distinguished by labels and absent segments (1867.911457ms)
+✔ actual React homepage effects rotate every seven seconds, manual switch restarts dwell, cleanup cancels timers (852.869339ms)
+✔ homepage loads the account-selected locale and retains last verified public copy on refresh failure (282.892395ms)
+✔ account switching immediately clears prior locale and ignores an older CMS response (94.225549ms)
+✔ consumer refresh receives a newly published reviewed CMS label; a draft and an invalid placeholder remain invisible (51.074475ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8847.958005

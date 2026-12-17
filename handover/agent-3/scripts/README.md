@@ -131,3 +131,12 @@ node --test tests/bidz-homepage.test.cjs
 node_modules/.bin/tsc --noEmit
 node_modules/.bin/eslint src/screens/Bidz/BidzHomeScreen.tsx
 ```
+
+For Konsoliss use patch 0021 and the normal Consumer export. Omit `EXPECT_KONSOLISS_CALC` for the original sheet. The runner resolves the existing locale catalogue and uses synthetic dimensions.
+
+```sh
+VISUAL_FEATURE=konsoliss VISUAL_MODE=dark VISUAL_LOCALE=fr EXPECT_KONSOLISS_CALC=1 \
+  node handover/agent-3/scripts/feature-visual.cjs WEB_EXPORT OUTPUT
+node --test tests/konsoliss-homepage.test.cjs tests/konsoliss-language-hook.test.cjs
+node_modules/.bin/tsc --noEmit
+```

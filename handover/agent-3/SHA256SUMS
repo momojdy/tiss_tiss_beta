@@ -1,4 +1,4 @@
-04257abde5a3b9587a90e310482475975e25cc0329e0f28ef1f1524248532413  ./AGENT_HANDOVER.md
+38e2e50cce435c157d205be29aefa7b0409f897cece8b53f30777b49c992c3bb  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -28,7 +28,8 @@ f123d75b2798f3031afedd883aaee69bbbcf81f2e77a4805c0963c46b1536b90  ./patches/0017
 fbfc7a0ec6ba2964331c4d227ea2beb681acc1c6948759a0c5991ef1efa9857c  ./patches/0018-services-control-accessibility.patch
 23305cb5616583bdeb6f19442719322af7e458dfc331eea28b97dce8b3affe5d  ./patches/0019-rideza-overlay-keyboard-accessibility.patch
 ee9fb3c31daead0960ea4f736914fc567be490f8fe83e885113592c1f7690fb5  ./patches/0020-bidz-compact-controls-accessibility.patch
-1e82c2a2a6e8bc0eae4301da233a9b6e8d70266c1c36c863d71955eae72875de  ./scripts/README.md
+2b6c40eecaf0bdb5428ae838befba538fe703900cb275c1563c9e7e068ab9b33  ./patches/0021-konsoliss-calculator-sheet-accessibility.patch
+5e1ddfd72246747e8aa3ff4448bf668611c775a74e079851ab51f4e6297d172c  ./scripts/README.md
 78ce5654edf138c159a605ebda6fd53031ea120595762ca555e53bf31e3acd2e  ./scripts/admin-home-visual.cjs
 b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy-bindings.cjs
 90730f03b752ad21a6e81c13703be2b226eef713b70f72e54ac419cedfcaf30d  ./scripts/copy-coverage.cjs
@@ -141,7 +142,7 @@ eff8967e33e10f3828fface85e867f4022263b59dd21f055e8803189f821a2b5  ./verification
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-ht.log
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-zh-Hans.log
 0ad534d51788ba0a1a6c20f479e16e468abe3f2e4db8efef5e67ca2f6200cd90  ./verification/main-purchase-failures.log
-c356ad8d37fb26eec7f61b1f153e66c863278ce7d0c19bec69302849dde6eacb  ./verification/next-visual/README.md
+88f88f40c522e7dcd3cbf87f6915a2aeec12c600ece1a7a992f788ae0f531421  ./verification/next-visual/README.md
 811e3116a8649c2a0c56ff047410ae12cf86a789eee7a21ea29733f9fe2f462d  ./verification/next-visual/after-analytics-en-light.log
 1bb7bd375678f5ac5b184a1b16e05437869fa99cd36c497c3e2d8a7a14a4b08a  ./verification/next-visual/after-analytics-es-dark.log
 1b3ebee8fe1f9f714eccbec4bbd7bc5412e6ebe385ba31b31920df47a8f8ac16  ./verification/next-visual/after-analytics-fr-dark.log
@@ -212,6 +213,13 @@ ff2d9e0c3ffdb2f12278c2c8561f2d791efda252d165d3b946841fdaaedec09d  ./verification
 05c2536226c490c05faad79242dc743e326e2b8454c509181b8f3cbc792f684e  ./verification/next-visual/habita-regressions.log
 3a0b1a86ba3d0677830f7411b56b8563d939bdf0af15e1636f32354c435c8beb  ./verification/next-visual/habita-zh-Hans-dark.log
 0c9caf2b88d87a7df1f88c52cf9e651adf64e9df587300cc4156f9804fc302a1  ./verification/next-visual/konsoliss-calc-before.log
+9942ad787369b832c8ed3b9c1da81ed1a166441fdd07ccb34ec0ae97a9eac3fe  ./verification/next-visual/konsoliss-calc-en-light.log
+7e233aea5950a652db7f59b2d79e7387c9b316dcdee9785279227330ef0e9eb3  ./verification/next-visual/konsoliss-calc-es-dark.log
+c8b729278b67534b52312e635581bdc94e62693bce5036a2c597e37b9dccb00c  ./verification/next-visual/konsoliss-calc-fr-dark.log
+c15220aadbb2edba538547f06dc73583864d1738d49a2acd6469480f953492fa  ./verification/next-visual/konsoliss-calc-ht-light.log
+c30d37602fa4baabed96e8df340eec57e1af642c11e07ee9ef200db2cf5dfa3e  ./verification/next-visual/konsoliss-calc-regressions.log
+a0694b6418852fc3d8faf5dfbbb740dce3f57395164f590358ef27f7e076d94a  ./verification/next-visual/konsoliss-calc-zh-Hans-dark.log
+2468470b237f89fed64439549f8c64b0b84b506f779b01de01d2e180aa8619b6  ./verification/next-visual/konsoliss-calculator-fr-dark.png
 b73efda16f93d623670a1f5a0c372c37ef22e4887ae77550981998ac2139bb94  ./verification/next-visual/locale-goodies-es.log
 37e3f60c92d2db54f7a8642562eef9b3e20ba9ce238c7435c359acc3e70d2870  ./verification/next-visual/locale-goodies-fr.log
 75f0edc27094f06b90173e87081264e55c936762bc1df0f7b81a81aa4dab60ed  ./verification/next-visual/locale-goodies-ht.log
