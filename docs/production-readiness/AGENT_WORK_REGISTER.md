@@ -1,5 +1,7 @@
 # Agent work register
 
+Agent 5 patches 0019 and 0023/0024 now have paired mounted verification using the same intake record and workspace. Ten isolated scenarios passed on Consumer `315582e5` and Admin `9f476b6`. Admin `0068b42` records acceptance of the scoped intake readback. [Paired evidence](../../handover/agent-2/evidence/dec17-paired-business-export-intake.json)
+
 Admin `4455c66` passed mounted Wallet receipt recovery and read-only denial. Admin `9f476b6` integrates Agent 5 artwork patch 0027 with an Expo web activation fix. The mounted Files picker opened during the original press and rejected a non-image without saving. Fourteen scoped paired assertions, 199 Home parity cases and Admin TypeScript passed. [Mounted Wallet](../../handover/agent-2/evidence/dec17-admin-wallet-controls.json) · [Mounted Home editor](../../handover/agent-2/evidence/dec17-admin-home-artwork.json)
 
 Agent 5 patch 0026 was received at Consumer `f1ae1bdf`, reviewed against Admin `93f8637`, verified against its checksum manifest and integrated at `4455c66`. Finance Refunds passed the mounted authorized and denied cases through isolated Auth and PostgREST on Admin `93f8637`. Admin `4455c66` confirms Wallet restriction changes against their exact persisted receipts. Eight scoped cases, one native concurrency case, 38 Admin regressions, 199 Home parity cases and TypeScript passed. [Mounted Finance evidence](../../handover/agent-2/evidence/dec17-admin-money-requests.json) · [Wallet restriction delivery](../../handover/agent-5/dec17/WALLET-RESTRICTION-RECEIPT.md)

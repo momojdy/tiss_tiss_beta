@@ -1,0 +1,71 @@
+{
+  "consumerSource": "315582e505be8290d297908e7a6874c09e17047b",
+  "adminSource": "9f476b6dcd36c3cf86fb29d53c026579ac7600bd",
+  "classification": "PASS",
+  "transport": "Real local HTTP through a loopback proxy and Docker exec TCP streams; no fabricated API response.",
+  "productionContacted": false,
+  "scenarios": [
+    {
+      "name": "Five synthetic accounts sign in through real local Supabase Auth",
+      "classification": "PASS"
+    },
+    {
+      "name": "A transactional upgrade removes the superseded membership policy and preserves client read-only grants",
+      "classification": "PASS"
+    },
+    {
+      "name": "Owned membership returns one owner row with the app’s business projection",
+      "classification": "PASS"
+    },
+    {
+      "name": "Foreign membership and business are excluded by RLS even without the app’s filter",
+      "classification": "PASS"
+    },
+    {
+      "name": "A legacy vendor without access needs approval and an existing vendor can still add a business",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business signup mode alone cannot turn empty membership into a workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Only staff approval of the reviewed application creates the first workspace",
+      "classification": "PASS"
+    },
+    {
+      "name": "Anonymous sessions cannot read memberships or create businesses",
+      "classification": "PASS"
+    },
+    {
+      "name": "Business Space sends one scoped export intake and shows its persisted receipt",
+      "classification": "PASS"
+    },
+    {
+      "name": "Admin Support reads the exact Business Space intake from the same PostgreSQL fixture",
+      "classification": "PASS"
+    }
+  ],
+  "viewport": "390×852",
+  "checks": [
+    {
+      "name": "business-data-export-intake",
+      "persistedReceipt": true,
+      "exactWorkspace": true,
+      "foreignDenied": true,
+      "submitted": 1
+    },
+    {
+      "name": "admin-business-export-intake",
+      "sameReceipt": true,
+      "sameWorkspace": true,
+      "readOnly": true,
+      "unrelatedStaffDenied": true,
+      "returnedToOverview": true
+    }
+  ],
+  "screenshotSHA256": {
+    "business-data-export-intake.png": "477432aaa34b6a068961ffda60c2caf9be2f72144647e1528915324b0ae47df8",
+    "admin-business-export-intake.png": "afe279a08db58586cf18957e09196f2c1c8279c2071703705155846be4d9792b"
+  }
+}

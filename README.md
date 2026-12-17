@@ -1,5 +1,7 @@
 # Wantiss app (Expo + React Native)
 
+Mounted Business Space and Tiss Admin read the same saved Support receipt in one isolated Supabase fixture. One workspace request persisted, the requester and authorized staff saw its exact references, and a foreign owner and staff member without Support access were denied. Ten scenarios passed. Export fulfillment remains open. [Paired intake evidence](handover/agent-2/evidence/dec17-paired-business-export-intake.json)
+
 Admin `4455c66` passed mounted Wallet receipt recovery and read-only denial. Admin `9f476b6` integrates Agent 5 artwork patch 0027 with an Expo web activation fix. The mounted Files picker opened during the original press and rejected a non-image without saving. Fourteen scoped paired assertions, 199 Home parity cases and Admin TypeScript passed. [Mounted Wallet](handover/agent-2/evidence/dec17-admin-wallet-controls.json) · [Mounted Home editor](handover/agent-2/evidence/dec17-admin-home-artwork.json)
 
 Finance Refunds passed the mounted authorized and denied cases through isolated Auth and PostgREST on Admin `93f8637`. Admin `4455c66` confirms Wallet restriction changes against their exact persisted receipts. Eight scoped cases, one native concurrency case, 38 Admin regressions, 199 Home parity cases and TypeScript passed. [Mounted Finance evidence](handover/agent-2/evidence/dec17-admin-money-requests.json) · [Wallet restriction delivery](handover/agent-5/dec17/WALLET-RESTRICTION-RECEIPT.md)
