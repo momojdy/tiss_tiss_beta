@@ -1,4 +1,4 @@
-5310cddf0a74a35511e4e308541a8c99c6d317b6d6bd6483d0d348deb0f3fe45  ./AGENT_HANDOVER.md
+8bb25f405ebf382464fe492e445815c36d947423900831f5e1ce69596668b4a3  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -33,7 +33,8 @@ ff78bc937bebd7603a9029d3d78f934afffc82704dd21677bf15eecf4344684d  ./patches/0022
 fca00551d41d03a1acf328249c2e3d4c1c1d0f561ae4e7e18092a4dd2ba59ad9  ./patches/0023-wardrobe-album-selection-accessibility.patch
 0a8945db9e4ab95296877fa5b7feb3fe18d4a4c4280f47810d51c2a251f86cb3  ./patches/0024-membership-and-wardrobe-exact-source-guard.patch
 48a7c0e3819ffa9a97d10287131b4ece50023515bc99127957197914d58c4795  ./patches/0025-vendor-overview-financial-error-description.patch
-44cb7683ff8cd0b8d6ffe818ada03162ea4dca4211768c115ed1bc6712dbd238  ./scripts/README.md
+ffc0add3d1b6ee4c24ca47f34e7c2b434586cdb37438e0d0652945f450345ca5  ./patches/0026-vendor-overview-compact-workspace-header.patch
+1c50c7f801d8c2a7092bc4c4a19a49adad854228d80dac703ee7fc2b7cd1c215  ./scripts/README.md
 78ce5654edf138c159a605ebda6fd53031ea120595762ca555e53bf31e3acd2e  ./scripts/admin-home-visual.cjs
 4faa07d66628700b2fd98fc81a4d6b7a80d0d8658f5e70ee76df16380ff3b81b  ./scripts/check-membership-source-guard.cjs
 b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy-bindings.cjs
@@ -42,7 +43,7 @@ a156255031bdb8849a119531bfbac7708aaf35ed3038115de25fca6df0156e04  ./scripts/feat
 e797f681558006b6c44183ba7ebe57ca890465ec1bc425cf9090f6f25c04eb78  ./scripts/fixture.cjs
 340e64e9af44254dede0c633d75a4e45af7a1a836e554a1a46d200458e321696  ./scripts/member-visual.cjs
 1a2452e1e2f75fea3db6a3bc0412203574f5d95fd9f6aa4f60e3076cb0acdacf  ./scripts/purchase-visual.cjs
-5c0e9b0e3706358d77f1e9cd49a5c9b79cd7029349e56f6371f850439a8adcce  ./scripts/vendor-overview-visual.cjs
+45fadf2bb4e8a2474820e0d0f2a63fd37c90869395c6c5e61a63af8cf64c7a91  ./scripts/vendor-overview-visual.cjs
 8111fbe14b80c78028ec53c7cc7addc5bb51f872c1ba6106295fefd00bec384b  ./scripts/wallet-visual.cjs
 881c66c1e2bb0a8a662f539f6daa8846eb8ed99e85b383271f3a0da605b45628  ./verification/dec17-integration/README.md
 eff8967e33e10f3828fface85e867f4022263b59dd21f055e8803189f821a2b5  ./verification/dec17-integration/a11y-sizes-light-en.log
@@ -148,7 +149,7 @@ eff8967e33e10f3828fface85e867f4022263b59dd21f055e8803189f821a2b5  ./verification
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-ht.log
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-zh-Hans.log
 0ad534d51788ba0a1a6c20f479e16e468abe3f2e4db8efef5e67ca2f6200cd90  ./verification/main-purchase-failures.log
-241b0c0e9c314d3f1329de373fddd78252e5fd14f124ff2c7555f35d2bead618  ./verification/next-visual/README.md
+fe3285238e7412a86a557ff5a9024185a19ee309b5fc9fc74557a9595a754307  ./verification/next-visual/README.md
 811e3116a8649c2a0c56ff047410ae12cf86a789eee7a21ea29733f9fe2f462d  ./verification/next-visual/after-analytics-en-light.log
 1bb7bd375678f5ac5b184a1b16e05437869fa99cd36c497c3e2d8a7a14a4b08a  ./verification/next-visual/after-analytics-es-dark.log
 1b3ebee8fe1f9f714eccbec4bbd7bc5412e6ebe385ba31b31920df47a8f8ac16  ./verification/next-visual/after-analytics-fr-dark.log
@@ -265,6 +266,13 @@ d02a00d12385056300b66db4a04bbbe7146bdcd07188e30cbef6d718a3c94d47  ./verification
 888ad32e755d18a6eaff0d5267b89165e1c7c5952ef5d0cd3497426dc8d39113  ./verification/next-visual/stayz-recovery-light.log
 88eb12faf3677d134316ccc6b4c61301c68efd4ee308789c51e2c9068780a21f  ./verification/next-visual/stayz-results-recovery-light.png
 c7324adcffbff3ac5562f7f77374431298bcef48bfbfa54168952f22ffb912ff  ./verification/next-visual/stayz-saved-dark.png
+eba7b97d9c39b12c9d813369a966ffde4132ecb65e07e0cfc8e0b559e12732cc  ./verification/next-visual/vendor-compact-header-before.log
+430c49ff84c8509736feb67973b92a088d42f44691b97d16365125adf9efe70e  ./verification/next-visual/vendor-header-en-light.log
+59e1ef97f365cca6dd9972f8a9d50c94a3386ccc49a2647cffcad38a46001749  ./verification/next-visual/vendor-header-es-dark.log
+eda662d0f7ff1758c6bf52abd78fa7c8eb6ace79769ca5d466e9bf3e8c501232  ./verification/next-visual/vendor-header-fr-dark.log
+095d668e06ace20c048602fb0ed0e0e058701c9815ea3edbad203d96c182e6fd  ./verification/next-visual/vendor-header-fr-dark.png
+8744e65415681a04ebe97e0b8c75cc8bcc1fc9f3da4cebd2a2b2dcf450798df9  ./verification/next-visual/vendor-header-ht-light.log
+a3d2eedc911c445e5d83d37e7f85da161bd091015a0fca5641d6544e8af5214f  ./verification/next-visual/vendor-header-zh-Hans-dark.log
 0ec5d5a067e71f0dae228ab9ee43167ca20f92558be87a0de341b8f30b700c06  ./verification/next-visual/vendor-overview-baseline.log
 1981b65475c31a90b3afaead6166fa7a26d4d0e8dd40732739fbc3ba3da32aee  ./verification/next-visual/vendor-overview-en-light.log
 4b482209ba1567ee931883c66870c4f40d288a01f14e8171dc7bc2c41a98318b  ./verification/next-visual/vendor-overview-es-dark.log

@@ -179,3 +179,12 @@ node --test tests/goodies-settlement.test.cjs
 node_modules/.bin/eslint src/screens/businessSpace/BusinessSpaceHomeScreen.tsx
 node_modules/.bin/tsc --noEmit
 ```
+
+For the compact Vendor workspace header, compare a candidate export with 0025 to one with 0025 and 0026. The action-error fixture includes the existing status pill and a controlled financial retry.
+
+```sh
+VENDOR_CASE=action-error VENDOR_HEADER_CHECK=1 VENDOR_HEADER_BASELINE=1 VISUAL_MODE=dark VISUAL_LOCALE=fr \
+  node handover/agent-3/scripts/vendor-overview-visual.cjs EXPORT_WITH_0025 OUTPUT
+VENDOR_CASE=action-error VENDOR_HEADER_CHECK=1 VISUAL_MODE=dark VISUAL_LOCALE=fr VISUAL_CAPTURE=1 \
+  node handover/agent-3/scripts/vendor-overview-visual.cjs EXPORT_WITH_0025_AND_0026 OUTPUT
+```

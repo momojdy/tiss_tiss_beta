@@ -4,6 +4,10 @@
 
 [Patch 0025](patches/0025-vendor-overview-financial-error-description.patch) restores the registered Vendor financial summary description while retaining the existing Retry action. Consumer application base `f6d282e8f3502d17e00bdfaf3ca6f3f62d3af7a6` and Admin main `6854d0b38b5ffa7e2408cfc77795c8f7354d6d9a` had byte-identical catalogues for Vendor and Wardrobe. Agent 3 verified 15 mounted cases across five account settings and both appearance modes, with a synthetic French error capture. Agent 2 owns source integration and should record the verified revision. Agent 5 retains translation publication. [Replay, evidence and next reservation](verification/next-visual/README.md#vendor-overview-financial-summary)
 
+## Vendor Overview compact header candidate
+
+[Patch 0026](patches/0026-vendor-overview-compact-workspace-header.patch) resolves the one-letter workspace name observed beside the Action required pill at 320 pixels. The full synthetic name fits in two lines and the existing switcher opens by keyboard. Chromium passed representative setup, verified and action-required states across five account settings. The reserved application scope is `Header` in `BusinessSpaceShared.tsx`. Agent 2 retains integration and should replay 0025 and 0026 together. [Source, screenshots and replay](verification/next-visual/README.md#vendor-overview-compact-workspace-header)
+
 ## Wardrobe import and protected source guard candidates
 
 Agent 3 delivered [0023](patches/0023-wardrobe-album-selection-accessibility.patch) for album photo selection and the Back label in `WardrobeImportPreview.tsx`. Chromium verified selection, keyboard import, simulated camera return and sheet dismissal across five account language settings. Consumer `11b65a827b2f66e111af6224116e4e52d054c31d` and Admin `17ef9b460d6ca673e745ce761405ad124e36beab` were current for the replay. Agent 5 retains paired catalogues and authored copy. [Reproduction and PNG](verification/next-visual/README.md#wardrobe-import)

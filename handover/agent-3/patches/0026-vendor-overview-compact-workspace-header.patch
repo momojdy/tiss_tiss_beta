@@ -1,0 +1,28 @@
+diff --git a/src/screens/businessSpace/BusinessSpaceShared.tsx b/src/screens/businessSpace/BusinessSpaceShared.tsx
+index 262f875..79c4441 100644
+--- a/src/screens/businessSpace/BusinessSpaceShared.tsx
++++ b/src/screens/businessSpace/BusinessSpaceShared.tsx
+@@ -1077,2 +1077,6 @@ export function Header() {
+   const app = useApp(), s = useS(), t = useTheme(), b = app.biz;
++  const { width } = useWindowDimensions();
++  const hasStatusPill = b.verification !== 'verified' && b.verification !== 'setup';
++  const compactStatus = width < 360 && hasStatusPill;
++  const statusPill = hasStatusPill ? <StatusPill s={b.verification} /> : null;
+   const palette=usePaletteDocument(), mode=app.dark?'dark':'light';
+@@ -1084,3 +1088,3 @@ export function Header() {
+   return (
+-    <View style={[s.row, { gap: 11 }]}>
++    <View style={[s.row, { gap: 11 }, compactStatus && { alignItems: 'flex-start' }]}>
+       <Avatar text={initials(app.name || app.email)} size={44} radius={15} onPress={() => app.sheet('profile')} />
+@@ -1088,7 +1092,8 @@ export function Header() {
+         <Text style={{ fontSize: 19, fontWeight: '800', color: t.ink }} numberOfLines={1}>{greeting()}, {(app.name || 'there').split(' ')[0]}</Text>
+-        <Pressable onPress={() => app.sheet('switch')} style={[s.row, { gap: 5, marginTop: 3 }]}>
+-          <Text style={{ color: t.mute, fontWeight: '700', fontSize: 13, flexShrink: 1 }} numberOfLines={1}>{b.name}</Text>
+-          {b.verification === 'verified' ? <Icon name="check-decagram" size={15} color={t.blue} /> : b.verification === 'setup' ? null : <StatusPill s={b.verification} />}
++        <Pressable accessibilityRole="button" accessibilityLabel={b.name} onPress={() => app.sheet('switch')} style={[s.row, { gap: 5, marginTop: 3 }]}>
++          <Text style={{ color: t.mute, fontWeight: '700', fontSize: 13, flexShrink: 1 }} numberOfLines={compactStatus ? 2 : 1}>{b.name}</Text>
++          {b.verification === 'verified' ? <Icon name="check-decagram" size={15} color={t.blue} /> : compactStatus ? null : statusPill}
+           <Icon name="chevron-down" size={15} color={t.mute} />
+         </Pressable>
++        {compactStatus ? <View style={{ alignSelf: 'flex-start', marginTop: 3 }}>{statusPill}</View> : null}
+       </View>

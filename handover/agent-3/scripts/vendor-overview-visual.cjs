@@ -11,6 +11,8 @@ const mode = process.env.VISUAL_MODE || 'light';
 const code = process.env.VISUAL_LOCALE || 'en';
 const scenario = process.env.VENDOR_CASE || 'setup';
 const baseline = process.env.VENDOR_ERROR_BASELINE === '1';
+const checkHeader = process.env.VENDOR_HEADER_CHECK === '1';
+const oldHeader = process.env.VENDOR_HEADER_BASELINE === '1';
 assert(['light', 'dark'].includes(mode));
 assert(['setup', 'action-error', 'active'].includes(scenario));
 const languages = { en:'English', ht:'Kreyòl Ayisyen', fr:'Français', es:'Español', 'zh-Hans':'简体中文' };
@@ -71,7 +73,22 @@ async function run() {
         return false;
       },
       async exercise({ page, button, fixture }) {
-        await page.getByText(business.name, { exact:true }).first().waitFor();
+        const workspace = page.getByText(business.name, { exact:true }).first();
+        await workspace.waitFor();
+        let header;
+        if (checkHeader) {
+          header = await workspace.evaluate(node => {
+            const style = getComputedStyle(node);
+            return { width:node.clientWidth, contentWidth:node.scrollWidth, height:node.clientHeight, contentHeight:node.scrollHeight, clamp:style.webkitLineClamp };
+          });
+          const compact = viewport.width < 360 && scenario === 'action-error';
+          if (compact && !oldHeader) {
+            assert.equal(header.clamp, '2');
+            assert.ok(header.contentHeight <= header.height + 1, 'workspace name should fit on two lines');
+          } else if (compact) {
+            assert.ok(header.contentWidth > header.width, 'single-line baseline truncates the workspace name');
+          }
+        }
         const visible = async id => {
           const element = page.getByText(label(id), { exact:true }).first();
           await element.waitFor();
@@ -110,7 +127,13 @@ async function run() {
         assert.ok(cmsReads.has('en'));
         if (code !== 'en') assert.ok(cmsReads.has(code));
         assert.deepEqual(fixture.sideEffects, []);
-        console.log(JSON.stringify({scenario, code, mode, viewport, ids, baseline, cmsReads:[...cmsReads], financialReads}));
+        if (checkHeader && !oldHeader) {
+          const switcher = button(business.name);
+          await switcher.focus();
+          await switcher.press('Enter');
+          await page.getByText('Switch business', { exact:true }).first().waitFor();
+        }
+        console.log(JSON.stringify({scenario, code, mode, viewport, ids, baseline, header, cmsReads:[...cmsReads], financialReads}));
       },
     });
   } finally {
