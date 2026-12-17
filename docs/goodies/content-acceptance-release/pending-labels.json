@@ -3,5 +3,60 @@
     "id": "lbl.notifsUnread",
     "text": "Unread",
     "status": "draft"
+  },
+  {
+    "id": "lbl.reviewProfileUnavailable",
+    "text": "This profile is unavailable.",
+    "status": "draft"
+  },
+  {
+    "id": "lbl.wallet.closeExchangeInfo",
+    "text": "Close exchange information",
+    "status": "draft"
+  },
+  {
+    "id": "lbl.wallet.currency",
+    "text": "Wallet currency",
+    "status": "draft"
+  },
+  {
+    "id": "lbl.wallet.estimatedBalanceNotice",
+    "text": "Estimated balance. Your Wallet balance stays in USD.",
+    "status": "draft"
+  },
+  {
+    "id": "lbl.wallet.exchangeInfoDone",
+    "text": "Got it",
+    "status": "draft"
+  },
+  {
+    "id": "lbl.wallet.exchangeMarginInfo",
+    "text": "About the exchange margin",
+    "status": "draft"
+  },
+  {
+    "id": "lbl.wallet.exchangeRateExplanation",
+    "text": "Wantiss includes a 0.77% margin in the exchange rate to help cover conversion costs and protect against rate changes. The converted balance is for reference. Your Wallet balance stays in USD.",
+    "status": "draft"
+  },
+  {
+    "id": "lbl.wallet.exchangeRateTitle",
+    "text": "About the exchange rate",
+    "status": "draft"
+  },
+  {
+    "id": "lbl.wallet.hideBalance",
+    "text": "Hide balance",
+    "status": "draft"
+  },
+  {
+    "id": "lbl.wallet.retry",
+    "text": "Retry wallet balance",
+    "status": "draft"
+  },
+  {
+    "id": "lbl.wallet.showBalance",
+    "text": "Show balance",
+    "status": "draft"
   }
 ]

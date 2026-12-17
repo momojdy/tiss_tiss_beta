@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "scope": "wantiss-qa:goodies-fulfillment:v1",
+  "environment": "disposable local PostgreSQL and local Auth",
+  "source": "src/features/Goodies/README.md",
+  "existingRunner": "scripts/goodies-local-api-scenarios.cjs",
+  "lifecycle": "disposable-local-runner",
+  "surfaceIds": {
+    "consumer": "WTX-GOODIES-C-648387fe241c",
+    "business": "WTX-BUSINESS-DISPATCH-V-ea1e21fd286a",
+    "admin": "WTX-GOODIES-ADMIN-MODULES-A-d86853eafa55"
+  },
+  "variants": [
+    "pickup",
+    "platform-courier",
+    "own-driver"
+  ],
+  "cases": [
+    {
+      "key": "pickup/bakery-counter",
+      "variant": "pickup",
+      "description": "Bakery counter collection",
+      "product": "Sourdough loaf",
+      "id": "8c6cfa97-579b-50eb-999a-4dcb16da0e86",
+      "recordReference": {
+        "consumer": "orderId",
+        "business": "orderId",
+        "admin": "orderId",
+        "supabase": "goodies_orders.id"
+      }
+    },
+    {
+      "key": "pickup/produce-stall",
+      "variant": "pickup",
+      "description": "Produce stall collection",
+      "product": "Seasonal fruit box",
+      "id": "0d824830-e910-5b26-b9ca-a1dd85f9a3a4",
+      "recordReference": {
+        "consumer": "orderId",
+        "business": "orderId",
+        "admin": "orderId",
+        "supabase": "goodies_orders.id"
+      }
+    },
+    {
+      "key": "pickup/coffee-roaster",
+      "variant": "pickup",
+      "description": "Coffee roaster collection",
+      "product": "House coffee beans",
+      "id": "c824981b-f524-51f4-a2ec-8b19a68f0a24",
+      "recordReference": {
+        "consumer": "orderId",
+        "business": "orderId",
+        "admin": "orderId",
+        "supabase": "goodies_orders.id"
+      }
+    },
+    {
+      "key": "platform-courier/lunch-delivery",
+      "variant": "platform-courier",
+      "description": "Restaurant lunch courier",
+      "product": "Vegetable rice bowl",
+      "id": "2ece1a46-89a2-55d4-8ed9-8addf053d122",
+      "recordReference": {
+        "consumer": "orderId",
+        "business": "orderId",
+        "admin": "orderId",
+        "supabase": "goodies_orders.id"
+      }
+    },
+    {
+      "key": "platform-courier/pantry-delivery",
+      "variant": "platform-courier",
+      "description": "Pantry replenishment courier",
+      "product": "Breakfast pantry pack",
+      "id": "fec0f131-febd-5c1a-b24d-c194b878f0ff",
+      "recordReference": {
+        "consumer": "orderId",
+        "business": "orderId",
+        "admin": "orderId",
+        "supabase": "goodies_orders.id"
+      }
+    },
+    {
+      "key": "platform-courier/flower-delivery",
+      "variant": "platform-courier",
+      "description": "Florist bouquet courier",
+      "product": "Seasonal flower bouquet",
+      "id": "a9739ffc-1d88-5cb4-b28f-5744ba628103",
+      "recordReference": {
+        "consumer": "orderId",
+        "business": "orderId",
+        "admin": "orderId",
+        "supabase": "goodies_orders.id"
+      }
+    },
+    {
+      "key": "own-driver/family-dinner",
+      "variant": "own-driver",
+      "description": "Restaurant own-driver handoff",
+      "product": "Family dinner tray",
+      "id": "ec2975b9-6a5b-5f3e-9515-1e392f415d3a",
+      "recordReference": {
+        "consumer": "orderId",
+        "business": "orderId",
+        "admin": "orderId",
+        "supabase": "goodies_orders.id"
+      }
+    },
+    {
+      "key": "own-driver/market-order",
+      "variant": "own-driver",
+      "description": "Market own-driver handoff",
+      "product": "Fresh greens box",
+      "id": "484f56e0-4106-5d54-bcde-b1cc0f07f838",
+      "recordReference": {
+        "consumer": "orderId",
+        "business": "orderId",
+        "admin": "orderId",
+        "supabase": "goodies_orders.id"
+      }
+    },
+    {
+      "key": "own-driver/bread-delivery",
+      "variant": "own-driver",
+      "description": "Bakery own-driver handoff",
+      "product": "Mixed breakfast rolls",
+      "id": "7258b49f-071f-5ee3-a482-7fd33b1e6846",
+      "recordReference": {
+        "consumer": "orderId",
+        "business": "orderId",
+        "admin": "orderId",
+        "supabase": "goodies_orders.id"
+      }
+    }
+  ],
+  "namespace": "8c05d275-7735-4dd2-99bc-f7884d51380a"
+}

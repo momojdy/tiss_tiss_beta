@@ -1,0 +1,10 @@
+Consumer application base be250c3b, Admin catalogue acf946d, Node 22.23.5, Deno 2.9.6.
+Agent 4 patches 0001 through 0003 passed sequential context checks. Updated test harness dependencies for saved addresses, Wallet restriction messages, review-profile requests and the Business Space Wallet return ref.
+PASS: node --test tests/qa/*.test.cjs tests/goodies-local-cms-lifecycle.test.cjs tests/goodies-bootstrap.test.cjs tests/home-market-content-sync.test.cjs tests/goodies-reviews.test.cjs (30/30).
+PASS: npm run check:goodies-cms (1,918 source fields and 34 routes).
+PASS: npm run test:goodies (338 passed, zero failed or skipped).
+PASS: offline Deno Stripe signature cases (5/5, synthetic payloads, no provider call).
+PASS: isolated Goodies fulfilment fixtures (38 scenarios, nine order examples and database restore). Exact API runner before the final broad browser review.
+Admin local results: 199/199 Home parity, 23/23 pinned Goodies CMS, TypeScript, 12/12 Konsoliss and isolated Konsoliss PostgreSQL.
+Admin hosted validation 49997455914 and Habita 49997455786 passed at acf946d.
+Open: full Consumer API/browser restore on the latest app export and hosted exact-revision verification. Consumer Home 276/289 and purchase protection 19/20 retain their failing gates.

@@ -14,6 +14,9 @@ const adminAndroid=args.includes('--admin-android-serial')?value('--admin-androi
 const approvalBrowser=args.includes('--approval-admin-root');
 const discoveryFixture=args.includes('--buyer-discovery-fixture');
 const courierFixture=args.includes('--courier-browser-fixture');
+const fulfillmentFixtures=args.includes('--fulfillment-fixtures');
+assert.ok(!fulfillmentFixtures || (!businessSpaceOnly && !adminBrowser && !useStripe && !walletGroup),
+ 'Fulfillment fixtures use the local Goodies API flow without a payment provider.');
 assert.ok(!approvalBrowser || (businessSpaceOnly && useStorage && args.includes('--browser-root') && !adminBrowser),
  'The paired approval check requires both web exports and isolated Business Space Storage.');
 assert.ok(!approvalBrowser || (value('--approval-admin-root') && !value('--approval-admin-root').startsWith('--')), 'Provide the Admin web export path.');
@@ -53,7 +56,7 @@ function jwt(role){const encode=obj=>Buffer.from(JSON.stringify(obj)).toString('
 const anonKey=jwt('anon'),serviceKey=jwt('service_role');
 const privateValues=[jwtSecret,anonKey,serviceKey];
 const redact=value=>privateValues.reduce((text,secret)=>text.split(secret).join('[redacted]'),String(value));
-let started=false,networkCreated=false,proxy,cmsProcess,cmsPort,sandbox,activeDataDirectory=path.join(state,'data');
+let started=false,networkCreated=false,proxy,stopCms,cmsPort,sandbox,activeDataDirectory=path.join(state,'data');
 const report={observedAt:new Date().toISOString(),scope:'Actual local Auth/PostgREST/'+(useStorage?'Storage/':'')+'SQL with synthetic users and balances. Not hosted or physical-device acceptance.',productionContacted:false,hostedTestCreated:false,images,scenarios:[]};
 function service(kind,port,settings){
  const name=network+'-'+kind;containers.push(name);
@@ -163,7 +166,7 @@ async function main(){
  const api=await localTransport(auth,rest,storage);await ready(api,'/auth/v1/health');await ready(api,'/rest/v1/');if(storage)await ready(api,'/storage/v1/status');
  const base='http://127.0.0.1:'+api.port;
  if(useCms){
-  const runtime=await require('./goodies-local-cms.cjs')({denoBin:fs.realpathSync(value('--deno-bin')),state,env,base,serviceKey});cmsPort=runtime.port;cmsProcess=runtime.child;
+  const runtime=await require('./goodies-local-cms.cjs')({denoBin:fs.realpathSync(value('--deno-bin')),state,env,base,serviceKey});cmsPort=runtime.port;stopCms=runtime.stop;
  }
  const {createClient}=require('@supabase/supabase-js'),client=key=>createClient(base,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const admin=client(serviceKey),anonymous=client(anonKey),actors={};
@@ -212,7 +215,7 @@ async function main(){
  await scenario('Distinct role accounts sign in through real local Auth and retrieve their own account',async()=>assert.equal(new Set(Object.values(actors).map(actor=>actor.id)).size,roles.length));
  // Scenario module uses actual signed-in SDK clients. Seed operations are confined to the fresh local socket.
  const storageProof=storage?require('./goodies-local-storage.cjs')({actors,anonymous,pg,scenario,report}):null;
- const afterRestore=await require('./goodies-local-api-scenarios.cjs')({actors,anonymous,service:admin,pg,scenario,report,storageProof,courierFixture});
+ const afterRestore=await require('./goodies-local-api-scenarios.cjs')({actors,anonymous,service:admin,pg,scenario,report,storageProof,courierFixture,fulfillmentFixtures});
  if(useCms)await require('./goodies-local-cms-scenarios.cjs')({actors,anonymous,pg,scenario,report});
  if(sandbox)await sandbox.run({actors,pg,scenario,state,env,base,api,anonKey,serviceKey,denoBin:fs.realpathSync(value('--deno-bin'))});
  if(args.includes('--browser-root')){
@@ -236,12 +239,20 @@ async function main(){
 }
 async function cleanup(){
  if(sandbox)try{await sandbox.dispose();}catch(error){process.exitCode=1;report.sandboxCleanupError=redact(error.message);console.error('Sandbox cleanup needs attention: '+report.sandboxCleanupError);}
- if(cmsProcess)cmsProcess.kill();
+ if(stopCms)try{await stopCms();}catch(error){process.exitCode=1;report.cmsCleanupError=redact(error.message);console.error('CMS cleanup failed: '+report.cmsCleanupError);}
  if(proxy){proxy.closeAllConnections();await new Promise(resolve=>proxy.close(resolve));}
  for(const name of containers.reverse())try{docker(['rm','-f',name]);}catch{}
  if(networkCreated)try{docker(['network','rm',network]);}catch{}
  if(started)try{execFileSync(path.join(nativeBin,'pg_ctl'),['-D',activeDataDirectory,'-m','fast','-w','stop'],{env,stdio:'ignore'});}catch{console.error('Local cluster stop failed; inspect '+state);return;}
  fs.rmSync(state,{recursive:true,force:true});
+ if(fulfillmentFixtures){
+  assert.ok(!fs.existsSync(state),'Fixture database directory remained after teardown.');
+  const localContainers=docker(['ps','-a','--filter','name='+network,'--format','{{.Names}}']).trim();
+  assert.equal(localContainers,'','Fixture containers remained after teardown.');
+  const localNetworks=docker(['network','ls','--filter','name='+network,'--format','{{.Name}}']).trim();
+  assert.equal(localNetworks,'','Fixture network remained after teardown.');
+  report.fulfillmentCleanup='Disposable database directory, containers and network removed.';
+ }
 }
 main().catch(error=>{
  report.error=redact(error.message).slice(0,1000);console.error(report.error);process.exitCode=1;
@@ -251,6 +262,7 @@ main().catch(error=>{
   for(const line of (result.stdout+result.stderr).split('\n'))try{const entry=JSON.parse(line);if(['error','fatal',50,60].includes(entry.level))console.error(redact(JSON.stringify({service:name.split('-').at(-1),message:entry.msg,error:entry.error})).slice(0,1500));}catch{}
  }
 }).finally(async()=>{
- await cleanup();report.classification=process.exitCode?'FAIL':'PASS';
+ try{await cleanup();}catch(error){process.exitCode=1;report.cleanupError=redact(error.message);console.error(report.cleanupError);}
+ report.classification=process.exitCode?'FAIL':'PASS';
  if(args.includes('--report'))fs.writeFileSync(value('--report'),JSON.stringify(report,null,2)+'\n');
 });

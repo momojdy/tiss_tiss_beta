@@ -48,7 +48,9 @@ test('group checkout stops after an account switch and never submits for the rep
 });
 
 test('permission failures never masquerade as insufficient wallet funds',()=>{
- const error=compile(fs.readFileSync('src/features/Goodies/friendlyError.ts','utf8'),{require:()=>({label:(_id,text)=>text}),console:{warn(){}}}).friendlyError;
+ const walletErrors=compile(fs.readFileSync('src/lib/walletTransactionError.ts','utf8'));
+ const dependencies={'./content':{label:(_id,text)=>text},'../../lib/walletTransactionError':walletErrors};
+ const error=compile(fs.readFileSync('src/features/Goodies/friendlyError.ts','utf8'),{require:id=>{assert.ok(Object.hasOwn(dependencies,id),id);return dependencies[id];},console:{warn(){}}}).friendlyError;
  const fallback='Could not complete this request. Please retry.';
  for(const message of ['insufficient privileges for private_finance','insufficient_privilege','permission denied; SQLSTATE 42501','private connection token'])assert.equal(error({message},fallback),fallback);
  for(const message of ['Insufficient funds','Insufficient balance','Insufficient wallet balance','Insufficient Wantiss wallet balance'])assert.match(error({message},fallback),/^Insufficient Wantiss wallet balance/);

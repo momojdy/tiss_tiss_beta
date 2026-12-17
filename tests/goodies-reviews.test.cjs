@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript');
 const {test}=require('node:test');
 const code=ts.transpileModule(fs.readFileSync(path.resolve(__dirname,'../src/features/Goodies/reviews.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const discussionCode=ts.transpileModule(fs.readFileSync(path.resolve(__dirname,'../src/screens/Main/profilePreview/content-discussion.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const row=(id)=>({order_id:id,rating:5,comment:id,created_at:'2026-11-06T00:00:00Z',is_mine:true});
 function harness(){
@@ -13,13 +14,28 @@ function harness(){
   useCallback(fn,deps){const i=cursor++;if(!slots[i]||!equal(slots[i].deps,deps))slots[i]={deps,value:fn};return slots[i].value;},
   useEffect(fn,deps){const i=cursor++;if(!slots[i]||!equal(slots[i].deps,deps)){const previous=slots[i];slots[i]={deps};effects.push(()=>{previous?.cleanup?.();slots[i].cleanup=fn();});}},
  };
- const module={exports:{}};function req(id){if(id==='react')return react;if(id.endsWith('/store'))return state;if(id.endsWith('/content'))return {label:(_id,fallback)=>fallback};if(id.endsWith('/supabase'))return {supabase:{rpc:(name,args)=>new Promise(resolve=>requests.push({name,args,resolve}))}};throw Error(id);}
+ const profileRequests=[];
+ const supabase={rpc(name,args){
+  if(name==='wantiss_goodies_review_profiles'){
+   profileRequests.push(args);
+   return Promise.resolve({data:[],error:null});
+  }
+  return new Promise(resolve=>requests.push({name,args,resolve}));
+ }};
+ const discussion={exports:{}};
+ vm.runInNewContext(discussionCode,{exports:discussion.exports,require(id){
+  if(id.endsWith('/supabase'))return {supabase};
+  if(id.endsWith('/work-reactions'))return {isWorkReaction:()=>false};
+  throw Error(id);
+ }});
+ const module={exports:{}};function req(id){if(id==='react')return react;if(id.endsWith('/store'))return state;if(id.endsWith('/content'))return {label:(_id,fallback)=>fallback};if(id.endsWith('/supabase'))return {supabase};if(id.endsWith('/content-discussion'))return discussion.exports;throw Error(id);}
  vm.runInThisContext('(function(require,module,exports){'+code+'})')(req,module,module.exports);
  function render(next=store){store=next;cursor=0;const result=module.exports.useStoreReviews(store);effects.splice(0).forEach(fn=>fn());return result;}
- return{state,requests,render,view(next){render(next);return render();},notify:module.exports.notifyStoreReviewsChanged,unmount(){slots.forEach(slot=>slot.cleanup?.());}};
+ return{state,requests,profileRequests,render,view(next){render(next);return render();},notify:module.exports.notifyStoreReviewsChanged,unmount(){slots.forEach(slot=>slot.cleanup?.());}};
 }
 test('a failed store switch never reveals the previous store review rows',async()=>{
  const h=harness();h.view('a');h.requests[0].resolve({data:[row('a-review')],error:null});await tick();assert.equal(h.view().rows[0].t,'a-review');
+ assert.deepEqual(h.profileRequests,[{p_store:'a',p_orders:['a-review']}]);
  assert.deepEqual(h.view('b').rows,[]);h.requests[1].resolve({data:null,error:{message:'private SQL detail'}});await tick();
  const result=h.view();assert.equal(result.error,true);assert.equal(result.loading,false);assert.deepEqual(result.rows,[]);h.unmount();
 });

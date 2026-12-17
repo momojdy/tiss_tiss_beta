@@ -5,9 +5,23 @@ function expression(file,owner,name){const sf=source(file);let result;function v
 function declaration(file,name){const sf=source(file);const node=sf.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name.text===name);if(!node)throw Error(name);return node.getText(sf).replace(/^export\s+/,'');}
 function compile(code,context){const module={exports:{}};vm.runInNewContext(ts.transpileModule('module.exports=('+code+');',{fileName:'handler.tsx',compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}}).outputText,{module,exports:module.exports,...context});return module.exports;}
 const label=(_key,text)=>text,friendlyError=(_error,fallback)=>fallback,tick=()=>new Promise(resolve=>setImmediate(resolve));
+function savedAddressService(client) {
+ const code = fs.readFileSync('src/lib/savedAddresses.ts', 'utf8');
+ const module = {exports:{}};
+ vm.runInNewContext(ts.transpileModule(code, {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText, {
+  module, exports:module.exports,
+  require(specifier) {
+   assert.equal(specifier, './supabase');
+   return {supabase:client};
+  },
+ });
+ return module.exports;
+}
+
 function addressHarness({edit={},preferenceError=null,writeError=null,getUser,writePause}={}){
  const state={S:{accountId:'a',pf:{ph:'12345678'},as:'old-address'},edit:{id:'existing',t:'New street',city:'Town',country:'Haiti',postal_code:'HT1234',...edit},busy:false,toasts:[],writes:[],preferenceWrites:[],loads:0};
  const context={S:state.S,edit:state.edit,accountId:'a',actionLock:{current:false},current:()=>state.S.accountId==='a',label,friendlyError,toast:text=>state.toasts.push(text),setBusy:value=>state.busy=value,setEdit:value=>state.edit=value,save:()=>{},emit:()=>{},loadAddresses:async()=>state.loads++,supabase:{auth:{getUser:getUser||(async()=>({data:{user:{id:'a'}},error:null})),updateUser:async body=>{state.preferenceWrites.push(body);return{error:preferenceError};}},from:()=>{const query={insert(body){state.writes.push({kind:'insert',body});return query;},update(body){state.writes.push({kind:'update',body});return query;},eq(){return query;},select(){return query;},async single(){if(writePause)await writePause;return{data:{id:'saved-address'},error:writeError};}};return query;}}};
+ context.writeSavedAddress = savedAddressService(context.supabase).writeSavedAddress;
  return{state,context,save:compile(expression('screens/Account.tsx','Addresses','saveAddr'),context)};
 }
 test('editing a geocoded address clears persisted coordinates and preserves its postal code',async()=>{const h=addressHarness({edit:{latitude:null,longitude:null}});await h.save();assert.equal(h.state.writes.length,1);assert.equal(h.state.writes[0].body.latitude,null);assert.equal(h.state.writes[0].body.longitude,null);assert.equal(h.state.writes[0].body.street_address,'New street');assert.equal(h.state.writes[0].body.postal_code,'HT1234');assert.equal(h.state.edit,null);});
@@ -17,7 +31,36 @@ test('coordinate constraint errors never retry the write as an unlocated address
 test('switching accounts during address authentication or persistence cannot update the next account',async()=>{let release;const auth=new Promise(resolve=>release=resolve),h=addressHarness({getUser:()=>auth}),pending=h.save();h.state.S.accountId='b';release({data:{user:{id:'a'}}});await pending;assert.equal(h.state.writes.length,0);assert.deepEqual(h.state.toasts,[]);let written;const pause=new Promise(resolve=>written=resolve),later=addressHarness({edit:{id:0},writePause:pause}),saving=later.save();await tick();later.state.S.accountId='b';later.state.S.as='b-address';written();await saving;assert.equal(later.state.preferenceWrites.length,0);assert.equal(later.state.S.as,'b-address');assert.deepEqual(later.state.toasts,[]);});
 test('saved-address loading keeps a retryable safe error until the next successful read',async()=>{const state={loading:false,problem:''},loadId={current:0};let fail=true;const load=compile(expression('screens/Account.tsx','Addresses','loadAddresses'),{loadId,current:()=>true,setLoading:value=>state.loading=value,setLoadProblem:value=>state.problem=value,refreshUserAddresses:async()=>{if(fail)throw Error('private SQL table');},friendlyError,label});await load();assert.equal(state.loading,false);assert.match(state.problem,/Could not load/);assert.doesNotMatch(state.problem,/private|SQL/);fail=false;await load();assert.equal(state.problem,'');});
 test('street, city, region and country edits invalidate coordinates in their actual input handlers',()=>{const sf=source('screens/Account.tsx'),handlers=[];function visit(node){if(ts.isJsxAttribute(node)&&node.name.text==='onChange'&&node.initializer&&ts.isJsxExpression(node.initializer)&&node.initializer.expression){const code=node.initializer.expression.getText(sf);if(code.includes('setEdit')&&/latitude:\s*null/.test(code))handlers.push(code);}ts.forEachChild(node,visit);}visit(sf);assert.equal(handlers.length,4);for(const code of handlers){let next;compile(code,{edit:{latitude:18,longitude:-72},setEdit:value=>next=value})('changed');assert.equal(next.latitude,null);assert.equal(next.longitude,null);}});
-test('address hydration retains the street and postal code separately from its display address',async()=>{const S={accountId:'a',addr:[],as:null},row={id:'address-a',street_address:'10 Main',city:'Town',department:'West',country:'Haiti',postal_code:'HT1111',latitude:18,longitude:-72};let columns;const query={select:value=>{columns=value;return query;},eq:()=>query,order:()=>query,then:resolve=>resolve({data:[row],error:null})};const read=compile(declaration('store.ts','refreshUserAddresses'),{S,supabase:{auth:{getUser:async()=>({data:{user:{id:'a',user_metadata:{goodies_default_address_id:'address-a'}}}}),updateUser:async()=>({})},from:()=>query},applyZone:()=>{},emit:()=>{}});await read();assert.equal(S.addr[0].street,'10 Main');assert.equal(S.addr[0].postal_code,'HT1111');assert.equal(S.addr[0].t,'10 Main, Town, West, Haiti');assert.match(columns,/postal_code/);});
+test('address hydration retains the street and postal code separately from its display address', async () => {
+ const S = {accountId:'a',addr:[],as:null};
+ const row = {id:'address-a',street_address:'10 Main',city:'Town',department:'West',country:'Haiti',postal_code:'HT1111',latitude:18,longitude:-72};
+ const queries = [];
+ const client = {
+  auth: {
+   getUser: async () => ({data:{user:{id:'a',user_metadata:{goodies_default_address_id:'address-a'}}}}),
+   updateUser: async () => ({}),
+  },
+  from(table) {
+   const query = {
+    select(columns) {queries.push({table,columns}); return query;},
+    eq(column,value) {queries.push({table,column,value}); return query;},
+    order: () => query,
+    then: resolve => resolve({data:[row],error:null}),
+    maybeSingle: async () => ({data:null,error:null}),
+   };
+   return query;
+  },
+ };
+ const read = compile(declaration('store.ts','refreshUserAddresses'),{
+  S,supabase:client,...savedAddressService(client),applyZone:()=>{},emit:()=>{},
+ });
+ await read();
+ assert.equal(S.addr[0].street,'10 Main');
+ assert.equal(S.addr[0].postal_code,'HT1111');
+ assert.equal(S.addr[0].t,'10 Main, Town, West, Haiti');
+ assert.ok(queries.some(q=>q.table==='user_addresses'&&(q.columns==='*'||q.columns?.includes('postal_code'))));
+ assert.ok(queries.some(q=>q.table==='user_addresses'&&q.column==='user_id'&&q.value==='a'));
+});
 function notificationHarness(){
  const state={S:{accountId:'a',notifs:[],orders:[]},rows:[],items:[],error:'',loading:false,paging:false,more:false,ranges:[],queue:[],routes:[],products:[]};
  const refs={serverLoadId:{current:0},serverMounted:{current:true},serverUserId:{current:'a'},serverRows:{current:[]},serverBusy:{current:false},serverRefreshQueued:{current:false}};

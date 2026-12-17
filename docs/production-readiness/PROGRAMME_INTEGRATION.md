@@ -6,6 +6,8 @@ Both repositories now use the canonical Consumer handover. The audit's exact rev
 
 The finance job passed at Consumer `ef28fa62`. The same hosted run still failed CMS source coverage and skipped local API. Current Home and purchase on that revision retain their assertion failures. Agent 4 supplied the QA and CMS shutdown patches in commit `3b12c4a4`. [Financial and CMS](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49994093106) · [Home](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49994093059) · [Purchase](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49994093160) · [QA handover](../../handover/agent-4/AGENT_HANDOVER.md)
 
+Agent 4 QA patches 0001–0003 landed after current harness reconciliation. The Goodies review-key gate uses generated catalogues at Admin `acf946d`, including the Konsoliss preview repair paired with Consumer `f4a4ff5f`. Hosted Admin and Habita passed at `acf946d`. The signed-in Finance and Requests guard batch is Admin `d33a2e1`. [QA evidence](../../handover/agent-2/evidence/dec17-qa-integration.log) · [Hosted Admin](https://github.com/momojdy/tiss-admin/actions/runs/49997455914)
+
 The incremental source registry now recognizes the latest Social Profile and Creator aliases and Wallet Utility destinations. Prior Wallet Activity and Addresses runtime evidence stays scoped to the replaced implementations. [Incremental census](WP02_DEC17_INCREMENTAL_CENSUS.md)
 
 ## 2026-12-14 · Refreshed language baseline and intake

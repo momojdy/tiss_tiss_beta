@@ -1,5 +1,7 @@
 # Wantiss app (Expo + React Native)
 
+The December 17 QA integration adds reproducible per-screen reporting, nine synthetic fulfilment examples, local CMS shutdown coverage and offline Stripe signatures. Goodies source coverage and all 338 Goodies tests passed locally. The paired Admin catalogue and Konsoliss preview passed hosted Admin validation. [Verification](handover/agent-2/evidence/dec17-qa-integration.log)
+
 Engineering coordination for Consumer and Tiss Admin is tracked in the [repository handover](handover/README.md). It records specialist deliveries, reservations, reproducible evidence and integration status.
 
 The Size Archive tutorial again advances through its numeric steps. Agent 3’s one-condition repair passed Consumer TypeScript, configured lint and Expo web export. [Verification](handover/agent-2/evidence/dec17-size-archive.log)

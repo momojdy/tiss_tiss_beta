@@ -77,12 +77,16 @@ test('vendor Wallet button verifies Buyer mode and opens the existing Wallet des
  const helper=find('App.tsx','switchToBuyer','variable');
  const bridge=appBridge('BusinessSpaceScreen','onOpenWallet');
  for(const OS of ['android','web']){
-  const calls=[],context={Platform:{OS},authEpoch:{current:0},supabase:{rpc:async()=>({data:{buyer:true},error:null})},setAppMode:v=>calls.push(['mode',v]),setBuyerScreen:v=>calls.push(['screen',v]),Alert:{alert:(...args)=>calls.push(['native alert',...args])},globalThis:{alert:message=>calls.push(['web alert',message])}};
+  const walletOpenedFromBusiness={current:false};
+  const calls=[],context={Platform:{OS},appMode:'vendor',walletOpenedFromBusiness,authEpoch:{current:0},supabase:{rpc:async()=>({data:{buyer:true},error:null})},setAppMode:v=>calls.push(['mode',v]),setBuyerScreen:v=>calls.push(['screen',v]),Alert:{alert:(...args)=>calls.push(['native alert',...args])},globalThis:{alert:message=>calls.push(['web alert',message])}};
   const switchToBuyer=compile(helper.node.getText(helper.ast),context),open=compile(bridge,{switchToBuyer});
   open();await new Promise(setImmediate);assert.deepEqual(calls,[['mode','buyer'],['screen','wallet']]);
+  assert.equal(walletOpenedFromBusiness.current,true);
+  walletOpenedFromBusiness.current=false;
   calls.length=0;context.supabase.rpc=async()=>({data:{buyer:false},error:null});
   open();await new Promise(setImmediate);assert.equal(calls.length,1);
   assert.equal(calls[0][0],OS==='web'?'web alert':'native alert');assert.match(calls[0].slice(1).join(' '),/Register Buyer mode/);
+  assert.equal(walletOpenedFromBusiness.current,false);
  }
 });
 test('vendor and courier App signout bridges preserve auth state when Supabase returns an error',async()=>{

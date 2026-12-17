@@ -11,14 +11,14 @@ function harness({pauseCache=false}={}){
   WDEF:()=>({pf:{n:'',ph:''},addr:[],gc:[],cc:'w',as:0}),GDEF:()=>({cart:{sid:null,lines:[]},orders:[]}),
   AsyncStorage:{getItem:async key=>{if(key==='profile')return JSON.stringify({ownerId:'current-account',data:{pf:{n:'Owned profile',ph:'2025550100'}}});if(key==='cart')return pauseCache?cache:JSON.stringify({ownerId:'current-account',data:{cart:{sid:'owned-store',lines:[]}}});return null;}},
   restoreGoodiesAppearance:async()=>{},recoverShoppingSnapshots:()=>events.push('owned-snapshots'),refreshLiveSchedules:()=>{events.push('remote-catalog');return catalog;},refreshGoodiesAccess:async()=>{},refreshUserAddresses:async()=>{},refreshGoodiesContactNumbers:async()=>{},
-  wantissLocale:value=>value,zoneOf:()=>0,defAddr:()=>null,applyZone:()=>{},emit:()=>{}};
+  applyAccountLanguage:()=>events.push('account-language'),wantissLocale:value=>value,zoneOf:()=>0,defAddr:()=>null,applyZone:()=>{},emit:()=>{}};
  vm.runInNewContext(compile(load+'\nmodule.exports=load;'),context);
  return {S,events,load:module.exports,finishCatalog,finishCache};
 }
 test('owned local state becomes available before remote profile/catalog loading finishes',async()=>{
  const h=harness();let hydrated=false,finished=false;
  const pending=h.load(()=>{hydrated=true;assert.equal(h.S.accountId,'current-account');assert.equal(h.S.pf.n,'Owned profile');assert.equal(h.S.cart.sid,'owned-store');assert.ok(h.events.includes('owned-snapshots'));}).then(()=>{finished=true;});
- await tick();assert.equal(hydrated,true);assert.equal(finished,false);assert.equal(h.S.catalogLoading,true);
+ await tick();assert.ok(h.events.includes('account-language'));assert.equal(hydrated,true);assert.equal(finished,false);assert.equal(h.S.catalogLoading,true);
  h.finishCatalog();await pending;assert.equal(finished,true);
 });
 test('an account change during cache restoration cannot expose old cache or reset the new wallet',async()=>{

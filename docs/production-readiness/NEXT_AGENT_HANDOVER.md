@@ -2,11 +2,11 @@
 
 ## Current checkpoint · 2026-12-17
 
-Agent 2 refreshed both mains at the start of intake and standardized the [repository handover](../../handover/README.md). Agent 1, Agent 3 and Agent 4 files passed manifests. Agent 5’s current patch files remain pending in the repository. The older local Personal Information work remains preserved for reconciliation with current managed copy, header and type presets.
+All four specialist repositories supplied actual files under the [Consumer handover](../../handover/README.md). Agent 2 owns both mains, migrations and the register. The original workspace drafts remain preserved.
 
-1. Integrated Size Archive at `229de842`, the approved financial fixture at `ef28fa62`, and Cash In accessibility at `fb071a05`. TypeScript, lint, Expo export, mounted Size Archive and 40 Cash In, SpotlightGuide and Utility browser checkpoints passed. The hosted financial job passed at `ef28fa62`. Goodies CMS source coverage, Consumer Home, purchase guards and Admin parity remain open. [Hosted financial run](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49994093106)
-2. Apply Agent 4 patches in order against the current runner. Verify the CMS launcher lifecycle and targeted language, hydration and fixture cases, then run isolated API coverage. Review the Goodies CMS catalogue generation mismatch with Agent 5.
-3. WP-02 source reconciliation records 597 dispatch declarations, 100 overlay sites, 121 canonical surfaces and 170 scoped runtime records. Continue current Personal Information and source-reconciled Wallet Activity using the current owner-scoped cursor candidate. [Incremental census](WP02_DEC17_INCREMENTAL_CENSUS.md)
+1. Consumer Size Archive `229de842`, finance `ef28fa62` and Cash In accessibility `fb071a05` are integrated. Agent 4 QA patches 0001–0003 passed 30 targeted checks, 338 Goodies checks, 38 isolated fulfilment scenarios with restore and five offline signatures. Goodies catalogues are paired to Admin `acf946d`. [QA evidence](../../handover/agent-2/evidence/dec17-qa-integration.log)
+2. Tiss Admin Home parity `554337b`, CMS/preview `acf946d`, and Finance and Requests guards `d33a2e1` are integrated. Local parity 199/199 and six operations checks passed. Hosted Admin and Habita passed at `acf946d`. [Hosted Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/49997455914)
+3. Continue the current Personal Information browser verification and Agent 3’s title wrap and Moments. Resume WP-02 from the latest Wallet and Social Profile cases. Consumer Home retains 13 failures and the purchase guard retains one. Full API browser/restore needs the current export. [Incremental census](WP02_DEC17_INCREMENTAL_CENSUS.md)
 
 [Agent 2 handover](../../handover/agent-2/AGENT_HANDOVER.md) · [Agent register](AGENT_WORK_REGISTER.md)
 

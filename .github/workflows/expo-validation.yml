@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: momojdy/tiss-admin
-          ref: 2a91f12ebd8ec916204ad3d33b70064aa544bb2c
+          ref: acf946d9c86fb70091112c8e349084b2786b78ae
           path: tiss-admin
           persist-credentials: false
       - uses: actions/setup-node@v4

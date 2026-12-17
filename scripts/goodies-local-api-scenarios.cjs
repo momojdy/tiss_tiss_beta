@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),{randomUUID}=require('node:crypto');
-module.exports=async function({actors,anonymous,service,pg,scenario,report,storageProof,courierFixture}){
+module.exports=async function({actors,anonymous,service,pg,scenario,report,storageProof,courierFixture,fulfillmentFixtures}){
  const a=actors,q=value=>"'"+String(value).replaceAll("'","''")+"'",json=value=>q(JSON.stringify(value))+'::jsonb';
  const call=async(actor,name,args={})=>{const response=await actor.sdk.rpc(name,args);assert.equal(response.error,null,name+': '+response.error?.message);return response.data;};
  const denied=async(actor,name,args={},codes=['42501','28000','P0001','P0002','22023'])=>{const response=await actor.sdk.rpc(name,args);assert.ok(response.error,name+' unexpectedly succeeded');assert.ok(codes.includes(response.error.code),name+' failed for an unexpected reason: '+JSON.stringify(response.error));};
@@ -257,6 +257,9 @@ module.exports=async function({actors,anonymous,service,pg,scenario,report,stora
  report.confirmedOrderIds={pickup:order,courier:delivery,ownDriver:ownOrder};
  report.proofScope=storageProof?'Real local Storage HTTP upload, private read/signing, object bytes and submission authorization; physical image capture and hosted access remain unverified.':'Existing-object metadata and submission authorization only; no Storage HTTP upload or physical image capture was tested.';
  report.localGateActivation='Settlement, private-proof and Shared Bill gates were enabled only in this disposable local database. Production activation is not part of this script.';
+ if(fulfillmentFixtures)await require('./goodies-local-fulfillment.cjs')({
+  actors:a,anonymous,pg,scenario,report,call,denied,rows,productArgs,checkout,deliveryCheckout,
+ });
  const finalBalance=balance(a.customer);
  return async()=>{
   await scenario('Restored Auth sessions recover the same paid order without a second checkout debit',async()=>{
