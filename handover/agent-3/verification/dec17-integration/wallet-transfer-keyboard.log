@@ -1,0 +1,3 @@
+PASS Invalid amount and cancellation before confirmation issue no transfer request.
+PASS Transfer result Done exposes a button role and returns by keyboard.
+PASS Rapid confirmation makes one scoped request, presents the duplicate result and returns to Send money.

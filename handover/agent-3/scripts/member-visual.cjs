@@ -269,31 +269,29 @@ const draft = { id:'10000000-0000-4000-8000-000000000312', edit_version:'fixture
           await archive.getByRole('checkbox').nth(1).click();
           await start.click();
           await archive.getByText('Fixture beauty notebook', { exact: true }).waitFor();
-          const edit = button('Fixture edit details', archive).last();
-          await edit.evaluate(node => node.scrollIntoView({ block: 'center' }));
-          if (process.env.PROBE_SKIN_POINTER === '1') {
-            console.log(JSON.stringify(await edit.evaluate(node => {
-              const rect = node.getBoundingClientRect();
-              const hit = document.elementsFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
-              const details = element => ({
-                test: element.dataset.testid, label: element.getAttribute('aria-label'),
-                text: element.textContent?.slice(0, 65), rect: element.getBoundingClientRect().toJSON(),
-                pointer: getComputedStyle(element).pointerEvents, overflow: getComputedStyle(element).overflow,
-                scrollHeight: element.scrollHeight, clientHeight: element.clientHeight, scrollTop: element.scrollTop,
-              });
-              return { target: details(node), ancestors: [node.parentElement, node.parentElement.parentElement,
-                node.parentElement.parentElement.parentElement].map(details), hits: hit.slice(0, 5).map(details) };
-            })));
-            await write('skin-pointer');
+          const footer = await button('AI skin scan', archive).evaluate(node => {
+            const container = node.parentElement;
+            const rect = container.getBoundingClientRect();
+            return { height: Math.round(rect.height), bottom: Math.round(rect.bottom),
+              padding: getComputedStyle(container).paddingBottom };
+          });
+          if (process.env.EXPECT_SKIN_BAD_INSET === '1') {
+            assert(footer.height >= viewport.height, 'Expected the bad viewport-sized footer');
+            await write('skin-before');
+            cases.push({ managedBeautyNotebook: true, oversizedFooter: footer });
             return;
           }
+          assert(footer.height < 100 && Math.abs(footer.bottom - viewport.height) <= 1, JSON.stringify(footer));
+          await write('skin-after');
+          const edit = button('Fixture edit details', archive).last();
+          await edit.evaluate(node => node.scrollIntoView({ block: 'center' }));
           await edit.click();
           await archive.getByText('Edit my archive', { exact: true }).waitFor();
           await button('Close editor without saving', archive).click();
           await archive.getByText('Edit my archive', { exact: true }).waitFor({ state: 'hidden' });
           await button('Back', archive).click();
           await privatePage.waitFor();
-          cases.push({ consentGated: true, managedBeautyNotebook: true, editorOpened: true, returnedToProfile: true });
+          cases.push({ consentGated: true, managedBeautyNotebook: true, editorOpened: true, returnedToProfile: true, footer });
           return;
         }
         if (kind === 'sizes') {

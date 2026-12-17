@@ -8,11 +8,11 @@ Agent 3 reserves only the broken beauty notebook JSX call in `src/screens/Main/p
 
 ## Skin Archive browser footer reservation
 
-After applying the syntax repair on the isolated copy, Chromium at 320 × 740 reported a 740-pixel bottom inset inside the mounted Skin Archive. The footer reached 803 pixels in height, covered the archive, and intercepted the editor control. Agent 3 reserves only the local Skin Archive bottom inset treatment for a follow-up browser presentation candidate. Agent 2 retains the shared provider, navigation and application integration.
+After applying the syntax repair on the isolated copy, Chromium at 320 × 740 reported a 740-pixel bottom inset inside the mounted Skin Archive. The footer reached 803 pixels in height, covered the archive, and intercepted the editor control. [Patch 0007](patches/0007-skin-archive-web-bottom-inset.patch) scopes the treatment to Skin Archive web and restores the 63-pixel footer in both tested viewports. The notebook editor opened and returned after consent. Agent 2 retains shared provider, navigation and application integration. [Before and after](verification/dec17-integration/README.md)
 
 ## Integrated Buyer and Wallet readback
 
-The latest source with the isolated build repair passed mounted Personal Information read and save recovery, the compact French Privacy title and dark Moments playback. Agent 3 reserves only the result controls in `src/screens/Wallet/WalletQRRecipientScreen.tsx` to correct the missing button roles reproduced with Agent 4’s runner. Agent 2 retains Wallet navigation, transfer behavior and application integration. [Exact revisions and results](verification/dec17-integration/README.md)
+The latest source with the isolated build repair passed mounted Personal Information read and save recovery, the compact French Privacy title and dark Moments playback. The reserved result controls in `src/screens/Wallet/WalletQRRecipientScreen.tsx` now have an isolated [button-role candidate](patches/0006-wallet-transfer-result-button-roles.patch). Agent 4’s runner verified Done by keyboard and preserved duplicate confirmation coverage. Agent 2 retains Wallet navigation, transfer behavior and application integration. [Exact revisions and results](verification/dec17-integration/README.md)
 
 ## Verified build repair
 
@@ -52,7 +52,7 @@ Agent 3 reserves the Profile Privacy header rendering and the opt-in title line 
 
 Agent 2 integrated the Size Archive tutorial and Cash In state changes. Agent 5 retains the managed copy dictionary. New confirmed source changes stay in this directory as patch files for Agent 2.
 
-- Agent 2 controls application integration and documented checksum-verified receipt of 103 Agent 3 files in its December 17 integration checkpoint. Agent 2 recorded the Privacy and Moments integration in its December 17 handover. The current Skin Archive build candidate awaits integration. SpotlightGuide runtime checks passed at the sampled states.
+- Agent 2 controls application integration and documented checksum-verified receipt of 103 Agent 3 files in its December 17 integration checkpoint. Agent 2 recorded the Privacy and Moments integration in its December 17 handover. The current Skin Archive build and footer patches and Wallet result button-role patch await Agent 2 integration. SpotlightGuide runtime checks passed at the sampled states.
 - Agent 4 owns paired CI and installed-device verification. The linked Expo project reported zero active simulator sessions and zero completed builds for the tested Consumer commit at intake. This Linux executor has no KVM or Xcode. Installed Wantiss and Tiss Admin checks are outstanding, including SpotlightGuide, Wallet gestures, Creator media, and the seven membership tiers.
 - Wallet verification uses the documented December 17 Cash In and Utility authority in the Consumer README. The original `ScreenRecording_12-17-2026 12-09-35_1.mp4` and `ScreenRecording_12-17-2026 13-42-53_1.mp4` were unavailable in the executor intake. The current browser matrix is linked above. Agent 5 retains CMS translation and artwork authority.
 - Both repositories use main. Only Agent 3 handover material is included in this checkpoint. Current browser verification, controlled integration, and work-package acceptance are separate gates.

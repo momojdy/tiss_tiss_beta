@@ -45,3 +45,10 @@ The copy-binding scanner exits 1 when either repository lacks a referenced liter
 ## Mounted commerce guard follow-up
 
 Make a Consumer export with `EXPO_PUBLIC_WANTISS_DESIGN_PREVIEW=1` and the same synthetic backend configuration. The ordinary script checks Product and direct purchase. Set `PURCHASE_CASE=guards` to verify Showcase and merchant Offers routing and the mounted Wallet group-buy preview. Run with `VISUAL_MODE=light` and `VISUAL_MODE=dark`. The fixture intercepts the current Wallet and FX reads and confirms only a local demonstration join.
+
+
+## Integrated Buyer and Wallet presentation
+
+Use the exact source in [the receipt](../verification/dec17-integration/README.md). `MEMBER_CASE=personal` checks read retry, partial save and keyboard return. `MEMBER_CASE=skin` checks consent, the notebook editor and responsive footer in light and dark. Build with patch 0005 alone and set `EXPECT_SKIN_BAD_INSET=1` to reproduce the original oversized footer. Add patches 0006 and 0007 in the isolated copy for the corrected browser export.
+
+The [Wallet keyboard runner delta](../verification/dec17-integration/wallet-keyboard-runner.patch) adapts Agent 4's existing script in an isolated checkout. Apply it with `git apply --check` followed by `git apply` and run the published Wallet transfer command on the candidate export. All financial responses are synthetic.

@@ -1,0 +1,19 @@
+--- a/handover/agent-4/scripts/wallet-transfer-confirmation.cjs
++++ b/handover/agent-4/scripts/wallet-transfer-confirmation.cjs
+@@ -79,12 +79,12 @@
+         await label('Transfer already processed').waitFor();
+         await label('This request was already processed. No additional transfer was made.').waitFor();
+         assert.equal(transfers.length,1);
+-        const done = label('Done');
++        const done = button('Done');
+         await done.waitFor();
+-        const accessibleDone = await button('Done').count();
+-        await done.click();
++        await done.focus();
++        await page.keyboard.press('Enter');
+         await title('Send money');
+-        if (!accessibleDone) limitations.push('The Done action is visibly clickable and lacks a button role on web. Keyboard and screen-reader acceptance remains open.');
++        cases.push('Transfer result Done exposes a button role and returns by keyboard.');
+         cases.push('Rapid confirmation makes one scoped request, presents the duplicate result and returns to Send money.');
+       },
+     });
