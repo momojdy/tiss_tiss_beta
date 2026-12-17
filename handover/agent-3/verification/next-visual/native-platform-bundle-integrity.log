@@ -1,0 +1,4 @@
+{"app":"Consumer","platform":"android","bundle":"_expo/static/js/android/index-6e358d4d65790b96e493723bf51cec86.hbc","bytes":16070371,"assets":340,"sha256":"252420cbe4ef5970934ced34acf357ce33fa3b4e5216dcf493f84233d1513166"}
+{"app":"Consumer","platform":"ios","bundle":"_expo/static/js/ios/index-21031704441beca39624fa77e1e07220.hbc","bytes":16043319,"assets":339,"sha256":"ace416eb8aa6b05a7d8989b995d9e27ae9d08e4f2e2bd53619ec65dd56961b3a"}
+{"app":"Tiss Admin","platform":"android","bundle":"_expo/static/js/android/index-f27a4a861a92a71a366a92d908fc92a2.hbc","bytes":8611959,"assets":53,"sha256":"767023bf77420f14fc9c3a3cce9353134b1d2a0659d22ebabc44d6575af337f2"}
+{"app":"Tiss Admin","platform":"ios","bundle":"_expo/static/js/ios/index-3b0925c3df4332c59c160b539d749e00.hbc","bytes":8605782,"assets":53,"sha256":"bc41555b7239b4d86051e84c66c2295ee7dc798b148a20abad39aeb86bbfa997"}

@@ -1,0 +1,65 @@
+appId: com.wantiss.app.development
+name: Wallet Cash In guide and search
+---
+- launchApp:
+    clearState: false
+    stopApp: false
+- assertVisible:
+    id: home-dock-me
+- tapOn:
+    id: home-dock-me
+- assertVisible: "Visual Sample"
+- tapOn: "^Wallet$"
+- extendedWaitUntil:
+    visible: "^Cash In$"
+    timeout: 12000
+- tapOn: "^Cash In$"
+- assertVisible: "How would you like to cash in\\?"
+- tapOn: "Top-up help"
+- extendedWaitUntil:
+    visible: "Cashing in to your Wantiss Wallet"
+    timeout: 12000
+- assertVisible:
+    id: wallet-topup-guide
+- takeScreenshot: wallet-guide-overview-first
+- tapOn: "^Continue$"
+- extendedWaitUntil:
+    visible: "From cash to Wantiss!"
+    timeout: 12000
+- tapOn: "^Continue$"
+- extendedWaitUntil:
+    visible: "Cash in from anywhere, anytime!"
+    timeout: 12000
+- takeScreenshot: wallet-guide-overview-third
+- tapOn: "Close information guide"
+- assertNotVisible:
+    id: wallet-topup-guide
+- tapOn: "Over-the-Counter.*"
+- tapOn: "Top-up help"
+- extendedWaitUntil:
+    visible: "Cash in via code or barcode"
+    timeout: 12000
+- takeScreenshot: wallet-guide-counter-first
+- tapOn: "^Continue$"
+- extendedWaitUntil:
+    visible: "Find a cash in partner"
+    timeout: 12000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Close information guide"
+- assertNotVisible:
+    id: wallet-topup-guide
+- tapOn: "Search cash in partners"
+- inputText: "No QA partner 000"
+- hideKeyboard
+- assertVisible: "Search results"
+- takeScreenshot: wallet-cash-in-search-keyboard-return
+- tapOn: "Clear search"
+- assertVisible: "Search cash in partners"

@@ -1,4 +1,4 @@
-0b7d32fcaf160a018be22438d69cd5f2ae8ce51b1ee0738c3eeb945172859bd8  ./AGENT_HANDOVER.md
+aa1ce7b47754690e964886dcb3e40dd8a4ec8d477eee9cffb9e65be345cd947e  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -48,6 +48,10 @@ aa82023c515c8e59086b163fb179f84313ee878869e4848b29596c23db27e150  ./scripts/feat
 e797f681558006b6c44183ba7ebe57ca890465ec1bc425cf9090f6f25c04eb78  ./scripts/fixture.cjs
 55bdefa9c4da996967cac232b915fad9321c0bc5f2fa2848a81fccf61ed56314  ./scripts/general-pilot-visual.cjs
 340e64e9af44254dede0c633d75a4e45af7a1a836e554a1a46d200458e321696  ./scripts/member-visual.cjs
+f54a04b6a5557cde9319c9c4a767bfe0ff692dd113e56f0a088b7e35e2b7ff28  ./scripts/native/README.md
+9388eff0ba055d660d6ba41e163a18ae08888b5038884445751260c421f0128b  ./scripts/native/check-platform-bundles.cjs
+158b7d4f2ca355f2efa912bd910173e528db65108bc55ff3a1d6d579e778cfa1  ./scripts/native/membership-pager.yaml
+f57303e60ed4627c5622434bd958b8fd6b8c8c058b38aba294f178809dd40c5d  ./scripts/native/wallet-spotlight.yaml
 1a2452e1e2f75fea3db6a3bc0412203574f5d95fd9f6aa4f60e3076cb0acdacf  ./scripts/purchase-visual.cjs
 cc69ac9808ca42d6b5562b1b4eae8b3096ce8a20e1743bf347c9b4a2d99a24b7  ./scripts/shop-messages-visual.cjs
 45fadf2bb4e8a2474820e0d0f2a63fd37c90869395c6c5e61a63af8cf64c7a91  ./scripts/vendor-overview-visual.cjs
@@ -157,7 +161,7 @@ eff8967e33e10f3828fface85e867f4022263b59dd21f055e8803189f821a2b5  ./verification
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-ht.log
 8d189f4b14e8a2967e6999b4b99d9dc31012eb7cd01d88072185cc529f247fbd  ./verification/dec17/wallet-copy-light-zh-Hans.log
 0ad534d51788ba0a1a6c20f479e16e468abe3f2e4db8efef5e67ca2f6200cd90  ./verification/main-purchase-failures.log
-960a8e05f7b4ee4af3fa1a58a90fc3407b559f792d461113d610ddb65f70530d  ./verification/next-visual/README.md
+81c4f37605ea528a71a45441bea4954f68c4995e0af7f3ac6dbc411478df4218  ./verification/next-visual/README.md
 811e3116a8649c2a0c56ff047410ae12cf86a789eee7a21ea29733f9fe2f462d  ./verification/next-visual/after-analytics-en-light.log
 1bb7bd375678f5ac5b184a1b16e05437869fa99cd36c497c3e2d8a7a14a4b08a  ./verification/next-visual/after-analytics-es-dark.log
 1b3ebee8fe1f9f714eccbec4bbd7bc5412e6ebe385ba31b31920df47a8f8ac16  ./verification/next-visual/after-analytics-fr-dark.log
@@ -257,6 +261,10 @@ b73efda16f93d623670a1f5a0c372c37ef22e4887ae77550981998ac2139bb94  ./verification
 3dbcb8e147d88c3a32241aa14ebf86d3f912ab2dae571a3bf02a25e5e9eb2ce2  ./verification/next-visual/membership-catalog-fr-dark.log
 43e1beb0e9786f937ca07d82119534aee1049f37737d2521a020ec887dd09bca  ./verification/next-visual/membership-catalog-full-home.log
 de719c9f9193efc586fde959b404e83b94d15e2b2b4078ab7ffb212f702a680f  ./verification/next-visual/membership-current-regressions-before.log
+e1758ee2c967f2c006f2f4efababd819fe586f6cefb6e51f9fcd5648707f537a  ./verification/next-visual/native-device-availability.log
+77dd6efba1d445ef64fd60845390c3a2c645cb709affa2639510982c8dc12f16  ./verification/next-visual/native-maestro-syntax.log
+21b859b306d957e8bcd301e16d34147a9fb5f876c0f81625a220e480e832fe95  ./verification/next-visual/native-platform-bundle-integrity.log
+9d764ab38c51c3f8e3dc456a796c3d51a1e1022059ce77833ca822077e05aa59  ./verification/next-visual/native-platform-exports.log
 b601ba391b7d7a37f677acc610f1ca5b307655357465a7a7e554c4e81627346f  ./verification/next-visual/next-creator-regressions.log
 312945a5caed4946a9cea6621c5eee00bc64272740c104e9e0623d67fbb6e6bc  ./verification/next-visual/next-purchase-guard.log
 4bd2fd5c0dc03a6b0bf4a70841f070929b0c1aca1d13150e4812e46a955579b3  ./verification/next-visual/rideza-current-before.log

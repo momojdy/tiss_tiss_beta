@@ -1,0 +1,13 @@
+Node v24.22.3, Expo platform export using the locked dependencies.
+Consumer e278bb008e4c8785a4d25ec150961f261df4e044 plus the verified Agent 3 candidate stack
+Android Bundled 159199ms index.ts (3729 modules)
+iOS Bundled 216993ms index.ts (3712 modules)
+› android bundles (1):
+› ios bundles (1):
+
+Tiss Admin 9d941754488c31daa5e28a81145250dc783cc2dc
+Android Bundled 65748ms index.ts (1836 modules)
+iOS Bundled 94443ms index.ts (1837 modules)
+› android bundles (1):
+› ios bundles (1):
+Metro used its existing file-resolution fallback for @noble/hashes/crypto.js on both platforms.

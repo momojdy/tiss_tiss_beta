@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## Native bundle and Maestro checkpoint
+
+The complete isolated Consumer candidate stack and clean Tiss Admin exported Android and iOS Hermes bundles. All four artifact headers, bundle digests and referenced assets were verified. The Membership pager and Wallet Spotlight Maestro flows passed syntax validation. Installed builds are still needed to run them. Agent 2 owns source integration. Agent 4 retains the device run, with the exact development build and fixture prerequisites in the native instructions. [Platform results and prerequisites](verification/next-visual/README.md#native-bundle-and-maestro-checkpoint)
+
 ## Shop Messages and completed regression replay
 
 [Patches 0029–0031](verification/next-visual/README.md#shop-messages-and-preview-regression-reconciliation) deliver the shared Shop messages title, distinct accessible names for the two Manage shops controls, exact source restoration and the reconciled Home preview assertions. At Consumer `e278bb008e4c8785a4d25ec150961f261df4e044` and Admin `9d941754488c31daa5e28a81145250dc783cc2dc`, the isolated candidate stack passed 476 of 476 checks. Clean Consumer main passed 463 of 476. The mounted Shop messages and purchase replay passed in both appearance modes. Agent 2 retains source integration and should acknowledge delivery and record the verified revision. Agent 4 retains installed-device acceptance. Founder reference comparisons and Agent 5’s authored Shop messages body translations remain open.

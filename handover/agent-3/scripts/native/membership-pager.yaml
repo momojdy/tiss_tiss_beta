@@ -1,0 +1,96 @@
+appId: com.wantiss.app.development
+name: Membership tier pager and benefits
+---
+- launchApp:
+    clearState: false
+    stopApp: false
+- assertVisible:
+    id: home-dock-me
+- tapOn:
+    id: home-dock-me
+- assertVisible: "Visual Sample"
+- tapOn: "Basic"
+- extendedWaitUntil:
+    visible:
+      id: membership-tier-pager
+    timeout: 12000
+- tapOn:
+    id: membership-overflow
+- tapOn: "Membership rules"
+- assertVisible: "Membership comparison"
+- tapOn: "^Basic$"
+- extendedWaitUntil:
+    visible:
+      id: wantiss-membership-glass-card-basic
+    timeout: 8000
+- takeScreenshot: membership-basic
+- tapOn: "See benefits.*"
+- assertVisible:
+    id: membership-all-benefits-scroll
+- assertVisible: "Basic membership"
+- takeScreenshot: membership-basic-benefits
+- tapOn: "^Back$"
+- swipe:
+    start: "86%,28%"
+    end: "14%,28%"
+    duration: 500
+- extendedWaitUntil:
+    visible:
+      id: wantiss-membership-glass-card-bronze
+    timeout: 8000
+- takeScreenshot: membership-bronze
+- swipe:
+    start: "86%,28%"
+    end: "14%,28%"
+    duration: 500
+- extendedWaitUntil:
+    visible:
+      id: wantiss-membership-glass-card
+    timeout: 8000
+- takeScreenshot: membership-silver
+- swipe:
+    start: "86%,28%"
+    end: "14%,28%"
+    duration: 500
+- extendedWaitUntil:
+    visible:
+      id: wantiss-membership-glass-card-gold
+    timeout: 8000
+- takeScreenshot: membership-gold
+- swipe:
+    start: "86%,28%"
+    end: "14%,28%"
+    duration: 500
+- extendedWaitUntil:
+    visible:
+      id: wantiss-membership-glass-card-platinum
+    timeout: 8000
+- takeScreenshot: membership-platinum
+- swipe:
+    start: "86%,28%"
+    end: "14%,28%"
+    duration: 500
+- extendedWaitUntil:
+    visible:
+      id: wantiss-membership-glass-card-diamond
+    timeout: 8000
+- takeScreenshot: membership-diamond
+- swipe:
+    start: "86%,28%"
+    end: "14%,28%"
+    duration: 500
+- extendedWaitUntil:
+    visible:
+      id: wantiss-membership-glass-card-black
+    timeout: 8000
+- assertVisible:
+    id: membership-tier-scroll-indicator
+- takeScreenshot: membership-black-diamond
+- tapOn: "See benefits.*"
+- assertVisible: "Black Diamond membership"
+- takeScreenshot: membership-black-diamond-benefits
+- tapOn: "^Back$"
+- tapOn: "^Back$"
+- assertVisible: "Visual Sample"
+- tapOn:
+    id: home-dock-home

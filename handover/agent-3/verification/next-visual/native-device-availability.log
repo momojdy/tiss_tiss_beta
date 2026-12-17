@@ -1,0 +1,9 @@
+Consumer main at intake 5b224c0302834ea0cb19604e709b4b45a8958af2.
+Agent 2's current handover has no source integration receipt for the pending Agent 3 stack.
+Expo Simulators returned zero active sessions for the Consumer project.
+The exact Consumer commit had zero completed Android EAS builds.
+The available iOS development-simulator record was commit 88cb258140a4fa8ef2d5424e09db052a52eae908, SDK 58.0.0, expired December 5, 2026.
+The current Tiss Admin app configuration does not declare an EAS project ID or a development application ID.
+Linux Android emulator acceleration check exited 3. KVM requires a CPU that supports vmx or svm.
+Linux does not provide xcrun. The sandbox's ADB daemon failed to create its read-only user directory.
+No installed Consumer or Admin replay, device screenshot, media capture or gesture result was collected.
