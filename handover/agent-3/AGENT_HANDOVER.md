@@ -1,5 +1,10 @@
 # Agent 3 · Visual implementation
 
+
+## Gatherz Explore reservation
+
+Agent 3 reserves the existing Explore filter controls in `src/screens/Gatherz/GatherzExploreScreen.tsx` and the Gatherz-only `Chip` and `BottomNav` in `src/components/gatherz/shared.tsx`. The mounted baseline omitted the selected dock state and its Filters button name included decorative glyphs. Consumer `5e198635cd2460ef180c9bfeab25fc39f93ba1c6`, Admin `001672a37994a0769e16a224e672c1d6169f9e72`. Agent 2 retains source integration.
+
 ## Woulib appearance and Offer candidate
 
 [Patch 0033](patches/0033-woulib-appearance-and-offer-controls.patch) makes Woulib’s theme switch and Offer controls accessible by name and exposes the existing route validation. The mounted Buyer replay passed across five account settings and both Woulib palettes. Woulib kept its manual choice after reload independently of Main. Consumer `895a2f1e52f8ac02911c5aaf1de1dfb9f4db556a`, Admin `95af97a58d0ae7cf8b08819bed5b684fe2521caa`. All 178 scoped tests passed in the combined stack. Agent 2 retains integration and Agent 4 retains installed verification. [Reproduction, results and three synthetic PNGs](verification/next-visual/README.md#woulib-appearance-and-offer-controls)
