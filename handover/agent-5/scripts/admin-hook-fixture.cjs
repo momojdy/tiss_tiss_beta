@@ -4,10 +4,12 @@ function hookFixture() {
     const index = active.cursor++;
     return active.hooks[index] ??= {};
   };
+  const sameDependencies = (previous, next) => previous?.length === next.length
+    && previous.every((value, index) => Object.is(value, next[index]));
 
   function effect(run, dependencies) {
     const cell = hook();
-    if (cell.dependencies?.every((prior, index) => prior === dependencies[index])) return;
+    if (sameDependencies(cell.dependencies, dependencies)) return;
     cell.dependencies = dependencies;
     active.effects.push(() => {
       cell.cleanup?.();
@@ -26,6 +28,15 @@ function hookFixture() {
     return cell.ref ??= { current: initial };
   }
 
+  function useMemo(compute, dependencies) {
+    const cell = hook();
+    if (!sameDependencies(cell.dependencies, dependencies)) {
+      cell.dependencies = dependencies;
+      cell.value = compute();
+    }
+    return cell.value;
+  }
+
   function render(part, component, props) {
     active = part;
     part.cursor = 0;
@@ -40,7 +51,7 @@ function hookFixture() {
   }
 
   const jsx = (type, props, key) => ({ type, props, key });
-  return { render, unmount, react: { useState, useRef, useEffect: effect, useLayoutEffect: effect },
+  return { render, unmount, react: { useState, useRef, useMemo, useEffect: effect, useLayoutEffect: effect },
     jsxRuntime: { jsx, jsxs: jsx, Fragment: 'Fragment' } };
 }
 

@@ -2,6 +2,8 @@
 
 The paired Account Studio registry candidates match across both applications. The app language stays `zh-Hans`. Account Studio saves Simplified Chinese copy with `zh-CN`, the locale accepted by the tracked CMS writer. The scoped Consumer reader uses those published fields first, then existing `zh-Hans` and English values. Account Studio displays earlier script-tagged copy as a read-only reference. The Creator title editor retains its existing `zh-CN` contract and checks for a newer version before save or publish. [Publication and readback evidence](CMS-PUBLICATION.md)
 
+[Account Studio patch 0018](ACCOUNT-STUDIO-FORM-SCOPE.md) checks staff permissions, screen and locale both before and after the draft or publish preflight. The draft and live versions are both checked before publishing. The server continues to enforce its existing permissions and publication transaction.
+
 | Surface and state | CMS key or source authority | Current coverage and remaining work |
 | --- | --- | --- |
 | Cash In entry, filter, rail directory, availability, empty/search | `dictionary.account.wallet.wallettopupdirectory` and existing in-app filter labels | Current Consumer routes entry, filters, category headings and guide copy through the managed dictionary. The 51 new entries cover category/filter labels, search and safe instructional text. Provider-specific availability explanations and independent light/dark artwork still need exact field coverage. Provider names, rail eligibility, payment permissions and identifiers come from provider/financial authority. |

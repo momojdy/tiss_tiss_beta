@@ -1,0 +1,254 @@
+Admin Account Studio form scope
+Consumer ba76d4956fca9f72c1853d8c785e564f6aa48943
+Tiss Admin f6396f78962bd7b9ffbb9d9d725b1c19032edba2
+git apply --check --whitespace=error, git apply --reverse --check and git diff --check passed.
+Unpatched editor at unchanged source bf06c79. Expected exit 1.
+not ok 1 - changing language or screen invalidates an older edit even when the user returns to that selection
+ok 2 - Account Studio merges a different field and saves only the chosen key in the correct Chinese storage locale
+not ok 3 - a changed field triggers reload and prevents a stale submission
+not ok 4 - a changed draft or newer live publication blocks an old publish form
+not ok 5 - permission revocation or staff switch during preflight blocks the mutation
+not ok 6 - a stale account cannot receive a late publication confirmation and duplicate publish taps dispatch once
+not ok 7 - an uncertain publication reloads before another submission
+# tests 7
+# pass 1
+# fail 6
+Patched Admin and isolated lifecycle replay. No hosted data accessed.
+TAP version 13
+# Subtest: changing language or screen invalidates an older edit even when the user returns to that selection
+ok 1 - changing language or screen invalidates an older edit even when the user returns to that selection
+  ---
+  duration_ms: 9.545418
+  type: 'test'
+  ...
+# Subtest: Account Studio merges a different field and saves only the chosen key in the correct Chinese storage locale
+ok 2 - Account Studio merges a different field and saves only the chosen key in the correct Chinese storage locale
+  ---
+  duration_ms: 2.077722
+  type: 'test'
+  ...
+# Subtest: a changed field triggers reload and prevents a stale submission
+ok 3 - a changed field triggers reload and prevents a stale submission
+  ---
+  duration_ms: 0.977141
+  type: 'test'
+  ...
+# Subtest: a changed draft or newer live publication blocks an old publish form
+ok 4 - a changed draft or newer live publication blocks an old publish form
+  ---
+  duration_ms: 1.579448
+  type: 'test'
+  ...
+# Subtest: permission revocation or staff switch during preflight blocks the mutation
+ok 5 - permission revocation or staff switch during preflight blocks the mutation
+  ---
+  duration_ms: 1.634228
+  type: 'test'
+  ...
+# Subtest: a stale account cannot receive a late publication confirmation and duplicate publish taps dispatch once
+ok 6 - a stale account cannot receive a late publication confirmation and duplicate publish taps dispatch once
+  ---
+  duration_ms: 0.904002
+  type: 'test'
+  ...
+# Subtest: an uncertain publication reloads before another submission
+ok 7 - an uncertain publication reloads before another submission
+  ---
+  duration_ms: 0.772299
+  type: 'test'
+  ...
+# Subtest: Chinese account copy prefers valid zh-CN fields and retains per-field reference and English fallbacks
+ok 8 - Chinese account copy prefers valid zh-CN fields and retains per-field reference and English fallbacks
+  ---
+  duration_ms: 16.981577
+  type: 'test'
+  ...
+# Subtest: alias read failure keeps prior script-tagged Chinese copy and other locales keep their exact request
+ok 9 - alias read failure keeps prior script-tagged Chinese copy and other locales keep their exact request
+  ---
+  duration_ms: 27.219475
+  type: 'test'
+  ...
+# Subtest: Creator editor rejects a save based on an older draft
+ok 10 - Creator editor rejects a save based on an older draft
+  ---
+  duration_ms: 23.778684
+  type: 'test'
+  ...
+# Subtest: Creator editor keeps unrelated fields and blocks duplicate in-flight saves
+ok 11 - Creator editor keeps unrelated fields and blocks duplicate in-flight saves
+  ---
+  duration_ms: 21.823443
+  type: 'test'
+  ...
+# Subtest: Creator publisher refreshes exact latest draft and leaves a changed or unreadable draft untouched
+ok 12 - Creator publisher refreshes exact latest draft and leaves a changed or unreadable draft untouched
+  ---
+  duration_ms: 19.728124
+  type: 'test'
+  ...
+# Subtest: tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+    # Subtest: anonymous and ordinary member have read-only published access
+    ok 1 - anonymous and ordinary member have read-only published access
+      ---
+      duration_ms: 14.037548
+      type: 'test'
+      ...
+    # Subtest: writer accepts zh-CN and rejects zh-Hans while drafts stay private
+    ok 2 - writer accepts zh-CN and rejects zh-Hans while drafts stay private
+      ---
+      duration_ms: 10.432966
+      type: 'test'
+      ...
+    # Subtest: publisher exposes the exact zh-CN copy through the public reader
+    ok 3 - publisher exposes the exact zh-CN copy through the public reader
+      ---
+      duration_ms: 9.964285
+      type: 'test'
+      ...
+    # Subtest: Wallet Activity whole sentences stay private until published and read back in all five storage locales
+    ok 4 - Wallet Activity whole sentences stay private until published and read back in all five storage locales
+      ---
+      duration_ms: 93.758308
+      type: 'test'
+      ...
+    # Subtest: Creator title publication requires its approved locale, nickname placeholder and Creole wording
+    ok 5 - Creator title publication requires its approved locale, nickname placeholder and Creole wording
+      ---
+      duration_ms: 27.467941
+      type: 'test'
+      ...
+    # Subtest: draft, published, and archived versions read back on their exact locale
+    ok 6 - draft, published, and archived versions read back on their exact locale
+      ---
+      duration_ms: 29.013365
+      type: 'test'
+      ...
+    # Subtest: revoked editorial permission prevents the next draft save
+    ok 7 - revoked editorial permission prevents the next draft save
+      ---
+      duration_ms: 2.921255
+      type: 'test'
+      ...
+    1..7
+ok 13 - tracked CMS lifecycle and Creator contract in disposable PostgreSQL
+  ---
+  duration_ms: 1882.314297
+  type: 'test'
+  ...
+# Subtest: a signed-in viewer can read policy and only granted staff may open the editor
+ok 14 - a signed-in viewer can read policy and only granted staff may open the editor
+  ---
+  duration_ms: 20.279678
+  type: 'test'
+  ...
+# Subtest: malformed policy hides values and recovers only after a valid retry
+ok 15 - malformed policy hides values and recovers only after a valid retry
+  ---
+  duration_ms: 2.212361
+  type: 'test'
+  ...
+# Subtest: a pre-opened form cannot submit after grant revocation or an account switch
+ok 16 - a pre-opened form cannot submit after grant revocation or an account switch
+  ---
+  duration_ms: 1.504798
+  type: 'test'
+  ...
+# Subtest: save preserves units and expected version and serializes duplicate taps
+ok 17 - save preserves units and expected version and serializes duplicate taps
+  ---
+  duration_ms: 1.406363
+  type: 'test'
+  ...
+# Subtest: version conflicts, malformed acknowledgments and network uncertainty reload without false success
+ok 18 - version conflicts, malformed acknowledgments and network uncertainty reload without false success
+  ---
+  duration_ms: 1.969272
+  type: 'test'
+  ...
+# Subtest: a late write confirmation never replaces the next staff session’s policy
+ok 19 - a late write confirmation never replaces the next staff session’s policy
+  ---
+  duration_ms: 1.034215
+  type: 'test'
+  ...
+# Subtest: the queue requires the current reviewer grant and an AAL2 session
+ok 20 - the queue requires the current reviewer grant and an AAL2 session
+  ---
+  duration_ms: 2.792355
+  type: 'test'
+  ...
+# Subtest: empty, unavailable, and malformed data give distinct results without review actions
+ok 21 - empty, unavailable, and malformed data give distinct results without review actions
+  ---
+  duration_ms: 2.093034
+  type: 'test'
+  ...
+# Subtest: withdrawal approval names the policy-backed tier and sends only the exact reviewed record
+ok 22 - withdrawal approval names the policy-backed tier and sends only the exact reviewed record
+  ---
+  duration_ms: 6.78504
+  type: 'test'
+  ...
+# Subtest: selecting another queue clears the old rows and invalidates their forms and signed URLs
+ok 23 - selecting another queue clears the old rows and invalidates their forms and signed URLs
+  ---
+  duration_ms: 1.41774
+  type: 'test'
+  ...
+# Subtest: revocation, reviewer changes and uncertain decisions cannot produce a false review success
+ok 24 - revocation, reviewer changes and uncertain decisions cannot produce a false review success
+  ---
+  duration_ms: 1.536405
+  type: 'test'
+  ...
+# Subtest: the Consumer reader and Admin dictionary share the same Utility presentation registry
+ok 25 - the Consumer reader and Admin dictionary share the same Utility presentation registry
+  ---
+  duration_ms: 1.756668
+  type: 'test'
+  ...
+# Subtest: Utility navigation and categories accept managed copy while the preview disclosure stays visible
+ok 26 - Utility navigation and categories accept managed copy while the preview disclosure stays visible
+  ---
+  duration_ms: 158.616504
+  type: 'test'
+  ...
+# Subtest: managed review copy leaves sample amounts, masking and the no-charge state intact
+ok 27 - managed review copy leaves sample amounts, masking and the no-charge state intact
+  ---
+  duration_ms: 68.146757
+  type: 'test'
+  ...
+# Subtest: Account Studio shares Consumer language options and saves Chinese in the supported CMS locale
+ok 28 - Account Studio shares Consumer language options and saves Chinese in the supported CMS locale
+  ---
+  duration_ms: 44.340617
+  type: 'test'
+  ...
+# Subtest: Cash In and Spotlight publish only registered navigation and instructional copy
+ok 29 - Cash In and Spotlight publish only registered navigation and instructional copy
+  ---
+  duration_ms: 0.33958
+  type: 'test'
+  ...
+# Subtest: Wallet home and Skin Archive use presentation fields while sample and privacy disclosures stay source-bound
+ok 30 - Wallet home and Skin Archive use presentation fields while sample and privacy disclosures stay source-bound
+  ---
+  duration_ms: 0.399629
+  type: 'test'
+  ...
+1..30
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3025.471717
+
+> wantiss-admin-rn@0.12.0 typecheck
+> tsc --noEmit
+
+Admin TypeScript exited 0.
