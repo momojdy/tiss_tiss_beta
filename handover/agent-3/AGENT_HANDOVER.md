@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## Shop-message preview reservation
+
+Agent 3 reserves the Shop messages title passed from the Notifications detail branch and the two per-shop management rows in `PreviewShopMessageSettings.tsx`. Consumer `b9ba30a14129a23aa20d7b103ce8e20e0e7fcd85` mounted the supported preview route and exposed an English screen heading after a synthetic French title appeared on its entry. The two management rows expose the same button name. Agent 2 retains application integration and the full Settings and messaging surfaces. The candidate will use the existing approved copy field and existing visible row descriptions. Agent 3 also reserves the WT-COM-D04 test expectation for its exact Me Notifications route.
+
 ## General pilot presentation candidate
 
 [Patch 0028](patches/0028-general-pilot-product-controls.patch) adds browser button roles to the product card and modal Back and exposes selected variants. The synthetic pilot reopened the Product from its merchant storefront and verified keyboard return, loaded media and unavailable checkout. Five account settings and both theme modes passed. A denied fixture made no catalogue, storefront, cart or media reads. Consumer `14349ff5cfb67b5b2ed5fc059a52b699bbde2238` and Admin `9d941754488c31daa5e28a81145250dc783cc2dc`. Agent 2 retains source integration, stable modal IDs and live pilot authority. [Tests and synthetic PNG](verification/next-visual/README.md#restricted-general-catalogue-controls)
