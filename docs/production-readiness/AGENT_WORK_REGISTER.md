@@ -1,5 +1,18 @@
 # Agent work register
 
+## Coordination · 2026-12-17
+
+The audit pinned Consumer `d6c9e1434fcff447285f9693c93be84ce3db5d6a` and Admin `d3a4adb007e359e528747a16744d7dd4b96a2be6`. Agent 2 refreshed to Consumer `930b8cbf1817902d54d497baed88e3ac0a6fb3fb` and Admin `6e713396c27a606f25d7cbcbae58b441b2daf7b8` for intake. The [canonical handover directory](../../handover/README.md) replaces external archive transfer for ordinary deliveries. The December 14 intake below records its original scope and status.
+
+| Agent | Current delivery | Receipt and disposition |
+| --- | --- | --- |
+| 1 | `0c184f35` repository drop. Finance fixture, Wallet cursor, inbox and QR candidates, and baseline comparison tools. | Received and checked all 41 files. The current Wallet Activity loader supersedes the earlier split loaders. Finance and cursor are reviewed first. The full current reconstruction and effective-role comparison remain open. |
+| 3 | `572d672b` repository drop. Verified Size Archive build repair and protected regression readback. | Received and checked all 12 files. The current Profile Privacy consent and appearance implementation supersedes the old patch. Pending independent Size Archive integration test. |
+| 4 | December 14 QA infrastructure and CMS shutdown report. | Report received. Pending actual patch, lifecycle test, sanitized results and manifest in `handover/agent-4/`. Owns shared QA and exact-revision CI. |
+| 5 | December 14 Admin and Business Space report. | Report received. Pending current parity, carousel, operational guards and Promotions patches, test commands and sanitized results in `handover/agent-5/`. Owns Admin/CMS and merchant authority mapping. |
+
+Integration order is the independent build repair, the reviewed financial fixture, the current Wallet activity contract, and the scoped QA and Admin deliveries as they arrive. Agent 2 owns shared files and migrations. No deployment approval was granted. [Current reservations](../../handover/agent-2/AGENT_HANDOVER.md)
+
 ## Coordination · 2026-12-14
 
 Integration bases are Consumer `611a25d382f7a9b31853327e028ea5ef0162e98d` and Admin `f6b3a3d108e265c110b74eddc316f6109b4ca9a3`. The existing reservations below still apply. Agent 2 reserves Consumer `BusinessSpaceAccountScreens.tsx`, `business-space-local-information-pickers.cjs`, and its five-line dispatcher entry in `business-space-local-browser.cjs` for the picker checkpoint. Agent 4 retains CI and the remaining shared runner, and Agent 5 retains Admin and CMS implementation ownership. Agent 3 verifies the language-related protected-surface changes prior to any new baseline. Agent 1 owns shared migrations and coordinates required contracts with Agent 5.

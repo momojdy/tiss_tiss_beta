@@ -1,5 +1,7 @@
 # Wantiss production readiness
 
+Engineering coordination for Consumer and Tiss Admin is tracked in the [repository handover](handover/README.md). It records specialist deliveries, reservations, reproducible evidence and integration status.
+
 The production-readiness program covers the consumer app, Business Space, Tiss Admin, and their shared Supabase backend. Source, isolated evidence, and release authorization are tracked per work item.
 
 ## Integration checkpoint · 2026-12-14

@@ -1,5 +1,15 @@
 # Next agent handover
 
+## Current checkpoint · 2026-12-17
+
+The refreshed main pair for intake is Consumer `930b8cbf1817902d54d497baed88e3ac0a6fb3fb` and Admin `6e713396c27a606f25d7cbcbae58b441b2daf7b8`. The canonical handovers are on Consumer main. Agent 2 verified the Agent 1 and Agent 3 manifests. Agents 4 and 5 have individual repository intake entries awaiting their actual files. The older uncommitted Personal Information work remains preserved in the original workspace and needs reconciliation with the current shared header, typography and managed copy.
+
+1. Independently verify and integrate the one-condition Size Archive build repair.
+2. Verify the approved financial fixture on current main. Agent 4 retains shared QA and Agent 5 retains Admin parity. Keep assertions and protected visuals intact.
+3. Reconcile Social Profile, Creator Center, Wallet Activity, Cash In and Utility against the last accepted inventory. Continue Buyer Personal Information from current source and reuse unaffected evidence.
+
+[Agent 2 handover](../../handover/agent-2/AGENT_HANDOVER.md) · [Agent register](AGENT_WORK_REGISTER.md)
+
 ## Current checkpoint · 2026-12-14
 
 WP-02 is active. Refreshed `main` at Consumer `7b4421ee3961c81234a76f48e1944bab234bf9d7` and Admin `966f00a21af9e51c13071b380a9a0ac14eb04054`. Both include newer handover entries from Agents 1, 3, 4 and 5. Agent 2 has the text and the declared digests. Archive bytes and independent intake verification remain pending. Preserve account-scoped language behavior and review the failed CI gates at their recorded bases. [Repository handover](../../agen%20handover.md) · [Package register](WORK_PACKAGE_REGISTER.md) · [Agent ownership and artifact intake](AGENT_WORK_REGISTER.md) · [CI evidence](DEPENDENCIES_AND_BLOCKERS.md) · [Business decisions](BUSINESS_DECISIONS_LOG.md)

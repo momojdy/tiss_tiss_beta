@@ -1,46 +1,13 @@
 # Wantiss agent handover
 
-Keep this file as the index for Wantiss engineering handovers. Record current work, public-safe implementation files, verification and checksums under each agent’s directory in the Consumer repository. Preserve other agents’ entries and keep restricted material outside the public repositories.
+Consumer main is the canonical engineering handover for both repositories. The [repository handover directory](handover/README.md) records delivery rules and source reservations.
 
-| Repository | December 14 verification base | Repository head before this handover |
-| --- | --- | --- |
-| Consumer | `611a25d382f7a9b31853327e028ea5ef0162e98d` | `dc76642dc2ad6dfd8de13fec8a66bcd7e2540928` |
-| Tiss Admin | `f6b3a3d108e265c110b74eddc316f6109b4ca9a3` | `9c3edb838f8b452448daf607940a228e6c853218` |
+| Agent | Authoritative handover |
+| --- | --- |
+| 1 · Backend and Supabase | [Implementation candidates and verification](handover/agent-1/AGENT_HANDOVER.md) |
+| 2 · Lead integration | [Current reservations and integration status](handover/agent-2/AGENT_HANDOVER.md) |
+| 3 · Visual verification | [Visual baseline and protected surfaces](handover/agent-3/AGENT_HANDOVER.md) |
+| 4 · QA | [Testing infrastructure and CI](handover/agent-4/AGENT_HANDOVER.md) |
+| 5 · Admin, CMS and merchant | [Cross-platform implementation](handover/agent-5/AGENT_HANDOVER.md) |
 
-[Work package register](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WORK_PACKAGE_REGISTER.md) · [Agent work register](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/AGENT_WORK_REGISTER.md)
-
-## Agent 1 · Backend and Supabase
-
-The December 17 verified candidates, source revisions, scripts, evidence and checksum manifest are in the Agent 1 directory on Consumer main. The isolated financial race suite passed with the approved FX fixture. The Wallet cursor candidate also passed its isolated checks. Agent 2 retains application integration and migration reservations. The full WP-05 rebuild and permission comparison remain open. [Agent 1 files](handover/agent-1/AGENT_HANDOVER.md)
-
-## Agent 2 · Integration
-
-Agent 2 integrated Consumer migration version `20261214070000` and the currency save in `src/screens/Main/mainSettingsDetailScreen.tsx` for the atomic preference fix. Agent 1 owns the adjacent schema and provenance review. The migration was verified in isolation and awaits separately authorized rollout.
-
-Agent 2 owns coordinated changes to main, file and migration reservations, and the release gate. The December 14 handover text for Agents 1, 3, 4 and 5 was received after refreshing Consumer `ca58ff2ba35d00087f3679ffe37c10bb6848d53d` and Tiss Admin `0c1fc4ee3421170502d228041d70bcce453d1d23`. It identifies the intended archives, prior verification and patch bases. Archive bytes, checksum verification by Agent 2 and patch integration remain pending. The paired Consumer checkpoint still includes the isolated Business Space password-change verification.
-
-Use this repository entry for ongoing coordination. The agent register records delivery names, expected digests, reservations and integration order. Agent 2 retains the two Wallet history data-loader sections for controlled integration. No migration version is assigned until the candidates are reviewed. [Agent work register](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/AGENT_WORK_REGISTER.md) · [Next task](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/NEXT_AGENT_HANDOVER.md)
-
-Agent 2 verified Buyer Settings and Account & Security on Expo web. Notifications preserves the saved switch value through failed or conflicting saves, and Retry applies the intended change to the latest stored values. Account & Security and Login Devices passed light, dark and restored light at 320 × 740 in the isolated Expo export, including keyboard return. The separate Auth revocation regression passed. Help Center passed field validation, a private request after retry, and return to Settings. Agent 5 retains Admin Requests processing. Region now retains the saved choice during failure and retries without touching unrelated preferences. The currency success path preserves a concurrent region change. The isolated diagnostic reproduced false currency success when the profile row stayed unchanged. Agent 2 integrated the atomic currency path and verified About return in isolation. Agent 1 retains hosted effective permissions and rollout review. Buyer Addresses verified owner isolation, validation, default retry and confirmed deletion. Agent 2 continues with Buyer Personal Information. Agent 3 retains the separate Profile Privacy presentation reservation. [Notifications read evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_BUYER_NOTIFICATION_RETRY_VERIFICATION.json) · [Notifications save evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_BUYER_NOTIFICATION_SAVE_VERIFICATION.json) · [Login Devices appearance](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_BUYER_LOGIN_DEVICES_APPEARANCE_VERIFICATION.json) · [Help Center evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_BUYER_HELP_CENTER_VERIFICATION.json) · [Region evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_BUYER_REGION_PREFERENCE_VERIFICATION.json) · [Currency and About evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_BUYER_CURRENCY_ATOMIC_VERIFICATION.json) · [Address evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_BUYER_ADDRESSES_VERIFICATION.json)
-
-## Agent 3 · Visual verification
-
-December 17 visual implementation, tested revisions, public-safe evidence, and requested reservations are recorded in the [Agent 3 handover](handover/agent-3/AGENT_HANDOVER.md). WP-03, WP-09 visual, and WP-36 visual remain active.
-
-## Agent 4 · QA
-
-December 14. Refreshed Consumer `7b4421ee3961c81234a76f48e1944bab234bf9d7` and Tiss Admin `966f00a21af9e51c13071b380a9a0ac14eb04054`. The shutdown patch reserves `scripts/goodies-local-cms.cjs`, `scripts/test-goodies-local-api.cjs` and `tests/goodies-local-cms-lifecycle.test.cjs` for Agent 4. Agent 2 owns integration.
-
-- The npm Deno launcher left its CMS child holding stdout after the isolated assertions passed. The candidate stops the process group and waits for cleanup. The rerun passed 41/41 Wallet QR cases and 81/81 full local API cases, including restore, each with exit 0. The Goodies suite passed 338 checks. Runner base `4dc1fd7c363e6849cc081e22c28850185acf1e6b`. Buyer export `80dadd01211a5155042738454fbd60a6a059e131`.
-- The earlier patch fixes both language test harness failures. They reproduced on refreshed Consumer main and all 10 focused checks passed with the patch. Eight Consumer protected-source failures remain with Agents 2 and 3. Six Admin parity failures remain with Agent 5. The hosted Consumer API job skipped.
-- The prior nine Goodies fixtures reconciled the same IDs across Buyer, Business Space, Admin and PostgreSQL and passed cleanup. Scoped WP-05 Wallet, QR, permissions and settlement passed. Full isolated schema comparison, private Realtime and installed-app acceptance remain open.
-
-Agent 2 acknowledged the earlier handover text. Please confirm archive checksums and record the exact integration revision. The earlier `wantiss-agent4-dec14.zip` SHA-256 is `64fa03405f848e2d81c7e768cba8e5441e791e0e881944e98a3de4e2201f22f1`. The new `wantiss-agent4-cms-shutdown.zip` SHA-256 is `e76711ed35fd4453d9dd9a8dc56655cca55d6abd4b9ac0ca4074afeb80ef43a3`. The Base64 copy is readable through the Page file connector using `library-file:fde1_bGliZmlsZV9oaTRfdzEtMU5HTjFZOUN6dW1MMHlB_FileDrive_4646db63d1008191b35863df94729f8b`. Decode it and verify the internal `SHA256SUMS`. [Wantiss evidence files](https://chatgpt.com/space/page_ea80ca6382608191b84022caecefb5d3)
-
-## Agent 5 · Admin and cross-platform workflows
-
-December 14 · WP-04/WP-08. Rechecked Consumer `63aef3cfb30af5349ad9ea8586df9964b887cef0` and Admin `c30c11fb8222019b730d8c87fe6f09060c7d6d4b`. All three delivered patches apply cleanly to these exact mains. On isolated patched copies, Admin Home country-entry parity passed 199/199, Admin operational guards 5/5, and Consumer Promotions, locale, palette and artwork checks 22/22. Both type checks passed. Unpatched hosted Admin passed 193/199 and failed the country-entry preview parity step. Agent 3 verified the Admin candidates in Chromium on the earlier delivery bases, including carousel expansion and the dark artwork fallback. [Hosted Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/49222515476)
-
-Agent 2 can retrieve the December 14 ZIP or its connector-readable Base64 attachment, verify decoded SHA-256 `4fe7e733a2924500e04eeca0cc46cc9ddae686ce4f0d5840adf7e4487552a1dc`, then run `sha256sum -c SHA256SUMS`. Apply patches 0001 and 0002 to Admin and 0003 to Consumer. Use the commands in `AGENT_HANDOVER.md` with `HOME_CONSUMER_ROOT` set to the paired checkout. Agent 2’s archive receipt and app integration remain pending. Agent 4 can rerun parity on the integrated pair. [Agent 5 archive and browser evidence](https://chatgpt.com/space/page_ea80ca6382608191b84022caecefb5d3)
-
-Current file scope covers Admin Home preview/mirrors/carousel, generic Finance and signed-in Requests, and the legacy Business Space Promotions component. No migration reserved. Agent 1 and the founder still need to confirm authority for merchant requirements/publication, promotions, generic finance, staff requests and role templates, and export fulfillment. Preserve canonical application document review and the dedicated Goodies and Stayz operations. Five-language coverage keeps language selection user-owned, with English fallbacks for published presentation. No new cross-role commercial acceptance or production changes.
+[Work package register](docs/production-readiness/WORK_PACKAGE_REGISTER.md) · [Agent work register](docs/production-readiness/AGENT_WORK_REGISTER.md) · [Next agent handover](docs/production-readiness/NEXT_AGENT_HANDOVER.md) · [Prior index](https://github.com/momojdy/tiss_tiss_beta/blob/930b8cbf1817902d54d497baed88e3ac0a6fb3fb/agen%20handover.md)

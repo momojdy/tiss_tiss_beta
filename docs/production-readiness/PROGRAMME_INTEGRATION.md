@@ -1,5 +1,9 @@
 # Wantiss programme integration
 
+## 2026-12-17 · GitHub handover and CI readback
+
+Both repositories now use the canonical Consumer handover. The audit's exact revisions independently returned Purchase design guard, Main homepage regression, and Tiss Admin country-entry parity failures. Consumer Expo validation failed Goodies CMS source coverage and financial concurrency, passed Edge Functions, and skipped local API. The integration checkouts are ahead of the audit and each relevant gate needs its own rerun. [Handover](../../handover/README.md) · [Purchase](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49988012936) · [Expo validation](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49988012975) · [Home](https://github.com/momojdy/tiss_tiss_beta/actions/runs/49988012963) · [Admin](https://github.com/momojdy/tiss-admin/actions/runs/49973361988)
+
 ## 2026-12-14 · Refreshed language baseline and intake
 
 Consumer `611a25d382f7a9b31853327e028ea5ef0162e98d` includes the newer five-language account preference and runtime synchronization. Admin remains at `f6b3a3d108e265c110b74eddc316f6109b4ca9a3`. Agent 2 owns the scoped picker changes and paired documentation. Agents 3 and 4 coordinate the failed language-related Home and Goodies checks. Agent 5 owns the country-entry preview and remaining signed-in drawers. The shared Page requires sign-in. Its specialist archives await transfer. [Ownership and receipt](AGENT_WORK_REGISTER.md) · [Exact CI evidence](DEPENDENCIES_AND_BLOCKERS.md)
