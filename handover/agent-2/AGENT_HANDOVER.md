@@ -6,6 +6,8 @@ The preserved Personal Information fix was rebased onto the current managed copy
 
 Agent 3 title wrap and Moments player candidates are verified in Chromium. Tests cover French dark and Simplified Chinese light Privacy, light and dark playback, and a restricted Moments viewer. [Browser evidence](evidence/dec17-privacy-moments-web.log)
 
+Current Wallet Activity uses Agent 1’s additive cursor under Consumer version `20261217071220`. PostgreSQL, four client tests and 35 local API/browser/restore scenarios passed. The new route uses the cursor; the pre-upgrade database can still read through the existing endpoint. [Browser/API](evidence/dec17-wallet-activity-paging.json) · [PostgreSQL](evidence/dec17-wallet-activity-sql.log)
+
 ## December 17 intake
 
 Refreshed Consumer `930b8cbf1817902d54d497baed88e3ac0a6fb3fb` and Tiss Admin `6e713396c27a606f25d7cbcbae58b441b2daf7b8`. The prior local Personal Information patch and native drafts remain in the original checkouts. Integration uses clean copies of both mains.

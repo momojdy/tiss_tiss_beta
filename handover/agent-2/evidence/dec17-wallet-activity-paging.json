@@ -1,0 +1,39 @@
+{
+  "classification": "PASS",
+  "productionContacted": false,
+  "hostedTestCreated": false,
+  "scenarioCount": 35,
+  "browser": [
+    {
+      "name": "Goodies Courier",
+      "classification": "PASS",
+      "verified": [
+        "approved courier dispatch",
+        "delivery shell",
+        "sign out and session revocation"
+      ]
+    },
+    {
+      "name": "Buyer Wallet activity",
+      "classification": "PASS",
+      "verified": [
+        "exact owned amount",
+        "foreign owner denied",
+        "Transfers and empty Points",
+        "stable cursor after newer insert",
+        "return to Wallet and Me"
+      ]
+    },
+    {
+      "name": "Buyer Wallet activity retry",
+      "classification": "PASS",
+      "verified": [
+        "local ledger permission failure",
+        "distinct error state",
+        "successful retry after permission restored",
+        "return to Me"
+      ]
+    }
+  ],
+  "scope": "Actual local Auth/PostgREST/SQL with synthetic users and balances. Not hosted or physical-device acceptance."
+}

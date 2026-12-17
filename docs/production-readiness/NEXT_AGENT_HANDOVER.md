@@ -10,6 +10,8 @@ All four specialist repositories supplied actual files under the [Consumer hando
 
 Personal Information has verified read retry, partial save recovery, scoped Auth metadata, foreign-profile isolation and return to Settings. Continue the current Wallet Activity cursor and exact detail checks. [Verification](WP02_BUYER_PERSONAL_INFORMATION_VERIFICATION.json)
 
+The Wallet Activity pager is verified through 35 scoped local API/browser/restore scenarios and four client regressions. Admin Finance queue `e545e51` passed ten operations checks and TypeScript. Next, read back exact CI, verify Wallet detail/notification return and reconcile the latest screen and control IDs. [Current Wallet evidence](../../handover/agent-2/evidence/dec17-wallet-activity-paging.json)
+
 [Agent 2 handover](../../handover/agent-2/AGENT_HANDOVER.md) · [Agent register](AGENT_WORK_REGISTER.md)
 
 ## Current checkpoint · 2026-12-14

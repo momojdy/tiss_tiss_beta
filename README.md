@@ -16,6 +16,8 @@ Personal Information now keeps editing unavailable after a failed profile read, 
 
 Profile Privacy fits the shared header at narrow widths and browser Moments use a native web video element. The current mounted app passed two Privacy cases and three Moments cases, including restricted-viewer coverage. [Browser verification](handover/agent-2/evidence/dec17-privacy-moments-web.log)
 
+Wallet Activity now pages by timestamp, transaction ID and category on the new owner-scoped contract. Chromium and the isolated database verified a new transaction arriving between pages, amount and filters, permission failure, retry and Back navigation. [Browser and API evidence](handover/agent-2/evidence/dec17-wallet-activity-paging.json)
+
 ## Saved delivery addresses
 
 Signed-in Main Cart, checkout, Buy Now and product delivery use the same address book as Me → Settings → Addresses. Rows show locality, street and unit, recipient and phone, followed by the default and applicable feature tags. The picker separates selection from editing, gives Manage and Add their own actions, and confirms the selected address. Main follows its light and dark palettes.

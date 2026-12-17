@@ -4,26 +4,11 @@ import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, V
 import { Feather } from '@expo/vector-icons';
 import { WalletPageHeader } from '../../components/wallet/WalletPageHeader';
 import { supabase } from '../../lib/supabase';
+import { readWalletActivityPage, type WalletActivity as Activity, type WalletActivityPagePosition } from '../../lib/walletActivityPage';
 import { useWalletTheme, walletForeground } from '../../shared/appearance/walletStyles';
 
 export type WalletActivityLink = { activityId: string; activityCategory: string };
 
-type Activity = {
-  id: string;
-  activity_category: 'money' | 'points';
-  source_feature: string;
-  direction: string;
-  money_amount: number | string | null;
-  money_currency: string | null;
-  points_amount: number | string | null;
-  status: string | null;
-  title: string;
-  subtitle: string | null;
-  reference_id: string | null;
-  created_at: string;
-};
-
-const PAGE_SIZE = 7;
 const RECENT = [['all', 'All'], ['money', 'Money'], ['points', 'Points'], ['transfers', 'Transfers']] as const;
 const HISTORY = [['all', 'All'], ['payments', 'Payments'], ['topups', 'Top ups'], ['points', 'Rewards']] as const;
 
@@ -55,7 +40,23 @@ function Action({ label, onPress }: { label: string; onPress: () => void }) {
   );
 }
 
-function ActivityList({ filter, recent, onOpen }: { filter: string; recent: boolean; onOpen: (entry: WalletActivityLink) => void }) {
+function useWalletActivityOwner() {
+  const [owner, setOwner] = useState<string | null>();
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setOwner(session?.user.id ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+  return owner;
+}
+
+function ActivityList({ owner, filter, recent, onOpen }: {
+  owner: string | null | undefined;
+  filter: string;
+  recent: boolean;
+  onOpen: (entry: WalletActivityLink) => void;
+}) {
   const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletactivityscreen");
 
   const { styles, dark } = useWalletTheme(lightStyles);
@@ -63,7 +64,7 @@ function ActivityList({ filter, recent, onOpen }: { filter: string; recent: bool
   const [busy, setBusy] = useState(true);
   const [failed, setFailed] = useState(false);
   const [hasMore, setHasMore] = useState(false);
-  const offset = useRef(0);
+  const position = useRef<WalletActivityPagePosition | null>(null);
   const inFlight = useRef(false);
   const mounted = useRef(false);
 
@@ -73,18 +74,17 @@ function ActivityList({ filter, recent, onOpen }: { filter: string; recent: bool
     setBusy(true);
     setFailed(false);
     try {
-      const { data, error } = await supabase.rpc('get_my_wallet_activity', { p_filter: filter, p_limit: PAGE_SIZE, p_offset: offset.current });
-      if (error || !Array.isArray(data)) throw error ?? new Error('Invalid activity response');
+      if (!owner) throw new Error('Wallet session unavailable');
+      const { rows, next } = await readWalletActivityPage(owner, filter, position.current);
       if (!mounted.current) return;
-      const rows = data as Activity[];
       const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
       const page = recent ? rows.filter(row => Date.parse(row.created_at) >= cutoff) : rows;
-      offset.current += rows.length;
+      position.current = next;
       setItems(previous => {
         const seen = new Set(previous.map(row => row.activity_category + row.id));
         return [...previous, ...page.filter(row => !seen.has(row.activity_category + row.id))];
       });
-      setHasMore(rows.length === PAGE_SIZE && page.length === rows.length);
+      setHasMore(Boolean(next) && page.length === rows.length);
     } catch {
       if (mounted.current) setFailed(true);
     } finally {
@@ -95,7 +95,7 @@ function ActivityList({ filter, recent, onOpen }: { filter: string; recent: bool
 
   useEffect(() => {
     mounted.current = true;
-    void load();
+    if (owner !== undefined) void load();
     return () => { mounted.current = false; };
     // Filter changes remount this list and reset its pagination.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -134,8 +134,17 @@ function ActivityList({ filter, recent, onOpen }: { filter: string; recent: bool
   );
 }
 
-export default function WalletActivityScreen({ onBack, recent, initialFilter = 'all' }: {
+type ActivityScreenProps = {
   onBack: () => void; recent?: boolean; initialFilter?: 'all' | 'points';
+};
+
+export default function WalletActivityScreen(props: ActivityScreenProps) {
+  const owner = useWalletActivityOwner();
+  return <OwnedActivityScreen key={owner ?? String(owner)} owner={owner} {...props} />;
+}
+
+function OwnedActivityScreen({ owner, onBack, recent, initialFilter = 'all' }: ActivityScreenProps & {
+  owner: string | null | undefined;
 }) {
   const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletactivityscreen");
 
@@ -156,14 +165,21 @@ export default function WalletActivityScreen({ onBack, recent, initialFilter = '
           ))}
         </ScrollView>
       </View>
-      <ActivityList key={filter} filter={filter} recent={Boolean(recent)} onOpen={setEntry} />
+      <ActivityList key={filter} owner={owner} filter={filter} recent={Boolean(recent)} onOpen={setEntry} />
     </View>
     {entry ? <WalletActivityDetail entry={entry} onBack={() => setEntry(null)} /> : null}
     </>
   );
 }
 
-export function WalletActivityDetail({ entry, onBack }: { entry: WalletActivityLink; onBack: () => void }) {
+type ActivityDetailProps = { entry: WalletActivityLink; onBack: () => void };
+
+export function WalletActivityDetail(props: ActivityDetailProps) {
+  const owner = useWalletActivityOwner();
+  return <OwnedActivityDetail key={owner ?? String(owner)} owner={owner} {...props} />;
+}
+
+function OwnedActivityDetail({ owner, entry, onBack }: ActivityDetailProps & { owner: string | null | undefined }) {
   const accountCopy = useManagedAccountCopy("dictionary.account.wallet.walletactivityscreen");
 
   const { styles, dark } = useWalletTheme(lightStyles);
@@ -172,15 +188,19 @@ export function WalletActivityDetail({ entry, onBack }: { entry: WalletActivityL
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    if (owner === undefined) return;
     let active = true;
     void (async () => {
       setLoading(true);
       setFailed(false);
       try {
+        if (!owner) throw new Error('Wallet session unavailable');
         const { data, error } = await supabase.rpc('get_my_wallet_activity_detail', {
           p_activity_category: entry.activityCategory, p_activity_id: entry.activityId,
         });
         if (error || !Array.isArray(data)) throw error ?? new Error('Invalid transaction response');
+        const session = await supabase.auth.getSession();
+        if (session.error || session.data.session?.user.id !== owner) throw new Error('Wallet session changed');
         if (active) setItem((data[0] as Activity | undefined) ?? null);
       } catch {
         if (active) setFailed(true);
@@ -189,7 +209,7 @@ export function WalletActivityDetail({ entry, onBack }: { entry: WalletActivityL
       }
     })();
     return () => { active = false; };
-  }, [attempt, entry.activityCategory, entry.activityId]);
+  }, [attempt, entry.activityCategory, entry.activityId, owner]);
 
   return (
     <View style={styles.page}>

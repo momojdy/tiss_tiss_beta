@@ -16,6 +16,8 @@ Personal Information passed isolated authenticated read recovery, input validati
 
 Profile Privacy and Moments have scoped Chromium verification. Native playback, remaining visual references and the full interaction census stay open. [Browser verification](handover/agent-2/evidence/dec17-privacy-moments-web.log)
 
+The current Wallet Activity cursor passed isolated forward and rollback verification. The old offset reader remains available during a staggered rollout. Hosted application, installed devices and the separate current detail/notification return checks remain open. [Evidence](handover/agent-2/evidence/dec17-wallet-activity-paging.json)
+
 The production-readiness program covers the consumer app, Business Space, Tiss Admin, and their shared Supabase backend. Source, isolated evidence, and release authorization are tracked per work item.
 
 ## Integration checkpoint · 2026-12-14

@@ -230,6 +230,12 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    evidence.classification='PASS';
    return;
   }
+  if (process.env.WANTISS_BROWSER_CENSUS === 'wallet-activity') {
+   evidence.scope = 'Current Buyer Wallet activity and retry against real Auth and PostgREST';
+   await verifyBuyerWalletActivity();
+   evidence.classification='PASS';
+   return;
+  }
   await scenario('Buyer Prezo opens Waitlist, Orders and policies through the existing routes',async()=>{
    const carousel=selector('home-category-carousel');
    const help='input[placeholder="Search help topics"]';
@@ -279,18 +285,22 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    await press('Completed');
    await opened(completed);
    await press('Booking GLZ-4702, Completed');
-   await wait(async()=>(await text()).includes('Hydrating facial')&&(await text()).includes('Demo payment · nothing charged'),'Glowz did not open the completed sample');
+   await wait(async()=>{
+    const content=await text();
+    return content.includes('Booking GLZ-4702')&&content.includes('Hydrating facial')&&content.includes('No payment taken');
+   },'Glowz did not open the completed sample with its no-payment receipt');
    await captureEntry('Glowz completed demo booking');
    await press('Back');
    await opened(completed);
    await press('Favorites');
    await wait(async()=>(await text()).includes('Professionals')&&(await text()).includes('Maison Kulay Salon'),'Glowz did not open its saved sample providers');
    await press('Profile');
-   await wait(async()=>(await text()).includes('Demo profile')&&(await text()).includes('Maya Reyes'),'Glowz did not show its demo profile');
+   const demoProfile=()=>evaluate("[...document.querySelectorAll('[role=heading]')].some(element=>element.textContent==='Maya Reyes'&&!element.closest('[aria-hidden=\"true\"]'))");
+   await wait(async()=>await demoProfile()&&(await text()).includes('Reset local data'),'Glowz did not show its local profile');
    await press('Notifications');
    await wait(async()=>(await text()).includes('Booking confirmed'),'Glowz did not open the demo notifications');
    await press('Back');
-   await wait(async()=>(await text()).includes('Demo profile'),'Glowz Notifications did not return to Profile');
+   await wait(demoProfile,'Glowz Notifications did not return to Profile');
    await press('Back');
    await press('Back to Wantiss Home');
    await opened(carousel);
@@ -792,77 +802,85 @@ module.exports=async({exportRoot,actors,base,anonKey,pg,scenario,report,redact,o
    await opened(carousel);
    evidence.screens.push({name:'Gatherz Favorites collection',classification:'PASS',verified:['Buyer Saved entry','original Gatherz Favorites','return to collection and source']});
   });
-  await scenario('Buyer Wallet recent activity reads its own ledger and returns to Me',async()=>{
+  await verifyBuyerWalletActivity();
+  async function verifyBuyerWalletActivity() {
    const {customer,otherCustomer}=actors;
-   const pickup=report.confirmedOrderIds.pickup;
-   const title=pg(`select description from public.wallet_transactions
-     where user_id='${customer.id}' and reference_id='${pickup}' and activity_type='goodies_order_payment'`);
-   assert.match(title,/^Goodies order /);
-   // Render against real ledger rows and a read-only local RPC fixture. The
-   // checked-in migrations omit the activity projection used by this screen.
-   pg(`alter table public.wallet_transactions enable row level security;
-       grant select on public.wallet_transactions to authenticated;
-       create policy local_wallet_activity_own on public.wallet_transactions for select to authenticated using (user_id = auth.uid());
-       create function public.get_my_wallet_activity(p_filter text, p_limit integer, p_offset integer)
-       returns table(id uuid, created_at timestamptz, title text, subtitle text, money_amount numeric, money_currency text,
-                     direction text, activity_category text, transaction_type text)
-       language sql stable security invoker set search_path = '' as $fn$
-       select w.id,w.created_at,w.description,w.reference_id,w.amount,coalesce(w.wallet_currency, 'USD'),w.direction,'money',w.activity_type
-       from public.wallet_transactions w where p_filter='all' order by w.created_at desc limit p_limit offset p_offset
-       $fn$;
-       revoke execute on function public.get_my_wallet_activity(text,integer,integer) from public, anon;
-       grant execute on function public.get_my_wallet_activity(text,integer,integer) to authenticated;
-       notify pgrst,'reload schema';`);
-   const args={p_filter:'all',p_limit:500,p_offset:0};
-   let ledger;
-   for(let attempt=0;attempt<40;attempt++){
-    ledger=await customer.sdk.rpc('get_my_wallet_activity',args);
-    if(!ledger.error)break;
-    await delay(100);
-   }
-   assert.equal(ledger.error,null);
-   assert.ok(ledger.data.some(row=>row.subtitle===pickup));
-   const foreign=await otherCustomer.sdk.rpc('get_my_wallet_activity',args);
-   assert.equal(foreign.error,null);
-   assert.ok(!foreign.data.some(row=>row.subtitle===pickup));
-   await press('Me');
-   await press('Wallet');
-   await wait(async()=>(await text()).includes('Recent Activity'),'Wallet did not open from Me');
-   await press('See all');
-   await wait(async()=>(await text()).includes('My Activity')&&(await text()).includes(title),'Wallet activity did not display its own ledger');
-   await press('Points');
-   await wait(async()=>(await text()).includes('No recent activity'),'Points filter did not render empty');
-   await press('Money');
-   await wait(async()=>(await text()).includes(title),'Money filter did not restore the ledger row');
-   await captureEntry('Buyer Wallet activity');
-   await press('Back');
-   await wait(async()=>(await text()).includes('Recent Activity')&&!(await text()).includes('My Activity'),'Wallet activity did not return to Wallet Home');
-   await press('Back');
-   await wait(async()=>(await text()).includes('Wallet')&&(await text()).includes('Settings'),'Wallet Home did not return to Me');
-   evidence.screens.push({name:'Buyer Wallet activity',classification:'PASS',verified:['own ledger row','foreign ledger denied','Money and Points filters','return to Wallet and Me']});
-  });
-  await scenario('Buyer Wallet distinguishes a ledger error from empty activity and retries',async()=>{
-   const signature='public.get_my_wallet_activity(text,integer,integer)';
-   const pickup=report.confirmedOrderIds.pickup;
-   const title=pg(`select description from public.wallet_transactions
-     where user_id='${actors.customer.id}' and reference_id='${pickup}' and activity_type='goodies_order_payment'`);
-   pg(`revoke execute on function ${signature} from authenticated`);
-   try{
+   const signature='public.get_my_wallet_activity_page(uuid,text,timestamptz,uuid,text)';
+   const migration=name=>fs.readFileSync(path.join(__dirname,'../supabase/migrations',name),'utf8');
+   await scenario('Buyer Wallet recent activity paginates its real ledger and returns to Me',async()=>{
+    pg(`create schema if not exists private;
+        create table public.wallet_points_transactions (
+          id uuid primary key, user_id uuid not null, source_feature text, transaction_type text,
+          direction text, points_amount integer, status text, title text, subtitle text,
+          reference_id text, metadata jsonb, created_at timestamptz not null
+        );
+        alter table public.wallet_points_transactions enable row level security;
+        insert into public.wallet_transactions(user_id,description,amount,wallet_amount,wallet_currency,activity_type,direction,created_at)
+        select '${customer.id}','Wallet census transfer '||n,9.93,9.93,'USD','wallet_transfer','credit',now()-(8-n)*interval '1 millisecond'
+        from generate_series(1,8) as n;`);
+    pg(migration('20261216121925_wallet_activity_read_filters.sql'));
+    pg(migration('20261217071220_wp05_wallet_activity_cursor.sql'));
+    pg(`revoke all on function public.get_my_wallet_activity(text,integer,integer) from public, anon;
+        grant execute on function public.get_my_wallet_activity(text,integer,integer) to authenticated;
+        notify pgrst,'reload schema';`);
+    const pageArgs={p_expected_owner:customer.id,p_filter:'transfers'};
+    let ledger;
+    for(let attempt=0;attempt<40;attempt++){
+     ledger=await customer.sdk.rpc('get_my_wallet_activity_page',pageArgs);
+     if(!ledger.error)break;
+     await delay(100);
+    }
+    assert.equal(ledger.error,null);
+    assert.equal(ledger.data.length,7);
+    assert.equal(ledger.data[0].title,'Wallet census transfer 8');
+    assert.equal(Number(ledger.data[0].money_amount),9.93);
+    const foreign=await otherCustomer.sdk.rpc('get_my_wallet_activity_page',pageArgs);
+    assert.equal(foreign.error?.code,'42501');
+    const otherPage=await otherCustomer.sdk.rpc('get_my_wallet_activity_page',{...pageArgs,p_expected_owner:otherCustomer.id});
+    assert.equal(otherPage.error,null);
+    assert.ok(!otherPage.data.some(row=>row.title.startsWith('Wallet census transfer')));
+    await press('Me');
     await press('Wallet');
+    await wait(async()=>(await text()).includes('Recent Activity'),'Wallet did not open from Me');
     await press('See all');
-    await wait(async()=>(await text()).includes('Recent activity could not load'),'Wallet did not distinguish a read failure from an empty ledger');
-    assert.ok(!(await text()).includes('No recent activity'));
-    await captureEntry('Buyer Wallet activity read error');
-   }finally{
-    pg(`grant execute on function ${signature} to authenticated`);
-   }
-   await press('Try again');
-   await wait(async()=>(await text()).includes(title),'Wallet retry did not display the restored ledger');
-   await press('Back');
-   await press('Back');
-   await wait(async()=>(await text()).includes('Wallet')&&(await text()).includes('Settings'),'Wallet Home did not return to Me after retry');
-   evidence.screens.push({name:'Buyer Wallet activity retry',classification:'PASS',verified:['local ledger permission failure','distinct error state','successful retry','return to Me']});
-  });
+    await wait(async()=>{const content=await text();return content.includes('Recent wallet activity')&&content.includes('Wallet census transfer 8')&&content.includes('+9.93 USD');},'Wallet activity did not display the expected owned amount');
+    await press('Points');
+    await wait(async()=>(await text()).includes('No recent activity'),'Points filter did not render empty');
+    await press('Transfers');
+    await wait(async()=>(await text()).includes('Wallet census transfer 8'),'Transfers filter did not restore the ledger row');
+    assert.ok(!(await text()).includes('Wallet census transfer 1'));
+    pg(`insert into public.wallet_transactions(user_id,description,amount,wallet_amount,wallet_currency,activity_type,direction)
+        values('${customer.id}','Wallet census newer transfer',11,11,'USD','wallet_transfer','credit')`);
+    await press('Load more');
+    await wait(async()=>(await text()).includes('Wallet census transfer 1'),'Wallet cursor lost the oldest transfer');
+    assert.ok(!(await text()).includes('Wallet census newer transfer'));
+    assert.equal((await text()).match(/Wallet census transfer 8/g)?.length,1);
+    await captureEntry('Buyer Wallet activity');
+    await press('Back');
+    await wait(async()=>(await text()).includes('Recent Activity')&&!(await text()).includes('Recent wallet activity'),'Wallet activity did not return to Wallet Home');
+    await press('Back');
+    await wait(async()=>(await text()).includes('Wallet')&&(await text()).includes('Settings'),'Wallet Home did not return to Me');
+    evidence.screens.push({name:'Buyer Wallet activity',classification:'PASS',verified:['exact owned amount','foreign owner denied','Transfers and empty Points','stable cursor after newer insert','return to Wallet and Me']});
+   });
+   await scenario('Buyer Wallet distinguishes a ledger error from empty activity and retries',async()=>{
+    pg(`revoke execute on function ${signature} from authenticated`);
+    try{
+     await press('Wallet');
+     await press('See all');
+     await wait(async()=>(await text()).includes('Wallet activity could not load.'),'Wallet did not distinguish a read failure from an empty ledger');
+     assert.ok(!(await text()).includes('No recent activity'));
+     await captureEntry('Buyer Wallet activity read error');
+    }finally{
+     pg(`grant execute on function ${signature} to authenticated`);
+    }
+    await press('Try again');
+    await wait(async()=>(await text()).includes('Wallet census newer transfer'),'Wallet retry did not display the restored ledger');
+    await press('Back');
+    await press('Back');
+    await wait(async()=>(await text()).includes('Wallet')&&(await text()).includes('Settings'),'Wallet Home did not return to Me after retry');
+    evidence.screens.push({name:'Buyer Wallet activity retry',classification:'PASS',verified:['local ledger permission failure','distinct error state','successful retry after permission restored','return to Me']});
+   });
+  }
   async function verifyBuyerQr() {
    await scenario('Buyer Wantiss ID issues a QR and returns to Me',async()=>{
     const {customer,otherCustomer}=actors;
