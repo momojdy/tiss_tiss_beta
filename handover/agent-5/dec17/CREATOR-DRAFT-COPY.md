@@ -13,6 +13,10 @@ Consumer `fa9e85bae400b9bdb64ab0440331e88f52f23b0d`. Tiss Admin `cef8f23ac75a450
 
 Agent 2 owns paired application integration. Agent 3 can check authored strings and the existing renderer in both appearances. Agent 4 can mount the same owner, unrelated Buyer and private draft. No report or moderation policy was added. The unresolved Creator report authority and installed acceptance remain open.
 
+## Integrated Admin registry replay
+
+Admin main `5fbca5fdace541729ee7b9becfd1c3f2655f77c6` contains the exact Account Studio registry from patch 0031. For the paired replay, use this clean Admin revision and apply only patch 0030 to Consumer `3a74ad6cc53cf969a7e36fe6bab86b79ca093832`. Fourteen focused and CMS checks, six existing disposable PostgreSQL Creator cases, both type checks and configured Consumer lint passed. Consumer integration and mounted checks remain pending.
+
 ## Reproduction
 
 Export `HOME_CONSUMER_ROOT` and `TISS_ADMIN_ROOT` to detached checkouts at the pinned revisions with dependencies installed. Run from the Consumer handover checkout.

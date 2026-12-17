@@ -33,3 +33,20 @@ exit 0
 
 Both TypeScript checks and configured Consumer lint: exit 0.
 Both patches applied cleanly to the pinned clean checkouts and passed git diff --check.
+
+Exact-revision replay after Admin registry integration
+
+Consumer 3a74ad6cc53cf969a7e36fe6bab86b79ca093832 plus patch 0030
+
+Admin 5fbca5fdace541729ee7b9becfd1c3f2655f77c6 (0031 integrated)
+
+Paired focal and disposable CMS checks
+# tests 14
+# pass 14
+# fail 0
+Agent 4 native Creator fixture, private Unix socket
+# tests 6
+# pass 6
+# fail 0
+Consumer typecheck and configured lint, Admin typecheck: exit 0.
+No mounted or hosted publication test was run.

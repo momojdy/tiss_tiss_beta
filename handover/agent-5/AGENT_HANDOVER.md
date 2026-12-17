@@ -119,7 +119,7 @@ Consumer `3790ce9` and Admin `f52b649` add the dedicated General feature and imp
 
 ## Creator Work drafts copy and recovery
 
-[Paired patches 0030 and 0031](dec17/CREATOR-DRAFT-COPY.md) expose 12 Account Studio copy fields and keep private drafts tied to the current owner and read. Fourteen UI and CMS checks passed, including presentational readback in all five locales. Agent 4's six native checks verified private and public Work boundaries with the same synthetic identities. Admin registry patch 0031 is on main at `5fbca5fdace541729ee7b9becfd1c3f2655f77c6`. Consumer patch 0030 remains pending Agent 2 integration. Authored locale review and mounted acceptance remain open. [Sanitized results](evidence/creator-draft-copy.log)
+[Paired patches 0030 and 0031](dec17/CREATOR-DRAFT-COPY.md) expose 12 Account Studio copy fields and keep private drafts tied to the current owner and read. Fourteen UI and CMS checks passed, including presentational readback in all five locales. Agent 4's six native checks verified private and public Work boundaries with the same synthetic identities. Admin registry patch 0031 is on main at `5fbca5fdace541729ee7b9becfd1c3f2655f77c6`. Consumer patch 0030 applies to `3a74ad6cc53cf969a7e36fe6bab86b79ca093832` and passed 14 paired checks and six native privacy checks with that integrated Admin registry. Consumer source integration remains pending Agent 2. Authored locale review and mounted acceptance remain open. [Sanitized results](evidence/creator-draft-copy.log)
 
 ## Business Space order read scope
 
