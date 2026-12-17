@@ -1608,3 +1608,8 @@ Reference: ScreenRecording_12-17-2026 13-42-53_1.mp4 (77.77 seconds, 510 × 1108
 
 The shared SpotlightGuide now begins hidden, measures each callout before positioning and revealing it, and prevents advancement during measurement. Cash In settles the first target scroll before showing the floating card, preserving the guide, motion and theme. No backend or payment changes, no live biller connections, no payment or reminder execution, no persistence of bill details outside the Utility session. Native visual and interaction verification remains pending.
 
+
+
+## Product Import — Phase 1 foundation (2026-12-17)
+
+The Taobao/1688 merchant importer foundation is installed on the main Wantiss Supabase project and remains **disabled**. Nine private RLS tables and four guarded RPCs separate special merchant review from subscriptions, quota/byte limits and provider budgets. The existing app UI, feature catalogs, Wallet and checkout are untouched. No Apify request, billing activation, deployment, or merchant grant. See [Phase 1 contract and verification](docs/product-import/PHASE_1.md); the two recorded migrations are shared and must not be replayed on production. Rollback SQL and real-role denial tests passed; Expo lint/typecheck could not run locally without dependencies. Phase 2 needs separate authorization.
