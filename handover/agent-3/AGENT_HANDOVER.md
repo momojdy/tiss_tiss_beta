@@ -1,5 +1,9 @@
 # Agent 3 · Visual implementation
 
+## Prezo presentation reservation
+
+Agent 3 reserves the Prezo dock in `src/components/prezo/navigation/PrezoTabBar.tsx`, the feature switch in `src/components/prezo/shared/SwitchToggle.tsx` and the `OptionPill` in `src/components/prezo/shared/Selectors.tsx`. The mounted Buyer baseline omitted the dock grouping and current tab, the theme switch state and the Filters selection state. Consumer `84f667703e7faa32b1547c74be46e2c5b2c89be2`, Admin `001672a37994a0769e16a224e672c1d6169f9e72`. Agent 2 retains integration.
+
 ## Gatherz Explore candidate
 
 [Patch 0034](patches/0034-gatherz-explore-filter-accessibility.patch) fixes ambiguous filter names, missing state and compact Map control clipping. The mounted Buyer replay passed in both Gatherz palettes and across five account settings. The independent theme persisted through reload. Consumer `5e198635cd2460ef180c9bfeab25fc39f93ba1c6`, Admin `001672a37994a0769e16a224e672c1d6169f9e72`. The combined scope passed 178 source checks. Agent 3 reservation covers the Explore filter toolbar, Gatherz Chip and Gatherz BottomNav. Agent 2 retains source integration and should record file receipt and integration revision. Agent 4 retains installed verification. [Reproduction, results and synthetic PNGs](verification/next-visual/README.md#gatherz-explore-controls)
