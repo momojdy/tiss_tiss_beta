@@ -1,0 +1,151 @@
+Business Space legacy Listings reads
+Consumer base e8500b9f307202630a4e6bf9632cf2fc8c11520f
+Tiss Admin reference 939ecc976a6557f869d0393e6d8f988409d72a52
+git apply --check --whitespace=error, git apply --reverse --check, and git diff --check passed.
+Locked dependency install passed.
+Consumer tsc --noEmit exited 0.
+TAP version 13
+# Subtest: feature requirements remount for a new account, workspace, or feature
+ok 1 - feature requirements remount for a new account, workspace, or feature
+  ---
+  duration_ms: 2.614272
+  type: 'test'
+  ...
+# Subtest: malformed legacy responses are rejected and empty must be an actual array
+ok 2 - malformed legacy responses are rejected and empty must be an actual array
+  ---
+  duration_ms: 2.867886
+  type: 'test'
+  ...
+# Subtest: refreshing, outdated and failed reads hide both approval summaries and actions
+ok 3 - refreshing, outdated and failed reads hide both approval summaries and actions
+  ---
+  duration_ms: 0.898824
+  type: 'test'
+  ...
+# Subtest: a current response preserves an approved summary and the existing declaration operation
+ok 4 - a current response preserves an approved summary and the existing declaration operation
+  ---
+  duration_ms: 0.728753
+  type: 'test'
+  ...
+# Subtest: a file picker result after leaving the workspace does not start submission
+ok 5 - a file picker result after leaving the workspace does not start submission
+  ---
+  duration_ms: 0.571301
+  type: 'test'
+  ...
+# Subtest: confirmed empty data stays distinct from pending, failed and malformed reads in both Listings entry points
+ok 6 - confirmed empty data stays distinct from pending, failed and malformed reads in both Listings entry points
+  ---
+  duration_ms: 20.911151
+  type: 'test'
+  ...
+# Subtest: user, workspace, feature and revision switches never reuse old listing rows or draft actions
+ok 7 - user, workspace, feature and revision switches never reuse old listing rows or draft actions
+  ---
+  duration_ms: 13.70936
+  type: 'test'
+  ...
+# Subtest: the legacy query preserves exact workspace and feature scope plus status filtering
+ok 8 - the legacy query preserves exact workspace and feature scope plus status filtering
+  ---
+  duration_ms: 4.481343
+  type: 'test'
+  ...
+# Subtest: Goodies and Stayz skip the legacy listing query
+ok 9 - Goodies and Stayz skip the legacy listing query
+  ---
+  duration_ms: 2.833335
+  type: 'test'
+  ...
+# Subtest: loading, failed and unconfirmed reads preserve the draft entry without stale row actions or a successful empty state
+ok 10 - loading, failed and unconfirmed reads preserve the draft entry without stale row actions or a successful empty state
+  ---
+  duration_ms: 1.614089
+  type: 'test'
+  ...
+# Subtest: refreshing existing rows hides vendor mutation until the current read succeeds
+ok 11 - refreshing existing rows hides vendor mutation until the current read succeeds
+  ---
+  duration_ms: 0.532314
+  type: 'test'
+  ...
+# Subtest: the dedicated Goodies mount stays distinct
+ok 12 - the dedicated Goodies mount stays distinct
+  ---
+  duration_ms: 0.126997
+  type: 'test'
+  ...
+# Subtest: changing workspaces remounts the legacy promotion query
+ok 13 - changing workspaces remounts the legacy promotion query
+  ---
+  duration_ms: 0.234095
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 508.926924
+TAP version 13
+# Subtest: secondary Goodies order actions block simultaneous taps and read-only staff
+ok 1 - secondary Goodies order actions block simultaneous taps and read-only staff
+  ---
+  duration_ms: 70.847058
+  type: 'test'
+  ...
+# Subtest: secondary order results cannot update a different selected business
+ok 2 - secondary order results cannot update a different selected business
+  ---
+  duration_ms: 30.734305
+  type: 'test'
+  ...
+# Subtest: secondary Goodies orders never render demo or raw unknown payment status
+ok 3 - secondary Goodies orders never render demo or raw unknown payment status
+  ---
+  duration_ms: 40.409641
+  type: 'test'
+  ...
+# Subtest: secondary order filters run before pagination and retain declined and expired terminal orders
+ok 4 - secondary order filters run before pagination and retain declined and expired terminal orders
+  ---
+  duration_ms: 51.438217
+  type: 'test'
+  ...
+# Subtest: the Stayz feature page reads merchant status through the scoped RPC and renders the real listing
+ok 5 - the Stayz feature page reads merchant status through the scoped RPC and renders the real listing
+  ---
+  duration_ms: 2.950387
+  type: 'test'
+  ...
+# Subtest: previous Stayz rows cannot render under another user or business
+ok 6 - previous Stayz rows cannot render under another user or business
+  ---
+  duration_ms: 2.726437
+  type: 'test'
+  ...
+# Subtest: the real wizard writes drafts and review submissions to the same Stayz record
+ok 7 - the real wizard writes drafts and review submissions to the same Stayz record
+  ---
+  duration_ms: 56.155968
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 623.230423
+
+> tiss_tiss_beta@1.10.0 lint
+> eslint src/features/Goodies/content.ts src/features/Goodies/components/Overlays.tsx
+
+Configured Consumer lint exited 0.

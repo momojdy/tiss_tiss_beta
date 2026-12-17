@@ -36,3 +36,7 @@ Tiss Admin 02b3a81d2c052211c1d9cd7f117d904e25028691
 Admin Wallet review scope candidate and Finance snapshot retest
 Consumer 2b080db9989884700389b4b17f36cd04c8e4c1e5
 Tiss Admin 0e71d6cd80a461669b131d2ecb23e9d8f3f0e6a0
+
+Business Space legacy Listings read candidate
+Consumer e8500b9f307202630a4e6bf9632cf2fc8c11520f
+Tiss Admin integration reference 939ecc976a6557f869d0393e6d8f988409d72a52
