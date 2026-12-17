@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { WalletTopupGuide, type GuideRect, type TopupGuideStep } from './WalletTopupGuide';
+import { BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WalletMethodList, type WalletMethodIcon } from '../../components/wallet/WalletMethodList';
 import { WalletNavIcon } from '../../components/wallet/WalletNavIcon';
@@ -58,7 +59,7 @@ function searchKey(value: string) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
 }
 
-export function WalletTopupDirectory({ methods, filters, query, onQuery, onCategory, onFilter, onReset }: {
+export function WalletTopupDirectory({ methods, filters, query, onQuery, onCategory, onFilter, onReset, guideOpen, onGuideClose, scrollMemory }: {
   methods: TopupMethod[];
   filters: TopupFilters;
   query: string;
@@ -66,6 +67,9 @@ export function WalletTopupDirectory({ methods, filters, query, onQuery, onCateg
   onCategory: (category: Category) => void;
   onFilter: () => void;
   onReset: () => void;
+  guideOpen: boolean;
+  onGuideClose: () => void;
+  scrollMemory: { current: Partial<Record<Category, number>> };
 }) {
   const copy = useDirectoryCopy();
   const labels = categoryLabels(copy);
@@ -79,49 +83,103 @@ export function WalletTopupDirectory({ methods, filters, query, onQuery, onCateg
     && searchKey(method.title).includes(search),
   );
   const searchLabel = copy('topup_search', 'Search top-up methods');
+  const groups = categories.filter((key): key is Exclude<Category,'all'> => key !== 'all')
+    .map(key => ({key, items: results.filter(m => categoryByMethod[m.id] === key)})).filter(g => g.items.length > 0);
+  const hasOther = filters.category === 'banks' && !search && results.length > 0;
+  const explanations: Record<Exclude<Category,'all'>,TopupGuideStep> = {
+    cards:{key:'cards',title:copy('topup_guide_cards_title','Top up with a card'),body:copy('topup_guide_cards_body','Open the card method to check its current availability, minimum and fee. When available, review your total before continuing to secure checkout.')},
+    banks:{key:'banks',title:copy('topup_guide_banks_title','Top up through a bank'),body:copy('topup_guide_banks_body','Open Bank transfer to view its current status and terms. Only connected and supported providers can process a transfer.')},
+    wallets:{key:'wallets',title:copy('topup_guide_wallets_title','Mobile money and digital wallets'),body:copy('topup_guide_wallets_body','Explore mobile money or digital wallets and check the available funding methods. Provider connections vary by service and region.')},
+    remittance:{key:'remittance',title:copy('topup_guide_remittance_title','Remittance partners'),body:copy('topup_guide_remittance_body','Explore the existing MoneyGram and Western Union claim previews. They do not verify references, submit claims or credit your Wallet.')},
+  };
+  const steps:TopupGuideStep[]=[
+    ...(filters.category==='all'||!groups.length?[{key:'controls',title:copy('topup_guide_intro_title','Top up your Wantiss Wallet'),body:copy('topup_guide_intro_body','Choose a funding category, search for a method, or narrow the results with filters. Check availability and the terms before continuing.')}]:[]),
+    ...groups.map(g=>explanations[g.key]),
+    ...(hasOther?[{key:'other',title:copy('topup_guide_other_title','Other ways to top up'),body:copy('topup_guide_other_body','Return to the full directory to explore cards, mobile money, digital wallets and remittance previews.')}]:[]),
+  ];
+  const signature=steps.map(v=>v.key).join('|');
+  const [index,setIndex]=useState(0),[anchors,setAnchors]=useState<Record<string,GuideRect>>({}),[viewport,setViewport]=useState({width:0,height:0}),[offset,setOffset]=useState(0),[ready,setReady]=useState(false);
+  const scroll=useRef<ScrollView>(null),offsetRef=useRef(0),contentHeight=useRef(0);
+  const restored=useRef<Category|null>(null);
+  const step=steps[Math.min(index,steps.length-1)];
+  const anchor=anchors[step?.key];
+  const remember=(y:number)=>{offsetRef.current=y;scrollMemory.current[filters.category]=y;if(guideOpen)setOffset(y)};
+  const restore=()=>{if(restored.current===filters.category||contentHeight.current===0||viewport.height===0)return;restored.current=filters.category;const y=Math.max(0,Math.min(scrollMemory.current[filters.category]??0,contentHeight.current-viewport.height));scroll.current?.scrollTo({y,animated:false});offsetRef.current=y;setOffset(y)};
+  useEffect(()=>{restore()},[filters.category,viewport.height]);
+  useEffect(()=>{setIndex(0);setReady(false)},[guideOpen,signature]);
+  useEffect(()=>{
+    if(!guideOpen)return;
+    const subscription=BackHandler.addEventListener('hardwareBackPress',()=>{onGuideClose();return true});
+    return()=>subscription.remove();
+  },[guideOpen,onGuideClose]);
+  useEffect(()=>{
+    if(!guideOpen||!anchor||!viewport.height)return;
+    setReady(false);
+    const max=Math.max(0,contentHeight.current-viewport.height);
+    // Leave a clear area for a floating bubble; if the section is near the end,
+    // the clamped scroll position naturally moves the bubble to its upper side.
+    const target=Math.max(0,Math.min(max,anchor.y-Math.min(160,viewport.height*.31)));
+    const moving=Math.abs(offsetRef.current-target)>5;
+    if(moving)scroll.current?.scrollTo({y:target,animated:true});
+    else setOffset(offsetRef.current);
+    const timer=setTimeout(()=>{setOffset(offsetRef.current);setReady(true)},moving?480:40);
+    return()=>clearTimeout(timer);
+  },[guideOpen,index,signature,anchor?.x,anchor?.y,anchor?.width,anchor?.height,viewport.height]);
+  const track=(key:string,rect:GuideRect)=>setAnchors(prev=>{const old=prev[key];return old&&old.x===rect.x&&old.y===rect.y&&old.width===rect.width&&old.height===rect.height?prev:{...prev,[key]:rect}});
+  const nextStep=()=>{if(!ready)return;if(index+1>=steps.length){onGuideClose();return}setReady(false);setIndex(i=>i+1)};
+  const shownAnchor=anchor?{...anchor,y:anchor.y-offset}:undefined;
 
-  return <>
-    <View style={styles.controls}>
-      <View style={styles.search}>
-        <WalletNavIcon name="search" size={18} color={styles.muted.color} />
-        <TextInput accessibilityLabel={searchLabel} placeholder={searchLabel} placeholderTextColor={styles.muted.color}
-          value={query} onChangeText={onQuery} returnKeyType="search" autoCorrect={false} style={styles.input} />
-        {query.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel={copy('topup_search_clear', 'Clear search')}
-          onPress={() => onQuery('')} hitSlop={4} style={styles.clear}>
-          <WalletNavIcon name="x" size={18} color={styles.label.color} />
-        </Pressable>}
-      </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={copy('topup_filters_open', 'Filter top-up methods')}
-        onPress={onFilter} style={[styles.filter, extraFilters && styles.activeFilter]}>
-        <WalletNavIcon name="sliders" size={22} color={styles.accent.color} />
-        {extraFilters && <View style={styles.dot} />}
-      </Pressable>
-    </View>
-    <View accessibilityRole="tablist" style={styles.tabs}>
-      {categories.map(category => (
-        <Pressable accessibilityRole="tab" key={category} aria-selected={category === filters.category}
-          onPress={() => onCategory(category)} style={[styles.tab, category === filters.category && styles.selectedTab]}>
-          <Text style={[styles.tabLabel, category === filters.category && styles.accent]}>{category === 'wallets' ? copy('topup_tab_wallets', 'Wallets') : labels[category]}</Text>
-        </Pressable>
-      ))}
-    </View>
-    <Text accessibilityRole="header" style={styles.heading}>{filters.category === 'remittance' ? copy('topup_remittance_partners', 'Remittance partners') : copy('topup_list_heading', 'Top-up methods')}</Text>
-    {results.length > 0 ? <WalletMethodList methods={results} /> : (
-      <View style={styles.empty}>
-        <Text accessibilityLiveRegion="polite" style={styles.label}>{copy('topup_no_results', 'No methods match your search or filters.')}</Text>
-        <Pressable accessibilityRole="button" onPress={onReset} style={styles.textButton}>
-          <Text style={styles.accent}>{copy('topup_results_reset', 'Reset search and filters')}</Text>
+  return <View style={styles.grow} onLayout={e=>{const {width,height}=e.nativeEvent.layout;setViewport(v=>v.width===width&&v.height===height?v:{width,height})}}>
+    <ScrollView ref={scroll} contentContainerStyle={styles.directoryContent} keyboardShouldPersistTaps="handled"
+      scrollEnabled={!guideOpen} scrollEventThrottle={16} onScroll={e=>remember(e.nativeEvent.contentOffset.y)}
+      onContentSizeChange={(_,height)=>{contentHeight.current=height;restore()}}
+      accessibilityElementsHidden={guideOpen} importantForAccessibility={guideOpen?'no-hide-descendants':'auto'}>
+      <View onLayout={e=>track('controls',e.nativeEvent.layout)} style={{gap:10}}>
+      <View style={styles.controls}>
+        <View style={styles.search}>
+          <WalletNavIcon name="search" size={18} color={styles.muted.color} />
+          <TextInput accessibilityLabel={searchLabel} placeholder={searchLabel} placeholderTextColor={styles.muted.color}
+            value={query} onChangeText={onQuery} returnKeyType="search" autoCorrect={false} style={styles.input} />
+          {query.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel={copy('topup_search_clear', 'Clear search')}
+            onPress={() => onQuery('')} hitSlop={4} style={styles.clear}>
+            <WalletNavIcon name="x" size={18} color={styles.label.color} />
+          </Pressable>}
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel={copy('topup_filters_open', 'Filter top-up methods')}
+          onPress={onFilter} style={[styles.filter, extraFilters && styles.activeFilter]}>
+          <WalletNavIcon name="sliders" size={22} color={styles.accent.color} />
+          {extraFilters && <View style={styles.dot} />}
         </Pressable>
       </View>
-    )}
-    {filters.category === 'banks' && !search && results.length > 0 && (
-      <Pressable accessibilityRole="button" onPress={onReset} style={styles.otherWays}>
-        <WalletNavIcon name="wallet" size={20} color={styles.accent.color} />
-        <Text style={[styles.label, styles.grow]}>{copy('topup_other_methods', 'Other ways to top up')}</Text>
-        <WalletNavIcon name="arrow-right" size={17} color={styles.accent.color} />
-      </Pressable>
-    )}
-  </>;
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.tabs} accessibilityRole="tablist">
+        {categories.map(category => (
+          <Pressable accessibilityRole="tab" key={category} accessibilityState={{selected:category===filters.category}}
+            onPress={() => {if(category!==filters.category){scrollMemory.current[category]=0;onCategory(category)}}} style={[styles.tab, category === filters.category && styles.selectedTab]}>
+            <Text style={[styles.tabLabel, category === filters.category && styles.accent]}>{category === 'wallets' ? copy('topup_tab_wallets', 'Wallets') : labels[category]}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+      </View>
+      {groups.map(group=><View key={group.key} onLayout={e=>track(group.key,e.nativeEvent.layout)} style={styles.directoryGroup}>
+        <Text accessibilityRole="header" style={styles.heading}>{group.key==='remittance'?copy('topup_remittance_partners','Remittance partners'):labels[group.key]}</Text>
+        <WalletMethodList methods={group.items}/>
+      </View>)}
+      {!results.length && <View style={styles.empty}>
+          <Text accessibilityLiveRegion="polite" style={styles.label}>{copy('topup_no_results', 'No methods match your search or filters.')}</Text>
+          <Pressable accessibilityRole="button" onPress={onReset} style={styles.textButton}>
+            <Text style={styles.accent}>{copy('topup_results_reset', 'Reset search and filters')}</Text>
+          </Pressable>
+        </View>}
+      {hasOther&&<View onLayout={e=>track('other',e.nativeEvent.layout)}>
+        <Pressable accessibilityRole="button" onPress={onReset} style={styles.otherWays}>
+          <WalletNavIcon name="wallet" size={20} color={styles.accent.color} />
+          <Text style={[styles.label, styles.grow]}>{copy('topup_other_methods', 'Other ways to top up')}</Text>
+          <WalletNavIcon name="arrow-right" size={17} color={styles.accent.color} />
+        </Pressable>
+      </View>}
+    </ScrollView>
+    {guideOpen&&step?<WalletTopupGuide step={step} index={Math.min(index,steps.length-1)} count={steps.length} anchor={shownAnchor} viewport={viewport} ready={ready} onNext={nextStep} onClose={onGuideClose}/>:null}
+  </View>;
 }
 
 export function WalletTopupFilterScreen({ methods, filters, onBack, onApply }: {
@@ -203,6 +261,8 @@ export function WalletTopupFilterScreen({ methods, filters, onBack, onApply }: {
 
 const lightStyles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#F5F8F3' },
+  directoryContent: { padding: 18, paddingBottom: 32, gap: 14 },
+  directoryGroup: { gap: 8 },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   search: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: StyleSheet.hairlineWidth, borderColor: '#E4EAE1' },
   input: { flex: 1, minHeight: 48, color: '#1A2517', fontSize: 15 },
@@ -210,9 +270,9 @@ const lightStyles = StyleSheet.create({
   filter: { width: 48, height: 48, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: StyleSheet.hairlineWidth, borderColor: '#E4EAE1', alignItems: 'center', justifyContent: 'center' },
   activeFilter: { backgroundColor: '#DCE8D2' },
   dot: { position: 'absolute', top: 8, right: 8, width: 6, height: 6, borderRadius: 3, backgroundColor: '#BF008E' },
-  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  tab: { minHeight: 43, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12 },
-  selectedTab: { backgroundColor: '#DCE8D2' },
+  tabs: { flexDirection: 'row', gap: 12 },
+  tab: { minHeight: 43, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 7, borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  selectedTab: { borderBottomColor: '#3F6B37' },
   tabLabel: { color: '#5F6B5A', fontSize: 14 },
   heading: { color: '#1A2517', fontSize: 19, fontWeight: '500', marginTop: 3 },
   label: { color: '#1A2517', fontSize: 15, flexShrink: 1 },
