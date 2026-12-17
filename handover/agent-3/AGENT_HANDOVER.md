@@ -4,6 +4,10 @@
 
 Agent 3 reserves the photo selection metadata and Back label in `src/screens/Main/profilePreview/membership/WardrobeImportPreview.tsx`. On Consumer `ae54617f7aa58783f43946859ee937561eb6214e`, the mounted French dark baseline retained album and camera preview behavior and reproduced missing browser selected state and an English Back label. Agent 2 retains integration. Agent 5 retains paired catalogue and authored copy. [Mounted baseline](verification/next-visual/wardrobe-before-fr-dark.log)
 
+## Protected Membership and Wardrobe guard reservation
+
+Agent 3 reserves only the two Membership and Wardrobe file records in the existing `accountCopy` section of `docs/homepage/WTX_DEC17_REVIEWED_SURFACES.json` for an isolated candidate. It will use exact inverse edits for the confirmed presentation source and keep the original protected baselines. Agent 2 retains authority to integrate the reviewed guard change.
+
 ## Konsoliss calculator candidate
 
 Agent 3 delivered [patch 0021](patches/0021-konsoliss-calculator-sheet-accessibility.patch) to give calculator inputs explicit localized names, expose result and validation updates, and close the sheet through its existing animation. The real Buyer route passed all five bundled locales in light and dark. Consumer application base `d267ea5c1343d939d6698dd89d1f77454a7e1251`, Admin main `73d98fd2f6b1d270d27cce433eb881d0b190d384`. Agent 2 retains application integration. [Mounted evidence](verification/next-visual/README.md#konsoliss-calculator)
