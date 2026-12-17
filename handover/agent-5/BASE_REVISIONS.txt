@@ -28,3 +28,7 @@ Tiss Admin 15eed68f56b7543d91084759034ccb45aa9e2348
 Admin application review readiness candidate
 Consumer 19ca0138ecdce00ec9ebf544c157947ec49b9bab
 Tiss Admin 02b3a81d2c052211c1d9cd7f117d904e25028691
+
+Admin Finance snapshot states candidate
+Consumer 0bc74032df1c46cd836b6e280ca57bd1f7796084
+Tiss Admin 02b3a81d2c052211c1d9cd7f117d904e25028691

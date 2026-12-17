@@ -10,11 +10,11 @@ const src = path.join(root, 'src/features/admin');
 const renderNode = (type, props) => ({ type, props });
 const unexpected = () => { throw Error('Unexpected generic Finance action'); };
 const prototype = { INV: [] };
-for (const key of ['SET', 'PAYO', 'RECO']) {
-  Object.defineProperty(prototype, key, { get: unexpected });
-}
-const ui = { fv: 'Transactions', fq: '', fs: 'All' };
+const ui = { fv: 'Transactions', fq: '', fs: 'All', fm: '6M' };
 const session = { userId: 'synthetic-staff' };
+const snapshot = { operations: 'idle', ecosystem: 'idle', finance: 'ready', people: 'idle', restrictions: 'idle' };
+let dataMode = 'prototype';
+let snapshotResult = async () => ({ data: { items: [] } });
 const approvals = new Set();
 let view;
 let loadRequests;
@@ -24,10 +24,17 @@ const uiHelpers = ['Card', 'CardTitle', 'Section', 'Btn', 'Chips', 'Pill', 'Row'
 const uiImports = Object.fromEntries(uiHelpers.map(name => [name, name]));
 const req = id => {
   if (id === 'react/jsx-runtime') return { jsx: renderNode, jsxs: renderNode, Fragment: 'Fragment' };
-  if (id === 'react') return { useEffect() {}, useState: initial => [view ?? initial, state => updates.push(state)], useRef: current => ({ current }) };
+  if (id === 'react') return {
+    useEffect() {},
+    useState: initial => typeof initial === 'boolean' ? [initial, () => {}] : [view ?? initial, state => updates.push(state)],
+    useRef: current => ({ current }),
+  };
   if (id === 'react-native') return { View: 'View' };
   if (id === 'expo-clipboard') return { setStringAsync: unexpected };
-  if (id.endsWith('/state/db')) return { db: prototype, ui, useDb() {}, mny: String, bump: unexpected };
+  if (id.endsWith('/state/db')) return {
+    db: prototype, ui, useDb() {}, mny: String, bump() {}, adminSnapshotStatus: snapshot, dataMode,
+    setDataMode(mode) { dataMode = mode; },
+  };
   if (id.endsWith('/state/access')) return { can: () => true, session, hasServerPermission: (key, level) => approvals.has(key + ':' + level) };
   if (id.endsWith('/requirements')) return { REQ: { money: [] }, useGuard: () => (_requirement, action) => action };
   if (id.endsWith('/shell/Nav')) return { useNav: () => ({ go: unexpected }) };
@@ -38,7 +45,20 @@ const req = id => {
   if (id.endsWith('/FormSheet')) return { useForm: () => unexpected };
   if (id.endsWith('/Toast')) return { useToast: () => unexpected };
   if (id.endsWith('/ThemeContext')) return { useTheme: () => ({ c: {} }) };
-  if (id.endsWith('/adminBackend')) return { listFinancialActions: () => loadRequests(), requestFinancialAction: unexpected, reviewFinancialAction: unexpected };
+  if (id.endsWith('/adminBackend')) return {
+    listFinancialActions: () => loadRequests(), requestFinancialAction: unexpected, reviewFinancialAction: unexpected,
+    loadAdminDomain: load('lib/adminBackend.ts').loadAdminDomain,
+    listStaff: async () => [], listAccountRestrictions: async () => [],
+  };
+  if (id === './supabase') return { supabase: { rpc: (name, args) => {
+    if (name === 'wantiss_admin_dashboard_snapshot' && args.p_domain === 'finance') return snapshotResult();
+    return Promise.resolve({ data: name === 'wantiss_admin_audit_read' ? [] : { items: [] } });
+  } } };
+  if (id === './cmsAssetPagination') return {};
+  if (id.endsWith('/state/grants')) return { GRANTS: [], REQUESTS: [] };
+  if (id.endsWith('/AdminSnapshotBoundary')) return load('ui/AdminSnapshotBoundary.tsx');
+  if (id.endsWith('/hydrateAdminState')) return hydration;
+  if (id === './Card' || id === './Controls' || id === './Txt') return uiImports;
   if (id.endsWith('/lib/csv') || id.endsWith('/lib/findById')) return {};
   if (id.includes('/ui/')) return uiImports;
   throw Error('Unexpected import ' + id);
@@ -54,11 +74,18 @@ function load(file) {
 }
 function nodes(node) {
   if (!node || typeof node !== 'object') return [];
+  if (typeof node.type === 'function') return nodes(node.type(node.props));
   return Array.isArray(node) ? node.flatMap(nodes) : [node, ...nodes(node.props?.children)];
 }
 
+const hydration = load('lib/hydrateAdminState.ts');
 const render = () => nodes(load('screens/finance/FinanceScreen.tsx').FinanceScreen());
-const txt = tree => tree.flatMap(node => typeof node.props?.children === 'string' ? [node.props.children] : []);
+const txt = tree => tree.flatMap(node => {
+  const children = node.props?.children;
+  if (typeof children === 'string') return [children];
+  if (Array.isArray(children) && children.every(child => typeof child === 'string')) return [children.join('')];
+  return [];
+});
 const refresh = tree => tree.find(node => node.type === 'CardTitle' && node.props.title === 'Financial action requests').props.right;
 const ready = actions => ({ owner: session.userId, state: 'ready', actions });
 
@@ -117,5 +144,99 @@ test('a response for the previous staff account is discarded', async () => {
     assert.deepEqual(updates.map(update => update.state), ['loading']);
   } finally {
     session.userId = original;
+  }
+});
+
+test('the sample volume chart and range controls only appear in preview', () => {
+  approvals.clear();
+  const chart = tree => tree.find(node => node.type === 'LineChart');
+  const live = render();
+  assert.equal(chart(live), undefined);
+  assert(txt(live).includes('Wallet volume history is unavailable.'));
+  assert.equal(live.find(node => node.props?.title === 'Wallet volume').props.right, undefined);
+  const owner = session.userId;
+  try {
+    session.userId = null;
+    const demo = render();
+    assert(chart(demo));
+    assert.equal(demo.find(node => node.props?.title === 'Wallet volume').props.right.length, 2);
+  } finally {
+    session.userId = owner;
+  }
+});
+
+test('idle and loading Finance suppress transaction totals and empty lists', () => {
+  for (const state of ['idle', 'loading']) {
+    snapshot.finance = state;
+    const pending = render();
+    assert(txt(pending).includes('Loading finance records…'));
+    assert(!txt(pending).includes('No transactions match these filters.'));
+    assert.deepEqual(pending.find(node => node.type === 'Heading').props.kpis, []);
+  }
+});
+
+test('Finance rejects denied, failed and malformed snapshots, then retries into a confirmed empty state', async () => {
+  approvals.add('finance.view:view');
+  view = ready([]);
+  for (const result of [
+    { error: { code: '42501', message: 'Synthetic access denial' } },
+    { error: { message: 'Synthetic transport failure' } },
+    { data: null },
+    { data: { items: {} } },
+  ]) {
+    snapshotResult = async () => result;
+    await hydration.hydrateAdminState();
+    assert.equal(snapshot.finance, 'error');
+    assert.equal(snapshot.operations, 'ready');
+    for (const tab of ['Transactions', 'Wallet', 'Refunds']) {
+      ui.fv = tab;
+      const failed = render();
+      assert(txt(failed).some(value => value.startsWith('Finance records could not be loaded.')));
+      assert(!txt(failed).includes('No transactions match these filters.'));
+      assert.deepEqual(failed.find(node => node.type === 'Heading').props.kpis, []);
+      assert(!failed.some(node => node.type === 'ListRows' || node.type === 'Table'));
+      if (tab === 'Transactions') assert(txt(failed).includes('No financial action requests.'));
+    }
+  }
+  ui.fv = 'Transactions';
+  snapshotResult = async () => ({ data: { items: [] } });
+  render().find(node => node.type === 'OutlineBtn' && node.props.children === 'Try again').props.onPress();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(snapshot.finance, 'ready');
+  assert(txt(render()).includes('No transactions match these filters.'));
+});
+
+test('a successful snapshot uses the same real row IDs in Transactions, Wallet and Refunds', async () => {
+  const id = '00000000-0000-4000-8000-000000000005';
+  snapshotResult = async () => ({ data: { items: [{ id, user_id: 'synthetic-account', amount: 2,
+    status: 'refunded', description: 'Synthetic refund', activity_type: 'Wallet refund', ref: 2 }] } });
+  await hydration.hydrateAdminState();
+  assert.equal(snapshot.finance, 'ready');
+  ui.fv = 'Transactions';
+  const transactions = render();
+  assert.equal(transactions.find(node => node.type === 'Table').props.rows[0].key, id);
+  assert(txt(transactions).includes('Totals and filters use the recent transaction snapshot.'));
+  for (const tab of ['Wallet', 'Refunds']) {
+    ui.fv = tab;
+    assert.equal(render().find(node => node.type === 'ListRows').props.rows[0].key, id);
+  }
+  ui.fv = 'Transactions';
+});
+
+test('a late Finance snapshot cannot populate a different signed-in account', async () => {
+  let release;
+  snapshotResult = () => new Promise(resolve => { release = resolve; });
+  const owner = session.userId;
+  const pending = hydration.hydrateAdminState();
+  try {
+    assert.equal(snapshot.finance, 'loading');
+    session.userId = 'next-synthetic-staff';
+    release({ data: { items: [{ id: 'old-staff-transaction' }] } });
+    await pending;
+    assert.equal(snapshot.finance, 'loading');
+    assert.deepEqual(prototype.INV, []);
+    assert(txt(render()).includes('Loading finance records…'));
+  } finally {
+    session.userId = owner;
   }
 });

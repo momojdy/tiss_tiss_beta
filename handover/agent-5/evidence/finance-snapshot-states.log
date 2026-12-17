@@ -1,0 +1,127 @@
+Admin Finance snapshot checkpoint
+Consumer coordination revision 0bc74032df1c46cd836b6e280ca57bd1f7796084
+Admin candidate base 02b3a81d2c052211c1d9cd7f117d904e25028691
+Inputs are synthetic. No hosted backend or provider connection was used.
+git apply --check --whitespace=error, git apply --reverse --check, and git diff --check passed.
+TAP version 13
+# Subtest: missing grant and old account state never read as a successful empty queue
+ok 1 - missing grant and old account state never read as a successful empty queue
+  ---
+  duration_ms: 205.271408
+  type: 'test'
+  ...
+# Subtest: failed requests offer retry and empty is reserved for a successful read
+ok 2 - failed requests offer retry and empty is reserved for a successful read
+  ---
+  duration_ms: 95.740361
+  type: 'test'
+  ...
+# Subtest: a fetched row reviews only under the exact approval grant
+ok 3 - a fetched row reviews only under the exact approval grant
+  ---
+  duration_ms: 130.095872
+  type: 'test'
+  ...
+# Subtest: a response for the previous staff account is discarded
+ok 4 - a response for the previous staff account is discarded
+  ---
+  duration_ms: 32.386204
+  type: 'test'
+  ...
+# Subtest: the sample volume chart and range controls only appear in preview
+ok 5 - the sample volume chart and range controls only appear in preview
+  ---
+  duration_ms: 111.663675
+  type: 'test'
+  ...
+# Subtest: idle and loading Finance suppress transaction totals and empty lists
+ok 6 - idle and loading Finance suppress transaction totals and empty lists
+  ---
+  duration_ms: 70.325671
+  type: 'test'
+  ...
+# Subtest: Finance rejects denied, failed and malformed snapshots, then retries into a confirmed empty state
+ok 7 - Finance rejects denied, failed and malformed snapshots, then retries into a confirmed empty state
+  ---
+  duration_ms: 551.587197
+  type: 'test'
+  ...
+# Subtest: a successful snapshot uses the same real row IDs in Transactions, Wallet and Refunds
+ok 8 - a successful snapshot uses the same real row IDs in Transactions, Wallet and Refunds
+  ---
+  duration_ms: 63.379424
+  type: 'test'
+  ...
+# Subtest: a late Finance snapshot cannot populate a different signed-in account
+ok 9 - a late Finance snapshot cannot populate a different signed-in account
+  ---
+  duration_ms: 22.293802
+  type: 'test'
+  ...
+# Subtest: generic Finance sections show the unavailable state without reading prototype stores
+ok 10 - generic Finance sections show the unavailable state without reading prototype stores
+  ---
+  duration_ms: 11.78023
+  type: 'test'
+  ...
+# Subtest: legacy drawer links give closable notices without prototype reads or action handlers
+ok 11 - legacy drawer links give closable notices without prototype reads or action handlers
+  ---
+  duration_ms: 12.024509
+  type: 'test'
+  ...
+# Subtest: dedicated Goodies settlement continues through its existing renderer
+ok 12 - dedicated Goodies settlement continues through its existing renderer
+  ---
+  duration_ms: 11.159384
+  type: 'test'
+  ...
+# Subtest: the Wallet policy tab keeps its existing protected editor
+ok 13 - the Wallet policy tab keeps its existing protected editor
+  ---
+  duration_ms: 47.403788
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1857.752728
+
+> wantiss-admin-rn@0.12.0 typecheck
+> tsc --noEmit
+
+Admin TypeScript exited 0.
+Admin npm run test:goodies
+ℹ tests 7
+ℹ pass 7
+ℹ fail 0
+ℹ tests 23
+ℹ pass 21
+ℹ fail 0
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+ℹ tests 31
+ℹ pass 31
+ℹ fail 0
+Admin npm run test:auth
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
