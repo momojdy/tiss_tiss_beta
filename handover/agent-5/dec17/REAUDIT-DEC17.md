@@ -26,3 +26,9 @@ General uses its own scoped product, publication and quote contracts. The unreso
 | Wallet Activity copy and filter semantics | Consumer 0016 and Agent 3's filter patch 0008 applied in that order after the isolated Skin Archive repair. With Admin 0017 already integrated, all 27 CMS and paging checks passed. Full Consumer TypeScript and configured lint passed on the composed candidate. |
 
 Agent 2's Admin Wallet Activity registry commit `2cff704` remains integrated. Consumer 0016 still applies at the audited base. Agent 3's separately reserved filter accessibility patch follows it. Patches 0018 and 0019 apply to the audited Admin revision. Integration, visual signoff, backend activation and work-package acceptance require their respective receipts. [Commands and sanitized output](../evidence/reaudit-dec17.log) · [Support browser replay](SUPPORT-REQUEST-READBACK.md)
+
+## Paired continuation
+
+Consumer `0217c6f1a84650e4e645fbdacb55c4f9334ae10e` and Admin `ba8bc97be61b130f68d71b7256e78cb16ba868bd`. Agent 2's refreshed census uses the exact integrated Wallet and Support pair. It records 6,544 candidate interactions and newly mapped General, Wallet, Social and Creator routes. Existing historical IDs remain traceable. [Current census](../../../docs/production-readiness/WP02_DEC17_INCREMENTAL_CENSUS.md)
+
+The prior Skin Archive parse failure was fixed and full Consumer TypeScript now passes. Wallet Activity copy, Account Studio scoping and Support readback have integrated revisions in the [handover](../AGENT_HANDOVER.md). [Admin palette recovery](FEATURE-PALETTE-WRITE-RECOVERY.md) is integrated and passes hosted Admin validation. [Legacy merchant payouts](LEGACY-PAYOUT-READ.md) now has a candidate protecting report and request states. The Agent 1 foundation is still an unversioned candidate and generic finance execution remains open.
