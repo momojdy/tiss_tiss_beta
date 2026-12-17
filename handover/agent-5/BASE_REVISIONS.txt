@@ -93,3 +93,7 @@ Tiss Admin 93f8637626b3cd282d39cb61b2e5719ad1f10db6
 Paired Stayz merchant read state and Admin verification receipt candidates
 Consumer 315582e505be8290d297908e7a6874c09e17047b
 Tiss Admin 9f476b6dcd36c3cf86fb29d53c026579ac7600bd
+
+Paired Creator Work Drafts copy and recovery candidates
+Consumer fa9e85bae400b9bdb64ab0440331e88f52f23b0d
+Tiss Admin cef8f23ac75a450e88ae0d72179a66c9a43420c0

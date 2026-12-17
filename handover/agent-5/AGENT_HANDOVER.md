@@ -115,4 +115,8 @@ Consumer `3790ce9` and Admin `f52b649` add the dedicated General feature and imp
 
 ## Stayz merchant and Admin readback
 
-[Patches 0028 and 0029](dec17/STAYZ-PROPERTY-READBACK.md) protect current workspace listing reads and confirm the exact country or publication outcome in Admin. Twenty-four Consumer checks, the 201-check Admin parity suite, both type checks and Agent 1's isolated workspace test passed. Agent 2 owns source integration. Hosted adapter activation and a mounted same-property Buyer, merchant and Admin run remain open. [Sanitized results](evidence/stayz-property-readback.log)
+[Patches 0028 and 0029](dec17/STAYZ-PROPERTY-READBACK.md) protect current workspace listing reads and confirm the exact country or publication outcome in Admin. Twenty-four Consumer checks, the 201-check Admin parity suite, both type checks and Agent 1's isolated workspace test passed. Agent 2 integrated the pair at Consumer `fa9e85bae400b9bdb64ab0440331e88f52f23b0d` and Admin `cef8f23ac75a450e88ae0d72179a66c9a43420c0`. Hosted Admin validation passed. Hosted adapter activation and a mounted same-property run remain open. [Stayz integration receipt](../agent-2/evidence/dec17-stayz-property-readback.json) [Sanitized results](evidence/stayz-property-readback.log)
+
+## Creator Work drafts copy and recovery
+
+[Paired patches 0030 and 0031](dec17/CREATOR-DRAFT-COPY.md) expose 12 Account Studio copy fields and keep private drafts tied to the current owner and read. Fourteen UI and CMS checks passed, including presentational readback in all five locales. Agent 4's six native checks verified private and public Work boundaries with the same synthetic identities. Agent 2 owns source integration. Authored locale review and mounted acceptance remain open. [Sanitized results](evidence/creator-draft-copy.log)

@@ -1,0 +1,35 @@
+Consumer fa9e85bae400b9bdb64ab0440331e88f52f23b0d
+Admin cef8f23ac75a450e88ae0d72179a66c9a43420c0
+Node v24.22.3
+Reproduction: ../dec17/CREATOR-DRAFT-COPY.md
+Synthetic presentation copy and QA actors. No hosted publication or user data.
+
+Unpatched pair
+# tests 5
+# pass 0
+# fail 5
+exit 1 (expected)
+
+Paired patches 0030 and 0031
+ok - Work Drafts uses matched CMS fields while keeping the persisted caption and capacity source-bound
+ok - a foreign account or a new read cannot show the previous owner’s private draft
+ok - a failed read shows managed retry rather than an empty list
+ok - delete confirms only the current account, locks repeats and reloads before declaring the list empty
+ok - an uncertain delete keeps the row and requires a fresh read before another action
+ok - Creator Drafts presentation reads back only after publication in each approved locale
+Combined with the existing disposable CMS roles, publication and locale regression cases:
+# tests 14
+# pass 14
+# fail 0
+exit 0
+
+Agent 4 native PostgreSQL member and Creator fixture
+ok - three deterministic records per draft, private Work and public Work stay correctly scoped
+ok - discussion and reactions honor ownership, privacy, replay and block state
+# tests 6
+# pass 6
+# fail 0
+exit 0
+
+Both TypeScript checks and configured Consumer lint: exit 0.
+Both patches applied cleanly to the pinned clean checkouts and passed git diff --check.

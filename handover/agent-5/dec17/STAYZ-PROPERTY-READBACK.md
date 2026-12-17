@@ -30,3 +30,5 @@ git -C "$TISS_ADMIN_ROOT" apply "$a5_patches/0029-admin-stayz-review-confirmatio
 ```
 
 For the existing native verification, set `WANTISS_NATIVE_PG_BIN` and `WANTISS_PG_CLIENT` to local PostgreSQL 17.6 binaries and the resolved `pg` package directory, respectively. Run `WANTISS_CONSUMER_ROOT="$HOME_CONSUMER_ROOT" node --test handover/agent-1/dec17/merchant/test-stayz-workspace.cjs`. The script creates and removes a disposable database.
+
+Agent 2 integrated the patches at Consumer `fa9e85bae400b9bdb64ab0440331e88f52f23b0d` and Admin `cef8f23ac75a450e88ae0d72179a66c9a43420c0`. Admin also clears the old selection on staff change or loss of the read grant. The integration passed eight focused Admin checks, 202 parity and regression checks, and hosted Admin validation. [Paired integration evidence](../../agent-2/evidence/dec17-stayz-property-readback.json) · [Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/50077345651)

@@ -28,3 +28,5 @@ Business Space Security and Privacy uses `dictionary.account.vendor.businessspac
 [Sticker Studio patch 0025](STICKER-STUDIO-RECOVERY.md) confirms draft and publication readback for the existing `wantiss.stickers` key. Platform pack labels, arrangement and visible artwork are centrally authored. Standard keyboard emoji, personal favorites and recents remain tied to the app and account. The staged authority replay used synthetic assets.
 
 [Main Home artwork patch 0027](HOME-ARTWORK-CONFIRMATION.md) verifies separate light and dark slots within the existing Home editor. An uncertain image publication can be read back without a repeat write. The existing category renderer uses the audited dark fallback until a usable authored asset is published.
+
+[Creator Work drafts patches 0030 and 0031](CREATOR-DRAFT-COPY.md) add 12 presentation fields under `dictionary.account.social.workdrafts`, including empty, retry, unconfirmed deletion and action copy. The existing cap, private captions and image ownership remain source-authoritative.
