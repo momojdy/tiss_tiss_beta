@@ -9,7 +9,7 @@ const [web, out] = process.argv.slice(2);
 const feature = process.env.VISUAL_FEATURE;
 const inventoryCase = feature === 'stayz' && process.env.STAYZ_CASE === 'inventory';
 const bookingsCase = feature === 'glowz' && process.env.GLOWZ_CASE === 'bookings';
-const titles = { goodies: 'Goodies', stayz: 'Stays', glowz: 'Glowz', habita: 'Habita', services: 'Services' };
+const titles = { goodies: 'Goodies', stayz: 'Stays', glowz: 'Glowz', habita: 'Habita', services: 'Services', rideza: 'Rideza' };
 const title = titles[feature];
 const locale = process.env.VISUAL_LOCALE || 'en';
 const languages = { en: 'English', ht: 'Kreyòl Ayisyen', fr: 'Français', es: 'Español', 'zh-Hans': '简体中文' };
@@ -104,11 +104,11 @@ async function handle({ route, method, endpoint, url, respond }) {
       exercise: async ({ page, context, button, label, signIn }) => {
         const home = page.getByTestId('home-search-input');
         const mainDock = page.getByTestId('home-dock-me');
-        const mainPalette = () => (feature === 'habita' || feature === 'services' ? mainDock : home)
+        const mainPalette = () => (['habita', 'services', 'rideza'].includes(feature) ? mainDock : home)
           .evaluate(node => getComputedStyle(node.parentElement).backgroundColor);
         const initialMainColor = await mainPalette();
         if (feature !== 'goodies') await expandCarousel(page, context);
-        if (feature === 'services') await button(title).press('Enter');
+        if (feature === 'services' || feature === 'rideza') await button(title).press('Enter');
         else await button(title).tap();
         await home.waitFor({ state: 'hidden' });
         const tab = name => page.getByRole('tab', { name, exact: feature !== 'stayz' });
@@ -234,6 +234,83 @@ async function handle({ route, method, endpoint, url, respond }) {
               assert.deepEqual([result.back.width, result.back.height], [36, 36]);
             }
           }
+        } else if (feature === 'rideza') {
+          const root = page.getByTestId('rideza-home-root');
+          const dock = root.getByTestId('rideza-bottom-nav');
+          const panel = root.getByTestId('rideza-panel');
+          const unavailable = 'Live vehicles, parts, rentals and bookings are not available yet.';
+          const homeSearch = root.getByTestId('rideza-text-search');
+          const quick = root.getByTestId('rideza-quick-menu');
+          const setDock = name => dock.getByRole('tab', { name:new RegExp(`${name}$`) });
+          const header = root.getByTestId('rideza-header');
+          await homeSearch.waitFor();
+          if (dark) {
+            await quick.click();
+            await root.getByTestId('rideza-menu-dark').click();
+          }
+          result.surface = await root.evaluate(node => getComputedStyle(node).backgroundColor);
+          assert.equal(result.surface, dark ? 'rgb(16, 21, 29)' : 'rgb(242, 244, 247)');
+          result.shell = await root.evaluate(node => {
+            const find = name => node.querySelector(`[data-testid="rideza-${name}"]`);
+            const dock = find('bottom-nav');
+            const style = getComputedStyle(dock);
+            return { height:dock.offsetHeight, width:dock.offsetWidth, radius:style.borderRadius,
+              background:style.backgroundColor, searchRadius:getComputedStyle(find('text-search')).borderRadius,
+              rentalRadius:getComputedStyle(find('rental-search')).borderRadius,
+              titleWeight:getComputedStyle([...find('header').querySelectorAll('div')].find(child => child.textContent === 'Rideza')).fontWeight };
+          });
+          assert.deepEqual(result.shell, { height:65, width:viewport.width - 28, radius:'18px',
+            background:dark ? 'rgba(24, 33, 44, 0.88)' : 'rgba(255, 255, 255, 0.88)', searchRadius:'7px', rentalRadius:'9px', titleWeight:'600' });
+          result.homeSelected = await setDock('Home').getAttribute('aria-selected');
+          result.namedHomeTab = await dock.getByRole('tab', { name:'Home', exact:true }).count() === 1;
+          result.defaultDepartmentSelected = await header.getByRole('tab', { name:'For You', exact:true }).getAttribute('aria-selected');
+          await homeSearch.click();
+          const input = panel.getByRole('textbox', { name:'Cars, brands, parts & services', exact:true });
+          await input.fill('synthetic vehicle search');
+          await panel.getByText(unavailable, { exact:true }).waitFor();
+          await setConnected(page, false);
+          await panel.getByText('You’re offline. Reconnect to check again.', { exact:true }).waitFor();
+          await setConnected(page, true);
+          await panel.getByText(unavailable, { exact:true }).waitFor();
+          assert.equal(await input.inputValue(), 'synthetic vehicle search');
+          result.searchDraftRetained = true;
+          result.backgroundTabExposed = await setDock('Home').count() > 0;
+          result.backgroundSearchExposed = await root.getByRole('button', { name:/Search cars, brands, parts/ }).count() > 0;
+          await input.focus();
+          for (let step = 0; step < 7; step++) {
+            await page.keyboard.press('Tab');
+            const behind = await page.evaluate(() => !!document.activeElement?.closest('[data-testid="rideza-scroll"], [data-testid="rideza-bottom-nav"]'));
+            if (behind) result.tabReachedBackground = true;
+          }
+          result.tabReachedBackground ??= false;
+          await page.screenshot({ path:path.join(out, 'rideza-search-guard.png'), animations:'disabled' });
+          await quick.click();
+          await button('Close menu', root).waitFor();
+          result.coveredSearchInputExposed = await input.count() > 0;
+          await button('Close menu', root).click();
+          await input.waitFor();
+          assert.equal(await input.inputValue(), 'synthetic vehicle search');
+          await panel.getByTestId('rideza-panel-close').press('Enter');
+          await homeSearch.waitFor();
+          await root.getByTestId('rideza-rental-search').click();
+          await panel.getByText(unavailable, { exact:true }).waitFor();
+          assert.equal(await panel.getByRole('textbox').count(), 0);
+          await panel.getByTestId('rideza-panel-close').click();
+          await panel.waitFor({ state:'hidden' });
+          await header.getByRole('tab', { name:'Buy', exact:true }).click();
+          result.buySelected = await header.getByRole('tab', { name:'Buy', exact:true }).getAttribute('aria-selected');
+          if (process.env.EXPECT_RIDEZA_CONTROLS === '1') {
+            assert.deepEqual([result.homeSelected, result.defaultDepartmentSelected, result.buySelected], ['true','true','true']);
+            assert.equal(result.namedHomeTab, true);
+            assert.equal(result.backgroundTabExposed, false);
+            assert.equal(result.backgroundSearchExposed, false);
+            assert.equal(result.tabReachedBackground, false);
+            assert.equal(result.coveredSearchInputExposed, false);
+          }
+          await root.getByTestId('rideza-back').click();
+          await home.waitFor();
+          assert.equal(await mainPalette(), initialMainColor);
+          result.mainPalettePreserved = true;
         } else if (feature === 'services') {
           const root = page.getByTestId('services-home-root');
           const dock = root.getByTestId('services-bottom-nav');

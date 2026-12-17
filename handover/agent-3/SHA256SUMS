@@ -1,4 +1,4 @@
-791523d026565e825245631e5473b0887c83cc755a19ead5e57f096aa7ead48e  ./AGENT_HANDOVER.md
+b891eef1092931ef23d56778236eaa3af37c742de71c7987595921a9b5e8ab54  ./AGENT_HANDOVER.md
 69f71b2c17c505222f780f81171ce387c0395075401cdf8b52c9910083e57c02  ./fixtures/admin-art-manifest.json
 d69ce3753f5a114b996182e40e4cc555ed00efad6e97fe0ade03e290107a182a  ./fixtures/synthetic-moment.mp4
 b348df4fc93b41618c9aa82d259728ce7b7d7d28984c304bfe3ab0bc23d44f76  ./history/dark.log
@@ -30,7 +30,7 @@ fbfc7a0ec6ba2964331c4d227ea2beb681acc1c6948759a0c5991ef1efa9857c  ./patches/0018
 78ce5654edf138c159a605ebda6fd53031ea120595762ca555e53bf31e3acd2e  ./scripts/admin-home-visual.cjs
 b7eac247c1699b602b927fb6d3b5cbbfc640e0ddebfdc5e83fc3207dd6cfda22  ./scripts/copy-bindings.cjs
 90730f03b752ad21a6e81c13703be2b226eef713b70f72e54ac419cedfcaf30d  ./scripts/copy-coverage.cjs
-ffaa0ec66a87884958dcc384a5c9fac684348debbcd7d5c22e30635678059c6a  ./scripts/feature-visual.cjs
+b25a8255155d31277b92cf2d7c7011ceeb0d5fb28290da6f46a27e2c834fe3af  ./scripts/feature-visual.cjs
 3eb2f39ca4bc1123c03bd42014d4151f3229fabd190ba6091c46822e27c7f071  ./scripts/fixture.cjs
 3dacd7608506dc3895543b75b4a057bb2e090965ce16101959fe9240da92d8c8  ./scripts/member-visual.cjs
 1a2452e1e2f75fea3db6a3bc0412203574f5d95fd9f6aa4f60e3076cb0acdacf  ./scripts/purchase-visual.cjs
@@ -205,6 +205,7 @@ b73efda16f93d623670a1f5a0c372c37ef22e4887ae77550981998ac2139bb94  ./verification
 1bb07a7b2561da863f429c6e9b818f2549a8dcb3de995302e80b0e46c2c192da  ./verification/next-visual/locale-goodies-zh-Hans.log
 b601ba391b7d7a37f677acc610f1ca5b307655357465a7a7e554c4e81627346f  ./verification/next-visual/next-creator-regressions.log
 312945a5caed4946a9cea6621c5eee00bc64272740c104e9e0623d67fbb6e6bc  ./verification/next-visual/next-purchase-guard.log
+4bd2fd5c0dc03a6b0bf4a70841f070929b0c1aca1d13150e4812e46a955579b3  ./verification/next-visual/rideza-current-before.log
 b6a575b4546b651a45fd267cfbf6db69acb43c00b61aef6f3be1e48c57804af6  ./verification/next-visual/services-before.log
 5bedf9b9b62ea0c6ab3916cfea0b0ffb0901c77e9260bd4c7f647acd4e085c33  ./verification/next-visual/services-en-light.log
 62b417d39aa580be12a0c4c944890647058a888be57b75a45aad229ff9f3efe8  ./verification/next-visual/services-es-dark.log

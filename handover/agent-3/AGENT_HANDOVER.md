@@ -26,6 +26,10 @@ Agent 3 prepared [patch 0017](patches/0017-habita-overlay-accessibility.patch) i
 
 [Patch 0018](patches/0018-services-control-accessibility.patch) exposes the Services dock selection and makes the existing filter trigger and sheet dismissal available as buttons. The mounted Buyer route passed guarded Jobs, Requests, Messages, Hub and Filters, including offline search recovery with its draft intact. It passed across five account language settings with the English Services fallback. Consumer `e8c7bdc28e893adacca10d60caf802ebabc84d2c` and Admin `f52b6497dbba84fd8053119a6e024698e599785b` were the test bases. Agent 2 controls integration. Approved Services localized copy and installed-device acceptance remain open. [Mounted evidence](verification/next-visual/README.md#services)
 
+## Rideza overlay keyboard reservation
+
+Agent 3 reserves the overlay and tab accessibility metadata in `src/screens/Rideza/RidezaHomeScreen.tsx`. Chromium allowed keyboard focus into the covered dock and search trigger, exposed the search input beneath the Quick Menu, and omitted the selected tab. The compact guard and search draft recovery passed. Agent 2 retains integration. [Mounted baseline](verification/next-visual/rideza-current-before.log)
+
 ## Stayz Results recovery reservation
 
 Agent 3 reused Agent 4’s published property IDs in the mounted Buyer route. Results reproduced a raw user-visible service diagnostic before retrying successfully. [Patch 0013](patches/0013-stayz-results-recovery-feedback.patch) uses the existing generic retry alert. Both browser themes passed retry, the three published fixture rows, property return and the separate empty response. Agent 2 retains application integration. [Mounted results](verification/next-visual/README.md)
