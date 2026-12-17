@@ -1,0 +1,171 @@
+-- Synthetic identities and connector tokens. No data is retained.
+begin;
+set local statement_timeout='45s';
+
+do $test$
+declare
+ owner uuid:=gen_random_uuid();
+ outsider uuid:=gen_random_uuid();
+ business uuid:=gen_random_uuid();
+ foreign_business uuid:=gen_random_uuid();
+ key uuid:=gen_random_uuid();
+ draft uuid;
+ market uuid;
+ admitted jsonb;
+ reviewer uuid:=gen_random_uuid();
+ product uuid;
+ withdrawal uuid:=gen_random_uuid();
+ review uuid;
+ apify_draft uuid;
+ apify_key uuid:=gen_random_uuid();
+ apify_record jsonb;
+ args jsonb;
+ response jsonb;
+ resource text:='https://manager.example.invalid/mcp';
+ client text:='chatgpt-test';
+ callback text:='https://chatgpt.com/connector/oauth/test';
+ auth_args jsonb;
+begin
+ insert into auth.users(id,email,aud,role,created_at,updated_at,email_confirmed_at,raw_user_meta_data,raw_app_meta_data)
+ select u,'manager-rollback-'||u||'@example.invalid','authenticated','authenticated',now(),now(),now(),'{}','{}'
+ from unnest(array[owner,outsider,reviewer]) u;
+ insert into public.businesses(id,name,verification) values
+   (business,'Synthetic merchant manager','setup'),(foreign_business,'Synthetic outside business','verified');
+ insert into public.business_members(business_id,user_id,role)
+ values(business,owner,'owner'),(foreign_business,outsider,'owner');
+ insert into public.business_features(business_id,feature,status)
+ values(business,'general','active'),(foreign_business,'general','active');
+ insert into wantiss_import_private.merchant_manager_grants(user_id,business_id,expires_at,reason)
+ values(owner,business,now()+interval '15 minutes','Synthetic proof');
+
+ auth_args:=jsonb_build_object('client',client,'redirect',callback,'resource',resource,'state','state','pkce','correct');
+ perform public.wantiss_merchant_manager_oauth('begin',auth_args||'{"ticket":"ticket"}');
+ if public.wantiss_merchant_manager_oauth('consent',jsonb_build_object('ticket','ticket','actor',outsider,'code','code')) is not null then
+  raise exception 'Unapproved actor consented';
+ end if;
+ if public.wantiss_merchant_manager_oauth('consent',jsonb_build_object('ticket','ticket','actor',owner,'code','code'))#>>'{redirect}' is distinct from callback then
+  raise exception 'Approved actor could not consent';
+ end if;
+ if public.wantiss_merchant_manager_oauth('exchange',auth_args||'{"code":"code","pkce":"wrong","access":"bad","refresh":"bad"}') is not null
+    or public.wantiss_merchant_manager_oauth('exchange',auth_args||'{"code":"code","resource":"wrong","access":"bad","refresh":"bad"}') is not null then
+  raise exception 'PKCE or audience mismatch was accepted';
+ end if;
+ if public.wantiss_merchant_manager_oauth('exchange',auth_args||'{"code":"code","access":"access","refresh":"refresh"}') is null
+    or public.wantiss_merchant_manager_oauth('exchange',auth_args||'{"code":"code","access":"replay","refresh":"replay"}') is not null then
+  raise exception 'Authorization code exchange or replay failed';
+ end if;
+ if public.wantiss_merchant_manager_oauth('check',jsonb_build_object('access','access','resource',resource)) is null then
+  raise exception 'Authorized token failed';
+ end if;
+ if public.wantiss_merchant_manager_oauth('check','{"access":"access","resource":"foreign"}') is not null then
+  raise exception 'Token accepted for foreign resource';
+ end if;
+
+ select market_id into strict market from public.wantiss_shopping_markets where country_code='HT' and is_listed;
+ args:=jsonb_build_object('market_id',market,'rights_confirmed',true,'title','Fixture garment','description','Synthetic dress without supplier claims',
+  'currency','USD','category','Clothing','retail_price_minor',1800,'stock',3,'variants','[]'::jsonb,
+  'source',jsonb_build_object('platform','1688','product_id','123456'));
+ response:=public.wantiss_merchant_manager_tool('access',resource,'create_product_draft',business,key,args);
+ draft:=(response->>'draft_id')::uuid;
+ if draft is null or response->>'status'<>'draft'
+    or public.wantiss_merchant_manager_tool('access',resource,'create_product_draft',business,key,args) is distinct from response then
+  raise exception 'Draft creation or replay failed';
+ end if;
+ admitted:=public.wantiss_general_media_admit(owner,business,draft,gen_random_uuid(),null,100,repeat('a',64),100,100);
+ if admitted->>'state' is distinct from 'reserved'
+   or public.wantiss_merchant_manager_tool('access',resource,'get_product_draft',business,null,jsonb_build_object('draft_id',draft))->>'photo_upload_enabled' is distinct from 'true' then
+  raise exception 'Authorized private JPEG admission before business verification failed';
+ end if;
+ if public.wantiss_merchant_manager_tool('access',resource,'find_supplier_duplicate',business,null,args)->>'draft_id' is distinct from draft::text then
+  raise exception 'Private supplier duplicate not located';
+ end if;
+ begin
+  perform public.wantiss_merchant_manager_tool('access',resource,'create_product_draft',business,gen_random_uuid(),args);
+  raise exception 'Duplicate source produced a second draft';
+ exception when unique_violation then null;
+ end;
+ begin
+  perform public.wantiss_merchant_manager_tool('access',resource,'get_product_draft',foreign_business,null,jsonb_build_object('draft_id',draft));
+  raise exception 'Cross-business access granted';
+ exception when insufficient_privilege then null;
+ end;
+ begin
+  perform public.wantiss_merchant_manager_tool('access',resource,'publish_approved_product',business,gen_random_uuid(),
+    jsonb_build_object('draft_id',draft,'revision',response->'revision'));
+  raise exception 'Draft published without product approval';
+ exception when object_not_in_prerequisite_state or insufficient_privilege then null;
+ end;
+ response:=public.wantiss_merchant_manager_tool('access',resource,'update_product_draft',business,gen_random_uuid(),
+  jsonb_build_object('draft_id',draft,'revision',response->'revision','title','Updated fixture garment'));
+ if public.wantiss_merchant_manager_tool('access',resource,'get_product_draft',business,null,jsonb_build_object('draft_id',draft))->>'description'
+     is distinct from 'Synthetic dress without supplier claims' then raise exception 'Patch erased an omitted field'; end if;
+
+ -- Moderate a setup-state business through the ordinary staff contract under a pilot grant.
+ insert into wantiss_import_private.general_catalogue_pilot_grants(business_id,market_id,user_id,capability,expires_at,reason)
+ values(business,market,owner,'publish',now()+interval '15 minutes','Synthetic merchant publication');
+ insert into storage.objects(bucket_id,name,metadata) values(
+   'wantiss-general-draft-media',admitted->>'object_path','{"mimetype":"image/jpeg","size":100}'::jsonb
+ );
+ perform public.wantiss_general_media_finish(owner,business,draft,(admitted->>'id')::uuid,true);
+ response:=public.wantiss_merchant_manager_tool('access',resource,'get_product_draft',business,null,jsonb_build_object('draft_id',draft));
+ perform public.wantiss_merchant_manager_tool('access',resource,'submit_product_for_review',business,gen_random_uuid(),jsonb_build_object('draft_id',draft,'revision',response->'revision'));
+ select id into strict review from wantiss_import_private.general_reviews where draft_id=draft and status='submitted';
+ insert into public.wantiss_admin_staff(user_id,display_name,role,status)
+ values(reviewer,'Synthetic manager reviewer','staff','active');
+ insert into public.wantiss_admin_permission_grants(staff_user_id,permission_key,access_level,granted_by,reason)
+ values(reviewer,'importer.moderation.review','manage',reviewer,'Synthetic manager approval');
+ perform set_config('request.jwt.claim.sub',reviewer::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',reviewer,'role','authenticated')::text,true);
+ perform public.wantiss_general_admin_decide(review,'approved','Synthetic acceptance');
+ response:=public.wantiss_merchant_manager_tool('access',resource,'get_product_draft',business,null,jsonb_build_object('draft_id',draft));
+ product:=(public.wantiss_merchant_manager_tool('access',resource,'publish_approved_product',business,gen_random_uuid(),
+   jsonb_build_object('draft_id',draft,'revision',response->'revision'))->>'product_id')::uuid;
+ if public.wantiss_merchant_manager_storefront('access',resource,business,market,0)#>>'{0,id}' is distinct from product::text then
+  raise exception 'Authorized consumer storefront did not show an unverified merchant approved product';
+ end if;
+ perform public.wantiss_merchant_manager_tool('access',resource,'request_product_withdrawal',business,withdrawal,jsonb_build_object('product_id',product));
+ if public.wantiss_merchant_manager_withdrawal(outsider,business,withdrawal,true) is not null
+   or public.wantiss_merchant_manager_withdrawal(owner,business,withdrawal,false)->>'product_id' is distinct from product::text
+   or (select status from wantiss_import_private.general_catalogue where id=product)<>'published' then
+  raise exception 'Withdrawal request or confirmation review bypassed the owner';
+ end if;
+ if public.wantiss_merchant_manager_withdrawal(owner,business,withdrawal,true)->>'status' is distinct from 'withdrawn'
+   or public.wantiss_merchant_manager_withdrawal(owner,business,withdrawal,true) is not null then
+  raise exception 'Confirmed withdrawal or replay handling failed';
+ end if;
+
+ apify_record:='{"platform":"1688","source_product_id":"987654","adapter":"1688_primary_v1","contract_version":1,"data":{"title":"Fixture supplier garment","price":8.8,"priceMin":7.5,"currency":"CNY","imageUrl":"https://img.alicdn.com/fixture.jpg"}}'::jsonb;
+ response:=public.wantiss_merchant_manager_stage_apify('access',resource,business,apify_key,'{}',apify_record);
+ apify_draft:=(response->>'draft_id')::uuid;
+ if apify_draft is null or response->>'supplier_price' is distinct from '8.8'
+   or not (response->'supplier_warnings' ? 'description_missing')
+   or (select price_minor from wantiss_import_private.general_drafts where id=apify_draft) is not null
+   or (select stock from wantiss_import_private.general_drafts where id=apify_draft) is not null
+   or public.wantiss_merchant_manager_source_facts('access',resource,business,apify_draft)#>>'{facts,price_cny}' is distinct from '8.8'
+   or public.wantiss_merchant_manager_stage_apify('access',resource,business,apify_key,'{}',apify_record)->>'draft_id'
+     is distinct from apify_draft::text then
+  raise exception 'Apify staging, field separation or replay failed';
+ end if;
+
+ if not public.wantiss_merchant_manager_use_assertion(repeat('a',43),now()+interval '3 minutes')
+    or public.wantiss_merchant_manager_use_assertion(repeat('a',43),now()+interval '3 minutes') then
+  raise exception 'Signed client assertion replay was not denied';
+ end if;
+
+ if public.wantiss_merchant_manager_oauth('refresh',auth_args||'{"old_refresh":"refresh","access":"new-access","refresh":"new-refresh"}') is null
+    or public.wantiss_merchant_manager_oauth('check',auth_args||'{"access":"access"}') is not null
+    or public.wantiss_merchant_manager_oauth('refresh',auth_args||'{"old_refresh":"refresh","access":"replay","refresh":"replay"}') is not null
+    or public.wantiss_merchant_manager_oauth('check',auth_args||'{"access":"new-access"}') is not null then
+  raise exception 'Refresh rotation or reuse revocation failed';
+ end if;
+
+ if has_function_privilege('anon','public.wantiss_merchant_manager_oauth(text,jsonb)','execute') or
+    has_function_privilege('authenticated','public.wantiss_merchant_manager_tool(text,text,text,uuid,uuid,jsonb)','execute') or
+    has_table_privilege('authenticated','wantiss_import_private.merchant_manager_sessions','select') then
+  raise exception 'Connector internal grants are too broad';
+ end if;
+end
+$test$;
+
+select 'Merchant Manager rollback checks passed' result;
+rollback;

@@ -72,3 +72,7 @@ verify_jwt = false
 # Dormant General physical payment adapter; webhook signature/worker secret/user JWT validated in handler.
 [functions.wantiss-general-payments]
 verify_jwt = false
+
+# Merchant Manager verifies resource-scoped OAuth tokens inside the handler.
+[functions.wantiss-merchant-manager]
+verify_jwt = false

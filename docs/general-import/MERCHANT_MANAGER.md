@@ -1,0 +1,28 @@
+# Wantiss Merchant Manager
+
+The private connector uses the existing Wantiss identity, General workspace, storage, moderation and buyer catalogue. The MCP server URL is `https://ycbirmgppwavorwudlrv.supabase.co/functions/v1/wantiss-merchant-manager/mcp`. Its protected-resource metadata advertises its resource and OAuth issuer. ChatGPT uses its published client metadata and signs token requests. Wantiss validates the signature, client identity, audience, assertion expiry and replay, while the OAuth flow uses exact callback matching and PKCE. The project’s stock Supabase OAuth discovery remains disabled. The Merchant Manager issuer uses Supabase Auth to verify the account at consent and issues separate short-lived connector credentials.
+
+## Connect privately
+
+1. In ChatGPT on the web, open Plugins, select **Add custom MCP server**, and use the server URL above.
+2. Choose **OAuth** and **Client ID Metadata Document** when the client registration option appears. ChatGPT uses its predefined client metadata URL and signed client assertion. No client secret needs to be copied.
+3. Create the private plugin, open it and connect. Sign in through the owner-only Wantiss consent page, verify the account and allow access. The consent page sends credentials directly to Supabase Auth and transfers only the consent request and the short-lived Supabase bearer to the Wantiss Edge Function.
+4. Verify the returned merchant and workspace before preparing a draft. Use the buyer storefront tool to confirm what pilot accounts can see.
+
+The current pilot consent page runs on an owner-only Cloud preview that restarts when its workspace wakes. For permanent operation, deploy the consent files on a Wantiss-controlled HTTPS origin. The Supabase stock Edge domain rewrites browser HTML, so it hosts the API and OAuth redirects. Update the private consent URL in `merchant_manager_configuration` to move the consent page. The static page needs only the project’s publishable key. Revoke the private merchant grant or the connector session to deny further operations. Active access tokens last up to 15 minutes, with rotation and a seven-day session ceiling. The pilot grant is checked on every operation.
+
+## General and Apify tools
+
+The connector lists authorized businesses and General markets, searches private drafts, reads moderation status and the buyer-facing storefront, saves editable drafts and variants, uploads and orders photos, configures fulfillment, stock and merchant discounts, submits for review, and publishes approved revisions. A withdrawal request opens a separate merchant confirmation for the exact product. Batch draft creation returns individual results and uses a stable key per item.
+
+Use an actual Taobao or 1688 output row from the matching Apify actor with **stage_apify_product**. It verifies the row against the existing provider extraction contract and compiles a private supplier record and editable draft. Supplier data includes a reported extraction time when present, prices, quantity breaks, images, variants, weights and uncertainty warnings. Supply only authorized merchant retail prices and independently confirmed inventory. Unknown supplier fields and retail data can remain unset. **save_apify_product_photo** uses a saved source image from the authorized draft and the existing bounded, private JPEG pipeline. The merchant must confirm rights before it can be saved.
+
+Public Apify metadata currently lists USD 0.00499 per Taobao detail row plus start pricing, USD 0.00099 each for a primary 1688 offer and detail event, and USD 0.009 per 1688 fallback detail row at the Free tier. The metadata also advertises Taobao shop listing events and 1688 keyword search, but the Wantiss adapters are pinned single-product contracts. Supported supplier storefront enumeration and pagination on those pins are unverified. The shared provider budget remains unset, the operation cap is zero, and remaining account credits are unknown. The connector can use already obtained rows. Approval is required before an actor run consumes credits.
+
+## Verification and rollout
+
+Migrations `20261217171719`, `20261217172230` and `20261217172722` were applied to the shared Supabase project. The live merchant workspace has General active plus scoped author and Philippines catalogue publication access. The General rule allows an active, unrestricted merchant without a verified-business badge to submit and publish an approved product. Importer privileges and financial rails retain their separate checks. Tiss Admin still reviews products. The public catalogue is off.
+
+The live MCP endpoint rejected anonymous calls and redirected a valid ChatGPT OAuth start to the owner-only consent page. Rollback checks on the shared database verified account isolation, PKCE and audience, idempotent draft operations, private JPEG admission, approval and publication from a setup-state business, buyer projection, confirmed withdrawal, supplied Apify data handling, and token and client assertion replay denial. Deno verified the OAuth path, MCP tool list, per-item validation and JPEG tests. Full Consumer TypeScript, scoped General TypeScript and the configured lint passed. The Cloud browser reached ChatGPT’s signed-out Plugins page. The merchant’s live authorization, the first retained product, hosted binary photo persistence and native device verification remain open.
+
+[OpenAI OAuth requirements](https://developers.openai.com/plugins/build/auth) · [OpenAI custom MCP server setup](https://developers.openai.com/api/docs/guides/custom-mcp-server) · [Supabase Edge limits](https://supabase.com/docs/guides/functions/limits)

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Connect Wantiss Merchant Manager</title>
+  <link rel="stylesheet" href="./consent.css">
+  <script type="module" src="./consent.js"></script>
+</head>
+<!-- Set data-publishable-key to the project's public Supabase key on the Wantiss HTTPS host. -->
+<body data-api="https://ycbirmgppwavorwudlrv.supabase.co" data-publishable-key="">
+  <main>
+    <h1>Connect Wantiss Merchant Manager</h1>
+    <p>Sign in with your Wantiss merchant account to review access.</p>
+    <form id="signin" hidden>
+      <label for="email">Wantiss email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Wantiss password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button>Sign in</button>
+    </form>
+    <section id="consent" hidden>
+      <h2>Allow ChatGPT to manage your General catalogue?</h2>
+      <p>ChatGPT can read your authorized workspaces, prepare drafts and photos, and submit products for review. Approved products still follow Wantiss publication rules. This connection has no access to payments or Tiss Admin.</p>
+      <button id="allow">Allow access</button>
+      <button id="cancel" type="button">Cancel</button>
+    </section>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

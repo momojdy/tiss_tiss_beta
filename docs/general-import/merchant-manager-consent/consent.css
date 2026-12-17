@@ -1,0 +1,7 @@
+body { font: 1rem/1.55 system-ui, sans-serif; margin: 0; color: #222; background: #faf9f9; }
+main { max-width: 32rem; margin: 3rem auto; padding: 1.5rem; }
+h1, h2 { line-height: 1.2; }
+label, input { display: block; margin-bottom: .5rem; }
+input { width: 100%; box-sizing: border-box; padding: .65rem; border: 1px solid #666; border-radius: .25rem; font: inherit; }
+button { padding: .6rem 1rem; margin: .6rem .4rem 0 0; font: inherit; color: white; background: #80384a; border: 0; border-radius: .3rem; }
+button:disabled { opacity: .5; }

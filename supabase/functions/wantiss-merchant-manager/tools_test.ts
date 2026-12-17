@@ -1,0 +1,42 @@
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.117.2";
+import { Client } from "npm:@modelcontextprotocol/sdk@1.32.2/client/index.js";
+import { McpServer } from "npm:@modelcontextprotocol/sdk@1.32.2/server/mcp.js";
+import { InMemoryTransport } from "npm:@modelcontextprotocol/sdk@1.32.2/inMemory.js";
+import { registerTools } from "./tools.ts";
+
+Deno.test("MCP advertises merchant tools and validates each batch item before invoking General", async () => {
+  const seen: Record<string, unknown>[] = [];
+  const db = {
+    rpc: (_name: string, input: Record<string, unknown>) => {
+      seen.push(input);
+      return { data: { draft_id: "saved", status: "draft" }, error: null };
+    },
+  } as unknown as SupabaseClient;
+  const server = new McpServer({ name: "Wantiss Merchant Manager test", version: "0.1.0" });
+  registerTools(server, db, "test-access-hash", "https://manager.example.invalid/mcp");
+  const [caller, handler] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: "MCP test client", version: "0.1.0" });
+  await server.connect(handler);
+  await client.connect(caller);
+  try {
+    const { tools } = await client.listTools();
+    if (!tools.some((tool: { name: string }) => tool.name === "publish_approved_product") ||
+      tools.some((tool: { name: string }) => /wallet|payment|moderate|sql/.test(tool.name))) throw Error("unexpected tool surface");
+    const key = crypto.randomUUID();
+    const result = await client.callTool({
+      name: "create_product_drafts",
+      arguments: {
+        business_id: crypto.randomUUID(),
+        items: [{ title: "Fixture product", operation_key: key }, { title: "", operation_key: crypto.randomUUID() }],
+      },
+    });
+    const first = (result.content as { text: string }[])[0];
+    const items = JSON.parse(first.text);
+    if (seen.length !== 1 || seen[0].p_key !== key || items[0].status !== "draft" || items[1].error !== "INVALID_DRAFT") {
+      throw Error("batch validation or idempotency key forwarding failed");
+    }
+  } finally {
+    await client.close();
+    await server.close();
+  }
+});

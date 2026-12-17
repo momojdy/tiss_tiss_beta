@@ -1737,3 +1737,7 @@ The shared `create_business` RPC now enforces the five-workspace limit shown in 
 ### Store ownership enforcement and duplicate cleanup
 
 Shared migration `20261217170306` enforces the five-store ownership limit when owners are added or memberships are promoted. The trigger and the creation RPC serialize ownership changes per account. The rollback suite passed for direct grants, promotions, existing-owner retries and transfers of available capacity. The authorized cleanup archived 33 unused duplicate store records by restricting them and removing their owner memberships. The existing admin audit log retains the restoration details. A readback of all six accounts found zero over the limit. The selected General pilot workspace and the separate Goodies workspace with a paid order remain accessible.
+
+## Merchant Manager and General publication
+
+Active, unrestricted General merchants can submit and publish approved products without a verified-business badge. Publication still uses the existing moderation and catalogue rollout gates. The private Wantiss Merchant Manager is deployed with ChatGPT OAuth discovery, authorized merchant draft tools, Apify-output staging, private photos, and the same storefront view available to pilot buyers. Shared rollback tests, six isolated Deno checks, General contracts and consumer TypeScript passed. Live merchant authorization and the first real product remain open. See the [Merchant Manager runbook](docs/general-import/MERCHANT_MANAGER.md).

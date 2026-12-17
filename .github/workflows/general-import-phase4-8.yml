@@ -10,6 +10,9 @@ on:
       - 'src/screens/Main/home/General*.tsx'
       - 'src/screens/Main/mainHomeScreen.tsx'
       - 'supabase/functions/wantiss-general-*/**'
+      - 'supabase/functions/wantiss-merchant-manager/**'
+      - 'supabase/migrations/*wantiss_merchant_manager*'
+      - 'supabase/operations/verify_wantiss_merchant_manager.sql'
       - 'supabase/migrations/*wantiss_general*'
       - 'supabase/migrations/*wantiss_import*'
       - 'tests/general-import-phase*.test.cjs'
@@ -30,10 +33,12 @@ jobs:
       - name: Check isolated Edge runtime (never resolve Expo app dependencies)
         run: |
           edge_dir="$(mktemp -d)"
-          cp -R supabase/functions/wantiss-general-link supabase/functions/wantiss-general-media supabase/functions/wantiss-general-payments "$edge_dir/"
+          cp -R supabase/functions/wantiss-general-link supabase/functions/wantiss-general-media supabase/functions/wantiss-general-payments supabase/functions/wantiss-merchant-manager supabase/functions/wantiss-import-worker "$edge_dir/"
           cd "$edge_dir"
           deno check --node-modules-dir=none wantiss-general-link/index.ts wantiss-general-media/index.ts wantiss-general-payments/index.ts
           deno test --node-modules-dir=none wantiss-general-media/image_test.ts
+          deno check --node-modules-dir=none --frozen --lock=wantiss-merchant-manager/deno.lock wantiss-merchant-manager/index.ts
+          deno test --node-modules-dir=none --frozen --lock=wantiss-merchant-manager/deno.lock wantiss-merchant-manager/*_test.ts
   scoped-typecheck:
     runs-on: ubuntu-latest
     steps:
