@@ -1,4 +1,4 @@
-bc42f3a03cd2942e0cf5d8a0b4b6aa41bd951b3905eb0a67b513d51f6ebc999c  ./AGENT_HANDOVER.md
+c8b8e772344ee9d8f2f6558e26a6aac7a2ca10e16ca69a00321cb4b8f06abd51  ./AGENT_HANDOVER.md
 273704fab4132ca93b2fde53cf929ad5f39bea47d46a5c9b54cb1e2a609ff97e  ./BASE_REVISIONS.txt
 c02112fb4249c7ce7b63f6ab2e53023dbb29475b633aa196be680779c0f6015d  ./baseline-gate/baseline/compare-snapshots.py
 b866e686a36b02ae650964cffc59e6401e6470cee663d09d3e3de34788df12e9  ./baseline-gate/baseline/effective-permissions.sql
@@ -16,6 +16,8 @@ e46e55adc88b9c6a4489719dcaff68ed3367acaca27323612492932b0d3fa406  ./dec17/creato
 326afaa5b98f9342eb3e205982b2e660a54bd569bf5732bdd49f6aac00a2caf4  ./dec17/creator/creator-work-draft-ownership.unversioned.sql
 7fa1af2ee8e574e45b59688f7ca978febb95d3a2012cfecb9d525f3732dea82f  ./dec17/creator/test-creator-draft-ownership.cjs
 9922818afff72718155800054c785c4c417dd3dadee99520b40c31d0a928aef0  ./dec17/creator/test-creator-privacy.cjs
+9eb9b5bbbd6850687f25212d147597367be74d34162071336731819a6ab6f8a1  ./dec17/docs/admin-wp05-docs.patch
+d01930fdfa538ad5bac91e484e6797bada490854277562c6625b4b81652da1fe  ./dec17/docs/consumer-wp05-docs.patch
 18f477cb37ecbafa828670d1299f32f427a4047439341a690d4b3ba50f496aa8  ./dec17/gifts/gift-deadline-fixture.sql
 8cc30d913081c92809d274cf138e157a76c890e9a4159a867c7b489efb62a460  ./dec17/gifts/goodies-wish-settlement-deadline.unversioned.sql
 898e62d7e65994c00009c8141649c5f7d11b821e8a075d4655fbf5a7b9482280  ./dec17/gifts/test-gift-deadline.cjs

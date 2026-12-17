@@ -1,0 +1,31 @@
+--- a/README.md
++++ b/README.md
+@@ -1,5 +1,7 @@
+ # Wantiss app (Expo + React Native)
+
+ Engineering coordination for Consumer and Tiss Admin is tracked in the [repository handover](handover/README.md). It records specialist deliveries, reservations, reproducible evidence and integration status.
++
++The December 17 WP-05 checkpoint verified the current Wallet read contracts, financial concurrency, Creator privacy and merchant authority in isolated tests and read-only catalog checks. The full current schema rebuild and controlled integration of the remaining candidates are open. [Backend handover](handover/agent-1/AGENT_HANDOVER.md)
+
+ The Size Archive tutorial again advances through its numeric steps. Agent 3’s one-condition repair passed Consumer TypeScript, configured lint and Expo web export. [Verification](handover/agent-2/evidence/dec17-size-archive.log)
+--- a/README_PRODUCTION_READINESS.md
++++ b/README_PRODUCTION_READINESS.md
+@@ -1,5 +1,7 @@
+ # Wantiss production readiness
+
+ Engineering coordination for Consumer and Tiss Admin is tracked in the [repository handover](handover/README.md). It records specialist deliveries, reservations, reproducible evidence and integration status.
++
++The December 17 WP-05 checkpoint verified the current Wallet read contracts, financial concurrency, Creator privacy and merchant authority in isolated tests and read-only catalog checks. The full current schema rebuild and controlled integration of the remaining candidates are open. [Backend handover](handover/agent-1/AGENT_HANDOVER.md)
+
+ The Size Archive tutorial again advances through its numeric steps. Agent 3’s one-condition repair passed Consumer TypeScript, configured lint and Expo web export. [Verification](handover/agent-2/evidence/dec17-size-archive.log)
+--- a/docs/production-readiness/WORK_PACKAGE_REGISTER.md
++++ b/docs/production-readiness/WORK_PACKAGE_REGISTER.md
+@@ -15,7 +15,7 @@
+ | WP-02 | Screen, overlay and interaction census | Active. Paired browser verification covers signed document read, Admin approval and the same newly approved Business Space workspace. Isolated evidence also covers Listings and Admin Ecosystem, Operations, Finance, Content Studio and People navigation. People → Permissions passed the isolated canonical grant and UUID return check. People → Customers passed the canonical profile, duplicate-name, privilege and return checks. The paired Business Space replay and Buyer Wallet QR Settings return passed. Continue with the remaining Admin drawers and unverified Business Space and Consumer routes. [Permissions evidence](WP02_ADMIN_PERMISSIONS_VERIFICATION.json) · [Screen inventory](MASTER_SCREEN_INVENTORY.md) · [Programme integration](PROGRAMME_INTEGRATION.md) |
+ | WP-03 | Approved visual design baseline | App and palette design locks exist. Exact existing screenshots, original references and native parity remain open. [Design lock](DESIGN_SYSTEM_LOCK.md) |
+ | WP-04 | Four-pillar dependency map | First access and entry traces exist. Complete per-feature Consumer, vendor, Admin and server dependencies. [Business Space trace](screens/WTX-APP-MODE-V-3daefcbc0d32.md) |
+-| WP-05 | Supabase schema and permissions | Read-only ledger compared, selected Goodies migrations and palette SQL tested locally. The scoped membership-policy upgrade, transaction rollback, and real owner/foreign/empty checks passed. Full historical replay and canonical contract reconciliation remain open. [Migration reconciliation](MIGRATION_AND_SCHEMA_RECONCILIATION.md) |
++| WP-05 | Supabase schema and permissions | Open. All 494 original ledger fingerprints and 28 stored-SQL gaps were preserved within the 526-version ledger. The existing membership upgrade and December 17 isolated financial, Wallet, gifting, Creator and Connections checks passed. Full current rebuild, upgrade and effective-permission comparison require an authorized schema-only capture. Wallet wiring and the remaining backend candidates await controlled integration and independent verification. [Migration reconciliation](MIGRATION_AND_SCHEMA_RECONCILIATION.md) · [Backend evidence](../../handover/agent-1/AGENT_HANDOVER.md) |
+ | WP-06 | Autonomous test infrastructure | Isolated Chromium, Docker PostgreSQL, local Auth/PostgREST and paired workflow checks operate. Consumer `43e60e27` passed hosted Expo Doctor, TypeScript, build and 81 isolated API cases. Admin `44858a8` passed hosted validation. The SDK build produced a signed Android development APK. Installed native acceptance remains open. [Dependencies](DEPENDENCIES_AND_BLOCKERS.md) |
+ | WP-07 | Deterministic fixture catalogue and cleanup | First browser, palette and Goodies data scopes recorded. Complete the shared fixture catalogue and cleanup verification across features. [Placeholder register](MASTER_PLACEHOLDER_REGISTER.md) |
+ | WP-08 | CMS surface catalogue, schemas and parity | Palette and Goodies contracts have source and isolated proofs. Complete the full editor and consumer coverage and independent parity audit. [CMS registry](CMS_SURFACE_REGISTRY.md) |
