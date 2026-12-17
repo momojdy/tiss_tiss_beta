@@ -1,5 +1,7 @@
 # Agent work register
 
+Current exact receipts. Agent 1’s quote lock and Finance review integrated at Consumer `fd46eb14` after isolated HTTP and provider-offline tests. Agent 3’s Creator Analytics, Connections and discussion candidates 0009, 0014 and 0015 integrated at `0217c6f1`. Agent 5 payout and export receipts 0022–0024 landed at Consumer `2a168534` and `c9954344` and Admin `d58ba9d`. Admin money exceptions, Palette recovery and Sticker Studio landed at `1189939`, `ba8bc97` and `93f8637`. The [current checkpoint](NEXT_AGENT_HANDOVER.md) records verification scopes and dependencies.
+
 Latest intake at Consumer `435c727f` and Admin `f52b649` advanced the paired baseline. Agent 3 Skin Archive patches 0005/0007 and Wallet pressed state 0008 passed scoped checks and were integrated. Agent 5 Activity pair 0016/0017, Account Studio 0018 and Support 0019 landed at Consumer `e18a0fd5` and Admin `2cff704`, `260dd7e`, `7d3378a`. Activity verified 27 paired cases; Studio 37; Support 61 component, authority, recovery and Auth checks and two mounted states. Finance exception UI 0020 remains ordered after Agent 1 quote-lock/read-model candidates. Agent 1’s shared merchant projection passed its isolated scope and awaits complete baseline comparison. [Wallet](../../handover/agent-2/evidence/dec17-wallet-history-notification.json) · [Admin Support](../../handover/agent-2/evidence/dec17-admin-support.json)
 
 ## Coordination · 2026-12-17

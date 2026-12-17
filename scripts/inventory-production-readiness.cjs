@@ -37,6 +37,7 @@ const anchors = {
     'src/screens/Main/profilePreview/MeProfilePreviewEntry.tsx': [
       ['profile-preview', 'switch', 'r.page'], ['profile-preview', 'branch', 'r.id'],
       ['profile-preview', 'mount', 'SkinArchivePreview', 'member/skin-archive'],
+      ['profile-preview', 'mount', 'ContentDiscussion', 'member/works/discussion'],
     ],
     'src/screens/Wallet/WalletFundingScreen.tsx': [
       ['wallet-funding', 'mount', 'WalletTopupDirectory', 'cash-in'],
@@ -103,6 +104,7 @@ const anchors = {
     'src/features/admin/overlays/TransactionDrawers.tsx': [['admin-drawers', 'assignment', 'drawers']],
     'src/features/admin/screens/ecosystem/ServiceHubScreen.tsx': [['admin-general-import', 'mount', 'GeneralImportAdminScreen', 'general/import']],
     'src/features/admin/screens/general/GeneralImportAdminScreen.tsx': [['admin-general-import', 'branch', 'section']],
+    'src/features/admin/screens/finance/FinanceScreen.tsx': [['admin-finance', 'mount', 'MoneyRequestReviews', 'refunds/money-requests']],
     'src/features/admin/screens/people/PeopleScreen.tsx': [['admin-people', 'switch', 'sub']],
   },
 };
@@ -120,6 +122,7 @@ const businessSourceRoles = {
   'GeneralProductsWorkspace.tsx': 'general-private-catalogue-and-draft-editor',
   'GeneralFulfillmentSettings.tsx': 'general-merchant-fulfillment-panel',
   'generalImportLinks.ts': 'general-supplier-link-parser',
+  'legacyPayoutReads.ts': 'legacy-payout-read-adapter',
   'BusinessSpaceGoodies.tsx': 'goodies-workspace-pages',
   'BusinessSpaceGoodiesOrders.tsx': 'goodies-orders-page',
   'BusinessSpaceSheets.tsx': 'known-dispatch-host',

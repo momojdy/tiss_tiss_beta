@@ -3,8 +3,8 @@
   "phase": "WP-02",
   "scope": "static-source-candidates",
   "sourceDigests": {
-    "consumer": "4759f9b592007d710ecdeee6358e1e04dff88ad460b1d154ebe255a56414d3e6",
-    "admin": "2e4d483241c8f1ff9e35eaf6c89ee84577acc2e01ebe9643b6ea6bd673ef0eae"
+    "consumer": "89db8ebf007a0680da3b5415b46765e0257dbec9e64b4e7e0ecb5219a26af16b",
+    "admin": "fe97e30b53790348b7f35d0fb3af7d856efd0be3ba67de9c90f1845d342b61c0"
   },
   "columns": [
     "repo",
@@ -793,6 +793,7 @@
     ["consumer","src/screens/businessSpace/countries.ts","business","business-space","unmounted-country-data","needs-import-trace"],
     ["consumer","src/screens/businessSpace/generalImportLinks.ts","business","business-space","general-supplier-link-parser","entry-import-chain"],
     ["consumer","src/screens/businessSpace/goodiesTemplates.ts","business","business-space","builder-template-data","entry-import-chain"],
+    ["consumer","src/screens/businessSpace/legacyPayoutReads.ts","business","business-space","legacy-payout-read-adapter","entry-import-chain"],
     ["consumer","src/screens/businessSpace/stayzWorkspaceAccess.ts","business","business-space","access-helper","entry-import-chain"],
     ["consumer","src/screens/useFeatureDataState.ts","consumer","shared","non-jsx","entry-import-chain"],
     ["consumer","src/screens/woulib/WoulibArrivedScreen.tsx","consumer","woulib","requires-surface-classification","needs-import-trace"],
@@ -1078,7 +1079,8 @@
     ["admin","src/features/admin/screens/ecosystem/ServiceHubScreen.tsx","admin","ecosystem","known-dispatch-host","entry-import-chain"],
     ["admin","src/features/admin/screens/ecosystem/useOpenModule.ts","admin","ecosystem","non-jsx","entry-import-chain"],
     ["admin","src/features/admin/screens/finance/FinanceAvailabilityNotice.tsx","admin","finance","requires-surface-classification","entry-import-chain"],
-    ["admin","src/features/admin/screens/finance/FinanceScreen.tsx","admin","finance","requires-surface-classification","entry-import-chain"],
+    ["admin","src/features/admin/screens/finance/FinanceScreen.tsx","admin","finance","known-dispatch-host","entry-import-chain"],
+    ["admin","src/features/admin/screens/finance/MoneyRequestReviews.tsx","admin","finance","requires-surface-classification","entry-import-chain"],
     ["admin","src/features/admin/screens/finance/WalletPolicyEditor.tsx","admin","finance","requires-surface-classification","entry-import-chain"],
     ["admin","src/features/admin/screens/general/GeneralImportAdminScreen.tsx","admin","general","known-dispatch-host","entry-import-chain"],
     ["admin","src/features/admin/screens/general/generalImportApi.ts","admin","general","non-jsx","entry-import-chain"],
