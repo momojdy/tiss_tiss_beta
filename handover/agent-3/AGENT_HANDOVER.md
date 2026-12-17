@@ -2,7 +2,7 @@
 
 ## Prezo presentation reservation
 
-Agent 3 reserves the Prezo dock in `src/components/prezo/navigation/PrezoTabBar.tsx`, the feature switch in `src/components/prezo/shared/SwitchToggle.tsx` and the `OptionPill` in `src/components/prezo/shared/Selectors.tsx`. The mounted Buyer baseline omitted the dock grouping and current tab, the theme switch state and the Filters selection state. Consumer `84f667703e7faa32b1547c74be46e2c5b2c89be2`, Admin `001672a37994a0769e16a224e672c1d6169f9e72`. Agent 2 retains integration.
+Agent 3 reserves the Prezo dock in `src/components/prezo/navigation/PrezoTabBar.tsx`, the feature switch in `src/components/prezo/shared/SwitchToggle.tsx` and the `OptionPill` in `src/components/prezo/shared/Selectors.tsx`. The reservation also covers accessible option names in `src/components/prezo/campaign/FiltersSheet.tsx`, where Status and Order type both render a control named All. The mounted Buyer baseline omitted the dock grouping and current tab, the theme switch state and the Filters selection state. Consumer `84f667703e7faa32b1547c74be46e2c5b2c89be2`, Admin `001672a37994a0769e16a224e672c1d6169f9e72`. Agent 2 retains integration.
 
 ## Gatherz Explore candidate
 
