@@ -237,5 +237,28 @@
         ]
       ]
     }
+  },
+  "verifiedHostClose": {
+    "src/screens/Main/mainHomeScreen.tsx": {
+      "before": "b53150063a309380b6f46fca1fbd44dc2e72d310",
+      "after": "1e573784262687a9b94cb6ee9ea87c64ea5d22ac",
+      "reverseEdits": [
+        [
+          13261,
+          46,
+          ""
+        ],
+        [
+          22147,
+          134,
+          "      onRootClose={()=>{returnFromSearchProduct();setLiveFollowingRevision(value=>value+1);}} onHomeExit={()=>{searchReturn.current=undefined;clearTimeout(searchTransition.current);}}\n"
+        ],
+        [
+          23741,
+          284,
+          "      showFeed={false} showFavorites={false} feedPager={generalFeedPager} onSearch={record} searchHistory={history}\n      onRootClose={()=>{returnFromSearchProduct();setLiveFollowingRevision(value=>value+1);}} onHomeExit={()=>{searchReturn.current=undefined;clearTimeout(searchTransition.current);onChannelPress('forYou');}}\n"
+        ]
+      ]
+    }
   }
 }

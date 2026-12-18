@@ -439,5 +439,23 @@
         ]
       ]
     }
+  },
+  "verifiedGroupedSubtotal": {
+    "src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx": {
+      "before": "38464e514158e939e48de8e57ad2c42c4f7c0e61",
+      "after": "8da89eeeeead1249922b45aa1234582c3669fd07",
+      "reverseEdits": [
+        [
+          0,
+          171,
+          "import {addGeneralSelection,canAddGeneralSelection,type GeneralPreparedReview,type GeneralReviewAddon} from '../../../../lib/generalPurchaseReview';\n"
+        ],
+        [
+          11160,
+          238,
+          "  const liveSum=(field:'regularMinor'|'priceMinor')=>allSelections.reduce((sum,row)=>sum+(catalogue?.variants.find(v=>v.id===row.options.sku)?.[field]??0)*row.quantity,0);\n  const before=catalogue?liveSum('regularMinor'):voucherQuote.before;\n  const itemsCents=catalogue?liveSum('priceMinor'):voucherQuote.estimate;\n"
+        ]
+      ]
+    }
   }
 }

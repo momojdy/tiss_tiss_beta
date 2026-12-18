@@ -1610,5 +1610,126 @@
         ]
       ]
     }
+  },
+  "verifiedFixedCategory": {
+    "src/screens/Main/home/discovery/PreviewBrowseScreens.tsx": {
+      "before": "bda7d40997e5120f85d0ea9980cfc56c4d1fb629",
+      "after": "1e269770fc0cc3790db17e11920e7c68cf21ee50",
+      "reverseEdits": [
+        [
+          8123,
+          28,
+          ""
+        ],
+        [
+          8822,
+          139,
+          "    const rows=catalogue.products.filter(product=>selectedCategory==='All'||product.category===selectedCategory);\n"
+        ],
+        [
+          10547,
+          167,
+          "      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.categoryStrip} contentContainerStyle={s.categoryStripContent}>\n"
+        ],
+        [
+          11263,
+          26,
+          "      </ScrollView>\n"
+        ]
+      ]
+    }
+  },
+  "verifiedLiveRelatedListings": {
+    "src/screens/Main/home/discovery/PreviewScreenshotSearchSheet.tsx": {
+      "before": "3eb9baab2b440fb3441f921a43516933c169c453",
+      "after": "ff53909e87e913d387136fae3f6368032a4ad02f",
+      "reverseEdits": [
+        [
+          0,
+          208,
+          "import React, {useMemo, useState} from 'react';\nimport {Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions} from 'react-native';\n"
+        ],
+        [
+          527,
+          258,
+          "import {formatPreviewPrice, type PreviewProduct} from './previewTypes';\n"
+        ],
+        [
+          930,
+          143,
+          "export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origin = 'screenshot', initialPhotoIndex = 0, onShop}: {\n"
+        ],
+        [
+          1264,
+          40,
+          ""
+        ],
+        [
+          1719,
+          810,
+          "  const offers = useMemo(() => getPreviewSellerOffers(product.id), [product.id]);\n  const related = useMemo(() => PREVIEW_PRODUCTS.filter(item =>\n    item.category === product.category && item.id !== product.id).slice(0, 12), [product.id, product.category]);\n"
+        ],
+        [
+          2701,
+          162,
+          "    const candidates = tab === 'sellers' ? offers : [...offers, ...related];\n"
+        ],
+        [
+          2989,
+          119,
+          "      && (tab !== 'sellers' || getPreviewBaseProductId(item.id) === getPreviewBaseProductId(product.id)))\n"
+        ],
+        [
+          3156,
+          283,
+          "    if (sort === 'priceLow') distinct.sort((a, b) => a.price - b.price);\n    if (sort === 'priceHigh') distinct.sort((a, b) => b.price - a.price);\n"
+        ],
+        [
+          3582,
+          90,
+          "  }, [tab, offers, related, gallery, product.id, sort]);\n"
+        ],
+        [
+          5189,
+          148,
+          "          accessibilityLabel=\"Show related products\" onPress={() => {setTab('similar'); setSort('match');}}\n"
+        ],
+        [
+          6122,
+          183,
+          "            <Text style={s.gallerySourcePrice}>{formatPreviewPrice(product.price)} <Text style={s.gallerySourceSold}>{product.soldLabel.replace(/ sample picks?$/i, ' sold')}</Text></Text>\n"
+        ],
+        [
+          6802,
+          93,
+          ""
+        ],
+        [
+          7977,
+          453,
+          "        <Pressable testID=\"preview-gallery-sort-popular\" accessibilityRole=\"button\" accessibilityState={{selected: sort === 'popular'}} onPress={() => setSort('popular')} style={s.gallerySortButton}><Text style={[s.tabText, sort === 'popular' && s.tabTextActive]}>Popular</Text></Pressable>\n        <Pressable testID=\"preview-gallery-sort-price\" accessibilityRole=\"button\"\n"
+        ],
+        [
+          9411,
+          27,
+          "        </Pressable>\n"
+        ],
+        [
+          9704,
+          575,
+          "        {results.length === 0 ? <Text style={s.galleryEmpty}>No matching products.</Text> : null}\n        {results.map(item => <Pressable testID={`preview-screenshot-result-${item.id}`} key={item.id}\n"
+        ],
+        [
+          10382,
+          271,
+          "          onPress={() => onProduct(item.id)} style={[s.card, gallery && s.galleryCard]}>\n          <PreviewImage source={item.images[0]} style={s.photo} contentFit=\"cover\" showSkeleton/>\n"
+        ],
+        [
+          10799,
+          182,
+          "          <Text style={s.price}>{formatPreviewPrice(item.price)}{gallery ? <Text style={s.gallerySourceSold}>  {item.soldLabel.replace(/ sample picks?$/i, ' sold')}</Text> : null}</Text>\n"
+        ]
+      ]
+    }
   }
 }

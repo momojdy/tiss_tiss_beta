@@ -352,7 +352,12 @@ require('./home-category-dark-appearance.test.cjs');
 test('Home search overlay exposes scrolling content at its side gutters without changing the search controls',()=>{
  const read=p=>fs.readFileSync(path.join(root,p),'utf8');
  const home=read('src/screens/Main/mainHomeScreen.tsx'),search=read('src/screens/Main/home/SearchBar.tsx');
- assert.match(home,/const searchOverlap=followingActive\?0:searchHeaderHeight/);
+ const overlap=home.match(/const searchOverlap=([^;]+);/)?.[1];
+ assert.ok(overlap);
+ const position=new Function('followingActive','liveFollowingActive','searchHeaderHeight','return '+overlap);
+ assert.equal(position(false,false,55),55);
+ assert.equal(position(true,false,55),0);
+ assert.equal(position(false,true,55),0);
  assert.ok(home.includes('onLayout={event=>setSearchHeaderHeight(event.nativeEvent.layout.height)}'));
  assert.ok(home.includes('style={{paddingTop:8,zIndex:2}}'));
  assert.ok(home.includes('pointerEvents="box-none" style={{marginHorizontal:12}}'));

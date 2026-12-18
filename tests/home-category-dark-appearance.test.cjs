@@ -30,7 +30,15 @@ test('sample listings default to internal design builds and remain off in produc
  assert.equal(profiles['design-preview'].distribution,'internal');
  assert.equal(profiles['design-preview'].env.EXPO_PUBLIC_WANTISS_DESIGN_PREVIEW,'1');
  const home=read('src/screens/Main/mainHomeScreen.tsx');
- assert.match(home,/homeDesignPreviewAvailable\(\)&&!preview.enabled\?<HomePreviewModeBar/);
+ const guard=home.match(/\{(homeDesignPreviewAvailable\(\)[^?]+)\?<HomePreviewModeBar/g);
+ assert.deepEqual(guard?.map(line=>line.slice(1,line.indexOf('?'))),[
+  'homeDesignPreviewAvailable()&&!preview.enabled&&!liveFollowingActive',
+  'homeDesignPreviewAvailable()&&preview.enabled',
+ ]);
+ const startBar=new Function('homeDesignPreviewAvailable','preview','liveFollowingActive','return '+guard[0].slice(1,guard[0].indexOf('?')));
+ assert.equal(startBar(()=>false,{enabled:false},false),false);
+ assert.equal(startBar(()=>true,{enabled:false},true),false);
+ assert.equal(startBar(()=>true,{enabled:false},false),true);
  assert.match(home,/preview.enabled\?<DiscoveryPreviewFeed/);
 });
 

@@ -3019,13 +3019,14 @@ test('WTX-TB-001 founder correction: other payment methods is a chevron-only rou
   assert.doesNotMatch(row,/<Icon name="wallet"/);
   assert.match(sheet,/paymentCard:'M4\.5 5/);
   assert.doesNotMatch(row,/<Check|accessibilityRole="radio"|checked:|setPayment\(/);
+  assert.match(row,/disabled=\{!!catalogue\} accessibilityState=\{\{disabled:!!catalogue\}\}/);
   assert.equal((row.match(/<Pressable/g)||[]).length,1);
   assert.match(sheet,/onPress=\{\(\)=>\{setOtherMethod\(label\);setPayment\('other'\);setPage\('main'\);\}\}/);
   assert.match(row,/payment==='other'&&otherMethod\?<Copy style=\{s\.tiny\}>\{otherMethod\}/);
   const close=sheet.slice(sheet.indexOf('const close=()=>'),sheet.indexOf('usePreviewOverlayBack(()=>'));
   assert.match(close,/setPage\('main'\)/);
   assert.doesNotMatch(close,/setPayment|setOtherMethod/);
-  assert.match(sheet,/accessibilityRole="radio" accessibilityState=\{\{checked:payment===value\}\}/);
+  assert.match(sheet,/accessibilityRole="radio" accessibilityState=\{\{checked:!catalogue&&payment===value,disabled:!!catalogue\}\} disabled=\{!!catalogue\}/);
 });
 
 
@@ -3080,13 +3081,22 @@ test('WTX-TB-001 multi-variant purchase renders stable grouped rows and uses tho
   const sheet=fs.readFileSync(path.join(directory,'PreviewPurchasePreparation.tsx'),'utf8');
   assert.match(sheet,/activePreviewPurchaseSelections\(selected,extraSelections,multi\)/);
   assert.match(sheet,/quantity=allSelections\.reduce\(\(sum,row\)=>sum\+row\.quantity,0\)/);
-  assert.match(sheet,/before=catalogue\?\(liveVariant\?\.regularMinor\?\?0\)\*quantity:voucherQuote\.before/);
-  assert.match(sheet,/setExtraSelections\(previous=>addPreviewPurchaseSelection\(previous,product,selectedRef\.current\)\)/);
+  assert.match(sheet,/before=catalogue\?generalReviewSubtotal\(allSelections,catalogue\.variants,'regularMinor'\):voucherQuote\.before/);
+  assert.match(sheet,/itemsCents=catalogue\?generalReviewSubtotal\(allSelections,catalogue\.variants,'priceMinor'\):voucherQuote\.estimate/);
+  assert.match(sheet,/setExtraSelections\(previous=>catalogue\?addGeneralSelection\(previous,selectedRef\.current,catalogue\.variants\):addPreviewPurchaseSelection\(previous,product,selectedRef\.current\)\)/);
   assert.match(sheet,/key=\{key\} testID="preview-purchase-selected-variant"/);
   assert.match(sheet,/testID="preview-purchase-variant-quantity"[^>]*>× \{row\.quantity\}/);
   assert.match(sheet,/previous\.filter\(line=>previewCartKey\(product\.id,line\.options\)!==key\)/);
   assert.match(sheet,/disabled=\{checkoutUnavailable\|\|quoting\|\|quantity===0\|\|/);
   assert.doesNotMatch(sheet,/const allSelections=\[selected,\.\.\.extraSelections\]/);
+});
+
+test('WTX-TB-001 live grouped selection applies the price and quantity of each SKU exactly once',()=>{
+  const {generalReviewSubtotal}=load('../../../../lib/generalPurchaseReview');
+  const selections=[{options:{sku:'small'},quantity:2},{options:{sku:'large'},quantity:3}];
+  const variants=[{id:'small',regularMinor:340,priceMinor:275},{id:'large',regularMinor:810,priceMinor:800}];
+  assert.equal(generalReviewSubtotal(selections,variants,'regularMinor'),3110);
+  assert.equal(generalReviewSubtotal(selections,variants,'priceMinor'),2950);
 });
 
 

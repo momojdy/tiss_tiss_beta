@@ -220,5 +220,280 @@
         ]
       ]
     }
+  },
+  "verifiedSearchRefinements": {
+    "src/screens/Main/mainHomeScreen.tsx": {
+      "before": "d331d8d9cedc2a57e3d3f3562b40cc96f187842e",
+      "after": "893c91910497a914f1977ebe042cb3cf06c4a201",
+      "reverseEdits": [
+        [
+          2057,
+          134,
+          ""
+        ],
+        [
+          2394,
+          92,
+          "import { HomeSearchResults } from './home/HomeSearchResults';\n"
+        ],
+        [
+          7804,
+          129,
+          "  const [capture,setCapture]=useState<{scope:string;mode:'scan'|'photo';source?:'library';initialPhoto?:string}>();\n"
+        ],
+        [
+          8011,
+          177,
+          "  const [search,setSearch]=useState<{scope:string;query:string;guide?:boolean}>();\n"
+        ],
+        [
+          8244,
+          190,
+          "  const searchReturn=useRef<{scope:string;entry?:{scope:string;query:string};result?:{scope:string;query:string;guide?:boolean}}|undefined>(undefined);\n"
+        ],
+        [
+          8606,
+          147,
+          "  useLayoutEffect(()=>()=>{clearTimeout(searchTransition.current);searchReturn.current=undefined;},[searchScope]);\n"
+        ],
+        [
+          9617,
+          651,
+          ""
+        ],
+        [
+          10396,
+          556,
+          "  const openSearchEntry=(query='')=>{clearTimeout(searchTransition.current);searchReturn.current=undefined;setSearch(undefined);setCapture(undefined);setSearchEntry({scope:searchScope,query});};\n  const openSearch=(query:string,guide=false)=>{record(query);setSearchEntry({scope:searchScope,query});setSearch({scope:searchScope,query,guide});};\n"
+        ],
+        [
+          11145,
+          525,
+          "  const closeSearch=()=>{if(captureActive)setCapture(undefined);else if(resultsActive)setSearch(undefined);else setSearchEntry(undefined);};\n  const closeSearchFlow=()=>{setSearch(undefined);setCapture(undefined);setSearchEntry(undefined);};\n"
+        ],
+        [
+          18923,
+          94,
+          "      onScan={()=>setCapture({scope:searchScope,mode:'scan'})} onCamera={()=>setCapture({scope:searchScope,mode:'photo'})}/>\n"
+        ],
+        [
+          24111,
+          540,
+          "    {entryActive||resultsActive||captureActive?<Modal visible animationType=\"slide\" onRequestClose={closeSearch}>\n     {captureActive&&capture?<HomeSearchCapture key={searchScope+':'+capture.mode+':'+(capture.initialPhoto?'replay':capture.source??'options')} embedded mode={capture.mode} marketId={marketId} offline={offline}\n      initialSource={capture.source} initialPhoto={capture.initialPhoto} onRememberPhoto={photoHistory.remember}\n"
+        ],
+        [
+          24762,
+          1550,
+          "      resultsActive&&search?<HomeSearchResults key={searchScope+':'+search.query} embedded guide={search.guide} query={search.query} marketId={marketId}\n       offline={offline} scope={scope} onClose={closeSearch} onEditSearch={()=>openSearchEntry(search.query)} onOpen={searchGoodies} onOpenStayz={searchStayz}\n       onOpenGeneral={addressBookOwner?searchProduct:undefined}/>:\n"
+        ],
+        [
+          26639,
+          37,
+          "       onCapture={source=>setCapture({scope:searchScope,mode:'photo',source:source==='library'?'library':undefined})}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeSearchCapture.tsx": {
+      "before": "9757e08a5d14772239534572986ecf747432eb16",
+      "after": "6b888233f469ccfcd935605b459a7482fde58bb9",
+      "reverseEdits": [
+        [
+          1178,
+          295,
+          "type Props={mode:'scan'|'photo';marketId?:string;offline:boolean;embedded?:boolean;initialSource?:'library';initialPhoto?:string;onRememberPhoto?:(jpeg:string)=>void;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenGeneral?:(product:GeneralProduct)=>void};\n"
+        ],
+        [
+          1474,
+          152,
+          "export function HomeSearchCapture({mode,marketId,offline,embedded=false,initialSource,initialPhoto,onRememberPhoto,onClose,onOpen,onOpenGeneral}:Props){\n"
+        ],
+        [
+          4249,
+          1643,
+          ""
+        ],
+        [
+          5943,
+          169,
+          "    const grant=camera?await ImagePicker.requestCameraPermissionsAsync():await ImagePicker.requestMediaLibraryPermissionsAsync();\n    if(!grant.granted){setNotice(camera?'Camera permission is required.':'Photo library permission is required.');return;}\n"
+        ],
+        [
+          6266,
+          112,
+          "    const uri=chosen.assets?.[0]?.uri;\n    if(chosen.canceled||!uri||!alive.current)return;\n"
+        ],
+        [
+          6764,
+          36,
+          "    }else{\n      const original=async()=>{try{const signature=await listingPhotoSignature(uri);if(alive.current)await lookup({mode:'image',value:signature});}catch{if(alive.current&&!onOpenGeneral)setNotice('This photo could not be read. Try again.');}};\n      const general=async()=>{\n        if(!onOpenGeneral||!marketId)return;\n        try{\n          const asset=chosen.assets[0];\n          const resize=asset.width>=asset.height?{width:Math.min(768,asset.width)}:{height:Math.min(768,asset.height)};\n          const image=await ImageManipulator.manipulateAsync(uri,[{resize}],{format:ImageManipulator.SaveFormat.JPEG,compress:0.78,base64:true});\n          if(!image.base64||image.base64.length>690000)throw Error('IMAGE_SIZE');\n          const result=await findGeneralPhoto(marketId,image.base64);\n          if(alive.current){\n            setVisual(result);\n            if(onRememberPhoto){\n              if(image.base64.length<=340000)onRememberPhoto(image.base64);\n              else try{\n                const smallResize=asset.width>=asset.height?{width:Math.min(384,asset.width)}:{height:Math.min(384,asset.height)};\n                const small=await ImageManipulator.manipulateAsync(uri,[{resize:smallResize}],{format:ImageManipulator.SaveFormat.JPEG,compress:0.67,base64:true});\n                if(alive.current&&small.base64&&small.base64.length<=340000)onRememberPhoto(small.base64);\n              }catch{/* History retention must not turn successful visual search into an error. */}\n            }\n          }\n        }catch{if(alive.current)setVisualError(true);}\n      };\n      await Promise.allSettled([original(),general()]);\n    }\n"
+        ],
+        [
+          6884,
+          138,
+          "  // the rest of the user's local history. Opening Add photo launches the picker.\n"
+        ],
+        [
+          7416,
+          110,
+          "    }else if(initialSource==='library'){\n      const timer=setTimeout(()=>{if(alive.current&&!initialHandled.current){initialHandled.current=true;take(false);}},350);\n      return()=>clearTimeout(timer);\n"
+        ],
+        [
+          7532,
+          56,
+          "  },[mode,marketId,offline,initialPhoto,initialSource]);\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/HomeSearchResults.tsx": {
+      "before": "a3075284547cab62421b6c35f52afafee20ab66b",
+      "after": "b14f35131b22f3b181176f98813cf41d5b1bf233",
+      "reverseEdits": [
+        [
+          55,
+          113,
+          "import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';\n"
+        ],
+        [
+          679,
+          115,
+          "import { readHomeSearch,type HomeSearchPage,type SearchKind } from '../../../lib/homeSearch';\n"
+        ],
+        [
+          1026,
+          1009,
+          "import {discoverGeneralProducts,generalMoney,type GeneralProduct} from '../../../lib/generalCommerce';\nimport {GeneralProductGrid} from './GeneralShopping';\n"
+        ],
+        [
+          2097,
+          965,
+          "type Props={guide?:boolean;embedded?:boolean;onEditSearch?:()=>void;query:string;marketId?:string;scope?:string;offline:boolean;onClose:()=>void;onOpen?:(intent:GoodiesDiscoveryIntent)=>void;onOpenStayz?:(id:string)=>void;onOpenGeneral?:(product:GeneralProduct)=>void};\n"
+        ],
+        [
+          3121,
+          94,
+          "const modes=[['All',undefined],['Products','product'],['Merchants','merchant']] as const;\n"
+        ],
+        [
+          3216,
+          313,
+          "export function HomeSearchResults({guide=false,embedded=false,onEditSearch,query,marketId,scope,offline,onClose,onOpen,onOpenStayz,onOpenGeneral}:Props){\n"
+        ],
+        [
+          3555,
+          2150,
+          ""
+        ],
+        [
+          5785,
+          769,
+          "  const [kind,setKind]=useState<SearchKind|undefined>(guide?'product':undefined);\n"
+        ],
+        [
+          6832,
+          197,
+          "  const [general,setGeneral]=useState<{key:string;rows:GeneralProduct[];nextOffset?:number;error?:boolean}>();\n"
+        ],
+        [
+          7090,
+          145,
+          "  const generalRequest=useRef<symbol|undefined>(undefined);\n"
+        ],
+        [
+          7320,
+          291,
+          "  const key=JSON.stringify([query,marketId,kind,revision]);\n  const generalEnabled=!!marketId&&!offline&&kind!=='merchant'&&!!onOpenGeneral;\n"
+        ],
+        [
+          7671,
+          894,
+          "    let active=true;\n    discoverGeneralProducts(marketId,{query}).then(rows=>{if(active)setGeneral({key,rows,nextOffset:rows.length===30?30:undefined});})\n      .catch(()=>{if(active)setGeneral({key,rows:[],error:true});});\n    return()=>{active=false;generalRequest.current=undefined;};\n  },[generalEnabled,key,marketId,query]);\n"
+        ],
+        [
+          8691,
+          2287,
+          "  const guideAvailable=generalResult?.rows.filter(row=>row.skus.some(sku=>sku.available))??[];\n  const guidePrices=Array.from(new Map(guideAvailable.map(row=>[row.currency,Math.min(...guideAvailable.filter(other=>other.currency===row.currency).flatMap(other=>other.skus.filter(sku=>sku.available).map(sku=>sku.price_minor)))])).entries());\n\n"
+        ],
+        [
+          11121,
+          1129,
+          "    const operation=Symbol();\n    generalRequest.current=operation;\n    setGeneralPaging(key);\n    discoverGeneralProducts(marketId,{query,offset}).then(rows=>{\n      if(generalRequest.current!==operation)return;\n      setGeneral(previous=>previous?.key===key?{\n        key,rows:[...previous.rows,...rows.filter(row=>!previous.rows.some(item=>item.id===row.id))],\n        nextOffset:rows.length===30?offset+30:undefined,\n      }:previous);\n    }).catch(()=>{\n      if(generalRequest.current===operation)setGeneral(previous=>previous?.key===key?{...previous,error:true}:previous);\n    }).finally(()=>{\n      if(generalRequest.current===operation){generalRequest.current=undefined;setGeneralPaging(undefined);}\n    });\n"
+        ],
+        [
+          12956,
+          140,
+          "    void readHomeSearch(goodiesDiscoveryRpc,marketId,query,controller.signal,{kind,cursor,submitted:countSubmission}).then(page=>{\n"
+        ],
+        [
+          14231,
+          30,
+          "    if(marketId&&!offline)load();\n"
+        ],
+        [
+          14325,
+          27,
+          "  },[key,offline]);\n"
+        ],
+        [
+          14574,
+          90,
+          "    marketId, scope, query, enabled: !offline&&!kind&&!!onOpenStayz,\n"
+        ],
+        [
+          14718,
+          149,
+          "  const showStays=!kind&&!offline&&(!!stays.page?.entries.length||!!stays.page?.next||stays.hasPrevious||stays.routeError);\n"
+        ],
+        [
+          14906,
+          4932,
+          "  const message=offline?'Reconnect to search.':!marketId?'Choose a shopping country to search.':\n    elapsed?'These results expired. Refresh to continue.':state==='unavailable'?copy.search_unavailable:\n    state==='error'?'Search could not load. Try again.':state==='invalid'?'Try a shorter search.':\n    state==='ready'&&!current?.page.entries.length&&!current?.page.hasMore?'No eligible results found.':'';\n"
+        ],
+        [
+          19932,
+          2263,
+          "      <View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:12,minHeight:48,gap:10}}>\n        <Pressable accessibilityRole=\"button\" accessibilityLabel=\"Back\" onPress={onClose} hitSlop={6}>\n          <MaterialCommunityIcons name=\"arrow-left\" size={24} color={tint}/>\n"
+        ],
+        [
+          22216,
+          1389,
+          "        {onEditSearch?<Pressable accessibilityRole=\"button\" accessibilityLabel=\"Edit search\" onPress={onEditSearch} style={{flex:1,flexDirection:'row',alignItems:'center',gap:8,backgroundColor:dark?MAIN_DARK.raised:'#F7F3F6',borderRadius:12,padding:10}}><MaterialCommunityIcons name=\"magnify\" size={18} color={tint}/><Text numberOfLines={1} style={{flex:1,color:dark?MAIN_DARK.ink:'#281A22',fontSize:15}}>{query}</Text></Pressable>:<Text accessibilityRole=\"header\" numberOfLines={1} style={{flex:1,color:dark?MAIN_DARK.ink:'#281A22',fontSize:17,fontWeight:'600'}}>{query}</Text>}\n"
+        ],
+        [
+          23619,
+          3609,
+          "      <View style={{flexDirection:'row',gap:10,padding:12}}>\n        {modes.map(([label,value])=><Pressable key={label} accessibilityRole=\"button\"\n          accessibilityState={{selected:kind===value}} onPress={()=>setKind(value)}\n          style={{borderColor:dark?MAIN_DARK.line:'#E4DDE1',borderWidth:1,borderRadius:12,padding:8}}>\n          <Text style={{color:kind===value?tint:(dark?MAIN_DARK.ink:'#281A22')}}>{label}</Text>\n        </Pressable>)}\n      </View>\n      <ScrollView contentContainerStyle={{padding:12}} scrollEventThrottle={16} onScroll={event=>{if(!generalResult?.error&&nearShoppingEnd(event.nativeEvent))loadMoreGeneral();}}>\n        {state==='loading'&&marketId&&!offline?<ActivityIndicator color={tint}/>:null}\n        {message&&!showStays&&!showGeneral&&(!generalEnabled||generalResult)?<Text accessibilityLiveRegion=\"polite\" style={{color:dark?MAIN_DARK.muted:'#605567',padding:8}}>{generalResult?.error&&state==='ready'?'General products could not load.':message}</Text>:null}\n        {guide&&showGeneral?<View style={{backgroundColor:dark?MAIN_DARK.surface:'#F7F3F6',borderRadius:12,padding:14,marginBottom:12,gap:6}}>\n          <Text style={{fontSize:16,fontWeight:'600',color:dark?MAIN_DARK.ink:'#281A22'}}>Shopping guide · {query}</Text>\n          <Text style={{fontSize:13,color:dark?MAIN_DARK.muted:'#605567'}}>{guideAvailable.length} of {generalResult!.rows.length} displayed listings are in stock.</Text>\n          {guidePrices.map(([currency,price])=><Text key={currency} style={{color:tint,fontSize:13,fontWeight:'500'}}>Lowest displayed in-stock price: {generalMoney(price,currency)}</Text>)}\n        </View>:null}\n        {marketId&&showGeneral&&onOpenGeneral?<GeneralProductGrid products={generalResult.rows} marketId={marketId} onProduct={onOpenGeneral}/>:null}\n"
+        ],
+        [
+          27297,
+          106,
+          "        {generalResult?.nextOffset!==undefined&&generalResult.error?<Pressable accessibilityRole=\"button\"\n"
+        ],
+        [
+          27481,
+          97,
+          "          <Text style={{color:tint}}>Retry loading products</Text>\n"
+        ],
+        [
+          27605,
+          133,
+          "        {!offline&&active&&current?<GoodiesDiscoveryCards dark={dark} entries={current.page.entries} copy={copy} busy={paging}\n"
+        ],
+        [
+          28219,
+          335,
+          "        {marketId&&!offline&&!showStays&&(state==='error'||state==='unavailable'||elapsed||generalResult?.error)?<Pressable accessibilityRole=\"button\"\n          style={{padding:12}} onPress={retry}><Text style={{color:tint}}>Retry</Text></Pressable>:null}\n"
+        ],
+        [
+          28574,
+          3880,
+          ""
+        ],
+        [
+          32475,
+          368,
+          "  return embedded?body:<Modal visible onRequestClose={onClose} animationType=\"slide\">{body}</Modal>;\n"
+        ]
+      ]
+    }
   }
 }

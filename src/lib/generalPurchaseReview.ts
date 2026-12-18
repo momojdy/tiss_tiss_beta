@@ -5,6 +5,17 @@ import type {GeneralOptionSku} from './generalVariantOptions';
 export type GeneralPreparedReview={selections:readonly PreviewSelection[];addons:readonly GeneralCartItem[];note:string};
 export type GeneralReviewAddon={item:GeneralCartItem;product:import('../screens/Main/home/discovery/previewTypes').PreviewProduct};
 
+export function generalReviewSubtotal(
+ selections:readonly PreviewSelection[],
+ variants:readonly (GeneralOptionSku & {regularMinor?:number|null})[],
+ field:'regularMinor'|'priceMinor',
+){
+ return selections.reduce((total,selection)=>{
+  const variant=variants.find(row=>row.id===selection.options.sku);
+  return total+(variant?.[field]??0)*selection.quantity;
+ },0);
+}
+
 export function canAddGeneralSelection(rows:readonly PreviewSelection[],selection:PreviewSelection,variants:readonly GeneralOptionSku[]){
  const sku=variants.find(v=>v.id===selection.options.sku);
  const existing=rows.find(row=>row.options.sku===selection.options.sku);

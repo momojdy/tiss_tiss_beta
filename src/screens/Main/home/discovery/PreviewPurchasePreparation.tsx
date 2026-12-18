@@ -1,4 +1,4 @@
-import {addGeneralSelection,canAddGeneralSelection,type GeneralPreparedReview,type GeneralReviewAddon} from '../../../../lib/generalPurchaseReview';
+import {addGeneralSelection,canAddGeneralSelection,generalReviewSubtotal,type GeneralPreparedReview,type GeneralReviewAddon} from '../../../../lib/generalPurchaseReview';
 import {CartAddressSheet} from './PreviewCartControls';
 import {SavedAddressRow} from '../../../../shared/addresses/SavedAddressRow';
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
@@ -141,9 +141,8 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
   const voucherGroups=[productVoucherGroup(product,allSelections)];
   const voucherQuote=productVoucherQuote(product,allSelections,voucherChoice);
   const liveVariant=catalogue?.variants.find(variant=>variant.id===selected.options.sku);
-  const liveSum=(field:'regularMinor'|'priceMinor')=>allSelections.reduce((sum,row)=>sum+(catalogue?.variants.find(v=>v.id===row.options.sku)?.[field]??0)*row.quantity,0);
-  const before=catalogue?liveSum('regularMinor'):voucherQuote.before;
-  const itemsCents=catalogue?liveSum('priceMinor'):voucherQuote.estimate;
+  const before=catalogue?generalReviewSubtotal(allSelections,catalogue.variants,'regularMinor'):voucherQuote.before;
+  const itemsCents=catalogue?generalReviewSubtotal(allSelections,catalogue.variants,'priceMinor'):voucherQuote.estimate;
   const maxQuantity=catalogue?Math.max(1,Math.min(10000,liveVariant?.stock??0)):99;
   const canSave=!!catalogue&&allSelections.length>0&&allSelections.every(row=>canAddGeneralSelection([],row,catalogue.variants));
   const checkoutUnavailable=!!catalogue?.purchaseReview&&!catalogue.checkoutAvailable;

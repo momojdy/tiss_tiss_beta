@@ -1601,5 +1601,139 @@
         ]
       ]
     }
+  },
+  "verifiedManagedMembershipAndWardrobe": {
+    "src/screens/Main/profilePreview/membership/MembershipPreview.tsx": {
+      "before": "c62219ae6413ca93764976aa61e6b8ca3dd40eab",
+      "after": "4b1c3739eb39b12a1f213e08fbeae81e7313de94",
+      "reverseEdits": [
+        [
+          0,
+          76,
+          ""
+        ],
+        [
+          6466,
+          80,
+          ""
+        ],
+        [
+          6781,
+          1018,
+          "  {TIERS.map(t=><Pressable key={t.id} testID={'membership-tier-'+t.id} accessibilityRole=\"tab\" accessibilityState={{selected:tier===t.id}} accessibilityLabel={t.name+(t.id===CURRENT_TIER?', current membership':'')} onPress={()=>onSelect(t.id)} style={{flex:1,minWidth:0,minHeight:45,paddingHorizontal:1,paddingVertical:4,alignItems:'center',justifyContent:'flex-start',gap:4}}><View style={{width:24,height:17,borderRadius:5,borderWidth:StyleSheet.hairlineWidth,borderColor:tier===t.id?c.ink:c.line,overflow:'hidden'}}><LinearGradient colors={dark?membershipMaterialFor(t.id).night:membershipMaterialFor(t.id).light} start={{x:0,y:0}} end={{x:1,y:1}} style={{flex:1}}/></View><Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85} style={{fontSize:10,lineHeight:12,textAlign:'center',color:tier===t.id?c.ink:c.muted,fontWeight:tier===t.id?'500':'400'}}>{t.name}</Text><View style={{width:tier===t.id?16:4,height:2,borderRadius:1,backgroundColor:tier===t.id?c.ink:'transparent'}}/></Pressable>)}\n"
+        ],
+        [
+          9385,
+          397,
+          " if(tier==='basic')return <View style={{paddingHorizontal:14,paddingVertical:18,gap:6}}><Text style={{fontSize:14,color:c.ink,fontWeight:'500'}}>Start your membership journey</Text><Text style={{fontSize:12,color:c.muted}}>Earn growth points to unlock Bronze member benefits.</Text></View>;\n"
+        ],
+        [
+          9866,
+          1915,
+          " const tile=(b:Benefit)=><Pressable key={b.id} testID={'membership-benefit-'+b.id} accessibilityRole=\"button\" accessibilityLabel={b.title+', '+benefitTerms(tier,b)+(canPreviewBenefit(CURRENT_TIER,b)?'':', locked for current membership')} onPress={()=>onDetail(b)} style={{width:'25%',alignItems:'center',paddingHorizontal:4,paddingVertical:11,gap:5,opacity:canPreviewBenefit(CURRENT_TIER,b)?1:.65}}><View style={{width:38,height:38,borderRadius:13,backgroundColor:c.raised,justifyContent:'center',alignItems:'center'}}><Icon name={b.icon} color={tone} size={20}/>{!canPreviewBenefit(CURRENT_TIER,b)?<View style={{position:'absolute',right:-5,bottom:-3,backgroundColor:c.surface,borderRadius:6}}><Icon name=\"lock\" color={c.muted} size={11}/></View>:null}</View><Text numberOfLines={2} style={{fontSize:10,color:c.ink,textAlign:'center',lineHeight:13}}>{b.title}</Text><Text numberOfLines={2} style={{fontSize:10,color:c.muted,textAlign:'center',lineHeight:13}}>{canPreviewBenefit(tier,b)?benefitTerms(tier,b):'Locked'}</Text></Pressable>;\n return <View style={{paddingHorizontal:12,gap:10,paddingBottom:18}}>{groupNames.map(group=><View key={group} style={{gap:4}}><Text style={{fontSize:14,fontWeight:'500',color:c.ink,marginTop:8}}>{group} benefits</Text>{group==='Travel'?<View style={{borderRadius:7,backgroundColor:c.raised,padding:8,gap:5}}><View style={{flexDirection:'row',gap:5,alignItems:'center'}}><Icon name=\"bed\" color={tone} size={17}/><Text style={{fontSize:11,color:c.ink}}>Stayz member privileges</Text></View><View style={{flexDirection:'row',flexWrap:'wrap'}}>{BENEFITS.filter(b=>b.group===group&&b.partner&&canPreviewBenefit(tier,b)).map(tile)}</View></View>:null}<View style={{flexDirection:'row',flexWrap:'wrap'}}>{BENEFITS.filter(b=>b.group===group&&!b.partner&&canPreviewBenefit(tier,b)).map(tile)}</View></View>)}</View>;\n"
+        ],
+        [
+          11976,
+          1884,
+          " return <ScrollView testID=\"membership-offer-carousel\" horizontal nestedScrollEnabled contentOffset={{x:offset,y:0}} onScroll={e=>onOffset(e.nativeEvent.contentOffset.x)} scrollEventThrottle={32} showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal:14,gap:9}}>{offerColumns(category).map((col,i)=><View key={i} style={{gap:8}}>{col.map(b=><Pressable key={b.id} testID={'membership-offer-'+b.id} onPress={()=>onDetail(b)} accessibilityRole=\"button\" accessibilityLabel={b.title+', '+(b.amount??'Offer')+', '+(claimed.includes(b.id)?'Claimed':'View offer')} style={{width:164,minHeight:100,backgroundColor:c.raised,borderRadius:11,padding:9,gap:5,borderWidth:StyleSheet.hairlineWidth,borderColor:c.line,overflow:'hidden'}}><View style={{flexDirection:'row',alignItems:'center',gap:5}}><Icon name={b.icon} color={c.accent} size={13}/><Text numberOfLines={1} style={{flex:1,fontSize:10,color:c.muted}}>{b.source}</Text>{b.limited?<Text style={{color:c.accent,fontSize:9}}>Limited</Text>:null}</View><View style={{flexDirection:'row',alignItems:'baseline',gap:5}}><Text numberOfLines={1} adjustsFontSizeToFit style={{fontSize:20,color:c.accent,fontWeight:'500'}}>{b.amount??'Offer'}</Text><Text numberOfLines={1} style={{fontSize:10,color:c.ink,flex:1}}>{b.title}</Text></View><View style={{borderTopWidth:StyleSheet.hairlineWidth,borderStyle:'dashed',borderColor:c.line,paddingTop:5,flexDirection:'row',alignItems:'center',gap:4}}><Text numberOfLines={1} style={{flex:1,fontSize:9,color:c.muted}}>{b.terms}</Text><View style={{borderRadius:12,backgroundColor:c.pink,paddingHorizontal:7,paddingVertical:4}}><Text style={{fontSize:10,color:c.accent}}>{claimed.includes(b.id)?'Claimed':'Claim'}</Text></View></View></Pressable>)}</View>)}</ScrollView>;\n"
+        ],
+        [
+          14004,
+          80,
+          ""
+        ],
+        [
+          17753,
+          932,
+          " const renderHeader=(which:'overview'|'benefits')=><View style={{paddingTop:insets.top+5,backgroundColor:c.bg,gap:4,paddingBottom:8}}><View style={{height:40,flexDirection:'row',alignItems:'center',paddingHorizontal:10}}><Pressable accessibilityRole=\"button\" accessibilityLabel=\"Back\" onPress={goBack} style={styles.headerButton}><Glyph name=\"back\" color={c.ink} size={24}/></Pressable><Text style={{flex:1,textAlign:'center',fontSize:17,fontWeight:'500',color:c.ink}}>{which==='overview'?'Membership':'All benefits'}</Text>{which==='overview'?<Pressable accessibilityRole=\"button\" accessibilityLabel=\"Membership options\" testID=\"membership-overflow\" onPress={()=>setMenu(v=>!v)} style={styles.headerButton}><View style={{flexDirection:'row',gap:3}}>{[0,1,2].map(i=><View key={i} style={{width:3,height:3,borderRadius:2,backgroundColor:c.ink}}/>)}</View></Pressable>:<View style={{width:34}}/>}</View></View>;\n"
+        ],
+        [
+          19774,
+          1021,
+          "   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:4}}><Text style={{color:muted,fontSize:11,letterSpacing:1.3,fontWeight:'500'}}>WANTISS · MEMBERSHIP</Text><View style={{borderRadius:12,backgroundColor:onDark?'#FFFFFF14':'#FFFFFF65',paddingHorizontal:8,paddingVertical:4}}><Text style={{color:ink,fontSize:10}}>{cardCurrent?'Current tier':below?'Unlocked':'Next possibilities'}</Text></View></View>\n   <View style={{flexDirection:'row',alignItems:'center',gap:4,minHeight:85}}><View style={{flex:1,minWidth:0,gap:4}}><Text style={{color:ink,fontSize:25,fontWeight:'500',letterSpacing:-.6}}>{tierById(cardTier).name}</Text><Text style={{fontSize:12,color:muted}}>{cardCurrent?'More possibilities with every point':below?'Part of your journey':'Discover your next privileges'}</Text>{cardCurrent?<Text style={{fontSize:10,color:muted}}>Valid until Jan 8, 2027</Text>:null}</View><CircleEmblem tier={cardTier} dark={dark} size={94}/></View>\n"
+        ],
+        [
+          20893,
+          1332,
+          "   {cardCurrent?<Pressable accessibilityRole=\"button\" accessibilityLabel=\"Growth score, 469 of 600 points\" onPress={()=>setPage('score')} style={{gap:6}}><View style={{flexDirection:'row',alignItems:'baseline',gap:4}}><Text style={{color:ink,fontSize:24,fontWeight:'500',fontVariant:['tabular-nums']}}>{SAMPLE_GROWTH}</Text><Text style={{fontSize:12,color:muted}}>/ 600 points</Text><View style={{flex:1}}/><Text style={{fontSize:11,color:ink}}>131 to Gold</Text><Glyph name=\"next\" size={12} color={muted}/></View><View style={{height:5,borderRadius:4,backgroundColor:dark?'#FFFFFF25':'#FFFFFFBB',overflow:'hidden'}}><LinearGradient colors={[onDark?theme.glow:theme.tone,onDark?'#FFFFFF':theme.edge]} start={{x:0,y:0}} end={{x:1,y:0}} style={{width:((progressFor(cardTier)*100)+'%') as `${number}%`,height:5,borderRadius:4}}/></View></Pressable>:<View style={{flexDirection:'row',alignItems:'center',gap:7}}><Icon name={below?'check':'lock'} color={ink} size={15}/><Text style={{color:ink,fontSize:12,flex:1}}>{below?'You have already reached this tier':'Unlock at '+tierById(cardTier).threshold.toLocaleString()+' growth points'}</Text><Pressable onPress={()=>{setCatalogTier(cardTier);setPage('benefits');}} accessibilityRole=\"button\"><Text style={{fontSize:11,color:ink}}>See benefits ›</Text></Pressable></View>}\n"
+        ],
+        [
+          22850,
+          2286,
+          "    <View onLayout={e=>{const w=e.nativeEvent.layout.width;if(w>0&&Math.abs(w-pagerWidth)>0.5)setPagerWidth(w);}}><ScrollView ref={pager} testID=\"membership-tier-pager\" horizontal pagingEnabled nestedScrollEnabled directionalLockEnabled disableIntervalMomentum decelerationRate=\"fast\" showsHorizontalScrollIndicator={false} bounces={false} contentOffset={initialOffset.current} onScrollBeginDrag={()=>{userDragging.current=true;}} onScroll={syncPager} scrollEventThrottle={16} onScrollEndDrag={syncPager} onMomentumScrollEnd={e=>{syncPager(e);userDragging.current=false;}}>{TIERS.map(t=>renderHero(t.id))}</ScrollView></View><TierScrollIndicator tier={tier} onSelect={selectTier} c={c} dark={dark}/><Animated.View style={{opacity:anim,transform:[{translateX:slide}]}}><View>{tier!=='black'?<Pressable onPress={()=>showTask(TASKS[0])} accessibilityRole=\"button\" style={{marginHorizontal:12,paddingHorizontal:10,paddingVertical:9,backgroundColor:c.pink,borderRadius:10,flexDirection:'row',alignItems:'center',gap:7}}><Text numberOfLines={1} style={{flex:1,color:c.ink,fontSize:10}}>Earn growth points by participating in product Q&A</Text><Text style={{fontSize:10,color:c.accent}}>Complete ›</Text></Pressable>:null}</View>\n    {current?<View style={{backgroundColor:c.bg,paddingTop:10,gap:10}}><View style={{flexDirection:'row',paddingHorizontal:8,alignItems:'center'}}>{CATEGORIES.map((cat,i)=><Pressable key={cat} testID={'membership-category-'+cat} accessibilityRole=\"tab\" accessibilityState={{selected:category===cat}} onPress={()=>setCategory(cat)} style={{flex:1,alignItems:'center',justifyContent:'center',gap:5,paddingVertical:9,backgroundColor:category===cat?c.pink:'transparent',borderRadius:14}}><Icon name={categoriesIcons[i]} color={category===cat?c.accent:c.ink} size={21}/><Text style={{fontSize:10,color:category===cat?c.accent:c.ink,fontWeight:category===cat?'500':'400'}}>{cat}</Text></Pressable>)}<Pressable testID=\"membership-all-benefits\" accessibilityRole=\"button\" onPress={showBenefits} style={{flex:1,alignItems:'center',gap:5,paddingVertical:9}}><Text style={{fontSize:16,color:c.ink,fontWeight:'500'}}>{benefitCount(tier)}</Text><Text style={{fontSize:10,color:c.muted}}>All benefits</Text></Pressable></View>\n"
+        ],
+        [
+          25348,
+          2613,
+          "     <View style={{height:5,marginTop:8,backgroundColor:c.bg}}/><View style={{paddingHorizontal:12,gap:10}}><View style={{flexDirection:'row',alignItems:'center',gap:6}}><Text style={{fontSize:14,fontWeight:'500',color:c.ink,flex:1}}>Upgrade membership</Text><Text style={{fontSize:9,color:c.muted}}>131 more to Gold</Text></View>{loading?[0,1].map(i=><View key={i} style={{height:45,borderRadius:5,backgroundColor:c.raised}}/>):TASKS.map((t,i)=><Pressable key={t.id} testID={'membership-task-'+t.id} accessibilityRole=\"button\" onPress={()=>showTask(t)} style={{flexDirection:'row',gap:8,alignItems:'center',paddingVertical:6}}><View style={{backgroundColor:c.raised,width:32,height:32,borderRadius:7,alignItems:'center',justifyContent:'center'}}><Icon name={i?'sparkles':'book'} color={c.accent} size={18}/></View><View style={{flex:1,gap:4}}><Text style={{color:c.ink,fontSize:12}}>{t.title} (0/{t.max})</Text><Text style={{color:c.muted,fontSize:9}}>{t.description} · +{t.reward} point{t.reward>1?'s':''}</Text></View><ThinButton label=\"Complete\" fill onPress={()=>showTask(t)}/></Pressable>)}</View><Text style={{color:c.muted,textAlign:'center',fontSize:10,marginVertical:16}}>Wantiss membership</Text></View>:tier==='black'?<View style={{padding:14,gap:9,backgroundColor:c.bg}}><Text style={{fontSize:13,color:c.ink,textAlign:'center',marginBottom:6}}>Black Diamond · {benefitCount(tier)} benefits to explore</Text>{['manager','luxury','priority','upgrade','birthday'].map(id=>{const b=BENEFITS.find(x=>x.id===id)!;return <Pressable key={id} onPress={()=>showDetail(b,'overview')} style={{flexDirection:'row',alignItems:'center',gap:10,padding:11,borderRadius:6,backgroundColor:c.raised}}><Icon name={b.icon} color={c.accent}/><Text style={{color:c.ink,fontSize:12,flex:1}}>{b.title}</Text><Icon name=\"lock\" color={c.muted} size={14}/></Pressable>;})}<Pressable onPress={showBenefits} style={{alignItems:'center',padding:14}}><Text style={{color:c.accent,fontSize:12}}>View all benefits ›</Text></Pressable></View>:<View style={{backgroundColor:c.bg,paddingTop:12}}><View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:12,gap:8}}><Text style={{fontSize:15,color:c.ink,fontWeight:'500',flex:1}}>{selectedTierBelowCurrent?'All benefits unlocked':'Upgrade for more benefits'}</Text><Pressable onPress={showBenefits} accessibilityRole=\"button\"><Text style={{fontSize:10,color:c.muted}}>View all ›</Text></Pressable></View><BenefitGrid tier={tier} c={c} dark={dark} onDetail={b=>showDetail(b,'overview')}/></View>}\n"
+        ],
+        [
+          28009,
+          1811,
+          "  {page==='benefits'||(page==='detail'&&origin==='benefits')?<View style={[StyleSheet.absoluteFill,{backgroundColor:c.surface},page!=='benefits'&&{display:'none'}]} pointerEvents={page==='benefits'?'auto':'none'} accessibilityElementsHidden={page!=='benefits'}>{renderHeader('benefits')}<ScrollView testID=\"membership-all-benefits-scroll\" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:insets.bottom+12}}><LinearGradient colors={dark?membershipMaterialFor(catalogTier).night:membershipMaterialFor(catalogTier).light} style={{margin:12,borderRadius:16,padding:12,flexDirection:'row',alignItems:'center',gap:9}}><CircleEmblem tier={catalogTier} dark={dark} size={56}/><View style={{flex:1,gap:4}}><Text style={{color:dark?membershipMaterialFor(catalogTier).nightInk:membershipMaterialFor(catalogTier).lightInk,fontSize:16,fontWeight:'400'}}>{tierById(catalogTier).name} membership</Text><Text style={{fontSize:11,color:dark?membershipMaterialFor(catalogTier).nightMuted:membershipMaterialFor(catalogTier).lightMuted}}>{catalogTier===CURRENT_TIER?'Your current membership':'Compare tier privileges'}</Text></View><View style={{alignItems:'center'}}><Text style={{color:dark?membershipMaterialFor(catalogTier).nightInk:membershipMaterialFor(catalogTier).lightInk,fontSize:22,fontWeight:'500'}}>{benefitCount(catalogTier)}</Text><Text style={{color:dark?membershipMaterialFor(catalogTier).nightMuted:membershipMaterialFor(catalogTier).lightMuted,fontSize:10}}>benefits</Text></View></LinearGradient><TierRail tier={catalogTier} onSelect={setCatalogTier} c={c} dark={dark}/><Animated.View style={{opacity:anim,transform:[{translateX:slide}]}}><BenefitGrid tier={catalogTier} c={c} dark={dark} onDetail={b=>showDetail(b,'benefits')}/></Animated.View></ScrollView></View>:null}\n"
+        ],
+        [
+          30260,
+          1814,
+          "   {page==='detail'&&detail?<><View style={{backgroundColor:c.surface,borderRadius:12,padding:16,gap:9}}><Icon name={detail.icon} color={c.accent} size={34}/><Text style={{fontSize:18,color:c.ink,fontWeight:'500'}}>{detail.title}</Text><Text style={{color:c.accent,fontSize:20}}>{detail.amount??detail.source}</Text><Text style={{fontSize:12,color:c.muted}}>{benefitTerms(origin==='benefits'?catalogTier:tier,detail)} · {detail.source}</Text><Text style={{fontSize:12,color:c.muted}}>Redemption is unavailable.</Text>{detail.id.startsWith('offer-')&&canPreviewBenefit(CURRENT_TIER,detail)?<Pressable accessibilityRole=\"button\" disabled={claimed.includes(detail.id)} onPress={()=>setClaimed(ids=>claimPreview(ids,detail.id))} style={{padding:12,borderRadius:8,backgroundColor:claimed.includes(detail.id)?c.raised:c.accent,alignItems:'center'}}><Text style={{color:claimed.includes(detail.id)?c.muted:'#fff'}}>{claimed.includes(detail.id)?'Claimed':'Save selection'}</Text></Pressable>:<Text style={{color:c.muted,fontSize:12}}>{canPreviewBenefit(CURRENT_TIER,detail)?'Benefit details':'Locked for current membership'}</Text>}</View></>:null}\n   {page==='task'&&task?<><Text style={{fontSize:17,color:c.ink,fontWeight:'500'}}>{task.title}</Text><Text style={{color:c.muted,fontSize:13}}>{task.description} · +{task.reward} growth point{task.reward>1?'s':''}</Text><Text style={{color:c.ink,fontSize:13}}>0/{task.max} completed</Text><Text style={{color:c.muted,fontSize:12}}>Points cannot be earned here.</Text></>:null}\n   {page==='rules'?<><Text style={{fontSize:14,color:c.ink}}>Membership comparison</Text>{TIERS.map(t=><Row key={t.id} c={c} label={t.name} value={String(t.threshold)+' points'} onPress={()=>{selectTier(t.id);setPage('overview');}}/>)}</>:null}\n"
+        ],
+        [
+          32354,
+          360,
+          "   {page==='share'?<><Text style={{color:c.ink,fontSize:15}}>Share membership</Text><Text style={{color:c.muted,fontSize:12}}>Membership links are unavailable.</Text><Row c={c} label=\"Prepare share\" onPress={()=>setNotice('Membership share prepared')}/>{notice?<Text style={{color:c.accent}}>{notice}</Text>:null}</>:null}\n"
+        ],
+        [
+          33049,
+          612,
+          "   {page==='settings'?(onOpenPrivacy?<Row c={c} label=\"Membership privacy\" onPress={onOpenPrivacy}/>:<View style={{flexDirection:'row',alignItems:'center',gap:8,backgroundColor:c.surface,padding:12,borderRadius:8}}><View style={{flex:1,gap:4}}><Text style={{fontSize:14,color:c.ink}}>Public membership</Text><Text style={{fontSize:11,color:c.muted}}>Same local profile visibility preference</Text></View><Switch value={membershipVisibility==='Public'} onValueChange={v=>setMembershipVisibility(v?'Public':'Private')} trackColor={{true:c.accent,false:c.line}}/></View>):null}\n"
+        ],
+        [
+          33690,
+          891,
+          "  {menu&&page==='overview'?<View style={[StyleSheet.absoluteFill,{zIndex:20}]} accessibilityViewIsModal><Pressable accessibilityLabel=\"Dismiss membership menu\" onPress={()=>setMenu(false)} style={StyleSheet.absoluteFill}/><View style={{position:'absolute',top:insets.top+45,right:9,width:142,backgroundColor:c.surface,borderRadius:9,overflow:'hidden',borderWidth:StyleSheet.hairlineWidth,borderColor:c.line,elevation:5}}>{([['rules','Membership rules'],['score','Growth score'],['share','Share'],['history','Claim history'],['settings','Settings']] as const).map(([p,label])=><Pressable key={p} accessibilityRole=\"button\" onPress={()=>{setMenu(false);setNotice('');setPage(p);}} style={{paddingHorizontal:13,paddingVertical:13,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:c.line}}><Text style={{fontSize:12,color:c.ink}}>{label}</Text></Pressable>)}</View></View>:null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/profilePreview/membership/WardrobeImportPreview.tsx": {
+      "before": "c34af556d028dede146772434a84185227ce8159",
+      "after": "3c3e2a351c66e3b841f45912b46561d78991477d",
+      "reverseEdits": [
+        [
+          0,
+          76,
+          ""
+        ],
+        [
+          553,
+          84,
+          ""
+        ],
+        [
+          1063,
+          143,
+          "  <Pressable accessibilityRole=\"button\" accessibilityLabel=\"Dismiss media source\" style={StyleSheet.absoluteFill} onPress={close}/>\n"
+        ],
+        [
+          1400,
+          752,
+          "   {([['album','Upload from album','shirt'],['camera','Take a photo','camera']] as const).map(([mode,label,icon])=><Pressable key={mode} testID={'wardrobe-source-'+mode} accessibilityRole=\"button\" onPress={()=>choose(mode)} style={{flexDirection:'row',alignItems:'center',minHeight:48,gap:12,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:c.line}}><Glyph name={icon} color={c.ink} size={24}/><Text style={{fontSize:14,color:c.ink,fontWeight:'400'}}>{label}</Text></Pressable>)}\n   <Pressable accessibilityRole=\"button\" onPress={close} style={{marginTop:12,borderRadius:24,backgroundColor:c.raised,minHeight:44,justifyContent:'center',alignItems:'center'}}><Text style={{fontSize:14,color:c.ink}}>Cancel</Text></Pressable>\n"
+        ],
+        [
+          2330,
+          84,
+          ""
+        ],
+        [
+          2554,
+          143,
+          " return <View style={{flex:1,backgroundColor:c.bg}}><Header c={c} title={mode==='album'?'Choose photos':'Take a photo'} back={back}/>\n"
+        ],
+        [
+          2787,
+          1878,
+          "   {mode==='album'?<View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>{images.map(i=><Pressable key={i} accessibilityRole=\"button\" accessibilityLabel={'Wardrobe photo '+(i+1)} accessibilityState={{selected:chosen.includes(i)}} onPress={()=>setChosen(p=>p.includes(i)?p.filter(x=>x!==i):[...p,i])} style={{width:(width-36)/3,aspectRatio:1,borderRadius:7,overflow:'hidden',borderWidth:chosen.includes(i)?2:0,borderColor:c.accent}}><Image source={photos[i]} style={{width:'100%',height:'100%'}}/>{chosen.includes(i)?<View style={{position:'absolute',right:4,top:4,backgroundColor:c.accent,borderRadius:10,padding:3}}><Glyph name=\"check\" color=\"#fff\" size={13}/></View>:null}</Pressable>)}</View>:<View style={{backgroundColor:'#24212A',height:240,borderRadius:10,alignItems:'center',justifyContent:'center',gap:12}}>{chosen.length?<Image source={photos[0]} style={{height:180,width:150,borderRadius:6}}/>:<Glyph name=\"camera\" size={48} color=\"#fff\"/>}<Pressable accessibilityRole=\"button\" onPress={()=>setChosen([0])} style={{padding:10,borderRadius:22,backgroundColor:'#fff'}}><Text style={{color:'#24212A',fontSize:12}}>{chosen.length?'Retake':'Simulate capture'}</Text></Pressable></View>}\n   <Pressable testID=\"wardrobe-import-confirm\" accessibilityRole=\"button\" accessibilityState={{disabled:!chosen.length}} disabled={!chosen.length} onPress={()=>save(chosen.length)} style={{backgroundColor:chosen.length?c.accent:c.raised,padding:13,borderRadius:20,alignItems:'center'}}><Text style={{color:chosen.length?'#fff':c.muted,fontSize:13}}>Import photos{chosen.length?' ('+chosen.length+')':''}</Text></Pressable>\n   <Pressable onPress={edit} accessibilityRole=\"button\" style={{padding:12,alignItems:'center'}}><Text style={{fontSize:12,color:c.muted}}>Edit wardrobe details</Text></Pressable>\n"
+        ]
+      ]
+    }
   }
 }

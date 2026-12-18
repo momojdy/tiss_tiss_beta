@@ -1,5 +1,7 @@
 # Design system register
 
+The General purchase and Home guards passed locally with 21 and 293 checks. The protected baselines still compare byte for byte after reversing the reviewed catalogue, search and managed copy changes. Grouped purchase review now uses each selected SKU’s own unit price and quantity. Tests also verify that live catalogue review disables sample payment actions and that live Favs keeps its existing header spacing. [Protected source replay](../../tests/restore-main-appearance.cjs)
+
 The December 17 Profile Privacy header allows the title to wrap without changing the shared typography defaults. Mounted Chromium verified French dark at 320px and Simplified Chinese light. Moments uses the existing full-screen shell with an HTML video player on web. [Verified scope](../../handover/agent-2/evidence/dec17-privacy-moments-web.log)
 
 ## Addendum 01 · Feature identity
