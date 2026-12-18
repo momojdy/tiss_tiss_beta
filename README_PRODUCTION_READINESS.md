@@ -1,5 +1,7 @@
 # Wantiss production readiness
 
+The paired Goodies review and isolation audit now renders the current OrdersPanel theme dependencies while preserving the canonical quantity and name checks. All 47 cross-role checks passed locally. Admin `1fa776d` also restored Home scroll and search parity with the Consumer reference. [Cross-role replay](scripts/audit-goodies-reproductions.cjs) · [Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/50379646078)
+
 The Goodies secondary-order test fixture now supplies the theme and hairline style used by the mounted component. The four existing checks for duplicate actions, staff access, workspace changes and order filters passed. Goodies CMS source coverage and all 338 Goodies tests also passed locally at Consumer `a70e9fb4`. [Test fixture](tests/goodies-secondary-orders.test.cjs)
 
 The Main dock, inbox tab and thread list now use the account-bound unread contract. Mounted Chromium verified a group badge outside the newest 1,000 preview messages, cleared it after the owner’s saved cursor and excluded the group for an unrelated Buyer. Ten isolated scenarios and 169 focused and protected-source checks passed. [Mounted Main Inbox evidence](handover/agent-2/evidence/dec17-main-inbox-unread.json)
