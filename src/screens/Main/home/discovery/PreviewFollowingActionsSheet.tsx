@@ -4,7 +4,7 @@ import {KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,StyleSheet,Text
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {colors,PreviewImage} from './PreviewPrimitives';
 import {FollowingAvatar,FollowingIcon} from './PreviewFollowingPost';
-import {followingCommentRows,followingProducts,type FollowingFeedback,type FollowingPost} from './previewFollowingModel';
+import {followingCommentRows,followingProducts,type FollowingFeedback,type FollowingPost,type FollowingCommentRow} from './previewFollowingModel';
 import type {PreviewProduct} from './previewTypes';
 import {F_INTER} from '../homeConstants';
 
@@ -23,7 +23,7 @@ export function FollowingPanel({title,children,onClose,reducedMotion=false,testI
   </KeyboardAvoidingView>
  </Modal>;
 }
-export function PreviewFollowingActionsSheet({post,following,special,onClose,onSpecial,onFeedback,onFollow,reducedMotion}:{post:FollowingPost;following:boolean;special:boolean;onClose:()=>void;onSpecial:()=>void;onFeedback:(reason:FollowingFeedback)=>void;onFollow:()=>void;reducedMotion:boolean}){
+export function PreviewFollowingActionsSheet({post,following,special,onClose,onSpecial,onFeedback,onFollow,reducedMotion,onReport,onWithdraw,own=false}:{post:FollowingPost;following:boolean;special:boolean;onClose:()=>void;onSpecial:()=>void;onFeedback:(reason:FollowingFeedback)=>void;onFollow:()=>void;reducedMotion:boolean;onReport?:()=>void;onWithdraw?:()=>void;own?:boolean}){
  const {styles:s,colors}=useTheme();
  const merchant=post.kind==='merchant';
  const reasons:readonly [FollowingFeedback,string][]=[['seen','Seen / purchased'],['quality','Poor image or video quality'],['author',merchant?'Do not show this shop':'Do not show this account'],...(merchant?[['collection','Not interested in this collection'] as [FollowingFeedback,string]]:[])];
@@ -32,23 +32,23 @@ export function PreviewFollowingActionsSheet({post,following,special,onClose,onS
    {merchant&&following?<Pressable testID="following-special-action" accessibilityRole="button" accessibilityState={{selected:special}} onPress={onSpecial} style={s.actionRow}><FollowingIcon name="star" color={special?colors.accent:colors.ink}/><Text style={s.actionText}>{special?'Remove special follow':'Set as special follow'}</Text></Pressable>:null}
    <View style={s.actionRow}><FollowingIcon name="feedback" color={colors.ink}/><Text style={s.actionText}>Not interested in this content</Text></View>
    <View style={s.reasons}>{reasons.map(([id,label])=><Pressable key={id} accessibilityRole="button" accessibilityLabel={label} testID={'following-feedback-'+id} onPress={()=>onFeedback(id)} style={s.reason}><Text style={s.reasonText}>{label}</Text></Pressable>)}</View>
-   <Pressable testID="following-relation-action" accessibilityRole="button" onPress={onFollow} style={[s.actionRow,{marginTop:6}]}><FollowingIcon name={following?'unfollow':'heart'} color={colors.ink}/><Text style={s.actionText}>{following?'Unfollow':'Follow'}</Text></Pressable>
+   {!own?<Pressable testID="following-relation-action" accessibilityRole="button" onPress={onFollow} style={[s.actionRow,{marginTop:6}]}><FollowingIcon name={following?'unfollow':'heart'} color={colors.ink}/><Text style={s.actionText}>{following?'Unfollow':'Follow'}</Text></Pressable>:null}{onReport?<Pressable accessibilityRole="button" onPress={onReport} style={s.actionRow}><FollowingIcon name="feedback"/><Text style={s.actionText}>Report publication</Text></Pressable>:null}{onWithdraw?<Pressable accessibilityRole="button" onPress={onWithdraw} style={s.actionRow}><FollowingIcon name="close"/><Text style={s.actionText}>Withdraw publication</Text></Pressable>:null}
   </ScrollView>
  </FollowingPanel>;
 }
 function CommentAvatar({author,index=0,size=37}:{author:string;index?:number;size?:number}){
  const {styles:s,colors}=useTheme();
- const anonymous=author==='Anonymous buyer',initials=anonymous?'?':author==='You'?'Y':author.replace('Sample buyer ','');
+ const anonymous=author==='Anonymous buyer',initials=anonymous?'?':author==='You'?'Y':author.startsWith('Sample buyer ')?author.replace('Sample buyer ',''):author.split(/\s+/).slice(0,2).map(part=>part[0]).join('');
  return <View accessible={false} style={[s.commentAvatar,{width:size,height:size,borderRadius:size/2,backgroundColor:anonymous?colors.soft:index%2===0?colors.blush:colors.cream}]}>
   <Text style={[s.avatarInitials,{color:anonymous?colors.muted:colors.accent}]}>{initials}</Text>
  </View>;
 }
-export function PreviewFollowingComments({post,comments,likedIds=[],replyTargets={},onAdd,onLike,onClose,reducedMotion}:{post:FollowingPost;comments:readonly string[];likedIds?:readonly string[];replyTargets?:Readonly<Record<string,string>>;onAdd:(value:string,replyTo?:string)=>void;onLike?:(id:string)=>void;onClose:()=>void;reducedMotion:boolean}){
+export function PreviewFollowingComments({post,comments,likedIds=[],replyTargets={},onAdd,onLike,onClose,reducedMotion,liveRows,liveProducts,onReport,onDelete,onMore,hasMore,busy=false}:{post:FollowingPost;comments:readonly string[];likedIds?:readonly string[];replyTargets?:Readonly<Record<string,string>>;onAdd:(value:string,replyTo?:string)=>void|Promise<boolean>;onLike?:(id:string)=>void;onClose:()=>void;reducedMotion:boolean;liveRows?:readonly FollowingCommentRow[];liveProducts?:readonly PreviewProduct[];onReport?:(id:string)=>void;onDelete?:(id:string)=>void;onMore?:()=>void;hasMore?:boolean;busy?:boolean}){
  const {styles:s,colors}=useTheme();
  const [draft,setDraft]=useState(''),[reply,setReply]=useState<{id:string;author:string}|null>(null),[expandedPhoto,setExpandedPhoto]=useState<string|null>(null);
  const input=useRef<TextInput>(null),list=useRef<ScrollView>(null),scrollAfterSend=useRef(false);
- const rows=followingCommentRows(post,comments,replyTargets),products=followingProducts(post);
- const send=()=>{if(!draft.trim())return;scrollAfterSend.current=true;onAdd(draft,reply?.id);setDraft('');setReply(null);};
+ const rows=liveRows??followingCommentRows(post,comments,replyTargets),products=liveProducts??followingProducts(post);
+ const send=()=>{if(!draft.trim()||busy)return;scrollAfterSend.current=true;const result=onAdd(draft,reply?.id);if(result){void result.then(ok=>{if(ok){setDraft('');setReply(null);}});return;}setDraft('');setReply(null);};
  return <FollowingPanel title={'Comments ('+rows.length+')'} onClose={onClose} reducedMotion={reducedMotion} commentsLayout testID="following-comment-sheet">
   <ScrollView ref={list} testID="following-comment-list" style={s.commentList} contentContainerStyle={[s.commentContent,!rows.length&&s.commentContentEmpty]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} onContentSizeChange={()=>{if(scrollAfterSend.current){scrollAfterSend.current=false;list.current?.scrollToEnd({animated:!reducedMotion});}}}>
    {!rows.length?<View testID="following-comments-empty" style={s.emptyComments}>
@@ -70,7 +70,7 @@ export function PreviewFollowingComments({post,comments,likedIds=[],replyTargets
   </ScrollView>
   <View style={s.commentComposer}>
    {reply?<View style={s.replyContext}><Text numberOfLines={1} style={s.commentMeta}>Replying to {reply.author}</Text><Pressable accessibilityRole="button" accessibilityLabel="Cancel reply" onPress={()=>setReply(null)} style={{padding:5}}><FollowingIcon name="close" size={15}/></Pressable></View>:null}
-   <View style={s.composerRow}><CommentAvatar author="You" size={32}/><TextInput ref={input} accessibilityLabel="Write a comment" testID="following-comment-input" value={draft} onChangeText={setDraft} placeholder={reply?'Write a reply…':'Share your thoughts…'} placeholderTextColor="#A29CA2" style={s.commentInput} maxLength={200} returnKeyType="send" onSubmitEditing={send}/>
+   <View style={s.composerRow}><CommentAvatar author="You" size={32}/><TextInput ref={input} accessibilityLabel="Write a comment" testID="following-comment-input" editable={!busy} value={draft} onChangeText={setDraft} placeholder={reply?'Write a reply…':'Share your thoughts…'} placeholderTextColor="#A29CA2" style={s.commentInput} maxLength={200} returnKeyType="send" onSubmitEditing={send}/>
     {draft.trim()?<Pressable testID="following-comment-send" accessibilityRole="button" accessibilityLabel="Send comment" onPress={send} style={s.commentSend}><Text style={s.commentSendText}>Send</Text></Pressable>:null}
    </View>
   </View>
@@ -84,13 +84,13 @@ export function PreviewFollowingCategories({categories,selected,onSelect,onClose
   </ScrollView>
  </FollowingPanel>;
 }
-export function PreviewFollowedShops({shops,onClose,onChoose,onUnfollow,reducedMotion}:{shops:readonly PreviewProduct[];onClose:()=>void;onChoose:(id:string)=>void;onUnfollow:(id:string)=>void;reducedMotion:boolean}){
+export function PreviewFollowedShops({shops,onClose,onChoose,onUnfollow,reducedMotion,logos}:{shops:readonly PreviewProduct[];onClose:()=>void;onChoose:(id:string)=>void;onUnfollow:(id:string)=>void;reducedMotion:boolean;logos?:Readonly<Record<string,string|null>>}){
  const {styles:s,colors}=useTheme();
  return <FollowingPanel title="Followed shops" onClose={onClose} reducedMotion={reducedMotion} testID="following-shops-sheet">
   <ScrollView style={{maxHeight:390}} contentContainerStyle={{paddingHorizontal:16,paddingBottom:16}}>
    {!shops.length?<Text style={[s.hint,{paddingVertical:28,textAlign:'center'}]}>No followed shops yet.</Text>:shops.map(shop=><View key={shop.sellerId} style={s.shopRow}>
     <Pressable accessibilityRole="button" accessibilityLabel={'Show updates from '+shop.sellerName} onPress={()=>onChoose(shop.sellerId)} style={{flex:1,flexDirection:'row',alignItems:'center',gap:9,minHeight:48}}>
-     <FollowingAvatar product={shop} size={36}/><Text numberOfLines={1} style={[s.actionText,{flex:1}]}>{shop.sellerName}</Text><FollowingIcon name="chevron" size={15}/>
+     <FollowingAvatar product={shop} size={36} identity={logos?{name:shop.sellerName,uri:logos[shop.sellerId]}:undefined}/><Text numberOfLines={1} style={[s.actionText,{flex:1}]}>{shop.sellerName}</Text><FollowingIcon name="chevron" size={15}/>
     </Pressable><Pressable accessibilityRole="button" accessibilityLabel={'Unfollow '+shop.sellerName} onPress={()=>onUnfollow(shop.sellerId)} style={{paddingHorizontal:8,paddingVertical:14}}><Text style={[s.hint,{color:colors.accent}]}>Unfollow</Text></Pressable>
    </View>)}
   </ScrollView>

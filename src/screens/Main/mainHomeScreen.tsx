@@ -46,6 +46,7 @@ import { HomeFeed } from './home/HomeFeed';
 import { BottomNav,useHomeDockIndicators } from './home/BottomNav';
 import type {WantissDockActions,WantissDockIndicators} from '../../shared/ui/WantissBottomDock';
 import { DiscoveryPreviewFeed, PreviewHomeTeaser, PreviewHomeBanner } from './home/discovery/DiscoveryPreviewFeed';
+import {GeneralFollowingFeed} from './home/GeneralFollowingFeed';
 import { HomePreviewJourney, HomePreviewModeBar } from './home/discovery/HomePreviewJourney';
 import { homeDesignPreviewAvailable, useHomeDesignPreview } from './home/discovery/useHomeDesignPreview';
 import {PreviewFollowingFeed,type PreviewFollowingHandle} from './home/discovery/PreviewFollowingFeed';
@@ -73,6 +74,17 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const [followingDeep,setFollowingDeep]=useState(false);
   const followingRef=useRef<PreviewFollowingHandle>(null);
   const followingActive=preview.enabled&&channel==='favs';
+  const liveFollowingActive=!preview.enabled&&channel==='favs';
+  const [liveFollowingVisited,setLiveFollowingVisited]=useState<string>();
+  const [liveFollowingDeep,setLiveFollowingDeep]=useState(false);
+  const [liveFollowingRevision,setLiveFollowingRevision]=useState(0);
+  const liveFollowingRef=useRef<PreviewFollowingHandle>(null);
+  const liveFollowingScope=JSON.stringify([followingScope,addressBookOwner]);
+  const liveFollowingMounted=!preview.enabled&&(liveFollowingActive||liveFollowingVisited===liveFollowingScope);
+  useLayoutEffect(()=>{
+    if(liveFollowingActive)setLiveFollowingVisited(liveFollowingScope);
+    else if(liveFollowingVisited!==liveFollowingScope){setLiveFollowingVisited(undefined);setLiveFollowingDeep(false);}
+  },[liveFollowingActive,liveFollowingScope,liveFollowingVisited]);
   const followingMounted=preview.enabled&&(followingActive||followingVisitedScope===followingScope);
   useLayoutEffect(()=>{
     if(!preview.enabled){setFollowingVisitedScope(undefined);setFollowingDeep(false);}
@@ -155,6 +167,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const onHomePress=()=>{
     if(channel!==DEFAULT_HOME_CHANNEL&&visibleHomeChannels(order).some(row=>row.id===DEFAULT_HOME_CHANNEL)){onChannelPress(DEFAULT_HOME_CHANNEL);return;}
     if(followingActive){followingRef.current?.returnToTop();return;}
+    if(liveFollowingActive){liveFollowingRef.current?.returnToTop();return;}
     setHomeTopRequest(previous=>previous+1);
   };
   const returnToMain=()=>{onMainHomePress?.();onHomePress();};
@@ -166,7 +179,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
   const [marketEntryOpen,setMarketEntryOpen]=useState(false);
   const [searchHeaderHeight,setSearchHeaderHeight]=useState(55);
   // Keep the independent Favs rail geometry intact; normal Home feeds scroll behind the search row.
-  const searchOverlap=followingActive?0:searchHeaderHeight;
+  const searchOverlap=followingActive||liveFollowingActive?0:searchHeaderHeight;
   const [unavailableShortcut,setUnavailableShortcut]=useState<HomeFeatureShortcut|null>(null);
   const entryGate=useHomeFeatureEntry(goodiesEntryOwner,goodiesEntryScope,offline,__DEV__,setUnavailableShortcut);
   useLayoutEffect(()=>setUnavailableShortcut(null),[goodiesEntryScope]);
@@ -188,10 +201,10 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
       history={preview.enabled?undefined:history} onClearHistory={clear}
       onScan={()=>setCapture({scope:searchScope,mode:'scan'})} onCamera={openSearchLibrary}/>
     </View>
-    {homeDesignPreviewAvailable()&&!preview.enabled?<HomePreviewModeBar model={preview}/>:null}
+    {homeDesignPreviewAvailable()&&!preview.enabled&&!liveFollowingActive?<HomePreviewModeBar model={preview}/>:null}
     </View>
-    <View testID="home-feed-under-search" style={{flex:followingActive?0:1,minHeight:0,marginTop:-searchOverlap}}>
-    <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingTop:searchOverlap,paddingBottom:105}} suspended={followingActive} topRequest={homeTopRequest} onNearEnd={!preview.enabled&&channel==='forYou'?()=>generalFeedPager.current?.():undefined}>
+    <View testID="home-feed-under-search" style={{flex:followingActive||liveFollowingActive?0:1,minHeight:0,marginTop:-searchOverlap}}>
+    <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingTop:searchOverlap,paddingBottom:105}} suspended={followingActive||liveFollowingActive} topRequest={homeTopRequest} onNearEnd={!preview.enabled&&channel==='forYou'?()=>generalFeedPager.current?.():undefined}>
     <HomeCarouselStage
       carousel={<MainDragCarousel p={p} onDragActive={setScrollLocked} onCategoryPress={onCategoryPress}/>}
       teaser={preview.enabled?<PreviewHomeTeaser p={p} onProduct={preview.openProduct} onStory={preview.story}/>:home.eligibility?.teaser?<TeaserRow p={p}/>:<HomeNeutralTeaser dark={dark} p={p} copy={home.copy}/>}
@@ -202,8 +215,8 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     {homeDesignPreviewAvailable()&&preview.enabled?<HomePreviewModeBar model={preview}/>:null}
     {preview.enabled?<DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>:!offline&&marketId&&addressBookOwner?
     <GeneralShopping key={marketId+':'+addressBookOwner} marketId={marketId} ownerId={addressBookOwner} dark={dark}
-      showFeed={channel==='forYou'} showFavorites={channel==='favs'} feedPager={generalFeedPager} onSearch={record} searchHistory={history}
-      onRootClose={returnFromSearchProduct} onHomeExit={()=>{searchReturn.current=undefined;clearTimeout(searchTransition.current);}}
+      showFeed={channel==='forYou'} showFavorites={false} feedPager={generalFeedPager} onSearch={record} searchHistory={history}
+      onRootClose={()=>{returnFromSearchProduct();setLiveFollowingRevision(value=>value+1);}} onHomeExit={()=>{searchReturn.current=undefined;clearTimeout(searchTransition.current);}}
       request={generalRequest?.scope===searchScope?generalRequest.value:undefined}
       cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}}
       onCartCount={count=>setGeneralCart(previous=>previous?.scope===searchScope&&previous.count===count?previous:{scope:searchScope,count})}
@@ -215,9 +228,24 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     {followingMounted?<View key={followingScope} testID="following-body-slot" pointerEvents={followingActive?'auto':'none'} accessibilityElementsHidden={!followingActive} importantForAccessibility={followingActive?'auto':'no-hide-descendants'} style={{flex:1,minHeight:0,display:followingActive?'flex':'none'}}>
       <PreviewFollowingFeed ref={followingRef} model={preview} active={followingActive} memberUserId={goodiesEntryOwner} onDepthChange={setFollowingDeep} onExitPreview={preview.toggleEnabled}/>
     </View>:null}
+    {liveFollowingActive&&!offline&&marketId&&addressBookOwner?<View style={{height:0}}>
+     <GeneralShopping key={'favs:'+marketId+':'+addressBookOwner} marketId={marketId} ownerId={addressBookOwner} dark={dark}
+      showFeed={false} showFavorites={false} feedPager={generalFeedPager} onSearch={record} searchHistory={history}
+      onRootClose={()=>{returnFromSearchProduct();setLiveFollowingRevision(value=>value+1);}} onHomeExit={()=>{searchReturn.current=undefined;clearTimeout(searchTransition.current);onChannelPress('forYou');}}
+      request={generalRequest?.scope===searchScope?generalRequest.value:undefined}
+      cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}}
+      onCartCount={count=>setGeneralCart(previous=>previous?.scope===searchScope&&previous.count===count?previous:{scope:searchScope,count})}
+      onRequestHandled={()=>setGeneralRequest(undefined)}
+      onAvailability={enabled=>setGeneralStatus(previous=>previous?.scope===searchScope&&previous.enabled===enabled?previous:{scope:searchScope,enabled})}
+      renderFeed={()=>null}/>
+    </View>:null}
+    {liveFollowingMounted?<View key={liveFollowingScope} testID="general-following-body-slot" pointerEvents={liveFollowingActive?'auto':'none'} accessibilityElementsHidden={!liveFollowingActive} importantForAccessibility={liveFollowingActive?'auto':'no-hide-descendants'} style={{flex:1,minHeight:0,display:liveFollowingActive?'flex':'none'}}>
+      <GeneralFollowingFeed ref={liveFollowingRef} active={liveFollowingActive} marketId={marketId} ownerId={addressBookOwner} offline={offline} revision={liveFollowingRevision} onDepthChange={setLiveFollowingDeep} onRequest={request=>openGeneral(request)} onExplore={()=>onChannelPress('forYou')} onChooseMarket={()=>setMarketEntryOpen(true)}/>
+    </View>:null}
+    {liveFollowingActive&&liveFollowingDeep?<PreviewReturnTopButton testID="general-following-return-top" bottom={101} onPress={()=>liveFollowingRef.current?.returnToTop()}/>:null}
     {followingActive&&followingDeep?<PreviewReturnTopButton testID="following-return-top" bottom={101} onPress={()=>followingRef.current?.returnToTop()}/>:null}
     <View pointerEvents="box-none" style={{position:'absolute',left:8,right:23,bottom:102,height:40}}>
-    {!preview.enabled&&home.eligibility?.popup?<MainPromoPopup/>:null}
+    {!preview.enabled&&!liveFollowingActive&&home.eligibility?.popup?<MainPromoPopup/>:null}
     </View>
     <View style={bottomNavFullWidthAnchor}>
     <BottomNav indicators={dockIndicators} onHomePress={onHomePress} onMePress={onMePress} onMessagesPress={onMessagesPress} onShowcasePress={preview.enabled?()=>preview.discover():openGeneralShowcase} onCartPress={preview.enabled?preview.openCart:openGeneralCart} previewCartCount={preview.enabled?preview.cartCount:generalCartCount}/>

@@ -1,0 +1,236 @@
+{
+  "scope": "Founder-approved live General Favs backend and route integration; retain approved preview visual style and interactions.",
+  "files": {
+    "src/screens/Main/mainHomeScreen.tsx": {
+      "before": "893c91910497a914f1977ebe042cb3cf06c4a201",
+      "after": "b53150063a309380b6f46fca1fbd44dc2e72d310",
+      "reverseEdits": [
+        [
+          3455,
+          66,
+          ""
+        ],
+        [
+          6959,
+          813,
+          ""
+        ],
+        [
+          16182,
+          77,
+          ""
+        ],
+        [
+          17104,
+          81,
+          "  const searchOverlap=followingActive?0:searchHeaderHeight;\n"
+        ],
+        [
+          20006,
+          118,
+          "    {homeDesignPreviewAvailable()&&!preview.enabled?<HomePreviewModeBar model={preview}/>:null}\n"
+        ],
+        [
+          20136,
+          618,
+          "    <View testID=\"home-feed-under-search\" style={{flex:followingActive?0:1,minHeight:0,marginTop:-searchOverlap}}>\n    <HomeChannelScrollView scope={homeScrollScope(scope,loginMarket?.status==='ready'?loginMarket.marketId:undefined)+(preview.enabled?':design-preview':'')} channel={channel} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingTop:searchOverlap,paddingBottom:105}} suspended={followingActive} topRequest={homeTopRequest} onNearEnd={!preview.enabled&&channel==='forYou'?()=>generalFeedPager.current?.():undefined}>\n"
+        ],
+        [
+          21972,
+          313,
+          "      showFeed={channel==='forYou'} showFavorites={channel==='favs'} feedPager={generalFeedPager} onSearch={record} searchHistory={history}\n      onRootClose={returnFromSearchProduct} onHomeExit={()=>{searchReturn.current=undefined;clearTimeout(searchTransition.current);}}\n"
+        ],
+        [
+          23531,
+          2010,
+          ""
+        ],
+        [
+          25805,
+          93,
+          "    {!preview.enabled&&home.eligibility?.popup?<MainPromoPopup/>:null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewFollowingFeed.tsx": {
+      "before": "c79221992b6dcbb0ec53c528a24845fcf78c55c4",
+      "after": "7997f1959554c953966aee4a373ba8f080e524f3",
+      "reverseEdits": [
+        [
+          20097,
+          40,
+          "});"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewFollowingPost.tsx": {
+      "before": "3fa1b107dc0496f7a7cef65417284900b2ed214c",
+      "after": "40691b90ccad64835db7fd35e0c7e6a5a92c381e",
+      "reverseEdits": [
+        [
+          365,
+          111,
+          "import {formatPreviewPrice,getPreviewHomeOffer,type PreviewProduct} from './previewTypes';\n"
+        ],
+        [
+          2370,
+          172,
+          "export function FollowingAvatar({product,creator=false,size=42}:{product?:PreviewProduct;creator?:boolean;size?:number}){\n"
+        ],
+        [
+          2813,
+          472,
+          "  {product&&creator?<PreviewImage source={product.images[0]} style={{width:size,height:size}}/>:<Text style={[s.copy,{fontSize:size*.27,color:colors.accent}]}>{product?.sellerName.split(/\\s+/).slice(0,2).map(t=>t[0]).join('')??'W'}</Text>}\n"
+        ],
+        [
+          3297,
+          661,
+          "type Props={post:FollowingPost;following:boolean;special:boolean;liked:boolean;commentCount:number;lastComment?:string;showLive?:boolean;onFollow:()=>void;onMore:()=>void;onLike:()=>void;onComments:()=>void;onShop:()=>void;onProduct:(id:string)=>void;onLive:(id:string)=>void};\nexport function PreviewFollowingPost({post,following,special,liked,commentCount,lastComment,showLive=false,onFollow,onMore,onLike,onComments,onShop,onProduct,onLive}:Props){\n"
+        ],
+        [
+          4033,
+          334,
+          " const items=followingProducts(post),first=items[0],liveProduct=items.find(item=>!!item.live);\n"
+        ],
+        [
+          5180,
+          594,
+          " const mini=(item:PreviewProduct)=><Pressable key={item.id} testID={'following-product-'+post.id+'-'+item.id} accessibilityRole=\"button\" accessibilityLabel={'Open '+item.title+', '+formatPreviewPrice(item.price)} onPress={()=>onProduct(item.id)} style={s.mini}>\n  <PreviewImage source={item.images[0]} style={s.miniImage}/><View style={{flex:1,minWidth:0,paddingHorizontal:4,paddingVertical:3}}><Text numberOfLines={1} style={s.miniTitle}>{item.title}</Text><Text numberOfLines={1} style={s.meta}><Text style={s.price}>{formatPreviewPrice(item.price)}</Text> · {item.soldLabel}</Text></View>\n"
+        ],
+        [
+          6242,
+          397,
+          "   {merchant?<Pressable accessibilityRole=\"button\" accessibilityLabel={'Open '+post.authorName+' products'} onPress={onShop} testID={'following-shop-'+post.id}><FollowingAvatar product={first}/></Pressable>:<FollowingAvatar product={first} creator/>}\n"
+        ],
+        [
+          7007,
+          250,
+          "   {!following?<Pressable testID={'following-follow-'+post.id} accessibilityRole=\"button\" accessibilityLabel={'Follow '+post.authorName} onPress={onFollow} style={s.follow}><Text style={s.followText}>+ Follow</Text></Pressable>:null}\n"
+        ],
+        [
+          9815,
+          97,
+          "     {post.layout==='prices'?<Text numberOfLines={1} style={s.gridPrice}>{formatPreviewPrice(p.price)}</Text>:null}\n"
+        ],
+        [
+          10038,
+          469,
+          "   {post.offer?<Pressable testID={'following-offer-'+post.id} accessibilityRole=\"button\" accessibilityLabel={'View offers from '+post.authorName} onPress={onShop} style={s.offer}>\n    <View style={s.offerIcon}><FollowingIcon name=\"gift\" size={17} color={colors.accent}/></View><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={s.offerTitle}>{getPreviewHomeOffer(first).label}</Text><Text style={s.meta}>Shop promotion</Text></View><Text style={s.offerLink}>View offers</Text>\n"
+        ],
+        [
+          10529,
+          346,
+          "   {liveProduct&&(post.activity||showLive)?<Pressable accessibilityRole=\"button\" accessibilityLabel={'Open live room for '+liveProduct.sellerName} onPress={()=>onLive(liveProduct.id)} style={s.live}><FollowingIcon name=\"play\" size={13} color={colors.accent}/><Text style={s.meta}>Live preview</Text></Pressable>:null}\n"
+        ],
+        [
+          11094,
+          450,
+          "    <Pressable testID={'following-like-'+post.id} accessibilityRole=\"button\" accessibilityLabel={liked?'Unlike publication':'Like publication'} accessibilityState={{selected:liked}} onPress={onLike} style={s.metricButton}><FollowingIcon name=\"heart\" size={20} color={liked?colors.accent:colors.muted} filled={liked}/>{liked?<Text style={s.meta}>1</Text>:null}</Pressable>\n"
+        ],
+        [
+          11852,
+          431,
+          "   {post.comment||lastComment?<Pressable testID={'following-all-comments-'+post.id} accessibilityRole=\"button\" onPress={onComments} style={s.commentPreview}><Text numberOfLines={2} style={s.commentText}><Text style={s.meta}>{lastComment?'You':'Buyer · Purchased'} · </Text>{lastComment??post.comment}</Text><Text style={s.commentLink}>View all {commentCount} comments</Text></Pressable>:null}\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewFollowingActionsSheet.tsx": {
+      "before": "521a0822979b79976c36235465d28e0dd4d4aa34",
+      "after": "057367aa741c6312c930dbfe7b0585b78127a743",
+      "reverseEdits": [
+        [
+          450,
+          147,
+          "import {followingCommentRows,followingProducts,type FollowingFeedback,type FollowingPost} from './previewFollowingModel';\n"
+        ],
+        [
+          2156,
+          382,
+          "export function PreviewFollowingActionsSheet({post,following,special,onClose,onSpecial,onFeedback,onFollow,reducedMotion}:{post:FollowingPost;following:boolean;special:boolean;onClose:()=>void;onSpecial:()=>void;onFeedback:(reason:FollowingFeedback)=>void;onFollow:()=>void;reducedMotion:boolean}){\n"
+        ],
+        [
+          4007,
+          673,
+          "   <Pressable testID=\"following-relation-action\" accessibilityRole=\"button\" onPress={onFollow} style={[s.actionRow,{marginTop:6}]}><FollowingIcon name={following?'unfollow':'heart'} color={colors.ink}/><Text style={s.actionText}>{following?'Unfollow':'Follow'}</Text></Pressable>\n"
+        ],
+        [
+          4848,
+          216,
+          " const anonymous=author==='Anonymous buyer',initials=anonymous?'?':author==='You'?'Y':author.replace('Sample buyer ','');\n"
+        ],
+        [
+          5355,
+          620,
+          "export function PreviewFollowingComments({post,comments,likedIds=[],replyTargets={},onAdd,onLike,onClose,reducedMotion}:{post:FollowingPost;comments:readonly string[];likedIds?:readonly string[];replyTargets?:Readonly<Record<string,string>>;onAdd:(value:string,replyTo?:string)=>void;onLike?:(id:string)=>void;onClose:()=>void;reducedMotion:boolean}){\n"
+        ],
+        [
+          6273,
+          342,
+          " const rows=followingCommentRows(post,comments,replyTargets),products=followingProducts(post);\n const send=()=>{if(!draft.trim())return;scrollAfterSend.current=true;onAdd(draft,reply?.id);setDraft('');setReply(null);};\n"
+        ],
+        [
+          9838,
+          398,
+          "   <View style={s.composerRow}><CommentAvatar author=\"You\" size={32}/><TextInput ref={input} accessibilityLabel=\"Write a comment\" testID=\"following-comment-input\" value={draft} onChangeText={setDraft} placeholder={reply?'Write a reply…':'Share your thoughts…'} placeholderTextColor=\"#A29CA2\" style={s.commentInput} maxLength={200} returnKeyType=\"send\" onSubmitEditing={send}/>\n"
+        ],
+        [
+          11421,
+          268,
+          "export function PreviewFollowedShops({shops,onClose,onChoose,onUnfollow,reducedMotion}:{shops:readonly PreviewProduct[];onClose:()=>void;onChoose:(id:string)=>void;onUnfollow:(id:string)=>void;reducedMotion:boolean}){\n"
+        ],
+        [
+          12343,
+          245,
+          "     <FollowingAvatar product={shop} size={36}/><Text numberOfLines={1} style={[s.actionText,{flex:1}]}>{shop.sellerName}</Text><FollowingIcon name=\"chevron\" size={15}/>\n"
+        ]
+      ]
+    },
+    "src/screens/Main/home/discovery/PreviewFollowingShopAvatar.tsx": {
+      "before": "72248cee59e5a89d831308c345089218ea7b0948",
+      "after": "7d5f7a23d5fc375e3451eaf3e21bb35ee8a0d87b",
+      "reverseEdits": [
+        [
+          354,
+          155,
+          "export function PreviewFollowingShopAvatar({shop,media}:{shop:PreviewProduct;media:FollowingShopMedia}){\n"
+        ],
+        [
+          1315,
+          66,
+          "  <FollowingAvatar product={shop} size={43}/>\n"
+        ]
+      ]
+    },
+    "src/components/wallet/WalletPoints.tsx": {
+      "before": "8d89cfd1505ddc0784e1d275eef64d11f99fe001",
+      "after": "7a169be5f42d9d617380a008960b3a7d0d373cce",
+      "reverseEdits": [
+        [
+          1732,
+          16,
+          ""
+        ],
+        [
+          1800,
+          19,
+          ""
+        ],
+        [
+          2881,
+          396,
+          ""
+        ],
+        [
+          4376,
+          16,
+          "  }, []);\n"
+        ],
+        [
+          4938,
+          338,
+          ""
+        ]
+      ]
+    }
+  }
+}

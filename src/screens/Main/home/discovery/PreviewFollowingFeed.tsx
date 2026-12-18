@@ -154,3 +154,4 @@ const s=StyleSheet.create({
  info:{fontFamily:F_INTER,fontSize:13,lineHeight:20,color:colors.muted,padding:20},
  state:{minHeight:42,paddingHorizontal:20,justifyContent:'center',borderBottomColor:colors.line,borderBottomWidth:.5},
 });
+export const followingFeedStyles=s;

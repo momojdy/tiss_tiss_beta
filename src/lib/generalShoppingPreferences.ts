@@ -2,6 +2,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useEffect,useRef,useState} from 'react';
 import {changeGeneralPreference,readGeneralPreferences,type GeneralPreferences as Preferences} from './generalCommerce';
 
+const preferenceListeners=new Map<string,Set<()=>void>>();
+const preferenceScope=(ownerId:string,marketId:string)=>'wantiss.general.preferences.v1.'+ownerId+'.'+marketId;
+export function notifyGeneralPreferencesChanged(ownerId:string,marketId:string){
+ for(const listener of preferenceListeners.get(preferenceScope(ownerId,marketId))??[])listener();
+}
 const empty:Preferences={saved:[],followed:[],collections:{}};
 const defaultCollections=['Saved finds','Gift ideas'];
 const valid=(id:unknown):id is string=>typeof id==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
@@ -9,7 +14,7 @@ type Scope={key:string;active:boolean;value:Preferences;writes:Promise<unknown>}
 
 /** Server is authoritative. The previous device data is retained until a successful one-time import. */
 export function useGeneralShoppingPreferences(ownerId:string,marketId:string){
- const key='wantiss.general.preferences.v1.'+ownerId+'.'+marketId;
+ const key=preferenceScope(ownerId,marketId);
  const [state,setState]=useState<{key:string;value:Preferences;ready:boolean}>({key:'',value:empty,ready:false});
  const ref=useRef<Scope|null>(null);
  useEffect(()=>{
@@ -43,8 +48,10 @@ export function useGeneralShoppingPreferences(ownerId:string,marketId:string){
    }
    if(scope.active){scope.value=value;setState({key,value,ready:true});}
   };
-  void load().catch(()=>{if(scope.active)setState({key,value:empty,ready:false});});
-  return()=>{scope.active=false;};
+  const listeners=preferenceListeners.get(key)??new Set<()=>void>();preferenceListeners.set(key,listeners);
+  const refresh=()=>{scope.writes=scope.writes.then(load).catch(()=>{if(scope.active)setState({key,value:empty,ready:false});});};
+  listeners.add(refresh);refresh();
+  return()=>{scope.active=false;listeners.delete(refresh);if(!listeners.size)preferenceListeners.delete(key);};
  },[key,marketId]);
  const ready=state.key===key&&state.ready;
  const value=ready?state.value:empty;

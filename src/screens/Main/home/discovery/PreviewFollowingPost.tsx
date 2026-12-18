@@ -3,7 +3,7 @@ import React,{useState} from 'react';
 import {Pressable,ScrollView,StyleSheet,Text,View,useWindowDimensions,type NativeScrollEvent,type NativeSyntheticEvent} from 'react-native';
 import Svg,{Circle,Path} from 'react-native-svg';
 import {colors,PreviewImage} from './PreviewPrimitives';
-import {formatPreviewPrice,getPreviewHomeOffer,type PreviewProduct} from './previewTypes';
+import {formatPreviewPrice,formatShoppingPrice,getPreviewHomeOffer,type PreviewProduct} from './previewTypes';
 import {followingProducts,type FollowingPost} from './previewFollowingModel';
 import {F_INTER} from '../homeConstants';
 
@@ -25,17 +25,20 @@ export function FollowingIcon({name,size=19,color,filled=false}:{name:FollowingG
  return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Path d={paths[name]} fill={filled?color:'none'}/>{name==='eye'?<Circle cx={12} cy={12} r={2.8}/>:null}</Svg>;
 }
 export function FollowingDots(){return <View style={{flexDirection:'row',alignItems:'center',gap:3}}>{[5,7,10].map(size=><View key={size} style={{width:size,height:size,borderRadius:size/2,backgroundColor:'#A99BA5'}}/>)}</View>;}
-export function FollowingAvatar({product,creator=false,size=42}:{product?:PreviewProduct;creator?:boolean;size?:number}){
+export function FollowingAvatar({product,creator=false,size=42,identity}:{product?:PreviewProduct;creator?:boolean;size?:number;identity?:{name:string;uri?:string|null}}){
  const {styles:s,colors}=useTheme();
  return <View style={{width:size,height:size,borderRadius:size/2,overflow:'hidden',backgroundColor:creator?colors.blush:product?.color??colors.soft,alignItems:'center',justifyContent:'center',borderWidth:.5,borderColor:colors.line}}>
-  {product&&creator?<PreviewImage source={product.images[0]} style={{width:size,height:size}}/>:<Text style={[s.copy,{fontSize:size*.27,color:colors.accent}]}>{product?.sellerName.split(/\s+/).slice(0,2).map(t=>t[0]).join('')??'W'}</Text>}
+  {identity?.uri?<PreviewImage source={{uri:identity.uri}} style={{width:size,height:size}}/>:identity?<Text style={[s.copy,{fontSize:size*.27,color:colors.accent}]}>{identity.name.split(/\s+/).slice(0,2).map(t=>t[0]).join('')}</Text>:product&&creator?<PreviewImage source={product.images[0]} style={{width:size,height:size}}/>:<Text style={[s.copy,{fontSize:size*.27,color:colors.accent}]}>{product?.sellerName.split(/\s+/).slice(0,2).map(t=>t[0]).join('')??'W'}</Text>}
  </View>;
 }
-type Props={post:FollowingPost;following:boolean;special:boolean;liked:boolean;commentCount:number;lastComment?:string;showLive?:boolean;onFollow:()=>void;onMore:()=>void;onLike:()=>void;onComments:()=>void;onShop:()=>void;onProduct:(id:string)=>void;onLive:(id:string)=>void};
-export function PreviewFollowingPost({post,following,special,liked,commentCount,lastComment,showLive=false,onFollow,onMore,onLike,onComments,onShop,onProduct,onLive}:Props){
+export type LiveFollowingPresentation={products:readonly PreviewProduct[];avatar?:string|null;likes:number;offerLabel?:string;own?:boolean;commentAuthor?:string};
+type Props={post:FollowingPost;liveData?:LiveFollowingPresentation;following:boolean;special:boolean;liked:boolean;commentCount:number;lastComment?:string;showLive?:boolean;onFollow:()=>void;onMore:()=>void;onLike:()=>void;onComments:()=>void;onShop:()=>void;onProduct:(id:string)=>void;onLive?:(id:string)=>void};
+export function PreviewFollowingPost({post,following,special,liked,commentCount,lastComment,showLive=false,liveData,onFollow,onMore,onLike,onComments,onShop,onProduct,onLive}:Props){
  const {styles:s,colors}=useTheme();
  const {width}=useWindowDimensions();
- const items=followingProducts(post),first=items[0],liveProduct=items.find(item=>!!item.live);
+ const items=liveData?liveData.products:followingProducts(post),first=items[0],liveProduct=items.find(item=>!!item.live);
+ const price=(item:PreviewProduct)=>liveData?formatShoppingPrice(item):formatPreviewPrice(item.price);
+ const offerLabel=liveData?liveData.offerLabel:post.offer&&first?getPreviewHomeOffer(first).label:undefined;
  const bodyWidth=Math.max(160,width-77),portraitWidth=Math.min(bodyWidth,Math.round(bodyWidth*.75)),portraitHeight=Math.round(portraitWidth*4/3);
  const [page,setPage]=useState(0),[expanded,setExpanded]=useState(false),[captionOverflow,setCaptionOverflow]=useState(false);
  const captionMeasurements=React.useRef({full:0,collapsed:0});
@@ -43,8 +46,8 @@ export function PreviewFollowingPost({post,following,special,liked,commentCount,
  const media=first?.images.slice(0,2)??[];
  const merchant=post.kind==='merchant';
  const title=<><Text numberOfLines={1} style={s.authorName}>{post.authorName}</Text>{merchant?<View style={s.shopMark}><Text style={s.shopMarkText}>Shop</Text></View>:null}</>;
- const mini=(item:PreviewProduct)=><Pressable key={item.id} testID={'following-product-'+post.id+'-'+item.id} accessibilityRole="button" accessibilityLabel={'Open '+item.title+', '+formatPreviewPrice(item.price)} onPress={()=>onProduct(item.id)} style={s.mini}>
-  <PreviewImage source={item.images[0]} style={s.miniImage}/><View style={{flex:1,minWidth:0,paddingHorizontal:4,paddingVertical:3}}><Text numberOfLines={1} style={s.miniTitle}>{item.title}</Text><Text numberOfLines={1} style={s.meta}><Text style={s.price}>{formatPreviewPrice(item.price)}</Text> · {item.soldLabel}</Text></View>
+ const mini=(item:PreviewProduct)=><Pressable key={item.id} testID={'following-product-'+post.id+'-'+item.id} accessibilityRole="button" accessibilityLabel={'Open '+item.title+', '+price(item)} onPress={()=>onProduct(item.id)} style={s.mini}>
+  <PreviewImage source={item.images[0]} style={s.miniImage}/><View style={{flex:1,minWidth:0,paddingHorizontal:4,paddingVertical:3}}><Text numberOfLines={1} style={s.miniTitle}>{item.title}</Text><Text numberOfLines={1} style={s.meta}><Text style={s.price}>{price(item)}</Text>{item.soldLabel?' · '+item.soldLabel:liveData?null:' · '}</Text></View>
  </Pressable>;
  const grid=post.layout==='mosaic2'?2:3;
  const count=post.layout==='mosaic2'?4:post.layout==='prices'?6:9;
@@ -53,12 +56,12 @@ export function PreviewFollowingPost({post,following,special,liked,commentCount,
  if(!first)return null;
  return <View testID={'following-post-'+post.id} style={s.post}>
   <View style={s.header}>
-   {merchant?<Pressable accessibilityRole="button" accessibilityLabel={'Open '+post.authorName+' products'} onPress={onShop} testID={'following-shop-'+post.id}><FollowingAvatar product={first}/></Pressable>:<FollowingAvatar product={first} creator/>}
+   {merchant?<Pressable accessibilityRole="button" accessibilityLabel={'Open '+post.authorName+' products'} onPress={onShop} testID={'following-shop-'+post.id}><FollowingAvatar product={first} identity={liveData?{name:post.authorName,uri:liveData.avatar}:undefined}/></Pressable>:<FollowingAvatar product={first} creator identity={liveData?{name:post.authorName,uri:liveData.avatar}:undefined}/>}
    <View style={{flex:1,minWidth:0,gap:3}}>
     {merchant?<Pressable onPress={onShop} accessibilityRole="button" accessibilityLabel={post.authorName+' catalogue'} style={s.authorTitle}>{title}</Pressable>:<View style={s.authorTitle}>{title}</View>}
     <Text numberOfLines={1} style={s.meta}>{post.age} · {special?'Special follow · ':''}{post.tag}</Text>
    </View>
-   {!following?<Pressable testID={'following-follow-'+post.id} accessibilityRole="button" accessibilityLabel={'Follow '+post.authorName} onPress={onFollow} style={s.follow}><Text style={s.followText}>+ Follow</Text></Pressable>:null}
+   {!following&&!liveData?.own?<Pressable testID={'following-follow-'+post.id} accessibilityRole="button" accessibilityLabel={'Follow '+post.authorName} onPress={onFollow} style={s.follow}><Text style={s.followText}>+ Follow</Text></Pressable>:null}
    <Pressable testID={'following-more-'+post.id} accessibilityRole="button" accessibilityLabel={'More actions for '+post.authorName} onPress={onMore} style={s.more}><FollowingDots/></Pressable>
   </View>
   <View style={s.body}>
@@ -78,20 +81,20 @@ export function PreviewFollowingPost({post,following,special,liked,commentCount,
    </View>:<View style={[s.grid,{width:bodyWidth}]}>
     {imageTiles.map(({p,mediaIndex},i)=><Pressable key={p.id+'-'+i} accessibilityRole="button" accessibilityLabel={'Open '+p.title} onPress={()=>onProduct(p.id)} style={{width:tileWidth,borderRadius:5,overflow:'hidden'}}>
      <PreviewImage source={p.images[mediaIndex%p.images.length]} style={{width:tileWidth,height:tileWidth}} showSkeleton/>
-     {post.layout==='prices'?<Text numberOfLines={1} style={s.gridPrice}>{formatPreviewPrice(p.price)}</Text>:null}
+     {post.layout==='prices'?<Text numberOfLines={1} style={s.gridPrice}>{price(p)}</Text>:null}
     </Pressable>)}
    </View>}
    {post.layout==='portrait'?<View style={s.miniRow}>{items.slice(0,2).map(mini)}</View>:null}
-   {post.offer?<Pressable testID={'following-offer-'+post.id} accessibilityRole="button" accessibilityLabel={'View offers from '+post.authorName} onPress={onShop} style={s.offer}>
-    <View style={s.offerIcon}><FollowingIcon name="gift" size={17} color={colors.accent}/></View><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={s.offerTitle}>{getPreviewHomeOffer(first).label}</Text><Text style={s.meta}>Shop promotion</Text></View><Text style={s.offerLink}>View offers</Text>
+   {offerLabel?<Pressable testID={'following-offer-'+post.id} accessibilityRole="button" accessibilityLabel={'View offers from '+post.authorName} onPress={onShop} style={s.offer}>
+    <View style={s.offerIcon}><FollowingIcon name="gift" size={17} color={colors.accent}/></View><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={s.offerTitle}>{offerLabel}</Text><Text style={s.meta}>Shop promotion</Text></View><Text style={s.offerLink}>View offers</Text>
    </Pressable>:null}
-   {liveProduct&&(post.activity||showLive)?<Pressable accessibilityRole="button" accessibilityLabel={'Open live room for '+liveProduct.sellerName} onPress={()=>onLive(liveProduct.id)} style={s.live}><FollowingIcon name="play" size={13} color={colors.accent}/><Text style={s.meta}>Live preview</Text></Pressable>:null}
+   {liveProduct&&onLive&&(post.activity||showLive)?<Pressable accessibilityRole="button" accessibilityLabel={'Open live room for '+liveProduct.sellerName} onPress={()=>onLive(liveProduct.id)} style={s.live}><FollowingIcon name="play" size={13} color={colors.accent}/><Text style={s.meta}>{liveData?'Live':'Live preview'}</Text></Pressable>:null}
    <View style={s.engagement}>
     <View accessible accessibilityLabel={'Views '+post.views} style={s.metric}><FollowingIcon name="eye" size={18}/><Text style={s.meta}>{post.views}</Text></View><View style={{flex:1}}/>
-    <Pressable testID={'following-like-'+post.id} accessibilityRole="button" accessibilityLabel={liked?'Unlike publication':'Like publication'} accessibilityState={{selected:liked}} onPress={onLike} style={s.metricButton}><FollowingIcon name="heart" size={20} color={liked?colors.accent:colors.muted} filled={liked}/>{liked?<Text style={s.meta}>1</Text>:null}</Pressable>
+    <Pressable testID={'following-like-'+post.id} accessibilityRole="button" accessibilityLabel={liked?'Unlike publication':'Like publication'} accessibilityState={{selected:liked}} onPress={onLike} style={s.metricButton}><FollowingIcon name="heart" size={20} color={liked?colors.accent:colors.muted} filled={liked}/>{liveData?(liveData.likes>0?<Text style={s.meta}>{liveData.likes}</Text>:null):liked?<Text style={s.meta}>1</Text>:null}</Pressable>
     <Pressable testID={'following-comments-'+post.id} accessibilityRole="button" accessibilityLabel={'View '+commentCount+' comments'} onPress={onComments} style={s.metricButton}><FollowingIcon name="comment" size={20}/>{commentCount>0?<Text style={s.meta}>{commentCount}</Text>:null}</Pressable>
    </View>
-   {post.comment||lastComment?<Pressable testID={'following-all-comments-'+post.id} accessibilityRole="button" onPress={onComments} style={s.commentPreview}><Text numberOfLines={2} style={s.commentText}><Text style={s.meta}>{lastComment?'You':'Buyer · Purchased'} · </Text>{lastComment??post.comment}</Text><Text style={s.commentLink}>View all {commentCount} comments</Text></Pressable>:null}
+   {post.comment||lastComment?<Pressable testID={'following-all-comments-'+post.id} accessibilityRole="button" onPress={onComments} style={s.commentPreview}><Text numberOfLines={2} style={s.commentText}><Text style={s.meta}>{liveData?liveData.commentAuthor??'':lastComment?'You':'Buyer · Purchased'} · </Text>{lastComment??post.comment}</Text><Text style={s.commentLink}>View all {commentCount} comments</Text></Pressable>:null}
   </View>
  </View>;
 }

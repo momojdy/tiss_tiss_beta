@@ -167,7 +167,7 @@ test('WTX-TB-003 preview-only integration retains real channels, one vertical bo
  const read=p=>fs.readFileSync(path.join(root,p),'utf8'),base='src/screens/Main/home/discovery/';
  const home=read('src/screens/Main/mainHomeScreen.tsx'),tabs=read('src/screens/Main/home/MainTabSelector.tsx'),nav=read('src/screens/Main/home/BottomNav.tsx'),journey=read(base+'HomePreviewJourney.tsx');
  assert.match(home,/const followingActive=preview.enabled&&channel==='favs'/);
- assert.match(home,/followingMounted\?<View key=\{followingScope\}/);assert.match(home,/suspended=\{followingActive\}/);assert.match(home,/display:followingActive\?'flex':'none'/);
+ assert.match(home,/followingMounted\?<View key=\{followingScope\}/);assert.match(home,/suspended=\{followingActive\|\|liveFollowingActive\}/);assert.match(home,/display:followingActive\?'flex':'none'/);
  assert.match(home,/followingActive&&followingDeep\?<PreviewReturnTopButton testID="following-return-top"/);
  assert.doesNotMatch(nav,/FollowingHomeGlyph|homeReturnToTop|following-home-dock/);
  assert.doesNotMatch(tabs,/home-channel-following|onFollowingPress/);
@@ -484,4 +484,21 @@ test('WTX-TB-005F original card layout and material scroll indicator',()=>{
 test('WTX-TB-005H purple Basic tier preserves compact cards and dynamic pager',()=>{
  const ui=fs.readFileSync(path.join(root,'src/screens/Main/profilePreview/membership/MembershipPreview.tsx'),'utf8');
  assert.ok(ui.includes("basic:{light:['#FFF5FB','#EDE6F7','#E4ECFA']"));assert.ok(ui.includes('step=100/TIERS.length'));assert.ok(ui.includes('return circleThemes[tier]??circleThemes.silver'));assert.ok(ui.includes("if(tier==='basic')return"));assert.ok(ui.includes('paddingHorizontal:14,paddingVertical:11,gap:8'));assert.ok(ui.includes('size={94}'));
+});
+
+test('Live General Favs renders approved publication components with supplied real-data contracts without fixture lookup',()=>{
+ const product={...catalog.getPreviewProduct(merchant.productIds[0]),id:'general-product-test',catalogue:true,currency:'USD',price:12.34,soldLabel:'',images:[{uri:'https://example.invalid/authorized-test-image'}]};
+ const post={...merchant,id:'general-post-test',productIds:[product.id],authorName:'Actual-author contract',caption:'Authorized publication contract',layout:'portrait',views:'42',comments:3,offer:true};
+ let picked,liked=0;
+ cursor=0;slots=[];
+ const tree=postModule.PreviewFollowingPost({post,liveData:{products:[product],avatar:null,likes:7,offerLabel:'Save USD 2.00'},following:true,special:false,liked:true,commentCount:3,onFollow:()=>{},onMore:()=>{},onLike:()=>liked++,onComments:()=>{},onShop:()=>{},onProduct:id=>picked=id});
+ assert.ok(tree,'A non-fixture product ID must be rendered from the explicit live data');
+ const serialized=JSON.stringify(tree);
+ assert.match(serialized,/USD 12\.34/);assert.match(serialized,/Save USD 2\.00/);assert.doesNotMatch(serialized,/Voucher .* estimate|Sample buyer/);
+ assert.ok(nodes(tree).some(row=>row.type==='Text'&&row.children.includes(7)));
+ byId(tree,'following-product-'+post.id+'-'+product.id).props.onPress();assert.equal(picked,product.id);
+ byId(tree,'following-like-'+post.id).props.onPress();assert.equal(liked,1);
+ cursor=0;slots=[];
+ const sheet=actions.PreviewFollowingComments({post,comments:[],liveRows:[{id:'server-comment',author:'Actual member',text:'Real comment contract',date:'1h ago',purchased:false}],liveProducts:[product],onAdd:()=>{},onClose:()=>{},reducedMotion:true});
+ assert.ok(byId(sheet,'following-comment-row-server-comment'));assert.doesNotMatch(JSON.stringify(sheet),/Sample buyer|The details look lovely/);
 });

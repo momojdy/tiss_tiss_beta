@@ -54,9 +54,11 @@ const formatMoney = (v: number) => {
 export default function WantissPoints({
   height = 170,
   onUsePoints,
+  strict=false,
 }: {
   height?: number;
   onUsePoints?: () => void;
+  strict?:boolean;
 }) {
   const {styles}=useStyles();
   const [isLoading, setIsLoading] = useState(true);
@@ -90,6 +92,7 @@ export default function WantissPoints({
       }
 
       const d = data as Record<string, unknown>;
+      if(strict&&['points_balance','points_earned_today','points_earned_month','lifetime_qualifying_points','milestone_progress','next_milestone','completed_milestones','milestone_bonus','points_per_dollar','wantiss_value'].some(key=>typeof d[key]!=='number'&&!(typeof d[key]==='string'&&String(d[key]).trim()!==''&&Number.isFinite(Number(d[key])))))throw new Error('Incomplete points summary');
       const pointsBalance = num(d.points_balance, 0);
       const pointsPerDollar = num(d.points_per_dollar, 87);
 
@@ -120,7 +123,7 @@ export default function WantissPoints({
     } finally {
       isFetching.current = false;
     }
-  }, []);
+  }, [strict]);
 
   useEffect(() => {
     mounted.current = true;
@@ -135,6 +138,10 @@ export default function WantissPoints({
   const pointsToNextMilestone = Math.max(0, s.nextMilestone - s.lifetimeQualifyingPoints);
   const showData = !isLoading && errorMessage === null;
   const showTodayBadge = showData && s.pointsEarnedToday > 0;
+  if(strict&&!showData)return <Pressable disabled={isLoading} onPress={loadPointsSummary} style={[styles.card,{height}]} accessibilityRole="button">
+    <Text style={styles.title}>Wantiss Points</Text>
+    <Text style={styles.small}>{isLoading?'Loading points…':errorMessage??'Points unavailable. Tap to retry.'}</Text>
+  </Pressable>;
 
   return (
     <Pressable
