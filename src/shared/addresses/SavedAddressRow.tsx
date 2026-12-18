@@ -45,6 +45,7 @@ export function SavedAddressRow({address, colors, defaultLabel='Default', purpos
   const action=onSelect??onOpen;
   return <View style={[styles.row,{borderBottomColor:colors.line},selected && {backgroundColor:colors.blush}]}>
     {action ? <Pressable testID={testID} accessibilityRole={onSelect?"radio":"button"} accessibilityState={{checked:onSelect?!!selected:undefined,disabled:!!disabled}} disabled={disabled}
+      aria-checked={onSelect ? !!selected : undefined}
       accessibilityLabel={[line,region,identity,defaultAddress?defaultLabel:null].filter(Boolean).join(', ')}
       onPress={action} style={styles.target}>{content}
         {onOpen && <Feather name="chevron-right" size={16} color={colors.muted}/>}

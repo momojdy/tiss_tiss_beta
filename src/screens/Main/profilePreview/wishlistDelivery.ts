@@ -24,8 +24,12 @@ export async function readWishlistDelivery(owner: string): Promise<WishlistDeliv
     readSavedAddresses(owner),
     readWishlistAddressPreference(owner),
   ]);
-  if (saved.error || preference.error) throw new Error('Could not load your delivery addresses.');
-  const addresses = (saved.data ?? []) as SavedAddress[];
+  await verifyAddressOwner(owner);
+  if (saved.error || preference.error || !Array.isArray(saved.data)
+    || !saved.data.every(row => row?.user_id === owner && typeof row.id === 'string' && row.id)) {
+    throw new Error('Could not load your delivery addresses.');
+  }
+  const addresses = saved.data as SavedAddress[];
   const usable = addresses.filter(isWishlistAddressComplete);
   const selectedId = usable.find(address => address.id === preference.data?.wishlist_delivery_address_id)?.id
     ?? usable.find(address => address.is_default)?.id;
@@ -34,8 +38,17 @@ export async function readWishlistDelivery(owner: string): Promise<WishlistDeliv
 
 export async function selectWishlistDelivery(owner: string, addressId: string) {
   await verifyAddressOwner(owner);
-  const { error } = await supabase.from('user_profile_visibility').upsert(
-    { user_id: owner, wishlist_delivery_address_id: addressId }, { onConflict: 'user_id', defaultToNull: false },
-  );
-  if (error) throw new Error('Could not save this wishlist address.');
+  try {
+    await supabase.from('user_profile_visibility').upsert(
+      { user_id: owner, wishlist_delivery_address_id: addressId }, { onConflict: 'user_id', defaultToNull: false },
+    );
+  } catch {
+    // The write may have reached the server before its response was lost.
+  }
+  await verifyAddressOwner(owner);
+  const preference = await readWishlistAddressPreference(owner);
+  await verifyAddressOwner(owner);
+  if (preference.error || preference.data?.wishlist_delivery_address_id !== addressId) {
+    throw new Error('Could not save this wishlist address.');
+  }
 }

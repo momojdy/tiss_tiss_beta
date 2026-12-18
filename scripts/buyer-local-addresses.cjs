@@ -2,9 +2,7 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 
-module.exports = async function verifyBuyerAddresses({ actors, pg, scenario, withPage, evidence }) {
-  const { owner, foreignOwner } = actors;
-  for (const actor of [owner, foreignOwner]) assert.match(actor.id, /^[a-f0-9-]{36}$/i);
+function installSavedAddresses(pg) {
   const migration = name => readFileSync(join(__dirname, '../supabase/migrations', name), 'utf8');
   const settings = migration('20261012171655_complete_me_settings_storage_and_security.sql');
   const start = settings.indexOf('create table if not exists public.user_addresses');
@@ -18,8 +16,14 @@ module.exports = async function verifyBuyerAddresses({ actors, pg, scenario, wit
   assert.equal(coordinates.length, 6);
   pg(coordinates.join('\n'));
   pg(migration('20261216071837_wantiss_address_management.sql'));
-  pg(`grant select,insert,update,delete on public.user_addresses to authenticated;
-      insert into public.account_modes(user_id,mode) values ('${owner.id}','buyer'),('${foreignOwner.id}','buyer') on conflict do nothing;
+  pg('grant select,insert,update,delete on public.user_addresses to authenticated;');
+}
+
+module.exports = async function verifyBuyerAddresses({ actors, pg, scenario, withPage, evidence }) {
+  const { owner, foreignOwner } = actors;
+  for (const actor of [owner, foreignOwner]) assert.match(actor.id, /^[a-f0-9-]{36}$/i);
+  installSavedAddresses(pg);
+  pg(`insert into public.account_modes(user_id,mode) values ('${owner.id}','buyer'),('${foreignOwner.id}','buyer') on conflict do nothing;
       insert into public.user_addresses(user_id,recipient_name,phone_number,city,street_address,is_default)
       values ('${foreignOwner.id}','Other Buyer Address','+15095550181','Cap-Haitien','Foreign fixture street',true);
       notify pgrst, 'reload schema';`);
@@ -158,3 +162,4 @@ module.exports = async function verifyBuyerAddresses({ actors, pg, scenario, wit
       evidence.cases.push({ name:'buyer-address-bulk-delete', cancelledWithoutWrite:true, mixedOwnerSelectionDenied:true, exactRemoval:true, remainingDefaultPromoted:true });
     }));
 };
+module.exports.installSavedAddresses = installSavedAddresses;

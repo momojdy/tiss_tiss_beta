@@ -1,5 +1,7 @@
 # Master work package register
 
+Wishlist now reads back the exact saved delivery preference before applying it. Mounted Chromium verified the selected radio state, recovery after a failed write, one confirmed owned write, foreign exclusion and Back to Creator Center. The paired Account Studio fields landed in Admin `62c2a2d`. Nine isolated browser and Auth scenarios, 28 focused and CMS checks, six native PostgreSQL checks and both type checks passed. [Evidence](../../handover/agent-2/evidence/dec18-wishlist-address.json)
+
 Business Tools now keeps confirmed Goodies totals visible when the legacy order source is unavailable. A missing exact listings count disables the legacy read for that workspace. Three mounted Chromium cases and eight isolated membership and approval checks passed. The mixed-workspace Retry recovered the scoped legacy count, with the approved grid and General tile retained. [Evidence](../../handover/agent-2/evidence/dec18-business-overview-counts.json)
 
 The Main dock, inbox tab and thread list now use the account-bound unread contract. Mounted Chromium verified a group badge outside the newest 1,000 preview messages, cleared it after the owner’s saved cursor and excluded the group for an unrelated Buyer. Ten isolated scenarios and 169 focused and protected-source checks passed. [Mounted Main Inbox evidence](../../handover/agent-2/evidence/dec17-main-inbox-unread.json)

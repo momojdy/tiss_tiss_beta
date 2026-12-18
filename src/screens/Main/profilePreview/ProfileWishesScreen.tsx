@@ -12,18 +12,24 @@ import { WishProductPhoto, WishVisibilityButton } from './WishCards';
 import AddressesScreen from '../mainAddressesScreen';
 import ProfilePrivacyScreen from '../mainProfilePrivacyScreen';
 import { WishlistAddressSettings } from './WishlistAddressSettings';
-import { readWishlistDelivery, selectWishlistDelivery, type WishlistDelivery } from './wishlistDelivery';
+import { isWishlistAddressComplete, readWishlistDelivery, selectWishlistDelivery, type WishlistDelivery } from './wishlistDelivery';
 import { useWantissLanguage } from '../../../lib/wantissLanguage';
 import {
   PROFILE_WISH_PAGE_SIZE, readProfileGifts, readProfileWishlist,
   setProfileGiftShared, setProfileWishShared, type GiftDirection,
 } from './profileWishes';
 
-export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direction, onDirection, onWishlist }: {
+type ProfileWishesProps = {
   person: string; viewerId: string; name: string; owner: boolean; pane: 'activity' | 'wishlist';
   direction: GiftDirection; onDirection: (direction: GiftDirection) => void;
   onWishlist?: () => void;
-}) {
+};
+
+export function ProfileWishesScreen(props: ProfileWishesProps) {
+  return <ScopedProfileWishesScreen key={JSON.stringify([props.person, props.viewerId, props.owner])} {...props} />;
+}
+
+function ScopedProfileWishesScreen({ person, viewerId, name, owner, pane, direction, onDirection, onWishlist }: ProfileWishesProps) {
   const accountCopy = useManagedAccountCopy("dictionary.account.social.profilewishesscreen");
 
   const { dark } = useMainAppearance();
@@ -34,36 +40,66 @@ export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direc
   const [filter, setFilter] = useState<ActivityDirection>(direction === 'received' ? 'Received' : 'Granted');
   const [settings, setSettings] = useState(false);
   const [addressBook, setAddressBook] = useState(false);
-  const [addressSaveNotice, setAddressSaveNotice] = useState('');
-  const [delivery, setDelivery] = useState<WishlistDelivery>();
-  const [deliveryFailed, setDeliveryFailed] = useState(false);
+  const [newAddressUnselected, setNewAddressUnselected] = useState(false);
+  const [selectionFailed, setSelectionFailed] = useState(false);
+  const [deliveryRead, setDeliveryRead] = useState<{ revision: number; value: WishlistDelivery | null }>();
   const [deliveryRevision, setDeliveryRevision] = useState(0);
+  const [savingAddress, setSavingAddress] = useState(false);
+  const savePending = useRef(false);
+  const mounted = useRef(false);
 
   const ownerActivity = pane === 'activity' && owner;
   const ownWishlist = owner && person === viewerId && (!ownerActivity || filter === 'Wanted');
+  const delivery = ownWishlist && !savingAddress && deliveryRead?.revision === deliveryRevision ? deliveryRead.value : undefined;
+  const refreshDelivery = () => setDeliveryRevision(value => value + 1);
 
   useEffect(() => {
-    if (!ownWishlist || addressBook) return;
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!ownWishlist || addressBook || savingAddress) return;
     let active = true;
-    setDeliveryFailed(false);
-    void readWishlistDelivery(person).then(result => {
-      if (active) setDelivery(result);
+    void readWishlistDelivery(person).then(value => {
+      if (active) setDeliveryRead({ revision: deliveryRevision, value });
     }).catch(() => {
-      if (active) setDeliveryFailed(true);
+      if (active) setDeliveryRead({ revision: deliveryRevision, value: null });
     });
     return () => { active = false; };
-  }, [ownWishlist, person, addressBook, deliveryRevision]);
+  }, [ownWishlist, person, addressBook, deliveryRevision, savingAddress]);
+
+  async function saveDelivery(id: string, added: boolean) {
+    if (!ownWishlist || !mounted.current || savePending.current) return;
+    if (!added && !delivery?.addresses.some(address => address.id === id && isWishlistAddressComplete(address))) return;
+    savePending.current = true;
+    setSavingAddress(true);
+    setSelectionFailed(false);
+    setNewAddressUnselected(false);
+    try {
+      await selectWishlistDelivery(person, id);
+    } catch {
+      if (mounted.current) {
+        if (added) setNewAddressUnselected(true);
+        else setSelectionFailed(true);
+      }
+    } finally {
+      savePending.current = false;
+      if (mounted.current) {
+        if (added) setAddressBook(false);
+        refreshDelivery();
+        setSavingAddress(false);
+      }
+    }
+  }
 
   if (ownWishlist && addressBook) {
-    const close = () => setAddressBook(false);
+    const close = () => { if (!savePending.current) { setAddressBook(false); refreshDelivery(); } };
     return <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Pressable accessibilityRole="button" onPress={close} style={{ padding: 16, minHeight: 44 }}>
+      <Pressable accessibilityRole="button" disabled={savingAddress} onPress={close} style={{ padding: 16, minHeight: 44 }}>
         <Text style={{ color: c.accent }}>{accountCopy("copy_bdd3a87192e7", "Back to Wishlist settings")}</Text>
       </Pressable>
-      <AddressesScreen embedded initialAdd onBack={close} onAddressSaved={id => {
-        void selectWishlistDelivery(person, id).catch(() => setAddressSaveNotice('Address added. Choose it below to use it for your wishlist.'))
-          .finally(close);
-      }} />
+      <AddressesScreen embedded initialAdd accountOwner={person} onBack={close} onAddressSaved={id => void saveDelivery(id, true)} />
     </View>;
   }
 
@@ -76,13 +112,16 @@ export function ProfileWishesScreen({ person, viewerId, name, owner, pane, direc
         <MaterialCommunityIcons name="tune-variant" size={22} color={c.accent} />
       </Pressable> : null}
     </View>
-    {settings && ownWishlist && addressSaveNotice ? <Text accessibilityLiveRegion="polite" style={{ color: c.ink }}>{addressSaveNotice}</Text> : null}
-    {settings && ownWishlist ? <WishlistAddressSettings owner={person} c={c} delivery={delivery} failed={deliveryFailed}
-      retry={() => setDeliveryRevision(value => value + 1)} onAdd={() => { setAddressSaveNotice(''); setAddressBook(true); }}
-      onChange={selectedId => { setAddressSaveNotice(''); setDelivery(current => current ? { ...current, selectedId } : current); }} /> : null}
+    {settings && ownWishlist && newAddressUnselected ? <Text accessibilityLiveRegion="polite" style={{ color: c.ink }}>
+      {accountCopy("copy_added_address_unselected", "Address added. Choose it below to use it for your wishlist.")}
+    </Text> : null}
+    {settings && ownWishlist ? <WishlistAddressSettings c={c} delivery={delivery ?? undefined} failed={delivery === null}
+      saving={savingAddress} saveFailed={selectionFailed} retry={refreshDelivery}
+      onAdd={() => { if (!savePending.current) { setNewAddressUnselected(false); setAddressBook(true); } }}
+      onChange={id => void saveDelivery(id, false)} /> : null}
     <WishlistItems key={person} person={person} owner={owner} c={c} />
     {viewerId ? <GoodiesWishlist key={person + ':' + viewerId} personId={person} viewerId={viewerId}
-      addressId={owner ? delivery?.selectedId : undefined} /> : null}
+      addressId={delivery?.selectedId} /> : null}
   </>;
 
   function changeFilter(next: ActivityDirection) {
