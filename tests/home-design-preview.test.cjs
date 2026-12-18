@@ -3381,6 +3381,7 @@ test('WTX-TB-001/WTX-TB-002 purchase render evaluates all non-visual variant pri
  const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}}).outputText;
  new Function('require','module','exports',compiled)(name=>{
   if(Object.prototype.hasOwnProperty.call(stubs,name))return stubs[name];
+  if(name==='../../../../lib/generalPurchaseReview')return load(name);
   if(name.endsWith('.ttf'))return name;
   if(name.startsWith('./'))return load(name.slice(2));
   throw new Error('Unexpected render dependency '+name);

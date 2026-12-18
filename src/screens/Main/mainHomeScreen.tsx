@@ -142,6 +142,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     searchTransition.current=setTimeout(()=>{if(currentSearchScope.current===searchScope)openGeneral({kind,product},true);},Platform.OS==='ios'?400:100);
   };
   const returnFromSearchProduct=()=>{
+    setLiveFollowingRevision(value=>value+1);
     const prior=searchReturn.current;searchReturn.current=undefined;
     if(!prior||prior.scope!==searchScope)return;
     clearTimeout(searchTransition.current);
@@ -216,7 +217,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     {preview.enabled?<DiscoveryPreviewFeed channel={channel} favorites={preview.favorites} onProduct={preview.openProduct} onDiscover={preview.discover} onCategory={preview.category} onStory={preview.story} onSearch={preview.search} onCart={preview.openCart} cartCount={preview.cartCount} filters={preview.feedFilters} onFiltersChange={preview.setFeedFilters}/>:!offline&&marketId&&addressBookOwner?
     <GeneralShopping key={marketId+':'+addressBookOwner} marketId={marketId} ownerId={addressBookOwner} dark={dark}
       showFeed={channel==='forYou'} showFavorites={false} feedPager={generalFeedPager} onSearch={record} searchHistory={history}
-      onRootClose={()=>{returnFromSearchProduct();setLiveFollowingRevision(value=>value+1);}} onHomeExit={()=>{searchReturn.current=undefined;clearTimeout(searchTransition.current);}}
+      onRootClose={returnFromSearchProduct} onHomeExit={()=>{searchReturn.current=undefined;clearTimeout(searchTransition.current);}}
       request={generalRequest?.scope===searchScope?generalRequest.value:undefined}
       cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}}
       onCartCount={count=>setGeneralCart(previous=>previous?.scope===searchScope&&previous.count===count?previous:{scope:searchScope,count})}
@@ -231,7 +232,7 @@ export default function HomeScreen({renderMe,onMainHomePress,onMePress,onFrenzie
     {liveFollowingActive&&!offline&&marketId&&addressBookOwner?<View style={{height:0}}>
      <GeneralShopping key={'favs:'+marketId+':'+addressBookOwner} marketId={marketId} ownerId={addressBookOwner} dark={dark}
       showFeed={false} showFavorites={false} favsHost feedPager={generalFeedPager} onSearch={record} searchHistory={history}
-      onRootClose={()=>{returnFromSearchProduct();setLiveFollowingRevision(value=>value+1);}} onHomeExit={()=>{searchReturn.current=undefined;clearTimeout(searchTransition.current);onChannelPress('forYou');}}
+      onRootClose={returnFromSearchProduct} onHomeExit={()=>{searchReturn.current=undefined;clearTimeout(searchTransition.current);onChannelPress('forYou');}}
       request={generalRequest?.scope===searchScope?generalRequest.value:undefined}
       cartHost={{onMessages:onMessagesPress,onMe:onMePress,onHome:returnToMain,dockIndicators}}
       onCartCount={count=>setGeneralCart(previous=>previous?.scope===searchScope&&previous.count===count?previous:{scope:searchScope,count})}

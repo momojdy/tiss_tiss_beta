@@ -1,5 +1,7 @@
 # Wantiss production readiness
 
+Both General shop hosts now share the close callback that restores the current account’s search and refreshes live Favs. The callback regression verified that an account change discards the old search. Fifty focused checks passed. The isolated search screen also passed Chromium at 320, 390 and 430 px. The purchase render fixture now loads the real review helper and passed its variant pricing check. [Evidence](handover/agent-2/evidence/dec18-general-search-close.json)
+
 Wishlist now reads back the exact saved delivery preference before applying it. Mounted Chromium verified the selected radio state, recovery after a failed write, one confirmed owned write, foreign exclusion and Back to Creator Center. The paired Account Studio fields landed in Admin `62c2a2d`. Nine isolated browser and Auth scenarios, 28 focused and CMS checks, six native PostgreSQL checks and both type checks passed. [Evidence](handover/agent-2/evidence/dec18-wishlist-address.json)
 
 Business Tools now keeps confirmed Goodies totals visible when the legacy order source is unavailable. A missing exact listings count disables the legacy read for that workspace. Three mounted Chromium cases and eight isolated membership and approval checks passed. The mixed-workspace Retry recovered the scoped legacy count, with the approved grid and General tile retained. [Evidence](handover/agent-2/evidence/dec18-business-overview-counts.json)

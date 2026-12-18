@@ -31,7 +31,42 @@ test('rankings are authenticated and market-visible, based only on real evidence
 test('entry wires requested actions and OS-keyboard dictation without a native speech engine',()=>{
  for(const name of ['onClearHistory','onRemoveText','onRemovePhoto','onGuide','onCapture','onPhoto','onProduct','onShop','onSearch','onBack'])assert.match(entry,new RegExp('props\\.'+name));
  assert.doesNotMatch(entry,/sendSearchFeedback|feedback/i);assert.match(entry,/onEndReached=\{loadMore\}/);assert.match(entry,/toggle\('board'\)/);assert.match(entry,/refreshSuggestions/);assert.match(entry,/Use the microphone on your keyboard/);assert.doesNotMatch(entry,/SpeechRecognition|startRecording|expo-speech/);
- assert.match(home,/onOpen=\{preview.enabled\?undefined:\(\)=>openSearchEntry\(\)\}/);assert.match(home,/onRootClose=\{returnFromSearchProduct\}/);assert.match(home,/onEditSearch=\{/);
+ assert.match(home,/onOpen=\{preview.enabled\?undefined:\(\)=>openSearchEntry\(\)\}/);assert.equal([...home.matchAll(/onRootClose=\{returnFromSearchProduct\}/g)].length,2);assert.match(home,/onEditSearch=\{/);
+});
+
+test('both shop hosts restore the scoped search on close and refresh live Favs',()=>{
+ const ast=ts.createSourceFile('mainHomeScreen.tsx',home,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+ let callback;
+ function collect(node){
+  if(ts.isVariableDeclaration(node)&&node.name.getText(ast)==='returnFromSearchProduct') callback=node.initializer.getText(ast);
+  ts.forEachChild(node,collect);
+ }
+ collect(ast);
+ assert.ok(callback);
+ const searchScope='owner:market', currentSearchScope={current:searchScope};
+ const entry={scope:searchScope,query:'shoes'}, result={scope:searchScope,query:'canvas shoes'};
+ const searchReturn={current:{scope:searchScope,entry,result}}, searchTransition={current:undefined};
+ const queues=[], restored=[];
+ let revision=0;
+ const close=new Function('searchReturn','searchTransition','searchScope','currentSearchScope','setSearchEntry','setSearch',
+  'setLiveFollowingRevision','setTimeout','clearTimeout','Platform',`return (${callback});`)(searchReturn,searchTransition,searchScope,
+   currentSearchScope,value=>restored.push(value),value=>restored.push(value),update=>{revision=update(revision);},
+   fn=>queues.push(fn),()=>{}, {OS:'web'});
+ close();
+ assert.equal(revision,1);
+ assert.equal(searchReturn.current,undefined);
+ assert.deepEqual(restored,[]);
+ queues.shift()();
+ assert.deepEqual(restored,[entry,result]);
+
+ searchReturn.current={scope:searchScope,entry,result};
+ close();
+ currentSearchScope.current='new-owner:new-market';
+ queues.shift()();
+ assert.deepEqual(restored,[entry,result]);
+ close();
+ assert.equal(revision,3);
+ assert.deepEqual(queues,[]);
 });
 
 test('shop rankings count delivered paid sales and use one representative per merchant',()=>{const sql=read('supabase/migrations/20261218163305_wantiss_general_search_shop_rankings.sql');assert.match(sql,/sum\(units\) over\(partition by business_id\)/);assert.match(sql,/where representative=1/);assert.match(sql,/o.payment_state='paid' and o.state='delivered'/);assert.match(entry,/props.onShop\(item.product\)/);assert.match(home,/searchProduct\(product,'shop'\)/);});
