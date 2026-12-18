@@ -1,3 +1,4 @@
+import {CartAddressSheet} from './PreviewCartControls';
 import {useCommerceTheme} from '../../../../shared/appearance/commerceStyles';
 import {productVoucherQuote,productVoucherGroup,type PreviewVoucherChoice} from './previewVoucherModel';
 import {emptyVoucherChoice} from './previewVoucherModel';
@@ -33,7 +34,7 @@ import {getPreviewGarmentSizeOption, PreviewShopRecommendations, PreviewSizeAssi
 import {getPreviewGroupOffer, type PreviewGroupJoin, type PreviewGroupSession} from './previewWalletGroupPolicy';
 import {PreviewWalletGroupSection, PreviewWalletGroupJoinOverlay} from './PreviewWalletGroupBuy';
 import { usePreviewOverlayBack } from './PreviewNavigationContext';
-import {PreviewScreenshotSearchSheet} from './PreviewScreenshotSearchSheet';
+import {PreviewScreenshotSearchSheet,type CatalogueSimilarBindings} from './PreviewScreenshotSearchSheet';
 import {PreviewProductMotion,PreviewTryOnDesign,PreviewProductCampaign,PreviewPopularity} from './PreviewProductMediaExtras';
 import {getPreviewReviews, reviewSummary, previewSuggestedQuestions, previewShopCredibility} from './previewProductEnrichment';
 import {PreviewProductHighlights, PreviewReviewPreviews, PreviewSuggestedQuestions, PreviewProductDetailImages} from './PreviewProductEnrichedSections';
@@ -47,6 +48,7 @@ type ProductSheet = 'options' | DisclosureKind | 'share' | 'support' | 'attribut
 type SelectionIntent = 'choose' | 'add' | 'buy';
 
 export type CatalogueProductBindings = {
+  similar: CatalogueSimilarBindings;
   shop: readonly PreviewProduct[];
   related: readonly PreviewProduct[];
   cover: (id:string,style:StyleProp<ImageStyle>)=>React.ReactNode;
@@ -545,7 +547,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
             </Svg>
             <View style={styles.flex}>
               <Copy testID="preview-product-delivery-dates" numberOfLines={1} style={[styles.rowTitle, styles.deliveryGreen]}>{catalogue?'Delivery address':pickupPoint ? 'Self-collection · ' + pickupPoint.ready.replace('Usually ready in ', '') : shipping.dateRange ? 'Est. delivery ' + shipping.dateRange : demoAddress ? 'Delivery address' : 'Choose a delivery address'}</Copy>
-              <Copy testID="preview-product-delivery-shipping" numberOfLines={1} style={[styles.rowDetail, styles.deliveryGreen]}>{catalogue?catalogue.delivery:pickupPoint ? pickupPoint.region + ' · ' + (pickupPoint.fee ? formatPreviewPrice(pickupPoint.fee) : 'Free collection') : demoAddress ? deliveryPlace + (demoDelivery.account ? '' : ' · ' + (shipping.fee ? 'Shipping ' + formatPreviewPrice(shipping.fee) : 'Free shipping')) : 'Shipping details'}</Copy>
+              <Copy testID="preview-product-delivery-shipping" numberOfLines={1} style={[styles.rowDetail, styles.deliveryGreen]}>{catalogue?(demoAddress?deliveryPlace+' · '+catalogue.delivery:catalogue.delivery):pickupPoint ? pickupPoint.region + ' · ' + (pickupPoint.fee ? formatPreviewPrice(pickupPoint.fee) : 'Free collection') : demoAddress ? deliveryPlace + (demoDelivery.account ? '' : ' · ' + (shipping.fee ? 'Shipping ' + formatPreviewPrice(shipping.fee) : 'Free shipping')) : 'Shipping details'}</Copy>
             </View>
             <Ionicons name="chevron-forward" size={15} color={colors.muted} />
           </Pressable>
@@ -756,7 +758,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
           </View>
           <View style={[styles.dockButtons, stackPurchaseDock && styles.dockButtonsStack]}>
             <Pressable testID="preview-product-add" disabled={!!catalogue&&(!hasAvailableVariant||catalogue.busy)} accessibilityRole="button" onPress={() => openOptions('add')} style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
-            <Pressable testID="preview-product-buy" accessibilityRole="button" onPress={() => openOptions('buy')} style={({ pressed }) => [styles.buyButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
+            <Pressable testID="preview-product-buy" disabled={!!catalogue&&(!hasAvailableVariant||catalogue.busy)} accessibilityRole="button" onPress={() => openOptions('buy')} style={({ pressed }) => [styles.buyButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
           </View>
           </View>
         </View>
@@ -787,7 +789,7 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
           <Pressable testID="preview-gallery-back" accessibilityRole="button" accessibilityLabel="Close full product gallery" onPress={pageBack} style={styles.fullscreenClose}><ProductChromeIcon name="back" color="#fff"/></Pressable>
           <Copy style={styles.fullscreenCount}>{mediaIndex + 1} / {imageCount}</Copy>
           <Pressable testID="preview-gallery-find-similar" accessibilityRole="button" accessibilityLabel="Find similar products for the displayed photo"
-            accessibilityState={{disabled:!!catalogue || !!gallerySearch || imageCount === 0}} disabled={!!catalogue || !!gallerySearch || imageCount === 0}
+            accessibilityState={{disabled:!!gallerySearch || imageCount === 0}} disabled={!!gallerySearch || imageCount === 0}
             onPress={startGalleryScan} style={styles.fullscreenScan}>
             <Svg width={19} height={19} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
               <Path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5m12-1 3 3"/><Circle cx={11} cy={11} r={4}/>
@@ -830,14 +832,14 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
           <View style={[styles.fullscreenDockButtons, narrowDock && styles.fullscreenDockButtonsNarrow]}>
             <Pressable testID="preview-gallery-add" accessibilityRole="button" accessibilityLabel="Add to cart from gallery" disabled={!!gallerySearch||!!catalogue&&(!hasAvailableVariant||catalogue.busy)}
               onPress={() => openOptions('add')} style={({pressed}) => [styles.addButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.addText}>Add to cart</Copy></Pressable>
-            <Pressable testID="preview-gallery-buy" accessibilityRole="button" accessibilityLabel="Buy now from gallery" disabled={!!gallerySearch||!!catalogue}
+            <Pressable testID="preview-gallery-buy" accessibilityRole="button" accessibilityLabel="Buy now from gallery" disabled={!!gallerySearch||!!catalogue&&(!hasAvailableVariant||catalogue.busy)}
               onPress={() => openOptions('buy')} style={({pressed}) => [styles.buyButton, pressed && styles.pressed]}><Copy maxFontSizeMultiplier={1.3} style={styles.buyText}>Buy now</Copy></Pressable>
           </View>
         </View>
       </View> : null}
       {galleryOpen && gallerySearch?.stage === 'results' ? <PreviewScreenshotSearchSheet
         key={`gallery-${product.id}-${gallerySearch.photo}`} product={product} origin="gallery" initialPhotoIndex={gallerySearch.photo}
-        onClose={() => setGallerySearch(null)} onProduct={actions.onProduct} onShop={actions.onShop}/> : null}
+        onClose={() => setGallerySearch(null)} onProduct={actions.onProduct} onShop={actions.onShop} catalogue={catalogue?.similar}/> : null}
 
       {!catalogue && sheet && (active || sheet==='reviews' || sheet==='questions') && isDisclosure(sheet) ? <PreviewProductDisclosureSheet key={sheet} active={active}
         kind={sheet} product={product} selection={selection} voucherChoice={voucherChoice} onVoucherChoice={onVoucherChoice}
@@ -855,9 +857,10 @@ function PreviewProductContent({ product, catalogue, selection, onSelectionChang
           // Official platform support is separate from the merchant conversation.
           return false;
         }}/> : null}
-      {catalogue&&active&&(sheet==='delivery'||sheet==='guarantees')?<ProductSheetLayer title={sheet==='delivery'?'Delivery address':'Service guarantees'}
+      {catalogue&&active&&sheet==='delivery'?<CartAddressSheet delivery={demoDelivery} onChange={applyDemoDelivery} onClose={()=>setSheet(null)} backRef={disclosureBack}/>:null}
+      {catalogue&&active&&sheet==='guarantees'?<ProductSheetLayer title="Service guarantees"
         onClose={()=>setSheet(null)} maxHeight={sheetHeight} bottomInset={insets.bottom}>
-        <Copy style={styles.description}>{sheet==='delivery'?catalogue.delivery:catalogue.returns}</Copy>
+        <Copy style={styles.description}>{catalogue.returns}</Copy>
       </ProductSheetLayer>:null}
       {sheet && active && !isDisclosure(sheet) ? <ProductSheetLayer title={sheet === 'options' ? 'Make it yours' : sheet === 'share' ? 'Share a good find' : sheet === 'attributes' ? 'Product information' : sheet === 'motion' ? 'Product preview' : sheet === 'tryOn' ? 'Try-on preview' : 'Ask the shop'}
         onClose={() => setSheet(null)} maxHeight={sheetHeight} bottomInset={insets.bottom}

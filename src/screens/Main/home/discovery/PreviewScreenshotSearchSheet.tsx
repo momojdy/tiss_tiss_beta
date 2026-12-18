@@ -1,21 +1,28 @@
-import React, {useMemo, useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions} from 'react-native';
+import React, {useEffect, useMemo, useState} from 'react';
+import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ImageStyle, type StyleProp} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import Svg, {Path} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {PREVIEW_PRODUCTS, getPreviewBaseProductId, getPreviewSellerOffers} from './previewCatalog';
 import {PreviewImage} from './PreviewPrimitives';
-import {formatPreviewPrice, type PreviewProduct} from './previewTypes';
+import {formatShoppingPrice, type PreviewProduct} from './previewTypes';
+
+export type CatalogueSimilarBindings = {
+  load: () => Promise<PreviewProduct[]>;
+  cover: (id:string,style:StyleProp<ImageStyle>)=>React.ReactNode;
+  onProduct: (id:string)=>void;
+};
 
 /** The native screenshot event supplies no screenshot bitmap.
  * Suggestions are based solely on the item currently visible in the preview. */
-export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origin = 'screenshot', initialPhotoIndex = 0, onShop}: {
+export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origin = 'screenshot', initialPhotoIndex = 0, onShop, catalogue}: {
   product: PreviewProduct;
   onClose: () => void;
   onProduct: (id: string) => void;
   origin?: 'screenshot' | 'gallery';
   initialPhotoIndex?: number;
   onShop?: (sellerId: string) => void;
+  catalogue?: CatalogueSimilarBindings;
 }) {
   const insets = useSafeAreaInsets();
   const {height} = useWindowDimensions();
@@ -23,22 +30,33 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
   const [selectedPhoto, setSelectedPhoto] = useState(() => Math.max(0, Math.min(product.images.length - 1, initialPhotoIndex)));
   const [sort, setSort] = useState<'match' | 'popular' | 'priceLow' | 'priceHigh'>('match');
   const [tab, setTab] = useState<'similar' | 'sellers'>('similar');
-  const offers = useMemo(() => getPreviewSellerOffers(product.id), [product.id]);
-  const related = useMemo(() => PREVIEW_PRODUCTS.filter(item =>
-    item.category === product.category && item.id !== product.id).slice(0, 12), [product.id, product.category]);
+  const [live,setLive]=useState<PreviewProduct[]>([]);
+  const [pending,setPending]=useState(!!catalogue),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
+  const load=catalogue?.load;
+  useEffect(()=>{
+    if(!load)return;
+    let current=true;
+    setPending(true);setFailed(false);
+    load().then(items=>{if(current)setLive(items);}).catch(()=>{if(current)setFailed(true);})
+      .finally(()=>{if(current)setPending(false);});
+    return()=>{current=false;};
+  },[load,attempt]);
+  const offers = useMemo(() => catalogue?[]:getPreviewSellerOffers(product.id), [catalogue,product.id]);
+  const related = useMemo(() => catalogue?[]:PREVIEW_PRODUCTS.filter(item =>
+    item.category === product.category && item.id !== product.id).slice(0, 12), [catalogue,product.id, product.category]);
   const results = useMemo(() => {
     // Gallery scans use the known local item identity, NOT the image pixels.
     // Do not offer the exact currently open listing again.
-    const candidates = tab === 'sellers' ? offers : [...offers, ...related];
+    const candidates = catalogue?(tab==='sellers'?live.filter(item=>item.sellerId!==product.sellerId):live):tab === 'sellers' ? offers : [...offers, ...related];
     if (!gallery) return candidates;
     const distinct = Array.from(new Map(candidates.filter(item => item.id !== product.id
-      && (tab !== 'sellers' || getPreviewBaseProductId(item.id) === getPreviewBaseProductId(product.id)))
+      && (catalogue || tab !== 'sellers' || getPreviewBaseProductId(item.id) === getPreviewBaseProductId(product.id)))
       .map(item => [item.id, item])).values());
-    if (sort === 'priceLow') distinct.sort((a, b) => a.price - b.price);
-    if (sort === 'priceHigh') distinct.sort((a, b) => b.price - a.price);
+    if (sort === 'priceLow' && (!catalogue||new Set(distinct.map(item=>item.currency)).size<=1)) distinct.sort((a, b) => a.price - b.price);
+    if (sort === 'priceHigh' && (!catalogue||new Set(distinct.map(item=>item.currency)).size<=1)) distinct.sort((a, b) => b.price - a.price);
     if (sort === 'popular') distinct.sort((a, b) => (parseInt(b.soldLabel, 10) || 0) - (parseInt(a.soldLabel, 10) || 0));
     return distinct;
-  }, [tab, offers, related, gallery, product.id, sort]);
+  }, [tab, offers, related, gallery, product.id, product.sellerId, sort,catalogue,live]);
   return <View testID={gallery ? "preview-gallery-similar-sheet" : "preview-screenshot-search-sheet"} style={s.backdrop} accessibilityViewIsModal onAccessibilityEscape={onClose}>
     <Pressable accessibilityRole="button" accessibilityLabel={gallery ? "Close similar products" : "Close screenshot suggestions"} onPress={onClose}
       style={StyleSheet.absoluteFill}/>
@@ -58,7 +76,7 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
             </Pressable>)}
         </ScrollView>
         <Pressable testID="preview-screenshot-search" accessibilityRole="button"
-          accessibilityLabel="Show related products" onPress={() => {setTab('similar'); setSort('match');}}
+          accessibilityLabel="Show related products" onPress={() => {setTab('similar'); setSort('match');if(catalogue)setAttempt(value=>value+1);}}
           style={s.searchButton}>
           <MaterialCommunityIcons name="magnify" size={20} color="#5F3D5F"/>
           <Text style={s.searchText}>Search</Text>
@@ -73,13 +91,14 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
           <PreviewImage source={product.images[selectedPhoto] || product.images[0]} contentFit="cover" style={s.gallerySourcePhoto}/>
           <View style={s.gallerySourceInfo}>
             <Text numberOfLines={2} style={s.gallerySourceTitle}>{product.title}</Text>
-            <Text style={s.gallerySourcePrice}>{formatPreviewPrice(product.price)} <Text style={s.gallerySourceSold}>{product.soldLabel.replace(/ sample picks?$/i, ' sold')}</Text></Text>
+            <Text style={s.gallerySourcePrice}>{formatShoppingPrice(product)} <Text style={s.gallerySourceSold}>{product.soldLabel.replace(/ sample picks?$/i, ' sold')}</Text></Text>
             {onShop ? <Pressable accessibilityRole="button" accessibilityLabel={`Visit ${product.sellerName}`} onPress={() => onShop(product.sellerId)} style={s.galleryShop}>
               <Text numberOfLines={1} style={s.galleryShopText}>{product.sellerName}</Text><MaterialCommunityIcons name="chevron-right" size={14} color="#473D49"/>
             </Pressable> : <Text numberOfLines={1} style={s.galleryShopText}>{product.sellerName}</Text>}
           </View>
         </View>
       </> : null}
+      {catalogue?<Text style={s.gallerySourceNote}>Related listings by category</Text>:null}
       <View style={s.tabs}>
         <Pressable testID="preview-screenshot-similar" accessibilityRole="button"
           accessibilityState={{selected: tab === 'similar'}} onPress={() => setTab('similar')}
@@ -94,8 +113,8 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
       </View>
       {gallery ? <View style={s.gallerySort}>
         <Pressable testID="preview-gallery-sort-match" accessibilityRole="button" accessibilityState={{selected: sort === 'match'}} onPress={() => setSort('match')} style={s.gallerySortButton}><Text style={[s.tabText, sort === 'match' && s.tabTextActive]}>Best match</Text></Pressable>
-        <Pressable testID="preview-gallery-sort-popular" accessibilityRole="button" accessibilityState={{selected: sort === 'popular'}} onPress={() => setSort('popular')} style={s.gallerySortButton}><Text style={[s.tabText, sort === 'popular' && s.tabTextActive]}>Popular</Text></Pressable>
-        <Pressable testID="preview-gallery-sort-price" accessibilityRole="button"
+        {!catalogue?<Pressable testID="preview-gallery-sort-popular" accessibilityRole="button" accessibilityState={{selected: sort === 'popular'}} onPress={() => setSort('popular')} style={s.gallerySortButton}><Text style={[s.tabText, sort === 'popular' && s.tabTextActive]}>Popular</Text></Pressable>:null}
+        {(!catalogue||new Set(live.map(item=>item.currency)).size<=1)?<Pressable testID="preview-gallery-sort-price" accessibilityRole="button"
           accessibilityLabel={sort === 'priceLow' ? 'Price: low to high. Switch to high to low' : sort === 'priceHigh' ? 'Price: high to low. Switch to low to high' : 'Sort by price: low to high'}
           accessibilityState={{selected: sort === 'priceLow' || sort === 'priceHigh'}}
           onPress={() => setSort(current => current === 'priceLow' ? 'priceHigh' : 'priceLow')}
@@ -106,18 +125,20 @@ export function PreviewScreenshotSearchSheet({product, onClose, onProduct, origi
             <Path d="M2 6 6 2 10 6" stroke={sort === 'priceLow' ? '#BF008E' : '#766577'}/>
             <Path d="M2 10 6 14 10 10" stroke={sort === 'priceHigh' ? '#BF008E' : '#766577'}/>
           </Svg>
-        </Pressable>
+        </Pressable>:null}
       </View> : null}
       <ScrollView testID={gallery ? "preview-gallery-similar-results" : "preview-screenshot-results"} style={s.scroll} contentContainerStyle={[s.grid, gallery && s.galleryGrid]}
         nestedScrollEnabled showsVerticalScrollIndicator={false}>
-        {results.length === 0 ? <Text style={s.galleryEmpty}>No matching products.</Text> : null}
-        {results.map(item => <Pressable testID={`preview-screenshot-result-${item.id}`} key={item.id}
+        {catalogue&&pending?<ActivityIndicator color="#BF008E" style={{width:'100%',marginTop:24}}/>:null}
+        {catalogue&&failed?<Pressable onPress={()=>setAttempt(value=>value+1)} accessibilityRole="button" style={{width:'100%'}}><Text style={s.galleryEmpty}>Could not load related products. Tap to retry.</Text></Pressable>:null}
+        {!pending&&!failed&&results.length === 0 ? <Text style={s.galleryEmpty}>No matching products.</Text> : null}
+        {!pending&&!failed&&results.map(item => <Pressable testID={`preview-screenshot-result-${item.id}`} key={item.id}
           accessibilityRole="button" accessibilityLabel={`View ${item.title} from ${item.sellerName}`}
-          onPress={() => onProduct(item.id)} style={[s.card, gallery && s.galleryCard]}>
-          <PreviewImage source={item.images[0]} style={s.photo} contentFit="cover" showSkeleton/>
+          onPress={() => catalogue?catalogue.onProduct(item.id):onProduct(item.id)} style={[s.card, gallery && s.galleryCard]}>
+          {catalogue?catalogue.cover(item.id,s.photo):<PreviewImage source={item.images[0]} style={s.photo} contentFit="cover" showSkeleton/>}
           <Text numberOfLines={2} style={s.title}>{item.title}</Text>
           <Text numberOfLines={1} style={s.seller}>{item.sellerName}</Text>
-          <Text style={s.price}>{formatPreviewPrice(item.price)}{gallery ? <Text style={s.gallerySourceSold}>  {item.soldLabel.replace(/ sample picks?$/i, ' sold')}</Text> : null}</Text>
+          <Text style={s.price}>{formatShoppingPrice(item)}{gallery ? <Text style={s.gallerySourceSold}>  {item.soldLabel.replace(/ sample picks?$/i, ' sold')}</Text> : null}</Text>
         </Pressable>)}
       </ScrollView>
     </View>

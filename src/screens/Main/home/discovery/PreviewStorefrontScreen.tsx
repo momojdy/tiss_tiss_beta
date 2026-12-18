@@ -1,4 +1,4 @@
-import {BOTTOM_NAV_CLEARANCE, bottomNavAnchor, bottomNavBackground, bottomNavFrame} from '../../../../shared/ui/bottomNavigation';
+import {BOTTOM_NAV_CLEARANCE, bottomNavAnchor, bottomNavBackground} from '../../../../shared/ui/bottomNavigation';
 import {QUICK_MENU_DOT_SIZES} from '../../../../shared/quickMenu/FloatingQuickMenuButton';
 import {PreviewChatQuickMenu,type ChatQuickMenuPage} from './PreviewChatQuickMenu';
 import type {PreviewChatSession} from './previewSellerChatModel';
@@ -752,8 +752,8 @@ const s = StyleSheet.create({
   unreadDot:{position:'absolute',top:10,right:9,width:6,height:6,borderRadius:3,backgroundColor:colors.accent},
   menuUnread:{position:'absolute',top:0,right:0,fontSize:9,color:'#fff',backgroundColor:colors.accent,borderRadius:8,paddingHorizontal:4},
   cartCount: {position: 'absolute', top: 1, right: 1, fontSize: 8, color: colors.accent, backgroundColor: '#fff', borderRadius: 6, paddingHorizontal: 3},
-  dock: {...bottomNavAnchor, flexDirection: 'row', alignItems: 'center', gap: 10, zIndex: 2},
-  dockSurface: {...bottomNavFrame, backgroundColor: bottomNavBackground(),
+  dock: {...bottomNavAnchor, left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 10, zIndex: 2},
+  dockSurface: {height: SHOP_HOME_SIZE, borderRadius: SHOP_HOME_SIZE / 2, backgroundColor: bottomNavBackground(),
     borderWidth: .5, borderColor: '#E8CFE0', elevation: 2, shadowColor: '#000', shadowOpacity: .10,
     shadowRadius: 5, shadowOffset: {width: 0, height: 2}},
   dockHome: {width: SHOP_HOME_SIZE, height: SHOP_HOME_SIZE, borderRadius: SHOP_HOME_SIZE / 2, alignItems: 'center', justifyContent: 'center'},

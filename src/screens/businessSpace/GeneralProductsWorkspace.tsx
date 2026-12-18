@@ -33,6 +33,37 @@ function count(s:string){if(!s.trim())return null;if(!/^\d{1,9}$/.test(s.trim())
 function human(e:unknown){const m=e&&typeof e==='object'&&'message'in e?String(e.message):String(e);if(m.includes('GENERAL_REVISION_CONFLICT'))return 'This draft changed. Refresh before editing again.';if(m.includes('GENERAL_PRODUCT_INCOMPLETE'))return 'Save the description, retail prices, stock, market, category, rights confirmation and at least one photo before publishing.';if(m.includes('GENERAL_REVIEW_REQUIRED'))return 'Submit this product for review before publishing.';if(m.includes('GENERAL_PUBLICATION_RESTRICTED'))return 'This listing is restricted and cannot be published.';if(m.includes('IMPORT_SOURCE_BUSY'))return 'This supplier product is already being fetched. Try again shortly.';if(m.includes('EXPAND_SHARE_LINK'))return 'Open the supplier link and copy the full product URL.';if(m.includes('IMPORT_QUOTA'))return 'Your allowance is exhausted.';if(m.includes('IMPORT_DISABLED')||m.includes('IMPORT_PAUSED'))return 'Importing is paused.';if(m.includes('GENERAL_PUBLICATION_DISABLED'))return 'Publication is not available yet.';if(m.includes('Enter a ')||m.includes('outside the allowed'))return m;return 'Could not confirm the operation. Refresh before retrying.';}
 async function invoke<T>(name:string,body:Record<string,unknown>):Promise<T>{const{data,error}=await supabase.functions.invoke(name,{body});if(error||!data)throw error??new Error('UNAVAILABLE');return data as T;}
 
+// The merchant-only media endpoint verifies business membership for every draft.
+function useDraftCovers(businessId:string,ownerId:string,drafts:readonly Summary[],refreshKey:number){
+ const key=JSON.stringify(drafts.map(d=>[d.id,d.revision]));
+ const scope=ownerId+':'+businessId+':'+refreshKey+':'+key;
+ const [result,setResult]=useState<{scope:string;covers:Record<string,string>}>({scope:'',covers:{}});
+ useEffect(()=>{
+  let current=true;
+  const ids=(JSON.parse(key) as [string,number][]).map(([id])=>id);
+  let next=0;
+  const load=async()=>{
+   while(current&&next<ids.length){
+    const id=ids[next++];
+    try{
+     const {assets}=await invoke<{assets:Asset[]}>('wantiss-general-media',{action:'list',business_id:businessId,draft_id:id});
+     const url=assets[0]?.url;
+     if(current&&url)setResult(previous=>({scope,covers:{...(previous.scope===scope?previous.covers:{}),[id]:url}}));
+    }catch{/* An unavailable or empty cover must not block the products list. */}
+   }
+  };
+  void Promise.all(Array.from({length:Math.min(3,ids.length)},load));
+  return()=>{current=false;};
+ },[businessId,scope,key]);
+ return result.scope===scope?result.covers:{};
+}
+function DraftCover({url}:{url?:string}){
+ const t=useTheme(),[failedUrl,setFailedUrl]=useState<string>();
+ const frame={width:48,height:48,borderRadius:7,backgroundColor:t.chip};
+ return url&&url!==failedUrl?<Image source={{uri:url}} onError={()=>setFailedUrl(url)} style={frame} resizeMode="cover"/>:
+  <View style={[frame,{alignItems:'center',justifyContent:'center'}]}><Icon name="image-outline" size={19} color={t.mute}/></View>;
+}
+
 export function GeneralProductsWorkspace({access,verified}:{access:Access|null;verified:boolean}){
  const app=useApp(),s=useS(),t=useTheme();
  const b=app.biz.id,[link,setLink]=useState(''),[open,setOpen]=useState<string|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[page,setPage]=useState(0);
@@ -54,10 +85,12 @@ export function GeneralProductsWorkspace({access,verified}:{access:Access|null;v
  });
  const create=()=>run(async()=>{manualOp.current??=uuid();const d=await rpc<Draft>('wantiss_general_create_manual',{p_business_id:b,p_operation_key:manualOp.current});manualOp.current=null;setOpen(d.id);await drafts.reload();});
  const all=drafts.d??[];
+ const [coverRefresh,setCoverRefresh]=useState(0);
+ const covers=useDraftCovers(b,app.userId,all,coverRefresh);
  const shown=all.filter(d=>(filter==='All'||d.status===filter)&&(!query.trim()||d.title.toLowerCase().includes(query.trim().toLowerCase())));
  const importJobs=(jobs.d??[]).filter(j=>j.state!=='ready'||!all.some(d=>d.job_id===j.id));
  return <>
-  <View style={s.row}><Text style={[s.title,s.g]}>Products</Text><Btn small kind="text" label="Refresh" disabled={busy} onPress={()=>{void drafts.reload();void jobs.reload();}}/><Btn small label="+ Add product" disabled={busy} onPress={create}/></View>
+  <View style={s.row}><Text style={[s.title,s.g]}>Products</Text><Btn small kind="text" label="Refresh" disabled={busy} onPress={()=>{setCoverRefresh(value=>value+1);void drafts.reload();void jobs.reload();}}/><Btn small label="+ Add product" disabled={busy} onPress={create}/></View>
   {error?<Text accessibilityRole="alert" style={{color:t.bad}}>{error}</Text>:null}
   <Row title="Supplier imports" sub={running?'Import in progress':access?.capability_enabled&&!!access.quota?.imports_remaining?'Import from Taobao or 1688':'Import approval and allowance required'} right={<Icon name={showImports?'chevron-up':'chevron-down'} color={t.mute}/>} onPress={()=>setShowImports(v=>!v)}/>
   {showImports?<View style={{gap:8,paddingBottom:8}}>
@@ -70,7 +103,7 @@ export function GeneralProductsWorkspace({access,verified}:{access:Access|null;v
   </View>:null}
   <Field value={query} onChangeText={setQuery} placeholder="Search this page of products" accessibilityLabel="Search this page of products" autoCorrect={false}/>
   <Chips value={filter} onChange={setFilter} items={['All',...Array.from(new Set(all.map(d=>d.status)))].map(k=>({k,l:k==='All'?k:k.replaceAll('_',' ')}))}/>
-  {drafts.e?<ErrBox e={drafts.e} retry={drafts.reload}/>:drafts.l?<Loading n={3} h={52}/>:shown.length?shown.map(d=><View key={d.id} style={s.div}><Row title={d.title||'Untitled product'} titleLines={2} sub={d.platform??'Manual'} onPress={()=>setOpen(d.id)} right={<View style={[s.row,{gap:5}]}><Pill tone={d.status==='published'?'good':d.status==='rejected'?'bad':'mute'}>{d.status.replaceAll('_',' ')}</Pill><Icon name="chevron-right" size={17} color={t.mute}/></View>}/></View>):<Empty title={all.length?'No matching products':'No products on this page'} hint={all.length?'Change your search or filter.':undefined}/>}
+  {drafts.e?<ErrBox e={drafts.e} retry={drafts.reload}/>:drafts.l?<Loading n={3} h={52}/>:shown.length?shown.map(d=><View key={d.id} style={s.div}><Row left={<DraftCover url={covers[d.id]}/>} title={d.title||'Untitled product'} titleLines={2} sub={d.platform??'Manual'} onPress={()=>setOpen(d.id)} right={<View style={[s.row,{gap:5}]}><Pill tone={d.status==='published'?'good':d.status==='rejected'?'bad':'mute'}>{d.status.replaceAll('_',' ')}</Pill><Icon name="chevron-right" size={17} color={t.mute}/></View>}/></View>):<Empty title={all.length?'No matching products':'No products on this page'} hint={all.length?'Change your search or filter.':undefined}/>}
   <View style={[s.row,{justifyContent:'space-between'}]}><Btn small kind="text" label="Previous" disabled={busy||drafts.l||page===0} onPress={()=>{setFilter('All');setQuery('');setPage(p=>p-1);}}/><Text style={s.mut}>Page {page+1}</Text><Btn small kind="text" label="Next" disabled={busy||drafts.l||all.length!==30} onPress={()=>{setFilter('All');setQuery('');setPage(p=>p+1);}}/></View>
   {open?<DraftEditor key={b+open} id={open} canRefresh={!!access?.capability_enabled&&!!access.quota?.refreshes_remaining} onClose={()=>{setOpen(null);void drafts.reload();}}/>:null}
  </>;

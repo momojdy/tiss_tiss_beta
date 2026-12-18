@@ -1,0 +1,18 @@
+// Isolated presentation test: never authenticates, calls a real checkout, or creates orders.
+import React,{useState} from 'react';
+import {View,Text} from 'react-native';
+import {registerRootComponent} from 'expo';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {GeneralCheckoutWorkspace} from './src/screens/Main/home/GeneralCheckoutWorkspace';
+import type {GeneralCartItem,GeneralCartQuote} from './src/lib/generalCommerce';
+import type {DemoDelivery} from './src/screens/Main/home/discovery/previewProductDisclosureModel';
+const item:GeneralCartItem={sku_id:'fixture-sku',product_id:'fixture-item',business_id:'fixture-shop',merchant_name:'Fixture shop',title:'Product rendering check',sku_name:'Standard',quantity:2,selected:true,currency:'USD',price_minor:1250,available:true};
+const amount:GeneralCartQuote={market_id:'fixture-market',currency:'USD',subtotal_minor:2500,shipping_minor:300,tax_minor:100,total_minor:2900,merchants:[{business_id:'fixture-shop',total_minor:2900,fulfillment_method:'delivery'}],payment_methods:['wallet']};
+function Fixture(){
+ const [quote,setQuote]=useState<GeneralCartQuote|null>(null),[method,setMethod]=useState<'delivery'|'store_pickup'>('delivery'),[called,setCalled]=useState('');
+ const [delivery,setDelivery]=useState<DemoDelivery>({addresses:[],selectedId:null,account:{ownerId:'',loading:false,failed:false,refresh:async()=>{}}});
+ return <View style={{flex:1}}><GeneralCheckoutWorkspace marketId="fixture-market" items={[item]} delivery={delivery} methods={{'fixture-shop':method}} addressIds={{}} quote={quote} busy={false} locked={false} retryReady cardAvailable={false} error=""
+ onBack={()=>setCalled('back')} onDelivery={setDelivery} onMerchantAddress={()=>{}} onMethod={(_id,value)=>{setMethod(value);setQuote(null);}}
+ onQuote={()=>setQuote({...amount,merchants:[{...amount.merchants[0],fulfillment_method:method}]})} onPay={rail=>setCalled(rail)}/><Text testID="fixture-action">{called}</Text></View>;
+}
+registerRootComponent(()=> <SafeAreaProvider><Fixture/></SafeAreaProvider>);

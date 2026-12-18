@@ -62,6 +62,7 @@ type Payment='wallet'|'other'|'friend';
 type CataloguePreparation={
  variants:readonly {id:string;name:string;priceMinor:number;regularMinor:number;stock:number;available:boolean}[];
  purchaseReview?:boolean;
+ checkoutAvailable?:boolean;
  save?:(selection:PreviewSelection)=>Promise<void>;
  delivery?:string;
  editing?:boolean;
@@ -84,7 +85,7 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
  const cartOnly=!!catalogue||intent==='cart';
  const normalize=(value:PreviewSelection)=>{
   const result=normalizePreviewSelection(product,value);
-  return catalogue?{...result,quantity:Math.max(1,Math.min(10000,Math.trunc(value.quantity)))}:result;
+  return catalogue?{...result,mediaIndex:Math.max(0,Math.trunc(value.mediaIndex||0)),quantity:Math.max(1,Math.min(10000,Math.trunc(Number.isFinite(value.quantity)?value.quantity:1)))}:result;
  };
  const [selected,setSelected]=useState(()=>normalize(selection));
  const [previewDraft,setDraft]=useState(delivery);
@@ -125,7 +126,7 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
  const shipping=selectedPickup?{fee:selectedPickup.fee,days:selectedPickup.ready}:demoShipping(draft.account?null:selectedAddress);
  const validDelivery=canConfirmDemoDelivery(draft,product);
  const valid=!!edited?.name.trim()&&!!edited.region.trim()&&!!edited.line.trim();
- const visual=catalogue?undefined:getPreviewVisualRailOption(product);
+ const visual=catalogue?(product.options[0]?.values.length>1&&product.images.length?product.options[0]:undefined):getPreviewVisualRailOption(product);
  const recommendations=useMemo(()=>catalogue?[]:PREVIEW_PRODUCTS.filter(row=>row.id!==product.id).filter((row,index,rows)=>rows.findIndex(item=>item.sellerId===row.sellerId)===index).slice(0,12).map((row,index)=>({product:row,cents:sampleAddonPrices[index]})),[catalogue,product.id]);
  const current=recommendations[candidate%Math.max(1,recommendations.length)];
  const addCents=(ids:readonly string[])=>recommendations.reduce((total,row)=>total+(ids.includes(row.product.id)?row.cents:0),0);
@@ -139,8 +140,9 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
   const liveVariant=catalogue?.variants.find(variant=>variant.id===selected.options.sku);
   const before=catalogue?(liveVariant?.regularMinor??0)*quantity:voucherQuote.before;
   const itemsCents=catalogue?(liveVariant?.priceMinor??0)*quantity:voucherQuote.estimate;
-  const maxQuantity=catalogue?Math.max(1,Math.min(Math.max(99,selection.quantity),liveVariant?.stock??0)):99;
+  const maxQuantity=catalogue?Math.max(1,Math.min(10000,liveVariant?.stock??0)):99;
   const canSave=!!liveVariant?.available&&selected.quantity<=maxQuantity;
+  const checkoutUnavailable=!!catalogue?.purchaseReview&&!catalogue.checkoutAvailable;
  const totalCents=itemsCents+(cartOnly?0:Math.round(shipping.fee*100)+addCents(addonIds));
  const money=(cents:number)=>catalogue?formatShoppingPrice(product,cents/100):formatPreviewPrice(cents/100);
  useEffect(()=>{if(!quoting)return;const timer=setTimeout(()=>setQuoting(false),220);return()=>clearTimeout(timer);},[selected,extraSelections,addonIds,draft,quoting]);
@@ -152,7 +154,7 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
  const choose=(id:string,value:string,index:number)=>{
    const previous=selectedRef.current;
    if(previous.options[id]===value)return;
-   change({...previous,options:{...previous.options,[id]:value},quantity:id===visual?.id?1:previous.quantity,mediaIndex:id===visual?.id?Math.min(index,product.images.length-1):previous.mediaIndex});
+   change({...previous,options:{...previous.options,[id]:value},quantity:id===visual?.id?1:previous.quantity,mediaIndex:!catalogue&&id===visual?.id?Math.min(index,product.images.length-1):previous.mediaIndex});
  };
  const step=(delta:number)=>{
   const previous=selectedRef.current;
@@ -182,9 +184,10 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
    if(commitGuard.current||quoting||quantity===0||(!cartOnly&&(!validDelivery||!!draft.account)))return;
    commitGuard.current=true;
    if(catalogue){
-     if(!catalogue.save||!canSave||saving){commitGuard.current=false;return;}
+     if(checkoutUnavailable||!catalogue.save||!canSave||saving){commitGuard.current=false;return;}
      setSaving(true);setNotice('');
-     void catalogue.save(selectedRef.current).catch(()=>setNotice('Could not save this selection. Check availability and try again.'))
+     void catalogue.save(selectedRef.current).catch(error=>{const message=error&&typeof error==='object'&&'message' in error?String(error.message):'';
+       setNotice(message.includes('GENERAL_ITEM_UNAVAILABLE')?'This item is unavailable, exceeds available stock, or belongs to your own business.':message.includes('GENERAL_CART_BUSY')?'Finish your pending operation and try again.':'Could not save this selection. Check availability and try again.');})
        .finally(()=>{commitGuard.current=false;setSaving(false);});
      return;
    }
@@ -194,10 +197,11 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
    setPage(payment==='friend'?'friend':'complete');
  };
  const header=(title:string,onClose=close)=><View style={s.header}><View style={s.iconButton}/><Copy style={s.heading}>{title}</Copy><Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={s.iconButton}><Icon name="close" size={20}/></Pressable></View>;
- const optionImage=(index:number)=>product.images[Math.min(index,Math.max(0,product.images.length-1))]??product.images[0];
+ const optionImage=(index:number)=>product.images[Math.min(catalogue?selected.mediaIndex:index,Math.max(0,product.images.length-1))]??product.images[0];
  const optionGrid=product.options.map(option=><View key={option.id} style={s.optionGroup}>
    <View style={s.sectionRow}><Copy style={s.section}>{option.label} ({option.values.length})</Copy>
    {option.id===visual?.id?<Pressable accessibilityRole="button" testID="preview-purchase-grid-toggle" onPress={()=>setList(value=>!value)} style={s.inline}><Icon name={list?'grid':'list'} size={15}/><Copy style={s.hint}>{list?'Grid':'List'}</Copy></Pressable>:null}</View>
+   {catalogue&&option.id===visual?.id?<Copy style={s.tiny}>Product photos are shared across variants.</Copy>:null}
    <View style={option.id===visual?.id?(list?s.list:s.grid):s.chips}>
    {option.values.map((value,index)=>{
     const checked=selected.options[option.id]===value;
@@ -211,7 +215,7 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
       {variant?<Copy style={s.tiny}>{money(variant.priceMinor)}{variant.available?'':' · Unavailable'}</Copy>:null}
       {!catalogue&&!picture&&/size|pack|capacity|length/i.test(option.label)?<Copy style={s.tiny}>{money(previewPurchaseUnitCents(product,{...selected.options,[option.id]:value}))}</Copy>:null}
      </Pressable>
-     {picture?<Pressable accessibilityRole="button" accessibilityLabel={'Enlarge '+value} onPress={()=>{setImageIndex(index);setPage('image');}} style={s.expand}><Icon name="expand" size={12}/></Pressable>:null}
+     {picture?<Pressable accessibilityRole="button" accessibilityLabel={'Enlarge '+label} onPress={()=>{setImageIndex(catalogue?selected.mediaIndex:index);setPage('image');}} style={s.expand}><Icon name="expand" size={12}/></Pressable>:null}
     </View>;
    })}</View></View>);
  const addonRow=(row:typeof recommendations[number],ids:string[],toggle:()=>void)=><View key={row.product.id} style={s.addonBlock}>
@@ -249,13 +253,14 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
     <View style={[s.sheet,{paddingBottom:Math.max(8,insets.bottom)}]}>
      <View style={s.topLine}><Pressable accessibilityRole="button" accessibilityLabel="Close purchase preparation" onPress={close} style={s.iconButton}><Icon name="close" size={20}/></Pressable></View>
      <View style={s.fixedSummary}>
-      {catalogue?<View style={s.addressTop}><Icon name="pin" size={17}/><Copy style={s.grow}>{catalogue.delivery??'Delivery options are shown at checkout'}</Copy></View>:selectedAddress&&!selectedPickup?<SavedAddressRow address={selectedAddress} colors={colors}
+      {selectedAddress&&!selectedPickup?<SavedAddressRow address={selectedAddress} colors={colors}
         defaultAddress={selectedAddress.id===draft.defaultId} testID="preview-purchase-address-open" onOpen={()=>setPage('addresses')}/>
       :<Pressable testID="preview-purchase-address-open" accessibilityRole="button" onPress={()=>setPage('addresses')} style={s.addressTop}>
-        <Icon name="pin" size={17}/><View style={s.grow}><Copy>{selectedPickup?.name??'Choose a delivery address'}</Copy>
+        <Icon name="pin" size={17}/><View style={s.grow}><Copy>{catalogue&&delivery.account?.loading?'Loading saved addresses…':selectedPickup?.name??'Choose a delivery address'}</Copy>
         {selectedPickup?<Copy style={s.tiny}>{selectedPickup.region+' · '+shipping.days}</Copy>:null}</View>
         <Icon name="next" size={15} color={colors.muted}/>
       </Pressable>}
+      {catalogue?.delivery?<Copy style={s.tiny}>{catalogue.delivery}</Copy>:null}
 
       <View style={s.productRow}>{product.images.length?<PreviewImage source={product.images[selected.mediaIndex]??product.images[0]} style={s.image}/>:<View style={[s.image,{backgroundColor:colors.soft}]}/>}<View style={s.grow}>
        <View style={s.quoteRow}><Copy style={s.price}>{money(totalCents)}</Copy>{quoting?<ActivityIndicator size="small" color={colors.accent}/>:null}<Copy style={s.hint}>{money(Math.round(itemsCents/Math.max(1,quantity)))}/unit</Copy></View>
@@ -274,7 +279,9 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
         return <View key={key} testID="preview-purchase-selected-variant" style={s.sectionRow}><Copy numberOfLines={1} style={s.grow}>{label}</Copy><Text testID="preview-purchase-variant-quantity" style={[s.copy,s.hint]}>× {row.quantity}</Text><Pressable accessibilityRole="button" accessibilityLabel={'Remove '+label} onPress={()=>{setExtraSelections(previous=>previous.filter(line=>previewCartKey(product.id,line.options)!==key));setQuoting(true);}} hitSlop={6}><Icon name="close" size={16}/></Pressable></View>;
        })}
       </View>:null}
-      {catalogue?<View style={s.sectionRow}><Copy style={s.hint}>Item subtotal</Copy><Copy>{money(itemsCents)}</Copy></View>:<>
+      {catalogue?<><View style={s.sectionRow}><Copy style={s.hint}>Items before discount</Copy><Copy>{money(before)}</Copy></View>
+       {before>itemsCents?<View style={s.sectionRow}><Copy style={s.hint}>Price reduction</Copy><Copy style={s.accent}>−{money(before-itemsCents)}</Copy></View>:null}
+       <View style={s.sectionRow}><Copy style={s.hint}>Items after discounts</Copy><Copy>{money(itemsCents)}</Copy></View></>:<>
       <VoucherEntry groups={voucherGroups} value={voucherChoice} onPress={()=>{setVoucherDraft(copyVoucherChoice(voucherChoice));setPage('vouchers');}} testID="preview-purchase-vouchers"/>
        <View style={s.sectionRow}><Copy style={s.hint}>Items before discount</Copy><Copy>{money(before)}</Copy></View>
        {([{label:'Price reduction',value:voucherQuote.markdown},{label:'Multi-item discount',value:voucherQuote.quantitySaving},{label:'Shop voucher',value:voucherQuote.merchant},{label:'Wantiss voucher',value:voucherQuote.wantiss}]).filter(row=>row.value>0).map(row=><View key={row.label} style={s.sectionRow}><Copy style={s.hint}>{row.label}</Copy><Copy style={s.accent}>−{money(row.value)}</Copy></View>)}
@@ -296,7 +303,7 @@ export function PreviewPurchasePreparation({product,catalogue,selection,delivery
        <View style={s.separator}/><View style={s.sectionRow}><Copy style={s.hint}>Delivery estimate</Copy><Copy>{draft.account?'Unavailable':money(Math.round(shipping.fee*100))}</Copy></View><View style={s.sectionRow}><Copy style={s.hint}>Add-ons</Copy><Copy>{money(addCents(addonIds))}</Copy></View>
       </>:null}
      </ScrollView>
-     <View style={s.footer}>{catalogue?.purchaseReview?<Copy style={s.footerNote}>Checkout is currently unavailable. No order has been placed.</Copy>:null}{catalogue&&notice?<Copy style={s.notice}>{notice}</Copy>:null}<Button testID="preview-purchase-continue" label={catalogue?.purchaseReview?'Checkout unavailable':saving?'Saving…':catalogue?.editing?'Save changes':cartOnly?'Add to cart':payment==='friend'?'Ask a friend · '+money(totalCents):'Pay now · '+money(totalCents)} disabled={!!catalogue?.purchaseReview||quoting||quantity===0||!!catalogue&&(!canSave||saving)||(!cartOnly&&(!validDelivery||!!draft.account))} onPress={finish}/>{cartOnly?null:<Copy style={s.footerNote}>Ordering and payment are unavailable.</Copy>}</View>
+     <View style={s.footer}>{checkoutUnavailable?<Copy style={s.footerNote}>Checkout is currently unavailable. No order has been placed.</Copy>:null}{catalogue&&notice?<Copy style={s.notice}>{notice}</Copy>:null}<Button testID="preview-purchase-continue" label={checkoutUnavailable?'Checkout unavailable':saving?'Saving…':catalogue?.purchaseReview?'Continue to checkout':catalogue?.editing?'Save changes':cartOnly?'Add to cart':payment==='friend'?'Ask a friend · '+money(totalCents):'Pay now · '+money(totalCents)} disabled={checkoutUnavailable||quoting||quantity===0||!!catalogue&&(!canSave||saving)||(!cartOnly&&(!validDelivery||!!draft.account))} onPress={finish}/>{cartOnly?null:<Copy style={s.footerNote}>Ordering and payment are unavailable.</Copy>}</View>
     </View>
    </KeyboardAvoidingView>
   </>}

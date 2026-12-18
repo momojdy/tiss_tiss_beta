@@ -223,7 +223,8 @@ export function PreviewCartCheckoutScreen({route,model}:{route:CheckoutRoute;mod
  </View>;
 }
 
-const useTheme=()=>useCommerceTheme(s,colors);
+export const useCheckoutTheme=()=>useCommerceTheme(s,colors);
+const useTheme=useCheckoutTheme;
 const s=StyleSheet.create({
  anchors:{flexDirection:'row',alignItems:'center',paddingHorizontal:14,borderBottomWidth:0.5,borderBottomColor:colors.line},
  anchor:{flex:1,alignItems:'center',justifyContent:'center',minHeight:39,borderBottomWidth:1,borderBottomColor:'transparent'},anchorActive:{borderBottomColor:colors.accent},

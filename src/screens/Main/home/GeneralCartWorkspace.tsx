@@ -15,7 +15,7 @@ type Sheet='filter'|'compare'|'groups'|'again'|'terms'|'amount'|'remove'|'cleanu
 type Props={
  marketId:string;items:readonly GeneralCartItem[];busy:boolean;canEdit:boolean;checkoutEnabled:boolean;error:string;
  onChange:(changes:GeneralCartChange[])=>Promise<void>;onProduct:(product:GeneralProduct)=>void;onShop:(product:GeneralProduct)=>void;
- onEdit:(product:GeneralProduct,line:GeneralCartItem)=>void;onSearch:()=>void;onOrders:()=>void;onBack:()=>void;onHome:()=>void;
+ onEdit:(product:GeneralProduct,line:GeneralCartItem)=>void;onSearch:()=>void;onSimilar:(row:GeneralCartItem,product?:GeneralProduct)=>void;onOrders:()=>void;onBack:()=>void;onHome:()=>void;
  onCheckout:()=>void;onShowcase:()=>void;host?:HostNavigation;
  onResume?:()=>void;
  onSave?:(products:GeneralProduct[])=>Promise<void>;
@@ -169,7 +169,7 @@ export function GeneralCartWorkspace(props:Props){
              onPress={()=>perform([{sku_id:row.sku_id,delta:1,expected_quantity:row.quantity}])}/>
            </View>}
           </View>
-          {!row.available&&!manage?<CartAction label="Find similar" onPress={props.onSearch}/>:null}
+          {!row.available&&!manage?<CartAction label="Find similar" onPress={()=>props.onSimilar(row,row.product)}/>:null}
          </View>
          {manage?<CartIconButton name="trash" size={17} color={colors.danger} label={'Delete '+row.title} onPress={()=>show('remove',row.sku_id)}/>:null}
         </View>

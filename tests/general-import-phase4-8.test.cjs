@@ -66,7 +66,7 @@ test('confirmed financial requests persist their operation and exact quote/terms
  const s=read('src/screens/Main/home/GeneralShopping.tsx'),b=read('src/screens/businessSpace/GeneralImportBilling.tsx'),p=read('src/lib/generalPending.ts');
  assert.match(p,/AsyncStorage.setItem/);assert.match(p,/owner\+'\.'\+scope/);
  assert.match(s,/await writeGeneralPending\(storageKey,pending\);operation.current=pending/);
- assert.match(s,/pending.key,pending.quote/);assert.match(s,/Resume previous checkout/);
+ assert.match(s,/pending.key,pending.quote/);assert.match(read('src/screens/Main/home/GeneralCheckoutWorkspace.tsx'),/Resume previous checkout/);
  assert.match(b,/await writeGeneralPending\(storageKey,pending\);op.current=pending/);assert.match(b,/p_key:pending.key,p_expected_minor:pending.price/);
  assert.doesNotMatch(p,/client_secret|paymentIntentClientSecret/);
 });
@@ -117,7 +117,7 @@ test('live Showcase, details and shop mount the original screens and retain rout
  assert.match(details,/<PreviewProductHighlights product=\{product\}/);
  assert.match(details,/<PreviewProductDetailImages product=\{product\}/);
  assert.match(details,/testID="preview-product-sticky-tabs"/);
- assert.match(details,/testID="preview-product-buy" accessibilityRole="button" onPress=\{\(\) => openOptions\('buy'\)\}/);
+ assert.match(details,/testID="preview-product-buy" disabled=\{[^}]+\} accessibilityRole="button" onPress=\{\(\) => openOptions\('buy'\)\}/);
 });
 
 test('General arrivals opens details and Add to cart uses the preview sheet with canonical cart changes',()=>{
@@ -127,7 +127,7 @@ test('General arrivals opens details and Add to cart uses the preview sheet with
  const migration=read('supabase/migrations/20261218050941_wantiss_general_shopping_cart_workspace.sql');
  assert.match(host,/<GeneralArrivals[\s\S]*onProduct=\{product=>openDetails\(product\)\} onQuick=\{quickAdd\}/);
  assert.match(adapter,/<PreviewStoreQuickOptions[\s\S]*onAdd=\{onSave\}/);
- assert.match(adapter,/<PreviewPurchasePreparation[\s\S]*intent="cart"/);
+ assert.match(adapter,/<PreviewPurchasePreparation[\s\S]*intent=\{purchaseReview\?'buy':'cart'\}/);
  assert.match(host,/await update\(changes\);\s+setRoutes\(previous=>previous\.at\(-1\)\?\.kind==='prepare'\?previous\.slice\(0,-1\):previous\)/);
  assert.match(cart,/disabled=\{!checkoutEnabled\|\|!hasCheckout/);
  assert.match(migration,/GENERAL_CART_CHANGED/);
@@ -142,10 +142,15 @@ test('General buyer actions reuse the preview shell while checkout stays paused'
  const store=read('src/screens/Main/home/discovery/PreviewStorefrontScreen.tsx');
  assert.match(host,/<ShoppingFavoriteChooser[\s\S]*onAssign=\{assignSave\}/);
  assert.match(host,/onMessage=\{\(\)=>messageShop\(route.product\)\}/);
- assert.match(host,/onSave=\{route.buy\?undefined:/);
- assert.match(sheet,/purchaseReview\?'Checkout unavailable'/);
- assert.match(sheet,/disabled=\{!!catalogue\?\.purchaseReview\|\|/);
+ assert.match(host,/onSave=\{route.buy\?selection=>continuePurchase/);
+ assert.match(host,/checkoutAvailable=\{state.checkout_enabled&&retryReady&&!operation.current\}/);
+ assert.match(host,/if\(!state.checkout_enabled\|\|!retryReady\|\|operation.current\)throw/);
+ assert.match(sheet,/checkoutUnavailable\?'Checkout unavailable'/);
+ assert.match(sheet,/disabled=\{checkoutUnavailable\|\|/);
+ assert.match(sheet,/const checkoutUnavailable=!!catalogue\?\.purchaseReview&&!catalogue.checkoutAvailable/);
  assert.match(store,/dockGroup: \{flex: 1, minWidth: 0, borderRadius: 999/);
+ assert.match(store,/const SHOP_HOME_SIZE = 52/);
+ assert.match(store,/dockSurface: \{height: SHOP_HOME_SIZE, borderRadius: SHOP_HOME_SIZE \/ 2/);
  const tile=host.slice(host.indexOf('function CatalogueProductTile'),host.indexOf('export function GeneralProductGrid'));
  assert.doesNotMatch(tile,/onSave=|saved=/);
 });
@@ -162,4 +167,62 @@ test('General cover batches and shop messages reuse scoped live contracts',()=>{
  assert.match(migration,/catalogue_visible\(c.id,p_market_id,actor\)/);
  assert.match(migration,/as restrictive for insert to authenticated/);
  assert.doesNotMatch(migration,/wantiss_general_begin_checkout|wallet_debit/);
+});
+
+test('General merchant thumbnails and live related search use authenticated catalogue data only',()=>{
+ const workspace=read('src/screens/businessSpace/GeneralProductsWorkspace.tsx');
+ const screen=read('src/screens/Main/home/discovery/PreviewProductScreen.tsx');
+ const adapter=read('src/screens/Main/home/GeneralProductPresentation.tsx');
+ const search=read('src/screens/Main/home/discovery/PreviewScreenshotSearchSheet.tsx');
+ assert.match(workspace,/action:'list',business_id:businessId,draft_id:id/);
+ assert.match(workspace,/<DraftCover url=\{covers\[d.id\]\}/);
+ assert.match(workspace,/Math.min\(3,ids.length\)/);
+ assert.match(screen,/onClose=\{\(\) => setGallerySearch\(null\)\}[^\n]+catalogue=\{catalogue\?\.similar\}/);
+ assert.match(screen,/testID="preview-gallery-find-similar"[\s\S]*?disabled=\{!!gallerySearch \|\| imageCount === 0\}/);
+ assert.match(adapter,/discoverGeneralProducts\(marketId,\{query\}\)/);
+ assert.match(adapter,/rows.filter\(row=>row.id!==product.id\)/);
+ assert.match(search,/catalogue\?\[\]:PREVIEW_PRODUCTS.filter/);
+ assert.match(search,/catalogue.cover\(item.id,s.photo\)/);
+ assert.match(search,/formatShoppingPrice\(item\)/);
+});
+test('General purchase sheet displays saved addresses and server prices and preserves real SKU IDs',()=>{
+ const adapter=read('src/screens/Main/home/GeneralProductPresentation.tsx');
+ const sheet=read('src/screens/Main/home/discovery/PreviewPurchasePreparation.tsx');
+ const host=read('src/screens/Main/home/GeneralShopping.tsx');
+ assert.match(host,/if\(!quick\)void loadAddresses\(\)/);
+ assert.match(adapter,/delivery=\{accountDelivery\} onDelivery=\{onDelivery\}/);
+ assert.match(sheet,/selectedAddress&&!selectedPickup\?<SavedAddressRow/);
+ assert.match(sheet,/liveVariant\?\.regularMinor/);
+ assert.match(sheet,/Items after discounts/);
+ assert.match(sheet,/Product photos are shared across variants/);
+ assert.match(host,/sku_id:directSku.id/);
+ assert.match(host,/push\(\{kind:'checkout',direct:\{product,selection\}\}\)/);
+});
+
+
+test('live checkout shares approved preview geometry and never substitutes illustrative commerce data',()=>{
+ const host=read('src/screens/Main/home/GeneralShopping.tsx');
+ const checkout=read('src/screens/Main/home/GeneralCheckoutWorkspace.tsx');
+ assert.match(checkout,/useCheckoutTheme/);
+ assert.match(checkout,/CartAddressSheet delivery=/);
+ assert.match(checkout,/p.quote\?\.payment_methods/);
+ assert.match(checkout,/p.quote.total_minor/);
+ assert.doesNotMatch(checkout,/PREVIEW_PRODUCTS|cartQuote\(|merchantDeliveryOptions\(|FRIENDS|addPreviewCartLine/);
+ assert.match(host,/if\(!state\?\.checkout_enabled\)throw Error\('GENERAL_CHECKOUT_DISABLED'\)/);
+ assert.match(host,/quoteGeneralCart\(marketId,groups\)/);
+ assert.match(host,/!quote.payment_methods.includes\(rail\)/);
+ assert.match(host,/onResume=\{operation.current&&retryReady/);
+});
+
+test('product delivery opens account-backed picker; cart related results use the original listing as context',()=>{
+ const product=read('src/screens/Main/home/discovery/PreviewProductScreen.tsx');
+ const host=read('src/screens/Main/home/GeneralShopping.tsx');
+ const adapter=read('src/screens/Main/home/GeneralProductPresentation.tsx');
+ const cart=read('src/screens/Main/home/GeneralCartWorkspace.tsx');
+ assert.match(product,/catalogue&&active&&sheet==='delivery'\?<CartAddressSheet delivery=\{demoDelivery\}/);
+ assert.match(adapter,/delivery=\{accountDelivery\} deliveryConfirmed=/);
+ assert.match(host,/const openDetails=.*void loadAddresses\(\)/);
+ assert.match(cart,/onSimilar\(row,row.product\)/);
+ assert.match(host,/excludeId:row.product_id/);
+ assert.match(adapter,/row.id!==excludeId/);
 });
